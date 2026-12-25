@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
+import { supervisorRuleText } from '../engine/branches'; // Package C C-13 copy fix
 import { themeText } from '../engine/content05';
 import { dungeonName, managerCost, managerLevelCost, managerMult } from '../engine/data05';
 import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome, raidsToClear, stationedIn, trainingCapOf } from '../engine/dungeon';
@@ -145,7 +146,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         <button type="button" className="v4-buy" disabled={company.gold < managerLevelCost(d.n, d.manager.level)} onClick={() => act(c => levelUpManager(claimIncome(c, d.n, Date.now(), addXp), d.n), 'level')}>
           Level up to Lv {d.manager.level + 1} (×{managerMult(d.manager.level + 1, d.n).toFixed(2)}) · <UiIcon name="gold" />{abbreviate(managerLevelCost(d.n, d.manager.level))}<WhyNot reason={needMore(company.gold, managerLevelCost(d.n, d.manager.level), 'gold')} /></button>
         <p className="v4-muted" data-training-cap>Trains crew up to Lv {trainingCapOf(company, d.n)}. Monsters at that level learn nothing more here: post them deeper to keep growing.</p>
-        <p className="v4-muted">Every level adds 25% income; every 10th level doubles it. Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>
+        <p className="v4-muted">{supervisorRuleText(d.n)} Earnings bank for up to {company.rank >= 4 ? 12 : 8} hours.</p>{/* Package C C-13: 15% past Dungeon 4 */}
       </>}
     </Drawer>
     <Drawer open={portfolio} onClose={() => setPortfolio(false)} title="Dungeon portfolio">

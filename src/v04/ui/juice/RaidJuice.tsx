@@ -9,7 +9,7 @@ import { CONTENT } from '../../engine/content';
 import { CONTENT05 } from '../../engine/content05';
 import { dungeonOf } from '../../engine/dungeon';
 import type { RaidState } from '../../engine/raid';
-import { HeroFace, MonsterSprite } from '../art05';
+import { HeroFace, MonsterSprite, championIdOf } from '../art05';
 import { useDrawerHold } from '../paper';
 import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
 import { announce } from '../a11y/announce'; // v1.0 W5 R-087
@@ -130,7 +130,8 @@ export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { com
   const d = dungeonOf(company, r.dungeon);
   const bossUid = d.bosses.final[0], boss = bossUid ? company.monsters.find(m => m.uid === bossUid) : undefined;
   const nem = r.nemesis; // v1.0 docs/50: the Nemesis variant (its leader, its memory, the counter it brought)
-  const lead = nem ? r.heroes.find(h => h.name === nemesisIdentity(company.seed).leader) ?? r.heroes[0]! : [...r.heroes].sort((a, b) => b.level - a.level)[0]!;
+  // Item 16: the champion leads the card (its bust), not whoever is highest level (a knight could outrank the Archmage).
+  const lead = nem ? r.heroes.find(h => h.name === nemesisIdentity(company.seed).leader) ?? r.heroes[0]! : r.heroes.find(h => championIdOf(r, h)) ?? [...r.heroes].sort((a, b) => b.level - a.level)[0]!;
   const cls = CONTENT.adventurers.classes.find(c => c.id === lead.classId)?.name ?? lead.classId;
   const counter = nem?.counter ? counterText(nem.counter) : null;
   const record = company.nemesis;

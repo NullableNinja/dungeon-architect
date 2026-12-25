@@ -76,11 +76,13 @@ describe('Daily Shift Briefing', () => {
 });
 
 describe('Strategy Board', () => {
+  // Package C step 3 (docs/proposals/pkg-C §9): the four lanes became the columns of one 4 × 10 grid; every node is a
+  // tile (its text is the tile's name), the next node in each branch is marked, and the dock recommends one to Approve.
   it('renders four lanes of ten nodes with owned, next and locked states', () => {
     const c: CompanyState = { ...newCompany('ui-talents'), souls: 100, talents: { operations: 2, hr: 0, finance: 10, rnd: 0 } };
     const html = clean(renderToStaticMarkup(<StrategyBoard company={c} act={act} />));
-    expect((html.match(/class="v7-lane"/g) ?? []).length).toBe(4);
-    expect((html.match(/class="v7-node"/g) ?? []).length).toBe(40);
+    expect((html.match(/class="em-col" data-lane=/g) ?? []).length).toBe(4);
+    expect((html.match(/class="em-node" data-node=/g) ?? []).length).toBe(40);
     expect((html.match(/data-state="owned"/g) ?? []).length).toBe(12);
     expect((html.match(/data-state="next"/g) ?? []).length).toBe(3);
     expect(html).toContain('Operations');

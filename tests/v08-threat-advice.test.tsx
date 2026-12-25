@@ -95,17 +95,21 @@ describe('v0.8 WP-08 threat read', () => {
     expect(threatLevel('mid', 0, 0, 0)).toBe('risky');
   });
   it('is cheap: a typical three-gate read takes well under 30 ms', () => {
+    // v0.15: measured in this process's own CPU time, so other work on a shared runner cannot inflate it (wall-clock
+    // time under a load of 40 on 4 cores read 200 ms for the same 20 ms of work). Falls back to wall time without Node.
+    const proc = (globalThis as { process?: { cpuUsage?: () => { user: number; system: number } } }).process;
+    const now = () => { const u = proc?.cpuUsage?.(); return u ? (u.user + u.system) / 1000 : performance.now(); };
     const c = midGame();
     threatRead(clone(c)); // warm up the JIT
     const runs = 5;
-    const t0 = performance.now();
+    const t0 = now();
     for (let i = 0; i < runs; i++) threatRead(clone(c)); // clones defeat the cache: every run simulates
-    const ms = (performance.now() - t0) / runs;
+    const ms = (now() - t0) / runs;
     expect(ms).toBeLessThan(30);
     // and one gate alone
-    const t1 = performance.now();
+    const t1 = now();
     gateThreat(clone(c), 'final');
-    expect(performance.now() - t1).toBeLessThan(30);
+    expect(now() - t1).toBeLessThan(30);
   });
 });
 

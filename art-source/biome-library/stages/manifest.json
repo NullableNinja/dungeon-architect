@@ -1,0 +1,3608 @@
+{
+  "schemaVersion": 1,
+  "library": "biome-stages",
+  "width": 1536,
+  "height": 1024,
+  "entries": [
+    {
+      "id": "basement-battle-v1",
+      "biome": "basement",
+      "kind": "battle",
+      "variant": 1,
+      "file": "basement-battle-v1.webp",
+      "existing": false,
+      "place": "The Boiler Annex",
+      "camera": "straight",
+      "floorBand": {
+        "y": 630,
+        "height": 394,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-battle-v2",
+      "biome": "basement",
+      "kind": "battle",
+      "variant": 2,
+      "file": "basement-battle-v2.webp",
+      "existing": false,
+      "place": "The Mop Closet Bullpen",
+      "camera": "straight",
+      "floorBand": {
+        "y": 665,
+        "height": 359,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-battle-v3",
+      "biome": "basement",
+      "kind": "battle",
+      "variant": 3,
+      "file": "basement-battle-v3.webp",
+      "existing": false,
+      "place": "The Fuse Room",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 629,
+        "height": 395,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-battle-v4",
+      "biome": "basement",
+      "kind": "battle",
+      "variant": 4,
+      "file": "basement-battle-v4.webp",
+      "existing": false,
+      "place": "Lost Property Cage",
+      "camera": "deep",
+      "floorBand": {
+        "y": 602,
+        "height": 422,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mini-v1",
+      "biome": "basement",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../basement/boss_mini.webp",
+      "existing": true,
+      "place": "the supervisor's kiosk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": true
+      }
+    },
+    {
+      "id": "basement-boss_mini-v2",
+      "biome": "basement",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "basement-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Valve Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 670,
+        "height": 354,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mini-v3",
+      "biome": "basement",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "basement-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Timecard Booth",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 594,
+        "height": 430,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mini-v4",
+      "biome": "basement",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "basement-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Break Room",
+      "camera": "deep",
+      "floorBand": {
+        "y": 685,
+        "height": 339,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mid-v1",
+      "biome": "basement",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../basement/boss_mid.webp",
+      "existing": true,
+      "place": "the pressure gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 596,
+        "height": 428,
+        "estimated": true
+      }
+    },
+    {
+      "id": "basement-boss_mid-v2",
+      "biome": "basement",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "basement-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Pump Hall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 622,
+        "height": 402,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mid-v3",
+      "biome": "basement",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "basement-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Facilities Office",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 651,
+        "height": 373,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mid-v4",
+      "biome": "basement",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "basement-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Steam Manifold",
+      "camera": "deep",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_final-v1",
+      "biome": "basement",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../basement/boss_final.webp",
+      "existing": true,
+      "place": "the boiler heart",
+      "camera": "straight",
+      "floorBand": {
+        "y": 660,
+        "height": 364,
+        "estimated": true
+      }
+    },
+    {
+      "id": "basement-boss_final-v2",
+      "biome": "basement",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "basement-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Boiler Throne",
+      "camera": "straight",
+      "floorBand": {
+        "y": 642,
+        "height": 382,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_final-v3",
+      "biome": "basement",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "basement-boss_final-v3.webp",
+      "existing": false,
+      "place": "Main Boiler Floor",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 646,
+        "height": 378,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_final-v4",
+      "biome": "basement",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "basement-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Founding Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 666,
+        "height": 358,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-battle-v1",
+      "biome": "crypt",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../../v04/backgrounds/battle_crypt.webp",
+      "existing": true,
+      "place": "The Vestry",
+      "camera": "straight",
+      "floorBand": {
+        "y": 604,
+        "height": 420,
+        "estimated": true
+      }
+    },
+    {
+      "id": "crypt-battle-v2",
+      "biome": "crypt",
+      "kind": "battle",
+      "variant": 2,
+      "file": "crypt-battle-v2.webp",
+      "existing": false,
+      "place": "The Urn Store",
+      "camera": "straight",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-battle-v3",
+      "biome": "crypt",
+      "kind": "battle",
+      "variant": 3,
+      "file": "crypt-battle-v3.webp",
+      "existing": false,
+      "place": "The Filing Catacomb",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 671,
+        "height": 353,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-battle-v4",
+      "biome": "crypt",
+      "kind": "battle",
+      "variant": 4,
+      "file": "crypt-battle-v4.webp",
+      "existing": false,
+      "place": "The Overflow Ossuary",
+      "camera": "deep",
+      "floorBand": {
+        "y": 634,
+        "height": 390,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_mini-v1",
+      "biome": "crypt",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../crypt/boss_mini.webp",
+      "existing": true,
+      "place": "the clerk's altar",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": true
+      }
+    },
+    {
+      "id": "crypt-boss_mini-v2",
+      "biome": "crypt",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "crypt-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Reading Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 662,
+        "height": 362,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_mini-v3",
+      "biome": "crypt",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "crypt-boss_mini-v3.webp",
+      "existing": false,
+      "place": "Lost and Found of Souls",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 659,
+        "height": 365,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_mini-v4",
+      "biome": "crypt",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "crypt-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Notary's Niche",
+      "camera": "deep",
+      "floorBand": {
+        "y": 675,
+        "height": 349,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_mid-v1",
+      "biome": "crypt",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../crypt/boss_mid.webp",
+      "existing": true,
+      "place": "the doors of arrears",
+      "camera": "straight",
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": true
+      }
+    },
+    {
+      "id": "crypt-boss_mid-v2",
+      "biome": "crypt",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "crypt-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Chapel of Minutes",
+      "camera": "straight",
+      "floorBand": {
+        "y": 689,
+        "height": 335,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_mid-v3",
+      "biome": "crypt",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "crypt-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Mausoleum Boardroom",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 646,
+        "height": 378,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_mid-v4",
+      "biome": "crypt",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "crypt-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Embalming Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_final-v1",
+      "biome": "crypt",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../crypt/boss_final.webp",
+      "existing": true,
+      "place": "the heart reliquary",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": true
+      }
+    },
+    {
+      "id": "crypt-boss_final-v2",
+      "biome": "crypt",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "crypt-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Great Filing Sarcophagus",
+      "camera": "straight",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_final-v3",
+      "biome": "crypt",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "crypt-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Hall of Overdue Notices",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 654,
+        "height": 370,
+        "estimated": false
+      }
+    },
+    {
+      "id": "crypt-boss_final-v4",
+      "biome": "crypt",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "crypt-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Countess's Archive",
+      "camera": "deep",
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-battle-v1",
+      "biome": "vault",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../../v04/backgrounds/battle_vault.webp",
+      "existing": true,
+      "place": "the strongroom",
+      "camera": "straight",
+      "floorBand": {
+        "y": 620,
+        "height": 404,
+        "estimated": true
+      }
+    },
+    {
+      "id": "vault-battle-v2",
+      "biome": "vault",
+      "kind": "battle",
+      "variant": 2,
+      "file": "vault-battle-v2.webp",
+      "existing": false,
+      "place": "The Counting House",
+      "camera": "straight",
+      "floorBand": {
+        "y": 606,
+        "height": 418,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-battle-v3",
+      "biome": "vault",
+      "kind": "battle",
+      "variant": 3,
+      "file": "vault-battle-v3.webp",
+      "existing": false,
+      "place": "Deposit Box Corridor",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 686,
+        "height": 338,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-battle-v4",
+      "biome": "vault",
+      "kind": "battle",
+      "variant": 4,
+      "file": "vault-battle-v4.webp",
+      "existing": false,
+      "place": "The Coin Laundry",
+      "camera": "deep",
+      "floorBand": {
+        "y": 682,
+        "height": 342,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mini-v1",
+      "biome": "vault",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../vault/boss_mini.webp",
+      "existing": true,
+      "place": "the teller's cage",
+      "camera": "straight",
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": true
+      }
+    },
+    {
+      "id": "vault-boss_mini-v2",
+      "biome": "vault",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "vault-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Loan Office",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mini-v3",
+      "biome": "vault",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "vault-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Appraisal Desk",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 685,
+        "height": 339,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mini-v4",
+      "biome": "vault",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "vault-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Petty Cash Window",
+      "camera": "deep",
+      "floorBand": {
+        "y": 681,
+        "height": 343,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mid-v1",
+      "biome": "vault",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../vault/boss_mid.webp",
+      "existing": true,
+      "place": "the double doors",
+      "camera": "straight",
+      "floorBand": {
+        "y": 612,
+        "height": 412,
+        "estimated": true
+      }
+    },
+    {
+      "id": "vault-boss_mid-v2",
+      "biome": "vault",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "vault-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Trading Floor",
+      "camera": "straight",
+      "floorBand": {
+        "y": 590,
+        "height": 434,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mid-v3",
+      "biome": "vault",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "vault-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Mint Press",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 617,
+        "height": 407,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_mid-v4",
+      "biome": "vault",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "vault-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Audit Chamber",
+      "camera": "deep",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_final-v1",
+      "biome": "vault",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../vault/boss_final.webp",
+      "existing": true,
+      "place": "the heart vault",
+      "camera": "straight",
+      "floorBand": {
+        "y": 644,
+        "height": 380,
+        "estimated": true
+      }
+    },
+    {
+      "id": "vault-boss_final-v2",
+      "biome": "vault",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "vault-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Vault Door",
+      "camera": "straight",
+      "floorBand": {
+        "y": 687,
+        "height": 337,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_final-v3",
+      "biome": "vault",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "vault-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Gold Reserve",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 629,
+        "height": 395,
+        "estimated": false
+      }
+    },
+    {
+      "id": "vault-boss_final-v4",
+      "biome": "vault",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "vault-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Compound Interest Engine",
+      "camera": "deep",
+      "floorBand": {
+        "y": 590,
+        "height": 434,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-battle-v1",
+      "biome": "sewer",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../sewer/battle.webp",
+      "existing": true,
+      "place": "the valve junction",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      }
+    },
+    {
+      "id": "sewer-battle-v2",
+      "biome": "sewer",
+      "kind": "battle",
+      "variant": 2,
+      "file": "sewer-battle-v2.webp",
+      "existing": false,
+      "place": "The Overflow Channel",
+      "camera": "straight",
+      "floorBand": {
+        "y": 636,
+        "height": 388,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-battle-v3",
+      "biome": "sewer",
+      "kind": "battle",
+      "variant": 3,
+      "file": "sewer-battle-v3.webp",
+      "existing": false,
+      "place": "The Grate Gallery",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 579,
+        "height": 445,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-battle-v4",
+      "biome": "sewer",
+      "kind": "battle",
+      "variant": 4,
+      "file": "sewer-battle-v4.webp",
+      "existing": false,
+      "place": "Lost Ducks Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 585,
+        "height": 439,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mini-v1",
+      "biome": "sewer",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../sewer/boss_mini.webp",
+      "existing": true,
+      "place": "the inspection booth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      }
+    },
+    {
+      "id": "sewer-boss_mini-v2",
+      "biome": "sewer",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "sewer-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Pump Kiosk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 667,
+        "height": 357,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mini-v3",
+      "biome": "sewer",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "sewer-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Flood Desk",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mini-v4",
+      "biome": "sewer",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "sewer-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Lock Keeper's Hut",
+      "camera": "deep",
+      "floorBand": {
+        "y": 606,
+        "height": 418,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mid-v1",
+      "biome": "sewer",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../sewer/boss_mid.webp",
+      "existing": true,
+      "place": "the outflow gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 607,
+        "height": 417,
+        "estimated": true
+      }
+    },
+    {
+      "id": "sewer-boss_mid-v2",
+      "biome": "sewer",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "sewer-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Cistern",
+      "camera": "straight",
+      "floorBand": {
+        "y": 589,
+        "height": 435,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mid-v3",
+      "biome": "sewer",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "sewer-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Settling Tanks",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 607,
+        "height": 417,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_mid-v4",
+      "biome": "sewer",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "sewer-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Clog Shrine",
+      "camera": "deep",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_final-v1",
+      "biome": "sewer",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../sewer/boss_final.webp",
+      "existing": true,
+      "place": "the heart pumpworks",
+      "camera": "straight",
+      "floorBand": {
+        "y": 634,
+        "height": 390,
+        "estimated": true
+      }
+    },
+    {
+      "id": "sewer-boss_final-v2",
+      "biome": "sewer",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "sewer-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Cistern Sluice",
+      "camera": "straight",
+      "floorBand": {
+        "y": 661,
+        "height": 363,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_final-v3",
+      "biome": "sewer",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "sewer-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Sludge Throne",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 610,
+        "height": 414,
+        "estimated": false
+      }
+    },
+    {
+      "id": "sewer-boss_final-v4",
+      "biome": "sewer",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "sewer-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Treatment Plant",
+      "camera": "deep",
+      "floorBand": {
+        "y": 593,
+        "height": 431,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-battle-v1",
+      "biome": "foundry",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../foundry/battle.webp",
+      "existing": true,
+      "place": "the forge floor",
+      "camera": "straight",
+      "floorBand": {
+        "y": 596,
+        "height": 428,
+        "estimated": true
+      }
+    },
+    {
+      "id": "foundry-battle-v2",
+      "biome": "foundry",
+      "kind": "battle",
+      "variant": 2,
+      "file": "foundry-battle-v2.webp",
+      "existing": false,
+      "place": "The Casting Line",
+      "camera": "straight",
+      "floorBand": {
+        "y": 663,
+        "height": 361,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-battle-v3",
+      "biome": "foundry",
+      "kind": "battle",
+      "variant": 3,
+      "file": "foundry-battle-v3.webp",
+      "existing": false,
+      "place": "The Slag Yard",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 656,
+        "height": 368,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-battle-v4",
+      "biome": "foundry",
+      "kind": "battle",
+      "variant": 4,
+      "file": "foundry-battle-v4.webp",
+      "existing": false,
+      "place": "The Tool Crib",
+      "camera": "deep",
+      "floorBand": {
+        "y": 597,
+        "height": 427,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mini-v1",
+      "biome": "foundry",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../foundry/boss_mini.webp",
+      "existing": true,
+      "place": "the anvil office",
+      "camera": "straight",
+      "floorBand": {
+        "y": 630,
+        "height": 394,
+        "estimated": true
+      }
+    },
+    {
+      "id": "foundry-boss_mini-v2",
+      "biome": "foundry",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "foundry-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Punch Clock",
+      "camera": "straight",
+      "floorBand": {
+        "y": 669,
+        "height": 355,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mini-v3",
+      "biome": "foundry",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "foundry-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Quality Control Bench",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 673,
+        "height": 351,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mini-v4",
+      "biome": "foundry",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "foundry-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Safety Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 580,
+        "height": 444,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mid-v1",
+      "biome": "foundry",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../foundry/boss_mid.webp",
+      "existing": true,
+      "place": "the gear gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      }
+    },
+    {
+      "id": "foundry-boss_mid-v2",
+      "biome": "foundry",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "foundry-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Crane Bay",
+      "camera": "straight",
+      "floorBand": {
+        "y": 579,
+        "height": 445,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mid-v3",
+      "biome": "foundry",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "foundry-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Bellows Hall",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 629,
+        "height": 395,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mid-v4",
+      "biome": "foundry",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "foundry-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Shift Manager's Gantry",
+      "camera": "deep",
+      "floorBand": {
+        "y": 580,
+        "height": 444,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_final-v1",
+      "biome": "foundry",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../foundry/boss_final.webp",
+      "existing": true,
+      "place": "the heart furnace",
+      "camera": "straight",
+      "floorBand": {
+        "y": 680,
+        "height": 344,
+        "estimated": true
+      }
+    },
+    {
+      "id": "foundry-boss_final-v2",
+      "biome": "foundry",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "foundry-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Forge Hearth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 644,
+        "height": 380,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_final-v3",
+      "biome": "foundry",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "foundry-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Crucible Pour",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 622,
+        "height": 402,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_final-v4",
+      "biome": "foundry",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "foundry-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Overtime Engine",
+      "camera": "deep",
+      "floorBand": {
+        "y": 594,
+        "height": 430,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-battle-v1",
+      "biome": "tower",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../tower/battle.webp",
+      "existing": true,
+      "place": "the crystal library",
+      "camera": "straight",
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      }
+    },
+    {
+      "id": "tower-battle-v2",
+      "biome": "tower",
+      "kind": "battle",
+      "variant": 2,
+      "file": "tower-battle-v2.webp",
+      "existing": false,
+      "place": "The Potion Lab",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-battle-v3",
+      "biome": "tower",
+      "kind": "battle",
+      "variant": 3,
+      "file": "tower-battle-v3.webp",
+      "existing": false,
+      "place": "The Scroll Copy Room",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 688,
+        "height": 336,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-battle-v4",
+      "biome": "tower",
+      "kind": "battle",
+      "variant": 4,
+      "file": "tower-battle-v4.webp",
+      "existing": false,
+      "place": "The Spiral Stair Landing",
+      "camera": "deep",
+      "floorBand": {
+        "y": 618,
+        "height": 406,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mini-v1",
+      "biome": "tower",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../tower/boss_mini.webp",
+      "existing": true,
+      "place": "the observatory desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 661,
+        "height": 363,
+        "estimated": true
+      }
+    },
+    {
+      "id": "tower-boss_mini-v2",
+      "biome": "tower",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "tower-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Grant Office",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mini-v3",
+      "biome": "tower",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "tower-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Enchanted Mailroom",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 678,
+        "height": 346,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mini-v4",
+      "biome": "tower",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "tower-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Ethics Committee Nook",
+      "camera": "deep",
+      "floorBand": {
+        "y": 677,
+        "height": 347,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mid-v1",
+      "biome": "tower",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../tower/boss_mid.webp",
+      "existing": true,
+      "place": "the arcane door",
+      "camera": "straight",
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      }
+    },
+    {
+      "id": "tower-boss_mid-v2",
+      "biome": "tower",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "tower-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Summoning Circle",
+      "camera": "straight",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mid-v3",
+      "biome": "tower",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "tower-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Peer Review Lectern",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 672,
+        "height": 352,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_mid-v4",
+      "biome": "tower",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "tower-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Hall of Mirrors",
+      "camera": "deep",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_final-v1",
+      "biome": "tower",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../tower/boss_final.webp",
+      "existing": true,
+      "place": "the heart orrery",
+      "camera": "straight",
+      "floorBand": {
+        "y": 638,
+        "height": 386,
+        "estimated": true
+      }
+    },
+    {
+      "id": "tower-boss_final-v2",
+      "biome": "tower",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "tower-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Orrery",
+      "camera": "straight",
+      "floorBand": {
+        "y": 682,
+        "height": 342,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_final-v3",
+      "biome": "tower",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "tower-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Rooftop Observatory",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 602,
+        "height": 422,
+        "estimated": false
+      }
+    },
+    {
+      "id": "tower-boss_final-v4",
+      "biome": "tower",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "tower-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Paradox Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-battle-v1",
+      "biome": "postal",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../postal/battle.webp",
+      "existing": true,
+      "place": "the sorting hall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      }
+    },
+    {
+      "id": "postal-battle-v2",
+      "biome": "postal",
+      "kind": "battle",
+      "variant": 2,
+      "file": "postal-battle-v2.webp",
+      "existing": false,
+      "place": "The Parcel Belt",
+      "camera": "straight",
+      "floorBand": {
+        "y": 672,
+        "height": 352,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-battle-v3",
+      "biome": "postal",
+      "kind": "battle",
+      "variant": 3,
+      "file": "postal-battle-v3.webp",
+      "existing": false,
+      "place": "The Dead Letter Office",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 663,
+        "height": 361,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-battle-v4",
+      "biome": "postal",
+      "kind": "battle",
+      "variant": 4,
+      "file": "postal-battle-v4.webp",
+      "existing": false,
+      "place": "The Franking Room",
+      "camera": "deep",
+      "floorBand": {
+        "y": 608,
+        "height": 416,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_mini-v1",
+      "biome": "postal",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../postal/boss_mini.webp",
+      "existing": true,
+      "place": "the counter",
+      "camera": "straight",
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": true
+      }
+    },
+    {
+      "id": "postal-boss_mini-v2",
+      "biome": "postal",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "postal-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Weighing Station",
+      "camera": "straight",
+      "floorBand": {
+        "y": 672,
+        "height": 352,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_mini-v3",
+      "biome": "postal",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "postal-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Pneumatic Exchange",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_mini-v4",
+      "biome": "postal",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "postal-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Returns Desk",
+      "camera": "deep",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_mid-v1",
+      "biome": "postal",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../postal/boss_mid.webp",
+      "existing": true,
+      "place": "the registered mail gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 612,
+        "height": 412,
+        "estimated": true
+      }
+    },
+    {
+      "id": "postal-boss_mid-v2",
+      "biome": "postal",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "postal-boss_mid-v2.webp",
+      "existing": false,
+      "place": "Pigeonhole Canyon",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_mid-v3",
+      "biome": "postal",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "postal-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Stamp Press",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 597,
+        "height": 427,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_mid-v4",
+      "biome": "postal",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "postal-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Customs Hall",
+      "camera": "deep",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_final-v1",
+      "biome": "postal",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../postal/boss_final.webp",
+      "existing": true,
+      "place": "the heart of the sorter",
+      "camera": "straight",
+      "floorBand": {
+        "y": 650,
+        "height": 374,
+        "estimated": true
+      }
+    },
+    {
+      "id": "postal-boss_final-v2",
+      "biome": "postal",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "postal-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Sorting Engine",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_final-v3",
+      "biome": "postal",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "postal-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Eternal Queue",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 611,
+        "height": 413,
+        "estimated": false
+      }
+    },
+    {
+      "id": "postal-boss_final-v4",
+      "biome": "postal",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "postal-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Undeliverable Vault",
+      "camera": "deep",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-battle-v1",
+      "biome": "kitchen",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../kitchen/battle.webp",
+      "existing": true,
+      "place": "the line",
+      "camera": "straight",
+      "floorBand": {
+        "y": 624,
+        "height": 400,
+        "estimated": true
+      }
+    },
+    {
+      "id": "kitchen-battle-v2",
+      "biome": "kitchen",
+      "kind": "battle",
+      "variant": 2,
+      "file": "kitchen-battle-v2.webp",
+      "existing": false,
+      "place": "The Walk-in Cooler",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-battle-v3",
+      "biome": "kitchen",
+      "kind": "battle",
+      "variant": 3,
+      "file": "kitchen-battle-v3.webp",
+      "existing": false,
+      "place": "The Pot Wash",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 622,
+        "height": 402,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-battle-v4",
+      "biome": "kitchen",
+      "kind": "battle",
+      "variant": 4,
+      "file": "kitchen-battle-v4.webp",
+      "existing": false,
+      "place": "The Pastry Station",
+      "camera": "deep",
+      "floorBand": {
+        "y": 604,
+        "height": 420,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mini-v1",
+      "biome": "kitchen",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../kitchen/boss_mini.webp",
+      "existing": true,
+      "place": "the range",
+      "camera": "straight",
+      "floorBand": {
+        "y": 638,
+        "height": 386,
+        "estimated": true
+      }
+    },
+    {
+      "id": "kitchen-boss_mini-v2",
+      "biome": "kitchen",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "kitchen-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Expo Window",
+      "camera": "straight",
+      "floorBand": {
+        "y": 622,
+        "height": 402,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mini-v3",
+      "biome": "kitchen",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "kitchen-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Spice Pantry",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 638,
+        "height": 386,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mini-v4",
+      "biome": "kitchen",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "kitchen-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Staff Meal Table",
+      "camera": "deep",
+      "floorBand": {
+        "y": 614,
+        "height": 410,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mid-v1",
+      "biome": "kitchen",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../kitchen/boss_mid.webp",
+      "existing": true,
+      "place": "the dining room door",
+      "camera": "straight",
+      "floorBand": {
+        "y": 650,
+        "height": 374,
+        "estimated": true
+      }
+    },
+    {
+      "id": "kitchen-boss_mid-v2",
+      "biome": "kitchen",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "kitchen-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Banquet Hall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mid-v3",
+      "biome": "kitchen",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "kitchen-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Butchery",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 626,
+        "height": 398,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_mid-v4",
+      "biome": "kitchen",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "kitchen-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Grill Pit",
+      "camera": "deep",
+      "floorBand": {
+        "y": 636,
+        "height": 388,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_final-v1",
+      "biome": "kitchen",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../kitchen/boss_final.webp",
+      "existing": true,
+      "place": "the heart oven",
+      "camera": "straight",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": true
+      }
+    },
+    {
+      "id": "kitchen-boss_final-v2",
+      "biome": "kitchen",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "kitchen-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Pass",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_final-v3",
+      "biome": "kitchen",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "kitchen-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Hellfire Rotisserie",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 619,
+        "height": 405,
+        "estimated": false
+      }
+    },
+    {
+      "id": "kitchen-boss_final-v4",
+      "biome": "kitchen",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "kitchen-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Chef's Table",
+      "camera": "deep",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-battle-v1",
+      "biome": "parking",
+      "kind": "battle",
+      "variant": 1,
+      "file": "parking-battle-v1.webp",
+      "existing": false,
+      "place": "Bay 13B",
+      "camera": "straight",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-battle-v2",
+      "biome": "parking",
+      "kind": "battle",
+      "variant": 2,
+      "file": "parking-battle-v2.webp",
+      "existing": false,
+      "place": "The Trolley Graveyard",
+      "camera": "straight",
+      "floorBand": {
+        "y": 594,
+        "height": 430,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-battle-v3",
+      "biome": "parking",
+      "kind": "battle",
+      "variant": 3,
+      "file": "parking-battle-v3.webp",
+      "existing": false,
+      "place": "The Stairwell Landing",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-battle-v4",
+      "biome": "parking",
+      "kind": "battle",
+      "variant": 4,
+      "file": "parking-battle-v4.webp",
+      "existing": false,
+      "place": "The Endless Ramp",
+      "camera": "deep",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mini-v1",
+      "biome": "parking",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "parking-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Pay Machine",
+      "camera": "straight",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mini-v2",
+      "biome": "parking",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "parking-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Attendant’s Booth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 646,
+        "height": 378,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mini-v3",
+      "biome": "parking",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "parking-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Lost Ticket Office",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 575,
+        "height": 449,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mini-v4",
+      "biome": "parking",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "parking-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Valet Stand",
+      "camera": "deep",
+      "floorBand": {
+        "y": 645,
+        "height": 379,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mid-v1",
+      "biome": "parking",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "parking-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Barrier Gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 641,
+        "height": 383,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mid-v2",
+      "biome": "parking",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "parking-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Car Wash",
+      "camera": "straight",
+      "floorBand": {
+        "y": 575,
+        "height": 449,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mid-v3",
+      "biome": "parking",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "parking-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Clamp Pound",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 575,
+        "height": 449,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mid-v4",
+      "biome": "parking",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "parking-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Loading Bay",
+      "camera": "deep",
+      "floorBand": {
+        "y": 591,
+        "height": 433,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_final-v1",
+      "biome": "parking",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "parking-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Ticket Barrier",
+      "camera": "straight",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_final-v2",
+      "biome": "parking",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "parking-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Lowest Level",
+      "camera": "straight",
+      "floorBand": {
+        "y": 592,
+        "height": 432,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_final-v3",
+      "biome": "parking",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "parking-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Lift Shaft",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_final-v4",
+      "biome": "parking",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "parking-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Reserved Space",
+      "camera": "deep",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-battle-v1",
+      "biome": "callcentre",
+      "kind": "battle",
+      "variant": 1,
+      "file": "callcentre-battle-v1.webp",
+      "existing": false,
+      "place": "The Cubicle Farm",
+      "camera": "straight",
+      "floorBand": {
+        "y": 627,
+        "height": 397,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-battle-v2",
+      "biome": "callcentre",
+      "kind": "battle",
+      "variant": 2,
+      "file": "callcentre-battle-v2.webp",
+      "existing": false,
+      "place": "The Headset Wall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 610,
+        "height": 414,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-battle-v3",
+      "biome": "callcentre",
+      "kind": "battle",
+      "variant": 3,
+      "file": "callcentre-battle-v3.webp",
+      "existing": false,
+      "place": "The Break-Out Booths",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-battle-v4",
+      "biome": "callcentre",
+      "kind": "battle",
+      "variant": 4,
+      "file": "callcentre-battle-v4.webp",
+      "existing": false,
+      "place": "The Endless Aisle",
+      "camera": "deep",
+      "floorBand": {
+        "y": 658,
+        "height": 366,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mini-v1",
+      "biome": "callcentre",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "callcentre-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Team Leader’s Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mini-v2",
+      "biome": "callcentre",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "callcentre-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Quality Monitoring Booth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 615,
+        "height": 409,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mini-v3",
+      "biome": "callcentre",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "callcentre-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Script Library",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mini-v4",
+      "biome": "callcentre",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "callcentre-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Survey Kiosk",
+      "camera": "deep",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mid-v1",
+      "biome": "callcentre",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "callcentre-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Escalation Suite",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mid-v2",
+      "biome": "callcentre",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "callcentre-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Training Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mid-v3",
+      "biome": "callcentre",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "callcentre-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Hold Music Studio",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_mid-v4",
+      "biome": "callcentre",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "callcentre-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Wallboard Hall",
+      "camera": "deep",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_final-v1",
+      "biome": "callcentre",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "callcentre-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Switchboard",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_final-v2",
+      "biome": "callcentre",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "callcentre-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Hold Queue",
+      "camera": "straight",
+      "floorBand": {
+        "y": 603,
+        "height": 421,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_final-v3",
+      "biome": "callcentre",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "callcentre-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Complaints Furnace",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 657,
+        "height": 367,
+        "estimated": false
+      }
+    },
+    {
+      "id": "callcentre-boss_final-v4",
+      "biome": "callcentre",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "callcentre-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Call Recording Archive",
+      "camera": "deep",
+      "floorBand": {
+        "y": 583,
+        "height": 441,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-battle-v1",
+      "biome": "servers",
+      "kind": "battle",
+      "variant": 1,
+      "file": "servers-battle-v1.webp",
+      "existing": false,
+      "place": "The Rack Aisle",
+      "camera": "straight",
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-battle-v2",
+      "biome": "servers",
+      "kind": "battle",
+      "variant": 2,
+      "file": "servers-battle-v2.webp",
+      "existing": false,
+      "place": "The Cable Tray Crawl",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-battle-v3",
+      "biome": "servers",
+      "kind": "battle",
+      "variant": 3,
+      "file": "servers-battle-v3.webp",
+      "existing": false,
+      "place": "The Cooling Loop",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-battle-v4",
+      "biome": "servers",
+      "kind": "battle",
+      "variant": 4,
+      "file": "servers-battle-v4.webp",
+      "existing": false,
+      "place": "The Cold Aisle",
+      "camera": "deep",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mini-v1",
+      "biome": "servers",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "servers-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Helpdesk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mini-v2",
+      "biome": "servers",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "servers-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Ticket Spike Wall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mini-v3",
+      "biome": "servers",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "servers-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Patch Bench",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mini-v4",
+      "biome": "servers",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "servers-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Backup Tape Cage",
+      "camera": "deep",
+      "floorBand": {
+        "y": 608,
+        "height": 416,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mid-v1",
+      "biome": "servers",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "servers-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Network Core",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mid-v2",
+      "biome": "servers",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "servers-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Firewall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mid-v3",
+      "biome": "servers",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "servers-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Lava Chiller",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mid-v4",
+      "biome": "servers",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "servers-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Server Cathedral",
+      "camera": "deep",
+      "floorBand": {
+        "y": 584,
+        "height": 440,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_final-v1",
+      "biome": "servers",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "servers-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Mainframe",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_final-v2",
+      "biome": "servers",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "servers-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Data Lake",
+      "camera": "straight",
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_final-v3",
+      "biome": "servers",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "servers-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Root Directory",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 592,
+        "height": 432,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_final-v4",
+      "biome": "servers",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "servers-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Blue Screen Chamber",
+      "camera": "deep",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-battle-v1",
+      "biome": "hr",
+      "kind": "battle",
+      "variant": 1,
+      "file": "hr-battle-v1.webp",
+      "existing": false,
+      "place": "The Interview Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 630,
+        "height": 394,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-battle-v2",
+      "biome": "hr",
+      "kind": "battle",
+      "variant": 2,
+      "file": "hr-battle-v2.webp",
+      "existing": false,
+      "place": "The Training Video Lounge",
+      "camera": "straight",
+      "floorBand": {
+        "y": 611,
+        "height": 413,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-battle-v3",
+      "biome": "hr",
+      "kind": "battle",
+      "variant": 3,
+      "file": "hr-battle-v3.webp",
+      "existing": false,
+      "place": "The Complaints Filing",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-battle-v4",
+      "biome": "hr",
+      "kind": "battle",
+      "variant": 4,
+      "file": "hr-battle-v4.webp",
+      "existing": false,
+      "place": "The Onboarding Corridor",
+      "camera": "deep",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mini-v1",
+      "biome": "hr",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "hr-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Reception Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 635,
+        "height": 389,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mini-v2",
+      "biome": "hr",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "hr-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Exit Interview Booth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 603,
+        "height": 421,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mini-v3",
+      "biome": "hr",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "hr-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Benefits Counter",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mini-v4",
+      "biome": "hr",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "hr-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Wellness Corner",
+      "camera": "deep",
+      "floorBand": {
+        "y": 665,
+        "height": 359,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mid-v1",
+      "biome": "hr",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "hr-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Disciplinary Hearing",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mid-v2",
+      "biome": "hr",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "hr-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Team-Building Hall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 612,
+        "height": 412,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mid-v3",
+      "biome": "hr",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "hr-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Policy Library",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 580,
+        "height": 444,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_mid-v4",
+      "biome": "hr",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "hr-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Trust Fall Platform",
+      "camera": "deep",
+      "floorBand": {
+        "y": 578,
+        "height": 446,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_final-v1",
+      "biome": "hr",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "hr-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Complaints Box",
+      "camera": "straight",
+      "floorBand": {
+        "y": 650,
+        "height": 374,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_final-v2",
+      "biome": "hr",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "hr-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Personnel Archive",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_final-v3",
+      "biome": "hr",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "hr-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Mandatory Fun Ballroom",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 578,
+        "height": 446,
+        "estimated": false
+      }
+    },
+    {
+      "id": "hr-boss_final-v4",
+      "biome": "hr",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "hr-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Performance Review Throne",
+      "camera": "deep",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-battle-v1",
+      "biome": "marketing",
+      "kind": "battle",
+      "variant": 1,
+      "file": "marketing-battle-v1.webp",
+      "existing": false,
+      "place": "The Mood Board Studio",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-battle-v2",
+      "biome": "marketing",
+      "kind": "battle",
+      "variant": 2,
+      "file": "marketing-battle-v2.webp",
+      "existing": false,
+      "place": "The Mascot Costume Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-battle-v3",
+      "biome": "marketing",
+      "kind": "battle",
+      "variant": 3,
+      "file": "marketing-battle-v3.webp",
+      "existing": false,
+      "place": "The Print Shop",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 608,
+        "height": 416,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-battle-v4",
+      "biome": "marketing",
+      "kind": "battle",
+      "variant": 4,
+      "file": "marketing-battle-v4.webp",
+      "existing": false,
+      "place": "The Billboard Alley",
+      "camera": "deep",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mini-v1",
+      "biome": "marketing",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "marketing-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Social Media Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mini-v2",
+      "biome": "marketing",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "marketing-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Focus Group Mirror",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mini-v3",
+      "biome": "marketing",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "marketing-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Swag Cupboard",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mini-v4",
+      "biome": "marketing",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "marketing-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Jingle Booth",
+      "camera": "deep",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mid-v1",
+      "biome": "marketing",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "marketing-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Pitch Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mid-v2",
+      "biome": "marketing",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "marketing-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Photo Studio",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mid-v3",
+      "biome": "marketing",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "marketing-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Neon Workshop",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_mid-v4",
+      "biome": "marketing",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "marketing-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Launch Stage",
+      "camera": "deep",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_final-v1",
+      "biome": "marketing",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "marketing-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Hype Engine",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_final-v2",
+      "biome": "marketing",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "marketing-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Campaign War Room",
+      "camera": "straight",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_final-v3",
+      "biome": "marketing",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "marketing-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Red Carpet",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "marketing-boss_final-v4",
+      "biome": "marketing",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "marketing-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Brand Shrine",
+      "camera": "deep",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-battle-v1",
+      "biome": "legal",
+      "kind": "battle",
+      "variant": 1,
+      "file": "legal-battle-v1.webp",
+      "existing": false,
+      "place": "The Law Library",
+      "camera": "straight",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-battle-v2",
+      "biome": "legal",
+      "kind": "battle",
+      "variant": 2,
+      "file": "legal-battle-v2.webp",
+      "existing": false,
+      "place": "The Contract Stacks",
+      "camera": "straight",
+      "floorBand": {
+        "y": 606,
+        "height": 418,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-battle-v3",
+      "biome": "legal",
+      "kind": "battle",
+      "variant": 3,
+      "file": "legal-battle-v3.webp",
+      "existing": false,
+      "place": "The Deposition Room",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 583,
+        "height": 441,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-battle-v4",
+      "biome": "legal",
+      "kind": "battle",
+      "variant": 4,
+      "file": "legal-battle-v4.webp",
+      "existing": false,
+      "place": "The Corridor of Appeals",
+      "camera": "deep",
+      "floorBand": {
+        "y": 597,
+        "height": 427,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mini-v1",
+      "biome": "legal",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "legal-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Clerk’s Counter",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mini-v2",
+      "biome": "legal",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "legal-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Notary Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mini-v3",
+      "biome": "legal",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "legal-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Evidence Locker",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mini-v4",
+      "biome": "legal",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "legal-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Witness Stand",
+      "camera": "deep",
+      "floorBand": {
+        "y": 578,
+        "height": 446,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mid-v1",
+      "biome": "legal",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "legal-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Courtroom",
+      "camera": "straight",
+      "floorBand": {
+        "y": 615,
+        "height": 409,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mid-v2",
+      "biome": "legal",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "legal-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Jury Box",
+      "camera": "straight",
+      "floorBand": {
+        "y": 606,
+        "height": 418,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mid-v3",
+      "biome": "legal",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "legal-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Sealing Chamber",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 581,
+        "height": 443,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_mid-v4",
+      "biome": "legal",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "legal-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Archive of Precedent",
+      "camera": "deep",
+      "floorBand": {
+        "y": 659,
+        "height": 365,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_final-v1",
+      "biome": "legal",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "legal-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Infernal Contract",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_final-v2",
+      "biome": "legal",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "legal-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Supreme Bench",
+      "camera": "straight",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_final-v3",
+      "biome": "legal",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "legal-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Signing Chamber",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 668,
+        "height": 356,
+        "estimated": false
+      }
+    },
+    {
+      "id": "legal-boss_final-v4",
+      "biome": "legal",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "legal-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Vault of Fine Print",
+      "camera": "deep",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-battle-v1",
+      "biome": "executive",
+      "kind": "battle",
+      "variant": 1,
+      "file": "executive-battle-v1.webp",
+      "existing": false,
+      "place": "The Open-Plan Lounge",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-battle-v2",
+      "biome": "executive",
+      "kind": "battle",
+      "variant": 2,
+      "file": "executive-battle-v2.webp",
+      "existing": false,
+      "place": "The Golf Simulator",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-battle-v3",
+      "biome": "executive",
+      "kind": "battle",
+      "variant": 3,
+      "file": "executive-battle-v3.webp",
+      "existing": false,
+      "place": "The Wine Cellar",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 570,
+        "height": 454,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-battle-v4",
+      "biome": "executive",
+      "kind": "battle",
+      "variant": 4,
+      "file": "executive-battle-v4.webp",
+      "existing": false,
+      "place": "The Glass Corridor",
+      "camera": "deep",
+      "floorBand": {
+        "y": 683,
+        "height": 341,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mini-v1",
+      "biome": "executive",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "executive-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Assistant's Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 669,
+        "height": 355,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mini-v2",
+      "biome": "executive",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "executive-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Cocktail Bar",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mini-v3",
+      "biome": "executive",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "executive-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Private Lift",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 585,
+        "height": 439,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mini-v4",
+      "biome": "executive",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "executive-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Trophy Cabinet",
+      "camera": "deep",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mid-v1",
+      "biome": "executive",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "executive-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Boardroom",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mid-v2",
+      "biome": "executive",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "executive-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Putting Green",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mid-v3",
+      "biome": "executive",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "executive-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Helipad Lobby",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mid-v4",
+      "biome": "executive",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "executive-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Portrait Gallery",
+      "camera": "deep",
+      "floorBand": {
+        "y": 626,
+        "height": 398,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_final-v1",
+      "biome": "executive",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "executive-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Corner Office",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_final-v2",
+      "biome": "executive",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "executive-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Penthouse Terrace over the lava lake",
+      "camera": "straight",
+      "floorBand": {
+        "y": 586,
+        "height": 438,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_final-v3",
+      "biome": "executive",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "executive-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Chairman's Study",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 626,
+        "height": 398,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_final-v4",
+      "biome": "executive",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "executive-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Bonus Pool",
+      "camera": "deep",
+      "floorBand": {
+        "y": 596,
+        "height": 428,
+        "estimated": false
+      }
+    }
+  ]
+}

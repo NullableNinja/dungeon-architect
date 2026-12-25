@@ -1,12 +1,14 @@
 import type { CompanyState } from './company';
 import { monsterText } from './content';
-import { claimIncome, dungeonOf, stationedIn, type BoardTile, type DungeonState } from './dungeon';
+import { claimIncome, dungeonOf, layoutOf, stationedIn, type BoardTile, type DungeonState } from './dungeon';
+import { checkLayout } from './board'; // 20261225-claude-remodel-drag-001: drops re-check the route
 import { addXp } from './actions';
 import {
-  FRANCHISE, applyLayout, buyComponent, dungeonPermits, exportLayout, fitOut, importLayout, layoutString, permitAllowance, permitsSpent, removeTile, resetLayout,
-  fireCodeGrows, growsPastMaximum, stockOf, swapTiles, synergiesOf, synergyIncomePct, trapBreaksFireCode, trapRows, validateLayout, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
+  FRANCHISE, applyLayout, buyComponent, componentOf, dungeonPermits, exportLayout, fitOut, importLayout, layoutString, permitAllowance, permitsSpent, removeTile, resetLayout,
+  fireCodeGrows, growsPastMaximum, stockOf, swapTiles, synergiesOf, synergyIncomePct, trapBreaksFireCode, trapRows, validateLayout, type Component, type ComponentId, type LayoutProblem, type Synergy, type SynergyId,
 } from './franchise';
 import { withStaffBanking } from './staffing';
+import { dropStaleStances } from './stances'; // soak bot: no stance on a post the remodel took away
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid'; // v1.0 readiness #10
 import { isEarned, opensAtLabel } from './unlocks';
 
@@ -151,7 +153,9 @@ export function commitRemodel(c: CompanyState, n: number, ops: readonly RemodelO
 export function confirmRemodel(c: CompanyState, n: number, ops: readonly RemodelOp[]): CompanyState {
   const preview = remodelPreview(c, n, ops);
   if (!preview.ok) fail(preview.reason ?? 'That remodel cannot be confirmed.');
-  return applyOps(c, n, ops);
+  const next = applyOps(c, n, ops);
+  // 20261225-claude-remodel-drag-001 (soak bot): a removed or moved room's stance goes with the post, never lingers on the slot.
+  return { ...next, dungeons: next.dungeons.map(d => (d.n === n ? dropStaleStances(d) : d)) };
 }
 
 /** The player-facing line for staff sent to the break room ("Grim and Ash went to the break room..."). */
@@ -281,4 +285,110 @@ export function boardScore(c: CompanyState, n: number): number {
     score += (x.lastOutcome?.won ? 1000 : 0) + Math.max(0, (x.stats?.heroesDowned ?? 0) - (c.stats?.heroesDowned ?? 0));
   }
   return score;
+}
+
+// ---------- drag and drop (Package A prototype 02, 20261225-claude-remodel-drag-001) ----------
+/**
+ * What the player holds in the Remodel editor: a tile lifted off the board (its slot) or a component from the tray. The
+ * drag layer and the tap-tap fallback ask the same question for every place it could go, so both light the same slots.
+ */
+export type RemodelCarry = { from: number } | { component: ComponentId };
+/** Where a carried thing lands: a slot after START, or the tray (sell a board tile back). */
+export type DropAt = number | 'tray';
+/** swap: two tiles trade places · move: a tile onto an empty corridor · buy: a component onto a corridor · replace: remove a tile, buy a component there (one undo step) · sell: remove a tile. */
+export type DropAction = 'swap' | 'move' | 'buy' | 'replace' | 'sell';
+export interface DropVerdict {
+  at: DropAt; action: DropAction;
+  /** The edits the drop adds to the draft (one undo step). */
+  ops: RemodelOp[];
+  ok: boolean;
+  /** Why it is refused: the engine's own message (fire code, caps, permits, gold, the lobby rule, the route check). */
+  reason: string | null;
+  /** Permits the drop uses (negative: permits back) and gold it takes (negative: gold back), at the usual Remodel prices. */
+  permits: number; gold: number;
+  /** True when the drop spends gold because the permits ran out. */
+  pastAllowance: boolean;
+  gained: SynergyId[]; lost: SynergyId[];
+  /** Monsters whose room this drop removes (they go to the break room, never fired). */
+  toBreakRoom: number;
+}
+const sameKind = (t: Pick<BoardTile, 'kind' | 'trap'>, c: Component) => t.kind === c.kind && (c.kind !== 'trap' || (t.trap ?? 'spikes') === c.trap);
+/** The draft edits a drop means, or null when it is not a drop at all (onto itself, START, two empty corridors, an empty tile to the tray). */
+export function dropOps(d: DungeonState, carry: RemodelCarry, at: DropAt): { action: DropAction; ops: RemodelOp[] } | null {
+  const target = at === 'tray' ? null : d.tiles[at];
+  if (at !== 'tray' && (at <= 0 || !target)) return null;
+  if ('from' in carry) {
+    const tile = d.tiles[carry.from];
+    if (!tile || carry.from <= 0 || tile.kind === 'corridor') return null;
+    if (at === 'tray') return { action: 'sell', ops: [{ op: 'remove', slot: carry.from }] };
+    if (at === carry.from) return null;
+    return { action: target!.kind === 'corridor' ? 'move' : 'swap', ops: [{ op: 'swap', a: carry.from, b: at }] };
+  }
+  if (at === 'tray') return null;
+  if (target!.kind === 'corridor') return { action: 'buy', ops: [{ op: 'buy', id: carry.component, slot: at }] };
+  return { action: 'replace', ops: [{ op: 'remove', slot: at }, { op: 'buy', id: carry.component, slot: at }] };
+}
+/**
+ * What dropping `carry` at `at` would do to the draft (the company with the draft's edits applied). Pure; never throws.
+ * Every drop goes through the same engine edits as the tap editor (`applyOp`: the raid lock, `validateLayout`, the fire
+ * code, caps, permits and gold) and the route is re-checked with the board engine's `checkLayout`. No rule or price of
+ * its own: a replace is a remove and a buy at their usual prices.
+ */
+export function dropVerdict(draft: CompanyState, n: number, carry: RemodelCarry, at: DropAt): DropVerdict | null {
+  return verdictOn(draft, n, carry, at, beforeOf(draft, n));
+}
+interface Before { d: DungeonState; synergies: Map<SynergyId, number>; posted: string[]; permits: number }
+const beforeOf = (draft: CompanyState, n: number): Before => { const d = dungeonOf(draft, n); return { d, synergies: countIds(synergiesOf(d)), posted: stationedIn(d), permits: permitsSpent(d) }; };
+/** checkLayout per route graph: tile edits never change the graph, so one check serves every slot of a pick-up. */
+const routeChecks = new WeakMap<object, string[]>();
+const routeProblems = (d: DungeonState) => { const l = layoutOf(d); let r = routeChecks.get(l); if (!r) { r = checkLayout(l, d.tiles.length); routeChecks.set(l, r); } return r; };
+function verdictOn(draft: CompanyState, n: number, carry: RemodelCarry, at: DropAt, b: Before): DropVerdict | null {
+  const plan = dropOps(b.d, carry, at);
+  if (!plan) return null;
+  const base = { at, action: plan.action, ops: plan.ops, permits: 0, gold: 0, pastAllowance: false, gained: [] as SynergyId[], lost: [] as SynergyId[], toBreakRoom: 0 };
+  if (!('from' in carry) && at !== 'tray' && sameKind(b.d.tiles[at]!, componentOf(carry.component))) return { ...base, ok: false, reason: 'Already here.' };
+  let next: CompanyState;
+  try {
+    if (remodelLocked(draft, n)) fail(REMODEL_LOCK);
+    if (!remodelOpen(draft)) fail(remodelClosedText());
+    next = plan.ops.reduce((x, op) => applyOp(x, n, op), draft);
+  } catch (e) { return { ...base, ok: false, reason: (e as Error).message }; }
+  const after = dungeonOf(next, n);
+  const route = after.tiles.length === b.d.tiles.length && layoutOf(after) === layoutOf(b.d) ? routeProblems(b.d) : checkLayout(layoutOf(after), after.tiles.length);
+  if (route.length) return { ...base, ok: false, reason: `The floor plan check fails: ${route[0]}.` };
+  const cb = b.synergies, ca = countIds(synergiesOf(after));
+  const posted = new Set(stationedIn(after));
+  const gold = draft.gold - next.gold;
+  return {
+    ...base, ok: true, reason: null, permits: permitsSpent(after) - b.permits, gold, pastAllowance: gold > 0,
+    gained: [...ca].filter(([id, k]) => k > (cb.get(id) ?? 0)).map(([id]) => id),
+    lost: [...cb].filter(([id, k]) => k > (ca.get(id) ?? 0)).map(([id]) => id),
+    toBreakRoom: b.posted.filter(uid => !posted.has(uid)).length,
+  };
+}
+/** The places a drop can be judged at: each slot after START, then the tray. */
+export const dropPlaces = (d: Pick<DungeonState, 'tiles'>): DropAt[] => [...Array.from({ length: Math.max(0, d.tiles.length - 1) }, (_, i) => i + 1), 'tray'];
+/**
+ * A pick-up's verdicts, judged a few at a time: `next(budgetMs)` judges places until the budget is spent and returns the
+ * new ones (the editor lights the board progressively so a lift on a 40-slot board never blocks a frame); `get(at)`
+ * judges one place at once (the slot under the finger). Same verdicts as `dropVerdict`.
+ */
+export function dropJudge(draft: CompanyState, n: number, carry: RemodelCarry, now: () => number = () => Date.now()) {
+  const b = beforeOf(draft, n);
+  const done = new Map<DropAt, DropVerdict | null>();
+  const queue = dropPlaces(b.d);
+  const get = (at: DropAt) => { if (!done.has(at)) done.set(at, verdictOn(draft, n, carry, at, b)); return done.get(at) ?? null; };
+  return {
+    get,
+    next(budgetMs = Infinity): DropVerdict[] {
+      const out: DropVerdict[] = []; const t0 = now();
+      while (queue.length) { const at = queue.shift()!; const v = get(at); if (v) out.push(v); if (now() - t0 >= budgetMs) break; }
+      return out;
+    },
+    get finished() { return queue.length === 0; },
+  };
+}
+/** Every place `carry` could go on dungeon n (each slot after START, then the tray), with its verdict. */
+export function dropVerdicts(draft: CompanyState, n: number, carry: RemodelCarry): DropVerdict[] {
+  return dropJudge(draft, n, carry).next();
 }

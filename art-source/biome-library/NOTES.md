@@ -23,3 +23,28 @@
 - Purgatory Postal Service and Hell’s Kitchen each have a portrait board, four landscape stages, and one 16-cell tile atlas. The source payload is 4,083,542 bytes. Shared tile meanings stay in cells 0–12, the division-specific pair uses 13–14, and the plain path uses 15.
 - Independent review estimated 36.5–41.4% clear floor across the eight stages. The boards use wide unobstructed paper margins around their central dioramas. Division path contrast and sprite grounding still need to be checked in the running game.
 - The manifest uses `status: proposed` and `division: true` per the source brief. The runtime already defines `postal`, `kitchen` and all four special tile IDs. The two submitted text bundles match those IDs and existing memo-effect names.
+
+## Level B13
+
+The Level B13 atlas uses the Crypt’s sixteen-cell order with a mustard and concrete palette. The modular floor and stand-ups are in [the board library](../board-library/README.md). [The stages](stages/README.md) supply four original variants per battle kind. The biome registry points to each kind’s first variant as a source reference, with all sixteen slots listed separately in the stage registry.
+
+## The Hold Line
+
+The Hold Line atlas follows the Crypt’s sixteen-cell order with a sky and blue-grey palette. Its [board kit](../board-library/README.md) covers the floor, the Switchboard, the three boss façades, slabs, dressing and decals. The [stage registry](stages/README.md) holds all sixteen variants.
+
+## The Server Pits
+
+The Server Pits use the Crypt’s order for sixteen original tiles. Basalt, green paper indicators and contained orange coolant tie the atlas to its [modular board](../board-library/README.md). The biome registry points to the first stage per kind, and [the stage registry](stages/README.md) lists all sixteen original backdrops.
+
+## Inhuman Resources
+
+The rose and manila tile atlas follows Crypt cell order. [The modular board kit](../board-library/README.md) assembles around the Complaints Box and [the stage library](stages/README.md) includes the interviews, benefits windows and Heart rooms.
+
+## The Brand Pit
+
+The purple and ember tile atlas uses the Crypt’s sixteen-cell order. A blank intake booth, folded envelope and little megaphone tie the round-trip marks to the [board kit](../board-library/README.md). [The stage library](stages/README.md) supplies sixteen different venues across the four battle tiers.
+
+
+## Hall of Litigation
+
+The sixteen-cell Crypt-order atlas uses ink navy and wax red. The [diorama source kit](../board-library/README.md) assembles around the Infernal Contract. [The library of stages](stages/README.md) covers the court, archives and all four final Hearts.

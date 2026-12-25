@@ -1,0 +1,4858 @@
+{
+ "schemaVersion": 1,
+ "_note": "Competitor Analysis v2, P6 (docs/58 §7): the event library, as data. Every line is a DRAFT for the narrative owner (docs/10, docs/55). The op interpreter, conditions and pools are src/v04/engine/siteVisitEvents.ts.",
+ "pools": {
+  "mystery": {
+   "rival": 0.4,
+   "general": 0.57,
+   "rare": 0.03,
+   "pityPerMystery": 0.01
+  },
+  "treasure": {
+   "petty": 0.25,
+   "lost": 0.75
+  }
+ },
+ "prizes": {
+  "tiers": [
+   {
+    "id": "blank",
+    "p": 0.05,
+    "re": 0
+   },
+   {
+    "id": "small",
+    "p": 0.6,
+    "re": 0.05
+   },
+   {
+    "id": "medium",
+    "p": 0.28,
+    "re": 0.12
+   },
+   {
+    "id": "large",
+    "p": 0.07,
+    "re": 0.35
+   }
+  ],
+  "reels": [
+   "coffee",
+   "stapler",
+   "paperclip",
+   "briefcase"
+  ],
+  "names": {
+   "blank": "Nothing",
+   "small": "Small",
+   "medium": "Medium",
+   "large": "Large"
+  }
+ },
+ "events": [
+  {
+   "id": "L1",
+   "kind": "treasure",
+   "title": "Unclaimed Chest",
+   "sub": "Unclaimed since the last reorg. Finders keepers.",
+   "base": true,
+   "weight": 4,
+   "art": "chest",
+   "choices": [
+    {
+     "label": "Open it",
+     "effect": "45% a skill pick, 30% heal 15%, 25% +30 petty cash.",
+     "outcomes": [
+      {
+       "p": 0.45,
+       "ops": [
+        {
+         "op": "pick"
+        }
+       ],
+       "good": true,
+       "line": "Inside: a training voucher."
+      },
+      {
+       "p": 0.3,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 15
+        }
+       ],
+       "line": "Inside: a first-aid kit."
+      },
+      {
+       "p": 0.25,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 30
+        }
+       ],
+       "line": "Inside: 30 petty cash."
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "Somebody might come back for it.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "kind": "treasure",
+   "title": "The Locked Filing Cabinet",
+   "sub": "Locked. Labelled 'NOT the good stapler'.",
+   "weight": 1,
+   "art": "cabinet",
+   "choices": [
+    {
+     "label": "Force it",
+     "effect": "-10% HP. 50%: a pick and a Keycard behind the files; 50%: it stays shut.",
+     "odds": "50%",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 10
+        },
+        {
+         "op": "pick"
+        },
+        {
+         "op": "keycard",
+         "n": 1
+        }
+       ],
+       "good": true,
+       "line": "It gives."
+      },
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 10
+        }
+       ],
+       "line": "It does not give."
+      }
+     ]
+    },
+    {
+     "label": "Red Tape: requisition the key",
+     "effect": "Spend 1 Red Tape. A Keycard and the 20 petty cash inside.",
+     "cost": {
+      "redTape": 1
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "keycard",
+         "n": 1
+        },
+        {
+         "op": "cash",
+         "n": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "Some cabinets are locked for a reason.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpAbove": 40
+     },
+     "choice": 0
+    },
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "kind": "treasure",
+   "title": "Somebody's Lunch",
+   "sub": "A labelled sandwich. The label is a threat.",
+   "weight": 1,
+   "art": "lunch",
+   "choices": [
+    {
+     "label": "Eat it",
+     "effect": "Heal 25%. 30%: the owner finds you (a fight one tier up).",
+     "odds": "70%",
+     "outcomes": [
+      {
+       "p": 0.7,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 25
+        }
+       ],
+       "good": true,
+       "line": "Delicious. Nobody saw."
+      },
+      {
+       "p": 0.3,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 25
+        },
+        {
+         "op": "fight",
+         "foe": "owner",
+         "win": []
+        }
+       ],
+       "line": "The owner saw."
+      }
+     ]
+    },
+    {
+     "label": "Leave a polite note",
+     "effect": "+6 XP. Passive-aggression is a transferable skill.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "Not your lunch, not your problem.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 50
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "L4",
+   "kind": "treasure",
+   "title": "The Stationery Cupboard",
+   "sub": "Unlocked since the last audit. Take one item for the Field Kit.",
+   "weight": 1,
+   "art": "cupboard",
+   "choices": [
+    {
+     "label": "Take the item",
+     "effect": "A Field Kit item for the rest of the visit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "kit",
+         "tier": "common"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Take the good item",
+     "effect": "A Rare Field Kit item. -10 petty cash (a deposit).",
+     "when": {
+      "cashAtLeast": 10
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "kit",
+         "tier": "rare"
+        },
+        {
+         "op": "cash",
+         "n": -10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Close the cupboard",
+     "effect": "Somebody counts these.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "L5",
+   "kind": "treasure",
+   "title": "The Lost Badge",
+   "sub": "A badge with a better job title than yours.",
+   "weight": 1,
+   "art": "badge",
+   "choices": [
+    {
+     "label": "Wear it",
+     "effect": "Your next Mystery choice with odds is +15% likelier to go well.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "odds",
+         "v": 15,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Hand it in",
+     "effect": "+30 petty cash, the finder's fee.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 30
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "You have a perfectly good title.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "L6",
+   "kind": "treasure",
+   "title": "The Mimic in Accounts",
+   "sub": "This chest is breathing.",
+   "weight": 1,
+   "art": "mimic",
+   "choices": [
+    {
+     "label": "Fight it",
+     "effect": "An elite-lite Mimic Accountant. Win: what it swallowed (a pick).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "fight",
+         "foe": "mimic",
+         "win": [
+          {
+           "op": "pick"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Back away slowly",
+     "effect": "It was probably just the air conditioning.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpAbove": 70
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "PC1",
+   "kind": "treasure",
+   "title": "Expense Envelopes",
+   "sub": "Three envelopes from the rival's petty cash tin. Pick one; it is yours.",
+   "family": "petty",
+   "base": true,
+   "weight": 2,
+   "art": "envelopes",
+   "prize": "envelopes",
+   "choices": [
+    {
+     "label": "Pick an envelope",
+     "effect": "Small, medium or large prize. 5% of envelopes are empty (never two in a row).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "prize",
+         "game": "envelopes"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave the tin",
+     "effect": "Integrity is its own reward. It pays nothing.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "PC2",
+   "kind": "treasure",
+   "title": "Break Room Vending Machine",
+   "sub": "Free play, says the sticker. Pull the lever.",
+   "family": "petty",
+   "base": true,
+   "weight": 2,
+   "art": "vending",
+   "prize": "slots",
+   "choices": [
+    {
+     "label": "Pull the lever",
+     "effect": "Three of a kind pays medium or large, two of a kind small. A jam pays nothing (never twice in a row).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "prize",
+         "game": "slots"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Walk past",
+     "effect": "The machine hums at you, disappointed.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "kind": "shrine",
+   "title": "Birthday Cake",
+   "sub": "Someone's birthday. Nobody knows whose.",
+   "base": true,
+   "weight": 3,
+   "art": "cake",
+   "choices": [
+    {
+     "label": "Take a slice",
+     "effect": "Heal 20% of max HP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Skip the cake",
+     "effect": "Somebody has to stay on target.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "kind": "shrine",
+   "title": "The Nap Pod",
+   "sub": "Booked solid, except now.",
+   "weight": 1,
+   "art": "pod",
+   "choices": [
+    {
+     "label": "Nap",
+     "effect": "Heal 35%. -1 Red Tape (the booking system notices).",
+     "when": {
+      "redTapeAtLeast": 1
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 35
+        },
+        {
+         "op": "redTape",
+         "n": -1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Power nap",
+     "effect": "Heal 20%.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Stay awake",
+     "effect": "Sleep is for the salaried.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "kind": "shrine",
+   "title": "The Coffee Machine",
+   "sub": "Two buttons, both lies.",
+   "weight": 1,
+   "art": "coffee",
+   "choices": [
+    {
+     "label": "Espresso",
+     "effect": "+10% speed for the next 2 fights.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "spd",
+         "v": 10,
+         "fights": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decaf",
+     "effect": "Heal 20%.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Tea, then",
+     "effect": "Nothing happens. Slowly.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 70
+     },
+     "choice": 1
+    },
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "B4",
+   "kind": "shrine",
+   "title": "Water Cooler Gossip",
+   "sub": "Two sorters, one rumour.",
+   "weight": 1,
+   "art": "cooler",
+   "choices": [
+    {
+     "label": "Listen in",
+     "effect": "Heal 20% and see the next 3 days on the track.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 20
+        },
+        {
+         "op": "reveal",
+         "days": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Hydrate and leave",
+     "effect": "Not everything needs to be known.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "B5",
+   "kind": "shrine",
+   "title": "Mandatory Wellness Seminar",
+   "sub": "Attendance is voluntary and recorded.",
+   "weight": 1,
+   "art": "seminar",
+   "choices": [
+    {
+     "label": "Attend",
+     "effect": "Heal 20%.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Skip it",
+     "effect": "+1 Revise and resubmit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "reroll",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave quietly",
+     "effect": "Nobody takes the register anyway.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 80
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "P1",
+   "kind": "merchant",
+   "title": "The Vending Machine",
+   "sub": "Takes petty cash and complaints. Only one of those works.",
+   "multi": true,
+   "base": true,
+   "weight": 3,
+   "art": "vending",
+   "choices": [
+    {
+     "label": "Espresso (30)",
+     "effect": "Heal 40% of max HP.",
+     "cost": {
+      "cash": 30
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 40
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Training course (60)",
+     "effect": "One skill pick.",
+     "cost": {
+      "cash": 60
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pick"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Walk past",
+     "effect": "Budget is a state of mind.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 60
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    },
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "kind": "merchant",
+   "title": "The Supply Catalogue",
+   "sub": "Next-day delivery, last century.",
+   "multi": true,
+   "weight": 1,
+   "art": "catalogue",
+   "choices": [
+    {
+     "label": "A common card (60)",
+     "effect": "One pick.",
+     "cost": {
+      "cash": 60
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pick"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "A rare card (90)",
+     "effect": "A Rare-or-better pick.",
+     "cost": {
+      "cash": 90
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "rare"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "An epic card (130)",
+     "effect": "An Epic pick (Rare if no Epic is left).",
+     "cost": {
+      "cash": 130
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "epic"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Close the catalogue",
+     "effect": "Window shopping is free.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 2
+    },
+    {
+     "choice": 1
+    },
+    {
+     "choice": 0
+    },
+    {
+     "choice": 3
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "kind": "merchant",
+   "title": "The Surplus Auction",
+   "sub": "Lot 7: a crate. Contents: yes.",
+   "weight": 1,
+   "art": "auction",
+   "choices": [
+    {
+     "label": "Bid 60",
+     "effect": "40%: a Rare-or-better pick. 60%: a crate of nothing much (+10 XP).",
+     "cost": {
+      "cash": 60
+     },
+     "odds": "40%",
+     "outcomes": [
+      {
+       "p": 0.4,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "rare"
+        }
+       ],
+       "good": true,
+       "line": "A rare find."
+      },
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 10
+        }
+       ],
+       "line": "Packing peanuts."
+      }
+     ]
+    },
+    {
+     "label": "Pass",
+     "effect": "Going, going, gone. To someone else.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "kind": "merchant",
+   "title": "The Rival's Gift Shop",
+   "sub": "Branded everything.",
+   "multi": true,
+   "weight": 1,
+   "art": "giftshop",
+   "choices": [
+    {
+     "label": "Buy a Field Kit item (60)",
+     "effect": "A Rare Field Kit item for the rest of the visit.",
+     "cost": {
+      "cash": 60
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "kit",
+         "tier": "rare"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Trade in a passive copy",
+     "effect": "Your weakest passive copy for store credit: a pick and +20 petty cash.",
+     "when": {
+      "hasPassive": true
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "sellPassive"
+        },
+        {
+         "op": "pick"
+        },
+        {
+         "op": "cash",
+         "n": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave",
+     "effect": "You already have a mug.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    },
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "kind": "merchant",
+   "title": "Petty Cash Audit",
+   "sub": "Please justify every coin.",
+   "when": {
+    "cashAtLeast": 50
+   },
+   "weight": 1,
+   "art": "audit",
+   "choices": [
+    {
+     "label": "Comply",
+     "effect": "-20 petty cash. +1 Revise and resubmit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "cash",
+         "n": -20
+        },
+        {
+         "op": "reroll",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Appeal",
+     "effect": "Spend 1 Red Tape. No loss.",
+     "cost": {
+      "redTape": 1
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": []
+      }
+     ]
+    },
+    {
+     "label": "Walk out",
+     "effect": "The next Procurement is half price.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "shop",
+         "v": 50,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Ignore the auditor",
+     "effect": "They will write a memo. They always do.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "id": "M1",
+   "kind": "mystery",
+   "title": "The Suggestion Box",
+   "sub": "The sign says 65% of suggestions are read.",
+   "art": "suggestion",
+   "choices": [
+    {
+     "label": "Post a suggestion",
+     "effect": "Read: a free skill pick. Read aloud at the all-hands: -10% HP.",
+     "odds": "55%",
+     "outcomes": [
+      {
+       "p": 0.55,
+       "ops": [
+        {
+         "op": "pick"
+        }
+       ],
+       "good": true,
+       "line": "Management loves the energy."
+      },
+      {
+       "p": 0.45,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 10
+        }
+       ],
+       "line": "Read aloud at the all-hands."
+      }
+     ]
+    },
+    {
+     "label": "Walk past",
+     "effect": "Nothing ventured, nothing lost.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "kind": "mystery",
+   "title": "The Wellness Coordinator",
+   "sub": "Offers a choice, and a pamphlet either way.",
+   "art": "wellness",
+   "choices": [
+    {
+     "label": "A wellness session",
+     "effect": "Heal 20% of max HP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "A skills workshop",
+     "effect": "60%: one skill pick. 40%: you doze off.",
+     "odds": "60%",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "pick"
+        }
+       ],
+       "good": true,
+       "line": "Learned something."
+      },
+      {
+       "p": 0.4,
+       "ops": [],
+       "line": "Dozed off."
+      }
+     ]
+    },
+    {
+     "label": "Walk past",
+     "effect": "Nothing ventured, nothing lost.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 50
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "kind": "mystery",
+   "title": "The Non-compete Clause",
+   "sub": "A contract, a pen and a very persuasive lawyer.",
+   "art": "contract",
+   "choices": [
+    {
+     "label": "Sign it",
+     "effect": "A new active skill at level 3, for -12% max HP for the rest of the visit.",
+     "pact": true,
+     "when": {
+      "freeActive": true
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "nonCompete"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decline",
+     "effect": "Read the small print. Decline politely.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "kind": "mystery",
+   "title": "Rival contractors",
+   "sub": "Your Nemesis party is auditing the same building.",
+   "art": "rivals",
+   "choices": [
+    {
+     "label": "Share notes",
+     "effect": "+8 XP. Professional courtesy.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Race them",
+     "effect": "Beat the day-30 CEO and they lose the race.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "race"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Avoid them",
+     "effect": "Some colleagues are best seen from a distance.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "kind": "mystery",
+   "title": "The water-cooler rumour",
+   "sub": "Everyone has heard something.",
+   "base": true,
+   "art": "cooler",
+   "choices": [
+    {
+     "label": "Listen in",
+     "effect": "+6 XP and +15 petty cash.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 6
+        },
+        {
+         "op": "cash",
+         "n": 15
+        },
+        {
+         "op": "gossip"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Keep walking",
+     "effect": "Rumours travel without you.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M6",
+   "kind": "mystery",
+   "title": "The Photocopier Jam",
+   "sub": "It's jammed. It's always jammed.",
+   "art": "photocopier",
+   "choices": [
+    {
+     "label": "Fix it",
+     "effect": "60%: +1 Red Tape. 40%: -6% HP.",
+     "odds": "60%",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "redTape",
+         "n": 1
+        }
+       ],
+       "good": true,
+       "line": "It purrs. A spare form drops out."
+      },
+      {
+       "p": 0.4,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 6
+        }
+       ],
+       "line": "It bites."
+      }
+     ]
+    },
+    {
+     "label": "Kick it",
+     "effect": "30%: a skill pick.",
+     "odds": "30%",
+     "outcomes": [
+      {
+       "p": 0.3,
+       "ops": [
+        {
+         "op": "pick"
+        }
+       ],
+       "good": true,
+       "line": "Something useful falls out."
+      },
+      {
+       "p": 0.7,
+       "ops": [],
+       "line": "It sulks."
+      }
+     ]
+    },
+    {
+     "label": "Walk past",
+     "effect": "Nothing ventured, nothing lost.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M7",
+   "kind": "mystery",
+   "title": "The Fire Drill",
+   "sub": "This is a drill. Probably.",
+   "art": "firedrill",
+   "choices": [
+    {
+     "label": "Evacuate",
+     "effect": "+6 XP. Safe.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Loot the desks",
+     "effect": "70%: +40 petty cash. 30%: -10% HP.",
+     "odds": "70%",
+     "outcomes": [
+      {
+       "p": 0.7,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 40
+        }
+       ],
+       "good": true,
+       "line": "Nobody locks their drawers here."
+      },
+      {
+       "p": 0.3,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 10
+        }
+       ],
+       "line": "It was not a drill."
+      }
+     ]
+    },
+    {
+     "label": "Stay at your desk",
+     "effect": "You have a deadline.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M8",
+   "kind": "mystery",
+   "title": "The Trust Fall",
+   "sub": "Team building, mandatory.",
+   "art": "trustfall",
+   "choices": [
+    {
+     "label": "Fall",
+     "effect": "60%: +1 Office Snack Stash copy. 40%: -10% HP.",
+     "odds": "60%",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "card",
+         "id": "office_snack_stash"
+        }
+       ],
+       "good": true,
+       "line": "They caught you. Snacks all round."
+      },
+      {
+       "p": 0.4,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 10
+        }
+       ],
+       "line": "They did not."
+      }
+     ]
+    },
+    {
+     "label": "Opt out",
+     "effect": "Trust is earned. Mostly by others.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M9",
+   "kind": "mystery",
+   "title": "Bring Your Pet to Work Day",
+   "sub": "A hellhound wants a pat.",
+   "art": "pet",
+   "choices": [
+    {
+     "label": "Pat it",
+     "effect": "It follows you around: +5% attack for 5 days.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "atk",
+         "v": 5,
+         "days": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Walk on",
+     "effect": "Not all good dogs are good.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M10",
+   "kind": "mystery",
+   "title": "The Lift",
+   "sub": "It only goes to the floor you need. Suspicious.",
+   "art": "lift",
+   "choices": [
+    {
+     "label": "Take it",
+     "effect": "Tomorrow is a Break Room.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "next",
+         "kind": "shrine"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "The stairs",
+     "effect": "+8 XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Wait for the next one",
+     "effect": "It never comes.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 50
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M11",
+   "kind": "mystery",
+   "title": "The Leaver's Card",
+   "sub": "A rival employee is leaving. Sign the card.",
+   "art": "card",
+   "choices": [
+    {
+     "label": "Sign it",
+     "effect": "+8 Intel and a line of gossip.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "intel",
+         "n": 8
+        },
+        {
+         "op": "gossip"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Take their stapler",
+     "effect": "A Field Kit item (a weapon).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "kit",
+         "tier": "common",
+         "slot": "weapon"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Pass it on",
+     "effect": "You barely knew them.",
+     "walk": true,
+     "outcomes": []
+    },
+    {
+     "label": "Sign their golden parachute",
+     "effect": "Once a visit, get back up at 40%; −15% max HP.",
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pact",
+         "id": "golden_parachute"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M12",
+   "kind": "mystery",
+   "title": "Hot Desking",
+   "sub": "Swap desks, swap luck.",
+   "art": "desk",
+   "choices": [
+    {
+     "label": "Swap",
+     "effect": "Trade one copy of your weakest passive for a random Rare passive.",
+     "when": {
+      "hasPassive": true
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "tradePassive",
+         "rarity": "rare"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Keep your desk",
+     "effect": "It knows your shape.",
+     "walk": true,
+     "outcomes": []
+    },
+    {
+     "label": "Take a zero-hours contract",
+     "effect": "+25% attack and magic; Break Rooms heal half as much.",
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pact",
+         "id": "zero_hours_contract"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M13",
+   "kind": "mystery",
+   "title": "The Office Raffle",
+   "sub": "10 petty cash a ticket.",
+   "art": "raffle",
+   "choices": [
+    {
+     "label": "Buy a ticket (10)",
+     "effect": "15%: an Epic pick. 85%: a lollipop (+2% HP).",
+     "cost": {
+      "cash": 10
+     },
+     "odds": "15%",
+     "outcomes": [
+      {
+       "p": 0.15,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "epic"
+        }
+       ],
+       "good": true,
+       "line": "Winner!"
+      },
+      {
+       "p": 0.85,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 2
+        }
+       ],
+       "line": "A lollipop."
+      }
+     ]
+    },
+    {
+     "label": "No thanks",
+     "effect": "The house always wins. The house is HR.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M14",
+   "kind": "mystery",
+   "title": "Casual Friday",
+   "sub": "Dress down, guard down.",
+   "art": "casual",
+   "choices": [
+    {
+     "label": "Dress down",
+     "effect": "+15% speed, -10% defence for 5 days.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "spd",
+         "v": 15,
+         "days": 5
+        },
+        {
+         "op": "buff",
+         "k": "def",
+         "v": -10,
+         "days": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Keep the tie on",
+     "effect": "Standards.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M15",
+   "kind": "mystery",
+   "title": "The Printer Prophecy",
+   "sub": "It prints tomorrow.",
+   "art": "printer",
+   "choices": [
+    {
+     "label": "Read it",
+     "effect": "See the next 5 days on the track.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "reveal",
+         "days": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Recycle it",
+     "effect": "The future is paperless anyway.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M16",
+   "kind": "mystery",
+   "title": "The Lost Intern",
+   "sub": "An intern, lost since induction.",
+   "art": "intern",
+   "choices": [
+    {
+     "label": "Escort them",
+     "effect": "+8 XP, and they give you their Keycard.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 8
+        },
+        {
+         "op": "keycard",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Point and leave",
+     "effect": "+4 XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Pretend not to see",
+     "effect": "They will find their way. Eventually.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M17",
+   "kind": "mystery",
+   "title": "The Self-Assessment",
+   "sub": "Rate yourself honestly.",
+   "art": "assessment",
+   "choices": [
+    {
+     "label": "Rate your attack highly",
+     "effect": "60%: +10% attack for the visit. 40%: -5%.",
+     "odds": "60%",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "atk",
+         "v": 10
+        }
+       ],
+       "good": true,
+       "line": "Your manager agrees."
+      },
+      {
+       "p": 0.4,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "atk",
+         "v": -5
+        }
+       ],
+       "line": "Your manager disagrees."
+      }
+     ]
+    },
+    {
+     "label": "Rate your defence highly",
+     "effect": "60%: +10% defence for the visit. 40%: -5%.",
+     "odds": "60%",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "def",
+         "v": 10
+        }
+       ],
+       "good": true,
+       "line": "Approved."
+      },
+      {
+       "p": 0.4,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "def",
+         "v": -5
+        }
+       ],
+       "line": "Noted."
+      }
+     ]
+    },
+    {
+     "label": "Skip it",
+     "effect": "Self-awareness can wait.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "id": "M18",
+   "kind": "mystery",
+   "title": "Two Doors",
+   "sub": "One says Authorised Personnel. One says Fire Exit.",
+   "art": "doors",
+   "choices": [
+    {
+     "label": "Authorised Personnel",
+     "effect": "An elite-lite fight. Win: a pick.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "fight",
+         "foe": "lite",
+         "win": [
+          {
+           "op": "pick"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Fire Exit",
+     "effect": "Heal 20%.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Neither",
+     "effect": "Corridors are underrated.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpAbove": 70
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M19",
+   "kind": "mystery",
+   "title": "The Out-of-Office Reply",
+   "sub": "Tomorrow's foes are on leave.",
+   "art": "ooo",
+   "choices": [
+    {
+     "label": "Pay 20 for the leave form",
+     "effect": "Your next department fight becomes a Break Room. Today pays nothing (you filed it in your own time).",
+     "cost": {
+      "cash": 20
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "skipFight",
+         "v": 1,
+         "uses": 1
+        },
+        {
+         "op": "noPay"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Ignore it",
+     "effect": "Everyone comes back eventually.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M20",
+   "kind": "mystery",
+   "title": "The Haunted Spreadsheet",
+   "sub": "Cell B13 screams.",
+   "art": "spreadsheet",
+   "choices": [
+    {
+     "label": "Debug it",
+     "effect": "-5% HP. 50%: a skill pick.",
+     "odds": "50%",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 5
+        },
+        {
+         "op": "pick"
+        }
+       ],
+       "good": true,
+       "line": "Fixed. Mostly."
+      },
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 5
+        }
+       ],
+       "line": "It screams back."
+      }
+     ]
+    },
+    {
+     "label": "Close it",
+     "effect": "Without saving.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpAbove": 50
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M21",
+   "kind": "mystery",
+   "title": "The All-Hands",
+   "sub": "Attendance is compulsory.",
+   "art": "allhands",
+   "choices": [
+    {
+     "label": "Attend",
+     "effect": "+8 XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Sneak out",
+     "effect": "Spend 1 Red Tape. +1 Revise and resubmit.",
+     "cost": {
+      "redTape": 1
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "reroll",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Dial in on mute",
+     "effect": "Nobody can tell.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M22",
+   "kind": "mystery",
+   "title": "Coffee With the Competition",
+   "sub": "A rival manager wants to 'compare notes'.",
+   "art": "coffee",
+   "choices": [
+    {
+     "label": "Compare notes",
+     "effect": "+1 Revise and resubmit. The next elite has +5% HP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "reroll",
+         "n": 1
+        },
+        {
+         "op": "buff",
+         "k": "eliteHp",
+         "v": 5,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decline",
+     "effect": "Loose lips sink visits.",
+     "walk": true,
+     "outcomes": []
+    },
+    {
+     "label": "Sign an exclusivity deal",
+     "effect": "+35% skill damage; no passive cards are offered for 5 days.",
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pact",
+         "id": "exclusivity_deal"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "M23",
+   "kind": "mystery",
+   "title": "The Ergonomic Assessment",
+   "sub": "Your chair is a hazard.",
+   "art": "chair",
+   "choices": [
+    {
+     "label": "Replace it",
+     "effect": "+1 Ergonomic Workshop copy.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "card",
+         "id": "ergonomic_workshop"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Sell it",
+     "effect": "+25 petty cash.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 25
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Keep the chair",
+     "effect": "It has character.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "M24",
+   "kind": "mystery",
+   "title": "The Shredding Bin",
+   "sub": "Confidential. Very.",
+   "art": "shredder",
+   "choices": [
+    {
+     "label": "Shred a passive copy",
+     "effect": "Lose one copy of your weakest passive. +1 Shred and a pick.",
+     "when": {
+      "hasPassive": true
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "sellPassive"
+        },
+        {
+         "op": "shred",
+         "n": 1
+        },
+        {
+         "op": "pick"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "Some secrets should stay paper.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "BR1",
+   "kind": "mystery",
+   "title": "Out of Order",
+   "sub": "Every light in the corridor is out of order. On purpose.",
+   "art": "dark",
+   "rival": "brimstone",
+   "choices": [
+    {
+     "label": "Feel your way",
+     "effect": "60%: +25 petty cash. 40%: an ambush in the dark.",
+     "odds": "60%",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 25
+        }
+       ],
+       "good": true,
+       "line": "You find a dropped wallet."
+      },
+      {
+       "p": 0.4,
+       "ops": [
+        {
+         "op": "fight",
+         "foe": "ambush_lite",
+         "win": [
+          {
+           "op": "xp",
+           "n": 10
+          }
+         ]
+        }
+       ],
+       "line": "Something finds you."
+      }
+     ]
+    },
+    {
+     "label": "Report it",
+     "effect": "+6 XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Go round",
+     "effect": "The long way is lit.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "BR2",
+   "kind": "mystery",
+   "title": "Budget Cuts",
+   "sub": "Brimstone is cutting the Break Room budget. Again.",
+   "art": "budget",
+   "rival": "brimstone",
+   "choices": [
+    {
+     "label": "Accept the cuts",
+     "effect": "+30 petty cash. Break Rooms heal 25% less for 5 days.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 30
+        },
+        {
+         "op": "buff",
+         "k": "rest",
+         "v": -25,
+         "days": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Bribe the caretaker (30)",
+     "effect": "No cut.",
+     "cost": {
+      "cash": 30
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": []
+      }
+     ]
+    },
+    {
+     "label": "Pretend you didn't hear",
+     "effect": "The cuts happen anyway, elsewhere.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "id": "BR3",
+   "kind": "mystery",
+   "title": "Pay and Display",
+   "sub": "Visitor parking. The machine takes exact change only.",
+   "art": "parking",
+   "rival": "brimstone",
+   "choices": [
+    {
+     "label": "Pay 15",
+     "effect": "+1 Red Tape (a parking permit).",
+     "cost": {
+      "cash": 15
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "redTape",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Risk the clamp",
+     "effect": "70%: nothing. 30%: -10% HP and -10% speed for 3 days.",
+     "odds": "70%",
+     "outcomes": [
+      {
+       "p": 0.7,
+       "ops": [],
+       "good": true,
+       "line": "No warden today."
+      },
+      {
+       "p": 0.3,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 10
+        },
+        {
+         "op": "buff",
+         "k": "spd",
+         "v": -10,
+         "days": 3
+        }
+       ],
+       "line": "Clamped."
+      }
+     ]
+    },
+    {
+     "label": "Walk instead",
+     "effect": "+0. Good for the heart.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 2
+    }
+   ]
+  },
+  {
+   "id": "BR4",
+   "kind": "mystery",
+   "title": "The Boiler Inspection",
+   "sub": "The boiler is overdue an inspection. So is everything.",
+   "art": "boiler",
+   "rival": "brimstone",
+   "choices": [
+    {
+     "label": "Tighten the valve",
+     "effect": "65%: a Facilities pick (or a level on one). 35%: -8% HP.",
+     "odds": "65%",
+     "outcomes": [
+      {
+       "p": 0.65,
+       "ops": [
+        {
+         "op": "levelActive",
+         "dept": "facilities"
+        }
+       ],
+       "good": true,
+       "line": "It hums happily."
+      },
+      {
+       "p": 0.35,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 8
+        }
+       ],
+       "line": "Steam. Everywhere."
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "Not your boiler.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "BR5",
+   "kind": "mystery",
+   "title": "Lost Car Keys",
+   "sub": "A caretaker has lost the keys to everything.",
+   "art": "keys",
+   "rival": "brimstone",
+   "choices": [
+    {
+     "label": "Help look",
+     "effect": "A Commute item for the Field Kit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "kit",
+         "tier": "common",
+         "slot": "commute"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Ignore",
+     "effect": "They are probably in the boiler room.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "UN1",
+   "kind": "mystery",
+   "title": "Wrong Delivery",
+   "sub": "Undertow misdelivers 1 parcel in 3. This one has your name on it, spelt wrong.",
+   "art": "parcel",
+   "rival": "undertow",
+   "choices": [
+    {
+     "label": "Open the parcel",
+     "effect": "50%: a pick. 50%: it is a Slime Intern, and it is upset (a fight).",
+     "odds": "50%",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "pick"
+        }
+       ],
+       "good": true,
+       "line": "A training manual."
+      },
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "fight",
+         "foe": "slime",
+         "win": []
+        }
+       ],
+       "line": "It was a Slime Intern."
+      }
+     ]
+    },
+    {
+     "label": "Return to sender",
+     "effect": "+15 petty cash.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it on the belt",
+     "effect": "Nothing happens. You will always wonder.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "UN2",
+   "kind": "mystery",
+   "title": "Signed For",
+   "sub": "A delivery for 'whoever is holding the pen'.",
+   "art": "signature",
+   "rival": "undertow",
+   "choices": [
+    {
+     "label": "Sign",
+     "effect": "+1 level to one of your active skills. -5% max HP.",
+     "when": {
+      "levelableActive": true
+     },
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "levelActive"
+        },
+        {
+         "op": "maxHp",
+         "pct": -5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Refuse",
+     "effect": "Never sign for what you didn't order.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "UN3",
+   "kind": "mystery",
+   "title": "The Sluice Gate",
+   "sub": "A big red wheel labelled DO NOT.",
+   "art": "sluice",
+   "rival": "undertow",
+   "choices": [
+    {
+     "label": "Open it",
+     "effect": "Your next department fight is washed out (it becomes a Break Room). You lose today's pay.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "skipFight",
+         "v": 1,
+         "uses": 1
+        },
+        {
+         "op": "noPay"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "DO NOT is a strong argument.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "UN4",
+   "kind": "mystery",
+   "title": "Next-Day Delivery",
+   "sub": "Guaranteed by tomorrow. Probably.",
+   "art": "delivery",
+   "rival": "undertow",
+   "choices": [
+    {
+     "label": "Pay 20",
+     "effect": "Tomorrow you roll twice and keep either.",
+     "cost": {
+      "cash": 20
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "double",
+         "v": 1,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "No thanks",
+     "effect": "Standard delivery is fine.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "UN5",
+   "kind": "mystery",
+   "title": "The Dead Letter Office",
+   "sub": "Letters nobody could deliver. Some are about you.",
+   "art": "letters",
+   "rival": "undertow",
+   "choices": [
+    {
+     "label": "Read one",
+     "effect": "+5 Intel and a line of gossip.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "intel",
+         "n": 5
+        },
+        {
+         "op": "gossip"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Burn them",
+     "effect": "Heal 10%. Warm, at least.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave them",
+     "effect": "Dead letters tell no tales.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "OQ1",
+   "kind": "mystery",
+   "title": "Cease and Desist",
+   "sub": "A letter from Ossuary & Quill. About you, standing there.",
+   "art": "letter",
+   "rival": "ossuary",
+   "choices": [
+    {
+     "label": "Comply",
+     "effect": "Your first active skill is suspended for 3 days. +40 petty cash (costs).",
+     "when": {
+      "hasActive": true
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "suspend",
+         "v": 1,
+         "days": 3
+        },
+        {
+         "op": "cash",
+         "n": 40
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Contest it",
+     "effect": "Spend 1 Red Tape. Nothing happens.",
+     "cost": {
+      "redTape": 1
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": []
+      }
+     ]
+    },
+    {
+     "label": "Fight the bailiff",
+     "effect": "A department fight one tier up. Win: +8 XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "fight",
+         "foe": "owner",
+         "win": [
+          {
+           "op": "xp",
+           "n": 8
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Tear it up",
+     "effect": "Unenforceable. Probably.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 3
+    }
+   ]
+  },
+  {
+   "id": "OQ2",
+   "kind": "mystery",
+   "title": "The Fine Print",
+   "sub": "A waiver, eleven pages, one signature line.",
+   "art": "waiver",
+   "rival": "ossuary",
+   "choices": [
+    {
+     "label": "Sign the waiver",
+     "effect": "A Rare-or-better pick. Break Rooms heal 10% less for the rest of the visit.",
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "rare"
+        },
+        {
+         "op": "buff",
+         "k": "rest",
+         "v": -10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Read it first",
+     "effect": "+6 XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decline",
+     "effect": "You know better.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "OQ3",
+   "kind": "mystery",
+   "title": "Discovery",
+   "sub": "Ossuary's filing room. Documents, everywhere.",
+   "art": "files",
+   "rival": "ossuary",
+   "choices": [
+    {
+     "label": "Request documents",
+     "effect": "50%: the CEO's phase 2 file (shown in the dossier from now on). 50%: -5% HP (papercuts).",
+     "odds": "50%",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "revealCeo"
+        },
+        {
+         "op": "intel",
+         "n": 5
+        }
+       ],
+       "good": true,
+       "line": "Found the CEO's file."
+      },
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 5
+        }
+       ],
+       "line": "Papercuts."
+      }
+     ]
+    },
+    {
+     "label": "Decline",
+     "effect": "Discovery is a two-way street.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "OQ4",
+   "kind": "mystery",
+   "title": "The Records Room",
+   "sub": "Every claim ever filed. Some still unpaid.",
+   "art": "records",
+   "rival": "ossuary",
+   "choices": [
+    {
+     "label": "File a claim",
+     "effect": "50%: a skill pick. 50%: a Skeleton Clerk objects (a fight).",
+     "odds": "50%",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "pick"
+        }
+       ],
+       "good": true,
+       "line": "Claim approved."
+      },
+      {
+       "p": 0.5,
+       "ops": [
+        {
+         "op": "fight",
+         "foe": "clerk",
+         "win": []
+        }
+       ],
+       "line": "Objection!"
+      }
+     ]
+    },
+    {
+     "label": "Leave",
+     "effect": "The records will outlive you.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "OQ5",
+   "kind": "mystery",
+   "title": "Billable Hours",
+   "sub": "Retain counsel. By the minute.",
+   "art": "counsel",
+   "rival": "ossuary",
+   "choices": [
+    {
+     "label": "Retain counsel (50)",
+     "effect": "The next elite starts with 20% less HP.",
+     "cost": {
+      "cash": 50
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "eliteHp",
+         "v": -20,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decline",
+     "effect": "You will represent yourself.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "GC1",
+   "kind": "mystery",
+   "title": "The Tasting Menu",
+   "sub": "Three courses, a fee each.",
+   "art": "tasting",
+   "rival": "gildmaw",
+   "choices": [
+    {
+     "label": "Three courses (30)",
+     "effect": "Heal 45%.",
+     "cost": {
+      "cash": 30
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 45
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Just the bread",
+     "effect": "Heal 5%.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Not hungry",
+     "effect": "Gildmaw charges for the menu anyway.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 50
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "GC2",
+   "kind": "mystery",
+   "title": "Compound Interest",
+   "sub": "A Gildmaw banker offers 'a modest return'.",
+   "art": "interest",
+   "rival": "gildmaw",
+   "choices": [
+    {
+     "label": "Invest all petty cash",
+     "effect": "Paid back x1.5 on day 20, if you reach it.",
+     "when": {
+      "cashAtLeast": 10,
+      "dayBefore": 20
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "invest"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Keep it",
+     "effect": "A coin in hand.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "GC3",
+   "kind": "mystery",
+   "title": "The Vault Tour",
+   "sub": "The safe is right there. So is the alarm.",
+   "art": "vault",
+   "rival": "gildmaw",
+   "choices": [
+    {
+     "label": "Crack the safe",
+     "effect": "45%: an Epic pick. 55%: the alarm (an elite-lite fight).",
+     "odds": "45%",
+     "outcomes": [
+      {
+       "p": 0.45,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "epic"
+        }
+       ],
+       "good": true,
+       "line": "Click."
+      },
+      {
+       "p": 0.55,
+       "ops": [
+        {
+         "op": "fight",
+         "foe": "lite",
+         "win": [
+          {
+           "op": "xp",
+           "n": 10
+          }
+         ]
+        }
+       ],
+       "line": "The alarm."
+      }
+     ]
+    },
+    {
+     "label": "Admire it",
+     "effect": "From a respectful distance.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "GC4",
+   "kind": "mystery",
+   "title": "The Dress Code",
+   "sub": "Jacket required. You have no jacket.",
+   "art": "jacket",
+   "rival": "gildmaw",
+   "choices": [
+    {
+     "label": "Borrow a jacket",
+     "effect": "A Field Kit item (armour).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "kit",
+         "tier": "common",
+         "slot": "armour"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Argue",
+     "effect": "+1 Red Tape (a formal complaint).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "redTape",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave",
+     "effect": "You did not want to go in anyway.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "GC5",
+   "kind": "mystery",
+   "title": "Members Only",
+   "sub": "A day pass to the members' bar.",
+   "art": "members",
+   "rival": "gildmaw",
+   "choices": [
+    {
+     "label": "A day pass (40)",
+     "effect": "The next 3 Procurements are half price.",
+     "cost": {
+      "cash": 40
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "shop",
+         "v": 50,
+         "uses": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "No thanks",
+     "effect": "You are not a joiner.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "SW1",
+   "kind": "mystery",
+   "title": "Have You Tried Turning It Off?",
+   "sub": "A helpdesk sign, and a big switch.",
+   "art": "reboot",
+   "rival": "slagworks",
+   "choices": [
+    {
+     "label": "Reboot yourself",
+     "effect": "Lose your temporary buffs. Heal 15%.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "loseBuffs"
+        },
+        {
+         "op": "heal",
+         "pct": 15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "No thanks",
+     "effect": "You will stay on, thanks.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 50
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "SW2",
+   "kind": "mystery",
+   "title": "Forge a Copy",
+   "sub": "The foundry can copy anything. Mostly.",
+   "art": "forge",
+   "rival": "slagworks",
+   "choices": [
+    {
+     "label": "Copy a passive",
+     "effect": "+1 copy of a passive you own. -6% max HP.",
+     "when": {
+      "hasPassive": true
+     },
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "copyPassive"
+        },
+        {
+         "op": "maxHp",
+         "pct": -6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "No thanks",
+     "effect": "Originals only.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "SW3",
+   "kind": "mystery",
+   "title": "The Helpdesk Ticket",
+   "sub": "Log it, and wait.",
+   "art": "ticket",
+   "rival": "slagworks",
+   "choices": [
+    {
+     "label": "Log it",
+     "effect": "60%: a free pick in 5 days. 40%: closed, won't fix.",
+     "odds": "60%",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "later",
+         "days": 5
+        }
+       ],
+       "good": true,
+       "line": "Ticket logged."
+      },
+      {
+       "p": 0.4,
+       "ops": [],
+       "line": "Closed: won't fix."
+      }
+     ]
+    },
+    {
+     "label": "Escalate",
+     "effect": "Spend 1 Red Tape. 60%: the pick in 2 days.",
+     "cost": {
+      "redTape": 1
+     },
+     "odds": "60%",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "later",
+         "days": 2
+        }
+       ],
+       "good": true,
+       "line": "Escalated."
+      },
+      {
+       "p": 0.4,
+       "ops": [],
+       "line": "Escalated to nobody."
+      }
+     ]
+    },
+    {
+     "label": "Fix it yourself",
+     "effect": "Have you tried turning it off?",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "SW4",
+   "kind": "mystery",
+   "title": "Molten Overtime",
+   "sub": "A double shift on the smelting floor.",
+   "art": "molten",
+   "rival": "slagworks",
+   "choices": [
+    {
+     "label": "Take the double shift",
+     "effect": "Tomorrow is a department fight, for +50% XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "next",
+         "kind": "enemy"
+        },
+        {
+         "op": "buff",
+         "k": "xp",
+         "v": 50,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "No thanks",
+     "effect": "One shift is plenty.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "SW5",
+   "kind": "mystery",
+   "title": "The Firmware Update",
+   "sub": "Installing update 1 of 412.",
+   "art": "firmware",
+   "rival": "slagworks",
+   "choices": [
+    {
+     "label": "Install",
+     "effect": "60%: +1 level to a random active. 40%: -10% speed for 3 days.",
+     "odds": "60%",
+     "when": {
+      "levelableActive": true
+     },
+     "outcomes": [
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "levelActive"
+        }
+       ],
+       "good": true,
+       "line": "Updated."
+      },
+      {
+       "p": 0.4,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "spd",
+         "v": -10,
+         "days": 3
+        }
+       ],
+       "line": "Bricked, briefly."
+      }
+     ]
+    },
+    {
+     "label": "Postpone",
+     "effect": "Remind me tomorrow. Forever.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "SS1",
+   "kind": "mystery",
+   "title": "The Synergy Workshop",
+   "sub": "A whiteboard, three consultants, one buzzword.",
+   "art": "workshop",
+   "rival": "spire",
+   "choices": [
+    {
+     "label": "Attend",
+     "effect": "Your departments count one higher for 5 days.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "dept",
+         "v": 1,
+         "days": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Skip",
+     "effect": "+4 XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave",
+     "effect": "Synergy can wait.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "SS2",
+   "kind": "mystery",
+   "title": "The Rebrand",
+   "sub": "Same thing, new logo.",
+   "art": "rebrand",
+   "rival": "spire",
+   "choices": [
+    {
+     "label": "Rebrand a passive",
+     "effect": "Reroll one copy of your weakest passive into another of its rarity.",
+     "when": {
+      "hasPassive": true
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "tradePassive",
+         "rarity": "same"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "No thanks",
+     "effect": "The old brand had heritage.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "SS3",
+   "kind": "mystery",
+   "title": "The Focus Group",
+   "sub": "Show us your build. Be honest.",
+   "art": "focus",
+   "rival": "spire",
+   "choices": [
+    {
+     "label": "Show your build",
+     "effect": "+1 Revise and resubmit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "reroll",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Refuse",
+     "effect": "Your build is confidential.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "SS4",
+   "kind": "mystery",
+   "title": "Blue-Sky Thinking",
+   "sub": "The roof is open. The sky is very blue.",
+   "art": "roof",
+   "rival": "spire",
+   "choices": [
+    {
+     "label": "Climb to the roof",
+     "effect": "40%: an Epic pick. 60%: -12% HP.",
+     "odds": "40%",
+     "outcomes": [
+      {
+       "p": 0.4,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "epic"
+        }
+       ],
+       "good": true,
+       "line": "A vision."
+      },
+      {
+       "p": 0.6,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 12
+        }
+       ],
+       "line": "A fall."
+      }
+     ]
+    },
+    {
+     "label": "Stay inside",
+     "effect": "Grey-sky thinking is underrated.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpAbove": 60
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "SS5",
+   "kind": "mystery",
+   "title": "The Framework",
+   "sub": "Pick a quadrant.",
+   "art": "framework",
+   "rival": "spire",
+   "choices": [
+    {
+     "label": "+Attack, -Defence",
+     "effect": "+10% attack, -15% defence for the visit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "atk",
+         "v": 10
+        },
+        {
+         "op": "buff",
+         "k": "def",
+         "v": -15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "+Defence, -Speed",
+     "effect": "+15% defence, -10% speed for the visit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "def",
+         "v": 15
+        },
+        {
+         "op": "buff",
+         "k": "spd",
+         "v": -10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "+HP, -Attack",
+     "effect": "+15% max HP, -10% attack for the visit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "hp",
+         "v": 15
+        },
+        {
+         "op": "buff",
+         "k": "atk",
+         "v": -10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decline",
+     "effect": "Frameworks are for other people.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 3
+    }
+   ]
+  },
+  {
+   "id": "PP1",
+   "kind": "mystery",
+   "title": "Please Hold",
+   "sub": "Your call is important to us.",
+   "art": "hold",
+   "rival": "pandemonium",
+   "choices": [
+    {
+     "label": "Hold",
+     "effect": "Heal 30%. You lose today's pay.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 30
+        },
+        {
+         "op": "noPay"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Hang up",
+     "effect": "+4 XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "xp",
+         "n": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave a message",
+     "effect": "Nobody will listen to it.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 40
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "PP2",
+   "kind": "mystery",
+   "title": "The Satisfaction Survey",
+   "sub": "How satisfied are you, from 1 to 5?",
+   "art": "survey",
+   "rival": "pandemonium",
+   "choices": [
+    {
+     "label": "Rate 1",
+     "effect": "The next fight is angrier: foes +25% attack, double XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "foeHit",
+         "v": 25,
+         "uses": 1
+        },
+        {
+         "op": "buff",
+         "k": "xp",
+         "v": 100,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Rate 5",
+     "effect": "+20 petty cash.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decline the survey",
+     "effect": "They will send another.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "PP3",
+   "kind": "mystery",
+   "title": "The Mandatory Module",
+   "sub": "e-Learning: 'Being Mandatory'.",
+   "art": "module",
+   "rival": "pandemonium",
+   "choices": [
+    {
+     "label": "Complete it",
+     "effect": "+1 copy of a passive you own. -5% HP.",
+     "when": {
+      "hasPassive": true
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "copyPassive"
+        },
+        {
+         "op": "hurt",
+         "pct": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Skip it",
+     "effect": "+1 Red Tape (an exemption).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "redTape",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Close the tab",
+     "effect": "It will reopen itself.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "PP4",
+   "kind": "mystery",
+   "title": "The Disciplinary",
+   "sub": "You have been invited to a meeting. You must attend.",
+   "art": "disciplinary",
+   "rival": "pandemonium",
+   "choices": [
+    {
+     "label": "Attend",
+     "effect": "-20 petty cash (a fine).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "cash",
+         "n": -20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Ignore it",
+     "effect": "The next elite has +10% attack.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "eliteHit",
+         "v": 10,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Red Tape",
+     "effect": "Spend 1 Red Tape. Dismissed.",
+     "cost": {
+      "redTape": 1
+     },
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": []
+      }
+     ]
+    },
+    {
+     "label": "Reschedule",
+     "effect": "Indefinitely.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 3
+    }
+   ]
+  },
+  {
+   "id": "PP5",
+   "kind": "mystery",
+   "title": "Transferring You Now",
+   "sub": "Please choose a department.",
+   "art": "transfer",
+   "rival": "pandemonium",
+   "choices": [
+    {
+     "label": "A department fight",
+     "effect": "Tomorrow is a fight, at +50% XP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "next",
+         "kind": "enemy"
+        },
+        {
+         "op": "buff",
+         "k": "xp",
+         "v": 50,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "A chest",
+     "effect": "Tomorrow is Lost Property; the call costs today's pay and 10% HP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "next",
+         "kind": "treasure"
+        },
+        {
+         "op": "noPay"
+        },
+        {
+         "op": "hurt",
+         "pct": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "A Break Room",
+     "effect": "Tomorrow is a Break Room; the call costs today's pay and 15% HP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "next",
+         "kind": "shrine"
+        },
+        {
+         "op": "noPay"
+        },
+        {
+         "op": "hurt",
+         "pct": 15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Hang up",
+     "effect": "Tomorrow is whatever the die says.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpBelow": 50
+     },
+     "choice": 2
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "IH1",
+   "kind": "mystery",
+   "title": "The Golf Simulator",
+   "sub": "The Chairman's simulator. One swing.",
+   "art": "golf",
+   "rival": "holdings",
+   "choices": [
+    {
+     "label": "Play a round",
+     "effect": "Roll a d20: 12 or more, an Epic pick; else -8% HP.",
+     "odds": "45%",
+     "outcomes": [
+      {
+       "p": 0.45,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "epic"
+        }
+       ],
+       "good": true,
+       "line": "Hole in one."
+      },
+      {
+       "p": 0.55,
+       "ops": [
+        {
+         "op": "hurt",
+         "pct": 8
+        }
+       ],
+       "line": "Into the water feature."
+      }
+     ]
+    },
+    {
+     "label": "Watch",
+     "effect": "Golf is better watched. Barely.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "IH2",
+   "kind": "mystery",
+   "title": "The Bonus Pool",
+   "sub": "An actual pool, full of actual bonuses.",
+   "art": "pool",
+   "rival": "holdings",
+   "choices": [
+    {
+     "label": "Swim",
+     "effect": "+60 petty cash. -10% speed for 3 days (the bonuses are heavy).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "cash",
+         "n": 60
+        },
+        {
+         "op": "buff",
+         "k": "spd",
+         "v": -10,
+         "days": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "No thanks",
+     "effect": "You can't swim in gold. You've tried.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "IH3",
+   "kind": "mystery",
+   "title": "The Board Pack",
+   "sub": "The board's papers, left on a chair.",
+   "art": "boardpack",
+   "rival": "holdings",
+   "choices": [
+    {
+     "label": "Steal it",
+     "effect": "+20 Intel. Tomorrow is an elite ambush, and security is ready (+50% HP).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "intel",
+         "n": 20
+        },
+        {
+         "op": "next",
+         "kind": "ambush"
+        },
+        {
+         "op": "buff",
+         "k": "eliteHp",
+         "v": 50,
+         "uses": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "Nothing in it you could afford.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "IH4",
+   "kind": "mystery",
+   "title": "The Nephew",
+   "sub": "The Chairman's nephew wants a friend.",
+   "art": "nephew",
+   "rival": "holdings",
+   "choices": [
+    {
+     "label": "Befriend him",
+     "effect": "He follows you around chattering: +5% attack for 5 days.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "atk",
+         "v": 5,
+         "days": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decline",
+     "effect": "He has enough friends. Paid ones.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "IH5",
+   "kind": "mystery",
+   "title": "The Synergy Review",
+   "sub": "Every department, one more synergy.",
+   "art": "review",
+   "rival": "holdings",
+   "choices": [
+    {
+     "label": "Accept",
+     "effect": "Every department counts one higher for the visit; your rerolls are gone.",
+     "pact": true,
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "dept",
+         "v": 1
+        },
+        {
+         "op": "noRerolls"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Decline",
+     "effect": "Some synergies are too synergistic.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "kind": "rare",
+   "title": "Head Office on the Line",
+   "sub": "Your own boss calls. Head Office sends two of its best.",
+   "art": "phone",
+   "choices": [
+    {
+     "label": "Take the call",
+     "effect": "An Epic pick (Rare if no Epic is left). The call is long: -25% HP.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "epic"
+        },
+        {
+         "op": "hurt",
+         "pct": 25
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Let it ring",
+     "effect": "They will call back. They always do.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "kind": "rare",
+   "title": "The Golden Stapler",
+   "sub": "A legendary stapler. It staples copies.",
+   "art": "stapler",
+   "choices": [
+    {
+     "label": "Take it",
+     "effect": "The next passive you pick comes with a second copy, up to its cap.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "stapler",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "Some staplers are too powerful.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "kind": "rare",
+   "title": "The Time Clock",
+   "sub": "A clock that runs both ways.",
+   "art": "clock",
+   "choices": [
+    {
+     "label": "Clock in twice",
+     "effect": "The next 2 days, you roll twice and keep either.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "double",
+         "v": 1,
+         "uses": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Leave it",
+     "effect": "Time is money. Nobody has either.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "kind": "rare",
+   "title": "The Defector",
+   "sub": "A rival employee wants out.",
+   "art": "defector",
+   "choices": [
+    {
+     "label": "Recruit them",
+     "effect": "+15 Intel. Their file goes to Head Office (they join the roster when Field Agents open).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "intel",
+         "n": 15
+        },
+        {
+         "op": "defector"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Refuse",
+     "effect": "Loyalty is a two-way street.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "kind": "rare",
+   "title": "The Doppelganger",
+   "sub": "Someone in your clothes. With your badge.",
+   "art": "mirror",
+   "choices": [
+    {
+     "label": "Confront them",
+     "effect": "An elite-lite fight against yourself. Win: a pick.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "fight",
+         "foe": "mirror",
+         "win": [
+          {
+           "op": "pick"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Let them go",
+     "effect": "There is room for two of you. Barely.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "when": {
+      "hpAbove": 70
+     },
+     "choice": 0
+    },
+    {
+     "choice": 1
+    }
+   ]
+  },
+  {
+   "id": "R6",
+   "kind": "rare",
+   "title": "The Office Party",
+   "sub": "Everyone is at the punch bowl.",
+   "art": "party",
+   "choices": [
+    {
+     "label": "Join in",
+     "effect": "No fights for 3 days, and Break Rooms heal 50% more.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "buff",
+         "k": "noFights",
+         "v": 1,
+         "days": 3
+        },
+        {
+         "op": "buff",
+         "k": "rest",
+         "v": 50,
+         "days": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Keep working",
+     "effect": "Somebody has to.",
+     "walk": true,
+     "outcomes": []
+    }
+   ],
+   "auto": [
+    {
+     "choice": 0
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "kind": "secret",
+   "title": "The Server Closet",
+   "sub": "Warm, humming, and unlisted on any floor plan.",
+   "art": "servers",
+   "choices": [
+    {
+     "label": "Look around",
+     "effect": "A Merger proposal, if an evolved skill has its catalyst; else a Rare-or-better pick.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "merger"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "secret",
+   "title": "The Supply Bunker",
+   "sub": "The good stationery. All of it.",
+   "art": "bunker",
+   "choices": [
+    {
+     "label": "Take one",
+     "effect": "A Rare Field Kit item.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "kit",
+         "tier": "rare"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "secret",
+   "title": "The Executive Washroom",
+   "sub": "Gold taps, a fluffy towel and a spare form.",
+   "art": "washroom",
+   "choices": [
+    {
+     "label": "Freshen up",
+     "effect": "A full heal and +1 Revise and resubmit.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "heal",
+         "pct": 100
+        },
+        {
+         "op": "reroll",
+         "n": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "secret",
+   "title": "The Archive of Rejected Ideas",
+   "sub": "Every proposal anyone ever turned down.",
+   "art": "archive",
+   "choices": [
+    {
+     "label": "Browse",
+     "effect": "An Epic pick (Rare if no Epic is left).",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "pick",
+         "min": "epic"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "secret",
+   "title": "The Rival's War Room",
+   "sub": "Pins, string and a photo of you.",
+   "art": "warroom",
+   "choices": [
+    {
+     "label": "Read the board",
+     "effect": "+30 Intel. The CEO's phases and rule are in the dossier from now on.",
+     "outcomes": [
+      {
+       "p": 1,
+       "ops": [
+        {
+         "op": "intel",
+         "n": 30
+        },
+        {
+         "op": "revealCeo"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -8,12 +8,15 @@ import { createPortal } from 'react-dom';
 import '@fontsource/anton/latin-400.css';
 import type { CompanyState } from '../../engine/company';
 import {
-  VISIT, agentStats, applicants, buyShop, chooseMystery, chooseOffer, clockOut, dayBattle, deptAt, deptBonus, faceKind, fileReport, fixedKind,
-  maxHpOf, nextDay, nextWall, nudgeOptions, reportOf, rerollOffer, resolveDay, rollDay, startBlock, startVisit, xpNeed,
+  VISIT, agentStats, applicants, chooseEvent, chooseOffer, clockOut, currentEvent, dayBattles, dayFights, deptAt, deptBonus, faceKind, fileReport, fixedKind,
+  bossRead, openDoor, previewKind, raidEquivalent, setPins, setPreset, shredOffer, startAgentVisit, todayFixed, type FightRead,
+  maxHpOf, nextDay, nextWall, nudgeOptions, phaseLine, reportOf, rerollOffer, resolveDay, rollDay, startBlock, startVisit, xpNeed,
   type DayKind, type SiteVisitState,
 } from '../../engine/siteVisit';
 import { PACE, visitCard } from '../../engine/siteVisitData';
-import { DEPT_NAME, ELITE_QUOTES, KIND_NAME, KIND_SHORT, LORD_QUOTES, RIVAL, cardName, eliteTitle } from '../../engine/siteVisitText';
+import { ACTING, AMBUSH_ELITES, NEMESIS_TEXT, rivalOf } from '../../engine/siteVisitRivals';
+import { nemesisIdentity } from '../../engine/nemesis';
+import { DEPT_NAME, ELITE_QUOTES, KIND_NAME, KIND_SHORT, LORD_QUOTES, cardName } from '../../engine/siteVisitText';
 import { abbreviate } from '../../engine/format';
 import { themeText } from '../../engine/content05';
 import { uiKitUrl } from '../art';
@@ -25,12 +28,20 @@ import { announce } from '../a11y/announce';
 import { play } from '../sound';
 import type { Act } from '../act';
 import { SideScrollBattle, foeName } from './SideScrollBattle';
-import { ApplicantsSheet, EventSheet, FieldReportSheet, MenuSheet, MysterySheet, PickSheet, ShopSheet } from './VisitSheets';
+import { ApplicantsSheet, CeoDoorSheet, DoorSheet, EventChoiceSheet, FieldReportSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, SkipContext, readMs, waitLabel } from './VisitSheets';
+import { eventById } from '../../engine/siteVisitEvents';
 import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, tapeUrl } from './visitArt';
+import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
+import { MergerScene, setLine } from './BuildSheets';
+import { AgentsSheet, type FieldActions } from './FieldAgents';
+import { autoEquip, equip, mergeAll, recruitHero, recruitReferral, setChaperone, train } from '../../engine/siteVisitAgents';
+import { nextVoucherIn } from '../../engine/siteVisit';
+import { abbreviate as abbr } from '../../engine/format';
 import './siteVisit.css';
 
-/** The screen's own pacing state around the engine's stage (see `useDirector`). */
-export type Phase = 'ready' | 'walk' | 'rolling' | 'landed' | 'intro' | 'play' | 'after' | 'sheet';
+/** The screen's own pacing state around the engine's stage (see `useDirector`). `phase` is a CEO's phase card. */
+export type Phase = 'ready' | 'walk' | 'rolling' | 'landed' | 'intro' | 'play' | 'phase' | 'after' | 'sheet' | 'secret' | 'prize' | 'ceodoor';
+const HINT_KEY = 'dungeon-architect:site-visit:speed-hint';
 const PREFS_KEY = 'dungeon-architect:site-visit:prefs';
 interface Prefs { auto: boolean; speed: 1 | 2 | 4 }
 function loadPrefs(): Prefs {
@@ -46,6 +57,21 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const [menu, setMenu] = useState(false);
   const [heroHp, setHeroHp] = useState<number | null>(null);
   const [filed, setFiled] = useState(false);
+  /** v2 P7: the Merger being filed (its scene plays before the day goes on). */
+  const [merging, setMerging] = useState<string | null>(null);
+  /** The department's page: the map, a rival's dossier, or the applicants for that rival. */
+  const [desk, setDesk] = useState<{ view: 'map' | 'dossier' | 'applicants'; chapter: number }>(() => ({ view: 'map', chapter: Math.min(8, company.siteVisits?.chapters ?? 1) }));
+  /** Which of today's fights is playing (a CEO fights in phases). */
+  const [fightIdx, setFightIdx] = useState(0);
+  /** The CEO's threat read from the door, kept for the intro card. */
+  const [ceoRead, setCeoRead] = useState<FightRead | null>(null);
+  /** Tap the notes to skip ahead (Tommy's playtest): bumps the Auto beats on screen and in the sheets. */
+  const [skip, setSkip] = useState(0);
+  const lastSkip = useRef(0);
+  /** Fights already played on screen (an event's fight plays after its choice), and the one-time speed hint. */
+  const played = useRef(new Set<string>());
+  const [hint, setHint] = useState(() => { try { return !window.localStorage.getItem(HINT_KEY); } catch { return false; } });
+  const dropHint = () => { setHint(false); try { window.localStorage.setItem(HINT_KEY, '1'); } catch { /* private mode */ } };
   const [width, setWidth] = useState(390);
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLElement>(null);
@@ -63,41 +89,60 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const s = (ms: number) => Math.round(ms / speed);
 
   // ---------------------------------------------------------------- the director: one transition per effect run
-  const resolve = (nudge: -1 | 0 | 1) => {
-    act(c => resolveDay(c, nudge), nudge ? 'stamp' : undefined);
-    const after = v ? resolvedKind(v, nudge) : undefined;
-    setHeroHp(null);
-    setPhase(after === 'elite' || after === 'boss' || after === 'ambush' ? 'intro' : 'play');
+  const nextFor = (k: DayKind | undefined): Phase => (k === 'elite' || k === 'boss' || k === 'ambush' ? 'intro' : 'play');
+  const resolve = (nudge: -1 | 0 | 1, second = false) => {
+    act(c => resolveDay(c, nudge, second), nudge ? 'stamp' : undefined);
+    setHeroHp(null); setFightIdx(0);
+    // A Bullseye stops at the door (its sheet); else the day's kind plays.
+    const face = v ? (second ? v.face2 : v.face) : undefined;
+    if (v && face !== undefined && face === v.day && v.day <= VISIT.bullseyeUntil && !todayFixed(v, v.day)) { setPhase('sheet'); play('chest_open'); return; }
+    setPhase(nextFor(v ? resolvedKind(v, nudge, second) : undefined));
   };
+  const onDoor = (how: 'keycard' | 'redTape' | null) => { const k = v?.door?.kind; act(c => openDoor(c, how), how ? 'chest_open' : 'tap'); setHeroHp(null); setFightIdx(0); setPhase(how ? 'secret' : nextFor(k)); };
   const walkOn = () => { if (!v) return; if (v.stage === 'dusk') act(nextDay); setPhase('walk'); play('page_turn'); };
   useEffect(() => {
-    if (!v || menu) return;
+    if (!v || menu || merging) return; // v2 P7: the Merger scene holds the day until it is filed
     let t: number | undefined;
-    const after = (ms: number, fn: () => void) => { t = window.setTimeout(fn, Math.max(0, ms)); };
+    // Tapping the notes skips the beat on screen at once.
+    const skipped = skip !== lastSkip.current; lastSkip.current = skip;
+    const after = (ms: number, fn: () => void) => { t = window.setTimeout(fn, skipped ? 0 : Math.max(0, ms)); };
     const stage = v.stage;
+    const today = v.notes.filter(n => n.d === v.day).map(n => n.s);
+    const fk = v.last?.fight ? `${v.seed}:${v.day}:${v.tally.fights}` : null;
+    if (fk && (phase === 'intro' || phase === 'play')) played.current.add(fk);
     if (stage === 'morning') {
       if (phase === 'ready') { if (auto) after(v.day === 1 ? 400 : s(250), () => setPhase('walk')); }
       else if (phase === 'walk') after(v.day === 1 ? 0 : s(reduced ? 300 : PACE.walkMs), () => {
-        if (fixedKind(v.day)) { act(c => resolveDay(rollDay(c), 0)); const k = fixedKind(v.day); setPhase(k === 'elite' || k === 'boss' ? 'intro' : 'play'); }
+        const k = todayFixed(v, v.day);
+        // The CEO's door (Tommy's playtest): the threat read and a partial report, before anyone goes in.
+        if (k === 'boss') { setCeoRead(bossRead(company, v)); setPhase('ceodoor'); }
+        else if (k) { act(c => resolveDay(rollDay(c), 0)); setFightIdx(0); setPhase(nextFor(k)); }
         else { act(rollDay); play('dice_shake'); setPhase('rolling'); }
       });
-      else setPhase('ready');
+      else if (phase !== 'ceodoor') setPhase('ready');
     } else if (stage === 'roll') {
       if (phase === 'rolling') after(s(reduced ? 200 : PACE.rollMs), () => { play('dice_land'); setPhase('landed'); });
-      else if (phase === 'landed') { if (v.face === undefined) resolve(0); else if (auto || v.redTape < 1) after(s(PACE.landMs), () => resolve(0)); }
+      else if (phase === 'landed') { if (v.face === undefined) resolve(0); else if (auto || (v.redTape < 1 && v.face2 === undefined)) after(s(PACE.landMs), () => resolve(0)); }
       else setPhase('landed');
-    } else if (phase === 'intro') after(s(PACE.introMs), () => setPhase('play'));
+    } else if (phase === 'intro') after(readMs(today.filter(x => !/^Victory|^Phase/.test(x)).at(-1) ?? '', speed, s(PACE.introMs)), () => setPhase('play'));
+    else if (phase === 'phase') after(readMs(phaseLine(v, 2), speed, s(PACE.introMs)), () => { setFightIdx(i => i + 1); setPhase('play'); });
+    else if (phase === 'secret') after(readMs(today.at(-1) ?? '', speed, s(PACE.eventMs)), () => setPhase(nextFor(v.last?.kind)));
+    else if (phase === 'prize' || phase === 'ceodoor') { /* their sheets play out and move on */ }
     else if (phase === 'play') {
-      if (v.last && !v.last.fight && v.last.kind !== 'treasure' && v.last.kind !== 'shrine' && v.last.kind !== 'rest') after(s(PACE.eventMs), () => setPhase(v.stage === 'over' ? 'after' : 'sheet'));
+      if (v.last && !v.last.fight && v.last.kind !== 'rest') after(readMs(today.at(-1) ?? '', speed, s(PACE.eventMs)), () => setPhase(v.stage === 'over' ? 'after' : 'sheet'));
       else if (!v.last) setPhase('sheet');
     } else if (phase === 'after') after(s(PACE.bannerMs) + 300, () => setPhase('sheet'));
-    else if (phase === 'sheet') { if (stage === 'dusk' && auto) after(s(PACE.duskMs), walkOn); }
+    else if (phase === 'sheet') {
+      // An event's fight (a parcel that bites, a door marked Authorised) plays once its choice is made.
+      if (fk && !played.current.has(fk) && v.last?.event) { played.current.add(fk); setFightIdx(0); setHeroHp(null); setPhase('play'); return; }
+      if (stage === 'dusk' && auto) after(readMs(v.notes.filter(n => n.d === v.day && n.post).map(n => n.s).join(' '), speed, s(PACE.duskMs)), walkOn);
+    }
     else setPhase('sheet');
     return () => window.clearTimeout(t);
-  }, [v?.stage, v?.day, v?.face, phase, auto, speed, menu, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [v?.stage, v?.day, v?.face, v?.tally.fights, phase, auto, speed, menu, reduced, skip, merging]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keyboard: Space next day, A toggles Auto (1–3 are the pick sheet's).
-  const canNext = !!v && !auto && !menu && ((v.stage === 'morning' && phase === 'ready') || (v.stage === 'dusk' && phase === 'sheet'));
+  const canNext = !!v && !auto && !menu && !merging && ((v.stage === 'morning' && phase === 'ready') || (v.stage === 'dusk' && phase === 'sheet'));
   const nextRef = useRef(walkOn); nextRef.current = walkOn;
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -110,12 +155,16 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   }, [canNext, v]);
 
   // ---------------------------------------------------------------- what to show
-  const battle = useMemo(() => (v && v.last?.fight ? dayBattle(v) : null), [v?.seed, v?.day, v?.last?.fight]); // eslint-disable-line react-hooks/exhaustive-deps
-  const playing = !!v && (phase === 'intro' || phase === 'play' || phase === 'after') && !!v.last?.fight;
-  const snap = playing ? v!.last!.fight!.hero : null;
+  const battles = useMemo(() => (v && v.last?.fight ? dayBattles(v) : []), [v?.seed, v?.day, v?.last?.fight]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fights = v ? dayFights(v) : [];
+  const idx = Math.min(fightIdx, Math.max(0, battles.length - 1));
+  const battle = battles[idx] ?? null;
+  const fightNow = fights[idx];
+  const playing = !!v && (phase === 'intro' || phase === 'play' || phase === 'phase' || phase === 'after') && !!v.last?.fight;
+  const snap = playing ? (phase === 'phase' ? fights[idx + 1] ?? fightNow : fightNow)?.hero ?? null : null;
   const hudV = v && snap ? { ...v, level: snap.level, owned: snap.owned, revive: snap.revive, xp: snap.xp ?? v.xp, hp: heroHp ?? snap.hp } : v;
   const lastAnnounced = useRef('');
-  const notes = v ? v.notes.filter(n => !(n.d === v.day && n.post && (phase === 'intro' || phase === 'play' || phase === 'rolling' || phase === 'landed'))) : [];
+  const notes = v ? v.notes.filter(n => !(n.d === v.day && n.post && (phase === 'intro' || phase === 'play' || phase === 'phase' || phase === 'rolling' || phase === 'landed'))) : [];
   useEffect(() => { const line = notes.at(-1)?.s; if (line && line !== lastAnnounced.current) { lastAnnounced.current = line; announce(line, { priority: 0 }); } });
   const dept = deptAt(company, Date.now());
   const report = v?.stage === 'over' ? reportOf(company, Date.now()) : null;
@@ -123,67 +172,117 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const offset = v ? Math.max(0, (v.stage === 'morning' && phase !== 'walk' ? v.day - 1 : v.day) - 1) * DAY_W : 0;
   const lined = linedUrl();
 
-  const root = <div className={`sv-root ${reduced ? 'sv-rm' : ''}`} role="dialog" aria-modal="true" aria-label="Competitor Analysis" ref={box} tabIndex={-1} style={t} data-site-visit data-phase={phase} data-stage={v?.stage ?? 'department'}>
+  const rival = rivalOf(v?.chapter ?? desk.chapter);
+  const rootProps = { className: `sv-root ${reduced ? 'sv-rm' : ''}`, role: 'dialog', 'aria-modal': true, 'aria-label': 'Competitor Analysis', ref: box, tabIndex: -1, style: t, 'data-site-visit': '', 'data-phase': phase, 'data-stage': v?.stage ?? 'department' } as const;
+  // v2 P8: the Field Agents page's actions (each a pure engine step on the company).
+  const hire = (i: number) => applicants(company, Date.now())[i];
+  const field: FieldActions = {
+    recruit: i => { const a = hire(i); if (a) act(c => recruitHero(c, a, Date.now()).company); },
+    recruitReferral: i => { const a = hire(i); if (a) act(c => recruitReferral(c, a, Date.now()).company); },
+    equip: (card, uid, slot) => act(c => equip(c, card, uid, slot, Date.now())),
+    autoEquip: card => act(c => autoEquip(c, card, Date.now())),
+    mergeAll: () => act(c => mergeAll(c, Date.now())),
+    chaperone: (card, uid) => act(c => setChaperone(c, card, uid, Date.now())),
+    train: (card, rec, choice) => act(c => train(c, card, rec, Date.now(), choice)),
+    pins: (card, pins) => act(c => setPins(c, card, pins, Date.now()), 'stamp'),
+  };
+  // ---------------------------------------------------------------- the department: the Competitor Map (docs/58 §3.5)
+  if (!v) {
+    const last = dept?.last, wait = nextVoucherIn(company, Date.now());
+    const root = <div {...rootProps} data-view={desk.view}>
+      <div className="sv-app sv-desk">
+        <MapTopBar dept={dept} onMenu={() => setMenu(m => !m)} />
+        {filed && last && <p className="sv-stopline" role="status" data-stop-line>Report filed: {abbr(last.gold)} gold paid{last.intelPoints ? `, ${last.intelPoints} Intel` : ''}. A good place to stop{wait !== null ? `: the next Travel Voucher arrives in ${waitLabel(wait)}` : ''}. Nothing here expires.</p>}
+        <CompetitorMap dept={dept} onPin={chapter => { setDesk({ view: 'dossier', chapter }); play('page_turn'); }} />
+        {!menu && desk.view === 'dossier' && <DossierSheet dept={dept} chapter={desk.chapter} onClose={() => setDesk(d => ({ ...d, view: 'map' }))} onChoose={() => { setDesk(d => ({ ...d, view: 'applicants' })); play('tap'); }} />}
+        {/* v2 P8 (docs/58 §5, §13.1): the Field Agents page: the paper doll, the applicants, the roster, the Album, Send. */}
+        {!menu && desk.view === 'applicants' && <AgentsSheet company={company} dept={dept} chapter={desk.chapter} list={applicants(company, Date.now())} block={startBlock(company)} onClose={() => setDesk(d => ({ ...d, view: 'dossier' }))}
+          onSend={card => { act(c => startAgentVisit(c, card, Date.now(), { chapter: desk.chapter }), 'card'); setFiled(false); setPhase('ready'); }}
+          onSendApplicant={i => { act(c => startVisit(c, i, Date.now(), { chapter: desk.chapter }), 'card'); setFiled(false); setPhase('ready'); }} act={field} />}
+        {menu && <MenuSheet v={null} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose} onClockOut={() => {}}
+          preset={dept?.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
+      </div>
+    </div>;
+    return typeof document !== 'undefined' && document.body ? createPortal(root, document.body) : root;
+  }
+
+  // ---------------------------------------------------------------- the Site Visit
+  const root = <div {...rootProps} data-rival={rival.id}><SkipContext.Provider value={skip}>
     <div className="sv-app">
       <header className="sv-hud">
         <div className="sv-topline">
           <button type="button" className="sv-icon-btn" aria-label="Menu: reduced motion, clock out, back to HQ" aria-haspopup="dialog" onClick={() => setMenu(m => !m)} data-menu>
-            <svg viewBox="0 0 24 24" fill="none" stroke="#f1e3d3" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#F8F1E3" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           </button>
           <DayTrack v={v} phase={phase} />
         </div>
         {hudV ? <StatStrip v={hudV} /> : <div className="sv-stats" aria-hidden="true" />}
       </header>
-      <section className="sv-scene" ref={scene} aria-label={`The rival dungeon: ${RIVAL}${v ? `, day ${v.day}` : ''}`}>
-        <World offset={offset} chapter={v?.chapter ?? 1} walking={phase === 'walk'} speed={speed} />
+      <section className="sv-scene" ref={scene} aria-label={`The rival's premises: ${rival.name}, day ${v.day}`} data-secret={phase === 'secret' || undefined}>
+        <World offset={offset} chapter={v.chapter} walking={phase === 'walk'} speed={speed} />
         <div className="sv-floorshade" />
-        {v && !(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
+        {!(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
           <div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={v.agent.look} cls={v.agent.cls} /></div>
         </div>}
-        {!v && <DepartmentHero company={company} />}
-        {v && playing && battle && phase !== 'intro' && <SideScrollBattle key={`${v.seed}:${v.last!.day}`} battle={battle} foes={v.last!.fight!.foes} agent={v.agent} speed={speed} reduced={reduced} width={width}
-          onHeroHp={setHeroHp} onDone={() => setPhase('after')} />}
-        {v && (phase === 'rolling' || phase === 'landed') && v.stage === 'roll' && v.face !== undefined && <Die v={v} rolling={phase === 'rolling'} reduced={reduced}
-          onNudge={!auto && v.redTape > 0 && phase === 'landed' ? resolve : null} />}
-        {v && phase === 'intro' && <IntroCard v={v} onSkip={() => setPhase('play')} />}
-        {v && phase === 'after' && <Banner v={v} />}
+        {playing && battle && fightNow && phase !== 'intro' && phase !== 'phase' && <SideScrollBattle key={`${v.seed}:${v.last!.day}:${idx}`} battle={battle} foes={fightNow.foes} agent={v.agent} speed={speed} reduced={reduced} width={width} owned={fightNow.hero.owned}
+          onHeroHp={setHeroHp} onDone={() => {
+            if (idx + 1 >= battles.length) { setPhase('after'); return; }
+            const nx = fights[idx + 1]!;
+            // A CEO's second phase gets its card; a sudden-death round follows straight on.
+            if (nx.phase === 2 && !nx.ot) { setHeroHp(null); setPhase('phase'); play('stamp'); } else setFightIdx(i => i + 1);
+          }} />}
+        {playing && phase === 'play' && fightNow?.ot ? <div className="sv-otchip" role="status" data-overtime={fightNow.ot}>Overtime: damage rising</div> : null}
+        {(phase === 'rolling' || phase === 'landed') && v.stage === 'roll' && v.face !== undefined && <Die v={v} rolling={phase === 'rolling'} reduced={reduced}
+          onNudge={!auto && v.redTape > 0 && phase === 'landed' ? resolve : null} onSecond={!auto && phase === 'landed' && v.face2 !== undefined ? second => resolve(0, second) : null} />}
+        {phase === 'intro' && <IntroCard v={v} seed={company.seed} read={v.last?.kind === 'boss' ? ceoRead : null} onSkip={() => setPhase('play')} />}
+        {phase === 'phase' && <PhaseCard v={v} phase={2} onSkip={() => { setFightIdx(i => i + 1); setPhase('play'); }} />}
+        {phase === 'after' && <Banner v={v} />}
+        {phase === 'secret' && v.last?.secret && <div className="sv-banner" data-tone="plum" data-banner="SECRET" role="status"><span className="sv-ribbon">{eventById(v.last.secret)?.title.toUpperCase()}<span className="sv-sub">{eventById(v.last.secret)?.choices[0]?.effect}</span></span></div>}
         <div className="sv-vignette" />
       </section>
       <section className="sv-notes" aria-label="Field notes" style={lined ? { backgroundImage: `url("${lined}")` } : undefined}>
-        <h2><span>Field notes{v ? `, day ${v.day}` : ''}</span><small>{v ? `Petty cash ${v.cash} · Red Tape ${v.redTape}` : 'Head Office'}</small></h2>
-        <ol aria-live="polite">{v ? notes.slice(-4).map((n, i, list) => <li key={`${n.d}:${i}:${n.s}`} data-old={i < list.length - 1 || undefined}>{n.s}</li>)
-          : <li>Head Office: &ldquo;Go and see how the competition does it. Take notes. Take snacks.&rdquo;</li>}</ol>
+        <h2><span>Field notes, day {v.day}</span><small>Petty cash {v.cash} · Red Tape {v.redTape}{v.keycards ? ` · Keycards ${v.keycards}` : ''}</small></h2>
+        <ol aria-live="polite">{notes.slice(-4).map((n, i, list) => <li key={`${n.d}:${i}:${n.s}`} data-old={i < list.length - 1 || undefined}>{n.s}</li>)}</ol>
+        <button type="button" className="sv-skip" data-skip aria-label="Skip ahead" onClick={() => setSkip(k => k + 1)} />
       </section>
       <BuildRow v={hudV ?? undefined} />
       <nav className="sv-controls" aria-label="Site Visit controls">
         <button type="button" className="sv-toggle" aria-pressed={auto} data-auto-toggle onClick={() => setPrefs(p => ({ ...p, auto: !p.auto }))}>Auto<br />{auto ? 'on' : 'off'}</button>
         <div className="sv-seg" role="group" aria-label="Speed">
-          {([1, 2, 4] as const).map(x => <button key={x} type="button" aria-pressed={speed === x} aria-label={`Speed ${x}x`} data-speed={x} onClick={() => setPrefs(p => ({ ...p, speed: x }))}>{x}x</button>)}
+          {([1, 2, 4] as const).map(x => <button key={x} type="button" aria-pressed={speed === x} aria-label={`Speed ${x}x`} data-speed={x} onClick={() => { setPrefs(p => ({ ...p, speed: x })); dropHint(); }}>{x}x</button>)}
+          {hint && speed === 1 && <span className="sv-hint" data-speed-hint aria-hidden="true">Tap to speed up</span>}
         </div>
-        <button type="button" className="sv-go" data-next-day disabled={!canNext} onClick={walkOn}>{!v ? 'Pick a contractor' : auto ? 'Auto\u2026' : v.stage === 'morning' && v.day === 1 ? 'Start day 1' : 'Next day'}</button>
+        <button type="button" className="sv-go" data-next-day disabled={!canNext} onClick={walkOn}>{auto ? 'Auto\u2026' : v.stage === 'morning' && v.day === 1 ? 'Start day 1' : 'Next day'}</button>
       </nav>
 
       {/* sheets */}
-      {!v && <ApplicantsSheet company={company} dept={dept} list={applicants(company, Date.now())} now={Date.now()} block={startBlock(company)} onClose={onClose} filed={filed}
-        onStart={(i, chapter) => { act(c => startVisit(c, i, Date.now(), { chapter }), 'card'); setFiled(false); setPhase('ready'); }} />}
-      {v && !menu && phase === 'sheet' && v.stage === 'pick' && <PickSheet v={v} auto={auto} onPick={(i, byAuto) => act(c => chooseOffer(c, i, byAuto), 'card')} onReroll={() => act(rerollOffer, 'paper_rustle')} />}
-      {v && !menu && phase === 'sheet' && v.stage === 'shop' && <ShopSheet v={v} auto={auto} onBuy={item => act(c => buyShop(c, item), item ? 'coin' : 'tap')} />}
-      {v && !menu && phase === 'sheet' && v.stage === 'mystery' && <MysterySheet v={v} auto={auto} seed={company.seed} onChoose={i => act(c => chooseMystery(c, i), 'card')} />}
-      {v && !menu && phase === 'play' && (v.last?.kind === 'treasure' || v.last?.kind === 'shrine' || v.last?.kind === 'rest') && <EventSheet v={v} auto={auto} speed={speed} reduced={reduced} onDone={() => setPhase('sheet')} />}
-      {v && !menu && phase === 'sheet' && v.stage === 'over' && report && <FieldReportSheet r={report} seed={company.seed} filing={false}
-        onFile={() => { act(c => fileReport(c, Date.now()), 'claim'); setFiled(true); setPhase('ready'); }} />}
-      {menu && <MenuSheet v={v ?? null} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose}
-        onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} />}
+      {!menu && !merging && phase === 'sheet' && v.stage === 'pick' && <PickSheet v={v} auto={auto} speed={speed} onPick={(i, byAuto) => { const id = v.offer?.[i]; if (id && visitCard(id)?.merger) setMerging(id); act(c => chooseOffer(c, i, byAuto), 'card'); }} onReroll={() => act(rerollOffer, 'paper_rustle')} onShred={i => act(c => shredOffer(c, i))} />}
+      {merging && <MergerScene id={merging} auto={auto} speed={speed} reduced={reduced} onDone={() => setMerging(null)} />}
+      {!menu && !merging && phase === 'sheet' && v.stage === 'event' && (currentEvent(v)?.prize
+        ? <PrizeSheet v={v} auto={auto} pot={raidEquivalent(company)} speed={speed} reduced={reduced} onPick={i => { act(c => chooseEvent(c, 0, i), 'card'); setPhase('prize'); }}
+          onWalk={() => act(c => chooseEvent(c, currentEvent(c.siteVisit!)!.choices.findIndex(x => x.walk)), 'tap')} onDone={() => setPhase('sheet')} />
+        : <EventChoiceSheet v={v} auto={auto} speed={speed} onChoose={i => act(c => chooseEvent(c, i), 'card')} />)}
+      {!menu && phase === 'prize' && <PrizeSheet v={v} auto={auto} pot={raidEquivalent(company)} speed={speed} reduced={reduced} onPick={() => {}} onWalk={() => {}} onDone={() => setPhase('sheet')} />}
+      {!menu && phase === 'sheet' && v.stage === 'door' && <DoorSheet v={v} auto={auto} speed={speed} onOpen={onDoor} />}
+      {!menu && phase === 'ceodoor' && ceoRead && <CeoDoorSheet v={v} read={ceoRead} auto={auto} speed={speed}
+        onGo={() => { act(c => resolveDay(rollDay(c), 0)); setFightIdx(0); setHeroHp(null); setPhase('intro'); }}
+        onPartial={() => { act(c => clockOut(c, { partial: true }), 'stamp'); setPhase('after'); }} />}
+      {!menu && phase === 'play' && v.last?.kind === 'rest' && <RestSheet v={v} speed={speed} onDone={() => setPhase('sheet')} />}
+      {!menu && phase === 'sheet' && v.stage === 'over' && report && <FieldReportSheet r={report} seed={company.seed} filing={false}
+        onFile={() => { act(c => fileReport(c, Date.now()), 'claim'); setFiled(true); setDesk({ view: 'map', chapter: v.chapter }); setPhase('ready'); }} />}
+      {menu && <MenuSheet v={v} reduced={reduced} onReduced={setReduced} onClose={() => setMenu(false)} onLeave={onClose}
+        onClockOut={() => { act(clockOut, 'stamp'); setMenu(false); setPhase('after'); }} preset={v.preset ?? 'balanced'} onPreset={p => act(c => setPreset(c, p, Date.now()))} />}
     </div>
-  </div>;
+  </SkipContext.Provider></div>;
   return typeof document !== 'undefined' && document.body ? createPortal(root, document.body) : root;
 }
 
 /** The kind today will read as once resolved (for choosing the intro), from the visit as it stands. */
-function resolvedKind(v: SiteVisitState, nudge: -1 | 0 | 1): DayKind | undefined {
-  const fixed = fixedKind(v.day);
+function resolvedKind(v: SiteVisitState, nudge: -1 | 0 | 1, second = false): DayKind | undefined {
+  const fixed = todayFixed(v, v.day);
   if (fixed) return fixed;
-  return v.face === undefined ? undefined : faceKind(v.face + nudge, v.day).kind;
+  const face = second ? v.face2 : v.face;
+  return face === undefined ? undefined : faceKind(face + nudge, v.day).kind;
 }
 
 // ---------------------------------------------------------------- pieces
@@ -198,7 +297,8 @@ function World({ offset, chapter, walking, speed }: { offset: number; chapter: n
 function DayTrack({ v, phase }: { v: SiteVisitState | undefined; phase: Phase }) {
   if (!v) return <div className="sv-daytrack" role="img" aria-label="Day track: no visit yet"><span className="sv-dt-lbl">DAY<small>&ndash;/{VISIT.days}</small></span></div>;
   const today = v.day, total = today <= VISIT.days ? VISIT.days : Math.ceil(today / VISIT.bossDay) * VISIT.bossDay;
-  const known = (d: number): DayKind | null => (d < today || (d === today && !(v.stage === 'morning' || v.stage === 'roll'))) ? v.kinds[d - 1] ?? fixedKind(d) : fixedKind(d);
+  // v2 P6: days an event revealed (the Water Cooler, the Printer Prophecy) or fixed (the Lift) show ahead of time.
+  const known = (d: number): DayKind | null => (d < today || (d === today && !(v.stage === 'morning' || v.stage === 'roll'))) ? v.kinds[d - 1] ?? fixedKind(d) : d === today ? todayFixed(v, d) : previewKind(v, d);
   const shown: number[] = [];
   for (let d = Math.max(1, today - 1); shown.length < 5; d++) shown.push(d);
   const wall = nextWall(shown.at(-1)!);
@@ -207,7 +307,7 @@ function DayTrack({ v, phase }: { v: SiteVisitState | undefined; phase: Phase })
     return <div key={d} className="sv-dt" data-day={d} data-state={d < today ? 'past' : d === today ? 'today' : 'next'} data-known={!!k} data-kind={k ?? 'unknown'} data-gap={gap || undefined}>
       <div className="sv-ic"><DayIcon kind={k} /></div><div className="sv-n">{d}</div></div>;
   };
-  const label = `Day ${today} of ${total}. ${shown.map(d => `Day ${d}: ${known(d) ? KIND_NAME[known(d)!] : 'unknown'}`).join('. ')}. Next ${wall.kind === 'boss' ? 'Lord' : 'elite'} on day ${wall.day}.`;
+  const label = `Day ${today} of ${total}. ${shown.map(d => `Day ${d}: ${known(d) ? KIND_NAME[known(d)!] : 'unknown'}`).join('. ')}. Next ${wall.kind === 'boss' ? 'CEO' : 'elite'} on day ${wall.day}.`;
   return <div className="sv-daytrack" role="img" aria-label={label} data-phase={phase}>
     <span className="sv-dt-lbl" aria-hidden="true">DAY<small>{today}/{total}</small></span>
     <div className="sv-dt-line" />
@@ -232,23 +332,29 @@ function StatStrip({ v }: { v: SiteVisitState }) {
 
 function BuildRow({ v }: { v: SiteVisitState | undefined }) {
   const ids = v ? Object.keys(v.owned).filter(id => id !== 'non_compete') : [];
-  const ordered = [...ids.filter(id => visitCard(id)?.active), ...ids.filter(id => !visitCard(id)?.active)];
+  const isAct = (id: string) => !!(visitCard(id)?.active || visitCard(id)?.merger);
+  // A Merger leads the row (docs/58 §13.6: "the Merger first"), then the actives, then the passives.
+  const ordered = [...ids.filter(id => visitCard(id)?.merger), ...ids.filter(id => visitCard(id)?.active), ...ids.filter(id => !isAct(id))];
   const shown = ordered.length > 4 ? ordered.slice(0, 3) : ordered;
   const depts = v ? deptBonus(v.owned) : [];
+  const line = v ? setLine(v.owned) : null;
+  const sets = line ? { line, short: line.split(':')[0]! } : null;
   return <section className="sv-build" aria-label="The contractor's build">
     <span className="sv-lbl" aria-hidden="true">Build</span>
     <ul className="sv-build-row" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-      {shown.map(id => { const n = v!.owned[id]!, active = !!visitCard(id)?.active;
-        return <li key={id} className="sv-sk" data-kind={active ? 'active' : 'passive'} data-evolved={active && n >= 5 ? '' : undefined} aria-label={`${cardName(id, n)}, ${active ? `level ${n}` : `${n} ${n === 1 ? 'copy' : 'copies'}`}`}>
-          <CardArt id={id} /><span className="sv-lv" aria-hidden="true">{n}</span></li>; })}
+      {shown.map(id => { const n = v!.owned[id]!, merger = !!visitCard(id)?.merger, active = isAct(id);
+        return <li key={id} className="sv-sk" data-kind={active ? 'active' : 'passive'} data-merged={merger ? '' : undefined} data-evolved={active && (merger || n >= 5) ? '' : undefined} aria-label={`${cardName(id, n)}${merger ? ', a Merger' : ''}, ${merger ? 'level 5' : active ? `level ${n}` : `${n} ${n === 1 ? 'copy' : 'copies'}`}`}>
+          <CardArt id={id} /><span className="sv-lv" aria-hidden="true">{merger ? 'M' : n}</span></li>; })}
       {ordered.length > 4 && <li className="sv-sk sv-more" data-kind="passive" aria-label={`${ordered.length - 3} more cards: ${ordered.slice(3).map(id => cardName(id, v!.owned[id])).join(', ')}`}><span aria-hidden="true">+{ordered.length - 3}</span></li>}
       {Array.from({ length: Math.max(0, 4 - Math.min(4, ordered.length)) }, (_, i) => <li key={`e${i}`} className="sv-sk" data-empty aria-hidden="true" />)}
     </ul>
-    <span className="sv-dept">{depts.length ? depts.map(d => `${DEPT_NAME[d.dept]} \u00d7${d.n}: +${d.pct}% skills`).join(' ') : 'Pair a department: +10% skills'}</span>
+    {/* v2 P7: the department line, then the best policy set (its full line when there is no department pair to show). */}
+    <span className="sv-dept">{depts.length ? depts.map(d => `${DEPT_NAME[d.dept]} \u00d7${d.n}: +${d.pct}% skills`).join(' ') : sets ? null : 'Pair a department: +10% skills'}
+      {sets ? <span className="sv-setline" data-set-line>{depts.length ? ` \u00b7 ${sets.short}` : sets.line}</span> : null}</span>
   </section>;
 }
 
-function Die({ v, rolling, reduced, onNudge }: { v: SiteVisitState; rolling: boolean; reduced: boolean; onNudge: ((n: -1 | 0 | 1) => void) | null }) {
+function Die({ v, rolling, reduced, onNudge, onSecond }: { v: SiteVisitState; rolling: boolean; reduced: boolean; onNudge: ((n: -1 | 0 | 1) => void) | null; onSecond: ((second: boolean) => void) | null }) {
   const [tick, setTick] = useState(0);
   useEffect(() => { if (!rolling || reduced) return; const iv = window.setInterval(() => setTick(x => x + 1), 70); return () => window.clearInterval(iv); }, [rolling, reduced]);
   const face = v.face!;
@@ -261,8 +367,13 @@ function Die({ v, rolling, reduced, onNudge }: { v: SiteVisitState; rolling: boo
         <svg viewBox="0 0 100 100" fill="none" stroke="#c9a979" strokeWidth="2"><path d="M50 18 L80 68 L20 68 Z M50 18 L50 0 M80 68 L95 75 M20 68 L5 75 M50 18 L5 25 M50 18 L95 25 M80 68 L50 100 M20 68 L50 100" /></svg>
         <b>{shown}</b></div>
     </div>
-    {!rolling && <div className="sv-rollchip" role="status" data-roll={face}><span className="sv-k">{face}</span> &middot; {KIND_NAME[read.kind]}{read.quiet && <small>A quiet corridor before the elite</small>}</div>}
-    {!rolling && onNudge && <div className="sv-nudge" role="group" aria-label={`Red Tape: bend the roll by one (${v.redTape} left)`}>
+    {!rolling && <div className="sv-rollchip" role="status" data-roll={face} data-bullseye={face === v.day && v.day <= VISIT.bullseyeUntil || undefined}><span className="sv-k">{face}</span> &middot; {face === v.day && v.day <= VISIT.bullseyeUntil ? 'Bullseye: the day\u2019s own number' : KIND_NAME[read.kind]}{read.quiet && <small>A quiet corridor before the elite</small>}
+      {v.face2 !== undefined && <small data-second-roll>Second roll: {v.face2}, {KIND_NAME[faceKind(v.face2, v.day).kind]}</small>}</div>}
+    {!rolling && onSecond && v.face2 !== undefined && <div className="sv-nudge" role="group" aria-label="Next-Day Delivery: keep either roll">
+      {[false, true].map(second => { const f = second ? v.face2! : face; return <button key={String(second)} type="button" data-second={second || undefined} onClick={() => onSecond(second)}
+        aria-label={`Keep ${f}: ${KIND_NAME[faceKind(f, v.day).kind]}`}>Keep {f}<br />{KIND_SHORT[faceKind(f, v.day).kind]}</button>; })}
+    </div>}
+    {!rolling && onNudge && v.face2 === undefined && <div className="sv-nudge" role="group" aria-label={`Red Tape: bend the roll by one (${v.redTape} left)`}>
       {opts.map(o => <button key={o.nudge} type="button" data-spend={o.nudge !== 0 || undefined} data-nudge={o.nudge} onClick={() => onNudge(o.nudge)}
         aria-label={o.nudge === 0 ? `Keep ${face}: ${KIND_NAME[o.kind]}` : `Spend Red Tape: ${o.face}, ${KIND_NAME[o.kind]}`}>
         {o.nudge === 0 ? <>Keep {face}<br />Red Tape {v.redTape}</> : <>{o.nudge < 0 ? '\u22121' : '+1'}: {o.face}<br />{KIND_SHORT[o.kind]}</>}</button>)}
@@ -270,21 +381,50 @@ function Die({ v, rolling, reduced, onNudge }: { v: SiteVisitState; rolling: boo
   </>;
 }
 
-function IntroCard({ v, onSkip }: { v: SiteVisitState; onSkip: () => void }) {
+function IntroCard({ v, seed, read, onSkip }: { v: SiteVisitState; seed: string; read: FightRead | null; onSkip: () => void }) {
   const foe = v.last?.fight?.foes[0];
   if (!foe) return null;
   const kind = v.last!.kind;
+  const r = rivalOf(v.chapter);
   const lord = foe.lord;
+  const ceo = foe.role === 'lord' && !lord;
+  const acting = ceo && v.day > VISIT.bossDay;
   const portrait = lord ? directorPortraitUrl(lord) : undefined;
-  const quote = lord ? LORD_QUOTES[(v.day / VISIT.bossDay - 1) % LORD_QUOTES.length] ?? LORD_QUOTES[0] : ELITE_QUOTES[v.day % ELITE_QUOTES.length];
-  const kicker = lord ? `THE LORD · ${RIVAL}` : kind === 'ambush' ? 'ELITE AMBUSH' : `ELITE · ${eliteTitle(v.day, false)}`;
+  const quote = lord ? LORD_QUOTES[(v.day / VISIT.bossDay - 1) % LORD_QUOTES.length] ?? LORD_QUOTES[0]
+    : ceo ? (acting ? ACTING.quote : r.ceo.quote) : foe.cls ? NEMESIS_TEXT.quote : ELITE_QUOTES[v.day % ELITE_QUOTES.length];
+  const kicker = lord ? `THE LORD · ${r.name.toUpperCase()}` : ceo ? `${acting ? ACTING.title.toUpperCase() : 'THE CEO'} · ${r.name.toUpperCase()}`
+    : foe.cls ? `${NEMESIS_TEXT.kicker} · DAY ${v.day}` : kind === 'ambush' ? 'ELITE AMBUSH' : `ELITE · ${r.name.toUpperCase()}`;
+  const name = foe.cls ? nemesisIdentity(seed).name : foeName(foe);
+  const trait = ceo ? `${phaseLine(v, 1)} Rule: ${r.ceo.rule.name}, ${r.ceo.rule.text.charAt(0).toLowerCase()}${r.ceo.rule.text.slice(1)}`
+    : foe.cls ? `Trait: ${NEMESIS_TEXT.traitText}.` : foe.trait ? `Trait: ${foe.trait}, ${traitText(v, foe.trait)}.` : '';
   const tape = tapeUrl();
-  return <button type="button" className="sv-intro" data-intro={lord ? 'lord' : 'elite'} onClick={onSkip} aria-label={`${kicker}: ${foeName(foe)}. "${quote}" Tap to start the fight.`}>
+  return <button type="button" className="sv-intro" data-intro={lord || ceo ? 'lord' : foe.cls ? 'nemesis' : 'elite'} data-ceo={ceo || undefined} onClick={onSkip} aria-label={`${kicker}: ${name}. "${quote}" ${trait} Tap to start the fight.`}>
     <span className="sv-card">
       {tape && <span className="sv-tape" style={{ backgroundImage: `url("${tape}")` }} aria-hidden="true" />}
-      <span className="sv-portrait" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : <span style={{ display: 'block', transform: 'scaleX(-1)', width: '100%', height: '100%' }}><FoeSprite foe={foe} index={0} /></span>}</span>
-      <span><span className="sv-kicker">{kicker}</span><h3>{foeName(foe)}</h3><q>{quote}</q>
-        <small>{lord ? `With one aide, in the rival\u2019s ${themeText(lord).name.replace(/^The /, '')}.` : v.last!.fight!.foes.length > 1 ? 'With one aide.' : 'Alone, and furious about it.'}</small></span>
+      <span className="sv-portrait" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : <span style={{ display: 'block', transform: foe.cls ? undefined : 'scaleX(-1)', width: '100%', height: '100%' }}><FoeSprite foe={foe} index={0} /></span>}</span>
+      <span><span className="sv-kicker">{kicker}</span><h3>{name}</h3><q>{quote}</q>
+        {trait && <span className="sv-traitline">{trait}</span>}
+        {read && <span className="sv-readline" data-read={read.level}>{read.line}</span>}
+        <small>{ceo ? `${foe.name ? '' : ''}With ${v.last!.fight!.foes.length - 1 === 1 ? 'one aide' : `${v.last!.fight!.foes.length - 1} aides`}, in the Corner Office.` : foe.cls ? 'Your Nemesis, auditing the same building.' : v.last!.fight!.foes.length > 1 ? 'With one aide.' : 'Alone, and furious about it.'}</small></span>
+    </span>
+  </button>;
+}
+/** An elite's trait in words (the rival's data, or a roaming ambush's). */
+function traitText(v: SiteVisitState, trait: string): string {
+  const r = rivalOf(v.chapter);
+  return r.elites.find(e => e.trait === trait)?.traitText ?? AMBUSH_TRAITS[trait] ?? 'watch it closely';
+}
+const AMBUSH_TRAITS: Record<string, string> = Object.fromEntries(AMBUSH_ELITES.map(e => [e.trait, e.traitText]));
+/** The CEO's phase card between two chained fights (docs/58 §8.3): the new special in one line. */
+function PhaseCard({ v, phase, onSkip }: { v: SiteVisitState; phase: 2; onSkip: () => void }) {
+  const r = rivalOf(v.chapter);
+  const line = phaseLine(v, phase);
+  return <button type="button" className="sv-intro sv-phasecard" data-phase-card={phase} onClick={onSkip} aria-label={`${line} Tap to go on.`}>
+    <span className="sv-card">
+      <span className="sv-portrait" aria-hidden="true"><span style={{ display: 'block', transform: 'scaleX(-1)', width: '100%', height: '100%' }}><FoeSprite foe={(v.last!.phases!.find(f => f.phase === 2 && !f.ot) ?? v.last!.fight!).foes[0]!} index={0} /></span></span>
+      <span><span className="sv-kicker">PHASE {phase} · {r.ceo.name.toUpperCase()}</span><h3>{(v.day > VISIT.bossDay ? r.ceo.phases[2 - phase] : r.ceo.phases[phase - 1])!.name}</h3>
+        <span className="sv-traitline">{line}</span>
+        <small>Half the CEO&rsquo;s HP is gone. The rest is personal.</small></span>
     </span>
   </button>;
 }
@@ -292,10 +432,10 @@ function IntroCard({ v, onSkip }: { v: SiteVisitState; onSkip: () => void }) {
 function Banner({ v }: { v: SiteVisitState }) {
   const log = v.last;
   let text = '', tone = 'win', sub = '';
-  if (v.stage === 'over' && v.ended && !v.ended.home) { text = 'CLOCKED OUT'; tone = 'gold'; sub = `After day ${v.ended.day}`; }
+  if (v.stage === 'over' && v.ended && !v.ended.home) { text = v.ended.partial ? 'PARTIAL REPORT' : 'CLOCKED OUT'; tone = 'gold'; sub = `After day ${v.ended.day}`; }
   else if (v.stage === 'over' && v.ended?.home) { text = 'SENT HOME'; tone = 'lose'; sub = `Day ${v.day}`; }
   else if (log?.fight) {
-    text = log.kind === 'boss' ? 'LORD DOWN' : log.kind === 'elite' || log.kind === 'ambush' ? 'ELITE DOWN' : 'VICTORY';
+    text = log.kind === 'boss' ? (log.fight.foes[0]?.lord ? 'LORD DOWN' : 'CEO DOWN') : log.kind === 'elite' || log.kind === 'ambush' ? (log.fight.foes[0]?.cls ? 'NEMESIS DOWN' : 'ELITE DOWN') : 'VICTORY';
     tone = log.kind === 'enemy' ? 'win' : 'gold';
     sub = log.levels ? `Level ${v.level}: pick a skill` : log.kind === 'boss' ? 'The Corner Office is yours to audit' : '';
   }
@@ -303,10 +443,4 @@ function Banner({ v }: { v: SiteVisitState }) {
   return <div className="sv-banner" data-tone={tone} data-banner={text} role="status"><span className="sv-ribbon">{text}{sub && <span className="sv-sub">{sub}</span>}</span></div>;
 }
 
-/** The resting scene behind the applicants: the department's first applicant waiting at Reception. */
-function DepartmentHero({ company }: { company: CompanyState }) {
-  const a = applicants(company, Date.now())[0];
-  if (!a) return null;
-  return <div className="sv-actor sv-flip" style={{ left: 34 }} aria-hidden="true"><div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={a.look} cls={a.cls} /></div></div>;
-}
 export { maxHpOf };

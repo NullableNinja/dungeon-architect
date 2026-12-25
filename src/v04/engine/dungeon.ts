@@ -1,8 +1,9 @@
 import { shareMult } from './buyout';
+import { BRANCH, EMPIRE_RULES, branchTakings, legacyLevel, trayPayHours } from './branchRules'; // Package C rules batch 1
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
 import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
-import { BOSS_GATES, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
+import { BOSS_GATES, THEME_IDS, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, shapeFamily, trapRunsOn, type BoardLayout, type ShapeId } from './board';
 import type { CompanyState } from './company';
 import { talentBonus } from './talents';
@@ -78,6 +79,11 @@ const fail = (message: string): never => { throw new Error(message); };
 export const DEPTH_SHAPES: Record<ThemeId, readonly [ShapeId, ShapeId, ShapeId]> = {
   basement: ['loop', 'switchbacks', 'lanes'], crypt: ['run', 'braids', 'twin'], vault: ['loop', 'twin', 'run'],
   sewer: ['switchbacks', 'lanes', 'twin'], foundry: ['loop', 'twin', 'lanes'], tower: ['run', 'switchbacks', 'braids'],
+  // doc 57 §2 (each new dungeon's 1st / 2nd / 3rd+ visit): Level B13 ramps then a descent; the Hold Line's queues;
+  // the mainframe loop; the complaints box; the parade route; the corridor of appeals; the private lift climb.
+  parking: ['switchbacks', 'run', 'lanes'], callcentre: ['lanes', 'twin', 'braids'], servers: ['loop', 'lanes', 'twin'],
+  hr: ['loop', 'twin', 'switchbacks'], marketing: ['run', 'loop', 'lanes'], legal: ['braids', 'switchbacks', 'twin'],
+  executive: ['run', 'loop', 'braids'],
 };
 export const DIVISION_SHAPES: Record<string, ShapeId> = { postal: 'twin', kitchen: 'lanes' };
 /** Study switch (tools/sim/boardShapes.ts): false builds every new dungeon as the original ring, for the before/after pass. */
@@ -86,7 +92,8 @@ export function shapeFor(n: number, division: string = 'hq'): ShapeId {
   if (!BOARD_SHAPES.enabled) return 'ring';
   if (division !== 'hq') return DIVISION_SHAPES[division] ?? 'ring';
   if (n <= 1) return 'ring';
-  return DEPTH_SHAPES[themeFor(n)][n <= 6 ? 0 : n <= 12 ? 1 : 2];
+  // The visit to this biome: the themes cycle every THEME_IDS.length dungeons (13 since doc 57), first, second, third+.
+  return DEPTH_SHAPES[themeFor(n)][Math.min(2, Math.floor((n - 1) / THEME_IDS.length))] ?? 'ring';
 }
 /** The dungeon's shape (absent = the original ring). */
 export const shapeOf = (d: Pick<DungeonState, 'shape'>): ShapeId => d.shape ?? 'ring';
@@ -342,7 +349,7 @@ export function hireManager(c: CompanyState, n: number, now: number): CompanySta
   // v0.8 WP-03: "Make it permanent" is free; the Interim Supervisor's pending pay is banked first, at its rate.
   if (isInterim(d)) {
     const paid = claimIncome(c, n, now, x => x);
-    return replaceDungeon(paid, { ...dungeonOf(paid, n), manager: { level: 1 }, lastClaim: now, staffAtClaim: stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length });
+    return replaceDungeon(paid, { ...dungeonOf(paid, n), manager: { level: EMPIRE_RULES.branches ? BRANCH.interimLevel : 1 }, lastClaim: now, staffAtClaim: stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length });
   }
   // end v0.8 WP-03
   if (d.manager) fail('This dungeon already has a manager.');
@@ -422,26 +429,29 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   // v1.0 readiness #1: full rate while the player was active (and `OFFLINE.fullHours` after), then a taper. `hours`
   // stays the time paid for; `pay` is the hours of income it buys.
   const present = Math.max(0, Math.min(hours, (Math.min(c.lastActive ?? -Infinity, now) - (now - unpaidMs(d, now))) / 3_600_000));
-  const pay = present + offlinePayHours(hours - present);
+  const pay = EMPIRE_RULES.branches ? trayPayHours(present, hours) : present + offlinePayHours(hours - present); // Package C batch 1: the in-tray
   const staffNow = worked?.count ?? stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const staff = Math.min(staffNow, d.staffAtClaim ?? staffNow); // A-07
-  const level = d.manager.level ?? 1;
   // v0.8 WP-03: the Interim Supervisor earns 25% of the gold and souls, and no gems, gear or XP.
   const interim = isInterim(d), share = interimMult(d);
+  const level = interim && EMPIRE_RULES.branches ? BRANCH.interimLevel : d.manager.level ?? 1; // Package C batch 1: the Interim runs a level-25 branch
   const gemDust = interim ? 0 : GEMS_PER_MANAGER_HOUR * pay;
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
   const perk = perkPayMult(d); // Package A 05: +10% supervisor pay here (a review perk)
-  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level) * t.supervisorMult * synergyIncomeMult(d) * pay * share * perk); // v0.8 franchise: +2% per synergy; v0.10 R-082
-  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * pay * share * perk);
+  const branches = EMPIRE_RULES.branches; // Package C batch 1: branch takings (no staff or tile terms); souls and gear at today's rates
+  const rate = branches ? branchTakings(d.n, level, (d.manager as { grade?: number }).grade ?? 0) : incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level);
+  const [gold, goldDust] = split(carried.gold, rate * t.supervisorMult * synergyIncomeMult(d) * pay * share * perk); // v0.8 franchise: +2% per synergy; v0.10 R-082
+  const soulLevel = branches ? legacyLevel(level) : level;
+  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, soulLevel) * pay * share * perk);
   const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * pay);
   return {
     hours, gold, souls, xp, dust: { gold: goldDust, souls: soulDust, xp: xpDust },
     gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
     gemDust,
-    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * pay + 1e-9),
-    itemDust: interim ? 0 : gearPerManagerHour(level) * pay,
+    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(soulLevel) * pay + 1e-9),
+    itemDust: interim ? 0 : gearPerManagerHour(soulLevel) * pay,
   };
 }
 /**

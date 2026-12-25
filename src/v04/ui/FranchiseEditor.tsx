@@ -1,27 +1,59 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../engine/company';
 import { themeText, tileText, trapText } from '../engine/content05';
 import { roomName } from '../engine/content07';
 import { dungeonName } from '../engine/data05';
-import { dungeonOf, type BoardTile, type DungeonState } from '../engine/dungeon';
+import { dungeonOf, layoutOf, type BoardTile, type DungeonState } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
 import {
-  COMPONENTS, FRANCHISE, capReached, componentPrice, dungeonPermits, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
-  validateLayout, SYNERGIES, FIRE_CODE_TEXT, SYNERGY_TUNING, synergyIncomePct, type Component, type Synergy, // v0.10 R-025
+  COMPONENTS, FRANCHISE, capReached, componentOf, componentPrice, dungeonPermits, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
+  validateLayout, SYNERGIES, FIRE_CODE_TEXT, SYNERGY_TUNING, synergyIncomePct, type Component, type ComponentId, type Synergy, // v0.10 R-025
 } from '../engine/franchise';
 import {
-  applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, layoutOp, remodelClosedText, remodelLocked, remodelOpen, remodelPreview, type RemodelOp, type RemodelPreview,
+  applyOp, applyOps, breakRoomNotice, commitRemodel, designedPlans, dropJudge, dropVerdict, layoutOp, remodelClosedText, remodelLocked, remodelOpen, remodelPreview,
+  type DropAt, type DropVerdict, type RemodelCarry, type RemodelOp, type RemodelPreview,
 } from '../engine/remodel';
 import { BoardTileIcon, TrapIcon } from './art05';
 import type { Act } from './act';
-import { FloorPlan } from './FloorPlan';
+import { FloorPlan, type FloorPlanEdit } from './FloorPlan';
+import { TILE_MIN_TAP, plotTiles } from './boardLegibility';
+import { announce } from './a11y/announce';
+import { DragLayer } from './drag/dragLayer'; // 20261225-claude-remodel-drag-001
+import { attachStageZoom } from './drag/stageZoom';
+import { dropChip, dropCost, dropLines, dropSays, dropTone } from './drag/remodelDrop';
 import { useBack } from './nav';
+import { useOverlay } from './shell/overlay'; // v0.14 overlay queue
 import { REMODEL_REVIEW_REASON } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
 import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v09-remodel.css';
+import './drag/drag.css'; // after the editor's own sheet: the one-screen layout overrides the scrolling form
 import { SHAPE_TEXT, shapeFamily, type ShapeId } from '../engine/board'; // v0.12
 import { renovateBlock, renovateFloorPlan, renovatePreview, unlockedShapes } from '../engine/reshape'; // v0.12
+
+/** A carried tile or component, and how it was picked up (a drag shows a ghost; a tap lights the same places). */
+interface Carry { what: RemodelCarry; via: 'tap' | 'drag'; name: string }
+interface Spot { at: DropAt; x: number; y: number; w: number; h: number }
+const NO_VERDICTS: ReadonlyMap<DropAt, DropVerdict> = new Map();
+/** The board's top margin: room for the fit badge and floating chips above the top row. */
+const BOARD_TOP = 30, BOARD_PAD = 10;
+const Plan = memo(FloorPlan);
+/**
+ * The narrowest plan whose chits do not overlap: their 44 px tap boxes clear each other (chits about 41 px, the "legible at
+ * 40 px" target). The editor opens at this size (or the whole width, scrolling), and "Fit all" shrinks to the overview.
+ */
+const legible = new WeakMap<object, number>();
+export function legibleWidth(layout: Parameters<typeof plotTiles>[0]): number {
+  const hit = legible.get(layout); if (hit) return hit;
+  const pos = plotTiles(layout, 1000).pos;
+  let min = Infinity;
+  for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) min = Math.min(min, Math.hypot(pos[i]!.x - pos[j]!.x, pos[i]!.y - pos[j]!.y));
+  const w = Number.isFinite(min) && min > 0 ? Math.ceil(((TILE_MIN_TAP + 4) * 1000) / min) : 0; // + the chit's 2 px rim on each side
+  legible.set(layout, w);
+  return w;
+}
+const carryName = (d: DungeonState, what: RemodelCarry) => ('from' in what ? tileLabel(d, what.from) : componentName(componentOf(what.component)));
+const say = (text: string) => announce(text, { kind: 'toast' });
 
 /**
  * v0.9 WP-12 Remodel (the Franchise Builder, design docs/superpowers/specs/2026-12-23-v08-franchise-builder-design.md).
@@ -30,9 +62,19 @@ import { renovateBlock, renovateFloorPlan, renovatePreview, unlockedShapes } fro
  * the cost, refunds, synergies, staff sent to the break room and levels kept in the stockroom; only Confirm changes the
  * live company: commitRemodel banks supervised income first (then withStaffBanking, as every `act` does). Locked while that dungeon is
  * raided. Mounted from Home's Remodel button once the department is open (after Dungeon 4).
+ *
+ * Drag-and-drop Remodel (Package A prototype 02, 20261225-claude-remodel-drag-001): one screen that never scrolls — the
+ * whole board (fit-all, pinch or Zoom in on dense boards), the tray in the thumb zone, Undo, Redo and Review. Drag a tile
+ * onto another to swap, onto a corridor to move it, onto the tray to sell it; drag a tray component onto a corridor to buy
+ * it or onto a tile to replace it. While carrying, every slot is lit (gold legal, amber past the allowance, red with the
+ * reason) and the slot under the finger shows its fit badge. Tap-tap does the same (tap a tile or a tray item, then a lit
+ * place), and so does the keyboard. Every drop is the engine's own edit (`dropVerdict` → `applyOp`); one drop is one undo
+ * step. Plans, Renovate, synergies, the floor-plan check and layout codes are one tap away under "Plans and codes".
  */
 export function FranchiseEditor({ company, act, n, onClose }: { company: CompanyState; act: Act; n: number; onClose: () => void }) {
-  const [ops, setOps] = useState<RemodelOp[]>([]);
+  const [steps, setSteps] = useState<RemodelOp[][]>([]);
+  const [redo, setRedo] = useState<RemodelOp[][]>([]);
+  const ops = useMemo(() => steps.flat(), [steps]);
   const [selected, setSelected] = useState<number | null>(null);
   const [review, setReview] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +84,28 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   const [failed, setFailed] = useState(false);
   const [importText, setImportText] = useState('');
   const [copied, setCopied] = useState(false);
+  const [more, setMore] = useState(false);
+  const [askDiscard, setAskDiscard] = useState(false);
+  const [carry, setCarry] = useState<Carry | null>(null);
+  const [verdicts, setVerdicts] = useState<ReadonlyMap<DropAt, DropVerdict>>(NO_VERDICTS);
+  const [hover, setHover] = useState<Spot | null>(null);
+  const [note, setNote] = useState<(Spot & { text: string }) | null>(null);
+  const [floats, setFloats] = useState<{ key: number; x: number; y: number; lines: string[] } | null>(null);
+  const [zoom, setZoom] = useState<number | null>(null); // null: the legible size
+  const [stageBox, setStageBox] = useState({ w: 360, h: 420 });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const trayRef = useRef<HTMLElement>(null);
+  const focal = useRef<{ fx: number; fy: number } | null>(null);
   useBack(true, review ? () => setReview(false) : onClose);
+  useBack(!!carry, () => putDown(true));
+  // v0.14 (Package D §9): both surfaces take their turn in the shell's one overlay queue; Back and Escape follow it.
+  const moreShown = useOverlay('remodel-plans', 'sheet', more);
+  const askShown = useOverlay('remodel-discard', 'popup', askDiscard, { origin: 'player' });
+  useBack(moreShown, () => setMore(false));
+  useBack(askShown, () => setAskDiscard(false));
   const raidLocked = remodelLocked(company, n);
   // v0.9.2 R-051: "Show all features" opens the editor to look at; editing waits for the real schedule (Dungeon 4).
   const closed = !remodelOpen(company);
@@ -54,24 +117,211 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   const synergies = useMemo(() => synergiesOf(d), [d]);
   const problems = useMemo(() => validateLayout(d), [d]);
   const designs = useMemo(() => designedPlans(draft, n), [draft, n]);
-  const glow = [...new Set(synergies.flatMap(s => s.tiles))];
-  const links = synergyLinks(d, synergies);
+  const glow = useMemo(() => [...new Set(synergies.flatMap(s => s.tiles))], [synergies]);
+  const links = useMemo(() => synergyLinks(d, synergies), [d, synergies]);
+  const problemSlots = useMemo(() => problems.flatMap(p => p.slots), [problems]);
   const tile = selected !== null ? d.tiles[selected] : undefined;
   const name = dungeonName(d.n, themeText(d.theme).name);
+  // ---- the drop verdicts of what is carried: judged a few at a time, so lifting on a 40-slot board never blocks a frame
+  const judge = useMemo(() => (carry ? dropJudge(draft, n, carry.what) : null), [carry, draft, n]);
+  useEffect(() => {
+    if (!judge) { setVerdicts(NO_VERDICTS); return; }
+    let alive = true, timer: ReturnType<typeof setTimeout> | undefined, shown = 0;
+    const acc = new Map<DropAt, DropVerdict>();
+    const step = () => {
+      if (!alive) return;
+      for (const v of judge.next(8)) acc.set(v.at, v);
+      const now = Date.now();
+      if (judge.finished || now - shown > 60) { shown = now; setVerdicts(new Map(acc)); }
+      if (!judge.finished) timer = setTimeout(step, 0);
+    };
+    step();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [judge]);
+  const verdictAt = (at: DropAt): DropVerdict | null => verdicts.get(at) ?? judge?.get(at) ?? null;
+  const thereName = (at: DropAt) => (at === 'tray' ? 'the tray' : tileLabel(d, at));
+  const tones = useMemo(() => { const t: Record<number, 'ok' | 'warn' | 'bad'> = {}; for (const v of verdicts.values()) if (v.at !== 'tray') t[v.at] = dropTone(v); return t; }, [verdicts]);
+  const says = useMemo(() => { if (!carry) return undefined; const s: Record<number, string> = {}; for (const v of verdicts.values()) if (v.at !== 'tray') s[v.at] = dropSays(v, carry.name, tileLabel(d, v.at)); return s; }, [verdicts, carry, d]);
+  // ---- edits: one drop (or one designed plan, one code) is one undo step
+  const record = (step: RemodelOp[]) => { setSteps(s => [...s, step]); setRedo([]); setError(null); setDone(null); setFailed(false); };
   /** Add an edit to the draft if the engine accepts it; otherwise say why. */
   const push = (...next: RemodelOp[]) => {
     if (locked) return;
-    try { next.reduce((x, op) => applyOp(x, n, op), draft); setOps([...ops, ...next]); setError(null); setDone(null); setFailed(false); }
+    try { next.reduce((x, op) => applyOp(x, n, op), draft); record(next); }
     catch (e) { setError((e as Error).message); }
   };
+  const slotSpot = (at: DropAt): Spot | null => {
+    const stage = stageRef.current; const el = at === 'tray' ? null : stage?.querySelector<HTMLElement>(`[data-slot="${at}"]`);
+    if (!stage || !el) return null;
+    const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return { at, x: r.left - s.left + stage.scrollLeft, y: r.top - s.top + stage.scrollTop, w: r.width, h: r.height };
+  };
+  function putDown(quiet = false) {
+    if (carry && !quiet) say(`Put down ${carry.name}.`);
+    setCarry(null); setHover(null); setSelected(null);
+  }
+  function pickUp(next: Carry) {
+    setCarry(next); setNote(null); setError(null); setHover(null);
+    const left = 'from' in next.what ? ' Drop it on another tile to swap, on a corridor to move it, or on the tray to sell it.' : ' Drop it on an empty corridor to buy it, or on a tile to replace that tile.';
+    say(`Picked up ${next.name}.${next.via === 'tap' ? ' Tap a lit place, or tap it again to put it down.' : ''}${left}`);
+  }
+  function apply(v: DropVerdict, by: Carry) {
+    record(v.ops);
+    const spot = v.at === 'tray' ? null : slotSpot(v.at);
+    const lines = [...v.gained.map(id => `+1 ${SYNERGIES[id].name}`), ...v.lost.map(id => `−1 ${SYNERGIES[id].name}`)];
+    if (spot && lines.length) setFloats({ key: Date.now(), x: spot.x + spot.w / 2, y: spot.y, lines });
+    const { title, line } = dropLines(v, by.name, thereName(v.at));
+    say(`${title}. ${line}.`);
+    setCarry(null); setHover(null); setSelected(null); setNote(null);
+  }
+  useEffect(() => { if (!floats) return; const t = setTimeout(() => setFloats(null), 1600); return () => clearTimeout(t); }, [floats]);
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 4000); return () => clearTimeout(t); }, [note]);
+  /** A tap on a slot (or Enter/Space on it): the tap-tap path. */
   const onSlot = (slot: number) => {
     if (locked) return;
-    if (selected === null) { setSelected(slot); return; }
-    if (selected === slot) { setSelected(null); return; }
-    const from = selected;
-    setSelected(null);
-    push({ op: 'swap', a: from, b: slot });
+    const t = d.tiles[slot]; if (!t) return;
+    if (carry) {
+      if ('from' in carry.what && carry.what.from === slot) { putDown(); return; }
+      const v = verdictAt(slot);
+      if (!v) { putDown(); return; }
+      if (!v.ok) { const spot = slotSpot(slot); if (spot) setNote({ ...spot, text: v.reason ?? 'Not allowed here.' }); say(`${v.reason ?? 'Not allowed here.'} Not placed.`); return; }
+      apply(v, carry); return;
+    }
+    if (selected !== null && d.tiles[selected]?.kind === 'corridor') { // a corridor chosen first: tap a tile to move it there
+      if (selected === slot) { setSelected(null); return; }
+      if (t.kind === 'corridor') { setSelected(slot); return; }
+      const v = dropVerdict(draft, n, { from: slot }, selected);
+      setSelected(null);
+      if (v?.ok) apply(v, { what: { from: slot }, via: 'tap', name: tileLabel(d, slot) }); else if (v) setError(v.reason);
+      return;
+    }
+    if (t.kind === 'corridor') { setSelected(slot); say('Empty corridor selected. Pick a component in the tray to buy it here, or tap a tile to move it here.'); return; }
+    setSelected(slot);
+    pickUp({ what: { from: slot }, via: 'tap', name: tileLabel(d, slot) });
   };
+  const onSlotRef = useRef(onSlot); onSlotRef.current = onSlot;
+  /** Keyboard: while carrying, the focused slot shows (and says) its fit, as the slot under a finger does. */
+  const onStageFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!carry || carry.via !== 'tap') return;
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-slot]'); if (!el) return;
+    const spot = slotSpot(Number(el.dataset.slot)); if (spot) setHover(spot);
+  };
+  const doneRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (moreShown) doneRef.current?.focus({ preventScroll: true }); }, [moreShown]);
+  const slotTap = useCallback((slot: number) => onSlotRef.current(slot), []);
+  const pickComponent = (id: ComponentId) => {
+    if (locked) return;
+    if (carry && !('from' in carry.what) && carry.what.component === id) { putDown(); return; }
+    setSelected(null);
+    pickUp({ what: { component: id }, via: 'tap', name: componentName(componentOf(id)) });
+  };
+  const sellCarried = () => {
+    if (!carry || !('from' in carry.what)) return;
+    const v = verdictAt('tray');
+    if (v?.ok) apply(v, carry); else if (v) { setError(v.reason); say(`${v.reason} Not sold.`); }
+  };
+  const undo = () => { if (!steps.length) return; setRedo(r => [...r, steps.at(-1)!]); setSteps(steps.slice(0, -1)); setCarry(null); setSelected(null); setError(null); setNote(null); say('Undone.'); };
+  const redoStep = () => { if (!redo.length) return; const step = redo.at(-1)!; setRedo(redo.slice(0, -1)); setSteps([...steps, step]); setCarry(null); setSelected(null); say('Redone.'); };
+  const edit = useMemo<FloorPlanEdit>(() => ({
+    selected, onSlot: slotTap, glow, links, problems: problemSlots, changed: preview.slots,
+    ...(carry ? { drop: { tones, source: 'from' in carry.what ? carry.what.from : null, says } } : {}),
+  }), [selected, slotTap, glow, links, problemSlots, preview.slots, carry, tones, says]);
+
+  // ---- the drag layer (bound to the editing screen; the Review screen has no board)
+  const live = useRef({ locked, d, draft, n, carry, judge });
+  live.current = { locked, d, draft, n, carry, judge };
+  const dropRef = useRef<(hit: DropAt | null, p: Carry) => void>(() => {});
+  dropRef.current = (at, p) => {
+    if (at === null) { putDown(); return; }
+    const v = (live.current.judge ?? dropJudge(draft, n, p.what)).get(at);
+    if (!v) { putDown(); return; }
+    if (!v.ok) {
+      const spot = at === 'tray' ? null : slotSpot(at);
+      if (spot) setNote({ ...spot, text: v.reason ?? 'Not allowed here.' }); else setError(v.reason);
+      say(`${v.reason ?? 'Not allowed here.'} Not placed.`); putDown(true); return;
+    }
+    apply(v, p);
+  };
+  useEffect(() => {
+    const root = rootRef.current; if (!root || review) return;
+    const layer = new DragLayer<Carry, DropAt>({
+      root,
+      source: el => {
+        const { locked: off, d: plan } = live.current;
+        if (off) return null;
+        const slotEl = el.closest<HTMLElement>('[data-slot]');
+        if (slotEl && stageRef.current?.contains(slotEl)) {
+          const i = Number(slotEl.dataset.slot), t = plan.tiles[i];
+          if (!t || i <= 0 || t.kind === 'corridor') return null;
+          return { payload: { what: { from: i }, via: 'drag', name: tileLabel(plan, i) }, el: slotEl };
+        }
+        const item = el.closest<HTMLButtonElement>('[data-component]');
+        if (item && trayRef.current?.contains(item) && item.dataset.capped !== 'true') {
+          const id = item.dataset.component as ComponentId;
+          return { payload: { what: { component: id }, via: 'drag', name: componentName(componentOf(id)) }, el: item, flickUp: true };
+        }
+        return null;
+      },
+      targets: p => [
+        ...[...(stageRef.current?.querySelectorAll<HTMLElement>('[data-slot]') ?? [])].map(el => ({ el, data: Number(el.dataset.slot) as DropAt })).filter(t => (t.data as number) > 0),
+        ...('from' in p.what && trayRef.current ? [{ el: trayRef.current, data: 'tray' as DropAt }] : []),
+      ],
+      ghost: () => ghostRef.current,
+      scroller: () => stageRef.current,
+      onLift: p => { setSelected(null); pickUp(p); },
+      onHover: hit => setHover(hit ? { at: hit.data, ...(hit.inScroller ? hit.box : { x: 0, y: 0, w: 0, h: 0 }) } : null),
+      onDrop: (hit, p) => dropRef.current(hit ? hit.data : null, p),
+      onCancel: p => { say(`Put down ${p.name}.`); setCarry(null); setHover(null); },
+      onEnd: () => setHover(null),
+    });
+    layerRef.current = layer;
+    return () => { layer.destroy(); layerRef.current = null; };
+  }, [review]); // eslint-disable-line react-hooks/exhaustive-deps
+  const layerRef = useRef<DragLayer<Carry, DropAt> | null>(null);
+  // Announce the place under the finger (or under keyboard focus while carrying).
+  const hovered = hover ? verdictAt(hover.at) : null;
+  useEffect(() => { if (carry && hover && hovered) say(dropSays(hovered, carry.name, thereName(hover.at))); }, [hover?.at, hovered]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ---- the stage: fit the whole plan, or zoom (buttons, pinch, ctrl-wheel)
+  useLayoutEffect(() => {
+    const el = stageRef.current; if (!el || review) return;
+    const measure = () => { const next = { w: el.clientWidth, h: el.clientHeight }; if (next.w) setStageBox(b => (b.w === next.w && b.h === next.h ? b : next)); };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    return () => ro.disconnect();
+  }, [review]);
+  const plan = layoutOf(d), aspect = plan.aspect;
+  const fullW = Math.max(160, stageBox.w - 2 * BOARD_PAD);
+  const fitW = Math.max(160, Math.min(fullW, (stageBox.h - BOARD_TOP - BOARD_PAD) / aspect));
+  const maxZoom = Math.max(1, (fullW * 1.5) / fitW);
+  const z0 = Math.min(fullW / fitW, Math.max(1, legibleWidth(plan) / fitW));
+  const z = Math.min(zoom ?? z0, maxZoom);
+  const planW = Math.round(fitW * z);
+  const zoomed = z > 1.01;
+  const zoomRef = useRef({ z, maxZoom }); zoomRef.current = { z, maxZoom };
+  const setZoomAt = useCallback((next: number, fx = 0.5, fy = 0.5) => { focal.current = { fx, fy }; setZoom(Math.max(1, next)); }, []);
+  useLayoutEffect(() => { // keep the focal point in view after a zoom
+    const el = stageRef.current, f = focal.current; if (!el || !f) return;
+    focal.current = null;
+    el.scrollLeft = Math.max(0, f.fx * el.scrollWidth - el.clientWidth / 2);
+    el.scrollTop = Math.max(0, f.fy * el.scrollHeight - el.clientHeight / 2);
+  }, [planW]);
+  useEffect(() => {
+    const el = stageRef.current; if (!el || review) return;
+    return attachStageZoom(el, () => innerRef.current, { zoom: () => zoomRef.current.z, min: 1, max: () => zoomRef.current.maxZoom, onZoom: setZoomAt, busy: () => !!layerRef.current?.active });
+  }, [review, setZoomAt]);
+  // ---- keyboard: ctrl/⌘-Z undo, ctrl/⌘-shift-Z or ctrl-Y redo (Escape puts a carried tile down: the back stack)
+  const keys = useRef({ undo, redoStep }); keys.current = { undo, redoStep };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || (e.target instanceof HTMLInputElement)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); keys.current.undo(); } else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); keys.current.redoStep(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const confirm = () => {
     if (!preview.ok || pending) return;
     // Bank at the click's clock; act's own withStaffBanking pass (a moment later) then only covers that moment.
@@ -79,15 +329,58 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     setPending({ tiles: tilesKey(company, n), lines: summaryLines(preview), notice: breakRoomNotice(preview.toBreakRoom) });
     setDone(null); setFailed(false);
     act(c => commitRemodel(c, n, ops, now), 'level');
-    setReview(false); setSelected(null);
+    setReview(false); setSelected(null); setCarry(null);
   };
   // `act` swallows engine errors (they become a toast), so judge the outcome by the live floor plan after the update.
   useEffect(() => {
     if (!pending) return;
     setPending(null);
-    if (tilesKey(company, n) !== pending.tiles) { setDone({ lines: pending.lines, notice: pending.notice }); setOps([]); setError(null); }
+    if (tilesKey(company, n) !== pending.tiles) { setDone({ lines: pending.lines, notice: pending.notice }); setSteps([]); setRedo([]); setError(null); }
     else setFailed(true);
   }, [pending, company, n]);
+
+  // Memoised so a drag's hover changes (badge, ghost chip) never re-render the tray or the sheet (its designed plans
+  // replay engine edits to count synergies).
+  const trayRow = useMemo(() => (
+        <div className="v8-tray-row" tabIndex={0} aria-label="Components">
+          {COMPONENTS.map(component => <TrayItem key={component.id} company={draft} d={d} component={component} slot={tile?.kind === 'corridor' ? selected : null} locked={locked}
+            onBuy={slot => { setSelected(null); push({ op: 'buy', id: component.id, slot }); }}
+            pickUp={() => pickComponent(component.id)} carried={!!carry && !('from' in carry.what) && carry.what.component === component.id} />)}
+        </div>
+  ), [draft, d, tile, selected, locked, carry]); // eslint-disable-line react-hooks/exhaustive-deps
+  const moreSheet = useMemo(() => (
+    <section className="dl-more" role="dialog" aria-modal="true" aria-label="Plans and codes" hidden={!moreShown} data-remodel-more-sheet>
+      <header className="dl-more-head"><h2 className="v8-h">Plans and codes</h2><button ref={doneRef} type="button" className="v4-secondary" onClick={() => setMore(false)}>Done</button></header>
+      <section className="v9-designs" aria-label="Designed floor plans">
+        <h2 className="v8-h">Designed floor plans <small>free rearrangements of your own tiles</small></h2>
+        <div className="v9-design-row">
+          {designs.map(plan => {
+            const after = plan.ops.length ? planSynergies(draft, n, plan.ops) : null;
+            const none = plan.id === 'standard' ? isStandard(d) : !plan.ops.length;
+            return <button type="button" key={plan.id} className="v9-design" data-design={plan.id} disabled={locked || none} onClick={() => { setSelected(null); setCarry(null); push(...plan.ops); setMore(false); }}>
+              <b>{plan.name}</b>
+              <small>{plan.line}</small>
+              <i>{none ? (plan.id === 'standard' ? 'In use' : 'Already in place') : plan.id === 'standard' ? 'Restore' : `${after ?? synergies.length} synergies (now ${synergies.length})`}</i>
+            </button>;
+          })}
+        </div>
+      </section>
+      <RenovatePanel company={company} act={act} n={n} locked={locked} drafting={ops.length > 0} />{/* v0.12 (docs/53 §7.1 decision 2) */}
+      <p className="v8-hint"><Term word="Permit">Permits</Term> are this dungeon’s design budget and come back in full when you remove what they bought. Past the allowance, components cost gold.</p>
+      <section className="v8-synergies" aria-label="Synergies">
+        <h2 className="v8-h"><Term word="Synergy">Synergies</Term> <small>{synergies.length} active · supervisor income +{synergyIncomePct(d)}% <i>(per kind of synergy)</i></small></h2>
+        {synergies.length ? <ul>{synergies.map((s, i) => <li key={`${s.id}-${i}`} data-synergy={s.id}><b>{s.name}</b><span>{s.effect}</span><small>{s.tiles.map(t => tileLabel(d, t)).join(' + ')}</small></li>)}</ul>
+          : <p className="v4-muted">No synergies yet. Put traps side by side, a minion room right before a vault, or a campfire beside a minion room.</p>}
+      </section>
+      <p className="v4-muted small" data-fire-code-rule>{FIRE_CODE_TEXT} Chain Reaction fires one neighbour at {SYNERGY_TUNING.chainPct}%.</p>{/* v0.10 R-025 */}
+      <section className="v8-check" aria-label="Floor plan check">
+        {problems.length ? <ul role="alert">{problems.map(p => <li key={`${p.code}-${p.message}`}>{p.message}{legacy.has(p.message) ? ' This plan was drawn before the cap: it keeps its tiles but cannot add more.' : ''}</li>)}</ul>
+          : <p className="v8-ok">Floor plan approved: every tile is on the route and the fire code is met.</p>}
+      </section>
+      <ShareSection code={preview.code} locked={locked} importText={importText} setImportText={setImportText} copied={copied} setCopied={setCopied}
+        onApply={() => { try { const op = layoutOp(importText); push(op); setImportText(''); } catch (e) { setError((e as Error).message); } }} />
+    </section>
+  ), [moreShown, draft, d, designs, synergies, problems, legacy, locked, ops.length, company, n, preview.code, importText, copied]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (review) return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Review remodel of ${name}`} data-franchise-editor data-remodel-review tabIndex={-1}>
     <header className="v8-head">
@@ -101,78 +394,99 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     </div>
   </div>;
 
-  return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor tabIndex={-1}>
-    <header className="v8-head">
+  const carried = carry ? ('from' in carry.what ? d.tiles[carry.what.from] : componentOf(carry.what.component)) : null;
+  const carriedIcon = carried ? (carried.kind === 'trap' ? <TrapIcon trap={carried.trap ?? 'spikes'} /> : <BoardTileIcon id={carried.kind} />) : null;
+  const idleChip = !carry ? '' : 'from' in carry.what ? 'move' : priceText(componentPrice(d, carry.what.component, permitsLeft(d), draft));
+  const sell = carry && 'from' in carry.what ? verdictAt('tray') : null;
+  const shownBadge = hover && hover.at !== 'tray' && hovered && carry ? { spot: hover, v: hovered } : null;
+  const badge = shownBadge ? { ...shownBadge.spot, tone: dropTone(shownBadge.v), ...dropLines(shownBadge.v, carry!.name, thereName(shownBadge.spot.at)) }
+    : note ? { ...note, tone: 'bad' as const, title: note.text, line: 'Not allowed here' } : null;
+  const contentW = planW + 2 * BOARD_PAD, spanW = Math.max(contentW, stageBox.w);
+  // The badge sits above its slot, or below it when the slot is near the top of what the stage shows (read once per badge).
+  const below = !!badge && badge.y - (badge ? stageRef.current?.scrollTop ?? 0 : 0) < 84;
+  const hint = locked ? 'Showing the current floor plan.'
+    : carry ? `Carrying ${carry.name}: ${carry.via === 'tap' ? 'tap a lit place' : 'drop it on a lit place'}${'from' in carry.what ? ', or the tray to sell it' : ''}.${carry.via === 'tap' ? ' Tap it again to put it down.' : ''}`
+    : selected !== null && tile?.kind === 'corridor' ? 'Empty corridor selected: pick a component below, or tap a tile to move it here.'
+    : 'Drag a tile to swap or move it, or a component onto the plan. Or tap one, then a lit place.';
+  return <div ref={rootRef} className={`v8-editor v9-remodel dl-editor${carry ? ' dl-carrying' : ''}${carry?.via === 'drag' ? ' dl-dragging' : ''}`} role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor tabIndex={-1}>
+    <header className="v8-head dl-head">
+      <button type="button" className="v4-secondary v8-done" onClick={() => (ops.length ? setAskDiscard(true) : onClose())}>{ops.length ? 'Discard' : 'Close'}</button>
       <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
-      <button type="button" className="v4-secondary v8-done" onClick={onClose}>{ops.length ? 'Discard' : 'Close'}</button>
+      <button type="button" className="v4-secondary dl-more-btn" aria-haspopup="dialog" aria-expanded={moreShown} onClick={() => setMore(true)} data-remodel-more>Plans<span className="a11y-sr"> and codes: designed floor plans, Renovate, synergies, the floor plan check and layout codes</span></button>
     </header>
+    <Allowance d={d} gold={draft.gold} synergies={synergies.length} problems={problems.length} onMore={() => setMore(true)} />
     {closed && <p className="v8-lock v92-preview-note" role="status" data-remodel-closed>Preview only. {remodelClosedText()} Show all features lets you look around; edits wait for the real schedule.</p>}
     {raidLocked && <p className="v8-lock" role="status">The floor plan is locked while this dungeon is being raided. Finish the raid to remodel.</p>}
-    {done && <section className="v9-done" role="status" data-remodel-done>
+    {done && <section className="v9-done dl-done" role="status" data-remodel-done>
       <b>Remodel approved.</b>
       {done.lines.map(line => <span key={line}>{line}</span>)}
       {done.notice && <p className="v9-notice" data-break-room>{done.notice}</p>}
       <button type="button" className="v4-secondary" onClick={() => setDone(null)}>OK</button>
     </section>}
-    <section className="v9-designs" aria-label="Designed floor plans">
-      <h2 className="v8-h">Designed floor plans <small>free rearrangements of your own tiles</small></h2>
-      <div className="v9-design-row">
-        {designs.map(plan => {
-          const after = plan.ops.length ? planSynergies(draft, n, plan.ops) : null;
-          const none = plan.id === 'standard' ? isStandard(d) : !plan.ops.length;
-          return <button type="button" key={plan.id} className="v9-design" data-design={plan.id} disabled={locked || none} onClick={() => { setSelected(null); push(...plan.ops); }}>
-            <b>{plan.name}</b>
-            <small>{plan.line}</small>
-            <i>{none ? (plan.id === 'standard' ? 'In use' : 'Already in place') : plan.id === 'standard' ? 'Restore' : `${after ?? synergies.length} synergies (now ${synergies.length})`}</i>
-          </button>;
-        })}
-      </div>
-    </section>
-    <RenovatePanel company={company} act={act} n={n} locked={locked} drafting={ops.length > 0} />{/* v0.12 (docs/53 §7.1 decision 2) */}
-    <Allowance d={d} />
-    <p className="v8-hint">{locked ? 'Showing the current floor plan.' : selected === null ? 'Tap a tile, then another to swap them. Tap an empty corridor to buy a component for it.' : `${tileLabel(d, selected)} selected: tap another tile to swap, or use the options below.`}</p>
     {failed && <p className="v8-error" role="alert" data-remodel-failed>Remodel not applied: nothing was spent and the floor plan is unchanged. Your draft is kept, so you can review it and try again.</p>}
     {error && <p className="v8-error" role="alert">{error}</p>}
-    <div className="v8-plan">
-      <FloorPlan company={draft} d={d} follow={false} edit={{ selected, onSlot, glow, links, problems: problems.flatMap(p => p.slots), changed: preview.slots }} />
+    <div className="dl-hint-row">
+      <p className="v8-hint" data-remodel-hint>{hint}</p>
+      <button type="button" className="v4-secondary dl-zoom" onClick={() => setZoomAt(zoomed ? 1 : Math.max(z0 > 1.01 ? z0 : 1.6, 1.01))} disabled={!zoomed && maxZoom <= 1.01} data-remodel-zoom>{zoomed ? 'Fit all' : 'Zoom in'}</button>
     </div>
-    {tile && selected !== null && <SelectedPanel company={draft} n={n} slot={selected} tile={tile} locked={locked} onOp={op => { setSelected(null); push(op); }} onDone={() => setSelected(null)} />}
-    <section className="v8-tray" aria-label="Component tray">
-      <h2 className="v8-h">Components</h2>
-      <p className="v4-muted">{tile?.kind === 'corridor' ? 'Buy for the selected corridor:' : 'Select an empty corridor on the plan to place a component.'}</p>
-      <div className="v8-tray-row" tabIndex={0}>
-        {COMPONENTS.map(component => <TrayItem key={component.id} company={draft} d={d} component={component} slot={tile?.kind === 'corridor' ? selected : null} locked={locked}
-          onBuy={slot => { setSelected(null); push({ op: 'buy', id: component.id, slot }); }} />)}
+    <div className="dl-stage" ref={stageRef} data-remodel-stage onFocus={onStageFocus} onBlur={() => { if (carry?.via === 'tap') setHover(null); }}>
+      <div className="dl-stage-inner" ref={innerRef} style={{ width: contentW, paddingTop: BOARD_TOP } as CSSProperties}>
+        <div className="v8-plan" style={{ width: planW }}>
+          <Plan company={draft} d={d} follow={false} edit={edit} />
+        </div>
       </div>
-    </section>
-    <section className="v8-synergies" aria-label="Synergies">
-      <h2 className="v8-h"><Term word="Synergy">Synergies</Term> <small>{synergies.length} active · supervisor income +{synergyIncomePct(d)}% <i>(per kind of synergy)</i></small></h2>
-      {synergies.length ? <ul>{synergies.map((s, i) => <li key={`${s.id}-${i}`} data-synergy={s.id}><b>{s.name}</b><span>{s.effect}</span><small>{s.tiles.map(t => tileLabel(d, t)).join(' + ')}</small></li>)}</ul>
-        : <p className="v4-muted">No synergies yet. Put traps side by side, a minion room right before a vault, or a campfire beside a minion room.</p>}
-    </section>
-    <p className="v4-muted small" data-fire-code-rule>{FIRE_CODE_TEXT} Chain Reaction fires one neighbour at {SYNERGY_TUNING.chainPct}%.</p>{/* v0.10 R-025 */}
-    <section className="v8-check" aria-label="Floor plan check">
-      {problems.length ? <ul role="alert">{problems.map(p => <li key={`${p.code}-${p.message}`}>{p.message}{legacy.has(p.message) ? ' This plan was drawn before the cap: it keeps its tiles but cannot add more.' : ''}</li>)}</ul>
-        : <p className="v8-ok">Floor plan approved: every tile is on the route and the fire code is met.</p>}
-    </section>
-    <ShareSection code={preview.code} locked={locked} importText={importText} setImportText={setImportText} copied={copied} setCopied={setCopied}
-      onApply={() => { try { const op = layoutOp(importText); push(op); setImportText(''); } catch (e) { setError((e as Error).message); } }} />
-    <div className="v9-footer" data-remodel-footer>
-      <span><b>{ops.length ? `${ops.length} change${ops.length === 1 ? '' : 's'}` : 'No changes yet'}</b><small>{ops.length ? costLine(preview) : 'Nothing is spent until you confirm.'}</small></span>
-      <button type="button" className="v4-secondary" disabled={!ops.length} onClick={() => { setOps(ops.slice(0, -1)); setSelected(null); setError(null); }}>Undo</button>
-      <button type="button" className="v4-primary" disabled={locked || !ops.length} onClick={() => { setSelected(null); setReview(true); }} data-remodel-review-btn>Review<WhyNot reason={!locked && !ops.length ? REMODEL_REVIEW_REASON : null} /></button>
+      <div className="dl-overlay" aria-hidden="true">
+        {badge && <div className={`dl-badge dl-${badge.tone}${below ? ' below' : ''}`} data-drop-badge={badge.tone}
+          style={{ left: Math.max(96, Math.min(spanW - 96, badge.x + badge.w / 2)), top: below ? badge.y + badge.h + 6 : badge.y - 6 } as CSSProperties}>
+          <b>{badge.title}</b><span>{badge.line}</span>
+        </div>}
+        {floats && <div key={floats.key} className="dl-floats" style={{ left: Math.max(80, Math.min(spanW - 80, floats.x)), top: floats.y } as CSSProperties}>{floats.lines.map(l => <i key={l} className={l.startsWith('−') ? 'minus' : ''}>{l}</i>)}</div>}
+      </div>
     </div>
+    <section ref={trayRef} className={`v8-tray dl-tray${sell ? ' dl-sell' : ''}${hover?.at === 'tray' ? ' dl-hot' : ''}${sell && !sell.ok ? ' dl-bad' : ''}`} aria-label={sell ? 'Sell zone' : 'Component tray'} data-drop-tray>
+      {sell && carry ? <div className="dl-sell-zone">
+        <p><b>{sell.ok ? `Drop here to sell ${carry.name}` : sell.reason}</b><small>{sell.ok ? dropCost(sell) : 'This tile has to stay.'}</small></p>
+        {carry.via === 'tap' && tile && selected !== null && <SelectedPanel company={draft} n={n} slot={selected} tile={tile} locked={locked} onOp={op => { const by = carry; setSelected(null); if (op.op === 'remove' && sell.ok) apply(sell, by); else { push(op); setCarry(null); } }} onDone={() => putDown()} />}
+        {carry.via === 'tap' && !tile && <button type="button" className="v4-secondary danger" disabled={!sell.ok} onClick={sellCarried}>Sell {carry.name}</button>}
+      </div> : <>
+        <h2 className="v8-h a11y-sr">Components</h2>
+        <p className="v4-muted dl-tray-note">{tile?.kind === 'corridor' ? 'Buy for the selected corridor:' : carry ? `Carrying ${carry.name}.` : 'Select an empty corridor on the plan, or drag a component onto it.'}</p>
+        {trayRow}
+      </>}
+    </section>
+    <div className="v9-footer dl-footer" data-remodel-footer>
+      <span><b>{steps.length ? `${steps.length} change${steps.length === 1 ? '' : 's'}` : 'No changes yet'}</b><small>{ops.length ? costLine(preview) : 'Nothing is spent until you confirm.'}</small></span>
+      <button type="button" className="v4-secondary dl-undo" disabled={!steps.length} onClick={undo} aria-keyshortcuts="Control+Z">Undo</button>
+      <button type="button" className="v4-secondary dl-redo" disabled={!redo.length} onClick={redoStep} aria-keyshortcuts="Control+Shift+Z">Redo</button>
+      <button type="button" className="v4-primary" disabled={locked || !ops.length} onClick={() => { setSelected(null); setCarry(null); setReview(true); }} data-remodel-review-btn>Review<WhyNot reason={!locked && !ops.length ? REMODEL_REVIEW_REASON : null} /></button>
+    </div>
+    <div ref={ghostRef} className={`dl-ghost${carry?.via === 'drag' ? ' on' : ''}${hovered ? ` dl-${dropTone(hovered)}` : ''}`} aria-hidden="true">
+      {carry?.via === 'drag' && <>{carriedIcon}<small>{dropChip(hovered, idleChip)}</small></>}
+    </div>
+    {moreSheet}
+    {askShown && <section className="dl-ask" role="alertdialog" aria-modal="true" aria-label="Discard your changes?" data-remodel-discard>
+      <h2 className="v8-h">Discard {steps.length} change{steps.length === 1 ? '' : 's'}?</h2>
+      <p>Nothing was spent. The floor plan stays as it is.</p>
+      <div className="v8-actions">
+        <button type="button" className="v4-secondary danger" onClick={() => { setAskDiscard(false); onClose(); }}>Discard</button>
+        <button type="button" className="v4-primary" onClick={() => setAskDiscard(false)} autoFocus>Keep editing</button>
+      </div>
+    </section>}
   </div>;
 }
 
-/** The permit meter for a (draft) dungeon. */
-function Allowance({ d }: { d: DungeonState }) {
+/** The permit meter for a (draft) dungeon, with gold, synergies and the check: the editor's one status line. */
+function Allowance({ d, gold, synergies, problems, onMore }: { d: DungeonState; gold: number; synergies: number; problems: number; onMore: () => void }) {
   const allowance = dungeonPermits(d) /* Package A 05: review perks */, spent = permitsSpent(d), left = permitsLeft(d);
-  return <section className="v8-allowance" aria-label="Customisation allowance">
-    <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
-      <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />
+  return <section className="v8-allowance dl-status" aria-label="Customisation allowance">
+    <div className="dl-permits">
+      <p><b>{left} of {allowance} permits left</b></p>
+      <div className="v8-meter" role="meter" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={Math.min(spent, allowance)} aria-label="Permits used">
+        <i style={{ width: `${Math.min(100, (spent / Math.max(1, allowance)) * 100)}%` }} />
+      </div>
     </div>
-    <p><b>{left} of {allowance} permits left</b><small><Term word="Permit">Permits</Term> are this dungeon’s design budget and come back in full when you remove what they bought. Past the allowance, components cost gold.</small></p>
+    <span className="dl-gold" aria-label={`Gold: ${abbreviate(gold)}`}>{abbreviate(gold)} gold</span>
+    <button type="button" className={`v4-secondary dl-syn${problems ? ' dl-problem' : ''}`} onClick={onMore}>{problems ? `${problems} problem${problems === 1 ? '' : 's'}` : `${synergies} synerg${synergies === 1 ? 'y' : 'ies'}`}</button>
   </section>;
 }
 
@@ -236,11 +550,16 @@ export const tileLabel = (d: DungeonState, slot: number) => { const t = d.tiles[
 const componentName = (x: Component) => (x.kind === 'trap' ? trapText(x.trap!).name : tileText(x.kind).name);
 const priceText = (p: { permits: number; gold: number }) => [p.permits ? `${p.permits} permit${p.permits === 1 ? '' : 's'}` : '', p.gold ? `${abbreviate(p.gold)} gold` : ''].filter(Boolean).join(' + ') || 'free';
 
-export function TrayItem({ company, d, component, slot, locked, onBuy }: { company: CompanyState; d: DungeonState; component: Component; slot: number | null; locked: boolean; onBuy: (slot: number) => void }) {
+/**
+ * A tray component. With a corridor selected it buys there (`onBuy`). With `pickUp` (the drag-and-drop editor) and no
+ * corridor selected it is picked up instead: drag it, or tap it and then a lit place (`carried` while held).
+ */
+export function TrayItem({ company, d, component, slot, locked, onBuy, pickUp, carried = false }: { company: CompanyState; d: DungeonState; component: Component; slot: number | null; locked: boolean; onBuy: (slot: number) => void; pickUp?: () => void; carried?: boolean }) {
   const price = componentPrice(d, component.id, permitsLeft(d), company); // v0.9.2 R-040: traps at the drawer's price
   const cap = capReached(d, component.kind); // v0.9.2 R-024: build sites and memos are capped per plan
-  const block = locked ? 'Locked during a raid' : cap ?? (slot === null ? 'Select an empty corridor' : price.gold > company.gold ? 'Not enough gold' : null);
-  return <button type="button" className="v8-tray-item" data-component={component.id} data-capped={cap ? 'true' : undefined} disabled={!!block} title={block ?? undefined} onClick={() => { if (slot !== null) onBuy(slot); }}>
+  const block = locked ? 'Locked during a raid' : cap ?? (slot === null ? (pickUp ? null : 'Select an empty corridor') : price.gold > company.gold ? 'Not enough gold' : null);
+  return <button type="button" className={`v8-tray-item${carried ? ' dl-carried' : ''}`} data-component={component.id} data-capped={cap ? 'true' : undefined} disabled={!!block} title={block ?? undefined}
+    {...(pickUp ? { 'aria-pressed': carried } : {})} onClick={() => { if (slot !== null) onBuy(slot); else pickUp?.(); }}>
     {component.kind === 'trap' ? <TrapIcon trap={component.trap!} /> : <BoardTileIcon id={component.kind} />}
     <b>{componentName(component)}</b>
     <small>{cap ? 'Cap reached' : priceText(price)}</small>

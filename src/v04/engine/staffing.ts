@@ -3,7 +3,7 @@ import { addXp, hire, tavernRarities } from './actions';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, station, stationedIn, type DungeonState, type Post } from './dungeon';
 import { divisionPostOf } from './divisions';
 import { monsterRarity, rarityIndex } from './recruit';
-import { hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
+import { hireCostFor, lockedByRaid, onAuditCrew, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { monsterStats } from './stats';
 import { isEarned } from './unlocks';
 import { BOSS_GATES, MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
@@ -256,21 +256,28 @@ export function staffAll(c: CompanyState, opts: StaffOptions = {}): StaffResult 
 export const stationBest = (c: CompanyState, uid: string): CompanyState => staffAll(c, { uids: [uid] }).company;
 
 // ---------- auto-merge ----------
-export interface AutoMerge { keep: MonsterInstance; donors: MonsterInstance[]; from: MonsterRarity; to: MonsterRarity; fee: number; level: number }
+export interface AutoMerge {
+  keep: MonsterInstance; donors: MonsterInstance[]; from: MonsterRarity; to: MonsterRarity; fee: number; level: number;
+  /** Package B merge preview: PWR (monsterPower) of the keeper before and right after this Merger, and of each donor. */
+  keepPower?: number; resultPower?: number; donorPowers?: number[];
+  /** Donors that held a desk (a desk the keeper does not inherit goes empty). */
+  postedDonors?: number;
+}
 export interface AutoMergeResult { company: CompanyState; merges: AutoMerge[]; /** Why the run stopped short, if it did (gold). */ stopped?: string }
 const posted = (c: CompanyState, uid: string) => !!divisionPostOf(c, uid);
 
 /**
  * Merge every set of three same-type, same-rarity monsters, up to epic, cheapest rarity first so merges chain (three
- * commons make an uncommon that can then join two uncommons). The kept monster is the highest level, then the posted one,
- * then the most invested; the two least-invested others are consumed. Pinned monsters (unless `includePinned`) and anyone
+ * commons make an uncommon that can then join two uncommons). The kept monster is the strongest (PWR, Package B), then the
+ * posted one, then the most invested; the two least-invested others are consumed. Pinned monsters (unless `includePinned`) and anyone
  * defending a raid are left alone. Stops at the first merge the gold can't pay for. Kept monsters left in the break room
  * go to the best open desk at the end.
  */
 export function autoMergeMonsters(c: CompanyState, opts: { includePinned?: boolean } = {}): AutoMergeResult {
   const merges: AutoMerge[] = [];
   let stopped: string | undefined;
-  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m));
+  // Soak fix B: the open Item Audit's crew sits out (as the raid crew does): never a keeper, never a donor.
+  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m));
   for (let guard = 0; guard < 500; guard++) {
     let group: MonsterInstance[] | null = null;
     // Cheapest first: rarity, then type in catalogue order.
@@ -284,14 +291,18 @@ export function autoMergeMonsters(c: CompanyState, opts: { includePinned?: boole
     if (!group) break;
     const order = new Map(c.monsters.map((m, i) => [m.uid, i]));
     const invest = (m: MonsterInstance) => (m.renewals ?? 0) * 1e6 + (m.career ? 1e4 : 0) + m.level;
-    const keep = [...group].sort((a, b) => b.level - a.level || Number(posted(c, b.uid)) - Number(posted(c, a.uid)) || invest(b) - invest(a) || order.get(a.uid)! - order.get(b.uid)!)[0]!;
+    // Package B (lead-approved, docs/43): keep the strongest by the PWR the game shows, not the highest level; the
+    // keeper still takes the highest level of the three (promotePreview). Ties: posted, then most invested, then roster order.
+    const pwr = new Map(group.map(m => [m.uid, monsterPower(c, m)]));
+    const keep = [...group].sort((a, b) => pwr.get(b.uid)! - pwr.get(a.uid)! || Number(posted(c, b.uid)) - Number(posted(c, a.uid)) || invest(b) - invest(a) || order.get(a.uid)! - order.get(b.uid)!)[0]!;
     const donors = promoteDonors(c, keep.uid, opts).filter(m => group!.some(g => g.uid === m.uid)).slice(0, 2);
     if (donors.length < 2) break;
     const from = monsterRarity(keep), fee = promoteFee(c, from);
     if (c.gold < fee) { stopped = `The next merger's paperwork costs ${fee} gold.`; break; }
+    const keepPower = monsterPower(c, keep), donorPowers = donors.map(d => monsterPower(c, d)), postedDonors = donors.filter(d => posted(c, d.uid)).length;
     c = promoteMonster(c, keep.uid, donors.map(d => d.uid), opts);
     const result = c.monsters.find(m => m.uid === keep.uid)!;
-    merges.push({ keep, donors, from, to: monsterRarity(result), fee, level: result.level });
+    merges.push({ keep, donors, from, to: monsterRarity(result), fee, level: result.level, keepPower, resultPower: monsterPower(c, result), donorPowers, postedDonors });
   }
   for (const uid of new Set(merges.map(m => m.keep.uid))) if (c.monsters.some(m => m.uid === uid) && !posted(c, uid)) c = stationBest(c, uid);
   return { company: c, merges, ...(stopped ? { stopped } : {}) };
@@ -303,3 +314,39 @@ export function promoteAndPlace(c: CompanyState, keepUid: string, donorUids: rea
 }
 /** Total gold an auto-merge would spend (a preview helper). */
 export const mergeFees = (merges: readonly AutoMerge[]) => merges.reduce((t, m) => t + m.fee, 0);
+
+// ---------- Package B merge preview (docs/proposals/pkg-B §7) ----------
+/** Desks held by real monsters across the active division's dungeons (temps don't count). */
+export const filledDesks = (c: CompanyState) => {
+  const owned = new Set(c.monsters.map(m => m.uid));
+  return c.dungeons.reduce((t, d) => t + stationedIn(d).filter(uid => owned.has(uid)).length, 0);
+};
+/** Sum of every monster's PWR: the "crew power" the merge preview compares before and after. */
+export const crewPower = (c: CompanyState) => c.monsters.reduce((t, m) => t + monsterPower(c, m), 0);
+export interface MergeLedger {
+  merges: AutoMerge[];
+  staffBefore: number; staffAfter: number; leave: number;
+  filledBefore: number; filledAfter: number; emptied: number;
+  powerBefore: number; powerAfter: number;
+  fees: number; vouchersBefore: number; vouchersAfter: number;
+  nextHireBefore: number; nextHireAfter: number;
+  /** Mergers in which a donor out-powers the keeper (0 under "keep the strongest"). */
+  strongerLeave: number;
+  stopped?: string; company: CompanyState;
+}
+/** Everything the Auto-merge sheet shows before the tap, from the engine's own auto-merge (so the totals can't drift). */
+export function mergeLedger(c: CompanyState, opts: { includePinned?: boolean } = {}): MergeLedger {
+  const r = autoMergeMonsters(c, opts);
+  const after = r.company;
+  return {
+    merges: r.merges, company: after, ...(r.stopped ? { stopped: r.stopped } : {}),
+    staffBefore: c.monsters.length, staffAfter: after.monsters.length, leave: c.monsters.length - after.monsters.length,
+    filledBefore: filledDesks(c), filledAfter: filledDesks(after), emptied: Math.max(0, filledDesks(c) - filledDesks(after)),
+    powerBefore: crewPower(c), powerAfter: crewPower(after), fees: mergeFees(r.merges),
+    vouchersBefore: c.exitVouchers ?? 0, vouchersAfter: after.exitVouchers ?? 0,
+    nextHireBefore: hirePriceOf(c), nextHireAfter: hirePriceOf(after),
+    strongerLeave: r.merges.filter(m => (m.donorPowers ?? []).some(p => p > (m.keepPower ?? 0))).length,
+  };
+}
+const hirePriceOf = (c: CompanyState) => { const r = tavernRarities(c); const offers = c.tavern.candidates.map((t, i) => hireCostFor(c, t, r[i])); return offers.length ? Math.min(...offers) : 0; };
+

@@ -22,7 +22,13 @@ const lastView: Partial<Record<'raid' | 'home' | 'plan', { w: number; h: number 
  * tappable for management.
  */
 /** v0.8 franchise: the Franchise Builder's edit mode — every slot after START is tappable, with selection and synergy highlights (v0.9: `changed` marks the draft's edited slots). */
-export interface FloorPlanEdit { selected: number | null; onSlot: (slot: number) => void; glow?: number[]; links?: [number, number][]; problems?: number[]; changed?: number[] }
+export interface FloorPlanEdit { selected: number | null; onSlot: (slot: number) => void; glow?: number[]; links?: [number, number][]; problems?: number[]; changed?: number[]; drop?: FloorPlanDrop }
+/**
+ * Drag-and-drop Remodel (20261225-claude-remodel-drag-001): while something is carried, each slot's fit (`ok` legal,
+ * `warn` legal past the permit allowance, `bad` refused), the lifted slot, and the line its name gains ("swap with the
+ * Vault, free"). The plan stays flat; only classes and names change.
+ */
+export interface FloorPlanDrop { tones: Readonly<Record<number, 'ok' | 'warn' | 'bad'>>; source?: number | null; says?: Readonly<Record<number, string>> }
 
 /** v0.12: BoardStage (ui/board/BoardStage.tsx) takes exactly these props, so the raid HUD can change around either board. */
 export type FloorPlanProps = Parameters<typeof FloorPlan>[0];
@@ -70,7 +76,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
     ro.observe(el);
     return () => ro.disconnect();
   }, [kind]);
-  const W = Math.max(280, view.w), H = W * layout.aspect; // v0.12: each shape has its own height
+  const W = Math.max(edit ? 160 : 280, view.w), H = W * layout.aspect; // v0.12: each shape has its own height (the Remodel editor fits the whole plan, so it may draw narrower)
   // v0.8 board legibility: tiles sized from the space the layout leaves (44 px tap target minimum, 64 px cap).
   const plot = plotTiles(layout, W);
   const at = (i: number) => plot.pos[i] ?? plot.pos[0]!;
@@ -91,7 +97,7 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
   const roomBox = (gate: BossGate, band: number[]) => (spots
     ? { left: Math.max(4, Math.min(W * 0.62 - 4, spots[gate].x * W - W * 0.19)), width: W * 0.38, top: spots[gate].y * W - W * 0.11, height: W * 0.22 }
     : { left: W * 0.24, width: W * 0.52, top: (band[0]! + band[1]!) / 2 - W * 0.14, height: W * 0.28 });
-  return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport}>
+  return <div className={`v5-board-viewport ${scrollTail !== undefined ? 'v61-scroll' : ''}`} ref={viewport} style={edit ? { height: H } : undefined}>{/* the editor shows the whole plan: the viewport is the plan's own height */}
     {scrollTail !== undefined && <div className="v61-scroll-spacer" aria-hidden="true" style={{ height: H + scrollTail }} />}
     <div className="v5-board v5-plan v8b-legible" style={{ width: W, height: H, transform: `translateY(${camY}px)` } as CSSProperties}>
       {bg ? <img className="v5-plan-bg" src={bg} alt="" aria-hidden="true" draggable={false} /> : <div className="v5-plan-bg v5-plan-fallback" />}
@@ -133,9 +139,11 @@ export function FloorPlan({ company, d, token, reach, forkOptions = [], onChoose
         const facts = [tile.level > 1 && (tile.kind === 'trap' || tile.kind === 'minion_room') ? `level ${tile.level}` : '', tile.kind === 'minion_room' ? `${filled} of ${desks} desks filled` : '',
           step ? `${step} step${step === 1 ? '' : 's'} away` : '', token?.at === i ? 'the party is here' : ''].filter(Boolean).join(', ');
         const named = facts ? `${label}, ${facts}` : label;
-        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${named}${edit!.selected === i ? ' (selected)' : ''}` : fork ? `Send them this way: ${named} (${branchLabel(layout, i, token?.at)})` : `Manage ${named}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': named })}
-          {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
-          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${step && hope?.best === i ? ' jc-best' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}` : ''}`}
+        // The Remodel editor has no tile tips: it owns the long-press (it lifts the tile) and shows its own fit badge.
+        const tone = edit?.drop?.tones[i], says = edit?.drop?.says?.[i];
+        return <Tag {...(click ? { type: 'button' as const, onClick: click, 'aria-label': editable ? `Edit ${named}${edit!.selected === i ? ' (selected)' : ''}${says ? `. ${says}` : ''}` : fork ? `Send them this way: ${named} (${branchLabel(layout, i, token?.at)})` : `Manage ${named}`, ...(editable ? { 'aria-pressed': edit!.selected === i } : {}) } : { role: 'group', 'aria-label': named })}
+          {...(edit ? {} : tipProps(i))} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} {...(edit ? { 'data-slot': i } : {})}
+          className={`v5-node v5-tile-${tile.kind} v8b-chit ${plot.circle >= 52 ? 'v8b-roomy' : ''} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${tile.kind === 'campfire' && burnt.includes(i) ? 'v8-ash' : ''}${step && hope?.best === i ? ' jc-best' : ''}${edit ? ` v8-slot${edit.selected === i ? ' v8-selected' : ''}${edit.glow?.includes(i) ? ' v8-glow' : ''}${edit.problems?.includes(i) ? ' v8-problem' : ''}${edit.changed?.includes(i) ? ' v9-changed' : ''}${tone ? ` dl-${tone}` : ''}${edit.drop?.source === i ? ' dl-source' : ''}` : ''}`}
           key={promoted?.tile === i ? `p${promoted.key}` : i}
           style={{ left: p.x - plot.box / 2, top: p.y - plot.box / 2, width: plot.box, height: plot.box, '--chit': `${plot.circle}px`, '--chit-inset': `${(plot.box - plot.circle) / 2}px` } as CSSProperties}>
           {tile.kind === 'trap' ? <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} /> : <BoardTileIcon id={tile.kind} kit={kit} />}

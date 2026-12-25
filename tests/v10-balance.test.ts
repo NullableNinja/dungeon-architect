@@ -415,6 +415,19 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
   }, 3_600_000);
 });
 
+// Package B (docs/proposals/pkg-B §9, B2 §6.4; docs/44 §8): the player who staffs every dungeon it owns (Tommy's way to
+// play). Under the shipped economy it starved 13 h at a time and filled 38–50% of its desks at 20 h; Lite + R6 is the fix.
+describe.skipIf(!env.LONG_GUARDS)('Package B long-horizon guard: the dedicated player (20 h, realistic player)', () => {
+  it('longest gold-starved stretch ≤ 90 min, ≥ 90% of desks filled at 8 h and 20 h, gold under 10^9 at 20 h (4 seeds)', async () => {
+    const { dedicatedStudy } = await import('../tools/sim/balance');
+    const r = dedicatedStudy(['pace-a', 'pace-b', 'pace-c', 'pace-d'], 20);
+    const summary = JSON.stringify(r);
+    for (const m of r.longestStarvedMin) expect(m, summary).toBeLessThanOrEqual(90);
+    for (const f of [...r.fill8, ...r.fill20]) expect(f, summary).toBeGreaterThanOrEqual(90);
+    for (const g of r.gold20) expect(g, summary).toBeLessThan(1e9);
+  }, 3_600_000);
+});
+
 // ---------- v0.10.3 follow-up (docs/44 §5, change 20261224-claude-v10-balance-002) ----------
 describe('v0.10.3 the hero step splits by stat past the escalation cap', () => {
   it('D1–D4 parties are exactly as before: the split knobs do nothing up to the cap', async () => {

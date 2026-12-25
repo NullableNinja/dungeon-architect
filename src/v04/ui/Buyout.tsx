@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { BUYOUT, buyoutBlock, buyoutShares, deepestCleared, investorBuyout, nextRunLine, shareMult } from '../engine/buyout';
-import { Drawer, Ledger, Sheet, Stamp } from './paper';
+import { BUYOUT, buyoutBlock, investorBuyout } from '../engine/buyout';
+import { partnersView } from '../engine/partners';
+import { Stamp } from './paper';
+import { Drawer } from './paper';
 import { HelpButton } from './help/Help';
 import type { Act } from './act';
 import { INVESTOR_IDS } from '../engine/content07';
 import { buyoutCeremony, buyoutLine, investorText } from '../engine/text07'; // art wire: buyout.json copy
 import { InvestorSprite, companyArtUrl } from './art05'; // art wire: boardroom, investors and certificate
+import { abbreviate } from '../engine/format';
+import './empire/empire.css';
 
 /** The boardroom with three investors on its floor; the lead investor (by buyout count) pitches the deal. */
 function Boardroom({ lead, signing }: { lead: number; signing: boolean }) {
@@ -30,50 +34,63 @@ function Certificate({ shares }: { shares: number }) {
 
 const pct = (m: number) => `+${Math.round((m - 1) * 100)}%`;
 
-/** v0.7 Investor Buyout (design §5): the Company tab entry and the term-sheet ceremony. */
+/**
+ * Package C step 5 (docs/proposals/pkg-C §4, prototype 02): the Silent Partners screen on today's shares. The decision
+ * is on the first screen: what you hold, the offer and what it makes, an honest wait-or-sell line with three forecasts,
+ * and what you keep and what starts over, in numbers (C-06, C-20, C-21). The sale is still `investorBuyout`.
+ */
+export function SilentPartners({ company, act, onNotice, onDone }: { company: CompanyState; act: Act; onNotice: (m: string) => void; onDone: () => void }) {
+  const [confirm, setConfirm] = useState(false);
+  const v = partnersView(company);
+  const block = buyoutBlock(company);
+  const lead = (company.buyouts ?? 0) % INVESTOR_IDS.length, investor = investorText(INVESTOR_IDS[lead]!);
+  return <section className="em-room" aria-label="Silent Partners" data-partners>
+    <div className="em-held" data-held={v.held}>
+      <span><b>{v.held}</b></span>
+      <span><strong>{v.held === 1 ? 'share held' : 'shares held'}</strong><small>{v.held ? `${pct(v.multNow)} gold, XP, bones and monster stats, for good` : 'None yet: a sale issues your first shares'}</small></span>
+    </div>
+    <div className="em-offer">
+      <small className="v6-label">Offer on the table</small>
+      <span className="em-big" data-offer={v.offer}>+{v.offer} <small style={{ fontSize: 16 }}>shares</small></span>
+      <span>{v.offer > 0 ? <>Sell now: {v.held + v.offer} shares · <b>{pct(v.multAfter)}</b> on everything ({v.gainPct >= 0 ? '+' : ''}{v.gainPct}% over today)</> : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}</span>
+    </div>
+    <p className="em-advice" data-tone={v.advice.tone}><b>{v.advice.tone === 'sell' ? 'Good time' : v.advice.tone === 'wait' ? 'Worth waiting' : 'Not yet'}</b><span>{v.advice.text}</span></p>
+    {v.offer > 0 && <div className="em-cards" role="group" aria-label="Forecasts">{v.forecasts.map((f, i) => <span key={f.label} className="em-card" data-now={i === 0 ? 'true' : undefined}>
+      <small>{f.label}</small><b>+{f.offer}</b><span>{pct(f.multAfter)} total</span><small>{i === 0 ? 'now' : `${f.dungeonsAway} more dungeon${f.dungeonsAway === 1 ? '' : 's'}`}</small>
+    </span>)}</div>}
+    <div className="em-two">
+      <div><h4>You keep</h4><ul>{v.keeps.map(([k, val]) => <li key={k}><b>{k}</b>{val}</li>)}</ul></div>
+      <div><h4>Starts over</h4><ul>{v.resets.map(([k, from, to]) => <li key={k}><b>{k}</b>{from} → {to}</li>)}</ul></div>
+    </div>
+    {v.back && <p className="em-note" data-next-run>Your next run reaches D{v.back.best} in about {v.back.hours} h: every dungeon you have cleared re-clears in one raid.</p>}
+    {investor.pitch && <blockquote className="em-note">“{investor.pitch}” <small>— {investor.name}, {investor.title}, {investor.firm}</small></blockquote>}
+    {block && <p className="v61-note">{block}</p>}
+    {!block && !confirm && <button type="button" className="em-primary" onClick={() => setConfirm(true)}>Sell the company<small>+{v.offer} shares · {pct(v.multAfter)} on everything</small></button>}
+    {!block && confirm && <div className="g6-clear-confirm" role="alertdialog" aria-label="Sign the term sheet">
+      <Boardroom lead={lead} signing />
+      <Stamp text="Offer" tone="certified" />
+      <Certificate shares={v.offer} />
+      {investor.signLine && <p><i>“{investor.signLine}”</i></p>}
+      <p>Final answer? Gold ({abbreviate(company.gold)}), rank, training, dungeons and monster levels start over now; the shares are yours for good.</p>
+      <button type="button" className="g6-btn danger" onClick={() => { act(c => investorBuyout(c, Date.now()), 'rankup'); onNotice(`Company sold. ${v.offer} shares issued: ${pct(v.multAfter)} on everything.`); onDone(); }}>Yes, sell the company</button>
+      <button type="button" className="g6-btn" onClick={() => setConfirm(false)}>Not yet</button>
+    </div>}
+  </section>;
+}
+
+/** v0.7 Investor Buyout entry (Company room) and its drawer; Package C: the Silent Partners screen inside. */
 export function BuyoutButton({ company, act, onNotice = () => {}, defaultOpen = false, onClosed }: { company: CompanyState; act: Act; onNotice?: (m: string) => void; /** v0.10 navigation: opened by a link (HQ). */ defaultOpen?: boolean; onClosed?: () => void }) {
   const [open, setOpen] = useState(defaultOpen);
-  const [confirm, setConfirm] = useState(false);
-  const block = buyoutBlock(company);
-  const shares = company.shares ?? 0, offer = buyoutShares(company);
-  const after = shareMult({ shares: shares + offer });
-  const close = () => { setOpen(false); setConfirm(false); onClosed?.(); };
-  const lead = (company.buyouts ?? 0) % INVESTOR_IDS.length, investor = investorText(INVESTOR_IDS[lead]!);
-  const key = `${company.buyouts ?? 0}:${offer}`;
+  const shares = company.shares ?? 0, v = partnersView(company);
+  const close = () => { setOpen(false); onClosed?.(); };
   return <>
     <button type="button" className="v6-handbook-row" data-spot="buyout" onClick={() => setOpen(true)}>
-      <span className="v6-label">Sell to investors</span>
-      <b>{offer > 0 ? `Offer on the table: ${offer} shares (${pct(after)} on everything)` : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}{shares ? ` · holding ${shares}` : ''}</b>
+      <span className="v6-label">Silent Partners · sell to investors</span>
+      <b>{v.offer > 0 ? `Offer on the table: ${v.offer} shares (${pct(v.multAfter)} on everything)` : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}{shares ? ` · holding ${shares}` : ''}</b>
     </button>
     <Drawer open={open} onClose={close} title="Investor Buyout" wide>
       <p className="v4-muted">How buyouts work <HelpButton topic="buyout" /></p>
-      <Sheet kind="letter" title="Term sheet" meta={[['From', 'The Board of Infernal Investors'], ['Re', 'Acquisition of your dungeon company'], ['Deepest dungeon cleared', String(deepestCleared(company))]]}
-        stamp={<Stamp text={offer > 0 && !block ? 'Offer' : 'Pending'} tone={offer > 0 && !block ? 'certified' : 'pending'} />}>
-        <Boardroom lead={lead} signing={confirm} />
-        {investor.pitch && <blockquote>“{investor.pitch}” <small>— {investor.name}, {investor.title}, {investor.firm}</small></blockquote>}
-        {buyoutLine('opening', key) && <p>{buyoutLine('opening', key)}</p>}
-        <p>We buy the company, you keep running it. Start over at dungeon 1 with a fat stack of shares; every share makes everything you do pay more, forever. The deeper you go before selling, the bigger the offer.</p>
-        {nextRunLine(company) && <p data-next-run>{nextRunLine(company)}</p>}{/* v1.0 readiness #9 (R-073) */}
-        <Ledger rows={[
-          { label: 'New shares', value: offer, tone: 'gain' },
-          { label: 'Shares held after signing', value: shares + offer },
-          { label: 'Bonus to gold, XP, bones and monster stats', value: pct(after), tone: 'total' },
-        ]} />
-        {buyoutLine('terms', key) && <p className="v4-muted">{buyoutLine('terms', key)}</p>}
-        <h4 className="v6-label">Resets</h4>
-        <p className="v4-muted">Gold, rank and company training; all dungeons (back to dungeon 1) and their supervisors; monster levels (back to 1).</p>
-        <h4 className="v6-label">You keep</h4>
-        <p className="v4-muted">Every monster (name, look, rank, career, stars, gear), all gear, souls, the Strategy Board and its Fine-Tuning, bones, gems, chest pity, Directors, Case Files and the daily briefing.</p>
-        {block && <p className="v61-note">{block}</p>}
-        {!block && !confirm && <button type="button" className="v4-primary" onClick={() => setConfirm(true)}>Sign the term sheet</button>}
-        {!block && confirm && <div className="g6-clear-confirm">
-          <Certificate shares={offer} />
-          {investor.signLine && <p><i>“{investor.signLine}”</i></p>}
-          <p>Final answer? Your dungeons and levels reset now; the shares are yours for good.</p>
-          <button type="button" className="g6-btn danger" onClick={() => { act(c => investorBuyout(c, Date.now()), 'rankup'); onNotice(`Company sold. ${offer} shares issued: ${pct(after)} on everything.`); close(); }}>Yes, sell the company</button>
-          <button type="button" className="g6-btn" onClick={() => setConfirm(false)}>Not yet</button>
-        </div>}
-      </Sheet>
+      <SilentPartners company={company} act={act} onNotice={onNotice} onDone={close} />
     </Drawer>
   </>;
 }

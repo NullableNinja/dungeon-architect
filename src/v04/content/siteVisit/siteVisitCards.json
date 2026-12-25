@@ -1,0 +1,1425 @@
+{
+ "schemaVersion": 1,
+ "_note": "Competitor Analysis v2, P7 (docs/58 §6): the 77 cards of the Site Visit build, as data, keyed by doc 58 ids. Mechanics only; every word is in siteVisitCardText.json. Rules: src/v04/engine/siteVisitData.ts and siteVisitBuild.ts.",
+ "pity": {
+  "epicMax": 10,
+  "step": 1.5
+ },
+ "sets": {
+  "wellness": {
+   "tiers": [
+    {
+     "n": 2,
+     "bonus": [
+      {
+       "t": "stat",
+       "stat": [
+        "hp"
+       ],
+       "pct": 5
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "bonus": [
+      {
+       "t": "heal",
+       "pct": 5
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "bonus": [
+      {
+       "t": "fullHeal",
+       "pct": 20
+      }
+     ]
+    }
+   ]
+  },
+  "safety": {
+   "tiers": [
+    {
+     "n": 2,
+     "bonus": [
+      {
+       "t": "mod",
+       "key": "shieldStart",
+       "value": 10
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "bonus": [
+      {
+       "t": "mod",
+       "key": "shieldStart",
+       "value": 10
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "bonus": [
+      {
+       "t": "stat",
+       "stat": [
+        "def"
+       ],
+       "pct": 10
+      }
+     ]
+    }
+   ]
+  },
+  "performance": {
+   "tiers": [
+    {
+     "n": 2,
+     "bonus": [
+      {
+       "t": "pt",
+       "stat": "crit",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "bonus": [
+      {
+       "t": "pt",
+       "stat": "critdmg",
+       "value": 15
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "bonus": [
+      {
+       "t": "mod",
+       "key": "lifesteal",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  "flexible": {
+   "tiers": [
+    {
+     "n": 2,
+     "bonus": [
+      {
+       "t": "pt",
+       "stat": "dodge",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "bonus": [
+      {
+       "t": "stat",
+       "stat": [
+        "spd"
+       ],
+       "pct": 10
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "bonus": [
+      {
+       "t": "firstAction"
+      }
+     ]
+    }
+   ]
+  },
+  "politics": {
+   "tiers": [
+    {
+     "n": 2,
+     "bonus": [
+      {
+       "t": "mod",
+       "key": "lifesteal",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "bonus": [
+      {
+       "t": "mod",
+       "key": "thorns",
+       "value": 10
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "bonus": [
+      {
+       "t": "mod",
+       "key": "doubleStrike",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  "admin": {
+   "tiers": [
+    {
+     "n": 2,
+     "bonus": [
+      {
+       "t": "shop",
+       "pct": 10
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "bonus": [
+      {
+       "t": "reroll",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "bonus": [
+      {
+       "t": "shred",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "cards": [
+  {
+   "id": "throwing_stars",
+   "group": "active",
+   "rarity": "common",
+   "active": "throwing_stars",
+   "dept": "paperwork",
+   "max": 5
+  },
+  {
+   "id": "fireball",
+   "group": "active",
+   "rarity": "common",
+   "active": "fireball",
+   "dept": "facilities",
+   "max": 5
+  },
+  {
+   "id": "chain_lightning",
+   "group": "active",
+   "rarity": "common",
+   "active": "chain_lightning",
+   "dept": "compliance",
+   "max": 5
+  },
+  {
+   "id": "ice_shard",
+   "group": "active",
+   "rarity": "common",
+   "active": "ice_shard",
+   "dept": "facilities",
+   "max": 5
+  },
+  {
+   "id": "poison_cloud",
+   "group": "active",
+   "rarity": "common",
+   "active": "poison_cloud",
+   "dept": "compliance",
+   "max": 5
+  },
+  {
+   "id": "meteor",
+   "group": "active",
+   "rarity": "rare",
+   "active": "meteor",
+   "dept": "facilities",
+   "max": 5
+  },
+  {
+   "id": "paper_cut",
+   "group": "active",
+   "rarity": "common",
+   "active": "paper_cut",
+   "dept": "paperwork",
+   "max": 5
+  },
+  {
+   "id": "arcane_memo",
+   "group": "active",
+   "rarity": "common",
+   "active": "arcane_memo",
+   "dept": "paperwork",
+   "max": 5
+  },
+  {
+   "id": "shredder",
+   "group": "active",
+   "rarity": "common",
+   "active": "shredder",
+   "dept": "paperwork",
+   "max": 5
+  },
+  {
+   "id": "coffee_spill",
+   "group": "active",
+   "rarity": "common",
+   "active": "coffee_spill",
+   "dept": "facilities",
+   "max": 5
+  },
+  {
+   "id": "hold_music",
+   "group": "active",
+   "rarity": "common",
+   "active": "hold_music",
+   "dept": "compliance",
+   "max": 5
+  },
+  {
+   "id": "audit_trail",
+   "group": "active",
+   "rarity": "common",
+   "active": "audit_trail",
+   "dept": "compliance",
+   "max": 5
+  },
+  {
+   "id": "mandatory_fun_day",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "atk",
+      "mag"
+     ],
+     "pct": 12
+    }
+   ],
+   "max": 5,
+   "set": "performance"
+  },
+  {
+   "id": "office_snack_stash",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "hp"
+     ],
+     "pct": 15
+    }
+   ],
+   "max": 5,
+   "set": "wellness"
+  },
+  {
+   "id": "ergonomic_workshop",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "def",
+      "res"
+     ],
+     "pct": 15
+    }
+   ],
+   "max": 5,
+   "set": "safety"
+  },
+  {
+   "id": "espresso_policy",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "spd"
+     ],
+     "pct": 10
+    }
+   ],
+   "max": 3,
+   "set": "flexible"
+  },
+  {
+   "id": "peer_review",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "pt",
+     "stat": "crit",
+     "value": 6
+    }
+   ],
+   "max": 4,
+   "set": "performance"
+  },
+  {
+   "id": "flexible_hours",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "pt",
+     "stat": "dodge",
+     "value": 5
+    }
+   ],
+   "max": 4,
+   "set": "flexible"
+  },
+  {
+   "id": "free_pizza_friday",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "heal",
+     "pct": 10
+    }
+   ],
+   "max": 3,
+   "set": "wellness"
+  },
+  {
+   "id": "blood_donation",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "mod",
+     "key": "lifesteal",
+     "value": 8
+    }
+   ],
+   "max": 3,
+   "set": "politics"
+  },
+  {
+   "id": "office_thistles",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "mod",
+     "key": "thorns",
+     "value": 15
+    }
+   ],
+   "max": 3,
+   "set": "politics"
+  },
+  {
+   "id": "safety_briefing",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "mod",
+     "key": "shieldStart",
+     "value": 15
+    }
+   ],
+   "max": 3,
+   "set": "safety"
+  },
+  {
+   "id": "team_building",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "mod",
+     "key": "doubleStrike",
+     "value": 10
+    }
+   ],
+   "max": 3,
+   "set": "politics"
+  },
+  {
+   "id": "hazard_pay",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "gold",
+     "pct": 25
+    }
+   ],
+   "max": 2,
+   "set": "admin"
+  },
+  {
+   "id": "constructive_feedback",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "pt",
+     "stat": "critdmg",
+     "value": 20
+    }
+   ],
+   "max": 3,
+   "set": "performance"
+  },
+  {
+   "id": "termination_notice",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "execute",
+     "value": 12
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "severance_package",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "revive",
+     "pct": 40
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "hostile_takeover",
+   "group": "passive",
+   "rarity": "epic",
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "atk",
+      "mag"
+     ],
+     "pct": 30
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "hp"
+     ],
+     "pct": -10
+    }
+   ],
+   "max": 1,
+   "set": "performance"
+  },
+  {
+   "id": "cross_training",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "skillPower",
+     "pct": 20
+    }
+   ],
+   "max": 2
+  },
+  {
+   "id": "expense_account",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "shop",
+     "pct": 20
+    }
+   ],
+   "max": 2,
+   "set": "admin"
+  },
+  {
+   "id": "open_door_policy",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "odds",
+     "pct": 10
+    }
+   ],
+   "max": 2
+  },
+  {
+   "id": "business_class",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "walkHeal",
+     "pct": 2
+    }
+   ],
+   "max": 3,
+   "set": "wellness"
+  },
+  {
+   "id": "corner_office_plant",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "hp"
+     ],
+     "pct": 8
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "def"
+     ],
+     "pct": 4
+    }
+   ],
+   "max": 3,
+   "set": "safety"
+  },
+  {
+   "id": "lanyard_of_authority",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "vsElite",
+     "stat": [
+      "atk",
+      "mag"
+     ],
+     "pct": 15
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "hot_desk",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "afterRest",
+     "pct": 15
+    }
+   ],
+   "max": 2,
+   "set": "flexible"
+  },
+  {
+   "id": "overtime_approved",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "overtimeAtk",
+     "pct": 2
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "morale_officer",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "perLevel",
+     "stat": [
+      "atk",
+      "mag"
+     ],
+     "pct": 1
+    }
+   ],
+   "max": 2
+  },
+  {
+   "id": "whistleblower",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "vsEliteMod",
+     "key": "thorns",
+     "value": 25
+    }
+   ],
+   "max": 2,
+   "set": "politics"
+  },
+  {
+   "id": "paper_shield",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "mod",
+     "key": "shieldStart",
+     "value": 10
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "res"
+     ],
+     "pct": 10
+    }
+   ],
+   "max": 3,
+   "set": "safety"
+  },
+  {
+   "id": "second_opinion",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "pt",
+     "stat": "crit",
+     "value": 3
+    },
+    {
+     "t": "pt",
+     "stat": "dodge",
+     "value": 3
+    }
+   ],
+   "max": 4
+  },
+  {
+   "id": "team_lunch",
+   "group": "passive",
+   "rarity": "common",
+   "passive": [
+    {
+     "t": "heal",
+     "pct": 6
+    },
+    {
+     "t": "fightCash",
+     "n": 10
+    }
+   ],
+   "max": 3,
+   "set": "wellness"
+  },
+  {
+   "id": "inbox_zero",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "inbox"
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "golden_handshake",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "reviveAt",
+     "pct": 60
+    }
+   ],
+   "max": 1,
+   "needs": "severance_package"
+  },
+  {
+   "id": "synergy_consultant",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "synergy"
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "performance_bonus",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "intelPct",
+     "pct": 25
+    }
+   ],
+   "max": 1,
+   "set": "admin"
+  },
+  {
+   "id": "red_tape_dispenser",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "redTape",
+     "n": 1
+    }
+   ],
+   "max": 1,
+   "set": "admin"
+  },
+  {
+   "id": "middle_management",
+   "group": "passive",
+   "rarity": "epic",
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "hp",
+      "atk",
+      "def",
+      "mag",
+      "res",
+      "spd"
+     ],
+     "pct": 8
+    },
+    {
+     "t": "noRerolls"
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "burnout_culture",
+   "group": "passive",
+   "rarity": "epic",
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "spd"
+     ],
+     "pct": 25
+    },
+    {
+     "t": "dailyHurt",
+     "pct": 3
+    }
+   ],
+   "max": 1,
+   "set": "flexible"
+  },
+  {
+   "id": "unpaid_intern",
+   "group": "passive",
+   "rarity": "rare",
+   "passive": [
+    {
+     "t": "chaperone",
+     "mult": 2
+    }
+   ],
+   "max": 1,
+   "needs": "chaperone"
+  },
+  {
+   "id": "sig_knight",
+   "group": "signature",
+   "rarity": "rare",
+   "cls": "knight",
+   "passive": [
+    {
+     "t": "mod",
+     "key": "shieldStart",
+     "value": 20
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "def"
+     ],
+     "pct": 15
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sig_paladin",
+   "group": "signature",
+   "rarity": "rare",
+   "cls": "paladin",
+   "passive": [
+    {
+     "t": "heal",
+     "pct": 12
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "res"
+     ],
+     "pct": 15
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sig_rogue",
+   "group": "signature",
+   "rarity": "rare",
+   "cls": "rogue",
+   "passive": [
+    {
+     "t": "pt",
+     "stat": "crit",
+     "value": 10
+    },
+    {
+     "t": "mod",
+     "key": "doubleStrike",
+     "value": 10
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sig_ranger",
+   "group": "signature",
+   "rarity": "rare",
+   "cls": "ranger",
+   "passive": [
+    {
+     "t": "pt",
+     "stat": "dodge",
+     "value": 8
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "atk"
+     ],
+     "pct": 12
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sig_barbarian",
+   "group": "signature",
+   "rarity": "rare",
+   "cls": "barbarian",
+   "passive": [
+    {
+     "t": "mod",
+     "key": "lifesteal",
+     "value": 10
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "atk"
+     ],
+     "pct": 10
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sig_mage",
+   "group": "signature",
+   "rarity": "rare",
+   "cls": "mage",
+   "passive": [
+    {
+     "t": "skillPower",
+     "pct": 25
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sig_cleric",
+   "group": "signature",
+   "rarity": "rare",
+   "cls": "cleric",
+   "passive": [
+    {
+     "t": "heal",
+     "pct": 15
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "hp"
+     ],
+     "pct": 10
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sig_bard",
+   "group": "signature",
+   "rarity": "rare",
+   "cls": "bard",
+   "passive": [
+    {
+     "t": "gold",
+     "pct": 20
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "atk",
+      "mag"
+     ],
+     "pct": 15
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sen_knight",
+   "group": "senior",
+   "rarity": "rare",
+   "cls": "knight",
+   "senior": 5,
+   "passive": [
+    {
+     "t": "mod",
+     "key": "shieldStart",
+     "value": 15
+    },
+    {
+     "t": "mod",
+     "key": "thorns",
+     "value": 10
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sen_paladin",
+   "group": "senior",
+   "rarity": "rare",
+   "cls": "paladin",
+   "senior": 5,
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "def",
+      "res"
+     ],
+     "pct": 12
+    },
+    {
+     "t": "heal",
+     "pct": 8
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sen_rogue",
+   "group": "senior",
+   "rarity": "rare",
+   "cls": "rogue",
+   "senior": 5,
+   "passive": [
+    {
+     "t": "execute",
+     "value": 15
+    },
+    {
+     "t": "pt",
+     "stat": "crit",
+     "value": 5
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sen_ranger",
+   "group": "senior",
+   "rarity": "rare",
+   "cls": "ranger",
+   "senior": 5,
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "spd"
+     ],
+     "pct": 10
+    },
+    {
+     "t": "pt",
+     "stat": "dodge",
+     "value": 8
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sen_barbarian",
+   "group": "senior",
+   "rarity": "rare",
+   "cls": "barbarian",
+   "senior": 5,
+   "passive": [
+    {
+     "t": "lowHpAtk",
+     "pct": 25
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sen_mage",
+   "group": "senior",
+   "rarity": "rare",
+   "cls": "mage",
+   "senior": 5,
+   "passive": [
+    {
+     "t": "slot",
+     "n": 1
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sen_cleric",
+   "group": "senior",
+   "rarity": "rare",
+   "cls": "cleric",
+   "senior": 5,
+   "passive": [
+    {
+     "t": "rest",
+     "pct": 25
+    },
+    {
+     "t": "mod",
+     "key": "lifesteal",
+     "value": 6
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sen_bard",
+   "group": "senior",
+   "rarity": "rare",
+   "cls": "bard",
+   "senior": 5,
+   "passive": [
+    {
+     "t": "gold",
+     "pct": 50
+    },
+    {
+     "t": "skillPower",
+     "pct": 10
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "non_compete",
+   "group": "pact",
+   "rarity": "pact",
+   "hidden": true,
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "hp"
+     ],
+     "pct": -12
+    }
+   ],
+   "max": 3
+  },
+  {
+   "id": "golden_parachute",
+   "group": "pact",
+   "rarity": "pact",
+   "hidden": true,
+   "passive": [
+    {
+     "t": "revive",
+     "pct": 40
+    },
+    {
+     "t": "stat",
+     "stat": [
+      "hp"
+     ],
+     "pct": -15
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "exclusivity_deal",
+   "group": "pact",
+   "rarity": "pact",
+   "hidden": true,
+   "passive": [
+    {
+     "t": "skillPower",
+     "pct": 35
+    },
+    {
+     "t": "noPassives",
+     "days": 5
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "zero_hours_contract",
+   "group": "pact",
+   "rarity": "pact",
+   "hidden": true,
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "atk",
+      "mag"
+     ],
+     "pct": 25
+    },
+    {
+     "t": "rest",
+     "pct": -50
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "burnout",
+   "group": "merger",
+   "rarity": "merger",
+   "hidden": true,
+   "dept": "facilities",
+   "max": 1,
+   "merger": {
+    "active": "fireball",
+    "catalyst": "espresso_policy",
+    "skills": [
+     {
+      "id": "fireball",
+      "every": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "cold_shoulder",
+   "group": "merger",
+   "rarity": "merger",
+   "hidden": true,
+   "dept": "facilities",
+   "max": 1,
+   "merger": {
+    "active": "ice_shard",
+    "catalyst": "ergonomic_workshop",
+    "skills": [
+     {
+      "id": "ice_shard",
+      "every": 2
+     }
+    ]
+   },
+   "passive": [
+    {
+     "t": "stat",
+     "stat": [
+      "def",
+      "res"
+     ],
+     "pct": 10
+    }
+   ]
+  },
+  {
+   "id": "static_office",
+   "group": "merger",
+   "rarity": "merger",
+   "hidden": true,
+   "dept": "compliance",
+   "max": 1,
+   "merger": {
+    "active": "chain_lightning",
+    "catalyst": "office_thistles",
+    "skills": [
+     {
+      "id": "chain_lightning",
+      "every": 2
+     }
+    ]
+   },
+   "passive": [
+    {
+     "t": "mod",
+     "key": "thorns",
+     "value": 15
+    }
+   ]
+  },
+  {
+   "id": "toxic_positivity",
+   "group": "merger",
+   "rarity": "merger",
+   "hidden": true,
+   "dept": "compliance",
+   "max": 1,
+   "merger": {
+    "active": "poison_cloud",
+    "catalyst": "blood_donation",
+    "skills": [
+     {
+      "id": "poison_cloud",
+      "every": 3
+     }
+    ]
+   },
+   "passive": [
+    {
+     "t": "mod",
+     "key": "lifesteal",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": "paper_trail",
+   "group": "merger",
+   "rarity": "merger",
+   "hidden": true,
+   "dept": "paperwork",
+   "max": 1,
+   "merger": {
+    "active": "paper_cut",
+    "catalyst": "peer_review",
+    "skills": [
+     {
+      "id": "paper_cut"
+     },
+     {
+      "id": "paper_cut",
+      "every": 4,
+      "offset": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "star_performer",
+   "group": "merger",
+   "rarity": "merger",
+   "hidden": true,
+   "dept": "paperwork",
+   "max": 1,
+   "merger": {
+    "active": "throwing_stars",
+    "catalyst": "team_building",
+    "skills": [
+     {
+      "id": "throwing_stars"
+     },
+     {
+      "id": "throwing_stars"
+     }
+    ]
+   }
+  },
+  {
+   "id": "policy_update",
+   "group": "merger",
+   "rarity": "merger",
+   "hidden": true,
+   "dept": "paperwork",
+   "max": 1,
+   "merger": {
+    "active": "arcane_memo",
+    "catalyst": "cross_training",
+    "skills": [
+     {
+      "id": "arcane_memo",
+      "every": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "restructuring",
+   "group": "merger",
+   "rarity": "merger",
+   "hidden": true,
+   "dept": "facilities",
+   "max": 1,
+   "merger": {
+    "active": "meteor",
+    "catalyst": "constructive_feedback",
+    "skills": [
+     {
+      "id": "meteor",
+      "every": 4
+     }
+    ]
+   },
+   "passive": [
+    {
+     "t": "pt",
+     "stat": "critdmg",
+     "value": 20
+    }
+   ]
+  }
+ ]
+}

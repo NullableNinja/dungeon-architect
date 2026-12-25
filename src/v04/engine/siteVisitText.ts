@@ -2,44 +2,46 @@
 // narrative owner (AGENTS.md: no new canon). The rival company's name is the prototype's placeholder. Card names and
 // flavour come from the game's own run skills and run cards wherever they exist.
 import { CONTENT } from './content';
-import { skillText } from './content05';
-import { VISIT, visitCard, type DayKind, type Passive } from './siteVisitData';
+import cardText from '../content/siteVisit/siteVisitCardText.json';
+import { VISIT, visitCard, type DayKind, type Passive, type SetId } from './siteVisitData';
 import type { ClassId, SkillId } from './types';
 
-/** Placeholder rival (doc 54 §10.6: the name is for the narrative owner). */
+/** v1's placeholder rival. v2's eight rivals and their copy are in src/v04/content/siteVisit/siteVisitRivals.json (drafts). */
 export const RIVAL = 'Brimstone Solutions';
 
 export const KIND_NAME: Record<DayKind, string> = {
   start: 'Onboarding', enemy: 'Department encounter', treasure: 'Lost Property', shrine: 'Break Room', merchant: 'Procurement',
-  mystery: 'Mystery', ambush: 'Elite ambush', elite: 'Elite', boss: 'The Lord', rest: 'Break Room',
+  mystery: 'Mystery', ambush: 'Elite ambush', elite: 'Elite', boss: 'The CEO', rest: 'Break Room',
 };
 /** Two-word labels for the Red Tape buttons and the day track. */
 export const KIND_SHORT: Record<DayKind, string> = {
-  start: 'Start', enemy: 'Fight', treasure: 'Chest', shrine: 'Break Room', merchant: 'Shop', mystery: 'Mystery', ambush: 'Elite', elite: 'Elite', boss: 'Lord', rest: 'Break Room',
+  start: 'Start', enemy: 'Fight', treasure: 'Chest', shrine: 'Break Room', merchant: 'Shop', mystery: 'Mystery', ambush: 'Elite', elite: 'Elite', boss: 'CEO', rest: 'Break Room',
 };
 
 // ---------------------------------------------------------------- cards
-const ACTIVE_EFFECT: Record<SkillId, string> = {
-  throwing_stars: 'Every 2nd swing: two or more stars at 35%. Evolved, they Bleed.',
-  paper_cut: 'Every 2nd swing: four cuts at 15% that Bleed. Evolved, seven cuts.',
-  arcane_memo: 'Every 3rd swing: 100%, ignores 30% of defence and all resistance.',
-  fireball: 'Every 3rd swing: 110% damage and Burn. Evolved, it splashes the rest.',
-  ice_shard: 'Every 3rd swing: 80%, may Freeze. Shatters a Burning foe.',
-  meteor: 'Every 6th swing: 120% to every foe. Evolved, it also Freezes.',
-  poison_cloud: 'Every 4th swing: poisons every foe. Evolved, the poison stacks.',
-  chain_lightning: 'Every 3rd swing: jumps between foes and Shocks.',
-};
+// v2 P7: every word of the 77 cards and the six sets is content (siteVisit/siteVisitCardText.json, keyed by doc 58 ids,
+// for the copy pass). A null effect is written here from the card's numbers, so it can never disagree with them.
+interface CardText { name: string; effect: string | null; flavor: string; evolvedName?: string; evolvedFlavor?: string }
+const TEXT = cardText as unknown as { sets: Record<SetId, { name: string; tiers: string[] }>; cards: Record<string, CardText> };
+/** The mode's own hidden helpers (never dealt): a pact's scar, the Field Kit items. */
 const OWN_TEXT: Record<string, { name: string; flavor: string }> = {
-  cross_training: { name: 'Cross-Departmental Training', flavor: 'Now qualified in three departments, competent in none.' },
-  non_compete: { name: 'Non-compete Clause', flavor: 'Signed in a hurry. Read later, with regret.' },
-  sig_knight: { name: 'Shield Wall Policy', flavor: 'Brings her own shield. Expenses it anyway.' },
-  sig_paladin: { name: 'Moral High Ground', flavor: 'Hard to hit someone standing on a principle.' },
-  sig_rogue: { name: 'Creative Accounting', flavor: 'The second swing is off the books.' },
-  sig_ranger: { name: 'Remote Work', flavor: 'Attends every fight from a safe distance.' },
-  sig_barbarian: { name: 'Rage Quit', flavor: 'Leaves every meeting louder than they arrived.' },
-  sig_mage: { name: 'Reply All', flavor: 'Everyone on the thread gets one.' },
-  sig_cleric: { name: 'Duty of Care', flavor: 'A first-aid kit with a mission statement.' },
-  sig_bard: { name: 'Networking Event', flavor: 'Knows a guy. Knows everyone, actually.' },
+  pact_scar: { name: 'Small Print', flavor: 'The signature that keeps on costing.' },
+  // v2 P8: the Field Kit items (docs/58 §5.4; draft names), the Album's bonus and the Training Records.
+  kit_stapler: { name: 'Heavy-Duty Stapler', flavor: 'Binds documents. And arguments.' },
+  kit_umbrella: { name: 'Golf Umbrella', flavor: 'Branded, enormous, surprisingly pointy.' },
+  kit_jacket: { name: 'Hi-Vis Jacket', flavor: 'Nobody questions a hi-vis jacket.' },
+  kit_boots: { name: 'Steel-Toe Boots', flavor: 'For stepping on toes, professionally.' },
+  kit_hardhat: { name: 'Hard Hat', flavor: 'Mandatory on site. Optional in meetings.' },
+  kit_mug: { name: '"World\u2019s Best Agent" Mug', flavor: 'Bought for yourself. Twice.' },
+  kit_lanyard: { name: 'Visitor Lanyard Pro', flavor: 'Opens doors and wallets.' },
+  kit_inkwell: { name: 'Fountain Pen Set', flavor: 'Signs things that hurt.' },
+  kit_broom: { name: 'Folding Broom', flavor: 'Fits in a briefcase. Flies, a little.' },
+  kit_bicycle: { name: 'Hellhound Bicycle', flavor: 'Fast, hot, and it bites back.' },
+  album_bonus: { name: 'The Agent Album', flavor: 'Everyone you ever hired, in one binder.' },
+  train_second_wind: { name: 'Second Wind', flavor: 'Trained to get back up.' },
+  train_spec_paperwork: { name: 'Specialism: Paperwork', flavor: 'Forms in triplicate.' },
+  train_spec_facilities: { name: 'Specialism: Facilities', flavor: 'Knows where the fuse box is.' },
+  train_spec_compliance: { name: 'Specialism: Compliance', flavor: 'Has read the whole handbook.' },
 };
 const STAT_WORD: Partial<Record<string, string>> = { atk: 'attack', mag: 'magic', hp: 'max HP', def: 'defence', res: 'resistance', spd: 'speed' };
 function passiveLine(p: Passive): string {
@@ -54,27 +56,63 @@ function passiveLine(p: Passive): string {
     case 'revive': return `once a visit, get back up at ${p.pct}%`;
     case 'pt': return p.stat === 'crit' ? `+${p.value} crit` : p.stat === 'dodge' ? `+${p.value} dodge` : `+${p.value} crit damage`;
     case 'skillPower': return `+${p.pct}% skill damage`;
+    case 'rest': return p.pct >= 0 ? `Break Rooms heal ${p.pct}% more` : `Break Rooms heal ${-p.pct}% less`;
+    case 'shop': return `Procurement prices ${p.pct}% lower`;
+    case 'odds': return `Mystery gambles ${p.pct}% likelier to go well`;
+    case 'walkHeal': return `heal ${p.pct}% every morning`;
+    case 'vsElite': return `+${p.pct}% ${p.stat.map(s => STAT_WORD[s] ?? s).join(' and ')} against elites and CEOs`;
+    case 'vsEliteMod': return `${p.value}% ${p.key === 'thorns' ? 'thorns' : 'lifesteal'} against elites and CEOs`;
+    case 'afterRest': return `+${p.pct}% attack and magic in the first fight after a Break Room`;
+    case 'overtimeAtk': return `+${p.pct}% attack and magic a day past day 30`;
+    case 'perLevel': return `+${p.pct}% ${p.stat.map(s => STAT_WORD[s] ?? s).join(' and ')} a level gained`;
+    case 'fightCash': return `+${p.n} petty cash after every fight`;
+    case 'inbox': return 'your first active fires one swing earlier';
+    case 'reviveAt': return `your revive gets you up at ${p.pct}%`;
+    case 'synergy': return 'a department pair counts as three';
+    case 'intelPct': return `+${p.pct}% Intel`;
+    case 'redTape': return `+${p.n} Red Tape now and every 10 days`;
+    case 'noRerolls': return 'no more Revise and resubmit';
+    case 'dailyHurt': return `lose ${p.pct}% of max HP every morning`;
+    case 'chaperone': return 'your Chaperone\u2019s skill fires twice as often';
+    case 'lowHpAtk': return `+${p.pct}% attack and magic in a fight you start below half HP`;
+    case 'slot': return `${p.n === 1 ? 'one more active skill slot' : `${p.n} more active slots`}`;
+    case 'noPassives': return `no passives offered for ${p.days} days`;
+    case 'fullHeal': return `once a visit, a full heal when a fight leaves you under ${p.pct}% HP`;
+    case 'firstAction': return 'you act first in every fight';
+    case 'reroll': return `+${p.n} Revise and resubmit`;
+    case 'shred': return `+${p.n} Shred`;
+    case 'peek': return `the day track shows ${p.n} more day ahead`;
+    case 'earlySpd': return `+${p.pct}% speed on days 1 to ${p.until}`;
+    case 'eliteStartHp': return `elites start ${p.pct}% down`;
+    case 'lowHpDef': return `+${p.pct}% defence in a fight you start below half HP`;
+    case 'firstHand': return `the first pick of a visit shows ${p.n} cards`;
+    case 'bossHeal': return `heal ${p.pct}% before an elite or the CEO`;
+    case 'deptPower': return `+${p.pct}% skill damage with a ${DEPT_NAME[p.dept]} active`;
+    case 'secondWind': return `once a visit, the first fight that leaves you under ${p.at}% HP heals ${p.pct}%`;
+    case 'deptUp': return `${DEPT_NAME[p.dept]} counts one higher`;
   }
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** The card's name: the run skill's (its evolved name at level 5), the run card's, or the mode's own. */
+/** The card's name (an active's evolved name at level 5), from the copy file. */
 export function cardName(id: string, level = 0): string {
-  const card = visitCard(id);
-  if (card?.active) return level >= 5 ? skillText(card.active).evolvedName : skillText(card.active).name;
+  const t = TEXT.cards[id];
+  if (t) return level >= 5 && t.evolvedName ? t.evolvedName : t.name;
   return OWN_TEXT[id]?.name ?? CONTENT.cards.find(c => c.id === id)?.name ?? id.replace(/_/g, ' ');
 }
 export function cardFlavor(id: string): string {
-  const card = visitCard(id);
-  if (card?.active) return skillText(card.active).flavor;
-  return OWN_TEXT[id]?.flavor ?? CONTENT.cards.find(c => c.id === id)?.flavor ?? '';
+  return TEXT.cards[id]?.flavor ?? OWN_TEXT[id]?.flavor ?? CONTENT.cards.find(c => c.id === id)?.flavor ?? '';
 }
 /** What the card does, in one sentence. */
 export function cardEffect(id: string): string {
   const card = visitCard(id);
   if (!card) return '';
-  if (card.active) return ACTIVE_EFFECT[card.active];
+  const own = TEXT.cards[id]?.effect;
+  if (own) return own;
   return `${cap((card.passive ?? []).map(passiveLine).join(', '))}.`;
 }
+/** A policy set's name and the line of each tier (docs/58 §6.4). */
+export const setName = (id: SetId) => TEXT.sets[id]?.name ?? id;
+export const setTierText = (id: SetId, tier: number) => TEXT.sets[id]?.tiers[tier] ?? '';
 export const DEPT_NAME = { paperwork: 'Paperwork', facilities: 'Facilities', compliance: 'Compliance' } as const;
 
 // ---------------------------------------------------------------- the field notes
@@ -99,8 +137,8 @@ export const LORD_QUOTES = ['Visitors sign in. You did not sign in. Security!', 
 export const eliteTitle = (day: number, ambush: boolean) => (ambush ? 'Roaming elite' : (day % 30) === 10 ? 'Middle Manager' : 'Head of Department');
 
 // ---------------------------------------------------------------- mysteries (doc 54 §3.3)
-export const MYSTERY_IDS = ['suggestion_box', 'wellness', 'non_compete', 'rivals', 'rumour'] as const;
-export type MysteryId = typeof MYSTERY_IDS[number];
+import { MYSTERY_IDS, type MysteryId } from './siteVisitIndex';
+export { MYSTERY_IDS, type MysteryId };
 export interface MysteryText { title: string; sub: string; options: { label: string; effect: string; odds?: string }[] }
 export const MYSTERY_TEXT: Record<MysteryId, MysteryText> = {
   suggestion_box: { title: 'The Suggestion Box', sub: `The sign says ${Math.round(VISIT.suggestionOdds * 100)}% of suggestions are read.`,
@@ -111,16 +149,16 @@ export const MYSTERY_TEXT: Record<MysteryId, MysteryText> = {
   non_compete: { title: 'The Non-compete Clause', sub: 'A contract, a pen and a very persuasive lawyer.',
     options: [{ label: 'Sign it', effect: `A new active skill at level ${VISIT.nonCompeteLevel}, for \u2212${VISIT.nonCompeteHpPct}% max HP for the rest of the visit.` },
       { label: 'Decline', effect: 'Read the small print. Decline politely.' }] },
-  rivals: { title: 'Rival contractors', sub: 'Your Nemesis party is auditing the same dungeon.',
-    options: [{ label: 'Share notes', effect: `+${VISIT.rivalsXp} XP. Professional courtesy.` }, { label: 'Race them', effect: 'Beat the day-30 Lord and they lose the race.' }] },
+  rivals: { title: 'Rival contractors', sub: 'Your Nemesis party is auditing the same building.',
+    options: [{ label: 'Share notes', effect: `+${VISIT.rivalsXp} XP. Professional courtesy.` }, { label: 'Race them', effect: 'Beat the day-30 CEO and they lose the race.' }] },
   rumour: { title: 'The water-cooler rumour', sub: 'Everyone has heard something.',
     options: [{ label: 'Listen in', effect: `+${VISIT.rumourXp} XP and +${VISIT.rumourCash} petty cash.` }] },
 };
 export const GOSSIP = [
-  `${RIVAL} keeps its Lord in the corner office. The coffee is better there.`,
-  `Word is ${RIVAL} expensed a dragon as "office equipment".`,
-  `Apparently ${RIVAL}'s elites are paid in stationery.`,
-  `${RIVAL} has a mandatory fun committee. It is not fun.`,
+  'The CEO keeps the good coffee in the corner office.',
+  'Word is the board expensed a dragon as "office equipment".',
+  'Apparently the elites here are paid in stationery.',
+  'There is a mandatory fun committee. It is not fun.',
 ];
 
 // ---------------------------------------------------------------- the contractor
@@ -134,5 +172,5 @@ export const FINDINGS = [
   'Their coffee is better. Recommend: take it.',
   'They label their staplers. Recommend: label ours.',
   'Their elites take lunch at noon sharp. Recommend: visit at 12:01.',
-  'Their Lord answers emails in under a minute. Recommend: never do this.',
+  'Their CEO answers emails in under a minute. Recommend: never do this.',
 ];

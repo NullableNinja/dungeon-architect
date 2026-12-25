@@ -2,7 +2,7 @@
 // loaded on first open (the Remodel editor's pattern, docs/46), so the Company tab stays as light as it was.
 import { Suspense, lazy, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { deptAt } from '../../engine/siteVisit';
+import { deptAt } from '../../engine/siteVisitSave';
 import { isUnlocked } from '../../engine/unlocks';
 import type { Act } from '../act';
 

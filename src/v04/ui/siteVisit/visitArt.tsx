@@ -8,17 +8,35 @@ import { pickMonsterLook } from '../../engine/monsterLooks';
 import { visitCard } from '../../engine/siteVisitData';
 import type { DayKind } from '../../engine/siteVisitData';
 import type { FoeSpec } from '../../engine/siteVisit';
-import type { ClassId } from '../../engine/types';
-import type { StageKind } from '../../engine/artLibrary';
+import type { ClassId, MonsterId, SkillId } from '../../engine/types';
+import { VISIT } from '../../engine/siteVisitData';
+import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
+import { STAND_INS } from './standIns';
+import { eventById } from '../../engine/siteVisitEvents';
+import { v05File } from '../artFiles';
 
-/** The rival's rooms: our stage art, each with a hanging department sign (doc 54 §5). */
-export const ROOMS: readonly { kit: string; kind: StageKind; sign: string }[] = [
-  { kit: 'basement', kind: 'boss_mini', sign: 'Reception' }, { kit: 'sewer', kind: 'battle', sign: 'Facilities' },
-  { kit: 'postal', kind: 'battle', sign: 'Mailroom' }, { kit: 'foundry', kind: 'battle', sign: 'Accounts Payable' },
-  { kit: 'kitchen', kind: 'battle', sign: 'Break Room' }, { kit: 'tower', kind: 'battle', sign: 'Compliance' },
-  { kit: 'crypt', kind: 'boss_mid', sign: 'Records' }, { kit: 'basement', kind: 'boss_final', sign: 'Corner Office' },
-];
-export const roomUrl = (i: number, chapter: number) => { const r = ROOMS[(i + (chapter - 1) * 3) % ROOMS.length]!; return { url: stageUrl(r.kit, r.kind), sign: r.sign }; };
+/**
+ * v2 (docs/58 §3.2): the rival's premises by day half, drawn from the biome library's stages (standIns.ts). Room `i`
+ * of the walk covers the days whose step lands in it; the day-30 room is the CEO's (the biome's final stage). Each room
+ * hangs one of the rival's department signs.
+ */
+export function roomUrl(i: number, chapter: number): { url: string | undefined; sign: string; biome: string } {
+  const r = rivalOf(chapter);
+  // The days whose walk ends inside room i (day d stands at (d − 1) × DAY_W).
+  const first = Math.ceil((i * ROOM_W) / DAY_W) + 1, last = Math.ceil(((i + 1) * ROOM_W) / DAY_W);
+  const day = first;
+  const half = premisesHalf(day);
+  const want = r.premises[half];
+  const biome = STAND_INS.rooms[want] ? want : STAND_INS.rooms[r.premises[0]] ? r.premises[0] : STAND_INS.borrow[want] ?? 'basement';
+  const kinds = STAND_INS.rooms[biome] ?? ['boss_mini'];
+  let ceo = false;
+  for (let d = first; d <= last; d++) if (d % VISIT.bossDay === 0) ceo = true;
+  const kind = ceo ? STAND_INS.ceoRoom : kinds[i % kinds.length]!;
+  const signs = r.signs.slice(half * 4, half * 4 + 4);
+  return { url: stageUrl(biome, kind) ?? stageUrl(biome, kinds[0]!), sign: ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception', biome };
+}
+/** The secret room's art (a Bullseye door): standIns.ts. */
+export const secretRoomUrl = () => stageUrl(STAND_INS.secretRoom.kit, STAND_INS.secretRoom.kind);
 /** The room a day ends in: rooms are 585 px wide and the world walks 270 px a day. */
 export const ROOM_W = 585, DAY_W = 270;
 
@@ -26,10 +44,25 @@ const PASSIVE_ICON: Record<string, UiIconName> = {
   atk: 'attack', mag: 'magic', hp: 'hp', def: 'defence', res: 'resistance', spd: 'speed', crit: 'crit', dodge: 'dodge', critdmg: 'crit',
   lifesteal: 'magic', thorns: 'defence', doubleStrike: 'might', shieldStart: 'grit', heal: 'luck', gold: 'gold', revive: 'promotion', skillPower: 'sorcery',
 };
-/** A card's art: the skill's effect art for an active, a ui-kit stat icon for a passive, the card icon for a signature. */
+const kitFile = (kind: string, id: string) => v05File('ui', `${kind}-${id}`);
+/** An event's vignette (standIns.ts), or the leave icon on a walk-past choice. */
+export function EventArt({ id, walk = false }: { id: string; walk?: boolean }) {
+  const e = eventById(id);
+  const pair = walk ? ['ui', 'leave'] : (e?.art && STAND_INS.events[e.art]) || STAND_INS.eventKind[e?.kind ?? 'mystery'] || ['stat', 'card'];
+  const url = kitFile(pair[0]!, pair[1]!);
+  return url ? <img src={url} alt="" aria-hidden="true" draggable={false} /> : <span className="sv-qmark" aria-hidden="true">?</span>;
+}
+export const redTapeUrl = () => kitFile(STAND_INS.redTape.kind, STAND_INS.redTape.id);
+/** The Keycard (AV-7c stand-in): a CSS-free inline card. */
+export const KeycardIcon = () => <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="#5FB8E8" stroke="#23304B" strokeWidth="1.6" /><rect x="6" y="9" width="6" height="4" fill="#EAAA25" stroke="#23304B" strokeWidth="1" /><path d="M14 10h4M14 13h3" stroke="#23304B" strokeWidth="1.4" /></svg>;
+/** A card's art: the skill's effect art for an active, a ui-kit stat icon for a passive, the card icon for a signature, gear for a Field Kit item. */
 export function CardArt({ id }: { id: string }) {
   const card = visitCard(id);
-  if (card?.active) return <EffectSprite skill={card.active} />;
+  if (card?.kit) { const url = v05File('gear', STAND_INS.kit[id] ?? ''); if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} />; }
+  // v2 P7: the four new actives and the Mergers draw their stand-in (standIns.ts `cards`, keyed by manifest id).
+  const stand = STAND_INS.cards[`card_${id}`];
+  if (stand) return <span className="sv-card-art" data-merger={card?.merger ? '' : undefined}><EffectSprite skill={stand.effect} />{stand.badge && <span className="sv-card-badge"><UiIcon name={stand.badge} /></span>}</span>;
+  if (card?.active) return <EffectSprite skill={card.active as SkillId} />;
   if (id === 'termination_notice') { const url = uiKitUrl('stamp', 'written_off'); if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} />; }
   if (card?.cls) return <UiIcon name="card" />;
   const p = card?.passive?.[0];
@@ -48,10 +81,19 @@ export function DayIcon({ kind }: { kind: DayKind | null }) {
   return <UiIcon name={kind === 'merchant' ? 'gold' : kind === 'start' ? 'card' : 'attack'} />;
 }
 
-/** One of the rival's staff, facing left (the strips face right). The Lord draws as the theme Director. */
+/**
+ * One of the rival's staff, facing left (the strips face right). A v1 save's Lord draws as the theme Director; a CEO as
+ * its roster stand-in (`art`); a Nemesis member as its hero look.
+ */
 export function FoeSprite({ foe, index, pose = 'idle', style }: { foe: FoeSpec; index: number; pose?: 'idle' | 'action'; style?: CSSProperties }) {
   if (foe.lord) return <DirectorSprite theme={foe.lord} crown={false} pose={pose} style={style} />;
-  return <MonsterSprite look={pickMonsterLook(foe.type, `sv:${foe.type}:${index}`)} type={foe.type} pose={pose} style={style} />;
+  if (foe.cls) return <span style={{ display: 'block', width: '100%', height: '100%', transform: 'scaleX(-1)', ...style }}><CharacterSprite look={foe.look ?? null} classId={foe.cls} pose={pose} /></span>;
+  const type = foe.art ?? foe.type;
+  return <MonsterSprite look={pickMonsterLook(type, `sv:${type}:${index}`)} type={type} pose={pose} style={style} />;
+}
+/** A CEO's or elite's portrait for the map, the dossier and the intro cards (its roster stand-in, facing the card). */
+export function Portrait({ type }: { type: MonsterId }) {
+  return <MonsterSprite look={pickMonsterLook(type, 'sv-portrait')} type={type} />;
 }
 /** The contractor (a Case Files hero), facing right. */
 export const AgentSprite = ({ look, cls, pose = 'idle' }: { look: string; cls: ClassId; pose?: 'idle' | 'action' }) => <CharacterSprite look={look} classId={cls} pose={pose} />;

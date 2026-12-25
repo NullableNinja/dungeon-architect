@@ -25,6 +25,8 @@ import { claimPageReward, claimablePages } from './album'; // v0.10 R-078
 import { boardTick, chooseDirective, openBlock, openEnvelope, type DirectiveId } from './boardMeeting'; // v1.0 R-061 (docs/50)
 import { settleStars } from './stars'; // Package A 05
 import { settleProjects } from './projects'; // Package A 07
+import { levelAllPlan } from './branches'; // Package C §2.3: the branch spender
+import { EMPIRE_RULES } from './branchRules';
 
 /** Seconds of real play: a roll with its landing, a battle at 2×, and a pick or choice. */
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
@@ -90,6 +92,12 @@ export interface SimOptions {
    * when offered (else the first). Absent: envelopes pile up unopened, as for a player who ignores them.
    */
   envelopes?: 'first' | 'greedy' | DirectiveId;
+  /**
+   * Package C (docs/proposals/pkg-C §2.3): the branch spender. Instead of the stock supervisor rule (levels that pay
+   * back within 2 h), "Level all, best value first" with a 1 h payback window from the wallet, then up to 40% of the
+   * wallet on anything that pays back within 8 h (`engine/branches.ts` `levelAllPlan`: hires, levels and promotions).
+   */
+  branchSpender?: boolean;
 }
 /** v1.0 R-061: the 'greedy' envelope player's order (pay first, then the easy ones). */
 export const GREEDY_DIRECTIVES: readonly DirectiveId[] = ['overtime', 'hostile_audit', 'training_seminar', 'soul_audit', 'safety_inspection', 'paperwork_amnesty', 'lean_quarter'];
@@ -230,10 +238,12 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   const open = (id: FeatureId) => !opts.rollout || isEarned(c, id); // v0.10 R-078
   c = boardMeetingStep(c, now, opts.envelopes); // v1.0 R-061
   c = settleStars(c); // Package A 05: take every due performance review (the default perk pick) and open ready star chests
-  c = settleProjects(c, now); // Package A 07: spend every Special Projects ticket on a whole run (time not charged: an upper bound)
-  for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
+  c = settleProjects(c, now); // Package A 07: spend every Special Projects ticket on a whole run
+  const branchPlayer = opts.branchSpender || EMPIRE_RULES.branches; // under the branch rules every simulated player levels branches this way
+  if (branchPlayer) c = branchSpend(c, now, book); // Package C §2.3
+  else for (const d of c.dungeons) if (d.cleared && !d.manager && c.gold >= managerCost(d.n) * 1.5) c = track('supervisors', hireManager(c, d.n, now));
   // Supervisor levels that pay for themselves within ~2 hours of that dungeon's income.
-  for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
+  if (!branchPlayer) for (const x of c.dungeons) for (let guard = 0; guard < 100; guard++) {
     const m = dungeonOf(c, x.n);
     if (!m.manager) break;
     const staff = stationedIn(m).length, tiles = m.tiles.filter(t => t.kind === 'minion_room' || t.kind === 'trap').length;
@@ -333,6 +343,20 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
   return c;
 }
 
+/** Package C §2.3: the branch spender (1 h window from the wallet, then 40% of the wallet inside 8 h). */
+export const BRANCH_SPENDER = { window: 1, budgetShare: 0.4, budgetWindow: 8 };
+function branchSpend(c0: CompanyState, now: number, book: Book): CompanyState {
+  const first = levelAllPlan(c0, BRANCH_SPENDER.window, now);
+  let c = first.after;
+  book('supervisors', first.cost);
+  const budget = Math.floor(c.gold * BRANCH_SPENDER.budgetShare);
+  if (budget <= 0) return c;
+  const plan = levelAllPlan({ ...c, gold: budget }, BRANCH_SPENDER.budgetWindow, now);
+  if (!plan.buys.length) return c;
+  book('supervisors', plan.cost);
+  // Banking during the plan (claimIncome before each level) adds pay to the copy's wallet; keep it.
+  return { ...plan.after, gold: c.gold - budget + plan.after.gold };
+}
 /** v0.10 R-078: one Director level for souls (the engine's own rule, via `levelUpDirector`). */
 const levelDirector = (c: CompanyState, id: string): CompanyState => attempt(() => levelUpDirector(c, id)) ?? c;
 // ---------- v0.7 roster & careers policy ----------

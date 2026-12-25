@@ -3,11 +3,13 @@ import type { DungeonState } from './dungeon';
 import { talentBonus } from './talents';
 import { createRng } from '../../engine/rng';
 import { MONSTERS, monsterTier } from './data';
-import { CONTRACT, MYTHIC_CONTRACT, PROMOTE, RARITY_HIRE_MULT, TAVERN_TIERS, tavernTierOdds } from './data07';
+import { CONTRACT, EXIT_INTERVIEW, MYTHIC_CONTRACT, PROMOTE, RARITY_HIRE_MULT, TAVERN_TIERS, tavernTierOdds } from './data07';
 import { hireCost } from './economy';
 import { hireDiscountPct } from './careers';
 import { dungeonOf, stationedIn, withoutMonsters } from './dungeon';
-import { stationBest } from './staffing';
+import { deskCount, stationBest } from './staffing';
+import { ECON, LITE_R6 } from './econFlag'; // Package B Lite + R6
+import { raidPot } from './data05';
 import { EMPLOYEE_NAMES, rollIdentity } from './names';
 import { MONSTER_LOOKS } from './monsterLooks'; // v0.8 WP-07
 import { MONSTER_LEVEL_CAP } from './data'; // v0.8 WP-07
@@ -15,6 +17,7 @@ import { monsterRarity, nextRarity, rarityIndex } from './recruit';
 import type { CompanyState } from './company';
 import { MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity, type MonsterTier } from './types';
 import { bestRank } from './milestones'; // v0.8
+import { divisionPostOf } from './divisions'; // soak fix A: posts in parked divisions count
 
 /**
  * v0.7 Expanded Roster (design §13) and ranked monsters (Tommy): tier-rolled tavern candidates, rarity-priced hires,
@@ -42,9 +45,38 @@ export function rollTavernType(rank: number, rng: Rng): MonsterId {
 
 /** Gold to hire a recruit: the v0.4 staff-count price × the rarity multiplier, less Recruitment careers. */
 export function hireCostFor(c: CompanyState, type: MonsterId, rarity?: MonsterRarity, owned = c.monsters.length): number {
-  const base = hireCost(owned) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })];
-  return Math.round(base * (1 - hireDiscountPct(c) / 100) * talentBonus(c).hireCostMult); // careers + Strategy Board
+  const now = headCountCost(c, type, rarity, owned);
+  if (!ECON.liteR6) return now;
+  // Package B R1, back-office hiring (Lite + R6): past the frontier's desks the price stops climbing with head count.
+  const desks = frontierDesks(c);
+  if (owned <= desks) return now;
+  const floor = headCountCost(c, type, rarity, desks);
+  return Math.min(now, Math.max(floor, backOfficeRate(c, type, rarity)));
 }
+const headCountCost = (c: CompanyState, type: MonsterId, rarity: MonsterRarity | undefined, owned: number) =>
+  Math.round(hireCost(owned) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })] * priceContext(c).mult); // careers + Strategy Board
+/**
+ * Package B perf: the parts of a hire price that depend only on the company (the careers discount reads every
+ * monster's career, the frontier's desks every post), computed once per company object. States are immutable, so a
+ * cached entry can never go stale; a bulk-hire quote prices hundreds of hires against one company.
+ */
+const PRICE_CONTEXT = new WeakMap<CompanyState, { mult: number; desks: number }>();
+function priceContext(c: CompanyState): { mult: number; desks: number } {
+  let ctx = PRICE_CONTEXT.get(c);
+  if (!ctx) {
+    const d = frontierDungeon(c);
+    ctx = { mult: (1 - hireDiscountPct(c) / 100) * talentBonus(c).hireCostMult, desks: d ? deskCount(d, c) : 0 };
+    PRICE_CONTEXT.set(c, ctx);
+  }
+  return ctx;
+}
+/** The frontier: the newest dungeon not yet cleared (else the newest). */
+export const frontierDungeon = (c: CompanyState) => c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1);
+/** Package B R1: the desks of the frontier dungeon (where the combat crew works); hires past them are back-office. */
+export const frontierDesks = (c: CompanyState) => priceContext(c).desks;
+/** Package B R1: the flat back-office rate, 5% of the frontier's first-raid pot × the recruit's rarity multiplier. */
+export const backOfficeRate = (c: CompanyState, type: MonsterId, rarity?: MonsterRarity) =>
+  Math.round((LITE_R6.backOfficePotPct / 100) * raidPot(frontierDungeon(c)?.n ?? 1, 1, false) * RARITY_HIRE_MULT[monsterRarity({ type, rarity })]);
 
 // ---------- contracts ----------
 const pityOf = (n: number | undefined) => Math.max(0, Math.floor(n ?? 0));
@@ -134,6 +166,8 @@ export function promotionTarget(rarity: MonsterRarity): MonsterRarity | null {
 }
 /** Monsters guarding the dungeon under raid can't be consumed (it covers boss rooms during a battle). */
 export const lockedByRaid = (c: CompanyState, uid: string) => !!c.raid && stationedIn(dungeonOf(c, c.raid.dungeon)).includes(uid);
+/** Soak fix B (docs/audits/soak/2026-12-25-4c8f199): the open Item Audit's crew is never consumed by a Merger. */
+export const onAuditCrew = (c: Pick<CompanyState, 'audit'>, uid: string) => !!c.audit && c.audit.crew.includes(uid);
 /** Least-invested first: no renewals, no career, lowest level. */
 const investment = (m: MonsterInstance) => (m.renewals ?? 0) * 1e6 + (m.career ? 1e4 : 0) + m.level;
 /** Same-type, same-rarity coworkers that could be consumed to promote `keepUid` (pinned ones only when asked). */
@@ -142,7 +176,7 @@ export function promoteDonors(c: CompanyState, keepUid: string, opts: { includeP
   if (!keep) return [];
   const rarity = monsterRarity(keep);
   return c.monsters
-    .filter(m => m.uid !== keepUid && m.type === keep.type && monsterRarity(m) === rarity && !lockedByRaid(c, m.uid) && (opts.includePinned || !m.keepLoadout))
+    .filter(m => m.uid !== keepUid && m.type === keep.type && monsterRarity(m) === rarity && !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout))
     .sort((a, b) => investment(a) - investment(b));
 }
 export interface PromotePreview { keep: MonsterInstance; donors: MonsterInstance[]; from: MonsterRarity; to: MonsterRarity; level: number; fee: number; result: MonsterInstance }
@@ -157,6 +191,7 @@ export function promotePreview(c: CompanyState, keepUid: string, donorUids: read
   for (const d of donors) {
     if (d.type !== keep!.type || monsterRarity(d) !== from) fail('All three must be the same type and rarity.');
     if (lockedByRaid(c, d.uid)) fail(`${d.name ?? 'That employee'} is defending the dungeon under raid.`);
+    if (onAuditCrew(c, d.uid)) fail(`${d.name ?? 'That employee'} is on the Item Audit crew. Finish the audit first.`);
     if (d.keepLoadout && !opts.includePinned) fail(`${d.name ?? 'That employee'} is pinned. Choose them explicitly to merge them.`);
   }
   const level = Math.max(keep!.level, ...donors.map(d => d.level));
@@ -174,8 +209,11 @@ export function promoteMonster(c: CompanyState, keepUid: string, donorUids: read
   const gone = preview.donors.map(d => d.uid);
   // Critic review: a promotion must not silently empty a post. If the kept employee has no post of its own, it steps
   // into the post of the first donor that had one (same type, now stronger).
-  const posted = (uid: string) => c.dungeons.some(d => Object.values(d.rooms).some(r => r.includes(uid)) || Object.values(d.bosses).some(b => b.includes(uid)));
-  const heir = posted(keepUid) ? null : gone.find(posted) ?? null;
+  // Soak fix A (docs/audits/soak/2026-12-25-4c8f199): "posted" means a post in ANY division track, active or parked.
+  // A keeper already posted in a parked division must not also take a donor's active post (a reload dropped one).
+  const posted = (uid: string) => !!divisionPostOf(c, uid);
+  const postedHere = (uid: string) => c.dungeons.some(d => stationedIn(d).includes(uid));
+  const heir = posted(keepUid) ? null : gone.find(postedHere) ?? null;
   const inherit = (d: DungeonState): DungeonState => heir === null ? d : {
     ...d,
     rooms: Object.fromEntries(Object.entries(d.rooms).map(([k, v]) => [k, v.map(u => (u === heir ? keepUid : u))])),
@@ -183,8 +221,10 @@ export function promoteMonster(c: CompanyState, keepUid: string, donorUids: read
   };
   // v0.9.2 R-055 (MARCUS-16): a monster Merger counts toward the lifetime merge counter, so the Daily Briefing's merge
   // objective (which the rollout's Merger nudge points at) counts it too.
+  // Package B R2 (Lite + R6): the two who leave refer a replacement, one free-hire voucher a Merger (held up to the cap).
+  const vouchers = ECON.liteR6 ? { exitVouchers: Math.min(EXIT_INTERVIEW.cap, (c.exitVouchers ?? 0) + LITE_R6.mergerVouchers) } : {};
   return {
-    ...bump(c, 'merges'), gold: c.gold - preview.fee,
+    ...bump(c, 'merges'), gold: c.gold - preview.fee, ...vouchers,
     dungeons: c.dungeons.map(d => withoutMonsters(inherit(d), gone)),
     // Mechanics audit A-19: donors also leave any post in a parked division's track (as station() does).
     ...(c.divisions ? { divisions: Object.fromEntries(Object.entries(c.divisions).map(([id, list]) => [id, list?.map(d => withoutMonsters(d, gone))])) } : {}),

@@ -1,0 +1,4 @@
+/* Art integration of items 14-16 (docs 56, 57, 52 §10), its own sheet per the v0.14 CSS rule.
+   Theme Lords whose papercraft edge is baked into the strip (tools/bake-paper-outline.py) draw only the arena cast
+   shadow, like baked heroes and monsters (v06.css "Papercraft cut-out outline"); an unbaked Lord keeps the CSS outline. */
+.v5-arena .v7-dir-art[data-baked] { filter: drop-shadow(var(--paper-lift-arena)) var(--glow) var(--tone); }

@@ -10,8 +10,9 @@ import './v09-remodel.css'; // v0.9 Remodel: CSS special-room icons and the Remo
 import { STAFF } from '../engine/monsterLooks';
 import { CONTENT } from '../engine/content'; // art wire: champion names -> portrait ids
 import { FX, fxBaseline, type LootSackState, type VaultDoorState } from '../engine/fx';
-import { ART_LIBRARY, artKit, trapLook, type StageKind } from '../engine/artLibrary'; // art wire
+import { ART_LIBRARY, artKit, stageVariantFor, trapLook, type StageKind } from '../engine/artLibrary'; // art wire
 import './artWire.css'; // art wire: asset hooks only (image boxes, anchors); no restyle
+import './artint/artint.css'; // items 14-16: baked theme Lords (own sheet, v0.14 CSS rule)
 import { DIRECTORS } from '../engine/directors'; // v0.7 art plumbing
 import { gradeBadgeCell } from '../engine/careers'; // v0.7 art plumbing
 import type { AuditStageId } from '../engine/content07'; // v0.7 art plumbing
@@ -163,7 +164,7 @@ function StripBox({ url, look, pose, kind, className, style }: {
     data-pose={pose}
     data-look={look}
     data-art="strip"
-    {...(kind === 'v5-mon' ? bakedAttr('v05/monsters', look) : {})}
+    {...(kind === 'v5-mon' ? bakedAttr('v05/monsters', look) : kind === 'v7-dir-art' ? bakedAttr('v05/directors', look.replace(/^director_/, '')) : {})}
     aria-hidden="true"
     style={{
       width: '100%', aspectRatio: '1', backgroundImage: `url("${url}")`, backgroundRepeat: 'no-repeat',
@@ -384,12 +385,35 @@ export const legacyBattleTheme = (kit: string): 'basement' | 'crypt' | 'vault' =
  * Battle backdrop for a kit: its biome-library stage (the boss stage at a gate), else the neutral v0.5 boss stage at a
  * gate; undefined for a room battle with no stage (BattleView then draws the legacy `battle_<theme>` background).
  */
-export const battleStageUrl = (kit: string, gate?: BossGate): string | undefined =>
-  gate ? stageUrl(kit, `boss_${gate}`) ?? bossBackgroundUrl(gate) : stageUrl(kit, 'battle');
+export const battleStageUrl = (kit: string, gate?: BossGate, scene?: BattleScene): string | undefined =>
+  sceneStage(kit, gate, scene)?.url ?? (gate ? stageUrl(kit, `boss_${gate}`) ?? bossBackgroundUrl(gate) : stageUrl(kit, 'battle'));
 /** Boss-room art on the floor plan: the kit's own boss stage, else the neutral one. */
 export const bossRoomUrl = (kit: string, gate: BossGate): string | undefined => stageUrl(kit, `boss_${gate}`) ?? bossBackgroundUrl(gate);
 /** Floor band (fractions of height) of the stage `battleStageUrl` resolves to, when the manifest has one. */
-export const battleStageFloor = (kit: string, gate?: BossGate) => ART_LIBRARY.biome.stages[kit]?.[gate ? (`boss_${gate}` as const) : 'battle'] ?? null;
+export const battleStageFloor = (kit: string, gate?: BossGate, scene?: BattleScene) =>
+  sceneStage(kit, gate, scene)?.floor ?? ART_LIBRARY.biome.stages[kit]?.[gate ? (`boss_${gate}` as const) : 'battle'] ?? null;
+/** Docs 56/57: where a fight happens: the dungeon number, and the tile index for a room fight. */
+export interface BattleScene { dungeon: number; tile?: number }
+/** The scene variant a fight shows (engine/artLibrary sceneVariant), when the kit has variants and their file exists. */
+function sceneStage(kit: string, gate: BossGate | undefined, scene: BattleScene | undefined) {
+  if (!scene) return null;
+  const v = stageVariantFor(kit, gate ? `boss_${gate}` : 'battle', scene.dungeon, gate ? undefined : scene.tile);
+  const url = v ? fileUrl('stages', v.file) : undefined;
+  return v && url ? { url, floor: { floorTop: v.floorTop, floorHeight: v.floorHeight, estimated: v.estimated }, place: v.place, file: v.file } : null;
+}
+/** The stages/ id of the backdrop a fight shows (`crypt-battle-v3`; v1 is `crypt-battle`), or undefined for a legacy backdrop. */
+export function battleStageFile(kit: string, gate?: BossGate, scene?: BattleScene): string | undefined {
+  const v = sceneStage(kit, gate, scene);
+  if (v) return v.file;
+  const id = `${kit}-${gate ? `boss_${gate}` : 'battle'}`;
+  return fileUrl('stages', id) ? id : undefined;
+}
+/** The place name of the scene a fight shows (docs 56/57 draft names), or null. */
+export const battleScenePlace = (kit: string, gate?: BossGate, scene?: BattleScene): string | null => sceneStage(kit, gate, scene)?.place ?? null;
+/** Doc 57: 256x256 bust of a dungeon's supervisor (the seven new dungeons have one). */
+export const supervisorPortraitUrl = (theme: ThemeId): string | undefined => fileUrl('directors', `supervisor_${theme}`);
+/** Docs 53/57: a board kit piece (boardkit/<id>.webp), for the board renderer. */
+export const boardKitUrl = (id: string): string | undefined => fileUrl('boardkit', id);
 /** The kit a dungeon's board and battles draw with: the active Expansion Division's kit, else the theme. */
 export const dungeonKit = (theme: string, division?: string | null): string => artKit(theme, division);
 const DIVISION_KIT_OF: Partial<Record<DivisionTileId, string>> = { sorting: 'postal', dead_letter: 'postal', walk_in: 'kitchen', grill: 'kitchen' };
@@ -413,12 +437,14 @@ export function ChampionPortrait({ id, look, classId, pose = 'idle', className =
 }
 
 /**
- * The champion id of a raid hero, or null: in a champion raid the leader (slot 0) carries the champion's name
- * (heroes.ts generateRaidParty). Matched by name so story parties and ordinary heroes never get a bust.
+ * The champion id of a raid hero, or null: in a champion raid the leader carries the champion's name and class
+ * (heroes.ts generateRaidParty). Matched by name and class so story parties and ordinary heroes never get a bust.
+ * Item 16 fix: not by slot. The party is sorted by role after it is built, so a mage or bard champion is not `h:0`,
+ * and the Archmage and Bard busts never showed.
  */
-export function championIdOf(raid: { info: { champion: boolean } }, hero: { id: string; name: string }): string | null {
-  if (!raid.info.champion || hero.id !== 'h:0') return null;
-  return CONTENT.adventurers.champions.find(c => c.name === hero.name)?.id ?? null;
+export function championIdOf(raid: { info: { champion: boolean } }, hero: { id: string; name: string; classId?: ClassId }): string | null {
+  if (!raid.info.champion) return null;
+  return CONTENT.adventurers.champions.find(c => c.name === hero.name && (hero.classId === undefined || c.classId === hero.classId))?.id ?? null;
 }
 /** A raid hero's face: the champion bust for a champion, else the hero's own look. */
 export function HeroFace({ raid, hero, pose = 'idle' }: { raid: { info: { champion: boolean } }; hero: { id: string; name: string; look: string; classId: ClassId }; pose?: Pose }) {

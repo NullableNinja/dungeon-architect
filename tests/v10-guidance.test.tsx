@@ -243,7 +243,8 @@ describe('R-018 why can\u2019t I?', () => {
   });
   it('the Promotion button and the Roll button say why they are disabled', () => {
     const c = newCompany('v10-why-ui', 0);
-    expect(renderToStaticMarkup(<CompanyScreen company={c} act={noop} />)).toMatch(/disabled="">Promotion<small class="vg-why" data-why="true">Train every attribute/);
+    // Package C step 6: the Career's one primary trains toward the promotion; the line under it says why it is not ready.
+    expect(renderToStaticMarkup(<CompanyScreen company={c} act={noop} />)).toMatch(/Promotion needs every attribute at Lv 10 and 1 raid win\. <small class="vg-why" data-why="true">Train every attribute/);
     const fork = fixture('raid-fork');
     const html = renderToStaticMarkup(<DungeonsScreen company={fork} act={noop} speed={1} onSpeed={noop} />);
     expect(html).toContain('<span data-why="true">Choose a corridor</span>');

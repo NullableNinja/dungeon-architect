@@ -539,6 +539,97 @@
       "frameHeight": 256,
       "entryCount": 16,
       "transparent": true
+    },
+    {
+      "id": "tiles_parking",
+      "file": "parking/tiles.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_callcentre",
+      "file": "callcentre/tiles.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_servers",
+      "file": "servers/tiles.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_hr",
+      "file": "hr/tiles.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_marketing",
+      "file": "marketing/tiles.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_legal",
+      "file": "legal/tiles.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
+    },
+    {
+      "id": "tiles_executive",
+      "file": "executive/tiles.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
     }
   ],
   "entries": [
@@ -3600,6 +3691,2022 @@
           "height": 256
         }
       ]
+    },
+    {
+      "id": "tiles_parking_start",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_minion_room",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_trap",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_vault",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_campfire",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_shrine",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_build",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_card_shrine",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_memo",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_corridor",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_mini",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_mid",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_final",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_path",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_corner",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_parking_prop",
+      "sheetId": "tiles_parking",
+      "tier": "approved-upcoming",
+      "themeId": "parking",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_start",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_minion_room",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_trap",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_vault",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_campfire",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_shrine",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_build",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_card_shrine",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_memo",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_corridor",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_mini",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_mid",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_final",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_path",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_corner",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_callcentre_prop",
+      "sheetId": "tiles_callcentre",
+      "tier": "approved-upcoming",
+      "themeId": "callcentre",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_start",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_minion_room",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_trap",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_vault",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_campfire",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_shrine",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_build",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_card_shrine",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_memo",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_corridor",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_mini",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_mid",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_final",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_path",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_corner",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_servers_prop",
+      "sheetId": "tiles_servers",
+      "tier": "approved-upcoming",
+      "themeId": "servers",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_start",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_minion_room",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_trap",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_vault",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_campfire",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_shrine",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_build",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_card_shrine",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_memo",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_corridor",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_mini",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_mid",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_final",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_path",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_corner",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_hr_prop",
+      "sheetId": "tiles_hr",
+      "tier": "approved-upcoming",
+      "themeId": "hr",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_start",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_minion_room",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_trap",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_vault",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_campfire",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_shrine",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_build",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_card_shrine",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_memo",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_corridor",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_mini",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_mid",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_final",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_path",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_corner",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_prop",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_start",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_minion_room",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_trap",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_vault",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_campfire",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_shrine",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_build",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_card_shrine",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_memo",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_corridor",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_mini",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_mid",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_final",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_path",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_corner",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_legal_prop",
+      "sheetId": "tiles_legal",
+      "tier": "approved-upcoming",
+      "themeId": "legal",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_start",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_minion_room",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_trap",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_vault",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_campfire",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_shrine",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_build",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_card_shrine",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_memo",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_corridor",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_mini",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_mid",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_final",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_path",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_corner",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_executive_prop",
+      "sheetId": "tiles_executive",
+      "tier": "approved-upcoming",
+      "themeId": "executive",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
     }
   ],
   "themes": [
@@ -3700,6 +5807,90 @@
       "boss_mid": "art-source/biome-library/kitchen/boss_mid.webp",
       "boss_final": "art-source/biome-library/kitchen/boss_final.webp",
       "tiles": "art-source/biome-library/kitchen/tiles.webp"
+    },
+    {
+      "themeId": "parking",
+      "status": "proposed",
+      "name": "Level B13",
+      "description": "The car park under the car park. The exit ramp has been under review since the Bronze Age.",
+      "boardLibrary": "art-source/board-library/parking",
+      "battle": "art-source/biome-library/stages/parking-battle-v1.webp",
+      "boss_mini": "art-source/biome-library/stages/parking-boss_mini-v1.webp",
+      "boss_mid": "art-source/biome-library/stages/parking-boss_mid-v1.webp",
+      "boss_final": "art-source/biome-library/stages/parking-boss_final-v1.webp",
+      "tiles": "art-source/biome-library/parking/tiles.webp"
+    },
+    {
+      "themeId": "callcentre",
+      "status": "proposed",
+      "name": "The Hold Line",
+      "description": "An endless call centre where the company has kept the same customers waiting for centuries.",
+      "boardLibrary": "art-source/board-library/callcentre",
+      "battle": "art-source/biome-library/stages/callcentre-battle-v1.webp",
+      "boss_mini": "art-source/biome-library/stages/callcentre-boss_mini-v1.webp",
+      "boss_mid": "art-source/biome-library/stages/callcentre-boss_mid-v1.webp",
+      "boss_final": "art-source/biome-library/stages/callcentre-boss_final-v1.webp",
+      "tiles": "art-source/biome-library/callcentre/tiles.webp"
+    },
+    {
+      "themeId": "servers",
+      "status": "proposed",
+      "name": "The Server Pits",
+      "description": "A basalt server farm cooled by a lava loop. The blinking racks never get a day off.",
+      "boardLibrary": "art-source/board-library/servers",
+      "battle": "art-source/biome-library/stages/servers-battle-v1.webp",
+      "boss_mini": "art-source/biome-library/stages/servers-boss_mini-v1.webp",
+      "boss_mid": "art-source/biome-library/stages/servers-boss_mid-v1.webp",
+      "boss_final": "art-source/biome-library/stages/servers-boss_final-v1.webp",
+      "tiles": "art-source/biome-library/servers/tiles.webp"
+    },
+    {
+      "themeId": "hr",
+      "status": "proposed",
+      "name": "Inhuman Resources",
+      "description": "A rose-carpeted office where every complaint has a file and every file can file a complaint.",
+      "boardLibrary": "art-source/board-library/hr",
+      "battle": "art-source/biome-library/stages/hr-battle-v1.webp",
+      "boss_mini": "art-source/biome-library/stages/hr-boss_mini-v1.webp",
+      "boss_mid": "art-source/biome-library/stages/hr-boss_mid-v1.webp",
+      "boss_final": "art-source/biome-library/stages/hr-boss_final-v1.webp",
+      "tiles": "art-source/biome-library/hr/tiles.webp"
+    },
+    {
+      "themeId": "marketing",
+      "status": "proposed",
+      "name": "The Brand Pit",
+      "description": "An ad agency in a lava cave, with blank billboards, neon paper and a stage for anything.",
+      "boardLibrary": "art-source/board-library/marketing",
+      "battle": "art-source/biome-library/stages/marketing-battle-v1.webp",
+      "boss_mini": "art-source/biome-library/stages/marketing-boss_mini-v1.webp",
+      "boss_mid": "art-source/biome-library/stages/marketing-boss_mid-v1.webp",
+      "boss_final": "art-source/biome-library/stages/marketing-boss_final-v1.webp",
+      "tiles": "art-source/biome-library/marketing/tiles.webp"
+    },
+    {
+      "themeId": "legal",
+      "status": "proposed",
+      "name": "Hall of Litigation",
+      "description": "A courtroom buried in a law library where every appeal leads to another tied bundle of contracts.",
+      "boardLibrary": "art-source/board-library/legal",
+      "battle": "art-source/biome-library/stages/legal-battle-v1.webp",
+      "boss_mini": "art-source/biome-library/stages/legal-boss_mini-v1.webp",
+      "boss_mid": "art-source/biome-library/stages/legal-boss_mid-v1.webp",
+      "boss_final": "art-source/biome-library/stages/legal-boss_final-v1.webp",
+      "tiles": "art-source/biome-library/legal/tiles.webp"
+    },
+    {
+      "themeId": "executive",
+      "status": "proposed",
+      "name": "The Executive Floor",
+      "description": "A penthouse above the lava lake, with a private lift, immaculate carpet, and an unread pile of memos.",
+      "boardLibrary": "art-source/board-library/executive",
+      "battle": "art-source/biome-library/stages/executive-battle-v1.webp",
+      "boss_mini": "art-source/biome-library/stages/executive-boss_mini-v1.webp",
+      "boss_mid": "art-source/biome-library/stages/executive-boss_mid-v1.webp",
+      "boss_final": "art-source/biome-library/stages/executive-boss_final-v1.webp",
+      "tiles": "art-source/biome-library/executive/tiles.webp"
     }
   ]
 }

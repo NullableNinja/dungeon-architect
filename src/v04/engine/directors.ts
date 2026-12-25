@@ -24,6 +24,15 @@ export const DIRECTORS: Record<ThemeId, DirectorSpec> = {
   sewer: { aura: 'start_poison', ability: 'backflow', auraText: 'Heroes start each fight poisoned', abilityName: 'Backflow', abilityText: 'Poisons every hero, ×2 if already poisoned', placeholder: 'slime_intern' },
   foundry: { aura: 'trap_damage', ability: 'overtime', auraText: 'Traps +40% damage', abilityName: 'Overtime', abilityText: 'Crew deal ×1.5 damage for the rest of the fight (Overtime starts early)', placeholder: 'ogre_bouncer' },
   tower: { aura: 'freeze_chance', ability: 'bureaucracy', auraText: 'Freeze chance +15% for all ice effects', abilityName: 'Bureaucracy', abilityText: 'Freezes every hero once per fight', placeholder: 'goblin_shaman' },
+  // Doc 57 (item 15): the seven new Lords. PROVISIONAL: each reuses the existing aura and ability closest to its doc 57
+  // idea, so no battle rule changes; their own mechanics and numbers wait for the lead, the simulator and Tommy.
+  parking: { aura: 'trap_damage', ability: 'bureaucracy', auraText: 'Traps +40% damage', abilityName: 'Clamped', abilityText: 'Freezes every hero once per fight', placeholder: 'ogre_bouncer' },
+  callcentre: { aura: 'freeze_chance', ability: 'mob_rule', auraText: 'Freeze chance +15% for all ice effects', abilityName: 'Transferring You Now', abilityText: 'All crew +30% speed for 2 actions', placeholder: 'banshee_receptionist' },
+  servers: { aura: 'start_poison', ability: 'overtime', auraText: 'Heroes start each fight poisoned', abilityName: 'Turned Off and On Again', abilityText: 'Crew deal ×1.5 damage for the rest of the fight (Overtime starts early)', placeholder: 'gremlin_it' },
+  hr: { aura: 'dot_boost', ability: 'bureaucracy', auraText: 'Burn, poison and bleed +50%', abilityName: 'Disciplinary Hearing', abilityText: 'Freezes every hero once per fight', placeholder: 'spider_hr' },
+  marketing: { aura: 'pot_bonus', ability: 'backflow', auraText: 'Raid pot +25%', abilityName: 'Rebrand', abilityText: 'Poisons every hero, ×2 if already poisoned', placeholder: 'succubus_sales_rep' },
+  legal: { aura: 'dot_boost', ability: 'late_fees', auraText: 'Burn, poison and bleed +50%', abilityName: 'Fine Print', abilityText: 'Drains 8% max HP from every hero, healing himself', placeholder: 'wraith_auditor' },
+  executive: { aura: 'pot_bonus', ability: 'compound_interest', auraText: 'Raid pot +25%', abilityName: 'Delegation', abilityText: 'Hits for 1.2×, compounding +20% per previous use', placeholder: 'archdemon_vp' },
 };
 /** Raid-level aura numbers (the battle-level ones live in battle.ts's v0.7 directors block). */
 export const DIRECTOR_AURA = { potPct: 25, trapPct: 40, freezePct: 15 };
@@ -39,6 +48,9 @@ export const DIRECTOR_SCALE = { auraPerLevelPct: 2, counterHeroes: 2, counterMul
 export const DIRECTOR_COUNTERS: Record<ThemeId, readonly ClassId[]> = {
   basement: ['knight', 'paladin'], crypt: ['cleric', 'bard'], vault: ['rogue', 'ranger'],
   sewer: ['barbarian', 'paladin'], foundry: ['mage', 'rogue'], tower: ['ranger', 'mage'],
+  // Doc 57, provisional like the seven new Lords' auras above.
+  parking: ['rogue', 'barbarian'], callcentre: ['bard', 'cleric'], servers: ['mage', 'knight'], hr: ['paladin', 'knight'],
+  marketing: ['bard', 'rogue'], legal: ['cleric', 'paladin'], executive: ['knight', 'barbarian'],
 };
 /** v0.10 R-081: this Director counters a party with these classes. */
 export const countersParty = (id: ThemeId, party: readonly ClassId[]) => party.filter(cls => DIRECTOR_COUNTERS[id].includes(cls)).length >= DIRECTOR_SCALE.counterHeroes;
@@ -146,11 +158,15 @@ export function assignDirector(c: CompanyState, n: number, id: string | null): C
   if (id !== null && !findDirector(c, id)) fail('That Director has not joined the board yet.');
   const from = id === null ? null : seatOf(c, id);
   if (fightIn(c, n) || fightIn(c, from)) fail('The Director’s Chair is locked during a fight.');
-  if ((d.director ?? null) === id) return c;
-  return { ...c, dungeons: c.dungeons.map(x => {
+  const parked = id !== null && Object.values(c.divisions ?? {}).some(list => (list ?? []).some(x => x.director === id));
+  if ((d.director ?? null) === id && !parked) return c;
+  const leave = (x: DungeonState): DungeonState => { if (id === null || x.director !== id) return x; const { director: _gone, ...rest } = x; return rest; };
+  // Soak finding (2026-12-25): the Director leaves every other chair in every track, active or parked (a parked
+  // division's chair used to stay, so one Director sat in two chairs and a reload dropped one of them).
+  const divisions = parked ? Object.fromEntries(Object.entries(c.divisions!).map(([track, list]) => [track, list?.map(leave)])) as CompanyState['divisions'] : c.divisions;
+  return { ...c, ...(parked ? { divisions } : {}), dungeons: c.dungeons.map(x => {
     if (x.n === n) { const { director: _old, ...rest } = x; return id === null ? rest : { ...rest, director: id }; }
-    if (id !== null && x.director === id) { const { director: _gone, ...rest } = x; return rest; }
-    return x;
+    return leave(x);
   }) };
 }
 

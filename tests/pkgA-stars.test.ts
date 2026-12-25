@@ -107,7 +107,7 @@ describe('thresholds, reviews, perks and star chests', () => {
   it('reviews at 9 / 18 / 27 and chests at 10 / 20 / 30 stars; a dungeon with fewer parties reaches only those within its stars', () => {
     const ten = Array.from({ length: 80 }, (_, i) => i + 1).find(n => partiesToClear(n) === 10)!;
     expect(maxStars(ten)).toBe(30);
-    expect(reviewThresholds(ten)).toEqual([9, 18, 27]); // the proposal's 6 / 15 / 24, tuned (doc 44 §8)
+    expect(reviewThresholds(ten)).toEqual([9, 18, 27]); // the proposal's 6 / 15 / 24, tuned (doc 44 §9)
     expect(chestThresholds(ten)).toEqual([10, 20, 30]);
     // a dungeon with fewer parties keeps the same thresholds; the ones past its stars are out of reach there
     expect(maxStars(3)).toBe(24);

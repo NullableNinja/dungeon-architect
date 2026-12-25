@@ -1,4 +1,5 @@
 import { STARTER_MONSTERS } from './data';
+import { EMPIRE_RULES } from './branchRules'; // Package C rules batch 1 (leaf module)
 import { newDungeon, type DungeonState } from './dungeon';
 import type { CoreId, ItemInstance, MonsterId, MonsterInstance, MonsterRarity, SubId } from './types';
 import { rollIdentity, type MonsterIdentity } from './names';
@@ -97,6 +98,8 @@ export interface CompanyState {
   /** v1 Competitor Analysis (docs/54): the Site Visit in progress (absent = none) and the department (absent = never visited). Repaired on load. */
   siteVisit?: SiteVisitState;
   siteVisits?: SiteVisitDept;
+  /** Package C rules batch 1: supervisor levels are Branch Offices levels (absent = an older save, migrated on load). */
+  branchRules?: number;
 }
 
 /**
@@ -124,5 +127,6 @@ export function newCompany(seed: string, now = 0, opts: { firstSession?: boolean
     bones: 0, gems: 0, gemDust: 0, chestPity: 0, chestsOpened: 0, seen: [], contractPity: 0, mythicPity: 0, shares: 0, buyouts: 0,
     directors: [], audit: null, auditsRun: 0,
     album: {}, albumClaimed: [], daily: null, talents: newTalents(), stats: newStats(),
+    ...(EMPIRE_RULES.branches ? { branchRules: 1 } : {}), // Package C rules batch 1
   };
 }

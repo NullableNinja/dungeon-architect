@@ -1,5 +1,6 @@
 import { migrateBoardShapes, repairBoardNote } from './reshape'; // v0.12
 import type { CompanyState } from './company';
+import { migrateBranches } from './branches'; // Package C rules batch 1
 import { CONTENT } from './content';
 import { CONTENT05 } from './content05';
 import { autoStation, capacity, fitTemps, newDungeon, type DungeonState, type Post } from './dungeon';
@@ -26,7 +27,7 @@ import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 import { repairFranchise } from './franchise'; // v0.8 franchise
 import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
-import { repairSiteVisit, repairSiteVisits } from './siteVisit'; // v1 docs/54
+import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
@@ -138,8 +139,9 @@ export function repair(loaded: CompanyState): CompanyState {
     // Rex fuzz F1: no post keeps more temps than the desks its monsters leave free (overflow above included).
     const fitted = fitTemps(fixed, slotsFor);
     if (fitted !== fixed) { if (fitted.temps) fixed.temps = fitted.temps; else delete fixed.temps; }
-    // v0.10 battle controls: known stances on real post keys only (absent = every post Balanced).
-    if (fixed.stances !== undefined) { const stances = repairStances(fixed.stances); if (stances) fixed.stances = stances; else delete fixed.stances; }
+    // v0.10 battle controls: known stances on real post keys only (absent = every post Balanced); a stance on a slot that
+    // is not a minion room any more is dropped (20261225-claude-remodel-drag-001).
+    if (fixed.stances !== undefined) { const stances = repairStances(fixed.stances, fixed); if (stances) fixed.stances = stances; else delete fixed.stances; }
     // v0.10.3 milestone crate: a whole, positive count (absent = 0).
     if (fixed.crateRaids !== undefined) { if (finite(fixed.crateRaids) && fixed.crateRaids >= 1) fixed.crateRaids = Math.floor(fixed.crateRaids); else delete fixed.crateRaids; }
     return fixed;
@@ -217,7 +219,7 @@ export function repair(loaded: CompanyState): CompanyState {
   // v0.12 board redesign (docs/53 §7.1): the update note is kept only when well formed; dungeons from before v0.12 are reshaped.
   const note = repairBoardNote(floors.boardNote);
   const noted = note ? { ...floors, boardNote: note } : (({ boardNote: _n, ...r }) => r)(floors) as CompanyState;
-  return repairPackageA(migrateBoardShapes(noted)); // Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
+  return repairPackageA(migrateBranches(migrateBoardShapes(noted))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {
