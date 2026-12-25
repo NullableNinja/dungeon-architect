@@ -1,6 +1,8 @@
 // v1 Competitor Analysis (docs/54, change 20261225-claude-site-visit-build-001): a Site Visit on a phone. The 8-hour
 // golden save has the department open (Dungeon 4 cleared). The visit is deterministic (company seed and visit number),
 // so this plays the same visit every run, at 4× under Auto, from HQ to the filed Field Report.
+// v2 (docs/58, 20261225-claude-ca-v2-p5-001): the department opens on the Competitor Map; a pin opens the dossier, then
+// Choose an agent. A second test jumps a visit to day 30 and crosses the CEO's phase change.
 import { readFileSync } from 'node:fs';
 import { SAVE_KEY, dismissAway, dismissTip, expect, readCompany, selectRoom, test } from './session.mjs';
 
@@ -28,6 +30,15 @@ async function checkSizes(page, where) {
   expect(r.width, `${where}: no sideways scroll`).toBeLessThanOrEqual(r.inner);
 }
 
+/**
+ * The 8-hour save is old enough now that its "While you were away" sheet can arrive after the shared helper's 2 s wait
+ * (it then covers HQ). Wait for it a little longer, then close it as a player would.
+ */
+async function settleAway(page) {
+  await page.getByRole('dialog', { name: 'While you were away' }).waitFor({ timeout: 8_000 }).catch(() => {});
+  await dismissAway(page);
+  await dismissTip(page);
+}
 async function openDepartment(page) {
   await page.addInitScript(({ key, raw, prefs }) => {
     if (sessionStorage.getItem('sv-e2e')) return;
@@ -36,12 +47,17 @@ async function openDepartment(page) {
     localStorage.setItem('dungeon-architect:site-visit:prefs', prefs);
   }, { key: SAVE_KEY, raw: save, prefs: JSON.stringify({ auto: true, speed: 4 }) });
   await page.goto('/');
-  await dismissAway(page);
-  await dismissTip(page);
+  await settleAway(page);
   await selectRoom(page, 'HQ');
   await page.locator('.v10-hq [data-hq="site_visit"]').tap();
   const screen = page.getByRole('dialog', { name: 'Competitor Analysis' }).first();
   await expect(screen).toBeVisible();
+  await expect(page.locator('[data-pin]')).toHaveCount(8);
+  await checkSizes(page, 'competitor map');
+  await page.locator('[data-pin="1"]').tap();
+  await expect(page.locator('[data-sheet="dossier"]')).toContainText('Brimstone Solutions');
+  await checkSizes(page, 'dossier');
+  await page.locator('[data-choose-agent]').tap();
   await expect(page.locator('[data-applicant]')).toHaveCount(3);
   return screen;
 }
@@ -65,9 +81,43 @@ test('Competitor Analysis: start a Site Visit from HQ and play it to the Field R
   expect(before.siteVisit.stage).toBe('over');
   await page.locator('[data-file-report]').tap();
   await expect(page.locator('[data-stop-line]')).toContainText('good place to stop');
+  await expect(page.locator('[data-pin]')).toHaveCount(8);
   const after = await readCompany(page);
   expect(after.siteVisit ?? null).toBeNull();
   expect(after.siteVisits.filed).toBe(1);
   expect(after.gold).toBeGreaterThan(before.gold);
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)), PREFS)).toEqual({ auto: true, speed: 4 });
+});
+
+test('Competitor Analysis: the CEO on day 30 fights in two phases, with the phase card between them', async ({ app }, info) => {
+  const { page } = app;
+  test.setTimeout(4 * 60_000);
+  if (info.project.name !== 'phone') return;
+  await openDepartment(page);
+  await page.locator('[data-start-visit]').tap();
+  await expect(page.locator('[data-sheet="pick"]')).toBeVisible({ timeout: 15_000 });
+  // Jump the visit to the morning of day 30 with a strong build (the save is the game's own JSON), then reload.
+  await page.evaluate(key => {
+    window.dispatchEvent(new Event('pagehide'));
+    const save = JSON.parse(localStorage.getItem(key));
+    const v = save.company.siteVisit;
+    Object.assign(v, { day: 30, stage: 'morning', level: 30, hp: 999999, picks: [], kinds: Array.from({ length: 29 }, () => 'enemy'),
+      owned: { fireball: 5, ice_shard: 5, meteor: 5, chain_lightning: 5, office_snack_stash: 5, ergonomic_workshop: 5, mandatory_fun_day: 5 } });
+    delete v.offer; delete v.last;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, SAVE_KEY);
+  await page.reload();
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await expect(page.locator('[data-intro="lord"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-intro="lord"]')).toContainText('Mortimer Coalbrook');
+  await expect(page.locator('.sv-battle [data-phase-bar]')).toBeAttached({ timeout: 30_000 });
+  await expect(page.locator('[data-phase-card]')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-phase-card]')).toContainText('PHASE 2');
+  await checkSizes(page, 'phase card');
+  await expect(page.locator('[data-banner="CEO DOWN"]')).toBeVisible({ timeout: 90_000 });
+  const c = await readCompany(page);
+  expect(c.siteVisit.tally.bosses).toBe(1);
+  expect(c.siteVisit.last.phases).toHaveLength(1);
 });

@@ -30,10 +30,15 @@ import {
   ACTIVE_WEIGHT, D20, FOE_POOLS, PACE, RARITY_WEIGHT, TIER_DAYS, VISIT, VISIT_CARDS, VOUCHERS, isVisitCard, visitCard,
   type DayKind, type Dept, type RolledKind, type VisitCard,
 } from './siteVisitData';
-import { ELITE_QUOTES, GOSSIP, LINES, LORD_QUOTES, MYSTERY_IDS, RIVAL, cardName, eliteTitle, fill, type MysteryId } from './siteVisitText';
+import { ELITE_QUOTES, GOSSIP, LINES, LORD_QUOTES, MYSTERY_IDS, cardName, fill, type MysteryId } from './siteVisitText';
+import {
+  ACTING, AMBUSH_ELITES, CHAPTERS, NEMESIS_TEXT, RULE_IDS, STAR_INTEL, budget, nemesisDue, rivalOf, starCount, starMask, starsEarned, type EliteSpec, type RuleId,
+} from './siteVisitRivals';
+import type { StatusId } from './types';
 
 export { VISIT, VOUCHERS, PACE } from './siteVisitData';
-export type { DayKind, MysteryId };
+export { CHAPTERS, rivalOf } from './siteVisitRivals';
+export type { DayKind, MysteryId, RuleId };
 
 // ---------------------------------------------------------------- state
 export interface Agent {
@@ -45,17 +50,40 @@ export const PICK_SOURCES: readonly PickSource[] = ['start', 'level', 'elite', '
 export type Stage = 'morning' | 'roll' | 'pick' | 'shop' | 'mystery' | 'dusk' | 'over';
 export const STAGES: readonly Stage[] = ['morning', 'roll', 'pick', 'shop', 'mystery', 'dusk', 'over'];
 export type ShopItem = 'espresso' | 'course';
-/** One of the rival's staff: a monster type and the multipliers it fights at (the day's scale is applied). */
-export interface FoeSpec { type: MonsterId; scale: number; hp: number; hit: number; boss?: boolean; role: 'foe' | 'elite' | 'lord' | 'aide'; lord?: ThemeId }
+/**
+ * One of the rival's staff: a monster type (its stat block) and the multipliers it fights at (the day's scale is
+ * applied). `lord` is a v1 save's theme Lord; v2's day-30 boss is the rival's CEO (role 'lord', with `name` and `art`).
+ */
+export interface FoeSpec {
+  type: MonsterId; scale: number; hp: number; hit: number; boss?: boolean; role: 'foe' | 'elite' | 'lord' | 'aide'; lord?: ThemeId;
+  /** v2 (docs/58 §8): a named elite, CEO or Nemesis member; the special it fights with (its trait, or the CEO's phase). */
+  name?: string; special?: string; trait?: string;
+  /** v2: the roster monster drawn for it when the stat block is another's (the CEO's stand-in art). */
+  art?: MonsterId;
+  /** v2: a Nemesis member fights as its class (role, attack and special) and is drawn as its look. */
+  cls?: ClassId; look?: string;
+  /** v2 CEO phases: it starts at this % of its max HP; its bar is `share` of the CEO's whole HP with `under` below it. */
+  hpPct?: number; share?: number; under?: number;
+  /** v2: the Hoard special's banked bonus, % damage. */
+  hoard?: number;
+}
 /** The contractor as it walked into a fight (enough to replay the fight exactly). */
-export interface HeroSnap { hp: number; level: number; owned: Record<string, number>; revive: boolean; /** For the HUD during playback. */ xp?: number }
+export interface HeroSnap { hp: number; level: number; owned: Record<string, number>; revive: boolean; /** For the HUD during playback. */ xp?: number;
+  /** v2: damage-over-time still ticking from the CEO's last phase (the engine's own carried-status rule, as board traps use). */
+  statuses?: StatusId[] }
+/** One fight's inputs. v2: the CEO's boardroom rule and which phase this is (1 is the first). */
+export interface Fight { foes: FoeSpec[]; hero: HeroSnap; won: boolean; rule?: RuleId; phase?: number }
 export interface VisitNote { d: number; s: string; /** Written after the day's fight or event (the screen holds it until the playback ends). */ post?: boolean }
 /** What today did, for the screen (the fight is replayed from its inputs; see `dayBattle`). */
 export interface DayLog {
   day: number; kind: DayKind;
   /** The die face as rolled, the face it counted as (Red Tape) and whether the pacing guard re-read it. */
   rolled?: number; face?: number; nudge?: -1 | 0 | 1; quiet?: boolean;
-  fight?: { foes: FoeSpec[]; hero: HeroSnap; won: boolean };
+  fight?: Fight;
+  /** v2: the CEO's later phases, each its own `simulateBattle` call, chained (docs/58 §8.3; the battle engine is unchanged). */
+  phases?: Fight[];
+  /** v2: petty cash the boardroom rule took (Gildmaw's service charge). */
+  charged?: number;
   /** HP healed, petty cash and XP gained, levels gained today (all after the event). */
   heal?: number; cash?: number; xp?: number; levels?: number; hurt?: number;
   treasure?: 'pick' | 'heal' | 'cash';
@@ -79,9 +107,13 @@ export interface SiteVisitState {
   mystery?: MysteryId; shop?: { bought: ShopItem[] };
   last?: DayLog;
   notes: VisitNote[];
-  tally: { fights: number; kills: number; elites: number; /** Fixed elites beaten (day 10, 20, 40...). */ fixedElites: number; bosses: number; picks: number; re: number; ambushes: number };
+  tally: { fights: number; kills: number; elites: number; /** Fixed elites beaten (day 10, 20, 40...). */ fixedElites: number; bosses: number; picks: number; re: number; ambushes: number;
+    /** v2: Red Tape spent (a dossier star), and the Nemesis fought on day 20 (1) this visit. */
+    redTape?: number; nemesis?: number };
   /** The Nemesis race (a Rival contractors mystery): the Lord decides it. */
   race?: boolean;
+  /** v2 (C5): the Nemesis takes this visit's day 20 (decided when the visit starts). */
+  nemesis?: boolean;
   /** Set when the visit is over: sent home by a loss, or clocked out. `day` is the furthest day survived. */
   ended?: { home: boolean; day: number };
 }
@@ -98,6 +130,12 @@ export interface SiteVisitDept {
   intel: number;
   /** The last filed report, for the department page. */
   last?: FieldReport;
+  /** v2 (docs/58 §3.2): dossier stars per chapter, a 3-bit mask (the CEO, day 45, the rival's brief). */
+  stars?: Record<string, number>;
+  /** v2 (docs/58 §9.1): Intel for the Intelligence Division (stars pay it now; the Division opens in a later phase). Never gold. */
+  intelPoints?: number;
+  /** v2 (C5): per chapter, the Nemesis visit (`nemesis.met`) at which it last took day 20. */
+  nemesisSeen?: Record<string, number>;
 }
 export interface FieldReport {
   agent: Agent; chapter: number; day: number; home: boolean; level: number;
@@ -109,10 +147,15 @@ export interface FieldReport {
   /** The Nemesis counter the intel removed (its gear), if it carried one. */
   intelItem?: string;
   seniority: number; seniorityUp: boolean; best: boolean; opened?: number; raceWon?: boolean;
+  /** v2: the dossier stars this visit holds (mask), the ones that are new, and the Intel they pay. */
+  stars?: number; newStars?: number; intelPoints?: number;
+  /** v2: the Nemesis took day 20 on this visit. */
+  nemesis?: boolean;
 }
 
 const fail = (message: string): never => { throw new Error(message); };
 const clone = (v: SiteVisitState): SiteVisitState => ({ ...v, owned: { ...v.owned }, kinds: [...v.kinds], picks: [...v.picks], notes: [...v.notes], tally: { ...v.tally } });
+export { RULE_IDS };
 
 // ---------------------------------------------------------------- the department and its vouchers
 export const siteVisitsOpen = (c: CompanyState) => isEarned(c, 'site_visits');
@@ -196,7 +239,7 @@ export function applicants(c: CompanyState, now = 0): Applicant[] {
 }
 
 /** The contractor's stats, battle mods, after-fight heal % and petty-cash bonus %, from the build. */
-export function agentStats(v: Pick<SiteVisitState, 'agent' | 'level' | 'owned' | 'revive' | 'seniority'>): { stats: Stats; mods: BattleMods; heal: number; gold: number; depts: Partial<Record<Dept, number>> } {
+export function agentStats(v: Pick<SiteVisitState, 'agent' | 'level' | 'owned' | 'revive' | 'seniority'>, opts: { noDepts?: boolean } = {}): { stats: Stats; mods: BattleMods; heal: number; gold: number; depts: Partial<Record<Dept, number>> } {
   const cls = v.agent.cls;
   const spec = CLASSES[cls];
   const hpScale = VISIT.heroBase * RAID.heroHpMult * RAID.sizeMult[1]!, hitScale = VISIT.heroBase * Math.sqrt(RAID.sizeMult[1]!);
@@ -224,7 +267,7 @@ export function agentStats(v: Pick<SiteVisitState, 'agent' | 'level' | 'owned' |
     }
   }
   // Departments: two actives of one department +10% skill damage, three +25%.
-  for (const n of Object.values(depts)) mods.skillPower! += n! >= 3 ? 0.25 : n! >= 2 ? 0.1 : 0;
+  if (!opts.noDepts) for (const n of Object.values(depts)) mods.skillPower! += n! >= 3 ? 0.25 : n! >= 2 ? 0.1 : 0;
   for (const [k, value] of Object.entries(pct)) s[k as keyof Stats] *= 1 + value! / 100;
   s.crit = Math.min(100, s.crit); s.dodge = Math.min(60, s.dodge);
   return { stats: s, mods, heal, gold, depts };
@@ -240,15 +283,21 @@ export function deptBonus(owned: Record<string, number>): { dept: Dept; n: numbe
 }
 
 // ---------------------------------------------------------------- the schedule
-/** A fixed day's kind (start, elite, boss, rest), or null for a rolled day. Repeats every 30 days in Overtime. */
+/**
+ * A fixed day's kind (start, elite, boss, rest, and v2's day-15 Lost Property), or null for a rolled day. Repeats every
+ * 30 days in Overtime. docs/58 [C11]: day 15 is always Lost Property ("the leaked memo"), one rolled day fewer.
+ */
 export function fixedKind(day: number): DayKind | null {
   if (day === 1) return 'start';
   const inCycle = ((day - 1) % VISIT.bossDay) + 1;
   if (inCycle === VISIT.bossDay) return 'boss';
   if (VISIT.elites.includes(inCycle)) return 'elite';
   if (inCycle === VISIT.restBefore) return 'rest';
+  if (inCycle === VISIT.memoDay) return 'treasure';
   return null;
 }
+/** The day in its 30-day cycle (day 40 is 10, day 60 is 30). */
+export const cycleDay = (day: number) => ((day - 1) % VISIT.bossDay) + 1;
 /** The pacing guard (doc 54 §3.2): the day before an elite or the Lord is never a fight. */
 export const quietDay = (day: number) => { const next = fixedKind(day + 1); return next === 'elite' || next === 'boss'; };
 /** What a d20 face means on `day` (the guard re-reads a fight face as the nearest quiet one). */
@@ -263,9 +312,17 @@ export function nextWall(day: number): { day: number; kind: 'elite' | 'boss' } {
   for (let d = day + 1; ; d++) { const k = fixedKind(d); if (k === 'elite' || k === 'boss') return { day: d, kind: k }; }
 }
 const chapterTheme = (chapter: number, offset = 0): ThemeId => THEME_IDS[(Math.max(1, chapter) - 1 + offset) % THEME_IDS.length]!;
-/** The rival dungeon's theme (the chapter) and the Lord on `day`. */
+/** v1's theme for a chapter and its Lord on `day` (a v1 save's day-30 boss still draws as its theme Lord). */
 export const visitTheme = (v: Pick<SiteVisitState, 'chapter'>) => chapterTheme(v.chapter);
 export const lordTheme = (v: Pick<SiteVisitState, 'chapter'>, day: number) => chapterTheme(v.chapter, Math.max(0, Math.floor(day / VISIT.bossDay) - 1));
+/** v2: the visit's rival (the chapter is the rival, docs/58 §3.2). */
+export const visitRival = (v: Pick<SiteVisitState, 'chapter'>) => rivalOf(v.chapter);
+/** The rival's numbers: its leaning over the v1 tuning (docs/58 §3.1). */
+export function tuneOf(chapter: number) {
+  const t = rivalOf(chapter).tune;
+  return { enemyHp: t.enemyHp ?? VISIT.enemyHp, enemyHit: t.enemyHit ?? VISIT.enemyHit, dayGrowth: t.dayGrowth ?? VISIT.dayGrowth,
+    elite: t.elite ?? VISIT.elite, boss: t.boss ?? VISIT.boss, ambush: t.ambush ?? VISIT.ambush };
+}
 
 // ---------------------------------------------------------------- starting
 export interface StartOptions { chapter?: number }
@@ -285,7 +342,7 @@ export function startVisit(c: CompanyState, index: number, now: number, opts: St
 /** Start a visit for a given contractor (the simulator and tests pick the class directly). */
 export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: StartOptions = {}): CompanyState {
   const dept = deptAt(c, now) ?? { vouchers: 0, nextAt: null, started: 0, filed: 0, chapters: 1, best: {}, agents: {}, intel: 0 };
-  const chapter = Math.max(1, Math.min(dept.chapters, Math.floor(opts.chapter ?? dept.chapters)));
+  const chapter = Math.max(1, Math.min(dept.chapters, CHAPTERS, Math.floor(opts.chapter ?? dept.chapters)));
   const no = dept.started;
   const seed = `sv${createRng(c.seed, `sv-visit:${no}`).nextUint32().toString(36)}`;
   const seniority = seniorityLevel(dept.agents[agent.card]?.days ?? 0);
@@ -296,6 +353,7 @@ export function beginVisit(c: CompanyState, agent: Agent, now: number, opts: Sta
     tally: { fights: 0, kills: 0, elites: 0, fixedElites: 0, bosses: 0, picks: 0, re: 0, ambushes: 0 },
   };
   base.hp = maxHpOf(base);
+  if (nemesisDue(c.nemesis?.met, dept.nemesisSeen, chapter)) base.nemesis = true;
   return { ...c, siteVisit: base, siteVisits: { ...dept, started: no + 1 } };
 }
 
@@ -323,7 +381,7 @@ export function nudgeOptions(v: SiteVisitState): { nudge: -1 | 0 | 1; face: numb
   return ([-1, 0, 1] as const).filter(n => v.face! + n >= 1 && v.face! + n <= 20).map(n => ({ nudge: n, face: v.face! + n, ...faceKind(v.face! + n, v.day) }));
 }
 
-const scaleAt = (v: SiteVisitState, day: number) => VISIT.dayGrowth ** (day - 1) * VISIT.chapterStep ** (v.chapter - 1);
+const scaleAt = (v: SiteVisitState, day: number) => tuneOf(v.chapter).dayGrowth ** (day - 1) * VISIT.chapterStep ** (v.chapter - 1);
 const tierAt = (v: SiteVisitState, day: number) => Math.min(FOE_POOLS.length - 1, Math.floor((day - 1) / TIER_DAYS) + Math.floor((v.chapter - 1) / VISIT.tierEveryChapters));
 const pickType = (rng: SeededRng, tier: number): MonsterId => { const pool = FOE_POOLS[Math.max(0, Math.min(FOE_POOLS.length - 1, tier))]!; return pool[Math.floor(rng.nextFloat() * pool.length)]!; };
 /** A FoeSpec as a battle Combatant (the doc's formula: monster base × crewStatMult × the day's scale). */
@@ -332,29 +390,71 @@ export function foeCombatant(f: FoeSpec, i: number): Combatant {
   const s = { ...spec.base };
   for (const k of ['hp', 'def', 'res'] as const) s[k] *= TUNING.crewStatMult * f.scale * (k === 'hp' ? f.hp : 1);
   for (const k of ['atk', 'mag'] as const) s[k] *= TUNING.crewStatMult * f.scale * f.hit;
-  return { id: `e${i}`, side: 'enemy', name: f.type, kind: f.type, slot: i, role: spec.role, attack: spec.attack, special: spec.special, taunt: spec.taunt,
-    targetsBack: spec.targetsBack, stats: s, hp: Math.round(s.hp), ...(f.boss ? { boss: true } : {}) };
+  // A Nemesis member fights as its class: its role, attack and special, on the stat block it was given.
+  const as = f.cls ? CLASSES[f.cls] : spec;
+  if (f.cls && as.attack === 'magic' && s.mag < s.atk) [s.atk, s.mag] = [s.mag, s.atk];
+  if (f.cls && as.attack === 'physical' && s.atk < s.mag) [s.atk, s.mag] = [s.mag, s.atk];
+  // hpPct 0: on the floor at the start (a CEO's fallen aide, for a Precedent to raise); otherwise at least 1 HP.
+  const hp = f.hpPct === 0 ? 0 : Math.max(1, Math.round(s.hp * Math.min(100, f.hpPct ?? 100) / 100));
+  return { id: `e${i}`, side: 'enemy', name: f.name ?? f.type, kind: f.cls ?? f.art ?? f.type, slot: i, role: as.role, attack: as.attack, special: f.special ?? as.special, taunt: as.taunt,
+    targetsBack: as.targetsBack, stats: s, hp, ...(f.boss ? { boss: true } : {}), ...(f.look ? { look: f.look } : {}), ...(f.hoard ? { hoardPct: f.hoard } : {}) };
 }
-/** The contractor as a battle Combatant. */
-export function agentCombatant(v: Pick<SiteVisitState, 'agent' | 'level' | 'owned' | 'revive' | 'seniority'>, hp: number): { me: Combatant; mods: BattleMods; heal: number; gold: number } {
-  const built = agentStats(v);
+/**
+ * The contractor as a battle Combatant. v2: a CEO's boardroom rule (docs/58 §8.3) acts here, on the contractor's side of
+ * the fight, as plain stat and BattleMods changes (no Workplace Incidents: see `BOARDROOM_INCIDENTS`).
+ */
+export function agentCombatant(v: Pick<SiteVisitState, 'agent' | 'level' | 'owned' | 'revive' | 'seniority'>, hp: number, rule?: RuleId, phase = 1, statuses?: StatusId[]): { me: Combatant; mods: BattleMods; heal: number; gold: number } {
+  const built = agentStats(v, { noDepts: rule === 'no_departments' });
   const cls = v.agent.cls, spec = CLASSES[cls];
+  const stats = { ...built.stats }, mods = { ...built.mods, skills: [...(built.mods.skills ?? [])] };
+  if (rule === 'lights_off' && phase === 1) stats.crit = 0;
+  if (rule === 'objection') mods.skillPower = (mods.skillPower ?? 1) * BOARDROOM.objectionSkill;
+  if (rule === 'rollback' && phase === 1) mods.skills = mods.skills.slice(1);
+  if (rule === 'please_hold') stats.spd *= BOARDROOM.holdSpeed;
+  if (rule === 'due_diligence') { stats.atk *= BOARDROOM.diligenceHit; stats.mag *= BOARDROOM.diligenceHit; }
   const me: Combatant = { id: 'c', side: 'crew', name: v.agent.name, kind: cls, slot: 0, role: spec.role, attack: spec.attack,
-    special: VISIT.soloSpecial[cls] ?? spec.special, taunt: spec.taunt, targetsBack: spec.targetsBack, stats: built.stats, hp, resist: CLASS_RESIST[cls], look: v.agent.look };
-  return { me, mods: built.mods, heal: built.heal, gold: built.gold };
+    special: VISIT.soloSpecial[cls] ?? spec.special, taunt: spec.taunt, targetsBack: spec.targetsBack, stats, hp, resist: CLASS_RESIST[cls], look: v.agent.look,
+    ...(statuses?.length ? { statuses } : {}) };
+  return { me, mods, heal: built.heal, gold: built.gold };
 }
+/** The boardroom rules' numbers (docs/58 §8.3; drafts tuned on the real engine). Slagworks' Rollback restores 10% at phase 2. */
+export const BOARDROOM = { objectionSkill: 0.8, holdSpeed: 0.85, diligenceHit: 0.9, serviceCharge: 5, rollbackHpPct: 60, hoardPct: 30, phaseAt: 50 } as const;
+/**
+ * docs/58 §16 risk 2, checked: `fireIncident` is written for the crew-vs-party side order (crew = your monsters,
+ * enemy = the heroes). On a Site Visit the contractor is the crew side, so Audit would stun the CEO, Team-building
+ * would heal the CEO's side and the copy would speak of "your monsters". Workplace Incidents therefore stay off in the
+ * boardroom: Ossuary & Quill and Infernal Holdings use the mode-side rules above instead.
+ */
+export const BOARDROOM_INCIDENTS = false;
 const battleCache = new WeakMap<object, BattleResult>();
 /** Replay a fight from its inputs: the same seed, contractor and foes give the same BattleResult, event for event. */
-export function fightResult(v: Pick<SiteVisitState, 'seed' | 'agent' | 'seniority'>, day: number, fight: NonNullable<DayLog['fight']>): BattleResult {
+export function fightResult(v: Pick<SiteVisitState, 'seed' | 'agent' | 'seniority'>, day: number, fight: Fight): BattleResult {
   const hit = battleCache.get(fight);
   if (hit) return hit;
-  const { me, mods } = agentCombatant({ agent: v.agent, seniority: v.seniority, level: fight.hero.level, owned: fight.hero.owned, revive: fight.hero.revive }, fight.hero.hp);
-  const res = simulateBattle({ crew: [me], enemies: fight.foes.map(foeCombatant), seed: `${v.seed}:d${day}`, mods });
+  const phase = fight.phase ?? 1;
+  const { me, mods } = agentCombatant({ agent: v.agent, seniority: v.seniority, level: fight.hero.level, owned: fight.hero.owned, revive: fight.hero.revive }, fight.hero.hp, fight.rule, phase, fight.hero.statuses);
+  const res = simulateBattle({ crew: [me], enemies: fight.foes.map(foeCombatant), seed: `${v.seed}:d${day}${phase > 1 ? `:p${phase}` : ''}`, mods });
   battleCache.set(fight, res);
   return res;
 }
-/** Today's fight, for the screen to play (null when today had none). */
+/** Today's fight, for the screen to play (null when today had none). A CEO's phases follow in `dayBattles`. */
 export const dayBattle = (v: SiteVisitState): BattleResult | null => (v.last?.fight ? fightResult(v, v.last.day, v.last.fight) : null);
+/** Every fight of today in order: one, or the CEO's phases. */
+export const dayFights = (v: SiteVisitState): Fight[] => (v.last?.fight ? [v.last.fight, ...(v.last.phases ?? [])] : []);
+export const dayBattles = (v: SiteVisitState): BattleResult[] => dayFights(v).map(f => fightResult(v, v.last!.day, f));
+/**
+ * DoTs still on the contractor when a phase ends (carried into the next phase). A BattleResult has no status snapshot,
+ * so this reads the events: a burn, poison or bleed counts when it was applied or ticked on the contractor during their
+ * last turn (since their second-to-last action). Deterministic; the engine re-applies it as a carried-in status.
+ */
+export function carriedStatuses(res: BattleResult): StatusId[] {
+  const acts: number[] = [];
+  res.events.forEach((e, i) => { if (e.kind === 'action' && e.actor === 'c') acts.push(i); });
+  const from = acts.length >= 2 ? acts[acts.length - 2]! : -1;
+  const out = new Set<StatusId>();
+  for (const e of res.events.slice(from + 1)) if (e.target === 'c' && (e.kind === 'damage' || e.kind === 'status') && (e.special === 'burn' || e.special === 'poison' || e.special === 'bleed')) out.add(e.special);
+  return (['burn', 'poison', 'bleed'] as const).filter(k => out.has(k));
+}
 
 function healPct(v: SiteVisitState, pct: number): number {
   const max = maxHpOf(v), before = v.hp;
@@ -378,41 +478,109 @@ function gainXp(v: SiteVisitState, xp: number): number {
   }
   return levels;
 }
-function foesFor(v: SiteVisitState, kind: DayKind, rng: SeededRng): FoeSpec[] {
-  const day = v.day, sc = scaleAt(v, day), tier = tierAt(v, day);
+/** A named elite (a rival's, a roaming ambush): its roster monster at the stat budget of the v1 pick it replaces. */
+function eliteFoe(v: SiteVisitState, e: EliteSpec, mult: { hp: number; hit: number }, sc: number, tier: number): FoeSpec {
+  const b = budget(e.type, FOE_POOLS[Math.max(0, Math.min(FOE_POOLS.length - 1, tier + 1))]!);
+  return { type: e.type, scale: sc, hp: round3(mult.hp * b.hp), hit: round3(mult.hit * b.hit), role: 'elite', boss: true, name: e.name, special: e.special, trait: e.trait };
+}
+const round3 = (x: number) => Math.round(x * 1000) / 1000;
+/** The Nemesis party (docs/58 §8.4): its three heroes, each on a third of an elite fight's stat budget, fighting as their class. */
+function nemesisFoes(c: CompanyState, sc: number, tier: number): FoeSpec[] {
+  const pool = FOE_POOLS[Math.max(0, Math.min(FOE_POOLS.length - 1, tier + 1))]!;
+  const b = budget(NEMESIS_STATS, pool);
+  return nemesisIdentity(c.seed).members.map((m, i): FoeSpec => ({ type: NEMESIS_STATS, scale: sc, hp: round3(VISIT.nemesisHp * b.hp), hit: round3(VISIT.nemesisHit * b.hit), role: 'elite',
+    ...(i === 0 ? { boss: true } : {}), name: m.name, cls: m.classId, look: pickAppearance(m.classId, m.key) }));
+}
+/** The stat block a Nemesis member fights on (its class decides how it fights). */
+const NEMESIS_STATS: MonsterId = 'orc_union_rep';
+/** The CEO's two phases (docs/58 §8.3): phase 1 is the top half of the CEO's HP with its aide(s); phase 2 the rest. */
+function ceoPhases(v: SiteVisitState, sc: number, tier: number, day: number, rng: SeededRng): FoeSpec[][] {
+  const r = visitRival(v), ceo = r.ceo, t = tuneOf(v.chapter);
+  // The v1 Lord's stat block on this day is the CEO's budget, so the campaign keeps doc 54's wall at every chapter.
+  const top = FOE_POOLS[FOE_POOLS.length - 1]!;
+  const ref = top[Math.max(0, Math.floor(day / VISIT.bossDay) - 1) % top.length]!;
+  const b = budget(ceo.stats, [ref]);
+  const acting = day > VISIT.bossDay ? 1 + ACTING.statPct / 100 : 1;
+  const hp = round3(t.boss.hp * b.hp * acting), hit = round3(t.boss.hit * b.hit * acting);
+  const at = BOARDROOM.phaseAt / 100;
+  const name = day > VISIT.bossDay ? `${ceo.name}, ${ACTING.title}` : ceo.name;
+  const phase = (k: 0 | 1) => (day > VISIT.bossDay ? ceo.phases[1 - k]! : ceo.phases[k]!); // the Acting CEO opens with phase 2's special
+  const special = (k: 0 | 1) => phase(k).special;
+  const boss = (k: 0 | 1): FoeSpec => ({ type: ceo.stats, ...(ceo.art !== ceo.stats ? { art: ceo.art } : {}), scale: sc, hit, role: 'lord', boss: true, name, special: special(k),
+    ...(special(k) === 'hoard' ? { hoard: BOARDROOM.hoardPct } : {}),
+    ...(k === 0 ? { hp: round3(hp * (1 - at)), share: round3(1 - at), under: at } : { hp, hpPct: ceo.rule.id === 'rollback' ? BOARDROOM.rollbackHpPct : BOARDROOM.phaseAt }) });
+  const aide = (type: MonsterId, mult: number): FoeSpec => ({ type, scale: sc, hp: mult, hit: mult, role: 'aide' });
+  const aides = ceo.aides?.length ? ceo.aides.map(type => aide(type, VISIT.delegateAide)) : [{ ...aide(pickType(rng, tier), 0.8), ...(ceo.aide ? { type: ceo.aide } : {}) }];
+  const one: FoeSpec[] = [boss(0), ...aides];
+  // Phase 2 is the CEO alone, except: Undertow's aide comes back once (half HP); a CEO who raises fights beside his fallen aide.
+  const two: FoeSpec[] = [boss(1), ...(ceo.rule.id === 'aide_returns' ? aides.map(a => ({ ...a, hpPct: BOARDROOM.phaseAt })) : special(1) === 'raise' ? aides.slice(0, 1).map(a => ({ ...a, hpPct: 0 })) : [])];
+  return [one, two];
+}
+function foesFor(c: CompanyState, v: SiteVisitState, kind: DayKind, rng: SeededRng): FoeSpec[] {
+  const day = v.day, sc = scaleAt(v, day), tier = tierAt(v, day), t = tuneOf(v.chapter);
   const spec = (type: MonsterId, hp: number, hit: number, role: FoeSpec['role'], boss = false): FoeSpec => ({ type, scale: sc, hp, hit, role, ...(boss ? { boss: true } : {}) });
   if (kind === 'enemy') {
     const count = day <= 5 ? 1 : day <= 14 ? 1 + Math.floor(rng.nextFloat() * 2) : 2 + Math.floor(rng.nextFloat() * 2);
-    return Array.from({ length: count }, () => spec(pickType(rng, rng.nextFloat() < 0.25 ? tier + 1 : tier), VISIT.enemyHp * (count > 1 ? 0.75 : 1), VISIT.enemyHit * (count > 1 ? 0.8 : 1), 'foe'));
+    return Array.from({ length: count }, () => spec(pickType(rng, rng.nextFloat() < 0.25 ? tier + 1 : tier), t.enemyHp * (count > 1 ? 0.75 : 1), t.enemyHit * (count > 1 ? 0.8 : 1), 'foe'));
   }
-  if (kind === 'elite' || kind === 'ambush') {
-    const e = kind === 'elite' ? VISIT.elite : VISIT.ambush;
-    const lead = spec(pickType(rng, tier + 1), e.hp, e.hit, 'elite', true);
-    return kind === 'elite' ? [lead, spec(pickType(rng, tier), 0.7, 0.8, 'aide')] : [lead];
+  if (kind === 'ambush') {
+    const e = AMBUSH_ELITES[Math.floor(rng.nextFloat() * AMBUSH_ELITES.length)]!;
+    return [eliteFoe(v, e, t.ambush, sc, tier)];
   }
-  // The Lord: the rival's theme Lord (its art), with the stat block of a board-level monster, and one aide.
-  const top = FOE_POOLS[FOE_POOLS.length - 1]!;
-  const lord: FoeSpec = { ...spec(top[Math.max(0, Math.floor(day / VISIT.bossDay) - 1) % top.length]!, VISIT.boss.hp, VISIT.boss.hit, 'lord', true), lord: lordTheme(v, day) };
-  return [lord, spec(pickType(rng, tier), 0.8, 0.8, 'aide')];
+  if (kind === 'elite') {
+    if (cycleDay(day) === 20 && v.nemesis && !v.tally.nemesis) return nemesisFoes(c, sc, tier);
+    const e = visitRival(v).elites[cycleDay(day) === 10 ? 0 : 1];
+    return [eliteFoe(v, e, t.elite, sc, tier), spec(pickType(rng, tier), 0.7, 0.8, 'aide')];
+  }
+  return ceoPhases(v, sc, tier, day, rng)[0]!;
 }
-/** One fight: the real battle engine; false when the contractor is sent home. */
-function fight(v: SiteVisitState, kind: DayKind, rng: SeededRng, log: DayLog): boolean {
-  const foes = foesFor(v, kind, rng);
-  const hero: HeroSnap = { hp: v.hp, level: v.level, owned: { ...v.owned }, revive: v.revive, xp: v.xp };
-  const f = { foes, hero, won: false };
+/** One fight through the real battle engine; false when the contractor is sent home. */
+function runFight(v: SiteVisitState, foes: FoeSpec[], opts: { rule?: RuleId; phase?: number; statuses?: StatusId[] } = {}): { f: Fight; res: BattleResult; won: boolean } {
+  const hero: HeroSnap = { hp: v.hp, level: v.level, owned: { ...v.owned }, revive: v.revive, xp: v.xp, ...(opts.statuses?.length ? { statuses: opts.statuses } : {}) };
+  const f: Fight = { foes, hero, won: false, ...(opts.rule ? { rule: opts.rule } : {}), ...(opts.phase && opts.phase > 1 ? { phase: opts.phase } : {}) };
   const res = fightResult(v, v.day, f);
-  v.tally.fights += 1;
+  v.tally.fights += opts.phase && opts.phase > 1 ? 0 : 1;
   if (res.revivesUsed) v.revive = false;
   v.hp = Math.max(0, res.finalHp.c ?? 0);
   f.won = res.winner === 'crew' && v.hp > 0;
-  log.fight = f;
-  v.tally.kills += res.units.filter(u => u.side === 'enemy' && (res.finalHp[u.id] ?? 0) <= 0).length;
-  if (!f.won) return false;
+  // A CEO's phase-1 bar going down is the phase change, not a knockout.
+  v.tally.kills += res.units.filter((u, i) => u.side === 'enemy' && (res.finalHp[u.id] ?? 0) <= 0 && !(foes[i - 1]?.under)).length;
+  return { f, res, won: f.won };
+}
+function fight(c: CompanyState, v: SiteVisitState, kind: DayKind, rng: SeededRng, log: DayLog): boolean {
+  const day = v.day;
+  if (kind === 'boss') {
+    const rule = visitRival(v).ceo.rule.id;
+    const [one, two] = ceoPhases(v, scaleAt(v, day), tierAt(v, day), day, rng);
+    const p1 = runFight(v, one!, { rule, phase: 1 });
+    log.fight = p1.f;
+    charge(v, rule, p1.res, log);
+    if (!p1.won) return false;
+    const p2 = runFight(v, two!, { rule, phase: 2, statuses: carriedStatuses(p1.res) });
+    log.phases = [p2.f];
+    charge(v, rule, p2.res, log);
+    if (!p2.won) return false;
+  } else {
+    const foes = foesFor(c, v, kind, rng);
+    const r = runFight(v, foes);
+    log.fight = r.f;
+    if (kind === 'elite' && foes[0]?.cls) v.tally.nemesis = 1;
+    if (!r.won) return false;
+  }
   const built = agentStats(v);
+  // Petty cash per member of staff beaten: a CEO counts once (its phase-1 bar is not a knockout), a returning aide once.
+  const foes = [...(log.fight?.foes ?? []), ...(log.phases ?? []).flatMap(p => p.foes.filter(f => f.role === 'lord'))].filter(f => !f.under);
   const cash = Math.round(foes.length * VISIT.cashPerFoe * (1 + built.gold / 100));
-  v.cash += cash; log.cash = cash;
+  v.cash += cash; log.cash = (log.cash ?? 0) + cash;
   if (built.heal) log.heal = healPct(v, built.heal);
   return true;
+}
+/** Gildmaw's service charge: petty cash per hit the contractor takes in the boardroom. */
+function charge(v: SiteVisitState, rule: RuleId, res: BattleResult, log: DayLog) {
+  if (rule !== 'margin_call') return;
+  const hits = res.events.filter(e => e.kind === 'damage' && e.target === 'c' && (e.amount ?? 0) > 0).length;
+  const paid = Math.min(v.cash, hits * BOARDROOM.serviceCharge);
+  v.cash -= paid; log.charged = (log.charged ?? 0) + paid;
 }
 
 /** Resolve today: `nudge` spends a Red Tape token to move the die by one (only on a rolled day, only with a token). */
@@ -426,7 +594,7 @@ export function resolveDay(c: CompanyState, nudge: -1 | 0 | 1 = 0): CompanyState
   if (fixed) { kind = fixed; if (nudge) fail('Red Tape bends a rolled day only.'); }
   else {
     const rolled = v.face ?? fail('No roll to resolve.');
-    if (nudge) { if (v.redTape < 1) fail('No Red Tape left.'); if (rolled + nudge < 1 || rolled + nudge > 20) fail('The die only goes from 1 to 20.'); v.redTape -= 1; }
+    if (nudge) { if (v.redTape < 1) fail('No Red Tape left.'); if (rolled + nudge < 1 || rolled + nudge > 20) fail('The die only goes from 1 to 20.'); v.redTape -= 1; v.tally.redTape = (v.tally.redTape ?? 0) + 1; }
     const face = rolled + nudge;
     const read = faceKind(face, v.day);
     kind = read.kind;
@@ -440,15 +608,19 @@ export function resolveDay(c: CompanyState, nudge: -1 | 0 | 1 = 0): CompanyState
   switch (kind) {
     case 'start':
       note(v, LINES.start(h));
+      note(v, `Brief: ${visitRival(v).story.briefing}`);
       v.picks.push('start');
       break;
     case 'enemy': case 'ambush': case 'elite': case 'boss': {
-      const pre = kind === 'enemy' ? null : kind === 'boss' ? `The Lord of ${RIVAL}: "${LORD_QUOTES[(v.day / VISIT.bossDay - 1) % LORD_QUOTES.length] ?? LORD_QUOTES[0]}"` : `${eliteTitle(v.day, kind === 'ambush')}: "${ELITE_QUOTES[v.day % ELITE_QUOTES.length]}"`;
-      const won = fight(v, kind, rng, log);
+      const won = fight(c, v, kind, rng, log);
       const lead = log.fight!.foes[0]!;
-      const name = lead.lord ? `the Lord` : CONTENT.monsters.find(m => m.id === lead.type)?.name ?? lead.type;
+      const name = lead.lord ? `the Lord` : lead.name ?? CONTENT.monsters.find(m => m.id === lead.type)?.name ?? lead.type;
+      const pre = kind === 'enemy' ? null : introLine(c, v, log);
       note(v, pre ?? fill(LINES.enemy[Math.floor(createRng(v.seed, `sv-line:${v.day}`).nextFloat() * LINES.enemy.length)]!, h, name));
+      if (log.phases?.length) note(v, phaseLine(v, 2), true);
       if (!won) { note(v, LINES.ko(h), true); v.ended = { home: true, day: v.day - 1 }; v.stage = 'over'; return put(c, v); }
+      if (kind === 'boss') note(v, `${visitRival(v).ceo.name}: "${visitRival(v).ceo.exit}"`, true);
+      if (log.charged) note(v, `The boardroom service charge: ${log.charged} petty cash.`, true);
       note(v, `Victory. ${fill(LINES.win[v.day % LINES.win.length]!, h, name.charAt(0).toUpperCase() + name.slice(1))}`, true);
       const tier = tierAt(v, v.day);
       if (kind === 'enemy') log.xp = VISIT.xpKill * log.fight!.foes.length * (1 + tier * 0.5);
@@ -466,6 +638,7 @@ export function resolveDay(c: CompanyState, nudge: -1 | 0 | 1 = 0): CompanyState
     }
     case 'treasure': {
       if (log.quiet) note(v, LINES.quiet);
+      if (cycleDay(v.day) === VISIT.memoDay) note(v, `The leaked memo, day ${v.day}: "${visitRival(v).story.memo}"`);
       note(v, LINES.treasure);
       const r = rng.nextFloat();
       if (r < VISIT.treasure.pick) { log.treasure = 'pick'; v.picks.push('chest'); note(v, 'Inside: a training voucher.', true); }
@@ -493,6 +666,21 @@ export function resolveDay(c: CompanyState, nudge: -1 | 0 | 1 = 0): CompanyState
     }
   }
   return put(c, settle(v));
+}
+
+/** The line an elite, ambush, Nemesis or CEO arrives with (the intro card says the same). */
+export function introLine(c: Pick<CompanyState, 'seed'>, v: SiteVisitState, log: DayLog): string {
+  const lead = log.fight!.foes[0]!;
+  if (lead.lord) return `The Lord of ${visitRival(v).name}: "${LORD_QUOTES[(v.day / VISIT.bossDay - 1) % LORD_QUOTES.length] ?? LORD_QUOTES[0]}"`;
+  if (lead.role === 'lord') { const ceo = visitRival(v).ceo; return `${lead.name ?? ceo.name}, ${v.day > VISIT.bossDay ? ACTING.title : ceo.title} of ${visitRival(v).name}: "${v.day > VISIT.bossDay ? ACTING.quote : ceo.quote}"`; }
+  if (lead.cls) return `${nemesisIdentity(c.seed).name} take day ${v.day}: "${NEMESIS_TEXT.quote}"`;
+  return `${lead.name ?? 'An elite'}${lead.trait ? ` (${lead.trait})` : ''}: "${ELITE_QUOTES[v.day % ELITE_QUOTES.length]}"`;
+}
+/** The CEO's phase card line: "Phase 2: Redundancy Round. Mortimer Coalbrook hits very hard." */
+export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'>, phase: 1 | 2): string {
+  const ceo = rivalOf(v.chapter).ceo;
+  const p = v.day > VISIT.bossDay ? ceo.phases[2 - phase]! : ceo.phases[phase - 1]!;
+  return `Phase ${phase}: ${p.name}. ${ceo.name} ${p.hint}.`;
 }
 
 /** After an event: the next pick owed, else the day is done. */
@@ -621,7 +809,7 @@ export function chooseMystery(c: CompanyState, option: number): CompanyState {
       break;
     case 'rumour':
       log.xp = VISIT.rumourXp; v.cash += VISIT.rumourCash; log.cash = VISIT.rumourCash; log.levels = gainXp(v, VISIT.rumourXp);
-      note(v, GOSSIP[v.day % GOSSIP.length]!, true);
+      { const lines = [...visitRival(v).gossip, ...GOSSIP]; note(v, lines[v.day % lines.length]!, true); }
       break;
   }
   v.last = log;
@@ -676,9 +864,23 @@ export function reportOf(c: CompanyState, now: number): FieldReport {
     ...(voucher && counter ? { intelItem: counterText(counter).item } : {}),
     seniority: seniorityLevel(days), seniorityUp: seniorityLevel(days) > seniorityLevel(rec?.days ?? 0),
     best: reached > (dept?.best[String(v.chapter)] ?? 0),
-    ...(v.tally.bosses > 0 && v.chapter >= (dept?.chapters ?? 1) && v.chapter < VISIT.chapters ? { opened: v.chapter + 1 } : {}),
+    ...(v.tally.bosses > 0 && v.chapter >= (dept?.chapters ?? 1) && v.chapter < CHAPTERS ? { opened: v.chapter + 1 } : {}),
     ...(v.race ? { raceWon: v.tally.bosses > 0 } : {}),
+    ...starsOf(v, dept, reached),
+    ...(v.tally.nemesis ? { nemesis: true } : {}),
   };
+}
+/** The dossier stars a visit holds, the new ones and the Intel they pay (docs/58 §3.2: each pays once). */
+function starsOf(v: SiteVisitState, dept: SiteVisitDept | null, reached: number): Pick<FieldReport, 'stars' | 'newStars' | 'intelPoints'> {
+  const owned = v.owned;
+  const actives = Object.keys(owned).filter(id => visitCard(id)?.active);
+  const depts: Record<string, number> = {};
+  for (const id of actives) { const d = visitCard(id)?.dept; if (d) depts[d] = (depts[d] ?? 0) + 1; }
+  const mask = starMask(starsEarned(v.chapter, { bossBeaten: v.tally.bosses > 0, day: reached, redTapeSpent: v.tally.redTape ?? 0, owned, actives, depts, cash: v.cash, cls: v.agent.cls,
+    hpPct: maxHpOf(v) > 0 ? 100 * v.hp / maxHpOf(v) : 0 }));
+  const had = dept?.stars?.[String(v.chapter)] ?? 0;
+  const fresh = mask & ~had;
+  return mask ? { stars: mask, ...(fresh ? { newStars: fresh } : {}), intelPoints: STAR_INTEL * starCount(fresh) } : {};
 }
 /** File the Field Report: pay it into the company, record the visit and close it. The next visit is never started for you. */
 export function fileReport(c: CompanyState, now: number): CompanyState {
@@ -699,6 +901,9 @@ export function fileReport(c: CompanyState, now: number): CompanyState {
     best: { ...dept.best, [String(v.chapter)]: Math.max(dept.best[String(v.chapter)] ?? 0, r.day) },
     agents: { ...dept.agents, [v.agent.card]: { days: rec.days + Math.max(0, (v.ended?.day ?? 0)), best: Math.max(rec.best, r.day) } },
     last: r,
+    ...(r.stars ? { stars: { ...dept.stars, [String(v.chapter)]: (dept.stars?.[String(v.chapter)] ?? 0) | r.stars } } : {}),
+    ...(r.intelPoints ? { intelPoints: (dept.intelPoints ?? 0) + r.intelPoints } : {}),
+    ...(r.nemesis && c.nemesis ? { nemesisSeen: { ...dept.nemesisSeen, [String(v.chapter)]: c.nemesis.met } } : {}),
   };
   const { siteVisit: _done, ...rest } = next;
   return { ...rest, siteVisits: out };
@@ -786,12 +991,39 @@ function repairOwned(raw: unknown): Record<string, number> {
   for (const [id, n] of Object.entries(raw)) { const card = visitCard(id); const k = int(n, 1, 99, 0); if (card && k >= 1) out[id] = Math.min(card.active ? SKILL_MAX_LEVEL : card.max, k); }
   return out;
 }
+const SPECIALS = new Set<string>([...Object.values(MONSTERS).map(m => m.special), ...Object.values(CLASSES).map(k => k.special)]);
+const STATUS_KEYS: readonly StatusId[] = ['burn', 'poison', 'bleed'];
+const str = (x: unknown, max = 80) => (typeof x === 'string' && x.length > 0 ? x.slice(0, max) : undefined);
 function repairFoe(raw: unknown): FoeSpec | null {
   if (!isObj(raw) || typeof raw.type !== 'string' || !(raw.type in MONSTERS)) return null;
   const scale = num(raw.scale, 0, 1e12), hp = num(raw.hp, 0, 100), hit = num(raw.hit, 0, 100);
   if (scale === null || hp === null || hit === null) return null;
   const role = (['foe', 'elite', 'lord', 'aide'] as const).find(r => r === raw.role) ?? 'foe';
-  return { type: raw.type as MonsterId, scale, hp, hit, role, ...(raw.boss === true ? { boss: true } : {}), ...((THEME_IDS as readonly unknown[]).includes(raw.lord) ? { lord: raw.lord as ThemeId } : {}) };
+  const out: FoeSpec = { type: raw.type as MonsterId, scale, hp, hit, role, ...(raw.boss === true ? { boss: true } : {}), ...((THEME_IDS as readonly unknown[]).includes(raw.lord) ? { lord: raw.lord as ThemeId } : {}) };
+  // v2 fields: each optional; a bad one is dropped (the fight still replays, as the stat block it is).
+  const name = str(raw.name), trait = str(raw.trait), look = str(raw.look);
+  if (name) out.name = name;
+  if (typeof raw.special === 'string' && SPECIALS.has(raw.special)) out.special = raw.special;
+  if (trait) out.trait = trait;
+  if (typeof raw.art === 'string' && raw.art in MONSTERS) out.art = raw.art as MonsterId;
+  if ((CLASS_IDS as readonly unknown[]).includes(raw.cls)) out.cls = raw.cls as ClassId;
+  if (look) out.look = look;
+  const hpPct = num(raw.hpPct, 0, 100), share = num(raw.share, 0.01, 1), under = num(raw.under, 0, 0.99), hoard = num(raw.hoard, 0, 100);
+  if (hpPct !== null) out.hpPct = hpPct;
+  if (share !== null && under !== null) { out.share = share; out.under = under; }
+  if (hoard !== null) out.hoard = hoard;
+  return out;
+}
+function repairFight(raw: unknown): Fight | undefined {
+  if (!isObj(raw) || !Array.isArray(raw.foes) || !isObj(raw.hero)) return undefined;
+  const foes = raw.foes.map(repairFoe);
+  const h = raw.hero;
+  if (!foes.length || foes.length > 5 || !foes.every(Boolean) || num(h.hp, 0, 1e12) === null) return undefined;
+  const statuses = Array.isArray(h.statuses) ? STATUS_KEYS.filter(k => (h.statuses as unknown[]).includes(k)) : [];
+  const out: Fight = { foes: foes as FoeSpec[], hero: { hp: h.hp as number, level: int(h.level, 1, 999, 1), owned: repairOwned(h.owned), revive: h.revive === true, ...(num(h.xp, 0, 1e9) !== null ? { xp: h.xp as number } : {}), ...(statuses.length ? { statuses } : {}) }, won: raw.won === true };
+  if (RULE_IDS.includes(raw.rule as RuleId)) out.rule = raw.rule as RuleId;
+  const phase = int(raw.phase, 2, 3, 0); if (phase) out.phase = phase;
+  return out;
 }
 function repairLog(raw: unknown, day: number): DayLog | undefined {
   if (!isObj(raw) || int(raw.day, 1, VISIT.maxDay, 0) !== day || !KINDS.includes(raw.kind as DayKind)) return undefined;
@@ -805,13 +1037,13 @@ function repairLog(raw: unknown, day: number): DayLog | undefined {
     const m = raw.mystery;
     out.mystery = { id: m.id as MysteryId, ...(num(m.choice, 0, 1) !== null ? { choice: m.choice as number } : {}), ...(typeof m.ok === 'boolean' ? { ok: m.ok } : {}), ...(isVisitCard(m.card) ? { card: m.card } : {}) };
   }
-  if (isObj(raw.fight) && Array.isArray(raw.fight.foes) && isObj(raw.fight.hero)) {
-    const foes = raw.fight.foes.map(repairFoe);
-    const h = raw.fight.hero;
-    if (foes.length && foes.length <= 5 && foes.every(Boolean) && num(h.hp, 0, 1e12) !== null) {
-      out.fight = { foes: foes as FoeSpec[], hero: { hp: h.hp as number, level: int(h.level, 1, 999, 1), owned: repairOwned(h.owned), revive: h.revive === true, ...(num(h.xp, 0, 1e9) !== null ? { xp: h.xp as number } : {}) }, won: raw.fight.won === true };
-    }
+  const fight = repairFight(raw.fight);
+  if (fight) {
+    out.fight = fight;
+    const phases = Array.isArray(raw.phases) ? raw.phases.slice(0, 2).map(repairFight) : [];
+    if (phases.length && phases.every(Boolean)) out.phases = phases as Fight[];
   }
+  { const n = num(raw.charged, 0, 1e9); if (n !== null) out.charged = n; }
   return out;
 }
 /** Save repair for the visit in progress: anything the visit can't go on from means no visit (absent). */
@@ -831,8 +1063,10 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
     picks: Array.isArray(raw.picks) ? raw.picks.filter((p): p is PickSource => PICK_SOURCES.includes(p as PickSource)).slice(0, 20) : [],
     offerN: int(raw.offerN, 0, 1000),
     notes: Array.isArray(raw.notes) ? raw.notes.filter((n): n is VisitNote => isObj(n) && typeof n.s === 'string' && num(n.d, 1, VISIT.maxDay) !== null).slice(-6).map(n => ({ d: n.d, s: n.s.slice(0, 200), ...(n.post === true ? { post: true } : {}) })) : [],
-    tally: { fights: int(t.fights, 0, 1e6), kills: int(t.kills, 0, 1e7), elites: int(t.elites, 0, 1e6), fixedElites: int(t.fixedElites, 0, 1e6), bosses: int(t.bosses, 0, 1e6), picks: int(t.picks, 0, 1e6), re: num(t.re, 0, 1e6) ?? 0, ambushes: int(t.ambushes, 0, 1e6) },
+    tally: { fights: int(t.fights, 0, 1e6), kills: int(t.kills, 0, 1e7), elites: int(t.elites, 0, 1e6), fixedElites: int(t.fixedElites, 0, 1e6), bosses: int(t.bosses, 0, 1e6), picks: int(t.picks, 0, 1e6), re: num(t.re, 0, 1e6) ?? 0, ambushes: int(t.ambushes, 0, 1e6),
+      ...(int(t.redTape, 0, 1e6) ? { redTape: int(t.redTape, 0, 1e6) } : {}), ...(t.nemesis === 1 ? { nemesis: 1 } : {}) },
   };
+  if (raw.nemesis === true) v.nemesis = true;
   const max = maxHpOf(v);
   v.hp = Math.min(max, int(raw.hp, 0, 1e12, max));
   if (raw.race === true) v.race = true;
@@ -869,6 +1103,17 @@ export function repairSiteVisits(raw: unknown): SiteVisitDept | undefined {
     vouchers, nextAt: vouchers >= VOUCHERS.hold ? null : nextAt, started: int(raw.started, 0, 1e9), filed: int(raw.filed, 0, 1e9),
     chapters: int(raw.chapters, 1, VISIT.chapters, 1), best, agents, intel: int(raw.intel, 0, 1e9),
   };
+  // v2 (docs/58 §16): optional, repaired; absent stays absent.
+  const perChapter = (o: unknown, hi: number): Record<string, number> | undefined => {
+    if (!isObj(o)) return undefined;
+    const m: Record<string, number> = {};
+    for (const [k, n] of Object.entries(o)) { const ch = Number(k) <= VISIT.chapters ? int(Number(k), 1, VISIT.chapters, 0) : 0; const x = int(n, 1, hi, 0); if (ch && x) m[String(ch)] = x; }
+    return Object.keys(m).length ? m : undefined;
+  };
+  const stars = perChapter(raw.stars, 7), seen = perChapter(raw.nemesisSeen, 100_000), ip = int(raw.intelPoints, 0, 1e9);
+  if (stars) out.stars = stars;
+  if (seen) out.nemesisSeen = seen;
+  if (ip) out.intelPoints = ip;
   if (isObj(raw.last) && isObj(raw.last.agent) && typeof raw.last.agent.name === 'string' && (CLASS_IDS as readonly unknown[]).includes(raw.last.agent.cls)) out.last = raw.last as unknown as FieldReport;
   return out;
 }

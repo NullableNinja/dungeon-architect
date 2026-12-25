@@ -8,6 +8,8 @@ import type { ClassId, MonsterId, SkillId, Stats } from './types';
 export const VISIT = {
   /** The schedule: 30 business days, elites on 10 and 20, the rival's Lord on 30, the Break Room the day before it. */
   days: 30, elites: [10, 20] as readonly number[], bossDay: 30, restBefore: 29,
+  /** docs/58 [C11]: day 15 is always Lost Property, "the leaked memo". */
+  memoDay: 15,
   /** Overtime is endless; this guard only keeps a save from describing an unbounded number. */
   maxDay: 999,
   /** Heroes are built like a solo raiding hero at Dungeon 1 (heroes.ts: heroBase × heroHpMult × sizeMult[1]); +7% a level. */
@@ -47,8 +49,10 @@ export const VISIT = {
   reCap: 1.25,
   /** Souls: this share of the frontier's hourly soul rate per foe beaten (about one raid's souls a visit). */
   soulsPerFoe: 0.15,
-  /** Chapters: the six theme dungeons in order; the next opens when this one's Lord falls. */
-  chapters: 6,
+  /** Chapters: v2's eight rival firms in order (docs/58 §3, siteVisitRivals.ts); the next opens when this one's CEO falls. */
+  chapters: 8,
+  /** v2: a Nemesis member's share of an elite fight's stat budget (three of them on day 20), and Infernal Holdings' delegated CEO aides. */
+  nemesisHp: 1.0, nemesisHit: 0.7, delegateAide: 0.3,
 } as const;
 
 /** Travel Vouchers (doc 54 §7.2, the Board Meeting pattern): one every 8 h, hold 3; the clock stops while the tray is full. */

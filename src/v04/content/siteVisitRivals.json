@@ -1,0 +1,939 @@
+{
+ "schemaVersion": 1,
+ "_note": "Competitor Analysis v2 (docs/58 §3, §8). Every name and line is a functional DRAFT for the narrative owner (docs/10, docs/55). Rules live in src/v04/engine/siteVisitRivals.ts; this file is copy, art stand-ins and small numbers only. Premises are biome ids; a premises whose art is not built yet falls back (fallback) and the rule does not change.",
+ "rivals": [
+  {
+   "id": "brimstone",
+   "chapter": 1,
+   "name": "Brimstone Solutions",
+   "short": "Brimstone",
+   "trade": "Facilities management",
+   "line": "Facilities management. Everything is out of order, on purpose.",
+   "personality": "Penny-pinching",
+   "accent": "#D8401C",
+   "premises": [
+    "basement",
+    "parking"
+   ],
+   "signs": [
+    "Reception",
+    "Facilities",
+    "Boiler Room",
+    "Lost and Found",
+    "Caretaker",
+    "Level B13",
+    "Pay and Display",
+    "Ticket Office"
+   ],
+   "tune": {
+    "boss": {
+     "hp": 4.6,
+     "hit": 1.3
+    }
+   },
+   "ceo": {
+    "name": "Mortimer Coalbrook",
+    "title": "CEO",
+    "art": "archdemon_vp",
+    "stats": "hydra_board_member",
+    "quote": "Who approved this visit? Find out, then fire them.",
+    "exit": "Who approved this visit? Find out, then fire them. Then fire the lights.",
+    "phases": [
+     {
+      "name": "Cost Control",
+      "special": "regrow",
+      "hint": "patches himself up on the cheap"
+     },
+     {
+      "name": "Redundancy Round",
+      "special": "rage",
+      "hint": "hits very hard"
+     }
+    ],
+    "rule": {
+     "id": "lights_off",
+     "name": "Lights off",
+     "text": "No critical hits for you in phase 1."
+    },
+    "aide": "goblin_grunt"
+   },
+   "elites": [
+    {
+     "day": 10,
+     "name": "Head Caretaker",
+     "type": "ogre_bouncer",
+     "trait": "Locked Up",
+     "special": "shield_self",
+     "traitText": "braces behind a shield"
+    },
+    {
+     "day": 20,
+     "name": "Chief Clamper",
+     "type": "brimstone_golem_doorman",
+     "trait": "Clamped",
+     "special": "stun_attacker",
+     "traitText": "may stun whoever hits it"
+    }
+   ],
+   "events": [
+    "BR1",
+    "BR2",
+    "BR3",
+    "BR4",
+    "BR5"
+   ],
+   "eventNames": [
+    "Out of Order",
+    "Budget Cuts",
+    "Pay and Display",
+    "The Boiler Inspection",
+    "Lost Car Keys"
+   ],
+   "story": {
+    "briefing": "Brimstone runs four dungeons on the budget of one. Find out how.",
+    "memo": "Memo: all lightbulbs are now decorative.",
+    "finding": "Their savings are real. So are the cave-ins."
+   },
+   "gossip": [
+    "Brimstone's CEO keeps the thermostat locked in a safe.",
+    "Word is Brimstone bills its own staff for the lifts."
+   ],
+   "star": {
+    "id": "no_red_tape",
+    "text": "Beat the CEO without spending Red Tape"
+   },
+   "pin": {
+    "x": 8,
+    "y": 96
+   }
+  },
+  {
+   "id": "undertow",
+   "chapter": 2,
+   "name": "Undertow Logistics",
+   "short": "Undertow",
+   "trade": "Pipes and post",
+   "line": "Pipes and post. Everything flows downhill, and so does blame.",
+   "personality": "Efficient and overworked",
+   "accent": "#23968B",
+   "premises": [
+    "sewer",
+    "postal"
+   ],
+   "signs": [
+    "Loading Dock",
+    "Pump House",
+    "Sluice Control",
+    "Overflow",
+    "Sorting Hall",
+    "Dead Letters",
+    "Dispatch",
+    "Returns"
+   ],
+   "tune": {
+    "enemyHp": 1.05,
+    "enemyHit": 1.488,
+    "boss": {
+     "hp": 7.6,
+     "hit": 1.6
+    }
+   },
+   "ceo": {
+    "name": "Delphine Draynwater",
+    "title": "Managing Director",
+    "art": "kraken_logistics_chief",
+    "stats": "kraken_logistics_chief",
+    "quote": "Sign here. And here. And here.",
+    "exit": "Sign here. And here. And... you've signed for your own defeat. Oh. Mine.",
+    "phases": [
+     {
+      "name": "Express",
+      "special": "double_strike",
+      "hint": "strikes twice"
+     },
+     {
+      "name": "Backflow",
+      "special": "poison",
+      "hint": "poisons as she hits"
+     }
+    ],
+    "rule": {
+     "id": "aide_returns",
+     "name": "Return to sender",
+     "text": "Her aide comes back once, for phase 2."
+    },
+    "aide": "slime_intern"
+   },
+   "elites": [
+    {
+     "day": 10,
+     "name": "Night Courier",
+     "type": "hellhound_courier",
+     "trait": "Double delivery",
+     "special": "double_strike",
+     "traitText": "strikes twice"
+    },
+    {
+     "day": 20,
+     "name": "Sorting Supervisor",
+     "type": "gargoyle_night_guard",
+     "trait": "Return to sender",
+     "special": "counter",
+     "traitText": "hits back when hit"
+    }
+   ],
+   "events": [
+    "UN1",
+    "UN2",
+    "UN3",
+    "UN4",
+    "UN5"
+   ],
+   "eventNames": [
+    "Wrong Delivery",
+    "Signed For",
+    "The Sluice Gate",
+    "Next-Day Delivery",
+    "The Dead Letter Office"
+   ],
+   "story": {
+    "briefing": "Undertow delivers anything anywhere. Ask them where our parcels went.",
+    "memo": "Memo: blame is to be routed via the sluice.",
+    "finding": "Their post arrives. Recommend: do not tell our post room."
+   },
+   "gossip": [
+    "Undertow misdelivers one parcel in three, on purpose, for morale.",
+    "Apparently Undertow's sorting hall has its own weather."
+   ],
+   "star": {
+    "id": "evolved",
+    "text": "Beat the CEO with an evolved skill in the build"
+   },
+   "pin": {
+    "x": 258,
+    "y": 236
+   }
+  },
+  {
+   "id": "ossuary",
+   "chapter": 3,
+   "name": "Ossuary & Quill LLP",
+   "short": "Ossuary & Quill",
+   "trade": "Records and litigation",
+   "line": "Records and litigation. They will see you in court, and in the crypt.",
+   "personality": "Pedantic and litigious",
+   "accent": "#7B4799",
+   "premises": [
+    "crypt",
+    "legal"
+   ],
+   "signs": [
+    "Records",
+    "The Annex",
+    "Archive B",
+    "Discovery",
+    "Chambers",
+    "The Bar",
+    "Billing",
+    "Exhibits"
+   ],
+   "tune": {
+    "elite": {
+     "hp": 2.6,
+     "hit": 1.15
+    },
+    "boss": {
+     "hp": 7.8,
+     "hit": 1.75
+    }
+   },
+   "ceo": {
+    "name": "Sir Ambrose Quillbone KC",
+    "title": "Senior Partner",
+    "art": "lich_accountant",
+    "stats": "fallen_angel_chaplain",
+    "quote": "Objection. To you, generally.",
+    "exit": "Objection overruled. By you. Unprecedented. I shall cite it.",
+    "phases": [
+     {
+      "name": "Objection",
+      "special": "counter",
+      "hint": "hits back when hit"
+     },
+     {
+      "name": "Precedent",
+      "special": "raise",
+      "hint": "raises his aide"
+     }
+    ],
+    "rule": {
+     "id": "objection",
+     "name": "Objection sustained",
+     "text": "Your skills deal 20% less in the boardroom."
+    },
+    "aide": "skeleton_clerk"
+   },
+   "elites": [
+    {
+     "day": 10,
+     "name": "The Notary",
+     "type": "mummy_records_clerk",
+     "trait": "Witnessed",
+     "special": "heal_ally",
+     "traitText": "heals its aide"
+    },
+    {
+     "day": 20,
+     "name": "Junior Partner",
+     "type": "wraith_auditor",
+     "trait": "Billable",
+     "special": "drain",
+     "traitText": "heals from every hit"
+    }
+   ],
+   "events": [
+    "OQ1",
+    "OQ2",
+    "OQ3",
+    "OQ4",
+    "OQ5"
+   ],
+   "eventNames": [
+    "Cease and Desist",
+    "The Fine Print",
+    "Discovery",
+    "The Records Room",
+    "Billable Hours"
+   ],
+   "story": {
+    "briefing": "Ossuary & Quill sued us twice last quarter. Bring a pen.",
+    "memo": "Memo: visitors may be billed in six-minute increments.",
+    "finding": "Every room has a lawyer. Several rooms are lawyers."
+   },
+   "gossip": [
+    "Ossuary & Quill bill the coffee machine for its own time.",
+    "Their founding partner has been dead since 1650 and still bills."
+   ],
+   "star": {
+    "id": "paperwork_pair",
+    "text": "Beat the CEO with two Paperwork skills"
+   },
+   "pin": {
+    "x": 258,
+    "y": 40
+   }
+  },
+  {
+   "id": "gildmaw",
+   "chapter": 4,
+   "name": "Gildmaw Capital",
+   "short": "Gildmaw",
+   "trade": "A vault and a members' club",
+   "line": "A vault downstairs, a tasting menu upstairs, a fee for both.",
+   "personality": "Greedy and opulent",
+   "accent": "#EAAA25",
+   "premises": [
+    "vault",
+    "kitchen"
+   ],
+   "signs": [
+    "The Vault",
+    "Private Wealth",
+    "Safe Deposit",
+    "Teller",
+    "The Pass",
+    "Tasting Room",
+    "Members' Bar",
+    "Cloakroom"
+   ],
+   "tune": {
+    "boss": {
+     "hp": 9.6,
+     "hit": 2.0
+    }
+   },
+   "ceo": {
+    "name": "Lady Aurelia Gildmaw",
+    "title": "Chair",
+    "art": "dragon_cfo",
+    "stats": "dragon_cfo",
+    "quote": "Put it on my tab. I don't have a tab. I have a bank.",
+    "exit": "Put it on my tab. I don't have a tab. I have a bank.",
+    "phases": [
+     {
+      "name": "Hoard",
+      "special": "hoard",
+      "hint": "hits harder for every coin she sits on"
+     },
+     {
+      "name": "Margin Call",
+      "special": "drain",
+      "hint": "heals from every hit"
+     }
+    ],
+    "rule": {
+     "id": "margin_call",
+     "name": "Service charge",
+     "text": "Every hit you take costs 5 petty cash."
+    },
+    "aide": "mimic_accountant"
+   },
+   "elites": [
+    {
+     "day": 10,
+     "name": "The Sommelier",
+     "type": "succubus_sales_rep",
+     "trait": "Pairing",
+     "special": "charm",
+     "traitText": "charms you into wasting a turn"
+    },
+    {
+     "day": 20,
+     "name": "Head of Private Wealth",
+     "type": "lich_accountant",
+     "trait": "Compound",
+     "special": "regrow",
+     "traitText": "regrows every turn"
+    }
+   ],
+   "events": [
+    "GC1",
+    "GC2",
+    "GC3",
+    "GC4",
+    "GC5"
+   ],
+   "eventNames": [
+    "The Tasting Menu",
+    "Compound Interest",
+    "The Vault Tour",
+    "The Dress Code",
+    "Members Only"
+   ],
+   "story": {
+    "briefing": "Gildmaw has a vault under a restaurant. Order the soup; check the vault.",
+    "memo": "Memo: the soup is now a financial product.",
+    "finding": "Starters from 400 gold. Mains are a mortgage."
+   },
+   "gossip": [
+    "Gildmaw charges a fee to read its fee schedule.",
+    "The Chair's dragon is on the board. Literally sitting on it."
+   ],
+   "star": {
+    "id": "rich",
+    "text": "Beat the CEO holding 100 petty cash"
+   },
+   "pin": {
+    "x": 8,
+    "y": 236
+   }
+  },
+  {
+   "id": "slagworks",
+   "chapter": 5,
+   "name": "Slagworks Industries",
+   "short": "Slagworks",
+   "trade": "Hardware and IT",
+   "line": "Hardware and IT. Move fast and melt things.",
+   "personality": "Move fast and melt things",
+   "accent": "#FF8A2A",
+   "premises": [
+    "foundry",
+    "servers"
+   ],
+   "signs": [
+    "The Floor",
+    "Smelting",
+    "Quality",
+    "Hotfix Bay",
+    "Server Pit",
+    "Helpdesk",
+    "Patch Room",
+    "Rollback"
+   ],
+   "tune": {
+    "enemyHp": 0.95,
+    "enemyHit": 1.628,
+    "boss": {
+     "hp": 6.8,
+     "hit": 1.6
+    }
+   },
+   "ceo": {
+    "name": "Ingot Vexhammer",
+    "title": "Founder and CTO",
+    "art": "chimera_liaison",
+    "stats": "chimera_liaison",
+    "quote": "Have you tried turning me off and on again? Don't.",
+    "exit": "Have you tried turning me off and on again? Don't.",
+    "phases": [
+     {
+      "name": "Hot Patch",
+      "special": "aoe_magic",
+      "hint": "scorches the whole room"
+     },
+     {
+      "name": "Rollback",
+      "special": "opening_crit",
+      "hint": "rolls back 10% and opens with a critical hit"
+     }
+    ],
+    "rule": {
+     "id": "rollback",
+     "name": "Patch Tuesday",
+     "text": "Your first active skill sits out phase 1."
+    },
+    "aide": "gremlin_it"
+   },
+   "elites": [
+    {
+     "day": 10,
+     "name": "Senior Engineer",
+     "type": "gremlin_it",
+     "trait": "Hotfix",
+     "special": "opening_crit",
+     "traitText": "opens with a critical hit"
+    },
+    {
+     "day": 20,
+     "name": "Foundry Foreman",
+     "type": "minotaur_middle_manager",
+     "trait": "Crunch",
+     "special": "rage",
+     "traitText": "hits very hard"
+    }
+   ],
+   "events": [
+    "SW1",
+    "SW2",
+    "SW3",
+    "SW4",
+    "SW5"
+   ],
+   "eventNames": [
+    "Have You Tried Turning It Off?",
+    "Forge a Copy",
+    "The Helpdesk Ticket",
+    "Molten Overtime",
+    "The Firmware Update"
+   ],
+   "story": {
+    "briefing": "Slagworks ships updates daily. Find out what they break.",
+    "memo": "Memo: rollback is not an option, it is a lifestyle.",
+    "finding": "Their servers run hot. Their staff run hotter."
+   },
+   "gossip": [
+    "Slagworks pushes to production from the canteen.",
+    "Their uptime is 99.9%, measured by the person who broke it."
+   ],
+   "star": {
+    "id": "four_actives",
+    "text": "Beat the CEO with four active skills"
+   },
+   "pin": {
+    "x": 8,
+    "y": 420
+   }
+  },
+  {
+   "id": "spire",
+   "chapter": 6,
+   "name": "Spire Strategy Group",
+   "short": "Spire",
+   "trade": "Consultants",
+   "line": "Consultants. They will reframe your defeat as a learning.",
+   "personality": "Jargon",
+   "accent": "#5FB8E8",
+   "premises": [
+    "tower",
+    "marketing"
+   ],
+   "signs": [
+    "Strategy",
+    "Workshop B",
+    "The Roof",
+    "Frameworks",
+    "Brand Pit",
+    "Vision Room",
+    "Synergy",
+    "Offsite"
+   ],
+   "tune": {
+    "ambush": {
+     "hp": 2.4,
+     "hit": 1.2
+    },
+    "boss": {
+     "hp": 6.3,
+     "hit": 1.5
+    }
+   },
+   "ceo": {
+    "name": "Prudence Highclere",
+    "title": "Managing Partner",
+    "art": "djinn_concierge",
+    "stats": "djinn_concierge",
+    "quote": "Let's take this offline. Permanently.",
+    "exit": "Let's take this offline. Permanently. In a framework.",
+    "phases": [
+     {
+      "name": "Reframe",
+      "special": "weaken",
+      "hint": "lowers your attack"
+     },
+     {
+      "name": "Paradigm Shift",
+      "special": "gaze",
+      "hint": "freezes you with a look"
+     }
+    ],
+    "rule": {
+     "id": "no_departments",
+     "name": "Restructure",
+     "text": "Your department bonuses do not count in the boardroom."
+    },
+    "aide": "wisp_consultant"
+   },
+   "elites": [
+    {
+     "day": 10,
+     "name": "Associate Consultant",
+     "type": "wisp_consultant",
+     "trait": "Reframe",
+     "special": "weaken",
+     "traitText": "lowers your attack"
+    },
+    {
+     "day": 20,
+     "name": "Brand Director",
+     "type": "djinn_concierge",
+     "trait": "Rebrand",
+     "special": "cleanse",
+     "traitText": "cleanses and heals its side"
+    }
+   ],
+   "events": [
+    "SS1",
+    "SS2",
+    "SS3",
+    "SS4",
+    "SS5"
+   ],
+   "eventNames": [
+    "The Synergy Workshop",
+    "The Rebrand",
+    "The Focus Group",
+    "Blue-Sky Thinking",
+    "The Framework"
+   ],
+   "story": {
+    "briefing": "Spire charges us for advice. Find out whether they take their own.",
+    "memo": "Memo: 'failure' is now 'pre-success'.",
+    "finding": "Four quadrants, no exit."
+   },
+   "gossip": [
+    "Spire's whiteboards are worth more than its furniture.",
+    "Spire once rebranded a fire as a 'heat-led opportunity'."
+   ],
+   "star": {
+    "id": "bard",
+    "text": "Beat the CEO with a Bard"
+   },
+   "pin": {
+    "x": 258,
+    "y": 420
+   }
+  },
+  {
+   "id": "pandemonium",
+   "chapter": 7,
+   "name": "Pandemonium People Services",
+   "short": "Pandemonium",
+   "trade": "Outsourced HR and support",
+   "line": "Outsourced HR and customer service. Your call is important.",
+   "personality": "Scripted",
+   "accent": "#9e2c10",
+   "premises": [
+    "callcentre",
+    "hr"
+   ],
+   "signs": [
+    "The Hold Line",
+    "Queue 7",
+    "Escalations",
+    "Surveys",
+    "Inhuman Resources",
+    "Disciplinaries",
+    "Onboarding",
+    "Exit Interviews"
+   ],
+   "tune": {
+    "dayGrowth": 1.054,
+    "elite": {
+     "hp": 2.2,
+     "hit": 1.1
+    }
+   },
+   "ceo": {
+    "name": "Hollis Waitwell",
+    "title": "Chief Customer Officer",
+    "art": "banshee_receptionist",
+    "stats": "archdemon_vp",
+    "quote": "Your call is important to us. Please hold.",
+    "exit": "Your call has been... ended. Thank you for calling.",
+    "phases": [
+     {
+      "name": "Please Hold",
+      "special": "scream",
+      "hint": "may stun you with a scream"
+     },
+     {
+      "name": "Escalation",
+      "special": "multi",
+      "hint": "strikes three times"
+     }
+    ],
+    "rule": {
+     "id": "please_hold",
+     "name": "On hold",
+     "text": "You are 15% slower in the boardroom."
+    },
+    "aide": "spider_hr"
+   },
+   "elites": [
+    {
+     "day": 10,
+     "name": "Team Leader, Inbound",
+     "type": "banshee_receptionist",
+     "trait": "Please hold",
+     "special": "scream",
+     "traitText": "may stun you with a scream"
+    },
+    {
+     "day": 20,
+     "name": "HR Business Partner",
+     "type": "spider_hr",
+     "trait": "Policy",
+     "special": "poison",
+     "traitText": "poisons as it hits"
+    }
+   ],
+   "events": [
+    "PP1",
+    "PP2",
+    "PP3",
+    "PP4",
+    "PP5"
+   ],
+   "eventNames": [
+    "Please Hold",
+    "The Satisfaction Survey",
+    "The Mandatory Module",
+    "The Disciplinary",
+    "Transferring You Now"
+   ],
+   "story": {
+    "briefing": "Pandemonium handles everyone's complaints. File one.",
+    "memo": "Memo: hold music to play during fights.",
+    "finding": "Average wait: six centuries. Recommend: no."
+   },
+   "gossip": [
+    "Pandemonium's hold music has a sequel.",
+    "Their satisfaction survey has a satisfaction survey."
+   ],
+   "star": {
+    "id": "healthy",
+    "text": "Beat the CEO with more than half your HP left"
+   },
+   "pin": {
+    "x": 120,
+    "y": 506,
+    "w": 150
+   }
+  },
+  {
+   "id": "holdings",
+   "chapter": 8,
+   "name": "Infernal Holdings",
+   "short": "Infernal Holdings",
+   "trade": "The parent group",
+   "line": "The parent group. Owns every rival on this map. Possibly you.",
+   "personality": "Smooth and all-knowing",
+   "accent": "#23304B",
+   "premises": [
+    "executive",
+    "executive"
+   ],
+   "signs": [
+    "The Executive Floor",
+    "Board Room",
+    "Golf Simulator",
+    "The Bonus Pool",
+    "Mailroom",
+    "The Nephew's Office",
+    "Minutes",
+    "The Corner Suite"
+   ],
+   "tune": {
+    "boss": {
+     "hp": 3.4,
+     "hit": 1.1
+    },
+    "elite": {
+     "hp": 2.0,
+     "hit": 1.0
+    }
+   },
+   "ceo": {
+    "name": "The Chairman",
+    "title": "Chairman",
+    "art": "hydra_board_member",
+    "stats": "hydra_board_member",
+    "quote": "We have an appointment. Nobody has an appointment.",
+    "exit": "You audited my whole portfolio. Impressive. You're hired. You were always hired.",
+    "phases": [
+     {
+      "name": "Delegation",
+      "special": "regrow",
+      "hint": "two past CEOs fight first as his aides"
+     },
+     {
+      "name": "Hostile Takeover",
+      "special": "rage",
+      "hint": "hits very hard"
+     }
+    ],
+    "rule": {
+     "id": "due_diligence",
+     "name": "Due diligence",
+     "text": "Your attack and magic are 10% lower in the boardroom."
+    },
+    "aide": "archdemon_vp",
+    "aides": [
+     "archdemon_vp",
+     "kraken_logistics_chief"
+    ]
+   },
+   "elites": [
+    {
+     "day": 10,
+     "name": "The Chairman's Nephew",
+     "type": "werewolf_night_lead",
+     "trait": "Entitled",
+     "special": "howl",
+     "traitText": "howls: its side hits harder"
+    },
+    {
+     "day": 20,
+     "name": "Company Secretary",
+     "type": "beholder_auditor",
+     "trait": "Minutes",
+     "special": "gaze",
+     "traitText": "freezes you with a look"
+    }
+   ],
+   "events": [
+    "IH1",
+    "IH2",
+    "IH3",
+    "IH4",
+    "IH5"
+   ],
+   "eventNames": [
+    "The Golf Simulator",
+    "The Bonus Pool",
+    "The Board Pack",
+    "The Nephew",
+    "The Synergy Review"
+   ],
+   "story": {
+    "briefing": "Infernal Holdings owns them all. We have an appointment. Nobody has an appointment.",
+    "memo": "Memo: the competition is a wholly owned subsidiary.",
+    "finding": "We are the competition. Please advise."
+   },
+   "gossip": [
+    "Infernal Holdings' org chart is a circle.",
+    "The Chairman's nephew has a corner office with no corners."
+   ],
+   "star": {
+    "id": "lean",
+    "text": "Beat the CEO with two active skills or fewer"
+   },
+   "pin": {
+    "x": 133,
+    "y": 330
+   }
+  }
+ ],
+ "ambush": [
+  {
+   "name": "The Auditor",
+   "type": "wraith_auditor",
+   "trait": "Sample check",
+   "special": "counter",
+   "traitText": "hits back when hit"
+  },
+  {
+   "name": "The Mystery Mimic",
+   "type": "mimic_accountant",
+   "trait": "Petty cash",
+   "special": "drain",
+   "traitText": "heals from every hit"
+  },
+  {
+   "name": "Health and Safety",
+   "type": "cultist_compliance_officer",
+   "trait": "Risk assessment",
+   "special": "aoe_magic",
+   "traitText": "hits everything in range"
+  },
+  {
+   "name": "The Recruiter",
+   "type": "succubus_sales_rep",
+   "trait": "Headhunted",
+   "special": "charm",
+   "traitText": "charms you into wasting a turn"
+  },
+  {
+   "name": "The Reorg",
+   "type": "plague_doctor",
+   "trait": "Restructure",
+   "special": "poison",
+   "traitText": "poisons as it hits"
+  },
+  {
+   "name": "The Night Shift",
+   "type": "werewolf_night_lead",
+   "trait": "Graveyard hours",
+   "special": "double_strike",
+   "traitText": "strikes twice"
+  }
+ ],
+ "nemesis": {
+  "kicker": "THE NEMESIS",
+  "quote": "Fancy meeting you here. We were never here.",
+  "traitText": "three of them, and they remember you"
+ },
+ "acting": {
+  "title": "Acting CEO",
+  "quote": "I am the Acting CEO. Acting very much.",
+  "statPct": 30
+ },
+ "biomes": {
+  "basement": "Basement",
+  "sewer": "Sewer",
+  "postal": "Postal sorting floor",
+  "crypt": "Crypt Annex",
+  "vault": "Vault",
+  "kitchen": "Hell's Kitchen",
+  "foundry": "Foundry",
+  "tower": "Tower",
+  "parking": "Level B13",
+  "legal": "Hall of Litigation",
+  "servers": "The Server Pits",
+  "marketing": "The Brand Pit",
+  "callcentre": "The Hold Line",
+  "hr": "Inhuman Resources",
+  "executive": "The Executive Floor"
+ }
+}

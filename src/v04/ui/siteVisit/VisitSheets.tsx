@@ -9,12 +9,11 @@ import {
   type Applicant, type FieldReport, type PickSource, type ShopItem, type SiteVisitDept, type SiteVisitState,
 } from '../../engine/siteVisit';
 import { PACE, visitCard } from '../../engine/siteVisitData';
-import { DEPT_NAME, FINDINGS, MYSTERY_TEXT, RIVAL, SOLO_KIT, cardEffect, cardFlavor, cardName } from '../../engine/siteVisitText';
+import { DEPT_NAME, MYSTERY_TEXT, SOLO_KIT, cardEffect, cardFlavor, cardName } from '../../engine/siteVisitText';
+import { STAR_INTEL, rivalOf, starCount } from '../../engine/siteVisitRivals';
 import { classText } from '../../engine/content';
-import { themeText } from '../../engine/content05';
 import { abbreviate } from '../../engine/format';
 import { nemesisIdentity } from '../../engine/nemesis';
-import { THEME_IDS } from '../../engine/types';
 import { UiIcon, uiKitUrl } from '../art';
 import { themeArtUrl } from '../art05';
 import { play } from '../sound';
@@ -40,21 +39,19 @@ export function Sheet({ label, children, data }: { label: string; children: Reac
 }
 
 // ---------------------------------------------------------------- the applicants (the department page)
-export function ApplicantsSheet({ company, dept, list, now, onStart, onClose, block, filed = false }: {
-  company: CompanyState; dept: SiteVisitDept | null; list: Applicant[]; now: number; onStart: (index: number, chapter: number) => void; onClose: () => void; block: string | null;
-  /** A report was just filed: say it is a good place to stop (Priya's rule 5; the next visit is never started for you). */
-  filed?: boolean;
+export function ApplicantsSheet({ company, dept, chapter, list, now, onStart, onClose, block }: {
+  company: CompanyState; dept: SiteVisitDept | null; chapter: number; list: Applicant[]; now: number; onStart: (index: number, chapter: number) => void; onClose: () => void; block: string | null;
 }) {
   const [pick, setPick] = useState(0);
-  const [chapter, setChapter] = useState(dept?.chapters ?? 1);
   const a = list[pick];
   const held = dept?.vouchers ?? 0;
   const wait = nextVoucherIn(company, now);
   const last = dept?.last;
+  const r = rivalOf(chapter);
   return <Sheet label="Competitor Analysis" data="applicants">
-    <h2>Competitor Analysis</h2>
-    {filed && last && <p className="sv-fine" role="status" data-stop-line>Report filed: {abbreviate(last.gold)} gold paid. A good place to stop{wait !== null ? `: the next Travel Voucher arrives in ${waitLabel(wait)}` : ''}.</p>}
-    <div className="sv-sheet-sub">Head Office wants a Site Visit at {RIVAL}. {VISIT.days} business days. Pick today&rsquo;s contractor.</div>
+    <div className="sv-kick"><span>Chapter {r.chapter} &middot; {r.name}</span></div>
+    <h2>Choose an agent</h2>
+    <div className="sv-sheet-sub">Head Office wants a Site Visit at {r.name}. {VISIT.days} business days. Pick today&rsquo;s contractor from your Case Files.</div>
     <div className="sv-applicants" role="group" aria-label="Applicants from your Case Files">
       {list.map((x, i) => <button key={x.card} type="button" className="sv-app-card" aria-pressed={i === pick} data-applicant={x.cls}
         aria-label={`${x.name}, ${classText(x.cls).name}: ${SOLO_KIT[x.cls]}${x.seniority ? `, seniority ${x.seniority}` : ''}`} onClick={() => { setPick(i); play('tap'); }}>
@@ -66,19 +63,15 @@ export function ApplicantsSheet({ company, dept, list, now, onStart, onClose, bl
     </div>
     {a && <div className="sv-sheet-sub" data-applicant-line>{a.copies > 0 ? `Downed by your crew ${a.copies === 1 ? 'once' : `${a.copies} times`}. No hard feelings. Mostly.` : 'A walk-in from the Exit Interview pile.'}
       {a.best > 0 ? ` Best day: ${a.best}.` : ''}{a.seniority < VISIT.seniorityMax ? ` Next seniority at ${nextSeniorityAt(a.seniority)} days (${a.days} so far).` : ''}</div>}
-    {(dept?.chapters ?? 1) > 1 && <div className="sv-chips" role="group" aria-label="Chapter">
-      {Array.from({ length: dept!.chapters }, (_, i) => i + 1).map(ch => <button key={ch} type="button" className="sv-chip" aria-pressed={ch === chapter} onClick={() => setChapter(ch)}>
-        {themeText(THEME_IDS[(ch - 1) % THEME_IDS.length]!).name}{dept?.best[String(ch)] ? ` · best ${dept.best[String(ch)]}` : ''}</button>)}
-    </div>}
     <div className="sv-tray" aria-label={`Travel Vouchers: ${held} of ${VOUCHERS.hold}`} role="img">
       {Array.from({ length: VOUCHERS.hold }, (_, i) => <i key={i} data-held={i < held || undefined} />)}
       <span>{held} Travel Voucher{held === 1 ? '' : 's'}{wait !== null ? ` · next in ${waitLabel(wait)}` : ' · tray full'}</span>
     </div>
-    <p className="sv-fine">Visits are free and unlimited. A voucher adds a Supply Crate and Nemesis intel from day 20, and a crate and an Exit Interview referral for the Lord. It is spent only when a visit earns them, and never expires.</p>
+    <p className="sv-fine">Visits are free and unlimited. A voucher adds a Supply Crate and Nemesis intel from day 20, and a crate and an Exit Interview referral for the CEO. It is spent only when a visit earns them, and never expires.</p>
     {last && <p className="sv-fine" data-last-report>Last report: {last.agent.name} reached day {last.day} and filed {abbreviate(last.gold)} gold.</p>}
     {block && <p className="sv-fine" role="status">{block}</p>}
     <div className="sv-row">
-      <button type="button" className="sv-btn" onClick={onClose}>Back to HQ</button>
+      <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>
       <button type="button" className="sv-btn" data-primary data-start-visit disabled={!!block || !a} onClick={() => onStart(pick, chapter)}>Start the visit</button>
     </div>
   </Sheet>;
@@ -89,7 +82,7 @@ const PICK_TITLE: Record<PickSource, (v: SiteVisitState) => [string, string]> = 
   start: () => ['Onboarding', 'Day 1 perk: pick a starting skill.'],
   level: v => [`Level up! Lv ${v.level}`, 'Pick one for the build. The same skill again levels it up.'],
   elite: () => ['Golden chest', 'The elite dropped its expense account.'],
-  boss: () => ['The Lord\u2019s desk', 'The Corner Office is yours to audit. Take one.'],
+  boss: () => ['The CEO\u2019s desk', 'The Corner Office is yours to audit. Take one.'],
   chest: () => ['Lost Property', 'Inside the chest: a training voucher.'],
   course: () => ['Training course', 'Procurement approved one course.'],
   suggestion: () => ['Suggestion accepted', 'Management offers a skill as a thank-you.'],
@@ -218,24 +211,31 @@ export function EventSheet({ v, auto, speed, reduced, onDone }: { v: SiteVisitSt
 // ---------------------------------------------------------------- the Field Report
 export function FieldReportSheet({ r, seed, onFile, filing }: { r: FieldReport; seed: string; onFile: () => void; filing: boolean }) {
   const stamp = uiKitUrl('stamp', r.home ? 'written_off' : 'approved');
+  const rival = rivalOf(r.chapter);
+  const fresh = starCount(r.newStars ?? 0);
   const rows: { icon: ReactNode; name: string; note?: string; value: string; data: string }[] = [
     { icon: <UiIcon name="gold" />, name: 'Expense claim (gold)', note: r.capped ? `${VISIT.reCap.toFixed(2)} raid pots of your frontier (the claim\u2019s cap; ${r.re.toFixed(2)} earned)` : `${r.re.toFixed(2)} raid pots of your frontier`, value: abbreviate(r.gold), data: 'gold' },
     { icon: <UiIcon name="soul" />, name: 'Souls', note: `${r.kills} of the rival\u2019s staff`, value: abbreviate(r.souls), data: 'souls' },
     ...(r.crates ? [{ icon: <UiIcon name="chest" />, name: 'Supply Crate', note: 'Travel Voucher', value: `x${r.crates}`, data: 'crates' }] : []),
     ...(r.referral ? [{ icon: <UiIcon name="card" />, name: 'Exit Interview referral', note: 'A free Tavern hire', value: 'x1', data: 'referral' }] : []),
     ...(r.intel ? [{ icon: <img src={themeArtUrl('seal_horn_ember') ?? ''} alt="" aria-hidden="true" />, name: `Intel on ${nemesisIdentity(seed).name}`, note: r.intelItem ? `Their next visit comes without ${r.intelItem}` : 'Filed: nothing up their sleeve yet', value: 'Filed', data: 'intel' }] : []),
+    ...(r.stars ? [{ icon: <span className="sv-stars" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} data-on={(r.stars! >> i) & 1 ? '' : undefined} />)}</span>, name: `Dossier stars: ${rival.short}`,
+      note: fresh ? `${fresh} new: ${STAR_INTEL} Intel each, once` : 'Already filed', value: `${starCount(r.stars)}/3`, data: 'stars' }] : []),
+    ...(r.intelPoints ? [{ icon: <span className="sv-ic-intel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="#5FB8E8" stroke="#23304B" strokeWidth="1.6" /><path d="M7 13h10M7 16h6" stroke="#23304B" strokeWidth="1.6" /></svg></span>,
+      name: 'Intel for the Intelligence Division', note: 'Never gold. It waits for the Division.', value: `+${r.intelPoints}`, data: 'intel-points' }] : []),
     { icon: <UiIcon name="card" />, name: `Seniority: ${r.agent.name}`, note: r.seniorityUp ? 'Seniority up: +3% to every stat on their next visit' : 'Days on the job count towards the next level', value: `${r.seniority}`, data: 'seniority' },
   ];
-  const finding = FINDINGS[(r.day + r.fights) % FINDINGS.length]!;
+  const finding = rival.story.finding;
   return <Sheet label="Field Report" data="report">
     {stamp && <img className="sv-stampbig" src={stamp} alt={r.home ? 'Written off' : 'Approved'} draggable={false} />}
     <h2>Field Report</h2>
-    <div className="sv-sheet-sub">{r.agent.name} {r.home ? `was sent home on day ${r.day}` : r.bosses ? `beat the Lord and reached day ${r.day}` : `clocked out after day ${r.day}`}{r.best ? ' (a personal best)' : ''}. Findings: {finding}</div>
+    <div className="sv-sheet-sub">{r.agent.name}, {r.day} business days at {rival.name}. {r.home ? `Sent home on day ${r.day}` : r.bosses ? `Beat the CEO and reached day ${r.day}` : `Clocked out after day ${r.day}`}{r.best ? ' (a personal best)' : ''}. Finding: {finding}</div>
     <ul className="sv-list">{rows.map(x => <li key={x.data} data-report={x.data}>{x.icon}<span>{x.name}{x.note && <small>{x.note}</small>}</span><span className="sv-v">{x.value}</span></li>)}</ul>
-    {r.opened && <p className="sv-fine" data-chapter-opened>New chapter open: {themeText(THEME_IDS[(r.opened - 1) % THEME_IDS.length]!).name}.</p>}
+    {r.opened && <p className="sv-fine" data-chapter-opened>New rival on the map: {rivalOf(r.opened).name}.</p>}
+    {r.nemesis && <p className="sv-fine" data-nemesis-line>{nemesisIdentity(seed).name} took day 20 at {rival.short}. They will not do that again until they next visit your dungeon.</p>}
     {r.raceWon !== undefined && <p className="sv-fine">{r.raceWon ? `${nemesisIdentity(seed).name} lost the race.` : `${nemesisIdentity(seed).name} won the race. They will mention it.`}</p>}
     {!r.voucher && (r.crates === 0) && <p className="sv-fine">Reach day 20 with a Travel Voucher for a crate and intel.</p>}
-    <div className="sv-row"><button type="button" className="sv-btn" data-primary data-file-report disabled={filing} onClick={onFile}>File the report</button></div>
+    <div className="sv-row"><button type="button" className="sv-btn" data-primary data-file-report disabled={filing} onClick={onFile}>File the report: back to the map</button></div>
   </Sheet>;
 }
 
