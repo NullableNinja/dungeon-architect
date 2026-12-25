@@ -1,12 +1,12 @@
 {
-  "version": "0.13.0",
-  "milestone": "New boards: eight shapes, the diorama and the road with the final boss at the end, Renovate the floor plan",
+  "version": "0.15.0",
+  "milestone": "The shell and Home as the Town, Competitor Analysis wave 1 (rivals, 91 events, prize games, playtest fixes), drag-and-drop Remodel",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "8a7946b2018231797586c2b3b8a98904715fa1c5",
-  "sourceTree": "852b9b9cf29671e22d68655079f96633d5ee468e",
-  "automatedTests": { "passed": 1777, "total": 1777, "skipped": 75, "phoneSmoke": "56/56" },
+  "sourceCommit": "9aad4bd1303713876730107e6af2503ad0fd7673",
+  "sourceTree": "f87ffbd4ca0dd4075073f635d25f61d30dd46a2c",
+  "automatedTests": { "passed": 1918, "total": 1918, "skipped": 76, "phoneSmoke": "69/69" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "470e08b"
+  "previousDeployment": "68428de"
 }

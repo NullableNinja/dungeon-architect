@@ -3094,6 +3094,203 @@ Each commit must include at least one new change marker. Include date/time with 
   - [a11y.e2e.mjs](tests/e2e/a11y.e2e.mjs): the 20 h room walk closes explainers before each tab as well as after. A new-Title card popping up between rooms blocked the HQ tap.
   - release.sh's phone smoke now runs with `--retries=1`. A test that fails twice still blocks the release, and Playwright reports a pass on retry as "flaky".
 - **Evidence:** the Big Call check passes after the fix. The phone a11y + tabs suite on the patched release copy: 24 passed, and the 20 h walk failed until the explainer change. The full gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-fix-001.md).
+<!-- change: 20261225-claude-shell-001 -->
+### 20261225-claude-shell-001 — shell build step 1: the component system (Package D §12 step 1)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, shell and Town owner). Worktree branch from claude/focused-ptolemy-0g8hln at 59770e7. Not pushed; version unchanged. Tommy approved the order shell + Town, then boards, then Competitor Analysis.
+- New `src/v04/ui/system/`: `system.css` (Package D's roles, six-step type scale, 4 pt grid, radii, lifts, targets and motion tokens on the theme09 palette, then press, Button, Switch, Segment, Badge, Meter, overlays, shell and the haptic stand-ins), `feel.ts` (the motion mode, the press painted on pointerdown, haptics with a visual stand-in on every device; vibration only inside the gesture window), `primitives.tsx` (Icon, Button with disabled-with-reason, Badge, Meter, Switch, Segment). Settings › Motion (Full or Reduced, defaulting to the OS) is saved with the settings; `juice/motion.ts prefersReducedMotion()` now reads it, so every older ceremony follows the choice.
+- Replace, not layer: the HQ directory, Everything index and dialog-title rules moved from `v10-nav.css` (85 → 49 selectors) into the system on its tokens. Two ratchets: `tests/v1-system-lint.test.ts` (system sheets use tokens only; older sheets may only shrink against `tests/fixtures/css-baseline.json`; no new old-style sheet) and `tests/v1-system-feel.test.tsx`.
+- Evidence: tsc 0; vitest 1696 passed, 75 skipped (baseline 1684); build; every art validator, the processor test and the bake check; e2e 54/54 (phone and small, local config on port 4791). [Work log](worklogs/claude/20261225-claude-shell-001.md).
+
+<!-- change: 20261225-claude-shell-002 -->
+### 20261225-claude-shell-002 — shell build step 2: the one overlay queue, the Sheet and the Toast (Package D §9)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent). Worktree branch; not pushed; version unchanged.
+- New `src/v04/ui/shell/overlay.ts`: one queue for sheets, popups, takeovers and toasts. One modal at a time; the player's sheet opens at once and a drill joins it (the Drawer stack shows only the top); the game's own surfaces wait and come in tier order (promotion takeover, the away sheet at 2.5, then the unlock memo and the shift report as popups), first come first served on a tie; toasts take turns, collapse repeats by key and wait under a popup or takeover. Back follows the queue: only a surface that is showing registers with doc 42's back stack.
+- The shared `Drawer` (33 call sites in 21 files) is now Package D's sheet: handle with drag-to-close, one 44 px ✕, title focus, the manila folder tab, the "‹ back" crumb when drilled, and it takes its turn in the queue; titles, roles and names are unchanged. Its old rules are deleted from v06.css, paper.css, theme09.css, a11y.css and v10-nav.css (selector baseline lowered: paper 874 → 862, theme09 682 → 670, v06 431 → 424, a11y 131 → 130, v10-nav 49 → 47).
+- `shell/Toast.tsx`: the toast and level-ups on the queue ("3 level-ups · …"), read once through the live region. V04App's Settings, promotion, away sheet, unlock memo and shift report take their turns; the memo's and the report's own sheets join their turn (`OverlayTurn`).
+- Evidence: tsc 0; vitest 1703 passed, 75 skipped (new tests/v1-overlay-queue.test.tsx); build; all validators; e2e 54/54. [Work log](worklogs/claude/20261225-claude-shell-002.md).
+
+<!-- change: 20261225-claude-shell-003 -->
+### 20261225-claude-shell-003 — shell build step 3: the HUD, the Menu, the wallet sheet and the five-slot bar; Home is the Town
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent). Worktree branch; not pushed; version unchanged.
+- **HUD (52 px, `shell/Hud.tsx`):** the rank pin in its review ring (opens Company), the two currencies that matter on the screen (gold and souls; bones in the Forge and the inventory; gems in the Treasury and the Tavern) as ticket stubs with a +, and the Menu (Settings, Employee Handbook, Everything A to Z, Clock out with its one-line meaning). Every + opens the wallet sheet: all four currencies with balances, then "earn here / spend here" for the chosen one (never a store). At 390 px the four currencies no longer overflow.
+- **Bar:** exactly five slots, Town · Dungeons · DEFEND · Crew · HQ (replaces Dungeons · Crew · DEFEND · Hire · HQ). Defend is the one raised tomato button (78 px; compact and unfilled on drill-ins, doc 51 M-c); content and docks keep 18 px above its raised top (`--dock-clear`). The dock keeps only Defend's one-tap fix.
+- **Rooms (`rooms.ts`):** `town` is the root and the default home (a save closed on a raid statement opens on Dungeons, where it is read). The Tavern (was Hire), Gear and Company are drill-ins with a 44 px title bar (‹ back to where they were opened from, the title, the Handbook "?"); tab roots keep a screen-reader h1 only. Back from a tab goes to the Town. Hiring is the Town's Tavern and stays one tap from Crew ("Hire monsters at the Tavern").
+- **Town (`town/`):** Package B's 13 buildings and the fenced Branch Offices lot in three districts on a paper street you drag (transform only, momentum, rubber band, snap), with arrow keys, roving focus, walk buttons that carry a red dot when something free is off-screen, the district chip and Town directory, and a ticket that names the building in the middle. Facades show live counts and bars from the real state; closed departments are lots that say when they open. One art table keyed by doc 59's ids; stand-in papercraft facades with existing stickers until the files land.
+- **Shrink:** `v10-nav.css` deleted; the old header, wallet-chip, tab-bar, room-header, Defend, dock and toast rules removed from v04, v05, v06, paper, theme09, v08, v09 and a11y sheets (136 rules touched). Tests and e2e tours follow the new bar (Settings via the Menu, a Town slot, the Tavern through the Town).
+- Evidence: tsc 0; build; all validators, processor test and bake check. vitest on a machine at load average 32–41 (other agents): 1700 passed, 4 failed, 75 skipped; the 4 were load-only (a "< 30 ms" timing test at 38 ms, an app mount over vitest's 5 s default now given the 30 s the other app tests use, a knock-on, and a storage-event test that passes alone). e2e 53/54, then the Big Call test now waits for the first render before closing the away sheet: 4/4 on repeat. The step-4 run re-checks the whole suite. [Work log](worklogs/claude/20261225-claude-shell-003.md).
+
+<!-- change: 20261225-claude-shell-004 -->
+### 20261225-claude-shell-004 — shell build step 4: Home is the Town, proved (tests, performance, both phone sizes)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent). Worktree branch; not pushed; version unchanged.
+- The Town: memoised facades (a walk re-renders only the facades whose focus changes), the unfold beat remembered per company (a building a clear opens unfolds the next time the street is walked), the kraft road, walkers on the sidewalk. Defend is compact on drill-ins and gives up its fill only where the drill-in has its own tomato primary (Gear, Company), so the Tavern keeps one tomato action. The bar's labels fit in full at 360 px.
+- Tests: `tests/v1-town.test.tsx` (street physics; the building table against doc 59's ids and 2× sizes; stand-ins that exist and no broken image while the files are missing; facades from the fresh, 8 h and all-open saves; roving focus, keys, ticket, directory), `tests/e2e/town.e2e.mjs` (drag moves the street by transform and opens nothing, keys, directory, Go in, Back to the same building, Crew → Tavern, a fresh company's lots), and the probe `tests/e2e/town-perf-probe.mjs`.
+- Performance (360 × 740, Chromium): moving the street costs what moving a bare div costs (0.36 vs 0.31 ms of style a frame, 0 layout; 3.8 vs 4.0 ms at 4× CPU); the full drag-and-fling probe at 4× CPU ran at a median 33–50 ms a frame against a 33 ms idle floor on the same page, with the machine at load average 25–43 from other agents. A quiet-machine or phone run is still owed.
+- Evidence: tsc 0; build; every art validator, the processor test and the bake check; e2e **58/58** (phone and small; the 54 tours plus 4 Town tests); the 18 px rule measured on every tab root and drill-in at both sizes (the smallest clearance above the raised Defend is 24 px: Crew's last control and the Town's ticket). vitest with 4 CPUs at load average 41: 1702 passed, 14 failed, 75 skipped (1791); every failing file passes when rerun alone except the untouched engine timing test ("< 30 ms" at 52 ms). [Work log](worklogs/claude/20261225-claude-shell-004.md).
+<!-- change: 20261225-claude-soak-001 -->
+### 20261225-claude-soak-001 — soak-test bots (engine and browser) and the first soak report
+- Date: 2026-12-25 UTC. Actor: Claude (QA automation sub-agent). The soak ran on 4c8f199; the commit is rebased onto 6a32b1c. New files only, plus four `soak*` scripts in package.json. Not pushed. No game code changed.
+- **Engine bot** `tools/soak/engineSoak.ts`:
+  - Entry `tests/soak/engineSoak.test.ts`, skipped unless `SOAK=1`; the launcher `tools/soak/engine.mjs` runs it in parallel shards.
+  - Seven policies (idle, casual, real, dedicated, buyall, random, chaos), from fresh `newPlayerCompany` seeds and from every golden save.
+  - Every action is wrapped like V04App's act.
+  - It checks invariants (currencies, the docs/44 gold guard, references, gear slots, caps, timers, monotonic progress, liveness, input mutation) and round-trips the save.
+  - Each finding gets a repro file in tools/soak/out/ (gitignored).
+- **Browser bot** `tests/soak/browserSoak.mjs`: Vite Preview on 4803, a 390×844 touch phone, Auto-continue at 4×, random-but-sensible taps, reloads mid-raid, offline and back. It records errors, stuck screens, overlay stacks, sideways scroll, save loss or shrink, heap growth and long tasks, with screenshots.
+- **Report** `tools/soak/report.mjs` writes docs/audits/soak/<date>-<sha>.md. Usage, and how to point the bots at another worktree or port: [tools/soak/README.md](tools/soak/README.md).
+- **Ran:**
+  - Engine: 41 min on 3 shards, 100 runs: 7 policies × 4 seeds × 60 days, plus 18 golden saves × 4 policies × 3 days. 1.25 M actions, 17,305 raids, 8,538 round trips; 24 runs hit the 200 s cap.
+  - Browser: 30 min, 8 episodes.
+  - [Report](docs/audits/soak/2026-12-25-4c8f199.md).
+- **Findings for the lead to assign** (each has a repro; A–D have a one-call pinned repro):
+  - **A (high)** `promoteMonster` (via Mergers) gives the kept monster a donor's active post although it is posted in a parked division: a double post, which reload repairs.
+  - **B (high)** Mergers consume a monster on the open Item Audit's crew; on reload the audit ends as fallen.
+  - **C (high)** `assignDirector` seats a Director that already holds a parked division's chair: two chairs.
+  - **D (medium)** Remodel keeps stances for posts that are gone.
+  - **E–G (low)** zero temp counts dropped on load; monster looks re-picked on the first reload for old stored tavern offers; the simulator's `spend()` refuses a new player's company while the Interim Supervisor is in place.
+  - **H (low)** gear art not yet cached fails to load offline.
+  - No crash, NaN, negative currency, gold-ceiling breach, progress regression, stuck screen, page error or save loss.
+  - The idle-only player stalls at D3 for 60 days; a design note for Tommy.
+  - A short smoke on 6a32b1c reproduced A, B and D–G. It also showed the v0.13 deferred reshape-on-load migration, which is by design and now logged as info.
+- **Evidence:** `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` on 6a32b1c+this: 1766 passed, 11 failed, 76 skipped. All 11 are timeouts or timing checks under a shared-machine load average of 25–45 from other agents, in v10-navigation, v1-a11y, v1-polish and v08-threat-advice. Each of those files passes alone: 21/21, 29/29, 27/27 and 17/17. The soak entry is skipped without `SOAK=1`. `npm run build` OK; `python3 scripts/check_ledger.py --staged` exit 0. [Work log](worklogs/claude/20261225-claude-soak-001.md).
+
+<!-- change: 20261225-claude-v0140-001 -->
+### 20261225-claude-v0140-001 — version 0.14.0: the shell and Home as the Town; the soak bot
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges:**
+  - the shell build (`20261225-claude-shell-001..004`, c074fd1; merge 0587420): the system, the overlay queue, the HUD/Menu/wallet, the five-slot bar and Home as the Town;
+  - the soak bots (`20261225-claude-soak-001`, 9e81e25).
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - V04App `readSettings`: carries both `board` (v0.12) and `motion` (Package D). The Settings sheet keeps both the Board fieldset and the Motion segment.
+  - The away sheet: shown by the shell's overlay queue, and still holds the V1-09 guidance turn, so explainers wait behind it.
+  - rooms.ts: both the Competitor Analysis row and the Town's Daily Briefing row.
+  - a11y.e2e: the shell's room list plus the v0.13 explainer close.
+  - v10-guidance: one timeout comment.
+- **CSS baseline** regenerated for board.css, siteVisit.css and v05.css, which predate the rule; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. The bar decision is in the same log.
+- **Evidence on v1-int:** tsc clean. Full vitest: 1805 passed, 4 failed. Of the four, v092-saves-safety and v1-polish pass alone with v1-system-lint at 61/63, and v1-system-lint passes 7/7 after the baseline. [Work log](worklogs/claude/20261225-claude-v0140-001.md).
+
+<!-- change: 20261225-claude-v0130-live-001 -->
+### 20261225-claude-v0130-live-001 — v0.13.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.13.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 68428de (bundle index-CArN54tv.js) after 60 s. Live phone smoke: 1 failed 55 passed 1 passed .
+<!-- change: 20261225-claude-ca-v2-p5-001 -->
+### 20261225-claude-ca-v2-p5-001 — Competitor Analysis v2, P5: the campaign of eight rivals
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Worktree reset to `v1-int` c8573dd (the v1 core loop on v0.11.2). Not pushed; version unchanged. Implements docs/58 §16 P5 with the lead's calls (C1, C2 kept; CEO phases mode-side; risk 2 checked; Nemesis on day 20 once a chapter).
+- **Rivals as data** (`src/v04/content/siteVisitRivals.json`, `siteVisitRivals.ts`): eight firms with premises by day half, leanings, two named elites with traits, a CEO in two phases with a boardroom rule, five signature event ids, story beats, three dossier stars and a map pin; six roaming ambush elites. Copy is draft.
+- **Engine**: chapters 1–8 are the rivals; C11 (day 15 Lost Property, the leaked memo); named elites on the v1 pick's stat budget; the CEO as two chained `simulateBattle` calls (HP and damage-over-time carried; `simulateBattle` unchanged); mode-side boardroom rules; Workplace Incidents left off in the boardroom (their side order is the main game's, so Audit would stun the CEO); the Nemesis takes day 20 once a chapter after a main-game visit; dossier stars pay 20 Intel once (never gold).
+- **Screen**: the department opens on the Competitor Map and the dossier sheet, then the applicants; elite, Nemesis and CEO intros, the phase card, the CEO's whole-HP bar, CEO DOWN; the Field Report with the rival's finding and the stars; the v2 prototype's palette (doc 51 anchors) and Nunito notes (C9); stand-ins in one table (`src/v04/ui/siteVisit/standIns.ts`).
+- **Numbers** (240 visits, Auto): chapter 1 beats the CEO 23.75% (band 15–35%), 0.13 / 0.23 / 0.37 RE a minute at 1× / 2× / 4× (raid 0.20 / 0.39 / 0.79). Per-rival numbers are interim; the full table is in the P6 entry.
+- **Evidence:** `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=2` 113 files / 1775 tests passed (75 skipped); `LONG_GUARDS=1 … v10-balance` 53 passed; `npm run build` OK; 11 `art-source/*/validate.py` PASS; `site-visit.e2e.mjs` 4 passed (local config, port 4795, includes a CEO phase change); the full phone smoke's other failure (`a11y` Big Call focus) also fails on the untouched base under repeats (a late away sheet vs the shared helper's 2 s wait). [Work log](worklogs/claude/20261225-claude-ca-v2-p5-001.md).
+- **Shared files touched:** `src/v04/ui/help/handbook.ts` (one sentence). **Open:** wide class spread on rivals whose CEO lacks sustain (a v1 class-kit knob); CEO art is roster stand-ins; names and lines are drafts.
+
+<!-- change: 20261225-claude-ca-v2-p6-001 -->
+### 20261225-claude-ca-v2-p6-001 — Competitor Analysis v2, P6: the event library, Petty Cash, and Tommy's playtest notes
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). On top of P5 (20261225-claude-ca-v2-p5-001). Not pushed; version unchanged. Implements docs/58 §16 P6, with two additions folded in by the lead: Tommy's Petty Cash prize games and his playtest notes.
+- **Library as data** (`src/v04/content/siteVisitEvents.json`, checked by `siteVisitEvents.ts`): all 91 events plus Expense Envelopes and the Break Room Vending Machine; 34 ops; conditions, once-per-visit, costs, pacts, Auto's rules (never a pact or Red Tape); the C3 pools with rare pity; Bullseye doors and Keycards on days 2–20 into five secret rooms. v1 saves at Procurement or a mystery load as events P1 and M1–M5.
+- **Petty Cash**: the generic `prizeDraw(rng, table, pity)` (5% / 60% / 28% / 7%; 0.05 / 0.12 / 0.35 RE; never two blanks in a row; deterministic), paid into the claim under the 1.25 cap; the ladder before the pick; the reveal in under 2 s at 1× and 0.45 s at 4×; reduced motion at once; sound ids wired to no-op stubs.
+- **Playtest notes**: reading pace under Auto (230 ms a word, 2.2–6 s at 1×; tap to skip; new players default to 1×; a one-time hint); mode-side sudden death for elite, ambush, event and CEO fights (chained rounds, both sides +25% damage a round, no sustain; `simulateBattle` unchanged); the CEO door with a threat read, one fix and File a partial report; the loss told as a story in the Field Report. The solo knight counters and the solo knight and paladin carry less HP (they won 93% and 80% of CEOs once stalemates resolved).
+- **Numbers** (480 visits a row, Auto): first-visit CEO 17.9% with sudden death off, 25.4% on (guard 15–35%); chapters 2–8 at 22.5 / 18.3 / 20.2 / 29.8 / 22.9 / 14.4 / 13.5%; RE a minute 0.12–0.13 / 0.25–0.27 / 0.39–0.42 at 1× / 2× / 4× in every row, against the raid's 0.20 / 0.39 / 0.79. Event EVs (16 seeds, 133 choices): every non-pact, non-prize choice within ±0.03 RE of walking past; Petty Cash +0.089, pacts +0.051 and +0.056 (exempt). Foes now grow 1.048 a day (v1 1.052; Pandemonium 1.050).
+- **Evidence:** `tsc` 0; `vitest` 1815 passed / 3 load-sensitive failures (two pass alone, one fails the same on the untouched base) / 75 skipped; LONG guards 53 passed (1235 s); build OK; 12 validators PASS; `site-visit.e2e.mjs` 6 passed (adds a rival event and a Petty Cash step). [Work log](worklogs/claude/20261225-claude-ca-v2-p6-001.md).
+- **Shared files touched:** none (CSS only in `src/v04/ui/siteVisit/siteVisit.css`). **Open:** class spread; chapters 7–8 near 14%; drafts of copy and CEO art; P7–P10 not built.
+
+<!-- change: 20261225-claude-v0150-001 -->
+### 20261225-claude-v0150-001 — version 0.15.0: Competitor Analysis wave 1 (rivals, events, Petty Cash, playtest notes)
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** wave 1 (`20261225-claude-ca-v2-p5-001`, f6d3cb8; `…-p6-001`, 206e962; merge 5f25714) onto v0.14.0.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - site-visit.e2e: `page.goto('./')` (the v0.12 live fix) plus the team's `settleAway`.
+- **CSS baseline:** regenerated for siteVisit.css, the team's own sheet.
+- **Balance:** accepted; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Evidence on v1-int 5f25714:** tsc clean; `npm run build` OK; vitest 1881 passed / 76 skipped / 0 failed. Playwright site-visit.e2e plus the fresh tab tour on the new shell: 6 passed (phone and small), so the shell's HQ still opens Competitor Analysis. [Work log](worklogs/claude/20261225-claude-v0150-001.md).
+
+<!-- change: 20261225-claude-remodel-drag-001 -->
+### 20261225-claude-remodel-drag-001 — Drag-and-drop Remodel (Package A prototype 02) and the stale-stance fix
+- Date: 2026-12-25 UTC. Actor: Claude (front-end and game engineer sub-agent). Worktree branch on `origin/claude/focused-ptolemy-0g8hln` at 8a7946b. One commit; not pushed; version unchanged.
+- **Built:** a framework-free drag layer (`src/v04/ui/drag/`: `dragLayer.ts`, `stageZoom.ts`, `remodelDrop.ts`, `drag.css`) and a one-screen Remodel editor (`FranchiseEditor.tsx`):
+  - drag a tile onto a tile (swap), onto a corridor (move) or onto the tray (sell, at the usual Remodel rate); drag a tray component onto a corridor (buy) or onto a tile (replace: a remove and a buy, one undo step);
+  - while carrying, every slot is lit (solid gold legal, dashed amber past the allowance, red hatching refused) and the slot under the finger or keyboard focus shows a fit badge with the engine's own reason (fire code, lobby rule, caps, gold);
+  - Undo and Redo per drop; Discard asks first; tap-tap, Enter/Space and ctrl/⌘-Z parity; `announce()` lines; 48 px controls; reduced motion;
+  - the plan opens at the size where 44 px tap boxes never overlap (scrolling on long runs), with Fit all, Zoom in, pinch and ctrl-wheel. A board top margin holds the badge. Designed plans, Renovate, synergies, the check and layout codes sit in a "Plans and codes" sheet.
+- **Rules:** none changed. Every drop is `dropVerdict` → `applyOp` (raid lock, `validateLayout`, fire code, caps, permits, gold) plus `checkLayout`, in new pure helpers at the end of `remodel.ts`. Lead decision 3 (a trap's kind change keeps its permit) is not built.
+- **Soak bot fix (coordinator):** `confirmRemodel`/`commitRemodel` drop the stances of posts the remodel removed (`dropStaleStances`). `repairStances(raw, d)` drops a room stance whose slot is not a minion room; save.ts passes the dungeon. The pinned 20 h chaos state is in tests/fixtures/soak; it left `room:13` and `room:36` and now leaves none.
+- **Shared files touched:** `FloorPlan.tsx`, edit mode only: `FloorPlanEdit.drop`, `data-slot`, no tile tips in edit mode, a 160 px minimum width, and the viewport at the plan's height. Run boards were cut off in the old 1 : 1.7 box. Also `engine/remodel.ts` (appended), `engine/stances.ts` and `engine/save.ts` (one call). No older stylesheet changed; new styles are in `ui/drag/drag.css` with v0.14 system tokens and fallbacks.
+- **Evidence:**
+  - `npx tsc --noEmit` clean.
+  - `npx vitest run --maxWorkers=2` on 6a32b1c + this change, before the stance fix, with host load 30–48 on 4 CPUs: 1799 passed, 7 failed, 75 skipped. Six were 5 s timeouts and one was a 450 ms real-time settle. Re-run alone, 125 of 126 passed. The one left, v1-polish "axe … desk", also times out alone on the untouched base.
+  - Final `npx vitest run --maxWorkers=2` on the committed code (8a7946b + this change): 1811 passed, 1 failed, 75 skipped (1887). The failure is v08-threat-advice's wall-clock "under 30 ms" check, 44 ms under load; it passes 17/17 alone.
+  - New tests: v13-remodel-drag (15), v13-remodel-drag-ui (15), v13-remodel-stances (6). With stances, battle-controls, v09-remodel and save-corpus: 91/91.
+  - `LONG_GUARDS=1` v10-balance: 52/53. "every envelope opened (greedy directives)" fails (idle h40 38.5 > 37.5). It fails with the same numbers on the untouched base 6a32b1c, so it predates this change.
+  - `npm run build` OK. All 12 `art-source/*/validate.py`, the processor test and the bake check PASS.
+  - e2e on port 4805 (local config importing playwright.config.mjs; `/opt/pw-browsers/chromium`; `--trace off`). New `tests/e2e/remodel-drag.e2e.mjs`, 5 tests: drag in, swap, refused, sell, undo/redo, then tap-tap, review and confirm, on a ring and a run board, both phone sizes. It also covers touch long-press, finger-pan-never-drags, pinch and Fit all, and axe 0 serious with sizes ≥ 44 px and text ≥ 12 px mid-carry. All 5 pass.
+  - Full phone smoke on 6a32b1c: 57 passed and 4 failed, all outside the editor: the away sheet or an explainer over a tap, and the Big Call wait (site-visit, a11y). On 8a7946b, which fixes those waits, remodel-drag + site-visit + a11y: 19 passed, 1 skipped (the touch test runs on the phone project only).
+  - Golden saves load and round-trip (save-corpus). The 8 h and 20 h saves edit in the editor.
+- **Frame times** (`tests/e2e/remodel-drag-fps-probe.mjs`, 20 h save, 390×844 DPR 2, 4× CPU, no GPU, host load ~30, median of 3; frame ms median/p95, lift to every slot lit):
+
+| board / carry | frame ms median | p95 | lift → lit |
+|---|---:|---:|---:|
+| D1 ring (24) | tile 50 · tray 33 | 183 · 200 | 1.8 s · 1.1 s |
+| D13 lanes (40) | tile 17 · tray 50 | 50 · 200 | 0.6 s · 2.1 s |
+| D9 twin (40) | tile 17 · tray 50 | 83 · 183 | 1.0 s · 2.1 s |
+
+  - The no-carry pointer baseline on the same path was 17–150 ms median, so this sandbox's compositor is the floor.
+  - A CPU profile of a 2.5 s glide shows 24 editor renders, 0 FloorPlan renders and 0 sheet renders, with the main thread idle 40%. That run found and fixed a re-render of the hidden sheet (designed plans replay edits).
+  - Screenshots, looked at: session scratchpad `remodel-drag/`, `{ring,run,lanes}-{390x844,360x640}-{idle,drag-legal,drag-illegal,drag-sell,tap-carry,fit-all}.png`. [Work log](worklogs/claude/20261225-claude-remodel-drag-001.md).
+- **Open:**
+  - A real-phone frame check.
+  - Lead decision 3.
+  - Review before/after thumbnails.
+  - At merge, route the "Plans and codes" sheet and the Discard ask through v0.14's `useOverlay`. It is not on this base.
+  - Staffing drag (prototype 04) not started.
+  - A stance is dropped, not carried, when its room moves.
+
+<!-- change: 20261225-claude-v0150-002 -->
+### 20261225-claude-v0150-002 — e2e: the Big Call test follows the v0.13 gate; tours close late first-time cards
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.14.0 stopped at the phone smoke (nothing published).
+  - `a11y.e2e.mjs` Big Call failed 2/2 on both projects. The shell build's version of the test waits for the card before closing the away sheet, while the v0.13 game fix (8a7946b) holds the card until the sheet closes. Both fixed the same race, and together they contradict.
+  - The 20 h tab tour (small) and the Town tour: a "New Title: Associate" card opened mid-tour and blocked taps.
+- **Fix:**
+  - The Big Call test waits for the away sheet, asserts no card under it, closes the sheet, then checks the card.
+  - `tabs.e2e.mjs` `walkTabs` and `town.e2e.mjs` use `page.addLocatorHandler` to close a "Got it" card whenever it blocks a tap. The explainers keep their own tests.
+- v0.14.0 is folded into v0.15.0, released together. [Work log](worklogs/claude/20261225-claude-v0150-002.md).
+
+<!-- change: 20261225-claude-v0150-003 -->
+### 20261225-claude-v0150-003 — e2e: the Town tour keeps its own "Got it" loop; the tab tour's handler doesn't wait
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** with 36687a6's locator handler, the Town tour's own `gotIt()` loop deadlocked. Both tapped the same "Got it" locator, and the handler waited for it to hide while the next card replaced it. The tour failed 2/2 on both projects.
+- **Fix:**
+  - The handler is removed from town.e2e.mjs, which already closes these cards itself.
+  - tabs.e2e.mjs's handler gets `noWaitAfter: true`.
+- **Evidence:** town + tabs on v1-int, 41 passed and 1 flaky (passed on retry). The full suite without Remodel earlier: 62 passed, with the Town tour as the only failure. [Work log](worklogs/claude/20261225-claude-v0150-003.md).
+
+<!-- change: 20261225-claude-remodel-drag-002 -->
+### 20261225-claude-remodel-drag-002 — Remodel follow-ups for the v0.14 shell: the e2e path, the overlay queue, the sheet layout
+- Date: 2026-12-25 UTC. Actor: Claude (front-end and game engineer sub-agent). On local `v1-int` at cdfeed6. One commit; not pushed.
+- **e2e:** `remodel-drag.e2e.mjs` failed on the merge because the v0.14 app opens on the Town, and the first Dungeons visit opens an "Appoint a Supervisor" explainer over the desk. The spec now goes the player's way:
+  - the bar's Dungeons item (`selectRoom`);
+  - close the late explainer card;
+  - ‹ › to the dungeon;
+  - the desk's Remodel chip, unfolding the desk only when the chip is hidden.
+- **Overlay queue:** "Plans and codes" is a player `sheet`, and the Discard question a player `popup`, in `useOverlay` (shell/overlay.ts). Back, focus, `aria-expanded` and `hidden` follow the shown state. Two new unit tests.
+- **drag.css on the system tokens:** looked at the editor on the v0.14 tree at both phone sizes, and two sheet bugs were fixed:
+  - the designed-plan row widened the sheet's column (text and Done ran off screen);
+  - the footer drew over the sheet.
+
+  `src/v04/ui/drag/drag.css` was added to `tests/fixtures/css-baseline.json` (one line, 94 selectors) for the shrink-only lint. No older sheet changed.
+- **Evidence:**
+  - `npx tsc --noEmit` clean.
+  - `npx vitest run --maxWorkers=2`: 1917 passed, 1 failed, 76 skipped. The failure was v1-system-lint "no new old-style sheet" (drag.css not yet in the baseline); with the baseline line the lint file passes 7/7.
+  - `npm run build` OK. 12 validators, the processor test and the bake check PASS.
+  - Whole phone suite: local config on port 4805, `--retries=1`, `--trace off`. 68 passed, 1 flaky, 1 skipped (the touch test runs on the phone project only). The flaky test is town.e2e, where a "Got it" card covered the Town tab; it passed on retry. The 5 remodel-drag tests passed first time on both projects.
+- Screenshots: session scratchpad `remodel-drag/v14/`. [Work log](worklogs/claude/20261225-claude-remodel-drag-002.md).
+
+<!-- change: 20261225-claude-cpu-timing-001 -->
+### 20261225-claude-cpu-timing-001 — test: the threat-read cost check measures CPU time, not wall time
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.15.0 stopped on `tests/v08-threat-advice.test.tsx` "is cheap" (30 ms budget). It read 232 ms in the suite and 199 ms when retried alone, under a load average of about 38 on 4 cores. Several agents had already seen it fail on untouched bases.
+- **Fix:** the check now measures `process.cpuUsage()` (this process's user + system time), with `performance.now()` as the fallback outside Node. The 30 ms budget is unchanged; the measurement just isn't inflated by other processes.
+- **Evidence:** in the release copy, `npx vitest run tests/v08-threat-advice.test.tsx` passes 17/17 at the same load. [Work log](worklogs/claude/20261225-claude-cpu-timing-001.md).
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -3262,3 +3459,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 8a7946b2018231797586c2b3b8a98904715fa1c5 (tree 852b9b9cf29671e22d68655079f96633d5ee468e) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1777 tests (75 skipped), phone smoke 56/56. Previous deployment 470e08b.
 - Milestone: New boards: eight shapes, the diorama and the road with the final boss at the end, Renovate the floor plan
 - Evidence: [work log](worklogs/claude/20261225-claude-v0130-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0150-publish-001 -->
+### 20261225-claude-v0150-publish-001 — Publish v0.15.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.15.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 9aad4bd1303713876730107e6af2503ad0fd7673 (tree f87ffbd4ca0dd4075073f635d25f61d30dd46a2c) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 1918 tests (76 skipped), phone smoke 69/69. Previous deployment 68428de.
+- Milestone: The shell and Home as the Town, Competitor Analysis wave 1 (rivals, 91 events, prize games, playtest fixes), drag-and-drop Remodel
+- Evidence: [work log](worklogs/claude/20261225-claude-v0150-publish-001.md); live verification follows.
