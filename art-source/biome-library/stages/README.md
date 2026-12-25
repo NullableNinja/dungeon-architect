@@ -8,6 +8,7 @@ Each delivered biome has four places for each fight kind. The manifest records t
 | SC-2 | Crypt Annex | [16 scenes](contact_crypt.webp) |
 | SC-3 | Vault Division | [16 scenes](contact_vault.webp) |
 | SC-4 | Sewer Services | [16 scenes](contact_sewer.webp) |
+| SC-5 | Foundry Works | [16 scenes](contact_foundry.webp) |
 
 [Final-boss scene comparison](contact_all.webp)
 

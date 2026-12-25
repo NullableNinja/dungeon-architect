@@ -963,6 +963,246 @@
         "height": 431,
         "estimated": false
       }
+    },
+    {
+      "id": "foundry-battle-v1",
+      "biome": "foundry",
+      "kind": "battle",
+      "variant": 1,
+      "file": "../foundry/battle.webp",
+      "existing": true,
+      "place": "the forge floor",
+      "camera": "straight",
+      "floorBand": {
+        "y": 596,
+        "height": 428,
+        "estimated": true
+      }
+    },
+    {
+      "id": "foundry-battle-v2",
+      "biome": "foundry",
+      "kind": "battle",
+      "variant": 2,
+      "file": "foundry-battle-v2.webp",
+      "existing": false,
+      "place": "The Casting Line",
+      "camera": "straight",
+      "floorBand": {
+        "y": 663,
+        "height": 361,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-battle-v3",
+      "biome": "foundry",
+      "kind": "battle",
+      "variant": 3,
+      "file": "foundry-battle-v3.webp",
+      "existing": false,
+      "place": "The Slag Yard",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 656,
+        "height": 368,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-battle-v4",
+      "biome": "foundry",
+      "kind": "battle",
+      "variant": 4,
+      "file": "foundry-battle-v4.webp",
+      "existing": false,
+      "place": "The Tool Crib",
+      "camera": "deep",
+      "floorBand": {
+        "y": 597,
+        "height": 427,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mini-v1",
+      "biome": "foundry",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../foundry/boss_mini.webp",
+      "existing": true,
+      "place": "the anvil office",
+      "camera": "straight",
+      "floorBand": {
+        "y": 630,
+        "height": 394,
+        "estimated": true
+      }
+    },
+    {
+      "id": "foundry-boss_mini-v2",
+      "biome": "foundry",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "foundry-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Punch Clock",
+      "camera": "straight",
+      "floorBand": {
+        "y": 669,
+        "height": 355,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mini-v3",
+      "biome": "foundry",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "foundry-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Quality Control Bench",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 673,
+        "height": 351,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mini-v4",
+      "biome": "foundry",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "foundry-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Safety Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 580,
+        "height": 444,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mid-v1",
+      "biome": "foundry",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../foundry/boss_mid.webp",
+      "existing": true,
+      "place": "the gear gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 628,
+        "height": 396,
+        "estimated": true
+      }
+    },
+    {
+      "id": "foundry-boss_mid-v2",
+      "biome": "foundry",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "foundry-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Crane Bay",
+      "camera": "straight",
+      "floorBand": {
+        "y": 579,
+        "height": 445,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mid-v3",
+      "biome": "foundry",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "foundry-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Bellows Hall",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 629,
+        "height": 395,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_mid-v4",
+      "biome": "foundry",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "foundry-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Shift Manager's Gantry",
+      "camera": "deep",
+      "floorBand": {
+        "y": 580,
+        "height": 444,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_final-v1",
+      "biome": "foundry",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../foundry/boss_final.webp",
+      "existing": true,
+      "place": "the heart furnace",
+      "camera": "straight",
+      "floorBand": {
+        "y": 680,
+        "height": 344,
+        "estimated": true
+      }
+    },
+    {
+      "id": "foundry-boss_final-v2",
+      "biome": "foundry",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "foundry-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Forge Hearth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 644,
+        "height": 380,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_final-v3",
+      "biome": "foundry",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "foundry-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Crucible Pour",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 622,
+        "height": 402,
+        "estimated": false
+      }
+    },
+    {
+      "id": "foundry-boss_final-v4",
+      "biome": "foundry",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "foundry-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Overtime Engine",
+      "camera": "deep",
+      "floorBand": {
+        "y": 594,
+        "height": 430,
+        "estimated": false
+      }
     }
   ]
 }
