@@ -252,7 +252,8 @@ describe('v0.5 combat effects library', () => {
   it('FxSprite steps impacts once, loops loops, layers projectiles and returns null when unknown', () => {
     const impact = renderToStaticMarkup(createElement(FxSprite, { id: 'fireball_evo_impact' }));
     expect(impact).toContain('v5-fx-impact');
-    expect(impact).toContain('background-size:400% 100%');
+    expect(impact).toContain('width:400%'); // v1.0 QA V1-04: the strip is 4 boxes wide and steps by transform
+    expect(impact).not.toContain('background-position-x');
     expect(impact).toContain('steps(4, jump-none)');
     expect(impact).toContain('333ms'); // 4 frames at 12 fps
     expect(impact).toContain('data-play="once"');
