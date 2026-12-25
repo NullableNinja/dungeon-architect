@@ -94,13 +94,14 @@
 .dl-editor .dl-footer > .dl-redo { grid-area: redo; min-width: 72px; min-height: var(--tap-std, 48px); }
 .dl-editor .dl-footer > .v4-primary { grid-area: go; min-height: var(--tap-std, 48px); min-width: 0; }
 
-/* Plans and codes: a sheet over the editor (designed plans, Renovate, synergies, the check, layout codes) */
-.dl-more { position: absolute; inset: 64px 0 0; z-index: 30; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 12px; padding: 10px 12px 24px;
+/* Plans and codes: a sheet over the editor (designed plans, Renovate, synergies, the check, layout codes). One grid
+   column that may shrink (the designed-plan row scrolls inside it), and above the footer (z-index 61 in v09-remodel.css). */
+.dl-more { position: absolute; inset: 64px 0 0; z-index: 62; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 10px 12px 24px;
   background: var(--rm-bg); border-top: 2px solid var(--rm-accent); box-shadow: 0 -10px 24px var(--rm-shadow); border-radius: var(--r-sheet, 14px) var(--r-sheet, 14px) 0 0; }
 .dl-more[hidden] { display: none; }
 .dl-more-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: -10px; z-index: 2; margin: -10px -12px 0; padding: 8px 12px; background: var(--rm-bg); }
 .dl-more-head .v4-secondary { min-height: var(--tap-std, 48px); min-width: 84px; }
-.dl-ask { position: absolute; z-index: 40; left: 12px; right: 12px; top: 30%; display: grid; gap: 8px; padding: 14px; border-radius: var(--r-card, 10px); background: var(--rm-panel); box-shadow: 0 0 0 2px var(--rm-accent), 0 20px 40px var(--rm-shadow); }
+.dl-ask { position: absolute; z-index: 63; left: 12px; right: 12px; top: 30%; display: grid; gap: 8px; padding: 14px; border-radius: var(--r-card, 10px); background: var(--rm-panel); box-shadow: 0 0 0 2px var(--rm-accent), 0 20px 40px var(--rm-shadow); }
 .dl-ask p { margin: 0; font-size: var(--t-body, .875rem); }
 .dl-ask .v8-actions > button { min-height: var(--tap-std, 48px); }
 

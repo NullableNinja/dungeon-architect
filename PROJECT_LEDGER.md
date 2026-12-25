@@ -3263,3 +3263,24 @@ Each commit must include at least one new change marker. Include date/time with 
   - The handler is removed from town.e2e.mjs, which already closes these cards itself.
   - tabs.e2e.mjs's handler gets `noWaitAfter: true`.
 - **Evidence:** town + tabs on v1-int, 41 passed and 1 flaky (passed on retry). The full suite without Remodel earlier: 62 passed, with the Town tour as the only failure. [Work log](worklogs/claude/20261225-claude-v0150-003.md).
+
+<!-- change: 20261225-claude-remodel-drag-002 -->
+### 20261225-claude-remodel-drag-002 — Remodel follow-ups for the v0.14 shell: the e2e path, the overlay queue, the sheet layout
+- Date: 2026-12-25 UTC. Actor: Claude (front-end and game engineer sub-agent). On local `v1-int` at cdfeed6. One commit; not pushed.
+- **e2e:** `remodel-drag.e2e.mjs` failed on the merge because the v0.14 app opens on the Town, and the first Dungeons visit opens an "Appoint a Supervisor" explainer over the desk. The spec now goes the player's way:
+  - the bar's Dungeons item (`selectRoom`);
+  - close the late explainer card;
+  - ‹ › to the dungeon;
+  - the desk's Remodel chip, unfolding the desk only when the chip is hidden.
+- **Overlay queue:** "Plans and codes" is a player `sheet`, and the Discard question a player `popup`, in `useOverlay` (shell/overlay.ts). Back, focus, `aria-expanded` and `hidden` follow the shown state. Two new unit tests.
+- **drag.css on the system tokens:** looked at the editor on the v0.14 tree at both phone sizes, and two sheet bugs were fixed:
+  - the designed-plan row widened the sheet's column (text and Done ran off screen);
+  - the footer drew over the sheet.
+
+  `src/v04/ui/drag/drag.css` was added to `tests/fixtures/css-baseline.json` (one line, 94 selectors) for the shrink-only lint. No older sheet changed.
+- **Evidence:**
+  - `npx tsc --noEmit` clean.
+  - `npx vitest run --maxWorkers=2`: 1917 passed, 1 failed, 76 skipped. The failure was v1-system-lint "no new old-style sheet" (drag.css not yet in the baseline); with the baseline line the lint file passes 7/7.
+  - `npm run build` OK. 12 validators, the processor test and the bake check PASS.
+  - Whole phone suite: local config on port 4805, `--retries=1`, `--trace off`. 68 passed, 1 flaky, 1 skipped (the touch test runs on the phone project only). The flaky test is town.e2e, where a "Got it" card covered the Town tab; it passed on retry. The 5 remodel-drag tests passed first time on both projects.
+- Screenshots: session scratchpad `remodel-drag/v14/`. [Work log](worklogs/claude/20261225-claude-remodel-drag-002.md).

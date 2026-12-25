@@ -14,6 +14,7 @@ import { announceUnlocks } from '../src/v04/engine/unlocks';
 import type { TileId, TrapId } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
 import { announcer } from '../src/v04/ui/a11y/announce';
+import { overlays } from '../src/v04/ui/shell/overlay';
 import { FranchiseEditor, legibleWidth } from '../src/v04/ui/FranchiseEditor';
 import { DragLayer } from '../src/v04/ui/drag/dragLayer';
 import { dropCost, dropLines } from '../src/v04/ui/drag/remodelDrop';
@@ -22,7 +23,7 @@ import { plotTiles } from '../src/v04/ui/boardLegibility';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
-beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); announcer.reset(); });
+beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); announcer.reset(); overlays.reset(); });
 afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; vi.useRealTimers(); });
 const mount = (ui: React.ReactNode) => reactAct(() => root.render(ui));
 const click = (el: Element | null | undefined) => { expect(el).toBeTruthy(); reactAct(() => { (el as HTMLElement).click(); }); };
@@ -168,6 +169,34 @@ describe('tap-tap: the same lit places as the drag', () => {
     click(document.querySelector('[data-remodel-confirm]'));
     expect(document.querySelector('[data-tiles]')!.textContent).not.toBe(JSON.stringify(start.dungeons[0]!.tiles));
     expect(document.querySelector('[data-remodel-done]')?.textContent).toContain('Remodel approved');
+  });
+});
+
+describe('the shell overlay queue (v0.14)', () => {
+  it('"Plans and codes" is a player sheet in the queue: it shows at once and gives its turn back on Done', () => {
+    mount(<Harness start={board()} />);
+    const sheet = () => document.querySelector<HTMLElement>('[data-remodel-more-sheet]')!;
+    expect(sheet().hidden).toBe(true);
+    click(document.querySelector('[data-remodel-more]'));
+    expect(overlays.isShown('remodel-plans')).toBe(true);
+    expect(sheet().hidden).toBe(false);
+    expect(document.querySelector('[data-remodel-more]')!.getAttribute('aria-expanded')).toBe('true');
+    click(button(/^Done$/));
+    expect(overlays.isShown('remodel-plans')).toBe(false);
+    expect(sheet().hidden).toBe(true);
+  });
+  it('the Discard question is a popup in the queue: it waits while another surface holds the screen', () => {
+    vi.useFakeTimers();
+    mount(<Harness start={board({ 12: T('vault') })} />);
+    click(slot(12)); settle(); click(slot(14));
+    reactAct(() => { overlays.request('someone-else', 'takeover'); });
+    click(button(/^Discard$/));
+    expect(document.querySelector('[data-remodel-discard]')).toBeNull(); // queued behind the takeover
+    reactAct(() => { overlays.release('someone-else'); });
+    expect(overlays.isShown('remodel-discard')).toBe(true);
+    expect(document.querySelector('[data-remodel-discard]')).toBeTruthy();
+    click(button(/^Keep editing$/));
+    expect(overlays.isShown('remodel-discard')).toBe(false);
   });
 });
 

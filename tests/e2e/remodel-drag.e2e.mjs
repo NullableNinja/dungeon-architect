@@ -5,7 +5,7 @@
 // Every visible control in the editor is at least 44 px and every text at least 12 px, mid-carry included.
 import { readFileSync } from 'node:fs';
 import { runAxe } from './a11y-probe.mjs';
-import { SAVE_KEY, dismissAway, dismissTip, expect, readCompany, test } from './session.mjs';
+import { SAVE_KEY, dismissAway, dismissTip, expect, readCompany, selectRoom, test } from './session.mjs';
 
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
 
@@ -13,6 +13,13 @@ const golden = JSON.parse(readFileSync(new URL('../fixtures/saves/8h.json', impo
 golden.company.lastOutcome = null; // start on the floor plan, not on the last raid's statement
 const save = JSON.stringify(golden);
 
+/** First-time explainer cards and Spotlight tips, closed as a player would ("Got it", "Skip tip"). */
+async function closeExplainers(page, wait = 0) {
+  const okay = page.getByRole('button', { name: /^got it$/i });
+  if (wait) await okay.first().waitFor({ timeout: wait }).catch(() => {}); // a queued card can open a beat later
+  await dismissTip(page);
+  for (let i = 0; i < 6 && await okay.first().isVisible().catch(() => false); i++) { await okay.first().tap(); await dismissTip(page); }
+}
 async function openEditor(page, n) {
   await page.addInitScript(({ key, raw }) => {
     if (sessionStorage.getItem('remodel-e2e')) return;
@@ -20,17 +27,20 @@ async function openEditor(page, n) {
     localStorage.setItem(key, raw);
   }, { key: SAVE_KEY, raw: save });
   await page.goto('./');
-  // The 8 h save's supervisors fill the "While you were away" sheet; on a slow machine it can open late.
-  await page.getByRole('dialog', { name: 'While you were away' }).waitFor({ timeout: 10_000 }).catch(() => {});
   await dismissAway(page);
-  await dismissTip(page);
-  const okay = page.getByRole('button', { name: /^got it$/i });
-  for (let i = 0; i < 6 && await okay.first().isVisible().catch(() => false); i++) { await okay.first().tap(); await dismissTip(page); }
+  await closeExplainers(page);
+  // v0.14 shell: the app opens on the Town; the Dungeons room is on the bar. Its first visit opens an explainer sheet
+  // ("Appoint a Supervisor") over the desk, which a player reads and closes.
+  await selectRoom(page, 'Dungeons');
+  await closeExplainers(page, 3_000);
   const prev = page.getByRole('button', { name: 'Previous dungeon' });
   for (let i = 0; i < 12 && await prev.isEnabled().catch(() => false); i++) await prev.tap();
   for (let i = 1; i < n; i++) await page.getByRole('button', { name: /^Next dungeon/ }).tap();
+  await closeExplainers(page);
+  // The Remodel chip sits in the Dungeons desk; on a short screen the desk folds behind its "More" toggle.
   const open = page.locator('[data-remodel-open]');
-  if (!await open.isVisible().catch(() => false)) await page.locator('.v1p-desk-toggle[aria-expanded="false"]').tap();
+  const fold = page.locator('.v1p-desk-toggle[aria-expanded="false"]');
+  if (!await open.isVisible().catch(() => false) && await fold.isVisible().catch(() => false)) await fold.tap();
   await open.tap();
   const editor = page.locator('[data-franchise-editor]');
   await expect(editor).toBeVisible();

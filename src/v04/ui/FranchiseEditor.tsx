@@ -22,6 +22,7 @@ import { DragLayer } from './drag/dragLayer'; // 20261225-claude-remodel-drag-00
 import { attachStageZoom } from './drag/stageZoom';
 import { dropChip, dropCost, dropLines, dropSays, dropTone } from './drag/remodelDrop';
 import { useBack } from './nav';
+import { useOverlay } from './shell/overlay'; // v0.14 overlay queue
 import { REMODEL_REVIEW_REASON } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
 import { Term } from './help/Help'; // v1.0 W4 R-046
@@ -100,8 +101,11 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   const focal = useRef<{ fx: number; fy: number } | null>(null);
   useBack(true, review ? () => setReview(false) : onClose);
   useBack(!!carry, () => putDown(true));
-  useBack(more, () => setMore(false));
-  useBack(askDiscard, () => setAskDiscard(false));
+  // v0.14 (Package D §9): both surfaces take their turn in the shell's one overlay queue; Back and Escape follow it.
+  const moreShown = useOverlay('remodel-plans', 'sheet', more);
+  const askShown = useOverlay('remodel-discard', 'popup', askDiscard, { origin: 'player' });
+  useBack(moreShown, () => setMore(false));
+  useBack(askShown, () => setAskDiscard(false));
   const raidLocked = remodelLocked(company, n);
   // v0.9.2 R-051: "Show all features" opens the editor to look at; editing waits for the real schedule (Dungeon 4).
   const closed = !remodelOpen(company);
@@ -203,7 +207,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     const spot = slotSpot(Number(el.dataset.slot)); if (spot) setHover(spot);
   };
   const doneRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (more) doneRef.current?.focus({ preventScroll: true }); }, [more]);
+  useEffect(() => { if (moreShown) doneRef.current?.focus({ preventScroll: true }); }, [moreShown]);
   const slotTap = useCallback((slot: number) => onSlotRef.current(slot), []);
   const pickComponent = (id: ComponentId) => {
     if (locked) return;
@@ -345,7 +349,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
         </div>
   ), [draft, d, tile, selected, locked, carry]); // eslint-disable-line react-hooks/exhaustive-deps
   const moreSheet = useMemo(() => (
-    <section className="dl-more" role="dialog" aria-modal="true" aria-label="Plans and codes" hidden={!more} data-remodel-more-sheet>
+    <section className="dl-more" role="dialog" aria-modal="true" aria-label="Plans and codes" hidden={!moreShown} data-remodel-more-sheet>
       <header className="dl-more-head"><h2 className="v8-h">Plans and codes</h2><button ref={doneRef} type="button" className="v4-secondary" onClick={() => setMore(false)}>Done</button></header>
       <section className="v9-designs" aria-label="Designed floor plans">
         <h2 className="v8-h">Designed floor plans <small>free rearrangements of your own tiles</small></h2>
@@ -376,7 +380,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       <ShareSection code={preview.code} locked={locked} importText={importText} setImportText={setImportText} copied={copied} setCopied={setCopied}
         onApply={() => { try { const op = layoutOp(importText); push(op); setImportText(''); } catch (e) { setError((e as Error).message); } }} />
     </section>
-  ), [more, draft, d, designs, synergies, problems, legacy, locked, ops.length, company, n, preview.code, importText, copied]); // eslint-disable-line react-hooks/exhaustive-deps
+  ), [moreShown, draft, d, designs, synergies, problems, legacy, locked, ops.length, company, n, preview.code, importText, copied]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (review) return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Review remodel of ${name}`} data-franchise-editor data-remodel-review tabIndex={-1}>
     <header className="v8-head">
@@ -408,7 +412,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
     <header className="v8-head dl-head">
       <button type="button" className="v4-secondary v8-done" onClick={() => (ops.length ? setAskDiscard(true) : onClose())}>{ops.length ? 'Discard' : 'Close'}</button>
       <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
-      <button type="button" className="v4-secondary dl-more-btn" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} data-remodel-more>Plans<span className="a11y-sr"> and codes: designed floor plans, Renovate, synergies, the floor plan check and layout codes</span></button>
+      <button type="button" className="v4-secondary dl-more-btn" aria-haspopup="dialog" aria-expanded={moreShown} onClick={() => setMore(true)} data-remodel-more>Plans<span className="a11y-sr"> and codes: designed floor plans, Renovate, synergies, the floor plan check and layout codes</span></button>
     </header>
     <Allowance d={d} gold={draft.gold} synergies={synergies.length} problems={problems.length} onMore={() => setMore(true)} />
     {closed && <p className="v8-lock v92-preview-note" role="status" data-remodel-closed>Preview only. {remodelClosedText()} Show all features lets you look around; edits wait for the real schedule.</p>}
@@ -460,7 +464,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
       {carry?.via === 'drag' && <>{carriedIcon}<small>{dropChip(hovered, idleChip)}</small></>}
     </div>
     {moreSheet}
-    {askDiscard && <section className="dl-ask" role="alertdialog" aria-modal="true" aria-label="Discard your changes?" data-remodel-discard>
+    {askShown && <section className="dl-ask" role="alertdialog" aria-modal="true" aria-label="Discard your changes?" data-remodel-discard>
       <h2 className="v8-h">Discard {steps.length} change{steps.length === 1 ? '' : 's'}?</h2>
       <p>Nothing was spent. The floor plan stays as it is.</p>
       <div className="v8-actions">
