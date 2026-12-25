@@ -207,11 +207,11 @@ export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
   daily_briefing: 'daily_briefing', directors: 'directors', item_audits: 'item_audits', ranked_monsters: 'merging', contracts: 'contracts',
   careers: 'careers', buyout: 'buyout', red_tape: 'red_tape', remodel: 'remodel', temp_agency: 'temp_agency', room_levels: 'room_levels',
   divisions: 'divisions',
-  // v1.0 B7 (docs/65): Silent Partners with the buyout; the Competitor Analysis meta with its department.
+  // v1.0 B7 (docs/43 C6): Silent Partners with the buyout; the Competitor Analysis meta with its department.
   silent_partners: 'buyout', intel_division: 'site_visits', market_research: 'site_visits', contract_terms: 'site_visits', hall_of_records: 'site_visits',
 };
 /**
- * v1.0 B7 (docs/65): Package A's pages, written before the features exist. Each waits for the first of its FeatureIds
+ * v1.0 B7 (docs/43 C6): Package A's pages, written before the features exist. Each waits for the first of its FeatureIds
  * that Package A adds to FEATURE_IDS (engine/unlocks.ts) and then opens with that department like any other page.
  * Until then it is hidden: not in the Contents, not "Opens after …".
  */

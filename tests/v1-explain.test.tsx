@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// v1.0 B7 and B8 (docs/65, C6 and C7): every system is explained when it opens, and the juice checklist. B7: a Handbook
+// v1.0 B7 and B8 (docs/43 C6 and C7): every system is explained when it opens, and the juice checklist. B7: a Handbook
 // page for the Town, Branch Offices, Silent Partners, board shapes and Renovate, Arrange posts and the Competitor
 // Analysis meta, plus Package A's three (hidden until their feature exists); an unlock memo whose "Show me" lands on a
 // highlighted control; old saves file the new memos silently. B8: the permanent-supervisor moment, and the promotion
@@ -28,7 +28,7 @@ import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import { UnlockCard } from '../src/v04/ui/Unlocks';
 import { overlays } from '../src/v04/ui/shell/overlay';
-import { claimMoment, permanentMoment } from '../src/v04/ui/reward/moments';
+import { chestMoment, claimMoment, permanentMoment, type RewardMoment } from '../src/v04/ui/reward/moments';
 import { RewardHost, RewardReveal } from '../src/v04/ui/reward/RewardReveal';
 import { InterimOffice } from '../src/v04/ui/InterimSupervisor';
 import { onSfx, setSoundEnabled, type Sfx } from '../src/v04/ui/sound';
@@ -302,4 +302,52 @@ describe('B8 the juice checklist', () => {
     expect(names.filter(n => n === 'coin_tick').length).toBeGreaterThan(0);
     expect(document.querySelector('.rw-stamp')?.textContent).toBe('CASE CLOSED');
   });
+});
+
+// B8.1 (docs/68): the C7 audit on the golden saves. Each moment that the save can reach is built from that save and must
+// make a sound in full motion and in reduced motion; the reveal finishes at once (no animation) only under reduced motion.
+describe('B8 the C7 audit on the fresh, 3 h and 20 h saves', () => {
+  let clock = Date.now() + 400 * 86_400_000;
+  let host: HTMLDivElement, root: Root, heard: Sfx[], off: () => void;
+  beforeEach(() => {
+    vi.useFakeTimers(); clock += 3_600_000; vi.setSystemTime(clock); setSoundEnabled(true); overlays.reset();
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    heard = []; off = onSfx(s => heard.push(s));
+  });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; off(); setMotionChoice(null); vi.useRealTimers(); });
+  const reveal = (m: RewardMoment, reduced: boolean) => {
+    setMotionChoice(reduced ? 'reduced' : 'full');
+    heard.length = 0; vi.setSystemTime(clock += 60_000);
+    reactAct(() => root.render(<RewardReveal key={`${m.key}:${reduced}`} moment={m} onClose={noop} />));
+    const done = document.querySelector('.rw-reveal')?.getAttribute('data-done');
+    reactAct(() => { vi.advanceTimersByTime(4000); });
+    return { done, heard: [...heard] };
+  };
+  for (const name of ['fresh', '3h', '20h']) {
+    it(`${name}: chest, merge, Case File and permanent supervisor each sound and animate, with a reduced version`, () => {
+      const c = fixture(name);
+      const moments: [string, RewardMoment, Sfx][] = [
+        ['chest', chestMoment('Supply Crate', c.inventory.slice(0, 3)), 'chest_open'],
+        ['merge', { key: `audit-merge:${name}`, kind: 'merger', title: 'Merger approved', rarity: 'rare' }, 'merger_slam'],
+        ['case file', claimMoment(c, { ...c, gems: c.gems + 25 }, { key: `audit-page:${name}`, title: 'Knight page complete', stamp: 'CASE CLOSED' })!, 'stamp'],
+        ['permanent', { key: `audit-perm:${name}`, kind: 'collect', title: 'Supervisor made permanent', stamp: 'PERMANENT', cue: 'review_stamp' }, 'review_stamp'],
+      ];
+      for (const [what, m, cue] of moments) {
+        const full = reveal(m, false), still = reveal(m, true);
+        expect(full.done, `${name} ${what}`).toBe('false');
+        expect(full.heard, `${name} ${what}`).toContain(cue);
+        expect(still.done, `${name} ${what} reduced`).toBe('true');
+        expect(still.heard, `${name} ${what} reduced`).toContain(cue);
+      }
+    });
+    it(`${name}: the next promotion letter sounds, and its reduced version keeps the stamp`, () => {
+      const c = fixture(name);
+      for (const reduced of [false, true]) {
+        setMotionChoice(reduced ? 'reduced' : 'full'); heard.length = 0; vi.setSystemTime(clock += 60_000);
+        reactAct(() => root.render(<Ceremony key={String(reduced)} rank={c.rank + 1} onClose={noop} />));
+        reactAct(() => { vi.advanceTimersByTime(1500); });
+        expect(heard, `${name} reduced=${reduced}`).toEqual((reduced ? PROMOTION_CUES_REDUCED : PROMOTION_CUES).map(x => x[1]));
+      }
+    });
+  }
 });

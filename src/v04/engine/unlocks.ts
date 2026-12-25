@@ -21,7 +21,7 @@ export const FEATURE_IDS = [
   'merging', 'buyout', 'divisions', 'careers', 'item_audits', 'case_files',
   'board_meetings', // v1.0 R-061 (docs/50): Board Meeting envelopes, at the Dungeon 3 clear
   'site_visits', // v1 (docs/54): Competitor Analysis, at the 3rd win in Dungeon 4
-  // v1.0 B7 (docs/65, C6): systems that were always usable but never explained. Their memo explains; nothing is gated.
+  // v1.0 B7 (docs/43 C6): systems that were always usable but never explained. Their memo explains; nothing is gated.
   'board_shapes', 'branch_offices', 'staffing_board', 'town',
 ] as const;
 export type FeatureId = typeof FEATURE_IDS[number];
@@ -53,7 +53,7 @@ export interface FeatureUnlock {
   /** One line on why it matters now, for the "New department opened" card. */
   line: string;
   /**
-   * v1.0 B7 (docs/65, C6): usable from the start (nothing waits for it); the rule only picks the moment its memo
+   * v1.0 B7 (docs/43 C6): usable from the start (nothing waits for it); the rule only picks the moment its memo
    * explains it. Never shown as "Opens after …", and an older save files it silently (see `EXPLAIN_MARK`).
    */
   explainOnly?: true;
@@ -79,25 +79,14 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   // v0.10 battle controls (docs/40): a Workplace Incident every 5 battle turns, from Dungeon 2.
   { id: 'incidents', name: 'Workplace Incidents', rule: { kind: 'cleared', dungeon: 1 }, where: 'home',
     line: 'Fights get eventful: every 5 turns a Workplace Incident helps one side or the other, with a turn of warning.' },
-  // v1.0 B7 (docs/65, C6): Dungeon 2 is the first floor plan that is not the original ring (draft copy, narrative owner).
-  { id: 'board_shapes', name: 'Floor plan shapes', rule: { kind: 'cleared', dungeon: 1 }, where: 'home', explainOnly: true,
-    line: 'Dungeons come in shapes now. On a road the Heart waits at the end; on a loop the alarm calls the bosses.' },
   // v0.9 WP-02: Red Tape tokens bend a die roll by one (docs/38_V09_DECISIONS.md).
   { id: 'red_tape', name: 'Red Tape', rule: { kind: 'cleared', dungeon: 2 }, where: 'home',
     line: 'Paperwork bends the dice: spend a Red Tape token to move a roll one tile less or more.' },
   // v0.10 R-011 (Decision 12): Case Files open at the Dungeon 2 clear (was the first buyout), with NEW FILE arrivals.
   { id: 'case_files', name: 'Case Files', rule: { kind: 'cleared', dungeon: 2 }, where: 'company',
     line: 'Every hero you down is on file. Finish a page for a reward.' },
-  // v1.0 B7 (docs/65, C6): two cleared dungeons make two branches to run, and three floors of posts to arrange.
-  { id: 'branch_offices', name: 'Branch Offices', rule: { kind: 'cleared', dungeon: 2 }, where: 'company', explainOnly: true,
-    line: 'Two branches to run: level every supervisor from one desk, best value first.' },
-  { id: 'staffing_board', name: 'Arrange posts', rule: { kind: 'cleared', dungeon: 2 }, where: 'home', explainOnly: true,
-    line: 'Drag monsters onto posts, swap guards or bench them, and see the power change before you drop.' },
   { id: 'daily_briefing', name: 'Daily Briefing', rule: { kind: 'raids', raids: 10 }, where: 'home',
     line: 'Three small jobs a day, each with a reward. A nice reason to drop in.' },
-  // v1.0 B7 (docs/65, C6): the Town, explained once there is more on the street than the first three buildings.
-  { id: 'town', name: 'The Town', rule: { kind: 'raids', raids: 10 }, where: 'town', explainOnly: true,
-    line: 'Every building is a department. Red tags are free, ink tags are waiting, fenced lots open later.' },
   // v0.10 R-011 (MARCUS-10): Hiring Contracts open mid-Dungeon 3 (its 4th win), a beat in the long D2–D3 stretch.
   { id: 'contracts', name: 'Hiring Contracts', rule: { kind: 'wins', dungeon: 3, wins: 4 }, where: 'hire',
     line: 'Gems sign a Legendary monster, with a new type guaranteed before long.' },
@@ -135,7 +124,19 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   { id: 'divisions', name: 'Divisions', rule: { kind: 'cleared', dungeon: 10 }, where: 'home',
     line: 'New divisions with their own boards open beside Headquarters.' },
   { id: 'item_audits', name: 'Item Audits', rule: { kind: 'item_level', level: 100 }, where: 'gear',
-    line: 'Your first item has hit the Forge cap. Fight floors inside it for mastery that goes past level 100.' },
+    line: 'Your first item has hit the Forge cap. Fight floors inside it for mastery that goes past level 100.' },  // v1.0 B7 (docs/43 C6): systems that were always usable but never explained. Kept last so the schedule order of the
+  // departments that really open is unchanged; within its moment each shares the one memo with whatever opens then.
+  // v1.0 B7 (docs/43 C6): Dungeon 2 is the first floor plan that is not the original ring (draft copy, narrative owner).
+  { id: 'board_shapes', name: 'Floor plan shapes', rule: { kind: 'cleared', dungeon: 1 }, where: 'home', explainOnly: true,
+    line: 'Dungeons come in shapes now. On a road the Heart waits at the end; on a loop the alarm calls the bosses.' },
+  // v1.0 B7 (docs/43 C6): two cleared dungeons make two branches to run, and three floors of posts to arrange.
+  { id: 'branch_offices', name: 'Branch Offices', rule: { kind: 'cleared', dungeon: 2 }, where: 'company', explainOnly: true,
+    line: 'Two branches to run: level every supervisor from one desk, best value first.' },
+  { id: 'staffing_board', name: 'Arrange posts', rule: { kind: 'cleared', dungeon: 2 }, where: 'home', explainOnly: true,
+    line: 'Drag monsters onto posts, swap guards or bench them, and see the power change before you drop.' },
+  // v1.0 B7 (docs/43 C6): the Town, explained once there is more on the street than the first three buildings.
+  { id: 'town', name: 'The Town', rule: { kind: 'raids', raids: 10 }, where: 'town', explainOnly: true,
+    line: 'Every building is a department. Red tags are free, ink tags are waiting, fenced lots open later.' },
 ];
 
 export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.find(f => f.id === id)!;
@@ -250,7 +251,7 @@ export function newlyUnlocked(prev: CompanyState, next: CompanyState): FeatureId
 /** Whether the rollout still has to look at this save (see `baselineUnlocks`). */
 export const needsBaseline = (c: CompanyState) => !has(c, BASELINE_MARK);
 /**
- * v1.0 B7 (docs/65, C6): written once the explain-only memos (`explainOnly`) have looked at this save. A save from
+ * v1.0 B7 (docs/43 C6): written once the explain-only memos (`explainOnly`) have looked at this save. A save from
  * before them (it has the baseline but not this mark) files the ones already open silently, as the first baseline did:
  * a veteran is not handed a card about the Town. Until it is written those memos wait; every other memo is unaffected.
  */

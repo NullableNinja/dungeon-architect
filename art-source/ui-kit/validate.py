@@ -182,7 +182,7 @@ assert {str(p.relative_to(root)) for p in root.rglob('*.webp')} == (
 )
 handbook=json.loads((root.parents[1]/'src/v04/content/handbook.json').read_text())
 text_ids={
- # v1.0 B7 (docs/65): the Town, Package C, board shapes, Arrange posts, the Competitor Analysis meta and Package A pages.
+ # v1.0 B7 (docs/43 C6): the Town, Package C, board shapes, Arrange posts, the Competitor Analysis meta and Package A pages.
  'pages':('raids forks alarm stations traps cards loot managers promotion blacksmith autopilot tavern crew forge treasury'.split()+'town branch_offices silent_partners board_shapes staffing_board intel_division market_research contract_terms hall_of_records stars hostile_takeover overtime_shifts'.split(),{'title':32,'body':420,'example':160}),
  'coach':('intro stations roll tiles alarm fork outcome'.split(),{'line':110}),
  'explainers':('forks cards forge blacksmith managers soul_tuning treasury'.split(),{'title':32,'body':220}), # v0.9.2 R-016: Forge explainer at the D1 clear

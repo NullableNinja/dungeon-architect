@@ -28,7 +28,7 @@ import { FRANCHISE } from '../../engine/franchise';
 import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
 import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
 import { VISIT, VOUCHERS } from '../../engine/siteVisitData'; // v1 docs/54
-// v1.0 B7 (docs/65, C6): the systems that had no page
+// v1.0 B7 (docs/43 C6): the systems that had no page
 import { DEFAULT_WINDOW, PAYBACK_WINDOWS, nextMilestone, windowLabel } from '../../engine/branches';
 import { offerAt } from '../../engine/partners';
 import { SHAPE_TEXT, shapeFamily } from '../../engine/board';
@@ -54,7 +54,7 @@ export const V1_SPECIAL_GLOSSARY_TERMS = ['Directive', 'Nemesis'] as const;
 /** v1 Competitor Analysis (docs/54). */
 export const V1_SITE_VISIT_PAGE_IDS = ['site_visits'] as const;
 /**
- * v1.0 B7 (docs/65, C6): the systems that shipped without a page (the Town, Package C's Branch Offices and Silent
+ * v1.0 B7 (docs/43 C6): the systems that shipped without a page (the Town, Package C's Branch Offices and Silent
  * Partners, board shapes and Renovate, Arrange posts, the Competitor Analysis meta), then Package A's three, which stay
  * hidden until their feature exists (`PENDING_PAGE_FEATURES` in ./seen).
  */
@@ -223,7 +223,7 @@ PH_PAGES.push({ id: 'site_visits', title: 'Competitor Analysis',
   body: `Opens after 3 wins in Dungeon 4. Pick one of 8 rival firms on the map, hire a hero from your Case Files and send them in for ${VISIT.days} business days. Each morning a d20 picks the day: a fight, a chest, the Break Room, a shop or a mystery. Elites stand on days 10 and 20, the CEO on day 30. Every level-up deals 3 skills; keep 1. Visits are free. A Travel Voucher (1 every ${VOUCHERS.everyMs / 3_600_000} h, hold ${VOUCHERS.hold}) adds crates and intel.`,
   example: 'A d20 lands on 8, a fight. Spend a Red Tape token for +1: 9, Lost Property. The chest holds a skill pick instead.' });
 
-// v1.0 B7 (docs/65, C6): draft copy for the narrative owner; numbers read from the engine. handbook.json carries the
+// v1.0 B7 (docs/43 C6): draft copy for the narrative owner; numbers read from the engine. handbook.json carries the
 // same pages in the house voice (doc 55); these are the fallback and the numbers' source of truth (tests/v1-explain).
 const remodelOpens = opensAtLabel('remodel').replace(/^Opens/, 'opens');
 const d2Shape = shapeFor(2), firstNode = DIVISION_NODES[0]!;
