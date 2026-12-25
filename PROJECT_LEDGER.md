@@ -2955,6 +2955,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Adds four rows to the [doc 43](docs/43_V1_PLAN.md) decisions log: doc 58's C1 (chapter step ×1.08, a monster tier every 4 chapters) and C2 (a 1.25 RE cap on each visit's expense claim), both yes; Package B's "keep the strongest" merge rule, yes; "Lite + R6" and the other hiring-price rules held until the 4-seed idle-schedule simulator run.
 - Also recorded: Package B (worktree commit b56c50d), Package C (7266cb2) and Competitor Analysis v2 (42b8924, merged) are on artifact pages for Tommy. [Work log](worklogs/claude/20261225-claude-decisions-002.md).
 
+<!-- change: 20261225-claude-town-art-001 -->
+### 20261225-claude-town-art-001 — ChatGPT request: Town art (doc 59, queue item 17)
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only; version unchanged.
+- New [doc 59](docs/59_TOWN_ART.md): the Town's building facades with base, lit and animated layers, plus the sky, ridges, road and street furniture, in batches T1 to T3, taken from Package B §11 (worktree commit b56c50d). It gives exact ids, sizes, runtime paths `src/v04/art/v05/town/`, a manifest and a validator to create, and a copy-paste prompt. Sizes for the lamp, bunting and bench, which Package B left as "various", are the lead's call.
+- [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains item 17, GO. The shell build (Home is the Town) uses stand-ins until the batches land. [Work log](worklogs/claude/20261225-claude-town-art-001.md).
+
 <!-- change: 20261225-codex-dungeon-parking-001 -->
 ### 20261225-codex-dungeon-parking-001 — Item 15 ND-1 Level B13 pilot
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking` from Claude’s `42b8924`.
@@ -2966,3 +2972,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-codex-dungeon-parking-sync-001 — Level B13 ledger reconciliation
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
 - Merged Claude’s `f6cfd0c` into the topic branch. Preserved both ledger histories and the package paths. Re-ran the source validators and ledger guard. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-parking-sync-002 -->
+### 20261225-codex-dungeon-parking-sync-002 — Level B13 ledger reconciliation after Doc 59
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Merged Claude’s `59770e7` into the topic branch and kept the new Doc 59 history alongside both Level B13 entries. The pilot artifacts and validators are unchanged. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-002.md).
