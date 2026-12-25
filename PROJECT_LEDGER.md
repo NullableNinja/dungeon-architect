@@ -4216,3 +4216,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Step 2's gate run (c8918e6): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` 54 passed; vitest 2121 passed, 8 failed, 77 skipped (the 8: v10-navigation's first app mount timing out at 30 s under a load average near 40 and cascading; the file alone on the same checkout: 21/21); e2e 72 passed, 1 failed, 1 skipped. The failure: axe on the small phone flagged the fading "+N" float (aria-hidden decoration) still on screen when the Big Call opened.
 - Fix: floats and the wallet caption are drawn by CSS content, never page text; the in-tray's CLAIMED row no longer fades by opacity.
 - Evidence: tests/v1-odometer.test.tsx and the lint 21/21; the e2e rerun in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-005.md).
+
+<!-- change: 20261225-claude-pkgD-feel-006 -->
+### 20261225-claude-pkgD-feel-006 — Package D feel: the tip's gate run (steps 1–4 and the axe fix)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Docs only; not pushed; version unchanged.
+- On 51ee462 (a plain export; load average 20–80 from other agents): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` exit 0; vitest 2121 passed, 25 failed, 77 skipped, every failure a timeout or its cascade (rerun: 13 of the 14 files pass, v10-navigation passes 21/21 alone; its first mount is 15.7 s here vs 18.7 s on base 0cd5b60 on the same machine); **e2e 73 passed, 1 skipped, 0 flaky**. [Work log](worklogs/claude/20261225-claude-pkgD-feel-006.md).
