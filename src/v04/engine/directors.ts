@@ -146,11 +146,15 @@ export function assignDirector(c: CompanyState, n: number, id: string | null): C
   if (id !== null && !findDirector(c, id)) fail('That Director has not joined the board yet.');
   const from = id === null ? null : seatOf(c, id);
   if (fightIn(c, n) || fightIn(c, from)) fail('The Director’s Chair is locked during a fight.');
-  if ((d.director ?? null) === id) return c;
-  return { ...c, dungeons: c.dungeons.map(x => {
+  const parked = id !== null && Object.values(c.divisions ?? {}).some(list => (list ?? []).some(x => x.director === id));
+  if ((d.director ?? null) === id && !parked) return c;
+  const leave = (x: DungeonState): DungeonState => { if (id === null || x.director !== id) return x; const { director: _gone, ...rest } = x; return rest; };
+  // Soak finding (2026-12-25): the Director leaves every other chair in every track, active or parked (a parked
+  // division's chair used to stay, so one Director sat in two chairs and a reload dropped one of them).
+  const divisions = parked ? Object.fromEntries(Object.entries(c.divisions!).map(([track, list]) => [track, list?.map(leave)])) as CompanyState['divisions'] : c.divisions;
+  return { ...c, ...(parked ? { divisions } : {}), dungeons: c.dungeons.map(x => {
     if (x.n === n) { const { director: _old, ...rest } = x; return id === null ? rest : { ...rest, director: id }; }
-    if (id !== null && x.director === id) { const { director: _gone, ...rest } = x; return rest; }
-    return x;
+    return leave(x);
   }) };
 }
 

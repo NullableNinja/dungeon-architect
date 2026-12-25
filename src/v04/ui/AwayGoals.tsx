@@ -1,7 +1,9 @@
-import { OFFLINE } from '../engine/data05';
+import { OFFLINE, offlinePayHours } from '../engine/data05';
+import { requestBranchOffices } from './empire/BranchOffices'; // Package C step 4
+import './empire/empire.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
-import { AWAY_MIN_HOURS, awayPayLine, awaySummary, collectAll, type AwaySummary } from '../engine/away';
+import { AWAY_MIN_HOURS, awaySummary, collectAll, type AwaySummary } from '../engine/away';
 import { themeText } from '../engine/content05';
 import { dungeonName } from '../engine/data05';
 import { ensureDaily, localDateKey } from '../engine/daily';
@@ -13,7 +15,7 @@ import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
 import { useBack } from './nav';
 import { useDialogFocus } from './focus'; // v0.10 navigation (JUN-21)
-import { Drawer, Ledger, Sheet, Stamp, anyDrawerOpenNow, useDrawerHold } from './paper';
+import { Drawer, Sheet, Stamp, anyDrawerOpenNow, useDrawerHold } from './paper';
 import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
 import type { NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
@@ -159,16 +161,15 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
     flyChits(tally.current);
     window.setTimeout(onClose, reduceMotion() ? 200 : 900);
   };
-  const rows = [
-    { label: <><UiIcon name="gold" /> Gold</>, value: <TallyRow to={s.gold} delay={120} />, tone: 'gain' as const },
-    { label: <><UiIcon name="soul" /> Souls</>, value: <TallyRow to={s.souls} delay={240} />, tone: 'gain' as const },
-    ...(s.gems > 0 ? [{ label: <><i className="g6-glyph g6-gem" aria-hidden="true" /> Gems</>, value: <TallyRow to={s.gems} delay={360} />, tone: 'gain' as const }] : []),
-    ...(s.items > 0 ? [{ label: 'Gear found', value: <TallyRow to={s.items} delay={480} />, tone: 'gain' as const }] : []),
-  ];
-  const name = (n: number) => { const d = company.dungeons.find(x => x.n === n); return d ? dungeonName(d.n, themeText(d.theme).name) : `Dungeon ${n}`; };
+  // Package C step 6 (docs/proposals/pkg-C §7, prototype 05) on today's rules: the haul first, the taper drawn as one
+  // bar (full pay for the first 30 min, then a fading tail), at most three headlines, one Collect with the haul on it.
+  const away = Math.min(s.awayHours, s.capHours);
+  const paid = offlinePayHours(away);
+  const fullW = Math.min(100, (Math.min(away, OFFLINE.fullHours) / s.capHours) * 100), tailW = Math.max(0, (Math.max(0, away - OFFLINE.fullHours) / s.capHours) * 100);
+  const haul = [`+${abbreviate(s.gold)} gold`, s.souls ? `+${abbreviate(s.souls)} souls` : '', s.gems ? `+${s.gems} gem${s.gems === 1 ? '' : 's'}` : '', s.items ? `+${s.items} gear` : ''].filter(Boolean).join(' · ');
   return <div className="v8-away-scrim" role="presentation" onClick={onClose}>
     <div className="v8-away-lift" onClick={e => e.stopPropagation()}>
-      <div className="v8-away" role="dialog" aria-modal="true" aria-label="While you were away" ref={dialog} tabIndex={-1}>
+      <div className="v8-away em-away" role="dialog" aria-modal="true" aria-label="While you were away" ref={dialog} tabIndex={-1}>
         <Sheet kind="statement" title="While you were away" level={2}
           meta={[['Away', awayText(s.awayHours, s.capped, s.capHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
           stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
@@ -176,17 +177,21 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
             <h3 className="v1p-news-h" id="v1p-news-h">Since you left</h3>
             <ul>{news.map(h => <li key={h.id} data-headline={h.id}>{h.text}</li>)}</ul>
           </section>}
-          <div ref={tally} className="v8-away-tally"><Ledger rows={rows} /></div>
-          {/* v1.0 polish (R-032 copy, PRIYA-07): the cap as a fact, not a nudge */}
-          {awayPayLine(s) && <p className="v4-muted v8-away-note">{awayPayLine(s)}</p>}{/* v1.0 readiness #1: the taper and the cap */}
-          <ul className="v8-away-list" aria-label="By dungeon">
-            {s.dungeons.slice(0, 4).map(l => <li key={l.n}><span>{name(l.n)}</span><b><UiIcon name="gold" />{abbreviate(l.gold)}</b></li>)}
-            {s.dungeons.length > 4 && <li><span>and {s.dungeons.length - 4} more</span></li>}
-          </ul>
+          <div ref={tally} className="v8-away-tally">
+            <p className="em-haul"><b><TallyRow to={s.gold} delay={120} /></b><span>gold{s.souls ? <> · <TallyRow to={s.souls} delay={240} /> souls</> : null}{s.gems ? <> · +{s.gems} gem{s.gems === 1 ? '' : 's'}</> : null}{s.items ? <> · +{s.items} gear</> : null}</span></p>
+          </div>
+          {s.awayHours > OFFLINE.fullHours && <div className="em-tray" data-tray>
+            <div className="em-tray-bar" role="img" aria-label={`Paid about ${Math.round(paid * 60)} minutes of takings for ${hoursText(away)} away`}><i style={{ width: `${fullW}%` }} /><i style={{ left: `${fullW}%`, width: `${tailW}%` }} /></div>
+            {/* v1.0 readiness #1: the taper and the cap, as one line (was a four-line paragraph, C-19) */}
+            <small>Supervisors earn full pay while you play and for {Math.round(OFFLINE.fullHours * 60)} min after you leave, then less and less: this stretch paid about {Math.round(paid * 60)} min. They stop at {s.capHours} h.</small>
+          </div>}
+          {/* Package C: the by-dungeon list moved to Branch Offices; the headlines name the best haul. */}
           {/* Reserved for a future "×2 haul" (ads/pass, v0.9): hidden, keeps its place in the layout contract. */}
           <div className="v8-away-slot" data-slot="double-haul" hidden aria-hidden="true" />
-          <button type="button" className="v4-primary v4-big v8-away-collect" disabled={filed} onClick={collect}>{filed ? 'Collected' : 'Collect all'}</button>
+          <button type="button" className="v4-primary v4-big v8-away-collect" disabled={filed} aria-describedby="em-away-haul" onClick={collect}>{filed ? 'Collected' : 'Collect all'}</button>
+          {!filed && <small id="em-away-haul" className="em-note" style={{ display: 'block', textAlign: 'center' }}>{haul}</small>}
           {onDefend && !filed && <button type="button" className="v4-secondary v10-away-defend" onClick={() => { if (filed) return; setFiled(true); onDefend(); }}>Collect &amp; defend</button>}
+          {!filed && s.dungeons.length > 0 && <button type="button" className="v4-secondary" data-open-branches onClick={() => { act(c => collectAll(c, Date.now()), 'coin'); setFiled(true); onClose(); requestTab('company'); requestBranchOffices(); }}>Collect &amp; open Branch Offices</button>}
         </Sheet>
         <button type="button" className="v8-away-x" aria-label="Close" onClick={onClose}>✕</button>
       </div>

@@ -1,4 +1,5 @@
 import { shareMult } from './buyout';
+import { EMPIRE_RULES, branchTakings, legacyLevel, trayPayHours } from './branchRules'; // Package C rules batch 1
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
 import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
@@ -421,7 +422,7 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   // v1.0 readiness #1: full rate while the player was active (and `OFFLINE.fullHours` after), then a taper. `hours`
   // stays the time paid for; `pay` is the hours of income it buys.
   const present = Math.max(0, Math.min(hours, (Math.min(c.lastActive ?? -Infinity, now) - (now - unpaidMs(d, now))) / 3_600_000));
-  const pay = present + offlinePayHours(hours - present);
+  const pay = EMPIRE_RULES.branches ? trayPayHours(present, hours) : present + offlinePayHours(hours - present); // Package C batch 1: the in-tray
   const staffNow = worked?.count ?? stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length;
   const staff = Math.min(staffNow, d.staffAtClaim ?? staffNow); // A-07
   const level = d.manager.level ?? 1;
@@ -431,15 +432,18 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
-  const [gold, goldDust] = split(carried.gold, incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level) * t.supervisorMult * synergyIncomeMult(d) * pay * share); // v0.8 franchise: +2% per synergy; v0.10 R-082
-  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, level) * pay * share);
+  const branches = EMPIRE_RULES.branches; // Package C batch 1: branch takings (no staff or tile terms); souls and gear at today's rates
+  const rate = branches ? branchTakings(d.n, level, (d.manager as { grade?: number }).grade ?? 0) : incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level);
+  const [gold, goldDust] = split(carried.gold, rate * t.supervisorMult * synergyIncomeMult(d) * pay * share); // v0.8 franchise: +2% per synergy; v0.10 R-082
+  const soulLevel = branches ? legacyLevel(level) : level;
+  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, soulLevel) * pay * share);
   const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * pay);
   return {
     hours, gold, souls, xp, dust: { gold: goldDust, souls: soulDust, xp: xpDust },
     gems: Math.floor((c.gemDust ?? 0) + gemDust + 1e-9),
     gemDust,
-    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(level) * pay + 1e-9),
-    itemDust: interim ? 0 : gearPerManagerHour(level) * pay,
+    items: interim ? 0 : Math.floor((d.itemDust ?? 0) + gearPerManagerHour(soulLevel) * pay + 1e-9),
+    itemDust: interim ? 0 : gearPerManagerHour(soulLevel) * pay,
   };
 }
 /**

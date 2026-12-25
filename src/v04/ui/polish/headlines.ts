@@ -9,7 +9,7 @@ import type { AwaySummary } from '../../engine/away';
 import { hirePrice } from '../../engine/actions';
 import { themeText } from '../../engine/content05';
 import { claimableCount } from '../../engine/daily';
-import { dungeonName } from '../../engine/data05';
+import { OFFLINE, dungeonName } from '../../engine/data05';
 import { directorsOf, seatOf } from '../../engine/directors';
 import { isInterim } from '../../engine/firstSession';
 import { abbreviate } from '../../engine/format';
@@ -36,12 +36,14 @@ export function shiftHours(hours: number): string {
 export function sinceYouLeft(c: CompanyState, s: AwaySummary, today: string): Headline[] {
   const out: Headline[] = [];
   const name = (n: number) => { const d = c.dungeons.find(x => x.n === n); return d ? dungeonName(d.n, themeText(d.theme).name) : `Dungeon ${n}`; };
+  // Package C (C-12): past full pay the time away is not the time paid for (the taper), so the line names the gold banked.
+  const tapered = s.hours > OFFLINE.fullHours && s.gold > 0;
   if (s.dungeons.length === 1) {
     const d = c.dungeons.find(x => x.n === s.dungeons[0]!.n);
     const who = d && !isInterim(d) ? themeText(d.theme).managerName : 'Your Interim Supervisor';
-    out.push({ id: 'supervisors', text: s.capped ? `${who} ran ${name(s.dungeons[0]!.n)} for a short shift, then took a long lunch.` : `${who} kept ${name(s.dungeons[0]!.n)} open for ${shiftHours(s.hours)}.` });
+    out.push({ id: 'supervisors', text: s.capped ? `${who} ran ${name(s.dungeons[0]!.n)} for a short shift, then took a long lunch.` : tapered ? `${who} banked ${abbreviate(s.gold)} gold at ${name(s.dungeons[0]!.n)}.` : `${who} kept ${name(s.dungeons[0]!.n)} open for ${shiftHours(s.hours)}.` });
   } else if (s.dungeons.length > 1) {
-    out.push({ id: 'supervisors', text: s.capped ? `${s.dungeons.length} supervisors worked a short shift, then took a long lunch.` : `${s.dungeons.length} supervisors kept the doors open for ${shiftHours(s.hours)}.` });
+    out.push({ id: 'supervisors', text: s.capped ? `${s.dungeons.length} supervisors worked a short shift, then took a long lunch.` : tapered ? `${s.dungeons.length} supervisors banked ${abbreviate(s.gold)} gold.` : `${s.dungeons.length} supervisors kept the doors open for ${shiftHours(s.hours)}.` });
   }
   if (s.dungeons.length > 1) {
     const best = s.dungeons.reduce((a, b) => (b.gold > a.gold ? b : a));

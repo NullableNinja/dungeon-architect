@@ -19,6 +19,7 @@ import { ManageDrawer } from '../src/v04/ui/ManageDrawer';
 import { FloorPlan } from '../src/v04/ui/FloorPlan';
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
 import { CompanyScreen, maxCost } from '../src/v04/ui/CompanyScreen';
+import { setBulkMode } from '../src/v04/ui/empire/BulkControl';
 import { CurrencySheet, walletGuide } from '../src/v04/ui/CurrencySheet';
 import { readSettings, SETTINGS_KEY } from '../src/v04/ui/V04App';
 import { buildCopy } from '../src/v04/ui/RaidView';
@@ -192,7 +193,9 @@ describe('v0.8 WP-14: currency and naming clarity', () => {
     const max = maxCost(c, 'might');
     expect(max.levels).toBeGreaterThan(1);
     expect(max.gold).toBeGreaterThan(0);
+    setBulkMode('training', 'max'); // Package C: the training tiles follow the bulk chip (×1 by default)
     const html = renderToStaticMarkup(<CompanyScreen company={c} act={act} />);
+    setBulkMode('training', 'x1');
     expect(html).toMatch(/Max \+\d+ · /);
     expect(html).not.toMatch(/v4-buy-max[^>]*>[^<]*Free/i);
   });

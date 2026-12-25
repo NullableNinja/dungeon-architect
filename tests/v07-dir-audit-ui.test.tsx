@@ -7,7 +7,7 @@ import { assignDirector, directorLevelCost, directorName, DIRECTORS } from '../s
 import { cashOutAudit, fightAuditFloor, resolveAuditFloor, startAudit, auditEntryFee } from '../src/v04/engine/audit';
 import { simulateBattle, type BattleMods } from '../src/v04/engine/battle';
 import { startRaid, rollDie } from '../src/v04/engine/raid';
-import { DirectorChair, DirectorsScreen } from '../src/v04/ui/Directors';
+import { DirectorCard, DirectorChair, DirectorsScreen } from '../src/v04/ui/Directors';
 import { AuditView } from '../src/v04/ui/AuditView';
 import { BattleView } from '../src/v04/ui/BattleView';
 import type { Act } from '../src/v04/ui/act';
@@ -26,25 +26,34 @@ function auditCompany(): { c: CompanyState; item: string } {
 }
 
 describe('Directors roster', () => {
+  // Package C step 3 (docs/proposals/pkg-C §10): the six cards became six polaroids (level, chair, the counter ring) and
+  // a sheet per Director; the details each card listed are in that sheet (DirectorCard), every one still asserted.
   it('lists joined Directors with level, tenure, aura, ability, Level up price and Assign; the rest as vacant seats', () => {
     const c = assignDirector(board(), 1, 'basement');
     const html = renderToStaticMarkup(<DirectorsScreen company={c} act={act} />);
     expect(html).toContain('2 / 6 seated on the board');
     expect(html).toContain(directorName('basement'));
     expect(html).toContain('Lv 4 / 25');
-    expect(html).toContain('Tenure 1 (+10%)');
     expect(html).toContain('Sits in D1');
-    expect(html).toContain('Unseated');
-    expect(html).toContain(DIRECTORS.basement.auraText);
-    expect(html).toContain(DIRECTORS.basement.abilityName);
-    expect(html).toContain(`${directorLevelCost(4)} souls`);
-    expect(html).toContain('Reassign');
-    expect(html.match(/Vacant seat/g)).toHaveLength(4);
+    expect(html).toContain('No chair yet');
+    expect(html.match(/Vacant seat/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(html.match(/<b>Vacant seat<\/b>/g)).toHaveLength(4);
     expect(html).toContain('data-art="true"'); // art wire: director-library portraits
     expect(html).not.toMatch(EMOJI);
+    const sheet = renderToStaticMarkup(<DirectorCard company={c} act={act} dir={c.directors![0]!} />);
+    expect(sheet).toContain('Lv 4 / 25');
+    expect(sheet).toContain('Tenure 1 (+10%)');
+    expect(sheet).toContain('Sits in D1');
+    expect(sheet).toContain(DIRECTORS.basement.auraText);
+    expect(sheet).toContain(DIRECTORS.basement.abilityName);
+    expect(sheet).toContain(`${directorLevelCost(4)} souls`);
+    expect(sheet).toContain('Reassign');
+    expect(renderToStaticMarkup(<DirectorCard company={c} act={act} dir={c.directors![1]!} />)).toContain('Unseated');
+    expect(sheet).not.toMatch(EMOJI);
   });
   it('explains why Level up is disabled', () => {
-    const html = renderToStaticMarkup(<DirectorsScreen company={board({ souls: 0 })} act={act} />);
+    const c = board({ souls: 0 });
+    const html = renderToStaticMarkup(<DirectorCard company={c} act={act} dir={c.directors![0]!} />);
     expect(html).toContain(`Need ${directorLevelCost(4)} more souls`);
   });
 });
