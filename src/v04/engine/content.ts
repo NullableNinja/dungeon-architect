@@ -5,7 +5,9 @@ import type { CardEffect, ClassId, MonsterId, Slot, StatProfile } from './types'
 /** Text content contract shared with ChatGPT (docs/20_V04_WORK_SPLIT_AND_CHATGPT_PROMPT.md, Part A). */
 export interface Barks { enter: string[]; crit?: string[]; hit?: string[]; ko: string[] }
 export interface MonsterText { id: MonsterId; name: string; description: string; specialName: string; specialFlavor: string; hireLines: string[]; barks: Barks }
-export interface ClassText { id: ClassId; name: string; description: string; specialName: string; titles: string[] }
+/** R-089 (doc 55): a class's own voice; opening lines, mid-raid taunts, and its lines when the heroes win or lose. */
+export interface ClassDialogue { intro: string[]; midLine: string[]; heroesWin: string[]; heroesLose: string[] }
+export interface ClassText { id: ClassId; name: string; description: string; specialName: string; titles: string[]; dialogue?: ClassDialogue }
 export const PERSONALITY_EFFECTS = ['ATK_UP', 'DEF_UP', 'HP_UP', 'SPD_UP', 'CRIT_UP', 'DODGE_UP', 'MAG_UP', 'RES_UP', 'ATK_DOWN_HP_UP', 'SPD_DOWN_DEF_UP', 'GLASS_CANNON', 'LUCKY'] as const;
 export type PersonalityEffect = typeof PERSONALITY_EFFECTS[number];
 export interface PersonalityText { id: string; name: string; description: string; statEffect: PersonalityEffect; surnames: string[]; barks: Barks }

@@ -16,10 +16,6 @@
 .em-chip[aria-pressed="true"] { background: var(--role-reward); border-color: var(--role-reward-edge); }
 .em-caret { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; margin-top: 5px; }
 .em-bulk { position: relative; display: inline-block; }
-.em-pop { position: absolute; z-index: 30; right: 0; top: calc(100% + 6px); width: 230px; display: grid; gap: 2px; padding: 6px; border-radius: var(--r-card); background: var(--surface-card); border: 1.5px solid var(--edge-dk); box-shadow: var(--lift-3); }
-.em-pop-item { min-height: 44px; display: grid; text-align: left; padding: 4px 10px; border: 0; border-radius: var(--r-chit); background: transparent; color: var(--ds-text); cursor: pointer; font: 14px var(--f-body); }
-.em-pop-item small { font-size: 12px; color: var(--ds-text-2); }
-.em-pop-item[aria-checked="true"] { background: var(--surface-note); }
 
 /* Branch Offices rows */
 .em-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

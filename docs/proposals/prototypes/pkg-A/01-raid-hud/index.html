@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Defend HUD, board first · Package A prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="raid.css">
+</head>
+<body>
+<div class="k-stage">
+  <div class="k-phone" id="phone"><div class="k-screen" id="screen">
+    <main class="r-app" id="app">
+      <header class="r-top">
+        <button class="k-btn k-icon-btn" type="button" aria-label="Back to Dungeons" id="back">‹</button>
+        <div class="r-title"><small>Arcane Tower · Nemesis</small><h1>Raid 4 · D6</h1></div>
+        <span class="k-chip r-tape" id="tape" role="status" aria-label="Red Tape: 2"><img src="../kit/art/ui/emblem-red_tape.webp" alt=""><b>2</b></span>
+        <button class="k-btn k-icon-btn" type="button" id="more" aria-label="More: party file, legend, journal, help, leave">⋯</button>
+      </header>
+      <section class="r-party" role="region" aria-label="Raiding party">
+        <ul class="r-heroes" id="heroes"></ul>
+        <div class="r-sum" id="sum"></div>
+      </section>
+      <section class="r-alarm" id="alarm" aria-label="Alarm">
+        <img src="../kit/art/icons/board-14.webp" alt="">
+        <div class="r-track" id="track"><i></i></div>
+        <div class="r-turn" id="turn"></div>
+      </section>
+      <div class="r-board-wrap">
+        <div class="r-board" id="board"></div>
+        <button class="k-chip r-follow" id="follow" type="button" hidden>Back to the party</button>
+        <div class="r-rail" id="rail" hidden></div>
+        <div class="r-die" id="die" aria-hidden="true"></div>
+      </div>
+      <div class="r-line" id="line"></div>
+      <nav class="r-dock" aria-label="Raid controls">
+        <button class="r-auto" type="button" id="auto" aria-label="Autopilot: Off"><img src="../kit/art/ui/ui-autopilot.webp" alt=""><span><b>Autopilot</b><small id="autoMode">Off</small></span></button>
+        <button class="r-roll" type="button" id="roll"><span class="hold"></span><img src="../kit/art/ui/ui-roll.webp" alt=""><span><b id="rollLabel">Roll dice</b><small id="rollHint">Hold for Auto-roll</small></span></button>
+        <button class="r-speed" type="button" id="speed" data-v="1" aria-label="Speed: 1×"><img src="../kit/art/ui/ui-speed.webp" alt=""><b>1×</b></button>
+      </nav>
+    </main>
+    <div class="r-before" id="before" hidden><img src="before.webp" alt="The v0.11.0 raid screen from the owner's playtest: the board gets about a third of the screen"><span class="tag">Before: v0.11.0, the owner's screenshot (D6, four paladins). The board gets 33% of the screen.</span></div>
+    <div class="k-bands" id="bands" hidden></div>
+  </div></div>
+
+  <aside class="k-notes">
+    <span class="k-kicker">Package A · prototype 01 of 7</span>
+    <h1>The Defend HUD, board first</h1>
+    <p>The board goes from about a third of the screen to about two thirds. The party becomes one thin strip of faces with HP rings, class glyphs and status pips (names on long-press). The three boss timers become one alarm bar. Autopilot is a pill with a pop-over and stop rules. Speed is one chip. Leave lives in the "⋯" menu. Roll is the thumb button: hold it for Auto-roll. Forks and Red Tape nudges are chosen on the board.</p>
+    <div class="k-panel"><h2>Try it</h2><div id="ctl"></div></div>
+    <div class="k-panel"><h2>Space budget (measured live from the page)</h2>
+      <table class="k-measure" id="measure"><thead><tr><th>Band</th><th class="n">Before</th><th class="n">After</th></tr></thead><tbody></tbody></table>
+      <p style="margin:8px 0 0">Before: the owner's screenshot (D6, four paladins). After: this page at the current phone size.</p>
+    </div>
+    <div class="k-panel"><h2>Things to try</h2><ul>
+      <li>Tap <b>Roll</b>. Press and hold it for half a second to start Auto-roll; tap again to stop.</li>
+      <li>At a fork, tap a lit destination <b>on the board</b> (or a chip in the line under it).</li>
+      <li>With Red Tape, a roll can be bent: watch the ghost token preview each landing.</li>
+      <li>Tap a hero for the Party file; press and hold for the name. Tap an alarm pin for the forecast.</li>
+      <li>Switch the board to the <b>long run</b>: the camera follows the party and a rail shows where it is. Drag to look ahead; "Back to the party" re-centres.</li>
+    </ul></div>
+  </aside>
+</div>
+<script src="../kit/kit.js"></script>
+<script src="raid.js"></script>
+</body>
+</html>

@@ -62,7 +62,7 @@ export function RaidTicker({ raid: r, speed, autopilot, ready, blocked, children
 
   // No wrapper: the strip stays a direct child of the raid screen (v05.css skips it under the battle overlay).
   if (!current) return <>{children}</>;
-  return <button type="button" key={current.key} className={`v6-ticker w7-strip ds-ticker ds-ticker--${current.tone}${current.stamp ? ' is-big' : ''}${leaving ? ' is-leaving' : ''}`}
+  return <button type="button" key={current.key} className={`v6-ticker w7-strip rr-ticker ds-ticker ds-ticker--${current.tone}${current.stamp ? ' is-big' : ''}${leaving ? ' is-leaving' : ''}`}
       style={{ '--ticker-ms': `${ms}ms` } as CSSProperties} data-ticker-card={current.key} data-testid="raid-ticker" data-a11y="announced" onClick={() => setLeaving(true)}
       aria-label={`${current.headline}. ${current.why} Tap for the next.`}>
       <span className="ds-ticker-art" aria-hidden="true"><EventIconArt card={current} /></span>

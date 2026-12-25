@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package D · 04 Collect and the odometer · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="ds-room is-paper" aria-labelledby="t-port">
+            <div class="ds-titlebar co-tb"><button type="button" class="ds-back ds-press" data-hit="44"><span data-icon="back"></span>Dungeons</button><h2 class="ds-h1" id="t-port">Portfolio</h2><button type="button" class="ds-info ds-press" aria-label="How supervisor pay works"><span>i</span></button></div>
+            <div class="co-pad">
+              <div class="co-rows" id="rows"></div>
+              <div class="co-spend">
+                <div><span class="ds-row-title">Supervisor, Arcane Tower</span><span class="ds-row-meta" style="display:block">Lv 13 <span aria-hidden="true">&rarr;</span> 14 · cycle 2.0 s <span aria-hidden="true">&rarr;</span> 1.8 s</span></div>
+                <button type="button" class="ds-btn ds-btn--buy ds-press" id="spend" aria-label="Upgrade the Arcane Tower supervisor for 37.3K gold">Upgrade <span class="ds-price"><img class="ds-art" src="../shared/ui/ui-gold.webp" alt="">37.3K</span></button>
+              </div>
+            </div>
+            <div class="co-foot">
+              <button type="button" class="ds-btn ds-btn--primary ds-btn--wide ds-press" id="collect" aria-describedby="pend-l"><span class="ds-btn-stack">Collect<small id="pend-l">+<span id="pend">0</span> gold waiting</small></span></button>
+            </div>
+          </section>
+        </div>
+        <div class="co-caption" id="cap" aria-live="polite"></div>
+        <!-- variant B: the away sheet -->
+        <div class="ds-scrim" id="aw-scrim" hidden></div>
+        <section class="ds-sheet" id="away" hidden role="dialog" aria-modal="true" aria-labelledby="aw-t">
+          <button type="button" class="ds-handle" data-hit="44" aria-label="Close While you were away"></button>
+          <div class="ds-ov-head"><h2 class="ds-h1" id="aw-t" tabindex="-1">While you were away</h2><button type="button" class="ds-close ds-press" aria-label="Close" data-icon="close"></button></div>
+          <div class="ds-ov-body" style="display:grid;gap:8px">
+            <p class="ds-body" style="margin:0;color:var(--text-2)">Your supervisors worked 1 h 12 m.</p>
+            <div id="aw-rows" style="display:grid;gap:6px"></div>
+            <button type="button" class="ds-btn ds-btn--primary ds-btn--wide ds-press" id="aw-collect" style="margin-top:6px">Collect all</button>
+          </div>
+        </section>
+        <!-- variant D: the first paycheck (M tier) -->
+        <div class="ds-popup" id="first" role="dialog" aria-modal="true" aria-labelledby="fp-t">
+          <img class="ds-art" src="../shared/company/objective_collect.webp" alt="" style="width:72px;height:72px;margin:0 auto">
+          <h2 class="ds-h1" id="fp-t" tabindex="-1">First paycheck</h2>
+          <p class="ds-h-display co-fp-n" id="fp-n">+120</p>
+          <p class="ds-body" style="margin:0">Fennel staffed the boss room. Payroll noticed.</p>
+          <div class="ds-popup-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" id="fp-ok">Collect</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>04 · Collect and the odometer</h1>
+      <p>Every number the player causes has four parts: <b>source</b> ("+N" at the tap), <b>travel</b> (chits arc to the wallet), <b>landing</b>
+        (the counter bumps, ticks rise in pitch) and <b>settle</b> (the odometer rolls the visible digits). Income bars fill across their rows, as in an idle
+        tycoon. Spending ticks down in red; it never snaps.</p>
+      <p><a href="../index.html">All Package D prototypes</a></p></section>
+    <section class="pf-card"><h2>Variants</h2>
+      <div class="pf-opts"><button type="button" class="pf-btn" id="v-a">A · Collect</button><button type="button" class="pf-btn" id="v-c">C · Spend</button><button type="button" class="pf-btn" id="v-b">B · Collect all (away)</button><button type="button" class="pf-btn" id="v-d">D · First paycheck</button></div>
+      <p>D: a fresh company's first staffed room pays within 15 s of the first tap (the lead's yes). The amount is the engine team's call.</p>
+    </section>
+    <section class="pf-card"><h2>Cue list</h2>
+      <table class="pf-table"><thead><tr><th>Moment</th><th>Sound</th><th>Haptic</th><th>iPhone</th></tr></thead><tbody>
+        <tr><td>Press Collect</td><td>tap</td><td>none (commit)</td><td>press scale</td></tr>
+        <tr><td>Pill bursts, "+N"</td><td>claim</td><td>light 10</td><td>thump</td></tr>
+        <tr><td>Each chit lands</td><td>coin_tick +1 semitone (cap 8)</td><td>tick 6, first only</td><td>chip flash</td></tr>
+        <tr><td>Last chit</td><td>-</td><td>-</td><td>chip bump 1.12</td></tr>
+        <tr><td>Bar completes</td><td>soft tick (pitch by row)</td><td>none (not player-caused)</td><td>"+N" pop</td></tr>
+        <tr><td>Spend</td><td>tap, tick down</td><td>light 10</td><td>red dip -2%</td></tr>
+        <tr><td>Collect all (B)</td><td>coin_shower, burst</td><td>success [12,40,24]</td><td>gold ring</td></tr>
+        <tr><td>First paycheck (M)</td><td>claim, ticks</td><td>medium 18</td><td>thump + jolt</td></tr>
+      </tbody></table>
+      <p>Odometer: 400 + 160 x log10(change) ms, capped at 1,200 ms; starts on the first landing. Chits: clamp(3, 3 + 3 log10(N / base), 12), 450 ms arcs, 30 ms apart.</p>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 11400, viewports: true, wordBudget: 80,
+  steps: [
+    [0, 'Bars run: 2.0 s, 3.5 s and a running shimmer (cycle under 0.3 s). Each completion pops "+N" (S tier, 300 ms) into the pending pill', () => C.reset()],
+    [2600, 'A · Tap Collect: pill bursts, "+N" at the source, 10 chits arc 450 ms, 30 ms apart', () => DS.tap(document.getElementById('collect'))],
+    [3050, 'First chit lands: odometer starts (about 1,200 ms), tick haptic, coin_tick rising pitch on each arrival', null],
+    [4250, 'Settled; "+N · 1 h 12 m of work" shows under the wallet for 1.5 s', null],
+    [5400, 'C · Spend 37.3K: ticks down in 250 ms, red tint, -2% dip', () => DS.tap(document.getElementById('spend'))],
+    [6600, 'B · The away sheet rises (300 ms)', () => C.away()],
+    [7600, 'Collect all: rows burst in sequence 80 ms apart; one shower to the wallet; success haptic', () => DS.tap(document.getElementById('aw-collect'))],
+    [9300, 'The sheet falls only after the last chit lands (200 ms)', null],
+  ],
+  reset() { C.reset(); },
+};
+</script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="frame.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>

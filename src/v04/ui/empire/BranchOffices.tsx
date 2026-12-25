@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { shareMult } from '../../engine/buyout';
 import { themeText } from '../../engine/content05';
@@ -17,8 +17,9 @@ import { boardBackgroundUrl, supervisorPortraitUrl } from '../art05';
 import { IncomeBar } from '../system/IncomeBar'; // Package D §6: income bars
 import { Drawer } from '../paper';
 import { play } from '../sound';
-import { useBack } from '../nav';
-import { useOverlay } from '../shell/overlay';
+import { Popover, PopoverOption } from '../shell/Popup'; // Package D prototype 07
+import { withReward } from '../reward/store'; // v1.0 B8: the permanent-supervisor moment
+import { permanentMoment } from '../reward/moments';
 import { BulkControl, useBulkMode } from './BulkControl';
 import './empire.css';
 
@@ -44,7 +45,7 @@ function RowBuy({ company, act, row, now }: { company: CompanyState; act: Act; r
     return <button type="button" className="em-buy" data-short={short ? 'true' : undefined} disabled={short} onClick={() => act(c => hireManager(c, row.n, now()), 'coin')}>
       Hire supervisor<small><UiIcon name="gold" /> {abbreviate(cost)}</small></button>;
   }
-  if (row.state === 'interim') return <button type="button" className="em-buy" onClick={() => act(c => hireManager(c, row.n, now()), 'level')}>Make it permanent<small>Free</small></button>;
+  if (row.state === 'interim') return <button type="button" className="em-buy" onClick={() => act(withReward(c => hireManager(c, row.n, now()), (b, a) => permanentMoment(b, a, row.n)))}>Make it permanent<small>Free</small></button>;
   if (row.promote) { // rules batch 1: at a grade gate the buy button becomes Promote (takings ×2)
     const short = company.gold < row.promote.cost;
     return <button type="button" className="em-buy" data-promote data-short={short ? 'true' : undefined} disabled={short} onClick={() => act(c => promoteBranch(c, row.n, now()), 'rankup')}>
@@ -64,19 +65,13 @@ function RowBuy({ company, act, row, now }: { company: CompanyState; act: Act; r
 function ChipMenu<T extends string | number>({ label, value, options, render, onPick }: { label: string; value: T; options: readonly T[]; render: (v: T) => ReactNode; onPick: (v: T) => void }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
-  const shown = useOverlay(`popover:${label}`, 'sheet', open); // v0.14 shell: the one overlay queue
-  useBack(open && shown, () => setOpen(false));
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
-  }, [open]);
+  const id = useId();
+  // Package D prototype 07: the family's pop-over, above its chip.
   return <span className="em-bulk" ref={box}>
-    <button type="button" className="em-chip" aria-haspopup="menu" aria-expanded={open} onClick={() => { play('tap'); setOpen(o => !o); }}>{label} <b>{render(value)}</b><i className="em-caret" aria-hidden="true" /></button>
-    {open && shown && <span className="em-pop" role="menu" aria-label={label} style={{ bottom: 'calc(100% + 6px)', top: 'auto', left: 0, right: 'auto' }}>
-      {options.map(o => <button key={String(o)} type="button" role="menuitemradio" aria-checked={o === value} className="em-pop-item" onClick={() => { onPick(o); setOpen(false); }}><b>{render(o)}</b></button>)}
-    </span>}
+    <button type="button" className="em-chip" aria-haspopup="menu" aria-expanded={open} aria-controls={id} onClick={() => { play('tap'); setOpen(o => !o); }}>{label} <b>{render(value)}</b><i className="em-caret" aria-hidden="true" /></button>
+    <Popover id={id} label={label} open={open} onClose={() => setOpen(false)} anchor={box} up start>
+      {options.map(o => <PopoverOption key={String(o)} checked={o === value} onPick={() => { onPick(o); setOpen(false); }}>{render(o)}</PopoverOption>)}
+    </Popover>
   </span>;
 }
 

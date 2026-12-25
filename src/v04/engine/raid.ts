@@ -212,7 +212,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const counter = visit ? c.nemesis?.counter : undefined;
   const directed = directiveMods(c); // v1.0 R-061: the Board Meeting directive in force covers this raid
   const heroes = withDirective(visit ? nemesisHeroes(rolled, c.nemesis?.beaten ?? 0, counter) : soft ? rolled.map(h => softenHero(h, soft)) : rolled, directed?.mods.heroHpPct, directed?.mods.heroAtkPct);
-  const info = partyQuotes(c, party); // v1.0 W7 (R-020): pool lines for generated parties; text only, no rng drawn
+  const info = partyQuotes(c, party, rolled[0]?.classId); // v1.0 W7 (R-020): pool lines for generated parties, R-089 the lead's class voice; text only, no rng drawn
   const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct * seatedAuraPower(c, d, heroes.map(h => h.classId)) / 100)) : basePot; // v0.7 directors; v0.10 R-081
   // v0.7 Strategy Board (R&D node 6): the raid opens with one random skill at level 1.
   const opening: Partial<Record<SkillId, number>> = talentBonus(c).startSkill ? { [pickFrom(createRng(seed, 'v07-start-skill'), SKILL_IDS)]: 1 } : {};

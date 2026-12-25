@@ -79,6 +79,7 @@ export const targetOfTab = (tab: LegacyTab): NavTarget => ({ room: LEGACY_TAB[ta
 export function targetOfWhere(where: FeatureWhere): NavTarget {
   if (where === 'gear:forge') return { room: 'gear', gear: 'forge' };
   if (where === 'gear:treasury') return { room: 'gear', gear: 'treasury' };
+  if (where === 'town') return { room: 'town' }; // v1.0 B7
   return targetOfTab(where);
 }
 

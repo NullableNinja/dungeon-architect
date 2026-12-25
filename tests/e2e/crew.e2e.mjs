@@ -1,0 +1,117 @@
+// Package B prototypes 02 (the Crew roster, "Org Chart") and 03 (the monster file), in the real browser at the phone
+// sizes: every surface they add passes axe (0 serious), has no text under 12 px, no visible control under 44 px, and
+// every control's accessible name contains its visible text. Runs with the phone smoke (playwright.config.mjs).
+import { readFileSync } from 'node:fs';
+import { runAxe, tinyText } from './a11y-probe.mjs';
+import { button, dismissAway, dismissTip, expect, mainNav, SAVE_KEY, selectRoom, test } from './session.mjs';
+
+const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
+const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
+
+/** Visible controls of the Crew room and its sheets: size, and the accessible name holding the visible text. */
+const controls = () => {
+  const norm = s => (s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const scope = [...document.querySelectorAll('[data-crew], [role="dialog"], [role="menu"]')];
+  const out = { small: [], names: [] };
+  for (const root of scope) for (const el of root.querySelectorAll('button, [role="button"], summary, input')) {
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    if (el.closest('[inert], [aria-hidden="true"]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    // a tile in the 4-column grid is wider than tall only on the narrowest phones; both sides must reach 44
+    if (r.width < 43.5 || r.height < 43.5) out.small.push(`${norm(el.innerText) || el.getAttribute('aria-label')} ${Math.round(r.width)}×${Math.round(r.height)}`);
+    const label = el.getAttribute('aria-label');
+    if (!label) continue;
+    // visible text only (screen-reader-only spans are not visible text)
+    const seen = [...el.childNodes].map(n => (n.nodeType === 3 ? n.textContent : n instanceof HTMLElement && !n.classList.contains('ds-sr') && n.checkVisibility() ? n.innerText : '')).join(' ');
+    if (norm(seen) && /[a-z0-9]/.test(norm(seen)) && !norm(label).includes(norm(seen))) out.names.push(`"${norm(seen)}" not in "${label}"`);
+  }
+  return out;
+};
+
+async function check(page, where) {
+  // let a surface's entrance (a pop-over scales in from opacity 0) finish first, or axe reads it as hidden text
+  await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || !(a.effect?.target instanceof Element && a.effect.target.closest('[role="menu"], [role="dialog"]'))));
+  expect(serious(await runAxe(page)), `${where}: axe serious/critical`).toEqual([]);
+  expect(await page.evaluate(tinyText), `${where}: text under 12 px`).toEqual([]);
+  const c = await page.evaluate(controls);
+  expect(c.small, `${where}: controls under 44 px`).toEqual([]);
+  expect(c.names, `${where}: accessible names without their visible text`).toEqual([]);
+}
+
+async function openCrew(page, name) {
+  await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('crew-e2e')) { sessionStorage.setItem('crew-e2e', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save(name) });
+  await page.goto('./');
+  await expect(mainNav(page)).toBeVisible();
+  await dismissAway(page);
+  await selectRoom(page, 'Crew');
+  const okay = button(page, /^got it$/i);
+  await dismissTip(page);
+  for (let i = 0; i < 6 && await okay.first().isVisible().catch(() => false); i++) { await okay.first().tap(); await dismissTip(page); }
+  await expect(page.locator('[data-crew] [data-monster-tile]').first()).toBeVisible();
+}
+
+for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${name} save: axe, sizes, names`, async ({ app }, info) => {
+  const { page } = app;
+  await openCrew(page, name);
+  await check(page, `${name} roster`);
+
+  // filter sheet: the break room
+  await page.locator('[data-crew-filter]').tap();
+  const filter = page.getByRole('dialog', { name: 'Filter the crew' });
+  await expect(filter).toBeVisible();
+  await check(page, `${name} filter sheet`);
+  await page.keyboard.press('Escape');
+  await expect(filter).toBeHidden();
+
+  // sort pop-over, then the grouped Dungeon sort
+  await page.locator('[data-crew-sort]').tap();
+  await expect(page.getByRole('menu', { name: 'Sort by' })).toBeVisible();
+  await check(page, `${name} sort menu`);
+  await page.locator('[data-opt="post"]').tap();
+  await expect(page.locator('.cr-group h3').first()).toBeVisible();
+  await check(page, `${name} grouped by dungeon`);
+
+  // Crew actions menu
+  await page.locator('[data-crew-actions]').tap();
+  await expect(page.getByRole('menu', { name: 'Crew actions' })).toBeVisible();
+  await check(page, `${name} actions menu`);
+  await page.keyboard.press('Escape');
+
+  // select mode: the selection bar
+  await page.locator('[data-crew-select]').tap();
+  const tiles = page.locator('[data-crew] [data-monster-tile]');
+  for (let i = 0; i < 3; i++) await tiles.nth(i).tap();
+  await expect(page.locator('[data-crew-selbar] .cr-seln b')).toHaveText('3');
+  await check(page, `${name} select mode`);
+  await page.locator('[data-crew-select]').tap();
+  await expect(page.locator('[data-crew-selbar]')).toBeHidden();
+
+  // Staff every desk: the bill first
+  const dock = page.locator('[data-staff-dock]');
+  await expect(dock).not.toHaveText(/Counting desks/);
+  if (await dock.getAttribute('aria-disabled') !== 'true') {
+    await dock.tap();
+    await expect(page.getByRole('dialog', { name: 'Staff every desk' })).toBeVisible();
+    await check(page, `${name} staff every desk`);
+    await page.keyboard.press('Escape');
+  } else info.annotations.push({ type: 'skip', description: `${name}: Staff every desk had nothing to do` });
+
+  // the monster file: each tab, then Post
+  await tiles.first().tap();
+  const file = page.getByRole('dialog', { name: 'Personnel file' });
+  await expect(file).toBeVisible();
+  for (const tab of ['gear', 'overview', 'career', 'merge']) {
+    await file.locator(`[data-file-tab="${tab}"]`).tap();
+    await expect(file.locator(`[data-file-tab="${tab}"]`)).toHaveAttribute('aria-selected', 'true');
+    await check(page, `${name} file ${tab}`);
+  }
+  await file.locator('[data-file-tab="gear"]').tap();
+  await file.locator('.fl-slot').first().tap();
+  await check(page, `${name} file stockroom`);
+  await file.locator('[aria-label="Next monster"]').tap();
+  await expect(file.locator('.fl-pos')).toHaveText(/^2 \/ /);
+  await file.locator('[data-file-post]').tap();
+  await expect(page.getByRole('dialog', { name: /^Post / })).toBeVisible();
+  await check(page, `${name} post sheet`);
+});

@@ -101,7 +101,7 @@ function AuditFloor({ company, act, run }: { company: CompanyState; act: Act; ru
   const block = company.raid ? 'Audits pause while a raid is in progress' : !item ? 'The audited item is gone' : !standing ? 'The whole crew is down' : null;
   return <section className="v7-audit" aria-label="Item Audit">
     <Sheet kind="order" title={`Audit · ${item ? itemName(item) : 'missing item'}`} meta={[['Mastery this run', `+${run.gained.mastery}`], ['Floors cleared', String(run.gained.floors)]]}
-      stamp={run.last?.won ? <Stamp text="PASSED" tone="approved" art="audited" /> : undefined}>
+      stamp={run.last?.won ? <Stamp text="PASSED" tone="approved" /> /* doc 48 A4: the PASSED stamp (was the AUDITED art under a PASSED label) */ : undefined}>
       {run.last?.won && <p className="v7-note">Floor {run.last.floor} cleared: +{run.last.mastery} mastery{run.last.bones ? `, +${abbreviate(run.last.bones)} bones` : ''}. The crew heals {AUDIT.healPct}%.</p>}
       {quote && <blockquote>“{quote}”</blockquote>}
       <p className="v7-floor"><small>Next{stage && auditFloorName(stage, run.floor) ? ` · ${auditFloorName(stage, run.floor)}` : ''}</small>Floor {run.floor}</p>

@@ -17,6 +17,8 @@ import { announce } from '../a11y/announce'; // v1.0 W5 R-087
  * battle opens (`blocked`).
  */
 const LEAVE_MS = 220;
+/** Raid room: how long the feed of past cards stays once the last card has left (ms). */
+export const feedHoldMs = (speed: number) => Math.max(1800, Math.round(4000 / Math.max(1, speed)));
 
 /** Named frames of the fx-library 'states' entries (loot ceremony), in manifest order; fx.json may carry its own. */
 export const FX_STATES: Record<string, readonly string[]> = {
@@ -101,6 +103,13 @@ export function EventLayer({ company, raid: r, speed, autopilot, ready, blocked 
     const t = window.setTimeout(() => { setLeaving(false); dispatch({ type: 'next' }); }, LEAVE_MS);
     return () => window.clearTimeout(t);
   }, [leaving]);
+  // Raid room (20261225-claude-raidroom-001): the feed leaves the board a few seconds after the last card has gone
+  // (sooner at speed), so the stack never sits over the board for the rest of the raid. The announcer already read them.
+  useEffect(() => {
+    if (current || !q.feed.length) return;
+    const t = window.setTimeout(() => dispatch({ type: 'reset' }), feedHoldMs(speed));
+    return () => window.clearTimeout(t);
+  }, [current, q.feed, speed]);
 
   const layout = layoutOf(dungeonOf(company, r.dungeon));
   const x = current && current.tile !== null ? Math.round((layout.pos[current.tile]?.x ?? 0.5) * 100) : 50;

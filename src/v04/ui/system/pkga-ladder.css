@@ -26,8 +26,8 @@
 .pa-review.ds-ladder[data-tier='H'] .pa-perk { animation: pa-h-deal var(--h-item) var(--e-pop) both; animation-delay: var(--h-items-at); }
 .pa-review.ds-ladder[data-tier='H'] .pa-perk:nth-child(2) { animation-delay: calc(var(--h-items-at) + var(--h-step)); }
 .pa-review.ds-ladder[data-tier='H'] .pa-perk:nth-child(3) { animation-delay: calc(var(--h-items-at) + 2 * var(--h-step)); }
-.pa-review.ds-ladder[data-tier='H'] .v1-letter > :is(.v4-primary, .v4-secondary, .v1-ceremony-speech) { animation: ds-fade-in var(--m-base) var(--e-out) both; animation-delay: var(--h-rest-at); }
-.pa-review.ds-ladder[data-skipped] :is(.v1-letter, .v1-letter *, .v1-letter *::before) { animation: none !important; }
+.pa-review.ds-ladder[data-tier='H'] :is(.v1-letter > .v1-ceremony-speech, .ds-takeover-cta) { animation: ds-fade-in var(--m-base) var(--e-out) both; animation-delay: var(--h-rest-at); }
+.pa-review.ds-ladder[data-skipped] :is(.v1-letter, .v1-letter *, .v1-letter *::before, .ds-takeover-cta) { animation: none !important; }
 
 /* =====================================================================================================================
    4. Petty Cash: the picked envelope flips on its tier; the S beat is quiet, B gets the burst ring

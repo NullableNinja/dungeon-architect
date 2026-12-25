@@ -1,0 +1,13 @@
+/* 08 Directors */
+.dr-next { display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 6px 12px; }
+.dr-next img { width: 48px; height: 48px; }
+.dr-next > div { display: grid; gap: 1px; }
+.dr-party { font: 800 var(--t-body)/1.2 var(--f-body); }
+.c-pgrid { padding-top: 6px; }
+.c-pola { gap: 2px; padding: 6px 6px 6px; }
+.c-pola-art { height: 96px; }
+.c-pola-art img { width: 100px; height: 100px; }
+.c-pgrid { gap: 10px; }
+.dr-vs { position: absolute; right: 4px; top: 4px; padding: 2px 6px; border-radius: var(--r-pill); background: var(--role-reward); color: var(--text); font: 900 var(--t-caption)/1.2 var(--f-body); }
+.dr-lv { display: flex; gap: 8px; align-items: center; margin: 6px 0 4px; }
+.dr-lv .ds-btn--buy { flex: 1; }

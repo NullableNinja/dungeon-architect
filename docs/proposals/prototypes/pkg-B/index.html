@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package B · Crew, hiring and the Town · prototypes</title>
+<meta name="claude:search" content="A gallery of seven clickable phone prototypes for the crew and town of the mobile game Dungeon Architect: a scrollable paper town as the home screen, an icon-grid crew roster, a tabbed monster file with a gear paper doll, a tavern with bulk hiring, a shared bulk-buy kit, a merge preview and a one-tap forge and treasury.">
+<style>
+@font-face { font-family: 'Nunito'; font-weight: 700; src: url(shared/fonts/nunito-700.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 900; src: url(shared/fonts/nunito-900.woff2) format('woff2'); }
+@font-face { font-family: 'Caveat Brush'; src: url(shared/fonts/caveat-brush.woff2) format('woff2'); }
+:root { --ink: #23304b; --ink2: #4e586f; --page: #f8f1e3; --hi: #fffaf0; --tomato: #cc3a17; --teal: #16695f; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse 70% 40% at 50% 105%, rgb(255 120 30 / .35), transparent 70%), #1b1513; color: var(--ink); font: 700 15px/1.45 'Nunito', system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 48px; }
+header { background: var(--page); border-radius: 14px; padding: 18px 20px; box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
+h1 { margin: 0; font: 400 2.2rem/1.05 'Caveat Brush', cursive; }
+header p { margin: 8px 0 0; color: var(--ink2); max-width: 80ch; }
+header a { color: var(--teal); font-weight: 900; }
+ol { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+li a { display: grid; gap: 8px; height: 100%; padding: 12px; border-radius: 14px; background: var(--page); color: var(--ink); text-decoration: none; box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
+li a:focus-visible { outline: 3px solid #2c7fb0; outline-offset: 3px; }
+li img { width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 10px; background: #241c1a; }
+li b { font: 400 1.35rem/1.1 'Caveat Brush', cursive; }
+li span { color: var(--ink2); font-size: 14px; }
+footer { margin-top: 20px; color: #d9d2c4; font-size: 13px; }
+footer a { color: #ffd27a; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Package B · Crew, hiring and the Town</h1>
+    <p>Seven clickable prototypes at 390 x 844 in a phone frame, each with a looped demo, a Reduced motion switch, a 360 x 640 view and live measures (words, smallest text, targets under 44 px).
+      Data is the 8 h golden save run through the real engine. Built on Package D's component system (a snapshot; Package D owns it). The written case, measures and build order:
+      <a href="PROPOSAL.md">PROPOSAL.md</a>.</p>
+  </header>
+  <ol>
+    <li><a href="01-town/index.html"><img src="screens/01-town.webp" alt="The Town home: a paper street with the Tavern in the middle"><b>01 · Home is the Town</b><span>A paper street you drag with momentum: 13 buildings and a fenced lot in 3 districts, counts and timer bars on the facades, tap to go in.</span></a></li>
+    <li><a href="02-crew/index.html"><img src="screens/02-crew.webp" alt="The Crew roster: a four-column grid of monster tiles"><b>02 · The Crew roster</b><span>An icon-first Org Chart: 14 monsters on the first screen (today 2.5), one filter sheet, a sort pop-over, multi-select and "Staff every desk".</span></a></li>
+    <li><a href="03-file/index.html"><img src="screens/03-file.webp" alt="The monster file: a paper doll with gear slots round the monster"><b>03 · The monster file</b><span>One screen with four tabs instead of a 2.3-screen scroll: the gear paper doll, Post, Optimise and upgrade, and an honest Merge tab.</span></a></li>
+    <li><a href="04-tavern/index.html"><img src="screens/04-tavern.webp" alt="The Tavern: the back-office rate card, three candidates and the bulk control"><b>04 · The Tavern</b><span>Hire x1, x10 or Max with the total on the button, one reveal per batch, and the proposed back-office rate (107 instead of 315 and rising).</span></a></li>
+    <li><a href="05-bulk-kit/index.html"><img src="screens/05-bulk-kit.webp" alt="The bulk kit in the Forge, showing a disabled All with its reason"><b>05 · The bulk kit</b><span>One x1 / x10 / Max / All control and one commit button, used by the Tavern, the Forge and Staffing, plus auto-maintain.</span></a></li>
+    <li><a href="06-merge/index.html"><img src="screens/06-merge.webp" alt="The merge preview with payroll, desks and power totals on top"><b>06 · The merge preview</b><span>What six Mergers really cost (12 leave, 6 desks, power -40%), who stays, and the free-hire vouchers back.</span></a></li>
+    <li><a href="07-forge-treasury/index.html"><img src="screens/07-forge-treasury.webp" alt="Twenty items from ten Supply Crates in one reveal"><b>07 · Forge and Treasury</b><span>One-tap "Optimise and upgrade" (+31 levels for 751 bones), auto-upgrade, free crates first, x10 crates and the chest moment.</span></a></li>
+  </ol>
+  <footer>Package B designer, 2026-12-25. Prototypes are proposals for Tommy to choose from; nothing here changes the game. Shared kit: <a href="kit/b-kit.css">kit/</a>; rebuild the folders with <code>python3 -I docs/proposals/pkg-B/tools/sync.py</code>.</footer>
+</main>
+</body>
+</html>

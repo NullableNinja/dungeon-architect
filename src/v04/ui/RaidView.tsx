@@ -27,7 +27,8 @@ import { useDialogFocus } from './focus'; // v0.10 navigation
 import { Drawer, Sheet, Stamp, useAnyDrawerOpen } from './paper';
 import { Coach } from './help/Coach';
 import { HeatMeter, ParcelCounter } from './Divisions';
-import { HelpButton } from './help/Help';
+import { RaidModeChip, RaidModeSheet } from './raid/RaidChrome'; // raid room: the mode chip and its pop-over
+import './system/raidroom.css'; // raid room: the board-first raid layout (a system sheet: tokens only)
 import { EXPLAINERS } from './help/handbook'; // v1.0 UX pass 2 (#5)
 import { purposeOfVisit } from './ux2/copy'; // v1.0 UX pass 2 (#13)
 import { BigCallCard, bigCallDue, closeBigCall, forkKey, openBigCall, useBigCalls } from './ux2/BigCall'; // v1.0 UX pass 2: the Big Call
@@ -106,10 +107,15 @@ const entryKey = (e: { turn: number; move?: number; kind: string } | undefined) 
  */
 function NarrationStrip({ r, entry, fresh, kind }: { r: RaidState; entry: Landing | undefined; fresh: string | null; kind: string }) {
   const n = entry ? narrate(r, entry) : { flavour: r.info.intro };
-  return <p key={fresh ?? 'idle'} className={`v6-ticker w7-strip ${fresh ? 'fresh' : ''} v6-ticker-${kind}`} data-a11y="announced">{/* v1.0 W5 R-087: read once, by the shared live region */}
-    {n.flavour && <span className="w7-flavour">{n.flavour}</span>}
-    {n.mechanic && <span className={`w7-mechanic ${n.flavour ? '' : 'w7-solo'}`}>{n.mechanic}</span>}
-  </p>;
+  return <NarrationLine key={fresh ?? 'idle'} flavour={n.flavour} mechanic={n.mechanic} fresh={!!fresh} kind={kind} />;
+}
+/** Raid room: the strip shows a line of each part; a tap opens the whole text in place (a new landing folds it again). */
+function NarrationLine({ flavour, mechanic, fresh, kind }: { flavour?: string; mechanic?: string; fresh: boolean; kind: string }) {
+  const [open, setOpen] = useState(false);
+  return <button type="button" className={`v6-ticker w7-strip rr-ticker ${fresh ? 'fresh' : ''} v6-ticker-${kind}`} data-a11y="announced" aria-expanded={open} onClick={() => setOpen(o => !o)}>{/* v1.0 W5 R-087: read once, by the shared live region */}
+    {flavour && <span className="w7-flavour">{flavour}</span>}
+    {mechanic && <span className={`w7-mechanic ${flavour ? '' : 'w7-solo'}`}>{mechanic}</span>}
+  </button>;
 }
 
 /** Which way to herd the party at a fork (v0.7.2: landing-aware, scored in the engine by `bestFork`; v0.8 WP-01: burnt-out campfires are harmless). */
@@ -140,6 +146,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [buildPick, setBuildPick] = useState(0);
   const [promo, setPromo] = useState<{ tile: number; label: string; key: number } | null>(null);
   const [leaving, setLeaving] = useState(false); // v0.9: the Leave confirmation names what the party carries out
+  const [modeOpen, setModeOpen] = useState(false); // raid room: the autopilot and speed pop-over
   useEffect(() => { if (!promo) return; const t = window.setTimeout(() => setPromo(null), Math.max(1600, 2600 / speed)); return () => window.clearTimeout(t); }, [promo, speed]);
   useEffect(() => { setBuildPick(0); }, [r.turn]);
   const takeBuild = useCallback((i: number) => {
@@ -319,13 +326,16 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <PartyPanel r={r} />
     <ParcelCounter raid={r} />
     <HeatMeter raid={r} />
-    <AlarmMeter r={r} gates={gates} run={run} />
-    {/* v0.8 WP-08 */}<ThreatChip company={company} />
-    <div className="v5-board-wrap">
-      <p className="v5-here v8b-has-legend"><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}
+    {/* raid room: the alarm, the threat read and Here / Ahead in one block beside the Legend, above the board */}
+    <section className="rr-status" aria-label="Raid status">
+      <AlarmMeter r={r} gates={gates} run={run} />
+      {/* v0.8 WP-08 */}<ThreatChip company={company} />
+      <p className="rr-here"><span><b>Here</b> {here ? (here.kind === 'trap' ? trapText(here.trap ?? 'spikes').name : tileText(here.kind).name) : '—'}</span>
         <span><b>Ahead</b> {run && r.gatesDone === 2 ? (r.turn + 1 >= gates[2] ? 'The Heart\'s door is open: the end of the road' : `The Heart's door opens in ${Math.max(0, gates[2] - r.turn)} turn${gates[2] - r.turn === 1 ? '' : 's'}`)
-          : nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span>
-        {/* v0.8 board legibility */}<LegendButton withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} /></p>
+          : nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${Math.max(0, nextGate - r.turn)} turn${nextGate - r.turn === 1 ? '' : 's'}` : 'The Dungeon Heart'}</span></p>
+      {/* v0.8 board legibility */}<LegendButton className="rr-legend" iconOnly withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} />
+    </section>
+    <div className="v5-board-wrap">
       {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
@@ -352,11 +362,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <NarrationStrip r={r} entry={(phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2) : r.log.at(-1)} fresh={popup?.key ?? null} kind={popup?.kind ?? r.log.at(-1)?.kind ?? 'start'} /></RaidTicker>
     <Coach company={company} act={act} />
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
-    <div className="v5-autopilot" role="group" aria-label="Autopilot">
-      <small>Autopilot <HelpButton topic="autopilot" /></small>
-      {AUTOPILOT.map(a => <button key={a.id} type="button" aria-pressed={autopilot === a.id} onClick={() => onAutopilot(a.id)}>{a.label}</button>)}
-      <p>{AUTOPILOT.find(a => a.id === autopilot)!.hint}{redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? ' Keeps every roll as it comes.' : ' Spends Red Tape when a nudge lands better.') : ''}</p>
-    </div>
+    {/* raid room: the Autopilot row and its explainer moved into the mode chip's pop-over (beside Roll) */}
     <div className="v5-raid-controls">
       <button type="button" className="v4-secondary" onClick={() => setLeaving(true)}>Leave</button>
       <button type="button" className={`v5-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} disabled={!settled || r.stage !== 'roll'} {...hold} onClick={() => { handRoll.current = true; roll(); }}>{/* v1.0 W5 R-034: named by its visible text */}
@@ -365,8 +371,10 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         <span data-why={settled && rollReason(r.stage) ? 'true' : undefined}>{(settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
         {!(settled && rollReason(r.stage)) && bossNext && <span className="a11y-sr"> Roll dice</span>}
       </button>
-      <div className="v4-speed" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
+      <RaidModeChip label={AUTOPILOT.find(a => a.id === autopilot)!.label} speed={speed} auto={level > 0} open={modeOpen} onOpen={() => setModeOpen(true)} />
     </div>
+    <RaidModeSheet open={modeOpen} onClose={() => setModeOpen(false)} options={AUTOPILOT} value={autopilot} onChoose={onAutopilot} speed={speed} onSpeed={onSpeed}
+      note={redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? 'Keeps every roll as it comes.' : 'Spends Red Tape when a nudge lands better.') : ''} />
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
     {champion && showIntro && !awayUp && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
@@ -398,8 +406,31 @@ function Die({ value, rolling, big = false }: { value: number; rolling: boolean;
 
 function PartyPanel({ r }: { r: RaidState }) {
   const [open, setOpen] = useState(false);
-  return <section className="v5-party v6-party" aria-label="Raiding party">
-    <button type="button" className="v5-party-name v6-party-open" onClick={() => setOpen(true)}><b>{r.info.name}</b><small>Party file ›</small></button>
+  const winded = partyWinded(r);
+  const skills = Object.entries(r.skills) as [SkillId, number][];
+  // Raid room: the party is one compact strip (name, chips, small portraits with HP); the whole strip opens the Party file.
+  return <section className="rr-party" aria-label="Raiding party">
+    <button type="button" className="rr-party-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <span className="rr-party-name"><b>{r.info.name}</b><small>Party file ›</small></span>
+      <span className="rr-party-chips">
+        <span title="Loot sack"><LootSack state={lootSackStateFor(r.sack, r.pot)} /> {abbreviate(r.sack)}</span>
+        <span title="Laps">Lap {r.laps + 1}</span>
+        {/* v0.8 WP-01: the party's Winded stacks, until the next boss fight */}
+        {winded > 0 && <span className="v8-winded-chip" title={`Winded: −${RAID.windedPct * winded}% attack and defence until the next boss fight`}><WindedIcon /> Winded ×{winded}</span>}
+        {skills.map(([id, lv]) => <span key={id} className="v5-skill-chip" title={skillText(id).name}><EffectSprite skill={id} /> {lv}<span className="a11y-sr"> {skillText(id).name}</span></span>)}
+        {/* v1.0 docs/50: the Board directive this raid runs under (a sticky note), and the Nemesis tag */}
+        {r.directive && DIRECTIVES[r.directive] && <span className="sp-raid-note" data-raid-directive={r.directive}>{DIRECTIVES[r.directive].name}</span>}
+        {r.nemesis && <span className="sp-raid-note nemesis" data-raid-nemesis>Nemesis</span>}
+      </span>
+      <span className="rr-party-heroes">
+        {r.heroes.map(h => <span key={h.id} className={`v5-hero-chip ${h.hp <= 0 ? 'down' : ''}`}>
+          <span className="v5-hero-portrait"><HeroFace raid={r} hero={h} />{h.hp <= 0 && <span className="v5-soul small"><UiIcon name="soul" /></span>}
+            {h.pending.length > 0 && <span className="rr-hero-status">{h.pending.map(st => <StatusIcon key={st} status={st} />)}</span>}</span>
+          <i className="rr-hp" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100))}%` }} /></i>
+          <span className="a11y-sr">{h.name}, {h.hp <= 0 ? 'down, soul collected' : `${Math.round(h.hp)} of ${h.maxHp} HP`}</span>
+        </span>)}
+      </span>
+    </button>
     <Drawer open={open} onClose={() => setOpen(false)} title={r.info.name}>
       <p><b>Purpose of visit:</b> {purposeOfVisit(r)}</p>
       {r.heroes.map(h => <div key={h.id} className={`v6-hero-row ${h.hp <= 0 ? 'down' : ''}`}>
@@ -408,25 +439,9 @@ function PartyPanel({ r }: { r: RaidState }) {
           <small>Carrying {h.gear.length} item{h.gear.length === 1 ? '' : 's'}{h.pending.length ? ` · arriving with ${h.pending.join(', ')}` : ''}</small></span>
       </div>)}
       <p className="v4-muted">Loot sack: {abbreviate(r.sack)} gold. Win and you take it back with 50% interest. Every hero you down drops everything they carry.</p>
+      {/* raid room: the strip's chips in words, for a phone (no hover titles) */}
+      <p className="v4-muted" data-party-raid-line>Lap {r.laps + 1}{winded > 0 ? ` · Winded ×${winded} (−${RAID.windedPct * winded}% attack and defence until the next boss fight)` : ''}{skills.length ? ` · Your monsters' skills: ${skills.map(([id, lv]) => `${skillText(id).name} Lv ${lv}`).join(', ')}` : ''}{r.directive && DIRECTIVES[r.directive] ? ` · Board directive: ${DIRECTIVES[r.directive].name}` : ''}{r.nemesis ? ' · Nemesis party' : ''}</p>
     </Drawer>
-    <div className="v5-party-heroes">
-      {r.heroes.map(h => <div key={h.id} className={`v5-hero-chip ${h.hp <= 0 ? 'down' : ''}`}>
-        <div className="v5-hero-portrait"><HeroFace raid={r} hero={h} />{h.hp <= 0 && <span className="v5-soul small" aria-label="Soul collected"><UiIcon name="soul" /></span>}</div>
-        <span className="v5-hero-name">{h.name}</span>
-        <div className="v4-hpbar"><i style={{ width: `${Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100))}%` }} /></div>
-        <span className="v5-hero-status">{h.pending.map(s => <StatusIcon key={s} status={s} />)}</span>
-      </div>)}
-    </div>
-    <div className="v5-party-meta">
-      <span title="Loot sack"><LootSack state={lootSackStateFor(r.sack, r.pot)} /> {abbreviate(r.sack)}</span>
-      <span title="Laps">Lap {r.laps + 1}</span>
-      {/* v0.8 WP-01: the party's Winded stacks, until the next boss fight */}
-      {partyWinded(r) > 0 && <span className="v8-winded-chip" title={`Winded: −${RAID.windedPct * partyWinded(r)}% attack and defence until the next boss fight`}><WindedIcon /> Winded ×{partyWinded(r)}</span>}
-      {Object.entries(r.skills).map(([id, level]) => <span key={id} className="v5-skill-chip" title={skillText(id as never).name}><EffectSprite skill={id as never} /> {level}</span>)}
-      {/* v1.0 docs/50: the Board directive this raid runs under (a sticky note), and the Nemesis tag */}
-      {r.directive && DIRECTIVES[r.directive] && <span className="sp-raid-note" data-raid-directive={r.directive}>{DIRECTIVES[r.directive].name}</span>}
-      {r.nemesis && <span className="sp-raid-note nemesis" data-raid-nemesis>Nemesis</span>}
-    </div>
   </section>;
 }
 

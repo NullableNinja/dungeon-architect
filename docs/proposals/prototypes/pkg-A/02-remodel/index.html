@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Drag-and-drop Remodel · Package A prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="remodel.css">
+</head>
+<body>
+<div class="k-stage">
+  <div class="k-phone" id="phone"><div class="k-screen" id="screen">
+    <main class="e-app">
+      <header class="e-top">
+        <button class="k-btn k-icon-btn" type="button" id="close" aria-label="Close the editor">✕</button>
+        <div class="e-title"><small>Edit layout · Dungeon 6</small><h1>Arcane Tower</h1></div>
+        <button class="k-btn k-icon-btn" type="button" id="more" aria-label="More: designed plans, layout code, reset">⋯</button>
+      </header>
+      <div class="e-status" id="status"></div>
+      <div class="e-board-wrap"><div class="e-board" id="board"></div></div>
+      <section class="e-tray" aria-label="Components tray">
+        <div class="e-tabs"><div class="k-seg" role="tablist" aria-label="Tray" id="tabs"></div></div>
+        <div class="e-strip" id="strip" role="tabpanel"></div>
+        <div class="e-remove" id="remove"><img src="../kit/art/ui/emblem-shred.webp" alt=""><b>Drop here to remove</b><small id="removeSub">Back to the stockroom</small><button type="button" id="removeBtn" aria-label="Remove the carried tile" tabindex="-1"></button></div>
+      </section>
+      <footer class="e-foot">
+        <button class="k-btn k-icon-btn" type="button" id="undo" aria-label="Undo">↶</button>
+        <button class="k-btn k-icon-btn" type="button" id="redo" aria-label="Redo">↷</button>
+        <div class="e-sum" id="sum" aria-live="polite"></div>
+        <button class="k-btn primary" type="button" id="review">Review</button>
+      </footer>
+    </main>
+  </div></div>
+  <aside class="k-notes">
+    <span class="k-kicker">Package A · prototype 02 of 7</span>
+    <h1>Drag-and-drop Remodel</h1>
+    <p>Remodel becomes one screen that never scrolls: the whole board, a persistent tray in the thumb zone, and Undo and Review under it. While you carry something every place lights up: gold where it can go, red with the reason where it can't (fire code, permits, caps). Drop on a tile to swap. Drop a tray trap on a trap to change its kind (it keeps its permit, free). Drop a board tile on the tray to remove it. Review shows the diff before anything is spent.</p>
+    <div class="k-panel"><h2>Try it</h2><div id="ctl"></div></div>
+    <div class="k-panel"><h2>Measures</h2>
+      <table class="k-measure"><thead><tr><th>Task (D6, 8 h save)</th><th class="n">Today</th><th class="n">Here</th></tr></thead><tbody>
+        <tr><td>Swap two tiles</td><td class="n">8 taps, 1–2 scrolls</td><td class="n">1 drag + 2 taps</td></tr>
+        <tr><td>Replace a trap with another kind</td><td class="n">10 taps, 3–4 scrolls</td><td class="n">1 drag + 2 taps</td></tr>
+        <tr><td>…when it breaks the fire code</td><td class="n">+2 taps, error off screen</td><td class="n">red before the drop</td></tr>
+        <tr><td>Editor height</td><td class="n">2,304 px (2.7 screens)</td><td class="n">1 screen</td></tr>
+        <tr><td>Board and tray on screen together</td><td class="n">never</td><td class="n">always</td></tr>
+      </tbody></table>
+    </div>
+    <div class="k-panel"><h2>Things to try</h2><ul>
+      <li>Drag a trap from the tray onto the <b>corridor</b> tiles (grey). Two traps in a row are fine; a third goes red: "Fire code".</li>
+      <li>Drag a tray trap onto an existing trap: "Change kind · free".</li>
+      <li>Drag a board tile onto another: they swap, with the synergy you gain or lose. Drag one onto the tray to remove it.</li>
+      <li>No mouse or no drag? Tap a tile, then tap a lit place (the same rules, lit the same way).</li>
+      <li>Spend past 10 permits: the cost chip turns amber and shows the gold.</li>
+      <li>Close with changes: it asks before throwing them away.</li>
+    </ul></div>
+  </aside>
+</div>
+<script src="../kit/kit.js"></script>
+<script src="remodel.js"></script>
+</body>
+</html>

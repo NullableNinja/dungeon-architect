@@ -10,8 +10,6 @@
 
 /* Settings: the backdrop scrolls when the sheet is taller than the screen (open sections on a small phone); the sheet
    keeps its paper face. margin-top: auto keeps it at the bottom while it fits and lets it start at the top when not. */
-.v4-sheet-backdrop.v1p-settings-backdrop { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
-.v1p-settings-backdrop > .v4-sheet { margin-top: auto; flex: none; }
 .v1p-card { display: grid; gap: 8px; margin: 4px 0; padding: 8px 10px; border: 1.5px solid var(--v9-card-edge, #ddd0b6); border-radius: var(--v9-r-sm, 4px); background: var(--v9-page-hi, #fffaf0); color: var(--v9-ink, #23304b); }
 .v1p-card > summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
 .v1p-card p { margin: 0; }
