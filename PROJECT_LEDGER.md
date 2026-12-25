@@ -3042,9 +3042,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
 - New [doc 62](docs/62_CHATGPT_WAVE3.md): item 22, Competitor Analysis copy keyed by doc 58 ids, with a checker; item 23, paper sound pack 2, 17 cues in C1's API shape, new files only. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains both as GO. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-003.md).
 
+<!-- change: 20261225-claude-prize-games-001 -->
+### 20261225-claude-prize-games-001 — decision: prize mini-games (envelopes, vending machine, Petty Cash)
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Add all of it").
+- **Decision:** Expense Envelopes and a Vending Machine in Competitor Analysis (the wave-1 team is building them), and a Petty Cash envelope after about 1 in 6 raid wins (the Package A results team). The rules are in the [doc 43](docs/43_V1_PLAN.md) decisions log.
+- **Sound:** [doc 62](docs/62_CHATGPT_WAVE3.md) §2 (queue item 23) gains five cues: `envelope_flip`, `reel_spin`, `reel_stop`, `jackpot` and `jam`. [Work log](worklogs/claude/20261225-claude-prize-games-001.md).
+
 <!-- change: 20261225-codex-town-t1-001 -->
 ### 20261225-codex-town-t1-001 — Item 17 T1 Town street and first facades
 - Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t1` from Claude’s `afeb449`.
 - Delivered 33 exact-size lossless alpha WebPs and corresponding PNG masters for the Elevator, Tavern, Head Office, lot, signposts and street kit. The [street proof](art-source/town-library/gallery/t1-street.webp) shows both lighting states at half size.
 - The new validator passed all 33 files. Sky, ridge, road and bunting wrap with exactly matching four-pixel strips. [Work log](worklogs/codex/20261225-codex-town-t1-001.md).
 - Ready for source review. Claude owns Town wiring, outlines and runtime grounding.
+
+<!-- change: 20261225-codex-town-t1-sync-001 -->
+### 20261225-codex-town-t1-sync-001 — synchronize Town T1 review branch
+- Date 2026-12-25 UTC. Codex, `codex/town-t1`.
+- Merged review base `72ec879`, keeping upstream and Town ledger records. No Town source art or runtime asset bytes changed.
+- The Town source and ledger validators passed. [Work log](worklogs/codex/20261225-codex-town-t1-sync-001.md).

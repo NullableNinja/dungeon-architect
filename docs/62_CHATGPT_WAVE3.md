@@ -79,6 +79,11 @@ seeded PRNG and no `Math.random`. The ids:
 | `bullseye` | a secret room found: a hidden-drawer click and a shimmer |
 | `walk_step` | a soft paper footstep, with variations by `seed`; safe at 4 a second |
 | `field_report` | a report slid across a desk and stamped FILED |
+| `envelope_flip` | a paper envelope flipped open; pitch varies with `seed` |
+| `reel_spin` | a vending-machine reel spinning, loopable 1 s |
+| `reel_stop` | one reel clunking to a stop |
+| `jackpot` | coins clattering into a tray; rarity (small / medium / large as uncommon / rare / epic) scales it |
+| `jam` | a vending machine jamming: a soft thunk and a rattle, good-natured, not a fail buzzer |
 
 **Gates:**
 - the tests prove every id schedules without throwing in a mocked AudioContext;
