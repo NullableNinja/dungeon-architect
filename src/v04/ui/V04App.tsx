@@ -605,7 +605,7 @@ function Ceremony({ rank, onClose }: { rank: number; onClose: () => void }) {
       <h2>{rankTitle(rank)}</h2>
       <p className="v1-ceremony-speech">{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
       <PromotionGains rank={rank} />{/* Package C (C-10): every number the promotion changed */}
-      <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b" className="compact" /></div>
+      <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a#" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b#" className="compact" /></div>
       <button type="button" className="v4-primary v4-big" ref={done} onClick={onClose}>Back to work</button>
     </article>
   </div>;

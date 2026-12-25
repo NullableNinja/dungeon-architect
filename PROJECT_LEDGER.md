@@ -4363,3 +4363,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** `tests/v1-staff-it.test.tsx` 4/4; `v1-a11y` and `v08-threat-advice` pass (one timeout under load, which passes alone); tsc 0.
 - **Shared files touched:** `RaidView.tsx` (one prop), `Threat08.tsx`. [Work log](worklogs/claude/20261225-claude-v1-backlog-002.md).
 
+<!-- change: 20261225-claude-v1-backlog-003 -->
+### 20261225-claude-v1-backlog-003 — v1.0 W7: line pools, second pass
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. Copy is Claude's draft for the narrative owner.
+- **Workplace Incident captions:** each incident rotates 6 lines (`lines.json` `incidents`).
+- **Retried story slots:** a story party back at a retried slot says new intro and mid-boss lines (`storyRetry`). The slot's losses since its last win are saved in a new optional field, `DungeonState.slotLosses`; old saves load unchanged.
+- **Staff cameos:** the promotion ceremony's two cameos, the smith, payroll and the recruiter take a new line on every visit (`staffKey` ending in `#`; their staff grow to 11–12 lines each). Everything uses the existing no-repeat rotation (`lineBag.ts`). Doc 43 W7.
+- **Evidence:** the new `tests/v1-line-pools-2.test.ts` passes 6/6; content-gate and v1-line-pools pass 131/131; the save, raid, battle-control and staffing suites pass 231/231; tsc 0.
+- **Shared files touched:** `V04App.tsx`, `BlacksmithScreen.tsx`, `CompanyScreen.tsx` and `TavernScreen.tsx` (one key each, two in V04App and Blacksmith); `BattleView.tsx` (the caption); `StaffCameo.tsx`; `raid.ts` (settle and one call); `dungeon.ts` (one optional field). [Work log](worklogs/claude/20261225-claude-v1-backlog-003.md).
+

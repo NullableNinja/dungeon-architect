@@ -59,6 +59,8 @@ export interface DungeonState {
   stances?: Record<string, StanceId>;
   /** v0.10.3 milestone crate (docs/44 §5): raids played here before the clear that count toward it. Absent = 0. */
   crateRaids?: number;
+  /** v1.0 W7 second pass: losses at the current raid slot since the last win (a story party's retry lines). Absent = 0. */
+  slotLosses?: number;
   /**
    * v0.12 board redesign (docs/53 §4, Tommy §7.1): the floor plan's shape. Absent = the original ring (a save from before
    * v0.12, until its load reshapes it: see reshape.ts). Always the last key, after `chords` (a reload keeps key order).

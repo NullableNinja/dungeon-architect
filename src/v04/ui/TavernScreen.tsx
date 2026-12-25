@@ -119,7 +119,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   const nextFrom = freeLeft > 0 && freeCount > freeLeft ? hireCostFor(company, 'goblin_grunt', 'common', company.monsters.length + freeLeft) : null; // the common rate: rarer recruits cost more
   return <div className="v4-screen v4-tavern">
     <SceneBanner id="bg_tavern" />
-    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
+    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter#" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
     {ECON.liteR6 && <RateCard company={company} />}
     {ECON.liteR6 && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
     <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>

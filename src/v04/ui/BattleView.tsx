@@ -16,6 +16,11 @@ import { directorAbilityName } from '../engine/text07'; // v0.7 art plumbing: di
 import './v07.css';
 import { IncidentCard, incidentCard, incidentMs } from './BattleControls'; // v0.10 Workplace Incidents
 import { announce } from './a11y/announce'; // v1.0 W5 R-087
+import { isIncidentId } from '../engine/battleControls';
+import { incidentLine } from '../engine/linePools'; // v1.0 W7 second pass
+import { SESSION_LINES } from '../engine/lineBag';
+
+let battleSeq = 0;
 
 type BattleUnit = BattleResult['units'][number];
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
@@ -180,7 +185,10 @@ export function BattleView({ battle, speed, onDone, theme = 'basement', bossGate
   const hitTargets = new Set(current?.events.filter(e => e.kind === 'damage' && (e.amount ?? 0) > 0).map(e => e.target));
   const critTargets = new Set(current?.events.filter(e => e.kind === 'damage' && e.crit).map(e => e.target));
   const healTargets = new Set(current?.events.filter(e => e.kind === 'heal').map(e => e.target));
-  const caption = current?.events.find(e => e.kind === 'incident' && e.phase === 'fire')?.text ?? current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
+  // v1.0 W7 second pass: an incident's caption is the next line of its rotation, one per battle event (same on re-render).
+  const battleKey = useMemo(() => `b${++battleSeq}`, [battle]);
+  const fired = current?.events.find(e => e.kind === 'incident' && e.phase === 'fire');
+  const caption = (fired && isIncidentId(fired.incident) ? incidentLine(SESSION_LINES, fired.incident, `${battleKey}:${fired.i}`) : fired?.text) ?? current?.events.find(e => e.kind === 'damage' || e.kind === 'heal' || e.kind === 'ko' || e.kind === 'status')?.text ?? current?.events[0]?.text ?? '';
   useEffect(() => { announce(caption, { priority: 0 }); }, [caption]); // v1.0 W5 R-087: hits, rate-limited (the fight's result is read from the raid log)
   // Art wire: `theme` is the dungeon's art kit (a theme or a division): its biome-library battle / boss stage, else the
   // neutral boss stage at a gate, else the legacy room backdrop. The floor band rides along as data for grounding checks.

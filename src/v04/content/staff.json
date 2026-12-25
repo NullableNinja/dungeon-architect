@@ -12,7 +12,16 @@
     "lines": [
       "Your bones aren't deductible.",
       "Overtime is currently a rounding error.",
-      "Please stop paying yourself in teeth."
+      "Please stop paying yourself in teeth.",
+      "Training invoices go through me. The first one is on the house.",
+      "I have itemised your gold. It is mostly item one.",
+      "Your pay stub is in the post. The post is on fire.",
+      "Deductions this month: tax, more tax, and a goblin.",
+      "I balanced the books. They fell over again.",
+      "Bonuses are paid in experience. Experience is not legal tender.",
+      "Please initial here, here, and in blood here.",
+      "The budget is fine. The budget is always fine.",
+      "I round down. It builds character."
     ]
   },
   "office_staff_a_03": {
@@ -69,7 +78,15 @@
     "lines": [
       "Can you work weekends and under bridges?",
       "Our benefits include a chair. Sometimes.",
-      "Let's discuss your career in mild menace."
+      "Let's discuss your career in mild menace.",
+      "Every hire reports to the first open post. I do the paperwork.",
+      "Fresh applicants. Most of them read the job advert.",
+      "References checked. The references were also monsters.",
+      "Starting salary is competitive. Competing for it is mandatory.",
+      "Our onboarding takes four minutes and one waiver.",
+      "I screen for teeth, attitude and a working pulse. Two out of three.",
+      "Interviews are on Tuesdays. Fights are every day.",
+      "The probation period is one raid. Good luck."
     ]
   },
   "office_staff_a_07": {
@@ -77,7 +94,16 @@
     "lines": [
       "I temper steel and workplace expectations.",
       "The forge is on a performance plan.",
-      "That's not smoke. It's a visual KPI."
+      "That's not smoke. It's a visual KPI.",
+      "Three of a kind? I can make that one shinier.",
+      "Bring me spares. I turn spares into problems for heroes.",
+      "Hot metal, cold heart. Standard forge policy.",
+      "I hammer things until they meet the brief.",
+      "Safety goggles are optional. Eyebrows are also optional.",
+      "The anvil has seen worse. The anvil has seen you.",
+      "That blade is overdue for a promotion.",
+      "Sparks are a feature. Please stand clear of the feature.",
+      "Merges in, upgrades out. The queue is short today."
     ]
   },
   "office_staff_a_08": {
@@ -178,7 +204,15 @@
     "lines": [
       "We prefer the term strategic haunting.",
       "All screams are positive engagement.",
-      "Please direct complaints to the void."
+      "Please direct complaints to the void.",
+      "Congratulations are on the press release. I wrote them myself.",
+      "The promotion is trending in all nine circles.",
+      "I have scheduled a photo opportunity. Please look menacing.",
+      "Your new title tested well with focus groups of the damned.",
+      "We are calling it a strategic elevation.",
+      "The heroes will hear about this. I made sure.",
+      "I have drafted a statement. It says you deserved it.",
+      "The applause is pre-recorded. The sincerity is not."
     ]
   },
   "office_staff_b_07": {
@@ -226,7 +260,15 @@
     "lines": [
       "Your new meeting room is in the crypt. I checked the accessibility route.",
       "I booked a room with fewer teeth.",
-      "The agenda is breathing. Shall I cancel?"
+      "The agenda is breathing. Shall I cancel?",
+      "Your calendar is clear. I cleared it with a mallet.",
+      "New title, same desk. The desk is bigger, though.",
+      "I have ordered the business cards. They are slightly on fire.",
+      "Congratulations. Your inbox has tripled.",
+      "Your new office has a window. The view is a pit.",
+      "I have moved your meetings to after the ceremony. All of them.",
+      "The nameplate is engraved. Please do not get demoted.",
+      "Promotion paperwork filed. I kept a copy for blackmail."
     ]
   }
 }

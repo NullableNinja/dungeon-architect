@@ -211,7 +211,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const counter = visit ? c.nemesis?.counter : undefined;
   const directed = directiveMods(c); // v1.0 R-061: the Board Meeting directive in force covers this raid
   const heroes = withDirective(visit ? nemesisHeroes(rolled, c.nemesis?.beaten ?? 0, counter) : soft ? rolled.map(h => softenHero(h, soft)) : rolled, directed?.mods.heroHpPct, directed?.mods.heroAtkPct);
-  const info = partyQuotes(c, party); // v1.0 W7 (R-020): pool lines for generated parties; text only, no rng drawn
+  const info = partyQuotes(c, party, replay ? 0 : d.slotLosses ?? 0); // v1.0 W7 (R-020): pool lines for generated parties, and a story party's retry lines; text only, no rng drawn
   const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct * seatedAuraPower(c, d, heroes.map(h => h.classId)) / 100)) : basePot; // v0.7 directors; v0.10 R-081
   // v0.7 Strategy Board (R&D node 6): the raid opens with one random skill at level 1.
   const opening: Partial<Record<SkillId, number>> = talentBonus(c).startSkill ? { [pickFrom(createRng(seed, 'v07-start-skill'), SKILL_IDS)]: 1 } : {};
@@ -807,11 +807,14 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   // v0.10.3 milestone crate (docs/44 §5): HQ raids before the clear that got somewhere (the exit-toll rule, so no turn-0 Leave farm).
   // v1.0 readiness (QA V1-05, lead decision): only raids played to the end (won, or lost at the final gate) count; a Leave never does.
   const crateRaids = !r.division && !r.replay && !d.cleared && !abandoned ? (d.crateRaids ?? 0) + 1 : d.crateRaids;
-  const settled = { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow };
-  // The count sits before `incomeDust` and `chords`, where a reload's repair puts it (a reload must give the same save).
+  // v1.0 W7 second pass: losses at this raid slot since the last win (a story party back for a retry says new lines).
+  const slotLosses = !won && !r.replay && !r.division && !d.cleared ? (Number.isFinite(d.slotLosses) ? Math.max(0, Math.trunc(d.slotLosses!)) : 0) + 1 : 0;
+  const { slotLosses: _lastSlot, ...dungeonKept } = d;
+  const settled = { ...dungeonKept, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow };
+  // The counts sit before `incomeDust` and `chords`, where a reload's repair puts them (a reload must give the same save).
   // v0.12: then `shape`, and the layout record last (repairFranchise writes it there).
   const { incomeDust: dust, chords, shape, franchise, ...early } = settled;
-  next = replaceDungeon(next, crateRaids ? { ...early, crateRaids, ...(dust ? { incomeDust: dust } : {}), ...(chords !== undefined ? { chords } : {}), ...(shape !== undefined ? { shape } : {}), ...(franchise ? { franchise } : {}) } : settled);
+  next = replaceDungeon(next, crateRaids || slotLosses ? { ...early, ...(crateRaids ? { crateRaids } : {}), ...(slotLosses ? { slotLosses } : {}), ...(dust ? { incomeDust: dust } : {}), ...(chords !== undefined ? { chords } : {}), ...(shape !== undefined ? { shape } : {}), ...(franchise ? { franchise } : {}) } : settled);
   let milestoneCrate: RaidOutcome['milestoneCrate'];
   if (crateRaids !== d.crateRaids && crateRaids && !clearsNow && n >= MILESTONE_CRATE.fromDungeon && crateRaids % MILESTONE_CRATE.every === 0) {
     const crate = openChest(next, MILESTONE_CRATE.chest, { free: true });

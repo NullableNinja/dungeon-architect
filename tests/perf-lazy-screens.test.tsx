@@ -22,7 +22,9 @@ describe('lazy tab screens', () => {
     const act: Act = () => {};
     const html = renderToStaticMarkup(<Suspense fallback={<i>loading</i>}><TavernScreen company={company} act={act} /></Suspense>);
     expect(html).not.toContain('loading');
-    expect(html).toBe(renderToStaticMarkup(<EagerTavern company={company} act={act} />));
+    // v1.0 W7 second pass: the recruiter's cameo says a new line on every visit (mount), so the quote is left out.
+    const noQuote = (h: string) => h.replace(/<q>[^<]*<\/q>/g, '<q></q>');
+    expect(noQuote(html)).toBe(noQuote(renderToStaticMarkup(<EagerTavern company={company} act={act} />)));
   });
 });
 
