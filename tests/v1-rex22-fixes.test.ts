@@ -39,3 +39,62 @@ describe('REX22-02: a stored save from a newer version says so and is kept untou
     expect(() => decodeSave(JSON.stringify({ ...env, format: 'someone-else', version: 3 }))).toThrow(/Not a Dungeon Architect save/);
   });
 });
+
+// ---------- REX22-07: one bad Site Visit agent field ----------
+describe('REX22-07: one bad agent field is repaired and the visit in progress is kept', async () => {
+  const { newCompany } = await import('../src/v04/engine/company');
+  const { newDungeon } = await import('../src/v04/engine/dungeon');
+  const { pickAppearance, appearanceClass } = await import('../src/v04/engine/appearances');
+  const { agentName, autoStep, repairSiteVisit, startVisit } = await import('../src/v04/engine/siteVisit');
+  type ClassId = Parameters<typeof pickAppearance>[0];
+  // A company at Dungeon 4 with three wins (Competitor Analysis open) and Case Files cards; a visit started, then stepped
+  // under Auto to a mid-visit stop.
+  const base = newCompany('rex22-07');
+  const done = [1, 2, 3].map(n => ({ ...(n === 1 ? base.dungeons[0]! : newDungeon(base.seed, n, 0)), cleared: true }));
+  const album = Object.fromEntries((['knight', 'mage', 'rogue'] as ClassId[]).map((cls, i) => [pickAppearance(cls, `rex22:card:${cls}`), i + 1]));
+  let c: typeof base = { ...base, dungeons: [...done, { ...newDungeon(base.seed, 4, 0), raidsWon: 3 }], album, seen: ['unlocks:baseline'] };
+  c = startVisit(c, 0, 0);
+  for (let i = 0; i < 12 && c.siteVisit && c.siteVisit.stage !== 'over'; i++) c = autoStep(c);
+  const good = c.siteVisit!;
+  const text = encodeSave(c);
+  const withAgent = (field: string, value: unknown) => {
+    const env = JSON.parse(text);
+    if (value === undefined) delete env.company.siteVisit.agent[field]; else env.company.siteVisit.agent[field] = value;
+    return env;
+  };
+
+  it('the unmutated visit loads with its agent exactly as stored', () => {
+    expect(good.stage).not.toBe('over');
+    expect(decodeSave(text).siteVisit).toEqual(good);
+  });
+  for (const field of ['name', 'look', 'cls', 'card']) {
+    for (const value of [7, null, [], {}, undefined]) {
+      it(`agent.${field} = ${JSON.stringify(value) ?? 'missing'}: the visit is kept, the field repaired`, () => {
+        const v = decodeSave(JSON.stringify(withAgent(field, value))).siteVisit;
+        expect(v, 'the visit in progress').toBeDefined();
+        const { agent, ...rest } = v!; const { agent: was, ...restWas } = good;
+        expect(rest, 'everything but the agent is as stored').toEqual(restWas);
+        for (const k of ['name', 'look', 'cls', 'card'] as const) {
+          expect(typeof agent[k], k).toBe('string');
+          if (k !== field) expect(agent[k], `${k} kept`).toBe(was[k]);
+        }
+        if (field === 'cls') expect(agent.cls).toBe(appearanceClass(was.card)); // the class read from the card
+        if (field === 'name') expect(agent.name).toBe(agentName(was.card, was.cls)); // the card's own name
+        if (field === 'look') expect(agent.look).toBe(was.card); // the card is the look
+        if (field === 'card') expect(agent.card).toBe(was.look);
+        expect(decodeSave(encodeSave({ ...c, siteVisit: v })).siteVisit, 'stable on re-load').toEqual(v);
+      });
+    }
+  }
+  it('the visit goes on after a repair', () => {
+    let r: typeof c = { ...c, siteVisit: decodeSave(JSON.stringify(withAgent('look', null))).siteVisit };
+    for (let i = 0; i < 4 && r.siteVisit && r.siteVisit.stage !== 'over'; i++) r = autoStep(r);
+    expect(r.siteVisit!.day).toBeGreaterThanOrEqual(good.day);
+  });
+  it('the visit is dropped only when no class can be read: the class and the card (and the look) are all unreadable', () => {
+    const env = withAgent('cls', 'wizard'); env.company.siteVisit.agent.card = 'not-a-card'; env.company.siteVisit.agent.look = 42;
+    expect(repairSiteVisit(env.company.siteVisit)).toBeUndefined();
+    env.company.siteVisit.agent.look = good.agent.look; // a readable look still names the class
+    expect(repairSiteVisit(env.company.siteVisit)?.agent.cls).toBe(appearanceClass(good.agent.look));
+  });
+});
