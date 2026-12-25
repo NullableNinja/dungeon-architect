@@ -1,0 +1,9 @@
+# Modular board art
+
+| Biome | Source kit | Gallery | Diorama mock |
+|---|---|---|---|
+| Level B13 | [parking/](parking/) | [Cream and basalt](gallery/parking.webp) | [Board composition](gallery/parking-mock.webp) |
+
+The six source files follow Doc 53 §8 and Doc 57 §4. The floor repeats on both axes. The dressing atlas contains twelve objects in its first three rows. See [the art notes](NOTES.md) for the cell order.
+
+Run `python3 -I art-source/board-library/validate.py` with Pillow to verify the manifest, codecs, cell geometry, unused cells and repeat seams.

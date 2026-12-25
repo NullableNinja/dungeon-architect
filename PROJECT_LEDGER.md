@@ -2948,3 +2948,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Prototype:** [docs/proposals/adventurer-mode-v2/index.html](docs/proposals/adventurer-mode-v2/index.html), self-contained, 390×844, the game's own art: the Competitor Map and dossier, an agent's paper doll, eight days with a rival event, a Field Kit drop, an evolution, a Merger, a secret room and an elite, the Field Report, the share card and the Intelligence Division tree; a demo plays it unattended; reduced motion; 0 targets under 44 px, 0 text under 12 px, 0 console errors; 25 DSF 2 screenshots looked at and fixed (session scratchpad `adventurer-v2/shots/`).
 - **Evidence:** `npx tsc --noEmit` exit 0; the sim tsconfig reports errors only in the pre-existing goldfind-equip.pending-test.ts; both replay tests pass; the v2 study JSON is byte-identical across runs and after the rebase. [Work log](worklogs/claude/20261225-claude-adventurer-v2-001.md).
 - **Open:** Tommy's decisions (doc 58 §18); the cleric lags in the campaign (10% mean CEO rate) and the class spread is 18–33 points; cards, Mergers, events, Field Kit, perks and the Chaperone are not yet modelled (P7–P9 sim work for Codex); the Site Visit scene is 45% of the screen (charter M1, as in v1; a notes-ticker fix is proposed); all names and lines are drafts for the narrative owner.
+
+<!-- change: 20261225-codex-dungeon-parking-001 -->
+### 20261225-codex-dungeon-parking-001 — Item 15 ND-1 Level B13 pilot
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking` from Claude’s `42b8924`.
+- Delivered the 27 Doc 57 source files for Level B13. The modular board and Crypt-order tile atlas use mustard and concrete. The sixteen arena sources carry measured floor bands. Warden Clampjaw and Gristle Ticketwhistle have source art and content drafts.
+- The stage, board, biome and Director validators pass. Scene foregrounds were reviewed at 390 px and the character strip at 40, 75 and 160 px. [Work log](worklogs/codex/20261225-codex-dungeon-parking-001.md).
+- Ready for review. Claude owns the art processor and runtime integration. Creative approval and device play remain open.
