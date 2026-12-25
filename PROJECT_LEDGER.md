@@ -3706,3 +3706,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - Phone smoke (port 4799): 57 passed, 3 failed. Two are the Big Call test (phone and small), which **fails the same way on a clean 7e87fd4** (the card is never attached). The third is `tabs` 8 h on small, an explainer still open in Crew, which passes on a rerun.
   - `LONG_GUARDS=1 … v10-balance`: 52 passed, 1 failed. The greedy-envelope idle guard reads D38.5 against 1.5 × D25 = 37.5. A **clean 7e87fd4 gives the same 38.5 > 37.5**: it comes with v0.13's board shapes, not this change, which leaves every rule as it was by default.
   - Screens on the v0.14 shell: the session scratchpad `pkgC-build/shots-v014/`. [Work log](worklogs/claude/20261225-claude-pkgC-build-003.md).
+
+<!-- change: 20261225-claude-decisions-004 -->
+### 20261225-claude-decisions-004 — Package C merged with its rules off; the decision is logged
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merges** Package C (`20261225-claude-pkgC-build-001..003`, e182411) into v1-int for v0.16.0.
+- **Conflicts:**
+  - The ledger: both sides kept.
+  - data05.ts imports: the union (`branchRules` plus the doc 57 `ORIGINAL_THEME_IDS`/`themeText`).
+  - css-baseline: both drag.css and empire.css.
+  - v07-dir-audit-ui: Package C's roster text with the doc 57 seat count (`THEME_IDS.length - 2`).
+- **Evidence:** tsc clean. v07-dir-audit-ui, the three pkgc suites and the CSS lint: 43/43.
+- **Decision:** batch 1 stays off until the branch ladder fits the 12 h band; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-decisions-004.md).
