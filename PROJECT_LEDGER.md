@@ -2959,3 +2959,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Replaced both rogue sheets and Ranger A with rounded P-B sprites. Ranger bow hands stay in front of the leafy shoulder cloaks, with a visible draw on action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
 - Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-3-001.md).
 - Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-4-001 -->
+### 20261225-codex-character-rollout-4-001 — art: Ranger and barbarian P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 4 of 6, `codex/v1-character-rollout-4` on `369ee0f`.
+- Replaced Ranger B and both barbarian sheets with P-B sprites. Ranger bow hands stay clear of leafy cloaks. Barbarian poses change from shoulder carry to a forward axe swing. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-4-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
