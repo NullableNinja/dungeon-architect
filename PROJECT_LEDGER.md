@@ -3023,3 +3023,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Delivered 27 Doc 57 source files for Inhuman Resources. The modular board and Crypt-order atlas use rose carpet and manila paper. Sixteen arena sources have measured floor bands. The Director and supervisor art supply Madame Grievance Thornquill and Doris Formwell, with matching draft content.
 - All four validators and the ledger guard pass. Reviewed foregrounds at 390 px, tiles at 28 and 56 px, and characters at 40, 75 and 160 px. [Work log](worklogs/codex/20261225-codex-dungeon-hr-001.md).
 - Ready for creative review. Integrate the Server Pits first. Claude owns the runtime wiring.
+
+<!-- change: 20261225-codex-dungeon-marketing-001 -->
+### 20261225-codex-dungeon-marketing-001 — Item 15 ND-5 The Brand Pit
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/dungeon-marketing` on ND-4 Inhuman Resources, with the `90ffa21` batch approval.
+- Delivered 27 Doc 57 sources (4,662,667 B): the Hype Engine board kit, sixteen tiles and sixteen arenas, plus the Vicereine Spinwell Glossmaw strip, two busts and draft dialogue. See the [board mock](art-source/board-library/gallery/marketing-mock.webp), [scene contact sheet](art-source/biome-library/stages/contact_marketing.webp) and [Director proof](art-source/director-library/gallery/marketing.webp).
+- The four source validators passed. Brand Pit horizons start at y576–640, with maximum foreground edge density 0.0005. All 45 art and Director tests and 4 Python processor tests passed. [Work log](worklogs/codex/20261225-codex-dungeon-marketing-001.md).
+- Source ready for review after ND-4. Claude owns runtime wiring, board placement and balance.

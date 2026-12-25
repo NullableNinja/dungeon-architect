@@ -591,6 +591,19 @@
       "frameHeight": 256,
       "entryCount": 16,
       "transparent": true
+    },
+    {
+      "id": "tiles_marketing",
+      "file": "marketing/tiles.webp",
+      "batch": 5,
+      "width": 1024,
+      "height": 1024,
+      "columns": 4,
+      "rows": 4,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 16,
+      "transparent": true
     }
   ],
   "entries": [
@@ -4804,6 +4817,294 @@
           "height": 256
         }
       ]
+    },
+    {
+      "id": "tiles_marketing_start",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "start",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_minion_room",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "minion_room",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 1,
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_trap",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "trap",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 2,
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_vault",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "vault",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 3,
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_campfire",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "campfire",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 4,
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_shrine",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 5,
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_build",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "build",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 6,
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_card_shrine",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "card_shrine",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 7,
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_memo",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "memo",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 8,
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_corridor",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "tileId": "corridor",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 9,
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_mini",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "gate": "mini",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 10,
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_mid",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "gate": "mid",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 11,
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_final",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "gate": "final",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 12,
+          "x": 0,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_path",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "filler": "path",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 13,
+          "x": 256,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_corner",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "filler": "corner",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 14,
+          "x": 512,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "tiles_marketing_prop",
+      "sheetId": "tiles_marketing",
+      "tier": "approved-upcoming",
+      "themeId": "marketing",
+      "kind": "tile",
+      "filler": "prop",
+      "frames": [
+        {
+          "frame": 0,
+          "cell": 15,
+          "x": 768,
+          "y": 768,
+          "width": 256,
+          "height": 256
+        }
+      ]
     }
   ],
   "themes": [
@@ -4952,6 +5253,18 @@
       "boss_mid": "art-source/biome-library/stages/hr-boss_mid-v1.webp",
       "boss_final": "art-source/biome-library/stages/hr-boss_final-v1.webp",
       "tiles": "art-source/biome-library/hr/tiles.webp"
+    },
+    {
+      "themeId": "marketing",
+      "status": "proposed",
+      "name": "The Brand Pit",
+      "description": "An ad agency in a lava cave, with blank billboards, neon paper and a stage for anything.",
+      "boardLibrary": "art-source/board-library/marketing",
+      "battle": "art-source/biome-library/stages/marketing-battle-v1.webp",
+      "boss_mini": "art-source/biome-library/stages/marketing-boss_mini-v1.webp",
+      "boss_mid": "art-source/biome-library/stages/marketing-boss_mid-v1.webp",
+      "boss_final": "art-source/biome-library/stages/marketing-boss_final-v1.webp",
+      "tiles": "art-source/biome-library/marketing/tiles.webp"
     }
   ]
 }

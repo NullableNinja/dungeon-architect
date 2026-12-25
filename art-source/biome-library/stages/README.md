@@ -8,6 +8,7 @@ The manifest records each original source path, place, camera and measured floor
 | ND-2 | The Hold Line | [All 16 scenes](contact_callcentre.webp) |
 | ND-3 | The Server Pits | [All 16 scenes](contact_servers.webp) |
 | ND-4 | Inhuman Resources | [All 16 scenes](contact_hr.webp) |
+| ND-5 | The Brand Pit | [All 16 scenes](contact_marketing.webp) |
 
 [Final-boss scene comparison](contact_all.webp). Its four columns follow variant order.
 

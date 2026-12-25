@@ -15,3 +15,7 @@ The sixteen floor bands start at y576–640. The largest gap from the annotated 
 ## ND-4 · Inhuman Resources
 
 The sixteen measured floor bands begin at y576–665. Foreground edge share is at most 0.00536, and the nearest same-kind pair differs by 21.77/255. The 390 px proofs place two silhouette stand-ins in each open foreground. All final scenes have a readable Heart and different architecture. [Inhuman Resources scene briefs](HR.md).
+
+## ND-5 · The Brand Pit
+
+The sixteen wall seams are y576–640. The largest deviation from the dominant horizontal band is 16 px. The maximum edge share in the open floor is 0.0005, and the nearest same-kind thumbnail pair differs by 22.56/255. The 390 px proofs leave room for both combatants and keep the four Hearts prominent. [Scene briefs](MARKETING.md) describe the empty costumes, blank billboards and different stage compositions.
