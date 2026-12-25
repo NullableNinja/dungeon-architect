@@ -102,6 +102,23 @@ test.describe('staffing drag-and-drop', () => {
     expect(before.some(u => postOf(company, u, 5) === aKey)).toBe(true); // the weakest took the old desk
   });
 
+  test('REX22-01: a drag released off the board cancels and leaves the board open', async ({ page }) => {
+    const board = await openBoard(page);
+    const before = JSON.stringify((await readCompany(page)).dungeons.map(d => [d.rooms, d.bosses]));
+    for (const from of [board.locator('[data-idle]').first(), board.locator('[data-guard]').first()]) {
+      await from.scrollIntoViewIfNeeded();
+      const a = await centre(from);
+      await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x + 10, a.y - 4, { steps: 2 });
+      await expect(page.locator('[data-staffing-board].sb-carrying')).toBeVisible();
+      // (5,5) is the sheet's backdrop: the release's click lands on the scrim, the common ancestor of press and release.
+      await page.mouse.move(5, 5, { steps: 10 }); await page.mouse.up();
+      await expect(page.locator('[data-staffing-board].sb-carrying')).toHaveCount(0);
+      await page.waitForTimeout(150);
+      await expect(board, 'the board stays open').toBeVisible();
+    }
+    expect(JSON.stringify((await readCompany(page)).dungeons.map(d => [d.rooms, d.bosses])), 'nothing moved').toBe(before);
+  });
+
   test('tap-tap: post a monster, bench a guard, then Undo', async ({ page }) => {
     const board = await openBoard(page);
     const idle = board.locator('[data-idle]').first();

@@ -119,6 +119,26 @@ test.describe('Dungeons, board first', () => {
     await expect.poll(async () => postOf(await readCompany(page), uid, 5)).toBeNull();
   });
 
+  test('REX22-01: a drag released off the board cancels and leaves staffing open', async ({ page }) => {
+    const home = await openDungeons(page);
+    await home.locator('[data-break-room-open]').tap();
+    await expect(home).toHaveAttribute('data-staffing', 'true');
+    const before = JSON.stringify((await readCompany(page)).dungeons.map(d => [d.rooms, d.bosses]));
+    const { width, height } = page.viewportSize();
+    for (const [x, y] of [[5, 5], [width - 5, 5], [width / 2, height - 5]]) {
+      const idle = home.locator('[data-idle]').first();
+      const a = await centre(idle);
+      await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x + 10, a.y - 6, { steps: 2 });
+      await expect(home).toHaveAttribute('data-carrying', 'true');
+      await page.mouse.move(x, y, { steps: 10 }); await page.mouse.up();
+      await expect(home).not.toHaveAttribute('data-carrying', 'true');
+      await page.waitForTimeout(150);
+      await expect(page.locator('[data-board-first]'), `released at ${x},${y}: still on the board`).toBeVisible();
+      await expect(home, `released at ${x},${y}: staffing stays open`).toHaveAttribute('data-staffing', 'true');
+    }
+    expect(JSON.stringify((await readCompany(page)).dungeons.map(d => [d.rooms, d.bosses])), 'nothing moved').toBe(before);
+  });
+
   test('tap a monster, then a post; axe and sizes hold mid-carry', async ({ page }) => {
     const home = await openDungeons(page);
     await home.getByRole('button', { name: 'Previous dungeon' }).tap();
