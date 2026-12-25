@@ -3744,3 +3744,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0160-live-001 — v0.16.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.16.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 0207291 (bundle index-pvDbl-FU.js) after 60 s. Live phone smoke: 69 passed .
+
+<!-- change: 20261225-claude-chatgpt-queue-004 -->
+### 20261225-claude-chatgpt-queue-004 — ChatGPT queue items 24–27 and doc 63; item 18 CA-2 to CA-5 GO
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
+- New [doc 63](docs/63_CHATGPT_WAVE4.md) and four [queue](docs/CHATGPT_QUEUE.md) items:
+  - 24, the Package C ladder tuning;
+  - 25, the Competitor Analysis Auto-pick card-share study;
+  - 26, the board-shape review and exploit probe;
+  - 27, the v1.0 store kit art.
+- Item 18 opens CA-2 to CA-5, since the item 16 rollout is merged.
+- Items 17–23 have been delivered (PRs #68–#76) and are with the integration team. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-004.md).
