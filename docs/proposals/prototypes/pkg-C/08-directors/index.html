@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package C · 08 Board of Directors as a roster · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="pkgc.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="c-room" aria-labelledby="room-title">
+            <div class="ds-titlebar">
+              <button type="button" class="ds-back ds-press" data-hit="44"><span data-icon="back"></span>HQ</button>
+              <h1 class="ds-h1" id="room-title" tabindex="-1">Board of Directors</h1>
+              <button type="button" class="ds-info ds-press" id="info" aria-label="How Directors work"><span>i</span></button>
+            </div>
+            <div class="c-strip dr-next" id="next" role="status"></div>
+            <div class="c-scroll is-paper"><div class="c-pgrid" id="grid" role="list" aria-label="Directors"></div></div>
+            <div class="c-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" id="seatbest"><span class="ds-btn-stack"><span id="sb-t">Seat the best for each raid</span><small id="sb-s"></small></span></button></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>08 · Board of Directors as a roster</h1>
+      <p>Six polaroids on one screen instead of 3,033 px of cards: portrait, level and where each one sits, a red ring on an empty chair. A strip names the
+        <b>best Director for the next party</b> (the counter rule, ×2 aura) with a one-tap Seat. Tap a polaroid for its sheet: the aura and ability in numbers,
+        Level up with the bulk chip, and a seat picker that marks the best dungeon.</p>
+      <p>Rules unchanged (directors.ts: +2% aura a level, ×2 against two or more counter classes, 20 × 1.18<sup>L−1</sup> souls a level).
+        <a href="../index.html">All Package C prototypes</a> · <a href="../PROPOSAL.md">Proposal</a></p></section>
+  </aside>
+</div>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="pkgc.js"></script>
+<script src="app.js"></script>
+<script src="frame.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package C · 02 Silent Partners · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="pkgc.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="c-room" aria-labelledby="room-title">
+            <div class="ds-titlebar">
+              <button type="button" class="ds-back ds-press" data-hit="44"><span data-icon="back"></span>HQ</button>
+              <h1 class="ds-h1" id="room-title" tabindex="-1">Silent Partners</h1>
+              <button type="button" class="ds-info ds-press" id="info" aria-label="How Silent Partners work"><span>i</span></button>
+            </div>
+            <div class="c-strip sp-strip">
+              <div class="ds-seg" id="seg" role="group" aria-label="Silent Partners view" style="flex:1"><button type="button" aria-pressed="true" data-v="sale">The sale</button><button type="button" aria-pressed="false" data-v="bylaws">Bylaws <span class="ds-count c-num" id="div-n">2</span></button></div>
+            </div>
+            <div class="c-scroll" id="sale">
+              <div class="sp-held">
+                <div class="sp-board" aria-hidden="true" id="board"></div>
+                <div class="sp-held-n"><span class="c-lab">Held</span><span class="c-big"><span id="held">55</span> partners</span><span class="sp-mult">×<span id="mult">2.10</span> all gold</span></div>
+              </div>
+              <div class="sp-offer" id="offer-card">
+                <div class="sp-offer-h"><span class="c-lab">Waiting to buy in</span><span class="c-cap">grows with every win</span></div>
+                <div class="sp-offer-n"><span class="c-big sp-plus">+<span id="offer">38</span></span><span class="sp-after">sell now: <b id="after-p">93</b> partners · <b class="c-up">×<span id="after-m">2.86</span></b></span></div>
+                <div class="c-meter" id="meter" role="img" aria-label="Offer 38 of the 55 that doubles your partners"><i></i><b id="meter-b">38 / 55</b>
+                  <span class="c-mark is-rec" style="left:50%"><span>doubles at +55 · D11</span></span>
+                  <span class="c-mark" style="left:86.4%"><span>D15</span></span>
+                </div>
+                <div class="sp-advice" id="advice" role="status"></div>
+              </div>
+              <div class="sp-fore" role="list" aria-label="Forecast">
+                <div class="sp-fc" role="listitem"><span class="c-lab">Sell now</span><b class="c-num" id="fc-now">×2.86</b><span class="c-cap">D9 · +38</span></div>
+                <div class="sp-fc is-rec" role="listitem"><span class="c-lab">At D11</span><b class="c-num">×3.20</b><span class="c-cap">+55 · about 2.5 h</span></div>
+                <div class="sp-fc" role="listitem"><span class="c-lab">At D15</span><b class="c-num">×4.00</b><span class="c-cap">+95 · about 5.5 h</span></div>
+              </div>
+              <div class="sp-diff">
+                <div><span class="c-lab c-up">You keep</span>
+                  <ul><li><b>41</b> monsters, gear and looks</li><li><b>2.1K</b> souls, Strategy Board 18/40</li><li><b>5</b> Directors, Case Files</li><li>Title <b>Floor Manager</b></li></ul></div>
+                <div><span class="c-lab" style="color:var(--role-danger-ink)">Starts over</span>
+                  <ul><li>Gold <b>1.9M</b> → 0</li><li>Training <b>Lv 140</b> → 1</li><li>Monster levels <b>52</b> → 1</li><li>Branches D1–D9 reopen</li></ul></div>
+              </div>
+              <p class="c-cap sp-track"><img class="c-coin" src="../shared/ui/ui-dungeons.webp" alt=""> Fast-track: back to D9 in about 40 min. Each re-clear is one raid (about 4 min).</p>
+            </div>
+            <div class="c-scroll" id="bylaws" hidden></div>
+            <div class="c-dock" id="dock">
+              <button type="button" class="ds-btn ds-btn--primary ds-press" id="sell"><span class="ds-btn-stack">Sell the company<small id="sell-sub">+38 partners · ×2.86</small></span></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>02 · Silent Partners</h1>
+      <p>Selling the company brings in <b>Silent Partners</b>: +2% on all gold each, for good. The offer is live: it grows with every win, the meter turns gold
+        when selling would double your partners, and the advice says when to wait and what waiting is worth. Signing is a short ceremony; the Dividends it pays
+        buy permanent <b>Bylaws</b>.</p>
+      <p>The company: second run, 55 partners held, at D9. Numbers from the C2 model (partners = 70 × (lifetime gold ÷ 1M)<sup>¼</sup>). <a href="../index.html">All Package C prototypes</a> ·
+        <a href="../PROPOSAL.md">Proposal</a></p></section>
+    <section class="pf-card"><h2>Prototype options</h2>
+      <div class="pf-ctrls">
+        <div class="pf-ctrl"><span id="l-st">Start at</span><div class="pf-opts" role="group" aria-labelledby="l-st"><button type="button" data-st="run2" aria-pressed="true">Run 2, D9</button><button type="button" data-st="first" aria-pressed="false">First offer, D5</button></div></div>
+        <div class="pf-ctrl"><span id="l-w">Try it</span><div class="pf-opts"><button type="button" id="win">Win a raid</button></div></div>
+      </div>
+      <p>"First offer, D5" is Tommy's case: today it reads +6%; here it is +55 partners, ×2.10, and the advice says to sell (it pays back in about 20 min).</p>
+    </section>
+  </aside>
+</div>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="pkgc.js"></script>
+<script src="app.js"></script>
+<script src="frame.js"></script>
+</body>
+</html>
