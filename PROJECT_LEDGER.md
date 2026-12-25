@@ -5043,3 +5043,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - all 16 `art-source/*/validate.py` PASS;
   - `site-visit.e2e.mjs` + `town.e2e.mjs`: 16 passed, 0 flaky (5.4 min). This used a local config importing `tests/e2e/playwright.config.mjs`, webServer `npx vite preview --port 4855 --strictPort`, `/opt/pw-browsers/chromium`, `--retries=1 --trace off`. Note: the small project's site-visit cases return early by design.
   - [Work log](worklogs/claude/20261225-claude-ladder-001.md).
+
+<!-- change: 20261225-claude-v0260-001 -->
+### 20261225-claude-v0260-001 — version 0.26.0: the speed split and v1 backlog, Package D's remaining pieces, Vera's Overtime crew fix, the ladder and Auto-pick studies
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.25.0:**
+  - **v1 backlog** (e66d8e5, `20261225-claude-v1-backlog-001..007`): the Handbook and reward reveal are now lazy, and the entry chunk is −11.9% (1,615 kB). Also "Staff it" on threat rows, line pools pass 2, the active-play streak bonus (+1%/6 min to +10%, with a row on the statement), a trap kind change that keeps its permit, Remodel Review thumbnails, and Arrange-posts Undo.
+  - **Package D's remaining pieces** (`claude/v1-pkgd-rest` 20614bb, `20261225-claude-pkgD-rest-001..011`): income bars, the first paycheck, raid events in the ticker, boon cards on the B beat, the HQ tray count on the Town's Head Office, the envelope crack, the Career track, and Package A on the ladder. The review letter is a Takeover with its H ladder.
+  - **Vera VQ-28** (6fc4973): Overtime and Hostile Takeover fight only with the crew stationed at the start.
+  - **Items 24 and 25** (`claude/v1-ladder-autopick` 1357237): reports only. Neither passed, and no runtime change was made.
+- **Decision rows added to doc 43:** the Auto-pick guard measured against random builds, and Package C batch 1 off for v1.0.
+- **Gates:**
+  - Candidate before Package D's rest and the reports: tsc 0; full vitest 2437 passed, 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 61/61.
+  - After the merges: tsc 0, and lint, pkgA, HQ, raid-room, Vera-04, Town and Special 131/131.
+- **Open:** `town.e2e` "drag, tap, keys" flaked 2 of 37 on Package D's branch (an explainer's Got it opening under the Town tap). Left for the QA pass.
+- Full gates in `release.sh 0.26.0`. [Work log](worklogs/claude/20261225-claude-v0260-001.md).
