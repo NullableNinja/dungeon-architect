@@ -36,7 +36,7 @@ export function floatText(at: Element | null, text: string, kind: 'gain' | 'big'
   const el = document.createElement('b');
   el.className = `ds-float${kind === 'big' ? ' is-big' : kind === 'spend' ? ' is-spend' : ''}`;
   el.setAttribute('aria-hidden', 'true');
-  el.textContent = text;
+  el.dataset.text = text; // drawn by CSS (::before): a fading number is decoration, never page text (axe, screen readers)
   document.body.appendChild(el);
   const w = el.offsetWidth || 0, h = el.offsetHeight || 0;
   const x = Math.max(4, Math.min(window.innerWidth - w - 4, p.x - w / 2)), y = (kind === 'spend' ? r.top : r.top - h * 0.2);
@@ -59,7 +59,7 @@ export function walletCaption(text: string): void {
   const el = document.createElement('span');
   el.className = 'ds-caption';
   el.setAttribute('aria-hidden', 'true');
-  el.textContent = text;
+  el.dataset.text = text;
   el.style.left = `${r.left + r.width / 2}px`; el.style.top = `${r.bottom + 6}px`;
   document.body.appendChild(el);
   window.setTimeout(() => el.remove(), 1600);

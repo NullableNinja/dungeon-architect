@@ -4209,3 +4209,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **`src/v04/ui/dice/RaidDie.tsx`**: a 3D paper cube thrown (280 ms) and tumbled (600 ms) onto the seeded face, the thunk at +880 ms, the first hop 120 ms later (was 400–700 ms); parts divide by speed with floors; hand rolls always tumble; autopilot at ×4 lands at once. Face-swap fallback without preserve-3d and under reduced motion. Fork rolls now tumble. **Hold to roll** charges the existing Roll button (a tap still rolls; its name is unchanged).
 - Shared file touched: RaidView.tsx (the die, the hand flag, the hop delay, the hold handlers). BoardStage, ui/board and the speed group are untouched.
 - Evidence: tsc 0; tests/v1-dice.test.tsx 9/9; the 18 raid files 332 passed; frames at 4× CPU: roll median 16.7 ms on a 16.7 ms floor, p95 83–100 ms, against the old die's 67–100 ms on the same probe. Full gates in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-004.md).
+
+<!-- change: 20261225-claude-pkgD-feel-005 -->
+### 20261225-claude-pkgD-feel-005 — Package D feel: the floating "+N" is decoration (axe fix from the step 2 gate run)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch; not pushed; version unchanged.
+- Step 2's gate run (c8918e6): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` 54 passed; vitest 2121 passed, 8 failed, 77 skipped (the 8: v10-navigation's first app mount timing out at 30 s under a load average near 40 and cascading; the file alone on the same checkout: 21/21); e2e 72 passed, 1 failed, 1 skipped. The failure: axe on the small phone flagged the fading "+N" float (aria-hidden decoration) still on screen when the Big Call opened.
+- Fix: floats and the wallet caption are drawn by CSS content, never page text; the in-tray's CLAIMED row no longer fades by opacity.
+- Evidence: tests/v1-odometer.test.tsx and the lint 21/21; the e2e rerun in the gate run. [Work log](worklogs/claude/20261225-claude-pkgD-feel-005.md).
