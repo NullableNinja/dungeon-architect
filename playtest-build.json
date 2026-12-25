@@ -1,12 +1,12 @@
 {
-  "version": "0.25.0",
-  "milestone": "the pop-up family, art and copy wiring, Competitor Analysis leftovers",
+  "version": "0.26.0",
+  "milestone": "the speed split and v1 backlog, Package D's remaining pieces",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "c954ffec641e6508bf63eec900d685c87efa8cb0",
-  "sourceTree": "f39b5425782f3d02f2f54e2ee3344a350d130134",
-  "automatedTests": { "passed": 2408, "total": 2408, "skipped": 161, "phoneSmoke": "107/107" },
+  "sourceCommit": "4623149cf6fd52a370f475cce78d18ae2711c474",
+  "sourceTree": "f84af64e0e52d1d5c33c93fc8abce177316d1bed",
+  "automatedTests": { "passed": 2464, "total": 2464, "skipped": 161, "phoneSmoke": "107/107" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "c1e11d0"
+  "previousDeployment": "6cde1af"
 }

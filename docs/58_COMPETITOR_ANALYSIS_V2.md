@@ -964,6 +964,8 @@ SITE_VISIT_V2=1 SITE_VISIT_SEEDS=60 SITE_VISIT_OUT=docs/proposals/adventurer-mod
 | 5 | The meta schedule (+7% a chapter) is an assumption about a player | check it against Intel income: at ~58 a visit and ~4 visits a chapter, ~230 Intel a chapter buys about 1.5 Field Ops nodes (+4.5%) plus seniority (~+3%), so +7% is about right | Codex sim |
 | 6 | People, not bots | Tommy's playtest: does a chapter feel fair at ~25%? | Tommy |
 
+**As built (queue item 25, `20261225-claude-autopick-001`):** row 3's card guard is **not met, and the runtime Auto is unchanged**. At 1,920 visits a row the shipped Auto reads 51.5% (Chain Lightning). Random builds read 50%. The best of the score-weighted, set-preference and per-visit-plan policies reads 41.8%, and 39–49% in chapters 2–8. A Competitor Analysis-only Chain Lightning nerf hands the top spot to Middle Management and Blood Donation (49.6%). Five cards carry a CEO-rate lift of 2–3×, so the fix is either a nerf package or a re-ruled guard; both are for Tommy. Study, tables and options: [AUTOPICK_STUDY.md](proposals/competitor-autopick/AUTOPICK_STUDY.md).
+
 ### 14.4 Guards for the shipped simulator (`tools/sim/siteVisit.ts` when promoted)
 
 - **Every chapter:** first-try CEO rate 18–35% at its expected meta.

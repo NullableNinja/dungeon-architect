@@ -4521,6 +4521,85 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-pkgD-feel-006 — Package D feel: the tip's gate run (steps 1–4 and the axe fix)
 - Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Docs only; not pushed; version unchanged.
 - On 51ee462 (a plain export; load average 20–80 from other agents): tsc 0; build OK; 16 validators PASS; `LONG_GUARDS=1` exit 0; vitest 2121 passed, 25 failed, 77 skipped, every failure a timeout or its cascade (rerun: 13 of the 14 files pass, v10-navigation passes 21/21 alone; its first mount is 15.7 s here vs 18.7 s on base 0cd5b60 on the same machine); **e2e 73 passed, 1 skipped, 0 flaky**. [Work log](worklogs/claude/20261225-claude-pkgD-feel-006.md).
+
+<!-- change: 20261225-claude-pkgD-rest-001 -->
+### 20261225-claude-pkgD-rest-001 — Package D rest: the Town's Head Office carries the HQ in-tray count
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest` on `claude/v1-next` (cc756b6); version unchanged.
+- **Town's HQ count (prototype 08 note):** the Head Office facade carries the HQ in-tray's count as its free tag ("3 in the in-tray", from the desk's own `inTray` selector), and a tap now opens the HQ desk (`{ room: 'hq' }`, was Company; the desk's Career card is one tap to Company). Nothing shows when the tray is empty. Presentation only.
+- Shared files touched: town/buildings.ts (Head Office), tests/v1-town.test.tsx (target, new count test).
+- Evidence: tests/v1-town.test.tsx 15/15. Full gates in the gate run.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-001.md).
+
+<!-- change: 20261225-claude-pkgD-rest-002 -->
+### 20261225-claude-pkgD-rest-002 — Package D rest: Package C's Career review track on the HQ desk
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Career review track on the HQ desk (prototype 08, Package C):** the Career card gains a track: one pip per rank (12), the ranks reached filled and the current one ringed, and one line from the engine's `careerView`: "Rank 4/12 · training 32/50 · review 18/25" ("review ready" when both are met; "the top of the ladder" at rank 12). The old "Review: N of M raids won" sentence stays for screen readers. Presentation only.
+- Shared files touched: none outside hq/ (HqDesk.tsx, hq.css) and tests/v1-hq-desk.test.tsx.
+- Evidence: tests/v1-hq-desk.test.tsx + the lint 20/20. Screenshot in the gate run.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-002.md).
+
+<!-- change: 20261225-claude-pkgD-rest-003 -->
+### 20261225-claude-pkgD-rest-003 — Package D rest: the Board Meeting envelope cracks open
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Board Meeting envelope cracks open (prototype 08):** a tap acknowledges (light haptic; the seal glints, 240 ms), the wax cracks at 500 ms (`seal_crack`, medium haptic, the seal_break fx), the flap folds back and the seal falls away at 700 ms (`page_turn`), the minutes rise out of the envelope at 1,000 ms, and the minutes open at 1,350 ms (was one 650 ms crack). Reduced motion: no movement, both sounds, the minutes at once. The engine's `openEnvelope` runs at the end as before.
+- New: `src/v04/ui/hq/envelope.ts` (`useEnvelopeCrack`, `ENVELOPE_BEATS`) and `hq/envelope.css` (tokens only). Shared files touched: special/Special.tsx (the panel uses the hook; one letter span), tests/v1-special-ui.test.tsx (checks each phase).
+- Evidence: tests/v1-special-ui.test.tsx + the lint 21/21; frames at 200 / 560 / 820 / 1,180 ms looked at (fixed: the disabled envelope faded while opening; the letter rose out of view).
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-003.md).
+
+<!-- change: 20261225-claude-pkgD-rest-004 -->
+### 20261225-claude-pkgD-rest-004 — Package D rest: income bars on supervisor rows
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Income bars (prototype 04):** a new `system/IncomeBar.tsx` (+ `income.css`, tokens only). The shift fills across the row on Package B's cycle times (`engine/branches.ts` `cycleSeconds`, 20 s at D1 ×1.6 a dungeon), phased to the last claim; each finished shift pops "+N" off the bar's end (S tier, CSS text, aria-hidden) with one soft `coin_tick` pitched by the row (at most one per 400 ms on the screen); a shift under 1.2 s is a running shimmer with "+N/s". The fill is one CSS transform animation and the pop listens for `animationiteration`, so a screen of bars costs no JS per frame. Reduced motion fills in quarter steps and never pops. Display only: pay accrues and banks as before.
+- Applied to Branch Offices' supervisor rows (its old width-animated shift bar retired; empire.css baseline lowered by 7 selectors).
+- Shared files touched: empire/BranchOffices.tsx (ShiftBar uses IncomeBar), empire/empire.css (dead bar rules), tests/fixtures/css-baseline.json.
+- Evidence: new tests/pkgD-income.test.tsx 5/5; the lint and the Branch Offices files pass. Screenshot `01-income-pop` looked at (fixed: "51.2 s" now "51 s"; the pop holds longer).
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-004.md).
+
+<!-- change: 20261225-claude-pkgD-rest-005 -->
+### 20261225-claude-pkgD-rest-005 — Package D rest: the first paycheck pop-up
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **First paycheck (prototype 04 variant D, M tier):** the first time a new company's Interim Supervisor has takings waiting, a pop-up (the shell's sheet, in the overlay queue as a game-started popup; `ladderRoot('M')`, the claim sound and a medium haptic) says "+75 gold · Mosswick Dampwell ran the branch while you raided. Payroll noticed." Collect pays with the collect choreography (5 chits, the odometer) through the engine's own `claimIncome` for that branch. Shown once per company (`first-paycheck` in the existing `seen` list). **Safe for old saves:** it needs an Interim Supervisor that has clocked in (only companies made since v0.8) and no Collect ever (`stats.collects` 0); every golden save is checked to never show it. Closing files it and leaves the takings in the in-tray. Waits while a raid, statement, memo, shift report, ceremony or tour holds the screen.
+- New: `src/v04/ui/hq/FirstPaycheck.tsx`, `hq/paycheck.css`. Shared files touched: V04App.tsx (one mount line and its import).
+- Not changed (the engine team's call per the prototype): how soon the first paycheck arrives; no rule, price or save field changes.
+- Evidence: new tests/pkgD-first-paycheck.test.tsx 5/5 + the lint. Screenshots `02-paycheck-*` (full, reduced, mid-collect) looked at.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-005.md).
+
+<!-- change: 20261225-claude-pkgD-rest-006 -->
+### 20261225-claude-pkgD-rest-006 — Package D rest: raid event cards move to the ticker
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Raid event cards move to the ticker (prototype 05/06, D2-09):** the cards that popped over the board (covering the tiles being watched) and stacked into a feed now take the yellow ticker strip under the board, one at a time: the event's icon, its headline in the tone's ink (teal-dark good for you, tomato-ink good for them, ink-2 neutral), the one line of why, the stamp for big moments, and a timer bar. Same `eventCards.ts` mapping, queue and timing by speed; the cards still wait for the token to land and are filed when a battle or a pick opens; tap the strip for the next. Between events the strip shows the narration line as before (same box, so the controls never jump). Reduced motion: no slide, no timer bar. The board's recent-events feed is retired with the floating card.
+- New: `src/v04/ui/system/RaidTicker.tsx` and `system/ticker.css` (tokens only). **RaidView edit is the mount only** (3 lines: the EventLayer line out, the narration strip wrapped in `<RaidTicker>`, the import). `events/EventLayer.tsx` is unchanged except `EventIconArt` is exported; the layer still renders on its own (BattleControls uses its art).
+- Shared files touched: RaidView.tsx (mount), events/EventLayer.tsx (one `export`), tests/v08-events.test.tsx (the mount test now checks nothing floats over the board).
+- Evidence: new tests/pkgD-ticker.test.tsx 2/2; the 12 files that render the raid or the event layer + the lint 238/238. Screenshots `03-ticker-card-*` looked at (fixed: the narration strip's flex layout beat the event grid; the tone colour was overridden; long headlines now wrap to two lines).
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-006.md).
+
+<!-- change: 20261225-claude-pkgD-rest-007 -->
+### 20261225-claude-pkgD-rest-007 — Package D rest: boon cards deal on the B beat (the card shrine)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Boon cards on the B beat (prototype 05, "choose-1-of-3 boon cards after a B"):** a new `system/BoonDeal.tsx` (+ `boon.css`, tokens only) puts a pick-one-of-three offer on the reward ladder's big tier: the source sticker shakes twice with a growing glow, bursts at 800 ms (`foil_flash`), and the three cards deal face down and flip at 900 / 1,050 / 1,200 ms (`card_flip`, rising), then wait for the pick. The first tap before the deal ends skips to the dealt state, so a tap never picks by accident. It is game-started, so the ladder's 60 s cap applies (a second big offer inside a minute deals on M, no burst). It waits undealt while the welcome-back sheet sits on top. Reduced motion: dealt at once, the first tap picks.
+- **Applied to the raid's card shrine** (the game's pick-1-of-3 boons for the crew), with the shrine's own tile sticker as the source. Interpretation, for the lead: the prototype's B tier deals three items from a chest; Package D's note asks for choose-1-of-3 boon cards after a B. With no rule changes allowed, the boon offer that exists is the shrine's; the offer, its cards and the pick are unchanged.
+- Shared files touched: RaidView.tsx (PickOverlay: the card list wrapped in `<BoonDeal>`, and the import; 4 lines).
+- Evidence: new tests/pkgD-boon.test.tsx 3/3; the raid UI, a11y, ux2 and integration files + the lint 99/99. Frames at 300 / 850 / 1,000 / 1,300 / 2,400 ms looked at (fixed: the deal played hidden under the away sheet; "Tap to deal" sat outside the sheet).
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-007.md).
+
+<!-- change: 20261225-claude-pkgD-rest-008 -->
+### 20261225-claude-pkgD-rest-008 — Package D rest: Package A's review letter, star chests and Petty Cash on the reward ladder
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Package A on the reward ladder (`useLadder` + `ladderRoot`):**
+  - **The performance review letter is an H** (3.6 s): the root carries `ds-ladder`, `data-tier="H"` and `--lad-ms`; the letter pushes in, the seal slams at 520 ms, the PROMOTED stamp at 640, the name writes on from 760, the three perks deal from 1,300 (200 apart), the speech and buttons at 1,900; the H cue plan (`ladderCues`) and the fanfare haptic. It already waits for a choice ("the first time waits"); a tap from 800 ms skips to the end state, and a tap never picks a perk while the letter is still arriving. The crate it grants reveals on its rarity's tier.
+  - **Star chests** reveal on M / B / H (supply, rare, legendary), through the shared reveal's `moment.tier`.
+  - **Petty Cash** pays on its prize's tier (blank and small S, medium M, large B with the burst ring); the other two envelopes turn over when the tier's beat ends (was a fixed 700 ms); a hand pick keeps its tier, an Auto-continue pick is game-started (the 60 s cap); tap to skip.
+- New: `src/v04/ui/system/pkga-ladder.css` (tokens only). Shared files touched: results/Stars.tsx (ReviewCeremony, the chest claim), results/PettyCash.tsx, tests/pkgA-ui.test.tsx (the perk test runs under Reduced motion, where the letter lands on its end state).
+- Evidence: new tests/pkgD-pkga-ladder.test.tsx 3/3; pkgA-ui, pkgA-petty and the lint 38/38. Review frames at 200–3,800 ms looked at.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-008.md).
+
+<!-- change: 20261225-claude-pkgD-rest-009 -->
+### 20261225-claude-pkgD-rest-009 — Package D rest: the gate run (items 1–8)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Docs only; version unchanged.
+- Gate run on 0a143ca (the tip of 001–008, 4 CPUs): `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **165 files passed, 13 skipped; 2,332 tests passed, 78 skipped, 0 failed**; `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed**; `npm run build` OK; all 16 `art-source/*/validate.py` PASS; **phone e2e (all `tests/e2e/*.e2e.mjs`, phone + small) 95 passed, 1 skipped, 0 failed, 0 flaky** (local config: webServer `npx vite preview --port 4867`, `--retries=1 --trace off`, the pre-installed Playwright 1.63 through a local, git-ignored `@playwright/test` shim; nothing installed).
+- Screenshots at 390×844 DSF 2, each beside its prototype and looked at: session scratchpad `shots/side-01..07.png` and the frame strips (`06-env-*`, `04-boon-*`, `08-review-*`, `03-ticker-card-*`, `02-paycheck-*`, `01-income-*`). One deliberate difference: the first paycheck is the shell's bottom sheet (new pop-ups use the shell Sheet), not the prototype's centred card.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-009.md).
+
 <!-- change: 20261225-claude-v1-explain-001 -->
 ### 20261225-claude-v1-explain-001 — v1.0 B7 (C6) and B8 (C7): every system explained when it opens; the juice check
 - Date: 2026-12-25 UTC. Actor: Claude (cloud engineer, handed B7/B8 by the lead). Branch `claude/v1-v1-explain`, on a32660e (keeps and finishes the unreviewed WIP 7b14ee7). Presentation only: no rule, save or balance change; version unchanged; no PR.
@@ -4830,6 +4909,155 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0240-live-001 — v0.24.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.24.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages c1e11d0 (bundle index-B_AoXAqQ.js) after 50 s. Live phone smoke: 2 failed 105 passed 2 passed .
+<!-- change: 20261225-claude-qa-vera-008 -->
+### 20261225-claude-qa-vera-008 — QA (Vera, round 2) VQ-28: Overtime and Takeover fight with the crew they started with
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only. Fixed at the lead's request; VQ-26 and VQ-29 (save-code rerolls) deferred past v1.0 by the lead.
+- **Medium, fixed:** crew HP was kept per monster with a missing entry read as full, so a monster posted mid-run fought at 100% (stamina 97% → 100%). A run now records the crew stationed at its start (`crew`, saved and repaired), and only they fight; moved crew keep their HP. Takeover gets the same rule. Old saves keep the old rule. No value changed.
+- Evidence: tests/v022-qa-vera-04.test.ts 3/3 (3 failed before); vitest 2,383 passed / 0 failed; `LONG_GUARDS` 54/54; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-008.md).
+
+<!-- change: 20261225-claude-v1-backlog-001 -->
+### 20261225-claude-v1-backlog-001 — v1.0 W8 (C10): Handbook, art table and reward reveal out of the first screen
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog on claude/focused-ptolemy-0g8hln 986fd0e.
+- Entry chunk 1,709.85 → 1,485.03 kB raw (511.52 → 481.70 kB gzip). The Handbook drawer and page bodies (23.6 kB) and the reward reveal (7.6 kB) are now their own chunks, prefetched on idle. The art URL table is compacted in builds (`scripts/art-table.mjs`) and stays synchronous. The CSS is byte-identical. Doc 46 §6, doc 43 W8.
+- **Evidence:** tsc 0; the affected suites pass, plus the new `v1-art-table` and `v1-lazy-chunks` tests; art loads with 0 errors on the built page. Timings were not settled: the A/B probe ran at load average 72–81 on 4 cores (numbers in the work log).
+- **Shared files touched:** `RaidView.tsx` (one import), `lazyScreens.ts`, `main.tsx`, `StatementJuice.tsx`, `memoLog.ts`. [Work log](worklogs/claude/20261225-claude-v1-backlog-001.md).
+
+<!-- change: 20261225-claude-v1-backlog-002 -->
+### 20261225-claude-v1-backlog-002 — v1.0 W7 R-057: "Staff it" on threat rows
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog.
+- On the Incident Report, each threat row that reads Unstaffed or Risky gets a one-tap "Staff it" (`ui/staffIt.ts`). It takes the strongest break-room monsters for the gate's open seats, or swaps out the weakest seat for a stronger one. It works only on that dungeon, built from `station`, `monsterPower` and `staffAll` (`only`). It is disabled with the reason when nobody stronger is free or a fight is on. Doc 43 W7.
+- **Evidence:** `tests/v1-staff-it.test.tsx` 4/4; `v1-a11y` and `v08-threat-advice` pass (one timeout under load, which passes alone); tsc 0.
+- **Shared files touched:** `RaidView.tsx` (one prop), `Threat08.tsx`. [Work log](worklogs/claude/20261225-claude-v1-backlog-002.md).
+
+<!-- change: 20261225-claude-v1-backlog-003 -->
+### 20261225-claude-v1-backlog-003 — v1.0 W7: line pools, second pass
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. Copy is Claude's draft for the narrative owner.
+- **Workplace Incident captions:** each incident rotates 6 lines (`lines.json` `incidents`).
+- **Retried story slots:** a story party back at a retried slot says new intro and mid-boss lines (`storyRetry`). The slot's losses since its last win are saved in a new optional field, `DungeonState.slotLosses`; old saves load unchanged.
+- **Staff cameos:** the promotion ceremony's two cameos, the smith, payroll and the recruiter take a new line on every visit (`staffKey` ending in `#`; their staff grow to 11–12 lines each). Everything uses the existing no-repeat rotation (`lineBag.ts`). Doc 43 W7.
+- **Evidence:** the new `tests/v1-line-pools-2.test.ts` passes 6/6; content-gate and v1-line-pools pass 131/131; the save, raid, battle-control and staffing suites pass 231/231; tsc 0.
+- **Shared files touched:** `V04App.tsx`, `BlacksmithScreen.tsx`, `CompanyScreen.tsx` and `TavernScreen.tsx` (one key each, two in V04App and Blacksmith); `BattleView.tsx` (the caption); `StaffCameo.tsx`; `raid.ts` (settle and one call); `dungeon.ts` (one optional field); `tests/perf-lazy-screens.test.tsx` (the per-visit recruiter quote is left out of the lazy/eager comparison). [Work log](worklogs/claude/20261225-claude-v1-backlog-003.md).
+
+<!-- change: 20261225-claude-v1-backlog-004 -->
+### 20261225-claude-v1-backlog-004 — v1.0 W2 R-074 (Decision 9): the active-play streak bonus
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. The values are the lead's (delegated) call and are logged in doc 43's decisions table. This is a material balance rule, for Tommy's playtest.
+- **The rule:** time at the desk without a break adds +1% raid gold (win pot and consolation) every 6 minutes, up to +10% after an hour. A 20-minute session tops out at +3%. The streak cools off after 30 minutes with no action. Losses and Leaves never touch it.
+- **Code:** `engine/activeStreak.ts`; optional `CompanyState.activeStreak`, repaired on load (old saves load unchanged); `RaidOutcome.streakPct`. The app's act chain and the 40 h driver (`tools/sim/marcus.ts`, which runs the continuous and idle guards) stamp presence the same way. The stock `simulatePacing` leaves the streak out, as a conservative lower bound: its early probes (`v08-board-bites` fork value) build their companies from it.
+- **First design rejected:** a raid-count version (+1% a raid, capped at +10%) broke the idle-schedule guard (idle depth at 40 h, D40 against 39.75).
+- **Evidence:** `LONG_GUARDS=1` v10-balance 54/54 (582 s, 4 seeds pace-a–d); `tests/v1-active-streak.test.ts` 4/4; tsc 0.
+- **Shared files touched:** `company.ts`, `save.ts`, `raid.ts`, `tools/sim/marcus.ts`, `V04App.tsx` (the act chain). [Work log](worklogs/claude/20261225-claude-v1-backlog-004.md).
+
+<!-- change: 20261225-claude-v1-backlog-005 -->
+### 20261225-claude-v1-backlog-005 — Deferred fixes: trap kind keeps its permit, Review thumbnails, Undo recalls a temp
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team); branch v1-backlog. This closes open items of `20261225-claude-remodel-drag-001` and `20261225-claude-staffdrag-001`.
+- **Lead decision 3:** a tray trap dropped on a trap of another kind changes its kind in place (`retrapTile` and a `retrap` op). The trap keeps its permits, the gold paid, its fit-out and its level, so a standard trap stays free. Any other component dropped on a trap is still a remove and a buy.
+- **Remodel Review:** the screen opens with Before and After floor-plan thumbnails (`PlanThumb`): inline SVG on the board's own route, with the changed slots ringed and an accessible summary. No stylesheet changed.
+- **Arrange posts:** Undo puts back the guards and also the temps a drop sent home (`undoStaff`).
+- **Evidence:** `tests/v1-backlog-fixes.test.tsx` 5/5; v19-staffing-drag, v091-polish, v13-remodel-drag, v13-remodel-drag-ui and v09-remodel pass 74/74; tsc 0.
+- **Shared files touched:** `engine/franchise.ts` (one function), `engine/remodel.ts` (the op and the `dropOps` branch), `ui/FranchiseEditor.tsx` (thumbnails and one prop), `ui/drag/staffDrop.ts`, `ui/drag/StaffingBoard.tsx` (two lines). [Work log](worklogs/claude/20261225-claude-v1-backlog-005.md).
+
+<!-- change: 20261225-claude-v1-backlog-006 -->
+### 20261225-claude-v1-backlog-006 — Merge origin/claude/v1-next (f272692) into the v1.0 backlog branch, re-gated
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team). This is a merge, not a rebase. Backlog items -001…-005 now sit on the integration.
+- **Handbook:** the lazy Handbook chunk carries the new pages (B7 and Package A; 50 page titles in the core).
+- **Reward reveal:** the lazy reveal carries Package D's reward ladder.
+- **Staff it:** stays on the Incident Report. The raid chip is untouched.
+- **Streak bonus:** it now has a row on Package A's results statement.
+- **CSS:** byte-identical to the integration's (an import added to keep the sheet order).
+- **Evidence:** tsc 0; vitest 2398 passed, 0 failed, 78 skipped; `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55; build OK; 16 validators PASS; phone e2e (port 4853) 107 passed, 1 skipped, 0 flaky.
+- **Performance:** entry chunk 1,825.87 → 1,607.29 kB raw (550.86 → 522.17 kB gzip). Cold Defend ready 4645 → 4500 ms (4× CPU, 390×844, 7 interleaved runs).
+- **Shared files touched in the merge:** `results/Statement.tsx` (one row), `tests/v1-explain.test.tsx` (lazy-chunk imports and preload). [Work log](worklogs/claude/20261225-claude-v1-backlog-006.md).
+
+<!-- change: 20261225-claude-v1-backlog-007 -->
+### 20261225-claude-v1-backlog-007 — Second merge of origin/claude/v1-next (f5a823a) into the v1.0 backlog branch, re-gated
+- Date: 2026-12-25 UTC. Actor: Claude (v1.0 backlog team). This is a merge, not a rebase, on top of bbe4a9a.
+- **Line pools:** class voices (the wire team) and story-party retry lines are combined in `partyQuotes`.
+- **Pop-ups:** the promotion and statement Takeovers (the pop-up family) keep the per-visit cameos and the first-load confetti.
+- **CSS:** byte-identical to the integration's.
+- **Evidence:** tsc 0; vitest 2431 passed, 0 failed, 130 skipped; `LONG_GUARDS=1` v10-balance + pkgA-balance 55/55; build OK; 16 validators PASS; phone e2e (port 4853) 107 passed, 1 skipped, 0 flaky.
+- **Entry chunk:** 1,833.58 → 1,615.02 kB raw (554.01 → 525.35 kB gzip). Nothing was pulled back into it. [Work log](worklogs/claude/20261225-claude-v1-backlog-007.md).
+
+
+<!-- change: 20261225-claude-v0250-live-001 -->
+### 20261225-claude-v0250-live-001 — v0.25.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.25.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 6cde1af (bundle index-Bs6U9K0z.js) after 50 s. Live phone smoke: 107 passed .
+<!-- change: 20261225-claude-pkgD-rest-010 -->
+### 20261225-claude-pkgD-rest-010 — Merge origin/claude/v1-next (the raid redesign) into Package D rest
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). At the lead's request: `git merge origin/claude/v1-next` (e9ff66d: the raid redesign, the Handbook pages and the Crew screens) into `claude/v1-pkgd-rest`; merged, not rebased. Version unchanged.
+- Conflicts resolved, both histories kept: **Stars.tsx** (the review letter is now the shell's `Takeover`; the H ladder rides on it through `frameRef`, `data-tier`, `--lad-ms` and the click capture, and is keyed to the letter's turn in the queue; pkga-ladder.css fades the new `.ds-takeover-cta` row at 1,900 ms); **Special.tsx** (the crack-open hook kept, the new copy taken: "Envelope opened. Choose a Board directive.", "For Management · Seal intact"); **css-baseline.json** (theirs, with empire.css lowered to 109 by this branch's retired bar rules); **the ledger** (both blocks of entries kept, no duplicate IDs).
+- **Item 3 on the raid room:** the event strip takes the raid room's `rr-ticker` look and fits its two-line narration box (headline and why one line each; the full text is the strip's name), so the controls below never move when an event shows. The board's floating cards stay unmounted, so the redesign's smaller cards and the 4 s feed clear (`feedHoldMs`) now only apply where `EventLayer` is still used on its own.
+- Evidence: the gate run after the merge is in `20261225-claude-pkgD-rest-011`.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-010.md).
+
+<!-- change: 20261225-claude-pkgD-rest-011 -->
+### 20261225-claude-pkgD-rest-011 — Package D rest: after the merge, a queue-id fix and the gate run
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest` after the merge of `origin/claude/v1-next` (e9ff66d); version unchanged.
+- **Fix found by the gates after the merge:** the review letter's H ladder read the queue id `pkga-review:<n>`, but the new `Takeover` queues as `takeover:pkga-review:<n>`, so the letter counted as never shown and a skip tap picked a perk (tests/pkgD-pkga-ladder caught it). Now reads the Takeover's own id (results/Stars.tsx, one line).
+- Gate run on the merged tip with the fix: `npx tsc --noEmit` 0; `npx vitest run --maxWorkers=3` **172 files passed, 20 skipped; 2,418 tests passed, 130 skipped, 0 failed**; `LONG_GUARDS=1` v10-balance + pkgA-balance **55 passed** (run on the merge before the one-line fix, which touches only the review letter's UI); `npm run build` OK; all 16 validators PASS; **phone e2e 106 passed, 1 skipped, 1 flaky, 0 failed** (local config, webServer `npx vite preview --port 4867`, `--retries=1 --trace off`).
+- The flaky test: `town.e2e.mjs` "the Town: drag, tap, keys…" on the phone project. An explainer's "Got it" drawer opened under the next tap to the Town bar item. Alone on this build: 2 failures in about 37 runs; on base e9ff66d (a separate worktree build, port 4868): 26 of 26 passed. This branch changes nothing in the explainer queue, and the same explainer-under-tap timing was recorded before (`20261225-claude-crew-econ-005`), but the base sample is too small to rule this branch out. Left open for QA.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-011.md).
+<!-- change: 20261225-claude-autopick-001 -->
+### 20261225-claude-autopick-001 — ChatGPT queue item 25: Competitor Analysis Auto-pick study (guard not met; runtime unchanged)
+- Date: 2026-12-25 UTC. Actor: Claude (cloud session delegated by the lead; ChatGPT is offline). Branch `claude/v1-ladder-autopick`, on the WIP snapshot f903ce7, whose Auto-pick study it keeps and extends.
+- **Modelled** on the shipped engine, 240 seeds × 8 classes = 1,920 visits a row; every draw comes from the visit's seeded stream:
+  - a score-weighted pick (softmax, T 5–20);
+  - "prefer the set you're building";
+  - per-visit plans;
+  - a per-visit taste;
+  - deeper-not-wider;
+  - random builds.
+- **Result: no policy gets the top card's share of winning builds to ≤ 40%.**
+  - shipped 51.5% (Chain Lightning);
+  - random builds 50.0%;
+  - best policy `k:l15_t10_a30` 41.8% in chapter 1 (38.8–48.9% in chapters 2–8). Every other guard holds for it: first-visit CEO 22.1%, class spread 8.3, RE/min below a raid at 1×/2×/4×, full meta chapter 8 40.0%, the tree in 44.5 visits.
+- **One-number nerf** (study only): Chain Lightning every 4th swing in Competitor Analysis gives 49.6%, because Middle Management and Blood Donation take over. Three numbers give 47.0%. So **no nerf and no policy ships; `autoPick` is unchanged**, and the balance test does not assert ≤ 40% (`siteVisitMeta.sim.ts` reports it, with a note).
+- **Why:** five cards carry a 2–3× CEO-rate lift (Chain Lightning 43% with, 15% without).
+- **Decision row** in docs/43 (lead, delegated). Tommy's options are in the study: a five-card nerf package, or a re-ruled guard.
+- **Docs:** [study](docs/proposals/competitor-autopick/AUTOPICK_STUDY.md), guards JSON, doc 58 as-built note, queue row 25 DONE.
+- **Gates for this commit:** `tsc` 0; site visit suites (v1-site-visit, v2-site-visit-build, v2-site-visit-meta) 83/83. No runtime file changed. The full gate run is in `20261225-claude-ladder-001`, on the branch tip. [Work log](worklogs/claude/20261225-claude-autopick-001.md).
+
+<!-- change: 20261225-claude-ladder-001 -->
+### 20261225-claude-ladder-001 — ChatGPT queue item 24: Package C Branch Offices ladder tuning (no values pass; batch 1 stays off)
+- Date: 2026-12-25 UTC. Actor: Claude (cloud session delegated by the lead; ChatGPT is offline). Branch `claude/v1-ladder-autopick`, on `20261225-claude-autopick-001`, and independent of it. It keeps the WIP snapshot's ladder study (`tools/sim/ladder.sim.ts`, `marcus.ts` `DriverOptions.branch`), adds a quick-screen mode and deletes the WIP's scratch probe.
+- **Before and after on this tree** (4 seeds, 40 h, frontier win at 10–12 h; doc 41 band 55–70%):
+  - today: roaming 73.7%, dedicated 64.0%;
+  - batch 1 as built: 92.6% and 85.7%; it now also fails 30–40 h ≤ 80% (80.9%);
+  - closest ladder (level growth 1.15): 82.8% and 54.3%; the idle layer falls to 6.5% of gold and the continuous export to 47.7%.
+- **Screened:** 33 variants of τ0, level growth, takings scale and ×2 milestone spacing at 20 h on 8 seeds. **No values pass.**
+- **Blocking guard:** doc 41's 10–12 h band (roaming, continuous).
+- **Why:**
+  - the hire price (5 × the level-15 price) is tied to τ0 and growth, so a slower ladder stops hiring branches; with none, the dedicated player is at 54%;
+  - most of the lift is souls and dust read at min(level, 20), not branch gold: q 0.25 still gives 91.5%.
+- **The 20 h save's Level all:** 2 waiting promotions and 0–5 levels, +1–2% takings, on both ladders.
+- **Kept off:**
+  - `EMPIRE_RULES.branches = false` and `BRANCH` unchanged; the tests that pin it off are unchanged;
+  - the 30-minute in-tray, R1–R6 and Package A's levers untouched.
+- **Guard slip (logged, not rewritten):** commit b577274 on this branch has the same message but holds only the deletion of `tools/sim/zzprobe.sim.ts`. A failed `git add` was followed by an unconditional commit. It has no ledger entry, so `check_ledger.py --commit b577274` fails. This entry and the rest of the change land in the next commit. No force push (docs/01 §exception); Tommy or the lead may squash on integration.
+- **Decision row** in docs/43 (lead, delegated). **Next:** a Package C rules change (decouple the hire price, re-key souls and dust, or re-rule the band), for the lead and Tommy. [Report](docs/proposals/pkg-C/LADDER_TUNING.md), guard table and JSON in `docs/proposals/pkg-C/sim/`. Queue row 24 DONE.
+- **Gates on the branch tip** (this tree; no runtime file changed by either item):
+  - `npx tsc --noEmit` 0;
+  - `npx vitest run`: 150 files passed, 12 skipped; 2175 tests passed, 77 skipped, 0 failed;
+  - `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts`: 54/54 (372 s);
+  - `npm run build` OK;
+  - all 16 `art-source/*/validate.py` PASS;
+  - `site-visit.e2e.mjs` + `town.e2e.mjs`: 16 passed, 0 flaky (5.4 min). This used a local config importing `tests/e2e/playwright.config.mjs`, webServer `npx vite preview --port 4855 --strictPort`, `/opt/pw-browsers/chromium`, `--retries=1 --trace off`. Note: the small project's site-visit cases return early by design.
+  - [Work log](worklogs/claude/20261225-claude-ladder-001.md).
+
+<!-- change: 20261225-claude-v0260-001 -->
+### 20261225-claude-v0260-001 — version 0.26.0: the speed split and v1 backlog, Package D's remaining pieces, Vera's Overtime crew fix, the ladder and Auto-pick studies
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.25.0:**
+  - **v1 backlog** (e66d8e5, `20261225-claude-v1-backlog-001..007`): the Handbook and reward reveal are now lazy, and the entry chunk is −11.9% (1,615 kB). Also "Staff it" on threat rows, line pools pass 2, the active-play streak bonus (+1%/6 min to +10%, with a row on the statement), a trap kind change that keeps its permit, Remodel Review thumbnails, and Arrange-posts Undo.
+  - **Package D's remaining pieces** (`claude/v1-pkgd-rest` 20614bb, `20261225-claude-pkgD-rest-001..011`): income bars, the first paycheck, raid events in the ticker, boon cards on the B beat, the HQ tray count on the Town's Head Office, the envelope crack, the Career track, and Package A on the ladder. The review letter is a Takeover with its H ladder.
+  - **Vera VQ-28** (6fc4973): Overtime and Hostile Takeover fight only with the crew stationed at the start.
+  - **Items 24 and 25** (`claude/v1-ladder-autopick` 1357237): reports only. Neither passed, and no runtime change was made.
+- **Decision rows added to doc 43:** the Auto-pick guard measured against random builds, and Package C batch 1 off for v1.0.
+- **Gates:**
+  - Candidate before Package D's rest and the reports: tsc 0; full vitest 2437 passed, 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 61/61.
+  - After the merges: tsc 0, and lint, pkgA, HQ, raid-room, Vera-04, Town and Special 131/131.
+- **Open:** `town.e2e` "drag, tap, keys" flaked 2 of 37 on Package D's branch (an explainer's Got it opening under the Town tap). Left for the QA pass.
+- Full gates in `release.sh 0.26.0`. [Work log](worklogs/claude/20261225-claude-v0260-001.md).
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -5075,3 +5303,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source c954ffec641e6508bf63eec900d685c87efa8cb0 (tree f39b5425782f3d02f2f54e2ee3344a350d130134) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2408 tests (161 skipped), phone smoke 107/107. Previous deployment c1e11d0.
 - Milestone: the pop-up family, art and copy wiring, Competitor Analysis leftovers
 - Evidence: [work log](worklogs/claude/20261225-claude-v0250-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0260-publish-001 -->
+### 20261225-claude-v0260-publish-001 — Publish v0.26.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.26.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 4623149cf6fd52a370f475cce78d18ae2711c474 (tree f84af64e0e52d1d5c33c93fc8abce177316d1bed) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2464 tests (161 skipped), phone smoke 107/107. Previous deployment 6cde1af.
+- Milestone: the speed split and v1 backlog, Package D's remaining pieces
+- Evidence: [work log](worklogs/claude/20261225-claude-v0260-publish-001.md); live verification follows.
