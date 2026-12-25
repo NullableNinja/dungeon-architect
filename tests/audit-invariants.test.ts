@@ -162,16 +162,22 @@ function transitionViolations(prev: CompanyState, next: CompanyState, action: st
   const has = new Set(next.inventory.map(i => i.uid));
   const worn = prev.monsters.flatMap(m => Object.values(m.gear)).filter((x): x is string => !!x);
   const manualGear = action === 'equip' || action === 'unequip';
-  if (!['sell', 'salvage', 'bulk sell', 'bulk salvage'].includes(action)) for (const uid of worn) if (!has.has(uid)) out.push(`worn item ${uid} vanished`);
   // v0.10 R-054 (Decision 13a): a lock no longer stops a thief, so a locked item a losing raid's statement names as stolen may go.
   const stolen = next.lastOutcome && next.lastOutcome !== prev.lastOutcome ? next.lastOutcome.stolenItem : null;
+  // v1.0 QA V1-06 (20261225-claude-v1-perfqa-001): only gear worn at a post is safe from a thief; an item on a monster in
+  // the break room that the statement names as stolen may go too.
+  const postedWorn = new Set(prev.monsters.filter(m => postOf(prev, m.uid)).flatMap(m => Object.values(m.gear)));
+  const named = (uid: string) => { const i = prev.inventory.find(x => x.uid === uid); return !!(i && stolen && stolen.defId === i.defId && stolen.level === i.level && stolen.rarity === i.rarity); };
+  if (!['sell', 'salvage', 'bulk sell', 'bulk salvage'].includes(action)) for (const uid of worn) if (!has.has(uid) && (postedWorn.has(uid) || !named(uid))) out.push(`worn item ${uid} vanished`);
   for (const i of prev.inventory) if (i.locked && !has.has(i.uid) && !(stolen && stolen.defId === i.defId && stolen.level === i.level && stolen.rarity === i.rarity)) out.push(`locked item ${i.uid} vanished`);
   for (const m of prev.monsters) {
     const after = next.monsters.find(x => x.uid === m.uid);
     if (!after) { if (action !== 'promote monster') out.push(`monster ${m.uid} left the company`); continue; }
     // Career Renewal deliberately restarts the employee at level 1 (with a star).
     if (after.level < m.level && action !== 'renew') out.push(`monster ${m.uid} lost levels`);
-    if (m.keepLoadout && after.keepLoadout && !manualGear && JSON.stringify(after.gear) !== JSON.stringify(m.gear)) out.push(`pinned monster ${m.uid} gear changed ${JSON.stringify(m.gear)} → ${JSON.stringify(after.gear)}`);
+    const thiefTook = (Object.values(m.gear) as string[]).filter(uid => !has.has(uid) && named(uid)); // V1-06: a pin does not stop a thief either
+    const kept = Object.fromEntries(Object.entries(m.gear).filter(([, uid]) => !thiefTook.includes(uid as string)));
+    if (m.keepLoadout && after.keepLoadout && !manualGear && JSON.stringify(after.gear) !== JSON.stringify(kept)) out.push(`pinned monster ${m.uid} gear changed ${JSON.stringify(m.gear)} → ${JSON.stringify(after.gear)}`);
   }
   if (next.rank < prev.rank) out.push('rank dropped');
   // Switching division parks the current track and brings another in, so dungeon-by-number checks don't apply.
