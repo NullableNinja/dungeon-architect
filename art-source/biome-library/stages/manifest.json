@@ -3363,6 +3363,246 @@
         "height": 448,
         "estimated": false
       }
+    },
+    {
+      "id": "executive-battle-v1",
+      "biome": "executive",
+      "kind": "battle",
+      "variant": 1,
+      "file": "executive-battle-v1.webp",
+      "existing": false,
+      "place": "The Open-Plan Lounge",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-battle-v2",
+      "biome": "executive",
+      "kind": "battle",
+      "variant": 2,
+      "file": "executive-battle-v2.webp",
+      "existing": false,
+      "place": "The Golf Simulator",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-battle-v3",
+      "biome": "executive",
+      "kind": "battle",
+      "variant": 3,
+      "file": "executive-battle-v3.webp",
+      "existing": false,
+      "place": "The Wine Cellar",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 570,
+        "height": 454,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-battle-v4",
+      "biome": "executive",
+      "kind": "battle",
+      "variant": 4,
+      "file": "executive-battle-v4.webp",
+      "existing": false,
+      "place": "The Glass Corridor",
+      "camera": "deep",
+      "floorBand": {
+        "y": 683,
+        "height": 341,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mini-v1",
+      "biome": "executive",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "executive-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Assistant's Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 669,
+        "height": 355,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mini-v2",
+      "biome": "executive",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "executive-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Cocktail Bar",
+      "camera": "straight",
+      "floorBand": {
+        "y": 690,
+        "height": 334,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mini-v3",
+      "biome": "executive",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "executive-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Private Lift",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 585,
+        "height": 439,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mini-v4",
+      "biome": "executive",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "executive-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Trophy Cabinet",
+      "camera": "deep",
+      "floorBand": {
+        "y": 616,
+        "height": 408,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mid-v1",
+      "biome": "executive",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "executive-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Boardroom",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mid-v2",
+      "biome": "executive",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "executive-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Putting Green",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mid-v3",
+      "biome": "executive",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "executive-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Helipad Lobby",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_mid-v4",
+      "biome": "executive",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "executive-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Portrait Gallery",
+      "camera": "deep",
+      "floorBand": {
+        "y": 626,
+        "height": 398,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_final-v1",
+      "biome": "executive",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "executive-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Corner Office",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_final-v2",
+      "biome": "executive",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "executive-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Penthouse Terrace over the lava lake",
+      "camera": "straight",
+      "floorBand": {
+        "y": 586,
+        "height": 438,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_final-v3",
+      "biome": "executive",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "executive-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Chairman's Study",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 626,
+        "height": 398,
+        "estimated": false
+      }
+    },
+    {
+      "id": "executive-boss_final-v4",
+      "biome": "executive",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "executive-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Bonus Pool",
+      "camera": "deep",
+      "floorBand": {
+        "y": 596,
+        "height": 428,
+        "estimated": false
+      }
     }
   ]
 }

@@ -255,6 +255,42 @@
       "frameWidth": 256,
       "frameHeight": 256,
       "entryCount": 1
+    },
+    {
+      "id": "v1_executive",
+      "file": "v1/executive.webp",
+      "batch": 2,
+      "width": 1024,
+      "height": 512,
+      "columns": 2,
+      "rows": 1,
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "entryCount": 1
+    },
+    {
+      "id": "v1_portrait_executive",
+      "file": "v1/portrait_executive.webp",
+      "batch": 2,
+      "width": 256,
+      "height": 256,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 1
+    },
+    {
+      "id": "v1_supervisor_executive",
+      "file": "v1/supervisor_executive.webp",
+      "batch": 2,
+      "width": 256,
+      "height": 256,
+      "columns": 1,
+      "rows": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "entryCount": 1
     }
   ],
   "entries": [
@@ -905,6 +941,70 @@
         }
       ],
       "species": "mummy_records_clerk"
+    },
+    {
+      "id": "director_executive",
+      "kind": "director",
+      "themeId": "executive",
+      "name": "Lord Tarquin Gilt-Hornsby",
+      "sheetId": "v1_executive",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "idle",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "action",
+          "cell": 1,
+          "x": 512,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "actionHint": "Delegation: sweeps the copied special’s paperwork toward the opponent with his golf putter"
+    },
+    {
+      "id": "portrait_lord_executive",
+      "kind": "portrait",
+      "themeId": "executive",
+      "name": "Lord Tarquin Gilt-Hornsby",
+      "sheetId": "v1_portrait_executive",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "portrait",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "id": "supervisor_executive",
+      "kind": "supervisor",
+      "themeId": "executive",
+      "name": "Ms Pennywhistle Sharpe",
+      "sheetId": "v1_supervisor_executive",
+      "facing": "right",
+      "frames": [
+        {
+          "pose": "portrait",
+          "cell": 0,
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        }
+      ],
+      "species": "goblin_shaman"
     }
   ]
 }

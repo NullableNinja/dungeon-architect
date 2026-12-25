@@ -31,6 +31,7 @@ The manifest records each original source path, place, camera and measured floor
 | ND-4 | Inhuman Resources | [All 16 scenes](contact_hr.webp) |
 | ND-5 | The Brand Pit | [All 16 scenes](contact_marketing.webp) |
 | ND-6 | Hall of Litigation | [All 16 scenes](contact_legal.webp) |
+| ND-7 | The Executive Floor | [All 16 scenes](contact_executive.webp) |
 
 [Final-boss scene comparison](contact_all.webp). Its four columns follow variant order.
 

@@ -78,3 +78,7 @@ Ink-navy and muted cream marble checks sit under walnut, brass and wax-red archi
 | 4 | Transparent | Transparent | Transparent | Transparent |
 
 The 16 stand-ups were checked at 64 and 160 px on cream and basalt. All have 24 fully clear rows below their feet.
+
+## The Executive Floor
+
+Dressing order: leather chair, cocktail trolley, putting mat, lift call pedestal, blank portrait, filing cabinet, globe bar, potted plants, coat stand, decanter tray, desk lamp, ledger desk. The last four cells are transparent. The floor pairs dark gold-veined marble with muted putting-green carpet. The Corner Office landmark has its blank nameplate and globe bar. The three façade openings escalate to the lit Heart gate.
