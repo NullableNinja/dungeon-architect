@@ -82,6 +82,9 @@ import { markVisited, onReplay } from './polish/memoLog';
 import { FIRST_HOME_TOUR } from './guide/tours';
 import { emptyBossDesk } from './guide/Cues';
 import { featureUnlock } from '../engine/unlocks';
+// Package D (docs/proposals/pkg-D §2): the feel library and the system's primitives
+import { cleanMotion, installPress, motionMode, setMotionChoice, type MotionChoice } from './system/feel';
+import { Segment } from './system/primitives';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
@@ -118,12 +121,13 @@ const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisf
  * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
  * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
  */
-export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize } {
-  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize };
+export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize; motion: MotionChoice | null } {
+  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize, motion: null as MotionChoice | null };
   try {
     const saved = { ...base, ...JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') };
     // v1.0 W5 R-042: the text options (an unknown stored value falls back to the default, like the autopilot mode)
     saved.font = cleanFont(saved.font); saved.textSize = cleanSize(saved.textSize);
+    saved.motion = cleanMotion(saved.motion); // Package D: Settings › Motion; unset follows the OS
     return AUTOPILOTS.includes(saved.autopilot) ? saved : { ...saved, autopilot: 'off' };
   } catch { return base; }
 }
@@ -176,6 +180,10 @@ export function V04App() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useTextPrefs(settings.font, settings.textSize); // v1.0 W5 R-042: readable font and text size on <html>
+  // Package D: the motion mode on <html data-motion> before the first paint, and the one press listener.
+  if (typeof document !== 'undefined' && document.documentElement.dataset.motion !== motionMode()) setMotionChoice(settings.motion);
+  useEffect(() => { setMotionChoice(settings.motion); }, [settings.motion]);
+  useEffect(() => { installPress(); }, []);
   useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
   // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
   const saver = useRef<SaveScheduler<CompanyState> | null>(null);
@@ -511,6 +519,10 @@ export function V04App() {
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
         <TextSettings font={settings.font} size={settings.textSize} onFont={font => setSettings((s: typeof settings) => ({ ...s, font }))} onSize={textSize => setSettings((s: typeof settings) => ({ ...s, textSize }))} />{/* v1.0 W5 R-042 */}
+        {/* Package D: Full or Reduced, defaulting to the OS. Reduced replaces each motion with a fade or a flash. */}
+        <Segment legend="Motion" value={settings.motion ?? motionMode()} options={[{ value: 'full', label: 'Full' }, { value: 'reduced', label: 'Reduced' }]}
+          onChange={motion => setSettings((s: typeof settings) => ({ ...s, motion }))} />
+        <p className="v4-muted small v8u-setting-note">Reduced swaps slides and bounces for fades. Starts as your phone’s setting.</p>
         <button type="button" className="v4-secondary v1p-clock-btn" data-clock-out onClick={clockOut}>Clock out</button>{/* v1.0 polish R-026; v1.0 UX pass 2 (C3): near the top */}
         <p className="v4-muted small v8u-setting-note">Ends this shift. A one-page shift report waits for you next time you open the company.</p>
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}

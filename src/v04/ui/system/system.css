@@ -1,0 +1,329 @@
+/*
+ * Dungeon Architect: the component system (Package D §2, docs/proposals/pkg-D/01-components). Class prefix: ds-.
+ * Built ONLY on the theme09 palette (theme09.css section 1): this sheet adds roles, a six-step type scale, a 4 pt grid,
+ * four radii, the lifts, target sizes and the motion tokens on top of it, then the primitives and the shell.
+ *   stickers are things; paper is information; stitched cardstock is an action (doc 37).
+ * Rules (tests/v1-system-lint.test.ts): outside section 1 there is no raw colour (hex or rgb), no literal duration or
+ * cubic-bezier, and every font size is a token. New screens use these classes and delete their old rules in the same
+ * change, so the old sheets only shrink (tests/fixtures/css-baseline.json).
+ * Sections: 1 tokens · 2 motion modes · 3 base and press · 4 Button · 5 Switch, Segment · 6 Badge, Meter · 7 Overlays
+ *           (sheet, popover, toast) · 8 Shell (HUD, menu, title bar, bar, Defend) · 9 HQ directory and index ·
+ *           10 haptic stand-ins · 11 keyframes
+ */
+
+/* =====================================================================================================================
+   1. Tokens (roles on top of the theme09 palette; no new hues)
+   ================================================================================================================== */
+:root {
+  /* colour roles (D1 §6.4): screens use roles, never palette names */
+  --role-action: var(--v9-tomato); --role-action-edge: var(--v9-tomato-dk); --role-danger-ink: var(--v9-tomato-ink);
+  --role-free: var(--v9-wax-hi); /* the red dot: free, tap now. Badges only. */
+  --role-reward: var(--v9-mustard); --role-reward-edge: var(--v9-mustard-dk); --role-reward-ink: var(--v9-mustard-ink);
+  --role-crew: var(--v9-teal); --role-crew-ink: var(--v9-teal-dk);
+  --role-premium: var(--v9-plum); --role-select: var(--v9-sky-dk);
+  --surface-room: var(--v9-page); --surface-card: var(--v9-card); --surface-sheet: var(--v9-page-hi); --surface-tab: var(--v9-tab); --surface-note: var(--v9-note);
+  --frame: var(--v9-basalt); --frame-dk: var(--v9-basalt-dk); --frame-hi: var(--v9-basalt-hi);
+  --ds-text: var(--v9-ink); --ds-text-2: var(--v9-ink-2); --ds-text-3: var(--v9-ink-3); --ds-on-dark: var(--v9-on-dark);
+  --edge: var(--v9-card-edge); --edge-dk: var(--v9-card-edge-dk); --die-cut: var(--v9-page-hi);
+  --scrim: rgb(20 14 12 / .55);
+  --tint-ink: rgb(35 48 75 / .14); --tint-ink-2: rgb(35 48 75 / .3); --tint-select: rgb(95 184 232 / .16);
+  --stitch-light: rgb(255 255 255 / .55); --stitch-dark: rgb(35 48 75 / .3); --stitch-action: rgb(204 58 23 / .55);
+  --hud-paint: linear-gradient(rgb(36 28 26 / .97), rgb(36 28 26 / .9));
+  --bar-paint: linear-gradient(rgb(36 28 26 / .86), var(--v9-basalt-dk) 40%);
+  --hud-ring: rgb(255 255 255 / .12); --ring-track: rgb(255 255 255 / .2);
+
+  /* type scale (D1 §6.1): six steps in rem, so Large text and 200% zoom keep working */
+  --t-display: 2rem; --t-h1: 1.375rem; --t-h2: 1.125rem; --t-title: 1rem; --t-body: .875rem; --t-caption: .75rem; --t-coin: 1.0625rem; --t-defend: 1.5rem;
+  --f-brush: var(--v9-brush); --f-hand: var(--v9-hand); --f-body: var(--v9-body);
+
+  /* spacing (4 pt grid), radii, lifts */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r-chit: 4px; --r-card: 10px; --r-sheet: 14px; --r-pill: 999px;
+  --lift-1: var(--v9-lift-1); --lift-2: var(--v9-lift); --lift-3: var(--v9-lift-3);
+  --lift-btn: 0 4px 0 var(--v9-card-edge-dk), var(--v9-lift-1); --lift-btn-down: 0 1px 0 var(--v9-card-edge-dk), var(--v9-lift-1);
+  --lift-primary: 0 5px 0 var(--v9-tomato-dk), var(--v9-lift); --lift-primary-down: 0 2px 0 var(--v9-tomato-dk), var(--v9-lift-1);
+  --lift-buy: 0 4px 0 var(--v9-mustard-dk), var(--v9-lift-1); --lift-off: 0 2px 0 var(--v9-card-edge-dk);
+  --lift-hud: 0 2px 0 rgb(0 0 0 / .25), 0 6px 14px rgb(0 0 0 / .25); --lift-bar: 0 -2px 0 rgb(0 0 0 / .25);
+  --lift-tab: inset 0 -1px 0 rgb(60 40 20 / .12), 0 2px 4px rgb(0 0 0 / .35); --lift-tab-on: inset 0 -3px 0 var(--v9-mustard), 0 6px 12px rgb(0 0 0 / .4);
+  --lift-defend: 0 5px 0 var(--v9-tomato-dk), 0 8px 16px rgb(0 0 0 / .45), 0 0 18px rgb(255 120 40 / .35);
+  --lift-defend-down: 0 2px 0 var(--v9-tomato-dk), 0 4px 8px rgb(0 0 0 / .45);
+  --lift-defend-off: 0 5px 0 var(--v9-card-edge-dk), 0 8px 16px rgb(0 0 0 / .45);
+  --lift-badge: 0 0 0 2.5px var(--v9-page-hi), 0 1px 3px rgb(60 20 0 / .5); --lift-ring: 0 0 0 2px var(--v9-page-hi);
+  --lift-inset: inset 0 1px 3px rgb(60 40 20 / .3); --lift-keyline: inset 0 0 0 1px var(--v9-card-edge-dk);
+  --sticker: var(--v9-sticker);
+
+  /* targets and the shell */
+  --tap: 44px; --tap-std: 48px; --tap-primary: 56px;
+  --hud-h: 52px; --bar-h: 64px; --title-h: 44px; --defend-h: 78px; --defend-rise: 20px;
+  /* every screen's bottom-docked buttons keep 18 px above the raised Defend (Tommy's rule; docs/43) */
+  --dock-clear: calc(var(--defend-rise) + 18px);
+
+  /* motion (D2 §7.1) */
+  --m-press: 70ms; --m-release: 220ms; --m-fast: 140ms; --m-base: 220ms; --m-push: 300ms; --m-sheet-out: 200ms; --m-pop: 380ms; --m-hx: 140ms; --m-ring: 420ms; --m-flash: 90ms;
+  --e-out: cubic-bezier(.2, .8, .2, 1); --e-in: cubic-bezier(.4, 0, 1, 1); --e-emph: cubic-bezier(.05, .7, .1, 1); --e-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --e-snap: linear(0, .24 8%, .58 18%, .86 30%, 1.02 44%, 1.03 52%, 1.005 70%, 1);
+  --press-cta: .94; --press-btn: .96; --press-row: .98; --press-tile: .95;
+}
+
+/* =====================================================================================================================
+   2. Motion modes: Settings › Motion (Full or Reduced, defaulting to the OS; feel.ts sets data-motion on <html>).
+   Reduced replaces motion: presses darken instead of shrinking, sheets fade, and every animation is a 1 ms step (the
+   same equivalent the OS setting already gets from v04.css).
+   ================================================================================================================== */
+:root[data-motion='reduced'] { --press-cta: 1; --press-btn: 1; --press-row: 1; --press-tile: 1; }
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+
+/* =====================================================================================================================
+   3. Base and the press (painted on pointerdown by feel.ts, in the same frame as the touch)
+   ================================================================================================================== */
+.ds-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ds-i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ds-num { font-variant-numeric: tabular-nums; }
+.ds-press { transition: transform var(--m-release) var(--e-snap), filter var(--m-fast) var(--e-out); transform-origin: 50% 60%; touch-action: manipulation; }
+.ds-press.is-pressed { transition-duration: var(--m-press); transition-timing-function: var(--e-out); transform: scale(var(--press-btn)); }
+:root[data-motion='reduced'] .ds-press.is-pressed { filter: brightness(.9); }
+.ds-cap-label { font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ds-text-2); }
+
+/* =====================================================================================================================
+   4. Button: primary · buy · secondary · ghost · icon. Disabled-with-reason stays focusable (aria-disabled).
+   ================================================================================================================== */
+.ds-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap-std); min-width: var(--tap);
+  padding: 0 var(--s4); border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); font: 800 var(--t-title)/1.1 var(--f-body); box-shadow: var(--lift-btn); cursor: pointer; }
+.ds-btn::before { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 2px dashed transparent; pointer-events: none; }
+.ds-btn.is-pressed { box-shadow: var(--lift-btn-down); }
+.ds-btn--primary { min-height: var(--tap-primary); padding: 0 var(--s5); background: var(--role-action); color: var(--ds-on-dark); font: 400 var(--t-h1)/1 var(--f-brush); box-shadow: var(--lift-primary); }
+.ds-btn--primary::before { border-color: var(--stitch-light); }
+.ds-btn--primary.is-pressed { transform: scale(var(--press-cta)) translateY(2px); box-shadow: var(--lift-primary-down); }
+.ds-btn--buy { background: var(--role-reward); box-shadow: var(--lift-buy); font-weight: 900; }
+.ds-btn--buy::before { border-color: var(--stitch-dark); }
+.ds-btn--secondary { background: var(--surface-sheet); }
+.ds-btn--ghost { background: transparent; box-shadow: none; color: var(--role-crew-ink); text-decoration: underline; text-underline-offset: 3px; padding: 0 var(--s2); }
+.ds-btn--icon { width: var(--tap); height: var(--tap); padding: 0; border-radius: var(--r-pill); background: var(--surface-sheet); }
+.ds-btn--wide { width: 100%; }
+.ds-btn[aria-disabled='true'] { background: var(--surface-tab); color: var(--ds-text-2); box-shadow: var(--lift-off); cursor: not-allowed; }
+.ds-btn[aria-disabled='true']::before { border-color: var(--stitch-dark); }
+.ds-btn[aria-disabled='true'].is-pressed { transform: none; }
+
+/* =====================================================================================================================
+   5. Switch (the paper tab) and Segment (2–4 options)
+   ================================================================================================================== */
+.ds-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; min-height: var(--tap-std); padding: 0 var(--s1); border: 0;
+  background: transparent; text-align: left; font: 800 var(--t-title)/1.2 var(--f-body); color: var(--ds-text); cursor: pointer; }
+.ds-switch small { display: block; font: 600 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.ds-switch-track { position: relative; flex: none; width: 56px; height: 32px; border-radius: 6px; background: var(--surface-tab); box-shadow: var(--lift-inset); }
+.ds-switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 4px; background: var(--surface-sheet); box-shadow: var(--lift-off);
+  transition: transform var(--m-base) var(--e-snap); }
+.ds-switch[aria-checked='true'] .ds-switch-track { background: var(--role-crew); }
+.ds-switch[aria-checked='true'] .ds-switch-track::after { transform: translateX(24px); }
+.ds-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; border: 0; margin: 0; min-height: var(--tap-std); border-radius: var(--r-card);
+  background: var(--surface-tab); box-shadow: var(--lift-inset); }
+.ds-seg > legend { grid-column: 1 / -1; padding: 0 0 var(--s1); font: 800 var(--t-body)/1.2 var(--f-body); color: var(--ds-text); }
+.ds-seg button { min-height: var(--tap); border: 0; border-radius: 8px; background: transparent; color: var(--ds-text-2); font: 800 var(--t-body)/1 var(--f-body); cursor: pointer; }
+.ds-seg button[aria-pressed='true'] { background: var(--surface-sheet); color: var(--ds-text); box-shadow: inset 0 -3px 0 var(--role-action), var(--lift-1); }
+
+/* =====================================================================================================================
+   6. Badge (dot = free, count, timer, lock; red only for free) and Meter (every bar has its number nearby)
+   ================================================================================================================== */
+.ds-badge { display: inline-flex; align-items: center; justify-content: center; gap: 3px; pointer-events: none; font: 900 var(--t-caption)/1 var(--f-body); white-space: nowrap; }
+.ds-badge--dot { width: 14px; height: 14px; border-radius: 50%; background: var(--role-free); box-shadow: var(--lift-badge); }
+.ds-badge--count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--r-pill); background: var(--ds-text); color: var(--ds-on-dark); box-shadow: var(--lift-ring); }
+.ds-badge--count.is-free { background: var(--role-free); color: var(--ds-on-dark); }
+.ds-badge--timer { height: 22px; padding: 0 7px 0 4px; border-radius: var(--r-pill); background: var(--frame); color: var(--ds-on-dark); box-shadow: var(--lift-ring); }
+.ds-badge--lock { height: 22px; padding: 0 7px 0 4px; border-radius: var(--r-pill); background: var(--surface-tab); color: var(--ds-text-2); box-shadow: var(--lift-keyline); }
+.ds-badge .ds-i { width: 13px; height: 13px; stroke-width: 2.6; }
+.ds-meter { position: relative; height: 6px; border-radius: var(--r-pill); background: var(--tint-ink); overflow: hidden; }
+.ds-meter > i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--v, 0)); background: var(--bar, var(--role-crew)); border-radius: inherit; transition: transform var(--m-base) var(--e-out); }
+.ds-meter--gold { --bar: var(--role-reward); }
+
+/* =====================================================================================================================
+   7. Overlays: the sheet (the shared Drawer), the pop-over (the menu) and the toast. One at a time (shell/overlay.ts).
+   ================================================================================================================== */
+.ds-scrim { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; justify-items: center; background: var(--scrim); animation: ds-fade-in var(--m-base) var(--e-out); }
+.ds-scrim--clear { background: transparent; animation: none; }
+.ds-sheet { position: relative; width: min(480px, 100%); max-height: 88dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3); animation: ds-sheet-in var(--m-push) var(--e-emph); --text: var(--v9-ink); --text-dim: var(--v9-ink-2); }
+.ds-handle { position: relative; justify-self: center; width: 120px; height: 22px; display: grid; place-items: center; border: 0; background: transparent; cursor: grab; touch-action: none; }
+.ds-handle::before { content: ''; width: 44px; height: 5px; border-radius: 3px; background: var(--edge-dk); }
+.ds-handle::after { content: ''; position: absolute; inset: -6px 0 -16px; } /* a 44 px target */
+.ds-ov-head { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3) var(--s2) var(--s4); }
+.ds-ov-head > h2 { flex: 1; min-width: 0; margin: 0; font: 400 var(--t-h1)/1.1 var(--f-brush); color: var(--ds-text); }
+.ds-ov-body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: var(--s1) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)); display: grid; gap: 10px; align-content: start; }
+.ds-ov-body:focus-visible { outline-offset: -3px; }
+.ds-close { width: var(--tap); height: var(--tap); flex: none; border: 0; border-radius: var(--r-pill); background: var(--surface-tab); display: grid; place-items: center; color: var(--ds-text); cursor: pointer; }
+.ds-close .ds-i { width: 18px; height: 18px; stroke-width: 2.8; }
+.ds-crumb { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); max-width: 40%; padding: 0 10px 0 4px; border: 0; border-radius: var(--r-pill);
+  background: var(--surface-tab); color: var(--ds-text-2); font: 800 var(--t-caption)/1 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.ds-crumb .ds-i { width: 16px; height: 16px; }
+.ds-scrim.is-under { visibility: hidden; } /* a sheet drilled from a sheet replaces it on screen, never two deep */
+.ds-popover { position: absolute; z-index: 72; top: calc(var(--hud-h) + 4px); right: 6px; width: min(288px, calc(100% - 12px)); padding: var(--s1); border-radius: var(--r-card);
+  background: var(--surface-sheet); box-shadow: var(--lift-3), var(--lift-keyline); transform-origin: 100% 0; animation: ds-pop-in var(--m-base) var(--e-pop); }
+.ds-opt { display: grid; grid-template-columns: 32px minmax(0, 1fr) 20px; align-items: center; gap: var(--s2); width: 100%; min-height: var(--tap-std); padding: 6px var(--s2); border: 0; border-radius: 8px;
+  background: transparent; text-align: left; color: var(--ds-text); cursor: pointer; }
+.ds-opt img { width: 32px; height: 32px; filter: var(--sticker); }
+.ds-opt b { display: block; font: 800 var(--t-body)/1.2 var(--f-body); }
+.ds-opt small { display: block; font: 600 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); }
+.ds-opt .ds-i { color: var(--ds-text-3); }
+.ds-opt.ds-press.is-pressed { transform: scale(var(--press-row)); }
+.ds-opt:focus-visible { outline-offset: -3px; }
+.ds-toast { position: absolute; z-index: 80; left: var(--s3); right: var(--s3); top: calc(var(--hud-h) + var(--s2)); display: flex; align-items: center; gap: var(--s2); min-height: var(--tap);
+  padding: var(--s1) var(--s3); border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3), inset 4px 0 0 var(--role-crew);
+  font: 800 var(--t-body)/1.25 var(--f-body); animation: ds-drop-in var(--m-base) var(--e-out); pointer-events: none; }
+.ds-toast .ds-toast-face { flex: none; width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; }
+.ds-toast small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
+
+/* =====================================================================================================================
+   8. Shell: HUD (52) · title bar on drill-ins (44) · the bar (64, five slots, Defend raised)
+   ================================================================================================================== */
+.v4-app.ds-app { grid-template-rows: var(--hud-h) minmax(0, 1fr) auto auto; grid-template-columns: minmax(0, 1fr); }
+.ds-hud { container-type: inline-size; position: relative; z-index: 30; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px; background: var(--hud-paint); box-shadow: var(--lift-hud); color: var(--ds-on-dark); }
+.ds-rank { position: relative; flex: none; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.ds-ring { --v: 0; position: absolute; inset: 1px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--role-reward) calc(var(--v) * 1turn), var(--ring-track) 0); }
+.ds-ring::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--frame); }
+.ds-ring > img { position: relative; width: 30px; height: 30px; }
+.ds-rank-n { position: absolute; right: -2px; bottom: -1px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-pill); background: var(--role-reward); color: var(--ds-text);
+  font: 900 var(--t-caption)/18px var(--f-body); text-align: center; box-shadow: 0 0 0 2px var(--frame-dk); }
+.ds-wallet { flex: 1; min-width: 0; display: flex; gap: 6px; }
+.ds-coin { position: relative; flex: 1 1 0; min-width: 0; height: var(--tap); display: flex; align-items: center; padding: 0; border: 0; background: transparent; color: var(--ds-text); cursor: pointer; }
+.ds-coin-stub { flex: 1; min-width: 0; height: 34px; display: flex; align-items: center; gap: 3px; padding: 0 3px 0 4px; background: var(--surface-sheet); border-radius: 4px; box-shadow: var(--v9-desk-lift);
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, transparent 98%, black) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 5px at 0 50%, transparent 98%, black) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat; }
+.ds-coin-stub .v4-ui-icon { width: 22px; height: 22px; flex: none; margin-left: 2px; }
+.ds-coin-n { flex: 1 1 auto; min-width: 0; overflow: hidden; font: 400 var(--t-coin)/1.15 var(--f-hand); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ds-coin-plus { flex: none; width: 18px; height: 18px; margin-right: 4px; border-radius: 50%; display: grid; place-items: center; background: var(--role-reward); color: var(--ds-text); box-shadow: inset 0 -2px 0 var(--role-reward-edge); }
+.ds-coin-plus .ds-i { width: 12px; height: 12px; stroke-width: 3.4; }
+.ds-coin:focus-visible { outline-color: var(--v9-ember-lt); }
+.ds-menu { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: 12px; display: grid; place-items: center; background: transparent; color: var(--ds-on-dark); cursor: pointer; }
+.ds-menu > span { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--frame-hi); box-shadow: inset 0 0 0 1px var(--hud-ring); }
+.ds-menu .ds-i { width: 24px; height: 24px; }
+.ds-hud :focus-visible { outline-color: var(--v9-focus-dark, var(--v9-ember-lt)); }
+@container (max-width: 370px) { .ds-wallet { gap: 4px; } .ds-coin-stub { gap: 2px; } .ds-coin-stub .v4-ui-icon { width: 18px; height: 18px; } }
+
+/* the title bar (drill-ins) and the visually hidden title (tab roots): the page's one h1 either way */
+.ds-titlebar { position: sticky; top: -10px; z-index: 14; display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr) minmax(84px, auto); align-items: center; gap: var(--s1);
+  min-height: var(--title-h); margin: -10px -10px 10px; padding: 0 var(--s1); background: var(--surface-room); box-shadow: inset 0 -1px 0 var(--edge); }
+.ds-titlebar h1 { margin: 0; text-align: center; font: 400 var(--t-h1)/1.1 var(--f-brush); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-titlebar.is-root { display: block; min-height: 0; margin: 0; padding: 0; box-shadow: none; position: static; }
+.ds-back { justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); max-width: 100%; padding: 0 12px 0 4px; border: 0; border-radius: var(--r-pill);
+  background: var(--surface-tab); color: var(--ds-text); font: 800 var(--t-caption)/1 var(--f-body); white-space: nowrap; overflow: hidden; cursor: pointer; }
+.ds-info { justify-self: end; width: var(--tap); height: var(--tap); min-width: var(--tap); padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--role-crew-ink); }
+
+/* the bar: Town · Dungeons · DEFEND · Crew · HQ */
+.ds-bar5 { position: relative; z-index: 30; display: grid; grid-template-columns: 1fr 1fr 92px 1fr 1fr; align-items: end; gap: 4px; min-height: var(--bar-h);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--bar-paint); box-shadow: var(--lift-bar); }
+.ds-tab { position: relative; min-width: 0; height: 54px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 0 2px; border: 0; border-radius: 12px 12px 6px 6px;
+  background: var(--surface-tab); color: var(--ds-text-2); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: var(--lift-tab); cursor: pointer; transition: transform var(--m-base) var(--e-out); }
+.ds-tab .v4-ui-icon { width: 28px; height: 28px; }
+.ds-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-tab[aria-current] { background: var(--surface-room); color: var(--ds-text); box-shadow: var(--lift-tab-on); }
+.ds-tab[aria-current='page'] { transform: translateY(-6px); }
+.ds-tab[aria-current='page'] .v4-ui-icon { animation: ds-pop var(--m-pop) var(--e-pop); }
+.ds-tab.ds-press.is-pressed { transform: scale(var(--press-btn)); }
+.ds-tab[aria-current='page'].ds-press.is-pressed { transform: translateY(-6px) scale(var(--press-btn)); }
+.ds-tab > .ds-badge { position: absolute; top: -5px; right: 6px; }
+.ds-defend-slot { position: relative; display: grid; align-self: end; }
+.ds-defend { position: relative; height: var(--defend-h); margin-top: calc(-1 * var(--defend-rise)); display: grid; align-content: center; justify-items: center; gap: 3px; padding: 0 4px; border: 0;
+  border-radius: 14px; background: var(--role-action); color: var(--ds-on-dark); box-shadow: var(--lift-defend); cursor: pointer; }
+.ds-defend::before { content: ''; position: absolute; inset: 5px; border: 2px dashed var(--stitch-light); border-radius: 9px; pointer-events: none; }
+.ds-defend b { font: 400 var(--t-defend)/1 var(--f-brush); letter-spacing: .03em; }
+.ds-defend small { max-width: 100%; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--ds-on-dark); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ds-defend.ds-press.is-pressed { transform: scale(var(--press-cta)) translateY(2px); box-shadow: var(--lift-defend-down); }
+.ds-defend:focus-visible { outline: 3px solid var(--ds-on-dark); outline-offset: 3px; }
+.ds-defend[aria-disabled='true'] { background: var(--surface-tab); color: var(--ds-text); box-shadow: var(--lift-defend-off); cursor: not-allowed; }
+.ds-defend[aria-disabled='true']::before { border-color: var(--stitch-dark); }
+.ds-defend[aria-disabled='true'] small { color: var(--role-danger-ink); }
+.ds-defend[aria-disabled='true'].ds-press.is-pressed { transform: none; }
+/* on a drill-in whose own primary is tomato, the compact Defend keeps its slot but gives up the fill (doc 51 M-c) */
+.ds-bar5.is-compact { --defend-h: 64px; --defend-rise: 8px; }
+.ds-bar5.is-compact .ds-defend:not([aria-disabled='true']) { background: var(--surface-sheet); color: var(--role-action); box-shadow: var(--lift-defend-off); }
+.ds-bar5.is-compact .ds-defend:not([aria-disabled='true'])::before { border-color: var(--stitch-action); }
+.ds-bar5.is-compact .ds-defend:not([aria-disabled='true']) small { color: var(--ds-text-2); }
+.ds-bar5.is-compact .ds-defend b { font-size: var(--t-h1); }
+/* the dock row: Defend's one-tap fix, right above the bar; its padding clears Defend's raised top */
+.ds-dock { position: relative; z-index: 26; display: flex; justify-content: center; gap: 6px; min-width: 0; padding: 6px 10px var(--dock-clear); margin-bottom: calc(-1 * var(--defend-rise)); overflow: hidden; }
+.ds-fix { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); min-width: 0; max-width: 100%; padding: 4px 14px 4px 12px; border: 0; border-radius: var(--r-pill);
+  background: var(--surface-sheet); color: var(--ds-text); font: 900 var(--t-body)/1.1 var(--f-body); box-shadow: 0 0 0 2px var(--role-action), var(--lift-2); white-space: nowrap; cursor: pointer; }
+.ds-fix small { color: var(--role-danger-ink); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; }
+.ds-fix > span { overflow: hidden; text-overflow: ellipsis; }
+/* the content clears the raised Defend: its last control stays 18 px above it */
+.ds-app > .v4-content { padding-bottom: var(--dock-clear); }
+.ds-app > .v4-content.is-town { padding: 0; overflow: hidden; }
+/* Large text and 150%+ text: the bar's labels sit under the icons in two rows (doc 47 R-088) */
+:root:is([data-big-text], [data-text-size='large']) .ds-tab { height: auto; min-height: 54px; padding-block: 4px; }
+:root:is([data-big-text], [data-text-size='large']) .ds-tab > span { white-space: normal; overflow-wrap: anywhere; line-height: 1.05; }
+:root[data-big-text] .ds-bar5 { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 6px; }
+:root[data-big-text] .ds-bar5 > .ds-defend-slot { grid-column: 1 / -1; grid-row: 1; }
+:root[data-big-text] .ds-defend { margin-top: 0; height: auto; min-height: 56px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ds-tab { height: 44px; grid-auto-flow: column; gap: 6px; }
+  .ds-tab[aria-current='page'] { transform: none; }
+  .ds-defend { --defend-h: 52px; margin-top: 0; }
+}
+
+/* =====================================================================================================================
+   9. HQ directory and the Everything index (moved from v10-nav.css onto the system's tokens)
+   ================================================================================================================== */
+.v10-hq { display: grid; gap: 14px; padding-bottom: 8px; }
+.v10-hq-lede { margin: 0; color: var(--ds-text-2); font: 400 var(--t-h2)/1.2 var(--f-hand); }
+.v10-hq-h { margin: 0 0 6px; color: var(--role-danger-ink); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; }
+.v10-hq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.v10-hq-row { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 62px; padding: 8px 10px; text-align: left;
+  border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+button.v10-hq-row { cursor: pointer; }
+.v10-hq-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-room); box-shadow: inset 0 0 0 1px var(--edge); }
+.v10-hq-icon .v4-ui-icon { width: 34px; height: 34px; }
+.v10-hq-copy { display: grid; gap: 2px; min-width: 0; }
+.v10-hq-copy b { font: 400 var(--t-h2)/1.05 var(--f-brush); }
+.v10-hq-copy small { color: var(--ds-text-2); font: 600 var(--t-caption)/1.25 var(--f-body); }
+.v10-hq-go { color: var(--ds-text-3); font: 900 var(--t-h1)/1 var(--f-body); }
+.v10-badge { padding: 3px 8px; border-radius: var(--r-pill); background: var(--surface-room); color: var(--ds-text-2); font: 900 var(--t-caption)/1.2 var(--f-body); box-shadow: var(--lift-keyline); white-space: nowrap; }
+.v10-badge.free { background: var(--role-action); color: var(--ds-on-dark); box-shadow: 0 1px 0 var(--role-action-edge); }
+.v10-hq-row.locked { grid-template-columns: 44px minmax(0, 1fr) auto; background: transparent; box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; }
+.v10-hq-row.locked .v10-hq-copy b, .v10-hq-row.locked .v10-hq-copy small { color: var(--ds-text-3); }
+.v10-hq-row.locked .v10-hq-icon { background: transparent; opacity: .7; }
+.v10-hq-when { max-width: 9.5em; color: var(--role-danger-ink); font: 800 var(--t-caption)/1.2 var(--f-body); text-align: right; }
+.v10-hq-quick .v10-quick { justify-content: flex-start; }
+.v10-index ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.v10-index-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 48px; padding: 6px 10px; text-align: left;
+  border: 0; border-radius: var(--r-chit); background: var(--surface-card); color: var(--ds-text); box-shadow: inset 0 0 0 1px var(--edge); }
+.v10-index-row b { font: 800 var(--t-body)/1.2 var(--f-body); }
+.v10-index-row small { grid-column: 1; color: var(--ds-text-2); font: 600 var(--t-caption)/1.2 var(--f-body); }
+.v10-index-row > span { grid-column: 2; grid-row: 1 / span 2; color: var(--ds-text-3); font: 900 var(--t-h1)/1 var(--f-body); }
+.v10-index-row.locked { background: transparent; box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; opacity: .8; }
+.v10-dialog-title:focus { outline: none; }
+.v10-dialog-title:focus-visible { outline: 3px solid var(--role-select); outline-offset: 2px; }
+.v10-away-defend { width: 100%; min-height: var(--tap-std); margin-top: 8px; }
+.v6-play.v10-replay { min-height: 64px; width: min(70%, 260px); padding: 10px 12px 8px; font-size: var(--t-h2); }
+.v6-play.v10-replay b { font-size: var(--t-h1); }
+.v5-overlay { align-content: safe center; }
+.v5-overlay:focus { outline: none; }
+.v6-raid-mode .v6-hq { min-height: var(--tap); }
+/* the wallet sheet: every currency with its balance; each opens "where to earn and spend" */
+.ds-wallet-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ds-wallet-row { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); min-height: 64px; padding: var(--s2) var(--s3); border: 0;
+  border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); cursor: pointer; }
+.ds-wallet-row .v4-ui-icon { width: 36px; height: 36px; }
+.ds-wallet-row b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+.ds-wallet-row small { display: block; color: var(--ds-text-2); font: 600 var(--t-caption)/1.3 var(--f-body); }
+.ds-wallet-row > span:last-child { font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+
+/* =====================================================================================================================
+   10. Haptic stand-ins (iPhone has no Web Vibration): tick flash · light thump · medium jolt · nope wobble
+   ================================================================================================================== */
+.ds-hx-tick { animation: ds-hx-flash var(--m-flash) linear; }
+.ds-hx-light { animation: ds-hx-thump var(--m-hx) var(--e-out); }
+.ds-hx-nope { animation: ds-nope calc(var(--m-hx) * 2) linear; }
+.ds-hx-jolt { animation: ds-jolt var(--m-hx) linear; }
+:root[data-motion='reduced'] :is(.ds-hx-light, .ds-hx-nope, .ds-hx-jolt) { animation: ds-hx-flash var(--m-hx) linear; }
+
+/* =====================================================================================================================
+   11. Keyframes
+   ================================================================================================================== */
+@keyframes ds-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes ds-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ds-sheet-in { from { transform: translateY(40%); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes ds-pop-in { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ds-drop-in { from { transform: translateY(-30%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ds-nope { 0%, 100% { translate: 0; } 17% { translate: -4px; } 33% { translate: 4px; } 50% { translate: -4px; } 67% { translate: 4px; } 83% { translate: -2px; } }
+@keyframes ds-hx-flash { 0%, 100% { filter: none; } 30% { filter: brightness(1.18); } }
+@keyframes ds-hx-thump { 0%, 100% { scale: 1; } 40% { scale: 1.035; } }
+@keyframes ds-jolt { 0%, 100% { translate: 0; } 30% { translate: 0 2px; } 65% { translate: 0 -1px; } }

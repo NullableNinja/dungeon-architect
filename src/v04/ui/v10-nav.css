@@ -18,8 +18,6 @@
 .v10-room-title h1 { margin: 0; font: 400 1.55rem/1 var(--v9-brush); color: var(--v9-ink); letter-spacing: .3px; }
 .v10-room-title small { color: var(--v9-ink-2); font: 700 .75rem/1.2 var(--v9-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v10-room .v10-room-help { flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0; }
-.v10-dialog-title:focus { outline: none; }
-.v10-dialog-title:focus-visible { outline: 3px solid var(--v9-sky-dk); outline-offset: 2px; }
 
 /* ---------- the bottom bar: two rooms · DEFEND · two rooms ---------- */
 .v4-app > .v4-tabs.v10-bar { grid-template-columns: 1fr 1fr minmax(118px, 1.5fr) 1fr 1fr; gap: 4px; align-items: end; padding-top: 4px; }
@@ -60,49 +58,10 @@
 .v10-dock-quick .v10-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .v10-dock-quick .v10-chip span { overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- Company HQ ---------- */
-.v10-hq { display: grid; gap: 14px; padding-bottom: 8px; }
-.v10-hq-lede { margin: 0; color: var(--v9-ink-2); font: 400 1.05rem/1.2 var(--v9-hand); }
-.v10-hq-h { margin: 0 0 6px; color: var(--v9-tomato-ink); font: 900 .75rem/1 var(--v9-body); letter-spacing: .14em; text-transform: uppercase; }
-.v10-hq-quick .v10-quick { justify-content: flex-start; }
-.v10-hq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.v10-hq-row { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 62px; padding: 8px 10px; text-align: left;
-  border: 0; border-radius: var(--v9-r); background: var(--v9-card); color: var(--v9-ink); box-shadow: 0 0 0 1px var(--v9-card-edge), var(--v9-lift-1); }
-button.v10-hq-row { cursor: pointer; transition: translate var(--v9-t-fast) var(--v9-ease); }
-button.v10-hq-row:active { translate: 0 2px; }
-.v10-hq-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--v9-page); box-shadow: inset 0 0 0 1px var(--v9-card-edge); }
-.v10-hq-icon .v4-ui-icon { width: 34px; height: 34px; }
-.v10-hq-copy { display: grid; gap: 2px; min-width: 0; }
-.v10-hq-copy b { font: 400 1.2rem/1 var(--v9-brush); letter-spacing: .2px; }
-.v10-hq-copy small { color: var(--v9-ink-2); font: 600 .78rem/1.25 var(--v9-body); }
-.v10-hq-go { color: var(--v9-ink-3); font: 900 1.4rem/1 var(--v9-body); }
-.v10-badge { padding: 3px 8px; border-radius: var(--v9-r-pill); background: var(--v9-page); color: var(--v9-ink-2); font: 900 .75rem/1.2 var(--v9-body); box-shadow: inset 0 0 0 1px var(--v9-card-edge-dk); white-space: nowrap; }
-.v10-badge.free { background: var(--v9-tomato); color: #fff; box-shadow: 0 1px 0 var(--v9-tomato-dk); }
-.v10-hq-row.locked { grid-template-columns: 44px minmax(0, 1fr) auto; background: transparent; box-shadow: none; outline: 1.5px dashed var(--v9-card-edge-dk); outline-offset: -1.5px; }
-.v10-hq-row.locked .v10-hq-copy b, .v10-hq-row.locked .v10-hq-copy small { color: var(--v9-ink-3); }
-.v10-hq-row.locked .v10-hq-icon { background: transparent; opacity: .7; }
-.v10-hq-when { max-width: 9.5em; color: var(--v9-tomato-ink); font: 800 .75rem/1.2 var(--v9-body); text-align: right; }
-
-/* ---------- Everything, A to Z ---------- */
-.v10-index ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
-.v10-index-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 48px; padding: 6px 10px; text-align: left;
-  border: 0; border-radius: var(--v9-r-sm); background: var(--v9-card); color: var(--v9-ink); box-shadow: 0 0 0 1px var(--v9-card-edge); }
-.v10-index-row b { font: 800 .9rem/1.2 var(--v9-body); }
-.v10-index-row small { grid-column: 1; color: var(--v9-ink-2); font: 600 .76rem/1.2 var(--v9-body); }
-.v10-index-row > span { grid-column: 2; grid-row: 1 / span 2; color: var(--v9-ink-3); font: 900 1.3rem/1 var(--v9-body); }
-.v10-index-row.locked { background: transparent; box-shadow: none; outline: 1.5px dashed var(--v9-card-edge-dk); outline-offset: -1.5px; opacity: .8; }
-
 /* ---------- drawers: never two deep; the one underneath hides while another is on top ---------- */
 .v6-drawer-scrim.v10-under { visibility: hidden; }
 .v10-drawer-back { flex: none; min-height: 44px; max-width: 40%; padding: 0 10px; border: 0; border-radius: var(--v9-r-pill); background: var(--v9-tab); color: var(--v9-ink);
   font: 900 .8rem/1 var(--v9-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* ---------- the away sheet's "Collect & defend" ---------- */
-.v10-away-defend { width: 100%; min-height: 48px; margin-top: 8px; }
-
-/* ---------- Home: the board keeps its height; a cleared dungeon you look at keeps a smaller Replay ---------- */
-.v6-play.v10-replay { min-height: 64px; width: min(70%, 260px); padding: 10px 12px 8px; font-size: 1.2rem; }
-.v6-play.v10-replay b { font-size: 1.35rem; }
 
 /* ---------- small phones (360 × 640): a tighter bar and header ---------- */
 @media (max-width: 370px) {
@@ -121,10 +80,5 @@ button.v10-hq-row:active { translate: 0 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v10-defend, button.v10-hq-row, .v10-bar .v10-defend-slot[data-defend='resume'] .v10-defend { animation: none !important; transition: none !important; }
+  .v10-defend, .v10-bar .v10-defend-slot[data-defend='resume'] .v10-defend { animation: none !important; transition: none !important; }
 }
-
-/* ---------- the Incident Report (where Defend lands): a tall report scrolls from its top instead of being cut off ---------- */
-.v5-overlay { align-content: safe center; }
-.v5-overlay:focus { outline: none; }
-.v6-raid-mode .v6-hq { min-height: 44px; }
