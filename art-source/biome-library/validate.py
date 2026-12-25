@@ -7,7 +7,7 @@ from PIL import Image, ImageStat
 
 # DIVISION_IDS (excluding HQ) from divisionsText.ts and DIVISION_TILE_IDS from types.ts.
 DIVISION_TILES = {'postal': ('sorting', 'dead_letter'), 'kitchen': ('walk_in', 'grill')}
-MODULAR_THEME_IDS = ('parking', 'callcentre')
+MODULAR_THEME_IDS = ('parking', 'callcentre', 'servers', 'hr', 'marketing', 'legal', 'executive')
 CLASS_IDS = ('knight', 'mage', 'cleric', 'rogue', 'ranger', 'barbarian', 'bard', 'paladin')
 MEMO_EFFECTS = (
     'gold_gain', 'gold_loss', 'party_heal', 'party_damage', 'party_buff', 'monster_heal',

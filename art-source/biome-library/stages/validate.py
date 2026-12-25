@@ -12,7 +12,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parent
 WIDTH, HEIGHT = 1536, 1024
-NEW_DUNGEONS = ('parking', 'callcentre')
+NEW_DUNGEONS = ('parking', 'callcentre', 'servers', 'hr', 'marketing', 'legal', 'executive')
 BIOMES = ('basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower', 'postal', 'kitchen') + NEW_DUNGEONS
 KINDS = ('battle', 'boss_mini', 'boss_mid', 'boss_final')
 CAMERAS = ('straight', 'straight', 'three_quarter', 'deep')

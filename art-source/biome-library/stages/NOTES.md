@@ -7,3 +7,7 @@ All sixteen horizons are measured at y575–646. The highest clear-floor edge sh
 ## ND-2 · The Hold Line
 
 The measured floor bands start at y576–658. The largest difference between the annotated seam and the strongest horizontal band is 16 px. The highest foreground edge share is 0.0052. The closest pair differs by 27.97/255 on thumbnails. At 390 px the two silhouette stand-ins fit on each clear floor. The Switchboard, Hold Queue, Complaints Furnace and Call Recording Archive each show their amber Heart. [The 16 scene briefs](CALLCENTRE.md) list the verified places and cameras.
+
+## ND-3 · The Server Pits
+
+The sixteen floor bands start at y576–640. The largest gap from the annotated seam to the strongest horizontal band is 16 px, and the maximum open-floor edge share is 0.0002. The nearest same-kind thumbnails differ by 23.95/255. Two stand-in silhouettes fit the clear floor in every 390 px composition. Each final chamber has its own prominent amber Heart between or above the office fixtures. The [scene briefs](SERVERS.md) list all places and cameras.

@@ -3009,3 +3009,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-codex-dungeon-callcentre-sync-001 — The Hold Line ledger reconciliation
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-callcentre`, PR #55.
 - Synchronized the topic branch with `09a7ce0`, keeping both ledger histories and all pilot sources. [Work log](worklogs/codex/20261225-codex-dungeon-callcentre-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-servers-001 -->
+### 20261225-codex-dungeon-servers-001 — Item 15 ND-3 The Server Pits
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/dungeon-servers` on The Hold Line with the `90ffa21` batch approval.
+- Delivered 27 Doc 57 source files (4,700,673 B): the perforated basalt board kit, Crypt-order tile atlas, sixteen battle stages, a Lord strip and two busts, plus draft Rootkit and Ticket Gremlin copy. See the [board mock](art-source/board-library/gallery/servers-mock.webp), [scene contact sheet](art-source/biome-library/stages/contact_servers.webp), and [director proof](art-source/director-library/gallery/servers.webp).
+- The four source validators passed, as did 45 art and director tests and 4 processor tests. Server Pits floor bands are y576–640 with maximum foreground edge share 0.0002. [Work log](worklogs/codex/20261225-codex-dungeon-servers-001.md).
+- Source ready for review. Claude owns runtime integration, including a runtime-safe label for the 29-character draft ability name. No runtime files changed.
