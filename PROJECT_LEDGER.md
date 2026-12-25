@@ -4326,3 +4326,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Saves:** new fields optional and repaired (dept `tree`, `briefs`, `spied`, `hall`, `polaroids`; visit `terms`, `opinions`, `supply`, `mergerAt`, `industry`, `secretDays`, `moment`, `event.free`, `tally.capDays`); full trays and the tree add under 6 KB; golden saves load.
 - **Evidence:** `tsc` 0; vitest 157 files, 2132 passed / 4 failed / 77 skipped under shared-machine load, the 4 all timeouts (`v1-polish` axe, `v1-site-visit-ui` department axe, `v12-board-stage` axe, `v10-balance` 3-incident cap at 60 s) and all 4 pass alone (3 files 44/44; the R-039 test 1/1); `LONG_GUARDS=1` v10-balance 54/54 (1176 s); after the last cleanup (unused imports, a contrast fix) the 13 Site Visit suites 214/214; build OK (main 1,684.67 kB vs base 1,672.78; the Site Visit lazy: 180.30 + 74.09 kB); 16 validators PASS; `site-visit.e2e.mjs` 12 passed (local config, port 4839, `--retries=1`, `--trace off`; new: buy a node, the tabs, the ticker, a report with its timeline, the share card read as a 1080 × 1350 PNG, Spend Intel; sizes checked on every new screen), P8–P9 again after the last fix 4 passed; screenshots `/tmp/claude-0/s/497567161513/scratchpad/ca-v2-w3/w3-*.png`. [Work log](worklogs/claude/20261225-claude-ca-v2-p9-001.md).
 - **Shared files touched:** `src/v04/engine/reshape.ts` (one import, one line), `src/v04/ui/HomeScreen.tsx` (one import, one element), `tests/fixtures/css-baseline.json` (my sheet only, 447 → 556). **Open:** the full-meta guard (Tommy); the walk's doors; draft copy; Package D's odometer can replace `CountUp`.
+
+<!-- change: 20261225-claude-v0210-001 -->
+### 20261225-claude-v0210-001 — version 0.21.0: QA fixes, Competitor Analysis copy and sounds, Competitor Analysis P9–P11
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the fixes branch (1890bd7, `20261225-claude-fixes-001..004`) and the Competitor Analysis finale (edafbe9, `20261225-claude-ca-v2-p9-001`) on v0.20.0.
+- **Conflicts resolved:**
+  - `siteVisit.ts`: P9's node-naming threat read, with the fixes team's card rename "Cross-Dept Training".
+  - `SiteVisitScreen.tsx`: P9's roll guard (`!v.opinions`) with pack 2's `d20_land`; P9's Field Report v2 with the `field_report` cue in place of `claim`.
+  - Ledger: both sides kept.
+- **Gates on the merge:** tsc 0; full vitest 2175 passed / 77 skipped / 0 failed.
+- **Decision logged in doc 43:** the full-meta chapter-1 guard (92.1%) is accepted and rewritten to apply to the frontier chapter.
+- Full gates in `release.sh 0.21.0`. [Work log](worklogs/claude/20261225-claude-v0210-001.md).
