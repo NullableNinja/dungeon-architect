@@ -1,11 +1,12 @@
 /** Tiny original procedural sound effects (Web Audio); no asset files. Muted by the settings toggle. */
 import { isPaperSfx, scheduleSfx, SFX_MIN_GAP_MS, type PaperSfxId, type SfxOptions } from '../audio/paperSfx'; // v1 juice: the paper cue pack
+import { isPaperSfx2, playPaperSfx2, SFX2_MIN_GAP_MS, type PaperSfx2Id } from '../audio/paperSfx2'; // doc 62 §2: sound pack 2
 type LegacySfx = 'tap' | 'hit' | 'crit' | 'ko' | 'heal' | 'miss' | 'coin' | 'level' | 'rankup' | 'win' | 'lose' | 'card';
-/** v1 juice (R-008 sound pass): the twelve original blips plus the eighteen paper cues (src/v04/audio/paperSfx.ts). */
-export type Sfx = LegacySfx | PaperSfxId;
+/** v1 juice (R-008 sound pass): the twelve original blips, the eighteen paper cues (src/v04/audio/paperSfx.ts) and pack 2's 21 (paperSfx2.ts). */
+export type Sfx = LegacySfx | PaperSfxId | PaperSfx2Id;
 let ctx: AudioContext | null = null;
 let enabled = true;
-export const setSoundEnabled = (on: boolean) => { enabled = on; };
+export const setSoundEnabled = (on: boolean) => { enabled = on; if (!on) stopAmbience(); else if (ambienceWanted) startAmbience(); };
 /** v1 juice: whether the Sound setting is on (moments that only exist to make a sound skip their work when it is off). */
 export const soundEnabled = () => enabled;
 /** v1 juice: test hook. Every cue that passes the Sound setting and the repeat gap is reported here (no audio needed). */
@@ -42,15 +43,17 @@ function noise(a: AudioContext, length: number, volume: number, at = 0) {
 export function play(sfx: Sfx, opts?: SfxOptions) {
   if (!enabled) return;
   // v1 juice: paper cues keep the pack's recommended same-cue gap, so a 4x autopilot can't machine-gun them.
-  if (isPaperSfx(sfx)) {
+  const gap = isPaperSfx(sfx) ? SFX_MIN_GAP_MS[sfx] : isPaperSfx2(sfx) ? SFX2_MIN_GAP_MS[sfx] : undefined;
+  if (gap !== undefined) {
     const now = Date.now(), last = lastAt.get(sfx);
-    if (last !== undefined && now - last >= 0 && now - last < SFX_MIN_GAP_MS[sfx]) return;
+    if (last !== undefined && now - last >= 0 && now - last < gap) return;
     lastAt.set(sfx, now);
   }
   heard.forEach(l => l(sfx, opts));
   const a = audio();
   if (!a) return;
   if (isPaperSfx(sfx)) { try { scheduleSfx(a, a.destination, sfx, 0, opts); } catch { /* audio graph refused: stay silent */ } return; }
+  if (isPaperSfx2(sfx)) { try { playPaperSfx2(a, a.destination, sfx, 0, opts); } catch { /* audio graph refused: stay silent */ } return; }
   switch (sfx) {
     case 'tap': tone(a, 660, 0, 0.05, 'triangle', 0.08); break;
     case 'card': tone(a, 520, 0, 0.08, 'triangle', 0.1); tone(a, 780, 0.06, 0.1, 'triangle', 0.1); break;
@@ -66,6 +69,39 @@ export function play(sfx: Sfx, opts?: SfxOptions) {
     case 'lose': [392, 330, 262].forEach((f, i) => tone(a, f, i * 0.14, 0.3, 'sine', 0.1)); break;
   }
 }
+
+/**
+ * Doc 62 §2: the Town's street bed (`town_ambience`, a 4 s loop) while the Town is on screen. Quiet (half volume on a
+ * bus of its own), scheduled a period ahead so the loop joins, off with the Sound setting and while the page is hidden.
+ */
+const AMBIENCE_VOLUME = 0.5;
+let ambienceWanted = false;
+let ambience: { bus: GainNode; next: number; timer: number } | null = null;
+function startAmbience() {
+  if (ambience || !enabled || typeof window === 'undefined' || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) return;
+  const a = audio(); if (!a) return;
+  const bus = a.createGain(); bus.gain.value = AMBIENCE_VOLUME; bus.connect(a.destination);
+  const state = { bus, next: a.currentTime + 0.05, timer: 0 };
+  const fill = () => {
+    try { while (state.next < a.currentTime + 1.5) state.next += playPaperSfx2(a, bus, 'town_ambience', state.next - a.currentTime, { seed: 59 }); }
+    catch { stopAmbience(); }
+  };
+  fill();
+  state.timer = window.setInterval(fill, 1000);
+  ambience = state;
+  heard.forEach(l => l('town_ambience'));
+}
+function stopAmbience() {
+  if (!ambience) return;
+  window.clearInterval(ambience.timer);
+  const { bus } = ambience; ambience = null;
+  try { bus.gain.setTargetAtTime(0, bus.context.currentTime, 0.08); window.setTimeout(() => bus.disconnect(), 400); } catch { bus.disconnect(); }
+}
+/** The Town calls this on mount (true) and unmount (false). */
+export function setTownAmbience(on: boolean) { ambienceWanted = on; if (on) startAmbience(); else stopAmbience(); }
+/** Whether the street bed is playing (tests). */
+export const ambiencePlaying = () => ambience !== null;
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stopAmbience(); else if (ambienceWanted) startAmbience(); });
 
 let haptics = true;
 export const setHapticsEnabled = (on: boolean) => { haptics = on; };

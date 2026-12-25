@@ -52,8 +52,11 @@ export function awayText(hours: number, capped: boolean, capHours: number): stri
 /** v0.9.2 R-069 (REX-12): the wallet chip a chit flies to (the v0.8 WP-14 chips carry `data-currency`). */
 export const walletTarget = (currency: 'gold' | 'souls') => (typeof document === 'undefined' ? null : document.querySelector(`.v4-wallet [data-currency="${currency}"]`));
 
-/** Count from `from` to `to` over `ms` after `delay` (one frame under reduced motion). */
-export function useCountUp(to: number, { from = 0, ms = 520, delay = 0 }: { from?: number; ms?: number; delay?: number } = {}): number {
+/**
+ * Count from `from` to `to` over `ms` after `delay` (one frame under reduced motion). `ticks`: the collect odometer's
+ * counter clicks while it rolls and its ding as it lands (doc 62 §2; sound.ts keeps the clicks ≥ 30 ms apart).
+ */
+export function useCountUp(to: number, { from = 0, ms = 520, delay = 0, ticks = false }: { from?: number; ms?: number; delay?: number; ticks?: boolean } = {}): number {
   const [value, setValue] = useState(() => (reduceMotion() || typeof window === 'undefined' ? to : from));
   useEffect(() => {
     if (reduceMotion() || from === to) { setValue(to); return; }
@@ -61,11 +64,12 @@ export function useCountUp(to: number, { from = 0, ms = 520, delay = 0 }: { from
     const tick = (t: number) => {
       const k = Math.min(1, Math.max(0, (t - start) / ms));
       setValue(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
+      if (ticks && k > 0) play(k < 1 ? 'odometer_tick' : 'odometer_land');
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [to, from, ms, delay]);
+  }, [to, from, ms, delay, ticks]);
   return value;
 }
 
@@ -134,7 +138,7 @@ export function useAwaySheet(company: CompanyState): [boolean, () => void] {
 }
 
 function TallyRow({ to, delay }: { to: number; delay: number }) {
-  const v = useCountUp(to, { delay });
+  const v = useCountUp(to, { delay, ticks: true });
   return <>+{abbreviate(v)}</>;
 }
 

@@ -96,7 +96,7 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
           <p className="v7-kept"><b>Kept:</b> name, look, personality, gear, career path and loadout pin. Stars are kept through Investor Buyouts too.</p>
           <p className="v7-cost">Costs {abbreviate(cost)} souls · you have {abbreviate(company.souls)}</p>
           <div className="v4-detail-actions">
-            <button type="button" className="v4-primary" disabled={raid || company.souls < cost} onClick={() => { act(c => renewCareer(c, monster.uid), 'rankup'); setMode('idle'); }}>Renew contract</button>
+            <button type="button" className="v4-primary" disabled={raid || company.souls < cost} onClick={() => { act(c => renewCareer(c, monster.uid), 'star_pop'); /* doc 62 §2: the renewal's foil star stamps on */ setMode('idle'); }}>Renew contract</button>
             <button type="button" className="v4-secondary" onClick={() => setMode('idle')}>Not now</button>
           </div>
         </div>

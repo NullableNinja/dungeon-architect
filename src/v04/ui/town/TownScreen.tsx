@@ -6,7 +6,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import type { CompanyState } from '../../engine/company';
 import { Drawer } from '../paper';
 import { v05File } from '../artFiles';
-import { play } from '../sound';
+import { play, setTownAmbience } from '../sound';
 import { haptic, nope } from '../system/feel';
 import { Badge, Icon, Meter } from '../system/primitives';
 import type { NavTarget } from '../rooms';
@@ -125,7 +125,10 @@ export function TownScreen({ company, now, today, onGo }: { company: CompanyStat
   // player next walks the street (the first look of a session only records what is open).
   const was = openedSeen.get(company.seed);
   const fresh = was === undefined ? [] : opened.split(',').filter(id => id && !was.split(',').includes(id));
-  useEffect(() => { if (fresh.length) { play('stamp'); haptic('light', view.current); } openedSeen.set(company.seed, opened); }, [opened, company.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  // doc 62 §2: a newly opened building's paper door unfolds (building_open)
+  useEffect(() => { if (fresh.length) { play('building_open'); haptic('light', view.current); } openedSeen.set(company.seed, opened); }, [opened, company.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  // doc 62 §2: the street's quiet bed plays only while the Town is on screen (and the Sound setting is on)
+  useEffect(() => { setTownAmbience(true); return () => setTownAmbience(false); }, []);
 
   const api = useStreet(view, {
     width: () => layout.width * scaleRef.current,
@@ -153,7 +156,7 @@ export function TownScreen({ company, now, today, onGo }: { company: CompanyStat
   const open = useCallback((b: Building, el: HTMLElement) => {
     const f = facadesRef.current[BUILDINGS.indexOf(b)]!;
     if (f.locked || !b.target) { nope(el); return; }
-    haptic('light', el); onGoRef.current(b.target);
+    haptic('light', el); play('town_bell'); onGoRef.current(b.target); // the shop-door bell as the player goes in
   }, []);
   const focusMe = useCallback((b: Building) => { const n = BUILDINGS.indexOf(b); if (n !== currentRef.current) { setCurrent(n); api.glideTo(n); } }, [api]);
   const focusBuilding = (i: number) => { setCurrent(i); view.current?.querySelector<HTMLElement>(`[data-b="${BUILDINGS[i]!.id}"]`)?.focus({ preventScroll: true }); api.glideTo(i); };

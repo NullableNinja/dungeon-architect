@@ -3854,3 +3854,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 23, branch `codex/paper-sfx-2` from `6a32b1c`.
 - Implemented all 21 cue IDs explicitly named in Doc 62 §2, including the distinct d20 roll and landing, with C1 options and seeded Web Audio scheduling. Added the audition page and scoped tests. The queue summary says 22 and the binding table lists 21.
 - Evidence: independent Chromium verified all cue renders at 44.1 and 48 kHz. Town ambience measures −31.45 dB relative to the legacy tap in K-weighted RMS. The odometer and walk cadence, loop joins, tests and typecheck receipts are recorded in the [work log](worklogs/codex/20261225-codex-paper-sfx-2-001.md).
+
+<!-- change: 20261225-claude-chatgpt-int-sfx2-001 -->
+### 20261225-claude-chatgpt-int-sfx2-001 — sound pack 2 wired behind the Sound setting (item 23 wiring)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #75 (53 tests passed; 21 cue ids).
+- **Wired through `sound.ts`** like C1 (Sound setting, repeat gaps, `onSfx`): the prize stubs (`envelope_flip`, `reel_spin`, `reel_stop`, `jackpot` epic, `jam`); the Town's `town_bell` (going in), `building_open` (a building unfolds) and `town_ambience` (half volume, only while the Town is mounted and visible, off with Sound); the collect tally's `odometer_tick`/`odometer_land`; a contract renewal's `star_pop`.
+- **Not wired:** d20, bullseye, walk_step, field_report (Site Visit screen, wave 2); review_stamp, chest_star, takeover_hit, milestone, overtime_floor (Package A screens not built).
+- **Evidence:** tsc 0; 105 tests passed (new `tests/paper-sfx-2-wiring.test.ts`). [Work log](worklogs/claude/20261225-claude-chatgpt-int-sfx2-001.md).
+
