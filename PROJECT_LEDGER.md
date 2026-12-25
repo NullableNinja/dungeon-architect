@@ -2961,6 +2961,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - New [doc 59](docs/59_TOWN_ART.md): the Town's building facades with base, lit and animated layers, plus the sky, ridges, road and street furniture, in batches T1 to T3, taken from Package B §11 (worktree commit b56c50d). It gives exact ids, sizes, runtime paths `src/v04/art/v05/town/`, a manifest and a validator to create, and a copy-paste prompt. Sizes for the lamp, bunting and bench, which Package B left as "various", are the lead's call.
 - [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains item 17, GO. The shell build (Home is the Town) uses stand-ins until the batches land. [Work log](worklogs/claude/20261225-claude-town-art-001.md).
 
+<!-- change: 20261225-claude-chatgpt-queue-002 -->
+### 20261225-claude-chatgpt-queue-002 — ChatGPT queue items 18–21 and doc 60
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only; version unchanged.
+- [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains four items:
+  - 18, Competitor Analysis art. CA-1 is GO; CA-2 waits for item 16's first rollout PR.
+  - 19, the Competitor Analysis simulator P7–P9, with doc 58 §14's guards.
+  - 20, redesign art extras: the stand-ins listed by Packages A and C.
+  - 21, an independent QA pass. It reports only; CLAUDE.md leaves independent QA to Codex.
+- New [doc 60](docs/60_CHATGPT_EXTRAS.md) specifies items 20 and 21: ids, sizes, paths, validator and prompts. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-002.md).
+
+<!-- change: 20261225-claude-dungeons-approved-001 -->
+### 20261225-claude-dungeons-approved-001 — Tommy approves new dungeons 3 to 7
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Approve dungeons 3 to 7"). Docs only; version unchanged.
+- [Doc 57](docs/57_NEW_DUNGEONS.md) is now approved. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) item 15 is GO for ND-1 to ND-7: the pilot pair first, then the rest back to back. The [doc 43](docs/43_V1_PLAN.md) decisions log gains the row. [Work log](worklogs/claude/20261225-claude-dungeons-approved-001.md).
+
 <!-- change: 20261225-codex-stages-basement-001 -->
 ### 20261225-codex-stages-basement-001 — art: Basement battle scenes (SC-1)
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement` from `6af5b2b`.
@@ -2973,6 +2988,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, integration target `59770e7`.
 - Merged the new integration history into the published branch. Preserved the integration and SC-1 ledger entries.
 - Evidence: the stage validator passes 16 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-001.md).
+
+<!-- change: 20261225-codex-stages-basement-sync-002 -->
+### 20261225-codex-stages-basement-sync-002 — synchronize the Basement stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, PR #48.
+- Merged `90ffa21` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 16 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-002.md).
 
 <!-- change: 20261225-codex-stages-crypt-001 -->
 ### 20261225-codex-stages-crypt-001 — art: Crypt Annex battle scenes (SC-2)
@@ -2987,9 +3008,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged the updated SC-1 history into the published Crypt branch and preserved both branches' ledger entries.
 - Evidence: the full stage validator passes 32 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-001.md).
 
+<!-- change: 20261225-codex-stages-crypt-sync-002 -->
+### 20261225-codex-stages-crypt-sync-002 — synchronize the Crypt Annex stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, PR #53.
+- Merged `3517a27` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 32 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-002.md).
+
 <!-- change: 20261225-codex-stages-vault-001 -->
 ### 20261225-codex-stages-vault-001 — art: Vault Division battle scenes (SC-3)
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, stacked on updated SC-2 `47f8bb2` including integration `59770e7`.
 - Delivered 12 new Vault places and four retained references for Doc 56. Updated the stage manifest and contact sheets. New source WebPs total 2,693,540 bytes.
 - Evidence: scoped validator passes 16 Vault slots and full validator passes 48. New foreground edge share ≤0.66%, horizon delta ≤10 px, closest same-kind thumbnail difference 22.05/255, and 390 px two-silhouette review. [Work log](worklogs/codex/20261225-codex-stages-vault-001.md).
 - Next: SC-4 Sewer Services. Claude owns runtime stage processing and scene selection.
+
+<!-- change: 20261225-codex-stages-vault-sync-001 -->
+### 20261225-codex-stages-vault-sync-001 — synchronize the Vault Division stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, PR #57.
+- Merged `2d49332` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 48 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-vault-sync-001.md).
