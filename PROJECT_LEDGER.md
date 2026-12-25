@@ -4830,3 +4830,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0240-live-001 — v0.24.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.24.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages c1e11d0 (bundle index-B_AoXAqQ.js) after 50 s. Live phone smoke: 2 failed 105 passed 2 passed .
+<!-- change: 20261225-claude-qa-vera-008 -->
+### 20261225-claude-qa-vera-008 — QA (Vera, round 2) VQ-28: Overtime and Takeover fight with the crew they started with
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only. Fixed at the lead's request; VQ-26 and VQ-29 (save-code rerolls) deferred past v1.0 by the lead.
+- **Medium, fixed:** crew HP was kept per monster with a missing entry read as full, so a monster posted mid-run fought at 100% (stamina 97% → 100%). A run now records the crew stationed at its start (`crew`, saved and repaired), and only they fight; moved crew keep their HP. Takeover gets the same rule. Old saves keep the old rule. No value changed.
+- Evidence: tests/v022-qa-vera-04.test.ts 3/3 (3 failed before); vitest 2,383 passed / 0 failed; `LONG_GUARDS` 54/54; tsc 0; build OK; `pkga.e2e` 6/6. [Work log](worklogs/claude/20261225-claude-qa-vera-008.md).
