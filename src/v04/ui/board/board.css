@@ -39,12 +39,13 @@
 .bs-room-boss > * { width: 100%; aspect-ratio: 1; }
 .bs-room-stand.done .bs-room-art { opacity: .6; }
 /* the name plate is the boss room's button: never scaled, so its text keeps 12 px and up and it stays 44 px tall */
-.bs-room { pointer-events: auto; display: grid; gap: 1px; align-content: center; min-height: 44px; min-width: 120px; max-width: 164px; padding: 4px 10px 5px; border: 0; border-radius: 4px;
+/* raid room: the plate's name keeps one line (an ellipsis) and its detail at most two, so text never runs out of the box over the stops */
+.bs-room { pointer-events: auto; display: grid; gap: 1px; align-content: center; min-height: 44px; min-width: 120px; max-width: 164px; padding: 4px 10px 5px; border: 0; border-radius: 4px; overflow: hidden; box-sizing: border-box;
   background: var(--bs-cream); color: var(--bs-ink); font: inherit; text-align: center; box-shadow: 0 3px 6px rgb(0 0 0 / .4); cursor: default; }
 .bs-room.tappable { cursor: pointer; }
-.bs-room b { display: flex; gap: 4px; align-items: center; justify-content: center; font: 800 13px/1.15 var(--v9-body, system-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bs-room b .v8b-tag { position: static; --tag: 18px; }
-.bs-room small { font: 700 12px/1.2 var(--v9-body, system-ui, sans-serif); color: #4a5672; white-space: nowrap; }
+.bs-room b { display: block; min-width: 0; font: 800 13px/1.3 var(--v9-body, system-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bs-room b .v8b-tag { position: static; display: inline-block; vertical-align: -4px; margin-right: 4px; --tag: 18px; }
+.bs-room small { font: 700 12px/1.2 var(--v9-body, system-ui, sans-serif); color: #4a5672; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .bs-room.next { box-shadow: 0 0 0 3px #EAAA25, 0 3px 6px rgb(0 0 0 / .4); }
 .bs-room.done { opacity: .85; }
 .bs-room:focus-visible { outline: 3px solid #EAAA25; outline-offset: 4px; }
@@ -84,7 +85,7 @@ button.bs-tap { cursor: pointer; }
 .bs-callout { pointer-events: none; }
 
 /* B: the progress rail beside the road (the party against the boss rooms and the Heart) */
-.bs-rail { position: absolute; right: 8px; top: 12%; bottom: 12%; width: 22px; border-radius: 11px; background: rgb(248 241 227 / .88); box-shadow: 0 3px 8px rgb(0 0 0 / .45); pointer-events: none; z-index: 5000; }
+.bs-rail { position: absolute; right: 6px; top: 14%; bottom: 14%; width: 16px; border-radius: 8px; background: rgb(248 241 227 / .88); box-shadow: 0 3px 8px rgb(0 0 0 / .45); pointer-events: none; z-index: 5000; }
 .bs-rail > * { position: absolute; left: 50%; translate: -50% 50%; }
 .bs-rail-boss { width: 10px; height: 10px; border-radius: 2px; rotate: 45deg; background: #D8401C; }
 .bs-rail-boss.done { background: #8a8a8a; }
