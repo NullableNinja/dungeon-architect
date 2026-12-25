@@ -3893,3 +3893,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #74.
 - **Rechecked on f3d6f58** at 390×844 and 360×740: **5 still present** (the build sheet covers the spotlit tile, major; the free-hire label; "Hired ✓" on the replacement card; 36 px Autopilot targets; crowded party portraits), **1 not reproducible here** (roll latency at 4× CPU; load average 40–47, no valid timing). Table in [docs/audits/61_QA_V011.md](docs/audits/61_QA_V011.md). [Work log](worklogs/claude/20261225-claude-chatgpt-int-qa-001.md).
 
+<!-- change: 20261225-claude-chatgpt-int-casim-001 -->
+### 20261225-claude-chatgpt-int-casim-001 — Competitor Analysis P7–P9 study re-run on today's tip (item 19 receipt)
+- Date: 2026-12-25 UTC. Actor: Claude (integration sub-agent). Branch `chatgpt-int`; not pushed. Follows the merge of #72.
+- 60 seeds per class, 5 tests passed. **23/40 guards pass** (the PR reported 29/40 on 6a32b1c; the released battle engine has moved since). Misses: Slagworks CEO 38.13%; class spread in 10 of 11 rows; card concentration (Hostile Takeover 84.5%); 4 of 5 Contract Terms; meta schedule +9.43%/chapter. Pay, Merger-vs-random (+35.1 pts) and event economics pass. [Work log](worklogs/claude/20261225-claude-chatgpt-int-casim-001.md).
+
