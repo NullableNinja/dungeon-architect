@@ -4348,3 +4348,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0200-live-001 — v0.20.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages abe8e0d (bundle index-Bn3wu3XR.js) after 70 s. Live phone smoke: 1 failed 76 passed 1 passed .
+
+<!-- change: 20261225-claude-popups-001 -->
+### 20261225-claude-popups-001 — the pop-up family, 1 of 4: reveals and ceremonies are takeovers (Package D prototype 07)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, cloud sub-agent of the lead). Branch claude/v1-popups on 291ba53. Not merged; version unchanged.
+- Reviewed and kept the unledgered "WIP popups" snapshot (1e82361): `shell/Popup.tsx` (Popup, Takeover, Popover on the one queue, with focus, Back and the battle hold) and its conversions. This entry covers its takeovers: the promotion, the reward reveal, the Treasury and Tavern ×N grids, Welcome aboard and the Grand Opening; the dead `ChestReveal` and its CSS removed.
+- Fixed on screen: reveal-grid names unreadable on the dark desk; "Tap to file" invisible (a11y.css rule deleted); no focus ring on a dialog title that is only read. Champion/Nemesis intro (`RaidJuice.tsx`) converted with the smallest edit. Removed the committed self-referencing `tests/e2e/node_modules` symlink.
+- New `tests/v1-popup-family.test.tsx`. Evidence for the whole family is in 20261225-claude-popups-004. [Work log](worklogs/claude/20261225-claude-popups-001.md).

@@ -13,7 +13,7 @@
 /* the Treasury reveal grid: every item of a ×N opening at once */
 .bk-reveal-sum { margin: 0; text-align: center; color: var(--ds-on-dark); opacity: .85; font-size: var(--t-body); }
 .bk-reveal-grid { width: min(480px, 100%); flex: none; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.bk-reveal-grid li { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; text-align: center; background: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--rc) 30%, transparent), transparent 70%), var(--ink-1);
+.bk-reveal-grid li { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; text-align: center; color: var(--ds-text); --text-dim: var(--ds-text-2); background: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--rc) 30%, transparent), transparent 70%), var(--ink-1);
   box-shadow: inset 0 0 0 2px var(--rc); clip-path: var(--cut-sm); animation: bk-in var(--m-base) var(--e-out) both; }
 .bk-reveal-grid li small { font-size: var(--t-caption); color: var(--text-dim); text-transform: capitalize; }
 .bk-reveal-grid li b { font-size: var(--t-caption); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }

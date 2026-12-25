@@ -58,7 +58,6 @@
 .jc-empty-desk { font-family: var(--v9-hand); color: var(--v9-ink-3); }
 
 /* ---------- R-027 the champion intro ---------- */
-.jc-champ { z-index: 52; background: radial-gradient(ellipse 90% 40% at 50% 100%, rgb(255 120 30 / .4), transparent 70%), rgb(36 28 26 / .94); }
 .jc-champ-card { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 18px 12px; }
 .jc-champ .jc-kicker { color: var(--v9-ember-lt); }
 .jc-champ-title { margin: 0; font-family: var(--v9-brush); font-weight: 400; font-size: 2.3rem; line-height: 1; color: var(--v9-on-dark); text-shadow: 0 3px 0 var(--v9-tomato-dk); }

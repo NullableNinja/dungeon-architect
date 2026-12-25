@@ -194,7 +194,7 @@
 .ds-takeover { position: fixed; inset: 0; z-index: 78; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: var(--s4); overflow-y: auto; overscroll-behavior: contain;
   padding: calc(var(--s6) + env(safe-area-inset-top)) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom)); background: var(--takeover-glow), var(--frame-dk); color: var(--ds-on-dark);
   animation: ds-fade-in var(--m-base) var(--e-out); }
-.ds-takeover:focus { outline: none; }
+.ds-takeover:focus, :is(.ds-ov-head, .ds-popup, .ds-takeover) h2[tabindex='-1']:focus { outline: none; } /* a title takes focus to be read, not operated */
 .ds-takeover-title { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); color: var(--ds-on-dark); text-align: center; }
 .ds-letter { position: relative; width: min(360px, 100%); flex: none; display: grid; justify-items: center; gap: var(--s2); margin-top: var(--s6); padding: var(--s5) var(--s4); border-radius: var(--r-chit); text-align: center; color: var(--ds-text);
   background: linear-gradient(var(--rule-line) 1px, transparent 1px) 0 6px / 100% 26px, var(--surface-room); box-shadow: var(--lift-3); animation: ds-letter-in var(--m-push) var(--e-emph) both;
