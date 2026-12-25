@@ -195,7 +195,7 @@ export function ReviewCeremony({ company, act, n, onClose, origin = 'player' }: 
   // Package D §7: the review letter is an H on the reward ladder (seal slam 520, stamp 640, the name 760, the perks from
   // 1,300). It already waits for a choice, so "the first time waits" holds; a tap from 800 ms skips to the end state.
   useOverlayState(); // re-render when the queue gives the letter its turn
-  const shown = overlays.isShown(`pkga-review:${n}`);
+  const shown = overlays.isShown(`takeover:pkga-review:${n}`); // the Takeover queues as `takeover:<id>` (shell/Popup.tsx)
   const box = useRef<HTMLDivElement>(null);
   const lad = useLadder('H', { key: `review:${n}:${shown}`, items: 3, el: () => box.current?.querySelector('.v1-letter') ?? null, instant: !shown });
   useEffect(() => {
