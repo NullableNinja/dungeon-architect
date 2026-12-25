@@ -2938,3 +2938,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-character-pick-001 — character style: P-B Mascot; rollout GO
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: character style, branch claude/focused-ptolemy-0g8hln.
 - Reviewed PR #42 (pilot validator PASS; scope art-source/character-pilot/ only), wired both treatments into scratch builds with the 9 px baked outline and showed Tommy matched 390×844 shots (board and battle). Tommy picked P-B Mascot. Merged PR #42 as the style reference (no runtime art changed). Doc 52 §10 is GO with the review's fixes (cleric cooler accent, ranger bow hand clear, readable action poses); queue item 16 opened for the 18-atlas rollout.
+
+<!-- change: 20261225-codex-stages-basement-001 -->
+### 20261225-codex-stages-basement-001 — art: Basement battle scenes (SC-1)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement` from `6af5b2b`.
+- Delivered 13 new Basement battle-stage sources, three existing boss references, and the shared Doc 56 manifest, validator and contact sheets. New source WebPs total 2,569,266 bytes.
+- Evidence: the scoped and full stage validator both pass 16 slots. New foreground edge share ≤1.01%, horizon delta ≤23 px, closest same-kind thumbnail difference 24.72/255, with 390 px two-silhouette review. The kept final retains its documented estimated horizon and emits a legacy note. [Work log](worklogs/codex/20261225-codex-stages-basement-001.md).
+- Next: SC-2 Crypt Annex adds its own branch and entries. Claude owns processing and runtime scene selection.
