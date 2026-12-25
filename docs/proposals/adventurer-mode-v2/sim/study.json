@@ -1,0 +1,462 @@
+{
+ "v2": {
+  "chapterStep": 1.08,
+  "tierEvery": 4,
+  "metaPerChapter": 7,
+  "metaCap": 60,
+  "reCap": 1.25,
+  "intelPerDay": 1,
+  "intelElite": 6,
+  "intelBoss": 25,
+  "intelMilestone": 10,
+  "treeCost": 2400
+ },
+ "rivals": [
+  {
+   "id": "brimstone",
+   "chapter": 1,
+   "tune": {}
+  },
+  {
+   "id": "undertow",
+   "chapter": 2,
+   "tune": {
+    "enemyHp": 1.05,
+    "enemyHit": 1.488
+   }
+  },
+  {
+   "id": "ossuary",
+   "chapter": 3,
+   "tune": {
+    "elite": {
+     "hp": 2.6,
+     "hit": 1.15
+    }
+   }
+  },
+  {
+   "id": "gildmaw",
+   "chapter": 4,
+   "tune": {
+    "boss": {
+     "hp": 6.4,
+     "hit": 1.4
+    }
+   }
+  },
+  {
+   "id": "slagworks",
+   "chapter": 5,
+   "tune": {
+    "enemyHit": 1.6275000000000002,
+    "enemyHp": 0.95
+   }
+  },
+  {
+   "id": "spire",
+   "chapter": 6,
+   "tune": {
+    "ambush": {
+     "hp": 2.4,
+     "hit": 1.2
+    }
+   }
+  },
+  {
+   "id": "pandemonium",
+   "chapter": 7,
+   "tune": {
+    "dayGrowth": 1.054
+   }
+  },
+  {
+   "id": "holdings",
+   "chapter": 8,
+   "tune": {
+    "boss": {
+     "hp": 6.6,
+     "hit": 1.5
+    },
+    "elite": {
+     "hp": 2.6,
+     "hit": 1.25
+    }
+   }
+  }
+ ],
+ "seeds": 60,
+ "rows": [
+  {
+   "label": "ch1 brimstone, expected meta",
+   "rival": "brimstone",
+   "chapter": 1,
+   "metaPct": 0,
+   "runs": 480,
+   "median": 30,
+   "p90": 44,
+   "pass10": 98.96,
+   "pass20": 88.54,
+   "beatCeo": 24.17,
+   "reach45": 9.17,
+   "reach60": 1.04,
+   "reach90": 0,
+   "reRaw": 1.12,
+   "reCapped": 0.96,
+   "min1x": 6.17,
+   "min4x": 2.45,
+   "rePerMin1x": 0.16,
+   "rePerMin4x": 0.39,
+   "intel": 59.19,
+   "byClass": {
+    "knight": 18.33,
+    "mage": 21.67,
+    "cleric": 16.67,
+    "rogue": 35,
+    "ranger": 25,
+    "barbarian": 30,
+    "bard": 20,
+    "paladin": 26.67
+   },
+   "classSpread": 18.33
+  },
+  {
+   "label": "ch2 undertow, expected meta",
+   "rival": "undertow",
+   "chapter": 2,
+   "metaPct": 7,
+   "runs": 480,
+   "median": 30,
+   "p90": 46,
+   "pass10": 98.13,
+   "pass20": 86.25,
+   "beatCeo": 22.29,
+   "reach45": 11.25,
+   "reach60": 1.46,
+   "reach90": 0,
+   "reRaw": 1.11,
+   "reCapped": 0.93,
+   "min1x": 6.22,
+   "min4x": 2.44,
+   "rePerMin1x": 0.15,
+   "rePerMin4x": 0.38,
+   "intel": 58.29,
+   "byClass": {
+    "knight": 30,
+    "mage": 13.33,
+    "cleric": 5,
+    "rogue": 33.33,
+    "ranger": 18.33,
+    "barbarian": 23.33,
+    "bard": 18.33,
+    "paladin": 36.67
+   },
+   "classSpread": 31.67
+  },
+  {
+   "label": "ch3 ossuary, expected meta",
+   "rival": "ossuary",
+   "chapter": 3,
+   "metaPct": 14,
+   "runs": 480,
+   "median": 30,
+   "p90": 45,
+   "pass10": 96.46,
+   "pass20": 82.92,
+   "beatCeo": 22.5,
+   "reach45": 10.63,
+   "reach60": 1.04,
+   "reach90": 0,
+   "reRaw": 1.09,
+   "reCapped": 0.92,
+   "min1x": 6.18,
+   "min4x": 2.42,
+   "rePerMin1x": 0.15,
+   "rePerMin4x": 0.38,
+   "intel": 57.89,
+   "byClass": {
+    "knight": 28.33,
+    "mage": 5,
+    "cleric": 16.67,
+    "rogue": 31.67,
+    "ranger": 28.33,
+    "barbarian": 26.67,
+    "bard": 10,
+    "paladin": 33.33
+   },
+   "classSpread": 28.33
+  },
+  {
+   "label": "ch4 gildmaw, expected meta",
+   "rival": "gildmaw",
+   "chapter": 4,
+   "metaPct": 21,
+   "runs": 480,
+   "median": 30,
+   "p90": 43,
+   "pass10": 97.71,
+   "pass20": 81.67,
+   "beatCeo": 20.83,
+   "reach45": 9.17,
+   "reach60": 1.04,
+   "reach90": 0,
+   "reRaw": 1.06,
+   "reCapped": 0.91,
+   "min1x": 6.12,
+   "min4x": 2.4,
+   "rePerMin1x": 0.15,
+   "rePerMin4x": 0.38,
+   "intel": 55.96,
+   "byClass": {
+    "knight": 21.67,
+    "mage": 13.33,
+    "cleric": 11.67,
+    "rogue": 25,
+    "ranger": 31.67,
+    "barbarian": 31.67,
+    "bard": 13.33,
+    "paladin": 18.33
+   },
+   "classSpread": 20
+  },
+  {
+   "label": "ch5 slagworks, expected meta",
+   "rival": "slagworks",
+   "chapter": 5,
+   "metaPct": 28,
+   "runs": 480,
+   "median": 30,
+   "p90": 48,
+   "pass10": 98.75,
+   "pass20": 84.17,
+   "beatCeo": 28.96,
+   "reach45": 12.71,
+   "reach60": 5.42,
+   "reach90": 0,
+   "reRaw": 1.21,
+   "reCapped": 0.96,
+   "min1x": 6.56,
+   "min4x": 2.6,
+   "rePerMin1x": 0.15,
+   "rePerMin4x": 0.37,
+   "intel": 64.96,
+   "byClass": {
+    "knight": 23.33,
+    "mage": 30,
+    "cleric": 15,
+    "rogue": 40,
+    "ranger": 48.33,
+    "barbarian": 21.67,
+    "bard": 23.33,
+    "paladin": 30
+   },
+   "classSpread": 33.33
+  },
+  {
+   "label": "ch6 spire, expected meta",
+   "rival": "spire",
+   "chapter": 6,
+   "metaPct": 35,
+   "runs": 480,
+   "median": 30,
+   "p90": 48,
+   "pass10": 98.75,
+   "pass20": 85.21,
+   "beatCeo": 23.54,
+   "reach45": 11.25,
+   "reach60": 4.79,
+   "reach90": 0,
+   "reRaw": 1.16,
+   "reCapped": 0.94,
+   "min1x": 6.63,
+   "min4x": 2.59,
+   "rePerMin1x": 0.14,
+   "rePerMin4x": 0.36,
+   "intel": 61.28,
+   "byClass": {
+    "knight": 25,
+    "mage": 26.67,
+    "cleric": 6.67,
+    "rogue": 33.33,
+    "ranger": 26.67,
+    "barbarian": 16.67,
+    "bard": 23.33,
+    "paladin": 30
+   },
+   "classSpread": 26.66
+  },
+  {
+   "label": "ch7 pandemonium, expected meta",
+   "rival": "pandemonium",
+   "chapter": 7,
+   "metaPct": 42,
+   "runs": 480,
+   "median": 30,
+   "p90": 39,
+   "pass10": 97.71,
+   "pass20": 77.5,
+   "beatCeo": 18.13,
+   "reach45": 6.88,
+   "reach60": 1.46,
+   "reach90": 0,
+   "reRaw": 1.01,
+   "reCapped": 0.88,
+   "min1x": 6.08,
+   "min4x": 2.37,
+   "rePerMin1x": 0.15,
+   "rePerMin4x": 0.37,
+   "intel": 53.23,
+   "byClass": {
+    "knight": 16.67,
+    "mage": 18.33,
+    "cleric": 3.33,
+    "rogue": 21.67,
+    "ranger": 31.67,
+    "barbarian": 11.67,
+    "bard": 21.67,
+    "paladin": 20
+   },
+   "classSpread": 28.34
+  },
+  {
+   "label": "ch8 holdings, expected meta",
+   "rival": "holdings",
+   "chapter": 8,
+   "metaPct": 49,
+   "runs": 480,
+   "median": 30,
+   "p90": 45,
+   "pass10": 95.63,
+   "pass20": 79.58,
+   "beatCeo": 22.92,
+   "reach45": 10,
+   "reach60": 2.5,
+   "reach90": 0,
+   "reRaw": 1.08,
+   "reCapped": 0.9,
+   "min1x": 6.45,
+   "min4x": 2.5,
+   "rePerMin1x": 0.14,
+   "rePerMin4x": 0.36,
+   "intel": 57.82,
+   "byClass": {
+    "knight": 28.33,
+    "mage": 23.33,
+    "cleric": 8.33,
+    "rogue": 28.33,
+    "ranger": 26.67,
+    "barbarian": 25,
+    "bard": 23.33,
+    "paladin": 20
+   },
+   "classSpread": 20
+  },
+  {
+   "label": "ch1 brimstone, full meta",
+   "rival": "brimstone",
+   "chapter": 1,
+   "metaPct": 60,
+   "runs": 480,
+   "median": 56,
+   "p90": 60,
+   "pass10": 100,
+   "pass20": 100,
+   "beatCeo": 64.58,
+   "reach45": 61.88,
+   "reach60": 44.17,
+   "reach90": 0,
+   "reRaw": 2.26,
+   "reCapped": 1.15,
+   "min1x": 9.18,
+   "min4x": 3.73,
+   "rePerMin1x": 0.13,
+   "rePerMin4x": 0.31,
+   "intel": 123.07,
+   "byClass": {
+    "knight": 41.67,
+    "mage": 73.33,
+    "cleric": 50,
+    "rogue": 78.33,
+    "ranger": 75,
+    "barbarian": 75,
+    "bard": 75,
+    "paladin": 48.33
+   },
+   "classSpread": 36.66
+  },
+  {
+   "label": "ch8 holdings, full meta",
+   "rival": "holdings",
+   "chapter": 8,
+   "metaPct": 60,
+   "runs": 480,
+   "median": 30,
+   "p90": 52,
+   "pass10": 97.71,
+   "pass20": 87.92,
+   "beatCeo": 30.42,
+   "reach45": 16.46,
+   "reach60": 4.79,
+   "reach90": 0,
+   "reRaw": 1.26,
+   "reCapped": 0.98,
+   "min1x": 7.12,
+   "min4x": 2.77,
+   "rePerMin1x": 0.14,
+   "rePerMin4x": 0.35,
+   "intel": 67.47,
+   "byClass": {
+    "knight": 31.67,
+    "mage": 30,
+    "cleric": 15,
+    "rogue": 38.33,
+    "ranger": 40,
+    "barbarian": 35,
+    "bard": 31.67,
+    "paladin": 21.67
+   },
+   "classSpread": 25
+  },
+  {
+   "label": "ch1 brimstone, full meta, Overtime to day 90",
+   "rival": "brimstone",
+   "chapter": 1,
+   "metaPct": 60,
+   "runs": 480,
+   "median": 56,
+   "p90": 87,
+   "pass10": 100,
+   "pass20": 100,
+   "beatCeo": 64.58,
+   "reach45": 61.88,
+   "reach60": 44.17,
+   "reach90": 7.29,
+   "reRaw": 2.61,
+   "reCapped": 1.15,
+   "min1x": 10.86,
+   "min4x": 4.36,
+   "rePerMin1x": 0.11,
+   "rePerMin4x": 0.26,
+   "intel": 143.19,
+   "byClass": {
+    "knight": 41.67,
+    "mage": 73.33,
+    "cleric": 50,
+    "rogue": 78.33,
+    "ranger": 75,
+    "barbarian": 75,
+    "bard": 75,
+    "paladin": 48.33
+   },
+   "classSpread": 36.66
+  }
+ ],
+ "mainRaid": {
+  "rePerRaid": 0.98,
+  "min1x": 5,
+  "min4x": 1.25,
+  "rePerMin1x": 0.2,
+  "rePerMin4x": 0.79
+ },
+ "visitsToTree": 41
+}
