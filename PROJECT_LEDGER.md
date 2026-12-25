@@ -4651,3 +4651,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-qa-vera-005 — QA (Vera): merge `origin/claude/v1-next` (the Crew screens) into `claude/v1-qa-vera` for round 2
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Merges f272692 onto d6396b0, at the lead's request (merge, not rebase). Only the ledger conflicted (append-only; both kept).
 - Evidence on the merge: tsc 0; `LONG_GUARDS` 54/54. Tip gates in -007. [Work log](worklogs/claude/20261225-claude-qa-vera-005.md).
+<!-- change: 20261225-claude-qa-vera-006 -->
+### 20261225-claude-qa-vera-006 — QA (Vera, round 2) VQ-25: Overtime's Clock out pays its bank once
+- Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only.
+- **High, fixed:** `clockOut` paid the whole bank (souls, bones, crates) on every call. A double tap in one React batch, or a stale Clock out after a lost floor, paid it twice. It now returns on a finished shift; the 200-floor cap still pays. No value changed; the simulator never called it twice.
+- Evidence: tests/v022-qa-vera-03.test.ts 3/3 (2 failed before); Projects suites 52/52; `pkga.e2e` 6/6; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-006.md).

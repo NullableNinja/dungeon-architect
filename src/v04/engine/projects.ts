@@ -354,16 +354,18 @@ export function clockIn(c: CompanyState): CompanyState {
   const pay = floorPay(o.n, o.floor);
   if (won) {
     o = { ...o, bank: { souls: o.bank.souls + pay.souls, bones: o.bank.bones + pay.bones, crates: o.bank.crates + (pay.crate ? 1 : 0) }, last: { floor: o.floor, won: true, gate: at, ...pay }, floor: o.floor + 1 };
-    if (o.floor > PROJECTS.overtime.maxFloors) o = { ...o, done: true };
     const next = { ...c, projects: { ...c.projects!, overtime: o } };
-    return o.done ? clockOut(next) : next;
+    // v0.22 QA VQ-25: past the last floor the shift clocks out (clockOut marks it done; marking it first would skip the pay).
+    return o.floor > PROJECTS.overtime.maxFloors ? clockOut(next) : next;
   }
   return clockOut({ ...c, projects: { ...c.projects!, overtime: { ...o, last: { floor: o.floor, won: false, gate: at, souls: 0, bones: 0, crate: false } } } });
 }
 /** Clock out (or the floor the crew could not hold): pay the whole bank and record the best floor. */
 export function clockOut(c: CompanyState): CompanyState {
   const o = c.projects?.overtime;
-  if (!o) return c;
+  // v0.22 QA VQ-25 (change 20261225-claude-qa-vera-006): a finished shift has been paid (a lost floor clocks out by
+  // itself); a second Clock out, a double tap in one React batch or a stale tap, pays nothing.
+  if (!o || o.done) return c;
   let next: CompanyState = { ...c, souls: c.souls + o.bank.souls, bones: (c.bones ?? 0) + o.bank.bones };
   const items: ItemInstance[] = [];
   for (let k = 0; k < o.bank.crates; k++) { const opened = openChest(next, PROJECTS.overtime.crate, { free: true }); next = opened.company; items.push(...opened.items); }
