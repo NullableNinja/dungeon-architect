@@ -290,7 +290,7 @@ describe('v0.7 art: Director, company and career art delivered', () => {
       const frames = FX[kind]!.frames;
       expect(frames).toBeGreaterThan(1);
       expect(html).toContain(`steps(${frames}, jump-none)`); // every frame of the strip plays, once
-      expect(html).toContain(`background-size:${frames * 100}% 100%`);
+      expect(html).toContain(`width:${frames * 100}%`); // v1.0 QA V1-04: the strip steps by transform
     }
   });
 });

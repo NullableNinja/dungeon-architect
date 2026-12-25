@@ -429,7 +429,7 @@ body { background: #070304; }
 .v5-plan .v5-node {
   --rim: #6a4a52; --rimE: #2e1a20; padding: 8px; background: radial-gradient(circle at 38% 32%, #2d1720, var(--ink-1) 70%);
   box-shadow: inset 0 0 0 4px var(--rim), inset 1px 1px 0 5px rgb(255 255 255 / .12), inset 0 0 0 6px rgb(0 0 0 / .35), 1px 3px 0 1px var(--rimE), 3px 6px 4px rgb(0 0 0 / .45);
-  transition: translate 160ms var(--pm-ease-out), box-shadow 160ms var(--pm-ease-out); }
+  transition: translate 160ms var(--pm-ease-out); } /* v1.0 QA V1-04: the lift animates (compositor), the shadow swaps at once */
 .v5-plan .v5-node > img, .v5-plan .v5-node > span:first-child { filter: drop-shadow(1px 2px 0 rgb(0 0 0 / .35)); }
 .v5-plan .v5-node.v5-tile-minion_room, .v5-plan .v5-node.v5-tile-trap, .v5-plan .v5-node.v5-tile-walk_in, .v5-plan .v5-node.v5-tile-grill { --rim: var(--crimson); --rimE: var(--pm-edge-crimson); }
 .v5-plan .v5-node.v5-tile-campfire, .v5-plan .v5-node.v5-tile-shrine, .v5-plan .v5-node.v5-tile-vault { --rim: #8a6ee8; --rimE: #4b34a8; }
@@ -515,7 +515,9 @@ body { background: #070304; }
 @keyframes v5-absorb { 30% { transform: scale(1.16, .82); } 60% { transform: scale(.92, 1.1); } 100% { transform: none; } }
 @keyframes v4-shake { 20% { transform: translateX(-6%) skewX(6deg) scaleY(.95); } 50% { transform: translateX(5%); } 80% { transform: translateX(-2%); } }
 @keyframes v5-cast { 30% { transform: translateY(-8%) scale(1.05); } 100% { transform: none; } }
-@keyframes v5-ko { 30% { transform: translateY(-6%) rotate(calc(var(--dir, 1) * -8deg)); } to { transform: translateY(14%) rotate(calc(var(--dir, 1) * -18deg)) scale(.6); opacity: .35; filter: grayscale(1); } }
+/* v1.0 QA V1-04: no filter in the keyframes (a filter animation runs on the main thread); the knocked-out fighter is
+   already grey through --tone in the sprite's own filter (v06.css). */
+@keyframes v5-ko { 30% { transform: translateY(-6%) rotate(calc(var(--dir, 1) * -8deg)); } to { transform: translateY(14%) rotate(calc(var(--dir, 1) * -18deg)) scale(.6); opacity: .35; } }
 .v5-healed .v4-fighter-body, .v4-fighter.v4-crew[data-kind].v5-cast .v4-fighter-body, .v4-fighter.v4-crew[data-kind].v5-lunge .v4-fighter-body { filter: none; }
 .v5-heal-sparkles i { border-radius: 1px; background: var(--mint); box-shadow: 1px 2px 0 var(--pm-edge-mint); }
 /* the standee edge stays (until the processor bakes it, §4.4) but its shadow now falls down and to the right */
