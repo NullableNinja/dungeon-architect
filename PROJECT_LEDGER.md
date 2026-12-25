@@ -3036,3 +3036,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - **v0.12.0 is live:** gh-pages 470e08b, bundle `index-CKMc-tCQ.js`, source 8dd7633. Release gates on a clean copy: vitest 1746 passed / 75 skipped; local phone smoke 56 passed.
 - **Live smoke:** 54 passed. The 2 failures (and their retry) were the new `site-visit.e2e.mjs` only: `page.goto('/')` left the `/dungeon-architect/` path on the live host. It was a test bug, not a game bug; local preview serves at `/`, so it passed there. Fixed to `page.goto('./')` like every other tour. Rerun against live: 2 passed (phone, a full visit to the filed Field Report in 1.6 min; small).
 - The release script exited before writing the live record, so this entry stands in for it. [Work log](worklogs/claude/20261225-claude-v0120-live-001.md).
+
+<!-- change: 20261225-codex-stages-basement-001 -->
+### 20261225-codex-stages-basement-001 — art: Basement battle scenes (SC-1)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement` from `6af5b2b`.
+- Delivered 13 new Basement battle-stage sources, three existing boss references, and the shared Doc 56 manifest, validator and contact sheets. New source WebPs total 2,569,266 bytes.
+- Evidence: the scoped and full stage validator both pass 16 slots. New foreground edge share ≤1.01%, horizon delta ≤23 px, closest same-kind thumbnail difference 24.72/255, with 390 px two-silhouette review. The kept final retains its documented estimated horizon and emits a legacy note. [Work log](worklogs/codex/20261225-codex-stages-basement-001.md).
+- Next: SC-2 Crypt Annex adds its own branch and entries. Claude owns processing and runtime scene selection.
+
+<!-- change: 20261225-codex-stages-basement-sync-001 -->
+### 20261225-codex-stages-basement-sync-001 — synchronize SC-1 with Claude's integration branch
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, integration target `59770e7`.
+- Merged the new integration history into the published branch. Preserved the integration and SC-1 ledger entries.
+- Evidence: the stage validator passes 16 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-001.md).
+
+<!-- change: 20261225-codex-stages-basement-sync-002 -->
+### 20261225-codex-stages-basement-sync-002 — synchronize the Basement stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, PR #48.
+- Merged `90ffa21` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
+- Evidence: full stage validator passes 16 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-002.md).
+
+<!-- change: 20261225-codex-stages-basement-sync-003 -->
+### 20261225-codex-stages-basement-sync-003 — synchronize the Basement stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, PR #48.
+- Merged `5f8967a` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-003.md).

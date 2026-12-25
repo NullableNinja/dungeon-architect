@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "library": "biome-stages",
+  "width": 1536,
+  "height": 1024,
+  "entries": [
+    {
+      "id": "basement-battle-v1",
+      "biome": "basement",
+      "kind": "battle",
+      "variant": 1,
+      "file": "basement-battle-v1.webp",
+      "existing": false,
+      "place": "The Boiler Annex",
+      "camera": "straight",
+      "floorBand": {
+        "y": 630,
+        "height": 394,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-battle-v2",
+      "biome": "basement",
+      "kind": "battle",
+      "variant": 2,
+      "file": "basement-battle-v2.webp",
+      "existing": false,
+      "place": "The Mop Closet Bullpen",
+      "camera": "straight",
+      "floorBand": {
+        "y": 665,
+        "height": 359,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-battle-v3",
+      "biome": "basement",
+      "kind": "battle",
+      "variant": 3,
+      "file": "basement-battle-v3.webp",
+      "existing": false,
+      "place": "The Fuse Room",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 629,
+        "height": 395,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-battle-v4",
+      "biome": "basement",
+      "kind": "battle",
+      "variant": 4,
+      "file": "basement-battle-v4.webp",
+      "existing": false,
+      "place": "Lost Property Cage",
+      "camera": "deep",
+      "floorBand": {
+        "y": 602,
+        "height": 422,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mini-v1",
+      "biome": "basement",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "../basement/boss_mini.webp",
+      "existing": true,
+      "place": "the supervisor's kiosk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": true
+      }
+    },
+    {
+      "id": "basement-boss_mini-v2",
+      "biome": "basement",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "basement-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Valve Desk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 670,
+        "height": 354,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mini-v3",
+      "biome": "basement",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "basement-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Timecard Booth",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 594,
+        "height": 430,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mini-v4",
+      "biome": "basement",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "basement-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Break Room",
+      "camera": "deep",
+      "floorBand": {
+        "y": 685,
+        "height": 339,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mid-v1",
+      "biome": "basement",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "../basement/boss_mid.webp",
+      "existing": true,
+      "place": "the pressure gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 596,
+        "height": 428,
+        "estimated": true
+      }
+    },
+    {
+      "id": "basement-boss_mid-v2",
+      "biome": "basement",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "basement-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Pump Hall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 622,
+        "height": 402,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mid-v3",
+      "biome": "basement",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "basement-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Facilities Office",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 651,
+        "height": 373,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_mid-v4",
+      "biome": "basement",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "basement-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Steam Manifold",
+      "camera": "deep",
+      "floorBand": {
+        "y": 598,
+        "height": 426,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_final-v1",
+      "biome": "basement",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "../basement/boss_final.webp",
+      "existing": true,
+      "place": "the boiler heart",
+      "camera": "straight",
+      "floorBand": {
+        "y": 660,
+        "height": 364,
+        "estimated": true
+      }
+    },
+    {
+      "id": "basement-boss_final-v2",
+      "biome": "basement",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "basement-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Boiler Throne",
+      "camera": "straight",
+      "floorBand": {
+        "y": 642,
+        "height": 382,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_final-v3",
+      "biome": "basement",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "basement-boss_final-v3.webp",
+      "existing": false,
+      "place": "Main Boiler Floor",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 646,
+        "height": 378,
+        "estimated": false
+      }
+    },
+    {
+      "id": "basement-boss_final-v4",
+      "biome": "basement",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "basement-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Founding Office",
+      "camera": "deep",
+      "floorBand": {
+        "y": 666,
+        "height": 358,
+        "estimated": false
+      }
+    }
+  ]
+}
