@@ -5104,3 +5104,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Cause: a release off the board sends its click to the common ancestor of press and release, the sheet's scrim (closes on click), outside the drag root where the swallow listened.
 - Fix: `dragLayer.ts` swallows the drag's click with a window capture listener; any new press clears it. Covers Arrange posts and Dungeons board-first.
 - Tests: unit `v13-remodel-drag-ui` and e2e `staffing-drag` REX22-01 cases failed first and pass; a `dungeons-first` guard case passes. [Work log](worklogs/claude/20261225-claude-qa-fix-001.md).
+<!-- change: 20261225-claude-qa-fix-002 -->
+### 20261225-claude-qa-fix-002 — REX22-02: a newer version's save in storage says so and is kept untouched
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Version unchanged.
+- Cause: `decodeSave` threw "Not a Dungeon Architect save." for any envelope version other than 1 or 2.
+- Fix: a version written as text reads as its number; our format with a version above 2 throws `NEWER_SAVE`, and the load banner says the save comes from a newer version, has not been changed, and offers update, restore a backup or start a new company. Writes stay blocked (existing `saveBlocked`). Foreign formats are unchanged.
+- Tests: `tests/v1-rex22-fixes.test.ts` (5 failed first, 11/11 after) and `tests/e2e/rex22-saves.e2e.mjs` (4 failed first, 4/4 after). [Work log](worklogs/claude/20261225-claude-qa-fix-002.md).

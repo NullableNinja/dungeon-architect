@@ -7,7 +7,7 @@ import { streakPresence } from '../engine/activeStreak'; // v1.0 W2 R-074: a str
 import { CONTENT, rankTitle } from '../engine/content';
 import { MAX_RANK, UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
-import { decodeSave, loadSave, V04_SAVE_KEY } from '../engine/save';
+import { decodeSave, loadSave, NEWER_SAVE, V04_SAVE_KEY } from '../engine/save';
 // v0.9.2 Team A: one writer per tab (R-001), backups and failed writes (R-004)
 import { createCompanyWriter, freeSaveSpace, holdCompanyLock, noteHandover, pruneBackups, requestPersistence, takeHandover, writeBackup, type BackupEntry, type CompanyWriter, type LockLike } from './saveSlot';
 import { BackupRestore, SaveFailedBanner, TabLockSheet } from './SaveAlerts';
@@ -494,7 +494,9 @@ export function V04App() {
     <Hud company={company} coins={coinsFor(room, gearSection.tab)} onRank={() => go({ room: 'company' })} onCoin={k => setWallet(k)} menu={menu} />
     <div className={`v4-content${room === 'town' ? ' is-town' : ''}`} ref={content}>
       <RoomHeader room={room} up={upTo} onUp={up} />{/* v0.10: "where am I"; Package D: a title bar on drill-ins only */}
-      {loadError && <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>}
+      {loadError && (loadError === NEWER_SAVE
+        ? <div className="v4-banner" role="alert">Your saved company comes from a newer version of the game. It has not been changed. Update this one to load it (Settings shows when a new version is ready). Playing here won’t save until you update, restore a backup or start a new company in Settings.</div>
+        : <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>)}
       {saveFailed /* v0.9.2 R-004 */}
       {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} />}
       {room === 'dungeons' && dungeons}

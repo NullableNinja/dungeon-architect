@@ -42,13 +42,23 @@ export function encodeSave(company: CompanyState, rev?: number): string {
   return JSON.stringify(rev === undefined ? { format: FORMAT, version: 2, company } : { format: FORMAT, version: 2, rev, company });
 }
 
+/** REX22-02: decodeSave's message for a save written by a newer build (the app shows its own banner for it). */
+export const NEWER_SAVE = 'This save comes from a newer version of the game.';
+
 const finite = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
 
 /** Parse and sanity-check a save; v0.4 (version 1) saves are migrated. Throws on anything unreadable; the caller keeps the raw text. */
 export function decodeSave(text: string): CompanyState {
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { throw new Error('Save is not valid JSON.'); }
-  const envelope = parsed as { format?: string; version?: number; company?: Record<string, unknown> };
+  const raw = parsed as { format?: string; version?: unknown; company?: Record<string, unknown> };
+  // REX22-02: a version written as text reads as its number (as save codes do, V1-10); a higher one than this build
+  // knows is a newer game's save, told apart from a foreign format so the player updates instead of clearing it.
+  const version = typeof raw?.version === 'string' && raw.version.trim() !== '' ? Number(raw.version) : raw?.version;
+  if (raw?.format === FORMAT && raw.company && typeof version === 'number' && version > 2) {
+    throw new Error(NEWER_SAVE);
+  }
+  const envelope = { ...raw, version } as { format?: string; version?: number; company?: Record<string, unknown> };
   if (envelope?.format !== FORMAT || !envelope.company || (envelope.version !== 1 && envelope.version !== 2)) throw new Error('Not a Dungeon Architect save.');
   const c = envelope.company as unknown as CompanyState & { lineup?: string[] };
   // v0.9.2 R-004 (REX-09): a null, negative or non-finite gold, souls or rank is repaired by sanitizeCompany (to 0, 0
