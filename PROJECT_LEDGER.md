@@ -4572,3 +4572,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Shared files touched: RaidView.tsx (mount), events/EventLayer.tsx (one `export`), tests/v08-events.test.tsx (the mount test now checks nothing floats over the board).
 - Evidence: new tests/pkgD-ticker.test.tsx 2/2; the 12 files that render the raid or the event layer + the lint 238/238. Screenshots `03-ticker-card-*` looked at (fixed: the narration strip's flex layout beat the event grid; the tone colour was overridden; long headlines now wrap to two lines).
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-006.md).
+
+<!-- change: 20261225-claude-pkgD-rest-007 -->
+### 20261225-claude-pkgD-rest-007 — Package D rest: boon cards deal on the B beat (the card shrine)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **Boon cards on the B beat (prototype 05, "choose-1-of-3 boon cards after a B"):** a new `system/BoonDeal.tsx` (+ `boon.css`, tokens only) puts a pick-one-of-three offer on the reward ladder's big tier: the source sticker shakes twice with a growing glow, bursts at 800 ms (`foil_flash`), and the three cards deal face down and flip at 900 / 1,050 / 1,200 ms (`card_flip`, rising), then wait for the pick. The first tap before the deal ends skips to the dealt state, so a tap never picks by accident. It is game-started, so the ladder's 60 s cap applies (a second big offer inside a minute deals on M, no burst). It waits undealt while the welcome-back sheet sits on top. Reduced motion: dealt at once, the first tap picks.
+- **Applied to the raid's card shrine** (the game's pick-1-of-3 boons for the crew), with the shrine's own tile sticker as the source. Interpretation, for the lead: the prototype's B tier deals three items from a chest; Package D's note asks for choose-1-of-3 boon cards after a B. With no rule changes allowed, the boon offer that exists is the shrine's; the offer, its cards and the pick are unchanged.
+- Shared files touched: RaidView.tsx (PickOverlay: the card list wrapped in `<BoonDeal>`, and the import; 4 lines).
+- Evidence: new tests/pkgD-boon.test.tsx 3/3; the raid UI, a11y, ux2 and integration files + the lint 99/99. Frames at 300 / 850 / 1,000 / 1,300 / 2,400 ms looked at (fixed: the deal played hidden under the away sheet; "Tap to deal" sat outside the sheet).
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-007.md).
