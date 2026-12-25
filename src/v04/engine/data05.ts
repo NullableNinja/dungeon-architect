@@ -48,6 +48,12 @@ export const RAID = {
   // the Furnace, the Grill and memos can't take a hero below this percent of max HP; only fights down heroes. The floor
   // ramps in: none before `fatigueFromDungeon` (the crew already decides there), +`fatigueRampPct` a dungeon, up to the full floor.
   fatigueFloorPct: 30, fatigueFromDungeon: 5, fatigueRampPct: 10,
+  // v1.0 readiness #11 (docs/44 §7.1): crew-proof parties. A party with no tank and no healer (`sustainless`: no
+  // taunting class, no class that heals) has nothing to hold it up across the board's fights: it loses HP in every room
+  // and dies at a gate, so any crew won it, halved or doubled (100% at D8–D20). From `sustainlessFromDungeon` (where board
+  // fatigue and sudden death start) such a party is `sustainlessToughness` × tougher (HP, defence and resistance, the
+  // stats the size bonus scales): about as hard as a party with a tank or a healer, and crew strength moves it again.
+  sustainlessFromDungeon: 5, sustainlessToughness: 2.5,
 };
 
 /**

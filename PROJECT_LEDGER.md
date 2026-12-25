@@ -2975,6 +2975,35 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-dungeons-approved-001 — Tommy approves new dungeons 3 to 7
 - Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Approve dungeons 3 to 7"). Docs only; version unchanged.
 - [Doc 57](docs/57_NEW_DUNGEONS.md) is now approved. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) item 15 is GO for ND-1 to ND-7: the pilot pair first, then the rest back to back. The [doc 43](docs/43_V1_PLAN.md) decisions log gains the row. [Work log](worklogs/claude/20261225-claude-dungeons-approved-001.md).
+<!-- change: 20261225-claude-v1-perfqa-001 -->
+### 20261225-claude-v1-perfqa-001 — v1.0 perf and QA pass: late fights on the compositor (V1-04, C10), theft and parked gear (V1-06), reload keeps the company (V1-07), shift report under clock skew (V1-08), one sheet on resume (V1-09), crew-proof parties (#11)
+- Date: 2026-12-25 UTC. Actor: Claude (front-end performance and QA sub-agent). Worktree branch reset to local `v1-int` at 61fc435 (v0.10.9). Not pushed; version unchanged.
+- Status: built and merged with v1-int 882a6cb (v0.11.0) on the branch; awaiting the lead's review; #11 is a balance change past D4 for Tommy.
+- **V1-04 (C10, partly):** the fight runs on the compositor (bars, projectiles, effect strips, KO and chits by transform; the ember band too) and the board under the battle overlay is skipped (`content-visibility`); the recommended stance is simulated once a fight; the threat chip reads one render behind; explainers open a frame after their screen. 20 h save at 4× CPU: layerize 13.9 → 5.9 s and paint 8.7 → 5.4 s per 90 s; frames over 200 ms in 5 min 5 / 9 / 29 → 5 / 9 / 15 (three pairs, load 2–7); Crew first open longest task 124 → 60 ms, tap to frame 217 → 213 ms. **The 200 ms target is not shown met**: what remains is script when a fight ends or a raid starts (doc 43 C10 row).
+- **V1-06:** only gear worn at a post is safe from a thief (a benched monster's is not; its slot is left empty); Handbook and glossary. **V1-07:** a reload of the holder takes the company back from a queued tab (sessionStorage handover note; `checks.cjs`: base A keeps it, after B does). **V1-08:** a shift ahead of the clock is re-stamped (length kept), a big correction ends it, lengths clamp to 0–24 h (SK probe: was −525,598 min). **V1-09:** the away sheet queues as a guidance turn and the Incident Report waits under it.
+- **#11 crew-proof parties (doc 44 §7.1):** a party with no tank and no healer was won 100% by any crew (attrition: it can't recover between fights). From D5 it is ×2.5 tougher (HP, defence, resistance): 73.9% won with crew moving it 25 points (the rest: 74.8%, 21.1); Ranger/Mage 27.4, Mage/Mage 25.3, Ranger/Barbarian/Bard 31.0, solo Ranger 17.7; solo Bard 13.5 and solo Barbarian 14.3 stay under 15. Continuous player at 40 h D29 → D27.5, 30–40 h 69.8 → 68.5%. D1–D4 byte-identical.
+- **Evidence:** `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2` green on the merged branch (load-sensitive timing tests rerun green; numbers in the work log); `LONG_GUARDS=1 … tests/v10-balance.test.ts` 53/53; `npm run build` OK; phone smoke 54/54 (local config, port 4517, not committed). Tests: `tests/v1-perfqa.test.ts`, `tests/v1-perfqa-ui.test.tsx`; re-ruled: v05-art, v07-art-plumbing (strip width), audit-invariants (V1-06), a11y.e2e (V1-09). Probes: `tests/audit-probes/v1-pw/trace.cjs` (new), `tools/sim/crewProof.sim.ts` (new), V1_PROBES TH/RS fixed for v0.10.9's unstaffed frontier.
+- Saves compatible (no new save field; the handover note and shift stamps are browser-only). Determinism: no rng stream moved; D1–D4 parties identical.
+- Next: lead review; measure C10 on a quiet machine or a phone, then trim the per-step app render (fight end, raid start); Tommy's call on #11 and the solo Bard/Barbarian.
+- Details: [work log](worklogs/claude/20261225-claude-v1-perfqa-001.md); doc 44 §7.1; doc 43 C10 row.
+
+<!-- change: 20261225-claude-decisions-003 -->
+### 20261225-claude-decisions-003 — decision: crew-proof parties retune accepted
+- Date: 2026-12-25 UTC. Actor: Claude (lead, under Tommy's delegation). Docs only.
+- Accepts the perf/QA team's #11 retune (`20261225-claude-v1-perfqa-001`, merged at 0f22aa0) for v0.11.2 and adds the row to the [doc 43](docs/43_V1_PLAN.md) decisions log. Crew strength now matters against no-tank, no-healer parties. The pacing cost is small: 40 h depth D29 → D27.5. [Work log](worklogs/claude/20261225-claude-decisions-003.md).
+
+<!-- change: 20261225-claude-v0112-001 -->
+### 20261225-claude-v0112-001 — version 0.11.2: the perf and QA pass
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Bumps package.json to 0.11.2 for the release of the merged perf/QA pass (`20261225-claude-v1-perfqa-001`, merge 0f22aa0). That pass covers:
+  - fights animated off the main thread (V1-04, closer but not met);
+  - only posted gear safe from theft (V1-06);
+  - the reloaded tab keeps the company (V1-07);
+  - the shift clock-skew fix (V1-08);
+  - the away sheet in the guidance queue (V1-09);
+  - crew-proof parties (#11, accepted in `20261225-claude-decisions-003`).
+
+  The release record follows from release.sh. [Work log](worklogs/claude/20261225-claude-v0112-001.md).
+
 
 <!-- change: 20261225-codex-stages-basement-001 -->
 ### 20261225-codex-stages-basement-001 — art: Basement battle scenes (SC-1)
@@ -2995,6 +3024,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `90ffa21` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
 - Evidence: full stage validator passes 16 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-002.md).
 
+<!-- change: 20261225-codex-stages-basement-sync-003 -->
+### 20261225-codex-stages-basement-sync-003 — synchronize the Basement stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement`, PR #48.
+- Merged `5f8967a` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-basement-sync-003.md).
+
 <!-- change: 20261225-codex-stages-crypt-001 -->
 ### 20261225-codex-stages-crypt-001 — art: Crypt Annex battle scenes (SC-2)
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, stacked on `d37afd2` (SC-1).
@@ -3014,6 +3049,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `3517a27` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
 - Evidence: full stage validator passes 32 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-002.md).
 
+<!-- change: 20261225-codex-stages-crypt-sync-003 -->
+### 20261225-codex-stages-crypt-sync-003 — synchronize the Crypt Annex stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, PR #53.
+- Merged `c41c630` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-003.md).
+
 <!-- change: 20261225-codex-stages-vault-001 -->
 ### 20261225-codex-stages-vault-001 — art: Vault Division battle scenes (SC-3)
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, stacked on updated SC-2 `47f8bb2` including integration `59770e7`.
@@ -3027,12 +3068,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `2d49332` into the published branch, bringing Claude’s integration history through `90ffa21` into the stage stack. Preserved both ledger histories.
 - Evidence: full stage validator passes 48 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-vault-sync-001.md).
 
+<!-- change: 20261225-codex-stages-vault-sync-002 -->
+### 20261225-codex-stages-vault-sync-002 — synchronize the Vault Division stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, PR #57.
+- Merged `84e5f98` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-vault-sync-002.md).
+
 <!-- change: 20261225-codex-stages-sewer-001 -->
 ### 20261225-codex-stages-sewer-001 — art: SC-4 · Sewer Services battle scenes
 - 2026-12-25 UTC. Codex, queue item 14, `codex/stages-sewer` from `4359657`.
 - Twelve new backdrops (2,145,974 bytes) and 16 scene slots. Four kept variant-1 files preserve their original bytes. New scenes use measured horizons y579–667. Maximum foreground edge share 0.616%, maximum horizon gap 22 px, closest same-kind pair 22.01/255. Reviewed the 390 px phone-width compositions with two dark unit silhouettes. The channels keep the unit lines clear above the open floor. The oblique galleries and receding tunnels use different depth and set silhouettes. The Treatment Plant keeps a smaller Heart at the far end of its cathedral.
 - Scoped and cumulative validators pass. Staged ledger and whitespace checks exit 0. [Work log](worklogs/codex/20261225-codex-stages-sewer-001.md).
 - Next: Claude processes the sources and wires deterministic runtime selection.
+
+<!-- change: 20261225-codex-stages-sewer-sync-001 -->
+### 20261225-codex-stages-sewer-sync-001 — synchronize the Sewer Services stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-sewer`, PR #58.
+- Merged `6fd2070` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-sewer-sync-001.md).
 
 <!-- change: 20261225-codex-stages-foundry-001 -->
 ### 20261225-codex-stages-foundry-001 — art: SC-5 · Foundry Works battle scenes
@@ -3041,6 +3094,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Scoped and cumulative validators pass. Staged ledger and whitespace checks exit 0. [Work log](worklogs/codex/20261225-codex-stages-foundry-001.md).
 - Next: Claude processes the sources and wires deterministic runtime selection.
 
+<!-- change: 20261225-codex-stages-foundry-sync-001 -->
+### 20261225-codex-stages-foundry-sync-001 — synchronize the Foundry Works stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-foundry`, PR #60.
+- Merged `4d99883` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-foundry-sync-001.md).
+
 <!-- change: 20261225-codex-stages-tower-001 -->
 ### 20261225-codex-stages-tower-001 — art: Arcane Tower battle scenes (SC-6)
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-tower` stacked on SC-5 `8d6736b`.
@@ -3048,9 +3107,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - The scoped validator passes 16 Tower slots and the cumulative validator passes 96. New floor starts span y582–690. The maximum distance to the strongest horizon band is 22 px. Strong luminance edges cover at most 0.327% of the decoded floor sample. The closest same-kind thumbnails differ by 25.91/255 in mean RGB distance. All 16 scenes were reviewed at 390 px with two combatant silhouettes. [Work log](worklogs/codex/20261225-codex-stages-tower-001.md).
 - Claude owns processing and runtime scene selection.
 
+<!-- change: 20261225-codex-stages-tower-sync-001 -->
+### 20261225-codex-stages-tower-sync-001 — synchronize the Arcane Tower stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-tower`, PR #59.
+- Merged `14de1ed` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-tower-sync-001.md).
+
 <!-- change: 20261225-codex-stages-postal-001 -->
 ### 20261225-codex-stages-postal-001 — Item 14 SC-7 Purgatory Postal Service
 - Date 2026-12-24 America/Chicago. Codex, branch `codex/stages-postal` from the SC-6 topic.
 - Delivered 12 new Doc 56 source scenes and 16 manifest slots, including the four existing variant-1 references. Updated the cumulative stage gallery and added the biome contact sheet.
 - The scoped and cumulative source validators pass, and all 16 decoded stages were reviewed at 390 px with two silhouettes. [Work log](worklogs/codex/20261225-codex-stages-postal-001.md).
 - Ready for review. Claude owns the deterministic scene selection and art processor integration.
+
+<!-- change: 20261225-codex-stages-postal-sync-001 -->
+### 20261225-codex-stages-postal-sync-001 — synchronize the Purgatory Postal Service stage review stack
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-postal`, PR #62.
+- Merged `21fc3c6` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
+- Evidence: The scoped stage validator passes 16 slots. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-postal-sync-001.md).
