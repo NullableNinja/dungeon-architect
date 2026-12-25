@@ -194,13 +194,16 @@ describe('V04App in jsdom', () => {
   };
   const bar = (id: string) => document.querySelector<HTMLButtonElement>(`nav[aria-label="Main"] [data-bar="${id}"]`)!;
 
-  it('axe (names, roles, ARIA) finds nothing on Dungeons, Crew, Gear, Hire, HQ and Company of the 3-hour save', async () => {
+  it('axe (names, roles, ARIA) finds nothing on the Town, Dungeons, Crew, Gear, the Tavern, HQ and Company of the 3-hour save', async () => {
     await mount(fixture('3h'));
     const found: string[] = [];
-    for (const go of [null, 'crew', 'hq', 'hire']) {
+    for (const go of [null, 'town', 'crew', 'hq']) {
       if (go) { await click(bar(go)); await calm(); }
       found.push(...(await axeRun(document.body)).map(v => `${go ?? 'dungeons'} ${v}`));
     }
+    await click(document.querySelector('[data-hq="hire"]')); // Package B: the Tavern is a drill-in (Town, Crew or HQ)
+    await calm();
+    found.push(...(await axeRun(document.body)).map(v => `tavern ${v}`));
     await click(document.querySelector('[data-hq="gear"]') ?? (await click(bar('hq')), document.querySelector('[data-hq="gear"]')));
     await calm();
     found.push(...(await axeRun(document.body)).map(v => `gear ${v}`));
@@ -213,9 +216,11 @@ describe('V04App in jsdom', () => {
 
   it('the header, wallet, Defend and HQ rows are named by their visible text (WCAG 2.5.3)', async () => {
     await mount(fixture('3h'));
-    const rank = document.querySelector('.v4-header-rank')!;
-    expect(rank.getAttribute('aria-label')).toBeNull();
-    expect(rank.textContent).toMatch(/^Rank \d+.+: open Company$/);
+    // Package D's HUD: the rank is an icon (the pin in its review ring and the rank number), so its name says it all
+    // and contains the number that shows.
+    const rank = document.querySelector('.ds-rank')!;
+    expect(rank.getAttribute('aria-label')).toMatch(/^Career: .+, rank (\d+)(, review \d+ of \d+ raids)?\. Open Company$/);
+    expect(rank.getAttribute('aria-label')).toContain(`rank ${rank.querySelector('.ds-rank-n')!.textContent}`);
     const gold = document.querySelector('[data-currency="gold"]')!;
     expect(gold.getAttribute('aria-label')).toBe(`Gold ${gold.querySelector('.v8-odo')!.textContent}`);
     const defend = document.querySelector('.v10-defend')!;
@@ -237,7 +242,8 @@ describe('V04App in jsdom', () => {
 
   it('Settings › Readable text and Large size apply at once and are saved', async () => {
     await mount();
-    await click(document.querySelector('button[aria-label="Settings"]'));
+    await click(document.querySelector('button[aria-label="Menu"]')); // Package D: Settings is in the HUD's Menu
+    await click(document.querySelector('[role="menuitem"][data-menu="settings"]'));
     const sheet = document.querySelector('[role="dialog"][aria-label="Settings"]')!;
     const box = [...sheet.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find(i => i.parentElement?.textContent?.includes('Readable text'))!;
     await click(box);

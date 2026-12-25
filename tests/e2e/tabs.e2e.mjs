@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, bigCallCard, firstOffer } from './raid-actions.mjs';
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -68,22 +68,45 @@ async function walkTabs(app, info, prefix) {
   const alert = page.getByRole('alert').filter({ hasText: /saved company couldn.t be read/i });
   await expect(alert).toHaveCount(0);
 
+  // Package D / B: Home is the Town; a raid statement still on the desk opens on Dungeons, where it is read.
   const outcome = button(page, /^back to the dungeon$/i);
-  if (await outcome.isVisible()) await outcome.tap();
+  const statement = await outcome.isVisible();
+  if (statement) await outcome.tap();
+  await expect(roomTitle(page)).toHaveText(statement ? 'Dungeons' : 'Town');
+  await expect(barItem(page, statement ? 'Dungeons' : 'Town')).toHaveAttribute('aria-current', 'page');
+  if (!statement) {
+    await dismissExplainers(app, info, `${prefix}-town`);
+    await checkScreen(app, info, `${prefix}-town`);
+    await openDrawer(app, info, prefix, 'Town directory', page.locator('.tw-district'));
+  }
+  await dismissExplainers(app, info, `${prefix}-before-dungeons`); // the statement's Dungeons may show its first explainer
+  await selectRoom(page, 'Dungeons');
   await dismissExplainers(app, info, `${prefix}-home`);
   await checkScreen(app, info, `${prefix}-home`);
-  // v0.10 navigation (docs/42): Dungeons is the root room; Defend sits in the bar on every screen.
-  await expect(roomTitle(page)).toHaveText('Dungeons');
-  await expect(barItem(page, 'Dungeons')).toHaveAttribute('aria-current', 'page');
   await expect(defendButton(page)).toBeVisible();
-  // v0.9 (docs/38): Settings in the header and Help in the room header are 44 px tap targets; so are Defend and the bar.
-  const headerButtons = page.locator('.v4-header > .v4-icon-button, .v10-room .v10-room-help, .v10-bar > button, .v10-bar .v10-defend');
-  await expect(headerButtons).toHaveCount(7);
+  // Package D's shell: the HUD (rank, two currencies, Menu), the five slots and the raised Defend are all 44 px targets.
+  const headerButtons = page.locator('.ds-hud button, .v10-bar > button, .v10-bar .v10-defend');
+  await expect(headerButtons).toHaveCount(9);
+  await expect(mainNav(page).getByRole('button')).toHaveCount(5);
   for (const box of await Promise.all((await headerButtons.all()).map(b => b.boundingBox()))) {
     expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);
   }
-  await openDrawer(app, info, prefix, 'Settings', button(page, 'Settings'), { close: 'Done' });
+  // Every currency fits at 390 px: the HUD shows two, the wallet sheet shows all four.
+  await expect(page.locator('.ds-hud .ds-coin')).toHaveCount(2);
+  await page.locator('.ds-hud .ds-coin').first().tap();
+  const wallet = page.getByRole('dialog', { name: 'Wallet' });
+  await expect(wallet).toBeVisible();
+  await expect(wallet.locator('[data-wallet-row]')).toHaveCount(4);
+  await checkScreen(app, info, `${prefix}-wallet`);
+  await button(wallet, 'Close').tap();
+  await expect(wallet).toBeHidden();
+  await openMenuItem(page, 'Settings');
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await expect(settings).toBeVisible();
+  await checkScreen(app, info, `${prefix}-settings`);
+  await button(settings, 'Done').tap();
+  await expect(settings).toBeHidden();
   await openDrawer(app, info, prefix, 'Daily Shift Briefing', button(page, /^today[’']s briefing/i), {
     optional: 'Home did not offer the Daily Shift Briefing button for this save.',
   });
@@ -115,7 +138,8 @@ async function walkTabs(app, info, prefix) {
     await checkScreen(app, info, `${prefix}-treasury`);
   }
 
-  await selectRoom(page, 'Hire');
+  // Package B: hiring moved to the Tavern in the Town (and stays one tap from Crew).
+  await selectRoom(page, 'Tavern');
   await dismissExplainers(app, info, `${prefix}-hire`);
   await checkScreen(app, info, `${prefix}-hire`);
   await openDrawer(app, info, prefix, 'Hire handbook', button(page, /^help: tavern/i), {
@@ -154,11 +178,11 @@ async function backAndEscape(app, info) {
   await page.goBack();
   await expect(help).toBeHidden();
   await expect(roomTitle(page)).toHaveText('Gear');
-  // Then up one level at a time: Gear → Company HQ → Dungeons (the phone's Back, then Escape).
+  // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
   await page.goBack();
   await expect(roomTitle(page)).toHaveText('Company HQ');
   await page.keyboard.press('Escape');
-  await expect(roomTitle(page)).toHaveText('Dungeons');
+  await expect(roomTitle(page)).toHaveText('Town');
   await checkScreen(app, info, 'back-done');
 }
 

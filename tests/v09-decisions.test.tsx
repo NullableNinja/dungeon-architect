@@ -281,11 +281,14 @@ describe('Dungeon 1 pacing target: 30–45 min', () => {
   }, 120_000);
 });
 
-describe('tap targets: Help and Settings header buttons', () => {
-  it('are 44 px to the touch while the drawn button stays 36 px', () => {
-    const css: string = readFileSync('src/v04/ui/v09.css', 'utf8');
-    expect(css).toMatch(/\.v4-header > \.v4-icon-button[^{]*\{[^}]*width: 44px; height: 44px/);
-    expect(css).toMatch(/--header-button-visual: 36px/);
+describe('tap targets: the Menu (Settings, Handbook) and Help buttons', () => {
+  it('are 44 px to the touch while the drawn button stays smaller', () => {
+    // Package D's shell: Settings and the Handbook moved into the HUD's Menu; Help is the title bar's "?".
+    const css: string = readFileSync('src/v04/ui/system/system.css', 'utf8');
+    expect(css).toMatch(/\.ds-menu \{[^}]*width: var\(--tap\); height: var\(--tap\)/);
+    expect(css).toMatch(/\.ds-menu > span \{[^}]*width: 38px; height: 38px/);
+    expect(css).toMatch(/\.ds-info \{[^}]*width: var\(--tap\); height: var\(--tap\)/);
+    expect(css).toMatch(/--tap: 44px/);
   });
 });
 

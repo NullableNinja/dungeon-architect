@@ -205,7 +205,8 @@ describe('R-026 in the app: the next open shows the report once the app is calm'
     writeShiftStore(localStorage, { ...store, current: { ...store.current!, start: { ...store.current!.start, won: countsOf(c).won - 1 } } });
     await mount(fixture('3h')); // reload inside the 2 minutes: the same shift carries on
     await calm();
-    await click(document.querySelector('button[aria-label="Settings"]'));
+    await click(document.querySelector('button[aria-label="Menu"]')); // Package D: Settings is in the HUD's Menu
+    await click(document.querySelector('[role="menu"] [role="menuitem"][data-menu="settings"]'));
     await click(document.querySelector('[role="dialog"][aria-label="Settings"] [data-clock-out]'));
     expect(document.querySelector('.v4-toast')?.textContent).toMatch(/^Clocked out\. Your shift report/);
     await settle(950);

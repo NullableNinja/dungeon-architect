@@ -78,6 +78,7 @@ describe('v0.9 theme: battle and performance rules', () => {
   });
   it('keeps the wallet chips at the 44 px tap height (v0.8 review)', () => {
     expect(css).toMatch(/--v9-tap:\s*44px/);
-    expect(css).toMatch(/\.v8-wallet-chip\s*\{\s*min-height:\s*var\(--v9-tap\)/);
+    // Package D's HUD keeps the currencies at 44 px (system/system.css).
+    expect(readFileSync('src/v04/ui/system/system.css', 'utf8')).toMatch(/\.ds-coin \{[^}]*height: var\(--tap\)/);
   });
 });

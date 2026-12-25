@@ -225,7 +225,7 @@ function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map
         aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>
         <GearIcon defId={i.defId} rarity={i.rarity} />
         <small className="g6-cell-lv v6-num">{i.level}</small>
-        <small className="g6-rarity-tag" data-rarity-tag={RARITY_LETTER[i.rarity]} aria-hidden="true">{RARITY_LETTER[i.rarity]}</small>{/* v1.0 polish (JUN-25): rarity is not colour-only */}
+        <small className="g6-rarity-tag" data-rarity-tag={RARITY_LETTER[i.rarity]} aria-hidden="true" />{/* v1.0 polish (JUN-25): rarity is not colour-only; the letter is drawn by CSS (attr), so the cell's visible text stays its level, which its name contains (WCAG 2.5.3) */}
         {m && <span className="g6-badge worn" title={`Worn by ${monsterName(m)}`}><MonsterSprite look={m.look} type={m.type} /></span>}
         {i.locked && <span className="g6-badge locked" title="Locked"><LockGlyph /></span>}
         {i.affix && <span className="g6-badge affix" aria-hidden="true" />}
