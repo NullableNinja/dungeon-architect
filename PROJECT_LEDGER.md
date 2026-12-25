@@ -3095,3 +3095,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Delivered 31 exact-size lossless WebPs and PNG layers for the Forge, Treasury, Mergers, Temp Agency and Clinic. [Street and lighting proof](art-source/town-library/gallery/t2-street.webp) · [Animation proof](art-source/town-library/gallery/t2-motion.webp).
 - The batch and cumulative source validators passed 31 and 64 files. [Work log](worklogs/codex/20261225-codex-town-t2-001.md).
 - Ready for source review. Claude owns Town screen integration and device verification.
+
+<!-- change: 20261225-codex-town-t3-001 -->
+### 20261225-codex-town-t3-001 — Item 17 T3 Town civic facades and interiors
+- Date 2026-12-25 America/Chicago. Codex, branch `codex/town-t3` on T2.
+- Delivered 30 exact-size lossless WebPs and corresponding PNG layers for the Boardroom, Training, Archive, Shareholder Relations, Notice Board, Branch Offices and six interiors. [Street proof](art-source/town-library/gallery/t3-street.webp) · [Interior proofs](art-source/town-library/gallery/t3-interiors.webp).
+- Cumulative source validation passed all 94 Doc 59 files. The T3 validator passed 30 files, and the earlier assets were preserved. [Work log](worklogs/codex/20261225-codex-town-t3-001.md).
+- T1–T3 sources are ready for review. Claude owns game wiring and device verification.
