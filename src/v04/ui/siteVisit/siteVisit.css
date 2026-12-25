@@ -55,12 +55,12 @@
 /* ---------- scene ---------- */
 .sv-scene { position: relative; flex: none; height: min(390px, 46vh); min-height: 300px; overflow: hidden; background: #2a2120; border-top: 3px solid #120d0c; border-bottom: 3px solid #120d0c; }
 .sv-world { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; }
-.sv-room { position: absolute; top: 0; width: 585px; height: 100%; background-size: cover; background-position: center bottom; }
+.sv-room { position: absolute; top: 0; width: 585px; height: 100%; background-size: cover; background-position: center bottom; container-type: size; /* fixes-004: the sign's chains read its height (cqh) */ }
 .sv-room::after { content: ''; position: absolute; right: -9px; top: 0; bottom: 0; width: 18px; z-index: 2;
   background: linear-gradient(90deg, #120d0c, #5a4a44 30%, #8c7a6a 50%, #5a4a44 70%, #120d0c); box-shadow: 0 0 12px rgba(0, 0, 0, .6); }
-.sv-sign { position: absolute; top: 18px; left: 50%; transform: translateX(-50%) rotate(-2deg); background: var(--sv-paper); border: 2px solid var(--sv-ink); border-radius: 4px; padding: 3px 10px;
+.sv-sign { position: absolute; top: var(--sv-sign-top, 18px); left: var(--sv-sign-left, 50%); transform: translate(-50%, var(--sv-sign-shift, 0%)) rotate(var(--sv-sign-tilt, -2deg)); /* fixes-004: on a walk panel, visitArt's signStyle hangs it on the plate */ background: var(--sv-paper); border: 2px solid var(--sv-ink); border-radius: 4px; padding: 3px 10px;
   font: 400 0.8125rem/1.1 var(--sv-display); letter-spacing: .5px; color: var(--sv-ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .35); white-space: nowrap; z-index: 1; }
-.sv-sign::before, .sv-sign::after { content: ''; position: absolute; top: -14px; width: 2px; height: 14px; background: var(--sv-ink); }
+.sv-sign::before, .sv-sign::after { content: ''; position: absolute; top: calc(-1 * var(--sv-chain, 14px)); width: 2px; height: var(--sv-chain, 14px); background: var(--sv-ink); }
 .sv-sign::before { left: 14px; } .sv-sign::after { right: 14px; }
 .sv-floorshade { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(transparent, rgba(20, 14, 12, .35)); pointer-events: none; }
 .sv-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(0, 0, 0, .55); z-index: 6; }

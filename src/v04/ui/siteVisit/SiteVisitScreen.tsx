@@ -31,7 +31,7 @@ import type { Act } from '../act';
 import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { ApplicantsSheet, CeoDoorSheet, DoorSheet, EventChoiceSheet, FieldReportSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
-import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, tapeUrl } from './visitArt';
+import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, signStyle, tapeUrl } from './visitArt';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
 import { AgentsSheet, type FieldActions } from './FieldAgents';
@@ -299,7 +299,7 @@ function World({ offset, chapter, walking, speed }: { offset: number; chapter: n
   const first = Math.max(0, Math.floor(offset / ROOM_W) - 1);
   const rooms = Array.from({ length: 4 }, (_, k) => first + k);
   return <div className="sv-world" aria-hidden="true" style={{ transform: `translateX(${-offset}px)`, transition: walking ? `transform ${Math.round(PACE.walkMs / speed)}ms ease-in-out` : 'none' }}>
-    {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}><span className="sv-sign">{r.sign.toUpperCase()}</span></div>; })}
+    {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}><span className="sv-sign" style={r.plate ? signStyle(r.plate) as CSSProperties : undefined}>{r.sign.toUpperCase()}</span></div>; })}
   </div>;
 }
 

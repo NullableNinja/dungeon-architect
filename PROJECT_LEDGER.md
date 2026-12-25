@@ -4211,3 +4211,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest 2113 passed, 2 timed out under load average 27–30 (the shared machine during e2e): v10-balance's 60 s 3-incident case and v12-board-stage's 5 s axe case. Both pass on rerun (63 passed), and the long run passed the same case;
   - phone e2e: 77 passed, 2 flaky (tabs 8h and town: tap timeouts under load, passed on retry), 1 skipped.
 - Shared file: SiteVisitScreen.tsx. [Work log](worklogs/claude/20261225-claude-fixes-003.md).
+
+<!-- change: 20261225-claude-fixes-004 -->
+### 20261225-claude-fixes-004 — the Site Visit's department sign hangs on the CA-1 walk panel's sign plate
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Not pushed.
+- **Fix:** the sign hung at a fixed 18 px on every room, so on CA-1's walk panels (Undertow's sewer and postal, borrowed by Pandemonium) it floated 8–25 px above the panel's blank plate.
+  - Each panel's plate centre is measured into `STAND_INS.plates`.
+  - `signStyle` centres the sign on it through CSS variables. The existing `.sv-sign` rule reads them, with the old values as defaults; no new selectors.
+  - On a scene too short to show the plate (360×640) the sign keeps its top place and chains.
+- **Measured at 390×844:** sign centres y55/56/39/39 (sewer) and y46 (postal), on plate centres 55/56/38/38 and 46–48. Plain rooms are unchanged.
+- Test first: `tests/site-visit-sign.test.ts`.
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2117 passed. One timeout under load (v10-navigation's 30 s bar case) passed on rerun;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 77 passed, 2 flaky (tabs 3h and 8h: tap timeouts at load average 30–40, passed on retry), 1 skipped.
+- Shared files: siteVisit.css (declarations), standIns.ts, visitArt.tsx, SiteVisitScreen.tsx. [Work log](worklogs/claude/20261225-claude-fixes-004.md).

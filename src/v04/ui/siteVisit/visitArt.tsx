@@ -20,7 +20,7 @@ import { v05File } from '../artFiles';
  * of the walk covers the days whose step lands in it; the day-30 room is the CEO's (the biome's final stage). Each room
  * hangs one of the rival's department signs.
  */
-export function roomUrl(i: number, chapter: number): { url: string | undefined; sign: string; biome: string } {
+export function roomUrl(i: number, chapter: number): { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number } } {
   const r = rivalOf(chapter);
   // The days whose walk ends inside room i (day d stands at (d − 1) × DAY_W).
   const first = Math.ceil((i * ROOM_W) / DAY_W) + 1, last = Math.ceil(((i + 1) * ROOM_W) / DAY_W);
@@ -33,7 +33,22 @@ export function roomUrl(i: number, chapter: number): { url: string | undefined; 
   for (let d = first; d <= last; d++) if (d % VISIT.bossDay === 0) ceo = true;
   const kind = ceo ? STAND_INS.ceoRoom : kinds[i % kinds.length]!;
   const signs = r.signs.slice(half * 4, half * 4 + 4);
-  return { url: stageUrl(biome, kind) ?? stageUrl(biome, kinds[0]!), sign: ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception', biome };
+  const url = stageUrl(biome, kind) ?? stageUrl(biome, kinds[0]!);
+  // A CA-1 walk panel draws a blank sign plate: the sign hangs on it (fixes-004).
+  const n = /^walk_(\d)$/.exec(String(kind))?.[1], at = n && url ? STAND_INS.plates[biome]?.[Number(n) - 1] : undefined;
+  return { url, sign: ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception', biome, ...(at ? { plate: { x: at[0], y: at[1] } } : {}) };
+}
+/**
+ * The sign's place on a walk panel's plate (CSS variables read by siteVisit.css's .sv-sign). A room draws its 960×640
+ * stage 585 px wide (cover, bottom-aligned; the scene is never taller than 390 px), so a plate at (x, y) sits x × k from
+ * the left and (640 − y) × k above the room's bottom. On a scene too short to show the plate the sign hangs at the top.
+ */
+export function signStyle(plate: { x: number; y: number }): Record<string, string> {
+  const k = ROOM_W / 960, up = ((640 - plate.y) * k).toFixed(1);
+  // The sign's centre never rises above 30 px (where the plain sign hangs); its own chains show only once the plate is
+  // cropped off a short scene (the room is a size container: 100cqh is its height).
+  return { '--sv-sign-left': `${(plate.x * k).toFixed(1)}px`, '--sv-sign-top': `max(30px, calc(100% - ${up}px))`, '--sv-sign-shift': '-50%', '--sv-sign-tilt': '0deg',
+    '--sv-chain': `clamp(0px, calc(30px + ${up}px - 100cqh), 14px)` };
 }
 /** The secret room's art (a Bullseye door): standIns.ts. */
 export const secretRoomUrl = () => stageUrl(STAND_INS.secretRoom.kit, STAND_INS.secretRoom.kind);

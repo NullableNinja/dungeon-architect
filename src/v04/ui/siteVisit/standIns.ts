@@ -23,6 +23,14 @@ export const STAND_INS = {
     crypt: ['boss_mini', 'boss_mid'], vault: ['boss_mini', 'boss_mid'], kitchen: ['battle', 'boss_mini', 'boss_mid'],
     foundry: ['battle', 'boss_mini', 'boss_mid'], tower: ['battle', 'boss_mini', 'boss_mid'],
   } as Record<string, readonly StageKind[]>,
+  /**
+   * The blank sign plate on each CA-1 walk panel (walk_1..walk_4), as its centre [x, y] in the 960×640 stage's pixels,
+   * measured on the processed stages (20261225-claude-fixes-004). The department sign hangs on it.
+   */
+  plates: {
+    sewer: [[487.5, 103.5], [483, 105], [487, 76], [484, 76]],
+    postal: [[481, 88], [481.5, 87.5], [481, 83.5], [481, 84.5]],
+  } as Record<string, readonly (readonly [number, number])[]>,
   /** Where a biome without art borrows its rooms. */
   borrow: { parking: 'basement', legal: 'crypt', servers: 'foundry', marketing: 'tower', callcentre: 'postal', hr: 'postal', executive: 'vault' } as Record<string, string>,
   /** The CEO's room (day 30): the biome's final boss stage. */
