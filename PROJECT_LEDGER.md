@@ -3003,7 +3003,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - crew-proof parties (#11, accepted in `20261225-claude-decisions-003`).
 
   The release record follows from release.sh. [Work log](worklogs/claude/20261225-claude-v0112-001.md).
-<<<<<<< HEAD
 <!-- change: 20261225-claude-site-visit-build-001 -->
 ### 20261225-claude-site-visit-build-001 — Competitor Analysis v1 core loop: engine, screen, unlock, tests
 - Date: 2026-12-25 UTC. Actor: Claude (principal game engineer sub-agent). Worktree from `claude/focused-ptolemy-0g8hln` db38f4c, rebased onto f6cfd0c. One commit; not pushed; version unchanged. Implements doc 54 (approved, §11 lead calls) with the lead's C1 and C2 from doc 58 / docs/43.
@@ -3013,13 +3012,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Numbers on this engine** (tools/sim/siteVisit.ts, 480 visits a row, Auto): first visit beats the Lord 20.0% (19.7% over 1,920 visits; 26.2% if Auto signed the Non-compete Clause as the doc's model player does; Auto never signs it, doc 54 §7.3), passes day 20 86.7%; 0.14 / 0.23 / 0.37 RE a minute at 1× / 2× / 4× against a raid's 0.20 / 0.39 / 0.79; seniority 10 39.8%; chapter 5 at seniority 10 16.0%.
 - **Evidence:** `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` 109 files passed, 1725 tests passed (75 skipped); `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts` 53 passed; `npm run build` OK; all 11 `art-source/*/validate.py` PASS; phone smoke (local config, port 4793) 56 passed, incl. the new `site-visit.e2e.mjs` (a full visit to the filed Field Report at 4×, 1.7 min); screenshots at 390×844 DSF 2 in the session scratchpad `site-visit-build/`. [Work log](worklogs/claude/20261225-claude-site-visit-build-001.md).
 - **Open:** a balance call on the ~20% first-visit Lord rate under Auto; doc 54 P3/P4 and doc 58 items not built (Nemesis race line in the main game, the day-20 Nemesis elite, card pinning, Intel past the cap); copy and the rival's name are drafts for the narrative owner.
-=======
 
 <!-- change: 20261224-claude-v0112-live-001 -->
 ### 20261224-claude-v0112-live-001 — v0.11.2 verified live
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.11.2 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages a34b602 (bundle index-Bd5tosxJ.js) after 60 s. Live phone smoke: 54 passed .
->>>>>>> e9675484c01c68a081f34b3b06d63e2a12ed2677
 
 <!-- change: 20261225-claude-v0120-001 -->
 ### 20261225-claude-v0120-001 — version 0.12.0: Competitor Analysis (the core loop)
