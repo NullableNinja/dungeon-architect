@@ -31,7 +31,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .v4-locked { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px; border-radius: 14px; background: #2a1f31; color: #e8d3b5; font-size: .85rem; box-shadow: inset 0 0 0 1px #5a4550; }
 
 /* Paper surfaces & buttons */
-.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-card, .v4-monster-detail, .v4-item-detail, .v4-tavern-board, .v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet {
+.v4-floor-card, .v4-rank-card, .v4-attr, .v4-soul-list li, .v4-candidate, .v4-monster-detail, .v4-item-detail, .v4-tavern-board, .v4-locked-card, .v4-card-pick, .v4-shift-result, .v4-sheet {
   background: var(--paper); border-radius: 16px; box-shadow: inset 0 0 0 2px var(--line), 0 4px 0 #1d1522; }
 .v4-primary, .v4-secondary, .v4-buy, .v4-buy-max { border: 0; border-radius: 12px; font-weight: 800; padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: transform .08s; }
 .v4-primary { background: linear-gradient(#d9734f, var(--burgundy)); color: #fff6e6; box-shadow: 0 4px 0 #4a1f2c, inset 0 1px 0 #fff4; text-shadow: 0 1px 0 #0005; }
@@ -45,10 +45,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .v4-big small { font-size: .75rem; opacity: .85; font-weight: 600; }
 .v4-glow { animation: v4-glow 1.4s ease-in-out infinite alternate; }
 @keyframes v4-glow { to { box-shadow: 0 4px 0 #4a1f2c, 0 0 18px 4px #ffcf6a; } }
-.v4-meter { height: 8px; border-radius: 99px; background: #e2cda6; overflow: hidden; box-shadow: inset 0 1px 0 #0002; }
-.v4-meter.thin { height: 5px; display: block; }
-.v4-meter i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), #f6d27b); transition: width .35s ease; }
-
 /* Floor lobby */
 .v4-floor-card { padding: 14px; text-align: center; background: linear-gradient(180deg, #fff3dc, #f1dcb6); }
 .v4-floor-picker { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; }
@@ -166,28 +162,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .v4-soul-list small { display: block; font-weight: 500; font-size: .75rem; color: var(--muted); text-transform: none; }
 
 /* Crew */
-.v4-monster-list { display: grid; gap: 8px; }
-.v4-monster-card { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 0; text-align: left; }
-.v4-monster-card.selected { box-shadow: inset 0 0 0 3px var(--gold), 0 4px 0 #1d1522; }
-.v4-monster-card .v4-sprite { width: 64px; height: 64px; }
-.v4-monster-copy { display: grid; gap: 3px; min-width: 0; }
-.v4-monster-copy strong { color: var(--plum); }
-.v4-monster-copy small { font-size: .75rem; color: var(--muted); }
 .v4-stat-line { font-variant-numeric: tabular-nums; }
-.v4-gear-mini { display: grid; gap: 3px; }
-.v4-gear-mini .v4-gear-icon, .v4-gear-mini .v4-empty-slot { width: 24px; height: 24px; }
-.v4-empty-slot { display: block; width: 36px; height: 36px; border-radius: 8px; border: 2px dashed #c9a979; }
 .v4-monster-detail { padding: 12px; display: grid; gap: 10px; }
 .v4-detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.v4-gear-slots { display: grid; gap: 6px; }
-.v4-gear-slot { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 8px; border: 0; border-radius: 12px; background: #f6e8cc; text-align: left; box-shadow: inset 0 0 0 2px #e0c69a; }
-.v4-gear-slot.selected { box-shadow: inset 0 0 0 3px var(--gold); }
-.v4-gear-slot span { display: grid; min-width: 0; } .v4-gear-slot small { font-size: .75rem; color: var(--muted); text-transform: capitalize; }
-.v4-gear-slot b { font-size: .9rem; color: var(--plum); }
-.v4-gear-picker { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
-.v4-pick-item { display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: center; padding: 6px 8px; border: 0; border-radius: 12px; background: #fffaf0; text-align: left; box-shadow: inset 0 0 0 2px #e0c69a; }
-.v4-pick-item span { display: grid; min-width: 0; } .v4-pick-item small { font-size: .75rem; color: var(--muted); }
-
 /* Gear icons + rarity frames */
 .v4-gear-icon { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #fff8 0%, transparent 70%), #e9dcc4; box-shadow: inset 0 0 0 3px var(--r-common); overflow: hidden; flex: none; }
 .v4-gear-icon img, .v4-gear-icon .atlas-art { width: 86%; height: 86%; display: block; object-fit: contain; }
