@@ -483,6 +483,246 @@
         "height": 441,
         "estimated": false
       }
+    },
+    {
+      "id": "servers-battle-v1",
+      "biome": "servers",
+      "kind": "battle",
+      "variant": 1,
+      "file": "servers-battle-v1.webp",
+      "existing": false,
+      "place": "The Rack Aisle",
+      "camera": "straight",
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-battle-v2",
+      "biome": "servers",
+      "kind": "battle",
+      "variant": 2,
+      "file": "servers-battle-v2.webp",
+      "existing": false,
+      "place": "The Cable Tray Crawl",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-battle-v3",
+      "biome": "servers",
+      "kind": "battle",
+      "variant": 3,
+      "file": "servers-battle-v3.webp",
+      "existing": false,
+      "place": "The Cooling Loop",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-battle-v4",
+      "biome": "servers",
+      "kind": "battle",
+      "variant": 4,
+      "file": "servers-battle-v4.webp",
+      "existing": false,
+      "place": "The Cold Aisle",
+      "camera": "deep",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mini-v1",
+      "biome": "servers",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "servers-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Helpdesk",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mini-v2",
+      "biome": "servers",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "servers-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Ticket Spike Wall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mini-v3",
+      "biome": "servers",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "servers-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Patch Bench",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mini-v4",
+      "biome": "servers",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "servers-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Backup Tape Cage",
+      "camera": "deep",
+      "floorBand": {
+        "y": 608,
+        "height": 416,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mid-v1",
+      "biome": "servers",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "servers-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Network Core",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mid-v2",
+      "biome": "servers",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "servers-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Firewall",
+      "camera": "straight",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mid-v3",
+      "biome": "servers",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "servers-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Lava Chiller",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 640,
+        "height": 384,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_mid-v4",
+      "biome": "servers",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "servers-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Server Cathedral",
+      "camera": "deep",
+      "floorBand": {
+        "y": 584,
+        "height": 440,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_final-v1",
+      "biome": "servers",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "servers-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Mainframe",
+      "camera": "straight",
+      "floorBand": {
+        "y": 576,
+        "height": 448,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_final-v2",
+      "biome": "servers",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "servers-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Data Lake",
+      "camera": "straight",
+      "floorBand": {
+        "y": 632,
+        "height": 392,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_final-v3",
+      "biome": "servers",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "servers-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Root Directory",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 592,
+        "height": 432,
+        "estimated": false
+      }
+    },
+    {
+      "id": "servers-boss_final-v4",
+      "biome": "servers",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "servers-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Blue Screen Chamber",
+      "camera": "deep",
+      "floorBand": {
+        "y": 600,
+        "height": 424,
+        "estimated": false
+      }
     }
   ]
 }

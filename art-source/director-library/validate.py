@@ -20,7 +20,9 @@ SHEETS = {
 ABILITIES = ('Mob Rule', 'Late Fees', 'Compound Interest', 'Backflow', 'Overtime', 'Bureaucracy')
 FIELD_LIMITS = {'title': 32, 'bio': 160, 'auraName': 24, 'auraFlavor': 90, 'abilityName': 24, 'abilityFlavor': 90}
 LINE_LIMITS = {'join': 110, 'tenure': 110, 'levelUp': 90, 'seated': 90, 'enter': 60, 'ability': 60, 'ko': 60}
-DRAFT_THEME_IDS = ('parking', 'callcentre')
+DRAFT_THEME_IDS = ('parking', 'callcentre', 'servers', 'hr', 'marketing', 'legal', 'executive')
+# Doc 57 gives this draft one exact ability name longer than the runtime's 24-character cap.
+DRAFT_ABILITY_NAMES = {'servers': 'Have You Tried Turning It Off'}
 DUNGEON_LIMITS = {'name': 24, 'description': 110, 'lordName': 32, 'managerName': 32, 'managerTitle': 32,
                   'managerLine': 110}
 
@@ -144,7 +146,10 @@ def validate_drafts(sheets, entries, art):
         for item, limits, extra in ((dungeon, DUNGEON_LIMITS, set()), (director, FIELD_LIMITS, {'lines'})):
             assert set(item) == {'id', *limits, *extra} and item['id'] == theme, item
             for key, limit in limits.items():
-                draft_field(item[key], limit, (theme, key))
+                if key == 'abilityName' and theme in DRAFT_ABILITY_NAMES:
+                    assert item[key] == DRAFT_ABILITY_NAMES[theme], (theme, key)
+                else:
+                    draft_field(item[key], limit, (theme, key))
         assert set(director['lines']) == set(LINE_LIMITS), theme
         for key, limit in LINE_LIMITS.items():
             lines = director['lines'][key]

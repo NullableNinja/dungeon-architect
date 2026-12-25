@@ -25,3 +25,16 @@ Blue-grey carpet squares alternate their weave direction. A recessed cable trenc
 | 4 | Transparent | Transparent | Transparent | Transparent |
 
 The stand-ups use the same 3 px die-cut edge and 24 clear foot rows as Level B13. The review pairs cream and basalt with a 2×2 carpet repeat and a hand-composed diorama.
+
+# The Server Pits board art
+
+Raised perforated basalt cards repeat over a dark floor. Narrow cutouts reveal moss-green wiring and copper. The Mainframe has twin reels, small green indicators and orange cooling pipes. The three dark doorways grow from a bell-marked office door to a management arch and a Heart gate.
+
+| Row | Cell 1 | Cell 2 | Cell 3 | Cell 4 |
+|---|---|---|---|---|
+| 1 | Server rack | Cable-tray coils | Lava loop valve | Ticket spike |
+| 2 | Debugging duck | Backup tape reels | Tool cart | Service monitor |
+| 3 | Spare-parts drawers | Mug and clipboard | Rolling chair | Junction box |
+| 4 | Transparent | Transparent | Transparent | Transparent |
+
+Every stand-up has a 3 px warm-white edge and 24 fully transparent rows below its base. The mock shows the path slab contrast and prop placement around the Mainframe. The floor stays open for the runtime route.
