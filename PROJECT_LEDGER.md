@@ -3069,3 +3069,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Conflicts: the ledger (both kept) and one import line in raid.ts (the union of both sides: `isRunBoard` and `postOf`). Then merges the latest claude-branch docs and bumps the version to 0.13.0.
 - Logs the diorama-default decision, including the sandbox fps caveat, in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Evidence on v1-int 38e5834:** tsc clean; vitest 1777 passed / 75 skipped. Release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-001.md).
+
+<!-- change: 20261225-codex-redesign-extras-001 -->
+### 20261225-codex-redesign-extras-001 — art: 23 redesign UI assets
+- 2026-12-25 UTC. Codex, queue item 20, branch `codex/redesign-extras`.
+- Added the Doc 60 §1 class chits, tickets, rank badges, paired star chests, Hostile Takeover raider strip, Dividend certificate and six supervisor busts. All 23 lossless masters have byte-identical runtime copies and named manifest records.
+- Evidence: cumulative UI kit validator passed, including 23 redesign pairs. 19 art tests passed. Reviewed on cream and basalt at display size. [Work log](worklogs/codex/20261225-codex-redesign-extras-001.md).
+- Open: Claude wires the art into the redesigned raid party strip, rewards, and Branch Offices.

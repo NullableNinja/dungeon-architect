@@ -132,7 +132,54 @@ for id,e in extras.items():
         a=im.getchannel('A'); hist=a.histogram(); box=a.getbbox()
         assert sum(hist[:16])>im.width*im.height*.35, (id,'insufficient transparent area')
         assert box and min(box[0],box[1],im.width-box[2],im.height-box[3])>=10,(id,box)
-assert {str(p.relative_to(root)) for p in root.rglob('*.webp')}=={s['file'] for s in sheets.values()}|{e['file'] for e in extras.values()}
+
+
+def validate_redesign(entries):
+    expected_sizes = {
+        **{f'class-{name}': (112, 112) for name in
+           'knight cleric ranger mage barbarian bard paladin rogue'.split()},
+        **{f'ticket-{name}': (256, 160) for name in ('board_approval', 'overtime')},
+        **{f'rank-{name}': (192, 192) for name in ('regional_office', 'divisional_hq', 'flagship')},
+        **{f'chest-star_{pose}': (256, 256) for pose in ('closed', 'open')},
+        'raider-hostile_takeover': (512, 256),
+        'cert-dividend': (192, 192),
+        **{f'bust-supervisor-{theme}': (256, 256) for theme in
+           'basement crypt vault sewer foundry tower'.split()},
+    }
+    by_id = {entry['id']: entry for entry in entries}
+    assert len(by_id) == len(entries) and set(by_id) == set(expected_sizes), 'Doc 60 redesign IDs'
+    runtime_root = root.parents[1] / 'src/v04/art/v05'
+    for asset_id, size in expected_sizes.items():
+        entry = by_id[asset_id]
+        file = f'redesign/{asset_id}.webp'
+        runtime_file = f'ui/{asset_id}.webp'
+        assert entry == {'id': asset_id, 'file': file, 'runtimeFile': runtime_file,
+                         'width': size[0], 'height': size[1], 'transparent': True}, entry
+        source = root / file
+        data = source.read_bytes()
+        assert data[12:16] == b'VP8L', (file, 'expected lossless WebP')
+        assert (runtime_root / runtime_file).read_bytes() == data, (file, 'runtime differs from master')
+        with Image.open(source) as image:
+            assert (image.format, image.mode, image.size, image.is_animated) == ('WEBP', 'RGBA', size, False), file
+            two_poses = asset_id == 'raider-hostile_takeover'
+            cells = [image.crop((i * 256, 0, (i + 1) * 256, 256)) for i in range(2)] if two_poses else [image]
+            for cell in cells:
+                alpha = cell.getchannel('A')
+                assert alpha.getextrema() == (0, 255), (file, 'expected visible art and transparent padding')
+                box = alpha.getbbox()
+                assert min(box[0], box[1], cell.width - box[2], cell.height - box[3]) >= 6, (file, 'opaque edge', box)
+                if two_poses:
+                    assert box[3] == 225 and 184 <= box[3] - box[1] <= 194, (file, 'raider pose scale or baseline', box)
+            if two_poses:
+                first, second = (cell.getchannel('A') for cell in cells)
+                assert ImageChops.difference(first, second).getbbox(), (file, 'identical pose silhouettes')
+    return {entry['file'] for entry in entries}
+
+
+redesign_files = validate_redesign(manifest['redesign'])
+assert {str(p.relative_to(root)) for p in root.rglob('*.webp')} == (
+    {sheet['file'] for sheet in sheets.values()} | {entry['file'] for entry in extras.values()} | redesign_files
+)
 handbook=json.loads((root.parents[1]/'src/v04/content/handbook.json').read_text())
 text_ids={
  'pages':('raids forks alarm stations traps cards loot managers promotion blacksmith autopilot tavern crew forge treasury'.split(),{'title':32,'body':420,'example':160}),
@@ -147,4 +194,4 @@ for k,(ids,limits) in text_ids.items():
             assert isinstance(x[key],str) and 0<len(x[key])<=lim,(x['id'],key,len(x[key]),lim)
 assert set(handbook['glossary'])==set('Overtime|Shatter|Ticket Booth|Loot sack|Fortify|Replay|Boss alarm|Station|Evolve|Theft|Bones|Gems|Supervisor'.split('|'))
 assert all(isinstance(v,str) and 0<len(v)<=110 for v in handbook['glossary'].values())
-print('PASS:',len(sheets),'sheets /',len(manifest['entries']),'entries /',len(extras),'extras;',dict(Counter(e['kind'] for e in manifest['entries'])),';', {k:len(v) for k,v in handbook.items()})
+print('PASS:',len(sheets),'sheets /',len(manifest['entries']),'entries /',len(extras),'extras;',dict(Counter(e['kind'] for e in manifest['entries'])),';', {k:len(v) for k,v in handbook.items()}, ';', len(redesign_files), 'lossless redesign masters and matching runtime WebPs.')

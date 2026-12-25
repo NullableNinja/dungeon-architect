@@ -1101,5 +1101,191 @@
       "transparent": false,
       "kind": "background"
     }
+  ],
+  "redesign": [
+    {
+      "id": "class-knight",
+      "file": "redesign/class-knight.webp",
+      "runtimeFile": "ui/class-knight.webp",
+      "width": 112,
+      "height": 112,
+      "transparent": true
+    },
+    {
+      "id": "class-cleric",
+      "file": "redesign/class-cleric.webp",
+      "runtimeFile": "ui/class-cleric.webp",
+      "width": 112,
+      "height": 112,
+      "transparent": true
+    },
+    {
+      "id": "class-ranger",
+      "file": "redesign/class-ranger.webp",
+      "runtimeFile": "ui/class-ranger.webp",
+      "width": 112,
+      "height": 112,
+      "transparent": true
+    },
+    {
+      "id": "class-mage",
+      "file": "redesign/class-mage.webp",
+      "runtimeFile": "ui/class-mage.webp",
+      "width": 112,
+      "height": 112,
+      "transparent": true
+    },
+    {
+      "id": "class-barbarian",
+      "file": "redesign/class-barbarian.webp",
+      "runtimeFile": "ui/class-barbarian.webp",
+      "width": 112,
+      "height": 112,
+      "transparent": true
+    },
+    {
+      "id": "class-bard",
+      "file": "redesign/class-bard.webp",
+      "runtimeFile": "ui/class-bard.webp",
+      "width": 112,
+      "height": 112,
+      "transparent": true
+    },
+    {
+      "id": "class-paladin",
+      "file": "redesign/class-paladin.webp",
+      "runtimeFile": "ui/class-paladin.webp",
+      "width": 112,
+      "height": 112,
+      "transparent": true
+    },
+    {
+      "id": "class-rogue",
+      "file": "redesign/class-rogue.webp",
+      "runtimeFile": "ui/class-rogue.webp",
+      "width": 112,
+      "height": 112,
+      "transparent": true
+    },
+    {
+      "id": "ticket-board_approval",
+      "file": "redesign/ticket-board_approval.webp",
+      "runtimeFile": "ui/ticket-board_approval.webp",
+      "width": 256,
+      "height": 160,
+      "transparent": true
+    },
+    {
+      "id": "ticket-overtime",
+      "file": "redesign/ticket-overtime.webp",
+      "runtimeFile": "ui/ticket-overtime.webp",
+      "width": 256,
+      "height": 160,
+      "transparent": true
+    },
+    {
+      "id": "rank-regional_office",
+      "file": "redesign/rank-regional_office.webp",
+      "runtimeFile": "ui/rank-regional_office.webp",
+      "width": 192,
+      "height": 192,
+      "transparent": true
+    },
+    {
+      "id": "rank-divisional_hq",
+      "file": "redesign/rank-divisional_hq.webp",
+      "runtimeFile": "ui/rank-divisional_hq.webp",
+      "width": 192,
+      "height": 192,
+      "transparent": true
+    },
+    {
+      "id": "rank-flagship",
+      "file": "redesign/rank-flagship.webp",
+      "runtimeFile": "ui/rank-flagship.webp",
+      "width": 192,
+      "height": 192,
+      "transparent": true
+    },
+    {
+      "id": "chest-star_closed",
+      "file": "redesign/chest-star_closed.webp",
+      "runtimeFile": "ui/chest-star_closed.webp",
+      "width": 256,
+      "height": 256,
+      "transparent": true
+    },
+    {
+      "id": "chest-star_open",
+      "file": "redesign/chest-star_open.webp",
+      "runtimeFile": "ui/chest-star_open.webp",
+      "width": 256,
+      "height": 256,
+      "transparent": true
+    },
+    {
+      "id": "cert-dividend",
+      "file": "redesign/cert-dividend.webp",
+      "runtimeFile": "ui/cert-dividend.webp",
+      "width": 192,
+      "height": 192,
+      "transparent": true
+    },
+    {
+      "id": "bust-supervisor-basement",
+      "file": "redesign/bust-supervisor-basement.webp",
+      "runtimeFile": "ui/bust-supervisor-basement.webp",
+      "width": 256,
+      "height": 256,
+      "transparent": true
+    },
+    {
+      "id": "bust-supervisor-crypt",
+      "file": "redesign/bust-supervisor-crypt.webp",
+      "runtimeFile": "ui/bust-supervisor-crypt.webp",
+      "width": 256,
+      "height": 256,
+      "transparent": true
+    },
+    {
+      "id": "bust-supervisor-vault",
+      "file": "redesign/bust-supervisor-vault.webp",
+      "runtimeFile": "ui/bust-supervisor-vault.webp",
+      "width": 256,
+      "height": 256,
+      "transparent": true
+    },
+    {
+      "id": "bust-supervisor-sewer",
+      "file": "redesign/bust-supervisor-sewer.webp",
+      "runtimeFile": "ui/bust-supervisor-sewer.webp",
+      "width": 256,
+      "height": 256,
+      "transparent": true
+    },
+    {
+      "id": "bust-supervisor-foundry",
+      "file": "redesign/bust-supervisor-foundry.webp",
+      "runtimeFile": "ui/bust-supervisor-foundry.webp",
+      "width": 256,
+      "height": 256,
+      "transparent": true
+    },
+    {
+      "id": "bust-supervisor-tower",
+      "file": "redesign/bust-supervisor-tower.webp",
+      "runtimeFile": "ui/bust-supervisor-tower.webp",
+      "width": 256,
+      "height": 256,
+      "transparent": true
+    },
+    {
+      "id": "raider-hostile_takeover",
+      "file": "redesign/raider-hostile_takeover.webp",
+      "runtimeFile": "ui/raider-hostile_takeover.webp",
+      "width": 512,
+      "height": 256,
+      "transparent": true
+    }
   ]
 }

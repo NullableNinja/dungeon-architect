@@ -19,3 +19,7 @@ These stamps match the proportions and double rule of the original [APPROVED](st
 The [crimson card](textures/card_crimson.webp), [manila paper](textures/paper_manila.webp), and [vellum](textures/vellum.webp) are opaque repeating surfaces. Set vellum opacity in the interface. Use [ink speckle](textures/ink_speckle.webp) as a repeating alpha mask.
 
 Run `python art-source/ui-kit/validate.py` from the repository root to check the source assets and handbook.
+
+## Redesign extras
+
+The [Doc 60 art](redesign/README.md) includes the class glyphs, tickets, rank badges, star chest, Hostile Takeover raider, Dividend certificate and supervisor busts. The validator checks each lossless master and its matching runtime WebP.
