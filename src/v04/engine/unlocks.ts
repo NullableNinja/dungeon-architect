@@ -20,6 +20,7 @@ export const FEATURE_IDS = [
   'traps', 'treasury', 'forge', 'incidents', 'red_tape', 'daily_briefing', 'temp_agency', 'strategy_board', 'contracts', 'stances', 'room_levels', 'remodel', 'directors',
   'merging', 'buyout', 'divisions', 'careers', 'item_audits', 'case_files',
   'board_meetings', // v1.0 R-061 (docs/50): Board Meeting envelopes, at the Dungeon 3 clear
+  'site_visits', // v1 (docs/54): Competitor Analysis, at the 3rd win in Dungeon 4
 ] as const;
 export type FeatureId = typeof FEATURE_IDS[number];
 
@@ -94,6 +95,9 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     line: 'Twice a day a sealed envelope from the Board waits on the HQ desk: one directive for your next 3 raids.' },
   // v0.10 R-011 (Decision 12, MARCUS-10): the Dungeon 4 bundle is split. The Board opens mid-Dungeon 4 (its 5th win,
   // with the three Lords beaten so far), room levels at the D4 clear, Remodel mid-Dungeon 5 (its 4th win).
+  // v1 (docs/54 §7.1): Competitor Analysis at the 3rd win in Dungeon 4, when the Nemesis first visits ("Return the favour").
+  { id: 'site_visits', name: 'Competitor Analysis', rule: { kind: 'wins', dungeon: 4, wins: 3 }, where: 'company',
+    line: 'Head Office wants to know how the competition does it. Send a Case Files hero on a 30-day Site Visit.' },
   { id: 'directors', name: 'Board of Directors', rule: { kind: 'wins', dungeon: 4, wins: 5 }, where: 'company',
     line: 'The Lords you beat have joined your board. Seat one in a dungeon and it fights the final battle.' },
   { id: 'room_levels', name: 'Room levels', rule: { kind: 'cleared', dungeon: 4 }, where: 'home',
@@ -200,6 +204,7 @@ export function usedBefore(c: CompanyState, id: FeatureId): boolean {
     case 'incidents': return c.raid?.incidents !== undefined;
     case 'stances': return c.dungeons.some(d => Object.values(d.stances ?? {}).some(st => st !== 'balanced'));
     case 'board_meetings': return !!c.boardMeeting; // v1.0 R-061
+    case 'site_visits': return !!c.siteVisit || !!c.siteVisits; // v1 docs/54
     default: return false;
   }
 }

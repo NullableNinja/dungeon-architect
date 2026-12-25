@@ -158,7 +158,7 @@ describe('the merge nudge', () => {
 describe('announcements', () => {
   it('newlyUnlocked lists what a step opened, in schedule order', () => {
     expect(newlyUnlocked(fresh(), cleared(fresh(), 1))).toEqual(['traps', 'treasury', 'forge', 'incidents' /* v0.10 */]);
-    expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['directors', 'room_levels'] /* v0.10 R-011: Remodel waits for mid-Dungeon 5 */);
+    expect(newlyUnlocked(cleared(fresh(), 3), cleared(fresh(), 4))).toEqual(['site_visits' /* v1 docs/54: mid-D4 (3rd win) */, 'directors', 'room_levels'] /* v0.10 R-011: Remodel waits for mid-Dungeon 5 */);
     expect(newlyUnlocked(fresh(), fresh())).toEqual([]);
   });
   it('a fresh company is baselined with nothing to announce; a D1 clear queues one memo; each shows once', () => {
@@ -175,7 +175,7 @@ describe('announcements', () => {
     expect(pendingAnnouncements(c)).toEqual([]);
     expect(announceUnlocks(c, ['traps'])).toBe(c); // idempotent
     c = cleared(c, 4);
-    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'case_files' /* v0.10 R-011 */, 'contracts' /* v0.10 R-011: mid-D3 */, 'temp_agency', 'strategy_board', 'stances' /* v0.10 */, 'board_meetings' /* v1.0 R-061, docs/50 */, 'directors', 'room_levels']);
+    expect(pendingAnnouncements(c)).toEqual(['red_tape' /* v0.9 WP-02; the Forge now opens at D1 (doc 38) */, 'case_files' /* v0.10 R-011 */, 'contracts' /* v0.10 R-011: mid-D3 */, 'temp_agency', 'strategy_board', 'stances' /* v0.10 */, 'board_meetings' /* v1.0 R-061, docs/50 */, 'site_visits' /* v1 docs/54 */, 'directors', 'room_levels']);
   });
   it('an existing save at dungeon 4 is not buried: what it has opens silently on first look', () => {
     const veteran = baselineUnlocks(cleared(fresh(), 4));
@@ -285,7 +285,7 @@ describe('what the player sees', () => {
     expect(nextLocked(fresh(), TIERED)).toBe('traps');
     expect(nextLocked(cleared(fresh(), 3), TIERED)).toBe('daily_briefing'); // 2 raids run: the Briefing opens at 10
     const busy = cleared(fresh(), 3);
-    expect(nextLocked({ ...busy, counters: { ...busy.counters, raids: 25 } }, TIERED)).toBe('directors'); // v0.10 R-011: the Board (mid-D4) comes before room levels (D4 clear)
+    expect(nextLocked({ ...busy, counters: { ...busy.counters, raids: 25 } }, TIERED)).toBe('site_visits'); // v1 docs/54: Competitor Analysis (3rd D4 win), then the Board (5th), then room levels (D4 clear)
     expect(nextLocked(setShowAllFeatures(fresh(), true), TIERED)).toBeNull();
   });
 });

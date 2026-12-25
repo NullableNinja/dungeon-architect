@@ -17,6 +17,7 @@ import { UNLOCKS } from '../engine/data';
 import { isUnlocked, opensAtLabel, previewOnly, type FeatureId, type FeatureWhere } from '../engine/unlocks';
 import { frontierOf } from './defend';
 import { activeDirective, envelopesHeld } from '../engine/boardMeeting'; // v1.0 R-061
+import { vouchersHeld } from '../engine/siteVisit'; // v1 docs/54
 import type { UiIconName } from './art';
 import type { PageId } from './help/handbook';
 
@@ -54,7 +55,7 @@ export const BAR: readonly { id: BarItem; label: string; icon: UiIconName }[] = 
 
 export type GearSection = 'inventory' | 'forge' | 'treasury';
 /** Company-room drawers a link can open directly (each lives on the Company screen). */
-export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'buyout' | 'handbook' | 'board_meeting'; // v1.0 R-061: board_meeting
+export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'buyout' | 'handbook' | 'board_meeting' | 'site_visit'; // v1.0 R-061: board_meeting; v1 docs/54: site_visit
 /** Sheets the app shell owns. */
 export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
@@ -109,6 +110,7 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
   const offer = isUnlocked(c, 'buyout') ? buyoutShares(c) : 0;
   const briefing = briefingReady(c, today);
   const envelopes = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? envelopesHeld(c, now) : 0; // v1.0 R-061
+  const travel = isUnlocked(c, 'site_visits') && !previewOnly(c, 'site_visits') ? vouchersHeld(c, now) : 0; // v1 docs/54
   const active = activeDirective(c);
   const directiveNote = active ? `${active.directive.name} · ${active.raidsLeft} left` : undefined;
   return [
@@ -138,6 +140,9 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
       // v1.0 R-061 (docs/50): the envelope on the desk is free and never expires, so it is a "something to claim" badge.
       { id: 'board_meeting', name: 'Board Meeting', icon: 'handbook', line: 'A sealed envelope twice a day: a directive for your next 3 raids', target: { room: 'company', company: 'board_meeting' }, feature: 'board_meetings',
         locked: lock('board_meetings'), free: envelopes > 0 ? `${envelopes} envelope${envelopes === 1 ? '' : 's'}` : undefined, note: directiveNote },
+      // v1 docs/54: Competitor Analysis. A visit in progress is a to-do; vouchers are a note (visits are free either way).
+      { id: 'site_visit', name: 'Competitor Analysis', icon: 'roll', line: 'Send a beaten hero on a 30-day Site Visit through a rival dungeon', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits',
+        locked: lock('site_visits'), note: c.siteVisit ? (c.siteVisit.stage === 'over' ? 'Report to file' : `Day ${c.siteVisit.day}`) : travel > 0 ? `${travel} voucher${travel === 1 ? '' : 's'}` : undefined },
       { id: 'buyout', name: 'Investor Buyout', icon: 'gold', line: 'Sell the company for shares; start over faster', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
         locked: lock('buyout'), note: offer > 0 ? `Offer: ${offer} shares` : undefined },
     ] },
@@ -188,6 +193,7 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Collect supervisor income', where: 'Dungeons › Supervisor chip, or Collect near Defend', target: { room: 'dungeons' } },
   { name: 'Company rank and promotion', where: 'HQ › Company', target: { room: 'company' } },
   { name: 'Company training', where: 'HQ › Company', target: { room: 'company' } },
+  { name: 'Competitor Analysis (Site Visits)', where: 'HQ › Company › Competitor Analysis', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits' }, // v1 docs/54
   { name: 'Daily Shift Briefing', where: 'HQ › Daily Briefing (and Today on Dungeons)', target: { room: 'hq', sheet: 'briefing' }, feature: 'daily_briefing' },
   { name: 'Defend (open for raids)', where: 'The red button, on every screen', target: { room: 'dungeons' } },
   { name: 'Divisions', where: 'Dungeons › division tabs at the top', target: { room: 'dungeons' }, feature: 'divisions' },
