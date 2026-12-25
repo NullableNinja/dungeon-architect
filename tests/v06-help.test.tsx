@@ -3,8 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { COACH, COACH_IDS, EXPLAINERS, EXPLAINER_IDS, GLOSSARY, GLOSSARY_TERMS, HANDBOOK, LIMITS, PAGE_IDS, PLACEHOLDER, glossaryLine, handbookPage, mergeHandbook } from '../src/v04/ui/help/handbook';
-import { coachStep, explainerDue, hasSeen, markSeen, orientationOfferDue, requestOrientation } from '../src/v04/ui/help/seen';
-import { Explainer, HandbookDrawer, HelpButton, OrientationOffer, Term } from '../src/v04/ui/help/Help';
+import { coachStep, explainerDue, hasSeen, markSeen, orientationOfferDue, pageHidden, requestOrientation } from '../src/v04/ui/help/seen';
+import { Explainer, HelpButton, OrientationOffer, Term } from '../src/v04/ui/help/Help';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
+import { PH_PAGE_TITLES, pageSection, pageTitle } from '../src/v04/ui/help/handbookCore';
 import { Coach } from '../src/v04/ui/help/Coach';
 
 const noop = () => {};
@@ -169,11 +171,16 @@ describe('OrientationOffer and help drawers', () => {
     const helpLabel = markupText(`Help: ${handbookPage('forks').title}`);
     expect(renderToStaticMarkup(<HelpButton topic="forks" />)).toContain(`aria-label="${helpLabel}"`);
     const book = renderToStaticMarkup(<HandbookDrawer open onClose={noop} onReplayOrientation={noop} />);
-    for (const p of HANDBOOK) expect(book).toContain(markupText(p.title));
+    for (const p of HANDBOOK) if (!pageHidden(undefined, p.id)) expect(book).toContain(markupText(p.title)); // v1.0 B7: Package A pages wait for their feature
     expect(book).toContain('Replay orientation');
     const page = renderToStaticMarkup(<HandbookDrawer open onClose={noop} initial="treasury" />);
     expect(page).toContain(markupText(handbookPage('treasury').example));
     expect(renderToStaticMarkup(<Term word="Overtime" />)).toContain('v6h-term-word');
     expect(renderToStaticMarkup(<Term word="Paperclip" />)).toBe('Paperclip'); // v1.0 W4: Synergy is a term now
+  });
+  it('v1.0 W8 C10: the first-screen half agrees with the page bodies (titles, sections, order)', () => {
+    expect(Object.keys(PH_PAGE_TITLES)).toEqual([...PAGE_IDS]);
+    expect(PLACEHOLDER.pages.map(p => [p.id, p.title])).toEqual(Object.entries(PH_PAGE_TITLES));
+    HANDBOOK.forEach((p, i) => { expect(pageTitle(p.id)).toBe(p.title); expect(pageSection(p.id)).toBe(`§${i + 1}`); });
   });
 });

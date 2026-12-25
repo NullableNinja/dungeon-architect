@@ -119,11 +119,15 @@ export function RankBadge({ rank }: { rank: number }) {
 
 /** Stamp art key for a label: lower case, spaces to underscores ("Written off" -> written_off). */
 export const stampKey = (text: string) => text.trim().toLowerCase().replace(/[\s-]+/g, '_');
-/** ui-kit stamp (approved, written_off, certified, filed, confidential, past_due, promoted, void) or the company-library
- * `stamp_audited` for `audited`; undefined for any other label (the CSS text stamp stays). */
+/** Doc 48 A4 and doc 52 B8 stamps (v1/stamp_<key>.webp): OFFER, PASSED, CASE CLOSED, SEATED, VACANT, UNSEATED, NEMESIS DEFEATED. */
+const V1_STAMPS = new Set(['offer', 'passed', 'case_closed', 'seated', 'vacant', 'unseated', 'nemesis_defeated']);
+/** ui-kit stamp (approved, written_off, certified, filed, confidential, past_due, promoted, void), a doc 48 stamp (offer,
+ * passed, case_closed, seated, vacant, unseated, nemesis_defeated) or the company-library `stamp_audited` for `audited`;
+ * undefined for any other label (the CSS text stamp stays). */
 export const stampArtUrl = (labelOrId: string): string | undefined => {
   const key = stampKey(labelOrId);
-  return key === 'audited' ? fileUrl('v05/company', 'stamp_audited') : uiKitUrl('stamp', key);
+  if (key === 'audited') return fileUrl('v05/company', 'stamp_audited');
+  return (V1_STAMPS.has(key) ? fileUrl('v05/v1', `stamp_${key}`) : undefined) ?? uiKitUrl('stamp', key);
 };
 /** Treasury chest art (ui-kit `<chest>_closed` / `<chest>_open`). */
 export const chestArtUrl = (chest: string, open: boolean): string | undefined => uiKitUrl('chest', `${chest}_${open ? 'open' : 'closed'}`);

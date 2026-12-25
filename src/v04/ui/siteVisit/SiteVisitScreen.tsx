@@ -32,6 +32,7 @@ import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { CeoDoorSheet, DoorSheet, EventChoiceSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, Sheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
 import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, signStyle, tapeUrl } from './visitArt';
+import { doorwaysIn } from './doorways';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
 import { AgentsSheet, type FieldActions } from './FieldAgents';
@@ -209,7 +210,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const dept = deptAt(company, Date.now());
   const report = v?.stage === 'over' ? reportOf(company, Date.now()) : null;
   const t = { ['--sv-t' as string]: String(1 / speed) } as CSSProperties;
-  const offset = v ? Math.max(0, (v.stage === 'morning' && phase !== 'walk' ? v.day - 1 : v.day) - 1) * DAY_W : 0;
+  const offset = v ? Math.max(0, (v.stage === 'morning' && phase !== 'walk' && phase !== 'ceodoor' ? v.day - 1 : v.day) - 1) * DAY_W : 0;
   const lined = linedUrl();
   const ghost = v ? dept?.best[String(v.chapter)] ?? 0 : 0;
   const dossier = v && hasNode(dept, 'an_3') ? foeDossier(v) : null;
@@ -273,7 +274,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         {hudV ? <StatStrip v={hudV} /> : <div className="sv-stats" aria-hidden="true" />}
       </header>
       <section className="sv-scene" ref={scene} aria-label={`The rival's premises: ${rival.name}, day ${v.day}`} data-secret={phase === 'secret' || undefined}>
-        <World offset={offset} chapter={v.chapter} walking={phase === 'walk'} speed={speed} />
+        <World offset={offset} v={v} walking={phase === 'walk'} speed={speed} doors={!playing} />
         <div className="sv-floorshade" />
         {!(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
           <div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={v.agent.look} cls={v.agent.cls} /></div>
@@ -368,11 +369,17 @@ function resolvedKind(v: SiteVisitState, nudge: -1 | 0 | 1, second = false): Day
 }
 
 // ---------------------------------------------------------------- pieces
-function World({ offset, chapter, walking, speed }: { offset: number; chapter: number; walking: boolean; speed: number }) {
+function World({ offset, v, walking, speed, doors }: { offset: number; v: SiteVisitState; walking: boolean; speed: number; doors: boolean }) {
+  const chapter = v.chapter;
   const first = Math.max(0, Math.floor(offset / ROOM_W) - 1);
   const rooms = Array.from({ length: 4 }, (_, k) => first + k);
   return <div className="sv-world" aria-hidden="true" style={{ transform: `translateX(${-offset}px)`, transition: walking ? `transform ${Math.round(PACE.walkMs / speed)}ms ease-in-out` : 'none' }}>
     {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}><span className="sv-sign" style={r.plate ? signStyle(r.plate) as CSSProperties : undefined}>{r.sign.toUpperCase()}</span></div>; })}
+    {/* The doorway layer (docs/58 AV-1b, doorways.ts): event rooms, the Bullseye's secret door and the CEO's door. Off during a fight. */}
+    {doors && doorwaysIn(v, first * ROOM_W, (first + 4) * ROOM_W).map(d => <div key={d.day} className="sv-door" data-doorway={d.kind} data-day={d.day} data-art={d.art ?? 'stand-in'} style={{ left: d.x }}>
+      {d.url ? <img src={d.url} alt="" draggable={false} /> : <span className="sv-door-arch" />}
+      {d.kind === 'ceo' ? <span className="sv-door-plate">CORNER OFFICE</span> : d.kind === 'event' ? <span className="sv-door-plate"><DayIcon kind={v.kinds[d.day - 1] ?? fixedKind(d.day)} /></span> : null}
+    </div>)}
   </div>;
 }
 

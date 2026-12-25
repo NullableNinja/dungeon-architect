@@ -85,6 +85,34 @@ export const v1ArtUrl = (id: string): string | undefined => fileUrl('v1', id);
 const V1_CASE_FILES: Record<string, string> = { binder_page: 'binder_page_v1', frame_story: 'frame_story_v1', frame_champion: 'frame_champion_v1', stamp_case_closed: 'stamp_case_closed' };
 /** Case Files art by its company-library id: doc 48's piece when it is in the build, else the company-library one. */
 export const caseFilesArtUrl = (id: string): string | undefined => (V1_CASE_FILES[id] ? v1ArtUrl(V1_CASE_FILES[id]!) : undefined) ?? companyArtUrl(id);
+/**
+ * Doc 48 pieces that a stylesheet draws (the letterhead, the seating chart, the mugshot wall, the paper clips), published
+ * by <ThemeArtVars/> as `--art-v1-<id>`. A url() in a custom property downloads only once a shown element uses it.
+ */
+const V1_CSS_ART = ['letterhead_promotion', 'seating_chart', 'mugshot_wall', 'clip_silver', 'clip_brass'] as const;
+export const v1ArtVar = (id: string) => `--art-v1-${id.replace(/_/g, '-')}`;
+/** Doc 60 class glyph (ui/class-<class>.webp, a 112 px round paper chit), or undefined while it is not in the build. */
+export const classGlyphUrl = (classId: ClassId): string | undefined => fileUrl('ui', `class-${classId}`);
+/** A hero class as its glyph (decorative: the class name stays in the text beside it), or nothing without the art. */
+export function ClassGlyph({ classId, size = 24, className = '' }: { classId: ClassId; size?: number; className?: string }) {
+  const url = classGlyphUrl(classId);
+  return url ? <img className={className || undefined} src={url} alt="" aria-hidden="true" draggable={false} width={size} height={size} data-class-glyph={classId}
+    style={{ width: size, height: size, verticalAlign: 'middle', flex: 'none', marginRight: 4 }} /> : null;
+}
+
+/** Doc 48 B2: the building permit, beside a permit count. Decorative. */
+export function PermitEmblem({ size = 22 }: { size?: number }) {
+  const url = v1ArtUrl('permit_emblem');
+  return url ? <img src={url} alt="" aria-hidden="true" draggable={false} width={size} height={size} data-permit-emblem
+    style={{ width: size, height: size, verticalAlign: '-5px', marginRight: 4 }} /> : null;
+}
+
+/** Doc 48 B4: the Remodel mark (a rolled blueprint, pencil and hammer), beside the feature's name. Decorative. */
+export function RemodelEmblem({ size = 20 }: { size?: number }) {
+  const url = v1ArtUrl('remodel_emblem');
+  return url ? <img src={url} alt="" aria-hidden="true" draggable={false} width={size} height={size} data-remodel-emblem
+    style={{ width: size, height: size, verticalAlign: 'middle', marginRight: 4 }} /> : null;
+}
 
 // ---------- v0.9 theme-library (docs/39): the infernal scrapbook's paper world ----------
 /** URL of a processed theme-library asset (surfaces, edges, seals, stationery, tapes, embers), or undefined if absent. */
@@ -97,7 +125,7 @@ export const themeArtVar = (id: string) => `--art-${id.replace(/_/g, '-')}`;
  * are not processed are simply absent, and the CSS fallbacks apply.
  */
 export function themeArtCss(): string {
-  const decl: string[] = [];
+  const decl: string[] = V1_CSS_ART.flatMap(id => { const url = v1ArtUrl(id); return url ? [`${v1ArtVar(id)}: url("${url}")`] : []; });
   for (const [id, meta] of Object.entries(ART_LIBRARY.theme)) {
     const url = themeArtUrl(id);
     if (!url) continue;

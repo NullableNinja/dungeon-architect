@@ -1,3 +1,4 @@
+import type { ActiveStreak } from './activeStreak'; // v1.0 W2 R-074
 import { STARTER_MONSTERS } from './data';
 import { EMPIRE_RULES } from './branchRules'; // Package C rules batch 1 (leaf module)
 import { newDungeon, type DungeonState } from './dungeon';
@@ -91,6 +92,8 @@ export interface CompanyState {
    * offline taper starts here, so supervisors pay full rate while you play, Collect or not. Absent = the last Collect.
    */
   lastActive?: number;
+  /** v1.0 W2 R-074 (Decision 9): the active-play streak (raids played to the end in a row while present). Absent = none. */
+  activeStreak?: ActiveStreak;
   /** v1.0 (docs/50): the Nemesis party's memory of you (absent = never met). Repaired on load. */
   nemesis?: NemesisState;
   /** v1.0 R-061 (docs/50): Board Meeting envelopes on the HQ desk and the directive in force (absent = none yet). */

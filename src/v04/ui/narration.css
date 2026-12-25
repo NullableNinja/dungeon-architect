@@ -1,18 +1,19 @@
 /*
- * v1.0 W7 (R-013, DANA-04): the raid narration strip. The flavour line always keeps its two lines (the punchline is
- * the point); the mechanic is written to fit one line at 390 px (narration.ts MECHANIC_ROOM). The shared ticker look (note paper, coloured margin rule, the
- * "fresh" flash) stays in v06.css / paper.css / theme09.css; this file only lays out its two parts. The strip keeps a
- * fixed three-line height so the Autopilot row and the Roll button never jump as lines change length.
+ * v1.0 W7 (R-013, DANA-04): the raid narration strip. Raid room (20261225-claude-raidroom-001): a line of flavour and
+ * a line of mechanic (written to fit one line at 390 px, narration.ts MECHANIC_ROOM); a tap opens the whole text
+ * (system/raidroom.css). The shared ticker look (note paper, coloured margin rule, the "fresh" flash) stays in v06.css /
+ * paper.css / theme09.css; this file only lays out its two parts. The strip keeps a fixed two-line height so the Roll
+ * button never jumps as lines change length.
  */
 .v6-ticker.w7-strip {
   --w7-line: 1.25em;
   display: flex; flex-direction: column; justify-content: center; gap: 2px;
   box-sizing: border-box;
-  min-height: calc(3 * var(--w7-line) * 0.95 + 18px); max-height: calc(3 * var(--w7-line) + 22px);
+  min-height: calc(2 * var(--w7-line) + 12px); padding-top: 5px; padding-bottom: 6px;
   overflow: hidden; line-height: 1.25;
 }
 .w7-strip .w7-flavour {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden;
   font-size: .84rem; font-weight: 600; overflow-wrap: anywhere;
 }
 .w7-strip .w7-mechanic {
@@ -20,6 +21,6 @@
   font-size: .75rem; font-weight: 700; letter-spacing: .01em; font-variant-numeric: tabular-nums;
   color: var(--text-dim, currentColor); overflow-wrap: anywhere;
 }
-/* A strip that only has the mechanic (a memo choice, a gate passed) reads at full size and may use all three lines. */
-.w7-strip .w7-mechanic.w7-solo { -webkit-line-clamp: 3; line-clamp: 3; font-size: .84rem; font-weight: 600; color: inherit; letter-spacing: 0; }
+/* A strip that only has the mechanic (a memo choice, a gate passed) reads at full size and may use both lines. */
+.w7-strip .w7-mechanic.w7-solo { -webkit-line-clamp: 2; line-clamp: 2; font-size: .84rem; font-weight: 600; color: inherit; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .v6-ticker.w7-strip.fresh { animation: none; } }

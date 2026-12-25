@@ -1,0 +1,65 @@
+/* Package B · 04 The Tavern. On system.css (Package D) and b-kit.css. Prefix tv-. */
+.tv-room { padding-bottom: 180px; }
+.bk-tb a.ds-back { text-decoration: none; color: var(--text); }
+.tv-band { position: relative; height: 76px; overflow: hidden; color: var(--text-on-dark);
+  background: radial-gradient(ellipse 60% 70% at 70% 100%, rgb(255 150 60 / .4), transparent 70%), repeating-linear-gradient(90deg, #6e4a3c 0 46px, #5e3e33 46px 48px); }
+.tv-shelf { position: absolute; left: 0; right: 0; top: 16px; height: 6px; background: #3a2420; box-shadow: 0 16px 0 -2px rgb(0 0 0 / .12); }
+.tv-shelf::before { content: ''; position: absolute; left: 30px; bottom: 6px; width: 200px; height: 22px; background: radial-gradient(ellipse 8px 11px at 10px 11px, #8fb07a 90%, transparent) 0 0 / 26px 22px repeat-x; opacity: .8; }
+.tv-keep { position: absolute; right: 14px; bottom: 20px; width: 60px; height: 60px; background: url(../shared/monsters/office_staff_b_02.webp) 0 0 / 200% 100% no-repeat; filter: var(--sticker); transform: scaleX(-1); }
+.tv-counter { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; background: linear-gradient(#a5683e, #8c5f34); box-shadow: inset 0 3px 0 #c89b6a; }
+.tv-mug { position: absolute; bottom: 16px; left: 20px; width: 28px; height: 28px; background: url(../shared/ui/ui-tavern.webp) center / contain no-repeat; animation: tw-slide2 calc(5s * var(--k)) ease-in-out infinite; }
+.tv-band-txt { position: absolute; left: 12px; right: 84px; top: 22px; display: grid; gap: 2px; }
+.tv-band-txt q { font: 400 1rem/1.15 var(--f-hand); color: #fff3dc; }
+@keyframes tw-slide2 { 0%, 15% { transform: translateX(0); } 45%, 65% { transform: translateX(210px); } 95%, 100% { transform: translateX(0); } }
+:root[data-motion='reduced'] .tv-mug { animation: none; }
+/* the rate card: why hires are cheap (Lite + R6) */
+.tv-rate { margin: 8px 12px 0; padding: 8px 12px; border-radius: var(--r-card); background: var(--v9-page-hi); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); display: grid; gap: 6px; }
+.tv-rate-top { display: flex; align-items: baseline; gap: 8px; }
+.tv-rate-top b { font: 400 1.75rem/1 var(--f-brush); color: var(--role-reward-ink); font-variant-numeric: tabular-nums; }
+.tv-rate-top span { font: 800 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+.tv-rate-top s { color: var(--text-2); }
+.tv-rate p { margin: 0; font: 600 var(--t-caption)/1.35 var(--f-body); color: var(--text); }
+.tv-meter { position: relative; height: 22px; border-radius: 6px; background: var(--surface-tab); overflow: hidden; }
+.tv-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--a); background: var(--role-crew); }
+.tv-meter em { position: absolute; top: 0; bottom: 0; left: var(--a); width: 2px; background: var(--v9-ink); }
+.tv-meter > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font: 900 var(--t-caption)/1 var(--f-body); color: var(--text); }
+.tv-meter > span b { color: #fff; }
+.tv-meter > span > span { color: var(--text); }
+/* seats */
+.tv-seats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tv-seat { position: relative; display: grid; gap: 3px; justify-items: center; padding: 6px 4px 8px; border: 0; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.tv-seat .bk-tile-art { width: 100%; aspect-ratio: 1.15; }
+.tv-seat b { font: 800 var(--t-body)/1.1 var(--f-body); }
+.tv-seat small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); text-align: center; }
+.tv-seat .tv-price { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--role-reward-ink); }
+.tv-seat .tv-new { position: absolute; left: -4px; top: 8px; z-index: 2; padding: 2px 6px; background: var(--role-reward); color: var(--text); font: 900 var(--t-caption)/1.1 var(--f-body); clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%); }
+.tv-extra { display: grid; gap: 6px; }
+.tv-line { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; padding: 6px 10px; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); min-height: 56px; }
+.tv-line img { width: 40px; height: 40px; object-fit: contain; }
+.tv-line b { display: block; font: 800 var(--t-body)/1.2 var(--f-body); }
+.tv-line small { display: block; font: 600 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+.tv-dock { background: linear-gradient(rgb(248 241 227 / 0), var(--surface-room) 18%); }
+.tv-for { align-items: center; margin-bottom: 6px; }
+.tv-for .ds-mode { min-height: 44px; padding: 0 6px 0 10px; }
+.tv-for .ds-mode-val small { color: var(--text-2); letter-spacing: .04em; }
+/* the reveal (takeover) */
+.tv-reveal { position: absolute; inset: 0; z-index: 45; display: flex; flex-direction: column; gap: 10px; padding: 18px 14px 18px; color: var(--text-on-dark);
+  background: radial-gradient(ellipse 90% 40% at 50% 110%, rgb(255 120 30 / .55), transparent 70%), var(--frame-dk); opacity: 0; transition: opacity var(--m-base); }
+.tv-reveal.is-open { opacity: 1; }
+.tv-reveal h2 { margin: 0; text-align: center; font: 400 var(--t-display)/1 var(--f-brush); color: #fff3dc; }
+.tv-reveal .tv-sum { margin: 0; text-align: center; font: 700 var(--t-body)/1.35 var(--f-body); color: #f3d9b8; }
+.tv-reveal .bk-reveal { gap: 8px; }
+.tv-reveal .bk-card-front em { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.tv-reveal .bk-card-front small { font-size: 12px; }
+.tv-welcome { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; margin: 6px 4px 0; padding: 12px; border-radius: 4px; background: var(--v9-page-hi); color: var(--text); box-shadow: var(--lift-2); }
+.tv-welcome .bk-tile-art { width: 120px; }
+.tv-welcome b { display: block; font: 400 var(--t-h1)/1 var(--f-brush); }
+.tv-welcome small { display: block; margin-top: 4px; font: 700 var(--t-caption)/1.35 var(--f-body); color: var(--text-2); }
+.tv-welcome img { width: 130px; margin-top: 6px; mix-blend-mode: multiply; }
+.tv-welcome { opacity: 0; transform: translateY(12px); transition: opacity var(--m-base), transform var(--m-base) var(--e-out); }
+.tv-welcome.is-in { opacity: 1; transform: none; }
+.tv-reveal .bk-card-front { color: var(--text); }
+.tv-reveal .bk-card.is-rare .bk-card-front { box-shadow: inset 0 0 0 3px var(--rc), 0 0 0 3px #fffaf0, 0 0 18px 4px rgb(47 116 200 / .8); }
+.tv-pity { margin: 0; text-align: center; font: 700 var(--t-caption)/1.3 var(--f-body); color: #d9d2c4; }
+.tv-reveal-act { margin-top: auto; display: grid; gap: 8px; }
+.tv-reveal-act .ds-btn--ghost { color: #fff3dc; }

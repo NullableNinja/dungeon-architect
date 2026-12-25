@@ -69,8 +69,11 @@ export const idleLine = (k: number) => `${k} idle monster${k === 1 ? '' : 's'}: 
  * break room, and one tap to post the strongest idle monsters at the most important open desks (frontier first, Dungeon
  * Heart first). Optional rebalance moves minion-room monsters from cleared, supervised dungeons to the frontier.
  */
-export function StaffingPlan({ company, act, variant = 'chip', initialOpen = false, initialRebalance = false }: { company: CompanyState; act: Act; variant?: 'chip' | 'button'; initialOpen?: boolean; initialRebalance?: boolean }) {
-  const [open, setOpen] = useState(initialOpen);
+export function StaffingPlan({ company, act, variant = 'chip', initialOpen = false, initialRebalance = false, open: openProp, onClose }: { company: CompanyState; act: Act; variant?: 'chip' | 'button' | 'none'; initialOpen?: boolean; initialRebalance?: boolean;
+  /** Package B prototype 02: opened from the Crew actions menu (variant "none" draws no button of its own). */ open?: boolean; onClose?: () => void }) {
+  const [openState, setOpenState] = useState(initialOpen);
+  const open = openProp ?? openState;
+  const setOpen = (v: boolean) => { if (openProp === undefined) setOpenState(v); else if (!v) onClose?.(); };
   const [rebalance, setRebalance] = useState(initialRebalance);
   const [note, setNote] = useState<string | null>(null);
   const [arrange, setArrange] = useState(false); // the drag-and-drop board (Package A prototype 04)
@@ -94,7 +97,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
   };
   const summary = idle.length ? `${idle.length} idle · ${openDesks} open desk${openDesks === 1 ? '' : 's'}` : openDesks ? `${openDesks} open desk${openDesks === 1 ? '' : 's'}` : 'Every desk staffed';
   return <>
-    {variant === 'chip'
+    {variant === 'none' ? null : variant === 'chip'
       ? <button type="button" className="v72-staff-chip" data-staffing-chip onClick={() => { setNote(null); setOpen(true); }}><span className="v6-label">Staffing plan</span><b>{summary}</b></button>
       : <button type="button" className="v4-secondary v72-tool" data-staffing-open onClick={() => { setNote(null); setOpen(true); }}>Staffing plan <small>{summary}</small></button>}
     <Drawer open={open} onClose={() => setOpen(false)} title="Staffing plan" wide>
@@ -152,17 +155,22 @@ const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`;
  * (docs/proposals/pkg-B §7) puts the cost on top: who leaves, desks that go empty and crew power before and after,
  * then one row per Merger. Pinned monsters and raid defenders are left out; it stops at the first fee gold can't cover.
  */
-export function AutoMergeButton({ company, act, onNotice, initialOpen = false }: { company: CompanyState; act: Act; onNotice: (message: string) => void; initialOpen?: boolean }) {
-  const [open, setOpen] = useState(initialOpen);
-  const ledger = useMemo(() => mergeLedger(company), [company]);
+export function AutoMergeButton({ company, act, onNotice, initialOpen = false, open: openProp, onClose, hideButton = false }: { company: CompanyState; act: Act; onNotice: (message: string) => void; initialOpen?: boolean;
+  /** Package B prototype 02: opened from the Crew actions menu, with no button of its own (the plan is only worked out while open). */ open?: boolean; onClose?: () => void; hideButton?: boolean }) {
+  const [openState, setOpenState] = useState(initialOpen);
+  const open = openProp ?? openState;
+  const setOpen = (v: boolean) => { if (openProp === undefined) setOpenState(v); else if (!v) onClose?.(); };
+  const live = !hideButton || open;
+  const ledger = useMemo(() => mergeLedger(live ? company : { ...company, monsters: [] }), [company, live]);
   const preview = ledger, fee = ledger.fees, n = ledger.merges.length;
   const reason = n ? '' : preview.stopped ? `Short of gold: ${preview.stopped}` : 'Nothing to merge: no three of a kind.';
   const why = n ? undefined : `${reason} Pinned monsters, raid defenders and the Item Audit crew are left out.`;
   const vouchers = ledger.vouchersAfter - ledger.vouchersBefore;
   const powerPct = pct(ledger.powerBefore, ledger.powerAfter);
+  useEffect(() => { if (hideButton && open && !n) { onNotice(reason); onClose?.(); } }, [hideButton, open, n]); // eslint-disable-line react-hooks/exhaustive-deps
   return <>
-    <button type="button" className="v4-secondary v72-tool" data-auto-merge disabled={!n} title={why} aria-label={why ? `Auto-merge. ${why}` : undefined} onClick={() => setOpen(true)}>
-      Auto-merge <small>{n ? `${n} merger${n === 1 ? '' : 's'} · ${ledger.leave} leave · ${abbreviate(fee)} gold` : reason}</small></button>
+    {!hideButton && <button type="button" className="v4-secondary v72-tool" data-auto-merge disabled={!n} title={why} aria-label={why ? `Auto-merge. ${why}` : undefined} onClick={() => setOpen(true)}>
+      Auto-merge <small>{n ? `${n} merger${n === 1 ? '' : 's'} · ${ledger.leave} leave · ${abbreviate(fee)} gold` : reason}</small></button>}
     <Drawer open={open && n > 0} onClose={() => setOpen(false)} title="Auto-merge" wide>
       <p className="v4-muted">Three of one type and rarity become one of the next rarity (up to Epic) with about +15% stats. The strongest of the three stays (name, look, career, gear) and takes the highest level of the three; the other two leave the payroll and their gear goes to the stockroom. Pinned monsters, raid defenders and the Item Audit crew are left out.</p>
       <dl className="bk-ledger" data-merge-ledger>

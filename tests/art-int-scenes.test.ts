@@ -135,7 +135,7 @@ describe('seven new dungeons (doc 57, queue item 15)', () => {
       expect(text.title).toBe(draft.director.title);
       expect(text.lines.join.length).toBe(2);
       expect(DIRECTORS[id].aura && DIRECTORS[id].ability).toBeTruthy();
-      expect(new Set(ROOM_NAMES[id]).size).toBe(8);
+      expect(new Set(ROOM_NAMES[id]).size).toBeGreaterThanOrEqual(8); // doc 55: 8 to 12 a theme
     }
     expect(directorText('servers').abilityName.length).toBeLessThanOrEqual(24);
   });

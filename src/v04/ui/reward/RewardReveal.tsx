@@ -4,18 +4,22 @@
  * tally and paper-bit confetti for rare and above. A tap skips to the end; a second tap closes. Reduced motion shows
  * the end state at once with no confetti.
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { RARITY_NAMES } from '../RosterUi';
-import { GearIcon, UiIcon } from '../art';
+import { GearIcon, UiIcon, stampArtUrl } from '../art';
 import { FxSprite, MonsterSprite } from '../art05';
 import { revealCues } from '../juice/revealCues'; // v1 juice R-008 sound pass + R-028 merge moment
 import { useCues } from '../juice/sfx';
+import { prefersReducedMotion as reducedMotionSetting } from '../juice/motion';
 import { abbreviate } from '../../engine/format';
-import { useBack } from '../nav';
-import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
+import { Takeover } from '../shell/Popup'; // Package D prototype 07
 import { isRareBeat, type RewardAmount, type RewardItem, type RewardMoment, type RewardMonster } from './moments';
-import { dismissReward, registerHost, useRewardQueue } from './store';
-import './reward.css';
+// v1.0 W8 C10: this reveal is its own chunk (RewardHost.tsx loads it, prefetched on idle); its sheet and the confetti
+// stay in the first-load chunk so the cascade order and the statement's confetti are unchanged.
+import { Confetti } from './RewardHost';
+import { isShort, LADDER, ladderGate, ladderMs, paceCss, tierFor, type Tier } from '../system/ladder'; // Package D §7: the reward ladder
+import { haptic } from '../system/feel';
+import { collect } from '../system/collect';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const ms = (n: number) => `${n}ms`;
@@ -35,24 +39,8 @@ export function timeline(m: RewardMoment) {
   }
 }
 
-function prefersReducedMotion(): boolean {
-  try { return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
-}
-
-/** Paper-bit confetti: 20 two-tone rectangles (cap 24 on mobile), transform and opacity only. */
-export function Confetti({ delay = 0 }: { delay?: number }) {
-  const COLORS = [['#b3122e', '#5e0718'], ['#e7b84c', '#8a5a1c'], ['#f1e3d3', '#cdb79c'], ['#ff3d8b', '#a0124f']] as const;
-  return <div className="rw-confetti" aria-hidden="true">{Array.from({ length: 20 }, (_, i) => {
-    const [face, edge] = COLORS[i % COLORS.length]!;
-    const angle = (i * 137.5) % 360, dist = 90 + ((i * 53) % 110);
-    const style = {
-      '--dx': `${Math.round(Math.cos((angle * Math.PI) / 180) * dist)}px`, '--dy': `${Math.round(Math.sin((angle * Math.PI) / 180) * dist * 0.7 - 70)}px`,
-      '--fall': `${140 + ((i * 37) % 120)}px`, '--spin': `${360 + ((i * 97) % 360)}deg`, '--face': face, '--edge': edge,
-      animationDelay: ms(delay + (i % 5) * 30), animationDuration: ms(900 + ((i * 71) % 400)),
-    } as CSSProperties;
-    return <i key={i} style={style} />;
-  })}</div>;
-}
+// v1.0 B8 (docs/68): Settings › Motion decides, then the OS (was the OS only, so "Reduced" still ran the full reveal).
+const prefersReducedMotion = (): boolean => { try { return reducedMotionSetting(); } catch { return false; } };
 
 /** A number that counts up from 0 after `delay` ms (instant under skip or reduced motion). */
 export function Tally({ value, delay, run, instant }: { value: number; delay: number; run: number; instant: boolean }) {
@@ -129,25 +117,58 @@ function MergerStage({ m, still }: { m: RewardMoment; still: boolean }) {
   </div>;
 }
 
+/**
+ * Package D §7: the moment's tier on the reward ladder. The moment may name it (`m.tier`); otherwise its rarity picks it
+ * (common and uncommon M-short 0.8 s, rare and epic B 2.2 s, legendary and up H 3.6 s; a reward with no rarity is M).
+ */
+export function rewardTier(m: RewardMoment): { tier: Tier; short: boolean } {
+  const rarity = m.rarity ?? m.monster?.rarity ?? null;
+  const tier = m.tier ?? tierFor({ rarity, floor: 'M' });
+  return { tier, short: isShort(tier, rarity) };
+}
+/** The moment's beats on the ladder: its own choreography's shape, rescaled to the tier's total. */
+export function ladderTimeline(m: RewardMoment, tier: Tier, short: boolean) {
+  const t = timeline(m), target = Math.max(ladderMs(tier, { short }), tier === 'M' || tier === 'S' ? 0 : t.done), k = target / t.done;
+  return { natural: t, k, t: { itemsAt: t.itemsAt * k, step: t.step * k, tallyAt: t.tallyAt * k, tallyStep: t.tallyStep * k, tallyRun: t.tallyRun * k, done: target } };
+}
+
 /** One reward moment, full screen. `instant` starts at the end state (tests, reduced motion). */
 export function RewardReveal({ moment: m, onClose, instant = false }: { moment: RewardMoment; onClose: () => void; instant?: boolean }) {
   const reduced = useRef(instant || prefersReducedMotion()).current;
   const [skipped, setSkipped] = useState(reduced);
   const [done, setDone] = useState(reduced);
-  const t = timeline(m);
+  const placed = useRef(rewardTier(m)).current;
+  const tier = useRef(ladderGate(placed.tier, { caused: true })).current;
+  // CSS delays stay on the natural timeline (paceCss rescales them by playback rate); JS timers use the tier's `t`.
+  const lad = ladderTimeline(m, tier, placed.short), t = lad.t, n = lad.natural;
+  const skipFrom = LADDER[tier].skipFrom ?? 0;
+  const [canSkip, setCanSkip] = useState(reduced || skipFrom === 0);
   useEffect(() => { if (done) return; const id = window.setTimeout(() => setDone(true), t.done); return () => window.clearTimeout(id); }, [done, t.done]);
-  useBack(true, onClose);
-  const box = useRef<HTMLDivElement>(null), closer = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus
-  useDialogFocus(true, box, closer);
-  const tap = () => { if (!done) { setSkipped(true); setDone(true); } else onClose(); };
+  useEffect(() => { if (canSkip) return; const id = window.setTimeout(() => setCanSkip(true), skipFrom); return () => window.clearTimeout(id); }, [canSkip, skipFrom]);
+  // v1.0 W5 R-033: take, trap, return focus, and Back: the Takeover (Package D prototype 07) does it; `box` is its frame.
+  const box = useRef<HTMLDivElement>(null), closer = useRef<HTMLButtonElement>(null);
+  // Package D §7: the older keyframes keep their shape and land on the tier's total; the tier's haptic; commons keep their chits.
+  useLayoutEffect(() => {
+    if (reduced) return;
+    paceCss(box.current, lad.natural.done, t.done);
+    const h = LADDER[tier].haptic; if (h) haptic(h, box.current?.querySelector('.rw-sheet') ?? null);
+    const gold = (m.amounts ?? []).find(a => a.id === 'gold' && a.value > 0);
+    if (gold && (tier === 'M' || tier === 'S')) {
+      const id = window.setTimeout(() => collect({ from: box.current?.querySelector('.rw-tally') ?? null, gold: gold.value, label: '', chits: LADDER[tier].chits, hold: false }, () => {}), t.tallyAt);
+      return () => window.clearTimeout(id);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = () => { if (!done) { if (!canSkip) return; setSkipped(true); setDone(true); } else onClose(); };
   const beat = isRareBeat(m.rarity) && !reduced;
   useCues(m.key, revealCues(m, t, reduced), skipped && !reduced); // v1 juice: flips, stamps, tallies and slams make a sound
   const items = m.items ?? [], amounts = m.amounts ?? [];
-  return <div className="rw-reveal" role="dialog" aria-modal="true" aria-label={m.title} data-kind={m.kind} data-rarity={m.rarity ?? 'none'}
-    data-skip={skipped} data-done={done} data-reward={m.key} onClick={tap} ref={box} style={{ '--rc': `var(--r-${m.rarity ?? 'common'})` } as CSSProperties}>
+  // Package D prototype 07: a takeover of the one queue; the player's tap (a Claim, a chest) asked for it, so it shows at once.
+  return <Takeover id={`reward:${m.key}`} open origin="player" onBack={onClose} initial={closer} frameRef={box} label={m.title} className="rw-reveal ds-ladder" data-kind={m.kind} data-rarity={m.rarity ?? 'none'} data-tier={tier} data-short={placed.short || undefined}
+    data-skip={skipped} data-done={done} data-reward={m.key} onClick={tap} style={{ '--rc': `var(--r-${m.rarity ?? 'common'})`, '--lad-ms': `${t.done}ms` } as CSSProperties}>
     {m.kind === 'contract' && <i className="rw-flash" aria-hidden="true" />}
-    {beat && !skipped && <Confetti delay={m.kind === 'contract' ? 1150 : m.kind === 'merger' ? 500 : t.itemsAt + Math.max(0, items.length - 1) * t.step + 200} />}
-    <div className="rw-sheet">
+    {(tier === 'B' || tier === 'H') && !skipped && <i className="ds-ladder-burst" aria-hidden="true" style={{ animationDelay: `${Math.round(tier === 'B' ? 800 : 520)}ms` }} />}
+    {beat && !skipped && <Confetti delay={m.kind === 'contract' ? 1150 : m.kind === 'merger' ? 500 : n.itemsAt + Math.max(0, items.length - 1) * n.step + 200} />}
+    <div className="ds-letter rw-sheet">
       <header className="rw-head">
         <small className="rw-kicker">{m.kind === 'contract' ? 'Executive search' : m.kind === 'merger' ? 'Personnel' : m.kind === 'chest' ? 'Treasury' : m.kind === 'collect' ? 'Supervisor' : 'Paperwork'}</small>
         <h1 className="rw-title">{m.title}</h1>
@@ -155,27 +176,25 @@ export function RewardReveal({ moment: m, onClose, instant = false }: { moment: 
       </header>
       {m.kind === 'contract' && m.monster && <ContractStage m={m} />}
       {m.kind === 'merger' && m.monster && <MergerStage m={m} still={reduced} />}
-      {m.art && <div className="rw-art">{m.art}</div>}
-      {m.stamp && m.kind !== 'contract' && m.kind !== 'merger' && <span className="rw-stamp" aria-hidden="true">{m.stamp}</span>}
-      {amounts.length > 0 && <ul className="rw-tally">{amounts.map((a, i) => <li key={a.id} style={{ animationDelay: ms(t.tallyAt + i * t.tallyStep) }}>
+      {m.art && <div className={`rw-art${tier === 'B' || tier === 'H' ? ' ds-ladder-shake' : ''}`}>{m.art}</div>}
+      {m.stamp && m.kind !== 'contract' && m.kind !== 'merger' && <RevealStamp text={m.stamp} />}
+      {amounts.length > 0 && <ul className="rw-tally">{amounts.map((a, i) => <li key={a.id} style={{ animationDelay: ms(n.tallyAt + i * n.tallyStep) }}>
         <span>{CURRENCY_ICON(a)}{a.label}</span><Tally value={a.value} delay={t.tallyAt + i * t.tallyStep} run={t.tallyRun} instant={skipped} />
       </li>)}</ul>}
-      {items.length > 0 && <ul className="rw-cards" data-count={items.length}>{items.map((it, i) => <ItemCard key={it.uid} item={it} delay={t.itemsAt + i * t.step} />)}</ul>}
-      <p className="rw-hint" aria-hidden="true">{done ? '' : 'Tap to skip'}</p>
+      {items.length > 0 && <ul className="rw-cards" data-count={items.length}>{items.map((it, i) => <ItemCard key={it.uid} item={it} delay={n.itemsAt + i * n.step} />)}</ul>}
+      <p className="rw-hint" aria-hidden="true">{done || !canSkip ? '' : 'Tap to skip'}</p>
       <div className="rw-actions" onClick={e => e.stopPropagation()}>
-        {(m.actions ?? []).map(a => <button key={a.label} type="button" className={a.primary ? 'v4-primary' : 'v4-secondary'} onClick={() => { a.run(); onClose(); }}>{a.label}</button>)}
-        <button type="button" className={(m.actions ?? []).some(a => a.primary) ? 'v4-secondary' : 'v4-primary'} onClick={onClose} data-reward-close ref={closer}>
+        {(m.actions ?? []).map(a => <button key={a.label} type="button" className={`ds-btn ds-press ${a.primary ? 'ds-btn--primary' : 'ds-btn--secondary'}`} onClick={() => { a.run(); onClose(); }}>{a.label}</button>)}
+        <button type="button" className={`ds-btn ds-press ${(m.actions ?? []).some(a => a.primary) ? 'ds-btn--secondary' : 'ds-btn--primary'}`} onClick={onClose} data-reward-close ref={closer}>
           {m.kind === 'contract' ? 'Welcome aboard' : 'Back to work'}</button>
       </div>
     </div>
-  </div>;
+  </Takeover>;
 }
 
-/** Mount once at the app root: plays queued reward moments one at a time. */
-export function RewardHost() {
-  const queue = useRewardQueue();
-  useEffect(() => registerHost(), []);
-  const top = queue[0];
-  if (!top) return null;
-  return <RewardReveal key={top.key} moment={top} onClose={() => dismissReward(top.key)} />;
+/** The verdict stamp (CASE CLOSED, FILED, COLLECTED...): the inked ui-kit or doc 48 stamp, else the word in a ruled box. */
+function RevealStamp({ text }: { text: string }) {
+  const art = stampArtUrl(text);
+  return <span className="rw-stamp" aria-hidden="true" data-art={art ? 'true' : undefined}>
+    {art ? <img src={art} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} /> : text}</span>;
 }

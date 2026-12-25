@@ -8,11 +8,6 @@
   --pm-ease-out: cubic-bezier(.2,.8,.2,1); --pm-ease-in: cubic-bezier(.4,0,1,1);
   --pm-spring: cubic-bezier(.34,1.56,.64,1); --pm-flutter: cubic-bezier(.15,.7,.3,1);
 }
-.rw-reveal { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; overflow-y: auto; padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
-  color: var(--text, #f6e7ea); font-family: var(--sans, system-ui, sans-serif); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  background: radial-gradient(120% 80% at 20% 0%, #2c0a1366, transparent 60%), radial-gradient(90% 70% at 50% 45%, transparent 40%, #0006 100%), rgb(11 6 7 / .95);
-  animation: rw-fade var(--pm-t-base) var(--pm-ease-out) both; }
-.rw-sheet { position: relative; display: grid; justify-items: center; gap: 12px; width: min(420px, 100%); text-align: center; }
 .rw-head { display: grid; gap: 2px; animation: rw-rise var(--pm-t-slow) var(--pm-ease-out) both; }
 .rw-kicker { color: var(--gold6, #e7b84c); font-size: .75rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
 .rw-title { margin: 0; font-family: var(--display, Impact, sans-serif); font-weight: 400; font-size: 1.9rem; line-height: 1; letter-spacing: .02em; text-transform: uppercase;
@@ -109,11 +104,10 @@
 .rw-reveal[data-skip="true"], .rw-reveal[data-skip="true"] *, .rw-reveal[data-skip="true"] *::before, .rw-reveal[data-skip="true"] *::after { animation: none !important; }
 .rw-reveal[data-skip="true"] .g6-chest-lid { transform: translateY(-34%) rotate(-16deg); }
 @media (prefers-reduced-motion: reduce) {
-  .rw-reveal, .rw-reveal *, .rw-reveal *::before, .rw-reveal *::after { animation: none !important; transition: none !important; }
+  .rw-reveal *, .rw-reveal *::before, .rw-reveal *::after { animation: none !important; transition: none !important; }
   .rw-confetti { display: none; }
 }
 
-@keyframes rw-fade { from { opacity: 0; } }
 @keyframes rw-rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes rw-pop { from { opacity: 0; transform: rotateX(-90deg); } }
 @keyframes rw-slam { 0% { opacity: 0; transform: scale(1.6) rotate(-8deg); } 70% { opacity: .94; transform: scale(.94) rotate(-4deg); } }

@@ -31,9 +31,13 @@ describe('the roster and recruiting (docs/58 §5.1 [C7])', () => {
   it('a Case Files hero joins their slot (class and look family); a second copy is a Training point', () => {
     let c = recruitHero(at('r1'), hero('knight_a_03'), 0).company;
     expect(rosterOf(dept(c)).map(a => slotKey(a.card))).toEqual(['knight_a']);
+    // v0.22 QA VQ-02: a second copy is a Case Files card, and it pays once.
+    expect(() => recruitHero(c, hero('knight_a_07'), 0)).toThrow(/Case Files/);
+    c = { ...c, album: { ...c.album, knight_a_07: 1 } };
     const dup = recruitHero(c, hero('knight_a_07'), 0);
     expect(dup.duplicate).toBe(true);
     expect(rosterOf(dept(dup.company))[0]!.points).toBe(1);
+    expect(() => recruitHero(dup.company, hero('knight_a_07'), 0)).toThrow(/Already filed/);
     c = recruitHero(dup.company, hero('knight_b_02'), 0).company;
     expect(rosterOf(dept(c)).map(a => slotKey(a.card))).toEqual(['knight_a', 'knight_b']);
     expect(() => recruitHero(c, hero('knight_a_03'), 0)).toThrow(/Already/);
@@ -89,7 +93,7 @@ describe('perks, Seniority milestones and Training Records (docs/58 §5.2–5.3)
     expect(trainingPoints(dept(c), rosterOf(dept(c))[0]!)).toBe(1);
     c = train(c, 'cleric_a_02', 'redTape', 0);
     expect(() => train(c, 'cleric_a_02', 'secondWind', 0)).toThrow(/No Training Record point/);
-    c = recruitHero(c, hero('cleric_a_09'), 0).company; // a duplicate: +1
+    c = recruitHero({ ...c, album: { ...c.album, cleric_a_09: 1 } }, hero('cleric_a_09'), 0).company; // a duplicate (a Case Files card): +1
     c = train(c, 'cleric_a_02', 'specialism', 0, 'compliance');
     const a = rosterOf(dept(c))[0]!;
     expect(a.training).toEqual({ redTape: true, specialism: 'compliance' });

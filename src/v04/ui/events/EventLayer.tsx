@@ -17,6 +17,8 @@ import { announce } from '../a11y/announce'; // v1.0 W5 R-087
  * battle opens (`blocked`).
  */
 const LEAVE_MS = 220;
+/** Raid room: how long the feed of past cards stays once the last card has left (ms). */
+export const feedHoldMs = (speed: number) => Math.max(1800, Math.round(4000 / Math.max(1, speed)));
 
 /** Named frames of the fx-library 'states' entries (loot ceremony), in manifest order; fx.json may carry its own. */
 export const FX_STATES: Record<string, readonly string[]> = {
@@ -38,7 +40,7 @@ function FxStateFrame({ id, state }: { id: string; state: string }) {
     style={{ backgroundImage: `url("${url}")`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${n > 1 ? (i / (n - 1)) * 100 : 0}% 0%` }} />;
 }
 
-function EventIconArt({ card }: { card: EventCard }) {
+export function EventIconArt({ card }: { card: EventCard }) {
   const i = card.icon.type === 'incident' && !v1ArtUrl(`incident_${card.icon.id}`) ? card.icon.fallback : card.icon;
   if (i.type === 'incident') return <img className="v5-icon v5-icon-tile" src={v1ArtUrl(`incident_${i.id}`)} alt="" aria-hidden="true" draggable={false} />;
   if (i.type === 'trap') return <TrapIcon trap={i.id} />;
@@ -101,6 +103,13 @@ export function EventLayer({ company, raid: r, speed, autopilot, ready, blocked 
     const t = window.setTimeout(() => { setLeaving(false); dispatch({ type: 'next' }); }, LEAVE_MS);
     return () => window.clearTimeout(t);
   }, [leaving]);
+  // Raid room (20261225-claude-raidroom-001): the feed leaves the board a few seconds after the last card has gone
+  // (sooner at speed), so the stack never sits over the board for the rest of the raid. The announcer already read them.
+  useEffect(() => {
+    if (current || !q.feed.length) return;
+    const t = window.setTimeout(() => dispatch({ type: 'reset' }), feedHoldMs(speed));
+    return () => window.clearTimeout(t);
+  }, [current, q.feed, speed]);
 
   const layout = layoutOf(dungeonOf(company, r.dungeon));
   const x = current && current.tile !== null ? Math.round((layout.pos[current.tile]?.x ?? 0.5) * 100) : 50;

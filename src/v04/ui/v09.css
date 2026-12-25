@@ -9,10 +9,11 @@
   --v9-binder-hole-gutter: 30px; /* left margin that keeps cards clear of the punched holes */
   --v9-window-bg: #2a1520;
   --v9-cap-ink-card: #3b2419;
-  --v9-cap-ink-story: #fbe9d3;
-  --v9-note-ink-story: #3b2419;
-  --v9-cap-ink-champion: #f1c86a;
-  --v9-note-ink-champion: #e9d6c4;
+  /* doc 48 A2: the v1 story and champion frames are cream, so their captions take ink navy and muted ink (art NOTES) */
+  --v9-cap-ink-story: #23304b;
+  --v9-note-ink-story: #584d49;
+  --v9-cap-ink-champion: #23304b;
+  --v9-note-ink-champion: #584d49;
   --v9-stamp-size: 104px;
   --v9-stamp-ink: #b3122e;
   --v9-tuning-face: var(--ink-1, #1d0d13);

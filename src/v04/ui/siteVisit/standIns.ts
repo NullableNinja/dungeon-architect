@@ -89,6 +89,16 @@ export const STAND_INS = {
     ...['burnout', 'cold_shoulder', 'static_office', 'toxic_positivity', 'paper_trail', 'star_performer', 'policy_update', 'restructuring'].map(c => `card_${c}`),
     'ceo_undertow', 'ceo_undertow_bust', 'report_kit', 'sewer_door', 'postal_door',
   ].map(id => [id, ['competitor', id] as const])) as Record<string, readonly [group: string, id: string]>,
+  /**
+   * The walk's doorways (AV-1b `<biome>_door`, doorways.ts): a door stands at a stop where the agent goes through one.
+   * `days` are the day kinds that open into an event room; the Bullseye's secret door and the CEO's Corner Office door
+   * are their own kinds. Each kind lists the manifest ids it tries in order (`{biome}`, `{rival}` filled in) and draws
+   * the first one `art` holds; with none (CA-2 to CA-5 still to come) it draws its CSS stand-in arch.
+   */
+  doors: {
+    days: { treasure: 'event', shrine: 'event', merchant: 'event', mystery: 'event', boss: 'ceo' } as Record<string, 'event' | 'ceo'>,
+    art: { event: ['{biome}_door'], secret: ['{biome}_door'], ceo: ['{biome}_door'] } as Record<'event' | 'secret' | 'ceo', readonly string[]>,
+  },
   /** The day track's icons (AV-7e, CA-1): a day kind -> its manifest id in `art` (mysteries stay "?" until the die lands). */
   days: { enemy: 'day_enemy', treasure: 'day_treasure', shrine: 'day_shrine', rest: 'day_shrine', merchant: 'day_merchant', elite: 'day_elite', ambush: 'day_elite',
     boss: 'day_boss', secret: 'day_secret' } as Record<string, string>,

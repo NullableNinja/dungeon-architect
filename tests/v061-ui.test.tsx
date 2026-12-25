@@ -10,11 +10,12 @@ import { CONTENT } from '../src/v04/engine/content';
 const act = () => {};
 describe('v0.6.1 screens', () => {
   it('Crew shows filters with counts and explains nothing is hidden by default', () => {
+    // Package B prototype 02: the filter chip shows "All N"; the header counts staff, on duty, idle and open desks.
     const html = renderToStaticMarkup(<CrewScreen company={newCompany('u')} act={act} />);
     expect(html).toMatch(/All \d+/);
-    expect(html).toMatch(/On duty \d+/);
-    expect(html).toMatch(/Break room \d+/);
-    expect(html).toContain('PWR');
+    expect(html).toMatch(/<b>\d+<\/b> on duty/);
+    expect(html).toMatch(/<b>\d+<\/b> idle/);
+    expect(html).toContain('power');
   });
   it('Gear inventory offers the clear-out sale with a count and price', () => {
     let c: CompanyState = newCompany('g');

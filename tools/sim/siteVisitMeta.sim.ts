@@ -52,6 +52,8 @@ it.skipIf(!env.SITE_VISIT_META)('site visit meta study (shipped engine)', () => 
   // docs/58 §14.4's "full meta ≤ 75% in chapter 1" is reported, not asserted: Seniority 10 alone was 79.6% in P8 (before the
   // Division), so holding it needs a Seniority or Field Agents change (a material gameplay change, for Tommy). Chapter 8 holds.
   expect(guards.fullMetaCh8).toBeGreaterThanOrEqual(20);
+  // docs/58 §14.3 #3's "no card in > 40% of winning builds" is reported (topCardShare), not asserted: no Auto-pick policy
+  // and no one-number nerf reaches it (docs/proposals/competitor-autopick/AUTOPICK_STUDY.md; 51.5% at 240 seeds). For Tommy.
   for (const r of rows) for (const s of [1, 2, 4] as const) expect(r.rePerMin[s], `${r.label} ${s}x`).toBeLessThan(raid.rePerMin[s]);
   for (const r of rows) expect(r.meanReCapped).toBeLessThanOrEqual(1.25);
   expect(guards.visitsForTree).toBeGreaterThanOrEqual(36); expect(guards.visitsForTree).toBeLessThanOrEqual(46);

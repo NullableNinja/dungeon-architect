@@ -21,6 +21,8 @@ export const FEATURE_IDS = [
   'merging', 'buyout', 'divisions', 'careers', 'item_audits', 'case_files',
   'board_meetings', // v1.0 R-061 (docs/50): Board Meeting envelopes, at the Dungeon 3 clear
   'site_visits', // v1 (docs/54): Competitor Analysis, at the 3rd win in Dungeon 4
+  // v1.0 B7 (docs/43 C6): systems that were always usable but never explained. Their memo explains; nothing is gated.
+  'board_shapes', 'branch_offices', 'staffing_board', 'town',
 ] as const;
 export type FeatureId = typeof FEATURE_IDS[number];
 
@@ -40,7 +42,7 @@ export type UnlockRule =
   | { kind: 'wins'; dungeon: number; wins: number };
 
 /** Where a department lives, for "Show me" (the app maps it to a tab and, on Gear, a section). */
-export type FeatureWhere = 'home' | 'crew' | 'gear' | 'gear:forge' | 'gear:treasury' | 'hire' | 'company';
+export type FeatureWhere = 'home' | 'crew' | 'gear' | 'gear:forge' | 'gear:treasury' | 'hire' | 'company' | /** v1.0 B7: the Town street */ 'town';
 
 export interface FeatureUnlock {
   id: FeatureId;
@@ -50,6 +52,11 @@ export interface FeatureUnlock {
   where: FeatureWhere;
   /** One line on why it matters now, for the "New department opened" card. */
   line: string;
+  /**
+   * v1.0 B7 (docs/43 C6): usable from the start (nothing waits for it); the rule only picks the moment its memo
+   * explains it. Never shown as "Opens after …", and an older save files it silently (see `EXPLAIN_MARK`).
+   */
+  explainOnly?: true;
 }
 
 /**
@@ -117,7 +124,19 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   { id: 'divisions', name: 'Divisions', rule: { kind: 'cleared', dungeon: 10 }, where: 'home',
     line: 'New divisions with their own boards open beside Headquarters.' },
   { id: 'item_audits', name: 'Item Audits', rule: { kind: 'item_level', level: 100 }, where: 'gear',
-    line: 'Your first item has hit the Forge cap. Fight floors inside it for mastery that goes past level 100.' },
+    line: 'Your first item has hit the Forge cap. Fight floors inside it for mastery that goes past level 100.' },  // v1.0 B7 (docs/43 C6): systems that were always usable but never explained. Kept last so the schedule order of the
+  // departments that really open is unchanged; within its moment each shares the one memo with whatever opens then.
+  // v1.0 B7 (docs/43 C6): Dungeon 2 is the first floor plan that is not the original ring (draft copy, narrative owner).
+  { id: 'board_shapes', name: 'Floor plan shapes', rule: { kind: 'cleared', dungeon: 1 }, where: 'home', explainOnly: true,
+    line: 'Dungeons come in shapes now. On a road the Heart waits at the end; on a loop the alarm calls the bosses.' },
+  // v1.0 B7 (docs/43 C6): two cleared dungeons make two branches to run, and three floors of posts to arrange.
+  { id: 'branch_offices', name: 'Branch Offices', rule: { kind: 'cleared', dungeon: 2 }, where: 'company', explainOnly: true,
+    line: 'Two branches to run: level every supervisor from one desk, best value first.' },
+  { id: 'staffing_board', name: 'Arrange posts', rule: { kind: 'cleared', dungeon: 2 }, where: 'home', explainOnly: true,
+    line: 'Drag monsters onto posts, swap guards or bench them, and see the power change before you drop.' },
+  // v1.0 B7 (docs/43 C6): the Town, explained once there is more on the street than the first three buildings.
+  { id: 'town', name: 'The Town', rule: { kind: 'raids', raids: 10 }, where: 'town', explainOnly: true,
+    line: 'Every building is a department. Red tags are free, ink tags are waiting, fenced lots open later.' },
 ];
 
 export const featureUnlock = (id: FeatureId): FeatureUnlock => FEATURE_UNLOCKS.find(f => f.id === id)!;
@@ -232,18 +251,31 @@ export function newlyUnlocked(prev: CompanyState, next: CompanyState): FeatureId
 /** Whether the rollout still has to look at this save (see `baselineUnlocks`). */
 export const needsBaseline = (c: CompanyState) => !has(c, BASELINE_MARK);
 /**
+ * v1.0 B7 (docs/43 C6): written once the explain-only memos (`explainOnly`) have looked at this save. A save from
+ * before them (it has the baseline but not this mark) files the ones already open silently, as the first baseline did:
+ * a veteran is not handed a card about the Town. Until it is written those memos wait; every other memo is unaffected.
+ */
+export const EXPLAIN_MARK = 'unlocks:explain';
+/** Whether the explain-only memos still have to look at this save. */
+export const needsExplainBaseline = (c: CompanyState) => !has(c, EXPLAIN_MARK);
+/** Whether the app should run `baselineUnlocks` on this save. */
+export const needsAnyBaseline = (c: CompanyState) => needsBaseline(c) || needsExplainBaseline(c);
+/**
  * The first time the rollout sees a save, whatever is already open opened silently: an existing company is not
  * buried under a stack of cards for departments it has used for weeks. A brand-new company has nothing open yet.
+ * v1.0 B7: the same for the explain-only memos on a save that predates them (their marks go before `EXPLAIN_MARK`).
  */
 export function baselineUnlocks(c: CompanyState): CompanyState {
-  if (!needsBaseline(c)) return c;
-  const marks = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && isEarned(c, f.id)).map(f => announceMark(f.id));
-  return { ...c, seen: [...new Set([...seenList(c), ...marks, BASELINE_MARK])] };
+  if (!needsAnyBaseline(c)) return c;
+  const first = needsBaseline(c);
+  const marks = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && (first || f.explainOnly) && isEarned(c, f.id)).map(f => announceMark(f.id));
+  return { ...c, seen: [...new Set([...seenList(c), ...marks, ...(first ? [BASELINE_MARK] : []), EXPLAIN_MARK])] };
 }
 /** Departments due a "New department opened" card, in schedule order. None while "Show all features" is on. */
 export function pendingAnnouncements(c: CompanyState): FeatureId[] {
   if (showAllFeatures(c) || needsBaseline(c)) return [];
-  return FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && isEarned(c, f.id) && !has(c, announceMark(f.id))).map(f => f.id);
+  const explainWait = needsExplainBaseline(c); // v1.0 B7
+  return FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always' && !(explainWait && f.explainOnly) && isEarned(c, f.id) && !has(c, announceMark(f.id))).map(f => f.id);
 }
 /** True while `id`'s memo is still due: its first-time explainer waits, so the memo always comes first. */
 export const announcementPending = (c: CompanyState, id: FeatureId) => pendingAnnouncements(c).includes(id);
@@ -268,7 +300,7 @@ export function opensAtLabel(id: FeatureId): string {
 }
 /** The next department still closed among `ids` (schedule order), for one quiet "coming up" chip per screen. */
 export function nextLocked(c: CompanyState, ids: readonly FeatureId[]): FeatureId | null {
-  return FEATURE_UNLOCKS.find(f => ids.includes(f.id) && !isUnlocked(c, f.id))?.id ?? null;
+  return FEATURE_UNLOCKS.find(f => ids.includes(f.id) && !f.explainOnly && !isUnlocked(c, f.id))?.id ?? null; // v1.0 B7: explain-only ones are open already
 }
 /** The merge nudge: which three monsters could merge now ("You have three Goblin Grunts at Common"). */
 export function mergeNudge(c: CompanyState): string | null {

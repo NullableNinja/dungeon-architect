@@ -142,7 +142,7 @@ describe('v0.8 WP-06 RewardReveal', () => {
     expect(html).toContain('data-done="true"');
     expect(html).toContain('+1.2K');
     expect(html).not.toContain('rw-confetti');
-    expect(html).toContain('FILED');
+    expect(html).toMatch(/class="rw-stamp"[^>]*data-art="true"><img src="[^"]*stamp-filed/); // the inked FILED stamp (v1-wire)
   });
   it('animated: tally starts at 0, actions wait, rare-and-up throws paper confetti, chest cards flip in order', () => {
     const def = CONTENT.gear[0]!.id;

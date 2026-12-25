@@ -10,8 +10,7 @@ import { CONTENT05 } from '../../engine/content05';
 import { dungeonOf } from '../../engine/dungeon';
 import type { RaidState } from '../../engine/raid';
 import { HeroFace, MonsterSprite, championIdOf } from '../art05';
-import { useDrawerHold } from '../paper';
-import { useDialogFocus } from '../focus'; // v1.0 W5 R-033
+import { Takeover } from '../shell/Popup'; // Package D prototype 07
 import { announce } from '../a11y/announce'; // v1.0 W5 R-087
 import { play } from '../sound';
 import type { RaidJournal } from './journal';
@@ -115,9 +114,7 @@ export const championIntroDue = (r: RaidState) => (!!r.info.champion || !!r.neme
  * files itself after a short beat, and it offers to herd this one by hand (never forced).
  */
 export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { company: CompanyState; r: RaidState; auto: boolean; speed: number; onDone: () => void; onHand?: () => void }) {
-  useDrawerHold(true);
-  const box = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus
-  useDialogFocus(true, box, go);
+  const go = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus (the Takeover does it, and holds the raid)
   const reduced = useRef(prefersReducedMotion()).current;
   const close = useRef(onDone); close.current = onDone;
   const finish = () => { seenChampions.add(r.seed); close.current(); };
@@ -135,7 +132,8 @@ export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { com
   const cls = CONTENT.adventurers.classes.find(c => c.id === lead.classId)?.name ?? lead.classId;
   const counter = nem?.counter ? counterText(nem.counter) : null;
   const record = company.nemesis;
-  return <div className={`v5-overlay jc-champ ${reduced ? 'jc-still' : ''}`} role="dialog" aria-modal="true" aria-label={nem ? `Nemesis raid: ${r.info.name}` : `Champion raid: ${r.info.name}`} data-champion-intro {...(nem ? { 'data-nemesis-intro': nem.visit } : {})} ref={box}>
+  // Package D prototype 07: a takeover of the one queue (the Defend tap asked for the raid, so it shows at once); no Back: it is answered.
+  return <Takeover id={`champion:${r.seed}`} open origin="player" initial={go} label={nem ? `Nemesis raid: ${r.info.name}` : `Champion raid: ${r.info.name}`} className={`jc-champ ${reduced ? 'jc-still' : ''}`} data-champion-intro {...(nem ? { 'data-nemesis-intro': nem.visit } : {})}>
     <div className="jc-champ-card">
       <small className="jc-kicker">{nem ? (nem.visit === 1 ? 'A rival party' : 'Old business') : 'Management escalation'}</small>
       <h2 className="jc-champ-title">{nem ? (nem.visit === 1 ? 'Meet your Nemesis' : nem.retry ? 'Your Nemesis, again' : 'Your Nemesis returns') : 'Champion incoming'}</h2>
@@ -156,5 +154,5 @@ export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { com
         <button type="button" ref={go} className="v4-primary" onClick={finish} data-champion-go>{auto ? 'Keep autopilot' : 'Bring it on'}</button>
       </div>
     </div>
-  </div>;
+  </Takeover>;
 }

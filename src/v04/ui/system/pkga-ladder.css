@@ -1,0 +1,49 @@
+/*
+ * Package A's ceremonies on the reward ladder (Package D §7): the performance review letter (H) and Petty Cash's
+ * envelopes (S / M / B by prize). The beats follow system/ladder.ts; tokens only (tests/v1-system-lint.test.ts).
+ * Sections: 1 tokens · 2 motion modes · 3 the review letter (H) · 4 Petty Cash · 5 keyframes
+ */
+
+/* =====================================================================================================================
+   1. Tokens (the H beats, ms from the letter's arrival)
+   ================================================================================================================== */
+:root { --h-push: 400ms; --h-slam-at: 520ms; --h-slam: 300ms; --h-stamp-at: 640ms; --h-stamp: 200ms; --h-name-at: 760ms; --h-name: 700ms;
+  --h-items-at: 1300ms; --h-step: 200ms; --h-item: 280ms; --h-rest-at: 1900ms; --petty-flip: 260ms; }
+
+/* =====================================================================================================================
+   2. Motion modes: Reduced keeps the end state (system.css shortens every animation to 1 ms)
+   ================================================================================================================== */
+:root[data-motion='reduced'] .pa-review.ds-ladder :is(.v1-letter, .v1-letter *, .v1-letter *::before) { animation: none !important; }
+
+/* =====================================================================================================================
+   3. The review letter (H): push in, the seal slams, the stamp, the name writes on, the perks deal, the buttons
+   ================================================================================================================== */
+.pa-review.ds-ladder[data-tier='H'] .v1-letter { animation: pa-h-push var(--h-push) var(--e-emph) both; }
+.pa-review.ds-ladder[data-tier='H'] .v1-ceremony-seal::before { animation: pa-h-slam var(--h-slam) var(--e-pop) both; animation-delay: var(--h-slam-at); }
+.pa-review.ds-ladder[data-tier='H'] .v1-ceremony-seal .v4-rank-badge { animation-delay: var(--h-slam-at); }
+.pa-review.ds-ladder[data-tier='H'] .v1-ceremony-seal .v6-stamp { animation-delay: var(--h-stamp-at); animation-duration: var(--h-stamp); }
+.pa-review.ds-ladder[data-tier='H'] .v1-letter h2 { animation: pa-h-name var(--h-name) linear both; animation-delay: var(--h-name-at); }
+.pa-review.ds-ladder[data-tier='H'] .pa-perk { animation: pa-h-deal var(--h-item) var(--e-pop) both; animation-delay: var(--h-items-at); }
+.pa-review.ds-ladder[data-tier='H'] .pa-perk:nth-child(2) { animation-delay: calc(var(--h-items-at) + var(--h-step)); }
+.pa-review.ds-ladder[data-tier='H'] .pa-perk:nth-child(3) { animation-delay: calc(var(--h-items-at) + 2 * var(--h-step)); }
+.pa-review.ds-ladder[data-tier='H'] :is(.v1-letter > .v1-ceremony-speech, .ds-takeover-cta) { animation: ds-fade-in var(--m-base) var(--e-out) both; animation-delay: var(--h-rest-at); }
+.pa-review.ds-ladder[data-skipped] :is(.v1-letter, .v1-letter *, .v1-letter *::before, .ds-takeover-cta) { animation: none !important; }
+
+/* =====================================================================================================================
+   4. Petty Cash: the picked envelope flips on its tier; the S beat is quiet, B gets the burst ring
+   ================================================================================================================== */
+.pa-petty.ds-ladder { position: relative; }
+.pa-petty.ds-ladder .pa-env.mine.open { animation: pa-petty-flip var(--petty-flip) var(--e-pop) both; }
+.pa-petty.ds-ladder[data-tier='B'] .pa-env.mine.open { box-shadow: 0 0 0 3px var(--role-reward), var(--lift-2); }
+.pa-petty-burst { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: var(--r-pill); pointer-events: none;
+  border: 3px solid var(--role-reward); opacity: 0; animation: ds-ladder-burst var(--m-ring) var(--e-out) both; }
+:root[data-motion='reduced'] .pa-petty-burst { display: none; }
+
+/* =====================================================================================================================
+   5. Keyframes
+   ================================================================================================================== */
+@keyframes pa-h-push { 0% { opacity: 0; transform: scale(.86) translateY(30px); } 100% { opacity: 1; transform: none; } }
+@keyframes pa-h-slam { 0% { opacity: 0; transform: scale(2.2); } 70% { opacity: 1; transform: scale(.92); } 100% { opacity: 1; transform: none; } }
+@keyframes pa-h-name { 0% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes pa-h-deal { 0% { opacity: 0; transform: translateY(-40px) scale(.6); } 100% { opacity: 1; transform: none; } }
+@keyframes pa-petty-flip { 0% { transform: rotateY(90deg) scale(.9); } 100% { transform: none; } }

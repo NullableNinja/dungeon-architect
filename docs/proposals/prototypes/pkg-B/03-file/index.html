@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package B · 03 The monster file · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="b-kit.css">
+<link rel="stylesheet" href="file.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+          <section class="ds-room is-paper fl-room" id="room" aria-labelledby="fl-name">
+            <div class="bk-tb"><a class="ds-back ds-press" href="../02-crew/index.html" data-hit="44"><span data-icon="back"></span>Crew</a>
+              <span class="fl-pager"><button type="button" class="ds-btn ds-btn--icon ds-press" id="prev" aria-label="Previous monster"><span data-icon="back"></span></button><b id="pos">1 / 33</b><button type="button" class="ds-btn ds-btn--icon ds-press" id="next" aria-label="Next monster"><span data-icon="next"></span></button></span>
+              <button type="button" class="ds-btn ds-btn--icon ds-press fl-lock" id="lock" aria-pressed="false" aria-label="Lock: no Merger, no dismissal"><span data-icon="lock"></span></button></div>
+            <header class="fl-head" id="head"></header>
+            <div class="ds-seg fl-tabs" role="tablist" aria-label="File sections" id="tabs">
+              <button type="button" role="tab" data-tab="overview" aria-selected="false" aria-pressed="false">Overview</button>
+              <button type="button" role="tab" data-tab="gear" aria-selected="true" aria-pressed="true">Gear</button>
+              <button type="button" role="tab" data-tab="career" aria-selected="false" aria-pressed="false">Career</button>
+              <button type="button" role="tab" data-tab="merge" aria-selected="false" aria-pressed="false">Merge</button>
+            </div>
+            <div class="fl-panel" id="panel" role="tabpanel"></div>
+          </section>
+          <div class="bk-dock" id="dock"><div class="bk-dock-inner" id="dock-inner"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>03 · The monster file</h1>
+      <p>Today's Personnel file is one 1,490–1,840 px scroll (2.3–2.8 screens) with gear last and a nested picker. Here it is one screen with four tabs:
+        Overview, Gear, Career and Merge. Swipe the header (or the arrows) to walk through the crew in the roster's order.</p>
+      <p>Gear is the paper doll (Rogue Legend's gear screen, our polaroid-on-a-file): the monster in the middle, three slots round it plus three ghosted future slots,
+        one Power number, and the stockroom under it with a power change on every item. Post sits on the header; each tab has one primary in thumb reach.</p>
+      <p>Real 8 h save data: Nork, Slime Intern, Lv 23, Dungeon Heart of D5, three worn items. Spare stockroom items are illustrative.</p>
+      <p><a href="../index.html">All Package B prototypes</a> · <a href="../02-crew/index.html">Crew roster</a> · <a href="../06-merge/index.html">Merge preview</a></p></section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 15000, viewports: true, wordBudget: 120,
+  steps: [
+    [0, 'Nork\'s file opens on the Gear tab: the paper doll, Power 1,937', () => F.reset()],
+    [1000, 'Tap the armour slot: the stockroom filters to armour, each with its power change', () => F.tap('[data-slot="armor"]')],
+    [2300, 'Equip the better one: the item flies to the slot, Power counts up', () => F.tap('.fl-inv .fl-item.is-up')],
+    [3800, 'Optimise and upgrade: best gear, then bones into levels (front of the file first)', () => F.tap('#primary')],
+    [5600, 'Post: a sheet of desks; the Heart is marked "here"', () => F.tap('#post')],
+    [6900, 'Close it', () => F.close()],
+    [7700, 'Merge tab: what you gain, what you lose, the free-hire voucher', () => F.tab('merge')],
+    [9300, 'Overview tab: four key stats large, the rest one tap away', () => F.tab('overview')],
+    [10600, 'Swipe to the next monster', () => F.swipe(-1)],
+    [12000, 'And back', () => F.swipe(1)],
+  ],
+  reset() { F.reset(); },
+};
+</script>
+<script src="crew-data.js"></script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="b-kit.js"></script>
+<script src="frame.js"></script>
+<script src="file.js"></script>
+</body>
+</html>

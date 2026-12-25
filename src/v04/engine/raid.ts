@@ -1,3 +1,4 @@
+import { streakPct } from './activeStreak'; // v1.0 W2 R-074
 import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
 import { CLASSES, TUNING } from './data';
@@ -38,6 +39,7 @@ import { RED_TAPE_STUN, type StanceId } from './battleControls'; // v0.10 battle
 import { incidentsOpen, setStance, stanceAt, stanceOptions, stancesOpen } from './stances'; // v0.10 battle controls
 import { isNemesisSlot, nemesisHeroes, nemesisIdentity, nemesisLines, nemesisTrapMult, nemesisVisit, settleNemesis, type NemesisOutcome, type RaidNemesis } from './nemesis'; // v1.0 docs/50
 import { directiveMods, pctMult, raidDirectiveMods, spendDirective, type DirectiveId } from './boardMeeting'; // v1.0 R-061
+import { afterRaid } from './outcomeHooks'; // Package A seam (stars, Petty Cash)
 import { SKIP_TEXT, activeDivision, divisionBattleMods, divisionLanding, divisionParty, divisionRaidFields, heatTick, isDivisionTile, newDivisionDungeon, parcelGems, type BranchId, type SkipTile } from './divisions';
 
 export type RaidStage = 'roll' | 'battle' | 'pick' | 'build' | 'memo' | 'fork';
@@ -137,6 +139,8 @@ export interface RaidState {
   directive?: DirectiveId;
 }
 export interface RaidOutcome {
+  /** v1.0 W2 R-074: the active-play streak bonus (%) on this raid's gold; absent = none. */
+  streakPct?: number;
   dungeon: number; raidNo: number; won: boolean; abandoned: boolean; partyName: string; line: string;
   gold: number; souls: number; xp: number; items: HeroItem[]; stolenGold: number; stolenItem: HeroItem | null; cleared: boolean; newDungeon: number | null;
   /** Gear auto-equip issued to the crew after the raid. */
@@ -211,7 +215,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const counter = visit ? c.nemesis?.counter : undefined;
   const directed = directiveMods(c); // v1.0 R-061: the Board Meeting directive in force covers this raid
   const heroes = withDirective(visit ? nemesisHeroes(rolled, c.nemesis?.beaten ?? 0, counter) : soft ? rolled.map(h => softenHero(h, soft)) : rolled, directed?.mods.heroHpPct, directed?.mods.heroAtkPct);
-  const info = partyQuotes(c, party); // v1.0 W7 (R-020): pool lines for generated parties; text only, no rng drawn
+  const info = partyQuotes(c, party, rolled[0]?.classId, replay ? 0 : d.slotLosses ?? 0); // v1.0 W7 (R-020): pool lines for generated parties, R-089 the lead's class voice, and a story party's retry lines; text only, no rng drawn
   const pot = hasAura(c, d, 'pot_bonus') ? Math.round(basePot * (1 + DIRECTOR_AURA.potPct * seatedAuraPower(c, d, heroes.map(h => h.classId)) / 100)) : basePot; // v0.7 directors; v0.10 R-081
   // v0.7 Strategy Board (R&D node 6): the raid opens with one random skill at level 1.
   const opening: Partial<Record<SkillId, number>> = talentBonus(c).startSkill ? { [pickFrom(createRng(seed, 'v07-start-skill'), SKILL_IDS)]: 1 } : {};
@@ -747,6 +751,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const cardSum = (type: string) => r.cards.filter(e => e.type === type).reduce((t, e) => t + e.value, 0);
   const t = talentBonus(c);
   const dm = raidDirectiveMods(r.directive); // v1.0 R-061: the directive's pay changes (none without one)
+  const streak = abandoned ? 0 : streakPct(c); // v1.0 W2 R-074: the active-play streak bonus on raid gold (Decision 9)
   const xp = Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (n - 1) * (won ? 1 : RAID.xpLossMult) * (r.info.champion ? 2 : 1) * t.xpMult * (1 + dungeonCareerPct(c, d, 'xp_pct') / 100) * pctMult(dm.xpPct)); // v0.7 talents + careers (v0.8 X-06: capped)
   const trained = r.fought.filter(uid => c.monsters.some(m => m.uid === uid));
   let next = addXp(c, trained, xp);
@@ -778,12 +783,12 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   next = { ...next, souls: next.souls + souls };
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
-    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * pctMult(dm.goldPct)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061
+    gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061; v1.0 W2 R-074 streak
     next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
     const downed = r.heroes.filter(h => h.hp <= 0).length;
-    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct)); // ruling A-06: Leave forfeits consolation; v1.0 R-061
+    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // ruling A-06: Leave forfeits consolation; v1.0 R-061; v1.0 W2 R-074 streak
     next = { ...next, gold: next.gold + gold };
   }
   // Temp Agency payroll: every temp who fought or is still at a desk, taken from this raid's takings only.
@@ -807,11 +812,14 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   // v0.10.3 milestone crate (docs/44 §5): HQ raids before the clear that got somewhere (the exit-toll rule, so no turn-0 Leave farm).
   // v1.0 readiness (QA V1-05, lead decision): only raids played to the end (won, or lost at the final gate) count; a Leave never does.
   const crateRaids = !r.division && !r.replay && !d.cleared && !abandoned ? (d.crateRaids ?? 0) + 1 : d.crateRaids;
-  const settled = { ...d, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow };
-  // The count sits before `incomeDust` and `chords`, where a reload's repair puts it (a reload must give the same save).
+  // v1.0 W7 second pass: losses at this raid slot since the last win (a story party back for a retry says new lines).
+  const slotLosses = !won && !r.replay && !r.division && !d.cleared ? (Number.isFinite(d.slotLosses) ? Math.max(0, Math.trunc(d.slotLosses!)) : 0) + 1 : 0;
+  const { slotLosses: _lastSlot, ...dungeonKept } = d;
+  const settled = { ...dungeonKept, raidsWon, raidsLost: d.raidsLost + (won ? 0 : 1), cleared: d.cleared || clearsNow };
+  // The counts sit before `incomeDust` and `chords`, where a reload's repair puts them (a reload must give the same save).
   // v0.12: then `shape`, and the layout record last (repairFranchise writes it there).
   const { incomeDust: dust, chords, shape, franchise, ...early } = settled;
-  next = replaceDungeon(next, crateRaids ? { ...early, crateRaids, ...(dust ? { incomeDust: dust } : {}), ...(chords !== undefined ? { chords } : {}), ...(shape !== undefined ? { shape } : {}), ...(franchise ? { franchise } : {}) } : settled);
+  next = replaceDungeon(next, crateRaids || slotLosses ? { ...early, ...(crateRaids ? { crateRaids } : {}), ...(slotLosses ? { slotLosses } : {}), ...(dust ? { incomeDust: dust } : {}), ...(chords !== undefined ? { chords } : {}), ...(shape !== undefined ? { shape } : {}), ...(franchise ? { franchise } : {}) } : settled);
   let milestoneCrate: RaidOutcome['milestoneCrate'];
   if (crateRaids !== d.crateRaids && crateRaids && !clearsNow && n >= MILESTONE_CRATE.fromDungeon && crateRaids % MILESTONE_CRATE.every === 0) {
     const crate = openChest(next, MILESTONE_CRATE.chest, { free: true });
@@ -863,20 +871,21 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     ...(milestoneCrate ? { milestoneCrate } : {}), // v0.10.3
     ...(nemesis ? { nemesis } : {}), // v1.0 docs/50
     ...(directive ? { directive } : {}), // v1.0 R-061
+    ...(streak > 0 ? { streakPct: streak } : {}), // v1.0 W2 R-074
   };
-  const { lossStreak: streak, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
-  const losses = won ? 0 : (streak ?? 0) + 1;
+  const { lossStreak: lossRun, ...kept } = next; // v0.9.2 R-071: losses in a row live on the company, so a reload keeps them
+  const losses = won ? 0 : (lossRun ?? 0) + 1;
   if (losses >= AUTOPILOT.pauseAfterLosses) outcome.autopilotPause = { losses }; // v1.0 readiness #2
-  const done: CompanyState = {
+  const done: CompanyState = afterRaid({ // Package A seam: stars and the Petty Cash envelope (outcomeHooks.ts)
     ...kept, raid: null, lastOutcome: outcome, ...(won ? {} : { lossStreak: losses }),
     counters: { ...next.counters, raidsWon: next.counters.raidsWon + (won ? 1 : 0), raidsLost: next.counters.raidsLost + (won ? 0 : 1) },
     // v0.8 exploit fix X-03: the tavern only refreshes after a raid that got somewhere (the A-05 exit-toll test: not a
     // Leave before any fight or boss gate), so a turn-0 Leave can't re-roll the recruits for free.
     tavern: exitToll ? refreshTavern(next) : next.tavern,
-  };
+  }, r, c);
   if (!done.prefs?.autoEquip) return done;
   const equipped = autoEquip(done);
-  return { ...equipped.company, lastOutcome: { ...outcome, issued: equipped.changes.length } };
+  return { ...equipped.company, lastOutcome: { ...done.lastOutcome!, issued: equipped.changes.length } };
 }
 /** v1.0 readiness #12: the gold an Exit Interview voucher past the cap pays: the dearest hire on offer (at least a base hire). */
 export function overflowVoucherGold(c: CompanyState): number {
@@ -956,7 +965,7 @@ export function recommendedStance(c: CompanyState): StanceId | null {
 /** Diagnostics for tests: how many times a recommendation was simulated (not served from the cache). */
 export const STANCE_ADVICE_RUNS = { n: 0 };
 const REC_CACHE = new WeakMap<object, { c: CompanyState; rec: StanceId }>();
-const REC_SKIP_COMPANY: ReadonlySet<string> = new Set(['lastActive', 'raid']);
+const REC_SKIP_COMPANY: ReadonlySet<string> = new Set(['lastActive', 'activeStreak', 'raid']); // v1.0 W2: the streak never changes a fight
 const REC_SKIP_RAID: ReadonlySet<string> = new Set(['stanceLocked', 'autoStance', 'log']);
 function shallowSame(a: object, b: object, skip: ReadonlySet<string>): boolean {
   if (a === b) return true;

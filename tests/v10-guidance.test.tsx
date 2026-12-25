@@ -21,7 +21,7 @@ import { NEXT_STEPS_MAX, nextSteps } from '../src/v04/engine/nextStep';
 import { fillAllReason, needMore, nextDungeonReason, promotionReason, rollReason } from '../src/v04/engine/whyNot';
 import { FEATURE_UNLOCKS, pendingAnnouncements } from '../src/v04/engine/unlocks';
 import { GLOSSARY, GLOSSARY_TERMS, LIMITS, PAGE_IDS, PLACEHOLDER, V011_GLOSSARY_TERMS, V011_PAGE_IDS, glossaryLine } from '../src/v04/ui/help/handbook';
-import { HandbookDrawer } from '../src/v04/ui/help/Help';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
 import { PAGE_FEATURE, pageLock } from '../src/v04/ui/help/seen';
 import { claimGuide, guideFree, releaseGuide, resetGuide } from '../src/v04/ui/guide/queue';
 import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, startTour } from '../src/v04/ui/guide/Spotlight';
@@ -223,7 +223,7 @@ describe('R-075 / R-046 Handbook pages and the glossary', () => {
     reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = '';
   });
   it('the glossary is mounted on jargon (the statement, the Staffing plan, Remodel, the Temp Agency)', () => {
-    for (const [file, word] of [['DungeonsScreen', 'Theft'], ['StaffingPlan', 'PWR'], ['FranchiseEditor', 'Synergy'], ['TempAgency', 'Temp']] as const) {
+    for (const [file, word] of [['results/Statement', 'Theft'] /* Package A 06: the statement moved to ui/results/ */, ['StaffingPlan', 'PWR'], ['FranchiseEditor', 'Synergy'], ['TempAgency', 'Temp']] as const) {
       expect(readFileSync(`src/v04/ui/${file}.tsx`, 'utf8'), file).toContain(`<Term word="${word}"`);
     }
   });
