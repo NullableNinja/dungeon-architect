@@ -106,7 +106,7 @@ describe('policy sets (docs/58 §6.4)', () => {
   it('a fight played before P7 (rules 1) has no sets, so it replays as it was', () => {
     const v = { agent: agent('rogue'), level: 5, revive: false, seniority: 0, owned: { free_pizza_friday: 1, office_snack_stash: 1 } };
     expect(agentStats({ ...v, rules: 1 }).stats.hp).toBeLessThan(agentStats(v).stats.hp);
-    expect(BUILD_RULES).toBe(2);
+    expect(BUILD_RULES).toBe(3); // CA rest: rules 3 plays the Merger hooks and stops the Chaperone's echo
   });
   it('the Admin set pays its reroll and Shred once, the moment the tier is reached', () => {
     let c = atPick({ hazard_pay: 1, expense_account: 1 }, { rerolls: 0, shreds: 0 });
@@ -133,8 +133,9 @@ describe('Mergers and Acquisitions (docs/58 §6.3)', () => {
     const v = visit(c);
     expect(v.owned).toEqual({ burnout: 1, espresso_policy: 1, paper_cut: 2 });
     expect(v.notes.some(n => /Merger approved/.test(n.s))).toBe(true);
-    // It fires Inferno (Lv 5) every 2nd action, and still counts in Facilities.
-    expect(agentStats(v).mods.skills).toContainEqual({ id: 'fireball', level: 5, every: 2 });
+    // It fires Inferno (Lv 5) every 2nd action, its Burn stacking twice (rules 3; rules 2 kept P7's), and still counts in Facilities.
+    expect(agentStats(v).mods.skills).toContainEqual({ id: 'fireball', level: 5, every: 2, burnStacks: 2 });
+    expect(agentStats({ ...v, rules: 2 }).mods.skills).toContainEqual({ id: 'fireball', level: 5, every: 2 });
     expect(deptBonus({ burnout: 1, ice_shard: 1 })).toEqual([{ dept: 'facilities', n: 2, pct: 10 }]);
     // A merged active is not dealt again.
     expect(offerPool(v).map(k => k.id)).not.toContain('fireball');

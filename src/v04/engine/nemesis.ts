@@ -97,20 +97,20 @@ export function nemesisVisit(c: Pick<CompanyState, 'nemesis'>, n: number): { vis
 }
 // ---------- the counter ----------
 const TRAP_GEAR: Record<TrapId, string> = {
-  spikes: 'steel-toed boots', fire_jet: 'fire blankets', ice_floor: 'grippy shoes', lightning_rod: 'rubber soles', poison_gas: 'gas masks', net: 'safety scissors',
+  spikes: 'steel-toed boots', fire_jet: 'fireproof blankets', ice_floor: 'traction boots', lightning_rod: 'insulated soles', poison_gas: 'respirators', net: 'net shears',
 };
 const STANCE_GEAR: Record<StanceId, { item: string; what: string; stats: Partial<Record<keyof Stats, number>>; role?: 'support' }> = {
-  allout: { item: 'riot shields', what: 'armour +25%', stats: { def: 25, res: 25 } },
-  hold: { item: 'a battering ram', what: 'attack +15%', stats: { atk: 15, mag: 15 } },
-  protect: { item: 'running shoes', what: 'speed +15%', stats: { spd: 15 } },
-  focus_healer: { item: 'a bodyguard for the healer', what: 'their healer +40% HP', stats: { hp: 40 }, role: 'support' },
-  balanced: { item: 'a second opinion', what: 'HP +10%', stats: { hp: 10 } },
+  allout: { item: 'reinforced shields', what: 'armour +25%', stats: { def: 25, res: 25 } },
+  hold: { item: 'a portable ram', what: 'attack +15%', stats: { atk: 15, mag: 15 } },
+  protect: { item: 'sprint boots', what: 'speed +15%', stats: { spd: 15 } },
+  focus_healer: { item: 'a dedicated healer’s guard', what: 'their healer +40% HP', stats: { hp: 40 }, role: 'support' },
+  balanced: { item: 'a fortifying tonic', what: 'HP +10%', stats: { hp: 10 } },
 };
 /** "steel-toed boots" and what they do ("Your Spikes deal half damage to them"). */
 export function counterText(cause: NemesisCause): { item: string; effect: string } {
-  if (cause.kind === 'trap') return { item: TRAP_GEAR[cause.trap], effect: `Your ${trapText(cause.trap).name} deal${trapText(cause.trap).name.endsWith('s') ? '' : 's'} ${NEMESIS.trapCounterPct === 50 ? 'half' : `${NEMESIS.trapCounterPct}%`} damage to them.` };
+  if (cause.kind === 'trap') return { item: TRAP_GEAR[cause.trap], effect: `Damage from ${trapText(cause.trap).name}: ${NEMESIS.trapCounterPct === 50 ? 'half' : `${NEMESIS.trapCounterPct}%`} against this party.` };
   const g = STANCE_GEAR[cause.stance];
-  return { item: g.item, effect: `Against your ${STANCE_TEXT[cause.stance].name} crews: ${g.what}.` };
+  return { item: g.item, effect: `Counter to ${STANCE_TEXT[cause.stance].name}: ${g.what}.` };
 }
 export const causeName = (cause: NemesisCause) => (cause.kind === 'trap' ? trapText(cause.trap).name : STANCE_TEXT[cause.stance].name);
 /** Damage multiplier for `trap` against this raid's heroes (the counter to a trap; 1 otherwise). */
@@ -141,16 +141,16 @@ export interface NemesisLines { intro: string; goal: string; midLine: string; he
 export function nemesisLines(c: Pick<CompanyState, 'seed' | 'nemesis'>, retry: boolean): NemesisLines {
   const id = nemesisIdentity(c.seed), s = c.nemesis, last = s?.last;
   let intro: string;
-  if (!s || !last) intro = `We are ${id.name}. Head Office asked us to review your dungeon. We have already found problems.`;
-  else if (retry && !last.won) intro = 'Back so soon? We have not even finished the coffee from last time.';
-  else if (last.won && last.by) intro = `Last time it was ${last.by.kind === 'trap' ? `the ${causeName(last.by)}` : `your ${causeName(last.by)} crew`}. This time we brought ${counterText(last.by).item}.`;
-  else if (last.won) intro = 'Last time you got lucky. We have reviewed the footage. Twice.';
-  else intro = `Last time we walked out of Dungeon ${last.dungeon} with your gold. We kept the receipt.`;
+  if (!s || !last) intro = `We’re ${id.name}, here on a Head Office inspection. Please direct us to the vault.`;
+  else if (retry && !last.won) intro = 'We left the file open. Shall we resume the inspection?';
+  else if (last.won && last.by) intro = `Our last report cited ${last.by.kind === 'trap' ? `the ${causeName(last.by)}` : `your ${causeName(last.by)} crew`}. We brought ${counterText(last.by).item}.`;
+  else if (last.won) intro = 'We reviewed the last inspection. This one has a revised plan.';
+  else intro = `We took gold from Dungeon ${last.dungeon}. The receipt is attached.`;
   return {
-    intro, goal: `${id.name}, here to review your dungeon. Again.`,
-    midLine: `${id.leader} is taking notes on your boss room.`,
-    heroesWin: 'Same time next dungeon. We will bring the minutes.',
-    heroesLose: (s?.beaten ?? 0) >= 2 ? 'Fine. FINE. We are adding you to the agenda. Permanently.' : 'This is not over. We are adding it to the agenda.',
+    intro, goal: `${id.name} has opened another inspection.`,
+    midLine: `${id.leader} is noting the boss room on the inspection form.`,
+    heroesWin: 'We’ll file the receipt and see you at the next dungeon.',
+    heroesLose: (s?.beaten ?? 0) >= 2 ? 'Put this dungeon on the standing agenda.' : 'Add a follow-up to the agenda.',
   };
 }
 

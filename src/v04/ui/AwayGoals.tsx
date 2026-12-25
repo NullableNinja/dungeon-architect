@@ -14,9 +14,7 @@ import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { UiIcon } from './art';
 import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
-import { useBack } from './nav';
-import { useDialogFocus } from './focus'; // v0.10 navigation (JUN-21)
-import { Drawer, Sheet, Stamp, anyDrawerOpenNow, useDrawerHold } from './paper';
+import { Drawer, OverlayTurn, Sheet, Stamp, anyDrawerOpenNow } from './paper';
 import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
 import type { NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
@@ -30,6 +28,10 @@ import { guideHolder } from './guide/queue';
 import { markSeen } from './help/seen';
 import { postOf } from '../engine/dungeon';
 import './away.css';
+import { Odometer as SysOdometer } from './system/Odometer'; // Package D §6
+import { collect } from './system/collect';
+import { reducedMotion } from './system/feel';
+import type { ShiftReport } from './polish/shift'; // Package C §7: the shift report rides on the welcome-back sheet // Package D §6: source, travel, landing, settle
 
 /**
  * v0.8 WP-05 (the "While you were away" haul sheet and Collect all) and WP-11 (the Now / Today / Long goals strip).
@@ -37,7 +39,7 @@ import './away.css';
  * counts up line by line; the stamp slams with a small paper spring; lists never bounce.
  */
 
-const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = () => reducedMotion(); // Package D: Settings › Motion, else the OS
 const hoursText = (h: number) => (h >= 1 ? `${Math.floor(h)} h${h % 1 >= 1 / 60 ? ` ${Math.round((h % 1) * 60)} min` : ''}` : `${Math.max(1, Math.round(h * 60))} min`);
 /**
  * v0.9.2 R-070 (REX-15): the haul sheet's "Away" line. Hours under two days, whole days after that, "30+ days" past a
@@ -73,47 +75,12 @@ export function useCountUp(to: number, { from = 0, ms = 520, delay = 0, ticks = 
   return value;
 }
 
-/** Wallet number that rolls up from where it was when it grows (an odometer); drops snap. */
-export function Odometer({ value }: { value: number }) {
-  const [shown, setShown] = useState(value);
-  const current = useRef(value);
-  useEffect(() => {
-    const start = current.current;
-    if (value <= start || reduceMotion()) { current.current = value; setShown(value); return; }
-    let raf = 0; const t0 = performance.now();
-    const tick = (t: number) => {
-      const k = Math.min(1, Math.max(0, (t - t0) / 640));
-      const v = Math.round(start + (value - start) * (1 - (1 - k) ** 3));
-      current.current = v; setShown(v);
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
-  return <b className="v8-odo" data-rolling={shown !== value ? 'true' : undefined}>{abbreviate(shown)}</b>;
-}
+/** Package D §6: the wallet number is the system's one Odometer (rolling digits, up and down); kept here for old imports. */
+export function Odometer({ value }: { value: number }) { return <SysOdometer value={value} className="v8-odo" />; }
 
-/** Paper coin and soul chits fly from `from` to the wallet in the top bar (skipped under reduced motion). */
-function flyChits(from: Element | null) {
-  if (!from || typeof document === 'undefined' || reduceMotion()) return;
-  const a = from.getBoundingClientRect();
-  const targets = [walletTarget('gold'), walletTarget('souls')];
-  for (let i = 0; i < 10; i++) {
-    const soul = i % 3 === 2, target = targets[soul ? 1 : 0];
-    const b = target?.getBoundingClientRect() ?? { left: a.left, top: -40, width: 0, height: 0 };
-    const chit = document.createElement('i');
-    chit.className = `v8-chit ${soul ? 'soul' : 'gold'}`;
-    const x0 = a.left + a.width * (0.25 + 0.5 * ((i * 37) % 10) / 10), y0 = a.top + a.height / 2;
-    chit.style.left = `${x0}px`; chit.style.top = `${y0}px`;
-    document.body.appendChild(chit);
-    const dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 2 - y0;
-    const anim = chit.animate?.([
-      { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
-      { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 40}px) rotate(${180 + i * 30}deg) scale(1.1)`, opacity: 1, offset: 0.4 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + i * 40}deg) scale(.6)`, opacity: 0.2 },
-    ], { duration: 620 + i * 30, delay: i * 35, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
-    if (anim) anim.onfinish = () => chit.remove(); else chit.remove();
-  }
+/** Package D §6: chits fly from `from` to the wallet in the HUD (system/collect.ts; no travel under reduced motion). */
+function flyChits(from: Element | null, pay: () => void, gold: number, souls: number, extra: { rows?: Element[]; caption?: string; press?: 'light' | 'medium' } = {}) {
+  return collect({ from, gold, souls, ...extra }, pay);
 }
 
 /** Should the haul sheet open? On app open, and on resume after at least 15 minutes hidden. */
@@ -137,35 +104,44 @@ export function useAwaySheet(company: CompanyState): [boolean, () => void] {
   return [open, useCallback(() => setOpen(false), [])];
 }
 
+/** Package C §7: the last shift in one line, numbers first ("Last shift, 24 min: 6 raids won, 1 lost, +12.4K gold. Best: …"). */
+export function shiftLine(r: ShiftReport): string {
+  const min = Math.max(1, Math.round((r.endedAt - r.startedAt) / 60_000));
+  const len = min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`;
+  return `Last shift, ${len}: ${r.won} raid${r.won === 1 ? '' : 's'} won${r.lost ? `, ${r.lost} lost` : ''}${r.gold > 0 ? `, +${abbreviate(r.gold)} gold` : ''}.${r.best ? ` Best: ${r.best.text}.` : ''}`;
+}
+
 function TallyRow({ to, delay }: { to: number; delay: number }) {
   const v = useCountUp(to, { delay, ticks: true });
   return <>+{abbreviate(v)}</>;
 }
 
 /** The "While you were away" sheet: totals across every supervised dungeon and one Collect all. */
-export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend }: { company: CompanyState; act: Act; open: boolean; onClose: () => void; now?: number; /** v0.10 navigation: "Collect & defend" (collect, close, open the next raid). */ onDefend?: () => void }) {
+export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend, shift = null }: { company: CompanyState; act: Act; open: boolean; onClose: () => void; now?: number; /** v0.10 navigation: "Collect & defend" (collect, close, open the next raid). */ onDefend?: () => void;
+  /** Package C §7: the welcome-back sheet is the shift report: the report due now, filed when the sheet closes */ shift?: ShiftReport | null }) {
   const [snapshot, setSnapshot] = useState<AwaySummary | null>(null);
   const [filed, setFiled] = useState(false);
   const tally = useRef<HTMLDivElement>(null);
-  useBack(open, onClose);
-  useDrawerHold(open); // v0.9.1: battles and the Auto-continue countdown pause under the sheet, as under any drawer
+  // Package D prototype 07: the away sheet is the family's sheet (the shared Drawer, on the 'away' turn V04App holds),
+  // so Back and Escape, the battle hold (v0.9.1) and focus (JUN-21) come with it.
   // Freeze the totals when the sheet opens, so the tally counts up once rather than ticking with the clock.
   useEffect(() => { if (open) { setSnapshot(awaySummary(company, fixedNow ?? Date.now())); setFiled(false); } else setSnapshot(null); }, [open]);
-  // v0.10 navigation: Escape runs the back stack (nav.ts), like the phone's Back; JUN-21: the sheet takes and returns focus.
-  const dialog = useRef<HTMLDivElement>(null);
-  useDialogFocus(open, dialog);
   const s = snapshot ?? (open ? awaySummary(company, fixedNow ?? Date.now()) : null);
   // v1.0 polish (R-047): "Since you left" headlines, read once when the sheet opens (with the totals)
   const news = useMemo(() => (s ? sinceYouLeft(company, s, localDateKey(new Date(fixedNow ?? Date.now()))) : []), [s]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open || !s) return null;
-  const collect = () => {
+  const collectNow = () => {
     if (filed) return;
-    act(c => collectAll(c, Date.now()), 'coin');
+    // Package D §6 (prototype 04): every row of the haul bursts 80 ms apart into one shower, the success haptic, the
+    // engine pays one frame after the press is painted, the odometers start on the first landing, and the sheet falls
+    // only after the last chit has landed.
+    const rows = [...(tally.current?.querySelectorAll('.em-haul span') ?? [])];
+    const run = flyChits(tally.current?.querySelector('.em-haul b') ?? tally.current, () => act(c => collectAll(c, Date.now())), s.gold, s.souls,
+      { rows, press: 'medium', caption: s.gold > 0 ? `+${abbreviate(s.gold)} · ${hoursText(Math.max(1 / 60, tray ? Math.min(s.awayHours, EMPIRE_RULES.trayHours) : offlinePayHours(Math.min(s.awayHours, s.capHours))))} of work` : undefined });
     buzz(20);
-    play('coin_shower'); window.setTimeout(() => play('stamp'), 160); // v1 juice R-008: coins, then the FILED stamp
+    window.setTimeout(() => play('stamp'), 160); // v1 juice R-008: coins, then the FILED stamp
     setFiled(true);
-    flyChits(tally.current);
-    window.setTimeout(onClose, reduceMotion() ? 200 : 900);
+    window.setTimeout(onClose, reduceMotion() ? 200 : Math.max(900, run.doneAt + 120));
   };
   // Package C step 6 (docs/proposals/pkg-C §7, prototype 05) on today's rules: the haul first, the taper drawn as one
   // bar (full pay for the first 30 min, then a fading tail), at most three headlines, one Collect with the haul on it.
@@ -175,15 +151,13 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
   const fullW = tray ? Math.min(100, (paid / EMPIRE_RULES.trayHours) * 100) : Math.min(100, (Math.min(away, OFFLINE.fullHours) / s.capHours) * 100);
   const tailW = tray ? 0 : Math.max(0, (Math.max(0, away - OFFLINE.fullHours) / s.capHours) * 100);
   const haul = [`+${abbreviate(s.gold)} gold`, s.souls ? `+${abbreviate(s.souls)} souls` : '', s.gems ? `+${s.gems} gem${s.gems === 1 ? '' : 's'}` : '', s.items ? `+${s.items} gear` : ''].filter(Boolean).join(' · ');
-  return <div className="v8-away-scrim" role="presentation" onClick={onClose}>
-    <div className="v8-away-lift" onClick={e => e.stopPropagation()}>
-      <div className="v8-away em-away" role="dialog" aria-modal="true" aria-label="While you were away" ref={dialog} tabIndex={-1}>
-        <Sheet kind="statement" title="While you were away" level={2}
+  return <OverlayTurn.Provider value="away"><Drawer open onClose={onClose} title="While you were away" inline className="v8-away em-away">
+        <Sheet kind="statement" title="Supervisor takings"
           meta={[['Away', awayText(s.awayHours, s.capped, s.capHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
           stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
-          {news.length > 0 && <section className="v1p-news" aria-labelledby="v1p-news-h">
+          {(news.length > 0 || shift) && <section className="v1p-news" aria-labelledby="v1p-news-h">
             <h3 className="v1p-news-h" id="v1p-news-h">Since you left</h3>
-            <ul>{news.map(h => <li key={h.id} data-headline={h.id}>{h.text}</li>)}</ul>
+            <ul>{shift && <li data-headline="last-shift">{shiftLine(shift)}</li>}{news.slice(0, shift ? 2 : 3).map(h => <li key={h.id} data-headline={h.id}>{h.text}</li>)}</ul>
           </section>}
           <div ref={tally} className="v8-away-tally">
             <p className="em-haul"><b><TallyRow to={s.gold} delay={120} /></b><span>gold{s.souls ? <> · <TallyRow to={s.souls} delay={240} /> souls</> : null}{s.gems ? <> · +{s.gems} gem{s.gems === 1 ? '' : 's'}</> : null}{s.items ? <> · +{s.items} gear</> : null}</span></p>
@@ -200,15 +174,12 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
           {/* Package C: the by-dungeon list moved to Branch Offices; the headlines name the best haul. */}
           {/* Reserved for a future "×2 haul" (ads/pass, v0.9): hidden, keeps its place in the layout contract. */}
           <div className="v8-away-slot" data-slot="double-haul" hidden aria-hidden="true" />
-          <button type="button" className="v4-primary v4-big v8-away-collect" disabled={filed} aria-describedby="em-away-haul" onClick={collect}>{filed ? 'Collected' : 'Collect all'}</button>
+          <button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press v8-away-collect" disabled={filed} aria-describedby="em-away-haul" onClick={collectNow}>{filed ? 'Collected' : 'Collect all'}</button>
           {!filed && <small id="em-away-haul" className="em-note" style={{ display: 'block', textAlign: 'center' }}>{haul}</small>}
-          {onDefend && !filed && <button type="button" className="v4-secondary v10-away-defend" onClick={() => { if (filed) return; setFiled(true); onDefend(); }}>Collect &amp; defend</button>}
-          {!filed && s.dungeons.length > 0 && <button type="button" className="v4-secondary" data-open-branches onClick={() => { act(c => collectAll(c, Date.now()), 'coin'); setFiled(true); onClose(); requestTab('company'); requestBranchOffices(); }}>Collect &amp; open Branch Offices</button>}
+          {onDefend && !filed && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press v10-away-defend" onClick={() => { if (filed) return; setFiled(true); onDefend(); }}>Collect &amp; defend</button>}
+          {!filed && s.dungeons.length > 0 && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-open-branches onClick={() => { act(c => collectAll(c, Date.now()), 'coin'); setFiled(true); onClose(); requestTab('company'); requestBranchOffices(); }}>Collect &amp; open Branch Offices</button>}
         </Sheet>
-        <button type="button" className="v8-away-x" aria-label="Close" onClick={onClose}>✕</button>
-      </div>
-    </div>
-  </div>;
+  </Drawer></OverlayTurn.Provider>;
 }
 
 // ---------- WP-11 goals strip ----------
@@ -281,9 +252,9 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   const go = (link: GoalLink) => {
     play('tap');
     if ('collect' in link) {
-      act(c => collectAll(c, Date.now()), 'coin'); buzz(20); play('coin_shower'); // v1 juice R-008: Collect all rains coins
-      flyChits(strip.current?.querySelector('[data-goal="collect"]') ?? null);
-      setTick(Date.now());
+      const all = awaySummary(company, Date.now());
+      flyChits(strip.current?.querySelector('[data-goal="collect"]') ?? null, () => { act(c => collectAll(c, Date.now())); setTick(Date.now()); }, all.gold, all.souls); // Package D §6
+      buzz(20);
     } else if ('briefing' in link) setBriefing(true);
     else if ('tab' in link) requestTab(link.tab);
     else onHome(link);

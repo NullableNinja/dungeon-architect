@@ -29,7 +29,7 @@ import { EPIC_PITY, FIELD, FOE_POOLS, PACE, SETS, SET_IDS, TIER_DAYS, VISIT, VIS
 import { ELITE_QUOTES, GOSSIP, LINES, LORD_QUOTES, cardName, fill, setName, setTierText, type MysteryId } from './siteVisitText';
 import type { Passive } from './siteVisitData';
 import {
-  ACTING, AMBUSH_ELITES, CHAPTERS, NEMESIS_TEXT, RULE_IDS, STAR_INTEL, budget, nemesisDue, rivalOf, starCount, starMask, starsEarned, type EliteSpec, type RuleId,
+  ACTING, AMBUSH_ELITES, CHAPTERS, NEMESIS_TEXT, RULE_IDS, STAR_INTEL, budget, eliteSpecOf, nemesisDue, rivalOf, starCount, starMask, starsEarned, type EliteSpec, type RuleId,
 } from './siteVisitRivals';
 import type { StatusId } from './types';
 import {
@@ -359,7 +359,7 @@ export function fightResult(v: Pick<SiteVisitState, 'seed' | 'agent' | 'seniorit
   const { me, mods } = agentCombatant({ agent: v.agent, seniority: v.seniority, level: fight.hero.level, owned: fight.hero.owned, revive: fight.hero.revive, ...(fight.hero.buffs ? { buffs: fight.hero.buffs } : {}), rules: fight.hero.rules ?? 1 },
     fight.hero.hp, fight.rule, phase, fight.hero.statuses, ot, fightCtx(fight.foes, day));
   // v2 P8 (docs/58 §5.5): the Chaperone fights behind the agent, a second crew Combatant (risk 3: the sim includes it).
-  const crew = fight.hero.chap ? [me, chaperoneCombatant(fight.hero.chap, me)] : [me];
+  const crew = fight.hero.chap ? [me, chaperoneCombatant(fight.hero.chap, me, fight.hero.rules ?? 1)] : [me];
   // A sudden-death round keeps the engine's own Overtime from its first action (it began at action 60 of the first round).
   const res = simulateBattle({ crew, enemies: fight.foes.map(foeCombatant), seed: `${v.seed}:d${day}${phase > 1 ? `:p${phase}` : ''}${ot ? `:o${ot}` : ''}`, mods: ot ? { ...mods, overtimeFrom: 0 } : mods });
   battleCache.set(fight, res);
@@ -367,15 +367,17 @@ export function fightResult(v: Pick<SiteVisitState, 'seed' | 'agent' | 'seniorit
 }
 /**
  * The Chaperone as a Combatant (docs/58 §5.5): taunt off, never the front, so no foe aims at it first; HP and defence
- * so high it cannot be the one to fall; attack and magic 1, so its own swings and the run skills every crew member
- * fires (the engine's rule) do no real damage. Its species skill is its special (CHAP_SKILLS, stat-free), every 3rd of
- * its actions; it acts at FIELD.chapSpeed of the agent's speed, a little faster each level (Unpaid Intern ×2).
+ * so high it cannot be the one to fall; attack and magic 1, so its own swings do no real damage. Its species skill is
+ * its special (CHAP_SKILLS, stat-free), every 3rd of its actions; it acts at FIELD.chapSpeed of the agent's speed, a
+ * little faster each level (Unpaid Intern ×2). Under rules 3 (CA rest) it fires none of the build's run skills: before,
+ * the engine fired them for every crew member, so the Chaperone echoed them at power 1 and repeated their control
+ * effects (the P8 finding, doc 58 risk 3). Fights saved under rules 1–2 keep the echo, so they replay.
  */
-export function chaperoneCombatant(ch: NonNullable<HeroSnap['chap']>, me: Combatant): Combatant {
+export function chaperoneCombatant(ch: NonNullable<HeroSnap['chap']>, me: Combatant, rules = BUILD_RULES): Combatant {
   const spec = MONSTERS[ch.type];
   const spd = me.stats.spd * FIELD.chapSpeed * (1 + FIELD.chapSpeedPerLevel * (ch.level - 1)) * (ch.mult ?? 1);
   return { id: 'k', side: 'crew', name: 'Chaperone', kind: ch.type, slot: 1, role: spec.role, attack: spec.attack, special: chapSpecial(ch.skill),
-    stats: { hp: 1e9, atk: 1, def: 1e9, mag: 1, res: 1e9, spd, crit: 0, critdmg: 0, dodge: 0 }, hp: 1e9 };
+    stats: { hp: 1e9, atk: 1, def: 1e9, mag: 1, res: 1e9, spd, crit: 0, critdmg: 0, dodge: 0 }, hp: 1e9, ...(rules >= 3 ? { noSkills: true } : {}) };
 }
 /** Today's fight, for the screen to play (null when today had none). A CEO's phases follow in `dayBattles`. */
 export const dayBattle = (v: SiteVisitState): BattleResult | null => (v.last?.fight ? fightResult(v, v.last.day, v.last.fight) : null);
@@ -701,7 +703,12 @@ function runKind(c: CompanyState, v: SiteVisitState, kind: DayKind, log: DayLog,
       const pre = kind === 'enemy' ? null : introLine(c, v, log);
       note(v, pre ?? fill(LINES.enemy[Math.floor(createRng(v.seed, `sv-line:${v.day}`).nextFloat() * LINES.enemy.length)]!, h, name));
       if (log.phases?.length) note(v, phaseLine(v, 2), true);
-      if (!won) { note(v, LINES.ko(h), true); v.ended = { home: true, day: v.day - 1 }; v.stage = 'over'; return put(c, v); }
+      if (!won) {
+        // The CEO's own word when it sends the agent home (copy), before the knockout line.
+        const said = kind === 'boss' && lead.role === 'lord' && !lead.lord ? visitRival(v).ceo.lines?.victory : undefined;
+        if (said) note(v, `${lead.name ?? visitRival(v).ceo.name}: "${said}"`, true);
+        note(v, LINES.ko(h), true); v.ended = { home: true, day: v.day - 1 }; v.stage = 'over'; return put(c, v);
+      }
       if (kind === 'boss') note(v, `${visitRival(v).ceo.name}: "${visitRival(v).ceo.exit}"`, true);
       if (log.charged) note(v, `The boardroom service charge: ${log.charged} petty cash.`, true);
       note(v, `Victory. ${fill(LINES.win[v.day % LINES.win.length]!, h, name.charAt(0).toUpperCase() + name.slice(1))}`, true);
@@ -788,7 +795,7 @@ export function chooseEvent(c: CompanyState, i: number, pick = 0): CompanyState 
   // A counter (Procurement) takes several choices until you walk past.
   if (e.multi && !ch.walk) {
     v.event = { ...v.event!, taken: [...(v.event!.taken ?? []), i] };
-    if (v.picks.length) { v.stage = 'pick'; v.offer = drawOffer(v); }
+    if (v.picks.length && dealHand(v)) v.stage = 'pick'; // VQ-01
     return put(c, v);
   }
   delete v.event;
@@ -950,8 +957,18 @@ export function introLine(c: Pick<CompanyState, 'seed'>, v: SiteVisitState, log:
   if (lead.lord) return `The Lord of ${visitRival(v).name}: "${LORD_QUOTES[(v.day / VISIT.bossDay - 1) % LORD_QUOTES.length] ?? LORD_QUOTES[0]}"`;
   if (lead.role === 'lord') { const ceo = visitRival(v).ceo; return `${lead.name ?? ceo.name}, ${v.day > VISIT.bossDay ? ACTING.title : ceo.title} of ${visitRival(v).name}: "${v.day > VISIT.bossDay ? ACTING.quote : ceo.quote}"`; }
   if (lead.cls) return `${nemesisIdentity(c.seed).name} take day ${v.day}: "${NEMESIS_TEXT.quote}"`;
-  return `${lead.name ?? 'An elite'}${lead.trait ? ` (${lead.trait})` : ''}: "${ELITE_QUOTES[v.day % ELITE_QUOTES.length]}"`;
+  return `${lead.name ?? 'An elite'}${lead.trait ? ` (${lead.trait})` : ''}: "${eliteIntro(v, lead)}"`;
 }
+/** An elite's arrival line: its own (copy), else the mode's shared elite lines by day. */
+export const eliteIntro = (v: Pick<SiteVisitState, 'chapter' | 'day'>, foe: FoeSpec): string => eliteSpecOf(v.chapter, foe)?.intro ?? ELITE_QUOTES[v.day % ELITE_QUOTES.length]!;
+/**
+ * A CEO's line at its phase card (copy): the day-30 CEO's phase 2, or the Overtime Acting CEO's (the copy's phase 3,
+ * since the runtime CEO fights in two phases and the Acting CEO is its second fight). Undefined when the copy has none.
+ */
+export const ceoPhaseQuote = (v: Pick<SiteVisitState, 'chapter' | 'day'>): string | undefined => {
+  const lines = rivalOf(v.chapter).ceo.lines;
+  return v.day > VISIT.bossDay ? lines?.phase3 : lines?.phase2;
+};
 /** The CEO's phase card line: "Phase 2: Redundancy Round. Mortimer Coalbrook hits very hard." */
 export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'>, phase: 1 | 2): string {
   const ceo = rivalOf(v.chapter).ceo;
@@ -960,9 +977,21 @@ export function phaseLine(v: Pick<SiteVisitState, 'chapter' | 'day'>, phase: 1 |
 }
 
 /** After an event: the next pick owed, else the day is done. */
+/**
+ * v0.22 QA VQ-01 (change 20261225-claude-qa-vera-001): deal the next hand; when nothing can be offered (an Exclusivity
+ * Deal with every active slot maxed) the picks owed lapse instead of leaving the visit at an empty hand for good.
+ */
+function dealHand(v: SiteVisitState): boolean {
+  const hand = drawOffer(v);
+  if (hand.length) { v.offer = hand; return true; }
+  if (v.picks.length) note(v, 'Nothing left to file today: the pick lapses.', true);
+  v.picks = [];
+  delete v.offer;
+  return false;
+}
 function settle(v: SiteVisitState): SiteVisitState {
   if (v.ended) { v.stage = 'over'; return v; }
-  if (v.picks.length) { v.stage = 'pick'; v.offer = drawOffer(v); return v; }
+  if (v.picks.length && dealHand(v)) { v.stage = 'pick'; return v; }
   delete v.offer; delete v.event;
   v.stage = 'dusk';
   // The day is survived: its pay (unless an event spent it), and a Red Tape token every 10 days.
@@ -1038,8 +1067,8 @@ export function shredOffer(c: CompanyState, index: number): CompanyState {
   const id = v.offer?.[index] ?? fail('That card is not on offer.');
   v.shreds! -= 1;
   v.shredded = [...(v.shredded ?? []), id];
-  v.offer = drawOffer(v);
   note(v, `Shredded ${cardName(id)}. It will not come up again this visit.`, true);
+  if (!dealHand(v)) { if (v.event) { v.stage = 'event'; return put(c, v); } return put(c, settle(v)); } // VQ-01
   return put(c, v);
 }
 /** "Revise and resubmit": a fresh hand (two a visit; never sold). */
@@ -1047,8 +1076,8 @@ export function rerollOffer(c: CompanyState): CompanyState {
   const v = clone(visitOf(c, 'pick'));
   if (v.rerolls < 1) fail('No rerolls left this visit.');
   v.rerolls -= 1;
-  v.offer = drawOffer(v);
   note(v, 'Revise and resubmit: three new cards.', true);
+  if (!dealHand(v)) { if (v.event) { v.stage = 'event'; return put(c, v); } return put(c, settle(v)); } // VQ-01
   return put(c, v);
 }
 

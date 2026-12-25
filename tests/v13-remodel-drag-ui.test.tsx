@@ -193,10 +193,10 @@ describe('the shell overlay queue (v0.14)', () => {
     click(button(/^Discard$/));
     expect(document.querySelector('[data-remodel-discard]')).toBeNull(); // queued behind the takeover
     reactAct(() => { overlays.release('someone-else'); });
-    expect(overlays.isShown('remodel-discard')).toBe(true);
+    expect(overlays.isShown('popup:remodel-discard')).toBe(true);
     expect(document.querySelector('[data-remodel-discard]')).toBeTruthy();
     click(button(/^Keep editing$/));
-    expect(overlays.isShown('remodel-discard')).toBe(false);
+    expect(overlays.isShown('popup:remodel-discard')).toBe(false);
   });
 });
 

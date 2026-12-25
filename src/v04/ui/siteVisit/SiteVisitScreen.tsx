@@ -10,13 +10,13 @@ import type { CompanyState } from '../../engine/company';
 import {
   VISIT, agentStats, applicants, chooseEvent, chooseOffer, clockOut, currentEvent, dayBattles, dayFights, deptAt, deptBonus, faceKind, fileReport, fixedKind,
   bossRead, openDoor, previewKind, raidEquivalent, setPins, setPreset, shredOffer, startAgentVisit, todayFixed, type FightRead,
-  maxHpOf, nextDay, nextWall, nudgeOptions, phaseLine, reportOf, rerollOffer, resolveDay, rollDay, startBlock, startVisit, xpNeed,
-  type DayKind, type SiteVisitState,
+  ceoPhaseQuote, eliteIntro, maxHpOf, nextDay, nextWall, nudgeOptions, phaseLine, reportOf, rerollOffer, resolveDay, rollDay, startBlock, startVisit, xpNeed,
+  type DayKind, type FoeSpec, type SiteVisitState,
 } from '../../engine/siteVisit';
 import { PACE, visitCard } from '../../engine/siteVisitData';
-import { ACTING, AMBUSH_ELITES, NEMESIS_TEXT, rivalOf } from '../../engine/siteVisitRivals';
+import { ACTING, NEMESIS_TEXT, eliteSpecOf, rivalOf } from '../../engine/siteVisitRivals';
 import { nemesisIdentity } from '../../engine/nemesis';
-import { DEPT_NAME, ELITE_QUOTES, KIND_NAME, KIND_SHORT, LORD_QUOTES, cardName } from '../../engine/siteVisitText';
+import { DEPT_NAME, KIND_NAME, KIND_SHORT, LORD_QUOTES, cardName } from '../../engine/siteVisitText';
 import { abbreviate } from '../../engine/format';
 import { themeText } from '../../engine/content05';
 import { uiKitUrl } from '../art';
@@ -32,6 +32,7 @@ import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { CeoDoorSheet, DoorSheet, EventChoiceSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, Sheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
 import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, signStyle, tapeUrl } from './visitArt';
+import { doorwaysIn } from './doorways';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
 import { AgentsSheet, type FieldActions } from './FieldAgents';
@@ -143,13 +144,18 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
       else if (phase === 'landed') { if (v.face === undefined) resolve(0); else if (auto || (v.redTape < 1 && v.face2 === undefined && !v.opinions)) after(s(PACE.landMs), () => resolve(0)); }
       else setPhase('landed');
     } else if (phase === 'intro') after(readMs(today.filter(x => !/^Victory|^Phase/.test(x)).at(-1) ?? '', speed, s(PACE.introMs)), () => setPhase('play'));
-    else if (phase === 'phase') after(readMs(phaseLine(v, 2), speed, s(PACE.introMs)), () => { setFightIdx(i => i + 1); setPhase('play'); });
+    else if (phase === 'phase') after(readMs(`${ceoPhaseQuote(v) ?? ''} ${phaseLine(v, 2)}`, speed, s(PACE.introMs)), () => { setFightIdx(i => i + 1); setPhase('play'); });
     else if (phase === 'secret') after(readMs(today.at(-1) ?? '', speed, s(PACE.eventMs)), () => setPhase(nextFor(v.last?.kind)));
     else if (phase === 'prize' || phase === 'ceodoor') { /* their sheets play out and move on */ }
     else if (phase === 'play') {
       if (v.last && !v.last.fight && v.last.kind !== 'rest') after(readMs(today.at(-1) ?? '', speed, s(PACE.eventMs)), () => setPhase(v.stage === 'over' ? 'after' : 'sheet'));
       else if (!v.last) setPhase('sheet');
-    } else if (phase === 'after') after(s(PACE.bannerMs) + 300, () => setPhase('sheet'));
+    } else if (phase === 'after') {
+      // Sent home by the CEO: its last word (under the banner and in the notes) stays up long enough to read.
+      const lead = v.last?.fight?.foes[0];
+      const said = v.stage === 'over' && v.ended?.home && v.last?.kind === 'boss' && lead?.role === 'lord' && !lead.lord ? rivalOf(v.chapter).ceo.lines?.victory : undefined;
+      after(Math.max(s(PACE.bannerMs) + 300, said ? readMs(said, speed, s(PACE.introMs)) : 0), () => setPhase('sheet'));
+    }
     else if (phase === 'sheet') {
       // An event's fight (a parcel that bites, a door marked Authorised) plays once its choice is made.
       if (fk && !played.current.has(fk) && v.last?.event) { played.current.add(fk); setFightIdx(0); setHeroHp(null); setPhase('play'); return; }
@@ -204,7 +210,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const dept = deptAt(company, Date.now());
   const report = v?.stage === 'over' ? reportOf(company, Date.now()) : null;
   const t = { ['--sv-t' as string]: String(1 / speed) } as CSSProperties;
-  const offset = v ? Math.max(0, (v.stage === 'morning' && phase !== 'walk' ? v.day - 1 : v.day) - 1) * DAY_W : 0;
+  const offset = v ? Math.max(0, (v.stage === 'morning' && phase !== 'walk' && phase !== 'ceodoor' ? v.day - 1 : v.day) - 1) * DAY_W : 0;
   const lined = linedUrl();
   const ghost = v ? dept?.best[String(v.chapter)] ?? 0 : 0;
   const dossier = v && hasNode(dept, 'an_3') ? foeDossier(v) : null;
@@ -268,7 +274,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         {hudV ? <StatStrip v={hudV} /> : <div className="sv-stats" aria-hidden="true" />}
       </header>
       <section className="sv-scene" ref={scene} aria-label={`The rival's premises: ${rival.name}, day ${v.day}`} data-secret={phase === 'secret' || undefined}>
-        <World offset={offset} chapter={v.chapter} walking={phase === 'walk'} speed={speed} />
+        <World offset={offset} v={v} walking={phase === 'walk'} speed={speed} doors={!playing} />
         <div className="sv-floorshade" />
         {!(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
           <div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={v.agent.look} cls={v.agent.cls} /></div>
@@ -363,11 +369,17 @@ function resolvedKind(v: SiteVisitState, nudge: -1 | 0 | 1, second = false): Day
 }
 
 // ---------------------------------------------------------------- pieces
-function World({ offset, chapter, walking, speed }: { offset: number; chapter: number; walking: boolean; speed: number }) {
+function World({ offset, v, walking, speed, doors }: { offset: number; v: SiteVisitState; walking: boolean; speed: number; doors: boolean }) {
+  const chapter = v.chapter;
   const first = Math.max(0, Math.floor(offset / ROOM_W) - 1);
   const rooms = Array.from({ length: 4 }, (_, k) => first + k);
   return <div className="sv-world" aria-hidden="true" style={{ transform: `translateX(${-offset}px)`, transition: walking ? `transform ${Math.round(PACE.walkMs / speed)}ms ease-in-out` : 'none' }}>
     {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}><span className="sv-sign" style={r.plate ? signStyle(r.plate) as CSSProperties : undefined}>{r.sign.toUpperCase()}</span></div>; })}
+    {/* The doorway layer (docs/58 AV-1b, doorways.ts): event rooms, the Bullseye's secret door and the CEO's door. Off during a fight. */}
+    {doors && doorwaysIn(v, first * ROOM_W, (first + 4) * ROOM_W).map(d => <div key={d.day} className="sv-door" data-doorway={d.kind} data-day={d.day} data-art={d.art ?? 'stand-in'} style={{ left: d.x }}>
+      {d.url ? <img src={d.url} alt="" draggable={false} /> : <span className="sv-door-arch" />}
+      {d.kind === 'ceo' ? <span className="sv-door-plate">CORNER OFFICE</span> : d.kind === 'event' ? <span className="sv-door-plate"><DayIcon kind={v.kinds[d.day - 1] ?? fixedKind(d.day)} /></span> : null}
+    </div>)}
   </div>;
 }
 
@@ -469,12 +481,12 @@ function IntroCard({ v, seed, read, onSkip }: { v: SiteVisitState; seed: string;
   const acting = ceo && v.day > VISIT.bossDay;
   const portrait = lord ? directorPortraitUrl(lord) : undefined;
   const quote = lord ? LORD_QUOTES[(v.day / VISIT.bossDay - 1) % LORD_QUOTES.length] ?? LORD_QUOTES[0]
-    : ceo ? (acting ? ACTING.quote : r.ceo.quote) : foe.cls ? NEMESIS_TEXT.quote : ELITE_QUOTES[v.day % ELITE_QUOTES.length];
+    : ceo ? (acting ? ACTING.quote : r.ceo.quote) : foe.cls ? NEMESIS_TEXT.quote : eliteIntro(v, foe);
   const kicker = lord ? `THE LORD · ${r.name.toUpperCase()}` : ceo ? `${acting ? ACTING.title.toUpperCase() : 'THE CEO'} · ${r.name.toUpperCase()}`
     : foe.cls ? `${NEMESIS_TEXT.kicker} · DAY ${v.day}` : kind === 'ambush' ? 'ELITE AMBUSH' : `ELITE · ${r.name.toUpperCase()}`;
   const name = foe.cls ? nemesisIdentity(seed).name : foeName(foe);
   const trait = ceo ? `${phaseLine(v, 1)} Rule: ${r.ceo.rule.name}, ${r.ceo.rule.text.charAt(0).toLowerCase()}${r.ceo.rule.text.slice(1)}`
-    : foe.cls ? `Trait: ${NEMESIS_TEXT.traitText}.` : foe.trait ? `Trait: ${foe.trait}, ${traitText(v, foe.trait)}.` : '';
+    : foe.cls ? `Trait: ${NEMESIS_TEXT.traitText}.` : foe.trait ? `Trait: ${foe.trait}, ${traitText(v, foe)}.` : '';
   const tape = tapeUrl();
   return <button type="button" className="sv-intro" data-intro={lord || ceo ? 'lord' : foe.cls ? 'nemesis' : 'elite'} data-ceo={ceo || undefined} onClick={onSkip} aria-label={`${kicker}: ${name}. "${quote}" ${trait} Tap to start the fight.`}>
     <span className="sv-card">
@@ -487,20 +499,20 @@ function IntroCard({ v, seed, read, onSkip }: { v: SiteVisitState; seed: string;
     </span>
   </button>;
 }
-/** An elite's trait in words (the rival's data, or a roaming ambush's). */
-function traitText(v: SiteVisitState, trait: string): string {
-  const r = rivalOf(v.chapter);
-  return r.elites.find(e => e.trait === trait)?.traitText ?? AMBUSH_TRAITS[trait] ?? 'watch it closely';
+/** An elite's trait in words (the rival's data, or a roaming ambush's; an old save's trait name still finds its elite). */
+function traitText(v: SiteVisitState, foe: FoeSpec): string {
+  return eliteSpecOf(v.chapter, foe)?.traitText ?? 'watch it closely';
 }
-const AMBUSH_TRAITS: Record<string, string> = Object.fromEntries(AMBUSH_ELITES.map(e => [e.trait, e.traitText]));
 /** The CEO's phase card between two chained fights (docs/58 §8.3): the new special in one line. */
 function PhaseCard({ v, phase, onSkip }: { v: SiteVisitState; phase: 2; onSkip: () => void }) {
   const r = rivalOf(v.chapter);
   const line = phaseLine(v, phase);
-  return <button type="button" className="sv-intro sv-phasecard" data-phase-card={phase} onClick={onSkip} aria-label={`${line} Tap to go on.`}>
+  const quote = ceoPhaseQuote(v);
+  return <button type="button" className="sv-intro sv-phasecard" data-phase-card={phase} onClick={onSkip} aria-label={`${line}${quote ? ` "${quote}"` : ''} Tap to go on.`}>
     <span className="sv-card">
       <span className="sv-portrait" aria-hidden="true"><span style={{ display: 'block', transform: 'scaleX(-1)', width: '100%', height: '100%' }}><FoeSprite foe={(v.last!.phases!.find(f => f.phase === 2 && !f.ot) ?? v.last!.fight!).foes[0]!} index={0} /></span></span>
       <span><span className="sv-kicker">PHASE {phase} · {r.ceo.name.toUpperCase()}</span><h3>{(v.day > VISIT.bossDay ? r.ceo.phases[2 - phase] : r.ceo.phases[phase - 1])!.name}</h3>
+        {quote && <q data-phase-quote>{quote}</q>}
         <span className="sv-traitline">{line}</span>
         <small>Half the CEO&rsquo;s HP is gone. The rest is personal.</small></span>
     </span>
@@ -509,16 +521,21 @@ function PhaseCard({ v, phase, onSkip }: { v: SiteVisitState; phase: 2; onSkip: 
 
 function Banner({ v }: { v: SiteVisitState }) {
   const log = v.last;
-  let text = '', tone = 'win', sub = '';
+  let text = '', tone = 'win', sub = '', said = '';
   if (v.stage === 'over' && v.ended && !v.ended.home) { text = v.ended.partial ? 'PARTIAL REPORT' : 'CLOCKED OUT'; tone = 'gold'; sub = `After day ${v.ended.day}`; }
-  else if (v.stage === 'over' && v.ended?.home) { text = 'SENT HOME'; tone = 'lose'; sub = `Day ${v.day}`; }
+  else if (v.stage === 'over' && v.ended?.home) {
+    text = 'SENT HOME'; tone = 'lose'; sub = `Day ${v.day}`;
+    // Sent home by the CEO: its last word under the banner (the copy's victory line; the notes have it too).
+    const lead = log?.fight?.foes[0];
+    if (log?.kind === 'boss' && lead?.role === 'lord' && !lead.lord) said = rivalOf(v.chapter).ceo.lines?.victory ?? '';
+  }
   else if (log?.fight) {
     text = log.kind === 'boss' ? (log.fight.foes[0]?.lord ? 'LORD DOWN' : 'CEO DOWN') : log.kind === 'elite' || log.kind === 'ambush' ? (log.fight.foes[0]?.cls ? 'NEMESIS DOWN' : 'ELITE DOWN') : 'VICTORY';
     tone = log.kind === 'enemy' ? 'win' : 'gold';
     sub = log.levels ? `Level ${v.level}: pick a skill` : log.kind === 'boss' ? 'The Corner Office is yours to audit' : '';
   }
   if (!text) return null;
-  return <div className="sv-banner" data-tone={tone} data-banner={text} role="status"><span className="sv-ribbon">{text}{sub && <span className="sv-sub">{sub}</span>}</span></div>;
+  return <div className="sv-banner" data-tone={tone} data-banner={text} role="status"><span className="sv-ribbon">{text}{sub && <span className="sv-sub">{sub}</span>}{said && <span className="sv-sub" data-ceo-word>&ldquo;{said}&rdquo;</span>}</span></div>;
 }
 
 export { maxHpOf };

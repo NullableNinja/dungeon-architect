@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package D · 08 HQ as a grid · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="ds-room is-paper" id="hq" aria-labelledby="hq-h">
+            <h2 class="ds-sr" id="hq-h">HQ</h2>
+            <div class="hq-pad">
+              <button type="button" class="ds-card hq-career ds-press" id="career" aria-label="Career: Vice President, review 3 of 5. Open">
+                <span class="ds-ring" style="--v:.6;width:60px;height:60px"><img class="ds-art" src="../shared/ui/rank-rank_7.webp" alt="" style="width:44px;height:44px;filter:none"></span>
+                <span class="hq-career-mid"><span class="ds-cap-label">Rank 7 · Career</span><b class="ds-h2">Vice President</b><span class="hq-career-row"><span class="ds-pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="ds-caption">Review 3/5</span></span></span>
+                <span data-icon="next"></span>
+              </button>
+              <label class="hq-search"><span data-icon="search"></span><span class="ds-sr">Find anything</span><input type="search" id="q" placeholder="Find anything" autocomplete="off"></label>
+              <div class="hq-results" id="results" hidden></div>
+              <div class="hq-grid ds-stagger" id="grid"></div>
+            </div>
+          </section>
+        </div>
+  <img class="hq-before" id="before" src="../shared/before/hq-before.jpg" alt="Before: HQ in v0.11.0, a list of 16 rows" hidden>
+        <div class="ds-scrim" id="scrim" hidden></div>
+        <section class="ds-sheet ds-sheet--tall" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t">
+          <button type="button" class="ds-handle" data-hit="44" aria-label="Close"></button>
+          <div class="ds-ov-head"><h2 class="ds-h1" id="sh-t" tabindex="-1">Board Meeting</h2><button type="button" class="ds-info ds-press" aria-label="How Board Meetings work"><span>i</span></button><button type="button" class="ds-close ds-press" aria-label="Close" data-icon="close"></button></div>
+          <div class="ds-ov-body" id="sh-body"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>08 · HQ as a grid</h1>
+      <p>HQ becomes icon tiles with badge corners instead of a 16-row list (D-08, "HQ is WAY overwhelming"). The Career card on top is Package C's
+        performance reviews. Dungeons, Crew and Hire leave because the bar and the Town already hold them; Settings, Handbook and Clock out move to the
+        menu; Everything A to Z becomes the search field. Locked departments stay visible with their unlock.</p>
+      <p><a href="../index.html">All Package D prototypes</a></p></section>
+    <section class="pf-card"><h2>Before and after</h2>
+      <div class="pf-opts" role="group" aria-label="Show"><button type="button" data-ba="after" aria-pressed="true">After (this grid)</button><button type="button" data-ba="before" aria-pressed="false">Before (v0.11.0)</button></div>
+      <table class="pf-table" style="margin-top:10px"><thead><tr><th></th><th>Before</th><th>After</th></tr></thead><tbody>
+        <tr><td>Words above the fold</td><td>99 (D1 §2.3, 20 h)</td><td id="m-w">-</td></tr>
+        <tr><td>Text cover</td><td>22.5%</td><td id="m-c">-</td></tr>
+        <tr><td>Entries</td><td>16 rows, 1,565 px tall</td><td>1 card + 9 tiles, no scroll</td></tr>
+        <tr><td>Rows that repeat the bar</td><td>3 (Dungeons, Crew, Hire)</td><td>0</td></tr>
+        <tr><td>Taps to a red dot from Home</td><td>3 (HQ, scroll, row)</td><td>2 (HQ, tile)</td></tr>
+      </tbody></table>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 10000, viewports: true, wordBudget: 60,
+  steps: [
+    [0, 'HQ opens: the Career card, then tiles stagger in (35 ms each, cap 8)', () => H.reset()],
+    [700, 'Badges pop once (pop 380 ms); no infinite pulse', () => H.popBadges()],
+    [1500, 'Tap Board Meeting (the red dot): the sheet rises at once; the seal glints at the touch', () => DS.tap(document.querySelector('[data-d="board"]'))],
+    [2100, 'The seal cracks (200), the flap opens (300), the letter slides out (300): no blank frame', null],
+    [4300, 'Sign the directive: stamp, the sheet falls, the badge clears', () => DS.tap(document.getElementById('sign'))],
+    [5400, 'Search replaces Everything A to Z: type "forg"', () => H.type('forg')],
+    [7100, 'Tap a result: it goes straight to the place (Blacksmith in the Town)', () => DS.tap(document.querySelector('#results .ds-row'))],
+    [8300, 'Tap a locked tile: nope, and the unlock says why', () => DS.tap(document.querySelector('[data-d="divisions"]'))],
+  ],
+  reset() { H.reset(); },
+};
+</script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="frame.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>

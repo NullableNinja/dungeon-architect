@@ -7,13 +7,11 @@
  * mustard-ink or plum-dk (all at least 4.5:1 on the page and card colours).
  */
 :root {
-  --v1-tape: var(--art-tape-masking, linear-gradient(rgb(233 221 190 / .9), rgb(222 206 168 / .9)));
   --v1-lined: var(--art-paper-lined, repeating-linear-gradient(transparent 0 25px, var(--v9-rule) 25px 26px)) 0 0 / 512px 512px repeat, var(--v9-page);
   --v1-kraft: var(--art-paper-kraft, none) 0 0 / 512px 512px repeat, var(--v9-kraft);
   --v1-seal-on: var(--art-seal-horn-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk)));
   --v1-seal-off: var(--art-seal-blank-plum, radial-gradient(circle at 38% 32%, #b48bc8, var(--v9-plum) 55%, var(--v9-plum-dk)));
 }
-.v1-kicker { display: block; font: 900 .8rem/1.1 var(--v9-body); letter-spacing: .16em; text-transform: uppercase; color: var(--v9-tomato-ink); }
 
 /* Sheet meta lines wrap (v08.css meant it; v06.css loads later and clipped "Deepest dungeon cleared: 1.." to an ellipsis). */
 .v6-sheet-meta dd { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
@@ -39,13 +37,6 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 /* =====================================================================================================================
    1. The promotion ceremony: a letter from the Board, pinned to the desk
    ================================================================================================================== */
-.v4-ceremony.v1-ceremony { place-content: safe center; place-items: center; overflow-y: auto; padding: 22px 14px calc(22px + env(safe-area-inset-bottom));
-  background: radial-gradient(ellipse 80% 35% at 50% 100%, rgb(255 120 30 / .42), transparent 70%), var(--art-basalt-desk, none) center / 512px 512px repeat, var(--v9-basalt-dk); color: var(--v9-ink); }
-.v1-letter { position: relative; display: grid; justify-items: center; gap: 10px; width: min(100%, 380px); padding: 28px 18px 18px; text-align: center; color: var(--v9-ink);
-  background: var(--v1-lined); border-radius: var(--v9-r-sm); box-shadow: var(--v9-lift-3), var(--v9-desk-lift); animation: v1-rise 520ms cubic-bezier(.2, .9, .3, 1.1) 80ms both; }
-.v1-letter::before { content: ''; position: absolute; top: -9px; left: 50%; width: 132px; height: 20px; margin-left: -66px; rotate: -2deg;
-  background: var(--art-tape-ember, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px)) center / contain no-repeat; }
-.v1-ceremony .v1-kicker { font-size: .84rem; letter-spacing: .2em; color: var(--v9-tomato-ink); }
 .v1-ceremony-seal { position: relative; display: grid; place-items: center; width: 200px; height: 138px; }
 .v1-ceremony-seal::before { content: ''; grid-area: 1 / 1; width: 136px; height: 136px; background: var(--art-seal-blank-ember, radial-gradient(circle at 38% 32%, var(--v9-wax-hi), var(--v9-wax) 55%, var(--v9-wax-dk))) center / contain no-repeat;
   filter: drop-shadow(0 3px 3px rgb(60 20 0 / .35)); animation: v1-seal 420ms cubic-bezier(.3, 1.5, .5, 1) 360ms both; }
@@ -53,8 +44,6 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .v1-ceremony-seal .v6-stamp { position: absolute; z-index: 2; right: -14px; bottom: -2px; rotate: -12deg; animation: v1-stamp 300ms cubic-bezier(.3, 1.6, .5, 1) 900ms both; }
 .v1-ceremony-seal .v6-stamp.v8-stamp-art { width: 112px; height: 56px; }
 .v1-ceremony-fx { position: absolute; z-index: 0; left: 50%; top: 50%; width: 260px; margin: -130px 0 0 -130px; pointer-events: none; }
-.v1-ceremony h2 { margin: 2px 0 0; font-family: var(--v9-brush); font-weight: 400; font-size: 2.5rem; line-height: 1; color: var(--v9-ink); text-shadow: none;
-  animation: v1-letter-in 700ms ease-out 700ms both; }
 .v1-ceremony .v1-ceremony-speech { max-width: 30ch; margin: 0; font-family: var(--v9-hand); font-size: 1.22rem; line-height: 1.3; color: var(--v9-ink); }
 .v1-ceremony .v4-unlock { width: 100%; margin: 2px 0; padding: 10px 12px; border-radius: 0; text-align: left; font: 400 1.14rem/1.25 var(--v9-hand); color: var(--v9-ink); background: var(--v9-note);
   box-shadow: 0 1px 0 rgb(0 0 0 / .08), 0 6px 10px -4px rgb(120 90 10 / .4); rotate: -.8deg; }
@@ -63,17 +52,12 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .v1-ceremony .v5-applause .v5-staffcam { min-width: 0; padding: 6px 8px; background: var(--v9-card); border-radius: var(--v9-r-xs); box-shadow: var(--v9-lift-1); text-align: left; }
 .v1-ceremony .v5-staff-copy small { font-family: var(--v9-body); font-size: .75rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--v9-tomato-ink); }
 .v1-ceremony .v5-staff-copy q { font-family: var(--v9-hand); font-size: 1rem; line-height: 1.2; color: var(--v9-ink); }
-.v1-ceremony .v4-primary { width: 100%; margin-top: 4px; }
-@keyframes v1-rise { 0% { opacity: 0; transform: translateY(60px) scale(.94) rotate(-2deg); } 100% { opacity: 1; transform: none; } }
 @keyframes v1-seal { 0% { opacity: 0; transform: scale(2.2) rotate(-20deg); } 100% { opacity: 1; transform: none; } }
 @keyframes v1-stamp { 0% { opacity: 0; transform: scale(1.8) rotate(-8deg); } 70% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: none; } }
-@keyframes v1-letter-in { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
 
 /* =====================================================================================================================
    2. Reward moments (contracts, mergers, chests, claims, collections): the paper card on the desk
    ================================================================================================================== */
-.rw-reveal { background: radial-gradient(ellipse 80% 35% at 50% 100%, rgb(255 120 30 / .4), transparent 70%), rgb(36 28 26 / .94); color: var(--v9-ink); }
-.rw-sheet { padding: 26px 16px 16px; color: var(--v9-ink); background: var(--v1-lined); border-radius: var(--v9-r-sm); box-shadow: var(--v9-lift-3), var(--v9-desk-lift); }
 .rw-sheet::before { content: ''; position: absolute; top: -9px; left: 50%; width: 128px; height: 20px; margin-left: -64px; rotate: 2deg; z-index: 6;
   background: var(--art-tape-mustard, repeating-linear-gradient(45deg, #f0c24c 0 6px, #e1ad2c 6px 12px)) center / contain no-repeat; }
 .rw-reveal[data-kind='contract'] .rw-sheet::before { background-image: var(--art-tape-ember, repeating-linear-gradient(45deg, #e2552b 0 6px, #cf4320 6px 12px)); }
@@ -82,7 +66,6 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .rw-title { font-family: var(--v9-brush); font-size: 2.1rem; line-height: 1.02; letter-spacing: .3px; text-transform: none; color: var(--v9-ink); text-shadow: none; }
 .rw-sub { font-size: .94rem; color: var(--v9-ink-2); }
 .rw-hint { font-size: .76rem; font-weight: 800; color: var(--v9-ink-2); }
-.rw-actions { width: 100%; }
 /* the rarity ribbon is a printed paper banner; the name is a rubber stamp in the rarity's ink */
 .rw-rarity-ribbon { color: var(--v9-ink); font-size: .8rem; box-shadow: none; }
 .rw-reveal:is([data-rarity='mythic'], [data-rarity='epic'], [data-rarity='rare']) .rw-rarity-ribbon { color: #fff; }
@@ -101,9 +84,8 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .rw-tally li { padding: 6px 2px; border-bottom: 2px dotted rgb(35 48 75 / .28); font-size: .95rem; }
 .rw-tally li span { color: var(--v9-ink-2); font-size: .8rem; }
 .rw-tally-num { font-family: var(--v9-hand); font-weight: 400; font-size: 1.45rem; color: var(--v9-teal-dk); }
-/* a claim's or a collection's verdict is a rubber stamp (CASE CLOSED, FILED, COLLECTED...) */
-.rw-stamp { color: var(--v9-teal-dk); border: 3px double currentColor; border-radius: 4px; font-family: var(--v9-body); font-weight: 900; font-size: 1.3rem; letter-spacing: .12em;
-  background: rgb(255 250 240 / .6); mix-blend-mode: multiply; opacity: 1; }
+/* a claim's or a collection's verdict is the inked rubber stamp (CASE CLOSED from doc 48, FILED, COLLECTED... from the ui-kit) */
+.rw-stamp { width: 176px; height: 88px; padding: 0; border: 0; color: var(--v9-teal-dk); font: 900 1.3rem/88px var(--v9-body); letter-spacing: .12em; text-align: center; mix-blend-mode: multiply; opacity: 1; }
 /* chest items: die-cut cream stickers in a rarity ring, dealt face down as manila cards; one item stays card-sized */
 .rw-cards { grid-template-columns: repeat(auto-fit, minmax(96px, 118px)); justify-content: center; }
 .rw-card { height: 140px; }
@@ -121,23 +103,23 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
    ================================================================================================================== */
 .v7-directors > .v4-section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin: 0; font-size: 1.15rem; color: var(--v9-ink-2); background: none; }
 .v7-directors > .v4-section-title small { font-family: var(--v9-hand); font-size: 1.15rem; color: var(--v9-ink); }
-.v1-seats { display: flex; justify-content: center; gap: 6px; padding: 10px 8px 12px; background: var(--v1-kraft); border-radius: var(--v9-r-sm); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .18), var(--v9-lift-1); }
-.v1-seats i { width: 40px; height: 40px; background: var(--v1-seal-on) center / contain no-repeat; filter: drop-shadow(0 2px 1px rgb(60 20 0 / .35)); }
-.v1-seats i:not([data-on]) { background: none; border: 2px dashed rgb(255 250 240 / .75); border-radius: 50%; filter: none; }
+.v1-seats { display: grid; justify-items: center; filter: drop-shadow(0 2px 2px rgb(60 30 10 / .3)); }
+.v1-seats i { flex: 0 1 auto; min-width: 0; background: var(--art-v1-seating-chart, linear-gradient(var(--v9-kraft), var(--v9-kraft))) var(--x) 0 / var(--bw) 100% no-repeat; }
+.v1-seats i[data-on] { background: var(--v1-seal-on) 50% 54% / 54% auto no-repeat, var(--art-v1-seating-chart, linear-gradient(var(--v9-kraft), var(--v9-kraft))) var(--x) 0 / var(--bw) 100% no-repeat; }
 .v7-directors .v7-intro { font-size: .9rem; line-height: 1.4; color: var(--v9-ink-2); }
 .v7-dir-card { gap: 10px; padding: 14px 14px 12px; }
 .v7-dir-head { align-items: flex-start; gap: 12px; }
 /* the portrait is a polaroid taped to the card */
 .v7-dir-card .v7-portrait { position: relative; width: 76px; padding: 5px 5px 14px; background: #fff; box-shadow: var(--v9-lift); rotate: -2.5deg; }
-.v7-dir-card .v7-portrait::after { content: ''; position: absolute; top: -8px; left: 50%; width: 52px; height: 14px; margin-left: -26px; rotate: 4deg; background: var(--v1-tape) center / contain no-repeat; }
+.v7-dir-card .v7-portrait::after { content: ''; position: absolute; top: -14px; left: 6px; width: 34px; height: 34px; background: var(--art-v1-clip-silver, none) center / contain no-repeat; }
 .v7-dir-card[data-locked='true'] .v7-portrait { rotate: 2deg; }
 .v7-dir-head h3 { font-family: var(--v9-brush); font-weight: 400; font-size: 1.45rem; line-height: 1.05; color: var(--v9-ink); }
 .v7-dir-head small { font-size: .86rem; color: var(--v9-ink-2); }
 .v7-dir-tags { gap: 6px 8px; margin-top: 6px; }
 .v7-dir-card .v7-tag { padding: 3px 8px; font-size: .75rem; font-weight: 900; letter-spacing: .06em; color: var(--v9-ink-2); background: var(--v9-tab); box-shadow: none; border-radius: var(--v9-r-xs); clip-path: none; }
-/* where a Lord sits is a rubber stamp: teal when seated, ember when not */
-.v7-dir-card .v7-tag:last-child { color: var(--v9-tomato-ink); background: rgb(255 250 240 / .6); box-shadow: inset 0 0 0 2px currentColor; rotate: -3deg; mix-blend-mode: multiply; }
-.v7-dir-card .v7-tag.hot { color: var(--v9-teal-dk); }
+/* where a Lord sits is the doc 48 rubber stamp (SEATED and the dungeon, or UNSEATED) */
+.v7-dir-card .v7-tag:last-child { display: inline-flex; align-items: center; gap: 2px; padding: 0; color: var(--v9-tomato-ink); background: none; }
+.v7-dir-card .v7-tag.hot { color: var(--v9-teal-dk); font-family: var(--v9-hand); font-size: 1rem; font-weight: 400; letter-spacing: 0; }
 /* stats as a ledger line: four columns, dotted rule under, hand-written figures */
 .v7-dir-card .v7-stats { gap: 0; padding: 2px 0 4px; border-block: 2px dotted rgb(35 48 75 / .28); }
 .v7-dir-card .v7-stats div { padding: 4px 2px; background: none; box-shadow: none; border-radius: 0; }
@@ -192,14 +174,15 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .v7-audit > .g6-btn.v1-act { justify-self: start; }
 
 /* =====================================================================================================================
-   5. Divisions: index tabs on the company file (one per branch), the active one pulled up and stamped with a ribbon
+   5. Divisions: doc 48's printed index tabs on the company file (one per branch, its emblem at the left), the active one pulled up
    ================================================================================================================== */
 .v7b-switcher { gap: 4px; padding: 0 2px; background: none; box-shadow: none; align-items: end; border-bottom: 3px solid var(--v9-card-edge-dk); }
-.v7b-switcher .v7b-tab { --pm-clip: inset(0 round 10px 10px 0 0); --pm-btn: var(--v9-tab); --pm-e: transparent; --pm-ey: 0px; --pm-btn-line: inset 0 0 0 0 transparent;
-  min-height: 56px; padding: 8px 10px 6px; color: var(--v9-ink-2); translate: none; }
-.v7b-switcher .v7b-tab b { font-family: var(--v9-brush); font-weight: 400; font-size: 1.12rem; letter-spacing: .2px; line-height: 1.05; color: var(--v9-ink); }
+/* [data-division][role]: outranks the folded desk's compact padding (v1-polish), so the name clears the tab's emblem */
+.v7b-switcher .v7b-tab[data-division][role] { --pm-clip: none; --pm-btn: var(--tab-art, var(--v9-tab)); --pm-e: transparent; --pm-ey: 0px; --pm-btn-line: inset 0 0 0 0 transparent;
+  min-height: 56px; padding: 12px 4px 6px 21%; text-align: left; color: var(--v9-ink-2); translate: none; }
+.v7b-switcher .v7b-tab[data-division][role] b { font-family: var(--v9-brush); font-weight: 400; font-size: .9rem; letter-spacing: .2px; line-height: 1.05; color: var(--v9-ink); }
 .v7b-switcher .v7b-tab small { font-size: .76rem; font-weight: 800; color: var(--v9-ink-2); }
-.v7b-switcher .v7b-tab[aria-selected='true'] { --pm-btn: var(--v9-card); --pm-btn-line: inset 0 4px 0 var(--v9-tomato); min-height: 64px; color: var(--v9-ink); }
+.v7b-switcher .v7b-tab[aria-selected='true'] { min-height: 64px; color: var(--v9-ink); filter: drop-shadow(0 -2px 3px rgb(60 30 10 / .25)); }
 .v7b-switcher .v7b-tab[aria-selected='true'] b { color: var(--v9-ink); }
 .v7b-switcher .v7b-tab[aria-selected='true'] small { color: var(--v9-tomato-ink); }
 .v7b-switcher .v7b-tab:disabled { opacity: 1; }
@@ -215,7 +198,7 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .v6-sheet[data-kind='letter'] .v6-sheet-title::before { content: ''; flex: none; width: 38px; height: 38px; background: var(--art-crest, none) center / contain no-repeat; }
 .v8-boardroom { border-radius: 2px; padding: 6px 6px 22px; background: #fff; box-shadow: var(--v9-lift); rotate: -1deg; overflow: visible; }
 .v8-boardroom > img { inset: 6px 6px 22px; width: calc(100% - 12px); height: calc(100% - 28px); border-radius: 0; }
-.v8-boardroom::after { content: ''; position: absolute; z-index: 3; top: -9px; left: 50%; width: 110px; height: 18px; margin-left: -55px; rotate: -3deg; background: var(--v1-tape) center / contain no-repeat; }
+.v8-boardroom::after { content: ''; position: absolute; z-index: 3; top: -16px; left: 18px; width: 40px; height: 40px; background: var(--art-v1-clip-brass, none) center / contain no-repeat; }
 .v6-sheet[data-kind='letter'] .v6-label { margin: 6px 0 -2px; font-size: .76rem; color: var(--v9-ink-2); }
 .v6-sheet[data-kind='letter'] h4.v6-label + .v4-muted { position: relative; padding-left: 12px; font-size: .9rem; color: var(--v9-ink); }
 .v6-sheet[data-kind='letter'] h4.v6-label + .v4-muted::before { content: ''; position: absolute; left: 0; top: .2em; bottom: .2em; width: 4px; border-radius: 2px; background: var(--v9-tomato); }
@@ -224,9 +207,9 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
 .v6-sheet[data-kind='letter'] .g6-clear-confirm > :not(button) { grid-column: 1 / -1; }
 
 /* =====================================================================================================================
-   7. Case Files: index tabs in a strip that fades at its edge (more pages to the side), mugshot backdrops for the windows
+   7. Case Files: index tabs in a strip that fades at its edge (more pages to the side), doc 48's mugshot wall behind the windows
    ================================================================================================================== */
-.v7-binder { --v9-window-bg: linear-gradient(var(--v1-mug-line, rgb(35 48 75 / .14)) 1px, transparent 1px) 0 0 / 100% 12%, linear-gradient(#eef1f2, #dfe4e6); }
+.v7-binder { --v9-window-bg: var(--art-v1-mugshot-wall, linear-gradient(#eef1f2, #dfe4e6)) 0 0 / 160px 160px repeat, #e3e8ea; }
 .v7-binder .v7-tabs { gap: 6px; padding: 4px 24px 4px 0; scroll-snap-type: x proximity; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .v7-binder .v7-tabs button { scroll-snap-align: start; }
 .v7-binder .v7-tabs button { min-height: 44px; padding: 0 10px; font-size: .86rem; }
@@ -252,6 +235,6 @@ summary.g6-btn.v1-act::-webkit-details-marker { display: none; }
    Reduced motion: the finished state at once (no rise, seal press, stamp slam or confetti)
    ================================================================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .v1-ceremony .v4-confetti, .v1-ceremony-fx { display: none; }
-  .v1-letter, .v1-ceremony-seal::before, .v1-ceremony-seal .v4-rank-badge, .v1-ceremony-seal .v6-stamp, .v1-ceremony h2 { animation: none !important; }
+  .v1-ceremony-fx { display: none; }
+  .v1-ceremony-seal::before, .v1-ceremony-seal .v4-rank-badge, .v1-ceremony-seal .v6-stamp { animation: none !important; }
 }

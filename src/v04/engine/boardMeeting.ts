@@ -27,11 +27,11 @@ export interface Directive { id: DirectiveId; name: string; up: string; down: st
 export const DIRECTIVES: Readonly<Record<DirectiveId, Directive>> = {
   hostile_audit: { id: 'hostile_audit', name: 'Hostile Audit', up: 'Raid gold +60%', down: 'Heroes +15% HP', mods: { goldPct: 60, heroHpPct: 15 } },
   lean_quarter: { id: 'lean_quarter', name: 'Lean Quarter', up: 'Heroes −12% HP', down: 'Raid gold −35%', mods: { heroHpPct: -12, goldPct: -35 } },
-  training_seminar: { id: 'training_seminar', name: 'Mandatory Training', up: 'Staff XP +60%', down: 'Heroes +15% HP', mods: { xpPct: 60, heroHpPct: 15 } },
-  safety_inspection: { id: 'safety_inspection', name: 'Safety Inspection', up: 'Traps +40% damage', down: 'Raid gold −30%', mods: { trapPct: 40, goldPct: -30 } },
-  soul_audit: { id: 'soul_audit', name: 'Soul Audit', up: 'Souls +80%', down: 'Staff XP −40%', mods: { soulsPct: 80, xpPct: -40 } },
-  paperwork_amnesty: { id: 'paperwork_amnesty', name: 'Paperwork Amnesty', up: '+2 Red Tape tokens a raid', down: 'Heroes +5% HP', mods: { redTape: 2, heroHpPct: 5 } },
-  overtime: { id: 'overtime', name: 'Mandatory Overtime', up: 'Raid gold and staff XP +25%', down: 'Heroes +15% HP, +10% attack', mods: { goldPct: 25, xpPct: 25, heroHpPct: 15, heroAtkPct: 10 } },
+  training_seminar: { id: 'training_seminar', name: 'Field Training', up: 'Staff XP +60%', down: 'Heroes +15% HP', mods: { xpPct: 60, heroHpPct: 15 } },
+  safety_inspection: { id: 'safety_inspection', name: 'Trap Inspection', up: 'Traps +40% damage', down: 'Raid gold −30%', mods: { trapPct: 40, goldPct: -30 } },
+  soul_audit: { id: 'soul_audit', name: 'Soul Recount', up: 'Souls +80%', down: 'Staff XP −40%', mods: { soulsPct: 80, xpPct: -40 } },
+  paperwork_amnesty: { id: 'paperwork_amnesty', name: 'Red Tape Amnesty', up: '+2 Red Tape tokens a raid', down: 'Heroes +5% HP', mods: { redTape: 2, heroHpPct: 5 } },
+  overtime: { id: 'overtime', name: 'Overtime Order', up: 'Raid gold and staff XP +25%', down: 'Heroes +15% HP, +10% attack', mods: { goldPct: 25, xpPct: 25, heroHpPct: 15, heroAtkPct: 10 } },
 };
 export const directive = (id: DirectiveId): Directive => DIRECTIVES[id];
 

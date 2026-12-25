@@ -209,12 +209,16 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
     const offer = Array.isArray(raw.offer) ? raw.offer.filter((id): id is string => typeof id === 'string' && pool.has(id)) : [];
     if (!v.picks.length) v.picks = ['level'];
     v.offer = offer.length && new Set(offer).size === offer.length ? offer.slice(0, 3) : drawOffer(v);
+    // v0.22 QA VQ-01: nothing can be offered (an Exclusivity Deal with every active slot maxed): the picks lapse and the
+    // visit waits at the end of the day (its pay for the day is not added here), never at an empty hand.
+    if (!v.offer.length) { v.picks = []; delete v.offer; v.stage = 'dusk'; }
   }
   // Today's event (and a v1 counter or mystery): an unknown one falls back to the end of the day.
   const ev = legacy ? { id: legacy, taken: raw.stage === 'shop' && isObj(raw.shop) && Array.isArray(raw.shop.bought) ? [...new Set(raw.shop.bought.map(x => (x === 'espresso' ? 0 : x === 'course' ? 1 : -1)).filter(i => i >= 0))] : [] }
     : isObj(raw.event) && isEventId(raw.event.id) ? { id: raw.event.id, taken: Array.isArray(raw.event.taken) ? [...new Set(raw.event.taken.map(i => int(i, 0, 9, -1)).filter(i => i >= 0))] : [], discount: num(raw.event.discount, 0.1, 1), free: raw.event.free === true && !!v.supply } : undefined;
   if (ev && (stage === 'event' || stage === 'pick')) v.event = { id: ev.id, ...(ev.taken.length ? { taken: ev.taken } : {}), ...('discount' in ev && ev.discount !== null && ev.discount !== undefined && ev.discount !== 1 ? { discount: ev.discount } : {}), ...('free' in ev && ev.free ? { free: true } : {}) };
   if (stage === 'event' && !v.event) v.stage = 'dusk';
+  if (stage === 'pick' && v.stage === 'dusk' && v.event) v.stage = 'event'; // VQ-01: a lapsed pick bought at a counter goes back to it
   if (stage === 'door') { const k = isObj(raw.door) && KINDS.includes(raw.door.kind as DayKind) ? raw.door.kind as DayKind : undefined; if (k) v.door = { kind: k }; else v.stage = 'dusk'; }
   return v;
 }
@@ -272,6 +276,7 @@ export function repairSiteVisits(raw: unknown): SiteVisitDept | undefined {
       slots.add(slot);
       const ag: FieldAgent = { card: a.card, cls, name: a.name.slice(0, 60), look: a.look.slice(0, 80), personality: (PERSONALITY_IDS as readonly unknown[]).includes(a.personality) ? a.personality as PersonalityId : 'METHODICAL' };
       const pts = int(a.points, 0, 99); if (pts) ag.points = pts;
+      if (Array.isArray(a.copies)) { const cp = [...new Set(a.copies.filter((k): k is string => typeof k === 'string' && k.length <= 80 && k !== a.card))].slice(0, 64); if (cp.length) ag.copies = cp; } // VQ-02
       if (isObj(a.training)) {
         const t = a.training, tr: NonNullable<FieldAgent['training']> = {};
         if (typeof t.start === 'string' && visitCard(t.start) && !visitCard(t.start)!.hidden && !visitCard(t.start)!.cls) tr.start = t.start;

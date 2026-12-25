@@ -123,7 +123,7 @@ test('dialog focus is taken, trapped and returned (Settings), and the readable-t
   await sheet.getByRole('checkbox', { name: 'Readable text' }).check();
   await sheet.getByRole('radio', { name: 'Large' }).check();
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('.v10-dialog-title')).fontFamily)).toMatch(/^Nunito/);
-  expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))).toBe(18);
+  await expect.poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))).toBe(18);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dungeon-architect:v04:settings')))).toMatchObject({ font: 'readable', textSize: 'large' });
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();

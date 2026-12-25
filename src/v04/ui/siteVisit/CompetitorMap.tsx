@@ -81,6 +81,7 @@ export function DossierSheet({ dept, chapter, onChoose, onClose, terms = [], onT
     <div className="sv-kick"><span>Chapter {r.chapter} &middot; Site Visit dossier</span></div>
     <h2><LogoDot r={r} /> {r.name}</h2>
     <div className="sv-sheet-sub">{r.line}</div>
+    {r.dossier && <p className="sv-story" style={{ marginBottom: 10 }} data-dossier-text>{r.dossier}</p>}
     <div className="sv-dossier">
       <div className="sv-dossier-pic" aria-hidden="true"><CeoFace r={r} /></div>
       <dl>

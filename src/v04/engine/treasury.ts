@@ -32,6 +32,11 @@ const GEM_PRICES: Record<Exclude<ChestId, 'supply'>, number> = { rare: 40, legen
 const fail = (message: string): never => { throw new Error(message); };
 const chestDef = (id: ChestId): ChestDef => CHESTS.find(x => x.id === id) ?? fail('Unknown chest.');
 /** The frontier: the newest dungeon opened. Chest prices and loot follow it. */
+/**
+ * Doc 57 Lords: Headquarters dungeon n's stored theme, for its loot pool (heroes.ts `lootTheme`). A division's track
+ * keeps the original cycle's pools, as its raids do (divisions.ts `divisionParty`).
+ */
+const storedTheme = (c: CompanyState, n: number) => (!c.division || c.division === 'hq' ? c.dungeons.find(d => d.n === n)?.theme : undefined);
 export const chestFrontier = (c: CompanyState) => c.dungeons.reduce((n, d) => Math.max(n, d.n), 1);
 /** Item level of chest gear: the same as hero drops on the frontier's first raid. */
 export const chestItemLevel = (c: CompanyState) => Math.max(1, Math.round(heroLevel(chestFrontier(c), 1) / 2));
@@ -69,7 +74,7 @@ export function openChest(c: CompanyState, id: ChestId, opts: { free?: boolean }
   if (chest.currency === 'gems' && (c.gems ?? 0) < price) fail(`Not enough gems (${price} needed).`);
   const opened = c.chestsOpened ?? 0, pity = c.chestPity ?? 0;
   const rng = createRng(c.seed, `v06-chest:${opened}`);
-  const pool = dropPool(chestFrontier(c));
+  const pool = dropPool(chestFrontier(c), storedTheme(c, chestFrontier(c))); // doc 57 Lords: the frontier's own loot
   const level = chestItemLevel(c);
   const draws = Array.from({ length: chest.items }, () => ({ defId: drawItem(rng, pool), rarity: drawRarity(rng, chest.boost) }));
   // Guarantees replace the last item's rarity with one drawn from the guaranteed tiers only.
@@ -100,7 +105,7 @@ export function grantManagerGear(c: CompanyState, n: number, count: number, salt
   count = Number.isFinite(count) ? Math.min(MANAGER_GEAR_CLAIM_CAP, Math.floor(count)) : 0;
   if (count <= 0) return c;
   const rng = createRng(c.seed, `v061-mgr:${n}:${salt}`);
-  const pool = dropPool(n);
+  const pool = dropPool(n, storedTheme(c, n)); // doc 57 Lords: the dungeon's own loot
   const level = Math.max(1, Math.round(heroLevel(n, 1) / 2));
   let company = c;
   for (let k = 0; k < count; k++) {

@@ -26,57 +26,25 @@
 .v8-goal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hot, #ff3d8b); box-shadow: 1px 1px 0 #a0124f; }
 
 /* ---------- WP-05 haul sheet: a cream statement popped up at z4 over a dimmed desk ---------- */
-.v8-away-scrim {
-  position: fixed; inset: 0; z-index: 64; display: grid; place-items: center; padding: 16px;
-  background: radial-gradient(120% 90% at 50% 40%, rgb(11 6 7 / .6), rgb(11 6 7 / .86)); animation: v8-fade 160ms var(--v8-ease-out) both;
-}
 /* clip-path trap (art direction §4.2): the clipped sheet takes its elevation from a drop-shadow on this wrapper */
-.v8-away-lift {
-  width: min(360px, 100%); perspective: 700px;
-  filter: drop-shadow(2px 5px 0 var(--pm-edge-cream, #cdb79c)) drop-shadow(4px 8px 6px rgb(0 0 0 / .45)) drop-shadow(12px 24px 40px rgb(0 0 0 / .5));
-}
-.v8-away { position: relative; transform-origin: 50% 100%; animation: v8-rise 320ms var(--v8-spring) both; }
 .v8-away .v6-sheet { padding: 16px 16px 14px; }
 .v8-away .v6-sheet-title { font-size: 1.45rem; }
-.v8-away .v6-sheet-head { min-height: 44px; padding-right: 30px; }
 .v8-away-tally .v6-ledger { font-size: .95rem; }
 .v8-away-tally .v6-ledger th { display: flex; align-items: center; gap: 6px; }
 .v8-away-tally .v6-ledger th .v4-ui-icon, .v8-away-tally .v6-ledger th img, .v8-away-tally .v6-ledger th .g6-glyph { width: 20px; height: 20px; }
 .v8-away-tally .v6-ledger td { font-size: 1.05rem; }
-.v8-away-note { margin: 0; font-size: .75rem; }
-.v8-away-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .75rem; color: #6b4a52; }
-.v8-away-list li { display: flex; justify-content: space-between; gap: 8px; }
-.v8-away-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.v8-away-list li b { display: inline-flex; align-items: center; gap: 3px; color: #3a1a22; font-variant-numeric: tabular-nums; }
-.v8-away-list li b > * { width: 14px; height: 14px; }
-.v8-away-collect { width: 100%; min-height: 52px; margin-top: 4px; font-size: 1rem; }
-.v8-away-slot[hidden] { display: none; }
-.v8-away-x {
-  position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
-  border: 0; border-radius: 2px; background: transparent; color: #6b4a52; font-size: 1.1rem; cursor: pointer;
-}
-.v8-away-x:focus-visible { outline: 2px solid var(--crimson, #b3122e); }
 /* Stamp slam with a small paper spring (art direction §2.6), and a 2 px nudge of the sheet at contact */
 .v8-stamp-slam { display: inline-block; }
 .v8-stamp-slam .v6-stamp { animation: v8-slam 260ms var(--v8-spring) both; }
 .v8-away:has(.v8-stamp-slam) .v6-sheet { animation: v8-nudge 120ms 180ms var(--v8-ease-out) both; }
 
-/* Paper chits flying to the wallet (z5: in hand) */
-.v8-chit {
-  position: fixed; z-index: 80; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
-  background: var(--gold6, #e7b84c); box-shadow: 1px 2px 0 var(--pm-edge-gold, #8a5a1c), inset 1px 1px 0 #fff1c2;
-}
-.v8-chit.soul { background: #9b7bffcc; box-shadow: 1px 2px 0 var(--pm-edge-arcane, #5b3fc0), inset 1px 1px 0 rgb(255 255 255 / .4); }
-.v8-odo { font: inherit; font-variant-numeric: tabular-nums; }
-.v8-odo[data-rolling] { color: var(--gold6, #e7b84c); }
+/* Package D §6: the chits and the odometer moved to system/feel.css (system/collect.ts, system/Odometer.tsx). */
 
-@keyframes v8-fade { from { opacity: 0; } }
-@keyframes v8-rise { from { transform: rotateX(-90deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotateX(0); } }
 @keyframes v8-slam { 0% { transform: scale(1.6) rotate(-8deg); opacity: 0; } 70% { transform: scale(.94) rotate(-8deg); opacity: .9; } 100% { transform: scale(1) rotate(-8deg); opacity: .9; } }
 @keyframes v8-nudge { 50% { transform: translate(1px, 2px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .v8-away-scrim, .v8-away, .v8-stamp-slam .v6-stamp, .v8-away:has(.v8-stamp-slam) .v6-sheet { animation: none; }
+  .v8-stamp-slam .v6-stamp, .v8-away:has(.v8-stamp-slam) .v6-sheet { animation: none; }
   .v8-goal { transition: none; }
 }
 

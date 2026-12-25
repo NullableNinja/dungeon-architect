@@ -3,8 +3,8 @@
 // Home tour and the orientation), in the order they were shown. The only new data is an optional `visit:<id>` mark in
 // that same list, written when the player has been to a newly opened department. Presentation only.
 import type { CompanyState } from '../../engine/company';
-import { BASELINE_MARK, FEATURE_UNLOCKS, announceMark, featureUnlock, isUnlocked, previewOnly, type FeatureId } from '../../engine/unlocks';
-import { EXPLAINER_IDS, EXPLAINERS, type ExplainerId } from '../help/handbook';
+import { BASELINE_MARK, EXPLAIN_MARK, FEATURE_UNLOCKS, announceMark, featureUnlock, isUnlocked, previewOnly, type FeatureId } from '../../engine/unlocks';
+import { EXPLAINER_IDS, EXPLAINERS, type ExplainerId } from '../help/handbookCore';
 import { FIRST_HOME_MARK } from '../guide/Cues';
 import { departmentTour } from '../guide/tours';
 
@@ -21,6 +21,9 @@ const seenOf = (c: CompanyState): readonly string[] => (Array.isArray(c.seen) ? 
 /** Marks written before the rollout first looked at this save were filed silently (never shown), so they are not "seen". */
 const shownFrom = (seen: readonly string[]) => seen.indexOf(BASELINE_MARK) + 1;
 const MEMO_IDS = new Map(FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => [announceMark(f.id), f.id] as const));
+/** v1.0 B7: an explain-only memo filed before `EXPLAIN_MARK` (an older save's silent baseline) was never shown either. */
+const EXPLAIN_ONLY = new Set<string>(FEATURE_UNLOCKS.filter(f => f.explainOnly).map(f => f.id));
+const shownMemo = (seen: readonly string[], id: FeatureId, i: number) => i >= shownFrom(seen) && (!EXPLAIN_ONLY.has(id) || i > seen.indexOf(EXPLAIN_MARK));
 const EXPLAINER_SET = new Set<string>(EXPLAINER_IDS);
 
 /** Every memo, explainer and tour already shown, in the order shown (oldest first). */
@@ -31,7 +34,7 @@ export function archiveOf(c: CompanyState): ArchiveEntry[] {
   seen.forEach((mark, i) => {
     if (have.has(mark)) return;
     const memo = MEMO_IDS.get(mark);
-    if (memo && i >= from) {
+    if (memo && i >= from && shownMemo(seen, memo, i)) {
       const f = featureUnlock(memo);
       out.push({ kind: 'memo', key: mark, id: memo, title: f.name, line: f.line, tour: departmentTour(memo).length > 0 });
     } else if (EXPLAINER_SET.has(mark)) {
@@ -55,7 +58,7 @@ export function newDepartments(c: CompanyState, max = 3): FeatureId[] {
   const out: FeatureId[] = [];
   for (let i = seen.length - 1; i >= from && out.length < max; i--) {
     const id = MEMO_IDS.get(seen[i]!);
-    if (id && !visited.has(visitMark(id)) && isUnlocked(c, id) && !previewOnly(c, id) && !out.includes(id)) out.push(id);
+    if (id && shownMemo(seen, id, i) && !visited.has(visitMark(id)) && isUnlocked(c, id) && !previewOnly(c, id) && !out.includes(id)) out.push(id);
   }
   return out;
 }

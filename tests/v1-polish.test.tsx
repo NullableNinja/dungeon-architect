@@ -22,7 +22,7 @@ import { incidentCard, INCIDENT_ICON } from '../src/v04/ui/BattleControls';
 import { RARITY_LETTER } from '../src/v04/ui/GearScreen';
 import { AwaySheet } from '../src/v04/ui/AwayGoals';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
-import { HandbookDrawer } from '../src/v04/ui/help/Help';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
 import { FIRST_HOME_MARK } from '../src/v04/ui/guide/Cues';
 import { endTour, startTour } from '../src/v04/ui/guide/Spotlight';
 import { DEPARTMENT_TOURS, stepTour } from '../src/v04/ui/guide/tours';
@@ -177,53 +177,34 @@ describe('R-026 in the app: the next open shows the report once the app is calm'
     await settle(10);
   };
 
-  it('waits for the away sheet, then shows the last shift; Back to work files it', async () => {
+  it('Package C §7: the welcome-back sheet is the report: it shows the last shift and files it when it closes', async () => {
     const c = load('3h');
     const now = Date.now();
     const s = { ...startShift(c, now - 50 * MIN), lastSeen: now - 10 * MIN, hiddenAt: now - 10 * MIN };
     writeShiftStore(localStorage, { v: 1, current: { ...s, start: { ...s.start, won: s.start.won - 4, lost: s.start.lost - 1 } }, report: null });
     await mount(fixture('3h'));
-    expect(document.querySelector('[role="dialog"][aria-label="While you were away"]')).toBeTruthy();
-    expect(shiftCard()).toBeNull(); // never over the away sheet
-    await calm();
+    const away = document.querySelector('[role="dialog"][aria-label="While you were away"]')!;
+    expect(away).toBeTruthy();
+    expect(shiftCard()).toBeNull(); // never a second sheet
+    expect(away.querySelector('[data-headline="last-shift"]')?.textContent).toMatch(/^Last shift, \d+ min: 4 raids won, 1 lost/);
+    await calm(); // closes the away sheet
     await settle(950);
-    const card = shiftCard()!;
-    expect(card).toBeTruthy();
-    expect(card.textContent).toMatch(/Raids won\s*4/);
-    await click([...card.querySelectorAll('button')].find(b => b.textContent === 'Back to work'));
-    expect(shiftCard()).toBeNull();
+    expect(shiftCard()).toBeNull(); // filed with the sheet
     expect(readShiftStore(localStorage).report).toBeNull();
   }, 30_000);
 
-  it('Clock out (Settings) holds the report; the next return to the app shows it', async () => {
+  it('Clock out is retired: not in the Menu, Settings or HQ (Package C decision 7)', async () => {
     await mount(fixture('3h'));
     await calm();
-    const c = load('3h');
-    // a shift with a raid in it (as if one was played this session); the unmount writes the shift first
-    reactAct(() => { root.unmount(); }); root = createRoot(host);
-    const store = readShiftStore(localStorage);
-    writeShiftStore(localStorage, { ...store, current: { ...store.current!, start: { ...store.current!.start, won: countsOf(c).won - 1 } } });
-    await mount(fixture('3h')); // reload inside the 2 minutes: the same shift carries on
-    await calm();
-    await click(document.querySelector('button[aria-label="Menu"]')); // Package D: Settings is in the HUD's Menu
+    await click(document.querySelector('button[aria-label="Menu"]'));
+    expect(document.querySelector('[role="menu"] [data-menu="clock-out"]')).toBeNull();
     await click(document.querySelector('[role="menu"] [role="menuitem"][data-menu="settings"]'));
-    await click(document.querySelector('[role="dialog"][aria-label="Settings"] [data-clock-out]'));
-    expect(document.querySelector('.v4-toast')?.textContent).toMatch(/^Clocked out\. Your shift report/);
-    await settle(950);
-    expect(shiftCard()).toBeNull(); // held until the next open
-    reactAct(() => { document.dispatchEvent(new Event('visibilitychange')); });
-    await settle(950);
-    expect(shiftCard()).toBeTruthy();
-    expect(shiftCard()!.textContent).toMatch(/Raids won\s*1/);
-  }, 30_000);
-
-  it('HQ has a Clock out too', async () => {
-    await mount(fixture('3h'));
-    await calm();
+    expect(document.querySelector('[role="dialog"][aria-label="Settings"] [data-clock-out]')).toBeNull();
+    reactAct(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await settle();
     await click(document.querySelector('nav[aria-label="Main"] [data-bar="hq"]'));
     await calm();
-    await click(document.querySelector('.v10-hq [data-clock-out]'));
-    expect(document.querySelector('.v4-toast')?.textContent).toMatch(/^Clocked out\./);
+    expect(document.querySelector('.v10-hq')).toBeTruthy();
+    expect(document.querySelector('[data-clock-out]')).toBeNull();
   }, 30_000);
 });
 
@@ -240,24 +221,24 @@ describe('R-047 Since you left headlines', () => {
     expect(news.length).toBeLessThanOrEqual(HEADLINES_MAX);
     // Package C C-12: past full pay (the taper) the time away is not the time paid for, so the line names the gold banked.
     expect(news[0]).toEqual({ id: 'supervisors', text: '2 supervisors banked 1.3K gold.' });
-    expect(sinceYouLeft(c3, summary({ hours: 0.4, awayHours: 0.4, dungeons: [line(1, 400), line(2, 900)], gold: 1300 }), today)[0]).toEqual({ id: 'supervisors', text: '2 supervisors kept the doors open for 24 min.' });
+    expect(sinceYouLeft(c3, summary({ hours: 0.4, awayHours: 0.4, dungeons: [line(1, 400), line(2, 900)], gold: 1300 }), today)[0]).toEqual({ id: 'supervisors', text: '2 supervisors ran dungeons for 24 min.' });
     expect(news[1]!.id).toBe('haul');
-    expect(news[1]!.text).toMatch(/^Best haul: .+, 900 gold\.$/);
+    expect(news[1]!.text).toMatch(/^900 gold from .+, your top earner\.$/);
     for (const h of news) expect(h.text).not.toMatch(GUILT_WORDS);
   });
   it('a capped shift is stated as a fact; one supervisor is named; gear is counted', () => {
     const capped = sinceYouLeft(c3, summary({ capped: true, hours: 8, awayHours: 30, dungeons: [line(1, 400), line(2, 100)] }), today);
-    expect(capped[0]!.text).toBe('2 supervisors worked a short shift, then took a long lunch.');
+    expect(capped[0]!.text).toBe('2 supervisors filed partial shifts.');
     const d1 = c3.dungeons[0]!;
     const one = sinceYouLeft(c3, summary({ hours: 0.45, dungeons: [line(d1.n, 50)], items: 3 }), today);
-    expect(one[0]!.text).toMatch(/ kept .+ open for 27 min\.$/);
+    expect(one[0]!.text).toMatch(/^27 min on the books at .+ with .+\.$/);
     expect(sinceYouLeft(c3, summary({ hours: 0.75, dungeons: [line(d1.n, 50)], gold: 50 }), today)[0]!.text).toMatch(/ banked 50 gold at .+\.$/); // C-12
-    expect(one[1]).toEqual({ id: 'gear', text: '3 pieces of gear came in with the haul.' });
+    expect(one[1]).toEqual({ id: 'gear', text: '3 pieces of gear came in while you were away.' });
     expect([shiftHours(0.25), shiftHours(6), shiftHours(6.5)]).toEqual(['15 min', '6 h', '6 h 30 min']);
   });
   it('one thing ready: a free hire, then today’s Briefing, then an empty Director’s Chair', () => {
     const fresh = newPlayerCompany('news-fresh');
-    expect(sinceYouLeft(fresh, summary({}), today).at(-1)).toEqual({ id: 'hire', text: 'A free hire is waiting at the Tavern.' });
+    expect(sinceYouLeft(fresh, summary({}), today).at(-1)).toEqual({ id: 'hire', text: '1 free hire at the Tavern.' });
     const noHire = { ...c3, tavern: { ...c3.tavern, candidates: [] } };
     const brief = sinceYouLeft(noHire, summary({}), today).at(-1);
     expect(brief?.id === 'briefing' || brief === undefined).toBe(true);
@@ -412,12 +393,12 @@ describe('small fixes', () => {
     expect(polish).toMatch(/\.v9-footer > \.v4-primary \{[^}]*min-width: 0; white-space: normal;/);
   });
   it('heading order: Crew’s Personnel and the raid overlays are h2 under the page h1; sheets can be h2', () => {
-    expect(css('src/v04/ui/CrewScreen.tsx')).toContain('<h2 className="v4-section-title">Personnel');
+    expect(css('src/v04/ui/CrewScreen.tsx')).toContain('<h2 className="cr-title">Crew</h2>'); // Package B prototype 02
     const raid = css('src/v04/ui/RaidView.tsx');
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`pick-/);
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`memo-/);
     expect(raid).toContain('title="Incident Report" level={2}');
-    expect(css('src/v04/ui/AwayGoals.tsx')).toContain('title="While you were away" level={2}');
+    expect(css('src/v04/ui/AwayGoals.tsx')).toContain('<Drawer open onClose={onClose} title="While you were away"'); // Package D 07: the family sheet's h2
     expect(css('src/v04/ui/Threat08.tsx')).toContain('<h3>Threat read');
   });
 });

@@ -423,27 +423,27 @@
   },
   "burnout": {
    "name": "Burnout",
-   "effect": "Inferno fires every 2nd swing instead of every 3rd. Espresso Policy stays.",
+   "effect": "Inferno fires every 2nd swing instead of every 3rd, and its Burn stacks up to twice. Espresso Policy stays.",
    "flavor": "The coffee went straight into the furnace."
   },
   "cold_shoulder": {
    "name": "Cold Shoulder",
-   "effect": "Glacier fires every 2nd swing: more Freezes, more Shatters. +10% defence and resistance.",
+   "effect": "Frozen foes take 30% more from everything.",
    "flavor": "Frozen staff may raise it at the next review."
   },
   "static_office": {
    "name": "Static Office",
-   "effect": "Storm Front fires every 2nd swing; 15% more of hits taken bounce back.",
+   "effect": "Office-politics blowback also Shocks whoever hit you.",
    "flavor": "Wear shoes with proper insulation near the office plants."
   },
   "toxic_positivity": {
    "name": "Toxic Positivity",
-   "effect": "Toxic Workplace fires every 3rd swing instead of every 4th; heal 6% more of the damage you deal.",
+   "effect": "Each tick of your poison on a foe heals you 3% of your max HP.",
    "flavor": "The inspection found elevated levels of morale in the air."
   },
   "paper_trail": {
    "name": "Paper Trail",
-   "effect": "Thousand Cuts fires as usual, plus a second volley every 4th swing.",
+   "effect": "Every critical hit adds a stack of Bleed.",
    "flavor": "Every critical finding requires an additional copy."
   },
   "star_performer": {
@@ -453,12 +453,12 @@
   },
   "policy_update": {
    "name": "Policy Update",
-   "effect": "Mandatory Reading fires every 2nd swing instead of every 3rd.",
+   "effect": "Mandatory Reading goes to every foe.",
    "flavor": "Please circulate to all staff in the affected area."
   },
   "restructuring": {
    "name": "Restructuring",
-   "effect": "Extinction Event fires every 4th swing instead of every 6th; +20 crit damage.",
+   "effect": "Extinction Event always crits.",
    "flavor": "The organisational chart now fits on one page."
   }
  }

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package D · 07 The pop-up family · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host">
+          <section class="pp-scene" data-scene aria-labelledby="pp-h">
+            <h2 class="ds-sr" id="pp-h">Dungeons</h2>
+            <div class="ds-rail ds-rail--right" style="top:12px">
+              <button type="button" class="ds-railbtn ds-press" id="r-staff" aria-label="Staffing plan"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/emblem-interim_supervisor.webp" alt=""></span><span class="ds-rail-cap">Staffing</span></button>
+              <button type="button" class="ds-railbtn ds-press" id="r-memo" aria-label="Board Meeting, 1 sealed envelope, free"><span class="ds-rail-face"><img class="ds-art" src="../shared/theme/seal_horn_ember.webp" alt=""></span><span class="ds-rail-cap">1 sealed</span><i class="ds-badge ds-badge--dot"></i></button>
+              <button type="button" class="ds-railbtn ds-press" id="r-four" aria-label="Demo: four things arrive at once"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/ui-alert.webp" alt=""></span><span class="ds-rail-cap">Arrive x4</span></button>
+            </div>
+            <div class="pp-dock">
+              <button type="button" class="ds-mode ds-press" id="auto" aria-haspopup="menu" aria-expanded="false" aria-label="Autopilot: Off. Change"><img class="ds-art" src="../shared/ui/ui-autopilot.webp" alt=""><span class="ds-mode-val"><small>Autopilot</small><span id="auto-v">Off</span></span><span data-icon="down"></span></button>
+              <button type="button" class="ds-btn ds-btn--buy ds-press" id="bulk" aria-haspopup="menu" aria-label="Upgrade traps: x10 for 41K gold. Change amount">Upgrade traps <span class="ds-bulk" id="bulk-v">x10</span><span data-icon="down"></span></button>
+            </div>
+          </section>
+        </div>
+
+        <div class="ds-scrim" id="scrim" hidden></div>
+        <div class="ds-scrim ds-scrim--clear" id="scrim-clear" hidden></div>
+        <!-- sheet (with the in-place explainer banner and a replace, never a stack) -->
+        <section class="ds-sheet ds-sheet--half" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t">
+          <button type="button" class="ds-handle" data-hit="44" aria-label="Close"></button>
+          <div class="ds-ov-head"><button type="button" class="ds-crumb ds-press" data-hit="44" id="sh-crumb" hidden><span data-icon="back"></span>Staffing plan</button><h2 class="ds-h1" id="sh-t" tabindex="-1">Staffing plan</h2><button type="button" class="ds-info ds-press" aria-label="How the staffing plan works"><span>i</span></button><button type="button" class="ds-close ds-press" aria-label="Close" data-icon="close"></button></div>
+          <div class="ds-ov-body" id="sh-body"></div>
+        </section>
+        <!-- pop-overs -->
+        <div class="ds-popover" id="pop-auto" role="menu" aria-label="Autopilot" style="left:10px;bottom:160px;--ox:15%;--oy:100%">
+          <div class="ds-popover-title"><span class="ds-cap-label">Autopilot</span><button type="button" class="ds-info ds-press" aria-label="How Autopilot works"><span>i</span></button></div>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="true" data-v="Off"><img class="ds-art" src="../shared/ui/ui-leave.webp" alt=""><span><b>Off</b><small>You roll and pick every fork</small></span><span class="ds-check" data-icon="check"></span></button>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="false" data-v="Roll"><img class="ds-art" src="../shared/ui/ui-roll.webp" alt=""><span><b>Auto-roll</b><small>Rolls for you; you pick forks</small></span><span class="ds-check" data-icon="check"></span></button>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="false" data-v="Path"><img class="ds-art" src="../shared/ui/ui-speed.webp" alt=""><span><b>Auto-path</b><small>Rolls and picks the safer fork</small></span><span class="ds-check" data-icon="check"></span></button>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="false" data-v="Continue"><img class="ds-art" src="../shared/ui/ui-autopilot.webp" alt=""><span><b>Auto-continue</b><small>Plays on; stops at each statement</small></span><span class="ds-check" data-icon="check"></span></button>
+        </div>
+        <div class="ds-popover" id="pop-bulk" role="menu" aria-label="Upgrade amount" style="right:10px;bottom:160px;--ox:85%;--oy:100%">
+          <div class="ds-popover-title"><span class="ds-cap-label">Upgrade traps</span></div>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="false" data-v="x1"><img class="ds-art" src="../shared/tiles/basement-trap.webp" alt=""><span><b>x1 · 3.9K</b><small>One level on the cheapest trap</small></span><span class="ds-check" data-icon="check"></span></button>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="true" data-v="x10"><img class="ds-art" src="../shared/tiles/basement-trap.webp" alt=""><span><b>x10 · 41K</b><small>Ten levels, spread to the weakest</small></span><span class="ds-check" data-icon="check"></span></button>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="false" data-v="Max"><img class="ds-art" src="../shared/tiles/basement-trap.webp" alt=""><span><b>Max · 37 levels · 154K</b><small>Everything you can afford now</small></span><span class="ds-check" data-icon="check"></span></button>
+          <button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="false" data-v="Auto"><img class="ds-art" src="../shared/ui/ui-autopilot.webp" alt=""><span><b>Auto-upgrade</b><small>Spend new gold above 50K here</small></span><span class="ds-check" data-icon="check"></span></button>
+        </div>
+        <!-- popup: one decision -->
+        <div class="ds-popup" id="popup" role="dialog" aria-modal="true" aria-labelledby="pu-t">
+          <img class="ds-art" src="../shared/theme/seal_horn_plum.webp" alt="" style="width:64px;height:64px;margin:0 auto 4px">
+          <h2 class="ds-h1" id="pu-t" tabindex="-1">Board directive</h2>
+          <p class="ds-body" style="margin:6px 0 0" id="pu-b">+20% raid gold, but heroes arrive 10% tougher for 3 raids.</p>
+          <div class="ds-popup-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" id="pu-yes">Sign it</button><button type="button" class="ds-btn ds-btn--ghost ds-press" id="pu-no">File it for later</button></div>
+        </div>
+        <!-- takeover: the ceremony -->
+        <div class="ds-takeover" id="take" role="dialog" aria-modal="true" aria-labelledby="tk-t">
+          <div class="pp-letter">
+            <img class="ds-art pp-letter-seal" src="../shared/ui/rank-rank_8.webp" alt="">
+            <span class="ds-cap-label">Incident Report · Raid 4</span>
+            <h2 class="ds-h-display" id="tk-t" tabindex="-1">Repelled</h2>
+            <div class="pp-ledger"><span>Gold</span><b>+12,400</b><span>Souls</span><b>+38</b><span>Crew XP</span><b>+1 level</b></div>
+            <img class="ds-art pp-stamp" src="../shared/ui/stamp-approved.webp" alt="">
+          </div>
+          <button type="button" class="ds-btn ds-btn--primary ds-press pp-cta" id="tk-ok">File it</button>
+        </div>
+        <div class="ds-toast" id="toast" role="status"><img class="ds-art" src="../shared/ui/stat-promotion.webp" alt=""><p id="toast-t">Level up</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>07 · The pop-up family</h1>
+      <p>Four kinds and one toast, each drawn once: a <b>sheet</b> for drill-in, a <b>pop-over</b> for a mode or a bulk amount, a <b>popup</b> for one decision,
+        a <b>takeover</b> for a ceremony, and the one-line <b>toast</b>. They go through one queue, so two are never on screen at once. Press "Arrive x4" to see four
+        things land together.</p>
+      <p><a href="../index.html">All Package D prototypes</a></p></section>
+    <section class="pf-card"><h2>The queue, live</h2><div class="pf-measure" id="qv"></div></section>
+    <section class="pf-card"><h2>Stacking rules</h2>
+      <table class="pf-table"><tbody>
+        <tr><td>1</td><td>One overlay on screen at a time. Toasts too.</td></tr>
+        <tr><td>2</td><td>Order: takeover, then popup, then sheet or pop-over, then toast. Ties go first come, first served.</td></tr>
+        <tr><td>3</td><td>The same thing twice collapses into one with a count ("3 level-ups").</td></tr>
+        <tr><td>4</td><td>Drill-in is tab, sheet, sheet; the third level replaces the second (breadcrumb), never stacks.</td></tr>
+        <tr><td>5</td><td>Explainers show inside the destination as a banner, never instead of it (D-11).</td></tr>
+        <tr><td>6</td><td>The page under a ceremony is frozen until it closes (D2-12).</td></tr>
+        <tr><td>7</td><td>Back and Escape close the top one. Focus goes to the title, then back to the opener.</td></tr>
+      </tbody></table></section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 12600, viewports: true,
+  steps: [
+    [0, 'Dungeons with its rails', () => Q.reset()],
+    [400, 'Sheet: tap Staffing. It rises 300 ms e-emph; the explainer is a banner inside it', () => DS.tap(document.getElementById('r-staff'))],
+    [1500, 'Tap a dungeon: the next level REPLACES the sheet, with a breadcrumb', () => DS.tap(document.querySelector('#sh-body .ds-row'))],
+    [2500, 'Close (x top right): falls 200 ms', () => DS.tap(document.querySelector('#sheet .ds-close'))],
+    [3000, 'Pop-over: the Autopilot chip opens its menu (e-pop from its corner)', () => DS.tap(document.getElementById('auto'))],
+    [3900, 'Pick Auto-continue: the chip shows the new value', () => DS.tap(document.querySelector('#pop-auto [data-v="Continue"]'))],
+    [4500, 'Popup: the sealed envelope, one decision, two buttons, no x', () => DS.tap(document.getElementById('r-memo'))],
+    [5600, 'Sign it: stamp, close', () => DS.tap(document.getElementById('pu-yes'))],
+    [6300, 'Four things arrive at once: Incident Report, the away sheet, a memo and 3 level-ups', () => DS.tap(document.getElementById('r-four'))],
+    [7700, 'File it: the next in the queue (the away sheet) rises', () => DS.tap(document.getElementById('tk-ok'))],
+    [8900, 'Collect all: the memo popup is next', () => DS.tap(document.querySelector('#sh-body .ds-btn--primary'))],
+    [10000, 'File it for later: the 3 level-ups show as one toast', () => DS.tap(document.getElementById('pu-no'))],
+  ],
+  reset() { Q.reset(); },
+};
+</script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="frame.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>

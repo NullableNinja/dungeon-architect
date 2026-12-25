@@ -1,7 +1,10 @@
-import { parseContentFile } from './content';
+import { CONTENT, parseContentFile } from './content';
 import { rotationPick } from './lineBag';
 import type { CompanyState } from './company';
 import type { PartyInfo } from './heroes';
+import { INCIDENT_IDS, INCIDENT_TEXT, type IncidentId } from './battleControls';
+import type { LineBag } from './lineBag';
+import type { ClassId } from './types';
 
 /**
  * v1.0 W7 (R-020, R-089, DANA-05): the flavour line pools of `src/v04/content/lines.json`.
@@ -90,6 +93,81 @@ const LOADED = load();
 export const LINES: Readonly<Record<LinePoolId, readonly string[]>> = LOADED.pools;
 export const LINES_SOURCE = { source: LOADED.source, problems: LOADED.problems };
 
+// ---------- v1.0 W7 second pass: Workplace Incidents and story parties on a retried slot ----------
+/** Limits for the second-pass lists: an incident's fire line (the battle caption) and a story party's retry lines. */
+export const INCIDENT_LINE_LIMIT = 100, INCIDENT_LINE_MIN = 4, STORY_RETRY_LIMIT = 120;
+const STORY_RETRY_KEYS = ['intro', 'midLine'] as const;
+export type StoryRetryLines = Partial<Record<typeof STORY_RETRY_KEYS[number], string[]>>;
+/** Problems with a list of plain lines (non-empty, unique, within `max`, no placeholders, no emoji). */
+function plainLines(path: string, list: unknown, max: number, min: number): string[] {
+  if (!Array.isArray(list)) return [`${path}: must be a list of lines`];
+  const out: string[] = [];
+  if (list.length < min) out.push(`${path}: needs at least ${min} lines (has ${list.length})`);
+  const seen = new Set<string>();
+  for (const line of list) {
+    if (typeof line !== 'string' || !line.trim()) { out.push(`${path}: every line must be non-empty text`); continue; }
+    if (seen.has(line)) out.push(`${path}: "${line}" appears twice`);
+    seen.add(line);
+    if (line.length > max) out.push(`${path}: "${line}" is over ${max} characters`);
+    if (/[{}]/.test(line)) out.push(`${path}: "${line}" has a brace (no placeholders here)`);
+    if (EMOJI.test(line)) out.push(`${path}: "${line}" contains an emoji`);
+  }
+  return out;
+}
+/** Validate the second-pass sections of a lines.json (both optional): one problem list. */
+export function validateSecondPass(data: unknown): string[] {
+  const d = (data ?? {}) as { incidents?: unknown; storyRetry?: unknown };
+  const out: string[] = [];
+  if (d.incidents !== undefined) {
+    if (!d.incidents || typeof d.incidents !== 'object') out.push('incidents: must be an object');
+    else for (const [id, list] of Object.entries(d.incidents)) {
+      if (!(INCIDENT_IDS as readonly string[]).includes(id)) out.push(`incidents: unknown incident "${id}"`);
+      else out.push(...plainLines(`incidents.${id}`, list, INCIDENT_LINE_LIMIT, INCIDENT_LINE_MIN));
+    }
+  }
+  if (d.storyRetry !== undefined) {
+    if (!d.storyRetry || typeof d.storyRetry !== 'object') out.push('storyRetry: must be an object');
+    else for (const [name, v] of Object.entries(d.storyRetry)) {
+      if (!v || typeof v !== 'object') { out.push(`storyRetry.${name}: must be an object`); continue; }
+      for (const [k, list] of Object.entries(v)) {
+        if (!(STORY_RETRY_KEYS as readonly string[]).includes(k)) out.push(`storyRetry.${name}: unknown key "${k}"`);
+        else out.push(...plainLines(`storyRetry.${name}.${k}`, list, STORY_RETRY_LIMIT, 1));
+      }
+    }
+  }
+  return out;
+}
+function loadSecondPass(): { incidents: Partial<Record<IncidentId, string[]>>; storyRetry: Record<string, StoryRetryLines>; problems: string[] } {
+  const data = parseContentFile(file['../content/lines.json']) as { incidents?: Record<string, unknown>; storyRetry?: Record<string, Record<string, unknown>> } | undefined;
+  const incidents: Partial<Record<IncidentId, string[]>> = {}, storyRetry: Record<string, StoryRetryLines> = {}, problems: string[] = [];
+  // Each list is checked on its own: a bad one falls back (the engine's line, or the authored story line) without the rest.
+  for (const id of INCIDENT_IDS) {
+    const list = data?.incidents?.[id];
+    if (list === undefined) continue;
+    const bad = plainLines(`incidents.${id}`, list, INCIDENT_LINE_LIMIT, INCIDENT_LINE_MIN);
+    if (bad.length) problems.push(...bad); else incidents[id] = [...(list as string[])];
+  }
+  for (const [name, v] of Object.entries(data?.storyRetry ?? {})) for (const k of STORY_RETRY_KEYS) {
+    const list = (v as Record<string, unknown> | undefined)?.[k];
+    if (list === undefined) continue;
+    const bad = plainLines(`storyRetry.${name}.${k}`, list, STORY_RETRY_LIMIT, 1);
+    if (bad.length) problems.push(...bad); else (storyRetry[name] ??= {})[k] = [...(list as string[])];
+  }
+  return { incidents, storyRetry, problems };
+}
+const SECOND = loadSecondPass();
+/** A Workplace Incident's fire lines (the engine's own line first); the engine's line alone when none were delivered. */
+export const INCIDENT_LINES: Readonly<Record<IncidentId, readonly string[]>> = Object.fromEntries(INCIDENT_IDS.map(id => [id, SECOND.incidents[id] ?? [INCIDENT_TEXT[id].fire]])) as Record<IncidentId, string[]>;
+/** A story party's lines for a retried slot, keyed by party name. */
+export const STORY_RETRY_LINES: Readonly<Record<string, StoryRetryLines>> = SECOND.storyRetry;
+export const SECOND_PASS_SOURCE = { problems: SECOND.problems };
+
+/**
+ * The battle caption for an incident firing: the next line of that incident's rotation for this occasion (a battle and
+ * its event index), the same line on every render. Presentation only; the engine's log keeps its own text.
+ */
+export const incidentLine = (bag: LineBag, id: IncidentId, occasion: string): string => bag.pick(`incident:${id}`, INCIDENT_LINES[id], occasion) ?? INCIDENT_TEXT[id].fire;
+
 /**
  * The generated party's three generic lines, from the pools (R-020: "We demand a refund…" was every win's quote).
  * Authored lines stay: story parties keep all three, and a champion keeps their own defeat line. The index is a
@@ -97,15 +175,40 @@ export const LINES_SOURCE = { source: LOADED.source, problems: LOADED.problems }
  * mid-boss taunt), so consecutive wins never share a quote until the whole pool has been used, a retry of the same
  * raid slot still gets a fresh line, and no engine rng stream is drawn from.
  */
-export function partyQuotes(c: Pick<CompanyState, 'seed' | 'counters'>, info: PartyInfo): PartyInfo {
-  if (info.story !== null) return info;
+export function partyQuotes(c: Pick<CompanyState, 'seed' | 'counters'>, info: PartyInfo, lead?: ClassId, retry = 0): PartyInfo {
+  if (info.story !== null) return retry > 0 ? storyRetryQuotes(c, info, retry) : info; // v1.0 W7 second pass: a retried story slot
   const seed = c.seed, k = c.counters;
+  // R-089 (doc 55): every other occasion speaks in the lead hero's class voice, from that class's own rotation (indexed
+  // by half the counter); the rest keep the generic pool on its own unchanged rotation. Two separate rotations of
+  // distinct lines, so a session never repeats a line from either until that rotation has gone round.
+  const voice = lead ? CONTENT.adventurers.classes.find(x => x.id === lead)?.dialogue : undefined;
+  const pick = (cls: readonly string[] | undefined, generic: readonly string[], key: string, n: number) =>
+    (cls?.length && n % 2 === 1 ? rotationPick(cls, `${seed}:${key}:${lead}`, Math.floor(n / 2)) : rotationPick(generic, `${seed}:${key}`, n));
+  // a generated party's intro is its goal line; a class voice opens instead (a champion and a cast keep their own)
+  const intro = voice?.intro?.length && !info.champion && info.intro === info.goal ? rotationPick(voice.intro, `${seed}:intro:${lead}`, k.raids) ?? info.intro : info.intro;
   return {
     ...info,
-    midLine: info.midLine === GENERIC_LINES.midTaunt ? rotationPick(LINES.midTaunt, `${seed}:mid-taunt`, k.raids) ?? info.midLine : info.midLine,
-    heroesWin: info.heroesWin === GENERIC_LINES.lossQuote ? rotationPick(LINES.lossQuote, `${seed}:loss-quote`, k.raidsLost) ?? info.heroesWin : info.heroesWin,
-    heroesLose: info.heroesLose === GENERIC_LINES.winQuote ? rotationPick(LINES.winQuote, `${seed}:win-quote`, k.raidsWon) ?? info.heroesLose : info.heroesLose,
+    intro,
+    midLine: info.midLine === GENERIC_LINES.midTaunt ? pick(voice?.midLine, LINES.midTaunt, 'mid-taunt', k.raids) ?? info.midLine : info.midLine,
+    heroesWin: info.heroesWin === GENERIC_LINES.lossQuote ? pick(voice?.heroesWin, LINES.lossQuote, 'loss-quote', k.raidsLost) ?? info.heroesWin : info.heroesWin,
+    heroesLose: info.heroesLose === GENERIC_LINES.winQuote ? pick(voice?.heroesLose, LINES.winQuote, 'win-quote', k.raidsWon) ?? info.heroesLose : info.heroesLose,
   };
 }
 /** Fill a trap-hit line's `{trap}`; other placeholders are left alone (the validator refuses them). */
 export const fillTrap = (line: string, trap: string) => line.replace(/\{trap\}/g, trap);
+/**
+ * v1.0 W7 second pass: a story party back for retry `retry` (the slot's losses since the last win, from 1) opens and
+ * taunts with its retry lines in rotation, so a retried slot no longer repeats its own words. Its win and loss lines
+ * stay authored. Text only: no rng stream is drawn (the rotation has its own seed).
+ */
+export function storyRetryQuotes(c: Pick<CompanyState, 'seed'>, info: PartyInfo, retry: number): PartyInfo {
+  const lines = STORY_RETRY_LINES[info.name];
+  if (!lines) return info;
+  const k = Math.max(0, Math.trunc(retry) - 1);
+  return {
+    ...info,
+    intro: (lines.intro && rotationPick(lines.intro, `${c.seed}:story-retry:${info.name}:intro`, k)) ?? info.intro,
+    midLine: (lines.midLine && rotationPick(lines.midLine, `${c.seed}:story-retry:${info.name}:mid`, k)) ?? info.midLine,
+  };
+}
+

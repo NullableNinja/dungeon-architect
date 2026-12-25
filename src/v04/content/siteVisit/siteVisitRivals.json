@@ -9,6 +9,7 @@
    "short": "Brimstone",
    "trade": "Facilities management",
    "line": "Keeping overhead low, including the ceiling.",
+   "dossier": "Runs four dungeons on the budget of one. The cheapest department is responsible for the other three.",
    "personality": "Penny-pinching",
    "accent": "#D8401C",
    "premises": [
@@ -38,6 +39,11 @@
     "stats": "hydra_board_member",
     "quote": "Who approved this visit? Find out, then fire them.",
     "exit": "Cancel my parking permit. Leave my name on the energy savings.",
+    "lines": {
+     "phase2": "Redundancy Round begins. Please return any company property I happen to hit.",
+     "phase3": "We'll record any dents in the post-visit budget.",
+     "victory": "The visit is closed. You may keep your torch."
+    },
     "phases": [
      {
       "name": "Cost Control",
@@ -64,7 +70,8 @@
      "type": "ogre_bouncer",
      "trait": "Locked Up",
      "special": "shield_self",
-     "traitText": "braces behind a shield"
+     "traitText": "braces behind a shield",
+     "intro": "A shield goes across the door at closing time. So does the Head Caretaker."
     },
     {
      "day": 20,
@@ -72,7 +79,8 @@
      "type": "brimstone_golem_doorman",
      "trait": "Clamped",
      "special": "stun_attacker",
-     "traitText": "may stun whoever hits it"
+     "traitText": "may stun whoever hits it",
+     "intro": "The doorman has found a clamp that fits a swinging arm."
     }
    ],
    "events": [
@@ -107,6 +115,7 @@
    "short": "Undertow",
    "trade": "Pipes and post",
    "line": "Every parcel has a destination. Every delay has a department.",
+   "dossier": "Runs the pipes and the post. Whether a parcel goes by cart or by sluice depends on the stamp.",
    "personality": "Efficient and overworked",
    "accent": "#23968B",
    "premises": [
@@ -128,7 +137,7 @@
     "enemyHit": 1.488,
     "boss": {
      "hp": 6,
-     "hit": 1.45
+     "hit": 1.41
     },
     "elite": {
      "hp": 2.2,
@@ -142,6 +151,11 @@
     "stats": "kraken_logistics_chief",
     "quote": "Express service. Two strikes per delivery. My aide gets one return trip.",
     "exit": "Please sign here. That's proof of my departure, for my records.",
+    "lines": {
+     "phase2": "Backflow procedure. Every hit brings some of the sluice with it.",
+     "phase3": "The manifest has room for one last signature.",
+     "victory": "I'll file your report with outgoing post. We do deliver."
+    },
     "phases": [
      {
       "name": "Express",
@@ -168,7 +182,8 @@
      "type": "hellhound_courier",
      "trait": "Double Delivery",
      "special": "double_strike",
-     "traitText": "strikes twice"
+     "traitText": "strikes twice",
+     "intro": "Two deliveries. One knock on the door."
     },
     {
      "day": 20,
@@ -176,7 +191,8 @@
      "type": "gargoyle_night_guard",
      "trait": "Return to Sender",
      "special": "counter",
-     "traitText": "hits back when hit"
+     "traitText": "hits back when hit",
+     "intro": "The supervisor sends every complaint back by the route it came."
     }
    ],
    "events": [
@@ -211,6 +227,7 @@
    "short": "Ossuary & Quill",
    "trade": "Records and litigation",
    "line": "Counsel for the building and most of its contents.",
+   "dossier": "Keeps the records, writes the terms and bills for opening the door to discuss either.",
    "personality": "Pedantic and litigious",
    "accent": "#7B4799",
    "premises": [
@@ -244,6 +261,11 @@
     "stats": "fallen_angel_chaplain",
     "quote": "Objection. To you, generally.",
     "exit": "Objection overruled. I'll write the judgment myself, since I have the pen.",
+    "lines": {
+     "phase2": "I am raising a colleague under established precedent.",
+     "phase3": "The clerk may start a new page for the closing arguments.",
+     "victory": "This hearing is adjourned. You have leave to go."
+    },
     "phases": [
      {
       "name": "Objection",
@@ -270,7 +292,8 @@
      "type": "mummy_records_clerk",
      "trait": "Witnessed",
      "special": "heal_ally",
-     "traitText": "heals its aide"
+     "traitText": "heals its aide",
+     "intro": "The notary is authorised to sign an aide back into good health."
     },
     {
      "day": 20,
@@ -278,7 +301,8 @@
      "type": "wraith_auditor",
      "trait": "Billable",
      "special": "drain",
-     "traitText": "heals from every hit"
+     "traitText": "heals from every hit",
+     "intro": "Even the strength he takes from you goes on the timesheet."
     }
    ],
    "events": [
@@ -313,6 +337,7 @@
    "short": "Gildmaw",
    "trade": "A vault and a members' club",
    "line": "Private wealth, with a soup course.",
+   "dossier": "A members' club upstairs and a vault below. The menu doubles as a list of financial products.",
    "personality": "Greedy and opulent",
    "accent": "#EAAA25",
    "premises": [
@@ -346,6 +371,11 @@
     "stats": "dragon_cfo",
     "quote": "My fortune grows as we speak. Each hit you take costs 5 petty cash.",
     "exit": "Close my account. The bread still goes on the house.",
+    "lines": {
+     "phase2": "Margin Call. I will require a little more of your working capital.",
+     "phase3": "The cashier would like to know whose account this goes on.",
+     "victory": "I'll have the coat check bring your things. The meeting is concluded."
+    },
     "phases": [
      {
       "name": "Hoard",
@@ -372,7 +402,8 @@
      "type": "succubus_sales_rep",
      "trait": "Pairing",
      "special": "charm",
-     "traitText": "charms you into wasting a turn"
+     "traitText": "charms you into wasting a turn",
+     "intro": "The house recommends a charm with whatever you were about to do."
     },
     {
      "day": 20,
@@ -380,7 +411,8 @@
      "type": "lich_accountant",
      "trait": "Compound",
      "special": "regrow",
-     "traitText": "regrows every turn"
+     "traitText": "regrows every turn",
+     "intro": "Principal and health both accrue while you watch."
     }
    ],
    "events": [
@@ -415,6 +447,7 @@
    "short": "Slagworks",
    "trade": "Hardware and IT",
    "line": "The update ships while the metal is still hot.",
+   "dossier": "The foundry casts hardware for the server floor. Both teams file tickets in the same heatproof tray.",
    "personality": "Move fast and melt things",
    "accent": "#FF8A2A",
    "premises": [
@@ -446,6 +479,11 @@
     "stats": "chimera_liaison",
     "quote": "Have you tried turning me off and on again? Don't.",
     "exit": "Please mark me down as failed equipment. Skip the satisfaction survey.",
+    "lines": {
+     "phase2": "Rolling back. One heal, then a critical hit on restart.",
+     "phase3": "I've assigned the ticket to the person still standing.",
+     "victory": "Ticket closed. The door runs on a separate system."
+    },
     "phases": [
      {
       "name": "Hot Patch",
@@ -472,7 +510,8 @@
      "type": "gremlin_it",
      "trait": "Hotfix",
      "special": "opening_crit",
-     "traitText": "opens with a critical hit"
+     "traitText": "opens with a critical hit",
+     "intro": "The engineer opens with a hit that should have had a release note."
     },
     {
      "day": 20,
@@ -480,7 +519,8 @@
      "type": "minotaur_middle_manager",
      "trait": "Crunch",
      "special": "rage",
-     "traitText": "hits very hard"
+     "traitText": "hits very hard",
+     "intro": "The foreman is halfway through a very long shift."
     }
    ],
    "events": [
@@ -515,6 +555,7 @@
    "short": "Spire",
    "trade": "Consultants",
    "line": "Every outcome has a slide.",
+   "dossier": "Sells advice to the other firms. The first slide explains why the second slide is billable.",
    "personality": "Jargon",
    "accent": "#5FB8E8",
    "premises": [
@@ -548,6 +589,11 @@
     "stats": "djinn_concierge",
     "quote": "We've reframed your attack as an area for reduction. Department bonuses are off.",
     "exit": "Put the framework in the appendix. Give them the exit slide.",
+    "lines": {
+     "phase2": "Paradigm Shift. Look at this slide very carefully.",
+     "phase3": "Leave the last slide up for the minutes.",
+     "victory": "We have reached the end of the session. I'll send the deck."
+    },
     "phases": [
      {
       "name": "Reframe",
@@ -574,7 +620,8 @@
      "type": "wisp_consultant",
      "trait": "Reframe",
      "special": "weaken",
-     "traitText": "lowers your attack"
+     "traitText": "lowers your attack",
+     "intro": "The presentation describes your attack as an area for reduction."
     },
     {
      "day": 20,
@@ -582,7 +629,8 @@
      "type": "djinn_concierge",
      "trait": "Rebrand",
      "special": "cleanse",
-     "traitText": "cleanses and heals its side"
+     "traitText": "cleanses and heals its side",
+     "intro": "The director can remove every mark that clashes with the new brand."
     }
    ],
    "events": [
@@ -617,6 +665,7 @@
    "short": "Pandemonium",
    "trade": "Outsourced HR and support",
    "line": "Your complaint is in excellent hands and a very long queue.",
+   "dossier": "Handles other firms' complaints and writes the scripts their callers hear.",
    "personality": "Scripted",
    "accent": "#9e2c10",
    "premises": [
@@ -634,7 +683,7 @@
     "Exit Interviews"
    ],
    "tune": {
-    "dayGrowth": 1.05,
+    "dayGrowth": 1.049,
     "elite": {
      "hp": 1.85,
      "hit": 0.95
@@ -651,6 +700,11 @@
     "stats": "archdemon_vp",
     "quote": "Thank you for holding. Turn your headset down. The service agreement reduces your speed by 15%.",
     "exit": "Your call has ended. Keep the reference number if you want a record of it.",
+    "lines": {
+     "phase2": "Escalation team speaking. You may hear several strikes on this call.",
+     "phase3": "Keep your reference number handy. We are still on the same call.",
+     "victory": "This call is complete. There is no survey."
+    },
     "phases": [
      {
       "name": "Please Hold",
@@ -677,7 +731,8 @@
      "type": "banshee_receptionist",
      "trait": "Please Hold",
      "special": "scream",
-     "traitText": "may stun you with a scream"
+     "traitText": "may stun you with a scream",
+     "intro": "Nobody instructed the team leader to use an indoor voice."
     },
     {
      "day": 20,
@@ -685,7 +740,8 @@
      "type": "spider_hr",
      "trait": "Policy",
      "special": "poison",
-     "traitText": "poisons as it hits"
+     "traitText": "poisons as it hits",
+     "intro": "Please consult the poison policy before contacting HR."
     }
    ],
    "events": [
@@ -721,6 +777,7 @@
    "short": "Infernal Holdings",
    "trade": "The parent group",
    "line": "Each firm has its own letterhead. The ink comes from upstairs.",
+   "dossier": "The parent group owns the firms under review. Its board pack has a familiar slot for our floor plans.",
    "personality": "Smooth and all-knowing",
    "accent": "#23304B",
    "premises": [
@@ -754,6 +811,10 @@
     "stats": "hydra_board_member",
     "quote": "We have an appointment. Nobody has an appointment.",
     "exit": "You audited the portfolio. Take the board pack, including the page about us.",
+    "lines": {
+     "phase3": "Keep your notes. The board can pay for its own copy.",
+     "victory": "The meeting is over. You may take your papers with you."
+    },
     "phases": [
      {
       "name": "Delegation",
@@ -784,7 +845,8 @@
      "type": "werewolf_night_lead",
      "trait": "Entitled",
      "special": "howl",
-     "traitText": "howls: its side hits harder"
+     "traitText": "howls: its side hits harder",
+     "intro": "The young man was given a management howl and someone else's desk."
     },
     {
      "day": 20,
@@ -792,7 +854,8 @@
      "type": "beholder_auditor",
      "trait": "Minutes",
      "special": "gaze",
-     "traitText": "freezes you with a look"
+     "traitText": "freezes you with a look",
+     "intro": "The auditor has one eye on the minutes and several on you."
     }
    ],
    "events": [
@@ -827,42 +890,48 @@
    "type": "wraith_auditor",
    "trait": "Sample check",
    "special": "counter",
-   "traitText": "hits back when hit"
+   "traitText": "hits back when hit",
+   "intro": "Any hit submitted without a receipt comes straight back."
   },
   {
    "name": "The Mystery Mimic",
    "type": "mimic_accountant",
    "trait": "Petty cash",
    "special": "drain",
-   "traitText": "heals from every hit"
+   "traitText": "heals from every hit",
+   "intro": "The accountant keeps its petty cash in a drawer with teeth."
   },
   {
    "name": "Health and Safety",
    "type": "cultist_compliance_officer",
    "trait": "Risk assessment",
    "special": "aoe_magic",
-   "traitText": "hits everything in range"
+   "traitText": "hits everything in range",
+   "intro": "The safety demonstration covers the whole room."
   },
   {
    "name": "The Recruiter",
    "type": "succubus_sales_rep",
    "trait": "Headhunted",
    "special": "charm",
-   "traitText": "charms you into wasting a turn"
+   "traitText": "charms you into wasting a turn",
+   "intro": "The recruiter has an opening and an unusually persuasive form."
   },
   {
    "name": "The Reorg",
    "type": "plague_doctor",
    "trait": "Restructure",
    "special": "poison",
-   "traitText": "poisons as it hits"
+   "traitText": "poisons as it hits",
+   "intro": "The new structure has been circulated through the air vents."
   },
   {
    "name": "The Night Shift",
    "type": "werewolf_night_lead",
    "trait": "Graveyard hours",
    "special": "double_strike",
-   "traitText": "strikes twice"
+   "traitText": "strikes twice",
+   "intro": "The werewolf clocked in twice. Payroll would like a word."
   }
  ],
  "nemesis": {
@@ -874,6 +943,30 @@
   "title": "Acting CEO",
   "quote": "I am the Acting CEO. Acting very much.",
   "statPct": 30
+ },
+ "report": {
+  "headlines": [
+   "Field Notes Filed",
+   "Audit Record Filed",
+   "Findings for the Board",
+   "Visit Claims Filed",
+   "Site Papers Received",
+   "Observations on File",
+   "Minutes from the Field",
+   "Visit Entered in Register",
+   "Rival Dossier Updated",
+   "Inspection Papers Filed",
+   "Report with Attachments",
+   "Field Evidence Logged"
+  ],
+  "stopLines": [
+   "The report is filed. This is a good place to stop.",
+   "You can close the folder here.",
+   "The visit is complete. The paperwork can wait.",
+   "This is a good place to take a break.",
+   "You can leave the next visit for another time.",
+   "End of the visit. A good place to put the pen down."
+  ]
  },
  "biomes": {
   "basement": "Basement",

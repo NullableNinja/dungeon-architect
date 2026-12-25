@@ -2,13 +2,14 @@
 // (Auto takes the highlighted card after 2.2 s unless you tap one first), Lost Property and the Break Room, Procurement,
 // the mysteries (odds shown before you commit), the menu and the Field Report. Choices made by Auto wait a visible beat
 // that never speeds up, so a person can always overrule it.
+import { DoorBadge } from './doorways';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import {
   VISIT, VOUCHERS, autoEvent, autoHighlight, autoPick, autoPrizePick, currentEvent, eventChoiceOk, eventDiscount, maxHpOf, nextSeniorityAt, nextVoucherIn,
   type Applicant, type FightRead, type FieldReport, type PickSource, type SiteVisitDept, type SiteVisitState,
 } from '../../engine/siteVisit';
-import { PRIZES, PRIZE_TIERS, REELS, eventById, oddsOf, priceOf, type VisitEvent } from '../../engine/siteVisitEvents';
+import { PRIZES, PRIZE_TIERS, REELS, eventById, oddsOf, priceOf, walkPast, type VisitEvent } from '../../engine/siteVisitEvents';
 import { playPrize } from './prizeSound';
 import { PACE, visitCard } from '../../engine/siteVisitData';
 import { DEPT_NAME, SOLO_KIT, cardEffect, cardFlavor, cardName } from '../../engine/siteVisitText';
@@ -21,6 +22,7 @@ import { play } from '../sound';
 import { AgentSprite, CardArt, EventArt, KeycardIcon, redTapeUrl } from './visitArt';
 import { EpicMeter, PinsRow, PinsSheet, PresetPicker, setTag } from './BuildSheets';
 import { pinSlots, setCounts, type AutoPreset } from '../../engine/siteVisitCore';
+export const DOOR_WALK_LINE = 'The door will not be here tomorrow. Doors rarely are.';
 
 const HOUR = 3_600_000;
 export const waitLabel = (ms: number) => (ms >= 2 * HOUR ? `${Math.round(ms / HOUR)} h` : ms >= 60_000 ? `${Math.max(1, Math.round(ms / 60_000))} min` : 'a moment');
@@ -313,8 +315,12 @@ export function DoorSheet({ v, auto, speed, onOpen }: { v: SiteVisitState; auto:
   // Auto never opens a secret room (docs/58 §6.5): it walks on.
   useAutoTimer(auto, wait, () => onOpen(null), key);
   const cards = v.keycards ?? 0;
+  // The walk-on button's words rotate through the secret rooms' Walk past copy (a hash of the visit and day, no rng).
+  // The copy's flavour lines name the room behind the door, which the player hasn't seen yet: the door keeps one
+  // room-neutral line until queue item 28 brings neutral variants (decision 2026-12-25).
+  const pass = walkPast(v.seed, v.day);
   return <Sheet label="Secret room: a door with no sign" data="door">
-    <div className="sv-kick sv-kick-secret"><span>Bullseye &middot; secret room</span></div>
+    <div className="sv-kick sv-kick-secret"><DoorBadge v={v} /><span>Bullseye &middot; secret room</span></div>
     <h2>A door with no sign</h2>
     <div className="sv-sheet-sub">{sub}</div>
     <div className="sv-cards">
@@ -323,7 +329,7 @@ export function DoorSheet({ v, auto, speed, onOpen }: { v: SiteVisitState; auto:
       <button type="button" className="sv-card-btn" data-door="redTape" disabled={v.redTape < 1} onClick={() => onOpen('redTape')} aria-label={`Spend Red Tape: ${v.redTape} held${v.redTape < 1 ? '. You have none.' : ''}`}>
         <span className="sv-art">{redTapeUrl() ? <img src={redTapeUrl()} alt="" /> : <UiIcon name="card" />}</span><span className="sv-tx"><span className="sv-nm">Spend Red Tape <span className="sv-tag">Red Tape {v.redTape} &rarr; {Math.max(0, v.redTape - 1)}</span></span><span className="sv-ef">A form for everything, even this.</span></span></button>
       <button type="button" className="sv-card-btn" data-door="walk" data-auto={auto ? '' : undefined} onClick={() => onOpen(null)}>
-        <span className="sv-tx"><span className="sv-nm">Walk on</span><span className="sv-fl">The door will not be here tomorrow. Doors rarely are.</span></span></button>
+        <span className="sv-tx"><span className="sv-nm">{pass.label}</span><span className="sv-fl">{DOOR_WALK_LINE}</span></span></button>
     </div>
     <AutoBar running={auto} ms={wait} k={key} />
   </Sheet>;
@@ -349,7 +355,7 @@ export function CeoDoorSheet({ v, read, auto, speed, onGo, onPartial }: { v: Sit
   const wait = readMs(`${read.line} ${read.level === 'favoured' ? '' : read.fix}`, speed, PACE.choiceMs);
   useAutoTimer(auto, wait, onGo, key);
   return <Sheet label={`The Corner Office: ${read.line}`} data="ceo-door">
-    <div className="sv-kick sv-kick-ceo"><span>Day {v.day} &middot; the Corner Office</span></div>
+    <div className="sv-kick sv-kick-ceo"><DoorBadge v={v} /><span>Day {v.day} &middot; the Corner Office</span></div>
     <h2>{r.ceo.name}</h2>
     <div className="sv-sheet-sub">{r.ceo.title} of {r.name}. Behind this door: two phases and a boardroom rule ({r.ceo.rule.name}).</div>
     <p className="sv-readbox" data-read={read.level}><b>{read.line}</b>{read.level !== 'favoured' && <> {read.fix}</>}</p>

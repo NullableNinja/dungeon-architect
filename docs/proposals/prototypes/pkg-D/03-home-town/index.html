@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Package D · 03 Home: the Town · Dungeon Architect</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="town.css">
+</head>
+<body class="pf">
+<div class="pf-stage">
+  <div class="pf-phone">
+    <div class="pf-screen ds-root" data-screen>
+      <div class="ds-app" id="app">
+        <div class="ds-body-host" id="host">
+          <section class="tw-view" id="view" data-scene role="region" aria-roledescription="scrolling town" aria-label="Town. Swipe or use the arrow keys to walk along the street" tabindex="0">
+            <h2 class="ds-sr">Town</h2>
+            <div class="tw-layer tw-sky" data-par=".25" aria-hidden="true"></div>
+            <div class="tw-layer tw-far" data-par=".5" aria-hidden="true"></div>
+            <div class="tw-layer tw-street" data-par="1" id="street"></div>
+            <div class="tw-layer tw-fore" data-par="1.15" aria-hidden="true"></div>
+          </section>
+          <button type="button" class="tw-edge tw-edge--l ds-press" id="edge-l" aria-label="Walk left"><span data-icon="back"></span></button>
+          <button type="button" class="tw-edge tw-edge--r ds-press" id="edge-r" aria-label="Walk right"><span data-icon="next"></span></button>
+          <nav class="tw-map" id="map" aria-label="Town map"></nav>
+          <div class="ds-rail ds-rail--left" style="top:10px">
+            <button type="button" class="ds-railbtn ds-press" aria-label="Nemesis: the Office Archaeologists return in 2 raids"><span class="ds-rail-face"><img class="ds-art" src="../shared/ui/ui-alert.webp" alt=""></span><span class="ds-rail-cap">2 raids</span></button>
+          </div>
+
+          <!-- a building interior: grows out of the building it was entered from -->
+          <section class="ds-room is-paper tw-inside" id="inside" hidden aria-labelledby="in-title">
+            <div class="ds-titlebar tw-tb"><button type="button" class="ds-back ds-press" id="in-back" data-hit="44"><span data-icon="back"></span>Town</button><h2 class="ds-h1" id="in-title" tabindex="-1">Tavern</h2><button type="button" class="ds-info ds-press" aria-label="How the Tavern works"><span>i</span></button></div>
+            <div class="tw-in-band" id="in-band"><span class="tw-in-quote">"Buy a round later. Hire a crew now."</span></div>
+            <div class="tw-in-body">
+              <div class="tw-cands" id="cands"></div>
+              <div class="tw-hire-row">
+                <button type="button" class="ds-btn ds-btn--buy ds-press" id="hire1" aria-label="Hire one, 2.4K gold">Hire <span class="ds-price"><img class="ds-art" src="../shared/ui/ui-gold.webp" alt="">2.4K</span></button>
+                <button type="button" class="ds-btn ds-btn--buy ds-press" id="hire5" aria-label="Hire five, 12K gold">Hire <span class="ds-bulk">x5</span><span class="ds-price"><img class="ds-art" src="../shared/ui/ui-gold.webp" alt="">12K</span></button>
+              </div>
+              <div class="ds-cap-label">Also here</div>
+              <div class="tw-regulars">
+                <button type="button" class="ds-card ds-row ds-press"><img class="ds-art" src="../shared/company/objective_hire.webp" alt=""><span><span class="ds-row-title" style="display:block">Recruiter</span><span class="ds-row-meta" style="display:block">Lv 6 · rarer hires</span></span><span class="ds-chip ds-chip--status">Lv 6</span></button>
+                <button type="button" class="ds-card ds-row ds-press"><img class="ds-art" src="../shared/ui/emblem-permit.webp" alt=""><span><span class="ds-row-title" style="display:block">Contracts</span><span class="ds-row-meta" style="display:block">2 vouchers to spend</span></span><i class="ds-badge ds-badge--count">2</i></button>
+                <button type="button" class="ds-card ds-row ds-press"><img class="ds-art" src="../shared/ui/emblem-haul.webp" alt=""><span><span class="ds-row-title" style="display:block">Temp Agency</span><span class="ds-row-meta" style="display:block">Rent a crew for one raid</span></span><span></span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="ds-toast" id="toast" role="status"><img class="ds-art" src="../shared/ui/ui-tavern.webp" alt=""><p id="toast-t">Hired</p><button type="button" class="ds-btn ds-btn--ghost ds-press" id="toast-go">View</button></div>
+      </div>
+    </div>
+  </div>
+  <aside class="pf-panel">
+    <section class="pf-card"><h1>03 · Home: the Town</h1>
+      <p>Tommy's call: home is the Town. A wide paper diorama fills the screen and scrolls left and right (drag or swipe with momentum, optional snap,
+        arrow keys). Buildings are the places: tap one to walk in. Red dots and timers sit on the buildings; the one rail keeps only what has no building.
+        The bar keeps the other places, with Defend raised. Buildings are placeholder cut-outs on real icon art until ChatGPT draws the town (PROPOSAL.md §3).</p>
+      <p>In the Tavern, repeat hires never block (the lead's yes): they stack into one "Hired xN" toast and the polaroids fly to Crew. The first hire of a new species keeps its polaroid ceremony.</p>
+      <p><a href="../index.html">All Package D prototypes</a></p></section>
+    <section class="pf-card"><h2>Town options</h2>
+      <div class="pf-ctrls">
+        <div class="pf-ctrl"><span id="l-snap">Snap</span><div class="pf-opts" role="group" aria-labelledby="l-snap"><button type="button" data-snap="off" aria-pressed="true">Free</button><button type="button" data-snap="on" aria-pressed="false">To buildings</button></div></div>
+      </div>
+      <p>Buildings, left to right: Dungeon Office (opens Dungeons), Tavern (hire), Blacksmith (gear and forge), Training Hall (company training), Treasury (crates), Company HQ (opens HQ), Market (locked), Notice Board (Daily Briefing). Package B owns the final list.</p>
+    </section>
+  </aside>
+</div>
+<script>
+window.PROTO = {
+  period: 11000, viewports: true, wordBudget: 25,
+  steps: [
+    [0, 'Home at the left end. Embers drift, chimneys smoke, the courier walks', () => T.reset()],
+    [400, 'Flick left: momentum glide (velocity decays, friction 0.94 per frame); far layers parallax at 0.25 and 0.5', () => T.flick(-1.5)],
+    [2700, 'Flick again: the Blacksmith and Treasury pass; their badges stay readable', () => T.flick(-1.3)],
+    [4900, 'Flick back right; with Snap on it settles on the nearest building (320 ms e-inout)', () => T.flick(2.4)],
+    [6400, 'Tap the Tavern: tile press .95, then the interior grows out of the building (300 ms e-emph)', () => DS.tap(document.querySelector('[data-b="tavern"]'))],
+    [7700, 'Hire: polaroid flies to the Crew tab, toast "Hired x1"', () => DS.tap(document.getElementById('hire1'))],
+    [8300, 'Hire again within 10 s: no block, the toast counts up to x2', () => DS.tap(document.getElementById('hire1'))],
+    [9600, 'Back (top left): the room shrinks into its building (220 ms)', () => DS.tap(document.getElementById('in-back'))],
+  ],
+  reset() { T.reset(); },
+};
+</script>
+<script src="feel.js"></script>
+<script src="shell.js"></script>
+<script src="frame.js"></script>
+<script src="town.js"></script>
+</body>
+</html>

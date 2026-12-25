@@ -4,7 +4,7 @@
 // no rules live here.
 import { RAID } from './data05';
 import cardData from '../content/siteVisit/siteVisitCards.json';
-import type { SkillMod } from './battle';
+import type { BattleMods, SkillMod } from './battle';
 import { CLASS_IDS, SKILL_IDS, STAT_KEYS, SV_SKILL_IDS, type BattleSkillId, type ClassId, type MonsterId, type SkillId, type Stats } from './types';
 
 export const VISIT = {
@@ -39,7 +39,10 @@ export const VISIT = {
   // Break Rooms and free picks smaller, so the walls ease to keep the first-try CEO rate in doc 58's band.
   // v2 P7: 1.046, and P8 1.048 again: every visit now goes as a Field Agent with a perk and a Chaperone. The 77-card pool deals evolutions more often (BUILD_WEIGHT) and spreads Auto's builds, which made the
   // first try harder; the wall eases again to keep it near 25%. A fight keeps its foes' scale, so old fights replay.
-  dayGrowth: 1.048, chapterStep: 1.08, tierEveryChapters: 4, enemyHp: 1.0, enemyHit: 1.55,
+  // CA rest (build rules 3): 1.047. The Chaperone no longer echoes the build's run skills (docs/58 §5.5), a hidden buff
+  // worth 3–5 points of CEO rate in every chapter (measured: the Merger hooks alone move nothing). P8's 1.048 was set
+  // with the echo; 1.047 puts every chapter back in doc 58's 18–35% (1.046 overshoots: Slagworks 39%).
+  dayGrowth: 1.047, chapterStep: 1.08, tierEveryChapters: 4, enemyHp: 1.0, enemyHit: 1.55,
   elite: { hp: 2.4, hit: 1.2 }, boss: { hp: 6.0, hit: 1.45 }, ambush: { hp: 2.2, hit: 1.15 },
   /** XP per foe (× tier), per elite or ambush, per Lord; level n → n + 1 costs xpBase + xpStep × (n − 1). */
   xpKill: 10, xpElite: 45, xpBoss: 90, xpBase: 25, xpStep: 12,
@@ -181,7 +184,13 @@ export type CardRarity = 'common' | 'rare' | 'epic' | 'pact' | 'merger';
 export type SetId = 'wellness' | 'safety' | 'performance' | 'flexible' | 'politics' | 'admin';
 export const SET_IDS: readonly SetId[] = ['wellness', 'safety', 'performance', 'flexible', 'politics', 'admin'];
 /** docs/58 §6.3: a Merger is an evolved active plus its catalyst; it fires the active (Lv 5) with these cadences. */
-export interface MergerSpec { active: SkillId; catalyst: string; skills: SkillMod[] }
+/**
+ * A Merger (docs/58 §6.3). `skills` and the card's `passive` are the P7 build (rules 2), kept so its saved fights replay.
+ * `hooks` is doc 58's own effect (rules 3, CA rest), which replaces both: the skills with their hook flags, the battle
+ * mods the hook needs, and the passive lines kept (none: the P7 stat lines stood in for the hooks).
+ */
+export interface MergerSpec { active: SkillId; catalyst: string; skills: SkillMod[];
+  hooks?: { skills: SkillMod[]; mods?: Pick<BattleMods, 'frozenTakenPct' | 'thornsShock' | 'poisonLeechPct' | 'critBleedPct'>; passive?: Passive[] } }
 export interface VisitCard {
   id: string; group: CardGroup; rarity: CardRarity; active?: BattleSkillId; passive?: Passive[];
   /** A class signature: offered only to that class. */
@@ -289,6 +298,7 @@ export const VISIT_CARDS: readonly VisitCard[] = [...raw.cards.map(c => {
   if (c.set && !SET_IDS.includes(c.set)) bad(`${c.id}: set ${c.set}`);
   for (const p of c.passive ?? []) { if (!PASSIVE_TYPES.includes(p.t)) bad(`${c.id}: passive ${p.t}`); if ('stat' in p && Array.isArray(p.stat) && p.stat.some(k => !STATS.has(k))) bad(`${c.id}: stat`); }
   if (c.merger && (!SKILL_SET.has(c.merger.active) || !c.merger.skills.length || c.merger.skills.some(k => k.id !== c.merger!.active))) bad(`${c.id}: merger`);
+  if (c.merger?.hooks && (!c.merger.hooks.skills.length || c.merger.hooks.skills.some(k => k.id !== c.merger!.active))) bad(`${c.id}: merger hooks`);
   if (!(c.max >= 1)) bad(`${c.id}: max`);
   return c;
 }), ...HELPERS, ...PERK_CARDS, ...TRAINING_CARDS, ...DIVISION_CARDS];
