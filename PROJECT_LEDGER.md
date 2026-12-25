@@ -3126,3 +3126,29 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tests: `tests/v1-town.test.tsx` (street physics; the building table against doc 59's ids and 2× sizes; stand-ins that exist and no broken image while the files are missing; facades from the fresh, 8 h and all-open saves; roving focus, keys, ticket, directory), `tests/e2e/town.e2e.mjs` (drag moves the street by transform and opens nothing, keys, directory, Go in, Back to the same building, Crew → Tavern, a fresh company's lots), and the probe `tests/e2e/town-perf-probe.mjs`.
 - Performance (360 × 740, Chromium): moving the street costs what moving a bare div costs (0.36 vs 0.31 ms of style a frame, 0 layout; 3.8 vs 4.0 ms at 4× CPU); the full drag-and-fling probe at 4× CPU ran at a median 33–50 ms a frame against a 33 ms idle floor on the same page, with the machine at load average 25–43 from other agents. A quiet-machine or phone run is still owed.
 - Evidence: tsc 0; build; every art validator, the processor test and the bake check; e2e **58/58** (phone and small; the 54 tours plus 4 Town tests); the 18 px rule measured on every tab root and drill-in at both sizes (the smallest clearance above the raised Defend is 24 px: Crew's last control and the Town's ticket). vitest with 4 CPUs at load average 41: 1702 passed, 14 failed, 75 skipped (1791); every failing file passes when rerun alone except the untouched engine timing test ("< 30 ms" at 52 ms). [Work log](worklogs/claude/20261225-claude-shell-004.md).
+<!-- change: 20261225-claude-soak-001 -->
+### 20261225-claude-soak-001 — soak-test bots (engine and browser) and the first soak report
+- Date: 2026-12-25 UTC. Actor: Claude (QA automation sub-agent). The soak ran on 4c8f199; the commit is rebased onto 6a32b1c. New files only, plus four `soak*` scripts in package.json. Not pushed. No game code changed.
+- **Engine bot** `tools/soak/engineSoak.ts`:
+  - Entry `tests/soak/engineSoak.test.ts`, skipped unless `SOAK=1`; the launcher `tools/soak/engine.mjs` runs it in parallel shards.
+  - Seven policies (idle, casual, real, dedicated, buyall, random, chaos), from fresh `newPlayerCompany` seeds and from every golden save.
+  - Every action is wrapped like V04App's act.
+  - It checks invariants (currencies, the docs/44 gold guard, references, gear slots, caps, timers, monotonic progress, liveness, input mutation) and round-trips the save.
+  - Each finding gets a repro file in tools/soak/out/ (gitignored).
+- **Browser bot** `tests/soak/browserSoak.mjs`: Vite Preview on 4803, a 390×844 touch phone, Auto-continue at 4×, random-but-sensible taps, reloads mid-raid, offline and back. It records errors, stuck screens, overlay stacks, sideways scroll, save loss or shrink, heap growth and long tasks, with screenshots.
+- **Report** `tools/soak/report.mjs` writes docs/audits/soak/<date>-<sha>.md. Usage, and how to point the bots at another worktree or port: [tools/soak/README.md](tools/soak/README.md).
+- **Ran:**
+  - Engine: 41 min on 3 shards, 100 runs: 7 policies × 4 seeds × 60 days, plus 18 golden saves × 4 policies × 3 days. 1.25 M actions, 17,305 raids, 8,538 round trips; 24 runs hit the 200 s cap.
+  - Browser: 30 min, 8 episodes.
+  - [Report](docs/audits/soak/2026-12-25-4c8f199.md).
+- **Findings for the lead to assign** (each has a repro; A–D have a one-call pinned repro):
+  - **A (high)** `promoteMonster` (via Mergers) gives the kept monster a donor's active post although it is posted in a parked division: a double post, which reload repairs.
+  - **B (high)** Mergers consume a monster on the open Item Audit's crew; on reload the audit ends as fallen.
+  - **C (high)** `assignDirector` seats a Director that already holds a parked division's chair: two chairs.
+  - **D (medium)** Remodel keeps stances for posts that are gone.
+  - **E–G (low)** zero temp counts dropped on load; monster looks re-picked on the first reload for old stored tavern offers; the simulator's `spend()` refuses a new player's company while the Interim Supervisor is in place.
+  - **H (low)** gear art not yet cached fails to load offline.
+  - No crash, NaN, negative currency, gold-ceiling breach, progress regression, stuck screen, page error or save loss.
+  - The idle-only player stalls at D3 for 60 days; a design note for Tommy.
+  - A short smoke on 6a32b1c reproduced A, B and D–G. It also showed the v0.13 deferred reshape-on-load migration, which is by design and now logged as info.
+- **Evidence:** `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` on 6a32b1c+this: 1766 passed, 11 failed, 76 skipped. All 11 are timeouts or timing checks under a shared-machine load average of 25–45 from other agents, in v10-navigation, v1-a11y, v1-polish and v08-threat-advice. Each of those files passes alone: 21/21, 29/29, 27/27 and 17/17. The soak entry is skipped without `SOAK=1`. `npm run build` OK; `python3 scripts/check_ledger.py --staged` exit 0. [Work log](worklogs/claude/20261225-claude-soak-001.md).
