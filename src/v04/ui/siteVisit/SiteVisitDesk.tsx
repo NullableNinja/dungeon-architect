@@ -5,6 +5,7 @@ import type { CompanyState } from '../../engine/company';
 import { deptAt } from '../../engine/siteVisitSave';
 import { isUnlocked } from '../../engine/unlocks';
 import type { Act } from '../act';
+import { LiaisonDesk } from './Liaison';
 
 const Screen = lazy(() => import('./SiteVisitScreen').then(m => ({ default: m.SiteVisitScreen })));
 
@@ -27,5 +28,7 @@ export function SiteVisitDesk({ company, act, defaultOpen = false, onClosed }: {
       <b>{deskLine(company, Date.now())}</b>
     </button>
     {open && <Suspense fallback={null}><Screen company={company} act={act} onClose={() => { setOpen(false); onClosed?.(); }} /></Suspense>}
+    {/* v2 P9 (docs/58 §9.3): the Liaison wall (Trophy Wall, Headhunting, Annual Review), looks only */}
+    <LiaisonDesk company={company} />
   </>;
 }

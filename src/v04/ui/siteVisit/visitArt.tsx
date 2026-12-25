@@ -2,8 +2,8 @@
 // art for the MVP). Rooms are the biome-library stages with a department sign; cards draw the run skills' effect art or
 // a ui-kit stat icon; the rival's staff are the monster library; the Lord is the theme Director's art.
 import type { CSSProperties } from 'react';
-import { CharacterSprite, DirectorSprite, EffectSprite, MonsterSprite, stageUrl, themeArtUrl } from '../art05';
-import { UiIcon, uiKitUrl, type UiIconName } from '../art';
+import { CharacterSprite, DirectorSprite, EffectSprite, MonsterSprite, effectUrl, stageUrl, themeArtUrl } from '../art05';
+import { UiIcon, uiIconUrl, uiKitUrl, type UiIconName } from '../art';
 import { pickMonsterLook } from '../../engine/monsterLooks';
 import { visitCard } from '../../engine/siteVisitData';
 import type { DayKind } from '../../engine/siteVisitData';
@@ -118,3 +118,44 @@ export function Portrait({ type }: { type: MonsterId }) {
 export const AgentSprite = ({ look, cls, pose = 'idle' }: { look: string; cls: ClassId; pose?: 'idle' | 'action' }) => <CharacterSprite look={look} classId={cls} pose={pose} />;
 export const tapeUrl = () => themeArtUrl('tape_masking');
 export const linedUrl = () => themeArtUrl('paper_lined');
+
+// ---------------------------------------------------------------- v2 P11: CA-1's processed pieces in the new screens
+/** A CA batch's processed file by doc 58 manifest id (standIns.ts `art`), or undefined until that batch lands. */
+export const caUrl = (id: string): string | undefined => { const a = STAND_INS.art[id]; return a ? v05File(a[0], a[1]) : undefined; };
+/** The rival's logo (AV-7a): its die-cut sticker; the stand-in is the CSS dot. */
+export const logoUrl = (rival: string) => caUrl(`logo_${rival}`);
+/** An Intelligence Division node's emblem (AV-7d, `node_<branch>_<tier>`). */
+export const nodeUrl = (node: string) => caUrl(`node_${node}`);
+/** The Intel folder, Keycard, Shred and Merger seal (AV-7c). */
+export const intelIconUrl = (which: 'folder' | 'keycard' | 'shred' | 'merger_seal') => caUrl(`intel_${which}`);
+/** The report kit (AV-7f): the share card's kraft frame (left half) and the Field Report header plate (right half). */
+export const reportKitUrl = () => caUrl('report_kit');
+/** A map pin piece (AV-7b). */
+export const pinUrl = (which: 'card' | 'pushpin' | 'padlock_tag' | 'red_string_end') => caUrl(`map_pin_${which}`);
+/** A CEO's bust (AV-6b) where its batch has landed (CA-1: Undertow), else undefined (the roster stand-in draws). */
+export const ceoBustUrl = (rival: string) => caUrl(`ceo_${rival}_bust`);
+/** A biome's doorway arch (AV-1b, CA-1: sewer and postal). */
+export const doorUrl = (biome: string) => caUrl(`${biome}_door`);
+/** The Intel folder icon: CA-1's art, or the inline SVG stand-in. */
+export function IntelArt({ size = 22 }: { size?: number }) {
+  const url = intelIconUrl('folder');
+  if (url) return <img src={url} alt="" aria-hidden="true" draggable={false} width={size} height={size} style={{ objectFit: 'contain' }} />;
+  return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z" fill="#5FB8E8" stroke="#23304B" strokeWidth="1.6" /><path d="M7 13h10M7 16h6" stroke="#23304B" strokeWidth="1.6" /></svg>;
+}
+/** A rival's logo: CA-1's sticker, else the stand-in dot in its accent with its initial. */
+export function RivalLogo({ rival, size = 28 }: { rival: { id: string; accent: string; short: string }; size?: number }) {
+  const url = logoUrl(rival.id);
+  if (url) return <img className="sv-logo-img" src={url} alt="" aria-hidden="true" draggable={false} width={size} height={size} />;
+  return <span className="sv-logo" style={{ background: rival.accent, width: size, height: size }} aria-hidden="true">{rival.short.charAt(0)}</span>;
+}
+/** A card's icon as a URL, for the share card's canvas: CA art, Field Kit gear, an active's effect, else a stat icon. */
+export function cardIconUrl(id: string): string | undefined {
+  const card = visitCard(id);
+  if (card?.kit) return v05File('gear', STAND_INS.kit[id] ?? '');
+  const ca1 = caUrl(`card_${id}`); if (ca1) return ca1;
+  const stand = STAND_INS.cards[`card_${id}`]; if (stand) return effectUrl(stand.effect);
+  if (card?.active) return effectUrl(card.active as SkillId);
+  const p = card?.passive?.[0];
+  const key = !p ? 'attack' : p.t === 'stat' ? p.stat[0]! : p.t === 'mod' ? p.key : p.t === 'pt' ? p.stat : p.t;
+  return uiIconUrl(PASSIVE_ICON[key] ?? 'card');
+}

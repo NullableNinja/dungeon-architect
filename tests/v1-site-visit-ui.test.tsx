@@ -248,6 +248,7 @@ describe('the Site Visit screen', () => {
     vi.useFakeTimers();
     const h = screen(at('controls'), { auto: false, speed: 1 });
     startHere();
+    reactAct(() => { q<HTMLButtonElement>('[data-mode-chip]')!.click(); }); // v2 P10 [C10]: one mode chip opens Auto, Watch, speed and the preset
     const auto = q<HTMLButtonElement>('[data-auto-toggle]')!;
     expect(auto.getAttribute('aria-pressed')).toBe('false');
     reactAct(() => { auto.click(); });
@@ -256,6 +257,8 @@ describe('the Site Visit screen', () => {
     reactAct(() => { q<HTMLButtonElement>('[data-speed="4"]')!.click(); });
     expect(q('[data-speed="4"]')!.getAttribute('aria-pressed')).toBe('true');
     expect(JSON.parse(window.localStorage.getItem('dungeon-architect:site-visit:prefs')!)).toEqual({ auto: true, speed: 4 });
+    expect(q('[data-mode-chip]')!.textContent).toBe('Auto4x');
+    reactAct(() => { q<HTMLButtonElement>('[data-mode-close]')!.click(); });
     reactAct(() => { q<HTMLButtonElement>('[data-menu]')!.click(); });
     const sw = q<HTMLButtonElement>('[role="switch"]')!;
     reactAct(() => { sw.click(); });

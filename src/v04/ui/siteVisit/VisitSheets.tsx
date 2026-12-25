@@ -5,7 +5,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import {
-  VISIT, VOUCHERS, autoEvent, autoHighlight, autoPick, autoPrizePick, currentEvent, eventChoiceOk, maxHpOf, nextSeniorityAt, nextVoucherIn,
+  VISIT, VOUCHERS, autoEvent, autoHighlight, autoPick, autoPrizePick, currentEvent, eventChoiceOk, eventDiscount, maxHpOf, nextSeniorityAt, nextVoucherIn,
   type Applicant, type FightRead, type FieldReport, type PickSource, type SiteVisitDept, type SiteVisitState,
 } from '../../engine/siteVisit';
 import { PRIZES, PRIZE_TIERS, REELS, eventById, oddsOf, priceOf, type VisitEvent } from '../../engine/siteVisitEvents';
@@ -13,12 +13,10 @@ import { playPrize } from './prizeSound';
 import { PACE, visitCard } from '../../engine/siteVisitData';
 import { DEPT_NAME, SOLO_KIT, cardEffect, cardFlavor, cardName } from '../../engine/siteVisitText';
 const PRIZE_NAMES = PRIZES.names;
-import { RIVALS, STAR_INTEL, rivalOf, starCount } from '../../engine/siteVisitRivals';
+import { RIVALS, rivalOf } from '../../engine/siteVisitRivals';
 import { classText } from '../../engine/content';
 import { abbreviate } from '../../engine/format';
-import { nemesisIdentity } from '../../engine/nemesis';
-import { UiIcon, uiKitUrl } from '../art';
-import { themeArtUrl } from '../art05';
+import { UiIcon } from '../art';
 import { play } from '../sound';
 import { AgentSprite, CardArt, EventArt, KeycardIcon, redTapeUrl } from './visitArt';
 import { EpicMeter, PinsRow, PinsSheet, PresetPicker, setTag } from './BuildSheets';
@@ -192,7 +190,8 @@ const SHEET_DATA: Record<VisitEvent['kind'], string> = { treasure: 'treasure', s
 /** The kicker over an event: its kind, or the rival's name for a signature event. */
 export const eventKicker = (v: SiteVisitState, e: VisitEvent) => (e.rival ? `${(RIVALS.find(r => r.id === e.rival) ?? rivalOf(v.chapter)).name} \u00b7 signature event` : e.family === 'petty' ? 'Lost Property \u00b7 Petty Cash' : KIND_KICK[e.kind]);
 /** Today's event: a card per choice with its odds, its cost and what it does; Auto's choice outlined, taken after a read. */
-export function EventChoiceSheet({ v, auto, speed, onChoose }: { v: SiteVisitState; auto: boolean; speed: number; onChoose: (choice: number) => void }) {
+export function EventChoiceSheet({ v, auto, speed, onChoose, odds: oddsSheet = false }: { v: SiteVisitState; auto: boolean; speed: number; onChoose: (choice: number) => void;
+  /** v2 P9, Odds Sheet (Intelligence Division, Analysis 2): each outcome's odds and what it does. */ odds?: boolean }) {
   const e = currentEvent(v)!;
   const taken = v.event?.taken ?? [];
   const key = `${v.day}:${e.id}:${taken.join(',')}:${v.cash}`;
@@ -208,13 +207,16 @@ export function EventChoiceSheet({ v, auto, speed, onChoose }: { v: SiteVisitSta
       const ok = eventChoiceOk(v, i);
       const done = e.multi && !ch.walk && taken.includes(i);
       const odds = ch.outcomes.length > 1 && ch.outcomes.some(o => o.good) ? oddsOf(ch, bonus).reduce((t, p, k) => t + (ch.outcomes[k]!.good ? p : 0), 0) : null;
-      const price = ch.cost?.cash ? priceOf(ch, v.event?.discount) : 0;
+      const price = ch.cost?.cash ? priceOf(ch, eventDiscount(v)) : 0;
+      const free = !!ch.cost?.cash && !!v.event?.free;
       return <button key={`${key}:${i}`} type="button" className="sv-card-btn" data-option={i} data-walk={ch.walk || undefined} data-auto={auto && a === i ? '' : undefined} disabled={!ok}
         aria-label={`${ch.label}${odds !== null ? ` (${Math.round(odds * 100)}%)` : ''}${price ? `, ${price} petty cash` : ''}${ch.cost?.redTape ? ', 1 Red Tape' : ''}${ch.pact ? ', a pact' : ''}: ${ch.effect}${done ? ' Bought.' : ok ? '' : ' Not possible now.'}`} onClick={() => onChoose(i)}>
         <span className="sv-art"><EventArt id={e.id} walk={!!ch.walk} /></span>
         <span className="sv-tx"><span className="sv-nm">{ch.label}{odds !== null && <span className="sv-rar" data-rarity="rare">{Math.round(odds * 100)}%</span>}
-          {price ? <span className="sv-tag">{price} petty cash</span> : null}{ch.cost?.redTape ? <span className="sv-tag">Red Tape 1</span> : null}{ch.pact && <span className="sv-rar" data-rarity="pact">Pact</span>}</span>
-          <span className="sv-ef">{ch.effect}</span>{!ok && !done && <span className="sv-fl">{ch.cost?.cash && v.cash < price ? `Needs ${price} petty cash.` : ch.cost?.redTape ? 'Needs a Red Tape token.' : 'Not possible right now.'}</span>}</span>
+          {price ? <span className="sv-tag">{price} petty cash</span> : free ? <span className="sv-tag" data-free>On the house</span> : null}{ch.cost?.redTape ? <span className="sv-tag">Red Tape 1</span> : null}{ch.pact && <span className="sv-rar" data-rarity="pact">Pact</span>}</span>
+          <span className="sv-ef">{ch.effect}</span>
+          {oddsSheet && ch.outcomes.length > 1 && <span className="sv-oddsheet" data-odds-sheet>{oddsOf(ch, bonus).map((p, k) => `${Math.round(p * 100)}%: ${ch.outcomes[k]!.line ?? (ch.outcomes[k]!.good ? 'it goes well' : 'it does not')}`).join(' \u00b7 ')}</span>}
+          {!ok && !done && <span className="sv-fl">{ch.cost?.cash && v.cash < price ? `Needs ${price} petty cash.` : ch.cost?.redTape ? 'Needs a Red Tape token.' : 'Not possible right now.'}</span>}</span>
         {done && <span className="sv-stamp" aria-hidden="true">BOUGHT</span>}
       </button>;
     })}</div>
@@ -360,40 +362,7 @@ export function CeoDoorSheet({ v, read, auto, speed, onGo, onPartial }: { v: Sit
   </Sheet>;
 }
 
-// ---------------------------------------------------------------- the Field Report
-export function FieldReportSheet({ r, seed, onFile, filing }: { r: FieldReport; seed: string; onFile: () => void; filing: boolean }) {
-  const stamp = uiKitUrl('stamp', r.home ? 'written_off' : 'approved');
-  const rival = rivalOf(r.chapter);
-  const fresh = starCount(r.newStars ?? 0);
-  const rows: { icon: ReactNode; name: string; note?: string; value: string; data: string }[] = [
-    { icon: <UiIcon name="gold" />, name: 'Expense claim (gold)', note: r.capped ? `${VISIT.reCap.toFixed(2)} raid pots of your frontier (the claim\u2019s cap; ${r.re.toFixed(2)} earned)` : `${r.re.toFixed(2)} raid pots of your frontier`, value: abbreviate(r.gold), data: 'gold' },
-    ...(r.prizes ? [{ icon: <UiIcon name="gold" />, name: 'Petty Cash prizes', note: 'Inside the expense claim above (its cap covers them)', value: `+${r.prizes.toFixed(2)} RE`, data: 'prizes' }] : []),
-    ...(r.secrets ? [{ icon: <KeycardIcon />, name: 'Secret rooms found', note: 'Bullseye: the die showed the day', value: `${r.secrets}`, data: 'secrets' }] : []),
-    { icon: <UiIcon name="soul" />, name: 'Souls', note: `${r.kills} of the rival\u2019s staff`, value: abbreviate(r.souls), data: 'souls' },
-    ...(r.crates ? [{ icon: <UiIcon name="chest" />, name: 'Supply Crate', note: 'Travel Voucher', value: `x${r.crates}`, data: 'crates' }] : []),
-    ...(r.referral ? [{ icon: <UiIcon name="card" />, name: 'Exit Interview referral', note: 'A free Tavern hire', value: 'x1', data: 'referral' }] : []),
-    ...(r.intel ? [{ icon: <img src={themeArtUrl('seal_horn_ember') ?? ''} alt="" aria-hidden="true" />, name: `Intel on ${nemesisIdentity(seed).name}`, note: r.intelItem ? `Their next visit comes without ${r.intelItem}` : 'Filed: nothing up their sleeve yet', value: 'Filed', data: 'intel' }] : []),
-    ...(r.stars ? [{ icon: <span className="sv-stars" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} data-on={(r.stars! >> i) & 1 ? '' : undefined} />)}</span>, name: `Dossier stars: ${rival.short}`,
-      note: fresh ? `${fresh} new: ${STAR_INTEL} Intel each, once` : 'Already filed', value: `${starCount(r.stars)}/3`, data: 'stars' }] : []),
-    ...(r.intelPoints ? [{ icon: <span className="sv-ic-intel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" fill="#5FB8E8" stroke="#23304B" strokeWidth="1.6" /><path d="M7 13h10M7 16h6" stroke="#23304B" strokeWidth="1.6" /></svg></span>,
-      name: 'Intel for the Intelligence Division', note: 'Never gold. It waits for the Division.', value: `+${r.intelPoints}`, data: 'intel-points' }] : []),
-    { icon: <UiIcon name="card" />, name: `Seniority: ${r.agent.name}`, note: r.seniorityUp ? 'Seniority up: +3% to every stat on their next visit' : 'Days on the job count towards the next level', value: `${r.seniority}`, data: 'seniority' },
-  ];
-  const finding = rival.story.finding;
-  return <Sheet label="Field Report" data="report">
-    {stamp && <img className="sv-stampbig" src={stamp} alt={r.home ? 'Written off' : 'Approved'} draggable={false} />}
-    <h2>Field Report</h2>
-    <div className="sv-sheet-sub">{r.agent.name}, {r.day} business days at {rival.name}. {r.home ? `Sent home on day ${r.day}` : r.bosses ? `Beat the CEO and reached day ${r.day}` : `Clocked out after day ${r.day}`}{r.best ? ' (a personal best)' : ''}. Finding: {finding}</div>
-    <ul className="sv-list">{rows.map(x => <li key={x.data} data-report={x.data}>{x.icon}<span>{x.name}{x.note && <small>{x.note}</small>}</span><span className="sv-v">{x.value}</span></li>)}</ul>
-    {r.story && <p className="sv-story" data-loss-story><b>{r.story.line}</b> {r.story.fix}</p>}
-    {r.partial && <p className="sv-fine" data-partial>A partial report, filed at the Corner Office door. The CEO is still in there.</p>}
-    {r.opened && <p className="sv-fine" data-chapter-opened>New rival on the map: {rivalOf(r.opened).name}.</p>}
-    {r.nemesis && <p className="sv-fine" data-nemesis-line>{nemesisIdentity(seed).name} took day 20 at {rival.short}. They will not do that again until they next visit your dungeon.</p>}
-    {r.raceWon !== undefined && <p className="sv-fine">{r.raceWon ? `${nemesisIdentity(seed).name} lost the race.` : `${nemesisIdentity(seed).name} won the race. They will mention it.`}</p>}
-    {!r.voucher && (r.crates === 0) && <p className="sv-fine">Reach day 20 with a Travel Voucher for a crate and intel.</p>}
-    <div className="sv-row"><button type="button" className="sv-btn" data-primary data-file-report disabled={filing} onClick={onFile}>File the report: back to the map</button></div>
-  </Sheet>;
-}
+// The Field Report moved to FieldReport.tsx (v2 P10, docs/58 §13.5: the timeline, the best moment, count-ups, the share card).
 
 // ---------------------------------------------------------------- the menu
 export function MenuSheet({ v, reduced, onReduced, onClockOut, onLeave, onClose, preset, onPreset }: { v: SiteVisitState | null; reduced: boolean; onReduced: (on: boolean) => void; onClockOut: () => void; onLeave: () => void; onClose: () => void;

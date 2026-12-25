@@ -258,3 +258,81 @@ test('Competitor Analysis (P8): recruit a Field Agent, merge and equip their Fie
   expect(c.siteVisit.owned).toMatchObject({ kit_stapler: 2, kit_jacket: 1 });
   expect(c.siteVisits.roster[0].kit).toMatchObject({ weapon: 'a1', armour: 'a4' });
 });
+
+test('Competitor Analysis (P9–P10): buy a Division node, file a report with its timeline and render the share card on a phone', async ({ app }, info) => {
+  const { page } = app;
+  test.setTimeout(4 * 60_000);
+  if (info.project.name !== 'phone') return;
+  // A department with Intel to spend and a best day at Brimstone (the save is the game's own JSON).
+  const base = JSON.parse(save);
+  const raw = JSON.stringify({ ...base, company: { ...base.company, siteVisits: { vouchers: 1, nextAt: null, started: 0, filed: 0, chapters: 1, best: { 1: 12 }, agents: {}, intel: 0, intelPoints: 300 } } });
+  await page.addInitScript(({ key, raw, prefs }) => {
+    if (sessionStorage.getItem('sv-e2e')) return;
+    sessionStorage.setItem('sv-e2e', '1');
+    localStorage.setItem(key, raw);
+    localStorage.setItem('dungeon-architect:site-visit:prefs', prefs);
+  }, { key: SAVE_KEY, raw, prefs: JSON.stringify({ auto: false, speed: 1 }) });
+  await page.goto('./');
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  // The Intelligence Division: buy Fitness Allowance with Intel.
+  await page.locator('[data-tab="intel"]').tap();
+  await expect(page.locator('[data-node]')).toHaveCount(24);
+  await checkSizes(page, 'intelligence division');
+  await page.locator('[data-node="fo_1"]').tap();
+  await checkSizes(page, 'division node');
+  await page.locator('[data-buy-node="fo_1"]').tap();
+  await expect.poll(async () => (await readCompany(page)).siteVisits.tree?.fo ?? 0).toBe(1);
+  expect((await readCompany(page)).siteVisits.intelPoints).toBe(255);
+  await page.locator('[data-tab="briefs"]').tap();
+  await expect(page.locator('[data-market-research]')).toBeVisible();
+  await checkSizes(page, 'market research');
+  await page.locator('[data-tab="records"]').tap();
+  await expect(page.locator('[data-hall-of-records]')).toContainText('Your best day');
+  await checkSizes(page, 'hall of records');
+  await page.locator('[data-tab="map"]').tap();
+  await page.locator('[data-pin="1"]').tap();
+  await page.locator('[data-choose-agent]').tap();
+  await page.locator('[data-start-visit]').tap();
+  await page.locator('[data-next-day]').tap(); // Auto is off: Start day 1
+  await expect(page.locator('[data-sheet="pick"]')).toBeVisible({ timeout: 15_000 });
+  expect((await readCompany(page)).siteVisit.owned.div_fo_1).toBe(1);
+  // The evening of day 6, with a secret room on day 4 and a best moment; then clock out from the menu.
+  await page.evaluate(key => {
+    window.dispatchEvent(new Event('pagehide'));
+    const s = JSON.parse(localStorage.getItem(key));
+    const v = s.company.siteVisit;
+    Object.assign(v, { day: 6, stage: 'dusk', picks: [], kinds: ['start', 'enemy', 'treasure', 'enemy', 'shrine', 'enemy'], secretDays: [4], owned: { ...v.owned, fireball: 3 },
+      moment: { d: 5, n: 157, foe: 'the Night Courier', by: 'fireball' } });
+    delete v.offer; delete v.last; delete v.event;
+    localStorage.setItem(key, JSON.stringify(s));
+  }, SAVE_KEY);
+  await page.reload();
+  await settleAway(page);
+  await selectRoom(page, 'HQ');
+  await page.locator('.v10-hq [data-hq="site_visit"]').tap();
+  await expect(page.locator('[data-ticker]')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-ghost-pin]')).toHaveText('Your best: 12');
+  await checkSizes(page, 'notes ticker');
+  await page.locator('[data-menu]').tap();
+  await page.locator('[data-clock-out]').tap();
+  const report = page.locator('[data-sheet="report"]');
+  await expect(report).toBeVisible({ timeout: 15_000 });
+  await expect(report.locator('[data-timeline] i')).toHaveCount(6);
+  await expect(report.locator('[data-timeline] i[data-secret]')).toHaveCount(1);
+  await expect(report.locator('[data-best-moment]')).toContainText('Fireball hit the Night Courier for 157');
+  await checkSizes(page, 'field report v2');
+  // The share card: a 1080 x 1350 PNG, downloaded where the browser cannot share files.
+  await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); });
+  const [download] = await Promise.all([page.waitForEvent('download'), report.locator('[data-share-card]').tap()]);
+  expect(download.suggestedFilename()).toBe('site-visit-day-6.png');
+  const png = readFileSync(await download.path());
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
+  await page.locator('[data-spend-intel]').tap();
+  await expect(page.locator('[data-intel-division]')).toBeVisible();
+  const c = await readCompany(page);
+  expect(c.siteVisit ?? null).toBeNull();
+  expect(c.siteVisits.filed).toBe(1);
+  expect(c.siteVisits.intelPoints).toBeGreaterThan(255);
+});

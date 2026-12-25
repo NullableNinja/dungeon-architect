@@ -473,7 +473,9 @@ describe('saves and determinism (docs/58 §16 streams)', () => {
     const c = onEvent('S5');
     const v = { ...visit(c), stage: 'dusk' as const, revealed: true, tally: { ...visit(c).tally, intel: 30, defectors: 1 } };
     const filed = fileReport(clockOut({ ...c, siteVisit: v }), 0);
-    expect(filed.siteVisits!.intelPoints).toBe(30);
+    const r = reportOf(clockOut({ ...c, siteVisit: v }), 0);
+    expect(r.intelFrom!.events).toBe(30);
+    expect(filed.siteVisits!.intelPoints).toBe(r.intelPoints); // v2 P9: with the days survived (docs/58 §9.1)
     expect(filed.siteVisits!.revealed).toEqual({ 1: true });
     expect(filed.siteVisits!.defectors).toBe(1);
   });

@@ -10,7 +10,8 @@ import { abbreviate } from '../../engine/format';
 import { uiKitUrl } from '../art';
 import { v05File } from '../artFiles';
 import { STAND_INS } from './standIns';
-import { Portrait } from './visitArt';
+import { IntelArt, Portrait, RivalLogo, ceoBustUrl, pinUrl } from './visitArt';
+import { TERMS, TERM_IDS, TERM_INTEL_PCT, hasNode, termsOpen, type TermId } from '../../engine/siteVisitMeta';
 import { Sheet } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
 
@@ -31,9 +32,12 @@ export function campaignProgress(dept: SiteVisitDept | null): { beaten: number; 
   return { beaten, stars };
 }
 
-export const IntelIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z" fill="#5FB8E8" stroke="#FFFAF0" strokeWidth="1.6" /><path d="M7 13h10M7 16h6" stroke="#23304B" strokeWidth="1.6" /></svg>;
+export const IntelIcon = () => <IntelArt size={24} />;
 const Stars = ({ n, label }: { n: number; label?: string }) => <span className="sv-stars" role="img" aria-label={label ?? `${n} of 3 stars`}>{[0, 1, 2].map(i => <i key={i} data-on={i < n || undefined} />)}</span>;
-const LogoDot = ({ r }: { r: Rival }) => <span className="sv-logo" style={{ background: r.accent }} aria-hidden="true">{r.short.charAt(0)}</span>;
+/** v2 P11: CA-1's rival logos (AV-7a), the accent dot where a logo is missing. */
+const LogoDot = ({ r }: { r: Rival }) => <RivalLogo rival={r} size={30} />;
+/** v2 P11: a CEO's bust where its CA batch has landed (CA-1: Undertow), else the roster stand-in. */
+const CeoFace = ({ r }: { r: Rival }) => { const bust = ceoBustUrl(r.id); return bust ? <img src={bust} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : <Portrait type={r.ceo.art} />; };
 
 export function CompetitorMap({ dept, onPin }: { dept: SiteVisitDept | null; onPin: (chapter: number) => void }) {
   const map = v05File(STAND_INS.map.group, STAND_INS.map.id);
@@ -46,10 +50,11 @@ export function CompetitorMap({ dept, onPin }: { dept: SiteVisitDept | null; onP
         const style: CSSProperties = { left: `${(100 * r.pin.x) / W}%`, top: `${(100 * r.pin.y) / H}%`, width: `${(100 * (r.pin.w ?? 124)) / W}%` };
         const label = `Chapter ${r.chapter}: ${r.name}. ${p.open ? `${p.stars} of 3 stars${p.best ? `, best day ${p.best}` : ''}${p.cleared ? ', cleared' : ''}${p.current ? ', the current rival' : ''}` : `Locked: beat chapter ${r.chapter - 1}'s CEO`}. Open the dossier.`;
         return <button key={r.id} type="button" className="sv-pin" style={style} data-pin={r.chapter} data-locked={!p.open || undefined} data-current={p.current || undefined} aria-label={label} onClick={() => onPin(r.chapter)}>
-          <span className="sv-pin-ceo" aria-hidden="true"><Portrait type={r.ceo.art} /></span>
+          {pinUrl('pushpin') && <img className="sv-pin-push" src={pinUrl('pushpin')} alt="" aria-hidden="true" draggable={false} />}
+          <span className="sv-pin-ceo" aria-hidden="true"><CeoFace r={r} /></span>
           <span className="sv-pin-ch" aria-hidden="true">Chapter {r.chapter}</span>
           <span className="sv-pin-nm" aria-hidden="true">{r.short}</span>
-          <span className="sv-pin-st" aria-hidden="true"><Stars n={p.stars} />{!p.open && uiKitUrl(STAND_INS.locked.kind, STAND_INS.locked.id) && <img src={uiKitUrl(STAND_INS.locked.kind, STAND_INS.locked.id)} alt="" />}</span>
+          <span className="sv-pin-st" aria-hidden="true"><Stars n={p.stars} />{!p.open && (pinUrl('padlock_tag') ?? uiKitUrl(STAND_INS.locked.kind, STAND_INS.locked.id)) && <img src={pinUrl('padlock_tag') ?? uiKitUrl(STAND_INS.locked.kind, STAND_INS.locked.id)} alt="" />}</span>
           {p.cleared && uiKitUrl(STAND_INS.cleared.kind, STAND_INS.cleared.id) && <img className="sv-pin-done" src={uiKitUrl(STAND_INS.cleared.kind, STAND_INS.cleared.id)} alt="" aria-hidden="true" />}
         </button>;
       })}
@@ -63,9 +68,10 @@ export function CompetitorMap({ dept, onPin }: { dept: SiteVisitDept | null; onP
 }
 
 /** Whether the dossier shows the CEO's second phase: once you have reached the CEO there, or found the CEO's file (Discovery, the War Room). */
-export const phaseTwoKnown = (dept: SiteVisitDept | null, chapter: number) => (dept?.best[String(chapter)] ?? 0) >= VISIT.bossDay || !!dept?.revealed?.[String(chapter)];
+export const phaseTwoKnown = (dept: SiteVisitDept | null, chapter: number) => (dept?.best[String(chapter)] ?? 0) >= VISIT.bossDay || !!dept?.revealed?.[String(chapter)] || hasNode(dept, 'an_5'); // v2 P9: Leaked Org Chart
 
-export function DossierSheet({ dept, chapter, onChoose, onClose }: { dept: SiteVisitDept | null; chapter: number; onChoose: () => void; onClose: () => void }) {
+export function DossierSheet({ dept, chapter, onChoose, onClose, terms = [], onTerms }: { dept: SiteVisitDept | null; chapter: number; onChoose: () => void; onClose: () => void;
+  /** v2 P9 (docs/58 §11.3): Contract Terms for the next visit here, once this CEO is beaten. */ terms?: TermId[]; onTerms?: (t: TermId[]) => void }) {
   const r = rivalOf(chapter), p = pinState(dept, chapter), ceo = r.ceo;
   const mask = dept?.stars?.[String(chapter)] ?? (p.cleared ? 1 : 0);
   const objectives = [`Beat the CEO on day ${VISIT.bossDay}`, 'Reach day 45 in Overtime', r.star.text];
@@ -76,7 +82,7 @@ export function DossierSheet({ dept, chapter, onChoose, onClose }: { dept: SiteV
     <h2><LogoDot r={r} /> {r.name}</h2>
     <div className="sv-sheet-sub">{r.line}</div>
     <div className="sv-dossier">
-      <div className="sv-dossier-pic" aria-hidden="true"><Portrait type={ceo.art} /></div>
+      <div className="sv-dossier-pic" aria-hidden="true"><CeoFace r={r} /></div>
       <dl>
         <dt>CEO</dt><dd>{ceo.name}, {ceo.title}</dd>
         <dt>Premises</dt><dd>{premises}</dd>
@@ -86,6 +92,12 @@ export function DossierSheet({ dept, chapter, onChoose, onClose }: { dept: SiteV
     </div>
     <p className="sv-ceo-line" data-ceo-phases><b>The CEO on day {VISIT.bossDay}.</b> Phase 1 &ldquo;{ceo.phases[0].name}&rdquo;: {ceo.phases[0].hint}. {known ? <>Phase 2 &ldquo;{ceo.phases[1].name}&rdquo;: {ceo.phases[1].hint}.</> : <>Phase 2: classified until you reach the CEO, or find the file.</>} Boardroom rule &ldquo;{ceo.rule.name}&rdquo;: {ceo.rule.text}</p>
     <ul className="sv-objectives" aria-label="Dossier stars">{objectives.map((o, i) => <li key={o} data-on={(mask >> i) & 1 ? '' : undefined}><i aria-hidden="true" /><span>{o}{(mask >> i) & 1 ? <span className="sv-sr"> (earned)</span> : null}</span></li>)}</ul>
+    {onTerms && termsOpen(dept, chapter) && <fieldset className="sv-terms" data-contract-terms>
+      <legend>Contract Terms <small>optional: each clause +{TERM_INTEL_PCT}% Intel, never gold</small></legend>
+      {TERM_IDS.map(t => <button key={t} type="button" className="sv-term" aria-pressed={terms.includes(t)} data-term={t} onClick={() => onTerms(terms.includes(t) ? terms.filter(x => x !== t) : TERM_IDS.filter(x => x === t || terms.includes(x)))}>
+        <b>{TERMS[t].name}</b><small>{TERMS[t].text}</small></button>)}
+      {terms.length > 0 && <p className="sv-fine" data-terms-line>{terms.length} clause{terms.length === 1 ? '' : 's'}: +{terms.length * TERM_INTEL_PCT}% Intel on the next visit here.</p>}
+    </fieldset>}
     <div className="sv-fine" data-dossier-best>{p.best ? `Personal best here: day ${p.best}.` : !p.open ? `Opens when you beat chapter ${r.chapter - 1}'s CEO.` : 'No visit filed yet.'}{p.open && p.cleared ? ' Visit again any time.' : ''}</div>
     <div className="sv-row">
       <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>

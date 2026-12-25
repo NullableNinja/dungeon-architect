@@ -173,7 +173,9 @@ export const PASSIVE_TYPES: readonly Passive['t'][] = ['stat', 'mod', 'execute',
 /** docs/58 §6.1: the groups of the 77 (and the mode's own hidden helpers: Field Kit items and a pact's scar). */
 export type CardGroup = 'active' | 'passive' | 'signature' | 'senior' | 'pact' | 'merger' | 'kit' | 'scar'
   /** v2 P8 (docs/58 §5): a Field Agent's perk, Training Records and the Album bonus, carried in the build as hidden cards. */
-  | 'perk' | 'training' | 'album';
+  | 'perk' | 'training' | 'album'
+  /** v2 P9 (docs/58 §9.2): an Intelligence Division node that acts in a fight (Field Operations), carried as a hidden card. */
+  | 'division';
 export type CardRarity = 'common' | 'rare' | 'epic' | 'pact' | 'merger';
 /** docs/58 §6.4: the six policy sets. */
 export type SetId = 'wellness' | 'safety' | 'performance' | 'flexible' | 'politics' | 'admin';
@@ -260,6 +262,23 @@ const TRAINING_CARDS: VisitCard[] = [
   ...(['paperwork', 'facilities', 'compliance'] as const).map((d): VisitCard => ({ id: `train_spec_${d}`, group: 'training', rarity: 'common', hidden: true, passive: [{ t: 'deptUp', dept: d }], max: 1 })),
   { id: 'album_bonus', group: 'album', rarity: 'common', hidden: true, passive: [{ t: 'stat', stat: ['hp', 'atk', 'def', 'mag', 'res', 'spd'], pct: 0.5 }], max: 10 },
 ];
+/**
+ * v2 P9 (docs/58 §9.2, §9.4): the Intelligence Division's Field Operations nodes that act in a fight, as hidden cards
+ * (the visit's build carries them, so a fight's snapshot replays). The whole Division adds at most DIVISION_CAP_PCT to
+ * any stat (agentStats clamps it, as it does the Field Kit). Field Rations is a Break Room bonus, not a stat.
+ */
+export const DIVISION_CAP_PCT = 15;
+const ALL_STATS: StatList = ['hp', 'atk', 'def', 'mag', 'res', 'spd'];
+const DIVISION_CARDS: VisitCard[] = ([
+  ['div_fo_1', [{ t: 'stat', stat: ['hp'], pct: 3 }]],
+  ['div_fo_2', [{ t: 'stat', stat: ['atk', 'mag'], pct: 3 }]],
+  ['div_fo_3', [{ t: 'stat', stat: ['def', 'res'], pct: 3 }]],
+  ['div_fo_4', [{ t: 'rest', pct: 10 }]],
+  ['div_fo_5', [{ t: 'stat', stat: ALL_STATS, pct: 3 }]],
+  ['div_fo_6', [{ t: 'stat', stat: ['spd'], pct: 3 }]],
+  // Analysis 1, Floor Plans: the day track reads two more rolled days ahead (information only; the die is drawn per day).
+  ['div_an_1', [{ t: 'peek', n: 2 }]],
+] as [string, Passive[]][]).map(([id, passive]): VisitCard => ({ id, group: 'division', rarity: 'common', hidden: true, passive, max: 1 }));
 const SKILL_SET = new Set<string>([...SKILL_IDS, ...SV_SKILL_IDS]);
 const STATS = new Set<string>(STAT_KEYS);
 /** The 77 (src/v04/content/siteVisit/siteVisitCards.json), checked on load, then the mode's hidden helpers. */
@@ -272,7 +291,7 @@ export const VISIT_CARDS: readonly VisitCard[] = [...raw.cards.map(c => {
   if (c.merger && (!SKILL_SET.has(c.merger.active) || !c.merger.skills.length || c.merger.skills.some(k => k.id !== c.merger!.active))) bad(`${c.id}: merger`);
   if (!(c.max >= 1)) bad(`${c.id}: max`);
   return c;
-}), ...HELPERS, ...PERK_CARDS, ...TRAINING_CARDS];
+}), ...HELPERS, ...PERK_CARDS, ...TRAINING_CARDS, ...DIVISION_CARDS];
 const BY_ID = new Map(VISIT_CARDS.map(c => [c.id, c]));
 if (BY_ID.size !== VISIT_CARDS.length) bad('duplicate ids');
 for (const c of VISIT_CARDS) if (c.merger && (!BY_ID.get(c.merger.catalyst) || BY_ID.get(c.merger.catalyst)!.group !== 'passive')) bad(`${c.id}: catalyst`);

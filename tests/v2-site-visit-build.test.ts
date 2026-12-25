@@ -47,7 +47,7 @@ const V1_IDS = ['throwing_stars', 'fireball', 'chain_lightning', 'ice_shard', 'p
   'termination_notice', 'severance_package', 'hostile_takeover', 'cross_training', 'non_compete', 'sig_knight', 'sig_paladin', 'sig_rogue', 'sig_ranger', 'sig_barbarian', 'sig_mage', 'sig_cleric', 'sig_bard'];
 
 describe('the 77 cards as data (docs/58 §6.1, src/v04/content/siteVisit/)', () => {
-  const the77 = VISIT_CARDS.filter(c => !['kit', 'scar', 'perk', 'training', 'album'].includes(c.group)); // the mode's hidden helpers are not among the 77
+  const the77 = VISIT_CARDS.filter(c => !['kit', 'scar', 'perk', 'training', 'album', 'division'].includes(c.group)); // the mode's hidden helpers are not among the 77
   it('12 actives, 37 passives, 16 class signatures, 4 pacts and 8 Mergers', () => {
     expect(the77).toHaveLength(77);
     const n = (g: string) => the77.filter(c => c.group === g).length;
@@ -267,7 +267,8 @@ describe('the new cards do what they say (docs/58 §6.2)', () => {
     const c = go('intel');
     const v = { ...visit(c), stage: 'over' as const, ended: { home: false, day: 5 }, tally: { ...visit(c).tally, intel: 20 } };
     const plain = reportOf({ ...c, siteVisit: v }, 0), bonus = reportOf({ ...c, siteVisit: { ...v, owned: { performance_bonus: 1 } } }, 0);
-    expect([plain.intelPoints, bonus.intelPoints]).toEqual([20, 25]);
+    // v2 P9: the visit's Intel is docs/58 §9.1's whole table now (20 from events, 5 days); the bonus adds a quarter of it.
+    expect([plain.intelFrom!.events, plain.intelPoints, bonus.intelPoints]).toEqual([20, 25, Math.round(25 * 1.25)]);
     expect(bonus.gold).toBe(plain.gold);
   });
 });

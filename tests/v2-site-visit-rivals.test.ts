@@ -256,20 +256,20 @@ describe('dossier stars (docs/58 §3.2): three per rival, each pays Intel once',
     const won = { ...c, siteVisit: { ...visit(c), day: 31, cash: 150, tally: { ...visit(c).tally, bosses: 1, fixedElites: 2, re: 1 }, ended: { home: false, day: 31 } } };
     const r = reportOf(won, 0);
     expect(r.stars).toBe(0b101);
-    expect(r.intelPoints).toBe(2 * STAR_INTEL);
+    expect(r.intelFrom!.stars).toBe(2 * STAR_INTEL); // v2 P9: stars are one line of the visit's Intel (docs/58 §9.1)
     const filed = fileReport(won, 0);
     expect(filed.siteVisits!.stars).toEqual({ 1: 0b101 });
-    expect(filed.siteVisits!.intelPoints).toBe(40);
+    expect(filed.siteVisits!.intelPoints).toBe(r.intelPoints);
     expect(filed.gold).toBeGreaterThan(c.gold); // Intel is never gold: the expense claim is paid as before
     const again = clockOut(beginVisit(filed, agent('bard'), 0, { chapter: 1 }));
     const won2 = { ...again, siteVisit: { ...visit(again), day: 46, cash: 0, tally: { ...visit(again).tally, bosses: 1, fixedElites: 2 }, ended: { home: false, day: 46 } } };
     const r2 = reportOf(won2, 0);
     expect(r2.stars).toBe(0b111);
     expect(r2.newStars).toBe(0b010);
-    expect(r2.intelPoints).toBe(STAR_INTEL);
+    expect(r2.intelFrom!.stars).toBe(STAR_INTEL);
     const f2 = fileReport(won2, 0);
     expect(f2.siteVisits!.stars).toEqual({ 1: 0b111 });
-    expect(f2.siteVisits!.intelPoints).toBe(60);
+    expect(f2.siteVisits!.intelPoints).toBe(r.intelPoints! + r2.intelPoints!);
     expect(starCount(f2.siteVisits!.stars!['1']!)).toBe(3);
   });
   it('the map: pins open in order, the current one pulses, cleared ones show their stars; the campaign strip counts', () => {

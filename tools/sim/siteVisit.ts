@@ -7,6 +7,7 @@ import { newCompany, type CompanyState } from '../../src/v04/engine/company';
 import { newDungeon } from '../../src/v04/engine/dungeon';
 import { RAID, raidPot } from '../../src/v04/engine/data05';
 import { groupBeats } from '../../src/v04/ui/beats';
+import type { SiteVisitDept } from '../../src/v04/engine/siteVisitCore';
 import { VISIT, beginVisit, chooseOffer, dayBattle, fixedKind, paceSeconds, playOut, reportOf, autoStep, rerollOffer, type SiteVisitState } from '../../src/v04/engine/siteVisit';
 import { MERGERS, visitCard } from '../../src/v04/engine/siteVisitData';
 import { recruitHero } from '../../src/v04/engine/siteVisitAgents';
@@ -17,19 +18,21 @@ import { CLASS_IDS, type ClassId } from '../../src/v04/engine/types';
 
 export interface VisitRun { cls: ClassId; day: number; bosses: number; fixedElites: number; level: number; fights: number; picks: number; re: number; secs: Record<1 | 2 | 4, number>;
   /** v2 P7: the build on day 30 (or when the visit ended, if earlier), and whether it filed a Merger by then. */
-  cards: string[]; merger: boolean }
+  cards: string[]; merger: boolean;
+  /** v2 P9 (docs/58 §9.1): the Intel the visit pays (with new stars, as a fresh department files them) and without the stars. */
+  intel: number; intelNoStars: number }
 /** v2 P7: a pick policy for the study (Auto's own when absent): the index to keep, or a reroll. */
 export type PickPolicy = (v: SiteVisitState) => number | 'reroll';
 /** A company at the unlock point (3 wins in Dungeon 4), with a chosen seniority and chapter for the contractor. */
-export function siteCompany(seed: string, opts: { seniority?: number; chapter?: number } = {}): CompanyState {
+export function siteCompany(seed: string, opts: { seniority?: number; chapter?: number; tree?: SiteVisitDept['tree'] } = {}): CompanyState {
   const c = newCompany(seed);
   const done = [1, 2, 3].map(n => ({ ...(n === 1 ? c.dungeons[0]! : newDungeon(c.seed, n, 0)), cleared: true }));
   const days = opts.seniority ? 15 * (opts.seniority * (opts.seniority + 1)) / 2 : 0;
   return { ...c, dungeons: [...done, { ...newDungeon(c.seed, 4, 0), raidsWon: 3 }],
-    siteVisits: { vouchers: 3, nextAt: null, started: 0, filed: 0, chapters: opts.chapter ?? 1, best: {}, agents: days ? { card: { days, best: 0 } } : {}, intel: 0 } };
+    siteVisits: { vouchers: 3, nextAt: null, started: 0, filed: 0, chapters: opts.chapter ?? 1, best: {}, agents: days ? { card: { days, best: 0 } } : {}, intel: 0, ...(opts.tree ? { tree: opts.tree } : {}) } };
 }
 /** One visit under Auto; the screen's time at 1×, 2× and 4× from the events it played. */
-export function runVisit(seed: string, cls: ClassId, opts: { seniority?: number; chapter?: number; pick?: PickPolicy; field?: boolean } = {}): VisitRun {
+export function runVisit(seed: string, cls: ClassId, opts: { seniority?: number; chapter?: number; pick?: PickPolicy; field?: boolean; tree?: SiteVisitDept['tree'] } = {}): VisitRun {
   // v2 P8 (docs/58 §16 risk 3): as a Field Agent (perk from their personality, the Slime Intern as Chaperone), unless field is false.
   const hero = { card: opts.seniority ? 'card' : `card-${cls}`, cls, name: 'Agent', look: pickAppearance(cls, seed) };
   const base = siteCompany(seed, opts);
@@ -55,7 +58,8 @@ export function runVisit(seed: string, cls: ClassId, opts: { seniority?: number;
   const r = reportOf(c, 0);
   const cards = (at30 ?? Object.keys(v.owned)).filter(id => !visitCard(id)?.hidden || visitCard(id)?.merger || visitCard(id)?.group === 'pact');
   return { cls, day: r.day, bosses: v.tally.bosses, fixedElites: v.tally.fixedElites, level: v.level, fights: v.tally.fights, picks: v.tally.picks, re: v.tally.re,
-    secs: { 1: paceSeconds(ev, 1), 2: paceSeconds(ev, 2), 4: paceSeconds(ev, 4) }, cards, merger: cards.some(id => !!visitCard(id)?.merger) };
+    secs: { 1: paceSeconds(ev, 1), 2: paceSeconds(ev, 2), 4: paceSeconds(ev, 4) }, cards, merger: cards.some(id => !!visitCard(id)?.merger),
+    intel: r.intelPoints ?? 0, intelNoStars: Math.round((r.intelPoints ?? 0) - (r.intelFrom?.stars ?? 0) * (1 + (r.intelFrom?.bonusPct ?? 0) / 100)) };
 }
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 const pctl = (xs: number[], p: number) => { const v = [...xs].sort((a, b) => a - b); return v[Math.min(v.length - 1, Math.floor(p * v.length))] ?? NaN; };
@@ -66,8 +70,10 @@ export interface StudyRow {
   byClass: Record<string, number>;
   /** v2 P7 (docs/58 §14.3): the share of CEO wins whose build held each card (the top ones), and Merger builds' CEO rate. */
   cardShare: Record<string, number>; mergerBuilds: number; mergerWin: number;
+  /** v2 P9: mean Intel a visit, with and without first-time dossier stars. */
+  meanIntel: number; meanIntelNoStars: number;
 }
-export function study(label: string, seeds: number, opts: { seniority?: number; chapter?: number; pick?: PickPolicy; field?: boolean } = {}): StudyRow {
+export function study(label: string, seeds: number, opts: { seniority?: number; chapter?: number; pick?: PickPolicy; field?: boolean; tree?: SiteVisitDept['tree'] } = {}): StudyRow {
   const runs: VisitRun[] = [];
   for (const cls of CLASS_IDS) for (let i = 0; i < seeds; i++) runs.push(runVisit(`sv-${i}`, cls, opts));
   const share = (f: (r: VisitRun) => boolean) => r2(100 * runs.filter(f).length / runs.length);
@@ -79,6 +85,7 @@ export function study(label: string, seeds: number, opts: { seniority?: number; 
     meanLevel: r2(mean(runs.map(r => r.level))), meanFights: r2(mean(runs.map(r => r.fights))), meanPicks: r2(mean(runs.map(r => r.picks))), meanRe: r2(reRaw), meanReCapped: r2(re), capHit: share(r => r.re > VISIT.reCap),
     minutes, rePerMin: { 1: r2(re / minutes[1]), 2: r2(re / minutes[2]), 4: r2(re / minutes[4]) },
     byClass: Object.fromEntries(CLASS_IDS.map(cls => [cls, share(r => r.cls === cls && r.bosses >= 1) * CLASS_IDS.length])),
+    meanIntel: r2(mean(runs.map(r => r.intel))), meanIntelNoStars: r2(mean(runs.map(r => r.intelNoStars))),
     ...cardStats(runs),
   };
 }

@@ -735,6 +735,8 @@ The intro card names the trait in one line, so the player knows what to expect (
 
 Each branch is bought top-down. The tree is a blueprint sheet with four columns (the prototype's Intel Division tab).
 
+**As built (P9, `20261225-claude-ca-v2-p9-001`):** the costs above add up to 3,740, not 2,400. The shipped engine pays 61.5 Intel a visit (71.4 with a first visit's stars), so every cost ships at the table's × 0.785: **2,935 Intel, about 41 visits**. Interpretations, all draft: Floor Plans makes two more rolled days known on the track; Foe Dossier names the next fight the track can show; Supply Contract makes the first Procurement item of a visit free; Headhunting puts a defector's look on the HQ › Company wall (Case Files pages pay gems, so it never adds a card there); each rival's Renovate shape comes from its own premises (`RIVAL_SHAPES`).
+
 ### 9.3 What Intel buys in the main game (the Liaison branch)
 
 | Node | In the main game | Why it is not gold |

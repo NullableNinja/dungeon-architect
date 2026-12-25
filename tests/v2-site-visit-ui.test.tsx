@@ -104,16 +104,17 @@ describe('the campaign on the Site Visit screen (docs/58 §8, §13)', () => {
     expect(report.textContent).toMatch(/Brimstone Solutions/);
     expect(report.textContent).toMatch(/All four dungeons met the budget/);
     expect(report.querySelector('[data-report="stars"]')!.textContent).toMatch(/2\/3/);
-    expect(report.querySelector('[data-report="intel-points"]')!.textContent).toMatch(/\+40/);
+    expect(report.querySelector('[data-report="intel-points"]')!.textContent).toMatch(/stars 40.*\+\d+/); // v2 P9: docs/58 §9.1's whole table; the stars are 40 of it
     expect(q('[data-chapter-opened]')!.textContent).toMatch(/Undertow Logistics/);
     expect(await axeNow()).toEqual([]);
     expect(EMOJI.test(document.body.textContent ?? '')).toBe(false);
     reactAct(() => { q<HTMLButtonElement>('[data-file-report]')!.click(); });
     expect(h.get().siteVisit).toBeUndefined();
-    expect(q('[data-stop-line]')!.textContent).toMatch(/40 Intel\. A good place to stop/);
+    expect(q('[data-stop-line]')!.textContent).toMatch(/\d+ Intel\. A good place to stop/);
     expect(q('[data-pin="1"] .sv-pin-done')).toBeTruthy();
     expect(q('[data-pin="2"]')!.hasAttribute('data-current')).toBe(true);
-    expect(q('.sv-chip-intel')!.getAttribute('aria-label')).toBe('Intel: 40');
+    expect(q('.sv-chip-intel')!.getAttribute('aria-label')).toBe(`Intel: ${h.get().siteVisits!.intelPoints}`);
+    expect(h.get().siteVisits!.intelPoints).toBeGreaterThan(40); // the two new stars and the days, elites and stamps (docs/58 §9.1)
     reactAct(() => { q<HTMLButtonElement>('[data-pin="1"]')!.click(); });
     expect(q('[data-ceo-phases]')!.textContent).toMatch(/Phase 2 .Redundancy Round./);
     expect(await axeNow()).toEqual([]);
@@ -234,6 +235,7 @@ describe('the event library on screen (P6) and the playtest notes', () => {
     reactAct(() => { q<HTMLButtonElement>('[data-skip]')!.click(); });
     tick(5);
     expect(h.get().siteVisit!.stage).not.toBe('event');
+    reactAct(() => { q<HTMLButtonElement>('[data-mode-chip]')!.click(); }); // v2 P10 [C10]: speed lives in the mode chip's pop-over
     reactAct(() => { q<HTMLButtonElement>('[data-speed="2"]')!.click(); });
     expect(q('[data-speed-hint]')).toBeNull();
     expect(window.localStorage.getItem('dungeon-architect:site-visit:speed-hint')).toBe('1');
