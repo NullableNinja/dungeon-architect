@@ -3790,3 +3790,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS=1` v10-balance: 53/53;
   - site-visit.e2e plus the fresh tab tour: 10 passed.
 - **Decision:** the card-share guard is accepted as a watch item; logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-v0170-001.md).
+
+<!-- change: 20261225-claude-v0170-live-001 -->
+### 20261225-claude-v0170-live-001 — v0.17.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.17.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages fee8917 (bundle index-CwFPYC55.js) after 50 s. Live phone smoke: 4 failed 69 passed 4 passed .
