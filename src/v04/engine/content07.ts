@@ -337,7 +337,7 @@ export const ROOM_NAMES: Record<ThemeId, readonly string[]> = {
   foundry: ['The Smelter', 'Quality Control', 'The Anvil Line', 'Slag Office', 'The Kiln', 'Rivet Stores', 'Night Shift Bay', 'The Bellows'],
   tower: ['The Observatory', 'Spellcheck Office', 'The Library', 'Scroll Stores', 'The Spiral Stair', 'Familiar Kennels', 'The Lab', 'Top Floor Lounge'],
   // Doc 57 (item 15): draft names from its battle places, for the copy pass.
-  parking: ['Bay 13B', 'The Trolley Graveyard', 'The Stairwell Landing', 'The Endless Ramp', 'The Car Wash', 'The Clamp Pound', 'The Loading Bay', 'Lost Ticket Office'],
+  parking: ['The Reserved Bay', 'The Trolley Graveyard', 'The Stairwell Landing', 'The Endless Ramp', 'The Car Wash', 'The Clamp Pound', 'The Loading Bay', 'Lost Ticket Office'],
   callcentre: ['The Cubicle Farm', 'The Headset Wall', 'Break-Out Booths', 'The Endless Aisle', 'The Training Room', 'Hold Music Studio', 'The Wallboard Hall', 'The Script Library'],
   servers: ['The Rack Aisle', 'Cable Tray Crawl', 'The Cooling Loop', 'The Cold Aisle', 'The Network Core', 'The Lava Chiller', 'The Patch Bench', 'Backup Tape Cage'],
   hr: ['The Interview Room', 'Training Video Lounge', 'Complaints Filing', 'Onboarding Corridor', 'Team-Building Hall', 'The Policy Library', 'The Benefits Counter', 'The Wellness Corner'],

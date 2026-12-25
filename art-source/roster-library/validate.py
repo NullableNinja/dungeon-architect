@@ -25,7 +25,11 @@ def engine_ids(path, constant):
     source = (REPO / path).read_text(encoding='utf-8')
     declaration = re.search(rf'export const {constant} = \[([^\]]+)\]', source)
     assert declaration, constant
-    return re.findall(r"'([^']+)'", declaration[1])
+    ids = []
+    # doc 57: THEME_IDS is `[...ORIGINAL_THEME_IDS, 'parking', ...]`, so expand a spread of another constant in place.
+    for spread, literal in re.findall(r"\.\.\.([A-Z_]+)|'([^']+)'", declaration[1]):
+        ids.extend(engine_ids(path, spread) if spread else [literal])
+    return ids
 
 
 def catalogue(filename):
@@ -65,7 +69,7 @@ def validate_text(types):
         for name in room_list:
             assert not re.search(r'\d', name) and name.casefold() not in names, name
             names.add(name.casefold())
-    assert len(names) == 64
+    assert len(names) == 8 * len(rooms['themes'])  # 8 unique names a theme (64 before doc 57's seven new dungeons)
 
 
 def validate_alpha(frame, label):
@@ -147,7 +151,7 @@ def main():
     assert len(types) == len(set(types)) == 24
     validate_text(types)
     validate_art(types)
-    print('PASS: 12 Paper Material atlases, 144 looks, 288 unique frames, 24 monster profiles, and 64 room names.')
+    print('PASS: 12 Paper Material atlases, 144 looks, 288 unique frames, 24 monster profiles, and {} room names.'.format(8 * len(catalogue('roomNames.json')['themes'])))
 
 
 if __name__ == '__main__':

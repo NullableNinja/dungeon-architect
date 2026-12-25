@@ -35,10 +35,15 @@ def validate_text():
     data = read_json(CONTENT / 'directors.json')
     assert set(data) == {'schemaVersion', 'directors'} and data['schemaVersion'] == 1
     directors = data['directors']
-    assert [row['id'] for row in directors] == list(THEMES)
-    for row, ability in zip(directors, ABILITIES, strict=True):
+    # The six legacy Directors come first, exactly as delivered; doc 57's new dungeons append their Lords after them
+    # (their art is checked by the biome and board libraries), and every row meets the same field and line limits.
+    assert [row['id'] for row in directors[:len(THEMES)]] == list(THEMES)
+    extra = [row['id'] for row in directors[len(THEMES):]]
+    assert len(set(extra)) == len(extra) and not set(extra) & set(THEMES), extra
+    for row, ability in zip(directors, (*ABILITIES, *([None] * len(extra))), strict=True):
         assert set(row) == {'id', 'lines', *FIELD_LIMITS}, row['id']
-        assert row['abilityName'] == ability, row['id']
+        if ability is not None:
+            assert row['abilityName'] == ability, row['id']
         for field, limit in FIELD_LIMITS.items():
             value = row[field]
             assert isinstance(value, str) and value == value.strip() and 0 < len(value) <= limit, (row['id'], field)

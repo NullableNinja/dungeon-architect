@@ -3730,3 +3730,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0150-live-001 — v0.15.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.15.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 107f261 (bundle index-CVxeVjZ3.js) after 60 s. Live phone smoke: 69 passed .
+
+<!-- change: 20261225-claude-validators-001 -->
+### 20261225-claude-validators-001 — validators follow doc 57's seven new dungeons; a digit-free room name
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **What failed:** release.sh 0.16.0 stopped at its validators before any test (nothing published). Two older validators still assumed six themes.
+  - **director-library:** asserted that `directors.json` holds exactly the six legacy ids. It now checks the six first, exactly as before, and runs the same field and line limits on any appended Lords. Nothing had been checking those.
+  - **roster-library:** read `THEME_IDS` by pattern, but `THEME_IDS` is now `[...ORIGINAL_THEME_IDS, …]`. It now expands spreads. Its 64-name total is computed as 8 a theme, in the check and in the PASS line.
+- **Content fix the roster check then caught:** Level B13's draft room "Bay 13B" broke the digit-free room-name rule. It is renamed "The Reserved Bay" in roomNames.json and the content07.ts fallback. The battle scene's place label in artLibrary.json is not a room name and is kept.
+- **Evidence:** every `art-source/*/validate.py` passes; roster: 120 room names. [Work log](worklogs/claude/20261225-claude-validators-001.md).
