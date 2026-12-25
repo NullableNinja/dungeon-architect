@@ -24,3 +24,7 @@ The sixteen wall seams are y576–640. The largest deviation from the dominant h
 ## ND-6 · Hall of Litigation
 
 New floors start at y576–668. The maximum edge share is 0.00478 and the nearest same-kind pair differs by 20.48/255. The greatest horizon offset is 22 px. The 390 px review used two unit stand-ins on the checked marble. Each final room has a readable amber Heart with a distinct landmark. [Hall of Litigation scene briefs](LEGAL.md).
+
+## ND-7 · The Executive Floor
+
+The four fight kinds share the marble, glass and lava skyline materials. The wine cellar, private lift and Chairman’s study turn the camera. The corridor rooms pull it toward a bright destination. All 16 foreground bands were reviewed on 390 px previews with unit silhouettes.

@@ -37,3 +37,7 @@ Run `python3 art-source/director-library/validate.py` from the repository root w
 
 
 [The Hall of Litigation character proof](gallery/legal.webp) pairs Archbarrister Clauseworth Hexwrit’s right-facing idle and Fine Print action with his portrait and Paralegal Mumsby Quillfeather’s supervisor bust. [Draft content](v1/legal.json) keeps the Doc 57 names and theme and Director entries.
+
+## ND-7 · The Executive Floor
+
+[Character proof](gallery/executive.webp) shows Lord Tarquin Gilt-Hornsby in idle and action, his matching bust, and Ms Pennywhistle Sharpe. The source art has no baked outline. [Draft content](v1/executive.json) follows the new-dungeon handoff schema.

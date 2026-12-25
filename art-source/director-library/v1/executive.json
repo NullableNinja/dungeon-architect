@@ -1,0 +1,50 @@
+{
+  "dungeon": {
+    "id": "executive",
+    "name": "The Executive Floor",
+    "description": "A penthouse above the lava lake, with a private lift, immaculate carpet, and an unread pile of memos.",
+    "lordName": "Lord Tarquin Gilt-Hornsby",
+    "managerName": "Ms Pennywhistle Sharpe",
+    "managerTitle": "Executive Assistant",
+    "managerLine": "He's in a meeting. He is always in a meeting."
+  },
+  "director": {
+    "id": "executive",
+    "title": "Vice President of Synergy",
+    "bio": "The Chairman gave Tarquin the Executive Floor for his birthday. He has never read a memo and is annoyingly good at golf.",
+    "auraName": "Synergy",
+    "auraFlavor": "Archdemons, dragons and hydras each gain a share of the others' attack.",
+    "abilityName": "Delegation",
+    "abilityFlavor": "Tarquin copies the crew's last-used special ability.",
+    "lines": {
+      "join": [
+        "Uncle said I had to join the Board if anyone ever cleared my floor. Is there a snack budget?",
+        "I could join the Board. Pennywhistle, has anyone asked me to do anything there?"
+      ],
+      "tenure": [
+        "The Board renewed my tenure. I’ll look into what it is after my round.",
+        "Apparently my first year went very well. I’ve asked Pennywhistle what I did."
+      ],
+      "levelUp": [
+        "Pennywhistle tells me we’ve improved. Do thank whoever arranged it.",
+        "I moved up a rank. The golf handicap committee has been informed."
+      ],
+      "seated": [
+        "I was told this seat comes with a view. I can see the minutes.",
+        "Put me down as present. Pennywhistle will take the rest."
+      ],
+      "enter": [
+        "Do we have an appointment? I had the putting green booked.",
+        "Pennywhistle, you said this lift went to lunch."
+      ],
+      "ability": [
+        "Oh, that looked useful. I’ll take the next one.",
+        "I’ve delegated this to myself. What happens now?"
+      ],
+      "ko": [
+        "I’ll be in a meeting until the floor clears.",
+        "Tell Uncle I was on the back nine. He’ll understand."
+      ]
+    }
+  }
+}

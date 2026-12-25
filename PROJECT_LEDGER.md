@@ -3103,3 +3103,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-legal`, PR #66.
 - Merged `a3e3767` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
 - Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-legal-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-executive-001 -->
+### 20261225-codex-dungeon-executive-001 — art: ND-7, The Executive Floor
+- Date: 2026-12-25 UTC. Codex, queue item 15, branch `codex/dungeon-executive` from Hall of Litigation `bb812bd`.
+- Added the 27 Doc 57 sources (6,939,720 bytes), including six board files, the 16-tile atlas, 16 distinct scenes, Tarquin's strip and bust, Pennywhistle's bust, and draft JSON. The seven delivered dungeon packages pass the four scoped libraries, including 112 stage slots and 203 modular board IDs.
+- Evidence: 390 px stage-and-combatant proofs, dual-surface board and character review, staged ledger and whitespace checks. Character style diagnostics and validator output are in the [work log](worklogs/codex/20261225-codex-dungeon-executive-001.md).
+- Open: Claude processes and wires the source assets and draft text, reconciles shared stage and board manifests with the earlier series, and tests the live scenes.
+
+<!-- change: 20261225-codex-dungeon-executive-sync-001 -->
+### 20261225-codex-dungeon-executive-sync-001 — synchronize the executive dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-executive`, PR #67.
+- Merged `8986a5c` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-executive-sync-001.md).
