@@ -2858,3 +2858,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0110-live-001 — v0.11.0 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.11.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages db8b675 (bundle index-_CwrFuL3.js) after 130 s. Live phone smoke: 54 passed .
+
+<!-- change: 20261225-claude-board-001 -->
+### 20261225-claude-board-001 — Board redesign proposal: a diorama world and a library of board shapes (doc 53)
+- Date: 2026-12-25 UTC. Actor: Claude (board designer and art director sub-agent). Worktree branch reset to local `v1-int` at 882a6cb (v0.11.0). One commit; not pushed; no product code changed.
+- **Diagnosis** (v0.11.0 at 390×844, golden saves): the board is a 300 px band (35.5% of the screen) of uniform 64 px circular chits with primary-colour rings and up to four badges each. theme09 greys every painted biome floor to 17%, so all eight biomes look identical. Every dungeon is the same rectangle plus two chords.
+- **Research** (doc 53 §2, verified vs inferred): Rogue Legend's tilted world with a raised slab path, stand-ups on tiles, a central landmark and varied path shapes; Heroll's floors per lap; Capybara Go's event dice loops, fog map and damage-milestone bosses; Monopoly Go's themed boards with five landmarks ×5.
+- **Shapes** (doc 53 §4): loop round a landmark, long run + branches with a lift, switchbacks + ladders, twin loops, lanes, spokes, assigned by depth and biome. The engine's route is already a general graph; a new shape is a generator plus an optional `shape` field (absent = today's ring), with effort and risk given per shape.
+- **Prototypes** (`docs/proposals/board/`): A Diorama World (Foundry loop), B Long Run (Crypt Annex), C Blueprint Reveal (Vault switchbacks), D Bespoke Biome (Postal figure eight, true iso). One shared renderer, existing art only.
+- **Recommendation:** A as the platform with the shape library; C's fog for event boards; D's flat renderer as the fallback. Phased plan P1–P4, five decisions for Tommy, and the ChatGPT art request (board-library kit plus eight biomes in three batches).
+- **Evidence:** build OK; the four prototypes run without page errors; sandbox frame rates in doc 53 §5.5 (not a phone). [Work log](worklogs/claude/20261225-claude-board-001.md).
+- **Open:** Tommy's decisions; a device performance gate; a simulator pass for twin loops and lanes (Codex).
