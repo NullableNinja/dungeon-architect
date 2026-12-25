@@ -15,6 +15,15 @@
  * Accessibility: every slot is a button (or a named group) in the flat overlay, named exactly as FloorPlan names it,
  * at least 48 px whatever the perspective; tile kinds read by stand-up, marker shape and the long-press tooltip before
  * colour; reduced motion cuts the camera instead of gliding and drops the hop arc and the landing ring.
+ *
+ * Board kit art (docs/53 §8, change 20261225-claude-boardkit-001; the seam is ./kitArt.ts): the board draws its dungeon's
+ * kit (its stored theme, or the active division's) when that kit is in the build: the tiled floor, a slab under every
+ * stop by topology (junction, bridge, worn, plain) and walkway slabs between stops, Postal and Kitchen stops from their
+ * own stop sheet, the three boss-room façades, the landmark, biome props and floor decals, the shared kit (signposts at
+ * forks, the lift car or a lantern at the start, the stand base under the party and every monster, the step coin), and
+ * the blueprint fog over unseen stops when a board asks for it (`fog`). Floor, slabs and decals live in the one plane
+ * (painted once); stand-ups are flat overlay elements as before. A frame budget drops props and decals for the rest of
+ * the mount on a device that cannot keep up while the board moves (kitArt.ts FrameBudget).
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { CONTENT05, tileText, trapText } from '../../engine/content05';
@@ -28,16 +37,25 @@ import { GlyphTag, TileTip, categoryOf, tileInfo, useTileTips } from '../boardLe
 import { FloorPlan, type FloorPlanProps } from '../FloorPlan';
 import { prefersReducedMotion } from '../juice/motion';
 import { useBoardPref } from './boardPref';
+import { FrameBudget, WALK_SLAB, boardKitArt, dressBoard } from './kitArt';
 import './board.css';
 
 const GATE_LABEL: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
 const GATE_INDEX: Record<BossGate, number> = { mini: 0, mid: 1, final: 2 };
 
+/**
+ * FloorPlan's props, plus two Board Stage options:
+ * - `fog`: a reveal radius in steps (docs/53 C, for event and endless boards): stops farther than this from the party
+ *   lie under the blueprint fog, their stand-ups hidden and their names "Unseen stop". Raids in your own dungeon pass none.
+ * - `dock`: something another team mounts on the board (Package D's dice), laid over the board's bottom edge. The board
+ *   only places it; the component stays theirs.
+ */
+export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode };
 /** The board: Classic (FloorPlan) or the Diorama by shape family. */
-export function BoardStage(props: FloorPlanProps) {
+export function BoardStage({ fog, dock, ...props }: BoardStageProps) {
   const pref = useBoardPref();
-  if (pref === 'classic' || props.edit) return <FloorPlan {...props} />;
-  return <Diorama {...props} />;
+  if (pref === 'classic' || props.edit) return dock ? <><FloorPlan {...props} />{dock}</> : <FloorPlan {...props} />;
+  return <Diorama {...props} fog={fog} dock={dock} />;
 }
 
 // ---------- camera maths (exported for the tests) ----------
@@ -81,14 +99,14 @@ function worldOf(layout: BoardLayout): World {
   // Props: grid points far from every stop and room (at most one per 0.45 units of board height).
   const taken = [...stops, ...Object.values(rooms)];
   const props: { x: number; y: number }[] = [];
-  const want = Math.min(8, Math.max(3, Math.round(layout.aspect / 0.45)));
+  const want = Math.min(10, Math.max(4, Math.round(layout.aspect / 0.32))); // the kit's dressing (boardkit-001: was 3–8)
   for (let k = 0; k < want; k++) {
     let best: { x: number; y: number } | null = null, score = 0;
     for (let y = 60; y < h - 40; y += 36) for (let x = 50; x < w - 40; x += 36) {
       const sc = Math.min(...[...taken, ...props].map(p => Math.hypot(p.x - x, p.y - y)));
       if (sc > score) { score = sc; best = { x, y }; }
     }
-    if (!best || score < 90) break;
+    if (!best || score < 84) break;
     props.push(best);
   }
   const out = { w, h, stops, rooms, props, segs, lift };
@@ -121,7 +139,7 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, ${anchor === 'foot' ? '-100%' : '-50%'}) scale(${r3(c.zoom * s.k)})`, zIndex: z, hidden };
 }
 
-function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout }: FloorPlanProps) {
+function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock }: BoardStageProps) {
   const layout = layoutOf(d);
   const family = shapeFamily(layout.shape);
   const F = FAMILY[family];
@@ -131,6 +149,13 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const floorUrl = boardBackgroundUrl(d.theme, division);
   const pathUrl = kitTileUrl(kit, 'path');
   const propUrl = kitTileUrl(kit, 'prop');
+  // The board kit (docs/53 §8): null when this kit has no board art in the build (the stand-ins above stay).
+  const art = boardKitArt(kit);
+  const dress = art ? dressBoard(layout, world, STOP) : null;
+  // The frame budget: a device that cannot keep up while the board moves loses props and decals for this mount.
+  const budget = useRef<FrameBudget | null>(null);
+  if (!budget.current) budget.current = new FrameBudget();
+  const [lean, setLean] = useState(false);
   const reduced = useMemo(() => prefersReducedMotion(), []);
   const kind = follow ? 'raid' : 'home';
   const box = useRef<HTMLDivElement>(null);
@@ -201,8 +226,10 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     }
   }, [view.w, view.h]);
 
+  const lastFrame = useRef(0);
   const tick = useCallback((now: number) => {
     frame.current = 0;
+    if (lastFrame.current && budget.current!.sample(now - lastFrame.current)) setLean(true);
     const c = cam.current!, g = want.current;
     let moving = false;
     const t = tok.current;
@@ -220,6 +247,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     if (Math.abs(g.x - c.tx) + Math.abs(g.y - c.ty) > 0.4 || Math.abs(zoomGoal - c.zoom) > 0.0015) moving = true;
     else { c.tx = g.x; c.ty = g.y; c.zoom = zoomGoal; }
     write();
+    lastFrame.current = moving ? now : 0;
     if (moving) frame.current = requestAnimationFrame(tick);
   }, [reduced, write]);
   const kick = useCallback(() => { if (!frame.current && typeof requestAnimationFrame !== 'undefined') frame.current = requestAnimationFrame(tick); }, [tick]);
@@ -278,42 +306,78 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const tipId = `bs-tip-${d.n}`;
   const raidView = !!token;
 
+  // ---------- fog (docs/53 C): stops more than `fog` steps from the party, either way along the road ----------
+  const fogged = useMemo(() => {
+    if (fog === undefined || !token) return null;
+    const back: number[][] = layout.links.map(() => []);
+    layout.links.forEach((next, i) => next.forEach(j => back[j]!.push(i)));
+    const seen = new Map<number, number>([[token.at, 0]]), queue = [token.at];
+    while (queue.length) { const i = queue.shift()!, k = seen.get(i)!; if (k >= fog) continue; for (const j of [...layout.links[i]!, ...back[i]!]) if (!seen.has(j)) { seen.set(j, k + 1); queue.push(j); } }
+    return new Set(layout.pos.map((_, i) => i).filter(i => !seen.has(i)));
+  }, [fog, token?.at, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fogKey = fogged ? [...fogged].join(',') : '';
+
   // ---------- the plane: floor, walkway and slabs (one 3D layer) ----------
   const burntKey = burnt.join(',');
   const tileKey = d.tiles.map(t => `${t.kind}:${t.trap ?? ''}`).join(',');
-  const planeEl = useMemo(() => <div className="bs-plane" ref={plane} style={{ width: world.w, height: world.h, transform: planeTransform(cam.current!) }} aria-hidden="true">
-    <div className={`bs-floor ${family === 'run' ? 'bs-floor-run' : ''}`} style={floorUrl ? { backgroundImage: `url(${floorUrl})` } : undefined} />
-    <svg className="bs-walk" width={world.w} height={world.h} viewBox={`0 0 ${world.w} ${world.h}`}>
-      {pathUrl && <defs><pattern id={`bs-path-${d.n}`} patternUnits="userSpaceOnUse" width="56" height="56"><image href={pathUrl} width="56" height="56" /></pattern></defs>}
-      {world.segs.map(([i, j]) => { const a = stopAt(i), b = stopAt(j); return <line key={`l${i}-${j}`} className="bs-walk-lip" x1={a.x} y1={a.y + 6} x2={b.x} y2={b.y + 6} />; })}
-      {world.segs.map(([i, j]) => { const a = stopAt(i), b = stopAt(j); return <line key={`w${i}-${j}`} className="bs-walk-top" x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={pathUrl ? `url(#bs-path-${d.n})` : undefined} />; })}
-      {world.lift && (() => { const a = stopAt(world.lift[0]), b = stopAt(world.lift[1]); const x = world.w - 34; return <path className="bs-lift" d={`M${a.x} ${a.y} H${x} V${b.y} H${b.x}`} />; })()}
-    </svg>
-    {d.tiles.map((tile, i) => { const p = stopAt(i); return <div key={i} className={`bs-slab ${tile.kind === 'campfire' && burnt.includes(i) ? 'bs-ash' : ''}`} style={{ left: p.x - STOP / 2, top: p.y - STOP / 2, width: STOP, height: STOP }}>
-      <BoardTileIcon id={tile.kind} kit={kit} />
-    </div>; })}
-  </div>, [layout, world, kit, floorUrl, pathUrl, burntKey, tileKey, family, d.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const planeEl = useMemo(() => {
+    const slabSize = Math.round(STOP * 1.2), stopArt = (kind: string) => art?.stop(kind);
+    return <div className="bs-plane" ref={plane} style={{ width: world.w, height: world.h, transform: planeTransform(cam.current!) }} aria-hidden="true" data-kit={art ? art.kit : undefined}>
+      <div className={`bs-floor ${family === 'run' ? 'bs-floor-run' : ''}`} style={art
+        ? { backgroundImage: `url(${art.floor})`, backgroundSize: '256px 256px', backgroundRepeat: 'repeat', backgroundPosition: 'center top', boxShadow: `0 0 0 14px ${art.sky.lip}, 0 0 0 17px ${art.sky.hi}` }
+        : floorUrl ? { backgroundImage: `url(${floorUrl})` } : undefined} />
+      <svg className="bs-walk" width={world.w} height={world.h} viewBox={`0 0 ${world.w} ${world.h}`}>
+        {!art && pathUrl && <defs><pattern id={`bs-path-${d.n}`} patternUnits="userSpaceOnUse" width="56" height="56"><image href={pathUrl} width="56" height="56" /></pattern></defs>}
+        {art && !lean && dress!.decals.map((k, n) => { const url = art.decals[k.i % art.decals.length]; return url ? <image key={`d${n}`} href={url} x={k.x - k.size / 2} y={k.y - k.size / 2} width={k.size} height={k.size} transform={`rotate(${k.angle} ${r2(k.x)} ${r2(k.y)})`} opacity="0.92" /> : null; })}
+        {world.segs.map(([i, j]) => { const a = stopAt(i), b = stopAt(j); return <line key={`l${i}-${j}`} className="bs-walk-lip" x1={a.x} y1={a.y + 6} x2={b.x} y2={b.y + 6} style={art ? { stroke: art.sky.lip, strokeWidth: WALK_SLAB + 8 } : undefined} />; })}
+        {art
+          ? dress!.walk.map((w, n) => { const url = art.slab[w.kind] ?? art.slab.plain; return url ? <image key={`w${n}`} href={url} x={w.x - WALK_SLAB / 2} y={w.y - WALK_SLAB / 2} width={WALK_SLAB} height={WALK_SLAB} transform={`rotate(${w.angle} ${r2(w.x)} ${r2(w.y)})`} /> : null; })
+          : world.segs.map(([i, j]) => { const a = stopAt(i), b = stopAt(j); return <line key={`w${i}-${j}`} className="bs-walk-top" x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={pathUrl ? `url(#bs-path-${d.n})` : undefined} />; })}
+        {world.lift && (() => { const a = stopAt(world.lift[0]), b = stopAt(world.lift[1]); const x = world.w - 34; return <path className="bs-lift" d={`M${a.x} ${a.y} H${x} V${b.y} H${b.x}`} />; })()}
+      </svg>
+      {d.tiles.map((tile, i) => {
+        const p = stopAt(i), ash = tile.kind === 'campfire' && burnt.includes(i), own = stopArt(tile.kind);
+        const slab = art ? art.slab[dress!.stopSlab[i]!] ?? art.slab.plain : undefined;
+        return <div key={i} className={`bs-slab ${ash ? 'bs-ash' : ''}`} style={art
+          ? { left: p.x - slabSize / 2, top: p.y - slabSize / 2, width: slabSize, height: slabSize, overflow: 'visible', background: slab ? `url(${slab}) center / 100% 100% no-repeat` : undefined, boxShadow: `0 7px 0 ${art.sky.lip}`, borderRadius: 10, padding: Math.round((slabSize - STOP) / 2), boxSizing: 'border-box' }
+          : { left: p.x - STOP / 2, top: p.y - STOP / 2, width: STOP, height: STOP }}>
+          {own ? <img src={own} alt="" draggable={false} decoding="async" style={{ width: '128%', height: '128%', margin: '-14%', objectFit: 'contain' }} /> : <BoardTileIcon id={tile.kind} kit={kit} />}
+        </div>;
+      })}
+      {art && fogged && art.fog && [...fogged].map(i => { const p = stopAt(i), sz = Math.round(STOP * 1.5); return <div key={`f${i}`} className="bs-fog" data-fog={i} style={{ position: 'absolute', left: p.x - sz / 2, top: p.y - sz / 2, width: sz, height: sz, background: `url(${art.fog}) center / 256px 256px repeat`, borderRadius: 8, opacity: 0.94 }}>
+        {art.peel && <img src={art.peel} alt="" draggable={false} style={{ position: 'absolute', left: 0, top: 0, width: '46%', height: '46%' }} />}
+      </div>; })}
+    </div>;
+  }, [layout, world, kit, art, dress, lean, floorUrl, pathUrl, burntKey, tileKey, family, d.n, fogKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- the overlay: stand-ups, boss rooms, the token and the tap targets ----------
   const stand = (key: string, wx: number, wy: number, size: number, child: ReactNode, cls = '') =>
     <div key={key} ref={reg(key, wx, wy, size, 'foot')} className={`bs-stand ${cls}`} style={{ ...at(wx, wy, size, 'foot'), width: size }} aria-hidden="true">{child}</div>;
+  // The kit's cardboard foot (doc 53 K1) under the party and every monster: heroes and monsters stand on the same base.
+  const baseOf = (w: number) => (art?.base ? <img src={art.base} alt="" draggable={false} style={{ position: 'absolute', left: `${(100 - w) / 2}%`, width: `${w}%`, height: 'auto', aspectRatio: '2 / 1', bottom: '-4%', zIndex: -1 }} /> : null);
+  const base = baseOf(66);
   const standups: ReactNode[] = [];
+  if (art && dress!.landmark && art.landmark) { const l = dress!.landmark; standups.push(stand('landmark', l.x, l.y, l.size, <img src={art.landmark} alt="" draggable={false} decoding="async" />, 'bs-landmark')); }
   d.tiles.forEach((tile, i) => {
+    if (fogged?.has(i)) return; // unseen: what stands there stays hidden until the party is close
     const p = stopAt(i), foot = p.y + STOP * 0.22;
     if (tile.kind === 'minion_room') {
       const staff = (d.rooms[String(i)] ?? []).map(uid => company.monsters.find(m => m.uid === uid)).filter((m): m is NonNullable<typeof m> => !!m);
       const lead = staff.find(m => (monsterHp[m.uid] ?? 1) > 0) ?? staff[0];
-      if (lead) standups.push(stand(`m${i}`, p.x, foot, 74, <MonsterSprite look={lead.look} type={lead.type} className={(monsterHp[lead.uid] ?? 1) <= 0 ? 'down' : ''} />, 'bs-monster'));
+      if (lead) standups.push(stand(`m${i}`, p.x, foot, 74, <>{base}<MonsterSprite look={lead.look} type={lead.type} className={(monsterHp[lead.uid] ?? 1) <= 0 ? 'down' : ''} /></>, 'bs-monster'));
     } else if (tile.kind === 'trap') standups.push(stand(`t${i}`, p.x, foot, 60, <TrapIcon trap={tile.trap ?? 'spikes'} level={tile.level} triggered={token?.at === i} />, 'bs-trap'));
     else if (tile.kind === 'vault') standups.push(stand(`v${i}`, p.x, foot, 54, <BoardTileIcon id="vault" kit={kit} />, 'bs-chest'));
   });
-  world.props.forEach((p, k) => { if (propUrl) standups.push(stand(`p${k}`, p.x, p.y, 64, <img src={propUrl} alt="" draggable={false} />, 'bs-prop')); });
+  if (art) {
+    if (!lean) dress!.props.forEach((p, k) => { const url = art.props[p.i % Math.max(1, art.props.length)]; if (url) standups.push(stand(`p${k}`, p.x, p.y, 70, <img src={url} alt="" draggable={false} decoding="async" />, 'bs-prop')); });
+    dress!.pieces.forEach((p, k) => { const url = art.piece[p.piece]; if (url) standups.push(stand(`k${k}`, p.x, p.y, p.piece === 'lift_car' ? 78 : 56, <img src={url} alt="" draggable={false} decoding="async" />, 'bs-prop')); });
+  } else world.props.forEach((p, k) => { if (propUrl) standups.push(stand(`p${k}`, p.x, p.y, 64, <img src={propUrl} alt="" draggable={false} />, 'bs-prop')); });
 
   const rooms = (['final', 'mid', 'mini'] as const).flatMap(gate => {
     const p = world.rooms[gate];
     const staff = d.bosses[gate];
     const done = gatesDone !== undefined && gatesDone > GATE_INDEX[gate], next = gatesDone === GATE_INDEX[gate];
-    const art = kitTileUrl(kit, gate) ?? bossRoomUrl(kit, gate);
+    const facade = art?.bossroom[gate] ?? kitTileUrl(kit, gate) ?? bossRoomUrl(kit, gate);
     const boss = staff.map(uid => company.monsters.find(m => m.uid === uid)).find(Boolean);
     const Tag = onBossRoom ? 'button' : 'div';
     const size = gate === 'final' ? 150 : 118;
@@ -321,7 +385,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     // The building and its boss stand up (scaled art); the name plate below is the button (never scaled: 12 px text, 44 px tall).
     return [
       <div key={`art-${gate}`} ref={reg(`art-${gate}`, foot.x, foot.y, size, 'foot')} className={`bs-stand bs-room-stand ${done ? 'done' : ''}`} style={{ ...at(foot.x, foot.y, size, 'foot'), width: size }} aria-hidden="true">
-        {art && <img className="bs-room-art" src={art} alt="" draggable={false} />}
+        {facade && <img className="bs-room-art" src={facade} alt="" draggable={false} />}
         {boss && <span className="bs-room-boss"><MonsterSprite look={boss.look} type={boss.type} className={(monsterHp[boss.uid] ?? 1) <= 0 ? 'down' : ''} /></span>}
       </div>,
       <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate } : {})}
@@ -333,6 +397,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     ];
   });
 
+  // The step coin (doc 53 K3): the step number printed on a brass disc (the ink badge without the kit).
+  const coin: CSSProperties | undefined = art?.coin ? { background: `url(${art.coin}) center / 100% 100% no-repeat`, color: '#23304B', boxShadow: 'none', minWidth: 32, height: 32, lineHeight: '32px', top: -32 } : undefined;
   const tiles = d.tiles.map((tile, i) => {
     const p = stopAt(i);
     const staff = tile.kind === 'minion_room' ? (d.rooms[String(i)] ?? []) : [];
@@ -347,7 +413,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const filled = tile.kind === 'minion_room' ? alive + tempsAt(d, { kind: 'room', tile: i }, company) : 0;
     const facts = [tile.level > 1 && (tile.kind === 'trap' || tile.kind === 'minion_room') ? `level ${tile.level}` : '', tile.kind === 'minion_room' ? `${filled} of ${desks} desks filled` : '',
       step ? `${step} step${step === 1 ? '' : 's'} away` : '', token?.at === i ? 'the party is here' : ''].filter(Boolean).join(', ');
-    const named = facts ? `${label}, ${facts}` : label;
+    const unseen = !!fogged?.has(i);
+    const named = unseen ? (step ? `Unseen stop, ${step} step${step === 1 ? '' : 's'} away` : 'Unseen stop') : facts ? `${label}, ${facts}` : label;
     const corridor = fork ? branchLabel(layout, i, token?.at) : null;
     const quiet = raidView && !step && !fork; // markers only where the roll can reach (the rest stays a picture)
     const key = `tap${i}`;
@@ -356,11 +423,11 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)}
       className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}`}
       style={at(p.x, p.y, STOP, 'tap')}>
-      <GlyphTag kind={tile.kind} />
+      {!unseen && <GlyphTag kind={tile.kind} />}
       <i className="a11y-ring" aria-hidden="true" />
       {(tile.kind === 'trap' || tile.kind === 'minion_room') && tile.level > 1 && !raidView && <span className="bs-level" aria-hidden="true" data-badge={tile.level} />}
       {tile.kind === 'minion_room' && !raidView && <span className={`bs-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
-      {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} />}
+      {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} style={coin} />}
     </Tag>;
   });
 
@@ -369,7 +436,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const t = tok.current;
   const progress = family === 'run' && layout.end !== null && token ? Math.max(0, Math.min(1, 1 - (stopAt(token.at).y - stopAt(layout.end).y) / Math.max(1, stopAt(0).y - stopAt(layout.end).y))) : null;
   return <div className={`v5-board-viewport bs-viewport ${scrollTail !== undefined ? 'bs-home' : ''}`} data-board={family === 'run' ? 'road' : 'diorama'} data-shape={layout.shape}>
-    <div className={`bs-stage v5-plan-stage bs-${family}`} ref={box} style={{ perspective: `${F.persp}px`, perspectiveOrigin: `${view.w / 2}px ${view.h * F.anchorY}px` }}
+    <div className={`bs-stage v5-plan-stage bs-${family}`} ref={box} data-lean={lean || undefined} style={{ perspective: `${F.persp}px`, perspectiveOrigin: `${view.w / 2}px ${view.h * F.anchorY}px`,
+      ...(art ? { background: `radial-gradient(120% 78% at 50% ${family === 'run' ? 85 : 78}%, ${art.sky.hi}, ${art.sky.lo} 74%)`, ['--bs-lip' as string]: art.sky.lip } : {}) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {planeEl}
       <div className="bs-over">
@@ -377,7 +445,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
         {rooms}
         {ring && (() => { const p = stopAt(ring.at); return <div key={ring.key} ref={reg('ring', p.x, p.y, STOP * 1.3, 'center')} className="bs-ring" style={{ ...at(p.x, p.y, STOP * 1.3, 'center'), width: STOP * 1.3, height: STOP * 1.3 }} aria-hidden="true" />; })()}
         {token && t && <div className={`bs-token ${token.hopping ? 'hop' : ''}`} ref={tokenEl} aria-hidden="true">
-          <i className="bs-token-base" /><CharacterSprite look={token.look} classId={token.classId} pose="idle" />
+          <i className="bs-token-base" />{baseOf(46)}<CharacterSprite look={token.look} classId={token.classId} pose="idle" />
         </div>}
         {token && t && <span className="bs-count" ref={countEl} aria-hidden="true">{token.count}</span>}
         {tiles}
@@ -392,5 +460,6 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       </div>}
       {tip && tipInfo && <TileTip info={tipInfo} anchor={tip.el} id={tipId} />}
     </div>
+    {dock && <div className="bs-dock" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 6000, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ pointerEvents: 'auto' }}>{dock}</div></div>}
   </div>;
 }

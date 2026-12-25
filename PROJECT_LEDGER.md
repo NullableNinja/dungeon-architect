@@ -4176,3 +4176,40 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-decisions-006 — Tommy: the new Lords get their own abilities, and the new dungeons their own loot pools
 - Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Yes, give the Lords their own abilities and loot pools").
 - Logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. A build team starts now. [Work log](worklogs/claude/20261225-claude-decisions-006.md).
+
+<!-- change: 20261225-claude-boardkit-001 -->
+### 20261225-claude-boardkit-001 — the board kits drawn on the Board Stage (doc 53 §8); each biome its own surround
+- Date: 2026-12-25 UTC. Actor: Claude (front-end and graphics engineer sub-agent). Worktree on 0cd5b60 (v0.19.0). One commit; not pushed; version unchanged.
+- **The seam:** `src/v04/ui/board/kitArt.ts`. `boardKitArt(kit)` gives one kit's pieces, or null when the kit has no art (stand-ins stay). The kit is the dungeon's stored theme (13 HQ themes) or the active division (Postal, Kitchen). `dressBoard` dresses each layout the same way every time, from its own seed (not the game's RNG).
+- **What a diorama or road now draws:**
+  - the tiled kit floor;
+  - a slab under every stop by topology (junction at forks, bridge on branches, worn, plain), and walkway slabs along each corridor;
+  - Postal and Kitchen stops from their own stop sheets;
+  - the three boss-room façades;
+  - the landmark, 12 biome props and 8 floor decals;
+  - from the shared kit: signposts at forks, the lift car (runs) or a lantern (loops) at the start, the stand base under the party and every monster, and the step number on the brass coin.
+- **Fog:** with the new optional `fog` reveal radius (for event and endless boards; no raid passes it), unseen stops lie under the blueprint and are named "Unseen stop".
+- **`dock`:** places another team's component (the dice) over the board without owning it.
+- **Known issue fixed:** each biome has its own surround colours (every raid board had sat on one backdrop).
+- **Unchanged:** Classic and the Remodel editor stay the flat FloorPlan. No stylesheet changed (board.css stays at its baseline); no CSS filter; one 3D plane.
+- **Fallback:** a frame budget drops props and decals for the rest of the mount when the median of 40 moving frames is over 42 ms.
+- **Looked at** (390×844 DSF 2, session scratchpad `boardkit/shots/`, baseline `boardkit/shots-before/`): loop and run, raid and Home, in Level B13 (doc 57 `parking`), Crypt Annex and the Postal division. Fixed what the shots showed: the party's base read as a table; a square-stretched base; an oversized landmark on dense loops.
+- **Frame times** (no GPU; 4× CPU; 390×844 DPR 2; host load 20–30 on 4 CPUs; before and after builds interleaved):
+  - New `tests/e2e/board-pan-probe.mjs`: a finger pans the Dungeons diorama, so every frame moves. Full dressing (NOLEAN=1), 6 paired rounds, median fps / p50 ms:
+    - B13 loop 10.5 / 100 → 11.5 / 91.7;
+    - B13 run 12.0 / 75 → 11.0 / 83.4.
+    - That is −8% and +11% frame time: within the round spread (5–18 fps), under the 20% line.
+  - As shipped (fallback on), 4 rounds: loop 13.0 → 15.0 fps, run 12.5 → 12.5. At this load every run went lean.
+  - Raid probe (`board-fps-probe.mjs`, now with kit and lean fields), 3 rounds: B13 loop 8 → 8, B13 run 10 → 10, 20 h lanes 21 → 14 (rounds 28/21/21 vs 12/28/14). Auto-continue pauses at forks and fights, so this probe is noisier.
+- **Evidence** (on the tree with this and 20261225-claude-staffdrag-001):
+  - `npx tsc --noEmit` clean.
+  - `npx vitest run --maxWorkers=2`: 145 files passed, 12 skipped; 2131 tests passed, 77 skipped. New: tests/v19-boardkit.test.tsx (14). tests/v12-board-stage unchanged and passing.
+  - `LONG_GUARDS=1` v10-balance: 54/54.
+  - `npm run build` OK.
+  - All 16 `art-source/*/validate.py` PASS; the processor test OK; the bake check: 614 baked, 0 to bake.
+  - Phone e2e: local config, :4837, `--retries=1`, `--trace off`: 76 passed, 1 flaky, 1 skipped. The flaky test was tabs.e2e 3h, which passed on retry. [Work log](worklogs/claude/20261225-claude-boardkit-001.md).
+- **Open:**
+  - A real-phone frame check (the doc 53 §5.5 gate); the lean threshold needs tuning on a device.
+  - Per-biome camera presets (doc 53 P3).
+  - The fog seam waits for Deep Dive and event boards.
+  - Far rows of dense boards still overlap their tap boxes (as before).

@@ -9,6 +9,8 @@
 // speed. In the page a requestAnimationFrame loop records every frame and whether the party token is hopping; we report
 // the whole run and the hop frames alone (the moment docs/53's gate is about: >= 50 fps during a hop). This sandbox has
 // no GPU (software compositing on a shared CPU): compare numbers with each other, never with a phone.
+// Board kit (20261225-claude-boardkit-001): each line also says which kit drew and whether the frame budget dropped the
+// props and decals ("lean"); NOLEAN=1 keeps them, to time the kit art itself.
 import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
@@ -30,6 +32,8 @@ for (const file of SAVES) for (const board of BOARDS) {
     localStorage.setItem('dungeon-architect:v04:company', save);
     localStorage.setItem('dungeon-architect:v04:settings', settings);
   }, [raw, JSON.stringify({ autopilot: process.env.AUTOPILOT ?? 'continue', speed: 1, sound: false, haptics: false, board })]);
+  // NOLEAN=1: keep the full board-kit dressing (the frame-budget fallback off) to time what the kit art itself costs.
+  if (process.env.NOLEAN) await context.addInitScript(() => { globalThis.__boardFullDress = true; });
   const page = await context.newPage();
   await page.goto(BASE);
   await page.waitForTimeout(2000);
@@ -59,7 +63,8 @@ for (const file of SAVES) for (const board of BOARDS) {
   const hops = frames.slice(1).filter(f => f[1] && f[2]).map(f => f[0]);
   const fps = xs => (xs.length ? Math.round((1000 * xs.length) / xs.reduce((a, b) => a + b, 0)) : NaN);
   const shape = await page.evaluate(() => document.querySelector('[data-shape]')?.getAttribute('data-shape') ?? (document.querySelector('.v5-plan') ? 'classic plan' : 'none'));
-  console.log(JSON.stringify({ save: file.split('/').pop(), board, shape, cpu: CPU, frames: all.length, fps: fps(all), p50: Math.round(median(all) * 10) / 10, p95: Math.round(pct(all, 0.95) * 10) / 10, hopFrames: hops.length, hopFps: fps(hops), hopP95: Math.round(pct(hops, 0.95) * 10) / 10 }));
+  const kit = await page.evaluate(() => ({ kit: document.querySelector('.bs-plane')?.getAttribute('data-kit') ?? null, lean: !!document.querySelector('.bs-stage[data-lean]') }));
+  console.log(JSON.stringify({ save: file.split('/').pop(), board, shape, ...kit, cpu: CPU, frames: all.length, fps: fps(all), p50: Math.round(median(all) * 10) / 10, p95: Math.round(pct(all, 0.95) * 10) / 10, hopFrames: hops.length, hopFps: fps(hops), hopP95: Math.round(pct(hops, 0.95) * 10) / 10 }));
   await context.close();
 }
 await browser.close();
