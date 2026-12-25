@@ -2966,3 +2966,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Replaced Ranger B and both barbarian sheets with P-B sprites. Ranger bow hands stay clear of leafy cloaks. Barbarian poses change from shoulder carry to a forward axe swing. Maintained the original file names, 36 appearance IDs and 72 pose indices.
 - Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-4-001.md).
 - Next: the remaining rollout batches and Claude's runtime processing.
+
+<!-- change: 20261225-codex-character-rollout-5-001 -->
+### 20261225-codex-character-rollout-5-001 — art: Bard and paladin P-B artwork
+- Date: 2026-12-25 UTC. Codex, queue item 16, rollout 5 of 6, `codex/v1-character-rollout-5` on `91710e9`.
+- Replaced both bard sheets and Paladin A with P-B sprites. Bard performance shows a lifted head or open mouth with a readable lute, and paladins raise their hammers for a distinct action. Maintained the original file names, 36 appearance IDs and 72 pose indices.
+- Evidence: the unchanged manifest and pilot geometry checks passed for all 72 replaced cells. The runtime slicer matched all 36 strips exactly, the radius-9 outline fit every updated pose, and `tests/v05-art.test.ts` passed 19/19. Reviewed paired sprites at 57 and 85 px on cream and basalt. [Work log](worklogs/codex/20261225-codex-character-rollout-5-001.md).
+- Next: the remaining rollout batches and Claude's runtime processing.
