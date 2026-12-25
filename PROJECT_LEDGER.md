@@ -2879,3 +2879,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Package B and C audits found three places still promising a 12-hour (or "full 8 h") supervisor shift after v0.10.9's taper (a long absence banks about 56 min of pay): the rank-4 promotion line (removed; that perk is now effectively worthless and needs a real replacement in the Package C progression redesign), the "Since you left" capped headlines ("worked a short shift, then took a long lunch") and the away sheet's "(supervisors stopped at 12 h)" (now "pay tapers off after 30 min", from OFFLINE). Tests updated to the true copy.
 - Not shipped: the gold-find-aware auto-equip (Package B E6). Test-first it cut frontier gold-find slots 23 → under 60% (8 h) and 36 → 19 (20 h), but the stronger crew dropped tests/v08-board-bites' smart-vs-random fork guard from ≥ 6 to 4.2 points (it passes with the old equip). That is a balance change, so it is parked in tools/sim/proposals/ for the Package B economy rebalance; no guard was loosened.
 - Evidence: [work log](worklogs/claude/20261225-claude-v0111-001.md); the clean-copy release checks follow.
+
+<!-- change: 20261225-codex-character-pilot-001 -->
+### 20261225-codex-character-pilot-001 — art: P-A and P-B character style pilot
+- Date: 2026-12-25 UTC. Codex, queue item 11, `codex/v1-character-pilot` from `8dc63d7`.
+- Delivered the Doc 52 pilot for `knight_a_01`, `cleric_b_06` and `ranger_a_07` in idle and action, plus both Dame Terribly Professional busts. Source atlases total 509,532 bytes. The generated comparison pairs the draft treatments with the shipped cast.
+- Evidence: `python3 -I art-source/character-pilot/validate.py` → `PASS: 2 lossless RGBA atlases, 14 pilot IDs, 12 hero poses, 2 champion busts, and compare.webp.` All 12 existing source art validators pass. Reviewed 40, 75 and 160 px on cream and basalt and a 75 px Crypt-stage composition. [Work log](worklogs/codex/20261225-codex-character-pilot-001.md).
+- Next: Claude prepares the scratch-game comparison for Tommy's treatment choice. The full rollout waits for that decision.
