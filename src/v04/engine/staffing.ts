@@ -268,8 +268,8 @@ const posted = (c: CompanyState, uid: string) => !!divisionPostOf(c, uid);
 
 /**
  * Merge every set of three same-type, same-rarity monsters, up to epic, cheapest rarity first so merges chain (three
- * commons make an uncommon that can then join two uncommons). The kept monster is the highest level, then the posted one,
- * then the most invested; the two least-invested others are consumed. Pinned monsters (unless `includePinned`) and anyone
+ * commons make an uncommon that can then join two uncommons). The kept monster is the strongest (PWR, Package B), then the
+ * posted one, then the most invested; the two least-invested others are consumed. Pinned monsters (unless `includePinned`) and anyone
  * defending a raid are left alone. Stops at the first merge the gold can't pay for. Kept monsters left in the break room
  * go to the best open desk at the end.
  */
@@ -290,7 +290,10 @@ export function autoMergeMonsters(c: CompanyState, opts: { includePinned?: boole
     if (!group) break;
     const order = new Map(c.monsters.map((m, i) => [m.uid, i]));
     const invest = (m: MonsterInstance) => (m.renewals ?? 0) * 1e6 + (m.career ? 1e4 : 0) + m.level;
-    const keep = [...group].sort((a, b) => b.level - a.level || Number(posted(c, b.uid)) - Number(posted(c, a.uid)) || invest(b) - invest(a) || order.get(a.uid)! - order.get(b.uid)!)[0]!;
+    // Package B (lead-approved, docs/43): keep the strongest by the PWR the game shows, not the highest level; the
+    // keeper still takes the highest level of the three (promotePreview). Ties: posted, then most invested, then roster order.
+    const pwr = new Map(group.map(m => [m.uid, monsterPower(c, m)]));
+    const keep = [...group].sort((a, b) => pwr.get(b.uid)! - pwr.get(a.uid)! || Number(posted(c, b.uid)) - Number(posted(c, a.uid)) || invest(b) - invest(a) || order.get(a.uid)! - order.get(b.uid)!)[0]!;
     const donors = promoteDonors(c, keep.uid, opts).filter(m => group!.some(g => g.uid === m.uid)).slice(0, 2);
     if (donors.length < 2) break;
     const from = monsterRarity(keep), fee = promoteFee(c, from);

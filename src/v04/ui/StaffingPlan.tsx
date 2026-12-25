@@ -126,7 +126,7 @@ export function AutoMergeButton({ company, act, onNotice, initialOpen = false }:
     <button type="button" className="v4-secondary v72-tool" data-auto-merge disabled={!n} title={why} aria-label={why ? `Auto-merge. ${why}` : undefined} onClick={() => setOpen(true)}>
       Auto-merge <small>{n ? `${n} merger${n === 1 ? '' : 's'} · ${ledger.leave} leave · ${abbreviate(fee)} gold` : reason}</small></button>
     <Drawer open={open && n > 0} onClose={() => setOpen(false)} title="Auto-merge" wide>
-      <p className="v4-muted">Three of one type and rarity become one of the next rarity (up to Epic) with about +15% stats. The highest level of the three stays (name, look, career, gear); the other two leave the payroll and their gear goes to the stockroom. Pinned monsters and raid defenders are left out.</p>
+      <p className="v4-muted">Three of one type and rarity become one of the next rarity (up to Epic) with about +15% stats. The strongest of the three stays (name, look, career, gear) and takes the highest level of the three; the other two leave the payroll and their gear goes to the stockroom. Pinned monsters and raid defenders are left out.</p>
       <dl className="bk-ledger" data-merge-ledger>
         <div className="loss"><dt>Payroll</dt><dd>{ledger.staffBefore} → {ledger.staffAfter}<small>{ledger.leave} leave</small></dd></div>
         <div className={ledger.emptied ? 'loss' : ''}><dt>Desks filled</dt><dd>{ledger.filledBefore} → {ledger.filledAfter}<small>{ledger.emptied ? `${ledger.emptied} left empty` : 'none empty'}</small></dd></div>
