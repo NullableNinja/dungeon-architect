@@ -2899,3 +2899,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-queue-012 — ChatGPT queue: board library and copy pass GO
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: ChatGPT queue, branch claude/focused-ptolemy-0g8hln.
 - Tommy has ChatGPT Pro capacity to use. Added queue item 12 (board library art BR-1 → BR-3, doc 53 §8, GO since Tommy decided the direction) and item 13 (copy pass, new spec docs/55_COPY_PASS.md: content JSON only, gates content-gate, line-pool and ui-kit validator tests; code-held drafts delivered as a table). Item 11 (character pilot) delivered as PR #42 and awaits Tommy's pick before the rollout.
+
+<!-- change: 20261224-claude-v0111-live-001 -->
+### 20261224-claude-v0111-live-001 — v0.11.1 verified live
+- Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.11.1 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 9cea110 (bundle index-BBcf9N9l.js) after 60 s. Live phone smoke: 54 passed .
