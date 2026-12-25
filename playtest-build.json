@@ -1,12 +1,12 @@
 {
-  "version": "0.22.0",
-  "milestone": "the new Lords, their loot pools and the Competitor Analysis copy",
+  "version": "0.23.0",
+  "milestone": "the board-first raid screen, Package A, Package D and the Handbook pages",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "3e7a5a29c5d34d9b8489967488c911344dc7da34",
-  "sourceTree": "2b0824d688d6eacb75beabe0d7d26ecc63ea98b7",
-  "automatedTests": { "passed": 2214, "total": 2214, "skipped": 77, "phoneSmoke": "85/85" },
+  "sourceCommit": "f702cb4717cdabae1eafcf58d853b2737ace1a64",
+  "sourceTree": "a47c40f74e33fd337afd2197aa4e19dc1ac38723",
+  "automatedTests": { "passed": 2340, "total": 2340, "skipped": 78, "phoneSmoke": "103/103" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "f9c844a"
+  "previousDeployment": "cc1cb8e"
 }

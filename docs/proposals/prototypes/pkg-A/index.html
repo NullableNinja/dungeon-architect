@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package A · Defend and dungeons · prototypes</title>
+<meta name="claude:search" content="A gallery of seven clickable phone prototypes for redesigning the raid and dungeon screens of the mobile game Dungeon Architect: a raid screen where the board fills two-thirds of the screen, drag-and-drop dungeon editing, a board-first dungeons screen, drag-to-staff with bulk buying, performance stars, a one-screen results statement and special boss and endless modes.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 18px 60px; }
+  header h1 { margin: 2px 0 6px; font: 400 2.6rem/1 var(--v9-brush); color: var(--v9-on-dark); }
+  header p { max-width: 70ch; margin: 0 0 6px; font-size: .95rem; line-height: 1.5; color: var(--v9-on-dark-2); }
+  header a { color: var(--v9-ember-lt); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; margin-top: 22px; }
+  .card { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: 8px; color: var(--v9-ink); background: var(--v9-page); box-shadow: var(--v9-lift-3), var(--v9-desk-lift); text-decoration: none; }
+  .card img { display: block; width: 100%; aspect-ratio: 390 / 560; object-fit: cover; object-position: 50% 0; background: var(--v9-basalt-dk); }
+  .card div { padding: 12px 14px 14px; }
+  .card .k-label { color: var(--v9-tomato-ink); }
+  .card h2 { margin: 4px 0 4px; font: 400 1.5rem/1.05 var(--v9-brush); color: var(--v9-ink); }
+  .card p { margin: 0; font-size: .88rem; line-height: 1.4; color: var(--v9-ink-2); }
+  .card .flag { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 4px; font: 900 .75rem/1.4 var(--v9-body); color: #fff; background: var(--v9-plum); }
+  .card:focus-visible { outline: 3px solid var(--v9-sky); outline-offset: 3px; }
+  .card:hover img { filter: brightness(1.05); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="k-kicker">Dungeon Architect · v1 redesign · Package A: Defend and dungeons</span>
+    <h1>Seven clickable prototypes</h1>
+    <p>Each opens in a 390 × 844 phone frame with a looped demo, a reduced-motion toggle and a 360 × 640 check. Drag works with touch or a mouse. The board art is today's chits as a stand-in; the board team (docs/53) owns its redesign and shapes. Written proposal: <a href="PROPOSAL.md">PROPOSAL.md</a>. Audits: <a href="../../audits/2026-12-25-pkg-A-defend-dungeons.md">A</a>, <a href="../../audits/2026-12-25-pkg-A2-interaction.md">A2</a>.</p>
+  </header>
+  <div class="grid">
+    <a class="card" href="01-raid-hud/"><img src="shots/01-raid-hud.webp" alt="The new raid screen: a thin party strip, one alarm bar, the board at 65%, Autopilot, Roll and Speed in the dock"><div><span class="k-label">01 · the owner's screenshot, fixed</span><h2>Defend HUD, board first</h2><p>Board from 33% to 65%; party strip, one alarm bar, Autopilot pop-over with stop rules, Speed chip, Leave in "⋯", hold Roll for Auto-roll, forks and nudges on the board. Before/after toggle.</p></div></a>
+    <a class="card" href="02-remodel/"><img src="shots/02-remodel.webp" alt="The editor mid-drag: a trap carried over another trap, the slot says change kind, free"><div><span class="k-label">02 · "literally drag and drop"</span><h2>Drag-and-drop Remodel</h2><p>One screen, a persistent tray, lit valid and red invalid drops (fire code, permits, caps), drag to swap, Undo and Redo, Review with a before/after diff.</p></div></a>
+    <a class="card" href="03-dungeons/"><img src="shots/03-dungeons.webp" alt="The Dungeons screen with the board filling the page, a Next chip, Edit and Office"><div><span class="k-label">03 · tools out of "More"</span><h2>Dungeons, board first</h2><p>Board from 53% to 69%; a swipeable dungeon header with stars, a Next chip that does the job, Edit layout and an Office sheet (Staff, Supervisor, Goals).</p></div></a>
+    <a class="card" href="04-staffing/"><img src="shots/04-staffing.webp" alt="A monster carried from the break room, every post showing what it would gain"><div><span class="k-label">04 · bulk staffing</span><h2>Staffing: drag, Best team, bulk</h2><p>Drag monsters between posts with a fit badge on every post, one-tap Best team, Upgrade posts with the total first, ×1 / ×10 / Max upgrades.</p></div></a>
+    <a class="card" href="05-performance-stars/"><img src="shots/05-performance-stars.webp" alt="Three stars earned on a statement and the dungeon's star track"><div><span class="k-label">05 · the owner's "gold stars"</span><h2>Performance Stars</h2><p>Up to 3 stars a party (a loss can earn one), a performance review that promotes the dungeon with a 1-of-3 perk, star chests, case files to replay.</p><span class="flag">Gameplay: needs the owner's yes</span></div></a>
+    <a class="card" href="06-results/"><img src="shots/06-results.webp" alt="A one-screen statement for a loss with one fix and Next raid"><div><span class="k-label">06 · 2.1 screens to 1</span><h2>One-screen results</h2><p>Stamp, stars, three big numbers, the progress-to-clear bar, one fix for a loss, and a sticky Next raid with the Auto-continue fill bar and Stop.</p></div></a>
+    <a class="card" href="07-special-projects/"><img src="shots/07-special-projects.webp" alt="Hostile Takeover: a damage bar with milestone crates and a big damage number on the board"><div><span class="k-label">07 · "uber bosses" and endless</span><h2>Special Projects</h2><p>Hostile Takeover, a damage boss with milestone chests; Overtime, an endless lobby with a floor ladder and Clock out to bank.</p><span class="flag">Gameplay: needs the owner's yes</span></div></a>
+  </div>
+</main>
+</body>
+</html>
