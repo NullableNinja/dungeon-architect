@@ -3,7 +3,7 @@ import { addXp, hire, tavernRarities } from './actions';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, station, stationedIn, type DungeonState, type Post } from './dungeon';
 import { divisionPostOf } from './divisions';
 import { monsterRarity, rarityIndex } from './recruit';
-import { hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
+import { hireCostFor, lockedByRaid, onAuditCrew, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { monsterStats } from './stats';
 import { isEarned } from './unlocks';
 import { BOSS_GATES, MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
@@ -276,7 +276,8 @@ const posted = (c: CompanyState, uid: string) => !!divisionPostOf(c, uid);
 export function autoMergeMonsters(c: CompanyState, opts: { includePinned?: boolean } = {}): AutoMergeResult {
   const merges: AutoMerge[] = [];
   let stopped: string | undefined;
-  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m));
+  // Soak fix B: the open Item Audit's crew sits out (as the raid crew does): never a keeper, never a donor.
+  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m));
   for (let guard = 0; guard < 500; guard++) {
     let group: MonsterInstance[] | null = null;
     // Cheapest first: rarity, then type in catalogue order.
