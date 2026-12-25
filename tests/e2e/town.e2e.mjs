@@ -6,8 +6,15 @@ import { readFileSync } from 'node:fs';
 import { barItem, button, checkScreen, dismissAway, dismissTip, expect, mainNav, roomTitle, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
-/** First-time explainers (Gear's Forge page, the Supervisor) are read and closed, as a player would. */
-async function gotIt(page) { for (let i = 0; i < 4 && await button(page, /^got it$/i).first().isVisible().catch(() => false); i++) { await button(page, /^got it$/i).first().tap(); await page.waitForTimeout(150); } }
+/**
+ * First-time explainers (Gear's Forge page, the Supervisor) are read and closed, as a player would. `title` names the one
+ * this step is due to show: it opens a frame after its screen (v1.0 QA V1-04), later on a loaded machine, so wait for it
+ * before tapping on (a busy run tapped the bar under it).
+ */
+async function gotIt(page, title) {
+  if (title) await page.getByRole('dialog', { name: title }).waitFor({ timeout: 5_000 }).catch(() => {});
+  for (let i = 0; i < 4 && await button(page, /^got it$/i).first().isVisible().catch(() => false); i++) { await button(page, /^got it$/i).first().tap(); await page.waitForTimeout(150); }
+}
 const streetX = page => page.locator('.tw-street').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
 
 test('the Town: drag, tap, keys, directory and Back on the 8-hour save', async ({ app }, info) => {
@@ -20,7 +27,7 @@ test('the Town: drag, tap, keys, directory and Back on the 8-hour save', async (
   // The 8-hour save was closed on a raid statement, so it opens on Dungeons where the statement is read.
   await expect(roomTitle(page)).toHaveText('Dungeons');
   await button(page, /^back to the dungeon$/i).tap();
-  await gotIt(page);
+  await gotIt(page, 'Appoint a supervisor');
   await selectRoom(page, 'Town');
   await expect(roomTitle(page)).toHaveText('Town');
   await expect(page.getByRole('region', { name: 'Town' })).toBeVisible();
@@ -61,7 +68,7 @@ test('the Town: drag, tap, keys, directory and Back on the 8-hour save', async (
   await expect(roomTitle(page)).toHaveText('Gear');
   await expect(page.getByRole('tab', { name: 'Forge' })).toHaveAttribute('aria-selected', 'true');
   await expect(button(page, 'Back to Town')).toBeVisible();
-  await gotIt(page);
+  await gotIt(page, 'New jobs at the Forge');
   await dismissTip(page);
   await page.goBack(); // the phone's Back: Gear goes back to where it was opened
   await expect(roomTitle(page)).toHaveText('Town');

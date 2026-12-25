@@ -5116,3 +5116,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Cause: `repairSiteVisit` dropped the whole visit when the agent's `cls`, `card`, `name` or `look` was unreadable.
 - Fix: `repairAgent` in `siteVisitSave.ts`: the class from the card or look, card and look stand in for each other (else a seeded pick), a lost name is `agentName(card, cls)`; the visit drops only when no class can be read. `agentName` moved unchanged into `siteVisitSave.ts` and re-exported from `siteVisit.ts`.
 - Tests: `tests/v1-rex22-fixes.test.ts` REX22-07 block (22 failed first; 34/34 after). [Work log](worklogs/claude/20261225-claude-qa-fix-003.md).
+<!-- change: 20261225-claude-qa-fix-004 -->
+### 20261225-claude-qa-fix-004 — the town.e2e "drag, tap, keys" flake: test timing, fixed in the test
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Test only; version unchanged.
+- Cause: the Supervisor and Forge explainers open a frame after their screen by design (V1-04, ~120–150 ms); the test's `gotIt` checked once with no wait, so on a loaded machine the card opened after the check and the next bar tap was blocked under it. Not an explainer/guidance queue ordering bug (the bar tap was never delivered under the card).
+- Fix: `gotIt(page, title)` waits up to 5 s for the named, due explainer before closing it.
+- Evidence: before, 1 of 40 failed under CPU load; after, 40/40 twice under the same load and **40/40** with `--repeat-each=40` unloaded. [Work log](worklogs/claude/20261225-claude-qa-fix-004.md).
