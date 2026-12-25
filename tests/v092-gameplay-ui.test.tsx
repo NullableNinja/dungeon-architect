@@ -364,15 +364,18 @@ describe('R-086: the Hoard cap after a buyout and in divisions', () => {
 
 // ---------- R-012 (DANA-08/09): honest Free labels and the Company badge ----------
 describe('R-012: Free only where it is free, and a Company badge for free training', () => {
-  it('only as many cards say Free as there are free hires left', () => {
+  // QA 61 #2 (docs/audits/61_QA_V011.md) superseded the label: tapping any free card spends the free hire, so each one says
+  // "Hire · Free" and, when it is the last free hire, what the next hire costs (tests/qa-v011.test.tsx).
+  it('every free card says Free; with one free hire left each also says it is the last one', () => {
     const c0 = base('r012');
     // One free hire left (TUNING.freeHires is 5): four on staff.
     const c: CompanyState = { ...c0, monsters: [...c0.monsters, { ...c0.monsters[0]!, uid: 'm:extra' }].slice(0, 4), gold: 0 };
     expect(c.monsters).toHaveLength(4);
     const html = renderToStaticMarkup(<TavernScreen company={c} act={noop} />);
     const free = (html.match(/Hire · Free/g) ?? []).length;
-    expect(free).toBe(1);
-    expect(html).toContain('after your free hire');
+    expect(free).toBe(c.tavern.candidates.length);
+    expect((html.match(/Your last free hire/g) ?? []).length).toBe(free);
+    expect(html).not.toContain('after your free hire');
   });
   it('the Company tab is badged when a training level is free or a promotion is ready', () => {
     const c = base('r012-b');

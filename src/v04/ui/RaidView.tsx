@@ -30,6 +30,8 @@ import { purposeOfVisit } from './ux2/copy'; // v1.0 UX pass 2 (#13)
 import { BigCallCard, bigCallDue, closeBigCall, forkKey, openBigCall, useBigCalls } from './ux2/BigCall'; // v1.0 UX pass 2: the Big Call
 import { CARDS_FIRST_USE, hasSeen, markSeen } from './help/seen';
 import { BoardStage } from './board/BoardStage'; // v0.12: Diorama or Classic (Settings › Board)
+import { keepBoardClear } from './board/sheetClear'; // QA 61 #1
+import { prefersReducedMotion } from './juice/motion';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
 import { UiIcon } from './art';
 import { StaffCameo } from './StaffCameo';
@@ -520,7 +522,20 @@ function BuildSheet({ company, r, pick, onPick, onTake }: { company: CompanyStat
   const tiles = dungeonOf(company, r.dungeon).tiles;
   const box = useRef<HTMLDivElement>(null); // v1.0 W5 R-033: a non-modal sheet (the board stays live): takes focus, returns it
   useDialogFocus(true, box, undefined, { trap: false });
-  return <div className="v61-build" role="dialog" aria-label="Build site: one free job" ref={box} tabIndex={-1}>
+  // QA 61 #1: the sheet never covers the tile it spotlights. Room as tall as the sheet goes under the raid, and the raid
+  // scrolls so the board (with the spotlit tile) sits above the sheet: on opening, for each work order looked at, and
+  // again if the sheet or the raid above it changes size (art and fonts arriving).
+  const room = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current, spacer = room.current; if (!el || !spacer) return;
+    const raid = el.closest<HTMLElement>('.v5-raid'), board = () => raid?.querySelector<HTMLElement>('.v5-board-viewport') ?? null;
+    const clear = () => { spacer.style.height = `${el.offsetHeight}px`; keepBoardClear(el, board(), !prefersReducedMotion()); };
+    clear();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(clear); ro.observe(el); const b = board(); if (b) ro.observe(b);
+    return () => ro.disconnect();
+  }, [pick]);
+  return <><div className="v61-build-room" aria-hidden="true" ref={room} /><div className="v61-build" role="dialog" aria-label="Build site: one free job" ref={box} tabIndex={-1}>
     <header><BoardTileIcon id="build" /><div><span className="v6-label">Build site</span><b>The contractors offer one free job</b><small>Tap an option to see it on the floor plan, then sign off.</small></div></header>
     <div className="v61-build-options" role="radiogroup">{options.map((o, i) => { const copy = buildCopy(company, r.dungeon, o, r.pos);
       return <button key={i} type="button" role="radio" aria-checked={pick === i} className={`v61-build-option ${pick === i ? 'on' : ''}`} onClick={() => onPick(i)}>
@@ -528,7 +543,7 @@ function BuildSheet({ company, r, pick, onPick, onTake }: { company: CompanyStat
         <span><b>{copy.title}</b><small className="v61-where">{copy.where}</small><small>{copy.detail}</small></span>
       </button>; })}</div>
     <button type="button" className="v4-primary v61-signoff" disabled={!options[pick]} onClick={() => onTake(pick)}>Sign off on this job</button>
-  </div>;
+  </div></>;
 }
 const EFFECT_HINT: Record<string, string> = {
   gold_gain: 'Gain gold', gold_loss: 'Lose gold', party_heal: 'Heroes heal', party_damage: 'Heroes take damage', party_buff: 'Heroes get stronger',

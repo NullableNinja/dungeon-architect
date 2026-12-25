@@ -4157,3 +4157,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS`: 54;
   - phone suite: 73 passed.
 - **Sizes:** dist +4.17 MB of art; entry chunk +108 KB. [Work log](worklogs/claude/20261225-claude-v0190-001.md).
+
+<!-- change: 20261225-claude-fixes-001 -->
+### 20261225-claude-fixes-001 — QA 61 findings 1–5 fixed (build sheet, free-hire label, Hired ✓, Autopilot targets, party header)
+- Date: 2026-12-25 UTC. Actor: Claude (polish and fixes sub-agent). Base v0.19.0 (6dbd446); not pushed.
+- **Fixes** ([doc 61 fixes section](docs/audits/61_QA_V011.md)):
+  - the build sheet scrolls the board clear of itself, the Diorama board rings the spotlit tile, and Sign off is sticky again;
+  - every free card says "Hire · Free" and, on the last free hire, "next from 50";
+  - "Hired ✓" is keyed by seat and recruit, not by card index;
+  - Autopilot buttons are 44 px;
+  - a long party name wraps and truncates, so portraits never overlap.
+- Tests written first: `tests/qa-v011.test.tsx`; `tests/e2e/qa-v011.e2e.mjs` (both phone sizes). The R-012 label assertion is superseded.
+- **Gates:**
+  - tsc 0; build OK; 16 validators PASS;
+  - vitest 2111 passed / 0 failed;
+  - `LONG_GUARDS`: 54;
+  - phone e2e: 78 passed, 1 flaky (town, passed on retry), 1 skipped.
+- Shared files: RaidView.tsx (BuildSheet), TavernScreen.tsx, v05.css and v06.css (declarations only), system.css §10b. No Package A files. [Work log](worklogs/claude/20261225-claude-fixes-001.md).

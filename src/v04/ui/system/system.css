@@ -8,7 +8,7 @@
  * change, so the old sheets only shrink (tests/fixtures/css-baseline.json).
  * Sections: 1 tokens · 2 motion modes · 3 base and press · 4 Button · 5 Switch, Segment · 6 Badge, Meter · 7 Overlays
  *           (sheet, popover, toast) · 8 Shell (HUD, menu, title bar, bar, Defend) · 9 HQ directory and index ·
- *           10 haptic stand-ins · 11 keyframes
+ *           10 haptic stand-ins · 10b raid fixes (QA 61) · 11 keyframes
  */
 
 /* =====================================================================================================================
@@ -330,6 +330,12 @@ button.v10-hq-row { cursor: pointer; }
 .ds-hx-nope { animation: ds-nope calc(var(--m-hx) * 2) linear; }
 .ds-hx-jolt { animation: ds-jolt var(--m-hx) linear; }
 :root[data-motion='reduced'] :is(.ds-hx-light, .ds-hx-nope, .ds-hx-jolt) { animation: ds-hx-flash var(--m-hx) linear; }
+
+/* =====================================================================================================================
+   10b. Raid fixes (docs/audits/61_QA_V011.md, QA 61 #1): the Diorama board marks the tile a build-site work order
+   points at (the Classic board's ring is in v06.css), so the sheet's "see it on the floor plan" has something to see.
+   ================================================================================================================== */
+.bs-tap.v61-spotlight { box-shadow: 0 0 0 4px var(--role-reward), 0 0 0 7px var(--role-action), 0 0 22px 8px var(--role-reward); }
 
 /* =====================================================================================================================
    11. Keyframes

@@ -223,7 +223,7 @@ button.v6-chip { cursor: pointer; text-align: right; }
 .v6-ticker-boss, .v6-ticker-trap { box-shadow: inset 3px 0 0 var(--crimson), inset 0 0 0 1px var(--rule); }
 .v6-ticker-campfire, .v6-ticker-shrine, .v6-ticker-vault { box-shadow: inset 3px 0 0 var(--arcane), inset 0 0 0 1px var(--rule); }
 @keyframes v6-ticker { from { background: #3a0b16; } }
-.v6-party { grid-template-columns: auto 1fr; align-items: center; padding: 6px 8px; }
+.v6-party { grid-template-columns: minmax(7em, 1fr) minmax(min-content, auto); align-items: center; padding: 6px 8px; } /* QA 61 #5: the heroes keep their width; the name gives way */
 .v6-party .v5-party-meta { grid-column: 1 / -1; }
 .v6-party-open { border: 0; background: transparent; color: var(--text); text-align: left; padding: 0; display: grid; cursor: pointer; }
 .v6-party-open small { color: var(--hot) !important; }
@@ -362,7 +362,7 @@ button.v6-chip { cursor: pointer; text-align: right; }
 /* Playtest audit: staff-picker portraits were 56 px in a 44 px column and covered the first letters of names. */
 .v5-roster-row .v5-portrait { width: 44px; height: 44px; }
 /* Playtest audit: at 360×640 three build offers pushed "Sign off on this job" below the sheet's fold. */
-.v61-build .v61-signoff { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -10px 16px #0b0607; }
+.v61-build .v61-signoff.v4-primary { position: sticky; /* QA 61 #1: outranks paper.css's position: relative */ bottom: 0; z-index: 1; box-shadow: 0 -10px 16px #0b0607; }
 /* Art audit 4.6.2: small display titles get a dark offset, not crimson-on-crimson. */
 h3, h4, .v4-section-title { text-shadow: 1px 1px 0 #000; }
 
