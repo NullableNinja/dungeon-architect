@@ -28,7 +28,7 @@ import { MonsterTile } from './crew/MonsterTile';
 import { MonsterFile, MergeLedger } from './crew/MonsterFile';
 import { Chip, CrewIcon, Popover, useLongPress } from './crew/Popover';
 import {
-  filterLabel, isFiltered, layout, matches, mergeOfThree, nameOf, NO_FILTER, RARITY_LABEL, ROLES, rosterRows, SORTS, sortRows, type Filter, type MergeVerdict, type Row, type Sort,
+  filterLabel, isFiltered, layout, matches, mergeOfThree, nameOf, NO_FILTER, num, RARITY_LABEL, ROLES, rosterRows, SORTS, sortRows, type Filter, type MergeVerdict, type Row, type Sort,
 } from './crew/model';
 import './system/crew.css';
 
@@ -107,10 +107,10 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
         onClick={() => setPop(p => (p === 'actions' ? null : 'actions'))}><CrewIcon name="menu" /></button>
     </header>
     <div className="cr-tools" role="toolbar" aria-label="Filter, sort and select">
-      <button type="button" className="cr-mode ds-press cr-filter" data-crew-filter aria-haspopup="dialog" aria-label={`Showing ${label}. Filter`} onClick={() => setSheet('filter')}>
-        <CrewIcon name="filter" /><span className="cr-mode-val"><small>Showing</small><b>{label}</b></span><CrewIcon name="down" /></button>
-      <button ref={sortBtn} type="button" className="cr-mode ds-press" data-crew-sort aria-haspopup="menu" aria-expanded={pop === 'sort'} aria-label={`Sort ${sortLabel}. Change`}
-        onClick={() => setPop(p => (p === 'sort' ? null : 'sort'))}><span className="cr-mode-val"><small>Sort</small><b>{sortLabel}</b></span><CrewIcon name="down" /></button>
+      <button type="button" className="cr-mode ds-press cr-filter" data-crew-filter aria-haspopup="dialog" onClick={() => setSheet('filter')}>
+        <CrewIcon name="filter" /><span className="cr-mode-val"><small>Showing</small> <b>{label}</b><span className="ds-sr">. Filter</span></span><CrewIcon name="down" /></button>
+      <button ref={sortBtn} type="button" className="cr-mode ds-press" data-crew-sort aria-haspopup="menu" aria-expanded={pop === 'sort'} 
+        onClick={() => setPop(p => (p === 'sort' ? null : 'sort'))}><span className="cr-mode-val"><small>Sort</small> <b>{sortLabel}</b><span className="ds-sr">. Change</span></span><CrewIcon name="down" /></button>
       <button type="button" className="cr-chip cr-select ds-press" data-crew-select aria-pressed={selecting} onClick={() => (selecting ? exitSelect() : setSelecting(true))}>
         <CrewIcon name="check" />{selecting ? 'Done' : 'Select'}</button>
     </div>
@@ -192,9 +192,10 @@ function SelAct({ img, label, why, onWhy, onClick }: { img?: string; label: stri
 
 /** Package B §3: the one primary, in thumb reach. "Staff every desk" (post the idle, hire the rest) with back-office hiring; else post the idle. */
 function StaffDock({ company, act, onNotice }: { company: CompanyState; act: Act; onNotice: (m: string) => void }) {
-  // The quote prices every hire it would make, so it is worked out a frame after Crew paints (at once in jsdom).
+  // The quote prices every hire it would make, so it is worked out a frame after Crew paints (at once without rAF).
   const now = !(typeof requestAnimationFrame === 'function');
   const [late, setLate] = useState<{ for: CompanyState; plan: ReturnType<typeof planStaffEveryDesk> } | null>(null);
+  const [confirm, setConfirm] = useState(false);
   useEffect(() => {
     if (now || !ECON.liteR6) return;
     const id = requestAnimationFrame(() => startTransition(() => setLate({ for: company, plan: planStaffEveryDesk(company) })));
@@ -213,15 +214,32 @@ function StaffDock({ company, act, onNotice }: { company: CompanyState; act: Act
   const { posted, hires } = plan;
   const short = hires.target > hires.n;
   const reason = battle ? 'After the fight' : !posted && !hires.n ? (hires.openDesks ? (hires.target ? 'Not enough gold for a hire' : 'Nothing to do') : 'Every desk is staffed') : null;
-  const title = !hires.openDesks ? 'Every desk is staffed' : hires.n ? `Staff every desk · ${abbreviate(hires.gold)} gold` : 'Staff every desk';
+  const title = !hires.openDesks ? 'Every desk is staffed' : hires.n && hires.gold ? `Staff every desk · ${abbreviate(hires.gold)} gold` : 'Staff every desk';
   const sub = reason ?? [posted ? `post ${posted} idle` : '', hires.n ? `hire ${hires.n}${short ? ` of ${hires.target}` : ''}` : '', `${hires.openDesks} desk${hires.openDesks === 1 ? '' : 's'} open`].filter(Boolean).join(' · ');
-  return <div className="cr-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-dock data-staff-every-desk aria-disabled={stale || !!reason || undefined}
-    onClick={() => {
-      if (stale || reason) { if (reason) onNotice(reason); return; }
-      act(c => staffEveryDesk(c).company, 'coin');
-      onNotice(`Staffed: ${posted} posted, ${hires.n} hired for ${abbreviate(hires.gold)} gold.${short ? ` ${hires.target - hires.n} desks still open: not enough gold.` : ''}`);
-    }}><span className="cr-btn-stack"><span>{title}</span><small>{sub.charAt(0).toUpperCase() + sub.slice(1)}</small></span></button></div>;
+  const filled = desksTotal(company) - hires.openDesks, after = filled + posted + hires.n;
+  const commit = () => {
+    act(c => staffEveryDesk(c).company, 'coin');
+    onNotice(`Staffed: ${posted} posted, ${hires.n} hired${hires.gold ? ` for ${abbreviate(hires.gold)} gold` : ''}.${short ? ` ${hires.target - hires.n} desks still open: not enough gold.` : ''}`);
+    setConfirm(false);
+  };
+  return <div className="cr-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-dock data-staff-every-desk aria-haspopup="dialog" aria-disabled={stale || !!reason || undefined}
+    onClick={() => { if (stale || reason) { if (reason) onNotice(reason); return; } setConfirm(true); }}>
+    <span className="cr-btn-stack"><span>{title}</span><small>{sub.charAt(0).toUpperCase() + sub.slice(1)}</small></span></button>
+    {/* Prototype 02: the bill first (who is posted, who is hired, the gold, the desks), then one tap */}
+    <Drawer open={confirm && !reason} onClose={() => setConfirm(false)} title="Staff every desk">
+      <dl className="fl-ledger" data-staff-ledger>
+        <div><dt>Post from the break room</dt><dd>{posted}</dd></div>
+        <div><dt>Hire{hires.vouchers ? ` (${hires.vouchers} with free-hire vouchers)` : ''}</dt><dd>{hires.n}{short ? ` of ${hires.target}` : ''}</dd></div>
+        <div><dt>Gold</dt><dd><UiIcon name="gold" />{abbreviate(hires.gold)}</dd></div>
+        <div className="is-gain"><dt>Desks filled</dt><dd>{num(filled)} → {num(after)}</dd></div>
+        {short && <div className="is-loss"><dt>Still open: not enough gold</dt><dd>{hires.target - hires.n}</dd></div>}
+      </dl>
+      <p className="cr-caption">The strongest go to the boss rooms first, the frontier first. New hires take the most important desks left.</p>
+      <div className="cr-sheet-foot cr-sheet-foot--one"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-confirm onClick={commit}>
+        {[posted ? `Post ${posted}` : '', hires.n ? `hire ${hires.n}` : ''].filter(Boolean).join(' and ').replace(/^h/, 'H')}{hires.gold ? ` · ${abbreviate(hires.gold)} gold` : ''}</button></div>
+    </Drawer></div>;
 }
+const desksTotal = (c: CompanyState) => c.dungeons.reduce((t, d) => t + deskCount(d, c), 0);
 
 /** Prototype 02's filter sheet: where, role, rarity, something to do. "Show N" applies it; "Clear all" resets it. */
 function FilterSheet({ open, rows, filter, company, onApply, onClose }: { open: boolean; rows: readonly Row[]; filter: Filter; company: CompanyState; onApply: (f: Filter) => void; onClose: () => void }) {

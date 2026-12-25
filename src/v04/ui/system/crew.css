@@ -3,7 +3,9 @@
    Class prefixes: cr- (roster), fl- (file). Taps are at least 44 px, text at least 12 px (--t-caption). */
 
 /* ---------------------------------------------------------------- the room: header, tools, grid */
-.cr-room { display: grid; gap: var(--s2); align-content: start; }
+.v4-screen.cr-room { display: flex; flex-direction: column; gap: var(--s2); min-height: 100%; }
+.cr-room > * { flex: none; }
+.cr-room > :is(.cr-dock, .cr-selbar) { margin-top: auto; } /* a short crew: the primary still sits in thumb reach */
 .cr-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--s2); min-height: var(--tap-std); }
 .cr-title { margin: 0; font: 400 var(--t-h1)/1 var(--f-brush); color: var(--ds-text); }
 .cr-sum { margin: 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
@@ -98,22 +100,22 @@
 .cr-rdot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--rc); vertical-align: -2px; margin-right: 2px; box-shadow: inset 0 0 0 2px var(--stitch-light); }
 .cr-sheet-foot { position: sticky; bottom: calc(-1 * var(--s4)); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2); align-items: center; margin: var(--s1) calc(-1 * var(--s4)) 0; padding: var(--s2) var(--s4) var(--s3);
   background: var(--surface-sheet); box-shadow: 0 -1px 0 var(--edge); }
+.cr-sheet-foot--one { grid-template-columns: minmax(0, 1fr); }
 .cr-dest { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) 10px; align-items: center; width: 100%; min-height: 60px; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-card);
   background: var(--surface-card); color: var(--ds-text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); cursor: pointer; }
 .cr-dest b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
 .cr-dest small { display: block; font: 600 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
 .cr-dest[aria-disabled='true'] { opacity: .6; }
 .cr-fit { padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface-tab); font: 900 var(--t-caption)/1 var(--f-body); color: var(--role-crew-ink); white-space: nowrap; }
-.cr-fit.is-here { background: var(--role-crew); color: var(--ds-on-dark); }
+.cr-fit.is-here { background: var(--role-crew-ink); color: var(--ds-on-dark); }
 .cr-meter { display: block; height: 8px; border-radius: var(--r-pill); background: var(--tint-ink); overflow: hidden; }
 .cr-dest .cr-meter { grid-column: 1 / -1; }
 .cr-meter > i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(var(--v, 0)); background: var(--role-crew); }
 
 /* ---------------------------------------------------------------- the monster file (prototype 03) */
-.fl { display: grid; gap: var(--s2); align-content: start; }
+.fl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); align-content: start; }
+.fl-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin: 0 0 calc(-1 * var(--s1)); }
 .fl-icon { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ds-text); cursor: pointer; }
-.fl-namerow { display: flex; align-items: center; gap: var(--s1); min-width: 0; margin: -6px 0 -4px; }
-.fl-namerow .fl-name { flex: 1; min-width: 0; }
 .fl-pager { flex: none; display: flex; align-items: center; }
 .fl-pos { font: 800 var(--t-caption)/1 var(--f-body); color: var(--ds-text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fl-pin { background: var(--surface-tab); }
@@ -126,6 +128,7 @@
 .fl-id { display: grid; gap: 4px; align-content: start; min-width: 0; }
 .fl-name { margin: 0; font: 400 var(--t-h1)/1 var(--f-brush); color: var(--ds-text); overflow-wrap: anywhere; }
 .fl-meta { margin: 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.fl-cap { font-weight: 600; }
 .fl-xp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; margin: 0; font: 800 var(--t-caption)/1 var(--f-body); color: var(--ds-text-2); }
 .fl-postrow { display: flex; align-items: center; gap: 6px; margin: 0; }
 .fl-where { flex: 1; min-width: 0; padding: 6px 10px; border-radius: var(--r-pill); background: var(--surface-card); box-shadow: inset 0 0 0 1.5px var(--edge-dk); font: 800 var(--t-caption)/1.2 var(--f-body);
@@ -140,6 +143,8 @@
 .fl-small { margin: 0; font: 600 var(--t-caption)/1.35 var(--f-body); color: var(--ds-text-2); }
 .fl-note { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-note); font: 600 var(--t-body)/1.35 var(--f-body); color: var(--ds-text); }
 .fl-dock { position: sticky; bottom: calc(-1 * var(--s4)); z-index: 3; margin: 0 calc(-1 * var(--s4)); padding: var(--s2) var(--s4) var(--s3); background: var(--surface-sheet); box-shadow: 0 -1px 0 var(--edge); }
+/* the Gear tab is taller than a phone: its bulk kit follows the stockroom instead of covering it */
+.fl-dock.fl-forge { position: static; margin-bottom: calc(-1 * var(--s4)); }
 .fl-forge .bk-bulk { gap: 6px; padding: 0; background: none; box-shadow: none; clip-path: none; }
 .fl-forge .bk-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the commit's own line says the same */
 .fl-forge .bk-sizes .g6-chip { min-height: var(--tap); }
@@ -173,6 +178,7 @@
 .fl-slot .v4-gear-icon { width: 58px; height: 58px; }
 :is(.fl-slot, .fl-item) .v4-gear-icon.v4-gear-icon.v4-gear-icon { background: transparent; box-shadow: none; border: 0; }
 .fl-slot-lv, .fl-item-lv { position: absolute; left: 0; bottom: 0; padding: 1px 5px; border-radius: 0 7px 0 9px; background: var(--ds-text); color: var(--ds-on-dark); font: 900 var(--t-caption)/1.15 var(--f-body); }
+.fl-up { position: absolute; right: -6px; top: -6px; min-width: 26px; padding: 3px 5px; border-radius: var(--r-pill); background: var(--role-crew-ink); color: var(--ds-on-dark); font: 900 var(--t-caption)/1 var(--f-body); box-shadow: var(--lift-ring); }
 .fl-slot-empty { font: 800 var(--t-caption)/1.1 var(--f-body); }
 .fl-slot[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--rc, var(--edge-dk)), 0 0 0 3px var(--role-select); }
 .fl-fig { display: grid; justify-items: center; align-content: end; gap: 6px; min-height: 236px; }
@@ -214,7 +220,7 @@
 .fl-ledger dd .v4-ui-icon { width: 18px; height: 18px; vertical-align: -3px; }
 .fl-ledger .is-gain dd { color: var(--role-crew-ink); }
 .fl-ledger .is-loss dd { color: var(--role-danger-ink); }
-/* short phones (360 × 640): a smaller doll, and the Gear tab's bulk kit scrolls with the panel instead of covering it */
+/* short phones (360 × 640): a smaller doll */
 @media (max-height: 720px) {
   .fl-head { grid-template-columns: 72px minmax(0, 1fr); }
   .fl-doll { grid-template-columns: 64px minmax(0, 1fr); padding: var(--s2); }
@@ -222,5 +228,4 @@
   .fl-slot .v4-gear-icon { width: 48px; height: 48px; }
   .fl-fig { min-height: 0; }
   .fl-figure { width: min(124px, 100%); }
-  .fl-forge { position: static; margin-bottom: 0; }
 }

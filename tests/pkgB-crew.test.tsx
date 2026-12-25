@@ -19,7 +19,14 @@ import type { Act } from '../src/v04/ui/act';
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { resetBulkMemory } from '../src/v04/ui/bulk/BulkControl';
-import { filterLabel, layout, matches, mergeFor, mergeOfThree, NO_FILTER, rosterRows, sortRows } from '../src/v04/ui/crew/model';
+import { filterLabel, layout, matches, mergeFor, mergeOfThree, NO_FILTER, num, rosterRows, sortRows } from '../src/v04/ui/crew/model';
+import { renameMonster, renameFee, unequip } from '../src/v04/engine/actions';
+import { autoEquip } from '../src/v04/engine/equip';
+import { staffEveryDesk, planStaffEveryDesk } from '../src/v04/engine/bulk';
+import { monsterLevelCap } from '../src/v04/engine/careers';
+import { promoteDonors } from '../src/v04/engine/roster';
+import { monsterRarity } from '../src/v04/engine/recruit';
+import { ROLE_NAMES } from '../src/v04/ui/describe';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))!;
@@ -196,10 +203,10 @@ describe('The monster file: every action is the engine call', () => {
     openFile(strongest[0]!.uid);
     expect($('[data-file-tab="gear"]')!.getAttribute('aria-selected')).toBe('true');
     expect($$('.fl-slot')).toHaveLength(3);
-    expect($('.fl-pos')!.textContent).toBe(`1/${c8.monsters.length}`);
+    expect($('.fl-pos')!.textContent).toBe(`1 / ${c8.monsters.length}`);
     click($('[aria-label="Next monster"]'));
     expect($('.fl-name')!.textContent).toBe(strongest[1]!.name);
-    expect($('.fl-pos')!.textContent).toBe(`2/${c8.monsters.length}`);
+    expect($('.fl-pos')!.textContent).toBe(`2 / ${c8.monsters.length}`);
     click($('[aria-label="Previous monster"]'));
     expect($('.fl-name')!.textContent).toBe(strongest[0]!.name);
   });
@@ -210,7 +217,7 @@ describe('The monster file: every action is the engine call', () => {
     click($('[data-slot="weapon"]'));
     const opt = gearOptionsFor(c8, m.uid, 'weapon')[0]!;
     const btn = $(`[data-item="${opt.item.uid}"]`)!;
-    expect(btn.querySelector('.fl-d')!.textContent).toBe(`${opt.delta > 0 ? '+' : ''}${opt.delta}`);
+    expect(btn.querySelector('.fl-d')!.textContent).toBe(`${opt.delta > 0 ? '+' : opt.delta < 0 ? '−' : ''}${num(Math.abs(opt.delta))}`);
     click(btn);
     const byHand = equip(c8, m.uid, opt.item.uid);
     expect(live.c.monsters).toEqual(byHand.monsters);
@@ -306,5 +313,162 @@ describe('Engine helpers for one monster (bulk.ts): no rule changes', () => {
     const html = renderToStaticMarkup(<CrewScreen company={c8} act={() => {}} />);
     expect(html).not.toMatch(/(?<!Break )[Rr]oom \d/);
     expect(html).toMatch(/Dungeon Heart/);
+  });
+});
+
+describe('Org Chart: filters, grouping and paging through the screen', () => {
+  it('role, rarity and "something to do" chips filter as the model does, and combine', () => {
+    mount(<Live start={c8} />);
+    const rows = rosterRows(c8);
+    const role = rows[0]!.role;
+    click($('[data-crew-filter]'));
+    click(byText('.cr-chip', new RegExp(`^${ROLE_NAMES[role]}s`)));
+    const want = rows.filter(r => matches(r, { ...NO_FILTER, role })).length;
+    expect($('[data-filter-apply]')!.textContent).toBe(`Show ${want}`);
+    click($('[data-filter-apply]'));
+    expect(tiles()).toHaveLength(want);
+    expect($('[data-crew-filter]')!.textContent).toContain(filterLabel({ ...NO_FILTER, role }, want));
+    // add the to-do chip on top: both apply
+    click($('[data-crew-filter]'));
+    click(byText('.cr-chip', /ready/));
+    const both = rows.filter(r => matches(r, { ...NO_FILTER, role, todo: true })).length;
+    click($('[data-filter-apply]'));
+    expect(tiles()).toHaveLength(both);
+    for (const t of tiles()) expect(t.dataset.todo).toBeTruthy();
+    // a second tap on a chip turns it off again
+    click($('[data-crew-filter]'));
+    click(byText('.cr-chip', new RegExp(`^${ROLE_NAMES[role]}s`)));
+    click(byText('.cr-chip', /ready/));
+    click($('[data-filter-apply]'));
+    expect(tiles()).toHaveLength(c8.monsters.length);
+  });
+  it('a filter nobody matches shows the empty state, and "Clear the filter" brings everyone back', () => {
+    const c = { ...c8, monsters: c8.monsters.map(m => ({ ...m, rarity: 'common' as const })) };
+    mount(<Live start={c} />);
+    click($('[data-crew-filter]'));
+    click(byText('.cr-chip', /^Break room/));
+    click($('[data-filter-apply]'));
+    // narrow further to a role with nobody idle, if there is one; otherwise post everyone first
+    const idleRoles = new Set(rosterRows(c).filter(r => !r.post).map(r => r.role));
+    const none = (['tank', 'bruiser', 'caster', 'support'] as const).find(r => !idleRoles.has(r) && rosterRows(c).some(x => x.role === r));
+    if (none) {
+      click($('[data-crew-filter]'));
+      click(byText('.cr-chip', new RegExp(`^${ROLE_NAMES[none]}s`)));
+      expect($('[data-filter-apply]')!.textContent).toBe('Show 0');
+      click($('[data-filter-apply]'));
+      expect(tiles()).toHaveLength(0);
+      expect($('.cr-empty')!.textContent).toContain('No monster matches');
+      click(byText('.cr-empty button', /Clear the filter/));
+      expect(tiles()).toHaveLength(c.monsters.length);
+    }
+  });
+  it('a grouped sort pages too: headings count the whole group, and Show more continues the same groups', () => {
+    const extra: MonsterInstance[] = Array.from({ length: 150 }, (_, i) => ({ uid: `m:${7000 + i}`, type: i % 2 ? c8.monsters[0]!.type : c8.monsters[1]!.type, level: 1 + (i % 30), xp: 0, gear: {}, name: `Temp ${i}` }));
+    const c = { ...c8, monsters: [...c8.monsters, ...extra] };
+    mount(<Live start={c} />);
+    click($('[data-crew-sort]')); click($('[data-opt="type"]'));
+    expect(tiles()).toHaveLength(60);
+    const heads = () => $$('.cr-group h3').map(h => h.textContent ?? '');
+    const rows = sortRows(rosterRows(c), 'type');
+    const first = layout(rows, 'type', 60).filter(i => i.kind === 'head');
+    expect(heads()).toEqual(first.map(h => (h.kind === 'head' ? `${h.title} ${h.count}` : '')));
+    click($('[data-show-more]'));
+    expect(tiles()).toHaveLength(120);
+    // the heading of a group split by the page break is not repeated
+    expect(new Set(heads()).size).toBe(heads().length);
+    // the tiles are in the sorted order
+    expect(tiles().map(t => t.dataset.uid)).toEqual(rows.slice(0, 120).map(r => r.uid));
+  });
+  it('the Merge button of the select bar explains itself when the three do not match', () => {
+    const notes: string[] = [];
+    mount(<CrewScreen company={c8} act={() => {}} onNotice={m => notes.push(m)} />);
+    click($('[data-crew-select]'));
+    for (const t of tiles().slice(0, 2)) click(t);
+    click($('[data-sel-act="merge"]'));
+    expect(notes.at(-1)).toMatch(/Merger takes 3/);
+    expect(dialog('Merger')).toBeNull();
+  });
+});
+
+describe('Crew actions and the dock: engine calls', () => {
+  it('Auto-equip best gear is autoEquip; the after-raids switch flips the preference', () => {
+    const start = { ...c8, raid: null };
+    mount(<Live start={start} />);
+    click($('[data-crew-actions]'));
+    click($('[data-opt="equip"]'));
+    expect(live.c.monsters).toEqual(autoEquip(start).company.monsters);
+    const before = live.c.prefs.autoEquip;
+    click($('[data-crew-actions]'));
+    click($('[data-opt="auto"]'));
+    expect(live.c.prefs.autoEquip).toBe(!before);
+  });
+  it('Staff every desk is staffEveryDesk (quoted a frame after Crew paints)', async () => {
+    const start = { ...c8, raid: null };
+    const plan = planStaffEveryDesk(start);
+    mount(<Live start={start} />);
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 60)); });
+    expect($('[data-staff-dock]')!.textContent).toContain(`hire ${plan.hires.n}`);
+    const dock = $('[data-staff-dock]')!;
+    if (plan.posted || plan.hires.n) {
+      click(dock);
+      // the bill first: nothing has changed yet
+      expect(dialog('Staff every desk')).toBeTruthy();
+      expect(live.c).toBe(start);
+      expect($('[data-staff-ledger]')!.textContent).toContain('Post from the break room');
+      click($('[data-staff-confirm]'));
+      expect(dialog('Staff every desk')).toBeNull();
+      expect(live.c.monsters.map(m => m.uid)).toEqual(staffEveryDesk(start).company.monsters.map(m => m.uid));
+      expect(live.c.gold).toBe(staffEveryDesk(start).company.gold);
+    } else expect(dock.getAttribute('aria-disabled')).toBe('true');
+  });
+});
+
+describe('The monster file: the other actions', () => {
+  const geared = [...c8.monsters].filter(m => m.gear.weapon).sort((a, b) => monsterPower(c8, b) - monsterPower(c8, a))[0]!;
+  it('Take off is engine unequip', () => {
+    mount(<Live start={c8} />);
+    openFile(geared.uid);
+    click($('[data-slot="weapon"]'));
+    click($('[data-unequip]'));
+    expect(live.c.monsters).toEqual(unequip(c8, geared.uid, 'weapon').monsters);
+  });
+  it('Rename files the form through the engine (and charges its fee)', () => {
+    const start = { ...c8, gold: Math.max(c8.gold, renameFee(c8) + 10) };
+    mount(<Live start={start} />);
+    openFile(geared.uid);
+    click($('[data-file-tab="overview"]'));
+    click(byText('.fl-rename', /^Rename/));
+    const input = $('.fl-renameform input') as HTMLInputElement;
+    reactAct(() => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, 'Margaret'); input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    reactAct(() => { ($('.fl-renameform') as HTMLFormElement).requestSubmit(); });
+    const byHand = renameMonster(start, geared.uid, 'Margaret');
+    expect(live.c.monsters.find(m => m.uid === geared.uid)!.name).toBe('Margaret');
+    expect(live.c.gold).toBe(byHand.gold);
+  });
+  it('the service record shows the level against its cap', () => {
+    mount(<Live start={c8} />);
+    openFile(geared.uid);
+    click($('[data-file-tab="overview"]'));
+    expect($('[aria-label="Service record"]')!.textContent).toContain(`${geared.level} of ${monsterLevelCap(c8, geared)}`);
+    expect($('.fl-xp')!.textContent).toContain(`/ ${monsterLevelCap(c8, geared)}`);
+  });
+  it('"Keep this one, choose who leaves": the manual pick merges the chosen two with promoteAndPlace', () => {
+    const keeper = c8.monsters.find(m => promoteDonors(c8, m.uid).length >= 2 && !m.keepLoadout)!;
+    expect(keeper, 'a monster with two donors on the 8 h save').toBeTruthy();
+    const two = promoteDonors(c8, keeper.uid).slice(0, 2).map(d => d.uid);
+    const start = { ...c8, gold: c8.gold + 1e9 };
+    mount(<Live start={start} />);
+    openFile(keeper.uid);
+    click($('[data-file-tab="merge"]'));
+    const manual = $('[data-merge-manual]') as HTMLDetailsElement;
+    expect(manual.textContent).toContain(`Keep ${keeper.name}`);
+    expect(monsterRarity(keeper)).toBeTruthy();
+    click(manual.querySelector('.v7-promote .v4-primary'));
+    const byHand = promoteAndPlace(start, keeper.uid, two);
+    expect(live.c.monsters.map(m => m.uid)).toEqual(byHand.monsters.map(m => m.uid));
+    expect(live.c.gold).toBe(byHand.gold);
   });
 });

@@ -4,12 +4,12 @@
 // through the bulk kit, staffAll / unstation, promoteAndPlace, the career actions); nothing here changes a rule.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { equip, renameFee, renameMonster, NAME_MAX, unequip } from '../../engine/actions';
+import { equip, levelItemCost, renameFee, renameMonster, NAME_MAX, unequip, xpToNext } from '../../engine/actions';
 import { applyForge, gearOptionsFor, planForge, type BulkSize, type GearOption } from '../../engine/bulk';
-import { careerOf } from '../../engine/careers';
-import { gearDef, monsterText } from '../../engine/content';
+import { careerGrade, careerOf, monsterLevelCap } from '../../engine/careers';
+import { CONTENT, gearDef, monsterText } from '../../engine/content';
 import { themeText } from '../../engine/content05';
-import { MONSTERS } from '../../engine/data';
+import { GEAR_MAX_LEVEL, MONSTERS } from '../../engine/data';
 import { dungeonName } from '../../engine/data05';
 import { deskCount, monsterPower, promoteAndPlace, staffAll } from '../../engine/staffing';
 import { stationedIn, unstation } from '../../engine/dungeon';
@@ -17,14 +17,16 @@ import { itemStats } from '../../engine/forge';
 import { abbreviate } from '../../engine/format';
 import { GOLD_FIND } from '../../engine/raid';
 import { monsterStats } from '../../engine/stats';
-import { careerPathName } from '../../engine/text07';
+import { careerPathName, gradeTitle } from '../../engine/text07';
 import { isUnlocked, opensAtLabel } from '../../engine/unlocks';
-import { SLOTS, type MonsterInstance, type Slot, type SubId } from '../../engine/types';
+import { SLOTS, type ItemInstance, type MonsterInstance, type Slot, type SubId } from '../../engine/types';
 import { GearIcon, UiIcon } from '../art';
 import { MonsterSprite } from '../art05';
 import { v05File } from '../artFiles';
 import { BulkControl, type BulkQuote } from '../bulk/BulkControl';
 import { CareerPanel } from '../CareerPanel';
+import { HelpButton } from '../help/Help';
+import { PromotePanel } from '../RosterUi';
 import { ROLE_NAMES, STAT_NAMES, STAT_SHORT, specialFlavorFor } from '../describe';
 import { Drawer } from '../paper';
 import { mergerMoment } from '../reward/moments';
@@ -39,10 +41,12 @@ type Tab = 'overview' | 'gear' | 'career' | 'merge';
 const TABS: readonly { id: Tab; label: string }[] = [{ id: 'overview', label: 'Overview' }, { id: 'gear', label: 'Gear' }, { id: 'career', label: 'Career' }, { id: 'merge', label: 'Merge' }];
 const SLOT_NAME: Record<Slot, string> = { weapon: 'Weapon', armor: 'Armour', trinket: 'Trinket' };
 const PERCENT = new Set(['crit', 'critdmg', 'dodge', 'goldfind']);
+const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${num(Math.abs(v))}`;
 const fmtStat = (key: string, v: number) => (PERCENT.has(key) ? `${Math.round(v * 10) / 10}%` : num(v));
 // v0.8 WP-14: crit damage is a bonus on top of the base 150%, so the file shows the real total.
 const fmtTotal = (key: string, v: number) => (key === 'critdmg' ? `${Math.round((150 + v) * 10) / 10}%` : fmtStat(key, v));
 const itemLine = (item: Parameters<typeof itemStats>[0]) => (Object.entries(itemStats(item)) as [SubId, number][]).map(([k, v]) => `${STAT_SHORT[k]} +${fmtStat(k, v)}`).join(' · ');
+const personalityName = (id?: string) => (id ? CONTENT.adventurers.personalities.find(p => p.id === id)?.name ?? '' : '');
 const statArt = (id: string) => v05File('ui', `stat-${id}`);
 const roleNote: Record<string, string> = {
   tank: 'Tank: heroes hit tanks first, so the Dungeon Heart wants your toughest.', support: 'Support: keeps the room standing between hits.',
@@ -67,25 +71,29 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
   const xp = row?.xp ?? 0;
   const rarity = row?.rarity ?? 'common';
   const path = careerOf(m);
+  const cap = monsterLevelCap(company, m);
+  const personality = personalityName(m.personality);
   const merge = useMemo(() => (tab === 'merge' && isUnlocked(company, 'merging') ? mergeFor(company, uid) : null), [tab, company, uid]);
   const pin = () => { const on = !m.keepLoadout; act(c => ({ ...c, monsters: c.monsters.map(x => (x.uid === uid ? { ...x, keepLoadout: on } : x)) }), 'tap'); onNotice(on ? `${nameOf(m)} pinned: auto-equip and auto-merge leave them alone.` : `${nameOf(m)} unpinned.`); };
 
   return <div className="fl" data-monster-file={uid}>
+    <div className="fl-bar">
+      <span className="fl-pager"><button type="button" className="fl-icon ds-press" aria-label="Previous monster" onClick={() => go(-1)}><CrewIcon name="back" /></button>
+        <b className="fl-pos" aria-live="polite">{at + 1} / {list.length}</b>
+        <button type="button" className="fl-icon ds-press" aria-label="Next monster" onClick={() => go(1)}><CrewIcon name="next" /></button></span>
+      <button type="button" className="fl-icon fl-pin ds-press" aria-pressed={!!m.keepLoadout} data-file-pin onClick={pin}
+        aria-label={`Pin ${nameOf(m)}: auto-equip and auto-merge leave pinned monsters alone`}><CrewIcon name="lock" /></button>
+    </div>
     <header className="fl-head" onPointerDown={e => { swipe.current = e.clientX; }}
       onPointerUp={e => { const s = swipe.current; swipe.current = null; if (s !== null && Math.abs(e.clientX - s) > 50) go(e.clientX < s ? 1 : -1); }}>
       <span className="fl-polaroid" data-r={rarity}><span className="fl-photo"><MonsterSprite look={m.look} type={m.type} style={BUST} /></span><span className="fl-lv">Lv {m.level}</span></span>
       <div className="fl-id">
-        <div className="fl-namerow"><h3 className="fl-name">{nameOf(m)}</h3>
-          <span className="fl-pager"><button type="button" className="fl-icon ds-press" aria-label="Previous monster" onClick={() => go(-1)}><CrewIcon name="back" /></button>
-            <b className="fl-pos" aria-live="polite">{at + 1}/{list.length}</b>
-            <button type="button" className="fl-icon ds-press" aria-label="Next monster" onClick={() => go(1)}><CrewIcon name="next" /></button></span></div>
-        <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
-        <p className="fl-xp"><span>Lv {m.level}</span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: xp }} /></span><span>{row?.atCap ? 'max' : `${Math.round(xp * 100)}%`}</span></p>
+        <h3 className="fl-name">{nameOf(m)}</h3>
+        <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
+        <p className="fl-xp"><span>Lv {m.level}<span className="fl-cap"> / {cap}</span></span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: xp }} /></span><span>{row?.atCap ? 'max' : `${Math.round(xp * 100)}%`}</span></p>
         <p className="fl-postrow"><span className={`fl-where${post ? '' : ' is-idle'}`}>{post ? `D${post.n} · ${post.place}` : 'Break room · no desk'}</span>
-          <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-haspopup="dialog" onClick={() => setSheet('post')}>
-            <img src={v05File('ui', 'emblem-relocate')} alt="" />Post</button>
-          <button type="button" className="fl-icon fl-pin ds-press" aria-pressed={!!m.keepLoadout} data-file-pin onClick={pin}
-            aria-label={`Pin ${nameOf(m)}: auto-equip and auto-merge leave pinned monsters alone`}><CrewIcon name="lock" /></button></p>
+          <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-haspopup="dialog" aria-label={`Post ${nameOf(m)} to a desk`} onClick={() => setSheet('post')}>
+            <img src={v05File('ui', 'emblem-relocate')} alt="" />Post</button></p>
       </div>
     </header>
     <div className="ds-seg fl-tabs" role="tablist" aria-label="File sections">
@@ -95,12 +103,15 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
       {tab === 'overview' && <Overview company={company} act={act} m={m} onNotice={onNotice} />}
       {tab === 'gear' && <Gear company={company} act={act} m={m} power={pw} onNotice={onNotice} />}
       {tab === 'career' && (isUnlocked(company, 'careers')
-        ? <Preview company={company} id="careers"><CareerPanel company={company} monster={m} act={act} /></Preview>
+        ? <><p className="fl-small">A career is a free path of titles, each with a bonus. <HelpButton topic="careers" /></p><Preview company={company} id="careers"><CareerPanel company={company} monster={m} act={act} /></Preview></>
         : <p className="fl-locked">Careers {opensAtLabel('careers').toLowerCase()}. A career is a free path of titles, each with a bonus.</p>)}
       {tab === 'merge' && (!isUnlocked(company, 'merging')
         ? <p className="fl-locked">Mergers {opensAtLabel('merging').toLowerCase()}: three of one type and rarity become one of the next rarity.</p>
-        : merge && 'plan' in merge ? <MergeLedger company={company} plan={merge.plan} rows={rows} />
-        : <div className="cr-empty"><img src={v05File('company', 'objective_merge')} alt="" /><p>{merge && 'reason' in merge ? merge.reason : ''}</p></div>)}
+        : <>{merge && 'plan' in merge ? <MergeLedger company={company} plan={merge.plan} rows={rows} />
+          : <div className="cr-empty"><img src={v05File('company', 'objective_merge')} alt="" /><p>{merge && 'reason' in merge ? merge.reason : ''}</p></div>}
+          <details className="fl-all" data-merge-manual><summary><CrewIcon name="down" />Keep {nameOf(m)}, choose who leaves</summary>
+            <PromotePanel company={company} monster={m} act={act} /></details>
+          <p className="fl-small">How Mergers work <HelpButton topic="ranked_monsters" /></p></>)}
     </div>
     {tab === 'overview' && <div className="fl-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-file-primary="post" onClick={() => setSheet('post')}>
       <span className="cr-btn-stack"><span>Post to a desk</span><small>Now: {post ? `D${post.n} · ${post.place}` : 'the break room'}</small></span></button></div>}
@@ -138,6 +149,14 @@ function Overview({ company, act, m, onNotice }: { company: CompanyState; act: A
       <dl className="fl-stats">{rest.map(k => <div key={k}><dt>{STAT_NAMES[k]}</dt><dd>{fmtTotal(k, s[k])}</dd></div>)}</dl>
       <p className="fl-small">Includes gear, training and rank bonuses.</p></details>
     <p className="fl-note">{roleNote[spec.role]}{spec.taunt ? ' Draws enemy attacks.' : ''}</p>
+    <dl className="fl-ledger fl-record" aria-label="Service record">
+      <div><dt>Grade</dt><dd>{gradeTitle(careerGrade(m.level).index)}</dd></div>
+      <div><dt>Level</dt><dd>{m.level} of {monsterLevelCap(company, m)}{m.level < monsterLevelCap(company, m) ? ` · ${num(m.xp)} / ${num(xpToNext(m.level))} XP` : ''}</dd></div>
+      {(m.renewals ?? 0) > 0 && <div><dt>Career renewals</dt><dd>{m.renewals} · +{(m.renewals ?? 0) * 10}% stats</dd></div>}
+      <div><dt>Career</dt><dd>{careerOf(m) ? careerPathName(m.type, careerOf(m)!.id) : 'none yet'}</dd></div>
+      <div><dt>Gear worn</dt><dd>{SLOTS.filter(k => m.gear[k]).length} of {SLOTS.length}</dd></div>
+      <div><dt>Loadout</dt><dd>{m.keepLoadout ? 'pinned' : 'auto-equip may change it'}</dd></div>
+    </dl>
     <p className="fl-text">{monsterText(m.type).description}</p>
     {spec.special === 'hoard' && <p className="fl-small" data-hoard><b>{monsterText(m.type).specialName}:</b> {specialFlavorFor(company, m.type)}</p>}
     {s.goldfind > 0 && <p className="fl-small" data-goldfind-cap>Gold find: a raid counts your company bonus plus the two best gold-finders posted in that dungeon, capped at about +{GOLD_FIND.cap}%.</p>}
@@ -159,17 +178,18 @@ function Gear({ company, act, m, power, onNotice }: { company: CompanyState; act
   const list = slot ? opts.slice(0, 25) : opts.filter(o => !o.holder && o.delta > 0).slice(0, 5);
   const byUid = useMemo(() => new Map(company.inventory.map(i => [i.uid, i])), [company.inventory]);
   const worn = (k: Slot) => { const u = m.gear[k]; return u ? byUid.get(u) : undefined; };
+  const canLevel = (it: ItemInstance) => { const k = levelItemCost(it); return it.level < GEAR_MAX_LEVEL && (company.bones ?? 0) >= k.bones && company.gold >= k.gold; };
   const holderName = (u: string) => { const h = company.monsters.find(x => x.uid === u); return h ? nameOf(h) : 'someone'; };
   const put = (o: GearOption) => {
     act(c => equip(c, m.uid, o.item.uid), 'tap');
-    onNotice(o.holder ? `${gearDef(o.item.defId).name} moved from ${holderName(o.holder)} to ${nameOf(m)}.` : `${nameOf(m)} now wears ${gearDef(o.item.defId).name} (power ${o.delta >= 0 ? '+' : ''}${o.delta}).`);
+    onNotice(o.holder ? `${gearDef(o.item.defId).name} moved from ${holderName(o.holder)} to ${nameOf(m)}.` : `${nameOf(m)} now wears ${gearDef(o.item.defId).name} (power ${signed(o.delta)}).`);
   };
   const cur = slot ? worn(slot) : undefined;
   return <>
     <div className="fl-doll">
       <div className="fl-col">{SLOTS.map(k => { const it = worn(k); return <button key={k} type="button" className="fl-slot ds-press" data-slot={k} data-r={it?.rarity} aria-pressed={slot === k} onClick={() => setSlot(slot === k ? null : k)}>
         <span className="ds-sr">{SLOT_NAME[k]}: {it ? `${gearDef(it.defId).name}, ${it.rarity}, ` : 'empty. '}</span>
-        {it ? <><GearIcon defId={it.defId} rarity={it.rarity} /><span className="fl-slot-lv">Lv {it.level}</span></> : <span className="fl-slot-empty">{SLOT_NAME[k]}</span>}
+        {it ? <><GearIcon defId={it.defId} rarity={it.rarity} /><span className="fl-slot-lv">Lv {it.level}</span>{canLevel(it) && <><span className="fl-up" aria-hidden="true">+1</span><span className="ds-sr">, the Forge can level it now</span></>}</> : <span className="fl-slot-empty">{SLOT_NAME[k]}</span>}
         <span className="ds-sr">{slot === k ? '. Showing the stockroom for this slot' : '. Choose'}</span></button>; })}</div>
       <div className="fl-fig"><span className="fl-figure"><MonsterSprite look={m.look} type={m.type} /></span>
         <span className="fl-plaque"><img src={statArt('might')} alt="" /><span><small>Power</small><b>{num(power)}</b></span></span>
@@ -184,7 +204,7 @@ function Gear({ company, act, m, power, onNotice }: { company: CompanyState; act
     {list.length
       ? <div className="fl-inv" role="list" aria-label="Stockroom">{list.map(o => <span role="listitem" key={o.item.uid}><button type="button" className={`fl-item ds-press${o.delta > 0 ? ' is-up' : o.delta < 0 ? ' is-down' : ''}${o.holder ? ' is-worn' : ''}`} data-item={o.item.uid} data-r={o.item.rarity} onClick={() => put(o)}>
           <span className="ds-sr">{gearDef(o.item.defId).name}, {o.item.rarity}, {SLOT_NAME[o.slot]}, Lv </span><GearIcon defId={o.item.defId} rarity={o.item.rarity} /><span className="fl-item-lv">{o.item.level}</span>
-          <span className="ds-sr">, power </span><span className="fl-d">{o.delta > 0 ? '+' : ''}{o.delta}</span><span className="ds-sr">{o.holder ? `, worn by ${holderName(o.holder)}` : ''}. Equip</span>
+          <span className="ds-sr">, power </span><span className="fl-d">{signed(o.delta)}</span><span className="ds-sr">{o.holder ? `, worn by ${holderName(o.holder)}` : ''}. Equip</span>
           {o.holder && <span className="fl-wornby" aria-hidden="true" />}</button></span>)}</div>
       : <p className="fl-small">{slot ? `No spare ${SLOT_NAME[slot].toLowerCase()} in the stockroom.` : 'No spare item beats what is worn. Tap a slot to see them all.'}</p>}
   </>;
@@ -201,8 +221,8 @@ function ForgeDock({ company, act, m, onNotice }: { company: CompanyState; act: 
     if (!p.levels && !p.swaps) return { line: 'Not enough bones for one level. Salvage spare gear or raid.', commit: size === 'max' ? 'Optimise and upgrade' : 'Upgrade', reason: 'Out of bones' };
     const next = applyForge(company, size, { optimise: size === 'max', owner: m.uid });
     const after = monsterPower(next, mOf(next, m.uid) ?? m);
-    return { line: <><b>{swaps}+{p.levels} level{p.levels === 1 ? '' : 's'}</b> · {cost} · power +{Math.max(0, after - before)}</>,
-      commit: size === 'max' ? 'Optimise and upgrade' : `Upgrade +${p.levels}`, sub: <>{swaps}+{p.levels} levels · {abbreviate(p.bones)} bones · power +{Math.max(0, after - before)}</> };
+    return { line: <><b>{swaps}+{p.levels} level{p.levels === 1 ? '' : 's'}</b> · {cost} · power +{num(Math.max(0, after - before))}</>,
+      commit: size === 'max' ? 'Optimise and upgrade' : `Upgrade +${p.levels}`, sub: <>{swaps}+{p.levels} levels · {abbreviate(p.bones)} bones · power +{num(Math.max(0, after - before))}</> };
   };
   return <div className="fl-dock fl-forge"><BulkControl room="file-forge" sizes={['1', '10', 'max']} initial="max" label="How much to upgrade" quote={quote}
     onCommit={size => {
