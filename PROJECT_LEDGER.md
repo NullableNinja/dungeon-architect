@@ -4950,3 +4950,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (delegated). At the lead's request, merged origin/claude/v1-next (39847f5), no rebase.
 - **Conflicts:** three append-only tables (ledger, doc 43 decisions log, queue rows 24–25), resolved by keeping both histories. The queue keeps this branch's DONE status. `marcus.ts` auto-merged.
 - **Evidence:** `tsc` 0. Both studies are re-run on the merged tree in 20261225-claude-autopick-002 and 20261225-claude-ladder-003, with the full gates. [Work log](worklogs/claude/20261225-claude-ladder-002.md).
+
+<!-- change: 20261225-claude-autopick-002 -->
+### 20261225-claude-autopick-002 — queue item 25 re-run on the merged tree (v1-next): conclusion holds, runtime unchanged
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). On ecbbdf1 (the merge of origin/claude/v1-next).
+- **Results** (240 seeds; `autoPick` is unchanged upstream, but `ca-rest-003` retuned the visit):
+  - shipped Auto 50.8%;
+  - random 55.0%;
+  - best policy `k:l15_t10_a30` 40.05%, and **47.5% at 480 seeds** (noise);
+  - Chain Lightning nerf (study only) 51.0%.
+- **No policy and no one-number nerf meets the ≤ 40% card guard**, so nothing ships. Other guards for the best policy: first-visit CEO 20.2%, class spread 8.7, RE/min below a raid, full meta chapter 8 38.8%, tree 45.3 visits.
+- **Docs:** AUTOPICK_STUDY.md §6. Gates are in `20261225-claude-ladder-003`. [Work log](worklogs/claude/20261225-claude-autopick-002.md).
