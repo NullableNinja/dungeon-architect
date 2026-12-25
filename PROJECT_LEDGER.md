@@ -4554,3 +4554,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Shared files touched: empire/BranchOffices.tsx (ShiftBar uses IncomeBar), empire/empire.css (dead bar rules), tests/fixtures/css-baseline.json.
 - Evidence: new tests/pkgD-income.test.tsx 5/5; the lint and the Branch Offices files pass. Screenshot `01-income-pop` looked at (fixed: "51.2 s" now "51 s"; the pop holds longer).
 - [Work log](worklogs/claude/20261225-claude-pkgD-rest-004.md).
+
+<!-- change: 20261225-claude-pkgD-rest-005 -->
+### 20261225-claude-pkgD-rest-005 — Package D rest: the first paycheck pop-up
+- Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). Branch `claude/v1-pkgd-rest`; version unchanged.
+- **First paycheck (prototype 04 variant D, M tier):** the first time a new company's Interim Supervisor has takings waiting, a pop-up (the shell's sheet, in the overlay queue as a game-started popup; `ladderRoot('M')`, the claim sound and a medium haptic) says "+75 gold · Mosswick Dampwell ran the branch while you raided. Payroll noticed." Collect pays with the collect choreography (5 chits, the odometer) through the engine's own `claimIncome` for that branch. Shown once per company (`first-paycheck` in the existing `seen` list). **Safe for old saves:** it needs an Interim Supervisor that has clocked in (only companies made since v0.8) and no Collect ever (`stats.collects` 0); every golden save is checked to never show it. Closing files it and leaves the takings in the in-tray. Waits while a raid, statement, memo, shift report, ceremony or tour holds the screen.
+- New: `src/v04/ui/hq/FirstPaycheck.tsx`, `hq/paycheck.css`. Shared files touched: V04App.tsx (one mount line and its import).
+- Not changed (the engine team's call per the prototype): how soon the first paycheck arrives; no rule, price or save field changes.
+- Evidence: new tests/pkgD-first-paycheck.test.tsx 5/5 + the lint. Screenshots `02-paycheck-*` (full, reduced, mid-collect) looked at.
+- [Work log](worklogs/claude/20261225-claude-pkgD-rest-005.md).
