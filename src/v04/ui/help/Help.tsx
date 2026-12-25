@@ -99,7 +99,17 @@ export function Explainer({ id, company, act, when = true }: { id: ExplainerId; 
   // drawer is in the count, so the check only applies while it is not showing yet.
   const drawerOpen = useAnyDrawerOpen();
   const showing = useRef(false);
-  const want = when && !hasSeen(company, id) && !explainersBlocked(calm) && (showing.current || !drawerOpen) && visitAllows(id, false);
+  // v1.0 QA V1-04 (C10, Crew first open): in a browser the card opens one frame after its screen, so the tap that opens a
+  // room paints the room first and the card's focus move (a forced style and layout of the new room) runs in its own
+  // task. Without a ResizeObserver (jsdom, server rendering) it opens at once, as before.
+  const [settled, setSettled] = useState(() => !(typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function'));
+  useEffect(() => {
+    if (settled) return;
+    let t = 0;
+    const f = requestAnimationFrame(() => { t = window.setTimeout(() => setSettled(true), 0); });
+    return () => { cancelAnimationFrame(f); window.clearTimeout(t); };
+  }, [settled]);
+  const want = settled && when && !hasSeen(company, id) && !explainersBlocked(calm) && (showing.current || !drawerOpen) && visitAllows(id, false);
   const turn = useGuideTurn('explainer', id, want); // v1.0 W4 R-023: never over a tour or a memo
   const shown = want && turn;
   useLayoutEffect(() => { showing.current = shown; if (shown) visitAllows(id, true); });
