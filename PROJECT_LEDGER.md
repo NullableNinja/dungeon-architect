@@ -3069,3 +3069,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Conflicts: the ledger (both kept) and one import line in raid.ts (the union of both sides: `isRunBoard` and `postOf`). Then merges the latest claude-branch docs and bumps the version to 0.13.0.
 - Logs the diorama-default decision, including the sandbox fps caveat, in the [doc 43](docs/43_V1_PLAN.md) decisions log.
 - **Evidence on v1-int 38e5834:** tsc clean; vitest 1777 passed / 75 skipped. Release gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-001.md).
+
+<!-- change: 20261225-codex-competitor-sim-001 -->
+### 20261225-codex-competitor-sim-001 — Competitor Analysis P7–P9 proposal simulator
+- Date: 2026-12-25 UTC. Codex, queue item 19, branch `codex/competitor-sim` from `ec28f7b`.
+- Models Doc 58's 77 cards, six sets, Mergers, Shred, 91 events, day-15 Lost Property, Field Kit effects, perks, Chaperone and Contract Terms. Combats run through the released battle engine. The simulator approximates draft combat hooks the engine does not yet support.
+- Evidence: five passing test cases including the 20-seed study, plus a passing focused TypeScript run. All eight expected-meta campaign rates land in band, pay holds at both speeds, and 223 event options meet the modeled EV bound. The pre-CEO Merger cohort leads matched random by 19.36 points.
+- Open: 15 of 40 balance guard rows miss, affecting class spread, winning-card concentration, three Contract Terms and the +7% meta estimate. The strict study surfaces each miss for Claude. [Work log](worklogs/codex/20261225-codex-competitor-sim-001.md).
