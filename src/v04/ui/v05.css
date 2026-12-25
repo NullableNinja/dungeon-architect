@@ -272,9 +272,6 @@
 .v5-welcome ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink); font-size: .8rem; }
 .v5-pick-head { margin: 4px 2px 0; color: var(--plum); font-size: .82rem; display: flex; justify-content: space-between; gap: 8px; }
 .v5-pick-head small { color: var(--muted); font-weight: 600; }
-.v5-worn { opacity: .92; background: repeating-linear-gradient(135deg, #fffaf0 0 10px, #f3e6cf 10px 20px) !important; }
-.v5-worn-by { display: grid; justify-items: center; gap: 2px; margin-left: auto; }
-.v5-worn-by small { font-size: .75rem; font-weight: 800; color: var(--burgundy); white-space: nowrap; }
 .v5-portrait.tiny { width: 30px; height: 30px; border-radius: 8px; }
 
 /* ---------- grounded stage & souls ---------- */

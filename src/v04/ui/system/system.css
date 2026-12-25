@@ -293,10 +293,6 @@ button.v10-hq-row { cursor: pointer; }
 .v10-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); min-width: var(--tap); padding: 4px 14px 4px 8px; border: 0; border-radius: var(--r-pill);
   background: var(--surface-note); color: var(--ds-text); font: 900 var(--t-body)/1.1 var(--f-body); box-shadow: 0 0 0 1.5px var(--v9-note-edge), var(--lift-1); white-space: nowrap; cursor: pointer; }
 .v10-chip .v4-ui-icon { width: 26px; height: 26px; }
-/* Crew: hiring stays one tap away (Package B: "I don't know why we can't hire crew from the crew tab") */
-.ds-crew-hire { display: flex; justify-content: flex-end; margin: 0 0 var(--s2); }
-.ds-crew-hire .ds-btn { min-height: var(--tap); font-size: var(--t-body); }
-.ds-crew-hire .v4-ui-icon { width: 26px; height: 26px; }
 .v10-index ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .v10-index-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 48px; padding: 6px 10px; text-align: left;
   border: 0; border-radius: var(--r-chit); background: var(--surface-card); color: var(--ds-text); box-shadow: inset 0 0 0 1px var(--edge); }

@@ -412,7 +412,7 @@ describe('small fixes', () => {
     expect(polish).toMatch(/\.v9-footer > \.v4-primary \{[^}]*min-width: 0; white-space: normal;/);
   });
   it('heading order: Crew’s Personnel and the raid overlays are h2 under the page h1; sheets can be h2', () => {
-    expect(css('src/v04/ui/CrewScreen.tsx')).toContain('<h2 className="v4-section-title">Personnel');
+    expect(css('src/v04/ui/CrewScreen.tsx')).toContain('<h2 className="cr-title">Crew</h2>'); // Package B prototype 02
     const raid = css('src/v04/ui/RaidView.tsx');
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`pick-/);
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`memo-/);

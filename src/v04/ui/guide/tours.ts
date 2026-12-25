@@ -52,13 +52,13 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '[data-spot="directors"]', line: 'A Lord joined your board. Seat one in a dungeon’s Chair: it fights your final boss.' },
   ],
   merging: [
-    { target: '[data-auto-merge]', line: 'Three of a kind merge into one stronger, rarer employee. This does every trio at once.' },
+    { target: '[data-crew-actions]', line: 'Three of a kind merge into one rarer employee. Crew actions › Review mergers does every trio.' },
   ],
   buyout: [
     { target: '[data-spot="buyout"]', line: 'Sell for shares: a bonus to everything, for good. No rush: deeper clears pay more.' },
   ],
   careers: [
-    { target: '.v4-monster-card', line: 'Open a veteran’s file (level 10 or more) to pick a free career path.' },
+    { target: '[data-monster-tile]', line: 'Open a veteran’s file (level 10 or more) to pick a free career path.' },
   ],
   divisions: [
     { target: '.v7b-switcher', line: 'New divisions with their own boards. Switch between them here between raids.' },

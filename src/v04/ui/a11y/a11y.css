@@ -91,9 +91,9 @@ h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
    than a quarter of a phone) */
 
 /* two-up rows become one column (these rows are grids already) */
-:root[data-big-text] :is(.v72-crew-row, .g6-head-actions, .g6-balance, .g6-actions, .v8-goals) { grid-template-columns: minmax(0, 1fr); }
+:root[data-big-text] :is(.g6-head-actions, .g6-balance, .g6-actions, .v8-goals) { grid-template-columns: minmax(0, 1fr); }
 :root[data-big-text] .g6-tabs { grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); }
-:root[data-big-text] :is(.v61-filters, .v61-sort, .g6-chips, .v4-speed, .v5-party-meta, .v6-home-chips, .v7-home-row) { flex-wrap: wrap; }
+:root[data-big-text] :is(.g6-chips, .v4-speed, .v5-party-meta, .v6-home-chips, .v7-home-row) { flex-wrap: wrap; }
 :root[data-big-text] .v10-hq-row { grid-template-columns: 44px minmax(0, 1fr) auto; }
 :root[data-big-text] .v10-hq-row > .v10-badge { grid-column: 2; grid-row: 2; justify-self: start; }
 :root[data-big-text] .v6-party { grid-template-columns: minmax(0, 1fr); }
@@ -129,7 +129,6 @@ h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
    7. C10 (docs/47 §7, docs/46 §6): long lists skip the layout and paint of rows that are off screen. The rows stay in the
    accessibility tree and in find-in-page; the intrinsic size is a typical row, remembered once it has been seen.
    ================================================================================================================== */
-.v4-monster-list > .v4-monster-card { content-visibility: auto; contain-intrinsic-size: auto 108px; }
 .v10-hq-list > li, .v10-index li { content-visibility: auto; contain-intrinsic-size: auto 64px; }
 .g6-grid > .g6-cell { content-visibility: auto; contain-intrinsic-size: auto 72px; }
 /* The board's number badges draw their number from data-badge: the tile's name already says "level 2, 1 of 1 desks
@@ -139,7 +138,6 @@ h1.v91-raid-title { margin: 0; font-size: .75rem; line-height: 1.2; }
 .vg-auto-pick { background: var(--v9-blueprint); }
 /* a drawer's scrolling body is a tab stop (so a keyboard can scroll it); its focus ring sits inside the sheet */
 /* tap targets the smoke listed under 44 px: Rename in a Personnel file, the Fine-Tuning buy buttons */
-.v61-name .v61-link { display: inline-flex; align-items: center; min-height: var(--v9-tap); }
 .v4-buy.small { min-height: var(--v9-tap); }
 /* the raid's party name ("Party file ›") was 30 px tall */
 .v6-party-open { min-height: var(--v9-tap); align-content: center; }
