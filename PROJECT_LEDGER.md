@@ -4393,3 +4393,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Balance** (48 seeds × 32 h, REAL_PLAYER): every dungeon D7–D23 within ±4.6 of the borrowed mechanics and within ±4.6 of its neighbours' mean. Paired raids with each Lord seated: within −2.4…+4.2 of no Director; Hexwrit had been 89% on the Crypt's borrowed aura, now 73%.
 - **Evidence:** tsc 0; vitest 2,124 passed / 7 failed (v10-navigation's 30 s mount at load ~47; alone 21/21), before the seating rule 2,130 / 0; `tests/v2-lords.test.ts` 23; `LONG_GUARDS=1` v10-balance 54/54 (the first run, before the seating rule, failed the dedicated player's starve guard at 103.3 min on pace-d; now 34.3, 33.0, 34.8, 25.2); build OK; 18 art validators PASS; phone e2e 73 passed / 1 skipped before the seating rule, 68 + 3 flaky + 2 timeouts at load 60–85 after it, those two files 40/40 at load 21. Screenshots of Clampjaw, Queuella and Hexwrit in battle and Clampjaw's sheet in the session scratchpad `lords/shots/`.
 - **Shared files:** `raid.ts` (one argument), `treasury.ts` (the stored theme into `dropPool`), `BattleView.tsx` (seven float labels).
+
+<!-- change: 20261225-claude-v0220-001 -->
+### 20261225-claude-v0220-001 — version 0.22.0: the new Lords' own auras and abilities, the new themes' loot pools
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- Merges the Lords branch (36ba849, `20261225-claude-lords-001`) on v0.21.0's live record. Only the ledger conflicted; both sides kept.
+- Fix: Company HQ said "n of 6 Lords on the board"; now "n of 13" (`THEME_IDS.length`, the 13-seat decision).
+- Gates on the merge: tsc 0; `v2-lords`, `v10-navigation`, `v07-dir-audit-ui` and `v2-battle-replay` 61/61. The agent's gates: `LONG_GUARDS` 54/54, replay corpus byte-identical, 19 golden saves identical. Full gates in `release.sh 0.22.0`.
+- Noted for later: in main-game sudden death, heals ×6 let a D13 champion paladin heal 205K in one beat. Logged for the v1.0 balance pass. [Work log](worklogs/claude/20261225-claude-v0220-001.md).
