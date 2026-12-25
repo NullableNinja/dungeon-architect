@@ -2986,3 +2986,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-crypt`, stacked target `7049c88` with Claude integration `59770e7`.
 - Merged the updated SC-1 history into the published Crypt branch and preserved both branches' ledger entries.
 - Evidence: the full stage validator passes 32 slots and the merge ledger guard passes. [Work log](worklogs/codex/20261225-codex-stages-crypt-sync-001.md).
+
+<!-- change: 20261225-codex-stages-vault-001 -->
+### 20261225-codex-stages-vault-001 — art: Vault Division battle scenes (SC-3)
+- Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-vault`, stacked on updated SC-2 `47f8bb2` including integration `59770e7`.
+- Delivered 12 new Vault places and four retained references for Doc 56. Updated the stage manifest and contact sheets. New source WebPs total 2,693,540 bytes.
+- Evidence: scoped validator passes 16 Vault slots and full validator passes 48. New foreground edge share ≤0.66%, horizon delta ≤10 px, closest same-kind thumbnail difference 22.05/255, and 390 px two-silhouette review. [Work log](worklogs/codex/20261225-codex-stages-vault-001.md).
+- Next: SC-4 Sewer Services. Claude owns runtime stage processing and scene selection.

@@ -13,3 +13,9 @@ Doc 56 keeps the variant 1 source bytes and floor estimates. The validator check
 - New horizons run from y582 to y689. The largest peak offset is 17 px and the strongest floor-edge share is 0.76%. The closest same-kind pair differs by 24.69/255 in mean RGB distance.
 - Inspected 16 decoded scenes at 390 px with two dark silhouette stand-ins. The filing banks and lost-and-found counter are angled, with a gentler turn in the boardroom and window compositions. The ossuary, notary, embalming office and archive have separate deep room views. The final scene references the approved filing sarcophagus landmark.
 - The earlier Mini and Final references retain their documented floor estimates and emit horizon diagnostic notes. Their existing foregrounds meet the open-floor limit.
+
+## SC-3 · Vault Division
+
+- New floor starts run from y582 to y687. The largest distance from a measured horizon to the dominant band is 10 px, and the greatest strong-edge share on the foreground is 0.66%. The closest same-kind thumbnails differ by 22.05/255 in mean RGB distance.
+- Inspected all 16 rooms on decoded 390 px previews with two dark silhouette stand-ins. The Trading Floor keeps its entire blank ticker board in frame, the Gold Reserve has an oblique approach, and the Compound Interest Engine sits at the end of a much deeper hall than the other Heart rooms.
+- The preserved strongroom, teller’s cage and heart vault retain their documented estimates and emit diagnostic horizon notes. All four inherited foregrounds meet the open-floor limit.
