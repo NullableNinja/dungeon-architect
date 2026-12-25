@@ -4166,3 +4166,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0190-live-001 — v0.19.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.19.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 4a38b6e (bundle index-DVofeES-.js) after 60 s. Live phone smoke: 73 passed .
+
+<!-- change: 20261225-claude-decisions-005 -->
+### 20261225-claude-decisions-005 — Tommy keeps 13 boardroom seats
+- Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Keep").
+- The Directors screen keeps one seat per HQ dungeon theme, 13 in all, as shipped in v0.16.0. Logged in the [doc 43](docs/43_V1_PLAN.md) decisions log. [Work log](worklogs/claude/20261225-claude-decisions-005.md).
