@@ -23,3 +23,7 @@
 - Purgatory Postal Service and Hell’s Kitchen each have a portrait board, four landscape stages, and one 16-cell tile atlas. The source payload is 4,083,542 bytes. Shared tile meanings stay in cells 0–12, the division-specific pair uses 13–14, and the plain path uses 15.
 - Independent review estimated 36.5–41.4% clear floor across the eight stages. The boards use wide unobstructed paper margins around their central dioramas. Division path contrast and sprite grounding still need to be checked in the running game.
 - The manifest uses `status: proposed` and `division: true` per the source brief. The runtime already defines `postal`, `kitchen` and all four special tile IDs. The two submitted text bundles match those IDs and existing memo-effect names.
+
+## Level B13
+
+The Level B13 atlas uses the Crypt’s sixteen-cell order with a mustard and concrete palette. The modular floor and stand-ups are in [the board library](../board-library/README.md). [The stages](stages/README.md) supply four original variants per battle kind. The biome registry points to each kind’s first variant as a source reference, with all sixteen slots listed separately in the stage registry.

@@ -7,6 +7,7 @@ from PIL import Image, ImageStat
 
 # DIVISION_IDS (excluding HQ) from divisionsText.ts and DIVISION_TILE_IDS from types.ts.
 DIVISION_TILES = {'postal': ('sorting', 'dead_letter'), 'kitchen': ('walk_in', 'grill')}
+MODULAR_THEME_IDS = ('parking', 'callcentre')
 CLASS_IDS = ('knight', 'mage', 'cleric', 'rogue', 'ranger', 'barbarian', 'bard', 'paladin')
 MEMO_EFFECTS = (
     'gold_gain', 'gold_loss', 'party_heal', 'party_damage', 'party_buff', 'monster_heal',
@@ -115,6 +116,8 @@ for sid,s in sheets.items():
    assert kind=='tile' and s['columns']==s['rows']==4 and (w,h)==(256,256) and im.mode=='RGBA' and s['transparent'] is True
    a=im.crop((x,y,x+w,y+h)).getchannel('A'); assert a.getextrema()==(0,255)
    bb=a.getbbox(); assert bb and min(bb[0],bb[1],w-bb[2],h-bb[3])>=10
+   if e['themeId'] in MODULAR_THEME_IDS:
+    assert min(bb[0], bb[1], w - bb[2], h - bb[3]) >= 12, (path, n, bb)
    tile_name = tile_order(e['themeId'])[n]
    assert e['id']==f"tiles_{e['themeId']}_{tile_name}"
    if 10 <= n < 13:
@@ -132,15 +135,23 @@ for sid,s in sheets.items():
    assert im.crop((x,y,x+s['frameWidth'],y+s['frameHeight'])).getchannel('A').getbbox() is None
  seen.add(s['file'])
 assert set(e['sheetId'] for e in entries.values())==set(sheets)
-assert seen=={str(p.relative_to(root)) for p in root.rglob('*.webp')}
+stage_root = root / 'stages'
+assert seen == {p.relative_to(root).as_posix() for p in root.rglob('*.webp') if not p.is_relative_to(stage_root)}
 for theme,kit in themes.items():
  assert kit['status'] in ('existing','proposed') and len(kit['name'])<=24
  if kit['status']=='proposed': assert 0<len(kit['description'])<=110
- for kind in ('board',*stages):
+ if theme in MODULAR_THEME_IDS:
+  assert kit['status'] == 'proposed' and 'board' not in kit
+  assert kit['boardLibrary'] == f'art-source/board-library/{theme}' and (repo / kit['boardLibrary']).is_dir()
+ else:
+  assert 'boardLibrary' not in kit
+ for kind in stages if theme in MODULAR_THEME_IDS else ('board', *stages):
   p=repo/kit[kind]
   assert p.resolve().is_relative_to(repo) and p.is_file(),(theme,kind,p)
   im=Image.open(p);assert im.format=='WEBP' and im.mode=='RGB' and im.size==((1024,1536) if kind=='board' else (1536,1024)), (theme,kind,p,im.size,im.mode)
-  if p.is_relative_to(root):
+  if theme in MODULAR_THEME_IDS:
+   assert p == stage_root / f'{theme}-{kind}-v1.webp', (theme, kind, p)
+  elif p.is_relative_to(root):
    assert p.relative_to(root).as_posix() in seen
    assert f'{theme}_{kind}' in entries
  if kit.get('tiles') is None:

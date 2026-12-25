@@ -12,7 +12,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parent
 WIDTH, HEIGHT = 1536, 1024
-BIOMES = ('basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower', 'postal', 'kitchen')
+NEW_DUNGEONS = ('parking', 'callcentre')
+BIOMES = ('basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower', 'postal', 'kitchen') + NEW_DUNGEONS
 KINDS = ('battle', 'boss_mini', 'boss_mid', 'boss_final')
 CAMERAS = ('straight', 'straight', 'three_quarter', 'deep')
 SIZE = WIDTH, HEIGHT
@@ -50,7 +51,7 @@ def thumbnail_difference(first, second):
 
 
 def expected_file(biome, kind, variant):
-    if variant != 1 or (biome == 'basement' and kind == 'battle'):
+    if biome in NEW_DUNGEONS or variant != 1 or (biome == 'basement' and kind == 'battle'):
         return f'{biome}-{kind}-v{variant}.webp', False
     if kind == 'battle' and biome in ('crypt', 'vault'):
         return f'../../v04/backgrounds/battle_{biome}.webp', True

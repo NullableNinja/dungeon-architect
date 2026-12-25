@@ -1923,6 +1923,246 @@
         "height": 426,
         "estimated": false
       }
+    },
+    {
+      "id": "parking-battle-v1",
+      "biome": "parking",
+      "kind": "battle",
+      "variant": 1,
+      "file": "parking-battle-v1.webp",
+      "existing": false,
+      "place": "Bay 13B",
+      "camera": "straight",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-battle-v2",
+      "biome": "parking",
+      "kind": "battle",
+      "variant": 2,
+      "file": "parking-battle-v2.webp",
+      "existing": false,
+      "place": "The Trolley Graveyard",
+      "camera": "straight",
+      "floorBand": {
+        "y": 594,
+        "height": 430,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-battle-v3",
+      "biome": "parking",
+      "kind": "battle",
+      "variant": 3,
+      "file": "parking-battle-v3.webp",
+      "existing": false,
+      "place": "The Stairwell Landing",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 582,
+        "height": 442,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-battle-v4",
+      "biome": "parking",
+      "kind": "battle",
+      "variant": 4,
+      "file": "parking-battle-v4.webp",
+      "existing": false,
+      "place": "The Endless Ramp",
+      "camera": "deep",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mini-v1",
+      "biome": "parking",
+      "kind": "boss_mini",
+      "variant": 1,
+      "file": "parking-boss_mini-v1.webp",
+      "existing": false,
+      "place": "The Pay Machine",
+      "camera": "straight",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mini-v2",
+      "biome": "parking",
+      "kind": "boss_mini",
+      "variant": 2,
+      "file": "parking-boss_mini-v2.webp",
+      "existing": false,
+      "place": "The Attendant’s Booth",
+      "camera": "straight",
+      "floorBand": {
+        "y": 646,
+        "height": 378,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mini-v3",
+      "biome": "parking",
+      "kind": "boss_mini",
+      "variant": 3,
+      "file": "parking-boss_mini-v3.webp",
+      "existing": false,
+      "place": "The Lost Ticket Office",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 575,
+        "height": 449,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mini-v4",
+      "biome": "parking",
+      "kind": "boss_mini",
+      "variant": 4,
+      "file": "parking-boss_mini-v4.webp",
+      "existing": false,
+      "place": "The Valet Stand",
+      "camera": "deep",
+      "floorBand": {
+        "y": 645,
+        "height": 379,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mid-v1",
+      "biome": "parking",
+      "kind": "boss_mid",
+      "variant": 1,
+      "file": "parking-boss_mid-v1.webp",
+      "existing": false,
+      "place": "The Barrier Gate",
+      "camera": "straight",
+      "floorBand": {
+        "y": 641,
+        "height": 383,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mid-v2",
+      "biome": "parking",
+      "kind": "boss_mid",
+      "variant": 2,
+      "file": "parking-boss_mid-v2.webp",
+      "existing": false,
+      "place": "The Car Wash",
+      "camera": "straight",
+      "floorBand": {
+        "y": 575,
+        "height": 449,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mid-v3",
+      "biome": "parking",
+      "kind": "boss_mid",
+      "variant": 3,
+      "file": "parking-boss_mid-v3.webp",
+      "existing": false,
+      "place": "The Clamp Pound",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 575,
+        "height": 449,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_mid-v4",
+      "biome": "parking",
+      "kind": "boss_mid",
+      "variant": 4,
+      "file": "parking-boss_mid-v4.webp",
+      "existing": false,
+      "place": "The Loading Bay",
+      "camera": "deep",
+      "floorBand": {
+        "y": 591,
+        "height": 433,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_final-v1",
+      "biome": "parking",
+      "kind": "boss_final",
+      "variant": 1,
+      "file": "parking-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Ticket Barrier",
+      "camera": "straight",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_final-v2",
+      "biome": "parking",
+      "kind": "boss_final",
+      "variant": 2,
+      "file": "parking-boss_final-v2.webp",
+      "existing": false,
+      "place": "The Lowest Level",
+      "camera": "straight",
+      "floorBand": {
+        "y": 592,
+        "height": 432,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_final-v3",
+      "biome": "parking",
+      "kind": "boss_final",
+      "variant": 3,
+      "file": "parking-boss_final-v3.webp",
+      "existing": false,
+      "place": "The Lift Shaft",
+      "camera": "three_quarter",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
+    },
+    {
+      "id": "parking-boss_final-v4",
+      "biome": "parking",
+      "kind": "boss_final",
+      "variant": 4,
+      "file": "parking-boss_final-v4.webp",
+      "existing": false,
+      "place": "The Reserved Space",
+      "camera": "deep",
+      "floorBand": {
+        "y": 643,
+        "height": 381,
+        "estimated": false
+      }
     }
   ]
 }

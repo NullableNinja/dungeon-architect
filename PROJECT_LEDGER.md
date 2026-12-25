@@ -3170,3 +3170,31 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-kitchen`, PR #63.
 - Merged `e4e1ee9` to bring in Claude’s integration history through `5f8967a`. The shared ledger was the only merge conflict. Both ledger histories and all delivered stage bytes are preserved.
 - Evidence: The scoped stage validator passes 16 slots. The full stage validator passes 128 slots across eight biomes. Staged whitespace and ledger checks pass. [Work log](worklogs/codex/20261225-codex-stages-kitchen-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-parking-001 -->
+### 20261225-codex-dungeon-parking-001 — Item 15 ND-1 Level B13 pilot
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking` from Claude’s `42b8924`.
+- Delivered the 27 Doc 57 source files for Level B13. The modular board and Crypt-order tile atlas use mustard and concrete. The sixteen arena sources carry measured floor bands. Warden Clampjaw and Gristle Ticketwhistle have source art and content drafts.
+- The stage, board, biome and Director validators pass. Scene foregrounds were reviewed at 390 px and the character strip at 40, 75 and 160 px. [Work log](worklogs/codex/20261225-codex-dungeon-parking-001.md).
+- Ready for review. Claude owns the art processor and runtime integration. Creative approval and device play remain open.
+
+<!-- change: 20261225-codex-dungeon-parking-sync-001 -->
+### 20261225-codex-dungeon-parking-sync-001 — Level B13 ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Merged Claude’s `f6cfd0c` into the topic branch. Preserved both ledger histories and the package paths. Re-ran the source validators and ledger guard. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-001.md).
+
+<!-- change: 20261225-codex-dungeon-parking-sync-002 -->
+### 20261225-codex-dungeon-parking-sync-002 — Level B13 ledger reconciliation after Doc 59
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Merged Claude’s `59770e7` into the topic branch and kept the new Doc 59 history alongside both Level B13 entries. The pilot artifacts and validators are unchanged. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-002.md).
+
+<!-- change: 20261225-codex-dungeon-parking-sync-003 -->
+### 20261225-codex-dungeon-parking-sync-003 — Level B13 ledger reconciliation
+- Date 2026-12-24 America/Chicago. Codex, branch `codex/dungeon-parking`, PR #50.
+- Synchronized the topic branch with `90ffa21`, keeping both ledger histories and all pilot sources. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-003.md).
+
+<!-- change: 20261225-codex-dungeon-parking-sync-004 -->
+### 20261225-codex-dungeon-parking-sync-004 — synchronize the parking dungeon review stack
+- 2026-12-25 UTC. Codex, queue item 15, `codex/dungeon-parking`, PR #50.
+- Merged `5f8967a` through Claude’s `5f8967a`. The project ledger was the only merge conflict. The two ledger histories and all source and gallery bytes are preserved.
+- Evidence: scoped stage validator, staged whitespace and both ledger checks pass. [Work log](worklogs/codex/20261225-codex-dungeon-parking-sync-004.md).

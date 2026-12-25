@@ -45,3 +45,9 @@ Doc 56 keeps the variant 1 source bytes and floor estimates. The validator check
 - The twelve new scenes use measured floors from y598–690, with maximum horizon peak distance 11 px. The greatest strong floor-edge share is 0.242%, and the closest pair of same-kind scenes differs by 27.36/255.
 - At 390 px, two unit silhouettes stand clear of the fixtures in each of the 16 decoded scenes. The Expo Window retains the warming lights, plates and enough of the blank ticket rail to identify it after framing. The pastry corridor, staff table, grill and Chef’s Table recede separately in the four deep scenes.
 - The preserved variants for the range and the dining room door emit diagnostic horizon notes. All four inherited foregrounds pass the floor openness gate, with their source bytes and estimates retained.
+
+# Stage review notes
+
+## ND-1 · Level B13
+
+All sixteen horizons are measured at y575–646. The highest clear-floor edge share is 0.0002, and the lowest same-kind thumbnail pair difference is 21.38/255. The [scene briefs](PARKING.md) label all sixteen places and camera choices. At 390 px, two silhouette stand-ins remained clear of the painted fixtures in each foreground. All four final scenes have a readable amber heart and a larger architectural anchor than the corresponding supervisor and mid-boss spaces.

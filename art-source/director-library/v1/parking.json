@@ -1,0 +1,50 @@
+{
+  "dungeon": {
+    "id": "parking",
+    "name": "Level B13",
+    "description": "The car park under the car park. The exit ramp has been under review since the Bronze Age.",
+    "lordName": "Warden Clampjaw",
+    "managerName": "Gristle Ticketwhistle",
+    "managerTitle": "Bay Attendant",
+    "managerLine": "Pay at the machine. The machine is also a mimic."
+  },
+  "director": {
+    "id": "parking",
+    "title": "Director of Parking Enforcement",
+    "bio": "Clampjaw has clamped every vehicle in Hell, including two hearses and a chariot. The Board seat came with a reserved space.",
+    "auraName": "Zero Tolerance",
+    "auraFlavor": "Heroes who stop on your traps take extra trap damage. The warning signs are posted.",
+    "abilityName": "Clamped",
+    "abilityFlavor": "Clampjaw clamps the hardest-hitting hero, briefly stopping them from acting.",
+    "lines": {
+      "join": [
+        "You cleared B13. I'll take a board seat, and a reserved space beside it. Mine.",
+        "I'll join the Board. If my space is taken, I'll need the registration."
+      ],
+      "tenure": [
+        "Another shift on B13. The trolley is still parked across two spaces.",
+        "The Board has renewed my permit. See that it stays in the windscreen."
+      ],
+      "levelUp": [
+        "My clamp just got an upgrade. Shall we try it on the chariot?",
+        "New equipment approved. The old clamp will stay on the hearse."
+      ],
+      "seated": [
+        "This seat will do. Put a cone beside it.",
+        "I asked for a reserved space. A reserved chair is a start."
+      ],
+      "enter": [
+        "Even your getaway horse needs a permit.",
+        "Keep the ramp clear. I may need the tow truck."
+      ],
+      "ability": [
+        "That looks like a wheel to me.",
+        "Hold still. It buckles at the back."
+      ],
+      "ko": [
+        "Get Gristle. The clamp key is under the cone.",
+        "Fine. I will validate your ticket."
+      ]
+    }
+  }
+}
