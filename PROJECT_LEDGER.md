@@ -2960,3 +2960,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only; version unchanged.
 - New [doc 59](docs/59_TOWN_ART.md): the Town's building facades with base, lit and animated layers, plus the sky, ridges, road and street furniture, in batches T1 to T3, taken from Package B §11 (worktree commit b56c50d). It gives exact ids, sizes, runtime paths `src/v04/art/v05/town/`, a manifest and a validator to create, and a copy-paste prompt. Sizes for the lamp, bunting and bench, which Package B left as "various", are the lead's call.
 - [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains item 17, GO. The shell build (Home is the Town) uses stand-ins until the batches land. [Work log](worklogs/claude/20261225-claude-town-art-001.md).
+
+<!-- change: 20261225-claude-chatgpt-queue-002 -->
+### 20261225-claude-chatgpt-queue-002 — ChatGPT queue items 18–21 and doc 60
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only; version unchanged.
+- [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains four items:
+  - 18, Competitor Analysis art. CA-1 is GO; CA-2 waits for item 16's first rollout PR.
+  - 19, the Competitor Analysis simulator P7–P9, with doc 58 §14's guards.
+  - 20, redesign art extras: the stand-ins listed by Packages A and C.
+  - 21, an independent QA pass. It reports only; CLAUDE.md leaves independent QA to Codex.
+- New [doc 60](docs/60_CHATGPT_EXTRAS.md) specifies items 20 and 21: ids, sizes, paths, validator and prompts. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-002.md).
