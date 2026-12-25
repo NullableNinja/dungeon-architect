@@ -20,25 +20,35 @@ import { activeDirective, envelopesHeld } from '../engine/boardMeeting'; // v1.0
 import type { UiIconName } from './art';
 import type { PageId } from './help/handbook';
 
-/** Every full screen. The bar holds four of them; Gear and Company are rooms of Company HQ. */
-export type Room = 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company';
-export type BarItem = 'dungeons' | 'crew' | 'hire' | 'hq';
-export const ROOMS: readonly Room[] = ['dungeons', 'crew', 'hire', 'hq', 'gear', 'company'];
+/**
+ * Every full screen. Package D's shell (Tommy: "home would be the town"): the bar holds the four tab roots (Town,
+ * Dungeons, Crew, HQ) around Defend; the Tavern (Hire), Gear and Company are drill-ins opened from the Town's buildings,
+ * Crew and Company HQ.
+ */
+export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company';
+export type BarItem = 'town' | 'dungeons' | 'crew' | 'hq';
+export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company'];
+/** The tab roots: no title bar (the bar says where you are); Back from one goes to the Town. */
+export const isTabRoot = (r: Room): r is BarItem => r === 'town' || r === 'dungeons' || r === 'crew' || r === 'hq';
 
 export interface RoomInfo { name: string; icon: UiIconName; line: string; help: PageId; explainer: 'home' | 'crew' | 'gear' | 'hire' | 'company' | null }
 export const ROOM: Record<Room, RoomInfo> = {
+  town: { name: 'Town', icon: 'company', line: 'Every building, one street', help: 'raids', explainer: null },
   dungeons: { name: 'Dungeons', icon: 'floor', line: 'Floor plans, staff and traps', help: 'raids', explainer: 'home' },
   crew: { name: 'Crew', icon: 'crew', line: 'Monsters, gear and careers', help: 'crew', explainer: 'crew' },
-  hire: { name: 'Hire', icon: 'tavern', line: 'The Tavern: recruit monsters', help: 'tavern', explainer: 'hire' },
+  hire: { name: 'Tavern', icon: 'tavern', line: 'Hire monsters and contracts', help: 'tavern', explainer: 'hire' },
   hq: { name: 'Company HQ', icon: 'company', line: 'Every department in one place', help: 'promotion', explainer: null },
   gear: { name: 'Gear', icon: 'blacksmith', line: 'Inventory, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Company', icon: 'promotion', line: 'Rank, promotion and training', help: 'promotion', explainer: 'company' },
 };
 
-/** One level up (Back, Escape and the room header's ‹). The Dungeons screen is the root. */
-export const PARENT: Record<Room, Room | null> = { dungeons: null, crew: 'dungeons', hire: 'dungeons', hq: 'dungeons', gear: 'hq', company: 'hq' };
-/** The bar item a room belongs under (Gear and Company sit under HQ). */
-export const barOf = (room: Room): BarItem => (room === 'gear' || room === 'company' ? 'hq' : room);
+/**
+ * One level up when a room was not opened from somewhere else (Back, Escape and the title bar's ‹). The Town is the
+ * root; a drill-in normally goes back to where it was opened from (V04App remembers that).
+ */
+export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq' };
+/** The bar item a room belongs under: a tab root is its own; a drill-in sits under the room it goes back to. */
+export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => (isTabRoot(room) ? room : back ? barOf(back) : 'town');
 /** Root first, ending with `room` ("Dungeons › Company HQ › Gear" is shortened to "Company HQ › Gear" in the header). */
 export function trail(room: Room): Room[] {
   const out: Room[] = [];
@@ -46,10 +56,10 @@ export function trail(room: Room): Room[] {
   return out;
 }
 
-/** The four bar destinations around the centre Defend button (two each side). */
+/** The four bar destinations around the centre Defend button (two each side): Town · Dungeons · DEFEND · Crew · HQ. */
 export const BAR: readonly { id: BarItem; label: string; icon: UiIconName }[] = [
-  { id: 'dungeons', label: 'Dungeons', icon: 'floor' }, { id: 'crew', label: 'Crew', icon: 'crew' },
-  { id: 'hire', label: 'Hire', icon: 'tavern' }, { id: 'hq', label: 'HQ', icon: 'company' },
+  { id: 'town', label: 'Town', icon: 'company' }, { id: 'dungeons', label: 'Dungeons', icon: 'floor' },
+  { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'hq', label: 'HQ', icon: 'company' },
 ];
 
 export type GearSection = 'inventory' | 'forge' | 'treasury';
@@ -117,9 +127,9 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
         free: away.meaningful ? `Collect ${abbreviate(away.gold)}` : undefined },
       { id: 'crew', name: 'Crew', icon: 'crew', line: 'Every monster’s file: levels, gear, careers, mergers', target: { room: 'crew' },
         note: idle > 0 ? `${idle} idle` : undefined },
-      { id: 'hire', name: 'Hire', icon: 'tavern', line: 'The Tavern: recruit monsters, contracts, vouchers', target: { room: 'hire' },
+      { id: 'hire', name: 'Tavern', icon: 'tavern', line: 'Hire monsters, contracts, vouchers (in the Town)', target: { room: 'hire' },
         free: freeHire ? 'Free hire' : undefined, note: !freeHire && vouchers > 0 ? `${vouchers} voucher${vouchers === 1 ? '' : 's'}` : undefined },
-      { id: 'gear', name: 'Gear', icon: 'blacksmith', line: 'Inventory and loadouts; auto-equip', target: { room: 'gear', gear: 'inventory' },
+      { id: 'gear', name: 'Gear', icon: 'blacksmith', line: 'Inventory and loadouts; auto-equip (the Town’s Forge)', target: { room: 'gear', gear: 'inventory' },
         note: gearBadge(c) ? 'Something to equip' : undefined },
       { id: 'forge', name: 'The Forge', icon: 'bones', line: 'Bones upgrade the gear your crew wears', target: { room: 'gear', gear: 'forge' }, feature: 'forge', locked: lock('forge') },
       { id: 'treasury', name: 'Treasury', icon: 'chest', line: 'Chests of gear for gold and gems', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury', locked: lock('treasury') },
@@ -179,7 +189,7 @@ export interface IndexEntry { name: string; where: string; target: NavTarget; fe
  */
 export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Auto-equip and loadouts', where: 'Gear (and each Crew file)', target: { room: 'gear', gear: 'inventory' } },
-  { name: 'Backups and restore', where: 'Settings', target: { room: 'hq', sheet: 'settings' } },
+  { name: 'Backups and restore', where: 'Menu › Settings', target: { room: 'hq', sheet: 'settings' } },
   { name: 'Board Meeting envelopes', where: 'HQ › Company › Board Meeting', target: { room: 'company', company: 'board_meeting' }, feature: 'board_meetings' }, // v1.0 R-061
   { name: 'Board of Directors', where: 'HQ › Company › Board of Directors', target: { room: 'company', company: 'directors' }, feature: 'directors' },
   { name: 'Boss rooms and staffing', where: 'Dungeons › tap a boss room', target: { room: 'dungeons' } },
@@ -188,30 +198,31 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Collect supervisor income', where: 'Dungeons › Supervisor chip, or Collect near Defend', target: { room: 'dungeons' } },
   { name: 'Company rank and promotion', where: 'HQ › Company', target: { room: 'company' } },
   { name: 'Company training', where: 'HQ › Company', target: { room: 'company' } },
-  { name: 'Daily Shift Briefing', where: 'HQ › Daily Briefing (and Today on Dungeons)', target: { room: 'hq', sheet: 'briefing' }, feature: 'daily_briefing' },
+  { name: 'Daily Shift Briefing', where: 'Town › Notice Board, or HQ › Daily Briefing', target: { room: 'hq', sheet: 'briefing' }, feature: 'daily_briefing' },
   { name: 'Defend (open for raids)', where: 'The red button, on every screen', target: { room: 'dungeons' } },
   { name: 'Divisions', where: 'Dungeons › division tabs at the top', target: { room: 'dungeons' }, feature: 'divisions' },
   { name: 'Dungeon portfolio (all dungeons)', where: 'Dungeons › All', target: { room: 'dungeons' } },
-  { name: 'Employee Handbook', where: 'HQ › Employee Handbook, or ? on any screen', target: { room: 'hq', sheet: 'handbook' } },
-  { name: 'Exit Interview vouchers', where: 'Hire', target: { room: 'hire' } },
-  { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'HQ › Gear › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
-  { name: 'Hiring and the Tavern', where: 'Hire', target: { room: 'hire' } },
-  { name: 'Hiring Contracts', where: 'Hire', target: { room: 'hire' }, feature: 'contracts' },
+  { name: 'Employee Handbook', where: 'Menu › Handbook, or ? on a screen', target: { room: 'hq', sheet: 'handbook' } },
+  { name: 'Exit Interview vouchers', where: 'Town › Tavern', target: { room: 'hire' } },
+  { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'Town › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
+  { name: 'Hiring and the Tavern', where: 'Town › Tavern, or Crew › Hire', target: { room: 'hire' } },
+  { name: 'Hiring Contracts', where: 'Town › Tavern', target: { room: 'hire' }, feature: 'contracts' },
   { name: 'Inventory', where: 'HQ › Gear', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Investor Buyout', where: 'HQ › Company › Investor Buyout', target: { room: 'company', company: 'buyout' }, feature: 'buyout' },
   { name: 'Item Audits', where: 'HQ › Gear › open an item', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
   { name: 'Mergers (monsters)', where: 'Crew › open a monster', target: { room: 'crew' }, feature: 'merging' },
-  { name: 'Orientation replay', where: 'HQ › Employee Handbook', target: { room: 'hq', sheet: 'handbook' } },
+  { name: 'Orientation replay', where: 'Menu › Handbook', target: { room: 'hq', sheet: 'handbook' } },
   { name: 'Personnel files', where: 'Crew › tap a monster', target: { room: 'crew' } },
   { name: 'Raid in progress', where: 'Defend (Resume) on every screen', target: { room: 'dungeons' } },
   { name: 'Red Tape', where: 'During a raid, after the die lands', target: { room: 'dungeons' }, feature: 'red_tape' },
   { name: 'Remodel (Franchise Builder)', where: 'Dungeons › Remodel chip', target: { room: 'dungeons' }, feature: 'remodel' },
   { name: 'Room and trap upgrades', where: 'Dungeons › tap a room or trap', target: { room: 'dungeons' } },
-  { name: 'Settings (sound, vibration, show all features)', where: 'HQ › Settings, or ⚙ at the top', target: { room: 'hq', sheet: 'settings' } },
+  { name: 'Settings (sound, vibration, motion, text)', where: 'Menu (top right) › Settings', target: { room: 'hq', sheet: 'settings' } },
   { name: 'Staffing plan', where: 'Dungeons › Staffing plan chip', target: { room: 'dungeons' } },
   { name: 'Strategy Board and Fine-Tuning', where: 'HQ › Company › Strategy Board', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board' },
   { name: 'Supervisors', where: 'Dungeons › Supervisor chip', target: { room: 'dungeons' } },
   { name: 'Temp Agency', where: 'Dungeons › Temp Agency chip', target: { room: 'dungeons' }, feature: 'temp_agency' },
-  { name: 'Treasury (chests)', where: 'HQ › Gear › Treasury', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury' },
-  { name: 'Wallet: where to earn and spend', where: 'Tap gold, souls, bones or gems at the top', target: { room: 'dungeons' } },
+  { name: 'Town (home): every building', where: 'The Town tab', target: { room: 'town' } },
+  { name: 'Treasury (chests)', where: 'Town › Treasury', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury' },
+  { name: 'Wallet: where to earn and spend', where: 'Tap a currency at the top (all four are inside)', target: { room: 'town' } },
 ];

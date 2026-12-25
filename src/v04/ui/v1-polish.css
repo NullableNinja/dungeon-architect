@@ -11,7 +11,7 @@
 .v8-threat-list > h3 { margin: 0 0 4px; font-family: var(--v9-body); font-size: .75rem; font-weight: 800; line-height: 1.2; text-transform: uppercase; letter-spacing: .08em; color: var(--v9-tomato-ink); text-shadow: none; }
 
 /* JUN-25 (R-056): a rarity letter on every gear cell, beside the ring colour. Bottom right; the affix diamond moves left of it. */
-.g6-rarity-tag { position: absolute; right: 0; bottom: 0; min-width: 18px; padding: 1px 4px; box-sizing: border-box; text-align: center;
+.g6-rarity-tag::after { content: attr(data-rarity-tag); position: absolute; right: 0; bottom: 0; min-width: 18px; padding: 1px 4px; box-sizing: border-box; text-align: center;
   background: var(--v9-ink, #23304b); color: var(--v9-on-dark, #fff7ea); box-shadow: inset 0 0 0 1px var(--rc, transparent);
   font: 800 .75rem/1.15 var(--v9-body); letter-spacing: 0; clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%); pointer-events: none; }
 .g6-cell .g6-badge.affix { right: 22px; bottom: 5px; }

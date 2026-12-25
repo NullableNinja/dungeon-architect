@@ -197,7 +197,7 @@
 .ds-menu { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: 12px; display: grid; place-items: center; background: transparent; color: var(--ds-on-dark); cursor: pointer; }
 .ds-menu > span { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--frame-hi); box-shadow: inset 0 0 0 1px var(--hud-ring); }
 .ds-menu .ds-i { width: 24px; height: 24px; }
-.ds-hud :focus-visible { outline-color: var(--v9-focus-dark, var(--v9-ember-lt)); }
+.ds-hud :focus-visible, .ds-bar5 :focus-visible, .ds-dock :focus-visible { outline-color: var(--v9-focus-dark, var(--v9-ember-lt)); }
 @container (max-width: 370px) { .ds-wallet { gap: 4px; } .ds-coin-stub { gap: 2px; } .ds-coin-stub .v4-ui-icon { width: 18px; height: 18px; } }
 
 /* the title bar (drill-ins) and the visually hidden title (tab roots): the page's one h1 either way */
@@ -284,6 +284,14 @@ button.v10-hq-row { cursor: pointer; }
 .v10-hq-row.locked .v10-hq-icon { background: transparent; opacity: .7; }
 .v10-hq-when { max-width: 9.5em; color: var(--role-danger-ink); font: 800 var(--t-caption)/1.2 var(--f-body); text-align: right; }
 .v10-hq-quick .v10-quick { justify-content: flex-start; }
+.v10-quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.v10-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); min-width: var(--tap); padding: 4px 14px 4px 8px; border: 0; border-radius: var(--r-pill);
+  background: var(--surface-note); color: var(--ds-text); font: 900 var(--t-body)/1.1 var(--f-body); box-shadow: 0 0 0 1.5px var(--v9-note-edge), var(--lift-1); white-space: nowrap; cursor: pointer; }
+.v10-chip .v4-ui-icon { width: 26px; height: 26px; }
+/* Crew: hiring stays one tap away (Package B: "I don't know why we can't hire crew from the crew tab") */
+.ds-crew-hire { display: flex; justify-content: flex-end; margin: 0 0 var(--s2); }
+.ds-crew-hire .ds-btn { min-height: var(--tap); font-size: var(--t-body); }
+.ds-crew-hire .v4-ui-icon { width: 26px; height: 26px; }
 .v10-index ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .v10-index-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 48px; padding: 6px 10px; text-align: left;
   border: 0; border-radius: var(--r-chit); background: var(--surface-card); color: var(--ds-text); box-shadow: inset 0 0 0 1px var(--edge); }
@@ -303,6 +311,7 @@ button.v10-hq-row { cursor: pointer; }
 .ds-wallet-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ds-wallet-row { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); min-height: 64px; padding: var(--s2) var(--s3); border: 0;
   border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); cursor: pointer; }
+.ds-wallet-row[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-2); }
 .ds-wallet-row .v4-ui-icon { width: 36px; height: 36px; }
 .ds-wallet-row b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
 .ds-wallet-row small { display: block; color: var(--ds-text-2); font: 600 var(--t-caption)/1.3 var(--f-body); }

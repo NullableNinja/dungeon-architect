@@ -100,9 +100,12 @@ describe('I-1: no temps, talents or mergers before their department opens', () =
 
 describe('I-2: wallet chips have a 44 px hit area', () => {
   it('the chip button is at least 44 px tall (the pill inside can stay smaller)', () => {
-    const css = readFileSync('src/v04/ui/v08.css', 'utf8');
-    const rule = css.match(/\.v8-wallet-chip\s*\{[^}]*\}/)?.[0] ?? '';
-    expect(rule).toMatch(/min-height:\s*44px/);
+    // Package D's HUD (system/system.css): each currency is a 44 px button around a 34 px ticket stub.
+    const css = readFileSync('src/v04/ui/system/system.css', 'utf8');
+    const rule = css.match(/\.ds-coin\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toMatch(/height:\s*var\(--tap\)/);
+    expect(css).toMatch(/--tap:\s*44px/);
+    expect(css.match(/\.ds-coin-stub\s*\{[^}]*\}/)?.[0]).toMatch(/height:\s*34px/);
   });
 });
 

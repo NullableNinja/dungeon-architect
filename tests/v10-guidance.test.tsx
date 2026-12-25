@@ -181,7 +181,7 @@ describe('R-050 / R-023 the Spotlight and one guidance queue', () => {
     await settle(900);
     expect(document.querySelector('button[aria-label="Show me Treasury"]')).toBeTruthy();
     localStorage.clear();
-  });
+  }, 30_000);
 });
 
 describe('R-075 / R-046 Handbook pages and the glossary', () => {

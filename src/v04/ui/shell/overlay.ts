@@ -91,7 +91,12 @@ export function useOverlay(id: string, kind: OverlayKind, want: boolean, opts: {
     overlays.request(id, kind, { origin, tier, key });
     return () => overlays.release(id);
   }, [id, kind, want, origin, tier, key]);
-  // A player's sheet is shown in its first render (no flash of nothing while the effect runs).
-  if (want && kind === 'sheet' && (origin ?? 'player') === 'player' && !overlays.isShown(id) && !state.waiting.some(w => w.id === id)) return state.modal.every(m => m.kind === 'sheet');
+  // Not asked yet (the first render): show it now if the queue would show it at once, so a tapped sheet paints in the
+  // tap's frame and a surface decided on the first render (the away sheet, R-023) opens before anything else can.
+  if (want && !overlays.isShown(id) && !state.waiting.some(w => w.id === id)) {
+    if (kind === 'toast') return false;
+    if (kind === 'sheet' && (origin ?? 'player') === 'player') return state.modal.every(m => m.kind === 'sheet');
+    return state.modal.length === 0 && state.waiting.every(w => w.kind === 'toast');
+  }
   return want && overlays.isShown(id);
 }

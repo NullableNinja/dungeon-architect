@@ -89,7 +89,7 @@ h3, h4 { text-shadow: none; }
 .v4-card strong, .v7-lane h3, .v7-dir-head h3, .v7-page-head h3, .g6-locked h3, .g6-item-name, .v61-name, .v6h-index-title { text-shadow: none; }
 .g6-item-name, .v61-name { text-shadow: 2px 2px 0 var(--crimson); }
 /* foil-stamped numbers */
-.v4-wallet span, .v6-raid-wallet, .g6-cost, .v6-portfolio-income { text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.v6-raid-wallet, .g6-cost, .v6-portfolio-income { text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
 
 /* =====================================================================================================================
    2. z0 — the desk. Black cardstock with fibre grain and one lamp pool from the upper left.
@@ -101,28 +101,11 @@ body { background: #070304; }
 /* =====================================================================================================================
    3. Header strip (z2) and folder-tab bar.
    ================================================================================================================== */
-.v4-header { position: relative; z-index: 25; background: var(--pm-grain), linear-gradient(#1c0a10, #140709); border-bottom: 2px solid var(--gold6);
-  box-shadow: 0 1px 0 var(--pm-edge-gold), 1px 4px 0 var(--pm-edge-black-base), 3px 8px 10px rgb(0 0 0 / .5); }
-.v6-raid-mode .v4-header { box-shadow: none; }
-/* wallet chips: black card tags with a gold foil lit edge (z1) */
-.v4-wallet span { position: relative; isolation: isolate; background: transparent; box-shadow: var(--pm-soft1); clip-path: none; --pm-clip: var(--pm-para); --pm-e: var(--pm-edge-gold); }
-.v4-wallet span::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--pm-clip); background: var(--ink-1);
-  box-shadow: inset 1px 1px 0 rgb(231 184 76 / .85), inset -1px -1px 0 rgb(231 184 76 / .25); }
-.v4-wallet span::after { content: ''; position: absolute; inset: 0; z-index: -2; clip-path: var(--pm-clip); background: var(--pm-e); transform: translate(1px, 2px); }
+
 /* the CSS currency glyphs become flat printed card emblems (no gradient, no glow) until the emblem atlas lands */
 .g6-bone { background: var(--pm-cream); filter: none; }
 .g6-gem, .v7-gem { background: linear-gradient(135deg, #c9b6ff 0 30%, #9b7bff 30% 62%, #6a4fd0 62%); filter: none; }
 .v7-soul { background: radial-gradient(circle at 40% 35%, #eae0ff 0 18%, #b7a4ff 19% 55%, #7a5cd6 56%); }
-
-.v4-tabs { position: relative; z-index: 25; overflow: visible; border-top: 0; background: var(--pm-grain), #120609;
-  box-shadow: 0 -2px 0 var(--pm-edge-gold), 0 -3px 0 var(--gold6), 0 -8px 16px rgb(0 0 0 / .5); }
-.v4-tabs button { isolation: isolate; clip-path: none; background: transparent; transition: translate var(--pm-t-fast) var(--pm-ease-out); }
-.v4-tabs button[aria-current='page'] { background: transparent; clip-path: none; translate: 0 -5px; text-shadow: 0 1px 0 var(--pm-edge-crimson); }
-.v4-tabs button[aria-current='page']::before, .v4-tabs button[aria-current='page']::after { content: ''; position: absolute; inset: 0 1px -5px; clip-path: var(--pm-tab); pointer-events: none; }
-.v4-tabs button[aria-current='page']::before { z-index: -1; background: var(--pm-grain), var(--crimson); box-shadow: inset 0 2px 0 rgb(255 61 139 / .8), inset 1px 0 0 rgb(255 200 210 / .2); }
-.v4-tabs button[aria-current='page']::after { z-index: -2; background: var(--pm-edge-crimson); transform: translate(2px, 3px); }
-.v4-tabs button:not([aria-current='page']) .v4-ui-icon { opacity: .8; }
-.v4-tab-dot { box-shadow: 1px 2px 0 var(--pm-edge-hot), 0 0 0 2px var(--ink-0); }
 
 /* =====================================================================================================================
    4. Raised card surfaces (z2). Face on ::before, core edge on ::after, the element unclipped with one soft shadow.
@@ -340,14 +323,6 @@ body { background: #070304; }
 .v6-ledger th, .v6-ledger td { border-bottom-color: rgb(179 18 46 / .25); }
 .v5-intro blockquote { border-radius: 0; background: var(--pm-grain), var(--pm-cream); color: var(--pm-ink-on-paper); box-shadow: 1px 3px 0 var(--pm-edge-cream), 3px 6px 6px rgb(0 0 0 / .4); }
 
-/* pinned notes (z5): toasts and level-ups, cream memo with a crimson tape strip */
-.v4-toast, .v5-levelup { position: relative; clip-path: none; border-radius: 0; color: var(--pm-ink-on-paper);
-  background: var(--pm-grain), linear-gradient(170deg, #fbf3dc, #f1e3c4); box-shadow: 2px 4px 0 var(--pm-edge-cream), 6px 12px 10px rgb(0 0 0 / .45); animation: pm-note-in 200ms var(--pm-ease-out) both; }
-.v4-toast { position: absolute; }
-.v4-toast::before, .v5-levelup::before { content: ''; position: absolute; top: -6px; left: 50%; width: 46px; height: 13px; margin-left: -23px; background: rgb(179 18 46 / .45); transform: rotate(-4deg); pointer-events: none; }
-.v5-levelup span:last-child, .v5-levelup { color: var(--pm-ink-on-paper); }
-.v5-levelup small { color: #8a0e24; }
-.v5-levelup:nth-child(2n) { rotate: 1.5deg; }
 .v5-landing { clip-path: none; border-radius: 0; color: var(--pm-ink-on-paper); background: var(--pm-grain), var(--pm-cream); box-shadow: 2px 5px 0 var(--pm-edge-cream), 4px 8px 6px rgb(0 0 0 / .45), 12px 24px 30px rgb(0 0 0 / .45); }
 .v5-landing-boss { box-shadow: inset 0 0 0 2px var(--crimson), 2px 5px 0 var(--pm-edge-cream), 4px 8px 6px rgb(0 0 0 / .45); }
 
@@ -666,7 +641,7 @@ body { background: #070304; }
   .v4-attr { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
   .v4-attr-buy .v4-buy { min-width: 74px; }
   .v7-objective { padding: 9px 10px; }
-  .v4-tabs button { font-size: .75rem; letter-spacing: .06em; }
+
 }
 @media (max-height: 700px) {
   .v4-scene-banner { height: 52px; }
@@ -676,7 +651,6 @@ body { background: #070304; }
    16. Reduced motion: every paper motion becomes a one-frame change.
    ================================================================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .v6-drawer, .v4-sheet, .v61-build, .v4-toast, .v5-levelup, .v6-stamp, .pm-stamp, .pm-popup, .pm-flip, .pm-holo,
-  .v6-play, .v6-raid-pill, .v4-glow, .v5-plan .v5-plan-room.next { animation: none !important; }
-  .v4-tabs button, .v5-plan .v5-node, .v5-plan .v5-plan-room, :is(.v4-primary, .v4-secondary, .v4-buy, .g6-btn, .v7-btn)::after { transition: none !important; }
+  .v6-drawer, .v4-sheet, .v61-build, .v6-stamp, .pm-stamp, .pm-popup, .pm-flip, .pm-holo, .v6-play, .v6-raid-pill, .v4-glow, .v5-plan .v5-plan-room.next { animation: none !important; }
+  .v5-plan .v5-node, .v5-plan .v5-plan-room, :is(.v4-primary, .v4-secondary, .v4-buy, .g6-btn, .v7-btn)::after { transition: none !important; }
 }

@@ -17,7 +17,7 @@ import { FEATURE_UNLOCKS, setShowAllFeatures } from '../src/v04/engine/unlocks';
 import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix, STATUS_FIT } from '../src/v04/ui/defend';
 import { backStack } from '../src/v04/ui/nav';
 import {
-  BAR, barOf, EVERYTHING, hqGroups, LEGACY_TAB, PARENT, quickActions, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
+  BAR, barOf, EVERYTHING, isTabRoot, hqGroups, LEGACY_TAB, PARENT, quickActions, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
   type CompanySection, type GearSection, type NavTarget, type Room, type ShellSheet,
 } from '../src/v04/ui/rooms';
 
@@ -116,13 +116,17 @@ describe('Defend: states and targets', () => {
 });
 
 describe('the information architecture', () => {
-  it('four bar rooms around Defend; Gear and Company sit under Company HQ', () => {
-    expect(BAR.map(b => b.id)).toEqual(['dungeons', 'crew', 'hire', 'hq']);
-    expect(barOf('gear')).toBe('hq');
+  it('four bar rooms around Defend (Town · Dungeons · DEFEND · Crew · HQ); the Town is home; drill-ins sit under their opener', () => {
+    expect(BAR.map(b => b.id)).toEqual(['town', 'dungeons', 'crew', 'hq']);
+    expect(barOf('gear')).toBe('town'); // the Forge is in the Town
+    expect(barOf('gear', 'hq')).toBe('hq'); // opened from Company HQ, it sits under HQ
+    expect(barOf('hire', 'crew')).toBe('crew'); // Crew's Hire button
     expect(barOf('company')).toBe('hq');
-    for (const r of ROOMS) expect(trail(r)[0]).toBe('dungeons');
-    expect(trail('gear')).toEqual(['dungeons', 'hq', 'gear']);
-    expect(PARENT.dungeons).toBeNull();
+    for (const r of ROOMS) expect(trail(r)[0]).toBe('town');
+    expect(trail('gear')).toEqual(['town', 'gear']);
+    expect(trail('company')).toEqual(['town', 'hq', 'company']);
+    expect(PARENT.town).toBeNull();
+    expect(ROOMS.filter(isTabRoot)).toEqual(['town', 'dungeons', 'crew', 'hq']);
     for (const r of ROOMS) expect(ROOM[r].line.length).toBeLessThanOrEqual(32); // one short line each
   });
 
@@ -197,14 +201,18 @@ describe('V04App navigation', () => {
     await calm();
   };
 
-  it('the bar: a Main landmark, four rooms, Defend in the middle; the room header names the room', async () => {
+  it('the bar: a Main landmark, exactly five slots with Defend in the middle; Home is the Town; the room header names the room', async () => {
     await mount();
     const items = [...nav().querySelectorAll('button')].map(b => b.textContent);
+    expect(items).toHaveLength(5);
     expect(items[2]).toMatch(/^Defend/);
-    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Dungeons', 'Crew', 'Hire', 'HQ']);
-    expect(bar('dungeons').getAttribute('aria-current')).toBe('page');
-    expect(title()).toBe('Dungeons');
+    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Town', 'Dungeons', 'Crew', 'HQ']);
+    expect(bar('town').getAttribute('aria-current')).toBe('page');
+    expect(title()).toBe('Town');
     expect(document.querySelectorAll('h1')).toHaveLength(1);
+    expect(nav().querySelectorAll('.ds-defend')).toHaveLength(1); // one tomato button
+    await click(bar('dungeons'));
+    expect(title()).toBe('Dungeons');
     await click(bar('crew'));
     expect(title()).toBe('Crew');
     expect(bar('crew').getAttribute('aria-current')).toBe('page');
@@ -218,7 +226,8 @@ describe('V04App navigation', () => {
     await click(document.querySelector('[data-hq="gear"]'));
     await calm();
     expect(title()).toBe('Gear');
-    expect(bar('hq').getAttribute('aria-current')).toBe('true');
+    expect(bar('hq').getAttribute('aria-current')).toBe('true'); // opened from HQ, it sits under HQ
+    expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to Company HQ');
     // A sheet over Gear: Escape closes it and the room stays.
     await click(document.querySelector('.v10-room-help'));
     expect(dialog('Employee Handbook')).toBeTruthy();
@@ -230,13 +239,16 @@ describe('V04App navigation', () => {
     await settle();
     expect(title()).toBe('Company HQ');
     await escape();
-    expect(title()).toBe('Dungeons');
+    expect(title()).toBe('Town'); // a tab root goes back to the Town
     await escape(); // the root: nothing left to close, nothing changes
-    expect(title()).toBe('Dungeons');
-    // The room header's back link goes up one level too.
-    await click(bar('hire'));
+    expect(title()).toBe('Town');
+    // The title bar's back chip goes back to where the drill-in was opened from: Crew's "Hire" opens the Tavern.
+    await click(bar('crew'));
+    await click(document.querySelector('[data-crew-hire]'));
+    expect(title()).toBe('Tavern');
+    expect(bar('crew').getAttribute('aria-current')).toBe('true');
     await click(document.querySelector('.v10-room-back'));
-    expect(title()).toBe('Dungeons');
+    expect(title()).toBe('Crew');
   }, 30_000);
 
   it('drawers take focus, keep Tab inside, give it back on close, and never stack two deep', async () => {

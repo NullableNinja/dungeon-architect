@@ -59,8 +59,10 @@ export async function readCompany(page) {
   return page.evaluate(key => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(key) ?? 'null')?.company ?? null; }, SAVE_KEY);
 }
 
-/** v0.10 navigation (docs/42): the four bar rooms around Defend. */
-export const BAR_ROOMS = ['Dungeons', 'Crew', 'Hire', 'HQ'];
+/** Package D's shell: the four bar rooms around Defend (Town · Dungeons · DEFEND · Crew · HQ). */
+export const BAR_ROOMS = ['Town', 'Dungeons', 'Crew', 'HQ'];
+/** Package B: the buildings on the Town's street that open a room, by the room's name. */
+const TOWN_ROOMS = { Tavern: ['tavern', 'Tavern'] };
 /** A bar item; its name gains ", <what is waiting>" while it has a red dot. */
 export const barItem = (page, name) => button(mainNav(page), new RegExp(`^${name}(?:, .+)?$`, 'i'));
 /** The red Defend button in the bar (its status line is its description, not its name). */
@@ -68,9 +70,21 @@ export const defendButton = page => mainNav(page).getByRole('button', { name: /^
 /** The room header's h1 ("where am I"). */
 export const roomTitle = page => page.locator('.v10-room h1');
 
+/** Package B: walk the Town to a building the way a keyboard or screen-reader player can (the directory), then Go in. */
+export async function enterBuilding(page, id, sign) {
+  await selectRoom(page, 'Town');
+  await page.locator('.tw-district').tap();
+  const directory = page.getByRole('dialog', { name: 'Town directory' });
+  await expect(directory).toBeVisible();
+  await directory.locator(`[data-go="${id}"]`).tap();
+  await expect(directory).toBeHidden();
+  await expect(page.locator('.tw-ticket b'), 'the street walked to the building').toHaveText(sign);
+  await page.locator('.tw-ticket').getByRole('button', { name: /^Go (in|down)/ }).tap();
+}
+
 /**
- * Go to a room the way a player would: Dungeons, Crew, Hire and HQ from the bar; Gear and Company through Company HQ.
- * Checks the room header names the room and the bar marks the right item.
+ * Go to a room the way a player would: the Town, Dungeons, Crew and HQ from the bar; the Tavern through the Town's
+ * street; Gear and Company through Company HQ. Checks the room header names the room and the bar marks the right item.
  */
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar
@@ -78,12 +92,24 @@ export async function selectRoom(page, name) {
     const item = barItem(page, name);
     await item.tap();
     await expect(item).toHaveAttribute('aria-current', 'page');
+  } else if (TOWN_ROOMS[name]) {
+    await enterBuilding(page, ...TOWN_ROOMS[name]);
+    await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'true');
   } else {
     await selectRoom(page, 'HQ');
     await page.locator(`.v10-hq [data-hq="${name.toLowerCase()}"]`).tap();
     await expect(barItem(page, 'HQ')).toHaveAttribute('aria-current', 'true');
   }
   await expect(roomTitle(page)).toHaveText(name === 'HQ' ? 'Company HQ' : name);
+}
+/** Package D: Settings, the Handbook, Everything A to Z and Clock out live in the HUD's Menu. */
+export async function openMenuItem(page, name) {
+  await dismissTip(page);
+  await button(page, 'Menu').tap();
+  const menu = page.getByRole('menu', { name: 'Menu' });
+  await expect(menu).toBeVisible();
+  await menu.getByRole('menuitem', { name: new RegExp(`^${name}`) }).tap();
+  await expect(menu).toBeHidden();
 }
 /** v0.9 name kept for older callers. */
 export const selectTab = selectRoom;
