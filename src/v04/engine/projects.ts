@@ -30,8 +30,11 @@ import type { BossGate, ItemInstance } from './types';
 export type ProjectId = 'takeover' | 'overtime';
 export const PROJECTS = {
   /** Dungeon whose clear opens Special Projects. */
-  /** Doc 44 tuning: at the D3 clear the 3 h companies broke the board-bites probe (with the stars, smart forks +4.2). */
-  opensAt: 4,
+  /**
+   * Doc 44 tuning: at the D3 clear the 3 h companies broke the board-bites probe (with the stars, smart forks +4.2).
+   * Doc 44 §9 (v0.18 re-tune, the lead's lever (a)): the D4 clear → the D6 clear.
+   */
+  opensAt: 6,
   /**
    * 3 at most, +1 a day (approved). A company starts with `start` of each (doc 44 tuning: with all three at the unlock the
    * simulator's player ran six projects at once and the 8–12 h frontier win rate rose from 59.5% to 84.8%).
@@ -58,12 +61,16 @@ export const PROJECTS = {
     baseRaid: 1, dungeonsBack: 4,
     /** Floors are fought at the boss rooms only (the board's rooms and traps are behind them: `arrivePct`). */
     rooms: false as boolean,
-    /** A floor's pay, in raid-win souls of the dungeon, and bones in bone-actions of the dungeon. */
-    soulsPerFloor: 4, bonesPerFloor: 6,
+    /**
+     * A floor's pay: souls in downed heroes of the dungeon (`RAID.soulsPerHero`), bones in bone-actions of the dungeon.
+     * Doc 44 §9 (v0.18 re-tune): 4 souls a floor carried the 8–12 h frontier win rate over its band on the Crew economy
+     * (roaming 70.3%, dedicated 73.7%); the shift's souls were the cause (12-seed attribution), so 1 a floor.
+     */
+    soulsPerFloor: 1, bonesPerFloor: 6,
     /** A Supply Crate on every Nth floor. */
     crateEvery: 8, crate: 'supply' as ChestId,
-    /** Pay grows with the floor at this share of the strength step. */
-    payStepPct: 8,
+    /** Pay grows this much a floor (doc 44 §9 re-tune: 8 → 0, flat pay a floor; the party still grows `floorStepPct`). */
+    payStepPct: 0,
     /** A hard ceiling so an unbeatable crew still ends a shift (no infinite loop; the bank is paid). */
     maxFloors: 200,
   },
@@ -249,10 +256,24 @@ export function fileTakeover(c: CompanyState): CompanyState {
   const { takeover: _done, ...rest } = c.projects!;
   return { ...c, projects: { ...rest, best: { ...(rest.best ?? {}), takeover: best } } };
 }
-/** Play a whole Takeover (the simulator's player, and "Finish it" on the HUD). */
+/**
+ * The simulator's clock for project runs (doc 44 §9): `playTakeover` and `playOvertime` (the simulator's player) count
+ * a person's time at simulate.ts's SECONDS rates (copied, since simulate.ts imports this file). The screens show no
+ * battle, only its result: a Takeover turn is one Roll with its landing (5 s), an Overtime floor one Clock in and its
+ * result (6 s, a choice). The drivers take the seconds after each raid and charge them to active play. The screens
+ * play through `takeoverRoll` and `clockIn` and are not counted.
+ */
+const SIM_TIME = { roll: 5, choice: 6 } as const;
+let simSeconds = 0;
+/** The project seconds played since the last call (and reset them): the drivers add them to the clock. */
+export function takeProjectSeconds(): number { const s = simSeconds; simSeconds = 0; return s; }
+/** Play a whole Takeover (the simulator's player; the HUD's "Finish it" rolls `takeoverRoll` itself). */
 export function playTakeover(c: CompanyState, now: number): CompanyState {
   let next = startTakeover(c, now);
-  for (let guard = 0; guard < PROJECTS.takeover.maxTurns + 2 && !next.projects!.takeover!.done; guard++) next = takeoverRoll(next);
+  for (let guard = 0; guard < PROJECTS.takeover.maxTurns + 2 && !next.projects!.takeover!.done; guard++) {
+    next = takeoverRoll(next);
+    simSeconds += SIM_TIME.roll;
+  }
   return next;
 }
 
@@ -269,7 +290,7 @@ export function floorParty(c: CompanyState, n: number, run: number, floor: numbe
   const k = floorMult(floor);
   return p.heroes.map(h => ({ ...h, id: `${h.id}:f${floor}` })).map(h => { const maxHp = Math.max(1, Math.round(h.maxHp * k)); return { ...h, maxHp, hp: Math.max(1, Math.round((maxHp * PROJECTS.overtime.arrivePct) / 100)), gear: [], stats: { ...h.stats, hp: Math.round(h.stats.hp * k * 10) / 10, atk: Math.round(h.stats.atk * k * 10) / 10, mag: Math.round(h.stats.mag * k * 10) / 10, def: Math.round(h.stats.def * k * 10) / 10, res: Math.round(h.stats.res * k * 10) / 10 } }; });
 }
-/** A floor's pay: souls and bones growing with the floor, a Supply Crate on every 4th. */
+/** A floor's pay: souls and bones (growing `payStepPct` a floor), a Supply Crate on every `crateEvery`th floor. */
 export function floorPay(n: number, floor: number): { souls: number; bones: number; crate: boolean } {
   const grow = 1 + (PROJECTS.overtime.payStepPct * (floor - 1)) / 100;
   return {
@@ -361,7 +382,11 @@ export function fileOvertime(c: CompanyState): CompanyState {
 /** Play a whole shift, clocking out after `stopAt` floors (the simulator's player). */
 export function playOvertime(c: CompanyState, now: number, stopAt = Infinity): CompanyState {
   let next = startOvertime(c, now);
-  for (let guard = 0; guard < PROJECTS.overtime.maxFloors + 2 && !next.projects!.overtime!.done; guard++) next = next.projects!.overtime!.floor > stopAt ? clockOut(next) : clockIn(next);
+  for (let guard = 0; guard < PROJECTS.overtime.maxFloors + 2 && !next.projects!.overtime!.done; guard++) {
+    const clocking = next.projects!.overtime!.floor <= stopAt;
+    next = clocking ? clockIn(next) : clockOut(next);
+    if (clocking) simSeconds += SIM_TIME.choice;
+  }
   return next;
 }
 /** The simulator's player: spend every ticket on a whole run and file it. */

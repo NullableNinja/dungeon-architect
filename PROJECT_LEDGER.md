@@ -3915,3 +3915,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-pkgA-build-005 — Merge v0.18.0 (8d2d865) into Package A
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Merge, not rebase, per the lead. Not pushed.
 - Conflicts resolved keeping both intents: supervisor pay (Package C branch takings × the review perk), drag-and-drop Remodel's editor with review-perk permits, save repair (`migrateBranches` then `repairPackageA`), the sim spend (stars and projects, then the branch spender). Doc 44: the Crew economy keeps §8, Package A moves to §9. CSS baseline combined. Re-tune and gates in `-006`. [Work log](worklogs/claude/20261225-claude-pkgA-build-005.md).
+
+<!-- change: 20261225-claude-pkgA-build-006 -->
+### 20261225-claude-pkgA-build-006 — Package A re-tuned on v0.18 (the Crew economy)
+- Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Not pushed; the lead merges.
+- Special Projects open at the **Dungeon 6** clear (the lead's lever (a)). An Overtime floor pays **1** a-hero unit of souls, the same on every floor (was 4, +8% a floor). Levers (b), Takeover pay milestones, and (c), fewer Overtime crates, were measured and left out: the Overtime souls were the cause. The Crew economy's levers were not touched.
+- The simulator charges project runs 5 s a Takeover turn and 6 s an Overtime floor (`takeProjectSeconds`, both drivers).
+- The Takeover board uses `BoardStage`, the raid's renderer.
+- The project tests and the e2e Takeover test use the 20 h golden save.
+- 4 seeds, roaming and dedicated, before (8d2d865) and after: every doc 44 guard and band passes (doc 44 §9.4). 8–12 h roaming 68.2 → 66.2, dedicated 66.7 → 68.4.
+- `LONG_GUARDS` 55 passed. Board-bites 0.353 / 0.376 / 0.629 / +11.8. Petty Cash 1.4% of raid gold.
+- [Work log](worklogs/claude/20261225-claude-pkgA-build-006.md).

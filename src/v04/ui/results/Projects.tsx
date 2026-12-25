@@ -3,7 +3,8 @@
  *  - `ProjectsChip`: the Projects chip on the Dungeons strip (tickets at a glance); it opens the hub.
  *  - `ProjectsHub`: the two project cards (Hostile Takeover and Overtime) with their tickets and bests.
  *  - `TakeoverView`: the Takeover HUD: the raider, the damage bar with the milestone crates and your best, the board
- *    (FloorPlan, read only) with his token, big floating numbers and the Roll button; the result sheet when he leaves.
+ *    (BoardStage, read only: the raid's Diorama, or the Classic plan if Settings › Board says so) with his token,
+ *    big floating numbers and the Roll button; the result sheet when he leaves.
  *  - `OvertimeView`: the Overtime lobby: the bank, the crew's stamina, the floor ladder, Clock in · floor N and
  *    Clock out · bank it all, with the stop cue.
  * Art is stand-ins from artSlots.ts (the raider, tickets and crates are queue item 20).
@@ -23,7 +24,7 @@ import type { Act } from '../act';
 import { Drawer, useDrawerHold } from '../paper';
 import { useDialogFocus } from '../focus';
 import { useBack } from '../nav';
-import { FloorPlan } from '../FloorPlan';
+import { BoardStage } from '../board/BoardStage';
 import { UiIcon } from '../art';
 import { StopCue } from '../ux2/StopCue';
 import { prefersReducedMotion } from '../juice/motion';
@@ -146,7 +147,7 @@ export function TakeoverView({ company, act, onClose }: { company: CompanyState;
       <div className="pa-lap"><b>Lap {Math.min(PROJECTS.takeover.laps, t.laps + (t.done ? 0 : 1))} of {PROJECTS.takeover.laps}</b><small>Best {Math.round(best)}%</small></div>
     </section>
     <div className="pa-board">
-      <FloorPlan company={company} d={d} token={{ at: t.pos, look: t.raider.look, classId: t.raider.classId, count: 1, hopping: busy }} monsterHp={t.crewHp} gatesDone={t.gatesDone} follow />
+      <BoardStage company={company} d={d} token={{ at: t.pos, look: t.raider.look, classId: t.raider.classId, count: 1, hopping: busy }} monsterHp={t.crewHp} gatesDone={t.gatesDone} follow />
       {floats.map(f => <span key={f.key} className={`pa-float${f.big ? ' big' : ''}`} aria-hidden="true">{f.text}</span>)}
       {t.last?.crate && <div className="pa-chestpop" role="status" key={`${t.turn}`}>{artUrl(CRATE_ART[t.last.crate.chest]!) && <img src={artUrl(CRATE_ART[t.last.crate.chest]!)} alt="" />}<b>{t.last.crate.at}% milestone</b><small>{t.last.crate.chest} crate · {t.last.crate.items} items banked</small></div>}
     </div>

@@ -20,6 +20,7 @@ import { GOLD_IN, REAL_PLAYER, canRaid, designerRemodel, playRaid, spend, simOpt
 import { EMPIRE_RULES } from '../../src/v04/engine/branchRules'; // Package C rules switches
 import { monsterRarity } from '../../src/v04/engine/recruit';
 import { talentsOwned } from '../../src/v04/engine/talents';
+import { takeProjectSeconds } from '../../src/v04/engine/projects'; // Package A 07
 
 export interface Schedule {
   /** Minutes of active play per session (Infinity = continuous, like `simulatePacing`). */
@@ -162,6 +163,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
   /** v1.0 readiness: the gold held right now counts towards the peaks (after a Collect, before spending). */
   const peek = () => { const h = hourAt(); h.goldPeak = Math.max(h.goldPeak, c.gold); h.day = real / DAY_MS; peakGold = Math.max(peakGold, c.gold); if (real <= 35 * DAY_MS) peakGoldDay35 = Math.max(peakGoldDay35, c.gold); };
   checkEarned();
+  takeProjectSeconds(); // Package A 07: start this run's project clock at zero
   while (active < o.activeHours * 3600) {
     // Session boundaries: when a session's play time is used up, jump the real clock to the next session.
     if (real - sessionStart >= sessionMs) { sessionStart = Math.ceil((real + 1) / gap) * gap; real = sessionStart; }
@@ -189,7 +191,8 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     const took = Math.max(30, result.seconds);
     const h = hourAt(); h.raids += 1; h.wins += result.won ? 1 : 0;
     if (n === frontier.n && !dungeonOf(c, n).cleared) { h.frontierRaids += 1; h.frontierWins += result.won ? 1 : 0; }
-    c = result.company; active += took; real += took * 1000; raids += 1;
+    const projectSecs = takeProjectSeconds(); // Package A 07: the project runs spend() played cost their time
+    c = result.company; active += took + projectSecs; real += (took + projectSecs) * 1000; raids += 1;
     peek();
     if (result.won) wins += 1;
     o.onRaid?.(c, n, result.won, active / 3600);

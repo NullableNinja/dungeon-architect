@@ -24,7 +24,7 @@ import { assignDirector, directorLevelCost, directorMaxLevel, findDirector, leve
 import { claimPageReward, claimablePages } from './album'; // v0.10 R-078
 import { boardTick, chooseDirective, openBlock, openEnvelope, type DirectiveId } from './boardMeeting'; // v1.0 R-061 (docs/50)
 import { settleStars } from './stars'; // Package A 05
-import { settleProjects } from './projects'; // Package A 07
+import { settleProjects, takeProjectSeconds } from './projects'; // Package A 07
 import { levelAllPlan } from './branches'; // Package C §2.3: the branch spender
 import { EMPIRE_RULES } from './branchRules';
 
@@ -513,6 +513,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     const h = hourAt(seconds);
     if ((GOLD_IN as readonly string[]).includes(kind)) h.income[kind as GoldIn] += amount; else h.spend[kind as GoldOut] += amount;
   };
+  takeProjectSeconds(); // Package A 07: start this run's project clock at zero
   while (seconds < maxHours * 3600) {
     const now = seconds * 1000;
     for (const d of c.dungeons) if (d.manager) { const before = c.gold; c = claimIncome(c, d.n, now, addXp); passive += c.gold - before; book('supervisor', c.gold - before); }
@@ -548,7 +549,7 @@ export function simulatePacing(seed: string, maxHours: number, options: SimOptio
     h.unstaffed += unstaffed * took; h.empty += empty * took; h.temps += temps * took;
     h.desks += (crew === 'dedicated' ? c.dungeons : crew === 'sticky' ? [c.dungeons.at(-1)!] : [dungeonOf(c, n)]).reduce((t, x) => t + deskTotal(c, x), 0) * took;
     if (starved) h.starvedSeconds += took;
-    c = result.company; seconds += took; raids += 1;
+    c = result.company; seconds += took + takeProjectSeconds(); raids += 1; // Package A 07: the project runs spend() played cost their time
     if (opts.policy?.afterRaid) c = opts.policy.afterRaid(c, { n, seconds, book, won: result.won });
     active += Math.max(0, c.gold - before);
     if (result.won) { wins += 1; if (firstWin === null) firstWin = seconds / 3600; }

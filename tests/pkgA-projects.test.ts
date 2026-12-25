@@ -13,12 +13,13 @@ import {
 } from '../src/v04/engine/projects';
 
 const DAY = 86_400_000;
-const open = (): CompanyState => { const c = decodeSave(readFileSync('tests/fixtures/saves/8h.json', 'utf8')); return { ...c, raid: null, lastOutcome: null }; };
+// The first golden save past the Dungeon 6 clear (the 8 h company is in Dungeon 6).
+const open = (): CompanyState => { const c = decodeSave(readFileSync('tests/fixtures/saves/20h.json', 'utf8')); return { ...c, raid: null, lastOutcome: null }; };
 
 describe('the gate and the tickets', () => {
-  it('Special Projects open with the Dungeon 4 clear; a new company sees why', () => {
+  it('Special Projects open with the Dungeon 6 clear; a new company sees why', () => {
     expect(projectsOpen(newCompany('pj-new'))).toBe(false);
-    expect(takeoverBlock(newCompany('pj-new'), 0)).toMatch(/Dungeon 4 clear/);
+    expect(takeoverBlock(newCompany('pj-new'), 0)).toMatch(/Dungeon 6 clear/);
     expect(projectsOpen(open())).toBe(true);
     expect(bestDungeon(open())).toBeGreaterThan(0);
   });
@@ -60,7 +61,9 @@ describe('Hostile Takeover', () => {
     expect(c.raid).toBeNull(); // the raid engine was never used
   });
   it('each milestone pays its crate once, in order, only when reached; the best is filed', () => {
-    const base = open();
+    // Under the 200-item cap (the 20 h stockroom is full, and a crate there sells old junk for gold), so the gold check is exact.
+    const full = open(), worn = new Set(full.monsters.flatMap(m => Object.values(m.gear ?? {})));
+    const base = { ...full, inventory: full.inventory.filter((it, k) => worn.has(it.uid) || k < 100) };
     const c = playTakeover(base, 0);
     const t = c.projects!.takeover!;
     const reached = PROJECTS.takeover.milestones.filter(m => takeoverPct(t) >= m).length;
@@ -87,14 +90,15 @@ describe('Hostile Takeover', () => {
 });
 
 describe('Overtime', () => {
-  it('each floor is 8% stronger than the last, with pay growing and a crate every 8th floor', () => {
+  it('each floor is 8% stronger than the last, with the same pay a floor (doc 44 §9) and a crate every 8th floor', () => {
     const c = open();
     const n = bestDungeon(c);
     expect(floorMult(2) / floorMult(1)).toBeCloseTo(1 + PROJECTS.overtime.floorStepPct / 100, 6);
     const f1 = floorParty(c, n, 1, 1), f5 = floorParty(c, n, 1, 5);
     expect(f5.map(h => h.classId)).toEqual(f1.map(h => h.classId)); // the same regulars all shift
     expect(f5[0]!.maxHp).toBeGreaterThan(f1[0]!.maxHp);
-    expect(floorPay(n, 5).souls).toBeGreaterThanOrEqual(floorPay(n, 1).souls);
+    expect(floorPay(n, 5)).toEqual({ ...floorPay(n, 1), crate: false });
+    expect(floorPay(n, 1).souls).toBeGreaterThanOrEqual(1);
     expect([1, 2, 4, 8, 16].map(f => floorPay(n, f).crate)).toEqual([false, false, false, true, true]);
   });
   it('Clock out pays the whole bank; a floor the crew cannot hold ends the shift and pays it too (never lost)', () => {

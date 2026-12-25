@@ -73,7 +73,7 @@ test('Petty Cash: the ladder first, one envelope flips, and Next raid never wait
 
 test('07: one Hostile Takeover from the Projects chip to the filed report', async ({ app }, info) => {
   const { page } = app;
-  const env = golden('8h');
+  const env = golden('20h'); // the first golden company past the Dungeon 6 clear (Special Projects)
   env.company.lastOutcome = null;
   await seed(page, env);
   await selectRoom(page, 'Dungeons'); // v0.14: the app opens in the Town

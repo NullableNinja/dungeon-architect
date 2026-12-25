@@ -84,9 +84,9 @@ describe('the performance review', () => {
 });
 
 describe('Special Projects', () => {
-  it('the hub says when it opens before the Dungeon 4 clear, and shows both projects with their tickets after', { timeout: 30_000 }, () => {
+  it('the hub says when it opens before the Dungeon 6 clear, and shows both projects with their tickets after', { timeout: 30_000 }, () => {
     expect(renderToStaticMarkup(<ProjectsHub company={newCompany('ui-proj')} act={noop} now={0} onOpen={noop} />)).toContain(`Dungeon ${PROJECTS.opensAt} clear`);
-    const html = renderToStaticMarkup(<ProjectsHub company={save('8h')} act={noop} now={0} onOpen={noop} />);
+    const html = renderToStaticMarkup(<ProjectsHub company={save('20h')} act={noop} now={0} onOpen={noop} />);
     expect(html).toContain('Hostile Takeover');
     expect(html).toContain('Overtime');
     expect(html).toContain('data-start-takeover');
@@ -94,7 +94,7 @@ describe('Special Projects', () => {
     expect(html).not.toMatch(/buy|gems? to|watch an ad/i);
   });
   it('the Takeover HUD: damage bar with five milestone crates, Roll banks a hit, and Finish it plays to the report', { timeout: 30_000 }, () => {
-    let now: CompanyState = startTakeover({ ...save('8h'), raid: null, lastOutcome: null }, 0);
+    let now: CompanyState = startTakeover({ ...save('20h'), raid: null, lastOutcome: null }, 0);
     const act = (fn: (x: CompanyState) => CompanyState) => { now = fn(now); };
     const m = mount(<TakeoverView company={now} act={act} onClose={noop} />);
     const hud = document.querySelector('[aria-label="Hostile Takeover"]')!;
