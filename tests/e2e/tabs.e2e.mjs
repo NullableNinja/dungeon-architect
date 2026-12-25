@@ -38,6 +38,9 @@ async function dismissExplainers(app, info, prefix) {
 
 async function walkTabs(app, info, prefix) {
   const { page } = app;
+  // A first-time card (e.g. a monster's new Title) can open at any moment while the tour taps around; close it whenever
+  // it blocks a tap. The explainers themselves are checked by their own tests.
+  await page.addLocatorHandler(page.getByRole('button', { name: /^got it$/i }).first(), async b => { await b.tap().catch(() => b.click()); });
   const nav = mainNav(page);
   // v0.10: raid mode's way out is "‹ Dungeons" (the bar's Dungeons item has no ‹, and raid mode hides the bar).
   const hq = button(page, /^‹\s*Dungeons$/i);

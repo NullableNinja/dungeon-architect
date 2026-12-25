@@ -151,9 +151,9 @@ test('UX pass 2: the Big Call card under Auto-continue passes axe, keeps focus a
   await seedUx2(page, save('raid-fork'), JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'continue' }));
   await page.goto('./');
   const card = page.getByRole('dialog', { name: /this fork decides the raid/i });
-  // The card and the away sheet open in the same first render; wait for it before closing the sheet over it (a slow
-  // boot could otherwise outlast dismissAway's two-second look and leave the sheet holding focus).
-  await expect(card).toBeAttached();
+  // v0.13: the card waits until the away sheet closes (its 8 s timer must not run unseen), so close the sheet first.
+  await expect(page.getByRole('dialog', { name: 'While you were away' })).toBeVisible({ timeout: 20_000 });
+  await expect(card).toHaveCount(0);
   await dismissAway(page);
   await expect(card).toBeVisible();
   await expect(card.locator('[data-big-call-timer]')).toBeVisible();

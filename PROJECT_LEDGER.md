@@ -3243,3 +3243,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - At merge, route the "Plans and codes" sheet and the Discard ask through v0.14's `useOverlay`. It is not on this base.
   - Staffing drag (prototype 04) not started.
   - A stance is dropped, not carried, when its room moves.
+
+<!-- change: 20261225-claude-v0150-002 -->
+### 20261225-claude-v0150-002 — e2e: the Big Call test follows the v0.13 gate; tours close late first-time cards
+- Date: 2026-12-25 UTC. Actor: Claude (lead). Test-only.
+- **What failed:** release.sh 0.14.0 stopped at the phone smoke (nothing published).
+  - `a11y.e2e.mjs` Big Call failed 2/2 on both projects. The shell build's version of the test waits for the card before closing the away sheet, while the v0.13 game fix (8a7946b) holds the card until the sheet closes. Both fixed the same race, and together they contradict.
+  - The 20 h tab tour (small) and the Town tour: a "New Title: Associate" card opened mid-tour and blocked taps.
+- **Fix:**
+  - The Big Call test waits for the away sheet, asserts no card under it, closes the sheet, then checks the card.
+  - `tabs.e2e.mjs` `walkTabs` and `town.e2e.mjs` use `page.addLocatorHandler` to close a "Got it" card whenever it blocks a tap. The explainers keep their own tests.
+- v0.14.0 is folded into v0.15.0, released together. [Work log](worklogs/claude/20261225-claude-v0150-002.md).
