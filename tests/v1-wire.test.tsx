@@ -59,8 +59,9 @@ describe('doc 55 copy in the runtime', () => {
   it('the lead hero\'s class lines join the pools, and a generated party opens in its class voice', () => {
     const knight = CONTENT.adventurers.classes.find(c => c.id === 'knight')!.dialogue!;
     expect(knight.intro.length).toBeGreaterThanOrEqual(12);
-    const mids = Array.from({ length: knight.midLine.length + LINES.midTaunt.length }, (_, k) => partyQuotes(at(k), info(), 'knight').midLine);
-    expect(new Set(mids).size).toBe(mids.length); // one rotation over both: no repeat in a full pass
+    const mids = Array.from({ length: 2 * knight.midLine.length }, (_, k) => partyQuotes(at(k), info(), 'knight').midLine);
+    expect(new Set(mids).size).toBe(mids.length); // two rotations, alternating: no repeat until the class rotation goes round
+    expect(mids.filter((_, k) => k % 2 === 0)).toEqual(Array.from({ length: knight.midLine.length }, (_, j) => partyQuotes(at(2 * j), info()).midLine)); // even occasions: the generic rotation, unchanged
     expect(mids.some(m => knight.midLine.includes(m))).toBe(true);
     expect(mids.some(m => LINES.midTaunt.includes(m))).toBe(true);
     expect(knight.intro).toContain(partyQuotes(at(0), info(), 'knight').intro);

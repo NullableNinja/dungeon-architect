@@ -455,3 +455,125 @@ v0.13's board shapes and v0.16's 13-theme cycle changed the boards under the gua
 real off 812 65.2 3040 68.1 ratio 0.96 h40 [28, 26, 25, 27] peak35 8.7e+07 sec 305
 
 `LONG_GUARDS=1` `tests/v10-balance.test.ts`: 54 passed with the flag on, on the merged tree.
+
+## 9. Package A: Performance Stars, Petty Cash and Special Projects (changes `20261225-claude-pkgA-build-002`, `-003`)
+
+**Author:** Claude (game systems engineer sub-agent) · **Status:** built and measured; for the lead's review. New sources:
+review crates and perks, star chests (gear and souls), Petty Cash gold, Takeover milestone crates, the Overtime bank
+(souls, bones, crates). The simulator's player takes every review (Heart desk, then pay, then permit), opens every star
+chest and spends every project ticket on a whole run without charging its time (an upper bound).
+
+### 9.1 Values that moved (the proposal's levers)
+
+| Knob | Proposal | Built | Why |
+|---|---|---|---|
+| Reviews | 6 / 15 / 24 | **9 / 18 / 27** | 8–12 h frontier win rate (below) |
+| Review crates | a crate | supply ×3 | same |
+| Star chests | 10 / 20 / 30: supply, rare, legendary | 10 / 20 / 30: supply, rare, **rare** | same |
+| Star-chest souls (a-hero units) | 20 / 60 / 150 souls (mock, D6) | 3 / 10 / 25 | 6 / 20 / 50 came to 78% of raid souls over 40 h |
+| Reviews and chests from | — | **Dungeon 4** | D1–D2: D2 clear 1.38 → 1.13 h (guard ≥ 1.2); D3: board-bites smart forks +4.2 (guard ≥ 6) |
+| Petty Cash from | every frontier win | **Dungeon 3** | D1–D2 envelopes broke the board-bites probe (HP at the final boss 0.678, guard ≤ 0.66) |
+| Petty Cash base | "the raid's pot" | the gold the win paid | the pot alone paid 0.3% of raid gold |
+| Takeover crates (10 / 25 / 50 / 75 / 100%) | supply, supply, rare, rare, legendary | supply ×3, rare ×2 | 8–12 h band |
+| Overtime | +8% a floor | +8% a floor; floor 1 a raid-1 party from 4 dungeons back at 50% HP; a crate every 8th floor; 6 bone-actions a floor | the climb, and the 8–12 h band |
+| Tickets | 3 at most, +1 a day | 3 at most, +1 a day, **one of each to start**; Projects at the **Dungeon 4 clear** | six runs at the unlock: 8–12 h 59.5% → 84.8% |
+| Raider HP | — | his champion party's whole HP | damage 6–100%, median ~21% |
+
+### 9.2 The guards, before → after
+
+Before: `claude/focused-ptolemy-0g8hln` 7e87fd4 (v0.14.0). After: Package A at 5f2831a. `longStudy` on `pace-a`–`pace-d`,
+40 h; the LONG_GUARDS assertions are the same numbers.
+
+| Guard | Limit | Before | After |
+|---|---|---|---|
+| Frontier win 30–40 h (continuous) | ≤ 80% | 66.9% | 64.1% |
+| Clears an hour 30–40 h ÷ 8–12 h | ≤ 1.2 | 0.96 | 0.63 |
+| Frontier win 30–40 h (idle, 3 × 20 min a day) | ≤ 80% | 63.2% | 64.6% |
+| Idle depth at 40 h ÷ continuous | ≤ 1.5× | 38.5 ÷ 26 = 1.48 | 39 ÷ 27.5 = 1.42 |
+| Idle gold by day 35 | < 10¹² | ≤ 3.6 × 10⁹ | ≤ 4.2 × 10⁹ |
+| Idle real days | ≥ 30 | 34.0–34.7 | 34.3–35.0 |
+| Greedy envelopes: continuous win 30–40 h / ratio | ≤ 80% / ≤ 1.2 | 62.7% / 0.88 | 68.1% / 0.87 |
+| Greedy envelopes: idle win 30–40 h | ≤ 80% | 67.8% | 65.0% |
+| Greedy envelopes: idle depth ÷ continuous | ≤ 1.5× | 38.5 ÷ 25 = **1.54 (fails at the base)** | 39.5 ÷ 27.5 = 1.44 |
+| Greedy envelopes: idle gold by day 35 | < 10¹² | ≤ 6.5 × 10⁹ | ≤ 1.0 × 10¹⁰ |
+| **Frontier win 8–12 h (doc 44's 12 h band)** | 55–70% | 65.6% (8 fresh seeds `pace-e`–`l`: 66.1%) | **73.8% (8 fresh seeds: 70.4%)** |
+| Continuous depth at 40 h | — | D26 | D27.5 |
+| Early pacing, `pace-a` (D1 / D2 / D3 clear, rank 3, monster 20) | v05-economy bands | 0.49 / 1.38 / 2.88 / 3.23 / 1.94 h | 0.49 / 1.38 / 2.98 / 2.98 / 1.94 h |
+| Board-bites probe (heal ÷ damage, tile share, HP at the final boss, smart forks) | ≤ 0.5, ≥ 0.33, ≤ 0.66, ≥ +6 | 0.405, 0.370, 0.625, +12.5 | 0.366, 0.390, 0.639, +6.9 |
+| New: Petty Cash share of raid gold (`tests/pkgA-balance.test.ts`) | ≤ 4% | — | 1.8% |
+| New: star and project souls ÷ raid souls | ≤ 50% | — | 40.3% |
+| New: star and project gear ÷ raid gear | ≤ 45% | — | 23.0% |
+
+### 9.3 Still short
+
+- **The 8–12 h band is over** (73.8% on the pace seeds, 70.4% on eight fresh ones). Attribution on the pace seeds at
+  12 h: Special Projects off 59.5%, Projects with no pay 66.0%, all of Package A with three tickets at the unlock 84.8%,
+  with one 73.8%. The rest is the Projects' early pay to a player who spends no time on it. Next levers: Takeover
+  milestone pay at 10 / 25 / 50% as bones and souls instead of crates, or Projects at the Dungeon 6 clear; and charge
+  the simulator's player the time a run takes.
+- The greedy-envelope idle ratio fails at the base (1.54×) and passes after (1.44×); the change did not set out to fix it.
+- Petty Cash pays 1.8% of raid gold (the lead expected 2–3%).
+
+### 9.4 Re-tune on v0.18 (the Crew economy; changes `20261225-claude-pkgA-build-005` / `-006`)
+
+The merge of v0.18.0 (8d2d865) put Package A on top of the Crew economy (Lite + R6 on). At the old values the 8–12 h frontier win rate on `pace-a`–`pace-d` was over the band for both crew policies. **The Crew economy's levers were not touched.**
+
+**The simulator now pays for project runs** (small and honest, so it went in): `playTakeover` and `playOvertime` count a person's time at simulate.ts's rates, and both drivers (`simulatePacing`, `tools/sim/marcus.ts`) add it after each raid. The screens show a fight's result, not the fight, so a Takeover turn costs 5 s (a roll and its landing) and an Overtime floor 6 s (a choice). A first version also charged 22 s for each fight. That cost the 8–12 h window about 20 minutes at the Dungeon 6 unlock and pushed two clears past 12 h, so clears/h 30–40 ÷ 8–12 read 1.28 (guard ≤ 1.2). It charged for fights that no screen plays, so it was dropped.
+
+**Levers, in the lead's order** (12 h runs with the first, per-fight time charge; "G4" is `pace-a`–`d`, the guard seeds; "X12" is 12 fresh seeds `x-1`–`x-12`; frontier win 8–12 h, roaming / dedicated, %):
+
+| Step | G4 | X12 | Kept? |
+|---|---|---|---|
+| Tip (no Package A) | 68.2 / 66.7 | 68.3 / 62.7 | — |
+| (a) Projects at the D6 clear (with the time charge) | 70.3 / 73.7 | 76.3 / 73.1 | **yes** |
+| (b) + Takeover 10 / 25 / 50% pay souls and bones (4 and 6 a-hero / bone-action units) | 74.6 / 77.0 | 76.2 / 73.6 | no |
+| (b) at a quarter of that pay (1 and 3) | 75.6 / 74.5 | — | no |
+| (c) + Overtime crate every 12th floor / 16th / none (on top of (b)) | 74.4 / 75.2 · 78.6 / 73.6 · 74.0 / 71.7 | 74.9 / 74.2 (none) | no |
+
+(b) and (c) did not bring the band down, because the cause was elsewhere. Switching one source off at a time on X12: Takeover milestones off 75.8 / 73.0, Overtime crates off 74.9 / 74.2, Overtime bones off 76.4 / 72.8 (these three with (b) in place, which reads the same as the built crates on X12), **Overtime souls off 70.6 / 69.9**, all Overtime pay off 70.9 / 70.4, Projects off 67.2 / 70.6. The Overtime bank's souls were the cause: 4 a-hero units a floor, growing 8% a floor, came to about a raid win's souls per floor. **Overtime pay was re-tuned instead (a Package A lever): 1 a-hero unit of souls a floor, with flat pay (`payStepPct` 8 → 0).** Bones (6 bone-actions) and the crate every 8th floor stay. Takeover crates stay as built (supply ×3, rare ×2). G4 at 12 h: 69.8 / 63.8 (per-fight charge) → **66.2 / 68.4** (per-tap charge, the shipped rule); X12: **68.4 / 68.6**.
+
+4 seeds, 40 h (idle: 3 × 20 min a day), `ECON_STUDY=1 ECON_FLAG=on npx vitest run --config tools/sim/vitest.config.ts tools/sim/econ.sim.ts`, with the parts `real,real-idle,real-env-greedy,real-idle-env-greedy,real-dedicated,real-idle-dedicated,dedicated`:
+
+| Guard / band | Rule | Before (tip 8d2d865) | After (Package A, re-tuned) |
+|---|---|---|---|
+| Roaming continuous: frontier win 8–12 h | 55–70% | 68.2 ✓ | 66.2 ✓ |
+| Roaming continuous: frontier win 30–40 h | ≤ 80% | 67.8 ✓ | 71.9 ✓ |
+| Roaming continuous: clears/h 30–40 ÷ 8–12 | ≤ 1.2× | 0.93 ✓ | 1.12 ✓ |
+| Roaming continuous: depth at 40 h (median) | report | 28 | 28 |
+| Roaming idle: frontier win 30–40 h | ≤ 80% | 66.7 ✓ | 71.8 ✓ |
+| Roaming idle: depth 40 h ÷ continuous | ≤ 1.5× | 1.41 ✓ | 1.43 ✓ |
+| Roaming idle: most gold by day 35 (max of 4) | < 1e12 | 1e+10 ✓ | 6.8e+9 ✓ |
+| Roaming idle: real days (min) | ≥ 30 | 34.3 ✓ | 34 ✓ |
+| Greedy envelopes continuous: frontier win 8–12 h | 55–70% | 69.6 ✓ | 66.9 ✓ |
+| Greedy envelopes continuous: frontier win 30–40 h | ≤ 80% | 65.4 ✓ | 72.1 ✓ |
+| Greedy envelopes continuous: clears/h ratio | ≤ 1.2× | 0.8 ✓ | 1.12 ✓ |
+| Greedy envelopes idle: frontier win 30–40 h | ≤ 80% | 66.8 ✓ | 70.9 ✓ |
+| Greedy envelopes idle: depth 40 h ÷ continuous | ≤ 1.5× | 1.42 ✓ | 1.44 ✓ |
+| Greedy envelopes idle: most gold by day 35 (max of 4) | < 1e12 | 9.1e+9 ✓ | 7.6e+9 ✓ |
+| Dedicated continuous: frontier win 8–12 h | 55–70% (lead) | 66.7 ✓ | 68.4 ✓ |
+| Dedicated continuous: frontier win 30–40 h | ≤ 80% | 66.7 ✓ | 63.2 ✓ |
+| Dedicated continuous: clears/h ratio | ≤ 1.2× | 1.04 ✓ | 0.96 ✓ |
+| Dedicated continuous: depth 40 h ÷ roaming | ≤ 1.2× | 0.98 ✓ | 0.93 ✓ |
+| Dedicated idle: frontier win 30–40 h | ≤ 80% | 63.4 ✓ | 61.4 ✓ |
+| Dedicated idle: depth 40 h ÷ continuous (doc 44 player) | ≤ 1.5× | 1.48 ✓ | 1.39 ✓ |
+| Dedicated idle: depth 40 h ÷ dedicated continuous (info) | info | 1.51 | 1.5 |
+| Dedicated idle: real days (min) | ≥ 30 | 34.3 ✓ | 34 ✓ |
+| Dedicated idle: most gold by day 35 (max of 4) | < 1e12 | 1.6e+10 ✓ | 5.9e+9 ✓ |
+| Dedicated 20 h: longest starved (max of 4, min) | ≤ 90 min | 39 ✓ | 60.3 ✓ |
+| Dedicated 20 h: desks filled at 8 h (min of 4) | ≥ 90% | 100 ✓ | 100 ✓ |
+| Dedicated 20 h: desks filled at 20 h (min of 4) | ≥ 90% | 94.3 ✓ | 91.5 ✓ |
+| Dedicated 20 h: gold at 20 h (max of 4) | < 1e9 | 2e+5 ✓ | 4.9e+5 ✓ |
+
+| Other guard | Rule | Before (tip) | After |
+|---|---|---|---|
+| Board-bites probe (12 seeds × 6 raids at 1 h and 3 h): heal ÷ damage, tile share, HP at the final boss, smart − random | ≤ 0.5, ≥ 0.33, ≤ 0.66, ≥ +6 | 0.362, 0.364, 0.627, +8.3 ✓ | 0.353, 0.376, 0.629, +11.8 ✓ |
+| Early pacing, roaming `pace-a`–`d`: D1 / D2 / D3 clear (h) | v05-economy bands | a 0.49 / 1.76 / 3.48 · b 0.68 / 1.74 / 3.64 · c 0.64 / 2.22 / 4.16 · d 0.86 / 2.13 / 3.36 | a 0.49 / 1.76 / 3.48 · b 0.68 / 1.74 / 3.56 · c 0.64 / 2.22 / 4.07 · d 0.86 / 2.13 / 3.36 |
+| Early pacing, roaming: rank 3 / monster 20 (h, a–d) | report | 3.07 / 1.58 · 3.19 / 1.56 · 3.5 / 1.42 · 3.75 / 1.86 | 3.07 / 1.58 · 3.19 / 1.56 · 3.52 / 1.42 · 3.75 / 1.86 |
+| Early pacing, dedicated: D3 clear / D6 clear (h, a–d) | report | 3.69 / 8.76 · 3.27 / 9.02 · 4.12 / 10.98 · 3.58 / 7.96 | 3.69 / 9.14 · 3.27 / 8.72 · 3.78 / 10.17 · 3.58 / 8.92 |
+| New: Petty Cash ÷ raid gold (`tests/pkgA-balance.test.ts`) | ≤ 4% | — | 1.4% ✓ |
+| New: star and project souls ÷ raid souls | ≤ 50% | — | 35.1% ✓ (projects 0.2–0.9% of it) |
+| New: star and project gear ÷ raid gear | ≤ 45% | — | 21.8% ✓ |
+| `LONG_GUARDS=1` `tests/v10-balance.test.ts` + `tests/pkgA-balance.test.ts` | all | — | 55 passed |
+
+- **What moved:** Projects at the **Dungeon 6** clear (was 4). The Overtime floor pays **1** a-hero unit of souls (was 4) and pays the same on every floor (was +8% a floor). The simulator charges 5 s a Takeover turn and 6 s an Overtime floor. Nothing else changed: stars, chests, perks, Petty Cash, tickets and Takeover crates are as in §9.1.
+- **Still short:** Petty Cash pays 1.4% of raid gold (expected 2–3%; 1.8% before the merge). The 8–12 h rate moves 3–5 points between configurations that differ by a single source (at 12 h, 4 seeds see about 200 frontier raids), so the band was checked on 12 fresh seeds as well as the guard seeds.

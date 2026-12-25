@@ -1,0 +1,104 @@
+/* Raid room (change 20261225-claude-raidroom-001; Tommy: "I like the dynamic board, I just wish I could see more of it").
+   The raid column folds around the board: one party strip, one status block (the alarm, the threat read, Here and
+   Ahead, the Legend), the board, a two-line narration strip and one control row (Leave, Roll, the mode chip). The
+   autopilot modes, their explainers and the speed live in the mode chip's pop-over. A system sheet: tokens only (no
+   raw colour, duration or curve; type-scale font sizes). Targets 44 px and up, text 12 px and up. */
+
+/* the party strip: the whole strip opens the Party file */
+.rr-party { margin: 0; }
+.rr-party-open { width: 100%; min-height: var(--tap-std); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center;
+  column-gap: var(--s2); row-gap: 2px; margin: 0; padding: var(--s1) var(--s2); border: 0; border-radius: var(--r-card); background: var(--v9-manila); color: var(--ds-text);
+  text-align: left; box-shadow: var(--lift-1); cursor: pointer; }
+.rr-party-name { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: var(--s2); min-width: 0; }
+.rr-party-name b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--t-title)/1.2 var(--f-brush); text-transform: uppercase; letter-spacing: .02em; color: var(--ds-text); }
+.rr-party-name small { flex: none; font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--role-danger-ink); }
+.rr-party-chips { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; font: 800 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); }
+.rr-party-chips > span { display: inline-flex; align-items: center; gap: 2px; }
+.rr-party-chips img, .rr-party-chips .v5-icon, .rr-party-chips .v5-icon-effect { width: 18px; height: 18px; }
+.rr-party-chips .v5-skill-chip { padding: 0 var(--s1) 0 2px; border-radius: var(--r-pill); background: var(--ds-text); color: var(--ds-on-dark); }
+.rr-party-chips .v8-winded-chip { padding: 0 5px; }
+.rr-party-chips .v8-state { width: 20px; height: 20px; flex: none; }
+.rr-party-chips .v8-state > img { width: 100%; height: 100%; }
+.rr-party-heroes { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: var(--s1); }
+.rr-party .v5-hero-chip { position: relative; display: block; width: 36px; }
+.rr-party .v5-hero-portrait { position: relative; display: block; width: 36px; height: 36px; border-radius: var(--r-chit); overflow: hidden; background: var(--surface-sheet); box-shadow: var(--lift-keyline); }
+.rr-party .v5-hero-portrait .v5-char { transform: scale(1.35) translateY(8%); }
+.rr-hero-status { position: absolute; right: 0; top: 0; display: flex; }
+.rr-hero-status > * { width: 14px; height: 14px; }
+.rr-hp { position: absolute; left: 2px; right: 2px; bottom: 2px; display: block; height: 4px; border-radius: var(--r-pill); background: var(--tint-ink-2); overflow: hidden; box-shadow: var(--lift-ring); }
+.rr-hp > i { display: block; height: 100%; background: var(--role-action); }
+
+/* the status block: alarm, threat read and Here / Ahead on the dark page, the Legend dots on the right */
+.rr-status { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s2); row-gap: 2px; align-items: center; margin: 0; color: var(--ds-on-dark); }
+.rr-status > * { grid-column: 1 / -1; min-width: 0; }
+.rr-status > .v5-alarm { grid-column: 1; grid-row: 1; }
+.rr-status > .rr-legend { grid-column: 2; grid-row: 1; align-self: center; margin: -10px -4px -10px 0; } /* a 44 px target that keeps the alarm row short */
+.rr-status > .v5-alarm { grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--s1); }
+.rr-status > .v5-alarm .v5-alarm-bell { width: 20px; height: 20px; }
+.rr-status > .v5-alarm small { font-size: var(--t-caption); }
+.rr-status > .v8-threat-chip { margin: 0; gap: 2px 6px; font-size: var(--t-caption); line-height: 1.25; }
+.rr-status .v8-threat-seal { padding: 0 5px; letter-spacing: .03em; border-width: 1.5px; }
+.rr-here { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 0; font: 600 var(--t-caption)/1.3 var(--f-body); color: var(--ds-on-dark); }
+.rr-here b { margin-right: 3px; font-weight: 900; text-transform: uppercase; letter-spacing: 0; color: var(--v9-ember-lt); }
+.rr-legend > span { padding: var(--s1) 6px; }
+
+/* the narration strip: a line of flavour and a line of mechanic; a tap opens the whole text */
+.v6-raid-mode .w7-strip.rr-ticker { width: 100%; max-height: none; border: 0; text-align: left; cursor: pointer; }
+.w7-strip.rr-ticker[aria-expanded='true'] > span { -webkit-line-clamp: unset; line-clamp: none; display: block; }
+
+/* the control row: Leave, Roll, the mode chip. In portrait the column's gaps and the padding under the row are
+   tighter (the landscape two-column layout in a11y.css keeps its own). */
+@media (orientation: portrait), (min-height: 541px) {
+  .v6-raid-mode .v4-content { padding-bottom: 0; }
+  .v6-raid-mode .v5-raid { gap: 6px; min-height: calc(100dvh - 10px); }
+  /* the board takes what is left; on a short phone it may go a little under the old 300 px rather than push the
+     narration under the control row */
+  .v6-raid-mode .v5-raid > .v5-board-wrap, .v6-raid-mode .v5-board-wrap .v5-board-viewport { min-height: 240px; }
+  .v6-raid-mode .v5-raid > .v5-raid-controls { bottom: 0; padding-top: var(--s1); padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom)); }
+}
+.rr-mode-chip { min-width: 76px; min-height: var(--tap-primary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 var(--s2);
+  border: 0; border-radius: var(--r-card); background: var(--surface-tab); color: var(--ds-text); box-shadow: var(--lift-btn); }
+.rr-mode-chip b { font: 900 var(--t-body)/1.05 var(--f-body); }
+.rr-mode-chip small { font: 800 var(--t-caption)/1 var(--f-body); color: var(--role-danger-ink); }
+.rr-mode-chip[data-auto] { background: var(--role-crew); color: var(--ds-on-dark); }
+.rr-mode-chip[data-auto] small { color: var(--ds-on-dark); }
+.rr-mode-chip:active { box-shadow: var(--lift-btn-down); translate: 0 2px; }
+
+/* the mode pop-over (a Drawer): every control 44 px and up */
+.rr-mode { display: grid; gap: var(--s3); }
+.rr-mode-group { display: grid; gap: var(--s1); }
+.rr-mode-head, .rr-mode-speed > p { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin: 0; font: 900 var(--t-title)/1.2 var(--f-body); }
+.rr-mode-speed > p { display: grid; justify-content: start; gap: 0; }
+.rr-mode-speed small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); }
+.rr-mode-row { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: var(--s2); min-height: var(--tap-std); border-bottom: 1px dashed var(--edge-dk); }
+.rr-mode-row > button, .rr-seg > button { min-height: var(--tap); border: 0; border-radius: var(--r-card); background: var(--surface-tab); color: var(--ds-text); font: 800 var(--t-body)/1.1 var(--f-body); box-shadow: var(--lift-btn); }
+.rr-mode-row > button[aria-pressed='true'], .rr-seg > button[aria-pressed='true'] { background: var(--role-reward); color: var(--role-reward-ink); box-shadow: var(--lift-buy); }
+.rr-mode-row > small { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.rr-mode-row[data-on] > small { color: var(--ds-text); }
+.rr-mode-speed { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2); }
+.rr-seg { display: flex; gap: var(--s1); }
+.rr-seg > button { min-width: var(--tap-std); }
+.rr-mode-done { width: 100%; min-height: var(--tap-std); }
+
+/* the board's whole-board button (top left, over the far side of the board) */
+.bs-zoom { position: absolute; left: 6px; top: 6px; z-index: 6000; width: var(--tap); height: var(--tap); display: grid; place-items: center; padding: 0; border: 0;
+  border-radius: var(--r-pill); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); cursor: pointer; }
+.bs-zoom[aria-pressed='true'] { background: var(--role-reward); color: var(--role-reward-ink); }
+.bs-zoom:focus-visible { outline: 3px solid var(--role-reward); outline-offset: 2px; }
+
+/* under the battle overlay the raid column's new blocks skip their paint, like the old ones (v05.css, QA V1-04) */
+.v5-raid > :is(.rr-party, .rr-status) { contain-intrinsic-size: auto none; }
+.v5-raid[data-battle-up] > :is(.rr-party, .rr-status) { content-visibility: hidden; }
+.v5-raid[data-battle-up] > .rr-ticker { visibility: hidden; } /* the strip is a button now: skipped whole, never a nameless button */
+
+/* Large text: the strip and the block may wrap; nothing is clipped */
+:root[data-big-text] .rr-party-name { flex-wrap: wrap; }
+:root[data-big-text] .rr-party-name b { white-space: normal; }
+:root[data-big-text] .w7-strip.rr-ticker > span { -webkit-line-clamp: unset; line-clamp: none; display: block; }
+
+/* the whole board is a look at the layout: the boss-room plates step aside (their buildings still stand; the plates
+   come back with the party view), the reach rings and markers quieten, and the step coins shrink to fit the small stops */
+.bs-viewport[data-overview] .bs-room { visibility: hidden; }
+.bs-viewport[data-overview] .bs-tap { box-shadow: none; animation: none; }
+.bs-viewport[data-overview] .bs-tap > .v8b-tag { opacity: 0; }
+.bs-viewport[data-overview] .bs-tap > .bs-step { min-width: 22px; height: 22px; padding: 0 5px; top: -12px; font: 900 var(--t-caption)/22px var(--f-body); }

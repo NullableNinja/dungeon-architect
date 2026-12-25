@@ -1,7 +1,8 @@
 // v1.0 UX pass 2 (readiness #15, Priya's rule 5 "the game tells you when it's a good time to stop"): a gentle "good place
 // to stop" on the statement after a dungeon clear (its supervisor takes over) or once a shift has run 20 minutes. No guilt,
-// no timer, nothing lost: Clock out ends the shift (the shift report waits for next time) and Keep playing just hides it.
-// Under Auto-continue it never pauses anything by itself; it adds a Clock out button beside the countdown's Stop.
+// no timer, nothing lost; Keep playing just hides it. Under Auto-continue it never pauses anything by itself.
+// Package C decision 7 (docs/43): Clock out is retired; the cue is a note now (a shift ends after 2 minutes away and the
+// welcome-back sheet carries its report). `onClockOut` stays in the props so the statement's call is unchanged.
 import { useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
@@ -31,16 +32,14 @@ export function stopReason(c: CompanyState, o: RaidOutcome, shiftStart: number |
 export function resetStopCues(): void { offered.clear(); }
 
 /** The card (playing by hand) or the line beside the countdown (Auto-continue: `compact`). */
-export function StopCue({ reason, onClockOut, compact = false, supervisors = false }: { reason: string; onClockOut: () => void; compact?: boolean; /** a supervisor earns while away */ supervisors?: boolean }) {
+export function StopCue({ reason, compact = false, supervisors = false }: { reason: string; /** retired with Clock out; ignored */ onClockOut?: () => void; compact?: boolean; /** a supervisor earns while away */ supervisors?: boolean }) {
   const [hidden, setHidden] = useState(false);
   if (hidden) return null;
-  if (compact) return <p className="ux2-stop ux2-stop-compact" data-stop-cue="auto"><b>Ready to clock out?</b> {reason}
-    <button type="button" className="v4-secondary" data-clock-out onClick={onClockOut}>Clock out</button></p>;
+  if (compact) return <p className="ux2-stop ux2-stop-compact" data-stop-cue="auto"><b>Good place to stop.</b> {reason}</p>;
   return <section className="ux2-stop" data-stop-cue="hand" aria-label="A good place to stop">
-    <p><b>Ready to clock out?</b> {reason} {supervisors ? 'Supervisors earn some gold while you’re away. Your progress stays filed.' : 'Your progress stays filed while you’re away.'}</p>
+    <p><b>A good place to stop.</b> {reason} {supervisors ? 'Supervisors earn some gold while you’re away. Your progress stays filed.' : 'Your progress stays filed while you’re away.'}</p>
     <div className="ux2-stop-actions">
       <button type="button" className="v4-secondary" onClick={() => setHidden(true)}>Keep playing</button>
-      <button type="button" className="v4-primary" data-clock-out onClick={onClockOut}>Clock out</button>
     </div>
   </section>;
 }

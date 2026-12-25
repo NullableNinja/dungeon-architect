@@ -2,22 +2,11 @@
 
 /* ---------- raid layout ---------- */
 .v5-raid { position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; height: 100%; min-height: calc(100dvh - 150px); }
-.v5-party { display: grid; gap: 6px; padding: 8px 10px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 #a8875e; }
-.v5-party-name { display: grid; line-height: 1.15; }
-.v5-party-name b { color: var(--plum); font-size: .95rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } /* QA 61 #5: a long party name wraps to two lines, then ends in an ellipsis */
-.v5-party-name small { color: var(--muted); font-size: .75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.v5-party-heroes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(46px, 80px); justify-content: end; gap: 6px; } /* QA 61 #5: a portrait's column never shrinks under it */
 .v5-hero-chip { display: grid; justify-items: center; gap: 2px; min-width: 0; transition: filter .4s, opacity .4s; }
 .v5-hero-chip.down { filter: grayscale(1); opacity: .5; }
 .v5-hero-portrait { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff6e6, #e5c99c); box-shadow: inset 0 0 0 2px var(--line); }
 .v5-hero-portrait .v5-char { transform: scale(1.35) translateY(8%); }
-.v5-hero-name { max-width: 100%; font-size: .75rem; font-weight: 800; color: var(--plum); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v5-hero-chip .v4-hpbar { width: 90%; }
-.v5-hero-status { display: flex; gap: 1px; min-height: 14px; }
-.v5-hero-status img, .v5-hero-status span { width: 14px; height: 14px; }
-.v5-party-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .75rem; font-weight: 800; color: var(--plum); }
-.v5-party-meta span { display: inline-flex; align-items: center; gap: 3px; }
-.v5-party-meta img { width: 18px; height: 18px; }
 .v5-skill-chip { padding: 1px 6px 1px 2px; border-radius: 999px; background: #362833; color: #ffe8b8; }
 .v5-skill-chip .v5-icon-effect { width: 18px; height: 18px; }
 
@@ -272,9 +261,6 @@
 .v5-welcome ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink); font-size: .8rem; }
 .v5-pick-head { margin: 4px 2px 0; color: var(--plum); font-size: .82rem; display: flex; justify-content: space-between; gap: 8px; }
 .v5-pick-head small { color: var(--muted); font-weight: 600; }
-.v5-worn { opacity: .92; background: repeating-linear-gradient(135deg, #fffaf0 0 10px, #f3e6cf 10px 20px) !important; }
-.v5-worn-by { display: grid; justify-items: center; gap: 2px; margin-left: auto; }
-.v5-worn-by small { font-size: .75rem; font-weight: 800; color: var(--burgundy); white-space: nowrap; }
 .v5-portrait.tiny { width: 30px; height: 30px; border-radius: 8px; }
 
 /* ---------- grounded stage & souls ---------- */
@@ -313,8 +299,6 @@
 
 /* ---------- floor-plan board (top-down room, dotted corridors, round nodes) ---------- */
 .v5-board-wrap { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
-.v5-here { margin: 0 0 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 6px 10px; border-radius: 12px; background: #fff3dc; color: var(--plum); font-size: .75rem; box-shadow: inset 0 0 0 2px var(--line); }
-.v5-here b { text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; color: var(--burgundy); margin-right: 4px; }
 .v5-plan { overflow: hidden; border-radius: 12px; }
 .v5-plan-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) brightness(.8); }
 .v5-plan-fallback { background: repeating-linear-gradient(0deg, #6b5245 0 38px, #5d473c 38px 40px), #6b5245; }
@@ -361,11 +345,6 @@
 .v5-fork-bar > small { grid-column: 1 / -1; font-weight: 800; color: var(--plum); }
 .v5-fork-bar button { display: grid; min-height: 48px; font-size: .82rem; }
 .v5-fork-bar button small { font-weight: 600; color: var(--muted); }
-.v5-autopilot { display: grid; grid-template-columns: auto repeat(4, 1fr); align-items: center; gap: 4px; }
-.v5-autopilot > small { color: #ffe8b8; font-weight: 900; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin-right: 2px; }
-.v5-autopilot button { min-height: 44px; /* QA 61 #4: a full touch target */ border: 0; border-radius: 10px; background: #2a1f31; color: #e8d3b5; font-size: .75rem; font-weight: 800; box-shadow: inset 0 0 0 1px #7d5f6c; }
-.v5-autopilot button[aria-pressed="true"] { background: linear-gradient(#ffd36e, #e09a35); color: var(--plum); box-shadow: 0 2px 0 #8a5a1c; }
-.v5-autopilot p { grid-column: 1 / -1; margin: 0; color: #cdb7a0; font-size: .75rem; }
 .v5-raid-controls { grid-template-columns: auto 1fr auto; }
 .v5-autonext { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--plum); font-weight: 800; }
 .v5-raid { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }

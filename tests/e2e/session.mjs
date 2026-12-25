@@ -134,7 +134,7 @@ export async function checkScreen({ page, errors }, info, name) {
     // current v0.7 minion-room address until the authored room names are wired.
     let visibleText = document.body.innerText;
     const numberedPosts = [];
-    for (const control of document.querySelectorAll('.v61-filters [role="radio"], .v61-duty')) {
+    for (const control of document.querySelectorAll('.v61-filters [role="radio"], .v61-duty, [data-crew-filter] b, .cr-group h3')) {
       const copy = control.innerText.trim();
       if (/^break room \d+$/i.test(copy)) visibleText = visibleText.replace(copy, 'Break room');
       if (/^.+ · minion room \d+$/i.test(copy)) {

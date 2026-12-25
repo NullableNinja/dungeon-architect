@@ -101,19 +101,20 @@ export const LINES_SOURCE = { source: LOADED.source, problems: LOADED.problems }
 export function partyQuotes(c: Pick<CompanyState, 'seed' | 'counters'>, info: PartyInfo, lead?: ClassId): PartyInfo {
   if (info.story !== null) return info;
   const seed = c.seed, k = c.counters;
-  // R-089 (doc 55): the lead hero's class lines join each pool, ahead of the generic lines; one rotation over both, so a
-  // class's voice comes up often without ever repeating before the whole pool has been heard.
+  // R-089 (doc 55): every other occasion speaks in the lead hero's class voice, from that class's own rotation (indexed
+  // by half the counter); the rest keep the generic pool on its own unchanged rotation. Two separate rotations of
+  // distinct lines, so a session never repeats a line from either until that rotation has gone round.
   const voice = lead ? CONTENT.adventurers.classes.find(x => x.id === lead)?.dialogue : undefined;
-  const pool = (cls: readonly string[] | undefined, generic: readonly string[]) => (cls?.length ? [...cls, ...generic] : generic);
-  const tag = lead && voice ? `:${lead}` : '';
+  const pick = (cls: readonly string[] | undefined, generic: readonly string[], key: string, n: number) =>
+    (cls?.length && n % 2 === 1 ? rotationPick(cls, `${seed}:${key}:${lead}`, Math.floor(n / 2)) : rotationPick(generic, `${seed}:${key}`, n));
   // a generated party's intro is its goal line; a class voice opens instead (a champion and a cast keep their own)
-  const intro = voice?.intro?.length && !info.champion && info.intro === info.goal ? rotationPick(voice.intro, `${seed}:intro${tag}`, k.raids) ?? info.intro : info.intro;
+  const intro = voice?.intro?.length && !info.champion && info.intro === info.goal ? rotationPick(voice.intro, `${seed}:intro:${lead}`, k.raids) ?? info.intro : info.intro;
   return {
     ...info,
     intro,
-    midLine: info.midLine === GENERIC_LINES.midTaunt ? rotationPick(pool(voice?.midLine, LINES.midTaunt), `${seed}:mid-taunt${tag}`, k.raids) ?? info.midLine : info.midLine,
-    heroesWin: info.heroesWin === GENERIC_LINES.lossQuote ? rotationPick(pool(voice?.heroesWin, LINES.lossQuote), `${seed}:loss-quote${tag}`, k.raidsLost) ?? info.heroesWin : info.heroesWin,
-    heroesLose: info.heroesLose === GENERIC_LINES.winQuote ? rotationPick(pool(voice?.heroesLose, LINES.winQuote), `${seed}:win-quote${tag}`, k.raidsWon) ?? info.heroesLose : info.heroesLose,
+    midLine: info.midLine === GENERIC_LINES.midTaunt ? pick(voice?.midLine, LINES.midTaunt, 'mid-taunt', k.raids) ?? info.midLine : info.midLine,
+    heroesWin: info.heroesWin === GENERIC_LINES.lossQuote ? pick(voice?.heroesWin, LINES.lossQuote, 'loss-quote', k.raidsLost) ?? info.heroesWin : info.heroesWin,
+    heroesLose: info.heroesLose === GENERIC_LINES.winQuote ? pick(voice?.heroesLose, LINES.winQuote, 'win-quote', k.raidsWon) ?? info.heroesLose : info.heroesLose,
   };
 }
 /** Fill a trap-hit line's `{trap}`; other placeholders are left alone (the validator refuses them). */

@@ -6,7 +6,7 @@ import { dungeonName } from '../engine/data05';
 import { dungeonOf, layoutOf, type BoardTile, type DungeonState } from '../engine/dungeon';
 import { abbreviate } from '../engine/format';
 import {
-  COMPONENTS, FRANCHISE, capReached, tileCode, componentOf, componentPrice, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
+  COMPONENTS, FRANCHISE, capReached, tileCode, componentOf, componentPrice, dungeonPermits, fitOutAllowed, isStandard, neighbours, permitAllowance, permitsLeft, permitsSpent, refundOf, synergiesOf,
   validateLayout, SYNERGIES, FIRE_CODE_TEXT, SYNERGY_TUNING, synergyIncomePct, type Component, type ComponentId, type Synergy, // v0.10 R-025
 } from '../engine/franchise';
 import {
@@ -478,7 +478,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
 
 /** The permit meter for a (draft) dungeon, with gold, synergies and the check: the editor's one status line. */
 function Allowance({ d, gold, synergies, problems, onMore }: { d: DungeonState; gold: number; synergies: number; problems: number; onMore: () => void }) {
-  const allowance = permitAllowance(d.n), spent = permitsSpent(d), left = permitsLeft(d);
+  const allowance = dungeonPermits(d) /* Package A 05: review perks */, spent = permitsSpent(d), left = permitsLeft(d);
   return <section className="v8-allowance dl-status" aria-label="Customisation allowance">
     <div className="dl-permits">
       <p><b><PermitEmblem />{left} of {allowance} permits left</b></p>

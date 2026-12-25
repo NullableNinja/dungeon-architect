@@ -13,6 +13,7 @@ import { FIRST_SESSION, firstRaidPending, interimMult, interimWaiting, isInterim
 import { activeDivision, difficultyOf } from './divisions';
 import { bestCleared } from './milestones'; // v1.0 readiness #9
 import { FIRE_CODE_TEXT, synergyIncomeMult, trapBreaksFireCode, type FranchiseRecord } from './franchise'; // v0.8 franchise
+import { perkDesks, perkPayMult } from './stars'; // Package A 05: review perks (seam)
 
 /** One tile of a dungeon board. Rooms and traps have levels that persist between raids. */
 export interface BoardTile { kind: TileId; trap?: TrapId; level: number;
@@ -209,7 +210,7 @@ export type SlotsFor = number | Pick<CompanyState, 'rank' | 'talents'>;
 export function capacity(d: DungeonState, post: Post, who: SlotsFor): number {
   const rank = typeof who === 'number' ? who : who.rank;
   const extra = typeof who === 'number' ? { roomSlots: 0, bossSlots: 0 } : talentBonus(who);
-  if (post.kind === 'boss') return bossSlots(post.gate, rank) + extra.bossSlots;
+  if (post.kind === 'boss') return bossSlots(post.gate, rank) + extra.bossSlots + perkDesks(d, post.gate); // Package A 05: +1 desk in the Heart
   const tile = d.tiles[post.tile];
   if (!tile || tile.kind !== 'minion_room') fail('That tile is not a minion room.');
   return roomSlots(tile!.level) + extra.roomSlots;
@@ -438,11 +439,12 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
+  const perk = perkPayMult(d); // Package A 05: +10% supervisor pay here (a review perk)
   const branches = EMPIRE_RULES.branches; // Package C batch 1: branch takings (no staff or tile terms); souls and gear at today's rates
   const rate = branches ? branchTakings(d.n, level, (d.manager as { grade?: number }).grade ?? 0) : incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level);
-  const [gold, goldDust] = split(carried.gold, rate * t.supervisorMult * synergyIncomeMult(d) * pay * share); // v0.8 franchise: +2% per synergy; v0.10 R-082
+  const [gold, goldDust] = split(carried.gold, rate * t.supervisorMult * synergyIncomeMult(d) * pay * share * perk); // v0.8 franchise: +2% per synergy; v0.10 R-082
   const soulLevel = branches ? legacyLevel(level) : level;
-  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, soulLevel) * pay * share);
+  const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, soulLevel) * pay * share * perk);
   const [xp, xpDust] = split(carried.xp, interim ? 0 : managerXpPerHour(d.n) * t.xpMult * pay);
   return {
     hours, gold, souls, xp, dust: { gold: goldDust, souls: soulDust, xp: xpDust },
