@@ -309,12 +309,18 @@ export function WindedIcon({ className = '', style }: { className?: string; styl
 /**
  * Keyframes shared by every FxSprite. Rendered as a React 19 hoistable <style> (href + precedence), so React
  * inserts it into <head> once however many effects are on screen.
- * Frame stepping: an N-frame strip at background-size N*100% shows frame i at background-position-x i/(N-1)*100%;
- * `steps(N, jump-none)` emits exactly those N positions (0, 1/(N-1) … 1), each held for 1/N of the duration.
+ * Frame stepping (v1.0 QA V1-04, C10: by transform, so the compositor plays it; a stepped background-position repainted
+ * the effect and re-ran style, paint and layerize for the whole page every frame of every hit): the N-frame strip is an
+ * inner layer N boxes wide (background-size 100%) in a box that clips it; frame i sits at translateX(-i/N * 100%) of the
+ * strip, and `steps(N, jump-none)` from 0 to -(N-1)/N emits exactly those N positions, each held for 1/N of the duration.
  */
-const FX_CSS = `@keyframes v5fx-frames{from{background-position-x:0%}to{background-position-x:100%}}
+const FX_STEPS = [2, 3, 4, 5, 6, 8];
+const FX_CSS = `@keyframes v5fx-frames{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+${FX_STEPS.map(n => `@keyframes v5fx-frames-${n}{from{transform:translateX(0)}to{transform:translateX(${-Math.round(((n - 1) / n) * 1e4) / 100}%)}}`).join('\n')}
 @keyframes v5fx-fade{0%,75%{opacity:1}100%{opacity:0}}
 .v5-fx{position:relative;pointer-events:none;background-repeat:no-repeat}
+.v5-fx[data-frames]{overflow:hidden}
+.v5-fx-strip{position:absolute;top:0;left:0;height:100%;background-repeat:no-repeat;background-size:100% 100%}
 .v5-fx-layer{position:absolute;inset:0;background-repeat:no-repeat;background-size:200% 100%}
 .v5-fx-body{background-position:0% 0%}
 .v5-fx-trail{background-position:100% 0%;transform:translateX(var(--fx-trail-offset,-45%))}`;
@@ -349,14 +355,15 @@ export function FxSprite({ id, className = '', style, play, durationMs, flip = f
   const n = Math.max(1, meta.frames);
   const mode: FxPlay = play ?? (meta.loop ? 'loop' : 'once');
   const ms = Math.max(16, Math.round(durationMs ?? (n * 1000) / (meta.fps || 12)));
-  const frames = n > 1 ? `v5fx-frames ${ms}ms steps(${n}, jump-none) 0ms ${mode === 'loop' ? 'infinite' : '1 both'}` : '';
   const fade = mode === 'once' ? `v5fx-fade ${ms}ms linear 0ms 1 both` : '';
-  return <div className={`v5-fx v5-fx-${meta.kind} ${className}`} data-fx={id} data-play={mode} aria-hidden="true"
-    style={{
-      backgroundImage: `url("${url}")`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: '0% 0%',
-      animation: [frames, fade].filter(Boolean).join(', ') || undefined, ...box,
-    }}>
+  if (n <= 1) return <div className={`v5-fx v5-fx-${meta.kind} ${className}`} data-fx={id} data-play={mode} aria-hidden="true"
+    style={{ backgroundImage: `url("${url}")`, backgroundSize: '100% 100%', backgroundPosition: '0% 0%', animation: fade || undefined, ...box }}>{sheet}</div>;
+  const name = FX_STEPS.includes(n) ? `v5fx-frames-${n}` : 'v5fx-frames';
+  const frames = `${name} ${ms}ms steps(${n}, jump-none) 0ms ${mode === 'loop' ? 'infinite' : '1 both'}`;
+  return <div className={`v5-fx v5-fx-${meta.kind} ${className}`} data-fx={id} data-play={mode} data-frames={n} aria-hidden="true"
+    style={{ animation: fade || undefined, ...box }}>
     {sheet}
+    <div className="v5-fx-strip" style={{ backgroundImage: `url("${url}")`, width: `${n * 100}%`, animation: frames, ...(style?.animationDelay !== undefined ? { animationDelay: style.animationDelay } : {}) }} />
   </div>;
 }
 
