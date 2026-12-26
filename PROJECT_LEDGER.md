@@ -10156,3 +10156,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - CompetitorRoom: a status card per stage and one red primary ("Start a Site Visit", "Continue · Day N", "File the report") that opens the lazy Site Visit screen.
 - competitorStatus is a light module, so engine/siteVisit stays in the visit chunk.
 - Gates are in -033. [Work log](worklogs/claude/20261226-claude-v1-s5-031.md).
+
+<!-- change: 20261226-claude-v1-s5-032 -->
+### 20261226-claude-v1-s5-032 — S5: Competitor Analysis room, part 2: NavTarget `{ room: 'competitor' }` (lead-owned rooms.ts and V04App, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Room 'competitor' under HQ. The HQ directory row and the A to Z entry target it. V04App renders it.
+- The Company music plays in the room. The title is sized to fit whole at 360.
+- v1-site-visit-ui expects the new target. Gates are in -033. [Work log](worklogs/claude/20261226-claude-v1-s5-032.md).

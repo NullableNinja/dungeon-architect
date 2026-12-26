@@ -119,3 +119,4 @@
 /* Competitor Analysis (S5, Tommy 2026-12-26): its own room, on Branch Offices' summary card */
 .ca-title { grid-column: 1 / -1; color: var(--ds-on-dark); font: 400 var(--t-h2)/1.15 var(--f-brush); }
 .ca-bar, .ca-line { grid-column: 1 / -1; }
+.ds-app .ds-titlebar[data-room="competitor"] h1 { font-size: var(--t-v2-help); } /* the longest room name: whole at 360, not "Competitor A…" */
