@@ -10067,3 +10067,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-027 — demo: merge v0.33.0 and the UI-kit validator fix from claude/v1-build
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ 7ddb2114 (v0.33.0) and d1466247 (validate.py) so the build branch fast-forwards to the demo again. Skipped: none.
 - Evidence: tsc 0; vitest 3691 passed, 0 failed (on 4c930a97); preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-027.md).
+
+<!-- change: 20261226-claude-h1-018 -->
+### 20261226-claude-h1-018 — after a loss, What-next leads with the statement's fix, also once the report is filed (DEMO-2)
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Lead's ruling on DEMO-2's report (20 h save → Defend → lose → Back to the dungeon → Menu: "Fix this first." over "Seat a Director in the Chair").
+  - `engine/lostDungeon.ts` (new, light): the report's dungeon, or the frontier while `lossStreak` counts once the report is filed. `advice.lossFix(c)`: Get Stronger's top non-replay row.
+  - The statement's "biggest fix", `nextSteps`' first row, whatNext's `oddsFixLeads` and HelpMenu's strengthNote all read these; ux2 `batchStep` no longer rebatches that `advice:train` row into a training round.
+  - S6's whatNext.ts and HelpMenu.tsx: one line each (told S6).
+- Evidence: the new 20 h test failed on the old code (report up: "Train 2 levels: all five to Lv 60"; filed: the Chair); tsc 0; full vitest 3695 passed; LONG_GUARDS 62 passed; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-h1-018.md).

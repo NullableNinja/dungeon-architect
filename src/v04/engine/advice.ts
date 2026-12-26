@@ -27,6 +27,7 @@ import { isEarned } from './unlocks';
 import { scratchRaid } from './forecast';
 import { THREAT_CUTS } from './threat';
 import { seat } from './staffing';
+import { lostDungeon } from './lostDungeon';
 import { planBestTeam } from './boardStaff';
 
 export type AdviceKind = 'staff' | 'temps' | 'equip' | 'merger' | 'train' | 'promote' | 'talent' | 'upgrade' | 'hire' | 'replay';
@@ -58,6 +59,14 @@ export function crewPower(c: CompanyState, n: number): number {
     const units = [...buildCrew(c, atPost(d, post), [], {}, mult), ...buildTemps(c, n, postKey(post), at, tempsAt(d, post, c), [], {}, mult)];
     return sum + units.reduce((s, u) => s + unitPower(u.stats), 0);
   }, 0);
+}
+
+// ---------- H1 (20261226-claude-h1-018, the lead's ruling): one loss fix for every screen ----------
+export { lostDungeon } from './lostDungeon';
+/** The best fix after a loss: Get Stronger's top row that is not "raid an easier dungeon". The statement's "biggest fix" and What-next's first row. */
+export function lossFix(c: CompanyState, n = lostDungeon(c)): Advice | null {
+  if (n === null || c.raid) return null;
+  try { return getStronger(c, n, 1).find(a => a.kind !== 'replay') ?? null; } catch { return null; }
 }
 
 // ---------- H1 (20261226-claude-h1-009, the lead's ruling): the odds of the next raid ----------
