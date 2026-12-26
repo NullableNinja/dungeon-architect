@@ -6248,3 +6248,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-006 — merge K1's kit (`claude/v1-k1` e642914) into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Merged so the Town can adopt the kit.
 - Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-006.md).
+
+<!-- change: 20261226-claude-v1-town-007 -->
+### 20261226-claude-v1-town-007 — Town on K1's kit; walkthrough hook; closer to Tommy's street mock
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- The head, card, buttons and arrows use the kit: `.k-head--street` at h2, `.k-place`, `KitButton` and `.k-arrow`. The town fallbacks are removed.
+- `data-intro="town-tavern"` is on the Tavern's Go in.
+- The facade is larger and the middle place's windows are warmer. The S skyline strips are drawn when present.
+- Gates: tsc 0; vitest 2,598 passed; full phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-town-007.md).
