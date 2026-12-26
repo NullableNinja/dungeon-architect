@@ -20,18 +20,18 @@ const Room = lazy(() => import('./Bestiary').then(m => ({ default: m.Bestiary })
  * E4 (docs/75 §1): the Bestiary's entry, for HQ (the owner of HQ mounts it). Renders nothing while the `bestiary`
  * switch is off or the company has no slice yet. The badge counts pages ready to claim.
  */
-export function BestiaryButton({ company, act, defaultOpen = false, page, onClosed }: { company: CompanyState; act: Act; defaultOpen?: boolean; page?: BestiaryPageId; onClosed?: () => void }) {
+export function BestiaryButton({ company, act, defaultOpen = false, page, entry, onClosed, label }: { company: CompanyState; act: Act; defaultOpen?: boolean; page?: BestiaryPageId; /** Deep link: open this entry's file (the Crew "File" link, the Boardroom biography). */ entry?: string; onClosed?: () => void; /** The entry's line (Case Files' old place says where it went). */ label?: string }) {
   const [open, setOpen] = useState(defaultOpen);
   if (!bestiaryReplacesCaseFiles(company)) return null;
   const ready = claimableBestiaryPages(company).length;
   return <>
     <button type="button" className="b-entry-btn" data-spot="bestiary" aria-haspopup="dialog" onClick={() => setOpen(true)}>
       <b>Bestiary</b>
-      <small>Everyone who works here, and everyone who broke in</small>
+      <small>{label ?? 'Everyone who works here, and everyone who broke in'}</small>
       {ready > 0 && <span className="b-new">{ready}</span>}
     </button>
     <Drawer open={open} onClose={() => { setOpen(false); onClosed?.(); }} title="Bestiary" wide>
-      {open && <Suspense fallback={<p className="b-sub">Opening the files…</p>}><Room company={company} act={act} initialPage={page} /></Suspense>}
+      {open && <Suspense fallback={<p className="b-sub">Opening the files…</p>}><Room company={company} act={act} initialPage={page} entry={entry} /></Suspense>}
     </Drawer>
   </>;
 }

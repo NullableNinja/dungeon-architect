@@ -32,8 +32,10 @@ describe('Bestiary room', () => {
     expect(all.textContent).toContain('+85 gems');
     const gems = company.gems;
     click(all);
-    expect(host.querySelector('[data-ceremony]')).not.toBeNull();
-    click(button(/^Claim · \+85 gems/));
+    const cer = document.querySelector('.bd-ceremony')!;
+    expect(cer).not.toBeNull();
+    expect(cer.querySelector('[aria-label="85 gems"]')).not.toBeNull();
+    click([...cer.querySelectorAll('button')].find(b => b.textContent === 'Claim all'));
     expect(company.gems).toBe(gems + 85);
     expect(claimableBestiaryPages(company)).toEqual([]);
   });
@@ -46,10 +48,9 @@ describe('Bestiary room', () => {
     const tiles = host.querySelectorAll('.b-grid [data-entry^="monster:"]');
     expect(tiles).toHaveLength(8);
     click(host.querySelector('[data-entry="monster:kobold_trap_technician"]'));
-    const file = document.querySelector('.b-file[data-entry="monster:kobold_trap_technician"]')!;
+    const file = document.querySelector('.bd-file[data-entry="monster:kobold_trap_technician"]')!;
     expect(file.getAttribute('data-layer')).toBe('4');
     expect(file.textContent).toContain('Kobold Trap Technician');
-    expect(file.querySelector('.b-reveal')).not.toBeNull(); // the secret is unstamped
   });
   it('a silhouette says what opens it', () => {
     company = golden('1h');
@@ -64,7 +65,7 @@ describe('Bestiary room', () => {
     click(host.querySelector('[aria-label^="Visitors"]'));
     click([...host.querySelectorAll('[role="tab"]')].find(t => t.textContent?.startsWith('Knights')));
     click(host.querySelector('[data-entry="class:knight"]'));
-    const file = document.querySelector('.b-file[data-entry="class:knight"]')!;
+    const file = document.querySelector('.bd-file[data-entry="heroClass:knight"], .bd-file[data-entry="class:knight"]')!;
     expect(file.textContent).toContain('HR complaints');
     expect(file.textContent).toContain('Wanted for');
   });
@@ -87,5 +88,39 @@ describe('Case Files in the Visitors wing', () => {
     expect(shred.textContent).toContain('Duplicate mugshots');
     const before = company.gems, gems = Math.floor(Number(shred.getAttribute('data-shred')) / 5);
     if (gems > 0) { click(shred.querySelector('button')); expect(company.gems).toBe(before + gems); }
+  });
+});
+
+describe('BestiaryRoom (the preview hub mount)', () => {
+  it('renders with Back, and a single page claim opens E4b\'s ceremony', async () => {
+    const { BestiaryRoom } = await import('../../src/v04/ui/bestiary/Bestiary');
+    company = golden('1h');
+    let back = 0;
+    reactAct(() => root.render(<BestiaryRoom company={company} act={act} onBack={() => { back += 1; }} />));
+    click(button(/Back/));
+    expect(back).toBe(1);
+    const gems = company.gems;
+    click(button(/^Claim all/));
+    const claim = [...document.querySelectorAll('button')].find(b => /Claim/.test(b.textContent ?? '') && !/Claim all/.test(b.textContent ?? ''));
+    click(claim);
+    expect(company.gems).toBe(gems + 10);
+  });
+});
+
+describe('deep links and the Case Files retirement', () => {
+  it('entry opens a file at once', () => {
+    company = golden('20h');
+    reactAct(() => root.render(<Bestiary company={company} act={act} entry="lord:basement" />));
+    expect(document.querySelector('.bd-file[data-entry="lord:basement"]')).not.toBeNull();
+  });
+  it('Case Files\' button opens the Visitors wing while the Bestiary is on, and is the old binder while off', async () => {
+    const { CaseFilesButton } = await import('../../src/v04/ui/CaseFiles');
+    company = golden('20h');
+    reactAct(() => root.render(<CaseFilesButton company={company} act={act} />));
+    expect(host.querySelector('[data-spot="case-files"]')).not.toBeNull();
+    setFeature('bestiary', true);
+    reactAct(() => root.render(<CaseFilesButton company={{ ...company }} act={act} defaultOpen />));
+    expect(host.querySelector('[data-spot="case-files"]')).toBeNull();
+    expect(host.querySelector('[data-spot="bestiary"]')!.textContent).toContain('Visitors wing');
   });
 });

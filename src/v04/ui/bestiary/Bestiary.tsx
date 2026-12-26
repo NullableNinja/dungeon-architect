@@ -2,17 +2,18 @@ import { useMemo, useState, type CSSProperties, type ReactElement } from 'react'
 import type { CompanyState } from '../../engine/company';
 import B from '../../engine/bestiary/content.json';
 import {
-  bestiaryLayers, bestiaryPages, claimAllBestiary, claimBestiaryPage, crewOfPage, markBestiaryViewed, syncBestiary, typeStats,
+  bestiaryLayers, bestiaryPages, isEntryId, claimAllBestiary, claimBestiaryPage, crewOfPage, markBestiaryViewed, syncBestiary, typeStats,
   type BestiaryPageProgress, type EntryId, type Layer,
 } from '../../engine/bestiary/bestiary';
 import { BESTIARY_PAGES, OLD_THEMES, TOWER_THEMES, gradeOfPage, pageDef, type BestiaryPageId, type BestiaryWing, type CrewPageId, type GradePageId } from '../../engine/bestiary/pages';
-import { fieldNotesOpen, nextStep } from '../../engine/bestiary/next';
+import { nextStep, type NextStep } from '../../engine/bestiary/next';
 import { SHRED_COPIES, copies, duplicates, pageProgress as albumProgress, shredDuplicates, shredValue, specialCards } from '../../engine/album';
 import { RivalryFile } from '../special/Special'; // v1.0 docs/50: the Nemesis's file, kept from Case Files
 import { APPEARANCES } from '../../engine/appearances';
 import { CHAMPION_IDS, MONSTER_IDS, MONSTER_RARITIES, type ChampionId, type ClassId, type MonsterId, type ThemeId } from '../../engine/types';
 import { v05File } from '../artFiles';
-import { Drawer } from '../paper';
+import { EntryFile } from './dossier/EntryFile'; // E4b: every entry's file (dossier, poster, biography, report)
+import { PageComplete } from './dossier/PageComplete'; // E4b: one page's ceremony
 import type { Act } from '../act';
 import './bestiary.css';
 
@@ -25,7 +26,6 @@ type Content = typeof B;
 type MonsterC = Content['monsters'][number];
 const LAYER_NAMES = ['Classified', 'Silhouette', 'Basics', 'Full dossier', 'Secret'] as const;
 const GRADE_T: Record<string, string> = Object.fromEntries(B.grades.map(g => [g.id, g.title]));
-const fmt = (n: number) => (n >= 1e6 ? n.toExponential(2).replace('e+', 'e') : Math.round(n).toLocaleString('en-GB'));
 /** Art for a content path `v05/<group>/<id>.webp`: its bundled URL, and whether it is a two-frame strip (idle, action). */
 export interface Art { url: string; strip: boolean }
 const STRIPS = new Set(['monsters', 'characters']);
@@ -43,7 +43,6 @@ const stripArt = (group: 'characters' | 'monsters', id: string): Art | undefined
 export const BESTIARY_ART = ['frame_common', 'frame_uncommon', 'frame_rare', 'frame_epic', 'frame_legendary', 'frame_mythic',
   'wing_crew', 'wing_grades', 'wing_visitors', 'wing_board', 'wing_sites', 'poster_paper', 'folder_classified', 'bio_frame'] as const;
 const bArt = (id: (typeof BESTIARY_ART)[number]) => v05File('bestiary', id);
-const frameStyle = (grade: string): CSSProperties => { const f = bArt(`frame_${grade}` as (typeof BESTIARY_ART)[number]); return { ...rc(grade), ...(f ? { backgroundImage: `url("${f}")`, backgroundSize: '100% 100%' } : {}) }; };
 const monsterC = (id: MonsterId) => B.monsters.find(m => m.id === id)! as MonsterC;
 const rc = (grade: string): CSSProperties => ({ ['--rc' as string]: `var(--r-${grade})` });
 
@@ -66,11 +65,11 @@ const tabName = (id: BestiaryPageId) => SHORT_TAB[id] ?? pageDef(id).name;
 type View = { at: 'home' } | { at: 'wing'; wing: WingDef['id']; page: BestiaryPageId };
 
 /** The room. Mount it inside a sheet (BestiaryButton) or a section. */
-export function Bestiary({ company, act, initialPage }: { company: CompanyState; act: Act; initialPage?: BestiaryPageId }) {
+export function Bestiary({ company, act, initialPage, entry: initialEntry, onGo }: { company: CompanyState; act: Act; initialPage?: BestiaryPageId; /** Deep link: open this entry's file at once (`monster:goblin_grunt`, `lord:crypt`, a story card id…). */ entry?: string; /** Navigate to a next step's room (the mount point decides; absent = no button). */ onGo?: (where: NonNullable<NextStep['where']>) => void }) {
   const start: View = initialPage ? { at: 'wing', wing: wingOf(initialPage), page: initialPage } : { at: 'home' };
   const [view, setView] = useState<View>(start);
-  const [entry, setEntry] = useState<EntryId | null>(null);
-  const [ceremony, setCeremony] = useState<{ ids: BestiaryPageId[]; gems: number } | null>(null);
+  const [entry, setEntry] = useState<string | null>(initialEntry ?? null);
+  const [ceremony, setCeremony] = useState<BestiaryPageId[] | null>(null);
   const c = useMemo(() => syncBestiary(company), [company]);
   const pages = useMemo(() => bestiaryPages(c), [c]);
   const layers = useMemo(() => bestiaryLayers(c), [c]);
@@ -78,19 +77,10 @@ export function Bestiary({ company, act, initialPage }: { company: CompanyState;
   const ready = pages.filter(p => p.complete && !p.claimed);
   const readyGems = ready.reduce((t, p) => t + p.gems, 0);
   const prog = (id: BestiaryPageId) => pages.find(p => p.id === id)!;
-  const open = (id: EntryId) => { setEntry(id); if (fresh.has(id)) act(x => markBestiaryViewed(x, [id])); };
-  const claim = (ids: BestiaryPageId[]) => {
-    const gems = ids.reduce((t, id) => t + prog(id).gems, 0);
-    setCeremony({ ids, gems });
-  };
-  const confirm = () => {
-    const ids = ceremony!.ids;
-    act(x => (ids.length > 1 ? claimAllBestiary(syncBestiary(x)) : claimBestiaryPage(syncBestiary(x), ids[0]!)), 'coin');
-    setCeremony(null);
-  };
+  const open = (id: string) => { setEntry(id); if (isEntryId(id) && fresh.has(id)) act(x => markBestiaryViewed(x, [id])); };
+  const claim = (ids: BestiaryPageId[]) => setCeremony(ids);
 
   if (!c.bestiary) return <p className="b-sub">The Bestiary opens soon.</p>;
-  if (ceremony) return <Ceremony ids={ceremony.ids} gems={ceremony.gems} onClaim={confirm} onSkip={() => setCeremony(null)} />;
 
   const body = view.at === 'home'
     ? <Home pages={pages} onWing={w => setView({ at: 'wing', wing: w, page: firstPage(w, pages) })} />
@@ -106,9 +96,9 @@ export function Bestiary({ company, act, initialPage }: { company: CompanyState;
         ? <button type="button" className="b-primary" onClick={() => claim(ready.map(p => p.id))}>Claim all<small>{readyGems ? `+${readyGems} gems` : 'rewards waiting'}</small></button>
         : <span className="b-hint">{nextHint(c, prog('day-one'))}</span>}
     </div>
-    <Drawer open={entry !== null} onClose={() => setEntry(null)} title={entry ? entryTitle(c, entry, layers[entry]) : 'File'}>
-      {entry && <EntryFile c={c} id={entry} layer={layers[entry]} />}
-    </Drawer>
+    {entry && <EntryFile company={c} entryId={entry} open onClose={() => setEntry(null)} onOpen={id => setEntry(id)} next={goStep(c, entry, onGo)} />}
+    {ceremony && <PageComplete pageId={ceremony[0]!} pageIds={ceremony} open claimed={ceremony.every(id => prog(id).claimed)}
+      onClaim={() => act(x => (ceremony.length > 1 ? claimAllBestiary(syncBestiary(x)) : claimBestiaryPage(syncBestiary(x), ceremony[0]!)), 'coin')} onClose={() => setCeremony(null)} />}
   </div>;
 }
 
@@ -117,6 +107,13 @@ function nextHint(c: CompanyState, dayOne: BestiaryPageProgress): string {
   if (!dayOne.complete) return 'Clear Dungeon 1 and down a hero for Day One';
   const crew = (['crew-ground', 'crew-mezzanine', 'crew-middle'] as const).map(id => bestiaryPages(c).find(p => p.id === id)!).find(p => !p.complete);
   return crew ? `${pageDef(crew.id).name}: ${crew.need - crew.have} full dossiers to go` : 'Every page waits for you';
+}
+const GO_LABEL: Record<NonNullable<NextStep['where']>, string> = { tavern: 'Tavern', defend: 'Defend', hr: 'Crew', boardroom: 'Boardroom', contracts: 'Tavern' };
+/** The file's one primary (C2): the next step, when the mount point can navigate there. */
+function goStep(c: CompanyState, entry: string, onGo?: (where: NonNullable<NextStep['where']>) => void): { label: string; onGo: () => void } | null {
+  if (!onGo || !isEntryId(entry)) return null;
+  const s = nextStep(c, entry);
+  return s.where ? { label: `${s.text.split(' · ')[0]} · ${GO_LABEL[s.where]}`, onGo: () => onGo(s.where!) } : null;
 }
 function wingOf(page: BestiaryPageId): WingDef['id'] {
   const w = pageDef(page).wing;
@@ -159,7 +156,7 @@ function PageRow({ p, onClaim }: { p: BestiaryPageProgress; onClaim?: () => void
 
 interface WingProps {
   c: CompanyState; act: Act; wing: WingDef['id']; page: BestiaryPageId; prog: (id: BestiaryPageId) => BestiaryPageProgress; layers: Record<EntryId, Layer>; fresh: Set<EntryId>;
-  onPage: (p: BestiaryPageId) => void; onOpen: (id: EntryId) => void; onBack: () => void; onClaim: (id: BestiaryPageId) => void;
+  onPage: (p: BestiaryPageId) => void; onOpen: (id: string) => void; onBack: () => void; onClaim: (id: BestiaryPageId) => void;
 }
 function WingView({ c, act, wing, page, prog, layers, fresh, onPage, onOpen, onBack, onClaim }: WingProps) {
   const w = WINGS.find(x => x.id === wing)!, ids = pagesOf(wing), p = prog(page), def = pageDef(page);
@@ -201,7 +198,7 @@ function Tile({ id, name, meta, src, layer, sil, grade, isNew, onOpen, tag }: { 
   </button>;
 }
 
-function PageTiles({ c, page, layers, fresh, onOpen }: { c: CompanyState; page: BestiaryPageId; layers: Record<EntryId, Layer>; fresh: Set<EntryId>; onOpen: (id: EntryId) => void }) {
+function PageTiles({ c, page, layers, fresh, onOpen }: { c: CompanyState; page: BestiaryPageId; layers: Record<EntryId, Layer>; fresh: Set<EntryId>; onOpen: (id: string) => void }) {
   const def = pageDef(page);
   const tile = (id: EntryId, name: string, meta: string, src: Art | undefined, grade?: string) => {
     const L = layers[id];
@@ -220,7 +217,7 @@ function PageTiles({ c, page, layers, fresh, onOpen }: { c: CompanyState; page: 
     tiles = [tile(`class:${cls}`, `The ${cls[0]!.toUpperCase()}${cls.slice(1)}`, `${a.owned}/${a.total} mugshots`, artOf(h.portrait), 'common'),
       ...looks.map(look => { const have = copies(c, look) > 0; return <Tile key={look} id={look} name={have ? 'Filed' : 'Missing'} meta={have ? `${copies(c, look)} on file` : 'Down one to file'} src={stripArt('characters', look)} layer={have ? 2 : 0} />; })];
   } else if (page === 'visitors-special') {
-    tiles = specialCards().map(s => { const have = copies(c, s.id) > 0; return <Tile key={s.id} id={s.id} name={have ? s.name : 'Unfiled'} meta={s.note} src={stripArt('characters', s.look)} layer={have ? 2 : 0} />; });
+    tiles = specialCards().map(s => { const have = copies(c, s.id) > 0; return <Tile key={s.id} id={s.id} name={have ? s.name : 'Unfiled'} meta={s.note} src={stripArt('characters', s.look)} layer={have ? 2 : 0} onOpen={s.id.startsWith('story:') ? () => onOpen(s.id) : undefined} />; });
   } else if (page === 'visitors-repeat') {
     tiles = [...CHAMPION_IDS.map(id => { const ch = B.heroes.champions.find(x => x.id === id)!; return tile(`champion:${id}`, ch.name, ch.party, artOf(ch.portrait)); }),
       tile('nemesis', B.heroes.nemesis.alias, `Beaten ${c.nemesis?.beaten ?? 0}`, artOf(B.heroes.nemesis.portrait))];
@@ -240,145 +237,17 @@ const Pic = ({ src, sil }: { src?: Art; sil?: boolean }) => {
 };
 const Meter = ({ v, gold }: { v: number; gold?: boolean }) => <span className={`b-meter ${gold ? 'is-gold' : ''}`}><i style={{ ['--v' as string]: `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%` }} /></span>;
 
-function entryTitle(c: CompanyState, id: EntryId, L: Layer): string {
-  if (L < 2 && !id.startsWith('lord:') && !id.startsWith('site:')) return L === 1 ? 'Seen' : 'Classified';
-  const [kind, key] = id.split(':') as [string, string];
-  if (kind === 'monster') return monsterC(key as MonsterId).name;
-  if (kind === 'class') return 'Wanted';
-  if (kind === 'champion') return B.heroes.champions.find(x => x.id === key)!.name;
-  if (kind === 'lord') return L >= 1 ? B.lords.find(x => x.id === key)!.name : 'Classified';
-  if (kind === 'site') return L >= 1 ? B.sites.find(x => x.id === key)!.name : 'Classified';
-  void c; return B.heroes.nemesis.alias;
-}
 
-/** One entry's file, by kind. Layers below 2 show the closed folder and what opens it. */
-function EntryFile({ c, id, layer }: { c: CompanyState; id: EntryId; layer: Layer }) {
-  const next = nextStep(c, id, layer);
-  const track = <div className="b-track" aria-label={`Layer ${layer} of 4: ${LAYER_NAMES[layer]}`}>{LAYER_NAMES.slice(1).map((n, i) => <span key={n} className={layer >= i + 1 ? 'on' : ''}>{n}</span>)}</div>;
-  const locked = layer < 4 && <div className="b-locked" data-next={next.where ?? 'none'}><p><b>Next</b> · {next.text}</p>{next.progress && <Meter v={next.progress[0] / next.progress[1]} />}</div>;
-  const [kind, key] = id.includes(':') ? id.split(':') as [string, string] : [id, ''];
-  return <div className="b-file" data-entry={id} data-layer={layer}>
-    {kind === 'monster' && <MonsterFile c={c} type={key as MonsterId} layer={layer} />}
-    {kind === 'class' && <Poster c={c} cls={key as ClassId} layer={layer} />}
-    {kind === 'champion' && <ChampionPoster c={c} id={key as ChampionId} layer={layer} />}
-    {kind === 'nemesis' && <NemesisPoster c={c} layer={layer} />}
-    {kind === 'lord' && <LordBio c={c} theme={key as ThemeId} layer={layer} />}
-    {kind === 'site' && <SiteReport c={c} theme={key as ThemeId} layer={layer} />}
-    {track}
-    {locked}
-  </div>;
-}
-
-const posterPaper = (): CSSProperties | undefined => { const u = bArt('poster_paper'); return u ? { backgroundImage: `url("${u}")`, backgroundSize: 'cover', padding: '12px' } : undefined; };
-const Secret = ({ text, open, rule }: { text: string; open: boolean; rule: string }) => <div className="b-sec"><h4>Secret</h4>
-  {open ? <p className="b-reveal">{text}</p> : <><p><span className="b-redact" aria-label="Redacted">{'█'.repeat(Math.min(40, Math.ceil(text.length / 2)))}</span></p><p className="b-sub">{rule}</p></>}</div>;
-const List = ({ title, items }: { title: string; items: readonly string[] }) => <div className="b-sec"><h4>{title}</h4><ul>{items.map(x => <li key={x}>{x}</li>)}</ul></div>;
-const Complaints = ({ list }: { list: readonly { ref: string; filedBy: string; text: string }[] }) => <div className="b-sec"><h4>HR complaints · {list.length} on file</h4>
-  <div className="b-rows">{list.map(x => <div key={x.ref} className="b-form"><small><span>{x.ref}</span><span>Filed by {x.filedBy}</span></small><p>{x.text}</p></div>)}</div></div>;
-const Stat = ({ k, v }: { k: string; v: string | number }) => <div className="b-stat"><small>{k}</small><b>{v}</b></div>;
-
-/** The basic monster file (E4b's full dossier replaces this view). */
-function MonsterFile({ c, type, layer }: { c: CompanyState; type: MonsterId; layer: Layer }) {
-  const m = monsterC(type), st = typeStats(c, type), notes = fieldNotesOpen(c, type);
-  return <>
-    <div className="b-id">
-      <div className="b-polaroid" style={frameStyle(st.bestGrade)}><Pic src={layer >= 1 ? artOf(m.portrait) : undefined} sil={layer === 1} /></div>
-      <div><h3>{layer >= 2 ? m.name : layer === 1 ? 'Applicant' : 'Classified'}</h3><p>{layer >= 1 ? m.jobTitle : m.department}</p>{layer >= 2 && <p>{m.department} · {m.employeeNo}</p>}<p>{layer >= 2 ? m.basics : m.silhouetteHint}</p></div>
-    </div>
-    {layer >= 2 && <div className="b-stats">
-      <Stat k="In crew now" v={st.onStaff} /><Stat k="Best level" v={st.bestLevel || '-'} /><Stat k="Best grade" v={GRADE_T[st.bestGrade] ?? ''} />
-      <Stat k="Raids on duty" v={st.posted} /><Stat k="Heroes downed" v={st.downs} /><Stat k="Sick days" v={st.kos} />
-      <Stat k="Hired" v={st.hired} /><Stat k="Merged" v={st.merged} /><Stat k="Gold earned" v={fmt(st.gold)} />
-    </div>}
-    {layer >= 2 && <div className="b-sec"><h4>Field notes</h4><ol className="b-notes">{m.fieldNotes.map((n, i) => <li key={n.unlock} className={`b-note ${notes[i] ? '' : 'is-off'}`}><i>{i + 1}</i><span>{notes[i] ? n.text : (B.fieldNoteUnlocks[i]?.rule ?? 'Locked')}</span></li>)}</ol></div>}
-    {layer >= 3 && <>
-      <div className="b-sec"><h4>Backstory</h4><p>{m.backstory}</p></div>
-      <div className="b-quote"><p>"{m.review.quote}"</p><small>{m.review.by}</small></div>
-      <List title="Previous employers" items={m.previousEmployers} />
-      <List title="Likes" items={m.likes} /><List title="Dislikes" items={m.dislikes} /><List title="Known incidents" items={m.incidents} />
-    </>}
-    {layer >= 3 && <Secret text={m.funFact} open={layer >= 4} rule={monsterRuleFor(type)} />}
-  </>;
-}
-const monsterRuleFor = (type: MonsterId) => (B.monsters.find(m => m.id === type)!.tier === 'legendary' ? 'Opens when you sign one at mythic.' : 'Opens when one is merged above its starting grade.');
-
-function Poster({ c, cls, layer }: { c: CompanyState; cls: ClassId; layer: Layer }) {
-  const h = B.heroes.classes.find(x => x.id === cls)!, a = albumProgress(c, cls), name = `${cls[0]!.toUpperCase()}${cls.slice(1)}`;
-  return <>
-    <div className="b-poster-h" style={posterPaper()}><small>Wanted · for repeated visits</small><h3>The {name}</h3>{layer >= 2 && <p>"{h.alias}"</p>}</div>
-    <div className="b-id"><div className="b-polaroid"><Pic src={layer >= 1 ? artOf(h.portrait) : undefined} sil={layer === 1} /></div>
-      <div>{layer >= 2 ? <List title="Wanted for" items={h.wantedFor} /> : <p className="b-sub">A party with this class has to come through your door first.</p>}</div></div>
-    {layer >= 2 && <div className="b-stats"><Stat k="Downed by you" v={c.stats?.heroesDownedByClass?.[cls] ?? 0} /><Stat k="Mugshots" v={`${a.owned}/${a.total}`} /><Stat k="Page pays" v="30 gems" /></div>}
-    {layer >= 2 && <div className="b-sec"><h4>Last seen</h4><p>{h.lastSeen}</p></div>}
-    {layer >= 3 && <><div className="b-sec"><h4>Distinguishing marks</h4><p>{h.distinguishingMarks}</p></div><Complaints list={h.hrComplaints} /></>}
-    {layer >= 3 && <Secret text={h.secret} open={layer >= 4} rule={`Opens when every mugshot is filed (${a.owned} of ${a.total}).`} />}
-  </>;
-}
-function ChampionPoster({ c, id, layer }: { c: CompanyState; id: ChampionId; layer: Layer }) {
-  const h = B.heroes.champions.find(x => x.id === id)!, s = c.bestiary?.champions[id];
-  return <>
-    <div className="b-poster-h"><small>Wanted · champion</small><h3>{layer >= 2 ? h.name : 'Unknown champion'}</h3>{layer >= 2 && <p>"{h.alias}"</p>}</div>
-    <div className="b-id"><div className="b-polaroid"><Pic src={layer >= 1 ? artOf(h.portrait) : undefined} sil={layer === 1} /></div>
-      <div>{layer >= 2 ? <List title="Wanted for" items={h.wantedFor} /> : <p className="b-sub">Leads {h.party}.</p>}</div></div>
-    {layer >= 2 && <div className="b-stats"><Stat k="Beaten" v={s?.beaten ?? 0} /><Stat k="Clean win" v={s?.clean ? 'Yes' : 'Not yet'} /><Stat k="Party" v={h.party} /></div>}
-    {layer >= 3 && <Complaints list={h.hrComplaints} />}
-    {layer >= 3 && <Secret text={h.secret} open={layer >= 4} rule="Opens when you beat them with no monster knocked out." />}
-  </>;
-}
-function NemesisPoster({ c, layer }: { c: CompanyState; layer: Layer }) {
-  const h = B.heroes.nemesis, n = c.nemesis;
-  return <>
-    <div className="b-poster-h"><small>Wanted · personally</small><h3>{h.alias}</h3>{layer >= 1 && <p>{h.posterLine}</p>}</div>
-    {layer >= 1 && <div className="b-stats"><Stat k="Visits" v={n?.met ?? 0} /><Stat k="Beaten" v={n?.beaten ?? 0} /><Stat k="Got away" v={n?.escaped ?? 0} /></div>}
-    {layer >= 2 && <List title="Wanted for" items={h.wantedFor} />}
-    {layer >= 3 && <Complaints list={h.hrComplaints} />}
-    {layer >= 3 && <Secret text={h.secret} open={layer >= 4} rule="Opens when you beat them three different ways." />}
-  </>;
-}
-function LordBio({ c, theme, layer }: { c: CompanyState; theme: ThemeId; layer: Layer }) {
-  const l = B.lords.find(x => x.id === theme)!, d = (c.directors ?? []).find(x => x.id === theme), seated = c.bestiary?.lords[theme]?.seatedWins ?? 0;
-  return <>
-    <div className="b-id"><div className="b-polaroid" style={bArt('bio_frame') ? { backgroundImage: `url("${bArt('bio_frame')}")`, backgroundSize: '100% 100%' } : undefined}><Pic src={layer >= 1 ? artOf(`v05/directors/portrait_${theme}.webp`) : undefined} sil={layer < 3} /></div>
-      <div><h3>{layer >= 1 ? l.name : 'Classified'}</h3>{layer >= 1 && <p>{l.title}</p>}<p>Seat {l.seat} of 13{layer >= 2 ? ` · ${l.species}` : ''}</p></div></div>
-    {layer >= 2 && <div className="b-sec"><h4>Personality</h4><p>{l.personality}</p></div>}
-    {layer >= 3 && <>
-      <div className="b-stats"><Stat k="Director level" v={d ? `Lv ${d.level}` : '-'} /><Stat k="Tenure" v={d?.tenure ?? 0} /><Stat k="Repelled seated" v={seated} /></div>
-      <div className="b-quote"><p>"{l.quote}"</p><small>On joining the Board</small></div>
-      <div className="b-sec"><h4>Board biography</h4><p>{l.boardBio}</p></div>
-      <List title="Career" items={l.careerHistory} /><List title="Committees" items={l.committees} />
-      <div className="b-sec"><h4>In the boardroom</h4><p>{l.boardroomHabits}</p></div>
-      <Secret text={l.secret} open={layer >= 4} rule={`Opens after 10 raids repelled with them seated (${Math.min(seated, 10)} of 10).`} />
-    </>}
-  </>;
-}
-function SiteReport({ c, theme, layer }: { c: CompanyState; theme: ThemeId; layer: Layer }) {
-  const s = B.sites.find(x => x.id === theme)!;
-  void c;
-  return <>
-    <div className="b-id"><div className="b-polaroid"><Pic src={layer >= 1 ? artOf(s.art.board) : undefined} sil={layer === 1} /></div>
-      <div><h3>{layer >= 1 ? s.name : 'Classified'}</h3><p>{s.floor}</p>{layer >= 2 && <p>Supervisor: {s.supervisor.name}</p>}</div></div>
-    {layer >= 2 && <div className="b-sec"><h4>Site report</h4><p>{s.siteReport}</p></div>}
-    {layer >= 3 && <>
-      <List title="Hazards" items={s.hazards} /><List title="Amenities" items={s.amenities} />
-      <div className="b-sec"><h4>Visitor reviews</h4><div className="b-rows">{s.visitorReviews.map(r => <div key={r.by} className="b-form"><small><span>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</span><span>{r.by}</span></small><p>{r.text}</p></div>)}</div></div>
-      <Secret text={s.secret} open={layer >= 4} rule="Opens when you clear its second visit." />
-    </>}
-  </>;
-}
-
-/** The page-complete ceremony: the page name stamps in, the gems and cosmetics, one deep-red Claim. */
-function Ceremony({ ids, gems, onClaim, onSkip }: { ids: BestiaryPageId[]; gems: number; onClaim: () => void; onSkip: () => void }) {
-  const defs = ids.map(pageDef);
-  const cos = defs.map(d => d.cosmetic?.name).filter(Boolean) as string[];
-  const chests = defs.filter(d => d.album).map(d => (d.album === 'special' ? 'a Legendary Chest' : 'a Rare Chest'));
-  return <section className="b-cer" role="dialog" aria-label="Page complete" data-ceremony={ids.join(' ')}>
-    <button type="button" className="b-outline" style={{ justifySelf: 'end' }} onClick={onSkip}>Not now</button>
-    <p className="b-cap">{ids.length > 1 ? `${ids.length} pages complete` : 'Page complete'}</p>
-    <h3 className="b-stampin">{ids.length > 1 ? `${ids.length} pages` : defs[0]!.name}</h3>
-    {ids.length > 1 && <p className="b-names">{defs.map(d => <span key={d.id}>{d.name}</span>)}</p>}
-    {gems > 0 && <span className="b-gems">+{gems} gems</span>}
-    {[...cos, ...chests].map(x => <span key={x} className="b-cos">{x}</span>)}
-    <button type="button" className="b-primary" onClick={onClaim}>{gems > 0 ? `Claim · +${gems} gems` : 'Claim'}</button>
-    <p className="b-sub">Pages never expire. Rewards wait until you claim them.</p>
+/**
+ * The Bestiary as one full room, for I2's "New in preview" hub and later the HQ (lead, 2026-12-26). The save's repair
+ * (`withBestiary`) creates the slice once the switch is on; without a slice the room says it opens soon.
+ */
+export function BestiaryRoom({ company, act, onBack, onGo, initialPage, entry }: { company: CompanyState; act: Act; onBack: () => void; onGo?: (where: NonNullable<NextStep['where']>) => void; initialPage?: BestiaryPageId; entry?: string }) {
+  return <section className="b-page" aria-label="Bestiary">
+    <header className="b-head" style={{ gridTemplateColumns: 'auto 1fr' }}>
+      <button type="button" className="b-outline" onClick={onBack} aria-label="Back">‹ Back</button>
+      <h3>Bestiary</h3>
+    </header>
+    <Bestiary company={company} act={act} onGo={onGo} initialPage={initialPage} entry={entry} />
   </section>;
 }
