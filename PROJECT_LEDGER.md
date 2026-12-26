@@ -6106,3 +6106,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-001 — Q2: economy v2 guard suite scaffold (option C targets, pending E1)
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
 - Adds `tests/econv2-guard.test.ts`: the option C guards (G1–G7, doc 70 §3.3's bands, golden saves under v2) as `it.todo` until E1's engine lands. The current guards are untouched. No balance value changed. [Work log](worklogs/claude/20261226-claude-v1-q2-001.md).
+
+<!-- change: 20261226-claude-v1-q2-002 -->
+### 20261226-claude-v1-q2-002 — Q2: G1 and G5 take the lead's magnitude curve (D200 ≈ 1e225)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- The todo guards record the curve: ×100 from D1 to D2, ×1,000 a dungeon to D13, ×10 after. Flagged: D3–D5 sit one decade above Tommy's bands unless D2→D3 is ×100. [Work log](worklogs/claude/20261226-claude-v1-q2-002.md).

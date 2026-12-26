@@ -6,11 +6,12 @@
 import { describe, it } from 'vitest';
 
 describe('economy v2 (option C) guards, switch on, 8 seeds, LONG_GUARDS', () => {
-  it.todo('G1 magnitude: each of D1–D13 keeps its frontier income and its prices within magnitudeOf(n)');
+  // Curve (lead, 2026-12-26): D1 hundreds–thousands, ×100 to D2, ×1,000 a dungeon through D13, then ×10 a dungeon (D200 ≈ 1e225).
+  it.todo('G1 magnitude: each of D1–D13 keeps its frontier income and its prices within magnitudeOf(n), and each dungeon past D13 sits ×10 above the last');
   it.todo('G2 soft wall on time: the next shared-curve level costs ≥ 30 min of Dn income within 20–60 min at the frontier, while Dn+1 pays ≥ 10×');
   it.todo('G3 Ready prompt: when "Ready for Dungeon N" first fires, the first 10 raids there win 55–80%, and the shown chance is within ±15 points');
   it.todo('G4 caps and grades: no source lifts monster level, gear level or rank past capsFor(frontier), or a grade past gradesFor(deepest)');
-  it.todo('G5 finite: every booking, balance, price and hero stat is finite on fresh boards D1–D200 and in every 40 h run');
+  it.todo('G5 finite: every booking, balance, price and hero stat is finite on fresh boards D1–D200 (D200 ≈ 1e225, under 1e300 finiteCap) and in every 40 h run');
   it.todo('G6 idle against continuous: idle depth at 40 h is 0.8–1.5× continuous; idle peak gold ≤ 1e4 × the continuous peak');
   it.todo('G7 investors: the 2× seller makes its first doubling sale by 12 h, worth ≥ +100%, on 8/8 seeds');
   it.todo('smoke band: frontier win 75–92% at 8–12 h, roaming and dedicated');
