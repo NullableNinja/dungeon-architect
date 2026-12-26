@@ -53,7 +53,7 @@ function Harness({ start, broken }: { start: CompanyState; broken: boolean }) {
   const act: Act = fn => setCompany(cur => {
     try { const next = fn(cur); if (broken) throw new Error('The save is blocked.'); return next; } catch { return cur; }
   });
-  return <><FranchiseEditor company={company} act={act} n={1} onClose={() => {}} /><output data-tiles>{JSON.stringify(company.dungeons[0]!.tiles)}</output></>;
+  return <><FranchiseEditor start="edit" company={company} act={act} n={1} onClose={() => {}} /><output data-tiles>{JSON.stringify(company.dungeons[0]!.tiles)}</output></>;
 }
 function draftAndConfirm(start: CompanyState) {
   const swap = validSwap(start);
