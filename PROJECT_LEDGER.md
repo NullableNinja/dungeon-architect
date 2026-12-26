@@ -6199,6 +6199,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
 - Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
 
+
 <!-- change: 20261226-claude-v1-k1-001 -->
 ### 20261226-claude-v1-k1-001 — K1: the Redesign v2 kit in React, and the v2 shell applied app-wide
 - Date: 2026-12-26 UTC. Actor: Claude (build stream K1, doc 78 §1.5). Branch `claude/v1-k1`, for I1's `claude/v1-ui`.
@@ -6257,6 +6258,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s3-002 -->
 ### 20261226-claude-v1-s3-002 — merge `claude/v1-build` (243ff90) into `claude/v1-s3`
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-002.md).
+
 
 <!-- change: 20261226-claude-v1-s4-001 -->
 ### 20261226-claude-v1-s4-001 — S4: Gear rebuilt to Tommy's mock-up (Inventory, docked item card, Forge and Treasury in paper)
@@ -6529,3 +6531,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Wallet anywhere:** `Hud.tsx` exports `WalletPills` and `useWallet(company, onGo?)` for S2's raid HUD; without `onGo` the rows are text.
 - **Walkthrough tabs:** `MainBar` takes `hidden` for E6's walkthrough (absent tabs, slot kept, Defend always shows). The lead passes it once `introTabVisible` lands.
 - **Gates:** tsc 0; full vitest 2605 passed, 0 failed; build 0; phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-k1-005.md).
+
+<!-- change: 20261226-claude-v1-s4-003 -->
+### 20261226-claude-v1-s4-003 — S4: Gear on K1's kit, and the five-currency wallet
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4; CurrencySheet handed over from R4 by I1). Branch `claude/v1-s4`, to I1.
+- Gear is on K1's kit: tabs, tool row, chips, grid, docked detail panel and buttons. gear.css 136 → 90 selectors.
+- The tiles are drawn with the kit's classes rather than `<ItemTile>`. That component's name lacks its visible "Lv N" and fails axe; the fix is proposed to K1.
+- New `WalletSheet`: Gold, Souls, Red Tape, Partners (doc 70 §3.4 chip, engine reads) and Gems. Bones appear only while unmerged; no store.
+- Gates: tsc 0; vitest 2,610 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-003.md).
+
+<!-- change: 20261226-claude-v1-s4-004 -->
+### 20261226-claude-v1-s4-004 — lead-owned one-liner: V04App mounts S4's wallet
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- `V04App.tsx` imports `WalletSheet` from `./CurrencySheet` instead of `./shell/Hud`: same props, same mount. A separate commit for the lead (doc 78 §2). [Work log](worklogs/claude/20261226-claude-v1-s4-004.md).
