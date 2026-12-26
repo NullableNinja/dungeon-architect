@@ -9667,3 +9667,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; full vitest 3556 passed; phone e2e 21 passed.
 - [Work log](worklogs/claude/20261226-claude-h1-016.md).
 
+<!-- change: 20261226-claude-h1-017 -->
+### 20261226-claude-h1-017 — Q1-032 a banded strength gap (no "20×"); Q1-033 free power fixes first when no loss waits
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+  - The loss Why says "well above / about 2× / just above your crew's strength", from the scratch raids.
+  - With no lost raid waiting, free fixes that add power rank before paid ones (Q1 saw a paid Hire above "Post all 11 idle · Free").
+- Evidence: the Q1-033 test failed on the old order; tsc 0; full vitest 3557 passed. [Work log](worklogs/claude/20261226-claude-h1-017.md).
+
