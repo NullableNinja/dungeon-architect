@@ -10174,3 +10174,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - No existing competitor-library piece fits the Town camera: the doors are archways and the surfaces are interiors.
 - New batch S6: `competitor`, 600×900, base and lit, with emblem and door. Added to the validator, the processor and compose_repaint, with its brief in the town-library README.
 - Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261226-claude-v1-a1-015.md).
+
+<!-- change: 20261226-claude-v1-a1-016 -->
+### 20261226-claude-v1-a1-016 — ChatGPT queue item 36: Town S6, the Competitor Analysis facade
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a lead-owned file, so it is a separate commit. Item 36 is GO after 35. [Work log](worklogs/claude/20261226-claude-v1-a1-016.md).
