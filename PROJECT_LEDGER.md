@@ -6213,3 +6213,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - on, before the fix: 42.2% / 31.1%;
   - on, after: 70.8% / 71.8%, against a 70% cap. That's +2.5 points with the merge; for Q2.
 - **Gates:** tsc 0; 62 tests passed. The full gates follow in E9-008. [Work log](worklogs/claude/20261226-claude-v1-e9-007.md).
+
+<!-- change: 20261226-claude-v1-e9-008 -->
+### 20261226-claude-v1-e9-008 — E9 gates at 0e739fe: switch off green; switch on, 62/63 LONG guards
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`). Evidence only.
+- **Switch off:**
+  - tsc 0;
+  - full vitest 2656 passed, 0 failed;
+  - LONG_GUARDS 63/63;
+  - phone e2e 155 passed, using the pre-installed Chromium (the pinned Playwright wants build 1260).
+- **Switch on:** LONG_GUARDS 62/63. The doc 41 band reads 69.4% roaming and 71.8% dedicated, against a 70% cap; off, it's 68.3% and 69.0%. The earlier 3.0× and 2.4× fails now pass.
+- Handed to Q2 to re-run with econV2. [Work log](worklogs/claude/20261226-claude-v1-e9-008.md).
