@@ -10145,3 +10145,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (d1868dae) and S5 (e5694cd0). S6 1edd052 dropped before pushing (help-hub Risky case: its free-first order ranks Collect over the Risky pick in H1's updated fixture).
 - Gates on 3dc1e090: tsc 0; vitest 3,685 passed, 0 failed; e2e phone + small 164 passed, 3 failed (2 small dungeons-first, from K1's dock with the fix pending; perf-budget 20h only under parallel load, 190/200 ms alone); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-025.md).
+<!-- change: 20261226-claude-v1-e4b-012 -->
+### 20261226-claude-v1-e4b-012 — The Nemesis's mid-raid line rotates (no repeat in a session under economy v2)
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), lead assignment via Q2.
+- `tests/v1-line-pools.test.ts` "w7-c after 8 h" failed under economy v2: the Nemesis's mid-raid line was one fixed sentence, repeated across a run of retries. `nemesisMidLine` rotates six asides by raids played against it; first visit unchanged; no rule, number or RNG change.
+- Evidence: line-pools 29 passed under econv2-on, ship and default configs; `npx tsc --noEmit` 0; full `npx vitest run` 3687 passed, 0 failed; `LONG_GUARDS=1` balance/replay 148 passed. [Work log](worklogs/claude/20261226-claude-v1-e4b-012.md).
