@@ -848,10 +848,10 @@ def town(w: Writer, anomalies: list[str]) -> dict:
             elif e['id'] in TOWN_STRIPS:
                 w.save(im, out / 'town' / f'{stem}.webp', quality=86)
             else:
-                item['baked'] = True
+                # Tommy 2026-12-26 (Redesign v2): no die-cut edge on the Town; the baked white rim read as stickers.
                 # the first row of the art (alpha > 40): canvases carry sky above the roof, the sign hangs from here
                 item['top'] = (im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox() or (0, 0, 0, 0))[1]
-                w.save(im, out / 'town' / f'{stem}.webp', quality=None)  # baked and re-encoded by the outline step
+                w.save(im, out / 'town' / f'{stem}.webp', quality=86)
         elif e['layer'] == 'lit':
             base, lit = bases.get(e['id']), master(e)
             if base is None:

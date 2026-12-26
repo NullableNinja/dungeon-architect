@@ -3941,7 +3941,6 @@
   "archive": {
    "w": 280,
    "h": 506,
-   "baked": true,
    "top": 201,
    "lit": {
     "x": 45,
@@ -3962,13 +3961,11 @@
   "bench": {
    "w": 200,
    "h": 120,
-   "baked": true,
    "top": 11
   },
   "boardroom": {
    "w": 328,
    "h": 708,
-   "baked": true,
    "top": 123,
    "lit": {
     "x": 52,
@@ -3989,7 +3986,6 @@
   "branches": {
    "w": 280,
    "h": 448,
-   "baked": true,
    "top": 242,
    "lit": {
     "x": 36,
@@ -4005,7 +4001,6 @@
   "clinic": {
    "w": 312,
    "h": 498,
-   "baked": true,
    "top": 47,
    "lit": {
     "x": 52,
@@ -4033,7 +4028,6 @@
   "elevator": {
    "w": 264,
    "h": 586,
-   "baked": true,
    "top": 16,
    "lit": {
     "x": 85,
@@ -4054,7 +4048,6 @@
   "forge": {
    "w": 364,
    "h": 564,
-   "baked": true,
    "top": 42,
    "lit": {
     "x": 135,
@@ -4082,7 +4075,6 @@
   "headoffice": {
    "w": 360,
    "h": 770,
-   "baked": true,
    "top": 65,
    "lit": {
     "x": 112,
@@ -4134,7 +4126,6 @@
   "lamp": {
    "w": 96,
    "h": 360,
-   "baked": true,
    "top": 10,
    "lit": {
     "x": 21,
@@ -4146,13 +4137,11 @@
   "lot": {
    "w": 280,
    "h": 400,
-   "baked": true,
    "top": 246
   },
   "mergers": {
    "w": 296,
    "h": 498,
-   "baked": true,
    "top": 113,
    "lit": {
     "x": 68,
@@ -4173,7 +4162,6 @@
   "noticeboard": {
    "w": 216,
    "h": 398,
-   "baked": true,
    "top": 145,
    "parts": {
     "notes": {
@@ -4196,7 +4184,6 @@
   "shareholders": {
    "w": 368,
    "h": 632,
-   "baked": true,
    "top": 214,
    "lit": {
     "x": 103,
@@ -4217,19 +4204,16 @@
   "signpost-a": {
    "w": 160,
    "h": 300,
-   "baked": true,
    "top": 80
   },
   "signpost-b": {
    "w": 160,
    "h": 300,
-   "baked": true,
    "top": 80
   },
   "signpost-c": {
    "w": 160,
    "h": 300,
-   "baked": true,
    "top": 80
   },
   "sky": {
@@ -4248,7 +4232,6 @@
   "tavern": {
    "w": 352,
    "h": 552,
-   "baked": true,
    "top": 220,
    "lit": {
     "x": 48,
@@ -4276,7 +4259,6 @@
   "tempagency": {
    "w": 232,
    "h": 426,
-   "baked": true,
    "top": 52,
    "lit": {
     "x": 36,
@@ -4297,7 +4279,6 @@
   "training": {
    "w": 320,
    "h": 520,
-   "baked": true,
    "top": 97,
    "lit": {
     "x": 74,
@@ -4318,7 +4299,6 @@
   "treasury": {
    "w": 336,
    "h": 506,
-   "baked": true,
    "top": 179,
    "lit": {
     "x": 73,

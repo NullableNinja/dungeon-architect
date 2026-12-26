@@ -6040,3 +6040,30 @@ Each commit must include at least one new change marker. Include date/time with 
   - **Art:** painted facades lit from within, no white edges, a layered dusk skyline with chimney smoke, bunting and a lamp.
   - **Layout:** one place per screen with ‹ › arrows, "Main Street · 2 of 14 · 5 to do", a Directory button, and a bottom card with the place, its status and "Go in".
 - Lane 1 prototypes it as town-a4, and the art request (item 31) cites it as the style target. [Work log](worklogs/claude/20261226-claude-town-ref-001.md).
+
+<!-- change: 20261226-claude-v0310-001 -->
+### 20261226-claude-v0310-001 — version 0.31.0: seven live-game fixes, placeholder music, the Town without the sticker edge
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merged:**
+  - **Hotfixes** (`claude/hotfix-v031` 15931f8, `20261226-claude-hotfix-001..007`):
+    - Settings shows "Version" instead of a developer note.
+    - The Field Report shows display names, not ids.
+    - An opened Board letter stays pending.
+    - The dock reason line no longer repeats its title.
+    - Merge counts are separated ("33 → 21 · 12 leave").
+    - Interim supervisors clock in on load.
+    - The first raid is a guaranteed teaching win (decision row).
+  - **Placeholder procedural music** (`claude/music-procedural` 0f9a904, `20261226-claude-music-001`, doc 77):
+    - adaptive states;
+    - its own Music toggle and volume;
+    - a lazy 5.3 KB gzip chunk, about 0.4% of main-thread time in a raid.
+    - V04App's import conflict was resolved by keeping `BUILD` and the music imports.
+- **Lead changes:**
+  - Town bases are no longer baked with the white die-cut edge (decision row). The 20 facades were re-encoded from `art-source/town-library` masters at quality 86, their `baked` flags dropped from artLibrary.json, and their entries dropped from `tools/paper-baked.lock.json`.
+  - v10-navigation's preload hook gets a 120 s timeout; it timed out at 10 s under load.
+- **Gates:**
+  - tsc 0.
+  - Full vitest 2564 passed; the one failure was the hook timeout, now fixed (21/21).
+  - `LONG_GUARDS` + replay 62/62.
+  - Bake check 0, processor test 0, every validator, Town/art tests 109/109, build OK.
+- Full gates in `release.sh 0.31.0`. [Work log](worklogs/claude/20261226-claude-v0310-001.md).

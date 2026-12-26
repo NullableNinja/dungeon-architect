@@ -177,7 +177,7 @@ describe('the information architecture', () => {
 describe('V04App navigation', () => {
   // The Handbook and the reward reveal are lazy chunks (v1.0 W8, docs/46 §6), prefetched on idle in the app. Load them
   // before the first mount so a first open never races the chunk (it failed on a cold module cache).
-  beforeAll(async () => { await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); });
+  beforeAll(async () => { await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); }, 120_000); // a cold import under load can take longer than the default 10 s hook timeout
   let host: HTMLDivElement, root: Root;
   beforeEach(() => { localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; });
