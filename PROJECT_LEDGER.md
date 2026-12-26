@@ -6422,13 +6422,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The brake, tested at every tier D3–D60 on both curves: a shift's gold ≤ 1.5 frontier raid-1 pays; a day's most < 10 frontier raids; gold a minute ≤ 60% of a frontier raid's.
 - Evidence: `tsc` 0; endless tests 41 passed; full vitest 195 files / 2,613 passed, 180 skipped; `LONG_GUARDS=1` balance and replay 67 passed. Golden saves load unchanged.
 - Open: the run engine (doc 78 §1.5 gives `engine/endless/run*` to E2b; contract in `engine/endless/contract.ts`); the lead registers `repairEndless` and `settleNotices` on load. [Work log](worklogs/claude/20261226-claude-v1-e2-002.md).
-<!-- change: 20261226-claude-v1-e4-001 -->
-### 20261226-claude-v1-e4-001 — engine/features.ts: the feature-switch file, with `bestiary` off
-- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
-- New lead-owned `engine/features.ts` (doc 78 §3.3): `FEATURES.bestiary = false` and `featureOn(id)`. Nothing reads it yet.
-- Evidence: `npx tsc --noEmit` 0.
-- [Work log](worklogs/claude/20261226-claude-v1-e4-001.md).
-
 <!-- change: 20261226-claude-v1-e2-003 -->
 ### 20261226-claude-v1-e2-003 — E2: `ui/endless` joins the token-only stylesheet folders (lead-owned test, one line)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `tests/v1-system-lint.test.ts`: `SYSTEM_DIRS` += `src/v04/ui/endless`, so E2's sheet is linted as tokens-only instead of being refused as a new old-style sheet. For the lead to accept. [Work log](worklogs/claude/20261226-claude-v1-e2-003.md).
@@ -6458,34 +6451,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Evidence:** `tsc` 0; `tests/endless-run*.test.ts(x)` 147 passed; full vitest 2722 passed, 180 skipped; `LONG_GUARDS=1` balance and replay 63 passed; 390×844 shots in the work log. Phone e2e not run (not mounted in the app yet).
 - **Open:** E2's interface (proposed, no reply yet); the lead registers `repairEndlessFarm` and `farmFromProjects` when Special Projects retires; E1b's curve; Director seat, event stickers and the Ready-prompt rule later. [Work log](worklogs/claude/20261226-claude-e2b-001.md).
 
-<!-- change: 20261226-claude-econ-v2-001 -->
-### 20261226-claude-econ-v2-001 — Economy v2 PROPOSAL: every dungeon pays more, money smokes the next one, the investors are visible (doc 70)
-- Date: 2026-12-26 UTC. Actor: Claude (economy designer, at the lead's request). Branch `claude/economy-v2`; base `7e901f9` (v0.30.0). Status: **PROPOSAL, awaiting Tommy.** No shipped value changed.
-- Measured (realistic driver, 8 seeds, 40 h): gold/min ×1.37 a dungeon from D8 to D28, and the cost to be ready ×1.37 too. So every dungeon D5–D28 takes ~75–100 min. The buyout opens at ~7 h, and the first sale that doubles the bonus is at D12 / 17 h. Tommy's reading confirmed.
-- Options:
-  - A: Raises, ×1.6 a dungeon.
-  - B: Branch ladder at ×1.9, levels ×1.10.
-  - **B2: Branch ladder at ×1.9, levels as built (×1.06); hero ×1.5 past D4; partners ⌊(D−3)^2.2⌋ at +3%.** Recommended: 8–12 h win 91.6% / 82.7%; wall at D27 (30–40 h 52.5%); first doubling sale 9.3 h at D8 (+102%); idle 1.04× continuous; branches 37.5% of gold.
-  - C: Full tycoon, ×2.2.
-- Proposed rule changes (⚑ in doc 70): new bands replace doc 41's 55–70% (smoke 75–92%, wall 45–70%, seller ≤ 80%, first doubling sale by 12 h); the doc 44 guards to re-rule are listed in §4.
-- Built (off): `engine/econV2.ts` switch (pot, tickets, Supply Crate, branch base split at D4), read by data05/treasury/branchRules. The simulator gets `marcus.ts` `onBook` and `sell: 'bonus2x'`, plus the `tools/sim/proposals/economy-v2/` harness. Test: `tests/econv2-flag.test.ts`.
-- Gates: tsc 0; vitest 2544 passed / 0 failed; build OK. [Doc 70](docs/70_ECONOMY_V2.md), [tables](docs/econ-v2/tables.md), [work log](worklogs/claude/20261226-claude-econ-v2-001.md).
-
-<!-- change: 20261226-claude-v1-e4-002 -->
-### 20261226-claude-v1-e4-002 — Bestiary engine (burst 1): layers, pages, claim, backfill, repair, content gate
-- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
-- `engine/bestiary/bestiary.ts` (pure): layer derivation for 70 entries (32 monster types, 8 classes, 3 champions, the Nemesis, 13 Lords, 13 sites) with the exact rules of the design's `extract.py`; page progress for all 26 pages; claim and Claim all (gems once, cosmetics derived from claimed pages; Case Files pages claim through `album.ts`, unchanged); migration backfill (docs/75 §4); `repairBestiary`; `withBestiary(c)`, the one call for `save.ts` repair (the lead registers it).
-- The slice is `CompanyState.bestiary` (module augmentation, no `company.ts` edit). One change from doc 75 §4: `seen` becomes `best` (the highest layer each entry reached), so layers never drop after a Merger or a Buyout and the level-15 backfill has somewhere to live; plus `nemesisBy` for the Nemesis secret (3 distinct causes).
-- `engine/bestiary/pages.ts`: the page table in code, so the engine never loads the 150 KB `content.json` (a copy of the design's `bestiary.json` @ 28f3fff, for the room's lazy chunk).
-- Tests: the backfill reproduces the extractor's layers and pages on all five golden saves (`tests/bestiary/extractor-layers.json`, generated by `extract.py` @ 28f3fff); the Case Files class pages use the game's album sizes (24 to 28 looks, the extractor assumed 27). 20h: 6 ready pages, 85 new gems, as doc 75 §5. Content gate: ids, order, Lord names, tier pages, field notes, basics length, page table, art paths, no '!' or emoji.
-- Behind `FEATURES.bestiary` (off): golden saves load unchanged.
-- Evidence: `npx tsc --noEmit` 0; `npx vitest run` 195 files passed, 34 skipped; 2595 tests passed, 180 skipped; `tests/bestiary` 23 passed.
-- [Work log](worklogs/claude/20261226-claude-v1-e4-002.md).
-
-<!-- change: 20261226-claude-e2e-exe-001 -->
-### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
-- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
-- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
 <!-- change: 20261226-claude-v1-e4-003 -->
 ### 20261226-claude-v1-e4-003 — Bestiary counter hooks module (burst 2a)
 - Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
@@ -6552,12 +6517,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-006 — I2 wiring: call settleNotices on load and in the act pipeline
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `V04App` calls `settleNotices(c, now)` on load (`initial`) and in the act pipeline (the app has no separate tick; `act` is where `boardTick` runs). A no-op without `company.endless`. [Work log](worklogs/claude/20261226-claude-v1-i2-006.md).
-<!-- change: 20261226-claude-v1-i2-001 -->
-### 20261226-claude-v1-i2-001 — I2: `claude/v1-features` opened; E1b selector contract merged
-- Date: 2026-12-26 UTC. Actor: Claude (I2, feature integrator). Branch `claude/v1-features`, base `54f5d38`.
-- Merged `claude/v1-e1` @ `217f799` (E1b selectors behind `ECON_V2`, off). No conflicts; no source edits by I2.
-- Gates after merge: tsc 0; vitest 2589 passed / 180 skipped / 0 failed; LONG_GUARDS balance and replay 62 passed; phone e2e 78 passed (run with the container's Chromium 1243 via a local config; the pinned 1.66.1 headless shell is absent). [Work log](worklogs/claude/20261226-claude-v1-i2-001.md).
-
 <!-- change: 20261226-claude-e2b-003 -->
 ### 20261226-claude-e2b-003 — E2b on E2's contract: the run lives at `endless.run` and uses E2's board, crew, tickets, pay and payBank
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Merges `claude/v1-features` af24057 and `claude/v1-e2` b76dffc.
@@ -6569,11 +6528,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Merges `claude/v1-e2b` @ 9487013 into `claude/v1-e2`.
 - E2's duplicate tickets, pay and run contract are removed; E2b's `farm` lives in E2's `endless` slice and is repaired through `repairEndless`. `runSource.ts` (the seam) now reads `endlessDungeon`, `endlessCrew` and `tierOf`. The Endless home mounts E2b's Overtime card and run screen.
 - Evidence: `tsc` 0; endless tests 180 passed; full vitest 199 files / 2,756 passed, 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e2-005.md).
-
-<!-- change: 20261226-claude-lint-dirs-001 -->
-### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
-- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
-- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
 
 <!-- change: 20261226-claude-preview-002 -->
 ### 20261226-claude-preview-002 — the preview copies the real save in once, on first open
@@ -6822,3 +6776,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Agreed finer step: the Tavern rolls a tier's types one dungeon after the grade opens.
 - `whyCapped(c, kind, want?)` names the asked-for grade.
 - Evidence: a 3 h simulated company stays playable with caps on; tsc 0; vitest 2656 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-004.md).
+
+<!-- change: 20261226-claude-v1-i2-007 -->
+### 20261226-claude-v1-i2-007 — I2 wiring: merge E5, E1b, E2+E2b, E4, E4b, E6, E3, E3c, E9, E8; E3b sent back
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` @ `36a8227`, E5 `17c44d3`, E1b `d9cc2a2`, E2 `be10f98` (with E2b), E4 `f8a9876`, E4b `58b90dd`, E6 `3d35c46`, E3 `07db09e`, E3c `d0ec57c`, E9 `bc1d1fc`, E8 `724aec4`. Hand-resolved conflicts (both sides kept): `roster.ts` signContract = E8 `crewGradeOpen` cap line, E5 `payContract`, E4 `bestiaryOnHire` (E5's gem check and `terms` dropped); imports unioned in roster/actions/forge; E6 brought its own `repairIntro` inside `repair`, so I2's `withIntroSlice` helper (i2-003) was removed; `save.ts` destructure keeps `intro`, `liveEvents`, `redTape`; repair ends `repairEndless(withBestiary(applyCurrencyMerge(repairPackageA(...))))`; V04App act = `settleNotices(introSync(liveEventsTick(prev, boardTick(...), clockOf(now), now)), now)`. E3b `c1eeafe` NOT merged: its seams in `liveEvents/state.ts` and `EventsHub.tsx` conflict with E3's new plugin registry; sent back to E3b. Gates at the merge head: tsc 0; vitest 224 files passed / 34 skipped, 3144 passed / 180 skipped / 0 failed; LONG_GUARDS 62 passed. Phone e2e runs after the push (lead's 17:03 ruling). [Work log](worklogs/claude/20261226-claude-v1-i2-007.md).
