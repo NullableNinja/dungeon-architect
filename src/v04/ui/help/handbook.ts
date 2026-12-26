@@ -41,6 +41,7 @@ import { BRANCH_IDS, BRANCHES as INTEL_BRANCHES, BRIEFS, DIVISION_NODES, TERM_ID
 import { HANDBOOK_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, isObj, mergeHandbookText, type Handbook, type HandbookPage, type PageId } from './handbookCore';
 
 export * from './handbookCore';
+import { currentWords } from './copyRules';
 
 // ---------- placeholder copy ----------
 const PH_PAGES: HandbookPage[] = [
@@ -252,7 +253,9 @@ export function mergeHandbook(data: unknown): Handbook & { problems: string[] } 
   return { ...out, ...mergeHandbookText(data, problems), problems };
 }
 
-const loaded = mergeHandbook(HANDBOOK_JSON);
+const merged = mergeHandbook(HANDBOOK_JSON);
+// v1.0 S6: every page in today's words (partners; gold once the currency merge is on): ./copyRules
+const loaded = { ...merged, pages: merged.pages.map(p => ({ ...p, title: currentWords(p.title), body: currentWords(p.body), example: currentWords(p.example) })) };
 if (loaded.problems.length && import.meta.env?.DEV) console.warn('[v0.6 handbook] handbook.json entries rejected, using placeholders:', loaded.problems);
 
 /** Handbook pages in display order. */
