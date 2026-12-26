@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Competitor Analysis CA-1 source pilot against Doc 58 §15."""
+"""Validate the Competitor Analysis CA-1 and CA-2 source art against Doc 58 §15."""
 
 from itertools import product
 import json
@@ -30,6 +30,9 @@ PIN_IDS = ('map_pin_card', 'map_pin_pushpin', 'map_pin_padlock_tag', 'map_pin_re
 INTEL_IDS = ('intel_folder', 'intel_keycard', 'intel_shred', 'intel_merger_seal')
 REPORT_WINDOW = (114, 109, 398, 291)
 DOOR_OPEN = (163, 343, 221, 728)
+AGENT_CLASSES = ('knight', 'mage', 'cleric', 'rogue', 'ranger', 'barbarian', 'bard', 'paladin')
+AGENT_POSES = ('idle', 'contact', 'passing', 'action')
+AGENT_BASELINE = 225
 
 
 def sheet_ids():
@@ -67,6 +70,14 @@ def expected_manifest():
         for cell, asset_id in enumerate(ids):
             entries.append(manifest_entry(asset_id, path, 'icon', (CELL, CELL), True,
                                           cell=cell, x=cell % 4 * CELL, y=cell // 4 * CELL))
+    for class_id in AGENT_CLASSES:
+        for look in ('a', 'b'):
+            agent = f'{class_id}_{look}'
+            entries.append(manifest_entry(f'agent_{agent}', f'agents/pb/{agent}.webp', 'sprite',
+                                          (1024, 256), True, cells=4))
+            entries.append(manifest_entry(f'bust_{agent}', f'agents/pb/bust_{agent}.webp', 'sprite',
+                                          (256, 256), True))
+    entries.append(manifest_entry('chaperone_kit', 'kit/chaperone_kit.webp', 'kit', (1024, 256), True, cells=4))
     return {'schemaVersion': 1, 'entries': entries}
 
 
@@ -168,19 +179,53 @@ def check_ceo():
             print(f"Undertow {name}: fill {stats['fill_h']:.3f}, gold {stats['gold']:.3%}, no white rim.")
 
 
+def check_agent_style(cell, name, audit, *, baseline):
+    alpha = check_alpha(cell, name)
+    opaque = alpha.point(lambda value: 255 if value > 128 else 0).getbbox()
+    if baseline:
+        assert opaque and abs((opaque[3] - 1) - AGENT_BASELINE) <= 3, (name, 'foot baseline', opaque)
+    metrics = audit(cell)
+    assert .72 <= metrics['fill_h'] <= .76, (name, 'Doc 51 fill height', metrics['fill_h'])
+    assert metrics['gold'] <= .04, (name, 'Doc 51 gold share', metrics['gold'])
+    assert metrics['outline'] == 0, (name, 'source already has a white rim')
+
+
+def check_agents():
+    project = ROOT.parents[1]
+    audit = runpy.run_path(str(project / 'docs/style/character-audit/scripts/metrics.py'))['analyse']
+    for class_id in AGENT_CLASSES:
+        for look in ('a', 'b'):
+            agent = f'{class_id}_{look}'
+            seen = set()
+            with open_asset(f'agents/pb/{agent}.webp', (1024, 256), True) as atlas:
+                for index, pose in enumerate(AGENT_POSES):
+                    cell = atlas.crop((index * CELL, 0, (index + 1) * CELL, CELL))
+                    check_agent_style(cell, f'{agent} {pose}', audit, baseline=True)
+                    pixels = cell.tobytes()
+                    assert pixels not in seen, (agent, 'duplicate walk or action pose')
+                    seen.add(pixels)
+            with open_asset(f'agents/pb/bust_{agent}.webp', (256, 256), True) as bust:
+                check_agent_style(bust, f'{agent} bust', audit, baseline=False)
+    with open_asset('kit/chaperone_kit.webp', (1024, 256), True) as kit:
+        for index in range(4):
+            check_alpha(kit.crop((index * CELL, 0, (index + 1) * CELL, CELL)), f'Chaperone overlay {index}')
+
+
 def main():
     manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
-    assert manifest == expected_manifest(), 'CA-1 manifest IDs, paths, dimensions, or cell order differ from Doc 58'
+    assert manifest == expected_manifest(), 'Manifest IDs, paths, dimensions, or cell order differ from Doc 58'
     paths = {entry['file'] for entry in manifest['entries']}
     actual = {path.relative_to(ROOT).as_posix() for path in ROOT.rglob('*.webp') if path.relative_to(ROOT).parts[0] != 'gallery'}
-    assert actual == paths, ('unexpected or missing CA-1 sources', sorted(actual ^ paths))
+    assert actual == paths, ('unexpected or missing source WebPs', sorted(actual ^ paths))
     for biome in BIOMES:
         seam, floor = check_walk(biome)
         print(f'{biome}: 25 cross-panel seams, maximum mean RGB error {seam:.3f}/255, max floor edge share {floor:.3%}.')
     icons = check_icons()
     check_ceo()
-    print(f"PASS: {len(paths)} CA-1 source WebPs, {len(manifest['entries'])} IDs, 10 walk panels, "
-          f"2 open archways, 3 CEO poses including the bust and {icons} distinct icon cells.")
+    check_agents()
+    print(f"PASS: {len(paths)} CA-1 and CA-2 source WebPs, {len(manifest['entries'])} IDs, 10 walk panels, "
+          f"2 open archways, 3 CEO poses including the bust, {icons} icon cells, "
+          "16 P-B agents with 64 poses, 16 matching busts and 4 Chaperone overlays.")
 
 
 if __name__ == '__main__':

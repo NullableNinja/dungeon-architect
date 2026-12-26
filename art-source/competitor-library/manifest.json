@@ -808,6 +808,320 @@
       "height": 256,
       "alpha": true,
       "tile": "none"
+    },
+    {
+      "id": "agent_knight_a",
+      "file": "agents/pb/knight_a.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_knight_a",
+      "file": "agents/pb/bust_knight_a.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_knight_b",
+      "file": "agents/pb/knight_b.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_knight_b",
+      "file": "agents/pb/bust_knight_b.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_mage_a",
+      "file": "agents/pb/mage_a.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_mage_a",
+      "file": "agents/pb/bust_mage_a.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_mage_b",
+      "file": "agents/pb/mage_b.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_mage_b",
+      "file": "agents/pb/bust_mage_b.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_cleric_a",
+      "file": "agents/pb/cleric_a.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_cleric_a",
+      "file": "agents/pb/bust_cleric_a.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_cleric_b",
+      "file": "agents/pb/cleric_b.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_cleric_b",
+      "file": "agents/pb/bust_cleric_b.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_rogue_a",
+      "file": "agents/pb/rogue_a.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_rogue_a",
+      "file": "agents/pb/bust_rogue_a.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_rogue_b",
+      "file": "agents/pb/rogue_b.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_rogue_b",
+      "file": "agents/pb/bust_rogue_b.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_ranger_a",
+      "file": "agents/pb/ranger_a.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_ranger_a",
+      "file": "agents/pb/bust_ranger_a.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_ranger_b",
+      "file": "agents/pb/ranger_b.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_ranger_b",
+      "file": "agents/pb/bust_ranger_b.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_barbarian_a",
+      "file": "agents/pb/barbarian_a.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_barbarian_a",
+      "file": "agents/pb/bust_barbarian_a.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_barbarian_b",
+      "file": "agents/pb/barbarian_b.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_barbarian_b",
+      "file": "agents/pb/bust_barbarian_b.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_bard_a",
+      "file": "agents/pb/bard_a.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_bard_a",
+      "file": "agents/pb/bust_bard_a.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_bard_b",
+      "file": "agents/pb/bard_b.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_bard_b",
+      "file": "agents/pb/bust_bard_b.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_paladin_a",
+      "file": "agents/pb/paladin_a.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_paladin_a",
+      "file": "agents/pb/bust_paladin_a.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "agent_paladin_b",
+      "file": "agents/pb/paladin_b.webp",
+      "kind": "sprite",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "bust_paladin_b",
+      "file": "agents/pb/bust_paladin_b.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "chaperone_kit",
+      "file": "kit/chaperone_kit.webp",
+      "kind": "kit",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
     }
   ]
 }
