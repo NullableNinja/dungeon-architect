@@ -8,7 +8,7 @@
  */
 import type { CompanyState } from './company';
 import type { RaidState } from './raid';
-import { afterRaidStars, repairStars, syncPerks } from './stars';
+import { afterRaidStars, repairStars, starReach, syncPerks } from './stars';
 import { afterRaidPettyCash, repairPettyCash } from './pettyCash';
 import { repairProjects } from './projects';
 
@@ -19,6 +19,6 @@ export function afterRaid(c: CompanyState, r: RaidState, before: CompanyState): 
 
 export function repairPackageA(c: CompanyState): CompanyState {
   const { stars: rawStars, pettyCash: rawPetty, projects: rawProjects, ...rest } = c;
-  const stars = repairStars(rawStars), pettyCash = repairPettyCash(rawPetty), projects = repairProjects(rawProjects);
+  const stars = repairStars(rawStars, starReach(rest as CompanyState)), pettyCash = repairPettyCash(rawPetty), projects = repairProjects(rawProjects);
   return syncPerks({ ...rest, ...(stars ? { stars } : {}), ...(pettyCash ? { pettyCash } : {}), ...(projects ? { projects } : {}) });
 }

@@ -15,6 +15,7 @@
  *
  * The raid engine calls this file through one seam only: `afterRaidStars` (via outcomeHooks.ts) when a raid ends. Save fields are optional and repaired (`repairStars`).
  */
+import { finiteCap } from './finite'; // VQ29-01
 import type { CompanyState } from './company';
 import { RAID, partiesToClear } from './data05';
 import { dungeonOf, gatesFor, isReclear, raidsToClear, stationedIn, tempCount, type DungeonState } from './dungeon';
@@ -138,6 +139,11 @@ export const chestThresholds = (n: number) => reachable(STARS.chests, n);
 // ---------- reading the book ----------
 const hqTrack = (c: CompanyState): DungeonState[] => (activeDivision(c) === 'hq' ? c.dungeons : c.divisions?.hq ?? []);
 export const pageOf = (c: Pick<CompanyState, 'stars'>, n: number): DungeonStars => c.stars?.d[String(n)] ?? { p: {} };
+/**
+ * VQ29-01: the deepest dungeon whose star page can be real: the deepest Headquarters dungeon, or the best clear across
+ * runs plus one (the book is kept through an Investor Buyout, so pages for dungeons the new run has not reopened stay).
+ */
+export const starReach = (c: CompanyState) => Math.max(0, ...hqTrack(c).map(d => d.n), (c.milestones?.cleared ?? 0) + 1);
 /** A party's stars: its distinct stars, at most three (Damage report stands in for a missing one). */
 export const partyStars = (ids: readonly StarId[] | undefined) => Math.min(STARS.perParty, new Set(ids ?? []).size);
 export const dungeonStars = (c: Pick<CompanyState, 'stars'>, n: number) => Object.values(pageOf(c, n).p).reduce((t, ids) => t + partyStars(ids), 0);
@@ -281,6 +287,7 @@ const fail = (message: string): never => { throw new Error(message); };
 /** Take dungeon n's next performance review: its crate opens and `perk` is granted for good. */
 export function acceptReview(c: CompanyState, n: number, perk: PerkId): { company: CompanyState; items: ItemInstance[]; crate: ChestId } {
   if (activeDivision(c) !== 'hq') fail('Reviews are filed at Headquarters.');
+  if (n > starReach(c)) fail('No performance review is due here.'); // VQ29-01
   if (reviewsDue(c, n) <= 0) fail('No performance review is due here.');
   if (!perkChoices(c, n).find(p => p.id === perk)?.open) fail('That perk is already at its limit here.');
   const page = pageOf(c, n);
@@ -290,17 +297,18 @@ export function acceptReview(c: CompanyState, n: number, perk: PerkId): { compan
   return { company: syncPerks(withPage(opened.company, n, { ...page, reviews: [...taken, perk] })), items: opened.items, crate };
 }
 /** Souls in star chest `k` (0-based) of dungeon n. */
-export const chestSoulsAt = (n: number, k: number) => Math.max(1, Math.round(STARS.chestSouls[k]! * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1)));
+export const chestSoulsAt = (n: number, k: number) => finiteCap(Math.max(1, Math.round(STARS.chestSouls[k]! * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1)))); // VQ29-01: finite at any depth
 /** Open dungeon n's next star chest (free, never expires). */
 export function claimStarChest(c: CompanyState, n: number): { company: CompanyState; items: ItemInstance[]; tier: ChestId; souls: number } {
   if (activeDivision(c) !== 'hq') fail('Star chests are kept at Headquarters.');
+  if (n > starReach(c)) fail('No star chest is ready here.'); // VQ29-01
   if (chestsReady(c, n) <= 0) fail('No star chest is ready here.');
   const page = pageOf(c, n);
   const k = page.chests ?? 0;
   const tier = STARS.chestTiers[k]!;
   const souls = chestSoulsAt(n, k);
   const opened = openChest(c, tier, { free: true });
-  return { company: withPage({ ...opened.company, souls: opened.company.souls + souls }, n, { ...page, chests: k + 1 }), items: opened.items, tier, souls };
+  return { company: withPage({ ...opened.company, souls: finiteCap(opened.company.souls + souls) }, n, { ...page, chests: k + 1 }), items: opened.items, tier, souls };
 }
 /** The simulator's player (and a tidy helper): take every due review with `pick` and open every ready chest. */
 export function settleStars(c: CompanyState, pick: (c: CompanyState, n: number) => PerkId = defaultPerk): CompanyState {
@@ -340,14 +348,14 @@ export function startStarReplay(c: CompanyState, n: number, k: number): CompanyS
 
 // ---------- save repair ----------
 /** Keep only well-formed pages: known stars per party, known perks (each within its cap), whole chest counts. */
-export function repairStars(raw: unknown): StarBook | undefined {
+export function repairStars(raw: unknown, maxN = Infinity): StarBook | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const pages = (raw as { d?: unknown }).d;
   if (!pages || typeof pages !== 'object' || Array.isArray(pages)) return undefined;
   const d: Record<string, DungeonStars> = {};
   for (const [key, value] of Object.entries(pages)) {
     const n = Number(key);
-    if (!Number.isInteger(n) || n < 1 || !value || typeof value !== 'object') continue;
+    if (!Number.isInteger(n) || n < 1 || n > maxN || !value || typeof value !== 'object') continue; // VQ29-01: no page past the deepest dungeon reached
     const v = value as { p?: unknown; reviews?: unknown; chests?: unknown };
     const p: Record<string, StarId[]> = {};
     if (v.p && typeof v.p === 'object' && !Array.isArray(v.p)) for (const [party, ids] of Object.entries(v.p)) {
