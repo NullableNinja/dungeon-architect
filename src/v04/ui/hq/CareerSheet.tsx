@@ -67,15 +67,16 @@ export function CareerSheet({ company: c, act }: { company: CompanyState; act: A
       const max = bulkPlan(c, coreStep(core), mode, v.cap - level);
       const plan = !capped && mode === 'max' && !max.count ? bulkPlan(c, coreStep(core), 'x1', 1) : max;
       const name = CONTENT.company.attributes.find(a => a.id === core)?.name ?? core;
-      const label = capped ? `At Lv ${v.cap}` : plan.cost === 0 ? 'Free' : `${plan === max && mode === 'max' ? 'Max ' : ''}+${plan.count} · `;
+      // H1 (Tommy's save at 390): two lines, the levels then the price, so "154K gold" never clips at the edge
+      const label = capped ? `At Lv ${v.cap}` : plan.cost === 0 ? 'Free' : `${plan === max && mode === 'max' ? 'Max ' : ''}+${plan.count}`;
       const wait = !capped && !plan.affordable ? etaText(c, plan.cost) : null;
       const why = capped ? 'At this rank’s upgrade cap: promotion raises it' : !plan.affordable ? (wait ? `Affordable ${wait}` : 'Not enough gold') : undefined;
       return <li key={core} className="hq-attr" data-core={core} data-capped={capped || undefined}>
         <UiIcon name={core} />
         <span className="hq-attr-copy" title={coreText(core)}><b>{name} <i className="hq-lv">Lv {level}</i></b><small>{wait ? <span className="hq-wait" data-wait>{wait}</span> : CORE_WHAT[core]}</small></span>
-        <KitButton className="hq-attr-buy" data-intro={core === 'might' ? 'hq-might' : undefined} reason={why} sub={capped ? 'rank cap' : 'gold'}
+        <KitButton className="hq-attr-buy" data-intro={core === 'might' ? 'hq-might' : undefined} reason={why} sub={capped ? 'rank cap' : plan.cost > 0 ? <><Num value={plan.cost} /> gold</> : `+${plan.count} Lv`}
           onClick={() => act(x => runPlan(x, coreStep(core), plan.count), 'coin')}>
-          {label}{!capped && plan.cost > 0 && <Num value={plan.cost} />}</KitButton>
+          {label}</KitButton>
         {!capped && <SoftWallLine line={softWall(c, 'rank', core).line} />}
       </li>;
     })}</ul>
