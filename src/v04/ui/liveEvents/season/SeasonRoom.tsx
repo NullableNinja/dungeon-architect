@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import type { CompanyState } from '../../../engine/company';
 import { localDateKey } from '../../../engine/daily';
 import { newLiveEvents } from '../../../engine/liveEvents/state';
-import { localDayNumber, seasonAddMerit, seasonStartDay, seasonTick } from '../../../engine/liveEvents/season';
+import { getSeason, localDayNumber, seasonAddMerit, seasonStartDay, seasonTick } from '../../../engine/liveEvents/season';
 import { SeasonScreen, SeasonStrip } from './SeasonScreen';
 
 /** Tommy's preview build (doc 78 §6) runs before Season 1 opens; there the season clock starts at Season 1's Monday. */
@@ -34,12 +34,17 @@ export function SeasonRoom({ company, onChange, onDefend, now = Date.now(), prev
   const day = seasonDay(new Date(now), preview);
   // Start or advance the season (clock guard, finale, rollover) when the room opens on a new day.
   useEffect(() => { const next = seasonTick(company, day, now); if (next !== company) onChange(next); }, [company, day, now, onChange]);
+  const kit = preview ? <div className="sz-room sz-card sz-strip" data-preview-kit>
+    <span><h3>Preview test kit</h3><small>Preview build only: 5 Swag Bags and 400 Merit, so you can try the season before events open on 28 Dec.</small></span>
+    <button type="button" className="sz-btn sz-btn--outline" onClick={() => onChange(previewKit(company, day, now))}>Grant</button>
+  </div> : null;
+  // The kit leads only while there is nothing to try; once granted (or earned), the pass is the first screen.
+  const s = getSeason(company);
+  const empty = !s || (s.merit === 0 && (company.liveEvents?.swag ?? 0) === 0 && s.bagsOpened === 0);
   return <>
-    {preview && <div className="sz-room sz-card sz-strip" data-preview-kit>
-      <span><h3>Preview test kit</h3><small>Preview build only: 5 Swag Bags and 400 Merit, so you can try the season before events open on 28 Dec.</small></span>
-      <button type="button" className="sz-btn sz-btn--outline" onClick={() => onChange(previewKit(company, day, now))}>Grant</button>
-    </div>}
+    {empty && kit}
     <SeasonScreen company={company} localDay={day} now={now} onChange={onChange} onDefend={onDefend} />
+    {!empty && kit}
   </>;
 }
 export function SeasonCard({ company, onOpen, now = Date.now() }: { company: CompanyState; onOpen?: () => void; now?: number }) {

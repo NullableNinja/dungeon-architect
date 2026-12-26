@@ -1,7 +1,7 @@
 // E3c · the season room (doc 72 §8–§9, doc 73 §11): the pass (Payroll Track free, Executive Track locked until the app),
 // the season album in the Swag Binder with Swap, the 7-week calendar, and The Year in Review finale. Engine:
 // src/v04/engine/liveEvents/season. The host (E3's Events hub) mounts it behind featureOn('liveEvents').
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CompanyState } from '../../../engine/company';
 import {
   ALBUM, PASS, albumOf, behindPace, claimAllTiers, claimTier, daysLeft, duplicatePoints, executiveReward, finaleDay,
@@ -9,7 +9,9 @@ import {
   themeOf, tierOf, tradeInDuplicates, unclaimedTiers, openSwagBag, ackFinale, type FiledPrize, type SeasonId,
 } from '../../../engine/liveEvents/season';
 import { EVENT_TEXT } from '../../../engine/liveEvents/names';
+import { FootBar, KitButton, LockChip, PaperTabs, RoomHead, Section } from '../../kit';
 import { paidLabel, rewardLabel, shortDate, stars } from './text';
+import { playSeasonFinaleCue } from './cue';
 import './season.css';
 
 export interface SeasonProps {
@@ -50,11 +52,13 @@ export function SeasonScreen(p: SeasonProps) {
       <p>Seasons run for 7 weeks: four headline events, two encores, then The All-Hands and the season finale.</p>
       <small>{season < 1 ? `Season 1 starts Monday ${shortDate(seasonStartDay(1))}.` : 'Your first season starts with your first event.'}</small></div>
   </section>;
+  const plan = seasonPlanForDay(p.localDay); const tier = tierOf(s.merit);
   return <section className="sz-room" data-season-room={season}>
-    <SeasonStrip company={p.company} localDay={p.localDay} />
-    <div className="sz-tabs" role="tablist">
-      {(['pass', 'album', 'calendar'] as Tab[]).map(t => <button key={t} type="button" role="tab" className="sz-tab" aria-selected={tab === t} onClick={() => { setTab(t); setNote(null); }}>{t === 'pass' ? 'Pass' : t === 'album' ? 'Album' : 'Calendar'}</button>)}
-    </div>
+    <RoomHead title={`Season ${season}`} sub={<>{plan.seasonName} · week {plan.seasonWeek} of 7 · runs until {shortDate(finaleDay(season))}</>}
+      actions={<span className="sz-tierpill" data-season-tier={tier}>Tier {tier} of {PASS.tiers}</span>} />
+    <div className="sz-meter sz-meter--head" aria-hidden="true"><i style={{ width: `${(100 * tier) / PASS.tiers}%` }} /></div>
+    <PaperTabs label="Season" value={tab} onChange={t => { setTab(t); setNote(null); }}
+      items={[{ id: 'pass', label: 'Pass', badge: unclaimedTiers(s).length > 0 }, { id: 'album', label: 'Album', badge: (p.company.liveEvents?.swag ?? 0) > 0 }, { id: 'calendar', label: 'Calendar' }] as const} />
     {note && <p className="sz-card" role="status" data-season-note>{note}</p>}
     {tab === 'pass' && <PassTab {...p} act={act} />}
     {tab === 'album' && <AlbumTab {...p} act={act} />}
@@ -75,7 +79,7 @@ function PassTab({ company, localDay, now, act }: SeasonProps & { act: Act }) {
       <div className="sz-meter" aria-hidden="true"><i style={{ width: `${tier < PASS.tiers ? into : 100}%` }} /></div>
       <small>{PASS.meritPerStep} Merit for every step you claim on the weekly event track.{behindPace(s, localDay) ? ' Catching up: double Merit until you reach the season pace.' : ''}</small>
     </div>
-    <div className="sz-tier sz-tier--head" aria-hidden="true"><span className="sz-lv">Tier</span><b>Payroll Track · free</b><span className="sz-lock">Executive Track · arrives with the app</span></div>
+    <div className="sz-tier sz-tier--head" aria-hidden="true"><span className="sz-lv">Tier</span><b>Payroll Track · free</b><span className="sz-exec-head">Executive Track<LockChip what="Comes with the app" /></span></div>
     <div className="sz-list" role="list">
       {Array.from({ length: PASS.tiers }, (_, i) => i + 1).map(t => {
         const free = payrollReward(t), paid = executiveReward(t);
@@ -83,16 +87,16 @@ function PassTab({ company, localDay, now, act }: SeasonProps & { act: Act }) {
         return <div key={t} role="listitem" className={`sz-tier${reached ? ' is-reached' : ''}${t === tier + 1 ? ' is-next' : ''}`} data-tier={t}>
           <span className="sz-lv">{t}</span>
           <span className="sz-cell"><span>{rewardLabel(free)}</span>
-            {got ? <small>Claimed</small> : reached ? <button type="button" className="sz-btn" onClick={() => act(() => { const r = claimTier(company, t, now); return { company: r.company, msg: `Tier ${t}: ${paidLabel(r.paid)}` }; })}>Claim</button> : <small>Payroll Track</small>}
+            {got ? <small>Claimed</small> : reached ? <KitButton className="sz-claim" onClick={() => act(() => { const r = claimTier(company, t, now); return { company: r.company, msg: `Tier ${t}: ${paidLabel(r.paid)}` }; })}>Claim</KitButton> : <small>Payroll Track</small>}
           </span>
-          <span className="sz-cell is-exec" aria-label={`Executive Track: ${rewardLabel(paid)}, arrives with the app`}><span><span className="sz-lock" aria-hidden="true">🔒 </span>{rewardLabel(paid)}</span></span>
+          <span className="sz-cell is-exec" aria-label={`Executive Track: ${rewardLabel(paid)}. Comes with the app`}><span><span className="sz-lock" aria-hidden="true">🔒 </span>{rewardLabel(paid)}</span></span>
         </div>;
       })}
     </div>
-    <div className="sz-foot">
-      <small>{open.length ? `${open.length} tier${open.length > 1 ? 's' : ''} to claim` : `Unclaimed tiers arrive by themselves at the finale`}</small>
-      <button type="button" className="sz-btn" disabled={!open.length} onClick={() => act(() => { const r = claimAllTiers(company, now); return { company: r.company, msg: `Claimed ${r.paid.length} tier${r.paid.length > 1 ? 's' : ''}` }; })}>Claim all</button>
-    </div>
+    <FootBar count={open.length} label={open.length === 1 ? 'tier to claim' : 'tiers to claim'}>
+      <KitButton variant="primary" reason={open.length ? undefined : 'Nothing to claim yet. Unclaimed tiers also arrive by themselves at the finale.'}
+        onClick={() => act(() => { const r = claimAllTiers(company, now); return { company: r.company, msg: `Claimed ${r.paid.length} tier${r.paid.length > 1 ? 's' : ''}` }; })}>Claim all</KitButton>
+    </FootBar>
   </>;
 }
 
@@ -119,22 +123,22 @@ function AlbumTab({ company, localDay, act, onDefend }: SeasonProps & { act: Act
   return <>
     <div className="sz-card sz-strip">
       <span><h3>{theme.name} album · {stickersHeld(album)} of {ALBUM.pages * ALBUM.perPage}</h3><small>{s.swapPoints} Swap Points{spare ? ` · spares worth ${spare}` : ''}</small></span>
-      <button type="button" className="sz-btn sz-btn--outline" onClick={() => setSwapping(true)}>Swap</button>
+      <KitButton variant="outline" onClick={() => setSwapping(true)}>Swap</KitButton>
     </div>
     {theme.pages.map((name, page) => {
       const have = album.have.slice(page * 9, page * 9 + 9).filter(n => n > 0).length;
       return <div key={name} className="sz-card" data-page={page}>
-        <div className="sz-page-head"><h3>{name}{plan.featuredPages.includes(page) && <span className="sz-feat"> · featured ×2 this week</span>}</h3>
-          <small>{pageDone(album, page) ? 'Page filed' : `${have} of 9`} · +{ALBUM.pageGems} gems · Supply Crate</small></div>
-        <div className="sz-grid">{Array.from({ length: 9 }, (_, i) => <Sticker key={i} album={album} index={page * 9 + i} />)}</div>
+        <Section title={<>{name}{plan.featuredPages.includes(page) && <span className="sz-feat"> · featured ×2 this week</span>}</>}
+          aside={`${pageDone(album, page) ? 'Page filed' : `${have} of 9`} · +${ALBUM.pageGems} gems · Supply Crate`}>
+          <div className="sz-grid">{Array.from({ length: 9 }, (_, i) => <Sticker key={i} album={album} index={page * 9 + i} />)}</div>
+        </Section>
       </div>;
     })}
     <p className="sz-muted">Album prize: Legendary Chest and {theme.frame.name}. Nothing expires: unfinished pages wait for the season to come back.</p>
-    <div className="sz-foot">
-      <span><b>{bags}</b> <small>Swag Bag{bags === 1 ? '' : 's'}</small></span>
-      {bags ? <button type="button" className="sz-btn" onClick={open}>Open {bags > 1 ? 'a' : 'the'} Swag Bag · 3 stickers</button>
-        : <button type="button" className="sz-btn" onClick={onDefend} disabled={!onDefend}>Defend · Swag Bags come from the event track</button>}
-    </div>
+    <FootBar count={bags} label={`Swag Bag${bags === 1 ? '' : 's'}`}>
+      {bags ? <KitButton variant="primary" sub="3 stickers" onClick={open}>Open {bags > 1 ? 'a' : 'the'} Swag Bag</KitButton>
+        : <KitButton variant="primary" sub="Swag Bags come from the event track" reason={onDefend ? undefined : 'Swag Bags come from the event track'} onClick={onDefend}>Defend</KitButton>}
+    </FootBar>
     {swapping && <div className="sz-ceremony" role="dialog" aria-label="Swag Swap">
       <button type="button" className="sz-btn sz-skip" onClick={() => setSwapping(false)}>Close</button>
       <div className="sz-ceremony-body sz-sheet">
@@ -184,6 +188,7 @@ function CalendarTab({ localDay }: { localDay: number }) {
 /** The Year in Review (doc 72 §8.4): skippable, the button live at once, settling into what / why / next. */
 export function YearInReview({ company, onClose }: { company: CompanyState; onClose: () => void }) {
   const f = getSeason(company)?.pendingFinale;
+  useEffect(() => { if (f) playSeasonFinaleCue(f.season); }, [f?.season]);
   if (!f) return null;
   const theme = themeOf(f.season), next = themeOf(f.season + 1);
   return <div className="sz-ceremony" role="dialog" aria-label="The Year in Review" data-finale={f.season}>
