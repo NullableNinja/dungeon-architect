@@ -35,10 +35,12 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
 - traps/<trapId>-<look>.webp  art-source/trap-library lv1/lv10/lv25 looks + triggered overlay, 128x128
 - portraits/<championId>.webp art-source/portrait-library champion busts 256x256
 - ui/emblem-<id>.webp     art-source/paper-kit emblems (v0.9 WP-02: Red Tape token, Winded, goals ...) 128x128
-- town/<stem>.webp        doc 59 Town art (art-source/town-library): base layers (baked afterwards), lit overlays and
+- town/<stem>.webp        doc 59 Town art (art-source/town-library): base layers (no die-cut edge unless the manifest asks with edge: true), lit overlays and
                           animated parts cropped to their boxes, the tileable strips and interior bands; boxes in
                           artLibrary.json `town`
 - v1/<id>.webp            doc 48 v1.0 art (art-source/v1-library) at the runtime sizes of the pieces they replace
+- <spec.runtime>/<stem>.webp  stream A1 intake libraries (art-source/<library>/spec.json: bestiary/, events/), at the
+                          spec row's runtime size; boxes in artLibrary.json[spec.key]
 - competitor/<id>.webp    doc 58 section 15 (art-source/competitor-library): CEOs and busts (baked afterwards), doors,
                           icons 128x128 and the report kit; the AV-1 walk panels go to stages/<biome>-walk_<n>.webp
 - fx `states` entries (loot sack, vault door) also get fx/<id>-<state>.webp per named state; ground-anchored
@@ -804,7 +806,9 @@ def competitor(w: Writer, anomalies: list[str]) -> dict:
     return meta
 
 
-TOWN_STRIPS = {'sky', 'ridge', 'road', 'bunting'}
+# full-size tileable strips (doc 59 T1, plus the repaint's skyline depths and fog: TOWN_ART_REQUEST section 5)
+TOWN_STRIPS = {'sky', 'ridge', 'road', 'bunting', 'skyline-far', 'skyline-mid', 'skyline-near', 'fog'}
+TOWN_REPAINT_BATCHES = ('S1', 'S2', 'S3')
 
 
 def _bbox_union(images: list[Image.Image], pad: int = 2) -> tuple[int, int, int, int] | None:
@@ -825,13 +829,21 @@ def town(w: Writer, anomalies: list[str]) -> dict:
       so a lit building costs a small overlay, not a second full facade;
     - animated parts: every frame of a part cropped to the part's common box (frames still stack pixel for pixel);
     - the tileable strips keep their full size (sky opaque, the rest with alpha); the interior bands are opaque.
-    meta[id] = { w, h, baked?, top?, lit?: box, parts: { part: box + frames } } in 2x canvas px, for the Town renderer
-    (`top`: the first row of the art or of a part rising above it, where the game hangs the building's sign)."""
+    meta[id] = { w, h, baked?, top?, lit?: box, parts: { part: box + frames }, emblem?: box, door?: box } in 2x canvas px,
+    for the Town renderer (`top`: the first row of the art or of a part rising above it, where the game hangs the
+    building's sign; `emblem` and `door`: the repaint's painted emblem and doorway, where the game puts the light pool).
+
+    Manifest v2 (the Town repaint, TOWN_ART_REQUEST sections 4 and 5): `edge: false` keeps a base out of
+    tools/bake-paper-outline.py (only `edge: true` asks for the die-cut edge, which the Town no longer has); a repainted
+    id (S1-S3) replaces every legacy T row of that id, whose parts were drawn on the old canvas; pieces with only
+    animated parts (chimney smoke, embers) get a canvas and their part boxes."""
     lib = root / 'art-source' / 'town-library'
     if not (lib / 'manifest.json').exists():
         return {}
     import numpy as np
     entries = json.loads((lib / 'manifest.json').read_text())['entries']
+    repainted = {e['id'] for e in entries if e.get('batch') in TOWN_REPAINT_BATCHES}
+    entries = [e for e in entries if e.get('batch') in TOWN_REPAINT_BATCHES or e['id'] not in repainted]
     master = lambda e: Image.open(lib / e['id'] / f"{Path(e['file']).stem}.png").convert('RGBA')
     meta: dict = {}
     bases: dict[str, Image.Image] = {}
@@ -843,6 +855,11 @@ def town(w: Writer, anomalies: list[str]) -> dict:
             im = master(e)
             bases[key] = im
             item = meta.setdefault(key, {'w': e['w'], 'h': e['h']})
+            if e.get('edge') is True:
+                item['baked'] = True
+            for box in ('emblem', 'door'):
+                if e.get(box):
+                    item[box] = {k: e[box][k] for k in ('x', 'y', 'w', 'h')}
             if e['id'] == 'sky' or e['id'].startswith('interior-'):
                 w.save(im.convert('RGB'), out / 'town' / f'{stem}.webp', quality=80)
             elif e['id'] in TOWN_STRIPS:
@@ -884,6 +901,45 @@ def town(w: Writer, anomalies: list[str]) -> dict:
         if 'top' in item:  # smoke and flags rise above the roof: the sign hangs above them
             item['top'] = min(item['top'], box[1])
     return dict(sorted(meta.items()))
+
+
+def intake(w: Writer, anomalies: list[str]) -> dict:
+    """Stream A1 spec-driven libraries (art-source/<library>/spec.json + manifest.json, checked by
+    art-source/intake/validate_intake.py): the Bestiary (doc 75 section 8) and the live events (doc 72 section 11).
+    Each master -> <spec.runtime>/<stem>.webp at the row's `runtime` size (else its master size); opaque rows lose
+    alpha. artLibrary.json[spec.key][id] = { w, h, frames?, window?, slice?, baked? } at the runtime size; `baked` (the
+    row's `edge: true`) hands the file to tools/bake-paper-outline.py. Skipped while a library has no manifest."""
+    meta: dict = {}
+    for spec_path in sorted((root / 'art-source').glob('*/spec.json')):
+        lib = spec_path.parent
+        if not (lib / 'manifest.json').exists():
+            continue
+        spec = json.loads(spec_path.read_text())
+        rows = {r['id']: r for batch in spec['batches'].values() for r in batch}
+        dest = root / spec['runtime']
+        section = meta.setdefault(spec['key'], {})
+        for e in json.loads((lib / 'manifest.json').read_text())['entries']:
+            row = rows.get(e['id'])
+            if row is None:
+                anomalies.append(f"{lib.name}/{e['file']}: not in spec.json"); continue
+            im = Image.open(lib / e['file']).convert('RGBA')
+            size = tuple(row['runtime']) if row.get('runtime') else (row['w'], row['h'])
+            stem = Path(e['file']).stem
+            if row['alpha'] == 'opaque':
+                w.save(im.convert('RGB'), dest / f'{stem}.webp', size, quality=82)
+            else:
+                w.save(im, dest / f'{stem}.webp', size, quality=86)
+            scale = size[0] / row['w']
+            item = section.setdefault(e['id'], {'w': size[0], 'h': size[1]})
+            if row.get('frames'):
+                item['frames'] = row['frames']
+            if row.get('window'):
+                item['window'] = {k: round(v * scale) for k, v in row['window'].items()}
+            if row.get('slice'):
+                item['slice'] = round(row['slice'] * scale)
+            if row['edge']:
+                item['baked'] = True
+    return {key: dict(sorted(section.items())) for key, section in sorted(meta.items())}
 
 
 def scenery(w: Writer, anomalies: list[str]) -> None:
@@ -935,6 +991,11 @@ def main(argv: list[str] | None = None) -> None:
                    'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies), 'theme': theme(w, anomalies),
                    'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards)),
                    'town': town(w, anomalies), 'competitor': competitor(w, anomalies), 'v1': v1_library(w, anomalies)}
+        extra = intake(w, anomalies)
+        clash = set(extra) & set(library)
+        if clash:
+            raise SystemExit(f'intake spec keys clash with artLibrary.json sections: {sorted(clash)}')
+        library.update(extra)
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).
