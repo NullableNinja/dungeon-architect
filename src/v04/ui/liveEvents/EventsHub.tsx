@@ -17,7 +17,8 @@ import { closeEvents, openEvents, useClock, useEventsOpen, type HubTab as TabId 
 import { gameScreen, hubTabs } from './registry';
 import './loadPlugins'; // E3b / E3c registrations, when their folders are present
 import { FootBar, KitButton, PaperTabs, TitleBar } from '../kit'; // K1's kit (LANGUAGE §6b)
-import { useMusic, useStinger } from '../music'; // E7: the event music state
+import { useStinger } from '../music'; // E7: the finale stinger
+import { eventCue, useEventRoute } from './sound'; // E7's routes and cues (doc 77 §6)
 import './liveEvents.css';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-US');
@@ -76,7 +77,7 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
   const setTab = (t: string) => (onTab ? onTab(t as TabId) : setOwn(t));
   const { clock, now } = useClock();
   const ref = useRef<HTMLDivElement>(null);
-  useMusic('event'); // E7 (doc 77): the hub plays the event theme while open
+  useEventRoute('events'); // E7 (doc 77 §6): the events music
   useStinger(company.liveEvents?.finale ? `finale:${company.liveEvents.finale.instance}` : null, company.liveEvents?.finale ? 'clear' : null);
   useEffect(() => { act(c => c); ref.current?.focus(); const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ev = company.liveEvents;
@@ -90,7 +91,7 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
   const reached = stepsReached(ev), need = nextNeed(ev), ready = claimable(ev);
   const drill = plan?.flashes.find(f => f.id === 'fire_drill');
   const live = drillLive(ev, clock, now), rain = rainCheckOpen(ev, clock);
-  const claimOne = () => act(c => claimWithHooks(c, false, clock, Date.now()), 'milestone');
+  const claimOne = () => { act(c => claimWithHooks(c, false, clock, Date.now()), 'milestone'); eventCue('event_milestone', { musicOnly: true }); };
   const game = gameScreen(), gameLabel = (game?.label(company)) ?? 'The Shredder';
   const extra = hubTabs(company);
   const next4 = Array.from({ length: 4 }, (_, k) => Math.min(ev.steps - 4, Math.max(0, ev.claimed - 1)) + k).filter(i => i >= 0 && i < ev.steps);
@@ -142,7 +143,7 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
       {extra.filter(t => t.id === tab).map(t => <div key={t.id}>{t.render(company, act)}</div>)}
     </div>
     {(tab === 'week' || tab === 'track') && <FootBar count={<><TicketIcon size={16} /> {ev.tickets}</>} label={`Raffle Ticket${ev.tickets === 1 ? '' : 's'}`}>
-      {ready > 0 ? <KitButton variant="primary" onClick={() => act(c => claimWithHooks(c, true, clock, Date.now()), 'milestone')}>Claim all ({ready})</KitButton>
+      {ready > 0 ? <KitButton variant="primary" onClick={() => { act(c => claimWithHooks(c, true, clock, Date.now()), 'milestone'); eventCue('event_milestone', { musicOnly: true }); }}>Claim all ({ready})</KitButton>
         : <KitButton variant="primary" sub="1 Raffle Ticket a play" onClick={() => setTab('shredder')}>{gameLabel}</KitButton>}
     </FootBar>}
   </div>;

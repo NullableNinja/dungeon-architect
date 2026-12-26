@@ -13,6 +13,7 @@ import {
 import type { Act } from '../act';
 import { BinIcon, BpIcon, TapeIcon } from './icons';
 import { JACKPOT_ART, STICKER_ART } from './art';
+import { useEventCue } from './sound';
 import { nowClock, openEvents, useClock } from './store';
 import './liveEvents.css';
 
@@ -35,6 +36,8 @@ export function useStickerDecor(c: CompanyState): ((tile: number) => ReactNode) 
   const instance = ev?.instance ?? '', seed = r?.seed ?? '';
   const stickers = useMemo(() => (on && ev ? raidStickers(c, ev) : null), [on, instance, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const hit = ev?.hit, hitKey = hit && hit.bp > 0 ? `${hit.move}:${hit.tile}:${hit.bp}` : '';
+  // E7 (doc 77 §6): a sticker ticks; the Jackpot corner plays its run; at ×5 it is Bullseye (doc 72 §3).
+  useEventCue(stickers && hit && hitKey ? `le:${seed}:${hitKey}` : null, !stickers || !hit ? null : hit.tile === stickers.jackpot ? (hit.mult >= 5 ? 'bullseye' : 'jackpot') : 'event_tile');
   return useMemo(() => {
     if (!stickers) return undefined;
     const text = EVENT_TEXT[headlineOf(instance)];
