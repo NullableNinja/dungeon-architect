@@ -6553,15 +6553,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gates on e7b056f7: tsc 0; vitest 2,648 passed, 2 failed (inherited from v1-build 82425188, reproduced there and reported), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-004.md).
 
 
-<!-- change: 20261226-claude-v1-k1-005 -->
-### 20261226-claude-v1-k1-005 — K1: HUD numbers abbreviated, a wallet for the raid, walkthrough tab hiding
-- Date: 2026-12-26 UTC. Actor: Claude (K1).
-- **HUD numbers:** the pills show full digits under 10,000 and `abbreviate` above, so 47,168 reads "47.2K" (lead, doc 70 §3.6.1). This adds an optional `format` prop on `system/Odometer.tsx`; the default is unchanged (flagged for R6).
-- **Wallet anywhere:** `Hud.tsx` exports `WalletPills` and `useWallet(company, onGo?)` for S2's raid HUD; without `onGo` the rows are text.
-- **Walkthrough tabs:** `MainBar` takes `hidden` for E6's walkthrough (absent tabs, slot kept, Defend always shows). The lead passes it once `introTabVisible` lands.
-- **Gates:** tsc 0; full vitest 2605 passed, 0 failed; build 0; phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-k1-005.md).
-
-
 <!-- change: 20261226-claude-v1-s4-003 -->
 ### 20261226-claude-v1-s4-003 — S4: Gear on K1's kit, and the five-currency wallet
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4; CurrencySheet handed over from R4 by I1). Branch `claude/v1-s4`, to I1.
@@ -6636,6 +6627,17 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; build 0; phone e2e 78/78.
   - Full vitest 2626 passed. Two failures, `art-int-scenes` and `ca1-art-wiring`, also fail on clean `claude/v1-build` 8242518; they are not from this branch. [Work log](worklogs/claude/20261226-claude-v1-k1-007.md).
 
+<!-- change: 20261226-claude-v1-k1-008 -->
+### 20261226-claude-v1-k1-008 — K1: ItemTile passes axe label-in-name (WCAG 2.5.3), for S4's Gear
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- The tile's name now starts with its visible text ("Lv 21 M, Performance Bow, Mythic, worn by Rivet"), and the foot's spans carry real spaces, because axe had read the visible text as "Lv 21M".
+- **Evidence:** axe on the kit gallery with the experimental rule on went from 19 failures to clean. `k1-kit` 23/23; full vitest 2627 passed, with only the two base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-008.md).
+
+<!-- change: 20261226-claude-v1-k1-009 -->
+### 20261226-claude-v1-k1-009 — K1: PortraitCard and ItemTile take data attributes and overlay children (for S3's Crew)
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- Both components accept `children` (overlays), `className` and `...rest`. The rest props, typed `TileRest` (data-*, aria, handlers), are spread last.
+- **Gates:** tsc 0; K1 tests 29/29; axe on the gallery clean; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-009.md).
 <!-- change: 20261226-claude-v1-town-009 -->
 ### 20261226-claude-v1-town-009 — Town checked against A1's S1–S3 art; bunting behind the facades
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.

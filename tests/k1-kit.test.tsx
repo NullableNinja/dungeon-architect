@@ -48,8 +48,12 @@ describe('K1 kit components', () => {
     const host = mount(<ItemTile art="bow.webp" level={21} rarity="mythic" name="Performance Bow" wearer="w.webp" wearerName="Rivet" selected onClick={onClick} />);
     const b = host.querySelector('button.k-tile.k-tile--item')!;
     expect(b.getAttribute('aria-pressed')).toBe('true');
-    expect(b.getAttribute('aria-label')).toBe('Performance Bow, Mythic, level 21, worn by Rivet');
+    expect(b.getAttribute('aria-label')).toBe('Lv 21 M, Performance Bow, Mythic, worn by Rivet');
     expect(b.querySelector('.k-tile-lv')!.textContent).toBe('Lv 21');
+    // WCAG 2.5.3 (S4's axe label-content-name-mismatch): the name starts with the visible text, spaces included
+    const visible = b.querySelector('.k-tile-foot')!.textContent!.replace(/\s+/g, ' ').trim();
+    expect(visible).toBe('Lv 21 M');
+    expect(b.getAttribute('aria-label')!.startsWith(visible)).toBe(true);
     expect(b.querySelector('.k-rar')!.textContent).toBe('M');
     expect(b.querySelector('.k-wearer img')).toBeTruthy();
     expect((b as HTMLElement).style.getPropertyValue('--rc')).toBe(RARITY.mythic.color);
@@ -194,5 +198,18 @@ describe('K1 kit components', () => {
     click(prev); expect(next).not.toHaveBeenCalled();
     click(host.querySelector('[data-dir="next"]')); expect(next).toHaveBeenCalledOnce();
     expect(host.querySelector('.k-btn--buy')!.textContent).toBe('Collect');
+  });
+  it('S3: PortraitCard and ItemTile pass data attributes and overlay children through', () => {
+    const host = mount(<><PortraitCard art="m.webp" name="Rivet" data-uid="m-7" aria-describedby="why" className="is-pinned"><span className="cr-stamp">Merger</span><span className="ds-sr">pinned</span></PortraitCard>
+      <ItemTile art="b.webp" level={3} name="Bow" data-item="i-2"><span className="lock">L</span></ItemTile></>);
+    const card = host.querySelector('.k-pcard')!;
+    expect(card.getAttribute('data-uid')).toBe('m-7');
+    expect(card.getAttribute('aria-describedby')).toBe('why');
+    expect(card.classList.contains('is-pinned')).toBe(true);
+    expect(card.querySelector('.cr-stamp')!.textContent).toBe('Merger');
+    const tile = host.querySelector('.k-tile')!;
+    expect(tile.getAttribute('data-item')).toBe('i-2');
+    expect(tile.querySelector('.lock')).toBeTruthy();
+    expect(tile.getAttribute('aria-label')).toBe('Lv 3 C, Bow, Common');
   });
 });
