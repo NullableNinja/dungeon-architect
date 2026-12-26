@@ -8993,3 +8993,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i1-019 — E6's good_stop gate on the stop cue (ui/ux2/StopCue.tsx), lead-cleared integration commit
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`. `stopReason` returns null while `introAllows(c, 'good_stop')` is false (Dungeon 1 walkthrough, until b11); no change outside the walkthrough. New tests/i1-good-stop-gate.test.ts.
 - Gates: tsc 0; vitest 3,419 passed, 0 failed; phone e2e 82 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-019.md).
+
+<!-- change: 20261226-claude-v1-i1-020 -->
+### 20261226-claude-v1-i1-020 — I1: Risky fix on the Defend dock (K1) and Dungeons row (S7), S2 loss primary and 48 px plates, S4 goals_strip, S6 one bestFix source
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (a9bc327, lead-file commit), S7 (d3ec578), S2 (c229abf2), S4 (0c5a7ba5) and S6 (8dfe0bd). V04App imports and one test conflict resolved by keeping both sides.
+- Gates: tsc 0; vitest 3,419 passed, 0 failed, 189 skipped; phone e2e 82 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-020.md).
