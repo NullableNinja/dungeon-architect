@@ -45,7 +45,7 @@
     { id: 'gold', name: 'Gold', icon: 'ui/ui-gold.webp', job: 'Hires, rooms, and gear upgrades at the Forge', spend: ['Forge', ROOM.forge],
       held: (d) => d.gold, earn: (d) => [['Repel raids', 'the pot and hero purses'], ['Collect takings', d.takingsPerH ? K().rate(d.takingsPerH) + ' from supervisors' : 'after your first clear']],
       next: (d) => (d.forge && d.forge.max.levels ? `Forge: +${d.forge.max.levels} levels for ${K().fmt(d.forge.max.bones + d.forge.max.gold)} gold (draft numbers)` : 'Forge: opens after Dungeon 1'),
-      note: 'Bones fold into gold (merge map): today\u2019s bones join this balance.' },
+      note: 'Spare gear sells for gold; the Forge is paid in gold (merge map).' },
     { id: 'souls', name: 'Souls', icon: 'ui/ui-souls.webp', job: 'Permanent perks in the Boardroom', spend: ['Boardroom', ROOM.boardroom], lockRank: 'Opens after Dungeon 3',
       held: (d) => d.souls, earn: () => [['Down heroes in raids', 'more from bosses'], ['Collect takings', 'supervisors pay souls too']],
       next: (d) => `Next perk: ${K().fmt(d.nextNodeSouls)} souls · you have ${K().fmt(d.souls)}` },

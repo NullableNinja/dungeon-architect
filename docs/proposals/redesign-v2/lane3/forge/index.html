@@ -73,11 +73,12 @@
     draw(state, _d, K) {
       const d = D[BASE[state]];
       const hud = K.hud({ rank: d.rank, ring: state === 'fresh' ? 0 : 1, gold: d.gold, second: null });
-      const tb = K.titlebar(L.back()[0], 'Forge', { backHref: L.back()[1] });
+      const tb = K.titlebar(L.back()[0], 'Gear', { backHref: L.back()[1] });
+      const tabs = K.tabs([['inventory', 'Inventory', `data-goto-room="${L.ROOM.gear}${location.search}#${BASE[state] === 'fresh' ? 'fresh' : BASE[state]}"`], ['forge', 'Forge', `data-goto-room="${L.ROOM.forge}${location.search}#${BASE[state]}"`], ['treasury', 'Treasury', `data-goto-room="${L.ROOM.treasury}${location.search}#${BASE[state]}"`]], 'forge', 'data-t');
       const front = L.frontOf(d);
       const head = (big, small) => `<div class="k-hero fg-hero">${K.icon('ui/ui-blacksmith.webp', '')}<div><p class="k-why">Spend gold to raise worn gear's level</p><span class="k-power"><small>${small}</small><span class="k-big">${big}</span></span></div></div>`;
       if (state === 'fresh') {
-        return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper"><div class="k-scroll">${head('—', 'Crew power from gear')}` +
+        return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper">${tabs}<div class="k-scroll">${head('—', 'Crew power from gear')}` +
           `<div class="k-row is-locked">${K.icon('ui/ui-lock.webp', '')}<span><span class="k-row-t">The Forge opens after Dungeon 1</span><span class="k-row-m">Raids drop gear. Then upgrade it here.</span></span></div></div>` +
           `<div class="k-dock">${K.next({ title: 'Defend Dungeon 1', meta: 'Raid 1 of 5 · opens the Forge', go: 'Defend', attrs: `data-goto-room="${L.ROOM.raid}"` })}</div></section></div>${K.bar('town', { defend: { sub: 'Fair' } })}</div>`;
       }
@@ -89,7 +90,7 @@
         ? `<button type="button" class="k-row ds-press" data-goto-room="${L.ROOM.gear}#item">${K.icon('ui/stamp-merged.webp', '')}<span><span class="k-row-t">Merge and reforge</span><span class="k-row-m">In each item's file in Gear</span></span>${K.svg.next}</button>`
         : `<div class="k-row is-locked">${K.icon('ui/stamp-merged.webp', '')}<span><span class="k-row-t">Merge and reforge</span><span class="k-row-m">${K.lock('Open at rank 3', null)}</span></span></div>`;
       const audit = `<div class="k-row is-locked">${K.icon('ui/stamp-certified.webp', '')}<span><span class="k-row-t">Item Audit</span><span class="k-row-m">${K.lock('Opens with a Lv 100 item', 7)}</span></span></div>`;
-      return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper"><div class="k-scroll">${head(K.num(pw.before), 'Crew power')}${chips}${tip}` +
+      return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper">${tabs}<div class="k-scroll">${head(K.num(pw.before), 'Crew power')}${chips}${tip}` +
         `<div class="k-stats" style="margin-top:8px"><div class="k-stat"><small>Worn items</small><b>${K.fmt(d.worn)}</b></div><div class="k-stat"><small>Cheapest level</small><b>${K.num(cost(d.forge['1']))}</b><small>gold</small></div><div class="k-stat"><small>+1 on all</small><b>${K.num(cost(d.forge.all))}</b><small>gold</small></div></div>` +
         `<div class="ds-seg fg-seg" role="group" aria-label="How much to upgrade">${SIZES.map(([k, l]) => `<button type="button" class="ds-press" data-act="size" data-v="${k}" aria-pressed="${k === size}">${l}</button>`).join('')}</div>${planBox(d, K, size)}` +
         `<div class="k-list" style="margin-top:12px"><button type="button" class="k-row ds-press" data-open="fg-items">${K.icon('ui/ui-blacksmith.webp', '')}<span><span class="k-row-t">Upgrade one item</span><span class="k-row-m">${K.fmt(d.worn)} worn, front line first</span></span>${K.svg.next}</button>${merge}${audit}</div></div>` +

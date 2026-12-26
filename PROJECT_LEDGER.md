@@ -5467,3 +5467,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - hq-desk: the title is "In-tray" and the subtitle "In-tray: what's free to claim".
 - The Forge tray row is priced in gold.
 - Other round-2 items were already met in d1d29dd. [Work log](worklogs/claude/20261226-claude-redesign-l3-006.md).
+
+<!-- change: 20261226-claude-redesign-l3-007 -->
+### 20261226-claude-redesign-l3-007 — Redesign v2 Lane 3: re-skin to Tommy's mock-ups (Gear headline)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only.
+- Gear matches reference/tommy-chatgpt-gear.png: tabs, tool row, chips, the gold-framed item grid, and the detail panel with one deep-red Upgrade.
+  - The numbers are real, from the engine: the bow at +99 → +102 ATK, Upgrade · 81 gold.
+  - Equip on Bramble (+6,191 power) sits beside Upgrade.
+- Forge and Treasury share the three tabs; the In-tray and the wallet use the kit's v2 skin.
+- review.cjs: lane3 at 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l3-007.md).
