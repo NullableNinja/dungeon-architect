@@ -160,6 +160,21 @@ describe('the stops on the street', () => {
   });
 });
 
+describe('E6: the Dungeon 1 walkthrough gates the Town (introAllows)', () => {
+  it('while the walkthrough runs, only the Tavern (from its beat) or Dungeons alone; the street is never empty', () => {
+    setFeature('intro', true);
+    try {
+      const c = newPlayerCompany('town-intro');
+      const early = ids({ ...c, intro: { beat: 'b0' } } as CompanyState);
+      expect(early).toEqual(['elevator']); // before the Tavern beat: Dungeons stands alone
+      const b4 = ids({ ...c, intro: { beat: 'b4' } } as CompanyState);
+      expect(b4).toContain('tavern');
+      expect(b4.filter(id => id !== 'tavern')).toEqual([]); // every other place waits for the end
+      expect(ids({ ...c, intro: { beat: 'b4', done: true } } as CompanyState).length).toBeGreaterThan(1);
+    } finally { setFeature('intro', null); }
+  });
+});
+
 describe('the Town screen', () => {
   let host: HTMLDivElement, root: Root;
   beforeEach(() => { overlays.reset(); resetTownMemory(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });

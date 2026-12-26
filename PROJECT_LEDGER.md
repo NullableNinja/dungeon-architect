@@ -8270,3 +8270,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - Remodel opens on arrival at Dungeons.
   - The places already cover HQ/rank, the Tavern, Branch Offices, the Treasury and the Boardroom.
 - Gates: tsc 0; vitest 3,307 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-016.md).
+
+<!-- change: 20261226-claude-v1-town-017 -->
+### 20261226-claude-v1-town-017 — Town: street music and step (E7), Ready for Dungeon N (E1b, econ v2 only), walkthrough gate (E6)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- Music:
+  - `town.street` lifts while walking;
+  - `street_step` plays as a place snaps in.
+- The Dungeons card shows `readyForNext` text with a Ready tag, under economy v2 only.
+- `introAllows`: the Tavern from b4, the other places at the end of the walkthrough.
+- Gates: tsc 0; vitest 3,308 passed; full phone e2e 80/80. [Work log](worklogs/claude/20261226-claude-v1-town-017.md).

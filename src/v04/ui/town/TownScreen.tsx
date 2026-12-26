@@ -23,6 +23,9 @@ import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
+import { useCue, useMusicRoute } from '../music/cues';
+import { readyForNext } from '../../engine/progression';
+import { ECON_V2 } from '../../engine/econV2';
 import './town.css';
 
 /** Parallax factors per scroll px: the back row (T art) or the three skyline strips (S repaint), the road and the bunting. */
@@ -140,8 +143,14 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
     const sl = skyline.current;
     if (sl) { sl.style.setProperty('--sx-far', `${-x * PARALLAX.far}px`); sl.style.setProperty('--sx-mid', `${-x * PARALLAX.mid}px`); sl.style.setProperty('--sx-near', `${-x * PARALLAX.near}px`); }
   }, []);
+  // E7: the street's music lifts while walking and settles 250 ms after the strip stops; a step as each place snaps in.
+  const [walking, setWalking] = useState(false);
+  const settle = useRef(0);
+  useMusicRoute('town.street', walking ? 0.5 : 0);
+  useEffect(() => () => window.clearTimeout(settle.current), []);
   const frame = useRef(0);
   const onScroll = useCallback(() => {
+    setWalking(true); window.clearTimeout(settle.current); settle.current = window.setTimeout(() => setWalking(false), 250);
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
       frame.current = 0;
@@ -196,6 +205,11 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
     enter(s.b, el);
   }, [go, enter]);
 
+  useCue(`town:${stop.kind}:${stop.b.id}`, 'street_step');
+  // E1b (doc 70 §3.6.6): "Ready for Dungeon N · it pays ×…" on the Dungeons card, under economy v2 only. The read runs
+  // scratch raids the first time, so it is taken only while the Dungeons card is showing.
+  const isDungeons = stop.kind === 'place' && stop.b.id === 'elevator';
+  const ready = useMemo(() => { if (!isDungeons || !ECON_V2.enabled) return null; try { const r = readyForNext(company); return r.ready ? r.text : null; } catch { return null; } }, [company, isDungeons]);
   const street_ = todoSides(stops, cur);
   // Tommy: every feature two taps from the Town. The rows the street has no place for, and what is waiting at them.
   const extras = TOWN_EXTRAS.filter(x => { try { return x.shown(company); } catch { return false; } });
@@ -245,10 +259,10 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
       <StreetArrow dir="next" disabled={cur === stops.length - 1} count={sides.right} onClick={() => walk(1)}
         label={`Next place${sides.right ? `, ${sides.right} to do` : ''}`} />
     </div>
-    <div className={`k-place tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}`} aria-live="polite">
+    <div className={`k-place tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}${ready ? ' is-ready' : ''}`} aria-live="polite">
       <div className="tw-card-copy" key={`${stop.kind}:${stop.b.id}`}>
         <b className="tw-name">{stop.kind === 'lot' ? 'Empty lot' : stop.b.name}</b>
-        <p className="tw-st">{stop.kind === 'lot' ? lotLine : stop.f.status}</p>
+        <p className="tw-st">{stop.kind === 'lot' ? lotLine : ready ?? stop.f.status}</p>
       </div>
       {stop.kind === 'lot'
         ? <KitButton variant="outline" className="tw-go" onClick={() => { play('tap'); setDirectory(true); }}>Directory</KitButton>

@@ -4,6 +4,7 @@
 // - after it, every open place in street order, then ONE empty lot for the next place to open, which says when.
 import type { CompanyState } from '../../engine/company';
 import { dungeonOf } from '../../engine/dungeon';
+import { introAllows } from '../../engine/intro/progress';
 import { BUILDINGS, DISTRICTS, todoOf, type Building, type FacadeState } from './buildings';
 
 export interface TownStop {
@@ -20,7 +21,12 @@ export const duringFirstDungeon = (c: CompanyState): boolean => !dungeonOf(c, 1)
 /** The stops on the street, given every building's state (in BUILDINGS order). */
 export function townStops(c: CompanyState, facades: readonly FacadeState[]): TownStop[] {
   const stops: TownStop[] = [];
-  BUILDINGS.forEach((b, i) => { const f = facades[i]!; if (!f.locked) stops.push({ kind: 'place', b, f, todo: todoOf(f) }); });
+  // E6's walkthrough (doc 74): while it runs, the Tavern opens at its beat and every other place waits for its end.
+  const allowed = (b: Building) => introAllows(c, b.id === 'tavern' ? 'town_tavern' : 'town_others');
+  BUILDINGS.forEach((b, i) => { const f = facades[i]!; if (!f.locked && allowed(b)) stops.push({ kind: 'place', b, f, todo: todoOf(f) }); });
+  // Never an empty street: before the walkthrough's Tavern beat, the Dungeons place stands alone.
+  if (!stops.length) stops.push({ kind: 'place', b: BUILDINGS[0]!, f: facades[0]!, todo: 0 });
+  if (!introAllows(c, 'town_others')) return stops;
   if (!duringFirstDungeon(c)) {
     // The next real department to open (a planned place with no unlock, the clinic, only when nothing else is closed).
     const closed = BUILDINGS.map((b, i) => ({ b, f: facades[i]! })).filter(x => x.f.locked);

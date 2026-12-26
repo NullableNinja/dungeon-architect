@@ -123,6 +123,10 @@
 .tw-amt .v4-ui-icon { width: 22px; height: 22px; }
 .tw-take .k-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
 .tw-ticket.is-lot .tw-name { color: var(--ds-text-2); }
+/* "Ready for Dungeon N" (L3): a mustard tag on the card; the line itself says where and what it pays */
+.tw-ticket.is-ready { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-2); }
+.tw-ticket.is-ready::before { content: 'Ready'; position: absolute; left: var(--s4); top: -11px; padding: 3px 10px; border-radius: 4px; background: var(--role-reward); color: var(--ds-text);
+  font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 1px 0 var(--role-reward-edge); }
 
 /* a feature opened from the Town (Tommy: two taps): full screen over the street, one back to the Town */
 .tw-feature { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--tw-room); }
