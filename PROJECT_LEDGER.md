@@ -8470,3 +8470,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0; `npx vitest run tests/live-events-ui.test.tsx`: 14 passed.
 - None.
 - [Work log](worklogs/claude/20261226-claude-e3-032.md).
+
+<!-- change: 20261226-claude-e2b-010 -->
+### 20261226-claude-e2b-010 — VQ-28 test under v2: stop before a losing floor (same cause as VQ-25)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2).
+- `tests/v022-qa-vera-04.test.ts` now plays up to 3 Overtime floors, stops before one that would end the shift, and asserts at least one floor was held. It passes on today's economy and with v2 forced. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-010.md).
