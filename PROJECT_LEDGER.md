@@ -9573,3 +9573,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The sale ceremony and notice carry newMarketLine (econV2 on only).
 - The HQ hub shows "The Postal and Kitchen divisions are now Endless boards." with E2's EndlessCard and a lazy EndlessOverlay. It is gated on featureOn('endless') and divisions being earned.
 - Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-027.md).
+
+<!-- change: 20261226-claude-v1-s5-028 -->
+### 20261226-claude-v1-s5-028 — S5: Company attribute buttons no longer clip their price (H1, Tommy's save)
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
+- The mode chips wrap under the heading.
+- Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-028.md).
