@@ -6370,3 +6370,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - The e3c-008 commit failed `check_ledger.py` (e3c-007's work log lacked its own Change ID line); each change id now has its own work log. Docs only.
 - `python3 scripts/check_ledger.py --staged`: PASS.
 - [Work log](worklogs/claude/20261226-claude-e3c-009.md).
+<!-- change: 20261226-claude-preview-hub-002 -->
+### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
+
+<!-- change: 20261226-claude-e3c-010 -->
+### 20261226-claude-e3c-010 — E3c: merge claude/v1-build @ 4b829e3; "Season pass" in the New in preview hub
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- `ui/liveEvents/season/previewEntry.tsx` (id `liveEvents`, order 45) renders `SeasonRoom` with the preview test kit; importing it registers the season's save repair and hooks.
+- Season UI and preview hub tests: 14 passed. `npx tsc --noEmit`: 0. Full vitest: 200 files, 2,660 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-010.md).

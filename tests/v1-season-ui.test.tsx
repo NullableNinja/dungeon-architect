@@ -152,3 +152,16 @@ describe('the preview link for E3\'s entry', () => {
     expect(host.querySelector('[data-season-preview-link]')).toBeTruthy();
   });
 });
+
+describe('the New in preview entry', () => {
+  it('is gated by liveEvents, labelled Season pass, and renders the season room', async () => {
+    const entry = (await import('../src/v04/ui/liveEvents/season/previewEntry')).default;
+    expect(entry).toMatchObject({ id: 'liveEvents', order: 45, label: 'Season pass' });
+    const html = renderToStaticMarkup(<>{entry.render({ company: base(), act: () => {}, onClose: () => {} })}</>);
+    expect(html).toContain('data-season-room');
+  });
+  it('the hub finds it', async () => {
+    const { PREVIEW_ENTRIES } = await import('../src/v04/ui/preview/PreviewHub');
+    expect(PREVIEW_ENTRIES.some(e => e.label === 'Season pass')).toBe(true);
+  });
+});
