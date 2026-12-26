@@ -12,11 +12,11 @@ export class Param {
   cancelAndHoldAtTime(t: number) { this.log('hold', 0, t); }
 }
 export class MockNode {
-  readonly gain: Param; readonly frequency: Param; readonly detune: Param; readonly Q: Param; readonly delayTime: Param;
+  readonly gain: Param; readonly frequency: Param; readonly detune: Param; readonly Q: Param; readonly delayTime: Param; readonly playbackRate: Param;
   type = 'sine'; buffer: unknown = null; loop = false; begin?: number; end?: number; outs: MockNode[] = []; connected = true;
   constructor(readonly ctx: MockCtx, readonly kind: string, readonly id: number) {
     this.gain = new Param(ctx, id, 'gain'); this.frequency = new Param(ctx, id, 'frequency'); this.detune = new Param(ctx, id, 'detune');
-    this.Q = new Param(ctx, id, 'Q'); this.delayTime = new Param(ctx, id, 'delayTime');
+    this.Q = new Param(ctx, id, 'Q'); this.delayTime = new Param(ctx, id, 'delayTime'); this.playbackRate = new Param(ctx, id, 'playbackRate');
   }
   connect(to: MockNode) { this.outs.push(to); return to; }
   disconnect() { this.connected = false; this.outs = []; }
@@ -32,7 +32,8 @@ export class MockCtx {
   createBiquadFilter() { return this.make('filter'); }
   createBufferSource() { return this.make('buffer'); }
   createDelay() { return this.make('delay'); }
-  createBuffer(_c: number, length: number) { const data = new Float32Array(length); return { getChannelData: () => data }; }
+  buffers: Float32Array[] = [];
+  createBuffer(_c: number, length: number) { const data = new Float32Array(length); this.buffers.push(data); return { getChannelData: () => data, sampleRate: this.sampleRate }; }
   opsOn(node: MockNode, field = 'gain') { return this.ops.filter(o => o.node === node.id && o.field === field); }
 }
 export const asCtx = (c: MockCtx) => c as unknown as BaseAudioContext;

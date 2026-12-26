@@ -4,7 +4,7 @@
  * while a file is missing, so art can land one file at a time with no code change.
  */
 import { v05File } from '../artFiles';
-import type { HeadlineId } from '../../engine/liveEvents';
+import type { HeadlineId } from '../../engine/liveEvents/calendar';
 
 export type EventArtId =
   | 'icon-brownie_point' | 'icon-raffle_ticket' | 'icon-ticket_stub' | 'icon-swag_bag'

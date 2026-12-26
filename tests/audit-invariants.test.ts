@@ -7,7 +7,8 @@
  * decodeSave either refuses the save with an Error or returns a company that satisfies the same invariants.
  * Every run is seeded, so a failure message names the seed and step that reproduce it.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { createRng } from '../src/engine/rng';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import {
@@ -362,6 +363,11 @@ function fuzz(seed: string, steps: number, opts: { roundTrip?: boolean; snapshot
   }
   return { c: w.c, log, snapshots };
 }
+
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); tests/currency-merge.test.ts covers the merge.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('audit: random action sequences keep the company consistent', () => {
   // AUDIT_SEEDS / AUDIT_STEPS deepen the soak (passes at 200 seeds × 500 steps as of the audit).

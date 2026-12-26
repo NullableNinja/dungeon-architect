@@ -1,9 +1,10 @@
 /** Tiny original procedural sound effects (Web Audio); no asset files. Muted by the settings toggle. */
 import { isPaperSfx, scheduleSfx, SFX_MIN_GAP_MS, type PaperSfxId, type SfxOptions } from '../audio/paperSfx'; // v1 juice: the paper cue pack
 import { isPaperSfx2, playPaperSfx2, SFX2_MIN_GAP_MS, type PaperSfx2Id } from '../audio/paperSfx2'; // doc 62 §2: sound pack 2
+import { isPaperSfx3, playPaperSfx3, SFX3_MIN_GAP_MS, type PaperSfx3Id } from '../audio/paperSfx3'; // doc 72 §11: pack 3 (E7)
 type LegacySfx = 'tap' | 'hit' | 'crit' | 'ko' | 'heal' | 'miss' | 'coin' | 'level' | 'rankup' | 'win' | 'lose' | 'card';
 /** v1 juice (R-008 sound pass): the twelve original blips, the eighteen paper cues (src/v04/audio/paperSfx.ts) and pack 2's 21 (paperSfx2.ts). */
-export type Sfx = LegacySfx | PaperSfxId | PaperSfx2Id;
+export type Sfx = LegacySfx | PaperSfxId | PaperSfx2Id | PaperSfx3Id;
 let ctx: AudioContext | null = null;
 let enabled = true;
 export const setSoundEnabled = (on: boolean) => { enabled = on; if (!on) stopAmbience(); else if (ambienceWanted) startAmbience(); };
@@ -33,10 +34,16 @@ function tone(a: AudioContext, freq: number, at: number, length: number, type: O
   gain.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + at + length);
   osc.connect(gain).connect(a.destination); osc.start(a.currentTime + at); osc.stop(a.currentTime + at + length + 0.02);
 }
+/** E7 (Q3's sound pass): the legacy hit/crit/ko noise bursts, one cached buffer per length, not a new fill per hit. */
+const noiseBursts = new Map<number, AudioBuffer>();
 function noise(a: AudioContext, length: number, volume: number, at = 0) {
-  const buffer = a.createBuffer(1, Math.floor(a.sampleRate * length), a.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  let buffer = noiseBursts.get(length);
+  if (!buffer || buffer.sampleRate !== a.sampleRate) {
+    buffer = a.createBuffer(1, Math.floor(a.sampleRate * length), a.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+    noiseBursts.set(length, buffer);
+  }
   const src = a.createBufferSource(), gain = a.createGain(), filter = a.createBiquadFilter();
   filter.type = 'lowpass'; filter.frequency.value = 1800; gain.gain.value = volume;
   src.buffer = buffer; src.connect(filter).connect(gain).connect(a.destination); src.start(a.currentTime + at);
@@ -45,7 +52,7 @@ function noise(a: AudioContext, length: number, volume: number, at = 0) {
 export function play(sfx: Sfx, opts?: SfxOptions) {
   if (!enabled) return;
   // v1 juice: paper cues keep the pack's recommended same-cue gap, so a 4x autopilot can't machine-gun them.
-  const gap = isPaperSfx(sfx) ? SFX_MIN_GAP_MS[sfx] : isPaperSfx2(sfx) ? SFX2_MIN_GAP_MS[sfx] : undefined;
+  const gap = isPaperSfx(sfx) ? SFX_MIN_GAP_MS[sfx] : isPaperSfx2(sfx) ? SFX2_MIN_GAP_MS[sfx] : isPaperSfx3(sfx) ? SFX3_MIN_GAP_MS[sfx] : undefined;
   if (gap !== undefined) {
     const now = Date.now(), last = lastAt.get(sfx);
     if (last !== undefined && now - last >= 0 && now - last < gap) return;
@@ -56,6 +63,7 @@ export function play(sfx: Sfx, opts?: SfxOptions) {
   if (!a) return;
   if (isPaperSfx(sfx)) { try { scheduleSfx(a, a.destination, sfx, 0, opts); } catch { /* audio graph refused: stay silent */ } return; }
   if (isPaperSfx2(sfx)) { try { playPaperSfx2(a, a.destination, sfx, 0, opts); } catch { /* audio graph refused: stay silent */ } return; }
+  if (isPaperSfx3(sfx)) { try { playPaperSfx3(a, a.destination, sfx, 0, opts); } catch { /* audio graph refused: stay silent */ } return; }
   switch (sfx) {
     case 'tap': tone(a, 660, 0, 0.05, 'triangle', 0.08); break;
     case 'card': tone(a, 520, 0, 0.08, 'triangle', 0.1); tone(a, 780, 0.06, 0.1, 'triangle', 0.1); break;

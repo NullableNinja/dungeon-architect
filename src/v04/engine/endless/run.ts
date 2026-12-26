@@ -51,6 +51,24 @@ export const ENDLESS_RUN = {
    * floors; 3 gives 7–32 floors at 8 h and 20 h, about the 10–25 floor run docs/71 §2.2 aims at.
    */
   dungeonsBack: 3,
+  /**
+   * Floor 1 is also never above the posted crew (DEMO-2, 2026-12-26: three D13 monsters lost floor 1 at once). The crew's
+   * level is the mean of its `crewTop` highest; floor 1 comes from the deepest dungeon whose raid-1 heroes are at most that
+   * level (`heroLevel(d, 1)` = 1 + 4(d − 1)) less `crewMargin`, so a first run is a climb, not a wall. Pay still follows the tier, inside the
+   * brakes (runPay.ts), so posting a weaker crew only makes the climb shorter.
+   */
+  crewTop: 3,
+  /** ... and this many dungeons below it: the crew walks out to a party it can beat (three posted monsters face 3–4 heroes). */
+  crewMargin: 1,
+  /**
+   * Calibration at Clock in (Q2, 2026-12-26: under economy v2 heroes outgrow their level, so a level match alone let the
+   * same crew lose floor 1). Floor 1 is played in scratch, one candidate dungeon at a time from the deepest allowed down,
+   * with the party `calibrateFloors` floors stronger than floor 1; the first the crew holds is the run's source (`from`,
+   * stored on the run, so the whole run is deterministic). Economy-agnostic: it reads the real fight.
+   */
+  calibrateFloors: 2,
+  /** A run that holds no floor still banks this share of floor 1's gold and its souls (the first run never pays 0). */
+  consolationPct: 50,
   /** Every Nth floor is the corporate raider, every Mth the Nemesis (the Nemesis wins a tie: 50, 100…). */
   raiderEvery: 10, nemesisEvery: 25,
   /** The raider: his HP is this many times the tier's whole champion party (docs/71: 3 laps' worth, one lap). */
@@ -106,14 +124,38 @@ export function clockIn(c: CompanyState, now: number): CompanyState {
     run, seed: `${c.seed}:endless:${run}`, tier: Math.max(1, src.tier), d: src.d, crew: src.crew, floor: 1, crewHp: {},
     cards: [], dealt: [], bank: emptyBank(), log: [],
   };
+  r.from = calibrateFrom(c, r);
   const { summary: _filed, ...farm } = farm0;
   return withFarm(c, { ...farm, tickets: { n: tickets.n - 1, at: tickets.at }, runs: run, run: r });
 }
 
 // ---------- the parties ----------
+/**
+ * Pick floor 1's source dungeon by playing it: from the deepest allowed (`floorFrom`: tier − `dungeonsBack`, never above
+ * the crew's level) down to Dungeon 1, the first whose real floor 1 the crew holds, and the same party `calibrateFloors`
+ * floors stronger too. Floor 1 itself is then held for sure; Dungeon 1 is the floor (the consolation covers the rest).
+ */
+export function calibrateFrom(c: CompanyState, r: EndlessRun): number {
+  const top = floorFrom(c, r);
+  for (let d = top; d > 1; d--) {
+    // The run's real floor 1 (same seed, same walk: so floor 1 is held for sure), and the same party a little stronger.
+    const real: EndlessRun = { ...r, from: d, floor: 1, crewHp: {}, cards: [], dealt: [] };
+    const harder: EndlessRun = { ...real, floor: 1 + ENDLESS_RUN.calibrateFloors, seed: `${r.seed}:calibrate` };
+    if (partyFloor(c, real, false).report.held && partyFloor(c, harder, false).report.held) return d;
+  }
+  return 1;
+}
 /** The run's regulars on floor f: the same crew of three or more (with a tank or a healer), `floorMult` stronger. */
-export function floorParty(c: CompanyState, r: Pick<EndlessRun, 'run' | 'tier' | 'seed'>, floor: number): Hero[] {
-  const from = Math.max(1, r.tier - ENDLESS_RUN.dungeonsBack);
+/** The dungeon floor 1's party comes from: `dungeonsBack` below the tier, and never above the posted crew's level. */
+export function floorFrom(c: CompanyState, r: Pick<EndlessRun, 'tier'> & { crew?: readonly string[] }): number {
+  const back = Math.max(1, r.tier - ENDLESS_RUN.dungeonsBack);
+  const levels = (r.crew ?? []).map(uid => c.monsters.find(m => m.uid === uid)?.level ?? 0).filter(l => l > 0).sort((a, b) => b - a).slice(0, ENDLESS_RUN.crewTop);
+  if (!levels.length) return back;
+  const level = levels.reduce((t, l) => t + l, 0) / levels.length;
+  return Math.max(1, Math.min(back, Math.floor((level - 1) / 4) + 1 - ENDLESS_RUN.crewMargin));
+}
+export function floorParty(c: CompanyState, r: Pick<EndlessRun, 'run' | 'tier' | 'seed'> & { crew?: readonly string[]; from?: number }, floor: number): Hero[] {
+  const from = r.from ?? floorFrom(c, r);
   const total = partiesToClear(from);
   let p = generateRaidParty(`${r.seed}:party:0`, from, 1, total, true, `${r.seed}:gear`);
   for (let k = 1; k < 24 && (p.heroes.length < 3 || isSustainless(p.heroes.map(h => h.classId))); k++) p = generateRaidParty(`${r.seed}:party:${k}`, from, 1, total, true, `${r.seed}:gear`);
@@ -371,6 +413,14 @@ export function playFloor(c: CompanyState): CompanyState {
       : { ...farm, nemesis: { ...m, escaped: m.escaped + 1, last: { floor: r.floor, won: false } } };
   }
   r = { ...r, last: report, log: [...r.log, { floor: r.floor, kind, held: report.held, gold: report.pay.gold, ...(report.raiderPct !== undefined ? { raiderPct: report.raiderPct } : {}) }].slice(-MAX_FLOORS) };
+  if (!report.held && !r.log.some(x => x.held) && r.bank.gold === 0) {
+    // DEMO-2: a run that held nothing still banks a consolation, so a first Clock in never pays 0.
+    const pay = floorPay(r.tier, 1);
+    const gold = Math.max(1, Math.round((pay.gold * ENDLESS_RUN.consolationPct) / 100));
+    report.pay = { gold, souls: pay.souls, xp: 0, crates: 0, rare: 0 };
+    report.consolation = true;
+    r = { ...r, bank: { ...r.bank, gold, souls: r.bank.souls + pay.souls }, log: r.log.map((x, i) => (i === r.log.length - 1 ? { ...x, gold } : x)) };
+  }
   if (!report.held) return payOut(withFarm(c, { ...farm, run: { ...r, offer: undefined } }), 'fell');
   r = { ...r, floor: r.floor + 1 };
   const next = withFarm(c, { ...farm, run: r });

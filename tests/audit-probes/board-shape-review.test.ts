@@ -2,7 +2,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 // @ts-ignore -- Node-only audit switch; the game has no Node types.
 import { env } from 'node:process';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../../src/v04/engine/features';
 import { branchLabel, walk, type BoardLayout } from '../../src/v04/engine/board';
 import { newCompany, type CompanyState } from '../../src/v04/engine/company';
 import { ticketGold, trapDamagePct } from '../../src/v04/engine/data05';
@@ -19,6 +20,9 @@ import { redTapeTokens } from '../../src/v04/engine/redTape';
 import { renovateBlock, renovateFloorPlan } from '../../src/v04/engine/reshape';
 import { exportCode, readCode } from '../../src/v04/engine/saveTransfer';
 import type { TrapId } from '../../src/v04/engine/types';
+// This file guards the switch-off (bones-era) rule, so it runs with the E9 currency merge off (E9, lead-approved).
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
 
 const SHAPES = ['twin', 'lanes', 'spokes'] as const;
 type AuditShape = typeof SHAPES[number];

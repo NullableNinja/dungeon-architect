@@ -2,7 +2,8 @@
  * Live events, stream E3b: what every rotation mini-game screen shares (doc 72 §4–§5.4, LANGUAGE §6b).
  * The rhythm is the same everywhere so a play always feels like a play: **anticipation** (the die shakes, the wheel
  * spins, the reels run, the foil waits), **reveal** (the outcome the engine already fixed), **payoff** (a tier banner,
- * a sound sized to the tier, a buzz on the big ones, and the music ducks under `jackpot` / `milestone`, stream E7).
+ * a sound sized to the tier, a buzz on the big ones, and the music ducks under `jackpot` / `milestone`, stream E7). Doc 72 §11's own cues (pack 3)
+ * go through E3's `eventSfx`, silent until the pack is on the branch.
  * Reduced motion keeps every beat but shortens it to a highlight.
  *
  * The screens are controlled: the events core passes `onPlay`, which spends the Raffle Ticket, applies the grants and
@@ -12,7 +13,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { abbreviate } from '../../../engine/format';
 import { PRIZE_NAME, PRIZE_TABLE, PRIZE_TIERS, sumGrants, type PrizeGrant, type PrizeTier } from '../../../engine/liveEvents/events/contract';
 import { buzz, play, type Sfx } from '../../sound';
-import { useMusic } from '../../music';
+import { useEventRoute } from '../sound';
 import { reducedMotion } from '../../system/feel';
 import { ICON } from './art';
 import './games.css';
@@ -100,7 +101,7 @@ export function GameFrame(props: {
   id: string; title: string; tag: string; tickets: number; R: number; busy: boolean; children: ReactNode; result?: ReactNode;
   verb: string; onOne(): void; onFive?(): void; extraDock?: ReactNode; table?: Readonly<Partial<Record<PrizeTier, { p: number }>>>; onClose?(): void; banner?: ReactNode;
 }) {
-  useMusic('event', props.busy ? 0.6 : 0.2);
+  useEventRoute('events.minigame');
   const none = props.tickets <= 0;
   return (
     <section className={`eg eg--${props.id}`} aria-label={props.title} data-busy={props.busy || undefined}>

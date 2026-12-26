@@ -216,8 +216,16 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
       return;
     }
     if (t.kind === 'corridor') { setSelected(slot); say('Empty corridor selected. Pick a component in the tray to buy it here, or tap a tile to move it here.'); return; }
-    setSelected(slot);
-    pickUp({ what: { from: slot }, via: 'tap', name: tileLabel(d, slot) });
+    // Q1 item 4 (S5): a tap looks; it never lifts. The card below says what the tile does, and Move, Remove and Fit out act.
+    if (selected === slot) { setSelected(null); return; }
+    setSelected(slot); setError(null); setNote(null);
+    say(`${tileLabel(d, slot)} selected. Move, remove or fit it out from the card below.`);
+  };
+  /** The selected tile's Move button: lift it for a tap on a lit place (dragging lifts it directly). */
+  const moveSelected = () => {
+    if (locked || selected === null) return;
+    const t = d.tiles[selected]; if (!t || t.kind === 'corridor') return;
+    pickUp({ what: { from: selected }, via: 'tap', name: tileLabel(d, selected) });
   };
   const onSlotRef = useRef(onSlot); onSlotRef.current = onSlot;
   /** Keyboard: while carrying, the focused slot shows (and says) its fit, as the slot under a finger does. */
@@ -427,7 +435,8 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
   const hint = locked ? 'Showing the current floor plan.'
     : carry ? `Carrying ${carry.name}: ${carry.via === 'tap' ? 'tap a lit place' : 'drop it on a lit place'}${'from' in carry.what ? ', or the tray to sell it' : ''}.${carry.via === 'tap' ? ' Tap it again to put it down.' : ''}`
     : selected !== null && tile?.kind === 'corridor' ? 'Empty corridor selected: pick a component below, or tap a tile to move it here.'
-    : 'Tap a room, then tap where it should go.';
+    : selected !== null && tile ? `${tileLabel(d, selected)} selected: Move, Remove or Fit out below.`
+    : 'Tap a room to see it, or drag it to move it.';
   return <div ref={rootRef} className={`v8-editor v9-remodel dl-editor${carry ? ' dl-carrying' : ''}${carry?.via === 'drag' ? ' dl-dragging' : ''}`} role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor tabIndex={-1}>
     <header className="v8-head dl-head">
       <button type="button" className="v4-secondary v8-done" onClick={() => (ops.length ? setAskDiscard(true) : onClose())}>{ops.length ? 'Discard' : 'Close'}</button>
@@ -466,11 +475,15 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
     <section ref={trayRef} className={`v8-tray dl-tray${sell ? ' dl-sell' : ''}${hover?.at === 'tray' ? ' dl-hot' : ''}${sell && !sell.ok ? ' dl-bad' : ''}`} aria-label={sell ? 'Sell zone' : 'Component tray'} data-drop-tray>
       {sell && carry ? <div className="dl-sell-zone">
         <p><b>{sell.ok ? `Drop here to sell ${carry.name}` : sell.reason}</b><small>{sell.ok ? dropCost(sell) : 'This tile has to stay.'}</small></p>
-        {carry.via === 'tap' && tile && selected !== null && <SelectedPanel company={draft} n={n} slot={selected} tile={tile} locked={locked} onOp={op => { const by = carry; setSelected(null); if (op.op === 'remove' && sell.ok) apply(sell, by); else { push(op); setCarry(null); } }} onDone={() => putDown()} />}
-        {carry.via === 'tap' && !tile && <button type="button" className="v4-secondary danger" disabled={!sell.ok} onClick={sellCarried}>Sell {carry.name}</button>}
+        {carry.via === 'tap' && <div className="v8-actions">
+          <button type="button" className="v4-secondary danger" disabled={!sell.ok} onClick={sellCarried} data-sell-carried>Remove</button>
+          <button type="button" className="v4-secondary" onClick={() => putDown()} data-put-down>Put down</button>
+        </div>}
       </div> : <>
+        {tile && tile.kind !== 'corridor' && selected !== null && <SelectedPanel company={draft} n={n} slot={selected} tile={tile} locked={locked} onMove={moveSelected}
+          onOp={op => { setSelected(null); push(op); }} onDone={() => setSelected(null)} />}
         <h2 className="v8-h a11y-sr">Components</h2>
-        <p className="v4-muted dl-tray-note">{tile?.kind === 'corridor' ? 'Buy for the selected corridor:' : carry ? `Carrying ${carry.name}.` : 'Select an empty corridor on the plan, or drag a component onto it.'}</p>
+        <p className="v4-muted dl-tray-note">{tile?.kind === 'corridor' ? 'Buy for the selected corridor:' : tile ? 'Or pick up a component to put in its place:' : carry ? `Carrying ${carry.name}.` : 'Select an empty corridor on the plan, or drag a component onto it.'}</p>
         {trayRow}
       </>}
     </section>
@@ -646,7 +659,7 @@ export function TrayItem({ company, d, component, slot, locked, onBuy, pickUp, c
   </button>;
 }
 
-export function SelectedPanel({ company, n, slot, tile, locked, onOp, onDone }: { company: CompanyState; n: number; slot: number; tile: BoardTile; locked: boolean; onOp: (op: RemodelOp) => void; onDone: () => void }) {
+export function SelectedPanel({ company, n, slot, tile, locked, onOp, onDone, onMove }: { company: CompanyState; n: number; slot: number; tile: BoardTile; locked: boolean; onOp: (op: RemodelOp) => void; onDone: () => void; onMove?: () => void }) {
   const refund = refundOf(tile);
   const bought = !!tile.paid;
   const d = dungeonOf(company, n);
@@ -659,14 +672,16 @@ export function SelectedPanel({ company, n, slot, tile, locked, onOp, onDone }: 
     </div>
     <p className="v4-muted">{tile.kind === 'trap' ? trapText(tile.trap ?? 'spikes').description : tileText(tile.kind).description}</p>
     <div className="v8-actions">
+      {onMove && tile.kind !== 'corridor' && <button type="button" className="v4-secondary" disabled={locked} onClick={onMove} data-move-selected>Move</button>}
       {tile.kind !== 'corridor' && <button type="button" className="v4-secondary danger" disabled={locked} onClick={() => onOp({ op: 'remove', slot })}>
         Remove{refund.permits || refund.gold ? ` · back ${priceText(refund)}` : ''}</button>}
       {(tile.kind === 'minion_room' || tile.kind === 'trap') && <button type="button" className="v4-buy" disabled={locked || !fitOutAllowed(tile) || left < FRANCHISE.fitPermits}
         onClick={() => onOp({ op: 'fit', slot })}>Fit out Lv {tile.level + 1} · {FRANCHISE.fitPermits} permit</button>}
       <button type="button" className="v4-secondary" onClick={onDone}>Cancel</button>
     </div>
-    {tile.kind !== 'corridor' && <small className="v4-muted">{bought ? `Removing returns every permit and ${FRANCHISE.goldRefundPct}% of the gold paid.` : 'Standard equipment is returned to the supplier for nothing; Reset to standard brings it back.'}{tile.level > 1 ? ' Its levels wait in the stockroom for the next room or trap you place here.' : ''}
-      {(tile.fit ?? 0) > 0 ? ` Fitted out ${tile.fit}/${FRANCHISE.fitCap} levels with permits.` : ''}{staffed ? ' Its staff would go to the break room.' : ''}</small>}
+    {/* Q1 item 6 (S5): one short line; the board keeps its room on a phone */}
+    {tile.kind !== 'corridor' && <small className="v4-muted">{bought ? `Remove: every permit and ${FRANCHISE.goldRefundPct}% of the gold back.` : 'Remove: nothing back; Reset to standard returns it.'}
+      {tile.level > 1 ? ' Levels are kept.' : ''}{(tile.fit ?? 0) > 0 ? ` Fitted out ${tile.fit}/${FRANCHISE.fitCap}.` : ''}{staffed ? ' Staff go to the break room.' : ''}</small>}
   </section>;
 }
 
