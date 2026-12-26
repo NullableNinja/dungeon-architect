@@ -70,15 +70,15 @@
     const tiles = [
       { id: 'branches', name: 'Branch Offices', why: 'Idle gold', img: 'ui/ui-gold.webp', st: open.branches ? `${window.K.rate(d.branches.total)} gold` : LOCK.branches, dot: open.branches && d.branches.levelAll[1]?.levels > 0, href: room('branch-offices', save) },
       { id: 'boardroom', name: 'Boardroom', why: 'Directors and strategy', img: ART.lord(pick?.id || 'basement'), game: true, st: open.boardroom ? (open.directors && pick && pick.seat !== dir.frontier ? 'A seat to fill' : `Next node ${window.K.fmt(d.strategy.next)} souls`) : LOCK.boardroom, dot: open.directors && pick && pick.seat !== dir.frontier, href: room('boardroom', open.directors ? save : 'strategy') },
-      { id: 'buyout', name: 'Buyout', why: 'Sell the company, restart stronger', img: 'ui/cert-dividend.webp', st: open.buyout ? `Offer: ${d.partners.offer} partners` : LOCK.buyout, href: room('silent-partners', save === '20h' ? 'sell' : 'locked') },
+      { id: 'buyout', name: 'Buyout', why: 'Sell the company, restart stronger', img: 'ui/cert-dividend.webp', st: open.buyout ? `Offer: ${window.L4.B2.view(d).offer} partners` : LOCK.buyout, href: room('silent-partners', save === '20h' ? 'sell' : 'locked') },
       { id: 'endless', name: 'Endless Dungeon', why: 'Your own showcase dungeon', img: 'ui/ui-dungeons.webp', st: open.endless ? 'Showcase · PvP' : LOCK.endless, href: '../../endless/index.html' },
       { id: 'memo', name: 'Memo', why: 'Daily jobs and rewards', img: 'ui/ui-handbook.webp', st: open.memo ? (memoN ? `${memoN} to claim` : 'All read') : LOCK.memo, n: open.memo ? memoN : 0, href: lane(5, 'memo') },
 ].map((t) => ({ ...t, locked: !open[t.id] }));
     // Next card (C2, C11): what is ready first, then the step that moves the career.
     let next;
-    const p = d.partners, sell = p && p.advice.tone === 'sell' && variant !== 'after';
+    const p = window.L4.B2.view(d), sell = p && p.advice.tone === 'sell' && variant !== 'after'; // economy B2 draft
     if (variant === 'promo') next = { kicker: 'Promotion ready', title: `File for promotion to rank ${d.rank + 1}`, meta: `${d.ranks[d.rank].title} · +15% all crew stats`, img: ART.rank(d.rank + 1), go: 'File', attrs: 'data-act="promote"' };
-    else if (sell) next = { kicker: 'Worth it now', title: `Sell the company: +${p.offer} partners`, meta: `+${p.gainPct}% gold, XP and monster stats for good`, img: 'ui/cert-dividend.webp', go: 'Review', attrs: `data-goto-room="${room('silent-partners', 'sell')}"` };
+    else if (sell) next = { kicker: 'Worth it now', title: `Sell the company: +${p.offer} partners`, meta: `+${p.gainPct}% gold, XP and monster stats for good · draft`, img: 'ui/cert-dividend.webp', go: 'Review', attrs: `data-goto-room="${room('silent-partners', 'sell')}"` };
     else if (claim + (deep >= 3 ? 1 : 0) > 0 && deep >= 2) next = { title: `Claim ${claim + (deep >= 3 ? 1 : 0)} in the Memo from the Board`, meta: 'Case Files page · Board envelope', img: 'ui/ui-handbook.webp', go: 'Open', attrs: `data-goto-room="${lane(5, 'memo')}"` };
     else if (save === 'fresh') next = { title: 'Claim 5 free upgrade levels', meta: 'In-tray · the first level of each attribute is on the house', img: 'ui/stat-might.webp', go: 'Claim', attrs: 'data-act="freeLevels"' };
     else next = { done: true, title: 'A good place to stop', meta: `Next goal: ${50 - done} upgrade levels to promotion`, img: 'ui/stat-promotion.webp' };
@@ -109,9 +109,9 @@
           ? `<button type="button" class="hq-tile is-locked ds-press" data-act="locked" data-t="${t.id}" aria-label="${t.name}: ${t.why}. ${t.st}. Tap for what it does">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small></button>`
           : `<button type="button" class="k-tile hq-tile ds-press" data-goto-room="${t.href}" aria-label="${t.name}: ${t.why}. ${t.st}">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small>${badge}</button>`;
       }).join('');
-      const p = d.partners, deep = h.deep;
+      const p = window.L4.B2.view(d), deep = h.deep; // economy B2 draft numbers
       const prestige = deep >= 5 && state !== 'ceremony' ? K.prestige({ partners: p.held, pct: Math.round((p.multNow - 1) * 100), gain: p.offer, gainPct: p.gainPct, ready: p.advice.tone === 'sell', attrs: `data-goto-room="${room('silent-partners', 'sell')}" style="margin-top:var(--s2)"` })
-        : state === 'ceremony' ? '' : `<p style="margin-top:var(--s2)">${K.lock('Silent Partners: first offer', 5)}</p>`;
+        : state === 'ceremony' ? '' : `<p style="margin-top:var(--s2)">${K.lock('Investors', 5)}</p>`;
       const tray = h.save === '20h' && state !== 'ceremony' ? `<div class="k-notice" style="margin-top:var(--s2)"><p>Takings to collect in the in-tray</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${lane(3, 'hq-desk', '20h')}">Open</button></div>` : '';
       const nextCard = state === 'ceremony' ? K.next({ kicker: 'Next', title: 'Upgrade toward rank 9 · 50 levels', meta: 'Rank 9 opens Absurd merges at the Forge', img: 'ui/stat-promotion.webp', go: 'Career', attrs: 'data-open="career"' }) : K.next(h.next);
       let html = `<div class="ds-app">${K.hud({ rank, ring: Math.min(1, s.done / 50), gold: s.gold, second: ['souls', h.souls] })}` +

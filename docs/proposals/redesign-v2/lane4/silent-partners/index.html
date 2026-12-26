@@ -27,7 +27,8 @@
 <script src="../shared/lane4.js"></script>
 <script>
 (function () {
-  const { D, room, sess, shareMult } = window.L4;
+  const { D, room, sess, B2 } = window.L4;
+  const shareMult = B2.mult; // draft numbers (economy B2): +3% a partner
   const SAVE = { locked: '3h', wait: '8h', sell: '20h', confirm: '20h', after: '20h' };
   const pct = (m) => Math.round((m - 1) * 100);
 
@@ -37,10 +38,10 @@
     why: 'Silent Partners buy the company. You restart at rank 1 with no gold, but keep your monsters, gear, souls and Directors, and every partner adds +2% gold, XP and monster stats for good. Deeper dungeons get bigger offers.',
     states: [['locked', 'Locked (3 h)'], ['wait', 'Worth waiting (8 h)'], ['sell', 'Good time (20 h)'], ['confirm', 'Confirm sale'], ['after', 'After the sale']],
     render(state, _d, K) {
-      const d = D(SAVE[state]), p = d.partners;
+      const d = D(SAVE[state]), p = B2.view(d); // economy v2 option B2, draft numbers
       const app = (inner, back = SAVE[state]) => `<div class="ds-app">${K.hud({ rank: state === 'after' ? 1 : d.rank, ring: 0.2, gold: state === 'after' ? 0 : d.gold, second: ['souls', d.souls] })}${K.titlebar('HQ', 'Buyout', { backHref: room('hq', back) })}<div class="ds-body-host k-titled"><section class="k-room is-paper">${inner}</section></div>${K.bar('hq', { defend: { compact: true, sub: state === 'after' ? 'Fair' : 'Risky' } })}</div>`;
       const sub = '<p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0">Sell to Silent Partners; restart stronger</p>';
-      const rule = `<div class="sp-rule">${K.icon('ui/stat-promotion.webp', '', 'ds-art', 28)}<span>1 partner = +2% gold, XP and monster stats, for good</span></div>`;
+      const rule = `<div class="sp-rule">${K.icon('ui/stat-promotion.webp', '', 'ds-art', 28)}<span>1 partner = +3% gold, XP and monster stats, for good · <i>draft</i></span></div>`;
       if (state === 'locked') return app(`<div class="k-scroll">${sub}${rule}<div class="ds-empty" style="padding-top:var(--s4)">${K.icon('ui/stat-promotion.webp', '')}<p class="ds-title">Investors make an offer once Dungeon 5 is cleared</p><p class="k-why">You are on Dungeon 3. The deeper you clear, the more partners they offer.</p></div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 3<span class="k-btn-sub">2 more clears to an offer</span></button></div>`);
       if (state === 'after') {
         const held = p.offer, m = shareMult(held);
@@ -49,7 +50,7 @@
           `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 1<span class="k-btn-sub">Re-clears in one raid · ×${m.toFixed(2)} stats</span></button></div>`, 'fresh');
       }
       const good = p.advice.tone === 'sell';
-      const verdict = `<div class="sp-verdict"><span class="ds-chip ds-chip--status" data-tone="${good ? 'good' : 'risky'}">${good ? 'Good time to sell' : 'Worth waiting'}</span><span class="k-why" style="font-size:var(--t-caption)">${good ? `This sale adds +${p.gainPct}%; anything over +25% is worth the restart.` : `Selling now adds only +${p.gainPct}%. At ${p.forecasts[1].label.replace('At ', '')} (${p.forecasts[1].dungeonsAway} more dungeon${p.forecasts[1].dungeonsAway > 1 ? 's' : ''}) the offer is ${p.forecasts[1].offer} partners.`}</span></div>`;
+      const verdict = `<div class="sp-verdict"><span class="ds-chip ds-chip--status" data-tone="${good ? 'good' : 'risky'}">${good ? 'Good time to sell' : 'Worth waiting'}</span><span class="k-why" style="font-size:var(--t-caption)">${good ? `This sale doubles your partners’ bonus: +${p.gainPct}% (×${p.multAfter.toFixed(2)}).` : `Selling now adds +${p.gainPct}%, not yet double. At ${p.forecasts[1].label.replace('At ', '')} (${p.forecasts[1].dungeonsAway} more dungeon${p.forecasts[1].dungeonsAway > 1 ? 's' : ''}) the offer is ${p.forecasts[1].offer} partners.`}</span></div>`;
       // v2 look (LANGUAGE §6b): the decision as a riveted K.detail panel, before → after, with the one primary
       const sellBtn = `<button type="button" class="ds-btn ${good ? 'ds-btn--primary' : 'ds-btn--secondary'} ds-press k-stack" data-open="confirm">Sell the company<span class="k-btn-sub">+${p.offer} partners · +${p.gainPct}% for good</span></button>`;
       const trade = K.detail({ img: 'ui/cert-dividend.webp', name: `+${p.offer} partners`, meta: `${good ? 'Good time to sell' : 'Worth waiting'} · ~${p.back.hours} h back to D${p.back.best}`,
@@ -79,7 +80,8 @@
         '“You keep · Directors 6 of 6” is stale: there are 13 (S5, a code bug for the integrator: `partnersView` hard-codes 6).',
       ],
       changed: [
-        '<b>The rule first</b>: a note card under the offer, “1 partner = +2% gold, XP and monster stats, for good” (C3, C4).',
+        '<b>The rule first</b>: a note card under the offer, “1 partner = +3% gold, XP and monster stats, for good” (C3, C4). <b>Draft numbers</b> (economy v2 option B2, pending Tommy).',
+        '<b>Economy B2 draft</b>: offer ⌊(D−3)^2.2⌋ at the deepest cleared dungeon, +3% each; worth it when the sale at least doubles the bonus. 20 h (D12 cleared): +125 partners, +375% (×4.75). Today’s engine on the same save: +52 partners at +2% = +104%, “good time” over +25%. The orchestrator’s note says 158 for the 20 h save, which is D13 (the frontier); the engine and this room use the deepest cleared dungeon, D12.',
         '<b>Gain beside cost</b>: “You gain +104% for good” and “It costs ~1 h to get back to D12 · rank 7 → 1 · 703K gold → 0” as two equal cards (C10 order applied to a decision).',
         '<b>The verdict says why</b>: “Good time to sell · this sale adds +104%; anything over +25% is worth the restart”, or “Worth waiting · at D6 the offer is 7 shares” (the engine’s own advice and threshold).',
         '<b>When waiting is right, Sell is not tomato</b>: the primary becomes paper so the screen does not push a bad sale (ethics; C1).',
@@ -91,7 +93,7 @@
       ],
       taps: [['Decide whether to sell', '3 + 2 screens of reading', '2 + 0 scroll'], ['Sell', 4, 4], ['See what restarts', '2 + scroll', 3]],
       perf: { before: { dom: 273, longTaskMs: 177, imageKB: null }, after: { dom: 220, longTaskMs: '<50', imageKB: 95 }, note: 'Before: live Buyout drawer on the 20 h save, 4× CPU. After (sell state, v2 skin): 220 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 1 ms to paint at 1×, 95 KB of images in view (audit-scripts/metrics-after.json).' },
-      tommy: [],
+      tommy: [{ rule: 'Buyout today: offer ⌊(D−3)^1.8⌋ partners at the deepest cleared dungeon, +2% each to gold, XP, bones and monster stats; the advice says sell when the sale adds over +25%.', proposal: 'Economy v2 option B2 (doc 70, claude/economy-v2): ⌊(D−3)^2.2⌋, +3% each (bones fold into gold), sell when the sale at least doubles the bonus. Shown here as draft numbers.', why: 'The sell moment lands about every 1.5 h after the first (D8, ~9 h) and reads as “doubles your bonus”, which is easy to judge.' }],
       links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h'], ['Branch Offices', '../branch-offices/index.html#20h']],
     },
     checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C13: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },

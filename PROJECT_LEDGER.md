@@ -5513,3 +5513,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l4-009 — Redesign v2 Lane 4: re-skin to Tommy's mock-ups
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`; kit/reference/LANGUAGE from `claude/redesign-v2` 2d79bd7. Design phase; no src/ change.
 - Gold-framed HQ tiles, Boardroom portrait cards + detail panel, Buyout decision panel, outlined tools, gold Remodel pieces. review.cjs: 0 fails on every Lane 4 room. [Work log](worklogs/claude/20261226-claude-redesign-l4-009.md).
+
+<!-- change: 20261226-claude-redesign-l4-010 -->
+### 20261226-claude-redesign-l4-010 — Redesign v2 Lane 4: economy v2 option B2 as draft numbers
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change; B2 pending Tommy.
+- Buyout and HQ prestige on B2 (+3% a partner, ⌊(D−3)^2.2⌋, sell when the sale doubles the bonus; 20 h +125 / +375%), today's engine numbers in the notes; Branch Offices ladder Today / Draft B2 (×1.9 per dungeon). [Work log](worklogs/claude/20261226-claude-redesign-l4-010.md).
