@@ -293,7 +293,7 @@
    {
     "id": "crew-senior",
     "wing": "crew",
-    "name": "Senior Staff",
+    "name": "The Corner Offices",
     "flavour": "Epic employees. Their door is always closed.",
     "completeAt": 3,
     "entries": "crew-senior (4 epic types)",
@@ -352,7 +352,7 @@
    {
     "id": "grade-epic",
     "wing": "grades",
-    "name": "Principal Staff",
+    "name": "Principal Appointments",
     "flavour": "Four different types at Epic or better.",
     "completeAt": "grade",
     "grade": "epic",

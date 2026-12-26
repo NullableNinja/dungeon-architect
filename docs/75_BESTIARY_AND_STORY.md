@@ -40,8 +40,8 @@ The Bestiary is a binder with five wings and 26 pages, holding 88 entries (95 wi
 
 | Wing | What | Entries | Pages |
 |---|---|---:|---|
-| **Crew Files** | Monster types as personnel dossiers | 32 | Ground Floor (8 common) · Mezzanine (8 uncommon) · Middle Management (8 rare) · Senior Staff (4 epic) · The Top Floor (4 legendary) |
-| **Grade Ledger** | The grade variants: how many types have reached each grade | 6 grades | Confirmed in Post (uncommon) · Senior Appointments (rare) · Principal Staff (epic) · Distinguished Service (legendary) · Emeritus (mythic) |
+| **Crew Files** | Monster types as personnel dossiers | 32 | Ground Floor (8 common) · Mezzanine (8 uncommon) · Middle Management (8 rare) · The Corner Offices (4 epic) · The Top Floor (4 legendary) |
+| **Grade Ledger** | The grade variants: how many types have reached each grade | 6 grades | Confirmed in Post (uncommon) · Senior Appointments (rare) · Principal Appointments (epic) · Distinguished Service (legendary) · Emeritus (mythic) |
 | **Visitors** | Wanted posters and HR complaints | 8 classes, 3 champions, the Nemesis, 12 story parties (+7 proposed in doc 57) | Knights … Paladins (the 8 Case Files class pages, unchanged) · Special Cases (unchanged) · Repeat Offenders (new) |
 | **The Board** | Board biographies of the 13 Lords | 13 | The Founding Board (6) · The Full Board (7) |
 | **Site Reports** | Every dungeon theme, with its supervisor | 13 | The Old Building (6) · The Tower Block (7) |
@@ -157,11 +157,11 @@ per page. Every page also gives a title or a cosmetic.
 | Ground Floor | 8 common types at full dossier | 20 | title *Floor Walker* |
 | Mezzanine | 8 uncommon types at full dossier | 30 | title *Mezzanine Regular* |
 | Middle Management | 8 rare types at full dossier | 40 | title *Line Manager* |
-| Senior Staff | 4 epic types at full dossier | 50 | title *Head of Department* |
+| The Corner Offices | 4 epic types at full dossier | 50 | title *Head of Department* |
 | The Top Floor | 4 legendary types at full dossier | 40 | title *Penthouse Key-Holder* |
 | Confirmed in Post | 8 types ever at uncommon+ | 15 | teal-taped crew frame |
 | Senior Appointments | 8 types ever at rare+ | 25 | pinned crew frame |
-| Principal Staff | 4 types ever at epic+ | 40 | wax-seal letterhead |
+| Principal Appointments | 4 types ever at epic+ | 40 | wax-seal letterhead |
 | Distinguished Service | 2 types ever at legendary+ | 50 | brass-cornered binder |
 | Emeritus | 1 type at mythic | **0** | title *Emeritus Employer* + gold-foil frame |
 | Repeat Offenders | 3 champions and the Nemesis each beaten 3 times | 40 | title *Most Wanted (by Them)* |
@@ -178,9 +178,14 @@ per page. Every page also gives a title or a cosmetic.
 comparison, first clears pay 30 to 90 each (`GEMS`, `data05.ts`) and the daily briefing pays 5 per objective plus 20 per
 7-day streak.
 
+The monetization planner (doc 73 §1.4) targets about 50 gems a week for a free player, with one-time milestones as a
+separate 0 to 40 a week. 610 fits if cycle one takes a typical player 15 weeks or more. If doc 70's cycle is shorter,
+the plan is to trim to about 400 from the middle pages and keep the early ones. The table is already back-loaded: small
+early pages, and the Full Board, Distinguished Service and Complete Records late.
+
 **Fairness.**
 - **Emeritus pays no gems.** Mythic recruits come from gem-bought Mythic Contracts, so gems back would be a
-  buy-to-earn loop.
+  buy-to-earn loop. If doc 73's T2 passes (contracts off gems; mythics from an earned ticket), Emeritus could pay gems.
 - **The Top Floor must count legendary types from any earned source.** Hiring Contracts can be bought with earned gems.
 - No page, entry or layer is ever sold.
 - There is no gem skip for a layer.
@@ -236,9 +241,17 @@ every floor becomes Chairman.
 Chairman never paid. Cycle-two clears show a one-line Board minute instead of a memo, so nothing repeats. A full beat
 returns at each cycle's top floor.
 
-**The Dungeon 1 intro.** The Dungeon 1 beat runs after the walkthrough's last step, the first clear, and introduces
-nothing the walkthrough teaches. The intro designer owns the D1 beat list (ROOMS.md hand-offs); the names and lines here
-are offered to it (§10).
+**The Dungeon 1 intro.** The intro designer owns the D1 beat list (doc 74, ROOMS.md hand-offs) and has aligned on
+timing. Their b9 is the CLEARED stamp at about 11:30 into a new game ("5 of 5 parties repelled", +1,000 gold), followed
+by the Acting supervisor clocking in. Their b11 is "Ready for Dungeon 2". The D1 memo sits between b9 and b11, or folds
+into b11, and teaches nothing.
+
+I've offered them the narrator, the Office of the Chairman, as an optional line for their b0 premise. I've also flagged
+two consistency points:
+- The shipped Basement supervisor is Mosswick Dampwell.
+- The shipped D1 story parties are The One-Man Committee, The Unpaid Investigators, The Pocket Patrol and the Platinum
+  Inspectors with Dame Terribly Professional. The intro's placeholder parties would each need a wanted poster if they
+  replace these.
 
 Every Lord has a story role and a personality in `bestiary.json` (`lords[].storyRole`, `personality`), so their
 existing join, tenure and ability lines stay consistent with the spine. **All of this is draft canon** (doc 10, V9).
@@ -295,6 +308,12 @@ states:
   Silhouette (1 h), Basics (3 h), Full dossier (8 h), Secret (20 h).
 - **The Knight's wanted poster**: 50 downed, 20 of 27 mugshots, 3 HR complaints.
 - **Baron Grundel's board biography**, with the Dungeon 1 memo to reread.
+- **The reading screens.** Dossier prose (backstory, review, likes, incidents), all five field notes and the Lord's
+  biography open in sheets, so no text block on a screen runs over two lines (C7). Secrets aren't in the page until
+  they unlock: a redaction bar stands in.
+- **Links.** The dossier links to Lane 2's monster file (`lane2/monster-file`). Bestiary statistics are per type and
+  lifetime, and per-monster statistics stay in the monster file.
+- **The entry.** `bestiary/index.html` is the workstream entry and opens the Bestiary at 20 h.
 - **The page-complete gem ceremony** (The Founding Board, +40 gems).
 
 `story-beat/index.html` shows the memo sheet for Dungeons 1, 7 and 13.
@@ -303,8 +322,9 @@ The numbers come from `tests/fixtures/saves` through the extractor. To rebuild, 
 estimated from the save's company totals until they exist.
 
 **Live checks: all pass except these:**
-- **The word budget on the reading screens.** A dossier is a page you open to read, so I'm asking for a C7 and word-budget
-  exception for dossier prose only. Controls and first-view chrome stay within budget.
+- **The word budget on the reading screens** (dossier L2 to L4, poster, biography: 114 to 139 words, against a budget
+  of 80). A dossier is a page you open to read, so I'm asking for a word-budget exception for these screens only. C7 passes
+  everywhere.
 - **The ceremony state's HUD and tomato checks.** The kit applies the room's one type, `list`, to all twelve states.
 
 ## 10. Coordination
@@ -316,7 +336,15 @@ estimated from the save's company totals until they exist.
 | Monetization planner (`session_019NhYc6…ab`) | 2026-12-26 | The gem table and the fairness rules (no buy-to-earn loop, Top Floor earnable, nothing sold) |
 | Dungeon 1 intro designer | via the orchestrator | The D1 story beat and its place after the walkthrough |
 
-Replies are recorded in the work log. Amounts stay "draft" until both money designers agree.
+**Replies:**
+- **Orchestrator.** Gave the intro designer's id. Added Bestiary, Dossier and Page to LANGUAGE §2. Logged the Case
+  Files move as a [Tommy] decision; Lane 5 will design the Memo so it works either way. Asked for the prose in sheets and
+  links to the monster file (both done).
+- **Monetization.** 610 works if cycle one is 15 weeks or more; agrees on Emeritus, the Top Floor rule and no shop links.
+- **Intro designer.** Sent the b9 and b11 timing (§6). I replied with the D1 beat, the narrator and the consistency notes.
+- **Economy.** No reply yet; followed up on the cycle length and the grade unlock dungeons.
+
+Amounts stay "draft" until the economy designer confirms the cycle length.
 
 ## 11. Build estimate (the lead)
 

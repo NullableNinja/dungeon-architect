@@ -5495,3 +5495,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - `docs/proposals/bestiary/bestiary.json`: about 15,600 words, all draft. Prototypes: `docs/proposals/redesign-v2/bestiary/{bestiary,story-beat}/`.
 - **Evidence:** `validate.py` PASS; the prototype rebuilds from the golden saves; no console errors at 390×844.
 - **Open:** Tommy's decisions (doc 75 §12, doc 76 §8); the narrative voice pass. No game code touched. [Work log](worklogs/claude/20261226-claude-bestiary-001.md).
+
+<!-- change: 20261226-claude-bestiary-002 -->
+### 20261226-claude-bestiary-002 — Bestiary prototype review fixes; replies from monetization, the intro designer and the orchestrator recorded
+- Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer).
+- Prototype changes:
+  - an entry page at `bestiary/index.html`;
+  - dossier prose and the Lord biography in sheets (C7 passes everywhere);
+  - links to Lane 2's monster file;
+  - secrets not in the DOM until they unlock;
+  - banned control and title words cleared.
+- Doc 75 records:
+  - monetization: 610 fits a cycle of 15 weeks or more;
+  - the D1 intro timing (b9 and b11);
+  - the orchestrator's rulings.
+- The economy cycle length is still pending. `validate.py` PASS; no page errors. [Work log](worklogs/claude/20261226-claude-bestiary-002.md).
