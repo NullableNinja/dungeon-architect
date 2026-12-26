@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 1,
   "library": "town",
   "entries": [
     {
@@ -313,6 +313,26 @@
       "batch": "T1"
     },
     {
+      "file": "src/v04/art/v05/town/bunting-base.webp",
+      "id": "bunting",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 512,
+      "h": 96,
+      "batch": "T1"
+    },
+    {
+      "file": "src/v04/art/v05/town/bench-base.webp",
+      "id": "bench",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 200,
+      "h": 120,
+      "batch": "T1"
+    },
+    {
       "file": "src/v04/art/v05/town/forge-base.webp",
       "id": "forge",
       "layer": "base",
@@ -553,6 +573,56 @@
       "batch": "T2"
     },
     {
+      "file": "src/v04/art/v05/town/clinic-base.webp",
+      "id": "clinic",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 312,
+      "h": 498,
+      "batch": "T2"
+    },
+    {
+      "file": "src/v04/art/v05/town/clinic-lit.webp",
+      "id": "clinic",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 312,
+      "h": 498,
+      "batch": "T2"
+    },
+    {
+      "file": "src/v04/art/v05/town/clinic-steam-1.webp",
+      "id": "clinic",
+      "layer": "animated",
+      "part": "steam",
+      "frame": 1,
+      "w": 312,
+      "h": 498,
+      "batch": "T2"
+    },
+    {
+      "file": "src/v04/art/v05/town/clinic-steam-2.webp",
+      "id": "clinic",
+      "layer": "animated",
+      "part": "steam",
+      "frame": 2,
+      "w": 312,
+      "h": 498,
+      "batch": "T2"
+    },
+    {
+      "file": "src/v04/art/v05/town/clinic-steam-3.webp",
+      "id": "clinic",
+      "layer": "animated",
+      "part": "steam",
+      "frame": 3,
+      "w": 312,
+      "h": 498,
+      "batch": "T2"
+    },
+    {
       "file": "src/v04/art/v05/town/clinic-cots-1.webp",
       "id": "clinic",
       "layer": "animated",
@@ -571,6 +641,66 @@
       "w": 312,
       "h": 498,
       "batch": "T2"
+    },
+    {
+      "file": "src/v04/art/v05/town/boardroom-base.webp",
+      "id": "boardroom",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 328,
+      "h": 708,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/boardroom-lit.webp",
+      "id": "boardroom",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 328,
+      "h": 708,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/boardroom-envelope-1.webp",
+      "id": "boardroom",
+      "layer": "animated",
+      "part": "envelope",
+      "frame": 1,
+      "w": 328,
+      "h": 708,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/boardroom-envelope-2.webp",
+      "id": "boardroom",
+      "layer": "animated",
+      "part": "envelope",
+      "frame": 2,
+      "w": 328,
+      "h": 708,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/training-base.webp",
+      "id": "training",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 320,
+      "h": 520,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/training-lit.webp",
+      "id": "training",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 320,
+      "h": 520,
+      "batch": "T3"
     },
     {
       "file": "src/v04/art/v05/town/training-desks-1.webp",
@@ -643,6 +773,56 @@
       "batch": "T3"
     },
     {
+      "file": "src/v04/art/v05/town/shareholders-base.webp",
+      "id": "shareholders",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-lit.webp",
+      "id": "shareholders",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-frames-1.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 1,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-frames-2.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 2,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/shareholders-frames-3.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 3,
+      "w": 368,
+      "h": 632,
+      "batch": "T3"
+    },
+    {
       "file": "src/v04/art/v05/town/noticeboard-base.webp",
       "id": "noticeboard",
       "layer": "base",
@@ -680,6 +860,26 @@
       "frame": 3,
       "w": 216,
       "h": 398,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/branches-base.webp",
+      "id": "branches",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 280,
+      "h": 448,
+      "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/branches-lit.webp",
+      "id": "branches",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 280,
+      "h": 448,
       "batch": "T3"
     },
     {
@@ -741,368 +941,6 @@
       "w": 780,
       "h": 232,
       "batch": "T3"
-    },
-    {
-      "file": "src/v04/art/v05/town/boardroom-base.webp",
-      "id": "boardroom",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": {
-        "x": 243,
-        "y": 301,
-        "w": 134,
-        "h": 140
-      },
-      "door": {
-        "x": 228,
-        "y": 680,
-        "w": 168,
-        "h": 190
-      }
-    },
-    {
-      "file": "src/v04/art/v05/town/boardroom-lit.webp",
-      "id": "boardroom",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/boardroom-envelope-1.webp",
-      "id": "boardroom",
-      "layer": "animated",
-      "part": "envelope",
-      "frame": 1,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/boardroom-envelope-2.webp",
-      "id": "boardroom",
-      "layer": "animated",
-      "part": "envelope",
-      "frame": 2,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/training-base.webp",
-      "id": "training",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 640,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": {
-        "x": 272,
-        "y": 613,
-        "w": 98,
-        "h": 90
-      },
-      "door": {
-        "x": 246,
-        "y": 685,
-        "w": 147,
-        "h": 186
-      }
-    },
-    {
-      "file": "src/v04/art/v05/town/training-lit.webp",
-      "id": "training",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 640,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/shareholders-base.webp",
-      "id": "shareholders",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 720,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": {
-        "x": 320,
-        "y": 404,
-        "w": 82,
-        "h": 119
-      },
-      "door": {
-        "x": 274,
-        "y": 680,
-        "w": 169,
-        "h": 190
-      }
-    },
-    {
-      "file": "src/v04/art/v05/town/shareholders-lit.webp",
-      "id": "shareholders",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 720,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/shareholders-frames-1.webp",
-      "id": "shareholders",
-      "layer": "animated",
-      "part": "frames",
-      "frame": 1,
-      "w": 720,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/shareholders-frames-2.webp",
-      "id": "shareholders",
-      "layer": "animated",
-      "part": "frames",
-      "frame": 2,
-      "w": 720,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/shareholders-frames-3.webp",
-      "id": "shareholders",
-      "layer": "animated",
-      "part": "frames",
-      "frame": 3,
-      "w": 720,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/branches-base.webp",
-      "id": "branches",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 680,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": {
-        "x": 286,
-        "y": 569,
-        "w": 105,
-        "h": 89
-      },
-      "door": {
-        "x": 258,
-        "y": 666,
-        "w": 87,
-        "h": 205
-      }
-    },
-    {
-      "file": "src/v04/art/v05/town/branches-lit.webp",
-      "id": "branches",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 680,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/clinic-base.webp",
-      "id": "clinic",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": {
-        "x": 174,
-        "y": 695,
-        "w": 64,
-        "h": 73
-      },
-      "door": {
-        "x": 238,
-        "y": 671,
-        "w": 130,
-        "h": 199
-      }
-    },
-    {
-      "file": "src/v04/art/v05/town/clinic-lit.webp",
-      "id": "clinic",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/clinic-steam-1.webp",
-      "id": "clinic",
-      "layer": "animated",
-      "part": "steam",
-      "frame": 1,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/clinic-steam-2.webp",
-      "id": "clinic",
-      "layer": "animated",
-      "part": "steam",
-      "frame": 2,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/clinic-steam-3.webp",
-      "id": "clinic",
-      "layer": "animated",
-      "part": "steam",
-      "frame": 3,
-      "w": 620,
-      "h": 900,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/bench-base.webp",
-      "id": "bench",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 220,
-      "h": 130,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/mailbox-base.webp",
-      "id": "mailbox",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 120,
-      "h": 220,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/gargoyle-base.webp",
-      "id": "gargoyle",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 160,
-      "h": 220,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/crates-base.webp",
-      "id": "crates",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 180,
-      "h": 150,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/cart-base.webp",
-      "id": "cart",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 260,
-      "h": 180,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
-    },
-    {
-      "file": "src/v04/art/v05/town/bunting-base.webp",
-      "id": "bunting",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 1024,
-      "h": 160,
-      "batch": "S3",
-      "edge": false,
-      "emblem": null,
-      "door": null
     }
   ]
 }

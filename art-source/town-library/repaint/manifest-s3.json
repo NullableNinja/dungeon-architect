@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 2,
+  "library": "town",
+  "entries": [
+    {
+      "file": "src/v04/art/v05/town/repaint/boardroom-base.webp",
+      "id": "boardroom",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": {
+        "x": 243,
+        "y": 301,
+        "w": 134,
+        "h": 140
+      },
+      "door": {
+        "x": 228,
+        "y": 680,
+        "w": 168,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/boardroom-lit.webp",
+      "id": "boardroom",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/boardroom-envelope-1.webp",
+      "id": "boardroom",
+      "layer": "animated",
+      "part": "envelope",
+      "frame": 1,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/boardroom-envelope-2.webp",
+      "id": "boardroom",
+      "layer": "animated",
+      "part": "envelope",
+      "frame": 2,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/training-base.webp",
+      "id": "training",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 640,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": {
+        "x": 272,
+        "y": 613,
+        "w": 98,
+        "h": 90
+      },
+      "door": {
+        "x": 246,
+        "y": 685,
+        "w": 147,
+        "h": 186
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/training-lit.webp",
+      "id": "training",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 640,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/shareholders-base.webp",
+      "id": "shareholders",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 720,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": {
+        "x": 320,
+        "y": 404,
+        "w": 82,
+        "h": 119
+      },
+      "door": {
+        "x": 274,
+        "y": 680,
+        "w": 169,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/shareholders-lit.webp",
+      "id": "shareholders",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 720,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/shareholders-frames-1.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 1,
+      "w": 720,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/shareholders-frames-2.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 2,
+      "w": 720,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/shareholders-frames-3.webp",
+      "id": "shareholders",
+      "layer": "animated",
+      "part": "frames",
+      "frame": 3,
+      "w": 720,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/branches-base.webp",
+      "id": "branches",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 680,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": {
+        "x": 286,
+        "y": 569,
+        "w": 105,
+        "h": 89
+      },
+      "door": {
+        "x": 258,
+        "y": 666,
+        "w": 87,
+        "h": 205
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/branches-lit.webp",
+      "id": "branches",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 680,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/clinic-base.webp",
+      "id": "clinic",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": {
+        "x": 174,
+        "y": 695,
+        "w": 64,
+        "h": 73
+      },
+      "door": {
+        "x": 238,
+        "y": 671,
+        "w": 130,
+        "h": 199
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/clinic-lit.webp",
+      "id": "clinic",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/clinic-steam-1.webp",
+      "id": "clinic",
+      "layer": "animated",
+      "part": "steam",
+      "frame": 1,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/clinic-steam-2.webp",
+      "id": "clinic",
+      "layer": "animated",
+      "part": "steam",
+      "frame": 2,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/clinic-steam-3.webp",
+      "id": "clinic",
+      "layer": "animated",
+      "part": "steam",
+      "frame": 3,
+      "w": 620,
+      "h": 900,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/bench-base.webp",
+      "id": "bench",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 220,
+      "h": 130,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/mailbox-base.webp",
+      "id": "mailbox",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 120,
+      "h": 220,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/gargoyle-base.webp",
+      "id": "gargoyle",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 160,
+      "h": 220,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/crates-base.webp",
+      "id": "crates",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 180,
+      "h": 150,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/cart-base.webp",
+      "id": "cart",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 260,
+      "h": 180,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/bunting-base.webp",
+      "id": "bunting",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 1024,
+      "h": 160,
+      "batch": "S3",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    }
+  ]
+}
