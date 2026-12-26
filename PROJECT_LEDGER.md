@@ -9984,12 +9984,6 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-v1-i2-042 -->
 ### 20261226-claude-v1-i2-042 — I2 wiring: merge v1-build 8a64f0a and E8 rank goal fix
-<!-- change: 20261226-claude-v1-i2-041 -->
-### 20261226-claude-v1-i2-041 — I2 wiring: merge v1-build 7b1f078 (Q2 re-rule, E4b and E6 e2e fixes)
-- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
-- Merged `claude/v1-build` `8a64f0a` (S5 Buyout new-market line and Divisions card, v1-ui, H1, S2) and E8 `7a850d1` (rankGoalLine "long climb" fix). E8 traced the v10 greedy-directives ratio to H1 d51c5940 (equip priority uses bareStats); covered by Q2's re-rule. Gates: tsc 0; vitest 268 files / 3641 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 3277117 (normal): 84/84. [Work log](worklogs/claude/20261226-claude-v1-i2-042.md).
-- Merged `claude/v1-build` `7b1f078` (Q2 ship-gate re-rule incl. the greedy-directives band ≤ 1.45×, H1 h1-014, E6 `7a04f8e` town.e2e fix, E4b `ef9381c` bestiary.e2e via the Town place + PageComplete portal, E5 `1147d1b` chest cap from E8, S6, S7). E4b/E5/E6 heads are all contained. Gates: tsc 0; vitest 268 files / 3636 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-041.md).
-
 <!-- change: 20261226-claude-v1-s3-020 -->
 ### 20261226-claude-v1-s3-020 — S3: axe pass over Crew, the file and the Tavern (preview, 3 saves × 2 sizes, all clean); two Tavern fixes
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3).
@@ -10128,18 +10122,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - The statement's "biggest fix", `nextSteps`' first row, whatNext's `oddsFixLeads` and HelpMenu's strengthNote all read these; ux2 `batchStep` no longer rebatches that `advice:train` row into a training round.
   - S6's whatNext.ts and HelpMenu.tsx: one line each (told S6).
 - Evidence: the new 20 h test failed on the old code (report up: "Train 2 levels: all five to Lv 60"; filed: the Chair); tsc 0; full vitest 3695 passed; LONG_GUARDS 62 passed; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-h1-018.md).
-<!-- change: 20261226-claude-demo1-024 -->
-### 20261226-claude-demo1-024 — demo refresh: E8's rank goal line, v1-ui round 22, v1-features, S3
-- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-e8 @ b224ccac (7a850d16), v1-ui @ d11f8a19 (round 22; the s2-018 block already matched v1-ui's), v1-features and s3. Skipped: none.
-- Evidence: tsc 0; vitest 3685 passed, 0 failed; preview build OK; smoke clean; HQ reads "Rank 8: a long climb. Clear Dungeon 13 first". [Work log](worklogs/claude/20261226-claude-demo1-024.md).
-
-<!-- change: 20261226-claude-v1-s5-028 -->
-### 20261226-claude-v1-s5-028 — S5: Company attribute buttons no longer clip their price (H1, Tommy's save)
-- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
-- The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
-- The mode chips wrap under the heading.
-- Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-028.md).
-
 <!-- change: 20261226-claude-v1-i1-025 -->
 ### 20261226-claude-v1-i1-025 — I1: v1-build d1868dae and S5's clipped-price fix (Company grid track) into claude/v1-ui; S6 held; small project joins the gate
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
@@ -10162,3 +10144,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-027 — S6: merge claude/v1-build 01cb9284; a Risky raid always leads with the best fix (lead ruling)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). When the next raid reads Risky, "What should I do next?" leads with `risky:best-fix` (S2's bestFix on H1's ranking); Collect and chores never lead it. In a calm state with no loss, a free power fix leads ahead of chores. After a loss the odds fix leads (H1-010). Evidence: help-hub 40 passed against H1 62c072c0; vitest 3696 passed, 0 failed; e2e re-run pending after a container restart. [Work log](worklogs/claude/20261226-claude-s6-027.md).
 
+
+<!-- change: 20261226-claude-demo1-030 -->
+### 20261226-claude-demo1-030 — demo refresh: H1 h1-018 (the loss fix leads after Back to the dungeon), S6's Risky ruling (s6-027, unblocks 1edd0524), v1-ui, E4b
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged h1 @ 7b681e49, v1-ui, e4b and s6 @ a52a7c6e. whatNext combines H1's lossWaiting guard with S6's ordering (Risky leads with the best fix; otherwise a free power fix leads before chores). Nothing held back.
+- Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-030.md).
