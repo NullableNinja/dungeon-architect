@@ -10167,3 +10167,18 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-031 — demo refresh: v1-ui round 25, v1-features; the s5-029 ledger block matches v1-ui's
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ f7336408 (5f55a171) and v1-features @ 4a66474c; ledger only. s5-028, -029 and -030 are byte-identical to v1-ui's. Skipped: none.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-031.md).
+
+<!-- change: 20261226-claude-s6-028 -->
+### 20261226-claude-s6-028 — S6: merge H1 h1-018 (7b681e49); a Risky raid leads with a free power fix, then the best fix (lead's final rule)
+- Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, DEMO-1. Supersedes s6-027's "Risky always leads".
+- The lead's final rule (23:14, agreed with H1), for a Risky raid with no loss waiting:
+  1. a free power fix (equip, Best team, post idle, a free hire), when one exists;
+  2. then Risky's bestFix (shown once when it is that same fix);
+  3. then chores (Collect, Briefing, Chair).
+- After a loss, H1's lossFix leads. h1-018's `oddsFixLeads = lossWaiting && rows[0] is advice:` and HelpMenu's `lostDungeon(c)` are kept.
+- Gates: tsc 0; vitest 3700 passed, 0 failed; help-hub plus h1-loss-first-row 44 passed. [Work log](worklogs/claude/20261226-claude-s6-028.md).
+
+<!-- change: 20261226-claude-s6-029 -->
+### 20261226-claude-s6-029 — S6: s6-028's work log Change ID line in the guard's format
+- Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Docs only; s6-028 was committed without the ledger guard passing (its work log said "Change ID:" without the leading "- "). Fixed here, with no history rewrite.
+- Gates: ledger guard PASS. [Work log](worklogs/claude/20261226-claude-s6-029.md).
