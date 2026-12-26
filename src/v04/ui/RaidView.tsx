@@ -59,6 +59,7 @@ import { buzz, play } from './sound';
 // v0.8 WP-08: threat read, numbers on choices
 import { ThreatList } from './Threat08';
 import { threatRead } from '../engine/threat'; // S2: the alarm chip's odds
+import { nextGateRead, oddsN8 } from './raid/odds';
 import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
 import { shrineEffect } from '../engine/raid';
 import { RaidTicker } from './system/RaidTicker';
@@ -339,16 +340,19 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     : nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${rolls(Math.max(0, nextGate - r.turn))}` : 'The Dungeon Heart';
   const aheadShort = run && r.gatesDone === 2 ? ahead : nextGate !== null ? `${GATE_LABEL[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${rolls(Math.max(0, nextGate - r.turn))}` : ahead;
   const starting = showIntro && r.turn === 0;
-  const rollSub = settled && rollReason(r.stage) ? null : starting ? 'Start the raid' : bossNext ? 'The alarm rings' : heroesAlive(r).length === 1 ? 'The hero moves' : `${heroesAlive(r).length} heroes move`;
+  const rollSub = (settled && rollReason(r.stage)) || phase.kind === 'nudge' ? (phase.kind === 'nudge' ? 'Spend Red Tape or keep the roll' : null) : starting ? 'Start the raid' : bossNext ? 'The alarm rings' : heroesAlive(r).length === 1 ? 'The hero moves' : `${heroesAlive(r).length} heroes move`;
 
   // I1 (C9): a toast never hides the HUD. In the raid it sits on the board's top edge (raidHud.css reads this).
   const boardBox = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = boardBox.current, root = typeof document !== 'undefined' ? document.documentElement : null; if (!el || !root) return;
-    const put = () => root.style.setProperty('--s2-board-top', `${Math.round(el.getBoundingClientRect().top)}px`);
-    put();
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(put) : null; ro?.observe(el); ro?.observe(document.body);
-    return () => { ro?.disconnect(); root.style.removeProperty('--s2-board-top'); };
+  // Q3 (perf R-1): measured only in a ResizeObserver callback (after layout, so it forces none) and written only when it
+  // changes; never in a layout effect, which forced a full layout of the raid inside the Defend tap.
+  useEffect(() => {
+    const el = boardBox.current, root = typeof document !== 'undefined' ? document.documentElement : null;
+    if (!el || !root || typeof ResizeObserver !== 'function') return;
+    let last = '';
+    const ro = new ResizeObserver(() => { const v = `${Math.round(el.getBoundingClientRect().top)}px`; if (v !== last) { last = v; root.style.setProperty('--s2-board-top', v); } });
+    ro.observe(el);
+    return () => { ro.disconnect(); root.style.removeProperty('--s2-board-top'); };
   }, []);
   const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
   return <div className="v5-raid" data-battle-up={battleUp ? '' : undefined}>
@@ -408,30 +412,32 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
         <span className="s2-roll-text">
           {/* v1.0 W4 R-018: while the raid waits on another choice, the greyed button says which (same size as "Roll dice") */}
-          <span data-why={settled && rollReason(r.stage) ? 'true' : undefined}>{(settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
-          {!(settled && rollReason(r.stage)) && bossNext && <span className="a11y-sr"> Roll dice</span>}
+          {/* Q1-013: while the die waits on the Red Tape choice, the greyed button says so */}
+          <span data-why={(settled && rollReason(r.stage)) || phase.kind === 'nudge' ? 'true' : undefined}>{phase.kind === 'nudge' ? 'Choose a move above' : (settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
+          {!(settled && rollReason(r.stage)) && phase.kind !== 'nudge' && bossNext && <span className="a11y-sr"> Roll dice</span>}
           {rollSub && <small className="s2-roll-sub" aria-hidden="true">{rollSub}</small>}
         </span>
       </button>
-      {hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} />}
+      {hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} hint={speed === 1 && company.counters.raids >= 10} />}
     </div>
-    <RaidModeSheet open={modeOpen} onClose={() => setModeOpen(false)} options={AUTOPILOT} value={autopilot} onChoose={onAutopilot} speed={speed} onSpeed={onSpeed}
-      note={redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? 'Keeps every roll as it comes.' : 'Spends Red Tape when a nudge lands better.') : ''} />
-    <RaidSpeedSheet open={speedOpen} onClose={() => setSpeedOpen(false)} speed={speed} onSpeed={onSpeed} />
-    <RaidMenu open={menuOpen} onClose={() => setMenuOpen(false)} items={[
+    {modeOpen && <RaidModeSheet open={modeOpen} onClose={() => setModeOpen(false)} options={AUTOPILOT} value={autopilot} onChoose={onAutopilot} speed={speed} onSpeed={onSpeed}
+      note={redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? 'Keeps every roll as it comes.' : 'Spends Red Tape when a nudge lands better.') : ''} />}
+    {/* Q3 perf: the pop-overs mount only while open */}
+    {speedOpen && <RaidSpeedSheet open onClose={() => setSpeedOpen(false)} speed={speed} onSpeed={onSpeed} />}
+    {menuOpen && <RaidMenu open onClose={() => setMenuOpen(false)} items={[
       { id: 'party', label: 'Party file', hint: `${r.info.name}: who they are and what they carry`, onPick: () => setPartyOpen(true) },
       { id: 'threat', label: 'Threat read', hint: 'Your boss rooms against this party', onPick: () => setThreatOpen(true) },
       { id: 'leave', label: 'Leave this raid', hint: 'Counts as a loss: they leave with what they carry', danger: true, onPick: () => setLeaving(true) },
-    ]} />
-    <Drawer open={threatOpen} onClose={() => setThreatOpen(false)} title="Threat read">
+    ]} />}
+    {threatOpen && <Drawer open onClose={() => setThreatOpen(false)} title="Threat read">
       <div className="s2-threat" data-raid-threat>
         <p className="rr-here"><span><b>Here</b> {hereName}</span><span><b>Ahead</b> {ahead}</span></p>
         <ThreatList company={company} act={act} />
         <p className="v4-muted">The alarm rings at each boss room's roll and pulls the party in, wherever they stand. Tap a boss room on the floor plan to restaff it.</p>
       </div>
-    </Drawer>
+    </Drawer>}
     {/* a link out of the wallet leaves the raid waiting (Resume on the bar), exactly like ‹ Dungeons */}
-    <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={(t: WalletTab) => requestTab(t as Parameters<typeof requestTab>[0])} />
+    {wallet !== null && <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={(t: WalletTab) => requestTab(t as Parameters<typeof requestTab>[0])} />}
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
     {champion && showIntro && !awayUp && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
@@ -490,24 +496,15 @@ function BattleOverlay({ company, r, d, act, speed, onSpeed, intro, manual, star
   </div>;
 }
 
-/**
- * I1 ruling (LANGUAGE N8), display only: the odds on one scale from the engine's test fights. 4 of 4 wins Easy, 2–3
- * Fair, 1 Risky, 0 Long odds (scaled when the read ran another number of fights); an empty post reads Empty.
- */
-export function oddsN8(t: { staffed: boolean; crewWins: number; sims: number }): { id: 'easy' | 'fair' | 'risky' | 'long' | 'empty'; word: string; seal: string } {
-  if (!t.staffed) return { id: 'empty', word: 'Empty', seal: 'empty' };
-  const share = t.sims > 0 ? t.crewWins / t.sims : 0;
-  if (share >= 1) return { id: 'easy', word: 'Easy', seal: 'favoured' };
-  if (share >= 0.5) return { id: 'fair', word: 'Fair', seal: 'even' };
-  if (share > 0) return { id: 'risky', word: 'Risky', seal: 'risky' };
-  return { id: 'long', word: 'Long odds', seal: 'risky' };
-}
+export { oddsN8 } from './raid/odds'; // I1 ruling (LANGUAGE N8)
 
 /** S2 HUD line 2: the alarm track (three boss rooms on it), "Roll 3 of 24 · Mini-boss in 5 rolls", and the next room's odds. */
 function HudAlarm({ company, r, gates, run, ahead, onOpen, open }: { company: CompanyState; r: RaidState; gates: [number, number, number]; run: boolean; ahead: string; onOpen: () => void; open: boolean }) {
   // v1.0 QA V1-04 (C10): the read (battle previews) follows one render behind, so a roll paints first.
-  const later = useDeferredValue(company);
-  const t = useMemo(() => threatRead(later)[0], [later]);
+  // Q3 (perf R-1): the read (battle previews) is never in the tap's task: the first render has none (initial value null)
+  // and later turns follow one render behind (v1.0 QA V1-04).
+  const later = useDeferredValue<CompanyState | null>(company, null);
+  const t = useMemo(() => (later ? nextGateRead(later) ?? undefined : undefined), [later]); // one room, cached across plain moves
   const o = t ? oddsN8(t) : null, word = o?.word ?? null;
   // Named by its visible text (axe label-content-name-mismatch); the track's own label is read inside it.
   return <button type="button" className="s2-alarm" data-coach="raid.alarm" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
@@ -559,7 +556,7 @@ function PartyPanel({ r, run = false, open, setOpen }: { r: RaidState; run?: boo
       </span>
       <span className="s2-more" aria-hidden="true">›</span>
     </button>
-    <Drawer open={open} onClose={() => setOpen(false)} title={r.info.name}>
+    {open && <Drawer open onClose={() => setOpen(false)} title={r.info.name}>{/* Q3 perf: mounted only while open */}
       <p><b>Purpose of visit:</b> {purposeOfVisit(r)}</p>
       {r.heroes.map(h => <div key={h.id} className={`v6-hero-row ${h.hp <= 0 ? 'down' : ''}`}>
         <span className="v5-portrait"><HeroFace raid={r} hero={h} /></span>
@@ -569,7 +566,7 @@ function PartyPanel({ r, run = false, open, setOpen }: { r: RaidState; run?: boo
       <p className="v4-muted">Loot sack: {abbreviate(r.sack)} gold. Win and you take it back with 50% interest. Every hero you down drops everything they carry.</p>
       {/* raid room: the strip's chips in words, for a phone (no hover titles) */}
       <p className="v4-muted" data-party-raid-line>Lap {r.laps + 1}{winded > 0 ? ` · Winded ×${winded} (−${RAID.windedPct * winded}% attack and defence until the next boss fight)` : ''}{skills.length ? ` · Your monsters' skills: ${skills.map(([id, lv]) => `${skillText(id).name} Lv ${lv}`).join(', ')}` : ''}{r.directive && DIRECTIVES[r.directive] ? ` · Board directive: ${DIRECTIVES[r.directive].name}` : ''}{r.nemesis ? ' · Nemesis party' : ''}</p>
-    </Drawer>
+    </Drawer>}
   </section>;
 }
 
@@ -596,7 +593,10 @@ function PartyIntro({ r, onGo, onThreat, auto = false, odds = null, premise = nu
   // v0.10 navigation (JUN-21) and R-033: Defend lands here, so the report takes focus and keeps Tab inside it; a tap on
   // the dock's Roll still starts the raid.
   const box = useRef<HTMLDivElement>(null);
-  useDialogFocus(true, box);
+  // Q3 (perf R-1): focus moves in one frame after the card paints, so the focus's layout is not paid inside the Defend tap.
+  const [armed, setArmed] = useState(() => typeof requestAnimationFrame !== 'function');
+  useEffect(() => { if (armed) return; let b = 0; const a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setArmed(true)); }); return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); }; }, [armed]);
+  useDialogFocus(armed, box);
   const max = r.heroes.reduce((t, h) => t + h.maxHp, 0);
   const lead = r.heroes[0]!;
   const cls = (id: string) => CONTENT.adventurers.classes.find(c => c.id === id)?.name ?? id;
@@ -633,9 +633,9 @@ function PartyIntro({ r, onGo, onThreat, auto = false, odds = null, premise = nu
 
 /** S2: the first-raid card's odds, one chip per boss room still ahead (LANGUAGE N8 words; the read itself is the engine's). */
 function FirstOdds({ company }: { company: CompanyState }) {
-  const later = useDeferredValue(company);
-  const reads = useMemo(() => threatRead(later), [later]);
-  if (!reads.length) return null;
+  const later = useDeferredValue<CompanyState | null>(company, null); // Q3: out of the Defend tap's task
+  const reads = useMemo(() => (later ? threatRead(later) : []), [later]);
+  if (!reads.length) return <ul className="s2-first-odds" aria-hidden="true" />;
   const stop = { mini: '1', mid: '2', final: '★' } as const;
   return <ul className="s2-first-odds" aria-label="Your boss rooms against this party">
     {reads.map(t => { const o = oddsN8(t); return <li key={t.gate} className="s2-odds" data-odds={o.id} title={`${GATE_LABEL[t.gate]} at roll ${t.turn}`}><i aria-hidden="true">{stop[t.gate]}</i><span className="a11y-sr">{GATE_LABEL[t.gate]}, roll {t.turn}: </span>{o.word}</li>; })}
@@ -761,7 +761,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
       {/* v0.8 WP-08: every option in gold or HP; a heal with no target is greyed out */}
       {choices.map((ch, i) => { const q = quotes[i]!; return <button key={i} type="button" className="v5-option" disabled={!!q.disabled} title={q.disabled} onClick={() => act(c => chooseMemo(c, i), 'card')}>
         <b>{ch.label}</b><small className={`v8-memo-quote ${q.tone}`}>{q.disabled ? `${EFFECT_HINT[ch.effect]}: ${q.disabled}` : q.text}</small>
-        <ChoiceCueRow cue={cues[i]} autoLabel="Auto-continue pick" />
+        <ChoiceCueRow cue={q.disabled && cues[i] ? { ...cues[i]!, autoPick: false } : cues[i]} autoLabel="Auto-continue pick" />{/* Q1-007: no auto badge on a greyed option */}
       </button>; })}
     </div>
   </div></div>;
