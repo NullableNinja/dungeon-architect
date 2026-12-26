@@ -6101,3 +6101,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
+
+<!-- change: 20261226-claude-v1-a1-001 -->
+### 20261226-claude-v1-a1-001 — A1: the art pipeline is ready for the Town repaint (manifest v2, seam test, emblem and door boxes)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1, doc 78). Branch `claude/v1-a1`.
+- `validate.py` builds on Codex's #77 version (identical lines, so they merge cleanly) and adds three things:
+  - the 512 px seam test centred on the wrap;
+  - a repainted id replaces all of its T rows;
+  - S runtime files may be the processor output.
+- `process-v05-art.py`:
+  - adds the skyline depths and the fog to TOWN_STRIPS;
+  - bakes the die-cut edge only for `edge: true`;
+  - writes the `emblem` and `door` boxes into artLibrary.json `town`;
+  - drops the legacy rows of repainted ids;
+  - handles parts-only pieces (chimney smoke, embers).
+- Evidence:
+  - new `tests/test_town_art_pipeline.py` OK (8) and `tests/test_art_processor.py` OK (4);
+  - the repo Town validator gives PASS: 94 files;
+  - `tsc` 0; full vitest 193 files and 2572 tests passed (34 files skipped, the existing opt-in suites).
+- On a scratch copy of S1, the processed runtime is 2.1 MB, down from 11 MB.
+- **S1 (#77) needs two fixes before merge:**
+  - the skyline-mid seam is smeared (detail 0.45);
+  - five legacy T1 rows (tavern mug, head office time clock) must go.
+  [Work log](worklogs/claude/20261226-claude-v1-a1-001.md).

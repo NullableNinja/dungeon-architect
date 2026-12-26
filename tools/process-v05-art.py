@@ -35,7 +35,7 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
 - traps/<trapId>-<look>.webp  art-source/trap-library lv1/lv10/lv25 looks + triggered overlay, 128x128
 - portraits/<championId>.webp art-source/portrait-library champion busts 256x256
 - ui/emblem-<id>.webp     art-source/paper-kit emblems (v0.9 WP-02: Red Tape token, Winded, goals ...) 128x128
-- town/<stem>.webp        doc 59 Town art (art-source/town-library): base layers (baked afterwards), lit overlays and
+- town/<stem>.webp        doc 59 Town art (art-source/town-library): base layers (no die-cut edge unless the manifest asks with edge: true), lit overlays and
                           animated parts cropped to their boxes, the tileable strips and interior bands; boxes in
                           artLibrary.json `town`
 - v1/<id>.webp            doc 48 v1.0 art (art-source/v1-library) at the runtime sizes of the pieces they replace
@@ -804,7 +804,9 @@ def competitor(w: Writer, anomalies: list[str]) -> dict:
     return meta
 
 
-TOWN_STRIPS = {'sky', 'ridge', 'road', 'bunting'}
+# full-size tileable strips (doc 59 T1, plus the repaint's skyline depths and fog: TOWN_ART_REQUEST section 5)
+TOWN_STRIPS = {'sky', 'ridge', 'road', 'bunting', 'skyline-far', 'skyline-mid', 'skyline-near', 'fog'}
+TOWN_REPAINT_BATCHES = ('S1', 'S2', 'S3')
 
 
 def _bbox_union(images: list[Image.Image], pad: int = 2) -> tuple[int, int, int, int] | None:
@@ -825,13 +827,21 @@ def town(w: Writer, anomalies: list[str]) -> dict:
       so a lit building costs a small overlay, not a second full facade;
     - animated parts: every frame of a part cropped to the part's common box (frames still stack pixel for pixel);
     - the tileable strips keep their full size (sky opaque, the rest with alpha); the interior bands are opaque.
-    meta[id] = { w, h, baked?, top?, lit?: box, parts: { part: box + frames } } in 2x canvas px, for the Town renderer
-    (`top`: the first row of the art or of a part rising above it, where the game hangs the building's sign)."""
+    meta[id] = { w, h, baked?, top?, lit?: box, parts: { part: box + frames }, emblem?: box, door?: box } in 2x canvas px,
+    for the Town renderer (`top`: the first row of the art or of a part rising above it, where the game hangs the
+    building's sign; `emblem` and `door`: the repaint's painted emblem and doorway, where the game puts the light pool).
+
+    Manifest v2 (the Town repaint, TOWN_ART_REQUEST sections 4 and 5): `edge: false` keeps a base out of
+    tools/bake-paper-outline.py (only `edge: true` asks for the die-cut edge, which the Town no longer has); a repainted
+    id (S1-S3) replaces every legacy T row of that id, whose parts were drawn on the old canvas; pieces with only
+    animated parts (chimney smoke, embers) get a canvas and their part boxes."""
     lib = root / 'art-source' / 'town-library'
     if not (lib / 'manifest.json').exists():
         return {}
     import numpy as np
     entries = json.loads((lib / 'manifest.json').read_text())['entries']
+    repainted = {e['id'] for e in entries if e.get('batch') in TOWN_REPAINT_BATCHES}
+    entries = [e for e in entries if e.get('batch') in TOWN_REPAINT_BATCHES or e['id'] not in repainted]
     master = lambda e: Image.open(lib / e['id'] / f"{Path(e['file']).stem}.png").convert('RGBA')
     meta: dict = {}
     bases: dict[str, Image.Image] = {}
@@ -843,6 +853,11 @@ def town(w: Writer, anomalies: list[str]) -> dict:
             im = master(e)
             bases[key] = im
             item = meta.setdefault(key, {'w': e['w'], 'h': e['h']})
+            if e.get('edge') is True:
+                item['baked'] = True
+            for box in ('emblem', 'door'):
+                if e.get(box):
+                    item[box] = {k: e[box][k] for k in ('x', 'y', 'w', 'h')}
             if e['id'] == 'sky' or e['id'].startswith('interior-'):
                 w.save(im.convert('RGB'), out / 'town' / f'{stem}.webp', quality=80)
             elif e['id'] in TOWN_STRIPS:
