@@ -25,7 +25,7 @@ function board(spec: Record<number, BoardTile>, seed = 'ui-fr'): CompanyState {
   tiles.forEach((t, i) => { if (t.kind === 'minion_room') rooms[String(i)] = []; });
   return { ...c, dungeons: [{ ...d, tiles, rooms }] };
 }
-const editor = (c: CompanyState) => clean(renderToStaticMarkup(<FranchiseEditor company={c} act={act} n={1} onClose={() => {}} />));
+const editor = (c: CompanyState) => clean(renderToStaticMarkup(<FranchiseEditor start="edit" company={c} act={act} n={1} onClose={() => {}} />));
 
 describe('FranchiseEditor', () => {
   it('renders a full-screen dialog with the allowance meter, tray, synergy list, check, reset and share fields', () => {

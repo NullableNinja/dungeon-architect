@@ -9643,3 +9643,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - The contract card reads E5's `contractTerms` for price, currency and open/closed.
 - During the walkthrough, the Tavern hides the bulk order (`introAllows 'tavern_bulk'`) and hires go to the break room (`hireUnplaced`).
 - Gates: tsc 0; vitest 3,379 passed / 189 skipped; phone e2e 159 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-019.md).
+<!-- change: 20261226-claude-v1-s5-019 -->
+### 20261226-claude-v1-s5-019 — S5 for R5: Remodel leads with the read (Tommy's playtest)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- Remodel opens on one screen:
+  - how many of the next party's 16 test raids the dungeon holds;
+  - the party's health room by room, naming the room that loses;
+  - every remodel option with its cost and result;
+  - the live board, now or after;
+  - one red primary that applies the best option.
+- When no plan helps, it names the real lever. "Edit by hand" opens the unchanged editor.
+- **Gates:** tsc 0; vitest 3,372 passed and 189 skipped; phone e2e 80 passed; axe clean. [Work log](worklogs/claude/20261226-claude-v1-s5-019.md).

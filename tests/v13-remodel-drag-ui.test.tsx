@@ -40,7 +40,7 @@ function board(spec: Record<number, BoardTile> = {}): CompanyState {
 function Harness({ start }: { start: CompanyState }) {
   const [company, setCompany] = useState(start);
   const act: Act = fn => setCompany(cur => { try { return fn(cur); } catch { return cur; } });
-  return <><FranchiseEditor company={company} act={act} n={1} onClose={() => {}} /><output data-tiles>{JSON.stringify(company.dungeons[0]!.tiles)}</output></>;
+  return <><FranchiseEditor start="edit" company={company} act={act} n={1} onClose={() => {}} /><output data-tiles>{JSON.stringify(company.dungeons[0]!.tiles)}</output></>;
 }
 const slot = (i: number) => document.querySelector<HTMLButtonElement>(`[data-remodel-stage] [data-slot="${i}"]`);
 const footer = () => document.querySelector('[data-remodel-footer]')!.textContent ?? '';
@@ -202,7 +202,7 @@ describe('the shell overlay queue (v0.14)', () => {
 
 describe('the one-screen editor', () => {
   it('renders the board, tray and footer up front, and plans, codes and checks in a sheet one tap away', () => {
-    const html = renderToStaticMarkup(<FranchiseEditor company={board()} act={() => {}} n={1} onClose={() => {}} />);
+    const html = renderToStaticMarkup(<FranchiseEditor start="edit" company={board()} act={() => {}} n={1} onClose={() => {}} />);
     expect(html).toContain('data-remodel-stage');
     expect(html).toContain('data-drop-tray');
     expect(html).toMatch(/<section class="dl-more"[^>]*hidden=""/);
@@ -325,7 +325,7 @@ describe('golden save', () => {
     vi.useFakeTimers();
     const c = decodeSave(readFileSync('tests/fixtures/saves/20h.json', 'utf8'));
     const n = 13;
-    function H() { const [co, set] = useState(c); return <FranchiseEditor company={co} act={fn => set(x => fn(x))} n={n} onClose={() => {}} />; }
+    function H() { const [co, set] = useState(c); return <FranchiseEditor start="edit" company={co} act={fn => set(x => fn(x))} n={n} onClose={() => {}} />; }
     mount(<H />);
     const d = dungeonOf(c, n);
     const room = d.tiles.findIndex((t, i) => i > 2 && t.kind === 'minion_room');

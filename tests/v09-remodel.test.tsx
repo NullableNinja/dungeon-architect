@@ -210,7 +210,7 @@ describe('the raid lock', () => {
     const home = renderToStaticMarkup(<HomeScreen company={c} act={act} focus={5} />);
     expect(home).toMatch(/<button[^>]*data-remodel-open[^>]*disabled=""/);
     expect(home).toContain('Locked during the raid');
-    const editor = renderToStaticMarkup(<FranchiseEditor company={c} act={act} n={5} onClose={() => {}} />);
+    const editor = renderToStaticMarkup(<FranchiseEditor start="edit" company={c} act={act} n={5} onClose={() => {}} />);
     expect(editor).toContain('locked while this dungeon is being raided');
     expect(editor).toMatch(/<button[^>]*disabled=""[^>]*data-remodel-review-btn/);
   });
@@ -238,7 +238,7 @@ describe('layout codes', () => {
   });
   it('the editor shows the plan code to copy, and the review shows the cost', () => {
     const c = company(4);
-    const html = renderToStaticMarkup(<FranchiseEditor company={c} act={act} n={1} onClose={() => {}} />);
+    const html = renderToStaticMarkup(<FranchiseEditor start="edit" company={c} act={act} n={1} onClose={() => {}} />);
     expect(html).toContain(`value="${exportLayout(d1(c))}"`);
     expect(html).toContain('Copy code');
     expect(html).toContain('Nothing is spent until you confirm.');
