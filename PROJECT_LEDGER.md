@@ -9737,3 +9737,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-029 — Q2: H1's D1 mercy merged; ship gate #2 read; one known failure (smart-fork margin +2.8 against ≥ 4.5) awaiting the lead
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-h1` 56bdd571. **Not a hand-back:** v08-board-bites fails with the mercy and the coverFirst sim player together. The lead rules; nothing was loosened.
 - Ship gate #2 (features ad745e24 + this branch, both switches): LONG 170/172. The wall is 44.3% (floor 45), and the board share under currencyMerge is +12 / +16. Rank catch-up is fixed (≤ 0.28 h). Full suite 9 failed, owners named. [Work log](worklogs/claude/20261226-claude-v1-q2-029.md).
+
+<!-- change: 20261226-claude-v1-q2-031 -->
+### 20261226-claude-v1-q2-031 — Q2: the lead's ship-gate-#2 rulings: smart-fork margin ≥ 2.5; one-sided board guard (−5…+20); "features ship off" skips under forced switches
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Clears 029's known failure. [Work log](worklogs/claude/20261226-claude-v1-q2-031.md).

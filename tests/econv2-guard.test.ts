@@ -199,8 +199,11 @@ describe('the board still decides raids under economy v2 (lead 2026-12-26; owner
   //   E1b 268555b2 (curve.levelGrowth ×1.13), coverFirst sim player: 12 seeds tileShare −4.3, boardDmg +2.6, heal +0.2,
   //   smart forks 4.9 → 4.9; 24 seeds tileShare −0.2, boardDmg +4.4, heal +0.4, smart forks 6.6 → 5.9. 12 seeds swing
   //   ±4 points (E1b), so the guard reads 24 (v08's 12 and 12 more).
-  // Target: each of the three within ±5 points of off. LONG_GUARDS (about 2 min).
-  it.skipIf(!env.LONG_GUARDS)('tileShare, boardDmg and heal with v2 on are each within ±5 points of v2 off (24 seeds)', () => {
+  //   Ship gate #2 (features ad745e24, econV2 + currencyMerge on): tileShare +12.0, boardDmg +16.0, heal +1.2.
+  // Lead ruling 2026-12-26: the intent is that the board still decides raids, so it must not lose weight. One-sided:
+  // tileShare and boardDmg within [off − 5, off + 20] points (a board that matters more is fine); heal within ±5.
+  // LONG_GUARDS (about 2 min).
+  it.skipIf(!env.LONG_GUARDS)('the board does not lose weight under v2: tileShare and boardDmg within −5…+20 points of off, heal ±5 (24 seeds)', () => {
     const seeds = seedsFor(24), read = (on: boolean) => {
       ECON_V2.enabled = on;
       try {
@@ -209,7 +212,11 @@ describe('the board still decides raids under economy v2 (lead 2026-12-26; owner
       } finally { resetEconV2Override(); }
     };
     const off = read(false), on = read(true), j = JSON.stringify({ off, on });
-    for (const k of ['tileShare', 'boardDmg', 'boardHeal'] as const) expect(Math.abs(on[k] - off[k]) * 100, `${k}: ${j}`).toBeLessThanOrEqual(5);
+    for (const k of ['tileShare', 'boardDmg'] as const) {
+      expect((on[k] - off[k]) * 100, `${k}: ${j}`).toBeGreaterThanOrEqual(-5);
+      expect((on[k] - off[k]) * 100, `${k}: ${j}`).toBeLessThanOrEqual(20);
+    }
+    expect(Math.abs(on.boardHeal - off.boardHeal) * 100, `boardHeal: ${j}`).toBeLessThanOrEqual(5);
   }, 1_800_000);
 });
 
