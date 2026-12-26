@@ -10,8 +10,9 @@ import { applyForge, openChests, ownerPriority, planChests, planForge, type Bulk
 import { BulkControl, type BulkQuote } from './bulk/BulkControl';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
-import { GearIcon, UiIcon, chestArtUrl } from './art';
-import { MonsterSprite } from './art05';
+import { GearIcon, UiIcon, chestArtUrl, gearIconUrl } from './art';
+import { MonsterSprite, monsterStripUrl } from './art05';
+import { Chip, ChipRow, DetailPanel, KitButton, PaperTabs, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
 import { Drawer } from './paper';
 import { AuditView } from './AuditView';
 import { HiringContractCard } from './RosterUi';
@@ -22,7 +23,7 @@ import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
 import { showReward } from './reward/store'; // v0.8 WP-06
 import { chestMoment } from './reward/moments'; // v0.8 WP-06
-import { featureOn } from '../engine/features'; // v1.0 E9 switch: bones fold into gold
+import { bonesFolded } from './CurrencySheet'; // v1.0 E9: bones fold into gold
 import './gear.css';
 
 /**
@@ -79,7 +80,7 @@ function mergeSummary(merges: MergeRecord[]): string {
  * Swap to E9's currencyLabel / formatAmount when they reach the integration branch.
  */
 // Honest either way: gold only once the engine itself prices upgrades without bones (E9 integrated and switched on).
-const merged = () => featureOn('currencyMerge') && levelItemCost({ level: 1, rarity: 'rare' }).bones === 0;
+const merged = bonesFolded;
 /** What the room can spend where the engine says bones: gold plus any unmigrated bones when merged (E9 bonesHeld). */
 const bonesHave = (c: CompanyState) => (merged() ? c.gold + (c.bones ?? 0) : c.bones ?? 0);
 /** A price in words: one gold figure when merged, else bones and gold. */
@@ -192,15 +193,15 @@ function ClearOut({ company, act, onNotice }: { company: CompanyState; act: Act;
   };
   return <section className="gx-clear" aria-label="Clear out spare gear">
     <header><span className="v6-label">Clear-out sale</span><small>Spare gear only: never worn or locked items. Lock anything you want to keep.</small></header>
-    <div className="g6-clear-tiers" role="radiogroup" aria-label="Rarity to clear">{CLEAR_TIERS.map(t =>
-      <button type="button" key={t.rarity} role="radio" aria-checked={tier === t.rarity} className={`g6-chip rarity-${t.rarity} ${tier === t.rarity ? 'on' : ''}`} onClick={() => { setTier(t.rarity); setConfirm(null); }}>{t.label}</button>)}</div>
+    <ChipRow label="Rarity to clear">{CLEAR_TIERS.map(t => <Chip key={t.rarity} pressed={tier === t.rarity} onClick={() => { setTier(t.rarity); setConfirm(null); }}>{t.label}</Chip>)}</ChipRow>
     {confirm
       ? <div className="g6-clear-confirm"><p>{confirm === 'sell' ? `Sell ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(gold)} gold?` : `Salvage ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} ${MONEY.bones}?`} This can't be undone.</p>
-          <button type="button" className="g6-btn danger" onClick={() => run(confirm)}>Yes, {confirm} them</button>
-          <button type="button" className="g6-btn" onClick={() => setConfirm(null)}>Cancel</button></div>
+          <KitButton onClick={() => run(confirm)}>Yes, {confirm} them</KitButton>
+          <KitButton variant="outline" onClick={() => setConfirm(null)}>Cancel</KitButton></div>
       : <div className="g6-clear-actions">
-          <button type="button" className="g6-btn" disabled={!items.length} onClick={() => setConfirm('sell')}>Sell {items.length} · <UiIcon name="gold" />{abbreviate(gold)}</button>
-          {isEarned(company, 'forge') && <button type="button" className="g6-btn" disabled={!items.length || !smith} onClick={() => setConfirm('salvage')}>{smith ? <>Salvage {items.length} · <Cost bones={bones} /></> : `Salvage opens at rank ${UNLOCKS.blacksmith}`}</button>}
+          <KitButton reason={items.length ? undefined : 'Nothing spare at this rarity'} onClick={() => setConfirm('sell')} sub={<Cost gold={gold} />}>Sell {items.length}</KitButton>
+          {isEarned(company, 'forge') && <KitButton reason={!smith ? `Salvage opens at rank ${UNLOCKS.blacksmith}` : items.length ? undefined : 'Nothing spare at this rarity'}
+            onClick={() => setConfirm('salvage')} sub={smith ? <Cost bones={bones} /> : `Opens at rank ${UNLOCKS.blacksmith}`}>Salvage {items.length}</KitButton>}
         </div>}
   </section>;
 }
@@ -244,82 +245,82 @@ function Inventory({ company, items, filter, setFilter, worn, act, selected, onP
   const total = company.inventory.length, full = total >= STOCKROOM, filtered = slot !== 'all' || rarity !== 'any';
   const present = RARITIES.filter(r => company.inventory.some(i => i.rarity === r));
   return <section className="g6-inventory" aria-label="Inventory">
-    <div className="gx-bar">
-      <p className="g6-count v6-num" data-full={full || undefined}>{filtered
-        ? <>{items.length} of {total} items</>
-        : <>{total} / {STOCKROOM} items{full ? <> · <b>Full</b></> : null}</>}</p>
-      {total > 0 && <button type="button" className="gx-equip" disabled={!!company.raid} onClick={onEquipBest} aria-label={company.raid ? 'Equip best: paused during a raid' : 'Equip best gear'}>Equip best</button>}
+    <ToolRow count={<span className="g6-count v6-num" data-full={full || undefined}>{filtered
+      ? <>{items.length} of {total} items</>
+      : <>{total} / {STOCKROOM} items{full ? <> · <b>Full</b></> : null}</>}</span>}>
+      {total > 0 && <KitButton variant="outline" reason={company.raid ? 'Paused during a raid' : undefined} onClick={onEquipBest} aria-label="Equip best gear">Equip best</KitButton>}
       <details className="gx-more">
         <summary aria-label="More gear actions"><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /></summary>
         <div className="gx-more-pop">
-          <div className="g6-chips gx-row" role="group" aria-label="Sort">{SORTS.map(s => <button key={s.id} type="button" className="g6-chip sort" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.label}</button>)}</div>
-          {isEarned(company, 'forge') && <button type="button" className="gx-menu-btn" disabled={!smithOpen(company)} onClick={onMergeAll}>
-            <span>Auto-merge</span><small>{smithOpen(company) ? 'Three spare copies make one of the next rarity' : smithReason()}</small>
-          </button>}
+          <ChipRow label="Sort">{SORTS.map(o => <Chip key={o.id} pressed={sort === o.id} onClick={() => setSort(o.id)}>{o.label}</Chip>)}</ChipRow>
+          {isEarned(company, 'forge') && <KitButton wide reason={smithOpen(company) ? undefined : smithReason()} onClick={onMergeAll}
+            sub={smithOpen(company) ? 'Three spare copies make one of the next rarity' : smithReason()}>Auto-merge</KitButton>}
           <ClearOut company={company} act={act} onNotice={onNotice} />
           <LockedChip company={company} ids={GEAR_FEATURES} />
         </div>
       </details>
-    </div>
-    {total > 0 && <div className="gx-filters">
-      <div className="g6-chips" role="group" aria-label="Slot">{SLOT_FILTERS.map(f => <button key={f.id} type="button" className="g6-chip" aria-pressed={slot === f.id} onClick={() => setSlot(f.id)}>{f.label}</button>)}</div>
-      <label className="gx-rarity" data-on={rarity !== 'any' || undefined}>
+    </ToolRow>
+    {total > 0 && <ChipRow label="Slot">
+      {SLOT_FILTERS.map(f => <Chip key={f.id} pressed={slot === f.id} onClick={() => setSlot(f.id)}>{f.label}</Chip>)}
+      {/* The Rarity menu is the platform's own picker, dressed as the kit's menu chip (one tap, every phone's native list). */}
+      <label className="k-chip is-menu gx-rarity" data-on={rarity !== 'any' || undefined}>
         <select value={rarity} onChange={e => setRarity(e.target.value as RarityFilter)} aria-label="Rarity">
           <option value="any">Rarity</option>
           {present.map(r => <option key={r} value={r}>{cap(r)}</option>)}
         </select>
+        <svg className="k-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
       </label>
-    </div>}
-    {items.length ? <><div className="g6-grid" role="group" aria-label="Items">{items.slice(0, drawn).map(i => {
+    </ChipRow>}
+    {items.length ? <><TileGrid label="Items">{items.slice(0, drawn).map(i => {
       const m = worn.get(i.uid);
-      return <button key={i.uid} type="button" className="g6-cell" data-rarity={i.rarity} style={rarityStyle(i.rarity)} onClick={() => onPick(i.uid)}
-        aria-pressed={selected === i.uid}
-        aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>
-        <GearIcon defId={i.defId} rarity={i.rarity} />
-        <small className="g6-cell-lv v6-num">{i.level}</small>
-        <small className="g6-rarity-tag" data-rarity-tag={RARITY_LETTER[i.rarity]} aria-hidden="true" />{/* v1.0 polish (JUN-25): rarity is not colour-only; the letter is drawn by CSS (attr), so the cell's visible text stays its level, which its name contains (WCAG 2.5.3) */}
-        {m && <span className="g6-badge worn" title={`Worn by ${monsterName(m)}`}><MonsterSprite look={m.look} type={m.type} /></span>}
-        {i.locked && <span className="g6-badge locked" title="Locked"><LockGlyph /></span>}
-        {i.affix && <span className="g6-badge affix" aria-hidden="true" />}
-      </button>;
-    })}</div><ShowMore shown={Math.min(limit, items.length)} total={items.length} onMore={more} noun="items" /></>
+      return <GearTile key={i.uid} item={i} wearer={m} selected={selected === i.uid} onPick={onPick} />;
+    })}</TileGrid><ShowMore shown={Math.min(limit, items.length)} total={items.length} onMore={more} noun="items" /></>
       : total ? <p className="gx-note">Nothing matches. <button type="button" className="gx-link" onClick={() => setFilter({ ...filter, slot: 'all', rarity: 'any' })}>Show all</button></p>
       : <div className="gx-note gx-empty"><b>No gear yet</b><span>Heroes drop gear when your crew downs them{isUnlocked(company, 'treasury') ? ', and the Treasury sells chests' : ''}.</span></div>}
   </section>;
 }
 
-/** The docked detail panel under the grid (the mock-up's bottom card): name, rarity, level, who wears it, stats now → next, the affix and one Upgrade. */
+/**
+ * One gold-framed Inventory tile in K1's kit look (the k-tile classes), drawn here rather than with <ItemTile> so its
+ * accessible name contains its visible text (WCAG 2.5.3; axe label-content-name-mismatch: the kit tile shows "Lv 21"
+ * but is named "level 21"). The rarity letter is drawn by CSS from data-letter (v1.0 polish JUN-25: rarity is never
+ * colour alone), the red diamond only on items with an affix, the lock on locked items, the wearer's face top right.
+ */
+function GearTile({ item: i, wearer: m, selected, onPick }: { item: ItemInstance; wearer?: MonsterInstance; selected: boolean; onPick: (uid: string) => void }) {
+  const strip = m?.look ? monsterStripUrl(m.look) : undefined, url = gearIconUrl(i.defId);
+  return <button type="button" className="k-tile k-tile--item ds-press" data-rarity={i.rarity} style={rarityStyle(i.rarity)} aria-pressed={selected} onClick={() => onPick(i.uid)}
+    aria-label={`${gearDef(i.defId).name}, ${cap(i.rarity)}, Lv ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>
+    {url ? <img className="ds-art" src={url} alt="" aria-hidden="true" draggable={false} loading="lazy" /> : <GearIcon defId={i.defId} rarity={i.rarity} />}
+    {m && <span className="k-wearer" aria-hidden="true">{strip ? <span className="k-strip" style={{ backgroundImage: `url("${strip}")` }} /> : <MonsterSprite look={m.look} type={m.type} />}</span>}
+    {i.locked && <span className="gx-lock-badge" aria-hidden="true"><LockGlyph /></span>}
+    <span className="k-tile-foot"><span className="k-tile-lv">Lv {i.level}</span>{i.affix && <i className="k-gem" aria-hidden="true" />}<span className="k-rar" data-letter={RARITY_LETTER[i.rarity]} aria-hidden="true" /></span>
+  </button>;
+}
+
+/** The kit draws art from a URL; GearIcon (its own frame) only where an item has no icon file. */
+const gearArt = (i: ItemInstance) => gearIconUrl(i.defId) ?? <GearIcon defId={i.defId} rarity={i.rarity} />;
+/** The kit's docked detail panel under the grid (the mock-up's bottom card): name, rarity, level, who wears it, stats now → next, the affix and one Upgrade. */
 function ItemPanel({ company, item, owner, act, onFile }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onFile: () => void }) {
   const def = gearDef(item.defId);
   const forge = isEarned(company, 'forge');
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
   const block = !upgradeOpen(company) ? upgradeReason() : maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more ${MONEY.gold}` : null;
-  const now = statRows(item);
   const nextOf = new Map(maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 })));
-  return <section className="gx-panel" data-rarity={item.rarity} style={rarityStyle(item.rarity)} aria-label={`${def.name}, selected`} data-item-panel>
-    <div className="gx-panel-head">
-      <span className="gx-panel-art"><GearIcon defId={item.defId} rarity={item.rarity} /></span>
-      <div className="gx-panel-copy">
-        <h3 className="gx-panel-name">{def.name}</h3>
-        <p className="gx-panel-sub"><b>{cap(item.rarity)}</b> · <span className="v6-num">Lv {item.level}</span> · {owner
-          ? <><span className="g6-mini"><MonsterSprite look={owner.look} type={owner.type} /></span>{monsterName(owner)}</>
-          : 'In storage'}{item.locked ? ' · Locked' : ''}</p>
-      </div>
-    </div>
-    <dl className="gx-stats">{now.map(([stat, v]) => <div key={stat} className={item.affix?.stat === stat ? 'affix' : ''}>
-      <dt>{STAT_SHORT[stat]}</dt>
-      <dd className="v6-num">+{fmt(stat, v)}{!maxed && <><i aria-hidden="true">→</i><b aria-label={`next level ${fmt(stat, nextOf.get(stat) ?? v)}`}>+{fmt(stat, nextOf.get(stat) ?? v)}</b></>}</dd>
-    </div>)}</dl>
-    {item.affix && <p className="gx-affix">Affix <b className="v6-num">+{fmt(item.affix.stat, item.affix.value)} {STAT_SHORT[item.affix.stat]}</b></p>}
-    <div className="gx-panel-actions">
-      <button type="button" className="gx-file" onClick={onFile}>Item file ›</button>
-      {forge && <button type="button" className="gx-upgrade" disabled={!!block} onClick={() => act(c => levelItem(c, item.uid), 'level')}>
-        <span>Upgrade</span>{maxed ? null : <Cost bones={cost.bones} gold={cost.gold} />}
-      </button>}
-    </div>
+  const stats: StatDelta[] = statRows(item).map(([stat, v]) => ({ label: STAT_SHORT[stat], from: `+${fmt(stat, v)}`, to: maxed ? undefined : `+${fmt(stat, nextOf.get(stat) ?? v)}`,
+    color: item.affix?.stat === stat ? 'spd' : undefined }));
+  return <DetailPanel docked art={gearArt(item)} rarity={item.rarity} name={def.name} titleId="gx-item-title" stats={stats}
+    meta={<><RarityWord rarity={item.rarity} /> · <span className="v6-num">Lv {item.level}</span> · {owner
+      ? <><span className="g6-mini"><MonsterSprite look={owner.look} type={owner.type} /></span>{monsterName(owner)}</>
+      : 'In storage'}{item.locked ? ' · Locked' : ''}</>}
+    affix={item.affix ? <>Affix <b className="v6-num">+{fmt(item.affix.stat, item.affix.value)} {STAT_SHORT[item.affix.stat]}</b></> : undefined}
+    action={<>
+      <KitButton variant="secondary" className="gx-file" onClick={onFile}>Item file ›</KitButton>
+      {forge && <KitButton variant="primary" reason={block ?? undefined} onClick={() => act(c => levelItem(c, item.uid), 'level')}
+        sub={maxed ? undefined : <Cost bones={cost.bones} gold={cost.gold} />}>Upgrade</KitButton>}
+    </>}>
     {forge && block && <p className="gx-why" data-why-capped={maxed || undefined}>{block}</p>}
-  </section>;
+  </DetailPanel>;
 }
 
 // ---------- forge ----------
@@ -505,9 +506,8 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
 
   const pick = (uid: string) => { setSelected(uid); };
   return <div className="v4-screen g6-screen gx" data-tab={shown}>
-    <nav className="g6-tabs" role="tablist" aria-label="Gear sections">{tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={shown === t.id} className="gx-tab" onClick={() => setTab(t.id)}>
-      {t.label}{t.id === 'forge' && !smithOpen(company) && <span className="v92-tab-lock" title={`${smithReason()}: merging, reforging and salvage`}><LockGlyph /></span>}{/* v0.9.2 R-016: the lock means the rank 3 extras */}
-    </button>)}</nav>
+    <PaperTabs label="Gear sections" value={shown} onChange={setTab} items={tabs.map(t => ({ id: t.id,
+      label: <>{t.label}{t.id === 'forge' && !smithOpen(company) && <span className="v92-tab-lock" title={`${smithReason()}: merging, reforging and salvage`}><LockGlyph /></span>}</> }))} />{/* v0.9.2 R-016: the lock means the rank 3 extras */}
     {shown !== 'inventory' && <LockedChip company={company} ids={GEAR_FEATURES} />}{/* on the Inventory it sits in the ⋯ menu, so the grid starts high (mock-up) */}
     {company.audit && !auditing && <button type="button" className="v6-handbook-row" onClick={() => setAuditing(company.audit!.item)}><span className="v6-label">Audit in progress</span><b>Floor {company.audit.floor} · tap to continue</b></button>}
     {shown === 'inventory' && <Inventory company={company} items={items} filter={filter} setFilter={setFilter} worn={worn} act={act} selected={panelItem?.uid ?? null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />}
