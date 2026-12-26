@@ -62,6 +62,7 @@ import { buzz, play } from './sound';
 import { ThreatList } from './Threat08';
 import { threatRead } from '../engine/threat'; // S2: the alarm chip's odds
 import { nextGateRead, oddsN8 } from './raid/odds';
+import { BestFix, bestFix, needsFix } from './raid/BestFix'; // I1: Risky → the single best fix
 import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
 import { shrineEffect } from '../engine/raid';
 import { RaidTicker } from './system/RaidTicker';
@@ -400,7 +401,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
       {/* S2: the first-raid card sits on the board; Open the doors (or Roll) starts the raid */}
-      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} line={!!hidden.partyLine} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} onThreat={() => setThreatOpen(true)} odds={<FirstOdds company={company} />} /* v0.8 WP-08; Staff it lives in the threat read (v1.0 W7 R-057) */
+      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} company={company} act={act} line={!!hidden.partyLine} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} onThreat={() => setThreatOpen(true)} odds={<FirstOdds company={company} />} /* v0.8 WP-08; Staff it lives in the threat read (v1.0 W7 R-057) */
         premise={<><Premise company={company} raid={r} />{autopilot !== 'off' && newDungeonFirstRaid(r) && !d.cleared && <HandPlayInvite line="A new floor plan to learn. Play this first raid by hand: herd them over traps, away from campfires." action="Play this one by hand" onHand={() => onAutopilot('off')} />}</> /* v1.0 W4 R-007 */} />}
     </div>
     {/* v1.0 W7 (R-013, DANA-04): the strip says the joke first and the number second; v1 juice R-009: the landing's line waits for the landing */}
@@ -596,7 +597,7 @@ function AlarmMeter({ r, gates, run = false, heartOnly = false }: { r: RaidState
  * full-screen form: who came, why, their HP, and your three boss rooms against them. Open the doors starts the raid,
  * and so does the dock's Roll (the board and the HUD stay live around it).
  */
-function PartyIntro({ r, onGo, onThreat, auto = false, odds = null, premise = null, line = false }: { r: RaidState; onGo: () => void; /** opens the threat read */ onThreat?: () => void; auto?: boolean; /** E6 (doc 74 §8): the one-line party card */ line?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
+function PartyIntro({ r, company, act, onGo, onThreat, auto = false, odds = null, premise = null, line = false }: { r: RaidState; company: CompanyState; act: Act; onGo: () => void; /** opens the threat read */ onThreat?: () => void; auto?: boolean; /** E6 (doc 74 §8): the one-line party card */ line?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
   const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
   // v0.10 navigation (JUN-21) and R-033: Defend lands here, so the report takes focus and keeps Tab inside it; a tap on
   // the dock's Roll still starts the raid.
@@ -633,10 +634,25 @@ function PartyIntro({ r, onGo, onThreat, auto = false, odds = null, premise = nu
         {onThreat && <button type="button" className="s2-first-more" onClick={onThreat}>Threat read <span aria-hidden="true">›</span></button>}</div>
       </div><div className="s2-first-foot">
         {auto && <p className="v5-autonext">Auto-continue opens the doors in a moment.</p>}
-        {go}
+        <CardFix company={company} act={act} n={r.dungeon} go={go} onGo={onGo} />
       </div>
     </div>
   </div>;
+}
+
+/**
+ * I1 (urgent, Tommy's playtest): when the read is Risky or worse, the card's loud button is the single best fix and Open
+ * the doors steps back (one red primary). The read is the card's own (deferred, so never in the Defend tap).
+ */
+function CardFix({ company, act, n, go, onGo }: { company: CompanyState; act: Act; n: number; go: ReactNode; onGo: () => void }) {
+  const later = useDeferredValue<CompanyState | null>(company, null);
+  const risky = useMemo(() => !!later && threatRead(later).some(t => needsFix(oddsN8(t).id)), [later]);
+  const fix = useMemo(() => (risky && later ? bestFix(later, n) : null), [risky, later, n]);
+  if (!fix || !introAllows(company, 'odds_chip')) return <>{go}</>;
+  return <>
+    <BestFix company={company} act={act} n={n} />
+    <KitButton variant="secondary" wide className="s2-first-go" data-coach="raid.open-doors" onClick={onGo}>Open the doors</KitButton>
+  </>;
 }
 
 /** S2: the first-raid card's odds, one chip per boss room still ahead (LANGUAGE N8 words; the read itself is the engine's). */

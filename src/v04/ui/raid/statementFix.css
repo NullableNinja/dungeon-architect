@@ -15,3 +15,8 @@
 .pa-outcome.v5-outcome { height: 100%; min-height: 0; }
 .pa-outcome .pa-sheet { overflow-y: auto; overscroll-behavior: contain; }
 .pa-outcome .pa-dock.v5-outcome-actions { position: static; }
+/* Q1-018 (the cause): the shell's drifting ember layer (theme09 .v4-app::after, right: -480px, 870 px wide) makes the
+   app wider than the phone. With overflow: hidden the app could still be scrolled by script (a focus() or a coach
+   mark's scrollIntoView), which slid the whole shell sideways while fixed parts stayed. clip looks the same and cannot
+   be scrolled at all (both axes: clip beside hidden would compute to hidden). */
+main.v4-app { overflow: clip; }

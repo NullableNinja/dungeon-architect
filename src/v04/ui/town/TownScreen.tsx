@@ -17,12 +17,15 @@ import { KitButton, StreetArrow, StreetHead } from '../kit';
 import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
-import { artIdOf, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, townArtUrl, townFile, townPiece, type Building, type FacadeState, type TownArtId } from './buildings';
+import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, townArtUrl, townFile, townPiece, type Building, type FacadeState, type TownArtId } from './buildings';
 import { districtName, duringFirstDungeon, startStop, todoSides, townStops, type TownStop } from './places';
 import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
+import { useCue, useMusicRoute } from '../music/cues';
+import { readyForNext } from '../../engine/progression';
+import { ECON_V2 } from '../../engine/econV2';
 import './town.css';
 
 /** Parallax factors per scroll px: the back row (T art) or the three skyline strips (S repaint), the road and the bunting. */
@@ -98,6 +101,7 @@ const Stop = memo(function Stop({ s, j, here, near, load, fresh, onTap }: { s: T
       onClick={e => onTap(j, e.currentTarget)}>
       <span className="tw-pool" aria-hidden="true" style={piece?.door ? { left: `${((piece.door.x + piece.door.w / 2) / piece.w) * 100}%` } : undefined} />
       {load && <FacadeArt id={id} f={s.f} lot={lot} near={near} />}
+      {!lot && standsIn(s.b.id) && <span className="tw-standin" aria-hidden="true">{s.b.name}</span>}
     </button>
     <span className="tw-lamp" aria-hidden="true" style={LAMP}>{img(townArtUrl('lamp'), '')}{LIT_LAMP && img(LIT_LAMP.u, 'tw-lamp-lit', LIT_LAMP.style)}<i className="tw-glow" /></span>
   </div>;
@@ -140,8 +144,14 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
     const sl = skyline.current;
     if (sl) { sl.style.setProperty('--sx-far', `${-x * PARALLAX.far}px`); sl.style.setProperty('--sx-mid', `${-x * PARALLAX.mid}px`); sl.style.setProperty('--sx-near', `${-x * PARALLAX.near}px`); }
   }, []);
+  // E7: the street's music lifts while walking and settles 250 ms after the strip stops; a step as each place snaps in.
+  const [walking, setWalking] = useState(false);
+  const settle = useRef(0);
+  useMusicRoute('town.street', walking ? 0.5 : 0);
+  useEffect(() => () => window.clearTimeout(settle.current), []);
   const frame = useRef(0);
   const onScroll = useCallback(() => {
+    setWalking(true); window.clearTimeout(settle.current); settle.current = window.setTimeout(() => setWalking(false), 250);
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
       frame.current = 0;
@@ -184,7 +194,10 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
 
   // ------------------------------------------------------------------ going in
   const onGoRef = useRef(onGo); onGoRef.current = onGo;
+  const openExtraRef = useRef<(x: TownExtra) => void>(() => {});
   const enter = useCallback((b: Building, el: HTMLElement) => {
+    const x = b.extra ? TOWN_EXTRAS.find(e => e.id === b.extra) : undefined;
+    if (x) { haptic('light', el); openExtraRef.current(x); return; }
     if (!b.target) { nope(el); return; }
     haptic('light', el); play('town_bell'); b.prepare?.(); onGoRef.current(b.target); // the shop-door bell as the player goes in
   }, []);
@@ -196,19 +209,27 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
     enter(s.b, el);
   }, [go, enter]);
 
+  useCue(`town:${stop.kind}:${stop.b.id}`, 'street_step');
+  // E1b (doc 70 §3.6.6): "Ready for Dungeon N · it pays ×…" on the Dungeons card, under economy v2 only. The read runs
+  // scratch raids the first time, so it is taken only while the Dungeons card is showing.
+  const isDungeons = stop.kind === 'place' && stop.b.id === 'elevator';
+  const ready = useMemo(() => { if (!isDungeons || !ECON_V2.enabled) return null; try { const r = readyForNext(company); return r.ready ? r.text : null; } catch { return null; } }, [company, isDungeons]);
   const street_ = todoSides(stops, cur);
   // Tommy: every feature two taps from the Town. The rows the street has no place for, and what is waiting at them.
   const extras = TOWN_EXTRAS.filter(x => { try { return x.shown(company); } catch { return false; } });
-  const extraTodo = extras.reduce((n, x) => n + x.todo(company), 0);
+  // A feature with its own place on the street already counts there (the arrows); only the others add here.
+  const extraTodo = extras.filter(x => !stops.some(s => s.b.extra === x.id)).reduce((n, x) => n + x.todo(company), 0);
   const sides = { ...street_, total: street_.total + extraTodo };
   const [feature, setFeature] = useState<{ label: string; entry: PreviewEntry } | null>(null);
   useBack(!!feature, () => setFeature(null));
   const openExtra = (x: TownExtra) => {
     setDirectory(false); play('town_bell');
     if (x.open.kind === 'nav') { x.open.prepare?.(); onGo(x.open.target); return; }
+    if (x.open.kind === 'call') { x.open.run(); return; }
     const o = x.open; const entry = PREVIEW_ENTRIES.find(e => e.id === o.feature && e.label === o.label);
     if (entry && act) setFeature({ label: x.name, entry });
-  };
+  };  openExtraRef.current = openExtra;
+
   const away = stop.b.id === 'elevator' && stop.kind === 'place' ? awaySummary(company, now) : null;
   const take = !!(act && away?.meaningful);
   const lotLine = stop.kind === 'lot' ? `${stop.b.name} ${(stop.f.locked ?? 'opens later').replace(/^Opens/, 'opens')}` : '';
@@ -245,15 +266,15 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
       <StreetArrow dir="next" disabled={cur === stops.length - 1} count={sides.right} onClick={() => walk(1)}
         label={`Next place${sides.right ? `, ${sides.right} to do` : ''}`} />
     </div>
-    <div className={`k-place tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}`} aria-live="polite">
+    <div className={`k-place tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}${ready ? ' is-ready' : ''}`} aria-live="polite">
       <div className="tw-card-copy" key={`${stop.kind}:${stop.b.id}`}>
         <b className="tw-name">{stop.kind === 'lot' ? 'Empty lot' : stop.b.name}</b>
-        <p className="tw-st">{stop.kind === 'lot' ? lotLine : stop.f.status}</p>
+        <p className="tw-st">{stop.kind === 'lot' ? lotLine : ready ?? stop.f.status}</p>
       </div>
       {stop.kind === 'lot'
         ? <KitButton variant="outline" className="tw-go" onClick={() => { play('tap'); setDirectory(true); }}>Directory</KitButton>
         : <KitButton variant="primary" className="tw-go" data-intro={stop.b.id === 'tavern' ? 'town-tavern' : undefined}
-            reason={stop.b.target ? undefined : 'Not open yet'} onClick={e => enter(stop.b, e.currentTarget)}>Go in</KitButton>}
+            reason={stop.b.target || stop.b.extra ? undefined : 'Not open yet'} onClick={e => enter(stop.b, e.currentTarget)}>Go in</KitButton>}
       {take && away && <p className="tw-sub tw-take">
         <span className="tw-amt"><UiIcon name="gold" />+{abbreviate(away.gold)} gold</span>
         {away.souls > 0 && <span className="tw-amt"><UiIcon name="soul" />+{abbreviate(away.souls)}</span>}
@@ -265,7 +286,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
     <Drawer open={directory} onClose={() => setDirectory(false)} title="Town directory">
       <p className="tw-why">Every place on the street, what it says now, and what is waiting.</p>
       {DISTRICTS.map(d => {
-        const rows = BUILDINGS.map((b, i) => ({ b, f: facades[i]! })).filter(x => x.b.district === d.id && !(intro && x.f.locked));
+        const rows = BUILDINGS.map((b, i) => ({ b, f: facades[i]! })).filter(x => x.b.district === d.id && !x.f.hidden && !(intro && x.f.locked));
         if (!rows.length) return null;
         return <section key={d.id} className="tw-dir" aria-label={d.name}><h3>{d.name}</h3>
           {rows.map(({ b, f }) => {

@@ -24,7 +24,11 @@ import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
 import { showReward } from './reward/store'; // v0.8 WP-06
 import { chestMoment } from './reward/moments'; // v0.8 WP-06
 import { bonesFolded, bonesHeldUi } from './CurrencySheet';
-import { gearGradeCap, gearGradeOpen, gearLevelCapFor, itemFrozen, whyCapped } from '../engine/caps'; // v1 E8 // v1.0 E9: bones fold into gold
+import { gearGradeCap, gearGradeOpen, gearLevelCapFor, itemFrozen, whyCapped } from '../engine/caps'; // v1 E8
+import { softWall } from '../engine/progression'; // v1 E1b (doc 70 §3.6.2)
+import { currencyLabel, formatNumber } from '../engine/currency'; // v1 E9: the words and numbers (LANGUAGE §3 N1–N2)
+import { introAllows } from '../engine/intro/progress'; // v1 E6: the Dungeon 1 walkthrough hides Gear until its end
+import { StoreEntryRow, StoreScreen } from './store/StoreScreen'; // v1 E5: the Store is a drill-in inside the Treasury (doc 73 §9) // v1.0 E9: bones fold into gold
 import { reducedMotion } from './system/feel';
 import './gear.css';
 
@@ -86,17 +90,12 @@ const merged = bonesFolded;
 /** What the room can spend where the engine says bones: gold plus any unmigrated bones when merged (E9 bonesHeld). */
 const bonesHave = bonesHeldUi;
 /** A price in words: one gold figure when merged, else bones and gold. */
-const priceText = (bones: number, gold: number) => (merged() ? `${abbreviate(bones + gold)} gold` : `${abbreviate(bones)} bones · ${abbreviate(gold)} gold`);
-const MONEY = { get bones() { return merged() ? 'gold' : 'bones'; }, gold: 'gold', gems: 'gems' } as const;
+const priceText = (bones: number, gold: number) => (merged() ? `${formatNumber(bones + gold)} ${MONEY.gold}` : `${formatNumber(bones)} ${MONEY.bones} · ${formatNumber(gold)} ${MONEY.gold}`);
+const MONEY = { get bones() { return currencyLabel('bones', { lower: true }); }, gold: currencyLabel('gold', { lower: true }), gems: currencyLabel('gems', { lower: true }) } as const;
 
 /* E8's caps (engine/caps.ts, behind featureOn('caps'); no caps while off). BlacksmithScreen reads gearLevelCapFor from here. */
 export { gearLevelCapFor };
-/*
- * E1b's soft wall (engine/progression.ts on claude/v1-features; '' unless econ v2 is on). Until it reaches this
- * branch's base this stub stands in with E1b's name and shape. The swap is one line:
- *   import { softWall } from '../engine/progression';
- */
-const softWall = (_c: CompanyState, _track: 'gear', _id: string): { line: string } => ({ line: '' });
+/* E1b's soft wall: softWall(c, 'gear', uid).line, '' unless econ v2 is on and the item is past its price wall or Ready. */
 /**
  * Why this item can't level here, or null (E8, tested by E8 on 0.5h at D2): an item over the dungeon's grade is frozen
  * by grade ("Rare gear opens at Dungeon 5"), else at the level cap ("Gear levels past 30 open at Dungeon 3").
@@ -124,9 +123,9 @@ export function ChestArt({ id, opening = false }: { id: ChestId; opening?: boole
 }
 function Cost({ bones, gold, gems }: { bones?: number; gold?: number; gems?: number }) {
   return <span className="g6-cost">
-    {!!bones && <span>{merged() ? <UiIcon name="gold" /> : <BoneGlyph />}{abbreviate(bones)} <small>{MONEY.bones}</small></span>}
-    {gold !== undefined && <span><UiIcon name="gold" />{abbreviate(gold)} <small>{MONEY.gold}</small></span>}
-    {gems !== undefined && <span><GemGlyph />{abbreviate(gems)} <small>{MONEY.gems}</small></span>}
+    {!!bones && <span>{merged() ? <UiIcon name="gold" /> : <BoneGlyph />}{formatNumber(bones)} <small>{MONEY.bones}</small></span>}
+    {gold !== undefined && <span><UiIcon name="gold" />{formatNumber(gold)} <small>{MONEY.gold}</small></span>}
+    {gems !== undefined && <span><GemGlyph />{formatNumber(gems)} <small>{MONEY.gems}</small></span>}
   </span>;
 }
 
@@ -385,7 +384,12 @@ function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: C
       const short = p.shortBones ? `Need ${abbreviate(p.shortBones)} more ${MONEY.bones} · try Max` : p.shortGold ? `Need ${abbreviate(p.shortGold)} more gold · try Max` : null;
       return { line: <><b>All: +1 on all {p.items} worn items</b> · {cost}</>, commit: `Upgrade all ${p.items}`, sub: cost, reason: short };
     }
-    if (!p.levels) return { line: <>Not enough for one level: the cheapest costs {priceText(cheapest(rows).bones, cheapest(rows).gold)}.</>, commit: size === 'max' ? 'Optimise and upgrade' : 'Upgrade', reason: `Out of ${MONEY.bones}: salvage spare gear or raid` };
+    if (!p.levels) {
+      // Tommy: never a price above the wallet as the offer; say what one level needs instead.
+      const one = cheapest(rows), needBones = Math.max(0, one.bones - bonesHave(company)), needGold = Math.max(0, one.gold - company.gold);
+      const need = merged() ? `${formatNumber(needBones + needGold)} more ${MONEY.gold}` : [needBones ? `${formatNumber(needBones)} more ${MONEY.bones}` : '', needGold ? `${formatNumber(needGold)} more ${MONEY.gold}` : ''].filter(Boolean).join(' and ');
+      return { line: <>One level becomes affordable at {priceText(one.bones, one.gold)}: {need} to go.</>, commit: size === 'max' ? 'Optimise and upgrade' : 'Upgrade', reason: `${need} for one level · raids and salvage pay it` };
+    }
     const swaps = p.swaps ? ` · ${p.swaps} better spare${p.swaps === 1 ? '' : 's'} put on first` : '';
     return { line: <><b>{size === 'max' ? 'Max: ' : ''}+{p.levels} level{p.levels === 1 ? '' : 's'}</b> on {p.items} item{p.items === 1 ? '' : 's'} · {cost}{swaps}</>,
       commit: size === 'max' ? `Optimise and upgrade · +${p.levels}` : `Upgrade +${p.levels}`, sub: <>{cost} · front-line staff first</> };
@@ -452,10 +456,10 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
           {gradeWhy && <LockChip what={gradeWhy} />}
           {left !== null && <p className="g6-pity v6-num">Guaranteed Legendary within {left} chest{left === 1 ? '' : 's'}</p>}
         </div>
-        {bulk ? <div className="g6-chest-bulk"><BulkControl room={`chest-${chest.id}`} sizes={['1', '10', 'max']} label={`How many ${chest.name}s`} quote={quote}
-            commitLabel={size => { const p = planChests(company, chest.id, size); return p.n === 1 ? `Open ${chest.name} for ${price} ${chest.currency}` : `Open ${p.n} ${chest.name}s for ${p.cost} ${chest.currency}`; }}
+        {bulk ? <div className="g6-chest-bulk"><BulkControl room={`chest-${chest.id}`} sizes={['1', '10', 'max']} initial="max" label={`How many ${chest.name}s`} quote={quote}
+            commitLabel={size => { const p = planChests(company, chest.id, size); const unit = currencyLabel(chest.currency, { lower: true }); /* never "Open 0 …": at 0 it names one chest's price */ return p.n <= 1 ? `Open ${chest.name} for ${formatNumber(price)} ${unit}` : `Open ${p.n} ${chest.name}s for ${formatNumber(p.cost)} ${unit}`; }}
             onCommit={size => onOpen(chest.id, planChests(company, chest.id, size).n)} /></div>
-          : <button type="button" className="g6-btn" disabled={have < price} onClick={() => onOpen(chest.id, 1)} aria-label={`Open ${chest.name} for ${price} ${chest.currency}`}>
+          : <button type="button" className="g6-btn" disabled={have < price} onClick={() => onOpen(chest.id, 1)} aria-label={`Open ${chest.name} for ${formatNumber(price)} ${currencyLabel(chest.currency, { lower: true })}`}>
           <span>Open</span><Cost gems={price} />
           {have < price && <small>Need {abbreviate(price - have)} more {chest.currency}</small>}
         </button>}
@@ -488,6 +492,7 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   company: CompanyState; act: Act; onNotice?: (message: string) => void; initialTab?: GearTab; initialItem?: string | null;
 }) {
   const [tab, setTab] = useState<GearTab>(initialTab);
+  const [storeOpen, setStoreOpen] = useState(false); // E5: the Store drill-in inside the Treasury
   const [selected, setSelected] = useState<string | null>(initialItem);
   const [auditing, setAuditing] = useState<string | null>(null);
   const [reveal, setReveal] = useState<{ chest: ChestId; items: ItemInstance[] } | null>(null);
@@ -555,6 +560,10 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
 
   // On a short phone the card follows the grid in the page: bring it into view when a tile is picked.
   const pick = (uid: string) => { setSelected(uid); if (short) requestAnimationFrame(() => document.getElementById('gx-item-title')?.closest('.k-detail')?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })); };
+  // E6: the Dungeon 1 walkthrough is the only voice until its end; Gear waits (introAllows is true for every other company).
+  if (!introAllows(company, 'gear_screen')) return <div className="v4-screen g6-screen gx" data-intro-hidden>
+    <div className="gx-note gx-empty"><b>Gear opens after the walkthrough</b><span>Finish Dungeon 1 first. Heroes drop gear when your crew downs them.</span></div>
+  </div>;
   return <div className="v4-screen g6-screen gx" data-tab={shown} data-layout={shown === 'inventory' && !short ? 'split' : undefined}>
     <PaperTabs label="Gear sections" value={shown} onChange={setTab} items={tabs.map(t => ({ id: t.id,
       label: <>{t.label}{t.id === 'forge' && !smithOpen(company) && <span className="v92-tab-lock" title={`${smithReason()}: merging, reforging and salvage`}><LockGlyph /></span>}</> }))} />{/* v0.9.2 R-016: the lock means the rank 3 extras */}
@@ -563,8 +572,10 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     {shown === 'inventory' && <Inventory company={company} items={items} filter={filter} setFilter={setFilter} equipChanges={equipChanges} worn={worn} act={act} selected={panelItem?.uid ?? null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />}
     {shown === 'inventory' && panelItem && <ItemPanel company={company} item={panelItem} docked={!short} demoted={equipChanges > 0} owner={worn.get(panelItem.uid)} act={act} onFile={() => { setSelected(panelItem.uid); setFileOpen(true); }} />}
     {shown === 'forge' && <Preview company={company} id="forge"><Forge company={company} worn={worn} act={act} onPick={uid => { setSelected(uid); setFileOpen(true); }} onNotice={onNotice} /></Preview>}
-    {shown === 'treasury' && isUnlocked(company, 'contracts') && <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview>}
-    {shown === 'treasury' && <Preview company={company} id="treasury"><Treasury company={company} onOpen={open} /></Preview>}{/* v0.9.2 R-051: view-only under Show all */}
+    {shown === 'treasury' && storeOpen && <StoreScreen company={company} onBack={() => setStoreOpen(false)} />}{/* E5: the Store is a drill-in, "‹ Treasury" goes back */}
+    {shown === 'treasury' && !storeOpen && <StoreEntryRow company={company} onOpen={() => setStoreOpen(true)} />}{/* renders nothing while the store switch is off */}
+    {shown === 'treasury' && !storeOpen && isUnlocked(company, 'contracts') && <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview>}
+    {shown === 'treasury' && !storeOpen && <Preview company={company} id="treasury"><Treasury company={company} onOpen={open} /></Preview>}{/* v0.9.2 R-051: view-only under Show all */}
     <Drawer open={fileOpen && !!item} onClose={() => setFileOpen(false)} title={item ? 'Item file' : ''}>
       {fileOpen && item && <ItemDrawer company={company} item={item} owner={worn.get(item.uid)} act={act} onClose={() => setFileOpen(false)} onAudit={uid => { setFileOpen(false); setAuditing(uid); }} />}
     </Drawer>
