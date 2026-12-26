@@ -8605,3 +8605,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e1-015 — E1b: the soft wall is visible: ~20 min wall, and a "time to move on" line on every upgrade while Ready (lead ruling)
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. These are read-outs only; no price or pay changes.
 - Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-015.md).
+<!-- change: 20261226-claude-e2b-006 -->
+### 20261226-claude-e2b-006 — E2b: the run's music on E7's real routes and cues (plus the warning cue)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Base: `claude/v1-features` 63122470.
+- `ui/endless/runMusic.ts` now passes straight through to E7's `endlessMusic`, `useMusicRoute` and `cue`. Beds: `endless.run` by depth, `endless.boss` for the raider, the Nemesis and boss-room beats. Cues: `endless_warning`, `endless_floor_held`, `boss_down` and `endless_bank`. E7 removed its duplicate wiring (144db266).
+- Evidence: `tsc` 0; endless UI tests 11 passed; full vitest 3278 passed, with the 2 art-test failures already present on `claude/v1-build`. [Work log](worklogs/claude/20261226-claude-e2b-006.md).
+
+<!-- change: 20261226-claude-e2b-007 -->
+### 20261226-claude-e2b-007 — Q1-024: Endless shows one header and a compact empty state ("Build your first board")
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b, at the lead's request; the files are E2's and E2 was told).
+- `EndlessScreen` gains `header`, and the preview hub entry passes `header={false}`, so only the hub's header shows. Outside the hub the screen keeps its one TitleBar.
+- `.ed-screen` no longer stretches its single row to full height.
+- The unbuilt state is one panel with one primary, **Build your first board**, which opens the dungeon at the Boards picker.
+- Evidence: `tsc` 0; endless UI and preview tests 12 passed; full vitest 3279 passed, plus the 2 art failures already on `claude/v1-build`; shots in the work log. [Work log](worklogs/claude/20261226-claude-e2b-007.md).
