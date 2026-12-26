@@ -19,7 +19,7 @@ export function PreviewHub({ company, act }: { company: CompanyState; act: Act }
   const current = live.find(e => e.label === active);
   const close = () => setActive(null);
   return <>
-    {!open && <button type="button" className="pv-fab" onClick={() => setOpen(true)} aria-label={`New in preview: ${live.length} features`}>New · {live.length}</button>}
+    {!open && <button type="button" className="pv-fab" onClick={() => setOpen(true)} aria-label={`New · ${live.length}: new features in preview`}>New · {live.length}</button>}
     {open && <div className="pv-sheet" role="dialog" aria-modal="true" aria-label="New in preview">
       {current
         ? <div className="pv-screen">

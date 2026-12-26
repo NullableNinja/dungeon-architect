@@ -84,7 +84,7 @@ export function useBigCalls(): number { return useSyncExternalStore(subscribe, (
 export function bigCallLine(rec: BigCallRecord): string {
   const where = `onto ${theName(rec.landed ?? 'corridor')}${rec.effect ? ` (${rec.effect})` : ''}`;
   if (!rec.byHand) return `Big Call: the timer ran out, so autopilot herded them ${where}.`;
-  return rec.chosen === rec.recommended ? `Your call: you herded them ${where}.` : `Your call: you herded them ${where}, against Auto-path’s pick.`;
+  return rec.chosen === rec.recommended ? `Your call: you herded them ${where}.` : `Your call: you herded them ${where}, against Autopilot’s pick.`; // H1: the player-facing word is Autopilot
 }
 
 /**
@@ -129,7 +129,7 @@ export function BigCallCard({ company, r, auto, onChoose }: { company: CompanySt
         })}
       </div>
       {auto && <div className="ux2-bigcall-timer" data-big-call-timer={left}>
-        <p aria-live="off">Autopilot takes the Auto-path pick in <b>{left} s</b></p>
+        <p aria-live="off">Autopilot takes its pick in <b>{left} s</b></p>
         {!reduced && <i className="ux2-bigcall-bar" style={{ animationDuration: `${BIG_CALL_MS}ms` }} aria-hidden="true" />}
       </div>}
     </div>
