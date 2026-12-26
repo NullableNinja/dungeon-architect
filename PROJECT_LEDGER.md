@@ -5909,6 +5909,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
 - [Raid](docs/proposals/redesign-v2/lane1/raid/index.html#event) gains the `event` state from the events designer's spec: Multiplier chip (×1/×2/×5, Red Tape), hot-faces strip, sticker badges and the Jackpot chest, Pending Tray and streak, a Multiplier row in the Auto sheet. Review: 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-008.md).
 
+<!-- change: 20261226-claude-redesign-l1-009 -->
+### 20261226-claude-redesign-l1-009 — Redesign v2 Lane 1: three street treatments for the Town and an art request
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Tommy picked the street. [A1 Dusk walk](docs/proposals/redesign-v2/lane1/town-a1/index.html), [A2 After hours](docs/proposals/redesign-v2/lane1/town-a2/index.html), [A3 Street level](docs/proposals/redesign-v2/lane1/town-a3/index.html): layered parallax, one ground line and scale, lit windows, lamp pools, fog, embers, brass sign plates, a beam on the next place; existing art + CSS. [Art request](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md).
+- Review: 21 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-009.md).
+
+<!-- change: 20261226-claude-redesign-l1-010 -->
+### 20261226-claude-redesign-l1-010 — Redesign v2 Lane 1: the Town street art request (ChatGPT queue item)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Tommy: the street art itself is cheap, flat and too cartoonish. [TOWN_ART_REQUEST.md](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md) is now a paste-ready queue item (direction, one camera, S1–S3 assets, manifest v2 with `edge: false` and sign boxes, validator, contact sheets, prompt) and notes that the processor's baked white edge must be skipped. The street variants are labelled "layout and lighting, final art pending". [Work log](worklogs/claude/20261226-claude-redesign-l1-010.md).
+
+<!-- change: 20261226-claude-redesign-l1-011 -->
+### 20261226-claude-redesign-l1-011 — Redesign v2 Lane 1: Town edge test — un-baked facades read clearly better
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
+- [town-a2-noedge](docs/proposals/redesign-v2/lane1/town-a2-noedge/index.html): A2 using the art-source/town-library masters before the 9 px die-cut bake; comparisons in the folder. Clearly better (no white halo; the facades sit in the scene). Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-011.md).
+
+<!-- change: 20261226-claude-redesign-l1-012 -->
+### 20261226-claude-redesign-l1-012 — Redesign v2 Lane 1: Town A4, one place per screen to Tommy's mock; the mock leads the art request
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
+- [town-a4](docs/proposals/redesign-v2/lane1/town-a4/index.html): one place per screen with arrows, swipe, a Directory, a place card with Go in, and "+" on the HUD stubs ([Tommy] proposal against C5). Real states, edge-free art. [TOWN_ART_REQUEST.md](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md) now treats Tommy's mock as the primary style reference. Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-012.md).
 <!-- change: 20261226-claude-redesign-orch-027 -->
 ### 20261226-claude-redesign-orch-027 — Redesign v2 phase 3: merge Lane 1 (core loop) fixes
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 0988e94 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-027.md).
@@ -5958,6 +5978,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-orch-032 — Redesign v2 doc 69: final counts and open items
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-032.md).
 
+<!-- change: 20261226-claude-redesign-l1-013 -->
+### 20261226-claude-redesign-l1-013 — Redesign v2 Lane 1: the v2 skin (Tommy's mock-ups) on Town D and the four core rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
+- Town A4 becomes home direction [town-d](docs/proposals/redesign-v2/lane1/town-d/index.html) using the kit's street pieces. Dungeons, raid, battle and results now use the paper panel, the display titles, one deep-red primary, outlined tools and gold-framed choice cards. Fixed: the Dungeons board sat under the Endless card. Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-013.md).
 <!-- change: 20261226-claude-redesign-orch-033 -->
 ### 20261226-claude-redesign-orch-033 — Redesign v2: the v2 skin from Tommy's mock-ups (kit.css §25, LANGUAGE §6b)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Tommy's Town/Gear/Crew mock-ups (from claude/focused-ptolemy-0g8hln @ 4975123) are the visual target; the kit restyles every room and adds tabs, item tiles, portrait cards, the detail panel and the footer bar. Art edge (doc 51 A1 vs the mock-ups) is [Tommy]. [Work log](worklogs/claude/20261226-claude-redesign-orch-033.md).
@@ -5977,3 +6001,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-037 -->
 ### 20261226-claude-redesign-orch-037 — Redesign v2 kit: tile-foot icon size; review exemptions for the retired-word explainers
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-037.md).
+
+<!-- change: 20261226-claude-redesign-orch-038 -->
+### 20261226-claude-redesign-orch-038 — Redesign v2 phase 3: merge Lane 1 skin round
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 045b446 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-038.md).

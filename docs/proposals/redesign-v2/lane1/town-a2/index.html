@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Town street (layout and lighting, final art pending), variant A2: After hours · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../_shared/street.css">
+<style>
+  /* room-only styles: tokens only (the street engine's styles are in ../_shared/street.css) */
+</style>
+</head>
+<body>
+<script src="../_shared/saves.js"></script>
+<script src="../_shared/l1.js"></script>
+<script src="../_shared/town.js"></script>
+<script src="../_shared/townart.js"></script>
+<script src="../_shared/street.js"></script>
+<script>
+(function () {
+  const { D } = window.L1TOWN;
+  const V = { id: 'a2', scale: 1.6, par: { sky: 0.05, ridge: 0.2, front: 1.2 }, embers: 6, signposts: true, bunting: false };
+  window.ROOM = {
+    lane: 1, id: 'town-a2', title: 'Town street · variant A2: After hours (layout and lighting, final art pending)', type: 'hub',
+    summary: '<b>Layout and lighting, final art pending:</b> the art is being repainted (see <a href="../TOWN_ART_REQUEST.md">the art request</a>); these use today’s art to show composition, light and where the UI sits. <b>Variant A2 · After hours.</b> Night in the business district: a darkened sky with the lava glow low on the horizon, the skyline as a silhouette with lit windows, and <b>the facades’ own windows carrying the light</b>. The buildings are bigger (×1.6) so the row fills the frame; a cooler night wash on the facades makes the warm windows and lamp pools pop; the next place stands in a stronger beam. Brass plates are larger. Moodiest and most adult of the three. Existing art plus CSS only. Siblings: <a href="../town-a1/index.html">A1 Dusk walk</a> · <a href="../town-a3/index.html">A3 Street level</a>.',
+    why: 'Town is home: walk the street to visit a place. The lit building is your next step; Defend starts a raid; Supervisors’ takings wait on the brass plate.',
+    states: window.L1TOWN.STATES, data: D,
+    render(state, d, K) {
+      const tk = d.env && !d.hideEnv ? `<div class="st-takings" role="group" aria-label="Supervisor takings"><span><b>Supervisor takings</b>${K.amt('gold', d.env.gold, { delta: true, label: 'gold' })} ${K.amt('souls', d.env.souls, { delta: true })}<small>${d.env.from}</small></span><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="collect">Collect</button></div>` : '';
+      return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="st-room">` +
+        window.L1STREET.html(K, state, d, V).replace('<div class="st-cue"', `<div class="st-head">${K.head('Town', 'Walk the street; the lit door is next')}</div>${tk}<div class="st-cue"`) +
+        `<div class="k-dock">${window.L1TOWN.nextCard(K, d)}</div></section></div>${K.bar('town', { hide: state === 'intro.b4' ? ['hq', 'crew'] : [], badges: d.ready ? { dungeons: 'dot' } : {}, defend: { sub: d.defend } })}</div>`;
+    },
+    after(state, screen, K) {
+      window.L1STREET.wire(screen, state, V);
+      const df = screen.querySelector('.ds-defend'); if (df) df.setAttribute('data-goto-room', /^(fresh|intro)/.test(state) ? '../raid/index.html#fresh' : '../raid/index.html#roll');
+    },
+    act: { collect(el, K, state) { window.L1TOWN.collect(K, state, '.st-takings'); } },
+    before: Object.assign({}, window.L1TOWN.BEFORE, { fresh: '../_audit/before/new-town.webp', '3h': '../_audit/before/3h-town.webp' }),
+    notes: {
+      confusing: ['Tommy picked the street but: “right now it looks like shit.”', 'The lead’s read at 390×844: an empty flat sky over 40% of the screen; small buildings stuck on with white sticker edges; white label boxes floating over the art; mismatched scale; no cue that the street goes on; no light, depth or mood.'],
+      changed: ["<b>Night grade</b>: sky and skyline darkened and cooled; the horizon’s lava glow is the one hot accent.", "<b>Windows carry the light</b>: lit overlays at full strength, lamp pools stronger; facades in a cool wash.", "<b>Fill the frame</b>: facades ×1.6 on one ground line; the tallest reaches the top third.", "<b>One beam</b> marks the next place; no red dots.", "<b>Brass plates</b> carry name and status in the house type.", "Parallax on scroll (sky ×0.05, ridge ×0.2)."],
+      taps: [['Reach the next place', '1 + find it', '1 (lit, centred on open)'], ['Collect takings', '1 (blocking sheet)', '1'], ['Start a raid', '3 + scroll', '2']],
+      perf: { before: { dom: 326, longTaskMs: 0, imageKB: 0 }, after: { dom: 170, longTaskMs: 0, imageKB: 420 }, note: 'Layers are background images and CSS gradients; parallax is one transform per layer per scroll frame (requestAnimationFrame). Embers and smoke stop under reduced motion. Image weight is the town art (facades, lit overlays, sky, ridge, road).' },
+      tommy: [],
+      links: [['Variant A1', '../town-a1/index.html'], ['Variant A2', '../town-a2/index.html'], ['Variant A3', '../town-a3/index.html'], ['Art request', '../TOWN_ART_REQUEST.md'], ['Earlier street (A)', '../town-a/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

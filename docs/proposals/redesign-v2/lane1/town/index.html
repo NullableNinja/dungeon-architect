@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redesign v2 · Town (redirect to the current home pick) · Dungeon Architect</title>
-<!-- lane1/town is the id the kit's bottom bar links to. Tommy picks one of three home directions (town-a street,
-     town-b office tower, town-c ledger); until then this forwards to direction A and keeps the state hash. -->
-<script>location.replace('../town-a/index.html' + location.hash);</script>
+<!-- lane1/town is the id the kit's bottom bar links to. Tommy picked the street and then drew it one place per screen
+     (reference/tommy-chatgpt-town-street.png); that is direction D. Older directions: town-a street, town-b office tower, town-c ledger. -->
+<script>location.replace('../town-d/index.html' + location.hash);</script>
 </head>
-<body><p><a href="../town-a/index.html">Town: open the current home pick (direction A)</a> · <a href="../town-b/index.html">B</a> · <a href="../town-c/index.html">C</a></p></body>
+<body><p><a href="../town-d/index.html">Town: open the current home pick (direction D)</a> · <a href="../town-a/index.html">A</a> · <a href="../town-b/index.html">B</a> · <a href="../town-c/index.html">C</a></p></body>
 </html>
