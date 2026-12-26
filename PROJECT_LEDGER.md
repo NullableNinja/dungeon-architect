@@ -6831,3 +6831,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest 2618 passed, 2 failed. The 2 are pre-existing on `claude/v1-build` and come from Codex's copy and competitor-art merges; H1 is fixing them;
   - town/lint tests 40/40;
   - phone e2e town, tabs, first-session and dungeons-first: 41/41. [Work log](worklogs/claude/20261226-claude-town-repaint-001.md).
+
+<!-- change: 20261226-claude-v1-e4b-008 -->
+### 20261226-claude-v1-e4b-008 — E4b: cycle-two Board minutes written (draft canon); the files' next-layer block on K1's kit
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), lead's assignment.
+- `engine/bestiary/storyMinutes.ts`: one Board minute per second-building floor from its Lord (the Landlord's rent), a full beat again at every later top floor, later buildings tagged so nothing repeats. Draft canon for the narrative owner and Tommy.
+- The next-layer block is the kit's riveted `DetailPanel` with milestone rows and one `KitButton` primary; memo and ceremony primaries are `KitButton`.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2676 passed, 180 skipped, 2 failed (`art-int-scenes`, `ca1-art-wiring`: fail the same on clean `claude/v1-build` e6eaee6); 390×844 shots. [Work log](worklogs/claude/20261226-claude-v1-e4b-008.md).

@@ -2,9 +2,11 @@
 // locked-layer note, the reading sheet and the "read more" row.
 import { useEffect, useState, type ReactNode } from 'react';
 import { Drawer } from '../../paper';
+import { DetailPanel, KitButton } from '../../kit';
 import { cue } from './cues';
 import { layerName, layerRule, type EntryKind } from './content';
-import type { LiveStat } from './stats';
+import { milestones, type LiveStat, type Milestone } from './stats';
+import type { CompanyState } from '../../../engine/company';
 
 export type Layer = 0 | 1 | 2 | 3 | 4;
 export const clampLayer = (n: number): Layer => Math.max(0, Math.min(4, Math.floor(Number.isFinite(n) ? n : 0))) as Layer;
@@ -25,19 +27,23 @@ export function StatPanel({ stats, title = 'On file', dark = false }: { stats: L
 }
 
 /** What the next layer needs, in the player's words, with the one primary (C2, C8). */
-export function NextLayer({ kind, layer, next }: { kind: EntryKind; layer: Layer; next?: NextStep | null }) {
+export function NextLayer({ kind, layer, next, art, company, id }: { kind: EntryKind; layer: Layer; next?: NextStep | null; art?: ReactNode; company?: CompanyState; id?: string }) {
   if (layer >= 4) return null;
+  const steps: Milestone[] = company && id ? milestones(company, kind, id, layer) : [];
   const rule = layerRule(kind, layer + 1);
   if (!rule && !next) return null;
-  return <section className="bd-next" aria-label="Next on this file">
-    <p><span className="bd-cap">Opens {layerName(layer + 1)}</span>{rule}</p>
-    {next && <button type="button" className="ds-btn ds-btn--primary ds-press bd-go" onClick={next.onGo}>{next.label}</button>}
-  </section>;
+  // The kit's riveted detail panel (K1): now, then the next milestone, the next layer and one primary (docs/75 §9).
+  return <div className="bd-next" aria-label="Next on this file" role="group">
+    <DetailPanel art={art ?? <span className="bd-next-stamp" aria-hidden="true">{layer + 1}</span>} name={`Opens ${layerName(layer + 1)}`}
+      meta={rule} stats={steps.map(s => ({ label: s.label, from: s.from, to: s.to, tone: s.tone }))}
+      action={next ? <KitButton variant="primary" wide onClick={next.onGo}>{next.label}</KitButton> : undefined} />
+  </div>;
 }
 export interface NextStep { label: string; onGo: () => void }
 
 /** A layer not open yet: a striped folder note saying what opens it. */
-export function Locked({ kind, layer, children }: { kind: EntryKind; layer: Layer; children?: ReactNode }) {
+export function Locked({ kind, layer, current, children }: { kind: EntryKind; layer: Layer; /** the file's layer: the very next layer is said by the panel below, so no note */ current?: Layer; children?: ReactNode }) {
+  if (current !== undefined && current === layer - 1 && !children) return null;
   return <div className="bd-locked" data-locked={layer}>
     <span className="bd-cap">{layerName(layer)} · classified</span>
     <p>{children ?? layerRule(kind, layer) ?? 'Keep playing to open this.'}</p>
@@ -58,8 +64,7 @@ export function Secret({ text, open, dark = false, kind }: { text: string; open:
   return <section className={`bd-secret${dark ? ' is-dark' : ''}`} aria-label="The secret">
     <h3 className="bd-h">The secret</h3>
     {lifted ? <p className="bd-reveal" aria-live="polite">{text}</p>
-      : <button type="button" className="ds-btn ds-btn--secondary ds-press bd-lift" onClick={() => { cue('ink_lift'); setLifted(true); }}>
-        <span className="bd-redact" aria-hidden="true">{'\u2007'.repeat(14)}</span> Lift the ink</button>}
+      : <KitButton variant="outline" className="bd-lift" onClick={() => { cue('ink_lift'); setLifted(true); }}>Lift the ink</KitButton>}
   </section>;
 }
 
