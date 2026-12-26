@@ -9415,6 +9415,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **On `claude/v1-demo` 9052e56e, with k1-017:** entry JS **565,668**/575,000 (target ≤ 570,000) and entry CSS 106,159/108,000 are back under budget. All JS and all CSS were already over before this change, from the feature streams; left for Q3 and the lead.
 - **Gates:** tsc 0; full vitest 3312 passed, 0 failed; build 0; phone e2e 77 passed, the 3 failures being the known contrast cases on this branch alone. [Work log](worklogs/claude/20261226-claude-v1-k1-018.md).
 
+<!-- change: 20261226-claude-v1-town-022 -->
+### 20261226-claude-v1-town-022 — Dungeons: the board's "Edit" button says "Remodel" (Q1 Remodel item 7)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), at S5's request. The label and aria-label now match the Remodel screen.
+- Gates: tsc 0; vitest 3,315 passed; dungeons, remodel and town e2e 10/10. [Work log](worklogs/claude/20261226-claude-v1-town-022.md).
+
 <!-- change: 20261226-claude-v1-s2-015 -->
 ### 20261226-claude-v1-s2-015 — S2: Defend tap at the budget: the HUD reuses the first-raid card's read (20h 103 ms, fresh 92 ms)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). Presentation only; merges claude/v1-ui. [Work log](worklogs/claude/20261226-claude-v1-s2-015.md).
@@ -9492,6 +9497,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (2a63a8d, lead-file f99969a), S7 (4423f58), S2 (a0542da5), S5 (ed6e8647) and S6 (8ba4c04, lead-file commit). Resolved V04App, help-hub and v10-guidance (both lazy preloads kept); a test-only fix-up adds the statement preload to tests/s2-q1-fixes.test.tsx.
 - Gates: tsc 0; vitest 3,412 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-018.md).
+
 <!-- change: 20261226-claude-v1-k1-019 -->
 ### 20261226-claude-v1-k1-019 — K1: the Defend dock leads with the best fix while the read is Risky; no Bones pill under the currency merge
 - Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's items (Tommy's "Risky with no next step"; S4's "Bones 0").
@@ -9552,3 +9558,44 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-018 — demo refresh: Q3's bundle re-ruling; vitest fully green on claude/v1-demo
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-q3 @ a39cc602 (allJs ≤ 950,000, allCss ≤ 156,000), v1-town @ 9af091b2 and s2 @ 74aadcc6; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3543 passed, 0 failed; bundle gzip entryJs 568,780/575,000, entryCss 106,393/108,000, allJs 880,598/950,000, allCss 142,223/156,000; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-018.md).
+
+<!-- change: 20261226-claude-v1-town-023 -->
+### 20261226-claude-v1-town-023 — merge `claude/v1-ui` into `claude/v1-town` (I1: the integration base)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Brings in S2's BestFix. Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-023.md).
+
+<!-- change: 20261226-claude-v1-town-024 -->
+### 20261226-claude-v1-town-024 — Dungeons list: S2's best fix on a Risky frontier (Ready wins); Town's Remodel row closes a raid statement first
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). I1 and DEMO-1 asked for these.
+- The BestFix row is read a frame behind, only while the list is open. It shows when the frontier's read needs a fix, and is hidden when Ready shows.
+- Remodel from the Town dismisses the statement, as "Back to the dungeon" does.
+- Gates: tsc 0; vitest 3,406 passed; full phone e2e 81 passed and 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-town-024.md).
+
+<!-- change: 20261226-claude-v1-town-025 -->
+### 20261226-claude-v1-town-025 — Town: routes into Dungeons (Remodel, Temp Agency) close a raid statement first; Dungeons keeps it
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's request from DEMO-1. Gates: tsc 0; vitest 3,407 passed; town and dungeons e2e 15/15. [Work log](worklogs/claude/20261226-claude-v1-town-025.md).
+
+<!-- change: 20261226-claude-v1-s2-016 -->
+### 20261226-claude-v1-s2-016 — S2: the loss statement always leads with the best fix; boss_down cue; boss plates a 24 px target on small phones
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's and I1's notes. Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-016.md).
+
+<!-- change: 20261226-claude-v1-s4-013 -->
+### 20261226-claude-v1-s4-013 — S4: the goals strip waits for the Dungeon 1 walkthrough (E6 'goals_strip')
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4, R4's AwayGoals). Branch `claude/v1-s4`, to I1.
+- GoalsStrip renders nothing while introAllows(company, 'goals_strip') is false; other companies are unchanged.
+- Gates: tsc 0; vitest 3,411 passed, 0 failed; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-013.md).
+
+<!-- change: 20261226-claude-s6-022 -->
+### 20261226-claude-s6-022 — S6: the Risky answer uses S2's bestFix; Q2's v2 test condition; preview Settings a11y fixed
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What should I do next?" takes its Risky fix from S2's `bestFix`. v1-explain checks v2's partner percentage on the two partner pages under economy v2. The two Settings a11y tests seed a save past the walkthrough, which covered them in the preview build. The other preview a11y failures belong to E3 and S2 and were reported. Evidence: vitest 3405 passed, 0 failed; phone e2e 81 passed; preview small Settings 2 passed. [Work log](worklogs/claude/20261226-claude-s6-022.md).
+
+
+<!-- change: 20261226-claude-v1-i1-019 -->
+### 20261226-claude-v1-i1-019 — E6's good_stop gate on the stop cue (ui/ux2/StopCue.tsx), lead-cleared integration commit
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`. `stopReason` returns null while `introAllows(c, 'good_stop')` is false (Dungeon 1 walkthrough, until b11); no change outside the walkthrough. New tests/i1-good-stop-gate.test.ts.
+- Gates: tsc 0; vitest 3,419 passed, 0 failed; phone e2e 82 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-019.md).
+
+<!-- change: 20261226-claude-v1-i1-020 -->
+### 20261226-claude-v1-i1-020 — I1: Risky fix on the Defend dock (K1) and Dungeons row (S7), S2 loss primary and 48 px plates, S4 goals_strip, S6 one bestFix source
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (a9bc327, lead-file commit), S7 (d3ec578), S2 (c229abf2), S4 (0c5a7ba5) and S6 (8dfe0bd). V04App imports and one test conflict resolved by keeping both sides.
+- Gates: tsc 0; vitest 3,419 passed, 0 failed, 189 skipped; phone e2e 82 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-020.md).
