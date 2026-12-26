@@ -6157,3 +6157,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`.
 - `ECON_V2.curve`: D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions, D5 trillions, D13 ≈ 1e36, D200 ≈ 1e223. Finite with no big-number library. Still behind the switch, which ships off.
 - Gates: tsc 0; vitest 2589 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-002.md).
+
+<!-- change: 20261226-claude-v1-q2-005 -->
+### 20261226-claude-v1-q2-005 — Q2: economy v2 guards wave 1 live on E1b's selectors; golden saves load under v2
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` bc054df.
+- `tests/econv2-guard.test.ts`: the magnitude bands, no overlap to D13, the curve steps, finite prices to D200, the soft wall's shape, the Ready, soft-wall and partners selectors, and all 31 golden saves under the switch. 39 passed, 12 todo (wave 2, and D2's band, which misses on the placeholders: reported to E1b). No balance value changed. [Work log](worklogs/claude/20261226-claude-v1-q2-005.md).
