@@ -72,7 +72,7 @@ import type { Act } from './act';
 import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
-import { buildLabel } from './buildInfo';
+import { BUILD, buildLabel } from './buildInfo';
 import { YourStats } from './juice/YourStats'; // v1 juice R-067
 import { DeviceStatus, SaveCode, UpdateToast } from './platform/Platform'; // v1.0 W8 (docs/46_PLATFORM.md)
 import { cleanFont, cleanSize, TextSettings, useTextPrefs, type FontChoice, type TextSize } from './a11y/textPrefs'; // v1.0 W5 R-042
@@ -561,7 +561,7 @@ export function V04App() {
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
         <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
         <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>
-        <p className="v4-muted v6-build-stamp">Dungeon Architect {buildLabel()}<br /><small>Compare this with the latest release Claude announces to know you are up to date.</small></p>
+        <p className="v4-muted v6-build-stamp">Dungeon Architect<br />Version {BUILD.version}<br /><small>{buildLabel()}</small></p>
         <SaveCode company={company} canExport={!loadError} onImport={importCompany} />{/* v1.0 W8: export / import */}
         <DeviceStatus />{/* v1.0 W8: saves protected, offline, install */}
         <BackupRestore storage={window.localStorage} onRestore={restoreBackup} />{/* v0.9.2 R-004 */}
