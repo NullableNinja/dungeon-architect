@@ -28,11 +28,11 @@ describe('Gear tab — inventory', () => {
   it('renders every item as a rarity-framed cell with worn and lock badges', () => {
     const c = company();
     const html = renderToStaticMarkup(<GearScreen company={c} act={act} />);
-    expect(html.match(/class="g6-cell"/g)).toHaveLength(3);
+    expect(html.match(/k-tile--item/g)).toHaveLength(3); // v1.0 S4: K1's ItemTile
     expect(html).toContain('data-rarity="rare"');
-    expect(html).toContain('g6-badge worn');
+    expect(html).toContain('k-wearer');
     expect(html).toContain(`worn by ${c.monsters[0]!.name}`);
-    expect(html).toContain('g6-badge locked');
+    expect(html).toContain('gx-lock-badge');
     expect(html).toContain(', locked');
     expect(html).toContain('Weapon');
     expect(html).toContain('Trinket');
@@ -47,8 +47,8 @@ describe('Gear tab — inventory', () => {
   it('S4: the docked item card shows the best item, its stats now → next and one Upgrade', () => {
     const c = company();
     const html = renderToStaticMarkup(<GearScreen company={c} act={act} />);
-    expect(html).toContain('data-item-panel');
-    expect(html).toContain(`${gearDef(c.inventory[0]!.defId).name}, selected`); // the rare weapon is the best item
+    expect(html).toContain('k-detail is-docked');
+    expect(html).toContain(`id="gx-item-title">${gearDef(c.inventory[0]!.defId).name}<`); // the rare weapon is the best item
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('Affix');
     expect(html).toContain('>Upgrade<');

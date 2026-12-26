@@ -21,7 +21,7 @@ import { SiteVisitDesk } from './siteVisit/SiteVisitDesk'; // v1 docs/54
 
 const COMPANY_FEATURES: readonly FeatureId[] = ['strategy_board', 'directors', 'buyout', 'case_files', 'board_meetings', 'site_visits'];
 
-import { Career } from './empire/Career'; // Package C step 6: the Career layout
+import { CareerSheet } from './hq/CareerSheet'; // S5 (doc 78): the Career sheet (Lane 4), opened from the HQ rank card
 import { BranchOfficesButton } from './empire/BranchOffices'; // Package C step 4
 import type { Act } from './act';
 
@@ -55,7 +55,7 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
   const linked = (id: CompanySection) => (section === id ? onSectionClose : undefined);
   return <div className="v4-screen v4-company">
     {/* Package C step 6 (docs/proposals/pkg-C §5): the subject first: title, the next promotion, training. */}
-    <Career company={company} act={act} />
+    <CareerSheet company={company} act={act} />
     <button type="button" className="v6-handbook-row" onClick={() => setHandbook(true)}><span className="v6-label">Employee Handbook</span><b>How everything works · replay the orientation</b></button>
     {/* v0.8 rollout (docs/35): each department appears when it opens; one quiet chip names the next. */}
     <div className="v7-company-row">

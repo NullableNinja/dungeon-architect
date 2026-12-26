@@ -1,0 +1,230 @@
+// @vitest-environment jsdom
+// v1.0 S6 (doc 69 step 6): the Menu as the help hub. "What should I do next?" always has an answer read from the real
+// game state, the Handbook asks every page as a question, and "Where did it go?" lists only moves in this build.
+// @ts-ignore -- Node built-in test fixtures
+import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { startRaid } from '../src/v04/engine/raid';
+import { hire, tavernRarities } from '../src/v04/engine/actions';
+import { hireCostFor } from '../src/v04/engine/roster';
+import { postOf, station, unstation } from '../src/v04/engine/dungeon';
+import { defendState } from '../src/v04/ui/defend';
+import { decodeSave } from '../src/v04/engine/save';
+import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
+import { PAGE_IDS } from '../src/v04/ui/help/handbookCore';
+import { pageHidden } from '../src/v04/ui/help/seen';
+import { CHAPTERS, PAGE_TARGET, firstSentence, matches, questionOf } from '../src/v04/ui/help/questions';
+import { MOVES, moveLive, movesFor } from '../src/v04/ui/help/moved';
+import { setFeature } from '../src/v04/engine/features';
+import { whatNext } from '../src/v04/ui/help/whatNext';
+import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
+import { HelpHub, NextCard, SearchResults } from '../src/v04/ui/help/HelpMenu';
+import { MovedList } from '../src/v04/ui/help/Moved';
+import { ROOMS } from '../src/v04/ui/rooms';
+import type { NextStep } from '../src/v04/engine/nextStep';
+
+const fixture = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
+const NOW = Date.parse('2026-12-26T12:00:00Z'), TODAY = '2026-12-26';
+const noop = () => {};
+const SAVES = ['fresh', '0.5h', '1h', '3h', '8h', '20h', 'v022-40h', 'state-buyout', 'state-director', 'state-division', 'state-temps'];
+
+describe('What should I do next?', () => {
+  it('has an answer on every golden save, and the same answer for the same state', () => {
+    for (const name of SAVES) {
+      const c = fixture(name);
+      const a = whatNext(c, NOW, TODAY);
+      expect(a.step ?? a.kind, name).toBeTruthy();
+      if (a.step) { expect(a.step.text.length, name).toBeGreaterThan(3); expect(a.step.why.length, name).toBeGreaterThan(3); }
+      expect(a.more.length, name).toBeLessThanOrEqual(2);
+      expect(JSON.stringify(whatNext(c, NOW, TODAY)), name).toBe(JSON.stringify(a));
+    }
+  });
+  it('a raid in progress comes first: Defend takes you back', () => {
+    for (const name of ['raid-roll', 'raid-fork', 'raid-pick', 'raid-battle', 'raid-build', 'raid-memo']) {
+      const a = whatNext(fixture(name), NOW, TODAY);
+      expect(a.kind, name).toBe('raid');
+      expect(a.step?.text, name).toMatch(/^Finish the raid at /);
+      expect(stepTarget(a.step!), name).toEqual({ room: 'dungeons' });
+    }
+    const c = startRaid(newCompany('s6-raid', 0), 1);
+    expect(whatNext(c, NOW, TODAY).kind).toBe('raid');
+  });
+  it('a report on the board is the second row (the real fix leads), or the answer when nothing else is due', () => {
+    const c = fixture('state-outcome');
+    const a = whatNext(c, NOW, TODAY);
+    const want = (x: CompanyState) => (x.lastOutcome!.won ? 'Start the next raid' : 'See why the raid was lost');
+    const row = a.kind === 'report' ? a.step! : a.more[0]!;
+    expect(row.id).toBe('read-report');
+    expect(row.text).toBe(want(c));
+    expect([a.step, ...a.more].filter(s => s?.id.startsWith('raid:'))).toHaveLength(0); // its Next raid stands in for "Win raids"
+    const flip: CompanyState = { ...c, lastOutcome: { ...c.lastOutcome!, won: !c.lastOutcome!.won } };
+    const b = whatNext(flip, NOW, TODAY);
+    expect((b.kind === 'report' ? b.step! : b.more[0]!).text).toBe(want(flip));
+    // 3h: 11 monsters idle with a lost report up: posting them leads
+    const h3 = whatNext(fixture('3h'), NOW, TODAY);
+    expect(h3.step!.id).toBe('post-idle');
+    expect(h3.more[0]!.id).toBe('read-report');
+  });
+  it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap from a crowded boss room', () => {
+    const c = newCompany('s6-loop', 0);
+    expect(uxNextSteps(c, NOW, TODAY, 1)[0]!.id).toBe('boss-desk:1:mini'); // the engine's "Move a monster into…"
+    const a = whatNext(c, NOW, TODAY);
+    expect(a.step!.id).toBe('boss-move:1:mini');
+    expect(a.step!.text).toBe('Staff the Mini-boss room');
+    expect(a.step!.why).toMatch(/^Move .+ from the Dungeon Heart\. It keeps 2 guards, so nothing is left empty\.$/);
+    expect(a.more.some(m => m.id.startsWith('boss-desk:') || m.id.startsWith('boss-move:'))).toBe(false);
+    const after = a.step!.apply!(c);
+    const d = after.dungeons[0]!;
+    expect(d.bosses.mini).toHaveLength(1);
+    expect(d.bosses.final).toHaveLength(2); // nothing left empty
+    expect(whatNext(after, NOW, TODAY).step!.id).not.toMatch(/^boss-(desk|move):1:mini$/); // the loop is broken
+  });
+  it('without a spare guard, a free hire (Hire first, then move one in)', () => {
+    let c = newCompany('s6-loop2', 0);
+    const [m1, m2, m3] = c.monsters.map(m => m.uid);
+    const room = Number(Object.keys(c.dungeons[0]!.rooms)[0]);
+    c = station(station(station(c, 1, { kind: 'boss', gate: 'final' }, [m1!]), 1, { kind: 'boss', gate: 'mid' }, [m2!]), 1, { kind: 'room', tile: room }, [m3!]);
+    const a = whatNext(c, NOW, TODAY);
+    expect(a.step!.id).toBe('free-hire');
+    expect(a.step!.why).toMatch(/then move one into the Mini-boss room\.$/);
+    expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
+    const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
+    const after = hire(c, free);
+    expect(postOf(after, after.monsters.at(-1)!.uid)).not.toBeNull(); // the hire is posted: one more guard, no new hole
+  });
+  it('Q1-006: Defend greyed out: one thing only, Defend\'s own fix, and it unblocks Defend', () => {
+    let c = newCompany('s6-blocked', 0);
+    for (const m of c.monsters) c = unstation(c, m.uid);
+    expect(defendState(c).mode).toBe('blocked');
+    const a = whatNext(c, NOW, TODAY);
+    expect(a.step!.id).toMatch(/^defend-/);
+    expect(a.step!.why).toMatch(/^Defend is greyed out until /);
+    expect(a.more.some(m => m.id.startsWith('boss-'))).toBe(false);
+    expect(defendState(a.step!.apply!(c)).mode).not.toBe('blocked');
+  });
+  it('Q1-013: a raid waiting on a choice says which', () => {
+    expect(whatNext(fixture('raid-fork'), NOW, TODAY).step!.why).toMatch(/waiting for you: choose a corridor/);
+    expect(whatNext(fixture('raid-pick'), NOW, TODAY).step!.why).toMatch(/waiting for you: pick a card/);
+  });
+  it('after a loss, says the fix is for that loss', () => {
+    const c = { ...fixture('3h'), lossStreak: 2 };
+    const a = whatNext(c, NOW, TODAY);
+    if (a.kind === 'step') expect(a.context).toBe('Your last 2 raids were lost. Fix this first.');
+    expect(whatNext({ ...c, lossStreak: 1 }, NOW, TODAY).context ?? 'Your last raid was lost. Fix this first.').toBe('Your last raid was lost. Fix this first.');
+    expect(whatNext({ ...c, lossStreak: 0 }, NOW, TODAY).context).toBeUndefined();
+  });
+  it('Ready for Dungeon N outranks every other row (doc 70 §3.6.6), in the engine\'s words; a raid still finishes first', () => {
+    const c = fixture('3h');
+    const ready = { ready: true, next: 4, text: 'Ready for Dungeon 4: your gold goes further there.' };
+    const a = whatNext(c, NOW, TODAY, { ready });
+    expect(a.kind).toBe('ready');
+    expect(a.step!.text).toBe('Ready for Dungeon 4');
+    expect(a.step!.why).toBe(ready.text);
+    expect(stepTarget(a.step!)).toEqual({ room: 'dungeons' });
+    expect(a.more[0]!.id).toBe('read-report'); // the 3h report, then the old first row
+    expect(whatNext(c, NOW, TODAY, { ready: { ...ready, ready: false } }).kind).not.toBe('ready');
+    expect(whatNext(fixture('raid-roll'), NOW, TODAY, { ready }).kind).toBe('raid');
+  });
+  it('the walkthrough can hide the answer (hidden means absent); search, settings and help stay', () => {
+    const html = renderToStaticMarkup(<HelpHub company={fixture('fresh')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} showNext={false} />);
+    expect(html).not.toContain('data-next-answer');
+    expect(html).toContain('Find a room or a rule');
+    expect(html).toContain('data-menu="settings"');
+  });
+  it('says why promotion is not ready yet, when it is not', () => {
+    const a = whatNext(newCompany('s6-promo', 0), NOW, TODAY);
+    expect(a.waiting).toMatch(/^Promotion: train every attribute to 10/);
+  });
+  it('the card renders the answer, its cost and one button; nothing to do reads "All caught up"', () => {
+    const a = whatNext(fixture('3h'), NOW, TODAY);
+    const html = renderToStaticMarkup(<NextCard answer={a} onRun={noop} />);
+    expect(html).toContain('What should I do next?');
+    if (a.step) { expect(html).toContain('data-next-go'); expect(html).toContain(`data-step="${a.step.id}"`); expect(html).toContain('data-intro="next-step"'); }
+    const done = renderToStaticMarkup(<NextCard answer={{ kind: 'caught-up', more: [], waiting: null }} onRun={noop} />);
+    expect(done).toContain('All caught up');
+    expect(done).not.toContain('data-next-go');
+  });
+  it('runs a row: a fix in place, a link through go()', () => {
+    const acts: unknown[] = [], gone: unknown[] = [];
+    const h = { act: (fn: (c: CompanyState) => CompanyState) => { acts.push(fn); }, go: (t: unknown) => { gone.push(t); } };
+    const apply: NextStep = { id: 'equip', text: 'Equip 2 upgrades', why: '', cost: 'Free', free: true, go: { apply: true }, apply: c => c };
+    runStep(apply, h);
+    expect(acts).toHaveLength(1); expect(gone).toHaveLength(0);
+    runStep({ id: 'free-hire', text: 'Hire', why: '', cost: 'Free', free: true, go: { tab: 'hire' } }, h);
+    expect(gone).toEqual([{ room: 'hire' }]);
+    runStep({ id: 'briefing', text: 'Claim', why: '', cost: 'Free', free: true, go: { briefing: true } }, h);
+    expect(gone.at(-1)).toEqual({ room: 'hq', sheet: 'briefing' });
+    runStep({ id: 'collect', text: 'Collect all', why: '', cost: 'Free', free: true, go: { collect: true } }, h);
+    expect(acts).toHaveLength(2);
+  });
+});
+
+describe('the Menu as the help hub', () => {
+  it('shows search, the answer, quick settings and the help rows as a menu', () => {
+    const html = renderToStaticMarkup(<HelpHub company={fixture('3h')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} />);
+    expect(html).toContain('Find a room or a rule');
+    expect(html).toContain('What should I do next?');
+    for (const label of ['Text size', 'Sound', 'Motion']) expect(html).toContain(`data-quick="${label}"`);
+    expect(html).toContain('role="menu"');
+    for (const id of ['handbook', 'moved', 'everything', 'settings']) expect(html).toContain(`data-menu="${id}"`);
+  });
+  it('one search finds rooms and rules ("brief" finds the Briefing in both)', () => {
+    const html = renderToStaticMarkup(<SearchResults company={fixture('20h')} q="brief" onGo={noop} onRule={noop} />);
+    expect(html).toContain('Rooms'); expect(html).toContain('Daily Shift Briefing');
+    expect(html).toContain('Rules'); expect(html).toContain('What is the Daily Briefing?');
+    expect(renderToStaticMarkup(<SearchResults company={fixture('20h')} q="qqqzz" onGo={noop} onRule={noop} />)).toContain('data-search-empty');
+    // a closed department says when it opens instead of linking
+    const fresh = renderToStaticMarkup(<SearchResults company={newCompany('s6-search', 0)} q="treasury" onGo={noop} onRule={noop} />);
+    expect(fresh).toContain('data-locked="treasury"');
+  });
+  it('matches words by their start, ignoring case and punctuation', () => {
+    expect(matches('BOARD env', 'What does the Board’s envelope do?')).toBe(true);
+    expect(matches('xyz', 'Forge')).toBe(false);
+    expect(matches('   ', 'Forge')).toBe(false);
+  });
+});
+
+describe('the question-first Handbook', () => {
+  it('asks every page the Contents show exactly once, as a question', () => {
+    const rows = CHAPTERS.flatMap(ch => ch.rows);
+    const shown = PAGE_IDS.filter(id => !pageHidden(undefined, id));
+    expect(rows.map(r => r.page).sort()).toEqual([...shown].sort());
+    for (const r of rows) expect(r.q, r.page).toMatch(/\?$/);
+    for (const id of shown) expect(questionOf(id), id).toBeTruthy();
+  });
+  it('every Go there leads to a real room', () => {
+    for (const [id, t] of Object.entries(PAGE_TARGET)) expect(ROOMS, id).toContain(t!.room);
+  });
+  it('the answer line is the first sentence of the page', () => {
+    expect(firstSentence('One party raids at a time. Each turn they roll.')).toBe('One party raids at a time.');
+    expect(firstSentence('No full stop')).toBe('No full stop');
+  });
+});
+
+describe('Where did it go?', () => {
+  it('lists only moves in this build, each to a real room or marked retired', () => {
+    const c = fixture('20h');
+    const rows = movesFor(c);
+    expect(rows.every(moveLive)).toBe(true);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const m of MOVES) if (m.target) expect(ROOMS, m.id).toContain(m.target.room);
+    const html = renderToStaticMarkup(<MovedList company={c} onGo={noop} />);
+    expect(html).toContain('Nothing you earned was lost.');
+    for (const m of rows) expect(html).toContain(`data-moved="${m.id}"`);
+    for (const m of MOVES.filter(x => !moveLive(x))) expect(html).not.toContain(`data-moved="${m.id}"`); // the merge map waits for its streams
+  });
+  it('a merge-map row appears when its v1.0 switch is turned on', () => {
+    const c = fixture('20h');
+    expect(movesFor(c).some(m => m.id === 'overtime')).toBe(false);
+    setFeature('endless', true); setFeature('currencyMerge', true);
+    try {
+      const ids = movesFor(c).map(m => m.id);
+      for (const id of ['overtime', 'hostile-takeover', 'nemesis', 'competitor-analysis', 'bones']) expect(ids, id).toContain(id);
+      expect(ids).not.toContain('daily-briefing'); // waits for the Memo from the Board
+    } finally { setFeature('endless', null); setFeature('currencyMerge', null); }
+  });
+});

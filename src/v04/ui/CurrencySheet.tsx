@@ -4,6 +4,14 @@ import { UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import { Drawer } from './paper';
 import { isUnlocked, opensAtLabel, type FeatureId } from '../engine/unlocks'; // v0.8 rollout
+import { levelItemCost } from '../engine/actions';
+import { BUYOUT, buyoutShares, deepestCleared, shareMult } from '../engine/buyout';
+import { featureOn } from '../engine/features';
+import { redTapeOpen, redTapeTokens, RED_TAPE } from '../engine/redTape';
+import { UiIcon } from './art';
+import { redTapeIconUrl } from './art05';
+import { PartnerChip } from './kit';
+import { play } from './sound';
 
 /** v0.8 rollout (docs/35): wallet rows that lead to a department still closed say when it opens instead of linking. */
 const ROW_FEATURE: Record<string, FeatureId> = {
@@ -25,14 +33,22 @@ export type WalletTab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 export interface WalletRow { label: string; tab: WalletTab; note?: string }
 export const CURRENCY_NAMES: Record<Currency, string> = { gold: 'Gold', souls: 'Souls', bones: 'Bones', gems: 'Gems' };
 
+/**
+ * v1.0 E9 (Tommy's merge map): bones fold into gold. True only once the engine itself prices gear with no bones part
+ * (the `currencyMerge` switch on and E9's mergedPrice in), so no room says gold while the engine still charges bones.
+ */
+export const bonesFolded = (): boolean => featureOn('currencyMerge') && levelItemCost({ level: 1, rarity: 'rare' }).bones === 0;
+
 /** Where each currency comes from and goes to; rows that are locked say from which rank. */
 export function walletGuide(c: Pick<CompanyState, 'rank'>, kind: Currency): { blurb: string; earn: WalletRow[]; spend: WalletRow[] } {
   const from = (rank: number) => (c.rank < rank ? `from rank ${rank}` : undefined);
   switch (kind) {
     case 'gold': return {
       blurb: 'Everyday money. Raids pay it; almost everything costs it.',
-      earn: [{ label: 'Win raids (the pot, the loot sack, hero purses)', tab: 'home' }, { label: 'Collect from supervisors', tab: 'home' }, { label: 'Sell spare gear', tab: 'gear' }],
-      spend: [{ label: 'Hire monsters', tab: 'hire' }, { label: 'Company training', tab: 'company' }, { label: 'Upgrade rooms and traps', tab: 'home' }, { label: 'Supervisors', tab: 'home' }, { label: 'Merger paperwork', tab: 'crew' }],
+      earn: [{ label: 'Win raids (the pot, the loot sack, hero purses)', tab: 'home' }, { label: 'Collect from supervisors', tab: 'home' }, { label: 'Sell spare gear', tab: 'gear' },
+        ...(bonesFolded() ? [{ label: 'Salvage spare gear', tab: 'gear' as const, note: from(UNLOCKS.blacksmith) }] : [])],
+      spend: [{ label: 'Hire monsters', tab: 'hire' }, { label: 'Company training', tab: 'company' }, { label: 'Upgrade rooms and traps', tab: 'home' }, { label: 'Supervisors', tab: 'home' }, { label: 'Merger paperwork', tab: 'crew' },
+        ...(bonesFolded() ? [{ label: 'Upgrade gear at the Forge', tab: 'gear' as const, note: from(UNLOCKS.forgeUpgrade) }, { label: 'Reforge affixes', tab: 'gear' as const, note: from(UNLOCKS.blacksmith) }] : [])],
     };
     case 'souls': return {
       blurb: 'Collected from every hero your crew downs. Permanent upgrades.',
@@ -64,5 +80,50 @@ export function CurrencySheet({ company, kind, onClose, onGo }: { company: Compa
     <ul className="v8-wallet-list">{guide.earn.map(row)}</ul>
     <h4 className="v6-label">Spend here</h4>
     <ul className="v8-wallet-list">{guide.spend.filter(r => r.label !== 'Career Renewal' || renewalVisible(company)).map(row)}</ul>{/* v0.9 C-3 */}
+  </Drawer>;
+}
+
+/* ------------------------------------------------------------------------------------------------ v1.0 wallet (S4) */
+const ICON: Record<Currency, 'gold' | 'soul' | 'bones' | 'gems'> = { gold: 'gold', souls: 'soul', bones: 'bones', gems: 'gems' };
+const balance = (c: CompanyState, k: Currency) => ({ gold: c.gold, souls: c.souls, bones: c.bones ?? 0, gems: c.gems ?? 0 })[k];
+
+/**
+ * The wallet sheet behind every HUD pill and its gold "+" (LANGUAGE §2b, the lead's ruling of 2026-12-26): the five
+ * currencies, Gold, Souls, Red Tape, Partners and Gems, each with its balance and one-line job. Gold, Souls and Gems
+ * open "earn here / spend here" with links; Red Tape says what it does in a raid; Partners is the kit's chip
+ * (doc 70 §3.4: "Partners 34 · +102%", "Partners 0 · offer +34" before the first sale, "Investors: D5" before Dungeon 5).
+ * Bones keep a row only while they are still their own currency (E9's merge not in). It never opens a store.
+ * Same props as the shell's sheet, so it drops in where that one is mounted.
+ */
+export function WalletSheet({ company, kind, onPick, onClose, onGo }: { company: CompanyState; kind: Currency | null; onPick: (k: Currency) => void; onClose: () => void; onGo: (tab: WalletTab) => void }) {
+  const folded = bonesFolded();
+  const k: Currency = kind === null || (kind === 'bones' && folded) ? 'gold' : kind;
+  const guide = walletGuide(company, k);
+  const row = (r0: WalletRow) => { const r = gated(company, r0); return <li key={r.label}><button type="button" className="v8-wallet-link ds-press" disabled={!!r.note} onClick={() => { onClose(); onGo(r.tab); }}>
+    <span>{r.label}</span>{r.note ? <small>{r.note}</small> : <span aria-hidden="true">›</span>}</button></li>; };
+  const coin = (c: Currency) => <li key={c}><button type="button" className="ds-wallet-row ds-press" data-wallet-row={c} aria-pressed={c === k} onClick={() => { play('tap'); onPick(c); }}>
+    <UiIcon name={ICON[c]} /><span><b>{CURRENCY_NAMES[c]}</b><small>{walletGuide(company, c).blurb}</small></span>
+    <span className="ds-num">{abbreviate(c === 'gold' && folded ? company.gold + (company.bones ?? 0) : balance(company, c))}</span></button></li>;
+  const tapeOpen = redTapeOpen(company), tape = company.raid ? redTapeTokens(company.raid) : 0, tapeUrl = redTapeIconUrl();
+  const deepest = deepestCleared(company), held = Math.max(0, company.shares ?? 0);
+  return <Drawer open={kind !== null} onClose={onClose} title="Wallet">
+    <ul className="ds-wallet-list" data-wallet-v2>
+      {coin('gold')}
+      {coin('souls')}
+      <li><div className="ds-wallet-row" data-wallet-row="redTape" aria-disabled={!tapeOpen || undefined}>
+        {tapeUrl ? <img className="v4-ui-icon" src={tapeUrl} alt="" aria-hidden="true" /> : <UiIcon name="card" />}
+        <span><b>Red Tape</b><small>{tapeOpen ? `Nudge a die ±1 in a raid. You start each raid with ${RED_TAPE.start}; paperwork adds more, up to ${RED_TAPE.max}.` : opensAtLabel('red_tape')}</small></span>
+        <span className="ds-num">{tapeOpen ? (company.raid ? abbreviate(tape) : '—') : ''}</span></div></li>
+      <li><div className="ds-wallet-row" data-wallet-row="partners">
+        <UiIcon name="company" /><span><b>Partners</b><small>Shares from an investor buyout: a bonus on everything, kept for good.</small></span>
+        <PartnerChip held={held} bonusPct={(shareMult(company) - 1) * 100} offer={held === 0 ? buyoutShares(company) : undefined}
+          open={deepest >= BUYOUT.unlockDungeon} opensAt={BUYOUT.unlockDungeon} onOpen={() => { onClose(); onGo('company'); }} /></div></li>
+      {coin('gems')}
+      {!folded && coin('bones')}
+    </ul>
+    <h3 className="ds-cap-label" data-wallet={k}>{CURRENCY_NAMES[k]}: earn here</h3>
+    <ul className="v8-wallet-list">{guide.earn.map(row)}</ul>
+    <h3 className="ds-cap-label">{CURRENCY_NAMES[k]}: spend here</h3>
+    <ul className="v8-wallet-list">{guide.spend.filter(r => r.label !== 'Career Renewal' || renewalVisible(company)).map(row)}</ul>
   </Drawer>;
 }

@@ -13,6 +13,7 @@ import { UiIcon } from '../art';
 import { play, setTownAmbience } from '../sound';
 import { haptic, nope, reducedMotion } from '../system/feel';
 import { Icon } from '../system/primitives';
+import { DisplayHeading, KitButton } from '../kit';
 import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
@@ -27,6 +28,7 @@ export const PARALLAX = { back: 0.26, road: 1, bunting: 0.8, far: 0.08, mid: 0.1
 const BACK_ROW: readonly TownArtId[] = ['tavern', 'headoffice', 'mergers', 'elevator', 'tavern', 'mergers', 'headoffice', 'elevator', 'tavern', 'mergers'];
 /** The lamp between places keeps the library's proportions (T 96×360, S 120×560). */
 const LAMP = (() => { const p = townPiece('lamp'); return p ? ({ aspectRatio: `${p.w} / ${p.h}` } as CSSProperties) : undefined; })();
+/** The S repaint's tileable skyline strips (far, mid, near), when the build has them; until then the back row of facades. */
 /** Facades load this many places either side of the one in the middle (and stay once loaded). */
 const LOAD_NEAR = 2;
 const cssUrl = (stem: string) => { const u = townFile(stem); return u ? `url(${u})` : 'none'; };
@@ -199,14 +201,13 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   const walk = (dir: 1 | -1) => { play('tap'); go(cur + dir); };
 
   return <section className={`tw${PAINTED ? ' is-painted' : ''}`} aria-label="Town" style={SCENE}>
-    <header className="tw-head">
-      <div className="tw-where">
-        <h2 className="tw-title">{districtName(stop.b)}</h2>
-        <p className="tw-line">{cur + 1} of {stops.length} · {sides.total ? <b>{sides.total} to do</b> : 'All caught up'}</p>
-      </div>
-      <button type="button" className="ds-btn ds-btn--outline ds-press tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
-        aria-label={`Directory: every place and what is waiting${sides.total ? `, ${sides.total} to do` : ''}`}>Directory</button>
-    </header>
+    {/* The kit's street head, built from its pieces at h2: the shell's room header is the screen's one h1. */}
+    <div className="k-head k-head--street">
+      <div className="k-head-text"><DisplayHeading level={2}>{districtName(stop.b)}</DisplayHeading>
+        <p><span className="tw-line">{cur + 1} of {stops.length} · {sides.total ? <b>{sides.total} to do</b> : 'All caught up'}</span></p></div>
+      <div className="k-head-actions"><KitButton variant="outline" className="tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
+        aria-label={`Directory: every place and what is waiting${sides.total ? `, ${sides.total} to do` : ''}`}>Directory</KitButton></div>
+    </div>
     <div className="tw-scene" onKeyDown={onKey}>
       <div className="tw-sky" aria-hidden="true" />
       {PAINTED && <div className="tw-skyline" ref={skyline} aria-hidden="true"><i className="tw-sl tw-sl-far" /><i className="tw-sl tw-sl-mid" /><i className="tw-sl tw-sl-near" /></div>}
@@ -227,20 +228,20 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
       </div>
       <div className="tw-bunting" ref={bunting} aria-hidden="true" />
       <div className="tw-vignette" aria-hidden="true" />
-      <button type="button" className="tw-arrow is-prev ds-press" disabled={cur === 0} onClick={() => walk(-1)}
+      <button type="button" className="k-arrow tw-arrow is-prev ds-press" disabled={cur === 0} onClick={() => walk(-1)}
         aria-label={`Previous place${sides.left ? ` · ${sides.left} to do that way` : ''}`}><Icon name="back" />{sides.left > 0 && <i aria-hidden="true">{sides.left}</i>}</button>
-      <button type="button" className="tw-arrow is-next ds-press" disabled={cur === stops.length - 1} onClick={() => walk(1)}
+      <button type="button" className="k-arrow tw-arrow is-next ds-press" disabled={cur === stops.length - 1} onClick={() => walk(1)}
         aria-label={`Next place${sides.right ? ` · ${sides.right} to do that way` : ''}`}><Icon name="next" />{sides.right > 0 && <i aria-hidden="true">{sides.right}</i>}</button>
     </div>
-    <div className={`tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}`} aria-live="polite">
+    <div className={`k-place tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}`} aria-live="polite">
       <div className="tw-card-copy" key={`${stop.kind}:${stop.b.id}`}>
         <b className="tw-name">{stop.kind === 'lot' ? 'Empty lot' : stop.b.name}</b>
         <p className="tw-st">{stop.kind === 'lot' ? lotLine : stop.f.status}</p>
       </div>
       {stop.kind === 'lot'
-        ? <button type="button" className="ds-btn ds-btn--ghost ds-press tw-go" onClick={() => { play('tap'); setDirectory(true); }}>Directory</button>
-        : <button type="button" className="ds-btn ds-btn--primary ds-press tw-go" aria-disabled={!stop.b.target || undefined}
-            onClick={e => enter(stop.b, e.currentTarget)}>Go in<span className="ds-sr">: {stop.b.name}</span></button>}
+        ? <KitButton variant="outline" className="tw-go" onClick={() => { play('tap'); setDirectory(true); }}>Directory</KitButton>
+        : <KitButton variant="primary" className="tw-go" data-intro={stop.b.id === 'tavern' ? 'town-tavern' : undefined}
+            reason={stop.b.target ? undefined : 'Not open yet'} onClick={e => enter(stop.b, e.currentTarget)}>Go in</KitButton>}
       {take && away && <p className="tw-sub tw-take">
         <span className="tw-amt"><UiIcon name="gold" />+{abbreviate(away.gold)} gold</span>
         {away.souls > 0 && <span className="tw-amt"><UiIcon name="soul" />+{abbreviate(away.souls)}</span>}

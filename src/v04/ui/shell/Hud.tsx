@@ -1,4 +1,4 @@
-// The 52 px HUD (Package D §4, prototype 02): the rank in its review ring (Career), the two currencies that matter on
+// The 52 px HUD (Package D §4, prototype 02; v2 look from the K1 kit's RankRing and WalletPill): the rank in its review ring (Career), the two currencies that matter on
 // this screen as ticket stubs with a +, and the menu (Settings, Handbook, Everything A to Z). Every other
 // currency is in the wallet sheet behind any +. Presentation only.
 import { useEffect, useRef, useState } from 'react';
@@ -10,7 +10,7 @@ import { reviewRaids } from '../../engine/data05';
 import { renewalVisible } from '../../engine/careers';
 import { isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks';
 import { RankBadge, UiIcon, uiIconUrl, type UiIconName } from '../art';
-import { Odometer, odoText } from '../system/Odometer'; // Package D §6: the one odometer
+import { Odometer } from '../system/Odometer'; // Package D §6: the one odometer
 import { spendFloat } from '../system/collect';
 import { CURRENCY_NAMES, walletGuide, type Currency, type WalletRow, type WalletTab } from '../CurrencySheet';
 import { useDialogFocus } from '../focus';
@@ -20,7 +20,18 @@ import { play } from '../sound';
 import { haptic, recentPress } from '../system/feel';
 import { Icon } from '../system/primitives';
 import { useOverlay } from './overlay';
+import { RankRing, WalletPill } from '../kit';
 import type { Room } from '../rooms';
+
+/**
+ * The HUD's number (lead, 2026-12-26; doc 70 §3.6.1, LANGUAGE §3): full digits under 10,000, the shared abbreviation
+ * above ("47.2K"), so a pill never shows a raw "47,168". E9's `formatAmount` replaces `abbreviate` here once it lands.
+ */
+export function hudText(n: number): string {
+  if (!Number.isFinite(n)) return abbreviate(n);
+  const a = Math.abs(n);
+  return a < 10_000 ? `${n < 0 && Math.floor(a) > 0 ? '-' : ''}${Math.floor(a).toLocaleString('en-US')}` : abbreviate(n);
+}
 
 export const COIN_ICON: Record<Currency, UiIconName> = { gold: 'gold', souls: 'soul', bones: 'bones', gems: 'gems' };
 const held = (c: CompanyState, k: Currency) => ({ gold: c.gold, souls: c.souls, bones: c.bones ?? 0, gems: c.gems ?? 0 })[k];
@@ -50,21 +61,36 @@ export function Hud({ company, coins, onRank, onCoin, menu }: { company: Company
   const review = reviewProgress(company);
   useSpendFloat(company.gold);
   return <header className="ds-hud v4-hud">
-    <button type="button" className="ds-rank ds-press" onClick={onRank}
-      aria-label={`Career: ${rankTitle(company.rank)}, rank ${company.rank}${company.rank < MAX_RANK ? `, review ${Math.min(company.counters.raidsWon, reviewRaids(company.rank))} of ${reviewRaids(company.rank)} raids` : ''}. Open Company`}>
-      <span className="ds-ring" style={{ ['--v' as string]: review }}><RankBadge rank={company.rank} /></span><span className="ds-rank-n" aria-hidden="true">{company.rank}</span>
-    </button>
-    {/* AwayGoals' coin flight lands on `.v4-wallet [data-currency]` */}
-    <div className="ds-wallet v4-wallet">
-      {coins.map(k => <button key={k} type="button" className="ds-coin ds-press" data-currency={k} aria-label={`${CURRENCY_NAMES[k]} ${odoText(held(company, k))}`} aria-haspopup="dialog"
-        title={Math.abs(held(company, k)) <= Number.MAX_SAFE_INTEGER ? `${held(company, k).toLocaleString('en-US')} ${k}` : undefined}
-        onClick={e => { play('tap'); haptic('light', e.currentTarget); onCoin(k); }}>
-        <span className="ds-coin-stub"><UiIcon name={COIN_ICON[k]} /><span className="ds-coin-n"><Odometer value={held(company, k)} hold={k} sound={k === 'gold'} className="v8-odo" /></span>
-          <span className="ds-coin-plus" aria-hidden="true"><Icon name="plus" /></span></span>
-      </button>)}
-    </div>
+    <RankRing rank={company.rank} progress={review} pin={<RankBadge rank={company.rank} />} onOpen={onRank}
+      label={`Career: ${rankTitle(company.rank)}, rank ${company.rank}${company.rank < MAX_RANK ? `, review ${Math.min(company.counters.raidsWon, reviewRaids(company.rank))} of ${reviewRaids(company.rank)} raids` : ''}. Open Company`} />
+    <WalletPills company={company} coins={coins} onOpen={onCoin} />
     {menu}
   </header>;
+}
+
+/**
+ * The wallet pills (gold plus the room's currency), as in the HUD. AwayGoals' coin flight lands on `.v4-wallet
+ * [data-currency]`. Exported so other screens can show the same pills (the raid HUD: see `useWallet`).
+ */
+export function WalletPills({ company, coins, onOpen }: { company: CompanyState; coins: readonly Currency[]; onOpen: (k: Currency) => void }) {
+  return <div className="ds-wallet v4-wallet">
+    {coins.map(k => <WalletPill key={k} currency={k} icon={<UiIcon name={COIN_ICON[k]} />} label={`${CURRENCY_NAMES[k]} ${hudText(held(company, k))}`}
+      title={Math.abs(held(company, k)) <= Number.MAX_SAFE_INTEGER ? `${held(company, k).toLocaleString('en-US')} ${k}` : undefined}
+      value={<Odometer value={held(company, k)} hold={k} sound={k === 'gold'} format={hudText} className="v8-odo" />}
+      onOpen={e => { play('tap'); haptic('light', e.currentTarget); onOpen(k); }} />)}{/* K1: the kit's pill; "+" kept (doc 43 decisions-008), a tap opens the wallet */}
+  </div>;
+}
+
+/**
+ * The wallet anywhere (I1 for S2: the raid HUD). Returns `open(k)` for a pill and the `sheet` to render once. `onGo`
+ * follows a wallet row to its room; without it (e.g. mid-raid) the rows read as text and the sheet only informs.
+ *   const wallet = useWallet(company, t => go(targetOfTab(t)));
+ *   <WalletPills company={company} coins={['gold', 'souls']} onOpen={wallet.open} />{wallet.sheet}
+ */
+export function useWallet(company: CompanyState, onGo?: (tab: WalletTab) => void) {
+  const [kind, setKind] = useState<Currency | null>(null);
+  const close = () => setKind(null);
+  return { kind, open: setKind, close, sheet: <WalletSheet company={company} kind={kind} onPick={setKind} onClose={close} onGo={onGo} /> };
 }
 
 export interface MenuItem { id: string; label: string; line: string; icon: UiIconName; run: () => void }
@@ -111,11 +137,12 @@ const ALL: readonly Currency[] = ['gold', 'souls', 'bones', 'gems'];
  * The wallet sheet behind every +: all four currencies with their balances, and for the chosen one "where to earn" and
  * "where to spend" with a link each (never a store: nothing is bought).
  */
-export function WalletSheet({ company, kind, onPick, onClose, onGo }: { company: CompanyState; kind: Currency | null; onPick: (k: Currency) => void; onClose: () => void; onGo: (tab: WalletTab) => void }) {
+export function WalletSheet({ company, kind, onPick, onClose, onGo }: { company: CompanyState; kind: Currency | null; onPick: (k: Currency) => void; onClose: () => void; onGo?: (tab: WalletTab) => void }) {
   const k = kind ?? 'gold';
   const guide = walletGuide(company, k);
-  const row = (r0: WalletRow) => { const r = gate(company, r0); return <li key={r.label}><button type="button" className="v8-wallet-link ds-press" disabled={!!r.note} onClick={() => { onClose(); onGo(r.tab); }}>
-    <span>{r.label}</span>{r.note ? <small>{r.note}</small> : <span aria-hidden="true">›</span>}</button></li>; };
+  const row = (r0: WalletRow) => { const r = gate(company, r0); return <li key={r.label}>{onGo ? <button type="button" className="v8-wallet-link ds-press" disabled={!!r.note} onClick={() => { onClose(); onGo(r.tab); }}>
+    <span>{r.label}</span>{r.note ? <small>{r.note}</small> : <span aria-hidden="true">›</span>}</button>
+    : <span className="v8-wallet-link is-static"><span>{r.label}</span>{r.note && <small>{r.note}</small>}</span>}</li>; };
   return <Drawer open={kind !== null} onClose={onClose} title="Wallet">
     <ul className="ds-wallet-list">{ALL.map(c => <li key={c}><button type="button" className="ds-wallet-row ds-press" data-wallet-row={c} aria-pressed={c === k} onClick={() => { play('tap'); onPick(c); }}>
       <UiIcon name={COIN_ICON[c]} /><span><b>{CURRENCY_NAMES[c]}</b><small>{walletGuide(company, c).blurb}</small></span><span className="ds-num">{abbreviate(held(company, c))}</span></button></li>)}</ul>

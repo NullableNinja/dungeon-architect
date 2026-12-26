@@ -63,7 +63,9 @@ export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode 
  */
 export interface BoardStaffProps { postDecor?: (key: string) => ReactNode; postNote?: (key: string) => string | null; holdPan?: () => boolean;
   /** v1.0 E3 live events: drawn inside every stop's tap target on the overlay (event stickers); the stage's art is untouched. */
-  tileDecor?: (tile: number) => ReactNode }
+  tileDecor?: (tile: number) => ReactNode;
+  /** v1.0 E2 (S2 seam): the board flipped left to right (an Endless layout variant). World positions only: no art is mirrored. */
+  mirrored?: boolean }
 /**
  * The board: Classic (FloorPlan) or the Diorama by shape family.
  *
@@ -229,8 +231,16 @@ const OVERVIEW_ABOVE = 120, OVERVIEW_BELOW = 70;
 /** World positions of a layout: stops, the walkway, boss rooms and a few props off the path. */
 export interface World { w: number; h: number; stops: { x: number; y: number }[]; rooms: Record<BossGate, { x: number; y: number }>; props: { x: number; y: number }[]; segs: [number, number][]; lift: [number, number] | null }
 const worlds = new WeakMap<BoardLayout, World>();
-/** Exported for the tests (tests/perf-board-world.test.ts). */
-export function worldOf(layout: BoardLayout): World {
+const mirroredWorlds = new WeakMap<BoardLayout, World>();
+/** Exported for the tests (tests/perf-board-world.test.ts). `mirrored` (E2): every world point flipped about the centre line. */
+export function worldOf(layout: BoardLayout, mirrored = false): World {
+  if (mirrored) {
+    const hit = mirroredWorlds.get(layout); if (hit) return hit;
+    const base = worldOf(layout), flip = (p: { x: number; y: number }) => ({ x: base.w - p.x, y: p.y });
+    const out: World = { ...base, stops: base.stops.map(flip), props: base.props.map(flip), rooms: { mini: flip(base.rooms.mini), mid: flip(base.rooms.mid), final: flip(base.rooms.final) } };
+    mirroredWorlds.set(layout, out);
+    return out;
+  }
   const hit = worlds.get(layout); if (hit) return hit;
   const w = UNIT, h = Math.round(UNIT * layout.aspect);
   const stops = layout.pos.map(p => ({ x: p.x * UNIT, y: p.y * UNIT }));
@@ -290,11 +300,11 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, ${anchor === 'foot' ? '-100%' : '-50%'}) scale(${r3(c.zoom * s.k)})`, zIndex: z, hidden };
 }
 
-function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan, tileDecor }: BoardStageProps) {
+function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan, tileDecor, mirrored = false }: BoardStageProps) {
   const layout = layoutOf(d);
   const family = shapeFamily(layout.shape);
   const F = FAMILY[family];
-  const world = worldOf(layout);
+  const world = worldOf(layout, mirrored);
   const division = activeDivision(company);
   const kit = dungeonKit(d.theme, division);
   const floorUrl = boardBackgroundUrl(d.theme, division);
@@ -573,7 +583,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
         {facade && <img className="bs-room-art" src={facade} alt="" draggable={false} />}
         {boss && <span className="bs-room-boss"><MonsterSprite look={boss.look} type={boss.type} className={bossDown ? 'down' : ''} /></span>}
       </div>),
-      cached(`room-${gate}`, `${where}|${next}|${!!onBossRoom}|${family}|${staff.length}|${fnId(postDecor)}|${fnId(postNote)}`, () => <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate, 'data-post': `boss:${gate}` } : {})}
+      cached(`room-${gate}`, `${where}|${next}|${!!token}|${!!onBossRoom}|${family}|${staff.length}|${fnId(postDecor)}|${fnId(postNote)}`, () => <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate, 'data-post': `boss:${gate}` } : {})}
+        data-coach={token && next ? 'raid.boss-room' : undefined} data-intro={token && next ? 'boss-room' : undefined} /* S2: E6's coach id for the room the alarm rings to (an attribute; no art or geometry) */
         className={`bs-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={at(foot.x, foot.y + 6, size, 'plate')}>
         <b><GlyphTag kind={gate} />{CONTENT05.board.bosses[gate]}</b>
         <small>{family === 'run' && gate === 'final' ? 'The end of the road' : GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
@@ -608,7 +619,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       step && hope?.best === i, hope?.tiles.get(i)?.hope, tip?.tile === i, unseen, raidView, filled, desks, art?.coin, fnId(postDecor), fnId(postNote), fnId(tileDecor)].join('|');
     return cached(key, sig, () => <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
       {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
-      {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
+      {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-coach={raidView && token?.at === i && tile.kind === 'trap' ? 'raid.trap' : undefined} data-intro={raidView && token?.at === i && tile.kind === 'trap' ? 'trap-tile' : undefined} /* S2: E6's coach id */ data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
       className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}`}
       style={at(p.x, p.y, STOP, 'tap')}>
       {!unseen && <GlyphTag kind={tile.kind} />}

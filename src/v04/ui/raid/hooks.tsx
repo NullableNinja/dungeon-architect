@@ -3,7 +3,8 @@
 // 1. Coach marks (E6, the Dungeon 1 walkthrough): every control a beat may point at carries `data-coach="<id>"` with
 //    an id from RAID_COACH. The ids are stable; the elements behind them may change. Query with `coachTarget(id)`.
 // 2. Hidden controls (E6, "hidden tabs"): `setRaidChromeHidden(fn)` decides, per company, whether the dock's
-//    Autopilot and Speed chips show (the intro's B1 beat hides both, B6 reveals Auto). Default: both show.
+//    Autopilot and Speed chips show (the intro's B1 beat hides both, B6 reveals Auto), whether Auto is marked new, and
+//    whether the first-raid card is the one-line party card (doc 74 §8). Default: everything shows, full card.
 // 3. Board overlays (E3, live events): `registerRaidOverlay(id, Overlay)` draws a component over the raid board, inside
 //    the board's box and above the diorama. The slot ignores taps (pointer-events: none); an overlay opts back in on
 //    its own elements. The diorama under it is never changed (docs/78 §3.6).
@@ -20,6 +21,10 @@ export const RAID_COACH = {
   odds: 'raid.odds',
   legend: 'raid.legend',
   board: 'raid.board',
+  fork: 'raid.fork',
+  cards: 'raid.cards',
+  trap: 'raid.trap',
+  bossRoom: 'raid.boss-room',
   caption: 'raid.caption',
   roll: 'raid.roll',
   autopilot: 'raid.autopilot',
@@ -36,7 +41,11 @@ export type RaidCoachId = (typeof RAID_COACH)[keyof typeof RAID_COACH];
 /** The element a coach mark points at, or null while it is not on screen. */
 export const coachTarget = (id: RaidCoachId, root: ParentNode = document): HTMLElement | null => root.querySelector<HTMLElement>(`[data-coach="${id}"]`);
 
-export interface RaidChromeHidden { autopilot?: boolean; speed?: boolean }
+export interface RaidChromeHidden {
+  autopilot?: boolean; speed?: boolean;
+  /** E6: Auto has just opened (b6): the Autopilot chip says "New · Auto" */ autoNew?: boolean;
+  /** E6 (doc 74 §8): in the walkthrough the Incident Report gives way to a one-line party card */ partyLine?: boolean;
+}
 let hiddenRule: (c: CompanyState) => RaidChromeHidden = () => ({});
 /** E6: replace the rule that hides the dock's chips (pass null to restore the default: everything shows). */
 export function setRaidChromeHidden(rule: ((c: CompanyState) => RaidChromeHidden) | null): void { hiddenRule = rule ?? (() => ({})); }

@@ -10,6 +10,9 @@ import { startRaid } from '../src/v04/engine/raid';
 import { RaidView, battleStake } from '../src/v04/ui/RaidView';
 import { RAID_COACH, coachTarget, registerRaidOverlay, setRaidChromeHidden } from '../src/v04/ui/raid/hooks';
 import { overlays } from '../src/v04/ui/shell/overlay';
+import { worldOf } from '../src/v04/ui/board/BoardStage';
+import { dungeonOf, layoutOf } from '../src/v04/engine/dungeon';
+import { oddsN8 } from '../src/v04/ui/RaidView';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -47,6 +50,17 @@ describe('S2: hook points', () => {
     expect(document.querySelector('[data-raid-speed-chip]')).toBeNull();
     expect(document.querySelector('.v5-roll')).toBeTruthy();
   });
+  it('the board marks the room the alarm rings to (raid.boss-room), and E6 can ask for New · Auto and the one-line party card', () => {
+    setRaidChromeHidden(() => ({ autoNew: true, partyLine: true }));
+    const c = fresh();
+    mount(c);
+    expect(coachTarget(RAID_COACH.bossRoom)!.className).toContain('next');
+    expect(document.querySelector('[data-raid-mode-chip]')!.textContent).toBe('New · AutoOff');
+    const card = coachTarget(RAID_COACH.firstCard)!;
+    expect(card.classList.contains('s2-first-line')).toBe(true);
+    expect(card.querySelector('section[aria-label="Threat read"]')).toBeNull();
+    expect([...card.querySelectorAll('button')].some(b => b.textContent === 'Open the doors')).toBe(true);
+  });
   it('an overlay registers over the board, inside its box, and unregisters (E3)', () => {
     const c = mid();
     mount(c);
@@ -69,5 +83,28 @@ describe('S2: the battle stake line', () => {
     expect(mini.head).toBe('This fight decides:');
     expect(mini.text).toMatch(/^lose and \S+ walks on to the .+\.$/);
     expect(battleStake(at({ kind: 'boss', gate: 'final' })).text).toMatch(/escapes with the loot\.$/);
+  });
+});
+
+describe('S2: board seams and the odds scale', () => {
+  it('E2 mirrored: every world point flips about the centre line; heights, links and sizes stay', () => {
+    const c = fresh(), layout = layoutOf(dungeonOf(c, 1));
+    const a = worldOf(layout), m = worldOf(layout, true);
+    expect(worldOf(layout, true)).toBe(m); // cached
+    expect(m.w).toBe(a.w); expect(m.h).toBe(a.h); expect(m.segs).toBe(a.segs);
+    a.stops.forEach((p, i) => { expect(m.stops[i]!.x).toBeCloseTo(a.w - p.x); expect(m.stops[i]!.y).toBe(p.y); });
+    expect(m.rooms.final.x).toBeCloseTo(a.w - a.rooms.final.x);
+  });
+  it('LANGUAGE N8: 4 wins Easy, 2-3 Fair, 1 Risky, 0 Long odds, empty post Empty', () => {
+    const w = (crewWins: number, staffed = true) => oddsN8({ staffed, crewWins, sims: 4 }).word;
+    expect([w(4), w(3), w(2), w(1), w(0), w(4, false)]).toEqual(['Easy', 'Fair', 'Fair', 'Risky', 'Long odds', 'Empty']);
+  });
+  it('the gold pill opens the wallet sheet (never a store), and walkthrough names sit beside the coach ids', () => {
+    mount(mid());
+    const pill = document.querySelector('.s2-coin[data-currency="gold"]') as HTMLButtonElement;
+    expect(pill.getAttribute('aria-label')).toMatch(/^Gold .+\. Open the wallet$/);
+    reactAct(() => pill.click());
+    expect(document.querySelector('[data-wallet-row="gold"]')).toBeTruthy();
+    for (const n of ['roll', 'auto', 'speed', 'boss-room']) expect(document.querySelector(`[data-intro="${n}"]`), n).toBeTruthy();
   });
 });
