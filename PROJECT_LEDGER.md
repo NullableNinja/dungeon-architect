@@ -6749,3 +6749,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - the Multiplier spends from the wallet.
 - With either switch off, each call acts on the tray exactly as E3 shipped it. E3 adopts the calls in its own files.
 - **Gates:** tsc 0; new test 5 passed; full vitest (off) 2705 passed. The 2 art failures (art-int-scenes, ca1-art-wiring) also fail on a clean v1-build e6eaee6. [Work log](worklogs/claude/20261226-claude-v1-e9-009.md).
+
+<!-- change: 20261226-claude-v1-e9-010 -->
+### 20261226-claude-v1-e9-010 — E9: save.ts folds the event tray on load (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- `repair()` ends with `applyEventTrayFold(applyCurrencyMerge(...))`. That's the identity unless currencyMerge and liveEvents are both on.
+- tsc 0; the tray and load tests pass. [Work log](worklogs/claude/20261226-claude-v1-e9-010.md).
