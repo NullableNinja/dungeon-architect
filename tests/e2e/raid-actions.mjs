@@ -9,8 +9,8 @@ export function firstOffer(page, stage) {
     case 'pick': return page.locator('.v5-sheet').filter({ has: page.getByRole('heading', { name: /^card shrine/i }) }).getByRole('button').first();
     case 'memo': return page.locator('.v5-memo button:not([disabled])').first(); // an option can be greyed out (e.g. a heal when nobody is hurt)
     case 'build': return page.getByRole('dialog', { name: /^build site/i }).getByRole('radio').first();
-    // The battle's own "Skip ›" (the orientation coach chip has a plain "Skip" that can be up at the same time).
-    case 'battle': return page.locator('.v4-battle-controls').getByRole('button', { name: /^skip\s*›?$/i });
+    // The battle's own "Skip to the result" (S2; was "Skip ›"; the orientation coach chip has a plain "Skip" that can be up at the same time).
+    case 'battle': return page.locator('.v4-battle-controls').getByRole('button', { name: /^skip(?: to the result)?\s*›?$/i });
     case 'roll': return button(page, /^(?:boss! )?roll dice$/i); // v1.0 W5: named by its visible text
     default: throw new Error(`Unsupported raid stage: ${stage}`);
   }

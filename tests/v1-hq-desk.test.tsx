@@ -80,7 +80,9 @@ describe('the desk', () => {
     const { host, done } = await render(empty, now);
     const locked = [...host.querySelectorAll('.hq-tile.is-locked')];
     expect(locked.length).toBeGreaterThan(0);
-    for (const l of locked) expect(l.querySelector('small')?.textContent).toMatch(/Opens|first cleared/);
+    for (const l of locked) expect(l.querySelector('small')?.textContent).toMatch(/^Opens (at Dungeon \d+|after \d+ raids)/); // one lock wording (doc 70)
+    expect(host.querySelectorAll('.hq-tile.is-mini.is-locked')).toHaveLength(0); // locked inner rooms collapse to one line
+    expect(host.querySelector('[data-more-shut]')?.textContent).toMatch(/^\d+ more open as you go deeper$/);
     if (!inTray(empty, now, TODAY).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
     await done();
   });
@@ -184,5 +186,23 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(p.sellNow).toMatch(/^Sell now: \+\d/);
     const none = partnersEstimate({ ...c, shares: 0 });
     expect(none.held).toBe(0);
+  });
+});
+
+describe('the rank cap lock on E8\'s read-outs (doc 70 §3.6.5)', () => {
+  // E8's approved option D: rank cap = max(2, 1 + ⌈n/2⌉) at dungeon n, here with the caps switch on at Dungeon 4.
+  const row = (n: number) => ({ rank: Math.max(2, 1 + Math.ceil(n / 2)) });
+  const on = (rank: number) => ({ capFor: () => row(4).rank, rankCapped: (c: CompanyState) => c.rank + 1 > row(4).rank, whyCapped: () => 'Rank 4 opens at Dungeon 5', capRow: row, capDungeon: () => 4 });
+  it('reads "Rank cap 3 · rises at Dungeon 5", and locks with E8\'s reason at the cap', () => {
+    const c = load('8h');
+    const below = rankCapInfo({ ...c, rank: 2 }, on(2));
+    expect(below).toMatchObject({ cap: 3, risesAt: 5, capped: false, chip: 'Rank cap 3 · rises at Dungeon 5' });
+    const at = rankCapInfo({ ...c, rank: 3 }, on(3));
+    expect(at).toMatchObject({ capped: true, why: 'Rank 4 opens at Dungeon 5' });
+  });
+  it('caps off (shipped): no dungeon lock, the ladder runs to the top', () => {
+    const c = load('8h');
+    expect(rankCapInfo(c)).toMatchObject({ cap: MAX_RANK, risesAt: null, capped: false });
+    expect(rankCapInfo({ ...c, rank: MAX_RANK }).capped).toBe(true);
   });
 });

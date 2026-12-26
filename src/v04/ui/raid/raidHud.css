@@ -1,0 +1,154 @@
+/* S2 · Redesign v2 raid HUD, dock and battle chrome (docs/69 step 2; lane 1 raid and battle prototypes; docs/78 §1.2).
+   The board's diorama is untouched (docs/78 §3.6): these rules dress only what sits around and over it. Tokens only,
+   with the kit's names where the app has them (system.css, theme09.css); the K1 kit's aliases fall back here. */
+.v5-raid {
+  --s2-room: var(--surface-room, var(--v9-page));
+  --s2-folder: var(--surface-folder, var(--v9-manila));
+  --s2-ink: var(--ink-strong, var(--v9-ink));
+  --s2-ink-2: var(--text-2, var(--ds-text-2));
+  --s2-on-dark: var(--text-on-dark, var(--ds-on-dark));
+  --s2-edge: var(--edge-dk, var(--tint-ink));
+}
+
+/* ---- line 0: back · title · wallet · menu ---- */
+.v6-raid-mode .v5-raid > .s2-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--s2); }
+.v5-raid .s2-back { min-height: var(--tap); padding: 0 var(--s3); font: 800 var(--t-body)/1 var(--f-body); white-space: nowrap; }
+.s2-title { display: grid; min-width: 0; line-height: 1.1; color: var(--s2-on-dark); }
+.s2-title > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--t-title)/1.1 var(--f-brush); }
+.v6-raid-mode .s2-title > h1.v91-raid-title { margin: 0; font: 800 var(--t-caption)/1.2 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--s2-on-dark); opacity: .85; }
+.v6-raid-mode .v5-raid .s2-wallet { gap: 6px; padding: 4px 8px; font: 800 var(--t-caption)/1 var(--f-body); }
+.s2-amt { display: inline-flex; align-items: center; gap: 2px; }
+.s2-wallet .v4-ui-icon, .s2-wallet .v5-icon { width: 16px; height: 16px; }
+.s2-menu-btn { width: var(--tap); height: var(--tap); display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface-sheet); color: var(--s2-ink); box-shadow: var(--lift-btn); font: 900 var(--t-title)/1 var(--f-body); cursor: pointer; }
+.s2-menu-btn:active { box-shadow: var(--lift-btn-down); translate: 0 2px; }
+
+/* ---- lines 1 and 2: one cream panel, the party over the alarm ---- */
+.v6-raid-mode .v5-raid > .s2-hud-party { margin: 0; border-radius: var(--r-card) var(--r-card) 0 0; background: var(--s2-room); box-shadow: var(--lift-1); }
+.v6-raid-mode .v5-raid > .s2-hud-alarm { margin-top: -6px; padding: 0 var(--s2) var(--s1); border-radius: 0 0 var(--r-card) var(--r-card); background: var(--s2-room); color: var(--s2-ink); box-shadow: var(--lift-1), inset 0 1px 0 var(--s2-edge); }
+.v5-raid .s2-party { display: flex; grid-template-columns: none; align-items: center; gap: var(--s2); min-height: 52px; padding: 6px var(--s2); background: none; box-shadow: none; color: var(--s2-ink); }
+.v5-raid .s2-party .rr-party-heroes { flex: none; grid-column: auto; grid-row: auto; }
+.s2-goal { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.s2-goal > b { font: 400 var(--t-title)/1 var(--f-brush); }
+.s2-goal > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 var(--t-caption)/1.2 var(--f-body); }
+.v5-raid .s2-goal .rr-party-chips { grid-column: auto; grid-row: auto; flex-wrap: nowrap; overflow: hidden; color: var(--s2-ink-2); }
+.s2-more { flex: none; font: 900 var(--t-title)/1 var(--f-body); color: var(--s2-ink-2); }
+
+.s2-alarm { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.s2-alarm-main { display: grid; gap: 5px; min-width: 0; padding: 0 11px; }
+.v6-raid-mode .v5-raid .s2-track { display: block; }
+.s2-track .v5-alarm-track { position: relative; display: block; height: 10px; margin: 0; border-radius: var(--r-pill); background: var(--tint-ink-2); overflow: visible; }
+.s2-track .v5-alarm-track > i { position: absolute; left: 0; top: 0; bottom: 0; display: block; border-radius: var(--r-pill); background: var(--v9-ember); }
+.s2-track .s2-stop { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--role-premium); color: var(--s2-on-dark); box-shadow: 0 0 0 2px var(--die-cut); font: 900 var(--t-caption)/1 var(--f-body); transform: none; }
+.s2-track .s2-stop.next { background: var(--role-action); }
+.s2-track .s2-stop.done { background: var(--ds-text-2); }
+.s2-alarm-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-caption)/1.2 var(--f-body); }
+.s2-odds { padding: 3px 8px; border-radius: var(--r-pill); }
+.v6-raid-mode .v5-raid > .s2-hud-alarm > .rr-legend { grid-column: 2; grid-row: 1; margin: 0 -4px 0 0; }
+
+/* ---- the board's overlay slot (E3) ---- */
+.s2-board-slot { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.s2-board-overlay { position: absolute; inset: 0; }
+
+/* ---- choices on the board: one card from the bottom ---- */
+.v5-raid .s2-choice { padding: var(--s3); border-radius: var(--r-card); background: var(--s2-room); color: var(--s2-ink); box-shadow: var(--lift-3); }
+.s2-choice-title { grid-column: 1 / -1; margin: 0; font: 400 var(--t-h2)/1 var(--f-brush); color: var(--s2-ink); }
+.v5-raid .s2-choice .s2-choice-opt { align-content: start; gap: 2px; min-height: 72px; padding: var(--s2); text-align: left; background: var(--surface-card); color: var(--s2-ink); }
+.s2-choice-opt > b { font: 800 var(--t-body)/1.15 var(--f-body); }
+
+/* ---- the first-raid card: a folder on the board ---- */
+.v5-raid .v5-intro.s2-first { position: absolute; left: var(--s2); right: var(--s2); top: var(--s2); bottom: var(--s2); z-index: 30; display: block; text-align: left; color: var(--s2-ink); pointer-events: none; }
+.s2-first-card { max-height: 100%; overflow: auto; overscroll-behavior: contain; display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card);
+  background: var(--s2-folder); color: var(--s2-ink); box-shadow: var(--lift-3); pointer-events: auto; }
+.s2-first-head { display: grid; gap: 2px; }
+.s2-first-kicker { font: 800 var(--t-caption)/1.2 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--s2-ink-2); }
+.v5-raid .s2-first h2 { margin: 0; font: 400 var(--t-h2)/1.05 var(--f-brush); color: var(--s2-ink); }
+.s2-first-head > small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--s2-ink-2); }
+.v5-raid .s2-first-heroes { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--s2); margin: 0; }
+.s2-first-heroes > figure { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 6px; flex: 1 1 140px; min-width: 0; margin: 0; padding: 4px; border-radius: var(--r-chit); background: color-mix(in srgb, var(--surface-card) 60%, transparent); text-align: left; }
+.s2-first-heroes > figure > :first-child { width: 44px; height: 44px; }
+.s2-first-heroes figcaption { display: grid; min-width: 0; }
+.s2-first-heroes figcaption b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 var(--t-caption)/1.2 var(--f-body); }
+.s2-first-heroes figcaption small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--s2-ink-2); }
+.s2-first-why { margin: 0; font: 600 var(--t-caption)/1.35 var(--f-body); }
+.v5-raid .s2-first .s2-first-quote { margin: 0; padding: 6px var(--s2); font-size: var(--t-caption); line-height: 1.3; text-align: left; }
+.s2-first .v8-threat-list { margin: 0; padding: var(--s2); border-radius: var(--r-chit); background: color-mix(in srgb, var(--surface-card) 70%, transparent); color: var(--s2-ink); }
+.s2-first .v8-threat-list h3 { margin: 0 0 4px; font: 800 var(--t-caption)/1.2 var(--f-body); }
+.s2-first .v8-threat-row { padding: 2px 0; font-size: var(--t-caption); }
+.s2-first .v5-autonext { margin: 0; color: var(--s2-ink-2); font: 700 var(--t-caption)/1.2 var(--f-body); }
+.v5-raid .s2-first-go { width: 100%; min-height: var(--tap-primary); }
+
+/* ---- the dock: Autopilot · Roll · Speed ---- */
+.v6-raid-mode .v5-raid > .s2-dock { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s2); }
+.v5-raid .s2-chip { min-width: 0; width: 100%; min-height: var(--tap-primary); border-radius: 12px; background: var(--surface-tab); color: var(--s2-ink); box-shadow: var(--lift-btn); }
+.v5-raid .s2-chip small { font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--s2-ink-2); }
+.v5-raid .s2-chip b { font: 900 var(--t-body)/1.1 var(--f-body); }
+.v5-raid .s2-chip[data-auto] { background: var(--role-crew); color: var(--ds-on-dark); }
+.v5-raid .s2-chip[data-auto] small { color: var(--ds-on-dark); }
+.v5-raid .s2-roll { justify-self: stretch; justify-content: center; width: 100%; min-width: 0; padding: 6px var(--s2); }
+.s2-roll-text { display: grid; justify-items: start; gap: 1px; min-width: 0; }
+.s2-roll-sub { font: 700 var(--t-caption)/1.1 var(--f-body); letter-spacing: 0; text-transform: none; opacity: .9; }
+.s2-dock-gap { display: block; }
+
+/* ---- the raid menu and the threat read ---- */
+.s2-menu-list { display: grid; gap: var(--s2); }
+.s2-menu-item { display: grid; gap: 2px; width: 100%; min-height: var(--tap-std); padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); text-align: left; box-shadow: var(--lift-keyline); cursor: pointer; }
+.s2-menu-item b { font: 800 var(--t-body)/1.2 var(--f-body); }
+.s2-menu-item small { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.s2-menu-item.is-danger b { color: var(--role-danger-ink); }
+.s2-threat { display: grid; gap: var(--s3); }
+.s2-threat .rr-here { color: var(--ds-text); }
+.s2-threat .rr-here b { color: var(--role-danger-ink); }
+
+/* ---- the battle: title, the stake line, HP numbers, the dock ---- */
+.s2-battle { gap: var(--s2); }
+.s2-battle-head { align-items: center; }
+.s2-battle-head > span { display: grid; min-width: 0; }
+.v5-raid .s2-battle-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-title); }
+.v5-raid .s2-battle-head small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--s2-on-dark); opacity: .85; }
+.s2-stake { margin: 0; padding: 8px var(--s3); border-radius: var(--r-card); background: var(--s2-room); color: var(--s2-ink); font: 700 var(--t-caption)/1.3 var(--f-body); box-shadow: var(--lift-1); }
+.s2-stake b { font-weight: 900; }
+.s2-stake[data-stake='room'] { background: var(--surface-card); }
+.s2-hp-n { display: block; margin-top: 1px; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--s2-on-dark); justify-self: center; width: max-content; margin-inline: auto; padding: 0 4px; border-radius: var(--r-chit); background: color-mix(in srgb, var(--frame-dk) 72%, transparent); text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v5-raid .ux2-fight-label small[data-hp-n] { font-variant-numeric: tabular-nums; }
+.v5-raid .s2-battle-dock { align-items: center; gap: var(--s2); }
+.s2-battle-speed { position: relative; flex: 0 0 96px; }
+.v5-raid .s2-battle-speed .s2-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.s2-pop { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5; display: grid; gap: 6px; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3); white-space: nowrap; }
+.s2-pop > small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
+.v5-raid .s2-skip { flex: 1; min-height: var(--tap-primary); font: 800 var(--t-body)/1.1 var(--f-body); }
+
+/* ---- layout fixes (round 2) ---- */
+.v6-raid-mode .v5-raid > .s2-hud-alarm { grid-template-columns: minmax(0, 1fr) auto; }
+.v6-raid-mode .v5-raid > .s2-hud-alarm > .s2-alarm { grid-column: 1; grid-row: 1; }
+.v6-raid-mode .v5-raid > .s2-hud-alarm { box-shadow: var(--lift-1), inset 0 1px 0 var(--tint-ink); }
+.s2-goal-top { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.s2-goal-top > b { flex: none; font: 400 var(--t-title)/1 var(--f-brush); }
+.v5-raid .s2-goal-top .rr-party-chips { flex: 1; min-width: 0; }
+.v5-raid .s2-first-card { display: flex; flex-direction: column; gap: 0; overflow: hidden; padding: 0; }
+.s2-first-body { min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; gap: var(--s2); padding: var(--s3) var(--s3) var(--s2); }
+.s2-first-foot { flex: none; display: grid; gap: 4px; padding: var(--s2) var(--s3) var(--s3); box-shadow: 0 -1px 0 var(--tint-ink); }
+.v5-raid .s2-first .vg-premise { margin: 0; padding: 6px var(--s2); font-size: var(--t-caption); line-height: 1.35; text-align: left; }
+.s2-first .v8-threat-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s2); }
+.s2-first .v8-threat-row > span { grid-column: 1; grid-row: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.s2-first .v8-threat-row > span > b { font-size: var(--t-caption); }
+.s2-first .v8-threat-row > small { grid-column: 1; grid-row: 2; }
+.s2-first .v8-threat-row > .v8-threat-seal { grid-column: 2; grid-row: 1 / span 2; }
+.s2-first .v8-threat-row .v8-staff-it { margin-top: 2px; }
+.s2-first-heroes > figure .v5-char, .s2-first-heroes > figure img { max-width: 44px; max-height: 44px; }
+.v6-raid-mode .v5-raid > .s2-hud-alarm { position: relative; z-index: 1; }
+.v5-raid .s2-first-heroes figcaption { text-align: left; justify-items: start; }
+/* the battle fits a 390×844 phone with the stake line: a shorter arena, stacked team labels, a scroll as the fallback */
+.s2-battle { overflow-y: auto; overscroll-behavior: contain; }
+.s2-battle .v4-arena { height: clamp(240px, 44dvh, 420px); }
+.v5-raid .s2-battle .ux2-fight-label { display: grid; justify-content: start; gap: 0; }
+.v5-raid .s2-battle .ux2-fight-label small { font-weight: 800; }
+/* one deep-red primary on screen: while the first-raid card is up, its Open the doors is the primary and Roll steps back */
+.v5-raid .s2-roll[data-starting] { --pm-btn: var(--surface-tab); background: var(--surface-tab); color: var(--s2-ink); box-shadow: var(--lift-btn); }
+/* E6 (doc 74 §8): the one-line party card, at the top of the board */
+.v5-raid .v5-intro.s2-first-line { bottom: auto; }
+.s2-line { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--s2); margin: 0; }
+.s2-line > :first-child { width: 44px; height: 44px; }
+.s2-line > span { display: grid; min-width: 0; }
+.s2-line b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--t-title)/1.1 var(--f-brush); }
+.s2-line small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--s2-ink-2); }

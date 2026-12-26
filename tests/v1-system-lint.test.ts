@@ -9,12 +9,19 @@ declare const process: { env: Record<string, string | undefined> };
 import { describe, expect, it } from 'vitest';
 
 const UI = 'src/v04/ui';
-const SYSTEM_DIRS = [`${UI}/system`, `${UI}/shell`, `${UI}/town`, `${UI}/hq`, `${UI}/dice`]; // Package D feel: the HQ desk and the die
+// Package D feel: the HQ desk and the die. v1.0 (doc 78): every new v1.0 folder is listed here up front, so streams never
+// edit this line (it conflicted on every merge); a new sheet in these folders must use tokens only.
+const SYSTEM_DIRS = [
+  `${UI}/system`, `${UI}/shell`, `${UI}/town`, `${UI}/hq`, `${UI}/dice`,
+  `${UI}/kit`, `${UI}/store`, `${UI}/endless`, `${UI}/bestiary`, `${UI}/liveEvents`, `${UI}/intro`, `${UI}/preview`, `${UI}/raid`, // S2: the raid HUD
+];
 const BASELINE = 'tests/fixtures/css-baseline.json';
 function sheets(dir = UI): string[] {
   return (readdirSync(dir) as string[]).flatMap((f: string) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? sheets(p) : p.endsWith('.css') ? [p] : []; });
 }
-const isSystem = (p: string) => SYSTEM_DIRS.some(d => p.startsWith(`${d}/`));
+/** v1.0 S6: new token-only sheets outside those folders (each is linted as a system sheet). */
+const SYSTEM_FILES = [`${UI}/help/hub.css`];
+const isSystem = (p: string) => SYSTEM_FILES.includes(p) || SYSTEM_DIRS.some(d => p.startsWith(`${d}/`));
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** Selectors in a sheet: every comma-separated selector of every rule (keyframe steps and @-rules excluded). */

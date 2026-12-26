@@ -18,7 +18,7 @@ import { OFFLINE, reviewRaids } from '../../engine/data05';
 import { abbreviate } from '../../engine/format';
 import { careerView } from '../../engine/promotion';
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from '../../engine/talents';
-import { isUnlocked, type FeatureId } from '../../engine/unlocks';
+import { featureUnlock, isUnlocked, type FeatureId } from '../../engine/unlocks';
 import type { Act } from '../act';
 import { RankBadge, UiIcon, type UiIconName } from '../art';
 import { requestBranchOffices } from '../empire/BranchOffices';
@@ -98,6 +98,18 @@ export function trackText(c: CompanyState): string {
   return `Rank ${v.rank}/${MAX_RANK} · training ${v.done}/${v.needed} · review ${Math.min(v.raids, v.review)}/${v.review}`;
 }
 
+/** One lock wording on the hub (doc 70's form: "Opens at Dungeon 3"); the dungeon is the one whose clear opens it. */
+export function lockText(id: FeatureId): string {
+  const r = featureUnlock(id).rule;
+  switch (r.kind) {
+    case 'cleared': return `Opens at Dungeon ${r.dungeon}`;
+    case 'wins': return `Opens at Dungeon ${r.dungeon} · ${r.wins} wins`;
+    case 'raids': return `Opens after ${r.raids} raids`;
+    case 'buyouts': return r.buyouts === 1 ? 'Opens after your first sale' : `Opens after ${r.buyouts} sales`;
+    default: return 'Opens as you go deeper';
+  }
+}
+
 /** A hub tile: name, what it is for (2–3 words), one status; locked tiles keep the purpose and say when. */
 export interface HubTile { id: string; name: string; why: string; icon: UiIconName; status: string; count?: number; target: NavTarget; feature?: FeatureId; locked?: string; branches?: boolean }
 
@@ -110,15 +122,15 @@ export function hubTiles(c: CompanyState, rows: Record<string, HqRow>, now: numb
   const memoN = tray.filter(i => i.kind === 'briefing' || i.kind === 'envelope' || i.kind === 'case_file').length;
   return [
     { id: 'branches', name: 'Branch Offices', why: 'Idle gold', icon: 'gold', status: ready ? 'Level all ready' : `${abbreviate(totalTakings(c))}/h`,
-      target: { room: 'company' }, branches: true, locked: cleared ? undefined : 'Opens with your first cleared dungeon' },
+      target: { room: 'company' }, branches: true, locked: cleared ? undefined : 'Opens at Dungeon 1' },
     { id: 'boardroom', name: 'Boardroom', why: 'Directors and strategy', icon: 'soul',
       status: dirsOpen ? `${(c.directors ?? []).length} of ${THEME_IDS.length} Lords` : `${talentsOwned(c)}/${BRANCHES.length * NODES_PER_BRANCH} nodes`,
       target: boardOpen ? board!.target : dirs?.target ?? { room: 'company' }, feature: boardOpen ? board!.feature : dirs?.feature,
-      locked: boardOpen || dirsOpen ? undefined : board?.locked ?? dirs?.locked },
+      locked: boardOpen || dirsOpen ? undefined : lockText('strategy_board') },
     { id: 'partners', name: 'Silent Partners', why: 'Sell, restart stronger', icon: 'promotion', status: p.offer > 0 ? `Offer: +${p.offer}` : `${p.held} held`,
-      target: buy?.target ?? { room: 'company', company: 'buyout' }, feature: buy?.feature, locked: buy?.locked ? `Opens after Dungeon ${p.unlockDungeon} is cleared` : undefined },
+      target: buy?.target ?? { room: 'company', company: 'buyout' }, feature: buy?.feature, locked: buy?.locked ? `Opens at Dungeon ${p.unlockDungeon}` : undefined },
     { id: 'memo', name: 'Memo', why: 'Daily jobs and rewards', icon: 'handbook', status: memoN ? `${memoN} to claim` : 'All read', count: memoN || undefined,
-      target: memo?.target ?? { room: 'hq', sheet: 'briefing' }, feature: memo?.feature, locked: memo?.locked },
+      target: memo?.target ?? { room: 'hq', sheet: 'briefing' }, feature: memo?.feature, locked: memo?.locked && memo.feature ? lockText(memo.feature) : memo?.locked },
   ];
 }
 
@@ -239,13 +251,17 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
           <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small className="hq-st">{t.status}</small>
           {t.count ? <span className="hq-badge" aria-label={`${t.count} to claim`}>{t.count}</span> : null}</button>}</li>)}</ul>
 
-    <section className="hq-filed-in" aria-labelledby="hq-filed-h"><h3 id="hq-filed-h" className="hq-section-sub">Inside the departments</h3>
-      <ul className="hq-minis">{FILED.map(([id, under]) => { const t = byId[id]; if (!t) return null;
-        return <li key={id}>{t.locked
-          ? <div className="hq-tile is-mini is-locked" data-hq={t.id} data-locked={t.feature}><b>{t.name}</b><small>{t.locked}</small></div>
-          : <button type="button" className="hq-tile is-mini ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
-              <b>{t.name}</b><span className="hq-tile-n">{t.value}</span><small>{t.note ?? t.caption}</small><em>{under}</em></button>}</li>; })}</ul>
-    </section>
+    {(() => {
+      const minis = FILED.map(([id, under]) => [byId[id], under] as const).filter((x): x is readonly [DeskTile, string] => !!x[0]);
+      const openMinis = minis.filter(([t]) => !t.locked), shut = minis.length - openMinis.length;
+      if (!openMinis.length && !shut) return null;
+      return <section className="hq-filed-in" aria-labelledby="hq-filed-h"><h3 id="hq-filed-h" className="hq-section-sub">Inside the departments</h3>
+        {openMinis.length > 0 && <ul className="hq-minis">{openMinis.map(([t, under]) => <li key={t.id}>
+          <button type="button" className="hq-tile is-mini ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
+            <b>{t.name}</b><span className="hq-tile-n">{t.value}</span><small>{t.note ?? t.caption}</small><em>{under}</em></button></li>)}</ul>}
+        {shut > 0 && <p className="hq-more-shut" data-more-shut={shut}><UiIcon name="lock" />{shut} more open as you go deeper</p>}
+      </section>;
+    })()}
 
     <div className="hq-search" role="search">
       <label className="hq-search-field"><span className="ds-sr">Search HQ</span>
