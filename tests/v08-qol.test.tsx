@@ -176,7 +176,8 @@ describe('v0.8 WP-10: staffing, names and bug sweep', () => {
     expect(fighterLabel('Bartholomew the Unbearable')).toBe('Bartholomew');
     expect(fighterLabel('Ann Lee')).toBe('Ann Lee');
     const html = renderToStaticMarkup(<CompanyScreen company={newCompany('train')} act={act} />);
-    expect(html).toMatch(/This rank: 0 of 50 training levels \(10 per attribute\)/);
+    expect(html).toMatch(/<span>Upgrades this rank<\/span><span>0 of 50<\/span>/); // S5: the labelled meter (Lane 4 glossary: Upgrade)
+    expect(html).toContain('every attribute to Lv 10');
   });
 });
 

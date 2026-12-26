@@ -96,12 +96,13 @@ async function walkTabs(app, info, prefix) {
     expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);
   }
-  // Every currency fits at 390 px: the HUD shows two, the wallet sheet shows all four.
+  // Every currency fits at 390 px: the HUD shows two, the wallet sheet shows all five (v1.0 S4: Gold, Souls, Red Tape,
+  // Partners, Gems; plus Bones while they are still their own currency).
   await expect(page.locator('.ds-hud .ds-coin')).toHaveCount(2);
   await page.locator('.ds-hud .ds-coin').first().tap();
   const wallet = page.getByRole('dialog', { name: 'Wallet' });
   await expect(wallet).toBeVisible();
-  await expect(wallet.locator('[data-wallet-row]')).toHaveCount(4);
+  for (const id of ['gold', 'souls', 'redTape', 'partners', 'gems']) await expect(wallet.locator(`[data-wallet-row="${id}"]`)).toHaveCount(1);
   await checkScreen(app, info, `${prefix}-wallet`);
   await button(wallet, 'Close').tap();
   await expect(wallet).toBeHidden();

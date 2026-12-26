@@ -165,6 +165,7 @@ describe('the Town screen', () => {
     expect(document.querySelectorAll('.tw-slot')).toHaveLength(n);
     expect([...document.querySelectorAll<HTMLButtonElement>('.tw-b')].filter(b => b.tabIndex === 0)).toHaveLength(1); // roving focus
     expect(card()).toBe('Tavern'); // the free hire
+    expect(document.querySelector('.tw-ticket .tw-go')!.getAttribute('data-intro')).toBe('town-tavern'); // E6's coach mark anchors here
     expect(document.querySelector('.tw-line')!.textContent).toMatch(new RegExp(`^${ids(c).indexOf('tavern') + 1} of ${n} · `));
     key('Home');
     expect(card()).toBe('Dungeons');

@@ -29,7 +29,8 @@ import { DefendButton, DefendFix, EverythingIndex, MainBar, RoomBack, RoomHeader
 import { HqDesk } from './hq/HqDesk'; // Package D §10 + Package C §6: HQ is the calm desk
 import { barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
-import { coinsFor, Hud, WalletSheet } from './shell/Hud';
+import { coinsFor, Hud } from './shell/Hud';
+import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wallet (Gold, Souls, Red Tape, Partners, Gems)
 import { HelpMenu } from './help/HelpMenu'; // v1.0 S6: the Menu as the help hub
 import type { PageId } from './help/handbookCore';
 import { TownScreen } from './town/TownScreen';

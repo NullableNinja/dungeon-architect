@@ -64,7 +64,7 @@ describe('the desk', () => {
     expect(hub.map(t => t.id)).toEqual(['branches', 'boardroom', 'partners', 'memo']);
     for (const t of hub) { expect(t.why).toBeTruthy(); expect(t.locked ?? t.status).toBeTruthy(); }
     const { host, done } = await render(c, now);
-    for (const id of ['dungeons', 'crew', 'hire', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'handbook', 'everything', 'settings', 'branches'])
+    for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything', 'branches'])
       expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
     expect(host.querySelectorAll('.hq-tiles--hub > li')).toHaveLength(4);
     for (const id of ['boardroom', 'partners', 'memo']) expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
@@ -72,6 +72,9 @@ describe('the desk', () => {
     const ids = [...host.querySelectorAll('[data-hq]')].map(e => e.getAttribute('data-hq'));
     expect(ids.length).toBe(new Set(ids).size);
     expect(host.querySelector('[data-clock-out]')).toBeNull(); // Clock out is retired
+    // the quick-link chips are retired (I1 note 2): Dungeons and Crew are in the bar, the Tavern and Forge in the Town,
+    // the Handbook and Settings in the Menu (S6); Gear keeps its HQ row (help hub: "Gear tab → HQ › Gear")
+    for (const id of ['dungeons', 'crew', 'hire', 'forge', 'handbook', 'settings']) expect(host.querySelector(`[data-hq="${id}"]`), id).toBeNull();
     await done();
   });
   it('a fresh company: locked tiles say why, the tray tells you it is a good place to stop when it is empty', async () => {
@@ -134,6 +137,8 @@ describe('Package C career review track on the desk (Package D rest)', () => {
     const r = await render(c, now);
     const card = r.host.querySelector('[data-rank-card]')!;
     expect(card.getAttribute('data-hq')).toBe('company');
+    expect(card.getAttribute('data-intro')).toBe('hq-career'); // E6 walkthrough: ring 1 (then hq-might in the Career sheet)
+    expect(r.host.querySelectorAll('[data-intro="hq-career"]')).toHaveLength(1);
     expect(card.textContent).toContain(`Rank ${c.rank} of ${MAX_RANK}`);
     expect(card.querySelector('[data-meter="upgrades"]')!.textContent).toContain(`${v.done} of ${v.needed}`);
     expect(card.querySelector('[data-meter="review"]')!.textContent).toContain(`${Math.min(v.raids, v.review)} of ${v.review}`);
@@ -168,7 +173,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     if (name === 'state-buyout') expect(p.held).toBe(52); // after a sale: the count, before the next offer
     const r = await render(c, now);
     const card = r.host.querySelector('[data-partners-card]')!;
-    expect(card.getAttribute('data-hq')).toBe('buyout');
+    expect(card.querySelector('[data-hq="buyout"]')).not.toBeNull();
     expect(card.getAttribute('data-held')).toBe(String(p.held));
     if (p.unlocked) expect(card.querySelector('[data-sell-now]')!.textContent).toContain(`Sell now: +${p.offer} partners`);
     else expect(card.textContent).toContain(`Dungeon ${p.unlockDungeon}`);
@@ -204,5 +209,20 @@ describe('the rank cap lock on E8\'s read-outs (doc 70 §3.6.5)', () => {
     const c = load('8h');
     expect(rankCapInfo(c)).toMatchObject({ cap: MAX_RANK, risesAt: null, capped: false });
     expect(rankCapInfo({ ...c, rank: MAX_RANK }).capped).toBe(true);
+  });
+});
+
+describe('the Remodel entry (S5)', () => {
+  it('once Remodel opens, HQ links the frontier dungeon’s floor plan; before that it is absent (hidden, not greyed)', async () => {
+    const { isUnlocked } = await import('../src/v04/engine/unlocks');
+    const { frontierOf } = await import('../src/v04/ui/defend');
+    for (const name of ['fresh', '20h', 'v022-40h']) {
+      const c = load(name), now = Date.now();
+      const r = await render(c, now);
+      const row = r.host.querySelector('[data-hq="remodel"]');
+      expect(!!row, name).toBe(isUnlocked(c, 'remodel'));
+      if (row) expect(row.textContent).toContain(`Remodel Dungeon ${frontierOf(c).n}`);
+      await r.done(); r.host.remove();
+    }
   });
 });

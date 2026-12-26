@@ -2,10 +2,10 @@
 // cap lock (L1), the Silent Partners card that is never hidden (L5: count, live "Sell now" estimate, when it is worth
 // it, what they do), one in-tray of every free claim, four department tiles (Branch Offices, Boardroom, Silent
 // Partners, Memo; merge map), the departments' inner rooms filed under them until the Boardroom and Memo rooms land,
-// then search and the places that live elsewhere. Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
+// then Gear and Remodel, and search. Dungeons, Crew, the Tavern, the Forge, the Handbook and Settings live in the bar, the Town and the Menu (S6). Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
 // one place), so tiles and chips carry neutral counts. Clock out is gone: an empty in-tray says when it is a good place to
 // stop. Presentation only; every claim is the engine's own action.
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { PAGE_IDS } from '../../engine/album';
 import { activeDirective, envelopesHeld, letterAwaiting } from '../../engine/boardMeeting';
@@ -35,6 +35,11 @@ import { BUYOUT } from '../../engine/buyout';
 import { THEME_IDS } from '../../engine/types';
 import { rankCapInfo } from './caps';
 import { PARTNER_PCT, partnersEstimate, type PartnersEstimate } from './partners';
+import { LockChip, PartnerChip } from '../kit';
+import { DialogScope } from '../focus';
+import { FranchiseEditor } from '../lazyScreens'; // Remodel's own chunk, loaded when opened
+import { permitsLeft } from '../../engine/franchise';
+import { frontierOf } from '../defend'; // K1's kit: one lock style (L1), the partners chip (doc 70 §3.4)
 import './hq.css';
 
 export interface DeskTile { id: string; name: string; icon: UiIconName; value: string; caption: string; note?: string; target: NavTarget; feature?: FeatureId; locked?: string; branches?: boolean }
@@ -65,9 +70,6 @@ export function deskTiles(c: CompanyState, rows: Record<string, HqRow>, now: num
     tile('treasury', `${abbreviate(c.gems ?? 0)}`, 'gems'),
   ];
 }
-
-/** The places that live elsewhere (the bar, the Town, the Menu), still one tap from HQ. */
-const ELSEWHERE = ['dungeons', 'crew', 'hire', 'gear', 'forge', 'handbook', 'settings'] as const;
 
 interface SearchHit { key: string; name: string; where: string; target: NavTarget; feature?: FeatureId; hq?: string }
 /** Search: every HQ row and every Everything A to Z entry, matched on words (no new content). */
@@ -143,13 +145,13 @@ const FILED: readonly [id: string, under: string][] = [
 export function RankCard({ company: c, onOpen }: { company: CompanyState; onOpen: () => void }) {
   const v = careerView(c), cap = rankCapInfo(c), review = reviewProgress(c);
   const raids = Math.min(v.raids, v.review);
-  return <button type="button" className="hq-career hq-rank ds-press" data-hq="company" data-rank-card onClick={onOpen}>
+  return <button type="button" className="hq-career hq-rank ds-press" data-hq="company" data-rank-card data-intro="hq-career" onClick={onOpen}>
     <span className="ds-ring hq-ring" style={{ ['--v' as string]: review }} aria-hidden="true"><RankBadge rank={c.rank} /></span>
     <span className="hq-career-copy">
       <b>{rankTitle(c.rank)}</b>
       <small className="hq-rank-of">Rank {c.rank} of {MAX_RANK}</small>
-      <span className="hq-lockchip" data-rank-cap={cap.cap} data-capped={cap.capped || undefined} title={cap.why}><UiIcon name="lock" />
-        <span>{cap.risesAt ? <>Rank cap {cap.cap} · rises at <b>Dungeon {cap.risesAt}</b></> : cap.chip}</span></span>
+      <span className="hq-cap" data-rank-cap={cap.cap} data-capped={cap.capped || undefined} title={cap.why}>
+        {cap.risesAt ? <LockChip kind="rank" cap={cap.cap} dungeon={cap.risesAt} /> : <LockChip what={cap.chip} />}</span>
       {cap.capped && <small className="hq-cap-why" data-cap-why>{cap.why}</small>}
       {!v.atTop && <span className="hq-meters">
         <span className="hq-meter" data-meter="upgrades"><span>Upgrades this rank</span><span>{v.done} of {v.needed}{v.done >= v.needed ? ' ✓' : ''}</span>
@@ -174,20 +176,22 @@ export function PartnersCard({ company: c, onOpen, estimate }: { company: Compan
   const what = `What they do: each partner adds +${PARTNER_PCT}% to all gold, XP and monster stats, for good. Sell the company to get them.`;
   const when = p.worthIt ? 'worth it now' : p.worthItAt ? `worth it at Dungeon ${p.worthItAt}` : 'grows with every dungeon';
   const more = p.held > 0 ? ` (+${p.gainPct.toLocaleString('en-US')}% more)` : '';
-  return <button type="button" className={`hq-partners ds-press${p.worthIt ? ' is-ready' : ''}${p.unlocked ? '' : ' is-locked'}`} data-hq="buyout" data-partners-card
-    data-held={p.held} data-offer={p.offer} data-worth-it={p.worthIt || undefined} onClick={onOpen}>
+  const open = () => onOpen();
+  return <section className={`hq-partners${p.worthIt ? ' is-ready' : ''}${p.unlocked ? '' : ' is-locked'}`} data-partners-card aria-label="Silent Partners"
+    data-held={p.held} data-offer={p.offer} data-worth-it={p.worthIt || undefined}>
     <span className="hq-partners-n" aria-hidden="true"><b>{abbreviate(p.held)}</b><small>held</small></span>
     <span className="hq-partners-copy">
       {p.worthIt && <small className="hq-kicker">Worth it now</small>}
-      <b className="hq-partners-t" data-partners-chip>{p.chip}</b>{/* doc 70 §3.4: "Partners 34 · +102%", "Partners 0 · offer +34", "Investors: D5" */}
+      <span className="hq-partners-t" data-partners-chip>{/* doc 70 §3.4: "Partners 34 · +102%", "Partners 0 · offer +34", "Investors: D5" */}
+        <PartnerChip held={p.held} bonusPct={(p.multNow - 1) * 100} offer={p.held === 0 ? p.offer : undefined} open={p.unlocked || p.held > 0} opensAt={p.unlockDungeon} onOpen={open} /></span>
       {p.unlocked
         ? <span className="hq-partners-m" data-sell-now>Sell now: <b>+{abbreviate(p.offer)} partners</b> → {pctOf(p.multAfter)}{more} · {when}</span>
-        : <span className="hq-lockchip"><UiIcon name="lock" /><span>First offer at <b>Dungeon {p.unlockDungeon}</b></span></span>}
+        : <LockChip what="First offer at" dungeon={p.unlockDungeon} />}
       {p.worthIt && <small className="hq-partners-advice" data-advice>{p.multAfter >= 2 * p.multNow ? 'Good time to sell: this sale doubles your partners’ bonus.' : `Good time to sell: +${p.gainPct.toLocaleString('en-US')}% on everything.`}</small>}
       <small className="hq-partners-what">{what}</small>
     </span>
-    {p.unlocked && <span className={`hq-partners-go${p.worthIt ? ' ds-btn ds-btn--buy' : ''}`}>{p.worthIt ? 'Review' : '›'}</span>}
-  </button>;
+    <button type="button" className={`ds-btn ds-press hq-partners-go ${p.worthIt ? 'ds-btn--buy' : 'ds-btn--secondary'}`} data-hq="buyout" onClick={open}>{p.worthIt ? 'Review' : 'Open'}</button>
+  </section>;
 }
 
 export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, after }: { company: CompanyState; act: Act; now: number; today: string; groups: HqGroup[];
@@ -225,6 +229,9 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   const go = (t: NavTarget, feature?: FeatureId, branches?: boolean) => { play('tap'); onGo(t, feature); if (branches) requestBranchOffices(); };
   const byId = Object.fromEntries(tiles.map(t => [t.id, t]));
   const open = hub.filter(t => !t.locked).length;
+  // Remodel entry (S5): the floor plan of the frontier dungeon, one tap from HQ (it also stays on each dungeon).
+  const [remodel, setRemodel] = useState(false);
+  const front = frontierOf(c), raidHere = c.raid?.dungeon === front.n;
   return <div className="v4-screen v10-hq hq-desk hq-hub">
     <header className="hq-head"><h2>Company HQ</h2><small>Your rank and the company’s departments</small></header>
     <RankCard company={c} onOpen={() => go(rows.company!.target)} />
@@ -251,6 +258,12 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
           <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small className="hq-st">{t.status}</small>
           {t.count ? <span className="hq-badge" aria-label={`${t.count} to claim`}>{t.count}</span> : null}</button>}</li>)}</ul>
 
+    {rows.gear && <button type="button" className="hq-remodel hq-gear ds-press" data-hq="gear" onClick={() => go(rows.gear!.target, rows.gear!.feature)}>
+      <UiIcon name={rows.gear.icon} /><span><b>Gear</b><small>Inventory, loadouts and auto-equip</small></span><span aria-hidden="true">›</span></button>}
+    {isUnlocked(c, 'remodel') && <button type="button" className="hq-remodel ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}>
+      <UiIcon name="floor" /><span><b>Remodel Dungeon {front.n}</b><small>{raidHere ? 'Locked during the raid' : `${permitsLeft(front)} permit${permitsLeft(front) === 1 ? '' : 's'} · move rooms and traps on its floor plan`}</small></span><span aria-hidden="true">›</span></button>}
+    {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} /></Suspense></DialogScope>}
+
     {(() => {
       const minis = FILED.map(([id, under]) => [byId[id], under] as const).filter((x): x is readonly [DeskTile, string] => !!x[0]);
       const openMinis = minis.filter(([t]) => !t.locked), shut = minis.length - openMinis.length;
@@ -259,7 +272,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
         {openMinis.length > 0 && <ul className="hq-minis">{openMinis.map(([t, under]) => <li key={t.id}>
           <button type="button" className="hq-tile is-mini ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
             <b>{t.name}</b><span className="hq-tile-n">{t.value}</span><small>{t.note ?? t.caption}</small><em>{under}</em></button></li>)}</ul>}
-        {shut > 0 && <p className="hq-more-shut" data-more-shut={shut}><UiIcon name="lock" />{shut} more open as you go deeper</p>}
+        {shut > 0 && <p className="hq-more-shut" data-more-shut={shut}><LockChip what={`${shut} more open as you go deeper`} /></p>}
       </section>;
     })()}
 
@@ -272,9 +285,6 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       ? hits.map(h => <li key={h.key}><button type="button" className="hq-hit ds-press" onClick={() => { setQuery(''); go(h.target, h.feature); }}><b>{h.name}</b><small>{h.where}</small><Icon name="next" /></button></li>)
       : <li className="hq-hit-none">Nothing by that name. Try A to Z.</li>}</ul>}
 
-    <nav className="hq-elsewhere" aria-label="Also from HQ">{ELSEWHERE.map(id => { const r = rows[id]; if (!r) return null;
-      return r.locked ? <span key={id} className="hq-chip is-locked" data-hq={id} data-locked={r.feature}><UiIcon name="lock" />{r.name}</span>
-        : <button key={id} type="button" className="hq-chip ds-press" data-hq={id} onClick={() => go(r.target, r.feature)}><UiIcon name={r.icon} />{r.name}</button>; })}</nav>
   </div>;
 }
 

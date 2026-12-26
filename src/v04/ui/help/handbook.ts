@@ -199,8 +199,8 @@ const remodelOpens = opensAtLabel('remodel').replace(/^Opens/, 'opens');
 const d2Shape = shapeFor(2), firstNode = DIVISION_NODES[0]!;
 PH_PAGES.push(
   { id: 'town', title: 'The Town',
-    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown. Every building is a department: tap it to go in, or open the directory to jump to one. A red tag means something is free, an ink tag means work is waiting, and a bar shows progress. A fenced lot says when its department opens. The Elevator goes down to your dungeons.',
-    example: 'The Tavern’s red tag reads “Free hire”. Tap the building, sign the candidate, take the Elevator back down. Commute: none.' },
+    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown, one place at a time. Swipe or tap the arrows to walk; each arrow counts the to-dos that way. The card under the street says what is waiting there, and Go in opens it. The Directory lists every place and jumps to any of them. An empty lot at the end of the street says what opens next. Dungeons is where raids start.',
+    example: 'The Tavern’s card reads “next hire free”. Go in, sign the candidate, walk back to Dungeons. Commute: none.' },
   { id: 'branch_offices', title: 'Branch Offices',
     body: `Every cleared dungeon is a branch. Branch Offices, in HQ › Company, lists each supervisor’s gold an hour, its shift bar and its next ×2 (every ${nextMilestone(1)}th level). Buy ×1, ×10, Next or Max at once. Level all spends inside a payback window (${PAYBACK_WINDOWS.map(windowLabel).join(', ')}) on the best value first. While you are away pay is full for ${Math.round(OFFLINE.fullHours * 60)} minutes, then tapers.`,
     example: `Set Level all to ${windowLabel(DEFAULT_WINDOW)} and it buys only the levels that pay for themselves within the hour. Middle management, automated.` },
