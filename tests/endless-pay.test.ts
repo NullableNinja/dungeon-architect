@@ -8,7 +8,8 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { floorPay as overtimeFloorPay } from '../src/v04/engine/projects';
 import { raidPot } from '../src/v04/engine/data05';
-import { resetFeatures, setFeature } from '../src/v04/engine/features';
+import { setFeature } from '../src/v04/engine/features';
+const resetFeatures = () => setFeature('endless', null);
 import {
   DOC70_PLACEHOLDER, PAY, TODAY_CURVE, bankFloor, bonusPermits, emptyBank, endlessCurve, floorKind, floorPayOf, openEndless, payBank, runGoldCap,
   setEndlessCurve, shiftBank, shiftsPerDayMax, type EndlessCurve,

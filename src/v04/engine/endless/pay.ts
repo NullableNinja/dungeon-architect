@@ -8,8 +8,8 @@
  *   Nemesis floor (every 25th) a Rare Crate. No gems, ever.
  *
  * P(k) comes from the **curve**. Until economy stream E1 lands its selectors in `engine/progression.ts`, the curve is
- * a swappable placeholder: today's `raidPot(k, 1)` (the shipped economy, which the golden saves hold), with doc 70's
- * magnitude ladder as `DOC70_PLACEHOLDER` for the guard tests. E1 swaps it with `setEndlessCurve`.
+ * a swappable placeholder: today's `raidPot(k, 1)` (the shipped economy, which the golden saves hold), with the lead's
+ * v2 magnitude curve as `DOC70_PLACEHOLDER` for the guard tests. E1 swaps it with `setEndlessCurve`.
  *
  * **The brake** (the guards in tests/endless-pay.test.ts hold all three for every tier, on both curves):
  * 1. The tier lags the frontier: the Endless Dungeon pays P(k), the frontier k + 1 pays P(k + 1). Only a clear raises k.
@@ -29,8 +29,8 @@ import type { EndlessBank } from './contract';
 export interface EndlessCurve { id: string; /** The raid-1 pay of dungeon n (gold). */ raidOnePay(n: number): number }
 /** Today's curve (the shipped economy): `raidPot(n, 1)`. */
 export const TODAY_CURVE: EndlessCurve = { id: 'today', raidOnePay: n => raidPot(Math.max(1, n), 1, false) };
-/** Doc 70's magnitude ladder: D1 150; ×100 into D2–D3; ×1,000 into D4–D13; ×100 into D14–D26; ×10 into D27–D52; ×1.42 after. */
-const ladderStep = (n: number) => (n <= 3 ? 100 : n <= 13 ? 1_000 : n <= 26 ? 100 : n <= 52 ? 10 : 1.42);
+/** The lead's v2 curve (ledger 20261226-claude-econ-curve-002): D1 150; ×100 into D2–D3; ×1,000 into D4–D13; ×10 after. */
+const ladderStep = (n: number) => (n <= 3 ? 100 : n <= 13 ? 1_000 : 10);
 const doc70 = (() => { const p = [0, 150]; for (let n = 2; n <= 400; n++) p.push(finiteCap(p[n - 1]! * ladderStep(n))); return p; })();
 export const DOC70_PLACEHOLDER: EndlessCurve = { id: 'doc70-placeholder', raidOnePay: n => doc70[Math.min(400, Math.max(1, Math.floor(n)))]! };
 let curve: EndlessCurve = TODAY_CURVE;

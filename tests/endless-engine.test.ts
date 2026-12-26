@@ -8,7 +8,8 @@ import { decodeSave } from '../src/v04/engine/save';
 import { checkLayout } from '../src/v04/engine/board';
 import { postOf, station, stationedIn } from '../src/v04/engine/dungeon';
 import { permitAllowance, permitsLeft, validateLayout } from '../src/v04/engine/franchise';
-import { resetFeatures, setFeature } from '../src/v04/engine/features';
+import { setFeature } from '../src/v04/engine/features';
+const resetFeatures = () => setFeature('endless', null);
 import { deepestCleared } from '../src/v04/engine/projects';
 import {
   BOARDS, ENDLESS, LAYOUTS, catalogueLayout, boardsEarned, chooseBoard, choosePreview, earnedBoards, endlessCrew, endlessDungeon, endlessHolds, endlessOpen,
