@@ -1,8 +1,8 @@
 /**
  * Tommy's preview build (doc 78 §6): `VITE_PREVIEW=1` builds are published at /preview/ with every v1.0 feature on.
  * localStorage is shared by every page on the origin, so the preview keeps its own copy of every game key: this shim
- * prefixes `dungeon-architect…` keys with `preview:` and filters cross-tab storage events the same way. The real game's
- * save is never read or written by a preview page. Imported first by main.tsx; a no-op in every other build.
+ * prefixes `dungeon-architect…` keys with `preview:` and filters cross-tab storage events the same way. On the first open
+ * it copies the real game's keys in once (so Tommy keeps his company); after that the real save is never read or written. Imported first by main.tsx; a no-op in every other build.
  */
 export const PREVIEW = import.meta.env.VITE_PREVIEW === '1';
 const PREFIX = 'preview:';
@@ -13,6 +13,12 @@ if (PREVIEW && typeof window !== 'undefined') {
     const store = window.localStorage;
     const proto = Object.getPrototypeOf(store) as Storage;
     const get = proto.getItem, set = proto.setItem, del = proto.removeItem;
+    // First open of the preview: copy the real game's keys in, so Tommy plays the new features on his own company (and
+    // test harnesses that seed the plain key still load). A copy only: the preview never writes the real keys.
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k && ours(k) && get.call(store, PREFIX + k) === null) { const v = get.call(store, k); if (v !== null) set.call(store, PREFIX + k, v); }
+    }
     proto.getItem = function (this: Storage, k: string) { return get.call(this, ours(k) ? PREFIX + k : k); };
     proto.setItem = function (this: Storage, k: string, v: string) { set.call(this, ours(k) ? PREFIX + k : k, v); };
     proto.removeItem = function (this: Storage, k: string) { del.call(this, ours(k) ? PREFIX + k : k); };
