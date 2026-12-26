@@ -7710,3 +7710,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-021 — I2 wiring: merge claude/v1-build e6eaee6
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` @ `e6eaee6` (v0.32 rooms incl. S2 RaidView, Town repaint). Only the ledger conflicted (union, 0 duplicate ids). RaidView is S2's with E3's `stickerDecor` passed into `tileDecor` and `<RaidOverlaySlot>`; `ui/preview/*` is identical to v1-build's; all five `previewEntry.tsx` files present (store, bestiary, endless, liveEvents, liveEvents/season). Gates: tsc 0; vitest 3253 passed / 2 failed / 180 skipped (the 2 known v1-build art failures, art-int-scenes and ca1-art-wiring). [Work log](worklogs/claude/20261226-claude-v1-i2-021.md).
+
+<!-- change: 20261226-claude-v1-e4-016 -->
+### 20261226-claude-v1-e4-016 — Bestiary music: E7's bestiary route, page_complete and secret stingers
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- Merged `claude/v1-features` 01d02290 (I2's choice (b)), which carries E7's music API; no ledger marker lost or doubled.
+- The room calls `useMusicRoute('bestiary')` (the library-after-hours theme, faded out on unmount). `useCue(…, 'page_complete', { musicOnly: true })` plays once per ceremony, and `cue('secret', { musicOnly: true })` plays when a fresh layer-4 entry opens. Both are music-only, because E4b's file and ceremony already play their own sounds.
+- Reduced motion: the room has no animation or transition of its own (the motion is E4b's, and it respects reduced motion). No change needed.
+- Evidence: tsc 0. `npx vitest run`: 231 files passed, 2 failed, 34 skipped; 3253 tests passed, 180 skipped. The 2 failures (art-int-scenes, ca1-art-wiring) also fail on `claude/v1-build` 82425188 and later and are reported to the lead. The hub e2e (scratch spec, not committed): 3 of 4 pass; the 4th is an axe contrast issue in E4b's file, reported to E4b.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-016.md).
