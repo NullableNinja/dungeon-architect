@@ -41,11 +41,14 @@ export function RateCard({ company }: { company: CompanyState }) {
   const flat = hireCostFor(company, 'goblin_grunt', 'common', Math.max(owned, fd) + 1); // the back-office price, once past the frontier
   const back = owned >= fd;
   const tier = whyCapped(company, 'tavernTier');
-  return <section className="bk-rate" data-rate-card>
+  return <section className="bk-rate tv-rate" data-rate-card>
     <p className="bk-rate-head"><b><UiIcon name="gold" />{abbreviate(price)}</b> <span>{back ? 'a hire, flat: the back-office rate' : 'the next frontier hire'}</span></p>
+    {/* v1.0 S3 (Lane 2 L5): the price is a price; the reason is one tap away */}
+    <details className="tv-why"><summary>Why this price?</summary>
     <p className="bk-note" data-rate-line>{back
       ? `You have ${owned} monsters and Dungeon ${n}, your frontier, has ${fd} desks, so every hire past them is back-office: the price stops climbing with head count (rarer recruits cost ×2, ×4 and up).`
       : `Your first ${fd} monsters crew the frontier (Dungeon ${n}): each of those hires costs 7% more than the last. Past ${fd}, every hire is back-office at a flat ${abbreviate(flat)} gold.`}</p>
+    </details>
     {tier && <p className="bk-note" data-cap-line>{tier}</p>}{/* E8: "Rare hires join the Tavern at Dungeon 5" */}
   </section>;
 }
@@ -114,15 +117,9 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   const costs = company.tavern.candidates.map((type, i) => hireCostFor(company, type, rarities[i]));
   const freeCount = costs.filter(cost => cost === 0).length;
   const nextFrom = freeLeft > 0 && freeCount > freeLeft ? hireCostFor(company, 'goblin_grunt', 'common', company.monsters.length + freeLeft) : null; // the common rate: rarer recruits cost more
-  return <div className="v4-screen v4-tavern">
+  return <div className="v4-screen v4-tavern tv-room">
     <SceneBanner id="bg_tavern" />
-    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter#" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
-    {ECON.liteR6 && <RateCard company={company} />}
-    {ECON.liteR6 && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
-    <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
-      <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every real raid (a Leave before any fight doesn’t count)</small>
-      {/* v0.8 recruiting D2; v0.9.2 R-036 (JUN-14): the box waits for the first voucher */}{vouchers > 0 && <p className="v8-vouchers has" data-vouchers={vouchers}><b>Exit Interview vouchers: {vouchers}/{EXIT_INTERVIEW.cap}</b>
-        <span>Each one makes a hire free. The recruit still counts toward head count.</span></p>}</div>
+    <h3 className="tv-head">Tonight’s candidates <small>new faces after every raid</small></h3>
     <div className="v4-candidates">
       {company.tavern.candidates.map((type, i) => {
         const text = monsterText(type), spec = MONSTERS[type];
@@ -130,11 +127,11 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
         const cost = hireCostFor(company, type, rarity);
         const resting = hired?.slot === i, done = resting && hired.who === whoAt(i); // QA 61 #3
         const quirk = CONTENT.adventurers.personalities.find(p => p.id === who.personality);
-        return <article key={`${type}-${i}`} data-candidate={type} data-rarity={rarity} className={`v4-candidate ${rarityFrameClass({ type, rarity })}`}>
+        return <article key={`${type}-${i}`} data-candidate={type} data-rarity={rarity} className={`v4-candidate tv-card ${rarityFrameClass({ type, rarity })}`}>
           <span className="v5-portrait big"><MonsterSprite look={who.look} type={type} pose="action" /></span>
           <div className="v4-candidate-copy">
-            <strong>{who.name} <small className="v5-type-tag">the {text.name}</small> <RarityBadge rarity={rarity} /></strong><small>{ROLE_NAMES[spec.role]} · {spec.attack === 'magic' ? 'magic' : 'physical'}{quirk ? ` · ${quirk.name}: ${quirk.description}` : ''}</small>
-            <p><b>{text.specialName}:</b> {specialFlavorFor(company, type)}</p>
+            <strong className="tv-name">{who.name}</strong><small className="tv-type">{text.name}</small><small className="tv-role">{ROLE_NAMES[spec.role]}<span className="ds-sr"> · {spec.attack === 'magic' ? 'magic' : 'physical'}{quirk ? ` · ${quirk.name}: ${quirk.description}` : ''}</span></small><RarityBadge rarity={rarity} />
+            <p className="ds-sr"><b>{text.specialName}:</b> {specialFlavorFor(company, type)}</p>
             <q>{text.hireLines[(company.tavern.refresh + company.tavern.candidates.slice(0, i).filter(t => t === type).length) % Math.max(1, text.hireLines.length)]}</q>{/* v1.0 UX pass 2 (#13): same-type candidates never share a line on one screen */}
           </div>
           <button type="button" className="v4-buy" disabled={company.gold < cost || resting} onClick={() => take(i, false)}>{done ? 'Hired ✓' : <>Hire · {cost === 0 ? 'Free' : <><UiIcon name="gold" /> {abbreviate(cost)}</>}{cost === 0 && nextFrom !== null && <small className="v92-after-free">{freeLeft === 1 ? 'Your last free hire' : `${freeLeft} free hires left`} · next from <UiIcon name="gold" /> {abbreviate(nextFrom)}</small>}</>}</button>
@@ -142,6 +139,14 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
         </article>;
       })}
     </div>
+    {/* v0.8 recruiting D2; v0.9.2 R-036 (JUN-14): the box waits for the first voucher */}{vouchers > 0 && <p className="v8-vouchers has" data-vouchers={vouchers}><b>Exit Interview vouchers: {vouchers}/{EXIT_INTERVIEW.cap}</b>
+        <span>Each one makes a hire free. The recruit still counts toward head count.</span></p>}
+    {ECON.liteR6 && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
+    {ECON.liteR6 && <RateCard company={company} />}
+    <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
+      <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every real raid (a Leave before any fight doesn’t count)</small>
+      </div>
+    <StaffCameo roles={['hr recruiter', 'recruiter']} staffKey="recruiter#" fallbackLine="Every hire reports to the first open post. I do the paperwork." className="compact" />
     {welcome && <WelcomeAboard company={company} welcome={welcome} onDone={() => setWelcome(null)} />}
     {batch && <HireReveal company={company} hired={batch} onClose={() => setBatch(null)} />}
     {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}{/* v0.8 rollout; v0.9.2 R-051 */}
