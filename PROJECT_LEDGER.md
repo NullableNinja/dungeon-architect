@@ -6159,3 +6159,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit`: 0 errors. Save round trip is asserted in tests/live-events-engine.test.ts (next commit).
 - The lead may rename or move the switch; E3 only calls `featureOn('liveEvents')`.
 - [Work log](worklogs/claude/20261226-claude-e3-004.md).
+
+<!-- change: 20261226-claude-e3-005 -->
+### 20261226-claude-e3-005 — E3: live events engine (calendar, hooks, track, prizes, Today's Job, tick)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review (engine).
+- `engine/liveEvents/`: calendar (week 0 = Mon 2026-12-28 local, `weekPlan` as the reference), reward unit R (a swappable placeholder on today's `raidPot` × gold find until E1's `progression.ts`), hooks (stickers on `ev:<instance>:stickers:<raid>`, Jackpot, hot faces, Multiplier ×2/×5, Auto Smart, Pending Tray, streak), track (claim, claim all, envelopes), prizes (tier drawn first), Today's Job, the finale, Fire Drill + Rain Check, and `liveEventsTick`.
+- The tick reads the raid after each action and never writes it, so raids play identically with the switch on or off.
+- Event Red Tape lives in the slice's own tray (+20 a day, holds 60) and pays only for the Multiplier; the ±1 nudge keeps the live raid tokens. E9 (currency merge) can fold the tray into the merged Red Tape later.
+- `npx vitest run tests/live-events-engine.test.ts`: 25 passed. It asserts the numbers against `tools/sim/proposals/live-events/liveEvents.ts` (HOOKS, TRACK, PRIZES, `weekPlan` for weeks −3…119), replay identity on 3 seeds with the switch on, switch-off identity, the clock guard, the tray, the job, the finale and the save slice.
+- `npx tsc --noEmit`: 0.
+- "Leftover BP becomes Overtime Envelopes" is read as: envelopes reached after step 30 are paid at the finale.
+- [Work log](worklogs/claude/20261226-claude-e3-005.md).
