@@ -5447,3 +5447,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-endless-005 — Doc 71: live-event hooks (stickers in Overtime only; no Auditor; nothing in PvP)
 - Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
 - Doc 72's event stickers may appear on Overtime floors and pay Brownie Points at doc 72's rates. They never appear in Field Trips or PvP defense. The Auditor guest is declined. Overtime's climb is already in doc 71. [Work log](worklogs/claude/20261226-claude-endless-005.md).
+
+<!-- change: 20261226-claude-endless-006 -->
+### 20261226-claude-endless-006 — Doc 71: Lane 5's Takeover and Nemesis audit findings carried into the raider and Nemesis floors
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED**.
+- Raider floor: the best updates live, crates open on screen, and no second board is mounted. The 150%/200%-milestone alternative is noted for Tommy. Nemesis floor: a one-line reason they returned, and a plain record. Source: `claude/redesign-v2-lane5` @ 467b9a4. [Work log](worklogs/claude/20261226-claude-endless-006.md).

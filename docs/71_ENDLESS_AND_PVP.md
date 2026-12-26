@@ -101,11 +101,16 @@ What this shows:
    - Survivors then meet the mini, mid and final boss rooms in order.
    - The floor is **held** when the whole party is down.
 3. **Between floors** the crew keeps its HP, so stamina carries over exactly as in Overtime. The floor's pay goes into the **bank**, and the next party is **8% stronger** (Overtime's `floorStepPct`).
-4. **Every 25th floor is the Nemesis** (doc 50, moved here by the merge map). This is the named party that remembers what beat it last time and brings a counter to it: steel-toed boots against your best trap, riot shields against your strongest stance. A custom dungeon is exactly what a counter should test. Beating it pays a rare crate, and the first time also pays +1 permit. On floors that are both (50, 100 and so on) the Nemesis comes.
+4. **Every 25th floor is the Nemesis** (doc 50, moved here by the merge map). This is the named party that remembers what beat it last time and brings a counter to it: steel-toed boots against your best trap, riot shields against your strongest stance. A custom dungeon is exactly what a counter should test. Beating it pays a rare crate, and the first time also pays +1 permit. On floors that are both (50, 100 and so on) the Nemesis comes. Its intro says **why** they are back in one line, e.g. "Last time your Surprise Floor Spikes stopped us. We brought steel-toed boots." Its record reads "Beaten 3 · Got away 1". Lane 5's audit found that today's wall never explains their return, and that "25 dungeons visited · 25 defeats" reads like a bug.
 5. **Every other 10th floor is a corporate raider floor.** This is Hostile Takeover's raider: one huge HP pool, walking your board once. It cannot be "lost". Every 25% of his HP you knock off opens a crate (Takeover's milestones). After him the run goes on.
    - **His HP is scaled so a lap is a real race. This folds in Lane 5's [Tommy] proposal.** Lane 5's 20 h audit found today's raider (489.7K HP, D13) beaten to 100% in lap 1 after about 8 rolls, so his "3 laps" were never used. Here he walks **one** lap with the HP his three laps were meant to cover: 3 × today's HP (1 × the dungeon's champion party), × the floor's `floorMult`.
    - So a 20 h crew should knock off roughly a third to a half of him on floor 10, and less on each later raider floor. Reaching 100% becomes a goal, not a given.
    - This is a draft number for the balance runner. The guard: a full-power crew at its own best floor reaches 100% on fewer than 1 in 4 raider floors.
+   - **Lane 5's Takeover audit** (`claude/redesign-v2-lane5` @ 467b9a4, `_audit/special-projects/`):
+     - The damage share and best update live; today the HUD still shows "Best 0%" at 100%.
+     - Each milestone crate opens on screen, not unseen.
+     - The raider floor draws on the same board scene, so no second board is mounted (today that costs 165 ms and 1,419 DOM nodes).
+     - Lane 5's alternative, adding 150% and 200% milestones instead of scaling his HP, is noted for Tommy. The scaled HP is the recommendation, because it needs no new crates.
 6. **The run ends** when:
    - you **Clock out**, which pays the bank;
    - the crew **can't hold a floor**, which also pays the bank (nothing lost; Priya's rules); or
