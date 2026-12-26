@@ -9981,6 +9981,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - seller 63.5%.
 - The econ sim takes `ECON2_FEATURES`.
 - Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
+<!-- change: 20261226-claude-v1-i1-023 -->
+### 20261226-claude-v1-i1-023 — I1: v1-build 3f00730d (S5 rank goal and soft-wall lines), S7 walkthrough street move, S2 Heart plate, S6 strengthNote in the hub
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (3f00730d), S7 (6e0a7b9), S2 (274411bf, plate-label positioning only) and S6 (d2b72cb). v1-build's s2-018 ledger block carries two stray i1-017 lines; v1-ui has the correct one.
+- Gates on 70234f74: tsc 0; vitest 3,555 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (inherited bestiary.e2e:36); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-023.md).
 
 <!-- change: 20261226-claude-v1-i2-042 -->
 ### 20261226-claude-v1-i2-042 — I2 wiring: merge v1-build 8a64f0a and E8 rank goal fix
@@ -10159,3 +10164,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (ef1c1323) and S5 (d1328cdb). S6 1edd052 is held for the Risky ruling. Restored `20261226-claude-v1-s5-029`, which v1-build carried with -028's lines.
 - Gates on 5f55a171: tsc 0; vitest 3,694 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-026.md).
+<!-- change: 20261226-claude-v1-e1-021 -->
+### 20261226-claude-v1-e1-021 — E1b: late hero step back to ×1.53 (never-seller wall over its floor with currencyMerge on)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1` on `claude/v1-build` 89628577. Behind the switch.
+- Both switches on, 8 seeds:
+  - smoke roaming 89.9%, dedicated 83.0%;
+  - wall 48.8% / 49.8%;
+  - seller 63.5%.
+- The econ sim takes `ECON2_FEATURES`.
+- Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
+
+<!-- change: 20261226-claude-v1-i2-044 -->
+### 20261226-claude-v1-i2-044 — I2 wiring: merge E1b hero step x1.53
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E1b `c27bf9b` (lead ruling #4: late hero step back to ×1.53 behind the switch; never-seller wall 48.8% / 49.8% over its 45% floor with both switches on). Gates: tsc 0; vitest 270 files / 3686 passed / 225 skipped / 7 todo / 0 failed (a first run under e2e load timed out help-hub and v092-saves-safety; both pass alone 67/67 and in the clean rerun); LONG_GUARDS 69 passed. Phone e2e at 7b3097f (= v1-build 63ad545): 83/84 normal and 82 + 1 skip / 84 preview; the one failure in each is Q3's new perf-budget.e2e.mjs (no main-thread task over 200 ms at 4× CPU), which still fails run alone (20h raid) in this container: reported to the lead and Q3 as likely environment-bound. [Work log](worklogs/claude/20261226-claude-v1-i2-044.md).
