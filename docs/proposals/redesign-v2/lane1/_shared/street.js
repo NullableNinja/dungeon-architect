@@ -11,6 +11,11 @@
 (function () {
   const ART = window.L1TOWNART;
   const g = p => '../../../../../src/v04/art/v05/town/' + p;
+  // un-baked masters (no white die-cut edge): art-source/town-library/<id>/<stem>.png, same 2x canvas as the runtime files
+  const m = (id, stem) => `../../../../../art-source/town-library/${id}/${stem}.png`;
+  let NOEDGE = false;
+  const base = id => (NOEDGE ? m(id, id + '-base') : g(id + '-base.webp'));
+  const prop = (id, stem) => (NOEDGE ? m(id, stem) : g(stem + '.webp'));
   // place key (L1TOWN) → art id
   const AID = { dungeons: 'elevator', tavern: 'tavern', head: 'headoffice', memo: 'noticeboard', hr: 'mergers', forge: 'forge', treasury: 'treasury', temps: 'tempagency', health: 'clinic', boardroom: 'boardroom', careers: 'training', buyout: 'shareholders', branches: 'branches' };
   // the street, left to right (the live street's districts: Main Street, Industrial Park, Uptown)
@@ -33,12 +38,13 @@
     const plate = open ? `<span class="st-plate${isNext ? ' is-next' : ''}" style="top:${Math.round(plateY * 100)}%"><b>${esc(name)}</b><small>${esc(o ? o[1] : '')}</small></span>` : '';
     return `<button type="button" class="st-b${open ? '' : ' is-lot'}${isNext ? ' is-next' : ''} ds-press" data-key="${key}" ${href ? `data-goto-room="${href}"` : open ? `data-toast="${esc(name)}: another lane’s room"` : 'tabindex="-1" aria-hidden="true"'} ${open ? `aria-label="${esc(name)}: ${esc(o ? o[1] : '')}${isNext ? '. Next step' : ''}"` : ''} style="width:${w}px;height:${h}px">` +
       (isNext ? '<span class="st-beam" aria-hidden="true"></span>' : '') +
-      `<img class="st-face" src="${g(id + '-base.webp')}" alt="">${lit}${smoke}${plate}</button>`;
+      `<img class="st-face" src="${base(id)}" alt="">${lit}${smoke}${plate}</button>`;
   }
 
   const L1STREET = {
     ORDER,
     html(K, state, d, v) {
+      NOEDGE = !!v.noedge;
       const openKeys = new Set(d.open.map(o => o[0]));
       const intro = /^(fresh|intro)/.test(state);
       // the "next" place: the Next card's destination when it is a place on the street
@@ -48,9 +54,9 @@
       let x = 0; const items = [];
       for (const k of keys) {
         const open = k !== '__lot' && openKeys.has(k);
-        if (DISTRICT[k] && v.signposts) items.push(`<span class="st-post" aria-hidden="true"><img src="${g('signpost-' + ({ 'Main Street': 'a', 'Industrial Park': 'b', 'Uptown': 'c' })[DISTRICT[k]] + '-base.webp')}" alt=""><i>${DISTRICT[k]}</i></span>`);
+        if (DISTRICT[k] && v.signposts) items.push(`<span class="st-post" aria-hidden="true"><img src="${prop('signpost', 'signpost-' + ({ 'Main Street': 'a', 'Industrial Park': 'b', 'Uptown': 'c' })[DISTRICT[k]] + '-base')}" alt=""><i>${DISTRICT[k]}</i></span>`);
         items.push(facade(k === '__lot' ? 'forge' : k, open, d, state, v, k === nextKey));
-        items.push(`<span class="st-lamp" aria-hidden="true"><img src="${g('lamp-base.webp')}" alt=""><i class="st-glow"></i></span>`);
+        items.push(`<span class="st-lamp" aria-hidden="true"><img src="${prop('lamp', 'lamp-base')}" alt=""><i class="st-glow"></i></span>`);
       }
       const embers = v.embers ? `<div class="st-embers" aria-hidden="true">${Array.from({ length: v.embers }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${6 + (i % 5)}s"></i>`).join('')}</div>` : '';
       return `<div class="st-scene st-${v.id}" data-variant="${v.id}">` +
