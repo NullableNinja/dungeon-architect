@@ -11,6 +11,10 @@ import { PRIZES, frontierWinGold, playMiniGame, type PrizeTier } from '../../eng
 import type { Act } from '../act';
 import { play } from '../sound';
 import { TicketIcon } from './icons';
+import { FootBar, KitButton } from '../kit';
+import { eventArt, shredderBinArt } from './art';
+import { eventCue, eventSfx, useEventRoute, warmEventSfx } from './sound';
+const memoArt = eventArt('shredder-memo');
 
 export const BINS: readonly PrizeTier[] = ['jackpot', 'large', 'medium', 'small', 'small', 'small', 'medium', 'large', 'jackpot'];
 const ROWS = 8;
@@ -33,7 +37,8 @@ export function Shredder({ company, act }: { company: CompanyState; act: Act }) 
   const [drops, setDrops] = useState<Drop[]>([]);
   const [result, setResult] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(t => window.clearTimeout(t)), []);
+  useEventRoute('events.minigame'); // E7: the mini-game's music
+  useEffect(() => { warmEventSfx(['peg_tick', 'shredder_whirr']); return () => timers.current.forEach(t => window.clearTimeout(t)); }, []);
   const R = frontierWinGold(company);
   const run = (n: number) => {
     const count = Math.min(n, ev.tickets);
@@ -50,17 +55,19 @@ export function Shredder({ company, act }: { company: CompanyState; act: Act }) 
     setDrops(made); setResult(null);
     const best = made.some(d => d.tier === 'jackpot') ? 'jackpot' : null;
     const summary = Object.entries(tally).map(([t, k]) => `${k} × ${TIER_TEXT[t as PrizeTier]}`).join(', ') + ` · +${abbreviate(made.reduce((a, d) => a + d.gold, 0))} gold`;
-    if (reduced()) { setResult(summary); if (best) play('jackpot'); return; }
-    for (let row = 1; row <= ROWS; row += 1) timers.current.push(window.setTimeout(() => setDrops(ds => ds.map(d => ({ ...d, row }))), row * 140));
-    timers.current.push(window.setTimeout(() => { setResult(summary); play(best ? 'jackpot' : 'star_pop'); }, ROWS * 140 + 200));
+    if (reduced()) { setResult(summary); if (best) eventCue('jackpot', { fallback: 'jackpot' }); return; }
+    eventSfx('shredder_whirr');
+    const lead = made[0]!; // the first memo's bounces tick (the repeat gap keeps ×5 from piling up)
+    for (let row = 1; row <= ROWS; row += 1) timers.current.push(window.setTimeout(() => { setDrops(ds => ds.map(d => ({ ...d, row }))); eventSfx('peg_tick', { pitch: lead.rights[row - 1] ? 1 : -1 }); }, row * 140));
+    timers.current.push(window.setTimeout(() => { setResult(summary); if (best) eventCue('jackpot', { fallback: 'jackpot' }); else play('star_pop'); }, ROWS * 140 + 200));
   };
   return <section className="le-shredder" aria-label="The Shredder">
     <div className="le-pegs" aria-hidden="true">
       {Array.from({ length: ROWS }, (_, r) => <div key={r} className="le-peg-row" style={{ ['--n' as string]: r + 2 }}>{Array.from({ length: r + 2 }, (_, i) => <i key={i} />)}</div>)}
-      {drops.map((d, i) => { const x = d.rights.slice(0, d.row).filter(Boolean).length - d.row / 2; return <span key={d.key} className="le-memo" style={{ transform: `translate(${x * 41 + (i - (drops.length - 1) / 2) * 3}px, ${d.row * 26}px)` }} />; })}
+      {drops.map((d, i) => { const x = d.rights.slice(0, d.row).filter(Boolean).length - d.row / 2; return <span key={d.key} className="le-memo" style={{ transform: `translate(${x * 41 + (i - (drops.length - 1) / 2) * 3}px, ${d.row * 26}px)`, ...(memoArt ? { backgroundImage: `url(${memoArt})` } : {}) }} />; })}
     </div>
     <div className="le-bins">
-      {BINS.map((t, i) => <span key={i} className={`le-bin ${t} ${drops.some(d => d.row >= ROWS && d.bin === i) ? 'hit' : ''}`}>{TIER_TEXT[t][0]}</span>)}
+      {BINS.map((t, i) => { const art = shredderBinArt(i); return <span key={i} className={`le-bin ${t} ${drops.some(d => d.row >= ROWS && d.bin === i) ? 'hit' : ''}`} style={art ? { backgroundImage: `url(${art})` } : undefined}>{TIER_TEXT[t][0]}</span>; })}
     </div>
     <p className="le-result" role="status" aria-live="polite">{result ?? '\u00a0'}</p>
     <table className="le-prizes" aria-label="Prize table">
@@ -68,10 +75,9 @@ export function Shredder({ company, act }: { company: CompanyState; act: Act }) 
       <tbody>{PRIZES.map(p => <tr key={p.id}><td>{TIER_TEXT[p.id]}</td><td>{p.w}%</td><td>{abbreviate(Math.round(p.gold * R))}</td><td>{extraText(p)}</td></tr>)}</tbody>
     </table>
     <small className="le-dim">No blanks. The tier is drawn first; the memo only shows it.</small>
-    <div className="le-foot">
-      <span className="le-pill"><TicketIcon size={16} />{ev.tickets} Raffle Ticket{ev.tickets === 1 ? '' : 's'}</span>
-      <button type="button" className="le-secondary" disabled={ev.tickets < 5} onClick={() => run(5)}>Drop ×5</button>
-      <button type="button" className="le-primary" disabled={ev.tickets < 1} onClick={() => run(1)}>Drop</button>
-    </div>
+    <FootBar count={<><TicketIcon size={16} /> {ev.tickets}</>} label={`Raffle Ticket${ev.tickets === 1 ? '' : 's'}`}>
+      <KitButton variant="secondary" reason={ev.tickets < 5 ? 'Needs 5 Raffle Tickets' : undefined} onClick={() => run(5)}>Drop ×5</KitButton>
+      <KitButton variant="primary" reason={ev.tickets < 1 ? 'No Raffle Tickets left' : undefined} onClick={() => run(1)}>Drop</KitButton>
+    </FootBar>
   </section>;
 }

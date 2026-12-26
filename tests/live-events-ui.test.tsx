@@ -10,6 +10,11 @@ import * as LE from '../src/v04/engine/liveEvents';
 import { LiveEventsHost } from '../src/v04/ui/liveEvents/LiveEventsHost';
 import { EventsScreen, registerGameScreen, registerHubTab } from '../src/v04/ui/liveEvents';
 import previewEntry from '../src/v04/ui/liveEvents/previewEntry';
+import { TodaysJobMemoEntry } from '../src/v04/ui/liveEvents/TodaysJob';
+import { EVENT_ART_E1, eventArt } from '../src/v04/ui/liveEvents/art';
+import { eventSfx, eventSfxReady, warmEventSfx } from '../src/v04/ui/liveEvents/sound';
+// @ts-ignore -- Node built-in, to read the art spec
+import { readFileSync } from 'node:fs';
 import { EventRaidStrip, armForAuto, eventRaidOn } from '../src/v04/ui/liveEvents/RaidLayer';
 import { BINS, memoPath } from '../src/v04/ui/liveEvents/Shredder';
 import { closeEvents, openEvents } from '../src/v04/ui/liveEvents/store';
@@ -37,7 +42,7 @@ describe('the Events hub', () => {
     const c0 = opened(); const c = { ...c0, liveEvents: { ...c0.liveEvents!, bp: LE.stepThreshold(3) } };
     const m = mount(c, (s, act) => <LiveEventsHost company={s} act={act} />);
     reactAct(() => openEvents('week'));
-    expect(m.host.querySelector('.le-hub h2')?.textContent).toBe('Events');
+    expect(m.host.querySelector('.le-hub .k-display')?.textContent).toBe('Events');
     expect(m.host.textContent).toContain('Shred Week');
     expect(m.host.textContent).toContain("Today's Job");
     click([...m.host.querySelectorAll('button')].find(b => b.textContent?.startsWith('Claim all')));
@@ -60,7 +65,7 @@ describe('the Events hub', () => {
     const m = mount(fresh, (s, act) => <EventsScreen company={s} act={act} onBack={() => { back += 1; }} />);
     expect(m.host.textContent).toContain('Coming Monday');
     expect(m.host.textContent).toContain('after 10 raids');
-    click([...m.host.querySelectorAll('button')].find(b => b.textContent?.includes('Back')));
+    click(m.host.querySelector('[aria-label^="Back to"]'));
     expect(back).toBe(1);
     m.unmount();
   });
@@ -75,12 +80,37 @@ describe('the Events hub', () => {
     registerGameScreen(null);
     m.unmount();
   });
+  it('Q1-023: the back button names its destination; Red Tape is named, so it never reads as tickets', () => {
+    const m = mount(opened(), (s, act) => <LiveEventsHost company={s} act={act} />);
+    reactAct(() => openEvents('week', 'Raid'));
+    expect(m.host.querySelector('[aria-label="Back to Raid"]')).not.toBeNull();
+    expect(m.host.querySelector('[aria-label="Back to Back"]')).toBeNull();
+    expect(m.host.querySelector('.le-tape')?.textContent).toMatch(/^\d+ Red Tape$/);
+    m.unmount();
+    const p = mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => {} })}</>);
+    expect(p.host.querySelector('[aria-label="Back to Preview"]')).not.toBeNull();
+    p.unmount();
+  });
+  it('Q1-021: while the walkthrough runs, every event surface hides and the tick pauses', () => {
+    LE.registerHiddenCheck(() => true);
+    try {
+      const c = opened();
+      expect(eventRaidOn(c)).toBe(false);
+      expect(LE.eventsSummary(c).open).toBe(false);
+      expect(LE.todaysJobLine(c)).toBeNull();
+      const m = mount(c, (s, act) => <><LiveEventsHost company={s} act={act} launcher /><EventRaidStrip company={s} act={act} /></>);
+      expect(m.host.innerHTML).toBe('');
+      m.unmount();
+      const fresh = { ...newCompany('e3-intro', 0), counters: { ...newCompany('e3-intro', 0).counters, raids: 10 } };
+      expect(LE.liveEventsTick(fresh, fresh, { day, hour: 10 }, 0)).toBe(fresh); // no slice opens mid-walkthrough
+    } finally { LE.resetPlugins(); }
+  });
   it('the preview hub entry opens the Events screen and closes with onClose', () => {
     expect([previewEntry.id, previewEntry.label]).toEqual(['liveEvents', 'Live events']);
     let closed = 0;
     const m = mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => { closed += 1; } })}</>);
     expect(m.host.textContent).toContain('Shred Week');
-    click([...m.host.querySelectorAll('button')].find(b => b.textContent?.includes('Back')));
+    click(m.host.querySelector('[aria-label^="Back to"]'));
     expect(closed).toBe(1);
     m.unmount();
   });
@@ -90,6 +120,45 @@ describe('the Events hub', () => {
     reactAct(() => openEvents('week'));
     expect(m.host.innerHTML).toBe('');
     m.unmount();
+  });
+});
+
+describe("Today's Job in the Memo, and the Town line", () => {
+  it('shows the job, claims it when done, and renders nothing with the switch off', () => {
+    const c0 = opened(); const j = c0.liveEvents!.jobs[0]!;
+    expect(LE.todaysJobLine(c0)).toMatchObject({ target: j.target, done: false });
+    expect(LE.eventsSummary(c0)).toMatchObject({ open: true, name: 'Shred Week', status: 'Shred Week · step 0 of 30', ready: 0 });
+    const done = { ...c0, stats: { ...c0.stats, upgrades: 999 }, liveEvents: { ...c0.liveEvents!, counts: { stickers: 99, jackpots: 0, repels: 99, multipliers: 99, games: 99, rolls: 0 } } };
+    expect(LE.eventsSummary(done).ready).toBe(1);
+    const m = mount(done, (s, act) => <TodaysJobMemoEntry company={s} act={act} />);
+    expect(m.host.textContent).toContain("Today's Job");
+    click([...m.host.querySelectorAll('button')].find(b => b.textContent === 'Claim'));
+    expect(m.get().liveEvents!.bp - done.liveEvents!.bp).toBe(400);
+    expect(m.host.innerHTML).toBe(''); // the job is filed
+    m.unmount();
+    setFeature('liveEvents', false);
+    expect(LE.todaysJobLine(c0)).toBeNull();
+    expect(LE.eventsSummary(c0).open).toBe(false);
+  });
+});
+
+describe('the art intake (queue item 33)', () => {
+  it('the E1 ids match art-source/events-library/spec.json; a missing file falls back to the stand-in SVG', () => {
+    const spec = JSON.parse(readFileSync('art-source/events-library/spec.json', 'utf8')) as { runtime: string; batches: { E1: { id: string }[] } };
+    expect(spec.runtime).toBe('src/v04/art/v05/events');
+    expect([...EVENT_ART_E1]).toEqual(spec.batches.E1.map(a => a.id));
+    for (const id of EVENT_ART_E1) if (!eventArt(id)) {
+      const m = mount(opened(), s => <LiveEventsHost company={s} act={() => {}} launcher />);
+      expect(m.host.querySelector('.le-launcher svg')).not.toBeNull(); // the stand-in
+      m.unmount(); break;
+    }
+  });
+});
+
+describe("E7's sound pack 3", () => {
+  it('stays silent and never throws while the pack is not on this branch', () => {
+    expect(typeof eventSfxReady()).toBe('boolean');
+    expect(() => { eventSfx('peg_tick', { pitch: 1 }); eventSfx('tray_slip'); warmEventSfx(['peg_tick']); }).not.toThrow();
   });
 });
 

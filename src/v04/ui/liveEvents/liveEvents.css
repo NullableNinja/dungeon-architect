@@ -150,3 +150,23 @@
 .le-prizes th, .le-prizes td { padding: 5px 6px; text-align: left; border-bottom: 1px solid var(--le-c25); }
 .le-prizes th { background: var(--le-c15); font-size: var(--t-caption); }
 .le-floatwrap { position: absolute; left: 50%; top: -4px; width: 0; height: 0; pointer-events: none; z-index: 3; }
+/* K1 kit pieces inside the hub (TitleBar, PaperTabs, FootBar) */
+.le-hub-head > .k-titlebar { flex: 1; min-width: 0; }
+.le-hub > .k-tabs { padding: 0 12px; }
+.le-hub > .k-footbar { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+.le-shredder > .k-footbar { position: sticky; bottom: -16px; margin: 0 -12px -16px; }
+.le-step .k-btn, .le-card .k-btn { min-height: 40px; }
+.le-hub-head > .k-titlebar { background: transparent; border: 0; box-shadow: none; }
+.le-memo-open { all: unset; cursor: pointer; flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+.le-memo-open:focus-visible { outline: 3px solid var(--le-c14); border-radius: 6px; }
+.le-banner { width: 96px; height: auto; flex: none; border-radius: 8px; }
+.le-bin, .le-memo { background-size: cover; background-position: center; }
+/* The compact strip (2 rows) keeps the board's height (Q1/I2 axe target-size on the preview build) */
+.le-strip { padding: 5px 7px; margin: 4px 8px 3px; }
+.le-strip-head { gap: 6px; }
+.le-strip-name { min-height: 36px; }
+.le-strip-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.le-strip-row .le-faces { flex: 1; margin: 0; gap: 3px; }
+.le-strip .le-mult { min-height: 36px; padding: 0 8px; gap: 4px; }
+.le-strip .le-mult > span { font-size: var(--t-caption); }
+.le-tape small { font-weight: 700; font-size: var(--t-caption); }

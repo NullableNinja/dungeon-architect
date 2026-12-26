@@ -527,7 +527,7 @@ export function V04App() {
         ? <div className="v4-banner" role="alert">Your saved company comes from a newer version of the game. It has not been changed. Update this one to load it (Settings shows when a new version is ready). Playing here won’t save until you update, restore a backup or start a new company in Settings.</div>
         : <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>)}
       {saveFailed /* v0.9.2 R-004 */}
-      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} />}
+      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} act={act} />}
       {room === 'dungeons' && dungeons}
       {room === 'hq' && <HqDesk company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
         onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }} onAtoZ={() => setShellSheet('everything')}

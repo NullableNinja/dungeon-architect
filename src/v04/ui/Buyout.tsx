@@ -27,7 +27,7 @@ function Certificate({ shares }: { shares: number }) {
   const art = companyArtUrl('certificate');
   const title = buyoutCeremony().certificateTitle, line = buyoutLine('signed', String(shares), shares);
   if (!art) return line ? <p className="v61-note">{line}</p> : null;
-  return <div className="v8-certificate" role="img" aria-label={`${title}: ${shares} shares`}>
+  return <div className="v8-certificate" role="img" aria-label={`${title}: ${shares} partners`}>
     <img src={art} alt="" aria-hidden="true" draggable={false} /><b>{title}</b>{line && <small>{line}</small>}
   </div>;
 }
@@ -47,12 +47,12 @@ export function SilentPartners({ company, act, onNotice, onDone }: { company: Co
   return <section className="em-room" aria-label="Silent Partners" data-partners>
     <div className="em-held" data-held={v.held}>
       <span><b>{v.held}</b></span>
-      <span><strong>{v.held === 1 ? 'share held' : 'shares held'}</strong><small>{v.held ? `${pct(v.multNow)} gold, XP, bones and monster stats, for good` : 'None yet: a sale issues your first shares'}</small></span>
+      <span><strong>{v.held === 1 ? 'partner held' : 'partners held'}</strong><small>{v.held ? `${pct(v.multNow)} gold, XP and monster stats, for good` : 'None yet: a sale brings your first partners'}</small></span>
     </div>
     <div className="em-offer">
       <small className="v6-label">Offer on the table</small>
-      <span className="em-big" data-offer={v.offer}>+{v.offer} <small style={{ fontSize: 16 }}>shares</small></span>
-      <span>{v.offer > 0 ? <>Sell now: {v.held + v.offer} shares · <b>{pct(v.multAfter)}</b> on everything ({v.gainPct >= 0 ? '+' : ''}{v.gainPct}% over today)</> : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}</span>
+      <span className="em-big" data-offer={v.offer}>+{v.offer} <small style={{ fontSize: 16 }}>partners</small></span>
+      <span>{v.offer > 0 ? <>Sell now: {v.held + v.offer} partners · <b>{pct(v.multAfter)}</b> on everything ({v.gainPct >= 0 ? '+' : ''}{v.gainPct}% over today)</> : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}</span>
     </div>
     <p className="em-advice" data-tone={v.advice.tone}><b>{v.advice.tone === 'sell' ? 'Good time' : v.advice.tone === 'wait' ? 'Worth waiting' : 'Not yet'}</b><span>{v.advice.text}</span></p>
     {v.offer > 0 && <div className="em-cards" role="group" aria-label="Forecasts">{v.forecasts.map((f, i) => <span key={f.label} className="em-card" data-now={i === 0 ? 'true' : undefined}>
@@ -65,20 +65,21 @@ export function SilentPartners({ company, act, onNotice, onDone }: { company: Co
     {v.back && <p className="em-note" data-next-run>Your next run reaches D{v.back.best} in about {v.back.hours} h: every dungeon you have cleared re-clears in one raid.</p>}
     {investor.pitch && <blockquote className="em-note">“{investor.pitch}” <small>— {investor.name}, {investor.title}, {investor.firm}</small></blockquote>}
     {block && <p className="v61-note">{block}</p>}
-    {!block && !confirm && <button type="button" className="em-primary" onClick={() => setConfirm(true)}>Sell the company<small>+{v.offer} shares · {pct(v.multAfter)} on everything</small></button>}
+    {!block && !confirm && <button type="button" className="em-primary" onClick={() => setConfirm(true)}>Sell the company<small>+{v.offer} partners · {pct(v.multAfter)} on everything</small></button>}
     {!block && confirm && <div className="g6-clear-confirm" role="alertdialog" aria-label="Sign the term sheet">
       <Boardroom lead={lead} signing />
       <Stamp text="Offer" tone="certified" />
       <Certificate shares={v.offer} />
       {investor.signLine && <p><i>“{investor.signLine}”</i></p>}
-      <p>Final answer? Gold ({abbreviate(company.gold)}), rank, training, dungeons and monster levels start over now; the shares are yours for good.</p>
-      <button type="button" className="g6-btn danger" onClick={() => { act(c => investorBuyout(c, Date.now()), 'rankup'); onNotice(`Company sold. ${v.offer} shares issued: ${pct(v.multAfter)} on everything.`); onDone(); }}>Yes, sell the company</button>
+      <p>Final answer? Gold ({abbreviate(company.gold)}), rank, training, dungeons and monster levels start over now; the partners stay for good.</p>
+      <button type="button" className="g6-btn danger" onClick={() => { act(c => investorBuyout(c, Date.now()), 'rankup'); onNotice(`Company sold. ${v.offer} partners joined: ${pct(v.multAfter)} on everything.`); onDone(); }}>Yes, sell the company</button>
       <button type="button" className="g6-btn" onClick={() => setConfirm(false)}>Not yet</button>
     </div>}
   </section>;
 }
 
-/** v0.7 Investor Buyout entry (Company room) and its drawer; Package C: the Silent Partners screen inside. */
+/** v0.7 Investor Buyout entry (Company room) and its drawer; Package C: the Silent Partners screen inside. S5 (doc 78):
+ * LANGUAGE v2 words: partners, never shares, on controls; no bones (they fold into gold). */
 export function BuyoutButton({ company, act, onNotice = () => {}, defaultOpen = false, onClosed }: { company: CompanyState; act: Act; onNotice?: (m: string) => void; /** v0.10 navigation: opened by a link (HQ). */ defaultOpen?: boolean; onClosed?: () => void }) {
   const [open, setOpen] = useState(defaultOpen);
   const shares = company.shares ?? 0, v = partnersView(company);
@@ -86,7 +87,7 @@ export function BuyoutButton({ company, act, onNotice = () => {}, defaultOpen = 
   return <>
     <button type="button" className="v6-handbook-row" data-spot="buyout" onClick={() => setOpen(true)}>
       <span className="v6-label">Silent Partners · sell to investors</span>
-      <b>{v.offer > 0 ? `Offer on the table: ${v.offer} shares (${pct(v.multAfter)} on everything)` : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}{shares ? ` · holding ${shares}` : ''}</b>
+      <b>{v.offer > 0 ? `Offer on the table: ${v.offer} partners (${pct(v.multAfter)} on everything)` : `Opens after dungeon ${BUYOUT.unlockDungeon} is cleared`}{shares ? ` · holding ${shares}` : ''}</b>
     </button>
     <Drawer open={open} onClose={close} title="Investor Buyout" wide>
       <p className="v4-muted">How buyouts work <HelpButton topic="buyout" /></p>
