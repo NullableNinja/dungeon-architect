@@ -28,12 +28,12 @@ export function RaidSpeedChip({ speed, open, onOpen, hint = false }: { speed: nu
 }
 
 /** S2: the speed pop-over (one segment row; faster never changes a result). */
-export function RaidSpeedSheet({ open, onClose, speed, onSpeed }: { open: boolean; onClose: () => void; speed: number; onSpeed: (s: number) => void }) {
+export function RaidSpeedSheet({ open, onClose, speed, onSpeed, speeds = [1, 2, 4] }: { open: boolean; onClose: () => void; speed: number; onSpeed: (s: number) => void; speeds?: number[] }) {
   return <Drawer open={open} onClose={onClose} title="Speed">
     <div className="rr-mode" data-raid-speed-sheet>
       <div className="rr-mode-speed">
         <p><b>Speed</b><small>Faster play never changes a result.</small></p>
-        <div className="rr-seg" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => { onSpeed(v); onClose(); }}>{v}×</button>)}</div>
+        <div className="rr-seg" role="group" aria-label="Speed">{speeds.map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => { onSpeed(v); onClose(); }}>{v}×</button>)}</div>
       </div>
     </div>
   </Drawer>;
@@ -51,8 +51,8 @@ export function RaidMenu({ open, onClose, items }: { open: boolean; onClose: () 
 }
 
 /** The pop-over: the autopilot modes with their explainers, the Red Tape note, help, and the speed. */
-export function RaidModeSheet<Id extends string>({ open, onClose, options, value, onChoose, note, speed, onSpeed }: {
-  open: boolean; onClose: () => void; options: ModeOption<Id>[]; value: Id; onChoose: (id: Id) => void; note: string; speed: number; onSpeed: (s: number) => void;
+export function RaidModeSheet<Id extends string>({ open, onClose, options, value, onChoose, note, speed, onSpeed, speeds = [1, 2, 4] }: {
+  open: boolean; onClose: () => void; options: ModeOption<Id>[]; value: Id; onChoose: (id: Id) => void; note: string; speed: number; onSpeed: (s: number) => void; /** E6: the speeds open now */ speeds?: number[];
 }) {
   return <Drawer open={open} onClose={onClose} title="Autopilot and speed">
     <div className="rr-mode" data-raid-mode-sheet>
@@ -65,7 +65,7 @@ export function RaidModeSheet<Id extends string>({ open, onClose, options, value
       </div>
       <div className="rr-mode-speed">
         <p><b>Speed</b><small>Faster play never changes a result.</small></p>
-        <div className="rr-seg" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
+        <div className="rr-seg" role="group" aria-label="Speed">{speeds.map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => onSpeed(v)}>{v}×</button>)}</div>
       </div>
       <button type="button" className="v4-primary rr-mode-done" onClick={onClose}>Done</button>
     </div>

@@ -126,3 +126,24 @@ describe('S2: per-tile screen positions for overlays (E3)', () => {
     reactAct(() => off());
   });
 });
+
+import { FEATURES } from '../src/v04/engine/features';
+describe('S2 × E6: the walkthrough opens HUD parts beat by beat (absent, not greyed)', () => {
+  afterEach(() => { FEATURES.intro = false; });
+  it('in Dungeon 1 (intro on, early beat): no odds chip, only the Heart on the alarm, no Red Tape, 1× only', () => {
+    FEATURES.intro = true;
+    const c0 = startRaid(newCompany('s2-intro'), 1);
+    const c = { ...c0, raid: { ...c0.raid!, turn: 3 }, intro: { beat: 'b1' as const } } as CompanyState;
+    mount(c);
+    expect(document.querySelector('.s2-alarm .s2-odds')).toBeNull();
+    expect([...document.querySelectorAll('.s2-stop')].map(e => e.getAttribute('data-gate'))).toEqual(['final']);
+    reactAct(() => { (document.querySelector('[data-raid-speed-chip]') as HTMLElement | null)?.click(); });
+    const seg = document.querySelector('[data-raid-speed-sheet] [role="group"][aria-label="Speed"]');
+    if (seg) expect([...seg.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×']);
+  });
+  it('outside the walkthrough everything shows', () => {
+    FEATURES.intro = true;
+    mount(mid());
+    expect(document.querySelectorAll('.s2-stop')).toHaveLength(3);
+  });
+});

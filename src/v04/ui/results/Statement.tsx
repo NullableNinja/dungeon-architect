@@ -10,8 +10,11 @@
  * StopCue (Clock out), Relocate team and Staff the new dungeon, Stop, the paused banners and the announce() lines.
  * No rule changes: every number here is read from the outcome and the company.
  */
-import '../raid/statementFix.css'; // S2 / R2: the fix is the primary (Q1-001)
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import '../raid/statementFix.css';
+import { ECON_V2 } from '../../engine/econV2';
+import { readyForNext } from '../../engine/progression';
+import { NextCard } from '../kit'; // S2 / R2: the fix is the primary (Q1-001)
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
@@ -149,6 +152,10 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     : fixFirst ? { key: 'fix', text: 'take the fix below first, or start the next raid yourself.' }
     : null;
   const back = () => act(c => settle(dismissOutcome(c)), 'tap');
+  // E1b (doc 70 §3.6.6), behind economy v2: right after a clear, the engine's "Ready for Dungeon N · it pays ×…" card, with
+  // "Go to Dungeon N" as the one red primary. The read runs scratch raids, so it comes one render behind (never in the tap).
+  const readyFor = useDeferredValue<CompanyState | null>(ECON_V2.enabled && o.cleared ? company : null, null);
+  const ready = useMemo(() => { if (!readyFor) return null; try { const r = readyForNext(readyFor); return r.ready && r.next !== null ? r : null; } catch { return null; } }, [readyFor]);
   const total = raidsToClear(company, o.dungeon);
   return <div className={`v4-screen v5-outcome pa-outcome ${o.won ? 'won' : 'lost'}`} data-pkga="results">
     {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}><b>Auto-continue paused:</b> {paused.text}</p>}
@@ -171,6 +178,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
       {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is below */}
       {forecast && <NextUp f={forecast} company={company} />}
+      {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
       {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} />}
       <div className="pa-links">
         {fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}{/* Q1-001: the dock holds Next raid and the fix */}
@@ -183,7 +191,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     <div className="v5-outcome-actions pa-dock">
       {!fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}
       {nextStaffed
-        ? <NextButton label={o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown} secondary={fixFirst || (pausedCard && lossRead?.fix.kind === 'apply')}
+        ? <NextButton label={ready && ready.next === nextN ? `Go to Dungeon ${nextN}` : o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown} secondary={fixFirst || (pausedCard && lossRead?.fix.kind === 'apply')}
             onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} onStop={countdown > 0 ? () => onAutopilot('path') : undefined} />
         : relocateFrom !== null
           ? <button type="button" className="v4-primary pa-next" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, nextN, Date.now()), 'level')}>Relocate team from {nameOf(dungeonOf(company, relocateFrom))}</button>
