@@ -6,6 +6,7 @@ import { StaffCameo } from '../StaffCameo';
 import { useBack } from '../nav';
 import { CalmContext, explainersBlocked } from './calm'; // v0.8 WP-04
 import { EXPLAINERS, FORKS_AUTO, GLOSSARY_ALIASES, GLOSSARY_TERMS, glossaryLine, pageTitle, type ExplainerId, type PageId } from './handbookCore';
+import type { NavTarget } from '../rooms';
 import { HandbookDrawerScreen, HandbookPageDrawerScreen, handbookLoaded } from '../lazyScreens'; // v1.0 W8 C10
 import { hasSeen, markSeen, orientationOfferDue, requestOrientation, v07ExplainerFor, type HelpScreen } from './seen';
 import { useGuideHolder, useGuideTurn } from '../guide/queue'; // v1.0 W4 R-023: one guidance queue
@@ -19,7 +20,7 @@ export const EXPLAINER_PAGE: Record<ExplainerId, PageId> = {
   ranked_monsters: 'ranked_monsters', careers: 'careers', buyout: 'buyout', forge: 'forge',
 };
 /** v1.0 W8 C10 (docs/46 §6): the Handbook drawer and page sheet are their own chunk (./HandbookDrawer), prefetched on idle. */
-type HandbookDrawerProps = { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void; company?: CompanyState };
+type HandbookDrawerProps = { open: boolean; onClose: () => void; initial?: PageId; onReplayOrientation?: () => void; company?: CompanyState; /** v1.0 S6: a page's Go there */ onGo?: (t: NavTarget) => void };
 /** The Employee Handbook (see ./HandbookDrawer). Nothing renders until it is first opened or its chunk has loaded. */
 export function HandbookDrawer(props: HandbookDrawerProps) {
   if (!props.open && !handbookLoaded()) return null;

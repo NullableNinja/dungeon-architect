@@ -6131,3 +6131,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-econ-curve-002 — correction: D2→D3 is ×100, so the curve matches Tommy's bands exactly
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
 - The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
+
+<!-- change: 20261226-claude-s6-001 -->
+### 20261226-claude-s6-001 — S6 burst 1: the Menu as a help hub, "What should I do next?", the question-first Handbook, Where did it go?
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6, branch `claude/v1-s6`, to I1).
+- New in `src/v04/ui/help/`: the answer (`whatNext.ts`, over the Now cell's ranking; adds raid-in-progress, report, the boss-room loop fix, loss and promotion lines, "All caught up"), a runner, the Menu sheet with search, quick settings and help rows, Handbook chapters of questions with answers first and Go there, and "Where did it go?" with only this build's moves (merge-map rows wait, `live: false`).
+- Found and reported (not S6's paths): a fresh company's free hire is posted in the Mid-boss room while the Mini-boss room stays empty, which keeps the "move a monster" loop going. Evidence: `tests/help-hub.test.tsx` 15 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-001.md).
+
