@@ -5336,3 +5336,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged; no balance value changed.
 - Fix: `starReach` (deepest HQ dungeon, or best clear across runs + 1, since the book survives a buyout); repair drops pages past it, claims refuse past it; `chestSoulsAt` and the chest's souls go through `finiteCap`.
 - Tests: new `tests/v029-vq29-01.test.ts` 3 failed first, 4/4 after (the buyout case guards against over-filtering); 40 star/save files 579 passed. [Work log](worklogs/claude/20261226-claude-final-qa-007.md).
+
+<!-- change: 20261226-claude-final-qa-008 -->
+### 20261226-claude-final-qa-008 — REX29-02: a tap train that closes a pop-up or takeover can't hit what was under it
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged.
+- Fix: new `shell/tapShield.ts`; `overlays.release` of a shown pop-up/takeover arms it, so pointer clicks at that spot are swallowed for 400 ms (keyboard and synthetic clicks pass; taps elsewhere pass).
+- Tests: new `tests/v029-tap-shield.test.tsx` failed first, passes after. [Work log](worklogs/claude/20261226-claude-final-qa-008.md).
