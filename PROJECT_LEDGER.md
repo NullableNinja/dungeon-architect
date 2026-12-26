@@ -8488,3 +8488,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-037 — I2 wiring: merge v1-build pv-fab size, E2 floor-1 calibration, E2b, E3
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `d8fec71` (`.pv-fab` 24 px tall, min-width 44), E3 `017068c` (live-events tests pin currencyMerge off; art-intake test reads the stand-in SVG), E2b `3b93b64` (VQ-28 test holds under v2), E2 `dbc1fcd` (floor 1 calibrated by a real fight at Clock in, stored as run.from; works under either economy, clears Q2's v2 endless failure). No conflicts beyond the ledger. Gates: tsc 0; vitest 246 files / 3367 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-037.md).
+
+<!-- change: 20261226-claude-v1-e1-020 -->
+### 20261226-claude-v1-e1-020 — E1b: v2 level growth ×1.13 (board share within ±5) and ranks 8+ one dungeon a rank (rank 9 catch-up)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
+- Integrated scratch:
+  - board: tile +4.1, damage +2.7, smart forks +8.3;
+  - rank catch-up r3–r12 ≤ 0.25 h;
+  - smoke 83.1% / 76.7%, wall 47.3%, seller 57.5%.
+- Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-020.md).
