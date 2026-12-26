@@ -8816,3 +8816,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - one red primary that applies the best option.
 - When no plan helps, it names the real lever. "Edit by hand" opens the unchanged editor.
 - **Gates:** tsc 0; vitest 3,372 passed and 189 skipped; phone e2e 80 passed; axe clean. [Work log](worklogs/claude/20261226-claude-v1-s5-019.md).
+
+<!-- change: 20261226-claude-v1-i1-015 -->
+### 20261226-claude-v1-i1-015 — I1: Remodel step 1 (S5), Q1-018 sideways scroll fixed (S2), Town places and seams (S7), S3 E5/E6/E8 wiring, K1 intro tabs
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (c1bddf9, with lead-file 6aec37a), S7 (c8f1094), S3 (1f47c96e), S2 (773b4361) and S5 (fb0152ff). One V04App import conflict, resolved by keeping both sides.
+- Gates on 024d4a75: tsc 0; vitest 3,395 passed, 0 failed, 189 skipped; phone e2e 82 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-015.md).
