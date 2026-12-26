@@ -6427,6 +6427,38 @@ Each commit must include at least one new change marker. Include date/time with 
 - Takes A1's revised `art-source/bestiary-library/spec.json` and `README.md` (`claude/v1-a1` e6d34969) before ChatGPT starts. The new names match E4's room: `frame_<grade>` 240×260 with a clear window, `wing_<wing>` 256 px stickers, `poster_paper`, `folder_classified`, `bio_frame` and `accessory_<grade>`.
 - Still 19 files; the validator is unchanged. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-002.md).
 
+<!-- change: 20261226-codex-town-s1-001 -->
+### 20261226-codex-town-s1-001 — Town street repaint S1
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s1`, base `32d59da5`.
+- The Elevator, Tavern, Head Office and fenced lot use the shared 900 px camera. Three lit facades, the dusk skyline layers, wet cobbles, lamp and atmospheric effects deliver 32 layered masters and matching lossless runtime WebPs. The v2 manifest records painted emblems and doorways.
+- S1 validator `PASS: 32 files`, cumulative `PASS: 104 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four processor tests and outline check passed. [A4 phone comparisons and seam crops](art-source/town-library/gallery/s1-street.webp) · [Work log](worklogs/codex/20261226-codex-town-s1-001.md).
+
+<!-- change: 20261226-codex-town-s1-sync-001 -->
+### 20261226-codex-town-s1-sync-001 — sync S1 with the v0.31.0 release record
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `5ccefcff` into `codex/town-s1`.
+- Kept the lead’s v1.0 build plan and v0.31.0 release record and the S1 art entry. [Work log](worklogs/codex/20261226-codex-town-s1-sync-001.md).
+
+<!-- change: 20261226-codex-town-s1-sync-002 -->
+### 20261226-codex-town-s1-sync-002 — reconcile the Town S1 ledger with the lead
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `1d7e3766` into `codex/town-s1`.
+- Kept the complete lead ledger and the Town batch revision entries. [Work log](worklogs/codex/20261226-codex-town-s1-sync-002.md).
+
+<!-- change: 20261226-codex-town-s1-staging-001 -->
+### 20261226-codex-town-s1-staging-001 — isolate the Town repaint until the runtime table switches
+- Date: 2026-12-26 UTC. Actor: Codex. Town S1, codex/town-s1.
+- Kept the active Town art byte-for-byte. Isolated 32 reviewed repaint pairs and their v2 manifest so the old overlay boxes cannot display the full-canvas replacements.
+- Kept all lead and batch ledger entries. [Work log](worklogs/codex/20261226-codex-town-s1-staging-001.md).
+
+<!-- change: 20261226-codex-town-s1-final-sync-001 -->
+### 20261226-codex-town-s1-final-sync-001 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 652a5c6c into codex/town-s1.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s1-final-sync-001.md).
+
+<!-- change: 20261226-codex-town-s1-final-sync-002 -->
+### 20261226-codex-town-s1-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/town-s1.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s1-final-sync-002.md).
+
 <!-- change: 20261226-claude-chatgpt-item32-003 -->
 ### 20261226-claude-chatgpt-item32-003 — Bestiary art brief: frames sit over the portrait (wording only)
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Takes A1's fd2a3d96 copy of `art-source/bestiary-library/spec.json` and `README.md`. Ids and sizes are unchanged. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-003.md).
