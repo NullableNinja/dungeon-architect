@@ -10007,3 +10007,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 62c072c0 and v1-s5 @ e5694cd0; ledger only.
 - **Held back: v1-s6 @ 1edd0524.** Its whatNext take on h1-017 lets "Collect all" lead a Risky dungeon on the merged tree (help-hub fails); S6 and H1 to agree.
 - Evidence: tsc 0; vitest 3686 passed, 0 failed; preview build OK; smoke clean; the Company screen is 390 px wide with its buttons inside. [Work log](worklogs/claude/20261226-claude-demo1-025.md).
+
+<!-- change: 20261226-claude-v1-q2-034 -->
+### 20261226-claude-v1-q2-034 — Q2: ship gate #3 green on LONG (172/172) with econV2 + currencyMerge on; smoke 89.9 / 83.0%, wall 48.8 / 49.8%, rank catch-up ≤ 0.32 h
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 608f84d1 (E1b c27bf9b0, ×1.53) + E9 16367dcb.
+- Full suite under the ship config: 3 failed (old-economy saves forced onto v2), routed to S5 (fixed), S6 and E8. [Work log](worklogs/claude/20261226-claude-v1-q2-034.md).
