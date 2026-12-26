@@ -6400,3 +6400,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e1-010 -->
 ### 20261226-claude-v1-e1-010 — E1b: the design curve (curvePrice) keeps ×1.10 a level past the wall (Q2 finding)
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch; live prices are unchanged. [Work log](worklogs/claude/20261226-claude-v1-e1-010.md).
+
+<!-- change: 20261226-claude-v1-q2-011 -->
+### 20261226-claude-v1-q2-011 — Q2: old saves under economy v2 measured (ambushed: 0.5h 92 → 8%, 20h 83 → 38%); raid-1 pot in band D1–D13
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` df8d923.
+- New `tools/sim/q2OldSaves.sim.ts`. Every golden save with a raid to win loses frontier win rate under v2. A save migration must land before v2 ships; the guard is a todo until it does.
+- G1a-pot is live, and the design curve climbing at every level is live. Guard suite 43 passed, 14 todo. [Work log](worklogs/claude/20261226-claude-v1-q2-011.md).

@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 import { FINITE_MAX } from '../src/v04/engine/finite';
+import { raidPot } from '../src/v04/engine/data05';
 import { TRACKS, type Track, curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, softWall } from '../src/v04/engine/progression';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie } from '../src/v04/engine/raid';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
@@ -47,7 +48,15 @@ describe('economy v2 wave 1: the curve (switch on)', () => {
       expect(m, `D${n} median 10^${m.toFixed(2)}, band [1e${lo}, 1e${hi})`).toBeLessThan(hi);
     }
   });
-  it.todo('G1a-D2: the median D2 list price sits in 10K–100K (10^5.18 on option D b8a9f81; E1b to settle)');
+  // E1b's proposal (df8d923): a dungeon's magnitude is its raid-1 takings. Live: each raid-1 pot sits in its band.
+  it('G1a pot: the raid-1 pot of every dungeon D1–D13 sits in its band (D1 250, D2 25K, D3 2.5M, D4 2.5B, D5 2.5T …)', () => {
+    for (let n = 1; n <= 13; n++) {
+      const m = lg(raidPot(n, 1, false)), [lo, hi] = BANDS[n]!;
+      expect(m, `D${n} raid-1 pot 10^${m.toFixed(2)}, band [1e${lo}, 1e${hi})`).toBeGreaterThanOrEqual(lo);
+      expect(m, `D${n} raid-1 pot 10^${m.toFixed(2)}, band [1e${lo}, 1e${hi})`).toBeLessThan(hi);
+    }
+  });
+  it.todo('G1a-D2: the median D2 list price sits in 10K–100K (10^5.18 on option D; E1b proposes the raid-1 pot as the anchor instead; the lead rules)');
   // Option D (b8a9f81): a dungeon's prices span ×123 (weights 1–3 × 1.1^38 to par 40), over the ×100 D1→D2 and D2→D3
   // steps, so D1's top (1.85e4) passes D2's cheapest (1.65e4). Reported to E1b. Past D13 (×10 steps) overlap is
   // accepted by the lead; there the medians step ×10 (G1c).
@@ -90,9 +99,14 @@ describe('economy v2 wave 1: the curve (switch on)', () => {
     }
   });
   // Option D: no price kink; the wall is time-based (softWall below). Prices only have to keep climbing, for good.
-  // KNOWN FAILURE (b8a9f81, reported to E1b): the design curve curvePrice is flat past par 40 (wallGrowth 1 makes each
-  // level past par cost the same), so it is a todo; the live list prices (levelCost) are guarded below.
-  it.todo('the design curve climbs for good: curvePrice rises every level past par (flat from L41 on b8a9f81; E1b to settle)');
+  // curvePrice was flat past par 40 on b8a9f81 (Q2's report); E1b fixed it in df8d923 (×1.10 at every level).
+  it('the design curve climbs for good: each level costs more than the last, D1–D1000, levels 2–500, until the finite ceiling', () => {
+    for (const n of [1, 2, 3, 5, 13, 14, 100, 200, 1000]) for (const t of TRACKS) for (let L = 3; L <= 500; L++) {
+      const a = curvePrice(t, n, L - 1), b = curvePrice(t, n, L);
+      if (a >= FINITE_MAX / 2) break;
+      expect(b, `${t} D${n} L${L}`).toBeGreaterThan(a);
+    }
+  });
   it('live prices climb for good: each rank and room/trap level costs more than the last, levels 2–300, every golden save', () => {
     for (const f of ['1h.json', '8h.json', '20h.json', 'state-buyout.json']) {
       const c = load(f), front = c.dungeons.at(-1)!;
@@ -157,6 +171,10 @@ describe('golden saves under economy v2 (switch on)', () => {
     }
     return c;
   }
+  // Old saves meet v2's heroes with old-magnitude crews (doc 70 §7). Measured on df8d923 (tools/sim/q2OldSaves.sim.ts,
+  // 24 paired scratch raids at the save's own frontier, off → on): 0.5h D2 92 → 8%, 1h D2 25 → 4%, 8h D6 71 → 50%,
+  // 20h D13 83 → 38%, 40h D28 46 → 38%. A migration (doc 70 §7 econV2From, or E1b's) must land before v2 ships.
+  it.todo('old saves are not ambushed: each golden save\'s frontier win % with the switch on is within 15 points of off (needs the v2 save migration)');
   it.each(FIXTURES)('%s decodes as with the switch off, round-trips, and finishes a raid with finite currencies', f => {
     const text = readFileSync(`${SAVES}/${f}`, 'utf8');
     ECON_V2.enabled = false; const off = decodeSave(text); ECON_V2.enabled = true;
