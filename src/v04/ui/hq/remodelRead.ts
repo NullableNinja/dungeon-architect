@@ -15,6 +15,7 @@ import { fitOutAllowed, isStandard } from '../../engine/franchise';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../../engine/raid';
 import { REMODEL_CHECK, autoRemodelOps, boardScore, confirmRemodel, designedPlans, remodelLocked, remodelPreview, type RemodelOp, type RemodelPreview } from '../../engine/remodel';
 import { BOSS_GATES, type BossGate } from '../../engine/types';
+import { planBestTeam } from '../../engine/boardStaff';
 
 export const GATE_NAME: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
 
@@ -36,6 +37,8 @@ export interface RaidRead {
   weak: BossGate | null;
   /** One line that says it: "You hold 6 of 16 test raids. In the other 10, the party reaches the Final boss with 32% health and beats it." */
   line: string;
+  /** The short headline under "Holds 6 of 16" (I1, C7): "The party beats your Final boss". */
+  headline: string;
 }
 
 const partyPct = (r: NonNullable<CompanyState['raid']>) => {
@@ -75,7 +78,8 @@ export function raidRead(c: CompanyState, n: number, raids = REMODEL_CHECK.raids
   const line = !played ? 'No raid can start here yet: post a crew first.'
     : !lost ? `Your dungeon holds all ${played} test raids against the next party.`
     : `You hold ${won} of ${played} test raids. In the other ${lost}, the party reaches the Final boss with ${final.hpPct}% health and beats it.`;
-  return { n, raids: played, won, gates, weak, line };
+  const headline = !played ? 'Post a crew to read this dungeon' : !lost ? 'The next party loses every test raid' : `The party beats your ${GATE_NAME[final.gate]} in ${lost}`;
+  return { n, raids: played, won, gates, weak, line, headline };
 }
 
 export interface FixOption {
@@ -125,3 +129,14 @@ export function bestFix(scored: readonly (ScoredFix | null)[], baseScore: number
   // most raids held, then cheapest in gold, then fewest permits
   return [...better].sort((a, b) => b.score - a.score || (b.preview.gold - a.preview.gold) || (a.preview.permitsBefore - a.preview.permitsAfter) - (b.preview.permitsBefore - b.preview.permitsAfter))[0]!;
 }
+
+/** The crew lever (I1: when the real fix is the crew, that is the primary): post the strongest available team here. */
+export interface StaffFix { moves: number; won: number; before: number; raids: number; score: number }
+export function staffFix(c: CompanyState, n: number, baseScore: number): StaffFix | null {
+  const plan = planBestTeam(c, n);
+  if (plan.reason || !plan.moves) return null;
+  const score = boardScore(plan.company, n);
+  const won = Math.floor(score / 1000), before = Math.floor(baseScore / 1000);
+  return won > before ? { moves: plan.moves, won, before, raids: REMODEL_CHECK.raids, score } : null;
+}
+

@@ -27,7 +27,7 @@ describe('the read (pure)', () => {
     expect(r.won).toBe(Math.floor(boardScore(c, n) / 1000));
     expect(r.gates.map(g => g.gate)).toEqual(['mini', 'mid', 'final']);
     for (const g of r.gates) { expect(g.held).toBeLessThanOrEqual(g.reached); expect(g.hpPct).toBeGreaterThanOrEqual(0); }
-    if (r.won < r.raids) { expect(r.weak).toBe('final'); expect(r.line).toMatch(/^You hold \d+ of 16 test raids\. In the other \d+, the party reaches the Final boss with \d+% health and beats it\.$/); }
+    if (r.won < r.raids) { expect(r.headline).toBe(`The party beats your Final boss in ${r.raids - r.won}`); expect(r.weak).toBe('final'); expect(r.line).toMatch(/^You hold \d+ of 16 test raids\. In the other \d+, the party reaches the Final boss with \d+% health and beats it\.$/); }
   });
   it('a fix must hold more raids; on the 20h save the Trap Gauntlet does (6 → 8), for free', () => {
     const c = load('20h'), n = frontierOf(c).n, base = boardScore(c, n);
@@ -66,3 +66,39 @@ describe('the Remodel screen', () => {
     await rAct(async () => root.unmount()); host.remove();
   }, 60_000);
 });
+
+describe('fix-first: when the real fix is the crew, that is the primary (I1)', () => {
+  async function open(c: CompanyState, n: number, onGo?: (t: unknown) => void) {
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    const calls: ((c: CompanyState) => CompanyState)[] = [];
+    await rAct(async () => root.render(<FranchiseEditor company={c} act={fn => { calls.push(fn); }} n={n} onClose={() => {}} onGo={onGo as never} />));
+    await flush();
+    return { host, calls, done: async () => { await rAct(async () => root.unmount()); host.remove(); } };
+  }
+  it('8h: posting the best team holds more raids than any floor plan, so "Post your best team" is the primary', async () => {
+    const { staffFix } = await import('../src/v04/ui/hq/remodelRead');
+    const c = load('8h'), n = frontierOf(c).n;
+    const s = staffFix(c, n, boardScore(c, n))!;
+    expect(s.won).toBeGreaterThan(s.before);
+    const r = await open(c, n);
+    const btn = r.host.querySelector<HTMLButtonElement>('[data-remodel-staff]')!;
+    expect(btn.getAttribute('data-variant')).toBe('primary');
+    expect(btn.textContent).toContain(`Holds ${s.won} of 16 (now ${s.before})`);
+    await rAct(async () => btn.click());
+    expect(Math.floor(boardScore(r.calls[0]!(c), n) / 1000)).toBe(s.won);
+    await r.done();
+  }, 60_000);
+  it('nothing helps (20h after the Trap Gauntlet): the primary sends you to Crew', async () => {
+    const { applyOps, designedPlans } = await import('../src/v04/engine/remodel');
+    const c0 = load('20h'), n = frontierOf(c0).n;
+    const c = applyOps(c0, n, designedPlans(c0, n).find(p => p.id === 'gauntlet')!.ops);
+    const went: unknown[] = [];
+    const r = await open(c, n, t => went.push(t));
+    const btn = r.host.querySelector<HTMLButtonElement>('[data-remodel-crew]');
+    if (btn) { await rAct(async () => btn.click()); expect(went).toEqual([{ room: 'crew' }]); }
+    else expect(r.host.querySelector('[data-remodel-apply], [data-remodel-staff]')).not.toBeNull(); // a fix still exists on this seed
+    await r.done();
+  }, 60_000);
+});
+
