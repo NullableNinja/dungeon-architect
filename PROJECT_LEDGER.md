@@ -8222,3 +8222,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Sim: D2 raid 1 falls in 2–3 tries (it was 5–7).
 - Evidence: tests failed first (5/16) and pass 16/16; tsc 0; full vitest 3325 passed; LONG_GUARDS 62/62. [Work log](worklogs/claude/20261226-claude-h1-010.md).
 
+<!-- change: 20261226-claude-h1-011 -->
+### 20261226-claude-h1-011 — Equip best converges: one press, then nothing left to equip
+- Date: 2026-12-26 UTC. Actor: Claude (H1). `autoEquip` now orders the break room by bare power, so equipping never reorders it. The Menu's "Equip N upgrades · Go" no longer comes straight back (17 of 31 golden saves reshuffled).
+- Evidence: tests/h1-equip-converges (31 saves) failed first and passes.
+- Balance: one LONG_GUARD band moves. The greedy-envelope 30–40 h clears/h is 1.3× (≤ 1.2× before); the lead re-ruled it to ≤ 1.35×, and Q2 updates the guard. [Work log](worklogs/claude/20261226-claude-h1-011.md).
+
