@@ -59,11 +59,10 @@ describe('the eight rivals (docs/58 §3.1): content, premises and leanings', () 
   it('premises by day half: days 1–15 the first, 16–30 and Overtime the second', () => {
     expect(premisesOf(2, 1)).toBe('sewer'); expect(premisesOf(2, 15)).toBe('sewer');
     expect(premisesOf(2, 16)).toBe('postal'); expect(premisesOf(2, 30)).toBe('postal'); expect(premisesOf(2, 45)).toBe('postal');
-    // The walk draws rooms from the art that exists: doc 57's biomes fall back (Pandemonium borrows the Postal floor).
+    // The walk draws rooms from the art that exists: since CA-5 every rival walks its own premises (20261226-claude-h1-002).
     expect(roomUrl(0, 2).biome).toBe('sewer');
     expect(roomUrl(12, 2).biome).toBe('postal');
-    expect(roomUrl(0, 7).biome).toBe('postal');
-    expect(roomUrl(0, 8).biome).toBe('vault');
+    for (let ch = 1; ch <= 8; ch++) expect(roomUrl(0, ch).biome, `chapter ${ch}`).toBe(premisesOf(ch, 1));
     expect(roomUrl(0, 1).biome).toBe('basement');
     for (let ch = 1; ch <= 8; ch++) for (let i = 0; i < 30; i++) expect(roomUrl(i, ch).sign.length).toBeGreaterThan(2);
   });
