@@ -9,7 +9,8 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { hire, tavernRarities } from '../src/v04/engine/actions';
 import { hireCostFor } from '../src/v04/engine/roster';
-import { postOf } from '../src/v04/engine/dungeon';
+import { postOf, station, unstation } from '../src/v04/engine/dungeon';
+import { defendState } from '../src/v04/ui/defend';
 import { decodeSave } from '../src/v04/engine/save';
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
 import { PAGE_IDS } from '../src/v04/ui/help/handbookCore';
@@ -66,24 +67,46 @@ describe('What should I do next?', () => {
     expect(h3.step!.id).toBe('post-idle');
     expect(h3.more[0]!.id).toBe('read-report');
   });
-  it('breaks the move-a-guard loop (help audit 0:10): nobody idle and a free hire on offer, so hire', () => {
+  it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap from a crowded boss room', () => {
     const c = newCompany('s6-loop', 0);
-    const engine = uxNextSteps(c, NOW, TODAY, 3);
+    expect(uxNextSteps(c, NOW, TODAY, 1)[0]!.id).toBe('boss-desk:1:mini'); // the engine's "Move a monster into…"
     const a = whatNext(c, NOW, TODAY);
-    if (engine[0]?.id.startsWith('boss-desk:')) {
-      expect(a.step!.id).toBe('free-hire');
-      expect(a.step!.text).toBe('Hire a free monster');
-      expect(a.step!.why).toMatch(/then move one into the (Mini-boss room|Mid-boss room|Dungeon Heart)\.$/);
-      expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
-      expect(a.more.some(m => m.id === 'free-hire' || m.id.startsWith('boss-desk:'))).toBe(false); // the hire replaces the move
-      // and the promise holds: the free hire is posted (it adds a guard; it opens no new hole)
-      const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
-      const after = hire(c, free);
-      expect(postOf(after, after.monsters.at(-1)!.uid)).not.toBeNull();
-      expect(after.gold).toBe(c.gold);
-    } else {
-      expect(a.step).toBeTruthy(); // the fresh company has no empty boss room: whatever the engine ranks first
-    }
+    expect(a.step!.id).toBe('boss-move:1:mini');
+    expect(a.step!.text).toBe('Staff the Mini-boss room');
+    expect(a.step!.why).toMatch(/^Move .+ from the Dungeon Heart\. It keeps 2 guards, so nothing is left empty\.$/);
+    expect(a.more.some(m => m.id.startsWith('boss-desk:') || m.id.startsWith('boss-move:'))).toBe(false);
+    const after = a.step!.apply!(c);
+    const d = after.dungeons[0]!;
+    expect(d.bosses.mini).toHaveLength(1);
+    expect(d.bosses.final).toHaveLength(2); // nothing left empty
+    expect(whatNext(after, NOW, TODAY).step!.id).not.toMatch(/^boss-(desk|move):1:mini$/); // the loop is broken
+  });
+  it('without a spare guard, a free hire (Hire first, then move one in)', () => {
+    let c = newCompany('s6-loop2', 0);
+    const [m1, m2, m3] = c.monsters.map(m => m.uid);
+    const room = Number(Object.keys(c.dungeons[0]!.rooms)[0]);
+    c = station(station(station(c, 1, { kind: 'boss', gate: 'final' }, [m1!]), 1, { kind: 'boss', gate: 'mid' }, [m2!]), 1, { kind: 'room', tile: room }, [m3!]);
+    const a = whatNext(c, NOW, TODAY);
+    expect(a.step!.id).toBe('free-hire');
+    expect(a.step!.why).toMatch(/then move one into the Mini-boss room\.$/);
+    expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
+    const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
+    const after = hire(c, free);
+    expect(postOf(after, after.monsters.at(-1)!.uid)).not.toBeNull(); // the hire is posted: one more guard, no new hole
+  });
+  it('Q1-006: Defend greyed out: one thing only, Defend\'s own fix, and it unblocks Defend', () => {
+    let c = newCompany('s6-blocked', 0);
+    for (const m of c.monsters) c = unstation(c, m.uid);
+    expect(defendState(c).mode).toBe('blocked');
+    const a = whatNext(c, NOW, TODAY);
+    expect(a.step!.id).toMatch(/^defend-/);
+    expect(a.step!.why).toMatch(/^Defend is greyed out until /);
+    expect(a.more.some(m => m.id.startsWith('boss-'))).toBe(false);
+    expect(defendState(a.step!.apply!(c)).mode).not.toBe('blocked');
+  });
+  it('Q1-013: a raid waiting on a choice says which', () => {
+    expect(whatNext(fixture('raid-fork'), NOW, TODAY).step!.why).toMatch(/waiting for you: choose a corridor/);
+    expect(whatNext(fixture('raid-pick'), NOW, TODAY).step!.why).toMatch(/waiting for you: pick a card/);
   });
   it('after a loss, says the fix is for that loss', () => {
     const c = { ...fixture('3h'), lossStreak: 2 };
