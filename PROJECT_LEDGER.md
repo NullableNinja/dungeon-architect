@@ -6120,3 +6120,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v0310-live-001 — v0.31.0 verified live
 - Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-codex-town-s3-001 -->
+### 20261226-codex-town-s3-001 — Town street repaint S3
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s3`, base `25400903`.
+- Painted Uptown's five facades, their lighting and motions, and six pieces of street dressing including seamless bunting. Delivered 24 lossless layers with exact source and runtime dimensions. [Display-size gallery and A4 proof](art-source/town-library/gallery/s3-street.webp).
+- S3 validator `PASS: 24 files`, independent `PASS: 98 files`, and S1–S3 scratch union `PASS: 113 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four art-processor tests and outline check passed. [Work log](worklogs/codex/20261226-codex-town-s3-001.md).
