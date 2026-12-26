@@ -322,3 +322,19 @@ describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
     reactAct(() => root.unmount()); host.remove();
   });
 });
+
+describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyForNext)', () => {
+  const noop = () => {};
+  it('a ready function is read when the hub opens and ranks Ready first', () => {
+    let reads = 0;
+    const ready = () => { reads++; return { ready: true, next: 2, text: 'Your crew can take Dungeon 2.' }; };
+    const html = renderToStaticMarkup(<HelpHub company={fixture('3h')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} ready={ready} />);
+    expect(reads).toBe(1);
+    expect(html).toContain('Ready for Dungeon 2');
+  });
+  it('V04App passes the engine prompt to HelpMenu', () => {
+    const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
+    expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
+  });
+});

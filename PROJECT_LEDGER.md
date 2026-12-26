@@ -8820,3 +8820,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). SeasonScreen keeps E3c's finale cue call; 50 duplicate ledger ids removed. Skipped: none.
 - DEMO-2: #3 is fixed by E6 5786b004; #5 (W4's tip after Skip tour) reproduced; #1, #2 and #4 are stream issues. All reported to the lead.
 - Evidence: tsc 0; vitest 3411 passed, 1 failed (the known `perf-budget-bundle`, 616,035 > 575,000); preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-006.md).
+
+<!-- change: 20261226-claude-demo1-007 -->
+### 20261226-claude-demo1-007 — the Menu's "What should I do next?" reads Ready for Dungeon N (DEMO-2 #1, part)
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). The lead's ruling: V04App passes `ready={readyForNext}` to HelpMenu, so the answer ranks Ready for Dungeon N first (doc 72 §7.3). HelpMenu's `ready` may also be a function, read only while the Menu is open: readyForNext runs scratch raids for each new state. The room cards (results, the Dungeons row, soft-wall lines) stay with I1.
+- Evidence: tsc 0; help-hub 31/31, with 2 new tests (the function is read once when the hub opens and ranks Ready first; V04App passes it). [Work log](worklogs/claude/20261226-claude-demo1-007.md).
