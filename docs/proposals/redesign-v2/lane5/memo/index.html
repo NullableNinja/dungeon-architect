@@ -47,7 +47,7 @@ const GOALS = {
   '3h': [['company/objective_upgrade.webp', 'Upgrade or build 2 rooms or traps', 0, 2], ['company/objective_traps.webp', 'Send parties through 7 of your traps', 3, 7], ['company/objective_down.webp', 'Down 5 Mage heroes', 1, 5]],
   '20h': [['company/objective_hire.webp', 'Hire 1 monster', 1, 1], ['company/objective_win.webp', 'Win 3 raids', 3, 3], ['company/objective_down.webp', 'Down 14 heroes', 14, 14]],
 };
-const DIRS = [['Soul Recount', 'Souls +80%', 'Staff XP −40%', 'saving for the Boardroom'], ['Overtime Order', 'Raid gold and staff XP +25%', 'Heroes +15% HP, +10% attack', 'you win easily'], ['Hostile Audit', 'Raid gold +60%', 'Heroes +15% HP', 'you win easily']];
+const DIRS = [['Soul Recount', 'Souls +80%', 'Crew XP −40%', 'saving for the Boardroom'], ['Overtime Order', 'Raid gold and crew XP +25%', 'Heroes +15% HP, +10% attack', 'you win easily'], ['Hostile Audit', 'Raid gold +60%', 'Heroes +15% HP', 'you win easily']];
 
 window.ROOM = {
   lane: 5, id: 'memo', title: 'Memo from the Board', type: 'list',
@@ -107,7 +107,7 @@ function shell(d, K, inner) {
   return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['gems', d.gems] })}${K.titlebar('HQ', 'Memo from the Board', { backHref: '../../lane4/hq/index.html' })}<div class="ds-body-host k-titled"><section class="k-room is-paper">${inner}</section></div>${K.bar('hq', { defend: { sub: 'Long odds', compact: true } })}</div>`;
 }
 function locked(d, K) {
-  return shell(d, K, `${K.head('Memo from the Board', 'Daily goals for gems and the Board\'s orders')}<div class="k-scroll"><div class="k-list">` +
+  return shell(d, K, `<div class="k-scroll"><p class="k-why" style="margin-top:8px">Daily goals for gems and the Board's orders</p><div class="k-list">` +
     `<div class="k-row is-locked">${K.icon('company/briefing_claimed.webp', '')}<span><span class="k-row-t">Today's three goals</span><span class="k-row-m">5 gems each · all three: a Supply Crate</span></span></div>` +
     `<div class="k-row is-locked">${K.gameIcon(SEAL, '')}<span><span class="k-row-t">The Board's envelope</span><span class="k-row-m">A trade-off for your next 3 raids</span></span></div></div>` +
     `<div class="k-section"><h2>Opens after 10 raids</h2><small>0 of 10</small></div><div class="ds-bar" role="progressbar" aria-label="Raids until the Memo opens" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i style="--v:.02"></i></div></div>` +
@@ -117,7 +117,7 @@ function inbox(state, d, K) {
   const goals = d.goals.map(([img, t, p, n]) => { const done = p >= n; return `<div class="k-row mm-goal${done && d.done ? ' is-done' : ''}">${K.icon(img, '')}<span><span class="k-row-t">${t}</span><span class="k-row-m">${p} of ${n}${done && d.done ? ' · filed' : ''}</span><span class="ds-bar" role="progressbar" aria-label="${t}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${p}"><i style="--v:${Math.max(0.03, p / n).toFixed(2)}"></i></span></span>${K.amt('gems', 5, { delta: true })}</div>`; }).join('');
   const ready = d.goals.filter(([, , p, n]) => p >= n).length;
   const board = d.board === 'locked' ? `<div class="k-row is-locked">${K.gameIcon(SEAL, '')}<span><span class="k-row-t">The Board's envelope</span><span class="k-row-m">Opens after the Dungeon 3 clear</span></span></div>`
-    : d.board === 'inforce' ? `<div class="mm-sticky"><small>In force</small><b>Soul Recount</b><span>Souls +80% · staff XP −40% · raids you finish count</span><span class="k-n">3</span></div><p class="k-why" style="margin-top:6px">Next envelope in 12h</p>`
+    : d.board === 'inforce' ? `<div class="mm-sticky"><small>In force</small><b>Soul Recount</b><span>Souls +80% · crew XP −40% · raids you finish count</span><span class="k-n">3</span></div><p class="k-why" style="margin-top:6px">Next envelope in 12h</p>`
       : `<button type="button" class="k-row mm-env ds-press" data-open="mm-envelope">${K.gameIcon(SEAL, '')}<span><span class="k-row-t">1 sealed envelope</span><span class="k-row-m">A directive for your next 3 raids · free</span></span><i class="ds-badge ds-badge--dot"></i></button>`;
   const page = d.page ? `<div class="k-section"><h2>Pages</h2><small>${d.album ? 'pending Tommy: moving to the Bestiary' : '1 ready'}</small></div>` +
     `<button type="button" class="k-row ds-press" ${d.album ? 'data-goto-room="../../bestiary/index.html"' : 'data-goto-state="claim"'}>${K.gameIcon('v05/company/page_special.webp', '')}<span><span class="k-row-t">${d.page}: 15 of 15</span><span class="k-row-m">${d.album ? 'Claim in the Bestiary · Visitors' : 'A free Legendary Chest'}</span></span>${d.album ? K.svg.next : '<span class="ds-chip ds-chip--status" data-tone="good">Ready</span>'}</button>` : '';
@@ -126,8 +126,8 @@ function inbox(state, d, K) {
   else if (d.album) dock = K.next({ title: 'Claim Special Cases', meta: 'A free Legendary Chest · in the Bestiary', img: 'company/objective_chest.webp', go: 'Claim', attrs: 'data-goto-room="../../bestiary/index.html"' });
   else if (d.done) dock = K.next({ done: true, title: 'All caught up. A good place to stop.', meta: 'New goals at midnight · next envelope in 12h' });
   else dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="claim"><span>Claim 15 gems and a Supply Crate</span><span class="k-btn-sub">3 goals done · then the envelope and a page</span></button>`;
-  return shell(d, K, `${K.head('Memo from the Board', 'Daily goals for gems and the Board\'s orders')}<div class="k-scroll">` +
-    `<div class="k-section" style="margin-top:4px"><h2>Today</h2><small>${d.done ? '3 of 3 filed' : `${ready} of 3 done`}</small></div><div class="k-list">${goals}</div>` +
+  return shell(d, K, `<div class="k-scroll"><p class="k-why" style="margin-top:8px">Daily goals for gems and the Board's orders</p>` +
+    `<div class="k-section" style="margin-top:12px"><h2>Today</h2><small>${d.done ? '3 of 3 filed' : `${ready} of 3 done`}</small></div><div class="k-list">${goals}</div>` +
     `<p class="mm-foot"><span>All three: a free Supply Crate</span><span>Streak ${d.streak} day${d.streak > 1 ? 's' : ''} · day 7 pays +20 gems</span></p>` +
     `<div class="k-section"><h2>The Board</h2><small>${d.board === 'envelope' ? '1 of 2 · next in 12h' : ''}</small></div>${board}${page}<div style="height:12px"></div></div>` +
     `<div class="k-dock">${dock}</div>`) + sheets(K) +

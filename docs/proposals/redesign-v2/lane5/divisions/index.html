@@ -85,7 +85,7 @@ window.ROOM = {
     ],
     taps: [['Switch to a division', '3 (+1 to close)', 3], ['Start an Item Audit (from the item file)', '3 + scroll', 2], ['Resume an audit', 3, 2]],
     perf: { before: { dom: 846, longTaskMs: 142, imageKB: null }, after: { dom: 300, longTaskMs: null, imageKB: null }, note: 'Before: live 20 h at 4× CPU: the Office sheet over the board 846 nodes; switching to Postal 142 ms, Kitchen 134 ms. After: the list is its own screen (no board behind it); the audit crew picker shows 4 picks, the roster is a sheet built on demand.' },
-    tommy: [{ rule: 'Item Audits open with the first item at level 100 per the Office line, but the engine allows any item (state-item-audit audits a Common Lv 1).', proposal: 'Either gate audits at level 100 as the copy says, or change the copy to "any item; mastery matters past level 100".', why: 'The copy and the rule disagree; the reward (stats past level 100) is meaningless before then.' }],
+    tommy: [],
     links: [['Audit findings', '../_audit/divisions-audit/FINDINGS.md'], ['Dungeons (lane 1)', '../../lane1/dungeons/index.html'], ['Gear (lane 3)', '../../lane3/gear/index.html']],
   },
   checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
@@ -126,7 +126,7 @@ function audit(state, d, K) {
   const crew = [['goblin_grunt_a_03', 'Larry', 7], ['imp_marketing_a_04', 'Crumple', 7], ['goblin_grunt_b_02', 'Nork', 7], ['hellhound_courier_01', 'Cathy', 2]];
   let body = '', dock = '';
   if (state === 'item') {
-    body = item + `<div class="k-section"><h2>What you get</h2><small>each floor cleared</small></div><p class="k-why">+1 mastery: the item's stats count one level higher, for good (past level 100 too)</p>` +
+    body = item + `<div class="k-section"><h2>What you get</h2><small>each floor cleared</small></div><p class="k-why">+1 mastery: the item's stats count one level higher, for good. Opens with your first level-100 item.</p>` +
       `<div class="k-section"><h2>Audit crew</h2><button type="button" class="ds-chip ds-press" data-open="dv-roster">Best 4 · change</button></div><div class="dv-crew">${crew.map(([i, n, lv]) => `<div class="k-tile">${K.sprite('monsters/' + i + '.webp', '')}<span class="k-lv">Lv ${lv}</span><span class="k-tile-name">${n}</span></div>`).join('')}</div>` +
       `<p class="k-why" style="margin-top:8px">The crew heals 30% each floor. Their posts stay staffed.</p>`;
     dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="floor"><span>Start the audit · 34 bones</span><span class="k-btn-sub">1.4K bones held · floor 10 is a Senior Auditor</span></button>`;

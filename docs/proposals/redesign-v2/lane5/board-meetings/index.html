@@ -49,8 +49,8 @@
 const BEFORE = (f) => '../_audit/board-nemesis/before/' + f + '.jpg';
 const SEAL = 'v05/theme/seal_horn_ember.webp';
 const DIRS = [
-  ['soul', 'Soul Recount', 'Souls +80%', 'Staff XP −40%', 'Saving for the Boardroom'],
-  ['overtime', 'Overtime Order', 'Raid gold and staff XP +25%', 'Heroes +15% HP, +10% attack', 'You win easily'],
+  ['soul', 'Soul Recount', 'Souls +80%', 'Crew XP −40%', 'Saving for the Boardroom'],
+  ['overtime', 'Overtime Order', 'Raid gold and crew XP +25%', 'Heroes +15% HP, +10% attack', 'You win easily'],
   ['audit', 'Hostile Audit', 'Raid gold +60%', 'Heroes +15% HP', 'You win easily'],
 ];
 
@@ -113,7 +113,7 @@ function hq(state, d, K) {
   const tiles = [['company/objective_win.webp', 'Board Meeting', tile[0], tile[1], state === '3h' ? 'bm-locked' : state === 'inforce' ? 'k-help' : 'bm-envelope'], ['ui/ui-company.webp', 'Boardroom', '6 seated', 0, ''], ['company/objective_chest.webp', 'Case Files', '0 of 9 pages', 0, ''], ['company/branch_finance.webp', 'Branch Offices', '224K/h', 0, ''], ['v1/nemesis_trophy', 'Nemesis', state === '3h' ? 'From D4' : '1 party', 0, ''], ['company/briefing_claimed.webp', 'Daily Briefing', '3 of 3', 0, '']];
   const art = (p) => p.startsWith('v1/') ? K.gameIcon('v05/' + p + '.webp', '') : K.icon(p, '');
   const intray = state === 'waiting' ? `<div class="k-notice"><p>The Board's letter waits for your choice</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="bm-letter">Choose</button></div>`
-    : state === 'inforce' ? `<div class="bm-sticky"><small>In force</small><b>Soul Recount</b><span>Souls +80% · staff XP −40% · raids you finish count</span><span class="k-n">3</span></div>` : '';
+    : state === 'inforce' ? `<div class="bm-sticky"><small>In force</small><b>Soul Recount</b><span>Souls +80% · crew XP −40% · raids you finish count</span><span class="k-n">3</span></div>` : '';
   const next = state === 'inforce' ? K.next({ title: 'Defend Dungeon 13 · raid 10 of 10', meta: 'Soul Recount applies · Long odds', img: 'ui/ui-dungeons.webp', go: 'Defend', attrs: 'data-goto-room="../../lane1/raid/index.html"' })
     : state === '3h' ? K.next({ title: 'Defend Dungeon 3', meta: 'The clear opens Board Meetings', img: 'ui/ui-dungeons.webp', go: 'Defend' })
       : K.next({ title: state === 'waiting' ? 'Choose a directive' : 'Open the Board\'s envelope', meta: 'Free · for your next 3 raids', img: 'company/objective_win.webp', go: 'Open', attrs: `data-open="${state === 'waiting' ? 'bm-letter' : 'bm-envelope'}"` });
