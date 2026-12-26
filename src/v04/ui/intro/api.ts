@@ -9,6 +9,7 @@
 // Presentation only: nothing here changes a rule; state lives in the company's `intro` slice.
 import type { CompanyState } from '../../engine/company';
 import { introAllows, markIntro, skipIntro, type CoachTarget } from '../../engine/intro';
+import { markAllSeen } from '../help/seen';
 
 export { introAllows, introTabVisible, introActive, cardDue, type IntroFeature, type IntroTab, type CoachTarget } from '../../engine/intro';
 
@@ -44,5 +45,12 @@ let update: Update | null = null;
 export function bindIntro(fn: Update | null): void { update = fn; }
 /** Record a coach mark or beat card as shown (idempotent; ignored when the walkthrough is not running). */
 export function introMark(id: string): void { update?.(c => markIntro(c, id)); }
+/**
+ * The lead's ruling (DEMO-2 #5): "I've played before · Skip tour" silences every onboarding tip. The skip also marks
+ * W4's first-Home Spotlight (`guide/Cues` FIRST_HOME_MARK) and the older guided-raid coach and its offer as seen.
+ */
+export const SKIP_SILENCES = ['spot:first-home', 'orientation', 'orientation-offer'] as const;
+/** Skip the tour, plus every older onboarding tip (`SKIP_SILENCES`). */
+export const skipTour = (c: CompanyState): CompanyState => { const s = skipIntro(c); return s === c ? c : markAllSeen(s, SKIP_SILENCES); };
 /** Skip the tour: everything Dungeon 1 would have shown opens now. */
-export function introSkip(): void { update?.(skipIntro); }
+export function introSkip(): void { update?.(skipTour); }

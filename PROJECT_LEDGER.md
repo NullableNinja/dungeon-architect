@@ -8825,3 +8825,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-007 — the Menu's "What should I do next?" reads Ready for Dungeon N (DEMO-2 #1, part)
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). The lead's ruling: V04App passes `ready={readyForNext}` to HelpMenu, so the answer ranks Ready for Dungeon N first (doc 72 §7.3). HelpMenu's `ready` may also be a function, read only while the Menu is open: readyForNext runs scratch raids for each new state. The room cards (results, the Dungeons row, soft-wall lines) stay with I1.
 - Evidence: tsc 0; help-hub 31/31, with 2 new tests (the function is read once when the hub opens and ranks Ready first; V04App passes it). [Work log](worklogs/claude/20261226-claude-demo1-007.md).
+
+<!-- change: 20261226-claude-demo1-008 -->
+### 20261226-claude-demo1-008 — Skip tour silences every onboarding tip, W4's Spotlight included (DEMO-2 #5)
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). The lead's ruling. `introSkip` applies `skipTour`, which is `skipIntro` plus `markAllSeen(['spot:first-home', 'orientation', 'orientation-offer'])`. Tours a player starts with "Show me" are untouched.
+- Evidence: tsc 0; new tests/demo1-skip-silences.test.ts 2/2 (after a skip, a fresh company shows no Spotlight tip on Dungeons); preview at 390×844: skip, then Dungeons shows no tip. [Work log](worklogs/claude/20261226-claude-demo1-008.md).
