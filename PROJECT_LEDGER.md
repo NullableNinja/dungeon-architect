@@ -6151,6 +6151,40 @@ Each commit must include at least one new change marker. Include date/time with 
 - In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
 - Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
 
+<!-- change: 20261226-claude-e2e-exe-001 -->
+### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
+- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+
+<!-- change: 20261226-claude-decisions-008 -->
+### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+
+<!-- change: 20261226-claude-v1-e2-001 -->
+### 20261226-claude-v1-e2-001 — E2: the feature switch and the Endless crew-lock hooks (lead-owned, small separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Branch `claude/v1-e2`. Lead-owned files changed per doc 78 §2, for the lead to accept.
+- `engine/features.ts`: superseded on merge by the lead's canonical file (20261226-claude-features-001), taken as is. `station()` refuses and `idleMonsters()` skips a monster the Endless Dungeon holds (`engine/endless/hold.ts`). Inert while the switch is off.
+- Open for the lead: other bench reads via `!postOf` (`goals.ts`, `ManageDrawer.tsx`, `AwayGoals.tsx`) and merge donors (`roster.ts`) before the switch turns on. [Work log](worklogs/claude/20261226-claude-v1-e2-001.md).
+
+<!-- change: 20261226-claude-v1-e2-002 -->
+### 20261226-claude-v1-e2-002 — E2 slice 1: the Endless Dungeon engine (doc 71 phase 1), behind `FEATURES.endless`
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Branch `claude/v1-e2`. Owned paths `src/v04/engine/endless/**`, plus `tests/endless-engine.test.ts`, `tests/endless-pay.test.ts`.
+- The catalogue (50 boards × 10 layouts; all 500 plans pass `checkLayout`, every standard kit passes `validateLayout`), the `endless` slice and gate (D3 clear), the builder on the unchanged Remodel engine, the crew lock (8 h notice, free first day, break room), tickets (3, +1 per 8 h), pay on a swappable curve (today's by default, doc 70's ladder as placeholder until E1's `progression.ts`), payout, and `repairEndless` for the lead to register.
+- The brake, tested at every tier D3–D60 on both curves: a shift's gold ≤ 1.5 frontier raid-1 pays; a day's most < 10 frontier raids; gold a minute ≤ 60% of a frontier raid's.
+- Evidence: `tsc` 0; endless tests 41 passed; full vitest 195 files / 2,613 passed, 180 skipped; `LONG_GUARDS=1` balance and replay 67 passed. Golden saves load unchanged.
+- Open: the run engine (doc 78 §1.5 gives `engine/endless/run*` to E2b; contract in `engine/endless/contract.ts`); the lead registers `repairEndless` and `settleNotices` on load. [Work log](worklogs/claude/20261226-claude-v1-e2-002.md).
+
+<!-- change: 20261226-claude-v1-e2-003 -->
+### 20261226-claude-v1-e2-003 — E2: `ui/endless` joins the token-only stylesheet folders (lead-owned test, one line)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `tests/v1-system-lint.test.ts`: `SYSTEM_DIRS` += `src/v04/ui/endless`, so E2's sheet is linted as tokens-only instead of being refused as a new old-style sheet. For the lead to accept. [Work log](worklogs/claude/20261226-claude-v1-e2-003.md).
+
+<!-- change: 20261226-claude-v1-e2-004 -->
+### 20261226-claude-v1-e2-004 — E2 slice 2: the Endless builder screens, on the live diorama and the unchanged Remodel editor
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `src/v04/ui/endless/**`, `engine/endless/build.ts` (editor shim), `tests/endless-ui.test.tsx`. Behind `FEATURES.endless`; not mounted (lead/I2 mount `EndlessScreen`, R2 places `EndlessCard`).
+- The home on `BoardStage`, Crew with the lock rule and notice, the board and layout picker with a reset preview, and Floor plan as the `FranchiseEditor` on `endlessShim`.
+- Evidence: `tsc` 0; endless UI tests 6 passed; full vitest 197 files / 2,622 passed, 180 skipped; 390×844 harness shots, no page errors.
+- Asks: R5, an endless variant of the editor (title, no Renovate); S2, a mirror flip in BoardStage. [Work log](worklogs/claude/20261226-claude-v1-e2-004.md).
+
 <!-- change: 20261226-claude-e2b-002 -->
 ### 20261226-claude-e2b-002 — lint: `ui/endless` sheets are linted token-only like system/ (one line, outside E2b's paths)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). A small separate commit (doc 78 §2) for the lead or its owner to accept or revert.
@@ -6195,23 +6229,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-e1` @ `217f799` (E1b selectors behind `ECON_V2`, off). No conflicts; no source edits by I2.
 - Gates after merge: tsc 0; vitest 2589 passed / 180 skipped / 0 failed; LONG_GUARDS balance and replay 62 passed; phone e2e 78 passed (run with the container's Chromium 1243 via a local config; the pinned 1.66.1 headless shell is absent). [Work log](worklogs/claude/20261226-claude-v1-i2-001.md).
 
-<!-- change: 20261226-claude-v1-e2-001 -->
-### 20261226-claude-v1-e2-001 — E2: the feature switch and the Endless crew-lock hooks (lead-owned, small separate commit)
-- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Branch `claude/v1-e2`. Lead-owned files changed per doc 78 §2, for the lead to accept.
-- `engine/features.ts`: superseded on merge by the lead's canonical file (20261226-claude-features-001), taken as is. `station()` refuses and `idleMonsters()` skips a monster the Endless Dungeon holds (`engine/endless/hold.ts`). Inert while the switch is off.
-- Open for the lead: other bench reads via `!postOf` (`goals.ts`, `ManageDrawer.tsx`, `AwayGoals.tsx`) and merge donors (`roster.ts`) before the switch turns on. [Work log](worklogs/claude/20261226-claude-v1-e2-001.md).
-
-<!-- change: 20261226-claude-v1-e2-002 -->
-### 20261226-claude-v1-e2-002 — E2 slice 1: the Endless Dungeon engine (doc 71 phase 1), behind `FEATURES.endless`
-- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Branch `claude/v1-e2`. Owned paths `src/v04/engine/endless/**`, plus `tests/endless-engine.test.ts`, `tests/endless-pay.test.ts`.
-- The catalogue (50 boards × 10 layouts; all 500 plans pass `checkLayout`, every standard kit passes `validateLayout`), the `endless` slice and gate (D3 clear), the builder on the unchanged Remodel engine, the crew lock (8 h notice, free first day, break room), tickets (3, +1 per 8 h), pay on a swappable curve (today's by default, doc 70's ladder as placeholder until E1's `progression.ts`), payout, and `repairEndless` for the lead to register.
-- The brake, tested at every tier D3–D60 on both curves: a shift's gold ≤ 1.5 frontier raid-1 pays; a day's most < 10 frontier raids; gold a minute ≤ 60% of a frontier raid's.
-- Evidence: `tsc` 0; endless tests 41 passed; full vitest 195 files / 2,613 passed, 180 skipped; `LONG_GUARDS=1` balance and replay 67 passed. Golden saves load unchanged.
-- Open: the run engine (doc 78 §1.5 gives `engine/endless/run*` to E2b; contract in `engine/endless/contract.ts`); the lead registers `repairEndless` and `settleNotices` on load. [Work log](worklogs/claude/20261226-claude-v1-e2-002.md).
-
 <!-- change: 20261226-claude-e2b-003 -->
 ### 20261226-claude-e2b-003 — E2b on E2's contract: the run lives at `endless.run` and uses E2's board, crew, tickets, pay and payBank
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Merges `claude/v1-features` af24057 and `claude/v1-e2` b76dffc.
 - The Overtime run now stores itself as E2's `EndlessRun`, with E2b's fields beside it (checked on read). It plays on `endlessDungeon`/`endlessCrew`, banks with `bankFloor` (E2's shift cap) and pays once with `payBank` plus crew XP.
 - E2b's duplicate pay, tickets, slice and migration are removed; E2 owns them, with their tests. The Nemesis memory is at `endless.nemesis`, waiting on E2's repair to keep it.
 - Evidence: `tsc` 0; endless tests 59 passed; full vitest 2651 passed, 180 skipped; LONG_GUARDS 63 passed; shots refreshed on the real Endless board. Phone e2e not run: E2's home does not mount the run screen yet. [Work log](worklogs/claude/20261226-claude-e2b-003.md).
+<!-- change: 20261226-claude-v1-e2-005 -->
+### 20261226-claude-v1-e2-005 — E2 ↔ E2b: one Endless slice; Overtime walks the player's own Endless board
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Merges `claude/v1-e2b` @ 9487013 into `claude/v1-e2`.
+- E2's duplicate tickets, pay and run contract are removed; E2b's `farm` lives in E2's `endless` slice and is repaired through `repairEndless`. `runSource.ts` (the seam) now reads `endlessDungeon`, `endlessCrew` and `tierOf`. The Endless home mounts E2b's Overtime card and run screen.
+- Evidence: `tsc` 0; endless tests 180 passed; full vitest 199 files / 2,756 passed, 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e2-005.md).
+
+<!-- change: 20261226-claude-e2b-004 -->
+### 20261226-claude-e2b-004 — merge E2's a027e25: one Endless slice on E2b's farm design; e2b-003's refactor undone
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b).
+- E2 adopted e2b-001's design (`endless.farm`, E2b's pay, brakes and tickets) and deleted its duplicates, while e2b-003 had moved the run onto E2's old contract. This merge takes E2's a027e25 for every Endless source and test file, so e2b-003 is superseded.
+- E2's home now mounts the Overtime card and run screen, so the run is reachable in the preview build with `endless` on.
+- Evidence: `tsc` 0; full vitest 2773 passed, 180 skipped. Open: `farmFromProjects` called on load (E2 is asking I2). [Work log](worklogs/claude/20261226-claude-e2b-004.md).

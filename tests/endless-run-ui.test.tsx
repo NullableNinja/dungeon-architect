@@ -8,12 +8,11 @@ import { createRoot } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setFeature } from '../src/v04/engine/features';
+import { withEndless } from './endlessSetup';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { autoPick, clockIn, playFloor, runOf } from '../src/v04/engine/endless/run';
-import { endlessDungeon, openEndless, postBlock, postToEndless } from '../src/v04/engine/endless';
-import { postsOf, stationedIn, type Post } from '../src/v04/engine/dungeon';
-import { BOSS_GATES } from '../src/v04/engine/types';
+import { farmOf } from '../src/v04/engine/endless/runSource';
 import { EndlessRunCard, EndlessRunScreen } from '../src/v04/ui/endless/runScreen';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
 
@@ -22,15 +21,8 @@ const T0 = 1_800_000_000_000;
 beforeAll(() => setFeature('endless', true));
 afterAll(() => setFeature('endless', null));
 const noop = () => {};
-const raw = (name: string): CompanyState => ({ ...decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8')), raid: null, lastOutcome: null });
-/** Open the Endless Dungeon and move the deepest staffed main dungeon's crew into it. */
-function load(name: string): CompanyState {
-  let c = openEndless(raw(name), T0);
-  const from = [...c.dungeons].reverse().find(d => BOSS_GATES.some(g => d.bosses[g].length))!;
-  const posts: Post[] = [...BOSS_GATES.map(gate => ({ kind: 'boss' as const, gate })).reverse(), ...postsOf(endlessDungeon(c)!).filter(p => p.kind === 'room')];
-  for (const uid of [...from.bosses.final, ...from.bosses.mid, ...from.bosses.mini, ...stationedIn(from)]) { const post = posts.find(p => !postBlock(c, uid, p)); if (post) c = postToEndless(c, uid, post); }
-  return c;
-}
+// E2 landed: Overtime walks the Endless board, so each save opens it with its deepest staffed dungeon's crew posted there.
+const load = (name: string): CompanyState => withEndless({ ...decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8')), raid: null, lastOutcome: null });
 function mount(node: ReactNode) {
   const host = document.createElement('div'); document.body.append(host);
   const root = createRoot(host);
@@ -65,7 +57,7 @@ describe('the run screen', () => {
     expect(screen().querySelector('[data-endless-board] .bs-stage, [data-endless-board] [class*="bs-"], [data-endless-board] [class*="fp-"]')).toBeTruthy();
     expect(screen().textContent).toMatch(/Floor 1/);
     reactAct(() => { screen().querySelector<HTMLButtonElement>('[data-endless-play]')!.click(); });
-    expect(runOf(now)!.report!.floor).toBe(1);
+    expect(runOf(now)!.last!.floor).toBe(1);
     m.done();
     // re-render with the new state: the bank shows floor 1's gold
     m = mount(<EndlessRunScreen company={now} act={act} onClose={noop} />);
@@ -94,7 +86,7 @@ describe('the run screen', () => {
     expect(results.textContent).toMatch(/whole bank/);
     reactAct(() => { results.querySelector<HTMLButtonElement>('[data-endless-file]')!.click(); });
     expect(runOf(now)).toBeUndefined();
-    expect(now.endless!.best).toBeGreaterThanOrEqual(0);
+    expect(farmOf(now)!.summary).toBeTruthy();
     m.done();
     setMotionChoice(null);
   });

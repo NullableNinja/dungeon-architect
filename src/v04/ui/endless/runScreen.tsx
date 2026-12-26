@@ -15,12 +15,12 @@ import { CONTENT } from '../../engine/content';
 import { abbreviate } from '../../engine/format';
 import { shrineEffect } from '../../engine/raid';
 import {
-  ENDLESS_RUN, RUN_TICKET_CAP, autoPick, clockIn, clockOut, endlessBestFloor, fastForward, fastForwardTo, fileRun, floorKind, floorMult,
+  ENDLESS_RUN, autoPick, clockIn, clockOut, endlessBestFloor, fastForward, fastForwardTo, fileRun, floorKind, floorMult,
   pickCard, playFloor, runBlock, runInProgress, runNextTicketHours, runOf, runTickets,
 } from '../../engine/endless/run';
-import { endlessDungeon, endlessOpen } from '../../engine/endless/state';
-import { floorPayOf } from '../../engine/endless/pay';
-import type { FloorReport, FloorStep, OvertimeRun, RunSummary } from '../../engine/endless/runState';
+import { endlessOpen, farmOf } from '../../engine/endless/runSource';
+import { floorPay } from '../../engine/endless/runPay';
+import { RUN_TICKETS, type EndlessRun, type FloorReport, type FloorStep, type RunSummary } from '../../engine/endless/runState';
 import { buildCrew } from '../../engine/shift';
 import type { Act } from '../act';
 import { BoardStage } from '../board/BoardStage';
@@ -40,7 +40,7 @@ const GATE_NAME = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Final 
 const END_TITLE: Record<RunSummary['end'], string> = { clocked_out: 'Clocked out', fell: 'Overtime is over', max_floor: 'Top floor reached' };
 
 /** The crew's stamina: the run crew's HP now, as a percent of full. */
-export function runStamina(c: CompanyState, r: OvertimeRun): number {
+export function runStamina(c: CompanyState, r: EndlessRun): number {
   const crew = buildCrew(c, r.crew, [], {});
   const max = crew.reduce((t, u) => t + u.stats.hp, 0);
   if (!max) return 0;
@@ -61,12 +61,12 @@ export function EndlessRunCard({ company, act, now, onOpen }: { company: Company
   return <section className="er-card" data-endless-run-card aria-label="Overtime">
     <div className="er-card-head">
       <h3>Overtime</h3>
-      <span className="er-tickets" aria-label={`${tickets} of ${RUN_TICKET_CAP} Overtime tickets`}>
-        {Array.from({ length: RUN_TICKET_CAP }, (_, i) => <i key={i} className={i < tickets ? 'full' : ''} aria-hidden="true" />)}
+      <span className="er-tickets" aria-label={`${tickets} of ${RUN_TICKETS.cap} Overtime tickets`}>
+        {Array.from({ length: RUN_TICKETS.cap }, (_, i) => <i key={i} className={i < tickets ? 'full' : ''} aria-hidden="true" />)}
       </span>
     </div>
     <p>Party after party walks your board, each floor {ENDLESS_RUN.floorStepPct}% tougher. Your crew&apos;s stamina carries over. Clock out any time and keep the bank.</p>
-    <p className="er-card-meta"><span>Best floor <b>{best}</b></span>{tickets < RUN_TICKET_CAP && <span>Next ticket in {Math.ceil(runNextTicketHours(company, now))} h</span>}</p>
+    <p className="er-card-meta"><span>Best floor <b>{best}</b></span>{tickets < RUN_TICKETS.cap && <span>Next ticket in {Math.ceil(runNextTicketHours(company, now))} h</span>}</p>
     <button type="button" className="v4-primary er-go" data-endless-clock-in disabled={!!block && !going} onClick={start}>
       <b>{going ? `Resume · floor ${runOf(company)!.floor}` : 'Clock in'}</b>
       <small>{going ? 'Your bank is waiting' : block ?? 'Spends one ticket'}</small>
@@ -107,17 +107,17 @@ function HpBar({ now, max, label, tone }: { now: number; max: number; label: str
 // ---------- the run screen ----------
 export function EndlessRunScreen({ company, act, onClose }: { company: CompanyState; act: Act; onClose: () => void }) {
   const r = runOf(company);
-  const summary = r?.summary;
+  const summary = farmOf(company)?.summary;
   const [speed, setSpeed] = useState<RunSpeed>(2);
   const [auto, setAuto] = useState(false);
   const [skip, setSkip] = useState(0);
-  const { pb, playing } = usePlayback(r?.report, speed, skip);
+  const { pb, playing } = usePlayback(r?.last, speed, skip);
   const shown = useOverlay('endless-run', 'takeover', true, { origin: 'player' });
   const box = useRef<HTMLDivElement>(null);
   useDialogFocus(shown, box);
   useBack(shown, onClose);
   useDrawerHold(true);
-  const last = r?.report;
+  const last = r?.last;
   useEffect(() => {
     if (!last) return;
     announce(last.held ? `Floor ${last.floor} held: plus ${abbreviate(last.pay.gold)} gold banked.` : `Floor ${last.floor}: the party got through. Overtime is over and the bank is paid.`, { priority: 1 });
@@ -134,7 +134,7 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
   if (!shown) return null;
   const close = () => { onClose(); armTapShield(); };
   let body: ReactNode;
-  if (!r) body = <p className="er-empty">No Overtime in progress.</p>;
+  if (!r) body = summary ? <RunResults company={company} summary={summary} onDone={close} /> : <p className="er-empty">No Overtime in progress.</p>;
   else {
     const step: FloorStep | undefined = pb && last ? last.steps[pb.step] : undefined;
     const showing = pb && last ? last : undefined;
@@ -142,7 +142,6 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
     const lead = (showing ?? last)?.party[0];
     const gatesDone = showing ? showing.steps.slice(0, pb!.step + 1).filter(s => s.kind === 'boss').length : 0;
     const partyMax = showing ? showing.party.reduce((t, h) => t + h.maxHp, 0) : 0;
-    const board = endlessDungeon(company);
     const nextKind = r.done && last ? last.kind : floorKind(r.floor);
     const floorShown = showing ? showing.floor : r.done && last ? last.floor : r.floor;
     const line = step?.text ?? (last ? lastLine(last) : 'The lobby is quiet. Clock in to send the first party up.');
@@ -153,15 +152,15 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
         <h2><small>Endless Dungeon · Overtime</small>Floor {floorShown}</h2>
         <span className={`er-kind ${(showing?.kind ?? nextKind)}`}>{KIND_LABEL[showing?.kind ?? nextKind]}</span>
       </header>
-      <div className="er-bank" aria-label={`Banked: ${abbreviate(r.bank.gold)} gold, ${abbreviate(r.bank.souls)} souls, ${r.bank.crates + r.bank.rareCrates} crates`}>
+      <div className="er-bank" aria-label={`Banked: ${abbreviate(r.bank.gold)} gold, ${abbreviate(r.bank.souls)} souls, ${r.bank.crates + r.bank.rare} crates`}>
         <div><UiIcon name="gold" /><b>{abbreviate(r.bank.gold)}</b><small>gold banked</small></div>
         <div><UiIcon name="soul" /><b>{abbreviate(r.bank.souls)}</b><small>souls banked</small></div>
-        <div><UiIcon name="chest" /><b>{r.bank.crates + r.bank.rareCrates}</b><small>crates</small></div>
+        <div><UiIcon name="chest" /><b>{r.bank.crates + r.bank.rare}</b><small>crates</small></div>
       </div>
       <HpBar now={stamina} max={100} label="Crew stamina" tone="crew" />
       {showing && step && <HpBar now={showing.kind === 'raider' ? showing.party[0]!.maxHp - step.after : step.after} max={partyMax} label={showing.kind === 'raider' ? 'Knocked off him' : 'Party HP'} tone="party" />}
       <div className="er-board" data-endless-board>
-        {board && <BoardStage company={company} d={board} token={lead ? { at: tokenAt, look: lead.look, classId: lead.classId, count: Math.max(1, step?.standing ?? (showing ?? last)!.party.length), hopping: !!pb?.hop } : undefined} monsterHp={r.crewHp} gatesDone={gatesDone} follow />}
+        <BoardStage company={company} d={r.d} token={lead ? { at: tokenAt, look: lead.look, classId: lead.classId, count: Math.max(1, step?.standing ?? (showing ?? last)!.party.length), hopping: !!pb?.hop } : undefined} monsterHp={r.crewHp} gatesDone={gatesDone} follow />
       </div>
       <p className="er-line" role="status" data-endless-line>{line}</p>
       {r.offer && !playing && !auto ? <CardPick offer={r.offer} onPick={id => act(c => pickCard(c, id), 'card')} />
@@ -190,12 +189,12 @@ function lastLine(f: FloorReport): string {
   if (f.held) return `Floor ${f.floor} held${f.kind === 'nemesis' ? ': the Nemesis is beaten' : ''}. +${abbreviate(f.pay.gold)} gold banked.`;
   return `Floor ${f.floor}: they got through ${f.lostAt === 'board' ? 'the board' : `the ${GATE_NAME[f.lostAt ?? 'final']}`}. Overtime is over; the bank is paid.`;
 }
-function nextLine(r: OvertimeRun): string {
+function nextLine(r: EndlessRun): string {
   const kind = floorKind(r.floor);
   if (kind === 'raider') return 'The corporate raider walks in';
   if (kind === 'nemesis') return 'The Nemesis is back';
-  const pay = floorPayOf(r.tier, r.floor);
-  return `+${Math.round((floorMult(r.floor) - 1) * 100)}% party · +${abbreviate(pay.gold)} gold${pay.crates ? ' · a crate' : ''}`;
+  const pay = floorPay(r.tier, r.floor);
+  return `+${Math.round((floorMult(r.floor) - 1) * 100)}% party · +${abbreviate(pay.gold)} gold${pay.crate ? ' · a crate' : ''}`;
 }
 
 function CardPick({ offer, onPick }: { offer: string[]; onPick: (id: string) => void }) {
@@ -234,7 +233,7 @@ export function RunResults({ company, summary, onDone }: { company: CompanyState
       <div><dt>Gold</dt><dd>+{abbreviate(summary.paid.gold)}</dd></div>
       <div><dt>Souls</dt><dd>+{abbreviate(summary.paid.souls)}</dd></div>
       <div><dt>Crew XP</dt><dd>+{abbreviate(summary.paid.xp)} each</dd></div>
-      <div><dt>Crates</dt><dd>{summary.paid.crates} supply{summary.paid.rareCrates ? ` · ${summary.paid.rareCrates} rare` : ''}</dd></div>
+      <div><dt>Crates</dt><dd>{summary.paid.crates} supply{summary.paid.rare ? ` · ${summary.paid.rare} rare` : ''}</dd></div>
     </dl>
     {(raider.length > 0 || nemesis.length > 0) && <p className="er-specials">
       {raider.map(x => <span key={x.floor}>Floor {x.floor} raider: {Math.round(x.raiderPct ?? 0)}%</span>)}
