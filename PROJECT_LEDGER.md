@@ -9631,3 +9631,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Already fixed in k1-007 on v1-ui: the Tavern shows gold and souls. v1-build and v1-features still carry the old gems line until they take v1-ui.
 - **New test:** the Tavern shows souls with the Store on (contracts cost souls, per `contractTerms`) and off. The comment explains why the pill is not read from `contractTerms`, which returns gems with the Store off.
 - **Gates:** tsc 0; tests 41/41. [Work log](worklogs/claude/20261226-claude-v1-k1-015.md).
+<!-- change: 20261226-claude-e3-032 -->
+### 20261226-claude-e3-032 — E3: art-intake test checks the stand-in on the icon (the launcher hides with S7's place), per DEMO-1
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- DEMO-1 found on claude/v1-demo 9052e56e that "the art intake" test failed once S7's Events place merged: the launcher hides (`TOWN_HAS_EVENTS`), so there is no SVG to find. The test now renders `<BinIcon … art="jackpot-big_bin" />` and checks for the stand-in `<svg`, matching DEMO-1's fix and independent of the Town.
+- `npx tsc --noEmit` 0; `npx vitest run tests/live-events-ui.test.tsx`: 14 passed.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-032.md).
