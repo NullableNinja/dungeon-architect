@@ -42,6 +42,7 @@ import { HANDBOOK_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, is
 
 export * from './handbookCore';
 import { currentWords } from './copyRules';
+import { featureOn } from '../../engine/features';
 
 // ---------- placeholder copy ----------
 const PH_PAGES: HandbookPage[] = [
@@ -253,9 +254,17 @@ export function mergeHandbook(data: unknown): Handbook & { problems: string[] } 
   return { ...out, ...mergeHandbookText(data, problems), problems };
 }
 
+/**
+ * v1.0 S6 (lead, doc 70 §3.4): the sale advice in the partners' own words. Only true under economy v2's doubling rule
+ * (a sale is advised when it doubles the bonus), so it is added only while `econV2` is on.
+ */
+export const SALE_ADVICE = '“Good time to sell” means this sale doubles your partners’ bonus.';
+export function withSaleAdvice(id: PageId, body: string, on = featureOn('econV2')): string {
+  return on && (id === 'buyout' || id === 'silent_partners') && !body.includes(SALE_ADVICE) ? `${body} ${SALE_ADVICE}` : body;
+}
 const merged = mergeHandbook(HANDBOOK_JSON);
 // v1.0 S6: every page in today's words (partners; gold once the currency merge is on): ./copyRules
-const loaded = { ...merged, pages: merged.pages.map(p => ({ ...p, title: currentWords(p.title), body: currentWords(p.body), example: currentWords(p.example) })) };
+const loaded = { ...merged, pages: merged.pages.map(p => ({ ...p, title: currentWords(p.title), body: withSaleAdvice(p.id, currentWords(p.body)), example: currentWords(p.example) })) };
 if (loaded.problems.length && import.meta.env?.DEV) console.warn('[v0.6 handbook] handbook.json entries rejected, using placeholders:', loaded.problems);
 
 /** Handbook pages in display order. */

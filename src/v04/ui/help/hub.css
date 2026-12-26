@@ -14,7 +14,7 @@
 /* the answer */
 .hh-next { display: grid; gap: var(--s1); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 2px var(--role-reward-edge), var(--lift-2); }
 /* I1 review (LANGUAGE §6): paper with a gold edge; mustard only on the caption label; the red Go carries the card */
-.hh-next-k { justify-self: start; padding: 4px 8px; border-radius: var(--r-chit); background: var(--role-reward); color: var(--role-reward-ink); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; }
+.hh-next-k { justify-self: start; padding: 4px 8px; border-radius: var(--r-chit); background: var(--role-reward); color: var(--ds-text); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; }
 .hh-next.is-done .hh-next-k { background: var(--surface-tab); color: var(--role-crew-ink); }
 .hh-next-ctx { font: 800 var(--t-caption)/1.25 var(--f-body); color: var(--role-danger-ink); }
 .hh-next-t { margin-top: 2px; font: 400 var(--t-h1)/1.1 var(--f-hand); }

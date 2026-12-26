@@ -22,8 +22,10 @@ import { whatNext } from '../src/v04/ui/help/whatNext';
 import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
 import { HelpHub, NextCard, SearchResults } from '../src/v04/ui/help/HelpMenu';
 import { MovedList } from '../src/v04/ui/help/Moved';
+import { LockedChip } from '../src/v04/ui/Unlocks';
+import { pageOfFeature } from '../src/v04/ui/help/seen';
 import { currentWords } from '../src/v04/ui/help/copyRules';
-import { HANDBOOK } from '../src/v04/ui/help/handbook';
+import { HANDBOOK, SALE_ADVICE, withSaleAdvice } from '../src/v04/ui/help/handbook';
 import { pageParts } from '../src/v04/ui/help/questions';
 import { ROOMS } from '../src/v04/ui/rooms';
 import type { NextStep } from '../src/v04/engine/nextStep';
@@ -258,5 +260,27 @@ describe('today\'s words in the Handbook (partners; gold once the currency merge
   it('a page splits into the answer, two short lines and the rest', () => {
     expect(pageParts('One. Two. Three. Four.')).toEqual({ lead: 'One.', short: 'Two. Three.', rest: 'Four.' });
     expect(pageParts('Only one.')).toEqual({ lead: 'Only one.', short: '', rest: '' });
+  });
+});
+
+describe('Q1-012: a lock chip says why', () => {
+  it('"Opens after…" carries a "?" to the department\'s Handbook page', () => {
+    const c = newCompany('s6-lock', 0);
+    const html = renderToStaticMarkup(<LockedChip company={c} ids={['traps']} />);
+    expect(html).toContain('data-locked="traps"');
+    expect(html).toContain('aria-label="What is this department?"'); // its own name: "Help: Traps" would shadow the real button's
+    expect(html).toContain('aria-describedby="v8u-chip-traps"');
+    expect(pageOfFeature('traps')).toBe('traps');
+    expect(pageOfFeature('merging')).toBe('ranked_monsters');
+    expect(pageOfFeature('buyout')).toBe('buyout');
+  });
+});
+
+describe('the sale advice (doc 70 §3.4)', () => {
+  it('is added to the buyout pages only under economy v2', () => {
+    expect(withSaleAdvice('buyout', 'Sell.', true)).toBe(`Sell. ${SALE_ADVICE}`);
+    expect(withSaleAdvice('silent_partners', 'Sell.', true)).toContain('doubles your partners’ bonus');
+    expect(withSaleAdvice('buyout', 'Sell.', false)).toBe('Sell.');
+    expect(withSaleAdvice('forge', 'Forge.', true)).toBe('Forge.');
   });
 });
