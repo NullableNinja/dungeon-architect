@@ -8186,3 +8186,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - claude/v1-h1, normal build: 155 passed, 0 failed.
 - The remaining failures are real layout bugs, routed: E3's raid event strip squeezes the board (5 tests), and S4's Gear detail panel leaves an 18 px tile sliver (1 test). [Work log](worklogs/claude/20261226-claude-h1-007.md).
 
+<!-- change: 20261226-claude-h1-008 -->
+### 20261226-claude-h1-008 — every live auto-staffing path covers all boss rooms (test); Relocate already does
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Q1's Relocate report came from v0.31.0, before h1-001 and h1-003. `relocateTeam` goes through `seat`/`coverFirst`, and so do staffAll, autoStaff, Auto-continue, the hire and Best team. A new cross-path test proves it.
+- Left as is and reported to the lead:
+  - `autoStation`, used only by the v0.4 save migration;
+  - the simulator's `arrange`. Applying the rule there moves the guards (dedicated win 70.1% > 70%, clears/h ratio 1.3 > 1.2), so I reverted it.
+- Evidence: tsc 0; full vitest 3309 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-h1-008.md).
+
