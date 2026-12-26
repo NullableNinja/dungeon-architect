@@ -9443,6 +9443,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. Lead rulings on Q2's guards (b9c20ef).
 - Line coverage, 4 seeds: D3–D13 4/4, D2 2/4. 8 seeds: smoke 81.7% / 85.5%, wall 53.4%, seller 62.7%.
 - Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-018.md).
+
 <!-- change: 20261226-claude-e2b-008 -->
 ### 20261226-claude-e2b-008 — "Overtime pays 0 under v2" is a test artefact: a lost floor had already paid the bank
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2, with E1b).
@@ -9646,3 +9647,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
 - E1b + E8 b05570ea, 8 seeds: roaming 8–12 h 86.1% (was 90.7%), dedicated 84.4%, wall 52.0%, seller 60.9%, starved ≤ 35.2 min.
 - Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-019.md).
+
+<!-- change: 20261226-claude-v1-e2-015 -->
+### 20261226-claude-v1-e2-015 — Endless: a first Overtime run is a climb, and never pays 0 (DEMO-2)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2, with E2b), at the lead's request.
+- Floor 1's party is never above the posted crew's level (`floorFrom`, one dungeon of margin). A run that holds nothing banks half of floor 1's gold plus its souls.
+- Golden-save probe with the three strongest monsters: 20 h went from 0 floors held to 4–16, and 40 h from 0 to 11–32. Pay still follows the tier, within the brakes.
+- Evidence: `tsc` 0; `tests/endless-first-run.test.ts` 5 passed; endless tests 197 passed; full vitest 240 files / 3,303 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-015.md).
