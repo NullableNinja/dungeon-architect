@@ -1,0 +1,148 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { ECON_V2 } from '../src/v04/engine/econV2';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { attributeCost, gearLevelCost } from '../src/v04/engine/economy';
+import { managerLevelCost, upgradeCost } from '../src/v04/engine/data05';
+import { buyoutShares, shareMult } from '../src/v04/engine/buyout';
+import { curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, softWall, TRACKS } from '../src/v04/engine/progression';
+
+// E1b (doc 78): the frozen option C selectors. Off = today's prices; on = one curve, a magnitude a dungeon.
+const saved = structuredClone({ ...ECON_V2 });
+afterEach(() => { Object.assign(ECON_V2, structuredClone(saved)); });
+const on = () => { ECON_V2.enabled = true; };
+
+const fresh = () => newCompany('e1b-progression', 0);
+/** A company with dungeons 1…n open, the first `clearedTo` cleared. */
+function withDungeons(n: number, clearedTo: number): CompanyState {
+  const c = fresh(), d1 = c.dungeons[0]!;
+  return { ...c, dungeons: Array.from({ length: n }, (_, i) => ({ ...structuredClone(d1), n: i + 1, cleared: i + 1 <= clearedTo, manager: null })) };
+}
+const trapIndex = (c: CompanyState, n = 1) => c.dungeons[n - 1]!.tiles.findIndex(t => t.kind === 'trap' || t.kind === 'minion_room');
+
+describe('switch off: the game is unchanged', () => {
+  it('ships off', () => { expect(ECON_V2.enabled).toBe(false); });
+  it('levelCost is today\'s list price on every track that sells levels', () => {
+    const c = withDungeons(3, 2), i = trapIndex(c, 2), tile = c.dungeons[1]!.tiles[i]!;
+    for (const L of [2, 5, 17]) {
+      expect(levelCost(c, 'rank', 'might', L)).toBe(attributeCost(L, c.rank));
+      expect(levelCost(c, 'trap', `2:${i}`, L)).toBe(upgradeCost(tile.kind as 'trap', L - 1, 2));
+      expect(levelCost(c, 'branch', '3', L)).toBe(managerLevelCost(3, L - 1));
+      expect(levelCost(c, 'crew', 'm:1', L)).toBe(0);
+      expect(levelCost(c, 'remodel', '1', L)).toBe(0);
+    }
+    const g = { ...c, inventory: [{ ...(c.inventory[0] ?? { uid: 'i:x', rarity: 'common', level: 1 }), uid: 'i:x', level: 3 } as CompanyState['inventory'][number]] };
+    expect(levelCost(g, 'gear', 'i:x', 4)).toBe(gearLevelCost(3, g.inventory[0]!.rarity));
+  });
+  it('partners keep today\'s numbers', () => {
+    const c = { ...withDungeons(8, 8), shares: 10 };
+    const e = partnersEstimate(c);
+    expect(e.offer).toBe(buyoutShares(c));
+    expect(e.multNow).toBeCloseTo(shareMult(c), 12);
+    expect(e.unlockDungeon).toBe(5);
+  });
+});
+
+describe('switch on: one curve, a magnitude a dungeon', () => {
+  it('D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions, D5 trillions', () => {
+    on();
+    const band = (n: number, lo: number, hi: number) => {
+      for (const t of TRACKS) for (const L of [2, ECON_V2.curve.par]) {
+        const p = curvePrice(t, n, L); expect(p).toBeGreaterThanOrEqual(lo); expect(p).toBeLessThan(hi);
+      }
+    };
+    band(1, 100, 1e5); band(2, 1e4, 1e7); band(3, 1e6, 1e9); band(4, 1e9, 1e12); band(5, 1e12, 1e15);
+  });
+  it('each dungeon costs more than the last, and the taper keeps everything finite', () => {
+    on();
+    for (let n = 2; n <= 400; n++) expect(decades(n)).toBeGreaterThanOrEqual(decades(n - 1));
+    expect(decades(14) - decades(13)).toBe(ECON_V2.curve.taperStep);
+    for (const n of [13, 60, 200, 10_000]) for (const L of [2, 25, 500, 1e6]) expect(Number.isFinite(curvePrice('remodel', n, L))).toBe(true);
+    expect(Number.isFinite(magnitude(1e9))).toBe(true);
+  });
+  it('a maxed dungeon keeps levelling: past the wall prices climb steeply, never stop', () => {
+    on();
+    const { par, levelGrowth, wallGrowth } = ECON_V2.curve;
+    expect(curvePrice('rank', 1, par) / curvePrice('rank', 1, par - 1)).toBeCloseTo(levelGrowth, 3);
+    expect(curvePrice('rank', 1, par + 1) / curvePrice('rank', 1, par)).toBeCloseTo(wallGrowth, 3);
+    for (let L = 2; L < 200; L++) expect(curvePrice('trap', 2, L + 1)).toBeGreaterThan(curvePrice('trap', 2, L));
+  });
+  it('levelCost follows the item\'s home dungeon', () => {
+    on();
+    const c = withDungeons(3, 2), i = trapIndex(c, 2);
+    expect(levelCost(c, 'trap', `2:${i}`, 5)).toBe(curvePrice('trap', 2, 5));
+    expect(levelCost(c, 'branch', '1', 5)).toBe(curvePrice('branch', 1, 5));
+    expect(levelCost(c, 'rank', 'might', 5)).toBe(curvePrice('rank', 3, 5)); // the frontier
+    expect(levelCost(c, 'rank', 'nope', 5)).toBe(curvePrice('rank', 3, 5)); // unknown id: frontier, no throw
+    expect(levelCost(c, 'rank', 'might', 1)).toBe(0);
+  });
+});
+
+describe('softWall', () => {
+  it('below, near and past the par level', () => {
+    on();
+    const c = withDungeons(2, 1), par = ECON_V2.curve.par;
+    const at = (lv: number) => softWall({ ...c, attributes: { ...c.attributes, might: lv } }, 'rank', 'might');
+    expect(at(1).state).toBe('below');
+    expect(at(Math.ceil(par * 0.8)).state).toBe('near');
+    const past = at(par);
+    expect(past.state).toBe('past');
+    expect(past.wallLevel).toBe(par);
+    expect(past.progress).toBe(1);
+    expect(past.home).toBe(2);
+    expect(past.nextCost).toBe(curvePrice('rank', 2, par + 1));
+    expect(past.vsNextDungeon).toBeGreaterThan(0);
+  });
+  it('moveOn points one dungeon on once the home dungeon is cleared', () => {
+    on();
+    const c = withDungeons(1, 1), par = ECON_V2.curve.par;
+    expect(softWall({ ...c, attributes: { ...c.attributes, might: par } }, 'rank', 'might').moveOn).toBe(2);
+    const open = withDungeons(1, 0);
+    expect(softWall({ ...open, attributes: { ...open.attributes, might: par } }, 'rank', 'might').moveOn).toBeNull();
+  });
+});
+
+describe('readyForNext', () => {
+  it('locked until the frontier is cleared', () => {
+    const r = readyForNext(withDungeons(1, 0));
+    expect(r).toMatchObject({ ready: false, reason: 'locked', next: null, text: '' });
+  });
+  it('building, then ready once enough tracks are at the wall', () => {
+    on();
+    const c = withDungeons(1, 1);
+    const building = readyForNext(c);
+    expect(building.reason).toBe('building');
+    expect(building.next).toBe(2);
+    const par = ECON_V2.curve.par, attrs = Object.fromEntries(Object.keys(c.attributes).map(k => [k, par])) as CompanyState['attributes'];
+    const walled: CompanyState = { ...c, attributes: attrs, dungeons: c.dungeons.map(d => ({ ...d, tiles: d.tiles.map(t => ({ ...t, level: par })) })), monsters: c.monsters.map(m => ({ ...m, level: par })) };
+    const ready = readyForNext(walled);
+    expect(ready).toMatchObject({ ready: true, reason: 'ready', next: 2 });
+    expect(ready.text).toContain('Dungeon 2');
+    expect(ready.progress).toBe(1);
+  });
+  it('ready when the gold already buys well into the next dungeon', () => {
+    on();
+    const c = { ...withDungeons(1, 1), gold: 1e30 };
+    expect(readyForNext(c).ready).toBe(true);
+  });
+});
+
+describe('partnersEstimate', () => {
+  it('chip before the unlock, before the first sale, and after', () => {
+    on();
+    expect(partnersEstimate(withDungeons(3, 3)).chip).toBe('Investors: D5');
+    const e8 = partnersEstimate(withDungeons(8, 8));
+    expect(e8.offer).toBe(Math.floor(5 ** 2.5));
+    expect(e8.chip).toBe(`Partners 0 · offer +${e8.offer}`);
+    expect(e8.worthIt).toBe(true);
+    const held = partnersEstimate({ ...withDungeons(8, 8), shares: 25 });
+    expect(held.chip).toBe('Partners 25 · +100%');
+    expect(held.sellNow).toMatch(/^Sell now: \+55 partners → \+320% on all gold, XP and monster stats \(×4\.20\)$/);
+  });
+  it('the doubling rule, and where it next fires', () => {
+    on();
+    const big = partnersEstimate({ ...withDungeons(8, 8), shares: 1000 });
+    expect(big.worthIt).toBe(false);
+    expect(big.worthItAt).toBeGreaterThan(8);
+    expect(buyoutShares(withDungeons(8, 8))).toBe(big.offer); // the sale matches the estimate
+  });
+});
