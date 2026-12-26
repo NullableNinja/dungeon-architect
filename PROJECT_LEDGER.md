@@ -6511,3 +6511,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (K1), for I1 (S3, S4 and S5 use it under their level buttons).
 - `<SoftWallLine line={softWall(...).line} />` renders E1b's sentence in the `k-softwall` style, both forms included, and nothing when the line is empty.
 - **Gates:** tsc 0; `k1-kit` 24/24; full vitest 2629 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-011.md).
+
+<!-- change: 20261226-claude-v1-k1-012 -->
+### 20261226-claude-v1-k1-012 — K1: SoftWallLine `line` draws "Dungeon N pays ×…" in bold (S4)
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- E1b's sentence is rendered verbatim, with the "Dungeon N pays ×…" part in bold in both forms.
+- **Gates:** tsc 0; `k1-kit` 24/24; full vitest 2629 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-012.md).

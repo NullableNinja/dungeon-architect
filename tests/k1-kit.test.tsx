@@ -215,5 +215,6 @@ describe('K1 kit components', () => {
   it('SoftWallLine line= renders E1b\'s sentence verbatim and nothing when empty', () => {
     const host = mount(<><SoftWallLine line="Each level now takes ~1 h · Dungeon 5 pays ×1,000" /><SoftWallLine line="Dungeon 5 pays ×1,000 — time to move on" /><SoftWallLine line="" /><SoftWallLine line={null} /></>);
     expect([...host.querySelectorAll('.k-softwall')].map(l => l.textContent)).toEqual(['Each level now takes ~1 h · Dungeon 5 pays ×1,000', 'Dungeon 5 pays ×1,000 — time to move on']);
+    expect([...host.querySelectorAll('.k-softwall b')].map(b => b.textContent)).toEqual(['Dungeon 5 pays ×1,000', 'Dungeon 5 pays ×1,000']);
   });
 });
