@@ -1,3 +1,4 @@
+import { storeOn } from '../engine/store/gemRules'; // E5
 import { renewalVisible } from '../engine/careers';
 import type { CompanyState } from '../engine/company';
 import { UNLOCKS } from '../engine/data';
@@ -44,7 +45,11 @@ export function walletGuide(c: Pick<CompanyState, 'rank'>, kind: Currency): { bl
       earn: [{ label: 'Every step, trap hit, battle and downed hero', tab: 'home' }, { label: 'Salvage spare gear', tab: 'gear', note: from(UNLOCKS.blacksmith) }],
       spend: [{ label: 'Upgrade gear at the Forge', tab: 'gear', note: from(UNLOCKS.forgeUpgrade) }, { label: 'Reforge affixes', tab: 'gear', note: from(UNLOCKS.blacksmith) }, { label: 'Item Audits', tab: 'gear' }],
     };
-    case 'gems': return {
+    case 'gems': return storeOn() ? { // E5 (DEMO-2 ruling): with the Store on, gems buy no power and supervisors pay none
+      blurb: 'The rare currency, earned in play. Gems buy convenience and looks, never power: chests cost gold and contracts souls.',
+      earn: [{ label: 'First clears and champion raids', tab: 'home' }, { label: 'Company promotions', tab: 'company' }, { label: 'The Daily Briefing', tab: 'home' }],
+      spend: [{ label: 'Change a career path', tab: 'crew' }],
+    } : {
       blurb: 'The rare currency. Supervisors trickle it in slowly.',
       earn: [{ label: 'First clears and champion raids', tab: 'home' }, { label: 'Company promotions', tab: 'company' }, { label: 'The Daily Briefing', tab: 'home' }, { label: 'Supervisors', tab: 'home' }],
       spend: [{ label: 'Treasury chests', tab: 'gear' }, { label: 'Hiring and Mythic Contracts', tab: 'hire' }, { label: 'Change a career path', tab: 'crew' }],

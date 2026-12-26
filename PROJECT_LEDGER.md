@@ -8281,3 +8281,16 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-016 -->
 ### 20261226-claude-v1-e6-016 — E6: DEMO-2's bugs: one prompt in raid 1, raid 2 winnable, no tour tip after skip
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. No coach mark shows while raid 1's brief card is up. Raid 2 is softened to 40/45 % hero HP/attack, so the forecast reads "Likely win" on all 96 runs. The first-Home Spotlight is marked seen for walkthrough companies, so nothing tour-like shows after Skip tour. Evidence: 96 runs with the wiring: median 5 raids, max 7, loss run ≤ 2. tsc 0; vitest 2651 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-016.md).
+
+<!-- change: 20261226-claude-e5-013 -->
+### 20261226-claude-e5-013 — DEMO-2: the Treasury sold contracts for gems; with the Store on contracts show souls only, and no gem price appears on a power item
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- **Bug (DEMO-2, preview, 20h → Treasury):** the Executive search card (`RosterUi.tsx` `HiringContractCard`, also in the Tavern) printed the shipped `CONTRACT.gems`/`MYTHIC_CONTRACT.gems` (150 / 600 gems) and gated on gems, though the engine already charged souls with the Store on.
+- **Fix (the lead's ruling: contracts are paid in souls only):** the card reads `contractTerms`/`contractBalance`: souls with the Store on (the Mythic shows "Mythic Contracts open at Dungeon 11." before D11), the shipped 150 / 600 gems with the switch off (shipped balance unchanged). `CurrencySheet` `walletGuide('gems')`: with the Store on, gems spend only on a career change, and Supervisors is gone from the earn list.
+- **Test:** `tests/store-power-prices.test.tsx` (no gem price on any power item: engine contracts and chests, the Executive search card on 20h and D11, the wallet's gem page, the Store's gem items; switch-off parity). It fails on the old card (2 of 5). Merges `claude/v1-build` @ c670829 first (a fast-forward). [Work log](worklogs/claude/20261226-claude-e5-013.md).
+
+<!-- change: 20261226-claude-e5-014 -->
+### 20261226-claude-e5-014 — Q2: the Competitor Analysis Petty Cash cap under economy v2 (the test's bound, not the engine)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- **Finding:** the cap already scales. `reportOf` pays `min(VISIT.reCap, re) × raidPot(frontierN(c), 1, false)`, and `raidPot` follows economy v2's magnitudes (`potStep` → `magStep`). Under v2 the save's pot is 2.5e9, so 3,125,000,000 is exactly 1.25 RE: correctly capped. The test bounded gold by `VISIT.reCap × 1e9`, which holds only in today's gold.
+- **Fix:** `tests/v2-site-visit-events.test.ts` bounds gold by `VISIT.reCap × raidPot(frontierN(c), 1, false)`, the pot the report pays from, and adds `capped === (re > reCap)`. No engine change. Q2's `it.skipIf(V2_ACTIVE)` gate (on claude/v1-q2) can go. [Work log](worklogs/claude/20261226-claude-e5-014.md).
