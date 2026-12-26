@@ -8835,3 +8835,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `main.v4-app { overflow: clip }` in `shell/v2-shell.css`, so script and `scrollIntoView` can no longer slide the shell sideways. Measured: `main.scrollLeft` after a scripted scroll goes from 240 to 0.
 - theme09's ember band stays one tile wider on purpose (compositor animation, V1-04); clip removes the scroll container.
 - **Gates:** lint 34/34; build 0; phone e2e 78 passed with S2's scroll spec included. The two failures are the known contrast cases on this branch alone. [Work log](worklogs/claude/20261226-claude-v1-k1-016.md).
+
+<!-- change: 20261226-claude-v1-town-020 -->
+### 20261226-claude-v1-town-020 — Dungeons: Ready for Dungeon N in the portfolio (econ v2, deferred read); one banner at a time (E6)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) in HomeScreen.tsx.
+- The kit's Ready card sits on the next dungeon's row with `readyForNext` text. It shows under economy v2 only, read a frame behind and only while the list is open.
+- Banners: the NOW card first, then the board note, then the orientation offer. The orientation offer for new players with the intro switch off is flagged to E6 and the lead.
+- Gates: tsc 0; vitest 3,315 passed; full phone e2e 79 passed and 1 skipped of 80. [Work log](worklogs/claude/20261226-claude-v1-town-020.md).
