@@ -5408,3 +5408,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change; version unchanged.
 - [Audit](docs/proposals/redesign-v2/lane2/AUDIT.md): Crew, the monster file, the Tavern, Staffing, Temp Agency and interim supervisors on v0.30.0 at 390×844 (fresh, 3 h, 20 h, state-temps). 36 confusions, taps for 8 tasks, render cost at 4× CPU (306 monsters: Crew re-open 298 ms, file 271 ms, Arrange posts 1,739 nodes). 40 before screens.
 - The 20 h save holds 30 monsters and 306 desks, not ~300 monsters. [Work log](worklogs/claude/20261226-claude-redesign-l2-001.md).
+
+<!-- change: 20261226-claude-redesign-l2-002 -->
+### 20261226-claude-redesign-l2-002 — Redesign v2 Lane 2: prototype data from the golden saves
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- `docs/proposals/redesign-v2/lane2/tools/lane2.data.ts` computes `shared/lane2-data.js` from fresh, 3h, 20h, state-temps and 20h after Staff every desk (306 monsters) with the v0.30.0 engine; 201 monster looks and 36 gear icons copied from `src/v04/art/v05/`. Cross-checked against the live screens (836 gold / 76 a hire / −39% auto-merge on 3h). 20h-306 auto-merge: 104 Mergers, power 2.01M → 0.95M, fees 467K. [Work log](worklogs/claude/20261226-claude-redesign-l2-002.md).
