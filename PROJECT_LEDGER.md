@@ -6123,3 +6123,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e5-004 — `ui/store` joins the token-only system sheets in `tests/v1-system-lint.test.ts` (separate commit)
 - Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
 - Adds `src/v04/ui/store` to `SYSTEM_DIRS`, so the Store's sheet is held to tokens only instead of the shrink-only baseline (stricter, not a skip). [Work log](worklogs/claude/20261226-claude-e5-004.md).
+
+<!-- change: 20261226-claude-e5-005 -->
+### 20261226-claude-e5-005 — E5 slice 2: the Store drill-in UI (Spend gems / Get gems), money products shown "Coming with the app"
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- `engine/store/catalog.ts`: gem packs, Welcome Packet (from the D2 clear), Expense Account, Do Not Disturb sign (all `state: 'app'`, display prices only); gem items each `pvp: 'none'`, `random: false`; earn sources read from the engine's own tables.
+- `ui/store/StoreScreen.tsx` + `store.css` (token-only system sheet): title bar "‹ Treasury · Store", balance, two tabs; `StoreEntryRow` for the Treasury, rendered only with the switch on. Not wired into V04App (lead/S4).
+- Shots at 390×844: [spend](docs/qa/e5/store-spend.png), [get](docs/qa/e5/store-get.png). [Work log](worklogs/claude/20261226-claude-e5-005.md).
