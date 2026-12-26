@@ -6245,3 +6245,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Wallet anywhere:** `Hud.tsx` exports `WalletPills` and `useWallet(company, onGo?)` for S2's raid HUD; without `onGo` the rows are text.
 - **Walkthrough tabs:** `MainBar` takes `hidden` for E6's walkthrough (absent tabs, slot kept, Defend always shows). The lead passes it once `introTabVisible` lands.
 - **Gates:** tsc 0; full vitest 2605 passed, 0 failed; build 0; phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-k1-005.md).
+
+<!-- change: 20261226-claude-v1-k1-006 -->
+### 20261226-claude-v1-k1-006 — Q1-003: Defend names the empty boss room, from the board's read (lead-owned defend.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit because `defend.ts` is lead-owned (doc 78 §2).
+- **Empty room:** read from the gate's posts (`emptyBossGate`, the board's read), so the Defend tab and the board cannot disagree. A posted gate that the preview could not simulate reads Risky.
+- **Status:** the room is named, e.g. "Mini-boss room empty".
+- **Test:** `tests/v10-navigation.test.tsx` 22/22. [Work log](worklogs/claude/20261226-claude-v1-k1-006.md).
