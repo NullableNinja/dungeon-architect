@@ -308,4 +308,14 @@ describe('the Town screen', () => {
     reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); });
     expect(acted).toHaveLength(n);
   });
+  it('E6: a place that opens with something free while the Town is up takes the street to it (the Tavern at b4)', () => {
+    setFeature('intro', true);
+    try {
+      const c = newPlayerCompany('town-b4');
+      render({ ...c, intro: { beat: 'b0' } } as CompanyState, () => {});
+      expect(card()).toBe('Dungeons'); // before the Tavern beat, Dungeons stands alone
+      render({ ...c, intro: { beat: 'b4' } } as CompanyState, () => {}); // the walkthrough opens the Tavern (free hire)
+      expect(card()).toBe('Tavern');
+    } finally { setFeature('intro', null); }
+  });
 });

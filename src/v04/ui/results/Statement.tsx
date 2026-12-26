@@ -107,6 +107,8 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   // waits on it. One fix per statement: once taken (or the player starts the next raid) Next raid is the primary again.
   const [fixed, setFixed] = useState(false);
   useEffect(() => { setFixed(false); }, [o]);
+  const [revealed, setRevealed] = useState(false); // R2: the short reveal (the takings count up, the stamp lands); a tap skips it
+  useEffect(() => { setRevealed(false); }, [o]);
   const lossRead = useMemo(() => (!o.won && !o.abandoned ? safeLossRead(company, o) : null), [o, company]);
   // The lead (Q1 report 02): when the loss read gives no fix to apply (a herding tip), the best fix still leads if there is
   // one (raid/BestFix: the same advice ranking as the Menu's answer and the first-raid card).
@@ -163,13 +165,14 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
     {/* R2 (doc 69 step 2, lane 1 results; LANGUAGE C10): what happened, why, what next, on one page. The paper form's
         title and meta rows give way to a kicker line; the result is the big word with its stamp. */}
-    <section className="v6-sheet pa-sheet s2-st" data-kind="statement" aria-labelledby="pa-st-title" data-won={o.won || undefined}>
+    <section className="v6-sheet pa-sheet s2-st" data-kind="statement" aria-labelledby="pa-st-title" data-won={o.won || undefined} data-revealed={revealed || undefined}
+      onPointerDown={() => setRevealed(true)} /* R2: a tap skips the reveal from the first frame */>
       <header className="s2-st-head">
         <div className="s2-st-kicker"><h2 id="pa-st-title" className="s2-st-h2">Quarterly Statement</h2><span className="pa-kicker">{o.raidNo ? `Raid ${Math.min(o.raidNo, total)}` : 'Raid'} · {nameOf(d)} · {o.partyName}</span></div>
         <div className="s2-st-title"><p className="v6-outcome-headline pa-headline">{o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : 'Escaped'}</p>
           <Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} /></div>
       </header>
-      <Numbers o={o} />
+      <Numbers o={o} skip={revealed} />
       {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} />}
       {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
@@ -221,16 +224,17 @@ function resultLine(c: CompanyState, o: RaidOutcome): string {
 }
 
 /** Three big numbers that count up: gold, souls, gear. */
-function Numbers({ o }: { o: RaidOutcome }) {
+function Numbers({ o, skip = false }: { o: RaidOutcome; /** R2: the reveal was skipped: show the totals at once */ skip?: boolean }) {
   const gear = o.items.length;
   return <div className="pa-nums" role="list" aria-label="Takings">
-    <Num icon={<UiIcon name="gold" />} value={o.gold} label="gold" delay={0} sign />
-    <Num icon={<UiIcon name="soul" />} value={o.souls ?? 0} label="souls" delay={150} sign />
-    <Num icon={<UiIcon name="chest" />} value={gear} label={o.issued ? 'gear, equipped' : 'gear'} delay={300} />
+    <Num icon={<UiIcon name="gold" />} value={o.gold} label="gold" delay={0} sign skip={skip} />
+    <Num icon={<UiIcon name="soul" />} value={o.souls ?? 0} label="souls" delay={150} sign skip={skip} />
+    <Num icon={<UiIcon name="chest" />} value={gear} label={o.issued ? 'gear, equipped' : 'gear'} delay={300} skip={skip} />
   </div>;
 }
-function Num({ icon, value, label, delay, sign = false }: { icon: ReactNode; value: number; label: string; delay: number; sign?: boolean }) {
-  const shown = useCountUp(value, delay);
+function Num({ icon, value, label, delay, sign = false, skip = false }: { icon: ReactNode; value: number; label: string; delay: number; sign?: boolean; skip?: boolean }) {
+  const counted = useCountUp(value, delay);
+  const shown = skip ? value : counted;
   return <div className="pa-num" role="listitem" aria-label={`${sign && value > 0 ? '+' : ''}${abbreviate(value)} ${label}`} data-value={value}>
     {icon}<b aria-hidden="true">{sign && value > 0 ? '+' : ''}{abbreviate(shown)}</b><small aria-hidden="true">{label}</small>
   </div>;

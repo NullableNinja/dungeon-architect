@@ -5,7 +5,7 @@
 // then Gear and Remodel, and search. Dungeons, Crew, the Tavern, the Forge, the Handbook and Settings live in the bar, the Town and the Menu (S6). Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
 // one place), so tiles and chips carry neutral counts. Clock out is gone: an empty in-tray says when it is a good place to
 // stop. Presentation only; every claim is the engine's own action.
-import { Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { PAGE_IDS } from '../../engine/album';
 import { activeDirective, envelopesHeld, letterAwaiting } from '../../engine/boardMeeting';
@@ -17,7 +17,7 @@ import { claimedCount } from '../../engine/daily';
 import { MAX_RANK } from '../../engine/data';
 import { OFFLINE, reviewRaids } from '../../engine/data05';
 import { abbreviate } from '../../engine/format';
-import { careerView } from '../../engine/promotion';
+import { careerView, rankGoalLine } from '../../engine/promotion'; // E8: the next rank's goal in time
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from '../../engine/talents';
 import { isUnlocked, nextLocked, type FeatureId } from '../../engine/unlocks';
 import { introAllows } from '../../engine/intro';
@@ -44,7 +44,24 @@ import { DialogScope } from '../focus';
 import { FranchiseEditor } from '../lazyScreens'; // Remodel's own chunk, loaded when opened
 import { permitsLeft } from '../../engine/franchise';
 import { frontierOf } from '../defend'; // K1's kit: one lock style (L1), the partners chip (doc 70 §3.4)
+import { EndlessCard } from '../endless/EndlessCard'; // E2: tiny and eager-safe; hides itself while the switch is off
+import { divisionsUnlocked } from '../../engine/divisions';
+import { featureOn } from '../../engine/features';
 import './hq.css';
+
+const EndlessOverlay = lazy(() => import('../endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
+
+/**
+ * E2 / doc 71 merge map: the Postal and Kitchen divisions retire into the Endless Dungeon as six boards. A player who
+ * had divisions gets one small hand-off card; nothing of theirs moves (company.divisions stays as it is).
+ */
+export function DivisionsHandoff({ company, onOpen }: { company: CompanyState; onOpen: () => void }) {
+  if (!featureOn('endless') || !divisionsUnlocked(company)) return null;
+  return <section className="hq-handoff" aria-label="Divisions" data-divisions-handoff>
+    <p>The Postal and Kitchen divisions are now Endless boards.</p>
+    <EndlessCard company={company} onOpen={onOpen} />
+  </section>;
+}
 
 export interface DeskTile { id: string; name: string; icon: UiIconName; value: string; caption: string; note?: string; target: NavTarget; feature?: FeatureId; locked?: string; branches?: boolean }
 
@@ -166,6 +183,7 @@ export function BranchCard({ company: c, act, now, tray, onOpen, onCollect }: { 
 export function RankCard({ company: c, onOpen }: { company: CompanyState; onOpen: () => void }) {
   const v = careerView(c), cap = rankCapInfo(c), review = reviewProgress(c);
   const raids = Math.min(v.raids, v.review);
+  const goal = rankGoalLine(c); // "Rank 6: about 40 min of training"; the cap's own why shows instead while capped
   return <button type="button" className="hq-career hq-rank ds-press" data-hq="company" data-rank-card data-intro="hq-career" onClick={onOpen}>
     <span className="ds-ring hq-ring" style={{ ['--v' as string]: review }} aria-hidden="true"><RankBadge rank={c.rank} /></span>
     <span className="hq-career-copy">
@@ -180,6 +198,7 @@ export function RankCard({ company: c, onOpen }: { company: CompanyState; onOpen
         <span className="hq-meter" data-meter="review"><span>Review: raids repelled</span><span>{raids} of {v.review}{raids >= v.review ? ' ✓' : ''}</span>
           <i className="hq-bar is-review" aria-hidden="true"><i style={{ width: `${Math.min(100, (raids / Math.max(1, v.review)) * 100)}%` }} /></i></span>
       </span>}
+      {goal && !cap.capped && <small className="hq-rank-goal" data-rank-goal>{goal}</small>}
       <span className="ds-sr">{trackText(c)}</span>
     </span>
     <span className="hq-go">Career ›</span>
@@ -252,6 +271,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   const open = hub.filter(t => !t.locked).length, nextTile = nextHubTile(c, hub);
   // Remodel entry (S5): the floor plan of the frontier dungeon, one tap from HQ (it also stays on each dungeon).
   const [remodel, setRemodel] = useState(false);
+  const [endless, setEndless] = useState(false); // E2's overlay, from the Divisions hand-off card
   const front = frontierOf(c), raidHere = c.raid?.dungeon === front.n;
   return <div className="v4-screen v10-hq hq-desk hq-hub">
     <header className="hq-head"><h2>Company HQ</h2><small>Your rank and the company’s departments</small></header>
@@ -259,6 +279,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
     {introAllows(c, 'hq_rank') && <RankCard company={c} onOpen={() => go(rows.company!.target)} />}
     {/* E6 walkthrough (doc 74): during Dungeon 1 only the rank card shows; the rest of the hub is absent, not greyed */}
     {introAllows(c, 'hq_other_rows') && <>
+    <DivisionsHandoff company={c} onOpen={() => setEndless(true)} />
     <PartnersCard company={c} estimate={partners} onOpen={() => go(rows.buyout?.target ?? { room: 'company', company: 'buyout' }, rows.buyout?.feature)} />
 
     <section ref={tray} className="hq-tray" aria-labelledby="hq-tray-h" data-tray-count={items.length}>
@@ -287,6 +308,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       <UiIcon name={rows.gear.icon} /><span><b>Gear</b><small>Inventory, loadouts and auto-equip</small></span><span aria-hidden="true">›</span></button>}
     {isUnlocked(c, 'remodel') && <button type="button" className="hq-remodel ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}>
       <UiIcon name="floor" /><span><b>Remodel Dungeon {front.n}</b><small>{raidHere ? 'Locked during the raid' : `${permitsLeft(front)} permit${permitsLeft(front) === 1 ? '' : 's'} · move rooms and traps on its floor plan`}</small></span><span aria-hidden="true">›</span></button>}
+    {endless && <DialogScope><Suspense fallback={null}><EndlessOverlay company={c} act={act} onClose={() => setEndless(false)} /></Suspense></DialogScope>}
     {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} onGo={t => go(t)} /></Suspense></DialogScope>}
 
     {(() => {

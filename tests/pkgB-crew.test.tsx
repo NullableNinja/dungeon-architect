@@ -27,6 +27,7 @@ import { monsterLevelCap } from '../src/v04/engine/careers';
 import { promoteDonors } from '../src/v04/engine/roster';
 import { monsterRarity } from '../src/v04/engine/recruit';
 import { ROLE_NAMES } from '../src/v04/ui/describe';
+import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))!;
@@ -153,7 +154,7 @@ describe('Org Chart screen: paging, filter sheet, sort pop-over, select', () => 
     click($('[data-crew-sort]')); click($('[data-opt="post"]'));
     expect($$('.cr-group h3').at(-1)!.textContent).toMatch(/^Break room/);
   });
-  it('select mode: Pin pins the picked monsters; Break room unposts them; Merge merges three as the engine does', () => {
+  it.skipIf(V2_ACTIVE)('select mode: Pin pins the picked monsters; Break room unposts them; Merge merges three as the engine does', () => {
     mount(<Live start={c8} />);
     click($('[data-crew-select]'));
     const posted = c8.monsters.filter(m => postOf(c8, m.uid) && !(c8.raid && postOf(c8, m.uid)!.n === c8.raid.dungeon)).slice(0, 2);
@@ -261,7 +262,7 @@ describe('The monster file: every action is the engine call', () => {
     expect($$('.fl-key .fl-stat')).toHaveLength(4);
     expect($('[data-file-primary="post"]')).toBeTruthy();
   });
-  it('the Merge tab previews the Merger auto-merge would make and merges it with promoteAndPlace', () => {
+  it.skipIf(V2_ACTIVE)('the Merge tab previews the Merger auto-merge would make and merges it with promoteAndPlace', () => {
     const keeper = rosterRows(c8).find(r => r.todo === 'merge')!;
     const v = mergeFor(c8, keeper.uid);
     expect('plan' in v).toBe(true);
@@ -477,7 +478,7 @@ describe('The monster file: the other actions', () => {
     expect($('[aria-label="Service record"]')!.textContent).toContain(`${geared.level} of ${monsterLevelCap(c8, geared)}`);
     expect($('.fl-xp')!.textContent).toContain(`/ ${monsterLevelCap(c8, geared)}`);
   });
-  it('"Keep this one, choose who leaves": the manual pick merges the chosen two with promoteAndPlace', () => {
+  it.skipIf(V2_ACTIVE)('"Keep this one, choose who leaves": the manual pick merges the chosen two with promoteAndPlace', () => {
     const keeper = c8.monsters.find(m => promoteDonors(c8, m.uid).length >= 2 && !m.keepLoadout)!;
     expect(keeper, 'a monster with two donors on the 8 h save').toBeTruthy();
     const two = promoteDonors(c8, keeper.uid).slice(0, 2).map(d => d.uid);

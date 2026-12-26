@@ -47,3 +47,6 @@
 .rm-board { display: grid; gap: var(--s2); }
 .rm-stage { height: 360px; overflow: hidden; border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--edge); }
 .rm-dock { padding: var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom)); background: var(--surface-sheet); box-shadow: inset 0 1px 0 var(--edge); }
+
+/* Q1 item 6: the Plans sheet's "In use" card is the current plan, drawn at full strength (not a dead, faded button) */
+.v9-design.v9-design-current:disabled { opacity: 1; box-shadow: inset 0 0 0 2px var(--v9-teal-dk); }

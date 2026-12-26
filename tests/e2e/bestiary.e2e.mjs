@@ -1,10 +1,10 @@
-// E4 (docs/75): the Bestiary through the "New in preview" hub (doc 78 §6), in the real browser at the phone sizes.
-// The hub entry backfills the slice from the save, the home shows the ready pages, a wing opens, a tile opens E4b's
+// E4 (docs/75): the Bestiary through its Town place (S7's street), in the real browser at the phone sizes.
+// The entry backfills the slice from the save, the home shows the ready pages, a wing opens, a tile opens E4b's
 // file, Claim all claims through the ceremony, and every surface passes axe (0 serious), no text under 12 px and no
 // visible control under 44 px. Runs with the phone smoke (playwright.config.mjs).
 import { readFileSync } from 'node:fs';
 import { runAxe, tinyText } from './a11y-probe.mjs';
-import { dismissAway, dismissTip, expect, mainNav, readCompany, SAVE_KEY, test } from './session.mjs';
+import { dismissAway, dismissTip, enterBuilding, expect, mainNav, readCompany, SAVE_KEY, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
@@ -26,14 +26,13 @@ async function openBestiary(page, name) {
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  await page.locator('.pv-fab').tap();
-  const hub = page.getByRole('dialog', { name: 'New in preview' });
-  await expect(hub).toBeVisible();
-  await hub.getByText('Bestiary', { exact: true }).first().tap();
+  // The real path (S7): the Bestiary is a place on the Town street. Walking there from the bar also leaves whatever
+  // room the save opened on (the 20 h save opens on Dungeons with a raid result up, where the preview hub is hidden).
+  await enterBuilding(page, 'bestiary', 'Bestiary');
   await expect(page.locator('[data-room="bestiary"]')).toBeVisible();
 }
 
-test('the Bestiary from the preview hub, 20h save: home, a wing, a file, Claim all', async ({ app }) => {
+test('the Bestiary from its Town place, 20h save: home, a wing, a file, Claim all', async ({ app }) => {
   const { page } = app;
   await openBestiary(page, '20h');
   const room = page.locator('[data-room="bestiary"]');

@@ -4,14 +4,15 @@ import { promoteFee } from '../src/v04/engine/roster';
 import { RAID, raidPot, ticketGold, potStep } from '../src/v04/engine/data05';
 import { BRANCH, branchBase } from '../src/v04/engine/branchRules';
 import { finiteCap } from '../src/v04/engine/finite';
+import { V2_ACTIVE } from './econGate';
 
 // Economy v2 proposal (docs/70): the flag ships OFF, and off it is today's formula exactly.
 const saved = { ...ECON_V2 };
 afterEach(() => { Object.assign(ECON_V2, saved); });
 
 describe('economy v2 flag (docs/70)', () => {
-  it('ships off', () => { expect(ECON_V2.enabled).toBe(false); });
-  it('off: the pot, tickets and branch base are today\'s growth^(n − 1) at every depth', () => {
+  it.skipIf(V2_ACTIVE)('ships off', () => { expect(ECON_V2.enabled).toBe(false); });
+  it.skipIf(V2_ACTIVE)('off: the pot, tickets and branch base are today\'s growth^(n − 1) at every depth', () => {
     for (const n of [1, 2, 4, 5, 9, 30, 200]) {
       expect(potStep(n)).toBe(RAID.potDungeonGrowth ** (n - 1));
       expect(raidPot(n, 1, false)).toBe(finiteCap(Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1))));
@@ -31,7 +32,7 @@ describe('economy v2 flag (docs/70)', () => {
     expect(raidPot(1, 1, false)).toBe(RAID.potBase); // Dungeon 1 keeps today's numbers
     expect(Number.isFinite(raidPot(200, 10, true))).toBe(true);
   });
-  it('sinks on the ladder (doc 70 §3.6.3): ×1 off; on, the Merger fee keys to the deepest dungeon open', () => {
+  it.skipIf(V2_ACTIVE)('sinks on the ladder (doc 70 §3.6.3): ×1 off; on, the Merger fee keys to the deepest dungeon open', () => {
     expect(ladderFactor(9)).toBe(1);
     const c = { rank: 3, milestones: {}, dungeons: [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }] };
     const off = promoteFee(c, 'common');

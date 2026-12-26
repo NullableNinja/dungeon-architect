@@ -25,10 +25,24 @@ export interface SoftRaid { dungeon: number; raid: number; hpPct: number; atkPct
 // v0.31 hotfix 007: raid 1 of Dungeon 1 is the staged teaching win. Its heroes (already at the tutorial's 0.45) were
 // still beaten by the Heart's starters on a final-boss coin flip: 6% of first raids lost on Auto and up to 43% by hand.
 // At 40% HP / 50% attack no first raid was lost in 9,000 (1,500 seeds × Auto and five hand-play policies).
-export const FIRST_COMPANY: { soft: SoftRaid[] } = { soft: [{ dungeon: 1, raid: 1, hpPct: 40, atkPct: 50 }, { dungeon: 1, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 4, hpPct: 85, atkPct: 90 }] };
+export const FIRST_COMPANY: { soft: SoftRaid[]; mercy: { dungeon: number; fromRaid: number; stepPct: number; maxPct: number } } = {
+  soft: [{ dungeon: 1, raid: 1, hpPct: 40, atkPct: 50 }, { dungeon: 1, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 4, hpPct: 85, atkPct: 90 }],
+  // H1 (20261226-claude-h1-012, the lead's ruling on D1's wall): mercy on a first company's D1 raids from raid 2 (the
+  // Champion is raid 5). Each D1 raid lost so far takes `stepPct` off the next party's HP and attack, up to `maxPct`. A
+  // player who keeps winning never meets it (D1's pacing target holds); the walkthrough keeps its own table (introSoft).
+  mercy: { dungeon: 1, fromRaid: 2, stepPct: 10, maxPct: 40 },
+};
 /** v1.0 readiness #2: the softening raid `raidNo` of HQ dungeon n gets for this company (null = none). */
-export const firstCompanySoft = (c: Pick<CompanyState, 'buyouts'>, n: number, raidNo: number, replay: boolean, hq: boolean): SoftRaid | null =>
-  (hq && !replay && !((c.buyouts ?? 0) > 0) ? FIRST_COMPANY.soft.find(x => x.dungeon === n && x.raid === raidNo) ?? null : null);
+export const firstCompanySoft = (c: Pick<CompanyState, 'buyouts'> & Partial<Pick<CompanyState, 'dungeons'>>, n: number, raidNo: number, replay: boolean, hq: boolean): SoftRaid | null => {
+  if (!hq || replay || (c.buyouts ?? 0) > 0) return null;
+  const row = FIRST_COMPANY.soft.find(x => x.dungeon === n && x.raid === raidNo) ?? null;
+  const m = FIRST_COMPANY.mercy;
+  const lost = n === m.dungeon && raidNo >= m.fromRaid ? Math.max(0, Math.trunc(c.dungeons?.find(d => d.n === n)?.raidsLost ?? 0)) : 0;
+  const ease = Math.min(m.maxPct, lost * m.stepPct);
+  if (!ease) return row;
+  const base = row ?? { dungeon: n, raid: raidNo, hpPct: 100, atkPct: 100 };
+  return { ...base, hpPct: Math.round(base.hpPct * (100 - ease) / 100), atkPct: Math.round(base.atkPct * (100 - ease) / 100) };
+};
 
 /** The Interim Supervisor is a `manager` flagged `interim`; `since` is when it clocked in (absent until the app stamps it). */
 export type ManagerState = { level: number; interim?: true; since?: number };

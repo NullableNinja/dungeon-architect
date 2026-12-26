@@ -246,8 +246,15 @@ export interface DedicatedResult { seeds: string[]; longestStarvedMin: number[];
 export function dedicatedStudy(seeds: string[], hours = 20): DedicatedResult {
   const out: DedicatedResult = { seeds, longestStarvedMin: [], fill8: [], fill20: [], gold20: [], depth20: [], monsters20: [] };
   for (const seed of seeds) {
-    let fill8 = NaN;
-    const r = simulatePacing(seed, hours, { ...REAL_PLAYER, crew: 'dedicated', policy: { afterRaid: (c, ctx) => { if (Number.isNaN(fill8) && ctx.seconds >= 8 * 3600) fill8 = deskFill(c); return c; } } });
+    // fill8: the first raid past 8 h that did not open a dungeon. A raid that clears one opens the next with all its desks
+    // empty, and under economy v2 (dungeons twice as fast) that raid is often the first past 8 h (E1b, 2026-12-26: pace-a
+    // read 87.7% there, 100% at 7.98 h and at 8.25 h). Today's economy reads the same raid as before unless it opened one.
+    let fill8 = NaN, open = 0;
+    const r = simulatePacing(seed, hours, { ...REAL_PLAYER, crew: 'dedicated', policy: { afterRaid: (c, ctx) => {
+      const opened = c.dungeons.length > open; open = c.dungeons.length;
+      if (Number.isNaN(fill8) && ctx.seconds >= 8 * 3600 && !opened) fill8 = deskFill(c);
+      return c;
+    } } });
     out.longestStarvedMin.push(r1(r.longestStarvedMin)); out.fill8.push(Number.isNaN(fill8) ? deskFill(r.company) : fill8); out.fill20.push(deskFill(r.company));
     out.gold20.push(Number(r.company.gold.toPrecision(3))); out.depth20.push(frontierOf(r.company)); out.monsters20.push(r.company.monsters.length);
   }
