@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+// v1.0 S4 (Redesign v2, Tommy's gear mock-up): the Inventory's Rarity dropdown, the docked item card that follows the
+// grid, and the Item file that opens from it.
+import { act as reactAct } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { equip, grantItem, toggleLock } from '../src/v04/engine/actions';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { CONTENT, gearDef } from '../src/v04/engine/content';
+import type { Slot } from '../src/v04/engine/types';
+import type { Act } from '../src/v04/ui/act';
+import { GearScreen, STOCKROOM } from '../src/v04/ui/GearScreen';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let host: HTMLDivElement, root: Root;
+beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
+const noop: Act = () => {};
+const bySlot = (slot: Slot) => CONTENT.gear.find(g => g.slot === slot)!.id;
+function company(): CompanyState {
+  let c = newCompany('s4-gear');
+  c = grantItem(c, bySlot('weapon'), 'rare', 4, { stat: 'atk', value: 9.5 });
+  c = grantItem(c, bySlot('armor'), 'uncommon', 2);
+  c = grantItem(c, bySlot('trinket'), 'common', 1);
+  c = equip(c, c.monsters[0]!.uid, c.inventory[0]!.uid);
+  c = toggleLock(c, c.inventory[1]!.uid);
+  return { ...c, gold: 5000, bones: 400 };
+}
+const panel = () => document.querySelector('[data-item-panel]');
+const name = (c: CompanyState, n: number) => gearDef(c.inventory[n]!.defId).name;
+
+describe('S4 Gear: dropdown, docked card, Item file', () => {
+  it('the count line reads N / 200 and the card starts on the grid’s first cell', () => {
+    const c = company();
+    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+    expect(document.querySelector('.g6-count')!.textContent).toBe(`3 / ${STOCKROOM} items`);
+    expect(panel()!.getAttribute('aria-label')).toBe(`${name(c, 0)}, selected`);
+    expect(document.querySelectorAll('.g6-cell[aria-pressed="true"]')).toHaveLength(1);
+  });
+  it('the Rarity dropdown filters the grid, the count says so, and the card follows to the first match', () => {
+    const c = company();
+    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+    const select = document.querySelector<HTMLSelectElement>('select[aria-label="Rarity"]')!;
+    expect([...select.options].map(o => o.value)).toEqual(['any', 'common', 'uncommon', 'rare']); // only rarities you own
+    reactAct(() => { select.value = 'common'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(document.querySelectorAll('.g6-grid .g6-cell')).toHaveLength(1);
+    expect(document.querySelector('.g6-count')!.textContent).toBe('1 of 3 items');
+    expect(panel()!.getAttribute('aria-label')).toBe(`${name(c, 2)}, selected`);
+  });
+  it('tapping a cell moves the card; Item file opens the full file with the rest of the actions', () => {
+    const c = company();
+    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+    const armor = [...document.querySelectorAll<HTMLButtonElement>('.g6-cell')].find(b => b.getAttribute('aria-label')!.includes('locked'))!;
+    reactAct(() => armor.click());
+    expect(armor.getAttribute('aria-pressed')).toBe('true');
+    expect(panel()!.textContent).toContain('Locked');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    reactAct(() => document.querySelector<HTMLButtonElement>('.gx-file')!.click());
+    const file = document.querySelector('[role="dialog"]');
+    expect(file?.textContent).toContain(name(c, 1));
+    expect(file?.textContent).toContain('Unlock');
+  });
+});
