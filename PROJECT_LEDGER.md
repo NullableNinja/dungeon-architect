@@ -6796,3 +6796,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-010 — I2 wiring: mount E4b StoryHost behind the bestiary switch
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `V04App`: one `{featureOn('bestiary') && <StoryHost company act onDungeons={() => go({ room: 'dungeons' })} hold={introActive(company)} />}` at the app root (E4b docs/75 §6; lead message 16:46). `onBestiary` left unset until E4's room has an app-level opener. [Work log](worklogs/claude/20261226-claude-v1-i2-010.md).
+
+<!-- change: 20261226-claude-v1-i2-011 -->
+### 20261226-claude-v1-i2-011 — I2 wiring: E6 staging 1: introRaidStart in startRaid
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `raid.ts` startRaid spreads `introRaidStart(c, n, replay)` into the new RaidState (E6 WIRING 1: a staged D1 raid starts at gatesDone 2, one boss alarm). Plus the one import line from `./intro/staging`. [Work log](worklogs/claude/20261226-claude-v1-i2-011.md).

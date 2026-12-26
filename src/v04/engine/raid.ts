@@ -30,6 +30,7 @@ import { bump } from './lifetime';
 import { capCareer, careerEffects, dungeonCareerPct, effectSum, trapBonusPct } from './careers';
 import { RARITY_IDS } from './types';
 import { afterFirstSessionRaid, firstCompanySoft, type SoftRaid } from './firstSession'; // v0.8 WP-03; v1.0 readiness #2
+import { introDefersSupervisor, introForkChoice, introGates, introLoss, introRaidStart, introTileKind, introWinGold } from './intro/staging'; // v1.0 E6 docs/74 §6: Dungeon 1 staging (no change unless the walkthrough is running)
 import { bestCleared, recordMilestone } from './milestones'; // v0.8 X-07
 // v0.7b divisions
 import { RED_TAPE, gainRedTape, nudgesFor, redTapeOpen, redTapeRaid, redTapeTokens, type Nudge } from './redTape'; // v0.9 WP-02
@@ -227,6 +228,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
     monsterHp: {}, fought: [], revivesLeft: 0, pot, sack: 0, buffs: { attack: 0, defence: 0, speed: 0, luck: 0 }, fortify: {},
     log: [{ turn: 0, roll: null, tile: 0, kind: 'start', text: info.intro }], paid: 0,
     ...divisionRaidFields(division, n, replay), // v0.7b divisions
+    ...(introRaidStart(c, n, replay) as Partial<RaidState>), // v1.0 E6 docs/74 §6: a staged D1 raid has one boss alarm (gatesDone 2)
     ...(redTapeOpen(c) ? { redTape: RED_TAPE.start } : {}), // v0.9 WP-02
     ...(incidentsOpen(c) ? { incidents: true as const } : {}), // v0.10 battle controls
     ...(visit ? { nemesis: { visit: visit.visit, retry: visit.retry, ...(counter ? { counter } : {}) } } : {}), // v1.0 docs/50
