@@ -9986,3 +9986,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 62c072c0 and v1-s5 @ e5694cd0; ledger only.
 - **Held back: v1-s6 @ 1edd0524.** Its whatNext take on h1-017 lets "Collect all" lead a Risky dungeon on the merged tree (help-hub fails); S6 and H1 to agree.
 - Evidence: tsc 0; vitest 3686 passed, 0 failed; preview build OK; smoke clean; the Company screen is 390 px wide with its buttons inside. [Work log](worklogs/claude/20261226-claude-demo1-025.md).
+<!-- change: 20261226-claude-v0320-live-001 -->
+### 20261226-claude-v0320-live-001 — v0.32.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.32.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 84b3bd4 (bundle index-BSiuw_SJ.js) after 60 s. Live phone smoke: 155 passed .
