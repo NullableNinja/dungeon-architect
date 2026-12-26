@@ -8381,3 +8381,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-033 — I2 wiring: merge H1 spec drift fix, E3 lazy events, E3c
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-h1` `8784f72` (switches-on spec drift: `skipTour` locator handler in session.mjs, Case Files → Bestiary branch in tabs, offline skipped in preview; plus H1's small advice/help/nowSteps fixes and two tests), E3 `55aac9c` (live events lazy; its lead seam has V04App import `clockOf`/`liveEventsTick` from `./liveEvents/eager`), E3c `a67a981` (lazy season preview entry; test kit grants 6 Raffle Tickets). Gates: tsc 0; vitest 244 files / 3348 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head a0b44d7: 80 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-033.md).
+
+<!-- change: 20261226-claude-v1-e1-019 -->
+### 20261226-claude-v1-e1-019 — E1b: late hero step ×1.56 so the smoke stays under 90% with E8's away floor
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
+- E1b + E8 b05570ea, 8 seeds: roaming 8–12 h 86.1% (was 90.7%), dedicated 84.4%, wall 52.0%, seller 60.9%, starved ≤ 35.2 min.
+- Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-019.md).
