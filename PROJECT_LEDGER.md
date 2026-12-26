@@ -8162,3 +8162,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Ruling:** the caps belong to economy v2. With econV2 on, `capsOn(c)` is true only for `econ: 2` companies. With econV2 off, the caps switch alone decides, as before.
 - `engine/caps.ts`: `capsOn` takes the company, and all 14 internal calls pass it. `engine/actions.ts`: the gear check passes it.
 - Gates: tsc 0; 154 caps, econ v2, HQ, crew and gear tests pass; new `tests/caps-old-save-ruling.test.ts` 3/3. [Work log](worklogs/claude/20261226-claude-caps-oldsave-001.md).
+
+<!-- change: 20261226-claude-v1-a1-013 -->
+### 20261226-claude-v1-a1-013 — A1: Town S5 brief: Store, Bestiary and Endless facades
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1), on the lead's request. Branch `claude/v1-a1`.
+- New batch S5: `store`, `bestiary` and `endless`, each 600×900, base and lit, with emblem and door, the same as S4.
+- Added to the validator, the processor and compose_repaint. The brief and prompt are in the town-library README.
+- Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261226-claude-v1-a1-013.md).
