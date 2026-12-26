@@ -1,12 +1,12 @@
 {
-  "version": "0.29.0",
-  "milestone": "raid render performance; the v1.0 candidate",
+  "version": "0.30.0",
+  "milestone": "final QA fixes; the v1.0 release candidate",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "6800d7ec6afd49446a7a0a5edbebf457cdf6e4c2",
-  "sourceTree": "ab917995761dfcce2d1b987cb7afd578c52947f1",
-  "automatedTests": { "passed": 2529, "total": 2529, "skipped": 163, "phoneSmoke": "151/151" },
+  "sourceCommit": "cf87d92d5d67b9e5d5b3aee82185aea60babf3c5",
+  "sourceTree": "81e10ad9babdc63b3b2db4343f8b1faa039a8276",
+  "automatedTests": { "passed": 2541, "total": 2541, "skipped": 180, "phoneSmoke": "155/155" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "bce2c6c"
+  "previousDeployment": "f204c5d"
 }

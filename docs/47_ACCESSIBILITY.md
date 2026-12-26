@@ -269,6 +269,13 @@ Raids on the redesigned screen (long tasks over 50 ms per raid, every run listed
   the existing fallback for slow devices, but it is visible (fewer props), so it goes on the real-phone check (B19) and to the
   raid team.
 
+**On v0.28.0** (`claude/v1-next` 1f5ab1f, change `20261225-claude-perf-003`): merged once more, and the Defend button's threat
+read now skips the first render as well (lead decision, doc 43: the button reads "Dungeon N · raid K" for one frame after load).
+Base = 1f5ab1f, after = this head, 4×, median of 5: start-up task fresh 559 → **190** ms, 3 h 411 → 333 ms, 20 h 313 → 298 ms;
+"Defend ready" fresh 851 → 508 ms; Gear 3 h 202 → 90, 20 h 196 → 179; Collect all 3 h 152 → 0; Defend 20 h 194 → 198 (runs 159–267
+against 189–251: noise this round). Components per raid step 180 → 54. The raid and board code is the same as on 478f79c, so the
+raid rows above stand, the open lean item included.
+
 What changed (no rule, save or replay change; `RaidView.tsx` untouched):
 - **App root (`V04App`).** While a raid exists the deferred Defend read holds a marker instead of the company, so a raid step no
   longer renders the raid screen twice. The bar's dots, HQ's quick jobs and the memo queue wait while the raid screen is up.

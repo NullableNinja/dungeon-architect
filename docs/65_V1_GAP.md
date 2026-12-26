@@ -126,7 +126,28 @@ None of these is in C1–C12. Several are things Tommy has asked for, so he may 
 - Package D steps 1, 2, 4 and 8 (v0.14.0);
 - queue items 1–4, 6–17 and 19–23.
 
-## 5. The v1.0 criteria, re-measured on v0.21.0 (390×844)
+## 5. The v1.0 criteria, re-measured on v0.29.0 (the final re-check, wave 3)
+
+Build `claude/v1-next` 6800d7e (v0.29.0) plus the three fixes on `claude/v1-final-qa` (`20261226-claude-final-qa-001..004`).
+Method and evidence: [the final QA report](audits/2026-12-26-v029-final-qa.md). Statuses: met · partly · not met · needs a device ·
+needs Tommy · needs ChatGPT.
+
+| # | Status | Evidence (one line) |
+|---|---|---|
+| C1 | **met** | Fresh Rex and Vera passes on v0.29.0: Critical 0; the one High (C8-01, the board button over raid pop-ups) fixed with a test; all v0.22 Highs and Rex Mediums hold; 6 Mediums open, none a progress loss or a normal-play exploit |
+| C2 | **met** (engine fuzz re-run; browser fuzz last on v0.22) | rex-fuzz F1 and the rest of `REX_PROBES` 9 passed, `V022_PROBES` save fuzz passed, `vera29` save-field probes: no refusal or hang of a repairable save; VQ29-01/05 are forged-save values kept by repair (Medium/Low); boot-fuzz and two-tab not re-run (no save-format change since v0.22) |
+| C3 | **met (automation); needs Tommy** | Defend visible, unobscured, status fitting in every room and drill-in on fresh, 3 h and 20 h (`v1gap-walk`); a person finding Crew, Gear, Hire and the Handbook unaided is Tommy's check |
+| C4 | **needs Tommy** | Simulator first hour: D2 clears at 105–133 min, inside the guarded 1.2–6 h band (Vera v0.22 §6); whether the D2 champion wall is a quit point is the playtest's call |
+| C5 | **met on the simulator** | `LONG_GUARDS=1` v10-balance + pkgA-balance + battle replay 62/62 on 6800d7e (and on the fixed tip, `-004`), including the 8–12 h band |
+| C6 | **partly; needs ChatGPT** | Every shipped system has a Handbook page and a first-use memo; Package A's split pages now show with the engine's numbers (FQ-01 fixed, `-010`); 12 pages are lead drafts awaiting ChatGPT item 29 |
+| C7 | **met (automation); needs a device** | Doc 68's 9 moments each have sound, motion and a reduced-motion path (permanent supervisor added in B8); the by-ear check is on a phone |
+| C8 | **partly** | 404 shots on fresh/3 h/20 h and fixtures ([contact sheets](audits/2026-12-26-v029-evidence/)): the theme holds; C8-01 High and C8-08 Settings fieldsets fixed; basalt ink accents accepted as Package D design pending Tommy's eye; small truncations (Low) |
+| C9 | **met (automated)** | `a11y.e2e.mjs` in the full phone e2e (axe 0 serious, focus, Readable text) on both sizes; 0 text under 12 px on every walked screen |
+| C10 | **needs a device** | No raid task over 200 ms on the container at 4× (doc 47 §8b); start-up ~300 ms on long saves; the board-lean-at-a-fork watch item; Lighthouse on a mid phone is Tommy's |
+| C11 | **needs a device** | `offline.e2e.mjs` passes (service worker, offline reload, raid saved); real Android/iPhone install and `storage.persist()` untested |
+| C12 | **needs ChatGPT** | 0 placeholder words on walked screens; stand-ins remain: Town tab icon (`basement-start`), the Site Visit doors (CA-2 to CA-5), two emoji icons, 12 draft Handbook pages, copy round 2 |
+
+## 5a. The v1.0 criteria, re-measured on v0.21.0 (390×844) (history)
 
 Build `986fd0e`, `npx vite build`, preview on port 4845, Chromium (`/opt/pw-browsers/chromium`), DPR 2–3, reduced
 motion. The walk is `tests/e2e/v1gap-walk.probe.mjs` (report-only); the simulator run is `tools/sim/v1gap.sim.ts`.

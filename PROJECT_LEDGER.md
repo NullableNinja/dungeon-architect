@@ -5274,6 +5274,130 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates on the merged tree:** tsc 0; full vitest 2529 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 62/62.
 - **This is the build the final frozen-build QA re-check runs on** (doc 65 wave 3). Full gates in `release.sh 0.29.0`. [Work log](worklogs/claude/20261226-claude-v0290-001.md).
 
+<!-- change: 20261225-claude-v0290-live-001 -->
+### 20261225-claude-v0290-live-001 — v0.29.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.29.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f204c5d (bundle index-CJhYillY.js) after 50 s. Live phone smoke: 151 passed .
+<!-- change: 20261225-claude-perf-003 -->
+### 20261225-claude-perf-003 — C10 perf on v0.28.0: merged 1f5ab1f; the Defend read skips the first render (lead decision)
+- Date: 2026-12-26 UTC. Actor: Claude (performance engineer). Merge 101bb83 on `claude/v1-perf`, no PR. Only the ledger conflicted.
+- **Decision (lead, delegated; doc 43 row):** the Defend button's threat read starts deferred too, so for one frame after load it reads "Dungeon N · raid K". Browser only.
+- **Results (base 1f5ab1f, 4×, median of 5):** start-up task fresh 559 → 190 ms, 3 h 411 → 333, 20 h 313 → 298; Gear 3 h 202 → 90, 20 h 196 → 179; Collect all 3 h 152 → 0. Components per raid step 180 → 54.
+- **Gates:** tsc 0; vitest 2,529 passed / 0 failed; `LONG_GUARDS` 55/55; build OK; phone e2e 151 passed, 1 skipped. Open: the intermittent lean at forks (perf-002), the phone. [Work log](worklogs/claude/20261225-claude-perf-003.md).
+
+<!-- change: 20261226-claude-nav-test-001 -->
+### 20261226-claude-nav-test-001 — v10-navigation test preloads the lazy Handbook and reward-reveal chunks
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Failure:** "Escape and Back close the top sheet first…" failed on a clean v0.29.0 checkout run alone, after a container restart (cold module cache). The first Handbook open raced the lazy chunk (v1.0 W8 split, `20261225-claude-v1-backlog-001`), and the failing step moved between line 233 (the Handbook dialog) and 247.
+- **Not a game bug:** the app prefetches both chunks on idle.
+- **Fix:** the test preloads both chunks in `beforeAll`, as `tests/v1-explain.test.tsx` already does. Result: 21/21, three runs in a row.
+- Also merges `claude/v1-perf` 494f4b1 (`20261225-claude-perf-003`): the Defend button's first threat read is deferred, as the v0.29.0 entry records. [Work log](worklogs/claude/20261226-claude-nav-test-001.md).
+
+<!-- change: 20261226-claude-final-qa-001 -->
+### 20261226-claude-final-qa-001 — VQ29-04: Best team and Upgrade posts commit on the live company
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, final frozen-build re-check, doc 65 wave 3). Branch `claude/v1-final-qa` on 6800d7e (v0.29.0). Version unchanged.
+- Cause: the Dungeons board's Best team and Upgrade posts committed a render-time copy (`act(() => plan.company)`), so an action landing between the render and the commit (e.g. a Collect) was undone (Low; takings stayed pending).
+- Fix: both re-plan inside `act(c => …)` on the live company (`BoardStaff.tsx`). No rule or value change.
+- Tests: new `tests/v20-dungeons-first.test.tsx` VQ29-04 case failed first (both halves), 12/12 after. [Work log](worklogs/claude/20261226-claude-final-qa-001.md).
+
+<!-- change: 20261226-claude-final-qa-002 -->
+### 20261226-claude-final-qa-002 — C8-01: raid pop-ups cover the board's whole-board button
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, final re-check). Branch `claude/v1-final-qa`. Version unchanged.
+- Cause: the whole-board button (z-index 6000) and progress rail (5000) shared a stacking context with the raid pop-ups (z-index 50), so the button covered Card Shrine / Incident Report / memo text and stayed tappable behind the modal (High).
+- Fix: `.v6-raid-mode .v5-board-viewport { isolation: isolate; }` in `system/raidroom.css`. No value or rule change.
+- Tests: new e2e `raid-room` C8-01 failed first on phone and small; raid-room 10/10 after; system lint passes. [Work log](worklogs/claude/20261226-claude-final-qa-002.md).
+
+<!-- change: 20261226-claude-final-qa-003 -->
+### 20261226-claude-final-qa-003 — REX29-01: the board's Undo goes away once posts change by another path
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, final re-check). Branch `claude/v1-final-qa`. Version unchanged.
+- Cause: the Dungeons board's Undo pill stayed after a later staffing change (e.g. the goal's Post all), and tapping it pulled monsters out of posts that change had filled (Medium).
+- Fix: the Undo remembers the posts its change left and clears when they differ (`BoardStaff.tsx`). No rule or value change.
+- Tests: new `tests/v20-dungeons-first.test.tsx` REX29-01 case failed first, 13/13 after; e2e dungeons-first + staffing-drag 18/18. [Work log](worklogs/claude/20261226-claude-final-qa-003.md).
+
+<!-- change: 20261226-claude-final-qa-004 -->
+### 20261226-claude-final-qa-004 — the v0.29.0 final QA re-check (doc 65 wave 3): no Critical, the one High fixed; ready to cut but for ChatGPT and Tommy items
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, with Rex, Vera and C8 sub-agents). Branch `claude/v1-final-qa` on 6800d7e. Docs, evidence and probes only; version unchanged. [Report](docs/audits/2026-12-26-v029-final-qa.md); [work log](worklogs/claude/20261226-claude-final-qa-004.md).
+- **Findings:** Critical 0 · High 1 fixed (C8-01) · Medium 6, 1 fixed (REX29-01); open REX29-02 (Takeover File tap-through to a division switch), REX29-03 (loss fix "Do it" double tap buys the next fix too), VQ29-01 (forged star page pays at a fake depth; save edit), C8-08 (unthemed Settings fieldsets), FQ-01 (Package A house-voice Handbook pages hidden) · Low: VQ29-04 fixed; others listed.
+- **C1–C12** (doc 65 §5, new table): C1 met; C2 met (engine fuzz re-run); C3 met on automation, needs Tommy; C4 needs Tommy; C5 met on the simulator; C6 partly, needs ChatGPT; C7 met on automation, needs a device; C8 partly; C9 met; C10, C11 need a device; C12 needs ChatGPT.
+- **Contact sheets:** `docs/audits/2026-12-26-v029-evidence/contact-sheet-01..12.webp` (404 shots, fresh/3 h/20 h and fixtures, 390×844).
+- **Gates on 2efd35b:** tsc 0; vitest 2531 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 62/62; build OK; phone e2e 153 passed / 1 skipped / 0 flaky (`vite preview --port 4873`, `--retries=1 --trace off`).
+
+<!-- change: 20261226-claude-final-qa-005 -->
+### 20261226-claude-final-qa-005 — merge origin/claude/v1-next (e29eebf) into claude/v1-final-qa
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead). Merge commit at the lead's request, no rebase. Brings perf-003 (Defend's first threat read deferred), nav-test-001 (Handbook chunk preload in the test) and the v0.29.0 live record. Only the ledger tail conflicted; both histories kept.
+- Gates on the merged tree: tsc 0; vitest 2531 passed / 0 failed; build OK; phone e2e 153 passed / 1 skipped / 0 flaky; `LONG_GUARDS=1` 62/62. [Work log](worklogs/claude/20261226-claude-final-qa-005.md).
+
+<!-- change: 20261226-claude-final-qa-006 -->
+### 20261226-claude-final-qa-006 — merge origin/claude/v1-next (7199c74) into claude/v1-final-qa
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead). Merge commit at the lead's request before fixing the open Mediums (REX29-02, REX29-03, FQ-01, VQ29-01, C8-08). Only the ledger tail conflicted; this branch's entries kept. No source change. [Work log](worklogs/claude/20261226-claude-final-qa-006.md).
+
+<!-- change: 20261226-claude-final-qa-007 -->
+### 20261226-claude-final-qa-007 — VQ29-01: star pages past the deepest dungeon reached are dropped; chest souls finite
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged; no balance value changed.
+- Fix: `starReach` (deepest HQ dungeon, or best clear across runs + 1, since the book survives a buyout); repair drops pages past it, claims refuse past it; `chestSoulsAt` and the chest's souls go through `finiteCap`.
+- Tests: new `tests/v029-vq29-01.test.ts` 3 failed first, 4/4 after (the buyout case guards against over-filtering); 40 star/save files 579 passed. [Work log](worklogs/claude/20261226-claude-final-qa-007.md).
+
+<!-- change: 20261226-claude-final-qa-008 -->
+### 20261226-claude-final-qa-008 — REX29-02: a tap train that closes a pop-up or takeover can't hit what was under it
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged.
+- Fix: new `shell/tapShield.ts`; `overlays.release` of a shown pop-up/takeover arms it, so pointer clicks at that spot are swallowed for 400 ms (keyboard and synthetic clicks pass; taps elsewhere pass).
+- Tests: new `tests/v029-tap-shield.test.tsx` failed first, passes after. [Work log](worklogs/claude/20261226-claude-final-qa-008.md).
+
+<!-- change: 20261226-claude-final-qa-009 -->
+### 20261226-claude-final-qa-009 — REX29-03: a double tap on the loss fix buys only the fix shown
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged; no price change.
+- Fix: the Statement's and the LossPause card's "Do it" arm the tap shield (`-008`) after the buy, so the next fix rendered under the finger isn't bought by the same tap train.
+- Tests: new `tests/v029-rex29-03.test.tsx` failed first (each button separately), passes after; v1-ux2 17/17. [Work log](worklogs/claude/20261226-claude-final-qa-009.md).
+
+<!-- change: 20261226-claude-final-qa-010 -->
+### 20261226-claude-final-qa-010 — FQ-01: Package A's split Handbook pages show, with the engine's numbers; the duplicates retire
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged; no rule or value change.
+- Cause: the `stars` / `hostile_takeover` / `overtime_shifts` pages waited for FeatureIds that never shipped. They are lead drafts with pre-tuning numbers (reviews 6/15/24, now 9/18/27 from D4; Takeover "legendary", now 3 supply then 2 rare).
+- Fix: they show with Package A's own gates (Stars always; Takeover/Overtime "Opens after Dungeon 6" until the Projects clear); numbers read from `STARS`/`PROJECTS` in the fallback and corrected in `handbook.json`; `performance_stars` and `special_projects` retired (`RETIRED_PAGES`); `petty_cash` stays.
+- Tests: `tests/v1-explain.test.tsx` FQ-01 failed first, passes after; Handbook suites 449/449. [Work log](worklogs/claude/20261226-claude-final-qa-010.md).
+
+<!-- change: 20261226-claude-final-qa-011 -->
+### 20261226-claude-final-qa-011 — C8-08: Settings' Text and Text size groups match the paper groups
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged.
+- Fix: two token-only rules in `system/system.css`: no browser fieldset frame, the Motion segment's legend type.
+- Tests: new e2e `a11y` C8-08 failed first (2 px frame) on both sizes; a11y e2e 14/14 after; system lint passes. [Work log](worklogs/claude/20261226-claude-final-qa-011.md).
+
+<!-- change: 20261226-claude-final-qa-012 -->
+### 20261226-claude-final-qa-012 — REX29-02 follow-up: the tap shield arms on commit buttons only, not on every pop-up close
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead). Branch `claude/v1-final-qa`. Version unchanged.
+- Cause: `-008`'s generic arm in `overlays.release` swallowed the raid's "Open the doors" after the away sheet closed at the same spot (6 small-phone e2e failures on 9b13fea).
+- Fix: the queue no longer arms; the Takeover's File the report and the Overtime File arm it (with the loss fix, `-009`); a tap in a dialog that opened after arming passes.
+- Tests: `tests/v029-tap-shield.test.tsx` rewritten (each case failed first); e2e qa-v011, raid-room, tabs, pkga, results 90/90. [Work log](worklogs/claude/20261226-claude-final-qa-012.md).
+
+<!-- change: 20261226-claude-final-qa-013 -->
+### 20261226-claude-final-qa-013 — final QA round 2: every Medium fixed; gates green on 39b1b0b
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead). Docs only; version unchanged. [Report](docs/audits/2026-12-26-v029-final-qa.md) (round 2 table); doc 65 §5 C6 and C8 updated. [Work log](worklogs/claude/20261226-claude-final-qa-013.md).
+- Fixed at the lead's request: VQ29-01 (`-007`), REX29-02 (`-008`, narrowed in `-012` after 6 small-phone e2e failures), REX29-03 (`-009`), FQ-01 (`-010`), C8-08 (`-011`). Open: Lows and the VQ29-06 rule call.
+- Gates on 39b1b0b: tsc 0; vitest 2539 passed / 0 failed; build OK; phone e2e 155 passed / 1 skipped / 0 flaky; `LONG_GUARDS=1` 62/62.
+
+<!-- change: 20261226-claude-v0300-001 -->
+### 20261226-claude-v0300-001 — version 0.30.0: the final QA pass and every Medium fixed; the v1.0 release candidate
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merged from `claude/v1-final-qa`** (7df3cc8, `20261226-claude-final-qa-001..013`, `docs/audits/2026-12-26-v029-final-qa.md`). Verdict: ready to cut, except for the ChatGPT and Tommy items.
+  - **Fixed:**
+    - C8-01 (High): the whole-board button drew over raid pop-ups.
+    - REX29-01: stale Undo.
+    - VQ29-04: stale-copy commit.
+    - VQ29-01: star pages for dungeons the company doesn't have are dropped on repair; chest souls are finite.
+    - REX29-02 and REX29-03: a tap shield after File the report and the loss-fix "Do it".
+    - FQ-01: the stars, hostile_takeover and overtime_shifts pages show, with numbers from STARS and PROJECTS; the old split pages are retired.
+    - C8-08: the Settings text controls are themed.
+  - Also merges e29eebf: the v10-navigation lazy-chunk preload, and the perf team's Defend deferral (494f4b1).
+- **Lead changes:**
+  - VQ-31: Overtime `floorPay` souls and bones go through `finiteCap`.
+  - VQ29-06 rule call: keep the deepest staffed dungeon (decision row in doc 43), and correct the code comments that said "best cleared".
+  - New test: `tests/vq29-06-overtime-dungeon.test.ts`.
+- **Gates:**
+  - The QA tip: tsc 0, vitest 2539/0, LONG_GUARDS 62/62, build, e2e 155/1 skipped.
+  - After the lead's changes: tsc 0; pkgA-projects, pkgA-balance, Vera-04 and the new test 17/17. The cap leaves every value under 1e300 unchanged.
+- **Still open, Low only:** VQ29-02/03/05, REX29-04, the cosmetic C8 rows, and the earlier Lows listed in the audit.
+- **This is the v1.0 release candidate.** What remains is ChatGPT's Saturday queue (items 18, 26–30) and Tommy's checks (first hour, phone, install/offline, by-ear). Full gates in `release.sh 0.30.0`. [Work log](worklogs/claude/20261226-claude-v0300-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -5546,3 +5670,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 6800d7ec6afd49446a7a0a5edbebf457cdf6e4c2 (tree ab917995761dfcce2d1b987cb7afd578c52947f1) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2529 tests (163 skipped), phone smoke 151/151. Previous deployment bce2c6c.
 - Milestone: raid render performance; the v1.0 candidate
 - Evidence: [work log](worklogs/claude/20261225-claude-v0290-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0300-publish-001 -->
+### 20261225-claude-v0300-publish-001 — Publish v0.30.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source cf87d92d5d67b9e5d5b3aee82185aea60babf3c5 (tree 81e10ad9babdc63b3b2db4343f8b1faa039a8276) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2541 tests (180 skipped), phone smoke 155/155. Previous deployment f204c5d.
+- Milestone: final QA fixes; the v1.0 release candidate
+- Evidence: [work log](worklogs/claude/20261225-claude-v0300-publish-001.md); live verification follows.
