@@ -6187,3 +6187,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - The lit windows of HR, Memo and Temp Agency (#78) and of Careers, Branch Offices and Occupational Health (#79) are flat olive, with 0–1.7% glow against 4.6–26% for the rest.
   - #78 and #79 are not stacked on S1, so their manifests conflict.
 - Evidence: `tests/test_town_art_pipeline.py` OK (9); repo Town validator PASS: 94. [Work log](worklogs/claude/20261226-claude-v1-a1-004.md).
+
+<!-- change: 20261226-claude-v1-a1-005 -->
+### 20261226-claude-v1-a1-005 — A1: art tests no longer leave `__pycache__` in art-source
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a test-only change. The two A1 tests pass (9 and 5), and `git status` is clean afterwards. [Work log](worklogs/claude/20261226-claude-v1-a1-005.md).

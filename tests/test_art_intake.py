@@ -27,6 +27,7 @@ PROCESSOR = REPO / 'tools' / 'process-v05-art.py'
 
 
 def load_validator():
+    sys.dont_write_bytecode = True  # importing a validator must not leave __pycache__ in art-source
     spec = importlib.util.spec_from_file_location('validate_intake', REPO / 'art-source' / 'intake' / 'validate_intake.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

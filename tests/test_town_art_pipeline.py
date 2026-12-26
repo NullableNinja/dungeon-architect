@@ -30,6 +30,7 @@ VALIDATOR = REPO / 'art-source' / 'town-library' / 'validate.py'
 
 
 def load_validator():
+    sys.dont_write_bytecode = True  # importing a validator must not leave __pycache__ in art-source
     spec = importlib.util.spec_from_file_location('town_validate', VALIDATOR)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
