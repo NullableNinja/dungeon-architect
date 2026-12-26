@@ -38,10 +38,10 @@
   // Today's ledger: the to-dos that are waiting (from the badges and the engine's next steps), in the Next card's order.
   const TODO = {
     fresh: [['Hire your first monster', 'Tavern · free', 'tavern'], ['Defend raid 1', 'D1 Basement · your 3 starters are on duty', 'defend']],
-    '3h': [['Post 11 idle monsters', '22 empty posts in D1 and D2', 'dungeons'], ['Promotion ready', 'Head Office · review 3 of 3 raids', 'head'], ['6 merges ready', 'HR', 'hr'], ['Today’s jobs · 0 of 3', 'Memo from the Board', 'memo']],
+    '3h': [['Post 11 idle monsters', '22 empty posts in D1 and D2', 'dungeons'], ['Promotion ready', 'Head Office · review 3 of 3 raids', 'head'], ['6 merges ready', 'HR', 'hr'], ['Today’s Job waiting', 'Memo from the Board', 'memo']],
     '20h': [['Defend D13 · raid 10 of 10', 'Clears Basement III · Long odds', 'defend'], ['A page to claim', 'Memo from the Board', 'memo'], ['Pick a career', 'Careers', 'careers']],
   };
-  TODO.busy = TODO['3h']; TODO.caught = []; TODO.ready = [['Ready for Dungeon 14', 'Basement III is cleared', 'dungeons']];
+  TODO.busy = TODO['3h']; TODO['intro.b4'] = [['Hire your first monster', 'Tavern · free (draft)', 'tavern']]; TODO.caught = []; TODO.ready = [['Ready for Dungeon 14', 'Basement III is cleared', 'dungeons']];
   window.ROOM = {
     lane: 1, id: 'town-c', title: 'Home · direction C: the ledger', type: 'hub',
     summary: '<b>Direction C of three</b> (A: <a href="../town-a/index.html">a quieter street</a> · B: <a href="../town-b/index.html">office tower</a>). Home is the boss’s ledger on a basalt worktop: <b>today’s ledger page</b> lists what is waiting, takings first, each line one tap; below it, a drawer of <b>file tabs, one per department</b>. <b>Why it reads less tacky:</b> it is the infernal office played straight: dark basalt desk, one cream page with a red margin rule, Nunito lines, manila tabs with small icons; no scenery competing with the information, no signs, no saturated fields; colour only for the one mustard Collect, the one tomato Defend and at most three badges.',
@@ -54,19 +54,19 @@
       for (const [t, m, k] of TODO[state]) { const href = k === 'defend' ? (state === 'fresh' ? '../raid/index.html#fresh' : '../raid/index.html#roll') : window.L1TOWN.href(k, state);
         lines.push(`<button type="button" class="tb-line ds-press" data-goto-room="${href}"><span><b>${t}</b><small>${m}</small></span><span class="tb-go">Go ›</span></button>`); }
       const page = lines.length ? lines.join('') : '<p class="k-why" style="padding:12px 0">Nothing waiting. A good place to stop: Supervisors keep earning.</p>';
-      const tabs = ALL.map(k => { const on = open.has(k); const b = badge[k]; const href = window.L1TOWN.href(k, state);
+      const tabs = ALL.filter(k => !/^(fresh|intro)/.test(state) || open.has(k)).map(k => { const on = open.has(k); const b = badge[k]; const href = window.L1TOWN.href(k, state);
         return `<button type="button" class="tb-tab ds-press${on ? '' : ' is-locked'}" ${on && href ? `data-goto-room="${href}"` : on ? '' : 'data-toast="Opens as the company grows"'} aria-label="${P[k][0]}${on ? '' : ', not open yet'}">${K.icon('town/' + P[k][1], '')}<span>${P[k][0]}</span>${b === 'dot' ? '<i class="ds-badge ds-badge--dot"></i>' : b ? `<i class="ds-badge ds-badge--count">${b}</i>` : ''}</button>`; }).join('');
       return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Town', 'Today’s ledger: what is waiting')}` +
         `<div class="tb-desk"><div class="tb-ledger"><h2>Today</h2><p class="k-why">${lines.length ? `${lines.length} waiting · takings first` : 'All caught up'}</p>${page}</div>` +
         `<p class="tb-cap">Departments</p><div class="tb-tabs">${tabs}</div></div>` +
-        `<div class="k-dock">${window.L1TOWN.nextCard(K, d)}</div></section></div>${K.bar('town', { badges: d.ready ? { dungeons: 'dot' } : {}, defend: { sub: d.defend } })}</div>`;
+        `<div class="k-dock">${window.L1TOWN.nextCard(K, d)}</div></section></div>${K.bar('town', { hide: state === 'intro.b4' ? ['hq', 'crew'] : [], badges: d.ready ? { dungeons: 'dot' } : {}, defend: { sub: d.defend } })}</div>`;
     },
     after(state, screen) { const df = screen.querySelector('.ds-defend'); if (df) df.setAttribute('data-goto-room', state === 'fresh' ? '../raid/index.html#fresh' : '../raid/index.html#roll'); },
     act: { collect(el, K, state) { window.L1TOWN.collect(K, state, '[data-env]'); const l = document.querySelector('[data-env]'); if (l) { l.classList.add('is-done'); l.querySelector('button').remove(); } } },
     before: window.L1TOWN.BEFORE,
     notes: {
       confusing: ['Tommy: the Town “looks tacky” (LANGUAGE §6).', 'What to do next is spread over flags on buildings along a scrolling street (AUDIT F-01, F-02).', 'Takings on a blocking sheet with three collect verbs.'],
-      changed: ['<b>Today’s page</b> is the to-do list: takings, then each waiting thing as one line with one tap (C2, C11). When it is empty: “Nothing waiting. A good place to stop.” (Priya rule 5).', '<b>Every department is a file tab</b>, 4 across, one tap each; locked tabs stay visible but quiet (C8).', '<b>The dock’s Next card</b> repeats the first line in thumb reach; “Ready for Dungeon 14” outranks it (L3).', 'Quiet materials: basalt desk, one cream ledger page, manila tabs (LANGUAGE §6).'],
+      changed: ['<b>Dungeon 1 hides locked places</b> instead of greying them (the D1 intro’s [Tommy] item, doc 74): the fresh state shows only what is open.', '<b>Today’s page</b> is the to-do list: takings, then each waiting thing as one line with one tap (C2, C11). When it is empty: “Nothing waiting. A good place to stop.” (Priya rule 5).', '<b>Every department is a file tab</b>, 4 across, one tap each; locked tabs stay visible but quiet (C8).', '<b>The dock’s Next card</b> repeats the first line in thumb reach; “Ready for Dungeon 14” outranks it (L3).', 'Quiet materials: a basalt worktop, one cream ledger page, manila tabs (LANGUAGE §6).'],
       taps: [['Reach any department', '1 + walk the street', '1'], ['Collect takings', '1 (blocking sheet)', '1'], ['Do the next waiting thing', '1–2', '1']],
       perf: { before: { dom: 326, longTaskMs: 0, imageKB: 0 }, after: { dom: 160, longTaskMs: 0, imageKB: 150 }, note: 'Twelve small tab icons; no scenery.' },
       tommy: [], links: [['Direction A · street', '../town-a/index.html'], ['Direction B · tower', '../town-b/index.html'], ['Direction C · ledger', '../town-c/index.html'], ['Dungeons', '../dungeons/index.html']],

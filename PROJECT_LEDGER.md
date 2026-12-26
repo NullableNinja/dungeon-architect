@@ -5513,3 +5513,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
 - Home: [A street](docs/proposals/redesign-v2/lane1/town-a/index.html), [B office tower](docs/proposals/redesign-v2/lane1/town-b/index.html), [C ledger](docs/proposals/redesign-v2/lane1/town-c/index.html); `lane1/town` redirects to the current pick. D1 intro states follow doc 74 (one boss room at roll 12, 2× speed, tour counter, story parties, Mosswick Dampwell, FILED stamp, no stars in D1, Ready ×1.3).
 - A10 not reproduced. Review tool: 56 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-006.md).
+
+<!-- change: 20261226-claude-redesign-l1-007 -->
+### 20261226-claude-redesign-l1-007 — Redesign v2 Lane 1: Duty Office, approved decisions, D1 hides locked places, Multiplier chip
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (0657917). "Supervisor on Duty" → Duty Office; Auto-pick, the N8 mapping and Petty Cash's move recorded as approved; the three home directions hide locked places in D1 and gain an `intro.b4` state; the raid's event chip is "Multiplier ×1"; "Today's Job".
+- Review tool: 59 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-007.md).

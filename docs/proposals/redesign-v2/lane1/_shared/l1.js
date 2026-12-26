@@ -19,7 +19,7 @@
   L1.hero = h => game('v05/characters/' + (h.look || h.classId + '_a_01') + '.webp');
   L1.sprite = (src, alt = '', cls = '') => `<img class="ds-art k-sprite ${cls}" src="${src}" alt="${alt}" loading="lazy" decoding="async">`;
   L1.gate = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
-  L1.room = { mini: 'Supervisor on Duty', mid: 'Management Escalation', final: 'The Dungeon Heart' };
+  L1.room = { mini: 'Duty Office', mid: 'Management Escalation', final: 'The Dungeon Heart' };
   /** LANGUAGE N8: one odds scale. From the engine's read (4 simulated fights): crew wins 4 → Easy, 2–3 → Fair, 1 → Risky, 0 → Long odds. */
   L1.odds = t => { if (!t || !t.staffed) return { id: 'long', word: 'Long odds', pct: 0 }; const w = t.crewWins / t.sims; return w >= 1 ? { id: 'easy', word: 'Easy', pct: Math.round(w * 100) } : w >= 0.5 ? { id: 'fair', word: 'Fair', pct: Math.round(w * 100) } : w > 0 ? { id: 'risky', word: 'Risky', pct: Math.round(w * 100) } : { id: 'long', word: 'Long odds', pct: 0 }; };
   L1.link = (room, state) => `../${room}/index.html#${state}`;

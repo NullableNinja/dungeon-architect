@@ -51,7 +51,7 @@
     render(state, d, K) {
       const blds = d.open.map(([k, st, badge], i) => { const [name, img] = P[k]; const href = k === 'dungeons' ? '../dungeons/index.html#' + (state === 'fresh' ? 'fresh' : state === 'busy' ? '3h' : state === 'caught' ? '20h' : state) : k === 'tavern' ? `../../lane2/tavern/index.html#${state === 'fresh' ? 'fresh' : '3h'}` : k === 'head' ? '../../lane4/hq/index.html' : '';
         return `<button type="button" class="tw-b ds-press${i > 2 ? ' is-sm' : ''}" ${href ? `data-goto-room="${href}"` : `data-toast="${name}: another lane’s room"`} aria-label="${name}: ${st}${badge === 'dot' ? ', free now' : badge ? `, ${badge} ready` : ''}">${K.icon('town/' + img, '')}<span class="tw-label"><b>${name}</b><small>${st}</small></span>${badge === 'dot' ? '<i class="ds-badge ds-badge--dot"></i>' : badge ? `<i class="ds-badge ds-badge--count">${badge}</i>` : ''}</button>`; }).join('');
-      const later = d.later ? `<button type="button" class="tw-later ds-press" data-open="tw-later"><b>${d.later[0]}</b><small>${d.later[1]}</small></button>` : '';
+      const later = d.later && !/^(fresh|intro)/.test(state) ? `<button type="button" class="tw-later ds-press" data-open="tw-later"><b>${d.later[0]}</b><small>${d.later[1]}</small></button>` : '';
       const env = d.env && !d.hideEnv ? `<div class="tw-env" role="group" aria-label="Supervisor takings">${K.icon('company/objective_collect.webp', '')}<span><b>Supervisor takings</b><span class="k-amt k-gold">${K.icon('ui/ui-gold.webp', 'gold')}<span class="k-n">${K.delta(d.env.gold)}</span><small>gold</small></span> <span class="k-amt">${K.icon('ui/ui-souls.webp', 'souls')}<span class="k-n">${K.delta(d.env.souls)}</span></span>${d.env.gems ? ` <span class="k-amt">${K.icon('ui/stat-gems.webp', 'gems')}<span class="k-n">+${d.env.gems}</span></span>` : ''}<small>${d.env.from}</small></span><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="collect">Collect</button></div>` : '';
       const dots = d.open.map(o => `<i class="${o[2] ? 'is-on' : ''}"></i>`).join('');
       const nx = window.L1TOWN.nextCard(K, d);
@@ -59,7 +59,7 @@
         `<div class="tw-scene" style="background-image:url('${K.art('town/sky-base.webp')}')"><div class="tw-road" style="background-image:url('${K.art('town/road-base.webp')}')"></div>${env}` +
         `<div class="tw-street" aria-label="Main Street">${blds}${later}</div>` +
         d.crewOut.map((m, i) => `<img class="ds-art k-sprite tw-crew" src="${L1.game('v05/monsters/' + m + '.webp')}" alt="" style="left:${8 + i * 14}%">`).join('') + `</div>` +
-        `<div class="k-dock">${nx}</div></section></div>${K.bar('town', { badges: {}, defend: { sub: d.defend } })}</div>` +
+        `<div class="k-dock">${nx}</div></section></div>${K.bar('town', { hide: state === 'intro.b4' ? ['hq', 'crew'] : [], badges: {}, defend: { sub: d.defend } })}</div>` +
         K.sheet('tw-later', 'Opens as you grow', `<div class="k-list" style="margin-top:8px">${Object.entries(P).filter(([k]) => !d.open.some(o => o[0] === k)).map(([k, [n, img]]) => `<div class="k-row is-locked">${K.icon('town/' + img, '')}<span><span class="k-row-t">${n}</span><span class="k-row-m">${{ forge: 'Opens after Dungeon 1', treasury: 'Opens after Dungeon 1', hr: 'Opens with 3 of a kind', memo: 'Opens after Dungeon 2', temps: 'Opens after Dungeon 3', boardroom: 'Opens after Dungeon 3', careers: 'Opens after Dungeon 5', buyout: 'Opens after Dungeon 5', branches: 'Opens after Dungeon 10', health: 'Plans filed · not open yet' }[k] || ''}</span></span><span></span></div>`).join('')}</div>`, { tall: true });
     },
     after(state, screen, K) {
@@ -84,7 +84,7 @@
         'Double names on the signs (“Forge · Facilities & Maintenance”, “HR · Mergers & Acquisitions”, “Archive · Case Files”) (AUDIT F-04).',
         'The company already has 3 monsters on a fresh start, but the street never shows them.',
       ],
-      changed: [
+      changed: ['<b>Dungeon 1 hides locked places</b> instead of greying them (the D1 intro’s [Tommy] item, doc 74): the fresh state shows only what is open.', 
         '<b>One Next card</b> (C2): fresh “Hire your first monster · Tavern · free”; with takings waiting, the envelope; then “Post 11 idle”, with “+3 more” behind it (C9).',
         '<b>Takings as one envelope on the street</b> with one Collect (mustard: a claimable reward) and the numbers first; it never blocks the screen (Priya rule 2: nothing is lost by waiting).',
         '<b>Only open places stand on the street</b>; the locked ones fold into one sign that names the next unlock (“Forge and Treasury open after Dungeon 1”), with the full list one tap away (C8, C11).',

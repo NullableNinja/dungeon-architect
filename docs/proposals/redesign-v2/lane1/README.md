@@ -68,7 +68,10 @@ number and says so in a comment.
 The game-side idea behind the board numbers: draw tiles, posts and badges on one hit-tested layer (a canvas, plus an
 off-screen tile list for screen readers) instead of a button and up to three badges per tile.
 
-## Proposals for Tommy (naming only; no rule change)
+## Decisions
+The orchestrator approved (round 3): Auto-pick with the visible stop rule; the N8 odds mapping; Petty Cash out of the statement with no hand-off line. The mini-boss room is now the **Duty Office** (LANGUAGE §2 @ 9733596). Dungeon 1 hides locked places rather than greying them.
+
+## Proposals for Tommy (naming only; no rule change) — as first sent
 - **Autopilot “Auto-path” → “Auto-pick”** (LANGUAGE bans “auto-path”), and show Auto-continue's existing stop rule:
   “Stops after 2 escapes in a row, and at every dungeon clear.”
 - **Odds mapping** (LANGUAGE N8) from the engine's 4 test fights: 4 wins Easy · 2–3 Fair · 1 Risky · 0 Long odds.
@@ -83,7 +86,7 @@ No gameplay rule changes. Everything else is presentation and flow.
   the statement. Daily Briefing and Case Files are one place on the Town street: **Memo from the Board**. “Acting
   supervisor” on the first statement.
 - Hand-offs: cross-dungeon posting opens lane 2's Staff sheet; the first-raid tip is one `K.coach` line (the intro owns
-  its words); a **Roll ×1** chip is reserved on the raid board for the live-events multiplier.
+  its words); a **Multiplier ×1** chip is reserved on the raid board for the live-events Multiplier ×2 / ×5 (Red Tape).
 - Not tacky (§6): Town labels are quiet Nunito strips, at most three badges on the screen, one tomato, one mustard fill.
 - Board and ceremony rooms use the kit's `k-nobar` shell.
 

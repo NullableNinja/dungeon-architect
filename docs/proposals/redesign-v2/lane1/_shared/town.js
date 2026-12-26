@@ -15,7 +15,7 @@
       later: ['HR, Memo from the Board and 8 more', 'Next: Forge and Treasury open after Dungeon 1'], crewOut: ['slime_intern_a_01', 'goblin_grunt_a_08', 'goblin_shaman_b_12'],
       next: { title: 'Hire your first monster', meta: 'Tavern · free · your 3 starters are on duty', go: 'Hire', img: 'company/objective_hire.webp', room: '../../lane2/tavern/index.html#fresh' }, more: 0, defend: 'Mini-boss empty' },
     '3h': { rank: 2, ring: 0.6, gold: 410, souls: 1, env: { gold: 7424, souls: 25, from: 'D1 Basement and D2 Crypt Annex', line: '2 Supervisors · paid for the first 56 min away' },
-      open: [['dungeons', 'D3 · 1 of 8 repelled', 0], ['tavern', '3 candidates · from 76 gold', 0], ['hr', '6 merges ready', 6], ['head', 'Promotion ready · 3 of 3', 'dot'], ['memo', 'Today’s jobs · 0 of 3', 3], ['forge', 'Upgrade gear with gold', 0], ['treasury', 'Supply Crate · 807 gold', 0], ['boardroom', '26 souls', 0], ['careers', 'No careers to choose', 0]],
+      open: [['dungeons', 'D3 · 1 of 8 repelled', 0], ['tavern', '3 candidates · from 76 gold', 0], ['hr', '6 merges ready', 6], ['head', 'Promotion ready · 3 of 3', 'dot'], ['memo', 'Today’s Job waiting', 3], ['forge', 'Upgrade gear with gold', 0], ['treasury', 'Supply Crate · 807 gold', 0], ['boardroom', '26 souls', 0], ['careers', 'No careers to choose', 0]],
       later: ['Temp Agency and 3 more', 'Next: Temp Agency opens after Dungeon 3'], crewOut: ['goblin_grunt_a_01', 'skeleton_clerk_a_01'],
       next: { title: 'Post 11 idle monsters', meta: '22 empty posts in D1 and D2 · free', go: 'Post', img: 'ui/emblem-goal_now.webp', room: '../dungeons/index.html#3h' }, more: 3, defend: 'Long odds' },
     '20h': { rank: 7, ring: 0.9, gold: 702700, souls: 43, env: { gold: 209200, souls: 168, gems: 1, gear: 8, from: '9 dungeons · top: Vault Division II, 47.8K', line: '9 Supervisors · paid for the first 56 min away' },
@@ -39,8 +39,10 @@
     forge: '../../lane3/forge/index.html', treasury: '../../lane3/treasury/index.html', boardroom: '../../lane4/boardroom/index.html', careers: '../../lane4/career-review/index.html',
     temps: '../../lane2/temp-agency/index.html', buyout: '../../lane4/silent-partners/index.html', branches: '../../lane4/branch-offices/index.html', health: '../../lane2/crew/index.html',
   }[k] || '');
-  window.L1TOWN.STATES = [['fresh', 'Fresh'], ['3h', '3 h · takings waiting'], ['20h', '20 h · takings waiting'], ['busy', 'Busy · 5 to-dos'], ['caught', 'All caught up'], ['ready', 'Ready for Dungeon 14']];
-  window.L1TOWN.BEFORE = { fresh: '../_audit/before/new-town.webp', '3h': '../_audit/before/3h-away.webp', '20h': '../_audit/before/20h-away.webp', busy: '../_audit/before/3h-town.webp', caught: '../_audit/before/20h-town.webp', ready: '../_audit/before/20h-town.webp' };
+  // D1 intro beat b4 (doc 74): only the Tavern is lit; HQ and Crew tabs arrive later
+  D['intro.b4'] = Object.assign({}, D.fresh, { open: [['tavern', 'Free hire waiting', 'dot']], later: null, more: 0, defend: 'Raid 3 of 5', next: { title: 'Hire your first monster', meta: 'Tavern · free (draft)', go: 'Hire', img: 'company/objective_hire.webp', room: '../../lane2/tavern/index.html#fresh' } });
+  window.L1TOWN.STATES = [['fresh', 'Fresh'], ['3h', '3 h · takings waiting'], ['20h', '20 h · takings waiting'], ['busy', 'Busy · 5 to-dos'], ['caught', 'All caught up'], ['ready', 'Ready for Dungeon 14'], ['intro.b4', 'Intro B4 · only the Tavern']];
+  window.L1TOWN.BEFORE = { fresh: '../_audit/before/new-town.webp', '3h': '../_audit/before/3h-away.webp', '20h': '../_audit/before/20h-away.webp', busy: '../_audit/before/3h-town.webp', caught: '../_audit/before/20h-town.webp', ready: '../_audit/before/20h-town.webp', 'intro.b4': '../_audit/before/new-town.webp' };
   /** The dock's one Next card: Ready (L3) outranks everything; then the state's next step. */
   window.L1TOWN.nextCard = (K, d) => d.ready ? K.ready(d.ready, d.readyMeta, '').replace(/data-goto-room="[^"]*"/, 'data-goto-room="../dungeons/index.html#ready"')
     : d.next.done ? K.next({ title: d.next.title, meta: d.next.meta, done: true })

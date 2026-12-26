@@ -178,7 +178,7 @@
         ['Poison Cloud', 'Every 4th attack: hits every hero and poisons', 'Skill · new · levels up if picked again', 'v05/effects/poison_cloud.webp'],
       ];
       return `<div class="ds-app">${hud}<div class="ds-body-host k-nobar"><section class="k-room is-dark">${statusHtml(K, s)}` +
-        `<div class="rd-scene" aria-label="Board">${state === 'fork' || state === 'fresh' || state === 'after' || s.intro ? '' : `<button type="button" class="ds-chip ds-press rd-mult" data-open="rd-multi" aria-label="Roll multiplier ×1. Change">Roll ×1 ${K.svg.down}</button>`}${COACH[state] ? K.coach(COACH[state][0], { arrow: 'down', attrs: `style="position:absolute;${COACH[state][1]};bottom:78px;z-index:7"` }) : ''}<div class="rd-pawn" aria-hidden="true">${L1.sprite(L1.hero(r.heroes[0]), '')}</div><div class="rd-die" aria-hidden="true">4</div>${overlay}` +
+        `<div class="rd-scene" aria-label="Board">${state === 'fork' || state === 'fresh' || state === 'after' || s.intro ? '' : `<button type="button" class="ds-chip ds-press rd-mult" data-open="rd-multi" aria-label="Multiplier ×1. Change">Multiplier ×1 ${K.svg.down}</button>`}${COACH[state] ? K.coach(COACH[state][0], { arrow: 'down', attrs: `style="position:absolute;${COACH[state][1]};bottom:78px;z-index:7"` }) : ''}<div class="rd-pawn" aria-hidden="true">${L1.sprite(L1.hero(r.heroes[0]), '')}</div><div class="rd-die" aria-hidden="true">4</div>${overlay}` +
         (state === 'fork' ? '' : `<div class="rd-caption${tip ? ' is-tip' : ''}" role="status" aria-live="polite"><span><span data-cap>${L1.esc(cap)}</span><small data-sub>${L1.esc(sub)}</small></span></div>`) + `</div>` +
         `<div class="k-dock">${dock}</div></section></div></div>` +
         K.sheet('rd-read', 'Threat read', `<p class="k-why" style="margin-bottom:8px">Your posts against this party, from 4 test fights. Odds: Easy · Fair · Risky · Long odds.</p><div class="rd-list">${reads}</div><p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${L1.link('dungeons', '3h')}">Post stronger monsters</button></p>`, { half: false }) +
@@ -197,7 +197,7 @@
           `</div><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Done</button></div>`, { tall: true }) +
         `<div class="ds-popover rd-menu" id="rd-speed" role="menu" aria-label="Speed" hidden style="left:auto;right:8px;top:auto;bottom:92px"><p class="k-why" style="padding:6px 8px">Faster never changes a result.</p><div class="rd-seg" style="padding:0 6px 6px">${['1×', '2×', '4×'].map(x => `<button type="button" class="ds-press" aria-pressed="${x === (state === 'fresh' || state === 'after' ? '1×' : '4×')}" data-act="speed" data-speed="${x}">${x}</button>`).join('')}</div></div>` +
         `<div class="ds-popover rd-menu" id="rd-menu" role="menu" aria-label="Raid menu" hidden><button type="button" class="ds-press" data-open="rd-read">Threat read<small>Your boss rooms against this party</small></button><button type="button" class="ds-press" data-open="rd-partyfile">Party file<small>Who they are and why they came</small></button><button type="button" class="ds-press" data-open="rd-leave">Leave the raid<small>Ends as Escaped · they keep what they took</small></button></div>` +
-        `<div class="ds-popover rd-menu" id="rd-multi" role="menu" aria-label="Roll multiplier" hidden style="right:8px;top:118px"><p class="k-why" style="padding:6px 8px">Spend Red Tape to roll ×2 or ×3 on live-event boards. Designed by live events.</p><button type="button" class="ds-press" data-goto-room="../../events/index.html">Open the live-events prototype<small>Event tiles and the roll multiplier</small></button></div>` +
+        `<div class="ds-popover rd-menu" id="rd-multi" role="menu" aria-label="Multiplier" hidden style="right:8px;top:118px"><p class="k-why" style="padding:6px 8px">Multiplier ×2 or ×5 on live-event boards, paid with Red Tape. Designed by live events.</p><button type="button" class="ds-press" data-goto-room="../../events/index.html">Open the live-events prototype<small>Event tiles and the roll multiplier</small></button></div>` +
         K.sheet('rd-leave', 'Leave the raid?', `<p class="k-why">The raid ends as Escaped. They keep the ${state === 'build' || state === 'alarm' ? '57 gold' : 'nothing'} they took; you keep your crew and posts.</p><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Keep defending</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${L1.link('results', 'escaped')}">Leave · ends as Escaped</button></div>`, { half: true });
     },
     after(state, screen, K) {
@@ -267,9 +267,10 @@
         '<b>Tips live in the caption line</b>, never over the board or the battle; one caption at a time (C9).',
         '<b>After a lost boss fight</b> the caption states it first: “Mini-boss lost. Garran walked on with 380 HP (63%). Next: the Mid-boss, 8 rolls away · empty post”.',
         '<b>Card text in plain words</b>: “Every 3rd attack: 110% damage and a burn” (was “Every 2nd action · 2 hits × 35% ATK/MAG”).',
+        '<b>Approved by the orchestrator</b>: Auto-path is renamed <b>Auto-pick</b> and Auto-continue states its stop rule (naming only); the N8 odds mapping (4 test-fight wins Easy, 2–3 Fair, 1 Risky, 0 Long odds) joins LANGUAGE §3.',
         '<b>Leave moves into the ⋯ menu</b> with its consequence; the dock is Autopilot · Roll · Speed (M5).',
         '<b>D1 intro states</b> (doc 74, the intro designer): 12 rolls and one boss room (the Heart) in Dungeon 1; Speed appears after the first fight at 2× only; Auto from raid 3; “Skip tour” and “Tour N of 12” on the HUD; party names are the shipped story parties. Coach words are draft until doc 74 §3 is wired.',
-        '<b>Hand-offs (ROOMS.md)</b>: the first-raid tip is one <code>K.coach</code> line (the intro designer owns its words); a <b>Roll ×1</b> chip is reserved top-right for the live-events roll multiplier (Red Tape), linking to <code>events/</code>; boss-room posting mid-raid uses lane 2’s Staff sheet.',
+        '<b>Hand-offs (ROOMS.md)</b>: the first-raid tip is one <code>K.coach</code> line (the intro designer owns its words); a <b>Multiplier ×1</b> chip is reserved top-right for the live-events Multiplier ×2 / ×5 (paid with Red Tape), linking to <code>events/</code>; boss-room posting mid-raid uses lane 2’s Staff sheet.',
       ],
       taps: [
         ['Start the first raid (from Town)', '3 + scroll', '2'],
@@ -279,9 +280,7 @@
         ['Leave the raid', '1 (next to Roll)', '2 (⋯ → Leave) + confirm'],
       ],
       perf: { before: { dom: 836, longTaskMs: 163, imageKB: 0 }, after: { dom: 170, longTaskMs: 0, imageKB: 0 }, note: 'Before: raid board 492–836 nodes (fresh to the 40 h Lord raid), opening the Incident Report 113–163 ms at 4× CPU, one roll 80 ms (lane 1 audit §5). The live raid keeps a button for every tile and every boss plate’s posting control mounted during the raid. After: the board is one canvas; the HUD, status and dock are about 60 nodes; sheets add their own only while open.' },
-      tommy: [
-        { rule: 'Autopilot modes are named Off, Auto-roll, Auto-path, Auto-continue; LANGUAGE §2 bans “auto-path”.', proposal: 'Rename Auto-path to <b>Auto-pick</b> (it picks forks and memos), and say the stop rule on Auto-continue (“Stops after 2 escapes in a row, and at every dungeon clear”), which the engine already does.', why: 'One word per idea; the stop rule is Priya’s rule 5 made visible. Naming only, no behaviour change.' },
-      ],
+      tommy: [],
       links: [['Lane 1 audit', '../_audit/AUDIT.md'], ['Dungeons', '../dungeons/index.html'], ['Battle', '../battle/index.html'], ['Results', '../results/index.html']],
     },
     checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
