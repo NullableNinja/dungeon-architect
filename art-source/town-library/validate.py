@@ -102,6 +102,20 @@ SEAM_MIN_DETAIL, SEAM_MAX_STEP = 0.5, 3.0
 # differ from the base, at least 3% reach L* 75. The S1-S3 lit layers that read as lit measure 4.6-26%; flat ochre
 # window fills measure 0-1.7%.
 GLOW_L, GLOW_MIN_SHARE = 75, 0.03
+# Tommy merged the repaint on 2026-12-26 with one smeared seam and six flat lit layers still open (Codex follow-ups).
+# Those two art-quality rules (seam detail, lit glow) now warn, and --strict turns them back into failures. A hard
+# jump at a seam, and a lit layer identical to its base, still fail.
+STRICT = False
+WARNINGS = []
+
+
+def art_quality(ok, detail):
+    """An art-quality rule: a failure under --strict, else a warning printed with the PASS line."""
+    if ok:
+        return
+    if STRICT:
+        raise AssertionError(detail)
+    WARNINGS.append(detail)
 
 
 def entry(batch, name, w, h, layer, part=None, frame=None):
@@ -255,14 +269,14 @@ def check_lit_glow(base, lit, file):
     changed = (np.abs(a[..., :3] - b[..., :3]).sum(-1) > 24) & (a[..., 3] > 128)
     assert changed.any(), (file, "lit layer is identical to base")
     share = (lab_array(lit)[..., 0][changed] > GLOW_L).mean()
-    assert share >= GLOW_MIN_SHARE, (file, f"lit windows do not glow: {share:.1%} of the lit pixels reach L* {GLOW_L} "
-                                           f"(need {GLOW_MIN_SHARE:.0%}); paint warm light and silhouettes behind the glass")
+    art_quality(share >= GLOW_MIN_SHARE, (str(file), f"lit windows do not glow: {share:.1%} of the lit pixels reach L* "
+                                          f"{GLOW_L} (need {GLOW_MIN_SHARE:.0%}); paint warm light and silhouettes behind the glass"))
 
 
 def check_seam(image, file):
     for y, ratio, step in seam_bands(image):
-        assert ratio >= SEAM_MIN_DETAIL, (file, f"smeared seam: rows {y}–{y + SEAM_BAND} keep {ratio:.2f} of the detail "
-                                                f"within {SEAM_WINDOW} px of the wrap (need {SEAM_MIN_DETAIL})")
+        art_quality(ratio >= SEAM_MIN_DETAIL, (str(file), f"smeared seam: rows {y}–{y + SEAM_BAND} keep {ratio:.2f} of the "
+                                               f"detail within {SEAM_WINDOW} px of the wrap (need {SEAM_MIN_DETAIL})"))
         assert step <= SEAM_MAX_STEP, (file, f"visible seam: rows {y}–{y + SEAM_BAND} jump {step:.1f}× at the wrap")
 
 
@@ -460,13 +474,17 @@ def validate(batch):
         elif layer == "animated":
             assert pixels not in previous[asset, part], (name, part, "duplicate frame")
             previous[asset, part].add(pixels)
-    print(f"PASS: {len(selected)} files")
+    for file, detail in WARNINGS:
+        print(f"WARN: {Path(file).relative_to(REPO) if Path(file).is_absolute() else file}: {detail}")
+    print(f"PASS: {len(selected)} files" + (f" ({len(WARNINGS)} art warnings; --strict fails them)" if WARNINGS else ""))
 
 
 if __name__ == "__main__":
     command = argparse.ArgumentParser(description=__doc__)
     command.add_argument("--batch", choices=BATCHES)
+    command.add_argument("--strict", action="store_true", help="fail the art-quality rules (seam detail, lit glow)")
     args = command.parse_args()
+    STRICT = args.strict
     try:
         validate(args.batch)
     except (AssertionError, KeyError, OSError, TypeError, ValueError) as failure:

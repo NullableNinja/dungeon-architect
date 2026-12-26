@@ -6614,3 +6614,21 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-a1-008 -->
 ### 20261226-claude-v1-a1-008 — A1: Bestiary B1 brief says the frames are laid over the portrait (E4b's dossier)
 - Date: 2026-12-26 UTC. Actor: Claude (stream A1). This changes wording only; ids and sizes are the same. The window stays fully transparent, matching the validator. `tests/test_art_intake.py` OK. [Work log](worklogs/claude/20261226-claude-v1-a1-008.md).
+
+<!-- change: 20261226-claude-v1-a1-009 -->
+### 20261226-claude-v1-a1-009 — A1: Town repaint S1–S3 integrated and processed (101 files, 4.0 MB); seam and glow rules warn
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1), at the lead's request (Tommy asked to merge now). Branch `claude/v1-a1`.
+- Merges, in order:
+  - claude/v1-build 82425188 (v0.32.0);
+  - #77 codex/town-s1 a51e2a8f, #78 codex/town-s2 ade1ff93, #79 codex/town-s3 d6def586.
+- Integration:
+  - `compose_repaint.py` folded the staged repaint into the v2 manifest (101 entries);
+  - the processor regenerated `src/v04/art/v05/town/` (about 24 MB lossless down to 3.9 MB) and `artLibrary.json` `town` (41 pieces, 17 animated parts, emblem and door on all 13 departments).
+- Validator: `PASS: 101 files (7 art warnings; --strict fails them)`.
+- **Codex follow-ups** (the seven warnings):
+  - `skyline-mid-base`: smeared seam (0.45);
+  - flat lit layers: `mergers-lit` 0.0%, `memo-lit` 1.7%, `tempagency-lit` 0.3%, `training-lit` 0.3%, `branches-lit` 0.0%, `clinic-lit` 0.2% (need 3%).
+- Evidence:
+  - Python art tests OK (10, 5, 4); `tsc` 0;
+  - full vitest 2618 passed and 2 failed; both failures predate this work (they fail the same on v1-build 82425188): `art-int-scenes` callcentre text, `ca1-art-wiring` stand-in table.
+  [Work log](worklogs/claude/20261226-claude-v1-a1-009.md).

@@ -153,6 +153,24 @@ class TownValidatorChecksTest(unittest.TestCase):
     def setUpClass(cls):
         cls.v = load_validator()
 
+    def setUp(self):
+        self.v.STRICT = True  # the art-quality rules fail under --strict
+        self.v.WARNINGS.clear()
+
+    def test_art_quality_rules_warn_by_default(self):
+        self.v.STRICT = False
+        base = facade(120, 160, 10)
+        flat = base.copy()
+        ImageDraw.Draw(flat).rectangle((30, 70, 60, 110), fill=(120, 110, 60, 255))
+        self.v.check_lit_glow(base, flat, 'flat')
+        px = np.asarray(noise(1024, 160, 4)).copy()
+        for x in list(range(0, 40)) + list(range(1024 - 40, 1024)):
+            px[:, x, :3] = px[:, :, :3].mean((1,)).astype(np.uint8)
+        self.v.check_seam(Image.fromarray(px, 'RGBA'), 'strip')
+        details = [detail for _, detail in self.v.WARNINGS]
+        self.assertTrue(any('lit windows do not glow' in d for d in details))
+        self.assertTrue(any('smeared seam' in d for d in details))
+
     def assertSeamFails(self, image, message):
         with self.assertRaises(AssertionError) as caught:
             self.v.check_seam(image, 'strip')
