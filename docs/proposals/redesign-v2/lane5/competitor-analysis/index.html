@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Competitor Analysis · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .l5-titled .ds-body-host { top: calc(var(--hud-h) + var(--title-h)); }
+  .l5-nobar .ds-body-host { bottom: 0; }
+  .l5-notop .ds-body-host { top: 0; }
+  .ca-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) center 30% / cover; }
+  .ca-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .ca-path polyline { fill: none; stroke: var(--role-action); stroke-width: 3; stroke-dasharray: 6 6; opacity: .85; }
+  .ca-pin { position: absolute; transform: translate(-50%, -50%); display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 6px; width: 148px; min-height: 52px;
+    padding: 4px 8px 4px 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-2); }
+  .ca-pin img { width: 36px; height: 36px; }
+  .ca-pin b { display: block; font: 800 var(--t-caption)/1.1 var(--f-body); }
+  .ca-pin small { display: block; font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
+  .ca-pin .ca-n { position: absolute; left: -8px; top: -8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--text); color: var(--text-on-dark); font: 900 var(--t-caption)/1 var(--f-body); }
+  .ca-pin.is-current { box-shadow: inset 0 0 0 3px var(--role-reward), var(--lift-3); }
+  .ca-pin.is-locked { background: var(--surface-tab); color: var(--text-2); }
+  .ca-pin.is-locked img { filter: grayscale(1) opacity(.55); }
+  .ca-pin.is-beaten::after { content: 'Beaten'; position: absolute; right: -6px; top: -10px; padding: 2px 6px; border-radius: var(--r-chit); background: var(--role-crew); color: var(--text-on-dark); font: 900 var(--t-caption)/1.2 var(--f-body); transform: rotate(6deg); }
+  .ca-dock { flex: none; display: grid; gap: var(--s2); padding: var(--s2) var(--gutter) var(--s2); background: var(--surface-room); box-shadow: 0 -6px 14px rgb(0 0 0 / .25); }
+  .ca-agent { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: var(--s2); min-height: 52px; padding: 4px 8px 4px 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge); }
+  .ca-agent img { width: 44px; height: 44px; }
+  .ca-agent b { display: block; font: 800 var(--t-title)/1.1 var(--f-body); }
+  .ca-agent small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .ca-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .ca-tabs .ds-chip { position: relative; justify-content: center; min-height: 44px; }
+  .ca-tabs .ds-badge { position: absolute; top: -4px; right: -2px; }
+  .ca-chips { display: flex; gap: var(--s2); flex-wrap: wrap; }
+  .ca-meta { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+  .ca-meta .k-amt img { width: 18px; height: 18px; }
+  /* dossier */
+  .ca-dossier { display: grid; grid-template-columns: 96px 1fr; gap: var(--s3); align-items: center; }
+  .ca-dossier img { width: 96px; height: 96px; border-radius: var(--r-card); background: var(--surface-folder); }
+  .ca-facts { display: grid; gap: 6px; margin-top: var(--s3); }
+  .ca-fact { display: grid; grid-template-columns: 24px 1fr; gap: var(--s2); align-items: center; font: 700 var(--t-body)/1.3 var(--f-body); }
+  .ca-fact img { width: 24px; height: 24px; }
+  .ca-pay { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s3); }
+  .ca-pay .k-stat { justify-items: center; text-align: center; }
+  .ca-pay img { width: 32px; height: 32px; }
+  .ca-stars { display: grid; gap: 4px; margin-top: var(--s3); }
+  .ca-stars p { margin: 0; font: 700 var(--t-body)/1.3 var(--f-body); }
+  .ca-more { margin-top: var(--s3); }
+  .ca-more summary { min-height: 44px; display: flex; align-items: center; font: 800 var(--t-body)/1 var(--f-body); color: var(--role-crew-ink); cursor: pointer; }
+  .ca-more p { margin: 4px 0 0; font: 600 var(--t-body)/1.35 var(--f-body); color: var(--text-2); }
+  .ca-terms { display: grid; gap: 6px; }
+  .ca-term { display: grid; grid-template-columns: 28px 1fr; gap: var(--s2); align-items: center; min-height: 48px; padding: 4px 8px; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); font: 700 var(--t-body)/1.25 var(--f-body); }
+  .ca-term input { width: 22px; height: 22px; accent-color: var(--role-crew); }
+  /* agent picker */
+  .ca-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .ca-pick .k-tile[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-2); }
+  .ca-pick .k-tile img { width: 64px; height: 64px; }
+  /* the walk */
+  .ca-track { display: flex; align-items: center; gap: 6px; padding: 6px var(--gutter); background: var(--frame); color: var(--text-on-dark); }
+  .ca-track b { font: 400 var(--t-h2)/1 var(--f-hand); }
+  .ca-day { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--frame-hi); }
+  .ca-day img { width: 24px; height: 24px; }
+  .ca-day.is-now { box-shadow: 0 0 0 2px var(--role-reward); }
+  .ca-day small { font: 800 var(--t-caption)/1 var(--f-body); }
+  .ca-stats { display: flex; gap: 6px; padding: 0 var(--gutter) 6px; background: var(--frame); }
+  .ca-stat { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border-radius: var(--r-pill); background: var(--frame-hi); color: var(--text-on-dark); font: 800 var(--t-caption)/1 var(--f-body); font-variant-numeric: tabular-nums; }
+  .ca-stat img { width: 18px; height: 18px; }
+  .ca-walker { position: absolute; left: 22%; bottom: 14%; width: 112px; height: 112px; }
+  .ca-sign { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); padding: 4px 12px; border-radius: var(--r-chit); background: var(--surface-card); color: var(--text); font: 900 var(--t-caption)/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; box-shadow: var(--lift-2); }
+  .ca-die { position: absolute; right: 18%; top: 26%; display: grid; justify-items: center; gap: 4px; }
+  .ca-die b { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 16px; background: var(--surface-card); color: var(--text); font: 400 var(--t-display)/1 var(--f-brush); box-shadow: var(--lift-3); }
+  .ca-die small { padding: 2px 8px; border-radius: var(--r-pill); background: var(--text); color: var(--text-on-dark); font: 800 var(--t-caption)/1.3 var(--f-body); }
+  .ca-ticker { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 8px; display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 4px 4px 4px 12px; border-radius: var(--r-card); background: rgb(248 241 227 / .94); color: var(--text); font: 700 var(--t-caption)/1.25 var(--f-body); }
+  .ca-ticker p { flex: 1; margin: 0; }
+  .ca-card { flex: none; padding: var(--s3) var(--gutter) var(--s2); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--surface-sheet); box-shadow: 0 -8px 20px rgb(0 0 0 / .35); }
+  .ca-card h2 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); color: var(--text); }
+  .ca-card .k-why { margin: 2px 0 var(--s2); }
+  .ca-modes { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; }
+  .ca-modes .ds-chip { min-height: 44px; }
+  .ca-opt { display: grid; grid-template-columns: 40px 1fr; gap: var(--s2); align-items: center; text-align: left; }
+  .ca-opt img { width: 40px; height: 40px; }
+  .ca-pickcards { display: grid; gap: var(--s2); }
+  .ca-pickcards button { display: grid; grid-template-columns: 44px 1fr; gap: var(--s2); align-items: center; min-height: 64px; padding: var(--s2); border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), 0 3px 0 var(--edge-dk); }
+  .ca-pickcards button.is-auto { box-shadow: inset 0 0 0 3px var(--role-reward), 0 3px 0 var(--edge-dk); }
+  .ca-pickcards img { width: 44px; height: 44px; }
+  .ca-pickcards b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .ca-pickcards small { display: block; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .ca-pity { display: flex; align-items: center; gap: var(--s2); font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .ca-pity .ds-bar { flex: 1; }
+  /* report */
+  .ca-report { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface-room); }
+  .ca-rhead { display: grid; grid-template-columns: 1fr 104px; align-items: center; gap: var(--s2); padding: var(--s4) var(--gutter) var(--s2); }
+  .ca-rhead h1 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+  .ca-rhead img { width: 104px; height: 104px; transform: rotate(-8deg); }
+  .ca-big3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .ca-big3 .k-stat { justify-items: center; text-align: center; padding: var(--s3) var(--s1); }
+  .ca-big3 img { width: 36px; height: 36px; }
+  .ca-tl { display: flex; gap: 2px; margin-top: var(--s3); }
+  .ca-tl i { flex: 1; height: 14px; border-radius: 2px; background: var(--edge); }
+  .ca-tl i[data-k='elite'] { background: var(--role-action); } .ca-tl i[data-k='secret'] { background: var(--role-select); }
+  .ca-tl i[data-k='shop'] { background: var(--role-reward); } .ca-tl i[data-k='mystery'] { background: var(--role-premium); } .ca-tl i[data-k='rest'] { background: var(--role-crew); }
+  .ca-best { margin-top: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-note); font: 700 var(--t-body)/1.3 var(--f-body); }
+  /* intel division */
+  .ca-branch { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .ca-node { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; border: 0; border-radius: var(--r-chit); background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
+  .ca-node img { width: 32px; height: 32px; }
+  .ca-node small { font: 800 var(--t-caption)/1 var(--f-body); font-variant-numeric: tabular-nums; }
+  .ca-node[data-s='owned'] { background: var(--surface-folder); }
+  .ca-node[data-s='owned'] small { color: var(--role-crew-ink); }
+  .ca-node[data-s='next'] { box-shadow: inset 0 0 0 3px var(--role-reward); }
+  .ca-node[data-s='later'] img { filter: grayscale(1) opacity(.5); }
+  .ca-node[data-s='later'] small { color: var(--text-3); }
+  .ca-bh { display: flex; justify-content: space-between; align-items: baseline; margin: var(--s4) 0 6px; }
+  .ca-bh b { font: 400 var(--t-h2)/1 var(--f-hand); }
+  .ca-bh small { font: 700 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .ca-brief { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; }
+  .ca-brief .ds-bar { margin-top: 6px; }
+</style>
+</head>
+<body>
+<script>
+// Rival art: the CEO is a monster sprite (siteVisitRivals.json ceo.art); logos are doc 58 AV-7a (src/v04/art/v05/competitor).
+const RIVALS = [
+  [1, 'brimstone', 'Brimstone', 'Brimstone Solutions', 'archdemon_vp_01', 'Mortimer Coalbrook', 'Keeping overhead low, including the ceiling.'],
+  [2, 'undertow', 'Undertow', 'Undertow Logistics', 'kraken_logistics_chief_01', 'Delphine Draynwater', 'Every parcel has a destination.'],
+  [3, 'ossuary', 'Ossuary & Quill', 'Ossuary & Quill LLP', 'lich_accountant_01', 'Sir Ambrose Quillbone KC', 'Counsel for the building and most of its contents.'],
+  [4, 'gildmaw', 'Gildmaw', 'Gildmaw Capital', 'dragon_cfo_01', 'Lady Aurelia Gildmaw', 'Private wealth, with a soup course.'],
+  [5, 'slagworks', 'Slagworks', 'Slagworks Industries', 'chimera_liaison_01', 'Ingot Vexhammer', 'The update ships while the metal is still hot.'],
+  [6, 'spire', 'Spire', 'Spire Strategy Group', 'djinn_concierge_01', 'Prudence Highclere', 'Every outcome has a slide.'],
+  [7, 'pandemonium', 'Pandemonium', 'Pandemonium People Services', 'banshee_receptionist_01', 'Hollis Waitwell', 'Your complaint is in excellent hands.'],
+  [8, 'holdings', 'Infernal Holdings', 'Infernal Holdings', 'hydra_board_member_01', 'The Chairman', 'The ink comes from upstairs.'],
+];
+// Ordered climb: chapter 1 at the bottom (the basement), chapter 8 at the top (the Executive Floor). x%, y% of the scene.
+const PINS = { 1: [27, 90], 2: [71, 79], 3: [29, 68], 4: [71, 57], 5: [29, 46], 6: [71, 35], 7: [29, 24], 8: [66, 11] };
+const C = 'v05/competitor/';
+const BEFORE = (f) => '../_audit/competitor-analysis/before/' + f + '.jpg';
+
+window.ROOM = {
+  lane: 5, id: 'competitor-analysis', title: 'Competitor Analysis', type: 'board',
+  summary: 'The side game: send one of your old heroes on a 30-day solo visit to a rival firm. v2 says what it is and that it is free on the first screen, puts one primary ("Send Sam to Brimstone") on the map so a visit starts in 3 taps, labels Intel and vouchers separately, orders the map as a climb, shortens the dossier and the Field Report to what matters, and shows what Intel buys on the tree itself. Every rule is unchanged.',
+  why: 'Send one of your old heroes on a 30-day solo visit to a rival firm. Each day the d20 picks what happens: a fight, an event, a shop or a rest. You pick one of three skills at every level. Visits are free and unlimited; a Travel Voucher adds a Supply Crate when you file the report. The Intel you earn buys permanent upgrades for your agents, never gold.',
+  states: [['fresh', 'Locked (fresh)'], ['20h', 'First visit (20 h)'], ['40h', 'Ch 4 (40 h)'], ['walk', 'Walk · roll'], ['event', 'Event'], ['pick', 'Level up'], ['report', 'Field Report'], ['intel', 'Intel Division'], ['briefs', 'Briefs']],
+  data: {
+    fresh: { rank: 1, ring: 0, gold: 0, souls: 0, at: 'Dungeon 1', wins: 0 },
+    '3h': { rank: 2, ring: 1, gold: 7834, souls: 26, at: 'Dungeon 3', wins: 0 },
+    // 20h.json after the away sheet: chapter 1 current, nothing beaten, 1 voucher (next in 8 h), 0 Intel.
+    '20h': { rank: 7, ring: 0.5, gold: 911900, intel: 0, chapter: 1, beaten: 0, stars: 0, vouchers: 1, nextVoucher: '8h', first: true, agent: ['ranger_a_01', 'Warden Sam', 'Ranger · applicant', 'Pierces armour'], best: null, briefs: 0 },
+    // v022-intel-agents.json: chapter 4, 3 rivals beaten, 8 of 24 stars, 13 Intel, 5 agents, 3 briefs ready (+53 Intel).
+    '40h': { rank: 10, ring: 1, gold: 83.0e6, intel: 13, chapter: 4, beaten: 3, stars: 8, vouchers: 3, nextVoucher: 'full', first: false, agent: ['ranger_a_02', 'Scout Leon', 'Ranger · seniority 9', 'best day 51'], best: 0, briefs: 3 },
+    walk: { day: 2 }, event: { day: 2 }, pick: { day: 10 }, report: {}, intel: { intel: 13 }, briefs: { intel: 13 },
+  },
+  render(state, d, K) {
+    K.CUR.intel = '../../../../../src/v04/art/' + C + 'intel_folder.webp';
+    if (state === 'fresh' || state === '3h') return locked(d, K);
+    if (state === '20h' || state === '40h') return map(state, d, K);
+    if (state === 'walk' || state === 'event' || state === 'pick') return walk(state, K);
+    if (state === 'report') return report(K);
+    if (state === 'intel') return intel(K);
+    if (state === 'briefs') return briefs(K);
+    return '';
+  },
+  act: {
+    pickAgent(el, K) { el.parentElement.querySelectorAll('.k-tile').forEach((t) => t.setAttribute('aria-pressed', String(t === el))); const n = el.dataset.name; document.querySelectorAll('[data-send]').forEach((b) => { b.querySelector('.ca-send-t').textContent = `Send ${n} to ${b.dataset.send}`; }); },
+    send(el, K) { K.toast('Visit started · day 1 of 30'); setTimeout(() => K.go('walk'), 700); },
+    terms(el, K) { const n = el.closest('.ca-terms').querySelectorAll('input:checked').length; document.querySelector('[data-terms-total]').textContent = n ? `${n} clause${n > 1 ? 's' : ''} · +${n * 10}% Intel` : 'No clauses · normal Intel'; },
+    claimAll(el, K) { K.toast('+53 Intel · 3 briefs filed'); el.setAttribute('aria-disabled', 'true'); el.innerHTML = 'All briefs claimed'; document.querySelectorAll('[data-hud-intel]').forEach((x) => { x.textContent = '66'; }); },
+    buy(el, K) { K.toast('Filed · Combat Pay · +3% speed'); K.close(document.getElementById('ca-node')); },
+  },
+  before: { fresh: BEFORE('fresh-01-open'), '3h': BEFORE('3h-01-open'), '20h': BEFORE('20h-02-map'), '40h': BEFORE('40h-01-open'), walk: BEFORE('v022-roll-01'), event: BEFORE('v022-event-01'), pick: BEFORE('v022-pick-01'), report: BEFORE('v022-over-01'), intel: BEFORE('intel-Intel_Division-01'), briefs: BEFORE('intel-Briefs-01') },
+  notes: {
+    confusing: [
+      'CA-1 (own walk): nothing says what the mode is or why to play it; the HQ tile only says when it opens (F-14).',
+      'CA-2: "Visits are free and unlimited" is 12 px print under a 16-tile roster; the header\'s unlabelled "0" (Intel) sits next to "1 Travel Voucher" (C3).',
+      'CA-3: "Recruit Sam" (above the fold) vs "Send Sam to Brimstone" (five scrolls down); sending already recruits.',
+      'CA-4: what Intel buys is only in the Intel tab\'s footer; node names are jokes with the effect hidden in each sheet.',
+      'CA-5: the map\'s chapter order zigzags (1 top left, 2 right, 3 top right, 8 centre).',
+      'CA-6/7: the dossier is ~120 words; the Field Report has 9 reward rows, 4 paragraphs, "+0.40 RE" and a raw ID ("chimera_liaison").',
+      'CA-8/9: unlabelled visit HUD ("1 · 0/25"), "Pair a department" unexplained, no first-roll hint for Red Tape.',
+      'CA-10: an unrelated "Fine-Tuning is open" memo is queued under the mode from 20 h on and pops when you leave (C9).',
+    ],
+    changed: [
+      'Locked state is a preview, not a dead tile: what, why, cost and the unlock with progress (C4, C8, C13).',
+      'The map is an ordered climb (chapter 1 at the bottom, red string between rivals) with the scene at 66% (M1).',
+      'One primary on the map: "Send Warden Sam to Brimstone", with the agent as a chip above it; the dossier and agent list are optional sheets (C1, C2).',
+      'HUD carries gold + Intel (labelled); vouchers move to the status line as "1 of 3 vouchers · next in 8h" (C3, C5).',
+      'Recruit is gone: sending recruits. The empty roster is one line, not 16 silhouettes (C12, C13; −120 DOM nodes).',
+      'Dossier: CEO, three facts, what a win pays, the stars; the long text sits behind "Full dossier" (C7). Contract Terms show their total on the button (C15).',
+      'Walk: labelled stat chips (Lv, XP, HP, ATK, DEF); the field notes become a one-line ticker over the scene (doc 58 §13.7 fix: scene 66%); the first roll carries "Red Tape nudges the die by 1".',
+      'Mode chip "Auto · 2x" with a pop-over (M5); Skip to the next choice stays.',
+      'Field Report: stamp + one finding, three big rewards (Intel, gold, crate), "6 more" behind a disclosure, one advice line, the stop cue; one primary (C10). The raw ID becomes "Chimera Liaison".',
+      'Intel Division: one line on top ("Intel buys permanent upgrades for your agents. Never gold.") and the next node\'s effect on the grid.',
+      'Briefs: "Claim all · +53 Intel" (C14); a badge on the Briefs tab of every screen in the mode (C11).',
+      'Back is "‹ HQ" in the title bar: 1 tap instead of Menu › Back to HQ.',
+    ],
+    taps: [['Start a visit', '5 + scroll', 3], ['Spend Intel (from Home)', 5, 4], ['Spend Intel (from the report)', 3, 2], ['Claim 3 briefs', 6, 4], ['Set Contract Terms and go', '6 + 2 scrolls', 5], ['Back to HQ', 2, 1]],
+    perf: { before: { dom: 464, longTaskMs: 154, imageKB: null }, after: { dom: 330, longTaskMs: null, imageKB: null }, note: 'Before: live v0.30.0 at 4× CPU throttle: agent sheet 464 nodes; Field Report open 154 ms (2 long tasks); a visit at Auto 4× 185 ms, 59 fps. After: the live check\'s DOM count on the map with the agent chip (the roster sheet is built only when opened). The removed 16 placeholder cards and the 28-chip timeline become 1 line and a 30-segment bar.' },
+    tommy: [],
+    links: [['Audit findings', '../_audit/competitor-analysis/FINDINGS.md'], ['Doc 58', '../../../../58_COMPETITOR_ANALYSIS_V2.md'], ['HQ (lane 4)', '../../lane4/hq/index.html'], ['Onboarding', '../onboarding/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+};
+
+function rival(n) { return RIVALS[n - 1]; }
+function intelHud(K, d, intel) {
+  return K.hud({ rank: d.rank || 7, ring: d.ring ?? 0.5, gold: d.gold ?? 911900, second: ['intel', intel] }).replace(/(<span class="ds-coin-n">)([^<]*)(<\/span><\/span><\/button><\/div>)/, '$1<span data-hud-intel>$2</span>$3');
+}
+function caTabs(K, active, briefs) {
+  const t = [['map', 'Map', '40h'], ['intel', 'Intel', 'intel'], ['briefs', 'Briefs', 'briefs'], ['records', 'Records', null]];
+  return `<div class="ca-tabs" role="tablist" aria-label="Competitor Analysis">${t.map(([id, l, s]) => `<button type="button" role="tab" class="ds-chip ds-press" aria-selected="${id === active}" aria-pressed="${id === active}" ${id === active ? '' : s ? `data-goto-state="${s}"` : 'data-open="ca-records"'}>${l}${id === 'briefs' && briefs ? `<i class="ds-badge ds-badge--count">${briefs}</i>` : ''}</button>`).join('')}</div>`;
+}
+function caTitle(K) { return K.titlebar('HQ', 'Competitor Analysis', { backHref: '../../lane4/hq/index.html' }); }
+
+function locked(d, K) {
+  return `<div class="ds-app l5-titled">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}${caTitle(K)}<div class="ds-body-host"><section class="k-room is-paper">` +
+    `<div class="k-scroll"><div class="k-hero">${K.gameIcon('v05/characters/ranger_a_01.webp', 'Warden Sam, a hero you have beaten', 'ds-art k-sprite')}<h2>Spy on the competition</h2><span class="k-hero-m">A solo side game with your old heroes</span></div>` +
+    `<div class="ca-facts">` +
+    `<div class="ca-fact">${K.gameIcon(C + 'day_enemy.webp', '')}<span>Send one hero on a 30-day visit to a rival firm</span></div>` +
+    `<div class="ca-fact">${K.gameIcon(C + 'intel_folder.webp', '')}<span>Earn Intel for permanent upgrades, plus crates and gold</span></div>` +
+    `<div class="ca-fact">${K.icon('ui/stamp-approved.webp', '')}<span>Free and unlimited. Losing costs nothing.</span></div></div>` +
+    `<div class="k-section"><h2>Opens after 3 wins in Dungeon 4</h2><small>You are at ${d.at}</small></div>` +
+    `<div class="ds-bar" role="progressbar" aria-label="Progress to Competitor Analysis" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${d.at === 'Dungeon 3' ? 3 : 1}"><i style="width:${d.at === 'Dungeon 3' ? 62 : 8}%"></i></div>` +
+    `<p class="k-why" style="margin-top:6px">${d.at === 'Dungeon 3' ? 'Clear Dungeon 3, then win 3 raids in Dungeon 4.' : 'Clear Dungeons 1 to 3, then win 3 raids in Dungeon 4.'}</p></div>` +
+    `<div class="k-dock">${K.next({ kicker: 'Next', title: d.at === 'Dungeon 3' ? 'Defend Dungeon 3' : 'Defend Dungeon 1', meta: 'Every clear brings this closer', img: 'ui/ui-dungeons.webp', go: 'Defend', attrs: 'data-goto-room="../../lane1/raid/index.html"' })}</div>` +
+    `</section></div>${K.bar('hq', { defend: { sub: 'Fair', compact: true } })}</div>`;
+}
+
+function map(state, d, K) {
+  const pins = RIVALS.map(([n, id, short]) => {
+    const [x, y] = PINS[n]; const cur = n === d.chapter; const beaten = n <= d.beaten; const locked = n > d.chapter;
+    const stars = beaten ? (n === 1 ? 3 : n === 2 ? 3 : 2) : 0;
+    return `<button type="button" class="ca-pin ds-press${cur ? ' is-current' : ''}${beaten ? ' is-beaten' : ''}${locked ? ' is-locked' : ''}" style="left:${x}%;top:${y}%" data-open="${cur ? 'ca-dossier' : beaten ? 'ca-terms' : 'ca-locked'}" aria-label="Chapter ${n}, ${short}${locked ? ', locked: beat chapter ' + (n - 1) : beaten ? ', beaten, ' + stars + ' of 3 stars' : ', the current rival'}">` +
+      `<span class="ca-n">${n}</span>${K.gameIcon(C + 'logo_' + id + '.webp', '')}<span><b>${short}</b><small>${locked ? 'Locked' : beaten ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : 'Current · ☆☆☆'}</small></span></button>`;
+  }).join('');
+  const line = Object.keys(PINS).map((k) => PINS[k].join(',')).join(' ');
+  const r = rival(d.chapter); const [aimg, aname, arole] = d.agent;
+  const first = aname.split(' ')[1] || aname;
+  const voucher = d.vouchers >= 3 ? '3 of 3 vouchers' : `${d.vouchers} of 3 vouchers · next in ${d.nextVoucher}`;
+  return `<div class="ds-app l5-titled l5-nobar">${intelHud(K, d, d.intel)}${caTitle(K)}<div class="ds-body-host"><section class="k-room">` +
+    `<div class="k-status"><span><b>Chapter ${d.chapter} of 8</b> · ${d.stars} of 24 stars · ${voucher}</span></div>` +
+    `<div class="ca-scene" style="background-image:url('${K.game('v05/backgrounds/company_map.webp')}')"><svg class="ca-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" vector-effect="non-scaling-stroke"/></svg>${pins}</div>` +
+    (d.first ? `<div class="k-notice" style="margin:8px 16px 0"><p>Solo visits with your old heroes · free</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="k-help">What is it?</button></div>` : '') +
+    `<div class="ca-dock"><button type="button" class="ca-agent ds-press" data-open="ca-agents" aria-label="Agent: ${aname}, ${arole}. Change agent">${K.gameIcon('v05/characters/' + aimg + '.webp', '', 'ds-art k-sprite')}<span><b>${aname}</b><small>${arole}</small></span><span class="ds-chip">Change ${K.svg.down}</span></button>` +
+    `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="send" data-send="${r[2]}"><span class="ca-send-t">Send ${first} to ${r[2]}</span><span class="k-btn-sub">30 days · free${d.vouchers ? ' · a voucher adds a Supply Crate' : ''}</span></button>` +
+    `${caTabs(K, 'map', d.briefs)}</div></section></div></div>` +
+    dossier(K, r, d) + agents(K, d, r) + termsSheet(K) + records(K) +
+    K.sheet('ca-locked', 'Locked', `<p class="k-why">Beat the CEO of the rival before it on day 30 to open the next firm.</p>`, { half: true }) +
+    K.helpSheet('Competitor Analysis', [window.ROOM.why.split('. ').slice(0, 2).join('. ') + '.', 'Visits are free and unlimited. A Travel Voucher (1 every 8h, hold 3) adds a Supply Crate when you file the report.', 'Intel buys permanent upgrades for your agents in the Intelligence Division. It never turns into gold.'], 'Handbook: Competitor Analysis');
+}
+
+function dossier(K, r, d) {
+  const [n, id, short, name, ceo, ceoName] = r;
+  return K.sheet('ca-dossier', name, `<div class="ca-dossier">${K.gameIcon('v05/monsters/' + ceo + '.webp', ceoName, 'ds-art k-sprite')}<div><p class="ds-title">${ceoName}, CEO</p><p class="k-why">Waits on day 30, in two phases</p></div></div>` +
+    `<div class="ca-facts"><div class="ca-fact">${K.gameIcon(C + 'day_elite.webp', '')}<span>Elites on day 10 and day 20</span></div><div class="ca-fact">${K.gameIcon(C + 'day_mystery.webp', '')}<span>Basement, then Level B13 from day 16</span></div><div class="ca-fact">${K.gameIcon(C + 'day_boss.webp', '')}<span>Boardroom rule: no critical hits in phase 1</span></div></div>` +
+    `<div class="k-section"><h2>A win pays</h2><small>a loss keeps what you earned</small></div>` +
+    `<div class="ca-pay"><div class="k-stat">${K.gameIcon(C + 'intel_folder.webp', '')}<b>+25</b><small>Intel (CEO)</small></div><div class="k-stat">${K.icon('ui/chest-supply_closed.webp', '')}<b>1</b><small>Supply Crate</small></div><div class="k-stat">${K.icon('ui/ui-gold.webp', '')}<b>≤ 4.0M</b><small>gold</small></div></div>` +
+    `<div class="k-section"><h2>Stars</h2><small>0 of 3</small></div><div class="ca-stars"><p>☆ Beat the CEO on day 30</p><p>☆ Reach day 45 in Overtime</p><p>☆ Beat the CEO without spending Red Tape</p></div>` +
+    `<details class="ca-more"><summary>Full dossier</summary><p>Runs four dungeons on the budget of one. Events: Out of order, Budget cuts, Pay and display, The boiler inspection, The missing car keys. Head Caretaker braces behind a shield; Chief Clamper may stun whoever hits it. Phase 1 "Cost Control": patches himself up on the cheap.</p></details>` +
+    `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="send" data-send="${short}"><span class="ca-send-t">Send Sam to ${short}</span><span class="k-btn-sub">30 days · free</span></button></div>`, { why: `Chapter ${n} · ${r[6]}`, tall: true });
+}
+
+function agents(K, d, r) {
+  const app = [['ranger_a_01', 'Sam', 'Warden Sam', 'Ranger', 'Pierces armour'], ['mage_a_01', 'Ben', 'Doctor Ben', 'Mage', 'Hits every foe'], ['knight_a_01', 'Finn', 'Dame Finn', 'Knight', 'Shields up']];
+  const roster = d.first ? [] : [['bard_a_02', 'Esme', 'Squire Esme', 'Bard', 'day 60'], ['ranger_a_02', 'Leon', 'Scout Leon', 'Ranger', 'day 51'], ['knight_a_02', 'Jo', 'Dame Jo', 'Knight', 'day 30'], ['rogue_a_02', 'Sam', 'Shadow Sam', 'Rogue', 'day 30'], ['barbarian_a_02', 'Rosa', 'Chief Rosa', 'Barbarian', 'day 25']];
+  const tile = ([img, first, name, cls, meta], sel) => `<button type="button" class="k-tile ds-press" data-act="pickAgent" data-name="${first}" aria-pressed="${sel}" aria-label="${name}, ${cls}, ${meta}">${K.gameIcon('v05/characters/' + img + '.webp', '', 'ds-art k-sprite')}<span class="k-tile-name">${name}</span><span class="k-tile-meta">${cls} · ${meta}</span></button>`;
+  const rosterHtml = roster.length ? `<div class="k-section"><h2>Your agents</h2><small>${roster.length} of 16 · best day shown</small></div><div class="ca-pick">${roster.map((x, i) => tile(x, i === 1)).join('')}</div>`
+    : `<div class="k-section"><h2>Your agents</h2><small>0 of 16</small></div><p class="k-why">Send an applicant and they join for good.</p>`;
+  return K.sheet('ca-agents', 'Choose an agent', rosterHtml + `<div class="k-section"><h2>Today's applicants</h2><small>new each day</small></div><div class="ca-pick">${app.map((x, i) => tile(x, d.first && i === 0)).join('')}</div>` +
+    `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="send" data-send="${r[2]}"><span class="ca-send-t">Send ${d.first ? 'Sam' : 'Leon'} to ${r[2]}</span><span class="k-btn-sub">sending recruits them for good</span></button></div>`, { why: 'Heroes you beat in raids, applying for a field job', tall: true });
+}
+
+function termsSheet(K) {
+  const t = [['No Break Room before the CEO', 'Day 29 is closed'], ['Foes +10%', 'Every foe hits and soaks 10% more'], ['One fewer reroll', 'Revise and resubmit 1 fewer'], ['Elites bring two aides', 'Days 10 and 20'], ['Mysteries cost 5% HP to open', 'Before you see them']];
+  return K.sheet('ca-terms', 'Brimstone Solutions', `<div class="k-section" style="margin-top:4px"><h2>Contract Terms</h2><small>optional · +10% Intel each, never gold</small></div>` +
+    `<div class="ca-terms">${t.map(([a, b]) => `<label class="ca-term"><input type="checkbox" data-act="terms" data-hit="44"><span>${a}<br><small class="k-why" style="font-size:var(--t-caption)">${b}</small></span></label>`).join('')}</div>` +
+    `<p class="k-why" style="margin-top:8px">Beaten · ★★★ · best day 60</p>` +
+    `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="send" data-send="Brimstone"><span class="ca-send-t">Send Leon to Brimstone</span><span class="k-btn-sub" data-terms-total>No clauses · normal Intel</span></button></div>`, { why: 'Replay a beaten rival with harder clauses for more Intel', tall: true });
+}
+
+function records(K) {
+  const rows = [['brimstone', 'Brimstone Solutions', 'Day 60'], ['undertow', 'Undertow Logistics', 'Day 51'], ['ossuary', 'Ossuary & Quill LLP', 'Day 50'], ['gildmaw', 'Gildmaw Capital', 'not beaten']];
+  return K.sheet('ca-records', 'Hall of Records', `<div class="ca-pay"><div class="k-stat"><b>60</b><small>best day</small></div><div class="k-stat"><b>30</b><small>longest Overtime, days</small></div><div class="k-stat"><b>0</b><small>Album polaroids</small></div></div>` +
+    `<div class="k-list" style="margin-top:12px">${rows.map(([id, n, b]) => `<div class="k-row">${K.gameIcon(C + 'logo_' + id + '.webp', '')}<span><span class="k-row-t">${n}</span><span class="k-row-m">best day</span></span><b class="k-n">${b}</b></div>`).join('')}</div>`, { why: 'Your own bests. Nobody else\'s, no ranking.', tall: true });
+}
+
+function walk(state, K) {
+  const day = state === 'pick' ? 10 : 2;
+  const track = [];
+  for (let i = day - 1; i <= day + 4; i++) {
+    const k = i === 10 ? 'elite' : i < day ? 'enemy' : i === day ? (state === 'pick' ? 'elite' : 'merchant') : 'mystery';
+    track.push(`<span class="ca-day${i === day ? ' is-now' : ''}" aria-label="Day ${i}${i === day ? ', today' : ''}">${i > day ? `<small>${i}</small>` : K.gameIcon(C + 'day_' + (i === 10 ? 'elite' : k === 'merchant' ? 'shrine' : 'enemy') + '.webp', '')}</span>`);
+  }
+  const stats = state === 'pick' ? ['Lv 3 · 3/49 XP', '1.0K/1.5K HP', '67 ATK', '77 DEF'] : ['Lv 1 · 0/25 XP', '1.3K/1.3K HP', '59 ATK', '68 DEF'];
+  const icons = ['ui/stat-promotion.webp', 'ui/stat-hp.webp', 'ui/stat-attack.webp', 'ui/stat-defence.webp'];
+  let bottom = '';
+  if (state === 'walk') {
+    bottom = `<div class="ca-card"><h2>Roll: 13 · Break Room</h2><p class="k-why">Red Tape nudges the die by 1. You hold 1.</p>` +
+      `<div class="k-choice" style="--n:3"><button type="button" class="ds-press" data-toast="Red Tape spent · 12 · Break Room"><b>12 · Break Room</b><small>spend 1 Red Tape</small></button><button type="button" class="ds-press" data-toast="Kept · Break Room" style="box-shadow:inset 0 0 0 3px var(--role-reward),0 3px 0 var(--edge-dk)"><b>Keep 13</b><small>Break Room · heal</small></button><button type="button" class="ds-press" data-goto-state="event"><b>14 · Shop</b><small>spend 1 Red Tape</small></button></div>` +
+      modes(K, 'Next day') + `</div>`;
+  } else if (state === 'event') {
+    bottom = `<div class="ca-card"><h2>Water cooler gossip</h2><p class="k-why">Break Room · two sorters are taking a break</p>` +
+      `<div class="ca-pickcards"><button type="button" class="ds-press is-auto" data-goto-state="pick">${K.icon('ui/stat-hp.webp', '')}<span><b>Take a water break</b><small>Heal 20% HP · see the next 3 days</small></span></button><button type="button" class="ds-press" data-toast="Walked past">${K.icon('ui/ui-leave.webp', '')}<span><b>Walk past</b><small>Nothing happens</small></span></button></div>` +
+      modes(K, 'Next day') + `</div>`;
+  } else {
+    bottom = `<div class="ca-card"><h2>Level up · Lv 3</h2><p class="k-why">Pick one skill. Taking it again levels it up.</p>` +
+      `<div class="ca-pickcards"><button type="button" class="ds-press is-auto" data-toast="Office Snack Stash · +15% max HP">${K.icon('ui/stat-hp.webp', '')}<span><b>Office Snack Stash</b><small>+15% max HP · Wellness</small></span></button>` +
+      `<button type="button" class="ds-press" data-toast="Ergonomic Workshop · +15% DEF">${K.icon('ui/stat-defence.webp', '')}<span><b>Ergonomic Workshop</b><small>+15% defence and resistance</small></span></button>` +
+      `<button type="button" class="ds-press" data-toast="Arcane Memo · every 3rd swing">${K.icon('ui/stat-magic.webp', '')}<span><b>Arcane Memo</b><small>Every 3rd swing: 100%, ignores 30% DEF</small></span></button></div>` +
+      `<div class="ca-modes" style="margin-top:8px"><button type="button" class="ds-chip ds-press" data-toast="New cards · 1 left">Reroll · 2</button><span class="ca-pity"><span class="ds-bar" role="progressbar" aria-label="Epic pity" aria-valuemin="0" aria-valuemax="10" aria-valuenow="2"><i style="width:20%"></i></span>Epic in ≤ 10 picks</span><button type="button" class="ds-chip ds-press" data-toast="Shredded · it will not come back">Shred · 1</button></div></div>`;
+  }
+  return `<div class="ds-app l5-notop l5-nobar"><div class="ds-body-host"><section class="k-room is-dark">` +
+    `<div class="ca-track"><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Menu: leave the visit (it waits), reduced motion" data-open="ca-vmenu">${K.svg.menu}</button><b>Day ${day} of 30</b>${track.join('')}</div>` +
+    `<div class="ca-stats">${stats.map((s, i) => `<span class="ca-stat">${K.icon(icons[i], '')}${s}</span>`).join('')}</div>` +
+    `<div class="ca-scene" style="background-image:url('${K.game('v05/stages/basement-battle.webp')}')"><span class="ca-sign">${state === 'pick' ? 'Boiler Room' : 'Reception'}</span>` +
+    `${K.gameIcon('v05/characters/' + (state === 'pick' ? 'ranger_a_02' : 'ranger_a_01') + '.webp', 'Your agent', 'ds-art k-sprite ca-walker')}` +
+    (state === 'walk' ? `<div class="ca-die" aria-label="The d20 shows 13"><b>13</b><small>Break Room</small></div>` : '') +
+    `<div class="ca-ticker"><p>${state === 'pick' ? 'Day 10 · Head Caretaker downed · +12 Intel' : 'Day 1 · inspected four dungeons on one budget'}</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="ca-diary">Diary</button></div></div>` +
+    bottom + `</section></div></div>` +
+    K.sheet('ca-vmenu', 'Visit', `<div class="k-list"><button type="button" class="k-row ds-press" data-goto-state="20h">${K.icon('ui/ui-leave.webp', '')}<span><span class="k-row-t">Back to the map</span><span class="k-row-m">The visit waits on this day</span></span></button><button type="button" class="k-row ds-press" data-goto-room="../settings/index.html#motion">${K.icon('ui/ui-settings.webp', '')}<span><span class="k-row-t">Motion</span><span class="k-row-m">Full or reduced</span></span></button></div>`, { half: true }) +
+    K.sheet('ca-diary', 'Diary', `<div class="k-list"><p class="k-why">Day 1 · Reception. Four dungeons met the budget.</p><p class="k-why">Day 2 · Rolled 13: the Break Room.</p></div>`, { half: true }) +
+    `<section class="ds-popover" id="ca-mode" role="dialog" aria-label="Mode" hidden style="left:16px;bottom:96px"><p class="ds-popover-title">Mode</p>` +
+    [['Manual', 'You press Next day'], ['Auto · 2x', 'Days run; picks take the outlined card after 3 s'], ['Watch', 'Auto, and nothing asks for a tap until the report']].map(([a, b], i) => `<button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="${i === 1}" data-close><span><b>${a}</b><small>${b}</small></span>${K.svg.check}</button>`).join('') + `</section>`;
+}
+function modes(K, label) {
+  return `<div class="ca-modes" style="margin-top:8px"><button type="button" class="ds-chip ds-press" data-open="ca-mode" aria-label="Mode: Auto, 2x. Change">Auto · 2x ${K.svg.down}</button><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="event">${label}</button><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Skip to the next choice" data-goto-state="pick">⏭</button></div>`;
+}
+
+function report(K) {
+  const tl = [];
+  for (let i = 1; i <= 28; i++) tl.push(`<i data-k="${i === 10 || i === 20 ? 'elite' : i === 14 ? 'secret' : i === 15 ? 'shop' : i % 6 === 0 ? 'rest' : i % 5 === 0 ? 'mystery' : 'enemy'}"></i>`);
+  return `<div class="ds-app"><div class="ca-report">` +
+    `<div class="ca-rhead"><div><p class="ds-cap-label">Field Report · Brimstone</p><h1>Scout Leon reached day 28</h1><p class="k-why">A personal best. The Golem Doorman was 10× stronger.</p></div>${K.icon('ui/stamp-written_off.webp', 'Written off')}</div>` +
+    `<div class="k-scroll"><div class="ca-big3"><div class="k-stat">${K.gameIcon(C + 'intel_folder.webp', '')}<b class="k-gain">+41</b><small>Intel</small></div><div class="k-stat">${K.icon('ui/ui-gold.webp', '')}<b class="k-gold">+4.0M</b><small>gold</small></div><div class="k-stat">${K.icon('ui/chest-supply_closed.webp', '')}<b>1</b><small>Supply Crate</small></div></div>` +
+    `<div class="ca-tl" role="img" aria-label="28 days: elites on days 10 and 20, a secret room on day 14">${tl.join('')}</div>` +
+    `<p class="ca-best">Best moment, day 25 · Arcane Memo hit Chimera Liaison for 128</p>` +
+    `<details class="ca-more"><summary>6 more: souls, gear, Nemesis intel, seniority</summary><p>+4.7K souls · 1 Field Kit item · Nemesis intel filed on The Health and Safety Board (no steel-toed boots next time) · Seniority +1 for Scout Leon (+3% every stat) · gold capped at 1.25 raids' worth: 2 days became Intel.</p></details>` +
+    `<div class="k-notice" style="margin-top:12px"><p>Close the gap: Self-Defence Course, 70 Intel</p></div>` +
+    `<p class="k-why" style="margin-top:12px">A good place to stop. Your vouchers wait; nothing here expires.</p></div>` +
+    `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="40h"><span>Back to the map</span><span class="k-btn-sub">files the report · Leon can go again, free</span></button><div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="intel">Spend Intel · 41 held</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Share card saved · it carries only the visit">Share card</button></div></div>` +
+    `</div></div>`;
+}
+
+const BRANCHES = [
+  ['fo', 'Field Operations', 'power · at most +15%', ['+3% HP', '+3% ATK', '+3% DEF', 'Rest +10%', '+3% all', '+3% speed'], [47, 70, 94, 125, 172, 235], 5],
+  ['an', 'Analysis', 'information', ['5 days ahead', 'Odds shown', 'Foes ahead', '+1 Red Tape', 'CEO phases', 'Re-roll d20'], [63, 78, 110, 141, 172, 235], 3],
+  ['lo', 'Logistics', 'build control', ['+1 reroll', '+1 Shred', 'Free item', 'Better kit', 'Second pin', 'Early merger'], [63, 86, 110, 141, 188, 235], 1],
+  ['li', 'Liaison (HQ)', 'acts at HQ · never gold', ['Board shapes', 'Trophy wall', 'Next party', 'Nemesis intel', 'Hero looks', 'Certificate'], [55, 47, 110, 157, 126, 71], 0],
+];
+function intel(K) {
+  const d = { rank: 10, ring: 1, gold: 83.0e6 };
+  const cols = BRANCHES.map(([id, name, sub, fx, cost, owned]) => `<div class="ca-bh"><b>${name}</b><small>${sub} · ${owned} of 6</small></div><div class="ca-branch">` +
+    fx.map((f, i) => { const s = i < owned ? 'owned' : i === owned ? 'next' : 'later'; return `<button type="button" class="ca-node ds-press" data-s="${s}" data-open="${s === 'next' && id === 'fo' ? 'ca-node' : 'ca-node-info'}" aria-label="${f}, ${s === 'owned' ? 'filed' : cost[i] + ' Intel'}">${K.gameIcon(C + 'node_' + id + '_' + (i + 1) + '.webp', '')}<small>${s === 'owned' ? 'Filed' : cost[i]}</small></button>`; }).join('') + `</div>` +
+    (owned < 6 ? `<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">Next: ${fx[owned]} · ${cost[owned]} Intel</p>` : '')).join('');
+  return `<div class="ds-app l5-titled l5-nobar">${intelHud(K, d, 54)}${caTitle(K)}<div class="ds-body-host"><section class="k-room is-paper">` +
+    `<div class="k-head"><div><h1>Intelligence Division</h1><p>Intel buys permanent upgrades for your agents. Never gold.</p></div></div>` +
+    `<div class="k-scroll">${cols}</div>` +
+    `<div class="ca-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" aria-disabled="true" data-toast="Need 1 more Intel"><span>File Board shapes · 55 Intel</span><span class="k-btn-sub">the cheapest node you can file next</span></button><p class="ds-reason">Need 1 more Intel · <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-state="briefs">Claim 3 briefs · +53</button></p>${caTabs(K, 'intel', 3)}</div></section></div></div>` +
+    K.sheet('ca-node', 'Combat Pay', `<div class="k-hero" style="padding-top:0">${K.gameIcon(C + 'node_fo_6.webp', '')}<span class="k-hero-m">Field Operations · node 6 of 6</span></div><p class="k-why">+3% speed for every agent. Field power then reaches 15% of 15%.</p>` +
+      `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true" data-toast="Need 181 more Intel">File it · 235 Intel</button><p class="ds-reason">Need 181 more Intel · about 3 visits</p></div>`, { why: 'A permanent upgrade, bought once', half: true }) +
+    K.sheet('ca-node-info', 'Node', `<p class="k-why">Each branch is bought top to bottom. Tap the outlined node to file it.</p>`, { half: true });
+}
+
+function briefs(K) {
+  const d = { rank: 10, ring: 1, gold: 83.0e6 };
+  const daily = [['Reach day 8 at Brimstone', 8, 8, 15], ['Beat 2 elites in one visit', 2, 2, 18], ['Hold 3 Facilities skill levels', 3, 3, 20]];
+  const weekly = [['Week 0 · a Mage at Gildmaw to day 20', 0, 20, 60], ['Week 1 · a Bard at Undertow to day 20', 0, 20, 60]];
+  const row = ([t, p, n, r], done) => `<div class="k-row ca-brief"><span><span class="k-row-t">${t}</span><span class="k-row-m">${p} of ${n} · +${r} Intel${done ? '' : ' and a polaroid'}</span><span class="ds-bar" role="progressbar" aria-label="${t}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${p}"><i style="width:${Math.max(4, 100 * p / n)}%"></i></span></span>${done ? `<span class="ds-chip ds-chip--status" data-tone="good">Ready</span>` : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="walk">Start</button>`}</div>`;
+  return `<div class="ds-app l5-titled l5-nobar">${intelHud(K, d, 13)}${caTitle(K)}<div class="ds-body-host"><section class="k-room is-paper">` +
+    `<div class="k-head"><div><h1>Market Research</h1><p>Small targets for Intel. They never expire.</p></div></div>` +
+    `<div class="k-scroll"><div class="k-section" style="margin-top:4px"><h2>Daily briefs</h2><small>3 of 3 · the tray is full</small></div><div class="k-list">${daily.map((b) => row(b, true)).join('')}</div>` +
+    `<div class="k-section"><h2>Industry Report</h2><small>weekly · the same seed for everyone</small></div><div class="k-list">${weekly.map((b) => row(b, false)).join('')}</div></div>` +
+    `<div class="ca-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="claimAll"><span>Claim all · +53 Intel</span><span class="k-btn-sub">3 briefs ready · new ones arrive as the tray empties</span></button>${caTabs(K, 'briefs', 0)}</div></section></div></div>`;
+}
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

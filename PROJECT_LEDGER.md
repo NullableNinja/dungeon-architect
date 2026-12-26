@@ -5402,3 +5402,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0300-live-001 — v0.30.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-redesign-l5-001 -->
+### 20261226-claude-redesign-l5-001 — Redesign v2 Lane 5: Competitor Analysis audit and prototype
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; no `src/` or version change; design proposal, no rule change.
+- Audit of v0.30.0 at 390×844 (`docs/proposals/redesign-v2/lane5/_audit/competitor-analysis/`): 13 confusions (what the mode is, free or not, Recruit vs Send, what Intel buys, a raw ID in the Field Report), taps and 4× CPU timings.
+- Prototype `docs/proposals/redesign-v2/lane5/competitor-analysis/index.html` on the orchestrator's kit: start a visit 5 taps + scroll → 3; back to HQ 2 → 1; 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-001.md).
