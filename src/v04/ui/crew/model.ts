@@ -10,7 +10,7 @@ import { dungeonName } from '../../engine/data05';
 import { dungeonOf, postOf } from '../../engine/dungeon';
 import { divisionPostOf } from '../../engine/divisions';
 import { monsterRarity, nextRarity, rarityIndex } from '../../engine/recruit';
-import { crewGradeOpen, monsterFrozen, whyCapped } from './caps'; // E8's names (stubs until engine/caps.ts lands)
+import { monsterFrozen, whyCapped } from './caps'; // E8's names (stubs until engine/caps.ts lands)
 import { lockedByRaid, onAuditCrew, promoteDonors, promotePreview, promotionTarget, type PromotePreview } from '../../engine/roster';
 import { filledDesks, monsterPower, promoteAndPlace } from '../../engine/staffing';
 import { isUnlocked } from '../../engine/unlocks';
@@ -77,9 +77,9 @@ export function rosterRows(c: CompanyState, power?: ReadonlyMap<string, number>)
 // ---------------------------------------------------------------- filter
 /**
  * A Merger up from this rarity is possible now: the ladder has a next step below Legendary, and (E8, behind the caps
- * switch) this dungeon's crew grade has opened it. E8's promotionTarget(rarity, c) folds in the second test.
+ * switch) this dungeon's crew grade has opened it. E8's promotionTarget(rarity, c) folds in the grade cap.
  */
-export const mergeUp = (c: CompanyState, rarity: MonsterRarity) => { const up = promotionTarget(rarity); return !!up && crewGradeOpen(c, up); };
+export const mergeUp = (c: CompanyState, rarity: MonsterRarity) => !!promotionTarget(rarity, c);
 /** E8 (doc 70 §3.6.4–5): the card's cap line. "Frozen" when over this save's cap (grade reason first), else why the level cap holds. */
 export function capNoteOf(c: CompanyState, m: MonsterInstance, rarity: MonsterRarity, atCap: boolean): string | null {
   // the grade first: whyCapped(c, 'crewGrade', rarity) is null when the grade is open, and the level line always has a
