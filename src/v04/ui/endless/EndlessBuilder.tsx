@@ -9,11 +9,13 @@ import type { CompanyState } from '../../engine/company';
 import { boardDef, endlessShim, endlessUnshim } from '../../engine/endless';
 import { boardName } from './BoardPicker';
 import type { Act } from '../act';
+import { useMusicRoute } from '../music';
 
 const FranchiseEditor = lazy(() => import('../FranchiseEditor').then(m => ({ default: m.FranchiseEditor })));
 
 export function EndlessBuilder({ company, act, onClose }: { company: CompanyState; act: Act; onClose: () => void }) {
   const view = useMemo(() => endlessShim(company), [company]);
+  useMusicRoute('endless.builder'); // doc 77: the builder (= Remodel) bed
   const shimAct: Act = useCallback((fn, sfx) => act(c => {
     const s = endlessShim(c);
     if (!s) throw new Error('The Endless Dungeon is not open yet.');

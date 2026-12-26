@@ -8010,3 +8010,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - `.ed-screen` no longer stretches its single row to full height.
 - The unbuilt state is one panel with one primary, **Build your first board**, which opens the dungeon at the Boards picker.
 - Evidence: `tsc` 0; endless UI and preview tests 12 passed; full vitest 3279 passed, plus the 2 art failures already on `claude/v1-build`; shots in the work log. [Work log](worklogs/claude/20261226-claude-e2b-007.md).
+
+<!-- change: 20261226-claude-v1-e2-011 -->
+### 20261226-claude-v1-e2-011 — E2: the Endless builder music (E7's `endless.builder` route)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `useMusicRoute('endless.builder')` on the Endless home and the Remodel floor plan; Overtime keeps E2b's run beds. Merges `claude/v1-e2b` @ d2694028 (Q1-024). Evidence: `tsc` 0; endless UI 9 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-011.md).
