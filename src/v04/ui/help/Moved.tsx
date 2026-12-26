@@ -22,7 +22,7 @@ export function MovedList({ company, onGo }: { company: CompanyState; onGo: (t: 
           const body = <span><b><s>{m.was}</s> <span aria-hidden="true">→</span><span className="hh-sr"> is now </span> {m.now}</b><small>{m.line}</small></span>;
           return m.target
             ? <button key={m.id} type="button" className="hh-row ds-press" data-moved={m.id} onClick={() => { play('tap'); onGo(m.target!); }}>{body}<Icon name="next" /></button>
-            : <div key={m.id} className="hh-row is-retired" data-moved={m.id}>{body}</div>;
+            : <div key={m.id} className={`hh-row${m.now.startsWith('Nowhere') ? ' is-retired' : ''}`} data-moved={m.id}>{body}</div>;
         })}
       </div></section>;
     })}

@@ -15,7 +15,8 @@ import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
 import { PAGE_IDS } from '../src/v04/ui/help/handbookCore';
 import { pageHidden } from '../src/v04/ui/help/seen';
 import { CHAPTERS, PAGE_TARGET, firstSentence, matches, questionOf } from '../src/v04/ui/help/questions';
-import { MOVES, movesFor } from '../src/v04/ui/help/moved';
+import { MOVES, moveLive, movesFor } from '../src/v04/ui/help/moved';
+import { setFeature } from '../src/v04/engine/features';
 import { whatNext } from '../src/v04/ui/help/whatNext';
 import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
 import { HelpHub, NextCard, SearchResults } from '../src/v04/ui/help/HelpMenu';
@@ -166,12 +167,22 @@ describe('Where did it go?', () => {
   it('lists only moves in this build, each to a real room or marked retired', () => {
     const c = fixture('20h');
     const rows = movesFor(c);
-    expect(rows.every(m => m.live)).toBe(true);
+    expect(rows.every(moveLive)).toBe(true);
     expect(rows.length).toBeGreaterThan(0);
     for (const m of MOVES) if (m.target) expect(ROOMS, m.id).toContain(m.target.room);
     const html = renderToStaticMarkup(<MovedList company={c} onGo={noop} />);
     expect(html).toContain('Nothing you earned was lost.');
     for (const m of rows) expect(html).toContain(`data-moved="${m.id}"`);
-    for (const m of MOVES.filter(x => !x.live)) expect(html).not.toContain(`data-moved="${m.id}"`); // the merge map waits for its streams
+    for (const m of MOVES.filter(x => !moveLive(x))) expect(html).not.toContain(`data-moved="${m.id}"`); // the merge map waits for its streams
+  });
+  it('a merge-map row appears when its v1.0 switch is turned on', () => {
+    const c = fixture('20h');
+    expect(movesFor(c).some(m => m.id === 'overtime')).toBe(false);
+    setFeature('endless', true); setFeature('currencyMerge', true);
+    try {
+      const ids = movesFor(c).map(m => m.id);
+      for (const id of ['overtime', 'hostile-takeover', 'nemesis', 'competitor-analysis', 'bones']) expect(ids, id).toContain(id);
+      expect(ids).not.toContain('daily-briefing'); // waits for the Memo from the Board
+    } finally { setFeature('endless', null); setFeature('currencyMerge', null); }
   });
 });
