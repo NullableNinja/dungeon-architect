@@ -9607,6 +9607,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Held back: v1-h1 bd38796e** (H1-010, best fix first after a loss). On the merged tree it breaks S6's what-next and S2's Q1-001 tests; the lead decides.
 - Evidence: tsc 0; vitest 3500 passed. entryJs now fits; `perf-budget-bundle` still fails on allJs (879,461 > 800,000; needs a re-ruling). Preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-016.md).
 
+<!-- change: 20261226-claude-v1-i1-018 -->
+### 20261226-claude-v1-i1-018 — I1: Defend tap at budget (S2, 103/92 ms), K1 bundle −17.8K, S5 Remodel fix-first, S6 lazy Spotlight and gates, S7 "Remodel" button
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (2a63a8d, lead-file f99969a), S7 (4423f58), S2 (a0542da5), S5 (ed6e8647) and S6 (8ba4c04, lead-file commit). Resolved V04App, help-hub and v10-guidance (both lazy preloads kept); a test-only fix-up adds the statement preload to tests/s2-q1-fixes.test.tsx.
+- Gates: tsc 0; vitest 3,412 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-018.md).
+
+<!-- change: 20261226-claude-v1-k1-019 -->
+### 20261226-claude-v1-k1-019 — K1: the Defend dock leads with the best fix while the read is Risky; no Bones pill under the currency merge
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's items (Tommy's "Risky with no next step"; S4's "Bones 0").
+- **Best fix:** `DefendRiskFix` shows S2's `bestFix` as a one-tap chip above the bar when the read is Risky, worse, or an empty boss room. It is read on idle, never in the Defend tap.
+- **Currency merge:** with `currencyMerge` on, the Forge pill is souls and the wallet has no Bones row.
+- **Merge:** merges `origin/claude/v1-ui`.
+- **Gates:** tsc 0; full vitest 3407 passed, 0 failed; build 0; phone e2e **82/82**. [Work log](worklogs/claude/20261226-claude-v1-k1-019.md).
+
+<!-- change: 20261226-claude-v1-k1-020 -->
+### 20261226-claude-v1-k1-020 — V04App mounts the Defend best-fix chip (lead-owned, one line)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit for the lead-owned file.
+- `DefendRiskFix` is mounted after `DefendFix`; the gates are those of k1-019. [Work log](worklogs/claude/20261226-claude-v1-k1-020.md).
+
 <!-- change: 20261226-claude-v1-town-023 -->
 ### 20261226-claude-v1-town-023 — merge `claude/v1-ui` into `claude/v1-town` (I1: the integration base)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Brings in S2's BestFix. Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-023.md).
@@ -9628,6 +9647,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-016 -->
 ### 20261226-claude-v1-s2-016 — S2: the loss statement always leads with the best fix; boss_down cue; boss plates a 24 px target on small phones
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's and I1's notes. Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-016.md).
+
+<!-- change: 20261226-claude-v1-s2-017 -->
+### 20261226-claude-v1-s2-017 — S2/R2: the statement page in C10 order (kicker, result word and stamp, takings line, why, next)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-017.md).
+
+<!-- change: 20261226-claude-v1-s2-018 -->
+### 20261226-claude-v1-s2-018 — S2/R2: the statement's short reveal (stamp lands, takings count up; a tap skips it)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only; reduced motion shows everything still. [Work log](worklogs/claude/20261226-claude-v1-s2-018.md).
 <!-- change: 20261226-claude-v1-s4-013 -->
 ### 20261226-claude-v1-s4-013 — S4: the goals strip waits for the Dungeon 1 walkthrough (E6 'goals_strip')
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4, R4's AwayGoals). Branch `claude/v1-s4`, to I1.
@@ -9887,3 +9914,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (H1). Under economy v2 prices the 3h save offers no Train row, so the test now checks "staff first; Train after it if listed".
 - Evidence: 12/12 under the default config; every h1-* test passes 64/64 under Q2's ship config. [Work log](worklogs/claude/20261226-claude-h1-015.md).
 
+
+<!-- change: 20261226-claude-v1-s2-019 -->
+### 20261226-claude-v1-s2-019 — S2 board chrome: a boss plate the board's top edge would cut sits whole under the top band (the Heart's note)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on S5's report via I1. Positioning only (placeStyle 'plate'); no art, geometry or CSS change. Gates: tsc 0; vitest 3,421 passed; phone e2e 82 passed. [Work log](worklogs/claude/20261226-claude-v1-s2-019.md).

@@ -10,7 +10,7 @@ import { startRaid } from '../src/v04/engine/raid';
 import { RaidView, battleStake } from '../src/v04/ui/RaidView';
 import { RAID_COACH, coachTarget, registerRaidOverlay, setRaidChromeHidden, useTileScreenPos } from '../src/v04/ui/raid/hooks';
 import { overlays } from '../src/v04/ui/shell/overlay';
-import { worldOf } from '../src/v04/ui/board/BoardStage';
+import { FAMILY, PLATE_H, PLATE_TOP, placeStyle, worldOf, type Camera } from '../src/v04/ui/board/BoardStage';
 import { dungeonOf, layoutOf } from '../src/v04/engine/dungeon';
 import { oddsN8 } from '../src/v04/ui/RaidView';
 
@@ -167,5 +167,24 @@ describe('S2 (I1, urgent): a Risky read leads with the single best fix', () => {
     expect(document.querySelector('.s2-first-go')!.className).toContain('k-btn--secondary');
     reactAct(() => btn!.click());
     expect(applied).not.toBeNull();
+  });
+});
+
+describe('S2 board chrome: the top band never cuts a boss plate (S5 report, the Heart’s note)', () => {
+  // The camera targets (360, 500), so a plate there projects to screen y = cy.
+  const at = (cy: number, pinPlates = false) => {
+    const c: Camera = { tilt: FAMILY.loop.tilt, persp: FAMILY.loop.persp, zoom: 0.65, cx: 195, cy, tx: 360, ty: 500 };
+    const m = /translate\([\d.-]+px, ([\d.-]+)px\)/.exec(placeStyle(c, 360, 500, 150, 'plate', { w: 390, h: 300, pinPlates }).transform);
+    return Number(m![1]);
+  };
+  it('drops a plate the top edge would cut to sit whole under the top band, on raid and home boards', () => {
+    expect(at(-20)).toBe(PLATE_TOP);
+    expect(at(10)).toBe(PLATE_TOP);
+    expect(at(-20, true)).toBe(PLATE_TOP);
+  });
+  it('leaves plates that are whole, or wholly above the edge, where they are; home still lifts the bottom one', () => {
+    expect(at(120)).toBe(120);
+    expect(at(-PLATE_H - 40)).toBe(-PLATE_H - 40);
+    expect(at(280, true)).toBe(300 - PLATE_H);
   });
 });
