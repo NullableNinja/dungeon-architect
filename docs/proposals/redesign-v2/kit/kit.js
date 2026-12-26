@@ -11,6 +11,7 @@
  *   window.ROOM = {
  *     lane: 1, id: 'town', title: 'Town', type: 'hub'|'list'|'detail'|'sheet'|'ceremony'|'board',
  *     summary: 'one paragraph: what this room is for and the big change',
+ *     superseded: 'Endless Dungeon (merge map)',     // optional: the room was folded elsewhere; the gallery lists it as reference only
  *     states: [['fresh', 'Fresh company'], ['3h', '3 h'], ['20h', '20 h'], ['empty', 'Empty'], ['busy', 'Busy']],
  *     data: { fresh: {...}, '3h': {...} },            // real numbers from tests/fixtures/saves
  *     render(state, d, K) { return '<html of the whole screen>'; },   // or <template data-state="…"> in the page
@@ -164,7 +165,7 @@
     const list = (arr) => (arr && arr.length ? `<ul>${arr.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p>—</p>');
     const perf = n.perf || {}; const pb = perf.before || {}; const pa = perf.after || {};
     panel.innerHTML =
-      `<section class="kp-card"><p class="kp-meta">Redesign v2 · Lane ${esc(R.lane ?? '?')} · ${esc(R.type || 'room')}</p><h1>${esc(R.title || 'Room')}</h1><p>${R.summary || ''}</p>` +
+      `<section class="kp-card"><p class="kp-meta">Redesign v2 · Lane ${esc(R.lane ?? '?')} · ${esc(R.type || 'room')}</p><h1>${esc(R.title || 'Room')}</h1>${R.superseded ? `<p class="kp-tommy"><b>Superseded</b> by the merge map: folds into ${esc(R.superseded)}. Kept as reference.</p>` : ''}<p>${R.summary || ''}</p>` +
       `<p><a href="${KIT}../index.html">Gallery</a> · <a href="${KIT}../LANGUAGE.md">LANGUAGE.md</a>${(n.links || []).map(([t, h]) => ` · <a href="${h}">${esc(t)}</a>`).join('')}</p></section>` +
       `<section class="kp-card"><h2>Live checks (this state)</h2><table class="kp-table" id="kp-checks"></table><p><button type="button" class="kp-btn" id="kp-hl" style="background:#e7d8bd;color:#23304b">Outline small targets</button></p></section>` +
       `<section class="kp-card"><h2>What was confusing</h2>${list(n.confusing)}<h3>What changed and why</h3>${list(n.changed)}` +

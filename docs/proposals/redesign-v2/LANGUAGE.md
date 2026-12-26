@@ -71,6 +71,10 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Sponsored memo** | An opt-in rewarded ad | watch ad, video |
 | **Expense Account** | A 30-day pass that does not auto-renew | subscription, VIP, battle pass |
 | **Welcome Packet** | The one-time starter pack | starter bundle, deal |
+| **Item Audit** | The Forge section that audits one item (one name) | internal audit, audit request |
+| **Mastery** | An item's level of Item Audit progress (kept through merges) | expertise, proficiency |
+| **Directive** | A Board order that applies for the next N raids (in the Memo from the Board) | order, mandate |
+| ~~Intel · Travel Voucher · Board approval · Division · Overtime (project)~~ | Retired by the merge map (§2b): they fold into the Endless Dungeon and PvP. Don't design new screens with them; a returning player sees them only in Lane 5's "Where did it go?" sheet | — |
 | **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
 | **Gear** | Equippable items | loot (loot = what a raid drops, before it's gear), items |
 | **Upgrade** | Raise a level by paying (gear at the Forge, attributes at HQ) | train, improve, level up (as a button) |
@@ -344,6 +348,7 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2: Item Audit, Directive, Mastery; Intel, Travel Voucher, Board approval, Division and Overtime retired (merge map). Kit §23 shell variants k-titled / k-nobar. | All lanes |
 | 2026-12-26 | §2: Bestiary, Dossier, Page; Do Not Disturb sign, Sponsored memo, Expense Account, Welcome Packet. §2b/§5: the store lives in the Treasury, no "+" on HUD stubs. | All lanes, shop, bestiary |
 | 2026-12-26 | §2: Acting supervisor, Paying post (from lane 2). | All lanes, intro |
 | 2026-12-26 | §2/§2b: Tommy's merge map: five currencies (Gold, Souls, Red Tape, Partners, Gems), bones fold into gold, Memo from the Board, Strategy Board into Boardroom, Item Audit into Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable (shop/). | All lanes, endless, events, shop |

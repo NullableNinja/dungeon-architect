@@ -5447,3 +5447,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-009 -->
 ### 20261226-claude-redesign-orch-009 — Redesign v2 glossary: Bestiary and monetization words; the store lives in the Treasury
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b/§5. Open [Tommy]: Case Files album into the Bestiary. [Work log](worklogs/claude/20261226-claude-redesign-orch-009.md).
+
+<!-- change: 20261226-claude-redesign-orch-010 -->
+### 20261226-claude-redesign-orch-010 — Redesign v2: glossary rulings (Item Audit, Directive, Mastery; merge-map retirements), kit shell variants, superseded rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Docs/kit only. [Work log](worklogs/claude/20261226-claude-redesign-orch-010.md).
