@@ -6123,3 +6123,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Proposed rule changes (⚑ in doc 70): new bands replace doc 41's 55–70% (smoke 75–92%, wall 45–70%, seller ≤ 80%, first doubling sale by 12 h); the doc 44 guards to re-rule are listed in §4.
 - Built (off): `engine/econV2.ts` switch (pot, tickets, Supply Crate, branch base split at D4), read by data05/treasury/branchRules. The simulator gets `marcus.ts` `onBook` and `sell: 'bonus2x'`, plus the `tools/sim/proposals/economy-v2/` harness. Test: `tests/econv2-flag.test.ts`.
 - Gates: tsc 0; vitest 2544 passed / 0 failed; build OK. [Doc 70](docs/70_ECONOMY_V2.md), [tables](docs/econ-v2/tables.md), [work log](worklogs/claude/20261226-claude-econ-v2-001.md).
+
+<!-- change: 20261226-claude-v1-e1-001 -->
+### 20261226-claude-v1-e1-001 — E1b: economy v2 selector contract frozen (engine/progression.ts), behind ECON_V2
+- Date: 2026-12-26 UTC. Actor: Claude (E1b, economy v2 build). Branch `claude/v1-e1`, base `54f5d38` plus a merge of `claude/economy-v2`.
+- Frozen pure selectors, for other streams to code against: `levelCost(state, track, id, level)`, `softWall(state, track, id)`, `readyForNext(state)`, `partnersEstimate(state)`. One curve over six tracks (rank, trap, crew, gear, branch, remodel) at a magnitude a dungeon (D1 hundreds–thousands … D5 trillions, tapered past D13, always finite).
+- Off (shipped) the game is unchanged; `buyoutShares`/`shareMult` read option C partner numbers only when on. Option C numbers are placeholders until the economy designer sends them.
+- Gates: tsc 0; vitest 2589 passed / 180 skipped / 0 failed. Test: `tests/progression.test.ts`. [Work log](worklogs/claude/20261226-claude-v1-e1-001.md).
