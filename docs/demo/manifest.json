@@ -1,0 +1,266 @@
+{
+  "startedAt": "2026-12-26T19:22:20.576Z",
+  "url": "http://127.0.0.1:46467/",
+  "build": "6bfdf158",
+  "scenes": [
+    {
+      "id": "A",
+      "title": "A brand-new company: the Dungeon 1 walkthrough",
+      "shots": [
+        {
+          "file": "01-premise.png",
+          "caption": "Premise card"
+        },
+        {
+          "file": "02-coach-1.png",
+          "caption": "Coach mark: \"Tap Roll to move the heroes.\""
+        },
+        {
+          "file": "03-raid1-brief.png",
+          "caption": "Raid 1 brief"
+        },
+        {
+          "file": "04-coach-2.png",
+          "caption": "Coach mark: \"Traps hit every hero who walks past.\""
+        },
+        {
+          "file": "05-coach-3.png",
+          "caption": "Coach mark: \"Your crew fights by itself.\""
+        },
+        {
+          "file": "06-raid1-result.png",
+          "caption": "Raid 1 result (should be the guaranteed teaching win)"
+        },
+        {
+          "file": "07-tour-beat-1.png",
+          "caption": "After raid 1: the next tour beat"
+        },
+        {
+          "file": "08-tour-beat-town.png",
+          "caption": "Tour beat in Town (b4: the Tavern)"
+        }
+      ],
+      "misses": []
+    },
+    {
+      "id": "B",
+      "title": "The new look: Town, Crew, Gear, HQ, Help",
+      "shots": [
+        {
+          "file": "09-town.png",
+          "caption": "Town: the repainted street"
+        },
+        {
+          "file": "10-town-walk.png",
+          "caption": "Town after one › step"
+        },
+        {
+          "file": "11-town-directory.png",
+          "caption": "Town Directory"
+        },
+        {
+          "file": "12-crew.png",
+          "caption": "Crew"
+        },
+        {
+          "file": "13-hq.png",
+          "caption": "HQ (Silent Partners up front)"
+        },
+        {
+          "file": "14-gear.png",
+          "caption": "Gear"
+        },
+        {
+          "file": "15-menu.png",
+          "caption": "Menu: the help hub"
+        },
+        {
+          "file": "16-help-next.png",
+          "caption": "Help: \"What should I do next?\""
+        }
+      ],
+      "misses": []
+    },
+    {
+      "id": "C",
+      "title": "The economy: one magnitude per dungeon",
+      "shots": [
+        {
+          "file": "17-v2-d1-hq.png",
+          "caption": "New company, Dungeon 1: prices in the tens and hundreds"
+        },
+        {
+          "file": "18-v2-d1-dungeons.png",
+          "caption": "New company: Dungeon 1"
+        },
+        {
+          "file": "19-v2-d13-hq.png",
+          "caption": "Dungeon 13 company on economy v2: rank cap and prices"
+        },
+        {
+          "file": "20-v2-d13-crew.png",
+          "caption": "Crew on economy v2: caps per dungeon"
+        },
+        {
+          "file": "21-v2-tavern.png",
+          "caption": "Tavern on economy v2: hire prices and grade locks"
+        },
+        {
+          "file": "22-kit-ready-card.png",
+          "caption": "Kit gallery: \"Ready for Dungeon N\" card"
+        },
+        {
+          "file": "23-kit-soft-wall.png",
+          "caption": "Kit gallery: the soft-wall line"
+        }
+      ],
+      "misses": []
+    },
+    {
+      "id": "D",
+      "title": "The \"New · N\" hub",
+      "shots": [
+        {
+          "file": "24-hub.png",
+          "caption": "The \"New · N\" hub"
+        },
+        {
+          "file": "25-store-gems.png",
+          "caption": "Store: what gems buy"
+        },
+        {
+          "file": "26-store-treasury.png",
+          "caption": "Treasury: chests for gold, contracts for souls"
+        },
+        {
+          "file": "27-bestiary-home.png",
+          "caption": "Bestiary home"
+        },
+        {
+          "file": "28-bestiary-page.png",
+          "caption": "Bestiary: a page (Crew Files)"
+        },
+        {
+          "file": "29-bestiary-dossier.png",
+          "caption": "Bestiary: a dossier"
+        },
+        {
+          "file": "30-bestiary-ceremony.png",
+          "caption": "Bestiary: page-complete ceremony"
+        },
+        {
+          "file": "31-endless-open.png",
+          "caption": "Endless Dungeon: the offer"
+        },
+        {
+          "file": "32-endless-board.png",
+          "caption": "Endless: your dungeon"
+        },
+        {
+          "file": "33-events-week.png",
+          "caption": "Live events: Shred Week"
+        },
+        {
+          "file": "34-events-track.png",
+          "caption": "Live events: the track"
+        },
+        {
+          "file": "35-events-shredder.png",
+          "caption": "Live events: the Shredder"
+        },
+        {
+          "file": "36-season-kit.png",
+          "caption": "Season pass: the preview test kit"
+        },
+        {
+          "file": "37-season-pass.png",
+          "caption": "Season pass after the test kit"
+        },
+        {
+          "file": "38-season-album.png",
+          "caption": "Season: the album"
+        },
+        {
+          "file": "39-season-bag.png",
+          "caption": "Season: opening a Swag Bag"
+        }
+      ],
+      "misses": [
+        {
+          "scene": "D",
+          "what": "Store: Get gems tab",
+          "err": "locator.waitFor: Timeout 6000ms exceeded."
+        },
+        {
+          "scene": "D",
+          "what": "Endless: Crew tab",
+          "err": "locator.waitFor: Timeout 6000ms exceeded."
+        },
+        {
+          "scene": "D",
+          "what": "Endless: Clock in",
+          "err": "locator.waitFor: Timeout 6000ms exceeded."
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "A raid on the new HUD",
+      "shots": [
+        {
+          "file": "40-raid-hud.png",
+          "caption": "Raid HUD mid-raid"
+        },
+        {
+          "file": "41-raid-sticker.png",
+          "caption": "Event stickers on the board"
+        },
+        {
+          "file": "42-raid-multiplier.png",
+          "caption": "The Multiplier popover"
+        },
+        {
+          "file": "43-raid-end.png",
+          "caption": "Raid result"
+        }
+      ],
+      "misses": []
+    }
+  ],
+  "misses": [
+    {
+      "scene": "D",
+      "what": "Store: Get gems tab",
+      "err": "locator.waitFor: Timeout 6000ms exceeded."
+    },
+    {
+      "scene": "D",
+      "what": "Endless: Crew tab",
+      "err": "locator.waitFor: Timeout 6000ms exceeded."
+    },
+    {
+      "scene": "D",
+      "what": "Endless: Clock in",
+      "err": "locator.waitFor: Timeout 6000ms exceeded."
+    }
+  ],
+  "pageErrors": [],
+  "raid1": {
+    "coach": 3,
+    "marks": [
+      "Tap Roll to move the heroes.",
+      "brief",
+      "Traps hit every hero who walks past.",
+      "Your crew fights by itself."
+    ],
+    "done": true,
+    "steps": 21
+  },
+  "tourChip": "4/12 Skip tour",
+  "raidE": {
+    "done": true,
+    "steps": 177,
+    "log": "/^Bring it on/i,/^Open the doors/i,/^Roll dice/i,-,keep,/^Roll dice/i,-,/^Roll dice/i,-,keep,fork,/^Roll dice/i,-,keep,-,-,/^Skip to the result/i,/^Roll dice/i,-,keep,corridor,-,-,-,-,card,-,card,/^Roll dice/i,-,keep,-,/^Skip to the result/i,/^Roll dice/i,-,keep,-,-,/^Skip to the result/i,/^Roll dice/i,-,keep,/^Roll dice/i,-,/^Roll dice/i,-,keep,corridor,-,/^Skip to the result/i,/^Roll dice/i,-,keep,-,/^Boss!/i,-,/^Skip to the result/i,-,card,-,card,/^Roll dice/i,-,keep,-,-,-,/^Sign off on this job/i,/^Roll dice/i,-,keep,/^Roll dice/i,-,keep,/^Roll dice/i,-,keep,/^Roll dice/i,-,keep,/^Roll dice/i,-,keep,corridor,-,/^Skip to the result/i,/^Roll dice/i,-,keep,-,-,/^Skip to the result/i,/^Roll dice/i,-,keep,-,-,-,-,dlg:Expense it in tripli,-,/^Roll dice/i,-,keep,-,/^Roll dice/i,-,keep,-,-,-,/^Skip to the result/i,/^Roll dice/i,-,keep,-,-,/^Skip to the result/i,/^Boss!/i,-,/^Skip to the result/i,-,card,-,card,/^Roll dice/i,-,keep,corridor,-,-,-,/^Skip to the result/i,/^Roll dice/i,-,keep,/^Roll dice/i,-,keep,/^Roll dice/i,-,keep,-,-,-,dlg:Bank the rebate +614,-,/^Roll dice/i,-,keep,/^Roll dice/i,-,keep,/^Roll dice/i,-,/^Roll dice/i,-,keep,/^Roll dice/i,-,keep,-,/^Sign off on this job/i,/^Roll dice/i,-,keep,-,-,card,-,card,/^Roll dice/i,-,keep,-,-,/^Skip to the result/i"
+  },
+  "finishedAt": "2026-12-26T19:28:37.647Z"
+}

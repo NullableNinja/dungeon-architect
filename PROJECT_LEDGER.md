@@ -8527,3 +8527,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Music: HEAD's handback to E3's and E2b's adapters is kept over v1-features' older calls; EndlessScreen takes E2's route.
 - caps.ts keeps HEAD's `capAudit`. 29 duplicate ledger ids removed. Skipped: none.
 - Evidence: tsc 0; vitest 3367 passed, 0 failed; preview build OK; smoke clean on the fresh and 20h saves; the walkthrough's premise card, skip chip and Roll coach mark show on a fresh company. [Work log](worklogs/claude/20261226-claude-demo1-004.md).
+
+<!-- change: 20261226-claude-demo2-001 -->
+### 20261226-claude-demo2-001 — v1.0 demo tour: Playwright script, 46-scene README, shots and video
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-2). Branch `claude/v1-demo-tour` from `claude/v1-demo` @ 6bfdf158. Demo materials only, no product code.
+- **Added:** `tools/demo/tour.mjs` (390×844 touch, DPR 2, preview build, webm); `docs/demo/README.md` (scenes A–E, captions, try-it steps, Known rough edges); `docs/demo/shots/`; `docs/demo/tour.webm`.
+- **Found:**
+  - the Ready card and soft-wall line are in the kit only;
+  - the Treasury sells contracts for gems;
+  - raid 1 shows two prompts at once;
+  - raid 2 is at Long odds;
+  - a tour tip shows after Skip tour.
+- **Evidence:** 43 shots, 3 misses, 0 page errors on 6bfdf158 (the Endless shots are from cc1f32d6, labelled). [Work log](worklogs/claude/20261226-claude-demo2-001.md).
