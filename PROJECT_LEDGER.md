@@ -8050,3 +8050,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-009 -->
 ### 20261226-claude-music-009 — E7: record that five file owners could not be told
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: the lead (records) (told). The doc 78 sessions for E2, E3, E4, E5 and E6 were inactive when E7 sent them notice of the music-003/004/006/007/008 edits. Those entries and work logs said each owner 'has been told'; they now say the lead was told instead. E4b and I2 received their messages. Docs only. check_ledger --staged PASS; no code changed. [Work log](worklogs/claude/20261226-claude-music-009.md).
+
+<!-- change: 20261226-claude-v1-e4-018 -->
+### 20261226-claude-v1-e4-018 — Bestiary: stingers move to E4b's cues (no double play); the room keeps its music route
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- E7 put `page_complete`, `records_complete` and `secret` into E4b's `dossier/cues.ts` at the moment itself (claude/music-procedural 549e2a1): the ceremony and the ink lift. My two room-level stinger calls are removed so each plays once. `useMusicRoute('bestiary')` stays.
+- Evidence: tsc 0; `tests/bestiary` 56 passed.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-018.md).
