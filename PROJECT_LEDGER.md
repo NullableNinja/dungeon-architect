@@ -6263,6 +6263,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
 - The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
 
+
+
 <!-- change: 20261226-claude-preview-hub-001 -->
 ### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
 - Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
@@ -6358,6 +6360,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (36a8227), S7 (cd61709, with lead-owned commit 891e72b), S4 (b3611fb), S2 (e83e6ac) and S5 (3ab1b11). Only the ledger conflicted; one auto-merged duplicate block was dropped. The board has no diff against v1-build.
 - Gates on 84f18414: tsc 0; vitest 2,618 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS on every merge. [Work log](worklogs/claude/20261226-claude-v1-i1-002.md).
+
+<!-- change: 20261226-claude-preview-hub-001 -->
+### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
+- Adds `src/v04/ui/preview/`: `PreviewHub`, `PreviewEntry` and a token-only sheet.
+  - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
+  - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
+- Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
+
+<!-- change: 20261226-claude-preview-hub-002 -->
+### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
+
+<!-- change: 20261226-claude-v1-s2-005 -->
+### 20261226-claude-v1-s2-005 — S2: E6 hooks (raid.fork, raid.trap, raid.boss-room; New · Auto; the one-line party card)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). The board's boss-room plate and trap tap gain a `data-coach` attribute in the raid only (no art or geometry change). The chrome rule gains `autoNew` and `partyLine` so E6 drives them without S2 importing engine/intro. [Work log](worklogs/claude/20261226-claude-v1-s2-005.md).
 
 <!-- change: 20261226-claude-decisions-009 -->
 ### 20261226-claude-decisions-009 — decisions from Q1's first playtest: the fix is the loudest button; boss rooms fill in route order when short-handed
@@ -6472,6 +6490,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-s6-007 -->
 ### 20261226-claude-s6-007 — S6: coach targets on the menu controls (proposed to E6)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). `data-intro="menu"` on the HUD menu button and `data-intro="next-step"` on the answer's Go; inert until E6 adds them to `COACH_TARGETS`. Evidence: help-hub 18 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-007.md).
+
+
+<!-- change: 20261226-claude-v1-i1-003 -->
+### 20261226-claude-v1-i1-003 — I1: S2 (E6 hooks) and S6 help hub integrated into claude/v1-ui; S3 held for the Crew wording ruling
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (4b829e3), S2 (f4438ea) and S6 (37a448e, with lead-file commit c47c1e3). S3 89efb25 is held until it restores the mock-up's "open desks / Staffing plan" (lead ruling). BoardStage changes are S2's attributes only.
+- Gates on b81e7a2b: tsc 0; vitest 2,640 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS on every merge. [Work log](worklogs/claude/20261226-claude-v1-i1-003.md).
 
 <!-- change: 20261226-claude-s6-008 -->
 ### 20261226-claude-s6-008 — S6: "What should I do next?" answers Q1's lost moments
