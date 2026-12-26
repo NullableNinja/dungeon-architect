@@ -6246,10 +6246,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The HQ Silent Partners card's heading is the partner chip ("Partners 0 · offer +52"). The "worth it" advice reads "this sale doubles your partners' bonus", and counts are abbreviated. Merged claude/v1-build 243ff90.
 - Gates: tsc 0; vitest 2,579 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-002.md).
 
-<!-- change: 20261226-claude-decisions-008 -->
-### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
-- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
-
 <!-- change: 20261226-claude-v1-s5-003 -->
 ### 20261226-claude-v1-s5-003 — S5: the rank-cap lock on E8's caps shape
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
@@ -6268,3 +6264,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1, UI integrator and design reviewer). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (d4f73b9), K1 (e642914), S3 (3964f36), S4 (93d679d) and S5 (f528f4f, a460f34). Only the ledger conflicted; both sides were kept and ids deduped.
 - Gates on 8d429055: tsc 0; vitest 2,608 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS for each merge. The board is still the live diorama. 390×844 shots and design notes are in the work log. [Work log](worklogs/claude/20261226-claude-v1-i1-001.md).
+
+<!-- change: 20261226-claude-v1-s5-005 -->
+### 20261226-claude-v1-s5-005 — S5: the Career sheet, and K1's kit on the HQ hub
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- **HQ:** the cap and partners use K1's `LockChip` and `PartnerChip`.
+- **Career sheet:** `hq/CareerSheet.tsx` replaces `empire/Career` in the Company room. It has the ladder, "Rank N+1 gives", the attributes with ×1/×10/Max, Upgrade toward promotion, the meters, and an always-visible "File for promotion" with its reason. `data-intro="hq-might"` is on Might.
+- Fixed an axe finding on the scrolling ladder.
+- **Gates:** tsc 0; vitest 2,614 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-005.md).
