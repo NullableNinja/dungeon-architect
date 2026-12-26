@@ -27,6 +27,7 @@ import { isEarned } from './unlocks';
 import { scratchRaid } from './forecast';
 import { THREAT_CUTS } from './threat';
 import { seat } from './staffing';
+import { lostDungeon } from './lostDungeon';
 import { planBestTeam } from './boardStaff';
 
 export type AdviceKind = 'staff' | 'temps' | 'equip' | 'merger' | 'train' | 'promote' | 'talent' | 'upgrade' | 'hire' | 'replay';
@@ -60,20 +61,32 @@ export function crewPower(c: CompanyState, n: number): number {
   }, 0);
 }
 
+// ---------- H1 (20261226-claude-h1-018, the lead's ruling): one loss fix for every screen ----------
+export { lostDungeon } from './lostDungeon';
+/** The best fix after a loss: Get Stronger's top row that is not "raid an easier dungeon". The statement's "biggest fix" and What-next's first row. */
+export function lossFix(c: CompanyState, n = lostDungeon(c)): Advice | null {
+  if (n === null || c.raid) return null;
+  try { return getStronger(c, n, 1).find(a => a.kind !== 'replay') ?? null; } catch { return null; }
+}
+
 // ---------- H1 (20261226-claude-h1-009, the lead's ruling): the odds of the next raid ----------
 export { nextRaidOdds, ODDS_SIMS, type RaidOdds } from './odds';
 /** The odds band (Long odds 0 · Even odds 1 · Likely win 2), on the forecast's final-gate cut-offs. */
 export const oddsBand = (win: number) => (win >= THREAT_CUTS.finalFavoured ? 2 : win >= THREAT_CUTS.finalEven ? 1 : 0);
 /**
- * H1 (h1-010, the lead's ruling): how many times the crew's strength the next party is, read from the same test raids:
- * the boss rooms take `worn` of the party's HP, so the party is about 1/worn crews strong. Null when the crew is not
- * outmatched (it wins half the test raids or more) or no raid can start.
+ * H1 (h1-010; h1-017, Q1-032): how far above the crew the next party stands, from the same scratch raids, as a band:
+ * the share of the party's HP the crew takes before the raid is lost. Under 35% it is "well above your crew's strength",
+ * up to 60% "about 2×", beyond that "just above". (A raw 1/worn ratio said "20×" for a raid one promotion then won.)
+ * Null when the crew is not outmatched (it wins half the scratch raids or more) or no raid can start.
  */
-export function strengthGap(c: CompanyState, n: number): number | null {
+export type StrengthGap = 'well above' | 'about 2×' | 'just above';
+export function strengthGap(c: CompanyState, n: number): StrengthGap | null {
   const o = nextRaidOdds(c, n);
   if (!o || o.win >= THREAT_CUTS.finalEven) return null;
-  return Math.round(10 / Math.max(0.05, o.worn)) / 10;
+  return o.worn < 0.35 ? 'well above' : o.worn < 0.6 ? 'about 2×' : 'just above';
 }
+/** The Why's words for a gap: "well above your crew's strength", "about 2× your crew's strength". */
+export const gapWords = (g: StrengthGap) => `${g} your crew's strength`;
 /**
  * H1 (20261226-claude-h1-013, the lead's ruling): the honest line when no fix the player can afford lifts the odds
  * above Long: the nearest real path, priced. "Long odds with any fix you can afford. Train Might +5 (420 gold), or earn
@@ -332,6 +345,12 @@ function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
   // One row per kind (the first of it in that order).
   const seenKind = new Set<AdviceKind>();
   const sorted = ranked.filter(a => !seenKind.has(a.kind) && seenKind.add(a.kind));
+  // H1 (h1-017, Q1-033, the lead's ruling): with no lost raid waiting, a free fix that adds power (post idle, Best team,
+  // equip, a free hire or level) comes before any paid one; the odds order holds inside each group.
+  if (!(c.lastOutcome && !c.lastOutcome.won && !c.lastOutcome.abandoned)) {
+    const free = sorted.filter(a => !a.cost && a.gainPct > 0), rest = sorted.filter(a => !(!a.cost && a.gainPct > 0));
+    sorted.splice(0, sorted.length, ...free, ...rest);
+  }
   if (!byN) scoredCache.set(c, byN = new Map());
   byN.set(n, sorted);
   return sorted;

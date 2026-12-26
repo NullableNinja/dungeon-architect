@@ -94,3 +94,18 @@ describe('v0.7 tavern, contracts and promotion UI', () => {
     }
   });
 });
+
+describe('E9 automatic careers: the first change of path is free (S5)', () => {
+  it('first change: "Change path · Free", options enabled and marked Free with no gems; later changes cost gems', async () => {
+    const { RESPEC_GEMS } = await import('../src/v04/engine/careers');
+    const free = withMonster({ ...newCompany('ui'), gems: 0 }, { level: 12, career: 'enforcer', careerChanges: 0 });
+    expect(renderToStaticMarkup(<CareerPanel company={free} monster={first(free)} act={act} />)).toContain('Change path · Free');
+    const html = renderToStaticMarkup(<CareerPanel company={free} monster={first(free)} act={act} initialMode="respec" />);
+    expect(html.match(/data-path="[^"]+"(?![^>]*disabled)/g)).toHaveLength(2);
+    expect(html.match(/<em>Free<\/em>/g)).toHaveLength(2);
+    const paid = withMonster({ ...newCompany('ui'), gems: 0 }, { level: 12, career: 'enforcer', careerChanges: 1 });
+    expect(renderToStaticMarkup(<CareerPanel company={paid} monster={first(paid)} act={act} />)).toContain(`Change path · ${RESPEC_GEMS} gems`);
+    const locked = renderToStaticMarkup(<CareerPanel company={paid} monster={first(paid)} act={act} initialMode="respec" />);
+    expect(locked.match(/<button[^>]*disabled=""[^>]*data-path=|data-path="[^"]+"[^>]*disabled=""/g)).toHaveLength(2);
+  });
+});

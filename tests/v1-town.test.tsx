@@ -31,11 +31,11 @@ const stopsOf = (c: CompanyState, now = 0) => townStops(c, BUILDINGS.map(b => fa
 const ids = (c: CompanyState, now = 0) => stopsOf(c, now).map(s => (s.kind === 'lot' ? `lot:${s.b.id}` : s.b.id));
 
 describe('the place table (town-d, LANGUAGE §2)', () => {
-  it('13 places and the 4 feature places in three districts, in street order, with one name each', () => {
-    expect(BUILDINGS).toHaveLength(17);
+  it('13 places, the 4 feature places and Competitor Analysis in three districts, in street order, with one name each', () => {
+    expect(BUILDINGS).toHaveLength(18);
     expect(DISTRICTS.map(d => d.name)).toEqual(['Main Street', 'Industrial Park', 'Uptown']);
     expect(BUILDINGS.map(b => `${b.district}:${b.name}`)).toEqual([
-      'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Head Office', 'main:Events', 'main:Memo from the Board', 'main:HR',
+      'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Competitor Analysis', 'main:Head Office', 'main:Events', 'main:Memo from the Board', 'main:HR',
       'industrial:Forge', 'industrial:Treasury', 'industrial:Store', 'industrial:Temp Agency', 'industrial:Occupational Health',
       'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Buyout',
     ]);
@@ -317,5 +317,17 @@ describe('the Town screen', () => {
       render({ ...c, intro: { beat: 'b4' } } as CompanyState, () => {}); // the walkthrough opens the Tavern (free hire)
       expect(card()).toBe('Tavern');
     } finally { setFeature('intro', null); }
+  });
+  it('Tommy: "Why can\'t I do competitor analysis?" Its own place: the visit or the vouchers, a to-do when a report waits or a visit can start', () => {
+    const b = BUILDINGS.find(x => x.id === 'competitor')!;
+    expect(b.target).toEqual({ room: 'company', company: 'site_visit' });
+    expect(facadeOf(b, newPlayerCompany('ca-fresh'), 0, TODAY).locked).toMatch(/^Opens after/); // D4's 3rd win
+    const open = setShowAllFeatures(load('3h'), true);
+    const idle = facadeOf(b, { ...open, siteVisit: undefined } as CompanyState, Date.now(), TODAY);
+    expect(idle.status).toMatch(/travel voucher|No travel vouchers/);
+    const over = facadeOf(b, { ...open, siteVisit: { stage: 'over', day: 30 } } as unknown as CompanyState, Date.now(), TODAY);
+    expect(over.free).toBe('Report to file'); expect(todoOf(over)).toBe(1);
+    const mid = facadeOf(b, { ...open, siteVisit: { stage: 'walk', day: 12 } } as unknown as CompanyState, Date.now(), TODAY);
+    expect(mid.status).toBe('Day 12 on the Site Visit'); expect(todoOf(mid)).toBe(0);
   });
 });

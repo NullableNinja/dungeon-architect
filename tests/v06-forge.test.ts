@@ -13,6 +13,8 @@ import { generateRaidParty } from '../src/v04/engine/heroes';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { CONTENT } from '../src/v04/engine/content';
 import type { ItemInstance } from '../src/v04/engine/types';
+import { V2_ACTIVE } from './econGate';
+import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 
 const H = 3_600_000;
 const SWORD = 'placeholder_wooden_sword';
@@ -265,7 +267,7 @@ describe('supervisor levels', () => {
     expect(soulsPerHour(1)).toBe(3);
     expect(soulsPerHour(2, 10)).toBeCloseTo(3 * 1.25 * managerMult(10));
   });
-  it('levels up for gold and raises gold and souls per hour', () => {
+  it.skipIf(V2_ACTIVE)('levels up for gold and raises gold and souls per hour', () => {
     const c = managed();
     const at = (x: CompanyState) => pendingIncome(x, dungeonOf(x, 1), 8 * H);
     const up = levelUpManager(c, 1);
@@ -277,6 +279,21 @@ describe('supervisor levels', () => {
     for (let i = 0; i < 9; i++) ten = levelUpManager(ten, 1);
     expect(dungeonOf(ten, 1).manager!.level).toBe(10);
     expect(at(ten).souls).toBe(Math.floor(3 * managerMult(10) * 8));
+  });
+  // Economy v2 twin (lead ruling 2026-12-26, Q2 20261226-claude-v1-q2-032): E8's away floor (awayPay.ts, Q1-025) lifts a
+  // paying supervisor's gold to a share of the frontier's raid pay, so today's exact gold no longer holds under v2.
+  it('levels up for gold and raises souls per hour; under economy v2 gold never falls on a level up', () => {
+    ECON_V2.enabled = true;
+    try {
+      const c = managed();
+      const at = (x: CompanyState) => pendingIncome(x, dungeonOf(x, 1), 8 * H);
+      const up = levelUpManager(c, 1);
+      expect(dungeonOf(up, 1).manager!.level).toBe(2);
+      expect(up.gold).toBe(c.gold - managerLevelCost(1, 1));
+      expect(at(up).souls).toBe(Math.floor(3 * 1.25 * 8)); // the floor is gold only
+      expect(at(up).gold).toBeGreaterThanOrEqual(at(c).gold);
+      expect(at(c).gold).toBeGreaterThan(0);
+    } finally { resetEconV2Override(); }
   });
   it('needs a manager and enough gold', () => {
     expect(() => levelUpManager(newCompany('x'), 1)).toThrow(/manager/);

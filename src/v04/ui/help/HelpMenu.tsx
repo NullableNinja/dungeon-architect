@@ -12,6 +12,7 @@ import type { CompanyState } from '../../engine/company';
 import { localDateKey } from '../../engine/daily';
 import type { NextStep } from '../../engine/nextStep';
 import { dismissOutcome } from '../../engine/raid';
+import { lostDungeon } from '../../engine/lostDungeon';
 import type { Act } from '../act';
 import { UiIcon, uiIconUrl, type UiIconName } from '../art';
 import type { TextSize } from '../a11y/textPrefs';
@@ -93,7 +94,7 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
   useMusicRoute('menu'); // E7: the hub has the menu music while it is open
   // E6: during the Dungeon 1 walkthrough the answer is absent unless the caller says otherwise (hidden means absent).
   const showNext = p.showNext ?? introAllows(p.company, 'next_step');
-  const lost = !p.company.raid && p.company.lastOutcome && !p.company.lastOutcome.won ? p.company.lastOutcome.dungeon : null;
+  const lost = lostDungeon(p.company); // H1 h1-018: the report on the board, or filed while `lossStreak` counts
   const note = useMemo(() => { if (lost === null || !p.strengthNote) return null; try { return p.strengthNote(p.company, lost); } catch { return null; } }, [p.company, lost, p.strengthNote]);
   const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date()), { ready: typeof p.ready === 'function' ? p.ready(p.company) : p.ready }), [p.company, p.now, p.today, p.ready]);
   const run = (s: NextStep) => {
