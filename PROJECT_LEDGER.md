@@ -9983,3 +9983,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
 - The mode chips wrap under the heading.
 - Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-028.md).
+
+<!-- change: 20261226-claude-v1-i1-025 -->
+### 20261226-claude-v1-i1-025 — I1: v1-build d1868dae and S5's clipped-price fix (Company grid track) into claude/v1-ui; S6 held; small project joins the gate
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (d1868dae) and S5 (e5694cd0). S6 1edd052 dropped before pushing (help-hub Risky case: its free-first order ranks Collect over the Risky pick in H1's updated fixture).
+- Gates on 3dc1e090: tsc 0; vitest 3,685 passed, 0 failed; e2e phone + small 164 passed, 3 failed (2 small dungeons-first, from K1's dock with the fix pending; perf-budget 20h only under parallel load, 190/200 ms alone); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-025.md).
