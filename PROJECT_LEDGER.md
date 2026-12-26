@@ -6116,3 +6116,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Branch `claude/v1-e2`. Lead-owned files changed per doc 78 §2, for the lead to accept.
 - New `engine/features.ts` (`FEATURES.endless = false`). `station()` refuses and `idleMonsters()` skips a monster the Endless Dungeon holds (`engine/endless/hold.ts`). Inert while the switch is off.
 - Open for the lead: other bench reads via `!postOf` (`goals.ts`, `ManageDrawer.tsx`, `AwayGoals.tsx`) and merge donors (`roster.ts`) before the switch turns on. [Work log](worklogs/claude/20261226-claude-v1-e2-001.md).
+
+<!-- change: 20261226-claude-v1-e2-002 -->
+### 20261226-claude-v1-e2-002 — E2 slice 1: the Endless Dungeon engine (doc 71 phase 1), behind `FEATURES.endless`
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Branch `claude/v1-e2`. Owned paths `src/v04/engine/endless/**`, plus `tests/endless-engine.test.ts`, `tests/endless-pay.test.ts`.
+- The catalogue (50 boards × 10 layouts; all 500 plans pass `checkLayout`, every standard kit passes `validateLayout`), the `endless` slice and gate (D3 clear), the builder on the unchanged Remodel engine, the crew lock (8 h notice, free first day, break room), tickets (3, +1 per 8 h), pay on a swappable curve (today's by default, doc 70's ladder as placeholder until E1's `progression.ts`), payout, and `repairEndless` for the lead to register.
+- The brake, tested at every tier D3–D60 on both curves: a shift's gold ≤ 1.5 frontier raid-1 pays; a day's most < 10 frontier raids; gold a minute ≤ 60% of a frontier raid's.
+- Evidence: `tsc` 0; endless tests 41 passed; full vitest 195 files / 2,613 passed, 180 skipped; `LONG_GUARDS=1` balance and replay 67 passed. Golden saves load unchanged.
+- Open: the run engine (doc 78 §1.5 gives `engine/endless/run*` to E2b; contract in `engine/endless/contract.ts`); the lead registers `repairEndless` and `settleNotices` on load. [Work log](worklogs/claude/20261226-claude-v1-e2-002.md).
