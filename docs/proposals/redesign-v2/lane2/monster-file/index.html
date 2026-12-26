@@ -54,7 +54,7 @@
       let pane = '';
       if (ui.tab === 'overview') {
         pane = `<div class="k-stats mf-stats">${stat('HP', m.stats.hp, 'stat-hp.webp')}${stat(m.stats.mag > m.stats.atk ? 'Magic' : 'Attack', Math.max(m.stats.atk, m.stats.mag), m.stats.mag > m.stats.atk ? 'stat-magic.webp' : 'stat-attack.webp')}${stat('Defence', m.stats.def, 'stat-defence.webp')}${stat('Resistance', m.stats.res, 'stat-resistance.webp')}${stat('Speed', m.stats.spd, 'stat-speed.webp')}<div class="k-stat"><small>Level</small><b>Lv ${m.level}</b></div></div>` +
-          `<p style="margin-top:8px">${K.lock(`Level cap ${M.DRAFT.cap(s.frontier)} · rises at`, s.frontier + 1)} <small class="k-row-m" style="display:inline">draft numbers</small></p>` +
+          `<p style="margin-top:8px">${s.frontier >= 13 ? K.lock(`Level cap ${M.DRAFT.cap(13)}`) : K.lock(`Level cap ${M.DRAFT.cap(s.frontier)} · rises at`, s.frontier + 1)} <small class="k-row-m" style="display:inline">draft numbers</small></p>` +
           `<p class="k-why" style="margin-top:12px">${M.ROLE_LABEL[m.role]}: ${ROLE_LINE[m.role]}</p>`;
       } else if (ui.tab === 'gear') {
         const slots = ['weapon', 'armor', 'trinket'].map(sl => { const g = m.gear[sl]; return g ? `<div class="l2-slot" data-r="${g.rarity}">${g.art ? `<img class="ds-art" src="${M.gearArt(g.art)}" alt="">` : ''}<b>${K.esc(g.name)}</b><small>${sl === 'armor' ? 'Armour' : sl[0].toUpperCase() + sl.slice(1)} · Lv ${g.level}</small></div>` : `<div class="l2-slot"><b>Empty</b><small>${sl}</small></div>`; }).join('');

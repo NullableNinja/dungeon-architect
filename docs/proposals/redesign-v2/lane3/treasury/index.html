@@ -16,6 +16,7 @@
   .ts-chest .ds-bar { display: block; margin-top: 6px; --bar: var(--role-premium); }
   .ts-chest .ts-act { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: var(--s2); }
   .ts-chest .ts-act .ds-btn { min-height: 48px; }
+  .ts-chest { box-shadow: inset 0 0 0 3px var(--gold-frame), var(--lift-1); }
   .ts-chest.is-free { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); background: var(--surface-note); }
   .ts-seg button[aria-pressed='true'] { background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
   .ts-seg { min-width: 156px; }
@@ -57,7 +58,7 @@
     const n = qty === '1' ? 1 : qty === '10' ? 10 : Math.min(20, Math.floor(d.gold / sup.price));
     const cost = n * sup.price, short = Math.max(0, sup.price - d.gold);
     const sbtn = short ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true" data-toast="Need ${K.fmt(short)} more gold">Need ${K.fmt(short)} more gold</button>`
-      : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="${n === 1 ? 'open1' : 'open10'}">Open ${n > 1 ? '×' + n + ' ' : ''}· ${K.fmt(cost)} gold</button>`;
+      : `<button type="button" class="ds-btn ds-btn--outline ds-press" data-goto-state="${n === 1 ? 'open1' : 'open10'}">Open ${n > 1 ? '×' + n + ' ' : ''}· ${K.fmt(cost)} gold</button>`;
     const gem = (c, img, title, sub) => { const pct = Math.min(1, d.gems / c.price); const need = c.price - d.gems;
       return `<div class="ts-chest">${K.icon(img, '')}<span><b>${title}</b><small>${sub}</small><span class="ds-bar"><i style="--v:${pct.toFixed(2)}"></i></span><small>${K.fmt(d.gems)} of ${K.fmt(c.price)} gems${need > 0 ? ` · need ${K.fmt(need)} more` : ''}</small><small>Earn free: the Memo from the Board, first clears · or buy in the Store</small></span></div>`; };
     return `<div class="ts-chest">${K.icon('ui/chest-supply_closed.webp', '')}<span><b>Supply Crate · 2 items</b><small>${K.fmt(sup.price)} gold each · no guarantee</small></span>` +
@@ -96,9 +97,10 @@
       const d = D[BASE[state]];
       if (['open1', 'open10', 'free'].includes(state)) return ceremony(d, K, state);
       const hud = K.hud({ rank: d.rank, ring: state === 'fresh' ? 0 : 1, gold: d.gold, second: ['gems', d.gems] });
-      const tb = K.titlebar(L.back()[0], 'Treasury', { backHref: L.back()[1] });
+      const tb = K.titlebar(L.back()[0], 'Gear', { backHref: L.back()[1] });
+      const tabs = K.tabs([['inventory', 'Inventory', `data-goto-room="${L.ROOM.gear}${location.search}#${BASE[state] === 'fresh' ? 'fresh' : BASE[state]}"`], ['forge', 'Forge', `data-goto-room="${L.ROOM.forge}${location.search}#${BASE[state]}"`], ['treasury', 'Treasury', `data-goto-room="${L.ROOM.treasury}${location.search}#${BASE[state]}"`]], 'treasury', 'data-t');
       if (state === 'fresh') {
-        return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="margin:8px 0">Open chests of gear with gold or gems</p>` +
+        return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper">${tabs}<div class="k-scroll"><p class="k-why" style="margin:8px 0">Open chests of gear with gold or gems</p>` +
           `<div class="k-row is-locked">${K.icon('ui/ui-lock.webp', '')}<span><span class="k-row-t">The Treasury opens after Dungeon 1</span><span class="k-row-m">Supply Crates cost gold; gem chests cost gems</span></span></div></div>` +
           `<div class="k-dock">${K.next({ title: 'Defend Dungeon 1', meta: 'Raid 1 of 5 · opens the Treasury', go: 'Defend', attrs: `data-goto-room="${L.ROOM.raid}"` })}</div></section></div>${K.bar('town', { defend: { sub: 'Fair' } })}</div>`;
       }
@@ -107,7 +109,7 @@
       const dock = free ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="free"><span>Open your free chest</span><span class="k-btn-sub">Legendary Chest · 4 items · from the Memo</span></button>`
         : d.gold >= sup.price ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="open1">Open a Supply Crate · ${K.fmt(sup.price)} gold</button>`
         : K.next({ title: `Supply Crate: ${K.fmt(sup.price - d.gold)} more gold`, meta: `You have ${K.fmt(d.gold)} of ${K.fmt(sup.price)} · repel raids for more`, go: 'Defend', attrs: `data-goto-room="${L.ROOM.raid}"` });
-      return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="margin:8px 0">Open chests of gear with gold or gems</p>` +
+      return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper">${tabs}<div class="k-scroll"><p class="k-why" style="margin:8px 0">Open chests of gear with gold or gems</p>` +
         `<div class="k-section" style="margin-top:8px"><h2>Earned, free</h2><small>never expire</small></div>${shelf(d, K, state)}` +
         `<div class="k-section"><h2>Supply Crate</h2><small>gold</small></div>${chests(d, K)}` +
         `<div class="k-section"><h2>Store</h2><small>real money, always shown</small></div><div class="k-list"><button type="button" class="k-row ds-press" data-goto-room="${L.ROOM.shop}">${K.icon('ui/stat-gem_cluster.webp', '')}<span><span class="k-row-t">Store: gems and extras</span><span class="k-row-m">Gem packs, Do Not Disturb (no ads), Expense Account</span></span>${K.svg.next}</button></div>` +

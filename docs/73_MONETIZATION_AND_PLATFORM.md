@@ -94,8 +94,8 @@ Read from `src/v04/engine` on this branch's base. These are the numbers doc 70 r
 | 25 + 5 × n gems on a dungeon's first clear; 10 a champion; 20 a promotion | `data05.ts` `GEMS` | Keep as one-time milestones **[doc 70]**. |
 | 0.125 gems a supervisor-hour per dungeon (gem dust) | `data05.ts` `GEMS_PER_MANAGER_HOUR` | Remove: with 13 dungeons it mints ~39 gems a day idle, which is not "few". Grandfather any dust held. |
 | 30 gems an album page | `album.ts` `PAGE_REWARD` | Keep. Moves to live events **[doc 72]**. |
-| **Sinks:** Rare Chest and Legendary Chest (random gear, gems) | `treasury.ts` `CHESTS` | **T2:** price them in an earned currency (souls, or an earned chest key), keep pity visible. |
-| **Sinks:** Hiring Contract 150, Mythic Contract 600 (random recruit, power) | `data07.ts` | **T2 and T1:** move to an earned hiring ticket. A mythic recruit is power and is never sold. |
+| **Sinks:** Rare Chest and Legendary Chest (random gear, gems) | `treasury.ts` `CHESTS` | **T2:** price them in earned gold, 20 and 60 frontier raids' worth (doc 70 agreed, §9); keep pity visible. |
+| **Sinks:** Hiring Contract 150, Mythic Contract 600 (random recruit, power) | `data07.ts` | **T2 and T1:** price them in souls (150× and 600× the frontier's souls per win; Mythic from D11; doc 70 agreed, §9). A mythic recruit is power and is never sold. |
 | Career change 30 gems | `careers.ts` `RESPEC_GEMS` | Keep (convenience). |
 
 Measured against the 20 h golden save (`tests/fixtures/saves/20h.json`): 17 gems in hand. The 3 h save holds 0. So
@@ -484,12 +484,26 @@ No agent creates or configures any of these (this burst's ground rule). Listed i
 
 ## 9. Hand-offs to the other designs
 
-- **Economy v2 (doc 70):** fit §1.4's ~50 gems a week (free) to the curve; remove gem dust; take the chests and
+- **Economy v2 (doc 70): agreed (the economy designer's reply, 2026-12-26; full numbers to come in doc 70 on
+  claude/economy-v2).** ~50 gems a week earned (~85 with the daily ad) fits, and the ladder needs no gems for
+  progression. Supervisor gem dust goes to 0 (`GEMS_PER_MANAGER_HOUR` 0.125 → 0), and gems already held are kept. For
+  T2, the random rewards are priced in earned currency inside the frontier's magnitude, with drops capped at the
+  frontier's unlocked grade:
+  - Rare Chest: 20 frontier raids' gold;
+  - Legendary Chest: 60 frontier raids' gold;
+  - Hiring Contract: 150 × the frontier's souls per win;
+  - Mythic Contract: 600 × the frontier's souls per win, and only once Mythic unlocks at D11.
+  Vouchers and Competitor Analysis rewards obey the same grade cap. Rewarded-ad doubling of away takings is fine (away
+  pay is held to the 30-minute in-tray). Originally asked: fit §1.4's ~50 gems a week (free) to the curve; remove gem dust; take the chests and
   contracts off gems (T2); keep milestone gems one-time; confirm no gem sink reaches a progression currency.
 - **Endless Dungeon and PvP (doc 71): done (claude/endless-pvp @ da8cf0e).** §4.4 adopts T1 word for word, §4.3 matches
   by tier ±1 and power ±25%, §2.5 keeps Endless gem sinks cosmetic, §6.6 shares the backend. Originally asked: adopt the §1.1 rule; match by power rating or bracket so time skips don't
   become PvP strength; cosmetic board skins and layout slots are the Endless gem sinks; host one backend (§4) with the
   purchase tables beside the PvP tables; PvP validated on the server.
+- **Bestiary (doc 75, claude/bestiary-story @ 28f3fff, as reported by its designer):** 400 one-off gems, sized for
+  economy v2's first cycle of about 11–14 h. Early pages are small (10, 20, 15) and several late pages usually finish in
+  cycle two, so they sit inside §1.4's one-time milestone bucket. The Mythic page pays a title and frame and no gems,
+  the Top Floor page counts legendary types from any earned source, and the Bestiary has no shop links.
 - **Live events (doc 72):** event milestones pay ~20 gems a week; the album pays 30 a page; "+1 event roll" is a
   rewarded-ad placement (cap 3); gem-bought rolls only if T3 passes, with odds shown; every gem-bought event extra comes
   back free next rotation.

@@ -1,57 +1,57 @@
 {
  "hq": {
   "state": "20h",
-  "dom": 252,
+  "dom": 270,
   "longest4x": 0,
   "paint1x": 2,
-  "imageKB": 114
+  "imageKB": 119
  },
  "boardroom": {
   "state": "40h",
-  "dom": 277,
-  "longest4x": 0,
-  "paint1x": 3,
-  "imageKB": 262
+  "dom": 235,
+  "longest4x": 51,
+  "paint1x": 2,
+  "imageKB": 201
  },
  "branch-offices": {
   "state": "40h",
-  "dom": 431,
+  "dom": 432,
   "longest4x": 0,
   "paint1x": 3,
-  "imageKB": 161
+  "imageKB": 165
  },
  "silent-partners": {
   "state": "sell",
-  "dom": 203,
+  "dom": 220,
   "longest4x": 0,
   "paint1x": 1,
-  "imageKB": 91
+  "imageKB": 95
  },
  "boardroom:strategy": {
   "state": "strategy",
-  "dom": 167,
+  "dom": 168,
   "longest4x": 0,
   "paint1x": 2,
-  "imageKB": 65
+  "imageKB": 70
  },
  "case-files": {
   "state": "20h",
-  "dom": 219,
-  "longest4x": 0,
+  "dom": 212,
+  "longest4x": 61,
   "paint1x": 2,
-  "imageKB": 79
+  "imageKB": 83
  },
  "daily-briefing": {
   "state": "ready",
-  "dom": 137,
+  "dom": 138,
   "longest4x": 0,
   "paint1x": 2,
-  "imageKB": 69
+  "imageKB": 73
  },
  "remodel": {
   "state": "carry",
   "dom": 365,
-  "longest4x": 70,
+  "longest4x": 56,
   "paint1x": 8,
   "imageKB": 99
  }

@@ -225,7 +225,7 @@
   ]
  },
  "pages": {
-  "rule": "A page completes when every entry on it reaches the page's layer (or, for grade pages, when enough types have ever reached the grade). Its reward is claimed once, by hand, and waits forever (ethics rules 1-3). Amounts are DRAFT pending the economy designer and the monetization planner.",
+  "rule": "A page completes when every entry on it reaches the page's layer (or, for grade pages, when enough types have ever reached the grade). Its reward is claimed once, by hand, and waits forever (ethics rules 1-3). Amounts are DRAFT pending Tommy; sized with the economy designer and the monetization planner.",
   "list": [
    {
     "id": "day-one",
@@ -269,7 +269,7 @@
     "flavour": "Uncommon talent with uncommon habits.",
     "completeAt": 3,
     "entries": "crew-mezzanine (8 uncommon types)",
-    "gems": 30,
+    "gems": 25,
     "cosmetic": {
      "kind": "title",
      "name": "Mezzanine Regular"
@@ -283,7 +283,7 @@
     "flavour": "Rare hires. Each one has a mug with their name on it.",
     "completeAt": 3,
     "entries": "crew-middle (8 rare types)",
-    "gems": 40,
+    "gems": 30,
     "cosmetic": {
      "kind": "title",
      "name": "Line Manager"
@@ -297,7 +297,7 @@
     "flavour": "Epic employees. Their door is always closed.",
     "completeAt": 3,
     "entries": "crew-senior (4 epic types)",
-    "gems": 50,
+    "gems": 30,
     "cosmetic": {
      "kind": "title",
      "name": "Head of Department"
@@ -311,7 +311,7 @@
     "flavour": "Legendary executives. Hiring Contracts only.",
     "completeAt": 3,
     "entries": "crew-top (4 legendary types)",
-    "gems": 40,
+    "gems": 30,
     "cosmetic": {
      "kind": "title",
      "name": "Penthouse Key-Holder"
@@ -332,7 +332,7 @@
      "kind": "frame",
      "name": "Teal-taped polaroid frame for your crew tiles"
     },
-    "expectedBy": "about 8 h"
+    "expectedBy": "fills from about Dungeon 3 (Economy v2 grade unlocks)"
    },
    {
     "id": "grade-rare",
@@ -342,12 +342,12 @@
     "completeAt": "grade",
     "grade": "rare",
     "count": 8,
-    "gems": 25,
+    "gems": 20,
     "cosmetic": {
      "kind": "frame",
      "name": "Pinned sky-edged frame"
     },
-    "expectedBy": "about 20 h (the 20 h golden save holds 7 types at rare+)"
+    "expectedBy": "fills from about Dungeon 5 (Economy v2 grade unlocks)"
    },
    {
     "id": "grade-epic",
@@ -357,12 +357,12 @@
     "completeAt": "grade",
     "grade": "epic",
     "count": 4,
-    "gems": 40,
+    "gems": 25,
     "cosmetic": {
      "kind": "letterhead",
      "name": "Plum wax-seal letterhead for memos"
     },
-    "expectedBy": "about 30-40 h"
+    "expectedBy": "fills from about Dungeon 7 (Economy v2 grade unlocks)"
    },
    {
     "id": "grade-legendary",
@@ -372,12 +372,12 @@
     "completeAt": "grade",
     "grade": "legendary",
     "count": 2,
-    "gems": 50,
+    "gems": 30,
     "cosmetic": {
      "kind": "binder",
      "name": "Brass-cornered Bestiary binder"
     },
-    "expectedBy": "late cycle one"
+    "expectedBy": "fills from about Dungeon 9 (Economy v2 grade unlocks)"
    },
    {
     "id": "grade-mythic",
@@ -392,7 +392,8 @@
      "kind": "title+frame",
      "name": "Emeritus Employer, and a gold-foil frame"
     },
-    "fairness": "No gems: mythic recruits come from gem-bought Mythic Contracts, so paying gems back would make a buy-to-earn loop."
+    "fairness": "No gems: mythic recruits come from gem-bought Mythic Contracts, so paying gems back would make a buy-to-earn loop.",
+    "expectedBy": "fills from about Dungeon 11 (Economy v2 grade unlocks)"
    },
    {
     "id": "visitors-knight",
@@ -492,7 +493,7 @@
     "flavour": "The champions and your Nemesis. They keep coming back.",
     "completeAt": 3,
     "entries": "champion_paladin, champion_archmage, champion_bard, nemesis",
-    "gems": 40,
+    "gems": 25,
     "cosmetic": {
      "kind": "title",
      "name": "Most Wanted (by Them)"
@@ -505,7 +506,7 @@
     "flavour": "The six Lords of the old building.",
     "completeAt": 3,
     "entries": "lords basement..tower",
-    "gems": 40,
+    "gems": 25,
     "cosmetic": {
      "kind": "boardroom",
      "name": "Oil-portrait frames for the six original chairs"
@@ -519,7 +520,7 @@
     "flavour": "Thirteen seats. Thirteen opinions.",
     "completeAt": 3,
     "entries": "lords parking..executive",
-    "gems": 60,
+    "gems": 40,
     "cosmetic": {
      "kind": "title",
      "name": "Chair of the Board"
@@ -533,7 +534,7 @@
     "flavour": "Six floors, one boiler.",
     "completeAt": 3,
     "entries": "sites basement..tower",
-    "gems": 20,
+    "gems": 15,
     "cosmetic": {
      "kind": "title",
      "name": "Building Manager"
@@ -547,7 +548,7 @@
     "flavour": "The car park to the penthouse.",
     "completeAt": 3,
     "entries": "sites parking..executive",
-    "gems": 30,
+    "gems": 20,
     "cosmetic": {
      "kind": "title",
      "name": "Keeper of the Floor Plans"
@@ -560,7 +561,7 @@
     "name": "The Complete Records",
     "flavour": "Everyone who works here, and everyone who broke in.",
     "completeAt": "every other page claimed",
-    "gems": 100,
+    "gems": 40,
     "cosmetic": {
      "kind": "title+binder",
      "name": "Keeper of the Records, and the gold-foil binder"
@@ -568,9 +569,9 @@
    }
   ],
   "totals": {
-   "newGems": 610,
+   "newGems": 400,
    "existingCaseFilesGems": 240,
-   "note": "610 new gems over one full 13-dungeon cycle: about four Hiring Contracts (150) or one Mythic Contract (600). Existing Case Files pages keep their 240 gems and chests."
+   "note": "400 new gems over cycle one (about 11-14 h of active play: about 2 weeks at 1 h a day, 5-6 weeks at 20 min a day; Economy v2). Several late pages (Top Floor, Distinguished Service, Emeritus, Repeat Offenders, Complete Records) usually finish in cycle two, which spreads the one-off gems. Existing Case Files pages keep their 240 gems and chests. Draft, pending Tommy."
   }
  },
  "monsters": [
@@ -1272,8 +1273,8 @@
    "tier": "uncommon",
    "page": "crew-mezzanine",
    "jobTitle": "Shop Steward, Local 666",
-   "department": "Employee Relations",
-   "employeeNo": "ER-0112",
+   "department": "Labour Relations",
+   "employeeNo": "LR-0112",
    "portrait": "v05/monsters/orc_union_rep_01.webp",
    "silhouetteHint": "Big shoulders, a folding sign.",
    "basics": "Rallies the crew to hit 20% harder, in solidarity.",
@@ -3101,7 +3102,7 @@
    "boardBio": "Grundel kept the Basement boiler running through three evacuations and a flood he still refers to as 'the Damp'. He represents the goblins on the Board, mostly by shouting through a megaphone he expensed. He is the only Director who knows where the stopcock is, and he will not tell anyone.",
    "careerHistory": [
     "Boiler Apprentice, Basement (age six)",
-    "Shift Foreman, Basement (the long shift)",
+    "Night Foreman, Basement (the long night)",
     "Director of Boiler Operations (current)"
    ],
    "committees": [
@@ -4038,7 +4039,7 @@
     "memo": [
      {
       "speaker": "Office of the Chairman",
-      "line": "Staff parking is available on Level B13. Please leave Bay 13B free for the Chairman."
+      "line": "Parking for all monsters is available on Level B13. Please leave Bay 13B free for the Chairman."
      },
      {
       "speaker": "Warden Clampjaw",

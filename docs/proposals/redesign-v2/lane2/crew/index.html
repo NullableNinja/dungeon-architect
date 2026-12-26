@@ -113,6 +113,7 @@
           s.dungeons.filter(d => d.staffed).slice(-3).reverse().map(d => chip('where', 'd' + d.n, 'D' + d.n, d.staffed)).join('') +
           `<h3 class="ds-cap-label">Role</h3>${['tank', 'bruiser', 'caster', 'support'].map(r => chip('role', r, M.ROLE_LABEL[r] + 's', cnt(m => m.role === r))).join('')}` +
           `<h3 class="ds-cap-label">Rarity</h3>${M.RAR.filter(r => cnt(m => m.rarity === r)).map(r => chip('rarity', r, M.RAR_LABEL[r], cnt(m => m.rarity === r))).join('')}` +
+          (() => { const nxt = M.RAR.find(r => M.DRAFT.grade[r] > s.frontier); return nxt ? `<p style="margin:4px 0 0">${K.lock(`${M.RAR_LABEL[nxt]} unlocks at`, M.DRAFT.grade[nxt])} <small class="k-row-m" style="display:inline">draft numbers</small></p>` : ''; })() +
           `<h3 class="ds-cap-label">Something to do</h3>${chip('todo', 'merge', 'Merge worth doing', worth.size)}${chip('todo', 'career', 'Career ready', cnt(m => m.todo === 'career'))}</div>` +
           `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-close>Show ${rows.length}</button></div>`;
       })(), { why: 'Filters stack; the chip on the roster says how many show.' });

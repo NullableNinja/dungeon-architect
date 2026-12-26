@@ -31,6 +31,11 @@
   .sh-ad { display: grid; place-items: center; gap: var(--s3); min-height: 220px; margin-top: var(--s2); border-radius: var(--r-card); background: var(--frame-dk); color: var(--text-on-dark); text-align: center; padding: var(--s4); }
   .sh-store { padding: var(--s3); border-radius: var(--r-card); outline: 2px dashed var(--edge-dk); outline-offset: -2px; color: var(--text-2); font: 700 var(--t-caption)/1.4 var(--f-body); }
   .sh-fine { margin-top: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .k-tile.sh-pad > img.ds-art { width: 88%; height: 88%; margin-bottom: 8px; }
+  .k-tile .k-tile-foot img { width: 16px; height: 16px; }
+  .k-tile.k-tile--item > img.ds-art { width: 64%; height: 64%; object-fit: contain; margin-bottom: 14px; }
+  .sh-count { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 var(--s1); border: 0; background: none; font: 400 1.5rem/1 var(--f-brush); color: var(--ink-strong); }
+  .sh-count small { font: 800 var(--t-body)/1 var(--f-body); color: var(--text-2); }
   .sh-list { margin: var(--s2) 0 0; padding-left: 1.1em; font: 600 var(--t-body)/1.45 var(--f-body); }
 </style>
 </head>
@@ -50,9 +55,20 @@ const ITEMS = [
   ['ui/emblem-permit.webp', 'Layout slot', 'Save one more Endless layout', 150, 'Slot added · 4 of 4 layouts', 'or earn: Endless rank 5'],
   ['ui/emblem-relocate.webp', 'Career change', 'Move one monster\u2019s career', 30, 'Career change ready', ''],
 ];
+ITEMS.splice(3, 0, ['ui/ui-crew.webp', 'Uniform', 'Night-shift overalls \u00b7 looks only', 200, 'Uniform filed', 'or earn: event album page']);
+const UI = { tab: 'spend', sel: { spend: 1, buy: 2 } };
+function buyOffers(d) {
+  const K = window.K, out = [];
+  const pk = (n, price, name, extra = '') => `data-open="sh-pack" data-pack="${n}|${price}|${name}"${extra}`;
+  if (d.welcome && !d.adfree) out.push({ img: 'ui/emblem-haul.webp', name: 'Welcome Packet', tileFoot: '$2.99', meta: '<b>Once</b> \u00b7 300 gems + the Tax Season board skin', affix: 'Shown here only, never as a pop-up', primary: (p) => d.web ? p('Phone apps only', 'not sold on the web', 'aria-disabled="true"') : p('Buy', '$2.99 \u00b7 store price', pk(300, '$2.99', 'Welcome Packet')) });
+  PACKS.forEach(([name, n, price, bonus]) => out.push({ img: n >= 900 ? 'ui/stat-gem_cluster.webp' : 'ui/stat-gems.webp', name, tileFoot: price, meta: `<b>${K.fmt(n)} gems</b>${bonus ? ' \u00b7 ' + bonus : ''}`, affix: 'Gems arrive after the store confirms; refunds go through the store', primary: (p) => d.web ? p('Phone apps only', 'not sold on the web', 'aria-disabled="true" data-toast="Gem packs are sold in the phone apps for now"') : p('Buy', price + ' \u00b7 store price', pk(n, price, name)) }));
+  out.push({ img: 'ui/stamp-confidential.webp', name: 'Do Not Disturb sign', tileFoot: d.adfree ? 'Owned' : d.web ? '\u2014' : '$4.99', meta: d.adfree ? '<b>Owned</b> \u00b7 ad bonuses paid for you' : '<b>Once</b> \u00b7 no ad prompts, bonuses paid for you', affix: 'Same daily limits as everyone \u00b7 changes nothing in PvP', primary: (p) => d.adfree ? `<button type="button" class="ds-btn ds-btn--outline ds-press" data-open="sh-rules">Restore purchases</button>` : d.web ? p('Phone apps only', 'the web build has no ads', 'aria-disabled="true"') : p('Buy', '$4.99 \u00b7 store price', 'data-open="sh-adfree"') });
+  out.push({ img: 'ui/cert-dividend.webp', name: 'Expense Account', tileFoot: d.web ? '\u2014' : '$4.99', meta: '<b>30 days</b> \u00b7 does not renew', affix: '100 gems now + 15 a day (550), banked while you\u2019re away', primary: (p) => d.web ? p('Phone apps only', 'not sold on the web', 'aria-disabled="true"') : p('Buy', '$4.99 \u00b7 store price', pk(550, '$4.99', 'Expense Account')) });
+  return out;
+}
 window.ROOM = {
   lane: 'doc 73', id: 'shop', title: 'Store (in the Treasury)', type: 'list',
-  summary: 'Doc 73 prototype. The Treasury\u2019s gem counter: what gems buy (looks and time, never power), the gem packs, the ad-free Do Not Disturb sign, a rewarded ad as a sponsored memo on the away sheet, the wallet\u2019s gem part, and how a free player earns gems. Calm office voice, no pop-up offers, no countdowns.',
+  summary: 'Doc 73 prototype, v2 skin. The Store inside the Treasury: what gems buy (looks and time, never power), the gem packs, the ad-free Do Not Disturb sign, a rewarded ad as a sponsored memo on the away sheet, the wallet\u2019s gem part, and how a free player earns gems. Calm office voice, no pop-up offers, no countdowns.',
   why: 'Gems buy looks and saved time. They never buy monsters, gear, levels or anything that changes a PvP fight. A free player earns about 50 a week from the Memo, events and the album.',
   states: [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h'], ['owner', 'Ad-free owner'], ['web', 'Web build']],
   data: {
@@ -63,52 +79,47 @@ window.ROOM = {
     web: { rank: 7, ring: 1, gold: 911900, gems: 17, earned: 17, bought: 0, week: 35, adfree: false, web: true, away: 224000, claim: null, tier: 17, exec: false, welcome: true },
   },
   render(state, d, K) {
-    const gemIcon = K.icon('ui/stat-gems.webp', '');
-    const item = ([img, name, meta, cost, done, earn]) => {
-      const short = d.gems < cost;
-      const cap = short ? `Need ${K.fmt(cost - d.gems)} more${earn ? ' \u00b7 ' + earn : ''}` : earn;
-      const btn = `<button type="button" class="ds-btn ds-btn--secondary ds-press" ${short ? `aria-disabled="true" data-toast="Need ${K.fmt(cost - d.gems)} more gems${earn ? ' \u00b7 ' + earn : ''}"` : `data-open="sh-confirm-${cost}"`}>${gemIcon}<span class="sh-price">${K.fmt(cost)}</span></button>`;
-      return `<div class="ds-card sh-item">${K.icon(img, '')}<span class="ds-row-title">${K.esc(name)}</span>${btn}${cap ? `<small class="ds-row-meta">${cap}</small>` : ''}</div>`;
-    };
-    const pack = ([name, n, price, bonus]) => d.web
-      ? `<div class="ds-card ds-row sh-pack is-locked" aria-disabled="true">${gemIcon}<span><span class="ds-row-title">${name} \u00b7 ${K.fmt(n)} gems</span><span class="ds-row-meta">Sold in the phone apps for now</span></span><span class="sh-price">${price}</span></div>`
-      : `<button type="button" class="ds-card ds-row sh-pack ds-press" data-open="sh-pack" data-pack="${n}|${price}|${name}">${gemIcon}<span><span class="ds-row-title">${name} \u00b7 ${K.fmt(n)} gems</span>${bonus ? `<span class="ds-row-meta">${bonus}</span>` : ''}</span><span class="sh-price">${price}</span></button>`;
-
-    const claim = d.claim
-      ? `<div class="k-notice"><p>${K.esc(d.claim.what)} \u00b7 ${K.amt('gems', d.claim.n, { delta: true, label: 'gems' })}</p><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="claim">Claim</button></div>`
-      : (d.away ? `<div class="k-notice"><p>Supervisors kept working \u00b7 ${K.amt('gold', d.away, { label: 'gold' })}</p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-open="sh-away">View</button></div>` : '');
-
-    const welcome = d.welcome && !d.web && !d.adfree
-      ? `<button type="button" class="ds-card ds-row ds-press" data-open="sh-pack" data-pack="300|$2.99|Welcome Packet">${K.icon('ui/emblem-haul.webp', '')}<span><span class="ds-row-title">Welcome Packet \u00b7 once</span><span class="ds-row-meta">300 gems + the Tax Season board skin</span></span><span class="sh-price">$2.99</span></button>`
-      : (d.welcome ? '' : `<div class="ds-card ds-row is-locked" aria-disabled="true">${K.icon('ui/emblem-haul.webp', '')}<span><span class="ds-row-title">Welcome Packet \u00b7 once</span><span class="ds-row-meta">Opens after you clear Dungeon 2</span></span><span class="sh-price">$2.99</span></div>`);
-
-    const adfree = d.adfree
-      ? `<div class="ds-card ds-row">${K.icon('ui/stamp-approved.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign \u00b7 owned</span><span class="ds-row-meta">Ad bonuses paid for you, same daily limits</span></span><span class="ds-chip--status ds-chip" data-tone="good">On</span></div>`
-      : d.web ? `<div class="ds-card ds-row is-locked" aria-disabled="true">${K.icon('ui/stamp-confidential.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign</span><span class="ds-row-meta">The web build has no ads to remove</span></span><span class="sh-price">\u2014</span></div>`
-      : `<button type="button" class="ds-card ds-row ds-press" data-open="sh-adfree">${K.icon('ui/stamp-confidential.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign</span><span class="ds-row-meta">No ad prompts \u00b7 bonuses paid for you</span></span><span class="sh-price">$4.99</span></button>`;
-
-    const body =
-      `<div class="sh-bal">${K.icon('ui/stat-gem_cluster.webp', '')}<div><span class="k-big">${K.fmt(d.gems)}</span><small>${K.fmt(d.earned)} earned \u00b7 ${K.fmt(d.bought)} bought</small></div><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="k-wallet">Where from</button></div>` +
-      `<div style="margin-top:8px">${claim}</div>` +
-      `<div class="k-section"><h2>Spend gems</h2></div><div class="k-grid k-grid--2">${ITEMS.map(item).join('')}</div>` +
-      `<div class="k-section"><h2>Buy gems</h2>${d.web ? '<small>Phone apps only</small>' : ''}</div><div class="k-list">${welcome}${PACKS.map(pack).join('')}</div>` +
-      `<div class="k-section"><h2>Season</h2>${d.web ? '<small>Phone apps only</small>' : ''}</div><div class="k-list"><button type="button" class="ds-card ds-row ds-press" data-open="sh-season">${K.icon('ui/emblem-goal_long.webp', '')}<span><span class="ds-row-title">Season 1 \u00b7 tier ${d.tier} of 30</span><span class="ds-row-meta">${d.exec ? 'Executive Track owned' : 'Payroll Track free \u00b7 Executive Track $7.99'}</span></span><span class="sh-price">${d.exec ? '\u2713' : '\u203a'}</span></button></div>` +
-      `<div class="k-section"><h2>Do Not Disturb</h2></div><div class="k-list">${adfree}</div>` +
-      `<div class="sh-fine"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="sh-rules">Odds, refunds, restore</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="sh-limit">Spend limit</button></div>`;
-
-    const next = d.adfree
-      ? K.next({ done: true, title: 'A good place to stop', meta: 'Today\u2019s ad bonuses were paid for you' })
-      : d.web
-        ? K.next({ kicker: 'Free gems', title: 'Memo from the Board \u00b7 +15 gems', meta: 'Sign off this week\u2019s memo', go: 'Open', img: 'ui/emblem-goal_long.webp', attrs: 'data-toast="Opens the Memo from the Board"' })
-        : K.next({ kicker: 'Optional', title: 'Sponsored memo \u00b7 +5 gems', meta: '1 of 1 today \u00b7 about 30 seconds', go: 'Play', img: 'ui/emblem-goal_now.webp', attrs: 'data-open="sh-memo"' });
-
+    // v2 skin (LANGUAGE §6b, kit.css §25): paper panel, display titles, paper tabs, gold-framed offer tiles,
+    // the picked offer in the riveted K.detail panel with the ONE deep-red primary.
+    const tab = UI.tab, gemI = (sz = 18) => `<img src="${K.art('ui/stat-gems.webp')}" alt="" width="${sz}" height="${sz}" style="vertical-align:-3px">`;
+    const tile = (i, img, foot, label, sel) => `<button type="button" class="k-tile k-tile--item ds-press${img.endsWith('#pad') ? ' sh-pad' : ''}" style="--rc:var(--gold-frame)" aria-pressed="${sel}" aria-label="${K.esc(label)}" data-act="pick" data-i="${i}">${K.icon(img.replace('#pad', ''), '')}<span class="k-tile-foot"><span class="k-tile-lv">${foot}</span></span></button>`;
+    const prim = (label, sub, attrs) => `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" ${attrs}>${K.esc(label)}<span class="k-btn-sub">${sub}</span></button>`;
+    const offers = buyOffers(d);
+    let content = '', det = '';
+    if (tab === 'spend') {
+      const sel = Math.min(UI.sel.spend, ITEMS.length - 1);
+      const notice = d.claim
+        ? `<div class="k-notice" style="margin-top:12px"><p>${K.esc(d.claim.what)} \u00b7 ${K.amt('gems', d.claim.n, { delta: true, label: 'gems' })}</p><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="claim">Claim</button></div>`
+        : (d.away ? `<div class="k-notice" style="margin-top:12px"><p>Supervisors kept working \u00b7 ${K.amt('gold', d.away, { label: 'gold' })}</p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-open="sh-away">View</button></div>` : '');
+      content = notice + `<div class="k-grid" style="margin-top:12px">${ITEMS.map(([img, name, meta, cost], i) => tile(i, img + '#pad', `${gemI()} ${K.fmt(cost)}`, `${name}, ${cost} gems`, i === sel)).join('')}</div>`;
+      const [img, name, meta, cost, , earn] = ITEMS[sel]; const short = d.gems < cost;
+      det = K.detail({ img, name, meta: `<b>${K.esc(meta)}</b> \u00b7 PvP effect: none`, affix: earn ? K.esc(earn[0].toUpperCase() + earn.slice(1)) : 'A convenience: no earned route', primary: short
+        ? prim(`Need ${K.fmt(cost - d.gems)} more`, `${K.fmt(cost)} gems`, `aria-disabled="true" data-toast="Need ${K.fmt(cost - d.gems)} more gems${earn ? ' \u00b7 ' + earn : ''}"`)
+        : prim('Spend', `${K.fmt(cost)} gems`, `data-open="sh-confirm-${cost}"`) });
+    } else if (tab === 'buy') {
+      const sel = Math.min(UI.sel.buy, offers.length - 1);
+      content = `<div class="k-grid" style="margin-top:12px">${offers.map((o, i) => tile(i, o.img, o.tileFoot, o.name, i === sel)).join('')}</div>`;
+      const o = offers[sel];
+      det = K.detail({ img: o.img, name: o.name, meta: o.meta, affix: o.affix, primary: o.primary(prim) });
+    } else {
+      const s = { tier: d.tier, exec: d.exec };
+      content = `<div class="sh-week" style="margin-top:12px"><p class="ds-title">Season 1 \u00b7 tier ${s.tier} of 30 \u00b7 until 14 Feb</p><div class="ds-bar"><i style="--v:${s.tier / 30}"></i></div>` +
+        `<div class="sh-src"><span>Payroll Track (free)</span><b>~100 gems, 1 cosmetic</b><span>Executive Track</span><b>~600 gems, 5 cosmetics, 1 layout slot</b><span>Merit from</span><b>the weekly event track</b></div></div>`;
+      det = K.detail({ img: 'ui/emblem-goal_long.webp', name: 'Executive Track', meta: s.exec ? '<b>Owned</b> \u00b7 Season 1' : '<b>Season 1</b> \u00b7 7 weeks \u00b7 no gold, no PvP effect', affix: 'Buy any time: every tier you\u2019ve reached unlocks at once',
+        primary: s.exec ? '' : d.web ? prim('Phone apps only', 'not sold on the web', 'aria-disabled="true" data-toast="The Executive Track is sold in the phone apps"') : prim('Buy', '$7.99 \u00b7 store price', 'data-open="sh-season"') });
+    }
+    const tools = d.adfree || d.web ? '' : `<button type="button" class="ds-btn ds-btn--outline ds-press" data-open="sh-memo">Sponsored memo \u00b7 +5</button>`;
     return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['gems', d.gems] })}${K.titlebar('Treasury', 'Store', { backHref: '../lane3/treasury/index.html#20h' })}` +
-      `<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
-      `<div class="k-scroll"><p class="k-why" style="margin-top:8px">Gems buy looks and time. Never power.</p>${body}</div><div class="k-dock">${next}</div></section></div>` +
-      `${K.bar('town', { defend: { sub: state === 'fresh' ? 'Easy' : state === '3h' ? 'Fair' : 'Long odds' } })}</div>` +
+      `<div class="ds-body-host k-titled"><section class="k-room">` +
+      K.tabs([['spend', 'Spend'], ['buy', 'Buy'], ['season', 'Season']], tab, 'data-act="tab" data-tab') +
+      `<div class="k-toolrow"><span class="k-grow"><button type="button" class="sh-count ds-press" data-open="k-wallet" aria-label="${K.fmt(d.gems)} gems, ${K.fmt(d.earned)} earned. Where gems come from">${gemI(24)}${K.fmt(d.gems)} <small>gems \u203a</small></button></span>${tools}</div>` +
+      `<div class="k-scroll"><p class="k-why" style="margin-top:8px">Gems buy looks and time. Never power.</p>${content}</div>${det}` +
+      `</section></div>${K.bar('town', { defend: { sub: state === 'fresh' ? 'Easy' : state === '3h' ? 'Fair' : 'Long odds' } })}</div>` +
       sheets(d, K);
   },
   act: {
+    tab(el, K, st) { UI.tab = el.dataset.tab; K.go(st); },
+    pick(el, K, st) { UI.sel[UI.tab] = +el.dataset.i; K.go(st); },
     claim(el, K) { const p = el.closest('.k-notice'); if (p) p.remove(); showCeremony('+30 gems', 'Album page filed', 'Filed under "earned". Spend them on looks or time.'); },
     watch(el, K) { const box = document.querySelector('[data-screen] #sh-adbox'); if (!box) return; box.innerHTML = '<p class="ds-title">Sponsor\u2019s memo playing</p><p class="k-why" style="color:inherit">This is where the ad runs (about 30 s).</p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="adDone">Ad finished</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="adSkip" style="color:inherit">Close early \u00b7 keep the base</button>'; },
     adDone(el, K) { const s = el.closest('.ds-sheet'); K.close(s); const n = s.dataset.reward; showCeremony(n, s.dataset.what, 'Thanks to our sponsors. That was 1 of today\u2019s 8.'); },
@@ -135,6 +146,9 @@ window.ROOM = {
       'Once gems are sold, random chests and contracts priced in gems become paid loot boxes (doc 73 \u00a75.1).',
     ],
     changed: [
+      'v2 skin (LANGUAGE \u00a76b, Tommy\u2019s mock-ups): paper panel, title bar "\u2039 Treasury \u00b7 Store", paper tabs Spend / Buy / Season, a tool row (gem count \u203a wallet; outlined Sponsored memo), offers as gold-framed tiles, and the picked offer in the riveted K.detail panel with the one deep-red primary showing the real price ("Buy \u00b7 $4.99 store price") or the gem cost.',
+      'Do Not Disturb and Expense Account sit with the packs in the Buy panel; the season pass is its own tab.',
+      'C1 reads 0 when the picked item costs more gems than you have: the primary is shown disabled with its reason (C8), on purpose. The Store never turns a shortfall into a buy button.',
       'One home for buying: the Store, inside the Treasury (C5 already pairs gems with it; lane 3\u2019s Treasury room holds the entry row, back goes there). No "+" on the HUD stub and no pop-up offers (doc 73 \u00a75.6).',
       'The subtitle states the fairness rule in six words (C4): "Gems buy looks and time. Never power."',
       'The balance splits earned and bought gems, so a free player sees their own earnings first (doc 73 \u00a74.3).',

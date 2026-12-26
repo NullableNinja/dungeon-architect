@@ -25,7 +25,7 @@ test('extract', () => {
   for (const name of ['fresh', '3h', '20h']) {
     const { c } = load(name);
     const now = Date.now();
-    const it = (uid?: string) => { const i = uid ? c.inventory.find(x => x.uid === uid) : undefined; if (!i) return null; const d = gearDef(i.defId); return { uid: i.uid, name: d.name, slot: d.slot, rarity: i.rarity, level: i.level, art: gearArtId(i.defId), affix: i.affix ?? null, stats: itemStats(i), value: itemValue(i), salvage: salvageValue(i), locked: !!i.locked, cost: levelItemCost(i) }; };
+    const it = (uid?: string) => { const i = uid ? c.inventory.find(x => x.uid === uid) : undefined; if (!i) return null; const d = gearDef(i.defId); return { uid: i.uid, name: d.name, slot: d.slot, rarity: i.rarity, level: i.level, art: gearArtId(i.defId), affix: i.affix ?? null, stats: itemStats(i), value: itemValue(i), salvage: salvageValue(i), locked: !!i.locked, cost: levelItemCost(i), next: itemStats({ ...i, level: i.level + 1 }) }; };
     const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)).filter(Boolean) as string[]);
     const eq = c.raid ? null : autoEquip(c);
     const mons = c.monsters.map(m => ({ uid: m.uid, name: m.name ?? monsterText(m.type).name, type: m.type, typeName: monsterText(m.type).name, level: m.level, rarity: (m as any).rarity, power: monsterPower(c, m), powerAfter: eq ? monsterPower(eq.company, eq.company.monsters.find(x => x.uid === m.uid)!) : null, look: (m as any).look, gear: Object.fromEntries(Object.entries(m.gear).map(([s, u]) => [s, it(u)])) }));

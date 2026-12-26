@@ -49,9 +49,10 @@ window.ROOM = {
     const s = ED.saveFor(state); const k = s.deepestCleared; const d = setup(state); const crewMode = state.endsWith('crew');
     const left = ED.permits(k) - used(d); const fire = fireCode(d.b.shape, d.size, d.tiles); const cr = crewOf(s);
     const posted = s.monsters.filter((m) => cr[m.uid] === 'endless'); const desks = ED.desks(k);
-    const seg = `<nav class="ds-seg eb-seg" aria-label="Build"><button type="button" data-goto-state="${state.split('-')[0]}" aria-pressed="${!crewMode}">Floor plan</button><button type="button" data-goto-state="${state.split('-')[0]}-crew" aria-pressed="${crewMode}">Crew · ${posted.length}/${desks}</button></nav>`;
+    const base = state.split('-')[0];
+    const seg = K.tabs([[base, 'Floor plan'], [base + '-crew', `Crew ${posted.length}/${desks}`]], crewMode ? base + '-crew' : base, 'data-goto-state');
     const status = crewMode
-      ? `<div class="k-status"><span><b>Posted ${posted.length} of ${desks} posts</b> · ${K.fmt(posted.reduce((t, m) => t + m.power, 0))} power on duty</span><span>${K.esc(ED.LOCK.line)}</span></div>`
+      ? `<div class="k-toolrow"><span class="k-grow">${posted.length} posted · ${K.fmt(posted.reduce((t, m) => t + m.power, 0))} power</span><button type="button" class="ds-btn ds-btn--outline ds-press" data-open="k-help">Crew lock</button></div>`
       : `<div class="k-status"><span><b>${K.esc(d.b.name)}</b> · ${d.size} tiles${d.mirror ? ' · mirrored' : ''}</span><span>Permits ${Math.max(0, left)} of ${ED.permits(k)} left · ${fire ? 'Fire code: 3 traps in a row' : 'Fire code OK'}</span></div>`;
     let body;
     if (!crewMode) {
@@ -59,16 +60,17 @@ window.ROOM = {
         `<div class="ed-legend">${[['trap', 'Trap'], ['minion_room', 'Minion room'], ['vault', 'Vault'], ['card_shrine', 'Card shrine'], ['campfire', 'Campfire'], ['shrine', 'Shrine']].map(([kk, l]) => `<span><i style="background:${ED.TILE_TONE[kk]}"></i>${l}</span>`).join('')}</div>`;
     } else {
       const idle = s.monsters.filter((m) => !m.post && !cr[m.uid]);
-      body = `<div class="eb-crew"><div class="k-list">` + s.monsters.slice(0, 16).map((m) => {
-        const st = cr[m.uid]; const tag = st === 'endless' ? '<span class="ds-chip--status" data-tone="good">Endless</span>' : st === 'notice' ? '<span class="ds-chip--status" data-tone="risky">Notice 8h</span>' : m.post ? `<span class="ds-chip--status">${m.post}</span>` : '<span class="ds-chip--status">Idle</span>';
-        return `<button type="button" class="k-row ds-press" data-act="mon" data-uid="${m.uid}">${K.sprite('v05/monsters/' + m.look + '.webp', '', { game: true })}<span><span class="k-row-t">${K.esc(m.name)}</span><span class="k-row-m">${K.esc(m.typeName)} · Lv ${m.level} · ${K.fmt(m.power)} power</span></span>${tag}</button>`;
-      }).join('') + `</div><p class="k-why" style="margin-top:8px">Top 16 of ${s.monsterCount} crew by power · ${s.monsterCount - s.postedCount} idle in the golden save</p></div>`;
+      const TINTS = ['#cfdcc4', '#c9dbe8', '#e2cfd6', '#d8d0e6', '#eadcc0'];
+      body = `<div class="eb-crew"><p class="k-why" style="margin-bottom:8px">${K.esc(ED.LOCK.line)}</p><div class="k-pgrid">` + s.monsters.slice(0, 15).map((m, i) => {
+        const st = cr[m.uid]; const where = st === 'endless' ? 'Endless' : st === 'notice' ? 'Notice 8h' : m.post || 'Idle';
+        return K.pcard({ img: 'v05/monsters/' + m.look + '.webp', game: true, tag: where === 'Idle' ? '' : where.replace('Notice 8h', 'Notice'), name: m.name, meta: `Lv ${m.level} · ${m.typeName.split(' ')[0]}`, power: m.power, foot: where, idle: where === 'Idle', tint: TINTS[i % TINTS.length], selected: st === 'endless', attrs: `data-act="mon" data-uid="${m.uid}"` });
+      }).join('') + `</div><p class="k-why" style="margin-top:8px">Top 15 of ${s.monsterCount} crew by power</p></div>`;
       CREW._idle = idle;
     }
     const idleN = crewMode ? s.monsters.filter((m) => !m.post && !cr[m.uid]).length : 0; const room = desks - posted.length;
     const dock = crewMode
-      ? (idleN && room > 0 ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="postIdle">Post ${Math.min(idleN, room)} idle monsters<span class="k-btn-sub">Free · they leave no other post</span></button>`
-        : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../overtime/index.html#${state.split('-')[0]}">Clock in<span class="k-btn-sub">${posted.length ? `${posted.length} posted` : 'Post your crew first'} · 1 of 3 tickets</span></button>`)
+      ? K.footbar(`${room} <small>empty posts here</small>`, idleN && room > 0 ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="postIdle">Post ${Math.min(idleN, room)} idle<span class="k-btn-sub">Free · no other post lost</span></button>`
+        : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../overtime/index.html#${base}">Clock in<span class="k-btn-sub">1 of 3 tickets</span></button>`)
       : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="save" ${used(d) ? '' : 'aria-disabled="true"'}>${used(d) ? 'Save floor plan' : 'No changes yet'}<span class="k-btn-sub">${used(d)} permit${used(d) === 1 ? '' : 's'} used · tap a tile to change it</span></button>`;
     const tileSheet = K.sheet('ed-tile', sel != null ? `Tile ${sel}: ${label(d.tiles[sel] || 'corridor')}` : 'Tile', `<div class="ed-palette" style="margin-top:8px">${PALETTE.map(([kind, l]) => { const a = tileArt(d.b.kit, kind); return `<button type="button" class="ds-press" data-act="place" data-kind="${kind}" ${sel != null && d.tiles[sel] === kind ? 'aria-pressed="true"' : ''}>${a ? `<img src="${a}" alt="" loading="lazy">` : `<span class="ed-dot" style="background:${ED.TILE_TONE.corridor}"></span>`}${K.esc(l)}</button>`; }).join('')}</div>`, { why: 'Each change from the standard plan uses 1 permit. At most 2 traps in a row.', tall: true });
     const m = who && s.monsters.find((x) => x.uid === who);
@@ -77,7 +79,7 @@ window.ROOM = {
         ? `<p class="ed-lockline">${K.esc(m.name)} works a notice of ${ED.LOCK.noticeH} hours: still defends here, works nowhere else, then returns to the bench.</p><p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--primary ds-press" style="width:100%" data-act="out">Start notice · ${ED.LOCK.noticeH}h</button></p>`
         : `<p class="ed-lockline">${m.post ? `Leaves ${K.esc(ED.dungeonName(s, m.post))} (−${K.fmt(m.power)} power there). ` : ''}Works only here. Moving out later takes ${ED.LOCK.noticeH} hours.</p><p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--primary ds-press" style="width:100%" data-act="in">Post to the Endless Dungeon<span class="k-btn-sub">${m.post ? `From ${m.post} · ` : ''}+${K.fmt(m.power)} power here</span></button></p>`) +
       `<p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-close>Cancel</button></p>`, { why: ED.LOCK.line }) : '';
-    return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold, second: null })}${K.titlebar('Endless', 'Build', { backHref: `../index.html#${state.split('-')[0]}` })}<div class="ds-body-host"><section class="k-room is-dark ed-titled">${status}${seg}${body}<div class="k-dock">${dock}</div></section></div></div>` + tileSheet + lockSheet;
+    return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold, second: null })}${K.titlebar('Endless', 'Build', { backHref: `../index.html#${state.split('-')[0]}` })}<div class="ds-body-host"><section class="k-room ${crewMode ? '' : 'is-dark '}ed-titled">${seg}${status}${body}${crewMode ? dock : `<div class="k-dock">${dock}</div>`}</section></div></div>` + tileSheet + lockSheet;
   },
   after(state, screen, K) {
     screen.querySelectorAll('.ed-plan--big circle').forEach((c) => { const i = Number(c.dataset.tile); if (i === 0) return; c.setAttribute('tabindex', '0'); c.setAttribute('data-hit', '44'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', `Tile ${i}`); c.addEventListener('click', () => { sel = i; K.go(state); setTimeout(() => K.open('ed-tile'), 20); }); if (i === sel) c.classList.add('is-sel'); });
@@ -106,7 +108,7 @@ window.ROOM = {
   },
   notes: {
     confusing: ['Nothing stops the same monster defending two places today, because there is only one place each monster can be posted; a second showcase dungeon needs a rule, and the rule has to bite or it is only a tap tax.', 'At 20 h every monster is already posted (30 of 30), so building the Endless Dungeon means taking from the frontier or hiring. At 40 h, 46 of 84 are idle.'],
-    changed: ['Floor plan = Remodel: tap a tile, pick from the palette (6 traps and the rooms), permits and fire code enforced live (C8, C15).', 'Crew: idle monsters post with one tap; taking one from a main dungeon opens the lock sheet first, naming the dungeon it leaves and its power (C15).', 'One bulk primary: "Post N idle monsters" (C14).', 'The rule is one sentence, always on the crew tab\'s status line.'],
+    changed: ['Floor plan = Remodel: tap a tile, pick from the palette (6 traps and the rooms), permits and fire code enforced live (C8, C15).', 'Crew: idle monsters post with one tap; taking one from a main dungeon opens the lock sheet first, naming the dungeon it leaves and its power (C15).', 'Crew as gold-framed portrait cards, 3 across (Tommy\'s Crew mock-up); the footer shows empty posts and the one primary: "Post N idle" (C14) or Clock in.', 'The rule is one sentence, always on the crew tab\'s status line.'],
     taps: [['Post a monster (from a main post)', '—', 2], ['Change a tile', '3 (Remodel)', 2]],
     perf: { note: 'The floor plan is one SVG; the crew list shows the top 16.' },
     tommy: [

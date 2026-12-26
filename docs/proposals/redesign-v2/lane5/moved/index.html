@@ -51,7 +51,7 @@ window.ROOM = {
   render(state, d, K) {
     const groups = MOVES.map(([g, rows]) => `<div class="k-section"><h2>${g}</h2><small>${rows.length}</small></div><div class="mv-group">` +
       rows.map(([o, n, m, href]) => `<button type="button" class="mv-row ds-press" data-goto-room="${href}"><span class="mv-old">${o}</span><span class="mv-arrow" aria-label="moved to">${K.svg.next}</span><span class="mv-new"><b>${n}</b><small>${m}</small></span></button>`).join('') + `</div>`).join('');
-    const body = `<div class="mv-kept">${K.icon('ui/stamp-filed.webp', '')}<span>Everything you earned is kept: gear, crates, records, Case Files pages.</span></div>${groups}` +
+    const body = `<div class="mv-kept">${K.icon('ui/stamp-filed.webp', '')}<span>Everything you earned is kept: gear, crates, records, album pages.</span></div>${groups}` +
       `<div class="k-dock" style="padding:16px 0 0">${state === 'menu' ? '' : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-close>Got it · back to work</button>`}<button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../handbook/index.html#20h">Find anything in the Handbook</button></div>`;
     return `<div class="ds-app">${K.hud({ rank: 7, ring: 0.5, gold: 911900, second: ['souls', 211] })}<div class="ds-body-host"><div class="mv-bg"></div></div>${K.bar('town', { defend: { sub: 'Risky', compact: true } })}</div>` +
       K.sheet('mv', 'Where did it go?', body, { why: 'Some rooms moved into others. Tap a row to go there.', tall: true });

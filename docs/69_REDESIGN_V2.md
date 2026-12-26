@@ -206,6 +206,7 @@ Nothing below is applied to the game. The orchestrator's own:
 | O-4 | Exit Interview voucher | Retire it with the vouchers (lane 3 had proposed renaming it a free-hire pass) |
 | O-5 | Home is the Town street | Pick one of three directions: A quieter street, B office tower, C ledger (gallery, top) |
 | O-6 | Mini-boss room is called "Supervisor on Duty" | Call it the Duty Office (it clashes with the Supervisor role) |
+| O-7 | Today's economy (×1.42 raids / ×1.3 branches per dungeon; Silent Partners +2%) | The economy designer's magnitude ladder (doc 70, LANGUAGE §3b): D1 150 → D2 15K → D3 1.5M → D4 1.5B … ×1,000 a dungeon to D13; level cap 15 per dungeon; grades unlock every other dungeon (rare D5, legendary D9, absurd gear D13); rank cap 1 + ⌈n/2⌉; Silent Partners +3% each, offer ⌊(D−3)^2.2⌋, sell when a sale doubles the bonus |
 
 From the lanes and workstreams (each row links to its room in §3):
 

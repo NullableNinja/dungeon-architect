@@ -7,7 +7,9 @@
 <link rel="stylesheet" href="../../kit/kit.css">
 <style>
   /* room-only styles: tokens only */
-  .mm-goal { grid-template-columns: 44px 1fr auto; }
+  .mm-goal { grid-template-columns: 44px 1fr auto; box-shadow: inset 0 0 0 2px var(--gold-frame), 0 2px 0 var(--gold-frame-dk); }
+  .mm-goal.is-done { box-shadow: inset 0 0 0 1px var(--edge); }
+  .ds-titlebar .ds-h1 { font-size: var(--t-h2); white-space: nowrap; }
   .mm-goal .ds-bar { margin-top: 6px; }
   .mm-goal.is-done .k-row-t { color: var(--text-2); }
   .mm-foot { display: flex; justify-content: space-between; gap: var(--s2); margin-top: 6px; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
@@ -86,7 +88,7 @@ window.ROOM = {
     changed: [
       'One room, one list: Today (three goals), The Board (envelope or the directive in force), Pages (ready to claim). Ordered by what you can do now (C11).',
       'One primary in the dock that does the top thing: "Claim 15 gems and a Supply Crate", else "Open the Board\'s envelope", else "All caught up. A good place to stop." (C1, C2).',
-      'Goals: one row each (art, goal, n of m bar, +5 gems); the streak and the crate are one footer line (C3, C7, C12).',
+      'Goals: one gold-framed row each (art, goal, n of m bar, +5 gems; LANGUAGE §6b: gold frames mean a thing you own or can pick); a filed goal drops its frame. The streak and the crate are one footer line (C3, C7, C12).',
       'The envelope keeps its ceremony (seal crack, 600 ms; reduced: a 150 ms fade) and the letter its "Good when" chips; an unanswered letter stays in the list (C11, MO5).',
       'The directive in force is a sticky note at the top and rides on Defend and the raid HUD (C15).',
       'Claims share one ceremony that counts up and settles into a summary (C10, MO4).',

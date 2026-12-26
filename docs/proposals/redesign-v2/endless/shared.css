@@ -68,3 +68,10 @@
 .k-ceremony .k-amt small { color: rgb(255 247 234 / .78); }
 .eo-party { position: absolute; z-index: 2; right: var(--s2); top: var(--s2); display: grid; gap: 2px; }
 .eo-party img { width: 44px; height: 44px; filter: var(--sticker); }
+/* v2 skin (Tommy's mock-ups, kit §25): boards are things you pick, so they wear the gold frame. */
+.ed-btile { border-radius: 12px; padding: 8px 6px 6px; box-shadow: inset 0 0 0 3px var(--gold-frame), 0 2px 0 var(--gold-frame-dk), var(--lift-1); }
+.ed-btile[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-action), 0 2px 0 var(--role-action-edge), var(--lift-1); }
+.ed-btile b { font: 400 var(--t-title)/1.05 var(--f-brush); }
+.ed-layouts button { box-shadow: inset 0 0 0 2px var(--gold-frame); }
+.ed-layouts button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-action); }
+.ed-card { box-shadow: inset 0 0 0 3px var(--gold-frame), 0 2px 0 var(--gold-frame-dk), var(--lift-2); }

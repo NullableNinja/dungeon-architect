@@ -10,7 +10,7 @@
   .bt-hud { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; color: var(--text-on-dark); }
   .bt-hud b { display: block; font: 400 var(--t-h2)/1 var(--f-brush); }
   .bt-hud small { font: 700 var(--t-caption)/1.1 var(--f-body); opacity: .85; }
-  .bt-stake { padding: 6px var(--s3); background: var(--frame); color: var(--text-on-dark); font: 700 var(--t-caption)/1.3 var(--f-body); }
+  .bt-stake { padding: 8px var(--s3); background: var(--surface-room); color: var(--ink-strong); box-shadow: inset 0 -1px 0 var(--edge-dk); font: 700 var(--t-caption)/1.3 var(--f-body); }
   .bt-stake b { font-weight: 900; }
   .bt-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) center / cover no-repeat; }
   .bt-side { position: absolute; top: 18%; bottom: 64px; display: flex; flex-direction: column; justify-content: center; gap: var(--s2); width: 46%; }
@@ -44,17 +44,18 @@
   .bt-incident[hidden] { display: none; }
   .bt-log { position: absolute; left: var(--s2); right: var(--s2); bottom: var(--s2); z-index: 4; min-height: var(--tap); display: flex; align-items: center; padding: 6px var(--s3); border-radius: var(--r-card);
     background: rgb(255 250 240 / .94); color: var(--text); font: 700 var(--t-body)/1.25 var(--f-body); box-shadow: var(--lift-2); }
-  .bt-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); padding: var(--s2) var(--s3); background: var(--frame); color: var(--text-on-dark); }
+  .bt-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); padding: var(--s2) var(--s3); background: var(--surface-room); color: var(--ink-strong); box-shadow: inset 0 1px 0 var(--edge-dk); }
   .bt-teams span { display: grid; gap: 3px; font: 800 var(--t-caption)/1.1 var(--f-body); }
-  .bt-teams i { display: block; height: 10px; border-radius: 5px; background: rgb(255 255 255 / .2); overflow: hidden; }
+  .bt-teams i { display: block; height: 10px; border-radius: 5px; background: rgb(35 48 75 / .14); overflow: hidden; }
   .bt-teams i b { display: block; height: 100%; transition: width var(--m-base) var(--e-out); }
   .bt-teams .c i b { background: var(--role-crew); } .bt-teams .p i b { background: var(--role-select-lt); }
-  .bt-teams .n { font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+  .bt-teams .n { font: 400 1.25rem/1 var(--f-brush); font-variant-numeric: tabular-nums; }
   .bt-dock { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--s2); }
-  .bt-dock .ds-chip { justify-content: center; min-height: var(--tap-primary); border-radius: var(--r-card); flex-direction: column; gap: 0; background: var(--surface-sheet); }
+  .bt-dock .ds-chip { justify-content: center; min-height: var(--tap-primary); border-radius: 12px; flex-direction: column; gap: 0; background: transparent; box-shadow: inset 0 0 0 2px var(--ink-strong); color: var(--ink-strong); }
+  .bt-dock .ds-btn--outline { min-height: var(--tap-primary); }
   .bt-dock .ds-chip small { font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
   .bt-dock .ds-chip b { font: 800 var(--t-body)/1.1 var(--f-body); }
-  .bt-result { position: absolute; left: var(--s3); right: var(--s3); top: 22%; z-index: 6; display: grid; gap: var(--s2); padding: var(--s4); border-radius: var(--r-sheet); background: var(--surface-sheet); color: var(--text); box-shadow: var(--lift-3); text-align: center; }
+  .bt-result { position: absolute; left: var(--s3); right: var(--s3); top: 22%; z-index: 6; display: grid; gap: var(--s2); padding: var(--s4); border-radius: var(--panel-r); background: var(--surface-room); color: var(--text); box-shadow: var(--lift-3); text-align: center; }
   .bt-result h2 { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); }
   .bt-result h2.lost { color: var(--role-danger-ink); } .bt-result h2.won { color: var(--role-crew-ink); }
   .bt-result p { margin: 0; font: 600 var(--t-body)/1.35 var(--f-body); }
@@ -90,14 +91,14 @@
       const sum = (arr, hp) => arr.reduce((t, u) => t + hp[u.i], 0); const max = arr => arr.reduce((t, u) => t + u.maxHp, 0);
       const pName = party.length === 1 ? party[0].name.split(' ')[0] : 'The party';
       return `<div class="ds-app"><header class="ds-hud bt-hud"><span><b>${b.title} · ${b.room}</b><small>${b.dungeon} · ${L1.esc(b.party)}</small></span><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="How fights work" data-open="k-help"><span>?</span></button></header>` +
-        `<div class="ds-body-host k-nobar"><section class="k-room is-dark"><p class="bt-stake"><b>${b.where === 'room' ? 'Room fight.' : 'This fight decides:'}</b> ${b.lose}</p>` +
+        `<div class="ds-body-host k-nobar"><section class="k-room"><p class="bt-stake"><b>${b.where === 'room' ? 'Room fight.' : 'This fight decides:'}</b> ${b.lose}</p>` +
         `<div class="bt-scene" style="background-image:linear-gradient(rgb(20 14 12 / .15), rgb(20 14 12 / .35)), url('${L1.game('v05/stages/' + b.stage + '.webp')}')">` +
         `<div class="bt-incident" hidden role="status"><img class="ds-art" src="${K.art('ui/emblem-red_tape.webp')}" alt="" style="width:32px;height:32px"><span><b data-inc-t></b><span data-inc-m></span></span></div>` +
         `<div class="bt-side crew${crew.length > 2 ? ' many' : ''}">${crew.map(unit).join('')}</div><div class="bt-side party${party.length > 2 ? ' many' : ''}">${party.map(unit).join('')}</div>` +
         `<p class="bt-log" role="log" aria-live="polite" data-log>${L1.esc(b.events[0].t)}</p>` +
         `<div class="bt-result" hidden><h2></h2><p data-what></p><p class="why" data-why></p><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="${NEXT[state][1]}">${NEXT[state][0]}</button></div></div>` +
         `<div class="bt-teams"><span class="c">Your crew <span class="n" data-tc>${K.fmt(sum(crew, hp0))} / ${K.fmt(max(crew))} HP</span><i><b data-tcb style="width:${100 * sum(crew, hp0) / max(crew)}%"></b></i></span><span class="p">${L1.esc(pName)} <span class="n" data-tp>${K.fmt(sum(party, hp0))} / ${K.fmt(max(party))} HP</span><i><b data-tpb style="width:${100 * sum(party, hp0) / max(party)}%"></b></i></span></div>` +
-        `<div class="k-dock"><div class="bt-dock">${b.intro ? '<span class="k-why" style="align-self:center;color:var(--text-on-dark)">1× · Speed opens after this fight</span>' : ''}<button type="button" class="ds-chip ds-press" ${b.intro ? 'hidden' : ''} data-open="bt-speed" aria-label="Speed ${speed} times. Change"><small>Speed</small><b data-spd>${speed}×</b></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="skip">Skip to the result</button></div></div></section></div></div>` +
+        `<div class="k-dock"><div class="bt-dock">${b.intro ? '<span class="k-why" style="align-self:center">1× · Speed opens after this fight</span>' : ''}<button type="button" class="ds-chip ds-press" ${b.intro ? 'hidden' : ''} data-open="bt-speed" aria-label="Speed ${speed} times. Change"><small>Speed</small><b data-spd>${speed}×</b></button><button type="button" class="ds-btn ds-btn--outline ds-press" data-act="skip">Skip to the result</button></div></div></section></div></div>` +
         `<div class="ds-popover bt-speed" id="bt-speed" role="menu" aria-label="Speed" hidden><p class="k-why" style="padding:6px 8px">Faster never changes the result.</p><div class="bt-seg">${[1, 2, 4].map(x => `<button type="button" class="ds-press" aria-pressed="${x === speed}" data-act="speed" data-speed="${x}">${x}×</button>`).join('')}</div></div>`;
     },
     after(state, screen, K) {
