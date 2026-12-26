@@ -20,6 +20,7 @@ import { BoardPicker, boardName, layoutName } from './BoardPicker';
 import { EndlessBuilder } from './EndlessBuilder';
 import { EndlessCrew, LOCK_RULE } from './EndlessCrew';
 import './endless.css';
+import { useMusicRoute } from '../music';
 
 type Place = 'home' | 'crew' | 'boards';
 export const ENDLESS_INTRO = 'Head Office has given you a dungeon of your own. Build it how you like. It pays every time it holds.';
@@ -37,6 +38,7 @@ export function EndlessScreen({ company, act, onClose }: { company: CompanyState
   const [place, setPlace] = useState<Place>('home');
   const [overtime, setOvertime] = useState(false);
   const [editing, setEditing] = useState(false);
+  useMusicRoute('endless.builder'); // E7 (doc 77 §6): the hub and builder; a run's own claim outranks it
   const now = Date.now();
   const e = company.endless;
   // Notices that ended while away: back to the bench as the screen opens.
