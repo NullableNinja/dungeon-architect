@@ -12,6 +12,7 @@ import { EVENT_TEXT } from '../../../engine/liveEvents/names';
 import { FootBar, KitButton, LockChip, PaperTabs, RoomHead, Section } from '../../kit';
 import { paidLabel, rewardLabel, shortDate, stars } from './text';
 import { playSeasonFinaleCue } from './cue';
+import { useMusicRoute } from '../../music';
 import './season.css';
 
 export interface SeasonProps {
@@ -40,6 +41,7 @@ export function SeasonStrip({ company, localDay, onOpen }: { company: CompanySta
 
 export function SeasonScreen(p: SeasonProps) {
   const [tab, setTab] = useState<Tab>('pass');
+  useMusicRoute('events'); // E7: the season room plays the events music
   const [note, setNote] = useState<string | null>(null);
   const s = getSeason(p.company);
   const season = seasonOfDay(p.localDay);

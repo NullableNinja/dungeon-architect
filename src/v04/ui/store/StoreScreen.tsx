@@ -14,6 +14,7 @@ import { featureOn } from '../../engine/features';
 import { Frame, KitButton, Panel, Section, TitleBar } from '../kit';
 import { UiIcon } from '../art';
 import './store.css';
+import { useMusicRoute } from '../music';
 
 export interface StoreScreenProps {
   company: CompanyState;
@@ -29,6 +30,7 @@ export const COMING_WITH_APP = 'Coming with the app';
 export const APP_NOTE = 'Not in the web game yet. The phone app brings these; prices are shown so nothing is a surprise.';
 
 export function StoreScreen({ company, onBack, onOpenRoom, embedded }: StoreScreenProps) {
+  useMusicRoute('store'); // E7 (doc 77 §6): the quiet menu music while the Store is up
   const gems = Math.max(0, Math.floor(company.gems ?? 0));
   const today = GEM_ITEMS.filter(i => i.state === 'open'), later = GEM_ITEMS.filter(i => i.state !== 'open');
   return <Frame className="st-store">

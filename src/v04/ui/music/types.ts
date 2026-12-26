@@ -14,6 +14,7 @@ export const STINGER_IDS = [
   // v1.0 (doc 78 E7, doc 76 ST-01…07): the new features' moments
   'ready', 'soft_wall', 'warning', 'boss_down', 'floor_held', 'bank', 'jackpot', 'bullseye',
   'page_complete', 'secret', 'records_complete', 'season_finale', 'beat', 'walkthrough_done',
+  'milestone', // E3: an event track step claimed
 ] as const;
 export type StingerId = typeof STINGER_IDS[number];
 
