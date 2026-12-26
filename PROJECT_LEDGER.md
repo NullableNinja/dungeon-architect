@@ -9784,10 +9784,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - board-bites hpAtFinal 0.671 (≤ 0.68, here).
 - Evidence: tests/h1-d1-onramp failed first; tsc 0; full vitest 3545 passed. [Work log](worklogs/claude/20261226-claude-h1-012.md).
 
-<!-- change: 20261226-claude-v1-i1-021 -->
-### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
-- Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
 <!-- change: 20261226-claude-s6-023 -->
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). whatNext's boss-room override runs only when no loss is waiting, and a Risky pick never hides an `advice:*` first row. Defensive until H1 reaches the base. Evidence: help-hub 37 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-023.md).
@@ -9803,10 +9799,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-019 — demo refresh: E3 drops the floating launcher, H1 strengthNote, S6 adopts the H1-first ruling, v1-ui, S2, S5
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ bf10b201, e3 @ 05f6e499, h1 @ 56bdd571, s2, s5 and s6 @ 97e3d818. whatNext takes S6's own `adviceLeads` guard. Skipped: none.
 - Evidence: tsc 0; vitest 3549 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-019.md).
-<!-- change: 20261226-claude-v1-i2-039 -->
-### 20261226-claude-v1-i2-039 — I2 wiring: merge claude/v1-build d9bb42e (single base)
-- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
-- Merged `claude/v1-build` `d9bb42e` (fast-forwarded by the lead to claude/v1-demo, containing every branch). Only the ledger conflicted; the merged tree is identical to v1-build's (`git diff --quiet HEAD origin/claude/v1-build`). Gates: tsc 0; vitest 264 files / 3543 passed / 189 skipped / 0 failed. LONG_GUARDS: 68 passed, 1 FAILED, from the base itself: tests/v10-balance.test.ts "every envelope opened (greedy directives): the continuous and idle guards still hold", `expect(cont.ratio).toBeLessThanOrEqual(1.2)` received 1.3 (deterministic; reproduced alone). Reported to the lead and Q2; not reverted, since the tree equals the single base. [Work log](worklogs/claude/20261226-claude-v1-i2-039.md).
 <!-- change: 20261226-claude-v1-s5-026 -->
 ### 20261226-claude-v1-s5-026 — S5: E8 rankGoalLine on the rank card; E1b soft-wall lines on attributes and branches
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
@@ -9882,11 +9874,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The sale ceremony and notice carry newMarketLine (econV2 on only).
 - The HQ hub shows "The Postal and Kitchen divisions are now Endless boards." with E2's EndlessCard and a lazy EndlessOverlay. It is gated on featureOn('endless') and divisions being earned.
 - Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-027.md).
-<!-- change: 20261226-claude-v1-i1-022 -->
-### 20261226-claude-v1-i1-022 — I1: S2 statement reveal, S5 Remodel item 6 (Q1 Remodel list done), S6 advice-first guard; rooms told v1-build is the single base
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged S2 (57aa1664), S5 (0515c344) and S6 (847d5912). S6's lossWaiting and DEMO-1's oddsFixLeads guards merged cleanly.
-- Gates on d0fa344c: tsc 0; vitest 3,546 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build, reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-022.md).
 <!-- change: 20261226-claude-h1-015 -->
 ### 20261226-claude-h1-015 — h1-boss-cover's Q1-014 test holds under the ship config
 - Date: 2026-12-26 UTC. Actor: Claude (H1). Under economy v2 prices the 3h save offers no Train row, so the test now checks "staff first; Train after it if listed".
@@ -9974,3 +9961,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0;
   - vitest 3,543 passed;
   - phone e2e 163 passed, with 4 Bestiary/Dungeons failures that also fail on bare d9bb42ef. [Work log](worklogs/claude/20261226-claude-v1-s3-020.md).
+
+<!-- change: 20261226-claude-demo1-024 -->
+### 20261226-claude-demo1-024 — demo refresh: E8's rank goal line, v1-ui round 22, v1-features, S3
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-e8 @ b224ccac (7a850d16), v1-ui @ d11f8a19 (round 22; the s2-018 block already matched v1-ui's), v1-features and s3. Skipped: none.
+- Evidence: tsc 0; vitest 3685 passed, 0 failed; preview build OK; smoke clean; HQ reads "Rank 8: a long climb. Clear Dungeon 13 first". [Work log](worklogs/claude/20261226-claude-demo1-024.md).
