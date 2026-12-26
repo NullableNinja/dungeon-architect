@@ -73,8 +73,18 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Welcome Packet** | The one-time starter pack | starter bundle, deal |
 | **Item Audit** | The Forge section that audits one item (one name) | internal audit, audit request |
 | **Mastery** | An item's level of Item Audit progress (kept through merges) | expertise, proficiency |
+| **Stockroom** | Where spare gear is kept (200-item cap) | inventory (on controls), storage, bag |
+| **Equip best** | The one-tap auto-equip | auto-equip, optimise (for equipping) |
 | **Directive** | A Board order that applies for the next N raids (in the Memo from the Board) | order, mandate |
-| ~~Intel · Travel Voucher · Board approval · Division · Overtime (project)~~ | Retired by the merge map (§2b): they fold into the Endless Dungeon and PvP. Don't design new screens with them; a returning player sees them only in Lane 5's "Where did it go?" sheet | — |
+| ~~Intel · Travel Voucher · Board approval · Division · Special Projects~~ | Retired by the merge map (§2b): they fold into the Endless Dungeon and PvP. Don't design new screens with them; a returning player sees them only in Lane 5's "Where did it go?" sheet | — |
+| **Endless Dungeon** | Your own showcase dungeon (opens at the D3 clear); every upgrade pays into it | showcase, sandbox |
+| **Overtime** · **Clock in / Clock out** | The farm run inside the Endless Dungeon, and its verbs | shift, run, project |
+| **Field Trip** | A PvP raid on another company's dungeon | attack, battle, match |
+| **Notice** | The 8 h before a monster posted in the Endless Dungeon can move out | cooldown, lock |
+| **Tier** | Your deepest cleared dungeon (sets the Endless Dungeon's scale) | band, bracket (on controls) |
+| **Season** | One live-events season, 6–8 weeks | battle pass |
+| **Payroll Track** · **Executive Track** | The season's free and paid tracks ("Staff Track" proposed; "staff" is banned on controls) | premium pass, free pass, staff track |
+| **Merit** | Season progress points | XP, season points |
 | **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
 | **Gear** | Equippable items | loot (loot = what a raid drops, before it's gear), items |
 | **Upgrade** | Raise a level by paying (gear at the Forge, attributes at HQ) | train, improve, level up (as a button) |
@@ -118,7 +128,7 @@ redesign keeps every other ethics rule and the fairness rule **gems never buy Pv
 next to the earned way to get the same thing where one exists; no paid retry, no countdown in red. The store lives in the **Treasury** (C5 already pairs it with gems); the HUD keeps no "+" and the wallet's Gems row
 links to the Treasury. The gem shop, the ad-free offer and rewarded-ad prompts are prototyped by the monetization
 planner in `shop/` (doc 73; no pop-up offers, no countdowns, real money always shown, two taps to buy); lane 3's
-Treasury hosts its entry and links to `../../shop/index.html`; no other room builds a store.
+Treasury hosts its entry and links to `../../shop/index.html`; no other room builds a store. **Sponsored memos** (opt-in rewarded ads) appear only where the monetization planner placed them: the away sheet (secondary under Collect, "Sponsored memo · double it", gold and souls, 3 a day), the live-event roll screen (+1 roll, 3 a day), the wallet's Gems row (+5 gems, once a day) and Forge/Careers timers (30 min off, once a day), each with "Optional · N of M left today"; closing early keeps the base; ad-free players get the bonus with no ad. Never on a loss screen, the raid board, PvP or launch.
 
 ## 3. Numbers
 
@@ -348,6 +358,8 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2: Endless Dungeon, Overtime (Clock in/out, now inside Endless), Field Trip, Notice, Tier; Season, Payroll/Executive Track, Merit. Sponsored memo placements (shop). | All lanes, endless, events, shop |
+| 2026-12-26 | §2: Stockroom, Equip best (lane 3). Kit: hidden toasts take no taps; state switch drops open overlays. | All lanes |
 | 2026-12-26 | §2: Item Audit, Directive, Mastery; Intel, Travel Voucher, Board approval, Division and Overtime retired (merge map). Kit §23 shell variants k-titled / k-nobar. | All lanes |
 | 2026-12-26 | §2: Bestiary, Dossier, Page; Do Not Disturb sign, Sponsored memo, Expense Account, Welcome Packet. §2b/§5: the store lives in the Treasury, no "+" on HUD stubs. | All lanes, shop, bestiary |
 | 2026-12-26 | §2: Acting supervisor, Paying post (from lane 2). | All lanes, intro |

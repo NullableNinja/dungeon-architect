@@ -5452,6 +5452,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-orch-010 — Redesign v2: glossary rulings (Item Audit, Directive, Mastery; merge-map retirements), kit shell variants, superseded rooms
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Docs/kit only. [Work log](worklogs/claude/20261226-claude-redesign-orch-010.md).
 
+<!-- change: 20261226-claude-redesign-orch-011 -->
+### 20261226-claude-redesign-orch-011 — Redesign v2 review round 1: 19 prototypes, 0 check fails; kit fixes; fix lists sent
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit: hidden toast takes no taps, state switch drops overlays; glossary Stockroom, Equip best; review.cjs word rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-011.md).
+
+<!-- change: 20261226-claude-redesign-orch-012 -->
+### 20261226-claude-redesign-orch-012 — Redesign v2 glossary: Endless and Season words; Sponsored memo placements
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b. [Work log](worklogs/claude/20261226-claude-redesign-orch-012.md).
+
 <!-- change: 20261226-claude-redesign-l2-001 -->
 ### 20261226-claude-redesign-l2-001 — Redesign v2 Lane 2: the crew rooms audit (before)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change; version unchanged.
@@ -5482,3 +5490,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l2-006 — Redesign v2 Lane 2: the decided staffing hand-off (#d=n) and honest tap counts
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
 - `lane2/staffing/#d=<n>` opens the Posts sheet over the Dungeons board with that dungeon highlighted and a "‹ Dungeon n" back (ROOMS.md hand-off). Free dock steps act in one tap; ✓ tiles open the file on Merge; the file posts an idle monster in one tap; taps recounted from Home. review.cjs: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-006.md).
+
+<!-- change: 20261226-claude-redesign-l2-007 -->
+### 20261226-claude-redesign-l2-007 — Redesign v2 Lane 2: merge review round 1 (clean)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Merges `claude/redesign-v2` f53e656; both ledger histories kept. review.cjs with the round 1 rules: lane 2's 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-007.md).
