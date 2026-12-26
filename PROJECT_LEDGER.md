@@ -9640,3 +9640,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `previewKit()` adds 6 Raffle Tickets so the Shredder can be played in the preview (preview build only). The lazy entry was already done in e3c-017.
 - `npx tsc --noEmit`: 0. `tests/v1-season-ui.test.tsx`: 16 passed.
 - [Work log](worklogs/claude/20261226-claude-e3c-018.md).
+
+<!-- change: 20261226-claude-v1-e1-019 -->
+### 20261226-claude-v1-e1-019 — E1b: late hero step ×1.56 so the smoke stays under 90% with E8's away floor
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
+- E1b + E8 b05570ea, 8 seeds: roaming 8–12 h 86.1% (was 90.7%), dedicated 84.4%, wall 52.0%, seller 60.9%, starved ≤ 35.2 min.
+- Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-019.md).
