@@ -5457,3 +5457,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-endless-007 — Endless prototype: no "bones" on the Overtime paid screen
 - Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Prototype copy only.
 - From the orchestrator's review: bones fold into gold, so the 20h-paid comparison now reads "Today's Overtime paid no gold for this run: 242 souls and 1 crate." [Work log](worklogs/claude/20261226-claude-endless-007.md).
+
+<!-- change: 20261226-claude-endless-008 -->
+### 20261226-claude-endless-008 — Endless prototype re-skinned to Tommy's mock-ups (Redesign v2 kit §25)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Prototype only. The kit, reference and LANGUAGE come from `origin/claude/redesign-v2` 2d79bd7.
+- Builder crew now uses portrait cards and a footer bar; boards have gold-framed tiles; Overtime results use the riveted detail panel with one "Clock in"; PvP uses tabs and outlined tools.
+- PvP leagues were renamed to glossary-safe names (Cubicle … Penthouse; "Dungeon of the Month").
+- `kit/tools/review.cjs`: every endless room reports fails 0, banned 0, errors 0. [Work log](worklogs/claude/20261226-claude-endless-008.md).

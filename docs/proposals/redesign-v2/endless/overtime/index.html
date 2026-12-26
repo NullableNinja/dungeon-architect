@@ -63,12 +63,13 @@ window.ROOM = {
     if (state.endsWith('paid')) {
       if (!r.done) { while (!r.done) { const f = r.floors[r.i]; if (f.won) { payFloor(r, f); r.i++; if (r.i >= r.floors.length) r.done = true; } else { r.done = true; r.lost = true; } } }
       const last = r.floors[r.floors.length - 1]; const held = r.floors.filter((f) => f.won).length;
-      return `<section class="k-ceremony eo-ceremony"><div class="k-ceremony-body">${K.icon('ui/chest-supply_closed.webp', '')}<span class="ds-cap-label">Overtime paid</span><h2>${K.delta(r.bank.gold, 'gold')}</h2>` +
-        `<p class="k-why">Held ${held} floors. Floor ${last.floor}'s party beat your ${last.gate} room at ${last.stamina}% stamina.</p>` +
-        `<p class="k-why">${K.amt('souls', r.bank.souls, { label: 'souls' })} &nbsp; ${r.bank.crates} crates</p>` +
-        (s.save === '20h' ? `<p class="k-why">Today's Overtime paid no gold for this run: 242 souls and 1 crate.</p>` : '') + `</div>` +
-        `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="collect">Collect<span class="k-btn-sub">2 of 3 tickets left · next in 8h</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="../builder/index.html#${base}">Build: strengthen the ${last.gate} room</button></div>` +
-        `<button type="button" class="ds-btn ds-btn--ghost k-skip ds-press" data-goto-room="../index.html#${base}">Skip</button></section>`;
+      const best = ED.BEST[s.save] || 0; const reached = Math.max(best, held);
+      const panel = K.detail({ img: 'ui/chest-supply_closed.webp', name: 'Overtime paid', meta: `<b>Held ${held} floors</b> · floor ${last.floor}'s party beat your ${last.gate} room at ${last.stamina}% stamina`,
+        stats: [['Gold', K.fmt(s.gold), K.fmt(s.gold + r.bank.gold)], ['Souls', K.fmt(s.souls), K.fmt(s.souls + r.bank.souls)], ['Crates to open', '0', String(r.bank.crates)], ['Best floor', String(best), String(reached)]],
+        affix: s.save === '20h' ? `Today's Overtime paid no gold for this run: 242 souls and 1 crate.` : `Draft pay on today's curve (doc 71 §2.3).`,
+        primary: `<button type="button" class="ds-btn ds-btn--outline ds-press" data-goto-room="../builder/index.html#${base}">Fix the ${last.gate} room</button>&nbsp;<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="again">Clock in<span class="k-btn-sub">2 of 3 tickets</span></button>` });
+      return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold + r.bank.gold, second: ['souls', s.souls + r.bank.souls] })}${K.titlebar('Endless', 'Overtime', { backHref: `../index.html#${base}` })}<div class="ds-body-host"><section class="k-room is-dark ed-titled">` +
+        `<div class="k-scene ed-scene eo-scene" style="background-image:url('${ED.floorArt(ED.homeBoard(s).kit)}')">${ED.plan(ED.homeBoard(s).shape, Math.min(s.frontier.size, ED.boardSize(Math.max(1, k))), { w: 300, tiles: ED.fitTiles(s.frontier.tiles, Math.min(s.frontier.size, ED.boardSize(Math.max(1, k)))), r: 9 })}</div>${panel}</section></div></div>`;
     }
     const f = r.floors[Math.min(r.i, r.floors.length - 1)];
     const party = f.party.map((h) => K.gameIcon(`v05/adventurers/${h.cls}_2.webp`, h.name)).join('');
@@ -90,11 +91,12 @@ window.ROOM = {
     out(el, K, state) { stop(); run.done = true; const base = state.split('-')[0]; run.lostTo = null; K.go(base + '-paid'); },
     speed(el, K, state) { speed = speed === 4 ? 1 : speed * 2; if (timer) { stop(); timer = setInterval(() => tick(K), 700 / speed); } K.go(state); },
     ff(el, K, state) { const best = ED.BEST[run.s.save] || 0; const to = best - 5; if (to <= 0) return; if (!timer) startRun(K, state.split('-')[0]); while (run.i < to - 1 && run.floors[run.i].won) { payFloor(run, run.floors[run.i]); run.i++; } run.at = 0; run.path = []; K.go(state); K.toast(`Fast-forwarded to floor ${to} · ${K.fmt(run.bank.gold)} gold banked`); },
+    again(el, K, state) { stop(); run = null; K.go(state.split('-')[0]); K.toast('Clocked in · 2 of 3 tickets left'); },
     collect(el, K, state) { K.toast(`Collected ${K.fmt(run.bank.gold)} gold · ${run.bank.crates} crates to open`); setTimeout(() => { location.href = `../index.html#${state.split('-')[0]}`; }, 900); },
   },
   notes: {
     confusing: ['Today\'s Overtime fights the boss rooms only (rooms: false, parties arrive at 50% HP), so a custom board would not matter.', 'It pays souls and bones, no gold: the real 20 h run banked 242 souls, 1,914 bones, 1 crate, 0 gold.', 'At 40 h it cannot be played: the real 40 h run lost floor 1 (a level-93 party).', 'Overtime and Hostile Takeover are two modes with two ticket kinds for one idea.'],
-    changed: ['Floors walk your board, so traps and rooms count; stamina carries over (Overtime\'s rule).', 'Pay: 10% of a tier raid pot a floor, +4% a floor, plus bones folded into gold (merge map); a crate every 5 floors; the raider every 10th, the Nemesis every 25th (doc 71 §2.3, draft numbers on the doc 70 curve).', 'The raider walks one lap with 3× today\'s HP × the floor\'s multiplier (Lane 5\'s audit: today he dies in lap 1 at 20 h), so 100% is a goal, not a given.', 'One primary that changes with the run: Clock in → Clock out with the bank on it (C1, C3). Fast-forward to best − 5 (C14).', 'The paid screen answers what, why, next (C10): the takings, the room that broke, and a link to strengthen that room.'],
+    changed: ['Floors walk your board, so traps and rooms count; stamina carries over (Overtime\'s rule).', 'Pay: 10% of a tier raid pot a floor, +4% a floor, plus bones folded into gold (merge map); a crate every 5 floors; the raider every 10th, the Nemesis every 25th (doc 71 §2.3, draft numbers on the doc 70 curve).', 'The raider walks one lap with 3× today\'s HP × the floor\'s multiplier (Lane 5\'s audit: today he dies in lap 1 at 20 h), so 100% is a goal, not a given.', 'One primary that changes with the run: Clock in → Clock out with the bank on it (C1, C3). Fast-forward to best − 5 (C14).', 'The paid screen is the kit\'s riveted detail panel (Tommy\'s mock-ups): what happened, the wallet before → after, why (the room that broke), and next: one deep-red Clock in, with an outlined tool to fix that room (C10).'],
     taps: [['Start a run', 5, 2], ['Clock out', 1, 1]],
     perf: { note: 'One SVG redraw per step; no images beyond the floor art and party icons.' },
     tommy: [
