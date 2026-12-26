@@ -5430,3 +5430,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l2-003 — Redesign v2 Lane 2: kit merged; Crew and Monster file prototypes
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
 - Merged `claude/redesign-v2` (kit + LANGUAGE.md v1); ledger conflict kept both histories. New `lane2/crew/` and `lane2/monster-file/` from the kit template with real save numbers, plus `lane2/shared/` model/UI/CSS. Proposals for Tommy marked P-L2-1 (fill frontier + 6 per cleared dungeon) and P-L2-2 (recommend only merges that empty no post). Kit live checks pass except the Crew grid's word count (soft). [Work log](worklogs/claude/20261226-claude-redesign-l2-003.md).
+
+<!-- change: 20261226-claude-redesign-l2-004 -->
+### 20261226-claude-redesign-l2-004 — Redesign v2 Lane 2: Tavern, Staffing and Temp Agency prototypes; performance before → after
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- All five Lane 2 rooms now exist under `docs/proposals/redesign-v2/lane2/` (crew, monster-file, tavern, staffing, temp-agency) with real save numbers, before/after, annotations and connected flows. Kit live checks pass on every state (words-in-view soft checks noted). [PERF.md](docs/proposals/redesign-v2/lane2/PERF.md): Crew at 306 crew 554 nodes / 0 ms long task at CPU ×4 (live 1,304 / 298 ms); drag board 186 nodes (live 1,132). Proposals for Tommy: P-L2-1, P-L2-2, P-L2-3. [Work log](worklogs/claude/20261226-claude-redesign-l2-004.md).

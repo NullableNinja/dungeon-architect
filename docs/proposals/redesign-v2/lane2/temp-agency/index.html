@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Temp Agency and acting supervisors · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane2.css">
+<style>
+  .ta-card { margin-top: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .ta-card h3 { margin: 0 0 4px; font: 800 var(--t-title)/1.2 var(--f-body); }
+  .ta-sup { display: grid; grid-template-columns: 72px 1fr; gap: var(--s3); align-items: center; }
+  .ta-sup img { width: 72px; height: 72px; }
+</style>
+</head>
+<body>
+<script src="../shared/lane2-data.js"></script>
+<script src="../shared/lane2-model.js"></script>
+<script src="../shared/lane2-ui.js"></script>
+<script>
+(function () {
+  const M = L2M, U = L2U;
+  // open = state-temps before its temps arrived (the same company: 3 crew on 11 posts in D1); hired = state-temps as saved
+  const SAVE = { locked: 'fresh', open: 'state-temps', hired: 'state-temps', acting: 'fresh' };
+  // The acting supervisor: D1's interim (FIRST_SESSION.interimPct 25%, Basement supervisor "Mosswick Dampwell"), seen live on a
+  // copy of fresh with the interim seated after the first win (AUDIT A4/A5; no golden save carries one).
+  const ACTING = { name: 'Mosswick Dampwell', pct: 25, won: 1, need: 5, bank: 8 };
+  let ui = { st: null, sent: false, called: null };
+  const rerender = (K, st) => { document.querySelectorAll('[data-screen] .is-open').forEach(el => K.close(el)); K.go(st); };
+
+  function postsView(K, s, d, withTemps) {
+    let tempsLeft = withTemps;
+    return d.posts.map(p => {
+      const real = p.who.map(u => s._by.get(u));
+      const free = p.cap - real.length; const t = Math.min(free, tempsLeft); tempsLeft -= t;
+      return `<div class="l2-post${p.kind === 'boss' ? ' is-boss' : ''}"><h3><span>${K.esc(p.name)}</span><span>${real.length + t}/${p.cap}</span></h3><div class="l2-chips">` +
+        real.map(m => `<span class="l2-chip"><img class="ds-art" src="${M.monsterArt(s, m)}" alt=""><span>${K.esc(m.name)}<small>${K.fmt(m.power)} power</small></span></span>`).join('') +
+        Array.from({ length: t }, () => `<span class="l2-chip is-temp"><img class="ds-art" src="../shared/monsters/goblin_grunt_a_02.webp" alt="" style="filter:grayscale(1) opacity(.6)"><span>Temp<small>70% strength</small></span></span>`).join('') +
+        Array.from({ length: free - t }, () => `<span class="l2-chip is-empty">Empty post</span>`).join('') + '</div></div>';
+    }).join('');
+  }
+
+  window.ROOM = {
+    lane: 2, id: 'temp-agency', title: 'Temp Agency', type: 'list',
+    summary: 'Cover staff, shown where they cover: temps as dashed cut-outs in the posts they fill, with their total cost per raid and when they go home; the acting supervisor as a card with a bar to "permanent". The Temp Agency is one screen for both doors (Main Street and the Staff sheet).',
+    why: 'Temps fill empty posts at 70% strength for a salary from every raid. They go home when a real monster takes the post.',
+    states: [['locked', 'Locked (fresh)'], ['open', 'Open · 8 empty posts'], ['hired', '8 temps on duty'], ['acting', 'Acting supervisor']],
+    render(st, _d, K) {
+      if (ui.st !== st) ui = { st, sent: false, called: null };
+      const s = M.save(SAVE[st]); const d = s.dungeons[0];
+      const head = (sub) => `<div class="ds-app">${K.hud({ rank: s.rank, ring: .2, gold: s.gold, second: ['souls', s.souls] })}` + K.titlebar('Staff', st === 'acting' ? 'Supervisor' : 'Temp Agency', { backHref: st === 'acting' ? '../../lane1/dungeons/index.html#fresh' : U.room('staffing', '3h') }) +
+        `<div class="ds-body-host l2-under-title"><section class="k-room is-paper"><div class="k-scroll" style="padding-top:8px">${sub}`;
+      const foot = (dock) => `</div><div class="k-dock">${dock}</div></section></div>${K.bar('town', { defend: { compact: true, sub: 'Fair' } })}</div>`;
+      if (st === 'locked') {
+        return head(`<div class="ds-empty">${K.icon('ui/ui-lock.webp', '')}<p class="ds-title">Opens after Dungeon 3</p><p class="k-why">Clear Dungeon 3 (repel 8 parties there) and temps can cover empty posts.</p></div>` +
+          `<div class="ta-card"><h3>What a temp is</h3><p class="k-why">70% as strong as a hire. No levels, no gear. Paid from every raid's takings.</p></div>`) +
+          foot(K.next({ title: 'Hire at the Tavern meanwhile', meta: '2 free hires left · fills an empty post for good', go: 'Hire', img: 'ui/ui-tavern.webp', attrs: `data-goto-room="${U.room('tavern', 'fresh', 'from=town')}"` }));
+      }
+      if (st === 'acting') {
+        const left = ACTING.need - ACTING.won;
+        return head(`<div class="ta-card ta-sup">${K.icon('ui/bust-supervisor-basement.webp', '')}<div><h3>${ACTING.name} <span class="l2-cover">acting</span></h3><p class="k-why">Runs D1 while you're away at ${ACTING.pct}% of a supervisor's pay.</p></div></div>` +
+          `<div class="ta-card"><h3>Permanent in ${left} raids</h3><div class="l2-bar" style="height:12px" aria-label="${ACTING.won} of ${ACTING.need} raids"><i style="width:${ACTING.won / ACTING.need * 100}%"></i></div><p class="k-why" style="margin-top:6px">${K.frac(ACTING.won, ACTING.need)} parties repelled in D1. At ${ACTING.need} of ${ACTING.need} the job is permanent, free: full pay plus gems.</p></div>` +
+          `<dl class="l2-kv"><dt>Pay now</dt><dd>${ACTING.pct}% of gold and souls</dd><dt>Banks takings for</dt><dd>${ACTING.bank}h</dd><dt>Gems and gear</dt><dd>after permanent</dd></dl>`) +
+          foot(`<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">Collect<small class="ds-reason">Starts earning on your next raid</small></button>`);
+      }
+      const temps = st === 'hired' && !ui.sent ? d.temps : ui.called || 0;
+      const empty = d.desks - d.staffed - temps;
+      const bossEmpty = d.posts.filter(p => p.kind === 'boss').reduce((t, p) => t + p.cap - p.who.length, 0);
+      const cost = temps * d.tempSalary;
+      const summary = temps ? `<div class="k-notice"><p>${temps} temps on duty · ${K.fmt(cost)} gold from every raid</p><span class="k-more">${d.tempSalary} each</span></div>` : '';
+      const body = `${summary}<div class="ta-card"><h3>D${d.n} · ${K.esc(d.name)}: ${K.frac(d.staffed, d.desks)} posts filled by crew</h3><p class="k-why">A temp fights at 70%, never levels or wears gear, and goes home when a real monster takes the post.</p></div>` +
+        `<div class="k-section"><h2>Posts</h2><small>dashed = temp</small></div><div class="l2-board">${postsView(K, s, d, temps)}</div>`;
+      let dock;
+      if (temps) dock = `<div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="send">Send temps home</button><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${U.room('tavern', 'fresh')}"><span>Hire to replace</span><span class="k-btn-sub">2 free · no salary</span></button></div>`;
+      else dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="call" data-n="${bossEmpty}"><span>Temps for boss rooms · ${bossEmpty}</span><span class="k-btn-sub">${K.fmt(bossEmpty * d.tempSalary)} gold from every raid · ${d.tempSalary} each</span></button>` +
+        `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="call" data-n="${empty}">Fill all ${empty} empty posts · ${K.fmt(empty * d.tempSalary)} gold a raid</button>`;
+      return head(body) + foot(dock);
+    },
+    act: {
+      call(el, K, st) { ui.called = +el.dataset.n; ui.sent = false; rerender(K, st); setTimeout(() => { K.toast(`${ui.called} temps on duty`); L2U.delta(document.querySelector('[data-screen]'), `+${ui.called} temps`); }, 40); },
+      send(el, K, st) { ui.sent = true; ui.called = null; rerender(K, st); setTimeout(() => K.toast('Temps sent home · no more salary'), 40); },
+    },
+    before: { locked: '../before/b-home-fresh.webp', open: '../before/b-office-temps.webp', hired: '../before/b-tempagency.webp', acting: '../before/b-interim.webp' },
+    notes: {
+      confusing: [
+        '"Temp" (desk cover, 70%) and "Interim Supervisor" (25% idle pay) were both "temporary staff", in two different tabs of the Office sheet (AUDIT A1).',
+        'The salary was a bare "8" with a gold icon; no total for 8 temps, no comparison with hiring (A2).',
+        'The Office showed "Temp Agency · 8 temps on duty" beside "Staffing plan · 8 open desks", and the board called the temp-filled boss rooms "unstaffed" (S4).',
+        'The Temp Agency was a Main Street building and an Office chip that didn\'t say they were the same (A3).',
+        'The interim\'s "Collect 0 · 0" looked broken; "make it permanent" had no progress shown (A4, A5).',
+      ],
+      changed: [
+        'Temps are drawn in the posts they fill as dashed cut-outs (A11-8: a word as well as a style); the counts read "3 of 11 posts filled by crew" and temps are separate.',
+        'Cost is a total: "8 temps on duty · 64 gold from every raid · 8 each" (C3).',
+        'Primary: Temps for boss rooms (3 · 24 gold a raid), the one the old tip recommended; "Fill all 8" is secondary. With temps on duty the primary becomes Hire to replace (no salary).',
+        'Acting supervisor (proposed glossary word for "interim", which LANGUAGE bans): a card with a bar to permanent ("Permanent in 4 raids") and a disabled Collect that says why (C8).',
+        'Locked: says what opens it and what a temp is, and the Next card offers the Tavern meanwhile (C13).',
+      ],
+      taps: [['Call temps for boss rooms', 4, 3], ['See what temps cost', 3, 1], ['See when the supervisor is permanent', 3, 2]],
+      perf: { before: { dom: null, longTaskMs: null, imageKB: null }, after: { dom: 184, longTaskMs: 0, imageKB: 71 }, note: 'The live Temp Agency is a drawer of 3 lines over the Dungeons board (not measured separately). After: live check.' },
+      tommy: [],
+      links: [['Staffing', '../staffing/index.html#3h'], ['Tavern', '../tavern/index.html#fresh'], ['Lane 2 audit', '../AUDIT.md']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

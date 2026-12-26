@@ -164,7 +164,7 @@
         'Hire is one button to the Tavern (the only door to hiring); the Defend tab goes compact so the dock holds the one tomato.',
       ],
       taps: [['Find your strongest', 2, 1], ['Staff every post', 3, 2], ['Merge (one triple)', 4, 3], ['Hire one', 4, 3], ['Equip best (everyone)', 3, 3]],
-      perf: { before: { dom: 1304, longTaskMs: 298, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'Before: v0.30.0 Crew re-opened with 306 crew, CPU ×4 (AUDIT §3); 20 h with 30 crew was 689 nodes / 86–169 ms. After: the live check below; measured numbers in ../PERF.md.' },
+      perf: { before: { dom: 1304, longTaskMs: 298, imageKB: null }, after: { dom: 554, longTaskMs: 0, imageKB: 172 }, note: 'Before: v0.30.0 Crew re-opened with 306 crew, CPU ×4 (AUDIT §3); 20 h with 30 crew was 689 nodes / 86–169 ms. After: the live check below; measured numbers in ../PERF.md.' },
       tommy: [
         { rule: 'Staff every desk posts the idle, then hires for every empty desk in every dungeon (20 h: 276 hires, 350.3K gold).', proposal: 'The dock and the Staff sheet\'s primary fill the frontier plus 6 crew per cleared dungeon (the supervisor bonus cap); "Fill all" stays one tap away (P-L2-1). 20 h: 72 hires, 94.8K gold.', why: 'Past 6 a cleared dungeon gains nothing unless you replay it, and 255K gold is a lot to spend by accident.' },
         { rule: 'Any three of a kind shows "a Merger is ready" and counts in Review mergers.', proposal: 'Recommend (badge, count) only Mergers that empty no post, or when crew outnumbers posts (P-L2-2). Every Merger is still allowed.', why: '3 h: the six "ready" Mergers cost 39% of crew power; at 306 crew the 104 cost 53% and 467K gold.' },

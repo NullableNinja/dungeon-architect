@@ -127,7 +127,7 @@
         'Post: rows sorted by need, each saying what posting does ("+30K power to the crew that fights", "supervisor bonus +0% → +10%").',
       ],
       taps: [['Equip best (one monster)', 4, 3], ['Merge (from the file)', 4, 3], ['Post an idle monster', 3, 3], ['See its power', 2, 2]],
-      perf: { before: { dom: 826, longTaskMs: 195, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'Before: v0.30.0 file open on 20 h at CPU ×4 (1,440 nodes / 271 ms with 306 crew). After: live check; measured in ../PERF.md.' },
+      perf: { before: { dom: 826, longTaskMs: 195, imageKB: null }, after: { dom: 241, longTaskMs: 0, imageKB: 92 }, note: 'Before: v0.30.0 file open on 20 h at CPU ×4 (1,440 nodes / 271 ms with 306 crew). After: live check; measured in ../PERF.md.' },
       tommy: [{ rule: 'A three of a kind is flagged "a Merger is ready" whatever it costs.', proposal: 'The file recommends a merge (primary button, ✓ on the tab) only when it empties no post; otherwise it says "Hold" with the reason and keeps Merge as a secondary button (P-L2-2).', why: 'Cathy\'s merge on 3 h drops her three from 1,581 to 704 power and empties 2 posts.' }],
       links: [['Crew', '../crew/index.html#3h'], ['Tavern', '../tavern/index.html#3h'], ['Staffing', '../staffing/index.html#3h'], ['Lane 2 audit', '../AUDIT.md']],
     },
