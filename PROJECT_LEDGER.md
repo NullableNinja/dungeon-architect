@@ -6831,3 +6831,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-017 — I2 wiring: E6 staging 7: introDefersSupervisor
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `raid.ts` finishRaid: `if (d.firstSession && !introDefersSupervisor(c, n, clearsNow)) next = afterFirstSessionRaid(...)` (E6 WIRING 7: the Acting supervisor arrives at the D1 clear during the walkthrough). [Work log](worklogs/claude/20261226-claude-v1-i2-017.md).
+
+<!-- change: 20261226-claude-v1-i2-018 -->
+### 20261226-claude-v1-i2-018 — I2 wiring: rehearse the staged D1 raid with intro on
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `tests/v1-intro-wiring.test.ts` (3): with intro on, raid 1 is won on both herding choices for 12 seeds (`rehearseFirstRaid`); a staged raid starts at gatesDone 2; a staged loss pays exactly `INTRO_D1.lossGold` and steals nothing; with intro off the raid starts at gatesDone 0. Gates on the staging batch (i2-011…017): tsc 0; vitest 3148 passed / 180 skipped, 0 failed; LONG_GUARDS (v10-balance, pkgA-balance, v2-battle-replay, v08-first-session, hotfix-v031, v1-active-streak) 84 passed, so the replay is unchanged with the switch off. [Work log](worklogs/claude/20261226-claude-v1-i2-018.md).
