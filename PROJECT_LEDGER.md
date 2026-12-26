@@ -6167,3 +6167,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 18 CA-2, codex/competitor-art-2.
 - Delivered 16 four-pose Field Agent strips, 16 matching busts and four Chaperone overlays. Extended the manifest and validator. Claude owns runtime integration.
 - Competitor library validator passed 54 WebPs and 104 IDs. Content and system suites passed 119/119, art processor 4/4, typecheck and build passed. [Contact sheet](art-source/competitor-library/gallery/ca-2-agents.webp) · [Work log](worklogs/codex/20261226-codex-competitor-art-2-001.md).
+
+<!-- change: 20261226-codex-competitor-art-3-001 -->
+### 20261226-codex-competitor-art-3-001 — Brimstone and Ossuary site visit art
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 18 CA-3, codex/competitor-art-3.
+- Delivered four walk kits, two CEO strips and matching busts, and eight event vignettes. Runtime integration stays with Claude.
+- Validated 90 cumulative WebPs, 140 IDs and 25 ordered joins per biome. Required content/system 119/119, art processor 4/4, typecheck and build passed. [Contact sheet](art-source/competitor-library/gallery/ca-3-rivals.webp) · [Work log](worklogs/codex/20261226-codex-competitor-art-3-001.md).
