@@ -4,7 +4,7 @@
 //   - the one coach mark due now (a ring on the real control, marked by the room with `introTarget`, and one line);
 //   - the "Tour n of 12 · Skip tour" chip on every screen, and the Skip confirm sheet.
 // It draws nothing for any other company. It never blocks a tap: the coach mark is a ring and a line, not a modal.
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import {
@@ -13,6 +13,7 @@ import {
 import { bindIntro, introMark, introSelectors, introSkip } from './api';
 import './raidHooks'; // registers the walkthrough's rule with S2's raid chrome hook, once S2's hooks are merged
 import { useGuideTurn } from '../guide/queue';
+import { DisplayHeading, KitButton, Panel } from '../kit';
 import './intro.css';
 
 type Update = (fn: (c: CompanyState) => CompanyState) => void;
@@ -38,7 +39,7 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
   const step = beat === 'done' ? TOUR_STEPS : TOUR_STEP[beat];
   return createPortal(<div className="ix-layer" data-intro-beat={beat}>
     {!premise && <div className="ix-tourchip">
-      <span className="ix-tourchip-step">Tour {step} of {TOUR_STEPS}</span>
+      <span className="ix-tourchip-step" aria-label={`Tour ${step} of ${TOUR_STEPS}`}>{step}/{TOUR_STEPS}</span>
       <button type="button" className="ix-tourchip-skip" onClick={() => setSkipping(true)}>{SKIP_COPY.chip}</button>
     </div>}
     {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); onDefend(); }} onSkip={() => setSkipping(true)} />}
@@ -51,16 +52,14 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
 /** b0: a joke, a job, a button. */
 function PremiseCard({ onDefend, onSkip }: { onDefend: () => void; onSkip: () => void }) {
   const title = useId();
-  const go = useRef<HTMLButtonElement>(null);
-  useEffect(() => { go.current?.focus({ preventScroll: true }); }, []);
-  return <section className="ix-card ix-premise" role="dialog" aria-modal="true" aria-labelledby={title}>
-    <div className="ix-card-body">
+  return <section className="ix-card ix-premise k-frame" role="dialog" aria-modal="true" aria-labelledby={title}>
+    <Panel as="div" className="ix-card-body">
       <small className="ix-card-from">Head Office</small>
-      <h1 id={title} className="ix-card-title">{PREMISE.title}</h1>
+      <DisplayHeading level={1} size="title" id={title} className="ix-card-title">{PREMISE.title}</DisplayHeading>
       <p className="ix-card-line">{PREMISE.line}</p>
-    </div>
+    </Panel>
     <div className="ix-card-actions">
-      <button type="button" ref={go} className="ix-btn ix-btn--primary" data-intro="defend" onClick={onDefend}>{PREMISE.action}</button>
+      <KitButton variant="primary" wide autoFocus className="ix-go" data-intro="defend" onClick={onDefend}>{PREMISE.action}</KitButton>
       <button type="button" className="ix-btn ix-btn--ghost" onClick={onSkip}>{PREMISE.skip}</button>
     </div>
   </section>;
@@ -69,13 +68,13 @@ function PremiseCard({ onDefend, onSkip }: { onDefend: () => void; onSkip: () =>
 /** b9c: the Office of the Chairman memo (story only; Continue). */
 function StoryMemo({ onContinue }: { onContinue: () => void }) {
   const title = useId();
-  return <section className="ix-card ix-memo" role="dialog" aria-modal="true" aria-labelledby={title}>
-    <div className="ix-card-body">
+  return <section className="ix-card ix-memo k-frame" role="dialog" aria-modal="true" aria-labelledby={title}>
+    <Panel as="div" className="ix-card-body">
       <small className="ix-card-from" id={title}>Memo · {STORY_MEMO.from}</small>
       {STORY_MEMO.lines.map(l => <p key={l} className="ix-card-line">{l}</p>)}
-    </div>
+    </Panel>
     <div className="ix-card-actions">
-      <button type="button" className="ix-btn ix-btn--primary" autoFocus onClick={onContinue}>{STORY_MEMO.action}</button>
+      <KitButton variant="primary" wide className="ix-go" autoFocus onClick={onContinue}>{STORY_MEMO.action}</KitButton>
     </div>
   </section>;
 }
@@ -83,13 +82,13 @@ function StoryMemo({ onContinue }: { onContinue: () => void }) {
 function SkipSheet({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
   const line = useId();
   return <div className="ix-sheet-scrim" onClick={e => { if (e.target === e.currentTarget) onNo(); }}>
-    <section className="ix-sheet" role="alertdialog" aria-modal="true" aria-labelledby={line}>
+    <Panel className="ix-sheet" role="alertdialog" aria-modal="true" aria-labelledby={line}>
       <p id={line} className="ix-sheet-line">{SKIP_COPY.confirm}</p>
       <div className="ix-card-actions">
-        <button type="button" className="ix-btn ix-btn--primary" onClick={onYes}>{SKIP_COPY.yes}</button>
+        <KitButton variant="primary" wide className="ix-go" onClick={onYes}>{SKIP_COPY.yes}</KitButton>
         <button type="button" className="ix-btn ix-btn--ghost" autoFocus onClick={onNo}>{SKIP_COPY.no}</button>
       </div>
-    </section>
+    </Panel>
   </div>;
 }
 

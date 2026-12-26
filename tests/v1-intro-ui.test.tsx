@@ -48,7 +48,7 @@ describe('IntroLayer', () => {
     await draw();
     expect(document.querySelector('.ix-premise h1')?.textContent).toBe('Welcome to middle management');
     expect(document.querySelector('.ix-tourchip')).toBeNull(); // the card carries its own skip
-    const go = document.querySelector<HTMLButtonElement>('.ix-premise .ix-btn--primary')!;
+    const go = document.querySelector<HTMLButtonElement>('.ix-premise .ix-go')!;
     await reactAct(async () => { go.click(); });
     expect(onDefend).toHaveBeenCalledTimes(1);
     expect(company.intro?.marks).toContain(BEAT_CARDS.premise);
@@ -61,7 +61,7 @@ describe('IntroLayer', () => {
     await reactAct(async () => { vi.advanceTimersByTime(250); });
     expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
     expect(document.querySelectorAll('.ix-coach').length).toBe(1);
-    expect(document.querySelector('.ix-tourchip')?.textContent).toContain('Tour 2 of 12');
+    expect(document.querySelector('.ix-tourchip')?.textContent).toContain('2/12');
     const roll = document.querySelector<HTMLButtonElement>('[data-intro="roll"]')!;
     expect(roll.getAttribute('data-coached')).toBe('true');
     await reactAct(async () => { roll.click(); vi.advanceTimersByTime(100); });
@@ -74,7 +74,7 @@ describe('IntroLayer', () => {
     await draw();
     await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-tourchip-skip')!.click(); });
     expect(document.querySelector('.ix-sheet-line')?.textContent).toBe('Skip the tour? Everything it would show opens now.');
-    await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-sheet .ix-btn--primary')!.click(); });
+    await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-sheet .ix-go')!.click(); });
     expect(company.intro?.skipped).toBe(true);
     await draw();
     expect(document.querySelector('.ix-layer')).toBeNull();
