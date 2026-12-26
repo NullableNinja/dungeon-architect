@@ -6174,3 +6174,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - `tests/test_art_intake.py` OK (5); the Town pipeline tests OK (8); the processor tests OK (4);
   - processor on the repo: artLibrary.json byte-identical; bake check unchanged (594/0).
 - The ChatGPT queue rows are proposed to the lead, not added. [Work log](worklogs/claude/20261226-claude-v1-a1-003.md).
+
+<!-- change: 20261226-claude-v1-a1-004 -->
+### 20261226-claude-v1-a1-004 — A1: Town S1–S3 reviewed on a combined tree; validator gains the lit-glow rule
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- The S1, S2 and S3 PRs (#77–#79) were composed into one tree and validated and processed together: 101 files, 3.9 MB processed, all 13 departments with emblem and door.
+- Two validator changes:
+  - a fully repainted T batch counts as delivered;
+  - new rule: at least 3% of a repaint lit layer's changed pixels reach L* 75.
+- Verdict: changes needed.
+  - #77 (S1) still has the skyline-mid seam and the five legacy rows.
+  - The lit windows of HR, Memo and Temp Agency (#78) and of Careers, Branch Offices and Occupational Health (#79) are flat olive, with 0–1.7% glow against 4.6–26% for the rest.
+  - #78 and #79 are not stacked on S1, so their manifests conflict.
+- Evidence: `tests/test_town_art_pipeline.py` OK (9); repo Town validator PASS: 94. [Work log](worklogs/claude/20261226-claude-v1-a1-004.md).

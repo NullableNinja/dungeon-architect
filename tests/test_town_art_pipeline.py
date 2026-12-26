@@ -7,7 +7,7 @@
   full-size strips; the chimney smoke (animated parts only) gets its canvas and part box; a legacy-only id (the ridge)
   stays.
 - art-source/town-library/validate.py checks: the 512 px wrap test passes a seamless strip and fails a smeared or a
-  stepped join; transparent sky at the join is not a smear; the white-rim check fails a die-cut edge and passes a
+  stepped join; transparent sky at the join is not a smear; a lit layer must glow; the white-rim check fails a die-cut edge and passes a
   painted one; emblem and door boxes stay inside the canvas with the door on the ground; the repo library passes.
 
 Run from the repo root: python3 -I tests/test_town_art_pipeline.py
@@ -187,6 +187,16 @@ class TownValidatorChecksTest(unittest.TestCase):
         with self.assertRaises(AssertionError) as caught:
             self.v.check_white_rim(rimmed, rimmed.getchannel('A'), 'rimmed')
         self.assertIn('near-white run', str(caught.exception))
+
+    def test_lit_layer_must_glow(self):
+        base = facade(120, 160, 10)
+        glowing = facade(120, 160, 10, lit=True)  # the window turns warm amber (L* about 78)
+        self.v.check_lit_glow(base, glowing, 'glowing')
+        flat = base.copy()
+        ImageDraw.Draw(flat).rectangle((30, 70, 60, 110), fill=(120, 110, 60, 255))  # a dull ochre fill, no light
+        with self.assertRaises(AssertionError) as caught:
+            self.v.check_lit_glow(base, flat, 'flat')
+        self.assertIn('lit windows do not glow', str(caught.exception))
 
     def test_emblem_and_door_boxes(self):
         base = row('tavern-base', 'tavern', 'base', 680, 900, 'S1', edge=False,

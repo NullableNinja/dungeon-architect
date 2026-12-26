@@ -98,6 +98,10 @@ REPAINT_SCENERY = {
 REPAINT_TILEABLE = {"sky", "skyline-far", "skyline-mid", "skyline-near", "road", "fog", "bunting"}
 SEAM_HALF, SEAM_BAND, SEAM_WINDOW, SEAM_OUTER = 256, 32, 32, 160
 SEAM_MIN_DETAIL, SEAM_MAX_STEP = 0.5, 3.0
+# A repaint lit layer must glow (brief section 2: warm windows with silhouettes, the door ajar): of the pixels that
+# differ from the base, at least 3% reach L* 75. The S1-S3 lit layers that read as lit measure 4.6-26%; flat ochre
+# window fills measure 0-1.7%.
+GLOW_L, GLOW_MIN_SHARE = 75, 0.03
 
 
 def entry(batch, name, w, h, layer, part=None, frame=None):
@@ -244,6 +248,15 @@ def seam_bands(image, backdrop="#3A2F2C"):
         step = profile[join] / max(typical, 0.5) if counts[join] else 0.0
         bands.append((y, d[:, centre][m[:, centre]].mean() / texture, step))
     return bands
+
+
+def check_lit_glow(base, lit, file):
+    a, b = np.asarray(lit.convert("RGBA")).astype(np.int16), np.asarray(base.convert("RGBA")).astype(np.int16)
+    changed = (np.abs(a[..., :3] - b[..., :3]).sum(-1) > 24) & (a[..., 3] > 128)
+    assert changed.any(), (file, "lit layer is identical to base")
+    share = (lab_array(lit)[..., 0][changed] > GLOW_L).mean()
+    assert share >= GLOW_MIN_SHARE, (file, f"lit windows do not glow: {share:.1%} of the lit pixels reach L* {GLOW_L} "
+                                           f"(need {GLOW_MIN_SHARE:.0%}); paint warm light and silhouettes behind the glass")
 
 
 def check_seam(image, file):
@@ -405,6 +418,10 @@ def validate(batch):
     assert manifest["library"] == "town", "invalid library"
     entries = manifest["entries"]
     delivered = {row["batch"] for row in entries}
+    # A legacy batch whose every id has been repainted has no rows left, but it was delivered.
+    repainted_ids = {row["id"] for row in entries if row["batch"] in REPAINT_BATCHES}
+    delivered |= {key for key in LEGACY_BATCHES if "S1" in delivered
+                  and {row["id"] for row in expected(key)} <= repainted_ids}
     assert delivered and delivered == set(BATCHES[:len(delivered)]), "publish complete batches in T1–T3, S1–S3 order"
     assert manifest["schemaVersion"] == (2 if "S1" in delivered else 1), "invalid manifest schema version"
     assert batch is None or batch in delivered, f"{batch} has not been delivered"
@@ -436,6 +453,10 @@ def validate(batch):
         elif layer == "lit":
             assert alpha == footprints[asset][0], (name, "lit silhouette differs from base")
             assert pixels != footprints[asset][1], (name, "lit layer is identical to base")
+            if row["batch"] in REPAINT_BATCHES:
+                stem = lambda layer: LIBRARY / name / f"{name}-{layer}.png"
+                with Image.open(stem("base")) as base, Image.open(stem("lit")) as lit:
+                    check_lit_glow(base, lit, row["file"])
         elif layer == "animated":
             assert pixels not in previous[asset, part], (name, part, "duplicate frame")
             previous[asset, part].add(pixels)
