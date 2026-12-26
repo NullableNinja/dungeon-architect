@@ -6705,3 +6705,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - "Equip best · N" is the red primary when better spares wait. The grid scrolls above the docked panel (axe target-size).
 - The away sheet: a why line, one figure, one red Collect all and one secondary, with the explainer behind a "?".
 - Gates: tsc 0; vitest 2,643 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-005.md).
+
+<!-- change: 20261226-claude-v1-s4-006 -->
+### 20261226-claude-v1-s4-006 — S4: Gear tiles on K1's ItemTile, AuditView in gold once bones fold, E8's level cap in BlacksmithScreen
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1 and E8.
+- Gear tiles use K1's fixed ItemTile, with the lock as a child; gear.css 90 → 89.
+- AuditView (now S4's) checks and names the fee through the shared bonesFolded / bonesHeldUi / bonesWord.
+- BlacksmithScreen reads gearLevelCapFor (E8 stub, one-line swap). A duplicate k1-005 ledger block from a merge was removed.
+- Gates: tsc 0; vitest 2,663 passed, 2 failed (art tests that fail on claude/v1-ui itself); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-006.md).

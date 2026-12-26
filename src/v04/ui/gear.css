@@ -50,7 +50,6 @@
 .gx-rarity select { width: 100%; min-height: var(--tap); padding: 0 26px 0 12px; text-overflow: ellipsis; border: 0; background: transparent; color: inherit; font: inherit; appearance: none; cursor: pointer; }
 .gx-rarity .k-caret { position: absolute; right: 10px; pointer-events: none; }
 .gx-rarity[data-on] { box-shadow: inset 0 0 0 2px var(--role-action), 0 2px 0 var(--role-action-edge); }
-.g6-screen.gx .k-rar::after { content: attr(data-letter); }
 .gx-lock-badge { position: absolute; top: 6px; left: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--v2-paper); box-shadow: inset 0 0 0 1.5px var(--gold-frame); pointer-events: none; }
 /* The Inventory fills the room body: the grid scrolls in its own area and the docked panel sits under it, never over
    a tile (axe target-size: a tile half under the panel is a sliver of a target). The room body (.v4-content, v04.css)

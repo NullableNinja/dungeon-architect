@@ -3,7 +3,7 @@ import type { CompanyState } from '../engine/company';
 import { itemValue, levelItem, mergeCandidates, mergeItems, sellItem, toggleLock } from '../engine/actions';
 import { CONTENT, gearDef, monsterText, rankTitle } from '../engine/content';
 import { gearLevelCost, gearStats } from '../engine/economy';
-import { GEAR_MAX_LEVEL, RARITIES, UNLOCKS } from '../engine/data';
+import { RARITIES, UNLOCKS } from '../engine/data';
 import { abbreviate } from '../engine/format';
 import type { ItemInstance, SubId } from '../engine/types';
 import { GearIcon, SceneBanner, UiIcon } from './art';
@@ -11,6 +11,7 @@ import { StaffCameo } from './StaffCameo';
 
 import { STAT_SHORT } from './describe';
 import type { Act } from './act';
+import { gearLevelCapFor } from './GearScreen'; // v1 E8 caps (stubbed there until engine/caps.ts reaches the base)
 
 export const sortItems = (items: ItemInstance[]) =>
   [...items].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) || b.level - a.level || a.defId.localeCompare(b.defId));
@@ -21,7 +22,7 @@ export function statLine(item: ItemInstance): string {
 function levelUpMany(c: CompanyState, uid: string, times: number): CompanyState {
   for (let i = 0; i < times; i++) {
     const item = c.inventory.find(x => x.uid === uid)!;
-    if (item.level >= GEAR_MAX_LEVEL || c.gold < gearLevelCost(item.level, item.rarity)) break;
+    if (item.level >= gearLevelCapFor(c, item) || c.gold < gearLevelCost(item.level, item.rarity)) break; // v1 E8: the dungeon's gear level cap
     c = levelItem(c, uid);
   }
   return c;
@@ -52,12 +53,12 @@ export function BlacksmithScreen({ company, act }: { company: CompanyState; act:
         <small className="v4-rarity-label">{item.rarity} · {def.slot}</small>
         <h3>{def.name}</h3>
         <p>{def.description}</p>
-        <p className="v4-item-stats">Lv {item.level}/{GEAR_MAX_LEVEL} · {statLine(item)}</p>
+        <p className="v4-item-stats">Lv {item.level}/{gearLevelCapFor(company, item)} · {statLine(item)}</p>
         {owner && <p className="v4-muted">Equipped by {monsterText(owner.type).name}</p>}
       </div>
       <div className="v4-item-actions">
-        <button type="button" className="v4-buy" disabled={item.level >= GEAR_MAX_LEVEL || company.gold < cost} onClick={() => act(c => levelItem(c, item.uid), 'level')}>Level up · <UiIcon name="gold" /> {abbreviate(cost)}</button>
-        <button type="button" className="v4-buy-max" disabled={item.level >= GEAR_MAX_LEVEL || company.gold < cost} onClick={() => act(c => levelUpMany(c, item.uid, 10), 'level')}>+10</button>
+        <button type="button" className="v4-buy" disabled={item.level >= gearLevelCapFor(company, item) || company.gold < cost} onClick={() => act(c => levelItem(c, item.uid), 'level')}>Level up · <UiIcon name="gold" /> {abbreviate(cost)}</button>
+        <button type="button" className="v4-buy-max" disabled={item.level >= gearLevelCapFor(company, item) || company.gold < cost} onClick={() => act(c => levelUpMany(c, item.uid, 10), 'level')}>+10</button>
         <button type="button" className="v4-secondary" disabled={!mergeReady} onClick={() => act(c => mergeItems(c, item.uid), 'rankup')}>Merge ({1 + mergeCandidates(company, item.uid).length}/3 spare copies)</button>
         <button type="button" className="v4-secondary" onClick={() => act(c => toggleLock(c, item.uid), 'tap')}>{item.locked ? 'Unlock' : 'Lock'}</button>
         <button type="button" className="v4-secondary" disabled={!!item.locked || !!owner} onClick={() => { setSelected(null); act(c => sellItem(c, item.uid), 'coin'); }}>Sell · {abbreviate(itemValue(item))}</button>
