@@ -6741,3 +6741,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-016 -->
 ### 20261226-claude-v1-e6-016 — E6: DEMO-2's bugs: one prompt in raid 1, raid 2 winnable, no tour tip after skip
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. No coach mark shows while raid 1's brief card is up. Raid 2 is softened to 40/45 % hero HP/attack, so the forecast reads "Likely win" on all 96 runs. The first-Home Spotlight is marked seen for walkthrough companies, so nothing tour-like shows after Skip tour. Evidence: 96 runs with the wiring: median 5 raids, max 7, loss run ≤ 2. tsc 0; vitest 2651 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-016.md).
+
+<!-- change: 20261226-claude-v1-e6-017 -->
+### 20261226-claude-v1-e6-017 — E6: established companies are never offered the orientation or the walkthrough
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Q1 found the orientation offer on the 20 h save (rank 7). With the `intro` switch on, a company at rank 2+ or with any dungeon cleared now has the orientation offer marked seen (`quietVeterans`, run in `introSync`; exported for I2 to also run on load). The walkthrough was already new-company-only. Banner priority sent to S7 and S6. Evidence: tsc 0; vitest 2652 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-017.md).

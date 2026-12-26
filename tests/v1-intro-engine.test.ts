@@ -9,7 +9,7 @@ import { newDungeon } from '../src/v04/engine/dungeon';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import {
   BEAT_CARDS, BEAT_IDS, COACH_LINE_MAX, COACH_MARKS, COACH_TARGETS, INTRO_FEATURES, INTRO_OPENS, cardDue, coachDue, coachLine, dueCoach, dueCoaches,
-  introActive, introAllows, introBeat, introSync, introTabVisible, markIntro, repairIntro, skipIntro,
+  establishedCompany, introActive, introAllows, introBeat, introSync, introTabVisible, markIntro, repairIntro, skipIntro,
 } from '../src/v04/engine/intro';
 
 const d1 = (c: CompanyState) => c.dungeons.find(d => d.n === 1)!;
@@ -223,5 +223,24 @@ describe('slice 2 additions', () => {
     expect(introBeat(c)).toBe('b11');
     expect(dueCoach(c)?.id).toBe('b9.supervisor');
     expect(dueCoach(markIntro(c, 'b9.supervisor'))).toBeNull();
+  });
+});
+
+describe('established companies are never offered a tour (Q1, 20 h save)', () => {
+  afterEach(() => { FEATURES.intro = false; });
+  it('rank 2+ or a cleared dungeon files the orientation offer as seen; new companies and the switch off are untouched', () => {
+    FEATURES.intro = true;
+    const vet = { ...newCompany('vet'), rank: 7 };
+    expect(establishedCompany(vet)).toBe(true);
+    const quiet = introSync(vet);
+    expect(quiet.seen).toEqual(expect.arrayContaining(['orientation-offer', 'orientation']));
+    expect(introSync(quiet)).toBe(quiet);
+    const cleared = withD1(newCompany('vet2'), { cleared: true });
+    expect(establishedCompany(cleared)).toBe(true);
+    const fresh0 = newCompany('new');
+    expect(establishedCompany(fresh0)).toBe(false);
+    expect(introSync(fresh0)).toBe(fresh0);
+    FEATURES.intro = false;
+    expect(introSync(vet)).toBe(vet);
   });
 });
