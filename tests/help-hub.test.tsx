@@ -4,6 +4,8 @@
 // @ts-ignore -- Node built-in test fixtures
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { act as reactAct } from 'react';
+import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
@@ -13,7 +15,7 @@ import { postOf, station, unstation } from '../src/v04/engine/dungeon';
 import { defendState } from '../src/v04/ui/defend';
 import { decodeSave } from '../src/v04/engine/save';
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
-import { PAGE_IDS } from '../src/v04/ui/help/handbookCore';
+import { PAGE_IDS, type PageId } from '../src/v04/ui/help/handbookCore';
 import { pageHidden } from '../src/v04/ui/help/seen';
 import { CHAPTERS, PAGE_TARGET, firstSentence, matches, questionOf } from '../src/v04/ui/help/questions';
 import { MOVES, moveLive, movesFor } from '../src/v04/ui/help/moved';
@@ -27,6 +29,7 @@ import { pageOfFeature } from '../src/v04/ui/help/seen';
 import { currentWords } from '../src/v04/ui/help/copyRules';
 import { HANDBOOK, SALE_ADVICE, withSaleAdvice } from '../src/v04/ui/help/handbook';
 import { pageParts } from '../src/v04/ui/help/questions';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer';
 import { ROOMS } from '../src/v04/ui/rooms';
 import type { NextStep } from '../src/v04/engine/nextStep';
 
@@ -72,41 +75,44 @@ describe('What should I do next?', () => {
     expect(h3.step!.id).toBe('post-idle');
     expect(h3.more[0]!.id).toBe('read-report');
   });
-  it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap from a crowded boss room', () => {
+  // Behaviour, not step ids (I1): the source fix may live in ux2/nowSteps (S2) or here; either way these hold.
+  it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap, leaving no boss room empty', () => {
     const c = newCompany('s6-loop', 0);
-    expect(uxNextSteps(c, NOW, TODAY, 1)[0]!.id).toBe('boss-desk:1:mini'); // the engine's "Move a monster into…"
+    expect(c.dungeons[0]!.bosses.mini).toHaveLength(0);
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toBe('boss-move:1:mini');
-    expect(a.step!.text).toBe('Staff the Mini-boss room');
-    expect(a.step!.why).toMatch(/^Move .+ from the Dungeon Heart\. It keeps 2 guards\.$/);
-    expect(a.more.some(m => m.id.startsWith('boss-desk:') || m.id.startsWith('boss-move:'))).toBe(false);
+    expect(a.step!.text).toMatch(/Mini-boss room/);
+    expect(a.step!.apply).toBeTypeOf('function'); // one tap, in place
     const after = a.step!.apply!(c);
     const d = after.dungeons[0]!;
-    expect(d.bosses.mini).toHaveLength(1);
-    expect(d.bosses.final).toHaveLength(2); // nothing left empty
-    expect(whatNext(after, NOW, TODAY).step!.id).not.toMatch(/^boss-(desk|move):1:mini$/); // the loop is broken
+    expect(d.bosses.mini.length).toBeGreaterThan(0);
+    for (const g of ['mid', 'final'] as const) if (c.dungeons[0]!.bosses[g].length) expect(d.bosses[g].length, g).toBeGreaterThan(0);
+    expect(a.more.some(m => /Mini-boss room/.test(m.text))).toBe(false); // said once
+    expect(whatNext(after, NOW, TODAY).step!.text).not.toMatch(/Mini-boss room/); // the loop is broken
   });
-  it('without a spare guard, a free hire (Hire first, then move one in)', () => {
+  it('without anyone who can move, it says to hire (Tavern), never a move that empties a room', () => {
     let c = newCompany('s6-loop2', 0);
     const [m1, m2, m3] = c.monsters.map(m => m.uid);
-    const room = Number(Object.keys(c.dungeons[0]!.rooms)[0]);
-    c = station(station(station(c, 1, { kind: 'boss', gate: 'final' }, [m1!]), 1, { kind: 'boss', gate: 'mid' }, [m2!]), 1, { kind: 'room', tile: room }, [m3!]);
+    const rooms = Object.keys(c.dungeons[0]!.rooms).map(Number);
+    c = station(station(station(c, 1, { kind: 'boss', gate: 'final' }, [m1!]), 1, { kind: 'boss', gate: 'mid' }, [m2!]), 1, { kind: 'room', tile: rooms[0]! }, [m3!]);
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toBe('free-hire');
-    expect(a.step!.why).toMatch(/^Hire first \(\d free\), then move one into the Mini-boss room\.$/);
-    expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
+    if (a.step!.apply) { // a move (from the one minion-room guard) is allowed only if it leaves every boss room staffed
+      const d = a.step!.apply(c).dungeons[0]!;
+      expect(d.bosses.mini.length).toBeGreaterThan(0); expect(d.bosses.mid.length).toBeGreaterThan(0); expect(d.bosses.final.length).toBeGreaterThan(0);
+    } else {
+      expect(a.step!.text).toMatch(/^Hire/);
+      expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
+    }
     const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
-    const after = hire(c, free);
-    expect(postOf(after, after.monsters.at(-1)!.uid)).not.toBeNull(); // the hire is posted: one more guard, no new hole
+    const hired = hire(c, free);
+    expect(postOf(hired, hired.monsters.at(-1)!.uid)).not.toBeNull(); // a hire is posted: one more guard, no new hole
   });
   it('Q1-006: Defend greyed out: one thing only, Defend\'s own fix, and it unblocks Defend', () => {
     let c = newCompany('s6-blocked', 0);
     for (const m of c.monsters) c = unstation(c, m.uid);
     expect(defendState(c).mode).toBe('blocked');
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toMatch(/^defend-/);
-    expect(a.step!.why).toMatch(/^Defend waits until /);
-    expect(a.more.some(m => m.id.startsWith('boss-'))).toBe(false);
+    expect(a.more.some(m => /boss room|Mini-boss|Mid-boss|Dungeon Heart/.test(m.text) && m.id.startsWith('boss-'))).toBe(false);
+    expect([a.step, ...a.more].filter(s => s && /^(defend-|relocate:)/.test(s.id))).toHaveLength(1); // one fix, said once
     expect(defendState(a.step!.apply!(c)).mode).not.toBe('blocked');
   });
   it('Q1-013: a raid waiting on a choice says which', () => {
@@ -207,10 +213,27 @@ describe('the Menu as the help hub', () => {
 describe('the question-first Handbook', () => {
   it('asks every page the Contents show exactly once, as a question', () => {
     const rows = CHAPTERS.flatMap(ch => ch.rows);
-    const shown = PAGE_IDS.filter(id => !pageHidden(undefined, id));
+    setFeature('liveEvents', true); // every page that can ever show (a v1.0 feature's page shows with its switch)
+    let shown: PageId[];
+    try { shown = PAGE_IDS.filter(id => !pageHidden(undefined, id)); } finally { setFeature('liveEvents', null); }
     expect(rows.map(r => r.page).sort()).toEqual([...shown].sort());
     for (const r of rows) expect(r.q, r.page).toMatch(/\?$/);
     for (const id of shown) expect(questionOf(id), id).toBeTruthy();
+  });
+  it('the live events page (E3\'s copy) shows only with its switch, and leaves no empty chapter or search hit', () => {
+    expect(pageHidden(undefined, 'live_events')).toBe(true);
+    const book = () => { const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+      reactAct(() => root.render(<HandbookDrawer open onClose={noop} />)); const html = document.body.innerHTML; reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; return html; };
+    expect(book()).toContain('data-chapter="raids"');
+    expect(book()).not.toContain('data-chapter="events"');
+    expect(renderToStaticMarkup(<SearchResults company={fixture('3h')} q="live events" onGo={noop} onRule={noop} />)).not.toContain('What are live events?');
+    setFeature('liveEvents', true);
+    try {
+      expect(pageHidden(undefined, 'live_events')).toBe(false);
+      expect(book()).toContain('What are live events?');
+      const p = HANDBOOK.find(x => x.id === 'live_events')!;
+      expect(p.body.length).toBeLessThanOrEqual(420); expect(p.example.length).toBeLessThanOrEqual(160);
+    } finally { setFeature('liveEvents', null); }
   });
   it('every Go there leads to a real room', () => {
     for (const [id, t] of Object.entries(PAGE_TARGET)) expect(ROOMS, id).toContain(t!.room);
@@ -282,5 +305,36 @@ describe('the sale advice (doc 70 §3.4)', () => {
     expect(withSaleAdvice('silent_partners', 'Sell.', true)).toContain('doubles your partners’ bonus');
     expect(withSaleAdvice('buyout', 'Sell.', false)).toBe('Sell.');
     expect(withSaleAdvice('forge', 'Forge.', true)).toBe('Forge.');
+  });
+});
+
+describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
+  it('Go on resume-raid reopens the raid through onResume (no stop on the Dungeons room)', () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    let resumed = 0; const gone: unknown[] = [];
+    const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+    reactAct(() => root.render(<HelpHub company={fixture('raid-roll')} act={noop} go={t => gone.push(t)} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} onResume={() => { resumed++; }} />));
+    expect(host.querySelector('[data-next-answer]')!.getAttribute('data-step')).toBe('resume-raid');
+    reactAct(() => host.querySelector<HTMLButtonElement>('[data-next-go]')!.click());
+    expect(resumed).toBe(1);
+    expect(gone).toHaveLength(0);
+    reactAct(() => root.unmount()); host.remove();
+  });
+});
+
+describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyForNext)', () => {
+  const noop = () => {};
+  it('a ready function is read when the hub opens and ranks Ready first', () => {
+    let reads = 0;
+    const ready = () => { reads++; return { ready: true, next: 2, text: 'Your crew can take Dungeon 2.' }; };
+    const html = renderToStaticMarkup(<HelpHub company={fixture('3h')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} ready={ready} />);
+    expect(reads).toBe(1);
+    expect(html).toContain('Ready for Dungeon 2');
+  });
+  it('V04App passes the engine prompt to HelpMenu', () => {
+    const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
+    expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
   });
 });

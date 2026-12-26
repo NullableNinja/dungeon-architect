@@ -65,7 +65,7 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, co
         <span><b>{question}</b><small>{lock ?? firstSentence(handbookPage(id).body)}</small></span><span aria-hidden="true">{lock ? '' : '›'}</span></button>
     </li>;
   };
-  const found = q.trim() ? CHAPTERS.flatMap(ch => ch.rows.filter(r => matches(q, r.q, handbookPage(r.page).title, handbookPage(r.page).body))) : null;
+  const found = q.trim() ? CHAPTERS.flatMap(ch => ch.rows.filter(r => !pageHidden(company, r.page) && matches(q, r.q, handbookPage(r.page).title, handbookPage(r.page).body))) : null;
   return <Drawer open={open} onClose={onClose} title="Employee Handbook" wide>
     {page ? <>
       <button type="button" className="v6h-link back" onClick={() => setCurrent(null)}>‹ Contents</button>
@@ -79,7 +79,7 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, co
         <input type="search" placeholder="Search the Handbook" aria-label="Search the Handbook" value={q} onChange={e => setQ(e.target.value)} data-book-search /></label>
       {found ? (found.length ? <ol className="hh-list v6h-index" aria-label="Search results">{found.map(r => row(r.page, r.q))}</ol>
         : <p className="hh-empty">Nothing in the Handbook says “{q.trim()}”. Try one word, like “hire”.</p>)
-        : CHAPTERS.map(ch => <section key={ch.id} data-chapter={ch.id} aria-label={ch.title}>
+        : CHAPTERS.filter(ch => ch.rows.some(r => !pageHidden(company, r.page))).map(ch => <section key={ch.id} data-chapter={ch.id} aria-label={ch.title}>
           <h3 className="hh-chapter">{ch.title}</h3>
           <ol className="hh-list v6h-index">{ch.rows.map(r => row(r.page, r.q))}</ol>
         </section>)}

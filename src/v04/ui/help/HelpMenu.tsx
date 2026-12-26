@@ -26,6 +26,7 @@ import { Icon } from '../system/primitives';
 import { MovedSheet } from './Moved';
 import { movesFor } from './moved';
 import { CHAPTERS, matches } from './questions';
+import { pageHidden } from './seen';
 import type { PageId } from './handbookCore';
 import { runStep, stepTarget } from './runStep';
 import { whatNext, type ReadyPrompt, type WhatNext } from './whatNext';
@@ -41,8 +42,10 @@ export interface HelpMenuProps {
   onSettings: () => void;
   onHandbook: (page?: PageId) => void;
   onAtoZ: () => void;
+  /** Reopen the raid in progress (Defend's Resume): "Finish the raid" is then one tap (Q1, what-next spec). */
+  onResume?: () => void;
   /** The engine's Ready prompt (progression.readyForNext), once it reaches claude/v1-build; it outranks every row. */
-  ready?: ReadyPrompt | null;
+  ready?: ReadyPrompt | null | ((c: CompanyState) => ReadyPrompt | null);
   /**
    * The walkthrough's gate for the answer (`introAllows(company, 'next_step')`, E6): false hides the card (hidden means
    * absent: during Dungeon 1 the walkthrough is the only guide voice). Search, settings and the help rows stay.
@@ -74,10 +77,12 @@ export function HelpMenu(p: HelpMenuProps) {
 export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () => void }) {
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date()), { ready: p.ready }), [p.company, p.now, p.today, p.ready]);
+  // A function is read only while the menu is open: readyForNext runs scratch raids for each new state.
+  const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date()), { ready: typeof p.ready === 'function' ? p.ready(p.company) : p.ready }), [p.company, p.now, p.today, p.ready]);
   const run = (s: NextStep) => {
     play('tap'); p.onClose();
     // A finished report covers the board: a row that needs the board files it first (as the report's own Stations link does).
+    if (s.id === 'resume-raid' && p.onResume) { p.onResume(); return; } // straight back into the raid, as Defend's Resume
     if (p.company.lastOutcome && s.id !== 'read-report' && stepTarget(s)?.room === 'dungeons') p.act(dismissOutcome);
     runStep(s, { act: p.act, go: p.go });
   };
@@ -163,7 +168,7 @@ function Row({ icon, title, line, id, onClick }: { icon: UiIconName; title: stri
 /** Rooms (the A to Z) and Rules (the Handbook's questions) that match, each with where it lives. */
 export function SearchResults({ company, q, onGo, onRule }: { company: CompanyState; q: string; onGo: (t: NavTarget) => void; onRule: (page: PageId) => void }) {
   const rooms = EVERYTHING.filter(e => matches(q, e.name, e.where));
-  const rules = CHAPTERS.flatMap(ch => ch.rows.filter(r => matches(q, r.q, ch.title, r.page.replace(/_/g, ' '))).map(r => ({ ...r, chapter: ch.title })));
+  const rules = CHAPTERS.flatMap(ch => ch.rows.filter(r => !pageHidden(company, r.page) && matches(q, r.q, ch.title, r.page.replace(/_/g, ' '))).map(r => ({ ...r, chapter: ch.title })));
   if (!rooms.length && !rules.length) return <p className="hh-empty" data-search-empty>Nothing called “{q.trim()}”. Try one word, like “hire” or “gems”.</p>;
   return <div className="hh-results">
     {rooms.length > 0 && <><p className="hh-cap">Rooms</p><div className="hh-list">

@@ -313,6 +313,6 @@ export function LegendButton({ withDivision = false, kit, className = '', redTap
     <button type="button" className={`v8b-legend-btn ${className}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
       <span><i data-cat="danger" aria-hidden="true" /><i data-cat="help" aria-hidden="true" /><i data-cat="loot" aria-hidden="true" />{iconOnly ? <span className="a11y-sr">Legend</span> : 'Legend'}</span>
     </button>
-    <BoardLegend open={open} onClose={() => setOpen(false)} withDivision={withDivision} kit={kit} redTape={redTape} />
+    {open && <BoardLegend open onClose={() => setOpen(false)} withDivision={withDivision} kit={kit} redTape={redTape} />}{/* Q3 perf: mounted only while open */}
   </>;
 }

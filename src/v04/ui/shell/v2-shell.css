@@ -96,8 +96,3 @@ html body .v6h-explainer p { font: 700 var(--t-title)/1.4 var(--f-body); color: 
 html body :is(.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill) { --pm-btn: var(--role-action); --pm-e: var(--role-action-edge); --pm-btn-line: inset 0 0 0 0 transparent; }
 html body :is(.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill)::before { outline: none; }
 
-/* ---- contrast inside v2 sheets (WCAG AA, A11-3). The v2 sheet head lets axe measure two chips it skipped before, and both
-   were under 4.5:1: the crew filter counts (ink-2 on the tab tint, 3.97) and the staffing board's "Swap with" chips
-   (mustard ink on mustard, 2.96). Owners (crew.css, staffboard.css) may fold these in; K1 keeps them until then. */
-html body .cr-chip .cr-count { color: var(--ink-strong); }
-html body .sb-drop .sb-chip { color: var(--ink-strong); }

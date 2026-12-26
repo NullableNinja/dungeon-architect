@@ -237,6 +237,10 @@ PH_PAGES.push(
   { id: 'overtime_shifts', title: 'Overtime shifts',
     body: `A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: ${PROJECTS.tickets.cap} at most, ${PROJECTS.tickets.perDay} back a day. Not to be confused with a battle’s Overtime.`,
     example: `Floor ${PROJECTS.overtime.crateEvery} brings a crate and hits harder. Clock out after floor ${PROJECTS.overtime.crateEvery - 1} and keep all of it. Nobody asks you to stay late.` },
+  // v1.0 S6: doc 72's live events, copy drafted by E3 (functional draft for the narrative owner); shown while `liveEvents` is on.
+  { id: 'live_events', title: 'Live events',
+    body: 'Each week brings one headline event, such as Shred Week. While it runs, your newest dungeon’s board grows event stickers. Land on them for Brownie Points, which fill a 30-step track of rewards. Spend Red Tape on the Multiplier to boost a roll you like the look of. Raffle Tickets play the week’s mini-game. Unclaimed steps are paid on Sunday, and nothing you earn expires.',
+    example: 'The die shows 3 of 6 faces hit a sticker. Arm ×2 for 1 Red Tape, roll a 4 and land on a bin: 20 BP instead of 10.' },
 );
 
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };

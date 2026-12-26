@@ -33,9 +33,9 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(BUILDINGS).toHaveLength(13);
     expect(DISTRICTS.map(d => d.name)).toEqual(['Main Street', 'Industrial Park', 'Uptown']);
     expect(BUILDINGS.map(b => `${b.district}:${b.name}`)).toEqual([
-      'main:Dungeons', 'main:Tavern', 'main:Head Office', 'main:Memo from the Board', 'main:HR',
+      'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Head Office', 'main:Memo from the Board', 'main:HR',
       'industrial:Forge', 'industrial:Treasury', 'industrial:Temp Agency', 'industrial:Occupational Health',
-      'uptown:Boardroom', 'uptown:Careers', 'uptown:Buyout', 'uptown:Branch Offices',
+      'uptown:Boardroom', 'uptown:Careers', 'uptown:Buyout',
     ]);
   });
   it('every place opens an existing screen (the planned clinic has none yet)', () => {
@@ -49,6 +49,17 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(t.elevator).toEqual({ room: 'dungeons' });
     expect(t.noticeboard).toEqual({ room: 'town', sheet: 'briefing' });
     expect(t.clinic).toBeNull();
+    expect(t.branches).toEqual({ room: 'company' }); // Go in asks the Company room for its Branch Offices sheet first
+    expect(BUILDINGS.find(b => b.id === 'branches')!.prepare).toBeTypeOf('function');
+  });
+  it('Branch Offices (Tommy: front door): third on the street; supervisors and gold/h; a to-do only when a level-up pays', () => {
+    expect(BUILDINGS.slice(0, 3).map(b => b.id)).toEqual(['elevator', 'tavern', 'branches']);
+    const fresh = facadeOf(BUILDINGS.find(b => b.id === 'branches')!, newPlayerCompany('bo-fresh'), 0, TODAY);
+    expect(fresh.locked).toBe('Opens after Dungeon 1'); // hidden during D1
+    const c = load('3h'); const f = facadeOf(BUILDINGS.find(b => b.id === 'branches')!, c, Date.now(), TODAY);
+    expect(f.locked).toBeUndefined();
+    expect(f.status).toMatch(/^\d+ of \d+ supervised · .+ gold\/h$/);
+    expect(f.count === undefined || f.count === 'Level-up ready').toBe(true);
   });
   it('the art comes from the art library (T today, the S repaint later): every facade, lit layer and part frame is in the build', () => {
     for (const b of BUILDINGS) {
@@ -93,8 +104,8 @@ describe('places from the real state', () => {
     expect(todoOf(f.tavern!)).toBe(1);
     expect(todoOf(f.forge!)).toBe(0); // a closed place has no to-do
     expect(f.elevator!.meter).toEqual({ label: `0 of ${raidsToClear(c, 1)} raids`, value: 0 });
-    expect(buildingLabel(BUILDINGS[1]!, f.tavern!)).toMatch(/^Tavern\. \d+ candidates · next hire free\. Free hire$/);
-    expect(buildingLabel(BUILDINGS[5]!, f.forge!)).toBe('Forge: Opens after Dungeon 1');
+    expect(buildingLabel(BUILDINGS.find(b => b.id === 'tavern')!, f.tavern!)).toMatch(/^Tavern\. \d+ candidates · next hire free\. Free hire$/);
+    expect(buildingLabel(BUILDINGS.find(b => b.id === 'forge')!, f.forge!)).toBe('Forge: Opens after Dungeon 1');
   });
   it('the town fills in: every department open shows nothing closed but the planned clinic', () => {
     const c = setShowAllFeatures(load('8h'), true);
