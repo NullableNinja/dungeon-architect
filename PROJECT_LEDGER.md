@@ -6415,3 +6415,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-s4-004 — lead-owned one-liner: V04App mounts S4's wallet
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
 - `V04App.tsx` imports `WalletSheet` from `./CurrencySheet` instead of `./shell/Hud`: same props, same mount. A separate commit for the lead (doc 78 §2). [Work log](worklogs/claude/20261226-claude-v1-s4-004.md).
+
+<!-- change: 20261226-claude-v1-s4-005 -->
+### 20261226-claude-v1-s4-005 — S4: E8 cap chips (stubbed), the diagnosed fix as the primary, the grid above the panel, the away sheet in the Sheet grammar
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4; AwayGoals for R4). Branch `claude/v1-s4`, to I1.
+- Gear wires E8's whyCapped, itemFrozen and grade reads through stubs with E8's names (one-line swap): lock chips, a Frozen tag, capped Forge rows, merge and chest lines.
+- "Equip best · N" is the red primary when better spares wait. The grid scrolls above the docked panel (axe target-size).
+- The away sheet: a why line, one figure, one red Collect all and one secondary, with the explainer behind a "?".
+- Gates: tsc 0; vitest 2,643 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-005.md).

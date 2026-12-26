@@ -52,7 +52,12 @@
 .gx-rarity[data-on] { box-shadow: inset 0 0 0 2px var(--role-action), 0 2px 0 var(--role-action-edge); }
 .g6-screen.gx .k-rar::after { content: attr(data-letter); }
 .gx-lock-badge { position: absolute; top: 6px; left: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--v2-paper); box-shadow: inset 0 0 0 1.5px var(--gold-frame); pointer-events: none; }
-/* The room body (.v4-content, v04.css) pads 10px 10px 16px: the docked panel spans it and covers the bottom 16px, so no tile peeks out beneath. */
+/* The Inventory fills the room body: the grid scrolls in its own area and the docked panel sits under it, never over
+   a tile (axe target-size: a tile half under the panel is a sliver of a target). The room body (.v4-content, v04.css)
+   pads 10px 10px 16px; the panel spans the sides and the bottom 16px. */
+.g6-screen.gx[data-tab='inventory'] { display: flex; flex-direction: column; height: calc(100% - var(--title-h, 44px) - var(--s3, 12px)); } /* the room body less its sticky title bar (system.css) */
+.g6-screen.gx .gx-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gx-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .g6-screen.gx .k-detail.is-docked { bottom: -16px; margin: 0 -10px -16px; padding-top: var(--s3); }
 .g6-screen.gx .k-detail-head { grid-template-columns: 72px minmax(0, 1fr); }
 .g6-screen.gx .k-detail-art { width: 72px; height: 72px; }
@@ -85,7 +90,6 @@
 .g6-chest-card > .g6-chest { grid-area: art; justify-self: center; }
 .g6-chest-copy { grid-area: copy; display: grid; gap: 3px; min-width: 0; }
 .g6-screen.gx .g6-chest-copy h4 { margin: 0; color: var(--gx-ink); font-family: var(--v9-brush, cursive); font-size: 1.45rem; font-weight: 400; text-transform: none; text-shadow: none; }
-.g6-screen.gx .g6-chest-copy .g6-rarity { color: var(--v9-mustard-ink); }
 .g6-screen.gx .g6-pity { color: var(--gx-tomato-dk); font-size: .78rem; font-weight: 800; }
 .g6-chest-card > :last-child { grid-area: buy; }
 
@@ -114,6 +118,3 @@
 @media (prefers-reduced-motion: reduce) {
   .g6-chest.opening { animation: none !important; }
 }
-@media (max-width: 370px) {
-  .g6-screen.gx .g6-chip, .gx-rarity select { font-size: .85rem; }
-  }

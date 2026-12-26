@@ -41,7 +41,7 @@ describe('Gear tab — inventory', () => {
     const html = renderToStaticMarkup(<GearScreen company={company()} act={act} />);
     expect(html).toMatch(/3 \/ 200 items/);
     expect(html).toContain('Equip best');
-    expect(html).toContain('aria-label="Equip best gear"');
+    expect(html).toMatch(/aria-label="Equip best( gear| · \d+ better items? waiting)"/);
     expect(html).toContain('Auto-merge');
   });
   it('S4: the docked item card shows the best item, its stats now → next and one Upgrade', () => {
