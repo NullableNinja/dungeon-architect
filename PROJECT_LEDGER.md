@@ -6102,6 +6102,60 @@ Each commit must include at least one new change marker. Include date/time with 
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
 
+<!-- change: 20261226-claude-v1-build-002 -->
+### 20261226-claude-v1-build-002 — doc 78 §1.5: about 38 build sessions, two integration tiers, a 22-day target
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy: "Double the agents again. I really want a working version of this in less than 22 days."
+- Doc 78 now has:
+  - a target of about 2027-01-16;
+  - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
+  - new build sessions replacing the design-only sessions, which declined src/ work;
+  - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-v1-build-003 -->
+### 20261226-claude-v1-build-003 — doc 78 §5: the live session roster
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- The design-only sessions declined `src/` work, so the build moved to fresh build-scoped sessions. I1 now integrates the rooms, and the orchestrator is design authority.
+- 23 finished or design-only sessions were archived to stay under the cloud limit of about 28 concurrent sessions. §5 lists every live stream and its session id. [Work log](worklogs/claude/20261226-claude-v1-build-003.md).
+<!-- change: 20261226-claude-v0310-live-001 -->
+### 20261226-claude-v0310-live-001 — v0.31.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-econ-curve-001 -->
+### 20261226-claude-econ-curve-001 — decision: the economy v2 magnitude curve and its ceiling
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated by Tommy).
+- The curve is ×100 from D1 to D2, ×1,000 per dungeon through D13, then ×10 per dungeon past D13.
+- Gold stays finite to D200 (about 1e225). Q2 flagged that a flat ×1e3 overflows at about D103. Decision row in doc 43. [Work log](worklogs/claude/20261226-claude-econ-curve-001.md).
+
+<!-- change: 20261226-claude-econ-curve-002 -->
+### 20261226-claude-econ-curve-002 — correction: D2→D3 is ×100, so the curve matches Tommy's bands exactly
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
+- The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
+
+<!-- change: 20261226-claude-features-001 -->
+### 20261226-claude-features-001 — the canonical `engine/features.ts` with every v1.0 switch, all off
+- Date: 2026-12-26 UTC. Actor: Claude (lead). E3 and E4 had each drafted their own `features.ts` with different APIs, so merges would have conflicted.
+- The lead's file:
+  - covers every feature: endless, liveEvents, bestiary, store, intro, caps, currencyMerge;
+  - supports both APIs (`featureOn`/`setFeature` and a mutable `FEATURES`);
+  - adds a `?features=` URL preview for playtests.
+- Streams take this version on conflict and never edit the file. Test: `tests/v1-features.test.ts`. [Work log](worklogs/claude/20261226-claude-features-001.md).
+
+<!-- change: 20261226-claude-preview-001 -->
+### 20261226-claude-preview-001 — Tommy's isolated preview build: every v1.0 feature on, its own save, at /preview/
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy wants to play the new features today.
+- `src/previewIsolation.ts` (imported first by main.tsx):
+  - prefixes game storage keys with `preview:`;
+  - filters cross-tab storage events;
+  - adds a PREVIEW badge.
+- In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
+- Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-e2e-exe-001 -->
+### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
+- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, stream S7) on `claude/v1-town`, for the orchestrator's `claude/v1-ui`.
@@ -6123,3 +6177,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). A small separate commit under doc 78 §2.
 - One prop on `<TownScreen>`. The place card's Collect calls `collectAll`, as the away sheet does.
 - No save or rule change. [Work log](worklogs/claude/20261226-claude-v1-town-002.md).
+
+<!-- change: 20261226-claude-v1-town-003 -->
+### 20261226-claude-v1-town-003 — merge `claude/v1-build` (243ff90) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). The daily merge (doc 78 §3.1).
+- Both ledger sides are kept; there are no duplicate ids and no code conflicts. [Work log](worklogs/claude/20261226-claude-v1-town-003.md).

@@ -18,7 +18,7 @@ v1.0 is the **complete web game**, made of:
 
 The Android app, real purchases, ads, cloud save and PvP come after v1.0 (doc 73 phases).
 
-**Target:** feature complete in about 5–6 weeks, released to the web as it goes, about every 2–3 days.
+**Target (Tommy, 2026-12-26):** a working v1.0 in **under 22 days**, by about 2027-01-16. Releases go to the web as things land, about every 2–3 days. Tommy: "Double the agents again… get as much done as humanly possible". So the build runs about 38 sessions with two integration tiers (§1.5).
 
 **Decisions:** Tommy delegated design calls to the lead. Every open decision in docs 69–77 takes its designer's recommended answer unless Tommy has already ruled otherwise. The lead logs each answer that changes a rule in doc 43 and may revise it. Only the app phase needs Tommy himself: store accounts, Supabase, ads and payments (doc 73 §8).
 
@@ -68,6 +68,54 @@ S1 lands first, within the first working day. UI streams start at once on their 
 | Q3 | **Performance, accessibility, device**: render counts, bundle and lazy chunks, reduced motion, contrast, tap targets, low-end phone budget | `tests/perf*`, `src/v04/ui/a11y/**`, `src/v04/ui/polish/**`, `vite.config.*` (with the lead) |
 | A1 | **Art integration**: wires ChatGPT's art as it lands (Town S1–S3, Bestiary, events), runs the processor and validators, keeps the no-edge rule for the Town | `tools/process-v05-art.py`, `tools/bake-paper-outline.py`, `art-source/**`, `src/v04/art/**`, `src/v04/engine/artLibrary.json` |
 | H1 | **Live bugs**: anything Tommy or Q1 reports on the live build, smallest fix in any file, after telling the owner | hotfix `session_019NhYc7FCPhsLu7GXXWiWE2` |
+
+## 1.5 Round 2: about 38 sessions, two integration tiers (from 2026-12-26)
+
+**Integration tiers:**
+- **Rooms:** the orchestrator merges S1–S7 and the R-streams into `claude/v1-ui`.
+- **Features:** I2 merges E2–E9 and their b/c streams into `claude/v1-features`, runs the gates, and hands it to the lead at least daily.
+- **The lead** merges `claude/v1-ui`, `claude/v1-features`, E1, the Q streams, A1 and H1 into `claude/v1-build`, and releases.
+
+The design sessions (endless, events, Bestiary, monetization, intro) **advise only**. Build sessions ask them by `send_message`.
+
+**Rule:** where a split below shares a parent stream's paths, the split's list wins, and the parent keeps the rest.
+
+### Build sessions replacing design sessions
+
+E2, E3, E4, E5 and E6 are new build sessions. E1 build (E1b) is a new build session; the economy designer finishes option C, and E1b implements it.
+
+### Rooms (to the orchestrator, `claude/v1-ui`)
+
+| Id | Stream | Owns (split from) |
+|---|---|---|
+| K1 | **Kit builder**: S1 in code, so the orchestrator can integrate | `src/v04/ui/kit/**`, `shell/**`, `Navigation.tsx`, `nav.ts`, `theme/**`, `v2-*.css` (all of S1) |
+| R2 | **Results and Dungeons** (from S2) | `results/**`, `reward/**`, `LootCeremony.tsx`, `DungeonsScreen.tsx`, `dungeons/**`. S2 keeps raid HUD, battle, board chrome and dice |
+| R3 | **Hiring** (from S3) | `TavernScreen.tsx`, `TempAgency.tsx`, `StaffingPlan.tsx`. S3 keeps the Crew grid and file |
+| R4 | **Money sheets** (from S4) | `CurrencySheet.tsx`, `RedTape.tsx`, `AwayGoals.tsx`, `away.css`, `DailyBriefing.tsx`. S4 keeps Gear, the item file and the Forge |
+| R5 | **Boardroom and empire** (from S5) | `Directors.tsx`, `Divisions.tsx`, `StrategyBoard.tsx`, `FranchiseEditor.tsx`, `FloorPlan.tsx`, `empire/**`. S5 keeps the HQ hub, rank, Buyout and Remodel entry |
+| R6 | **Settings and notices** (from S6) | `system/**`, `SaveAlerts.tsx`, `Unlocks.tsx`, `unlocks.css`. S6 keeps help, guide, the Handbook and the menu |
+
+### Features (to I2, `claude/v1-features`)
+
+| Id | Stream | Owns |
+|---|---|---|
+| I2 | **Feature integrator** | `claude/v1-features` |
+| E1b | **Economy v2 build** (from E1's design) | the E1 paths |
+| E8 | **Caps and grades**: grade unlocks across 13 dungeons; per-dungeon caps on monster level, gear and rank; old saves keep overflow, frozen | new `engine/caps.ts`, plus small hook commits in `recruit.ts`, `forge.ts`, `equip.ts`, `promotion.ts`, `careers.ts` and `roster.ts` |
+| E9 | **Currency merge**: Gold (bones fold in), Souls, Red Tape, Partners, Gems; save migration; a `currencyLabel` helper the rooms use for words | new `engine/currency.ts`, `redTape.ts`, the currency parts of `data.ts` (in separate commits) |
+| E2b | **Endless run and farm** (from E2) | `engine/endless/run*`, `ui/endless/run*` |
+| E3b | **Events: rotation and mini-games** (Party Floor, Expense Reports, Budget Wheel, Casual Friday, Vending Machine, Petty Cash) | `engine/liveEvents/events/**`, `ui/liveEvents/games/**` |
+| E3c | **Seasons**: 7-week calendar, All-Hands, album and Binder, Swap, finale, pass hook | `engine/liveEvents/season/**`, `ui/liveEvents/season/**` |
+| E4b | **Bestiary dossiers and story beats** (from E4's bursts 3–4) | `ui/bestiary/dossier/**`, `engine/bestiary/story*` |
+
+### Quality (to the lead)
+
+| Id | Stream | Owns |
+|---|---|---|
+| Q1b | **Veteran playtest bot**: late game, prestige and Buyout, D5–D13, the soft walls | `tests/e2e/playtest/veteran/**`, `docs/qa/v1/veteran/**` |
+| Q4 | **Save fuzzing and migrations**: every slice, old saves, corrupt input, import and export | `tests/save-fuzz*`, `tests/fixtures/saves/fuzz/**` |
+| Q5 | **Copy and language**: every string against LANGUAGE.md v2 and doc 41's voice; no "bones"; numbers formatted to the magnitude per dungeon | `docs/qa/v1/copy/**`; fixes go to owners |
+| Q6 | **E2e keeper**: keeps the existing phone e2e green as rooms change, de-flakes, and owns the release smoke list | existing `tests/e2e/*.spec.*` (with the room owner) |
 
 ## 2. Lead-owned files
 
@@ -122,3 +170,80 @@ To change one of these, put the change in a **small separate commit** on your br
 3. **Weeks 2–4:** the walkthrough on for new companies; Endless, the Bestiary and the Store switched on in turn.
 4. **Weeks 3–6:** live events MVP, then rotation, then seasons; polish; Q1–Q3 sign-off.
 5. **Then v1.0.**
+
+## 5. Session roster (live; the lead keeps it current)
+
+**Limit:** the cloud runs about 28 sessions at once. Streams without a session yet start as slots free.
+
+**Design authority (no `src/`):**
+- the orchestrator `session_019NhYc7GTnWroWWSymHyLQF`;
+- the economy designer `session_019NhYc4CAjpysj5pShEqjom`, finishing option C.
+
+The design sessions for Lanes 2–5, endless, events, Bestiary, monetization and hotfix are archived. Their docs and prototypes are in the repo.
+
+**Integrators:**
+
+| Role | Branch | Session |
+|---|---|---|
+| I1, UI | `claude/v1-ui` | `session_019NhYc7wt87LucFu6yMxddF` |
+| I2, features | `claude/v1-features` | `session_019NhYc6DBpSrtJ8abHvfdKg` |
+
+**Rooms (to I1):**
+
+| Stream | Session |
+|---|---|
+| K1 | `session_019NhYc4R19nsv7mB9JYXMit` |
+| S2 | `session_019NhYc4tyQr3JaQm1sUiCit` |
+| S3 | `session_019NhYc6pueW9JBj67fFcRHX` |
+| S4 | `session_019NhYc4FadMaT1x8SWpBoDm` (queued) |
+| S5 | `session_019NhYc4qmBeKcN5sLCiy1Dr` (queued) |
+| S6 | `session_019NhYc8bYGtZ5m5xy13HqGx` (queued) |
+| S7, Lane 6 | `session_019NhYc7UHBpNPpNWrfsMWoz` |
+| R2–R6 | none yet; waiting for slots |
+
+**Features (to I2):**
+
+| Stream | Session |
+|---|---|
+| E1b | `session_019NhYc7z3MMXj4Txw69QxeA` |
+| E2 | `session_019NhYc4jBoKprqotvMrbZDQ` |
+| E2b | `session_019NhYc6iJGiTkXLCP9eqLD4` |
+| E3 | `session_019NhYc8eKiMKjdFBxqwoLNW` |
+| E3b | `session_019NhYc7AbpC2nmFpurSd7Su` |
+| E3c | `session_019NhYc7rfb12JJFDo2Ag6H1` |
+| E4 | `session_019NhYc5eP6eKMRyEsEg7mbp` |
+| E4b | `session_019NhYc8dh1XGHgnnnm3xXMK` |
+| E5 | `session_019NhYc6pLR5ZVgEg2FdiLvv` |
+| E6 | `session_019NhYc7SJsN1ES5gjXLzvnd` |
+| E7 | `session_019NhYc6ongNR2KcvmhmPLWT` |
+| E8 | `session_019NhYc7XMjJFt6jV6TayPym` |
+| E9 | `session_019NhYc6dCBp6y4e9GfY6vXa` |
+
+**Quality and art (to the lead):**
+
+| Stream | Session |
+|---|---|
+| Q1 | `session_019NhYc5U4jNV4bEmpcg4BAP` |
+| Q2 | `session_019NhYc7dovt5mt8eHeiWxR5` |
+| Q3 | `session_019NhYc5R9rkRrMenwpfb696` |
+| A1 | `session_019NhYc5QatFdydwFADEriT5` |
+| H1, Q1b, Q4, Q5, Q6 | none yet; waiting for slots |
+
+## 6. Tommy's preview build (from 2026-12-26)
+
+Tommy: "I want functionality today… I want to be able to play some of these new things today."
+
+**What it is:** `nullableninja.github.io/dungeon-architect/preview/` is rebuilt every few hours from `claude/v1-build`, merged with the current `claude/v1-ui` and `claude/v1-features`, and **every switch in `engine/features.ts` is on**.
+
+**How it's isolated** (`src/previewIsolation.ts`):
+- it keeps its own save: every `dungeon-architect…` storage key becomes `preview:…`;
+- it ignores the real game's tabs;
+- it registers no service worker;
+- it shows a small PREVIEW badge.
+
+The real game at `/` is untouched and still ships only through `release.sh`.
+
+**What streams owe it:**
+- Ship **playable slices early**: rough is fine, broken is not.
+- Integrators merge them as soon as their gates pass.
+- A feature behind its switch must never break the game with the switch on: the preview turns it on.
