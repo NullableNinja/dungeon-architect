@@ -6337,3 +6337,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-e3b-009 -->
 ### 20261226-claude-e3b-009 — E3b: merge claude/v1-e3 @ 07db09e (plug-in points replace the e3b-008 seam)
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Took E3's state.ts/EventsHub.tsx; one cast in E3's engine test for the typed `games` sub-slice. [Work log](worklogs/claude/20261226-claude-e3b-009.md).
+
+<!-- change: 20261226-claude-e3b-010 -->
+### 20261226-claude-e3b-010 — E3b: the rotation registers through E3's plug-ins (games slice, Casual Friday, the week's game)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). New `events/register.ts` and `games/register.tsx`; one E3b SEAM import line in `EventsHub.tsx` to load them.
+- Evidence: tsc 0; vitest 2660 passed / 180 skipped; LONG_GUARDS 62 passed; phone e2e town+tabs 34 passed; the real app plays all three weekly games. [Work log](worklogs/claude/20261226-claude-e3b-010.md).

@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import * as LE from '../src/v04/engine/liveEvents';
+import '../src/v04/engine/liveEvents/events/register';
 import { casualFridayOn, casualRainCheckOpen, currentGame, playGame, repairGames, startCasualRainCheck, casualFridayHoursLeft, noteCasualFriday } from '../src/v04/engine/liveEvents/events/play';
 import { PRIZE_TABLE, sumGrants } from '../src/v04/engine/liveEvents/events';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
@@ -93,5 +94,20 @@ describe('repair of liveEvents.games', () => {
     expect(repairGames(undefined)).toBeUndefined();
     expect(repairGames({ party_floor: { instance: 'office_party@1', plays: 2, pos: 3, laps: 1 }, casual_friday: { week: 0, played: true }, x: 1 }))
       .toEqual({ party_floor: { instance: 'office_party@1', plays: 2, pos: 3, laps: 1 }, casual_friday: { week: 0, played: true } });
+  });
+});
+
+describe('registered with the core\'s plug-ins', () => {
+  it('Casual Friday reaches the core (casualOn), and the tick notes play in its window', () => {
+    const c0 = with_('shred_week@0', 0);
+    expect(LE.casualOn(c0, clock('2027-01-02', 9))).toBe(true);
+    expect(LE.casualOn(c0, clock('2027-01-05', 9))).toBe(false);
+    const ticked = LE.runTickHooks(c0, LE.dayNumber('2027-01-02')!, clock('2027-01-02', 9), 0);
+    expect(ticked.liveEvents!.games!.casual_friday).toEqual({ week: 0, played: true });
+  });
+  it('a malformed games slice is repaired on load, not kept raw', () => {
+    const c = with_('office_party@1');
+    const bad = { ...c, liveEvents: { ...c.liveEvents!, games: { party_floor: { laps: 2 } } } } as unknown as CompanyState;
+    expect(decodeSave(encodeSave(bad)).liveEvents!.games).toBeUndefined();
   });
 });

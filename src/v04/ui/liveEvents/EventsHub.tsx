@@ -14,6 +14,7 @@ import { BagIcon, BinIcon, BpIcon, TapeIcon, TicketIcon } from './icons';
 import { Shredder } from './Shredder';
 import { closeEvents, openEvents, useClock, useEventsOpen, type HubTab as TabId } from './store';
 import { gameScreen, hubTabs } from './registry';
+import './games/register'; // E3b SEAM: loads the rotation's plug-ins (the week's game, the games slice, Casual Friday)
 import './liveEvents.css';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-US');
