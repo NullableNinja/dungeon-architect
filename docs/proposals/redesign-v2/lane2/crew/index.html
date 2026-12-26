@@ -113,7 +113,7 @@
       })(), { why: 'Filters stack; the chip on the roster says how many show.' });
       const sortPop = `<div class="ds-popover cr-pop-sort" id="cr-sort" role="menu" aria-label="Sort by" hidden><div class="ds-popover-title"><span class="ds-cap-label">Sort by</span></div>` +
         Object.entries(M.SORTS).map(([k, v]) => `<button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="${ui.sort === k}" data-act="sort" data-k="${k}"><span></span><span><b>${v.label}${v.proposal ? ' · new' : ''}</b><small>${v.line}</small></span>${K.svg.check}</button>`).join('') + '</div>';
-      const staff = K.sheet('cr-staff', 'Posts in every dungeon', U.staffBody(K, s, { state: st === 'busy' ? '20h' : st === 'select' ? '3h' : st }), { tall: true });
+      const staff = K.sheet('cr-staff', 'Fill every post', U.staffBody(K, s, { state: st === 'busy' ? '20h' : st === 'select' ? '3h' : st }), { tall: true });
       const merge3 = (() => {
         const pick = ui.picked.map(u => s._by.get(u)).filter(Boolean).sort((a, b) => b.power - a.power);
         const a = pick.length === 3 ? M.mergeAdvice(s, pick[0]) : null;
@@ -132,7 +132,7 @@
         `<div class="l2-headrow"><button type="button" class="l2-status ds-press${ok ? ' is-ok' : ''}" data-open="cr-staff"><i></i>${status}</button><span class="k-grow"></span>${hire}` +
         `<button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Crew actions" data-open="cr-menu">${K.svg.menu}</button></div>` +
         `${body}<div class="k-dock">${dock}</div></section></div>` +
-        `${K.bar('crew', { badges: { crew: idleNow || 0 }, defend: { sub: st === 'fresh' ? 'Fair' : 'Risky', compact: true } })}</div>${filterSheet}${sortPop}${staff}${merge3}${menu}`;
+        `${K.bar('crew', { badges: { crew: idleNow || 0 }, defend: { sub: st === 'fresh' ? 'Fair' : 'Risky', compact: /ds-btn--primary/.test(dock) } })}</div>${filterSheet}${sortPop}${staff}${merge3}${menu}`;
     },
     act: {
       more(el, K, st) { ui.shown += PAGE; rerender(K, st); },

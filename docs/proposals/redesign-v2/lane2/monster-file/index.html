@@ -54,7 +54,7 @@
       let pane = '';
       if (ui.tab === 'overview') {
         pane = `<div class="k-stats mf-stats">${stat('HP', m.stats.hp, 'stat-hp.webp')}${stat(m.stats.mag > m.stats.atk ? 'Magic' : 'Attack', Math.max(m.stats.atk, m.stats.mag), m.stats.mag > m.stats.atk ? 'stat-magic.webp' : 'stat-attack.webp')}${stat('Defence', m.stats.def, 'stat-defence.webp')}${stat('Resistance', m.stats.res, 'stat-resistance.webp')}${stat('Speed', m.stats.spd, 'stat-speed.webp')}<div class="k-stat"><small>Level</small><b>Lv ${m.level}</b></div></div>` +
-          `<p style="margin-top:8px">${K.lock(`Level cap ${m.cap} · +25 at your next promotion`)}</p>` +
+          `<p style="margin-top:8px">${K.lock(`Level cap ${M.DRAFT.cap(s.frontier)} · rises at`, s.frontier + 1)} <small class="k-row-m" style="display:inline">draft numbers</small></p>` +
           `<p class="k-why" style="margin-top:12px">${M.ROLE_LABEL[m.role]}: ${ROLE_LINE[m.role]}</p>`;
       } else if (ui.tab === 'gear') {
         const slots = ['weapon', 'armor', 'trinket'].map(sl => { const g = m.gear[sl]; return g ? `<div class="l2-slot" data-r="${g.rarity}">${g.art ? `<img class="ds-art" src="${M.gearArt(g.art)}" alt="">` : ''}<b>${K.esc(g.name)}</b><small>${sl === 'armor' ? 'Armour' : sl[0].toUpperCase() + sl.slice(1)} · Lv ${g.level}</small></div>` : `<div class="l2-slot"><b>Empty</b><small>${sl}</small></div>`; }).join('');
@@ -68,6 +68,7 @@
             (a && a.copies ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${U.room('tavern', key === '20h' ? '20h' : key === 'fresh' ? 'fresh' : '3h')}">Hire at the Tavern</button>` : '');
         } else {
           pane = `<div class="l2-big2"><div class="k-stat"><small>Power of these three</small><b class="${a.keepAfter < a.threeBefore ? 'k-loss' : 'k-gain'}">${K.fmt(a.threeBefore)} → ${K.fmt(a.keepAfter)}</b></div><div class="k-stat"><small>Posts left empty</small><b class="${a.emptied ? 'k-loss' : 'k-gain'}">${a.emptied}</b></div></div>` +
+            (M.DRAFT.grade[a.to] > s.frontier ? `<p>${K.lock(`${M.RAR_LABEL[a.to]} unlocks at`, M.DRAFT.grade[a.to])} <small class="k-row-m" style="display:inline">draft numbers</small></p>` : '') +
             `<div class="l2-verdict ${a.kind === 'worth' ? 'is-worth' : 'is-hold'}"><h3>${K.esc(a.headline)}</h3><p class="k-why">${K.esc(a.keep.name)} stays, becomes ${M.RAR_LABEL[a.to]} at Lv ${a.level}: ${K.fmt(a.keepBefore)} → ${K.fmt(a.keepAfter)} power.</p></div>` +
             `<div class="l2-three">${U.tile(K, s, a.keep, { act: 'none' })}<span>+</span>${U.tile(K, s, a.donors[0], { act: 'none' })}<span>+</span>${U.tile(K, s, a.donors[1], { act: 'none' })}</div>` +
             `<dl class="l2-kv"><dt>Fee</dt><dd>${K.fmt(a.fee)} gold</dd><dt>Their gear</dt><dd>${a.gearBack} items to the stockroom</dd><dt>Free-hire pass</dt><dd>+${a.vouchers}</dd></dl>`;
@@ -101,7 +102,7 @@
         `<div class="l2-advice${hold ? ' is-hold' : ''}">${K.icon(hold ? 'ui/stamp-risky.webp' : 'ui/emblem-goal_now.webp', '')}<span>${K.esc(advice)}</span></div>` +
         `<div class="ds-seg l2-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${ui.tab === k}" data-act="tab" data-k="${k}">${l}${k === 'merge' && a && a.kind === 'worth' ? ' ✓' : ''}</button>`).join('')}</div>` +
         `<div class="l2-pane">${pane}</div></div><div class="k-dock">${primary}</div></section></div>` +
-        `${K.bar('crew', { defend: { compact: true, sub: 'Risky' } })}</div>${postSheet}`;
+        `${K.bar('crew', { defend: { compact: /ds-btn--primary(?![^>]*aria-disabled)/.test(primary || ''), sub: 'Risky' } })}</div>${postSheet}`;
     },
     act: {
       tab(el, K, st) { ui.tab = el.dataset.k; rerender(K, st); },

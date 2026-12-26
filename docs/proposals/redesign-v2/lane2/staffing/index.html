@@ -72,7 +72,7 @@
     const primary = open && ui.idle.length ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="autofill"><span>Fill ${Math.min(open, ui.idle.length)} empty posts here</span><span class="k-btn-sub">strongest idle to the boss rooms first · free</span></button>`
       : open ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${U.room('tavern', ui.st === 'posted' ? '20h' : '3h')}"><span>Hire for ${open} empty posts</span><span class="k-btn-sub">nobody idle · Tavern</span></button>` : `<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">All posts filled<small class="ds-reason">Drag to swap guards</small></button>`;
     return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ['souls', s.souls] })}` + K.titlebar('Posts', 'Edit posts', { backHref: `?#${ui.st === 'board' ? '3h' : ui.st}` }) +
-      `<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-status"><span><b>${K.esc(d.name)}</b> · ${K.frac(filled, cap)} posts · ${ui.idle.length} idle</span><span>Drag onto a post, or tap then tap. A full post swaps out its weakest.</span></div>` +
+      `<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-status"><span><b>${K.esc(d.name)}</b> · ${K.frac(filled, cap)} posts · ${ui.idle.length} idle</span><span>Drag onto a post, or tap then tap.</span></div>` +
       `<div class="sf-dsel"><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Previous dungeon" data-act="dn" data-d="-1" ${i <= 0 ? 'aria-disabled="true"' : ''}>${K.svg.back}</button><div><h2>D${d.n} · ${K.esc(d.name)}</h2><small>${d.n === s.frontier ? 'Frontier: the crew that fights' : 'Cleared · 6 crew pays the supervisor in full'}</small></div><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Next dungeon" data-act="dn" data-d="1" ${i >= s.dungeons.length - 1 ? 'aria-disabled="true"' : ''}>${K.svg.next}</button></div>` +
       `<div class="k-scroll"><div class="l2-board" style="margin-top:8px">${posts}</div></div>` +
       `<div class="sf-tray" data-act="tray"><h3>Break room · ${ui.idle.length} idle</h3><div class="l2-tray">${tray}</div></div>` +
@@ -82,7 +82,7 @@
   window.ROOM = {
     lane: 2, id: 'staffing', title: 'Posts', type: 'board',
     summary: 'One Posts screen for every door (Crew\'s status chip, the monster file\'s Post, the Dungeons board\'s "All dungeons"), with three verbs instead of nine: Fill every paying post, Fill all, Edit posts by hand. Every dungeon row says what filling it does. The drag board edits one dungeon with a tap fallback.',
-    why: 'Who works where. Fill every paying post in one tap, or drag monsters onto posts by hand.',
+    why: 'Who works where. Fill every paying post in one tap: idle monsters and hires take the most important empty post, the frontier Dungeon Heart first. By hand, a full post swaps out its weakest guard.',
     states: [['3h', '3 h · 11 idle'], ['20h', '20 h · 276 empty'], ['posted', '20 h · all filled'], ['board', 'Edit posts (drag)'], ['handoff', 'From the Dungeons board']],
     render(st, _d, K) {
       const s = M.save(SAVE[st]);
@@ -92,7 +92,7 @@
       if (st === 'handoff') {
         // Lane 1's Dungeons board (the live screen as a stand-in) with the Posts sheet opened over it, D3 highlighted
         return `<div class="ds-app"><div class="sf-behind" style="background-image:url('../before/b-dungeons-3h-board.webp')"></div><span class="sf-behind-tag">Lane 1 · Dungeons board (live stand-in)</span></div>` +
-          K.sheet('sf-sheet', 'Posts in every dungeon', `<p style="margin:0 0 8px"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-room="../../lane1/dungeons/index.html#3h">${K.svg.back}Dungeon ${qd || 3}</button></p>` + U.staffBody(K, s, { hl: qd || 3, state: '3h' }), { tall: true });
+          K.sheet('sf-sheet', 'Fill every post', `<p style="margin:0 0 8px"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-room="../../lane1/dungeons/index.html#3h">${K.svg.back}Dungeon ${qd || 3}</button></p>` + U.staffBody(K, s, { hl: qd || 3, state: '3h' }), { tall: true });
       }
       const body = U.staffBody(K, s, { hl: qd, state: st === 'posted' ? '20h' : st });
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ['souls', s.souls] })}` + K.titlebar('Crew', 'Posts', { backHref: U.room('crew', st === 'posted' ? 'busy' : st) }) +

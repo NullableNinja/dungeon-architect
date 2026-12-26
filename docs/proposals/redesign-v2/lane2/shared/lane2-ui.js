@@ -45,7 +45,7 @@
         `<span><span class="k-row-t">${K.esc(d.name)} <small class="k-row-m" style="display:inline">· ${r.role}</small></span><span class="k-row-m">${what}${d.temps ? ` · <span class="l2-cover">${d.temps} temps</span>` : ''}</span>` +
         `<span class="l2-bar" aria-hidden="true"><i style="width:${sW}%"></i><i class="is-temp" style="width:${tW}%"></i><i class="is-plan" style="width:${pW}%"></i></span></span>${btn}</div>`;
     }).join('');
-    return `<p class="k-why">${K.frac(filled, s.totalDesks)} posts filled${temps ? ` · ${temps} by temps` : ''}. The strongest go to the frontier's Heart first.</p>` +
+    return `<p class="k-why">${K.frac(filled, s.totalDesks)} posts filled${temps ? ` · ${temps} by temps` : ''}</p>` +
       `<div class="l2-verbs" style="margin-top:12px">` +
       `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="fillall" ${p.fill.gap === 0 ? 'aria-disabled="true"' : ''}><span>Fill every paying post</span><span class="k-btn-sub">${fillSub}</span></button>` +
       `<button type="button" class="k-row ds-press" data-act="fillevery" ${p.all.hires || p.all.posted ? '' : 'aria-disabled="true"'}>${K.icon('ui/stat-card.webp', '')}<span><span class="k-row-t">Fill all ${K.fmt(s.totalDesks)} posts</span><span class="k-row-m">${allSub}</span></span><span class="k-row-m">${avg ? K.fmt(avg) + ' each' : ''}</span></button>` +

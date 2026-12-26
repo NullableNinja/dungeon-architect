@@ -53,7 +53,7 @@
       const foot = (dock) => `</div><div class="k-dock">${dock}</div></section></div>${K.bar('town', { defend: { compact: true, sub: 'Fair' } })}</div>`;
       if (st === 'locked') {
         return head(`<div class="ds-empty">${K.icon('ui/ui-lock.webp', '')}<p class="ds-title">Opens after Dungeon 3</p><p class="k-why">Clear Dungeon 3 (8 parties) to open it.</p></div>` +
-          `<div class="ta-card"><h3>What a temp is</h3><p class="k-why">70% as strong as a hire, paid per raid.</p></div>`) +
+          `<div class="ta-card"><h3>What a temp is</h3><p class="k-why">Temps: 70% strength · no levels · no gear</p></div>`) +
           foot(K.next({ title: 'Hire at the Tavern meanwhile', meta: '2 free hires left · fills an empty post for good', go: 'Hire', img: 'ui/ui-tavern.webp', attrs: `data-goto-room="${U.room('tavern', 'fresh', 'from=town')}"` }));
       }
       if (st === 'acting') {
@@ -68,7 +68,7 @@
       const bossEmpty = d.posts.filter(p => p.kind === 'boss').reduce((t, p) => t + p.cap - p.who.length, 0);
       const cost = temps * d.tempSalary;
       const summary = temps ? `<div class="k-notice"><p>${temps} temps on duty · ${K.fmt(cost)} gold from every raid</p><span class="k-more">${d.tempSalary} each</span></div>` : '';
-      const body = `${summary}<div class="ta-card"><h3>D${d.n} · ${K.esc(d.name)}: ${K.frac(d.staffed, d.desks)} posts filled by crew</h3><p class="k-why">Temps fight at 70% and leave when crew takes the post.</p></div>` +
+      const body = `${summary}<div class="ta-card"><h3>D${d.n} · ${K.esc(d.name)}: ${K.frac(d.staffed, d.desks)} posts filled by crew</h3><p class="k-why">Temps: 70% strength · no levels · no gear</p></div>` +
         `<div class="k-section"><h2>Posts</h2><small>dashed = temp</small></div><div class="l2-board">${postsView(K, s, d, temps)}</div>`;
       let dock;
       if (temps) dock = `<div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="send">Send temps home</button><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${U.room('tavern', 'fresh')}"><span>Hire to replace</span><span class="k-btn-sub">2 free · no salary</span></button></div>`;
