@@ -5435,3 +5435,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-006 -->
 ### 20261226-claude-redesign-orch-006 — Redesign v2 kit: hideable tabs for the Dungeon 1 intro
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. K.bar takes `hide` so tabs can unlock one by one. [Work log](worklogs/claude/20261226-claude-redesign-orch-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-007 -->
+### 20261226-claude-redesign-orch-007 — Redesign v2 glossary: Acting supervisor, Paying post
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2 rows answering lane 2. [Work log](worklogs/claude/20261226-claude-redesign-orch-007.md).

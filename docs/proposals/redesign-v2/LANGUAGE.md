@@ -62,6 +62,8 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Hire** | Get a new monster (Tavern) | recruit (fine in flavour), buy |
 | **Supervisor** | The monster who runs a cleared dungeon while you're away | manager |
 | **Temp** | A monster rented for one raid (Temp Agency) | interim, contractor |
+| **Acting supervisor** | The stand-in (25% pay) who runs Dungeon 1 until it's cleared | interim supervisor, temp supervisor |
+| **Paying post** | A post that earns (the frontier's plus 6 per cleared dungeon); "Fill every paying post" vs "Fill all N posts" | productive desk, active desk |
 | **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
 | **Gear** | Equippable items | loot (loot = what a raid drops, before it's gear), items |
 | **Upgrade** | Raise a level by paying (gear at the Forge, attributes at HQ) | train, improve, level up (as a button) |
@@ -335,6 +337,7 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2: Acting supervisor, Paying post (from lane 2). | All lanes, intro |
 | 2026-12-26 | §2/§2b: Tommy's merge map: five currencies (Gold, Souls, Red Tape, Partners, Gems), bones fold into gold, Memo from the Board, Strategy Board into Boardroom, Item Audit into Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable (shop/). | All lanes, endless, events, shop |
 | 2026-12-26 | §3 N2/N10 magnitudes and suffixes; new §3b the ladder (L1 lock, L2 soft wall, L3 Ready for Dungeon N, L4 no seam, L5 visible prestige, L6 income ladder); §6 what "tacky" means. From Tommy via the lead. | All lanes, endless, events |
 | 2026-12-26 | §2: Intel, Red Tape, Travel Voucher, free-hire pass added (from lane 3's money model). | All lanes (next review round) |
