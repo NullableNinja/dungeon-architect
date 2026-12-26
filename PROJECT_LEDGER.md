@@ -6302,3 +6302,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-005 — Town lamp proportions from the art library
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7).
 - The lamp reads `w`/`h` from `ART_LIBRARY.town.lamp`, ready for A1's S lamp (120×560). [Work log](worklogs/claude/20261226-claude-v1-town-005.md).
+
+<!-- change: 20261226-claude-v1-s4-002 -->
+### 20261226-claude-v1-s4-002 — S4: Gear meets I1's holds: no hard-coded colours, one red primary, gold once bones are merged
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1.
+- Gear says gold (no bones) once E9's merge is real: the currencyMerge switch is on and the engine prices with no bones part. Checked against claude/v1-e9 in a scratch worktree.
+- gear.css uses theme tokens only. Each tab has one deep-red primary. E8's cap chips wait for E8 to reach an integration branch.
+- Gates: tsc 0; vitest 2,578 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-002.md).
