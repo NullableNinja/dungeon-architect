@@ -185,3 +185,19 @@ describe('v1 E8: the game still plays with the caps on (the preview build runs e
     expect(capAudit(c, monsterRarity)).toEqual({ dungeon: 1, monsters: ['m:1'], items: ['i:x'], rank: true, total: 3 });
   });
 });
+
+describe('v1 E8: the promotion read-out states the capped monster level', () => {
+  it('with the caps on, "Rank 3 gives" names the dungeon-capped level, not the rank rule', async () => {
+    const { promotionGains } = await import('../src/v04/engine/promotion');
+    const c = newCompany('caps-gains');
+    const line = (rank: number, co?: CompanyState) => promotionGains(rank, co).find(g => g.id === 'levels')!.text;
+    expect(line(3)).toBe('Monster level cap 50 → 75'); // no company: today's text
+    expect(line(3, c)).toBe('Monster level cap 50 → 75'); // caps off: unchanged
+    setCaps(true);
+    expect(line(3, atDungeon(c, 2))).toBe("Monster level cap stays 30 (this dungeon's cap)");
+    expect(line(3, atDungeon(c, 3))).toBe("Monster level cap stays 45 (this dungeon's cap)");
+    expect(line(4, atDungeon(c, 4))).toBe("Monster level cap stays 60 (this dungeon's cap)");
+    expect(line(2, atDungeon(c, 6))).toBe('Monster level cap 25 → 50');
+    expect(line(4, atDungeon(c, 3))).toBe("Monster level cap stays 45 (this dungeon's cap)");
+  });
+});
