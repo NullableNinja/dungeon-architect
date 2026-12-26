@@ -170,6 +170,8 @@ const r2 = (x: number) => Math.round(x * 100) / 100, r3 = (x: number) => Math.ro
 export const TAP_MIN = 48;
 /** A boss room's name plate is about this tall with its guards' faces (px); a pinned plate keeps this much room. */
 export const PLATE_H = 78;
+/** The board's top band (its corner button or chips, about 48 px plus margins): a plate the top edge would cut sits under it. */
+export const PLATE_TOP = 56;
 /**
  * Far rows of a dense board (change 20261225-claude-dungeons-first-001): the perspective packs far stops closer than
  * TAP_MIN on screen (about 35 px on the 20 h save's Basement III), so their tap boxes must overlap to stay 44 px and up,
@@ -295,7 +297,10 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   // Home (change 20261225-claude-dungeons-first-001): a plate the board's bottom edge would cut lifts to sit whole
   // above it, tappable, instead of a clipped sliver (the fresh save's mini-boss room, which Now names). A plate wholly
   // below the edge stays off-screen, so lifted plates never pile up on a small board.
-  if (anchor === 'plate') return { transform: `translate(${r2(Math.max(84, Math.min(view.w - 84, s.x)))}px, ${r2(view.pinPlates && s.y < view.h ? Math.min(view.h - PLATE_H, s.y) : s.y)}px) translate(-50%, 0)`, zIndex: z + 1400, hidden };
+  // Top (change 20261226-claude-v1-s2-019): a plate the board's top edge would cut (the Heart's, at the far end of
+  // every run board) drops to sit whole under the top band (the raid's Whole-board button, home's Break room chip),
+  // instead of losing its name under them. A plate wholly above the edge stays off-screen, as at the bottom.
+  if (anchor === 'plate') return { transform: `translate(${r2(Math.max(84, Math.min(view.w - 84, s.x)))}px, ${r2(s.y < PLATE_TOP && s.y > -PLATE_H ? PLATE_TOP : view.pinPlates && s.y < view.h ? Math.min(view.h - PLATE_H, s.y) : s.y)}px) translate(-50%, 0)`, zIndex: z + 1400, hidden };
   if (anchor === 'label') return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, -50%)`, zIndex: z + 2600, hidden };
   return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, ${anchor === 'foot' ? '-100%' : '-50%'}) scale(${r3(c.zoom * s.k)})`, zIndex: z, hidden };
 }
