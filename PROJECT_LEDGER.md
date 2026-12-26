@@ -6101,3 +6101,26 @@ Each commit must include at least one new change marker. Include date/time with 
   - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
+
+<!-- change: 20261226-claude-events-005 -->
+### 20261226-claude-events-005 — Live events prototypes re-skinned to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on ded8d4c. Design only.
+- Took the kit, reference/ and LANGUAGE §6b from `claude/redesign-v2` at 2d79bd7, unchanged.
+- Rebuilt the event hub, track and Swag Binder in the mock-up family: paper tabs, outlined tools, gold-framed step and sticker tiles, the detail panel, and a footer with one deep-red primary. The board screens take the skin as they are.
+- Evidence: kit `review.cjs` reports 0 fails, 0 banned words and 0 errors across all 7 events rooms and 24 states. The simulator is unchanged at 6/6. [Work log](worklogs/claude/20261226-claude-events-005.md).
+
+<!-- change: 20261226-claude-events-006 -->
+### 20261226-claude-events-006 — Event board on the live diorama; economy v2 ladder in the simulator
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on ffcd4ab. Design only.
+- events/board now shows the live Board Stage diorama, unchanged, per Tommy's rule in LANGUAGE §4. It is a capture of v0.30.0 on the raid-roll save, reproducible with `events/board/capture.cjs`. The event layer sits on top.
+- The simulator's v2 curve is now the economy designer's doc 70 ladder (`frontierWinGold`). Shares are unchanged; pushing the frontier beats farming by ×7 to ×190.
+- Evidence: the simulator passes 6/6. The kit's `review.cjs` reports 0 fails, 0 banned words and 0 errors across all events rooms. [Work log](worklogs/claude/20261226-claude-events-006.md).
+
+<!-- change: 20261226-claude-e3-001 -->
+### 20261226-claude-e3-001 — E3: merge the live-events design into claude/v1-e3
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/live-events` @ 09bd220 (design commits events-005, events-006) into `claude/v1-e3`, cut from `claude/v1-build` @ 3afb784.
+- Ledger conflict resolved by keeping both sides: orch-030 from v1-build and events-005/006 from live-events.
+- `git merge origin/claude/live-events`: one conflict in PROJECT_LEDGER.md, resolved by hand; no code touched.
+- None; next is the Phase 1 engine.
+- [Work log](worklogs/claude/20261226-claude-e3-001.md).
