@@ -6107,3 +6107,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-045 -->
 ### 20261226-claude-redesign-orch-045 — Redesign v2 skin round: intro (4e0f24c) and Bestiary (28f3fff) folders re-taken
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). By path; no src/. [Work log](worklogs/claude/20261226-claude-redesign-orch-045.md).
+
+<!-- change: 20261226-claude-redesign-orch-046 -->
+### 20261226-claude-redesign-orch-046 — Redesign v2: before / mock-up / after comparison sheets (first cut)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-046.md).
