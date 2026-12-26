@@ -12,6 +12,7 @@ import { NEXT_STEPS_MAX, nextSteps, type NextStep } from '../../engine/nextStep'
 import { idleMonsters, relocateSource, relocateTeam, staffAll } from '../../engine/staffing';
 import { hire, tavernRarities } from '../../engine/actions';
 import { hireCostFor } from '../../engine/roster';
+import { lostDungeon } from '../../engine/lostDungeon';
 import { applyTrainBatch, promotionPath, trainBatch } from './batch';
 
 const nameOf = (d: { n: number; theme: Parameters<typeof themeText>[0] }) => dungeonName(d.n, themeText(d.theme).name);
@@ -40,6 +41,8 @@ export function batchStep(c: CompanyState, s: NextStep): NextStep {
     return { ...s, id: 'train-free', text: t.levels > 1 ? `Train ${t.levels} free levels` : s.text, why: `The first level each rank is on the house. ${path?.line ?? ''}`.trim(),
       go: { apply: true }, apply: applyTrainBatch(true) };
   }
+  // H1 h1-018 (the lead's ruling): after a loss the training row is the statement's own fix, word for word; no round.
+  if (s.id === 'advice:train' && lostDungeon(c) !== null) return s;
   if (s.id === 'advice:train' || s.id.startsWith('train:')) {
     const t = trainBatch(c);
     if (!t) return s;

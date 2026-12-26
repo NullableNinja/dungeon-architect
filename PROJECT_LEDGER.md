@@ -10118,3 +10118,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-029 — demo refresh: S5's Remodel permits line at 360 px and economy v2 test fixes
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d1328cdb; ledger only. S6 1edd0524 is still held back.
 - Evidence: tsc 0; vitest 3694 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-029.md).
+
+<!-- change: 20261226-claude-h1-018 -->
+### 20261226-claude-h1-018 — after a loss, What-next leads with the statement's fix, also once the report is filed (DEMO-2)
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Lead's ruling on DEMO-2's report (20 h save → Defend → lose → Back to the dungeon → Menu: "Fix this first." over "Seat a Director in the Chair").
+  - `engine/lostDungeon.ts` (new, light): the report's dungeon, or the frontier while `lossStreak` counts once the report is filed. `advice.lossFix(c)`: Get Stronger's top non-replay row.
+  - The statement's "biggest fix", `nextSteps`' first row, whatNext's `oddsFixLeads` and HelpMenu's strengthNote all read these; ux2 `batchStep` no longer rebatches that `advice:train` row into a training round.
+  - S6's whatNext.ts and HelpMenu.tsx: one line each (told S6).
+- Evidence: the new 20 h test failed on the old code (report up: "Train 2 levels: all five to Lv 60"; filed: the Chair); tsc 0; full vitest 3695 passed; LONG_GUARDS 62 passed; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-h1-018.md).
