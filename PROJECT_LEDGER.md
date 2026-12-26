@@ -8011,6 +8011,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
 - `repair()` ends with `applyEventTrayFold(applyCurrencyMerge(...))`. That's the identity unless currencyMerge and liveEvents are both on.
 - tsc 0; the tray and load tests pass. [Work log](worklogs/claude/20261226-claude-v1-e9-010.md).
+<!-- change: 20261226-codex-board-shape-review-001 -->
+### 20261226-codex-board-shape-review-001 — Board shape pairing and Remodel route audit
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 26, codex/board-shape-review.
+- Paired all eight shapes against the ring at D4, D8, D13 and D20. Recorded 17 threshold flags, native save examples, and two gameplay findings covering Renovate’s fire-code checks and first-lap Leave payouts at low gold.
+- Required tests 119/119. The 11 opt-in game probes passed and skip by default. Typecheck and build passed. [Report](docs/audits/63_BOARD_SHAPES.md) · [Work log](worklogs/codex/20261226-codex-board-shape-review-001.md).
+
+<!-- change: 20261226-claude-pr88-001 -->
+### 20261226-claude-pr88-001 — PR #88 merged; both Doc 63 game-rule bugs verified with its saves and fixed
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy asked me to use #88's saves to verify the Renovate trap-row bug and the first-lap gold bug.
+- Merged `codex/board-shape-review` @ 62436b37: the report, 25 save codes, the probe file and the exporter. Both sides of the ledger kept.
+- **Verified first:** with PROBES=1 the two probes reproduced exactly:
+  - Renovate (Twin to Ring) left fire-code rows `[[5,6,7],[6,7,8]]`, and a raid could start on it;
+  - the zero-gold Twin wallet kept gold after every first-lap Leave (0 to 259 over 12).
+- **Fix 1, `engine/reshape.ts`:**
+  - a leftover trap goes only to a corridor that keeps the fire code; it no longer falls back to the first free slot;
+  - with no such corridor, it goes back to stock, creating the stock record if the dungeon has none, so it is never lost.
+- **Fix 2, `engine/raid.ts` `finishRaid`:** a Leave forfeits at least this raid's lap tickets: `stolen = max(theft, min(paid, wallet))`. A funded wallet's larger theft is unchanged.
+- **Tests:** the two probes now assert the fixed behaviour (no rows; every Leave ends at 0 gold) and run always in a new describe block; the other 9 probes stay opt-in (11/11 with PROBES=1).
+- **Gates:**
+  - tsc 0;
+  - vitest 2619 passed. The 3 failures: v10-navigation is a load flake that passes 21/21 alone; art-int-scenes and ca1-art-wiring are fixed on `claude/v1-h1`, merged next;
+  - LONG_GUARDS and replay 62/62, replay unchanged. [Work log](worklogs/claude/20261226-claude-pr88-001.md).
 
 <!-- change: 20261226-claude-h1-001 -->
 ### 20261226-claude-h1-001 — staffing covers every boss room before any gets a second monster (H1 bug 1)
@@ -8135,3 +8157,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (59a585a, with lead-file commit 9efb77a), S7 (e301f80), S3 (00c0fd2, hold released), S2 (4fdc644) and S5 (c0e922b). The v1-build e6eaee62 Town conflict went back to S7. S6 6b1ad83 was dropped before pushing because it breaks the a11y e2e (.hh-next-k contrast 2.96) and went back to S6.
 - Gates on bb2e5504: tsc 0; vitest 2,661 passed, 2 failed (inherited from v1-build), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-006.md).
+<!-- change: 20261226-claude-v1-a1-011 -->
+### 20261226-claude-v1-a1-011 — A1: paper edge baked on the CA-2 field agents (4-cell strips), their busts, and the Chaperone and elite overlay kits
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- `bake-paper-outline.py` learns 4-cell strips and adds `agent_*`, `bust_*` and the two kits. 34 files baked; 642/642 baked, 2 CSS fallbacks.
+- H1's re-processed competitor and stage files are byte-identical to A1's, so the branches merge clean.
+- Evidence: `tsc` 0; full vitest 2618 passed, with 2 failures that predate this commit (already on v1-build; H1 fixes both). [Work log](worklogs/claude/20261226-claude-v1-a1-011.md).
+
+<!-- change: 20261226-claude-v1-a1-012 -->
+### 20261226-claude-v1-a1-012 — A1: Shredder bins follow doc 72 (jackpot at both edges); Town S4 adds the Events facade
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- The events E1 brief had the jackpot bin in the centre. It now follows doc 72 §4.1, left to right: Jackpot, Large, Medium, Small, Small, Small, Medium, Large, Jackpot.
+- New Town batch **S4**: `events`, 600×900, base, lit, `shred` ×3, emblem and door (doc 72 D10, asked for by E3 and S7). Added to the validator, the processor and compose_repaint, with its brief in the town-library README.
+- Evidence: Town validator PASS 101 (unchanged); the Python art tests OK (10 and 5).
+- Queue item 33 needs the corrected files, and S4 needs a queue row. [Work log](worklogs/claude/20261226-claude-v1-a1-012.md).
+
+<!-- change: 20261226-claude-h1-005 -->
+### 20261226-claude-h1-005 — Q1-014 free Best team swap ahead of training; Q1-015 careers card; Q1-005 checked (no bug)
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- Q1-014: the advice offers a free "Best team: swap in stronger monsters" (`planBestTeam`) when idle monsters outclass the lost dungeon's guards. A staffing row now always ranks first. The 3h save's loss now advises the swap, not "Train Grit · 291 gold".
+- Q1-015: the careers card is titled "Career Paths Are Open" and no longer fires once a monster follows a path (old saves).
+- Q1-005: the pause fires at the 2nd loss, per the engine probe and Q1's own journal step 022. The later cards counted 3 and 4 because the bot pressed Retry.
+- Evidence: tests failed first; tsc 0; full vitest 2629 passed, 0 failed; LONG_GUARDS 62/62; phone e2e 42 passed. [Work log](worklogs/claude/20261226-claude-h1-005.md).
+

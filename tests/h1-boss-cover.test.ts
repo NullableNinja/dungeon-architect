@@ -49,3 +49,21 @@ describe('H1 bug 1: every boss room is covered before any gets a second monster'
     expect(after.bosses.mini).toEqual(['m05']);
   });
 });
+
+// H1, Q1-014 (20261226-claude-h1-005): the 3h save's loss advised "Train Grit · 291 gold" while 11 monsters sat idle,
+// several stronger than the lost dungeon's weakest guards. The free swap (Best team) is offered and comes first.
+describe('Q1-014: staffing advice before training', () => {
+  it('the 3h save: a free Best team swap for the lost dungeon tops the fixes, ahead of Train', async () => {
+    // @ts-ignore -- Node built-in fixture read; the browser project has no Node types.
+    const { readFileSync } = await import('node:fs');
+    const { decodeSave } = await import('../src/v04/engine/save');
+    const { getStronger, crewPower } = await import('../src/v04/engine/advice');
+    const c = decodeSave(readFileSync('tests/fixtures/saves/3h.json', 'utf8'))!;
+    const rows = getStronger(c);
+    expect(rows[0]!.kind).toBe('staff');
+    expect(rows[0]!.cost).toBeNull();
+    expect(rows.findIndex(a => a.kind === 'staff')).toBeLessThan(rows.findIndex(a => a.kind === 'train'));
+    const after = rows[0]!.apply(c), n = c.lastOutcome!.dungeon;
+    expect(crewPower(after, n)).toBeGreaterThan(crewPower(c, n));
+  });
+});
