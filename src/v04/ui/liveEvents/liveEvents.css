@@ -170,3 +170,18 @@
 .le-strip .le-mult { min-height: 36px; padding: 0 8px; gap: 4px; }
 .le-strip .le-mult > span { font-size: var(--t-caption); }
 .le-tape small { font-weight: 700; font-size: var(--t-caption); }
+/* One-line strip (H1, 2026-12-26: raid-room.e2e's 55% board floor and the 360×640 boss plate) */
+.le-strip { padding: 3px 6px; margin: 3px 8px 2px; }
+.le-strip.drill { box-shadow: 0 0 0 2px var(--le-c1), 0 2px 0 var(--le-c3); }
+.le-strip .le-strip-head { gap: 5px; min-height: 36px; }
+.le-strip .le-strip-name { min-height: 36px; flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; flex: 0 1 auto; }
+.le-strip .le-strip-name b { font-size: var(--t-body); overflow: hidden; text-overflow: ellipsis; }
+.le-strip .le-faces { display: flex; flex: 1; gap: 2px; margin: 0; justify-content: center; }
+.le-strip .le-face { width: 20px; height: 26px; justify-content: center; font-weight: 800; font-size: var(--t-caption); }
+.le-strip .le-mult { min-height: 36px; padding: 0 7px; }
+/* Short phones (360×640): ~30 px, so the board keeps its stops clear of the HUD (a11y.e2e target-size) */
+@media (max-height: 700px) {
+  .le-strip { padding: 1px 5px; margin: 1px 8px; }
+  .le-strip .le-strip-head, .le-strip .le-strip-name, .le-strip .le-mult { min-height: 28px; }
+  .le-strip .le-face { height: 22px; }
+}
