@@ -50,7 +50,14 @@ describe('switch on: one curve, a magnitude a dungeon', () => {
         const p = curvePrice(t, n, L); expect(p).toBeGreaterThanOrEqual(lo); expect(p).toBeLessThan(hi);
       }
     };
-    band(1, 100, 1e5); band(2, 1e4, 1e7); band(3, 1e6, 1e9); band(4, 1e9, 1e12); band(5, 1e12, 1e15);
+    band(1, 100, 1e4); band(2, 1e4, 1e6); band(3, 1e6, 1e9); band(4, 1e9, 1e12); band(5, 1e12, 1e15);
+  });
+  it('the median price of D1 and D2 sits in Tommy\'s bands (Q2)', () => {
+    on();
+    const median = (n: number) => { const v: number[] = []; for (const t of TRACKS) for (let L = 2; L <= ECON_V2.curve.par; L++) v.push(curvePrice(t, n, L)); v.sort((a, b) => a - b); return v[Math.floor(v.length / 2)]!; };
+    expect(median(1)).toBeGreaterThanOrEqual(100); expect(median(1)).toBeLessThan(1e4);
+    expect(median(2)).toBeGreaterThanOrEqual(1e4); expect(median(2)).toBeLessThan(1e5);
+    expect(median(3)).toBeGreaterThanOrEqual(1e6); expect(median(3)).toBeLessThan(1e9);
   });
   it('each dungeon costs more than the last, and the taper keeps everything finite', () => {
     on();
@@ -60,8 +67,8 @@ describe('switch on: one curve, a magnitude a dungeon', () => {
     expect(decades(3) - decades(2)).toBe(2);
     for (let n = 4; n <= 13; n++) expect(decades(n) - decades(n - 1)).toBe(3);
     for (let n = 14; n <= 200; n++) expect(decades(n) - decades(n - 1)).toBe(1);
-    expect(Math.floor(decades(13))).toBe(36);
-    expect(Math.floor(decades(200))).toBe(223);
+    expect(decades(13)).toBe(36);
+    expect(decades(200)).toBe(223);
     for (const n of [13, 60, 200, 10_000]) for (const L of [2, 25, 500, 1e6]) expect(Number.isFinite(curvePrice('remodel', n, L))).toBe(true);
     expect(Number.isFinite(magnitude(1e9))).toBe(true);
   });
