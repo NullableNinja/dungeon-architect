@@ -7927,3 +7927,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-025 — I2 wiring: merge v1-build 592d2cc, E1b, E2b, E3, E4, E5, E6, E9
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Batch merged: `claude/v1-build` `592d2cc`, E1b `37de071` (economy v2 for new companies only; `econ?: 2` added beside `intro`/`liveEvents` in company.ts), E5 `74a730f`, E2 `4bad540` (already in via v1-build), E2b `54fe54d`, E4 `0592b86` (with E4b `3f393b8`, music calls, bestiary e2e), E6 `7c09600`, E3 `47850e6`, E9 `84cd2ec` (save.ts repair now `repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(...)))))`; the ledger carried 8 identical duplicate E9 ids, deduped). Gates: tsc 0; vitest 3278 passed / 2 failed (the known v1-build art tests) / 180 skipped; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring) 65 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-025.md).
+
+<!-- change: 20261226-claude-e2b-006 -->
+### 20261226-claude-e2b-006 — E2b: the run's music on E7's real routes and cues (plus the warning cue)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Base: `claude/v1-features` 63122470.
+- `ui/endless/runMusic.ts` now passes straight through to E7's `endlessMusic`, `useMusicRoute` and `cue`. Beds: `endless.run` by depth, `endless.boss` for the raider, the Nemesis and boss-room beats. Cues: `endless_warning`, `endless_floor_held`, `boss_down` and `endless_bank`. E7 removed its duplicate wiring (144db266).
+- Evidence: `tsc` 0; endless UI tests 11 passed; full vitest 3278 passed, with the 2 art-test failures already present on `claude/v1-build`. [Work log](worklogs/claude/20261226-claude-e2b-006.md).

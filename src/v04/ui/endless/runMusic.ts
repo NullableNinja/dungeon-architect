@@ -1,28 +1,27 @@
 /**
- * v1.0 E2b: the Overtime run's music (doc 77) through ONE seam, so E7's Endless states drop in with a one-file change.
- *
- * The lead asked for the states `endless.run` and `endless.boss` and the cues `endless_floor_held`, `endless_bank` and
- * `boss_down`. They are not in `ui/music` yet (its states are town, dungeons, raid, boss, event and menu), so until E7
- * lands them they map onto what exists:
- *   endless.run  → 'raid' (intensity climbs with the floor)   endless.boss → 'boss'
- *   endless_floor_held → the 'overtime_floor' cue (the bed ducks under it)   endless_bank → 'coin_shower'   boss_down → 'win'
- * When E7 ships the names, point `RUN_MUSIC` and `RUN_CUES` at them; the screens call only `useRunMusic` and `runCue`.
+ * v1.0 E2b: the Overtime run's music (doc 77) through ONE seam. The screens call only `useRunMusic` and `runCue`.
+ * Since E7's ids landed in `ui/music` (claude/v1-features 82050f5), this seam is a thin pass-through:
+ *  - beds: E7's `endlessMusic(floor, special)` routes: `endless.run` (0.35 → 0.9 with depth) or `endless.boss` (the
+ *    Nemesis at 1, the raider at 0.9). A boss-room beat on an ordinary floor plays `endless.boss` at 0.9 too.
+ *  - cues: E7's `cue(id)`, which plays the sfx and then the stinger: `endless_warning` as a raider or Nemesis floor
+ *    starts, `endless_floor_held`, `endless_bank` and `boss_down`.
  */
-import { useMusic, type MusicState } from '../music';
-import { play, type Sfx } from '../sound';
+import { cue, endlessMusic, useMusicRoute, type CueId, type MusicRoute } from '../music';
+import type { FloorKind } from '../../engine/endless/runState';
 
 export type RunMusicState = 'endless.run' | 'endless.boss';
-export type RunCue = 'endless_floor_held' | 'endless_bank' | 'boss_down';
+export type RunCue = Extract<CueId, 'endless_warning' | 'endless_floor_held' | 'endless_bank' | 'boss_down'>;
 
-/** The music state each Endless state plays as (E7: swap in the real states here). */
-export const RUN_MUSIC: Readonly<Record<RunMusicState, MusicState>> = { 'endless.run': 'raid', 'endless.boss': 'boss' };
-/** The cue each Endless moment plays as (E7: swap in the real cues here). */
-export const RUN_CUES: Readonly<Record<RunCue, Sfx>> = { endless_floor_held: 'overtime_floor', endless_bank: 'coin_shower', boss_down: 'win' };
-
-/** Claim the run's music while the run screen is up (null: claim nothing, e.g. on the results). */
-export function useRunMusic(state: RunMusicState | null, floor = 1): void {
-  // Tension climbs over the first 25 floors (the first Nemesis), then holds.
-  useMusic(state ? RUN_MUSIC[state] : null, Math.min(1, Math.max(0, (floor - 1) / 25)));
+/** The route and intensity for this moment of a run (null: claim nothing, e.g. once the run is paid). */
+export function runMusicFor(on: boolean, floor: number, kind: FloorKind, bossBeat: boolean): { route: MusicRoute; intensity: number } | null {
+  if (!on) return null;
+  const m = endlessMusic(floor, kind === 'party' ? null : kind);
+  return bossBeat && m.route === 'endless.run' ? { route: 'endless.boss', intensity: 0.9 } : m;
 }
-/** Play an Endless moment's cue (it passes the Sound setting like every other cue). */
-export function runCue(cue: RunCue): void { play(RUN_CUES[cue]); }
+/** Claim the run's music while the run screen is up. */
+export function useRunMusic(on: boolean, floor: number, kind: FloorKind, bossBeat: boolean): void {
+  const m = runMusicFor(on, floor, kind, bossBeat);
+  useMusicRoute(m?.route ?? null, m?.intensity);
+}
+/** Play an Endless moment's cue (its sfx, then its stinger; both pass the Sound and Music settings). */
+export function runCue(id: RunCue): void { cue(id); }
