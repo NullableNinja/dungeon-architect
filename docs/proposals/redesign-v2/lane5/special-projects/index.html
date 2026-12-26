@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Special Projects · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .ds-bar { display: block; }
+  .ds-bar > i[style*='width'] { transform: none; }
+  .l5-titled .ds-body-host { top: calc(var(--hud-h) + var(--title-h)); }
+  .l5-nobar .ds-body-host { bottom: 0; }
+  .sp-card { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .sp-card-h { display: grid; grid-template-columns: 72px 1fr; gap: var(--s3); align-items: center; }
+  .sp-card-h img { width: 72px; height: 72px; border-radius: var(--r-card); background: var(--surface-folder); }
+  .sp-card-h b { display: block; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+  .sp-card-h small { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .sp-ms { position: relative; height: 54px; margin: 0 14px; }
+  .sp-ms .ds-bar { position: absolute; left: 0; right: 0; top: 30px; }
+  .sp-ms span { position: absolute; top: 0; transform: translateX(-50%); display: grid; justify-items: center; font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .sp-ms img { width: 26px; height: 26px; }
+  .sp-ms span.is-got img { filter: drop-shadow(0 0 4px var(--role-reward)); }
+  .sp-ms span.is-best::after { content: 'best'; position: absolute; top: 46px; font: 900 var(--t-caption)/1 var(--f-body); color: var(--role-premium); }
+  .sp-chips { display: flex; gap: var(--s2); flex-wrap: wrap; }
+  .sp-ticket { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px 0 4px; border-radius: var(--r-pill); background: var(--surface-folder); font: 800 var(--t-caption)/1 var(--f-body); }
+  .sp-ticket img { width: 26px; height: 26px; }
+  .sp-handoff { display: grid; grid-template-columns: 56px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-card); outline: 2px dashed var(--edge-dk); outline-offset: -2px; }
+  .sp-handoff img { width: 56px; height: 56px; }
+  /* the takeover board */
+  .sp-status { display: grid; grid-template-columns: 44px 1fr auto; gap: var(--s2); align-items: center; padding: 6px var(--gutter); background: var(--frame); color: var(--text-on-dark); }
+  .sp-status img { width: 44px; height: 44px; }
+  .sp-status b { font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+  .sp-status small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); opacity: .85; }
+  .sp-status .sp-ms { margin: 0 10px; height: 44px; }
+  .sp-status .sp-ms span { color: var(--text-on-dark); }
+  .sp-status .sp-ms .ds-bar { top: 28px; }
+  .sp-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) center 70% / cover; }
+  .sp-token { position: absolute; width: 84px; height: 84px; left: 48%; top: 46%; transform: translate(-50%, -50%); filter: drop-shadow(0 4px 4px rgb(0 0 0 / .45)); }
+  .sp-hit { position: absolute; left: 58%; top: 34%; padding: 2px 10px; border-radius: var(--r-pill); background: var(--surface-card); color: var(--role-crew-ink); font: 400 var(--t-h1)/1.1 var(--f-brush); box-shadow: var(--lift-2); animation: sp-rise 1.2s var(--e-out) infinite; }
+  [data-motion='reduced'] .sp-hit { animation: none; }
+  @keyframes sp-rise { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-16px); opacity: 0; } }
+  .sp-ticker { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 8px; min-height: 44px; display: flex; align-items: center; padding: 4px 12px; border-radius: var(--r-card); background: rgb(248 241 227 / .94); color: var(--text); font: 700 var(--t-caption)/1.25 var(--f-body); }
+  .sp-dock { flex: none; display: grid; grid-template-columns: auto 1fr; gap: var(--s2); align-items: center; padding: var(--s2) var(--gutter) var(--s3); background: var(--frame); }
+  .sp-crate { display: grid; justify-items: center; gap: var(--s2); text-align: center; }
+  .sp-crate > img { width: 120px; height: 120px; }
+  .sp-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); width: 100%; }
+  .sp-items .k-tile { --rc: var(--r-rare); }
+  .sp-sum { display: grid; gap: var(--s2); }
+  .sp-crates { display: flex; gap: 6px; justify-content: center; }
+  .sp-crates img { width: 44px; height: 44px; }
+</style>
+</head>
+<body>
+<script>
+const BEFORE = (f) => '../_audit/special-projects/before/' + f + '.jpg';
+const RAIDER = 'ui/raider-hostile_takeover.webp';
+const MS = [[10, 'supply'], [25, 'supply'], [50, 'supply'], [75, 'rare'], [100, 'rare']];
+function milestones(K, pct, best, dark) {
+  return `<div class="sp-ms" aria-label="Milestone crates at 10, 25, 50, 75 and 100 percent">${MS.map(([p, c]) => `<span class="${pct >= p ? 'is-got' : ''}${best === p ? ' is-best' : ''}" style="left:${p}%">${K.icon('ui/chest-' + c + '_closed.webp', '')}${p}%</span>`).join('')}` +
+    `<span class="ds-bar" role="progressbar" aria-label="Damage banked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${Math.max(2, pct)}%"></i></span></div>`;
+}
+
+window.ROOM = {
+  lane: 5, id: 'special-projects', title: 'Special Projects', type: 'board',
+  summary: 'Bonus modes on your best dungeon. v2 names the tickets on the chip, says what a run pays before you spend one, shows every crate\'s items as they land and in the report, keeps the HUD honest (best updates at 100%), and gives the locked and empty states a reason and a time. Overtime is handed to the Endless Dungeon designer (see the card); the Hostile Takeover stays here. Every rule is unchanged except the one marked [Tommy].',
+  why: 'Special Projects are bonus modes on your deepest staffed dungeon. In the Hostile Takeover a corporate raider walks the board for 3 laps; every HP your traps and crew knock off is banked toward five milestone crates. You cannot lose: a run only pays more or less. Each run uses one Board approval; you get one a day and hold up to 3.',
+  states: [['fresh', 'Locked (fresh)'], ['20h', 'Hub (20 h)'], ['takeover', 'Takeover · rolling'], ['crate', 'Milestone crate'], ['result', 'Result'], ['empty', 'No approvals'], ['buyout', 'After a buyout']],
+  data: {
+    fresh: { rank: 1, ring: 0, gold: 0, souls: 0, at: 1 },
+    '20h': { rank: 7, ring: 0.5, gold: 911900, souls: 211, approvals: 1, best: 0, next: '11h' },
+    empty: { rank: 7, ring: 0.5, gold: 912100, souls: 321, approvals: 0, best: 100, next: '11h' },
+    buyout: { rank: 1, ring: 0, gold: 0, souls: 0, at: 1, bests: true },
+  },
+  render(state, d, K) {
+    if (state === 'fresh' || state === 'buyout') return locked(state, d, K);
+    if (state === '20h' || state === 'empty') return hub(state, d, K);
+    return board(state, K);
+  },
+  after(state, screen, K) { if (state === 'crate') setTimeout(() => K.open('sp-crate'), 300); },
+  act: {
+    start(el, K) { K.toast('1 Board approval used · 0 of 3 left'); setTimeout(() => K.go('takeover'), 600); },
+  },
+  before: { fresh: BEFORE('02-hub-locked-fresh'), '20h': BEFORE('05-hub-20h'), takeover: BEFORE('07-takeover-mid-roll'), crate: BEFORE('08-takeover-milestone-crate'), result: BEFORE('09-takeover-result'), empty: BEFORE('18-hub-no-tickets'), buyout: BEFORE('19-hub-relocked-after-buyout') },
+  notes: {
+    confusing: [
+      'SP-1: the "Projects" chip shows two unlabelled numbers; "Board approvals" and "shifts" are named only inside the hub (C3, F-14).',
+      'SP-2: "Send him in" and "Open the overtime sheet" spend a ticket and start at once; neither says what the run pays (C2).',
+      'SP-3: crates open straight into the inventory; the pop-up says "3 items banked" but not which, and filing shows nothing (C15).',
+      'SP-4: at 100% the HUD still says "Lap 1 of 3 · Best 0%" while the card says "a new best".',
+      'SP-5: "Board" means the game board, Board Meeting, Board of Directors, Strategy Board and Board approvals (C6).',
+      'SP-6: the locked sheet is one sentence, no progress; after a buyout the feature vanishes with no word that bests are kept (C8, C13).',
+      'SP-7: 20 h: the raider\'s 489.7K HP is gone in ~8 rolls, still in lap 1 of 3: no tension (rule; see [Tommy]).',
+    ],
+    changed: [
+      'Locked: a preview card (art, what it pays, "Opens after the Dungeon 6 clear", a progress bar to D6) and a Next card to Defend (C8, C13).',
+      'Hub is a room, not a sheet: title, one-line why, one card per project with its ticket chip ("1 of 3 Board approvals · next in 11h"), the milestone bar and the crates it pays (C3, C12).',
+      'One primary: "Start the Takeover · uses 1 of 1 approval" with the payout on its second line (C1, C2). The spend is announced with a delta toast (C15).',
+      'Board: one status line (raider, banked HP as a bar with crate markers, lap, best), the scene at 70%, one Roll button with an Auto-roll chip (M5). "Finish it" moves into the chip\'s pop-over.',
+      'Milestone crates reveal their three items in a popup with a Claim (C15); the report lists every crate (C10: what happened, why, next).',
+      'Best updates the moment you pass it; the 100% mark is labelled "best".',
+      'No approvals: the primary says why and when ("Next approval in 11h"), and the Next card reads "All caught up. A good place to stop." (C2, C8).',
+      'Overtime: a hand-off card to the Endless Dungeon prototype, pending the orchestrator\'s confirmation.',
+    ],
+    taps: [['Open the hub (from Dungeons)', 2, 1], ['Takeover: start and file (Finish it)', 5, 4], ['See what a crate gave', '— (not shown)', 0], ['Takeover by hand to 100%', '~12', '~11']],
+    perf: { before: { dom: 1419, longTaskMs: 165, imageKB: null }, after: { dom: 260, longTaskMs: null, imageKB: null }, note: 'Before: live 20 h at 4× CPU: the Takeover HUD mounts a second BoardStage over the Home board (1,419 nodes, 165 ms). After: the Takeover replaces the board instead of stacking on it (the live check counts the prototype\'s nodes; a built board adds about 300).' },
+    tommy: [{ rule: 'The raider\'s HP is fixed by the dungeon (489.7K at D13 on the 20 h save); 3 laps; milestones at 10/25/50/75/100% pay supply ×3, rare ×2.', proposal: 'Scale his HP to your board\'s expected damage over three laps (about 3× one lap), so 100% needs all three laps; or keep HP and add two bonus milestones (150%, 200%) for laps 2 and 3.', why: 'At 20 h a run ends in about 8 rolls in lap 1, so "3 laps" and the bar carry no tension and the mode is a free crate dispenser.' }],
+    links: [['Audit findings', '../_audit/special-projects/FINDINGS.md'], ['Pkg A 07 (approved)', '../../../prototypes/pkg-A/07-special-projects/index.html'], ['Endless Dungeon', '../../endless/index.html'], ['Dungeons (lane 1)', '../../lane1/dungeons/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C8: true, C10: true, C11: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+};
+
+function title(K) { return K.titlebar('Dungeons', 'Special Projects', { backHref: '../../lane1/dungeons/index.html' }); }
+
+function locked(state, d, K) {
+  const buy = state === 'buyout';
+  return `<div class="ds-app l5-titled">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}${title(K)}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll">` +
+    `<div class="k-hero">${K.icon(RAIDER, 'The corporate raider', 'ds-art k-sprite')}<h2>A raider, three laps, five crates</h2><span class="k-hero-m">A bonus mode on your best dungeon. Nothing can be lost.</span></div>` +
+    (buy ? `<div class="k-notice"><p>Your best (100%) is kept for the new company</p></div>` : '') +
+    `<div class="k-section"><h2>Opens after the Dungeon 6 clear</h2><small>You are at Dungeon ${d.at}</small></div>` +
+    `<div class="ds-bar" role="progressbar" aria-label="Progress to Dungeon 6" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${d.at - 1}"><i style="width:4%"></i></div>` +
+    `<div class="k-section"><h2>What it pays</h2><small>per run</small></div><div class="sp-crates">${MS.map(([, c]) => K.icon('ui/chest-' + c + '_closed.webp', c + ' crate')).join('')}</div><p class="k-why" style="text-align:center;margin-top:4px">3 supply crates and 2 rare crates at 10 to 100% damage</p>` +
+    `</div><div class="k-dock">${K.next({ title: 'Defend Dungeon 1', meta: 'Six clears open Special Projects', img: 'ui/ui-dungeons.webp', go: 'Defend', attrs: 'data-goto-room="../../lane1/raid/index.html"' })}</div></section></div>${K.bar('dungeons', { defend: { sub: 'Fair', compact: true } })}</div>`;
+}
+
+function hub(state, d, K) {
+  const has = d.approvals > 0;
+  return `<div class="ds-app l5-titled">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}${title(K)}<div class="ds-body-host"><section class="k-room is-paper">` +
+    `<div class="k-head"><div><h1>Special Projects</h1><p>Bonus modes on Dungeon 13. Nothing can be lost.</p></div><button type="button" class="ds-info ds-press" aria-label="How Special Projects work" data-open="k-help"><span>?</span></button></div>` +
+    `<div class="k-scroll"><div class="sp-card"><div class="sp-card-h">${K.icon(RAIDER, '', 'ds-art k-sprite')}<span><b>Hostile Takeover</b><small>A raider walks D13 for 3 laps. Every HP knocked off is banked.</small></span></div>` +
+    milestones(K, d.best, d.best || null) +
+    `<div class="sp-chips"><span class="sp-ticket">${K.icon('ui/ticket-board_approval.webp', '')}${d.approvals} of 3 Board approvals</span><span class="sp-ticket">+1 a day · next in ${d.next}</span><span class="sp-ticket">Best ${d.best}%</span></div></div>` +
+    `<div class="k-section"><h2>Overtime</h2><small>moving</small></div>` +
+    `<button type="button" class="sp-handoff ds-press" data-goto-room="../../endless/index.html">${K.icon('ui/ticket-overtime.webp', '')}<span><span class="k-row-t">Overtime becomes the Endless Dungeon</span><span class="k-row-m">Floor after floor, bank it all · see the Endless prototype</span></span></button>` +
+    `</div><div class="k-dock">` +
+    (has ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="start"><span>Start the Takeover</span><span class="k-btn-sub">uses 1 of ${d.approvals} approval · up to 5 crates</span></button>`
+      : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" aria-disabled="true" data-toast="Next approval in 11h"><span>Start the Takeover</span><span class="k-btn-sub">Next Board approval in ${d.next}</span></button>` + K.next({ done: true, title: 'All caught up. A good place to stop.', meta: 'Approvals wait and never expire' })) +
+    `</div></section></div>${K.bar('dungeons', { defend: { sub: 'Long odds', compact: true } })}</div>` +
+    K.helpSheet('Special Projects', [window.ROOM.why.split('. ').slice(0, 2).join('. ') + '.', 'Milestones at 10, 25, 50, 75 and 100% pay three supply crates and two rare crates. You cannot lose; the run only pays more or less.', 'One Board approval a run; one arrives each day and you hold up to 3. Nothing here is bought.'], 'Handbook: Special Projects');
+}
+
+function board(state, K) {
+  const pct = state === 'takeover' ? 52 : 100;
+  const banked = state === 'takeover' ? '258.3K' : '489.7K';
+  let dock = `<div class="sp-dock"><button type="button" class="ds-chip ds-press" data-open="sp-auto" aria-label="Rolling: by hand. Change">By hand ${K.svg.down}</button><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="crate"><span>Roll</span><span class="k-btn-sub">every hit is banked</span></button></div>`;
+  if (state === 'result') dock = '';
+  const html = `<div class="ds-app l5-nobar"><div class="ds-body-host" style="top:0"><section class="k-room is-dark">` +
+    `<div class="ds-titlebar" style="position:static;background:var(--frame);color:var(--text-on-dark)"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-state="20h">${K.svg.back}Projects</button><h1 class="ds-h1">Hostile Takeover</h1><button type="button" class="ds-info ds-press" aria-label="How the Takeover works" data-open="k-help"><span>?</span></button></div>` +
+    `<div class="sp-status">${K.icon(RAIDER, 'Vance Mergers', 'ds-art k-sprite')}<span><b>${banked} of 489.7K HP</b><small>Lap 1 of 3 · best ${pct >= 100 ? '100% (new)' : '0%'}</small></span><span class="k-n" style="font:400 var(--t-h1)/1 var(--f-brush)">${pct}%</span></div>` +
+    `<div class="sp-status" style="display:block;padding-top:0">${milestones(K, pct, pct >= 100 ? 100 : null)}</div>` +
+    `<div class="sp-scene" style="background-image:url('${K.art('boards/basement.webp')}')">${K.icon(RAIDER, 'The raider on the board', 'ds-art k-sprite sp-token')}` +
+    (state === 'takeover' ? `<span class="sp-hit" aria-hidden="true">+132.5K</span>` : '') +
+    `<div class="sp-ticker">${state === 'takeover' ? 'A trap files a grievance against him: 132,453 HP' : 'He leaves by the fire exit with 0 HP and a strongly worded memo'}</div></div>${dock}</section></div></div>`;
+  let over = '';
+  if (state === 'crate') over = `<section class="ds-popup" id="sp-crate" role="dialog" aria-modal="true" aria-labelledby="sp-crate-t" data-modal hidden><div class="sp-crate">${K.icon('ui/chest-rare_open.webp', 'Rare crate')}<h2 class="ds-h1" id="sp-crate-t" tabindex="-1">75% · rare crate</h2>` +
+    `<div class="sp-items">${[['weapon_axe_02', 'Fiscal Axe'], ['trinket_stamp_03', 'Rubber Stamp'], ['armor_crown_02', 'Crown of Quarters']].map(([i, n]) => `<div class="k-tile"><img class="ds-art" src="${K.art('gear/' + i + '.webp')}" alt=""><span class="k-tile-name">${n}</span><span class="k-tile-meta">Rare</span></div>`).join('')}</div>` +
+    `<div class="ds-popup-actions" style="width:100%"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="takeover">Claim · into Gear</button></div></div></section>`;
+  if (state === 'result') over = `<section class="k-ceremony"><div class="k-ceremony-body">${K.icon('ui/stamp-cleared.webp', 'Repelled in full')}<h2>100% · a new best</h2><p class="k-why">489.7K damage in lap 1 · 8 rolls. Your traps did 71%.</p>` +
+    `<div class="sp-crates">${MS.map(([, c]) => K.icon('ui/chest-' + c + '_open.webp', c + ' crate, opened')).join('')}</div><p class="k-why">13 items into Gear · 2 rare</p></div>` +
+    `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="empty"><span>File the report</span><span class="k-btn-sub">next approval in 11h · a good place to stop</span></button><button type="button" class="ds-btn ds-btn--ghost ds-press" style="color:var(--text-on-dark)" data-goto-room="../../lane3/gear/index.html">See the 13 items</button></div></section>`;
+  return html + over +
+    `<section class="ds-popover" id="sp-auto" role="dialog" aria-label="Rolling" hidden style="left:16px;bottom:84px"><p class="ds-popover-title">Rolling</p>` +
+    [['By hand', 'You press Roll'], ['Auto-roll', 'Rolls by itself, stops at each crate'], ['Finish it', 'Rolls to the end of lap 3 at once']].map(([a, b], i) => `<button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="${i === 0}" ${i === 2 ? 'data-goto-state="result"' : 'data-close'}><span><b>${a}</b><small>${b}</small></span>${K.svg.check}</button>`).join('') + `</section>` +
+    K.helpSheet('Hostile Takeover', ['A corporate raider walks your board for 3 laps. Every HP your traps and crew knock off is banked.', 'Crates land at 10, 25, 50, 75 and 100% and go straight into Gear. You cannot lose.'], 'Handbook: Special Projects');
+}
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

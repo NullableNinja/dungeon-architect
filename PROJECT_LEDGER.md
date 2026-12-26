@@ -5408,3 +5408,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; no `src/` or version change; design proposal, no rule change.
 - Audit of v0.30.0 at 390×844 (`docs/proposals/redesign-v2/lane5/_audit/competitor-analysis/`): 13 confusions (what the mode is, free or not, Recruit vs Send, what Intel buys, a raw ID in the Field Report), taps and 4× CPU timings.
 - Prototype `docs/proposals/redesign-v2/lane5/competitor-analysis/index.html` on the orchestrator's kit: start a visit 5 taps + scroll → 3; back to HQ 2 → 1; 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-001.md).
+
+<!-- change: 20261226-claude-redesign-l5-002 -->
+### 20261226-claude-redesign-l5-002 — Redesign v2 Lane 5: Special Projects and Board Meetings prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Audits of Special Projects, Board Meetings/Nemesis and Divisions/Item Audit (`docs/proposals/redesign-v2/lane5/_audit/`); prototypes `special-projects/` and `board-meetings/` on the kit, 0 console errors.
+- [Tommy] proposal: the Hostile Takeover raider's HP scales to three laps of damage (today 100% falls in lap 1 at 20 h). Overtime handed to the Endless Dungeon designer pending the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-l5-002.md).
