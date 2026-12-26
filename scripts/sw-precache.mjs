@@ -6,7 +6,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Files the shell never needs offline: source maps, the 512 px install icons (the OS fetches those itself) and woff (every browser that runs the game takes woff2). */
-const SKIP = [/\.map$/, /^icons\/(icon|maskable)-512\.png$/, /\.woff$/, /^sw\.js$/];
+const SKIP = [/\.map$/, /^icons\/(icon|maskable)-(512|1024)\.png$/, /\.woff$/, /^sw\.js$/]; // 1024: the store-listing icon (PR #87), never needed offline
 /** The app shell, precached on install: the page, every chunk and stylesheet, fonts, the manifest and the small icons. */
 const SHELL = [/^index\.html$/, /\.(js|css|woff2)$/, /^manifest\.webmanifest$/, /^favicon\.png$/, /^apple-touch-icon\.png$/, /^icons\/icon-192\.png$/];
 
