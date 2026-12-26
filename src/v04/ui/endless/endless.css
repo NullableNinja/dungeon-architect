@@ -39,6 +39,4 @@
 .ed-sketch line { stroke: currentColor; stroke-width: .012; opacity: .6; }
 .ed-sketch circle { fill: currentColor; }
 .ed-sketch circle.start { fill: var(--role-action); }
-.ed-card { display: grid; gap: 2px; width: 100%; min-height: 64px; padding: var(--s3); text-align: left; border-radius: var(--r-card); border: 2px solid var(--edge); background: var(--surface-card); color: var(--ds-text); cursor: pointer; }
-.ed-card:disabled { opacity: .6; }
 .ed-chip--preview { background: var(--role-premium); color: var(--ds-on-dark); }
