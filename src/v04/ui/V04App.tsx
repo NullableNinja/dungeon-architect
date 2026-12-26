@@ -64,6 +64,7 @@ import { UnlockCard } from './Unlocks';
 import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
 import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
+import { PreviewHub, previewFeatures } from './preview/PreviewHub'; // v1.0 doc 78 §6
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
 import { introSync } from '../engine/intro/progress'; // v1.0 E6
 import { departmentTour } from './guide/tours';
@@ -186,6 +187,7 @@ export function V04App() {
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false); // v1.0 doc 78 §6: the "New in preview" hub (no row while every switch is off)
   const [raidOpen, setRaidOpen] = useState(true);
   // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
   const lastRaid = useRef<string | undefined>(undefined);
@@ -518,6 +520,7 @@ export function V04App() {
     { id: 'settings', label: 'Settings', line: 'Sound, vibration, motion, text size, save code', icon: 'settings', run: () => setSettingsOpen(true) },
     { id: 'handbook', label: 'Employee Handbook', line: 'How every room works', icon: 'handbook', run: () => setShellSheet('handbook') },
     { id: 'everything', label: 'Everything, A to Z', line: 'Find any department and where it lives', icon: 'help', run: () => setShellSheet('everything') },
+    ...(previewFeatures().length > 0 ? [{ id: 'preview', label: 'New in preview', line: 'Try the v1.0 features still being built', icon: 'card' as const, run: () => setPreviewOpen(true) }] : []), // v1.0 doc 78 §6
     // Package C (lead decision): Clock out is retired from the Menu; the welcome-back sheet reports the time away.
   ]} />;
   return <CalmContext.Provider value={calmValue}><main className="v4-app ds-app">
@@ -566,6 +569,7 @@ export function V04App() {
     <FirstPaycheck company={company} act={act} now={clock} calm={calm && memo.length === 0 && !shiftOpen} />{/* Package D §6: the first paycheck */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
     <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
+    <PreviewHub company={company} act={act} open={previewOpen} onClose={() => setPreviewOpen(false)} onDefend={defend} />{/* v1.0 doc 78 §6: renders nothing with every switch off */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>

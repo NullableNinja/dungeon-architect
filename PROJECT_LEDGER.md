@@ -6786,3 +6786,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-008 — I2 wiring: add the New in preview hub (doc 78 §6)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - New `ui/preview/PreviewHub.tsx` + `preview.css` (tokens only) + `tests/v1-preview-hub.test.ts` (3). The "New in preview" sheet lists Store (E5 `StoreScreen`), Bestiary (E4 `BestiaryButton`; backfills the slice for a company made this session), Endless (E2 `EndlessScreen`, home → floor plan → Overtime run), Live events (opens E3's hub via `openEvents`), Season pass (E3c `SeasonRoom`, with its preview test kit). Each drill-in is full screen with "‹ New in preview" back. `previewFeatures()` is empty with every switch off. Checked in a VITE_PREVIEW=1 build at 390×844 on a fresh company (tour skipped): every entry opens and returns, 0 page errors. vitest 3148 passed / 180 skipped; LONG_GUARDS 62. [Work log](worklogs/claude/20261226-claude-v1-i2-008.md).
+
+<!-- change: 20261226-claude-v1-i2-009 -->
+### 20261226-claude-v1-i2-009 — I2 wiring: mount the New in preview hub and its menu row
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `V04App`: `previewOpen` state, a Menu row "New in preview" only when `previewFeatures().length > 0`, and one `<PreviewHub … onDefend={defend} />` mount next to `IntroLayer`. Normal build (switches off): no row, the hub renders null. [Work log](worklogs/claude/20261226-claude-v1-i2-009.md).
