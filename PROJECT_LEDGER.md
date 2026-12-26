@@ -6474,3 +6474,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - New `tests/h1-banned-words.test.tsx` scans UI and content strings against a `BANNED` list (failed first). The mode chip "Auto-path" and the memo "Auto-continue pick" (S2) are not changed.
 - Evidence: tsc 0; full vitest 2626 passed, 0 failed; phone e2e raid-room and a11y, 12 passed. [Work log](worklogs/claude/20261226-claude-h1-004.md).
 
+<!-- change: 20261226-claude-h1-005 -->
+### 20261226-claude-h1-005 — Q1-014 free Best team swap ahead of training; Q1-015 careers card; Q1-005 checked (no bug)
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- Q1-014: the advice offers a free "Best team: swap in stronger monsters" (`planBestTeam`) when idle monsters outclass the lost dungeon's guards. A staffing row now always ranks first. The 3h save's loss now advises the swap, not "Train Grit · 291 gold".
+- Q1-015: the careers card is titled "Career Paths Are Open" and no longer fires once a monster follows a path (old saves).
+- Q1-005: the pause fires at the 2nd loss, per the engine probe and Q1's own journal step 022. The later cards counted 3 and 4 because the bot pressed Retry.
+- Evidence: tests failed first; tsc 0; full vitest 2629 passed, 0 failed; LONG_GUARDS 62/62; phone e2e 42 passed. [Work log](worklogs/claude/20261226-claude-h1-005.md).
+
