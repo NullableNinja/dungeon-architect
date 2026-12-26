@@ -386,7 +386,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     {/* S2 dock: Autopilot · Roll · Speed (Leave moved to the raid menu) */}
     <div className="v5-raid-controls s2-dock">
       {hidden.autopilot ? <span className="s2-dock-gap" /> : <RaidModeChip label={AUTOPILOT.find(a => a.id === autopilot)!.label} auto={level > 0} open={modeOpen} onOpen={() => setModeOpen(true)} />}
-      <button type="button" className={`v5-roll s2-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} data-coach="raid.roll" disabled={!settled || r.stage !== 'roll'} {...hold} onClick={() => { handRoll.current = true; roll(); }}>{/* v1.0 W5 R-034: named by its visible text */}
+      <button type="button" className={`v5-roll s2-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} data-coach="raid.roll" data-starting={starting || undefined} disabled={!settled || r.stage !== 'roll'} {...hold} onClick={() => { handRoll.current = true; roll(); }}>{/* v1.0 W5 R-034: named by its visible text */}
         <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
         <span className="s2-roll-text">
           {/* v1.0 W4 R-018: while the raid waits on another choice, the greyed button says which (same size as "Roll dice") */}

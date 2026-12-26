@@ -143,3 +143,5 @@
 .s2-battle .v4-arena { height: clamp(240px, 44dvh, 420px); }
 .v5-raid .s2-battle .ux2-fight-label { display: grid; justify-content: start; gap: 0; }
 .v5-raid .s2-battle .ux2-fight-label small { font-weight: 800; }
+/* one deep-red primary on screen: while the first-raid card is up, its Open the doors is the primary and Roll steps back */
+.v5-raid .s2-roll[data-starting] { --pm-btn: var(--surface-tab); background: var(--surface-tab); color: var(--s2-ink); box-shadow: var(--lift-btn); }
