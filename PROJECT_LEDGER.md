@@ -6180,3 +6180,24 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
 - Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
 - `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+<!-- change: 20261226-claude-music-002 -->
+### 20261226-claude-music-002 — E7: the music API for the v1.0 feature streams, the Bestiary and Endless states, 14 new stingers
+- Date: 2026-12-26 UTC. Actor: Claude (stream E7, doc 78). Branch `claude/music-procedural`, at 3afb784 (`claude/v1-build`) plus this commit. Version unchanged; no PR; no lead-owned file changed.
+- **API ([doc 77 §6](docs/77_MUSIC.md)).** One line per screen: `useMusicRoute(route, intensity?)`, `useCue(key, cue)`, `cue(cue)`, plus `onCue` for tests.
+  - Routes: `town.street`, `endless.builder`, `endless.run`, `endless.boss`, `events`, `events.minigame`, `bestiary`, `store`, `menu`. A feature route outranks its room.
+  - Cues: ready, soft_wall, walkthrough_beat, walkthrough_done, street_step, endless_warning, endless_floor_held, endless_bank, boss_down, event_tile, jackpot, bullseye, season_finale, page_complete, secret, records_complete. Each is the moment's sfx plan plus a stinger after it.
+- **Doc 76 rules adopted:**
+  - `bestiary` (MU-05) and `endless` (MU-06) states;
+  - a newer stinger cuts an older one, and stingers duck about 12 dB for their length plus 0.3 s;
+  - a hidden tab fades over 400 ms;
+  - Crew shares the Town theme;
+  - only the final boss uses `boss`.
+- **Gates:**
+  - tsc 0; vitest 2583 passed, 0 failed (27 music tests: `music.test.ts` plus the new `music-v1.test.ts`);
+  - build OK: the entry is +633 B and the lazy `director` chunk is 18.0 KB (6.4 KB gzip);
+  - phone e2e (preview port 4887, `--retries=1 --trace off`): 155 passed, 1 skipped, 0 flaky;
+  - raid profile at 4× CPU: the music is 0.40–0.42 % of main-thread time, and its longest run is 7.5 ms.
+  - The same build with music off had 37 long tasks (longest 205 ms), against 7–11 on the v0.30 base. That is for Q3 to look at; it is not music.
+  - LONG_GUARDS not run: no engine or economy file changed.
+- **Samples:** 18 new WAVs in `docs/audio-samples/music/`. [Work log](worklogs/claude/20261226-claude-music-002.md).
+- **Open:** the streams still have to call the hooks; Calm audio (needs S6's Settings); boss signature files; Tommy's by-ear check.
