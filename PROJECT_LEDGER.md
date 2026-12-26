@@ -5273,3 +5273,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Open, for the real-phone check:** in 4 of 12 fresh/3 h runs the board went lean at a fork (props and decals dropped). The cause was not found. Fallback if a phone shows it: drop the Diorama's per-element cache.
 - **Gates on the merged tree:** tsc 0; full vitest 2529 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 62/62.
 - **This is the build the final frozen-build QA re-check runs on** (doc 65 wave 3). Full gates in `release.sh 0.29.0`. [Work log](worklogs/claude/20261226-claude-v0290-001.md).
+
+<!-- change: 20261226-claude-final-qa-001 -->
+### 20261226-claude-final-qa-001 — VQ29-04: Best team and Upgrade posts commit on the live company
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, final frozen-build re-check, doc 65 wave 3). Branch `claude/v1-final-qa` on 6800d7e (v0.29.0). Version unchanged.
+- Cause: the Dungeons board's Best team and Upgrade posts committed a render-time copy (`act(() => plan.company)`), so an action landing between the render and the commit (e.g. a Collect) was undone (Low; takings stayed pending).
+- Fix: both re-plan inside `act(c => …)` on the live company (`BoardStaff.tsx`). No rule or value change.
+- Tests: new `tests/v20-dungeons-first.test.tsx` VQ29-04 case failed first (both halves), 12/12 after. [Work log](worklogs/claude/20261226-claude-final-qa-001.md).

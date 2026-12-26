@@ -169,7 +169,8 @@ export function useBoardStaff({ company, act, d, open }: { company: CompanyState
     if (!best || best.reason) return;
     const plan = planBestTeam(company, d.n, power);
     if (plan.reason) return;
-    act(() => plan.company, 'level');
+    // VQ29-04: re-plan on the live company, so an action that landed after this render is not reverted.
+    act(c => { const live = planBestTeam(c, d.n); return live.reason ? c : live.company; }, 'level');
     setUndo({ label: 'Best team', snap: plan.undo });
     say(`Best team: ${plan.moves} change${plan.moves === 1 ? '' : 's'}, PWR ${signed(plan.after - plan.before)}.`);
   };
@@ -242,13 +243,13 @@ export function useBoardStaff({ company, act, d, open }: { company: CompanyState
       {carry?.via === 'drag' && carried && <><Face m={carried} /><small>{hovered && hover ? staffLines(hovered, carry.name, thereName(hover)).chip : carry.from ? 'move' : 'post'}</small></>}
     </div>, document.body)}
     <UpgradePostsSheet open={upgrading} company={company} power={power} max={upMax} onClose={() => setUpgrading(false)}
-      onCommit={plan => { act(() => plan.company, 'level'); setUndo({ label: `Upgrade posts (${plan.swaps.length})`, snap: plan.undo }); setUpgrading(false); say(`Posts upgraded: ${plan.swaps.length} swap${plan.swaps.length === 1 ? '' : 's'}, PWR ${signed(plan.gain)}.`); }} />
+      onCommit={(plan, size) => { act(c => planUpgradePosts(c, size).company, 'level'); /* VQ29-04: on the live company */ setUndo({ label: `Upgrade posts (${plan.swaps.length})`, snap: plan.undo }); setUpgrading(false); say(`Posts upgraded: ${plan.swaps.length} swap${plan.swaps.length === 1 ? '' : 's'}, PWR ${signed(plan.gain)}.`); }} />
   </>;
   return { open, rootRef, carry, idle, openDesks, board: { postDecor, postNote, holdPan }, onTile, onBossRoom, tray, layers, undo, undoLast };
 }
 
 /** Upgrade posts (every dungeon, frontier first): the bulk kit's ×1 / ×10 / Max, each swap listed before you confirm. */
-function UpgradePostsSheet({ open, company, power, max, onClose, onCommit }: { open: boolean; company: CompanyState; power: Map<string, number>; max: UpgradePostsPlan | null; onClose: () => void; onCommit: (plan: UpgradePostsPlan) => void }) {
+function UpgradePostsSheet({ open, company, power, max, onClose, onCommit }: { open: boolean; company: CompanyState; power: Map<string, number>; max: UpgradePostsPlan | null; onClose: () => void; onCommit: (plan: UpgradePostsPlan, size: BulkSize) => void }) {
   const [size, setSize] = useState<BulkSize>('max');
   // A plan is deterministic step by step, so ×1 and ×10 are the first steps of Max (the commit plans its size again).
   const prefix = (s: BulkSize) => { const swaps = max ? max.swaps.slice(0, STEP_CAP[s]) : []; return { swaps, gain: swaps.reduce((t, x) => t + x.gain, 0) }; };
@@ -259,7 +260,7 @@ function UpgradePostsSheet({ open, company, power, max, onClose, onCommit }: { o
     <p className="df-sheet-lede">Idle monsters take open desks, or replace the weakest guard they beat, newest dungeon first. Guards they replace go to the break room.</p>
     {plans && <BulkControl room="upgrade-posts" sizes={UPGRADE_SIZES} initial="max" label="How many posts to upgrade"
       onSize={setSize} quote={s => { const p = plans.get(s)!; return { line: p.swaps.length ? `${p.swaps.length} swap${p.swaps.length === 1 ? '' : 's'} · PWR ${signed(p.gain)}` : 'No idle monster is stronger than a guard.', commit: p.swaps.length ? `Upgrade · ${signed(p.gain)} PWR` : 'Upgrade', reason: p.swaps.length ? null : 'Nothing to upgrade' }; }}
-      onCommit={s => { const p = planUpgradePosts(company, s, power); if (p.swaps.length) onCommit(p); }} />}
+      onCommit={s => { const p = planUpgradePosts(company, s, power); if (p.swaps.length) onCommit(p, s); }} />}
     {plan && plan.swaps.length > 0 && <ul className="df-swaps" aria-label="Swaps">
       {plan.swaps.map((s, k) => { const m = company.monsters.find(x => x.uid === s.uid), o = s.out ? company.monsters.find(x => x.uid === s.out) : null;
         return <li key={k}>{m && <Face m={m} />}<span><b>{monsterName(company, s.uid)}</b> {o ? `replaces ${monsterName(company, s.out!)}` : 'takes an open desk'}<small>{dn(s.n, s.post)}</small></span><em>{signed(s.gain)}</em></li>; })}

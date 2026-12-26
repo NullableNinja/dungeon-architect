@@ -179,6 +179,35 @@ describe('staffing on the Dungeons board', () => {
     reactAct(() => commit.click());
     for (const d of c.dungeons) expect(postsJson(latest, d.n)).toBe(postsJson(plan.company, d.n));
   });
+  // VQ29-04 (docs/audits/2026-12-26-v029-final-qa.md): the commit re-plans on the live company, so an action that
+  // lands between the render and the commit (a Collect, here +777 gold) is not reverted by a render-time copy.
+  let armed = false;
+  function LaterHost({ start, n }: { start: CompanyState; n: number }) {
+    const [c, setC] = useState(start);
+    latest = c;
+    const act: Act = (fn => { const bump = armed; armed = false; setC(x => fn(bump ? { ...x, gold: x.gold + 777 } : x)); }) as Act;
+    return <HomeScreen company={c} act={act} focus={n} />;
+  }
+  it('VQ29-04 Best team and Upgrade posts commit on the live company, keeping an action that landed after the render', () => {
+    const c = golden();
+    latest = c; reactAct(() => root.render(<LaterHost start={c} n={5} />));
+    openTray();
+    const gold0 = latest.gold;
+    armed = true; reactAct(() => $('[data-best-team]').click());
+    expect(latest.gold).toBe(gold0 + 777);
+    expect(postsJson(latest, 5)).toBe(postsJson(planBestTeam(c, 5).company, 5));
+    reactAct(() => root.unmount()); root = createRoot(host);
+    const c6 = golden();
+    latest = c6; reactAct(() => root.render(<LaterHost start={c6} n={6} />));
+    openTray();
+    const before = latest.gold;
+    reactAct(() => $('[data-upgrade-posts]').click());
+    const sheet = $<HTMLElement>('[data-bulk="upgrade-posts"]');
+    const commit = [...sheet.querySelectorAll<HTMLButtonElement>('button')].find(b => /^Upgrade/.test(b.textContent!.trim()))!;
+    expect(commit.disabled).toBe(false);
+    armed = true; reactAct(() => commit.click());
+    expect(latest.gold).toBe(before + 777);
+  });
   it('axe: nothing structural is wrong with the tray open and mid-carry', async () => {
     render(golden(), 5);
     openTray();
