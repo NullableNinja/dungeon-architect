@@ -8254,3 +8254,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:**
   - tsc 0; build 0; full vitest 3311 passed, 0 failed.
   - Phone e2e 78 passed, 2 failed: the known `.cr-count`/`.sb-chip` cases on this branch alone, which pass once S3's fix is in. [Work log](worklogs/claude/20261226-claude-v1-k1-014.md).
+
+<!-- change: 20261226-claude-v1-k1-015 -->
+### 20261226-claude-v1-k1-015 — K1: the Tavern never shows a Gems pill (lead, Q1-009); a test pins it
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- Already fixed in k1-007 on v1-ui: the Tavern shows gold and souls. v1-build and v1-features still carry the old gems line until they take v1-ui.
+- **New test:** the Tavern shows souls with the Store on (contracts cost souls, per `contractTerms`) and off. The comment explains why the pill is not read from `contractTerms`, which returns gems with the Store off.
+- **Gates:** tsc 0; tests 41/41. [Work log](worklogs/claude/20261226-claude-v1-k1-015.md).
