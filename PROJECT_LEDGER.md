@@ -8376,3 +8376,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - `previewKit()` adds 6 Raffle Tickets so the Shredder can be played in the preview (preview build only). The lazy entry was already done in e3c-017.
 - `npx tsc --noEmit`: 0. `tests/v1-season-ui.test.tsx`: 16 passed.
 - [Work log](worklogs/claude/20261226-claude-e3c-018.md).
+
+<!-- change: 20261226-claude-v1-i2-033 -->
+### 20261226-claude-v1-i2-033 — I2 wiring: merge H1 spec drift fix, E3 lazy events, E3c
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-h1` `8784f72` (switches-on spec drift: `skipTour` locator handler in session.mjs, Case Files → Bestiary branch in tabs, offline skipped in preview; plus H1's small advice/help/nowSteps fixes and two tests), E3 `55aac9c` (live events lazy; its lead seam has V04App import `clockOf`/`liveEventsTick` from `./liveEvents/eager`), E3c `a67a981` (lazy season preview entry; test kit grants 6 Raffle Tickets). Gates: tsc 0; vitest 244 files / 3348 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head a0b44d7: 80 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-033.md).
