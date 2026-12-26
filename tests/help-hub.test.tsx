@@ -12,7 +12,9 @@ import { startRaid } from '../src/v04/engine/raid';
 import { hire, tavernRarities } from '../src/v04/engine/actions';
 import { hireCostFor } from '../src/v04/engine/roster';
 import { postOf, station, unstation } from '../src/v04/engine/dungeon';
-import { defendState } from '../src/v04/ui/defend';
+import { defendState, frontierOf, previewRaid } from '../src/v04/ui/defend';
+import { crewPower, getStronger } from '../src/v04/engine/advice';
+import { levelAllPlan } from '../src/v04/engine/branches';
 import { decodeSave } from '../src/v04/engine/save';
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
 import { PAGE_IDS, type PageId } from '../src/v04/ui/help/handbookCore';
@@ -20,6 +22,8 @@ import { pageHidden } from '../src/v04/ui/help/seen';
 import { CHAPTERS, PAGE_TARGET, firstSentence, matches, questionOf } from '../src/v04/ui/help/questions';
 import { MOVES, moveLive, movesFor } from '../src/v04/ui/help/moved';
 import { setFeature } from '../src/v04/engine/features';
+import * as LE from '../src/v04/engine/liveEvents';
+import { closeEvents, eventsFrom, openEvents } from '../src/v04/ui/liveEvents/store';
 import { whatNext } from '../src/v04/ui/help/whatNext';
 import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
 import { HelpHub, NextCard } from '../src/v04/ui/help/HelpMenu';
@@ -146,7 +150,7 @@ describe('What should I do next?', () => {
     expect(html).toContain('Find a room or a rule');
   });
   it('the rows this module writes fit two lines (I1, C7: at most ~90 characters at 390 px; the card clamps the rest)', () => {
-    const own = /^(boss-move|free-hire|defend-|resume-raid|read-report|ready:)/;
+    const own = /^(boss-move|free-hire|defend-|resume-raid|read-report|ready:|risky:|branch:)/;
     let blocked = newCompany('s6-why', 0); for (const m of blocked.monsters) blocked = unstation(blocked, m.uid);
     const cases = [...SAVES.map(fixture), fixture('raid-fork'), fixture('state-outcome'), newCompany('s6-why2', 0), blocked];
     let seen = 0;
@@ -322,5 +326,65 @@ describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
     expect(resumed).toBe(1);
     expect(gone).toHaveLength(0);
     reactAct(() => root.unmount()); host.remove();
+  });
+});
+
+describe("Tommy's playtest: Risky leads with the best fix; a branch that pays back within the hour ranks", () => {
+  it('when the next raid reads Risky, the answer leads with the engine\'s best fix (Get Stronger\'s pick)', () => {
+    const c = fixture('0.5h');
+    const base = { ...c, lastOutcome: null };
+    expect(previewRaid(base, frontierOf(base).n)?.threat).toBe('risky');
+    const a = whatNext(c, NOW, TODAY);
+    expect(a.step!.id).toMatch(/^risky:/);
+    expect(a.step!.why).toMatch(/^The next raid reads Risky\./);
+    const pick = getStronger(base, frontierOf(base).n, 3).find(x => x.kind !== 'replay')!;
+    expect(a.step!.text).toBe(pick.title); // the same fix the loss screen offers
+    expect(crewPower(a.step!.apply!(c), frontierOf(base).n)).toBeGreaterThan(crewPower(c, frontierOf(base).n));
+  });
+  it('a free fix (idle monsters, the Chair…) still leads a Risky dungeon', () => {
+    expect(whatNext(fixture('8h'), NOW, TODAY).step!.id).toBe('post-idle');
+    expect(whatNext(fixture('20h'), NOW, TODAY).step!.id).toMatch(/^chair:/);
+  });
+  it('a Branch Office buy that pays back within an hour ranks among the rows, with its gain and payback', () => {
+    const c = fixture('20h');
+    const plan = levelAllPlan(c, 1, NOW, 1);
+    expect(plan.buys.length).toBe(1);
+    const a = whatNext(c, NOW, TODAY);
+    const row = [a.step, ...a.more].find(r => r?.id.startsWith('branch:'))!;
+    expect(row).toBeTruthy();
+    expect(row.text).toMatch(/^(Level up|Hire|Promote) the .+ (branch|supervisor)$/);
+    expect(row.why).toMatch(/^\+\S+ gold an hour\. Pays back in (\d+ min|1 h)\.$/);
+    const after = row.apply!(c);
+    expect(after.gold).toBeLessThan(c.gold);
+  });
+});
+
+describe('E3 live events in "What should I do next?" (doc 72 §7.3)', () => {
+  const day = '2026-12-28';
+  const opened = (): CompanyState => {
+    const base = newCompany('s6-ev', 0); const c = { ...base, counters: { ...base.counters, raids: 10 } };
+    return { ...LE.liveEventsTick(c, startRaid(c, 1), { day, hour: 10 }, 0), raid: null };
+  };
+  it('shows today\'s job, then steps to claim, below the leading fix; Go opens the events hub', () => {
+    setFeature('liveEvents', true);
+    try {
+      const c = opened();
+      const a = whatNext(c, NOW, TODAY);
+      expect(a.step!.id.startsWith('event:')).toBe(false); // never above the frontier fix
+      const row = a.more.find(m => m.id.startsWith('event:'))!;
+      expect(row.id).toBe('event:job');
+      expect(row.text).toMatch(/^Today's Job: .+ \(\d+ of \d+\)$/);
+      const done = { ...c, stats: { ...c.stats, upgrades: 999 }, liveEvents: { ...c.liveEvents!, counts: { stickers: 99, jackpots: 0, repels: 99, multipliers: 99, games: 99, rolls: 0 } } };
+      expect(whatNext(done, NOW, TODAY).more.find(m => m.id.startsWith('event:'))!.text).toMatch(/^Shred Week: 1 step to claim$/);
+      // Go opens the hub from the Menu
+      const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+      reactAct(() => root.render(<NextCard answer={{ kind: 'step', step: row, more: [], waiting: null }} onRun={s => { if (s.id.startsWith('event:')) openEvents('week', 'Menu'); }} />));
+      reactAct(() => host.querySelector<HTMLButtonElement>('[data-next-go]')!.click());
+      expect(eventsFrom()).toBe('Menu');
+      reactAct(() => root.unmount()); host.remove(); closeEvents();
+    } finally { setFeature('liveEvents', null); }
+  });
+  it('is absent while the switch is off', () => {
+    expect([whatNext(opened(), NOW, TODAY).step, ...whatNext(opened(), NOW, TODAY).more].some(s => s?.id.startsWith('event:'))).toBe(false);
   });
 });

@@ -8662,3 +8662,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-017 — S6 bundle budget: the Menu's lower half lazy; handbook.json split so the pages load with the Handbook
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). Entry JS gzip 550,669 → 543,159 (−7.5K of the −15K asked). The Menu's search results, settings, rows and "Where did it go?" are a lazy chunk prefetched on idle, and the button and "What should I do next?" stay eager. ChatGPT's handbook.json is now content/help/handbook-text.json (eager) plus handbook-pages.json (with the Handbook chunk), also out of the engine's content/*.json loaders. Evidence: vitest 2704 passed, 0 failed; phone e2e 78 passed. Remaining options in the work log. [Work log](worklogs/claude/20261226-claude-s6-017.md).
 
+<!-- change: 20261226-claude-s6-018 -->
+### 20261226-claude-s6-018 — S6 (Tommy's playtest): Risky leads with the best fix; a branch that pays back within the hour ranks; E3's event row
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What should I do next?" leads with Get Stronger's pick when the next raid reads Risky (free fixes still first). It shows the Branch Office buy that pays back soonest within an hour as the first extra row, and E3's event job or claim as the third. Evidence: help-hub 34 passed; vitest 3378 passed, 0 failed; phone e2e 80 passed. [Work log](worklogs/claude/20261226-claude-s6-018.md).
+

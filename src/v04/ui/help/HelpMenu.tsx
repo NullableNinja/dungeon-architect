@@ -25,6 +25,7 @@ import type { MotionChoice } from '../system/feel';
 import { Icon } from '../system/primitives';
 import type { PageId } from './handbookCore';
 import { runStep, stepTarget } from './runStep';
+import { openEvents } from '../liveEvents/store'; // E3: the store file, not the index (bundle budget)
 import { whatNext, type ReadyPrompt, type WhatNext } from './whatNext';
 import './hub.css';
 
@@ -86,6 +87,7 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
     play('tap'); p.onClose();
     // A finished report covers the board: a row that needs the board files it first (as the report's own Stations link does).
     if (s.id === 'resume-raid' && p.onResume) { p.onResume(); return; } // straight back into the raid, as Defend's Resume
+    if (s.id.startsWith('event:')) { openEvents('week', 'Menu'); return; } // E3: the events hub (doc 72)
     if (p.company.lastOutcome && s.id !== 'read-report' && stepTarget(s)?.room === 'dungeons') p.act(dismissOutcome);
     runStep(s, { act: p.act, go: p.go });
   };
