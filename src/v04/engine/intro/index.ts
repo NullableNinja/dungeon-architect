@@ -2,3 +2,4 @@
 export * from './beats';
 export * from './state';
 export * from './progress';
+export * from './staging';

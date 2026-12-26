@@ -6188,3 +6188,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-005 -->
 ### 20261226-claude-v1-e6-005 — E6: merge `claude/v1-build` (canonical feature switches)
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Took the lead's `engine/features.ts` (E6's draft dropped); `intro` switch unchanged in use. tsc 0; intro, features and first-session tests 37 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-005.md).
+
+<!-- change: 20261226-claude-v1-e6-006 -->
+### 20261226-claude-v1-e6-006 — E6 slice 4: Dungeon 1 staging rules (doc 74 §6) as intro-gated pure functions
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`. Lead approved the approach and the b10 side beat.
+- `engine/intro/staging.ts`: one alarm at turn 12 (boss room only), forks resolve themselves until raid 4, D2 tiles as corridors (card shrine from raid 3), a safe 50-gold loss, takings 150/200/250/400/600 + 1,000 clear bonus, the Acting supervisor at the clear. Every function returns "no change" outside a staged raid. `WIRING` lists the seven one-line raid.ts call sites for I2.
+- Evidence: tsc 0; full vitest 2600 passed / 180 skipped; staging tests 8 passed. Open: party table and champion tuning (E1b / content); a rehearsal pass once wired. Status: READY FOR REVIEW. [Work log](worklogs/claude/20261226-claude-v1-e6-006.md).
