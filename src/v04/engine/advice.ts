@@ -14,7 +14,8 @@ import { reviewRaids } from './data05';
 import { RAID, raidIncomePerHour, tempSalary } from './data05';
 import { capacity, dungeonOf, emptyDesks, hireTemps, pendingIncome, postKey, postOf, postsOf, tempsAt, tileUpgradeCost, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { autoEquip } from './equip';
-import { chooseBuild, chooseMemo, choosePath, dismissOutcome, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
+import { dismissOutcome, startRaid } from './raid';
+import { nextRaidOdds, ODDS_CANDIDATES, type RaidOdds } from './odds';
 import { hireCostFor, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { fullAmount } from './format'; // v0.10-int
 import { monsterRarity } from './recruit';
@@ -60,57 +61,23 @@ export function crewPower(c: CompanyState, n: number): number {
 }
 
 // ---------- H1 (20261226-claude-h1-009, the lead's ruling): the odds of the next raid ----------
-/** Scratch raids per read when ranking fixes (a full D5 raid simulates in ~5 ms on a desktop). */
-export const ODDS_SIMS = 4;
-/** H1 (h1-014): candidates whose odds are read when ranking (the first ones in power order; the rest keep that order). */
-export const ODDS_CANDIDATES = 6;
-export interface RaidOdds { /** Share (0-1) of scratch raids the crew wins. */ win: number; /** Mean share (0-1) of the party's HP gone when the raid ends. */ worn: number }
-/**
- * The odds of the next raid at dungeon n: `ODDS_SIMS` whole raids played on scratch copies of the company (startRaid is
- * pure; each copy gets its own raid seed), plain choices throughout (first card, first build, first memo option, forks in
- * turn). H1 (h1-014): the boss rooms alone (the threat read at the doors) missed what the board does, and called raids
- * Long odds that the crew wins 8 times in 8 at Dungeon 5. Null when no raid can start (nobody posted, a raid on).
- */
-export function nextRaidOdds(c: CompanyState, n: number, sims = ODDS_SIMS): RaidOdds | null {
-  const base = c.lastOutcome ? dismissOutcome(c) : c;
-  if (base.raid) return null;
-  let wins = 0, worn = 0, ran = 0;
-  for (let i = 0; i < sims; i++) {
-    let x: CompanyState;
-    try { x = startRaid({ ...base, counters: { ...base.counters, raids: base.counters.raids + 7919 * (i + 1) } }, n); } catch { return null; }
-    const max = x.raid!.heroes.reduce((t, h) => t + h.maxHp, 0) || 1;
-    let left = x.raid!.heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
-    for (let guard = 0; guard < 800 && x.raid; guard++) {
-      const r = x.raid;
-      left = r.heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
-      try {
-        if (r.stage === 'roll') x = rollDie(x, 0);
-        else if (r.stage === 'battle') x = resolveRaidBattle(x);
-        else if (r.stage === 'pick') x = pickOffer(x, r.offer![0]!);
-        else if (r.stage === 'build') x = chooseBuild(x, 0);
-        else if (r.stage === 'memo') x = chooseMemo(x, 0);
-        else if (r.stage === 'fork') x = choosePath(x, r.fork!.options[r.turn % r.fork!.options.length]!);
-        else break;
-      } catch { break; }
-    }
-    if (x.raid) continue; // stuck: not counted
-    ran += 1;
-    if (x.lastOutcome?.won) { wins += 1; worn += 1; } else worn += Math.min(1, Math.max(0, 1 - left / max));
-  }
-  return ran ? { win: wins / ran, worn: worn / ran } : null;
-}
+export { nextRaidOdds, ODDS_SIMS, type RaidOdds } from './odds';
 /** The odds band (Long odds 0 · Even odds 1 · Likely win 2), on the forecast's final-gate cut-offs. */
 export const oddsBand = (win: number) => (win >= THREAT_CUTS.finalFavoured ? 2 : win >= THREAT_CUTS.finalEven ? 1 : 0);
 /**
- * H1 (h1-010, the lead's ruling): how many times the crew's strength the next party is, read from the same test raids:
- * the boss rooms take `worn` of the party's HP, so the party is about 1/worn crews strong. Null when the crew is not
- * outmatched (it wins half the test raids or more) or no raid can start.
+ * H1 (h1-010; h1-017, Q1-032): how far above the crew the next party stands, from the same scratch raids, as a band:
+ * the share of the party's HP the crew takes before the raid is lost. Under 35% it is "well above your crew's strength",
+ * up to 60% "about 2×", beyond that "just above". (A raw 1/worn ratio said "20×" for a raid one promotion then won.)
+ * Null when the crew is not outmatched (it wins half the scratch raids or more) or no raid can start.
  */
-export function strengthGap(c: CompanyState, n: number): number | null {
+export type StrengthGap = 'well above' | 'about 2×' | 'just above';
+export function strengthGap(c: CompanyState, n: number): StrengthGap | null {
   const o = nextRaidOdds(c, n);
   if (!o || o.win >= THREAT_CUTS.finalEven) return null;
-  return Math.round(10 / Math.max(0.05, o.worn)) / 10;
+  return o.worn < 0.35 ? 'well above' : o.worn < 0.6 ? 'about 2×' : 'just above';
 }
+/** The Why's words for a gap: "well above your crew's strength", "about 2× your crew's strength". */
+export const gapWords = (g: StrengthGap) => `${g} your crew's strength`;
 /**
  * H1 (20261226-claude-h1-013, the lead's ruling): the honest line when no fix the player can afford lifts the odds
  * above Long: the nearest real path, priced. "Long odds with any fix you can afford. Train Might +5 (420 gold), or earn
@@ -369,6 +336,12 @@ function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
   // One row per kind (the first of it in that order).
   const seenKind = new Set<AdviceKind>();
   const sorted = ranked.filter(a => !seenKind.has(a.kind) && seenKind.add(a.kind));
+  // H1 (h1-017, Q1-033, the lead's ruling): with no lost raid waiting, a free fix that adds power (post idle, Best team,
+  // equip, a free hire or level) comes before any paid one; the odds order holds inside each group.
+  if (!(c.lastOutcome && !c.lastOutcome.won && !c.lastOutcome.abandoned)) {
+    const free = sorted.filter(a => !a.cost && a.gainPct > 0), rest = sorted.filter(a => !(!a.cost && a.gainPct > 0));
+    sorted.splice(0, sorted.length, ...free, ...rest);
+  }
   if (!byN) scoredCache.set(c, byN = new Map());
   byN.set(n, sorted);
   return sorted;

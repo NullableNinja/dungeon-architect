@@ -9754,6 +9754,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-039 — I2 wiring: merge claude/v1-build d9bb42e (single base)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `d9bb42e` (fast-forwarded by the lead to claude/v1-demo, containing every branch). Only the ledger conflicted; the merged tree is identical to v1-build's (`git diff --quiet HEAD origin/claude/v1-build`). Gates: tsc 0; vitest 264 files / 3543 passed / 189 skipped / 0 failed. LONG_GUARDS: 68 passed, 1 FAILED, from the base itself: tests/v10-balance.test.ts "every envelope opened (greedy directives): the continuous and idle guards still hold", `expect(cont.ratio).toBeLessThanOrEqual(1.2)` received 1.3 (deterministic; reproduced alone). Reported to the lead and Q2; not reverted, since the tree equals the single base. [Work log](worklogs/claude/20261226-claude-v1-i2-039.md).
+<!-- change: 20261226-claude-v1-i1-021 -->
+### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
+- Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
+
 <!-- change: 20261226-claude-e3-034 -->
 ### 20261226-claude-e3-034 — E3: retire the floating Events launcher (S7's place is the way in); preview layout measured on d9bb42ef
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
@@ -9779,15 +9784,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - board-bites hpAtFinal 0.671 (≤ 0.68, here).
 - Evidence: tests/h1-d1-onramp failed first; tsc 0; full vitest 3545 passed. [Work log](worklogs/claude/20261226-claude-h1-012.md).
 
-<!-- change: 20261226-claude-v1-i1-021 -->
-### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
-- Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
-
 <!-- change: 20261226-claude-s6-023 -->
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). whatNext's boss-room override runs only when no loss is waiting, and a Risky pick never hides an `advice:*` first row. Defensive until H1 reaches the base. Evidence: help-hub 37 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-023.md).
 
+
+<!-- change: 20261226-claude-v1-i1-022 -->
+### 20261226-claude-v1-i1-022 — I1: S2 statement reveal, S5 Remodel item 6 (Q1 Remodel list done), S6 advice-first guard; rooms told v1-build is the single base
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged S2 (57aa1664), S5 (0515c344) and S6 (847d5912). S6's lossWaiting and DEMO-1's oddsFixLeads guards merged cleanly.
+- Gates on d0fa344c: tsc 0; vitest 3,546 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build, reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-022.md).
 
 <!-- change: 20261226-claude-demo1-019 -->
 ### 20261226-claude-demo1-019 — demo refresh: E3 drops the floating launcher, H1 strengthNote, S6 adopts the H1-first ruling, v1-ui, S2, S5
@@ -9806,6 +9812,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Held back: v1-q2 @ dfc79ad5.** On the merged tree, v08-board-bites "rewards smart forks" reads +2.78 against the ≥ 4.5 floor; it passes on Q2's branch. The lead and Q2 decide.
 - claude/v1-build was not fast-forwarded: outside this session's push scope; the lead was asked to do it.
 - Evidence: tsc 0; vitest 3551 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-020.md).
+
 <!-- change: 20261226-claude-h1-014 -->
 ### 20261226-claude-h1-014 — the advice odds play whole scratch raids; strengthNote prices the promotion path (Tommy's save)
 - Date: 2026-12-26 UTC. Actor: Claude (H1). On a Tommy-like save (rank 5, D5, 26K gold, attributes 40) the boss-room odds and the statement's forecast both said Long odds, while full raids won 8 of 8.
@@ -9872,11 +9879,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The sale ceremony and notice carry newMarketLine (econV2 on only).
 - The HQ hub shows "The Postal and Kitchen divisions are now Endless boards." with E2's EndlessCard and a lazy EndlessOverlay. It is gated on featureOn('endless') and divisions being earned.
 - Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-027.md).
-<!-- change: 20261226-claude-v1-i1-022 -->
-### 20261226-claude-v1-i1-022 — I1: S2 statement reveal, S5 Remodel item 6 (Q1 Remodel list done), S6 advice-first guard; rooms told v1-build is the single base
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged S2 (57aa1664), S5 (0515c344) and S6 (847d5912). S6's lossWaiting and DEMO-1's oddsFixLeads guards merged cleanly.
-- Gates on d0fa344c: tsc 0; vitest 3,546 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build, reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-022.md).
 <!-- change: 20261226-claude-h1-015 -->
 ### 20261226-claude-h1-015 — h1-boss-cover's Q1-014 test holds under the ship config
 - Date: 2026-12-26 UTC. Actor: Claude (H1). Under economy v2 prices the 3h save offers no Train row, so the test now checks "staff first; Train after it if listed".
@@ -9892,7 +9894,102 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d6638f1e, v1-ui @ 7d372177, h1 @ cbbc25c4 and s2 @ 274411bf; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3640 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-022.md).
 
+<!-- change: 20261226-claude-h1-016 -->
+### 20261226-claude-h1-016 — one odds read everywhere: forecast, Defend, the raid HUD and the advice read whole scratch raids
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- New `engine/odds.ts`:
+  - `nextRaidOdds` plays the real next raid out on 4 scratch copies (cached);
+  - `raidOddsLive` does the same for the raid in progress;
+  - `oddsLevel` maps the win share to a band.
+- `forecast.ts` `nextForecast`, `defend.ts` `previewRaid` and the HUD's `nextGateRead` show its band. Tommy's D5 raid reads Even (50%), not Long odds.
+- Evidence:
+  - tests/h1-one-odds pins the surfaces to one band on 3h, 8h, 20h and Tommy (the Tommy cases failed before);
+  - help-hub's Risky case moved to a Risky save;
+  - tsc 0; full vitest 3556 passed; phone e2e 21 passed.
+- [Work log](worklogs/claude/20261226-claude-h1-016.md).
+
+<!-- change: 20261226-claude-v1-s2-020 -->
+### 20261226-claude-v1-s2-020 — S2/R2: the loss statement's dock takes H1's first next step (advice row); strengthNote under the Why
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2), on I1's and the lead's notes. Merged claude/v1-build. Presentation only. Gates: tsc 0; vitest 3,554 passed; phone e2e 83 passed, 1 upstream failure (bestiary; also fails on v1-build alone). [Work log](worklogs/claude/20261226-claude-v1-s2-020.md).
+<!-- change: 20261226-claude-v1-e9-013 -->
+### 20261226-claude-v1-e9-013 — automatic careers: the `careerChanges` and `careerNotice` fields (lead-owned shape, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's request via the lead).
+- Adds `MonsterInstance.careerChanges?` (the first change is free) and `CompanyState.careerNotice?` (career starts not yet announced). Both are optional.
+- tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-013.md).
+
+<!-- change: 20261226-claude-v1-e9-014 -->
+### 20261226-claude-v1-e9-014 — automatic careers: the first path is automatic, the first change is free (Tommy, 2026-12-26)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`). No switch: it ships for everyone.
+- **New `engine/careerAuto.ts`:** once Careers are open and no raid is running, every Lv 10+ monster with no career gets:
+  - a tank path on a boss post;
+  - a support path for a support monster on a room post;
+  - else the best general path.
+  It's deterministic, and a single "N monsters started careers…" notice is recorded.
+- **`respecCareer`:** the first change costs 0, then 30 gems, counted on `careerChanges`. The UI gets `careerChangeCost` and `careerChangeLabel`.
+- **Simulator:** `pickCareers` uses the same rule.
+- **Tests:**
+  - v07-careers is updated to the new rule;
+  - the audit-invariants fuzzer runs the pass after each action, as the app does;
+  - new careers-auto test.
+- tsc 0; 81 passed. [Work log](worklogs/claude/20261226-claude-v1-e9-014.md).
+
+<!-- change: 20261226-claude-v1-e9-015 -->
+### 20261226-claude-v1-e9-015 — automatic careers: save.ts repair and the app's one notice (lead-owned files, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`).
+- **save.ts:** repairs `careerChanges` and `careerNotice`, and ends in `autoCareers`, so existing crews get their paths on load, once.
+- **V04App:** `act` runs `autoCareers` after every action and shows one toast for all new careers, which also runs once on open.
+- tsc 0; careers-auto 38 passed (every golden save re-encodes to itself). [Work log](worklogs/claude/20261226-claude-v1-e9-015.md).
+
+<!-- change: 20261226-claude-demo1-023 -->
+### 20261226-claude-demo1-023 — demo refresh: H1's one honest odds read, S2's loss dock with strengthNote, E9's automatic careers
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 35d7951a, s2 @ 7cba4bd9 and e9 @ 7dfee980 (save.ts repair chain intact, autoCareers last); ledger only. E1b's ×1.53 not pushed yet. Skipped: none.
+- Evidence: tsc 0; vitest 3684 passed, 0 failed; preview build OK; smoke clean (the 20h save loads through E9's repair). [Work log](worklogs/claude/20261226-claude-demo1-023.md).
+<!-- change: 20261226-claude-v1-i1-023 -->
+### 20261226-claude-v1-i1-023 — I1: v1-build 3f00730d (S5 rank goal and soft-wall lines), S7 walkthrough street move, S2 Heart plate, S6 strengthNote in the hub
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (3f00730d), S7 (6e0a7b9), S2 (274411bf, plate-label positioning only) and S6 (d2b72cb). v1-build's s2-018 ledger block carries two stray i1-017 lines; v1-ui has the correct one.
+- Gates on 70234f74: tsc 0; vitest 3,555 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (inherited bestiary.e2e:36); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-023.md).
+
 <!-- change: 20261226-claude-v1-i2-042 -->
 ### 20261226-claude-v1-i2-042 — I2 wiring: merge v1-build 8a64f0a and E8 rank goal fix
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `8a64f0a` (S5 Buyout new-market line and Divisions card, v1-ui, H1, S2) and E8 `7a850d1` (rankGoalLine "long climb" fix). E8 traced the v10 greedy-directives ratio to H1 d51c5940 (equip priority uses bareStats); covered by Q2's re-rule. Gates: tsc 0; vitest 268 files / 3641 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 3277117 (normal): 84/84. [Work log](worklogs/claude/20261226-claude-v1-i2-042.md).
+- Merged `claude/v1-build` `7b1f078` (Q2 ship-gate re-rule incl. the greedy-directives band ≤ 1.45×, H1 h1-014, E6 `7a04f8e` town.e2e fix, E4b `ef9381c` bestiary.e2e via the Town place + PageComplete portal, E5 `1147d1b` chest cap from E8, S6, S7). E4b/E5/E6 heads are all contained. Gates: tsc 0; vitest 268 files / 3636 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-041.md).
+<!-- change: 20261226-claude-v1-s3-020 -->
+### 20261226-claude-v1-s3-020 — S3: axe pass over Crew, the file and the Tavern (preview, 3 saves × 2 sizes, all clean); two Tavern fixes
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- **Axe pass**, on base `claude/v1-build` d9bb42ef (a fast-forward):
+  - 18 surfaces under `VITE_PREVIEW=1`, all clean;
+  - checks: axe serious/critical, text under 12 px, controls under 44 px, and accessible names.
+- **Two Tavern fixes:**
+  - the free-hire note wraps inside its button;
+  - free orders read "Free", not "0".
+- **Gates:**
+  - tsc 0;
+  - vitest 3,543 passed;
+  - phone e2e 163 passed, with 4 Bestiary/Dungeons failures that also fail on bare d9bb42ef. [Work log](worklogs/claude/20261226-claude-v1-s3-020.md).
+
+<!-- change: 20261226-claude-demo1-024 -->
+### 20261226-claude-demo1-024 — demo refresh: E8's rank goal line, v1-ui round 22, v1-features, S3
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-e8 @ b224ccac (7a850d16), v1-ui @ d11f8a19 (round 22; the s2-018 block already matched v1-ui's), v1-features and s3. Skipped: none.
+- Evidence: tsc 0; vitest 3685 passed, 0 failed; preview build OK; smoke clean; HQ reads "Rank 8: a long climb. Clear Dungeon 13 first". [Work log](worklogs/claude/20261226-claude-demo1-024.md).
+<!-- change: 20261226-claude-h1-017 -->
+### 20261226-claude-h1-017 — Q1-032 a banded strength gap (no "20×"); Q1-033 free power fixes first when no loss waits
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+  - The loss Why says "well above / about 2× / just above your crew's strength", from the scratch raids.
+  - With no lost raid waiting, free fixes that add power rank before paid ones (Q1 saw a paid Hire above "Post all 11 idle · Free").
+- Evidence: the Q1-033 test failed on the old order; tsc 0; full vitest 3557 passed. [Work log](worklogs/claude/20261226-claude-h1-017.md).
+
+
+<!-- change: 20261226-claude-v1-s5-028 -->
+### 20261226-claude-v1-s5-028 — S5: Company attribute buttons no longer clip their price (H1, Tommy's save)
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
+- The mode chips wrap under the heading.
+- Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-028.md).
+
+<!-- change: 20261226-claude-demo1-025 -->
+### 20261226-claude-demo1-025 — demo refresh: S5's unclipped attribute prices, H1 h1-016/017; S6 s6-025 held back
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 62c072c0 and v1-s5 @ e5694cd0; ledger only.
+- **Held back: v1-s6 @ 1edd0524.** Its whatNext take on h1-017 lets "Collect all" lead a Risky dungeon on the merged tree (help-hub fails); S6 and H1 to agree.
+- Evidence: tsc 0; vitest 3686 passed, 0 failed; preview build OK; smoke clean; the Company screen is 390 px wide with its buttons inside. [Work log](worklogs/claude/20261226-claude-demo1-025.md).

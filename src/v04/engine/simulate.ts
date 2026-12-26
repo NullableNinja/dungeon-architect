@@ -1,3 +1,4 @@
+import { autoCareers } from './careerAuto'; // v1.0 automatic careers
 import { currencyMerged } from './currency'; // v1.0 E9: rank gear by its gold part with the merge on
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
@@ -17,7 +18,6 @@ import { CORES, SLOTS, type SubId } from './types';
 import { monsterRarity, rarityIndex } from './recruit';
 import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
-import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 import { autoRemodel } from './remodel'; // v0.9 WP-12
 import { coverFirst } from './staffing'; // Q2: the sim seats crews as the game does (lead 2026-12-26)
 import type { BattleResult } from './battle'; // v1.0 readiness #4
@@ -417,9 +417,6 @@ export function hireAt(c: CompanyState, index: number, price?: number): CompanyS
   const engine = hireCostFor(c, type, tavernRarities(c)[index]);
   return { ...hire({ ...c, gold: c.gold + engine }, index), gold: c.gold - price };
 }
-const CAREER_PRIORITY: CareerEffectKind[] = ['post_stat_pct', 'stat_pct', 'shield_start', 'enemy_stat_pct', 'lifesteal', 'heal_pct', 'heal_post', 'ignore_def', 'splash',
-  'taunt', 'weaken_on_hit', 'skill_level', 'poison_stack', 'cleanse_once', 'xp_pct', 'trap_pct', 'gold_pct', 'loot_upgrade', 'bones_per_fight', 'vault_guard', 'room_cost_pct', 'memo_pct', 'hire_pct'];
-const pathScore = (path: CareerPath) => Math.min(...path.effects.map(e => CAREER_PRIORITY.indexOf(e.kind)));
 /** Merge duplicates: three unpinned, unraided monsters of one type and rarity become one of the next (up to epic). */
 export function mergeDuplicates(c: CompanyState): CompanyState {
   for (let guard = 0; guard < 50; guard++) {
@@ -434,12 +431,9 @@ export function mergeDuplicates(c: CompanyState): CompanyState {
 }
 /** Every Associate-or-better monster without a path picks its best-scoring one. */
 export function pickCareers(c: CompanyState): CompanyState {
-  for (const m of c.monsters) {
-    if (m.career || m.level < CAREER_UNLOCK_LEVEL) continue;
-    const path = [...careerPaths(m.type)].sort((a, b) => pathScore(a) - pathScore(b))[0];
-    if (path) c = chooseCareer(c, m.uid, path.id);
-  }
-  return c;
+  // v1.0 (Tommy, 2026-12-26): careers are automatic now, so the simulated player gets exactly what players get.
+  const { careerNotice: _n, ...picked } = autoCareers(c, { gated: false }); // the caller checks `open('careers')`
+  return picked as CompanyState;
 }
 
 /** What one raid looked like, for the raid-length model: rolls, battles, battle actions and picks. */

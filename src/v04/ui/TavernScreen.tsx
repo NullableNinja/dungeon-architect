@@ -81,9 +81,9 @@ function BulkHire({ company, act, onBatch }: { company: CompanyState; act: Act; 
     if (size === 'max' && p.target === 0) return { line: p.openDesks ? `${p.openDesks} open desk${p.openDesks === 1 ? '' : 's'}, and ${p.idle} idle monster${p.idle === 1 ? '' : 's'} can fill ${p.openDesks === 1 ? 'it' : 'them'}.` : 'Every desk is filled.', commit: 'Hire', reason: p.openDesks ? 'Post your idle monsters first (Crew, Staff every desk)' : 'Every desk is filled' };
     if (!p.n) return { line: 'Not enough gold for one hire.', commit: 'Hire', reason: 'Not enough gold' };
     const line = size === 'max'
-      ? <><b>Max: {p.n} hire{p.n === 1 ? '' : 's'}</b> · {p.n >= p.target ? 'fills every open desk' : `${p.n} of ${p.target} open desks (all your gold allows)`} · {abbreviate(p.gold)} gold{free}</>
-      : <><b>{p.n} hire{p.n === 1 ? '' : 's'}</b> · {abbreviate(p.gold)} gold{free} · {after} desk{after === 1 ? '' : 's'} still open after</>;
-    return { line, commit: <>Hire {p.n} · <UiIcon name="gold" />{abbreviate(p.gold)}</>, reason: p.short ? `Need ${abbreviate(p.short)} more gold${size === '10' ? ' · try Max' : ''}` : null, sub: 'cheapest seat first · one reveal' };
+      ? <><b>Max: {p.n} hire{p.n === 1 ? '' : 's'}</b> · {p.n >= p.target ? 'fills every open desk' : `${p.n} of ${p.target} open desks (all your gold allows)`} · {p.gold ? `${abbreviate(p.gold)} gold` : 'free'}{free}</>
+      : <><b>{p.n} hire{p.n === 1 ? '' : 's'}</b> · {p.gold ? `${abbreviate(p.gold)} gold` : 'free'}{free} · {after} desk{after === 1 ? '' : 's'} still open after</>;
+    return { line, commit: p.gold ? <>Hire {p.n} · <UiIcon name="gold" />{abbreviate(p.gold)}</> : <>Hire {p.n} · Free</>, reason: p.short ? `Need ${abbreviate(p.short)} more gold${size === '10' ? ' · try Max' : ''}` : null, sub: 'cheapest seat first · one reveal' };
   };
   return <section className="bk-hire" aria-label="Hire in bulk">
     <BulkControl room="tavern" sizes={['1', '10', 'max']} label="How many to hire" quote={quote} onCommit={size => {
