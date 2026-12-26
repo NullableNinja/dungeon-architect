@@ -5,7 +5,7 @@ import { act as rAct, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  Chip, DetailPanel, FootBar, ItemTile, KitBar, KitButton, KitDefend, LockChip, NextCard, PaperTabs, PlaceCard, PortraitCard, RARITY, ReadyCard, SoftWallLine,
+  Chip, DetailPanel, FootBar, ItemTile, KitBar, KitButton, KitDefend, kitMult, kitNum, ladderStep, LockChip, NextCard, Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, RARITY, ReadyCard, SoftWallLine,
   StreetArrow, TitleBar, WalletPill,
 } from '../src/v04/ui/kit';
 import { KitGallery, KIT_SCREENS } from '../src/v04/ui/kit/KitGallery';
@@ -141,15 +141,36 @@ describe('K1 kit components', () => {
     click(host.querySelector('[data-bar="hq"]')); expect(onGo).toHaveBeenCalledWith('hq');
     click(host.querySelector('.ds-defend')); expect(defend).not.toHaveBeenCalled();
   });
-  it('economy placeholders: soft-wall line, lock chip, Ready card (until E1b selectors land)', () => {
+  it('soft-wall line (doc 70 §3.6.2): copy, the ladder step, hidden while the next dungeon is shut', () => {
+    const host = mount(<><SoftWallLine hours="3 h" next={5} /><SoftWallLine hours="2 h" next={3} /><SoftWallLine hours="1 h" next={9} nextOpen={false} /></>);
+    expect([...host.querySelectorAll('.k-softwall')].map(l => l.textContent)).toEqual(['Each level now takes ~3 h · Dungeon 5 pays ×1,000', 'Each level now takes ~2 h · Dungeon 3 pays ×100']);
+  });
+  it('lock chips (doc 70 §3.6.4–5): grade, level and rank in one look', () => {
+    const host = mount(<><LockChip kind="grade" grade="rare" dungeon={5} /><LockChip kind="level" cap={30} dungeon={3} /><LockChip kind="rank" cap={3} dungeon={5} /><LockChip what="Branch Offices open at" dungeon={4} /></>);
+    expect([...host.querySelectorAll('.k-lockchip')].map(l => l.textContent)).toEqual(['Rare unlocks at Dungeon 5', 'Level cap 30 · rises at Dungeon 3', 'Rank cap 3 · rises at Dungeon 5', 'Branch Offices open at Dungeon 4']);
+  });
+  it('Ready card (doc 70 §3.6.6) and the Next card\'s done state', () => {
     const go = vi.fn();
-    const host = mount(<><SoftWallLine hours="2 h" dungeon={4} mult={12} /><LockChip what="Rare unlocks at" dungeon={5} /><LockChip what="Level cap 30" dungeon={3} />
-      <ReadyCard dungeon={4} onGo={go} /><NextCard done title="A good place to stop." /></>);
-    expect(host.querySelector('.k-softwall')!.textContent).toBe('Each level now takes ~2 h · Dungeon 4 pays ×12');
-    expect([...host.querySelectorAll('.k-lockchip')].map(l => l.textContent)).toEqual(['Rare unlocks at Dungeon 5', 'Level cap 30 · Dungeon 3']);
-    const ready = host.querySelector('.k-next.k-ready')!;
-    expect(ready.textContent).toContain('Ready for Dungeon 4');
-    click(ready); expect(go).toHaveBeenCalledOnce();
+    const host = mount(<><ReadyCard dungeon={5} onGo={go} /><ReadyCard dungeon={3} onGo={go} /><NextCard done title="A good place to stop." /></>);
+    const ready = [...host.querySelectorAll('.k-next.k-ready .k-next-t')].map(t => t.textContent);
+    expect(ready).toEqual(['Ready for Dungeon 5 · it pays ×1,000', 'Ready for Dungeon 3 · it pays ×100']);
+    click(host.querySelector('.k-next.k-ready')); expect(go).toHaveBeenCalledOnce();
     expect(host.querySelector('.k-next.is-done')!.textContent).toContain('All caught up');
+  });
+  it('partner chip (doc 70 §3.4): held, before the first sale, before Dungeon 5', () => {
+    const open = vi.fn();
+    const host = mount(<><PartnerChip held={34} bonusPct={102} onOpen={open} /><PartnerChip held={0} bonusPct={0} offer={34} /><PartnerChip held={0} bonusPct={0} open={false} /></>);
+    expect([...host.querySelectorAll('.k-partners')].map(b => b.textContent)).toEqual(['Partners 34 · +102%', 'Partners 0 · offer +34', 'Investors: D5']);
+    expect(host.querySelector('.k-partners')!.getAttribute('aria-label')).toBe('Partners 34 · +102%. Open Silent Partners');
+    click(host.querySelector('.k-partners')); expect(open).toHaveBeenCalledOnce();
+  });
+  it('numbers (doc 70 §3.6.1): K … Dc, then aa from 1e36, suffix drawn heavier; ladder steps', () => {
+    expect([999, 9_999, 15_000, 1.5e6, 1.5e9, 1.5e12, 1.5e15, 1.5e18, 1.5e33, 1.5e36, 2.5e39, 999_999].map(kitNum))
+      .toEqual(['999', '9,999', '15K', '1.5M', '1.5B', '1.5T', '1.5Qa', '1.5Qi', '1.5Dc', '1.5aa', '2.5ab', '1M']);
+    expect(kitMult(1000)).toBe('×1,000');
+    expect([2, 3, 4, 13, 14, 26, 27, 52, 53].map(ladderStep)).toEqual([100, 100, 1000, 1000, 100, 100, 10, 10, 1.42]);
+    const host = mount(<Num value={4.2e6} />);
+    expect(host.querySelector('.k-n')!.textContent).toBe('4.2M');
+    expect(host.querySelector('.k-sfx')!.textContent).toBe('M');
   });
 });

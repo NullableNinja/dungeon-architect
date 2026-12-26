@@ -35,7 +35,7 @@ html:root {
   --v2-ink-08: rgb(35 48 75 / .08);
   --v2-cream-92: rgb(255 247 234 / .92); --v2-cream-70: rgb(255 247 234 / .7);
   /* the mock-ups' display sizes beyond the six steps: item and place names, the footer count, the primary label, a help mark, the bar */
-  --t-v2-title: 1.75rem; --t-v2-count: 1.625rem; --t-v2-btn: 1.5rem; --t-v2-help: 1.25rem; --t-v2-coin-sm: .9375rem; --t-v2-tab: .8125rem;
+  --t-v2-title: 1.75rem; --t-v2-count: 1.625rem; --t-v2-btn: 1.5rem; --t-v2-help: 1.25rem; --t-v2-coin-sm: .9375rem; --t-v2-tab: .8125rem; --t-v2-sfx: 1.08em;
 }
 /* =====================================================================================================================
    3. Rules: none. This sheet is tokens only; the kit is in v2-kit.css and the shell skin in v2-shell.css.

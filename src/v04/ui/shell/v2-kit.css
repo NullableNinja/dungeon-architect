@@ -169,6 +169,15 @@
 .k-next.k-ready { background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--role-crew), 0 3px 0 var(--role-crew-ink), var(--lift-2); }
 .k-next.k-ready .k-next-k { color: var(--role-crew-ink); }
 
+.k-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.k-sfx { font-weight: 900; font-size: var(--t-v2-sfx); letter-spacing: .01em; color: inherit; }
+.k-partners { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); background: var(--v2-card); color: var(--ink-strong);
+  font: 900 var(--t-caption)/1 var(--f-body); box-shadow: inset 0 0 0 2px var(--gold-frame), 0 2px 0 var(--gold-frame-dk); cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.k-partners.is-locked { box-shadow: inset 0 0 0 1px var(--edge-dk); color: var(--text-2); }
+.k-partners.is-pulse { animation: k-partners-pulse var(--m-s) var(--e-out) 1; }
+@keyframes k-partners-pulse { 40% { transform: scale(1.08); box-shadow: inset 0 0 0 2px var(--gold-frame), 0 0 0 4px var(--gold-frame); } }
+:root[data-motion='reduced'] .k-partners.is-pulse { animation: none; box-shadow: inset 0 0 0 3px var(--gold-frame), 0 2px 0 var(--gold-frame-dk); }
+
 /* ---- street pieces (Town) ----------------------------------------------------------------------------------------- */
 .k-arrow { position: relative; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 12px; display: grid; place-items: center;
   background: color-mix(in srgb, var(--v9-basalt) 85%, var(--v2-black) 15%); color: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--gold-frame-dk), 0 3px 0 var(--v2-black); cursor: pointer; }

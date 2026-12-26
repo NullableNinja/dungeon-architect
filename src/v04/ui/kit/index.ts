@@ -2,3 +2,4 @@
 import '../shell/v2-tokens.css';
 import '../shell/v2-kit.css';
 export * from './Kit';
+export * from './num';

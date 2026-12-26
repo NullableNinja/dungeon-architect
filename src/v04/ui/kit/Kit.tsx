@@ -4,6 +4,7 @@
 // names, styled in ./v2-kit.css. The gallery at /?kit (KitGallery.tsx) shows every piece at 390×844.
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '../system/primitives';
+import { kitMult, kitNum } from './num';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -261,18 +262,52 @@ export function KitDefend({ label = 'Defend', status, blocked, onDefend }: { lab
   </button></div>;
 }
 
-/* ------------------------------------------------------------------------------------------------ economy placeholders */
+/* ------------------------------------------------------------------------------------------------ the ladder (doc 70 §3.6) */
 /**
- * The soft-wall line under an upgrade button (LANGUAGE §3b L2): "Each level now takes ~2 h · Dungeon 4 pays ×12".
- * PLACEHOLDER: the values come from the caller until economy stream E1b's selectors land; the look is final.
+ * The step a dungeon pays over the one before (doc 70 §3.6.1): D2–D3 ×100, D4–D13 ×1,000, D14–D26 ×100, D27–D52 ×10,
+ * then ×1.42. A display fallback only: when E1b's `engine/econV2.ts` exports its own step, pass that as `mult` instead.
  */
-export function SoftWallLine({ hours, dungeon, mult }: { hours: ReactNode; dungeon: ReactNode; mult: ReactNode }) {
-  return <p className="k-softwall" data-placeholder="e1b">Each level now takes ~{hours} · <b>Dungeon {dungeon} pays ×{mult}</b></p>;
+export function ladderStep(dungeon: number): number {
+  if (dungeon <= 1) return 1;
+  if (dungeon <= 3) return 100;
+  if (dungeon <= 13) return 1000;
+  if (dungeon <= 26) return 100;
+  if (dungeon <= 52) return 10;
+  return 1.42;
 }
-/** The lock chip (L1): "Rare unlocks at Dungeon 5" / "Level cap 30 · rises at Dungeon 3". */
-export function LockChip({ what, dungeon }: { what: string; dungeon?: ReactNode }) {
-  const joiner = /\b(at|after)$/i.test(what.trim()) ? ' ' : ' · ';
-  return <span className="k-lockchip"><Icon name="lock" /><span>{what}{dungeon != null && <>{joiner}<b>Dungeon {dungeon}</b></>}</span></span>;
+/**
+ * The soft-wall line under a level button (doc 70 §3.6.2): "Each level now takes ~3 h · Dungeon 5 pays ×1,000".
+ * `next` is the next dungeon (N+1). It renders nothing while that dungeon is not open (`nextOpen` false), so a room can
+ * always mount it and let the rule decide. Whether the wall is reached (price ÷ gold an hour > the next dungeon's clear
+ * time) is the caller's read until E1b's selector lands.
+ */
+export function SoftWallLine({ hours, next, nextOpen = true, mult }: { hours: ReactNode; next: number; nextOpen?: boolean; mult?: number }) {
+  if (!nextOpen) return null;
+  return <p className="k-softwall">Each level now takes ~{hours} · <b>Dungeon {next} pays {kitMult(mult ?? ladderStep(next))}</b></p>;
+}
+export type LockKind = 'grade' | 'level' | 'rank';
+/**
+ * The lock chip (doc 70 §3.6.4–5), one look for every cap:
+ *   grade → "Rare unlocks at Dungeon 5"; level → "Level cap 30 · rises at Dungeon 3"; rank → "Rank cap 3 · rises at Dungeon 5".
+ * Or free text: `<LockChip what="Branch Offices open at" dungeon={4} />`.
+ */
+export function LockChip(props: { kind: 'grade'; grade: string; dungeon: number } | { kind: 'level' | 'rank'; cap: number; dungeon: number } | { kind?: undefined; what: string; dungeon?: ReactNode }) {
+  let text: ReactNode;
+  if ('what' in props) { const joiner = /\b(at|after)$/i.test(props.what.trim()) ? ' ' : ' · '; text = <>{props.what}{props.dungeon != null && <>{joiner}<b>Dungeon {props.dungeon}</b></>}</>; }
+  else if (props.kind === 'grade') text = <>{props.grade[0]!.toUpperCase() + props.grade.slice(1)} unlocks at <b>Dungeon {props.dungeon}</b></>;
+  else text = <>{props.kind === 'level' ? 'Level' : 'Rank'} cap {props.cap} · rises at <b>Dungeon {props.dungeon}</b></>;
+  return <span className="k-lockchip" data-lock={props.kind}><Icon name="lock" /><span>{text}</span></span>;
+}
+/**
+ * The partners chip for the header and wallet (doc 70 §3.4): "Partners 34 · +102%"; before the first sale "Partners 0 ·
+ * offer +34"; before Dungeon 5 "Investors: D5". Tapping opens Silent Partners. `pulse` once when the offer first
+ * doubles the bonus (MO3: one attention animation).
+ */
+export function PartnerChip({ held, bonusPct, offer, open = true, opensAt = 5, onOpen, pulse }: { held: number; bonusPct: number; offer?: number; open?: boolean; opensAt?: number; onOpen?: () => void; pulse?: boolean }) {
+  const text = !open ? `Investors: D${opensAt}` : held === 0 && offer != null ? `Partners 0 · offer +${kitNum(offer)}` : `Partners ${kitNum(held)} · +${kitNum(Math.round(bonusPct))}%`;
+  return <button type="button" className={cx('k-partners', 'ds-press', pulse && 'is-pulse', !open && 'is-locked')} onClick={onOpen} aria-label={`${text}. Open Silent Partners`}>
+    <span aria-hidden="true">{text}</span>
+  </button>;
 }
 /**
  * The Next card (C2): verb + object + cost, one tap. `done` shows "All caught up". The Ready card (L3) is a Next card
@@ -286,10 +321,11 @@ export function NextCard({ kicker = 'Next', title, meta, icon, go = 'Go', done, 
   </button>;
 }
 /**
- * "Ready for Dungeon N" (L3). PLACEHOLDER: the caller decides when it shows until E1b's `readyFor` selector lands.
+ * "Ready for Dungeon 5 · it pays ×1,000" (doc 70 §3.6.6): a Next card that outranks every other suggestion. When it
+ * shows (Dungeon N cleared and the full-raid scratch read wins ≥ 60%) is the caller's call until E1b's selector lands.
  */
-export function ReadyCard({ dungeon, meta, icon, onGo }: { dungeon: ReactNode; meta?: ReactNode; icon?: Art; onGo: () => void }) {
-  return <NextCard ready kicker="Ready" title={<>Ready for Dungeon {dungeon}</>} meta={meta} icon={icon} go="Go" onGo={onGo} />;
+export function ReadyCard({ dungeon, mult, meta, icon, onGo }: { dungeon: number; mult?: number; meta?: ReactNode; icon?: Art; onGo: () => void }) {
+  return <NextCard ready kicker="Ready" title={<>Ready for Dungeon {dungeon} · it pays {kitMult(mult ?? ladderStep(dungeon))}</>} meta={meta} icon={icon} go="Go" onGo={onGo} />;
 }
 
 /* ------------------------------------------------------------------------------------------------ street */

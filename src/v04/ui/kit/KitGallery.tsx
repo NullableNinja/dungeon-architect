@@ -6,7 +6,7 @@ import { v05File } from '../artFiles';
 import { Icon } from '../system/primitives';
 import {
   Chip, ChipRow, DetailPanel, DisplayHeading, FootBar, IconButton, ItemTile, KitBar, KitButton, KitDefend, KitHeader, LockChip, MenuButton, NextCard, Panel,
-  PaperTabs, PlaceCard, PortraitCard, PortraitGrid, RankRing, RarityWord, ReadyCard, RoomHead, Section, SoftWallLine, StreetArrow, StreetHead, TileGrid, TitleBar,
+  Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, PortraitGrid, RankRing, RarityWord, ReadyCard, RoomHead, Section, SoftWallLine, StreetArrow, StreetHead, TileGrid, TitleBar,
   ToolRow, WalletPill, type BarSlot, type KitBarTab, type KitRarity,
 } from './index';
 
@@ -71,7 +71,7 @@ function GearMock() {
       stats={[{ label: 'ATK', from: '+99', to: '+102', color: 'atk' }, { label: 'SPD', from: '+69', to: '+71', color: 'spd' }]}
       affix={<>Affix <b>+20 SPD</b></>}
       action={<KitButton variant="primary" sub={<><img src={ui('ui-gold')} alt="" />44 gold</>}>Upgrade</KitButton>}>
-      <SoftWallLine hours="2 h" dungeon={4} mult={12} />
+      <SoftWallLine hours="3 h" next={5} />
     </DetailPanel>
   </Shell>;
 }
@@ -129,10 +129,12 @@ function Parts() {
           <TileGrid label="Rarities">{(['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'absurd'] as KitRarity[]).map((r, i) =>
             <ItemTile key={r} art={gear(['weapon_sword_wood_01', 'armor_hat_01', 'trinket_ring_02', 'weapon_staff_02', 'armor_crown_03', 'weapon_bow_03', 'trinket_piggy_bank_03'][i]!) ?? ''} level={10 + i * 6} rarity={r} name={r} selected={i === 5} />)}</TileGrid>
         </Section>
-        <Section title="Economy pieces" aside="placeholders until E1b">
-          <SoftWallLine hours="2 h" dungeon={4} mult={12} />
-          <p><LockChip what="Rare unlocks at" dungeon={5} /> <LockChip what="Level cap 30" dungeon={3} /></p>
-          <ReadyCard dungeon={4} meta="Your crew outclasses Dungeon 3" icon={ui('ui-dungeons')} onGo={() => {}} />
+        <Section title="The ladder" aside="doc 70 §3.6 display rules">
+          <SoftWallLine hours="3 h" next={5} />
+          <div className="k-gallery-row"><LockChip kind="grade" grade="rare" dungeon={5} /><LockChip kind="level" cap={30} dungeon={3} /><LockChip kind="rank" cap={3} dungeon={5} /></div>
+          <div className="k-gallery-row"><PartnerChip held={34} bonusPct={102} /><PartnerChip held={0} bonusPct={0} offer={34} /><PartnerChip held={0} bonusPct={0} open={false} /></div>
+          <p className="k-gallery-nums">{[999, 15_000, 1.5e6, 1.5e9, 1.5e12, 1.5e15, 1.5e33, 1.5e36].map(n => <Num key={n} value={n} />)}</p>
+          <ReadyCard dungeon={5} meta="Your crew wins 87% of scratch raids there" icon={ui('ui-dungeons')} onGo={() => {}} />
           <NextCard title="Collect 1.2K gold at the Treasury" meta="Ready now" icon={ui('emblem-goal_now')} onGo={() => {}} />
           <NextCard done title="A good place to stop." />
         </Section>

@@ -6151,6 +6151,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
 - Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
 
+<<<<<<< HEAD
 <!-- change: 20261226-claude-v1-k1-001 -->
 ### 20261226-claude-v1-k1-001 — K1: the Redesign v2 kit in React, and the v2 shell applied app-wide
 - Date: 2026-12-26 UTC. Actor: Claude (build stream K1, doc 78 §1.5). Branch `claude/v1-k1`, for I1's `claude/v1-ui`.
@@ -6174,3 +6175,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Open:**
   - LANGUAGE §6b says "no +" on wallet pills, but the brief keeps the "+"; asked the orchestrator. `WalletPill plus={false}` drops it.
   - Room primaries not built on `.ds-btn--primary` keep the old look until their rooms adopt `KitButton`. [Work log](worklogs/claude/20261226-claude-v1-k1-001.md).
+=======
+<!-- change: 20261226-claude-e2e-exe-001 -->
+### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
+- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+
+<!-- change: 20261226-claude-decisions-008 -->
+### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+>>>>>>> origin/claude/v1-build
+
+<!-- change: 20261226-claude-v1-k1-002 -->
+### 20261226-claude-v1-k1-002 — K1: shared ladder components on doc 70 §3.6 (soft-wall line, lock chips, Ready card, partner chip, numbers)
+- Date: 2026-12-26 UTC. Actor: Claude (K1). Branch `claude/v1-k1`, for I1.
+- **Rulings applied:** keep the HUD "+" (lead and I1: Tommy's mock-ups win over LANGUAGE §6b); a tap opens the wallet, never the Store.
+- **New kit components:**
+  - `SoftWallLine` ("Each level now takes ~X h · Dungeon N+1 pays ×1,000"; hidden while the next dungeon is shut);
+  - `LockChip` with grade, level and rank kinds;
+  - `ReadyCard` ("Ready for Dungeon 5 · it pays ×1,000");
+  - `PartnerChip` ("Partners 34 · +102%", "Partners 0 · offer +34", "Investors: D5");
+  - `kit/num.tsx` (K…Dc, then aa from 1e36, with the suffix drawn heavier);
+  - `ladderStep` as a display fallback until E1b exports its own.
+- **Gates:** tsc 0; full vitest 2597 passed, 180 skipped, 0 failed; kit and lint tests 43/43. Phone e2e not re-run: no live DOM or shell change (78/78 on f7212c1). [Work log](worklogs/claude/20261226-claude-v1-k1-002.md).
