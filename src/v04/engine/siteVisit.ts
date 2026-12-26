@@ -41,7 +41,8 @@ import {
   AUTO_PRESETS, pinnable, type AutoPreset,
   type Agent, type Buff, type BuildView, type DayLog, type FieldReport, type FoeSpec, type Fight, type HeroSnap, type IntelLines, type SiteVisitDept, type SiteVisitState, type Stage,
 } from './siteVisitCore';
-import { deptAt, siteVisitsOpen } from './siteVisitSave';
+import { agentName, deptAt, siteVisitsOpen } from './siteVisitSave';
+export { agentName }; // REX22-07: it lives with the save repair, which rebuilds a lost name
 import { addItems, agentOnRoster, baseGrade, chapSpecial, fieldStart, kitGradeOf, recruitHero, rosterOf, slotKey } from './siteVisitAgents';
 import {
   TERM_FOES_PCT, TERM_INTEL_PCT, TERM_TOLL_PCT, briefsAt, cleanTerms, divisionCards, divisionStart, espionageReady, hasNode, industrySpec, nodeById, pinSlotsWith, progressBriefs, termsOpen,
@@ -64,15 +65,6 @@ export { RULE_IDS };
 
 
 export interface Applicant extends Agent { copies: number; seniority: number; days: number; best: number }
-/** A Case Files hero's name: the class title and a first name, fixed by the card (the same hero every time). */
-export function agentName(card: string, cls: ClassId): string {
-  const rng = createRng(card, 'sv-agent-name');
-  const titles = CONTENT.adventurers.classes.find(k => k.id === cls)?.titles ?? [''];
-  const names = CONTENT.adventurers.firstNames;
-  const title = titles[Math.floor(rng.nextFloat() * titles.length)] ?? '';
-  const first = names[Math.floor(rng.nextFloat() * names.length)] ?? 'Pat';
-  return `${title} ${first}`.trim();
-}
 /**
  * Today's three applicants: heroes from your Case Files (every hero your crew downed is on file and took the Exit
  * Interview), one per class where possible, dealt from the company seed and the visit number. With fewer than three

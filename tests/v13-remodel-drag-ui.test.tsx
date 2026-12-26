@@ -273,6 +273,22 @@ describe('DragLayer', () => {
     expect(clicked).toBe(0);
     layer.destroy();
   });
+  it('REX22-01: the click of a release off the board lands outside the root (a scrim) and is swallowed there too', () => {
+    const { src, log, layer, rootEl } = rig();
+    const scrim = document.createElement('div'); document.body.appendChild(scrim); scrim.appendChild(rootEl);
+    let closed = 0; scrim.addEventListener('click', () => closed++);
+    src.dispatchEvent(pe('pointerdown', 10, 10)); window.dispatchEvent(pe('pointermove', 30, 30)); window.dispatchEvent(pe('pointerup', 5, 5));
+    expect(log.at(-1)).toBe('drop -');
+    scrim.click(); // the browser sends the click to the common ancestor of press and release
+    expect(closed).toBe(0);
+    scrim.click(); // only that one click: the next is the player's
+    expect(closed).toBe(1);
+    // A press anywhere starts a new gesture: a release that produced no click never swallows the next tap.
+    src.dispatchEvent(pe('pointerdown', 10, 10)); window.dispatchEvent(pe('pointermove', 30, 30)); window.dispatchEvent(pe('pointerup', 5, 5));
+    scrim.dispatchEvent(pe('pointerdown', 5, 5)); scrim.click();
+    expect(closed).toBe(2);
+    layer.destroy(); scrim.remove();
+  });
   it('touch: a long press lifts, and the hit point rides above the finger; moving first is a scroll, never a drag', () => {
     const { src, log, layer } = rig();
     src.dispatchEvent(pe('pointerdown', 10, 10, 'touch', 7));

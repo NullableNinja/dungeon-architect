@@ -69,7 +69,7 @@ async function walkTabs(app, info, prefix) {
     }
   }
   await expect(nav).toBeVisible();
-  const alert = page.getByRole('alert').filter({ hasText: /saved company couldn.t be read/i });
+  const alert = page.getByRole('alert').filter({ hasText: /saved company (?:couldn.t be read|comes from a newer version)/i });
   await expect(alert).toHaveCount(0);
 
   // Package D / B: Home is the Town; a raid statement still on the desk opens on Dungeons, where it is read.

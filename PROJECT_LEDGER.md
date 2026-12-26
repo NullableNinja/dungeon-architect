@@ -5098,6 +5098,142 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On merge ce4cc60 (`-002` + `origin/claude/v1-next` 39847f5; only the ledger conflicted, both sides kept). Version unchanged.
 - A drop on the Dungeons board now undoes with the upstream `undoStaff` (it recalls temps the drop sent home), as Arrange posts does.
 - **Gates on the merged tree:** tsc 0; vitest 179 files / 2449 tests passed, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e 117 passed, 1 skipped, 0 flaky. Pan probe vs a 39847f5 build: 20 h 45–52 fps vs 43–53; 3 h 46–50 vs 44–51. [Work log](worklogs/claude/20261225-claude-dungeons-first-003.md).
+<!-- change: 20261225-claude-qa-fix-001 -->
+### 20261225-claude-qa-fix-001 — REX22-01: a drag released off the Staffing board no longer closes it
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, branch `claude/v1-qa-fixes` on v1-next 478f79c). Version unchanged.
+- Cause: a release off the board sends its click to the common ancestor of press and release, the sheet's scrim (closes on click), outside the drag root where the swallow listened.
+- Fix: `dragLayer.ts` swallows the drag's click with a window capture listener; any new press clears it. Covers Arrange posts and Dungeons board-first.
+- Tests: unit `v13-remodel-drag-ui` and e2e `staffing-drag` REX22-01 cases failed first and pass; a `dungeons-first` guard case passes. [Work log](worklogs/claude/20261225-claude-qa-fix-001.md).
+<!-- change: 20261225-claude-qa-fix-002 -->
+### 20261225-claude-qa-fix-002 — REX22-02: a newer version's save in storage says so and is kept untouched
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Version unchanged.
+- Cause: `decodeSave` threw "Not a Dungeon Architect save." for any envelope version other than 1 or 2.
+- Fix: a version written as text reads as its number; our format with a version above 2 throws `NEWER_SAVE`, and the load banner says the save comes from a newer version, has not been changed, and offers update, restore a backup or start a new company. Writes stay blocked (existing `saveBlocked`). Foreign formats are unchanged.
+- Tests: `tests/v1-rex22-fixes.test.ts` (5 failed first, 11/11 after) and `tests/e2e/rex22-saves.e2e.mjs` (4 failed first, 4/4 after). [Work log](worklogs/claude/20261225-claude-qa-fix-002.md).
+<!-- change: 20261225-claude-qa-fix-003 -->
+### 20261225-claude-qa-fix-003 — REX22-07: one bad Site Visit agent field is repaired and the visit kept
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Version unchanged.
+- Cause: `repairSiteVisit` dropped the whole visit when the agent's `cls`, `card`, `name` or `look` was unreadable.
+- Fix: `repairAgent` in `siteVisitSave.ts`: the class from the card or look, card and look stand in for each other (else a seeded pick), a lost name is `agentName(card, cls)`; the visit drops only when no class can be read. `agentName` moved unchanged into `siteVisitSave.ts` and re-exported from `siteVisit.ts`.
+- Tests: `tests/v1-rex22-fixes.test.ts` REX22-07 block (22 failed first; 34/34 after). [Work log](worklogs/claude/20261225-claude-qa-fix-003.md).
+<!-- change: 20261225-claude-qa-fix-004 -->
+### 20261225-claude-qa-fix-004 — the town.e2e "drag, tap, keys" flake: test timing, fixed in the test
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Test only; version unchanged.
+- Cause: the Supervisor and Forge explainers open a frame after their screen by design (V1-04, ~120–150 ms); the test's `gotIt` checked once with no wait, so on a loaded machine the card opened after the check and the next bar tap was blocked under it. Not an explainer/guidance queue ordering bug (the bar tap was never delivered under the card).
+- Fix: `gotIt(page, title)` waits up to 5 s for the named, due explainer before closing it.
+- Evidence: before, 1 of 40 failed under CPU load; after, 40/40 twice under the same load and **40/40** with `--repeat-each=40` unloaded. [Work log](worklogs/claude/20261225-claude-qa-fix-004.md).
+<!-- change: 20261225-claude-qa-fix-005 -->
+### 20261225-claude-qa-fix-005 — QA fixes REX22-01/02/07 and the town flake: gates
+- Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Docs only; version unchanged.
+- Gates on b27574c: tsc 0; vitest 185 files / 2511 passed, 161 skipped, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; full phone e2e (local config, `npx vite preview --port 4871`, `--retries=1 --trace off`) **125 passed, 1 skipped, 0 flaky**; town "drag, tap, keys" `--repeat-each=40` 40/40. No CSS or balance change. [Work log](worklogs/claude/20261225-claude-qa-fix-005.md).
+
+<!-- change: 20261225-claude-qa-rex-001 -->
+### 20261225-claude-qa-rex-001 — the v0.22 save gate (doc 65 B4): 13 new golden saves, a Site Visit fuzzer, two-tab and boot fuzz on the new fields
+- Date: 2026-12-25 UTC. Actor: Claude (QA engineer, Rex-style stress pass, sent by the lead). Branch `claude/v1-qa-rex` from `3e7a5a2` (v0.22.0). No game code. [Work log](worklogs/claude/20261225-claude-qa-rex-001.md).
+- **New golden saves** (`tests/fixtures/saves/v022-*.json`, generator `tools/saves/make-golden-saves-v022.ts`, seed `golden-v022`): a 40 h company on all 13 themes and every board shape with 13 Lords and supervisors; a Legal raid with Hexwrit seated (battle) and its statement; the first Site Visit at morning, roll, event, dusk, pick, door and over, and filed; 9 visits filed with the Intelligence Division, 5 Field Agents, 19 Field Kit items and a Chaperone; a roster agent's visit mid-pick. Each decodes to exactly its stored company.
+- **Tests that assumed no such saves:** five golden-save loops (`v1-site-visit`, `v2-site-visit-events`, `v2-site-visit-rivals`: "no Site Visit fields"; `art-int-scenes`, `v2-lords`: the pre-13-theme cycle) skip `v022-*` for that assertion only.
+- **Fuzz (C2 rule: no lost progress, no hang, no refusal of a repairable save):** rex-fuzz F1 on all 31 fixtures 9,300 mutations, 0 refused / 0 crashed / 0 bad; new `tests/audit-probes/v022-save-fuzz.test.ts` 3,250 mutations of the new fields, 0 refused / 0 hangs / 0 bad, 1 crash and 27 dropped visits on corrupt values (Medium/Low, see the audit); v1-readiness SC1 3,720 codes and DF 3,100 states, 0 broke or threw (both now need `--testTimeout` with 31 fixtures). Browser boot fuzz (`tests/audit-probes/v022-pw/boot-fuzz.cjs`) 163 saves, 0 error screens, 0 refusals, 0 page errors. Two tabs (`v022-pw/multitab-sv.cjs`, `v1-pw/multitab.cjs`) on four v022 saves and 8h, with and without Web Locks: nothing lost.
+- **Gates:** tsc 0; vitest 2,224 passed / 4 failed before the five-test fix (all the fixture assumptions above), those files 92/92 after; `tabs.e2e.mjs -g v022` 26/26 (local config, port 4861); full phone e2e baseline at 3e7a5a2 85 passed, 1 skipped.
+
+<!-- change: 20261225-claude-qa-rex-002 -->
+### 20261225-claude-qa-rex-002 — the v0.22 Rex stress pass (doc 65 B1): no Critical or High; 3 Medium, 7 Low open
+- Date: 2026-12-25 UTC. Actor: Claude (QA engineer, Rex-style stress pass, sent by the lead). Branch `claude/v1-qa-rex`, build `3e7a5a2` (v0.22.0). No game code. [Report](docs/audits/2026-12-25-v022-qa-rex.md); [work log](worklogs/claude/20261225-claude-qa-rex-002.md).
+- **Covered at 390×844 and 360×640:** every room and drawer; over 2 h of Auto-continue simulated at 4× (heap flat, 0 errors); rapid taps; Back and Forward; rotate and resize; two tabs; quota and bad values; offline and reload; a Site Visit from start to Field Report; the Town; the Staffing board drag; Remodel; about 3,000 monkey taps. Browser probes are in `tests/audit-probes/v022-pw/`.
+- **Findings:** Critical 0 · High 0. Medium: REX22-01, releasing a carried monster over the backdrop closes the Staffing board (Crew tab); REX22-02, a newer save in storage reads as "Not a Dungeon Architect save" (extends V1-10); REX22-07, one bad Site Visit agent field drops the visit in progress (Competitor Analysis save repair). Low: REX22-03 to 06 and 08 to 10. None loses progress on an uncorrupted save. Nothing fixed (the brief limits fixes to Critical and High).
+- **C1 (stress half) and C2 hold on v0.22.0.** Vera's B2 pass is separate. Package A, Package D and the raid redesign get the frozen-build re-check.
+- **Gates:** tsc 0; vitest 2,228 passed / 78 skipped; `LONG_GUARDS` 54/54; build OK; full phone e2e 111 passed / 1 skipped / 0 flaky (port 4861, `--retries=1 --trace off`).
+<!-- change: 20261225-claude-ladder-002 -->
+### 20261225-claude-ladder-002 — merge origin/claude/v1-next into claude/v1-ladder-autopick
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). At the lead's request, merged origin/claude/v1-next (39847f5), no rebase.
+- **Conflicts:** three append-only tables (ledger, doc 43 decisions log, queue rows 24–25), resolved by keeping both histories. The queue keeps this branch's DONE status. `marcus.ts` auto-merged.
+- **Evidence:** `tsc` 0. Both studies are re-run on the merged tree in 20261225-claude-autopick-002 and 20261225-claude-ladder-003, with the full gates. [Work log](worklogs/claude/20261225-claude-ladder-002.md).
+
+<!-- change: 20261225-claude-autopick-002 -->
+### 20261225-claude-autopick-002 — queue item 25 re-run on the merged tree (v1-next): conclusion holds, runtime unchanged
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). On ecbbdf1 (the merge of origin/claude/v1-next).
+- **Results** (240 seeds; `autoPick` is unchanged upstream, but `ca-rest-003` retuned the visit):
+  - shipped Auto 50.8%;
+  - random 55.0%;
+  - best policy `k:l15_t10_a30` 40.05%, and **47.5% at 480 seeds** (noise);
+  - Chain Lightning nerf (study only) 51.0%.
+- **No policy and no one-number nerf meets the ≤ 40% card guard**, so nothing ships. Other guards for the best policy: first-visit CEO 20.2%, class spread 8.7, RE/min below a raid, full meta chapter 8 38.8%, tree 45.3 visits.
+- **Docs:** AUTOPICK_STUDY.md §6. Gates are in `20261225-claude-ladder-003`. [Work log](worklogs/claude/20261225-claude-autopick-002.md).
+
+<!-- change: 20261225-claude-ladder-003 -->
+### 20261225-claude-ladder-003 — queue item 24 re-run on the merged tree (v1-next): no ladder passes, batch 1 stays off; full gates
+- Date: 2026-12-25 UTC. Actor: Claude (delegated). On 7de9153 (the v1-next merge plus autopick-002).
+- **40 h, 4 seeds, frontier win at 10–12 h:**
+  - today: roaming 59.2%, dedicated 71.6% (8-seed screen: 72.1% and 75.1%);
+  - batch 1 as built: 86.7% and 88.9%; continuous export 49.8% ✗;
+  - growth 1.15: 78.8% and 62.9%; dedicated clears/h ratio 1.3× ✗; export 41.5% and 47.2% ✗.
+- **Screen of 7 variants** (8 seeds): roaming 79.9–87.4% wherever branches get hired. **No values pass. `EMPIRE_RULES.branches` stays false.**
+- **Docs:** LADDER_TUNING.md §7, plus the v1next guard table and JSON in `docs/proposals/pkg-C/sim/`.
+- **Gates on the merged tip:**
+  - `tsc` 0;
+  - vitest: 2437 passed, 161 skipped, 0 failed (178 files passed, 25 skipped);
+  - `LONG_GUARDS=1` v10-balance 54/54 (392 s);
+  - build OK;
+  - 16 validators PASS;
+  - site-visit + Town e2e 16 passed (port 4855, `--retries=1 --trace off`).
+  - [Work log](worklogs/claude/20261225-claude-ladder-003.md).
+
+<!-- change: 20261225-claude-v0270-001 -->
+### 20261225-claude-v0270-001 — version 0.27.0: Dungeons board first with staffing on the board, the QA fixes, Rex's new golden saves
+- Date: 2026-12-25 UTC. Actor: Claude (lead).
+- **Merged on v0.26.0:**
+  - **Dungeons board first** (`claude/v1-dungeons-first` 98bc4ba, `20261225-claude-dungeons-first-001..003`): Package A prototype 03. The board takes 61% of the screen at 390×844. Faces sit on the posts, with an idle tray (drag or tap-tap), Best team, and Upgrade posts ×1/×10/Max. Nearest-stop tap routing fixes dense boards. Package A's stars and the Projects chip are mounted unchanged.
+  - **QA fixes** (`claude/v1-qa-fixes` 4680dcc, `20261225-claude-qa-fix-001..005`):
+    - REX22-01: releasing a drag off the board no longer closes the Staffing board.
+    - REX22-02: a newer-version save says so and is kept untouched.
+    - REX22-07: one bad Site Visit agent field is repaired instead of dropping the visit.
+    - The town.e2e flake was test timing; it now passes 40/40.
+  - **Rex's stress pass** (`claude/v1-qa-rex` 018c7de, `docs/audits/2026-12-25-v022-qa-rex.md`): no Critical or High findings. Adds 13 v022-* golden saves and the fuzz probes (F1 9,300, Z1 3,250, SC1 3,720, DF 3,100, browser boot 163: 0 refusals, 0 hangs).
+  - **Items 24/25 reports, round 2** (`claude/v1-ladder-autopick` d8b1c30): on the merged tree, Auto is at 50.8% against random 55% (passes the re-scoped guard), and batch 1 stays off.
+- **Gates on the merged tree:** tsc 0; full vitest 2524 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 61/61 (run on the Dungeons-first tree after the container restart).
+- **Open for the v1.0 balance pass** (`claude/v1-balance`): the 8–12 h frontier win reads 70.4–75.1% outside the guard's seeds.
+- Full gates in `release.sh 0.27.0`. [Work log](worklogs/claude/20261225-claude-v0270-001.md).
+
+<!-- change: 20261225-claude-v0270-live-001 -->
+### 20261225-claude-v0270-live-001 — v0.27.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.27.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 2dcf712 (bundle index-B3hertwq.js) after 50 s. Live phone smoke: 151 passed .
+
+<!-- change: 20261225-claude-v1-balance-001 -->
+### 20261225-claude-v1-balance-001 — v1.0 C5: the 12 h frontier band; the active-play streak caps at +5%
+- Date: 2026-12-25/26 UTC. Actor: Claude (balance engineer, delegated by the lead). Branch `claude/v1-balance` on `claude/v1-next` 478f79c. Version unchanged.
+- **Why the guard passed while two teams saw 70–75%:**
+  - no `LONG_GUARDS` test asserted the 8–12 h or 10–12 h band (only 30–40 h, the ratio, idle and staffing);
+  - its 4 seeds include the two hardest roaming seeds of 16 (`pace-a` 44%, `pace-b` 50% at 10–12 h);
+  - one seed sees about 38 frontier raids at 8–12 h and 19 at 10–12 h (per-seed SD 7.5 and 13 points).
+  - On 48 seeds the base is over the band by a little: roaming 71.3% / 71.5%, dedicated 68.2% / 69.0% (8–12 / 10–12 h).
+- **Change:** `ACTIVE_STREAK.maxPct` 10 → **5** (+1% raid gold every 6 min, full after 30 min). This was the lead's first lever. Loot pools off and post-D4 HP, attack and armour growth were screened and not taken (doc 44 §10.3). Idle players are identical hour by hour. The streak never enters a fight, so the battle replay fixture is not re-recorded.
+- **After:**
+  - 8 seeds `pace-a`–`h`, 8–12 h: roaming 69.1 → 68.3, dedicated 70.9 → 69.0;
+  - 48 seeds: 67.5 / 67.1 (10–12 h 68.8 / 67.8);
+  - guard seeds: 30–40 h 66.8 / 66.2, clears/h ratio 0.8 / 0.8, idle depth ÷ continuous 1.44 (was 1.34; limit 1.5).
+- **New guard** (`LONG_GUARDS=1`, `tests/v10-balance.test.ts`): both players' 8–12 h frontier win in 55–70% on 8 seeds, 12 h runs. It fails on the base (dedicated 70.9%). New tools: `tools/sim/c5.sim.ts`, `tools/sim/c5-report.mjs`.
+- **Gates on this tree:**
+  - `npx tsc --noEmit` 0;
+  - `npx vitest run --maxWorkers=3`: 184 files passed, 25 skipped; 2476 tests passed, 162 skipped, 0 failed;
+  - `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts tests/pkgA-balance.test.ts tests/v2-battle-replay.test.ts`: **62 passed** (460 s);
+  - `npm run build` OK.
+- **Open:** Tommy to confirm the halved desk bonus (a material call). The 10–12 h window on 8 seeds still reads 73.4 / 75.5, inside its seed noise. Doc 44 §10, decision row in doc 43. [Work log](worklogs/claude/20261225-claude-v1-balance-001.md).
+
+<!-- change: 20261226-claude-v0280-001 -->
+### 20261226-claude-v0280-001 — version 0.28.0: the v1.0 balance pass (C5), streak bonus capped at +5%
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merged on v0.27.0:** `claude/v1-balance` c08eac7 (`20261225-claude-v1-balance-*`, doc 44 §10).
+- **Cause:** no LONG_GUARDS test asserted the 8–12 h band, and the 4 guard seeds include the two hardest roaming seeds.
+  - Before, on 48 seeds: roaming 71.3%, dedicated 68.2%.
+- **Fix:** `ACTIVE_STREAK.maxPct` 10 → 5.
+  - After, on 48 seeds: 67.5% / 67.1%; on the 8 pace seeds: 68.3% / 69.0%.
+  - A new 8-seed band test is part of LONG_GUARDS.
+- **Gates on the merged tree** (v0.27.0 + the balance pass):
+  - tsc 0;
+  - full vitest 2524 passed / 0 failed;
+  - `LONG_GUARDS=1` v10 + pkgA + replay 62/62;
+  - replay fixture unchanged.
+- Full gates in `release.sh 0.28.0`. [Work log](worklogs/claude/20261226-claude-v0280-001.md).
 
 <!-- change: 20261225-claude-perf-001 -->
 ### 20261225-claude-perf-001 — C10: the raid re-render (B20) and the other slow tasks, measured and cut; no visible or rule change

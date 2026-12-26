@@ -2,6 +2,9 @@
 // (save.ts repairs a Site Visit on load; the HQ room shows the vouchers). It reads only the light core and the id
 // index, never the event library or the rivals' copy, so those stay in the Site Visit screen's own chunk.
 import type { CompanyState } from './company';
+import { createRng } from '../../engine/rng';
+import { appearanceClass, pickAppearance } from './appearances';
+import { CONTENT } from './content';
 import { CLASSES, MONSTERS } from './data';
 import { isEarned } from './unlocks';
 import { CLASS_IDS, THEME_IDS, type ClassId, type MonsterId, type StatusId, type ThemeId } from './types';
@@ -133,11 +136,35 @@ function repairLog(raw: unknown, day: number): DayLog | undefined {
   return out;
 }
 const LEGACY_MYSTERY: Record<MysteryId, string> = { suggestion_box: 'M1', wellness: 'M2', non_compete: 'M3', rivals: 'M4', rumour: 'M5' };
+/** A Case Files hero's name: the class title and a first name, fixed by the card (the same hero every time). */
+export function agentName(card: string, cls: ClassId): string {
+  const rng = createRng(card, 'sv-agent-name');
+  const titles = CONTENT.adventurers.classes.find(k => k.id === cls)?.titles ?? [''];
+  const names = CONTENT.adventurers.firstNames;
+  const title = titles[Math.floor(rng.nextFloat() * titles.length)] ?? '';
+  const first = names[Math.floor(rng.nextFloat() * names.length)] ?? 'Pat';
+  return `${title} ${first}`.trim();
+}
+/**
+ * REX22-07: a visit's agent with one unreadable field is repaired, not dropped (the visit's voucher is spent). The card
+ * is the look (both are an appearance id; a walk-in's too), so either stands in for the other; the class is read from
+ * the card or the look; a lost name is the card's own. Only an agent with no readable class is unrepairable.
+ */
+function repairAgent(raw: Record<string, unknown>, seed: string): SiteVisitState['agent'] | undefined {
+  const s = (x: unknown) => (typeof x === 'string' ? x : undefined);
+  const card0 = s(raw.card), look0 = s(raw.look);
+  const cls = (CLASS_IDS as readonly unknown[]).includes(raw.cls) ? raw.cls as ClassId
+    : (card0 !== undefined ? appearanceClass(card0) : null) ?? (look0 !== undefined ? appearanceClass(look0) : null);
+  if (!cls) return undefined;
+  const card = card0 ?? look0 ?? pickAppearance(cls, `${seed}:sv-agent-repair`);
+  const look = look0 ?? (appearanceClass(card) ? card : pickAppearance(cls, card));
+  return { card, cls, name: (s(raw.name) ?? agentName(card, cls)).slice(0, 60), look };
+}
 /** Save repair for the visit in progress: anything the visit can't go on from means no visit (absent). */
 export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
   if (!isObj(raw) || typeof raw.seed !== 'string' || !raw.seed || !isObj(raw.agent)) return undefined;
-  const a = raw.agent;
-  if (!(CLASS_IDS as readonly unknown[]).includes(a.cls) || typeof a.card !== 'string' || typeof a.name !== 'string' || typeof a.look !== 'string') return undefined;
+  const agent = repairAgent(raw.agent, raw.seed);
+  if (!agent) return undefined;
   // v1 saves wait at Procurement ('shop') or a mystery: both are events now (P1 and M1–M5).
   const legacy = raw.stage === 'shop' ? 'P1' : raw.stage === 'mystery' ? LEGACY_MYSTERY[raw.mystery as MysteryId] : undefined;
   const stage = legacy ? 'event' : STAGES.find(s => s === raw.stage);
@@ -145,7 +172,7 @@ export function repairSiteVisit(raw: unknown): SiteVisitState | undefined {
   if (!stage || !day) return undefined;
   const t = isObj(raw.tally) ? raw.tally : {};
   const v: SiteVisitState = {
-    seed: raw.seed, no: int(raw.no, 0, 1e9), agent: { card: a.card, cls: a.cls as ClassId, name: a.name.slice(0, 60), look: a.look }, chapter: int(raw.chapter, 1, VISIT.chapters, 1),
+    seed: raw.seed, no: int(raw.no, 0, 1e9), agent, chapter: int(raw.chapter, 1, VISIT.chapters, 1),
     seniority: int(raw.seniority, 0, VISIT.seniorityMax), day, stage, hp: 0, level: int(raw.level, 1, 999, 1), xp: int(raw.xp, 0, 1e9),
     owned: repairOwned(raw.owned), revive: raw.revive === true, rerolls: int(raw.rerolls, 0, VISIT.rerolls + 6), redTape: int(raw.redTape, 0, VISIT.redTapeMax), cash: int(raw.cash, 0, 1e9),
     kinds: Array.isArray(raw.kinds) ? raw.kinds.slice(0, day).map(k => (KINDS.includes(k as DayKind) ? k as DayKind : 'enemy')) : [],

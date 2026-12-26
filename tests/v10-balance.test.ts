@@ -415,6 +415,23 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
   }, 3_600_000);
 });
 
+// v1.0 C5 (docs/44 §10): doc 41's 12 h band, which no guard above asserts (they read 30–40 h). The 8–12 h window pools
+// about 300 frontier raids a player on 8 seeds; 10–12 h has half that and swings ±8 points between seed sets, so it is
+// reported in docs/44 §10 rather than guarded. 12 h runs: the driver's first 12 hours are identical to a 40 h run's.
+describe.skipIf(!env.LONG_GUARDS)('doc 41 band: frontier win at 8–12 h, 8 seeds, roaming and dedicated', () => {
+  it('the roaming and the dedicated player each win 55–70% of frontier raids at 8–12 h (pace-a … pace-h pooled)', async () => {
+    const { drive, POLICIES } = await import('../tools/sim/marcus');
+    const seeds = ['pace-a', 'pace-b', 'pace-c', 'pace-d', 'pace-e', 'pace-f', 'pace-g', 'pace-h'];
+    const out: Record<string, number> = {};
+    for (const policy of ['real', 'real-dedicated']) {
+      let w = 0, n = 0;
+      for (const seed of seeds) for (const h of drive(seed, { ...POLICIES[policy]!.o, activeHours: 12 }).hours.slice(8, 12)) { w += h.frontierWins; n += h.frontierRaids; }
+      out[policy] = Math.round((1000 * w) / n) / 10;
+    }
+    for (const pct of Object.values(out)) { expect(pct, JSON.stringify(out)).toBeGreaterThanOrEqual(55); expect(pct, JSON.stringify(out)).toBeLessThanOrEqual(70); }
+  }, 3_600_000);
+});
+
 // Package B (docs/proposals/pkg-B §9, B2 §6.4; docs/44 §8): the player who staffs every dungeon it owns (Tommy's way to
 // play). Under the shipped economy it starved 13 h at a time and filled 38–50% of its desks at 20 h; Lite + R6 is the fix.
 describe.skipIf(!env.LONG_GUARDS)('Package B long-horizon guard: the dedicated player (20 h, realistic player)', () => {

@@ -68,7 +68,10 @@ export class DragLayer<P, T> {
     on(window, 'pointerup', (e: PointerEvent) => this.up(e));
     on(window, 'pointercancel', (e: PointerEvent) => this.cancelPointer(e));
     on(window, 'touchmove', (e: TouchEvent) => { if (this.cur && e.cancelable) e.preventDefault(); }, { passive: false });
-    on(root, 'click', (e: MouseEvent) => { if (this.swallow) { e.preventDefault(); e.stopPropagation(); this.swallow = false; } }, { capture: true });
+    // On the window, not the root: a release off the board sends its click to the common ancestor of press and release
+    // (a sheet's scrim, which closes the sheet on click; REX22-01), outside the root.
+    on(window, 'pointerdown', () => { this.swallow = false; }, { capture: true }); // any new press: the last drag's click never came
+    on(window, 'click', (e: MouseEvent) => { if (this.swallow) { e.preventDefault(); e.stopPropagation(); this.swallow = false; } }, { capture: true });
     on(root, 'contextmenu', (e: MouseEvent) => { if (this.pending || this.cur || (e.target instanceof Element && this.o.source(e.target))) e.preventDefault(); });
     on(window, 'keydown', (e: KeyboardEvent) => { if (this.cur && e.key === 'Escape') { e.preventDefault(); this.finish(true); } }, { capture: true });
     on(window, 'blur', () => this.finish(true));
