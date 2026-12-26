@@ -6120,3 +6120,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-e3b-002 -->
 ### 20261226-claude-e3b-002 — E3b: `ui/liveEvents` joins the system-lint directories (one line in tests/v1-system-lint.test.ts)
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Separate small commit for the lead to review: new live-events sheets live under `src/v04/ui/liveEvents/` and meet the token-only lint. [Work log](worklogs/claude/20261226-claude-e3b-002.md).
+
+<!-- change: 20261226-claude-e3b-003 -->
+### 20261226-claude-e3b-003 — E3b: rotation mini-game screens (Party Floor, Expense Reports, Budget Wheel, Vending Machine, Petty Cash envelopes, Casual Friday, the Auditor)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b, `claude/v1-e3b`).
+- New in `src/v04/ui/liveEvents/games/`: controlled screens with anticipation, reveal and a payoff sound per tier; the event music bed via `useMusic('event')`; a token-only sheet; a dev preview page (not built).
+- Evidence: tsc 0; vitest 2605 passed / 180 skipped; LONG_GUARDS replay and balance 62 passed; 390×844 shots in `worklogs/claude/e3b-shots/`. Not wired into the app until E3's core lands. [Work log](worklogs/claude/20261226-claude-e3b-003.md).
