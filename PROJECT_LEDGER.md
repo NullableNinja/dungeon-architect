@@ -5273,3 +5273,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Open, for the real-phone check:** in 4 of 12 fresh/3 h runs the board went lean at a fork (props and decals dropped). The cause was not found. Fallback if a phone shows it: drop the Diorama's per-element cache.
 - **Gates on the merged tree:** tsc 0; full vitest 2529 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 62/62.
 - **This is the build the final frozen-build QA re-check runs on** (doc 65 wave 3). Full gates in `release.sh 0.29.0`. [Work log](worklogs/claude/20261226-claude-v0290-001.md).
+
+<!-- change: 20261225-claude-v0290-live-001 -->
+### 20261225-claude-v0290-live-001 — v0.29.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.29.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages f204c5d (bundle index-CJhYillY.js) after 50 s. Live phone smoke: 151 passed .
