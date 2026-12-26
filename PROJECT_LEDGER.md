@@ -6117,3 +6117,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - No rule or balance change.
 - Gates: tsc 0; vitest 2,573 passed and 180 skipped; town, tabs and a11y e2e 82 passed (phone and small).
 - Shots and open items: [work log](worklogs/claude/20261226-claude-v1-town-001.md).
+
+<!-- change: 20261226-claude-v1-town-002 -->
+### 20261226-claude-v1-town-002 — lead-owned: V04App passes `act` to the Town (Collect on the Dungeons card)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). A small separate commit under doc 78 §2.
+- One prop on `<TownScreen>`. The place card's Collect calls `collectAll`, as the away sheet does.
+- No save or rule change. [Work log](worklogs/claude/20261226-claude-v1-town-002.md).
