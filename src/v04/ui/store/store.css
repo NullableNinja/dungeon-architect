@@ -1,0 +1,36 @@
+/* E5 Store content on K1's kit (doc 73; the shop prototype on claude/monetization @ 59257b1). The kit supplies the
+   frame, title bar, panel, paper tabs, sections and buttons; this sheet styles only the Store's own cards and rows.
+   A system sheet: tokens only, held to tests/v1-system-lint.test.ts. Mobile first, 390 wide. */
+.st-store { min-height: 100%; }
+.st-body { display: grid; gap: var(--s3); padding: var(--s3) var(--s4) var(--s5); }
+.st-balance { display: grid; grid-template-columns: 56px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-sheet); background: var(--surface-card); box-shadow: var(--lift-keyline), var(--lift-1); }
+.st-balance-art { width: 56px; height: 56px; object-fit: contain; }
+.st-big { display: block; font: 400 var(--t-display)/1 var(--f-brush); color: var(--ds-text); }
+.st-balance small { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.st-entry:focus-visible { outline: 3px solid var(--role-select); outline-offset: 2px; }
+.st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.st-item { display: grid; gap: var(--s1); justify-items: center; height: 100%; box-sizing: border-box; padding: var(--s3) var(--s2); border-radius: var(--r-sheet); text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--role-reward) 22%, var(--surface-card)) 0%, var(--surface-card) 60%);
+  box-shadow: inset 0 0 0 2px var(--role-reward-edge), var(--lift-1); }
+.st-price { display: inline-flex; align-items: center; gap: var(--s1); font: 900 var(--t-title)/1 var(--f-body); color: var(--role-premium); }
+.st-price-gem { width: 20px; height: 20px; }
+.st-item-name { font: 800 var(--t-title)/1.2 var(--f-body); }
+.st-meta { display: block; font: 700 var(--t-caption)/1.35 var(--f-body); color: var(--ds-text-2); }
+.st-pvp { color: var(--role-crew-ink); }
+.st-sources { display: grid; margin: 0; padding: var(--s1) var(--s3); border-radius: var(--r-sheet); background: var(--surface-card); box-shadow: var(--lift-keyline), var(--lift-1); }
+.st-sources > div { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px dashed var(--edge); }
+.st-sources > div:last-child { border-bottom: 0; }
+.st-sources dt { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.st-sources dd { margin: 0; font: 900 var(--t-caption)/1.3 var(--f-body); color: var(--role-premium); }
+.st-note { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-card); outline: 2px dashed var(--edge-dk); outline-offset: -2px; color: var(--ds-text-2); font: 700 var(--t-caption)/1.45 var(--f-body); }
+.st-list { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.st-fine { margin: var(--s1) 0 0; color: var(--ds-text-2); font: 700 var(--t-caption)/1.45 var(--f-body); }
+.st-entry { display: grid; grid-template-columns: 32px 1fr auto; gap: var(--s2); align-items: center; width: 100%; min-height: var(--tap-primary); padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-sheet); text-align: left; cursor: pointer;
+  background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-keyline), var(--lift-1); font: 600 var(--t-body)/1.3 var(--f-body); }
+.st-entry-art { width: 32px; height: 32px; object-fit: contain; }
+.st-entry b { display: block; font: 800 var(--t-title)/1.2 var(--f-body); }
+.st-entry small { display: block; color: var(--ds-text-2); font: 700 var(--t-caption)/1.3 var(--f-body); }
+.st-later { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: var(--lift-keyline); }
+.st-later-text { min-width: 0; }
+.st-later-text b { display: block; font: 800 var(--t-body)/1.25 var(--f-body); }
+.st-later-price { display: inline-flex; align-items: center; gap: var(--s1); font: 900 var(--t-body)/1 var(--f-body); color: var(--ds-text-2); white-space: nowrap; }

@@ -2,6 +2,7 @@ import type { CompanyState } from './company';
 import { addXp, hire, tavernRarities } from './actions';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, station, stationedIn, tempsAt, type DungeonState, type Post } from './dungeon';
 import { divisionPostOf } from './divisions';
+import { endlessHolds } from './endless/hold'; // E2
 import { monsterRarity, rarityIndex } from './recruit';
 import { hireCostFor, lockedByRaid, onAuditCrew, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { monsterStats } from './stats';
@@ -192,7 +193,7 @@ export const deskCount = (d: DungeonState, c: CompanyState) => postsOf(d).reduce
 
 /** Break-room monsters: hired, posted nowhere in any division, and not knocked out in the raid in progress. */
 export function idleMonsters(c: CompanyState): MonsterInstance[] {
-  return c.monsters.filter(m => !divisionPostOf(c, m.uid) && !knockedOut(c, m.uid));
+  return c.monsters.filter(m => !divisionPostOf(c, m.uid) && !knockedOut(c, m.uid) && !endlessHolds(c, m.uid)); // E2: the Endless crew lock
 }
 
 export interface StaffMove { uid: string; n: number; post: Post; from: { n: number; post: Post } | null; power: number }
@@ -317,7 +318,7 @@ export function autoMergeMonsters(c: CompanyState, opts: { includePinned?: boole
   const merges: AutoMerge[] = [];
   let stopped: string | undefined;
   // Soak fix B: the open Item Audit's crew sits out (as the raid crew does): never a keeper, never a donor.
-  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m));
+  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m), c); // v1 E8: c = the caps
   for (let guard = 0; guard < 500; guard++) {
     let group: MonsterInstance[] | null = null;
     // Cheapest first: rarity, then type in catalogue order.
