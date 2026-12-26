@@ -49,3 +49,44 @@ describe('H1 bug 1: every boss room is covered before any gets a second monster'
     expect(after.bosses.mini).toEqual(['m05']);
   });
 });
+
+// H1, Q1-014 (20261226-claude-h1-005): the 3h save's loss advised "Train Grit · 291 gold" while 11 monsters sat idle,
+// several stronger than the lost dungeon's weakest guards. The free swap (Best team) is offered and comes first.
+describe('Q1-014: staffing advice before training', () => {
+  it('the 3h save: a free Best team swap for the lost dungeon tops the fixes, ahead of Train', async () => {
+    // @ts-ignore -- Node built-in fixture read; the browser project has no Node types.
+    const { readFileSync } = await import('node:fs');
+    const { decodeSave } = await import('../src/v04/engine/save');
+    const { getStronger, crewPower } = await import('../src/v04/engine/advice');
+    const c = decodeSave(readFileSync('tests/fixtures/saves/3h.json', 'utf8'))!;
+    const rows = getStronger(c);
+    expect(rows[0]!.kind).toBe('staff');
+    expect(rows[0]!.cost).toBeNull();
+    expect(rows.findIndex(a => a.kind === 'staff')).toBeLessThan(rows.findIndex(a => a.kind === 'train'));
+    const after = rows[0]!.apply(c), n = c.lastOutcome!.dungeon;
+    expect(crewPower(after, n)).toBeGreaterThan(crewPower(c, n));
+  });
+});
+
+// H1, Q1-004 (20261226-claude-h1-006): the NOW card said "Move a monster into the Mini-boss room" with nobody idle,
+// and its tap led to an empty break room. With a free hire waiting, one tap now hires, and the hire guards that room.
+describe('Q1-004: the NOW card for an empty boss room', () => {
+  it('with a free hire waiting, the card hires in one tap and the hire guards the empty boss room', async () => {
+    const { uxNextSteps } = await import('../src/v04/ui/ux2/nowSteps');
+    const c = newCompany('q1-004', 0, { firstSession: true });
+    const row = uxNextSteps(c, 0, '2026-12-26', 3).find(s => s.id.startsWith('boss-desk:'))!;
+    expect(row.text).toBe('Hire a monster for the Mini-boss room');
+    expect(row.cost).toBe('Free');
+    expect('apply' in row.go).toBe(true);
+    const after = row.apply!(c);
+    expect(after.monsters.length).toBe(c.monsters.length + 1);
+    expect(after.dungeons[0]!.bosses.mini).toHaveLength(1);
+  });
+  it('with no free hire, it still says to move a guard in (the drawer has that button)', async () => {
+    const { uxNextSteps } = await import('../src/v04/ui/ux2/nowSteps');
+    const c0 = newCompany('q1-004', 0, { firstSession: true });
+    const c = { ...c0, tavern: { ...c0.tavern, candidates: [] } };
+    const row = uxNextSteps(c, 0, '2026-12-26', 3).find(s => s.id.startsWith('boss-desk:'))!;
+    expect(row.text).toBe('Move a monster into the Mini-boss room');
+  });
+});

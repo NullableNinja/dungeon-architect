@@ -1,4 +1,4 @@
-import { button, defendButton, dismissAway, dismissTip, expect, mainNav, readCompany, test } from './session.mjs';
+import { button, defendButton, dismissAway, dismissTip, expect, mainNav, PREVIEW, readCompany, test } from './session.mjs';
 
 /**
  * v1.0 W8 (docs/46_PLATFORM.md, C11): the built game installs its service worker, then opens and plays with the
@@ -14,6 +14,8 @@ const swStatus = page => page.evaluate(() => new Promise(resolve => {
 }));
 
 test('the game opens and plays offline after one online visit, and the save persists', async ({ app, context }) => {
+  // H1 (20261226-claude-h1-007): the preview build registers no service worker, by design (src/previewIsolation.ts).
+  test.skip(PREVIEW, 'The preview build (VITE_PREVIEW=1) registers no service worker by design (src/previewIsolation.ts); offline play is checked on the normal build.');
   test.setTimeout(420_000); // a cold CDN right after a deploy can take minutes to serve all 29 MB of art
   const { page } = app;
   await page.goto('./');

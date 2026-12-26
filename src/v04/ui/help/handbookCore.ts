@@ -168,7 +168,7 @@ export const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
     body: `Open an item in HQ › Gear and choose Internal audit. Your crew fights auditors floor by floor; each floor adds +${AUDIT.floorMastery} mastery, raising the item’s stats past level ${GEAR_MAX_LEVEL}. Cash out any time: gains stay.` },
   ranked_monsters: { title: 'Three of a Kind',
     body: `You have three monsters of one type and rank. Open one in Crew and start a Merger: the other two merge into it, one rank up (to ${PROMOTE.maxRarity} at most), for gold. It keeps the highest level.` },
-  careers: { title: 'New Title: Associate',
+  careers: { title: 'Career Paths Are Open', // H1, Q1-015: was "New Title: Associate", which read as a company demotion
     body: `A monster reached ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}). Open its file in Crew and choose a career path, free. Each title adds +${GRADE_BONUS_PCT}% stats, and the title climbs with every level.` },
   buyout: { title: 'Investors Are Interested',
     body: `Dungeon ${BUYOUT.unlockDungeon} is cleared, so you can sell the company. Gold, rank, training, dungeons and levels reset; monsters, gear, gems and souls stay. Each share: +${BUYOUT.sharePct}% gold, XP, bones and stats, for good.` },

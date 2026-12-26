@@ -114,7 +114,9 @@ describe('Readiness #7: the first tip matches the real state', () => {
       const html = renderToStaticMarkup(<StaffPicker company={c} act={noop} n={1} post={{ kind: 'boss', gate: gate! }} onDone={noop} />);
       expect(html).toContain(`data-move-in="${mover!.uid}"`);
       expect(html).toContain(`Move ${mover!.name} here`);
-      const now = uxNextSteps(c, NOW, TODAY, 1)[0]!;
+      // H1, Q1-004: with a free hire waiting the tip hires in one tap; without one it says to move a guard in.
+      expect(uxNextSteps(c, NOW, TODAY, 1)[0]!.text).toMatch(/^Hire a monster for the/);
+      const now = uxNextSteps({ ...c, tavern: { ...c.tavern, candidates: [] } }, NOW, TODAY, 1)[0]!;
       expect(now.text).toMatch(/^Move a monster into the/);
     }
   });

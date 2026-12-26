@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, bigCallCard, firstOffer } from './raid-actions.mjs';
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -155,7 +155,8 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-company`);
   await checkScreen(app, info, `${prefix}-company`);
   for (const [name, title] of [
-    ['Employee Handbook', 'Employee Handbook'], ['Strategy Board', 'Strategy Board'], ['Case Files', 'Case Files'],
+    // H1: with E4's Bestiary on, Case Files lives in the Bestiary (the button routes there).
+    ['Employee Handbook', 'Employee Handbook'], ['Strategy Board', 'Strategy Board'], ['Case Files', featureOn('bestiary') ? 'Bestiary' : 'Case Files'],
   ]) {
     await openDrawer(app, info, prefix, name, button(page, new RegExp(name, 'i')).first(), {
       dialogName: title,

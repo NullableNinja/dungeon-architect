@@ -161,7 +161,8 @@ export function explainerDue(c: CompanyState, id: ExplainerId, ctx: { chestAffor
     case 'directors': return directorsOf(c).length > 0;
     case 'item_audits': return c.rank >= UNLOCKS.blacksmith || c.inventory.some(i => i.level >= V07_EXPLAINER_THRESHOLDS.auditItemLevel);
     case 'ranked_monsters': return promotableTrio(c);
-    case 'careers': return c.monsters.some(m => m.level >= CAREER_UNLOCK_LEVEL);
+    // H1, Q1-015: not once a monster already follows a path (an old save that never marked the card has used careers).
+    case 'careers': return c.monsters.some(m => m.level >= CAREER_UNLOCK_LEVEL) && !c.monsters.some(m => m.career);
     case 'buyout': return deepestCleared(c) >= BUYOUT.unlockDungeon;
     default: return false;
   }

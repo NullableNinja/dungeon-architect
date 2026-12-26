@@ -22,6 +22,7 @@ import { CORES, type CoreId, type Stats } from './types';
 import { roomName } from './content07';
 import { isEarned } from './unlocks';
 import { seat } from './staffing';
+import { planBestTeam } from './boardStaff';
 
 export type AdviceKind = 'staff' | 'temps' | 'equip' | 'merger' | 'train' | 'talent' | 'upgrade' | 'hire' | 'replay';
 export interface Advice {
@@ -87,6 +88,14 @@ function candidates(c: CompanyState, n: number): Candidate[] {
   if (idleNow.length && free > 0) {
     const k = Math.min(idleNow.length, free);
     push({ kind: 'staff', title: `Post ${k} idle monster${k === 1 ? '' : 's'}`, detail: `${k === 1 ? name(c, idleNow[0]!) + ' is' : `${k} monsters are`} in the break room while desks sit empty.`, cost: null, apply: x => postIdle(x, n) });
+  }
+  // H1, Q1-014 (20261226-claude-h1-005): idle monsters stronger than this dungeon's weakest guards swap in (Best team,
+  // the board's own one-tap plan), free: a full dungeon with a strong break room should not be told to train first.
+  if (idleNow.length && !c.raid) {
+    try {
+      const plan = planBestTeam(c, n);
+      if (!plan.reason && plan.moves > 0) push({ kind: 'staff', title: 'Best team: swap in stronger monsters', detail: `Idle monsters in the break room outclass some of this dungeon's guards (${plan.moves} change${plan.moves === 1 ? '' : 's'}).`, cost: null, apply: x => { const live = planBestTeam(x, n); return live.reason ? x : live.company; } });
+    } catch { /* nothing to swap */ }
   }
   // Temps only for the desks idle monsters can't fill (a real monster is free for good; a temp draws a salary).
   // Scored on top of the staffing fix, so it never outranks posting the monsters you already pay nothing for.
@@ -183,9 +192,10 @@ function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
   const best = new Map<AdviceKind, Advice>();
   for (const a of scored) { const have = best.get(a.kind); if (!have || a.gainPct > have.gainPct) best.set(a.kind, a); }
   const sorted = [...best.values()].sort((a, b) => b.gainPct - a.gainPct || (a.cost ? 1 : 0) - (b.cost ? 1 : 0));
-  // Your own idle monsters always go in before temps: they are free for good, temps draw a salary every raid.
-  const s = sorted.findIndex(a => a.kind === 'staff'), t = sorted.findIndex(a => a.kind === 'temps');
-  if (s > t && t >= 0) sorted.splice(t, 0, ...sorted.splice(s, 1));
+  // Your own idle monsters always go in first (H1, Q1-014: before temps, training and every paid fix): they are free for
+  // good, while temps draw a salary every raid and gold spent is gone.
+  const s = sorted.findIndex(a => a.kind === 'staff');
+  if (s > 0) sorted.unshift(...sorted.splice(s, 1));
   if (!byN) scoredCache.set(c, byN = new Map());
   byN.set(n, sorted);
   return sorted;
