@@ -6174,3 +6174,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - G1a covers D1–D13 with no exception. The economy designer's rulings go into the wave 2 todo: G2 time-based (about 1 h of income), G3 ≥ 80%.
 - Baseline (today's economy): 8–12 h band roaming 68.3%, dedicated 69.0%; idle depth 1.43× continuous; 30–40 h win 66.8%.
 - Gates: full suite 2,629 passed, 0 failed; LONG_GUARDS on 466b9e7 101 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-q2-006.md).
+
+<!-- change: 20261226-claude-v1-q2-007 -->
+### 20261226-claude-v1-q2-007 — Q2: finiteness guarded to D1000 (lead ruling); LONG_GUARDS green on fe4a8d3
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- New G5 guard for D200–D1000, plus a todo for the +0.05-decade taper (E1b). The overlap past D13 is accepted by the lead.
+- LONG_GUARDS on fe4a8d3: 101 passed, 0 failed (8 min 14 s). [Work log](worklogs/claude/20261226-claude-v1-q2-007.md).

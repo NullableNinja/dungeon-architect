@@ -75,6 +75,14 @@ describe('economy v2 wave 1: the curve (switch on)', () => {
   });
   // Measured on the placeholders: the next dungeon's level-2 price is passed 3 levels past par in D1–D2 (×100 steps),
   // 8 in D3–D12 (×1,000), at once from D13 (×10). The guard: always within 10.
+  // Lead ruling 2026-12-26: past D200 the curve tapers to +0.05 decades a dungeon; finiteness is guarded to D1000.
+  it('G5 finite to D1000: every curve price is finite, > 0 and ≤ FINITE_MAX, D200–D1000, levels 2–200, every track', () => {
+    for (let n = 200; n <= 1000; n += 25) for (const t of TRACKS) for (const L of [2, 10, C.par, C.par + 1, 60, 120, 200]) {
+      const p = curvePrice(t, n, L);
+      expect(Number.isFinite(p) && p > 0 && p <= FINITE_MAX, `${t} D${n} L${L} = ${p}`).toBe(true);
+    }
+  });
+  it.todo('the taper past D200 (lead ruling): decades(n + 1) − decades(n) = 0.05 for n ≥ 200, so D1000 prices still rise (E1b to land)');
   it('soft wall: gentle to par, then ≥ ×1.5 a level (never capped), and the next dungeon is the better buy within 10 levels of par', () => {
     for (let n = 1; n <= 13; n++) for (const t of TRACKS) {
       for (let L = 3; L <= C.par; L++) expect(curvePrice(t, n, L) / curvePrice(t, n, L - 1), `${t} D${n} L${L}`).toBeLessThan(1.5);
