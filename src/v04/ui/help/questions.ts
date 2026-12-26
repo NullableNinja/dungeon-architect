@@ -72,6 +72,9 @@ export const CHAPTERS: readonly Chapter[] = [
     { q: 'What are Contract Terms?', page: 'contract_terms' },
     { q: 'What is the Hall of Records?', page: 'hall_of_records' },
   ] },
+  { id: 'events', title: 'Events', rows: [
+    { q: 'What are live events?', page: 'live_events' },
+  ] },
 ];
 
 /** A page's question (the first that opens it). */

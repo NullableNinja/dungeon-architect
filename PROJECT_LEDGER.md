@@ -7137,3 +7137,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (S5), with the lead's leave for a small separate commit to `V04App.tsx`.
 - `Ceremony` renders `<PromotionCard>` in place of the paper letter (2 lines in, 11 out). The takeover, the reward ladder, the cues, the stinger and "Back to work" are kept.
 - Gates: tsc 0; vitest 2,664 passed, 180 skipped and 2 failed (the claude/v1-ui base failures, as in -010); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-012.md).
+
+<!-- change: 20261226-claude-s6-011 -->
+### 20261226-claude-s6-011 — S6: a Handbook page for live events (E3's copy), behind its switch
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What are live events?" sits in a new Events chapter and shows only while `liveEvents` is on: no empty chapter or search hit when it is off. Evidence: help-hub 28 passed; vitest 2664 passed, 2 failed (base art tests); phone e2e a11y + tabs 39 passed. [Work log](worklogs/claude/20261226-claude-s6-011.md).
+
