@@ -6124,3 +6124,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - `git merge origin/claude/live-events`: one conflict in PROJECT_LEDGER.md, resolved by hand; no code touched.
 - None; next is the Phase 1 engine.
 - [Work log](worklogs/claude/20261226-claude-e3-001.md).
+
+<!-- change: 20261226-claude-v1-build-002 -->
+### 20261226-claude-v1-build-002 — doc 78 §1.5: about 38 build sessions, two integration tiers, a 22-day target
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy: "Double the agents again. I really want a working version of this in less than 22 days."
+- Doc 78 now has:
+  - a target of about 2027-01-16;
+  - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
+  - new build sessions replacing the design-only sessions, which declined src/ work;
+  - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-e3-002 -->
+### 20261226-claude-e3-002 — E3: merge claude/v1-build @ 54f5d38 (doc 78 round 2)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` @ 54f5d38 (doc 78 round 2) into `claude/v1-e3`. Ledger conflict kept both sides.
+- Noted: round 2 splits events Phase 2 to E3b (`engine/liveEvents/events/**`, `ui/liveEvents/games/**`) and Phase 3 to E3c (`.../season/**`). E3 keeps the rest of the two trees and stays out of those paths.
+- `git merge origin/claude/v1-build`: one ledger conflict, resolved by hand.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-002.md).
