@@ -9401,6 +9401,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-015 — demo refresh: v1-ui round 16 (BestFix, what-next Branch and Risky, Max-affordable chests, Q1-018 clip), S7 "Remodel", v1-features
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ bf428e9f, v1-town @ 4423f588 and v1-features @ ad745e24; ledger only. 39 duplicate ledger ids removed. Skipped: none.
 - Evidence: tsc 0; vitest 3498 passed, 1 failed (the known budget, 586,332 > 575,000); preview build OK; smoke clean (hub, street places, Branch Offices, Remodel). [Work log](worklogs/claude/20261226-claude-demo1-015.md).
+
 <!-- change: 20261226-claude-v1-k1-017 -->
 ### 20261226-claude-v1-k1-017 — bundle budget, part 1: the HQ desk is a lazy tab (lead-owned V04App, lazyScreens)
 - Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's task. Kept as a separate commit because it touches lead-owned files.
@@ -9570,3 +9571,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
 - Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
+
+<!-- change: 20261226-claude-v1-s2-018 -->
+### 20261226-claude-v1-s2-018 — S2/R2: the statement's short reveal (stamp lands, takings count up; a tap skips it)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only; reduced motion shows everything still. [Work log](worklogs/claude/20261226-claude-v1-s2-018.md).
