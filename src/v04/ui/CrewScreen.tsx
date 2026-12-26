@@ -1,7 +1,9 @@
-// Package B prototype 02, the Crew roster ("Org Chart"): an icon-first grid of monster tiles with one row of tools
-// (Filter sheet, Sort pop-over, Select), multi-select with a selection bar (Post to, Break room, Pin, Merge), and one
-// primary in thumb reach (Staff every desk). A tap on a tile opens the monster file (prototype 03, crew/MonsterFile).
-// Every action is an existing engine call; nothing here changes a rule.
+// The Crew roster, v1.0 S3 in the look of Tommy's mock-up (docs/proposals/redesign-v2/reference/tommy-chatgpt-crew.png):
+// "Crew · 30 staff · 30 on duty · 0 idle" with Hire and the actions menu; one row of tools (Filter sheet, Power sort
+// pop-over, Select); a three-column grid of big portrait cards; and a footer with the open desks and the one primary,
+// the Staffing plan (which holds Staff every desk). Multi-select swaps the footer for the selection bar (Post to,
+// Break room, Pin, Merge). A tap on a card opens the monster file (crew/MonsterFile). Every action is an existing
+// engine call; nothing here changes a rule.
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { autoEquip } from '../engine/equip';
@@ -32,8 +34,8 @@ import {
 } from './crew/model';
 import './system/crew.css';
 
-/** The first open draws the tiles a phone shows (16), then the rest one frame later (docs/47 §8). */
-const FIRST = 16;
+/** The first open draws the cards a phone shows (12, plus a row of slack), then the rest one frame later (docs/47 §8). */
+const FIRST = 15;
 
 export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire = false }: {
   company: CompanyState; act: Act; onNotice?: (message: string) => void;
@@ -44,7 +46,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   const [selecting, setSelecting] = useState(false);
   const [sel, setSel] = useState<ReadonlySet<string>>(new Set());
   const [file, setFile] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'automerge' | 'staffing' | 'help' | null>(null);
+  const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'automerge' | 'staffing' | 'fill' | 'help' | null>(null);
   const [pop, setPop] = useState<'sort' | 'actions' | null>(null);
   const sortBtn = useRef<HTMLButtonElement>(null), actionsBtn = useRef<HTMLButtonElement>(null);
 
@@ -93,14 +95,14 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   };
 
   // ---------------------------------------------------------------- render
-  const summary = <><b>{rows.length}</b> staff · <b>{posted}</b> on duty · <b>{rows.length - posted}</b> idle · <b>{openDesks}</b> open desk{openDesks === 1 ? '' : 's'}</>;
+  const summary = <><b>{rows.length}</b> staff · <b>{posted}</b> on duty · <b>{rows.length - posted}</b> idle</>;
   const label = filterLabel(filter, shown.length);
   const sortLabel = SORTS.find(s => s.id === sort)!.label;
   const ready = rows.filter(r => r.todo === 'merge').length;
+  const quote = useStaffQuote(company);
   return <div className="v4-screen v4-crew cr-room" data-crew>
     <header className="cr-head">
-      <h2 className="cr-title">Crew</h2>
-      <p className="cr-sum">{summary}</p>
+      <div className="cr-id"><h2 className="cr-title">Crew</h2><p className="cr-sum">{summary}</p></div>
       {onHire && <button type="button" className="ds-btn ds-btn--secondary ds-press cr-hire" data-crew-hire onClick={onHire} aria-label={`Hire${freeHire ? ', a free hire waiting' : ''}: opens the Tavern`}>
         <UiIcon name="tavern" />Hire{freeHire && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}</button>}
       <button ref={actionsBtn} type="button" className="ds-btn ds-btn--icon ds-press cr-more" data-crew-actions aria-label="Crew actions" aria-haspopup="menu" aria-expanded={pop === 'actions'}
@@ -108,9 +110,9 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     </header>
     <div className="cr-tools" role="toolbar" aria-label="Filter, sort and select">
       <button type="button" className="cr-mode ds-press cr-filter" data-crew-filter aria-haspopup="dialog" onClick={() => setSheet('filter')}>
-        <CrewIcon name="filter" /><span className="cr-mode-val"><small>Showing</small> <b>{label}</b><span className="ds-sr">. Filter</span></span><CrewIcon name="down" /></button>
+        <CrewIcon name="filter" /><span className="cr-mode-val"><span className="ds-sr">Showing </span><b>{label}</b><span className="ds-sr">. Filter</span></span><CrewIcon name="down" /></button>
       <button ref={sortBtn} type="button" className="cr-mode ds-press" data-crew-sort aria-haspopup="menu" aria-expanded={pop === 'sort'} 
-        onClick={() => setPop(p => (p === 'sort' ? null : 'sort'))}><span className="cr-mode-val"><small>Sort</small> <b>{sortLabel}</b><span className="ds-sr">. Change</span></span><CrewIcon name="down" /></button>
+        onClick={() => setPop(p => (p === 'sort' ? null : 'sort'))}><span className="cr-mode-val"><span className="ds-sr">Sort by </span><b>{sortLabel}</b><span className="ds-sr">. Change</span></span><CrewIcon name="down" /></button>
       <button type="button" className="cr-chip cr-select ds-press" data-crew-select aria-pressed={selecting} onClick={() => (selecting ? exitSelect() : setSelecting(true))}>
         <CrewIcon name="check" />{selecting ? 'Done' : 'Select'}</button>
     </div>
@@ -132,7 +134,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
           <SelAct img={v05File('ui', 'ui-lock')} label={picked.length && picked.every(r => r.pinned) ? 'Unpin' : 'Pin'} why={picked.length ? null : 'Select monsters first'} onWhy={onNotice} onClick={pinAll} />
           <SelAct img={v05File('company', 'objective_merge')} label="Merge" why={mergeWhy} onWhy={onNotice} onClick={() => setSheet('merge')} />
         </div>
-      : <StaffDock company={company} act={act} onNotice={onNotice} />}
+      : <CrewFoot openDesks={openDesks} idle={rows.length - posted} onPlan={() => setSheet('staffing')} />}
 
     <Popover id="sort" open={pop === 'sort'} anchor={sortBtn} label="Sort by" radio options={SORTS.map(s => ({ id: s.id, label: s.label, line: s.line, checked: s.id === sort }))}
       onPick={id => setSort(id as Sort)} onClose={() => setPop(null)} />
@@ -140,14 +142,14 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       options={[
         { id: 'equip', label: company.raid ? 'Auto-equip paused during a raid' : 'Auto-equip best gear', line: 'Best gear on everyone, front line first', img: v05File('ui', 'ui-blacksmith'), disabled: !!company.raid },
         ...(isUnlocked(company, 'merging') ? [{ id: 'merge', label: ready ? `Review mergers (${ready} ready)` : 'Auto-merge', line: ready ? 'What you gain and lose, then one tap' : 'Nothing to merge: no three of a kind', img: v05File('company', 'objective_merge'), disabled: !ready }] : []),
-        { id: 'staffing', label: 'Staffing plan', line: 'Every dungeon’s desks, fill or rebalance', img: v05File('ui', 'emblem-relocate') },
+        ...(quote ? [{ id: 'fill', label: quote.title, line: quote.line, img: v05File('ui', 'emblem-relocate'), disabled: quote.off }] : []),
         { id: 'auto', label: `Auto-equip after raids: ${company.prefs.autoEquip ? 'on' : 'off'}`, line: company.prefs.autoEquip ? 'Tap to turn it off' : 'Tap to turn it on', img: v05File('ui', 'ui-settings') },
         { id: 'help', label: 'How the Crew works', line: 'The Employee Handbook page', img: v05File('ui', 'ui-handbook') },
       ]}
       onPick={id => {
         if (id === 'equip') { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }
         if (id === 'merge') setSheet('automerge');
-        if (id === 'staffing') setSheet('staffing');
+        if (id === 'fill') setSheet('fill');
         if (id === 'help') setSheet('help');
         if (id === 'auto') { const on = !company.prefs.autoEquip; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); onNotice(`Auto-equip after each raid: ${on ? 'on' : 'off'}.`); }
       }} />
@@ -176,6 +178,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     </Drawer>
     <AutoMergeButton company={company} act={act} onNotice={onNotice} hideButton open={sheet === 'automerge'} onClose={() => setSheet(null)} />
     <StaffingPlan company={company} act={act} variant="none" open={sheet === 'staffing'} onClose={() => setSheet(null)} />
+    {quote && <StaffBill company={company} act={act} quote={quote} open={sheet === 'fill' && !quote.off} onClose={() => setSheet(null)} onNotice={onNotice} />}
     <Drawer open={!!file && company.monsters.some(m => m.uid === file)} onClose={() => setFile(null)} title="Personnel file" wide>
       {file && company.monsters.some(m => m.uid === file) && <MonsterFile key={file} company={company} act={act} uid={file} order={shown.map(r => r.uid)} power={power} rows={rows} onGo={setFile} onNotice={onNotice} />}
     </Drawer>
@@ -190,55 +193,69 @@ function SelAct({ img, label, why, onWhy, onClick }: { img?: string; label: stri
     {img ? <img src={img} alt="" /> : null}{label}</button>;
 }
 
-/** Package B §3: the one primary, in thumb reach. "Staff every desk" (post the idle, hire the rest) with back-office hiring; else post the idle. */
-function StaffDock({ company, act, onNotice }: { company: CompanyState; act: Act; onNotice: (m: string) => void }) {
-  // The quote prices every hire it would make, so it is worked out a frame after Crew paints (at once without rAF).
+/**
+ * The mock-up's footer: the open desks on the left, the one primary on the right. The Staffing plan holds every
+ * fill (Staff every desk, post the idle, rebalance, Arrange posts and the Temp Agency), so Crew needs no second button.
+ */
+function CrewFoot({ openDesks, idle, onPlan }: { openDesks: number; idle: number; onPlan: () => void }) {
+  return <div className="cr-dock cr-foot" data-crew-foot>
+    <p className="cr-desks" data-open-desks={openDesks}>
+      {openDesks ? <><b>{num(openDesks)}</b> open desk{openDesks === 1 ? '' : 's'}</> : <b className="cr-full">Every desk is staffed</b>}
+      {idle > 0 && <small>{idle} in the break room</small>}
+    </p>
+    <button type="button" className="ds-btn ds-btn--primary ds-press cr-plan" data-crew-staffing aria-haspopup="dialog" onClick={onPlan}>Staffing plan</button>
+  </div>;
+}
+
+type Quote = { plan: ReturnType<typeof planStaffEveryDesk>; title: string; line: string; reason: string | null; off: boolean };
+/**
+ * Staff every desk (post the idle, hire the rest with back-office hiring), now in the Crew actions menu: the quote
+ * prices every hire it would make, so it is worked out a frame after Crew paints (at once without rAF). Null while
+ * counting and when back-office hiring is off.
+ */
+function useStaffQuote(company: CompanyState): Quote | null {
   const now = !(typeof requestAnimationFrame === 'function');
   const [late, setLate] = useState<{ for: CompanyState; plan: ReturnType<typeof planStaffEveryDesk> } | null>(null);
-  const [confirm, setConfirm] = useState(false);
   useEffect(() => {
     if (now || !ECON.liteR6) return;
     const id = requestAnimationFrame(() => startTransition(() => setLate({ for: company, plan: planStaffEveryDesk(company) })));
     return () => cancelAnimationFrame(id);
   }, [company, now]);
-  const battle = company.raid?.stage === 'battle';
-  if (!ECON.liteR6) {
-    const moves = staffAll(company).moves.length;
-    return <div className="cr-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-dock aria-disabled={!moves || battle || undefined}
-      onClick={() => { if (!moves || battle) return; act(c => staffAll(c).company, 'tap'); onNotice(`Posted ${moves} monster${moves === 1 ? '' : 's'}.`); }}>
-      <span className="cr-btn-stack"><span>{moves ? `Post ${moves} idle` : 'Every desk is staffed'}</span><small>{moves ? 'The strongest to the most important desks' : 'Nobody idle with a desk to go to'}</small></span></button></div>;
-  }
+  if (!ECON.liteR6) return null;
   const plan = now ? planStaffEveryDesk(company) : late?.plan ?? null;
+  if (!plan) return null;
   const stale = !now && late?.for !== company;
-  if (!plan) return <div className="cr-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide" data-staff-dock aria-disabled="true"><span className="cr-btn-stack"><span>Staff every desk</span><small>Counting desks…</small></span></button></div>;
   const { posted, hires } = plan;
   const short = hires.target > hires.n;
-  const reason = battle ? 'After the fight' : !posted && !hires.n ? (hires.openDesks ? (hires.target ? 'Not enough gold for a hire' : 'Nothing to do') : 'Every desk is staffed') : null;
+  const reason = company.raid?.stage === 'battle' ? 'After the fight' : !posted && !hires.n ? (hires.openDesks ? (hires.target ? 'Not enough gold for a hire' : 'Nothing to do') : 'Every desk is staffed') : null;
   const title = !hires.openDesks ? 'Every desk is staffed' : hires.n && hires.gold ? `Staff every desk · ${abbreviate(hires.gold)} gold` : 'Staff every desk';
   // v0.31 hotfix 004: with every desk filled the title already says so; the second line says why, not the same words again.
   const sub = reason === title ? 'Nobody idle with a desk to go to' : reason ?? [posted ? `post ${posted} idle` : '', hires.n ? `hire ${hires.n}${short ? ` of ${hires.target}` : ''}` : '', `${hires.openDesks} desk${hires.openDesks === 1 ? '' : 's'} open`].filter(Boolean).join(' · ');
+  return { plan, title, line: sub.charAt(0).toUpperCase() + sub.slice(1), reason, off: stale || !!reason };
+}
+
+/** Prototype 02: the bill first (who is posted, who is hired, the gold, the desks), then one tap. */
+function StaffBill({ company, act, quote, open, onClose, onNotice }: { company: CompanyState; act: Act; quote: Quote; open: boolean; onClose: () => void; onNotice: (m: string) => void }) {
+  const { posted, hires } = quote.plan;
+  const short = hires.target > hires.n;
   const filled = desksTotal(company) - hires.openDesks, after = filled + posted + hires.n;
   const commit = () => {
     act(c => staffEveryDesk(c).company, 'coin');
     onNotice(`Staffed: ${posted} posted, ${hires.n} hired${hires.gold ? ` for ${abbreviate(hires.gold)} gold` : ''}.${short ? ` ${hires.target - hires.n} desks still open: not enough gold.` : ''}`);
-    setConfirm(false);
+    onClose();
   };
-  return <div className="cr-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-dock data-staff-every-desk aria-haspopup="dialog" aria-disabled={stale || !!reason || undefined}
-    onClick={() => { if (stale || reason) { if (reason) onNotice(reason); return; } setConfirm(true); }}>
-    <span className="cr-btn-stack"><span>{title}</span><small>{sub.charAt(0).toUpperCase() + sub.slice(1)}</small></span></button>
-    {/* Prototype 02: the bill first (who is posted, who is hired, the gold, the desks), then one tap */}
-    <Drawer open={confirm && !reason} onClose={() => setConfirm(false)} title="Staff every desk">
-      <dl className="fl-ledger" data-staff-ledger>
-        <div><dt>Post from the break room</dt><dd>{posted}</dd></div>
-        <div><dt>Hire{hires.vouchers ? ` (${hires.vouchers} with free-hire vouchers)` : ''}</dt><dd>{hires.n}{short ? ` of ${hires.target}` : ''}</dd></div>
-        <div><dt>Gold</dt><dd><UiIcon name="gold" />{abbreviate(hires.gold)}</dd></div>
-        <div className="is-gain"><dt>Desks filled</dt><dd>{num(filled)} → {num(after)}</dd></div>
-        {short && <div className="is-loss"><dt>Still open: not enough gold</dt><dd>{hires.target - hires.n}</dd></div>}
-      </dl>
-      <p className="cr-caption">The strongest go to the boss rooms first, the frontier first. New hires take the most important desks left.</p>
-      <div className="cr-sheet-foot cr-sheet-foot--one"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-confirm onClick={commit}>
-        {[posted ? `Post ${posted}` : '', hires.n ? `hire ${hires.n}` : ''].filter(Boolean).join(' and ').replace(/^h/, 'H')}{hires.gold ? ` · ${abbreviate(hires.gold)} gold` : ''}</button></div>
-    </Drawer></div>;
+  return <Drawer open={open} onClose={onClose} title="Staff every desk">
+    <dl className="fl-ledger" data-staff-ledger>
+      <div><dt>Post from the break room</dt><dd>{posted}</dd></div>
+      <div><dt>Hire{hires.vouchers ? ` (${hires.vouchers} with free-hire vouchers)` : ''}</dt><dd>{hires.n}{short ? ` of ${hires.target}` : ''}</dd></div>
+      <div><dt>Gold</dt><dd><UiIcon name="gold" />{abbreviate(hires.gold)}</dd></div>
+      <div className="is-gain"><dt>Desks filled</dt><dd>{num(filled)} → {num(after)}</dd></div>
+      {short && <div className="is-loss"><dt>Still open: not enough gold</dt><dd>{hires.target - hires.n}</dd></div>}
+    </dl>
+    <p className="cr-caption">The strongest go to the boss rooms first, the frontier first. New hires take the most important desks left.</p>
+    <div className="cr-sheet-foot cr-sheet-foot--one"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-confirm onClick={commit}>
+      {[posted ? `Post ${posted}` : '', hires.n ? `hire ${hires.n}` : ''].filter(Boolean).join(' and ').replace(/^h/, 'H')}{hires.gold ? ` · ${abbreviate(hires.gold)} gold` : ''}</button></div>
+  </Drawer>;
 }
 const desksTotal = (c: CompanyState) => c.dungeons.reduce((t, d) => t + deskCount(d, c), 0);
 
