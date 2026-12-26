@@ -6394,3 +6394,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-007 — S6: coach targets on the menu controls (proposed to E6)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). `data-intro="menu"` on the HUD menu button and `data-intro="next-step"` on the answer's Go; inert until E6 adds them to `COACH_TARGETS`. Evidence: help-hub 18 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-007.md).
 
+
+<!-- change: 20261226-claude-v1-i1-003 -->
+### 20261226-claude-v1-i1-003 — I1: S2 (E6 hooks) and S6 help hub integrated into claude/v1-ui; S3 held for the Crew wording ruling
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (4b829e3), S2 (f4438ea) and S6 (37a448e, with lead-file commit c47c1e3). S3 89efb25 is held until it restores the mock-up's "open desks / Staffing plan" (lead ruling). BoardStage changes are S2's attributes only.
+- Gates on b81e7a2b: tsc 0; vitest 2,640 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS on every merge. [Work log](worklogs/claude/20261226-claude-v1-i1-003.md).
