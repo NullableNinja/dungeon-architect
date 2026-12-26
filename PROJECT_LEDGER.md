@@ -7217,3 +7217,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (4c46f40), S3 (35c956b), S4 (4cf6912e), S5 (499a9f66) and S6 (b3b91bf5, with lead-owned commit s6-015). S2 is held for the Q1-004 ruling (H1's fix is the source). Removed two stray i1-007 lines a merge had copied under s4-008; every block was verified against its source branch.
 - Gates on c90a38e8: tsc 0; vitest 2,698 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y/crew/staffing ×2 24 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-009.md).
+
+<!-- change: 20261226-claude-hubfab-001 -->
+### 20261226-claude-hubfab-001 — Preview hub button: accessible name starts with its visible text; top-centre placement (from DEMO-1)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2 reported 9 VITE_PREVIEW e2e axe failures (label-content-name-mismatch on `.pv-fab`), already fixed on `claude/v1-demo`.
+- `ui/preview/PreviewHub.tsx`: the aria-label is now `New · N: new features in preview`. `ui/preview/preview.css` is taken from `claude/v1-demo` 32549d5d: a 22 px pill at top centre that overlaps no button, measured by DEMO-1 at 390×844.
+- DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
+- Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).
