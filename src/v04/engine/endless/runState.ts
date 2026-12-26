@@ -41,6 +41,8 @@ export interface FloorReport {
   nemesisLine?: string; beatenBy?: NemesisCause;
   /** Where a lost floor got through (the boss room they walked out of), for the summary. */
   lostAt?: BossGate | 'board';
+  /** A run that held nothing banked a floor-1 consolation (the first run never pays 0). */
+  consolation?: true;
 }
 export interface RunBank { gold: number; souls: number; xp: number; crates: number; rare: number }
 export type RunEnd = 'clocked_out' | 'fell' | 'max_floor';
@@ -48,6 +50,8 @@ export interface EndlessRun {
   run: number; seed: string; tier: number;
   /** The board as it stood when the run clocked in (the builder is locked during a run, docs/71 §3.4). */
   d: DungeonState;
+  /** Floor 1's source dungeon, calibrated at Clock in against this crew (absent on older runs: the level match). */
+  from?: number;
   /** The crew posted at clock-in; only they fight. */
   crew: string[];
   /** The floor about to be played (1-based). */
@@ -145,6 +149,7 @@ export function repairEndlessFarm(raw: unknown): EndlessFarm | undefined {
       log: Array.isArray(r.log) ? (r.log as EndlessRun['log']).filter(x => obj(x) && Number.isFinite(x.floor)).slice(-MAX_FLOORS).map(x => ({ floor: whole(x.floor), kind: x.kind === 'raider' || x.kind === 'nemesis' ? x.kind : 'party', held: !!x.held, gold: whole(x.gold), ...(Number.isFinite(x.raiderPct) ? { raiderPct: Math.min(100, Math.max(0, x.raiderPct!)) } : {}) })) : [],
     };
     const offer = strings(r.offer, 4);
+    if (whole(r.from) >= 1) run.from = whole(r.from, 10_000); // E2: calibrated at Clock in (same key order as clockIn)
     if (offer.length) run.offer = offer;
     if (typeof r.done === 'string' && (ENDS as readonly string[]).includes(r.done)) run.done = r.done as RunEnd;
     const last = obj(r.last);

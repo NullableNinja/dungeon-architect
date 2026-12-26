@@ -13,7 +13,7 @@ import { play } from '../sound';
 import { TicketIcon } from './icons';
 import { FootBar, KitButton } from '../kit';
 import { eventArt, shredderBinArt } from './art';
-import { eventCue, useEventRoute } from './sound';
+import { eventCue, eventSfx, useEventRoute, warmEventSfx } from './sound';
 const memoArt = eventArt('shredder-memo');
 
 export const BINS: readonly PrizeTier[] = ['jackpot', 'large', 'medium', 'small', 'small', 'small', 'medium', 'large', 'jackpot'];
@@ -38,7 +38,7 @@ export function Shredder({ company, act }: { company: CompanyState; act: Act }) 
   const [result, setResult] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
   useEventRoute('events.minigame'); // E7: the mini-game's music
-  useEffect(() => () => timers.current.forEach(t => window.clearTimeout(t)), []);
+  useEffect(() => { warmEventSfx(['peg_tick', 'shredder_whirr']); return () => timers.current.forEach(t => window.clearTimeout(t)); }, []);
   const R = frontierWinGold(company);
   const run = (n: number) => {
     const count = Math.min(n, ev.tickets);
@@ -56,7 +56,9 @@ export function Shredder({ company, act }: { company: CompanyState; act: Act }) 
     const best = made.some(d => d.tier === 'jackpot') ? 'jackpot' : null;
     const summary = Object.entries(tally).map(([t, k]) => `${k} × ${TIER_TEXT[t as PrizeTier]}`).join(', ') + ` · +${abbreviate(made.reduce((a, d) => a + d.gold, 0))} gold`;
     if (reduced()) { setResult(summary); if (best) eventCue('jackpot', { fallback: 'jackpot' }); return; }
-    for (let row = 1; row <= ROWS; row += 1) timers.current.push(window.setTimeout(() => setDrops(ds => ds.map(d => ({ ...d, row }))), row * 140));
+    eventSfx('shredder_whirr');
+    const lead = made[0]!; // the first memo's bounces tick (the repeat gap keeps ×5 from piling up)
+    for (let row = 1; row <= ROWS; row += 1) timers.current.push(window.setTimeout(() => { setDrops(ds => ds.map(d => ({ ...d, row }))); eventSfx('peg_tick', { pitch: lead.rights[row - 1] ? 1 : -1 }); }, row * 140));
     timers.current.push(window.setTimeout(() => { setResult(summary); if (best) eventCue('jackpot', { fallback: 'jackpot' }); else play('star_pop'); }, ROWS * 140 + 200));
   };
   return <section className="le-shredder" aria-label="The Shredder">

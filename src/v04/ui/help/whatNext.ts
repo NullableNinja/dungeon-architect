@@ -170,7 +170,10 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   // Tommy's playtest (via I1): when the next raid reads Risky, lead with the single best fix (the engine's Get Stronger
   // pick, the same one the loss screen and S2's HUD offer), unless a free blocker above already fixes the dungeon.
   const risky = blocked ? null : riskyFix(c);
-  if (risky && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
+  // The lead's ruling (H1-010): after a loss the engine already leads with the odds fix (`advice:<kind>`, Get Stronger's
+  // pick); that row is the best fix, so Risky does not stack a second one on top of it.
+  const oddsFixLeads = !!c.lastOutcome && !c.lastOutcome.won && !!rows[0]?.id.startsWith('advice:');
+  if (risky && !oddsFixLeads && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
   // Tommy's playtest: a Branch Office buy that pays back within an hour ranks right under the leading fix (it is shown
   // as the first "Also worth doing" row), so it is never pushed out of view by the smaller free jobs.
   const branch = branchRow(c, now);

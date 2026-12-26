@@ -97,12 +97,12 @@ test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', asy
   await button(page, 'Back to Town').tap();
   await expect(roomTitle(page)).toHaveText('Town');
 
-  // Tommy: the Town is the front door. Branch Offices is third on the street and Go in opens its sheet in one tap.
+  // Tommy: the Town is the front door. Branch Offices is third on the street and Go in opens its room (S5) in one tap.
   await page.locator('.tw-district').tap();
   await page.getByRole('dialog', { name: 'Town directory' }).locator('[data-go="branches"]').tap();
   await expect(card(page)).toHaveText('Branch Offices');
   await page.locator('.tw-ticket').getByRole('button', { name: /^Go in/ }).tap();
-  await expect(page.getByRole('dialog', { name: 'Branch Offices' })).toBeVisible();
+  await expect(roomTitle(page)).toHaveText('Branch Offices');
 });
 
 test('the Town during Dungeon 1: only open places, the free hire first, nothing closed in the Directory', async ({ app }, info) => {

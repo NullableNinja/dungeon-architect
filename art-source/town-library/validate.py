@@ -23,7 +23,7 @@ LIBRARY = Path(__file__).resolve().parent
 REPO = LIBRARY.parents[1]
 RUNTIME = Path("src/v04/art/v05/town")
 LEGACY_BATCHES = ("T1", "T2", "T3")
-REPAINT_BATCHES = ("S1", "S2", "S3", "S4")
+REPAINT_BATCHES = ("S1", "S2", "S3", "S4", "S5")
 BATCHES = LEGACY_BATCHES + REPAINT_BATCHES
 BUILDINGS = {
     "T1": {
@@ -76,6 +76,12 @@ REPAINT_FACADES = {
     "S4": {
         "events": (600, 900, True, (("shred", 3),)),
     },
+    # S5 (the lead, 2026-12-26): the Store, the Bestiary and the Endless Dungeon get their places on the street
+    "S5": {
+        "store": (600, 900, True, ()),
+        "bestiary": (600, 900, True, ()),
+        "endless": (600, 900, True, ()),
+    },
 }
 REPAINT_SCENERY = {
     "S1": {
@@ -99,6 +105,7 @@ REPAINT_SCENERY = {
         "bunting": (1024, 160, False, ()),
     },
     "S4": {},
+    "S5": {},
 }
 REPAINT_TILEABLE = {"sky", "skyline-far", "skyline-mid", "skyline-near", "road", "fog", "bunting"}
 SEAM_HALF, SEAM_BAND, SEAM_WINDOW, SEAM_OUTER = 256, 32, 32, 160

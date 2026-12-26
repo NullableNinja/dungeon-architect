@@ -8,14 +8,15 @@ import { createRequire } from 'node:module';
 const { chromium } = await import('playwright').catch(() => createRequire(import.meta.url)('playwright'));
 const BASE = process.argv[2] ?? 'http://localhost:4887/', MUSIC = (process.argv[3] ?? 'true') === 'true';
 const SECONDS = Number(process.env.SECONDS ?? 90);
-const raw = readFileSync(new URL('../../tests/fixtures/saves/3h.json', import.meta.url), 'utf8');
+const SAVE = process.env.SAVE ?? '3h', SOUND = (process.env.SOUND ?? 'true') === 'true';
+const raw = readFileSync(new URL(`../../tests/fixtures/saves/${SAVE}.json`, import.meta.url), 'utf8');
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
 await context.addInitScript(([v, s]) => {
   if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1');
   localStorage.setItem('dungeon-architect:v04:company', v); localStorage.setItem('dungeon-architect:v04:settings', s);
   window.__lt = []; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lt.push(Math.round(e.duration)); }).observe({ type: 'longtask', buffered: true });
-}, [raw, JSON.stringify({ sound: true, music: MUSIC, haptics: false, speed: 1, autopilot: 'continue', board: 'diorama' })]);
+}, [raw, JSON.stringify({ sound: SOUND, music: MUSIC, haptics: false, speed: Number(process.env.SPEED ?? 1), autopilot: 'continue', board: 'diorama' })]);
 const page = await context.newPage();
 const cdp = await context.newCDPSession(page);
 await page.goto(BASE); await page.waitForTimeout(3000);
@@ -46,6 +47,22 @@ for (let i = 0; i < profile.samples.length; i++) {
   if (n && /index-[^/]*\.js/.test(n.callFrame.url) && MUSIC_FN.test(n.callFrame.functionName)) entryHooks += d;
 }
 const busy = profile.samples.reduce((a, id, i) => a + (byId.get(id)?.callFrame.functionName === '(idle)' ? 0 : (dt[i + 1] ?? 0) / 1000), 0);
-console.log(JSON.stringify({ music: MUSIC, seconds: Math.round(total / 1000), busyMs: Math.round(busy), musicChunkMs: Math.round(music * 10) / 10,
+if (process.env.BYFILE) {
+  const per = new Map();
+  for (let i = 0; i < profile.samples.length; i++) {
+    const n = byId.get(profile.samples[i]); if (!n) continue;
+    const u = n.callFrame.url.replace(/^.*\/src\//, 'src/').replace(/\?.*$/, '') || n.callFrame.functionName;
+    per.set(u, (per.get(u) ?? 0) + (dt[i + 1] ?? 0) / 1000);
+  }
+  console.log(JSON.stringify([...per].sort((a, b) => b[1] - a[1]).slice(0, Number(process.env.BYFILE) || 25).map(([u, ms]) => [u, Math.round(ms)])));
+  const fns = new Map();
+  for (let i = 0; i < profile.samples.length; i++) {
+    const n = byId.get(profile.samples[i]); if (!n || !/audio\/|ui\/sound|music\//.test(n.callFrame.url)) continue;
+    const k = `${n.callFrame.url.replace(/^.*\/src\//, '').replace(/\?.*$/, '')}:${n.callFrame.functionName}:${n.callFrame.lineNumber}`;
+    fns.set(k, (fns.get(k) ?? 0) + (dt[i + 1] ?? 0) / 1000);
+  }
+  console.log('AUDIO', JSON.stringify([...fns].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([u, ms]) => [u, Math.round(ms * 10) / 10])));
+}
+console.log(JSON.stringify({ save: SAVE, sound: SOUND, music: MUSIC, seconds: Math.round(total / 1000), busyMs: Math.round(busy), musicChunkMs: Math.round(music * 10) / 10,
   musicShareOfBusy: `${(100 * music / busy).toFixed(2)}%`, longestMusicRunMs: Math.round(longest * 10) / 10, entryHookFnsMs: Math.round(entryHooks * 10) / 10,
   longTasks: lt.length, longestTask: Math.max(0, ...lt) }));

@@ -1,3 +1,4 @@
+import { withAwayFloor } from './awayPay'; // Q1-025: economy v2 away pay
 import { addXp } from './actions';
 import { shareMult } from './buyout';
 import type { CompanyState } from './company';
@@ -26,7 +27,7 @@ export const windowLabel = (w: PaybackWindow) => (w === Infinity ? 'any time' : 
 const paidStaff = (c: CompanyState, d: DungeonState) => { const now = stationedIn(d).filter(uid => c.monsters.some(m => m.uid === uid)).length; return Math.min(now, d.staffAtClaim ?? now); };
 /** Gold an hour branch `d` pays at supervisor `level` (full pay: talents, synergies, the Interim share and shares). */
 export function branchRate(c: CompanyState, d: DungeonState, level = d.manager?.level ?? 1, grade = gradeOf(d)): number {
-  const base = EMPIRE_RULES.branches ? branchTakings(d.n, level, grade) : incomePerHour(d.n, totalLevels(d), paidStaff(c, d), incomeTiles(d), level);
+  const base = withAwayFloor(c, d, EMPIRE_RULES.branches ? branchTakings(d.n, level, grade) : incomePerHour(d.n, totalLevels(d), paidStaff(c, d), incomeTiles(d), level)); // Q1-025: the v2 frontier floor (unchanged off)
   const raw = base * talentBonus(c).supervisorMult * synergyIncomeMult(d) * interimMult(d) * shareMult(c);
   return Number.isFinite(raw) ? raw : Number.MAX_SAFE_INTEGER;
 }

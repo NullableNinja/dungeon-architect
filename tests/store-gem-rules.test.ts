@@ -22,7 +22,8 @@ function atFrontier(c: CompanyState, n: number): CompanyState {
   const base = c.dungeons[0]!;
   return { ...c, dungeons: Array.from({ length: n }, (_, k) => ({ ...base, n: k + 1 })) };
 }
-const rich = (c: CompanyState): CompanyState => ({ ...c, gold: 1e15, souls: 1e12, gems: 1e6 });
+/** Funded far past any price in either economy (economy v2's chest prices reach 1e38 gold at D13: Q2). */
+const rich = (c: CompanyState): CompanyState => ({ ...c, gold: 1e300, souls: 1e300, gems: 1e6 });
 
 afterEach(() => setFeature('store', null));
 
@@ -79,7 +80,8 @@ describe('E5 switch on: gems never buy a random reward (T2)', () => {
     const { company } = openChest({ ...c, gold: price }, 'rare');
     expect(company.gold).toBe(0);
     expect(company.gems).toBe(0);
-    expect(() => openChest({ ...c, gold: price - 1, gems: 1e6 }, 'rare')).toThrow(/gold/);
+    // Half the price, not price − 1: under economy v2 the price passes 2^53, where price − 1 rounds back to price (Q2).
+    expect(() => openChest({ ...c, gold: price / 2, gems: 1e6 }, 'rare')).toThrow(/gold/);
   });
   it('Hiring and Mythic Contracts cost 150× and 600× the frontier souls per win; Mythic only from D11', () => {
     setFeature('store', true);
