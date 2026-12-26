@@ -6215,3 +6215,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-010 -->
 ### 20261226-claude-v1-e6-010 — E6: S2's raid hooks (fork, trap, boss-room ids; chip and party-card rule)
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Coach marks use S2's `raid.fork`, `raid.trap`, `raid.boss-room`; `ui/intro/raidHooks.ts` registers the walkthrough's rule with S2's `setRaidChromeHidden` (chips hidden until b1b/b6, "New · Auto" at b6, one-line party card in D1) through an eager glob, so it activates when S2's hooks merge. Evidence: tsc 0; full vitest 2603 passed / 180 skipped; checked against S2's hooks file in a scratch worktree (registered, 7 passed). [Work log](worklogs/claude/20261226-claude-v1-e6-010.md).
+
+<!-- change: 20261226-claude-v1-e6-011 -->
+### 20261226-claude-v1-e6-011 — E6: S6's `menu` and `next-step` coach targets listed
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Two targets S6 already carries join `COACH_TARGETS` (no coach mark uses them yet). tsc 0; intro tests green. [Work log](worklogs/claude/20261226-claude-v1-e6-011.md).
