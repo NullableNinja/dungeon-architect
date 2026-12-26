@@ -9348,6 +9348,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-034 — I2 wiring: guard board-shape-review with currencyMerge off
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `tests/audit-probes/board-shape-review.test.ts`: top-level `beforeEach(setFeature('currencyMerge', false))` / `afterEach(null)`, as E9 asked for the bones-era files (lead-approved); the file was on v1-features but not E9's branch. 2 passed / 9 skipped (opt-in probes), unchanged. [Work log](worklogs/claude/20261226-claude-v1-i2-034.md).
+<!-- change: 20261226-claude-v1-s2-014 -->
+### 20261226-claude-v1-s2-014 — S2: Risky or worse leads with the single best fix (BestFix; first-raid card), for Defend and Dungeons to reuse
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), urgent via I1. Presentation and one-tap wiring of existing advice only. [Work log](worklogs/claude/20261226-claude-v1-s2-014.md).
 
 <!-- change: 20261226-claude-v1-i2-035 -->
 ### 20261226-claude-v1-i2-035 — I2 wiring: run quietVeterans in the save repair
@@ -9383,6 +9386,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (d8fec715), K1 (bcfe872), S7 (8fe9378), S2 (9be92413), S4 (16e829b2) and S6 (6f8c699). help-hub test conflict resolved by keeping both describes.
 - Gates on c2b815e9: tsc 0; vitest 3,405 passed, 0 failed, 189 skipped; phone e2e 81 passed (1 existing conditional skip); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-016.md).
+
+<!-- change: 20261226-claude-v1-town-021 -->
+### 20261226-claude-v1-town-021 — Town: Today's Job on the Memo's card while an event runs (E3)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). It reads `todaysJobLine`. Gates: tsc 0; vitest green. [Work log](worklogs/claude/20261226-claude-v1-town-021.md).
 
 <!-- change: 20261226-claude-v1-town-022 -->
 ### 20261226-claude-v1-town-022 — Dungeons: the board's "Edit" button says "Remodel" (Q1 Remodel item 7)
@@ -9439,3 +9446,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged k1 @ 2a63a8dd, s2, s5, s6 @ 8ba4c049 and v1-ui. V04App keeps S5's room import and drops the eager HqDesk import (K1 made it lazy); help-hub takes S6's layout. s2-q1-fixes prefetches the now-lazy Statement, as K1 did in its own tests.
 - **Held back: v1-h1 bd38796e** (H1-010, best fix first after a loss). On the merged tree it breaks S6's what-next and S2's Q1-001 tests; the lead decides.
 - Evidence: tsc 0; vitest 3500 passed. entryJs now fits; `perf-budget-bundle` still fails on allJs (879,461 > 800,000; needs a re-ruling). Preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-016.md).
+
+<!-- change: 20261226-claude-v1-town-023 -->
+### 20261226-claude-v1-town-023 — merge `claude/v1-ui` into `claude/v1-town` (I1: the integration base)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Brings in S2's BestFix. Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-023.md).
+
+<!-- change: 20261226-claude-v1-town-024 -->
+### 20261226-claude-v1-town-024 — Dungeons list: S2's best fix on a Risky frontier (Ready wins); Town's Remodel row closes a raid statement first
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). I1 and DEMO-1 asked for these.
+- The BestFix row is read a frame behind, only while the list is open. It shows when the frontier's read needs a fix, and is hidden when Ready shows.
+- Remodel from the Town dismisses the statement, as "Back to the dungeon" does.
+- Gates: tsc 0; vitest 3,406 passed; full phone e2e 81 passed and 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-town-024.md).
+
+<!-- change: 20261226-claude-v1-town-025 -->
+### 20261226-claude-v1-town-025 — Town: routes into Dungeons (Remodel, Temp Agency) close a raid statement first; Dungeons keeps it
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's request from DEMO-1. Gates: tsc 0; vitest 3,407 passed; town and dungeons e2e 15/15. [Work log](worklogs/claude/20261226-claude-v1-town-025.md).

@@ -19,6 +19,11 @@ vi.mock('../src/v04/engine/progression', async orig => {
     ? { ready: true, next: ready.next, reason: 'ready', progress: 1, read: 0.9, atWall: 0, counted: 0, text: `Ready for Dungeon ${ready.next} · it pays ×1,000` }
     : { ready: false, next: null, reason: 'locked', progress: 0, read: null, atWall: 0, counted: 0, text: '' }) };
 });
+const threat = vi.hoisted(() => ({ read: 'risky' as string | null }));
+vi.mock('../src/v04/ui/defend', async orig => {
+  const real = await orig<typeof import('../src/v04/ui/defend')>();
+  return { ...real, previewRaid: () => ({ party: 'Test party', threat: threat.read }) };
+});
 const { HomeScreen } = await import('../src/v04/ui/HomeScreen');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -53,5 +58,23 @@ describe('Dungeons: Ready for Dungeon N in the portfolio (E1b, economy v2 only)'
     const c = { ...load('3h'), lastOutcome: null, boardNote: { v: 1, dungeons: [] } } as unknown as CompanyState;
     reactAct(() => root.render(<HomeScreen company={c} act={() => {}} />));
     expect(document.querySelector('[data-board-note]')).toBeNull();
+  });
+  it('S2 best fix: on the frontier’s row while its read is Risky or worse; Ready wins when both would show', async () => {
+    const c = { ...load('3h'), lastOutcome: null } as CompanyState;
+    const frontierN = (c.dungeons.filter(x => !x.cleared).at(-1) ?? c.dungeons.at(-1)!).n;
+    ECON_V2.enabled = false; threat.read = 'risky';
+    reactAct(() => root.render(<HomeScreen company={c} act={() => {}} />));
+    openPortfolio(); await frame();
+    expect(document.querySelector(`[data-best-fix-row="${frontierN}"]`)).toBeTruthy();
+    threat.read = 'fair'; reactAct(() => root.unmount()); root = createRoot(host);
+    reactAct(() => root.render(<HomeScreen company={{ ...c }} act={() => {}} />));
+    openPortfolio(); await frame();
+    expect(document.querySelector('[data-best-fix-row]')).toBeNull(); // a fair read needs no fix
+    threat.read = 'risky'; ECON_V2.enabled = true; ready.on = true; ready.next = c.dungeons.at(-1)!.n;
+    reactAct(() => root.unmount()); root = createRoot(host);
+    reactAct(() => root.render(<HomeScreen company={{ ...c }} act={() => {}} />));
+    openPortfolio(); await frame();
+    expect(document.querySelector('[data-ready-next]')).toBeTruthy();
+    expect(document.querySelector('[data-best-fix-row]')).toBeNull(); // one loud button: Ready wins
   });
 });

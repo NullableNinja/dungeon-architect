@@ -23,12 +23,14 @@ import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11
 import { tourWantsDesk, useDeskFold } from './polish/desk'; // v1.0 polish (R-063)
 import { useTour } from './guide/Spotlight';
 import { paperEmblemUrl } from './art05';
-import { useBoardStaff } from './dungeons/BoardStaff';
+import { useBoardStaff } from './dungeons/BoardStaff'; // Package A 03/04: staffing on the board
 import { takeRemodelRequest, useRemodelRequest } from './town/requests'; // Tommy: the Town's Remodel row
 import { introAllows } from '../engine/intro/progress'; // E6: one banner at a time
 import { readyForNext, type ReadyForNext } from '../engine/progression'; // E1b: Ready for Dungeon N
 import { ECON_V2 } from '../engine/econV2';
-import { NextCard } from './kit'; // Package A 03/04: staffing on the board
+import { NextCard } from './kit'; // E1b: the Ready card
+import { BestFix, needsFix } from './raid/BestFix'; // S2: Risky leads with the one best fix
+import { previewRaid } from './defend'; // the frontier's threat read, for the best fix
 import { collectAll, awaySummary } from '../engine/away'; // v0.8 WP-05
 import { DivisionSwitcher } from './Divisions';
 import { MarketIntelChip } from './siteVisit/Liaison';
@@ -84,6 +86,16 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     return () => cancelAnimationFrame(id);
   }, [portfolio, company]); // eslint-disable-line react-hooks/exhaustive-deps
   const readyNext = ECON_V2.enabled && readyRead?.r.ready && readyRead.r.next !== null ? readyRead.r : null;
+  // S2 / Tommy ("Risky with no next step"): on the frontier's row, the one best fix while its next raid reads Risky or
+  // worse. The threat read runs battle previews, so it is taken like the Ready read: a frame behind, only while the list
+  // is open. One loud button per screen: Ready wins.
+  const [threatRead_, setThreatRead] = useState<{ for: CompanyState; threat: string | null } | null>(null);
+  useEffect(() => {
+    if (!portfolio || threatRead_?.for === company) return;
+    const id = requestAnimationFrame(() => startTransition(() => { try { setThreatRead({ for: company, threat: previewRaid(company, frontier.n)?.threat ?? null }); } catch { /* no read */ } }));
+    return () => cancelAnimationFrame(id);
+  }, [portfolio, company]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fixHere = !readyNext && threatRead_?.for === company && needsFix(threatRead_.threat) && !company.raid ? frontier.n : null;
   const [office, setOffice] = useState(false);
   const [remodel, setRemodel] = useState(() => takeRemodelRequest() && isUnlocked(company, 'remodel')); // v0.9 WP-12; the Town's Remodel row opens it on arrival
   useRemodelRequest(useCallback(() => { if (isUnlocked(company, 'remodel') && company.raid?.dungeon !== d.n) setRemodel(true); }, [company, d.n]));
@@ -158,6 +170,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         const inc = pendingIncome(company, x, now);
         const pick = () => { setN(x.n); onFocus?.(x.n); setPortfolio(false); };
         return <Fragment key={x.n}>{readyNext?.next === x.n && <div className="v6-portfolio-ready" data-ready-next={x.n}><NextCard ready kicker="Ready" title={readyNext.text} go="Go" onGo={pick} /></div>}
+        {fixHere === x.n && <div className="v6-portfolio-fix" data-best-fix-row={x.n}><BestFix company={company} act={act} n={x.n} /></div>}
         <button type="button" className={`v6-portfolio-row ${x.n === d.n ? 'on' : ''}`} onClick={pick}>
           <span className="v5-dungeon-num">#{x.n}</span>
           <span><b>{dname(company, x.n)}</b><small>{x.cleared ? `Cleared · ${x.manager ? `supervisor Lv ${x.manager.level}` : 'no supervisor'}` : `${x.raidsWon}/${raidsToClear(company, x.n)} raids`} · {stationedIn(x).length} on staff</small></span>
