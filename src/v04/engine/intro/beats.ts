@@ -30,6 +30,8 @@ export const COACH_TARGETS = [
   'fork', // fork card
   'boss-post', // Dungeons board: the boss room post
   'supervisor', // Dungeons: the Acting supervisor's Collect
+  'menu', // HUD: the menu button that opens the help hub (S6)
+  'next-step', // help hub: the Go on "What should I do next?" (S6; opens at b11)
 ] as const;
 export type CoachTarget = typeof COACH_TARGETS[number];
 

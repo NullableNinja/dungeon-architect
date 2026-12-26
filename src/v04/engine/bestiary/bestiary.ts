@@ -4,6 +4,7 @@ import { claimPageReward, copies, pageProgress as albumProgress, specialCards } 
 import type { CompanyState } from '../company';
 import type { DungeonState } from '../dungeon';
 import { featureOn } from '../features';
+import { backfillStory, repairStory, type StoryState } from './story'; // E4b: the story spine's record
 import {
   CHAMPION_IDS, CLASS_IDS, MONSTER_IDS, MONSTER_RARITIES, THEME_IDS,
   type ChampionId, type ClassId, type MonsterId, type MonsterRarity, type ThemeId,
@@ -47,6 +48,8 @@ export interface BestiaryState {
   claimed: BestiaryPageId[];
   /** Entries that reached a new layer since the Bestiary was last viewed (the "new" badge). */
   fresh: EntryId[];
+  /** E4b (docs/75 §6): the story memos already shown (absent = none yet). Owned by `story.ts`. */
+  story?: StoryState;
 }
 declare module '../company' {
   interface CompanyState {
@@ -290,6 +293,7 @@ export function backfillBestiary(c: CompanyState): BestiaryState {
     if (rarityIndex(monsterRarity(m)) > rarityIndex(t.bestGrade)) t.bestGrade = monsterRarity(m);
     if (m.level >= BACKFILL_DOSSIER_LEVEL) s.best[`monster:${m.type}`] = Math.max(3, s.best[`monster:${m.type}`] ?? 0) as Layer;
   }
+  s.story = backfillStory(c); // a veteran's old clears count as shown (every memo stays rereadable)
   return syncBestiary({ ...c, bestiary: s }, { quiet: true }).bestiary!;
 }
 
@@ -322,6 +326,7 @@ export function repairBestiary(raw: unknown): BestiaryState | undefined {
   if (Array.isArray(raw.nemesisBy)) out.nemesisBy = [...new Set(raw.nemesisBy.filter((x): x is string => typeof x === 'string' && /^(trap|stance):[a-z_]+$/.test(x)))].slice(0, 64);
   if (Array.isArray(raw.claimed)) out.claimed = [...new Set(raw.claimed.filter(isBestiaryPageId))].filter(id => !pageDef(id).album);
   if (Array.isArray(raw.fresh)) out.fresh = [...new Set(raw.fresh.filter(isEntryId))];
+  if (raw.story !== undefined) out.story = repairStory(raw.story);
   return out;
 }
 /**

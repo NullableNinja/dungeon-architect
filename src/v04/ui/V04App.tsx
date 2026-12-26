@@ -20,6 +20,7 @@ import { StaffCameo } from './StaffCameo';
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
 import { Explainer, HandbookDrawer, ScreenExplainer, setExplainerVisit } from './help/Help';
+import { PreviewHub } from './preview/PreviewHub'; // doc 78 §6: the "New in preview" hub (nothing unless a v1.0 switch is on)
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import { useBack } from './nav';
@@ -43,6 +44,7 @@ import { requestOrientation } from './help/seen';
 import { awaySummary, collectAll, markPresent } from '../engine/away';
 import { boardTick, envelopesPending } from '../engine/boardMeeting'; // v1.0 R-061
 import { settleNotices } from '../engine/endless/lock'; // v1 E2
+import { farmFromProjects } from '../engine/endless/runState'; // v1 E2b
 import { autoStaff } from '../engine/staffing';
 import { dismissOutcome } from '../engine/raid';
 // v0.8 WP-05 / WP-11
@@ -64,7 +66,6 @@ import { UnlockCard } from './Unlocks';
 import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
 import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
-import { PreviewHub, previewFeatures } from './preview/PreviewHub'; // v1.0 doc 78 §6
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
@@ -158,10 +159,12 @@ export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boole
 }
 const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32Array(2)), w => w.toString(16)).join('')}`;
 
+/** v1.0 E2/E2b (docs/71 §5): an Endless slice without its Overtime farm takes Special Projects' tickets and best floor, once. */
+const overtimeFarm = (c: CompanyState, now: number): CompanyState => (c.endless && !c.endless.farm ? { ...c, endless: { ...c.endless, farm: farmFromProjects(c.projects, now) } } : c);
 function initial(): { company: CompanyState; error: string | null } {
   if (typeof window === 'undefined') return { company: newCompany('ssr'), error: null };
   const loaded = loadSave(window.localStorage);
-  if (loaded.status === 'ok') return { company: clockInOnOpen(settleNotices(loaded.company, Date.now()), Date.now()), error: null }; // v1 E2: ended Endless notices release on load
+  if (loaded.status === 'ok') return { company: clockInOnOpen(settleNotices(overtimeFarm(loaded.company, Date.now()), Date.now()), Date.now()), error: null }; // v1 E2: ended Endless notices release on load
   if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
   return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
 }
@@ -189,7 +192,6 @@ export function V04App() {
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false); // v1.0 doc 78 §6: the "New in preview" hub (no row while every switch is off)
   const [raidOpen, setRaidOpen] = useState(true);
   // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
   const lastRaid = useRef<string | undefined>(undefined);
@@ -522,7 +524,6 @@ export function V04App() {
     { id: 'settings', label: 'Settings', line: 'Sound, vibration, motion, text size, save code', icon: 'settings', run: () => setSettingsOpen(true) },
     { id: 'handbook', label: 'Employee Handbook', line: 'How every room works', icon: 'handbook', run: () => setShellSheet('handbook') },
     { id: 'everything', label: 'Everything, A to Z', line: 'Find any department and where it lives', icon: 'help', run: () => setShellSheet('everything') },
-    ...(previewFeatures().length > 0 ? [{ id: 'preview', label: 'New in preview', line: 'Try the v1.0 features still being built', icon: 'card' as const, run: () => setPreviewOpen(true) }] : []), // v1.0 doc 78 §6
     // Package C (lead decision): Clock out is retired from the Menu; the welcome-back sheet reports the time away.
   ]} />;
   return <CalmContext.Provider value={calmValue}><main className="v4-app ds-app">
@@ -535,7 +536,7 @@ export function V04App() {
         ? <div className="v4-banner" role="alert">Your saved company comes from a newer version of the game. It has not been changed. Update this one to load it (Settings shows when a new version is ready). Playing here won’t save until you update, restore a backup or start a new company in Settings.</div>
         : <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>)}
       {saveFailed /* v0.9.2 R-004 */}
-      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} />}
+      {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} act={act} />}
       {room === 'dungeons' && dungeons}
       {room === 'hq' && <HqDesk company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
         onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }} onAtoZ={() => setShellSheet('everything')}
@@ -563,6 +564,7 @@ export function V04App() {
     <LiveEventsHost company={company} act={act} launcher={room === 'town' && !company.raid} />{/* v1.0 E3 live events */}
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} company={company} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     <ToastHost collapsed={levelUpLine} />
+    <PreviewHub company={company} act={act} />
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
     {/* Package D §9: the memo and the shift report are popups of the one queue; their sheets take that turn */}
@@ -572,7 +574,6 @@ export function V04App() {
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
     <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
     {featureOn('bestiary') && <StoryHost company={company} act={act} onDungeons={() => go({ room: 'dungeons' })} hold={introActive(company)} />}{/* v1.0 E4b docs/75 §6: the story beat after a first clear; held while the walkthrough runs */}
-    <PreviewHub company={company} act={act} open={previewOpen} onClose={() => setPreviewOpen(false)} onDefend={defend} />{/* v1.0 doc 78 §6: renders nothing with every switch off */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>

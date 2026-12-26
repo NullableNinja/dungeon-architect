@@ -7,7 +7,7 @@
 import type { CompanyState } from '../company';
 import { dungeonOf } from '../dungeon';
 import { featureOn } from '../features';
-import { dayNumber, flashLive, weekday, weekIndex, weekPlan, type LocalClock } from './calendar';
+import { PREVIEW_CALENDAR, dayNumber, flashLive, weekday, weekIndex, weekPlan, type LocalClock } from './calendar';
 import { HOOKS, OPEN_AFTER_RAIDS, TRACK, WELCOME_STEPS } from './config';
 import { isFrontierRaid, multiplierCost, nearMiss, payLanding, stickersFor, tileValue } from './hooks';
 import { addJob } from './job';
@@ -19,7 +19,9 @@ import { OVERFLOW_ENVELOPE } from './config';
 export const instanceOf = (day: number): string => { const week = weekIndex(day); return week < 0 ? '' : `${weekPlan(week).headline}@${week}`; };
 export const instanceWeek = (instance: string): number | null => { const m = /@(-?\d+)$/.exec(instance); return m ? +m[1]! : null; };
 /** Whether the events open for this company (switch on, 10 raids played, the calendar started). */
-export const eventsOpen = (c: CompanyState, day: number | null): boolean => featureOn('liveEvents') && day !== null && c.counters.raids >= OPEN_AFTER_RAIDS && weekIndex(day) >= 0;
+/** The opening gate (D11: 10 raids); 0 in Tommy's preview build (doc 78 §6), so a fresh preview company is not locked out. */
+export const openAfterRaids = (preview = PREVIEW_CALENDAR): number => (preview ? 0 : OPEN_AFTER_RAIDS);
+export const eventsOpen = (c: CompanyState, day: number | null): boolean => featureOn('liveEvents') && day !== null && c.counters.raids >= openAfterRaids() && weekIndex(day) >= 0;
 
 /** The Fire Drill is live now: its calendar hour, or a Rain Check hour running. */
 export function drillLive(ev: LiveEventsState, clock: LocalClock, nowMs: number): boolean {

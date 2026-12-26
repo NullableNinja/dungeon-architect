@@ -127,6 +127,10 @@ describe('the switch and the replay (doc 78 §3.3; doc 72 §10)', () => {
     const after = startRaid(broken, 1);
     expect(LE.liveEventsTick(broken, after, at(DAY0), 0)).toBe(after);
   });
+  it('the opening gate is 10 raids, 0 in the preview build', () => {
+    expect(LE.openAfterRaids(false)).toBe(10);
+    expect(LE.openAfterRaids(true)).toBe(0);
+  });
   it('events stay closed before 10 raids and before week 0', () => {
     expect(playRaid(newCompany('fresh', 0), 1, at(DAY0)).liveEvents).toBeUndefined();
     expect(playRaid(veteran(), 1, at('2026-12-26')).liveEvents).toBeUndefined();
@@ -287,7 +291,7 @@ describe('plug-in points for E3b and E3c', () => {
   const opened = () => LE.liveEventsTick(veteran(), veteran(), at(DAY0), 0);
   it('season and games survive a reload, registered or not', () => {
     const c0 = opened();
-    const c = { ...c0, liveEvents: { ...c0.liveEvents!, season: { album: [1, 2], merit: 40 }, games: { party_floor: { laps: 2 } } } } as CompanyState;
+    const c = { ...c0, liveEvents: { ...c0.liveEvents!, season: { album: [1, 2], merit: 40 }, games: { party_floor: { laps: 2 } } } } as unknown as CompanyState; // E3b: games is typed (RotationState); this test stores a raw shape on purpose
     const back = decodeSave(encodeSave(c)).liveEvents as unknown as Record<string, unknown>;
     expect(back.season).toEqual({ album: [1, 2], merit: 40 });
     expect(back.games).toEqual({ party_floor: { laps: 2 } });

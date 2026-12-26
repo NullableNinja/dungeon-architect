@@ -10,7 +10,8 @@ import type { CompanyState } from '../../engine/company';
 import {
   PREMISE, SKIP_COPY, STORY_MEMO, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoach, introActive, introBeat, type CoachMark,
 } from '../../engine/intro';
-import { bindIntro, introMark, introSelector, introSkip } from './api';
+import { bindIntro, introMark, introSelectors, introSkip } from './api';
+import './raidHooks'; // registers the walkthrough's rule with S2's raid chrome hook, once S2's hooks are merged
 import { useGuideTurn } from '../guide/queue';
 import './intro.css';
 import { cue } from '../music';
@@ -104,13 +105,14 @@ function SkipSheet({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
 
 type Box = { left: number; top: number; width: number; height: number };
 /** The first visible match of a coach target, measured every 200 ms (boards scroll, sheets slide). */
-function useTargetBox(selector: string): { el: Element; box: Box } | null {
+function useTargetBox(selectors: readonly string[]): { el: Element; box: Box } | null {
+  const key = selectors.join('|');
   const [found, setFound] = useState<{ el: Element; box: Box } | null>(null);
   useLayoutEffect(() => {
     let last = '';
     const measure = () => {
       let hit: { el: Element; box: Box } | null = null;
-      for (const el of Array.from(document.querySelectorAll(selector))) {
+      for (const el of selectors.flatMap(sel => Array.from(document.querySelectorAll(sel)))) {
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) continue;
         hit = { el, box: { left: r.left, top: r.top, width: r.width, height: r.height } };
@@ -123,13 +125,13 @@ function useTargetBox(selector: string): { el: Element; box: Box } | null {
     const t = window.setInterval(measure, 200);
     window.addEventListener('resize', measure);
     return () => { window.clearInterval(t); window.removeEventListener('resize', measure); };
-  }, [selector]);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return found;
 }
 
 /** One coach mark: a ring on the real control and one line beside it. It waits quietly until the control is on screen. */
 function CoachBubble({ mark, line }: { mark: CoachMark; line: string }) {
-  const found = useTargetBox(introSelector(mark.target));
+  const found = useTargetBox(introSelectors(mark.target));
   const lineId = useId();
   const target = found?.el ?? null;
   // Doing the thing closes the mark (R2): a tap on the control, or any tap for a watch-this moment.

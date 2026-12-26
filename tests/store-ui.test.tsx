@@ -10,6 +10,7 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { GEM_ITEMS, GEM_PACKS, moneyOffers, WELCOME_PACKET } from '../src/v04/engine/store/catalog';
 import { COMING_WITH_APP, StoreEntryRow, StoreScreen } from '../src/v04/ui/store/StoreScreen';
+import storePreview from '../src/v04/ui/store/previewEntry';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => setFeature('store', null));
@@ -68,8 +69,18 @@ describe('E5 Store screen', () => {
     expect(host.querySelector('[data-testid="store-app-note"]')).not.toBeNull();
     unmount();
   });
+  it('the preview hub entry opens the Store, and its back button closes it', () => {
+    expect(storePreview).toMatchObject({ id: 'store', order: 10, label: 'Store' });
+    let closed = 0;
+    const { host, unmount } = mount(<>{storePreview.render({ company: company(), act: (() => {}) as never, onClose: () => { closed++; } })}</>);
+    reactAct(() => (host.querySelector('.st-back') as HTMLButtonElement).click());
+    expect(closed).toBe(1);
+    // No room to route to from the hub: the career change can't dead-end.
+    expect((host.querySelector('[data-testid="store-item-career-change"] button') as HTMLButtonElement).disabled).toBe(true);
+    unmount();
+  });
   it('an open item the player cannot afford says how many more gems', () => {
-    const html = renderToStaticMarkup(<StoreScreen company={company({ gems: 10 })} />);
+    const html = renderToStaticMarkup(<StoreScreen company={company({ gems: 10 })} onOpenRoom={() => {}} />);
     expect(html).toContain('20 more gems');
   });
   it('the Treasury entry row renders only with the switch on', () => {

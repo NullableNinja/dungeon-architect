@@ -65,7 +65,7 @@ function ItemTile({ item, gems, onOpenRoom }: { item: GemItem; gems: number; onO
     <span className="st-meta st-pvp">PvP effect: none</span>
     {item.orEarn && <span className="st-meta">or earn: {item.orEarn}</span>}
     {open
-      ? <button type="button" className="st-btn st-btn--primary" disabled={short || !item.room} onClick={() => item.room && onOpenRoom?.(item.room)}>
+      ? <button type="button" className="st-btn st-btn--primary" disabled={short || !item.room || !onOpenRoom} onClick={() => item.room && onOpenRoom?.(item.room)}>
           {short ? `${item.gems - gems} more gems` : 'Use it in Crew'}
         </button>
       : <button type="button" className="st-btn st-btn--off" aria-disabled="true" disabled>Coming soon</button>}

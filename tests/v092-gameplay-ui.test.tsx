@@ -79,7 +79,7 @@ describe('R-005: Gear and Crew render the first 60 and page the rest', () => {
     expect(cells()).toHaveLength(60);
     // Sorting happens before paging: the first cells are the best rarity in the whole inventory.
     expect(cells().every(el => el.getAttribute('data-rarity') === 'legendary')).toBe(true);
-    expect(document.querySelector('.g6-count')?.textContent).toContain('1681 of 1681');
+    expect(document.querySelector('.g6-count')?.textContent).toContain('1681 / 200 items');
     click(document.querySelector('[data-show-more]'));
     expect(cells()).toHaveLength(120);
     // Filters still work and start from a fresh page.

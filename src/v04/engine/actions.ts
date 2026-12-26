@@ -182,7 +182,11 @@ export function levelItem(c: CompanyState, itemUid: string): CompanyState {
  * on, the whole price is gold (gold + bones at 1:1) and `bones` is 0.
  */
 export function levelItemCost(item: Pick<ItemInstance, 'level' | 'rarity'>): { gold: number; bones: number } {
-  return mergedPrice({ gold: Math.round(gearLevelCost(item.level, item.rarity) / 2), bones: bonesLevelCost(item.level, item.rarity) });
+  return mergedPrice(levelItemParts(item));
+}
+/** The upgrade price in its two shipped parts, whatever the switch (the simulator ranks gear by the gold part). */
+export function levelItemParts(item: Pick<ItemInstance, 'level' | 'rarity'>): { gold: number; bones: number } {
+  return { gold: Math.round(gearLevelCost(item.level, item.rarity) / 2), bones: bonesLevelCost(item.level, item.rarity) };
 }
 export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[] {
   const item = c.inventory.find(i => i.uid === itemUid);
@@ -204,9 +208,9 @@ export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[
 export function carriedLevel(level: number, from: Rarity, to: Rarity): number {
   const top = Math.max(1, Math.floor(level));
   let spent = 0;
-  for (let l = 1; l < top; l++) spent += levelItemCost({ level: l, rarity: from }).gold;
+  for (let l = 1; l < top; l++) spent += levelItemParts({ level: l, rarity: from }).gold;
   let at = 1, paid = 0;
-  while (at < top) { const step = levelItemCost({ level: at, rarity: to }).gold; if (paid + step > spent) break; paid += step; at++; }
+  while (at < top) { const step = levelItemParts({ level: at, rarity: to }).gold; if (paid + step > spent) break; paid += step; at++; }
   return at;
 }
 export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
