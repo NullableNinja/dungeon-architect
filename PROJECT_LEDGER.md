@@ -6605,3 +6605,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-012 — S6: the Three of a Kind trigger passes the company to promotionTarget (E8 caps)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). `help/seen.ts` `promotableTrio` passes the company, so capped grades don't count once caps are on. It goes through a typed view until E8's two-argument `promotionTarget` lands; no behaviour change today. Evidence: tsc 0; four help suites 70 passed. [Work log](worklogs/claude/20261226-claude-s6-012.md).
 
+<!-- change: 20261226-claude-s6-013 -->
+### 20261226-claude-s6-013 — S6: whatNext sits on S2's source fix; behaviour tests instead of step ids
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). The boss-room override yields once ux2/nowSteps does the move itself (S2 6bd607c), and Defend's fix is skipped when S2's Relocate row leads. The help-hub tests assert behaviour, not step ids: the Mini-boss room staffed in one tap, no boss room emptied, one fix said once. Evidence: help-hub 28 passed with and without S2's nowSteps.ts. [Work log](worklogs/claude/20261226-claude-s6-013.md).
+
