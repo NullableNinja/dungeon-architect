@@ -8269,3 +8269,32 @@ Each commit must include at least one new change marker. Include date/time with 
 - The card, run screen, card pick and results now use K1's `Panel`, `DisplayHeading`, `TitleBar` and `KitButton`.
 - `ui/endless/runMusic.ts` adds `useRunMusic` (endless.run / endless.boss) and `runCue` (endless_floor_held, endless_bank, boss_down). Until E7 adds those names, they map onto `raid`/`boss` and the existing `overtime_floor`/`coin_shower`/`win` cues.
 - Evidence: `tsc` 0; endless-run-ui 4 passed (a new music test); full vitest 2822 passed with 2 art-test failures that also fail on clean `claude/v1-build` e6eaee6. Preview flow check waits for E2's early unlock. [Work log](worklogs/claude/20261226-claude-e2b-005.md).
+<!-- change: 20261226-claude-e3-019 -->
+### 20261226-claude-e3-019 — E3: event Red Tape through E9's interface (bank.ts), ready to fold into the wallet
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- E9 (currency merge) asked, for the lead, that the event Red Tape tray fold into the merged Red Tape behind both `currencyMerge` and `liveEvents`. E9's helpers are on `claude/v1-e9` @ 84cd2ec and are not on v1-build yet.
+- `engine/liveEvents/bank.ts` has E9's four functions with their exact signatures (`eventRedTape`, `earnEventRedTape`, `fillEventTray`, `spendEventRedTape`) and E9's switch-off semantics (the slice tray, capped at 60). Every E3 read and write of event Red Tape now goes through it:
+- Behaviour is unchanged today. When E9 reaches v1-build, bank.ts becomes a one-line re-export from `../redTape`.
+- `npx vitest run tests/live-events-engine.test.ts`: 35 passed (new: bank parity, and a step's Red Tape through the bank).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2665 passed, 2 failed, 180 skipped. The failures are the base's art tests (see 20261226-claude-e3-016).
+- Trial in a scratch worktree: E3 + `claude/v1-e9` @ 84cd2ec, with bank.ts switched to the re-export. tsc 0; `tests/live-events-engine.test.ts`, `tests/live-events-ui.test.tsx` and E9's `tests/red-tape-tray.test.ts` all pass (51). The only conflict was the `save.ts` destructuring line (E3 `liveEvents: rawEvents` vs E9 `redTape: rawWalletTape`); keep both names.
+- [Work log](worklogs/claude/20261226-claude-e3-019.md).
+
+<!-- change: 20261226-claude-e3-020 -->
+### 20261226-claude-e3-020 — E3: the Shredder's 9 bin frames and memo art, per A1
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Per A1: `shredder-bin` ships as 9 frames (`shredder-bin-1…9.webp`, left to right). `shredderBinArt(bin)` looks up frame bin + 1, and the Shredder's bins and memo use their art when it exists, with the stand-in until then.
+- A1 described the bin tiers as 4 3 2 1 0 1 2 3 4 with the jackpot in the centre. Doc 72 §4.1 (approved) puts the Jackpot at both edges, and E3's BINS follow the doc (J L M S S S M L J). Flagged to A1, so frames 1 and 9 must be the Jackpot cups.
+- `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx tests/v1-system-lint.test.ts`: 37 passed.
+- A1 confirms the bin frame order against doc 72 §4.1.
+- [Work log](worklogs/claude/20261226-claude-e3-020.md).
+
+<!-- change: 20261226-claude-e3-021 -->
+### 20261226-claude-e3-021 — E3: fix the two axe failures I2 reported on the preview raid (compact strip, visible name)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- I2 reported, from phone e2e on a VITE_PREVIEW=1 build of claude/v1-features @ 689ce3d7, two raid failures:
+- Reproduced with axe-core (`runOnly: target-size, label-content-name-mismatch`) on the dev build, with the raid-roll golden save, `?features=liveEvents` and the clock at 2026-12-30 16:20 local. Before: the same two violations. After: `[]`. With the switch off: `[]`.
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2665 passed, 2 failed, 180 skipped (the base's art tests).
+- Shot: `worklogs/claude/e3-shots/e3-raid.webp` (390×844).
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-021.md).

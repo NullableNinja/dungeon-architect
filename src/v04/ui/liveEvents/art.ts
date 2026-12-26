@@ -18,8 +18,10 @@ export const EVENT_ART_E1: readonly EventArtId[] = ['icon-brownie_point', 'icon-
   'jackpot-big_bin', 'jackpot-punch_bowl', 'jackpot-filing_cabinet', 'jackpot-discretionary_fund', 'jackpot-podium',
   'shredder-machine', 'shredder-mouth', 'shredder-peg', 'shredder-memo', 'shredder-bin', 'banner-shred_week', 'banner-fire_drill', 'banner-rain_check', 'finale-shred_week'];
 
-/** The runtime URL of an event art file, or undefined while it has not landed. */
+/** The runtime URL of an event art file, or undefined while it has not landed. (`shredder-bin` has frames: see `shredderBinArt`.) */
 export const eventArt = (id: EventArtId): string | undefined => v05File('events', id);
+/** The Shredder's bins: 9 frames, `shredder-bin-1` … `shredder-bin-9`, left to right (A1). `bin` is 0–8. */
+export const shredderBinArt = (bin: number): string | undefined => v05File('events', `shredder-bin-${bin + 1}`);
 export const STICKER_ART: Record<HeadlineId, EventArtId> = { shred_week: 'sticker-confidential_bin', office_party: 'sticker-party_invite', performance_review: 'sticker-receipt', budget_season: 'sticker-budget_line', all_hands: 'sticker-agenda_item' };
 export const JACKPOT_ART: Record<HeadlineId, EventArtId> = { shred_week: 'jackpot-big_bin', office_party: 'jackpot-punch_bowl', performance_review: 'jackpot-filing_cabinet', budget_season: 'jackpot-discretionary_fund', all_hands: 'jackpot-podium' };
 /** Headline banners and finale backdrops (E1 has Shred Week's; later batches add the rest). */

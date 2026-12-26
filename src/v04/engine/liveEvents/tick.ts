@@ -14,6 +14,7 @@ import { addJob } from './job';
 import { newLiveEvents, type EventFinale, type LiveEventsState, type MultiplierChoice } from './state';
 import { envelopesReached, grant, nothingPaid, stepsReached } from './track';
 import { casualOn, runTickHooks } from './plugins';
+import { eventRedTape, fillEventTray, spendEventRedTape } from './bank';
 import { OVERFLOW_ENVELOPE } from './config';
 
 export const instanceOf = (day: number): string => { const week = weekIndex(day); return week < 0 ? '' : `${weekPlan(week).headline}@${week}`; };
@@ -50,23 +51,24 @@ function rollover(c: CompanyState, ev: LiveEventsState, day: number): CompanySta
   return { ...closed, liveEvents: { ...e, instance, steps: first && weekday(day) > 0 ? WELCOME_STEPS : 30, bp: 0, claimed: 0, envelopes: 0, slips: 0, streak: 0, mult: 1, drill: { week: weekIndex(day), played: false }, hit: undefined } };
 }
 
-function landing(c: CompanyState, ev: LiveEventsState, drill: boolean, casual = false): LiveEventsState {
+/** A landing's effect on the slice, and the Red Tape its Multiplier spends (applied to the company by the caller). */
+function landing(c: CompanyState, ev: LiveEventsState, drill: boolean, casual = false): { ev: LiveEventsState; spend: number } {
   const r = c.raid!;
   const d = dungeonOf(c, r.dungeon);
   const s = stickersFor(d, ev.instance, r.seed);
   const value = tileValue(s, r.pos, drill);
   const cost = multiplierCost(ev.mult, casual);
-  const mult: MultiplierChoice = ev.mult !== 1 && ev.redTape >= cost ? ev.mult : 1;
+  const mult: MultiplierChoice = ev.mult !== 1 && eventRedTape(c) >= cost ? ev.mult : 1;
   const slipped = value === 0 && nearMiss(d, s, r.pos);
   const pay = payLanding(ev, value, mult, slipped);
   const jackpot = value > 0 && r.pos === s.jackpot;
   const stubs = (jackpot ? 1 : 0) + (drill && value > 0 && !jackpot ? 1 : 0);
   const counts = { ...ev.counts, rolls: ev.counts.rolls + 1, stickers: ev.counts.stickers + (value > 0 ? 1 : 0), jackpots: ev.counts.jackpots + (jackpot ? 1 : 0), multipliers: ev.counts.multipliers + (mult > 1 ? 1 : 0) };
-  const next: LiveEventsState = { ...ev, bp: ev.bp + pay.bp, streak: pay.streak, slips: pay.slips, redTape: ev.redTape - (mult > 1 ? cost : 0), mult: 1, stubs: ev.stubs + stubs, counts,
+  const next: LiveEventsState = { ...ev, bp: ev.bp + pay.bp, streak: pay.streak, slips: pay.slips, mult: 1, stubs: ev.stubs + stubs, counts,
     hit: { move: r.moves ?? 0, tile: r.pos, bp: pay.bp, mult, kind: jackpot ? 'jackpot' : value > 0 ? 'sticker' : slipped ? 'slip' : 'none', streak: pay.streak, slips: pay.slips },
     ...(drill && ev.drill ? { drill: { ...ev.drill, played: true } } : {}) };
   const extra = Math.floor(next.stubs / HOOKS.stubsPerTicket);
-  return extra ? { ...next, stubs: next.stubs - extra * HOOKS.stubsPerTicket, tickets: next.tickets + extra } : next;
+  return { ev: extra ? { ...next, stubs: next.stubs - extra * HOOKS.stubsPerTicket, tickets: next.tickets + extra } : next, spend: mult > 1 ? cost : 0 };
 }
 function raidEnd(before: CompanyState, after: CompanyState, ev: LiveEventsState): LiveEventsState {
   const o = after.lastOutcome; const r = before.raid!;
@@ -97,11 +99,17 @@ function tick(before: CompanyState, after: CompanyState, clock: LocalClock, nowM
   let c: CompanyState = rollover({ ...after, liveEvents: { ...ev, maxLocalDay: day } }, { ...ev, maxLocalDay: day }, day);
   ev = c.liveEvents!;
   if (!ev.instance) return c;
-  if (ev.trayDay < day) ev = { ...ev, redTape: Math.min(HOOKS.redTapeCap, ev.redTape + HOOKS.redTapePerDay * (day - Math.max(ev.trayDay, day - 3))), trayDay: day };
+  let fill = 0;
+  if (ev.trayDay < day) { fill = HOOKS.redTapePerDay * (day - Math.max(ev.trayDay, day - 3)); ev = { ...ev, trayDay: day }; }
   if (ev.jobDay < day) ev = addJob(c, ev, day);
-  if (moved && isFrontierRaid(c, r)) ev = landing(c, ev, drillLive(ev, clock, nowMs), casualOn(c, clock));
+  // The daily fill first (through bank.ts, E9's interface), so a landing sees today's Red Tape.
+  c = fillEventTray({ ...c, liveEvents: ev }, fill, HOOKS.redTapeCap); ev = c.liveEvents!;
+  let spend = 0;
+  if (moved && isFrontierRaid(c, r)) ({ ev, spend } = landing(c, ev, drillLive(ev, clock, nowMs), casualOn(c, clock)));
   ev = { ...ev, cursor };
   if (before.raid && !after.raid) ev = raidEnd(before, after, ev);
-  return runTickHooks({ ...c, liveEvents: ev }, day, clock, nowMs); // E3b / E3c (plugins.ts)
+  let out: CompanyState = { ...c, liveEvents: ev };
+  if (spend) out = spendEventRedTape(out, spend) ?? out; // after `ev` is written back, so a wallet change is kept
+  return runTickHooks(out, day, clock, nowMs); // E3b / E3c (plugins.ts)
 }
 

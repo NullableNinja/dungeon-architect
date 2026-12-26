@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
 import {
-  EVENT_TEXT, FLASH_TEXT, openAfterRaids, TRACK, WEEKDAYS, claimJob, claimWithHooks, claimable, dayNumber, dismissFinale, drillLive, frontierWinGold, frontierWinSouls, hourText, instanceWeek, jobDone, jobProgress, JOB_TEXT,
+  EVENT_TEXT, FLASH_TEXT, eventRedTape, openAfterRaids, TRACK, WEEKDAYS, claimJob, claimWithHooks, claimable, dayNumber, dismissFinale, drillLive, frontierWinGold, frontierWinSouls, hourText, instanceWeek, jobDone, jobProgress, JOB_TEXT,
   nextNeed, rainCheckOpen, startRainCheck, stepThreshold, stepsReached, weekPlan, weekday, type HeadlineId, type Step,
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
@@ -97,7 +97,7 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
   return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events" tabIndex={-1} ref={ref}>
     <header className="le-hub-head">
       <TitleBar back="Back" onBack={onBack} title="Events" />
-      <span className="le-pill le-tape" aria-label={`${ev.redTape} Red Tape`}><TapeIcon size={15} />{ev.redTape}</span>
+      <span className="le-pill le-tape" aria-label={`${eventRedTape(company)} Red Tape`}><TapeIcon size={15} />{eventRedTape(company)}</span>
     </header>
     <PaperTabs label="Events" value={tab} onChange={setTab}
       items={[{ id: 'week', label: 'This week' }, { id: 'track', label: 'Track', badge: ready > 0 }, { id: 'shredder', label: gameLabel }, ...extra.map(t => ({ id: t.id, label: t.label }))]} />
