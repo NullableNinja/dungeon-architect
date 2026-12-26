@@ -7738,3 +7738,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-009 -->
 ### 20261226-claude-music-009 — E7: record that five file owners could not be told
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: the lead (records) (told). The doc 78 sessions for E2, E3, E4, E5 and E6 were inactive when E7 sent them notice of the music-003/004/006/007/008 edits. Those entries and work logs said each owner 'has been told'; they now say the lead was told instead. E4b and I2 received their messages. Docs only. check_ledger --staged PASS; no code changed. [Work log](worklogs/claude/20261226-claude-music-009.md).
+
+<!-- change: 20261226-claude-music-010 -->
+### 20261226-claude-music-010 — E7: hand the Overtime run's music back to E2b's seam
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E2b (Endless run) (told). This reverts music-003's lines in `endless/runScreen.tsx`. E2b already routes the run's music and cues through its own seam, `endless/runMusic.ts` on `claude/v1-e2b`, so keeping both would play everything twice. E2b points RUN_MUSIC and RUN_CUES at E7's ids (`endless.run`, `endless.boss`, `endless_floor_held`, `endless_bank`, `boss_down`). EndlessScreen's `endless.builder` line stays. tsc 0. [Work log](worklogs/claude/20261226-claude-music-010.md).

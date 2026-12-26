@@ -27,7 +27,6 @@ import { BoardStage } from '../board/BoardStage';
 import { UiIcon } from '../art';
 import { useDialogFocus } from '../focus';
 import { useBack } from '../nav';
-import { cue, endlessMusic, useCue, useMusicRoute } from '../music'; // E7 (doc 77 §6): the run's music and cues
 import { useDrawerHold } from '../paper';
 import { useOverlay } from '../shell/overlay';
 import { armTapShield } from '../shell/tapShield';
@@ -119,13 +118,6 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
   useBack(shown, onClose);
   useDrawerHold(true);
   const last = r?.last;
-  // E7: the run's music climbs with the floor; Nemesis and raider floors play the boss. ST-06 as a special floor starts,
-  // and the held floor's cue once its playback ends (keys are per run, so a new run plays them again).
-  const musicKind = pb && last ? last.kind : r ? floorKind(r.floor) : null;
-  const tune = endlessMusic(pb && last ? last.floor : r?.floor ?? 1, musicKind === 'nemesis' || musicKind === 'raider' ? musicKind : null);
-  useMusicRoute(r ? tune.route : null, tune.intensity);
-  useCue(r && last && playing && last.kind !== 'party' ? `endless:${r.seed}:${last.floor}:in` : null, 'endless_warning');
-  useCue(r && last && !playing && last.held ? `endless:${r.seed}:${last.floor}:held` : null, 'endless_floor_held');
   useEffect(() => {
     if (!last) return;
     announce(last.held ? `Floor ${last.floor} held: plus ${abbreviate(last.pay.gold)} gold banked.` : `Floor ${last.floor}: the party got through. Overtime is over and the bank is paid.`, { priority: 1 });
@@ -180,7 +172,7 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
             {toFloor > 0 && !playing && <button type="button" className="er-ff" data-endless-ff onClick={() => act(c => fastForward(c, toFloor), 'card')}>Fast-forward to floor {toFloor}</button>}
           </div>
           <div className="er-main">
-            <button type="button" className="v4-secondary" data-endless-clock-out disabled={playing} onClick={() => { act(clockOut, 'coin'); cue('endless_bank', { musicOnly: true }); }}>Clock out<small>bank it all</small></button>
+            <button type="button" className="v4-secondary" data-endless-clock-out disabled={playing} onClick={() => act(clockOut, 'coin')}>Clock out<small>bank it all</small></button>
             <button type="button" className="v4-primary er-play" data-endless-play disabled={playing || auto} onClick={play}>
               <b>Clock in · floor {r.floor}</b><small>{nextLine(r)}</small>
             </button>
