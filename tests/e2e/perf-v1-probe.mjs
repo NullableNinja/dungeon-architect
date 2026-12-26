@@ -16,6 +16,7 @@
 //
 // NOLEAN=1 keeps the board kit's props and decals (the frame-budget fallback off), as board-fps-probe.mjs.
 // Env: RUNS (loads per save, default 3), CPU (4), RAID_S (cap on the raid, default 420), ONLY=load,collect,tabs,raid.
+// SETTINGS='{"sound":true,"music":true}' (doc 77) overrides the saved settings (default: Sound off, so no music).
 // No GPU in the sandbox: compare builds with each other, measured back to back, never with a phone.
 import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -74,7 +75,7 @@ async function open(save, settings = {}) {
     sessionStorage.setItem('__seeded', '1');
     if (v) localStorage.setItem(k, v);
     localStorage.setItem(sk, s);
-  }, [SAVE_KEY, raw, SETTINGS_KEY, JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off', board: 'diorama', ...settings })]);
+  }, [SAVE_KEY, raw, SETTINGS_KEY, JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off', board: 'diorama', ...settings, ...JSON.parse(process.env.SETTINGS ?? '{}') })]);
   await context.addInitScript(instrument, RENDERS);
   if (process.env.NOLEAN) await context.addInitScript(() => { globalThis.__boardFullDress = true; }); // keep the kit's props and decals
   await context.addInitScript(`window.__step = ${STEP.toString()};`);

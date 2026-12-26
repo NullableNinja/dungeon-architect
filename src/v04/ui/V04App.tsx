@@ -72,6 +72,9 @@ import type { Act } from './act';
 import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
+import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
+import { ROOM_MUSIC, raidMusic } from './music/routes';
+import { dungeonOf, gatesFor } from '../engine/dungeon';
 import { BUILD, buildLabel } from './buildInfo';
 import { YourStats } from './juice/YourStats'; // v1 juice R-067
 import { DeviceStatus, SaveCode, UpdateToast } from './platform/Platform'; // v1.0 W8 (docs/46_PLATFORM.md)
@@ -131,14 +134,17 @@ const AUTOPILOTS: readonly string[] = ['off', 'roll', 'path', 'continue'] satisf
  * Saved settings (sound, vibration, speed and the autopilot mode). v0.8 WP-09: the autopilot mode survives a reload,
  * so a reload mid-Auto-continue resumes Auto-continue; an unknown stored mode falls back to Off.
  */
-export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize; board: BoardPref; motion: MotionChoice | null } {
-  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize, board: 'diorama' as BoardPref, motion: null as MotionChoice | null };
+export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boolean; haptics: boolean; speed: number; autopilot: Autopilot; font: FontChoice; textSize: TextSize; board: BoardPref; motion: MotionChoice | null; music: boolean; musicVolume: number } {
+  const base = { sound: true, haptics: true, speed: 1, autopilot: 'off' as Autopilot, font: 'hand' as FontChoice, textSize: 'normal' as TextSize, board: 'diorama' as BoardPref, motion: null as MotionChoice | null, music: true, musicVolume: MUSIC_DEFAULT_VOLUME };
   try {
     const saved = { ...base, ...JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}') };
     // v1.0 W5 R-042: the text options (an unknown stored value falls back to the default, like the autopilot mode)
     saved.font = cleanFont(saved.font); saved.textSize = cleanSize(saved.textSize);
     saved.board = cleanBoardPref(saved.board); // v0.12 Settings › Board
     saved.motion = cleanMotion(saved.motion); // Package D: Settings › Motion; unset follows the OS
+    // Doc 77: Settings › Music (a save from before music has neither key: on, at the low default volume)
+    saved.music = typeof saved.music === 'boolean' ? saved.music : true;
+    saved.musicVolume = typeof saved.musicVolume === 'number' && Number.isFinite(saved.musicVolume) ? Math.min(1, Math.max(0, saved.musicVolume)) : MUSIC_DEFAULT_VOLUME;
     return AUTOPILOTS.includes(saved.autopilot) ? saved : { ...saved, autopilot: 'off' };
   } catch { return base; }
 }
@@ -188,7 +194,7 @@ export function V04App() {
   // v0.12: the Board setting is also a store BoardStage reads; set before any board mounts, then on every change.
   // Perf (change 20261225-claude-perf-001): Sound and Vibration apply here too, before the first screen mounts. Child effects
   // run before this component's own, so the Town's street bed was synthesised on every start even with Sound off.
-  const [settings, setSettings] = useState(() => { const s = readSettings(typeof window === 'undefined' ? undefined : window.localStorage); setBoardPref(s.board); setSoundEnabled(s.sound); setHapticsEnabled(s.haptics); return s; });
+  const [settings, setSettings] = useState(() => { const s = readSettings(typeof window === 'undefined' ? undefined : window.localStorage); setBoardPref(s.board); setSoundEnabled(s.sound); setHapticsEnabled(s.haptics); setMusicSettings({ sound: s.sound, music: s.music, volume: s.musicVolume }); return s; });
   const saveBlocked = useRef(!!loadError);
   // v0.9.2 R-001: 'elsewhere' while another tab owns the company (this one is read-only); R-004: the last failed write.
   const [tabMode, setTabMode] = useState<'live' | 'elsewhere'>('live');
@@ -201,7 +207,7 @@ export function V04App() {
   if (typeof document !== 'undefined' && document.documentElement.dataset.motion !== motionMode()) setMotionChoice(settings.motion);
   useEffect(() => { setMotionChoice(settings.motion); }, [settings.motion]);
   useEffect(() => { installPress(); }, []);
-  useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
+  useEffect(() => { setSoundEnabled(settings.sound); setHapticsEnabled(settings.haptics); setMusicSettings({ sound: settings.sound, music: settings.music, volume: settings.musicVolume }); try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage full: settings stay in memory */ } }, [settings]);
   // perf audit: coalesced saves (one write after a quiet moment; flushed when the page is hidden or closed).
   const saver = useRef<SaveScheduler<CompanyState> | null>(null);
   useEffect(() => {
@@ -342,6 +348,11 @@ export function V04App() {
   useScreenLoads(); // v0.9.2 R-099: re-render when a tab chunk arrives (its explainer waits for it)
 
   const raidMode = !!company.raid && raidOpen;
+  // Doc 77: the music follows the room; a raid on screen (its boss fights, forks and alarms) and the menus outrank it.
+  const raidTune = raidMode && company.raid ? raidMusic(company.raid, (() => { try { return gatesFor(dungeonOf(company, company.raid.dungeon)); } catch { return undefined; } })()) : null;
+  useMusic(ROOM_MUSIC[room]);
+  useMusic(raidTune?.state ?? null, raidTune?.intensity ?? 0);
+  useMusic(settingsOpen || shellSheet ? 'menu' : null);
   // Package D §9: the one overlay queue. Settings is the player's own sheet (the shared Drawer); the promotion is a
   // takeover (shell/Popup.tsx) that holds the screen; the memo and the shift report are popups that wait for whatever is up.
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -549,6 +560,11 @@ export function V04App() {
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>
+        {/* Doc 77: Music, its own switch and volume; Sound effects off silences it too */}
+        <label className="v4-toggle"><input type="checkbox" data-setting="music" checked={settings.music} disabled={!settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, music: e.target.checked }))} /> Music</label>
+        <label className="v4-music-volume"><span>Music volume</span><input type="range" data-setting="music-volume" min={0} max={100} step={5} value={Math.round(settings.musicVolume * 100)} disabled={!settings.sound || !settings.music}
+          aria-valuetext={`${Math.round(settings.musicVolume * 100)}%`} onChange={e => { const musicVolume = Number(e.target.value) / 100; setSettings((s: typeof settings) => ({ ...s, musicVolume })); }} /></label>
+        {!settings.sound && <p className="v4-muted small v8u-setting-note">Music plays when Sound effects are on.</p>}
         <label className="v4-toggle"><input type="checkbox" checked={settings.haptics} onChange={e => setSettings((s: typeof settings) => ({ ...s, haptics: e.target.checked }))} /> Vibration</label>
         <TextSettings font={settings.font} size={settings.textSize} onFont={font => setSettings((s: typeof settings) => ({ ...s, font }))} onSize={textSize => setSettings((s: typeof settings) => ({ ...s, textSize }))} />{/* v1.0 W5 R-042 */}
         <fieldset className="v12-board-setting" data-setting="board"><legend>Board</legend>{/* v0.12 (docs/53 §7.1 decision 5) */}
@@ -590,6 +606,7 @@ export function Ceremony({ rank, onClose }: { rank: number; onClose: () => void 
   const lad = useLadder('H', { key: `promotion:${rank}`, el: () => box.current?.querySelector('.v1-ceremony-seal') ?? null });
   const still = useRef(prefersReducedMotion()).current;
   useCues(`promotion:${rank}`, still ? PROMOTION_CUES_REDUCED : PROMOTION_CUES);
+  useStinger(`promotion:${rank}`, 'promotion'); // doc 77: the music's stinger, after the stamp
   const root = ladderRoot('H');
   // Package D prototype 07: a takeover (focus, Back, the battle hold), the letter on the dark desk; the rank pin is the seal.
   return <Takeover id="promotion" open label="Promotion" onBack={onClose} initial={done} frameRef={box} className={`v1-ceremony ${root.className}`} data-tier={root['data-tier']} style={root.style} data-done={lad.done}>

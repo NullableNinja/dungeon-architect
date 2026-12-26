@@ -22,6 +22,8 @@ function audio(): AudioContext | null {
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
 }
+/** Doc 77: the one AudioContext, shared with the background music (null while Sound is off or without Web Audio). */
+export const audioContext = (): AudioContext | null => audio();
 function tone(a: AudioContext, freq: number, at: number, length: number, type: OscillatorType, volume: number, slideTo?: number) {
   const osc = a.createOscillator(), gain = a.createGain();
   osc.type = type; osc.frequency.setValueAtTime(freq, a.currentTime + at);

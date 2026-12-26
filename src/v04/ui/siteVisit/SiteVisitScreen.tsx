@@ -44,6 +44,7 @@ import { FieldReportV2 } from './FieldReport';
 import { DeskTabs, HallOfRecords, IntelDivision, MarketResearch, type DeskTab } from './MetaTabs';
 import { ModeChip, ModeSheet, RUSH_SPEED } from './ModeChip';
 import './siteVisit.css';
+import { useMusic } from '../music'; // doc 77: the events / mini-games music
 
 /** The screen's own pacing state around the engine's stage (see `useDirector`). `phase` is a CEO's phase card. */
 export type Phase = 'ready' | 'walk' | 'rolling' | 'landed' | 'intro' | 'play' | 'phase' | 'after' | 'sheet' | 'secret' | 'prize' | 'ceodoor';
@@ -71,6 +72,7 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
   const [busy, setBusy] = useState<string | null>(null);
   const [heroHp, setHeroHp] = useState<number | null>(null);
   const [filed, setFiled] = useState(false);
+  useMusic('event');
   /** v2 P7: the Merger being filed (its scene plays before the day goes on). */
   const [merging, setMerging] = useState<string | null>(null);
   /** The department's page: the map, a rival's dossier, or the applicants for that rival. */

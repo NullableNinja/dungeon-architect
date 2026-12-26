@@ -6011,3 +6011,19 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-hotfix-007 — a fresh company's first raid is a guaranteed teaching win again
 - Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 7 of the v0.31 hotfix, from the lead's audit list.
 - Cause: no rule ever guaranteed the first raid. Final-boss losses at turn 12 cost 6% of first raids on Auto and up to 43% by hand, unchanged since v0.8 (checked on four commits; not the seed or the sudden-death heals). Fix: `FIRST_COMPANY.soft` adds D1 raid 1 at 40% HP / 50% attack (same scope as raid 3: never-sold HQ companies, no replays); 0 losses in 9,000 sweep raids. Regression test (50 seeds × Auto + 3 hand policies) failed before (41/200 lost) and passes after; raid 2 and every other raid unchanged. Material first-raid tuning, at the lead's request; flagged for Tommy. [Work log](worklogs/claude/20261226-claude-hotfix-007.md).
+
+<!-- change: 20261226-claude-music-001 -->
+### 20261226-claude-music-001 — procedural background music (placeholder) behind a replaceable MusicSource
+- Date: 2026-12-26 UTC. Actor: Claude (engineer, for the lead). Branch `claude/music-procedural`; no PR. Version unchanged. Tommy: "do the code-generated music as a placeholder for now". Doc: [77_MUSIC](docs/77_MUSIC.md).
+- **What:**
+  - A Web Audio engine in `src/v04/ui/music/`: a lookahead scheduler; a pad, drone, bass, celesta, and noise percussion with a kick; six seeded states (town, dungeons, raid, boss, event, menu); four stingers.
+  - Crossfades on bar lines; ducking under the big sfx; `MusicSource` and `registerMusicSource`; a `FileLoopSource` for real tracks.
+  - Hooks: one line each in V04App (room, raid with intensity, menus, promotion), StatementJuice (victory, defeat, clear) and SiteVisitScreen (event).
+  - Settings › Music, with its toggle and volume: on by default at 35 %. Sound effects is the master. Nothing plays before the first gesture, and a hidden tab stops it.
+- **Gates:**
+  - tsc 0; vitest 2557 passed, 0 failed (new `tests/music.test.ts`, 16); `LONG_GUARDS=1` v10-balance 55/55.
+  - Build OK: the entry is +4.2 KB (+1.7 KB gzip) and the lazy `director` chunk is 13.8 KB (5.3 KB gzip).
+  - Phone e2e (preview on 4887, `--retries=1 --trace off`): 155 passed, 1 skipped, 0 flaky.
+- **Performance at 4× CPU on the raid:** the music takes 0.41 % of main-thread time, and its longest run is 4.8 ms. There are no long tasks of its own, and fps and p95 are unchanged.
+- **Samples:** `docs/audio-samples/music/*.wav` (12 files). [Work log](worklogs/claude/20261226-claude-music-001.md).
+- **Open:** Tommy's by-ear verdict on the mood; on versus off by default; a phone speaker test.

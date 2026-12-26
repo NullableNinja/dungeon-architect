@@ -21,6 +21,7 @@ import { journalForOutcome } from './journal';
 import { autoBeatMs, prefersReducedMotion } from './motion';
 import { countRaid } from './playStats';
 import { useCues, type CuePlan } from './sfx';
+import { useStinger } from '../music'; // doc 77
 import { comboLine, lossReason, soCloseLine, yourCalls } from './statement';
 import { bigCallFor, bigCallLine, useBigCalls } from '../ux2/BigCall'; // v1.0 UX pass 2
 import './juice.css';
@@ -38,6 +39,7 @@ export function StatementStinger({ company, o }: { company: CompanyState; o: Rai
   const [fresh] = useState(() => !played.has(key));
   useEffect(() => { played.add(key); countRaid(key, !!o.cleared && o.won); }, [key, o.cleared, o.won]);
   useCues(fresh ? key : null, o.abandoned ? VOID : o.won ? (o.cleared ? VOID : WIN) : LOSE);
+  useStinger(fresh ? key : null, o.abandoned ? null : o.won ? (o.cleared ? null : 'victory') : 'defeat'); // doc 77: a clear's is the Grand Opening's
   return null;
 }
 
@@ -102,6 +104,7 @@ export function GrandOpening({ company, o, autopilot, speed = 1, onFiled }: { co
     return () => window.clearTimeout(t);
   }, [open, auto, speed]); // eslint-disable-line react-hooks/exhaustive-deps
   useCues(open ? key : null, reduced ? [[0, 'rankup'], [0, 'stamp']] : [[0, 'rankup'], [620, 'stamp'], [700, 'seal_crack', { rarity: 'epic' }], [1100, 'coin_shower'], [1500, 'page_turn']]);
+  useStinger(open ? key : null, 'clear'); // doc 77
   if (!open || typeof document === 'undefined') return null;
   const d = dungeonOf(company, o.dungeon);
   const name = dungeonName(d.n, themeText(d.theme).name);
