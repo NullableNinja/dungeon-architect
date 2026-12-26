@@ -6315,3 +6315,44 @@ Each commit must include at least one new change marker. Include date/time with 
   - Tommy plays the new features on his own company.
   - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
 - The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
+<!-- change: 20261226-claude-e5-001 -->
+### 20261226-claude-e5-001 — the `store` switch in `engine/features.ts` (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Adds `src/v04/engine/features.ts` (doc 78 §2 lead-owned): `FEATURES.store` (off), `feature`, `setFeature`, `withFeature`. No behaviour changes. [Work log](worklogs/claude/20261226-claude-e5-001.md).
+
+<!-- change: 20261226-claude-e5-002 -->
+### 20261226-claude-e5-002 — E5 slice 1: the gem rules behind `FEATURES.store` (chests in gold, contracts in souls, grade cap, dust 0, fair migration)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- New `src/v04/engine/store/`: `gemRules.ts` (doc 73 §1.3/§9 prices: Rare/Legendary Chest 20/60 frontier raids' gold; Hiring/Mythic Contract 150×/600× frontier souls per win, Mythic from D11; drop cap at the frontier grade; supervisor gem dust 0), `frontier.ts` (swappable placeholders for E1's `progression.ts`), `state.ts` (the `store` save slice, `migrateStore`/`repairStore`/`guardStore`: gems kept, held dust rounded up to one gem).
+- `treasury.ts`: chest currency follows the switch; chest draws take the grade cap (null with the switch off, so today's seeded draws are unchanged).
+- Switch off = v0.31 rules exactly (tested). Seams in `dungeon.ts`/`roster.ts` follow in the next, separate commit. [Work log](worklogs/claude/20261226-claude-e5-002.md).
+
+<!-- change: 20261226-claude-e5-003 -->
+### 20261226-claude-e5-003 — E5 seams in lead-owned `dungeon.ts` and `roster.ts` (separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- `dungeon.ts` `pendingIncome`: gem dust reads `gemDustPerManagerHour()` (0.125 off, 0 on). `roster.ts` `signContract`: pays through `payContract` (150/600 gems off; souls and Mythic from D11 on). Same error text with the switch off. [Work log](worklogs/claude/20261226-claude-e5-003.md).
+
+<!-- change: 20261226-claude-e5-004 -->
+### 20261226-claude-e5-004 — `ui/store` joins the token-only system sheets in `tests/v1-system-lint.test.ts` (separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Adds `src/v04/ui/store` to `SYSTEM_DIRS`, so the Store's sheet is held to tokens only instead of the shrink-only baseline (stricter, not a skip). [Work log](worklogs/claude/20261226-claude-e5-004.md).
+
+<!-- change: 20261226-claude-e5-005 -->
+### 20261226-claude-e5-005 — E5 slice 2: the Store drill-in UI (Spend gems / Get gems), money products shown "Coming with the app"
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- `engine/store/catalog.ts`: gem packs, Welcome Packet (from the D2 clear), Expense Account, Do Not Disturb sign (all `state: 'app'`, display prices only); gem items each `pvp: 'none'`, `random: false`; earn sources read from the engine's own tables.
+- `ui/store/StoreScreen.tsx` + `store.css` (token-only system sheet): title bar "‹ Treasury · Store", balance, two tabs; `StoreEntryRow` for the Treasury, rendered only with the switch on. Not wired into V04App (lead/S4).
+- Shots at 390×844: [spend](docs/qa/e5/store-spend.png), [get](docs/qa/e5/store-get.png). [Work log](worklogs/claude/20261226-claude-e5-005.md).
+
+<!-- change: 20261226-claude-e5-006 -->
+### 20261226-claude-e5-006 — E5 slice 3: the season-pass data hook for live events (E3)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- `engine/store/seasonPass.ts` (doc 73 §11, T13): 30 tiers × 100 Merit, 40 Merit a claimed event step, double Merit below the 6-tiers-a-week pace line; Payroll Track 100 gems + two 30-min Expedites + a nameplate; Executive Track 600 gems + 5 cosmetics + 1 layout slot, no gold; late entitlement unlocks everything reached; `settleSeason` pays unclaimed rewards at season end.
+- E3 API: `recordEventSteps`, `seasonPassView`, `claimSeasonRewards`, `settleSeason`. Progress lives in `store.seasons`.
+- `state.ts`: the migration record moves to `store.migration`, so a slice the season pass creates first still migrates (bug found while wiring). [Work log](worklogs/claude/20261226-claude-e5-006.md).
+
+<!-- change: 20261226-claude-e5-007 -->
+### 20261226-claude-e5-007 — E5 hand-back: merge `claude/v1-build` (the lead's canonical `features.ts` supersedes e5-001); gates
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Merges `claude/v1-build` @ 2b1a525. `features.ts` takes the lead's canonical file (e5-001's draft is superseded); the Store now reads `featureOn('store')` and tests restore with `setFeature('store', null)`.
+- Gates at this head: tsc 0; vitest 2606 passed / 0 failed / 180 skipped; `LONG_GUARDS=1` balance and replay 64/64 (at eb77825, the engine head; later commits touch no balance path); phone e2e 78/78 (`--trace off`); Store shots in `docs/qa/e5/`. [Work log](worklogs/claude/20261226-claude-e5-007.md).
