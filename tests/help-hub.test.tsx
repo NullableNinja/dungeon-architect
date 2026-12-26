@@ -22,7 +22,8 @@ import { MOVES, moveLive, movesFor } from '../src/v04/ui/help/moved';
 import { setFeature } from '../src/v04/engine/features';
 import { whatNext } from '../src/v04/ui/help/whatNext';
 import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
-import { HelpHub, NextCard, SearchResults } from '../src/v04/ui/help/HelpMenu';
+import { HelpHub, NextCard } from '../src/v04/ui/help/HelpMenu';
+import { HubMore, SearchResults } from '../src/v04/ui/help/HubMore';
 import { MovedList } from '../src/v04/ui/help/Moved';
 import { LockedChip } from '../src/v04/ui/Unlocks';
 import { pageOfFeature } from '../src/v04/ui/help/seen';
@@ -143,7 +144,6 @@ describe('What should I do next?', () => {
       onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} showNext={false} />);
     expect(html).not.toContain('data-next-answer');
     expect(html).toContain('Find a room or a rule');
-    expect(html).toContain('data-menu="settings"');
   });
   it('the rows this module writes fit two lines (I1, C7: at most ~90 characters at 390 px; the card clamps the rest)', () => {
     const own = /^(boss-move|free-hire|defend-|resume-raid|read-report|ready:)/;
@@ -189,10 +189,12 @@ describe('the Menu as the help hub', () => {
     const html = renderToStaticMarkup(<HelpHub company={fixture('3h')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
       onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} />);
     expect(html).toContain('Find a room or a rule');
-    expect(html).toContain('What should I do next?');
-    for (const label of ['Text size', 'Sound', 'Motion']) expect(html).toContain(`data-quick="${label}"`);
-    expect(html).toContain('role="menu"');
-    for (const id of ['handbook', 'moved', 'everything', 'settings']) expect(html).toContain(`data-menu="${id}"`);
+    expect(html).toContain('What should I do next?'); // the answer is in the first chunk; the rest (./HubMore) is lazy
+    const more = renderToStaticMarkup(<HubMore company={fixture('3h')} q="" quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onGo={noop} onRule={noop} onHandbook={noop} onMoved={noop} onAtoZ={noop} onSettings={noop} />);
+    for (const label of ['Text size', 'Sound', 'Motion']) expect(more).toContain(`data-quick="${label}"`);
+    expect(more).toContain('role="menu"');
+    for (const id of ['handbook', 'moved', 'everything', 'settings']) expect(more).toContain(`data-menu="${id}"`);
   });
   it('one search finds rooms and rules ("brief" finds the Briefing in both)', () => {
     const html = renderToStaticMarkup(<SearchResults company={fixture('20h')} q="brief" onGo={noop} onRule={noop} />);

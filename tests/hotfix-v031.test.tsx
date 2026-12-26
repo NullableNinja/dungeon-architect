@@ -62,6 +62,8 @@ describe('hotfix-001: Settings shows players a version, not a developer note', (
     await settle(10);
     await calm();
     await click(document.querySelector('button[aria-label="Menu"]'));
+    // v1.0 S6 (bundle budget): the Menu's rows are a lazy chunk (prefetched on idle in the app); wait for them as a player would.
+    for (let i = 0; i < 50 && !document.querySelector('[data-menu="settings"]'); i++) await settle(20);
     await click(document.querySelector('[role="menu"] [role="menuitem"][data-menu="settings"]'));
     const settings = document.querySelector('[role="dialog"][aria-label="Settings"]');
     expect(settings).toBeTruthy();
