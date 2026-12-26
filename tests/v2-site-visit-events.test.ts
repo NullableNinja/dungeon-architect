@@ -13,7 +13,7 @@ import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { pickAppearance } from '../src/v04/engine/appearances';
 import {
   SUDDEN, VISIT, applyOps, autoEvent, autoStep, beginVisit, bossRead, chooseEvent, clockOut, currentEvent, dayBattles, dayFights, deptAt, eventChoiceOk,
-  fileReport, fightResult, maxHpOf, openDoor, playOut, previewKind, reportOf, repairSiteVisit, resolveDay, rollDay, shredOffer, todayFixed,
+  fileReport, fightResult, frontierN, maxHpOf, openDoor, playOut, previewKind, reportOf, repairSiteVisit, resolveDay, rollDay, shredOffer, todayFixed,
   type Agent, type DayLog, type SiteVisitState,
 } from '../src/v04/engine/siteVisit';
 import {
@@ -21,8 +21,8 @@ import {
 } from '../src/v04/engine/siteVisitEvents';
 import { RIVALS } from '../src/v04/engine/siteVisitRivals';
 import { visitCard } from '../src/v04/engine/siteVisitData';
+import { raidPot } from '../src/v04/engine/data05';
 import type { ClassId } from '../src/v04/engine/types';
-import { V2_ACTIVE } from './econGate';
 
 function at(seed: string, chapters = 8): CompanyState {
   const c = newCompany(seed);
@@ -204,14 +204,17 @@ describe('every op (docs/58 §7.1)', () => {
     expect(r.log.fight!.foes[0]!.type).toBe('slime_intern');
     if (r.log.fight!.won) expect(r.v.tally.intel).toBe(3);
   });
-  it.skipIf(V2_ACTIVE)('prize: Petty Cash pays RE into the claim (so the 1.25 RE cap covers it), never two blanks in a row', () => {
+  it('prize: Petty Cash pays RE into the claim (so the 1.25 RE cap covers it), never two blanks in a row', () => {
     const p = run([{ op: 'prize', game: 'envelopes' }]);
     const tier = PRIZE_TIERS.find(t => t.id === p.log.prize!.tier)!;
     expect(p.v.tally.re - visit(onEvent('M5')).tally.re).toBeCloseTo(tier.re, 9);
     expect(p.log.prize!.faces).toHaveLength(3);
     const c = clockOut({ ...onEvent('M5'), siteVisit: { ...p.v, stage: 'dusk', tally: { ...p.v.tally, re: 1.24 + tier.re } } });
-    expect(reportOf(c, 0).gold).toBeLessThanOrEqual(Math.round(VISIT.reCap * 1e9)); // capped as a whole claim
+    // Capped as a whole claim: at most reCap RE of the frontier's raid pot, the same pot reportOf pays from, so the bound
+    // holds in today's economy and under economy v2's magnitudes alike (E5, the lead's ruling via Q2).
+    expect(reportOf(c, 0).gold).toBeLessThanOrEqual(Math.round(VISIT.reCap * raidPot(frontierN(c), 1, false)));
     expect(reportOf(c, 0).re).toBeCloseTo(1.24 + tier.re, 6);
+    expect(reportOf(c, 0).capped).toBe(1.24 + tier.re > VISIT.reCap);
   });
 });
 

@@ -7195,3 +7195,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
 - E1b + E8 b05570ea, 8 seeds: roaming 8–12 h 86.1% (was 90.7%), dedicated 84.4%, wall 52.0%, seller 60.9%, starved ≤ 35.2 min.
 - Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-019.md).
+
+<!-- change: 20261226-claude-v1-q2-023 -->
+### 20261226-claude-v1-q2-023 — Q2: E1b 4760fd29 merged; E2b's Overtime and E5's Petty Cash test fixes taken, and their v2 gates dropped
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` 4760fd29.
+- `tests/v022-qa-vera-03.test.ts` (E2b 704e1964) and `tests/v2-site-visit-events.test.ts` (E5 4814cb7b) pass with v2 off and forced on. [Work log](worklogs/claude/20261226-claude-v1-q2-023.md).
