@@ -9986,3 +9986,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 62c072c0 and v1-s5 @ e5694cd0; ledger only.
 - **Held back: v1-s6 @ 1edd0524.** Its whatNext take on h1-017 lets "Collect all" lead a Risky dungeon on the merged tree (help-hub fails); S6 and H1 to agree.
 - Evidence: tsc 0; vitest 3686 passed, 0 failed; preview build OK; smoke clean; the Company screen is 390 px wide with its buttons inside. [Work log](worklogs/claude/20261226-claude-demo1-025.md).
+
+<!-- change: 20261226-claude-v1-e4b-012 -->
+### 20261226-claude-v1-e4b-012 — The Nemesis's mid-raid line rotates (no repeat in a session under economy v2)
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), lead assignment via Q2.
+- `tests/v1-line-pools.test.ts` "w7-c after 8 h" failed under economy v2: the Nemesis's mid-raid line was one fixed sentence, repeated across a run of retries. `nemesisMidLine` rotates six asides by raids played against it; first visit unchanged; no rule, number or RNG change.
+- Evidence: line-pools 29 passed under econv2-on, ship and default configs; `npx tsc --noEmit` 0; full `npx vitest run` 3687 passed, 0 failed; `LONG_GUARDS=1` balance/replay 148 passed. [Work log](worklogs/claude/20261226-claude-v1-e4b-012.md).
