@@ -5979,3 +5979,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - Takes Lane 1's final `TOWN_ART_REQUEST.md` (claude/redesign-v2-lane1 0dd25f8): §7 is the paste-in prompt. The town-a1/a2/a3 prototypes are labelled "layout and lighting, final art pending".
 - Engineering note from §5, for when the art lands: `tools/process-v05-art.py town()` plus `bake-paper-outline.py` bake the 9 px white die-cut edge onto every Town base, and that edge is the sticker look. Skip the bake for `edge: false`, add the skyline and fog strips to TOWN_STRIPS, and carry the sign boxes into artLibrary.json. [Work log](worklogs/claude/20261226-claude-town-request-002.md).
+
+<!-- change: 20261226-claude-town-ref-001 -->
+### 20261226-claude-town-ref-001 — Tommy's ChatGPT street mock-up becomes the Town reference
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- Adds `docs/proposals/redesign-v2/lane1/reference/tommy-chatgpt-street-mock.png`, a sample Tommy made in ChatGPT.
+  - **Art:** painted facades lit from within, no white edges, a layered dusk skyline with chimney smoke, bunting and a lamp.
+  - **Layout:** one place per screen with ‹ › arrows, "Main Street · 2 of 14 · 5 to do", a Directory button, and a bottom card with the place, its status and "Go in".
+- Lane 1 prototypes it as town-a4, and the art request (item 31) cites it as the style target. [Work log](worklogs/claude/20261226-claude-town-ref-001.md).
