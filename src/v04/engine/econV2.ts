@@ -95,8 +95,9 @@ export const ECON_V2 = {
    * escalation cap (option D's B2 ×1.5 / ×1.53, trimmed to ×1.53 / ×1.56).
    */
   // Lead ruling 2026-12-26: trim the smoke so the combined run (econV2 + currencyMerge) reads roaming ≤ 90%. 8 seeds,
-  // v2 alone, 8–12 h pooled: ×1.50 89.8% → ×1.53 82.6% (dedicated 85.5%); the never-seller wall at 30–40 h is 53.8%.
-  hero: { early: [1, 1.35, 1.3, 1.15] as number[], lateDungeonPower: 1.53, lateHpPower: 1.56 },
+  // 8–12 h pooled: v2 alone ×1.50 89.8% → ×1.53 82.6%. With E8's away floor (claude/v1-e8 b05570ea), which also pays
+  // while active, ×1.53 read 90.7%; ×1.56 reads 86.1% (dedicated 84.4%), never-seller 30–40 h 52.0%, seller 60.9%.
+  hero: { early: [1, 1.35, 1.3, 1.15] as number[], lateDungeonPower: 1.56, lateHpPower: 1.59 },
   /** Option D partners (doc 70 §3.4): offer ⌊(D − 3)^2.2⌋, +3% each; sell when the sale at least doubles the bonus. */
   partners: { base: 3, power: 2.2, sharePct: 3, unlockDungeon: 5 },
 };

@@ -7189,3 +7189,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-022 — Q2: G2 live, the wall line before every clear D3–D13 on 8/8 seeds (E1b f11e447); D2 6/8, with the lead
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` f11e447.
 - G3 on f11e447: Ready's first raid wins 94.1%, not-Ready's 57.6%. The sample floor is 24 reads because Ready is rarer after the smoke trim. [Work log](worklogs/claude/20261226-claude-v1-q2-022.md).
+
+<!-- change: 20261226-claude-v1-e1-019 -->
+### 20261226-claude-v1-e1-019 — E1b: late hero step ×1.56 so the smoke stays under 90% with E8's away floor
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
+- E1b + E8 b05570ea, 8 seeds: roaming 8–12 h 86.1% (was 90.7%), dedicated 84.4%, wall 52.0%, seller 60.9%, starved ≤ 35.2 min.
+- Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-019.md).
