@@ -6537,3 +6537,36 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4b).
 - `cues.ts`: memo lines tick (`odometer_tick`, volume 0.35, skipped with reduced motion), the ceremony opens on `page_turn` rather than `takeover_hit`, the file closes on `page_turn`. E7's music stingers (page complete, secret) are waiting for its cue API to land in `claude/v1-build`.
 - Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2620 passed, 180 skipped (pre-existing), 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e4b-003.md).
+<!-- change: 20261226-claude-v1-e6-003 -->
+### 20261226-claude-v1-e6-003 — E6: the walkthrough wired into the app (lead-owned hooks, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`.
+- `save.ts` registers `repairIntro`; `V04App` runs `introSync` after every action and mounts `<IntroLayer>` in the hub and in raid mode; `tests/v1-system-lint.test.ts` adds `ui/intro` to the token-only system dirs. All no-ops with the `intro` switch off. Status: READY FOR REVIEW by the lead. [Work log](worklogs/claude/20261226-claude-v1-e6-003.md).
+
+<!-- change: 20261226-claude-v1-e6-004 -->
+### 20261226-claude-v1-e6-004 — E6 slices 2–3: the coach-mark API and the walkthrough layer, switch off
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`.
+- `ui/intro/api.ts` is what rooms call: `introTarget('roll')` on the real control, `introAllows` / `introTabVisible` before drawing a hidden thing, optional `introMark`. `ui/intro/IntroLayer.tsx` draws the premise card, the story memo, one coach mark at a time, "Tour n of 12 · Skip tour" and the Skip sheet, in the kit look, tokens only. Engine: coach marks carry `closeOn`/`waits`; closing the outcome card closes the b2/b9 ceremonies.
+- Evidence: `npx tsc --noEmit` 0; full vitest 2590 passed / 180 skipped; intro tests 17 passed; system lint green; phone e2e (`--trace off`) first-session, tabs, town, results, raid-room 42 passed; 390×844 shots of a local build with the switch on (premise, raid-mode chip, Skip sheet).
+- Open: rooms add their `data-intro` targets and `introAllows` checks (S2–S7, K1); hook list sent to the lead (the orchestrator session was inactive). Status: READY FOR REVIEW. [Work log](worklogs/claude/20261226-claude-v1-e6-004.md).
+
+<!-- change: 20261226-claude-v1-e6-005 -->
+### 20261226-claude-v1-e6-005 — E6: merge `claude/v1-build` (canonical feature switches)
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Took the lead's `engine/features.ts` (E6's draft dropped); `intro` switch unchanged in use. tsc 0; intro, features and first-session tests 37 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-005.md).
+
+<!-- change: 20261226-claude-v1-e6-006 -->
+### 20261226-claude-v1-e6-006 — E6 slice 4: Dungeon 1 staging rules (doc 74 §6) as intro-gated pure functions
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`. Lead approved the approach and the b10 side beat.
+- `engine/intro/staging.ts`: one alarm at turn 12 (boss room only), forks resolve themselves until raid 4, D2 tiles as corridors (card shrine from raid 3), a safe 50-gold loss, takings 150/200/250/400/600 + 1,000 clear bonus, the Acting supervisor at the clear. Every function returns "no change" outside a staged raid. `WIRING` lists the seven one-line raid.ts call sites for I2.
+- Evidence: tsc 0; full vitest 2600 passed / 180 skipped; staging tests 8 passed. Open: party table and champion tuning (E1b / content); a rehearsal pass once wired. Status: READY FOR REVIEW. [Work log](worklogs/claude/20261226-claude-v1-e6-006.md).
+
+<!-- change: 20261226-claude-v1-e6-007 -->
+### 20261226-claude-v1-e6-007 — E6: merge `claude/v1-build` 67fec05 (system-lint folder list)
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Took v1-build's up-front SYSTEM_DIRS list (it includes `ui/intro`); E6's one-line edit is dropped. [Work log](worklogs/claude/20261226-claude-v1-e6-007.md).
+
+<!-- change: 20261226-claude-v1-e6-008 -->
+### 20261226-claude-v1-e6-008 — E6: coach marks find S2's `data-coach` ids; `introRaidChrome` for S2's chip hook
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`. The layer also matches S2's raid/battle `data-coach` ids (no RaidView edit needed); `introRaidChrome` gives S2's `setRaidChromeHidden` the Speed/Autopilot hiding (b1b, b6). Evidence: tsc 0; full vitest 2602 passed / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-008.md).
+
+<!-- change: 20261226-claude-v1-e6-009 -->
+### 20261226-claude-v1-e6-009 — E6: b5 coach marks follow S5's Career sheet (new target `hq-career`)
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. I1 accepted E6's target names; with Might moved into S5's Career sheet, b5 rings the sheet's opener (`hq-career`) then the Might Upgrade (`hq-might`). tsc 0; intro tests 27 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-009.md).

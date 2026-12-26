@@ -84,7 +84,8 @@ describe('switch on', () => {
     expect(introTabVisible(c, 'hq')).toBe(true);
     expect(introAllows(c, 'hq_might')).toBe(true);
     expect(introAllows(c, 'hq_other_attributes')).toBe(false);
-    expect(coachDue(c, 'hq-might')?.id).toBe('b5.might');
+    expect(coachDue(c, 'hq-career')?.id).toBe('b5.career');
+    expect(coachDue(markIntro(c, 'b5.career'), 'hq-might')?.id).toBe('b5.might');
 
     // Raid 3 → b6 (Auto, the card shrine); raid 4 → b7 (forks, Crew); raid 5 → b8 (the boss room).
     c = introSync(startRaid(c, 1));
@@ -190,5 +191,27 @@ describe('the data contract', () => {
       expect(COACH_TARGETS).toContain(m.target);
     }
     expect(new Set(COACH_MARKS.map(m => m.id)).size).toBe(COACH_MARKS.length);
+  });
+});
+
+describe('slice 2 additions', () => {
+  beforeEach(() => { FEATURES.intro = true; });
+  afterEach(() => { FEATURES.intro = false; });
+  it('closing the outcome card counts as closing the results (b2) and clear (b9) ceremonies', () => {
+    let c = playRaid(markIntro(fresh(), BEAT_CARDS.premise), true);
+    expect(introBeat(c)).toBe('b2');
+    c = introSync({ ...c, lastOutcome: null });
+    expect(introBeat(c)).toBe('b3');
+    c = introSync(withD1(playRaid(c, true), { cleared: true }));
+    expect(introBeat(c)).toBe('b9');
+    c = introSync({ ...c, lastOutcome: null });
+    expect(introBeat(c)).toBe('b9c');
+  });
+  it('the supervisor’s coach mark waits past its beat until shown', () => {
+    let c = introSync(withD1({ ...markIntro(fresh(), BEAT_CARDS.premise), lastOutcome: null }, { cleared: true, raidsWon: 5 }));
+    c = markIntro(c, BEAT_CARDS.story);
+    expect(introBeat(c)).toBe('b11');
+    expect(dueCoach(c)?.id).toBe('b9.supervisor');
+    expect(dueCoach(markIntro(c, 'b9.supervisor'))).toBeNull();
   });
 });
