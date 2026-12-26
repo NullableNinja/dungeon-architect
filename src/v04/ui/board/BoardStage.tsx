@@ -571,7 +571,8 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
         {facade && <img className="bs-room-art" src={facade} alt="" draggable={false} />}
         {boss && <span className="bs-room-boss"><MonsterSprite look={boss.look} type={boss.type} className={bossDown ? 'down' : ''} /></span>}
       </div>),
-      cached(`room-${gate}`, `${where}|${next}|${!!onBossRoom}|${family}|${staff.length}|${fnId(postDecor)}|${fnId(postNote)}`, () => <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate, 'data-post': `boss:${gate}` } : {})}
+      cached(`room-${gate}`, `${where}|${next}|${!!token}|${!!onBossRoom}|${family}|${staff.length}|${fnId(postDecor)}|${fnId(postNote)}`, () => <Tag key={`room-${gate}`} ref={reg(`room-${gate}`, foot.x, foot.y + 6, size, 'plate') as never} {...(onBossRoom ? { type: 'button' as const, onClick: () => onBossRoom(gate), 'data-boss-room': gate, 'data-post': `boss:${gate}` } : {})}
+        data-coach={token && next ? 'raid.boss-room' : undefined} /* S2: E6's coach id for the room the alarm rings to (an attribute; no art or geometry) */
         className={`bs-room ${done ? 'done' : ''} ${next ? 'next' : ''} ${onBossRoom ? 'tappable' : ''}`} style={at(foot.x, foot.y + 6, size, 'plate')}>
         <b><GlyphTag kind={gate} />{CONTENT05.board.bosses[gate]}</b>
         <small>{family === 'run' && gate === 'final' ? 'The end of the road' : GATE_LABEL[gate]} · {staff.length ? `${staff.length} on duty` : 'unstaffed'}{done ? ' · cleared' : next ? ' · next' : ''}</small>
@@ -606,7 +607,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       step && hope?.best === i, hope?.tiles.get(i)?.hope, tip?.tile === i, unseen, raidView, filled, desks, art?.coin, fnId(postDecor), fnId(postNote)].join('|');
     return cached(key, sig, () => <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
       {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
-      {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
+      {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-coach={raidView && token?.at === i && tile.kind === 'trap' ? 'raid.trap' : undefined} /* S2: E6's coach id */ data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
       className={`bs-tap bs-kind-${tile.kind} ${step ? 'reach' : ''} ${fork ? 'fork-option' : ''} ${manageable ? 'manageable' : ''} ${token?.at === i ? 'here' : ''} ${spotlight === i ? 'v61-spotlight' : ''} ${promoted?.tile === i ? 'v61-promoted' : ''} ${quiet ? 'bs-quiet' : ''}${step && hope?.best === i ? ' jc-best' : ''}`}
       style={at(p.x, p.y, STOP, 'tap')}>
       {!unseen && <GlyphTag kind={tile.kind} />}

@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+// S2 (docs/78 §1.2; docs/69 step 2): the Redesign v2 raid HUD and battle chrome. The first-raid card sits on the board,
+// the battle carries a stake line and HP numbers, and the chrome leaves hook points for E6 (coach marks, hidden chips)
+// and E3 (board overlays). Presentation only: no rule, save or replay change.
+import { act as reactAct } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { startRaid } from '../src/v04/engine/raid';
+import { RaidView, battleStake } from '../src/v04/ui/RaidView';
+import { RAID_COACH, coachTarget, registerRaidOverlay, setRaidChromeHidden } from '../src/v04/ui/raid/hooks';
+import { overlays } from '../src/v04/ui/shell/overlay';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let host: HTMLDivElement, root: Root;
+beforeEach(() => { overlays.reset(); localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; overlays.reset(); setRaidChromeHidden(null); });
+const mount = (c: CompanyState) => reactAct(() => root.render(<RaidView company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />));
+const fresh = () => startRaid(newCompany('s2-hud'), 1);
+const mid = () => { const c = fresh(); return { ...c, raid: { ...c.raid!, turn: 3 } } as CompanyState; };
+
+describe('S2: the first-raid card', () => {
+  it('sits on the board (inside the board box), non-modal, with who came, the threat read and Open the doors', () => {
+    const c = fresh();
+    mount(c);
+    const card = document.querySelector('.v5-intro[role="dialog"]')!;
+    expect(card.getAttribute('aria-label')).toMatch(/^Incident report/);
+    expect(card.getAttribute('aria-modal')).toBe('false');
+    expect(card.closest('.v5-board-wrap')).toBeTruthy();
+    expect(card.querySelector('h2')!.textContent).toBe(c.raid!.info.name);
+    expect(card.querySelector('section[aria-label="Threat read"]')).toBeTruthy();
+    expect([...card.querySelectorAll('button')].some(b => b.textContent === 'Open the doors')).toBe(true);
+    // the dock stays live: Roll says it starts the raid
+    expect(document.querySelector('.v5-roll')!.textContent).toContain('Start the raid');
+  });
+});
+
+describe('S2: hook points', () => {
+  it('every coach id the HUD shows is on screen (E6)', () => {
+    mount(mid());
+    for (const id of [RAID_COACH.back, RAID_COACH.menu, RAID_COACH.party, RAID_COACH.alarm, RAID_COACH.board, RAID_COACH.roll, RAID_COACH.autopilot, RAID_COACH.speed]) expect(coachTarget(id), id).toBeTruthy();
+  });
+  it('the walkthrough can hide the Autopilot and Speed chips (E6)', () => {
+    setRaidChromeHidden(() => ({ autopilot: true, speed: true }));
+    mount(mid());
+    expect(document.querySelector('[data-raid-mode-chip]')).toBeNull();
+    expect(document.querySelector('[data-raid-speed-chip]')).toBeNull();
+    expect(document.querySelector('.v5-roll')).toBeTruthy();
+  });
+  it('the board marks the room the alarm rings to (raid.boss-room), and E6 can ask for New · Auto and the one-line party card', () => {
+    setRaidChromeHidden(() => ({ autoNew: true, partyLine: true }));
+    const c = fresh();
+    mount(c);
+    expect(coachTarget(RAID_COACH.bossRoom)!.className).toContain('next');
+    expect(document.querySelector('[data-raid-mode-chip]')!.textContent).toBe('New · AutoOff');
+    const card = coachTarget(RAID_COACH.firstCard)!;
+    expect(card.classList.contains('s2-first-line')).toBe(true);
+    expect(card.querySelector('section[aria-label="Threat read"]')).toBeNull();
+    expect([...card.querySelectorAll('button')].some(b => b.textContent === 'Open the doors')).toBe(true);
+  });
+  it('an overlay registers over the board, inside its box, and unregisters (E3)', () => {
+    const c = mid();
+    mount(c);
+    expect(document.querySelector('[data-raid-overlay-slot]')).toBeNull();
+    let off = () => {};
+    reactAct(() => { off = registerRaidOverlay('stickers', ({ raid }) => <i data-sticker>{raid.turn}</i>); });
+    const slot = document.querySelector('[data-raid-overlay-slot]')!;
+    expect(slot.closest('.v5-board-wrap')).toBeTruthy();
+    expect(slot.querySelector('[data-raid-overlay="stickers"] [data-sticker]')!.textContent).toBe('3');
+    reactAct(() => off());
+    expect(document.querySelector('[data-raid-overlay-slot]')).toBeNull();
+  });
+});
+
+describe('S2: the battle stake line', () => {
+  const at = (ctx: NonNullable<CompanyState['raid']>['context']) => ({ ...fresh().raid!, context: ctx });
+  it('says what the fight decides, from the engine rules', () => {
+    expect(battleStake(at({ kind: 'room', tile: 3 }))).toEqual({ head: 'Room fight.', text: 'It never ends the raid.' });
+    const mini = battleStake(at({ kind: 'boss', gate: 'mini' }));
+    expect(mini.head).toBe('This fight decides:');
+    expect(mini.text).toMatch(/^lose and \S+ walks on to the .+\.$/);
+    expect(battleStake(at({ kind: 'boss', gate: 'final' })).text).toMatch(/escapes with the loot\.$/);
+  });
+});

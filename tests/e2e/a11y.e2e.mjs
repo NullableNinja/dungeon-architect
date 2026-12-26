@@ -36,7 +36,7 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
   }
   // Drawers: the Menu, Settings, the Handbook, Everything, a Personnel file, the Town directory and the wallet.
   await button(page, 'Menu').tap();
-  await expect(page.getByRole('menu', { name: 'Menu' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible(); // v1.0 S6: the Menu is the help hub sheet
   await checkHere(page, 'Menu');
   await page.keyboard.press('Escape');
   await openMenuItem(page, 'Settings');
@@ -106,11 +106,14 @@ test('dialog focus is taken, trapped and returned (Settings), and the readable-t
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  // Package D: Settings is the Menu's first item; the keyboard path is Menu, Enter, Enter.
+  // v1.0 S6: the Menu is the help hub sheet; focus goes to its heading, the arrow keys walk its menu rows.
   const gear = page.getByRole('button', { name: 'Menu' });
   await gear.focus();
   await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('menuitem');
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+  await page.getByRole('menuitem', { name: /^Employee Handbook/ }).focus();
+  await page.keyboard.press('ArrowUp'); // wraps from the first row to the last: Settings
+  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-menu'))).toBe('settings');
   await page.keyboard.press('Enter');
   const sheet = page.getByRole('dialog', { name: 'Settings' });
   await expect(sheet).toBeVisible();
