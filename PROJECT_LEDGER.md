@@ -10013,9 +10013,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s5-029 -->
 ### 20261226-claude-v1-s5-029 — S5: E9 free first career change in CareerPanel; Remodel blocked options say why
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
-- The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
-- The mode chips wrap under the heading.
-- Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-028.md).
+- CareerPanel uses careerChangeCost and careerChangeLabel. This fixes the bug where the free first change was disabled without 30 gems.
+- The Remodel read's blocked options show the engine's reason ("No permits left for fit-out.").
+- The tray row carries data-scroll-x.
+- Gates: tsc 0; vitest 3,686 passed and 225 skipped; phone e2e 83 passed, with 1 base failure (perf-budget 20h raid, worse on the base). [Work log](worklogs/claude/20261226-claude-v1-s5-029.md).
 
 <!-- change: 20261226-claude-demo1-025 -->
 ### 20261226-claude-demo1-025 — demo refresh: S5's unclipped attribute prices, H1 h1-016/017; S6 s6-025 held back
@@ -10114,3 +10115,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - **v1-hq-desk:** the partner rate is read from partnerPct().
 - **Remodel editor at 360:** "N of N permits left" now wraps instead of running under the gold figure.
 - Gates: tsc 0; vitest 3,686 passed and 226 skipped; the econv2-on config passes S5's suites; phone e2e 84 passed; small (remodel-drag, tabs, a11y) 41 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-030.md).
+
+<!-- change: 20261226-claude-v1-i1-026 -->
+### 20261226-claude-v1-i1-026 — I1: v1-build ef1c1323 (K1 dock yields, small screen green) and S5 E9 career fix and Remodel follow-ups; s5-029 ledger block restored
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (ef1c1323) and S5 (d1328cdb). S6 1edd052 is held for the Risky ruling. Restored `20261226-claude-v1-s5-029`, which v1-build carried with -028's lines.
+- Gates on 5f55a171: tsc 0; vitest 3,694 passed, 0 failed; e2e phone + small 166 passed, 0 failed, 2 skipped; a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-026.md).
