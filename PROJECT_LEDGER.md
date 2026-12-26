@@ -6985,3 +6985,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - `art-source/store-kit/validate.py` PASS.
 - **One fix:** `icons/icon-1024.png` (658 KB) is a store-listing asset, but the service worker would have precached it on every install. `scripts/sw-precache.mjs` SKIP now covers `(icon|maskable)-(512|1024)`. dist/sw.js now lists only icon-192.
 - **Gates:** platform/PWA tests 24/24; build OK. [Work log](worklogs/claude/20261226-claude-pr87-001.md).
+
+<!-- change: 20261226-claude-v1-k1-008 -->
+### 20261226-claude-v1-k1-008 — K1: ItemTile passes axe label-in-name (WCAG 2.5.3), for S4's Gear
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- The tile's name now starts with its visible text ("Lv 21 M, Performance Bow, Mythic, worn by Rivet"), and the foot's spans carry real spaces, because axe had read the visible text as "Lv 21M".
+- **Evidence:** axe on the kit gallery with the experimental rule on went from 19 failures to clean. `k1-kit` 23/23; full vitest 2627 passed, with only the two base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-008.md).
+
+<!-- change: 20261226-claude-v1-k1-009 -->
+### 20261226-claude-v1-k1-009 — K1: PortraitCard and ItemTile take data attributes and overlay children (for S3's Crew)
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- Both components accept `children` (overlays), `className` and `...rest`. The rest props, typed `TileRest` (data-*, aria, handlers), are spread last.
+- **Gates:** tsc 0; K1 tests 29/29; axe on the gallery clean; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-009.md).
