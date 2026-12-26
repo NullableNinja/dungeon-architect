@@ -6142,3 +6142,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-codex-narrative-pass-queue-001 — Record item 29 merge in the work queue
 - Date: 2026-12-26 UTC. Actor: Codex. PR #81 merged at `6fa4e1f`.
 - Updated queue item 29 to MERGED under Doc 67 §1.4. Ledger and whitespace checks passed. [Work log](worklogs/codex/20261226-codex-narrative-pass-queue-001.md).
+
+<!-- change: 20261226-claude-chatgpt-item32-001 -->
+### 20261226-claude-chatgpt-item32-001 — ChatGPT queue items 32 (Bestiary art B1) and 33 (events art E1), plus their intake briefs from A1
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- Adds two rows to `docs/CHATGPT_QUEUE.md`:
+  - item 32, Bestiary B1 (19 files, doc 75 P1), on `codex/bestiary-b1`;
+  - item 33, events E1 (31 files, doc 72 MVP), on `codex/events-e1`.
+- Brings A1's briefs, specs and the intake validator from `claude/v1-a1` (6bd4dd75) onto this branch, which is the one ChatGPT reads. The order is now 31 (with its fixes), 32, 33, 28, 29, 30, 18, 27, 26. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-001.md).
