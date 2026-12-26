@@ -6700,10 +6700,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - The previous commit (acb4cac) updated the line count but left `ceoPhaseQuote({ chapter: 8 })` expecting `undefined`. It now expects `COPY.ceos.holdings.phase2`.
 - `tests/site-visit-copy2.test.tsx` passes 14/14. [Work log](worklogs/claude/20261226-claude-pr80-002.md).
+<!-- change: 20261226-codex-store-kit-001 -->
+### 20261226-codex-store-kit-001 — Store art and PWA icon set
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 27, codex/store-kit.
+- Delivered six horned-briefcase PNGs, a Town splash, Foundry composition and transparent wordmark. The validator verifies the maskable safe zone and asset geometry.
+- Store art validator passed all nine assets. Required tests 119/119, processor 4/4, typecheck and build passed. [Contact sheet](art-source/store-kit/contact.webp) · [Work log](worklogs/codex/20261226-codex-store-kit-001.md).
 
+<!-- change: 20261226-codex-store-kit-final-sync-002 -->
+### 20261226-codex-store-kit-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/store-kit.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-store-kit-final-sync-002.md).
+
+<!-- change: 20261226-claude-pr87-001 -->
+### 20261226-claude-pr87-001 — PR #87 merged: the store kit and PWA icons; the 1024 store icon is kept out of the offline cache
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy asked me to review #87's store and PWA assets.
+- Merged `codex/store-kit` @ ed858160, keeping both sides of the ledger.
+- **Reviewed:**
+  - icons 192, 512, maskable-512, 1024, apple-touch and favicon are opaque PNGs at their exact sizes; the maskable art sits inside the safe zone (radius 195.93 of 204.80 px);
+  - the favicon reads at 16 px;
+  - the splash is 1290×2796 with a clear sky for the logo; the feature graphic is 1024×500; the wordmark is 1600×480;
+  - `art-source/store-kit/validate.py` PASS.
+- **One fix:** `icons/icon-1024.png` (658 KB) is a store-listing asset, but the service worker would have precached it on every install. `scripts/sw-precache.mjs` SKIP now covers `(icon|maskable)-(512|1024)`. dist/sw.js now lists only icon-192.
+- **Gates:** platform/PWA tests 24/24; build OK. [Work log](worklogs/claude/20261226-claude-pr87-001.md).
 
 <!-- change: 20261226-codex-bestiary-b1-001 -->
 ### 20261226-codex-bestiary-b1-001 — Queue 32: deliver Bestiary art batch B1
 - Date: 2026-12-26 UTC. Actor: Codex. Branch `codex/bestiary-b1`.
 - Added the 19 Bestiary B1 source masters and exact intake manifest: six grade frames, five accessories, five wing pictures, poster paper, the classified folder and the gilt biography frame. The [proof](art-source/bestiary-library/gallery/b1.webp) shows the processed art in its display sizes on cream and basalt.
 - Intake PASS: 19 files. Scratch processing produced 19 WebPs and 10 baked edges, with seven exact clear portrait windows. TypeScript and build passed, content/system 124/124, intake 5/5, processor 4/4, runtime outline check 0 pending, and staged ledger passed. Claude reviews, generates and wires the runtime art. [Work log](worklogs/codex/20261226-codex-bestiary-b1-001.md).
+
+<!-- change: 20261226-codex-bestiary-b1-sync-002 -->
+### 20261226-codex-bestiary-b1-sync-002 — Sync Bestiary B1 with the lead branch
+- Date: 2026-12-26 UTC. Actor: Codex. PR #89, `codex/bestiary-b1`.
+- Merged lead `592d2cc4` into the Bestiary topic branch and kept both ledger histories. All 19 B1 masters, manifest and gallery are byte-identical to the delivery commit.
+- TypeScript and build passed. Bestiary intake PASS 19, content/system 124/124, Python intake 5/5 and processor 4/4. The outline check found zero pending and the scratch contact sheet matched the submitted proof. [Work log](worklogs/codex/20261226-codex-bestiary-b1-sync-002.md).
