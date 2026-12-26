@@ -102,3 +102,4 @@ img.b-sil, .b-strip.b-sil { filter: brightness(0) drop-shadow(0 0 2px var(--role
 .b-hint { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-dim); text-align: right; }
 .b-folder-art { width: 64px; height: 64px; object-fit: contain; }
 .b-polaroid .b-folder-art { width: 108px; height: 108px; }
+.b-page { display: grid; gap: var(--s3); padding: var(--s3); }

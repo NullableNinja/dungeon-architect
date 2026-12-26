@@ -6303,3 +6303,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` (the preview hub). New `ui/bestiary/previewEntry.tsx` (doc 78 §6): id `bestiary`, order 20, "Dossiers, backstories and stats; finish pages for gems". It renders `BestiaryRoom` with Back = `onClose`, lazily, so the room and its copy stay in their own chunk (Bestiary-*.js, 162 kB; none of the copy is in index-*.js). Until `withBestiary` is registered in the save repair, opening the entry backfills the slice once from the save.
 - Evidence: tsc 0; `tests/bestiary`, system lint and preview tests 77 passed; `vite build` OK.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-012.md).
+
+<!-- change: 20261226-claude-v1-e4-013 -->
+### 20261226-claude-v1-e4-013 — Preview entry: no second Back bar, padded room; checked live through the hub
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- The hub draws its own back bar, so the entry renders the room without the `BestiaryRoom` header, padded (`.b-page`).
+- Checked live at 390×844 on the dev server with `?features=bestiary` and the 8h save: New · hub → Bestiary backfills the slice and shows home (Day One ready, +10 gems); Crew Files → a Goblin Grunt full dossier opens E4b's file. No browser errors. Shots: `worklogs/claude/e4-shots/hub-home.webp`, `hub-file.webp`.
+- Evidence: tsc 0; `tests/bestiary` and system lint 76 passed.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-013.md).
