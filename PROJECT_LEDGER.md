@@ -5969,3 +5969,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-035 -->
 ### 20261226-claude-redesign-orch-035 — Redesign v2 language: the board is the live diorama, unchanged
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §4 rule from Tommy via the lead. [Work log](worklogs/claude/20261226-claude-redesign-orch-035.md).
+
+<!-- change: 20261226-claude-redesign-orch-036 -->
+### 20261226-claude-redesign-orch-036 — Redesign v2 language: the economy magnitude ladder table (draft) and letter notation
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-036.md).

@@ -143,7 +143,7 @@ Treasury hosts its entry and links to `../../shop/index.html`; no other room bui
 | Rule | Format | Examples |
 |---|---|---|
 | N1 Under 10,000 | Full, comma groups | `7,834` · `244` |
-| N2 10K and over | 3 significant figures, then the suffix: K M B T Qa Qi Sx Sp Oc No Dc, then `e` notation | `10.4K` · `702K` · `1.25M` · `3.1B` · `9.99T` · `4.2Qa` · `1.2e36` |
+| N2 10K and over | 3 significant figures, then the suffix: K M B T Qa Qi Sx Sp Oc No Dc, then letters aa, ab, … ac (e36, e39, e42 …) | `10.4K` · `702K` · `1.25M` · `3.1B` · `9.99T` · `4.2Qa` · `1.5aa` |
 | N3 Deltas | Sign always, then number, then unit | `+628K gold` · `−1.2K gold` · `+12 power` |
 | N4 Rates | Number per unit time, `/h` or `/raid` | `8.0K/h` · `224K/h` |
 | N5 Fractions | `n of m` in prose, `n/m` in chips and bars only | `9 of 10 repelled` · chip `3/5` |
@@ -171,26 +171,38 @@ lands and placeholder rungs until then (mark them "draft numbers").
 | L5 | **Prestige is never hidden.** The share/Silent Partner count is in the wallet and on the HQ hub; HQ shows a live "Sell now: +N partners · +X% each" estimate; when selling becomes worth it (economy designer's threshold) the estimate turns to a mustard Claim-style state and becomes the HQ Next card. | `K.prestige(shares, gain, pct, ready)` · `.k-prestige` | "52 partners · +104% income · Sell now: +18 partners" |
 | L6 | **Income visibly grows.** Wherever dungeon income is shown (Branch Offices, Dungeons, HQ), list per-dungeon income side by side with bars on a log scale so each rung is visibly bigger, and the next (locked) dungeon's projected income greyed at the end. | `K.ladder(rows)` · `.k-ladder` | D3 4.2M/h · D4 3.1B/h · D5 (next) ~2.8T/h |
 
-**Economy v2, option B2 (economy designer, doc 70; recommended, pending Tommy).** Use these figures in prototypes, marked
-"draft numbers" until Tommy decides:
-- **Income grows ×1.9 per dungeon past D4** (raids and branches; today ×1.42 / ×1.3). Branch takings/h at equal play:
-  D12 9.0M · D15 62M · D18 440M · D21 3.0B; frontier gold/min: D8 ≈ 23K · D10 ≈ 97K · D14 ≈ 1.4M · D20 ≈ 73M. A new
-  branch always reads higher than the one above it (L6).
-- **Smoke, then the wall:** D9–D25 take 37–56 min each at 87–98% wins; from about D27 a dungeon takes 75–120 min at
-  55–70% wins. The wall is where selling is the answer.
-- **Silent Partners:** offer = ⌊(D−3)^2.2⌋ partners, each **+3%** to all gold, XP and monster stats, for good. Offers:
-  D6 11 (+33%) · D8 34 (+102%) · D10 72 (+216%) · D12 125 (+375%) · D15 236 (+708%) · D20 509 (+1,527%). Chip:
-  "Partners 34 · +102%"; before the first sale "Partners 0 · offer +34"; before D5 "Investors: D5". Live estimate:
-  "Sell now: +34 partners → +102% on all gold, XP and monster stats (×2.02)"; forecasts "At D10: +72 (+216%) · At D15:
-  +236 (+708%)". **Worth it** when a sale at least doubles the bonus: 1 + 0.03·(held + offer) ≥ 2·(1 + 0.03·held);
-  advice "Good time to sell: this sale doubles your partners' bonus" (first at D8, about 9 h in, then about every
-  1.5 h). One-liner: "Each Silent Partner adds +3% to all gold, XP and monster stats, for good. They stay when you sell
-  again." (Doc 70 says "bones" in these lines; the merge map folds bones into gold.)
+**Economy v2: the magnitude ladder (economy designer, doc 70, main option; DRAFT, pending Tommy).** Every lane shows
+these figures, marked "draft numbers". It supersedes the earlier B2 figures and the orchestrator's draft rungs.
 
-**Shared draft rungs (until the economy table lands; every lane uses these so the ladder matches).** Grades: common D1 ·
-uncommon D2 · rare D3 · epic D5 · legendary D7 · mythic D10 · absurd D13 (gear only). Level cap: 15 per dungeon
-(D1 15, D2 30 …). Soft wall: a level that costs more than 1 h of current income. Mark these "draft numbers" in
-ROOM.notes.
+| Dungeon | Raid-1 win takings = branch takings/h (Lv 25) | Crew & gear level cap | Crew grade unlocks | Gear grade unlocks | Rank cap |
+|---|---|---|---|---|---|
+| D1 | 150 | 15 | common | common | 2 |
+| D2 | 15K | 30 | – | – | 2 |
+| D3 | 1.5M | 45 | uncommon | uncommon | 3 |
+| D4 | 1.5B | 60 | – | – | 3 |
+| D5 | 1.5T | 75 | rare | rare | 4 |
+| D6 | 1.5Qa | 90 | – | – | 4 |
+| D7 | 1.5Qi | 100 | epic | epic | 5 |
+| D8 | 1.5Sx | 110 | – | – | 5 |
+| D9 | 1.5Sp | 120 | legendary | legendary | 6 |
+| D10 | 1.5Oc | 130 | – | – | 6 |
+| D11 | 1.5No | 140 | mythic | mythic | 7 |
+| D12 | 1.5Dc | 150 | – | – | 7 |
+| D13 | 1.5aa (e36) | 160 | – | absurd | 8 |
+
+- **Growth per dungeon:** ×100 for D1→D3, ×1,000 for D4–D13, ×100 for D14–D26, ×10 for D27–D52, then ×1.42. Within a
+  dungeon, takings grow +8% per raid. Level cap +10 a dungeon to 200 at D17, then +10 a dungeon; rank cap 1 + ⌈n/2⌉ (min 2).
+- **Lock chip (L1):** "Rare unlocks at Dungeon 5" · "Level cap 45 · rises at Dungeon 4" · "Rank cap 3 · rises at Dungeon 5".
+- **Soft wall (L2):** shown on a level button when next-level cost ÷ current gold per hour (raids + branches) exceeds the
+  estimated time to clear the next dungeon; hidden on uncleared dungeons. "Each level now takes ~X h · Dungeon N+1 pays ×M",
+  M from the table (×100 / ×1,000 …).
+- **Ready (L3):** when N is cleared and the threat read for N+1's raid 1 is Fair or better (win ≥ 60%). "Ready for
+  Dungeon 5: it pays ×1,000." Outranks Overtime/Endless.
+- **No seam (L4):** cost per level keeps one rate (×1.10 a level) straight into the next magnitude; no label anywhere.
+- **Silent Partners (L5):** offer ⌊(D−3)^2.2⌋, **+3%** each to all gold, XP and monster stats; worth it when a sale at
+  least doubles the bonus, 1 + 0.03·(held + offer) ≥ 2·(1 + 0.03·held) (first at D8, about 9 h in). Chip "Partners 34 ·
+  +102%"; live "Sell now: +34 partners → +102%"; one-liner "Each Silent Partner adds +3% to all gold, XP and monster
+  stats, for good. They stay when you sell again." Before the first sale "Partners 0 · offer +34"; before D5 "Investors: D5".
 
 ## 4. Layout grammar
 
@@ -427,6 +439,7 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §3b: the economy designer's magnitude ladder table replaces B2 and the draft rungs; N2 letter notation after Dc. | All lanes, endless |
 | 2026-12-26 | §4: the board is the live diorama, unchanged; the redesign changes only what's around it. | Lane 1, intro, events, endless |
 | 2026-12-26 | §3b economy v2 option B2 figures (doc 70, pending Tommy); §6b art edges decided by the lead (characters keep the edge, Town facades and icons edge-free). | All lanes |
 | 2026-12-26 | §6b the v2 look from Tommy's mock-ups (kit.css §25: paper panel, display headings, gold-framed tiles, deep-red primary, outlined secondary, portrait cards, detail panel, dark bar with Defend as a dark tab). Art edge question [Tommy]. | All lanes and workstreams |
