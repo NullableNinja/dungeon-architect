@@ -8414,3 +8414,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Fast-forwards to `claude/v1-e2` af9a38a7, E2's DEMO-2 tune: floor 1 capped by the crew's level, and a 50% floor-1 consolation when nothing is held. E2b accepts it.
 - The beat line and the results now say that a run with no floor held banked a consolation, and suggest a stronger crew.
 - Evidence: `tsc` 0; endless UI and first-run tests 10 passed; full vitest 3304 passed, 189 skipped, 0 failed. [Work log](worklogs/claude/20261226-claude-e2b-009.md).
+<!-- change: 20261226-claude-e3-030 -->
+### 20261226-claude-e3-030 — E3: the Town launcher steps aside once S7's Events place is in
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- S7 added the Events place to the Town (claude/v1-town c8f1094, `BUILDINGS` id `events`, opening with `openEvents('week', 'Town')`). The stopgap launcher pill now hides whenever `BUILDINGS` has an `events` entry, so whichever order v1-town and v1-e3 merge in, the Town shows one way in.
+- `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx`: 14 passed (the launcher still shows on E3's branch, which has no events place yet). Entry JS 547,856 gzip (unchanged; town/buildings is already eager).
+- Remove the launcher code entirely once c8f1094 is on v1-build.
+- [Work log](worklogs/claude/20261226-claude-e3-030.md).
