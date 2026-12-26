@@ -8862,3 +8862,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-019 — S6: the Handbook's partner pages state economy v2's numbers when it is on
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). Partner numbers read `partnerRules()`; under `ECON_V2.enabled` the buyout and Silent Partners pages use the engine-read draft, not the delivered copy (today's numbers). Q2's v2 repro no longer fails on numbers. Its remaining "delivered copy is used" check is intended to differ under v2 (Q2 to adjust). Evidence: vitest 3378 passed, 0 failed; help-hub 34 passed with v2 off and on. [Work log](worklogs/claude/20261226-claude-s6-019.md).
 
+
+<!-- change: 20261226-claude-v1-i1-016 -->
+### 20261226-claude-v1-i1-016 — I1: Tommy's urgent fixes land (S2 BestFix on Risky, S6 branch and Risky rows in What-next, S4 Max-affordable), K1 clip in the shell, S7 Ready row
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (d8fec715), K1 (bcfe872), S7 (8fe9378), S2 (9be92413), S4 (16e829b2) and S6 (6f8c699). help-hub test conflict resolved by keeping both describes.
+- Gates on c2b815e9: tsc 0; vitest 3,405 passed, 0 failed, 189 skipped; phone e2e 81 passed (1 existing conditional skip); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-016.md).
