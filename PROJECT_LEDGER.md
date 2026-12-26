@@ -9857,3 +9857,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-021 — demo refresh: Q2's ship-gate re-rule in, H1 h1-014, E6 e2e, E4b bestiary e2e, S6, E5, S7
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 80d1d440, e6 @ 7a04f8ed, e4b @ ef9381cd, v1-features, v1-town, e5, s6 and v1-q2 @ 76841eaf (smart-fork ≥ 2.5; board-bites passes on the merged tree); ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3636 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-021.md).
+
+<!-- change: 20261226-claude-v1-q2-032 -->
+### 20261226-claude-v1-q2-032 — Q2: E8's away-floor supervisor tests gated on v2, each with a v2 twin (supervisor levels, Interim, remodel banking, X-04)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling (gate plus twin).
+- The four files pass with v2 off (86) and forced on (80, plus 6 gated). [Work log](worklogs/claude/20261226-claude-v1-q2-032.md).
