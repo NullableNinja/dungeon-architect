@@ -71,7 +71,10 @@ export interface SoftWall {
   moveOn: number | null;
   /** Hours of raid income the next level costs (0 where there is no gold price). */
   hours: number;
-  /** The soft-wall line for the level button: "Each level now takes ~3 h · Dungeon 5 pays ×1,000"; '' unless `moveOn`. */
+  /**
+   * The soft-wall line for the level button, '' when none: past the price wall with the next dungeon open, "Each level
+   * now takes ~1 h · Dungeon 5 pays ×1,000"; or, whenever readyForNext is ready, "Dungeon 5 pays ×1,000 — time to move on".
+   */
   line: string;
 }
 
@@ -205,10 +208,22 @@ export function paysLabel(from: number, to: number): string {
   const r = raidPot(to, 1, false) / Math.max(1, raidPot(from, 1, false));
   return r >= 9.5 ? `×${(Math.round(r / 10 ** Math.floor(Math.log10(r))) * 10 ** Math.floor(Math.log10(r))).toLocaleString('en-US')}` : `×${r.toFixed(2)}`;
 }
-const hoursText = (h: number) => (h < 10 ? `~${Math.max(1, Math.round(h))} h` : h < 1000 ? `~${Math.round(h)} h` : 'days');
+const hoursText = (h: number) => (h < 1 ? `~${Math.max(1, Math.round(h * 60))} min` : h < 1000 ? `~${Math.round(h)} h` : 'days');
 
-/** Where `track` item `id` stands against its soft wall (see `SoftWall.wallLevel`). */
+/**
+ * Where `track` item `id` stands against its soft wall (see `SoftWall.wallLevel`). Lead ruling 2026-12-26: the line
+ * also shows on every item while `readyForNext` is ready ("Dungeon 5 pays ×1,000 — time to move on"), so the nudge
+ * appears at the moment the player is ready even below the price wall.
+ */
 export function softWall(state: CompanyState, track: Track, id: string): SoftWall {
+  const w = softWallCore(state, track, id);
+  if (w.state === 'past' && w.line) return w;
+  const r = readyForNext(state);
+  if (!r.ready || r.next === null) return w;
+  return { ...w, moveOn: r.next, line: `Dungeon ${r.next} pays ${paysLabel(r.next - 1, r.next)} — time to move on` };
+}
+/** The price wall alone (no Ready check): readyForNext counts walls with it, so the two never recurse. */
+function softWallCore(state: CompanyState, track: Track, id: string): SoftWall {
   const c = C(), it = item(state, track, id);
   const nextFirst = nextDungeonPrice(state, track, it);
   const hourly = hourlyFor(state, track, it), budget = hourly * c.wallHours;
@@ -276,7 +291,7 @@ const deepestOnTrack = (s: CompanyState) => s.dungeons.reduce((k, d) => (d.clear
 export function readyForNext(state: CompanyState): ReadyForNext {
   const c = C(), deep = deepestOnTrack(state), next = deep + 1;
   const items = frontierItems(state);
-  const atWall = items.filter(([t, id]) => softWall(state, t, id).state === 'past').length, counted = items.length;
+  const atWall = items.filter(([t, id]) => softWallCore(state, t, id).state === 'past').length, counted = items.length;
   const nd = dungeonN(state, next);
   // The prompt invites a move: once the player has raided the next dungeon it is moot (Q2, in play: a read taken
   // after two D2 wins predicted D2's easy third party, not the dungeon).
