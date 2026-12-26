@@ -6450,3 +6450,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
 - Measured over 6 seeds and 12 h: a Ready read's first raid is won 94% (31/33), against 64% when not Ready.
 - Gates: tsc 0; vitest 2604 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-014.md).
+
+<!-- change: 20261226-claude-v1-q2-016 -->
+### 20261226-claude-v1-q2-016 — Q2: the old-save guard is live (31 golden saves play exactly as today on the real switch); G3 re-ruled: the first raid after Ready wins 95.6% (not-Ready 60.3%)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` 70b52f1.
+- `tests/econv2-guard.test.ts`: each golden save, unflagged, re-encodes and plays its next raid identically with `econV2` on.
+- `tests/econv2-play-guard.test.ts`: G3 on E1b's fixed Ready. G2's in-play metric is built; the guard waits on E1b's wallHours. [Work log](worklogs/claude/20261226-claude-v1-q2-016.md).

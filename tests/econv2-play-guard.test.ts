@@ -1,15 +1,20 @@
-// Economy v2 in play (docs/78 Q2): E1b's Ready prompt read while the realistic player plays, switch on, 8 seeds, 40 h
-// (tools/sim/econV2Play.ts, about 6 min). Its own file so vitest runs it beside tests/econv2-guard.test.ts.
-// G3 as the economy designer ruled it (2026-12-26): the raids after "Ready for Dungeon N" win ≥ 80% pooled, and a
-// read of 60–80% never wins under 70%. First measured on E1b df8d923: 60–80% reads 79.4% (277 raids), ≥ 80% reads
-// 83.4% (320 raids), pooled 81.6%.
-// G2 in play is not guarded: on df8d923 no frontier ever has more than 29% of its items at the wall before it is
-// cleared (the player moves on first). Reported to the lead and E1b; see tests/econv2-guard.test.ts's todo.
+// Economy v2 in play (docs/78 Q2): E1b's Ready prompt and soft wall read while the realistic player plays, switch on,
+// 8 seeds, 40 h (tools/sim/econV2Play.ts, a few minutes). Its own file so vitest runs it beside tests/econv2-guard.test.ts.
+//
+// G3, re-ruled with E1b's Ready fix (70b52f1: Ready shows between a clear and the first raid of the next dungeon; the
+// read crews a copy for it). The 10-raid window cannot tell Ready from not-Ready (the realistic player grows into the
+// dungeon either way), so the guard is on the first raid: after Ready it is won ≥ 85%, and ≥ 15 points more often
+// than after a not-Ready read. First measured on 70b52f1, 2 seeds × 12 h: Ready 12/12, not-Ready 6/12.
+// (The earlier rule, the raids after Ready pooled ≥ 80%, read 81.5% on df8d923, before the fix.)
+//
+// G2, the lead's ruling (2026-12-26): the wall must be visible. The soft-wall line shows at least once at each frontier
+// D2–D13 before its clear. E1b is shortening wallHours to ~20 min of income; until then it is a todo (on df8d923 no
+// frontier had more than 29% of its items at the wall before its clear).
 // @ts-ignore -- Node built-in; the browser project has no Node type dependency.
 import { env } from 'node:process';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
-import { playStudy, readyBuckets, type PlayStudy } from '../tools/sim/econV2Play';
+import { playStudy, readyPools, wallMisses, type PlayStudy } from '../tools/sim/econV2Play';
 
 const SEEDS = ['pace-a', 'pace-b', 'pace-c', 'pace-d', 'pace-e', 'pace-f', 'pace-g', 'pace-h'];
 
@@ -19,14 +24,18 @@ describe.skipIf(!env.LONG_GUARDS)('economy v2 in play (LONG_GUARDS, switch on, 8
     ECON_V2.enabled = true;
     try { runs = SEEDS.map(s => playStudy(s, 40)); } finally { resetEconV2Override(); }
   }, 3_600_000);
-  it('G3 Ready prompt fair: the raids after Ready win ≥ 80% pooled; a 60–80% read never wins under 70%', () => {
-    const b = readyBuckets(runs), j = JSON.stringify(b);
-    const raids = b.reduce((a, x) => a + x.raids, 0), wins = b.reduce((a, x) => a + (x.raids * x.winPct) / 100, 0);
-    expect(raids, j).toBeGreaterThanOrEqual(300); // enough raids to read: ~600 on df8d923
-    expect((100 * wins) / raids, j).toBeGreaterThanOrEqual(80);
-    expect(b[0]!.winPct, j).toBeGreaterThanOrEqual(70);
+  it('G3 Ready prompt fair: the first raid after Ready is won ≥ 85%, and ≥ 15 points more than after not-Ready', () => {
+    const p = readyPools(runs), j = JSON.stringify(p);
+    expect(p.ready.reads, j).toBeGreaterThanOrEqual(40);
+    expect(p.notReady.reads, j).toBeGreaterThanOrEqual(20);
+    expect(p.ready.firstPct, j).toBeGreaterThanOrEqual(85);
+    expect(p.ready.firstPct - p.notReady.firstPct, j).toBeGreaterThanOrEqual(15);
   });
-  it('G3 the prompt fires: Ready shows for at least 8 dungeons a seed in 40 h', () => {
-    for (const r of runs) expect(r.ready.length, `${r.seed}: ${r.ready.map(x => x.n).join(',')}`).toBeGreaterThanOrEqual(8);
+  it('G3 the prompt is read at every clear: a read for each dungeon entered after D1, on every seed', () => {
+    for (const r of runs) {
+      const entered = r.walls.filter(w => w.n >= 2).map(w => w.n), read = new Set(r.ready.map(x => x.n));
+      expect(entered.filter(n => !read.has(n)), `${r.seed}: no Ready read for`).toEqual([]);
+    }
   });
+  it.todo('G2 the soft wall is visible: its line shows at each frontier D2–D13 before the clear, every seed (waits on E1b\'s ~20 min wallHours)');
 });

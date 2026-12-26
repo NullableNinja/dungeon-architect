@@ -9,7 +9,7 @@ import { writeFileSync } from 'node:fs';
 // @ts-ignore -- The root browser project deliberately has no Node type dependency.
 import { env } from 'node:process';
 import { ECON_V2, resetEconV2Override } from '../../src/v04/engine/econV2';
-import { playStudy, readyBuckets, type PlayStudy } from './econV2Play';
+import { playStudy, readyPools, wallMisses, type PlayStudy } from './econV2Play';
 
 describe.skipIf(!env.Q2_PLAY)('Q2 economy v2 in play', () => {
   it('measures', () => {
@@ -20,8 +20,9 @@ describe.skipIf(!env.Q2_PLAY)('Q2 economy v2 in play', () => {
     if (env.Q2_OUT) writeFileSync(env.Q2_OUT, text);
     for (const r of out) {
       console.log(r.seed, 'walls', r.walls.map(w => `D${w.n}:${w.wallH === null ? '–' : Math.round((w.wallH - w.enterH) * 60)}/${w.clearH === null ? '–' : Math.round((w.clearH - w.enterH) * 60)}m@${w.maxShare}`).join(' '));
-      console.log(r.seed, 'ready', r.ready.map(x => `D${x.n}@${x.read.toFixed(2)}:${x.after.filter(Boolean).length}/${x.after.length}`).join(' '));
+      console.log(r.seed, 'ready', r.ready.map(x => `D${x.n}${x.ready ? '!' : ''}@${x.read.toFixed(2)}:${x.after.filter(Boolean).length}/${x.after.length}`).join(' '));
     }
-    console.log('ready buckets', JSON.stringify(readyBuckets(out)));
+    console.log('ready pools', JSON.stringify(readyPools(out)));
+    console.log('wall misses', JSON.stringify(wallMisses(out)));
   }, 7_200_000);
 });

@@ -5,20 +5,24 @@
  *   G2 (soft wall on time): for each frontier dungeon, when (active minutes after it became the frontier) its items
  *      first stand at the wall (softWall 'past': the next level costs more than ~1 h of raid income), and whether that
  *      happens before the dungeon is cleared.
- *   G3 (Ready fair): the first time readyForNext says "Ready for Dungeon N", the read it showed, and the result of the
- *      next 10 raids the player plays in N.
+ *   G3 (Ready fair): readyForNext shows between a clear and the first raid of the next dungeon (E1b 70b52f1: locked
+ *      once that dungeon has a raid; the read crews a copy for it). The first non-null read per dungeon is kept with
+ *      whether it said Ready, and the result of the first raid and the first 10 raids the player then plays there.
  *
- * readyForNext runs 16 scratch raids, so it is read every `readyEvery`th raid at the frontier, not every raid. The
- * switch must be on (the caller sets ECON_V2.enabled). Nothing here writes game state.
+ * readyForNext's scratch read (16 raids) runs only while it is unlocked, i.e. right after a clear, so reading it after
+ * every raid is cheap. The switch must be on (the caller sets ECON_V2.enabled). Nothing here writes game state.
  */
 import { drive, POLICIES, type DriverOptions } from './marcus';
 import { readyForNext, softWall, type Track } from '../../src/v04/engine/progression';
 import type { CompanyState } from '../../src/v04/engine/company';
 import { CORES } from '../../src/v04/engine/types';
 
-/** wallH: when half its items first stood past the wall; maxShare: the most of its items ever past it while frontier. */
-export interface WallRow { n: number; enterH: number; clearH: number | null; wallH: number | null; wallShare: number; maxShare: number }
-export interface ReadyRow { n: number; firstH: number; read: number; after: boolean[] }
+/**
+ * wallH: when half its items first stood past the wall; maxShare: the most of its items ever past it while frontier;
+ * lineH: when the soft-wall line ("Each level now takes …") first showed for one of its items (lead's G2, 2026-12-26).
+ */
+export interface WallRow { n: number; enterH: number; clearH: number | null; wallH: number | null; wallShare: number; maxShare: number; lineH: number | null }
+export interface ReadyRow { n: number; firstH: number; read: number; ready: boolean; after: boolean[] }
 export interface PlayStudy { seed: string; hours: number; walls: WallRow[]; ready: ReadyRow[]; frontierRaids: number }
 
 const frontierOf = (c: CompanyState) => (c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!).n;
@@ -30,9 +34,9 @@ function items(c: CompanyState, n: number): [Track, string][] {
   return out;
 }
 
-export function playStudy(seed: string, hours: number, player: Omit<DriverOptions, 'activeHours'> = POLICIES.real!.o, readyEvery = 4): PlayStudy {
+export function playStudy(seed: string, hours: number, player: Omit<DriverOptions, 'activeHours'> = POLICIES.real!.o): PlayStudy {
   const walls = new Map<number, WallRow>(), ready = new Map<number, ReadyRow>();
-  let frontierRaids = 0, sinceRead = 0;
+  let frontierRaids = 0;
   drive(seed, {
     ...player, activeHours: hours,
     onRaid: (c, n, won, h) => {
@@ -40,35 +44,40 @@ export function playStudy(seed: string, hours: number, player: Omit<DriverOption
       const f = frontierOf(c);
       for (const [k, w] of walls) if (w.clearH === null && c.dungeons.find(d => d.n === k)?.cleared) w.clearH = h;
       let w = walls.get(f);
-      if (!w) { w = { n: f, enterH: h, clearH: null, wallH: null, wallShare: 0, maxShare: 0 }; walls.set(f, w); }
+      if (!w) { w = { n: f, enterH: h, clearH: null, wallH: null, wallShare: 0, maxShare: 0, lineH: null }; walls.set(f, w); }
       {
-        const its = items(c, f), past = its.filter(([t, id]) => softWall(c, t, id).state === 'past').length;
+        const its = items(c, f), walls = its.map(([t, id]) => softWall(c, t, id)), past = walls.filter(x => x.state === 'past').length;
+        if (w.lineH === null && walls.some(x => x.line !== '')) w.lineH = h;
         const share = Math.round((its.length ? past / its.length : 0) * 100) / 100;
         w.maxShare = Math.max(w.maxShare, share);
         if (w.wallH === null && share >= 0.5) { w.wallH = h; w.wallShare = share; }
       }
-      // G3: the raids played after the first Ready for that dungeon
-      for (const r of ready.values()) if (r.n === n && r.after.length < 10 && h > r.firstH) r.after.push(won);
-      if (n === f) {
-        frontierRaids += 1;
-        if (!ready.has(f) && ++sinceRead >= readyEvery) {
-          sinceRead = 0;
-          const rd = readyForNext(c);
-          if (rd.ready && rd.next !== null && !ready.has(rd.next)) ready.set(rd.next, { n: rd.next, firstH: h, read: rd.read ?? NaN, after: [] });
-        }
-      }
+      // G3: the raids played in a dungeon after its first read, then a fresh read on this state
+      const open = ready.get(n);
+      if (open && open.after.length < 10 && h > open.firstH) open.after.push(won);
+      if (n === f) frontierRaids += 1;
+      const rd = readyForNext(c);
+      if (rd.next !== null && !ready.has(rd.next)) ready.set(rd.next, { n: rd.next, firstH: h, read: rd.read ?? NaN, ready: rd.ready, after: [] });
     },
   });
   return { seed, hours, walls: [...walls.values()].sort((a, b) => a.n - b.n), ready: [...ready.values()].sort((a, b) => a.n - b.n), frontierRaids };
 }
 
-/** G3 pooled: the raids after each first Ready, by the read it showed. */
-export function readyBuckets(runs: PlayStudy[], edges = [0.6, 0.8, 1.01]): { from: number; to: number; firings: number; raids: number; winPct: number }[] {
-  const out = [];
-  for (let i = 0; i + 1 < edges.length; i++) {
-    const rs = runs.flatMap(r => r.ready).filter(x => x.read >= edges[i]! && x.read < edges[i + 1]!);
-    const raids = rs.reduce((a, x) => a + x.after.length, 0), wins = rs.reduce((a, x) => a + x.after.filter(Boolean).length, 0);
-    out.push({ from: edges[i]!, to: Math.min(1, edges[i + 1]!), firings: rs.length, raids, winPct: raids ? Math.round((1000 * wins) / raids) / 10 : NaN });
-  }
-  return out;
+export interface ReadyPool { reads: number; firstWon: number; firstPct: number; raids10: number; pct10: number }
+/** G3 pooled: the first raid and the first 10 raids after each dungeon's first read, split by whether it said Ready. */
+export function readyPools(runs: PlayStudy[]): { ready: ReadyPool; notReady: ReadyPool } {
+  const pool = (want: boolean): ReadyPool => {
+    const rs = runs.flatMap(r => r.ready).filter(x => x.ready === want && x.after.length > 0);
+    const firstWon = rs.filter(x => x.after[0]).length, raids10 = rs.reduce((a, x) => a + x.after.length, 0), w10 = rs.reduce((a, x) => a + x.after.filter(Boolean).length, 0);
+    return { reads: rs.length, firstWon, firstPct: rs.length ? Math.round((1000 * firstWon) / rs.length) / 10 : NaN, raids10, pct10: raids10 ? Math.round((1000 * w10) / raids10) / 10 : NaN };
+  };
+  return { ready: pool(true), notReady: pool(false) };
+}
+
+/** G2 (lead): per seed, the dungeons D2–D13 cleared in the run whose soft-wall line never showed before their clear. */
+export function wallMisses(runs: PlayStudy[], from = 2, to = 13): { seed: string; missed: number[]; cleared: number }[] {
+  return runs.map(r => {
+    const rows = r.walls.filter(w => w.n >= from && w.n <= to && w.clearH !== null);
+    return { seed: r.seed, cleared: rows.length, missed: rows.filter(w => w.lineH === null || w.lineH > w.clearH!).map(w => w.n) };
+  });
 }

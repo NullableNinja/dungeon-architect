@@ -18,6 +18,7 @@ import type { Measure } from '../tools/sim/proposals/economy-v2/econv2';
 import { TARGETS, guardReport, type GuardReport } from '../tools/sim/econV2Guards';
 import type { CompanyState } from '../src/v04/engine/company';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
+import { setFeature } from '../src/v04/engine/features';
 import { FINITE_MAX } from '../src/v04/engine/finite';
 import { raidPot } from '../src/v04/engine/data05';
 import { TRACKS, type Track, curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, softWall } from '../src/v04/engine/progression';
@@ -180,10 +181,26 @@ describe('golden saves under economy v2 (switch on)', () => {
     }
     return c;
   }
-  // Old saves met v2's heroes with old-magnitude crews (tools/sim/q2OldSaves.sim.ts, df8d923, off → on: 0.5h D2 92 → 8%,
-  // 20h D13 83 → 38%). Lead ruling 2026-12-26: v2 is for new companies only (a per-save `econ: 2` flag) and for
-  // companies that complete an Investor Buyout. Live when E1b lands the flag.
-  it.todo('old saves keep today\'s game: with the switch on, every golden save without the econ: 2 flag plays exactly as with it off');
+  // Old saves met v2's heroes with old-magnitude crews (tools/sim/q2OldSaves.sim.ts with the override forced, df8d923,
+  // off → on: 0.5h D2 92 → 8%, 20h D13 83 → 38%). Lead ruling 2026-12-26: v2 is for new companies only (a per-save
+  // `econ: 2` flag, E1b 3885dbb/37de071) and for companies after an Investor Buyout. So, on the REAL switch (no
+  // override), no golden save is on v2, and each plays exactly as with the switch off.
+  it.each(FIXTURES)('%s keeps today\'s game: with the real switch on, an unflagged save plays its next raid exactly as with it off', f => {
+    const text = readFileSync(`${SAVES}/${f}`, 'utf8');
+    const play = () => {
+      const c = decodeSave(text);
+      expect(ECON_V2.enabled, `${f}: an unflagged save is on economy v2`).toBe(false);
+      const target = c.dungeons.find(d => !d.cleared) ?? c.dungeons.at(-1)!;
+      const done = c.raid ? finish(c) : playRaid(arrange(c, target.n), target.n).company;
+      return { done, encoded: encodeSave(c) };
+    };
+    resetEconV2Override();
+    let on: ReturnType<typeof play>, off: ReturnType<typeof play>;
+    try { setFeature('econV2', true); on = play(); } finally { setFeature('econV2', null); }
+    off = play();
+    expect(on.encoded, `${f}: re-encodes differently with the switch on`).toBe(off.encoded);
+    expect(on.done, `${f}: the next raid plays differently with the switch on`).toStrictEqual(off.done);
+  });
   it.each(FIXTURES)('%s decodes as with the switch off, round-trips, and finishes a raid with finite currencies', f => {
     const text = readFileSync(`${SAVES}/${f}`, 'utf8');
     ECON_V2.enabled = false; const off = decodeSave(text); ECON_V2.enabled = true;
