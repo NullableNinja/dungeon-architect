@@ -76,6 +76,13 @@ describe('the reference numbers (doc 72 §3, §5.2, §7.1)', () => {
   });
 });
 
+describe('stickerText (the eager board labels)', () => {
+  it('matches the full event copy', async () => {
+    const { STICKER_TEXT } = await import('../src/v04/engine/liveEvents/stickerText');
+    for (const [h, t] of Object.entries(LE.EVENT_TEXT)) expect(STICKER_TEXT[h as LE.HeadlineId]).toEqual({ sticker: t.sticker, jackpot: t.jackpot });
+  });
+});
+
 describe('the calendar (doc 72 §8.3, §9)', () => {
   it('weekPlan matches the reference for 120 weeks', () => {
     for (let w = 0; w < 120; w++) expect(LE.weekPlan(w)).toEqual(REF.weekPlan(w));

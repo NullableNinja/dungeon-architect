@@ -8333,3 +8333,32 @@ Each commit must include at least one new change marker. Include date/time with 
   - claude/v1-h1, normal build: 155 passed, 0 failed.
 - The remaining failures are real layout bugs, routed: E3's raid event strip squeezes the board (5 tests), and S4's Gear detail panel leaves an 18 px tile sliver (1 test). [Work log](worklogs/claude/20261226-claude-h1-007.md).
 
+<!-- change: 20261226-claude-e3-027 -->
+### 20261226-claude-e3-027 — E3: lazy-load live events (bundle budget): runtime, strip, hub, memo entry, preview screen
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- The lead's bundle task: on claude/v1-demo 1498cd60 the entry JS was 615,949 gzip against Q3's 575,000, and live events was the largest eager part. The events code now loads lazily.
+- Eager (small):
+- Lazy chunks: `RaidStrip.tsx` (the strip), `HostImpl.tsx` (hub and launcher), `EventsHub.tsx` and `Shredder.tsx`, `TodaysJobImpl.tsx`, and the tick/track/actions engine. `loadPlugins.ts` (the E3b/E3c UI registrations) now loads only with the hub.
+- The V04App import line changes in the next, separate lead-seam commit.
+- Entry measured with the same in-memory Vite build as Q3's perf-budget test (gzip level 9): before (HEAD 67981a95) entry JS 555,590; after 548,562, so −7,028 bytes on E3's branch alone.
+- E3's own eager code went from 75.7K to 36.5K raw. The lazy chunks are EventsHub 4,658, tick 2,909, RaidStrip 1,396, actions 593, HostImpl 486 and runtime 72 (gzip).
+- [Work log](worklogs/claude/20261226-claude-e3-027.md).
+
+<!-- change: 20261226-claude-e3-028 -->
+### 20261226-claude-e3-028 — LEAD SEAM: V04App takes the live-events tick from the eager stub
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for lead review.
+- Lead-owned file, separate commit: `import { clockOf, liveEventsTick } from './liveEvents/eager'` replaces the import from `../engine/liveEvents`, the index that pulled the whole events engine into the entry. Same names and signatures; the stub loads the real tick lazily while the switch is on.
+- `npx tsc --noEmit` 0; full vitest green (see 20261226-claude-e3-027); entry JS 555,590 → 548,562 gzip with both commits.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-028.md).
+
+<!-- change: 20261226-claude-e3-029 -->
+### 20261226-claude-e3-029 — E3: trim the eager sticker decor (bin icon and sticker names split out); bundle numbers with E3b/E3c
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- The eager sticker decor no longer pulls in every icon or the full event copy:
+- Same in-memory build as Q3's perf-budget test (gzip 9), E3 branch alone: entry JS 555,590 (67981a95) → 548,562 (0d006735) → 547,842 here, −7,748 in all.
+- Trial with E3b (claude/v1-e3b) and E3c (claude/v1-e3c) merged, E3's side kept in E3 files:
+- What remains eager of the events code (about 23K raw in the trial):
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 203 files passed, 34 skipped; 2679 passed, 0 failed, 189 skipped.
+- To reach 25K: E3c's lazy preview entry (≈8.7K), plus optionally a lazy sticker decor (≈4–5K; stickers would appear a moment after the app loads, while the switch is on). That is the lead's call, against the brief's "keep the sticker decor eager".
+- [Work log](worklogs/claude/20261226-claude-e3-029.md).
