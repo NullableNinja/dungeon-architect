@@ -16,7 +16,7 @@ import { divisionPostOf } from '../divisions';
 import { BOSS_GATES } from '../types';
 import { FIRST_BOARD, boardDef, catalogueLayout, isBoardId, isLayoutId, layoutDef } from './catalogue';
 import type { EndlessState } from './state';
-import { standardBoard } from './build';
+import { standardBoard } from './standard';
 import { heldUids } from './hold';
 import { repairEndlessFarm } from './runState';
 
