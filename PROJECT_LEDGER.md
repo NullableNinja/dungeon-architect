@@ -6131,3 +6131,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-econ-curve-002 — correction: D2→D3 is ×100, so the curve matches Tommy's bands exactly
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
 - The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
+
+<!-- change: 20261226-claude-features-001 -->
+### 20261226-claude-features-001 — the canonical `engine/features.ts` with every v1.0 switch, all off
+- Date: 2026-12-26 UTC. Actor: Claude (lead). E3 and E4 had each drafted their own `features.ts` with different APIs, so merges would have conflicted.
+- The lead's file:
+  - covers every feature: endless, liveEvents, bestiary, store, intro, caps, currencyMerge;
+  - supports both APIs (`featureOn`/`setFeature` and a mutable `FEATURES`);
+  - adds a `?features=` URL preview for playtests.
+- Streams take this version on conflict and never edit the file. Test: `tests/v1-features.test.ts`. [Work log](worklogs/claude/20261226-claude-features-001.md).
