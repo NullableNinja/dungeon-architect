@@ -6045,3 +6045,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-040 -->
 ### 20261226-claude-redesign-orch-040 — Redesign v2 phase 3: merge Lane 4 skin round
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane4` @ 083cd8d (folder `docs/proposals/redesign-v2/lane4`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-040.md).
+
+<!-- change: 20261226-claude-redesign-l5-011 -->
+### 20261226-claude-redesign-l5-011 — Redesign v2 Lane 5: re-skin to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- On kit §25 (LANGUAGE §6b): Memo goals gold-framed, Settings tools outlined, Handbook questions as cream rows. review.cjs: 10 rooms, 0 fails, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-011.md).
+
+<!-- change: 20261226-claude-redesign-orch-041 -->
+### 20261226-claude-redesign-orch-041 — Redesign v2 phase 3: merge Lane 5 skin round
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ af89560 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-041.md).
