@@ -9,6 +9,7 @@
  *    Clock out · bank it all, with the stop cue.
  * Art is stand-ins from artSlots.ts (the raider, tickets and crates are queue item 20).
  */
+import { armTapShield } from '../shell/tapShield'; // REX29-02
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
@@ -134,7 +135,7 @@ export function TakeoverView({ company, act, onClose }: { company: CompanyState;
   const pct = takeoverPct(t);
   const roll = () => { if (busy || t.done) return; setBusy(true); act(takeoverRoll, 'hit'); window.setTimeout(() => setBusy(false), reduced ? 60 : 450); };
   const finish = () => { act(c => { let x = c; for (let g = 0; g < PROJECTS.takeover.maxTurns + 2 && x.projects?.takeover && !x.projects.takeover.done; g++) x = takeoverRoll(x); return x; }, 'card'); };
-  const file = () => { act(fileTakeover, 'win'); onClose(); };
+  const file = () => { act(fileTakeover, 'win'); onClose(); armTapShield(); }; // REX29-02: the rest of the tap train can't hit what is under
   return <Overlay label="Hostile Takeover" onClose={onClose}>
     <header className="pa-top"><button type="button" className="v4-secondary pa-icon" aria-label="Back to the Dungeons (the Takeover waits)" onClick={onClose}>‹</button>
       <h2><small>Special Project · {dname(company, t.n)}</small>Hostile Takeover</h2></header>
@@ -177,7 +178,7 @@ export function OvertimeView({ company, act, onClose }: { company: CompanyState;
   const floors = Array.from({ length: 7 }, (_, i) => o.floor + 3 - i).filter(f => f >= 1);
   const clock = () => { if (busy) return; setBusy(true); act(clockIn, 'card'); window.setTimeout(() => setBusy(false), 300); };
   const out = () => { act(clockOut, 'coin'); };
-  const done = () => { act(fileOvertime, 'tap'); onClose(); };
+  const done = () => { act(fileOvertime, 'tap'); onClose(); armTapShield(); }; // REX29-02
   const reached = o.floor - 1;
   return <Overlay label="Overtime" onClose={onClose}>
     <header className="pa-top"><button type="button" className="v4-secondary pa-icon" aria-label="Back to the Dungeons (the shift waits)" onClick={onClose}>‹</button>

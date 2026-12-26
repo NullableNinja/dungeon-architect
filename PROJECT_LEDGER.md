@@ -5361,3 +5361,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged.
 - Fix: two token-only rules in `system/system.css`: no browser fieldset frame, the Motion segment's legend type.
 - Tests: new e2e `a11y` C8-08 failed first (2 px frame) on both sizes; a11y e2e 14/14 after; system lint passes. [Work log](worklogs/claude/20261226-claude-final-qa-011.md).
+
+<!-- change: 20261226-claude-final-qa-012 -->
+### 20261226-claude-final-qa-012 — REX29-02 follow-up: the tap shield arms on commit buttons only, not on every pop-up close
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead). Branch `claude/v1-final-qa`. Version unchanged.
+- Cause: `-008`'s generic arm in `overlays.release` swallowed the raid's "Open the doors" after the away sheet closed at the same spot (6 small-phone e2e failures on 9b13fea).
+- Fix: the queue no longer arms; the Takeover's File the report and the Overtime File arm it (with the loss fix, `-009`); a tap in a dialog that opened after arming passes.
+- Tests: `tests/v029-tap-shield.test.tsx` rewritten (each case failed first); e2e qa-v011, raid-room, tabs, pkga, results 90/90. [Work log](worklogs/claude/20261226-claude-final-qa-012.md).

@@ -13,7 +13,6 @@
 // - Back follows the queue: only a surface that is showing registers with the back stack (nav.ts), so the phone's Back
 //   and Escape close what is on top, and a waiting surface cannot be closed before it was seen.
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
-import { armTapShield } from './tapShield';
 
 export type OverlayKind = 'toast' | 'sheet' | 'popup' | 'takeover';
 export type OverlayOrigin = 'player' | 'game';
@@ -62,8 +61,6 @@ export const overlays = {
   /** Give the turn back (closed, or no longer wanted while waiting). */
   release(id: string): void {
     if (!overlays.isShown(id) && !state.waiting.some(w => w.id === id)) return;
-    // REX29-02: a pop-up or takeover that closes on a tap swallows the rest of that tap train (shell/tapShield.ts).
-    if (state.modal.some(m => m.id === id && m.tier >= TIER.popup)) armTapShield();
     set(settle({ modal: state.modal.filter(m => m.id !== id), toast: state.toast?.id === id ? null : state.toast, waiting: state.waiting.filter(w => w.id !== id) }));
   },
   isShown: (id: string): boolean => state.modal.some(m => m.id === id) || state.toast?.id === id,
