@@ -8261,3 +8261,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Already fixed in k1-007 on v1-ui: the Tavern shows gold and souls. v1-build and v1-features still carry the old gems line until they take v1-ui.
 - **New test:** the Tavern shows souls with the Store on (contracts cost souls, per `contractTerms`) and off. The comment explains why the pill is not read from `contractTerms`, which returns gems with the Store off.
 - **Gates:** tsc 0; tests 41/41. [Work log](worklogs/claude/20261226-claude-v1-k1-015.md).
+
+<!-- change: 20261226-claude-v1-k1-016 -->
+### 20261226-claude-v1-k1-016 — K1: the app root clips sideways (Q1-018), moved into the shell from S2's raid sheet
+- Date: 2026-12-26 UTC. Actor: Claude (K1), at I1's request.
+- `main.v4-app { overflow: clip }` in `shell/v2-shell.css`, so script and `scrollIntoView` can no longer slide the shell sideways. Measured: `main.scrollLeft` after a scripted scroll goes from 240 to 0.
+- theme09's ember band stays one tile wider on purpose (compositor animation, V1-04); clip removes the scroll container.
+- **Gates:** lint 34/34; build 0; phone e2e 78 passed with S2's scroll spec included. The two failures are the known contrast cases on this branch alone. [Work log](worklogs/claude/20261226-claude-v1-k1-016.md).
