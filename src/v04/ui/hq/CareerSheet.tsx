@@ -18,7 +18,8 @@ import { RankBadge, UiIcon } from '../art';
 import { coreText } from '../describe';
 import { coreStep } from '../empire/Career';
 import { useBulkMode } from '../empire/BulkControl';
-import { Chip, ChipRow, KitButton, LockChip, Num } from '../kit';
+import { Chip, ChipRow, KitButton, LockChip, Num, SoftWallLine } from '../kit';
+import { softWall } from '../../engine/progression'; // E1b: the price wall under a level button
 import { rankCapInfo } from './caps';
 import { etaText } from './eta';
 import './hq.css';
@@ -75,6 +76,7 @@ export function CareerSheet({ company: c, act }: { company: CompanyState; act: A
         <KitButton className="hq-attr-buy" data-intro={core === 'might' ? 'hq-might' : undefined} reason={why} sub={capped ? 'rank cap' : 'gold'}
           onClick={() => act(x => runPlan(x, coreStep(core), plan.count), 'coin')}>
           {label}{!capped && plan.cost > 0 && <Num value={plan.cost} />}</KitButton>
+        {!capped && <SoftWallLine line={softWall(c, 'rank', core).line} />}
       </li>;
     })}</ul>
 

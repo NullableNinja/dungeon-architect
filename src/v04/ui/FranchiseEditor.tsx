@@ -379,25 +379,34 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
   const moreSheet = useMemo(() => (
     <section className="dl-more" role="dialog" aria-modal="true" aria-label="Plans and codes" hidden={!moreShown} data-remodel-more-sheet>
       <header className="dl-more-head"><h2 className="v8-h">Plans and codes</h2><button ref={doneRef} type="button" className="v4-secondary" onClick={() => setMore(false)}>Done</button></header>
+      {/* Q1 item 6 (S5): what this sheet is, in one line */}
+      <p className="v8-hint" data-plans-intro>Ready-made layouts, a new shape, what your synergies do, and a code to share this plan.</p>
       <section className="v9-designs" aria-label="Designed floor plans">
         <h2 className="v8-h">Designed floor plans <small>free rearrangements of your own tiles</small></h2>
         <div className="v9-design-row">
           {designs.map(plan => {
             const after = plan.ops.length ? planSynergies(draft, n, plan.ops) : null;
             const none = plan.id === 'standard' ? isStandard(d) : !plan.ops.length;
-            return <button type="button" key={plan.id} className="v9-design" data-design={plan.id} disabled={locked || none} onClick={() => { setSelected(null); setCarry(null); push(...plan.ops); setMore(false); }}>
+            const current = none && plan.id === 'standard';
+            return <button type="button" key={plan.id} className={`v9-design${current ? ' v9-design-current' : ''}`} data-design={plan.id} disabled={locked || none} aria-current={current ? 'true' : undefined} onClick={() => { setSelected(null); setCarry(null); push(...plan.ops); setMore(false); }}>
               <b>{plan.name}</b>
               <small>{plan.line}</small>
-              <i>{none ? (plan.id === 'standard' ? 'In use' : 'Already in place') : plan.id === 'standard' ? 'Restore' : `${after ?? synergies.length} synergies (now ${synergies.length})`}</i>
+              <i>{none ? (plan.id === 'standard' ? '✓ In use: your plan now' : 'Already in place') : plan.id === 'standard' ? 'Restore' : `${after ?? synergies.length} synergies (now ${synergies.length})`}</i>
             </button>;
           })}
         </div>
       </section>
       {!endless && <RenovatePanel company={company} act={act} n={n} locked={locked} drafting={ops.length > 0} />}{/* v0.12 (docs/53 §7.1 decision 2) */}
-      <p className="v8-hint"><Term word="Permit">Permits</Term> are this dungeon’s design budget and come back in full when you remove what they bought. Past the allowance, components cost gold.</p>
+      <section aria-label="Permits" data-permits-line>
+        <h2 className="v8-h"><Term word="Permit">Permits</Term></h2>
+        <p className="v4-muted small">This dungeon’s free budget for new pieces. Remove a piece and its permits come back; past the budget, pieces cost gold.</p>
+      </section>
       <section className="v8-synergies" aria-label="Synergies">
         <h2 className="v8-h"><Term word="Synergy">Synergies</Term> <small>{synergies.length} active · supervisor income +{synergyIncomePct(d)}% <i>(per kind of synergy)</i></small></h2>
-        {synergies.length ? <ul>{synergies.map((s, i) => <li key={`${s.id}-${i}`} data-synergy={s.id}><b>{s.name}</b><span>{s.effect}</span><small>{s.tiles.map(t => tileLabel(d, t)).join(' + ')}</small></li>)}</ul>
+        <p className="v4-muted small" data-synergy-intro>Tiles side by side that help each other. Each kind adds supervisor income.</p>
+        {/* Q1 item 6 (S5): one card per kind, ×N, with every pairing listed under it (not the same card four times) */}
+        {synergies.length ? <ul>{synergyGroups(synergies).map(g => <li key={g.id} data-synergy={g.id}><b>{g.name}{g.all.length > 1 ? ` ×${g.all.length}` : ''}</b><span>{g.effect}</span>
+          {g.all.map((s, i) => <small key={i}>{s.tiles.map(t => tileLabel(d, t)).join(' + ')}</small>)}</li>)}</ul>
           : <p className="v4-muted">No synergies yet. Put traps side by side, a minion room right before a vault, or a campfire beside a minion room.</p>}
       </section>
       <p className="v4-muted small" data-fire-code-rule>{FIRE_CODE_TEXT} Chain Reaction fires one neighbour at {SYNERGY_TUNING.chainPct}%.</p>{/* v0.10 R-025 */}
@@ -625,6 +634,12 @@ const summaryLines = (p: RemodelPreview): string[] => [
   `${costLine(p).replace(/^./, ch => ch.toUpperCase())}.`,
   `Synergies ${p.synergiesBefore.length} → ${p.synergiesAfter.length}; supervisor income +${p.incomePctAfter}%.`,
 ];
+/** The live synergies grouped by kind, in first-seen order. */
+function synergyGroups(list: readonly Synergy[]): { id: string; name: string; effect: string; all: Synergy[] }[] {
+  const by = new Map<string, { id: string; name: string; effect: string; all: Synergy[] }>();
+  for (const s of list) { const g = by.get(s.id); if (g) g.all.push(s); else by.set(s.id, { id: s.id, name: s.name, effect: s.effect, all: [s] }); }
+  return [...by.values()];
+}
 /** Synergy count after a designed plan's swaps on the draft (null if the engine refuses them). */
 function planSynergies(c: CompanyState, n: number, ops: readonly RemodelOp[]): number | null {
   try { return synergiesOf(dungeonOf(ops.reduce((x, op) => applyOp(x, n, op), c), n)).length; } catch { return null; }
@@ -681,7 +696,7 @@ export function SelectedPanel({ company, n, slot, tile, locked, onOp, onDone, on
     </div>
     {/* Q1 item 6 (S5): one short line; the board keeps its room on a phone */}
     {tile.kind !== 'corridor' && <small className="v4-muted">{bought ? `Remove: every permit and ${FRANCHISE.goldRefundPct}% of the gold back.` : 'Remove: nothing back; Reset to standard returns it.'}
-      {tile.level > 1 ? ' Levels are kept.' : ''}{(tile.fit ?? 0) > 0 ? ` Fitted out ${tile.fit}/${FRANCHISE.fitCap}.` : ''}{staffed ? ' Staff go to the break room.' : ''}</small>}
+      {tile.level > 1 ? ' Levels are kept.' : ''}{(tile.kind === 'minion_room' || tile.kind === 'trap') && fitOutAllowed(tile) ? ` Fit out: +1 level for ${FRANCHISE.fitPermits} permit.` : ''}{(tile.fit ?? 0) > 0 ? ` Fitted out ${tile.fit}/${FRANCHISE.fitCap}.` : ''}{staffed ? ' Staff go to the break room.' : ''}</small>}
   </section>;
 }
 
@@ -748,7 +763,7 @@ export function RenovatePanel({ company, act, n, locked, drafting }: { company: 
   const block = pick ? renovateBlock(company, n, pick) : null;
   const preview = pick && !block ? renovatePreview(company, n, pick) : null;
   return <section className="v12-renovate" aria-label="Renovate the floor plan" data-renovate>
-    <h2 className="v8-h">Renovate the floor plan <small>pick any shape unlocked so far</small></h2>
+    <h2 className="v8-h">Renovate the floor plan <small>a new shape: rooms and traps keep their levels; bought pieces are sold back</small></h2>
     <p className="v8-hint">Now: <b>{SHAPE_TEXT[current].name}</b>. {shapeFamily(current) === 'run' ? 'The Heart waits at the end of the road.' : 'Bosses come when the alarm rings.'}</p>
     <div className="v12-shape-row" role="group" aria-label="Floor plan shapes">
       {shapes.map(s => <button key={s} type="button" className="v12-shape" data-shape={s} aria-pressed={s === current || s === pick} disabled={locked || drafting || s === current} onClick={() => setPick(s === pick ? null : s)}>

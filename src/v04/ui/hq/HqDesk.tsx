@@ -17,7 +17,7 @@ import { claimedCount } from '../../engine/daily';
 import { MAX_RANK } from '../../engine/data';
 import { OFFLINE, reviewRaids } from '../../engine/data05';
 import { abbreviate } from '../../engine/format';
-import { careerView } from '../../engine/promotion';
+import { careerView, rankGoalLine } from '../../engine/promotion'; // E8: the next rank's goal in time
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from '../../engine/talents';
 import { isUnlocked, nextLocked, type FeatureId } from '../../engine/unlocks';
 import { introAllows } from '../../engine/intro';
@@ -166,6 +166,7 @@ export function BranchCard({ company: c, act, now, tray, onOpen, onCollect }: { 
 export function RankCard({ company: c, onOpen }: { company: CompanyState; onOpen: () => void }) {
   const v = careerView(c), cap = rankCapInfo(c), review = reviewProgress(c);
   const raids = Math.min(v.raids, v.review);
+  const goal = rankGoalLine(c); // "Rank 6: about 40 min of training"; the cap's own why shows instead while capped
   return <button type="button" className="hq-career hq-rank ds-press" data-hq="company" data-rank-card data-intro="hq-career" onClick={onOpen}>
     <span className="ds-ring hq-ring" style={{ ['--v' as string]: review }} aria-hidden="true"><RankBadge rank={c.rank} /></span>
     <span className="hq-career-copy">
@@ -180,6 +181,7 @@ export function RankCard({ company: c, onOpen }: { company: CompanyState; onOpen
         <span className="hq-meter" data-meter="review"><span>Review: raids repelled</span><span>{raids} of {v.review}{raids >= v.review ? ' ✓' : ''}</span>
           <i className="hq-bar is-review" aria-hidden="true"><i style={{ width: `${Math.min(100, (raids / Math.max(1, v.review)) * 100)}%` }} /></i></span>
       </span>}
+      {goal && !cap.capped && <small className="hq-rank-goal" data-rank-goal>{goal}</small>}
       <span className="ds-sr">{trackText(c)}</span>
     </span>
     <span className="hq-go">Career ›</span>
