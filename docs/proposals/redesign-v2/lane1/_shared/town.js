@@ -1,4 +1,4 @@
-/* Redesign v2 · Lane 1 · the Town data shared by the three home directions (town/, town-a/, town-b/). Real numbers; see the comments. */
+/* Redesign v2 · Lane 1 · the Town data shared by the three home directions (town-a/ street, town-b/ tower, town-c/ ledger; town/ redirects to the current pick). Real numbers; see the comments. */
 (function () {
   // Place names per LANGUAGE §2 (one name per place). status = the one line; badge: 'dot' (free now) | n (ready) | 0.
   const P = {

@@ -96,7 +96,8 @@
     s.threat = [{ gate: 'mini', turn: 8, partyHpPct: 100, partyHpAfterPct: 74, staffed: true, crewWins: 2, sims: 4 }, { gate: 'mid', turn: 16, partyHpPct: 74, partyHpAfterPct: 74, staffed: false, crewWins: 0, sims: 4 }, { gate: 'final', turn: 24, partyHpPct: 74, partyHpAfterPct: 0, staffed: true, crewWins: 3, sims: 4 }];
     return s; })();
   // D1 intro beats (draft, from the intro designer's beat list): the fresh board with the staged first-raid alarm at 4/8/12
-  const INTRO = (raidNo, turn) => { const s = JSON.parse(JSON.stringify(FRESH)); s.cur.gates = [4, 8, 12]; s.raid.raidNo = raidNo; s.raid.turn = turn; s.raid.pos = [0, 0, 5, 2][turn] || 0; s.threat = s.threat.map((t, i) => ({ ...t, turn: [4, 8, 12][i] })); s.intro = true; return s; };
+  const INTRO = (raidNo, turn) => { const s = JSON.parse(JSON.stringify(FRESH)); s.cur.gates = [12, 12, 12]; s.raid.raidNo = raidNo; s.raid.turn = turn; s.raid.pos = [0, 0, 5, 2][turn] || 0; s.raid.gatesDone = 2;
+    s.raid.party = { 1: 'The One-Man Committee', 3: 'The Pocket Patrol', 4: 'The Unpaid Investigators’ rematch' }[raidNo]; s.threat = [{ ...s.threat[2], turn: 12 }]; s.intro = true; s.tour = { 1: turn ? 3 : 1, 3: 6, 4: 7 }[raidNo]; return s; };
   const D2 = k => { const s = L1.save(k); s.raid.party = 'The Office Archaeologists'; s.raid.reason = 'Scholars whose funding expires before the next full moon.'; return s; };
   const SAVE = {
     fresh: () => FRESH, roll: () => D2('raid-roll'), fork: () => D2('raid-fork'), pick: () => D2('raid-pick'), build: () => D2('raid-build'),
@@ -118,20 +119,20 @@
     after: ['Mini-boss lost. Garran walked on with 380 HP (63%).', 'Next: the Mid-boss, 8 rolls away · empty post', false],
   };
   // one coach line at a time (K.coach); words are draft until Lane 5 / the intro designer publish them
-  const COACH = { fresh: ['Tap Roll: the party moves, your crew fights.', 'left:96px'], 'intro.b1': ['Tap Roll to move the party (draft)', 'left:96px'], 'intro.b1-speed': ['Speed: faster never changes a result (draft)', 'right:12px'], 'intro.b6': ['Auto rolls for you. Tap to switch it on (draft)', 'left:12px'] };
-  Object.assign(CAPTION, { 'intro.b1': ['Spikes on tiles 3 to 6: traps hit every hero who passes.', 'Raid 1 of 5 · draft', false], 'intro.b1-speed': ['Fight won: the Grunt held the room.', 'Roll 3 of 12 · Mini-boss next roll', false], 'intro.b6': ['Raid 3: Auto is open.', 'Rolls stay yours until you switch it on', false], 'intro.b7': ['The corridor forks.', 'Pick their corridor', false] });
+  const COACH = { fresh: ['Tap Roll: the party moves, your crew fights.', 'left:96px'], 'intro.b1': ['Tap Roll to move the party (draft)', 'left:96px'], 'intro.b1-speed': ['Speed: 2× from now on; faster never changes a result (draft)', 'right:12px'], 'intro.b6': ['Auto rolls for you. Tap to switch it on (draft)', 'left:12px'] };
+  Object.assign(CAPTION, { 'intro.b1': ['Traps hit every hero who passes.', 'Raid 1 of 5 · one boss room in Dungeon 1: the Heart, at roll 12', false], 'intro.b1-speed': ['Fight won: the Grunt held the room.', 'Roll 3 of 12 · the Heart at roll 12', false], 'intro.b6': ['Raid 3: Auto is open.', 'Rolls stay yours until you switch it on', false], 'intro.b7': ['The corridor forks.', 'Pick their corridor', false] });
   const ROLLS = { 'intro.b1': [3, 1, 2, 2], 'intro.b1-speed': [1, 2], 'intro.b6': [3, 1], fresh: [3, 1, 2, 2, 1, 3, 2, 1], roll: [4], alarm: [2], after: [5, 3, 4, 2, 6, 1, 3, 4] };
   const odds = t => L1.odds(t);
   const forecastLine = t => !t.staffed ? 'Empty post: they walk past' : t.gate === 'final' ? (t.crewWins === t.sims ? 'Party falls here' : `If they win: ~${t.partyHpAfterPct}% HP left`) : `Party ~${t.partyHpPct}% → ~${t.partyHpAfterPct}% HP`;
 
   function statusHtml(K, s) {
     const r = s.raid; const hp = r.heroes.reduce((t, h) => t + h.hp, 0); const max = r.heroes.reduce((t, h) => t + h.maxHp, 0);
-    const gates = s.cur.gates; const end = gates[2]; const done = r.gatesDone || 0; const nextI = done; const t0 = (s.threat || [])[0];
+    const gates = s.cur.gates; const end = gates[2]; const done = r.gatesDone || 0; const nextI = Math.min(2, done); const t0 = (s.threat || [])[0];
     const toNext = Math.max(0, gates[nextI] - r.turn);
     const heroes = r.heroes.map(h => `<span class="rd-hero${h.hp <= 0 ? ' is-down' : ''}">${L1.sprite(L1.hero(h), h.name)}<i><b style="width:${Math.round(100 * h.hp / h.maxHp)}%"></b></i></span>`).join('');
     const o = t0 ? odds(t0) : null;
-    return `<div class="rd-status"><button type="button" class="rd-party ds-press" data-open="rd-partyfile" aria-label="Party: ${r.heroes.length} heroes, ${K.fmt(hp)} of ${K.fmt(max)} HP. Open the party file">${heroes}<span class="rd-goal"><b>${K.fmt(hp)} HP</b>Down ${r.heroes.length === 1 ? 'him' : `all ${r.heroes.length}`} before the Final boss</span></button>` +
-      `<button type="button" class="rd-alarm ds-press" data-open="rd-read" aria-label="Alarm: roll ${r.turn} of ${end}. ${L1.gate[GATES[nextI]]} in ${toNext} rolls${o ? ', ' + o.word : ''}. Open the threat read"><span><span class="rd-track"><i style="width:${Math.min(100, 100 * r.turn / end)}%"></i>${gates.map((g, i) => `<span class="${i < done ? 'is-done' : i === nextI ? 'is-next' : ''}" style="left:${100 * g / end}%">${['1', '2', '★'][i]}</span>`).join('')}</span>` +
+    return `<div class="rd-status"><button type="button" class="rd-party ds-press" data-open="rd-partyfile" aria-label="Party: ${r.heroes.length} heroes, ${K.fmt(hp)} of ${K.fmt(max)} HP. Open the party file">${heroes}<span class="rd-goal"><b>${K.fmt(hp)} HP</b>Down ${r.heroes.length === 1 ? 'him' : `all ${r.heroes.length}`} before ${s.intro ? 'the Heart' : 'the Final boss'}</span></button>` +
+      `<button type="button" class="rd-alarm ds-press" data-open="rd-read" aria-label="Alarm: roll ${r.turn} of ${end}. ${L1.gate[GATES[nextI]]} in ${toNext} rolls${o ? ', ' + o.word : ''}. Open the threat read"><span><span class="rd-track"><i style="width:${Math.min(100, 100 * r.turn / end)}%"></i>${gates.map((g, i) => (s.intro && i < 2) ? '' : `<span class="${i < done ? 'is-done' : i === nextI ? 'is-next' : ''}" style="left:${100 * g / end}%">${['1', '2', '★'][i]}</span>`).join('')}</span>` +
       `<span class="rd-alarm-l">Roll ${r.turn} of ${end} · ${L1.gate[GATES[nextI]]} ${toNext <= 1 ? 'next roll' : `in ${toNext} rolls`}</span></span>${o ? `<span class="k-odds" data-odds="${o.id}">${o.word}</span>` : ''}</button></div>`;
   }
 
@@ -145,7 +146,7 @@
       const s = SAVE[state](); window.__rd = s; const r = s.raid; const [cap, sub, tip] = CAPTION[state];
       const t0 = (s.threat || [])[0]; const nextGate = GATES[r.gatesDone || 0];
       const hud = `<header class="ds-hud rd-hud"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-room="${L1.link('dungeons', state === 'fresh' || state === 'after' ? 'fresh-posted' : '3h')}">${K.svg.back}Dungeons</button>` +
-        `<span class="rd-title"><b>${L1.esc(r.party)}</b><small>Raid ${s.intro ? s.raid.raidNo + ' of 5' : state === 'fresh' || state === 'after' ? '1 of 5' : state === 'memo' ? '2 of 8' : '2 of 6'} · D${s.cur.n} ${s.cur.name}</small></span>` +
+        `<span class="rd-title"><b>${L1.esc(r.party)}</b><small>Raid ${s.intro ? s.raid.raidNo + ' of 5 · Tour ' + s.tour + ' of 12' : state === 'fresh' || state === 'after' ? '1 of 5' : state === 'memo' ? '2 of 8' : '2 of 6'} · D${s.cur.n} ${s.cur.name}</small></span>` +
         (s.intro ? '<button type="button" class="ds-chip ds-press" data-toast="Tour skipped (draft): every tip stays in the Handbook" >Skip tour</button>' : `<span class="k-amt" data-cur="gold" style="color:var(--text-on-dark)">${K.icon('ui/ui-gold.webp', 'gold')}<span class="k-n">${K.fmt(s.gold)}</span></span>`) +
         `<button type="button" class="ds-menu ds-press" aria-label="Raid menu" data-open="rd-menu"><span>⋯</span></button></header>`;
       let overlay = '';
@@ -169,7 +170,7 @@
       const dock = state === 'fork' || state === 'intro.b7' ? `<div class="rd-dock"><span></span><button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Pick a corridor first</button><span></span></div>`
         : `<div class="rd-dock">${noAuto ? '<span></span>' : `<button type="button" class="ds-chip ds-press" data-open="rd-auto" aria-label="Autopilot: ${state === 'autopilot' ? 'Auto-roll' : 'Off'}. Change"><small>${state === 'intro.b6' ? 'New · Auto' : 'Autopilot'}</small><b>${state === 'autopilot' ? 'Auto-roll' : 'Off'}</b></button>`}` +
           `<button type="button" class="ds-btn ds-btn--primary k-stack ds-press" data-act="roll"><span>${state === 'alarm' ? 'Roll · the alarm rings' : 'Roll'}</span><span class="k-btn-sub">${state === 'fresh' || state === 'intro.b1' ? 'Start the raid' : state === 'alarm' ? 'Vernon fights them' : (r.heroes.length === 1 ? 'The hero moves' : r.heroes.length + ' heroes move')}</span></button>` +
-          (noSpeed ? '<span></span>' : `<button type="button" class="ds-chip ds-press" data-open="rd-speed" aria-label="Speed. Change"><small>${state === 'intro.b1-speed' ? 'New · Speed' : 'Speed'}</small><b>${state === 'fresh' || state === 'after' || s.intro ? '1×' : '4×'}</b></button>`) + '</div>';
+          (noSpeed ? '<span></span>' : `<button type="button" class="ds-chip ds-press" data-open="rd-speed" aria-label="Speed. Change"><small>${state === 'intro.b1-speed' ? 'New · Speed' : 'Speed'}</small><b>${state === 'fresh' || state === 'after' ? '1×' : s.intro ? '2×' : '4×'}</b></button>`) + '</div>';
       const reads = (s.threat || []).map(t => { const o = odds(t); return `<div class="rd-read"><b>${L1.gate[t.gate]} · roll ${t.turn}</b><span class="k-odds" data-odds="${o.id}">${t.staffed ? o.word : 'Empty post'}</span><small>${forecastLine(t)}${t.staffed ? ` · your crew won ${t.crewWins} of ${t.sims} test fights` : ''}</small></div>`; }).join('');
       const cards = [
         ['Blood Donation', 'Heal 5% of the damage they deal', 'Card · common · for this raid', 'v05/ui/stat-card.webp'],
@@ -267,6 +268,7 @@
         '<b>After a lost boss fight</b> the caption states it first: “Mini-boss lost. Garran walked on with 380 HP (63%). Next: the Mid-boss, 8 rolls away · empty post”.',
         '<b>Card text in plain words</b>: “Every 3rd attack: 110% damage and a burn” (was “Every 2nd action · 2 hits × 35% ATK/MAG”).',
         '<b>Leave moves into the ⋯ menu</b> with its consequence; the dock is Autopilot · Roll · Speed (M5).',
+        '<b>D1 intro states</b> (doc 74, the intro designer): 12 rolls and one boss room (the Heart) in Dungeon 1; Speed appears after the first fight at 2× only; Auto from raid 3; “Skip tour” and “Tour N of 12” on the HUD; party names are the shipped story parties. Coach words are draft until doc 74 §3 is wired.',
         '<b>Hand-offs (ROOMS.md)</b>: the first-raid tip is one <code>K.coach</code> line (the intro designer owns its words); a <b>Roll ×1</b> chip is reserved top-right for the live-events roll multiplier (Red Tape), linking to <code>events/</code>; boss-room posting mid-raid uses lane 2’s Staff sheet.',
       ],
       taps: [

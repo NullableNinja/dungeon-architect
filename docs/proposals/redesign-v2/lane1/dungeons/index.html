@@ -106,7 +106,7 @@
       const s = model(state); const dd = dOf(s); const g0 = emptyGate(s); const np = NEXT_PARTY[s.key];
       const [rank, ring, gold, souls] = HUD[s.key];
       const th = ['basement', 'vault', 'crypt'].includes(s.cur.theme) ? s.cur.theme : 'basement';
-      const plates = GATES.map(g => { const list = s.cur.bosses[g];
+      const plates = GATES.filter(g => !(state === 'intro.b11' && g !== 'final')).map(g => { const list = s.cur.bosses[g];
         return `<button type="button" class="dg-plate ds-press${list.length ? '' : ' is-empty'}" data-gate="${g}" aria-label="${L1.gate[g]}, ${L1.room[g]}: ${list.length ? `${list.length} of ${s.cap[g]} posts, power ${K.fmt(pwr(s, g))}` : 'empty post, the party walks past'}">` +
           `<img class="room" src="${L1.game(`v05/boardkit/${th}_bossroom_${g}.webp`)}" alt=""><span><span class="g">${L1.gate[g]}</span><b>${L1.room[g]}</b>` +
           (list.length ? `<span class="faces">${list.slice(0, 5).map(m => L1.sprite(L1.mon(m), m.name)).join('')}</span><small>${list.length}/${s.cap[g]} · ${K.num(pwr(s, g))} power</small>` : '<small>Empty post</small>') + '</span></button>'; }).join('');
@@ -114,7 +114,7 @@
         : (s.key === 'fresh' ? '<span class="dg-none">All 3 monsters are on duty. <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../../lane2/tavern/index.html#fresh">Hire more at the Tavern</button></span>' : '<span class="dg-none">Everyone is on duty.</span>');
       const lensWord = { posts: 'Empty posts', levels: 'Levels', traps: 'Traps' }[s.lens];
       let next;
-      if (s.ready) next = K.ready(s.ready, s.ready === 2 ? 'The Basement is cleared · Crypt Annex opens (draft)' : 'Basement III is cleared · Crypt Annex III opens').replace(/data-goto-room="[^"]*"/, 'data-toast="D14 opens: a new board, its first raid"');
+      if (s.ready) next = K.ready(s.ready, s.ready === 2 ? 'Your crew out-powers its boss ×1.3' : 'Basement III is cleared · Crypt Annex III opens').replace(/data-goto-room="[^"]*"/, 'data-toast="D14 opens: a new board, its first raid"');
       else if (g0) next = K.next({ title: `Post a monster in the ${L1.gate[g0]}`, meta: 'Empty boss rooms let the party walk past', img: 'ui/emblem-goal_now.webp', go: 'Post', attrs: `data-act="plate" data-gate="${g0}"` });
       else if (s.idle.length) next = K.next({ title: `Post ${s.idle.length} idle monsters`, meta: emptyPosts(s) ? `${emptyPosts(s)} empty posts here · strongest first` : `${ELSEWHERE[s.key] || 0} empty posts in D1 and D2 · strongest first`, img: 'ui/emblem-goal_now.webp', go: 'Post all', attrs: emptyPosts(s) ? 'data-act="postAll"' : `data-goto-room="../../lane2/staffing/index.html?d=${s.cur.n}#${s.key}"` });
       else next = K.next({ title: `Defend raid ${Math.min(dd.won + 1, dd.need)} of ${dd.need}`, meta: `${np[0]} · ${np[1]} · ${np[2]}`, img: 'ui/emblem-goal_now.webp', go: 'Party', attrs: 'data-open="dg-party"' });
@@ -124,7 +124,7 @@
       const tray = `<div class="dg-tray"><span class="lbl">Idle<small>${s.idle.length ? `${s.idle.length} · drag to post` : 'none'}</small></span>${faces}</div>`;
       return `<div class="ds-app">${K.hud({ rank, ring, gold, second: ['souls', souls] })}` +
         `<div class="ds-body-host"><section class="k-room">${K.head('Dungeons', 'Post monsters where the party will fight')}` +
-        `<div class="dg-scene"><div class="dg-top"><div class="dg-switch"><button type="button" aria-label="Previous dungeon" aria-disabled="${s.cur.n === 1}" data-toast="${s.cur.n === 1 ? 'Dungeon 1 is your first dungeon' : 'Swipe the board to change dungeon'}">‹</button><button type="button" class="mid ds-press" data-open="dg-stars" aria-label="D${s.cur.n} ${s.cur.name}: ${dd.won} of ${dd.need} repelled, ${dd.stars} of ${dd.maxStars} stars"><b>D${s.cur.n} ${s.cur.name}</b><small>${dd.won}/${dd.need} repelled · ★ ${dd.stars}/${dd.maxStars}</small></button><button type="button" aria-label="Next dungeon: repel ${dd.need - dd.won} more to open D${s.cur.n + 1}" aria-disabled="true" data-toast="Repel ${dd.need - dd.won} more to open D${s.cur.n + 1}">›</button></div>` +
+        `<div class="dg-scene"><div class="dg-top"><div class="dg-switch"><button type="button" aria-label="Previous dungeon" aria-disabled="${s.cur.n === 1}" data-toast="${s.cur.n === 1 ? 'Dungeon 1 is your first dungeon' : 'Swipe the board to change dungeon'}">‹</button><button type="button" class="mid ds-press" data-open="dg-stars" aria-label="D${s.cur.n} ${s.cur.name}: ${dd.won} of ${dd.need} repelled, ${dd.stars} of ${dd.maxStars} stars"><b>D${s.cur.n} ${s.cur.name}</b><small>${state === 'intro.b11' ? 'Cleared · Mosswick Dampwell earns' : `${dd.won}/${dd.need} repelled · ★ ${dd.stars}/${dd.maxStars}`}</small></button><button type="button" aria-label="Next dungeon: repel ${dd.need - dd.won} more to open D${s.cur.n + 1}" aria-disabled="${state === 'intro.b11' ? 'false' : 'true'}" data-toast="${state === 'intro.b11' ? 'D2 Crypt Annex: ready when you are' : `Repel ${dd.need - dd.won} more to open D${s.cur.n + 1}`}">›</button></div>` +
         `<button type="button" class="ds-chip dg-lens ds-press" data-open="dg-lens" aria-label="Board shows ${lensWord}. Change">${lensWord} ${K.svg.down}</button></div>` +
         plates + tray + endless + `</div>` +
         `<div class="k-dock">${next}</div></section></div>` +

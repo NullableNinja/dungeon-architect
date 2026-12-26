@@ -6,9 +6,10 @@ Evidence: [the before audit](_audit/AUDIT.md) (64 live v0.30.0 screenshots at 39
 
 | Room | Prototype | States | Type |
 |---|---|---|---|
-| Home, direction A: office tower | [town-a/](town-a/index.html) | fresh · 3 h · 20 h · busy · all caught up · Ready for D14 | hub |
-| Home, direction B: the ledger | [town-b/](town-b/index.html) | same | hub |
-| Home, direction C: a quieter street | [town/](town/index.html) (kept at the id the kit bar links to) | same | hub |
+| Home, direction A: a quieter street | [town-a/](town-a/index.html) | fresh · 3 h · 20 h · busy · all caught up · Ready for D14 | hub |
+| Home, direction B: office tower | [town-b/](town-b/index.html) | same | hub |
+| Home, direction C: the ledger | [town-c/](town-c/index.html) | same | hub |
+| `town/` | [town/](town/index.html) | redirect to the current pick (A), keeping the state hash | — |
 | Dungeons tab | [dungeons/](dungeons/index.html) | fresh · fresh posted · 3 h busy (11 idle) · 20 h (40 tiles, Endless entrance) · Ready for D14 · intro.b11 | hub |
 | Raid | [raid/](raid/index.html) | intro.b1 · intro.b1-speed · intro.b6 · intro.b7 · first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
 | Battle | [battle/](battle/index.html) | intro.b1 (1×) · first raid Mini-boss (lost) · room fight (lost) · D2 Mini-boss (lost) · 40 h Mini-boss (won, incidents) | board |
@@ -88,9 +89,9 @@ No gameplay rule changes. Everything else is presentation and flow.
 
 ## Round 2 (orchestrator review round 1, Tommy's Town note, the D1 intro beats)
 - **Home is open** (Tommy: the Town “looks tacky”). Three directions on the same data (`_shared/town.js`), each with a
-  “why it reads less tacky” note in its summary: **A** the office tower (floors are departments, management up top, the
-  Dungeons in the basement), **B** the ledger (today's page of what is waiting, a drawer of department tabs), **C** a
-  quieter street (the approved diorama, quiet labels, ≤ 3 badges). Each answers “what next” with one Next card and
+  “why it reads less tacky” note in its summary: **A** a quieter street (the approved diorama, quiet labels, ≤ 3
+  badges), **B** the office tower (floors are departments, management up top, the Dungeons in the basement), **C** the
+  ledger (today's page of what is waiting, a drawer of department tabs). `town/` forwards to the current pick. Each answers “what next” with one Next card and
   reaches every department in one tap.
 - **Dungeons**: one Endless Dungeon entrance card (locked before D3; the endless designer's words, draft numbers);
   “Ready for Dungeon 14” (L3) outranks the Next card and badges the tab; “Hire more at the Tavern” links to lane 2;
@@ -102,3 +103,10 @@ No gameplay rule changes. Everything else is presentation and flow.
 - **[Tommy]** proposal carried from the intro designer and shown in `intro.b3`: nothing is stolen in Dungeon 1 losses.
 - **F-18** (Town sideways shift): not reproduced on v0.30.0 at 390×844 (no save, 3 h, 20 h; open, Walk right ×4, a
   touch swipe): scroll width 390, no horizontal offset.
+- **D1 details from doc 74** (the intro designer's final): one boss room (the Heart) at roll 12 in Dungeon 1; Speed at
+  2× only; "Tour N of 12"; the shipped story parties (raid 2 The Unpaid Investigators, raid 3 The Pocket Patrol, raid 4
+  their rematch, raid 5 The Platinum Inspectors); Mosswick Dampwell as Acting supervisor; D1 escapes get the FILED
+  stamp and no stars (stars start at D4); Ready words "your crew out-powers its boss ×1.3". The raid-3/4 states keep
+  Garran's art as a stand-in hero.
+- **A10** (results shifted sideways after a loss): not reproduced on v0.30.0 (3 h and 8 h loss statements, open, 2.5 s,
+  Get stronger open/closed: scroll width 390, scrollX 0); likely a driver artefact.
