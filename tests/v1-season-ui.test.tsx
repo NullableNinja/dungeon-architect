@@ -134,6 +134,7 @@ describe('the preview test kit', () => {
     const grant = [...host.querySelectorAll('[data-preview-kit] button')][0] as HTMLElement;
     act(() => grant.click());
     expect(out.liveEvents!.swag).toBe(5);
+    expect(out.liveEvents!.tickets).toBe(6);
     expect(getSeason(out)!.merit).toBe(400);
     expect(getSeason(out)!.season).toBe(1);
     expect(previewKit(out, S1, now).liveEvents!.swag).toBe(10);

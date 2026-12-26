@@ -7024,3 +7024,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `season/previewEntry.tsx` lazy-loads `SeasonRoom` and `register`, so the season UI and engine leave the entry chunk (E3's trial: entry 557,102 → 548,454 gzip).
 - `npx tsc --noEmit`: 0. Season UI, wiring and preview-hub tests pass.
 - [Work log](worklogs/claude/20261226-claude-e3c-017.md).
+
+<!-- change: 20261226-claude-e3c-018 -->
+### 20261226-claude-e3c-018 — E3c: the preview test kit also grants 6 Raffle Tickets
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- `previewKit()` adds 6 Raffle Tickets so the Shredder can be played in the preview (preview build only). The lazy entry was already done in e3c-017.
+- `npx tsc --noEmit`: 0. `tests/v1-season-ui.test.tsx`: 16 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-018.md).
