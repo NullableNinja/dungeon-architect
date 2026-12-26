@@ -6116,3 +6116,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-003 — Q2: curve corrected to Tommy's bands (×100, ×100, then ×1,000 to D13, ×10 after)
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
 - The lead's ruling: D3 millions, D4 billions, D5 trillions, D13 ≈ 1e36, D200 ≈ 1e223. The G1 and G5 todo text is updated. [Work log](worklogs/claude/20261226-claude-v1-q2-003.md).
+
+<!-- change: 20261226-claude-v1-q2-004 -->
+### 20261226-claude-v1-q2-004 — Q2: baseline on claude/v1-build (all green) and the long-guard report probe
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- LONG_GUARDS balance + replay: 62/62 passed (8 min 24 s). Full suite: 2,572 passed, 180 skipped (gated), 13 todo, 0 failed. tsc 0.
+- Adds `tools/sim/q2Report.sim.ts` (Q2_REPORT=1), which prints the values the long guards assert. [Work log](worklogs/claude/20261226-claude-v1-q2-004.md).
