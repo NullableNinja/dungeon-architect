@@ -15,6 +15,9 @@ import { autoPick, clockIn, playFloor, runOf } from '../src/v04/engine/endless/r
 import { farmOf } from '../src/v04/engine/endless/runSource';
 import { EndlessRunCard, EndlessRunScreen } from '../src/v04/ui/endless/runScreen';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
+import { wantedMusic } from '../src/v04/ui/music';
+import { onSfx } from '../src/v04/ui/sound';
+import { RUN_CUES, RUN_MUSIC } from '../src/v04/ui/endless/runMusic';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const T0 = 1_800_000_000_000;
@@ -55,7 +58,7 @@ describe('the run screen', () => {
     const screen = () => document.querySelector('[data-endless-run]')!;
     expect(screen()).toBeTruthy();
     expect(screen().querySelector('[data-endless-board] .bs-stage, [data-endless-board] [class*="bs-"], [data-endless-board] [class*="fp-"]')).toBeTruthy();
-    expect(screen().textContent).toMatch(/Floor 1/);
+    expect(screen().textContent).toMatch(/floor 1/i);
     reactAct(() => { screen().querySelector<HTMLButtonElement>('[data-endless-play]')!.click(); });
     expect(runOf(now)!.last!.floor).toBe(1);
     m.done();
@@ -88,6 +91,32 @@ describe('the run screen', () => {
     expect(runOf(now)).toBeUndefined();
     expect(farmOf(now)!.summary).toBeTruthy();
     m.done();
+    setMotionChoice(null);
+  });
+});
+
+describe('music (doc 77, through runMusic.ts)', () => {
+  it('the run claims the Endless bed while it is on and releases it when paid; held floors, boss-downs and the bank cue', { timeout: 30_000 }, () => {
+    setMotionChoice('reduced');
+    const heard: string[] = [];
+    const off = onSfx(sfx => heard.push(sfx));
+    let now = clockIn(load('8h'), T0);
+    const act = (fn: (x: CompanyState) => CompanyState) => { now = fn(now); };
+    // one mounted screen, re-rendered with each new company (as the app does)
+    const m = mount(<EndlessRunScreen company={now} act={act} onClose={noop} />);
+    const rerender = () => reactAct(() => { m.root.render(<EndlessRunScreen company={now} act={act} onClose={noop} />); });
+    expect(wantedMusic()?.state).toBe(RUN_MUSIC['endless.run']);
+    reactAct(() => { document.querySelector<HTMLButtonElement>('[data-endless-play]')!.click(); });
+    rerender();
+    if (runOf(now)!.last!.held) expect(heard).toContain(RUN_CUES.endless_floor_held);
+    now = autoPick(now); rerender();
+    reactAct(() => { document.querySelector<HTMLButtonElement>('[data-endless-clock-out]')!.click(); });
+    rerender();
+    m.done();
+    expect(heard).toContain(RUN_CUES.endless_bank);
+    expect(wantedMusic()).toBeNull(); // nothing claims music after the screens unmount
+    expect(RUN_MUSIC['endless.boss']).toBe('boss');
+    off();
     setMotionChoice(null);
   });
 });
