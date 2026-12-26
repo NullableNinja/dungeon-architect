@@ -6087,3 +6087,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - `docs/proposals/redesign-v2/reference/` holds the three mock-ups and a README describing the shared visual system. The street mock-up moved here from `lane1/reference/`.
 - The orchestrator and the lanes re-skin the prototypes to match. [Work log](worklogs/claude/20261226-claude-mockups-001.md).
+
+<!-- change: 20261226-claude-town-a4-001 -->
+### 20261226-claude-town-a4-001 — Town A4 from Tommy's mock-up; the art request's conflict markers removed
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- Merges Lane 1's town-a4 (`claude/redesign-v2-lane1` abedc49, `20261226-claude-redesign-l1-012`): one painted place per screen, ‹ ›, Directory, and a place card with Go in, matching Tommy's mock-up.
+- **Fix:** the merge commit 0fd014a left conflict markers in `lane1/TOWN_ART_REQUEST.md`. It now takes Lane 1's version, which has the mock-up as the primary reference and the A4 camera. The gallery on gh-pages is republished. [Work log](worklogs/claude/20261226-claude-town-a4-001.md).
