@@ -9659,3 +9659,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-040 — I2 wiring: merge E3 launcher retirement
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E3 `05f6e49` (v1-build d9bb42e + the floating Events launcher retired; S7's place is the way in; board 56.8% at 390×844 with an event running). Gates: tsc 0; vitest 264 files / 3544 passed / 189 skipped / 0 failed. LONG_GUARDS not rerun (UI only); the base's v10-balance greedy-directives ratio (1.3 vs 1.2) is ruled to ≤ 1.45× by the lead, with Q2's test-only re-rule landing on v1-build. [Work log](worklogs/claude/20261226-claude-v1-i2-040.md).
+<!-- change: 20261226-claude-v1-town-028 -->
+### 20261226-claude-v1-town-028 — Town: a place that opens with something free takes the street to it (E6's b4 Tavern)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), at E6's request. Gates: tsc 0; vitest 3,544 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-028.md).
