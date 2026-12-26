@@ -6120,3 +6120,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v0310-live-001 — v0.31.0 verified live
 - Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-econ-curve-001 -->
+### 20261226-claude-econ-curve-001 — decision: the economy v2 magnitude curve and its ceiling
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated by Tommy).
+- The curve is ×100 from D1 to D2, ×1,000 per dungeon through D13, then ×10 per dungeon past D13.
+- Gold stays finite to D200 (about 1e225). Q2 flagged that a flat ×1e3 overflows at about D103. Decision row in doc 43. [Work log](worklogs/claude/20261226-claude-econ-curve-001.md).
