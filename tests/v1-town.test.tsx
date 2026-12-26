@@ -51,8 +51,7 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(t.elevator).toEqual({ room: 'dungeons' });
     expect(t.noticeboard).toEqual({ room: 'town', sheet: 'briefing' });
     expect(t.clinic).toBeNull();
-    expect(t.branches).toEqual({ room: 'company' }); // Go in asks the Company room for its Branch Offices sheet first
-    expect(BUILDINGS.find(b => b.id === 'branches')!.prepare).toBeTypeOf('function');
+    expect(t.branches).toEqual({ room: 'branches' }); // S5: Branch Offices is its own room
   });
   it('Branch Offices (Tommy: front door): third on the street; supervisors and gold/h; a to-do only when a level-up pays', () => {
     expect(BUILDINGS.slice(0, 3).map(b => b.id)).toEqual(['elevator', 'tavern', 'branches']);
