@@ -28,8 +28,8 @@ import { autoEquip } from './equip';
 import { FIRST_SESSION, isInterim } from './firstSession';
 import { abbreviate } from './format';
 import { nowGoal, type GoalLink } from './goals';
-import { idleMonsters } from './staffing';
-import { BOSS_GATES, CORES, type BossGate } from './types';
+import { COVER_ORDER, idleMonsters } from './staffing';
+import { CORES, type BossGate } from './types';
 import { isUnlocked } from './unlocks';
 
 /**
@@ -77,8 +77,9 @@ function freeSteps(c: CompanyState, now: number, today: string, max: number): Ne
     out.push({ id: 'post-idle', text: who, why: `They're hired but not fighting or earning. ${plural(desks, 'desk')} ${desks === 1 ? 'is' : 'are'} empty.`, cost: 'Free', detail: `Free · ${plural(desks, 'open desk')}`, free: true, go: { staffing: true } });
   }
   // 2. An empty boss desk at the frontier (the idle row above already fills it): parties walk straight past it.
+  // H1: rooms checked in staffing's COVER_ORDER (route order), so the row names the room the next hire takes.
   if (!out.length && !full() && !d.cleared && !fighting(c, d.n) && c.monsters.length > 0) {
-    const gate = BOSS_GATES.find(g => d.bosses[g].length === 0 && tempsAt(d, { kind: 'boss', gate: g }, c) === 0);
+    const gate = COVER_ORDER.find(g => d.bosses[g].length === 0 && tempsAt(d, { kind: 'boss', gate: g }, c) === 0);
     if (gate) out.push({ id: `boss-desk:${d.n}:${gate}`, text: `Post someone in the ${GATE_NAME[gate]}`, why: 'An empty boss room lets parties walk straight past it. Move a room monster in, or hire one.', cost: 'Free', free: true, go: { boss: gate, n: d.n } });
   }
   if (full()) return out;
