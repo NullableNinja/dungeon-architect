@@ -8753,3 +8753,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The headline reads "Holds 6 of 16 · The party beats your Final boss in 10".
 - When posting the best team holds more raids than any plan, the primary is "Post your best team" (8h: 6 → 10). When nothing helps, it is "Level up in Crew".
 - Gates: tsc 0; vitest 3,397 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-023.md).
+
+<!-- change: 20261226-claude-v1-s5-024 -->
+### 20261226-claude-v1-s5-024 — S5 for R5: Remodel, a tap selects and shows info, buttons act (Q1 items 4–5)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- Tapping a room shows its card, with Move, Remove, Fit out and Cancel. Only Move or a drag lifts it.
+- The Review reason copy is updated (one string in whyNot.ts).
+- Fit to width checked at 390: no chit overlap, no sideways scroll.
+- Gates: tsc 0; vitest 3,398 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-024.md).
