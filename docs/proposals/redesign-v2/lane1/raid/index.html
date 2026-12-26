@@ -35,13 +35,22 @@
     border-radius: var(--r-card); background: var(--surface-note); color: var(--text); box-shadow: var(--lift-2); font: 700 var(--t-body)/1.3 var(--f-body); }
   .rd-caption small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
   .rd-caption.is-tip { background: var(--surface-sheet); box-shadow: inset 4px 0 0 var(--role-crew), var(--lift-2); }
-  .rd-mult { position: absolute; right: var(--s2); top: var(--s2); z-index: 5; background: var(--surface-sheet); box-shadow: var(--lift-2); }
   .rd-pawn { position: absolute; z-index: 4; width: 52px; height: 52px; margin: -40px 0 0 -26px; transition: left var(--m-base) var(--e-out), top var(--m-base) var(--e-out); pointer-events: none; filter: var(--sticker); }
   .rd-pawn img { width: 52px; height: 52px; }
   .rd-die { position: absolute; z-index: 6; left: 50%; top: 40%; width: 72px; height: 72px; margin: -36px 0 0 -36px; display: grid; place-items: center; border-radius: 14px; background: var(--v9-page-hi);
     box-shadow: var(--lift-3); font: 400 var(--t-display)/1 var(--f-brush); color: var(--text); opacity: 0; transform: scale(.6) rotate(-20deg); transition: all var(--m-base) var(--e-pop); pointer-events: none; }
   .rd-die.is-on { opacity: 1; transform: none; }
   .rd-dock { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: var(--s2); align-items: center; }
+  .rd-dock.is-event { grid-template-columns: 1fr 1fr 1.6fr 1fr; }
+  .rd-faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0 var(--gutter) 6px; }
+  .rd-faces span { display: grid; justify-items: center; min-height: 44px; padding: 3px 2px; border-radius: var(--r-chit); background: rgb(255 250 240 / .1); color: var(--text-on-dark); font: 700 var(--t-caption)/1.15 var(--f-body); text-align: center; }
+  .rd-faces span b { font: 400 var(--t-h2)/1 var(--f-hand); }
+  .rd-faces span.is-hit { background: var(--surface-note); color: var(--text); }
+  .rd-faces span.is-jack { background: var(--role-reward); color: var(--text); }
+  .rd-tray { position: absolute; left: 50%; top: 56%; z-index: 4; transform: translate(-50%, 0); display: grid; justify-items: center; gap: 4px; padding: var(--s2) var(--s3); border-radius: var(--r-card); background: rgb(36 28 26 / .85); color: var(--text-on-dark); font: 700 var(--t-caption)/1.2 var(--f-body); }
+  .rd-tray .slips { display: flex; gap: 4px; }
+  .rd-tray .slips i { width: 18px; height: 24px; border-radius: 2px; background: rgb(255 250 240 / .2); }
+  .rd-tray .slips i.on { background: var(--surface-note); }
   .rd-dock .ds-chip { justify-content: center; min-height: var(--tap-primary); border-radius: var(--r-card); flex-direction: column; gap: 0; padding: 0 var(--s2); background: var(--surface-sheet); box-shadow: var(--lift-1); }
   .rd-dock .ds-chip small { font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
   .rd-dock .ds-chip b { font: 800 var(--t-body)/1.1 var(--f-body); }
@@ -104,6 +113,7 @@
     memo: () => { const s = L1.save('raid-memo'); s.raid.party = 'A paladin, a mage and two eager rogues'; s.raid.reason = 'Here for the Vault Division’s safe deposit boxes.'; return s; },
     alarm: () => { const s = D2('raid-build'); s.raid.stage = 'roll'; return s; },
     autopilot: () => D2('raid-roll'),
+    event: () => { const s = D2('raid-roll'); s.event = true; return s; },
     'intro.b1': () => INTRO(1, 0), 'intro.b1-speed': () => INTRO(1, 3), 'intro.b6': () => INTRO(3, 0), 'intro.b7': () => INTRO(4, 2),
     after: () => { const s = JSON.parse(JSON.stringify(FRESH)); s.raid.turn = 8; s.raid.pos = 14; s.raid.gatesDone = 1; s.raid.heroes[0].hp = 380; s.threat = s.threat.slice(1); s.threat[0].partyHpPct = 63; return s; },
   };
@@ -115,13 +125,17 @@
     build: ['Build permit: the contractors offer one free job.', 'Tile 9', false],
     memo: ['Memo: Ventilation Survey', 'Tile 15', false],
     alarm: ['The alarm rings next roll: the Mini-boss.', 'Vernon is on duty · 152 power', false],
+    event: ['Event board: land on a sticker to collect it.', 'Live event · frontier board only · draft numbers', false],
     autopilot: ['“We are scholars. Our funding expires before the next full moon.”', 'Raid 2 of 6 · Crypt Annex', false],
     after: ['Mini-boss lost. Garran walked on with 380 HP (63%).', 'Next: the Mid-boss, 8 rolls away · empty post', false],
   };
   // one coach line at a time (K.coach); words are draft until Lane 5 / the intro designer publish them
   const COACH = { fresh: ['Tap Roll: the party moves, your crew fights.', 'left:96px'], 'intro.b1': ['Tap Roll to move the party (draft)', 'left:96px'], 'intro.b1-speed': ['Speed: 2× from now on; faster never changes a result (draft)', 'right:12px'], 'intro.b6': ['Auto rolls for you. Tap to switch it on (draft)', 'left:12px'] };
   Object.assign(CAPTION, { 'intro.b1': ['Traps hit every hero who passes.', 'Raid 1 of 5 · one boss room in Dungeon 1: the Heart, at roll 12', false], 'intro.b1-speed': ['Fight won: the Grunt held the room.', 'Roll 3 of 12 · the Heart at roll 12', false], 'intro.b6': ['Raid 3: Auto is open.', 'Rolls stay yours until you switch it on', false], 'intro.b7': ['The corridor forks.', 'Pick their corridor', false] });
-  const ROLLS = { 'intro.b1': [3, 1, 2, 2], 'intro.b1-speed': [1, 2], 'intro.b6': [3, 1], fresh: [3, 1, 2, 2, 1, 3, 2, 1], roll: [4], alarm: [2], after: [5, 3, 4, 2, 6, 1, 3, 4] };
+  // Live-events spec (events/board, claude/live-events): stickers at most round(N/8) per board, the Jackpot chest at N/2; draft numbers
+  const EVENT_STICKERS = [2, 4, 6];
+  const EVENT_FACES = [[1, '—', ''], [2, '+10 sticker', 'is-hit'], [3, '—', ''], [4, '+10 sticker', 'is-hit'], [5, '—', ''], [6, '+10 sticker', 'is-hit']];
+  const ROLLS = { event: [4], 'intro.b1': [3, 1, 2, 2], 'intro.b1-speed': [1, 2], 'intro.b6': [3, 1], fresh: [3, 1, 2, 2, 1, 3, 2, 1], roll: [4], alarm: [2], after: [5, 3, 4, 2, 6, 1, 3, 4] };
   const odds = t => L1.odds(t);
   const forecastLine = t => !t.staffed ? 'Empty post: they walk past' : t.gate === 'final' ? (t.crewWins === t.sims ? 'Party falls here' : `If they win: ~${t.partyHpAfterPct}% HP left`) : `Party ~${t.partyHpPct}% → ~${t.partyHpAfterPct}% HP`;
 
@@ -140,7 +154,7 @@
     lane: 1, id: 'raid', title: 'The raid: board, roll, fork, autopilot, events, build', type: 'board',
     summary: 'The board owns the screen (≈ 76%). Above it, two lines: the party with its HP and the goal (“Down all 2 before the Final boss”), and <b>one clock</b>: the alarm track with the three boss rooms on it, “Mini-boss in 8 rolls”, and the engine’s odds on one scale. Below it, one caption line and the dock: Autopilot · <b>Roll</b> · Speed. Forks, cards, build permits and memos arrive as one card from the bottom, each option tagged <b>Good for you</b> or <b>Good for them</b>. The first raid starts from a folder card on the board: Defend → Roll is the whole start.',
     why: 'A party walks your dungeon by dice. Traps and posted monsters hurt them; boss rooms fight when the alarm rings. Down every hero before they get past the Final boss.',
-    states: [['intro.b1', 'Intro B1 · hand roll'], ['intro.b1-speed', 'Intro B1 · Speed appears'], ['intro.b6', 'Intro B6 · Auto unlocks'], ['intro.b7', 'Intro B7 · first fork'], ['fresh', 'First raid (fresh)'], ['roll', 'Roll'], ['fork', 'Fork'], ['pick', 'Card shrine'], ['build', 'Build permit'], ['memo', 'Memo'], ['alarm', 'Boss alarm'], ['after', 'After a lost boss fight'], ['autopilot', 'Autopilot sheet']],
+    states: [['intro.b1', 'Intro B1 · hand roll'], ['intro.b1-speed', 'Intro B1 · Speed appears'], ['intro.b6', 'Intro B6 · Auto unlocks'], ['intro.b7', 'Intro B7 · first fork'], ['fresh', 'First raid (fresh)'], ['roll', 'Roll'], ['fork', 'Fork'], ['pick', 'Card shrine'], ['build', 'Build permit'], ['memo', 'Memo'], ['alarm', 'Boss alarm'], ['after', 'After a lost boss fight'], ['autopilot', 'Autopilot sheet'], ['event', 'Live event (frontier)']],
     data: {},
     render(state, d, K) {
       const s = SAVE[state](); window.__rd = s; const r = s.raid; const [cap, sub, tip] = CAPTION[state];
@@ -168,8 +182,9 @@
       }
       const noAuto = state === 'intro.b1' || state === 'intro.b1-speed'; const noSpeed = state === 'intro.b1';
       const dock = state === 'fork' || state === 'intro.b7' ? `<div class="rd-dock"><span></span><button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Pick a corridor first</button><span></span></div>`
-        : `<div class="rd-dock">${noAuto ? '<span></span>' : `<button type="button" class="ds-chip ds-press" data-open="rd-auto" aria-label="Autopilot: ${state === 'autopilot' ? 'Auto-roll' : 'Off'}. Change"><small>${state === 'intro.b6' ? 'New · Auto' : 'Autopilot'}</small><b>${state === 'autopilot' ? 'Auto-roll' : 'Off'}</b></button>`}` +
-          `<button type="button" class="ds-btn ds-btn--primary k-stack ds-press" data-act="roll"><span>${state === 'alarm' ? 'Roll · the alarm rings' : 'Roll'}</span><span class="k-btn-sub">${state === 'fresh' || state === 'intro.b1' ? 'Start the raid' : state === 'alarm' ? 'Vernon fights them' : (r.heroes.length === 1 ? 'The hero moves' : r.heroes.length + ' heroes move')}</span></button>` +
+        : `<div class="rd-dock${s.event ? ' is-event' : ''}">${noAuto ? '<span></span>' : `<button type="button" class="ds-chip ds-press" data-open="rd-auto" aria-label="Autopilot: ${state === 'autopilot' ? 'Auto-roll' : 'Off'}. Change"><small>${state === 'intro.b6' ? 'New · Auto' : 'Autopilot'}</small><b>${state === 'autopilot' ? 'Auto-roll' : 'Off'}</b></button>`}` +
+          (s.event ? `<button type="button" class="ds-chip ds-press" data-open="rd-multi" aria-label="Multiplier ×1. Change"><small>Multiplier</small><b data-mult>×1</b></button>` : '') +
+          `<button type="button" class="ds-btn ds-btn--primary k-stack ds-press" data-act="roll"><span>${state === 'alarm' ? 'Roll · the alarm rings' : 'Roll'}</span><span class="k-btn-sub">${s.event ? '3 of 6 faces hit' : state === 'fresh' || state === 'intro.b1' ? 'Start the raid' : state === 'alarm' ? 'Vernon fights them' : (r.heroes.length === 1 ? 'The hero moves' : r.heroes.length + ' heroes move')}</span></button>` +
           (noSpeed ? '<span></span>' : `<button type="button" class="ds-chip ds-press" data-open="rd-speed" aria-label="Speed. Change"><small>${state === 'intro.b1-speed' ? 'New · Speed' : 'Speed'}</small><b>${state === 'fresh' || state === 'after' ? '1×' : s.intro ? '2×' : '4×'}</b></button>`) + '</div>';
       const reads = (s.threat || []).map(t => { const o = odds(t); return `<div class="rd-read"><b>${L1.gate[t.gate]} · roll ${t.turn}</b><span class="k-odds" data-odds="${o.id}">${t.staffed ? o.word : 'Empty post'}</span><small>${forecastLine(t)}${t.staffed ? ` · your crew won ${t.crewWins} of ${t.sims} test fights` : ''}</small></div>`; }).join('');
       const cards = [
@@ -178,8 +193,9 @@
         ['Poison Cloud', 'Every 4th attack: hits every hero and poisons', 'Skill · new · levels up if picked again', 'v05/effects/poison_cloud.webp'],
       ];
       return `<div class="ds-app">${hud}<div class="ds-body-host k-nobar"><section class="k-room is-dark">${statusHtml(K, s)}` +
-        `<div class="rd-scene" aria-label="Board">${state === 'fork' || state === 'fresh' || state === 'after' || s.intro ? '' : `<button type="button" class="ds-chip ds-press rd-mult" data-open="rd-multi" aria-label="Multiplier ×1. Change">Multiplier ×1 ${K.svg.down}</button>`}${COACH[state] ? K.coach(COACH[state][0], { arrow: 'down', attrs: `style="position:absolute;${COACH[state][1]};bottom:78px;z-index:7"` }) : ''}<div class="rd-pawn" aria-hidden="true">${L1.sprite(L1.hero(r.heroes[0]), '')}</div><div class="rd-die" aria-hidden="true">4</div>${overlay}` +
+        `<div class="rd-scene" aria-label="Board">${s.event ? '<div class="rd-tray" aria-label="Pending Tray: 2 of 5 slips, streak 3"><b>Pending Tray · 2 of 5</b><span class="slips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span>Streak 3</span></div>' : ''}${COACH[state] ? K.coach(COACH[state][0], { arrow: 'down', attrs: `style="position:absolute;${COACH[state][1]};bottom:78px;z-index:7"` }) : ''}<div class="rd-pawn" aria-hidden="true">${L1.sprite(L1.hero(r.heroes[0]), '')}</div><div class="rd-die" aria-hidden="true">4</div>${overlay}` +
         (state === 'fork' ? '' : `<div class="rd-caption${tip ? ' is-tip' : ''}" role="status" aria-live="polite"><span><span data-cap>${L1.esc(cap)}</span><small data-sub>${L1.esc(sub)}</small></span></div>`) + `</div>` +
+        (s.event ? `<div class="rd-faces" aria-label="What each die face lands on">${EVENT_FACES.map(([n, w, c]) => `<span class="${c}"><b>${n}</b>${w}</span>`).join('')}</div>` : '') +
         `<div class="k-dock">${dock}</div></section></div></div>` +
         K.sheet('rd-read', 'Threat read', `<p class="k-why" style="margin-bottom:8px">Your posts against this party, from 4 test fights. Odds: Easy · Fair · Risky · Long odds.</p><div class="rd-list">${reads}</div><p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${L1.link('dungeons', '3h')}">Post stronger monsters</button></p>`, { half: false }) +
         K.sheet('rd-partyfile', 'Party file', `<p class="k-why">${L1.esc(r.reason)}</p><div class="rd-list">${r.heroes.map(h => `<div class="rd-card" style="cursor:default">${L1.sprite(L1.hero(h), '')}<span><b>${h.name}</b><small>Lv ${h.level} ${h.classId} · ${K.fmt(h.hp)} of ${K.fmt(h.maxHp)} HP</small></span></div>`).join('')}</div>`, { half: true }) +
@@ -194,10 +210,10 @@
         K.sheet('rd-auto', 'Autopilot', `<p class="k-why">Who rolls and picks. Speed never changes a result.</p><div class="rd-list" role="radiogroup" aria-label="Autopilot">` +
           [['Off', 'You roll and pick every fork and card.'], ['Auto-roll', 'Rolls for you. You pick forks, cards and memos.'], ['Auto-pick', 'Rolls and picks forks and memos. You pick cards.'], ['Auto-continue', 'Plays the raid and the next one. Stops after 2 escapes in a row, and at every dungeon clear.']]
             .map(([n, l]) => `<button type="button" class="rd-mode ds-press" role="radio" aria-checked="${(state === 'autopilot' ? 'Auto-roll' : 'Off') === n}" data-act="mode" data-mode="${n}"><b>${n}</b><small>${l}</small></button>`).join('') +
-          `</div><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Done</button></div>`, { tall: true }) +
+          `</div>${s.event ? `<p class="ds-cap-label" style="margin-top:12px">Multiplier</p><div class="rd-seg">${['Off', 'Smart', 'Always ×2'].map((x, i) => `<button type="button" class="ds-press" aria-pressed="${i === 0}" data-act="speed" data-speed="${x}">${x}</button>`).join('')}</div>` : ''}<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Done</button></div>`, { tall: true }) +
         `<div class="ds-popover rd-menu" id="rd-speed" role="menu" aria-label="Speed" hidden style="left:auto;right:8px;top:auto;bottom:92px"><p class="k-why" style="padding:6px 8px">Faster never changes a result.</p><div class="rd-seg" style="padding:0 6px 6px">${['1×', '2×', '4×'].map(x => `<button type="button" class="ds-press" aria-pressed="${x === (state === 'fresh' || state === 'after' ? '1×' : '4×')}" data-act="speed" data-speed="${x}">${x}</button>`).join('')}</div></div>` +
         `<div class="ds-popover rd-menu" id="rd-menu" role="menu" aria-label="Raid menu" hidden><button type="button" class="ds-press" data-open="rd-read">Threat read<small>Your boss rooms against this party</small></button><button type="button" class="ds-press" data-open="rd-partyfile">Party file<small>Who they are and why they came</small></button><button type="button" class="ds-press" data-open="rd-leave">Leave the raid<small>Ends as Escaped · they keep what they took</small></button></div>` +
-        `<div class="ds-popover rd-menu" id="rd-multi" role="menu" aria-label="Multiplier" hidden style="right:8px;top:118px"><p class="k-why" style="padding:6px 8px">Multiplier ×2 or ×5 on live-event boards, paid with Red Tape. Designed by live events.</p><button type="button" class="ds-press" data-goto-room="../../events/index.html">Open the live-events prototype<small>Event tiles and the roll multiplier</small></button></div>` +
+        `<div class="ds-popover rd-menu" id="rd-multi" role="menu" aria-label="Multiplier" hidden style="left:8px;right:auto;top:auto;bottom:150px"><p class="k-why" style="padding:6px 8px">Resets to ×1 after each roll. You have 6 Red Tape (draft).</p>${[['Off', '×1', 'Free'], ['×2', '×2', '1 Red Tape'], ['×5', '×5', '4 Red Tape']].map(([n, x, c]) => `<button type="button" class="ds-press" data-act="mult" data-x="${x}">${n}<small>${c}</small></button>`).join('')}<p class="k-why" style="padding:4px 8px"><a href="../../events/board/index.html">The live-events board</a></p></div>` +
         K.sheet('rd-leave', 'Leave the raid?', `<p class="k-why">The raid ends as Escaped. They keep the ${state === 'build' || state === 'alarm' ? '57 gold' : 'nothing'} they took; you keep your crew and posts.</p><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Keep defending</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${L1.link('results', 'escaped')}">Leave · ends as Escaped</button></div>`, { half: true });
     },
     after(state, screen, K) {
@@ -205,8 +221,15 @@
       const route = state === 'fork' || state === 'intro.b7' ? [2, 3, 4] : null; const hl = state === 'build' ? new Set([19, 20, 21]) : null;
       const bd = L1.board(scene, { save: s, lens: 'none', label: `${s.cur.name} board, the party on tile ${r.pos + 1}`, inset: { t: state === 'fresh' ? 250 : 10, b: state === 'fork' ? 190 : 58 }, route, highlight: hl, onDraw: (ctx, pts) => {
         if (state === 'fork' || state === 'intro.b7') { ctx.strokeStyle = 'rgb(95 184 232)'; ctx.setLineDash([8, 6]); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(...pts[2]); ctx.lineTo(...pts[20]); ctx.lineTo(...pts[21]); ctx.stroke(); ctx.setLineDash([]); }
+        if (s.event) drawStickers(ctx, pts);
         placePawn(pts);
       } });
+      const chest = new Image(); chest.src = K.art('ui/chest-legendary_closed.webp'); chest.onload = () => bd.redraw();
+      function drawStickers(ctx, pts) { const sz = bd.size; const n = s.cur.tiles.length;
+        EVENT_STICKERS.forEach(t => { const [x, y] = pts[t]; const r = sz * 0.275; const cx = x + sz / 2 - r + 4, cy = y - sz / 2 + r - 4;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = 'rgb(251 230 138)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgb(255 250 240)'; ctx.stroke();
+          ctx.fillStyle = 'rgb(35 48 75)'; ctx.font = '900 11px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('+10', cx, cy + 4); ctx.textAlign = 'start'; });
+        const j = Math.round(n / 2); const [jx, jy] = pts[j]; if (chest.complete && chest.naturalWidth) ctx.drawImage(chest, jx - sz * 0.45, jy - sz * 0.6, sz * 0.9, sz * 0.9); }
       const pawn = screen.querySelector('.rd-pawn');
       function placePawn(pts) { const p = pts[r.pos] || pts[0]; pawn.style.left = p[0] + 'px'; pawn.style.top = p[1] + 'px'; }
       const reduced = document.documentElement.dataset.motion === 'reduced';
@@ -231,6 +254,7 @@
         r.turn += 1; const t = s.cur.tiles[r.pos]; const end = s.cur.gates[2];
         const at = s.cur.gates[r.gatesDone || 0];
         if (state === 'roll') { K.go('fork'); return; }
+        if (s.event) { const hit = EVENT_STICKERS.includes(r.pos); const m = window.__rdMult || 1; say(hit ? `Sticker collected · +${10 * m} event points` : 'No sticker on this tile.', `Multiplier back to ×1 · roll ${r.turn}`); window.__rdMult = 1; const mb = screen.querySelector('[data-mult]'); if (mb) mb.textContent = '×1'; return; }
         if (state === 'after' && r.turn >= at) { say('The Mid-boss room is empty: Garran walks past. The Final boss stops him.', 'Raid repelled · the statement opens'); setTimeout(() => { location.href = L1.link('results', 'fresh'); }, reduced ? 300 : 1400); return; }
         if (state === 'alarm' || (r.turn >= at)) { say(`The alarm rings! The party is pulled into the ${L1.gate[GATES[r.gatesDone || 0]]}.`, 'The fight opens next'); setTimeout(() => { location.href = state === 'after' ? L1.link('results', 'fresh') : L1.link('battle', state === 'alarm' ? 'mini' : 'fresh'); }, reduced ? 300 : 1200); return; }
         const what = { trap: `Your ${(t.trap || 'trap').replace(/_/g, ' ')} hits ${r.heroes[0].name.split(' ')[0]}: −${30 + n * 7} HP`, minion_room: t.staff && t.staff.length ? `${t.staff[0].name} springs out of ${t.name}!` : `${t.name}: nobody on duty, they walk through`, card_shrine: 'Card shrine! Your crew learns a trick', shrine: 'A hero shrine heals the party a little', campfire: 'The party rests at a campfire', vault: 'They stuff 57 gold into their loot sack', build: 'Build permit: a free upgrade', memo: 'A memo lands on your desk', corridor: 'An empty corridor. They walk on, nervously.', start: 'Back at the front door: +24 ticket gold' }[t.k] || '';
@@ -247,9 +271,10 @@
       build(el, K) { K.close(document.getElementById('rd-build')); K.toast(`Signed off: ${el.dataset.job}`); setTimeout(() => K.go('memo'), 900); },
       memo(el, K) { K.close(document.getElementById('rd-memo')); K.toast(el.dataset.pick); setTimeout(() => K.go('alarm'), 900); },
       mode(el, K) { el.parentElement.querySelectorAll('.rd-mode').forEach(b => b.setAttribute('aria-checked', String(b === el))); K.toast(`Autopilot: ${el.dataset.mode}`); },
+      mult(el, K) { const x = el.dataset.x; window.__rdMult = +x.slice(1); const b = document.querySelector('[data-mult]'); if (b) b.textContent = x; K.close(document.getElementById('rd-multi')); K.toast(`Multiplier ${x} for the next roll`); },
       speed(el, K) { el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === el))); K.toast(`Speed ${el.dataset.speed} · same results, faster`); },
     },
-    before: { 'intro.b1': '../_audit/before/new-raid-board.webp', 'intro.b1-speed': '../_audit/before/new-raid-board.webp', 'intro.b6': '../_audit/before/new-raid-board.webp', 'intro.b7': '../_audit/before/new-fork-1.webp', fresh: '../_audit/before/new-raid-brief.webp', roll: '../_audit/before/raid-roll.webp', fork: '../_audit/before/raid-fork.webp', pick: '../_audit/before/raid-pick.webp', build: '../_audit/before/raid-build.webp', memo: '../_audit/before/raid-memo.webp', alarm: '../_audit/before/new-boss-roll.webp', after: '../_audit/before/new-after-loss-shrine.webp', autopilot: '../_audit/before/3h-autopilot-sheet.webp' },
+    before: { event: '../_audit/before/raid-roll.webp', 'intro.b1': '../_audit/before/new-raid-board.webp', 'intro.b1-speed': '../_audit/before/new-raid-board.webp', 'intro.b6': '../_audit/before/new-raid-board.webp', 'intro.b7': '../_audit/before/new-fork-1.webp', fresh: '../_audit/before/new-raid-brief.webp', roll: '../_audit/before/raid-roll.webp', fork: '../_audit/before/raid-fork.webp', pick: '../_audit/before/raid-pick.webp', build: '../_audit/before/raid-build.webp', memo: '../_audit/before/raid-memo.webp', alarm: '../_audit/before/new-boss-roll.webp', after: '../_audit/before/new-after-loss-shrine.webp', autopilot: '../_audit/before/3h-autopilot-sheet.webp' },
     notes: {
       confusing: [
         'The first raid’s start button (“Open the doors”) is at y = 1,213 px, below the fold of a full-screen form; the one line that explains the game is mid-form (lane 1 audit C2, AUDIT F-08).',
@@ -270,7 +295,8 @@
         '<b>Approved by the orchestrator</b>: Auto-path is renamed <b>Auto-pick</b> and Auto-continue states its stop rule (naming only); the N8 odds mapping (4 test-fight wins Easy, 2–3 Fair, 1 Risky, 0 Long odds) joins LANGUAGE §3.',
         '<b>Leave moves into the ⋯ menu</b> with its consequence; the dock is Autopilot · Roll · Speed (M5).',
         '<b>D1 intro states</b> (doc 74, the intro designer): 12 rolls and one boss room (the Heart) in Dungeon 1; Speed appears after the first fight at 2× only; Auto from raid 3; “Skip tour” and “Tour N of 12” on the HUD; party names are the shipped story parties. Coach words are draft until doc 74 §3 is wired.',
-        '<b>Hand-offs (ROOMS.md)</b>: the first-raid tip is one <code>K.coach</code> line (the intro designer owns its words); a <b>Multiplier ×1</b> chip is reserved top-right for the live-events Multiplier ×2 / ×5 (paid with Red Tape), linking to <code>events/</code>; boss-room posting mid-raid uses lane 2’s Staff sheet.',
+        '<b>Live event (state “event”)</b>, the events designer’s spec: a Multiplier chip in the dock left of Roll (×1 / ×2 · 1 Red Tape / ×5 · 4 Red Tape, back to ×1 after each roll), a hot-faces strip (“3 of 6 faces hit” on Roll), sticker badges on tiles (at most round(N/8)) and the Jackpot chest at N/2, the Pending Tray and streak in the loop’s centre, and a Multiplier row in the Auto sheet. Only during an event, on the frontier board; no Sponsored memo.',
+        '<b>Hand-offs (ROOMS.md)</b>: the first-raid tip is one <code>K.coach</code> line (the intro designer owns its words); boss-room posting mid-raid uses lane 2’s Staff sheet.',
       ],
       taps: [
         ['Start the first raid (from Town)', '3 + scroll', '2'],

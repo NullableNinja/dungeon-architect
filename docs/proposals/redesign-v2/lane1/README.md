@@ -11,7 +11,7 @@ Evidence: [the before audit](_audit/AUDIT.md) (64 live v0.30.0 screenshots at 39
 | Home, direction C: the ledger | [town-c/](town-c/index.html) | same | hub |
 | `town/` | [town/](town/index.html) | redirect to the current pick (A), keeping the state hash | — |
 | Dungeons tab | [dungeons/](dungeons/index.html) | fresh · fresh posted · 3 h busy (11 idle) · 20 h (40 tiles, Endless entrance) · Ready for D14 · intro.b11 | hub |
-| Raid | [raid/](raid/index.html) | intro.b1 · intro.b1-speed · intro.b6 · intro.b7 · first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
+| Raid | [raid/](raid/index.html) | event (live events) · intro.b1 · intro.b1-speed · intro.b6 · intro.b7 · first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
 | Battle | [battle/](battle/index.html) | intro.b1 (1×) · first raid Mini-boss (lost) · room fight (lost) · D2 Mini-boss (lost) · 40 h Mini-boss (won, incidents) | board |
 | Results | [results/](results/index.html) | intro.b2 · intro.b3 (safe escape) · intro.b9 (D1 clear) · fresh repelled · repelled D2 · escaped 3 h · 20 h · clear + stop cue | ceremony |
 
@@ -113,3 +113,7 @@ No gameplay rule changes. Everything else is presentation and flow.
   Garran's art as a stand-in hero.
 - **A10** (results shifted sideways after a loss): not reproduced on v0.30.0 (3 h and 8 h loss statements, open, 2.5 s,
   Get stronger open/closed: scroll width 390, scrollX 0); likely a driver artefact.
+- **Live event state** (`raid#event`, the events designer's spec): Multiplier chip in the dock (×1 / ×2 · 1 Red Tape /
+  ×5 · 4 Red Tape, resets each roll), hot-faces strip and "3 of 6 faces hit" on Roll, sticker badges (≤ round(N/8)) and
+  the Jackpot chest at N/2, the Pending Tray and streak in the loop's centre, a Multiplier row in the Auto sheet. The
+  earlier reserved Multiplier chip on non-event boards is gone (only during an event, on the frontier board).
