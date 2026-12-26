@@ -10272,3 +10272,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - 20 h stays over the line on small, from the odds read (§14).
 - [Work log](worklogs/claude/20261226-claude-v1-q3-010.md).
 
+
+<!-- change: 20261226-claude-demo1-034 -->
+### 20261226-claude-demo1-034 — demo refresh: S2's raid perf margin (the odds read sliced over idle), Q3
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s2 @ 146cca23 and v1-q3 @ baf61e65; ledger only. Skipped: none.
+- Evidence: tsc 0; vitest 3705 passed, 0 failed; preview build OK; smoke clean; the 20h odds read is unchanged. [Work log](worklogs/claude/20261226-claude-demo1-034.md).
