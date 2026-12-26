@@ -7230,3 +7230,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-027 — Q2: E1b 268555b2 merged; the board still decides raids under v2 (guard live, 24 seeds: tileShare −0.2, boardDmg +4.4, heal +0.4)
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` 268555b2.
 - `tests/econv2-guard.test.ts`: the lead's ±5-point board guard is live under LONG_GUARDS on 24 seeds. [Work log](worklogs/claude/20261226-claude-v1-q2-027.md).
+
+<!-- change: 20261226-claude-v1-q2-028 -->
+### 20261226-claude-v1-q2-028 — Q2: three bands re-ruled for H1's D1 mercy (lead): greedy late pace ≤ 1.45×, dedicated 8–12 h ≤ 75%, final-boss HP ≤ 0.68
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Documented in `tests/v10-balance.test.ts` and `tests/v08-board-bites.test.ts`. LONG verification comes when the mercy code lands. [Work log](worklogs/claude/20261226-claude-v1-q2-028.md).
