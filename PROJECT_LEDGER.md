@@ -6110,3 +6110,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
   - new build sessions replacing the design-only sessions, which declined src/ work;
   - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-v1-s3-001 -->
+### 20261226-claude-v1-s3-001 — v1.0 S3: the Crew grid in the look of Tommy's mock-up
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). Branch `claude/v1-s3`, for `claude/v1-ui`.
+- Crew now has:
+  - the header "Crew · 30 staff · 30 on duty · 0 idle" with Hire;
+  - "All 30" filter, Power sort and Select;
+  - a three-column grid of big portrait cards: name, Lv · role, labelled Power, dungeon tag;
+  - a footer with "N open desks" and the Staffing plan as the one primary.
+- Staff every desk, bill first, moved into the Crew actions menu. The card's footer line is the slot for E8's "why capped" line (`Row.capNote`). The monster file gets the cards' soft wash and display name.
+- No engine or balance change. Crew tests and e2e are updated. [Work log](worklogs/claude/20261226-claude-v1-s3-001.md).
