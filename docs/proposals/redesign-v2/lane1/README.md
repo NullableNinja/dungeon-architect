@@ -152,3 +152,19 @@ No gameplay rule changes. Everything else is presentation and flow.
   painted scene piece framed for one place per screen (560–720 × 900, no empty headroom, silhouettes in the lit windows,
   an emblem instead of a sign plate), a chimney-smoke part, a sagging bunting tile, and a side-by-side with the mock in
   acceptance.
+
+## Round 6: the v2 skin from Tommy's mock-ups
+- Kit re-taken from claude/redesign-v2 at 2d79bd7 (kit, reference/, LANGUAGE §6b).
+- **Town is now home direction D: [town-d](town-d/index.html)** (was town-a4; `town-a4/` and `town/` forward to it).
+  It uses the kit's street pieces: `.k-arrow` squares, the `.k-place` card with one deep-red Go in, the outlined
+  Directory, the display face for the district and the place name, cream HUD pills with no "+" (§6b), and the dark bar
+  with Defend as a dark tab. The mock is `../reference/tommy-chatgpt-town-street.png` (my earlier WebP copy is removed).
+- **Dungeons:** the Next card's button is the room's one deep-red primary (Post all / Post / Party / Go); the lens is an
+  outlined tool. The board now starts under the Endless card whatever its height, and the run plates sit inside the board
+  area (the panel inset and the new type sizes had pushed them under the card); the "31.3K power" line no longer wraps.
+- **Raid:** the room is on the paper panel (status strip and dock on paper, the board art stays dark); Roll is the one
+  deep-red primary; Autopilot, Multiplier and Speed are outlined tools; fork cards and the card shrine are gold-framed
+  choice cards.
+- **Battle:** stake line and team totals on paper; Speed and Skip to the result are outlined tools; the result card's
+  Next raid / Continue is the one deep-red primary.
+- **Results:** already paper; Details and Get stronger are outlined tools; Next raid is the deep-red primary.

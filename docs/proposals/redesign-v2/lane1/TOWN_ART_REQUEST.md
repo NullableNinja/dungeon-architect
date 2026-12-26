@@ -4,19 +4,19 @@
 said of it: "I like the street, but right now it looks like shit". All four problems are real: the art looks cheap and
 clip-art-like; the scene is empty and flat; the UI sits on top of it; and the vibe is too cartoonish for the adult
 dark-corporate tone. Layout and lighting are being solved in code (`docs/proposals/redesign-v2/lane1/town-a1`, `-a2`,
-`-a3`, and now **`town-a4`**, one place per screen). **The art has to be repainted.** This item replaces doc 59's street art.
+`-a3`, and now **`town-d`**, one place per screen). **The art has to be repainted.** This item replaces doc 59's street art.
 
 **Primary style reference (updated 2026-12-26): Tommy's mock,
-`docs/proposals/redesign-v2/lane1/reference/tommy-chatgpt-street-mock.webp`.** It is the target for look and layout.
+`docs/proposals/redesign-v2/reference/tommy-chatgpt-town-street.png`.** It is the target for look and layout.
 Where this document and the mock disagree, the mock wins. Its layout is built in
-`docs/proposals/redesign-v2/lane1/town-a4/index.html`: one place per screen, centred, neighbours peeking in at the
+`docs/proposals/redesign-v2/lane1/town-d/index.html`: one place per screen, centred, neighbours peeking in at the
 edges, arrows, a Directory and a place card under the street. So **each facade is now a full painted scene framed for a
 one-per-screen view** (§2), on a camera shared by every facade so that the neighbours at the edges line up. It keeps doc 59's paths, manifest, processor and validator
 conventions, so the runtime only has to switch a table.
 
 Read first: `docs/59_TOWN_ART.md` (the conventions this item extends), `docs/51_CREATIVE_DIRECTION.md` A1–A10,
 `art-source/town-library/README.md`, `art-source/town-library/validate.py`, `tools/process-v05-art.py` `town()`, and
-the mock, and `town-a4` (open it from disk, states `fresh`, `3h`, `20h` and `ready`; it uses today's art, edge-free).
+the mock, and `town-d` (open it from disk, states `fresh`, `3h`, `20h` and `ready`; it uses today's art, edge-free).
 
 ---
 
@@ -168,7 +168,7 @@ All sizes are 2× and exact. Batches run **S1 → S2 → S3** back to back, one 
   the soft under-building shadow in the runtime only.
 - Add the new ids to `TOWN_STRIPS` (`skyline-far`, `skyline-mid`, `skyline-near`, `fog`) and carry the `emblem` and
   `door` boxes into `artLibrary.json`.
-- The runtime layout is `town-a4`: a scroll-snap strip, one slot per place at 78% of the width, the facade sized by
+- The runtime layout is `town-d`: a scroll-snap strip, one slot per place at 78% of the width, the facade sized by
   height, a lamp between slots, arrows that step one slot, and the place card and Directory in the DOM. The reflections
   and warm pools on the cobbles are CSS. Until S1 lands, the prototype uses the un-baked masters of today's art.
 - Map `memo` to Memo from the Board (it replaces `noticeboard` and `archive` on the street).
@@ -179,7 +179,7 @@ All sizes are 2× and exact. Batches run **S1 → S2 → S3** back to back, one 
 2. **A contact sheet per batch**, `art-source/town-library/gallery/s<N>-street.webp`, showing:
    - the batch's facades side by side on the `road` with the three skyline layers, the sky, the lamps and fog behind
      them, at display size (half the 2× sizes), **unlit and lit** (two rows);
-   - **the mock match:** a **390 × 844 phone crop in the `town-a4` layout** (the Tavern centred, Dungeons and Head
+   - **the mock match:** a **390 × 844 phone crop in the `town-d` layout** (the Tavern centred, Dungeons and Head
      Office peeking in at the edges, with the skyline, bunting, lamp and cobbles), **side by side with Tommy's mock** at the
      same size. A second crop adds a monster and a hero on the pavement, so the character contrast can be judged;
    - each facade on cream and on basalt (as doc 59 §2);
@@ -195,8 +195,8 @@ All sizes are 2× and exact. Batches run **S1 → S2 → S3** back to back, one 
 > corporation in Hell. Read `docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md` (this item: art direction, one
 > camera, the asset table, files and acceptance), then `docs/59_TOWN_ART.md`, `docs/51_CREATIVE_DIRECTION.md` A1–A10
 > and `art-source/town-library/README.md`. **Look at the primary style reference first:
-> `docs/proposals/redesign-v2/lane1/reference/tommy-chatgpt-street-mock.webp`. Match its look; where this item and the
-> mock disagree, the mock wins.** Open `docs/proposals/redesign-v2/lane1/town-a4/index.html` from disk to see the
+> `docs/proposals/redesign-v2/reference/tommy-chatgpt-town-street.png`. Match its look; where this item and the
+> mock disagree, the mock wins.** Open `docs/proposals/redesign-v2/lane1/town-d/index.html` from disk to see the
 > one-place-per-screen layout the art goes into. Make batch **S1** exactly: the ids, sizes, layers and frames in §3, one
 > shared camera framed for one place per screen (§2), each facade a full painted scene piece on transparent, no white
 > die-cut edge, no text, a painted emblem and the door box in the manifest. Write masters to

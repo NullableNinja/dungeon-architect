@@ -5977,3 +5977,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-032 -->
 ### 20261226-claude-redesign-orch-032 — Redesign v2 doc 69: final counts and open items
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-032.md).
+
+<!-- change: 20261226-claude-redesign-l1-013 -->
+### 20261226-claude-redesign-l1-013 — Redesign v2 Lane 1: the v2 skin (Tommy's mock-ups) on Town D and the four core rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
+- Town A4 becomes home direction [town-d](docs/proposals/redesign-v2/lane1/town-d/index.html) using the kit's street pieces. Dungeons, raid, battle and results now use the paper panel, the display titles, one deep-red primary, outlined tools and gold-framed choice cards. Fixed: the Dungeons board sat under the Endless card. Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-013.md).
