@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Redesign v2 · Town street, variant A1: Dusk walk · Dungeon Architect</title>
+<title>Redesign v2 · Town street (layout and lighting, final art pending), variant A1: Dusk walk · Dungeon Architect</title>
 <link rel="stylesheet" href="../../kit/kit.css">
 <link rel="stylesheet" href="../_shared/street.css">
 <style>
@@ -21,8 +21,8 @@
   const { D } = window.L1TOWN;
   const V = { id: 'a1', scale: 1.45, par: { sky: 0.08, ridge: 0.25, front: 1.2 }, embers: 12, signposts: true, bunting: false };
   window.ROOM = {
-    lane: 1, id: 'town-a1', title: 'Town street · variant A1: Dusk walk', type: 'hub',
-    summary: '<b>Variant A1 · Dusk walk.</b> The street at dusk with the volcano glowing on the horizon. Five layers move at different speeds as you walk (sky, the lit skyline ridge, the facades on one ground line, the road, the lamps). A dusk wash is masked onto every facade, so the baked white edges read as rim light, not stickers. Windows are lit from the art library’s own boxes, lamps throw warm pools, a light fog drifts and a few embers rise. Names and status live on brass plates hung from each facade, and <b>the next place is lit by a beam</b> and centred when the street opens. Existing art plus CSS only. Sibling variants: <a href="../town-a2/index.html">A2 After hours</a> · <a href="../town-a3/index.html">A3 Street level</a>.',
+    lane: 1, id: 'town-a1', title: 'Town street · variant A1: Dusk walk (layout and lighting, final art pending)', type: 'hub',
+    summary: '<b>Layout and lighting, final art pending:</b> the art is being repainted (see <a href="../TOWN_ART_REQUEST.md">the art request</a>); these use today’s art to show composition, light and where the UI sits. <b>Variant A1 · Dusk walk.</b> The street at dusk with the volcano glowing on the horizon. Five layers move at different speeds as you walk (sky, the lit skyline ridge, the facades on one ground line, the road, the lamps). A dusk wash is masked onto every facade, so the baked white edges read as rim light, not stickers. Windows are lit from the art library’s own boxes, lamps throw warm pools, a light fog drifts and a few embers rise. Names and status live on brass plates hung from each facade, and <b>the next place is lit by a beam</b> and centred when the street opens. Existing art plus CSS only. Sibling variants: <a href="../town-a2/index.html">A2 After hours</a> · <a href="../town-a3/index.html">A3 Street level</a>.',
     why: 'Town is home: walk the street to visit a place. The lit building is your next step; Defend starts a raid; Supervisors’ takings wait on the brass plate.',
     states: window.L1TOWN.STATES, data: D,
     render(state, d, K) {
