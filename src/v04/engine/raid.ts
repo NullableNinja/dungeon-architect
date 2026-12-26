@@ -795,8 +795,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
+    const staged = introLoss(c, n); // v1.0 E6 docs/74 §6
     const downed = r.heroes.filter(h => h.hp <= 0).length;
-    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // ruling A-06: Leave forfeits consolation; v1.0 R-061; v1.0 W2 R-074 streak
+    gold = abandoned ? 0 : staged ? staged.gold : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // v1.0 E6: a staged D1 loss pays a flat consolation; ruling A-06: Leave forfeits consolation; v1.0 R-061; v1.0 W2 R-074 streak
     next = { ...next, gold: next.gold + gold };
   }
   // Temp Agency payroll: every temp who fought or is still at a desk, taken from this raid's takings only.
@@ -805,7 +806,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const salary = Math.min(gold, temps * tempSalary(n));
   if (salary > 0) { gold -= salary; next = { ...next, gold: next.gold - salary }; }
   // v0.9 (docs/38, doc 34 A-06 residual): a Leave once the party has moved loses what they carry, exactly as an escape.
-  if (!won && (!abandoned || leaveSteals(r))) {
+  if (!won && (!abandoned || leaveSteals(r)) && !introLoss(c, n)) { // v1.0 E6: a staged D1 loss steals nothing
     const theft = escapeTheft(next, r, fresh);
     stolenGold = theft.gold;
     if (theft.item) stolenItem = { defId: theft.item.defId, rarity: theft.item.rarity, level: theft.item.level, ...(theft.item.affix ? { affix: theft.item.affix } : {}) };

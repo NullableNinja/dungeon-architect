@@ -6816,3 +6816,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-014 — I2 wiring: E6 staging 4: introTileKind on landing
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `raid.ts` land reads the tile kind through `introTileKind(c, r0.dungeon, r0.raidNo, tile.kind)` (E6 WIRING 4); the tile object is reused unchanged when the kind is unchanged. [Work log](worklogs/claude/20261226-claude-v1-i2-014.md).
+
+<!-- change: 20261226-claude-v1-i2-015 -->
+### 20261226-claude-v1-i2-015 — I2 wiring: E6 staging 5: introLoss consolation and no theft
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `raid.ts` finishRaid on a loss: with `introLoss(c, n)` pay its flat gold instead of the consolation, and skip `escapeTheft` (E6 WIRING 5). A Leave still forfeits (abandoned → 0). [Work log](worklogs/claude/20261226-claude-v1-i2-015.md).
