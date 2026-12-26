@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live events · The Swag Binder (album) · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../_shared/ev.css">
+<style>
+  .bi-set { position: relative; display: grid; gap: 6px; padding: var(--s2) var(--s3) var(--s3); margin-top: var(--s2); border-radius: var(--r-card); background: var(--surface-card) url('../../kit/art/ui/texture-paper_ledger.webp') center / 300px; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .bi-set.is-featured { box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-2); }
+  .bi-set.is-done { background: var(--surface-note); }
+  .bi-sh { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+  .bi-sh b { font: 800 var(--t-title)/1.1 var(--f-body); } .bi-sh small { font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); white-space: nowrap; }
+  .bi-row { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+  .bi-st { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r-chit); background: rgb(255 250 240 / .7); box-shadow: inset 0 0 0 1px var(--edge); }
+  .bi-st img { width: 86%; height: 86%; filter: drop-shadow(0 1px 0 var(--die-cut)) drop-shadow(0 -1px 0 var(--die-cut)) drop-shadow(1px 0 0 var(--die-cut)) drop-shadow(-1px 0 0 var(--die-cut)); }
+  .bi-st.is-missing { background: transparent; box-shadow: inset 0 0 0 1.5px var(--edge-dk); }
+  .bi-st.is-missing img { filter: grayscale(1) brightness(.2) opacity(.18); }
+  .bi-st i { position: absolute; right: 1px; bottom: 0; font: 900 var(--t-caption)/1 var(--f-body); font-style: normal; color: var(--role-reward-ink); }
+  .bi-pay { display: flex; gap: 6px; align-items: center; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .bi-pay img { width: 22px; height: 22px; }
+  .bi-tag { position: absolute; top: -9px; left: 10px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--role-select); color: var(--text-on-dark); font: 900 var(--t-caption)/1.3 var(--f-body); }
+  .bi-reveal { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); width: 100%; max-width: 320px; }
+  .bi-card { display: grid; justify-items: center; gap: 4px; padding: var(--s2); border-radius: var(--r-card); background: var(--v9-page-hi); color: var(--text); box-shadow: var(--lift-3); font: 800 var(--t-caption)/1.15 var(--f-body); }
+  .k-ceremony-body .bi-card img { width: 72px; height: 72px; }
+  .bi-card.is-new { box-shadow: 0 0 0 3px var(--role-reward), var(--lift-3); }
+</style>
+</head>
+<body>
+<script src="../_shared/ev.js"></script>
+<script>
+/* The season album: 4 pages × 9 stickers (simulator BINDER), Season 1 "Onboarding Season". Placeholder sticker art from the
+   kit until the season's 36-cell sticker atlas is drawn (doc 72 §11). Controls say "page" (LANGUAGE §2 bans "set"). */
+const SETS = [
+  ['Welcome Mugs', 'ui', ['stat-hp', 'stat-grit', 'stat-luck', 'stat-speed', 'stat-magic', 'stat-crit', 'stat-dodge', 'stat-might', 'stat-sorcery']],
+  ['ID Badges', 'ui', ['rank-rank_1', 'rank-rank_2', 'rank-rank_3', 'rank-rank_4', 'rank-rank_5', 'rank-rank_6', 'rank-rank_7', 'rank-rank_8', 'rank-flagship']],
+  ['Orientation Binders', 'ui', ['emblem-shred', 'emblem-permit', 'emblem-red_tape', 'emblem-remodel', 'emblem-relocate', 'emblem-synergy', 'emblem-haul', 'emblem-get_stronger', 'emblem-goal_long']],
+  ['Trust Falls', 'ui', ['stat-attack', 'stat-defence', 'stat-card', 'stat-chest', 'stat-bones', 'stat-gems', 'stat-gem_cluster', 'stat-bone_pile', 'stat-promotion']],
+];
+const STARS = [1, 1, 1, 2, 2, 3, 3, 4, 5];
+const PAY = ['+30 gems · Supply Crate', '+30 gems · Supply Crate', '+30 gems · Supply Crate', '+30 gems · Supply Crate'];
+const art = (set, i) => SETS[set][1] === 'monsters' ? `monsters/${SETS[set][2][i]}.webp` : SETS[set][1] === 'gear' ? `gear/${SETS[set][2][i]}.webp` : `ui/${SETS[set][2][i]}.webp`;
+function owned(total, seed) { const r = EV.rng(seed); const ids = Array.from({ length: 36 }, (_, i) => i); const w = ids.map((i) => [0, 10, 6, 3.5, 1.6, 0.7][STARS[i % 9]] * (Math.floor(i / 9) === 0 ? 2 : 1)); const have = new Set();
+  while (have.size < total) { let x = r() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 36; i += 1) { x -= w[i]; if (x <= 0) { have.add(i); break; } } } return have; }
+let B = null;
+window.ROOM = {
+  lane: 'events', id: 'binder', title: 'The Swag Binder: the season album', type: 'list',
+  summary: 'The Binder holds one album per season. Season 1 (Onboarding Season) has 4 pages of 9 swag stickers, collected from Swag Bags (3 stickers each) earned on the track, the festival\'s Photo booth and big prizes. Each week features one page at double odds. Duplicates become Swap Points that buy any missing sticker you choose, so the last sticker never depends on luck. A daily 3 × 20 min player finishes in week 6 of the 7-week season (simulator §5); unfinished pages wait for the season to return.',
+  why: 'Collect this season\'s swag from Swag Bags. Finish a page for gems and a crate. Duplicates become Swap Points for stickers you are missing.',
+  states: [['fresh', 'Week 2 · 2 of 36'], ['3h', 'Week 4 · 19 of 36'], ['20h', 'Week 6 · 33 of 36'], ['open', 'Open a Swag Bag']],
+  data: { fresh: { ...EV.state.fresh, have: 2, bags: 1, points: 0, week: 2 }, '3h': { ...EV.state['3h'], have: 19, bags: 2, points: 9, week: 4 }, '20h': { ...EV.state['20h'], have: 33, bags: 0, points: 38, week: 6 }, open: { ...EV.state['3h'], have: 19, bags: 2, points: 9, open: true, week: 4 } },
+  render(state, d, K) {
+    const have = owned(d.have, 9); B = { have };
+    const sets = SETS.map(([name], s) => {
+      const n = [...Array(9).keys()].filter((i) => have.has(s * 9 + i)).length;
+      const row = STARS.map((st, i) => `<span class="bi-st${have.has(s * 9 + i) ? '' : ' is-missing'}" aria-label="${have.has(s * 9 + i) ? 'Have' : 'Missing'}, ${st} star">${SETS[s][1] === 'monsters' ? K.sprite(art(s, i), '') : K.icon(art(s, i), '')}<i>${'★'.repeat(st > 3 ? 1 : 0)}${st > 3 ? st : ''}</i></span>`).join('');
+      return `<div class="bi-set${s === (d.week - 1) % 4 ? ' is-featured' : ''}${n === 9 ? ' is-done' : ''}">${s === (d.week - 1) % 4 ? '<span class="bi-tag">Featured this week · ×2 odds</span>' : ''}<div class="bi-sh"><b>${name}</b><small>${n === 9 ? 'Page done' : K.frac(n, 9)}</small></div><div class="bi-row">${row}</div><div class="bi-pay">${K.icon('ui/stat-gems.webp', '')}<span>Page prize: ${PAY[s]}</span></div></div>`;
+    }).join('');
+    const dock = d.bags ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" style="width:100%" data-goto-state="open">Open ${d.bags} Swag Bag${d.bags > 1 ? 's' : ''} · ${d.bags * 3} stickers</button>`
+      : K.next({ title: d.points >= 36 ? 'Swap for your missing 5★' : 'Earn Swag Bags', meta: d.points >= 36 ? `${d.points} Swap Points · a 5★ costs 36` : `Track steps 4, 8, 16, 22, 26, 28 · ${d.points} Swap Points`, go: d.points >= 36 ? 'Swap' : 'Defend', img: EV.icon.swag, attrs: 'data-goto-room="../board/index.html#3h"' });
+    let html = `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['gems', 25 + d.have] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Swag Binder', `Season ${EV.season.n} album · week ${d.week} of 7`)}` +
+      `<div class="k-filters"><span class="ev-pill">${K.icon(EV.icon.binder, '')}${K.frac(d.have, 36)} stickers</span><span class="ev-pill">Swap Points ${d.points}</span><span class="k-grow"></span><button type="button" class="ds-chip ds-press" data-hit="44" data-open="bi-swap">Swap ▾</button></div>` +
+      `<div class="k-scroll">${sets}<p class="ev-why" style="margin:12px 0">Album prize: Legendary Crate + New Hire frame. Pages wait if the season ends.</p></div><div class="k-dock">${dock}</div></section></div>${K.bar('town', { defend: { sub: 'D' + d.d, compact: !!d.open } })}</div>` +
+      K.sheet('bi-swap', 'Swag Swap', `<div class="k-list">${[[1, 8], [2, 12], [3, 18], [4, 26], [5, 36]].map(([s, c]) => `<div class="k-row"><span class="k-lv">${s}★</span><span><b class="k-row-t">Any missing ${s}★ sticker</b><span class="k-row-m">${c} Swap Points</span></span><button type="button" class="ds-btn ds-btn--secondary ds-press" ${d.points < c ? 'aria-disabled="true"' : ''} data-toast="${d.points < c ? 'Need ' + (c - d.points) + ' more Swap Points' : 'Pick the sticker you want'}">${d.points < c ? 'Need ' + (c - d.points) : 'Swap'}</button></div>`).join('')}</div>`, { why: 'A duplicate N★ sticker is worth N Swap Points. You choose what to swap for.', half: true });
+    if (d.open) {
+      const pulls = [[0, 1, true], [3, 3, false], [2, 7, true]];
+      html += `<div class="k-ceremony ev-pop" id="bi-open" role="dialog" aria-label="Swag Bag opened"><button type="button" class="ds-btn ds-btn--ghost k-skip ds-press" data-goto-state="3h" style="color:var(--text-on-dark)">Skip</button>` +
+        `<div class="k-ceremony-body">${K.icon(EV.icon.swag, '')}<h2>Swag Bag</h2><div class="bi-reveal">${pulls.map(([s, i, nw]) => `<div class="bi-card ${nw ? 'is-new' : ''}">${SETS[s][1] === 'monsters' ? K.sprite(art(s, i), '') : K.icon(art(s, i), '')}${nw ? 'New' : 'Duplicate · +' + STARS[i] + ' points'}<br>${SETS[s][0]}</div>`).join('')}</div><p class="ev-dark-why">2 new · album 21 of 36 · Welcome Mugs 8 of 9</p></div>` +
+        `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="3h">Open the next bag · 1 left</button></div></div>`;
+    }
+    return html;
+  },
+  before: {},
+  notes: {
+    confusing: ['No collection spans the main game\'s weeks; the Competitor Analysis Agent Album lived inside a side mode and retires with it (LANGUAGE §2b).'],
+    changed: ['One album per season inside the Binder: 4 pages × 9 stickers in the season\'s theme, a featured page each week at ×2 odds, page prizes of 30 gems + a Supply Crate (doc 73 §1.4), a Legendary Crate and a frame for the whole album.', 'Pity you can steer: duplicates become Swap Points (N per N★) and buy any missing sticker; a 5★ costs 36.', 'Nothing expires: unfinished pages wait for the season to return (Priya rule 1); Swap Points carry between seasons.', 'Tiles show art, star and owned/missing only (C12); the word on controls is "page" (LANGUAGE §2).'],
+    taps: [['Open a Swag Bag', '—', 2], ['Swap a duplicate', '—', 3]],
+    perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room. Placeholder stickers are the lightest kit icons, so the first view fits the 350 KB budget; the real season sticker sheet is one 36-cell atlas at 2× tile size (~60 KB).' },
+    tommy: [{ rule: 'No season album exists.', proposal: 'A 36-sticker album per 7-week season, finished in week 6 by a daily player; unfinished pages return with the season.', why: 'A collection with a season-long arc and no expiry.' }],
+    links: EV.links,
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C14: true, MO5: true, STATES: true },
+};
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

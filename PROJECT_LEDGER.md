@@ -5785,3 +5785,38 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-022 -->
 ### 20261226-claude-redesign-orch-022 — Redesign v2 phase 3: merge the Endless Dungeon and PvP
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 0c5cc73 (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-022.md).
+
+<!-- change: 20261226-claude-events-001 -->
+### 20261226-claude-events-001 — Live events proposal: every roll matters, a weekly rotation, one daily job (doc 72)
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` from `claude/redesign-v2` 6ada89b. Design and prototype phase only: no src/ change, version unchanged, no deploy.
+- Tommy's ask: an "X factor where every roll is meaningful" plus stock events rotating weekly that add resources. Proposal in [doc 72](docs/72_LIVE_EVENTS.md): frontier-board event stickers, Jackpot corner, hot faces, Overtime ×2/×5 for Coffee, Pending Tray, Productivity streak; 4 headline events (Shred Week, The Office Party, Performance Review Season, Budget Season) + 2 flashes (Fire Drill, Casual Friday) with peg-drop, festival board, scratch card and wheel mini-games; Swag Binder album; Today's Job. Replaces the Daily Briefing, absorbs Market Research dailies and Board Meeting timers, retires Special Projects and the active streak (Tommy decisions D1–D11).
+- Evidence: `tools/sim/proposals/live-events/` 6/6 pass ([results](tools/sim/proposals/live-events/results.md)): daily player finishes the 30-step track on day 5, event gold 9.6–14.5% of raid gold at every depth (continuous 5–6.6%), pushing the frontier beats farming on both curves, Auto Overtime = best threshold. Seven static prototypes in `docs/proposals/redesign-v2/events/` checked in Chromium at 390×844.
+- Status: PROPOSED; awaits Tommy, economy-v2's R function and the Endless designer's hook choice. [Work log](worklogs/claude/20261226-claude-events-001.md).
+
+<!-- change: 20261226-claude-events-002 -->
+### 20261226-claude-events-002 — Live events v2: Tommy's merged set and 7-week seasons (doc 72)
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on 203301b. Design only: no src/ change.
+- Doc 72 now follows LANGUAGE §2b (Tommy approved): the Multiplier and re-rolls are paid in Red Tape (no Coffee); no bones rewards; event gems 10/week (doc 73 §11); Today's Job is delivered in the Memo from the Board; Petty Cash, the Vending Machine and envelopes move into events; Special Projects point at doc 71 (Endless Overtime floors carry stickers); Sponsored memo +1 Raffle Ticket 3/day on mini-game screens.
+- New §8 Seasons (the lead's ask): 7 weeks (4 headlines, 2 encores, The All-Hands finale week), four stock themes, a 30-tier pass (Payroll/Executive Track, Merit; doc 73 owns economics), a 4-page season album, a season finale, and a sample Season 1 calendar.
+- Evidence: simulator 6/6 ([results](tools/sim/proposals/live-events/results.md)): daily event gold 7.0–8.8% of raid gold at every depth (12% with Sponsored memos), track done day 5, album week 6 of 7, push beats farm. Prototypes re-checked in Chromium.
+- Status: PROPOSED; Tommy D1–D12. [Work log](worklogs/claude/20261226-claude-events-002.md).
+
+<!-- change: 20261226-claude-events-003 -->
+### 20261226-claude-events-003 — Live events: orchestrator review round 3 fixes
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on 39014c8. Design only: no src/ change.
+- What changed:
+  - The roll multiplier is renamed **Rush ×2 / ×5** (LANGUAGE §2 @ 9733596).
+  - Today's Job becomes an event-only **event job**, so it no longer duplicates the Memo from the Board's daily goals.
+  - Events is its own Town place, pending Tommy (doc 72 D10; the replacement idea is withdrawn).
+  - The Sponsored memo now reads "+1 roll".
+  - The track uses the kit's `k-titled` title bar.
+  - The Binder's first view fits the image budget.
+  - The kit, LANGUAGE.md and ROOMS.md were re-taken from `claude/redesign-v2` at 9733596.
+- Evidence:
+  - The simulator passes 6 of 6, with unchanged numbers.
+  - Every prototype state passes the kit's live checks in Chromium.
+- [Work log](worklogs/claude/20261226-claude-events-003.md).
+
+<!-- change: 20261226-claude-redesign-orch-023 -->
+### 20261226-claude-redesign-orch-023 — Redesign v2 phase 3: merge Live events
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/live-events` @ bcefc4c (folder `docs/proposals/redesign-v2/events`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-023.md).
