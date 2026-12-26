@@ -8282,6 +8282,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Q1-015: the careers card is titled "Career Paths Are Open" and no longer fires once a monster follows a path (old saves).
 - Q1-005: the pause fires at the 2nd loss, per the engine probe and Q1's own journal step 022. The later cards counted 3 and 4 because the bot pressed Retry.
 - Evidence: tests failed first; tsc 0; full vitest 2629 passed, 0 failed; LONG_GUARDS 62/62; phone e2e 42 passed. [Work log](worklogs/claude/20261226-claude-h1-005.md).
+<!-- change: 20261226-claude-hubfab-001 -->
+### 20261226-claude-hubfab-001 — Preview hub button: accessible name starts with its visible text; top-centre placement (from DEMO-1)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2 reported 9 VITE_PREVIEW e2e axe failures (label-content-name-mismatch on `.pv-fab`), already fixed on `claude/v1-demo`.
+- `ui/preview/PreviewHub.tsx`: the aria-label is now `New · N: new features in preview`. `ui/preview/preview.css` is taken from `claude/v1-demo` 32549d5d: a 22 px pill at top centre that overlaps no button, measured by DEMO-1 at 390×844.
+- DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
+- Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).
 
 <!-- change: 20261226-claude-v1-e1-011 -->
 ### 20261226-claude-v1-e1-011 — E1b: ECON_V2.enabled reads the switch AND the active save's econ: 2 flag
@@ -8963,3 +8969,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - v04.css is the lead's file, so this commit stands alone (doc 78 §2). Gates: system-lint 25/25; browser check at 390×844.
   [Work log](worklogs/claude/20261226-claude-v1-q3-004.md).
 
+
+<!-- change: 20261226-claude-v1-e2-012 -->
+### 20261226-claude-v1-e2-012 — E2: the Endless card as its own small module, and a full-screen overlay
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `ui/endless/EndlessCard.tsx` and `card.css` (hidden with the switch off; locked before the D3 clear, tappable in the preview) and `EndlessOverlay`. Evidence: `tsc` 0; endless UI and lint green. [Work log](worklogs/claude/20261226-claude-v1-e2-012.md).
+
+<!-- change: 20261226-claude-v1-e2-013 -->
+### 20261226-claude-v1-e2-013 — E2: the Endless Dungeon card at the end of the Dungeons tab's dungeon list
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), at the lead's request. `HomeScreen.tsx`: the portfolio ends with `EndlessCard` (locked until the D3 clear), which opens `EndlessOverlay` (a lazy chunk). Nothing renders with the switch off. Evidence: `tsc` 0; endless UI 11 passed (the HomeScreen flow included); a real-app check at 390×844. [Work log](worklogs/claude/20261226-claude-v1-e2-013.md).
