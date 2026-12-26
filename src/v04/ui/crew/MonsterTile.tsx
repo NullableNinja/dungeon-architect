@@ -14,6 +14,12 @@ export const BUST: CSSProperties = { backgroundSize: '300% 150%', backgroundPosi
 /** The same frame in the card's 6:5 portrait: head and shoulders, a little closer than the polaroid. */
 export const PORTRAIT: CSSProperties = { backgroundSize: '300% 180%', backgroundPosition: '12.5% 6%' };
 
+/** Doc 70 §3.6.1: a number in its magnitude with the suffix drawn heavier than the digits ("30.0" + "K"). */
+export function Num({ v }: { v: number }) {
+  const t = num(v), m = /^(-?[\d.,]+)(\D*)$/.exec(t);
+  return <b className="cr-num">{m ? <>{m[1]}{m[2] && <span className="cr-suf">{m[2]}</span>}</> : t}</b>;
+}
+
 export const MonsterTile = memo(function MonsterTile({ row, selecting = false, selected = false, onTap, as = 'button' }: {
   row: Row; selecting?: boolean; selected?: boolean; onTap?: (uid: string) => void; as?: 'button' | 'div';
 }) {
@@ -29,7 +35,7 @@ export const MonsterTile = memo(function MonsterTile({ row, selecting = false, s
     <span className="ds-sr">, {row.typeName}, {RARITY_LABEL[row.rarity]}, </span>
     <span className="cr-meta">Lv {m.level}<span className="ds-sr">{row.atCap ? ' (max)' : ''}</span> · {ROLE_NAMES[row.role]}</span>
     <span className="ds-sr">, </span>
-    <span className="cr-pwr"><b>{num(row.power)}</b> Power</span>
+    <span className="cr-pwr"><Num v={row.power} /> Power</span>
     <span className="ds-sr">, </span>
     <span className={`cr-where${row.capNote ? ' is-capped' : post ? '' : ' is-idle'}`} data-cap-slot>
       {row.capNote ?? (post ? `D${post.n}` : 'Break room')}

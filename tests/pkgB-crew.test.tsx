@@ -402,33 +402,36 @@ describe('Crew actions and the dock: engine calls', () => {
     click($('[data-opt="auto"]'));
     expect(live.c.prefs.autoEquip).toBe(!before);
   });
-  it('Staff every desk (Crew actions menu) is staffEveryDesk, quoted a frame after Crew paints, the bill first', async () => {
+  it('Fill every paying post (the footer primary) is staffEveryDesk, quoted a frame after Crew paints, the bill first', async () => {
     const start = { ...c8, raid: null };
     const plan = planStaffEveryDesk(start);
     mount(<Live start={start} />);
     await reactAct(async () => { await new Promise(r => setTimeout(r, 60)); });
-    click($('[data-crew-actions]'));
-    const opt = $('[data-opt="fill"]')!;
-    expect(opt.textContent).toContain(`hire ${plan.hires.n}`);
+    const btn = $('[data-crew-fill]')!;
+    expect(btn.textContent).toContain('Fill every paying post');
+    expect(btn.textContent!.toLowerCase()).toContain(`hire ${num(plan.hires.n)}`);
     if (plan.posted || plan.hires.n) {
-      click(opt);
+      click(btn);
       // the bill first: nothing has changed yet
-      expect(dialog('Staff every desk')).toBeTruthy();
+      expect(dialog('Fill every paying post')).toBeTruthy();
       expect(live.c).toBe(start);
       expect($('[data-staff-ledger]')!.textContent).toContain('Post from the break room');
       click($('[data-staff-confirm]'));
-      expect(dialog('Staff every desk')).toBeNull();
+      expect(dialog('Fill every paying post')).toBeNull();
       expect(live.c.monsters.map(m => m.uid)).toEqual(staffEveryDesk(start).company.monsters.map(m => m.uid));
       expect(live.c.gold).toBe(staffEveryDesk(start).company.gold);
-    } else expect(opt.getAttribute('aria-disabled')).toBe('true');
+    } else expect(btn.getAttribute('aria-disabled')).toBe('true');
   });
-  it('v1.0 S3 footer: the open desks and the Staffing plan, which opens the plan', () => {
+  it('v1.0 S3 footer: the empty posts, and "All posts" in the menu opens the Posts sheet', () => {
     const start = { ...c8, raid: null };
     mount(<Live start={start} />);
     const foot = $('[data-crew-foot]')!;
     expect(foot.querySelector('[data-open-desks]')!.getAttribute('data-open-desks')).toBe(String(openDeskCount(start)));
-    expect(foot.textContent).toMatch(new RegExp(`${openDeskCount(start)} open desks?`));
-    click($('[data-crew-staffing]'));
+    expect(foot.textContent).toMatch(new RegExp(`${num(openDeskCount(start))} empty posts?`));
+    expect(foot.textContent).not.toMatch(/desk|Staffing plan/i); // approved words (I1, Lane 2 L3)
+    expect($$('.ds-btn--primary').length).toBe(1); // one deep-red primary on screen
+    click($('[data-crew-actions]'));
+    click($('[data-opt="staffing"]'));
     expect(dialog('Staffing plan')).toBeTruthy();
   });
   it('v1.0 S3 card: name, "Lv · role", labelled Power and the dungeon tag; the footer line is the cap slot', () => {

@@ -26,7 +26,7 @@ import { AutoMergeButton, StaffingPlan } from './StaffingPlan';
 import { withReward } from './reward/store';
 import { mergerMoment } from './reward/moments';
 import { ROLE_NAMES } from './describe';
-import { MonsterTile } from './crew/MonsterTile';
+import { MonsterTile, Num } from './crew/MonsterTile';
 import { MonsterFile, MergeLedger } from './crew/MonsterFile';
 import { Chip, CrewIcon, Popover, useLongPress } from './crew/Popover';
 import {
@@ -90,7 +90,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     const uids = picked.map(r => r.uid);
     const d = dungeonOf(company, n), free = deskCount(d, company) - stationedIn(d).filter(u => company.monsters.some(m => m.uid === u) && !uids.includes(u)).length;
     act(c => staffAll(uids.reduce((x, u) => unstation(x, u), c), { uids, only: n }).company, 'tap');
-    onNotice(`${Math.min(free, uids.length)} posted to ${dungeonName(d.n, themeText(d.theme).name)}${uids.length > free ? `; ${uids.length - free} stay in the break room (no desk)` : ''}.`);
+    onNotice(`${Math.min(free, uids.length)} posted to ${dungeonName(d.n, themeText(d.theme).name)}${uids.length > free ? `; ${uids.length - free} stay in the break room (no post)` : ''}.`);
     setSheet(null); exitSelect();
   };
 
@@ -130,11 +130,11 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       ? <div className="cr-selbar" role="toolbar" aria-label="Selected monsters" data-crew-selbar>
           <span className="cr-seln"><b>{picked.length}</b><small>selected</small></span>
           <SelAct img={v05File('ui', 'emblem-relocate')} label="Post to" why={picked.length ? null : 'Select monsters first'} onWhy={onNotice} onClick={() => setSheet('post')} />
-          <SelAct img={v05File('ui', 'ui-leave')} label="Break room" why={benchable.length ? null : picked.length ? 'None of these can leave a desk now' : 'Select monsters first'} onWhy={onNotice} onClick={bench} />
+          <SelAct img={v05File('ui', 'ui-leave')} label="Break room" why={benchable.length ? null : picked.length ? 'None of these can leave a post now' : 'Select monsters first'} onWhy={onNotice} onClick={bench} />
           <SelAct img={v05File('ui', 'ui-lock')} label={picked.length && picked.every(r => r.pinned) ? 'Unpin' : 'Pin'} why={picked.length ? null : 'Select monsters first'} onWhy={onNotice} onClick={pinAll} />
           <SelAct img={v05File('company', 'objective_merge')} label="Merge" why={mergeWhy} onWhy={onNotice} onClick={() => setSheet('merge')} />
         </div>
-      : <CrewFoot openDesks={openDesks} idle={rows.length - posted} onPlan={() => setSheet('staffing')} />}
+      : <CrewFoot openDesks={openDesks} quote={quote} onFill={() => (quote && !quote.off ? setSheet('fill') : onNotice(quote?.reason ?? 'Counting posts…'))} />}
 
     <Popover id="sort" open={pop === 'sort'} anchor={sortBtn} label="Sort by" radio options={SORTS.map(s => ({ id: s.id, label: s.label, line: s.line, checked: s.id === sort }))}
       onPick={id => setSort(id as Sort)} onClose={() => setPop(null)} />
@@ -142,14 +142,14 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
       options={[
         { id: 'equip', label: company.raid ? 'Auto-equip paused during a raid' : 'Auto-equip best gear', line: 'Best gear on everyone, front line first', img: v05File('ui', 'ui-blacksmith'), disabled: !!company.raid },
         ...(isUnlocked(company, 'merging') ? [{ id: 'merge', label: ready ? `Review mergers (${ready} ready)` : 'Auto-merge', line: ready ? 'What you gain and lose, then one tap' : 'Nothing to merge: no three of a kind', img: v05File('company', 'objective_merge'), disabled: !ready }] : []),
-        ...(quote ? [{ id: 'fill', label: quote.title, line: quote.line, img: v05File('ui', 'emblem-relocate'), disabled: quote.off }] : []),
+        { id: 'staffing', label: 'All posts', line: 'Every dungeon: fill, rebalance, arrange by hand, temps', img: v05File('ui', 'emblem-relocate') },
         { id: 'auto', label: `Auto-equip after raids: ${company.prefs.autoEquip ? 'on' : 'off'}`, line: company.prefs.autoEquip ? 'Tap to turn it off' : 'Tap to turn it on', img: v05File('ui', 'ui-settings') },
         { id: 'help', label: 'How the Crew works', line: 'The Employee Handbook page', img: v05File('ui', 'ui-handbook') },
       ]}
       onPick={id => {
         if (id === 'equip') { let n = 0; try { n = autoEquip(company).changes.length; } catch { /* paused */ } act(c => autoEquip(c).company, 'level'); onNotice(n ? `Auto-equip: ${n} upgrade${n === 1 ? '' : 's'} issued.` : 'Everyone already has their best gear.'); }
         if (id === 'merge') setSheet('automerge');
-        if (id === 'fill') setSheet('fill');
+        if (id === 'staffing') setSheet('staffing');
         if (id === 'help') setSheet('help');
         if (id === 'auto') { const on = !company.prefs.autoEquip; act(c => ({ ...c, prefs: { ...c.prefs, autoEquip: on } })); onNotice(`Auto-equip after each raid: ${on ? 'on' : 'off'}.`); }
       }} />
@@ -160,8 +160,8 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
         const real = stationedIn(d).filter(u => company.monsters.some(m => m.uid === u));
         const total = deskCount(d, company), here = real.filter(u => !sel.has(u)).length, free = Math.max(0, total - here), fit = Math.min(free, picked.length);
         const why = fighting(d.n) ? 'Fight on' : !free ? 'Full' : null;
-        return <button key={d.n} type="button" className="cr-dest ds-press" data-post-to={d.n} aria-disabled={why ? true : undefined} onClick={() => (why ? onNotice(why === 'Full' ? `${dungeonName(d.n, themeText(d.theme).name)}: every desk is taken.` : 'That dungeon is fighting a raid.') : postTo(d.n))}>
-          <span><b>D{d.n} {dungeonName(d.n, themeText(d.theme).name)}</b><small>{real.length} of {total} desks{d.cleared ? (d.manager ? ' · cleared, supervised' : ' · cleared') : ' · the frontier'}</small></span>
+        return <button key={d.n} type="button" className="cr-dest ds-press" data-post-to={d.n} aria-disabled={why ? true : undefined} onClick={() => (why ? onNotice(why === 'Full' ? `${dungeonName(d.n, themeText(d.theme).name)}: every post is taken.` : 'That dungeon is fighting a raid.') : postTo(d.n))}>
+          <span><b>D{d.n} {dungeonName(d.n, themeText(d.theme).name)}</b><small>{real.length} of {total} posts{d.cleared ? (d.manager ? ' · cleared, supervised' : ' · cleared') : ' · the frontier'}</small></span>
           <span className="cr-fit">{why ?? `Post ${fit}`}</span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: total ? real.length / total : 0 }} /></span>
         </button>;
       })}
@@ -194,16 +194,18 @@ function SelAct({ img, label, why, onWhy, onClick }: { img?: string; label: stri
 }
 
 /**
- * The mock-up's footer: the open desks on the left, the one primary on the right. The Staffing plan holds every
- * fill (Staff every desk, post the idle, rebalance, Arrange posts and the Temp Agency), so Crew needs no second button.
+ * The mock-up's footer: the empty posts on the left, the one primary on the right. Its words are the approved ones
+ * (Lane 2 L3): "Fill every paying post" posts the idle, then hires the rest, with the bill first. The full Posts sheet
+ * (rebalance, arrange by hand, temps) is "All posts" in the actions menu.
  */
-function CrewFoot({ openDesks, idle, onPlan }: { openDesks: number; idle: number; onPlan: () => void }) {
+function CrewFoot({ openDesks, quote, onFill }: { openDesks: number; quote: Quote | null; onFill: () => void }) {
+  const off = !quote || quote.off;
   return <div className="cr-dock cr-foot" data-crew-foot>
     <p className="cr-desks" data-open-desks={openDesks}>
-      {openDesks ? <><b>{num(openDesks)}</b> open desk{openDesks === 1 ? '' : 's'}</> : <b className="cr-full">Every desk is staffed</b>}
-      {idle > 0 && <small>{idle} in the break room</small>}
+      <Num v={openDesks} /> empty post{openDesks === 1 ? '' : 's'}
     </p>
-    <button type="button" className="ds-btn ds-btn--primary ds-press cr-plan" data-crew-staffing aria-haspopup="dialog" onClick={onPlan}>Staffing plan</button>
+    <button type="button" className="ds-btn ds-btn--primary ds-press cr-plan" data-crew-fill data-staff-dock aria-haspopup="dialog" aria-disabled={off || undefined} onClick={onFill}>
+      <span className="cr-btn-stack"><span>{quote && !quote.plan.hires.openDesks ? quote.title : 'Fill every paying post'}</span><small>{quote ? quote.line : 'Counting posts…'}</small></span></button>
   </div>;
 }
 
@@ -227,10 +229,10 @@ function useStaffQuote(company: CompanyState): Quote | null {
   const stale = !now && late?.for !== company;
   const { posted, hires } = plan;
   const short = hires.target > hires.n;
-  const reason = company.raid?.stage === 'battle' ? 'After the fight' : !posted && !hires.n ? (hires.openDesks ? (hires.target ? 'Not enough gold for a hire' : 'Nothing to do') : 'Every desk is staffed') : null;
-  const title = !hires.openDesks ? 'Every desk is staffed' : hires.n && hires.gold ? `Staff every desk · ${abbreviate(hires.gold)} gold` : 'Staff every desk';
+  const reason = company.raid?.stage === 'battle' ? 'After the fight' : !posted && !hires.n ? (hires.openDesks ? (hires.target ? 'Not enough gold for a hire' : 'Nothing to do') : 'Every paying post is filled') : null;
+  const title = !hires.openDesks ? 'Every paying post is filled' : hires.n && hires.gold ? `Fill every paying post · ${abbreviate(hires.gold)} gold` : 'Fill every paying post';
   // v0.31 hotfix 004: with every desk filled the title already says so; the second line says why, not the same words again.
-  const sub = reason === title ? 'Nobody idle with a desk to go to' : reason ?? [posted ? `post ${posted} idle` : '', hires.n ? `hire ${hires.n}${short ? ` of ${hires.target}` : ''}` : '', `${hires.openDesks} desk${hires.openDesks === 1 ? '' : 's'} open`].filter(Boolean).join(' · ');
+  const sub = reason === title ? 'Nobody idle with a post to go to' : reason ?? ([posted ? `post ${abbreviate(posted)} idle` : '', hires.n ? `hire ${abbreviate(hires.n)}${short ? ` of ${abbreviate(hires.target)}` : ''}` : '', hires.n && hires.gold ? `${abbreviate(hires.gold)} gold` : ''].filter(Boolean).join(' · ') || `${abbreviate(hires.openDesks)} empty post${hires.openDesks === 1 ? '' : 's'}`);
   return { plan, title, line: sub.charAt(0).toUpperCase() + sub.slice(1), reason, off: stale || !!reason };
 }
 
@@ -241,18 +243,18 @@ function StaffBill({ company, act, quote, open, onClose, onNotice }: { company: 
   const filled = desksTotal(company) - hires.openDesks, after = filled + posted + hires.n;
   const commit = () => {
     act(c => staffEveryDesk(c).company, 'coin');
-    onNotice(`Staffed: ${posted} posted, ${hires.n} hired${hires.gold ? ` for ${abbreviate(hires.gold)} gold` : ''}.${short ? ` ${hires.target - hires.n} desks still open: not enough gold.` : ''}`);
+    onNotice(`Staffed: ${posted} posted, ${hires.n} hired${hires.gold ? ` for ${abbreviate(hires.gold)} gold` : ''}.${short ? ` ${abbreviate(hires.target - hires.n)} posts still empty: not enough gold.` : ''}`);
     onClose();
   };
-  return <Drawer open={open} onClose={onClose} title="Staff every desk">
+  return <Drawer open={open} onClose={onClose} title="Fill every paying post">
     <dl className="fl-ledger" data-staff-ledger>
       <div><dt>Post from the break room</dt><dd>{posted}</dd></div>
-      <div><dt>Hire{hires.vouchers ? ` (${hires.vouchers} with free-hire vouchers)` : ''}</dt><dd>{hires.n}{short ? ` of ${hires.target}` : ''}</dd></div>
+      <div><dt>Hire{hires.vouchers ? ` (${hires.vouchers} with free-hire vouchers)` : ''}</dt><dd>{abbreviate(hires.n)}{short ? ` of ${abbreviate(hires.target)}` : ''}</dd></div>
       <div><dt>Gold</dt><dd><UiIcon name="gold" />{abbreviate(hires.gold)}</dd></div>
-      <div className="is-gain"><dt>Desks filled</dt><dd>{num(filled)} → {num(after)}</dd></div>
-      {short && <div className="is-loss"><dt>Still open: not enough gold</dt><dd>{hires.target - hires.n}</dd></div>}
+      <div className="is-gain"><dt>Posts filled</dt><dd>{num(filled)} → {num(after)}</dd></div>
+      {short && <div className="is-loss"><dt>Still empty: not enough gold</dt><dd>{abbreviate(hires.target - hires.n)}</dd></div>}
     </dl>
-    <p className="cr-caption">The strongest go to the boss rooms first, the frontier first. New hires take the most important desks left.</p>
+    <p className="cr-caption">The strongest go to the boss rooms first, the frontier first. New hires take the most important posts left.</p>
     <div className="cr-sheet-foot cr-sheet-foot--one"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-staff-confirm onClick={commit}>
       {[posted ? `Post ${posted}` : '', hires.n ? `hire ${hires.n}` : ''].filter(Boolean).join(' and ').replace(/^h/, 'H')}{hires.gold ? ` · ${abbreviate(hires.gold)} gold` : ''}</button></div>
   </Drawer>;

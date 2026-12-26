@@ -58,7 +58,8 @@
 .cr-name { padding: 0 3px; font: 900 var(--t-coin)/1.1 var(--f-body); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cr-meta { padding: 0 3px; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cr-pwr { padding: 0 3px; font: 800 var(--t-caption)/1.25 var(--f-body); color: var(--role-crew-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-pwr b { font-size: var(--t-title); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cr-pwr b { font-size: var(--t-title); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cr-suf { font-weight: 900; } /* doc 70 §3.6.1: the suffix heavier than the digits */
 .cr-where { margin: 2px 3px 0; padding-top: 3px; border-top: 1.5px solid var(--edge-dk); font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cr-where.is-idle { color: var(--ds-text-2); }
 .cr-where.is-capped { color: var(--role-danger-ink); white-space: normal; } /* E8's "why capped" line */
@@ -76,12 +77,12 @@
    paints the room's paper over that strip, so no card shows under the footer */
 .cr-dock, .cr-selbar { position: sticky; bottom: 0; z-index: 8; margin: var(--s1) -10px 0; padding: var(--s2) 10px var(--s1); background: var(--surface-room);
   box-shadow: 0 -1px 0 var(--edge), 0 var(--dock-clear) 0 var(--surface-room); }
-.cr-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s3); }
+.cr-foot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); }
 .cr-desks { min-width: 0; margin: 0; padding-left: var(--s1); font: 800 var(--t-title)/1.15 var(--f-body); color: var(--ds-text); }
-.cr-desks b { font: 900 var(--t-defend)/1 var(--f-body); font-variant-numeric: tabular-nums; }
-.cr-desks b.cr-full { font-size: var(--t-title); }
+.cr-desks b { display: block; font: 800 var(--t-defend)/1 var(--f-body); font-variant-numeric: tabular-nums; }
 .cr-desks small { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
-.cr-plan { min-height: 56px; padding: 0 var(--s4); white-space: nowrap; }
+.cr-plan { min-height: 60px; padding: 4px var(--s2); }
+.cr-plan .cr-btn-stack > span { font-size: var(--t-h2); }
 .cr-btn-stack { display: grid; justify-items: center; gap: 2px; min-width: 0; }
 .cr-btn-stack > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .cr-btn-stack small { font: 800 var(--t-caption)/1.15 var(--f-body); color: var(--ds-on-dark); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
