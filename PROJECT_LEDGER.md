@@ -5471,3 +5471,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - The shop prototype now uses the v2 look from Redesign v2 kit 2d79bd7 (LANGUAGE §6b). It has paper tabs Spend / Buy / Season and gold-framed offer tiles. The picked offer opens in the riveted detail panel, whose one deep-red primary shows the real store price or the gem cost, with the free route beside it.
 - The kit's review tool reports 0 fails, 0 banned words and 0 errors over 5 states. When an item is unaffordable the primary is deliberately disabled rather than replaced with a buy button. [Work log](worklogs/claude/20261226-claude-monetize-010.md).
+
+<!-- change: 20261226-claude-monetize-011 -->
+### 20261226-claude-monetize-011 — Economy v2 agrees with doc 73's gem rates and T2
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The economy designer agreed with doc 73's gem plan. About 50 gems a week earned fits, and progression needs no gems. Supervisor gem dust goes to 0. For T2, the Rare and Legendary Chests cost earned gold (20 and 60 frontier raids' worth), and the Hiring and Mythic Contracts cost souls (150× and 600× the frontier's souls per win; Mythic from D11), with drops capped at the frontier's unlocked grade. Recorded in doc 73 §1.3 and §9. [Work log](worklogs/claude/20261226-claude-monetize-011.md).
