@@ -307,7 +307,7 @@ export function FightPanel({ battle, hp, beats, beat, stance }: { battle: Battle
   const lead = crew === party ? 'Dead even' : crew > party ? 'Your crew leads' : 'The party leads';
   return <div className="ux2-fight" data-fight-panel data-coach="battle.teams">
     <div className="ux2-fight-bars">
-      <div className="ux2-fight-side" data-side="crew"><span className="ux2-fight-label"><b>Your crew</b><small data-hp-n>{hpNum(crewHp.now)} / {hpNum(crewHp.max)} HP</small></span>
+      <div className="ux2-fight-side" data-side="crew" data-intro="battle"><span className="ux2-fight-label"><b>Your crew</b><small data-hp-n>{hpNum(crewHp.now)} / {hpNum(crewHp.max)} HP</small></span>
         <div className="ux2-fight-bar" role="img" aria-label={`Your crew: ${crew}% HP left`}><i style={barStyle(crew)} /></div></div>
       <div className="ux2-fight-side" data-side="party"><span className="ux2-fight-label"><b>The party</b><small data-hp-n>{hpNum(partyHp.now)} / {hpNum(partyHp.max)} HP</small></span>
         <div className="ux2-fight-bar" role="img" aria-label={`The party: ${party}% HP left`}><i style={barStyle(party)} /></div></div>

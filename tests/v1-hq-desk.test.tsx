@@ -168,7 +168,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     if (name === 'state-buyout') expect(p.held).toBe(52); // after a sale: the count, before the next offer
     const r = await render(c, now);
     const card = r.host.querySelector('[data-partners-card]')!;
-    expect(card.getAttribute('data-hq')).toBe('buyout');
+    expect(card.querySelector('[data-hq="buyout"]')).not.toBeNull();
     expect(card.getAttribute('data-held')).toBe(String(p.held));
     if (p.unlocked) expect(card.querySelector('[data-sell-now]')!.textContent).toContain(`Sell now: +${p.offer} partners`);
     else expect(card.textContent).toContain(`Dungeon ${p.unlockDungeon}`);
@@ -204,5 +204,20 @@ describe('the rank cap lock on E8\'s read-outs (doc 70 §3.6.5)', () => {
     const c = load('8h');
     expect(rankCapInfo(c)).toMatchObject({ cap: MAX_RANK, risesAt: null, capped: false });
     expect(rankCapInfo({ ...c, rank: MAX_RANK }).capped).toBe(true);
+  });
+});
+
+describe('the Remodel entry (S5)', () => {
+  it('once Remodel opens, HQ links the frontier dungeon’s floor plan; before that it is absent (hidden, not greyed)', async () => {
+    const { isUnlocked } = await import('../src/v04/engine/unlocks');
+    const { frontierOf } = await import('../src/v04/ui/defend');
+    for (const name of ['fresh', '20h', 'v022-40h']) {
+      const c = load(name), now = Date.now();
+      const r = await render(c, now);
+      const row = r.host.querySelector('[data-hq="remodel"]');
+      expect(!!row, name).toBe(isUnlocked(c, 'remodel'));
+      if (row) expect(row.textContent).toContain(`Remodel Dungeon ${frontierOf(c).n}`);
+      await r.done(); r.host.remove();
+    }
   });
 });

@@ -5,7 +5,7 @@ import { act as rAct, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  Chip, DetailPanel, FootBar, ItemTile, KitBar, KitButton, KitDefend, kitMult, kitNum, ladderStep, LockChip, NextCard, Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, RARITY, ReadyCard, SoftWallLine,
+  Chip, DetailPanel, FootBar, ItemTile, KitBar, KitButton, KitDefend, kitMult, kitNum, ladderStep, LockChip, NextCard, Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, RARITY, ReadyCard, SheetBody, ExplainerCard, SoftWallLine,
   StreetArrow, TitleBar, WalletPill,
 } from '../src/v04/ui/kit';
 import { KitGallery, KIT_SCREENS } from '../src/v04/ui/kit/KitGallery';
@@ -172,5 +172,14 @@ describe('K1 kit components', () => {
     const host = mount(<Num value={4.2e6} />);
     expect(host.querySelector('.k-n')!.textContent).toBe('4.2M');
     expect(host.querySelector('.k-sfx')!.textContent).toBe('M');
+  });
+  it('SheetBody and ExplainerCard: why line, content, one primary, Got it fires', () => {
+    const done = vi.fn();
+    const host = mount(<><SheetBody why="Why it matters." primary={<KitButton variant="primary">Collect</KitButton>} secondary={<KitButton variant="outline">Later</KitButton>}><p>Body</p></SheetBody>
+      <ExplainerCard onDone={done}>Ranks unlock new rooms.</ExplainerCard></>);
+    expect(host.querySelector('.k-sheet-body .k-why')!.textContent).toBe('Why it matters.');
+    expect(host.querySelectorAll('.k-sheet-body .k-sheet-act button')).toHaveLength(2);
+    expect(host.querySelector('.k-explainer .k-next-k')!.textContent).toBe('New policy');
+    click(host.querySelector('.k-explainer .k-btn--primary')); expect(done).toHaveBeenCalledOnce();
   });
 });
