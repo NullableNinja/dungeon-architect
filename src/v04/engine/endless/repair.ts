@@ -7,8 +7,7 @@
  * - The floor plan gets today's franchise repair and must match its layout's size and shape.
  * - Posts: unknown monsters dropped; a monster posted twice keeps its first desk; a monster also posted in a main
  *   dungeon stays there and leaves here (the main game's progress wins).
- * - Notice only for held monsters, whole times; tickets 0–3; best floor 0–200; a broken run is dropped (its ticket was
- *   spent, nothing else is lost).
+ * - Notice only for held monsters, whole times. Overtime's `farm` is repaired by E2b's `repairEndlessFarm`.
  */
 import type { CompanyState } from '../company';
 import { postOf, withoutMonsters, type DungeonState } from '../dungeon';
@@ -16,12 +15,11 @@ import { repairFranchise } from '../franchise';
 import { divisionPostOf } from '../divisions';
 import { BOSS_GATES } from '../types';
 import { FIRST_BOARD, boardDef, catalogueLayout, isBoardId, isLayoutId, layoutDef } from './catalogue';
-import { ENDLESS, type EndlessState } from './state';
+import type { EndlessState } from './state';
 import { standardBoard } from './build';
 import { heldUids } from './hold';
-import type { EndlessRun } from './contract';
+import { repairEndlessFarm } from './runState';
 
-const MAX_FLOOR = 200;
 const whole = (v: unknown, max = Number.MAX_SAFE_INTEGER) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0);
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const uidList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string' && u.length <= 64) : []);
@@ -35,16 +33,6 @@ function sanePlan(raw: unknown, size: number, shape: string): DungeonState | nul
   const b = isObj(raw.bosses) ? raw.bosses : {};
   const { temps: _t, perks: _p, manager: _m, ...rest } = d;
   return { ...rest, rooms, bosses: { mini: uidList(b.mini), mid: uidList(b.mid), final: uidList(b.final) }, manager: null, raidsWon: whole(d.raidsWon), raidsLost: whole(d.raidsLost), cleared: false, lastClaim: 0 };
-}
-function repairRun(raw: unknown): EndlessRun | undefined {
-  if (!isObj(raw) || typeof raw.seed !== 'string' || !isObj(raw.bank) || !Number.isFinite(raw.floor)) return undefined;
-  const bank = raw.bank;
-  const hp = isObj(raw.crewHp) ? Object.fromEntries(Object.entries(raw.crewHp).filter(([, v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0)) as Record<string, number> : {};
-  return {
-    ...(raw as unknown as EndlessRun), run: Math.max(1, whole(raw.run)), tier: Math.max(1, whole(raw.tier)), floor: Math.max(1, whole(raw.floor, MAX_FLOOR + 1)),
-    crew: [...new Set(uidList(raw.crew))].slice(0, 500), crewHp: hp,
-    bank: { gold: whole(bank.gold), souls: whole(bank.souls), crates: whole(bank.crates, 100), rareCrates: whole(bank.rareCrates, 100) },
-  };
 }
 /** Repair `company.endless` against the repaired company. */
 export function repairEndless(c: CompanyState): CompanyState {
@@ -70,18 +58,13 @@ export function repairEndless(c: CompanyState): CompanyState {
   const spare = [...uidList(raw.spare), ...lostPlan].filter(keep);
   const held = new Set([...Object.values(rooms).flat(), ...BOSS_GATES.flatMap(g => bosses[g]), ...spare]);
   const notice = isObj(raw.notice) ? Object.fromEntries(Object.entries(raw.notice).filter(([u, t]) => held.has(u) && typeof t === 'number' && Number.isFinite(t) && t >= 0).map(([u, t]) => [u, Math.floor(t as number)])) : {};
-  const t = isObj(raw.tickets) ? raw.tickets : {};
   const earned = [...new Set(Array.isArray(raw.earned) ? raw.earned.filter(isBoardId) : [])];
-  const p = isObj(raw.paid) ? raw.paid : null;
-  const run = repairRun(raw.run);
+  const farm = repairEndlessFarm(raw.farm);
   const out: EndlessState = {
     v: 1, openedAt: whole(raw.openedAt), board, layout, dungeon: withoutMonsters(dungeon, []), notice,
-    tickets: { count: whole(t.count, ENDLESS.tickets.cap), at: whole(t.at) }, best: whole(raw.best, MAX_FLOOR),
     earned: earned.filter(id => !!boardDef(id)),
     ...(spare.length ? { spare } : {}),
-    ...(raw.runs !== undefined ? { runs: whole(raw.runs) } : {}),
-    ...(p ? { paid: { gold: whole(p.gold), souls: whole(p.souls), crates: whole(p.crates) } } : {}),
-    ...(run ? { run } : {}),
+    ...(farm ? { farm } : {}),
   };
   return { ...c, endless: out };
 }
