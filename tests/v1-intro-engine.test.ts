@@ -87,7 +87,13 @@ describe('switch on', () => {
     expect(coachDue(c, 'hq-career')?.id).toBe('b5.career');
     expect(coachDue(markIntro(c, 'b5.career'), 'hq-might')?.id).toBe('b5.might');
 
-    // Raid 3 → b6 (Auto, the card shrine); raid 4 → b7 (forks, Crew); raid 5 → b8 (the boss room).
+    // A retry of raid 2 is still raid 2 (b5); once won, raid 3 → b6 (Auto, the card shrine); raid 4 → b7 (forks,
+    // Crew); raid 5 → b8 (the boss room).
+    c = introSync(startRaid(c, 1));
+    expect(introBeat(c)).toBe('b5');
+    expect(introAllows(c, 'auto_roll')).toBe(false);
+    c = introSync(finishRaid(c, true));
+    expect(introBeat(c)).toBe('b5');
     c = introSync(startRaid(c, 1));
     expect(introBeat(c)).toBe('b6');
     expect(introAllows(c, 'auto_roll')).toBe(true);
@@ -127,13 +133,15 @@ describe('switch on', () => {
   });
 
   it('beats follow state when the player does things out of order (R7), and never move back', () => {
-    // A won "loss" still lands on b4; a raid 3 started before hiring jumps to b6 (fallback for b4/b5).
+    // A won "loss" still lands on b4; raid 3 started before hiring jumps to b6 (fallback for b4/b5); losses retry the same raid.
     let c = playRaid(markIntro(fresh(), BEAT_CARDS.premise), true);
     c = playRaid(c, true);
     expect(introBeat(c)).toBe('b4');
     c = introSync(startRaid(c, 1));
     expect(introBeat(c)).toBe('b6');
-    c = introSync(finishRaid(c, false));
+    c = introSync(finishRaid(c, false)); // raid 3 lost: retried as raid 3, still b6
+    expect(introBeat(c)).toBe('b6');
+    c = playRaid(c, true);
     expect(introBeat(c)).toBe('b7');
     // Saved beat wins over a state that implies an earlier one.
     const back = { ...c, intro: { ...c.intro!, beat: 'b8' as const } };
