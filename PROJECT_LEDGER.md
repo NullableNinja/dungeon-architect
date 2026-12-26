@@ -6054,3 +6054,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-041 -->
 ### 20261226-claude-redesign-orch-041 — Redesign v2 phase 3: merge Lane 5 skin round
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ af89560 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-041.md).
+
+<!-- change: 20261226-claude-endless-008 -->
+### 20261226-claude-endless-008 — Endless prototype re-skinned to Tommy's mock-ups (Redesign v2 kit §25)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Prototype only. The kit, reference and LANGUAGE come from `origin/claude/redesign-v2` 2d79bd7.
+- Builder crew now uses portrait cards and a footer bar; boards have gold-framed tiles; Overtime results use the riveted detail panel with one "Clock in"; PvP uses tabs and outlined tools.
+- PvP leagues were renamed to glossary-safe names (Cubicle … Penthouse; "Dungeon of the Month").
+- `kit/tools/review.cjs`: every endless room reports fails 0, banned 0, errors 0. [Work log](worklogs/claude/20261226-claude-endless-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-042 -->
+### 20261226-claude-redesign-orch-042 — Redesign v2 phase 3: merge Endless skin round
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 1f05d70 (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-042.md).

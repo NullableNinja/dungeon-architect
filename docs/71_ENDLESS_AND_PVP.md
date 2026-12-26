@@ -305,8 +305,8 @@ The merge map folds Competitor Analysis's **rivals** in here. Intel and Travel V
 - **Attack rewards:** ladder rating, plus a small gold purse at your tier (one floor's gold per star, 3 attacks a day). This is capped by the §2.6 guards, so PvP never out-earns the frontier.
 - **The defender never loses gold, gear or monsters.** Nothing is stolen (Priya's rules). A failed defense costs only rating.
 - **Attack tickets ("Field Trips"):** 3, with +1 every 8 h, the same shape as Overtime tickets.
-- **Seasons** (Phase 3) last 4 weeks. Rating resets halfway to 1,000. Leagues are Intern, Associate, Manager, Director, Executive and Board.
-  - Season rewards are **cosmetic and prestige**: board trims, a nameplate title ("Employee of the Month"), a Case Files trophy page.
+- **Seasons** (Phase 3) last 4 weeks. Rating resets halfway to 1,000. Leagues are Cubicle, Open Plan, Corner Office, Top Floor and Penthouse (glossary-safe: no Manager, Director or Supervisor).
+  - Season rewards are **cosmetic and prestige**: board trims, a nameplate title ("Dungeon of the Month"), a trophy page in the Memo from the Board.
   - On top of those comes one season crate of tier-sized loot.
   - Nothing the main game needs to progress is PvP-only.
 - **The leaderboard** shows the top 100 in each league, plus your friends if accounts link later.

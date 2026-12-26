@@ -10,7 +10,8 @@
   .ep-seg { margin: 0 0 var(--s2); }
   .ep-opp { grid-template-columns: 76px 1fr auto; min-height: 92px; }
   .ep-opp .ed-board { width: 76px; height: 76px; }
-  .ep-opp[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); }
+  .ep-opp { box-shadow: inset 0 0 0 2px var(--gold-frame), var(--lift-1); }
+  .ep-opp[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-action), var(--lift-1); }
   .ep-scene { flex: 1; min-height: 0; position: relative; }
   .ep-scene .ed-plan { width: auto; height: 100%; max-width: 100%; }
   .ep-choice { position: absolute; z-index: 3; left: var(--s2); right: var(--s2); bottom: var(--s2); padding: var(--s2); border-radius: var(--r-sheet); background: var(--surface-sheet); color: var(--text); box-shadow: var(--lift-3); }
@@ -42,9 +43,9 @@ const LOG = [
 ];
 const stars = (n, big) => `<span class="${big ? 'ed-stars-big' : 'ds-stars'}" aria-label="${n} of 3 stars">${[0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 function shell(K, state, inner, dock, { title } = {}) {
-  const seg = `<nav class="ds-seg ep-seg" aria-label="PvP">${[['find', 'Find'], ['log', 'Defense log'], ['ladder', 'Ladder']].map(([id, l]) => `<button type="button" data-goto-state="${id}" aria-pressed="${state === id}">${l}</button>`).join('')}</nav>`;
+  const seg = K.tabs([['find', 'Find'], ['log', 'Defense log'], ['ladder', 'Ladder']], state, 'data-goto-state');
   return `<div class="ds-app">${K.hud({ rank: S.rank, ring: .4, gold: S.gold, second: null })}${K.titlebar('Endless', title || 'PvP · Field Trips', { backHref: '../index.html#20h' })}<div class="ds-body-host"><section class="k-room is-paper ed-titled">` +
-    `<div class="k-scroll" style="padding-top:8px">${seg}${inner}</div>${dock ? `<div class="k-dock">${dock}</div>` : ''}</section></div>${K.bar('dungeons', { defend: { compact: true } })}</div>`;
+    `${seg}<div class="k-scroll" style="padding-top:12px">${inner}</div>${dock ? `<div class="k-dock">${dock}</div>` : ''}</section></div>${K.bar('dungeons', { defend: { compact: true } })}</div>`;
 }
 function walk(K) {
   const o = OPP[chosen]; const L = ED.layoutOf(o.board.shape, ED.boardSize(o.tier));
@@ -64,9 +65,9 @@ window.ROOM = {
     const o = OPP[chosen];
     if (state === 'find') {
       const rows = OPP.map((p, i) => `<button type="button" class="k-row ep-opp ds-press" data-act="pick" data-i="${i}" aria-pressed="${i === chosen}">${ED.boardPic(p.board, { w: 40, size: ED.boardSize(p.tier) })}<span><span class="k-row-t">${K.esc(p.name)}${p.ai ? ' · AI' : ''}</span><span class="k-row-m">D${p.tier} · ${K.fmt(p.rating)} rating · ${K.fmt(p.power)} power</span><span class="k-row-m">+${p.gain} rating · ${K.fmt(p.purse)} gold a star</span></span><span class="k-odds" data-odds="${oddsKey[p.odds]}">${oddsWord[p.odds]}</span></button>`).join('');
-      const inner = `<div class="k-status" style="border-radius:var(--r-card)"><span><b>Band D${K12 - 1}–D${K12 + 1} · power ±25%</b> · you: ${K.fmt(MY_RATING)} rating, Manager league</span><span>Field Trips 3 of 3 · your party fights at Lv ${BAND_LV} (the band's level)</span></div>` +
+      const inner = `<div class="k-status" style="border-radius:var(--r-card)"><span><b>Band D${K12 - 1}–D${K12 + 1} · power ±25%</b> · you: ${K.fmt(MY_RATING)} rating, Corner Office league</span><span>Field Trips 3 of 3 · your party fights at Lv ${BAND_LV} (the band's level)</span></div>` +
         `<div class="k-section"><h2>Pick an opponent</h2><small>1 of 3</small></div><div class="k-list">${rows}</div>` +
-        `<div class="k-section"><h2>Your party</h2><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="ep-party">Change</button></div><div class="ed-party">${party.map((c) => K.icon(`ui/class-${c}.webp`, c)).join('')}</div>`;
+        `<div class="k-section"><h2>Your party</h2><button type="button" class="ds-btn ds-btn--outline ds-press" data-open="ep-party">Change</button></div><div class="ed-party">${party.map((c) => K.icon(`ui/class-${c}.webp`, c)).join('')}</div>`;
       const sheet = K.sheet('ep-party', 'Your party', `<p class="k-why">Tap a slot to change its class. Level and kit are set by the band, so the raid is about choices, not grinding.</p><div class="k-grid k-grid--3" style="margin-top:8px">${party.map((c, i) => `<button type="button" class="k-tile ds-press" data-act="cls" data-i="${i}">${K.icon(`ui/class-${c}.webp`, '')}<span class="k-tile-name">${c[0].toUpperCase() + c.slice(1)}</span><span class="k-tile-meta">Lv ${BAND_LV}</span></button>`).join('')}</div>`, { half: true });
       return shell(K, state, inner, `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="go">Send the party<span class="k-btn-sub">${K.esc(o.name)} · ${oddsWord[o.odds]} · 1 of 3 trips</span></button>`) + sheet;
     }
@@ -85,14 +86,14 @@ window.ROOM = {
       return shell(K, 'find', inner, `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="again">Find another<span class="k-btn-sub">2 of 3 Field Trips left</span></button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Replays play from the seed: the same raid, every time">Watch the replay</button>`, { title: 'Field Trip result' });
     }
     if (state === 'log') {
-      const rows = LOG.map((l) => `<div class="k-row">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">${K.esc(l.who)}</span><span class="k-row-m">${stars(l.stars)} ${l.ago} ago · ${K.esc(l.note)}</span></span>${l.rev ? '<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="revenge">Revenge</button>' : '<button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Replays from the seed: see the room that broke">Replay</button>'}</div>`).join('');
+      const rows = LOG.map((l) => `<div class="k-row">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">${K.esc(l.who)}</span><span class="k-row-m">${stars(l.stars)} ${l.ago} ago · ${K.esc(l.note)}</span></span>${l.rev ? '<button type="button" class="ds-btn ds-btn--outline ds-press" data-act="revenge">Revenge</button>' : '<button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Replays from the seed: see the room that broke">Replay</button>'}</div>`).join('');
       const inner = `<div class="k-notice"><p>Shield on · 10h left after a 3-star loss</p></div><div class="k-section"><h2>Raids on your dungeon</h2><small>today 3 of 5 fees</small></div><div class="k-list">${rows}</div><p class="k-why" style="margin-top:8px">Nothing is ever stolen. A loss moves only your rating.</p>`;
       return shell(K, state, inner, `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../builder/index.html#20h">Fix the final room<span class="k-btn-sub">2 raids beat it this week</span></button>`);
     }
     // ladder
     const top = [['Thrumm Holdings', 1611], ['Vexley Underworks', 1588], ['Ashcombe Catacomb Co.', 1540], ['Quill Pit Partners', 1502], ['Gloam Deep Office', 1477], ['Cinder Holdings', 1460]];
-    const rows = top.map(([n, r], i) => `<div class="k-row"><span class="ed-rank">${i + 1}</span><span><span class="k-row-t">${n}</span><span class="k-row-m">${K.fmt(r)} rating</span></span><span></span></div>`).join('') + `<div class="k-row ed-me"><span class="ed-rank">41</span><span><span class="k-row-t">You</span><span class="k-row-m">${K.fmt(MY_RATING)} rating · +16 today</span></span><span class="ds-chip--status" data-tone="good">Manager</span></div>`;
-    const inner = `<div class="k-status" style="border-radius:var(--r-card)"><span><b>Season 1 · 12 days left</b> · Manager league</span><span>Season prize: gilded board trim and the title "Employee of the Month"</span></div><div class="k-section"><h2>Manager league</h2><small>top 100</small></div><div class="k-list">${rows}</div>`;
+    const rows = top.map(([n, r], i) => `<div class="k-row"><span class="ed-rank">${i + 1}</span><span><span class="k-row-t">${n}</span><span class="k-row-m">${K.fmt(r)} rating</span></span><span></span></div>`).join('') + `<div class="k-row ed-me"><span class="ed-rank">41</span><span><span class="k-row-t">You</span><span class="k-row-m">${K.fmt(MY_RATING)} rating · +16 today</span></span><span class="ds-chip--status" data-tone="good">Corner Office</span></div>`;
+    const inner = `<div class="k-status" style="border-radius:var(--r-card)"><span><b>Season 1 · 12 days left</b> · Corner Office league</span><span>Season prize: gilded board trim and the title "Dungeon of the Month"</span></div><div class="k-section"><h2>Corner Office league</h2><small>top 100</small></div><div class="k-list">${rows}</div>`;
     return shell(K, state, inner, `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="find">Find an opponent<span class="k-btn-sub">3 of 3 Field Trips</span></button>`);
   },
   act: {
