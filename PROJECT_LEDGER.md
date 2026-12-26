@@ -8550,6 +8550,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gates on 5709c5ab: tsc 0; vitest 2,698 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-010.md).
 
 
+
 <!-- change: 20261226-claude-v1-s3-016 -->
 ### 20261226-claude-v1-s3-016 — merge `claude/v1-ui` (46253d35, with engine/caps.ts) into `claude/v1-s3`; Crew reads E8's real caps
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3).
@@ -9368,6 +9369,46 @@ Each commit must include at least one new change marker. Include date/time with 
 - A swap that changes nothing (same kind, same level) is no longer recorded as "1 change", and the editor says why. A disabled Confirm always says why.
 - Review lists each change in words ("Spare Chair Store ↔ Lamp Repair"). The idle hint is "Tap a room, then tap where it should go."
 - Gates: tsc 0; vitest 3,395 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-022.md).
+<!-- change: 20261226-claude-hubfab-002 -->
+### 20261226-claude-hubfab-002 — Preview hub button meets the 24 px target size
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2's VITE_PREVIEW phone e2e left one failure: a11y.e2e.mjs:22 (20h save, Menu) reported target-size on `.pv-fab` at 70.9×22 px.
+- `ui/preview/preview.css`: height 22 → 24 px, plus min-width 44 px. It moves up 1 px to keep the same gap under the HUD.
+- Gate: the system-lint and preview-hub tests. [Work log](worklogs/claude/20261226-claude-hubfab-002.md).
+
+<!-- change: 20261226-claude-e3-031 -->
+### 20261226-claude-e3-031 — E3: the live-events tests pin currencyMerge off (they test the tray)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Per the lead via E9: both live-events test files now set `currencyMerge` off in beforeEach and restore it in afterEach, with a comment. They test the switch-off rule, where the tray (`liveEvents.redTape`, capped at 60) is its own balance. With the merge on, the wallet holds Red Tape, and E9's tests/red-tape-tray.test.ts covers that. Under Q2's ship config (currencyMerge forced on), 7 E3 tests would otherwise read a tray that stays 0.
+- `npx tsc --noEmit` 0; `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 50 passed.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-031.md).
+
+<!-- change: 20261226-claude-e3-032 -->
+### 20261226-claude-e3-032 — E3: art-intake test checks the stand-in on the icon (the launcher hides with S7's place), per DEMO-1
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- DEMO-1 found on claude/v1-demo 9052e56e that "the art intake" test failed once S7's Events place merged: the launcher hides (`TOWN_HAS_EVENTS`), so there is no SVG to find. The test now renders `<BinIcon … art="jackpot-big_bin" />` and checks for the stand-in `<svg`, matching DEMO-1's fix and independent of the Town.
+- `npx tsc --noEmit` 0; `npx vitest run tests/live-events-ui.test.tsx`: 14 passed.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-032.md).
+
+<!-- change: 20261226-claude-e2b-010 -->
+### 20261226-claude-e2b-010 — VQ-28 test under v2: stop before a losing floor (same cause as VQ-25)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2).
+- `tests/v022-qa-vera-04.test.ts` now plays up to 3 Overtime floors, stops before one that would end the shift, and asserts at least one floor was held. It passes on today's economy and with v2 forced. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-010.md).
+
+<!-- change: 20261226-claude-v1-e2-016 -->
+### 20261226-claude-v1-e2-016 — Endless: floor 1 is calibrated by a real fight at Clock in (holds under economy v2 too)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), for Q2's report.
+- Under v2 the board was never toothless. The failing "traps and rooms" test predates -015 and passes on Q2's v2 tree with it. But -015's level match failed under v2, where heroes outgrow their level.
+- `calibrateFrom` plays the run's real floor 1, and a party 2 floors stronger, from the deepest allowed dungeon down, and stores `run.from`.
+- Probe: 20 h held 20 (today) / 10 (v2); 40 h held 14 / 10.
+- Evidence: `tsc` 0; endless tests 198 passed; Q2's v2 tree 181 passed; full vitest 240 files / 3,304 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-016.md).
+
+<!-- change: 20261226-claude-v1-i2-037 -->
+### 20261226-claude-v1-i2-037 — I2 wiring: merge v1-build pv-fab size, E2 floor-1 calibration, E2b, E3
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `d8fec71` (`.pv-fab` 24 px tall, min-width 44), E3 `017068c` (live-events tests pin currencyMerge off; art-intake test reads the stand-in SVG), E2b `3b93b64` (VQ-28 test holds under v2), E2 `dbc1fcd` (floor 1 calibrated by a real fight at Clock in, stored as run.from; works under either economy, clears Q2's v2 endless failure). No conflicts beyond the ledger. Gates: tsc 0; vitest 246 files / 3367 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-037.md).
+
 <!-- change: 20261226-claude-v1-e1-020 -->
 ### 20261226-claude-v1-e1-020 — E1b: v2 level growth ×1.13 (board share within ±5) and ranks 8+ one dungeon a rank (rank 9 catch-up)
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
@@ -9461,3 +9502,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-025 -->
 ### 20261226-claude-v1-town-025 — Town: routes into Dungeons (Remodel, Temp Agency) close a raid statement first; Dungeons keeps it
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's request from DEMO-1. Gates: tsc 0; vitest 3,407 passed; town and dungeons e2e 15/15. [Work log](worklogs/claude/20261226-claude-v1-town-025.md).
+<!-- change: 20261226-claude-v1-i2-038 -->
+### 20261226-claude-v1-i2-038 — I2 wiring: merge E1b board share and rank catch-up, E2b
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E2b `8b5af7a` (merges E2's dbc1fcd; ledger only) and E1b `268555b` (v2 level growth ×1.13 on every track, board guard within ±5; ranks 8+ step one dungeon a rank). No conflicts beyond the ledger. Gates: tsc 0; vitest 246 files / 3367 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head ad745e2: 80/80 normal, 79 + 1 skipped (offline) with every switch on. [Work log](worklogs/claude/20261226-claude-v1-i2-038.md).
