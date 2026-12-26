@@ -6216,3 +6216,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - dff5c70 merged `claude/v1-build` d4f73b9 into `claude/v1-k1`, but the ledger conflict around `20261226-claude-v1-k1-001` was committed unresolved: my mistake, I committed before resolving it.
 - This commit keeps both sides, the lead's `e2e-exe-001` and `decisions-008` and K1's `v1-k1-001`, and removes the markers. No code changes.
 - Check: `grep -rn '^<<<<<<<' $(git ls-files)` finds nothing; ledger guard PASS. [Work log](worklogs/claude/20261226-claude-v1-k1-003.md).
+
+<!-- change: 20261226-claude-v1-k1-004 -->
+### 20261226-claude-v1-k1-004 — K1: HUD on the kit, v2 sheets, deep-red legacy primaries
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's priorities 1–3.
+- **HUD:** `Hud.tsx` uses the kit's `RankRing` and `WalletPill`. The DOM and names are unchanged and the "+" is kept (decisions-008).
+- **Sheets:** every Drawer gets the v2 paper sheet with a kraft head and the display-face title. First-time explainers (the "New Title" card) become a gold-framed card. New kit pieces: `SheetBody`, `ExplainerCard`.
+- **Primaries:** theme09's stitched tomato primaries take the deep red with no stitch, CSS only: results "Next raid", Forge, "Auto-equip", "Collect all", the raid's Roll and Play.
+- **Contrast:** the v2 sheet head let axe measure two chips that were under AA (crew filter counts 3.97, staffing "Swap with" 2.96). Their text now uses `--ink-strong`.
+- **Gates:** tsc 0; full vitest 2599 passed, 0 failed; build 0; phone e2e 78/78, 0 flaky. [Work log](worklogs/claude/20261226-claude-v1-k1-004.md).

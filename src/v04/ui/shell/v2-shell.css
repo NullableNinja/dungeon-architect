@@ -76,3 +76,27 @@
 .ds-app .ds-btn--secondary { background: var(--v2-card); box-shadow: 0 3px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
 .ds-app .ds-chip { border-radius: 12px; }
 .ds-app .ds-chip[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--role-action), 0 2px 0 var(--role-action-edge); }
+
+/* ---- sheets (§6b; I1 priority 2). Drawers portal to <body>, outside .ds-app, so these rules are `html body`-prefixed.
+   The paper.tsx Drawer DOM is unchanged: .ds-scrim > .ds-sheet > .ds-handle + .ds-ov-head + .ds-ov-body. ------------- */
+html body .ds-sheet { background: var(--v2-paper); color: var(--ink-strong); border-radius: var(--panel-r) var(--panel-r) 0 0; box-shadow: 0 0 0 1px var(--v2-black-35), 0 -6px 18px var(--v2-black-50); }
+html body .ds-sheet::before { content: none; }
+html body .ds-sheet > .ds-ov-head { min-height: 56px; margin-bottom: var(--s2); padding: var(--s1) var(--s3) var(--s2) var(--s4); background: var(--v2-strip); box-shadow: inset 0 -1px 0 var(--edge-dk); }
+html body .ds-sheet > .ds-ov-head > h2 { font: 400 var(--t-v2-title)/1 var(--f-brush); color: var(--ink-strong); }
+html body .ds-sheet .ds-close { border-radius: 10px; background: var(--v2-card); color: var(--ink-strong); box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
+html body .ds-sheet .ds-crumb { border-radius: 12px; background: var(--v2-card); font-family: var(--f-brush); color: var(--ink-strong); box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
+/* first-time explainers ("New policy"): a gold-framed card instead of the yellow note with tape */
+html body .v6h-explainer { border-radius: 12px; background: var(--v2-card); color: var(--ink-strong); box-shadow: inset 0 0 0 2px var(--gold-frame), 0 3px 0 var(--gold-frame-dk), var(--lift-1); }
+html body .v6h-explainer::before { content: none; }
+html body .v6h-explainer p { font: 700 var(--t-title)/1.4 var(--f-body); color: var(--ink-strong); }
+
+/* ---- legacy primaries (I1 priority 3): theme09's stitched tomato buttons take the deep red and drop the stitch.
+   They paint through theme09's --pm-btn / --pm-e variables, so this sets the variables only. ---------------------------- */
+html body :is(.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill) { --pm-btn: var(--role-action); --pm-e: var(--role-action-edge); --pm-btn-line: inset 0 0 0 0 transparent; }
+html body :is(.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost), .v5-roll, .v6-play, .v6-raid-pill)::before { outline: none; }
+
+/* ---- contrast inside v2 sheets (WCAG AA, A11-3). The v2 sheet head lets axe measure two chips it skipped before, and both
+   were under 4.5:1: the crew filter counts (ink-2 on the tab tint, 3.97) and the staffing board's "Swap with" chips
+   (mustard ink on mustard, 2.96). Owners (crew.css, staffboard.css) may fold these in; K1 keeps them until then. */
+html body .cr-chip .cr-count { color: var(--ink-strong); }
+html body .sb-drop .sb-chip { color: var(--ink-strong); }
