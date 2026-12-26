@@ -5234,3 +5234,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS=1` v10 + pkgA + replay 62/62;
   - replay fixture unchanged.
 - Full gates in `release.sh 0.28.0`. [Work log](worklogs/claude/20261226-claude-v0280-001.md).
+
+<!-- change: 20261225-claude-v0280-live-001 -->
+### 20261225-claude-v0280-live-001 — v0.28.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.28.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages bce2c6c (bundle index-DHexbLpU.js) after 50 s. Live phone smoke: 151 passed .
