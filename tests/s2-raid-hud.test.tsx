@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { RaidView, battleStake } from '../src/v04/ui/RaidView';
-import { RAID_COACH, coachTarget, registerRaidOverlay, setRaidChromeHidden } from '../src/v04/ui/raid/hooks';
+import { RAID_COACH, coachTarget, registerRaidOverlay, setRaidChromeHidden, useTileScreenPos } from '../src/v04/ui/raid/hooks';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { worldOf } from '../src/v04/ui/board/BoardStage';
 import { dungeonOf, layoutOf } from '../src/v04/engine/dungeon';
@@ -23,15 +23,19 @@ const fresh = () => startRaid(newCompany('s2-hud'), 1);
 const mid = () => { const c = fresh(); return { ...c, raid: { ...c.raid!, turn: 3 } } as CompanyState; };
 
 describe('S2: the first-raid card', () => {
-  it('sits on the board (inside the board box), non-modal, with who came, the threat read and Open the doors', () => {
+  it('sits on the board (inside the board box), keeps keyboard focus, with who came, the threat read and Open the doors', () => {
     const c = fresh();
     mount(c);
     const card = document.querySelector('.v5-intro[role="dialog"]')!;
     expect(card.getAttribute('aria-label')).toMatch(/^Incident report/);
-    expect(card.getAttribute('aria-modal')).toBe('false');
+    expect(card.getAttribute('aria-modal')).toBe('true'); // R-033: keyboard focus stays in the report
     expect(card.closest('.v5-board-wrap')).toBeTruthy();
     expect(card.querySelector('h2')!.textContent).toBe(c.raid!.info.name);
-    expect(card.querySelector('section[aria-label="Threat read"]')).toBeTruthy();
+    // I1 (M1): the threat read is one tap away; the card keeps one odds chip per boss room
+    expect(card.querySelector('section[aria-label="Threat read"]')).toBeNull();
+    expect(card.querySelectorAll('.s2-first-odds .s2-odds').length).toBeGreaterThan(0);
+    expect([...card.querySelectorAll('button')].some(b => /^Threat read/.test(b.textContent ?? ''))).toBe(true);
+    expect(card.querySelector('.s2-first-go')!.classList.contains('k-btn--primary')).toBe(true);
     expect([...card.querySelectorAll('button')].some(b => b.textContent === 'Open the doors')).toBe(true);
     // the dock stays live: Roll says it starts the raid
     expect(document.querySelector('.v5-roll')!.textContent).toContain('Start the raid');
@@ -106,5 +110,19 @@ describe('S2: board seams and the odds scale', () => {
     reactAct(() => pill.click());
     expect(document.querySelector('[data-wallet-row="gold"]')).toBeTruthy();
     for (const n of ['roll', 'auto', 'speed', 'boss-room']) expect(document.querySelector(`[data-intro="${n}"]`), n).toBeTruthy();
+  });
+});
+
+describe('S2: per-tile screen positions for overlays (E3)', () => {
+  it('every board stop carries data-tile, and useTileScreenPos is callable inside an overlay', () => {
+    const c = mid();
+    mount(c);
+    expect(document.querySelectorAll('.v5-board-wrap [data-tile]').length).toBeGreaterThan(10);
+    let seen: unknown = 'unset';
+    function Probe() { const at = useTileScreenPos(); seen = at(0); return null; }
+    let off = () => {};
+    reactAct(() => { off = registerRaidOverlay('probe', () => <Probe />); });
+    expect(seen).toBeNull(); // jsdom lays nothing out; in a browser this is { x, y, w, h, scale }
+    reactAct(() => off());
   });
 });
