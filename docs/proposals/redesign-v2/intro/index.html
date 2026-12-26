@@ -144,9 +144,9 @@
     ['b4a', 'b4 Town'], ['b4b', 'b4 Tavern'], ['b4c', 'b4 Hired'], ['b4d', 'b4 Post'],
     ['b5', 'b5 Upgrade'], ['b5b', 'b5 Upgraded'], ['b6a', 'b6 Auto'], ['b6b', 'b6 Card shrine'], ['b6', 'b6 Results'],
     ['b7', 'b7 Fork'], ['b7b', 'b7 Gear'], ['b8a', 'b8 Boss post'], ['b8b', 'b8 Champion'],
-    ['b9', 'b9 Cleared'], ['b9b', 'b9 Supervisor'], ['b10', 'b10 Soft wall'], ['b11', 'b11 Ready'], ['skip', 'Skip tour sheet'],
+    ['b9', 'b9 Cleared'], ['b9b', 'b9 Supervisor'], ['b9c', 'b9 Story beat'], ['b10', 'b10 Soft wall'], ['b11', 'b11 Ready'], ['skip', 'Skip tour sheet'],
   ];
-  const TOUR = { b0: 1, b1: 2, b1a: 2, b1b: 2, b1s: 2, b1c: 2, b2: 3, b3a: 4, b3b: 4, b3: 4, b4a: 5, b4b: 5, b4c: 5, b4d: 5, b5: 6, b5b: 6, b6a: 7, b6b: 7, b6: 7, b7: 8, b7b: 8, b8a: 9, b8b: 9, b9: 10, b9b: 10, b10: 11, b11: 12, skip: 2 };
+  const TOUR = { b0: 1, b1: 2, b1a: 2, b1b: 2, b1s: 2, b1c: 2, b2: 3, b3a: 4, b3b: 4, b3: 4, b4a: 5, b4b: 5, b4c: 5, b4d: 5, b5: 6, b5b: 6, b6a: 7, b6b: 7, b6: 7, b7: 8, b7b: 8, b8a: 9, b8b: 9, b9: 10, b9b: 10, b9c: 10, b10: 11, b11: 12, skip: 2 };
   // Which bottom-bar tabs exist at each beat (doc 74 §4: tabs arrive with their beat).
   const TABS_AT = (s) => {
     const i = BEATS.findIndex(([k]) => k === s);
@@ -154,7 +154,7 @@
     return { town: at('b4a'), dungeons: at('b4d'), crew: at('b7b'), hq: at('b5') };
   };
   // Gold through the tour (draft numbers, doc 74 §6): 150, +50, −180 (Might Lv 3), +250, +400, +600, +1,000.
-  const GOLD = { b0: 0, b1: 0, b1a: 0, b1b: 0, b1s: 0, b1c: 0, b2: 150, b3a: 150, b3b: 150, b3: 200, b4a: 200, b4b: 200, b4c: 200, b4d: 200, b5: 200, b5b: 200, b6a: 20, b6b: 20, b6: 270, b7: 270, b7b: 670, b8a: 670, b8b: 670, b9: 2270, b9b: 2282, b10: 2282, b11: 2282, skip: 0 };
+  const GOLD = { b0: 0, b1: 0, b1a: 0, b1b: 0, b1s: 0, b1c: 0, b2: 150, b3a: 150, b3b: 150, b3: 200, b4a: 200, b4b: 200, b4c: 200, b4d: 200, b5: 200, b5b: 200, b6a: 20, b6b: 20, b6: 270, b7: 270, b7b: 670, b8a: 670, b8b: 670, b9: 2270, b9b: 2282, b9c: 2282, b10: 2282, b11: 2282, skip: 0 };
 
   const SPR = {
     nork: 'monsters/goblin_grunt_a_03.webp', norma: 'monsters/skeleton_clerk_a_05.webp', brick: 'monsters/ogre_bouncer_a_02.webp',
@@ -202,7 +202,7 @@
       `<button type="button" class="ds-defend ds-press${compact ? ' ds-defend--compact' : ''}" data-act="defend"><b>Defend</b><small>Raid ${raidNo(s)} of 5</small></button>` +
       `${tab('crew', 'Crew', 'ui/ui-crew.webp')}${tab('hq', 'HQ', 'ui/ui-company.webp')}</nav>`;
   }
-  const RAID_AT = { b3a: 2, b3b: 2, b3: 3, b4a: 3, b4b: 3, b4c: 3, b4d: 3, b5: 3, b5b: 3, b6a: 3, b6b: 3, b6: 4, b7: 4, b7b: 5, b8a: 5, b8b: 5, b9: 5, b9b: 5, b10: 5, b11: 5 };
+  const RAID_AT = { b3a: 2, b3b: 2, b3: 3, b4a: 3, b4b: 3, b4c: 3, b4d: 3, b5: 3, b5b: 3, b6a: 3, b6b: 3, b6: 4, b7: 4, b7b: 5, b8a: 5, b8b: 5, b9: 5, b9b: 5, b9c: 5, b10: 5, b11: 5 };
   const raidNo = (s) => RAID_AT[s] || (s === 'b2' ? 2 : 1);
 
   // ------------------------------------------------------------------ screens
@@ -256,9 +256,9 @@
         case 'b1c': return raidScreen(K, s, { raid: 1, turn: 12, party: 'boss', hp: 0.3, board: { alarm: true, hl: 'boss' }, dock: { speed: '2×', rollTo: 'b2', rollLabel: 'Fight' },
           coachHtml: coach(K, 'The alarm pulls them to your boss room.', { top: 92, left: 40, ax: 140 }) }) + this.skipSheet(K);
         case 'b2': return resultsScreen(K, s, { won: true, title: 'Repelled', gold: 150, why: 'Garran never made it past Norma.', pips: 1, nextTitle: 'Defend raid 2 of 5', nextMeta: 'Two heroes this time', nextTo: 'b3a' }) + this.skipSheet(K);
-        case 'b3a': return raidScreen(K, s, { raid: 2, turn: 0, party: 0, hero: 'knight', heroName: 'The Overachievers', heroes: 2, odds: 'long', oddsW: 'Long odds', dock: { speed: '2×', rollTo: 'b3b' },
+        case 'b3a': return raidScreen(K, s, { raid: 2, turn: 0, party: 0, hero: 'knight', heroName: 'The Unpaid Investigators', heroes: 2, odds: 'long', oddsW: 'Long odds', dock: { speed: '2×', rollTo: 'b3b' },
           coachHtml: coach(K, 'Long odds: they outnumber your crew.', { top: 52, left: 16, arrow: 'up', ax: 70 }) }) + this.skipSheet(K);
-        case 'b3b': return fightScreen(K, s, { raid: 2, room: 'The boss room', stage: 'v05/stages/basement-boss_final-v4.webp', speed: '2×', crew: [{ k: 'norma', name: 'Norma', hp: 0, down: true }], heroes: [{ k: 'knight', name: 'Ser Tidy', hp: 0.12 }, { k: 'cleric', name: 'Mender', hp: 0.4 }], crewHp: 0, heroHp: 0.26, done: true, doneTo: 'b3', doneLabel: 'They escaped · Continue' }) + this.skipSheet(K);
+        case 'b3b': return fightScreen(K, s, { raid: 2, room: 'The boss room', stage: 'v05/stages/basement-boss_final-v4.webp', speed: '2×', crew: [{ k: 'norma', name: 'Norma', hp: 0, down: true }], heroes: [{ k: 'knight', name: 'Investigator', hp: 0.12 }, { k: 'cleric', name: 'Auditor', hp: 0.4 }], crewHp: 0, heroHp: 0.26, done: true, doneTo: 'b3', doneLabel: 'They escaped · Continue' }) + this.skipSheet(K);
         case 'b3': return resultsScreen(K, s, { won: false, title: 'Escaped', gold: 50, why: 'Two heroes, one monster in their way.', pips: 1, nextTitle: 'Hire a second monster', nextMeta: 'Tavern · free', nextImg: 'ui/ui-tavern.webp', nextTo: 'b4a',
           toast: '<p class="k-why" style="text-align:center">Nothing was stolen. First dungeon, first lesson.</p>' }) + this.skipSheet(K);
         case 'b4a': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Town', 'Places you visit. More open as you grow.', { help: false })}` +
@@ -278,15 +278,15 @@
           `<div class="ix-scene" style="background-image:url('${K.art('boards/basement.webp')}')">${board(K, { tap: 7, tapTo: 'b5', tapLabel: 'Post Brick on this empty room', hl: 7 })}${coach(K, 'Tap the empty room to post Brick.', { top: 6, left: 120, arrow: 'down', ax: 200 })}</div>` +
           `<div class="ix-tray">${spr(K, 'brick', '')}<span>Brick · idle</span></div></section></div>${bar(K, s, 'dungeons', {})}${top(s)}</div>` + this.skipSheet(K);
         case 'b5': case 'b5b': case 'b10': return this.hq(K, s);
-        case 'b6a': return raidScreen(K, s, { raid: 3, turn: 0, party: 0, hero: 'ranger', heroName: 'Two Rangers, One Map', heroes: 2, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true }, dock: { speed: '2×', auto: 'off', autoPulse: true, autoTo: 'b6b', rollTo: 'b6b' },
+        case 'b6a': return raidScreen(K, s, { raid: 3, turn: 0, party: 0, hero: 'ranger', heroName: 'The Pocket Patrol', heroes: 2, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true }, dock: { speed: '2×', auto: 'off', autoPulse: true, autoTo: 'b6b', rollTo: 'b6b' },
           coachHtml: coach(K, 'New: Auto rolls for you. Tap to try.', { top: 512, left: 120, ax: 220 }) }) + this.skipSheet(K);
-        case 'b6b': return raidScreen(K, s, { raid: 3, turn: 5, party: 5, hero: 'ranger', heroName: 'Two Rangers, One Map', heroes: 2, hp: 0.7, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true, hl: 5 }, dock: { speed: '2×', auto: 'on', noRoll: true },
+        case 'b6b': return raidScreen(K, s, { raid: 3, turn: 5, party: 5, hero: 'ranger', heroName: 'The Pocket Patrol', heroes: 2, hp: 0.7, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true, hl: 5 }, dock: { speed: '2×', auto: 'on', noRoll: true },
           sheet: `<div class="ix-sheet-card"><h2>Card shrine</h2><div class="k-choice ix-choice3">` +
             [['ui/stat-attack.webp', 'Throwing Stars', 'Every 2nd hit throws two'], ['ui/stat-defence.webp', 'Thick Hide', 'Crew take 15% less'], ['ui/stat-crit.webp', 'Paper Cut', 'Hits make them bleed']].map(([i, t, m]) =>
               `<button type="button" class="ds-press" data-goto-state="b6" data-toast="${t} · this raid">${K.icon(i, '')}<b>${t}</b><small>${m}</small></button>`).join('') + '</div></div>',
           coachHtml: coach(K, 'Pick one. It lasts this raid.', { top: 330, left: 70, ax: 40 }) }) + this.skipSheet(K);
         case 'b6': return resultsScreen(K, s, { won: true, title: 'Repelled', gold: 250, why: 'Brick held the room; Throwing Stars did the rest.', pips: 2, nextTitle: 'Defend raid 4 of 5', nextMeta: 'Fair odds', nextTo: 'b7' }) + this.skipSheet(K);
-        case 'b7': return raidScreen(K, s, { raid: 4, turn: 7, party: 8, hero: 'paladin', heroName: 'The Paladin Pair', heroes: 2, hp: 0.8, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true, fork: true, hl: 8 }, dock: { speed: '2×', auto: 'on', noRoll: true },
+        case 'b7': return raidScreen(K, s, { raid: 4, turn: 7, party: 8, hero: 'paladin', heroName: 'The Unpaid Investigators · rematch', heroes: 2, hp: 0.8, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true, fork: true, hl: 8 }, dock: { speed: '2×', auto: 'on', noRoll: true },
           sheet: `<div class="ix-sheet-card"><h2>A fork</h2><div class="k-choice ix-fork-opt">` +
             `<button type="button" class="ds-press" data-goto-state="b7b">${K.icon('tiles/basement-trap.webp', '')}<b>Past your Spikes</b><small><span class="k-gain">Good for you</span> · 2 traps</small></button>` +
             `<button type="button" class="ds-press" data-goto-state="b7b" data-toast="Straight to the boss room">${K.icon('tiles/basement-final.webp', '')}<b>Shortcut</b><small><span class="k-loss">Good for them</span> · no traps</small></button></div></div>`,
@@ -296,12 +296,14 @@
         case 'b8a': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Dungeon 1 · Basement', 'Post monsters on rooms. Heroes fight them there.', { help: false })}` +
           `<div class="ix-scene" style="background-image:url('${K.art('boards/basement.webp')}')">${board(K, { brick: true, shrine: true, hl: 7, tap: 'boss', tapTo: 'b8b', tapLabel: 'Move Brick to the boss room' })}${coach(K, 'Your strongest monster belongs here.', { top: 6, left: 70, ax: 120 })}</div>` +
           `<div class="ix-tray">${spr(K, 'brick', '')}<span>Brick selected · tap the boss room</span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="b8b">Defend</button></div></section></div>${bar(K, s, 'dungeons', {})}${top(s)}</div>` + this.skipSheet(K);
-        case 'b8b': return fightScreen(K, s, { raid: 5, room: 'The boss room · champion', stage: 'v05/stages/basement-boss_final-v4.webp', speed: '2×', crew: [{ k: 'brick', name: 'Brick', hp: 0.55 }, { k: 'norma', name: 'Norma', hp: 0.3 }], heroes: [{ k: 'champ', name: 'Sir Brannigan', hp: 0, down: true }, { k: 'cleric', name: 'Squire', hp: 0, down: true }], crewHp: 0.45, heroHp: 0,
+        case 'b8b': return fightScreen(K, s, { raid: 5, room: 'The boss room · champion', stage: 'v05/stages/basement-boss_final-v4.webp', speed: '2×', crew: [{ k: 'brick', name: 'Brick', hp: 0.55 }, { k: 'norma', name: 'Norma', hp: 0.3 }], heroes: [{ k: 'champ', name: 'Dame Terribly Professional', hp: 0, down: true }, { k: 'cleric', name: 'Inspector', hp: 0, down: true }], crewHp: 0.45, heroHp: 0,
           stamp: K.icon('ui/stamp-cleared.webp', 'Repelled', 'ix-result'), done: true, doneTo: 'b9', doneLabel: 'Repelled · Continue' }) + this.skipSheet(K);
         case 'b9': return ceremony(K, s, `${K.icon('ui/stamp-cleared.webp', 'Cleared').replace('<img', '<img style="width:240px;height:120px"')}<h2 style="color:var(--text-on-dark)">Basement cleared</h2><p class="k-why">5 of 5 parties repelled</p>${K.amt('gold', 1000, { delta: true, label: 'clear bonus' }).replace('class="k-amt"', 'class="k-amt" style="color:var(--text-on-dark);font-size:1.75rem"')}`,
           `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b9b">Continue</button>`) + this.skipSheet(K);
-        case 'b9b': return ceremony(K, s, `${K.icon('ui/bust-supervisor-basement.webp', 'Your supervisor', 'ix-bust')}<p class="ix-quote">I'll run the Basement while you're out.</p><p class="k-why">Your Acting supervisor keeps a cleared dungeon earning.</p>`,
-          `<button type="button" class="ds-btn ds-btn--buy ds-press" data-goto-state="b10" data-toast="+12 gold collected"><span class="ds-price">${K.icon('ui/ui-gold.webp', '')}Collect +12 gold</span></button>`) + this.skipSheet(K);
+        case 'b9b': return ceremony(K, s, `${K.icon('ui/bust-supervisor-basement.webp', 'Your supervisor', 'ix-bust')}<p class="ix-quote">Mosswick Dampwell, Acting supervisor: “I'll run the Basement while you're out.”</p><p class="k-why">Your Acting supervisor keeps a cleared dungeon earning.</p>`,
+          `<button type="button" class="ds-btn ds-btn--buy ds-press" data-goto-state="b9c" data-toast="+12 gold collected"><span class="ds-price">${K.icon('ui/ui-gold.webp', '')}Collect +12 gold</span></button>`) + this.skipSheet(K);
+        case 'b9c': return ceremony(K, s, `<p class="k-why" style="color:var(--text-on-dark)">Office of the Chairman</p><p class="ix-quote">“Congratulations on your first quarter. This message was scheduled in advance. I am back in five minutes.”</p><p class="ix-quote">Baron Grundel: “Fine. You're management now. There's a door behind the boiler.”</p>`,
+          `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b10">Continue</button>`) + this.skipSheet(K);
         case 'b11': return this.dungeons(K, s);
       }
       return '';
@@ -340,7 +342,7 @@
       pick(el, K) { el.parentElement.querySelectorAll('.ix-cand').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); const n = el.querySelector('b').textContent; const h = document.getElementById('ix-hire'); if (h) h.textContent = `Hire ${n} · free`; },
       tab(el, K, s) { K.toast('Tabs work in the room prototypes; the tour keeps you on its path'); },
       defend(el, K) { K.toast('Defend starts the next raid'); },
-      skipcer(el, K, s) { const next = { b0: 'b1', b4c: 'b4d', b9: 'b9b', b9b: 'b10' }[s]; if (next) K.go(next); },
+      skipcer(el, K, s) { const next = { b0: 'b1', b4c: 'b4d', b9: 'b9b', b9b: 'b9c', b9c: 'b10' }[s]; if (next) K.go(next); },
       doskip(el, K) { K.go('b11'); setTimeout(() => K.toast('Tour skipped · Dungeon 1 is fully open'), 100); },
     },
     before: {
