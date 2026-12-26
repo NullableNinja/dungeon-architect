@@ -14,7 +14,7 @@ import { CHAMPION_IDS, MONSTER_IDS, MONSTER_RARITIES, type ChampionId, type Clas
 import { v05File } from '../artFiles';
 import { EntryFile } from './dossier/EntryFile'; // E4b: every entry's file (dossier, poster, biography, report)
 import { PageComplete } from './dossier/PageComplete'; // E4b: one page's ceremony
-import { cue, useCue, useMusicRoute } from '../music/cues'; // E7 (doc 77 §6): the room's theme and its stingers
+import { useMusicRoute } from '../music/cues'; // E7 (doc 77 §6): the room's theme (the page_complete and secret stingers play in E4b's cues, at the moment itself)
 import type { Act } from '../act';
 import './bestiary.css';
 
@@ -82,13 +82,9 @@ export function Bestiary({ company, act, initialPage, entry: initialEntry, onGo 
   const open = (id: string) => {
     setEntry(id);
     if (!isEntryId(id) || !fresh.has(id)) return;
-    // A secret just unstamped (fresh at layer 4): E7's stinger. E4b's file plays the ink-lift sound itself (musicOnly).
-    if (layers[id] >= 4) cue('secret', { musicOnly: true });
     act(x => markBestiaryViewed(x, [id]));
   };
   const claim = (ids: BestiaryPageId[]) => setCeremony(ids);
-  // The page-complete stinger as the ceremony opens, once per set of pages; E4b's ceremony plays its own sounds (musicOnly).
-  useCue(ceremony ? `bestiary-page:${ceremony.join('+')}` : null, 'page_complete', { musicOnly: true });
 
   if (!c.bestiary) return <p className="b-sub">The Bestiary opens soon.</p>;
 

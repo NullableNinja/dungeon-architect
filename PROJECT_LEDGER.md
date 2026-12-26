@@ -7742,3 +7742,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Every surface passes axe (0 serious or critical), has no text under 12 px, and has no Bestiary control under 44 px.
 - Evidence: `npx playwright test bestiary.e2e.mjs --trace off`: 4 passed. tsc 0. `npx vitest run`: 231 files passed, 2 failed, 34 skipped; 3253 tests passed. The 2 failures (art-int-scenes, ca1-art-wiring) also fail on `claude/v1-build` and are reported to the lead.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-017.md).
+
+<!-- change: 20261226-claude-v1-e4-018 -->
+### 20261226-claude-v1-e4-018 — Bestiary: stingers move to E4b's cues (no double play); the room keeps its music route
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- E7 put `page_complete`, `records_complete` and `secret` into E4b's `dossier/cues.ts` at the moment itself (claude/music-procedural 549e2a1): the ceremony and the ink lift. My two room-level stinger calls are removed so each plays once. `useMusicRoute('bestiary')` stays.
+- Evidence: tsc 0; `tests/bestiary` 56 passed.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-018.md).
