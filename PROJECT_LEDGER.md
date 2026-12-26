@@ -6110,3 +6110,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
   - new build sessions replacing the design-only sessions, which declined src/ work;
   - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-v1-s2-001 -->
+### 20261226-claude-v1-s2-001 — S2: the Redesign v2 raid HUD, first-raid card, battle stake line and HP, clearer controls
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, docs/78 §1.2). Branch `claude/v1-s2`, for I1.
+- The raid has a two-line HUD of chips with pop-overs, a first-raid card on the board, and a dock of Autopilot · Roll · Speed; Leave is in the raid menu.
+- The battle has a stake line, HP numbers per unit and per side, and a Speed chip and "Skip to the result".
+- Hook points for E6 (coach ids, hidden chips) and E3 (board overlays) are in `raid/hooks.tsx`. The diorama, engine, saves and replay are unchanged. [Work log](worklogs/claude/20261226-claude-v1-s2-001.md).

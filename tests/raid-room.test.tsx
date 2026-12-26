@@ -42,48 +42,80 @@ function raid(c: CompanyState, over: Partial<{ autopilot: Autopilot; speed: numb
 }
 
 describe('the raid column: nothing is lost, it folds around the board', () => {
-  it('the party is one strip: name, Party file, chips and a portrait with HP for every hero; it opens the Party file', () => {
+  it('S2 HUD line 1: the heroes with HP, the party HP in a number and the goal; the chip opens the Party file', () => {
     const c = midRaid();
     mount(raid(c));
     const strip = document.querySelector('section[aria-label="Raiding party"]')!;
     const open = strip.querySelector('button.rr-party-open')!;
-    expect(open.textContent).toContain(c.raid!.info.name);
-    expect(open.textContent).toContain('Party file ›');
-    expect(open.textContent).toContain(`Lap ${c.raid!.laps + 1}`);
+    expect(open.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(open.getAttribute('data-coach')).toBe('raid.party');
+    const hp = c.raid!.heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
+    expect(open.querySelector('[data-party-hp]')!.textContent).toContain(`${hp.toLocaleString('en-US')} HP`);
+    expect(open.textContent).toMatch(/Down (all \d+|\S+) before the Final boss/);
     expect(strip.querySelectorAll('.v5-hero-chip')).toHaveLength(c.raid!.heroes.length);
     expect(strip.querySelectorAll('.rr-hp > i')).toHaveLength(c.raid!.heroes.length);
     for (const h of c.raid!.heroes) expect(open.textContent).toContain(h.name); // in words for a screen reader
+    // the party's name is the header's title
+    expect(document.querySelector('.s2-title')!.textContent).toContain(c.raid!.info.name);
     click(open);
     const line = document.querySelector('[data-party-raid-line]')!;
+    expect(line.textContent).toContain(`Lap ${c.raid!.laps + 1}`);
     expect(line.textContent).toContain(`${skillText('fireball').name} Lv 2`);
     expect(line.textContent).toContain(`${skillText('paper_cut').name} Lv 1`);
     expect(document.body.textContent).toContain('Purpose of visit:');
   });
 
-  it('the alarm, the threat read, Here / Ahead and the Legend share one block above the board', () => {
+  it('S2 HUD line 2: one clock. The alarm track, the next boss room in rolls and its odds; the chip opens the threat read with Here / Ahead', () => {
     mount(raid(midRaid()));
     const block = document.querySelector('section[aria-label="Raid status"]')!;
     expect(block.querySelector('.v5-alarm[role="img"]')?.getAttribute('aria-label')).toMatch(/^Boss alarm: turn 3 of \d+$/);
-    expect(block.querySelector('.rr-here')!.textContent).toMatch(/^Here .+Ahead .+/);
+    expect(block.querySelectorAll('.s2-stop')).toHaveLength(3);
+    const alarm = block.querySelector('button.s2-alarm')!;
+    expect(alarm.querySelector('.s2-alarm-line')!.textContent).toMatch(/^Roll 3 of \d+ · Mini-boss in \d+ rolls$/);
+    expect(alarm.getAttribute('aria-label')).toMatch(/^Alarm: roll 3 of \d+\. Mini-boss in \d+ rolls/);
     const legend = buttonNamed(block, /^Legend$/)!;
     expect(legend.getAttribute('aria-haspopup')).toBe('dialog');
     expect(legend.querySelector('.a11y-sr')?.textContent).toBe('Legend'); // the dots are the visible part
-    // reading and focus order: party, status, board, narration, controls
-    const order = ['.rr-party', '.rr-status', '.v5-board-wrap', '.rr-ticker', '.v5-raid-controls'].map(s => document.querySelector(s)!);
+    click(alarm);
+    const read = document.querySelector('[data-raid-threat]')!;
+    expect(read.querySelector('.rr-here')!.textContent).toMatch(/^Here .+Ahead .+/);
+    expect(read.querySelector('section[aria-label="Threat read"]')).toBeTruthy();
+    // reading and focus order: header, party, status, board, narration, dock
+    const order = ['.s2-top', '.rr-party', '.rr-status', '.v5-board-wrap', '.rr-ticker', '.v5-raid-controls'].map(s => document.querySelector(s)!);
     for (let i = 1; i < order.length; i++) expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('the Autopilot row is gone from the column: one chip beside Roll says the mode and the speed', () => {
+  it('S2 dock: Autopilot chip · Roll · Speed chip; Leave lives in the raid menu', () => {
     mount(raid(midRaid(), { autopilot: 'roll', speed: 2 }));
     expect(document.querySelector('[role="group"][aria-label="Autopilot"]')).toBeNull();
     expect(document.querySelector('[role="group"][aria-label="Speed"]')).toBeNull();
     const controls = document.querySelector('.v5-raid-controls')!;
     const chip = controls.querySelector('[data-raid-mode-chip]')!;
-    expect(chip.textContent).toBe('Autopilot: Auto-roll, speed 2×');
+    expect(chip.textContent).toBe('AutopilotAuto-roll');
     expect(chip.getAttribute('aria-haspopup')).toBe('dialog');
     expect(chip.hasAttribute('data-auto')).toBe(true);
-    expect(buttonNamed(controls, /^Leave$/)).toBeTruthy();
-    expect(controls.querySelector('.v5-roll')).toBeTruthy();
+    const speed = controls.querySelector('[data-raid-speed-chip]')!;
+    expect(speed.textContent).toBe('Speed2×');
+    const roll = controls.querySelector('.v5-roll')!;
+    expect(roll.textContent).toContain('Roll dice');
+    expect([...controls.children].map(e => e.getAttribute('data-coach'))).toEqual(['raid.autopilot', 'raid.roll', 'raid.speed']);
+    expect(buttonNamed(controls, /^Leave$/)).toBeFalsy();
+    click(document.querySelector('[data-coach="raid.menu"]'));
+    const leave = document.querySelector('[data-raid-menu-item="leave"]')!;
+    expect(leave.textContent).toContain('Leave this raid');
+    click(leave);
+    expect(document.body.textContent).toContain('Leave this raid?');
+  });
+
+  it('S2: the speed chip opens its own pop-over (1×, 2×, 4×)', () => {
+    const speeds: number[] = [];
+    mount(raid(midRaid(), { onSpeed: s => speeds.push(s) }));
+    click(document.querySelector('[data-raid-speed-chip]'));
+    const sheet = document.querySelector('[data-raid-speed-sheet]')!;
+    const group = sheet.querySelector('[role="group"][aria-label="Speed"]')!;
+    expect([...group.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×', '2×', '4×']);
+    click(buttonNamed(group, /^2×$/));
+    expect(speeds).toEqual([2]);
   });
 
   it('the chip opens the pop-over: the four modes with their explainers, help, the Red Tape note and the speed', () => {

@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import type { BattleEvent, BattleResult } from '../engine/battle';
-import { abbreviate } from '../engine/format';
+import { abbreviate, fullAmount } from '../engine/format';
 import { classText, monsterText } from '../engine/content';
 import { skillText } from '../engine/content05';
 import { CLASSES, MONSTERS } from '../engine/data';
@@ -21,6 +21,8 @@ import { incidentLine } from '../engine/linePools'; // v1.0 W7 second pass
 import { SESSION_LINES } from '../engine/lineBag';
 
 let battleSeq = 0;
+/** S2: HP in full up to 99,999, then abbreviated (as the raid HUD prints it). */
+const hpNum = (n: number) => (Math.abs(n) < 100_000 ? fullAmount(n) : abbreviate(n));
 
 type BattleUnit = BattleResult['units'][number];
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
@@ -260,8 +262,9 @@ const Fighter = memo(function Fighter({ u, i, count, hp, acting, hit, crit, heal
       {healed && <span className="v5-heal-sparkles" aria-hidden="true"><i /><i /><i /></span>}
       {!alive && u.side === 'enemy' && <span className="v5-soul" aria-label={`${u.name}'s soul, collected`}><UiIcon name="soul" /></span>}
     </div>
-    <div className="v4-hpbar" role="img" aria-label={`${u.name} HP`}><i style={barStyle(hpPct(hp, u.maxHp))} /></div>
+    <div className="v4-hpbar" role="img" aria-label={`${u.name} HP: ${Math.max(0, Math.round(hp))} of ${u.maxHp}`}><i style={barStyle(hpPct(hp, u.maxHp))} /></div>
     <span className="v4-fighter-name" title={u.name}>{fighterLabel(u.name)}</span>
+    {/* S2 (doc 69 step 2, lane 1 C8): every unit carries its HP as a number */}<span className="s2-hp-n" aria-hidden="true">{hpNum(Math.max(0, Math.round(hp)))} / {hpNum(u.maxHp)}</span>
     {floats.map(f => <span key={f.key} className={`v4-float v4-float-${f.kind}`} style={{ animationDuration: `${EFFECT_MS}ms` }}
       onAnimationEnd={() => onFloatEnd(f.key)}>{f.status ? <StatusIcon status={f.status} /> : f.text}</span>)}
   </div>;
@@ -287,12 +290,13 @@ export const fighterLabel = (name: string) => (name.length > 11 ? name.split(/\s
  * the next turn (or the one that just fired). Read from the same beats the arena plays; nothing new is simulated.
  */
 export function FightPanel({ battle, hp, beats, beat, stance }: { battle: BattleResult; hp: readonly number[]; beats: ReturnType<typeof groupBeats>; beat: number; stance: string | null }) {
-  const side = (s: 'crew' | 'enemy') => {
+  const sum = (s: 'crew' | 'enemy') => {
     let now = 0, max = 0;
     battle.units.forEach((u, i) => { if (u.side === s) { now += Math.max(0, hp[i] ?? 0); max += Math.max(1, u.maxHp); } });
-    return Math.max(0, Math.min(100, Math.round((now / Math.max(1, max)) * 100)));
+    return { now: Math.round(now), max, pct: Math.max(0, Math.min(100, Math.round((now / Math.max(1, max)) * 100))) };
   };
-  const crew = side('crew'), party = side('enemy');
+  const crewHp = sum('crew'), partyHp = sum('enemy');
+  const crew = crewHp.pct, party = partyHp.pct;
   // The last incident event so far: a warning still pending, or the incident that fired (until two beats later).
   let warn: BattleEvent | null = null, fired: { e: BattleEvent; at: number } | null = null;
   for (let b = 0; b <= beat && b < beats.length; b++) for (const e of beats[b]!.events) {
@@ -301,11 +305,11 @@ export function FightPanel({ battle, hp, beats, beat, stance }: { battle: Battle
   }
   const card = warn ? incidentCard(warn) : fired && beat - fired.at <= 2 ? incidentCard(fired.e) : null;
   const lead = crew === party ? 'Dead even' : crew > party ? 'Your crew leads' : 'The party leads';
-  return <div className="ux2-fight" data-fight-panel>
+  return <div className="ux2-fight" data-fight-panel data-coach="battle.teams">
     <div className="ux2-fight-bars">
-      <div className="ux2-fight-side" data-side="crew"><span className="ux2-fight-label"><b>Your crew</b><small>{crew}%</small></span>
+      <div className="ux2-fight-side" data-side="crew"><span className="ux2-fight-label"><b>Your crew</b><small data-hp-n>{hpNum(crewHp.now)} / {hpNum(crewHp.max)} HP</small></span>
         <div className="ux2-fight-bar" role="img" aria-label={`Your crew: ${crew}% HP left`}><i style={barStyle(crew)} /></div></div>
-      <div className="ux2-fight-side" data-side="party"><span className="ux2-fight-label"><b>The party</b><small>{party}%</small></span>
+      <div className="ux2-fight-side" data-side="party"><span className="ux2-fight-label"><b>The party</b><small data-hp-n>{hpNum(partyHp.now)} / {hpNum(partyHp.max)} HP</small></span>
         <div className="ux2-fight-bar" role="img" aria-label={`The party: ${party}% HP left`}><i style={barStyle(party)} /></div></div>
     </div>
     <p className="ux2-fight-lead" data-lead={crew > party ? 'crew' : crew < party ? 'party' : 'even'}>{lead}</p>
