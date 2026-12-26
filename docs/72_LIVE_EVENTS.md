@@ -13,9 +13,8 @@ the Board**; Special Projects fold into the **Endless Dungeon**; Petty Cash, the
 events**), doc 70 (economy v2, in progress), doc 71 (Endless Dungeon and PvP, `claude/endless-pvp`) and doc 73 (monetization and
 the season pass, `claude/monetization`).
 
-**v2 changes (same day):** the multiplier is paid in **Red Tape** (Coffee is gone) and is called the **Multiplier** ("Overtime" now
-names the Endless Dungeon's farm run); no bones rewards; event gems cut to 10 a week (doc 73 §11); Today's Job is delivered in the
-Memo from the Board; Special Projects point at doc 71; Petty Cash and the Vending Machine join events (§5.4); **seasons** of 7
+**v2 changes (same day):** the multiplier is paid in **Red Tape** (Coffee is gone) and is called **Rush ×2 / ×5** (LANGUAGE §2; "Overtime" now
+names the Endless Dungeon's farm run); no bones rewards; event gems cut to 10 a week (doc 73 §11); the daily job is an event-only **event job** (the Memo keeps its own daily goals); Special Projects point at doc 71; Petty Cash and the Vending Machine join events (§5.4); **seasons** of 7
 weeks with a season album, a finale and the Payroll / Executive Tracks (§8); Sponsored memo placement (§5.1).
 
 Tommy's brief, verbatim: *"We need to add the X factor somehow where every roll is meaningful. We should have a few stock
@@ -33,7 +32,7 @@ the Binder and the daily job · 6 What each system replaces · 7 Economy and the
 
 - **During every event, your newest dungeon's board grows event stickers.** Landing the party on one pays Brownie Points (BP);
   the far corner is the **Jackpot**. Before each roll the die shows its **hot faces**, and the player decides whether to spend
-  **Red Tape** on the **Multiplier ×2 or ×5** for that roll, or on a **re-roll** after a miss. Near misses fill the **Pending
+  **Red Tape** on the **Rush ×2 or ×5** for that roll, or on a **re-roll** after a miss. Near misses fill the **Pending
   Tray**; stickers in a row build a **Productivity streak**. The raid rules do not change.
 - **One headline event a week** plus one or two **flash events**; **seasons of 7 weeks** (4 headlines, 2 encores, a finale week)
   with a theme, a **season album**, a finale and the season pass (**Payroll Track** free, **Executive Track** paid; doc 73 owns the
@@ -53,11 +52,11 @@ the Binder and the daily job · 6 What each system replaces · 7 Economy and the
 |---|---|---|
 | The board | One d6; boards of `min(40, 24 + 2(n−1))` tiles; loop and run shapes; forks; boss alarms at turn 8/16/24 rising to 12/24/36 (`engine/data05.ts`, `board.ts`, `raid.ts`) | About 30 rolls and 5 minutes a raid. Loop boards have corners. |
 | Bullseye / So close | Cosmetic only: "nothing here reads or changes the seeded die" (`ui/juice/hope.ts:4`) | The near-miss moment exists and pays nothing; events give it a payout. |
-| Red Tape | Today a ±1 nudge, 1 a raid, max 3, lost at raid end (`engine/redTape.ts`). **Merged set:** a saved currency for re-rolls and the roll multiplier | The Multiplier and the re-roll both spend it: a real choice on every roll. |
-| Autopilot | Off / roll / path / continue; forks by `bestFork`, nudges by `bestNudge` (`forkChoice.ts`) | Auto gets one new chip: Multiplier Smart. |
+| Red Tape | Today a ±1 nudge, 1 a raid, max 3, lost at raid end (`engine/redTape.ts`). **Merged set:** a saved currency for re-rolls and the roll multiplier | Rush and the re-roll both spend it: a real choice on every roll. |
+| Autopilot | Off / roll / path / continue; forks by `bestFork`, nudges by `bestNudge` (`forkChoice.ts`) | Auto gets one new chip: Rush Smart. |
 | Petty Cash | 3 envelopes on ~1 in 6 frontier wins from D3, tiers 5/60/28/7% paying 0/5/12/35% of the pot; sound hook is a no-op stub (`pettyCash.ts`, `ui/results/sfx.ts`) | Moves into events (§5.4), odds unchanged; pack 2 sounds wired. |
 | Vending Machine | Site Visit PC2 (reels coffee, stapler, paperclip, briefcase), stand-in art | Moves into events: Casual Friday and the Break Room (§5.4). |
-| Board Meetings, Daily Briefing, Market Research, Case Files | Four rooms on three clocks | Merged into the Memo from the Board (lane 5). Events send it one daily item: Today's Job. |
+| Board Meetings, Daily Briefing, Market Research, Case Files | Four rooms on three clocks | Merged into the Memo from the Board (lane 5). Events add one event-only daily task (the event job), shown there while an event runs. |
 | Special Projects | Takeover and Overtime with daily tickets from the D6 clear (`projects.ts`) | Folded into the Endless Dungeon (doc 71). |
 | Active-play streak | +1% raid gold per 6 min, max +5%, resets after 30 min idle (`activeStreak.ts`) | Replaced by the roll-level Productivity streak (decision D5). |
 | Sound pack 2 | `reel_spin`, `reel_stop`, `jackpot`, `jam`, `envelope_flip`, `milestone`, `bullseye`, `walk_step`, `star_pop`… (`audio/paperSfx2.ts`) | Most event sounds exist (§11). |
@@ -74,7 +73,7 @@ keeps old dungeons from becoming event farms (§7.3) and gives a stuck player so
 | **Event stickers** | `round(N / 8)` tiles of an N-tile board carry the week's sticker (Confidential bin, Party invite, Receipt, Budget line), never START or a corner; re-stuck every raid from a seeded stream. Landing pays **10 BP**. | A visible target every roll (18% of rolls land on one). |
 | **Jackpot corner** | The corner at N/2 (the Heart's door on run boards). Landing pays **40 BP + 1 ticket stub** (5 stubs = 1 Raffle Ticket). | The big moment, about 1 roll in 27. |
 | **Hot faces** | Before each roll the six die faces show what each lands on (`—`, `+10`, `+40`); the roll button says "3 of 6 faces hit". | The player reads the board instead of watching it. |
-| **Multiplier ×2 / ×5** | Paid in **Red Tape**: ×2 costs 1, ×5 costs 4. Each Red Tape buys exactly one extra ×1 of that roll's BP, so the skill is **when**, not how much. One chip with a pop-over (M5); resets to ×1 after the roll. | The decision. Simulator: a Red Tape on a hot roll earns 12.6 BP, spent blind 2.1. |
+| **Rush ×2 / ×5** | Paid in **Red Tape**: ×2 costs 1, ×5 costs 4. Each Red Tape buys exactly one extra ×1 of that roll's BP, so the skill is **when**, not how much. One chip with a pop-over (M5); resets to ×1 after the roll. | The decision. Simulator: a Red Tape on a hot roll earns 12.6 BP, spent blind 2.1. |
 | **Red Tape re-roll** | After a miss, spend 1 Red Tape to roll again (merged-set rule; the raid uses it too). Auto re-rolls for the event only after a miss on a roll worth ≥ 10 BP on average, at most once a raid, and only when the raid does not care. | The same currency now has two good uses: tension. |
 | **Pending Tray** | Stopping exactly one tile short of a sticker (today's "So close") files a slip (max 5). The next sticker landing pays **+5 BP per slip**, multiplied. | Near misses build anticipation (15% of rolls). |
 | **Productivity streak** | Stickers on consecutive rolls: second +50%, third and on +100%. A miss resets it; nothing earned is lost. | A run of luck feels like a run. |
@@ -86,7 +85,7 @@ keeps old dungeons from becoming event farms (§7.3) and gives a stuck player so
 
 - Auto-roll / path / continue keep their defence-first rules; event value only breaks ties. The raid never gets worse because an
   event is on.
-- **New chip in the autopilot pop-over: Multiplier Off / Smart (default) / Always ×2.** Smart spends ×5 when the roll's expected
+- **New chip in the autopilot pop-over: Rush Off / Smart (default) / Always ×2.** Smart spends ×5 when the roll's expected
   BP is ≥ 15 and ×2 at ≥ 7, only with Red Tape for it, and keeps the raid's own re-roll reserve (economy designer sets it).
 - **Auto still plays well:** the simulator sweeps the threshold a reading player might use (6–24); Auto's fixed 15 reaches **100%**
   of the best, and earns **6×** the BP per Red Tape of blind ×2 (results §1).
@@ -144,7 +143,7 @@ run your own Fire Drill hour any time before Sunday midnight. A flash can never 
 
 ### 4.6 Flash: Casual Friday (48 hours, alternate weeks)
 
-*"Dress code suspended. So is the Red Tape."* Friday 18:00 to Sunday 18:00 local on even weeks: the ×5 Multiplier costs 2 Red Tape
+*"Dress code suspended. So is the Red Tape."* Friday 18:00 to Sunday 18:00 local on even weeks: Rush ×5 costs 2 Red Tape
 instead of 4, and the Break Room Vending Machine gives one free pull a day. Rain Check as Fire Drill.
 
 ### 4.7 Season finale event: The All-Hands (week 7 of every season)
@@ -156,7 +155,7 @@ and its finale is the **season finale** (§8.4). The week features the season al
 ### 4.8 Backlog mini-games
 
 **Sort the In-tray** (match-3 of stamps, no fail state), **Envelope Shuffle** (find-the-prize with Petty Cash envelopes), **The
-Coffee Run** (a flash courier pawn). Each slots in without changing the economy because all use the shared prize table.
+Mail Run** (a flash courier pawn). Each slots in without changing the economy because all use the shared prize table.
 
 ## 5. Currencies, prizes, the Binder and the daily job
 
@@ -164,8 +163,8 @@ Coffee Run** (a flash courier pawn). Each slots in without changing the economy 
 
 | Name | What it is | Earned in events | Spent | Expires? |
 |---|---|---|---|---|
-| **Brownie Points (BP)** | The event **score**, not a currency. Fills this week's track. | Stickers, Jackpot, Write-ups, Multiplier, raid results, clears, Today's Job | Nothing | No: leftover BP becomes Overtime Envelopes at the finale |
-| **Red Tape** (merged-set currency) | Re-rolls and the Multiplier | During events a tray of **+20 a day, holding 60** (three days away loses nothing; it stops filling when full); track steps 1, 6, 7, 12, 13, 18, 19, 24, 25, 30 (+10); Small prizes (+1); Today's Job (+5) | Multiplier ×2 (1), ×5 (4); re-rolls (1) | No. Gems never buy Red Tape (doc 73 T3 recommendation) |
+| **Brownie Points (BP)** | The event **score**, not a currency. Fills this week's track. | Stickers, Jackpot, Write-ups, Rush, raid results, clears, the event job | Nothing | No: leftover BP becomes Overtime Envelopes at the finale |
+| **Red Tape** (merged-set currency) | Re-rolls and Rush | During events a tray of **+20 a day, holding 60** (three days away loses nothing; it stops filling when full); track steps 1, 6, 7, 12, 13, 18, 19, 24, 25, 30 (+10); Small prizes (+1); the event job (+5) | Rush ×2 (1), ×5 (4); re-rolls (1) | No. Gems never buy Red Tape (doc 73 T3 recommendation) |
 | **Raffle Tickets** | One play of the current mini-game (doc 73's "event roll") | Track steps 3, 9, 15, 21, 25, 27; 5 ticket stubs; a **Sponsored memo** (opt-in rewarded ad, +1 ticket, 3 a day, on mini-game screens only, "Optional · N of 3 left today"; ad-free players get it with no ad) | Mini-game plays | No: carry over to the next mini-game |
 | **Swag Bags** | 3 album stickers each | Track steps 4, 8, 16, 22, 26, 28; Photo booth; Large and Jackpot prizes | Opened in the Binder | No |
 
@@ -211,18 +210,19 @@ day with this table shown before the play; the simulator's Sponsored-memo profil
   paperclip, briefcase), plus one free pull a day during Casual Friday. Between events it is the fallback mini-game for leftover tickets.
 - **Envelopes** as art and sound are the events' reveal language (Swag Bags, Petty Cash, Overtime Envelopes).
 
-### 5.5 Today's Job (the one daily, delivered in the Memo from the Board)
+### 5.5 The event job (one event-only task a day)
 
 One task per local day, about 20 minutes of normal play, drawn by `createRng(companySeed, 'job:' + localDay)`: "Land on 8 event
-stickers", "Repel 3 parties at your newest dungeon", "Use the Multiplier 5 times", "Catch the Auditor twice", "Play 3 mini-games",
-"Upgrade gear 5 times". It appears as the daily item in the **Memo from the Board** (lane 5 owns the room and its gems and weekly
-sign-off) and pays **400 BP + 5 Red Tape** into the event. An unfinished job waits; two at most.
+stickers", "Repel 3 parties at your newest dungeon", "Use Rush 5 times", "Catch the Auditor twice", "Play 3 mini-games",
+"Upgrade gear 5 times". It is **event-scoped**: it only exists while an event runs, only pays into the event (**400 BP + 5 Red Tape**), and never
+duplicates the Memo from the Board's daily goals (lane 5 owns those, with their gems and weekly sign-off). It is the Events hub's
+Next card and appears as one entry in the Memo while an event runs. An unfinished job waits; two at most.
 
 ### 5.6 The rhythm in one view
 
 | When | What happens | Cost of missing it |
 |---|---|---|
-| Every day | Event Red Tape +20 (tray 60); one Today's Job in the Memo | None for 3 days; the job waits |
+| Every day | Event Red Tape +20 (tray 60); one event job | None for 3 days; the job waits |
 | Monday | New headline; new featured album page | None: unclaimed steps were paid at the finale |
 | Tue–Thu, 1 h | Fire Drill | None: Rain Check |
 | Alternate weekends | Casual Friday (48 h) | None: Rain Check |
@@ -235,12 +235,12 @@ Tommy's merge map (LANGUAGE §2b) settled most of this; events take the parts be
 
 | Today | Verdict | Becomes | Owner |
 |---|---|---|---|
-| Daily Briefing, Board Meetings, Market Research, Case Files | **Merged** (approved) | The Memo from the Board; events supply its daily item (Today's Job) and its daily BP | Lane 5 + events |
+| Daily Briefing, Board Meetings, Market Research, Case Files | **Merged** (approved) | The Memo from the Board; the event job is event-only and shows as one entry in the Memo while an event runs | Lane 5 + events |
 | Special Projects (Takeover, Overtime, tickets) | **Merged** (approved) | The Endless Dungeon (doc 71): Overtime floors (with event stickers), Takeover's raider every 10th floor | Endless designer |
 | Active-play streak | **Replaced** (decision D5) | The roll-level Productivity streak; its +5% folds into base raid gold | Events + economy |
 | Petty Cash, Vending Machine, envelopes | **Moved into events** (approved) | §5.4 | Events |
 | Bullseye / So close (cosmetic) | **Kept, now meaningful** | So close files a Pending Tray slip; Bullseye ×5 names the best landing | Events |
-| Red Tape nudge | **Changed by the merged set** | A saved currency for re-rolls and the Multiplier | Economy + events |
+| Red Tape nudge | **Changed by the merged set** | A saved currency for re-rolls and Rush | Economy + events |
 | Competitor Analysis Agent Album | **Retired** with Competitor Analysis (approved) | The season album is the one collection on the main screens | — |
 
 Net for the player: one daily item (in the Memo), one weekly event, one season, one Red Tape tray.
@@ -272,7 +272,7 @@ curves; G4 a daily player finishes the track but not before day 5, Auto reaches 
 | Continuous, 8 h a day on Auto | 672 | 96,345 | day 1 | 17.4 R | 429.6 R | **4.1%** | 1.4% | 10 | 22.2 | supply, rare, legendary |
 | Two days a week, 1 h each | 24 | 4,755 | step 15 | 1.3 R | 16.4 R | **7.9%** | 14.3% | 5 | 3.0 | supply |
 
-Where the daily player's BP comes from: stickers and Jackpots 47%, Multiplier 15%, raid results 20%, Today's Job 16%, the week's clear
+Where the daily player's BP comes from: stickers and Jackpots 47%, Rush 15%, raid results 20%, the event job 16%, the week's clear
 1%. Across D1–D40 the shares hold: 7.0–8.8% daily, 10.7–13.0% with Sponsored memos, 3.3–4.9% continuous (results §3). On today's curve
 the casual week is worth 1,615 gold at D1 and 81.8K at D13; on the v2 stand-in 5,980 at D1 and 14.9M at D3. **In words:** an event week
 adds about a twelfth to a daily player's gold, plus a crate ladder, about 9 Swag Bags, Red Tape and 10 gems (plus album pages); it adds
@@ -292,7 +292,7 @@ Next card.
 
 ### 7.4 What the simulator models
 
-Rolls on a loop board with the shipped d6, stickers, the Jackpot, Multiplier policies, the re-roll, the tray and the streak, then a week
+Rolls on a loop board with the shipped d6, stickers, the Jackpot, Rush policies, the re-roll, the tray and the streak, then a week
 per profile, the season album and the calendar. Not modelled: forks, boss gates, run boards, the Auditor's walk (budgeted inside the
 sticker BP) and real battles (fixed win rates: 65% casual, 55% continuous). The v2 curve is a labelled stand-in until doc 70 lands; the
 shares will not move, only the magnitudes.
@@ -368,7 +368,7 @@ the current headline with a 15-step track.
   `fire_drill`, `casual_friday`; seasons `onboarding`, `restructuring`, `hostile_merger`, `hell_freezes`.
 - **Raid integration:** `raid.ts` calls `eventOnLand(state, tile, mult)` after `land()` and `eventOnRaidEnd()` in `finishRaid`. Stickers
   come from a separate RNG stream (`ev:<instance>:stickers:<raid>`) so the raid's own stream, every replay and every golden save are
-  unchanged. The Multiplier is chosen before the roll and cannot read the die; a re-roll uses the raid's re-roll rule (economy designer).
+  unchanged. Rush is chosen before the roll and cannot read the die; a re-roll uses the raid's re-roll rule (economy designer).
 - **Save:** optional `CompanyState.events?: { instance; bp; claimed; tray; stubs; tickets; job; album: { season; have; points }[];
   rainChecks; maxLocalDay }`; Red Tape is the merged-set currency field. Absent stays absent; repair in `save.ts`. The instance id
   `<eventId>@<week>` grants each milestone once.
@@ -410,7 +410,7 @@ Focused agent-days including tests, after the economy-v2 R function and the merg
 
 | Phase | Work | Units |
 |---|---|---:|
-| **1 · MVP** | `engine/events` calendar, track, prizes, save fields; raid hooks on a separate RNG stream; Multiplier chip and Auto Smart; hub, track and board UI; Shred Week + The Shredder; Today's Job in the Memo; Fire Drill + Rain Check; event finale; tests (determinism, raid replays unchanged, golden saves) | **14** |
+| **1 · MVP** | `engine/events` calendar, track, prizes, save fields; raid hooks on a separate RNG stream; Rush chip and Auto Smart; hub, track and board UI; Shred Week + The Shredder; the event job; Fire Drill + Rain Check; event finale; tests (determinism, raid replays unchanged, golden saves) | **14** |
 | 2 · Rotation | The Party Floor; Expense Reports + the Auditor; The Budget Wheel; Casual Friday; the Vending Machine and Petty Cash move | **9** |
 | 3 · Seasons | 7-week calendar, The All-Hands, season album in the Binder, Swap, season finale; Merit hook for doc 73's pass | **6** |
 | 4 · Polish | Art (§11), sounds, reduced-motion paths, copy pass, browser and device QA | **4** |
@@ -420,7 +420,7 @@ Focused agent-days including tests, after the economy-v2 R function and the merg
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | The hook set: stickers on the frontier board only, Jackpot corner, hot faces, Multiplier ×2/×5 and re-rolls in Red Tape, Pending Tray, Productivity streak | Approve |
+| D1 | The hook set: stickers on the frontier board only, Jackpot corner, hot faces, Rush ×2/×5 and re-rolls in Red Tape, Pending Tray, Productivity streak | Approve |
 | D2 | Event currencies: BP as a score, Raffle Tickets, Swag Bags, plus the merged Red Tape (no event-only fuel) | Approve |
 | D3 | Special Projects: settled by the merge map (doc 71) | — |
 | D4 | Hand rolls equal to Auto, or +10% BP | Equal |
@@ -429,7 +429,7 @@ Focused agent-days including tests, after the economy-v2 R function and the merg
 | D7 | Band: event gold ≤ 15% of raid gold (simulated 7–9% daily, 12–13% with Sponsored memos) | Approve 15% |
 | D8 | The names (six events, the All-Hands, four seasons, four mini-games) | Draft; copy through the narrative owner |
 | D9 | Calendar: weeks Monday–Sunday local; Fire Drill weekly with Rain Check; Casual Friday alternate weekends | Approve |
-| D10 | Events as their own place (the Notice Board building now belongs to the Memo; events need a home: an **Events** banner on Town and a tile on the Dungeons tab) | Orchestrator to place |
+| D10 | Where Events lives. My first draft replaced the Notice Board and the Daily Briefing; the approved merge map puts both in the Memo. Proposal: **Events** is its own Town building, plus an entry on the Memo and the Next card while an event runs (LANGUAGE §2 marks it [Tommy]) | Own place; the replacement idea is withdrawn unless you want it |
 | D11 | Event opening gate: after 10 raids | Approve |
 | D12 | Gem-bought event rolls (doc 73 T3): if yes, one Raffle Ticket each, odds shown, max 3 a day | Your call; the band holds either way |
 
@@ -441,7 +441,7 @@ Static pages on the Redesign v2 kit at 390 × 844, with state switchers, annotat
 | Prototype | Path | Playable |
 |---|---|---|
 | Event hub (+ season strip, Sunday finale, Fire Drill live) | `events/hub/index.html` | Claim job, finale |
-| Board: stickers, hot faces, Multiplier, tray, streak, Auto, Fire Drill | `events/board/index.html` | Roll, Multiplier, Auto |
+| Board: stickers, hot faces, Rush, tray, streak, Auto, Fire Drill | `events/board/index.html` | Roll, Rush, Auto |
 | Milestone track | `events/track/index.html` | Claim, claim all |
 | The Shredder (peg-drop) | `events/shredder/index.html` | Drop, drop ×5, Sponsored memo |
 | Expense Reports (scratch) | `events/scratch/index.html` | Scratch or Reveal all |
@@ -449,5 +449,5 @@ Static pages on the Redesign v2 kit at 390 × 844, with state switchers, annotat
 | Swag Binder with the season album (+ open a Swag Bag) | `events/binder/index.html` | Swap sheet, bag ceremony |
 
 Limits: the board is a simplified loop (no forks, rooms or boss gates); the Budget Wheel, the Vending Machine and the season finale are
-specified, not built; the album uses kit icons as placeholder stickers (over the image budget until the atlas exists); numbers use today's
+specified, not built; the album uses light kit icons as placeholder stickers; numbers use today's
 curve.

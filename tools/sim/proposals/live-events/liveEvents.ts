@@ -8,7 +8,7 @@
  * Merged set (Tommy, LANGUAGE §2b): bones fold into gold; Red Tape pays for re-rolls and the roll multiplier.
  *
  * The model plays rolls on a loop board (one d6, the shipped die), stickers event tiles each raid, applies the roll
- * hooks (event tiles, the Jackpot corner, the Multiplier ×2/×5 paid in Red Tape, the Pending Tray for near misses, the
+ * hooks (event tiles, the Jackpot corner, the Rush ×2/×5 paid in Red Tape, the Pending Tray for near misses, the
  * Productivity streak, a Red Tape re-roll), then rolls the week up for two player profiles and checks the guardrails.
  */
 import { createRng, type SeededRng } from '../../../../src/engine/rng';
@@ -28,7 +28,7 @@ export const HOOKS = {
   trayMax: 5,
   /** Productivity streak: consecutive sticker landings. Second in a row +50%, third and on +100%. */
   streakBonus: [0, 0.5, 1.0] as const,
-  /** Multiplier: ×2 costs 1 Red Tape, ×5 costs 4. Each Red Tape buys exactly one extra "×1" of that roll's BP. */
+  /** Rush ×2 / ×5 (LANGUAGE §2): ×2 costs 1 Red Tape, ×5 costs 4. Each Red Tape buys exactly one extra "×1" of that roll's BP. */
   overtimeCost: { 2: 1, 5: 4 } as Record<number, number>,
   /** Event Red Tape: during events +20 a day into a tray that holds 60 (three days away loses nothing; it stops filling when full).
    *  The economy designer owns Red Tape's base income; this is the events' share. */
@@ -94,8 +94,8 @@ export const OVERFLOW_ENVELOPE = { gold: 0.06, coffee: 3 };
 /* ------------------------------------------------------------------------------------------------ the board */
 export function boardSize(d: number): number { return Math.min(40, 24 + 2 * (d - 1)); }
 
-export type MultiplierPolicy = 'none' | 'always2' | 'smart' | 'hand';
-export interface RaidSimOpts { size: number; rolls: number; policy: MultiplierPolicy; coffee: number; redTape: number; rng: SeededRng; handThreshold?: number }
+export type RushPolicy = 'none' | 'always2' | 'smart' | 'hand';
+export interface RaidSimOpts { size: number; rolls: number; policy: RushPolicy; coffee: number; redTape: number; rng: SeededRng; handThreshold?: number }
 export interface RaidSimOut { bp: number; coffeeUsed: number; stickerLandings: number; jackpots: number; nearMisses: number; streak3: number; nudges: number; bpByMult: Record<number, number>; rollsBoosted: number }
 
 const die = (rng: SeededRng) => 1 + Math.floor(rng.nextFloat() * 6);
@@ -159,7 +159,7 @@ export function simRaid(o: RaidSimOpts): RaidSimOut {
 }
 
 /* ------------------------------------------------------------------------------------------------ the week */
-export interface Profile { ads?: boolean; id: string; label: string; minutesPerDay: number; raidMinutes: number; rollsPerRaid: number; frontierWin: number; policy: MultiplierPolicy; playsDaily: boolean; clearsPerWeek: number; frontierShare: number }
+export interface Profile { ads?: boolean; id: string; label: string; minutesPerDay: number; raidMinutes: number; rollsPerRaid: number; frontierWin: number; policy: RushPolicy; playsDaily: boolean; clearsPerWeek: number; frontierShare: number }
 
 /** Raids are about 5 minutes (data05 raidIncomePerHour) and about 30 rolls (final alarm at turn 24–36). */
 export const PROFILES: Profile[] = [

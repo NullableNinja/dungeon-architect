@@ -35,8 +35,8 @@
 const SETS = [
   ['Welcome Mugs', 'ui', ['stat-hp', 'stat-grit', 'stat-luck', 'stat-speed', 'stat-magic', 'stat-crit', 'stat-dodge', 'stat-might', 'stat-sorcery']],
   ['ID Badges', 'ui', ['rank-rank_1', 'rank-rank_2', 'rank-rank_3', 'rank-rank_4', 'rank-rank_5', 'rank-rank_6', 'rank-rank_7', 'rank-rank_8', 'rank-flagship']],
-  ['Orientation Binders', 'ui', ['stamp-filed', 'stamp-void', 'stamp-claimed', 'stamp-approved', 'stamp-hired', 'stamp-merged', 'stamp-certified', 'stamp-promoted', 'stamp-confidential']],
-  ['Trust Falls', 'monsters', ['slime_intern_a_02', 'goblin_grunt_a_03', 'skeleton_clerk_a_05', 'kobold_trap_technician_03', 'imp_marketing_a_04', 'spider_hr_a_01', 'ogre_bouncer_a_02', 'lich_accountant_02', 'archdemon_vp_01']],
+  ['Orientation Binders', 'ui', ['emblem-shred', 'emblem-permit', 'emblem-red_tape', 'emblem-remodel', 'emblem-relocate', 'emblem-synergy', 'emblem-haul', 'emblem-get_stronger', 'emblem-goal_long']],
+  ['Trust Falls', 'ui', ['stat-attack', 'stat-defence', 'stat-card', 'stat-chest', 'stat-bones', 'stat-gems', 'stat-gem_cluster', 'stat-bone_pile', 'stat-promotion']],
 ];
 const STARS = [1, 1, 1, 2, 2, 3, 3, 4, 5];
 const PAY = ['+30 gems · Supply Crate', '+30 gems · Supply Crate', '+30 gems · Supply Crate', '+30 gems · Supply Crate'];
@@ -76,7 +76,7 @@ window.ROOM = {
     confusing: ['No collection spans the main game\'s weeks; the Competitor Analysis Agent Album lived inside a side mode and retires with it (LANGUAGE §2b).'],
     changed: ['One album per season inside the Binder: 4 pages × 9 stickers in the season\'s theme, a featured page each week at ×2 odds, page prizes of 30 gems + a Supply Crate (doc 73 §1.4), a Legendary Crate and a frame for the whole album.', 'Pity you can steer: duplicates become Swap Points (N per N★) and buy any missing sticker; a 5★ costs 36.', 'Nothing expires: unfinished pages wait for the season to return (Priya rule 1); Swap Points carry between seasons.', 'Tiles show art, star and owned/missing only (C12); the word on controls is "page" (LANGUAGE §2).'],
     taps: [['Open a Swag Bag', '—', 2], ['Swap a duplicate', '—', 3]],
-    perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room. Over the image budget only because the placeholders are full-size kit icons (rank badges, stamps); the real season sticker sheet is one 36-cell atlas at 2× tile size (~60 KB). Window the list past two screens.' },
+    perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room. Placeholder stickers are the lightest kit icons, so the first view fits the 350 KB budget; the real season sticker sheet is one 36-cell atlas at 2× tile size (~60 KB).' },
     tommy: [{ rule: 'No season album exists.', proposal: 'A 36-sticker album per 7-week season, finished in week 6 by a daily player; unfinished pages return with the season.', why: 'A collection with a season-long arc and no expiry.' }],
     links: EV.links,
   },

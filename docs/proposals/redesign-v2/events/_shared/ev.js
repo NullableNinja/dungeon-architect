@@ -61,7 +61,7 @@
     budget_season: { name: 'Budget Season', kind: 'Headline · 7 days', icon: 'budget', sticker: 'Budget line', game: 'The Budget Wheel', gameHref: '#', line: 'Use it or lose it. (You never lose it.)' },
     fire_drill: { name: 'Fire Drill', kind: 'Flash · 1 hour', icon: 'drill', line: 'Everyone to the corners. Corners pay ×3.' },
     all_hands: { name: 'The All-Hands', kind: 'Season finale · 7 days', icon: 'party', sticker: 'Agenda item', game: 'The Town Hall', gameHref: '../festival/index.html', line: 'Mandatory. Snacks will not be provided.' },
-    casual_friday: { name: 'Casual Friday', kind: 'Flash · 48 hours', icon: 'friday', line: '×5 Multiplier for 2 Red Tape. One free Vending Machine pull a day.' },
+    casual_friday: { name: 'Casual Friday', kind: 'Flash · 48 hours', icon: 'friday', line: 'Rush ×5 for 2 Red Tape. One free Vending Machine pull a day.' },
   };
   /** The shared prize table: no blanks; the odds are shown on every mini-game. */
   EV.prizes = [['Small', 62, 0.05, '+1 Red Tape'], ['Medium', 28, 0.10, '+2 stubs'], ['Large', 8.5, 0.30, '+1 Swag Bag'], ['Jackpot', 1.5, 1.0, '+2 Swag Bags']];
@@ -73,7 +73,7 @@
   /** Season 1 (doc 72 §8): 7 weeks; the pass lives in shop/ (doc 73). */
   EV.season = { n: 1, name: 'Onboarding Season', weeks: 7, pages: ['Welcome Mugs', 'ID Badges', 'Orientation Binders', 'Trust Falls'], shop: '../../shop/index.html' };
   /** Sponsored memo (doc 73, LANGUAGE §2b): opt-in rewarded ad, +1 Raffle Ticket, 3 a day, mini-game screens only. */
-  EV.sponsored = (K, left = 3) => `<button type="button" class="ds-btn ds-btn--ghost ds-press ev-sponsor" data-act="sponsor" ${left ? '' : 'aria-disabled="true"'}>Sponsored memo · +1 ticket<span class="ev-sponsor-m">Optional · ${left} of 3 left today</span></button>`;
+  EV.sponsored = (K, left = 3) => `<button type="button" class="ds-btn ds-btn--ghost ds-press ev-sponsor" data-act="sponsor" ${left ? '' : 'aria-disabled="true"'}>Sponsored memo · +1 roll<span class="ev-sponsor-m">Optional · ${left} of 3 left today</span></button>`;
   EV.links = [['Doc 72', '../../../../72_LIVE_EVENTS.md'], ['Events gallery', '../index.html'], ['Simulator results', '../../../../../tools/sim/proposals/live-events/results.md']];
   window.EV = EV;
 })();

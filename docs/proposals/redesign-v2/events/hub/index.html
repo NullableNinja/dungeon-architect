@@ -25,7 +25,7 @@
 const ev = EV.events.shred_week;
 window.ROOM = {
   lane: 'events', id: 'event-hub', title: 'Event hub', type: 'hub',
-  summary: 'One place for everything that rotates: the season strip, this week\'s headline event, its 30-step track, the mini-game, the flash event and the event Red Tape tray. Today\'s Job is delivered in the Memo from the Board (lane 5) and shown here as the Next card. Petty Cash and the Vending Machine now belong to events (LANGUAGE §2b).',
+  summary: 'One place for everything that rotates: the season strip, this week\'s headline event, its 30-step track, the mini-game, the flash event and the event Red Tape tray. The event job (an event-only daily task that pays BP) is the Next card here and an entry in the Memo from the Board while an event runs; the Memo keeps its own daily goals. Petty Cash and the Vending Machine now belong to events (LANGUAGE §2b).',
   why: 'This week\'s event, inside a 7-week season. Land on event stickers in your newest dungeon to earn Brownie Points, fill the track and win prizes. Nothing here expires: unclaimed steps are paid when the week ends.',
   states: [['fresh', 'Fresh (D1)'], ['3h', '3 h (D3)'], ['20h', '20 h (D13)'], ['drill', 'Fire Drill live'], ['finale', 'Sunday finale']],
   data: { fresh: EV.state.fresh, '3h': EV.state['3h'], '20h': EV.state['20h'], drill: { ...EV.state['3h'], drill: true }, finale: { ...EV.state['3h'], finale: true, bp: 13400, step: 30 } },
@@ -55,11 +55,11 @@ window.ROOM = {
         <button type="button" class="ev-tilebtn ds-press" data-goto-room="../binder/index.html#${state === '20h' ? '20h' : '3h'}">${K.icon(EV.icon.binder, '')}<span><b>Swag Binder</b><small>Season album ${K.frac(d.binder, 36)}</small></span></button>
       </div>
       ${flash}
-      <div class="ev-card hb-coffee">${K.icon(EV.icon.redtape, '')}<div class="ev-meter"><div class="ev-meter-row"><span>Event Red Tape · Multiplier and re-rolls</span><b>${d.coffee} of 60</b></div><div class="ev-bar ev-bar--coffee"><i style="--v:${(d.coffee / 60).toFixed(2)}"></i></div><div class="ev-meter-row"><span>+20 a day during events, even when you're away</span><span>${d.coffee >= 60 ? 'Full' : ''}</span></div></div></div>
+      <div class="ev-card hb-coffee">${K.icon(EV.icon.redtape, '')}<div class="ev-meter"><div class="ev-meter-row"><span>Event Red Tape · Rush and re-rolls</span><b>${d.coffee} of 60</b></div><div class="ev-bar ev-bar--coffee"><i style="--v:${(d.coffee / 60).toFixed(2)}"></i></div><div class="ev-meter-row"><span>+20 a day during events, even when you're away</span><span>${d.coffee >= 60 ? 'Full' : ''}</span></div></div></div>
     </div>`;
     const job = d.job[0] >= d.job[1]
-      ? { kicker: "Today's Job · done", title: 'Claim 400 BP and 5 Red Tape', meta: 'From the Memo from the Board', go: 'Claim', img: EV.icon.job }
-      : { kicker: "Today's Job · from the Memo", title: `Land on 8 event stickers · ${d.job[0]} of 8`, meta: '400 BP · 5 Red Tape', go: 'Defend', img: EV.icon.job };
+      ? { kicker: "Event job · done", title: 'Claim 400 BP and 5 Red Tape', meta: 'Shred Week only · a new one tomorrow', go: 'Claim', img: EV.icon.job }
+      : { kicker: "Event job", title: `Land on 8 Confidential bins · ${d.job[0]} of 8`, meta: '400 BP · 5 Red Tape · Shred Week only', go: 'Defend', img: EV.icon.job };
     let html = `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Events', "This week's event, today's job and your prizes")}${body}` +
       `<div class="k-dock">${K.next({ ...job, attrs: job.go === 'Claim' ? 'data-act="claimJob"' : 'data-goto-room="../board/index.html#3h"' })}</div></section></div>${K.bar('town', { badges: { town: 'dot' }, defend: { sub: 'D' + d.d, compact: !!d.finale } })}</div>`;
     html += K.sheet('hb-rain', 'Fire Drill', `<p class="k-why">Once a week, for one hour, every corner on your newest board pays ×3 BP and every event sticker drops a ticket stub.</p><p class="k-why" style="margin-top:8px">Missed it? You get a Rain Check: start your own Fire Drill hour any time before Sunday midnight.</p>`, { half: true });
@@ -78,10 +78,11 @@ window.ROOM = {
   before: { fresh: 'town-fresh.webp', '3h': 'town-3h.webp', '20h': 'town-20h.webp' },
   notes: {
     confusing: ['Five recurring systems on four clocks: Daily Briefing (local day), Market Research dailies (UTC day), Special Projects tickets (UTC day, cap 3), Board Meeting envelopes (12 h), the active-play streak (30 min). AUDIT F-02 (hidden to-dos) and Tommy: "the game is confusing".', 'Nothing rotates weekly or by season, so there is no reason to come back on Monday and nothing makes an individual roll matter.'],
-    changed: ['The merge map (LANGUAGE §2b) puts the dailies in the Memo from the Board and Special Projects in the Endless Dungeon; this hub is only what rotates.', 'Season strip on top: Season 1 of 7 weeks, links to the pass in shop/ (doc 73); events never sell.', 'ONE weekly headline event with a visible 30-step track (M11) and one mini-game; one flash card at a time (C9).', 'The event Red Tape tray: +20 a day during events, holds 3 days (Priya rules 2–3); it pays for the Multiplier and re-rolls.', 'The Sunday finale answers what happened (takings), why (steps, drops) and what next (next week) in order (C10).'],
-    taps: [['See today\'s task', 2, 1], ['Open the mini-game', '—', 2], ['See event progress', '—', 1], ['See the season pass', '—', 1]],
+    changed: ['The merge map (LANGUAGE §2b) puts the dailies in the Memo from the Board and Special Projects in the Endless Dungeon; this hub is only what rotates.', 'Season strip on top: Season 1 of 7 weeks, links to the pass in shop/ (doc 73); events never sell.', 'ONE weekly headline event with a visible 30-step track (M11) and one mini-game; one flash card at a time (C9).', 'The event Red Tape tray: +20 a day during events, holds 3 days (Priya rules 2–3); it pays for Rush and re-rolls.', 'The Sunday finale answers what happened (takings), why (steps, drops) and what next (next week) in order (C10).'],
+    taps: [['See the event job', '—', 1], ['Open the mini-game', '—', 2], ['See event progress', '—', 1], ['See the season pass', '—', 1]],
     perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room: no live before. After numbers: see the live checks table.' },
     tommy: [
+      { rule: 'The approved merge map puts the Daily Briefing and its daily jobs in the Memo from the Board (lane 5); the Notice Board building is the Memo.', proposal: 'Events is its own place: a Town building, plus an entry on the Memo and the Next card while an event runs. (The earlier proposal to replace the Notice Board and the Briefing with Events is withdrawn in favour of the merge map unless you prefer it.)', why: 'One home for what rotates, without duplicating the Memo.' },
       { rule: 'No weekly events or seasons.', proposal: 'Weekly headline + 1–2 flashes, inside 7-week seasons with a theme, a season album and a finale (doc 72 §8).', why: 'A reason to come back each Monday and a bigger arc every season.' },
       { rule: 'The active-play streak: +1% gold per 6 min, resets after 30 min idle.', proposal: 'Remove it; fold its +5% into base raid gold; the roll-level Productivity streak replaces the feeling.', why: 'Today it punishes taking a break.' },
     ],
