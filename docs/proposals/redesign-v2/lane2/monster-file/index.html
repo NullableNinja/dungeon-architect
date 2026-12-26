@@ -24,13 +24,13 @@
   const M = L2M, U = L2U;
   // state → save and the default monster (a ?m=uid from the Crew room overrides it)
   const STATES = { fresh: ['fresh', 'm:1'], '3h': ['3h', 'm:30'], worth: ['3h', 'm:10'], idle: ['3h', 'm:86'], '20h': ['20h', null] };
-  const q = new URLSearchParams(location.search).get('m');
-  let ui = { tab: 'overview', posted: null, equipped: false, merged: false, uid: null, for: null };
+  const qp = new URLSearchParams(location.search), q = qp.get('m'), qtab = qp.get('tab');
+  let ui = { tab: q && qtab ? qtab : 'overview', posted: null, equipped: false, merged: false, uid: null, for: null };
   const ROLE_LINE = { tank: 'Heroes hit tanks first: the Dungeon Heart wants your toughest.', bruiser: 'Hits hard up close.', caster: 'Magic that ignores armour.', support: 'Heals and shields the room.' };
 
   function pick(st) {
     const [key, def] = STATES[st]; const s = M.save(key);
-    if (ui.for !== st) { ui = { tab: 'overview', posted: null, equipped: false, merged: false, for: st, uid: (q && s._by.has(q) && st === (location.hash.slice(1) || st)) ? q : def || s.monsters.slice().sort((a, b) => b.power - a.power)[0].uid }; }
+    if (ui.for !== st) { ui = { tab: q && qtab ? qtab : 'overview', posted: null, equipped: false, merged: false, for: st, uid: (q && s._by.has(q) && st === (location.hash.slice(1) || st)) ? q : def || s.monsters.slice().sort((a, b) => b.power - a.power)[0].uid }; }
     if (!s._by.has(ui.uid)) ui.uid = s.monsters.find(m => m.name === 'Wexley' && !m.post)?.uid || s.monsters[0].uid;
     return { s, m: s._by.get(ui.uid), key };
   }
@@ -80,7 +80,7 @@
       let primary;
       if (ui.tab === 'gear') primary = best.delta > 0 && !ui.equipped ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="equip"><span>Equip best · ${K.delta(best.delta, 'power')}</span><span class="k-btn-sub">${best.swaps} swap${best.swaps === 1 ? '' : 's'} from the stockroom · free</span></button>` : `<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">Best gear on<small class="ds-reason">Nothing in the stockroom is better</small></button>`;
       else if (ui.tab === 'merge' && a && a.kind !== 'cannot') primary = ui.merged ? '' : `<button type="button" class="ds-btn ds-btn--${a.kind === 'worth' ? 'primary' : 'secondary'} ds-press k-stack" data-act="merge"><span>Merge · ${K.fmt(a.fee)} gold</span><span class="k-btn-sub">${a.donors.map(d => d.name).join(' and ')} leave${a.emptied ? ` · ${a.emptied} posts go empty` : ''}</span></button>`;
-      else if (!m.post && !ui.posted) primary = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-open="mf-post"><span>Post ${K.esc(m.name)}</span><span class="k-btn-sub">to the most important empty post</span></button>`;
+      else if (!m.post && !ui.posted) { const to = M.staffPlan(s).rows.find(r => r.gap > 0); primary = to ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="post" data-n="${to.d.n}"><span>Post ${K.esc(m.name)} to D${to.d.n}</span><span class="k-btn-sub">${K.esc(to.d.name)} · its most important empty post · or tap the chip to choose</span></button>` : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-open="mf-post">Post ${K.esc(m.name)}</button>`; }
       else primary = `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-open="mf-post">Move ${K.esc(m.name)}</button>`;
 
       const postSheet = K.sheet('mf-post', `Post ${m.name}`, `<p class="k-why">Sorted by need: empty boss posts first, then the frontier, then cleared dungeons below 6 crew.</p><div class="k-list" style="margin-top:8px">` +
@@ -120,14 +120,14 @@
         'Post listed 13 dungeons as equals: "0 of 30 desks · Post" each, no word on what posting does (F5).',
       ],
       changed: [
-        'Always opens on Overview (DESIGN L7); one advice line from the save: "Strongest Tank in D13", "Worth doing: Zoglet and Vernon leave no post empty", "Idle. Basement has 11 empty posts."',
+        'Always opens on Overview (DESIGN L7), except a ✓-badged tile, which opens straight on Merge; one advice line from the save: "Strongest Tank in D13", "Worth doing: Zoglet and Vernon leave no post empty", "Idle. Basement has 11 empty posts."',
         'Power is the hero number, labelled, with its icon (LANGUAGE §4 Detail).',
         'Gear: the paper doll, the three best stockroom items with their power gain, one primary "Equip best · +16.9K power" (Rivet, 20 h). Forge upgrades are a link to lane 3\'s Forge (one room per verb, C6).',
         'Merge: power of the three and posts left empty first, then the verdict (P-L2-2); "Hold" merges are a secondary button, "worth doing" ones the primary.',
         'Too few copies: "1 more Uncommon Mummy Records Clerk to merge" with a Tavern link (C13).',
         'Post: rows sorted by need, each saying what posting does ("+30K power to the crew that fights", "supervisor bonus +0% → +10%").',
       ],
-      taps: [['Equip best (one monster)', 4, 3], ['Merge (from the file)', 4, 3], ['Post an idle monster', 3, 3], ['See its power', 2, 2]],
+      taps: [['Equip best (one monster)', 4, 4], ['Merge a ✓ triple (from Home)', 4, 3], ['Post an idle monster', 4, 3], ['See its power', 2, 1]],
       perf: { before: { dom: 826, longTaskMs: 195, imageKB: null }, after: { dom: 241, longTaskMs: 0, imageKB: 92 }, note: 'Before: v0.30.0 file open on 20 h at CPU ×4 (1,440 nodes / 271 ms with 306 crew). After: live check; measured in ../PERF.md.' },
       tommy: [{ rule: 'A three of a kind is flagged "a Merger is ready" whatever it costs.', proposal: 'The file recommends a merge (primary button, ✓ on the tab) only when it empties no post; otherwise it says "Hold" with the reason and keeps Merge as a secondary button (P-L2-2).', why: 'Cathy\'s merge on 3 h drops her three from 1,581 to 704 power and empties 2 posts.' }],
       links: [['Crew', '../crew/index.html#3h'], ['Tavern', '../tavern/index.html#3h'], ['Staffing', '../staffing/index.html#3h'], ['Lane 2 audit', '../AUDIT.md']],

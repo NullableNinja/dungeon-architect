@@ -30,12 +30,13 @@
   const rerender = (K, st) => { document.querySelectorAll('[data-screen] .is-open').forEach(el => K.close(el)); K.go(st); };
 
   function rowsFor(s) {
-    let rows = s.monsters.slice();
+    // after "Fill every paying post" in this visit, the idle are on duty (D1/D2 first, as the engine's staffAll posts them)
+    let rows = ui.staffed ? s.monsters.map(m => m.post ? m : { ...m, post: { n: 0, place: 'just posted' } }) : s.monsters.slice();
     if (ui.where === 'duty') rows = rows.filter(m => m.post); else if (ui.where === 'idle') rows = rows.filter(m => !m.post);
     else if (ui.where.startsWith('d')) rows = rows.filter(m => m.post && 'd' + m.post.n === ui.where);
     if (ui.role) rows = rows.filter(m => m.role === ui.role);
     if (ui.rarity) rows = rows.filter(m => m.rarity === ui.rarity);
-    const worth = M.worthKeepers(s);
+    const worth = ui.staffed && s.staff <= s.totalDesks ? new Set() : M.worthKeepers(s);
     if (ui.todo === 'merge') rows = rows.filter(m => worth.has(m.uid));
     if (ui.todo === 'career') rows = rows.filter(m => m.todo === 'career');
     return rows.sort(M.SORTS[ui.sort].cmp);
@@ -49,7 +50,8 @@
     render(st, _d, K) {
       if (uiFor !== st) { ui = reset(st); uiFor = st; }
       const s = M.save(SAVE[st]);
-      const worth = M.worthKeepers(s);
+      // once the idle are posted, every Merger would empty a post (24 crew, 35 posts): none is worth doing (P-L2-2)
+      const worth = ui.staffed && s.staff <= s.totalDesks ? new Set() : M.worthKeepers(s);
       const plan = M.staffPlan(s);
       const rows = rowsFor(s);
       const grouped = ui.sort === 'type' || ui.sort === 'post';
@@ -59,16 +61,17 @@
           const key = ui.sort === 'type' ? `${m.typeName} · ${M.RAR_LABEL[m.rarity]}` : (m.post ? M.dungeonName(s, m.post.n) : 'Break room');
           if (key !== last) { const n = rows.filter(x => (ui.sort === 'type' ? `${x.typeName} · ${M.RAR_LABEL[x.rarity]}` : (x.post ? M.dungeonName(s, x.post.n) : 'Break room')) === key).length; tiles += `<h3 class="l2-group">${K.esc(key)}<small>${n}</small></h3>`; last = key; }
         }
-        tiles += U.tile(K, s, m, { worth: worth.has(m.uid), selectable: ui.select, selected: ui.picked.includes(m.uid), href: U.room('monster-file', st === 'select' ? '3h' : st, 'm=' + encodeURIComponent(m.uid)) });
+        tiles += U.tile(K, s, m, { worth: worth.has(m.uid), selectable: ui.select, selected: ui.picked.includes(m.uid), href: U.room('monster-file', st === 'select' ? '3h' : st === 'busy' ? '20h' : st, 'm=' + encodeURIComponent(m.uid) + (worth.has(m.uid) ? '&tab=merge' : '')) });
       });
       const left = rows.length - Math.min(rows.length, ui.shown);
       if (left > 0) tiles += `<button type="button" class="ds-btn ds-btn--secondary ds-press l2-more" data-act="more">Show ${Math.min(PAGE, left)} more · ${K.fmt(left)} left</button>`;
       const empty = !rows.length ? `<div class="ds-empty" style="grid-column:1/-1">${K.icon('ui/ui-crew.webp', '')}<p class="ds-title">Nobody matches</p><p class="k-why">Clear the filter to see all ${s.staff}.</p><p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="clear">Show everyone</button></p></div>` : '';
 
       // header status chip: the one thing the crew needs (C2), stat dump behind it (AUDIT C10)
+      const idleNow = ui.staffed ? 0 : s.idle, gapNow = ui.staffed ? 0 : plan.fill.gap;
       const open = s.openDesks;
-      const status = s.idle ? `${s.idle} idle` : plan.fill.gap ? `${plan.fill.gap} posts to fill` : open ? 'Posts that pay: filled' : 'Every post filled';
-      const ok = !s.idle && !plan.fill.gap;
+      const status = idleNow ? `${idleNow} idle` : gapNow ? `${gapNow} posts to fill` : open ? 'Paying posts: filled' : 'Every post filled';
+      const ok = !idleNow && !gapNow;
       const filterLabel = ui.where === 'all' && !ui.role && !ui.rarity && !ui.todo ? `All ${s.staff}` : `${rows.length} of ${s.staff}`;
 
       // the dock: ONE primary (C1) when a staffing step pays; otherwise a Next card (C2)
@@ -80,12 +83,12 @@
         dock = `<div class="cr-selbar"><p>${pick.length} selected${same && m3 && m3.fee ? ` · Merge fee ${K.fmt(m3.fee)} gold` : pick.length && !same ? ' · Merge needs 3 of one type and rarity' : ''}</p>` +
           `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="bench" ${pick.length ? '' : 'aria-disabled="true"'}>Bench</button>` +
           `<button type="button" class="ds-btn ds-btn--primary ds-press" data-open="cr-merge3" ${same ? '' : 'aria-disabled="true"'}>Merge 3</button></div>`;
-      } else if (s.idle || plan.fill.gap) {
+      } else if (idleNow || gapNow) {
         const sub = [plan.fill.posted ? `post ${plan.fill.posted} idle` : '', plan.fill.hires ? `hire ${plan.fill.hires}` : ''].filter(Boolean).join(' · ') + ` · ${plan.fill.gold ? K.fmt(plan.fill.gold) + ' gold' : 'free'}`;
         const n = plan.fill.posted + plan.fill.hires, short = plan.fill.gap - n;
         const t = plan.fill.posted && !plan.fill.hires ? `Post ${plan.fill.posted} idle monsters` : plan.fill.hires && !plan.fill.posted && !plan.fill.gold ? `Hire ${plan.fill.hires} free monsters` : `Fill ${n} empty posts`;
         const subx = short > 0 ? ` · ${short} more need gold` : '';
-        dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-open="cr-staff"><span>${t}</span><span class="k-btn-sub">${sub}${subx}</span></button>`;
+        dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" ${plan.fill.gold ? 'data-open="cr-staff"' : 'data-act="fillall"'}><span>${t}</span><span class="k-btn-sub">${sub}${subx}</span></button>`;
       } else {
         dock = K.next(ui.staffed || !open ? { title: 'Every paying post is filled', meta: worth.size ? `${worth.size} merges worth doing` : 'A good place to stop', done: !worth.size, go: 'Review', img: 'ui/stamp-approved.webp', attrs: worth.size ? 'data-goto-room="' + U.room('monster-file', st) + '"' : '' }
           : { kicker: 'Optional', title: `${open} empty posts in cleared dungeons`, meta: 'They add nothing past 6 crew each', go: 'Fill', img: 'ui/emblem-relocate.webp', attrs: 'data-open="cr-staff"' });
@@ -129,7 +132,7 @@
         `<div class="l2-headrow"><button type="button" class="l2-status ds-press${ok ? ' is-ok' : ''}" data-open="cr-staff"><i></i>${status}</button><span class="k-grow"></span>${hire}` +
         `<button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Crew actions" data-open="cr-menu">${K.svg.menu}</button></div>` +
         `${body}<div class="k-dock">${dock}</div></section></div>` +
-        `${K.bar('crew', { badges: { crew: s.idle || 0 }, defend: { sub: st === 'fresh' ? 'Fair' : 'Risky', compact: true } })}</div>${filterSheet}${sortPop}${staff}${merge3}${menu}`;
+        `${K.bar('crew', { badges: { crew: idleNow || 0 }, defend: { sub: st === 'fresh' ? 'Fair' : 'Risky', compact: true } })}</div>${filterSheet}${sortPop}${staff}${merge3}${menu}`;
     },
     act: {
       more(el, K, st) { ui.shown += PAGE; rerender(K, st); },
@@ -141,7 +144,7 @@
       pick(el, K, st) { const u = el.dataset.uid; ui.picked = ui.picked.includes(u) ? ui.picked.filter(x => x !== u) : [...ui.picked, u].slice(-3); rerender(K, st); },
       bench(el, K) { K.toast(`${ui.picked.length} sent to the break room`); },
       domerge(el, K, st) { document.querySelectorAll('[data-screen] .is-open').forEach(x => K.close(x)); K.toast('Merged · Cathy is now Uncommon'); L2U.delta(document.querySelector('[data-screen]'), '+105 power'); ui.select = false; ui.picked = []; setTimeout(() => K.go(st), 700); },
-      fillall(el, K, st) { const s = M.save(SAVE[st]); const p = M.staffPlan(s).fill; document.querySelectorAll('[data-screen] .is-open').forEach(x => K.close(x)); K.toast(`${p.posted ? `Posted ${p.posted}` : ''}${p.posted && p.hires ? ' · ' : ''}${p.hires ? `Hired ${p.hires}` : ''}${p.gold ? ' · −' + K.fmt(p.gold) + ' gold' : ''}`); L2U.delta(document.querySelector('[data-screen]'), p.posted && !p.hires ? `+${p.posted} on duty` : `+${p.hires} crew`); ui.staffed = true; },
+      fillall(el, K, st) { const s = M.save(SAVE[st]); const p = M.staffPlan(s).fill; ui.staffed = true; rerender(K, st); K.toast(`${p.posted ? `Posted ${p.posted}` : ''}${p.posted && p.hires ? ' · ' : ''}${p.hires ? `Hired ${p.hires}` : ''}${p.gold ? ' · −' + K.fmt(p.gold) + ' gold' : ''}`); setTimeout(() => L2U.delta(document.querySelector('[data-screen]'), p.posted && !p.hires ? `+${p.posted} on duty` : `+${p.hires} crew`), 40); },
       fillevery(el, K, st) { K.toast('Fill all: every post, including cleared dungeons past 6'); },
       fillone(el, K) { K.toast(`D${el.dataset.n} filled`); },
     },
@@ -157,13 +160,13 @@
       changed: [
         'Power is labelled on every tile with one icon (C3); the tile shows Lv, name and power only (C12), with an "Idle" stamp instead of a D-number chip.',
         'The teal ✓ badge marks only a Merger that empties no post (P-L2-2). 3 h: 2 worth doing (not 6). 306 crew: 0 (not 79).',
-        'The dock is the one step that pays (C1, C2): 3 h "Post 11 idle monsters · free" (was 836 gold for 11 extra hires); fresh "Fill 2 empty posts · free"; 20 h a quiet Next card, because the frontier is full.',
+        'The dock is the one step that pays, and acts in one tap when it is free (spends open a confirmation sheet) (C1, C2): 3 h "Post 11 idle monsters · free" (was 836 gold for 11 extra hires); fresh "Fill 2 empty posts · free"; 20 h a quiet Next card, because the frontier is full.',
         'One status chip replaces the stat dump; it opens the Posts sheet (shared with Staffing and the monster file).',
         'Filter splits "Merge worth doing" from "Career ready"; new sort "Weakest" (P-L2-3).',
         'Paging: 24 tiles, then "Show 24 more · 282 left" (LANGUAGE §8 windowing).',
         'Hire is one button to the Tavern (the only door to hiring); the Defend tab goes compact so the dock holds the one tomato.',
       ],
-      taps: [['Find your strongest', 2, 1], ['Staff every post', 3, 2], ['Merge (one triple)', 4, 3], ['Hire one', 4, 3], ['Equip best (everyone)', 3, 3]],
+      taps: [['Find your strongest', 2, 1], ['Post every idle monster (3 h)', 3, 2], ['Merge one triple', 4, 3], ['Hire one', 4, 3], ['Equip best (everyone)', 3, 3]],
       perf: { before: { dom: 1304, longTaskMs: 298, imageKB: null }, after: { dom: 554, longTaskMs: 0, imageKB: 172 }, note: 'Before: v0.30.0 Crew re-opened with 306 crew, CPU ×4 (AUDIT §3); 20 h with 30 crew was 689 nodes / 86–169 ms. After: the live check below; measured numbers in ../PERF.md.' },
       tommy: [
         { rule: 'Staff every desk posts the idle, then hires for every empty desk in every dungeon (20 h: 276 hires, 350.3K gold).', proposal: 'The dock and the Posts sheet\'s primary fill the frontier plus 6 crew per cleared dungeon (the supervisor bonus cap); "Fill all" stays one tap away (P-L2-1). 20 h: 72 hires, 94.8K gold.', why: 'Past 6 a cleared dungeon gains nothing unless you replay it, and 255K gold is a lot to spend by accident.' },

@@ -10,7 +10,7 @@ The lane's one idea: **the crew rooms answer three questions, in this order: who
 |---|---|---|
 | L1 | **One strength number, labelled everywhere: Power.** Same icon, same format (`30.0K`), on the tile, in the file, on the staff board and in every before → after. No "PWR". | C1 |
 | L2 | **Merge advice, not merge badges.** A Merger is marked *worth doing* only when it empties no desk (the two who leave are idle, or you have more monsters than desks). Otherwise the file says why to hold: "Hold: 2 desks would go empty and crew power drops 1,581 → 704". The rule is unchanged; only when the game *recommends* it changes. | C3, C6, F2, F3 |
-| L3 | **One Posts sheet** (owned by Lane 2) opened from the Crew dock, the monster file's Post, and the Dungeons board's "All dungeons" hand-off. Three verbs: **Fill every desk** (post idle, then hire the rest), **Swap in stronger** (the old Best team / Upgrade posts), **Call temps**. "Edit by hand" opens the drag board. | S1, S2, S5 |
+| L3 | **One Posts sheet** (owned by Lane 2) opened from the Crew dock, the monster file's Post, and the Dungeons board's "All dungeons" hand-off. Three verbs: **Fill every paying post** (post idle, then hire the rest), **Swap in stronger** (the old Best team / Upgrade posts), **Call temps**. "Edit by hand" opens the drag board. | S1, S2, S5 |
 | L4 | **One door to hiring**: the Tavern. Crew's Hire, the goal strip's "Hire a monster" and Main Street's Tavern sign all open the same Tavern screen, which always returns where you came from. | T1 |
 | L5 | **Prices are prices.** "76 gold a hire" on the button; the reason is one tap away under "Why this price?". Bulk totals say their average when it differs from the sticker ("276 hires · 350.3K · 1,269 each on average: rarer recruits cost more"). | T2, T3 |
 | L6 | **Temps and interims are cover crew**, shown on the desk or the dungeon they cover, with their cost in gold per raid and their end condition ("goes home when you post a real monster", "made permanent when you clear D1"). | A1–A5, S4 |
@@ -44,15 +44,15 @@ The lane's one idea: **the crew rooms answer three questions, in this order: who
 ## Room 4: Staffing (the Posts sheet, the drag board, the Dungeons hand-off)
 
 - **Posts sheet:** top line "Desks 30 / 306 filled", three verbs (L3), then **one row per dungeon** with a fill bar, its role in one word (Frontier / Cleared · supervised / Under raid) and what filling it does: frontier rows show Power; cleared rows show "+10% supervisor pay a monster, up to 6" (S6).
-- **Cleared dungeons**: a cleared, supervised dungeon only needs 6 monsters for the full staff bonus (doc 44 §8, R6 cap). The sheet offers "Fill to 6" per cleared dungeon. **Proposal P-L2-1 for Tommy** (no rule change; what the big button targets): "Fill every desk" fills the frontier and up to 6 per cleared dungeon by default, with "Fill all 306" in its pop-over. At 20 h (frontier already full) that is 12 × 6 = 72 hires instead of 276; a cleared dungeon you replay can still be filled from its row.
+- **Cleared dungeons**: a cleared, supervised dungeon only needs 6 monsters for the full staff bonus (doc 44 §8, R6 cap). The sheet offers "Fill to 6" per cleared dungeon. **Proposal P-L2-1 for Tommy** (no rule change; what the big button targets): "Fill every paying post" fills the frontier and up to 6 per cleared dungeon by default, with "Fill all 306" in its pop-over. At 20 h (frontier already full) that is 12 × 6 = 72 hires instead of 276; a cleared dungeon you replay can still be filled from its row.
 - **Edit by hand:** the Arrange-posts board, one dungeon at a time, Power labelled, virtualised rooms.
-- **Dungeons board hand-off (with Lane 1):** the board keeps its break-room tray and drag-to-post for the dungeon on screen. Anything about other dungeons ("Post all 11 idle · 22 open desks", "All dungeons") opens the Posts sheet with that dungeon highlighted and a "Back to D3" return. The board's tray says where the open desks are: "0 open here · 22 in D1, D2" (S3).
+- **Dungeons board hand-off (with Lane 1):** the board keeps its break-room tray and drag-to-post for the dungeon on screen. Anything about other dungeons ("Post all 11 idle · 22 open desks", "All dungeons") opens the Posts sheet with that dungeon highlighted and a "‹ Dungeon 3" back (deep link `#d=<n>`). The board's tray says where the open desks are: "0 open here · 22 in D1, D2" (S3).
 - **Temps on the board** are drawn as dashed paper cut-outs in the desk they cover, and the counts read "11 desks · 3 monsters + 8 temps" (S4).
 
 ## Room 5: Temp Agency and interim supervisors
 
 - **Temp Agency** stays a Main Street building and becomes a row in the Posts sheet ("Call temps · 8 desks · 64 gold a raid"), the same screen from both doors (A3).
-- **Card:** what a temp is in one line ("70% as strong as a hire, no level, no gear"), the total cost ("8 temps × 8 gold = 64 gold from every raid's winnings"), the end condition, and two buttons: **Temps for boss rooms** (primary) / **Fill every desk with temps**.
+- **Card:** what a temp is in one line ("70% as strong as a hire, no level, no gear"), the total cost ("8 temps × 8 gold = 64 gold from every raid's winnings"), the end condition, and two buttons: **Temps for boss rooms** (primary) / **Fill every paying post with temps**.
 - **Interim supervisor:** the Supervisor card shows "Interim · 25% pay" with the progress to permanent as a bar ("1/5 raids · permanent and free at 5/5"). A Collect of 0 reads "Starts earning on your next action" instead of a disabled "Collect 0 · 0" (A4, A5).
 - **Words:** temp = desk cover; interim = supervisor cover. Both carry a "cover" stamp in the same style so they read as one family (A1).
 
@@ -60,6 +60,6 @@ The lane's one idea: **the crew rooms answer three questions, in this order: who
 
 | ID | Proposal | Why | Rules touched |
 |---|---|---|---|
-| P-L2-1 | "Fill every desk" defaults to frontier + 6 per cleared dungeon (the supervisor bonus cap); "Fill all" stays one tap away. | At 20 h the default spends 350.3K on 276 hires; frontier + 6 each is 72 hires for 94.8K and the same supervisor pay. Past 6 a cleared dungeon gains nothing unless you replay it. | None (the target of a bulk button) |
+| P-L2-1 | "Fill every paying post" defaults to frontier + 6 per cleared dungeon (the supervisor bonus cap); "Fill all" stays one tap away. | At 20 h the default spends 350.3K on 276 hires; frontier + 6 each is 72 hires for 94.8K and the same supervisor pay. Past 6 a cleared dungeon gains nothing unless you replay it. | None (the target of a bulk button) |
 | P-L2-2 | The "merge ready" badge only marks Mergers that empty no desk. | 3h auto-merge: −39% Power, 4 desks empty; 20h-306: 104 Mergers, −53% Power, 467K fees, 208 desks empty. | None (advice) |
 | P-L2-3 | Sort "Weakest first". | Answers "who do I let go / merge" directly. | None |

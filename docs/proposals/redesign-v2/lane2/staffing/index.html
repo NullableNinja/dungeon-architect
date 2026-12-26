@@ -25,7 +25,10 @@
   const M = L2M, U = L2U;
   const SAVE = { '3h': '3h', '20h': '20h', posted: '20h-306', board: '3h', handoff: '3h' };
   const qs = new URLSearchParams(location.search);
-  const qd = +qs.get('d') || null, qboard = +qs.get('board') || null;
+  // the hand-off deep link (ROOMS.md): #d=<n> opens the sheet over the Dungeons board with that dungeon highlighted
+  const hd = /^#d=(\d+)/.exec(location.hash);
+  if (hd) history.replaceState(null, '', location.pathname + location.search + '#handoff');
+  const qd = hd ? +hd[1] : +qs.get('d') || null, qboard = +qs.get('board') || null;
   let ui = null;
   const rerender = (K, st) => { document.querySelectorAll('[data-screen] .is-open').forEach(el => K.close(el)); K.go(st); };
 
@@ -89,7 +92,7 @@
       if (st === 'handoff') {
         // Lane 1's Dungeons board (the live screen as a stand-in) with the Posts sheet opened over it, D3 highlighted
         return `<div class="ds-app"><div class="sf-behind" style="background-image:url('../before/b-dungeons-3h-board.webp')"></div><span class="sf-behind-tag">Lane 1 · Dungeons board (live stand-in)</span></div>` +
-          K.sheet('sf-sheet', 'Posts in every dungeon', `<p style="margin:0 0 8px"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-room="../../lane1/dungeons/index.html#3h">${K.svg.back}Back to D3</button></p>` + U.staffBody(K, s, { hl: 3, state: '3h' }), { tall: true });
+          K.sheet('sf-sheet', 'Posts in every dungeon', `<p style="margin:0 0 8px"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-room="../../lane1/dungeons/index.html#3h">${K.svg.back}Dungeon ${qd || 3}</button></p>` + U.staffBody(K, s, { hl: qd || 3, state: '3h' }), { tall: true });
       }
       const body = U.staffBody(K, s, { hl: qd, state: st === 'posted' ? '20h' : st });
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ['souls', s.souls] })}` + K.titlebar('Crew', 'Posts', { backHref: U.room('crew', st === 'posted' ? 'busy' : st) }) +
@@ -151,9 +154,9 @@
         'Each dungeon row says what filling it does: frontier "the crew that fights"; cleared "supervisor bonus +0% of +60%" (doc 44 §8 R6 cap) with "Fill to 6".',
         '3 h: "post 11 idle · free" fills D1 and D2 to 6 each (was: 836 gold for 11 more hires on top).',
         'The drag board edits one dungeon; chips show labelled power; a full post swaps with its weakest guard and says who left; Undo is one tap; tap-then-tap works without a drag (M9, A11-9).',
-        'Hand-off with lane 1: the Dungeons board keeps its tray for the dungeon on screen; "All dungeons" and "Post all N idle" open this sheet with that dungeon highlighted and "Back to D3". Deep link: ../../lane2/staffing/index.html?d=3#3h.',
+        'Hand-off with lane 1 (ROOMS.md): the Dungeons board keeps its tray and drag-to-post for the dungeon on screen; anything cross-dungeon opens this sheet with that dungeon highlighted and a "‹ Dungeon 3" back. Deep link: ../../lane2/staffing/index.html#d=3. On-board staffing during a raid uses the same sheet.',
       ],
-      taps: [['Staff every post (from Home)', 3, 2], ['Post 11 idle (3 h)', 4, 2], ['Move one monster by hand', 5, 3], ['Fill one cleared dungeon to 6', 4, 3]],
+      taps: [['Fill every post that needs it (from Home, 20 h)', 3, 3], ['Post 11 idle (3 h)', 4, 2], ['Move one monster by hand', 5, 3], ['Fill one cleared dungeon to 6', 4, 3]],
       perf: { before: { dom: 1132, longTaskMs: 112, imageKB: null }, after: { dom: 250, longTaskMs: 0, imageKB: 61 }, note: 'Before: v0.30.0 Arrange posts on 20 h at CPU ×4 (1,739 nodes / 163 ms with 306 crew): it renders every post of the dungeon. After: the live check (one dungeon, one tray).' },
       tommy: [{ rule: 'Staff every desk targets every empty desk in every dungeon.', proposal: 'The primary targets the frontier plus 6 crew per cleared dungeon (P-L2-1); "Fill all" stays a row below.', why: '20 h: 72 hires for 94.8K gold instead of 276 for 350.3K, with the same supervisor pay.' }],
       links: [['Crew', '../crew/index.html#3h'], ['Temp Agency', '../temp-agency/index.html#open'], ['Lane 1 Dungeons', '../../lane1/dungeons/index.html#3h'], ['Lane 2 design', '../DESIGN.md']],

@@ -5477,3 +5477,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l2-005 — Redesign v2 Lane 2: review round 0 fixes (glossary, L1 lock chip, kit classes)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
 - Merged `claude/redesign-v2` 3637b58 (both ledger histories kept). Applied orch-008: no banned words on screen (staff, desk, employee), level as "Lv N" plus the L1 lock chip, kit `.k-tile` / `.k-hero--row` / `k-titled`, "Fill every paying post". `kit/tools/review.cjs`: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-005.md).
+
+<!-- change: 20261226-claude-redesign-l2-006 -->
+### 20261226-claude-redesign-l2-006 — Redesign v2 Lane 2: the decided staffing hand-off (#d=n) and honest tap counts
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- `lane2/staffing/#d=<n>` opens the Posts sheet over the Dungeons board with that dungeon highlighted and a "‹ Dungeon n" back (ROOMS.md hand-off). Free dock steps act in one tap; ✓ tiles open the file on Merge; the file posts an idle monster in one tap; taps recounted from Home. review.cjs: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-006.md).
