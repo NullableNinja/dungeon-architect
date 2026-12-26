@@ -9,6 +9,7 @@ import { startRaid } from '../src/v04/engine/raid';
 import * as LE from '../src/v04/engine/liveEvents';
 import { LiveEventsHost } from '../src/v04/ui/liveEvents/LiveEventsHost';
 import { EventsScreen, registerGameScreen, registerHubTab } from '../src/v04/ui/liveEvents';
+import previewEntry from '../src/v04/ui/liveEvents/previewEntry';
 import { EventRaidStrip, armForAuto, eventRaidOn } from '../src/v04/ui/liveEvents/RaidLayer';
 import { BINS, memoPath } from '../src/v04/ui/liveEvents/Shredder';
 import { closeEvents, openEvents } from '../src/v04/ui/liveEvents/store';
@@ -72,6 +73,15 @@ describe('the Events hub', () => {
     click([...m.host.querySelectorAll('[role=tab]')].find(b => b.textContent === 'The Party Floor'));
     expect(m.host.textContent).toContain('party floor');
     registerGameScreen(null);
+    m.unmount();
+  });
+  it('the preview hub entry opens the Events screen and closes with onClose', () => {
+    expect([previewEntry.id, previewEntry.label]).toEqual(['liveEvents', 'Live events']);
+    let closed = 0;
+    const m = mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => { closed += 1; } })}</>);
+    expect(m.host.textContent).toContain('Shred Week');
+    click([...m.host.querySelectorAll('button')].find(b => b.textContent?.includes('Back')));
+    expect(closed).toBe(1);
     m.unmount();
   });
   it('renders nothing while the switch is off', () => {
