@@ -70,6 +70,7 @@ export interface DungeonState {
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 import type { StanceId } from './battleControls'; // v0.10
+import { ENDLESS_HOLD_LINE, endlessHolds } from './endless/hold'; // E2: the Endless crew lock (doc 71 §3.5)
 
 const fail = (message: string): never => { throw new Error(message); };
 
@@ -232,6 +233,7 @@ const FIGHT_LOCK = 'Stations are locked during a fight.';
 export function station(c: CompanyState, n: number, post: Post, uids: string[]): CompanyState {
   const target = dungeonOf(c, n);
   if (new Set(uids).size !== uids.length || uids.some(uid => !c.monsters.some(m => m.uid === uid))) fail('Unknown or repeated monster.');
+  if (uids.some(uid => endlessHolds(c, uid))) fail(ENDLESS_HOLD_LINE); // E2: held by the Endless Dungeon
   if (uids.length > capacity(target, post, c)) fail(`Only ${capacity(target, post, c)} slot(s) at that post.`);
   const busy = c.raid ? [c.raid.dungeon] : [];
   for (const uid of uids) { const at = postOf(c, uid); if (at && at.n !== n && busy.includes(at.n)) fail('That monster is defending a raid in progress.'); }
