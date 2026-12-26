@@ -9,11 +9,44 @@ import { Drawer } from '../paper';
 
 export interface ModeOption<Id extends string> { id: Id; label: string; hint: string }
 
-/** The chip beside Roll: the autopilot mode and the speed ("Off · 4×"). Named by its visible text. */
-export function RaidModeChip({ label, speed, auto, open, onOpen }: { label: string; speed: number; auto: boolean; open: boolean; onOpen: () => void }) {
-  return <button type="button" className="rr-mode-chip" data-raid-mode-chip data-auto={auto || undefined} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
-    <span className="a11y-sr">Autopilot: </span><b>{label}</b><small><span className="a11y-sr">, speed </span>{speed}×</small>
+/**
+ * S2 (Redesign v2, doc 69 step 2): the dock's left chip, the autopilot mode ("Autopilot · Off"). Named by its visible
+ * text; `data-auto` while an autopilot is on. It opens the autopilot pop-over (which keeps the speed too).
+ */
+export function RaidModeChip({ label, auto, open, onOpen, fresh = false }: { label: string; auto: boolean; open: boolean; onOpen: () => void; /** a just-unlocked Auto (E6) */ fresh?: boolean }) {
+  return <button type="button" className="rr-mode-chip s2-chip" data-raid-mode-chip data-coach="raid.autopilot" data-auto={auto || undefined} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
+    <small>{fresh ? 'New · Auto' : 'Autopilot'}</small><b>{label}</b>
   </button>;
+}
+
+/** S2: the dock's right chip, the speed ("Speed · 2×"); it opens the speed pop-over. */
+export function RaidSpeedChip({ speed, open, onOpen }: { speed: number; open: boolean; onOpen: () => void }) {
+  return <button type="button" className="rr-mode-chip s2-chip" data-raid-speed-chip data-coach="raid.speed" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
+    <small>Speed</small><b>{speed}×</b>
+  </button>;
+}
+
+/** S2: the speed pop-over (one segment row; faster never changes a result). */
+export function RaidSpeedSheet({ open, onClose, speed, onSpeed }: { open: boolean; onClose: () => void; speed: number; onSpeed: (s: number) => void }) {
+  return <Drawer open={open} onClose={onClose} title="Speed">
+    <div className="rr-mode" data-raid-speed-sheet>
+      <div className="rr-mode-speed">
+        <p><b>Speed</b><small>Faster play never changes a result.</small></p>
+        <div className="rr-seg" role="group" aria-label="Speed">{[1, 2, 4].map(v => <button key={v} type="button" aria-pressed={speed === v} onClick={() => { onSpeed(v); onClose(); }}>{v}×</button>)}</div>
+      </div>
+    </div>
+  </Drawer>;
+}
+
+/** S2: the raid menu (the header's ⋯): the party file, the threat read and Leave. */
+export function RaidMenu({ open, onClose, items }: { open: boolean; onClose: () => void; items: { id: string; label: string; hint: string; danger?: boolean; onPick: () => void }[] }) {
+  return <Drawer open={open} onClose={onClose} title="Raid menu">
+    <div className="s2-menu-list" data-raid-menu>
+      {items.map(it => <button key={it.id} type="button" className={`s2-menu-item ${it.danger ? 'is-danger' : ''}`} data-raid-menu-item={it.id} onClick={() => { onClose(); it.onPick(); }}>
+        <b>{it.label}</b><small>{it.hint}</small>
+      </button>)}
+    </div>
+  </Drawer>;
 }
 
 /** The pop-over: the autopilot modes with their explainers, the Red Tape note, help, and the speed. */
