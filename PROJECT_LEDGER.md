@@ -6869,3 +6869,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx tests/v1-system-lint.test.ts`: 37 passed.
 - A1 confirms the bin frame order against doc 72 §4.1.
 - [Work log](worklogs/claude/20261226-claude-e3-020.md).
+
+<!-- change: 20261226-claude-e3-021 -->
+### 20261226-claude-e3-021 — E3: fix the two axe failures I2 reported on the preview raid (compact strip, visible name)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- I2 reported, from phone e2e on a VITE_PREVIEW=1 build of claude/v1-features @ 689ce3d7, two raid failures:
+- Reproduced with axe-core (`runOnly: target-size, label-content-name-mismatch`) on the dev build, with the raid-roll golden save, `?features=liveEvents` and the clock at 2026-12-30 16:20 local. Before: the same two violations. After: `[]`. With the switch off: `[]`.
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2665 passed, 2 failed, 180 skipped (the base's art tests).
+- Shot: `worklogs/claude/e3-shots/e3-raid.webp` (390×844).
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-021.md).
