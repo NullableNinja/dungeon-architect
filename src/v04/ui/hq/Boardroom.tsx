@@ -115,12 +115,12 @@ function LevelUp({ company: c, act, dir }: { company: CompanyState; act: Act; di
 /** One polaroid: Lv chip, the two counter classes as stickers, the portrait, the short name and one status. */
 function Polaroid({ company: c, id, counter, pick, onOpen }: { company: CompanyState; id: ThemeId; counter: boolean; pick: boolean; onOpen: () => void }) {
   const dir = findDirector(c, id), seat = dir ? seatOf(c, id) : null;
-  return <button type="button" className={`br-polaroid ds-press${pick ? ' is-pick' : ''}`} data-director={id} data-locked={dir ? undefined : 'true'} data-counter={counter || undefined} onClick={onOpen}
-    aria-label={dir ? `${directorName(id)}, level ${dir.level}, ${seat ? `in Dungeon ${seat}` : 'no chair'}${counter ? ', counters the next raid' : ''}` : `${directorName(id)}, not on the board yet`}>
+  return <button type="button" className={`br-polaroid ds-press${pick ? ' is-pick' : ''}`} data-director={id} data-locked={dir ? undefined : 'true'} data-counter={counter || undefined} onClick={onOpen}>
     {dir && <span className="br-lv">Lv {dir.level}</span>}
     <span className="br-stickers" aria-hidden="true">{DIRECTOR_COUNTERS[id].map(k => <ClassGlyph key={k} classId={k} size={18} />)}</span>
     <DirectorPortrait id={id} locked={!dir} />
     <b title={directorName(id)}>{shortName(id)}</b>
     <small>{dir ? (seat ? `In D${seat}` : 'No chair') : `Clear ${themeText(id).name.replace(/^The /, 'the ')}`}</small>
+    {counter && <span className="ds-sr">, counters the next raid</span>}
   </button>;
 }

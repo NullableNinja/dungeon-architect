@@ -7,6 +7,7 @@ import { tileText, trapText } from '../engine/content05';
 import { RAID, trapDamagePct } from '../engine/data05';
 import { talentBonus } from '../engine/talents';
 import { addTrap, addTrapPrice, capacity, dungeonOf, postOf, station, upgradePrice, upgradeTile, type Post } from '../engine/dungeon';
+import { endlessHolds } from '../engine/endless/hold'; // E2
 import { abbreviate } from '../engine/format';
 import { monsterPower } from '../engine/staffing';
 import { TRAP_IDS, type BossGate } from '../engine/types';
@@ -87,6 +88,7 @@ export function StaffPicker({ company, act, n, post, onDone }: { company: Compan
   const raidHp = company.raid?.dungeon === n ? company.raid.monsterHp : {};
   const fighting = company.raid?.dungeon === n && company.raid.stage === 'battle';
   const rows = useMemo(() => company.monsters
+    .filter(m => !endlessHolds(company, m.uid)) // E2: monsters held by the Endless Dungeon can't be posted here
     .map(m => ({ m, power: monsterPower(company, m), here: current.includes(m.uid), free: !postOf(company, m.uid), down: (raidHp[m.uid] ?? 1) <= 0 }))
     .sort((a, b) => Number(b.here) - Number(a.here) || Number(b.free) - Number(a.free) || b.power - a.power), [company, current, raidHp]);
   const visible = rows.filter(r => showAll || r.here || r.free || picked.includes(r.m.uid));

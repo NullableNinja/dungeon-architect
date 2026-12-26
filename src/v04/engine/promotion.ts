@@ -5,6 +5,7 @@ import { DESKS, GEMS, offlineCapHours, reviewRaids } from './data05';
 import { TIER_UNLOCK_RANK } from './data07';
 import { DIRECTOR_TUNING } from './directors';
 import { attributeCost, rankCap } from './economy';
+import { capFor, rankCapped, whyCapped, type CapsShape } from './caps'; // v1 E8 caps
 import { CORES, type CoreId } from './types';
 
 /**
@@ -15,14 +16,21 @@ import { CORES, type CoreId } from './types';
 export interface Gain { id: string; text: string }
 
 const tierName: Record<string, string> = { uncommon: 'uncommon', rare: 'rare', epic: 'epic', legendary: 'legendary' };
-/** Everything rank `rank` (just reached) changed, numbers first. */
-export function promotionGains(rank: number): Gain[] {
+/**
+ * Everything rank `rank` (just reached) changed, numbers first. v1 E8: pass the company and, with the caps on, the
+ * monster level line states the level cap that rank really gives here (the dungeon's cap may hold it lower).
+ */
+export function promotionGains(rank: number, c?: Omit<CapsShape, 'rank'>): Gain[] {
   const prev = rank - 1;
+  const dungeonLevels = c ? capFor(c, 'monsterLevel') : Infinity; // Infinity while the caps are off
+  const levelsAt = (r: number) => Math.min(MONSTER_LEVEL_CAP(r), dungeonLevels);
   const out: Gain[] = [
     { id: 'stats', text: `+${Math.round((TUNING.rankStatMult - 1) * 100)}% all crew stats (now ×${(TUNING.rankStatMult ** prev * TUNING.rankStatMult).toFixed(2)} from rank)` },
     { id: 'gems', text: `+${GEMS.promotion} gems` },
     { id: 'training', text: `Training cap Lv ${rankCap(prev)} → ${rankCap(rank)} on every attribute` },
-    { id: 'levels', text: `Monster level cap ${MONSTER_LEVEL_CAP(prev)} → ${MONSTER_LEVEL_CAP(rank)}` },
+    levelsAt(prev) === levelsAt(rank)
+      ? { id: 'levels', text: `Monster level cap stays ${levelsAt(rank)} (this dungeon's cap)` }
+      : { id: 'levels', text: `Monster level cap ${levelsAt(prev)} → ${levelsAt(rank)}` },
     { id: 'directors', text: `Director level cap ${DIRECTOR_TUNING.levelsPerRank * prev} → ${DIRECTOR_TUNING.levelsPerRank * rank}` },
   ];
   if (CREW_SLOTS(rank) > CREW_SLOTS(prev)) out.push({ id: 'slots', text: `Party crew slots ${CREW_SLOTS(prev)} → ${CREW_SLOTS(rank)}` });
@@ -48,12 +56,15 @@ export interface CareerView {
   /** Training levels bought this rank (of 10 per attribute) and the review's raid wins. */
   done: number; needed: number; raids: number; review: number;
   ready: boolean;
+  /** v1 E8: why the next rank is held back by the dungeon caps (e.g. "Rank 4 opens at Dungeon 3"); null when it isn't. */
+  capped: string | null;
 }
 export function careerView(c: CompanyState): CareerView {
   const cap = rankCap(c.rank), floor = rankCap(c.rank - 1);
   const done = CORES.reduce((t, k) => t + Math.min(c.attributes[k], cap) - Math.min(c.attributes[k], floor), 0);
   const review = reviewRaids(c.rank), atTop = c.rank >= MAX_RANK;
-  return { rank: c.rank, cap, atTop, done, needed: CORES.length * 10, raids: c.counters.raidsWon, review, ready: !atTop && done >= CORES.length * 10 && c.counters.raidsWon >= review };
+  const capped = !atTop && rankCapped(c) ? whyCapped(c, 'rank') : null; // v1 E8
+  return { rank: c.rank, cap, atTop, done, needed: CORES.length * 10, raids: c.counters.raidsWon, review, ready: !atTop && !capped && done >= CORES.length * 10 && c.counters.raidsWon >= review, capped };
 }
 
 /** One training level of `core` as a plan step (null at the rank cap). */

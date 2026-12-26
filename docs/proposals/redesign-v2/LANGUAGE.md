@@ -13,7 +13,7 @@ do*.
 The evidence is in [AUDIT.md](AUDIT.md): a walk of v0.30.0 at 390×844 with a fresh company and the 3 h and 20 h golden
 saves. Rule numbers below cite the audit finding they fix (F-nn).
 
-Contents: 1 Clarity rules · 2 Words (the glossary) · 2b The merged set · 3 Numbers · 3b The ladder · 4 Layout grammar · 5 Header, navigation and back ·
+Contents (6b = Tommy's mock-ups, the visual target): 1 Clarity rules · 2 Words (the glossary) · 2b The merged set · 3 Numbers · 3b The ladder · 4 Layout grammar · 5 Header, navigation and back ·
 6 Type, colour, spacing · 7 Motion · 8 Performance budget · 9 Accessibility floor · 10 The prototype checklist ·
 11 Change log
 
@@ -288,6 +288,37 @@ framed in its place, not shouting over the UI.
 padding 12. Gap between cards 8; between sections 24. Radii: chit 4, card 10, sheet 14, pill. Elevation: three lifts
 only.
 
+## 6b. The v2 look: Tommy's mock-ups (2026-12-26)
+
+Tommy made three mock-ups (Town street, Gear, Crew; `reference/`). They are the **visual target for every room** and
+supersede the v1 skin where they differ; the kit implements them in `kit.css` §25. Approved rules still win over the
+pictures (the mock-ups show bones, "+" on currency pills, "open desks" and "Staffing plan"; we use gold, no "+",
+"empty posts" and "Fill every paying post").
+
+| Element | The look | Kit |
+|---|---|---|
+| Frame and panel | Warm cream paper panel, inset 6 px with 16 px corners, on a near-black frame | `.ds-body-host` (automatic) |
+| Headings | Bold display face (brush) for room titles, tabs, item names, place names, the primary label | `K.head`, `K.titlebar`, `.k-tabs` |
+| HUD | Cream currency pills, bold numbers, gold rank ring, dark menu square; no "+" | `K.hud` |
+| Title bar | Cream "‹ Town" pill, centred display title, teal "?" square | `K.titlebar` |
+| Tabs | Paper tabs, the active one lighter with a red underline | `K.tabs` |
+| Primary | **Deep red** (`--v9-wax` family), display label, optional caption line; one per screen | `.ds-btn--primary` |
+| Secondary | Cream raised, or **outlined** (2 px ink) for tools such as Equip best, Select, Directory | `.ds-btn--secondary`, `.ds-btn--outline` |
+| Chips | Rounded rectangles; the active one outlined in red | `.ds-chip[aria-pressed]` |
+| Collection tiles | **Gold-framed** square tiles: art centred, "Lv 21" bottom-left, a red diamond and a dark rarity-letter badge bottom-right, the wearer's portrait in the top-right corner; selected = rarity-coloured frame | `K.itemTile` |
+| People | **Portrait cards**, 3 across: a tinted portrait with a dungeon tag, name, "Lv 26 · Tank", "30.0K Power" in teal, a rule, the dungeon or status | `K.pcard` |
+| Detail | A **riveted paper panel** at the bottom: framed art, name, "Mythic · Lv 21 · In storage", stat rows with before → after in green, an affix row, one primary | `K.detail` |
+| Footer | A big count and the room's one primary ("72 empty posts · Fill every paying post") | `K.footbar` |
+| Bar | The dark five-slot bar; the active tab is cream with a gold underline; **Defend is a dark tab** with the die and its odds in red, not a raised tomato button | `K.bar` |
+| Art | Painted and lit, no extra sticker shadow inside frames | `.k-tile .ds-art` etc. |
+
+**Colour roles change:** the one primary is the deep red; Defend no longer competes with it, so C1 counts only the deep-red
+buttons in the room. Gold frames mean "a thing you own or can pick"; mustard fills stay for Claim/Collect.
+
+**[Tommy] / art:** the mock-ups show art with **no white die-cut edge**; doc 51 A1 (approved) puts a white edge on every
+character and sticker, and our art files have it baked in. The prototypes can't remove a baked edge; the kit only drops
+the extra drop shadow. Re-baking the sprites without the edge is an art-pipeline change for Tommy to confirm.
+
 ## 7. Motion
 
 Tokens are pkg-D's D2 set (`--m-press` 70 ms, `--m-fast` 140, `--m-base` 220, `--m-push` 300, `--m-s/m/b/h` for
@@ -373,6 +404,7 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §6b the v2 look from Tommy's mock-ups (kit.css §25: paper panel, display headings, gold-framed tiles, deep-red primary, outlined secondary, portrait cards, detail panel, dark bar with Defend as a dark tab). Art edge question [Tommy]. | All lanes and workstreams |
 | 2026-12-26 | §5: one title per screen (no title bar + room head repeat). | All lanes |
 | 2026-12-26 | §2: event words (BP, Raffle Ticket, Swag Bag, Multiplier ×2/×5 (was Rush); Today's Job; Red Tape = ±1 nudge per the live rule [Tommy]; Events [Tommy]); Appoint, Approve, Fine-tune; Duty Office replaces "Supervisor on Duty". C8 exception pending Tommy: the D1 intro hides locked features instead of greying them (doc 74 R8). | All lanes, events, intro |
 | 2026-12-26 | §2: Endless Dungeon, Overtime (Clock in/out, now inside Endless), Field Trip, Notice, Tier; Season, Payroll/Executive Track, Merit. Sponsored memo placements (shop). | All lanes, endless, events, shop |
