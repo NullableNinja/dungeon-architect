@@ -72,6 +72,10 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Promotion** | Moving up a rank at Head Office | review (the review is the *requirement*: "Review: 3 of 3 raids") |
 | **Gold · Souls · Gems · Bones** | The four spendable currencies | coins, essence, crystals, scrap |
 | **Stars** (★) | A dungeon's performance rating | renewal, rating points |
+| **Intel** | Competitor Analysis's own currency | research points |
+| **Red Tape** | A raid-only token: nudge a die ±1; gone after the raid | — |
+| **Travel Voucher** | One Site Visit in Competitor Analysis | ticket |
+| **Free-hire pass** **[Tommy]** | One free Tavern hire (today "Exit Interview voucher"; lane 3 proposes the rename so "voucher" means only the Travel Voucher) | voucher (for this) |
 
 **Place names (C6).** One name each. The building, its room title, its HQ tile and its A–Z entry match:
 Elevator → **Dungeons**; Tavern; **HR** (merges); Head Office; Notice Board → **Daily Briefing**; **Forge**;
@@ -277,3 +281,4 @@ papercraft materials · one infernal cue · real game art.
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2: Intel, Red Tape, Travel Voucher, free-hire pass added (from lane 3's money model). | All lanes (next review round) |

@@ -5409,3 +5409,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy's ask: five lane agents prototype every room redesigned and optimized; one orchestrator keeps them themed the same.
 - Added `docs/proposals/redesign-v2/`: [AUDIT.md](docs/proposals/redesign-v2/AUDIT.md) (F-01..F-20 on v0.30.0 at 390×844, fresh/3h/20h), [LANGUAGE.md](docs/proposals/redesign-v2/LANGUAGE.md) (clarity rules, glossary, numbers, layout grammar, nav/back, tokens, motion, perf budget, a11y floor, checklist), [ROOMS.md](docs/proposals/redesign-v2/ROOMS.md) (room ids per lane) and `kit/` (kit.css, kit.js, template, art, before screenshots, snap.cjs).
 - Status: PROPOSED; LANGUAGE rules are design proposals for Tommy; no gameplay rule changed. [Work log](worklogs/claude/20261226-claude-redesign-orch-001.md).
+
+<!-- change: 20261226-claude-redesign-orch-002 -->
+### 20261226-claude-redesign-orch-002 — Redesign v2: review and gallery tooling; lanes briefed
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
+- Added `kit/tools/review.cjs` (live checks, banned words, raw hex, errors for every lane prototype) and `kit/tools/gallery.cjs` (builds the gallery). LANGUAGE §2 gains Intel, Red Tape, Travel Voucher and a free-hire pass rename marked [Tommy].
+- The five lanes were sent the kit (6ada89b) and the ten key rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-002.md).
