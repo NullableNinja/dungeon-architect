@@ -9513,8 +9513,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Review reason copy is updated (one string in whyNot.ts).
 - Fit to width checked at 390: no chit overlap, no sideways scroll.
 - Gates: tsc 0; vitest 3,398 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-024.md).
-<!-- change: 20261226-claude-v1-i1-017 -->
-### 20261226-claude-v1-i1-017 — I1: S5 Branch Offices room and Max-affordable (Tommy's last urgent items), Remodel Q1 1–3; S7 Today's Job on the Memo
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged S7 (4303471) and S5 (27b6d959, with ea69c0c3 and lead-file commit -020). V04App import conflict resolved by keeping both.
-- Gates on 37654a61: tsc 0; vitest 3,410 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-017.md).
+
+<!-- change: 20261226-claude-demo1-017 -->
+### 20261226-claude-demo1-017 — demo refresh: H1-010 (the D2 wall fix) per the lead's ruling, S7's Remodel row and Best fix, v1-ui, K1, S2, S4, S5, S6
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ d3ec5787, v1-features, s2, s4, s5, s6, v1-h1 @ d51c5940, v1-ui and k1.
+- whatNext: after a loss the engine's `advice:` odds fix leads, and no second Risky fix stacks on it (the lead's ruling); two help-hub expectations follow. s2-q1-fixes keeps a single prefetch. Skipped: none.
+- Evidence: tsc 0; vitest 3542 passed, 1 failed (allJs 880,628 > 800,000; entryJs fits); preview build OK; smoke clean. The Career attributes picker defaults to an affordable amount on 20h (Max +3 · 553K), and at 25.9K it says when +1 is affordable. [Work log](worklogs/claude/20261226-claude-demo1-017.md).
