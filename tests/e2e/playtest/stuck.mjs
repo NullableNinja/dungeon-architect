@@ -33,6 +33,7 @@ export async function stuckWalk({ url, out, build, seed, save = null, clearAt = 
   const { page } = p;
   const bot = new FirstTimer(page, j, { label: 'stuck' });
   const t0 = Date.now();
+  let wonBefore = (await company(page))?.counters?.raidsWon ?? 0;
   let streak = 0, streakDungeon = null, handled = -1, turns = 0, stuck = null, cleared = null, trainAdvised = false;
   const TRAIN = /train|promot|attribute|company level|upgrade toward/i;
   const lossLog = [];
@@ -44,7 +45,10 @@ export async function stuckWalk({ url, out, build, seed, save = null, clearAt = 
     if (handled === raids) return moveOn(c, o, back);
     handled = raids;
     const d = c.lastOutcome?.dungeon ?? c.raid?.dungeon ?? c.dungeons.length;
-    const isWin = /raid repelled|repelled\./i.test(o.text) && !/got away/i.test(o.text);
+    // Win or loss from the save's own counter, not the statement's wording (which changes between builds).
+    const won = c.counters?.raidsWon ?? 0;
+    const isWin = won > wonBefore;
+    wonBefore = won;
     if (isWin) {
       if (clearAt && d === clearAt && !cleared) { cleared = { dungeon: d, lossesBefore: streakDungeon === d ? streak : 0, min: +((Date.now() - t0) / 60000).toFixed(1) }; await j.step(page, `WIN at D${d} after ${cleared.lossesBefore} losses in a row`, { flag: 'note' }); }
       streak = 0; streakDungeon = null; return moveOn(c, o, back);

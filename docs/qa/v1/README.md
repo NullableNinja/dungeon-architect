@@ -5,6 +5,7 @@ Stream Q1 of [the v1.0 build plan](../../78_V1_BUILD_PLAN.md) owns this folder. 
 | Report | Build | What |
 |---|---|---|
 | [00_BASELINE.md](00_BASELINE.md) | v0.31.0 (`claude/v1-build` 3afb784) | Baseline: every confusion, dead end, unexplained number, misleading button and bug, ranked by damage |
+| [04_2026-12-26.md](04_2026-12-26.md) | preview `d9bb42ef` (H1 pass 2) | Stuck journey **PASS**: D2 cleared after 1 loss with "Train to the cap and file for promotion"; Q1-032/033 |
 | [03_2026-12-26.md](03_2026-12-26.md) | preview `817f7252` (H1's scored advice) | Stuck journey pass/fail: the advice now leads to training and the fix is the red button (Q1-001/026/027 fixed); D2 cleared on try 5 (fails the bar by one); golden saves |
 | [02_2026-12-26.md](02_2026-12-26.md) | preview `6bfdf15`, `962de0eb`, `af6fb6c9` (from `claude/v1-demo`) | **Where Tommy gets stuck** (D2 raid 1, and the cure the game never names), Remodel R1–R7, diff against 01, Q1-026 to Q1-031 |
 | [01_preview.md](01_preview.md) | Tommy's preview: v0.31.0 784daa7, then v0.32.0 e4eeffb to cc1f32d | Diff against 00; the walkthrough and the "New · N" hub; Q1-018 to Q1-025 |

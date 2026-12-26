@@ -9650,3 +9650,14 @@ Each commit must include at least one new change marker. Include date/time with 
     - Suggestion: rank "Train to promotion" (the bundle) first after a Risky or long-odds loss.
   - **Golden fresh/0.5h/1h/8h/buyout:** the Menu answers are right.
 - `stuck.mjs`: a clear with no loss is "advice untested". Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-008.md).
+
+<!-- change: 20261226-claude-v1-q1-009 -->
+### 20261226-claude-v1-q1-009 — Q1 report 04: the stuck journey passes on H1's second pass
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
+- `docs/qa/v1/04_2026-12-26.md`, preview `d9bb42ef` (includes H1 bd38796e). The fresh reader **clears D2 after 1 loss**:
+  - Why "about 20× your crew's strength";
+  - red fix "Train to the cap and file for promotion: Rank 2 · 2.5K gold", taken, then the next raid won.
+- New findings:
+  - Q1-032: the 20× looks too high;
+  - Q1-033: after promotion the Menu ranks a paid hire above posting 11 idle monsters for free.
+- Harness: win and loss come from the save's counter, not the statement's wording. Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-009.md).
