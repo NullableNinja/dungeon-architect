@@ -6137,3 +6137,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 29, `codex/narrative-pass`.
 - Replaced draft Handbook, raid memo, Incident and staff copy. Brought all story retry intro and midline pools to four. Filed code-held prose proposals for Claude.
 - TypeScript, production build, copy and UI-kit validators, content and guidance checks passed. [Handoff](docs/copy/narrative-pass.md) · [Work log](worklogs/codex/20261226-codex-narrative-pass-001.md).
+
+<!-- change: 20261226-codex-narrative-pass-queue-001 -->
+### 20261226-codex-narrative-pass-queue-001 — Record item 29 merge in the work queue
+- Date: 2026-12-26 UTC. Actor: Codex. PR #81 merged at `6fa4e1f`.
+- Updated queue item 29 to MERGED under Doc 67 §1.4. Ledger and whitespace checks passed. [Work log](worklogs/codex/20261226-codex-narrative-pass-queue-001.md).
