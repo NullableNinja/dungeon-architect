@@ -5447,3 +5447,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-hotfix-005 — the auto-merge sheet reads "24 → 12 · 12 leave", not "24 → 1212 leave"
 - Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 5 of the v0.31 hotfix, from the lead's audit list.
 - Cause: the ledger's `<small>` note sat flush against the after-count (only a CSS margin between), so the text read "33 → 2112 leave"; Desks filled and Crew power likewise. Fix: a " · " separator opens each note. Regression test failed before and passes after; pkgB-bulk passes; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-005.md).
+
+<!-- change: 20261226-claude-hotfix-006 -->
+### 20261226-claude-hotfix-006 — an Interim Supervisor seated an hour ago shows and pays what it earned
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 6 of the v0.31 hotfix, from the lead's audit list.
+- Cause: `pendingIncome` is 0 until the interim is clocked in, and only an in-app action (`act`) clocked it in; load, restore, import and takeover did not, so an interim seated outside the app read "Collect 0 · 0" until the next tap. Live play accrues correctly (Playwright, 1 h: Collect 104). Fix: `clockInOnOpen` clocks it in when the company opens, from `lastActive` (never before the seat) or now. Regression tests (engine + app) failed before and pass after; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-006.md).

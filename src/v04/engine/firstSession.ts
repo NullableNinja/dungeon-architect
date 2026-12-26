@@ -111,6 +111,17 @@ export function stampInterim(c: CompanyState, now: number): CompanyState {
   };
 }
 
+/**
+ * v0.31 hotfix 006: clock the Interim Supervisor in when the company is opened (load, restore, import), not on the next
+ * tap. It was seated by an action no later than the last one on record (`lastActive`), so its clock starts there, which
+ * never pays for time before the seat; with no activity on record (or one from the future) it starts now.
+ */
+export function clockInOnOpen(c: CompanyState, now: number): CompanyState {
+  if (!Number.isFinite(now)) return c;
+  const last = c.lastActive;
+  return stampInterim(c, typeof last === 'number' && Number.isFinite(last) && last >= 0 && last <= now ? last : now);
+}
+
 /** "Make it permanent": what hiring this dungeon's supervisor costs (free while the Interim Supervisor holds the post). */
 export const hireCost = (d: DungeonState): number => (isInterim(d) ? 0 : managerCost(d.n));
 // end v0.8 WP-03

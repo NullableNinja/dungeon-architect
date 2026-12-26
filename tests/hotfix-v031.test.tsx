@@ -18,7 +18,6 @@ import { FieldReportV2, shareInput } from '../src/v04/ui/siteVisit/FieldReport';
 import { layoutVisitCard } from '../src/v04/ui/siteVisit/visitShareCard';
 
 import { boardTick, chooseDirective, envelopesPending, openEnvelope } from '../src/v04/engine/boardMeeting';
-import { arrange } from '../src/v04/engine/simulate';
 import { HqDesk, deskTiles } from '../src/v04/ui/hq/HqDesk';
 import { inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
@@ -26,6 +25,11 @@ import { planStaffEveryDesk, staffEveryDesk } from '../src/v04/engine/bulk';
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
 import { mergeLedger } from '../src/v04/engine/staffing';
 import { AutoMergeButton } from '../src/v04/ui/StaffingPlan';
+import { newPlayerCompany } from '../src/v04/engine/newPlayer';
+import { arrange, playRaid } from '../src/v04/engine/simulate';
+import { clockInOnOpen, interimWaiting } from '../src/v04/engine/firstSession';
+import { claimIncome, pendingIncome } from '../src/v04/engine/dungeon';
+import { addXp } from '../src/v04/engine/actions';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -235,4 +239,50 @@ describe('hotfix-005: the auto-merge sheet separates the count from the note', (
     for (const r of rows.filter(r => r.dd.includes('→') && r.dt !== 'Next hire')) expect(r.dd, r.dt!).toMatch(/^\S+ → \S+ · \S/);
     await reactAct(async () => root.unmount()); host.remove(); document.body.innerHTML = '';
   });
+});
+
+describe('hotfix-006: an Interim Supervisor seated an hour ago shows and pays what it earned', () => {
+  const H = 3_600_000;
+  /** A fresh company whose first raid was won outside the app (no clock-in), last active `ago` ms before now. */
+  const seated = (now: number, ago: number): CompanyState => {
+    for (let i = 0; i < 20; i++) {
+      const c = playRaid(newPlayerCompany(`hf6-${i}`), 1).company;
+      if (c.dungeons[0]!.raidsWon === 1) return { ...c, lastActive: now - ago };
+    }
+    throw new Error('no winning seed');
+  };
+
+  it('the engine: opening the company clocks the interim in from its last activity, never earlier', () => {
+    const now = 1_800_000_000_000;
+    const c = seated(now, H);
+    expect(interimWaiting(c.dungeons[0]!)).toBe(true);
+    expect(pendingIncome(c, c.dungeons[0]!, now).gold).toBe(0); // the bug: "Collect 0 · 0"
+    const open = clockInOnOpen(c, now);
+    expect(interimWaiting(open.dungeons[0]!)).toBe(false);
+    const inc = pendingIncome(open, open.dungeons[0]!, now);
+    expect(inc.hours).toBeCloseTo(1, 5);
+    expect(inc.gold).toBeGreaterThan(0);
+    const paid = claimIncome(open, 1, now, addXp);
+    expect(paid.gold).toBe(open.gold + inc.gold); // and Collect pays it
+    // No activity on record, or a clock from the future: the clock starts now (nothing invented).
+    expect(pendingIncome(clockInOnOpen({ ...c, lastActive: undefined }, now), c.dungeons[0]!, now).gold).toBe(0);
+    expect(clockInOnOpen({ ...c, lastActive: now + H }, now).dungeons[0]!.lastClaim).toBe(now);
+    expect(clockInOnOpen(open, now + H)).toBe(open); // already clocked in: unchanged
+  });
+
+  it('the app: loading that save shows the hour\u2019s takings to collect', async () => {
+    localStorage.clear(); resetGuide();
+    const now = Date.now();
+    localStorage.setItem(V04_SAVE_KEY, encodeSave(seated(now, H)));
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    const { V04App } = await import('../src/v04/ui/V04App');
+    reactAct(() => root.render(<V04App />));
+    for (let i = 0; i < 4; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 10)); });
+    const text = document.body.textContent ?? '';
+    const banked = /Interim Supervisor banked ([\d.,]+K?) gold/.exec(text);
+    expect(banked?.[1], text.slice(0, 300)).toBeTruthy();
+    expect(Number(banked![1]!.replace(/[^\d.]/g, ''))).toBeGreaterThan(0);
+    reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = '';
+  }, 30_000);
 });

@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
-import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
+import { clockInOnOpen, stampInterim } from '../engine/firstSession'; // v0.8 WP-03; v0.31 hotfix 006: clock in on open
 import { withStaffBanking } from '../engine/staffing'; // v0.8 X-04
 import { streakPresence } from '../engine/activeStreak'; // v1.0 W2 R-074: a streak left alone 30 min cools off
 import { CONTENT, rankTitle } from '../engine/content';
@@ -147,7 +147,7 @@ const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32A
 function initial(): { company: CompanyState; error: string | null } {
   if (typeof window === 'undefined') return { company: newCompany('ssr'), error: null };
   const loaded = loadSave(window.localStorage);
-  if (loaded.status === 'ok') return { company: loaded.company, error: null };
+  if (loaded.status === 'ok') return { company: clockInOnOpen(loaded.company, Date.now()), error: null };
   if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
   return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
 }
@@ -244,7 +244,7 @@ export function V04App() {
     const adopted = writer.adopt();
     live.current = true; granted.current = true; setTabMode('live');
     if ('error' in adopted) { saveBlocked.current = true; setState(cur => ({ ...cur, error: adopted.error })); return; }
-    const company = adopted.company ?? latest.current;
+    const company = clockInOnOpen(adopted.company ?? latest.current, Date.now());
     saveBlocked.current = false;
     if (adopted.company) setState({ company, error: null });
     // Writing now bumps the revision, so a late write from the tab that just lost the company is refused.
@@ -324,7 +324,7 @@ export function V04App() {
     saver.current?.flush();
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
-    setState({ company: restored, error: null });
+    setState({ company: clockInOnOpen(restored, Date.now()), error: null });
     setSettingsOpen(false); setRoom('town'); setBack(null);
   }
   /** v1.0 W8: Settings › Save code › Replace my company (confirmed in the panel; the current save is backed up first). */
@@ -332,7 +332,7 @@ export function V04App() {
     saver.current?.flush();
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
-    setState({ company: imported, error: null });
+    setState({ company: clockInOnOpen(imported, Date.now()), error: null });
     setSettingsOpen(false); setRoom('town'); setBack(null);
     setToast('Save code imported. Welcome back!');
   }
