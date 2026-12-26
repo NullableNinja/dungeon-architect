@@ -526,7 +526,7 @@ export function V04App() {
   };
   // v1.0 S6 (doc 69 step 6): the Menu is the help hub: search, "What should I do next?", quick settings and the help rooms.
   // Package C (lead decision): Clock out stays retired from the Menu; the welcome-back sheet reports the time away.
-  const menu = <HelpMenu company={company} act={act} go={go} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
+  const menu = <HelpMenu company={company} act={act} go={go} onResume={defend} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
     onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }}
     quick={{ textSize: settings.textSize, sound: settings.sound, motion: settings.motion ?? motionMode() }}
     onQuick={patch => setSettings((s: typeof settings) => ({ ...s, ...patch }))} />;

@@ -8,14 +8,14 @@ import { readFileSync } from 'node:fs';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 
-const caps = vi.hoisted(() => ({ on: false }));
+const caps = vi.hoisted(() => ({ on: false, frozen: false }));
 vi.mock('../src/v04/ui/crew/caps', () => ({
   whyCapped: (_c: unknown, kind: string, want?: string) => (!caps.on ? null
     : kind === 'monsterLevel' ? 'Crew levels past 30 open at Dungeon 3'
     : kind === 'tavernTier' ? 'Rare hires join the Tavern at Dungeon 5'
     : kind === 'crewGrade' ? `${want ? want.charAt(0).toUpperCase() + want.slice(1) : 'Rare'} crew open at Dungeon 5` : null),
   crewGradeOpen: (_c: unknown, r: string) => !caps.on || r === 'common' || r === 'uncommon',
-  monsterFrozen: () => false,
+  monsterFrozen: () => caps.frozen,
 }));
 
 const { rosterRows, mergeFor, capNoteOf } = await import('../src/v04/ui/crew/model');
@@ -24,7 +24,7 @@ const { RateCard } = await import('../src/v04/ui/TavernScreen');
 const { MonsterTile } = await import('../src/v04/ui/crew/MonsterTile');
 
 const c8 = decodeSave(readFileSync('tests/fixtures/saves/8h.json', 'utf8'))! as CompanyState;
-afterEach(() => { caps.on = false; });
+afterEach(() => { caps.on = false; caps.frozen = false; });
 
 describe('S3 × E8 caps', () => {
   it('caps off: no cap line anywhere, contracts as before', () => {
@@ -41,6 +41,10 @@ describe('S3 × E8 caps', () => {
     const html = renderToStaticMarkup(<MonsterTile row={row} />);
     expect(html).toMatch(/data-cap-slot[^>]*>Crew levels past 30 open at Dungeon 3/);
     expect(html).toContain('is-capped');
+  });
+  it('caps on: a monster frozen by its grade names the grade, not the level (E8: the level line always has a next opening)', () => {
+    caps.on = true; caps.frozen = true;
+    expect(capNoteOf(c8, c8.monsters[0]!, 'legendary', true)).toBe('Frozen · Legendary crew open at Dungeon 5');
   });
   it('caps on: a Merger into an unopened grade says where it opens, and no Merger stamp is offered for it', () => {
     caps.on = true;
