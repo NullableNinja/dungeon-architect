@@ -836,7 +836,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     const crate = openChest(next, MILESTONE_CRATE.chest, { free: true });
     next = crate.company; milestoneCrate = { raids: crateRaids, items: crate.items.length };
   }
-  if (d.firstSession) next = afterFirstSessionRaid(next, n, won); // v0.8 WP-03: the first win hires the Interim Supervisor
+  if (d.firstSession && !introDefersSupervisor(c, n, clearsNow)) next = afterFirstSessionRaid(next, n, won); // v1.0 E6: in a staged D1 the Acting supervisor arrives at the clear; v0.8 WP-03: the first win hires the Interim Supervisor
   // v0.6 gems (design §17.1): the first clear of dungeon n and every champion raid won.
   const parcels = parcelGems(r, abandoned); // v0.7b divisions; v0.8 X-01: only after a fight, never on a Leave
   // v0.8 exploit fix X-07: first-clear and champion gems only for an HQ dungeon deeper than any cleared before (buyouts).
