@@ -5973,3 +5973,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-036 -->
 ### 20261226-claude-redesign-orch-036 — Redesign v2 language: the economy magnitude ladder table (draft) and letter notation
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-036.md).
+
+<!-- change: 20261226-claude-redesign-orch-037 -->
+### 20261226-claude-redesign-orch-037 — Redesign v2 kit: tile-foot icon size; review exemptions for the retired-word explainers
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-037.md).

@@ -59,7 +59,8 @@ function visibleCopy(html) {
         try { await page.goto('file://' + file + '#' + s); await page.reload(); await page.waitForTimeout(800); } catch (e) { rec.errors.push(`state ${s}: ${e.message.split('\n')[0]}`); continue; }
         const checks = await page.$$eval('#kp-checks tr', (trs) => trs.slice(1).map((tr) => [...tr.children].map((td) => td.textContent.trim())).filter((r) => r.length === 3)).catch(() => []);
         const fails = checks.filter((r) => r[2] === 'fail').map((r) => `${r[0]} = ${r[1]}`);
-        const text = await page.$eval('[data-screen]', (el) => el.innerText).catch(() => '');
+        // the two screens whose job is to explain retired words (merge map) are exempt from the banned-word scan
+        const text = /lane5\/moved\/|lane3\/wallet\//.test(rec.path) ? '' : await page.$eval('[data-screen]', (el) => el.innerText).catch(() => '');
         for (const [label, re] of BANNED) { const m = text.match(new RegExp('.{0,30}' + re.source + '.{0,30}', re.flags)); if (m) { const hit = `${label}: “${m[0].replace(/\s+/g, ' ').trim()}” (${s})`; if (!rec.banned.some((b) => b.startsWith(label + ':'))) rec.banned.push(hit); } }
         const warns = checks.filter((r) => r[2] === 'check').map((r) => `${r[0]} = ${r[1]}`);
         rec.states.push({ state: s, fails, warns, checks });

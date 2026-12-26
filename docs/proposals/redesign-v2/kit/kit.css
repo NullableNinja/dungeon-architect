@@ -854,3 +854,5 @@ body.k-proto { background: radial-gradient(ellipse 70% 40% at 50% 105%, rgb(255 
 .k-tile .ds-art, .k-pcard .ds-art, .k-detail .ds-art, .ds-tab .ds-art, .ds-defend .ds-art { filter: none; }
 .k-pcard-pic { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 200% auto; background-position: 0 18%; }
 .k-detail-art .k-sprite { width: 80%; height: 80%; }
+/* small icons inside a tile's foot never take the tile's art size (from the Store) */
+.k-tile .k-tile-foot img, .k-tile .k-price img { width: 16px; height: 16px; }
