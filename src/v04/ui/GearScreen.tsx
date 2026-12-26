@@ -25,6 +25,7 @@ import { showReward } from './reward/store'; // v0.8 WP-06
 import { chestMoment } from './reward/moments'; // v0.8 WP-06
 import { bonesFolded, bonesHeldUi } from './CurrencySheet';
 import { gearGradeCap, gearGradeOpen, gearLevelCapFor, itemFrozen, whyCapped } from '../engine/caps'; // v1 E8 // v1.0 E9: bones fold into gold
+import { reducedMotion } from './system/feel';
 import './gear.css';
 
 /**
@@ -317,10 +318,23 @@ function GearTile({ item: i, wearer: m, selected, onPick }: { item: ItemInstance
   </ItemTile>;
 }
 
+/**
+ * Below this window height the split (grid above a pinned card) leaves no full row of tiles: the room's chrome takes
+ * ~340 px and the card ~275 px (measured at 390×844, 20h save), so Gear falls back to one scrolling page.
+ */
+const SHORT_SCREEN = 820;
+function useShortScreen(): boolean {
+  const read = () => typeof window !== 'undefined' && window.innerHeight > 0 && window.innerHeight < SHORT_SCREEN;
+  const [short, setShort] = useState(read);
+  useEffect(() => { const on = () => setShort(read()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  return short;
+}
+
 /** The kit draws art from a URL; GearIcon (its own frame) only where an item has no icon file. */
 const gearArt = (i: ItemInstance) => gearIconUrl(i.defId) ?? <GearIcon defId={i.defId} rarity={i.rarity} />;
 /** The kit's docked detail panel under the grid (the mock-up's bottom card): name, rarity, level, who wears it, stats now → next, the affix and one Upgrade. */
-function ItemPanel({ company, item, owner, act, onFile, demoted }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onFile: () => void;
+function ItemPanel({ company, item, owner, act, onFile, demoted, docked = true }: { company: CompanyState; item: ItemInstance; owner?: MonsterInstance; act: Act; onFile: () => void;
+  /** Pinned under the grid (a tall phone); false on a short one, where it follows the grid in the page (H1, 360×640). */ docked?: boolean;
   /** Equip best holds the room's one red primary (a diagnosed fix), so Upgrade steps down to secondary. */ demoted?: boolean }) {
   const def = gearDef(item.defId);
   const forge = isEarned(company, 'forge');
@@ -334,7 +348,7 @@ function ItemPanel({ company, item, owner, act, onFile, demoted }: { company: Co
   const nextOf = new Map(maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 })));
   const stats: StatDelta[] = statRows(item).map(([stat, v]) => ({ label: STAT_SHORT[stat], from: `+${fmt(stat, v)}`, to: maxed ? undefined : `+${fmt(stat, nextOf.get(stat) ?? v)}`,
     color: item.affix?.stat === stat ? 'spd' : undefined }));
-  return <DetailPanel docked art={gearArt(item)} rarity={item.rarity} name={def.name} titleId="gx-item-title" stats={stats}
+  return <DetailPanel docked={docked} art={gearArt(item)} rarity={item.rarity} name={def.name} titleId="gx-item-title" stats={stats}
     meta={<><RarityWord rarity={item.rarity} /> · <span className="v6-num">Lv {item.level}</span> · {owner
       ? <><span className="g6-mini"><MonsterSprite look={owner.look} type={owner.type} /></span>{monsterName(owner)}</>
       : 'In storage'}{item.locked ? ' · Locked' : ''}{frozen ? <> · <b className="g6-pity" title="Over this dungeon's cap: kept, but it does not level until the cap rises">Frozen</b></> : null}</>}
@@ -484,6 +498,7 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
   const busy = useRef(false);
   const closeReveal = () => { busy.current = false; setReveal(null); setGrid(null); };
   const worn = useMemo(() => wearers(company), [company]);
+  const short = useShortScreen();
   // The diagnosed fix: better spares are waiting (advice.ts uses the same read). Never during a raid.
   const equipChanges = useMemo(() => { if (company.raid) return 0; try { return autoEquip(company).changes.length; } catch { return 0; } }, [company]);
   const [fileOpen, setFileOpen] = useState(!!initialItem); // a deep link to an item opens its file
@@ -538,14 +553,15 @@ export function GearScreen({ company, act, onNotice = () => {}, initialTab = 'in
     .filter(t => t.id === 'inventory' || isUnlocked(company, t.id as FeatureId)) as { id: GearTab; label: string }[];
   const shown: GearTab = tabs.some(t => t.id === tab) ? tab : 'inventory';
 
-  const pick = (uid: string) => { setSelected(uid); };
-  return <div className="v4-screen g6-screen gx" data-tab={shown}>
+  // On a short phone the card follows the grid in the page: bring it into view when a tile is picked.
+  const pick = (uid: string) => { setSelected(uid); if (short) requestAnimationFrame(() => document.getElementById('gx-item-title')?.closest('.k-detail')?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })); };
+  return <div className="v4-screen g6-screen gx" data-tab={shown} data-layout={shown === 'inventory' && !short ? 'split' : undefined}>
     <PaperTabs label="Gear sections" value={shown} onChange={setTab} items={tabs.map(t => ({ id: t.id,
       label: <>{t.label}{t.id === 'forge' && !smithOpen(company) && <span className="v92-tab-lock" title={`${smithReason()}: merging, reforging and salvage`}><LockGlyph /></span>}</> }))} />{/* v0.9.2 R-016: the lock means the rank 3 extras */}
     {shown !== 'inventory' && <LockedChip company={company} ids={GEAR_FEATURES} />}{/* on the Inventory it sits in the ⋯ menu, so the grid starts high (mock-up) */}
     {company.audit && !auditing && <button type="button" className="v6-handbook-row" onClick={() => setAuditing(company.audit!.item)}><span className="v6-label">Audit in progress</span><b>Floor {company.audit.floor} · tap to continue</b></button>}
     {shown === 'inventory' && <Inventory company={company} items={items} filter={filter} setFilter={setFilter} equipChanges={equipChanges} worn={worn} act={act} selected={panelItem?.uid ?? null} onPick={pick} onEquipBest={equipBest} onMergeAll={mergeAll} onNotice={onNotice} />}
-    {shown === 'inventory' && panelItem && <ItemPanel company={company} item={panelItem} demoted={equipChanges > 0} owner={worn.get(panelItem.uid)} act={act} onFile={() => { setSelected(panelItem.uid); setFileOpen(true); }} />}
+    {shown === 'inventory' && panelItem && <ItemPanel company={company} item={panelItem} docked={!short} demoted={equipChanges > 0} owner={worn.get(panelItem.uid)} act={act} onFile={() => { setSelected(panelItem.uid); setFileOpen(true); }} />}
     {shown === 'forge' && <Preview company={company} id="forge"><Forge company={company} worn={worn} act={act} onPick={uid => { setSelected(uid); setFileOpen(true); }} onNotice={onNotice} /></Preview>}
     {shown === 'treasury' && isUnlocked(company, 'contracts') && <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview>}
     {shown === 'treasury' && <Preview company={company} id="treasury"><Treasury company={company} onOpen={open} /></Preview>}{/* v0.9.2 R-051: view-only under Show all */}
