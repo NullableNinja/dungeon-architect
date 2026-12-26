@@ -4,7 +4,7 @@
  */
 import type { CompanyState } from '../../engine/company';
 import { featureOn } from '../../engine/features';
-import { EVENT_TEXT, claimable, type HeadlineId } from '../../engine/liveEvents';
+import { EVENT_TEXT, claimable, eventsHidden, type HeadlineId } from '../../engine/liveEvents';
 import type { Act } from '../act';
 import { EventsHub } from './EventsHub';
 import { BinIcon } from './icons';
@@ -13,11 +13,11 @@ import { openEvents, useEventsOpen } from './store';
 export function LiveEventsHost({ company, act, launcher = false }: { company: CompanyState; act: Act; launcher?: boolean }) {
   const open = useEventsOpen();
   const ev = company.liveEvents;
-  if (!featureOn('liveEvents') || !ev?.instance) return null;
+  if (!featureOn('liveEvents') || !ev?.instance || eventsHidden(company)) return null;
   const text = EVENT_TEXT[(ev.instance.split('@')[0] || 'shred_week') as HeadlineId];
   const ready = claimable(ev) + (ev.finale ? 1 : 0);
   return <>
-    {launcher && !open && <button type="button" className="le-launcher" onClick={() => openEvents('week')} aria-label={`Events: ${text.name}${ready ? `, ${ready} waiting` : ''}`}>
+    {launcher && !open && <button type="button" className="le-launcher" onClick={() => openEvents('week', 'Town')} aria-label={`Events: ${text.name}${ready ? `, ${ready} waiting` : ''}`}>
       <BinIcon size={22} jackpot /><span>{text.name}</span>{ready > 0 && <i className="le-dot" aria-hidden="true" />}
     </button>}
     <EventsHub company={company} act={act} />

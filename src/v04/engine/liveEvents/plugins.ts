@@ -31,10 +31,15 @@ export function repairSubSlices(raw: Record<string, unknown>): Record<string, un
 export type TickHook = (c: CompanyState, day: number, clock: LocalClock, nowMs: number) => CompanyState;
 export type ClaimHook = (c: CompanyState, day: number, steps: number, nowMs: number) => CompanyState;
 export type CasualCheck = (c: CompanyState, clock: LocalClock) => boolean;
-const ticks: TickHook[] = [], claims: ClaimHook[] = [], casuals: CasualCheck[] = [];
+/** Q1-021: hide every event surface (and pause the tick) while this says so (E6's walkthrough: `introActive`). */
+export type HiddenCheck = (c: CompanyState) => boolean;
+const ticks: TickHook[] = [], claims: ClaimHook[] = [], casuals: CasualCheck[] = [], hiddens: HiddenCheck[] = [];
 export const registerTickHook = (f: TickHook) => { if (!ticks.includes(f)) ticks.push(f); };
 export const registerClaimHook = (f: ClaimHook) => { if (!claims.includes(f)) claims.push(f); };
 export const registerCasualCheck = (f: CasualCheck) => { if (!casuals.includes(f)) casuals.push(f); };
+export const registerHiddenCheck = (f: HiddenCheck) => { if (!hiddens.includes(f)) hiddens.push(f); };
+/** Whether events are hidden right now (the walkthrough runs). A throwing check counts as not hidden. */
+export const eventsHidden = (c: CompanyState): boolean => hiddens.some(f => { try { return f(c); } catch { return false; } });
 /** Each hook is fail-safe: one that throws leaves the state as it was. */
 const safe = <A extends unknown[]>(c: CompanyState, fs: ((c: CompanyState, ...a: A) => CompanyState)[], ...a: A): CompanyState =>
   fs.reduce((x, f) => { try { return f(x, ...a); } catch { return x; } }, c);
@@ -42,4 +47,4 @@ export const runTickHooks = (c: CompanyState, day: number, clock: LocalClock, no
 export const runClaimHooks = (c: CompanyState, day: number, steps: number, nowMs: number) => (steps > 0 ? safe(c, claims, day, steps, nowMs) : c);
 export const casualOn = (c: CompanyState, clock: LocalClock): boolean => casuals.some(f => { try { return f(c, clock); } catch { return false; } });
 /** Tests: forget every registration. */
-export function resetPlugins(): void { repairs.clear(); ticks.length = 0; claims.length = 0; casuals.length = 0; }
+export function resetPlugins(): void { repairs.clear(); ticks.length = 0; claims.length = 0; casuals.length = 0; hiddens.length = 0; }
