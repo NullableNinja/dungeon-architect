@@ -5,6 +5,7 @@ Stream Q1 of [the v1.0 build plan](../../78_V1_BUILD_PLAN.md) owns this folder. 
 | Report | Build | What |
 |---|---|---|
 | [00_BASELINE.md](00_BASELINE.md) | v0.31.0 (`claude/v1-build` 3afb784) | Baseline: every confusion, dead end, unexplained number, misleading button and bug, ranked by damage |
+| [01_preview.md](01_preview.md) | Tommy's preview: v0.31.0 784daa7, then v0.32.0 e4eeffb to cc1f32d | Diff against 00; the walkthrough and the "New · N" hub; Q1-018 to Q1-025 |
 
 ## How a report is made
 

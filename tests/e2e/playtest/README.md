@@ -12,8 +12,11 @@ From the repository root, after `npm ci` and `(cd tests/e2e && npm ci)`:
 node tests/e2e/playtest/run.mjs new              # (a) a brand-new player by hand, 20 player minutes
 node tests/e2e/playtest/run.mjs auto             # (b) the same on Auto
 node tests/e2e/playtest/run.mjs golden 3h 20h    # (c) golden saves (default: fresh 0.5h 1h 3h 8h 20h state-buyout)
+node tests/e2e/playtest/run.mjs hub 3h 20h       # the preview's "New · N" entries (default: a new company and 3h)
 node tests/e2e/playtest/run.mjs all
 ```
+
+To play a remote build such as Tommy's preview, set `PLAYTEST_URL=https://nullableninja.github.io/dungeon-architect/preview/`. The preview keeps its own save under `preview:`-prefixed keys. On first open it copies in the plain key, which the harness seeds, so golden saves load as usual. A remote build is identified by its Settings stamp, which `hub.mjs` reads, not by this checkout.
 
 The runner builds the game and serves it with Vite Preview on port 4821. Port 4173 belongs to the e2e suite and 4803 to the soak. The scenarios are independent, so `new`, `auto` and `golden` can run in parallel against one server:
 
@@ -49,6 +52,8 @@ PLAYTEST_URL=http://127.0.0.1:4820/ node tests/e2e/playtest/run.mjs golden
   - What should I do next? (the menu's helper, if any)
   - Can I find it? (each bar room and what it highlights)
   - Does it pay off? (play on, pocket for an hour, then compare the save)
+- **The hub** (`hub.mjs`) opens every "New · N" entry. In each it taps up to three obvious actions, then finds its way back by hit-testing the top-most back control, and records any new save slices.
+- **Watchdog:** a turn that takes over 90 s is journaled and skipped.
 - **Flags** a step can carry: `confused`, `dead-end`, `misleading`, `number`, `bug`, `note`. The bot raises them automatically when four taps change nothing, a hint leads nowhere, the raid view is lost mid-raid, a fight runs past 3 minutes, a browser error fires or the page scrolls sideways. Each flag is a lead, not a verdict. The tester reads the shots and writes the report.
 
 ## Output

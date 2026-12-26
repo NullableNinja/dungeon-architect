@@ -11,7 +11,7 @@ import { company, idle, observe, sleep } from './lib.mjs';
 
 const ADVANCE = /^(got it|next|ok(ay)?|continue|show me|let'?s go|start|begin|understood|nice|great|sounds good|close tip|done)\b/i;
 const DISMISS = /^(close|×|✕|dismiss|not now|later|skip tip|skip|cancel|back|keep defending)\b/i;
-const PRIMARY = /^(open the doors|approve|buy|train|upgrade|staff|post |collect( all)?|claim|hire|take|accept|sign|file it|continue|back to the dungeon|got it|next|done|ok|start|roll dice|boss! roll dice|fight|go in|go down|yes)/i;
+const PRIMARY = /^(sign off|open the doors|approve|buy|train|upgrade|staff|post |collect( all)?|claim|hire|take|accept|sign|file it|continue|back to the dungeon|got it|next|done|ok|start|roll dice|boss! roll dice|fight|go in|go down|yes)/i;
 const HINT = /free hire|something (free|to claim|waiting)|to claim|\bready\b|new!|\bfree\b|\bclaim\b(?!ed)|collect\b|\d+ to do|in the in-tray|waiting/i;
 
 export class FirstTimer {
@@ -100,7 +100,10 @@ export class FirstTimer {
     const r = c.raid;
     if (r.raidNo !== this.curRaid) { this.curRaid = r.raidNo; this.raidsSeen++; this.raidStart = await page.evaluate(() => Date.now()); await j.step(page, `Raid ${r.raidNo} in Dungeon ${r.dungeon} begins (${r.heroes?.length ?? '?'} heroes)`); if (this.auto) await this.autopilotOn(); }
     if (!this.shotStage.has(r.stage)) { this.shotStage.add(r.stage); await j.step(page, `First “${r.stage}” stage: ${o.status.slice(0, 2).join(' / ') || o.buttons.filter(b => b.onTop && !b.disabled).slice(-4).map(b => b.name).join(' · ')}`); }
-    if (this.auto) {
+    // The walkthrough can hide the mode chip (no Auto yet): an Auto player plays by hand until it is offered.
+    const chipShown = await page.locator('[data-raid-mode-chip]').isVisible().catch(() => false);
+    if (this.auto && !chipShown && !this.noChipNoted) { this.noChipNoted = true; await j.step(page, 'No Autopilot control on this raid; playing it by hand', { flag: 'note' }); }
+    if (this.auto && chipShown) {
       // Something turned autopilot off (a lost streak pause, a hand-only raid): turn it back on, as an Auto player would.
       if (this.sameSig >= 2 || !(await page.locator('[data-raid-mode-chip][data-auto]').count())) await this.autopilotOn();
       await sleep(2000); return true;

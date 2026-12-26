@@ -6207,3 +6207,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - Then Town labels, unexplained numbers, Red Tape after the roll, idle monsters missed by the advice, monster titles colliding with rank names, long hand raids at 1×, and an unconfirmed missing away sheet.
 - Each finding names its owning stream. The top 10 were handed to the lead.
 - **Evidence:** run (a) 9 raids (5 won), D1 cleared at minute 16.7. Run (b) 14 raids (5 won), D1 cleared at minute 14.5 with 3 monsters. Seven golden saves; no page errors or sideways scroll in any run. tsc/vitest were not run: no product, engine or suite file changed. [Work log](worklogs/claude/20261226-claude-v1-q1-001.md).
+
+<!-- change: 20261226-claude-v1-q1-002 -->
+### 20261226-claude-v1-q1-002 — Q1 report 01: Tommy's preview against the baseline, plus the hub walk
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
+- `docs/qa/v1/01_preview.md`:
+  - **Builds.** Run on https://nullableninja.github.io/dungeon-architect/preview/ with the same seed and saves as 00. The preview was redeployed at least five times during the run, so each run names its build: A 784daa7, B e4eeffb, C 72c48bf/6ec3c3f/cc1f32d, D live.
+  - **Diff against 00.** Fixed: Q1-010 (HQ shows 4 departments) and Q1-011 (Town A4). Better: Q1-003 (the raid HUD says "Mini-boss · EMPTY") and Q1-014 (Crew "Staffing plan"). Wider: Q1-002 (Relocate into D2 leaves the Mini-boss empty). Still open: the other 12, Q1-001 and Q1-005 among them, identical on the same seed.
+  - **New findings:**
+    - Q1-018: an intermittent shell shift to the left on statements during the tour;
+    - Q1-019: the walkthrough does not break the early loss loop, and D1 got harder (15 raids, 4 won, not cleared in 20 minutes);
+    - Q1-020: the "New · N" button covers Next raid, and the tour chip covers the Souls pill;
+    - Q1-021: live events in the tutorial raid;
+    - Q1-022 to Q1-024: Store, Events and Endless rough edges;
+    - Q1-025: econ v2 away income is 0.7–2% of play, and the 20h save is off the curve.
+- Harness: `hub.mjs` (the "New · N" entries) and the remote build stamp; the Auto bot plays by hand while the tour hides Autopilot; a per-turn watchdog. Run D (Auto with the walkthrough) stopped on a harness hang and is to be rerun.
+- Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-002.md).

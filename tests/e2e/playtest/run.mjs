@@ -3,6 +3,7 @@
 //   node tests/e2e/playtest/run.mjs new            # (a) a brand-new player by hand, ~20 game minutes
 //   node tests/e2e/playtest/run.mjs auto           # (b) the same on Auto
 //   node tests/e2e/playtest/run.mjs golden 3h 20h  # (c) golden saves: what next, can you find it, does it pay off
+//   node tests/e2e/playtest/run.mjs hub [saves…]   # the preview's “New · N” hub entries (default: a new company and 3h)
 //   node tests/e2e/playtest/run.mjs all
 // Env: PLAYTEST_SKIP_BUILD=1 (reuse dist/), PLAYTEST_URL (an already-running server), PLAYTEST_MINUTES (default 20),
 //      PLAYTEST_SEED (default q1-baseline), PLAYTEST_OUT (default tests/e2e/out/playtest/<stamp>).
@@ -12,6 +13,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { Journal, REPO, buildInfo, company, observe, phone, pocket, serve, stateLine } from './lib.mjs';
 import { FirstTimer } from './player.mjs';
 import { goldenWalk } from './golden.mjs';
+import { hubWalk } from './hub.mjs';
 
 const MINUTES = Number(process.env.PLAYTEST_MINUTES ?? 20);
 const SEED = process.env.PLAYTEST_SEED ?? 'q1-baseline';
@@ -20,7 +22,8 @@ const OUT = resolve(REPO, process.env.PLAYTEST_OUT ?? `tests/e2e/out/playtest/${
 const [mode = 'all', ...rest] = process.argv.slice(2);
 const GOLDEN = rest.length ? rest : ['fresh', '0.5h', '1h', '3h', '8h', '20h', 'state-buyout'];
 
-const build = buildInfo();
+// A remote build (PLAYTEST_URL, e.g. Tommy's preview) is not this checkout: record the URL, and hub.mjs reads its stamp.
+const build = process.env.PLAYTEST_URL ? { url: process.env.PLAYTEST_URL, checkout: buildInfo() } : buildInfo();
 const server = await serve();
 const summary = { build, seed: SEED, minutes: MINUTES, scenarios: {} };
 
@@ -40,7 +43,8 @@ async function play(name, { auto }) {
     // Heartbeat: a shot every 2 player minutes, so a quiet stretch (Auto chaining raids, a long fight) is still on record.
     if (Date.now() - (play.beat ?? t0) > 120_000) { play.beat = Date.now(); await j.step(p.page, `Heartbeat at ${mins.toFixed(1)} player min: ${(await observe(p.page)).room}`); }
     let ok;
-    try { ok = await bot.turn(); } catch (e) {
+    // Watchdog: a turn that takes over 90 s (a tap waiting on a covered control) is journaled and skipped.
+    try { ok = await Promise.race([bot.turn(), new Promise(r => setTimeout(() => r('timeout'), 90_000))]); if (ok === 'timeout') { await j.step(p.page, 'A turn hung for 90 s (a covered or vanished control); moving on', { flag: 'note' }); ok = true; } } catch (e) {
       // A crashed tab or a closed context ends the scenario but not the run.
       console.log(`scenario ${name} stopped: ${String(e.message).split('\n')[0]}`);
       j.write({ turns, aborted: String(e.message).split('\n')[0] }); summary.scenarios[name] = { turns, aborted: true }; await p.close().catch(() => {}); return;
@@ -58,6 +62,7 @@ async function play(name, { auto }) {
 try {
   if (mode === 'new' || mode === 'all') await play('new-hand', { auto: false });
   if (mode === 'auto' || mode === 'all') await play('new-auto', { auto: true });
+  if (mode === 'hub' || mode === 'all') for (const save of (mode === 'hub' && rest.length ? rest : [null, '3h'])) summary.scenarios[`hub-${save ?? 'new'}`] = await hubWalk({ url: server.url, save, out: resolve(OUT, `hub-${save ?? 'new'}`), build, seed: SEED });
   if (mode === 'golden' || mode === 'all') for (const save of GOLDEN) summary.scenarios[`golden-${save}`] = await goldenWalk({ url: server.url, save, out: resolve(OUT, `golden-${save}`), build, seed: SEED });
 } finally {
   mkdirSync(OUT, { recursive: true });
