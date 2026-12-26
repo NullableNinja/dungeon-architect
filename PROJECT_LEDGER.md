@@ -7917,3 +7917,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-023 — I2 wiring: point E3 bank.ts at E9 redTape tray API
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `engine/liveEvents/bank.ts` becomes the one-line re-export of E9's tray API from `../redTape` (as E3 and E9 asked, both trial-merged it: tsc 0, 51 tests). Red Tape rules now live only in redTape.ts. red-tape-tray, live-events and currency tests: 130 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-023.md).
+
+<!-- change: 20261226-claude-v1-i2-024 -->
+### 20261226-claude-v1-i2-024 — I2 wiring: register econRepair in saveGuard
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `saveGuard.ts` sanitizeCompany returns `econRepair(c)` (E1b: `econ` is 2 or absent; any other value is dropped). econv2 and save tests 87 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-024.md).
