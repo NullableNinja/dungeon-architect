@@ -9599,3 +9599,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (a9bc327, lead-file commit), S7 (d3ec578), S2 (c229abf2), S4 (0c5a7ba5) and S6 (8dfe0bd). V04App imports and one test conflict resolved by keeping both sides.
 - Gates: tsc 0; vitest 3,419 passed, 0 failed, 189 skipped; phone e2e 82 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-020.md).
+<!-- change: 20261226-claude-e3-034 -->
+### 20261226-claude-e3-034 — E3: retire the floating Events launcher (S7's place is the way in); preview layout measured on d9bb42ef
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Base: claude/v1-e3 fast-forwarded to claude/v1-build @ d9bb42ef, which already contains every E3 commit through 017068c4 and S7's Events place. No merge commit was needed.
+- Lead's ruling: with S7's Events place in the Town, there is no floating launcher. `.le-launcher`, its `TOWN_HAS_EVENTS` check and its CSS are deleted. `HostImpl` now renders only the hub. LiveEventsHost still accepts V04App's `launcher` prop and ignores it, so there is no lead-file change. A test checks that no launcher renders.
+- Board share, measured on d9bb42ef's preview build (`VITE_PREVIEW=1 vite build` + `vite preview`), raid-roll save with an event running and the Fire Drill live:
+- Raid-room e2e on d9bb42ef's preview build: 12/12 passed (phone and small).
+- Launcher on d9bb42ef's preview build, with the 8h and 20h saves at 360×640 and 390×844 and an event slice present: `.le-launcher` count 0 in all three runs (TOWN_HAS_EVENTS was true there).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 264 files passed, 34 skipped; 3544 passed, 0 failed, 189 skipped.
+- [Work log](worklogs/claude/20261226-claude-e3-034.md).
