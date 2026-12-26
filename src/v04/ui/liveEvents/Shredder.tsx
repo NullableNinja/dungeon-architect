@@ -13,8 +13,8 @@ import { play } from '../sound';
 import { TicketIcon } from './icons';
 import { FootBar, KitButton } from '../kit';
 import { eventArt, shredderBinArt } from './art';
+import { eventCue, useEventRoute } from './sound';
 const memoArt = eventArt('shredder-memo');
-import { cue, useMusicRoute } from '../music';
 
 export const BINS: readonly PrizeTier[] = ['jackpot', 'large', 'medium', 'small', 'small', 'small', 'medium', 'large', 'jackpot'];
 const ROWS = 8;
@@ -37,9 +37,9 @@ export function Shredder({ company, act }: { company: CompanyState; act: Act }) 
   const [drops, setDrops] = useState<Drop[]>([]);
   const [result, setResult] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
+  useEventRoute('events.minigame'); // E7: the mini-game's music
   useEffect(() => () => timers.current.forEach(t => window.clearTimeout(t)), []);
   const R = frontierWinGold(company);
-  useMusicRoute('events.minigame'); // E7: the mini-game's music
   const run = (n: number) => {
     const count = Math.min(n, ev.tickets);
     if (!count) return;
@@ -55,9 +55,9 @@ export function Shredder({ company, act }: { company: CompanyState; act: Act }) 
     setDrops(made); setResult(null);
     const best = made.some(d => d.tier === 'jackpot') ? 'jackpot' : null;
     const summary = Object.entries(tally).map(([t, k]) => `${k} × ${TIER_TEXT[t as PrizeTier]}`).join(', ') + ` · +${abbreviate(made.reduce((a, d) => a + d.gold, 0))} gold`;
-    if (reduced()) { setResult(summary); if (best) cue('jackpot'); return; }
+    if (reduced()) { setResult(summary); if (best) eventCue('jackpot', { fallback: 'jackpot' }); return; }
     for (let row = 1; row <= ROWS; row += 1) timers.current.push(window.setTimeout(() => setDrops(ds => ds.map(d => ({ ...d, row }))), row * 140));
-    timers.current.push(window.setTimeout(() => { setResult(summary); if (best) cue('jackpot'); else play('star_pop'); }, ROWS * 140 + 200));
+    timers.current.push(window.setTimeout(() => { setResult(summary); if (best) eventCue('jackpot', { fallback: 'jackpot' }); else play('star_pop'); }, ROWS * 140 + 200));
   };
   return <section className="le-shredder" aria-label="The Shredder">
     <div className="le-pegs" aria-hidden="true">
