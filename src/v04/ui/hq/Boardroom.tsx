@@ -20,7 +20,7 @@ import type { Act } from '../act';
 import { ClassGlyph } from '../art05';
 import { frontierOf } from '../defend';
 import { DirectorCard, DirectorPortrait, VacantCard } from '../Directors';
-import { StrategyBoard } from '../StrategyBoard';
+import { StrategySection } from './StrategySection';
 import { Drawer } from '../paper';
 import { Chip, ChipRow, KitButton, LockChip, Num, PaperTabs } from '../kit';
 import { lockText } from './locks';
@@ -60,7 +60,7 @@ export function Boardroom({ company: c, act, section, onSection }: { company: Co
     ]} />
     {section === 'directors'
       ? dirsOpen ? <DirectorsSection company={c} act={act} /> : <div className="br-shut"><p className="br-sub">Beaten Dungeon Lords join as Directors. Seat one in a dungeon to boost its raids.</p><LockChip what={lockText('directors')} /></div>
-      : <><p className="br-sub">Spend souls on permanent company upgrades</p><StrategyBoard company={c} act={act} /></>}
+      : <StrategySection company={c} act={act} />}
   </section>;
 }
 

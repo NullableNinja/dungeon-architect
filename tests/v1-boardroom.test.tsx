@@ -76,3 +76,43 @@ describe('the Boardroom', () => {
     await r.done();
   });
 });
+
+describe('the Strategy Board section (Lane 4: board + Fine-Tuning)', () => {
+  it('the price rule as a ladder, four branch tabs, each node written out, and Approve the next node', async () => {
+    const { talentCost, talentsOwned, BRANCHES } = await import('../src/v04/engine/talents');
+    const { recommendNode } = await import('../src/v04/ui/StrategyBoard');
+    const c = load('20h');
+    const r = await render(c, 'strategy_board');
+    const n = talentsOwned(c);
+    expect(r.host.querySelector('[data-price-ladder]')!.textContent).toContain([0, 1, 2, 3].map(k => talentCost(n + k).toLocaleString('en-US')).join('→'));
+    expect(r.host.querySelectorAll('.br-branch')).toHaveLength(4);
+    const pick = recommendNode(c)!;
+    expect(r.host.querySelector('.br-branch[aria-selected="true"]')!.getAttribute('data-branch')).toBe(pick.branch);
+    const owned = c.talents![pick.branch];
+    expect(r.host.querySelectorAll('.br-node[data-state="owned"]')).toHaveLength(owned);
+    expect(r.host.querySelector('.br-node[data-state="next"]')!.textContent).toContain(`After: ${BRANCHES.find(b => b.id === pick.branch)!.nodes[owned]!.text}`);
+    const approve = r.host.querySelector<HTMLButtonElement>('[data-approve]')!;
+    expect(approve.getAttribute('data-approve')).toBe(`${pick.branch}:${owned + 1}`);
+    await rAct(async () => approve.click());
+    if (c.souls >= talentCost(n)) expect(r.calls[0]!(c).talents![pick.branch]).toBe(owned + 1);
+    else expect(r.calls).toHaveLength(0);
+    await r.done();
+  });
+  it('short of souls: Approve is disabled with the reason and says where souls come from', async () => {
+    const c = { ...load('20h'), souls: 0 };
+    const r = await render(c, 'strategy_board');
+    expect(r.host.querySelector('[data-approve]')!.getAttribute('aria-disabled')).toBe('true');
+    expect(r.host.querySelector('[data-short]')!.textContent).toMatch(/^Need \d[\d,]* more souls? · raids and supervisors pay souls$/);
+    await r.done();
+  });
+  it('Fine-Tuning: every stat with what it adds and its own price, and one primary for the cheapest level', async () => {
+    const { SUBS } = await import('../src/v04/engine/types');
+    const c = load('20h');
+    const r = await render(c, 'strategy_board');
+    await rAct(async () => [...r.host.querySelectorAll<HTMLButtonElement>('.br-strategy [role="tab"]')].find(t => t.textContent === 'Fine-Tuning')!.click());
+    expect(r.host.querySelectorAll('.br-tune')).toHaveLength(SUBS.length);
+    expect(r.host.querySelector('[data-compare]')!.textContent).toMatch(/A Fine-Tuning level costs from/);
+    expect(r.host.querySelector('[data-tune-cheapest]')).not.toBeNull();
+    await r.done();
+  });
+});
