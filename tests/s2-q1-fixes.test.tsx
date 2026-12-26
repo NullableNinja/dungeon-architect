@@ -11,6 +11,7 @@ import { newDungeon } from '../src/v04/engine/dungeon';
 import { DungeonsScreen, prefetchStatement } from '../src/v04/ui/DungeonsScreen';
 beforeAll(async () => { await prefetchStatement(); }); // the Quarterly Statement is a lazy chunk (bundle budget); loaded once, it renders synchronously
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
+import { nextSteps } from '../src/v04/engine/nextStep';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { resetTapShield } from '../src/v04/ui/shell/tapShield';
 import type { Act } from '../src/v04/ui/act';
@@ -35,6 +36,17 @@ describe('Q1-001: after a loss the fix is the primary, Next raid the secondary',
     expect(latest).not.toBe(lost);
     expect(host.querySelector('.pa-dock .pa-fix-primary')).toBeNull();
     expect(host.querySelector('.pa-dock .pa-next')!.className).toContain('v4-primary');
+  });
+});
+
+describe('H1-010: the dock takes the engine’s first next step after a loss', () => {
+  it('the Do-it button names the advice row that nextSteps leads with', () => {
+    const lost = finishRaid(startRaid(newCompany('q1-001'), 1), false);
+    const first = nextSteps(lost, Date.now(), '2026-12-26', 1)[0]!;
+    reactAct(() => root.render(<DungeonsScreen company={lost} act={(() => {}) as unknown as Act} speed={1} onSpeed={() => {}} autopilot="off" />));
+    const fix = host.querySelector<HTMLButtonElement>('.pa-dock .pa-fix-primary');
+    if (first.id.startsWith('advice:')) expect(fix!.textContent).toContain(`Do it: ${first.text}`);
+    else expect(fix === null || /^Do it: /.test(fix.textContent ?? '')).toBe(true);
   });
 });
 
