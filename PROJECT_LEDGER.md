@@ -6067,3 +6067,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS` + replay 62/62.
   - Bake check 0, processor test 0, every validator, Town/art tests 109/109, build OK.
 - Full gates in `release.sh 0.31.0`. [Work log](worklogs/claude/20261226-claude-v0310-001.md).
+
+<!-- change: 20261226-claude-mockups-001 -->
+### 20261226-claude-mockups-001 — Tommy's ChatGPT mock-ups (Town street, Gear, Crew) become the Redesign v2 visual target
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- `docs/proposals/redesign-v2/reference/` holds the three mock-ups and a README describing the shared visual system. The street mock-up moved here from `lane1/reference/`.
+- The orchestrator and the lanes re-skin the prototypes to match. [Work log](worklogs/claude/20261226-claude-mockups-001.md).
