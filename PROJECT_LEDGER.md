@@ -9909,3 +9909,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-020 -->
 ### 20261226-claude-v1-s2-020 — S2/R2: the loss statement's dock takes H1's first next step (advice row); strengthNote under the Why
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2), on I1's and the lead's notes. Merged claude/v1-build. Presentation only. Gates: tsc 0; vitest 3,554 passed; phone e2e 83 passed, 1 upstream failure (bestiary; also fails on v1-build alone). [Work log](worklogs/claude/20261226-claude-v1-s2-020.md).
+
+<!-- change: 20261226-claude-v1-i1-024 -->
+### 20261226-claude-v1-i1-024 — I1: v1-build 8a64f0a0 (S5 Buyout and Divisions card, bestiary e2e fixed), S3 axe pass and Tavern fixes, S2 advice-first dock and strengthNote
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (8a64f0a0), S3 (c7944671) and S2 (7cba4bd9).
+- Gates on 64ef628a: tsc 0; vitest 3,641 passed, 0 failed, 225 skipped, 7 todo (the new skips and todos are v1-build's econ-v2 guard gating, not room tests); phone e2e 84 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-024.md).
