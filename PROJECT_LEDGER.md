@@ -8988,3 +8988,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-022 — S6: the Risky answer uses S2's bestFix; Q2's v2 test condition; preview Settings a11y fixed
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What should I do next?" takes its Risky fix from S2's `bestFix`. v1-explain checks v2's partner percentage on the two partner pages under economy v2. The two Settings a11y tests seed a save past the walkthrough, which covered them in the preview build. The other preview a11y failures belong to E3 and S2 and were reported. Evidence: vitest 3405 passed, 0 failed; phone e2e 81 passed; preview small Settings 2 passed. [Work log](worklogs/claude/20261226-claude-s6-022.md).
 
+
+<!-- change: 20261226-claude-v1-i1-019 -->
+### 20261226-claude-v1-i1-019 — E6's good_stop gate on the stop cue (ui/ux2/StopCue.tsx), lead-cleared integration commit
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`. `stopReason` returns null while `introAllows(c, 'good_stop')` is false (Dungeon 1 walkthrough, until b11); no change outside the walkthrough. New tests/i1-good-stop-gate.test.ts.
+- Gates: tsc 0; vitest 3,419 passed, 0 failed; phone e2e 82 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-019.md).
