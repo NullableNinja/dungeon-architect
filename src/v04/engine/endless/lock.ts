@@ -17,12 +17,12 @@ import type { CompanyState } from '../company';
 import { capacity, postOf, withoutMonsters, type DungeonState, type Post } from '../dungeon';
 import { BOSS_GATES } from '../types';
 import { featureOn } from '../features';
-import { ENDLESS, endlessDungeon, type EndlessState } from './state';
+import { ENDLESS, endlessDungeon, runOn, type EndlessState } from './state';
 import { heldUids } from './hold';
 
 const fail = (message: string): never => { throw new Error(message); };
-export const SHIFT_LOCK = 'The Endless Dungeon is locked during an Overtime shift. Clock out first.';
-export const shiftOn = (c: CompanyState) => !!c.endless?.run && !c.endless.run.done;
+export const SHIFT_LOCK = 'The Endless Dungeon is locked during Overtime. Clock out first.';
+export const shiftOn = (c: CompanyState) => runOn(c);
 
 /** The monsters posted at a desk here (break room excluded), in post order: the ones who fight. */
 export function endlessCrew(c: CompanyState): string[] {

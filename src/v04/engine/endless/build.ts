@@ -20,9 +20,8 @@ import type { PerkId } from '../stars';
 import { roomSlots } from '../data05';
 import { talentBonus } from '../talents';
 import { BOARDS, FIRST_BOARD, boardDef, boardEarned, generatorDungeonFor, layoutDef, layoutOpen, type BoardDef, type BoardId, type LayoutId } from './catalogue';
-import { ENDLESS, endlessDungeon, endlessOpen, endlessLockLine, everCleared, themeOfKit, tierOf, type EndlessState } from './state';
+import { bestFloorOf, bonusPermits, endlessDungeon, endlessOpen, endlessLockLine, everCleared, themeOfKit, tierOf, type EndlessState } from './state';
 import { keepHeld, SHIFT_LOCK, shiftOn } from './lock';
-import { bonusPermits } from './pay';
 
 const fail = (message: string): never => { throw new Error(message); };
 
@@ -38,7 +37,7 @@ export function standardBoard(seed: string, boardId: BoardId, layoutId: LayoutId
 }
 /** Boards earned now: kept ones plus any the campaign or the best floor has earned since. */
 export function earnedBoards(c: CompanyState): BoardId[] {
-  const by = { cleared: everCleared(c), bestFloor: c.endless?.best ?? 0 };
+  const by = { cleared: everCleared(c), bestFloor: bestFloorOf(c) };
   const kept = new Set(c.endless?.earned ?? []);
   return BOARDS.filter(b => kept.has(b.id) || boardEarned(b, by)).map(b => b.id);
 }
@@ -63,7 +62,7 @@ export function openEndless(c: CompanyState, now: number): CompanyState {
   const t = Number.isFinite(now) ? Math.max(0, now) : 0;
   const e: EndlessState = {
     v: 1, openedAt: t, board: FIRST_BOARD, layout: '24', dungeon: standardBoard(c.seed, FIRST_BOARD, '24', tierOf(c)),
-    notice: {}, tickets: { count: ENDLESS.tickets.start, at: t }, best: 0, earned: [],
+    notice: {}, earned: [],
   };
   return syncEarned({ ...c, endless: e });
 }
@@ -79,13 +78,33 @@ const permitPerks = (best: number): PerkId[] => Array<PerkId>(bonusPermits(best)
 function shimOf(c: CompanyState): { shim: CompanyState; n: number } {
   const d = endlessDungeon(c) ?? fail(endlessLockLine);
   const k = d!.n;
-  return { shim: { ...c, raid: null, dungeons: [{ ...ensureFranchise(d!), perks: permitPerks(c.endless!.best) }], divisions: undefined }, n: k };
+  return { shim: { ...c, raid: null, dungeons: [{ ...ensureFranchise(d!), perks: permitPerks(bestFloorOf(c)) }], divisions: undefined }, n: k };
 }
 /** Put the shim's result back: keep what the edit did to the company, restore the main game, store the floor plan. */
 function unshim(c: CompanyState, r: CompanyState): CompanyState {
   const { perks: _p, temps: _t, ...d } = r.dungeons[0]!;
   const e = c.endless!;
   return { ...r, raid: c.raid, dungeons: c.dungeons, divisions: c.divisions, endless: keepHeld(e, { ...e, dungeon: d }) };
+}
+/**
+ * The Remodel editor's view (the UI mounts the unchanged editor on it): the shim company and the dungeon number to
+ * edit. Pair it with `endlessUnshim` in the editor's act. Null before the Endless Dungeon opens.
+ */
+export function endlessShim(c: CompanyState): { company: CompanyState; n: number } | null {
+  if (!c.endless) return null;
+  const { shim, n } = shimOf(c);
+  return { company: shim, n };
+}
+/**
+ * Bring an edit made on the shim back to the live company. Refuses what the Endless Dungeon doesn't allow from the
+ * editor: a shape renovation (choose another board instead), any change during a shift.
+ */
+export function endlessUnshim(c: CompanyState, edited: CompanyState): CompanyState {
+  const lock = buildLocked(c); if (lock) fail(lock);
+  const d = edited.dungeons[0] ?? fail('That didn’t work. Nothing was changed.');
+  const was = c.endless!.dungeon;
+  if ((d!.shape ?? 'ring') !== (was.shape ?? 'ring') || d!.tiles.length !== was.tiles.length) fail('Change the shape with another board: open Boards.');
+  return unshim(c, edited);
 }
 /** What confirming a draft would do (the Remodel preview: cost, refunds, synergies, break room, problems). */
 export function endlessPreview(c: CompanyState, ops: readonly RemodelOp[]): RemodelPreview {

@@ -20,6 +20,7 @@ import { MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity, 
 import { bestRank } from './milestones'; // v0.8
 import { divisionPostOf } from './divisions'; // soak fix A: posts in parked divisions count
 import { bestiaryOnHire, bestiaryOnMerge } from './bestiary/hooks'; // E4 (docs/75 §4): no-ops without the bestiary slice
+import { endlessHolds } from './endless/hold'; // E2: monsters held by the Endless Dungeon are never merge donors
 
 /**
  * v0.7 Expanded Roster (design §13) and ranked monsters (Tommy): tier-rolled tavern candidates, rarity-priced hires,
@@ -177,7 +178,7 @@ export function promoteDonors(c: CompanyState, keepUid: string, opts: { includeP
   if (!keep) return [];
   const rarity = monsterRarity(keep);
   return c.monsters
-    .filter(m => m.uid !== keepUid && m.type === keep.type && monsterRarity(m) === rarity && !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout))
+    .filter(m => m.uid !== keepUid && m.type === keep.type && monsterRarity(m) === rarity && !lockedByRaid(c, m.uid) && !endlessHolds(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout))
     .sort((a, b) => investment(a) - investment(b));
 }
 export interface PromotePreview { keep: MonsterInstance; donors: MonsterInstance[]; from: MonsterRarity; to: MonsterRarity; level: number; fee: number; result: MonsterInstance }
@@ -192,6 +193,7 @@ export function promotePreview(c: CompanyState, keepUid: string, donorUids: read
   for (const d of donors) {
     if (d.type !== keep!.type || monsterRarity(d) !== from) fail('All three must be the same type and rarity.');
     if (lockedByRaid(c, d.uid)) fail(`${d.name ?? 'That employee'} is defending the dungeon under raid.`);
+    if (endlessHolds(c, d.uid)) fail(`${d.name ?? 'That employee'} works in the Endless Dungeon. Give notice there first.`); // E2
     if (onAuditCrew(c, d.uid)) fail(`${d.name ?? 'That employee'} is on the Item Audit crew. Finish the audit first.`);
     if (d.keepLoadout && !opts.includePinned) fail(`${d.name ?? 'That employee'} is pinned. Choose them explicitly to merge them.`);
   }

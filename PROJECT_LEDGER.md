@@ -6211,6 +6211,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - LONG_GUARDS not run: no engine or economy file changed.
 - **Samples:** 18 new WAVs in `docs/audio-samples/music/`. [Work log](worklogs/claude/20261226-claude-music-002.md).
 - **Open:** the streams still have to call the hooks; Calm audio (needs S6's Settings); boss signature files; Tommy's by-ear check.
+
+<!-- change: 20261226-claude-decisions-008 -->
+### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+
+<!-- change: 20261226-claude-lint-dirs-001 -->
+### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
+- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
+
 <!-- change: 20261226-claude-v1-e2-001 -->
 ### 20261226-claude-v1-e2-001 — E2: the feature switch and the Endless crew-lock hooks (lead-owned, small separate commit)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Branch `claude/v1-e2`. Lead-owned files changed per doc 78 §2, for the lead to accept.
@@ -6230,6 +6240,48 @@ Each commit must include at least one new change marker. Include date/time with 
 - New lead-owned `engine/features.ts` (doc 78 §3.3): `FEATURES.bestiary = false` and `featureOn(id)`. Nothing reads it yet.
 - Evidence: `npx tsc --noEmit` 0.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-001.md).
+
+<!-- change: 20261226-claude-v1-e2-003 -->
+### 20261226-claude-v1-e2-003 — E2: `ui/endless` joins the token-only stylesheet folders (lead-owned test, one line)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `tests/v1-system-lint.test.ts`: `SYSTEM_DIRS` += `src/v04/ui/endless`, so E2's sheet is linted as tokens-only instead of being refused as a new old-style sheet. For the lead to accept. [Work log](worklogs/claude/20261226-claude-v1-e2-003.md).
+
+<!-- change: 20261226-claude-v1-e2-004 -->
+### 20261226-claude-v1-e2-004 — E2 slice 2: the Endless builder screens, on the live diorama and the unchanged Remodel editor
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `src/v04/ui/endless/**`, `engine/endless/build.ts` (editor shim), `tests/endless-ui.test.tsx`. Behind `FEATURES.endless`; not mounted (lead/I2 mount `EndlessScreen`, R2 places `EndlessCard`).
+- The home on `BoardStage`, Crew with the lock rule and notice, the board and layout picker with a reset preview, and Floor plan as the `FranchiseEditor` on `endlessShim`.
+- Evidence: `tsc` 0; endless UI tests 6 passed; full vitest 197 files / 2,622 passed, 180 skipped; 390×844 harness shots, no page errors.
+- Asks: R5, an endless variant of the editor (title, no Renovate); S2, a mirror flip in BoardStage. [Work log](worklogs/claude/20261226-claude-v1-e2-004.md).
+
+<!-- change: 20261226-claude-e2b-002 -->
+### 20261226-claude-e2b-002 — lint: `ui/endless` sheets are linted token-only like system/ (one line, outside E2b's paths)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). A small separate commit (doc 78 §2) for the lead or its owner to accept or revert.
+- `tests/v1-system-lint.test.ts` adds `src/v04/ui/endless` to `SYSTEM_DIRS`, so new Endless sheets must use tokens only instead of tripping the "no new old-style sheet" ratchet. No baseline change. [Work log](worklogs/claude/20261226-claude-e2b-002.md).
+
+<!-- change: 20261226-claude-e2b-001 -->
+### 20261226-claude-e2b-001 — E2b: the Endless Dungeon's Overtime run, pay with brakes, results (engine + UI, behind `endless`)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b, doc 78 §1.5). Design: doc 71 §2 (`claude/endless-pvp`). Status: READY FOR REVIEW; switch `endless` stays off.
+- **Engine** (`src/v04/engine/endless/run*.ts`):
+  - each floor a party walks one lap of the board (dice, traps, staffed rooms, campfires, shrines, card shrines), then the three boss rooms; held = party down; +8% a floor; crew HP carries;
+  - every 10th floor the corporate raider (one lap, crates at 25/50/75/100%, can't be lost), every 25th the Nemesis with its own memory and counter (+1 permit once);
+  - ends on Clock out, a floor not held, or past floor 200; the bank (gold, souls, crew XP, crates) is always paid exactly once; fast-forward to best − 5; tickets 1 to start, +1 every 8 h, cap 3;
+  - pay: 10% of P(k) × (1 + 4%(f − 1)), with code brakes: per floor ≤ 60% of frontier gold per minute, per run ≤ 3 frontier raid-1 pays (a steady day under 10 frontier raids). P(n) is today's `raidPot(n, 1)` until E1b's progression.ts (one-line swap, `PAY_CURVE`);
+  - pure save repair and the Overtime migration; `runSource.ts` is the one seam to E2 (placeholder board: the deepest staffed HQ dungeon).
+- **UI** (`src/v04/ui/endless/run*`): the Overtime card, the run screen on the live BoardStage diorama (1/2/4×, Auto, Skip, Fast-forward, card pick), the results summary. Tokens only.
+- **Evidence:** `tsc` 0; `tests/endless-run*.test.ts(x)` 147 passed; full vitest 2722 passed, 180 skipped; `LONG_GUARDS=1` balance and replay 63 passed; 390×844 shots in the work log. Phone e2e not run (not mounted in the app yet).
+- **Open:** E2's interface (proposed, no reply yet); the lead registers `repairEndlessFarm` and `farmFromProjects` when Special Projects retires; E1b's curve; Director seat, event stickers and the Ready-prompt rule later. [Work log](worklogs/claude/20261226-claude-e2b-001.md).
+
+<!-- change: 20261226-claude-econ-v2-001 -->
+### 20261226-claude-econ-v2-001 — Economy v2 PROPOSAL: every dungeon pays more, money smokes the next one, the investors are visible (doc 70)
+- Date: 2026-12-26 UTC. Actor: Claude (economy designer, at the lead's request). Branch `claude/economy-v2`; base `7e901f9` (v0.30.0). Status: **PROPOSAL, awaiting Tommy.** No shipped value changed.
+- Measured (realistic driver, 8 seeds, 40 h): gold/min ×1.37 a dungeon from D8 to D28, and the cost to be ready ×1.37 too. So every dungeon D5–D28 takes ~75–100 min. The buyout opens at ~7 h, and the first sale that doubles the bonus is at D12 / 17 h. Tommy's reading confirmed.
+- Options:
+  - A: Raises, ×1.6 a dungeon.
+  - B: Branch ladder at ×1.9, levels ×1.10.
+  - **B2: Branch ladder at ×1.9, levels as built (×1.06); hero ×1.5 past D4; partners ⌊(D−3)^2.2⌋ at +3%.** Recommended: 8–12 h win 91.6% / 82.7%; wall at D27 (30–40 h 52.5%); first doubling sale 9.3 h at D8 (+102%); idle 1.04× continuous; branches 37.5% of gold.
+  - C: Full tycoon, ×2.2.
+- Proposed rule changes (⚑ in doc 70): new bands replace doc 41's 55–70% (smoke 75–92%, wall 45–70%, seller ≤ 80%, first doubling sale by 12 h); the doc 44 guards to re-rule are listed in §4.
+- Built (off): `engine/econV2.ts` switch (pot, tickets, Supply Crate, branch base split at D4), read by data05/treasury/branchRules. The simulator gets `marcus.ts` `onBook` and `sell: 'bonus2x'`, plus the `tools/sim/proposals/economy-v2/` harness. Test: `tests/econv2-flag.test.ts`.
+- Gates: tsc 0; vitest 2544 passed / 0 failed; build OK. [Doc 70](docs/70_ECONOMY_V2.md), [tables](docs/econ-v2/tables.md), [work log](worklogs/claude/20261226-claude-econ-v2-001.md).
 
 <!-- change: 20261226-claude-v1-e4-002 -->
 ### 20261226-claude-v1-e4-002 — Bestiary engine (burst 1): layers, pages, claim, backfill, repair, content gate
@@ -6308,10 +6360,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-006 — I2 wiring: call settleNotices on load and in the act pipeline
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `V04App` calls `settleNotices(c, now)` on load (`initial`) and in the act pipeline (the app has no separate tick; `act` is where `boardTick` runs). A no-op without `company.endless`. [Work log](worklogs/claude/20261226-claude-v1-i2-006.md).
+<!-- change: 20261226-claude-v1-i2-001 -->
+### 20261226-claude-v1-i2-001 — I2: `claude/v1-features` opened; E1b selector contract merged
+- Date: 2026-12-26 UTC. Actor: Claude (I2, feature integrator). Branch `claude/v1-features`, base `54f5d38`.
+- Merged `claude/v1-e1` @ `217f799` (E1b selectors behind `ECON_V2`, off). No conflicts; no source edits by I2.
+- Gates after merge: tsc 0; vitest 2589 passed / 180 skipped / 0 failed; LONG_GUARDS balance and replay 62 passed; phone e2e 78 passed (run with the container's Chromium 1243 via a local config; the pinned 1.66.1 headless shell is absent). [Work log](worklogs/claude/20261226-claude-v1-i2-001.md).
 
-<!-- change: 20261226-claude-decisions-008 -->
-### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
-- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+<!-- change: 20261226-claude-e2b-003 -->
+### 20261226-claude-e2b-003 — E2b on E2's contract: the run lives at `endless.run` and uses E2's board, crew, tickets, pay and payBank
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Merges `claude/v1-features` af24057 and `claude/v1-e2` b76dffc.
+- The Overtime run now stores itself as E2's `EndlessRun`, with E2b's fields beside it (checked on read). It plays on `endlessDungeon`/`endlessCrew`, banks with `bankFloor` (E2's shift cap) and pays once with `payBank` plus crew XP.
+- E2b's duplicate pay, tickets, slice and migration are removed; E2 owns them, with their tests. The Nemesis memory is at `endless.nemesis`, waiting on E2's repair to keep it.
+- Evidence: `tsc` 0; endless tests 59 passed; full vitest 2651 passed, 180 skipped; LONG_GUARDS 63 passed; shots refreshed on the real Endless board. Phone e2e not run: E2's home does not mount the run screen yet. [Work log](worklogs/claude/20261226-claude-e2b-003.md).
+<!-- change: 20261226-claude-v1-e2-005 -->
+### 20261226-claude-v1-e2-005 — E2 ↔ E2b: one Endless slice; Overtime walks the player's own Endless board
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). Merges `claude/v1-e2b` @ 9487013 into `claude/v1-e2`.
+- E2's duplicate tickets, pay and run contract are removed; E2b's `farm` lives in E2's `endless` slice and is repaired through `repairEndless`. `runSource.ts` (the seam) now reads `endlessDungeon`, `endlessCrew` and `tierOf`. The Endless home mounts E2b's Overtime card and run screen.
+- Evidence: `tsc` 0; endless tests 180 passed; full vitest 199 files / 2,756 passed, 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e2-005.md).
 
 <!-- change: 20261226-claude-lint-dirs-001 -->
 ### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
@@ -6377,3 +6442,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gold prices and income are today's D1 values × the dungeon's magnitude step (×100, ×100, ×1,000 to D13, ×10 after). Room and trap levels past 25 climb ×1.6 more a level, with no cap. Training is priced by rank (rank r ≈ D1 + 1.7(r − 1)), and gear by item level band.
 - Sim, 15 h, roaming, 4 seeds: v2 reaches D15–D17 against today's D9–D10. Frontier win at 8–12 h is 83–98%, and at 12–15 h about 100%: **no wall yet**, which is the next item with Q2. Gold stays finite.
 - Gates: tsc 0; vitest 2594 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-005.md).
+<!-- change: 20261226-claude-v1-e2-006 -->
+### 20261226-claude-v1-e2-006 — E2: held monsters are never idle or merge donors (small guards in other streams' files)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), at the lead's request.
+- `endlessHolds` guards in `goals.ts` (`nowGoal`), `ManageDrawer.tsx`, `AwayGoals.tsx`, and `roster.ts` (`promoteDonors` and `promoteMonster`). They are inert with the switch off. Test: `tests/endless-held.test.ts`, 3 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-006.md).
+
+<!-- change: 20261226-claude-v1-e2-007 -->
+### 20261226-claude-v1-e2-007 — E2: an Endless variant of the Remodel editor (title, no Renovate)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), routed by the lead. `FranchiseEditor` takes optional `endless={{ title }}`: the board's name, the "Remodel · Endless Dungeon" label and no Renovate panel. Unchanged without the prop. Evidence: endless UI 6 passed; Remodel and franchise tests 48 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-007.md).
+
+<!-- change: 20261226-claude-e2b-004 -->
+### 20261226-claude-e2b-004 — merge E2's a027e25: one Endless slice on E2b's farm design; e2b-003's refactor undone
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b).
+- E2 adopted e2b-001's design (`endless.farm`, E2b's pay, brakes and tickets) and deleted its duplicates, while e2b-003 had moved the run onto E2's old contract. This merge takes E2's a027e25 for every Endless source and test file, so e2b-003 is superseded.
+- E2's home now mounts the Overtime card and run screen, so the run is reachable in the preview build with `endless` on.
+- Evidence: `tsc` 0; full vitest 2773 passed, 180 skipped. Open: `farmFromProjects` called on load (E2 is asking I2). [Work log](worklogs/claude/20261226-claude-e2b-004.md).

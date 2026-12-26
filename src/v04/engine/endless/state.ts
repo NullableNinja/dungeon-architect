@@ -6,8 +6,8 @@
  * record) kept here, NOT in `company.dungeons`, so no main-game screen, income or raid ever sees it. Its `n` is the
  * tier it was last synced to (`endlessDungeon` re-syncs it on every read).
  *
- * The run itself (an Overtime shift on this board) is E2b's (`engine/endless/run*`); its stored shape is the
- * contract in `contract.ts`.
+ * Overtime on this board is E2b's (`engine/endless/run*`), stored in `farm`; it finds the board and crew through
+ * `runSource.ts`.
  */
 import type { CompanyState } from '../company';
 import type { DungeonState } from '../dungeon';
@@ -17,7 +17,7 @@ import { deepestCleared } from '../projects';
 import { featureOn } from '../features';
 import { themeFor } from '../data05';
 import type { BoardId, LayoutId } from './catalogue';
-import type { EndlessRun } from './contract';
+import type { EndlessFarm } from './runState';
 
 export const ENDLESS = {
   /** Opens at the Dungeon 3 clear (doc 71 decision 3). */
@@ -26,13 +26,10 @@ export const ENDLESS = {
   noticeMs: 8 * 3_600_000,
   /** No notice at all for the first day after the Endless Dungeon opens, so it can be set up freely. */
   freeSetupMs: 24 * 3_600_000,
-  /** Overtime tickets: hold 3, one refills every 8 h, a new Endless Dungeon starts with `start`. */
-  tickets: { cap: 3, refillMs: 8 * 3_600_000, start: 1 },
   /** Extra permits: +1 per `permitEvery` best floors, at most `permitMax` (doc 71 §2.5). */
   permitEvery: 25, permitMax: 4,
 } as const;
 
-export interface EndlessTickets { count: number; at: number }
 export interface EndlessState {
   v: 1;
   /** When the Endless Dungeon was opened (ms): the free set-up day runs from here. */
@@ -47,16 +44,10 @@ export interface EndlessState {
    * here: post them to a desk or give notice. Absent = none.
    */
   spare?: string[];
-  tickets: EndlessTickets;
-  /** The deepest Overtime floor held (all-time). Drives the milestone boards and permits. */
-  best: number;
   /** Boards earned and kept (a Buyout never takes a board away). */
   earned: BoardId[];
-  /** Runs started and what they paid (the balance runner's sources). */
-  runs?: number;
-  paid?: { gold: number; souls: number; crates: number };
-  /** E2b: the Overtime shift in progress (absent = none). */
-  run?: EndlessRun;
+  /** E2b's Overtime: tickets, the run in progress, the best floor, pay (`runState.ts`). Absent = never clocked in. */
+  farm?: EndlessFarm;
 }
 declare module '../company' {
   interface CompanyState {
@@ -83,3 +74,9 @@ export function endlessDungeon(c: CompanyState): DungeonState | null {
 }
 /** The kit's theme for the stored `DungeonState.theme` (division kits have none: the original office's). */
 export const themeOfKit = (kit: string) => ((kit === 'postal' || kit === 'kitchen') ? themeFor(1) : kit) as DungeonState['theme'];
+/** The deepest Overtime floor held (E2b's `farm.best`): earns the milestone boards and the permits. */
+export const bestFloorOf = (c: Pick<CompanyState, 'endless'>): number => c.endless?.farm?.best ?? 0;
+/** An Overtime run is on (the builder and the desks lock, doc 71 §3.4). */
+export const runOn = (c: Pick<CompanyState, 'endless'>): boolean => !!c.endless?.farm?.run && !c.endless.farm.run.done;
+/** Extra Remodel permits: +1 per 25 best floors, at most +4 (doc 71 §2.5; the Nemesis's first beat is that same +1). */
+export const bonusPermits = (best: number) => Math.min(ENDLESS.permitMax, Math.floor(Math.max(0, best) / ENDLESS.permitEvery));

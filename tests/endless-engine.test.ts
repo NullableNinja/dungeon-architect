@@ -11,10 +11,12 @@ import { permitAllowance, permitsLeft, validateLayout } from '../src/v04/engine/
 import { setFeature } from '../src/v04/engine/features';
 const resetFeatures = () => setFeature('endless', null);
 import { deepestCleared } from '../src/v04/engine/projects';
+import { emptyBank, newFarm, type EndlessFarm } from '../src/v04/engine/endless/runState';
+const withFarm = (c: CompanyState, farm: Partial<EndlessFarm>): CompanyState => ({ ...c, endless: { ...c.endless!, farm: { ...newFarm(0), ...farm } } });
 import {
   BOARDS, ENDLESS, LAYOUTS, catalogueLayout, boardsEarned, chooseBoard, choosePreview, earnedBoards, endlessCrew, endlessDungeon, endlessHolds, endlessOpen,
   endlessPostOf, endlessPreview, endlessRemodel, endlessUpgrade, endlessUpgradeCost, giveNotice, maxSizeFor, mirrorLayout, openEndless, postBlock, postToEndless,
-  repairEndless, settleNotices, spendTicket, standardBoard, ticketsNow, tierOf, withdrawNotice, buildLocked, emptyBank, endlessCode,
+  repairEndless, settleNotices, standardBoard, tierOf, withdrawNotice, buildLocked, endlessCode,
 } from '../src/v04/engine/endless';
 
 const HOUR = 3_600_000;
@@ -91,7 +93,8 @@ describe('the gate and the slice', () => {
   });
   it('opening: the original ring at 24 tiles, no crew, one ticket, the tier is the deepest clear', () => {
     const c = opened();
-    expect(c.endless).toMatchObject({ board: 'basement:ring', layout: '24', best: 0, notice: {}, tickets: { count: 1 } });
+    expect(c.endless).toMatchObject({ board: 'basement:ring', layout: '24', notice: {} });
+    expect(c.endless!.farm).toBeUndefined(); // Overtime's farm starts at the first Clock in (E2b)
     expect(endlessDungeon(c)!.n).toBe(tierOf(c));
     expect(endlessCrew(c)).toEqual([]);
     expect(earnedBoards(c)).toEqual(c.endless!.earned);
@@ -110,9 +113,9 @@ describe('the builder: the Remodel engine on the Endless floor plan', () => {
     const c = opened();
     const p = endlessPreview(c, []);
     expect(p.allowance).toBe(permitAllowance(tierOf(c)));
-    const best = { ...c, endless: { ...c.endless!, best: 60 } };
+    const best = withFarm(c, { best: 60 });
     expect(endlessPreview(best, []).allowance).toBe(permitAllowance(tierOf(c)) + 2);
-    const most = { ...c, endless: { ...c.endless!, best: 200 } };
+    const most = withFarm(c, { best: 200 });
     expect(endlessPreview(most, []).allowance).toBe(permitAllowance(tierOf(c)) + 4);
   });
   it('buys a trap on a corridor with permits, then gold; the main dungeons and the raid never change', () => {
@@ -228,10 +231,10 @@ describe('the crew lock: monsters posted here work only here', () => {
     let c = opened();
     const uid = bench(c)[0]!;
     c = postToEndless(c, uid, { kind: 'boss', gate: 'final' });
-    const shift = { ...c, endless: { ...c.endless!, run: { run: 1, seed: 's', tier: 5, floor: 1, crew: [uid], crewHp: {}, bank: emptyBank() } } };
-    expect(buildLocked(shift)).toMatch(/Overtime shift/);
-    expect(postBlock(shift, bench(shift)[0]!, { kind: 'boss', gate: 'mini' })).toMatch(/Overtime shift/);
-    expect(() => endlessRemodel(shift, [])).toThrow(/Overtime shift/);
+    const shift = withFarm(c, { run: { run: 1, seed: 's', tier: 5, d: c.endless!.dungeon, floor: 1, crew: [uid], crewHp: {}, cards: [], dealt: [], bank: emptyBank(), log: [] } });
+    expect(buildLocked(shift)).toMatch(/during Overtime/);
+    expect(postBlock(shift, bench(shift)[0]!, { kind: 'boss', gate: 'mini' })).toMatch(/during Overtime/);
+    expect(() => endlessRemodel(shift, [])).toThrow(/during Overtime/);
     const noticed = giveNotice(shift, uid, T0 + HOUR); // in the free day, but a shift is on: a real notice
     expect(noticed.endless!.notice[uid]).toBeGreaterThan(0);
     expect(settleNotices({ ...noticed }, T0 + 100 * HOUR)).toEqual(noticed);
@@ -245,28 +248,15 @@ describe('the crew lock: monsters posted here work only here', () => {
   });
 });
 
-describe('tickets: 3 at most, one every 8 h', () => {
-  it('start with one, refill every 8 h to 3, never more; a clock wound back adds nothing', () => {
-    let c = opened();
-    expect(ticketsNow(c, T0).count).toBe(1);
-    c = spendTicket(c, T0);
-    expect(ticketsNow(c, T0).count).toBe(0);
-    expect(() => spendTicket(c, T0 + HOUR)).toThrow(/next one comes in 7 h/);
-    expect(ticketsNow(c, T0 + 8 * HOUR).count).toBe(1);
-    expect(ticketsNow(c, T0 + 100 * HOUR).count).toBe(3);
-    expect(ticketsNow(c, T0 - 50 * HOUR).count).toBe(0);
-  });
-});
-
 describe('save repair', () => {
   it('a sound slice round-trips; junk is fixed, never thrown', () => {
     let c = opened();
     const uid = bench(c)[0]!;
     c = postToEndless(c, uid, { kind: 'boss', gate: 'final' });
     expect(repairEndless(c).endless).toEqual(c.endless);
-    const junk = { ...c, endless: { ...c.endless!, board: 'nope', layout: 99, tickets: { count: 9, at: -5 }, best: 1e9, notice: { ghost: 5 } } } as unknown as CompanyState;
+    const junk = { ...c, endless: { ...c.endless!, board: 'nope', layout: 99, farm: { tickets: { n: 9, at: -5 }, best: 1e9 }, notice: { ghost: 5 } } } as unknown as CompanyState;
     const fixed = repairEndless(junk).endless!;
-    expect(fixed).toMatchObject({ board: 'basement:ring', layout: '24', tickets: { count: 3, at: 0 }, best: 200, notice: {} });
+    expect(fixed).toMatchObject({ board: 'basement:ring', layout: '24', notice: {}, farm: { tickets: { n: 3, at: 0 }, best: 200 } }); // E2b's farm repair, called from ours
     expect(endlessHolds({ ...c, endless: fixed }, uid)).toBe(true); // nobody skips a notice through a broken save
     expect(repairEndless({ ...c, endless: 'x' } as unknown as CompanyState).endless).toBeUndefined();
   });
