@@ -8168,3 +8168,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
 - **Finding:** the cap already scales. `reportOf` pays `min(VISIT.reCap, re) × raidPot(frontierN(c), 1, false)`, and `raidPot` follows economy v2's magnitudes (`potStep` → `magStep`). Under v2 the save's pot is 2.5e9, so 3,125,000,000 is exactly 1.25 RE: correctly capped. The test bounded gold by `VISIT.reCap × 1e9`, which holds only in today's gold.
 - **Fix:** `tests/v2-site-visit-events.test.ts` bounds gold by `VISIT.reCap × raidPot(frontierN(c), 1, false)`, the pot the report pays from, and adds `capped === (re > reCap)`. No engine change. Q2's `it.skipIf(V2_ACTIVE)` gate (on claude/v1-q2) can go. [Work log](worklogs/claude/20261226-claude-e5-014.md).
+
+<!-- change: 20261226-claude-e5-015 -->
+### 20261226-claude-e5-015 — Q2: `tests/store-gem-rules.test.ts` holds under economy v2 (test setups, no engine bug)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Four failures with v2 forced on, all test setups: (1) the 'can't afford' case used `price − 1`, which rounds back to `price` once v2's chest price passes 2^53 (~1.5e17 at D9), so the call succeeded; (2–4) `rich()` funded 1e15 gold against v2 chest prices up to 1.5e38 at D13. The switch-off identity test compares item defs only, so it holds once funded.
+- Fix: `rich()` funds 1e300 gold and souls; the short case pays half the price. No skip, no engine change; every assertion still checks the doc 73 §9 prices through `raidPot`, which follows v2. [Work log](worklogs/claude/20261226-claude-e5-015.md).
