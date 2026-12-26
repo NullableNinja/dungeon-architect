@@ -273,7 +273,7 @@ curves; G4 a daily player finishes the track but not before day 5, Auto reaches 
 
 Where the daily player's BP comes from: stickers and Jackpots 53%, Multiplier 11%, raid results 19%, Today's Job 16%, the week's clear
 1%. Across D1–D40 the shares hold: 6.8–9.9% daily, 10.6–13.0% with Sponsored memos, 3.3–4.9% continuous (results §3). On today's curve
-the casual week is worth 1,615 gold at D1 and 81.8K at D13; on the v2 stand-in 5,980 at D1 and 14.9M at D3. **In words:** an event week
+the casual week is worth 1,615 gold at D1 and 85.5K at D13; on the doc 70 v2 ladder 897 at D1, 8.52M at D3 and 7.1e36 at D13. **In words:** an event week
 adds about a twelfth to a daily player's gold, plus a crate ladder, about 9 Swag Bags, Red Tape and 10 gems (plus album pages); it adds
 about a twenty-fifth for a continuous player. The 15% band leaves room for doc 73's season pass gold if it pays any.
 
@@ -282,7 +282,7 @@ about a twenty-fifth for a continuous player. The 15% band leaves room for doc 7
 | Curve | Push the frontier (60% wins) vs farm the cleared dungeon (100% wins), gold per raid incl. events | BP per raid |
 |---|---|---|
 | Today's (×1.42 a dungeon) | **×1.06** at every depth | 173 vs 10 |
-| v2 band stand-in | **×21** at D2, ×58 at D3, ×190 from D5 | 173 vs 10 |
+| Economy v2 (doc 70 ladder) | **×58** at D2–D3, ×190 for D5–D13, ×7 by D40 (where a dungeon is ×10) | 173 vs 10 |
 
 On today's flat curve raid gold alone is about even between pushing at a 60% win rate and farming; events tip it to pushing because
 stickers exist only on the frontier board and raid results pay 5× BP there. On the v2 curve pushing dominates anyway. Event rewards can
@@ -293,8 +293,8 @@ Next card.
 
 Rolls on a loop board with the shipped d6, stickers, the Jackpot, Multiplier policies, the nudge, the tray and the streak, then a week
 per profile, the season album and the calendar. Not modelled: forks, boss gates, run boards, the Auditor's walk (budgeted inside the
-sticker BP) and real battles (fixed win rates: 65% casual, 55% continuous). The v2 curve is a labelled stand-in until doc 70 lands; the
-shares will not move, only the magnitudes.
+sticker BP) and real battles (fixed win rates: 65% casual, 55% continuous). The v2 curve is the economy designer's doc 70 ladder (P(n): D1 150,
+×100 to D3, ×1,000 for D4–D13, ×100 to D26, ×10 to D52, ×1.42 after); the shares do not depend on it, only the magnitudes.
 
 ```sh
 npx vitest run --config tools/sim/vitest.config.ts tools/sim/proposals/live-events/liveEvents.sim.ts
@@ -374,7 +374,7 @@ the current headline with a 15-step track.
 - **Clock changes:** grants are tied to `maxLocalDay`; if the clock goes backwards, events freeze (no new grants, none lost) until the
   date catches up.
 - **Honest randomness:** every mini-game draws its tier first; peg path, scratch layout, wheel stop and festival roll are presentation.
-- **Rewards at claim:** `R = frontierWinGold(company)` from the economy-v2 module (doc 70 to name it).
+- **Rewards at claim:** `R = frontierWinGold(company) = P(frontier) × (1 + 0.08 × (raid − 1)) × gold find` (doc 70; agreed with the economy designer).
 - **Endless Dungeon (doc 71 §2.3):** Overtime floors show stickers and pay BP at the frontier rates; never in Field Trips or PvP defence;
   no PvP or ladder reward depends on events.
 - **Analytics (doc 73):** `event_action` (event id, rolls, milestone reached) is the only event telemetry; offline play queues it.
@@ -425,7 +425,7 @@ Focused agent-days including tests, after the economy-v2 R function and the merg
 | D4 | Hand rolls equal to Auto, or +10% BP | Equal |
 | D5 | Remove the active-play streak; fold its +5% into base raid gold | Yes |
 | D6 | Season length 7 weeks (4 headlines, 2 encores, the All-Hands) and 30 pass tiers | Approve; doc 73 sizes the pass |
-| D7 | Band: event gold ≤ 15% of raid gold (simulated 7–10% daily, 11–13% with Sponsored memos) | Approve 15% |
+| D7 | Band: event gold ≤ 15% of raid gold, or 10% (the economy designer's preference). Simulated 7–10% daily, 11–13% with Sponsored memos | 15% if Sponsored memos ship; 10% holds only without them (or with memo tickets paying half) |
 | D8 | The names (six events, the All-Hands, four seasons, four mini-games) | Draft; copy through the narrative owner |
 | D9 | Calendar: weeks Monday–Sunday local; Fire Drill weekly with Rain Check; Casual Friday alternate weekends | Approve |
 | D10 | Where Events lives. My first draft replaced the Notice Board and the Daily Briefing; the approved merge map puts both in the Memo. Proposal: **Events** is its own Town building, plus an entry on the Memo and the Next card while an event runs (LANGUAGE §2 marks it [Tommy]) | Own place; the replacement idea is withdrawn unless you want it |
@@ -440,13 +440,13 @@ Static pages on the Redesign v2 kit (v2 skin from Tommy's mock-ups, LANGUAGE §6
 | Prototype | Path | Playable |
 |---|---|---|
 | Event hub (tabs This week · Track · Album, season tool row, Sunday finale, Fire Drill live) | `events/hub/index.html` | Claim job, finale |
-| Board: stickers, hot faces, Multiplier, tray, streak, Auto, Fire Drill | `events/board/index.html` | Roll, Multiplier, Auto |
+| Board on the live diorama: stickers, hot faces, Multiplier, tray, streak, Auto, Fire Drill | `events/board/index.html` | Roll, Multiplier, Auto |
 | Milestone track | `events/track/index.html` | Claim, claim all |
 | The Shredder (peg-drop) | `events/shredder/index.html` | Drop, drop ×5, Sponsored memo |
 | Expense Reports (scratch) | `events/scratch/index.html` | Scratch or Reveal all |
 | The Party Floor (festival screen) | `events/festival/index.html` | Roll, roll ×5, laps |
 | Swag Binder with the season album (+ open a Swag Bag) | `events/binder/index.html` | Swap sheet, bag ceremony |
 
-Limits: the board is a simplified loop (no forks, rooms or boss gates); the Budget Wheel, the Vending Machine and the season finale are
+Limits: the board is the live diorama (a capture of the raid-roll save, D2) and the prototype hops only its 20 outer-loop tiles (no forks or boss gates); the Budget Wheel, the Vending Machine and the season finale are
 specified, not built; the album uses light kit icons as placeholder stickers; numbers use today's
 curve.

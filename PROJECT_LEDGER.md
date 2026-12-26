@@ -5457,3 +5457,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Took the kit, reference/ and LANGUAGE §6b from `claude/redesign-v2` at 2d79bd7, unchanged.
 - Rebuilt the event hub, track and Swag Binder in the mock-up family: paper tabs, outlined tools, gold-framed step and sticker tiles, the detail panel, and a footer with one deep-red primary. The board screens take the skin as they are.
 - Evidence: kit `review.cjs` reports 0 fails, 0 banned words and 0 errors across all 7 events rooms and 24 states. The simulator is unchanged at 6/6. [Work log](worklogs/claude/20261226-claude-events-005.md).
+
+<!-- change: 20261226-claude-events-006 -->
+### 20261226-claude-events-006 — Event board on the live diorama; economy v2 ladder in the simulator
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on ffcd4ab. Design only.
+- events/board now shows the live Board Stage diorama, unchanged, per Tommy's rule in LANGUAGE §4. It is a capture of v0.30.0 on the raid-roll save, reproducible with `events/board/capture.cjs`. The event layer sits on top.
+- The simulator's v2 curve is now the economy designer's doc 70 ladder (`frontierWinGold`). Shares are unchanged; pushing the frontier beats farming by ×7 to ×190.
+- Evidence: the simulator passes 6/6. The kit's `review.cjs` reports 0 fails, 0 banned words and 0 errors across all events rooms. [Work log](worklogs/claude/20261226-claude-events-006.md).

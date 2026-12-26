@@ -8,19 +8,18 @@
 <link rel="stylesheet" href="../_shared/ev.css">
 <style>
   .bd-app { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--frame-dk); }
-  .bd-scene { position: relative; flex: 1; min-height: 0; background: url('../../kit/art/boards/basement.webp') center / cover; }
-  .bd-scene::before { content: ''; position: absolute; inset: 0; background: rgb(20 14 12 / .35); }
-  .bd-ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-  .bd-t { position: absolute; border-radius: 6px; background: center / cover; box-shadow: 0 2px 0 rgb(0 0 0 / .35); }
+  .bd-scene { position: relative; flex: 1; min-height: 0; background: var(--frame-dk); }
+  .bd-ring { position: absolute; left: 50%; top: 50%; width: 370px; height: 515px; transform: translate(-50%, -50%); background: url('diorama-d2.webp') center / 370px 515px no-repeat; }
+  .bd-t { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; }
   .bd-t.is-hit::after { content: ''; position: absolute; inset: -3px; border-radius: 8px; box-shadow: 0 0 0 3px var(--v9-ember-lt); }
-  .bd-st { position: absolute; right: -4px; top: -6px; width: 55%; aspect-ratio: 1; border-radius: 50%; background: var(--v9-page-hi) center / 78% no-repeat; box-shadow: 0 0 0 2px var(--role-reward), var(--lift-1); }
-  .bd-jp { position: absolute; inset: 8%; background: center / contain no-repeat; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .5)); }
-  .bd-x3 { position: absolute; left: 2px; bottom: 2px; padding: 1px 4px; border-radius: var(--r-chit); background: var(--role-action); color: var(--text-on-dark); font: 900 var(--t-caption)/1.2 var(--f-body); }
-  .bd-pawn { position: absolute; z-index: 5; width: 40px; height: 40px; transition: left 160ms var(--e-out), top 160ms var(--e-out); pointer-events: none; filter: drop-shadow(0 3px 2px rgb(0 0 0 / .5)); }
+  .bd-st { position: absolute; left: 50%; bottom: 40%; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: var(--v9-page-hi) center / 78% no-repeat; box-shadow: 0 0 0 2px var(--role-reward), var(--lift-2); }
+  .bd-jp { position: absolute; left: 50%; bottom: 30%; width: 38px; height: 38px; margin-left: -19px; background: center / contain no-repeat; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .6)); }
+  .bd-x3 { position: absolute; left: 50%; bottom: 95%; margin-left: -14px; padding: 1px 4px; border-radius: var(--r-chit); background: var(--role-action); color: var(--text-on-dark); font: 900 var(--t-caption)/1.2 var(--f-body); }
+  .bd-pawn { position: absolute; z-index: 5; width: 40px; height: 40px; margin: -36px 0 0 -20px; transition: left 160ms var(--e-out), top 160ms var(--e-out); pointer-events: none; filter: drop-shadow(0 3px 2px rgb(0 0 0 / .5)); }
   .bd-pawn img { width: 40px; height: 40px; }
   [data-motion='reduced'] .bd-pawn { transition: none; }
-  .bd-mid { position: absolute; display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; color: var(--text-on-dark); }
-  .bd-die { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; background: var(--v9-page-hi); color: var(--text); font: 400 40px/1 var(--f-brush); box-shadow: 0 4px 0 var(--edge-dk), var(--lift-2); }
+  .bd-mid { position: absolute; left: 8px; top: 8px; z-index: 6; display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; width: 220px; padding: 6px 10px 6px 6px; border-radius: var(--r-card); background: rgb(20 14 12 / .72); color: var(--text-on-dark); }
+  .bd-die { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: var(--v9-page-hi); color: var(--text); font: 400 40px/1 var(--f-brush); box-shadow: 0 4px 0 var(--edge-dk), var(--lift-2); }
   .bd-die.is-rolling { animation: bd-shake 90ms linear infinite; }
   [data-motion='reduced'] .bd-die.is-rolling { animation: none; opacity: .6; }
   @keyframes bd-shake { 0% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } 100% { transform: rotate(-8deg); } }
@@ -51,39 +50,32 @@
 <body>
 <script src="../_shared/ev.js"></script>
 <script>
-/* Board geometry: a square loop with side = N/4 + 1 tiles (24 → 7, 28 → 8, 40 → 11). Tile 0 = START, bottom-left; clockwise. */
-const KINDS = ['corridor', 'trap', 'minion_room', 'corridor', 'vault', 'build', 'trap', 'card_shrine', 'corridor', 'minion_room', 'memo', 'campfire', 'trap', 'shrine', 'corridor', 'minion_room'];
-const TILE = (k) => `../../kit/art/tiles/basement-${k === 'corridor' ? 'path' : k}.webp`;
-function geom(N) { const side = N / 4 + 1; const sz = Math.floor(352 / side); const pos = [];
-  for (let i = 0; i < N; i += 1) { const e = side - 1; let x, y;
-    if (i <= e) { x = 0; y = e - i; } else if (i <= 2 * e) { x = i - e; y = 0; } else if (i <= 3 * e) { x = e; y = i - 2 * e; } else { x = 4 * e - i; y = e; }
-    pos.push([x * sz, y * sz]); }
-  return { side, sz, pos, w: side * sz }; }
+/* The live Board Stage diorama (Tommy: the board is the live diorama, LANGUAGE §4), captured from v0.30.0 with
+   kit/tools/snap-style capture on the raid-roll save (Dungeon 2, "Whole board"), with the reach numbers, rings and the
+   party token hidden. SLABS are the centres of the 20 outer-loop tiles in that capture (css px in the 370×515 stage),
+   START first, in walking order; the 6 inner fork tiles are left out of this prototype's hops. */
+const SLABS = [[56, 390], [62, 336], [67, 286], [72, 241], [77, 200], [81, 161], [85, 126], [113, 108], [169, 108], [226, 108], [283, 108], [287, 142], [291, 178], [295, 218], [300, 261], [305, 308], [311, 360], [281, 390], [206, 390], [130, 390]];
 let S = null; // live state for this render
 window.ROOM = {
   lane: 'events', id: 'event-board', title: 'Raid board during an event', type: 'board',
   summary: 'The frontier raid board during Shred Week. Confidential bins (event stickers) sit on some tiles; the far corner is the Jackpot. Before each roll the six die faces show which ones land on a sticker, so the player decides whether to spend Red Tape on the Multiplier ×2 or ×5 (or on a ±1 nudge onto a sticker). Near misses file slips in the Pending Tray; landing on stickers in a row builds a Productivity streak. Auto plays the same rules with a fixed Smart threshold. Tap Roll (or switch Auto on) to play it.',
   why: 'Event stickers pay Brownie Points when the party lands on them. the Multiplier multiplies that roll\'s points for Red Tape. Stickers only appear on your newest dungeon.',
-  states: [['fresh', 'D1 · 24 tiles'], ['3h', 'D3 · 28 tiles'], ['20h', 'D13 · 40 tiles'], ['auto', 'Auto on'], ['drill', 'Fire Drill']],
-  data: { fresh: { ...EV.state.fresh, N: 24 }, '3h': { ...EV.state['3h'], N: 28 }, '20h': { ...EV.state['20h'], N: 40 }, auto: { ...EV.state['3h'], N: 28, auto: true }, drill: { ...EV.state['3h'], N: 28, drill: true } },
+  states: [['3h', 'Shred Week · D2 board'], ['auto', 'Auto on'], ['drill', 'Fire Drill']],
+  data: { '3h': { ...EV.state['3h'], d: 2 }, auto: { ...EV.state['3h'], d: 2, auto: true }, drill: { ...EV.state['3h'], d: 2, drill: true } },
   render(state, d, K) {
-    const rng = EV.rng(d.N * 7 + (d.drill ? 1 : 0));
-    const g = geom(d.N); const jp = d.N / 2; const corners = [0, d.N / 4, d.N / 2, (3 * d.N) / 4];
-    const stickers = new Set(); while (stickers.size < Math.round(d.N / 8)) { const t = 1 + Math.floor(rng() * (d.N - 1)); if (t !== jp && !corners.includes(t)) stickers.add(t); }
-    S = { d, g, jp, corners, stickers, pos: 3, turn: 9, mult: 1, coffee: d.coffee, tray: 0, streak: 0, bp: d.bp, rolling: false, rng: EV.rng(42 + d.N), auto: !!d.auto, drill: !!d.drill };
-    const tiles = Array.from({ length: d.N }, (_, i) => {
-      const kind = i === 0 ? 'start' : corners.includes(i) ? 'corner' : KINDS[(i * 5 + d.N) % KINDS.length];
-      const [x, y] = g.pos[i];
+    const N = SLABS.length; const rng = EV.rng(7 + (d.drill ? 1 : 0));
+    const jp = 10; const corners = [0, 6, 10, 16];
+    const stickers = new Set(); while (stickers.size < Math.round(26 / 8)) { const t = 1 + Math.floor(rng() * (N - 1)); if (t !== jp && !corners.includes(t)) stickers.add(t); }
+    S = { d: { ...d, N }, jp, corners, stickers, pos: 3, turn: 9, mult: 1, coffee: d.coffee, tray: 0, streak: 0, bp: d.bp, rolling: false, rng: EV.rng(42), auto: !!d.auto, drill: !!d.drill };
+    const tiles = SLABS.map(([x, y], i) => {
       const inner = i === jp || (S.drill && corners.includes(i) && i !== 0) ? `<span class="bd-jp" style="background-image:url('../../kit/art/ui/chest-star_closed.webp')"></span>${S.drill ? '<span class="bd-x3">×3</span>' : ''}` : stickers.has(i) ? `<span class="bd-st" style="background-image:url('../../kit/art/ui/emblem-shred.webp')"></span>` : '';
-      return `<span class="bd-t" data-i="${i}" style="left:${x}px;top:${y}px;width:${g.sz - 3}px;height:${g.sz - 3}px;background-image:url('${TILE(kind)}')">${inner}</span>`;
+      return `<span class="bd-t" data-i="${i}" style="left:${x}px;top:${y}px;width:44px;height:30px">${inner}</span>`;
     }).join('');
-    const mid = g.w - 2 * g.sz;
     return `<div class="bd-app"><div class="bd-top"><button type="button" class="ds-back ds-press" data-hit="44" data-act="back">${K.svg.back}Dungeons</button><h1>Raid 4 · D${d.d} · Turn <span id="bd-turn">9</span></h1><span class="ev-pill ev-pill--dark" data-cur="redtape">${K.icon(EV.icon.redtape, '')}<span id="bd-coffee">${d.coffee}</span></span></div>` +
       `<div class="k-status"><span><b>Shred Week</b> · <span id="bd-bp">${K.fmt(d.bp)}</span> BP · step <span id="bd-step">${EV.stepAt(d.bp)}</span> of 30</span><span>Boss alarm at turn 16 · stickers only on your newest dungeon</span></div>` +
       `<div class="bd-scene k-scene">${S.drill ? `<div class="bd-flash">${K.icon(EV.icon.drill, '')}<span>Fire Drill · every corner pays ×3 for 38 more minutes</span></div>` : ''}` +
-      `<div class="bd-ring" style="width:${g.w}px;height:${g.w}px;${S.drill ? 'margin-top:20px' : ''}">${tiles}<span class="bd-pawn" id="bd-pawn">${K.sprite('characters/knight_a_01.webp', 'The party')}</span>` +
-      `<div class="bd-mid" style="left:${g.sz}px;top:${g.sz}px;width:${mid}px;height:${mid}px"><div class="bd-die" id="bd-die" aria-live="polite">–</div><p class="ev-dark-why" id="bd-last">Roll to move the party</p>` +
-      `<div class="bd-tray" aria-label="Pending Tray">${[0, 1, 2, 3, 4].map(() => '<i></i>').join('')}</div><p class="ev-dark-why">Pending Tray · <span id="bd-streak">streak 0</span></p></div></div></div>` +
+      `<div class="bd-ring" aria-label="The live board diorama, Dungeon 2">${tiles}<span class="bd-pawn" id="bd-pawn">${K.sprite('characters/knight_a_01.webp', 'The party')}</span></div>` +
+      `<div class="bd-mid" style="${S.drill ? 'top:52px' : ''}"><div class="bd-die" id="bd-die" aria-live="polite">–</div><div><p class="ev-dark-why" id="bd-last">Roll to move the party</p><div class="bd-tray" aria-label="Pending Tray">${[0, 1, 2, 3, 4].map(() => '<i></i>').join('')}</div><p class="ev-dark-why">Tray · <span id="bd-streak">streak 0</span></p></div></div></div>` +
       `<div class="bd-faces" id="bd-faces" aria-label="What each face lands on"></div>` +
       `<div class="bd-dock"><button type="button" class="bd-chip ds-press" id="bd-mult" data-mult="1" data-open="bd-ot" aria-label="Multiplier: times 1. Change">Multiplier<b>×1</b></button>` +
       `<button type="button" class="ds-btn ds-btn--primary ds-press" id="bd-roll" data-act="roll"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Roll</span><span class="k-btn-sub" id="bd-rollsub">no Red Tape spent</span></button>` +
@@ -99,19 +91,19 @@ window.ROOM = {
     auto(el, K) { S.auto = !S.auto; el.setAttribute('aria-pressed', String(S.auto)); el.querySelector('b').textContent = S.auto ? 'Smart' : 'Off'; K.toast(S.auto ? 'Auto on · Smart Multiplier' : 'Auto off · you roll'); if (S.auto) autoLoop(K); },
     back(el, K) { K.toast('‹ Dungeons · the raid waits for you'); },
   },
-  before: { '3h': 'raid-board-3h.webp', '20h': 'raid-board-20h.webp', fresh: 'raid-board-fresh.webp' },
+  before: { '3h': 'raid-board-3h.webp', auto: 'raid-board-3h.webp', drill: 'raid-board-3h.webp' },
   notes: {
     confusing: ['Bullseye and So close are cosmetic today (ui/juice/hope.ts: "nothing here reads or changes the seeded die"), so a roll\'s only stakes are the raid. Tommy: "add the X factor somehow where every roll is meaningful".', 'Red Tape nudges exist but only matter to the raid; most rolls are watched, not decided.'],
-    changed: ['Event stickers (Confidential bins this week) on round(N/8) tiles of the frontier board, re-stuck every raid; landing pays 10 BP. The far corner is the Jackpot: 40 BP + 1 ticket stub.', 'Hot faces row: before each roll the six faces show what they land on (M11, C3). The decision every roll: spend Red Tape on the Multiplier, keep it for a nudge, or neither.', 'Multiplier ×2 = 1 Red Tape, ×5 = 4 (Red Tape keeps its ±1 nudge and pays for the Multiplier, LANGUAGE §2). Each Red Tape buys one extra ×1 of that roll\'s points, so the skill is WHEN, not how much (simulator: 12.6 BP per Red Tape on a hot roll, 2.1 blind).', 'Pending Tray: stopping 1 short of a sticker files a slip (So close now pays: +5 BP per slip on the next sticker). Productivity streak: second sticker in a row +50%, third +100%.', 'Auto chip (M5) plays the Smart Multiplier; the simulator shows the fixed rule reaches 100% of the best threshold, so Auto loses nothing; hand rolls get the hot-face read, the slow-mo on approach and the decision.', 'The raid itself is unchanged: forks still pick for defence first (bestFork); event value is only a tie-break.'],
+    changed: ['The board is the live Board Stage diorama, unchanged (Tommy, LANGUAGE §4): captured from v0.30.0 on the raid-roll save (D2, Whole board) with the reach numbers, rings and party token hidden; the event layer (stickers, Jackpot chest, pawn, die card, hot faces, Multiplier chip) sits on top. Same capture source as Lane 1.', 'Event stickers (Confidential bins this week) on round(N/8) tiles of the frontier board, re-stuck every raid; landing pays 10 BP. The far corner is the Jackpot: 40 BP + 1 ticket stub.', 'Hot faces row: before each roll the six faces show what they land on (M11, C3). The decision every roll: spend Red Tape on the Multiplier, keep it for a nudge, or neither.', 'Multiplier ×2 = 1 Red Tape, ×5 = 4 (Red Tape keeps its ±1 nudge and pays for the Multiplier, LANGUAGE §2). Each Red Tape buys one extra ×1 of that roll\'s points, so the skill is WHEN, not how much (simulator: 11–13 BP per Red Tape on a hot roll, 2.1 blind).', 'Pending Tray: stopping 1 short of a sticker files a slip (So close now pays: +5 BP per slip on the next sticker). Productivity streak: second sticker in a row +50%, third +100%.', 'Auto chip (M5) plays the Smart Multiplier; the simulator shows the fixed rule reaches 97% of the best threshold, so Auto loses nothing; hand rolls get the hot-face read, the slow-mo on approach and the decision.', 'The raid itself is unchanged: forks still pick for defence first (bestFork); event value is only a tie-break.'],
     taps: [['Roll', 1, 1], ['Roll with ×2', '—', 3], ['Turn Auto on', 2, 1]],
-    perf: { before: { dom: 747, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'Before: raid board at 20 h (AUDIT §3). The prototype ring is simplified (no forks, no rooms); board art is the kit basement tile set.' },
+    perf: { before: { dom: 747, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'Before: raid board at 20 h (AUDIT §3). The diorama is a 55 KB capture of the live board; the prototype hops only the 20 outer-loop tiles (forks left out).' },
     tommy: [{ rule: 'Rolls have no event value; Bullseye / So close pay nothing.', proposal: 'During events, stickers + Jackpot + the Multiplier and nudges (Red Tape) + Pending Tray + streak, on the frontier board only.', why: 'Every roll carries a small decision and a visible chance; the raid rules do not change.' },
       { rule: 'Hand and Auto rolls pay the same.', proposal: 'Keep them equal (simulator: Auto reaches the best threshold). Option: +10% BP on hand rolls.', why: 'Your call: equal is fairer to idle players; a bonus makes hand rolls feel better.' }],
     links: EV.links,
   },
   checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
 };
-function place(i) { const p = document.getElementById('bd-pawn'); if (!p) return; const [x, y] = S.g.pos[i]; p.style.left = x + (S.g.sz - 43) / 2 + 'px'; p.style.top = y + (S.g.sz - 46) / 2 + 'px'; }
+function place(i) { const p = document.getElementById('bd-pawn'); if (!p) return; const [x, y] = SLABS[i]; p.style.left = x + 'px'; p.style.top = y + 'px'; }
 function value(t) { if (t === S.jp) return 40 * (S.drill ? 3 : 1); if (S.drill && S.corners.includes(t) && t !== 0) return 120; return S.stickers.has(t) ? 10 : 0; }
 function paintFaces(K) {
   const el = document.getElementById('bd-faces'); if (!el) return; let hot = 0, ev = 0;
