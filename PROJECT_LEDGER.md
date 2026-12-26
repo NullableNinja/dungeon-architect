@@ -6790,3 +6790,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - New Town batch **S4**: `events`, 600×900, base, lit, `shred` ×3, emblem and door (doc 72 D10, asked for by E3 and S7). Added to the validator, the processor and compose_repaint, with its brief in the town-library README.
 - Evidence: Town validator PASS 101 (unchanged); the Python art tests OK (10 and 5).
 - Queue item 33 needs the corrected files, and S4 needs a queue row. [Work log](worklogs/claude/20261226-claude-v1-a1-012.md).
+
+<!-- change: 20261226-claude-hubfab-001 -->
+### 20261226-claude-hubfab-001 — Preview hub button: accessible name starts with its visible text; top-centre placement (from DEMO-1)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2 reported 9 VITE_PREVIEW e2e axe failures (label-content-name-mismatch on `.pv-fab`), already fixed on `claude/v1-demo`.
+- `ui/preview/PreviewHub.tsx`: the aria-label is now `New · N: new features in preview`. `ui/preview/preview.css` is taken from `claude/v1-demo` 32549d5d: a 22 px pill at top centre that overlaps no button, measured by DEMO-1 at 390×844.
+- DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
+- Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).
