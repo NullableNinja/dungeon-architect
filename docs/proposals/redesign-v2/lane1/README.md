@@ -1,0 +1,76 @@
+# Redesign v2 · Lane 1: the core loop
+
+**Rooms:** Town → Dungeons → Raid → Battle → Results → back. **Status:** prototypes ready for the orchestrator's review;
+design proposals for Tommy; no game code changed. Open any `index.html` straight from disk (no build).
+Evidence: [the before audit](_audit/AUDIT.md) (64 live v0.30.0 screenshots at 390×844, tap counts, render cost).
+
+| Room | Prototype | States | Type |
+|---|---|---|---|
+| Town (home) | [town/](town/index.html) | fresh · 3 h takings · 20 h takings · busy (5 to-dos) · all caught up | hub |
+| Dungeons tab | [dungeons/](dungeons/index.html) | fresh · fresh posted · 3 h busy (11 idle) · 20 h (40 tiles) | hub |
+| Raid | [raid/](raid/index.html) | first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
+| Battle | [battle/](battle/index.html) | first raid Mini-boss (lost) · room fight (lost) · D2 Mini-boss (lost) · 40 h Mini-boss (won, incidents) | board |
+| Results | [results/](results/index.html) | fresh repelled · repelled D2 · escaped 3 h · 20 h · Petty Cash · clear + stop cue | ceremony |
+
+**The flow connects:** Town's Defend or Next card → Dungeons → Defend → Raid (Roll; fork → battle → card shrine →
+build → memo → alarm → battle) → Results → Next raid / Back to Dungeons. Each link keeps the company (`#fresh`,
+`#3h`, `#20h`). Links to lane 2 (Tavern), lane 4 (HQ, Remodel) and lane 5 (Menu, Handbook) use the ROOMS.md ids.
+
+**Real numbers.** `_shared/saves.js` and `_shared/battles.js` were generated once from `tests/fixtures/saves`
+through the v0.30.0 engine (decodeSave, threatRead, getStronger, monsterPower, roomName, and the fights'
+`battle.events`), by a temporary vitest script that was not committed. The first raid's party and fight come from
+`startRaid(fresh, 1)` after one Final-boss guard is posted to the Mini-boss. Where the live game showed a number the
+saves do not hold (the first statement's +270 gold, the HUD after Collect), the prototype uses the live screenshot's
+number and says so in a comment.
+
+## Top confusion fixes
+1. **Start a raid in 2 taps, nothing below the fold.** The Incident Report becomes a folder card on the board; the
+   first Roll is the start (was 3 taps + a scroll to y = 1,213 px).
+2. **One clock and one goal on the raid.** “Down all 2 before the Final boss” + an alarm track with the three boss
+   rooms and “Mini-boss in 8 rolls” (was three clocks: “3/12”, “turn 4”, “in 1 turn”). Odds on LANGUAGE's one scale.
+3. **A lost boss fight is stated.** A battle result card (what happened, why in numbers) and then the raid caption
+   (“Mini-boss lost. Garran walked on with 380 HP (63%)”) — before any card shrine.
+4. **The statement answers what / why / next, and its fix is row 1 of Get stronger**, so the two cannot disagree; the
+   bar is hidden so Next raid and Defend no longer compete.
+5. **One Next card on each hub, one notice at a time.** Dungeons: empty boss room → idle monsters → the next party.
+   Town: takings envelope → next step, with “+N more”. Coach marks and toasts leave the boards.
+6. **Posting on the board.** Boss rooms are plates with faces, posts and power; drag a face or tap twice; no Save
+   step; Undo with the power delta; a move says what it leaves empty.
+7. **Choices say whose they are.** Every fork, card, permit and memo option is tagged Good for you / Good for them in
+   words and colour (was “✕ Helps them” on a card for your own crew).
+8. **Battles show HP numbers per unit**, a stake line (“Lose and Garran walks on to the Mid-boss”) and incidents only
+   when one is coming, with what it does.
+
+## Taps (before → after)
+| Task | v0.30.0 | Prototype |
+|---|---|---|
+| Start a raid (Town or statement) | 3 + scroll | 2 |
+| Post in an empty boss room (someone idle) | 2 | 1 drag or 2 taps |
+| Post in an empty boss room (nobody idle) | 4 | 2 |
+| Post every idle monster | 1–2 | 1 |
+| Read why you lost (full picture) | 2 (and the two disagree) | 0 |
+| Read why a mid-raid boss fight was lost | not shown | 0 |
+| Collect takings | 1 (blocking sheet, 3 verbs) | 1 (envelope) |
+| Change autopilot | 3 | 2 |
+
+## Performance (DOM nodes in the phone; longest task at 4× CPU)
+| Screen | v0.30.0 | Prototype |
+|---|---|---|
+| Dungeons board | 505–816 nodes · 252–365 ms | ~110–200 nodes · one canvas draw |
+| Raid board | 492–836 nodes · brief 113–163 ms | ~170 nodes |
+| Battle (raid screen + panel) | 545 | ~90 |
+| Town | 298–326 · 0 ms | ~90–150 |
+| Statement | 160–179 | ~130–170 |
+
+The game-side idea behind the board numbers: draw tiles, posts and badges on one hit-tested layer (a canvas, plus an
+off-screen tile list for screen readers) instead of a button and up to three badges per tile.
+
+## Proposals for Tommy (naming only; no rule change)
+- **Autopilot “Auto-path” → “Auto-pick”** (LANGUAGE bans “auto-path”), and show Auto-continue's existing stop rule:
+  “Stops after 2 escapes in a row, and at every dungeon clear.”
+- **Odds mapping** (LANGUAGE N8) from the engine's 4 test fights: 4 wins Easy · 2–3 Fair · 1 Risky · 0 Long odds.
+  Today's seals are Favoured / Even / Risky on different cut-offs; the orchestrator should confirm the mapping.
+- **“Interim Supervisor”** (banned word) is called a stand-in Supervisor in the first statement's notice; the final
+  word belongs to lane 2 (Temp Agency and supervisors).
+
+No gameplay rule changes. Everything else is presentation and flow.

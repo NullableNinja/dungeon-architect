@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · The battle (fight panel, incidents, speed) · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .bt-hud { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; color: var(--text-on-dark); }
+  .bt-hud b { display: block; font: 400 var(--t-h2)/1 var(--f-brush); }
+  .bt-hud small { font: 700 var(--t-caption)/1.1 var(--f-body); opacity: .85; }
+  .bt-stake { padding: 6px var(--s3); background: var(--frame); color: var(--text-on-dark); font: 700 var(--t-caption)/1.3 var(--f-body); }
+  .bt-stake b { font-weight: 900; }
+  .bt-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) center / cover no-repeat; }
+  .bt-side { position: absolute; top: 18%; bottom: 64px; display: flex; flex-direction: column; justify-content: center; gap: var(--s2); width: 46%; }
+  .bt-side.crew { left: var(--s2); align-items: flex-start; }
+  .bt-side.party { right: var(--s2); align-items: flex-end; }
+  .bt-unit { position: relative; display: grid; justify-items: center; width: 112px; transition: transform var(--m-fast) var(--e-out), filter var(--m-base); }
+  .bt-unit img { width: 96px; height: 96px; filter: var(--sticker); }
+  .bt-side.many { flex-direction: row; flex-wrap: wrap; align-content: center; }
+  .bt-side.party.many { justify-content: flex-end; }
+  .bt-side.many .bt-unit { width: 84px; }
+  .bt-side.many .bt-unit img { width: 68px; height: 68px; }
+  .bt-side.many .bt-hp { width: 76px; }
+  .bt-side.party .bt-unit img { transform: scaleX(-1); }
+  .bt-name { margin-top: -4px; padding: 1px 6px; border-radius: var(--r-chit); background: var(--surface-sheet); color: var(--text); font: 800 var(--t-caption)/1.3 var(--f-body); max-width: 112px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bt-hp { width: 100px; margin-top: 3px; }
+  .bt-hp i { display: block; height: 8px; border-radius: 4px; background: rgb(255 255 255 / .25); overflow: hidden; }
+  .bt-hp i b { display: block; height: 100%; transition: width var(--m-base) var(--e-out); }
+  .crew .bt-hp i b { background: var(--role-crew); } .party .bt-hp i b { background: var(--role-select-lt); }
+  .bt-hp small { display: block; text-align: center; font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--text-on-dark); text-shadow: 0 1px 2px rgb(0 0 0 / .8); font-variant-numeric: tabular-nums; }
+  .bt-unit.is-hit { transform: translateX(4px); }
+  .bt-unit.is-act { transform: scale(1.08); }
+  .bt-unit.is-ko { filter: grayscale(1) opacity(.45); }
+  .bt-float { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font: 400 var(--t-h1)/1 var(--f-brush); color: var(--text-on-dark); text-shadow: 0 2px 0 var(--role-action-edge), 0 0 6px rgb(0 0 0 / .6); pointer-events: none; animation: bt-up var(--m-s) var(--e-out) forwards; }
+  .bt-float.crit { color: var(--v9-ember-lt); font-size: var(--t-display); }
+  @keyframes bt-up { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -36px); } }
+  :root[data-motion='reduced'] .bt-float { animation: none; opacity: 1; }
+  :root[data-motion='reduced'] .bt-unit { transition: none; }
+  .bt-incident { position: absolute; left: var(--s2); right: var(--s2); top: var(--s2); z-index: 4; display: flex; gap: var(--s2); align-items: center; min-height: var(--tap); padding: 6px var(--s3);
+    border-radius: var(--r-card); background: var(--surface-note); color: var(--text); box-shadow: var(--lift-2); font: 700 var(--t-caption)/1.3 var(--f-body); }
+  .bt-incident b { font: 900 var(--t-body)/1.2 var(--f-body); display: block; }
+  .bt-incident[hidden] { display: none; }
+  .bt-log { position: absolute; left: var(--s2); right: var(--s2); bottom: var(--s2); z-index: 4; min-height: var(--tap); display: flex; align-items: center; padding: 6px var(--s3); border-radius: var(--r-card);
+    background: rgb(255 250 240 / .94); color: var(--text); font: 700 var(--t-body)/1.25 var(--f-body); box-shadow: var(--lift-2); }
+  .bt-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); padding: var(--s2) var(--s3); background: var(--frame); color: var(--text-on-dark); }
+  .bt-teams span { display: grid; gap: 3px; font: 800 var(--t-caption)/1.1 var(--f-body); }
+  .bt-teams i { display: block; height: 10px; border-radius: 5px; background: rgb(255 255 255 / .2); overflow: hidden; }
+  .bt-teams i b { display: block; height: 100%; transition: width var(--m-base) var(--e-out); }
+  .bt-teams .c i b { background: var(--role-crew); } .bt-teams .p i b { background: var(--role-select-lt); }
+  .bt-teams .n { font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+  .bt-dock { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--s2); }
+  .bt-dock .ds-chip { justify-content: center; min-height: var(--tap-primary); border-radius: var(--r-card); flex-direction: column; gap: 0; background: var(--surface-sheet); }
+  .bt-dock .ds-chip small { font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
+  .bt-dock .ds-chip b { font: 800 var(--t-body)/1.1 var(--f-body); }
+  .bt-result { position: absolute; left: var(--s3); right: var(--s3); top: 22%; z-index: 6; display: grid; gap: var(--s2); padding: var(--s4); border-radius: var(--r-sheet); background: var(--surface-sheet); color: var(--text); box-shadow: var(--lift-3); text-align: center; }
+  .bt-result h2 { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); }
+  .bt-result h2.lost { color: var(--role-danger-ink); } .bt-result h2.won { color: var(--role-crew-ink); }
+  .bt-result p { margin: 0; font: 600 var(--t-body)/1.35 var(--f-body); }
+  .bt-result p.why { color: var(--text-2); }
+  .bt-result[hidden] { display: none; }
+  .bt-speed { right: var(--s2); bottom: 96px; left: auto; top: auto; }
+  .bt-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); padding: 0 6px 6px; }
+  .bt-seg button { min-height: var(--tap); border: 0; border-radius: var(--r-card); background: var(--surface-tab); font: 800 var(--t-title)/1 var(--f-body); color: var(--text); }
+  .bt-seg button[aria-pressed='true'] { background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--role-select); }
+</style>
+</head>
+<body>
+<script src="../_shared/battles.js"></script>
+<script src="../_shared/l1.js"></script>
+<script>
+(function () {
+  const B = window.L1BATTLES;
+  const INC = { walkout: ['Walkout next turn', 'Your crew restarts its next attack.'], audit: ['Audit next turn', 'An auditor checks everyone’s numbers.'], coffee_break: ['Coffee break next turn', 'Your monsters heal 10% of their HP.'] };
+  const NEXT = { fresh: ['Continue the raid', L1.link('raid', 'after')], mini: ['Continue the raid', L1.link('results', 'escaped')], room: ['Continue the raid', L1.link('raid', 'pick')], win: ['See the statement', L1.link('results', 'repelled')] };
+  const art = u => L1.game((u.side === 'crew' ? 'v05/monsters/' : 'v05/characters/') + u.look + '.webp');
+  let speed = 1, timer = 0;
+  window.ROOM = {
+    lane: 1, id: 'battle', title: 'The battle: fight panel, incidents, speed', type: 'board',
+    summary: 'The fight says what it decides before it starts (“Lose and Garran walks on to the Mid-boss”), every unit carries its HP <b>as a number</b> under it, damage floats up, an incident is shown only when one is coming (with what it does), and the end is a plain result card: what happened, why in numbers, and one button back to the raid. These are <b>real fight logs</b> from the v0.30.0 engine, played event by event.',
+    why: 'Your posted monsters fight the party automatically. You choose the speed; speed never changes the result.',
+    states: [['fresh', 'First raid · Mini-boss (lost)'], ['room', 'Room fight (lost)'], ['mini', 'D2 Mini-boss (lost)'], ['win', '40 h · Mini-boss (won, incidents)']],
+    data: {},
+    render(state, d, K) {
+      const b = B[state]; const crew = b.units.map((u, i) => ({ ...u, i })).filter(u => u.side === 'crew'); const party = b.units.map((u, i) => ({ ...u, i })).filter(u => u.side !== 'crew');
+      const hp0 = b.events[0].hp; const unit = u => `<div class="bt-unit" data-u="${u.i}"><img class="ds-art k-sprite" src="${art(u)}" alt="${L1.esc(u.name)}"><span class="bt-name">${L1.esc(u.name.split(' ').slice(-1)[0] === u.name ? u.name : u.name.split(' ').slice(0, 2).join(' '))}</span><span class="bt-hp"><i><b style="width:${100 * hp0[u.i] / u.maxHp}%"></b></i><small>${K.fmt(hp0[u.i])} / ${K.fmt(u.maxHp)}</small></span></div>`;
+      const sum = (arr, hp) => arr.reduce((t, u) => t + hp[u.i], 0); const max = arr => arr.reduce((t, u) => t + u.maxHp, 0);
+      const pName = party.length === 1 ? party[0].name.split(' ')[0] : 'The party';
+      return `<div class="ds-app"><header class="ds-hud bt-hud"><span><b>${b.title} · ${b.room}</b><small>${b.dungeon} · ${L1.esc(b.party)}</small></span><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="How fights work" data-open="k-help"><span>?</span></button></header>` +
+        `<div class="ds-body-host" style="bottom:0"><section class="k-room is-dark"><p class="bt-stake"><b>${b.where === 'room' ? 'Room fight.' : 'This fight decides:'}</b> ${b.lose}</p>` +
+        `<div class="bt-scene" style="background-image:linear-gradient(rgb(20 14 12 / .15), rgb(20 14 12 / .35)), url('${L1.game('v05/stages/' + b.stage + '.webp')}')">` +
+        `<div class="bt-incident" hidden role="status"><img class="ds-art" src="${K.art('ui/emblem-red_tape.webp')}" alt="" style="width:32px;height:32px"><span><b data-inc-t></b><span data-inc-m></span></span></div>` +
+        `<div class="bt-side crew${crew.length > 2 ? ' many' : ''}">${crew.map(unit).join('')}</div><div class="bt-side party${party.length > 2 ? ' many' : ''}">${party.map(unit).join('')}</div>` +
+        `<p class="bt-log" role="log" aria-live="polite" data-log>${L1.esc(b.events[0].t)}</p>` +
+        `<div class="bt-result" hidden><h2></h2><p data-what></p><p class="why" data-why></p><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="${NEXT[state][1]}">${NEXT[state][0]}</button></div></div>` +
+        `<div class="bt-teams"><span class="c">Your crew <span class="n" data-tc>${K.fmt(sum(crew, hp0))} / ${K.fmt(max(crew))} HP</span><i><b data-tcb style="width:${100 * sum(crew, hp0) / max(crew)}%"></b></i></span><span class="p">${L1.esc(pName)} <span class="n" data-tp>${K.fmt(sum(party, hp0))} / ${K.fmt(max(party))} HP</span><i><b data-tpb style="width:${100 * sum(party, hp0) / max(party)}%"></b></i></span></div>` +
+        `<div class="k-dock"><div class="bt-dock"><button type="button" class="ds-chip ds-press" data-open="bt-speed" aria-label="Speed ${speed} times. Change"><small>Speed</small><b data-spd>${speed}×</b></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="skip">Skip to the result</button></div></div></section></div></div>` +
+        `<div class="ds-popover bt-speed" id="bt-speed" role="menu" aria-label="Speed" hidden><p class="k-why" style="padding:6px 8px">Faster never changes the result.</p><div class="bt-seg">${[1, 2, 4].map(x => `<button type="button" class="ds-press" aria-pressed="${x === speed}" data-act="speed" data-speed="${x}">${x}×</button>`).join('')}</div></div>`;
+    },
+    after(state, screen, K) {
+      clearTimeout(timer); const b = B[state]; let i = 0;
+      const crewI = b.units.map((u, k) => k).filter(k => b.units[k].side === 'crew'); const partyI = b.units.map((u, k) => k).filter(k => b.units[k].side !== 'crew');
+      const $u = k => screen.querySelector(`.bt-unit[data-u="${k}"]`);
+      const log = screen.querySelector('[data-log]'); const inc = screen.querySelector('.bt-incident');
+      const hpNow = b.events[0].hp.slice();
+      function paint(hp, prev) {
+        hp.forEach((v, k) => { const u = b.units[k]; const el = $u(k); if (!el) return; el.querySelector('.bt-hp b').style.width = Math.max(0, 100 * v / u.maxHp) + '%'; el.querySelector('.bt-hp small').textContent = `${K.fmt(Math.max(0, v))} / ${K.fmt(u.maxHp)}`; el.classList.toggle('is-ko', v <= 0);
+          if (prev && v < prev[k]) { el.classList.add('is-hit'); setTimeout(() => el.classList.remove('is-hit'), 140); const f = document.createElement('span'); f.className = 'bt-float' + (prev[k] - v > u.maxHp * 0.2 ? ' crit' : ''); f.textContent = '−' + K.fmt(prev[k] - v); el.appendChild(f); setTimeout(() => f.remove(), 700); } });
+        const tc = crewI.reduce((t, k) => t + Math.max(0, hp[k]), 0), mc = crewI.reduce((t, k) => t + b.units[k].maxHp, 0); const tp = partyI.reduce((t, k) => t + Math.max(0, hp[k]), 0), mp = partyI.reduce((t, k) => t + b.units[k].maxHp, 0);
+        screen.querySelector('[data-tc]').textContent = `${K.fmt(tc)} / ${K.fmt(mc)} HP`; screen.querySelector('[data-tcb]').style.width = 100 * tc / mc + '%';
+        screen.querySelector('[data-tp]').textContent = `${K.fmt(tp)} / ${K.fmt(mp)} HP`; screen.querySelector('[data-tpb]').style.width = 100 * tp / mp + '%';
+      }
+      function step() {
+        if (i >= b.events.length) return finish();
+        const e = b.events[i++]; const prev = hpNow.slice(); if (e.hp) e.hp.forEach((v, k) => { hpNow[k] = v; });
+        if (e.k === 'incident') { const id = e.inc; const [t, m] = INC[id] || [e.t, '']; if (e.ph === 'warn') { inc.hidden = false; inc.querySelector('[data-inc-t]').textContent = t; inc.querySelector('[data-inc-m]').textContent = ' ' + m; } else { inc.querySelector('[data-inc-t]').textContent = e.t.split('!')[0] + '!'; inc.querySelector('[data-inc-m]').textContent = ' ' + m; setTimeout(() => { inc.hidden = true; }, 1600 / speed); } }
+        if (e.k !== 'action') log.textContent = e.t.replace(/Shift saved!/, 'Raid fight won!');
+        paint(hpNow, prev);
+        timer = setTimeout(step, (e.k === 'action' ? 220 : e.k === 'incident' ? 1100 : 520) / speed);
+      }
+      function finish() {
+        clearTimeout(timer); const last = b.events[b.events.length - 1].hp; paint(last); inc.hidden = true;
+        const won = b.winner === 'crew'; const res = screen.querySelector('.bt-result'); res.hidden = false;
+        const h2 = res.querySelector('h2'); h2.textContent = won ? 'Fight won' : 'Fight lost'; h2.className = won ? 'won' : 'lost';
+        const dealt = partyI.reduce((t, k) => t + (b.events[0].hp[k] - Math.max(0, last[k])), 0); const left = partyI.reduce((t, k) => t + Math.max(0, last[k]), 0); const leftMax = partyI.reduce((t, k) => t + b.units[k].maxHp, 0);
+        const crewNames = crewI.map(k => b.units[k].name).join(' and ');
+        if (won) { res.querySelector('[data-what]').textContent = `All ${partyI.length} heroes are down. The raid is repelled.`; res.querySelector('[data-why]').textContent = `${crewNames} dealt ${K.fmt(dealt)} damage; the party hit back for ${K.fmt(crewI.reduce((t, k) => t + (b.events[0].hp[k] - last[k]), 0))}.`; }
+        else { const who = partyI.length === 1 ? b.units[partyI[0]].name.split(' ')[0] : 'The party'; res.querySelector('[data-what]').textContent = `${crewNames} ${crewI.length > 1 ? 'are' : 'is'} down. ${who} walk${partyI.length === 1 ? 's' : ''} on with ${K.fmt(left)} HP (${Math.round(100 * left / leftMax)}%).`;
+          res.querySelector('[data-why]').textContent = `Your crew dealt ${K.fmt(dealt)} of the ${K.fmt(leftMax)} HP they needed. ${b.where === 'room' ? 'Every hit still counts at the boss rooms.' : 'Stronger posts or a card would have closed the gap.'}`; }
+        log.textContent = b.events[b.events.length - 1].t.replace(/Shift saved!/, 'Fight won!'); const sk = screen.querySelector('[data-act="skip"]'); if (sk) sk.hidden = true; res.querySelector('button').focus({ preventScroll: true });
+      }
+      window.__btSkip = () => { clearTimeout(timer); i = b.events.length; finish(); };
+      timer = setTimeout(step, 600);
+    },
+    act: {
+      skip() { window.__btSkip && window.__btSkip(); },
+      speed(el, K) { speed = +el.dataset.speed; el.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === el))); document.querySelector('[data-spd]').textContent = speed + '×'; K.toast(`Speed ${speed}× · same result, faster`); K.close(document.getElementById('bt-speed')); },
+    },
+    before: { fresh: '../_audit/before/new-battle.webp', room: '../_audit/before/raid-battle.webp', mini: '../_audit/before/new-battle-lost.webp', win: '../_audit/before/new-battle.webp' },
+    notes: {
+      confusing: [
+        'The fight shows team % bars (“Your crew 79%”, “The party 96%”) and one log line, but no HP under any unit and no names of who is hitting whom beyond that line (lane 1 audit C9; doc 51 M12).',
+        'Nothing says what the fight decides: losing a boss fight lets the party walk on, losing a room fight does not end anything (C4).',
+        '“INCIDENTS · None warned” sits on screen in every fight, even when nothing is coming (C13 jargon).',
+        'The first-raid tutorial bubble covers the fight’s header (C14).',
+        'The end of a lost fight is a 0% bar, then the next modal (a Card Shrine) covers the result (C4).',
+      ],
+      changed: [
+        '<b>The stake line</b> above the arena: “This fight decides: lose and Garran walks on to the Mid-boss” / “Room fight: never ends the raid”.',
+        '<b>HP numbers under every unit</b> and on both team bars; damage floats up from the unit that took it; KO greys the unit (M12, C3).',
+        '<b>Incidents only when warned</b>, as one note card with what it does: “Walkout next turn · your crew restarts its next attack” (C9).',
+        '<b>A result card</b> that answers what happened and why in numbers (“Your crew dealt 226 of the 606 HP they needed”) and has the one primary: Continue the raid (C10, C1).',
+        '<b>Speed is one chip</b> with a pop-over that says “Faster never changes the result” (M5); Skip goes straight to the result card.',
+        'The hero faction uses sky (LANGUAGE §6 role-select), the crew teal, damage tomato.',
+      ],
+      taps: [['Read why a fight was lost', 'not shown', '0 (result card)'], ['Change speed', '1 (segment row)', '2 (chip → speed)'], ['Skip to the result', '1', '1']],
+      perf: { before: { dom: 545, longTaskMs: 0, imageKB: 0 }, after: { dom: 90, longTaskMs: 0, imageKB: 0 }, note: 'Before: the raid-battle fixture, 545 nodes for the whole raid screen with the fight panel. After: the fight panel and arena only, about 80–110 nodes; animation is transform/opacity on the unit and a short-lived float per hit.' },
+      tommy: [],
+      links: [['Lane 1 audit', '../_audit/AUDIT.md'], ['Raid', '../raid/index.html'], ['Results', '../results/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C10: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

@@ -5428,3 +5428,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
 - Merged `origin/claude/redesign-v2` (the kit, LANGUAGE.md). Added `lane1/_shared/` (real golden-save numbers via the v0.30.0 engine; a one-canvas board) and [Dungeons](docs/proposals/redesign-v2/lane1/dungeons/index.html): one Next card, boss plates with faces and power, drag-to-post with Undo, one lens chip, Defend names the empty post.
 - Live checks pass at all four states except the hub word count (80–110 vs 60, a check). DOM ~110–200 vs 816 live. [Work log](worklogs/claude/20261226-claude-redesign-l1-002.md).
+
+<!-- change: 20261226-claude-redesign-l1-003 -->
+### 20261226-claude-redesign-l1-003 — Redesign v2 Lane 1: Town, Raid, Battle and Results prototypes; the core loop connects
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Added [Town](docs/proposals/redesign-v2/lane1/town/index.html), [Raid](docs/proposals/redesign-v2/lane1/raid/index.html), [Battle](docs/proposals/redesign-v2/lane1/battle/index.html), [Results](docs/proposals/redesign-v2/lane1/results/index.html) and the [lane 1 summary](docs/proposals/redesign-v2/lane1/README.md). Town → Dungeons → Raid → Battle → Results → back links keep the company state.
+- Real numbers: golden saves and real engine fight logs (`_shared/battles.js`). Start a raid 3 taps + scroll → 2; why you lost 2 taps (disagreeing) → 0; DOM 492–836 → ~90–200 per screen.
+- Proposals for Tommy (naming only): Auto-path → Auto-pick and the visible Auto-continue stop rule; the N8 odds mapping. Review tool: 28 states, 0 fails, 0 banned words, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-003.md).
