@@ -6842,3 +6842,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Q1-016: a fixture issue (no `firstSession` in `fresh.json`).
 - H1's fixes for Q1-002, -004, -014 and -015 are queued for verification in report 02.
 - Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-003.md).
+
+<!-- change: 20261226-claude-v1-q1-004 -->
+### 20261226-claude-v1-q1-004 — Q1 harness records the preview's build; what-next.e2e passes on claude/v1-demo
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
+- The playtest harness reads `preview/preview-build.json` (the preview is now built only from `claude/v1-demo`) at the start and end of a remote run, records `base`, and notes when it moves during a run. The file returned 404 at 18:58 UTC; the harness tolerates that.
+- `tests/e2e/what-next.e2e.mjs` on `claude/v1-demo` dc3eefff (local build): 4 passed, no skips.
+- Report 02 waits for DEMO-1's push after 19:35 UTC. Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-004.md).

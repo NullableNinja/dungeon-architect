@@ -10,7 +10,7 @@
 // Output per scenario: <out>/<scenario>/journal.md, journal.json and one JPEG per step. See tests/e2e/playtest/README.md.
 import { resolve } from 'node:path';
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { Journal, REPO, buildInfo, company, observe, phone, pocket, serve, stateLine } from './lib.mjs';
+import { Journal, REPO, buildInfo, company, observe, phone, pocket, previewBuild, serve, stateLine } from './lib.mjs';
 import { FirstTimer } from './player.mjs';
 import { goldenWalk } from './golden.mjs';
 import { hubWalk } from './hub.mjs';
@@ -23,7 +23,8 @@ const [mode = 'all', ...rest] = process.argv.slice(2);
 const GOLDEN = rest.length ? rest : ['fresh', '0.5h', '1h', '3h', '8h', '20h', 'state-buyout'];
 
 // A remote build (PLAYTEST_URL, e.g. Tommy's preview) is not this checkout: record the URL, and hub.mjs reads its stamp.
-const build = process.env.PLAYTEST_URL ? { url: process.env.PLAYTEST_URL, checkout: buildInfo() } : buildInfo();
+const build = process.env.PLAYTEST_URL ? { url: process.env.PLAYTEST_URL, preview: await previewBuild(process.env.PLAYTEST_URL), checkout: buildInfo() } : buildInfo();
+if (build.preview) console.log(`preview-build.json at start: ${JSON.stringify(build.preview)}`);
 const server = await serve();
 const summary = { build, seed: SEED, minutes: MINUTES, scenarios: {} };
 
@@ -66,6 +67,11 @@ try {
   if (mode === 'golden' || mode === 'all') for (const save of GOLDEN) summary.scenarios[`golden-${save}`] = await goldenWalk({ url: server.url, save, out: resolve(OUT, `golden-${save}`), build, seed: SEED });
 } finally {
   mkdirSync(OUT, { recursive: true });
+  // The preview refreshes about hourly: record its build again at the end and say if `base` moved during the run.
+  if (process.env.PLAYTEST_URL) {
+    summary.previewAtEnd = await previewBuild(process.env.PLAYTEST_URL);
+    if (build.preview?.base !== summary.previewAtEnd?.base) { summary.previewChanged = true; console.log(`NOTE: preview base changed during the run: ${build.preview?.base} → ${summary.previewAtEnd?.base}`); }
+  }
   writeFileSync(resolve(OUT, 'summary.json'), JSON.stringify(summary, null, 1));
   console.log(`\nplaytest out: ${OUT}`);
   await server.stop();

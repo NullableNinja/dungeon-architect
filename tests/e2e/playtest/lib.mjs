@@ -34,6 +34,14 @@ export async function serve({ port = Number(process.env.PLAYTEST_PORT ?? 4821), 
   return { url, stop: async () => { try { process.kill(-child.pid, 'SIGTERM'); } catch { /* gone */ } } };
 }
 
+/**
+ * A remote preview's build record (lead, 2026-12-26: the preview is always built from claude/v1-demo and publishes
+ * preview-build.json beside index.html). Returns the parsed JSON, or null when the file is absent.
+ */
+export async function previewBuild(url) {
+  try { const r = await fetch(new URL('preview-build.json', url), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
+}
+
 /** The build under test: version, git head, dirty flag. */
 export function buildInfo(appDir = REPO) {
   const git = args => spawnSync('git', args, { cwd: appDir, encoding: 'utf8' }).stdout.trim();
