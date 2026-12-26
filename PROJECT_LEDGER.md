@@ -8939,3 +8939,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-021 — S6: V04App holds the unlock memo during the walkthrough (lead-owned file, one line)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). `pending` is empty while `!introAllows(company, 'unlock_memos')` (E6). Evidence: tsc 0; 290 related tests passed. [Work log](worklogs/claude/20261226-claude-s6-021.md).
 
+
+<!-- change: 20261226-claude-v1-i1-018 -->
+### 20261226-claude-v1-i1-018 — I1: Defend tap at budget (S2, 103/92 ms), K1 bundle −17.8K, S5 Remodel fix-first, S6 lazy Spotlight and gates, S7 "Remodel" button
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (2a63a8d, lead-file f99969a), S7 (4423f58), S2 (a0542da5), S5 (ed6e8647) and S6 (8ba4c04, lead-file commit). Resolved V04App, help-hub and v10-guidance (both lazy preloads kept); a test-only fix-up adds the statement preload to tests/s2-q1-fixes.test.tsx.
+- Gates: tsc 0; vitest 3,412 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-018.md).
