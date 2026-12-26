@@ -5,11 +5,11 @@
  * after gold find) on whatever economy curve ships. Because R is read at claim time, the same table stays meaningful at
  * D1 and at D40, and a player who pushes the frontier mid-week sees the rest of the track grow (the "move on" nudge).
  * Souls are priced in "one frontier win's souls"; gems are flat counts (gems are premium: rarely earned, LANGUAGE §2b).
- * Merged set (Tommy, LANGUAGE §2b): bones fold into gold; Red Tape pays for re-rolls and the roll multiplier.
+ * Merged set (Tommy, LANGUAGE §2b): bones fold into gold; Red Tape keeps its ±1 nudge and pays for the roll Multiplier.
  *
  * The model plays rolls on a loop board (one d6, the shipped die), stickers event tiles each raid, applies the roll
- * hooks (event tiles, the Jackpot corner, the Rush ×2/×5 paid in Red Tape, the Pending Tray for near misses, the
- * Productivity streak, a Red Tape re-roll), then rolls the week up for two player profiles and checks the guardrails.
+ * hooks (event tiles, the Jackpot corner, the Multiplier ×2/×5 paid in Red Tape, the Pending Tray for near misses, the
+ * Productivity streak, a Red Tape nudge), then rolls the week up for two player profiles and checks the guardrails.
  */
 import { createRng, type SeededRng } from '../../../../src/engine/rng';
 
@@ -28,7 +28,7 @@ export const HOOKS = {
   trayMax: 5,
   /** Productivity streak: consecutive sticker landings. Second in a row +50%, third and on +100%. */
   streakBonus: [0, 0.5, 1.0] as const,
-  /** Rush ×2 / ×5 (LANGUAGE §2): ×2 costs 1 Red Tape, ×5 costs 4. Each Red Tape buys exactly one extra "×1" of that roll's BP. */
+  /** Multiplier ×2 / ×5 (LANGUAGE §2): ×2 costs 1 Red Tape, ×5 costs 4. Each Red Tape buys exactly one extra "×1" of that roll's BP. */
   overtimeCost: { 2: 1, 5: 4 } as Record<number, number>,
   /** Event Red Tape: during events +20 a day into a tray that holds 60 (three days away loses nothing; it stops filling when full).
    *  The economy designer owns Red Tape's base income; this is the events' share. */
@@ -94,8 +94,8 @@ export const OVERFLOW_ENVELOPE = { gold: 0.06, coffee: 3 };
 /* ------------------------------------------------------------------------------------------------ the board */
 export function boardSize(d: number): number { return Math.min(40, 24 + 2 * (d - 1)); }
 
-export type RushPolicy = 'none' | 'always2' | 'smart' | 'hand';
-export interface RaidSimOpts { size: number; rolls: number; policy: RushPolicy; coffee: number; redTape: number; rng: SeededRng; handThreshold?: number }
+export type MultiplierPolicy = 'none' | 'always2' | 'smart' | 'hand';
+export interface RaidSimOpts { size: number; rolls: number; policy: MultiplierPolicy; coffee: number; redTape: number; rng: SeededRng; handThreshold?: number }
 export interface RaidSimOut { bp: number; coffeeUsed: number; stickerLandings: number; jackpots: number; nearMisses: number; streak3: number; nudges: number; bpByMult: Record<number, number>; rollsBoosted: number }
 
 const die = (rng: SeededRng) => 1 + Math.floor(rng.nextFloat() * 6);
@@ -120,7 +120,7 @@ function faceValue(pos: number, face: number, size: number, b: { tiles: Set<numb
  *  - smart (Auto's rule): ×5 if the expected BP of this roll ≥ 15, ×2 if ≥ 7, else ×1 (and only with Red Tape for it);
  *  - hand: a player who reads the hot faces and spends on the best rolls: same as smart with a tunable threshold;
  *  - always2: ×2 on every roll while Red Tape lasts; none: never.
- * Red Tape re-roll: once a raid from D3, after a miss on a hot roll (raid-neutral tie-break only).
+ * Red Tape nudge: once a raid from D3, ±1 onto a sticker after a miss (raid-neutral tie-break only).
  */
 export function simRaid(o: RaidSimOpts): RaidSimOut {
   const { size, rng } = o;
@@ -138,11 +138,11 @@ export function simRaid(o: RaidSimOpts): RaidSimOut {
     if (mult > 1) { coffee -= HOOKS.overtimeCost[mult] ?? 0; out.coffeeUsed += HOOKS.overtimeCost[mult] ?? 0; out.rollsBoosted += 1; }
     let face = die(rng);
     let v = faceValue(pos, face, size, b);
-    // Red Tape re-roll (merged set): after a miss on a roll worth ≥ 10 BP on average, spend 1 Red Tape to roll again,
-    // at most `redTape` times a raid (1 from D3). Auto and hand both use it; it comes out of the same tray as the multiplier.
-    if (v === 0 && redTape > 0 && coffee >= 1 && ev >= 10 && o.policy !== 'none' && o.policy !== 'always2') {
-      coffee -= 1; out.coffeeUsed += 1; redTape -= 1; out.nudges += 1;
-      face = die(rng); v = faceValue(pos, face, size, b);
+    // Red Tape nudge (live rule, LANGUAGE §2 @ 0657917): ±1 onto a sticker after a miss, from the same tray as the Multiplier,
+    // at most `redTape` times a raid (1 from D3); raid-neutral tie-break only. Auto and hand both use it.
+    if (v === 0 && redTape > 0 && coffee >= 1 && o.policy !== 'none' && o.policy !== 'always2') {
+      const up = face < 6 ? faceValue(pos, face + 1, size, b) : 0; const dn = face > 1 ? faceValue(pos, face - 1, size, b) : 0;
+      if (up > 0 || dn > 0) { face = up >= dn ? face + 1 : face - 1; v = Math.max(up, dn); redTape -= 1; coffee -= 1; out.coffeeUsed += 1; out.nudges += 1; }
     }
     pos = (pos + face) % size;
     if (v > 0) {
@@ -159,7 +159,7 @@ export function simRaid(o: RaidSimOpts): RaidSimOut {
 }
 
 /* ------------------------------------------------------------------------------------------------ the week */
-export interface Profile { ads?: boolean; id: string; label: string; minutesPerDay: number; raidMinutes: number; rollsPerRaid: number; frontierWin: number; policy: RushPolicy; playsDaily: boolean; clearsPerWeek: number; frontierShare: number }
+export interface Profile { ads?: boolean; id: string; label: string; minutesPerDay: number; raidMinutes: number; rollsPerRaid: number; frontierWin: number; policy: MultiplierPolicy; playsDaily: boolean; clearsPerWeek: number; frontierShare: number }
 
 /** Raids are about 5 minutes (data05 raidIncomePerHour) and about 30 rolls (final alarm at turn 24–36). */
 export const PROFILES: Profile[] = [
@@ -296,7 +296,7 @@ export function weekPlan(week: number) {
 
 /* ------------------------------------------------------------------------------------------------ the Swag Binder (album) */
 /** The season album: 4 pages × 9 stickers (one season). Star tiers per page: 3×1★, 2×2★, 2×3★, 1×4★, 1×5★. A Swag Bag holds 3 stickers. */
-export const BINDER = { sets: 4, perSet: 9, perBag: 3, stars: [1, 1, 1, 2, 2, 3, 3, 4, 5], starWeight: { 1: 10, 2: 6, 3: 3.5, 4: 1.6, 5: 0.7 } as Record<number, number>, featuredBoost: 2, swapCost: { 1: 8, 2: 12, 3: 18, 4: 26, 5: 36 } as Record<number, number> };
+export const BINDER = { sets: 4, perSet: 9, perBag: 3, stars: [1, 1, 1, 2, 2, 3, 3, 4, 5], starWeight: { 1: 10, 2: 6, 3: 3.5, 4: 1.6, 5: 0.7 } as Record<number, number>, featuredBoost: 2, swapCost: { 1: 10, 2: 15, 3: 22, 4: 32, 5: 45 } as Record<number, number> };
 
 /**
  * Weeks to finish the Binder at `bagsPerWeek`. The week's featured page (week mod pages) draws ×2.

@@ -5935,3 +5935,17 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-029 -->
 ### 20261226-claude-redesign-orch-029 — Redesign v2 phase 3: merge Endless Dungeon fixes
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 514401c (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-029.md).
+
+<!-- change: 20261226-claude-events-004 -->
+### 20261226-claude-events-004 — Live events: wording locked to LANGUAGE §2 @ 0657917
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on bcefc4c. Design only.
+- Wording now matches LANGUAGE §2 at 0657917:
+  - Multiplier ×2 / ×5 (not Rush).
+  - Today's Job is the one daily event job, delivered in the Memo.
+  - Red Tape keeps its live ±1 nudge and pays for the Multiplier; re-rolls are [Tommy].
+- Album Swap costs retuned.
+- Simulator passes 6 of 6 ([results](tools/sim/proposals/live-events/results.md)). Daily event gold is 7–10% of raid gold; the album finishes in week 5 of 7. [Work log](worklogs/claude/20261226-claude-events-004.md).
+
+<!-- change: 20261226-claude-redesign-orch-030 -->
+### 20261226-claude-redesign-orch-030 — Redesign v2 phase 3: merge Live events fixes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/live-events` @ ded8d4c (folder `docs/proposals/redesign-v2/events`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-030.md).

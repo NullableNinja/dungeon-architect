@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { createRng } from '../../../../src/engine/rng';
-import { BINDER, CURVES, HOOKS, simBinder, PRIZE_EV_GOLD, PROFILES, TRACK, TRACK_TOTAL, boardSize, moveOnCheck, simRaid, simWeek, weekPlan, type RushPolicy, type WeekOut } from './liveEvents';
+import { BINDER, CURVES, HOOKS, simBinder, PRIZE_EV_GOLD, PROFILES, TRACK, TRACK_TOTAL, boardSize, moveOnCheck, simRaid, simWeek, weekPlan, type MultiplierPolicy, type WeekOut } from './liveEvents';
 
 /**
  * Live events (doc 72) simulator. Fast (about 2 s); runs by default:
@@ -20,11 +20,11 @@ const weeks: Record<string, Record<number, WeekOut>> = {};
 for (const p of PROFILES) { weeks[p.id] = {}; for (const d of DEPTHS) weeks[p.id]![d] = simWeek(p, d); }
 
 it('roll hooks: Auto plays Overtime almost as well as the best reading, and far better than blind ×2', () => {
-  const policies: RushPolicy[] = ['none', 'always2', 'smart', 'hand'];
-  // (Rush is paid in Red Tape; the model's field is still called coffee)
+  const policies: MultiplierPolicy[] = ['none', 'always2', 'smart', 'hand'];
+  // (the Multiplier is paid in Red Tape; the model's field is still called coffee)
   log('## 1. Roll hooks (2,000 raids of 30 rolls on a 28-tile board, 20 Red Tape per 12 raids ≈ one day of 3 × 20 min)');
   log('');
-  log('| Rush policy | BP per raid | sticker landings / roll | Jackpot / roll | near misses / roll | streak 3+ / roll | rolls boosted |');
+  log('| Multiplier policy | BP per raid | sticker landings / roll | Jackpot / roll | near misses / roll | streak 3+ / roll | rolls boosted |');
   log('|---|---:|---:|---:|---:|---:|---:|');
   const res: Record<string, { bp: number; perCoffee: number }> = {};
   for (const pol of policies) {
@@ -65,7 +65,7 @@ it('the week: casual finishes the track, continuous overflows into small envelop
   log('');
   log(`Track: 30 steps, ${TRACK_TOTAL.toLocaleString('en-US')} BP. Mini-game play EV: ${PRIZE_EV_GOLD.toFixed(3)} R gold.`);
   log('');
-  log('| Player | raids | BP | BP from tiles / Rush / raids / clears / job | steps | track done on day | overflow envelopes | tickets | event gold (R) | raid gold (R) | gold share | souls share | gems | Swag Bags | crates |');
+  log('| Player | raids | BP | BP from tiles / Multiplier / raids / clears / job | steps | track done on day | overflow envelopes | tickets | event gold (R) | raid gold (R) | gold share | souls share | gems | Swag Bags | crates |');
   log('|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|');
   for (const p of PROFILES) {
     const w = weeks[p.id]![5]!; const s = w.bpBySource;
