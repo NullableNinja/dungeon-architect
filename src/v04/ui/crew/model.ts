@@ -40,6 +40,11 @@ export interface Row {
   todo: Todo;
   /** 0–1 of the way to the next level (1 at the cap). */
   xp: number; atCap: boolean;
+  /**
+   * v1.0 S3: the card's "why capped" line (stream E8, per-dungeon caps), e.g. "Capped at Lv 30 in D4". Null until E8
+   * supplies it; when set it takes the card's footer in place of the posting line.
+   */
+  capNote: string | null;
 }
 
 /**
@@ -63,7 +68,7 @@ export function rosterRows(c: CompanyState, power?: ReadonlyMap<string, number>)
     return {
       m, uid: m.uid, name: nameOf(m), typeName: monsterText(m.type).name, role: MONSTERS[m.type].role, rarity, power: pw(m),
       post: postingOf(c, m.uid), pinned: !!m.keepLoadout, copies: merging && promotionTarget(rarity) ? groups.get(`${rarity}|${m.type}`)!.length : null,
-      todo, xp: atCap ? 1 : Math.max(0, Math.min(1, m.xp / xpToNext(m.level))), atCap,
+      todo, xp: atCap ? 1 : Math.max(0, Math.min(1, m.xp / xpToNext(m.level))), atCap, capNote: null,
     };
   });
 }

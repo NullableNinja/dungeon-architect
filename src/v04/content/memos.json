@@ -36,7 +36,7 @@
   {
     "id": "hero_concession",
     "title": "Hero Concession Stand",
-    "text": "The concession vendor submitted an expense claim. Two options are listed under Settlement.",
+    "text": "The concession stand sent an expense claim. Accounts wants it filed or refunded.",
     "choices": [
       {
         "label": "Let heroes recover",
@@ -172,7 +172,7 @@
   {
     "id": "hero_fan_club",
     "title": "Hero Fan Club",
-    "text": "The fan club paid a deposit. Can it help the heroes recover, or should we send the gold back?",
+    "text": "The fan club posted a deposit. Spend it on the heroes’ recovery or send it back.",
     "choices": [
       {
         "label": "Heal the heroes",
@@ -206,7 +206,7 @@
   {
     "id": "hazard_bonus",
     "title": "Hazard Bonus",
-    "text": "Safety has approved one grant. Put it into a trap upgrade or give the crew time to recover.",
+    "text": "Safety will fund a trap upgrade or let the crew recover. One claim per incident.",
     "choices": [
       {
         "label": "Upgrade a trap",
@@ -257,7 +257,7 @@
   {
     "id": "overtime_invoice",
     "title": "Overtime Invoice",
-    "text": "Payroll has stopped the invoice halfway upstairs. Take a card pick or put the credit into souls.",
+    "text": "Payroll will pay this claim in souls or file it as a training expense.",
     "choices": [
       {
         "label": "Open a training pick",
@@ -274,7 +274,7 @@
   {
     "id": "accidental_alarm",
     "title": "Accidental Alarm",
-    "text": "The broken bell is worth something to Salvage. It can also give the party a very loud reception.",
+    "text": "Salvage wants the bell. Facilities would rather ring it in the visitors’ corridor.",
     "choices": [
       {
         "label": "Sell the bell",
@@ -308,7 +308,7 @@
   {
     "id": "warranty_claim",
     "title": "Warranty Claim",
-    "text": "The warranty office found your file. It will upgrade a trap or make a cash settlement.",
+    "text": "The warranty office found your file. Pick a trap upgrade or settle the claim in gold.",
     "choices": [
       {
         "label": "Upgrade a trap",
