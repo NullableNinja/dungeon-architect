@@ -8535,6 +8535,21 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-h1-006 — Q1-004: the NOW card hires for an empty boss room in one tap
 - Date: 2026-12-26 UTC. Actor: Claude (H1). With nobody idle and a free hire waiting, "Post someone in the Mini-boss room" becomes "Hire a monster for the Mini-boss room · Free". One tap hires, and the hire guards that room (h1-003). Without a free hire it still says to move a guard in.
 - Evidence: test failed first; tsc 0; full vitest 2633 passed, 0 failed; phone e2e 9 passed. [Work log](worklogs/claude/20261226-claude-h1-006.md).
+<!-- change: 20261226-claude-v1-e8-008 -->
+### 20261226-claude-v1-e8-008 — Q1-025: hook the v2 away floor into pendingIncome and branchRate (small separate commit, lead/I2 files)
+- Date: 2026-12-26 UTC. Actor: Claude (E8, for the lead).
+- One line each in dungeon.ts and branches.ts, so the claim, the welcome-back preview and the shown rate agree. Unchanged while v2 is off.
+- Guard `tests/v1-away-pay.test.ts`: under v2, an hour away is 30–100% of an hour of frontier raid gold, D2–D20 (0.40 → 0.80). Golden saves under v2: 0.44 / 0.44 / 0.67 / 0.88, up from 0.1–0.6%.
+- Evidence: tsc 0. vitest 3304 passed; 2 pre-existing failures that also fail on clean v1-features. LONG_GUARDS 92 passed. [Work log](worklogs/claude/20261226-claude-v1-e8-008.md).
+<!-- change: 20261226-claude-e3-021 -->
+### 20261226-claude-e3-021 — E3: fix the two axe failures I2 reported on the preview raid (compact strip, visible name)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- I2 reported, from phone e2e on a VITE_PREVIEW=1 build of claude/v1-features @ 689ce3d7, two raid failures:
+- Reproduced with axe-core (`runOnly: target-size, label-content-name-mismatch`) on the dev build, with the raid-roll golden save, `?features=liveEvents` and the clock at 2026-12-30 16:20 local. Before: the same two violations. After: `[]`. With the switch off: `[]`.
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2665 passed, 2 failed, 180 skipped (the base's art tests).
+- Shot: `worklogs/claude/e3-shots/e3-raid.webp` (390×844).
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-021.md).
 
 <!-- change: 20261226-claude-v1-e1-014 -->
 ### 20261226-claude-v1-e1-014 — E1b: Ready reads the next dungeon as the crew would walk in, and only before the player has raided it (Q2 outlier)
