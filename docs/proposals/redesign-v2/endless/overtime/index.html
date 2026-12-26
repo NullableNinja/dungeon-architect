@@ -66,7 +66,7 @@ window.ROOM = {
       return `<section class="k-ceremony eo-ceremony"><div class="k-ceremony-body">${K.icon('ui/chest-supply_closed.webp', '')}<span class="ds-cap-label">Overtime paid</span><h2>${K.delta(r.bank.gold, 'gold')}</h2>` +
         `<p class="k-why">Held ${held} floors. Floor ${last.floor}'s party beat your ${last.gate} room at ${last.stamina}% stamina.</p>` +
         `<p class="k-why">${K.amt('souls', r.bank.souls, { label: 'souls' })} &nbsp; ${r.bank.crates} crates</p>` +
-        `<p class="k-why">Today's Overtime paid ${K.fmt(s.save === '20h' ? 242 : 0)} souls${s.save === '20h' ? ', 1,914 bones, 1 crate and 0 gold' : ''} for this run.</p></div>` +
+        (s.save === '20h' ? `<p class="k-why">Today's Overtime paid no gold for this run: 242 souls and 1 crate.</p>` : '') + `</div>` +
         `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="collect">Collect<span class="k-btn-sub">2 of 3 tickets left · next in 8h</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="../builder/index.html#${base}">Build: strengthen the ${last.gate} room</button></div>` +
         `<button type="button" class="ds-btn ds-btn--ghost k-skip ds-press" data-goto-room="../index.html#${base}">Skip</button></section>`;
     }

@@ -5452,3 +5452,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-endless-006 — Doc 71: Lane 5's Takeover and Nemesis audit findings carried into the raider and Nemesis floors
 - Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED**.
 - Raider floor: the best updates live, crates open on screen, and no second board is mounted. The 150%/200%-milestone alternative is noted for Tommy. Nemesis floor: a one-line reason they returned, and a plain record. Source: `claude/redesign-v2-lane5` @ 467b9a4. [Work log](worklogs/claude/20261226-claude-endless-006.md).
+
+<!-- change: 20261226-claude-endless-007 -->
+### 20261226-claude-endless-007 — Endless prototype: no "bones" on the Overtime paid screen
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Prototype copy only.
+- From the orchestrator's review: bones fold into gold, so the 20h-paid comparison now reads "Today's Overtime paid no gold for this run: 242 souls and 1 crate." [Work log](worklogs/claude/20261226-claude-endless-007.md).
