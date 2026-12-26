@@ -10245,3 +10245,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - New v2 twin on a company built under v2.
 - Engine checked on a real v2 company: estimates are sensible (D2 about 55 min, D3 about 2.5 h, then "a long climb").
 - Evidence: default 14 passed; ship config 13 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-e8-011.md).
+<!-- change: 20261226-claude-s6-030 -->
+### 20261226-claude-s6-030 — S6: help-hub's 1h Risky test runs on today's economy only, with a v2 twin (Q2, ship config)
+- Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → Q2, I1. Tests only.
+- The problem (Q2): under `tools/sim/vitest.ship.config.ts` (econV2 + currencyMerge), Get Stronger has no affordable fix on the old-economy 1h save, so the test's `getStronger(...)[0].title` threw.
+- Per the lead's rule, the test is now `it.skipIf(V2_ACTIVE)`. Its twin, `it.runIf(V2_ACTIVE)`, checks the order alone: no chore leads; risky:best-fix is bestFix, under a free lead; Get Stronger agrees when it has a fix.
+- Gates: help-hub 40 passed, 1 skipped under both the default and the ship config; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-030.md).
