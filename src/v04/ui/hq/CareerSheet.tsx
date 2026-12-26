@@ -20,16 +20,17 @@ import { coreStep } from '../empire/Career';
 import { useBulkMode } from '../empire/BulkControl';
 import { Chip, ChipRow, KitButton, LockChip, Num } from '../kit';
 import { rankCapInfo } from './caps';
+import { etaText } from './eta';
 import './hq.css';
 
 /** What each attribute raises, in words (from CORE_EFFECTS; the exact numbers are in the row's title). */
 export const CORE_WHAT: Record<CoreId, string> = {
   might: 'Attack and crit damage', grit: 'HP and defence', hustle: 'Speed and dodge', luck: 'Crit chance and gold found', sorcery: 'Magic and resistance',
 };
-const MODES = [['x1', '×1'], ['x10', '×10'], ['max', 'Max']] as const;
+const MODES = [['max', 'Max affordable'], ['x10', '×10'], ['x1', '×1']] as const;
 
 export function CareerSheet({ company: c, act }: { company: CompanyState; act: Act }) {
-  const [mode0, setMode] = useBulkMode('training', 'x1');
+  const [mode0, setMode] = useBulkMode('training', 'max'); // Tommy (2026-12-26): Max affordable by default
   const mode = mode0 === 'next' ? 'max' : mode0;
   const v = careerView(c), cap = rankCapInfo(c);
   const full = trainToPromotion(c, true), now = trainToPromotion(c);
@@ -60,13 +61,17 @@ export function CareerSheet({ company: c, act }: { company: CompanyState; act: A
     <p className="hq-attr-sub">Every monster gets these. <LockChip what={`Upgrade cap Lv ${v.cap} · rises with promotion`} /></p>
     <ul className="hq-attrs" aria-label="Attributes">{CORES.filter(core => core === 'might' || introAllows(c, 'hq_other_attributes')).map(core => {
       const level = c.attributes[core], capped = level >= v.cap;
-      const plan = bulkPlan(c, coreStep(core), mode, v.cap - level);
+      // Max affordable buys what the wallet covers now; when that is nothing, the button shows one level's price and when
+      // it will be affordable (never a price above the wallet as if it could be bought)
+      const max = bulkPlan(c, coreStep(core), mode, v.cap - level);
+      const plan = !capped && mode === 'max' && !max.count ? bulkPlan(c, coreStep(core), 'x1', 1) : max;
       const name = CONTENT.company.attributes.find(a => a.id === core)?.name ?? core;
-      const label = capped ? `At Lv ${v.cap}` : plan.cost === 0 ? 'Free' : `${mode === 'max' ? 'Max ' : ''}+${plan.count} · `;
-      const why = capped ? 'At this rank’s upgrade cap: promotion raises it' : !plan.affordable ? 'Not enough gold' : undefined;
+      const label = capped ? `At Lv ${v.cap}` : plan.cost === 0 ? 'Free' : `${plan === max && mode === 'max' ? 'Max ' : ''}+${plan.count} · `;
+      const wait = !capped && !plan.affordable ? etaText(c, plan.cost) : null;
+      const why = capped ? 'At this rank’s upgrade cap: promotion raises it' : !plan.affordable ? (wait ? `Affordable ${wait}` : 'Not enough gold') : undefined;
       return <li key={core} className="hq-attr" data-core={core} data-capped={capped || undefined}>
         <UiIcon name={core} />
-        <span className="hq-attr-copy" title={coreText(core)}><b>{name} <i className="hq-lv">Lv {level}</i></b><small>{CORE_WHAT[core]}</small></span>
+        <span className="hq-attr-copy" title={coreText(core)}><b>{name} <i className="hq-lv">Lv {level}</i></b><small>{wait ? <span className="hq-wait" data-wait>{wait}</span> : CORE_WHAT[core]}</small></span>
         <KitButton className="hq-attr-buy" data-intro={core === 'might' ? 'hq-might' : undefined} reason={why} sub={capped ? 'rank cap' : 'gold'}
           onClick={() => act(x => runPlan(x, coreStep(core), plan.count), 'coin')}>
           {label}{!capped && plan.cost > 0 && <Num value={plan.cost} />}</KitButton>
