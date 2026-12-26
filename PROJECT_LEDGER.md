@@ -8945,3 +8945,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (2a63a8d, lead-file f99969a), S7 (4423f58), S2 (a0542da5), S5 (ed6e8647) and S6 (8ba4c04, lead-file commit). Resolved V04App, help-hub and v10-guidance (both lazy preloads kept); a test-only fix-up adds the statement preload to tests/s2-q1-fixes.test.tsx.
 - Gates: tsc 0; vitest 3,412 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-018.md).
+
+<!-- change: 20261226-claude-v1-k1-019 -->
+### 20261226-claude-v1-k1-019 — K1: the Defend dock leads with the best fix while the read is Risky; no Bones pill under the currency merge
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's items (Tommy's "Risky with no next step"; S4's "Bones 0").
+- **Best fix:** `DefendRiskFix` shows S2's `bestFix` as a one-tap chip above the bar when the read is Risky, worse, or an empty boss room. It is read on idle, never in the Defend tap.
+- **Currency merge:** with `currencyMerge` on, the Forge pill is souls and the wallet has no Bones row.
+- **Merge:** merges `origin/claude/v1-ui`.
+- **Gates:** tsc 0; full vitest 3407 passed, 0 failed; build 0; phone e2e **82/82**. [Work log](worklogs/claude/20261226-claude-v1-k1-019.md).
+
+<!-- change: 20261226-claude-v1-k1-020 -->
+### 20261226-claude-v1-k1-020 — V04App mounts the Defend best-fix chip (lead-owned, one line)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit for the lead-owned file.
+- `DefendRiskFix` is mounted after `DefendFix`; the gates are those of k1-019. [Work log](worklogs/claude/20261226-claude-v1-k1-020.md).

@@ -21,6 +21,7 @@ import { haptic, recentPress } from '../system/feel';
 import { Icon } from '../system/primitives';
 import { useOverlay } from './overlay';
 import { kitNum, RankRing, WalletPill } from '../kit';
+import { currencyMerged } from '../../engine/currency';
 import type { Room } from '../rooms';
 
 /**
@@ -43,7 +44,9 @@ const held = (c: CompanyState, k: Currency) => ({ gold: c.gold, souls: c.souls, 
 export type GearTab = 'inventory' | 'forge' | 'treasury';
 const ROOM_CURRENCY: Partial<Record<string, Currency>> = { 'gear:treasury': 'gems', 'gear:forge': 'bones' };
 export function coinsFor(room: Room, gear?: GearTab): [Currency, Currency] {
-  return ['gold', ROOM_CURRENCY[room === 'gear' ? `gear:${gear ?? 'inventory'}` : room] ?? 'souls'];
+  const own = ROOM_CURRENCY[room === 'gear' ? `gear:${gear ?? 'inventory'}` : room];
+  // E9 (S4): with the currency merge on, bones are gold, so the Forge shows the hub's souls, never "Bones 0"
+  return ['gold', own === 'bones' && currencyMerged() ? 'souls' : own ?? 'souls'];
 }
 
 /** The review ring: raids won toward this rank's performance review (full at the top rank). */
@@ -145,7 +148,7 @@ export function WalletSheet({ company, kind, onPick, onClose, onGo }: { company:
     <span>{r.label}</span>{r.note ? <small>{r.note}</small> : <span aria-hidden="true">›</span>}</button>
     : <span className="v8-wallet-link is-static"><span>{r.label}</span>{r.note && <small>{r.note}</small>}</span>}</li>; };
   return <Drawer open={kind !== null} onClose={onClose} title="Wallet">
-    <ul className="ds-wallet-list">{ALL.map(c => <li key={c}><button type="button" className="ds-wallet-row ds-press" data-wallet-row={c} aria-pressed={c === k} onClick={() => { play('tap'); onPick(c); }}>
+    <ul className="ds-wallet-list">{ALL.filter(c => c !== 'bones' || !currencyMerged()).map(c => /* E9: no Bones row once bones are gold */ <li key={c}><button type="button" className="ds-wallet-row ds-press" data-wallet-row={c} aria-pressed={c === k} onClick={() => { play('tap'); onPick(c); }}>
       <UiIcon name={COIN_ICON[c]} /><span><b>{CURRENCY_NAMES[c]}</b><small>{walletGuide(company, c).blurb}</small></span><span className="ds-num">{abbreviate(held(company, c))}</span></button></li>)}</ul>
     <h3 className="ds-cap-label" data-wallet={k}>{CURRENCY_NAMES[k]}: earn here</h3>
     <ul className="v8-wallet-list">{guide.earn.map(row)}</ul>
