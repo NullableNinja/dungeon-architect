@@ -6722,3 +6722,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - `art-source/store-kit/validate.py` PASS.
 - **One fix:** `icons/icon-1024.png` (658 KB) is a store-listing asset, but the service worker would have precached it on every install. `scripts/sw-precache.mjs` SKIP now covers `(icon|maskable)-(512|1024)`. dist/sw.js now lists only icon-192.
 - **Gates:** platform/PWA tests 24/24; build OK. [Work log](worklogs/claude/20261226-claude-pr87-001.md).
+
+<!-- change: 20261226-codex-events-e1-001 -->
+### 20261226-codex-events-e1-001 — Queue 33: deliver Live Events art batch E1
+- Date: 2026-12-26 UTC. Actor: Codex. Branch `codex/events-e1`.
+- Delivered 31 masters with the spec-ordered intake catalog: currency icons, 22 px board stickers, corner jackpots, Shredder parts and nine cups, three event banners and The Big Shred finale. The [display proof](art-source/events-library/gallery/e1.webp) includes the Shredder assembly on cream and basalt and scenes at runtime size.
+- Intake PASS: 31 files. Scratch processing produced 31 WebPs and 15 baked edges. Verified quadrant placement and distinct cups. TypeScript and build passed, content/system 124/124, intake 5/5, processor 4/4, outline check 0 pending, and staged ledger passed. Claude reviews and wires the runtime art. [Work log](worklogs/codex/20261226-codex-events-e1-001.md).
