@@ -19,8 +19,12 @@ import { TUNING } from '../../engine/data';
 import { dungeonName } from '../../engine/data05';
 import type { NextStep } from '../../engine/nextStep';
 import type { RaidOutcome } from '../../engine/raid';
-import { idleMonsters } from '../../engine/staffing';
-import { promotionReason } from '../../engine/whyNot';
+import { idleMonsters, monsterPower } from '../../engine/staffing';
+import { promotionReason, rollReason } from '../../engine/whyNot';
+import { dungeonOf, station } from '../../engine/dungeon';
+import { monsterText } from '../../engine/content';
+import type { BossGate } from '../../engine/types';
+import { defendState, runFix } from '../defend';
 import { uxNextSteps } from '../ux2/nowSteps';
 
 export type AnswerKind = 'ready' | 'raid' | 'report' | 'step' | 'caught-up';
@@ -39,13 +43,51 @@ export interface WhatNext {
 const GATE_NAME = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' } as const;
 const dname = (c: CompanyState, n: number) => { const d = c.dungeons.find(x => x.n === n); return d ? dungeonName(d.n, themeText(d.theme).name) : `Dungeon ${n}`; };
 
-/** The free hire that breaks the move-a-guard loop, when one is on offer. */
-function freeHireFor(c: CompanyState, s: NextStep): NextStep | null {
+/**
+ * Q1-002/003/004 (docs/qa/v1/00_BASELINE.md): an empty boss room with nobody idle. A boss room with two or more guards
+ * can spare one without leaving anything empty, so the answer does that move in one tap (the weakest spare, as the boss
+ * room drawer's own "Move X here" picks from a crowded boss room). Without a spare, a free hire; else the engine's row.
+ */
+function bossFix(c: CompanyState, s: NextStep): NextStep | null {
   if (!s.id.startsWith('boss-desk:') || !('boss' in s.go)) return null;
-  if (idleMonsters(c).length > 0 || c.tavern.candidates.length === 0 || hirePrice(c) !== 0) return null;
+  const { boss: gate, n } = s.go;
+  if (idleMonsters(c).length > 0) return null;
+  const spare = spareGuard(c, n, gate);
+  if (spare) {
+    return { id: `boss-move:${n}:${gate}`, text: `Staff the ${GATE_NAME[gate]}`, cost: 'Free', free: true, go: { apply: true },
+      why: `Move ${spare.name} from the ${GATE_NAME[spare.from]}. It keeps ${spare.left} guard${spare.left === 1 ? '' : 's'}, so nothing is left empty.`,
+      apply: x => { try { return station(x, n, { kind: 'boss', gate }, [spare.uid]); } catch { return x; } } };
+  }
+  if (c.tavern.candidates.length === 0 || hirePrice(c) !== 0) return null;
   const left = Math.max(1, TUNING.freeHires - c.monsters.length);
   return { id: 'free-hire', text: 'Hire a free monster', cost: 'Free', free: true, go: { tab: 'hire' },
-    why: `Nobody is idle, so moving a guard empties another room. Hire first (free for ${left} more), then move one into the ${GATE_NAME[s.go.boss]}.` };
+    why: `Nobody is idle, so moving a guard empties another room. Hire first (free for ${left} more), then move one into the ${GATE_NAME[gate]}.` };
+}
+
+/** The weakest guard of a boss room in dungeon `n` that keeps at least one other guard. */
+export function spareGuard(c: CompanyState, n: number, gate: BossGate): { uid: string; name: string; from: BossGate; left: number } | null {
+  const d = dungeonOf(c, n);
+  const power = (uid: string) => { const m = c.monsters.find(x => x.uid === uid); return m ? monsterPower(c, m) : 0; };
+  let best: { uid: string; from: BossGate; left: number; p: number } | null = null;
+  for (const g of ['final', 'mid', 'mini'] as const) {
+    if (g === gate || d.bosses[g].length < 2) continue;
+    for (const uid of d.bosses[g]) { const p = power(uid); if (!best || p < best.p) best = { uid, from: g, left: d.bosses[g].length - 1, p }; }
+  }
+  if (!best) return null;
+  const m = c.monsters.find(x => x.uid === best!.uid)!;
+  return { uid: best.uid, name: m.name ?? monsterText(m.type).name, from: best.from, left: best.left };
+}
+
+/** Q1-006: Defend greyed out ("Staff Crypt Annex first"): one thing only, Defend's own one-tap fix. */
+function defendFix(c: CompanyState, now: number): NextStep | null {
+  let st;
+  try { st = defendState(c); } catch { return null; }
+  if (st.mode !== 'blocked' || !st.fix) return null;
+  const fix = st.fix, where = dname(c, st.target);
+  const why = `Defend is greyed out until ${where} has a guard.`;
+  if (fix.kind === 'hire') return { id: 'defend-hire', text: 'Hire a monster', why: `${why} Nobody is free to send.`, cost: 'Tavern', free: true, go: { tab: 'hire' } };
+  return { id: `defend-${fix.kind}`, text: fix.label, why: fix.kind === 'relocate' ? `${why} Your strongest move to the Dungeon Heart first.` : why, cost: 'Free', free: true,
+    go: { apply: true }, apply: x => { try { return runFix(x, fix, now); } catch { return x; } } };
 }
 
 /**
@@ -63,12 +105,16 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   const ready = opts.ready?.ready && opts.ready.next !== null && !c.raid ? opts.ready : null;
   if (c.raid) {
     const n = c.raid.dungeon;
-    return { kind: 'raid', more: [], waiting, step: { id: 'resume-raid', text: `Finish the raid at ${dname(c, n)}`, why: 'A party is inside. Defend takes you back to the board.', cost: 'Free', free: true, go: { dungeon: n } } };
+    const wait = rollReason(c.raid.stage); // Q1-013: the raid is waiting on a choice, say which
+    return { kind: 'raid', more: [], waiting, step: { id: 'resume-raid', text: `Finish the raid at ${dname(c, n)}`,
+      why: wait ? `The raid is waiting for you: ${wait.charAt(0).toLowerCase()}${wait.slice(1)}. Defend takes you back to the board.` : 'A party is inside. Defend takes you back to the board.', cost: 'Free', free: true, go: { dungeon: n } } };
   }
   let rows: NextStep[] = [];
   try { rows = uxNextSteps(c, now, today, 3); } catch { rows = []; }
-  const swap = rows[0] ? freeHireFor(c, rows[0]) : null;
-  if (swap) rows = [swap, ...rows.slice(1).filter(r => r.id !== 'free-hire')]; // the hire replaces the move, never sits beside it
+  const swap = rows[0] ? bossFix(c, rows[0]) : null;
+  if (swap) rows = [swap, ...rows.slice(1).filter(r => r.id !== 'free-hire')]; // the fix replaces the engine's move, never sits beside it
+  const blocked = defendFix(c, now);
+  if (blocked) rows = [blocked, ...rows.filter(r => !r.id.startsWith('boss-desk:') && !r.id.startsWith('boss-move:'))]; // one thing only (Q1-006)
   // An Incident Report on the board: its Next raid is the engine's "Win raids", so the report takes that row's place.
   const report = c.lastOutcome ? reportStep(c, c.lastOutcome) : null;
   if (report) rows = rows.filter(r => !r.id.startsWith('raid:'));

@@ -6553,3 +6553,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The chip row is gone: the bar, the Town and S6's Menu reach those rooms. Gear keeps one HQ row ("HQ › Gear").
 - v10-navigation and v1-a11y now reach those rooms the way a player would. `data-intro="hq-career"` is on the rank card.
 - Gates: tsc 0; vitest 2,645 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-007.md).
+
+<!-- change: 20261226-claude-s6-008 -->
+### 20261226-claude-s6-008 — S6: "What should I do next?" answers Q1's lost moments
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). From Q1's baseline: an empty boss room is staffed in one tap from a boss room that can spare a guard (Q1-002/003/004); a greyed-out Defend gets its own fix as the one answer (Q1-006); a raid waiting on a choice names it (Q1-013). The rest were relayed to their owners. Evidence: help-hub 21 passed; vitest 2598 passed, 0 failed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-008.md).
+
