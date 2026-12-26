@@ -6198,3 +6198,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - The lead ruled that gem dust is E5's (behind `store`). E9 no longer zeroes the dust rate or converts held dust. `dungeon.ts` is restored to v1-build's text, and `gemDustPerHour` and the dust parts of the migration and wallet are removed.
 - `currencyMerge` is now bones into gold only, plus the wallet, labels and suffixes.
 - tsc 0; currency and format tests 81 passed. [Work log](worklogs/claude/20261226-claude-v1-e9-006.md).
+
+<!-- change: 20261226-claude-v1-e9-007 -->
+### 20261226-claude-v1-e9-007 — E9: the lead's rulings; the simulator keeps the shipped Forge policy with the merge on; X-09 carry unchanged
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- **Lead's rulings:**
+  - Folded gold can be stolen on a loss and resets at a Buyout (accepted: one currency; Partners carry over).
+  - The Reforge and Audit buttons move to `bonesHeld` (S4, I1).
+  - `abbreviate` stays at one decimal below 1e15.
+- **`simulate.ts` (lead's path, at Q2's request):** with the merge on, the Forge's bones part is paid from a sim-only budget of gold that came in as bones. With the switch off, the policy is identical.
+- **`carriedLevel`:** re-prices with the shipped gold part, so a merge keeps the same level with the merge on (96, not 95).
+- **Doc 41 band at 8–12 h:**
+  - off: 68.3% / 69.0%;
+  - on, before the fix: 42.2% / 31.1%;
+  - on, after: 70.8% / 71.8%, against a 70% cap. That's +2.5 points with the merge; for Q2.
+- **Gates:** tsc 0; 62 tests passed. The full gates follow in E9-008. [Work log](worklogs/claude/20261226-claude-v1-e9-007.md).
