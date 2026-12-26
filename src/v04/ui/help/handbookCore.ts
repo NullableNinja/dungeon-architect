@@ -4,7 +4,7 @@
  * (`./HandbookDrawer`) load as their own chunk after the first screen; everything shown before a page opens lives here.
  *
  * The copy below is Claude's placeholder in the deadpan company voice: plain explanation first, the joke second. ChatGPT
- * may deliver `src/v04/content/handbook.json` (schema in docs/24_V06_CHATGPT_UI_KIT_REQUEST.md); every entry in it that
+ * may deliver handbook.json (schema in docs/24_V06_CHATGPT_UI_KIT_REQUEST.md; since v1.0 S6 kept as content/help/handbook-text.json + handbook-pages.json); every entry in it that
  * validates (known id, non-empty, within the length limit) replaces the placeholder with the same id, and anything
  * missing or invalid falls back here.
  */
@@ -274,19 +274,28 @@ export function mergeHandbookText(data: Obj, problems: string[]): Pick<Handbook,
   return out;
 }
 
-const files = import.meta.glob('../../content/handbook.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
-function parse(text: string | undefined): unknown {
+/**
+ * v1.0 S6 (bundle budget, doc 78 §1.4 Q3): ChatGPT's handbook.json (docs/24) is kept as two files in content/help/:
+ * handbook-text.json (coach, explainers, glossary, drafts) loads with the first screen; handbook-pages.json (the pages)
+ * loads with the Handbook's own chunk (./handbook). The subfolder keeps both out of the engine's content/*.json loaders.
+ * Together they are exactly the old handbook.json.
+ */
+const files = import.meta.glob('../../content/help/handbook-text.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+export function parseJson(text: string | undefined): unknown {
   if (typeof text !== 'string') return undefined;
   try { return JSON.parse(text) as unknown; } catch { return null; }
 }
-/** The parsed handbook.json: undefined when absent, null when it does not parse. ./handbook merges its pages. */
-export const HANDBOOK_JSON: unknown = parse(files['../../content/handbook.json']);
-const text0 = isObj(HANDBOOK_JSON) ? mergeHandbookText(HANDBOOK_JSON, []) : { coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
+/** The delivered first-screen text (coach, explainers, glossary): undefined when absent, null when it does not parse. */
+export const HANDBOOK_TEXT_JSON: unknown = parseJson(files['../../content/help/handbook-text.json']);
+const text0 = isObj(HANDBOOK_TEXT_JSON) ? mergeHandbookText(HANDBOOK_TEXT_JSON, []) : { coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
 // v1.0 S6: today's words (partners; gold once the currency merge is on): ./copyRules
 const text = { coach: currentRecord(text0.coach), explainers: currentRecord(text0.explainers), glossary: currentRecord(text0.glossary) };
 const titles: Record<PageId, string> = { ...PH_PAGE_TITLES };
-if (isObj(HANDBOOK_JSON)) for (const p of deliveredPages(HANDBOOK_JSON, [])) titles[p.id] = p.title;
 for (const id of Object.keys(titles) as PageId[]) titles[id] = currentWords(titles[id]);
+/** ./handbook (lazy) passes the delivered page titles once it loads, so "?" labels and page titles agree. */
+export function setDeliveredTitles(pages: readonly Pick<HandbookPage, 'id' | 'title'>[]): void {
+  for (const p of pages) titles[p.id] = currentWords(p.title);
+}
 
 /** Coach marks for the guided first raid, keyed by step. */
 export const COACH: Record<CoachId, string> = text.coach;
