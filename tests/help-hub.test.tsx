@@ -411,3 +411,14 @@ describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyF
     expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
   });
 });
+
+describe('lead ruling (H1 h1-010): after a loss the engine\'s first row is not overridden', () => {
+  it('the boss-room override runs only when no loss is waiting', () => {
+    const c = newCompany('s6-ruling', 0);
+    expect(whatNext(c, NOW, TODAY).step!.id).toMatch(/^boss-move:/); // no loss: the one-tap move
+    const lost = { ...c, lossStreak: 1 };
+    const a = whatNext(lost, NOW, TODAY);
+    expect(a.step!.id.startsWith('boss-move:')).toBe(false); // the engine's own first row leads
+    expect(a.step!.id).toBe(uxNextSteps(lost, NOW, TODAY, 1)[0]!.id);
+  });
+});
