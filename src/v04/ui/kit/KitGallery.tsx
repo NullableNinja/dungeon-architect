@@ -21,6 +21,7 @@ const TABS: KitBarTab[] = [
   { id: 'town', label: 'Town', icon: v05File('town', 'tavern-base') ?? ui('ui-company') },
   { id: 'dungeons', label: 'Dungeons', icon: ui('ui-dungeons') },
   { id: 'crew', label: 'Crew', icon: ui('ui-crew') },
+  { id: 'gear', label: 'Gear', icon: ui('ui-blacksmith') },
   { id: 'hq', label: 'HQ', icon: ui('ui-company'), dot: true },
 ];
 

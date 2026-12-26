@@ -83,9 +83,10 @@ it('MainBar hides walkthrough tabs (absent, slot kept) and always shows Defend',
   const host = document.createElement('div'); document.body.appendChild(host);
   rAct(() => createRoot(host).render(<MainBar current="town" here onGo={() => {}} dots={{}} defend={<button type="button" className="v10-defend">Defend</button>} hidden={['crew', 'hq']} />));
   const nav = host.querySelector('nav')!;
-  expect([...nav.querySelectorAll('[data-bar]')].map(b => b.getAttribute('data-bar'))).toEqual(['town', 'dungeons']);
+  expect([...nav.querySelectorAll('[data-bar]')].map(b => b.getAttribute('data-bar'))).toEqual(['town', 'dungeons', 'gear']);
   expect(nav.querySelectorAll('[data-bar-hidden]')).toHaveLength(2);
-  expect(nav.children).toHaveLength(5);
+  expect([...nav.querySelectorAll('[data-bar]')].map(b => b.getAttribute('data-bar'))).not.toContain('crew');
+  expect(nav.children).toHaveLength(6); // Town · Dungeons · Crew(hidden) · Defend · Gear · HQ(hidden)
   expect(nav.querySelector('.v10-defend')).toBeTruthy();
 });
 

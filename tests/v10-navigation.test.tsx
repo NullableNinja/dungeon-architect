@@ -116,17 +116,18 @@ describe('Defend: states and targets', () => {
 });
 
 describe('the information architecture', () => {
-  it('four bar rooms around Defend (Town · Dungeons · DEFEND · Crew · HQ); the Town is home; drill-ins sit under their opener', () => {
-    expect(BAR.map(b => b.id)).toEqual(['town', 'dungeons', 'crew', 'hq']);
-    expect(barOf('gear')).toBe('town'); // the Forge is in the Town
-    expect(barOf('gear', 'hq')).toBe('hq'); // opened from Company HQ, it sits under HQ
+  it('five bar rooms around Defend (Town · Dungeons · Crew · DEFEND · Gear · HQ); the Town is home; drill-ins sit under their opener', () => {
+    // Tommy, 2026-12-26 ("Where are those items on the bar?!"): Gear is a tab again, between Defend and HQ.
+    expect(BAR.map(b => b.id)).toEqual(['town', 'dungeons', 'crew', 'gear', 'hq']);
+    expect(barOf('gear')).toBe('gear'); // a tab root of its own
+    expect(barOf('gear', 'hq')).toBe('gear'); // wherever it was opened from
     expect(barOf('hire', 'crew')).toBe('crew'); // Crew's Hire button
     expect(barOf('company')).toBe('hq');
     for (const r of ROOMS) expect(trail(r)[0]).toBe('town');
     expect(trail('gear')).toEqual(['town', 'gear']);
     expect(trail('company')).toEqual(['town', 'hq', 'company']);
     expect(PARENT.town).toBeNull();
-    expect(ROOMS.filter(isTabRoot)).toEqual(['town', 'dungeons', 'crew', 'hq']);
+    expect(ROOMS.filter(isTabRoot)).toEqual(['town', 'dungeons', 'crew', 'hq', 'gear']);
     for (const r of ROOMS) expect(ROOM[r].line.length).toBeLessThanOrEqual(32); // one short line each
   });
 
@@ -204,12 +205,12 @@ describe('V04App navigation', () => {
     await calm();
   };
 
-  it('the bar: a Main landmark, exactly five slots with Defend in the middle; Home is the Town; the room header names the room', async () => {
+  it('the bar: a Main landmark, six slots with Defend after Crew (Tommy: Gear is a tab); Home is the Town; the room header names the room', async () => {
     await mount();
     const items = [...nav().querySelectorAll('button')].map(b => b.textContent);
-    expect(items).toHaveLength(5);
-    expect(items[2]).toMatch(/^Defend/);
-    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Town', 'Dungeons', 'Crew', 'HQ']);
+    expect(items).toHaveLength(6);
+    expect(items[3]).toMatch(/^Defend/);
+    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Town', 'Dungeons', 'Crew', 'Gear', 'HQ']);
     expect(bar('town').getAttribute('aria-current')).toBe('page');
     expect(title()).toBe('Town');
     expect(document.querySelectorAll('h1')).toHaveLength(1);
@@ -227,18 +228,18 @@ describe('V04App navigation', () => {
     await mount();
     await click(bar('hq'));
     // the HQ desk is a lazy tab (bundle budget, K1 k1-017): wait for its chunk like the Crew and Gear tabs
-    await vi.waitFor(() => expect(document.querySelector('[data-hq="gear"]')).not.toBeNull(), { timeout: 5000 });
-    await click(document.querySelector('[data-hq="gear"]'));
+    await vi.waitFor(() => expect(document.querySelector('[data-hq="company"]')).not.toBeNull(), { timeout: 5000 });
+    await click(document.querySelector('[data-hq="company"]'));
     await calm();
-    expect(title()).toBe('Gear');
+    expect(title()).toBe('Company');
     expect(bar('hq').getAttribute('aria-current')).toBe('true'); // opened from HQ, it sits under HQ
     expect(document.querySelector('.v10-room-back')!.getAttribute('aria-label')).toBe('Back to Company HQ');
-    // A sheet over Gear: Escape closes it and the room stays.
+    // A sheet over Company: Escape closes it and the room stays.
     await click(document.querySelector('.v10-room-help'));
     expect(dialog('Employee Handbook')).toBeTruthy();
     await escape();
     expect(dialog('Employee Handbook')).toBeNull();
-    expect(title()).toBe('Gear');
+    expect(title()).toBe('Company');
     // Then one level at a time: the phone's Back (the same stack) and Escape.
     reactAct(() => { backStack.pop(); });
     await settle();
