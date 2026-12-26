@@ -6444,6 +6444,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
 - Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
 
+<!-- change: 20261226-claude-v1-e1-004 -->
+### 20261226-claude-v1-e1-004 — E1b: lead-owned hook in data05.ts for economy v2 (identical while off)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. **Touches a lead-owned file** (`engine/data05.ts`), in its own commit per doc 78 §2.
+- Upgrades, adding a trap, the supervisor hire and supervisor income read econV2's `dungeonStep`, `wallMult` and `magStep`; today's formula exactly while off. [Work log](worklogs/claude/20261226-claude-v1-e1-004.md).
 
 <!-- change: 20261226-claude-e3c-003 -->
 ### 20261226-claude-e3c-003 — E3c: merge claude/v1-build @ 2b1a525 (preview build, canonical features.ts)
@@ -6465,6 +6469,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - `SeasonRoom` shows a labelled "Preview test kit" in the preview build only: it starts the event slice if needed and grants 5 Swag Bags and 400 Merit, because events open only on 28 Dec. The real game never shows it.
 - `tests/v1-season-ui.test.tsx`: 10 passed; season, lint and a11y tests pass; `npx tsc --noEmit`: 0.
 - [Work log](worklogs/claude/20261226-claude-e3c-005.md).
+<!-- change: 20261226-claude-v1-e1-007 -->
+### 20261226-claude-v1-e1-007 — E1b: economy v2 option D (lead-approved): magnitude ladder, ×1.10 seamless levels, time-based soft wall, scratch-read Ready, partners ⌊(D−3)^2.2⌋ at +3%
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind `featureOn('econV2')`; off is unchanged.
+- D1 150 … D5 1.5T, ×1,000 to D13, ×10 to D200, then +0.05 decades a dungeon (finite at D1000). The soft wall is about L40 everywhere, with a line on the level button. Ready uses 16 scratch raids at 60% or better. Partners agree across the sale, the Buyout screen and the estimate. Fixes Q2's two partners bugs.
+- Sim, 15 h, 4 seeds: smoke 83–94% at 8–12 h (band 75–92%); the wall starts at 12–15 h (62–81%). **The first hours are easier than today** (71–93%); next with Q2.
+- Gates: tsc 0; vitest 2594 passed / 180 skipped / 0 failed; phone e2e 78/78 with econV2 on. [Work log](worklogs/claude/20261226-claude-v1-e1-007.md).
+
 <!-- change: 20261226-claude-v1-s5-001 -->
 ### 20261226-claude-v1-s5-001 — S5: one HQ hub, with the rank card and Silent Partners up front
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1 (claude/v1-ui). Owned paths only: `ui/hq/**`, `Buyout.tsx`.
@@ -6698,6 +6709,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e3c-007 — E3c: merge claude/v1-build @ 9c83b12 (New in preview hub)
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done. Ledger kept both sides. This entry was added in the following commit (e3c-008), because the merge commit went in without it.
 - [Work log](worklogs/claude/20261226-claude-e3c-007.md).
+<!-- change: 20261226-claude-preview-hub-002 -->
+### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
 
 <!-- change: 20261226-claude-e3c-008 -->
 ### 20261226-claude-e3c-008 — E3c: "Season pass" link for E3's preview entry
@@ -7223,6 +7237,24 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
+<!-- change: 20261226-claude-v1-e1-015 -->
+### 20261226-claude-v1-e1-015 — E1b: the soft wall is visible: ~20 min wall, and a "time to move on" line on every upgrade while Ready (lead ruling)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. These are read-outs only; no price or pay changes.
+- Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-015.md).
+
+<!-- change: 20261226-claude-v1-e1-016 -->
+### 20261226-claude-v1-e1-016 — E1b: v2 smoke trimmed (late hero step ×1.53) and the Merger fee on the ladder (dedicated starvation)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
+- 8 seeds, v2 alone:
+  - smoke 8–12 h pooled roaming 82.6% (was 89.8%), dedicated 85.5%;
+  - wall 30–40 h 53.8%;
+  - dedicated longest starved ≤ 28.4 min (was 155–435).
+- Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-016.md).
+
+<!-- change: 20261226-claude-v1-e1-017 -->
+### 20261226-claude-v1-e1-017 — E1b: roster.ts hook: the Merger fee on the v2 ladder (×1 off)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. A one-line hook in E8's hook file, in its own commit; E8 told. [Work log](worklogs/claude/20261226-claude-v1-e1-017.md).
+
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, stream S7) on `claude/v1-town`, for the orchestrator's `claude/v1-ui`.
@@ -7369,6 +7401,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-decisions-009 -->
 ### 20261226-claude-decisions-009 — decisions from Q1's first playtest: the fix is the loudest button; boss rooms fill in route order when short-handed
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Two rows in doc 43, from `docs/qa/v1/00_BASELINE.md` (`claude/v1-q1` 6e747ba). [Work log](worklogs/claude/20261226-claude-decisions-009.md).
+
 <!-- change: 20261226-codex-narrative-pass-001 -->
 ### 20261226-codex-narrative-pass-001 — Handbook and guidance narrative pass
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 29, `codex/narrative-pass`.
@@ -7965,6 +7998,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - The previous commit (acb4cac) updated the line count but left `ceoPhaseQuote({ chapter: 8 })` expecting `undefined`. It now expects `COPY.ceos.holdings.phase2`.
 - `tests/site-visit-copy2.test.tsx` passes 14/14. [Work log](worklogs/claude/20261226-claude-pr80-002.md).
+
 <!-- change: 20261226-codex-store-kit-001 -->
 ### 20261226-codex-store-kit-001 — Store art and PWA icon set
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 27, codex/store-kit.

@@ -82,14 +82,18 @@ export const ECON_V2 = {
     /** Ready (doc 70 §3.6.6): a full-raid scratch read of the next dungeon (`boardScore`, 16 raids) wins at least this share. */
     readyRead: 0.6,
     goldTimes: 10,
+    /** Crew hires and Merger fees on the ladder (`ladderFactor`). */
+    sinksOnLadder: true,
   },
   /** Option D hero step past D4 (B2's): attack/magic and HP a dungeon. Armour keeps today's. */
   /**
    * Heroes. `early`: an extra multiplier on D1, D2, D3, D4's heroes only (it does not carry into later dungeons): Q2
-   * measured v2's on-ramp twice as fast as today's (D2 clear 0.96 h against a 1.2 h floor). `late*`: option D's step
-   * past the escalation cap (B2's ×1.5 / ×1.53).
+   * measured v2's on-ramp twice as fast as today's (D2 clear 0.96 h against a 1.2 h floor). `late*`: the step past the
+   * escalation cap (option D's B2 ×1.5 / ×1.53, trimmed to ×1.53 / ×1.56).
    */
-  hero: { early: [1, 1.35, 1.3, 1.15] as number[], lateDungeonPower: 1.5, lateHpPower: 1.53 },
+  // Lead ruling 2026-12-26: trim the smoke so the combined run (econV2 + currencyMerge) reads roaming ≤ 90%. 8 seeds,
+  // v2 alone, 8–12 h pooled: ×1.50 89.8% → ×1.53 82.6% (dedicated 85.5%); the never-seller wall at 30–40 h is 53.8%.
+  hero: { early: [1, 1.35, 1.3, 1.15] as number[], lateDungeonPower: 1.53, lateHpPower: 1.56 },
   /** Option D partners (doc 70 §3.4): offer ⌊(D − 3)^2.2⌋, +3% each; sell when the sale at least doubles the bonus. */
   partners: { base: 3, power: 2.2, sharePct: 3, unlockDungeon: 5 },
 };
@@ -116,6 +120,11 @@ export const magStep = (n: number) => {
 export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); return r <= 3 ? r : 2 * r - 3; };
 /** The dungeon whose level cap (doc 70 §3.6.5: +15 a dungeon to 90, then +10; E8 owns the cap) first admits item level L: gear of level L is priced at that dungeon's magnitude. */
 export const dungeonForLevel = (level: number) => { const L = Math.max(1, Math.floor(Number.isFinite(level) ? level : 1)); return L <= 90 ? Math.ceil(L / 15) : 6 + Math.ceil((L - 90) / 10); };
+/**
+ * Doc 70 §3.6.3, every sink on the ladder: a price that today does not grow by dungeon (crew hires, Merger fees) is
+ * multiplied by this, so its share of income stays today's: magStep(n) ÷ today's raid-gold step 1.42^(n − 1). ×1 off.
+ */
+export const ladderFactor = (n: number) => (ECON_V2.enabled && ECON_V2.curve.sinksOnLadder ? magStep(n) / 1.42 ** (Math.max(1, n) - 1) : 1);
 /** A dungeon step: today's `growth`^(n − 1) while off, `magStep(n)` when on. */
 export const dungeonStep = (n: number, growth: number) => (ECON_V2.enabled ? magStep(n) : growth ** (Math.max(1, n) - 1));
 /** The soft wall on a level price: ×1 off, and ×`wallGrowth` a level past `par` when on. */
