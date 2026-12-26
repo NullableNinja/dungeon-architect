@@ -19,6 +19,7 @@ import './loadPlugins'; // E3b / E3c registrations, when their folders are prese
 import { FootBar, KitButton, PaperTabs, TitleBar } from '../kit'; // K1's kit (LANGUAGE §6b)
 import { useMusic, useStinger } from '../music'; // E7: the event music state
 import './liveEvents.css';
+import { useMusicRoute } from '../music';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-US');
 export function stepText(c: CompanyState, s: Step): string {
@@ -76,7 +77,7 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
   const setTab = (t: string) => (onTab ? onTab(t as TabId) : setOwn(t));
   const { clock, now } = useClock();
   const ref = useRef<HTMLDivElement>(null);
-  useMusic('event'); // E7 (doc 77): the hub plays the event theme while open
+  useMusicRoute('events'); // E7 (doc 77 §6): the events music
   useStinger(company.liveEvents?.finale ? `finale:${company.liveEvents.finale.instance}` : null, company.liveEvents?.finale ? 'clear' : null);
   useEffect(() => { act(c => c); ref.current?.focus(); const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ev = company.liveEvents;

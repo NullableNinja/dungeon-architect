@@ -14,6 +14,7 @@ import { featureOn } from '../../engine/features';
 import { Frame, KitButton, Panel, PaperTabs, Section, TitleBar } from '../kit';
 import { UiIcon } from '../art';
 import './store.css';
+import { useMusicRoute } from '../music';
 
 export type StoreTab = 'spend' | 'get';
 export interface StoreScreenProps {
@@ -31,6 +32,7 @@ const TABS = [{ id: 'spend', label: 'Spend gems' }, { id: 'get', label: 'Get gem
 
 export function StoreScreen({ company, onBack, onOpenRoom, initialTab = 'spend' }: StoreScreenProps) {
   const [tab, setTab] = useState<StoreTab>(initialTab);
+  useMusicRoute('store'); // E7 (doc 77 §6): the quiet menu music while the Store is up
   const gems = Math.max(0, Math.floor(company.gems ?? 0));
   return <Frame className="st-store">
     <section aria-label="Store" data-tab={tab}>
