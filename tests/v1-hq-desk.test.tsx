@@ -229,3 +229,22 @@ describe('the Remodel entry (S5)', () => {
     }
   });
 });
+
+describe('the rank card on E8\'s real caps (featureOn(\'caps\'))', () => {
+  it('caps on, a fresh company at Dungeon 1: "Rank cap 2 · rises at Dungeon 3"; capped at rank 2 with E8\'s reason', async () => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    const { whyCapped } = await import('../src/v04/engine/caps');
+    setFeature('caps', true);
+    try {
+      const c = load('fresh');
+      expect(rankCapInfo(c)).toMatchObject({ cap: 2, risesAt: 3, capped: false, chip: 'Rank cap 2 · rises at Dungeon 3' });
+      const at = { ...c, rank: 2 };
+      const info = rankCapInfo(at);
+      expect(info.capped).toBe(true);
+      expect(info.why).toBe(whyCapped(at, 'rank'));
+      const r = await render(c, Date.now());
+      expect(r.host.querySelector('[data-rank-cap]')!.textContent).toBe('Rank cap 2 · rises at Dungeon 3');
+      await r.done(); r.host.remove();
+    } finally { setFeature('caps', false); }
+  });
+});

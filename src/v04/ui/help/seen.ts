@@ -10,6 +10,7 @@ import { promotionTarget } from '../../engine/roster';
 import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
 import type { CoachId, ExplainerId, PageId } from './handbook';
+import { featureOn } from '../../engine/features'; // v1.0 S6
 import { FEATURE_IDS, announceMark, announcementPending, isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
 
 /**
@@ -211,6 +212,11 @@ export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
   // v1.0 B7 (docs/43 C6): Silent Partners with the buyout; the Competitor Analysis meta with its department.
   silent_partners: 'buyout', intel_division: 'site_visits', market_research: 'site_visits', contract_terms: 'site_visits', hall_of_records: 'site_visits',
 };
+/** v1.0 S6 (Q1-012): the Handbook page that explains a department (its own id first), so a lock chip can open it. */
+export function pageOfFeature(f: FeatureId): PageId | null {
+  const pages = (Object.keys(PAGE_FEATURE) as PageId[]).filter(id => PAGE_FEATURE[id] === f);
+  return pages.find(id => id === (f as string)) ?? pages[0] ?? null;
+}
 /**
  * FQ-01 (docs/audits/2026-12-26-v029-final-qa.md): Package A shipped without FeatureIds, so its split pages (stars,
  * hostile_takeover, overtime_shifts) follow its own gates: Stars count from the first raid; Special Projects open at the
@@ -218,8 +224,9 @@ export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
  */
 export const RETIRED_PAGES: readonly PageId[] = ['performance_stars', 'special_projects'];
 const PROJECT_PAGES: readonly PageId[] = ['hostile_takeover', 'overtime_shifts'];
-/** Whether a page is left out of the Handbook (a retired duplicate). */
+/** Whether a page is left out of the Handbook (a retired duplicate, or a v1.0 feature whose switch is off). */
 export function pageHidden(_c: CompanyState | undefined, id: PageId): boolean {
+  if (id === 'live_events') return !featureOn('liveEvents'); // v1.0 S6: a page for a switched-off feature is absent
   return RETIRED_PAGES.includes(id);
 }
 /** "Opens after Dungeon 3" while a page's department is still closed (it would spoil the rollout), else null. */

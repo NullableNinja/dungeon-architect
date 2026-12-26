@@ -33,6 +33,7 @@ import { mergerMoment } from '../reward/moments';
 import { withReward } from '../reward/store';
 import { Preview } from '../Unlocks';
 import type { Act } from '../act';
+import { whyCapped } from './caps'; // E8's names (stubs until engine/caps.ts lands)
 import { BUST, MonsterTile } from './MonsterTile';
 import { CrewIcon } from './Popover';
 import { mergeFor, nameOf, num, postingOf, RARITY_LABEL, rosterRows, type MergePlan, type Row } from './model';
@@ -91,6 +92,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
         <h3 className="fl-name">{nameOf(m)}</h3>
         <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
         <p className="fl-xp"><span>Lv {m.level}<span className="fl-cap"> / {cap}</span></span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: xp }} /></span><span>{row?.atCap ? 'max' : `${Math.round(xp * 100)}%`}</span></p>
+        {row?.capNote && <p className={`fl-capwhy${row.capNote.startsWith('Frozen') ? ' is-frozen' : ''}`} data-cap-line>{row.capNote}</p>}
         <p className="fl-postrow"><span className={`fl-where${post ? '' : ' is-idle'}`}>{post ? `D${post.n} · ${post.place}` : 'Break room · no desk'}</span>
           <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-haspopup="dialog" aria-label={`Post ${nameOf(m)} to a desk`} onClick={() => setSheet('post')}>
             <img src={v05File('ui', 'emblem-relocate')} alt="" />Post</button></p>
@@ -151,7 +153,7 @@ function Overview({ company, act, m, onNotice }: { company: CompanyState; act: A
     <p className="fl-note">{roleNote[spec.role]}{spec.taunt ? ' Draws enemy attacks.' : ''}</p>
     <dl className="fl-ledger fl-record" aria-label="Service record">
       <div><dt>Grade</dt><dd>{gradeTitle(careerGrade(m.level).index)}</dd></div>
-      <div><dt>Level</dt><dd>{m.level} of {monsterLevelCap(company, m)}{m.level < monsterLevelCap(company, m) ? ` · ${num(m.xp)} / ${num(xpToNext(m.level))} XP` : ''}</dd></div>
+      <div><dt>Level</dt><dd>{m.level} of {monsterLevelCap(company, m)}{m.level < monsterLevelCap(company, m) ? ` · ${num(m.xp)} / ${num(xpToNext(m.level))} XP` : whyCapped(company, 'monsterLevel') ? ` · ${whyCapped(company, 'monsterLevel')}` : ''}</dd></div>
       {(m.renewals ?? 0) > 0 && <div><dt>Career renewals</dt><dd>{m.renewals} · +{(m.renewals ?? 0) * 10}% stats</dd></div>}
       <div><dt>Career</dt><dd>{careerOf(m) ? careerPathName(m.type, careerOf(m)!.id) : 'none yet'}</dd></div>
       <div><dt>Gear worn</dt><dd>{SLOTS.filter(k => m.gear[k]).length} of {SLOTS.length}</dd></div>

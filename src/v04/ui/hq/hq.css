@@ -187,6 +187,19 @@
 .hq-meters--sheet { margin-top: 0; color: var(--ds-text); }
 .hq-note-line { margin: 0; color: var(--ds-text-2); font: 600 var(--t-caption)/1.35 var(--f-body); }
 
+
+/* ---- the promotion ceremony on the kit (Lane 4 prototype `hq`, "Promoted") ---- */
+.hq-promo { display: grid; justify-items: center; gap: var(--s2); width: 100%; max-width: 360px; margin: 0 auto; padding: var(--s4) var(--s2); color: var(--ds-on-dark); text-align: center; }
+.hq-promo-badge.v1-ceremony-seal::before { background: radial-gradient(circle, var(--v9-mustard) 0%, transparent 70%); opacity: .45; }
+.hq-promo-kicker { color: var(--v9-mustard); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; }
+.hq-promo-title { margin: 0; color: var(--ds-on-dark); font: 400 var(--t-display)/1.05 var(--f-brush); }
+.hq-promo-speech { max-width: 32ch; margin: 0; color: var(--ds-on-dark); opacity: .85; font: 400 var(--t-body)/1.35 var(--f-hand); }
+.hq-promo-gains { list-style: none; margin: var(--s1) 0 0; padding: 0; display: grid; gap: var(--s1); justify-self: stretch; text-align: left; }
+.hq-promo-gains li { display: flex; gap: var(--s2); font: 700 var(--t-body)/1.3 var(--f-body); }
+.hq-promo-gains li::before { content: '+'; color: var(--role-crew); font-weight: 900; }
+.hq-promo .k-lockchip, .hq-promo .k-lockchip b { color: var(--ds-text); }
+.hq-promo-next { margin: 0; color: var(--ds-on-dark); opacity: .8; font: 600 var(--t-caption)/1.35 var(--f-body); }
+
 /* =====================================================================================================================
    4. Keyframes
    ================================================================================================================== */

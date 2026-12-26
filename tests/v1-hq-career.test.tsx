@@ -74,3 +74,18 @@ describe('the Career sheet', () => {
     await r.done();
   });
 });
+
+describe('the promotion ceremony on the kit (PromotionCard)', () => {
+  it('says the rank, the new title, every changed number but the cap (which is the lock chip), and the next goal', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { PromotionCard } = await import('../src/v04/ui/hq/PromotionCard');
+    const { rankTitle } = await import('../src/v04/engine/content');
+    const html = renderToStaticMarkup(<PromotionCard rank={8} still />);
+    expect(html).toContain(`Promoted · rank 8 of ${MAX_RANK}`);
+    expect(html).toContain(rankTitle(8));
+    for (const g of promotionGains(8).filter(g => g.id !== 'training')) expect(html).toContain(g.text.replace(/&/g, '&amp;'));
+    expect(html).toContain(`Upgrade cap Lv ${rankCap(7)} → ${rankCap(8)}`);
+    expect(html).toContain('class="hq-promo-badge v1-ceremony-seal"'); // the reward ladder anchors here
+    expect(html).not.toContain('confetti'); // still: no burst
+  });
+});

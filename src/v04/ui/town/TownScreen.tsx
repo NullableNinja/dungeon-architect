@@ -13,7 +13,7 @@ import { UiIcon } from '../art';
 import { play, setTownAmbience } from '../sound';
 import { haptic, nope, reducedMotion } from '../system/feel';
 import { Icon } from '../system/primitives';
-import { DisplayHeading, KitButton } from '../kit';
+import { KitButton, StreetArrow, StreetHead } from '../kit';
 import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
@@ -21,19 +21,24 @@ import { artIdOf, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, tow
 import { districtName, duringFirstDungeon, startStop, todoSides, townStops, type TownStop } from './places';
 import './town.css';
 
-/** Parallax factors per scroll px: the back row of the town in shadow, the road and the bunting. */
-export const PARALLAX = { back: 0.26, road: 1, bunting: 0.8 } as const;
+/** Parallax factors per scroll px: the back row (T art) or the three skyline strips (S repaint), the road and the bunting. */
+export const PARALLAX = { back: 0.26, road: 1, bunting: 0.8, far: 0.08, mid: 0.16, near: 0.28 } as const;
 /** The back row: the town's own facades, small and in shadow with their windows lit (the skyline). Main Street's, which
  * the street loads anyway, so the skyline costs no extra image weight (LANGUAGE §8: ≤ 400 KB first view). */
 const BACK_ROW: readonly TownArtId[] = ['tavern', 'headoffice', 'mergers', 'elevator', 'tavern', 'mergers', 'headoffice', 'elevator', 'tavern', 'mergers'];
 /** The lamp between places keeps the library's proportions (T 96×360, S 120×560). */
 const LAMP = (() => { const p = townPiece('lamp'); return p ? ({ aspectRatio: `${p.w} / ${p.h}` } as CSSProperties) : undefined; })();
-/** The S repaint's tileable skyline strips (far, mid, near), when the build has them; until then the back row of facades. */
-const SKYLINE = (['far', 'mid', 'near'] as const).flatMap(id => { const url = townFile(`skyline-${id}-base`) ?? townFile(`skyline-${id}`); return url ? [{ id, url }] : []; });
 /** Facades load this many places either side of the one in the middle (and stay once loaded). */
 const LOAD_NEAR = 2;
 const cssUrl = (stem: string) => { const u = townFile(stem); return u ? `url(${u})` : 'none'; };
-const SCENE = { '--tw-road-art': cssUrl('road-base'), '--tw-bunting-art': cssUrl('bunting-base') } as CSSProperties;
+/** The S1–S3 repaint (Town queue item 31) has landed when its skyline strips are in the build: the street then draws the
+ * painted sky, the three skyline layers and the fog instead of the gradient sky and the back row of facades. */
+export const PAINTED = !!townFile('skyline-far-base');
+const SCENE = { '--tw-road-art': cssUrl('road-base'), '--tw-bunting-art': cssUrl('bunting-base'),
+  ...(PAINTED ? { '--tw-sky-art': cssUrl('sky-base'), '--tw-sl-far-art': cssUrl('skyline-far-base'), '--tw-sl-mid-art': cssUrl('skyline-mid-base'),
+    '--tw-sl-near-art': cssUrl('skyline-near-base'), '--tw-fog-art': cssUrl('fog-base') } : {}) } as CSSProperties;
+/** The painted lamp's lit layer (S repaint: 120×560 with a lit glass), drawn over the lamp. */
+const lampLit = () => { const p = townPiece('lamp'); const u = townArtUrl('lamp', 'lit'); return p?.lit && u ? { u, style: at(p, p.lit) } : null; };
 /** The places open when the player last walked the street, per company (a newly opened place unfolds once). */
 const openedSeen = new Map<string, string>();
 /** The place the player left the Town at (coming back lands there); none yet = open on the next step. */
@@ -45,6 +50,8 @@ export const resetTownMemory = () => { lastPlace = null; openedSeen.clear(); };
 const at = (p: TownPiece, b: TownBox): CSSProperties => ({ left: `${(b.x / p.w) * 100}%`, top: `${(b.y / p.h) * 100}%`, width: `${(b.w / p.w) * 100}%`, height: `${(b.h / p.h) * 100}%` });
 const img = (src: string | undefined, className: string, style?: CSSProperties) =>
   src ? <img className={className} src={src} style={style} alt="" loading="lazy" decoding="async" draggable={false} /> : null;
+
+const LIT_LAMP = lampLit();
 
 /** One animated part: every frame stacked; town.css runs the swap (or the state shows one frame). */
 function Part({ id, piece, name, frame, busy }: { id: string; piece: TownPiece; name: string; frame?: number; busy: boolean }) {
@@ -67,7 +74,8 @@ function FacadeArt({ id, f, lot, near }: { id: string; f: FacadeState; lot: bool
   const busy = !!(f.free || f.count);
   return <>
     {img(base, 'tw-face')}
-    {!lot && piece?.lit && img(townArtUrl(id, 'lit'), `tw-lit${(piece.lit.w * piece.lit.h) / (piece.w * piece.h) > 0.06 ? ' is-big' : ''}`, at(piece, piece.lit))}
+    {!lot && piece?.lit && img(townArtUrl(id, 'lit'), piece.door ? 'tw-lit is-paint' // S repaint: a full painted lit facade, shown as painted
+      : `tw-lit${(piece.lit.w * piece.lit.h) / (piece.w * piece.h) > 0.06 ? ' is-big' : ''}`, at(piece, piece.lit))}
     {!lot && piece && Object.keys(piece.parts ?? {}).map(name => <Part key={name} id={id} piece={piece} name={name} frame={f.frames?.[name]} busy={busy} />)}
     {near && <span className="tw-refl" aria-hidden="true">{img(base, '')}</span>}
   </>;
@@ -87,7 +95,7 @@ const Stop = memo(function Stop({ s, j, here, near, load, fresh, onTap }: { s: T
       <span className="tw-pool" aria-hidden="true" style={piece?.door ? { left: `${((piece.door.x + piece.door.w / 2) / piece.w) * 100}%` } : undefined} />
       {load && <FacadeArt id={id} f={s.f} lot={lot} near={near} />}
     </button>
-    <span className="tw-lamp" aria-hidden="true" style={LAMP}>{img(townArtUrl('lamp'), '')}<i className="tw-glow" /></span>
+    <span className="tw-lamp" aria-hidden="true" style={LAMP}>{img(townArtUrl('lamp'), '')}{LIT_LAMP && img(LIT_LAMP.u, 'tw-lamp-lit', LIT_LAMP.style)}<i className="tw-glow" /></span>
   </div>;
 });
 
@@ -106,8 +114,8 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   for (let k = cur - LOAD_NEAR; k <= cur + LOAD_NEAR; k++) loaded.current.add(k);
   if (stop.kind === 'place') lastPlace = stop.b.id;
   const [directory, setDirectory] = useState(false);
-  const street = useRef<HTMLDivElement>(null), back = useRef<HTMLDivElement>(null), skyline = useRef<HTMLDivElement>(null);
-  const road = useRef<HTMLDivElement>(null), bunting = useRef<HTMLDivElement>(null);
+  const street = useRef<HTMLDivElement>(null), back = useRef<HTMLDivElement>(null);
+  const road = useRef<HTMLDivElement>(null), bunting = useRef<HTMLDivElement>(null), skyline = useRef<HTMLDivElement>(null);
 
   // Newly opened places unfold once (the town fills in as dungeons are cleared), remembered per company for the session.
   const opened = stops.filter(s => s.kind === 'place').map(s => s.b.id).join(',');
@@ -123,9 +131,10 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   const width = () => street.current?.querySelector<HTMLElement>('.tw-slot')?.offsetWidth || 0;
   const parallax = useCallback((x: number) => {
     if (back.current) back.current.style.transform = `translate3d(${-x * PARALLAX.back}px,0,0)`;
-    skyline.current?.querySelectorAll<HTMLElement>('.tw-sl').forEach((el, k) => { el.style.backgroundPositionX = `${-x * (0.08 + k * 0.1)}px`; });
     if (road.current) road.current.style.backgroundPositionX = `${-x * PARALLAX.road}px`;
     if (bunting.current) bunting.current.style.backgroundPositionX = `${-x * PARALLAX.bunting}px`;
+    const sl = skyline.current;
+    if (sl) { sl.style.setProperty('--sx-far', `${-x * PARALLAX.far}px`); sl.style.setProperty('--sx-mid', `${-x * PARALLAX.mid}px`); sl.style.setProperty('--sx-near', `${-x * PARALLAX.near}px`); }
   }, []);
   const frame = useRef(0);
   const onScroll = useCallback(() => {
@@ -190,19 +199,15 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   const sub = stop.kind === 'lot' ? 'More places open as you clear dungeons' : take ? null : stop.f.free && stop.b.id === 'elevator' ? stop.f.free : stop.f.sub;
   const walk = (dir: 1 | -1) => { play('tap'); go(cur + dir); };
 
-  return <section className="tw" aria-label="Town" style={SCENE}>
-    {/* The kit's street head, built from its pieces at h2: the shell's room header is the screen's one h1. */}
-    <div className="k-head k-head--street">
-      <div className="k-head-text"><DisplayHeading level={2}>{districtName(stop.b)}</DisplayHeading>
-        <p><span className="tw-line">{cur + 1} of {stops.length} · {sides.total ? <b>{sides.total} to do</b> : 'All caught up'}</span></p></div>
-      <div className="k-head-actions"><KitButton variant="outline" className="tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
-        aria-label={`Directory: every place and what is waiting${sides.total ? `, ${sides.total} to do` : ''}`}>Directory</KitButton></div>
-    </div>
+  return <section className={`tw${PAINTED ? ' is-painted' : ''}`} aria-label="Town" style={SCENE}>
+    <StreetHead title={districtName(stop.b)}
+      sub={<span className="tw-line">{cur + 1} of {stops.length} · {sides.total ? <b>{sides.total} to do</b> : 'All caught up'}</span>}
+      action={<KitButton variant="outline" className="tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
+        aria-label={`Directory: every place and what is waiting${sides.total ? `, ${sides.total} to do` : ''}`}>Directory</KitButton>} />
     <div className="tw-scene" onKeyDown={onKey}>
       <div className="tw-sky" aria-hidden="true" />
-      {SKYLINE.length > 0 && <div className="tw-skyline" ref={skyline} aria-hidden="true">
-        {SKYLINE.map(l => <span key={l.id} className={`tw-sl is-${l.id}`} style={{ backgroundImage: `url(${l.url})` }} />)}</div>}
-      {SKYLINE.length === 0 && <div className="tw-back" ref={back} aria-hidden="true">
+      {PAINTED && <div className="tw-skyline" ref={skyline} aria-hidden="true"><i className="tw-sl tw-sl-far" /><i className="tw-sl tw-sl-mid" /><i className="tw-sl tw-sl-near" /></div>}
+      {!PAINTED && <div className="tw-back" ref={back} aria-hidden="true">
         {[...BACK_ROW, ...BACK_ROW].map((id, k) => { const p = townPiece(id); if (!p) return null;
           return <span key={k} className="tw-bb" style={{ '--ar': (p.w / p.h).toFixed(4), '--bh': `${Math.round(100 * Math.min(1, p.h / 800))}%` } as CSSProperties}>
             {img(townArtUrl(id), 'tw-bb-face')}{p?.lit && img(townArtUrl(id, 'lit'), 'tw-bb-lit', at(p, p.lit))}</span>; })}
@@ -211,6 +216,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
       <div className="tw-curb" aria-hidden="true" />
       <div className="tw-road" ref={road} aria-hidden="true" />
       <div className="tw-wet" aria-hidden="true" />
+      {PAINTED && <div className="tw-fog" aria-hidden="true" />}
       <div className="tw-street" ref={street} onScroll={onScroll} onPointerDown={released} onWheel={released} role="group"
         aria-label={`${districtName(stop.b)}: swipe, or use the arrow keys, to walk between places`}>
         {stops.map((s, j) => <Stop key={s.kind === 'lot' ? `lot:${s.b.id}` : s.b.id} s={s} j={j} here={j === cur} near={Math.abs(j - cur) <= 1} load={loaded.current.has(j)}
@@ -218,10 +224,10 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
       </div>
       <div className="tw-bunting" ref={bunting} aria-hidden="true" />
       <div className="tw-vignette" aria-hidden="true" />
-      <button type="button" className="k-arrow tw-arrow is-prev ds-press" disabled={cur === 0} onClick={() => walk(-1)}
-        aria-label={`Previous place${sides.left ? ` · ${sides.left} to do that way` : ''}`}><Icon name="back" />{sides.left > 0 && <i aria-hidden="true">{sides.left}</i>}</button>
-      <button type="button" className="k-arrow tw-arrow is-next ds-press" disabled={cur === stops.length - 1} onClick={() => walk(1)}
-        aria-label={`Next place${sides.right ? ` · ${sides.right} to do that way` : ''}`}><Icon name="next" />{sides.right > 0 && <i aria-hidden="true">{sides.right}</i>}</button>
+      <StreetArrow dir="prev" disabled={cur === 0} count={sides.left} onClick={() => walk(-1)}
+        label={`Previous place${sides.left ? `, ${sides.left} to do` : ''}`} />
+      <StreetArrow dir="next" disabled={cur === stops.length - 1} count={sides.right} onClick={() => walk(1)}
+        label={`Next place${sides.right ? `, ${sides.right} to do` : ''}`} />
     </div>
     <div className={`k-place tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}`} aria-live="polite">
       <div className="tw-card-copy" key={`${stop.kind}:${stop.b.id}`}>
@@ -236,7 +242,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
         <span className="tw-amt"><UiIcon name="gold" />+{abbreviate(away.gold)} gold</span>
         {away.souls > 0 && <span className="tw-amt"><UiIcon name="soul" />+{abbreviate(away.souls)}</span>}
         {away.gems > 0 && <span className="tw-amt">+{away.gems} gem{away.gems === 1 ? '' : 's'}</span>}
-        <button type="button" className="ds-btn ds-btn--buy ds-press" data-town-collect onClick={() => act!(c => collectAll(c, Date.now()), 'coin')}>Collect</button>
+        <KitButton variant="buy" data-town-collect onClick={() => act!(c => collectAll(c, Date.now()), 'coin')}>Collect</KitButton>
       </p>}
       {!take && sub && <p className="tw-sub" key={`sub:${stop.b.id}`}>{sub}</p>}
     </div>
