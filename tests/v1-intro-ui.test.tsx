@@ -99,3 +99,14 @@ describe('S2 coach ids', () => {
     expect(introRaidChrome(newCompany('plain'))).toEqual({ autopilot: false, speed: false });
   });
 });
+
+describe('S2 raid chrome rule', () => {
+  it('hides chips, flags New · Auto at b6 and the one-line party card in D1; nothing outside the walkthrough', async () => {
+    const { introRaidRule, raidHookRegistered } = await import('../src/v04/ui/intro/raidHooks');
+    const hooks = import.meta.glob('../src/v04/ui/raid/hooks.tsx');
+    expect(raidHookRegistered).toBe(Object.keys(hooks).length > 0); // registered exactly when S2's hooks are on the branch
+    const c = introSync(startRaid(markIntro(newPlayerCompany('ui-rule'), BEAT_CARDS.premise), 1));
+    expect(introRaidRule(c)).toEqual({ autopilot: true, speed: true, autoNew: false, partyLine: true });
+    expect(introRaidRule(newCompany('plain'))).toEqual({ autopilot: false, speed: false, autoNew: false, partyLine: false });
+  });
+});

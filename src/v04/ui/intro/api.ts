@@ -16,20 +16,23 @@ export { introAllows, introTabVisible, introActive, cardDue, type IntroFeature, 
 export const introTarget = (target: CoachTarget): { 'data-intro': CoachTarget } => ({ 'data-intro': target });
 /**
  * Rooms that publish their own coach ids (S2's `data-coach`, src/v04/ui/raid/hooks.tsx RAID_COACH) are matched too, so
- * they need no `introTarget`. The first visible match in document order wins.
+ * they need no `introTarget`. Tried in this order after `data-intro`; the first visible match wins.
  */
 export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
   roll: ['raid.roll'],
   speed: ['battle.speed', 'raid.speed'],
   auto: ['raid.autopilot'],
   'card-offer': ['raid.first-card'],
-  'boss-room': ['raid.alarm'],
+  'boss-room': ['raid.boss-room', 'raid.alarm'],
   battle: ['battle.teams'],
-  'trap-tile': ['raid.board'],
+  'trap-tile': ['raid.trap'],
+  fork: ['raid.fork'],
 };
-/** The CSS selector of a target (the layer uses it; tests and e2e may too). */
-export const introSelector = (target: CoachTarget) =>
-  [`[data-intro="${target}"]`, ...(ROOM_COACH_IDS[target] ?? []).map(id => `[data-coach="${id}"]`)].join(', ');
+/** The CSS selectors of a target, in priority order (the layer tries each in turn). */
+export const introSelectors = (target: CoachTarget): string[] =>
+  [`[data-intro="${target}"]`, ...(ROOM_COACH_IDS[target] ?? []).map(id => `[data-coach="${id}"]`)];
+/** All of a target's selectors as one CSS selector list (tests and e2e). */
+export const introSelector = (target: CoachTarget) => introSelectors(target).join(', ');
 
 /** For S2's `setRaidChromeHidden`: the dock chips the walkthrough hides now (Speed until b1b, Autopilot until b6). */
 export const introRaidChrome = (c: CompanyState): { autopilot: boolean; speed: boolean } =>

@@ -6211,3 +6211,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-009 -->
 ### 20261226-claude-v1-e6-009 — E6: b5 coach marks follow S5's Career sheet (new target `hq-career`)
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. I1 accepted E6's target names; with Might moved into S5's Career sheet, b5 rings the sheet's opener (`hq-career`) then the Might Upgrade (`hq-might`). tsc 0; intro tests 27 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-009.md).
+
+<!-- change: 20261226-claude-v1-e6-010 -->
+### 20261226-claude-v1-e6-010 — E6: S2's raid hooks (fork, trap, boss-room ids; chip and party-card rule)
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Coach marks use S2's `raid.fork`, `raid.trap`, `raid.boss-room`; `ui/intro/raidHooks.ts` registers the walkthrough's rule with S2's `setRaidChromeHidden` (chips hidden until b1b/b6, "New · Auto" at b6, one-line party card in D1) through an eager glob, so it activates when S2's hooks merge. Evidence: tsc 0; full vitest 2603 passed / 180 skipped; checked against S2's hooks file in a scratch worktree (registered, 7 passed). [Work log](worklogs/claude/20261226-claude-v1-e6-010.md).
