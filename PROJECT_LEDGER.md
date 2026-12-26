@@ -5443,3 +5443,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-008 -->
 ### 20261226-claude-redesign-orch-008 — Redesign v2: first review (lane 2) and kit promotions
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit gains lane 2 tile variants and a compact detail hero; review.cjs scans rendered text for banned words. [Work log](worklogs/claude/20261226-claude-redesign-orch-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-009 -->
+### 20261226-claude-redesign-orch-009 — Redesign v2 glossary: Bestiary and monetization words; the store lives in the Treasury
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b/§5. Open [Tommy]: Case Files album into the Bestiary. [Work log](worklogs/claude/20261226-claude-redesign-orch-009.md).

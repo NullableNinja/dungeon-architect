@@ -64,6 +64,13 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Temp** | A monster rented for one raid (Temp Agency) | interim, contractor |
 | **Acting supervisor** | The stand-in (25% pay) who runs Dungeon 1 until it's cleared | interim supervisor, temp supervisor |
 | **Paying post** | A post that earns (the frontier's plus 6 per cleared dungeon); "Fill every paying post" vs "Fill all N posts" | productive desk, active desk |
+| **Bestiary** | The room of every monster, hero, Lord and dungeon you've met | compendium, codex, album |
+| **Dossier** | One Bestiary entry | card, entry (on controls) |
+| **Page** | A group of dossiers that pays gems when complete | set, collection |
+| **Do Not Disturb sign** | The ad-free purchase | remove ads, premium |
+| **Sponsored memo** | An opt-in rewarded ad | watch ad, video |
+| **Expense Account** | A 30-day pass that does not auto-renew | subscription, VIP, battle pass |
+| **Welcome Packet** | The one-time starter pack | starter bundle, deal |
 | **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
 | **Gear** | Equippable items | loot (loot = what a raid drops, before it's gear), items |
 | **Upgrade** | Raise a level by paying (gear at the Forge, attributes at HQ) | train, improve, level up (as a button) |
@@ -104,9 +111,10 @@ its new home, or as a one-line hand-off card while the transition is explained.
 **Gems are premium** (Tommy): a few are earned in play and players can buy more; there is also an ad-free purchase.
 This supersedes doc 51 §6's "no currency can be bought" for gems only. Pending the monetization plan (doc 73), the
 redesign keeps every other ethics rule and the fairness rule **gems never buy PvP power**; a gem price is always shown
-next to the earned way to get the same thing where one exists; no paid retry, no countdown in red. The gem shop, the
-ad-free offer and rewarded-ad prompts are prototyped by the monetization planner in `shop/`; lanes link to
-`../../shop/index.html` and never build their own store.
+next to the earned way to get the same thing where one exists; no paid retry, no countdown in red. The store lives in the **Treasury** (C5 already pairs it with gems); the HUD keeps no "+" and the wallet's Gems row
+links to the Treasury. The gem shop, the ad-free offer and rewarded-ad prompts are prototyped by the monetization
+planner in `shop/` (doc 73; no pop-up offers, no countdowns, real money always shown, two taps to buy); lane 3's
+Treasury hosts its entry and links to `../../shop/index.html`; no other room builds a store.
 
 ## 3. Numbers
 
@@ -177,8 +185,7 @@ Heights are at 390×844: HUD 52 px, bottom bar 64 px (Defend raised to 78), so t
 
 **HUD (every screen except Ceremony): 52 px, never changes height.**
 Left: the rank ring (44 px, opens Head Office). Middle: at most two currency stubs (C5): gold always, plus the
-room's currency; on a hub the second stub is souls. Right: Menu (44 px). No third stub, no "+" that opens a store
-(there is no store). Tapping a stub opens the **wallet sheet** (lane 3): every currency, what it's for, where to get it.
+room's currency; on a hub the second stub is souls. Right: Menu (44 px). No third stub and no "+" on any stub. Tapping a stub opens the **wallet sheet** (lane 3): every currency, what it's for, where to get it.
 
 **Room header (Hub, List): inside the room body, not a second fixed bar.** Title in `--f-brush` `--t-h1`, subtitle
 (C4) in `--t-caption` `--text-2`, "?" at the right. 56 px total. It scrolls away with the content on lists; the filter
@@ -337,6 +344,7 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2: Bestiary, Dossier, Page; Do Not Disturb sign, Sponsored memo, Expense Account, Welcome Packet. §2b/§5: the store lives in the Treasury, no "+" on HUD stubs. | All lanes, shop, bestiary |
 | 2026-12-26 | §2: Acting supervisor, Paying post (from lane 2). | All lanes, intro |
 | 2026-12-26 | §2/§2b: Tommy's merge map: five currencies (Gold, Souls, Red Tape, Partners, Gems), bones fold into gold, Memo from the Board, Strategy Board into Boardroom, Item Audit into Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable (shop/). | All lanes, endless, events, shop |
 | 2026-12-26 | §3 N2/N10 magnitudes and suffixes; new §3b the ladder (L1 lock, L2 soft wall, L3 Ready for Dungeon N, L4 no seam, L5 visible prestige, L6 income ladder); §6 what "tacky" means. From Tommy via the lead. | All lanes, endless, events |
