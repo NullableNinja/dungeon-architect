@@ -6118,3 +6118,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e5-003 — E5 seams in lead-owned `dungeon.ts` and `roster.ts` (separate commit)
 - Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
 - `dungeon.ts` `pendingIncome`: gem dust reads `gemDustPerManagerHour()` (0.125 off, 0 on). `roster.ts` `signContract`: pays through `payContract` (150/600 gems off; souls and Mythic from D11 on). Same error text with the switch off. [Work log](worklogs/claude/20261226-claude-e5-003.md).
+
+<!-- change: 20261226-claude-e5-004 -->
+### 20261226-claude-e5-004 — `ui/store` joins the token-only system sheets in `tests/v1-system-lint.test.ts` (separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Adds `src/v04/ui/store` to `SYSTEM_DIRS`, so the Store's sheet is held to tokens only instead of the shrink-only baseline (stricter, not a skip). [Work log](worklogs/claude/20261226-claude-e5-004.md).
