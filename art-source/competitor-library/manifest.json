@@ -1122,6 +1122,332 @@
       "height": 256,
       "alpha": true,
       "tile": "none"
+    },
+    {
+      "id": "basement_walk_1",
+      "file": "walk/basement_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "basement_walk_2",
+      "file": "walk/basement_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "basement_walk_3",
+      "file": "walk/basement_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "basement_walk_4",
+      "file": "walk/basement_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "basement_secret",
+      "file": "walk/basement_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "basement_door",
+      "file": "walk/basement_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "parking_walk_1",
+      "file": "walk/parking_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "parking_walk_2",
+      "file": "walk/parking_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "parking_walk_3",
+      "file": "walk/parking_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "parking_walk_4",
+      "file": "walk/parking_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "parking_secret",
+      "file": "walk/parking_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "parking_door",
+      "file": "walk/parking_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "crypt_walk_1",
+      "file": "walk/crypt_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "crypt_walk_2",
+      "file": "walk/crypt_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "crypt_walk_3",
+      "file": "walk/crypt_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "crypt_walk_4",
+      "file": "walk/crypt_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "crypt_secret",
+      "file": "walk/crypt_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "crypt_door",
+      "file": "walk/crypt_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "legal_walk_1",
+      "file": "walk/legal_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "legal_walk_2",
+      "file": "walk/legal_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "legal_walk_3",
+      "file": "walk/legal_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "legal_walk_4",
+      "file": "walk/legal_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "legal_secret",
+      "file": "walk/legal_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "legal_door",
+      "file": "walk/legal_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_brimstone",
+      "file": "ceos/brimstone.webp",
+      "kind": "sprite",
+      "cells": 2,
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_brimstone_bust",
+      "file": "ceos/brimstone_bust.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_ossuary",
+      "file": "ceos/ossuary.webp",
+      "kind": "sprite",
+      "cells": 2,
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_ossuary_bust",
+      "file": "ceos/ossuary_bust.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "event_M1",
+      "file": "events/M1.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M2",
+      "file": "events/M2.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M3",
+      "file": "events/M3.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M4",
+      "file": "events/M4.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M5",
+      "file": "events/M5.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M6",
+      "file": "events/M6.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M7",
+      "file": "events/M7.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M8",
+      "file": "events/M8.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
     }
   ]
 }

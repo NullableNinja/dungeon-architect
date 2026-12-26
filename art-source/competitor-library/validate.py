@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Competitor Analysis CA-1 and CA-2 source art against Doc 58 §15."""
+"""Validate the Competitor Analysis source art against Doc 58 §15."""
 
 from itertools import product
 import json
@@ -33,6 +33,10 @@ DOOR_OPEN = (163, 343, 221, 728)
 AGENT_CLASSES = ('knight', 'mage', 'cleric', 'rogue', 'ranger', 'barbarian', 'bard', 'paladin')
 AGENT_POSES = ('idle', 'contact', 'passing', 'action')
 AGENT_BASELINE = 225
+RIVAL_ART_BATCHES = (
+    (('basement', 'parking', 'crypt', 'legal'), ('brimstone', 'ossuary'),
+     ('M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'), False),
+)
 
 
 def sheet_ids():
@@ -78,6 +82,20 @@ def expected_manifest():
             entries.append(manifest_entry(f'bust_{agent}', f'agents/pb/bust_{agent}.webp', 'sprite',
                                           (256, 256), True))
     entries.append(manifest_entry('chaperone_kit', 'kit/chaperone_kit.webp', 'kit', (1024, 256), True, cells=4))
+    for biomes, ceos, events, elite_kit in RIVAL_ART_BATCHES:
+        for biome in biomes:
+            for variant in WALK_VARIANTS:
+                asset_id = f'{biome}_secret' if variant == 'secret' else f'{biome}_walk_{variant}'
+                entries.append(manifest_entry(asset_id, f'walk/{biome}_{variant}.webp', 'surface',
+                                              WALK_SIZE, False, 'x'))
+            entries.append(manifest_entry(f'{biome}_door', f'walk/{biome}_door.webp', 'stand', (384, 768), True))
+        for rival in ceos:
+            entries.append(manifest_entry(f'ceo_{rival}', f'ceos/{rival}.webp', 'sprite', (1024, 512), True, cells=2))
+            entries.append(manifest_entry(f'ceo_{rival}_bust', f'ceos/{rival}_bust.webp', 'sprite', (256, 256), True))
+        for event in events:
+            entries.append(manifest_entry(f'event_{event}', f'events/{event}.webp', 'surface', (512, 384), False))
+        if elite_kit:
+            entries.append(manifest_entry('elite_kit', 'kit/elite_kit.webp', 'kit', (1024, 256), True, cells=4))
     return {'schemaVersion': 1, 'entries': entries}
 
 
@@ -157,11 +175,11 @@ def check_icons():
     return len(seen)
 
 
-def check_ceo():
+def check_ceo(rival):
     project = ROOT.parents[1]
     audit = runpy.run_path(str(project / 'docs/style/character-audit/scripts/metrics.py'))['analyse']
     bodies = []
-    with open_asset('ceos/undertow.webp', (1024, 512), True) as atlas:
+    with open_asset(f'ceos/{rival}.webp', (1024, 512), True) as atlas:
         for index, pose in enumerate(('idle', 'action')):
             cell = atlas.crop((index * 512, 0, (index + 1) * 512, 512))
             alpha = check_alpha(cell, pose)
@@ -169,14 +187,14 @@ def check_ceo():
             assert opaque and abs(opaque[3] - 450) <= 6, (pose, 'baseline', opaque)
             bodies.append(cell)
     assert bodies[0].tobytes() != bodies[1].tobytes(), 'CEO poses are duplicates'
-    with open_asset('ceos/undertow_bust.webp', (256, 256), True) as bust:
-        check_alpha(bust, 'Undertow bust')
+    with open_asset(f'ceos/{rival}_bust.webp', (256, 256), True) as bust:
+        check_alpha(bust, f'{rival} bust')
         for name, cell in zip(('idle', 'action', 'bust'), (*bodies, bust), strict=True):
             stats = audit(cell)
             assert .72 <= stats['fill_h'] <= .76, (name, 'Doc 51 fill height', stats['fill_h'])
             assert stats['gold'] <= .04, (name, 'Doc 51 gold share', stats['gold'])
             assert stats['outline'] == 0, (name, 'source already has a white rim')
-            print(f"Undertow {name}: fill {stats['fill_h']:.3f}, gold {stats['gold']:.3%}, no white rim.")
+            print(f"{rival.title()} {name}: fill {stats['fill_h']:.3f}, gold {stats['gold']:.3%}, no white rim.")
 
 
 def check_agent_style(cell, name, audit, *, baseline):
@@ -221,11 +239,31 @@ def main():
         seam, floor = check_walk(biome)
         print(f'{biome}: 25 cross-panel seams, maximum mean RGB error {seam:.3f}/255, max floor edge share {floor:.3%}.')
     icons = check_icons()
-    check_ceo()
+    check_ceo('undertow')
     check_agents()
-    print(f"PASS: {len(paths)} CA-1 and CA-2 source WebPs, {len(manifest['entries'])} IDs, 10 walk panels, "
-          f"2 open archways, 3 CEO poses including the bust, {icons} icon cells, "
-          "16 P-B agents with 64 poses, 16 matching busts and 4 Chaperone overlays.")
+    walk_count = len(BIOMES)
+    ceo_count = 1
+    event_count = 0
+    for biomes, ceos, events, elite_kit in RIVAL_ART_BATCHES:
+        walk_count += len(biomes)
+        ceo_count += len(ceos)
+        event_count += len(events)
+        for biome in biomes:
+            seam, floor = check_walk(biome)
+            print(f'{biome}: 25 cross-panel seams, maximum mean RGB error {seam:.3f}/255, max floor edge share {floor:.3%}.')
+        for rival in ceos:
+            check_ceo(rival)
+        for event in events:
+            with open_asset(f'events/{event}.webp', (512, 384), False):
+                pass
+        if elite_kit:
+            with open_asset('kit/elite_kit.webp', (1024, 256), True) as atlas:
+                for index in range(4):
+                    check_alpha(atlas.crop((index * CELL, 0, (index + 1) * CELL, CELL)), f'Elite overlay {index}')
+    print(f"PASS: {len(paths)} Competitor Analysis source WebPs, {len(manifest['entries'])} IDs, "
+          f"{walk_count * 5} walk panels, {walk_count} open archways, {ceo_count * 3} CEO poses and busts, "
+          f"{event_count} event vignettes, {icons} icon cells, 16 P-B agents with 64 poses, "
+          "16 matching agent busts and 4 Chaperone overlays.")
 
 
 if __name__ == '__main__':

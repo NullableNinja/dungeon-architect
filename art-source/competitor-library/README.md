@@ -46,3 +46,11 @@ The source delivery adds 16 P-B Mascot Field Agent strips and 16 matching busts,
 The 1024 × 256 strips use four 256 px cells. The 256 × 256 busts and the four Chaperone overlays use lossless WebP with alpha. The overlay order is moustache and glasses, blank visitor lanyard, trilby, clip-on tie. Apply the runtime paper edge during integration.
 
 [Phone-size review on cream and basalt](gallery/ca-2-agents.webp). Run the library validator to check cell size, transparency, pose distinction, baseline, fill, gold share and unoutlined edges.
+
+## CA-3 Brimstone and Ossuary
+
+Four walk routes cover the Brimstone Basement and Level B13, and the Ossuary Crypt and Hall of Litigation. Each includes four rooms, an amber-lit secret, a clean stand-up door, the same 48 px jamb across all joins and a y560 floor line. Mortimer Coalbrook and Sir Ambrose Quillbone have left-facing idle and action poses with matching busts.
+
+The first eight event vignettes use their live IDs M1–M8. M5 also fits the water cooler brief B4. The image IDs are event_M1 through event_M8, with exact uppercase basenames retained for runtime mapping.
+
+[Walk joins, open doors, CEO poses and event headers](gallery/ca-3-rivals.webp).
