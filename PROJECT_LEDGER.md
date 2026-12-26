@@ -10149,3 +10149,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - the Defend tap (S2 and the lead).
 - [Work log](worklogs/claude/20261226-claude-v1-q3-009.md).
 
+<!-- change: 20261226-claude-v1-q3-010 -->
+### 20261226-claude-v1-q3-010 — baseline §15: the small-screen runs filled in
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3.
+- Small screen (360×640): fresh 100 and 106 ms; 20 h 211 and 255 ms.
+- Only 2 runs each: the other three did not start because I moved the local config away mid-run.
+- 20 h stays over the line on small, from the odds read (§14).
+- [Work log](worklogs/claude/20261226-claude-v1-q3-010.md).
+
