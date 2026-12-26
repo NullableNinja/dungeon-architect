@@ -5456,3 +5456,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l5-010 — Redesign v2 Lane 5: fix the onboarding page's load error
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
 - An unescaped apostrophe in onboarding's ROOM.summary (since `-007`) stopped the page loading; escaped. All 10 lane5 pages pass `node --check` and load with 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-010.md).
+
+<!-- change: 20261226-claude-redesign-l5-011 -->
+### 20261226-claude-redesign-l5-011 — Redesign v2 Lane 5: re-skin to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- On kit §25 (LANGUAGE §6b): Memo goals gold-framed, Settings tools outlined, Handbook questions as cream rows. review.cjs: 10 rooms, 0 fails, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-011.md).
