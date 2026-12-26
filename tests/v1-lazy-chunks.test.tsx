@@ -8,6 +8,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HandbookDrawer, HelpButton } from '../src/v04/ui/help/Help';
+import { pageParts } from '../src/v04/ui/help/questions'; // v1.0 S6 (not the lazy chunk)
 import { handbookPage } from '../src/v04/ui/help/handbook';
 import { handbookLoaded, prefetchScreens, RewardRevealScreen } from '../src/v04/ui/lazyScreens';
 import { RewardHost } from '../src/v04/ui/reward/RewardHost';
@@ -41,7 +42,7 @@ describe('lazy Handbook and reward reveal', () => {
     const help = host.querySelector<HTMLButtonElement>('button.v6h-help')!;
     expect(help.getAttribute('aria-label')).toBe(`Help: ${handbookPage('traps').title}`);
     reactAct(() => help.click());
-    expect(document.body.textContent).toContain(handbookPage('traps').body);
+    for (const part of Object.values(pageParts(handbookPage('traps').body))) if (part) expect(document.body.textContent).toContain(part); // v1.0 S6: answer, two lines, example, the rest
     // The reveal's chunk was prefetched with them: a queued moment plays through the root host.
     expect(RewardRevealScreen).toBeTypeOf('function');
     await reactAct(async () => { showReward(chestMoment('Supply Crate', [])); await new Promise(r => setTimeout(r, 5)); });

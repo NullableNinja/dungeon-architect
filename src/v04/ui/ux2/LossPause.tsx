@@ -13,7 +13,7 @@ import { lossReason } from '../juice/statement';
 import { strongerExtras } from './batch';
 
 /** Losses in a row after which Auto-continue stops and invites hand play (was 3 before the readiness decisions). */
-export const AUTO_LOSS_PAUSE = 2;
+export { AUTO_LOSS_LIMIT as AUTO_LOSS_PAUSE } from '../results/lossStreak'; // one source (results/lossStreak.ts)
 
 export type LossFix = { kind: 'apply'; title: string; cost: string; apply: (c: CompanyState) => CompanyState } | { kind: 'herd'; line: string };
 /** The one-line reason ("the Heart crew was outmatched") and the one fix, for a lost raid. */
@@ -39,8 +39,9 @@ export function LossPause({ company, o, streak, act, onHand }: { company: Compan
     <p className="ux2-loss-why" data-loss-why><b>Why we lost:</b> {why}.</p>
     {fix.kind === 'apply'
       ? <div className="ux2-loss-fix" data-loss-fix="apply"><p><b>The one fix:</b> {fix.title}</p>
-          <button type="button" className="v4-secondary" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03 */ }}>{fix.cost === 'Free' ? 'Do it · Free' : `Do it · ${fix.cost}`}</button></div>
+          <button type="button" className="v4-primary" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03 */ }}>{fix.cost === 'Free' ? 'Do it · Free' : `Do it · ${fix.cost}`}</button></div>
       : <p className="ux2-loss-fix" data-loss-fix="herd"><b>The one fix:</b> {fix.line}</p>}
-    <button type="button" className="v4-primary ux2-hand" data-hand-play onClick={onHand}>Try this one by hand</button>
+    {/* Q1-005 (lead rule): a fix to apply is the red primary; hand play steps back */}
+    <button type="button" className={`${fix.kind === 'apply' ? 'v4-secondary' : 'v4-primary'} ux2-hand`} data-hand-play onClick={onHand}>Try this one by hand</button>
   </section>;
 }

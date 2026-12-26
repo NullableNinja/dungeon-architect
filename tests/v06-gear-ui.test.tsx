@@ -5,6 +5,8 @@ import { equip, grantItem, levelItemCost, toggleLock } from '../src/v04/engine/a
 import { CONTENT, gearDef } from '../src/v04/engine/content';
 import { itemStats } from '../src/v04/engine/forge';
 import { CHESTS, chestPrice } from '../src/v04/engine/treasury';
+import { planChests } from '../src/v04/engine/bulk';
+import { formatNumber } from '../src/v04/engine/currency';
 import { abbreviate } from '../src/v04/engine/format';
 import { GearScreen } from '../src/v04/ui/GearScreen';
 import type { Act } from '../src/v04/ui/act';
@@ -28,11 +30,11 @@ describe('Gear tab — inventory', () => {
   it('renders every item as a rarity-framed cell with worn and lock badges', () => {
     const c = company();
     const html = renderToStaticMarkup(<GearScreen company={c} act={act} />);
-    expect(html.match(/class="g6-cell"/g)).toHaveLength(3);
+    expect(html.match(/k-tile--item/g)).toHaveLength(3); // v1.0 S4: K1's ItemTile
     expect(html).toContain('data-rarity="rare"');
-    expect(html).toContain('g6-badge worn');
+    expect(html).toContain('k-wearer');
     expect(html).toContain(`worn by ${c.monsters[0]!.name}`);
-    expect(html).toContain('g6-badge locked');
+    expect(html).toContain('gx-lock-badge');
     expect(html).toContain(', locked');
     expect(html).toContain('Weapon');
     expect(html).toContain('Trinket');
@@ -41,14 +43,14 @@ describe('Gear tab — inventory', () => {
     const html = renderToStaticMarkup(<GearScreen company={company()} act={act} />);
     expect(html).toMatch(/3 \/ 200 items/);
     expect(html).toContain('Equip best');
-    expect(html).toContain('aria-label="Equip best gear"');
+    expect(html).toMatch(/aria-label="Equip best( gear| · \d+ better items? waiting)"/);
     expect(html).toContain('Auto-merge');
   });
   it('S4: the docked item card shows the best item, its stats now → next and one Upgrade', () => {
     const c = company();
     const html = renderToStaticMarkup(<GearScreen company={c} act={act} />);
-    expect(html).toContain('data-item-panel');
-    expect(html).toContain(`${gearDef(c.inventory[0]!.defId).name}, selected`); // the rare weapon is the best item
+    expect(html).toContain('k-detail is-docked');
+    expect(html).toContain(`id="gx-item-title">${gearDef(c.inventory[0]!.defId).name}<`); // the rare weapon is the best item
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('Affix');
     expect(html).toContain('>Upgrade<');
@@ -79,7 +81,9 @@ describe('Gear tab — treasury', () => {
     expect(html.match(/class="g6-chest-card"/g)).toHaveLength(3);
     for (const chest of CHESTS) {
       expect(html).toContain(chest.name);
-      expect(html).toContain(`Open ${chest.name} for ${chestPrice(c, chest.id)} ${chest.currency}`);
+      // Tommy (2026-12-26): the gold crate's picker starts on Max affordable, never a price above the wallet.
+      const n = chest.currency === 'gold' ? planChests(c, chest.id, 'max').n : 1;
+      expect(html).toContain(n <= 1 ? `Open ${chest.name} for ${formatNumber(chestPrice(c, chest.id))} ${chest.currency}` : `Open ${n} ${chest.name}s for ${formatNumber(planChests(c, chest.id, 'max').cost)} ${chest.currency}`);
     }
     expect(html).toContain('At least 1 Rare or better');
     expect(html).toContain('Guaranteed Legendary within 7 chests');

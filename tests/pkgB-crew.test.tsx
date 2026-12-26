@@ -409,7 +409,7 @@ describe('Crew actions and the dock: engine calls', () => {
     await reactAct(async () => { await new Promise(r => setTimeout(r, 60)); });
     click($('[data-crew-actions]'));
     const opt = $('[data-opt="fill"]')!;
-    expect(opt.textContent).toContain(`hire ${plan.hires.n}`);
+    expect(opt.textContent!.toLowerCase()).toContain(`hire ${num(plan.hires.n)}`);
     if (plan.posted || plan.hires.n) {
       click(opt);
       // the bill first: nothing has changed yet
@@ -422,12 +422,13 @@ describe('Crew actions and the dock: engine calls', () => {
       expect(live.c.gold).toBe(staffEveryDesk(start).company.gold);
     } else expect(opt.getAttribute('aria-disabled')).toBe('true');
   });
-  it('v1.0 S3 footer: the open desks and the Staffing plan, which opens the plan', () => {
+  it('v1.0 S3 footer (the mock-up words): the open desks and the Staffing plan, the one primary, which opens the plan', () => {
     const start = { ...c8, raid: null };
     mount(<Live start={start} />);
-    const foot = $('[data-crew-foot]')!;
-    expect(foot.querySelector('[data-open-desks]')!.getAttribute('data-open-desks')).toBe(String(openDeskCount(start)));
-    expect(foot.textContent).toMatch(new RegExp(`${openDeskCount(start)} open desks?`));
+    const foot = $('[data-open-desks]')!.closest('.k-footbar')!; // K1's FootBar
+    expect($('[data-open-desks]')!.getAttribute('data-open-desks')).toBe(String(openDeskCount(start)));
+    expect(foot.textContent).toMatch(new RegExp(`${num(openDeskCount(start))} open desks?`));
+    expect($$('.ds-btn--primary, .k-btn--primary').length).toBe(1); // one deep-red primary on screen
     click($('[data-crew-staffing]'));
     expect(dialog('Staffing plan')).toBeTruthy();
   });

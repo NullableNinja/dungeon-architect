@@ -8,8 +8,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { RaidView, battleStake } from '../src/v04/ui/RaidView';
-import { RAID_COACH, coachTarget, registerRaidOverlay, setRaidChromeHidden } from '../src/v04/ui/raid/hooks';
+import { RAID_COACH, coachTarget, registerRaidOverlay, setRaidChromeHidden, useTileScreenPos } from '../src/v04/ui/raid/hooks';
 import { overlays } from '../src/v04/ui/shell/overlay';
+import { worldOf } from '../src/v04/ui/board/BoardStage';
+import { dungeonOf, layoutOf } from '../src/v04/engine/dungeon';
+import { oddsN8 } from '../src/v04/ui/RaidView';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -20,15 +23,23 @@ const fresh = () => startRaid(newCompany('s2-hud'), 1);
 const mid = () => { const c = fresh(); return { ...c, raid: { ...c.raid!, turn: 3 } } as CompanyState; };
 
 describe('S2: the first-raid card', () => {
-  it('sits on the board (inside the board box), non-modal, with who came, the threat read and Open the doors', () => {
+  it('sits on the board (inside the board box), keeps keyboard focus, with who came, the threat read and Open the doors', () => {
     const c = fresh();
     mount(c);
     const card = document.querySelector('.v5-intro[role="dialog"]')!;
     expect(card.getAttribute('aria-label')).toMatch(/^Incident report/);
-    expect(card.getAttribute('aria-modal')).toBe('false');
+    expect(card.getAttribute('aria-modal')).toBe('true'); // R-033: keyboard focus stays in the report
     expect(card.closest('.v5-board-wrap')).toBeTruthy();
     expect(card.querySelector('h2')!.textContent).toBe(c.raid!.info.name);
-    expect(card.querySelector('section[aria-label="Threat read"]')).toBeTruthy();
+    // I1 (M1): the threat read is one tap away; the card keeps one odds chip per boss room
+    expect(card.querySelector('section[aria-label="Threat read"]')).toBeNull();
+    expect(card.querySelectorAll('.s2-first-odds .s2-odds').length).toBeGreaterThan(0);
+    expect([...card.querySelectorAll('button')].some(b => /^Threat read/.test(b.textContent ?? ''))).toBe(true);
+    // one red primary: Open the doors, or (Risky or worse, I1) the single best fix with Open the doors beside it
+    const foot = card.querySelector('.s2-first-foot')!;
+    expect(foot.querySelectorAll('.k-btn--primary')).toHaveLength(1);
+    if (foot.querySelector('[data-best-fix]')) expect(foot.querySelector('[data-best-fix]')!.textContent).toMatch(/^Best fix: /);
+    else expect(card.querySelector('.s2-first-go')!.classList.contains('k-btn--primary')).toBe(true);
     expect([...card.querySelectorAll('button')].some(b => b.textContent === 'Open the doors')).toBe(true);
     // the dock stays live: Roll says it starts the raid
     expect(document.querySelector('.v5-roll')!.textContent).toContain('Start the raid');
@@ -46,6 +57,17 @@ describe('S2: hook points', () => {
     expect(document.querySelector('[data-raid-mode-chip]')).toBeNull();
     expect(document.querySelector('[data-raid-speed-chip]')).toBeNull();
     expect(document.querySelector('.v5-roll')).toBeTruthy();
+  });
+  it('the board marks the room the alarm rings to (raid.boss-room), and E6 can ask for New · Auto and the one-line party card', () => {
+    setRaidChromeHidden(() => ({ autoNew: true, partyLine: true }));
+    const c = fresh();
+    mount(c);
+    expect(coachTarget(RAID_COACH.bossRoom)!.className).toContain('next');
+    expect(document.querySelector('[data-raid-mode-chip]')!.textContent).toBe('New · AutoOff');
+    const card = coachTarget(RAID_COACH.firstCard)!;
+    expect(card.classList.contains('s2-first-line')).toBe(true);
+    expect(card.querySelector('section[aria-label="Threat read"]')).toBeNull();
+    expect([...card.querySelectorAll('button')].some(b => b.textContent === 'Open the doors')).toBe(true);
   });
   it('an overlay registers over the board, inside its box, and unregisters (E3)', () => {
     const c = mid();
@@ -69,5 +91,81 @@ describe('S2: the battle stake line', () => {
     expect(mini.head).toBe('This fight decides:');
     expect(mini.text).toMatch(/^lose and \S+ walks on to the .+\.$/);
     expect(battleStake(at({ kind: 'boss', gate: 'final' })).text).toMatch(/escapes with the loot\.$/);
+  });
+});
+
+describe('S2: board seams and the odds scale', () => {
+  it('E2 mirrored: every world point flips about the centre line; heights, links and sizes stay', () => {
+    const c = fresh(), layout = layoutOf(dungeonOf(c, 1));
+    const a = worldOf(layout), m = worldOf(layout, true);
+    expect(worldOf(layout, true)).toBe(m); // cached
+    expect(m.w).toBe(a.w); expect(m.h).toBe(a.h); expect(m.segs).toBe(a.segs);
+    a.stops.forEach((p, i) => { expect(m.stops[i]!.x).toBeCloseTo(a.w - p.x); expect(m.stops[i]!.y).toBe(p.y); });
+    expect(m.rooms.final.x).toBeCloseTo(a.w - a.rooms.final.x);
+  });
+  it('LANGUAGE N8: 4 wins Easy, 2-3 Fair, 1 Risky, 0 Long odds, empty post Empty', () => {
+    const w = (crewWins: number, staffed = true) => oddsN8({ staffed, crewWins, sims: 4 }).word;
+    expect([w(4), w(3), w(2), w(1), w(0), w(4, false)]).toEqual(['Easy', 'Fair', 'Fair', 'Risky', 'Long odds', 'Empty']);
+  });
+  it('the gold pill opens the wallet sheet (never a store), and walkthrough names sit beside the coach ids', () => {
+    mount(mid());
+    const pill = document.querySelector('.s2-coin[data-currency="gold"]') as HTMLButtonElement;
+    expect(pill.getAttribute('aria-label')).toMatch(/^Gold .+\. Open the wallet$/);
+    reactAct(() => pill.click());
+    expect(document.querySelector('[data-wallet-row="gold"]')).toBeTruthy();
+    for (const n of ['roll', 'auto', 'speed', 'boss-room']) expect(document.querySelector(`[data-intro="${n}"]`), n).toBeTruthy();
+  });
+});
+
+describe('S2: per-tile screen positions for overlays (E3)', () => {
+  it('every board stop carries data-tile, and useTileScreenPos is callable inside an overlay', () => {
+    const c = mid();
+    mount(c);
+    expect(document.querySelectorAll('.v5-board-wrap [data-tile]').length).toBeGreaterThan(10);
+    let seen: unknown = 'unset';
+    function Probe() { const at = useTileScreenPos(); seen = at(0); return null; }
+    let off = () => {};
+    reactAct(() => { off = registerRaidOverlay('probe', () => <Probe />); });
+    expect(seen).toBeNull(); // jsdom lays nothing out; in a browser this is { x, y, w, h, scale }
+    reactAct(() => off());
+  });
+});
+
+import { FEATURES } from '../src/v04/engine/features';
+describe('S2 × E6: the walkthrough opens HUD parts beat by beat (absent, not greyed)', () => {
+  afterEach(() => { FEATURES.intro = false; });
+  it('in Dungeon 1 (intro on, early beat): no odds chip, only the Heart on the alarm, no Red Tape, 1× only', () => {
+    FEATURES.intro = true;
+    const c0 = startRaid(newCompany('s2-intro'), 1);
+    const c = { ...c0, raid: { ...c0.raid!, turn: 3 }, intro: { beat: 'b1' as const } } as CompanyState;
+    mount(c);
+    expect(document.querySelector('.s2-alarm .s2-odds')).toBeNull();
+    expect([...document.querySelectorAll('.s2-stop')].map(e => e.getAttribute('data-gate'))).toEqual(['final']);
+    reactAct(() => { (document.querySelector('[data-raid-speed-chip]') as HTMLElement | null)?.click(); });
+    const seg = document.querySelector('[data-raid-speed-sheet] [role="group"][aria-label="Speed"]');
+    if (seg) expect([...seg.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×']);
+  });
+  it('outside the walkthrough everything shows', () => {
+    FEATURES.intro = true;
+    mount(mid());
+    expect(document.querySelectorAll('.s2-stop')).toHaveLength(3);
+  });
+});
+
+import { bestFix } from '../src/v04/ui/raid/BestFix';
+describe('S2 (I1, urgent): a Risky read leads with the single best fix', () => {
+  it('the first-raid card shows "Best fix: …" as the one red primary, and one tap applies it', () => {
+    const c = fresh();
+    const fix = bestFix(c, 1);
+    let applied: CompanyState | null = null;
+    reactAct(() => root.render(<RaidView company={c} act={((fn: (x: CompanyState) => CompanyState) => { applied = fn(c); }) as never} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />));
+    const btn = document.querySelector<HTMLButtonElement>('[data-best-fix]');
+    expect(fix, 'a fresh company has a fix (a free hire or a move)').not.toBeNull();
+    expect(btn, 'a fresh first raid reads Risky or worse (an empty boss room)').toBeTruthy();
+    expect(btn!.className).toContain('k-btn--primary');
+    expect(btn!.textContent).toContain(fix!.title);
+    expect(document.querySelector('.s2-first-go')!.className).toContain('k-btn--secondary');
+    reactAct(() => btn!.click());
+    expect(applied).not.toBeNull();
   });
 });

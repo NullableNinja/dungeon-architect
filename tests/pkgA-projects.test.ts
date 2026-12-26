@@ -3,7 +3,8 @@
 // multiplier, stamina carried, the bank paid on Clock out and on a lost floor), determinism and save repair.
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { startRaid } from '../src/v04/engine/raid';
@@ -15,6 +16,11 @@ import {
 const DAY = 86_400_000;
 // The first golden save past the Dungeon 6 clear (the 8 h company is in Dungeon 6).
 const open = (): CompanyState => { const c = decodeSave(readFileSync('tests/fixtures/saves/20h.json', 'utf8')); return { ...c, raid: null, lastOutcome: null }; };
+
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); tests/currency-merge.test.ts covers the merge.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('the gate and the tickets', () => {
   it('Special Projects open with the Dungeon 6 clear; a new company sees why', () => {

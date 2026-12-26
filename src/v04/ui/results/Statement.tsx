@@ -10,7 +10,12 @@
  * StopCue (Clock out), Relocate team and Staff the new dungeon, Stop, the paused banners and the announce() lines.
  * No rule changes: every number here is read from the outcome and the company.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import '../raid/statementFix.css';
+import { ECON_V2 } from '../../engine/econV2';
+import { readyForNext } from '../../engine/progression';
+import { NextCard } from '../kit';
+import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
@@ -27,7 +32,7 @@ import { GearIcon, UiIcon } from '../art';
 import { CharacterSprite } from '../art05';
 import type { Act } from '../act';
 import type { Autopilot } from '../RaidView';
-import { Drawer, Ledger, Sheet, Stamp, useAnyDrawerOpen } from '../paper';
+import { Drawer, Ledger, Stamp, useAnyDrawerOpen } from '../paper';
 import { Coach } from '../help/Coach';
 import { StaffCameo } from '../StaffCameo';
 import { GetStronger, strongerRows } from '../Threat08';
@@ -51,19 +56,9 @@ import './results.css';
 
 const nameOf = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 
-/** Auto-continue pauses after this many losses in a row (v1.0 UX pass 2: 2, with the hand-play invite). */
-export const AUTO_LOSS_LIMIT = AUTO_LOSS_PAUSE;
-/** Seconds the Next raid bar takes to fill under Auto-continue (the countdown it replaces). */
-export const AUTO_NEXT_SECONDS = 4;
-let lossStreak = 0;
-const noted = new Set<string>();
-/** Count consecutive losses as outcomes are shown (exported for tests). */
-export function noteOutcome(won: boolean, key: string, seen: Set<string> = noted): number {
-  if (seen.has(key)) return lossStreak;
-  seen.add(key);
-  lossStreak = won ? 0 : lossStreak + 1;
-  return lossStreak;
-}
+// The loss counter and the Auto-continue limits live in ./lossStreak (so this file can be a lazy chunk); re-exported here.
+import { AUTO_LOSS_LIMIT, AUTO_NEXT_SECONDS, noteOutcome } from './lossStreak';
+export { AUTO_LOSS_LIMIT, AUTO_NEXT_SECONDS, noteOutcome };
 
 /** Extension points for later Package A pieces (stars, the Petty Cash envelope) without another seam in this file. */
 export interface StatementSlots {
@@ -108,31 +103,54 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const hq = activeDivision(company) === 'hq';
   const stop = useMemo(() => stopReason(company, o, shiftStart, Date.now(), outcomeKey(company, o)), [o, shiftStart]); // eslint-disable-line react-hooks/exhaustive-deps
   const clockOut = onClockOut ? () => { setClocked(true); onClockOut(); } : undefined;
-  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked;
+  // Q1-001 / Q1-005 (lead rule): a diagnosed, affordable fix is the red primary and Next raid steps back; Auto-continue
+  // waits on it. One fix per statement: once taken (or the player starts the next raid) Next raid is the primary again.
+  const [fixed, setFixed] = useState(false);
+  useEffect(() => { setFixed(false); }, [o]);
+  const lossRead = useMemo(() => (!o.won && !o.abandoned ? safeLossRead(company, o) : null), [o, company]);
+  // The lead (Q1 report 02): when the loss read gives no fix to apply (a herding tip), the best fix still leads if there is
+  // one (raid/BestFix: the same advice ranking as the Menu's answer and the first-raid card).
+  const altFix = useMemo(() => (!o.won && !o.abandoned && lossRead && lossRead.fix.kind !== 'apply' ? bestFix(company, o.dungeon) : null), [o, company, lossRead]);
+  const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
+  const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && !!dockFix;
+  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
   const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
   const wasOpen = useRef(gateOpen);
   useEffect(() => { if (gateOpen && !wasOpen.current) setCountdown(AUTO_NEXT_SECONDS); wasOpen.current = gateOpen; }, [gateOpen]);
   const next = (c: CompanyState) => startRaid(settle(dismissOutcome(c)), nextN);
   useEffect(() => {
-    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand || clocked) { setCountdown(0); return; }
+    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand || clocked || fixFirst) { setCountdown(0); return; }
     if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(settle(dismissOutcome(c)), nextN), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
-  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked, fixFirst]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Q1-018: while the statement is up, the document never stays scrolled sideways (a coach mark's scrollIntoView did it).
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const back = () => { if (window.scrollX !== 0) window.scrollTo(0, window.scrollY); };
+    back();
+    window.addEventListener('scroll', back, { passive: true });
+    return () => window.removeEventListener('scroll', back);
+  }, []);
   // v1.0 W5 R-087: the result, once per statement (it must not be dropped by the rate limit)
   useEffect(() => { announce(`${o.won ? 'Raid repelled' : o.abandoned ? 'Raid abandoned' : 'Raid lost: the heroes got away'}. ${o.partyName}. ${o.won ? `+${abbreviate(o.gold)} gold` : ''}`, { priority: 2 }); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (countdown === AUTO_NEXT_SECONDS) announce(`Auto-continue: next raid in ${AUTO_NEXT_SECONDS} seconds.`, { priority: 0 }); }, [countdown]);
   // The forecast for the next party (the threat read at the doors, on a scratch copy). Only once the dungeon is staffed.
   const forecast = useMemo(() => (nextStaffed ? nextForecast(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN) : null), [o, nextStaffed, nextN]); // eslint-disable-line react-hooks/exhaustive-deps
   const pausedCard = autopilot !== 'off' && !o.won && !o.abandoned && tooManyLosses && nextStaffed;
-  const why = !o.won && !o.abandoned && !pausedCard ? safeLossRead(company, o) : null;
+  const why = !pausedCard ? lossRead : null;
   const stronger = !o.won ? strongerRows(company, o.dungeon).length : 0;
   const paused: { key: string; text: string } | null = autopilot !== 'continue' ? null
     : leftByHand ? { key: 'left', text: 'you left the raid. Start the next one when you\u2019re ready and Auto-continue picks up from there.' }
     : tooManyLosses ? null /* v1.0 UX pass 2: the LossPause card says why, the one fix and invites hand play */
     : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
+    : fixFirst ? { key: 'fix', text: 'take the fix below first, or start the next raid yourself.' }
     : null;
   const back = () => act(c => settle(dismissOutcome(c)), 'tap');
+  // E1b (doc 70 §3.6.6), behind economy v2: right after a clear, the engine's "Ready for Dungeon N · it pays ×…" card, with
+  // "Go to Dungeon N" as the one red primary. The read runs scratch raids, so it comes one render behind (never in the tap).
+  const readyFor = useDeferredValue<CompanyState | null>(ECON_V2.enabled && o.cleared ? company : null, null);
+  const ready = useMemo(() => { if (!readyFor) return null; try { const r = readyForNext(readyFor); return r.ready && r.next !== null ? r : null; } catch { return null; } }, [readyFor]);
   const total = raidsToClear(company, o.dungeon);
   return <div className={`v4-screen v5-outcome pa-outcome ${o.won ? 'won' : 'lost'}`} data-pkga="results">
     {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}><b>Auto-continue paused:</b> {paused.text}</p>}
@@ -143,34 +161,44 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     {autopilot !== 'off' && o.newDungeon && nextStaffed && <HandPlayInvite line="Next up: a brand-new floor plan. Play its first raid by hand to learn where the traps and forks are."
       action="Play the next raid by hand" onHand={() => onAutopilot('off')} />}
     <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
-    <Sheet kind="statement" title="Quarterly Statement" level={2} className="pa-sheet" meta={[['Account', nameOf(d)], ['Re', o.partyName]]}
-      stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
-      <p className="pa-kicker">{kicker(o, total)}</p>
-      <p className="v6-outcome-headline pa-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
-      {slots.stars ?? (st ? <StarRow o={o} s={st} /> : <p className="pa-line" data-result-line>{resultLine(company, o)}</p>)}
-      <NemesisStatement company={company} o={o} />
+    {/* R2 (doc 69 step 2, lane 1 results; LANGUAGE C10): what happened, why, what next, on one page. The paper form's
+        title and meta rows give way to a kicker line; the result is the big word with its stamp. */}
+    <section className="v6-sheet pa-sheet s2-st" data-kind="statement" aria-labelledby="pa-st-title" data-won={o.won || undefined}>
+      <header className="s2-st-head">
+        <div className="s2-st-kicker"><h2 id="pa-st-title" className="s2-st-h2">Quarterly Statement</h2><span className="pa-kicker">{o.raidNo ? `Raid ${Math.min(o.raidNo, total)}` : 'Raid'} · {nameOf(d)} · {o.partyName}</span></div>
+        <div className="s2-st-title"><p className="v6-outcome-headline pa-headline">{o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : 'Escaped'}</p>
+          <Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} /></div>
+      </header>
       <Numbers o={o} />
+      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} />}
+      {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
+      {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
+      {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is above */}
+      {slots.stars ?? (st ? <StarRow o={o} s={st} /> : null)}
+      <NemesisStatement company={company} o={o} />
       <Progress company={company} o={o} d={d} total={total}>{slots.progress ?? (hq && <StarBar company={company} n={o.dungeon} onReview={() => setReview('tap')} onRank={() => setSheet('rank')} />)}</Progress>
       {slots.bonus ?? <PettyCash company={company} act={act} o={o} autopilot={autopilot} />}
-      {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
-      {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is below */}
       {forecast && <NextUp f={forecast} company={company} />}
-      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} />}
+      <p className="pa-line" data-result-line>{resultLine(company, o)}</p>
       <div className="pa-links">
+        {fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}{/* Q1-001: the dock holds Next raid and the fix */}
         <button type="button" className="v4-secondary" data-details onClick={() => setSheet('details')}>Details</button>
         {!o.won ? <button type="button" className="v4-secondary" data-get-stronger onClick={() => setSheet('stronger')}>Get stronger{stronger ? ` · ${stronger}` : ''}</button> : slots.winLink ?? (hq && <button type="button" className="v4-secondary" data-case-files onClick={() => setSheet('rank')}>Case files</button>)}
       </div>
-    </Sheet>
+    </section>
     <Coach company={company} act={act} />
     <StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} onFiled={() => act(c => markSeen(c, 'managers'))} />
     <div className="v5-outcome-actions pa-dock">
-      <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>
+      {!fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}
       {nextStaffed
-        ? <NextButton label={o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown}
+        ? <NextButton label={ready && ready.next === nextN ? `Go to Dungeon ${nextN}` : o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown} secondary={fixFirst || (pausedCard && lossRead?.fix.kind === 'apply')}
             onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} onStop={countdown > 0 ? () => onAutopilot('path') : undefined} />
         : relocateFrom !== null
           ? <button type="button" className="v4-primary pa-next" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, nextN, Date.now()), 'level')}>Relocate team from {nameOf(dungeonOf(company, relocateFrom))}</button>
           : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
+      {nextStaffed && fixFirst && dockFix && (() => { const fix = dockFix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
+          onClick={() => { act(fix.apply, 'level'); setFixed(true); armTapShield(); /* REX29-03 */ }}>
+          <span className="pa-next-label"><b>Do it: {fix.title}</b><small>{fix.cost}{forecast?.raidNo ? ` · before raid ${forecast.raidNo}` : ''}</small></span></button>; })()}
     </div>
     <Drawer open={sheet === 'details'} onClose={() => setSheet(null)} title="Statement details"><StatementDetails company={company} o={o} /></Drawer>
     <Drawer open={sheet === 'stronger'} onClose={() => setSheet(null)} title="Get stronger"><GetStronger company={company} act={act} n={o.dungeon} /></Drawer>
@@ -181,11 +209,6 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
 
 function safeLossRead(c: CompanyState, o: RaidOutcome): ReturnType<typeof lossPauseRead> | null {
   try { return lossPauseRead(c, o); } catch { return null; }
-}
-
-function kicker(o: RaidOutcome, total: number): string {
-  const raid = o.raidNo ? `Raid ${Math.min(o.raidNo, total)}` : 'Raid';
-  return `${raid} · ${o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : 'Party escaped'}`;
 }
 
 /** Without Performance Stars, the raid's win/loss line (proposal §06 "Risks"). */
@@ -256,12 +279,12 @@ function NextUp({ f, company }: { f: NextForecast; company: CompanyState }) {
 }
 
 /** On a loss: why, and exactly one fix (the same read as the LossPause card; the full list is under Get stronger). */
-function WhyFix({ company, act, why, nextRaid }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null }) {
+function WhyFix({ company, act, why, nextRaid, inDock = false }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null; /** the fix is the dock's primary */ inDock?: boolean }) {
   void company;
   const { fix } = why;
   return <section className="pa-why" data-loss-why aria-label={`Why: ${why.why}`}>
     <div><b data-loss-reason>Why: {why.why}</b>{fix.kind === 'herd' && <small data-loss-fix="herd">{fix.line}</small>}{fix.kind === 'apply' && <small>{fix.title}</small>}</div>
-    {fix.kind === 'apply' && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03: the next fix renders under the finger */ }}>
+    {fix.kind === 'apply' && !inDock && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03: the next fix renders under the finger */ }}>
       Do it<small>{fix.cost}{nextRaid ? ` · for raid ${nextRaid}` : ''}</small></button>}
   </section>;
 }
@@ -272,11 +295,11 @@ function nextSub(o: RaidOutcome, f: NextForecast | null): string {
 }
 
 /** The big Next raid button. Under Auto-continue it fills like a bar and carries a Stop chip. */
-function NextButton({ label, sub, countdown, onGo, onStop }: { label: string; sub: string; countdown: number; onGo: () => void; onStop?: () => void }) {
+function NextButton({ label, sub, countdown, onGo, onStop, secondary = false }: { label: string; sub: string; countdown: number; onGo: () => void; onStop?: () => void; /** a fix is the primary (Q1-001) */ secondary?: boolean }) {
   const auto = countdown > 0;
   const filled = auto ? ((AUTO_NEXT_SECONDS - countdown + 1) / AUTO_NEXT_SECONDS) * 100 : 0;
   return <div className="pa-next-wrap">
-    <button type="button" className="v4-primary pa-next" data-auto-next={auto ? countdown : undefined} onClick={onGo}
+    <button type="button" className={`${secondary ? 'v4-secondary' : 'v4-primary'} pa-next`} data-auto-next={auto ? countdown : undefined} onClick={onGo}
       aria-label={auto ? `${label}: starts when the bar fills, in ${countdown} seconds. Tap to start now` : undefined}>
       {auto && <span className="pa-fill" aria-hidden="true" style={{ width: `${filled}%` }} />}
       <span className="pa-next-label"><b>{label}</b>{auto ? <small className="v5-autonext">Auto-continue · next raid in {countdown}…</small> : sub && <small>{sub}</small>}</span>

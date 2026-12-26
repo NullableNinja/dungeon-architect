@@ -4,13 +4,13 @@
  * (`./HandbookDrawer`) load as their own chunk after the first screen; everything shown before a page opens lives here.
  *
  * The copy below is Claude's placeholder in the deadpan company voice: plain explanation first, the joke second. ChatGPT
- * may deliver `src/v04/content/handbook.json` (schema in docs/24_V06_CHATGPT_UI_KIT_REQUEST.md); every entry in it that
+ * may deliver handbook.json (schema in docs/24_V06_CHATGPT_UI_KIT_REQUEST.md; since v1.0 S6 kept as content/help/handbook-text.json + handbook-pages.json); every entry in it that
  * validates (known id, non-empty, within the length limit) replaces the placeholder with the same id, and anything
  * missing or invalid falls back here.
  */
 
 import { PAGE_REWARD, SHRED_COPIES } from '../../engine/album';
-import { BUYOUT } from '../../engine/buyout';
+import { partnerRules } from '../../engine/buyout'; // v1.0 S6 (Q2): economy v2's partner numbers when it is on
 import { CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT } from '../../engine/careers';
 import { CONTRACT, MYTHIC_CONTRACT, PROMOTE } from '../../engine/data07';
 import { DAILY_REWARD } from '../../engine/daily';
@@ -23,6 +23,7 @@ import { RAID, TEMPS } from '../../engine/data05';
 import { RED_TAPE } from '../../engine/redTape';
 import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
 import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
+import { currentRecord, currentWords } from './copyRules'; // v1.0 S6
 
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
 export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
@@ -49,11 +50,13 @@ export const PKG_A_PAGE_IDS = ['performance_stars', 'special_projects', 'petty_c
  */
 export const V1_EXPLAIN_PAGE_IDS = ['town', 'branch_offices', 'silent_partners', 'board_shapes', 'staffing_board', 'intel_division', 'market_research', 'contract_terms', 'hall_of_records'] as const;
 export const PACKAGE_A_PAGE_IDS = ['stars', 'hostile_takeover', 'overtime_shifts'] as const;
+/** v1.0 S6 (doc 72, copy drafted by E3): live events, shown while the `liveEvents` switch is on. */
+export const V1_EVENT_PAGE_IDS = ['live_events'] as const;
 
 /** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
 export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
 
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS, ...PKG_A_PAGE_IDS, ...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS] as const;
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS, ...PKG_A_PAGE_IDS, ...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS, ...V1_EVENT_PAGE_IDS] as const;
 // v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 /** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
@@ -131,6 +134,7 @@ export const PH_PAGE_TITLES: Record<PageId, string> = {
   stars: 'Performance Stars',
   hostile_takeover: 'Hostile Takeover',
   overtime_shifts: 'Overtime shifts',
+  live_events: 'Live events',
 };
 
 // v0.8 WP-04: one line each (the chip sits above the control it names).
@@ -171,7 +175,7 @@ export const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
   careers: { title: 'Career Paths Are Open', // H1, Q1-015: was "New Title: Associate", which read as a company demotion
     body: `A monster reached ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}). Open its file in Crew and choose a career path, free. Each title adds +${GRADE_BONUS_PCT}% stats, and the title climbs with every level.` },
   buyout: { title: 'Investors Are Interested',
-    body: `Dungeon ${BUYOUT.unlockDungeon} is cleared, so you can sell the company. Gold, rank, training, dungeons and levels reset; monsters, gear, gems and souls stay. Each share: +${BUYOUT.sharePct}% gold, XP, bones and stats, for good.` },
+    body: `Dungeon ${partnerRules().unlockDungeon} is cleared, so you can sell the company. Gold, rank, training, dungeons and levels reset; monsters, gear, gems and souls stay. Each share: +${partnerRules().sharePct}% gold, XP, bones and stats, for good.` },
 };
 
 export const PH_GLOSSARY: Record<GlossaryTerm, string> = {
@@ -188,7 +192,7 @@ export const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   Bones: 'Common currency earned on every board move, trap hit, battle and downed hero. Spent at the Forge.',
   Gems: 'Rare currency from first clears, champion wins, promotions and managers. Buys chests of gear.',
   Supervisor: 'A dungeon’s manager. Level them up with gold to multiply that dungeon’s gold and soul income.',
-  Shares: `Earned by an Investor Buyout. Each adds +${BUYOUT.sharePct}% gold, XP, bones and monster stats, permanently.`,
+  Shares: `Earned by an Investor Buyout. Each adds +${partnerRules().sharePct}% gold, XP, bones and monster stats, permanently.`,
   Mastery: 'Bonus levels from Item Audits. Added to an item’s level for its stats, with no cap.',
   Tenure: `A Director’s seniority: +${DIRECTOR_TUNING.tenurePct}% stats for each later first clear of a dungeon of its theme.`,
   Director: 'A theme’s Lord on your board. Seated in a dungeon’s chair, it fights the final-boss battle there.',
@@ -270,16 +274,28 @@ export function mergeHandbookText(data: Obj, problems: string[]): Pick<Handbook,
   return out;
 }
 
-const files = import.meta.glob('../../content/handbook.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
-function parse(text: string | undefined): unknown {
+/**
+ * v1.0 S6 (bundle budget, doc 78 §1.4 Q3): ChatGPT's handbook.json (docs/24) is kept as two files in content/help/:
+ * handbook-text.json (coach, explainers, glossary, drafts) loads with the first screen; handbook-pages.json (the pages)
+ * loads with the Handbook's own chunk (./handbook). The subfolder keeps both out of the engine's content/*.json loaders.
+ * Together they are exactly the old handbook.json.
+ */
+const files = import.meta.glob('../../content/help/handbook-text.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+export function parseJson(text: string | undefined): unknown {
   if (typeof text !== 'string') return undefined;
   try { return JSON.parse(text) as unknown; } catch { return null; }
 }
-/** The parsed handbook.json: undefined when absent, null when it does not parse. ./handbook merges its pages. */
-export const HANDBOOK_JSON: unknown = parse(files['../../content/handbook.json']);
-const text = isObj(HANDBOOK_JSON) ? mergeHandbookText(HANDBOOK_JSON, []) : { coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
+/** The delivered first-screen text (coach, explainers, glossary): undefined when absent, null when it does not parse. */
+export const HANDBOOK_TEXT_JSON: unknown = parseJson(files['../../content/help/handbook-text.json']);
+const text0 = isObj(HANDBOOK_TEXT_JSON) ? mergeHandbookText(HANDBOOK_TEXT_JSON, []) : { coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
+// v1.0 S6: today's words (partners; gold once the currency merge is on): ./copyRules
+const text = { coach: currentRecord(text0.coach), explainers: currentRecord(text0.explainers), glossary: currentRecord(text0.glossary) };
 const titles: Record<PageId, string> = { ...PH_PAGE_TITLES };
-if (isObj(HANDBOOK_JSON)) for (const p of deliveredPages(HANDBOOK_JSON, [])) titles[p.id] = p.title;
+for (const id of Object.keys(titles) as PageId[]) titles[id] = currentWords(titles[id]);
+/** ./handbook (lazy) passes the delivered page titles once it loads, so "?" labels and page titles agree. */
+export function setDeliveredTitles(pages: readonly Pick<HandbookPage, 'id' | 'title'>[]): void {
+  for (const p of pages) titles[p.id] = currentWords(p.title);
+}
 
 /** Coach marks for the guided first raid, keyed by step. */
 export const COACH: Record<CoachId, string> = text.coach;

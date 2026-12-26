@@ -87,11 +87,11 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await page.locator('[data-crew-select]').tap();
   await expect(page.locator('[data-crew-selbar]')).toBeHidden();
 
-  // v1.0 S3 footer (Tommy's mock-up): the open desks and the Staffing plan
-  await expect(page.locator('[data-crew-foot] [data-open-desks]')).toBeVisible();
+  // v1.0 S3 footer (Tommy's mock-up words): the open desks and the Staffing plan, which opens the plan
+  await expect(page.locator('.k-footbar [data-open-desks]')).toBeVisible();
   await page.locator('[data-crew-staffing]').tap();
   await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeVisible();
-  // (the drawer's own controls belong to stream R3's StaffingPlan.tsx and are checked there)
+  await check(page, `${name} staffing plan`);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeHidden();
 

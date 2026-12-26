@@ -13,7 +13,7 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { autoPick, clockIn, playFloor, runOf } from '../src/v04/engine/endless/run';
 import { farmOf } from '../src/v04/engine/endless/runSource';
-import { EndlessRunCard, EndlessRunScreen } from '../src/v04/ui/endless/runScreen';
+import { EndlessRunCard, EndlessRunScreen, RunResults } from '../src/v04/ui/endless/runScreen';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
 import { MUSIC_ROUTES, onCue, wantedMusic } from '../src/v04/ui/music';
 import { runMusicFor } from '../src/v04/ui/endless/runMusic';
@@ -134,6 +134,19 @@ describe('music (doc 77, through runMusic.ts)', () => {
     expect(runMusicFor(false, 3, 'party', false)).toBeNull();
     off();
     setMotionChoice(null);
+  });
+});
+
+describe('the consolation (DEMO-2)', () => {
+  it('a run that held nothing says it banked a consolation; a run that held floors does not', () => {
+    const base = { run: 1, tier: 12, end: 'fell' as const, reached: 1, bestBefore: 0, items: [], log: [{ floor: 1, kind: 'party' as const, held: false, gold: 0 }] };
+    const m = mount(<RunResults company={load('8h')} summary={{ ...base, held: 0, paid: { gold: 600, souls: 9, xp: 0, crates: 0, rare: 0 } }} onDone={noop} />);
+    expect(document.querySelector('[data-endless-consolation]')!.textContent).toMatch(/consolation.*\+600 gold/);
+    m.done();
+    const n = mount(<RunResults company={load('8h')} summary={{ ...base, held: 3, reached: 4, paid: { gold: 6000, souls: 30, xp: 90, crates: 0, rare: 0 } }} onDone={noop} />);
+    expect(document.querySelector('[data-endless-consolation]')).toBeNull();
+    expect(document.querySelector('[data-endless-results]')!.textContent).toMatch(/Nothing is lost/);
+    n.done();
   });
 });
 

@@ -5,7 +5,8 @@
 .ix-layer > .ix-ring, .ix-layer > .ix-coach { pointer-events: none; }
 
 /* ---------- Tour n of 12 · Skip tour (R5) ---------- */
-.ix-tourchip { position: fixed; top: calc(env(safe-area-inset-top, 0px) + var(--s2)); right: var(--s2); display: flex; align-items: center; gap: var(--s1);
+/* Below the header's wallet pills (Q1-020: it used to cover Souls), at the right edge. */
+.ix-tourchip { position: fixed; top: calc(env(safe-area-inset-top, 0px) + var(--hud-h) + var(--s3)); right: var(--s2); display: flex; align-items: center; gap: var(--s1);
   padding: 0 0 0 var(--s3); border-radius: var(--r-pill); background: var(--v2-paper, var(--surface-sheet)); box-shadow: var(--lift-1);
   color: var(--ink-strong, var(--ds-text-2)); font: 800 var(--t-caption)/1 var(--f-body); }
 .ix-tourchip-step { white-space: nowrap; }
