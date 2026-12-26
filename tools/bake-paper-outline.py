@@ -19,7 +19,8 @@ CSS outline at the board and battle sizes (2 px at ~57 px, 3 px at ~85 px on scr
 Which sprites: v05/characters (all), v05/adventurers (all), v05/monsters for combat looks only (office staff portraits
 never had an outline), the v0.4 art/monsters and art/adventurers single sprites, and (doc 57) the v05/directors
 idle|action strips of the theme Lords (their busts, portrait_ and supervisor_, keep no outline like the champion busts),
-(doc 58 section 15) the Competitor Analysis CEO strips and busts, (doc 59 section 4) the Town's building and prop
+(doc 58 section 15) the Competitor Analysis CEO strips and busts, field agent strips (4 cells) and busts, and the
+Chaperone and elite overlay kits, (doc 59 section 4) the Town's building and prop
 base layers marked `baked` (only manifest `edge: true`; the repaint has none), 9 px wide on their 2x canvases, and the
 spec-driven intake libraries (art-source/<library>/spec.json, stream A1: the Bestiary, the live events): every
 runtime file of a row with `edge: true`, 9 px per 256 px of its shorter side.
@@ -89,8 +90,11 @@ def bake_cell(cell: np.ndarray, radius: float) -> np.ndarray | None:
 
 
 def cells_of(path: Path) -> tuple[int, int]:
-    """(cell size, cell count) for a runtime sprite: 2W x W strips hold two cells, squares one."""
+    """(cell size, cell count) for a runtime sprite: 4W x W strips hold four cells (the CA-2 field agents' idle, walk,
+    walk, action, and the Chaperone and elite overlay kits), 2W x W strips two, squares one."""
     w, h = Image.open(path).size
+    if w == 4 * h:
+        return h, 4
     if w == 2 * h:
         return h, 2
     if w == h:
@@ -173,8 +177,11 @@ def targets() -> list[str]:
     rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'monsters').glob('*.webp')) if p.stem in combat]
     rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'directors').glob('*.webp'))
              if not p.stem.startswith(('portrait_', 'supervisor_'))]
-    # doc 58 section 15: the Competitor Analysis CEOs (2-cell strips) and their busts, delivered without the edge
-    rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'competitor').glob('ceo_*.webp'))]
+    # doc 58 section 15: the Competitor Analysis CEOs (2-cell strips) and their busts, delivered without the edge; and
+    # (CA-2 to CA-5, README "apply the runtime paper edge during integration") the field agents (4-cell strips), their
+    # busts, and the Chaperone and elite overlay kits (4 cells each)
+    rels += [p.relative_to(ART).as_posix() for p in sorted((ART / 'v05' / 'competitor').glob('*.webp'))
+             if p.stem.startswith(('ceo_', 'agent_', 'bust_')) or p.stem in ('chaperone_kit', 'elite_kit')]
     return rels + town_targets() + intake_targets()
 
 

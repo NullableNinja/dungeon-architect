@@ -808,7 +808,7 @@ def competitor(w: Writer, anomalies: list[str]) -> dict:
 
 # full-size tileable strips (doc 59 T1, plus the repaint's skyline depths and fog: TOWN_ART_REQUEST section 5)
 TOWN_STRIPS = {'sky', 'ridge', 'road', 'bunting', 'skyline-far', 'skyline-mid', 'skyline-near', 'fog'}
-TOWN_REPAINT_BATCHES = ('S1', 'S2', 'S3')
+TOWN_REPAINT_BATCHES = ('S1', 'S2', 'S3', 'S4')
 
 
 def _bbox_union(images: list[Image.Image], pad: int = 2) -> tuple[int, int, int, int] | None:
