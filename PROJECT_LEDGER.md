@@ -9504,6 +9504,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-032 — I2 wiring: merge E1b, E8 away pay, E6 and E5 DEMO-2 fixes, E2 bundle, E2b
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` (latest), E1b `f11e447` (pre-clear soft-wall line, flattened high-rank training), E8 `b05570e` (Q1-025: v2 away-pay floor in awayPay.ts, one-line hooks in dungeon.ts pendingIncome and branches.ts branchRate; identical without econ 2), E6 `08b71ab` (DEMO-2: no coach mark over the brief card, raid 2 winnable, no tour tip after Skip), E5 `4814cb7` (DEMO-2: contracts priced from contractTerms, souls with store on), E2 `73f0ce8` (Endless UI lazy, −14.8 KB gzip entry), E2b `704e196` (test-only). No conflicts beyond the ledger. Gates: tsc 0; vitest 243 files / 3342 passed / 189 skipped / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. Phone e2e at 1e4d450: 80 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-032.md).
+
 <!-- change: 20261226-claude-h1-005 -->
 ### 20261226-claude-h1-005 — Q1-014 free Best team swap ahead of training; Q1-015 careers card; Q1-005 checked (no bug)
 - Date: 2026-12-26 UTC. Actor: Claude (H1).
@@ -9612,3 +9613,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Go in opens the feature in the Town. Events opens E3's hub, whose back reads "Back to Town".
 - The lot with the place's name stands in until each facade lands. The Directory rows stay, and to-dos are counted once.
 - Gates: tsc 0; vitest 3,312 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-019.md).
+<!-- change: 20261226-claude-h1-008 -->
+### 20261226-claude-h1-008 — every live auto-staffing path covers all boss rooms (test); Relocate already does
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Q1's Relocate report came from v0.31.0, before h1-001 and h1-003. `relocateTeam` goes through `seat`/`coverFirst`, and so do staffAll, autoStaff, Auto-continue, the hire and Best team. A new cross-path test proves it.
+- Left as is and reported to the lead:
+  - `autoStation`, used only by the v0.4 save migration;
+  - the simulator's `arrange`. Applying the rule there moves the guards (dedicated win 70.1% > 70%, clears/h ratio 1.3 > 1.2), so I reverted it.
+- Evidence: tsc 0; full vitest 3309 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-h1-008.md).
+
