@@ -1,5 +1,5 @@
 // Home is the Town (Redesign v2, town-d; doc 59 art): the places as data. Every place's art lives in ONE table
-// (TOWN_ART), keyed by doc 59's ids: the facade (town/<id>-base.webp, edge-free since v0.31.0), the lit overlay and the
+// (the art library, ART_LIBRARY.town), keyed by doc 59's ids: the facade (town/<id>-base.webp, edge-free since v0.31.0), the lit overlay and the
 // animated parts, whose boxes the art processor writes to artLibrary.json. A file that is not there draws nothing, never
 // a broken image. What each place says comes from the real company state through the same selectors HQ uses.
 import type { CompanyState } from '../../engine/company';
@@ -18,7 +18,7 @@ import { autoMergeMonsters } from '../../engine/staffing';
 import { gearBadge } from '../../engine/equip';
 import { isUnlocked, opensAtLabel, previewOnly, type FeatureId } from '../../engine/unlocks';
 import { chestPrice } from '../../engine/treasury';
-import { ART_LIBRARY, type TownPiece } from '../../engine/artLibrary';
+import { ART_LIBRARY, type TownBox, type TownPiece } from '../../engine/artLibrary';
 import { v05File } from '../artFiles';
 import { frontierOf } from '../defend';
 import { inTray } from '../hq/inTray';
@@ -33,43 +33,34 @@ export const DISTRICTS: readonly { id: DistrictId; name: string; sign: 'signpost
 ];
 
 /**
- * How a doc 59 animated part moves (driven in town.css; every motion sleeps under Reduced motion, frame 1 showing):
+ * How an animated part moves, by its NAME (driven in town.css; every motion sleeps under Reduced motion, frame 1 showing).
+ * Which parts a facade has, their boxes and frame counts, come from the art library (`ART_LIBRARY.town[id].parts`), so
+ * the doc 59 set (T) and the S1–S3 repaint (S) both work without a code change. An unknown part name cycles.
  * - `cycle`: its frames swap on a timer (`slow`: half the pace);
- * - `busy`: it cycles only while the building has work waiting (a tag on the facade), else rests on frame 1;
- * - `smoke`: its frames rise and fade in turn (opacity and translate);
- * - `state`: the facade's state picks the frame (FacadeState.frames; 0 hides the part).
+ * - `busy`: it cycles only while the place has work waiting, else rests on frame 1;
+ * - `smoke`: its frames rise and fade in turn;
+ * - `state`: the place's state picks the frame (FacadeState.frames; 0 hides the part).
  */
-export interface TownPart { name: string; motion: 'cycle' | 'busy' | 'smoke' | 'state'; slow?: boolean }
-export interface TownArt {
-  /** Display size in css px (doc 59 sizes are 2×). */
-  w: number; h: number;
-  /** doc 59's animated parts, in paint order. */
-  parts?: readonly TownPart[];
-}
-/** THE art table: doc 59's ids, display sizes and how each animated part moves. The files are found by id. */
-export const TOWN_ART: Record<TownArtId, TownArt> = {
-  elevator: { w: 132, h: 293, parts: [{ name: 'dial', motion: 'cycle', slow: true }] },
-  tavern: { w: 176, h: 276, parts: [{ name: 'smoke', motion: 'smoke' }, { name: 'mug', motion: 'cycle', slow: true }] },
-  headoffice: { w: 180, h: 385, parts: [{ name: 'flag', motion: 'cycle' }, { name: 'timeclock', motion: 'cycle', slow: true }] },
-  noticeboard: { w: 108, h: 199, parts: [{ name: 'notes', motion: 'state' }] },
-  mergers: { w: 148, h: 249, parts: [{ name: 'stamp', motion: 'busy' }] },
-  forge: { w: 182, h: 282, parts: [{ name: 'smoke', motion: 'smoke' }, { name: 'sparks', motion: 'cycle' }] },
-  treasury: { w: 168, h: 253, parts: [{ name: 'awning', motion: 'cycle', slow: true }, { name: 'crates', motion: 'state' }] },
-  tempagency: { w: 116, h: 213, parts: [{ name: 'temp', motion: 'cycle', slow: true }] },
-  clinic: { w: 156, h: 249, parts: [{ name: 'steam', motion: 'smoke' }, { name: 'cots', motion: 'state' }] },
-  boardroom: { w: 164, h: 354, parts: [{ name: 'envelope', motion: 'state' }] },
-  training: { w: 160, h: 260, parts: [{ name: 'desks', motion: 'state' }] },
-  archive: { w: 140, h: 253, parts: [{ name: 'drawer', motion: 'busy' }] },
-  shareholders: { w: 184, h: 316, parts: [{ name: 'frames', motion: 'state' }] },
-  branches: { w: 140, h: 224 },
+export interface PartMotion { motion: 'cycle' | 'busy' | 'smoke' | 'state'; slow?: boolean }
+export const PART_MOTION: Record<string, PartMotion> = {
+  smoke: { motion: 'smoke' }, steam: { motion: 'smoke' }, rise: { motion: 'smoke' },
+  dial: { motion: 'cycle', slow: true }, mug: { motion: 'cycle', slow: true }, timeclock: { motion: 'cycle', slow: true }, awning: { motion: 'cycle', slow: true },
+  temp: { motion: 'cycle', slow: true }, flag: { motion: 'cycle' }, sparks: { motion: 'cycle' }, drift: { motion: 'cycle', slow: true },
+  stamp: { motion: 'busy' }, drawer: { motion: 'busy' },
+  notes: { motion: 'state' }, crates: { motion: 'state' }, cots: { motion: 'state' }, envelope: { motion: 'state' }, desks: { motion: 'state' }, frames: { motion: 'state' },
 };
+export const partMotion = (name: string): PartMotion => PART_MOTION[name] ?? { motion: 'cycle' };
+/** The art library's boxes for a piece, with the S repaint's door and emblem when the processor wrote them. */
+export type TownPieceArt = TownPiece & { door?: TownBox; emblem?: TownBox };
 
 /** A doc 59 runtime file (town/<stem>.webp), or undefined while it is not in the build. */
 export const townFile = (stem: string): string | undefined => v05File('town', stem);
 /** doc 59 runtime files for a building, or undefined while the file is not in the build (nothing draws). */
 export const townArtUrl = (id: string, layer: 'base' | 'lit' = 'base'): string | undefined => townFile(`${id}-${layer}`);
 /** A piece's processed boxes (artLibrary.json `town`): its 2× canvas, lit overlay and animated parts. */
-export const townPiece = (id: string): TownPiece | undefined => ART_LIBRARY.town?.[id];
+export const townPiece = (id: string): TownPieceArt | undefined => ART_LIBRARY.town?.[id];
+/** The art a place draws: the S repaint's single `memo` facade replaces the Notice Board (and the Archive) when it lands. */
+export const artIdOf = (id: TownArtId | 'lot'): string => (id === 'noticeboard' && townPiece('memo') ? 'memo' : id);
 
 /** What a place says right now. `free` is something free to take (a to-do); `count` is work waiting (a to-do). */
 export interface FacadeState {

@@ -6182,3 +6182,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-003 — merge `claude/v1-build` (243ff90) into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). The daily merge (doc 78 §3.1).
 - Both ledger sides are kept; there are no duplicate ids and no code conflicts. [Work log](worklogs/claude/20261226-claude-v1-town-003.md).
+
+<!-- change: 20261226-claude-v1-town-004 -->
+### 20261226-claude-v1-town-004 — Town reads its art generically from the art library (ready for A1's S repaint)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- Part lists come from `ART_LIBRARY.town`, with the motion looked up by part name; the `TOWN_ART` table is removed.
+- The S `memo` facade replaces the Notice Board when present. The light pool sits under `door`.
+- The art test is generic.
+- Gates: tsc 0; vitest 2,575 passed; town e2e 4/4. [Work log](worklogs/claude/20261226-claude-v1-town-004.md).

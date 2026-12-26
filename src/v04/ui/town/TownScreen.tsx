@@ -16,7 +16,7 @@ import { Icon } from '../system/primitives';
 import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
-import { BUILDINGS, buildingLabel, DISTRICTS, facadeOf, TOWN_ART, townArtUrl, townFile, townPiece, type Building, type FacadeState, type TownArtId, type TownPart } from './buildings';
+import { artIdOf, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, townArtUrl, townFile, townPiece, type Building, type FacadeState, type TownArtId } from './buildings';
 import { districtName, duringFirstDungeon, startStop, todoSides, townStops, type TownStop } from './places';
 import './town.css';
 
@@ -42,43 +42,44 @@ const img = (src: string | undefined, className: string, style?: CSSProperties) 
   src ? <img className={className} src={src} style={style} alt="" loading="lazy" decoding="async" draggable={false} /> : null;
 
 /** One animated part: every frame stacked; town.css runs the swap (or the state shows one frame). */
-function Part({ id, piece, part, frame, busy }: { id: string; piece: TownPiece; part: TownPart; frame?: number; busy: boolean }) {
-  const box = piece.parts?.[part.name]; if (!box) return null;
+function Part({ id, piece, name, frame, busy }: { id: string; piece: TownPiece; name: string; frame?: number; busy: boolean }) {
+  const box = piece.parts?.[name]; if (!box) return null;
+  const part = partMotion(name);
   const n = box.frames;
   const still = part.motion === 'state' ? (frame ?? 1) : part.motion === 'busy' && !busy ? 1 : 0;
   if (part.motion === 'state' && still === 0) return null;
   const motion = still ? 'still' : part.motion === 'smoke' ? 'smoke' : 'cycle';
   return <span className={`tw-part is-${motion}${part.slow ? ' is-slow' : ''}`} data-n={n} style={at(piece, box)}>
     {Array.from({ length: n }, (_, i) => (still && i + 1 !== Math.min(n, still) ? null
-      : img(townFile(`${id}-${part.name}-${i + 1}`), 'tw-fr', { '--i': i } as CSSProperties)))}
+      : img(townFile(`${id}-${name}-${i + 1}`), 'tw-fr', { '--i': i } as CSSProperties)))}
   </span>;
 }
 
 /** The facade art: doc 59's base (edge-free), the lit windows, the animated parts, and (near the middle) its reflection. */
-function FacadeArt({ id, f, lot, near }: { id: TownArtId | 'lot'; f: FacadeState; lot: boolean; near: boolean }) {
+function FacadeArt({ id, f, lot, near }: { id: string; f: FacadeState; lot: boolean; near: boolean }) {
   const piece = townPiece(id); const base = townArtUrl(id);
   if (!base) return null;
   const busy = !!(f.free || f.count);
   return <>
     {img(base, 'tw-face')}
     {!lot && piece?.lit && img(townArtUrl(id, 'lit'), `tw-lit${(piece.lit.w * piece.lit.h) / (piece.w * piece.h) > 0.06 ? ' is-big' : ''}`, at(piece, piece.lit))}
-    {!lot && piece && TOWN_ART[id as TownArtId]?.parts?.map(part => <Part key={part.name} id={id} piece={piece} part={part} frame={f.frames?.[part.name]} busy={busy} />)}
+    {!lot && piece && Object.keys(piece.parts ?? {}).map(name => <Part key={name} id={id} piece={piece} name={name} frame={f.frames?.[name]} busy={busy} />)}
     {near && <span className="tw-refl" aria-hidden="true">{img(base, '')}</span>}
   </>;
 }
 
 /** One stop on the street. Memoised: walking re-renders only the stops whose focus or state changed. */
 const Stop = memo(function Stop({ s, j, here, near, load, fresh, onTap }: { s: TownStop; j: number; here: boolean; near: boolean; load: boolean; fresh: boolean; onTap: (j: number, el: HTMLElement) => void }) {
-  const lot = s.kind === 'lot'; const id = lot ? 'lot' : s.b.id;
+  const lot = s.kind === 'lot'; const id = artIdOf(lot ? 'lot' : s.b.id);
   const piece = townPiece(id);
   const ar = piece ? piece.w / piece.h : 0.6;
   const vis = piece ? (piece.h - (piece.top ?? 0)) / piece.h : 1;
   return <div className={`tw-slot${here ? ' is-here' : ''}${lot ? ' is-lot' : ''}${near ? ' is-near' : ''}${fresh ? ' is-new' : ''}`} data-stop={j}>
-    <span className="tw-pool" aria-hidden="true" />
     <button type="button" className="tw-b ds-press" data-b={lot ? undefined : s.b.id} data-lot={lot ? s.b.id : undefined} tabIndex={here ? 0 : -1}
       style={{ '--ar': ar.toFixed(4), '--vis': vis.toFixed(3) } as CSSProperties}
       aria-label={lot ? `Empty lot: ${s.b.name} ${(s.f.locked ?? '').replace(/^Opens/, 'opens')}` : buildingLabel(s.b, s.f)}
       onClick={e => onTap(j, e.currentTarget)}>
+      <span className="tw-pool" aria-hidden="true" style={piece?.door ? { left: `${((piece.door.x + piece.door.w / 2) / piece.w) * 100}%` } : undefined} />
       {load && <FacadeArt id={id} f={s.f} lot={lot} near={near} />}
     </button>
     <span className="tw-lamp" aria-hidden="true">{img(townArtUrl('lamp'), '')}<i className="tw-glow" /></span>
@@ -195,8 +196,8 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
     <div className="tw-scene" onKeyDown={onKey}>
       <div className="tw-sky" aria-hidden="true" />
       <div className="tw-back" ref={back} aria-hidden="true">
-        {[...BACK_ROW, ...BACK_ROW].map((id, k) => { const p = townPiece(id); const a = TOWN_ART[id];
-          return <span key={k} className="tw-bb" style={{ '--ar': (a.w / a.h).toFixed(4), '--bh': `${Math.round(100 * Math.min(1, a.h / 400))}%` } as CSSProperties}>
+        {[...BACK_ROW, ...BACK_ROW].map((id, k) => { const p = townPiece(id); if (!p) return null;
+          return <span key={k} className="tw-bb" style={{ '--ar': (p.w / p.h).toFixed(4), '--bh': `${Math.round(100 * Math.min(1, p.h / 800))}%` } as CSSProperties}>
             {img(townArtUrl(id), 'tw-bb-face')}{p?.lit && img(townArtUrl(id, 'lit'), 'tw-bb-lit', at(p, p.lit))}</span>; })}
       </div>
       <div className="tw-haze" aria-hidden="true" />
@@ -240,7 +241,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
         return <section key={d.id} className="tw-dir" aria-label={d.name}><h3>{d.name}</h3>
           {rows.map(({ b, f }) => {
             const j = stops.findIndex(s => s.kind === 'place' && s.b.id === b.id);
-            const face = img(townArtUrl(f.locked ? 'lot' : b.id), '');
+            const face = img(townArtUrl(artIdOf(f.locked ? 'lot' : b.id)), '');
             if (f.locked || j < 0) return <div key={b.id} className="tw-dir-row is-locked" data-closed={b.id}>
               <span className="tw-dir-face" aria-hidden="true">{face}</span><span><b>{b.name}</b><small>{f.locked ?? 'Opens later'}</small></span><span /></div>;
             const t = stops[j]!.todo;
