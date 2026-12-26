@@ -112,3 +112,28 @@ describe('D2: train the company, promote, the best fix first, the strength gap n
     expect(isInterim(row!.apply!(c).dungeons[0]!)).toBe(false);
   });
 });
+
+// H1 (20261226-claude-h1-013, the lead's ruling): when no affordable fix lifts the odds above Long, the honest line
+// names the nearest real path, priced: training (gold, minutes to earn it) or promotion.
+describe('strengthNote', () => {
+  it('a normal-build D1 loss with Long odds gets a concrete line; a state that is not Long gets none', async () => {
+    const { strengthNote, nextRaidOdds, oddsBand } = await import('../src/v04/engine/advice');
+    let c = newPlayerCompany('h1-e'), seen = 0;
+    for (let k = 0; k < 8 && !c.dungeons[0]!.cleared; k++) {
+      const r = playRaid(c, 1); c = r.company;
+      if (!r.won) {
+        const note = strengthNote(c, 1), odds = nextRaidOdds(c, 1)!;
+        if (oddsBand(odds.win) > 0) expect(note).toBeNull();
+        if (note) {
+          seen += 1;
+          expect(note.line).toMatch(/^Long odds (with any fix you can afford\. Train (your company \+\d+ levels|\w+ \+\d+) \([\d,.]+K? gold\), or earn it in about \d+ min\.|as you stand\. .+ lifts them\.|even with every training level at Rank \d+\. .+)$/);
+          if (note.path) { expect(note.path.gold).toBeGreaterThan(0); expect(note.path.minutes).toBeGreaterThanOrEqual(0); }
+        }
+        const top = getStronger(c, 1)[0]; if (top && top.kind !== 'replay') c = top.apply(c);
+      }
+      c = dismissOutcome(c);
+    }
+    expect(seen).toBeGreaterThan(0);
+    expect(strengthNote(newPlayerCompany('h1-e'), 1)).toBeNull(); // the teaching raid: not Long odds
+  });
+});

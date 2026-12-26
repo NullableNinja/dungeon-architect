@@ -8228,3 +8228,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tests/h1-equip-converges (31 saves) failed first and passes.
 - Balance: one LONG_GUARD band moves. The greedy-envelope 30–40 h clears/h is 1.3× (≤ 1.2× before); the lead re-ruled it to ≤ 1.35×, and Q2 updates the guard. [Work log](worklogs/claude/20261226-claude-h1-011.md).
 
+<!-- change: 20261226-claude-h1-013 -->
+### 20261226-claude-h1-013 — strengthNote: the priced nearest path when no affordable fix lifts Long odds
+- Date: 2026-12-26 UTC. Actor: Claude (H1). `engine/advice.ts` `strengthNote(c, n)`: "Long odds with any fix you can afford. Train your company +25 levels (910 gold), or earn it in about 12 min.", or the promotion path. S2 (loss statement) and S6 (top of What next) wire it, briefed through I1.
+- Evidence: a new test; tsc 0; full vitest 3357 passed. [Work log](worklogs/claude/20261226-claude-h1-013.md).
+
