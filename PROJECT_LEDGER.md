@@ -6671,3 +6671,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - `bake-paper-outline.py` learns 4-cell strips and adds `agent_*`, `bust_*` and the two kits. 34 files baked; 642/642 baked, 2 CSS fallbacks.
 - H1's re-processed competitor and stage files are byte-identical to A1's, so the branches merge clean.
 - Evidence: `tsc` 0; full vitest 2618 passed, with 2 failures that predate this commit (already on v1-build; H1 fixes both). [Work log](worklogs/claude/20261226-claude-v1-a1-011.md).
+
+<!-- change: 20261226-claude-v1-a1-012 -->
+### 20261226-claude-v1-a1-012 — A1: Shredder bins follow doc 72 (jackpot at both edges); Town S4 adds the Events facade
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- The events E1 brief had the jackpot bin in the centre. It now follows doc 72 §4.1, left to right: Jackpot, Large, Medium, Small, Small, Small, Medium, Large, Jackpot.
+- New Town batch **S4**: `events`, 600×900, base, lit, `shred` ×3, emblem and door (doc 72 D10, asked for by E3 and S7). Added to the validator, the processor and compose_repaint, with its brief in the town-library README.
+- Evidence: Town validator PASS 101 (unchanged); the Python art tests OK (10 and 5).
+- Queue item 33 needs the corrected files, and S4 needs a queue row. [Work log](worklogs/claude/20261226-claude-v1-a1-012.md).
