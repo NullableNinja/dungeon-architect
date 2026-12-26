@@ -6237,3 +6237,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Inventory now has the mock-up's count line with Equip best and a ⋯ menu, slot chips, a Rarity dropdown and a 4-up gold-framed grid (level, affix, rarity letter, wearer's face). A docked card shows the stats now → next, the affix and one Upgrade. The full item file is one tap away. Forge and Treasury are restyled. No rule or price changes.
 - Prices still show bones and gold until E9 folds bones into gold. gear.css 137 → 136 selectors.
 - Gates: tsc 0; vitest 2,576 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-001.md).
+
+<!-- change: 20261226-claude-v1-s5-002 -->
+### 20261226-claude-v1-s5-002 — S5: partner chip and sale advice in doc 70 §3.4 words
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The HQ Silent Partners card's heading is the partner chip ("Partners 0 · offer +52"). The "worth it" advice reads "this sale doubles your partners' bonus", and counts are abbreviated. Merged claude/v1-build 243ff90.
+- Gates: tsc 0; vitest 2,579 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-002.md).

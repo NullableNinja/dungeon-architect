@@ -170,7 +170,8 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(card.getAttribute('data-held')).toBe(String(p.held));
     if (p.unlocked) expect(card.querySelector('[data-sell-now]')!.textContent).toContain(`Sell now: +${p.offer} partners`);
     else expect(card.textContent).toContain(`Dungeon ${p.unlockDungeon}`);
-    expect(card.textContent).toContain(`${p.held} Silent Partner`); expect(card.querySelector(".hq-partners-n")!.textContent).toContain(String(p.held));
+    expect(card.querySelector('[data-partners-chip]')!.textContent).toBe(p.chip);
+    if (name === '20h') expect(card.querySelector('[data-advice]')!.textContent).toBe('Good time to sell: this sale doubles your partners’ bonus.'); expect(card.querySelector(".hq-partners-n")!.textContent).toContain(String(p.held));
     if (p.unlocked) expect(card.textContent).toMatch(p.worthIt ? /worth it now/ : p.worthItAt ? new RegExp(`worth it at Dungeon ${p.worthItAt}`) : /grows with every dungeon/);
     expect(card.classList.contains('is-ready')).toBe(p.worthIt);
     await r.done(); r.host.remove();
