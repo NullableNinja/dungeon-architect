@@ -6713,3 +6713,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - AuditView (now S4's) checks and names the fee through the shared bonesFolded / bonesHeldUi / bonesWord.
 - BlacksmithScreen reads gearLevelCapFor (E8 stub, one-line swap). A duplicate k1-005 ledger block from a merge was removed.
 - Gates: tsc 0; vitest 2,663 passed, 2 failed (art tests that fail on claude/v1-ui itself); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-006.md).
+
+<!-- change: 20261226-claude-v1-s4-007 -->
+### 20261226-claude-v1-s4-007 — S4: E8's cap-test fixes (grade-frozen reason; Upgrade blocked at the dungeon cap in the item file)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1 and E8.
+- `capReason` names the grade cap ("Rare gear opens at Dungeon 5") when an item is frozen by grade, else the level cap.
+- The item file's Upgrade now blocks at the dungeon cap, not only at Lv 100. Checked against E8's real caps.ts in a scratch worktree.
+- Gates: tsc 0; vitest 2,663 passed, 2 failed (art tests that fail on claude/v1-ui itself); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-007.md).

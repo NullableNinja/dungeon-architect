@@ -98,6 +98,15 @@ const itemFrozen = (_c: CompanyState, _item: Pick<ItemInstance, 'level' | 'rarit
 export const gearLevelCapFor = (_c: CompanyState, _item: Pick<ItemInstance, 'level' | 'rarity'>): number => GEAR_MAX_LEVEL; // BlacksmithScreen reads it from here
 const gearGradeOpen = (_c: CompanyState, _r: Rarity): boolean => true;
 const gearGradeCap = (_c: CompanyState): Rarity | undefined => undefined;
+/**
+ * Why this item can't level here, or null (E8, tested by E8 on 0.5h at D2): an item over the dungeon's grade is frozen
+ * by grade ("Rare gear opens at Dungeon 5"), else at the level cap ("Gear levels past 30 open at Dungeon 3").
+ * Lv 100, the hard ceiling, is not a dungeon cap and says so elsewhere.
+ */
+function capReason(c: CompanyState, item: ItemInstance): string | null {
+  if (item.level >= GEAR_MAX_LEVEL || item.level < gearLevelCapFor(c, item)) return null;
+  return (gearGradeOpen(c, item.rarity) ? whyCapped(c, 'gearLevel') : whyCapped(c, 'gearGrade', item.rarity)) ?? 'At this dungeon’s gear level cap';
+}
 
 // ---------- small art ----------
 function BoneGlyph() { return <i className="g6-glyph g6-bone" aria-hidden="true" />; }
@@ -129,7 +138,8 @@ function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: 
   const forge = isEarned(company, 'forge'); // v0.8 rollout: Forge actions appear with the Forge; v0.9.2 R-051 the real schedule
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
-  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? 'Already at max level' : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
+  const capWhy = capReason(company, item); // E8: the dungeon's grade or level cap (the engine refuses the tap otherwise)
+  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? 'Already at max level' : capWhy ? capWhy : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
   const now = statRows(item);
   const next = maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 }));
   const nextOf = new Map(next);
@@ -318,7 +328,7 @@ function ItemPanel({ company, item, owner, act, onFile, demoted }: { company: Co
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
   // E8: the dungeon's gear level cap (below Lv 100) says why and where it lifts, on the kit's lock chip.
-  const capped = !maxed && item.level >= gearLevelCapFor(company, item), capWhy = capped ? whyCapped(company, 'gearLevel') ?? 'At this dungeon’s gear level cap' : null;
+  const capWhy = capReason(company, item);
   const frozen = itemFrozen(company, item);
   const block = !upgradeOpen(company) ? upgradeReason() : maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : capWhy ? capWhy : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more ${MONEY.gold}` : null;
   const nextOf = new Map(maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 })));
@@ -380,7 +390,7 @@ function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: C
       <summary>Upgrade one item instead · {rows.length} worn</summary>
       <ul className="g6-forge-list">{rows.map(i => {
         const m = worn.get(i.uid)!, cost = upgradeCost(i), maxed = i.level >= GEAR_MAX_LEVEL;
-        const capWhy = !maxed && i.level >= gearLevelCapFor(company, i) ? whyCapped(company, 'gearLevel') ?? 'At this dungeon’s gear level cap' : null; // E8
+        const capWhy = capReason(company, i); // E8
         const can = !maxed && !capWhy && bonesHave(company) >= cost.bones && company.gold >= cost.gold;
         return <li key={i.uid} className="g6-forge-row" style={rarityStyle(i.rarity)}>
           <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${gearDef(i.defId).name} details`}>
