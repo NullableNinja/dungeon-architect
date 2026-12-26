@@ -55,7 +55,7 @@ const DIRS = [
 ];
 
 window.ROOM = {
-  lane: 5, id: 'board-meetings', title: 'Board Meetings and the Nemesis', type: 'sheet',
+  lane: 5, id: 'board-meetings', superseded: 'Memo from the Board (Board Meetings) and the Endless Dungeon (Nemesis)', title: 'Board Meetings and the Nemesis', type: 'sheet',
   summary: 'Two returning appointments. The Board leaves an envelope twice a day; opening it offers three directives, each a trade-off for your next 3 raids. The Nemesis is one party that comes back at raid 3 of every new dungeon from Dungeon 4 with a counter to what beat them. v2 shows each directive\'s "good when", keeps the directive visible where you fight, never hides an unanswered letter, and gives the Nemesis a wall that says why they are back. Rules unchanged.',
   why: 'Twice a day the Infernal Board leaves an envelope on your HQ desk. Break the seal to read three directives; adopt one and it changes your next 3 raids you finish: an upside and a catch. Envelopes are free, you hold 2, and they never expire.',
   states: [['3h', 'Locked (3 h)'], ['20h', 'Envelope (20 h)'], ['letter', 'Letter'], ['waiting', 'Open letter waiting'], ['inforce', 'Directive in force'], ['nemesis', 'Nemesis wall (40 h)'], ['intro', 'Nemesis returns']],

@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="../../kit/kit.css">
 <style>
   /* room-only styles: tokens only */
-  .l5-titled .ds-body-host { top: calc(var(--hud-h) + var(--title-h)); }
   .hb-search { position: sticky; top: 0; z-index: 3; padding: var(--s2) 0; background: var(--surface-room); }
   .hb-search label { display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s3); border-radius: var(--r-pill); background: var(--surface-card); box-shadow: inset 0 0 0 1.5px var(--edge-dk); }
   .hb-search img { width: 24px; height: 24px; }
@@ -37,54 +36,61 @@ const CH = [
   ['Getting started', [['How do I defend my dungeon?', 'Roll to move the party; traps and crew down them', 'raids'], ['Which way should I send them at a fork?', 'The path with more traps and staffed rooms', 'forks'], ['Why did the boss alarm ring?', 'The party jumps to your boss room', 'alarm'], ['What does Autopilot do?', 'It rolls and picks for you, never spends', 'autopilot']]],
   ['Crew and gear', [['How do I hire?', 'At the Tavern; the first hires are free', 'hire'], ['How do I post a monster?', 'Drag it onto a room, or tap then tap', 'post'], ['What does the Forge do?', 'Spend bones to upgrade gear', 'forge']]],
   ['The company', [['How do I get promoted?', 'Upgrade all 5 attributes, then pass the review', 'promo'], ['What are Branch Offices?', 'Cleared dungeons that earn while you are away', 'branch']]],
-  ['Side games', [['What is Competitor Analysis?', 'A free solo run with an old hero', 'ca'], ['What does Intel buy?', 'Permanent upgrades for your agents, never gold', 'intel'], ['When do Special Projects open?', 'After the Dungeon 6 clear', 'sp'], ['What does a Board directive do?', 'An upside and a catch for 3 raids', 'board'], ['Why is the Nemesis back?', 'Raid 3 of every new dungeon from D4', 'nemesis'], ['What is a division?', 'A second company with harder parties', 'div']]],
+  ['The Board and the Memo', [['What is the Memo from the Board?', 'Three goals a day for gems, and the Board\'s orders', 'memo'], ['What does a Board directive do?', 'An upside and a catch for your next 3 raids', 'board'], ['How do pages pay?', 'A full page pays gems and a chest', 'pages']]],
+  ['Endless and PvP', [['What is the Endless Dungeon?', 'Floor after floor; bank it and stop any time', 'endless'], ['Why is the Nemesis back?', 'Every 25th floor, with a counter to what beat them', 'nemesis']]],
+  ['Monsters and heroes', [['Where do I see every monster I have met?', 'The Bestiary', 'bestiary']]],
   ['Settings and saves', [['How do I change text size?', 'Menu › Text size: one tap', 'text'], ['How do I back up my company?', 'Settings › Save code › Copy', 'save']]],
 ];
-const LOCK = { fresh: { sp: 'D6', board: 'D3', nemesis: 'D4', div: 'D10', ca: 'D4', intel: 'D4', branch: 'D1' } };
-const AZ = [['B', [['Boardroom', 'HQ · seat Directors'], ['Board Meeting', 'HQ · the Board\'s envelopes'], ['Branch Offices', 'HQ · income while away'], ['Buyout', 'HQ · sell the company']]], ['C', [['Careers', 'HQ · titles and renewal'], ['Case Files', 'HQ · pages pay gems'], ['Competitor Analysis', 'HQ · the solo side game'], ['Crew', 'bottom bar']]], ['D', [['Daily Briefing', 'Town · three goals a day'], ['Divisions', 'Dungeons · the division chip'], ['Dungeons', 'bottom bar']]], ['F', [['Forge', 'Town · upgrade gear']]]];
+const LOCK = { fresh: { memo: '10 raids', board: 'D3', pages: 'D2', endless: 'later', nemesis: 'later', branch: 'D1' } };
+// LANGUAGE §2 place names exactly, plus the merged rooms (§2b).
+const AZ = [['B', [['Bestiary', 'every monster and hero you have met'], ['Boardroom', 'HQ · Directors and the Strategy Board'], ['Branch Offices', 'HQ · income while away'], ['Buyout', 'HQ · sell the company']]], ['C', [['Careers', 'Town · titles and renewal'], ['Crew', 'bottom bar']]], ['D', [['Dungeons', 'bottom bar']]], ['E', [['Endless Dungeon', 'Dungeons · floor after floor, and PvP']]], ['F', [['Forge', 'Town · upgrade gear, Item Audit']]], ['H', [['Head Office', 'HQ · rank and promotion'], ['HR', 'Town · merges']]], ['M', [['Memo from the Board', 'HQ · goals, directives, pages']]], ['O', [['Occupational Health', 'Town']]], ['T', [['Tavern', 'Town · hire monsters'], ['Temp Agency', 'Town · temps for one raid'], ['Treasury', 'Town · chests and the store']]], ['W', [['Where did it go?', 'rooms that moved in this update']]]];
 
 window.ROOM = {
   lane: 5, id: 'handbook', title: 'Handbook', type: 'list',
-  summary: 'The Handbook today is 35 numbered sections in all-caps hand lettering with no search; a page is one paragraph. v2 asks the player\'s questions instead (chapter "Side games": "What does Intel buy?"), searches rules and rooms together, answers every page in one bold line first, then What / Costs / Gives, an example, and a "Go there" button that opens the room. Locked topics say when they open. The A–Z uses exactly the place names in LANGUAGE §2. Every "?" sheet in v2 links here.',
+  summary: 'The Handbook today is 35 numbered sections in all-caps hand lettering with no search; a page is one paragraph. v2 asks the player\'s questions instead ("What does a Board directive do?"), searches rules and rooms together, answers every page in one bold line first, then What / Costs / Gives, an example, and a "Go there" button that opens the room. Locked topics say when they open. The A–Z uses exactly the place names in LANGUAGE §2. Every "?" sheet in v2 links here.',
   why: 'Every rule in plain words, as questions. Search for a word, or open a chapter.',
-  states: [['fresh', 'Contents (fresh)'], ['20h', 'Contents (20 h)'], ['search', 'Search "intel"'], ['page', 'Page: Intel'], ['az', 'Everything A–Z']],
-  data: { fresh: { lock: LOCK.fresh }, '20h': { lock: {} }, search: { q: 'intel' }, page: {}, az: {} },
+  states: [['fresh', 'Contents (fresh)'], ['20h', 'Contents (20 h)'], ['search', 'Search "overtime" (moved)'], ['page', 'Page: directives'], ['az', 'Everything A–Z']],
+  data: { fresh: { lock: LOCK.fresh }, '20h': { lock: {} }, search: { q: 'overtime' }, page: {}, az: {} },
   render(state, d, K) {
     if (state === 'page') return page(K);
     if (state === 'az') return az(K);
     const q = d.q || '';
     let body;
     if (q) {
-      const hits = [['What does Intel buy?', 'Permanent upgrades for your agents, never gold', 'Side games'], ['What is Competitor Analysis?', 'Earn <mark>Intel</mark> on 30-day solo visits', 'Side games'], ['Contract Terms', '+10% <mark>Intel</mark> a clause, never gold', 'Side games']];
-      body = `<div class="k-section" style="margin-top:4px"><h2>Rules</h2><small>3 pages</small></div><div class="k-list">${hits.map(([t, m, c], i) => `<button type="button" class="k-row hb-q ds-press" ${i === 0 ? 'data-goto-state="page"' : 'data-toast="Opens the page"'}><span><span class="k-row-t">${t.replace(/Intel/, '<mark>Intel</mark>')}</span><span class="k-row-m">${m} · ${c}</span></span><span aria-hidden="true">${K.svg.next}</span></button>`).join('')}</div>` +
-        `<div class="k-section"><h2>Rooms</h2><small>1</small></div><div class="k-list"><button type="button" class="k-row ds-press" data-goto-room="../competitor-analysis/index.html#intel">${K.gameIcon('v05/competitor/intel_folder.webp', '')}<span><span class="k-row-t"><mark>Intel</mark>ligence Division</span><span class="k-row-m">HQ › Competitor Analysis</span></span></button></div>`;
+      body = `<div class="k-notice" style="margin-top:4px"><p><mark>Overtime</mark> moved to the Endless Dungeon</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../moved/index.html#menu">Where did it go?</button></div>` +
+        `<div class="k-section"><h2>Rules</h2><small>2 pages</small></div><div class="k-list">` +
+        `<button type="button" class="k-row hb-q ds-press" data-toast="Opens the page"><span><span class="k-row-t">What is the Endless Dungeon?</span><span class="k-row-m">Clock out banks it all (was <mark>Overtime</mark>)</span></span><span aria-hidden="true">${K.svg.next}</span></button>` +
+        `<button type="button" class="k-row hb-q ds-press" data-goto-state="page"><span><span class="k-row-t">What does a Board directive do?</span><span class="k-row-m"><mark>Overtime</mark> Order: raid gold +25%</span></span><span aria-hidden="true">${K.svg.next}</span></button></div>` +
+        `<div class="k-section"><h2>Rooms</h2><small>1</small></div><div class="k-list"><button type="button" class="k-row ds-press" data-goto-room="../../endless/index.html">${K.icon('ui/ticket-overtime.webp', '')}<span><span class="k-row-t">Endless Dungeon</span><span class="k-row-m">Dungeons › Endless</span></span></button></div>`;
     } else {
       body = CH.map(([c, qs]) => `<div class="k-section"><h2>${c}</h2><small>${qs.length}</small></div><div class="k-list">` + qs.map(([t, m, id]) => {
         const lk = d.lock && d.lock[id];
-        return `<button type="button" class="k-row hb-q ds-press${lk ? ' is-locked' : ''}" ${id === 'intel' && !lk ? 'data-goto-state="page"' : `data-toast="${lk ? 'You can read it now; it opens in play after ' + lk : 'Opens the page'}"`}><span><span class="k-row-t">${t}</span><span class="k-row-m">${lk ? 'In play after ' + lk + ' · ' : ''}${m}</span></span><span aria-hidden="true">${K.svg.next}</span></button>`;
+        return `<button type="button" class="k-row hb-q ds-press${lk ? ' is-locked' : ''}" ${id === 'board' && !lk ? 'data-goto-state="page"' : id === 'bestiary' ? 'data-goto-room="../../bestiary/index.html"' : `data-toast="${lk ? 'You can read it now; it opens in play after ' + lk : 'Opens the page'}"`}><span><span class="k-row-t">${t}</span><span class="k-row-m">${lk ? 'In play after ' + lk + ' · ' : ''}${m}</span></span><span aria-hidden="true">${K.svg.next}</span></button>`;
       }).join('') + `</div>`).join('');
     }
     return shell(K, `${K.head('Handbook', 'Every rule in plain words, as questions')}<div class="k-scroll"><div class="hb-search"><label>${K.icon('ui/ui-help.webp', '')}<input type="search" placeholder="Search rules and rooms" aria-label="Search rules and rooms" value="${q}" data-hit="44"></label></div>${body}` +
-      `<div class="k-section"><h2>Also</h2></div><div class="hb-rel"><button type="button" class="ds-chip ds-press" data-goto-state="az">Everything A–Z</button><button type="button" class="ds-chip ds-press" data-goto-room="../onboarding/index.html">Replay the first raid guide</button></div><div style="height:16px"></div></div>`);
+      `<div class="k-section"><h2>Also</h2></div><div class="hb-rel"><button type="button" class="ds-chip ds-press" data-goto-state="az">Everything A–Z</button><button type="button" class="ds-chip ds-press" data-goto-room="../moved/index.html#menu">Where did it go?</button><button type="button" class="ds-chip ds-press" data-goto-room="../../intro/index.html">Replay the Dungeon 1 walkthrough</button></div><div style="height:16px"></div></div>`);
   },
-  before: { fresh: '../_audit/help-guide/before/20-04-handbook-contents.jpg', '20h': '../_audit/help-guide/before/20-04-handbook-contents.jpg', page: '../_audit/help-guide/before/20-05-handbook-page-site_visits.jpg', az: '../_audit/help-guide/before/20-07-a-to-z.jpg' },
+  before: { fresh: '../_audit/help-guide/before/20h-04-handbook-contents.jpg', '20h': '../_audit/help-guide/before/20h-04-handbook-contents.jpg', page: '../_audit/help-guide/before/20h-05-handbook-page-raids.jpg', az: '../_audit/help-guide/before/20h-07-a-to-z.jpg' },
   notes: {
     confusing: [
       'HB-1: 35 numbered sections ("§20 Item Audits and Mastery") in all-caps hand lettering: section numbers, not questions; hand lettering carries whole titles (doc 51 T4).',
-      'HB-2: no search. Finding "what Intel buys" means guessing it lives under "Competitor Analysis" (§35) and reading a 9-line paragraph (C7).',
+      'HB-2: no search. Finding "what Intel buys" meant guessing it lives under "Competitor Analysis" (§35) and reading a 9-line paragraph (C7).',
       'HB-3: a page is one paragraph plus an example; the answer to the question is in the middle of it (C7, C10).',
       'HB-4: pages never link to the room they describe; the reader closes the Handbook and hunts (C13).',
       'HB-5: the A–Z and the Handbook are two lists with different names for the same place (C6, F-04).',
+      'HB-6 (help audit): pages contradict the game: Divisions "after your first Investor Buyout" vs "Opens after Dungeon 10"; "Home" means the Town in one page and the Dungeons board in another; Special Projects has no page (§36–37 hidden). Answered 5 of 8 test questions, 3 taps + 1–3 swipes each.',
     ],
     changed: [
       'Chapters are groups of the player\'s questions; each row shows the first words of the answer (C4, C12).',
       'One search for rules and rooms with highlighted matches (the Menu shares it) (C11).',
       'A page: the answer in one bold line, then What / Costs / Gives (≤ 2 lines each), an example, related questions, and a "Go there" primary that opens the room (C1, C2, C7, C13).',
       'Locked topics stay readable but say "In play after D6" (C8).',
-      'Everything A–Z uses LANGUAGE §2\'s place names and says where each lives (C6).',
+      'Everything A–Z uses LANGUAGE §2\'s place names and the merged rooms (§2b) and says where each lives (C6). A retired word (Overtime, Intel, Case Files) finds its new home and the "Where did it go?" sheet.',
+      'A Bestiary entry links to the Bestiary room (its designer owns it).',
       'Body text in Nunito; hand lettering only on the room title and section labels (T4).',
     ],
-    taps: [['Find "what Intel buys"', '4 + scroll + read', 3], ['Find "when do Projects open"', '4 + scroll', 2], ['From a "?" sheet to the full rule', 2, 1], ['From a rule to its room', '— (none)', 1]],
+    taps: [['Find "what a directive does"', '4 + scroll + read', 3], ['Find where Overtime went', '— (gone)', 2], ['From a "?" sheet to the full rule', 2, 1], ['From a rule to its room', '— (none)', 1]],
     perf: { before: { dom: 420, longTaskMs: null, imageKB: null }, after: { dom: 330, longTaskMs: null, imageKB: null }, note: 'The live Handbook renders every section row at once; the redesign renders chapters as lists and a page on demand. Long-task timings come from the help audit.' },
     tommy: [],
     links: [['Menu', '../menu/index.html'], ['Onboarding', '../onboarding/index.html'], ['handbook.json', '../../../../../src/v04/content/handbook.json']],
@@ -92,16 +98,16 @@ window.ROOM = {
   checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
 };
 function shell(K, inner, back = ['Menu', '../menu/index.html#20h']) {
-  return `<div class="ds-app l5-titled">${K.hud({ rank: 7, ring: 0.5, gold: 911900, second: ['souls', 211] })}${K.titlebar(back[0], 'Handbook', { backHref: back[1], help: false })}<div class="ds-body-host"><section class="k-room is-paper">${inner}</section></div>${K.bar('town', { defend: { sub: 'Risky', compact: true } })}</div>`;
+  return `<div class="ds-app">${K.hud({ rank: 7, ring: 0.5, gold: 911900, second: ['souls', 211] })}${K.titlebar(back[0], 'Handbook', { backHref: back[1], help: false })}<div class="ds-body-host k-titled"><section class="k-room is-paper">${inner}</section></div>${K.bar('town', { defend: { sub: 'Risky', compact: true } })}</div>`;
 }
 function page(K) {
-  return `<div class="ds-app l5-titled">${K.hud({ rank: 7, ring: 0.5, gold: 911900, second: ['souls', 211] })}<div class="ds-titlebar"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-state="20h">${K.svg.back}Contents</button><h1 class="ds-h1">Side games</h1><span></span></div>` +
-    `<div class="ds-body-host"><section class="k-room is-paper">${K.head('What does Intel buy?', 'Competitor Analysis · Intelligence Division', { help: false })}<div class="k-scroll">` +
-    `<p class="hb-answer">Permanent upgrades for your Field Agents. Intel never turns into gold.</p>` +
-    `<div class="hb-facts"><div class="hb-fact"><b>Earn it</b><span>1 a day survived, 6 an elite, 25 a CEO, 15–60 a brief</span></div><div class="hb-fact"><b>Spend it</b><span>24 upgrades in 4 branches, bought top to bottom</span></div><div class="hb-fact"><b>Limit</b><span>Power upgrades stop at +15% stats</span></div></div>` +
-    `<div class="hb-ex"><b>Example</b>A visit to day 28 pays about 41 Intel. Self-Defence Course costs 70: two visits.</div>` +
-    `<div class="k-section"><h2>Related</h2></div><div class="hb-rel"><button type="button" class="ds-chip ds-press" data-toast="Opens the page">What is Competitor Analysis?</button><button type="button" class="ds-chip ds-press" data-toast="Opens the page">Contract Terms</button></div></div>` +
-    `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../competitor-analysis/index.html#intel"><span>Go to the Intelligence Division</span><span class="k-btn-sub">HQ › Competitor Analysis › Intel</span></button></div></section></div>${K.bar('town', { defend: { sub: 'Risky', compact: true } })}</div>`;
+  return `<div class="ds-app">${K.hud({ rank: 7, ring: 0.5, gold: 911900, second: ['souls', 211] })}<div class="ds-titlebar"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-state="20h">${K.svg.back}Contents</button><h1 class="ds-h1">The Board</h1><span></span></div>` +
+    `<div class="ds-body-host k-titled"><section class="k-room is-paper">${K.head('What does a Board directive do?', 'Memo from the Board · the envelope', { help: false })}<div class="k-scroll">` +
+    `<p class="hb-answer">It changes your next 3 raids: one upside, one catch. You choose it or table it.</p>` +
+    `<div class="hb-facts"><div class="hb-fact"><b>Get one</b><span>An envelope every 12h, from the Dungeon 3 clear. You hold 2.</span></div><div class="hb-fact"><b>Costs</b><span>Nothing. Envelopes never expire.</span></div><div class="hb-fact"><b>Counts</b><span>Only raids you finish; leaving a raid uses none</span></div></div>` +
+    `<div class="hb-ex"><b>Example</b>Hostile Audit: raid gold +60%, heroes +15% HP. Good when you win easily.</div>` +
+    `<div class="k-section"><h2>Related</h2></div><div class="hb-rel"><button type="button" class="ds-chip ds-press" data-toast="Opens the page">What is the Memo from the Board?</button><button type="button" class="ds-chip ds-press" data-toast="Opens the page">How do pages pay?</button></div></div>` +
+    `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../memo/index.html#busy"><span>Go to the Memo from the Board</span><span class="k-btn-sub">HQ › Memo from the Board</span></button></div></section></div>${K.bar('town', { defend: { sub: 'Risky', compact: true } })}</div>`;
 }
 function az(K) {
   const rows = AZ.map(([l, items]) => `<p class="hb-letter">${l}</p>` + items.map(([n, w]) => `<button type="button" class="hb-az ds-press" data-toast="Opens ${n}"><span><b>${n}</b><small>${w}</small></span><span aria-hidden="true">${K.svg.next}</span></button>`).join('')).join('');

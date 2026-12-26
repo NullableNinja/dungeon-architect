@@ -27,24 +27,24 @@
 const NEXT = {
   fresh: ['Defend Dungeon 1', 'Your first raid · about 2 minutes', 'ui/ui-dungeons.webp', 'Defend', '../../lane1/raid/index.html'],
   '3h': ['Post 11 idle monsters', 'Dungeon 3 has 11 empty posts · free', 'ui/ui-crew.webp', 'Post', '../../lane2/staffing/index.html'],
-  '20h': ['Open the Board\'s envelope', 'Free · a directive for your next 3 raids', 'company/objective_win.webp', 'Open', '../board-meetings/index.html#20h'],
+  '20h': ['Open the Board\'s envelope', 'Free · a directive for your next 3 raids', 'company/objective_win.webp', 'Open', '../memo/index.html#busy'],
 };
 window.ROOM = {
   lane: 5, id: 'menu', title: 'Menu', type: 'sheet',
   summary: 'The Menu sheet behind the HUD\'s menu button. Today it is three links (Settings, Handbook, A to Z). v2 makes it the help hub: one search for rooms and rules, the "What should I do next?" card, the three quick settings players change most (text size, sound, motion) in one tap, and the three destinations. Text size goes from 3 taps to 2.',
   why: 'The Menu holds help and settings: find any room or rule, see what to do next, change text size, sound and motion, and open the Handbook or Settings.',
-  states: [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h'], ['search', 'Search: "intel"']],
+  states: [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h'], ['search', 'Search: "briefing"']],
   data: {
     fresh: { rank: 1, ring: 0, gold: 0, souls: 0, next: NEXT.fresh },
     '3h': { rank: 2, ring: 1, gold: 7834, souls: 26, next: NEXT['3h'] },
     '20h': { rank: 7, ring: 0.5, gold: 911900, souls: 211, next: NEXT['20h'] },
-    search: { rank: 7, ring: 0.5, gold: 911900, souls: 211, next: NEXT['20h'], q: 'intel' },
+    search: { rank: 7, ring: 0.5, gold: 911900, souls: 211, next: NEXT['20h'], q: 'briefing' },
   },
   render(state, d, K) {
     const [t, m, img, go, href] = d.next;
     const results = d.q ? `<div class="mn-results"><p class="ds-cap-label">Rooms</p>` +
-      `<button type="button" class="k-row ds-press" data-goto-room="../competitor-analysis/index.html#intel">${K.gameIcon('v05/competitor/intel_folder.webp', '')}<span><span class="k-row-t">Intelligence Division</span><span class="k-row-m">HQ › Competitor Analysis › Intel</span></span></button>` +
-      `<p class="ds-cap-label">Rules</p><button type="button" class="k-row ds-press" data-goto-room="../handbook/index.html#page">${K.icon('ui/ui-handbook.webp', '')}<span><span class="k-row-t">What does Intel buy?</span><span class="k-row-m">Handbook · Competitor Analysis</span></span></button></div>` : '';
+      `<button type="button" class="k-row ds-press" data-goto-room="../memo/index.html#busy">${K.icon('company/briefing_claimed.webp', '')}<span><span class="k-row-t">Memo from the Board</span><span class="k-row-m">HQ · the Daily Briefing moved here</span></span></button>` +
+      `<p class="ds-cap-label">Rules</p><button type="button" class="k-row ds-press" data-goto-room="../handbook/index.html#page">${K.icon('ui/ui-handbook.webp', '')}<span><span class="k-row-t">What is the Memo from the Board?</span><span class="k-row-m">Handbook · The Board and the Memo</span></span></button></div>` : '';
     const body = `<label class="mn-search">${K.icon('ui/ui-help.webp', '')}<input type="search" placeholder="Find a room or a rule" aria-label="Find a room or a rule" value="${d.q || ''}" data-hit="44"></label>${results}` +
       (d.q ? '' : `<div style="margin-top:12px">${K.next({ kicker: 'What should I do next?', title: t, meta: m, img, go, attrs: `data-goto-room="${href}"` })}</div>` +
         `<div class="k-section"><h2>Quick settings</h2><small>change at once</small></div><div class="mn-quick">` +
@@ -71,7 +71,7 @@ window.ROOM = {
     confusing: [
       'MN-1: the Menu is three links with long sublines; nothing there helps a stuck player ("What should I do next?" lives elsewhere) (C2).',
       'MN-2: text size, sound and motion (the most changed settings) are 2 taps in, inside a long Settings sheet (C14 spirit, B1).',
-      'MN-3: two search boxes with different reach: HQ\'s "Find a department" finds rooms, the Handbook has none; "intel" finds the department but not the rule (C11).',
+      'MN-3: two search boxes with different reach: HQ\'s "Find a department" finds rooms, the Handbook has none; a word finds the department but not the rule (C11).',
     ],
     changed: [
       'One search for rooms and rules, at the top; results split into Rooms and Rules, each a row with where it lives (C6, C11).',
@@ -79,7 +79,7 @@ window.ROOM = {
       'Quick settings: Text size, Sound and Motion as segmented controls that apply at once (Motion drives the kit\'s reduced-motion switch, A11-4).',
       'Three destinations as rows with a one-line why (C4): Handbook, Everything A to Z, Settings.',
     ],
-    taps: [['Change text size', 3, 2], ['Open the Handbook', 2, 2], ['Find a rule ("what does Intel buy")', '4+ (no search)', 3], ['What should I do next?', '2–3', 1]],
+    taps: [['Change text size', 3, 2], ['Open the Handbook', 2, 2], ['Find a rule ("what is a directive")', '4+ (no search)', 3], ['What should I do next?', '2–3', 1]],
     perf: { before: { dom: 230, longTaskMs: null, imageKB: null }, after: { dom: 250, longTaskMs: null, imageKB: null }, note: 'Before: the live Menu is a small pop-over (kit/before/menu-*). After: a sheet of ~120 nodes over the room (budget +250).' },
     tommy: [],
     links: [['Settings', '../settings/index.html'], ['Handbook', '../handbook/index.html'], ['Onboarding guide', '../onboarding/index.html']],

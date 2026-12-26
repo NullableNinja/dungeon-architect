@@ -5425,3 +5425,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l5-004 — Redesign v2 Lane 5: Handbook and onboarding guide prototypes
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
 - Prototypes `handbook/` (questions, search, answer-first pages with "Go there", A–Z) and `onboarding/` (six one-line steps; F-01's 274-word report becomes 25 words), 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-004.md).
+
+<!-- change: 20261226-claude-redesign-l5-005 -->
+### 20261226-claude-redesign-l5-005 — Redesign v2 Lane 5: merge-map scope (Memo, Where did it go?, post-D1 guide)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Following Tommy's merge map (LANGUAGE §2b): four rooms marked superseded; new `memo/` and `moved/`; `onboarding/` is now the guide after Dungeon 1 with `TIPS.md` (21 tips); Handbook, Menu and Settings use the merged names. 0 console errors.
+- [Tommy] notes: Case Files album to the Bestiary (pending); Market Research reward after Intel retires; retire unlock memos for one-line tips. [Work log](worklogs/claude/20261226-claude-redesign-l5-005.md).

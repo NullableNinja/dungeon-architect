@@ -3,143 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Redesign v2 · Onboarding guide · Dungeon Architect</title>
+<title>Redesign v2 · Onboarding guide (after Dungeon 1) · Dungeon Architect</title>
 <link rel="stylesheet" href="../../kit/kit.css">
 <style>
   /* room-only styles: tokens only */
-  .ds-bar { display: block; }
   .ob-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) center 60% / cover; }
-  .ob-coach { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; min-height: 52px; padding: 6px 6px 6px var(--s3); margin: 0 var(--gutter); border-radius: var(--r-card); background: var(--surface-note); color: var(--text); box-shadow: 0 3px 0 var(--v9-note-dk), var(--lift-2); }
-  .ob-coach .ob-step { font: 900 var(--t-caption)/1 var(--f-body); color: var(--role-danger-ink); white-space: nowrap; }
-  .ob-coach p { margin: 0; font: 800 var(--t-body)/1.25 var(--f-body); }
-  .ob-dots { display: flex; gap: 4px; justify-content: center; padding: 6px 0 0; }
-  .ob-dots i { width: 22px; height: 4px; border-radius: 2px; background: var(--edge-dk); }
-  .ob-dots i.is-on { background: var(--role-action); }
-  .ob-finger { position: absolute; width: 44px; height: 44px; pointer-events: none; font-size: 36px; line-height: 44px; text-align: center; animation: ob-tap 1s var(--e-out) infinite; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .4)); }
-  [data-motion='reduced'] .ob-finger { animation: none; }
-  @keyframes ob-tap { 50% { transform: translateY(8px) scale(.92); } }
-  .ob-ring { position: absolute; border-radius: 50%; box-shadow: 0 0 0 4px var(--role-reward), 0 0 0 9999px rgb(20 14 12 / .35); pointer-events: none; }
-  .ob-party { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); width: 96px; height: 96px; }
-  .ob-intro { display: grid; justify-items: center; gap: var(--s2); text-align: center; }
-  .ob-intro img { width: 128px; height: 128px; }
-  .ob-quote { margin: 0; font: 700 var(--t-body)/1.35 var(--f-body); color: var(--text-2); }
-  .ob-fork { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
-  .ob-fork button { display: grid; gap: 4px; min-height: 96px; padding: var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), 0 3px 0 var(--edge-dk); }
-  .ob-fork button.is-good { box-shadow: inset 0 0 0 3px var(--role-crew), 0 3px 0 var(--edge-dk); }
-  .ob-fork b { font: 800 var(--t-title)/1.15 var(--f-body); }
-  .ob-fork small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
-  .ob-fork .ob-tag { justify-self: start; padding: 2px 8px; border-radius: var(--r-pill); font: 900 var(--t-caption)/1.3 var(--f-body); }
-  .ob-fork .is-good .ob-tag { background: var(--role-crew); color: var(--text-on-dark); }
-  .ob-fork .is-bad .ob-tag { background: var(--surface-tab); color: var(--role-danger-ink); }
-  .ob-card { flex: none; padding: var(--s3) var(--gutter) var(--s3); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--surface-sheet); box-shadow: 0 -8px 20px rgb(0 0 0 / .35); }
-  .ob-card h2 { margin: 0 0 var(--s2); font: 400 var(--t-h1)/1.05 var(--f-brush); }
-  .ob-takings { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
-  .ob-takings .k-stat { justify-items: center; text-align: center; }
-  .ob-takings img { width: 32px; height: 32px; }
-  .ob-map { display: grid; gap: 6px; }
-  .ob-map .k-row { grid-template-columns: 32px 1fr auto; min-height: 52px; }
-  .ob-map img { width: 32px; height: 32px; }
-  .ob-street { position: relative; flex: 1; min-height: 0; background: var(--frame-dk) center bottom / cover; }
-  .ob-street .ob-bldg { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); width: 220px; }
+  .ob-ring { position: absolute; width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 4px var(--role-reward), 0 0 0 9999px rgb(20 14 12 / .45); pointer-events: none; }
+  .ob-tip { position: absolute; left: var(--gutter); right: var(--gutter); }
+  .ob-card { flex: none; padding: var(--s3) var(--gutter); border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--surface-sheet); box-shadow: 0 -8px 20px rgb(0 0 0 / .35); }
+  .ob-roll { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .ob-roll button { min-height: 64px; display: grid; gap: 2px; padding: var(--s2); border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge), 0 3px 0 var(--edge-dk); }
+  .ob-roll b { font: 800 var(--t-title)/1.1 var(--f-body); }
+  .ob-roll small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .ob-rank { display: grid; gap: 6px; }
+  .ob-rank .k-row { grid-template-columns: 28px 1fr auto; min-height: 52px; }
+  .ob-rank .ob-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-tab); font: 900 var(--t-caption)/1 var(--f-body); }
+  .ob-rank .is-pick { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); }
+  .ob-rank .is-pick .ob-n { background: var(--role-select); color: var(--text-on-dark); }
+  .ob-bg { position: absolute; inset: 0; background: var(--surface-room); }
 </style>
 </head>
 <body>
 <script>
 const BOARD = 'boards/basement.webp';
-const STEPS = ['boot', 'intro', 'roll', 'fork', 'result', 'hire'];
-function dots(state) { const i = STEPS.indexOf(state); return `<div class="ob-dots" aria-label="Step ${i + 1} of 6">${STEPS.map((s, j) => `<i class="${j <= i ? 'is-on' : ''}"></i>`).join('')}</div>`; }
-function coach(K, state, text, skip = true) { const i = STEPS.indexOf(state); return `<div class="ob-coach" role="status"><span class="ob-step">${i + 1} of 6</span><p>${text}</p>${skip ? `<button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-state="later" aria-label="Skip the guide">Skip</button>` : ''}</div>`; }
-
 window.ROOM = {
-  lane: 5, id: 'onboarding', title: 'Onboarding guide (first 20 minutes)', type: 'board',
-  summary: 'The first 20 minutes, taught by doing: six steps, one line each, in one place (a note above the action), with a finger on the one thing to tap. The 274-word Incident Report (F-01) becomes a 25-word "a party is here" card; the fork says which path is good for you; the first result shows three takings and one next step; the free hire comes right after. Memos, explainers and tips wait until the step is done (one notice at a time). After the guide, the same "What should I do next?" card lives in the Menu and in every hub\'s Next card. Lane 1 owns the Town, the raid board and the result; this prototype shows the guide layer over them.',
-  why: 'A six-step guide for a new company: defend your first raid, pick a path, read the result, hire your first monster. Skip it any time; replay it from the Handbook.',
-  states: [['boot', '1 · First boot'], ['intro', '2 · A party arrives'], ['roll', '3 · Roll'], ['fork', '4 · Fork'], ['result', '5 · Result'], ['hire', '6 · First hire'], ['later', 'After the guide (3 h)']],
+  lane: 5, id: 'onboarding', title: 'Onboarding guide (after Dungeon 1)', type: 'board',
+  summary: 'The guide from the end of the Dungeon 1 walkthrough on. The D1 intro (intro/, beats intro.b0 to b11) owns Dungeon 1; until intro.b11 every other guide voice is quiet. After it, each feature teaches itself once when it unlocks: one highlighted target, one line, the player does it (21 tips in TIPS.md, keyed to the live unlock rules). "Ready for Dungeon N" outranks them all. The "What should I do next?" helper gives one answer everywhere, picked by a fixed order. Lane 1 owns the surfaces in its rooms (Next card, K.coach, K.ready); this room shows the guide layer and the helper.',
+  why: 'After your first dungeon, each new feature teaches itself once, in one line, where you use it. "What should I do next?" in the Menu always has one answer.',
+  states: [['d1', 'During D1 (quiet)'], ['ready', 'intro.b11 → the guide'], ['traps', 'Unlock: traps'], ['redtape', 'Unlock: Red Tape'], ['memo', 'Unlock: the Memo'], ['helper', 'Helper (3 h)'], ['20h', 'All caught up (20 h)']],
   data: {},
   render(state, d, K) {
     switch (state) {
-      case 'boot': return boot(K);
-      case 'intro': return intro(K);
-      case 'roll': return raid(K, 'roll');
-      case 'fork': return raid(K, 'fork');
-      case 'result': return result(K);
-      case 'hire': return hire(K);
-      default: return later(K);
+      case 'd1': return menuQuiet(K);
+      case 'ready': return ready(K);
+      case 'traps': return traps(K);
+      case 'redtape': return redtape(K);
+      case 'memo': return memo(K);
+      case 'helper': return helper(K, false);
+      default: return helper(K, true);
     }
   },
-  after(state, screen, K) { if (state === 'intro') setTimeout(() => K.open('ob-party'), 200); },
-  before: { boot: '../_audit/help-guide/before/01-fresh-town-landing.jpg', intro: 'raid-report-fresh.webp', roll: '../_audit/help-guide/before/07-coach-1of4-roll.jpg', fork: '../_audit/help-guide/before/r1-03.jpg', result: '../_audit/help-guide/before/h-03-after-raid1.jpg', hire: '../_audit/help-guide/before/k-01-town-reload.jpg', later: '../_audit/help-guide/before/20-11-what-next.jpg' },
+  after(state, screen, K) { if (state === 'd1' || state === 'helper' || state === '20h') setTimeout(() => K.open('ob-menu'), 50); },
+  before: { d1: '../_audit/help-guide/before/02-first-home-spotlight-boss-room.jpg', ready: '../_audit/help-guide/before/13-memo-trap-building.jpg', traps: '../_audit/help-guide/before/19-memo-room-levels.jpg', memo: 'hq-3h.webp', helper: '../_audit/help-guide/before/3h-11-what-next.jpg', '20h': '../_audit/help-guide/before/20h-11-what-next.jpg' },
   notes: {
     confusing: [
-      'F-01: the first Defend opens a 274-word Incident Report (case number, filed by, threat, purpose of visit, a threat read with three "Staff it" buttons) before any board.',
-      'OB-1 (help audit): the fresh Town lands on the Tavern with "Free hire", while the bar\'s Defend says "Boss room empty": two first actions compete (C2).',
-      'OB-2: the first Dungeons visit opens a Spotlight ("Parties pass an empty boss room…") over a board with a Mini-boss sheet, a NOW strip and Projects: four voices at once (C9).',
-      'OB-3: the first fork says "herd them", "Auto-path pick" and "Helps them": new words on the first choice (F-09).',
-      'OB-4: the first result stacks a "New department opened: Trap building" memo on top of the statement, then a "First paycheck" sheet (C9).',
-      'OB-5: "What should I do next?" exists but lives in a dungeon\'s Office sheet (Office › Basement III), behind three tomato Go buttons (C1, C11).',
+      'F-01: the first Defend opens a 274-word Incident Report before any board (now the D1 intro\'s; noted for the hand-off).',
+      'OB-1 (help audit): the first Dungeons visit stacks a Spotlight, a Mini-boss sheet, a NOW strip and the Projects chip: four voices at once (C9).',
+      'OB-2: the first result stacks "New department opened: Trap building" on the statement, then "First paycheck" (C9). Unlocks are memos (pages), not things to do.',
+      'OB-3: "What should I do next?" lives in a dungeon\'s Office sheet (Office › Basement III › Goals) behind three tomato Go buttons (C1, C11).',
+      'OB-4: the guide keeps offering Orientation as a banner at 20 h (F-03).',
+      'OB-5 (help audit, H): the guide loops on "move a guard" (Spotlight, Now strip, shift report, first-loss callout, To do) while 2 free hires go untaken: moving empties another boss room. After 4 raids a bot following every tip had 1 win, 3 losses and still 3 monsters.',
     ],
     changed: [
-      'One guide voice: a note above the action with "n of 6", one line, and Skip. The finger points at the only thing to tap; everything else waits (C2, C9).',
-      'Boot: the Town\'s Next card is "Defend Dungeon 1 · your first raid · about 2 minutes"; the free hire waits for step 6 (C2).',
-      'A party arrives: a popup with the hero, one line of who they are, the quote and "Open the doors": 25 words instead of 274. The threat read moves behind "Details" (F-01, C7).',
-      'Roll and fork teach by doing: "Roll to move them. Traps and crew hit them on the way." The fork marks the path "Good for you" with the reason (2 traps), not "Auto-path pick" (F-09, C6).',
-      'Result: Repelled · +270 gold · +2 souls · 1 gear, one line of why, and one next step "Hire your first monster · free". The Trap building memo and the first paycheck queue behind it (C10, C9).',
-      'After the guide: the same helper is the Menu\'s first card and each hub\'s Next card; it always answers, or says "All caught up. A good place to stop." (C2).',
-      'Explainers come when a room first opens, inside it, as a one-line subtitle and "?" (C4), never as a stacked banner.',
+      'Quiet during D1: the helper reads "Your walkthrough is running · Skip tour"; no memo, tour or coach chip of ours fires before intro.b11 (C9).',
+      'Each unlock teaches itself: a ring on the target, one coach line (K.coach), the player does it; done means gone (21 tips, TIPS.md) (C4, C9).',
+      'Unlock memos are retired: the coach line is the announcement; the Handbook page is behind the room\'s "?" (C7).',
+      '"Ready for Dungeon N" (K.ready) outranks every tip and Next card (L3).',
+      '"What should I do next?" is the Menu\'s first card and every hub\'s Next card, one answer from a fixed order: Ready › a queued tip › something free › idle crew › the next affordable upgrade › "All caught up" (C2, C11).',
+      'Orientation is never re-offered as a banner; replay lives in the Handbook (F-03).',
+      'The helper never suggests a move that empties another post: when a post is empty and a free or affordable hire exists, the answer is "Hire" (fixes OB-5; D1 itself is the intro\'s).',
     ],
-    taps: [['Boot to first roll', '3 + read 274 words', 3], ['First raid to the free hire', '5 (memo, paycheck, find the Tavern)', 2], ['What should I do next? (any time)', '3 (Dungeons › Office › Goals)', 2], ['Replay the guide', '3 (Menu › Handbook › Replay)', 3]],
-    perf: { before: { dom: 488, longTaskMs: 132, imageKB: null }, after: { dom: 300, longTaskMs: null, imageKB: null }, note: 'Before: AUDIT.md §3 (fresh raid board 488 nodes; boot 132 ms). After: the guide adds one note and one finger (≈ 10 nodes) to Lane 1\'s screens; the Incident Report takeover (~170 nodes) becomes a popup (~30).' },
-    tommy: [],
-    links: [['AUDIT F-01', '../../AUDIT.md'], ['Town (lane 1)', '../../lane1/town/index.html'], ['Raid (lane 1)', '../../lane1/raid/index.html'], ['Menu', '../menu/index.html'], ['Handbook', '../handbook/index.html']],
+    taps: [['What should I do next? (any time)', '3 (Dungeons › Office › Goals)', 2], ['Learn a new feature at unlock', '2 (memo, Got it / Show me) + find it', 1], ['Replay the guide', '3 (Menu › Handbook › Replay)', 3]],
+    perf: { before: { dom: 488, longTaskMs: 132, imageKB: null }, after: { dom: 300, longTaskMs: null, imageKB: null }, note: 'Before: AUDIT.md §3 (fresh raid board 488 nodes; boot 132 ms). After: a tip adds one ring and one coach line (≈ 6 nodes) to the host room; no memo sheet, no Spotlight layer.' },
+    tommy: [{ rule: 'Every unlock shows a "New department opened" memo (Unlocks.tsx) with Got it / Show me, queued on the overlay.', proposal: 'Retire unlock memos; each unlock is one coach line on its target the first time the player can use it (TIPS.md).', why: 'Memos stack on results (OB-2) and teach by reading; the coach line teaches by doing. The D1 intro designer sets the same rule for D1.' }],
+    links: [['TIPS.md (the tip list)', 'TIPS.md'], ['D1 intro', '../../intro/index.html'], ['Menu', '../menu/index.html'], ['Handbook', '../handbook/index.html']],
   },
-  checklist: { C2: true, C3: true, C4: true, C6: true, C9: true, C10: true, C11: true, C13: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C9: true, C11: true, C13: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
 };
 
-function boot(K) {
-  return `<div class="ds-app">${K.hud({ rank: 1, ring: 0, gold: 0, second: ['souls', 0] })}<div class="ds-body-host"><section class="k-room">` +
-    `${K.head('Town', 'Your company\'s street. Defend to earn gold.', { help: false })}<div class="ob-street" style="background-image:url('${K.game('v05/backgrounds/company_map.webp')}')"></div>` +
-    `<div class="k-dock">${coach(K, 'boot', 'A party is at your door. Defend Dungeon 1.')}${K.next({ title: 'Defend Dungeon 1', meta: 'Your first raid · about 2 minutes', img: 'ui/ui-dungeons.webp', go: 'Defend', attrs: 'data-goto-state="intro"' })}</div>` +
-    `<span class="ob-finger" style="left:173px;bottom:24px" aria-hidden="true">👇</span></section></div>${K.bar('town', { defend: { sub: 'Your first raid' } })}</div>`;
+function menuSheet(K, card, extra = '') {
+  return K.sheet('ob-menu', 'Menu', card + extra + `<div class="k-section"><h2>More</h2></div><div class="k-list">` +
+    `<button type="button" class="k-row ds-press" data-goto-room="../handbook/index.html#20h">${K.icon('ui/ui-handbook.webp', '')}<span><span class="k-row-t">Handbook</span><span class="k-row-m">Every rule in plain words</span></span>${K.svg.next}</button>` +
+    `<button type="button" class="k-row ds-press" data-goto-room="../settings/index.html">${K.icon('ui/ui-settings.webp', '')}<span><span class="k-row-t">Settings</span><span class="k-row-m">Sound, text size, motion</span></span>${K.svg.next}</button></div>`, { tall: true });
 }
-function intro(K) {
-  return `<div class="ds-app">${K.hud({ rank: 1, ring: 0, gold: 0, second: ['souls', 0] })}<div class="ds-body-host"><section class="k-room"><div class="ob-scene" style="background-image:url('${K.art(BOARD)}')"></div></section></div>${K.bar('dungeons', { defend: { sub: 'Your first raid' } })}</div>` +
-    `<section class="ds-popup" id="ob-party" role="dialog" aria-modal="true" aria-labelledby="ob-party-t" data-modal hidden><div class="ob-intro">${K.gameIcon('v05/characters/barbarian_a_01.webp', 'Garran Bonkfist, a level 1 Barbarian', 'ds-art k-sprite')}` +
-    `<h2 class="ds-h1" id="ob-party-t" tabindex="-1">A party is here</h2><p class="k-why">Garran, Lv 1 Barbarian, wants his lunchbox back.</p><p class="ob-quote">"I am a committee of one. I voted unanimously to kick your door in."</p></div>` +
-    `<div class="ds-popup-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="roll">Open the doors</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="The threat read: 3 rooms, 2 unstaffed">Details</button></div></section>`;
+function menuQuiet(K) {
+  return `<div class="ds-app">${K.hud({ rank: 1, ring: 0.2, gold: 282, second: ['souls', 2] })}<div class="ds-body-host"><div class="ob-bg"></div></div>${K.bar('dungeons', { defend: { sub: 'Raid 2' } })}</div>` +
+    menuSheet(K, K.next({ kicker: 'What should I do next?', title: 'Your walkthrough is running', meta: 'Dungeon 1 · raid 2 of 5', img: 'ui/emblem-goal_today.webp', go: 'Skip tour', attrs: 'data-toast="Tour skipped · the guide takes over"' }));
 }
-function raid(K, step) {
-  const fork = step === 'fork';
-  return `<div class="ds-app"><div class="ds-body-host" style="top:0;bottom:0"><section class="k-room is-dark">` +
-    `<div class="k-status"><span><b>Raid 1 · Dungeon 1</b> · The One-Man Committee · turn ${fork ? 2 : 0}</span></div>` +
-    `<div class="ob-scene" style="background-image:url('${K.art(BOARD)}')">${K.gameIcon('v05/characters/barbarian_a_01.webp', 'The party', 'ds-art k-sprite ob-party')}</div>` +
-    (fork ? `<div class="ob-card">${coach(K, 'fork', 'Pick the path with more traps.', true)}<h2 style="margin-top:10px">The corridor forks</h2><div class="ob-fork">` +
-      `<button type="button" class="is-good ds-press" data-goto-state="result"><span class="ob-tag">Good for you</span><b>Outer corridor</b><small>2 traps: Floor Spikes, then another</small></button>` +
-      `<button type="button" class="is-bad ds-press" data-toast="They would skip your traps"><span class="ob-tag">Good for them</span><b>Shortcut</b><small>An empty Monster Room: nobody posted</small></button></div>${dots('fork')}</div>`
-      : `<div class="ob-card">${coach(K, 'roll', 'Roll to move them. Traps and crew hit them on the way.')}<div style="display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:10px"><button type="button" class="ds-chip ds-press" data-toast="Autopilot is off for your first raid">Autopilot: off</button><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="fork">Roll</button></div>${dots('roll')}</div><span class="ob-finger" style="left:250px;bottom:52px" aria-hidden="true">👇</span>`) +
-    `</section></div></div>`;
+function ready(K) {
+  return `<div class="ds-app">${K.hud({ rank: 2, ring: 0, gold: 1240, second: ['souls', 12] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Dungeons', 'Your dungeons, one board each', { help: false })}` +
+    `<div class="ob-scene" style="background-image:url('${K.art(BOARD)}')"></div>` +
+    `<div class="k-dock">${K.coach('The walkthrough is done. New things now teach themselves where you use them.', { arrow: 'down' })}${K.ready(2, 'intro.b11 · your crew out-powers its boss ×1.4')}</div></section></div>${K.bar('dungeons', { badges: { dungeons: 'dot' }, defend: { sub: 'Fair', compact: true } })}</div>`;
 }
-function result(K) {
-  return `<div class="ds-app">${K.hud({ rank: 1, ring: 0.3, gold: 282, second: ['souls', 2] })}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll">` +
-    `<div class="k-hero">${K.icon('ui/stamp-approved.webp', 'Repelled')}<h2>Repelled</h2><span class="k-hero-m">Raid 1 of 5 · Dungeon 1 · ★★☆</span></div>` +
-    `<div class="ob-takings"><div class="k-stat">${K.icon('ui/ui-gold.webp', '')}<b class="k-gold">+270</b><small>gold</small></div><div class="k-stat">${K.icon('ui/ui-souls.webp', '')}<b>+2</b><small>souls</small></div><div class="k-stat">${K.icon('ui/stat-chest.webp', '')}<b>1</b><small>gear, equipped</small></div></div>` +
-    `<p class="k-why" style="margin-top:12px;text-align:center">Why: the Floor Spikes did most of it. 4 more parties clear Dungeon 1.</p>` +
-    `<div class="k-notice" style="margin-top:12px"><p>New: Trap building is open</p><span class="k-more">+1 more</span></div></div>` +
-    `<div class="k-dock">${coach(K, 'result', 'More monsters, more hits. Your first hire is free.', true)}<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="hire"><span>Hire your first monster</span><span class="k-btn-sub">Tavern · free</span></button>${dots('result')}</div></section></div>${K.bar('dungeons', { defend: { sub: 'Raid 2', compact: true } })}</div>`;
+function traps(K) {
+  return `<div class="ds-app">${K.hud({ rank: 2, ring: 0.1, gold: 1240, second: ['souls', 12] })}<div class="ds-body-host"><section class="k-room">` +
+    `<div class="k-status"><span><b>Dungeon 2</b> · raid 1 of 6 · 2 corridors empty</span></div><div class="ob-scene" style="background-image:url('${K.art(BOARD)}')">` +
+    `<span class="ob-ring" style="left:58%;top:36%" aria-hidden="true"></span><div class="ob-tip" style="top:calc(36% + 76px)">${K.coach('Tap an empty corridor to build a trap.', { arrow: 'up' })}</div></div>` +
+    `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press">Defend Dungeon 2</button></div></section></div>${K.bar('dungeons', { defend: { compact: true, sub: 'Fair' } })}</div>`;
 }
-function hire(K) {
-  const c = [['slime_intern_a_02', 'Scribble', 'Slime · soaks hits'], ['goblin_grunt_a_03', 'Nork', 'Goblin · hits hard'], ['skeleton_clerk_a_05', 'Agatha', 'Skeleton · steady']];
-  return `<div class="ds-app">${K.hud({ rank: 1, ring: 0.3, gold: 282, second: ['souls', 2] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Tavern', 'Hire monsters to post in your dungeons', { help: false })}` +
-    `<div class="k-scroll"><div class="k-grid k-grid--3">${c.map(([i, n, m], j) => `<button type="button" class="k-tile ds-press" aria-pressed="${j === 1}" style="${j === 1 ? 'box-shadow:inset 0 0 0 3px var(--role-select),var(--lift-2)' : ''}">${K.sprite('v05/monsters/' + i + '.webp', '', { game: true })}<span class="k-tile-name">${n}</span><span class="k-tile-meta">${m}</span></button>`).join('')}</div></div>` +
-    `<div class="k-dock">${coach(K, 'hire', 'Pick one. They go straight to an empty room.', false)}<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="later"><span>Hire Nork · free</span><span class="k-btn-sub">posts to Dungeon 1\'s Mini-boss room</span></button>${dots('hire')}</div></section></div>${K.bar('town', { defend: { sub: 'Raid 2', compact: true } })}</div>`;
+function redtape(K) {
+  return `<div class="ds-app k-nohud"><div class="ds-body-host k-nobar"><section class="k-room is-dark">` +
+    `<div class="k-status"><span><b>Raid 2 · Dungeon 3</b> · turn 3 · rolled 4</span></div><div class="ob-scene" style="background-image:url('${K.art(BOARD)}')"></div>` +
+    `<div class="ob-card">${K.coach('Red Tape nudges the die by 1. You hold 1.', { arrow: 'down' })}<div class="ob-roll" style="margin-top:10px">` +
+    `<button type="button" class="ds-press" data-toast="Red Tape spent · 3"><b>3 · Trap</b><small>spend 1 Red Tape</small></button><button type="button" class="ds-press" data-toast="Kept · 4" style="box-shadow:inset 0 0 0 3px var(--role-reward),0 3px 0 var(--edge-dk)"><b>Keep 4</b><small>Empty room</small></button><button type="button" class="ds-press" data-toast="Red Tape spent · 5"><b>5 · Spikes</b><small>spend 1 Red Tape</small></button></div></div></section></div></div>`;
 }
-function later(K) {
-  return `<div class="ds-app">${K.hud({ rank: 2, ring: 1, gold: 7834, second: ['souls', 26] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Guide finished', 'The helper stays in the Menu and in every Next card', { help: false })}` +
-    `<div class="k-scroll"><div class="k-section" style="margin-top:4px"><h2>Where help lives now</h2></div><div class="ob-map">` +
-    `<button type="button" class="k-row ds-press" data-goto-room="../menu/index.html#3h">${K.icon('ui/ui-help.webp', '')}<span><span class="k-row-t">Menu › What should I do next?</span><span class="k-row-m">One answer, always</span></span>${K.svg.next}</button>` +
-    `<button type="button" class="k-row ds-press" data-goto-room="../handbook/index.html#20h">${K.icon('ui/ui-handbook.webp', '')}<span><span class="k-row-t">Every "?" › the Handbook</span><span class="k-row-m">Rules as questions</span></span>${K.svg.next}</button>` +
-    `<button type="button" class="k-row ds-press" data-goto-room="../../lane1/dungeons/index.html#3h">${K.icon('ui/ui-dungeons.webp', '')}<span><span class="k-row-t">Each hub\'s Next card</span><span class="k-row-m">Town, Dungeons, HQ</span></span>${K.svg.next}</button>` +
-    `<button type="button" class="k-row ds-press" data-goto-room="../competitor-analysis/index.html#fresh">${K.icon('ui/ui-lock.webp', '')}<span><span class="k-row-t">A new room\'s first visit</span><span class="k-row-m">A one-line why and "?", inside the room</span></span>${K.svg.next}</button></div></div>` +
-    `<div class="k-dock">${K.next({ kicker: 'What should I do next?', title: 'Post 11 idle monsters', meta: 'Dungeon 3 has 11 empty posts · free', img: 'ui/ui-crew.webp', go: 'Post', attrs: 'data-goto-room="../../lane2/staffing/index.html"' })}</div></section></div>${K.bar('town', { badges: { crew: 11 }, defend: { sub: 'Fair' } })}</div>`;
+function memo(K) {
+  return `<div class="ds-app">${K.hud({ rank: 2, ring: 1, gold: 7834, second: ['souls', 26] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'Run the company: rank, board, files', { help: false })}` +
+    `<div class="k-scroll"><div class="k-grid k-grid--3" style="margin-top:8px">` +
+    [['company/briefing_claimed.webp', 'Memo from the Board', '3 goals', true], ['ui/ui-company.webp', 'Boardroom', 'From D3'], ['company/branch_finance.webp', 'Branch Offices', '2 earning']].map(([i, n, m, ring]) => `<button type="button" class="k-tile ds-press" ${ring ? 'data-goto-room="../memo/index.html#3h" style="box-shadow:inset 0 0 0 3px var(--role-reward),var(--lift-2)"' : 'data-toast="Lane 4 owns this room"'}>${K.icon(i, '')}<span class="k-tile-name">${n}</span><span class="k-tile-meta">${m}</span></button>`).join('') +
+    `</div><div style="margin-top:8px">${K.coach('The Board\'s memo: three goals a day, 5 gems each.', { arrow: 'up' })}</div></div>` +
+    `<div class="k-dock">${K.next({ title: 'Open the Memo from the Board', meta: '3 goals · 5 gems each · new each day', img: 'company/briefing_claimed.webp', go: 'Open', attrs: 'data-goto-room="../memo/index.html#3h"' })}</div></section></div>${K.bar('hq', { defend: { sub: 'Fair', compact: true } })}</div>`;
+}
+function helper(K, done) {
+  const rows = [['Ready for Dungeon N', 'not yet: the next boss still out-powers your crew'], ['A tip waiting', 'none'], ['Something free', done ? 'none · Memo filed, Collect done' : 'none'], ['Idle crew', done ? 'none' : '11 idle · Dungeon 3 has 11 empty posts'], ['Next upgrade', 'the cheapest upgrade toward the next dungeon'], ['All caught up', '']];
+  const pick = done ? 5 : 3;
+  const card = done ? K.next({ done: true, title: 'All caught up. A good place to stop.', meta: 'New Memo goals at midnight · next envelope in 12h' })
+    : K.next({ kicker: 'What should I do next?', title: 'Post 11 idle monsters', meta: 'Dungeon 3 has 11 empty posts · free', img: 'ui/ui-crew.webp', go: 'Post', attrs: 'data-goto-room="../../lane2/staffing/index.html"' });
+  const why = `<div class="k-section"><h2>Why this answer</h2><small>the first true line wins</small></div><div class="ob-rank">${rows.map(([t, m], i) => `<div class="k-row${i === pick ? ' is-pick' : ''}"><span class="ob-n">${i + 1}</span><span><span class="k-row-t">${t}</span>${m ? `<span class="k-row-m">${m}</span>` : ''}</span></div>`).join('')}</div>`;
+  return `<div class="ds-app">${K.hud({ rank: done ? 7 : 2, ring: 0.5, gold: done ? 911900 : 7834, second: ['souls', done ? 211 : 26] })}<div class="ds-body-host"><div class="ob-bg"></div></div>${K.bar('town', { badges: { crew: done ? 0 : 11 }, defend: { sub: 'Fair' } })}</div>` +
+    menuSheet(K, card, why);
 }
 </script>
 <script src="../../kit/kit.js"></script>
