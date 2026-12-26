@@ -36,7 +36,7 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
   }
   // Drawers: the Menu, Settings, the Handbook, Everything, a Personnel file, the Town directory and the wallet.
   await button(page, 'Menu').tap();
-  await expect(page.getByRole('menu', { name: 'Menu' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible(); // v1.0 S6: the Menu is the help hub sheet
   await checkHere(page, 'Menu');
   await page.keyboard.press('Escape');
   await openMenuItem(page, 'Settings');

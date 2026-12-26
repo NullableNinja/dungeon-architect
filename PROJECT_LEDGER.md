@@ -6174,3 +6174,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-003 — S6: "Where did it go?" rows follow the v1.0 switches
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). Merge-map rows appear when their switch in `engine/features.ts` is on (`endless`, `bestiary`, `liveEvents`, `currencyMerge`); the Memo, Boardroom and Forge-section rows wait for their rooms. Evidence: help-hub 16 passed; full vitest 2591 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-s6-003.md).
 
+<!-- change: 20261226-claude-s6-004 -->
+### 20261226-claude-s6-004 — S6: the axe walk checks the Menu as a sheet
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `a11y.e2e.mjs` waits for the Menu dialog instead of the retired pop-over. Evidence: a11y e2e 14 passed (phone, small), 0 serious axe findings on the help hub. [Work log](worklogs/claude/20261226-claude-s6-004.md).
+
