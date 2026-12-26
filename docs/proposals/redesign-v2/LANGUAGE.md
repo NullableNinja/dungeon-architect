@@ -163,6 +163,11 @@ lands and placeholder rungs until then (mark them "draft numbers").
 | L5 | **Prestige is never hidden.** The share/Silent Partner count is in the wallet and on the HQ hub; HQ shows a live "Sell now: +N partners · +X% each" estimate; when selling becomes worth it (economy designer's threshold) the estimate turns to a mustard Claim-style state and becomes the HQ Next card. | `K.prestige(shares, gain, pct, ready)` · `.k-prestige` | "52 partners · +104% income · Sell now: +18 partners" |
 | L6 | **Income visibly grows.** Wherever dungeon income is shown (Branch Offices, Dungeons, HQ), list per-dungeon income side by side with bars on a log scale so each rung is visibly bigger, and the next (locked) dungeon's projected income greyed at the end. | `K.ladder(rows)` · `.k-ladder` | D3 4.2M/h · D4 3.1B/h · D5 (next) ~2.8T/h |
 
+**Shared draft rungs (until the economy table lands; every lane uses these so the ladder matches).** Grades: common D1 ·
+uncommon D2 · rare D3 · epic D5 · legendary D7 · mythic D10 · absurd D13 (gear only). Level cap: 15 per dungeon
+(D1 15, D2 30 …). Soft wall: a level that costs more than 1 h of current income. Mark these "draft numbers" in
+ROOM.notes.
+
 ## 4. Layout grammar
 
 Six room types. Every prototype declares its type in `ROOM.type`; the kit's checker applies that type's budget.
