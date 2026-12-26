@@ -12,15 +12,17 @@ import { buyAttribute, hire, hirePrice, tavernRarities } from './actions';
 import { RAID, tempSalary } from './data05';
 import { capacity, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, tempsAt, tileUpgradeCost, upgradeTile, type Post } from './dungeon';
 import { autoEquip } from './equip';
-import { dismissOutcome, startRaid } from './raid';
+import { dismissOutcome, previewGateBattle, startRaid } from './raid';
 import { hireCostFor, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { fullAmount } from './format'; // v0.10-int
 import { monsterRarity } from './recruit';
 import { buildCrew, buildTemps } from './shift';
 import { BRANCHES, BRANCH_IDS, NODES_PER_BRANCH, buyTalent, nextTalentCost, talentBonus } from './talents';
-import { CORES, type CoreId, type Stats } from './types';
+import { BOSS_GATES, CORES, type CoreId, type Stats } from './types';
 import { roomName } from './content07';
 import { isEarned } from './unlocks';
+import { scratchRaid } from './forecast';
+import { THREAT_CUTS } from './threat';
 import { seat } from './staffing';
 import { planBestTeam } from './boardStaff';
 
@@ -37,6 +39,8 @@ export interface Advice {
   apply: (c: CompanyState) => CompanyState;
 }
 export const ADVICE_MAX = 4;
+/** H1: the most training levels one fix bundles. */
+export const TRAIN_STEPS = 10;
 /** Gains below this (percent) are noise, not advice. */
 export const ADVICE_MIN_GAIN = 0.5;
 
@@ -52,6 +56,41 @@ export function crewPower(c: CompanyState, n: number): number {
     return sum + units.reduce((s, u) => s + unitPower(u.stats), 0);
   }, 0);
 }
+
+// ---------- H1 (20261226-claude-h1-009, the lead's ruling): the odds of the next raid ----------
+/** Test raids per read when ranking fixes. */
+export const ODDS_SIMS = 8;
+export interface RaidOdds { /** Share (0-1) of test raids the crew wins. */ win: number; /** Mean share (0-1) of the party's HP the boss rooms take. */ worn: number }
+/**
+ * The odds of the next raid at dungeon n, from the threat read's own test fights (`previewGateBattle`), chained: the
+ * party meets the Mini-boss, the Mid-boss and the Heart in turn, carrying its HP from one fight to the next (an empty
+ * boss room lets it walk past). A test raid is a win when the party is downed. Null when no raid can start.
+ */
+export function nextRaidOdds(c: CompanyState, n: number, sims = ODDS_SIMS): RaidOdds | null {
+  const started = scratchRaid(c, n);
+  const r0 = started?.raid;
+  if (!started || !r0) return null;
+  const max = r0.heroes.reduce((t, h) => t + h.maxHp, 0) || 1, start = r0.heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
+  let wins = 0, worn = 0;
+  for (let i = 0; i < sims; i++) {
+    let x = started, left = start;
+    for (const gate of BOSS_GATES.slice(r0.gatesDone)) {
+      const battle = previewGateBattle(x, gate, `${r0.seed}:h1-odds:${gate}:${i}`);
+      if (!battle) continue;
+      const heroes = x.raid!.heroes.map(h => ({ ...h, hp: Math.max(0, battle.finalHp[h.id] ?? h.hp) }));
+      left = heroes.reduce((t, h) => t + h.hp, 0);
+      x = { ...x, raid: { ...x.raid!, heroes } };
+      if (left <= 0) break;
+    }
+    if (left <= 0) wins += 1;
+    worn += Math.min(1, Math.max(0, (start - left) / max));
+  }
+  return { win: wins / sims, worn: worn / sims };
+}
+/** The odds band (Long odds 0 · Even odds 1 · Likely win 2), on the forecast's final-gate cut-offs. */
+export const oddsBand = (win: number) => (win >= THREAT_CUTS.finalFavoured ? 2 : win >= THREAT_CUTS.finalEven ? 1 : 0);
+/** One number per read: the win share first, how hard the boss rooms hit as the tie-break. */
+const oddsValue = (o: RaidOdds) => o.win + o.worn / 100;
 
 const safe = (fn: (c: CompanyState) => CompanyState) => (c: CompanyState): CompanyState => { try { return fn(c); } catch { return c; } };
 const gold = (g: number) => `${fullAmount(g)} gold`; // v0.10-int: abbreviated past 2^53
@@ -131,6 +170,16 @@ function candidates(c: CompanyState, n: number): Candidate[] {
   // Training: the core attribute that helps this crew most.
   const cores = CORES.filter(core => c.attributes[core] + 1 <= rankCap(c.rank) && attributeCost(c.attributes[core] + 1, c.rank) <= c.gold);
   for (const core of cores) push({ kind: 'train', title: `Train ${core[0]!.toUpperCase()}${core.slice(1)} Lv ${c.attributes[core]} → ${c.attributes[core] + 1}`, detail: 'Company-wide: every monster gets the bonus.', cost: { gold: attributeCost(c.attributes[core] + 1, c.rank) }, apply: x => buyAttribute(x, core as CoreId) });
+  // H1 (20261226-claude-h1-009): a few levels at once (up to TRAIN_STEPS, as far as the gold goes), so a fix that needs
+  // more than one level can be offered as one tap ("Train Might Lv 2 → 4").
+  for (const core of cores) {
+    let gold = c.gold, lv = c.attributes[core], spent = 0;
+    while (lv - c.attributes[core] < TRAIN_STEPS && lv + 1 <= rankCap(c.rank) && attributeCost(lv + 1, c.rank) <= gold) { const k = attributeCost(lv + 1, c.rank); gold -= k; spent += k; lv += 1; }
+    const k = lv - c.attributes[core];
+    if (k < 2) continue;
+    const name = `${core[0]!.toUpperCase()}${core.slice(1)}`;
+    push({ kind: 'train', title: `Train ${name} Lv ${c.attributes[core]} → ${lv}`, detail: `${k} levels, company-wide: every monster gets the bonus.`, cost: { gold: spent }, apply: x => { let y = x; for (let i = 0; i < k; i++) y = buyAttribute(y, core as CoreId); return y; } });
+  }
 
   // Strategy Board: unspent souls.
   // v0.8 review I-1: only once the Strategy Board is open (buying a node would grandfather it open).
@@ -188,14 +237,24 @@ function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
     const gainPct = before > 0 ? (now / before - 1) * 100 : now > 0 ? 100 : 0;
     return { ...cand, gainPct: Math.round(gainPct * 10) / 10, apply: safe(cand.apply) };
   }).filter(a => a.gainPct >= ADVICE_MIN_GAIN);
-  // One row per kind (the best of it), strongest first; ties keep the free fix.
-  const best = new Map<AdviceKind, Advice>();
-  for (const a of scored) { const have = best.get(a.kind); if (!have || a.gainPct > have.gainPct) best.set(a.kind, a); }
-  const sorted = [...best.values()].sort((a, b) => b.gainPct - a.gainPct || (a.cost ? 1 : 0) - (b.cost ? 1 : 0));
-  // Your own idle monsters always go in first (H1, Q1-014: before temps, training and every paid fix): they are free for
-  // good, while temps draw a salary every raid and gold spent is gone.
-  const s = sorted.findIndex(a => a.kind === 'staff');
-  if (s > 0) sorted.unshift(...sorted.splice(s, 1));
+  // Strongest first; ties keep the free fix. Your own idle monsters go ahead of the rest (H1, Q1-014): free for good,
+  // while temps draw a salary every raid and gold spent is gone.
+  const byPower = [...scored].sort((a, b) => b.gainPct - a.gainPct || (a.cost ? 1 : 0) - (b.cost ? 1 : 0));
+  const s = byPower.findIndex(a => a.kind === 'staff');
+  if (s > 0) byPower.unshift(...byPower.splice(s, 1));
+  // H1 (20261226-claude-h1-009, the lead's ruling): the fix is the action that improves the odds of the next raid most
+  // per gold. Fixes that lift the odds band come first, then fixes that lift the odds at all, each by gain per gold;
+  // the rest keep the power order. A fix that leaves the odds where they are never outranks one that moves them.
+  const base = c.raid ? null : nextRaidOdds(c, n);
+  const ranked = base ? byPower.map((a, i) => {
+    const o = nextRaidOdds(safe(a.apply)(c), n) ?? base;
+    const lift = oddsValue(o) - oddsValue(base), price = (a.cost?.gold ?? 0) + (a.cost?.souls ?? 0) * 10;
+    const tier = oddsBand(o.win) > oddsBand(base.win) ? 2 : lift > 1e-9 ? 1 : 0;
+    return { a, i, tier, perGold: lift / (price + 1) };
+  }).sort((x, y) => y.tier - x.tier || (x.tier ? y.perGold - x.perGold : 0) || x.i - y.i).map(x => x.a) : byPower;
+  // One row per kind (the first of it in that order).
+  const seenKind = new Set<AdviceKind>();
+  const sorted = ranked.filter(a => !seenKind.has(a.kind) && seenKind.add(a.kind));
   if (!byN) scoredCache.set(c, byN = new Map());
   byN.set(n, sorted);
   return sorted;
