@@ -10197,3 +10197,33 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-032 — demo refresh: S7's Competitor Analysis Town place, S6's final Risky rule, v1-features
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 53de5c96, v1-features @ 7c13463b and v1-s6 @ 542a8fc0 (whatNext is S6's file: free power fix, then the best fix, then chores; the lossFix after a loss). Skipped: none.
 - Evidence: tsc 0; vitest 3702 passed, 0 failed; preview build OK; smoke clean; the Competitor Analysis place opens from the Town on the 20h save. [Work log](worklogs/claude/20261226-claude-demo1-032.md).
+<!-- change: 20261226-claude-v1-q3-008 -->
+### 20261226-claude-v1-q3-008 — Q3: the 20 h raid's tasks over 200 ms come from the whole-raid odds read (h1-016)
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. Asked by I1 for the lead. [Baseline §14](docs/qa/v1/perf-a11y-baseline.md).
+- **A/B** on `ef1c1323`, the 20 h e2e run alone, Sound off, 3 runs per side:
+  - as is: longest raid-step task 189, 210, 206 ms (fails 2 of 3);
+  - with the odds stubbed: 128, 119, 149 ms (passes 3 of 3).
+- **Cause:** `raidOddsLive` re-simulates 4 whole raids on each new raid state. That is about 40 ms unthrottled, or
+  150–240 ms at 4× CPU.
+- **Fixes proposed** to I1, for S2 and H1:
+  1. read after paint;
+  2. cache per boss gate;
+  3. fewer or shorter sims.
+  - Also the advice's 7 reads.
+- [Work log](worklogs/claude/20261226-claude-v1-q3-008.md).
+
+<!-- change: 20261226-claude-v1-q3-009 -->
+### 20261226-claude-v1-q3-009 — perf-budget e2e: median of 3 runs ≤ 200 ms and every run ≤ 300 ms (the lead's ruling); the 20 h misses are real
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. [Baseline §15](docs/qa/v1/perf-a11y-baseline.md).
+- **The gate:** `tests/e2e/perf-budget.e2e.mjs` makes 3 runs, each in a fresh context, of 45 s each.
+  - It fails when the median of the runs' longest raid-step task is over 200 ms, or when any run is over 300 ms.
+  - The ruling is documented in the test.
+- **Measured, 5 single runs, Sound off:**
+  - fresh, phone: median 89 ms, max 121;
+  - 20 h, phone: median 191, max 233, in a narrow band. Not noise.
+- **Owners of tasks over 150 ms:**
+  - the odds read (H1 and S2, §14): intro and dice, 173–222 ms;
+  - the raid-start "outcome" task (S2, being cut);
+  - the Defend tap (S2 and the lead).
+- [Work log](worklogs/claude/20261226-claude-v1-q3-009.md).
+
