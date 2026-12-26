@@ -5326,3 +5326,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-final-qa-005 — merge origin/claude/v1-next (e29eebf) into claude/v1-final-qa
 - Date: 2026-12-26 UTC. Actor: Claude (QA lead). Merge commit at the lead's request, no rebase. Brings perf-003 (Defend's first threat read deferred), nav-test-001 (Handbook chunk preload in the test) and the v0.29.0 live record. Only the ledger tail conflicted; both histories kept.
 - Gates on the merged tree: tsc 0; vitest 2531 passed / 0 failed; build OK; phone e2e 153 passed / 1 skipped / 0 flaky; `LONG_GUARDS=1` 62/62. [Work log](worklogs/claude/20261226-claude-final-qa-005.md).
+
+<!-- change: 20261226-claude-final-qa-006 -->
+### 20261226-claude-final-qa-006 — merge origin/claude/v1-next (7199c74) into claude/v1-final-qa
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead). Merge commit at the lead's request before fixing the open Mediums (REX29-02, REX29-03, FQ-01, VQ29-01, C8-08). Only the ledger tail conflicted; this branch's entries kept. No source change. [Work log](worklogs/claude/20261226-claude-final-qa-006.md).
