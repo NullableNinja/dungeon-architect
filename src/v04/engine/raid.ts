@@ -1,3 +1,4 @@
+import { bestiaryAfterBattle } from './bestiary/hooks'; // E4 (docs/75 §4): no-op without the bestiary slice
 import { streakPct } from './activeStreak'; // v1.0 W2 R-074
 import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
@@ -367,7 +368,7 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   const { stanceLocked: _locked, tapeStun: _stun, autoStance: _auto, ...settled } = r; // v0.10: the next battle starts unlocked
   let next: RaidState = { ...settled, heroes, monsterHp, fought, winded: windedAfter(r), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
-  let company: CompanyState = fileDowned({ ...c, counters: { ...c.counters, kills: c.counters.kills + kills } }, fallen, r.replay); // v0.8 X-11
+  let company: CompanyState = bestiaryAfterBattle(fileDowned({ ...c, counters: { ...c.counters, kills: c.counters.kills + kills } }, fallen, r.replay), result!); // v0.8 X-11; E4: KOs, killing blows
   [company, next] = bank(company, next, BONES.battle + BONES.heroDowned * fallen.length + careerBones);
   if (!heroesAlive(next).length) return finishRaid({ ...company, raid: next }, true);
   const context = r.context!;
