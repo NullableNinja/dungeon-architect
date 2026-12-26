@@ -24,8 +24,14 @@ html:root {
   --panel-gap: 6px; --panel-r: 16px;
   /* the bar: 70 px, five equal dark slots */
   --v2-bar-h: 70px;
-  /* rarity letters' colours come from --r-* (theme09); "absurd" borrows plum */
-  --r-absurd: var(--v9-plum);
+  /* rarity letters' colours come from --r-* (theme09, absurd included); the four below are darkened for contrast */
+  /* WCAG AA contrast (Q3's prototype audit, docs/qa/v1/rv2-prototype-audit.md §1), fixed once in the tokens:
+     C-1 muted text: ink-3 #8a90a3 was 2.16:1 on manila, now 4.07 (large) to 5.76 (body) on the papers;
+     C-3/C-4 rarity colours used as text on paper and as fills under light text;
+     C-7 teal-dk on manila was 4.43, now 5.16. --text-3 and --ds-text-3 follow --v9-ink-3. */
+  --v9-ink-3: #5d6375;
+  --r-common: #6f6859; --r-uncommon: #2e7d3e; --r-rare: #2a66b0; --r-mythic: #b8344b;
+  --v9-teal-dk: #145e55;
   /* shadows and tints for the kit and shell (the lint keeps raw colour inside this block) */
   --v2-black: #000;
   --v2-black-50: rgb(0 0 0 / .5); --v2-black-40: rgb(0 0 0 / .4); --v2-black-35: rgb(0 0 0 / .35); --v2-black-25: rgb(0 0 0 / .25);

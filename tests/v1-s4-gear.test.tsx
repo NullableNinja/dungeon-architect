@@ -26,7 +26,8 @@ function company(): CompanyState {
   c = toggleLock(c, c.inventory[1]!.uid);
   return { ...c, gold: 5000, bones: 400 };
 }
-const panel = () => document.querySelector('[data-item-panel]');
+const panel = () => document.querySelector('.k-detail.is-docked');
+const panelName = () => panel()!.querySelector('h2')!.textContent;
 const name = (c: CompanyState, n: number) => gearDef(c.inventory[n]!.defId).name;
 
 describe('S4 Gear: dropdown, docked card, Item file', () => {
@@ -34,8 +35,8 @@ describe('S4 Gear: dropdown, docked card, Item file', () => {
     const c = company();
     reactAct(() => root.render(<GearScreen company={c} act={noop} />));
     expect(document.querySelector('.g6-count')!.textContent).toBe(`3 / ${STOCKROOM} items`);
-    expect(panel()!.getAttribute('aria-label')).toBe(`${name(c, 0)}, selected`);
-    expect(document.querySelectorAll('.g6-cell[aria-pressed="true"]')).toHaveLength(1);
+    expect(panelName()).toBe(name(c, 0));
+    expect(document.querySelectorAll('.k-tile--item[aria-pressed="true"]')).toHaveLength(1);
   });
   it('the Rarity dropdown filters the grid, the count says so, and the card follows to the first match', () => {
     const c = company();
@@ -43,14 +44,14 @@ describe('S4 Gear: dropdown, docked card, Item file', () => {
     const select = document.querySelector<HTMLSelectElement>('select[aria-label="Rarity"]')!;
     expect([...select.options].map(o => o.value)).toEqual(['any', 'common', 'uncommon', 'rare']); // only rarities you own
     reactAct(() => { select.value = 'common'; select.dispatchEvent(new Event('change', { bubbles: true })); });
-    expect(document.querySelectorAll('.g6-grid .g6-cell')).toHaveLength(1);
+    expect(document.querySelectorAll('.k-grid .k-tile--item')).toHaveLength(1);
     expect(document.querySelector('.g6-count')!.textContent).toBe('1 of 3 items');
-    expect(panel()!.getAttribute('aria-label')).toBe(`${name(c, 2)}, selected`);
+    expect(panelName()).toBe(name(c, 2));
   });
   it('tapping a cell moves the card; Item file opens the full file with the rest of the actions', () => {
     const c = company();
     reactAct(() => root.render(<GearScreen company={c} act={noop} />));
-    const armor = [...document.querySelectorAll<HTMLButtonElement>('.g6-cell')].find(b => b.getAttribute('aria-label')!.includes('locked'))!;
+    const armor = [...document.querySelectorAll<HTMLButtonElement>('.k-tile--item')].find(b => b.getAttribute('aria-label')!.includes('locked'))!;
     reactAct(() => armor.click());
     expect(armor.getAttribute('aria-pressed')).toBe('true');
     expect(panel()!.textContent).toContain('Locked');
@@ -59,5 +60,14 @@ describe('S4 Gear: dropdown, docked card, Item file', () => {
     const file = document.querySelector('[role="dialog"]');
     expect(file?.textContent).toContain(name(c, 1));
     expect(file?.textContent).toContain('Unlock');
+  });
+  it('the diagnosed fix is the red primary: Equip best goes red with a count while better spares wait, and Upgrade steps down', () => {
+    let c = company();
+    c = { ...c, monsters: c.monsters.map(m => ({ ...m, gear: {} })) }; // nobody wears anything: every item is a better spare
+    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+    const reds = [...document.querySelectorAll('[data-variant="primary"]')].map(b => b.textContent);
+    expect(reds).toHaveLength(1);
+    expect(reds[0]).toMatch(/^Equip best · \d+$/);
+    expect(document.querySelector('.k-detail [data-variant="secondary"]:not(.gx-file)')?.textContent).toMatch(/^Upgrade/);
   });
 });

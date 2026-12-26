@@ -223,7 +223,7 @@ describe('R-075 / R-046 Handbook pages and the glossary', () => {
     reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = '';
   });
   it('the glossary is mounted on jargon (the statement, the Staffing plan, Remodel, the Temp Agency)', () => {
-    for (const [file, word] of [['results/Statement', 'Theft'] /* Package A 06: the statement moved to ui/results/ */, ['StaffingPlan', 'PWR'], ['FranchiseEditor', 'Synergy'], ['TempAgency', 'Temp']] as const) {
+    for (const [file, word] of [['results/Statement', 'Theft'] /* Package A 06: the statement moved to ui/results/ */, ['StaffingPlan', 'Temp'] /* v1.0 S3: "PWR" retired for "Power" (Lane 2 L1) */, ['FranchiseEditor', 'Synergy'], ['TempAgency', 'Temp']] as const) {
       expect(readFileSync(`src/v04/ui/${file}.tsx`, 'utf8'), file).toContain(`<Term word="${word}"`);
     }
   });
@@ -243,8 +243,8 @@ describe('R-018 why can\u2019t I?', () => {
   });
   it('the Promotion button and the Roll button say why they are disabled', () => {
     const c = newCompany('v10-why-ui', 0);
-    // Package C step 6: the Career's one primary trains toward the promotion; the line under it says why it is not ready.
-    expect(renderToStaticMarkup(<CompanyScreen company={c} act={noop} />)).toMatch(/Promotion needs every attribute at Lv 10 and 1 raid win\. <small class="vg-why" data-why="true">Train every attribute/);
+    // S5 (doc 78): the Career sheet's promotion button is always there; while it is not ready it is disabled and says why.
+    expect(renderToStaticMarkup(<CompanyScreen company={c} act={noop} />)).toMatch(/<button[^>]*aria-disabled="true"[^>]*data-promote="true"><span class="k-btn-text"><span class="k-btn-label">File for promotion<\/span><span class="k-btn-sub">Upgrade 50 more levels \(every attribute to Lv 10\)<\/span><\/span><span[^>]*class="ds-sr">Train every attribute/);
     const fork = fixture('raid-fork');
     const html = renderToStaticMarkup(<DungeonsScreen company={fork} act={noop} speed={1} onSpeed={noop} />);
     expect(html).toContain('<span data-why="true">Choose a corridor</span>');

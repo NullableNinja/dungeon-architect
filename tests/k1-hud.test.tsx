@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+// K1: the live HUD on the kit's RankRing and WalletPill keeps its contract (classes the e2e and coin flight use, names,
+// the "+" disc per doc 43 decisions-008, and a tap opening the wallet).
+import { act as rAct } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, expect, it, vi } from 'vitest';
+import { newCompany } from '../src/v04/engine/company';
+import { Hud } from '../src/v04/ui/shell/Hud';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+afterEach(() => { document.body.innerHTML = ''; });
+
+it('HUD: rank ring, two wallet pills with "+", a tap opens the wallet, the rank opens Company', () => {
+  const onCoin = vi.fn(), onRank = vi.fn();
+  const host = document.createElement('div'); document.body.appendChild(host);
+  const company = newCompany('k1-hud');
+  rAct(() => createRoot(host).render(<Hud company={company} coins={['gold', 'souls']} onRank={onRank} onCoin={onCoin} menu={<span />} />));
+  const hud = host.querySelector('header.ds-hud.v4-hud')!;
+  const rank = hud.querySelector('button.ds-rank')!;
+  expect(rank.getAttribute('aria-label')).toMatch(/^Career: .*rank 1.*Open Company$/);
+  expect(rank.querySelector('.ds-ring')).toBeTruthy();
+  expect(rank.querySelector('.ds-rank-n')!.textContent).toBe('1');
+  const pills = [...hud.querySelectorAll('.v4-wallet button.ds-coin')];
+  expect(pills.map(p => p.getAttribute('data-currency'))).toEqual(['gold', 'souls']);
+  expect(pills.every(p => p.querySelector('.ds-coin-stub .ds-coin-plus'))).toBe(true);
+  expect(pills[0]!.getAttribute('aria-haspopup')).toBe('dialog');
+  expect(pills[0]!.getAttribute('aria-label')).toMatch(/^Gold /);
+  rAct(() => { (pills[1] as HTMLElement).click(); });
+  expect(onCoin).toHaveBeenCalledWith('souls');
+  rAct(() => { (rank as HTMLElement).click(); });
+  expect(onRank).toHaveBeenCalledOnce();
+});
+
+it('hudText (doc 70 §3.6.1, N1–N2): full digits under 10,000, then 3 significant figures and doc 70 names', async () => {
+  const { hudText } = await import('../src/v04/ui/shell/Hud');
+  expect([0, 999, 9_999, 47_168, 123_456, 1_234_567, 1.5e15].map(hudText)).toEqual(['0', '999', '9,999', '47.2K', '123K', '1.23M', '1.5Qa']);
+});
+
+it('coinsFor (Q1-009): gold always; souls everywhere except the Treasury (gems) and the Forge (bones)', async () => {
+  const { coinsFor } = await import('../src/v04/ui/shell/Hud');
+  expect(coinsFor('town')).toEqual(['gold', 'souls']);
+  expect(coinsFor('hire')).toEqual(['gold', 'souls']);
+  expect(coinsFor('gear', 'inventory')).toEqual(['gold', 'souls']);
+  expect(coinsFor('gear', 'forge')).toEqual(['gold', 'bones']);
+  expect(coinsFor('gear', 'treasury')).toEqual(['gold', 'gems']);
+});
+
+it('the HUD gold pill never shows a raw "47,168"', () => {
+  const host = document.createElement('div'); document.body.appendChild(host);
+  const company = { ...newCompany('k1-hud-n'), gold: 47_168 };
+  rAct(() => createRoot(host).render(<Hud company={company} coins={['gold', 'souls']} onRank={() => {}} onCoin={() => {}} menu={<span />} />));
+  const gold = host.querySelector('[data-currency="gold"]')!;
+  expect(gold.querySelector('.ds-sr')!.textContent).toBe('47.2K');
+  expect(gold.getAttribute('aria-label')).toBe('Gold 47.2K');
+});
+
+it('useWallet + WalletPills (for the raid HUD): a pill opens the sheet; without onGo the rows are text', async () => {
+  const { useWallet, WalletPills } = await import('../src/v04/ui/shell/Hud');
+  const company = newCompany('k1-wallet');
+  function RaidHud() {
+    const wallet = useWallet(company);
+    return <><WalletPills company={company} coins={['gold', 'souls']} onOpen={wallet.open} />{wallet.sheet}</>;
+  }
+  const host = document.createElement('div'); document.body.appendChild(host);
+  rAct(() => createRoot(host).render(<RaidHud />));
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  rAct(() => { (host.querySelector('[data-currency="souls"]') as HTMLElement).click(); });
+  const sheet = document.querySelector('[role="dialog"]')!;
+  expect(sheet.getAttribute('aria-label')).toBe('Wallet');
+  expect(sheet.querySelector('[data-wallet-row="souls"]')!.getAttribute('aria-pressed')).toBe('true');
+  expect(sheet.querySelectorAll('button.v8-wallet-link')).toHaveLength(0);
+  expect(sheet.querySelectorAll('.v8-wallet-link.is-static').length).toBeGreaterThan(0);
+});
+
+it('MainBar hides walkthrough tabs (absent, slot kept) and always shows Defend', async () => {
+  const { MainBar } = await import('../src/v04/ui/Navigation');
+  const host = document.createElement('div'); document.body.appendChild(host);
+  rAct(() => createRoot(host).render(<MainBar current="town" here onGo={() => {}} dots={{}} defend={<button type="button" className="v10-defend">Defend</button>} hidden={['crew', 'hq']} />));
+  const nav = host.querySelector('nav')!;
+  expect([...nav.querySelectorAll('[data-bar]')].map(b => b.getAttribute('data-bar'))).toEqual(['town', 'dungeons']);
+  expect(nav.querySelectorAll('[data-bar-hidden]')).toHaveLength(2);
+  expect(nav.children).toHaveLength(5);
+  expect(nav.querySelector('.v10-defend')).toBeTruthy();
+});

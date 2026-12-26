@@ -29,7 +29,10 @@ import { DefendButton, DefendFix, EverythingIndex, MainBar, RoomBack, RoomHeader
 import { HqDesk } from './hq/HqDesk'; // Package D §10 + Package C §6: HQ is the calm desk
 import { barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
-import { coinsFor, Hud, Menu, WalletSheet } from './shell/Hud';
+import { coinsFor, Hud } from './shell/Hud';
+import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wallet (Gold, Souls, Red Tape, Partners, Gems)
+import { HelpMenu } from './help/HelpMenu'; // v1.0 S6: the Menu as the help hub
+import type { PageId } from './help/handbookCore';
 import { TownScreen } from './town/TownScreen';
 import { FirstPaycheck } from './hq/FirstPaycheck'; // Package D §6
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
@@ -52,7 +55,7 @@ import { AwaySheet, Odometer, useAwaySheet, useTabRequests } from './AwayGoals';
 import { restampRewound } from '../engine/away'; // v0.9.2 R-080
 import { CalmContext } from './help/calm'; // v0.9.2 R-023
 import { attributeCost, canPromote, rankCap } from '../engine/economy';
-import { PromotionGains } from './empire/PromotionGains'; // Package C step 6 (C-10)
+import { PromotionCard } from './hq/PromotionCard'; // S5: the promotion ceremony on the kit (Package C C-10's numbers inside)
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 import type { Autopilot } from './RaidView';
@@ -182,6 +185,7 @@ export function V04App() {
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
+  const [bookPage, setBookPage] = useState<PageId | undefined>(undefined); // v1.0 S6: the Menu's search opens a Handbook page
   const [raidOpen, setRaidOpen] = useState(true);
   // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
   const lastRaid = useRef<string | undefined>(undefined);
@@ -508,12 +512,12 @@ export function V04App() {
   const dots: Partial<Record<BarItem, string>> = {
     ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { town: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
   };
-  const menu = <Menu items={[
-    { id: 'settings', label: 'Settings', line: 'Sound, vibration, motion, text size, save code', icon: 'settings', run: () => setSettingsOpen(true) },
-    { id: 'handbook', label: 'Employee Handbook', line: 'How every room works', icon: 'handbook', run: () => setShellSheet('handbook') },
-    { id: 'everything', label: 'Everything, A to Z', line: 'Find any department and where it lives', icon: 'help', run: () => setShellSheet('everything') },
-    // Package C (lead decision): Clock out is retired from the Menu; the welcome-back sheet reports the time away.
-  ]} />;
+  // v1.0 S6 (doc 69 step 6): the Menu is the help hub: search, "What should I do next?", quick settings and the help rooms.
+  // Package C (lead decision): Clock out stays retired from the Menu; the welcome-back sheet reports the time away.
+  const menu = <HelpMenu company={company} act={act} go={go} onResume={defend} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
+    onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }}
+    quick={{ textSize: settings.textSize, sound: settings.sound, motion: settings.motion ?? motionMode() }}
+    onQuick={patch => setSettings((s: typeof settings) => ({ ...s, ...patch }))} />;
   return <CalmContext.Provider value={calmValue}><main className="v4-app ds-app">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <RoomBack key={`${room}:${upTo}`} room={room} up={upTo} onUp={up} />{/* v0.10: Back and Escape go up one level once no sheet is open */}
@@ -549,7 +553,7 @@ export function V04App() {
     {/* v0.10: Company HQ's own sheets */}
     <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Daily Shift Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
     <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
-    <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} company={company} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
+    <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => { setShellSheet(null); setBookPage(undefined); }} company={company} initial={bookPage} onGo={go} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     <ToastHost collapsed={levelUpLine} />
     <PreviewHub company={company} act={act} />
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
@@ -612,16 +616,7 @@ export function Ceremony({ rank, onClose }: { rank: number; onClose: () => void 
   const root = ladderRoot('H');
   // Package D prototype 07: a takeover (focus, Back, the battle hold), the letter on the dark desk; the rank pin is the seal.
   return <Takeover id="promotion" open label="Promotion" onBack={onClose} initial={done} frameRef={box} className={`v1-ceremony ${root.className}`} data-tier={root['data-tier']} style={root.style} data-done={lad.done}>
-    <article className="ds-letter v1-letter">
-      <div className="ds-letter-seal v1-ceremony-seal">
-        {!prefersReducedMotion() && <span className="v1-ceremony-fx" aria-hidden="true"><FxSprite id="confetti_burst" play="once" /></span>}
-        <RankBadge rank={rank} /><Stamp text="Promoted" tone="approved" /></div>
-      <span className="ds-cap-label">Promotion</span>
-      <h2 className="ds-letter-title">{rankTitle(rank)}</h2>
-      <p className="v1-ceremony-speech">{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
-      <PromotionGains rank={rank} />{/* Package C (C-10): every number the promotion changed */}
-      <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a#" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b#" className="compact" /></div>
-    </article>
+    <PromotionCard rank={rank} still={still} />{/* S5 (doc 78): the ceremony on the kit (Lane 4 "Promoted"); hq/PromotionCard.tsx */}
     <div className="ds-takeover-cta"><button type="button" className="ds-btn ds-btn--primary ds-press" ref={done} onClick={onClose}>Back to work</button></div>
   </Takeover>;
 }

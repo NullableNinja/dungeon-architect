@@ -16,8 +16,8 @@
 .g6-screen.gx section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .g6-screen.gx :focus-visible { outline: 3px solid var(--v9-sky-dk); outline-offset: 2px; }
 /* paper.css draws frames on these with ::before/::after; the cells and chips list the classes it decorates */
-.g6-screen.gx :is(.g6-cell, .g6-chip, .g6-btn, .g6-forge-row, .g6-chest-card)::before { content: none; }
-.g6-screen.gx :is(.g6-cell, .g6-chip, .g6-btn, .g6-forge-row, .g6-chest-card)::after { content: none; }
+.g6-screen.gx :is(.g6-btn, .g6-forge-row, .g6-chest-card)::before { content: none; }
+.g6-screen.gx :is(.g6-btn, .g6-forge-row, .g6-chest-card)::after { content: none; }
 .g6-dim { margin: 0; color: var(--gx-ink-2, var(--text-dim)); font-size: .82rem; }
 .g6-rarity { display: block; color: var(--rc, var(--hot)); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 
@@ -39,86 +39,38 @@
 .g6-screen.gx .g6-btn.danger { color: var(--gx-tomato-dk); }
 .g6-screen.gx .g6-btn:disabled { filter: saturate(.3); opacity: .65; }
 
-/* ---------- tabs: three paper tabs, the open one lighter with a tomato underline ---------- */
-.g6-screen.gx .g6-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; border: 0; border-bottom: 1px solid var(--gx-edge); box-shadow: none; }
-.gx-tab { position: relative; min-height: 48px; padding: 0 6px; border: 0; border-radius: 10px 10px 0 0; background: var(--gx-tab); color: var(--gx-ink-2);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--v9-page-hi) 55%, transparent), inset 0 -1px 0 var(--gx-edge); font-family: var(--v9-brush, cursive); font-size: 1.35rem; letter-spacing: .02em; cursor: pointer; }
-.gx-tab[aria-selected='true'] { background: var(--gx-page); color: var(--gx-ink); box-shadow: inset 0 1px 0 var(--gx-light), 0 1px 0 var(--gx-page); }
-.gx-tab[aria-selected='true']::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: 5px; height: 4px; border-radius: 2px; background: var(--gx-tomato); }
-
-/* ---------- count line, Equip best, ⋯ menu ---------- */
-.gx-bar { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding-bottom: 8px; border-bottom: 1px solid var(--gx-edge); }
-.gx-bar .g6-count { flex: 1; min-width: 0; margin: 0; color: var(--gx-ink-2); font-size: 1rem; font-weight: 600; white-space: nowrap; }
-.gx-bar .g6-count b { color: var(--gx-tomato); font-weight: 700; }
-.gx-equip { flex: none; min-height: 44px; font-family: inherit; padding: 0 14px; border: 2px solid var(--gx-ink); border-radius: 10px; background: var(--gx-card); color: var(--gx-ink); font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 var(--gx-edge); }
-.gx-equip:disabled { opacity: .5; cursor: not-allowed; }
-.gx-more > summary { display: grid; grid-auto-flow: column; gap: 4px; place-content: center; width: 48px; height: 44px; border-left: 1px solid var(--gx-edge); list-style: none; cursor: pointer; }
+/* ---------- Inventory on K1's kit (PaperTabs, ToolRow, ChipRow, TileGrid/ItemTile, DetailPanel docked); only room glue here ---------- */
+.g6-screen.gx .k-toolrow { position: relative; min-height: 56px; padding: 4px 2px; }
+.g6-count b { color: var(--role-action); }
+.gx-more > summary { display: grid; grid-auto-flow: column; gap: 4px; place-content: center; width: 48px; height: var(--tap); border-left: 1px solid var(--edge-dk); list-style: none; cursor: pointer; }
 .gx-more > summary::-webkit-details-marker { display: none; }
-.gx-more > summary i { width: 6px; height: 6px; border-radius: 50%; background: var(--gx-ink); }
-.gx-more-pop { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; display: grid; gap: 10px; padding: 12px; border: 1px solid var(--gx-edge); border-radius: 12px; background: var(--gx-card); box-shadow: 0 10px 24px color-mix(in srgb, var(--v9-ink) 22%, transparent); }
-.gx-row { display: flex; gap: 6px; }
-.gx-menu-btn { display: grid; gap: 2px; justify-items: start; min-height: 48px; font-family: inherit; padding: 8px 12px; border: 1px solid var(--gx-edge); border-radius: 10px; background: var(--gx-page); color: var(--gx-ink); text-align: left; cursor: pointer; }
-.gx-more-pop small { color: var(--gx-ink-2); font-size: .8rem; }
-.gx-menu-btn:disabled { opacity: .6; cursor: not-allowed; }
+.gx-more > summary i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-strong); }
+.gx-more-pop { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; display: grid; gap: 10px; padding: 12px; border: 1px solid var(--edge-dk); border-radius: 12px; background: var(--v2-card); box-shadow: var(--lift-2); }
+.gx-rarity { position: relative; padding: 0; }
+.gx-rarity select { width: 100%; min-height: var(--tap); padding: 0 26px 0 12px; text-overflow: ellipsis; border: 0; background: transparent; color: inherit; font: inherit; appearance: none; cursor: pointer; }
+.gx-rarity .k-caret { position: absolute; right: 10px; pointer-events: none; }
+.gx-rarity[data-on] { box-shadow: inset 0 0 0 2px var(--role-action), 0 2px 0 var(--role-action-edge); }
+.gx-lock-badge { position: absolute; top: 6px; left: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--v2-paper); box-shadow: inset 0 0 0 1.5px var(--gold-frame); pointer-events: none; }
+/* The Inventory fills the room body: the grid scrolls in its own area and the docked panel sits under it, never over
+   a tile (axe target-size: a tile half under the panel is a sliver of a target). The room body (.v4-content, v04.css)
+   pads 10px 10px 16px; the panel spans the sides and the bottom 16px. */
+.g6-screen.gx[data-tab='inventory'] { display: flex; flex-direction: column; height: calc(100% - var(--title-h, 44px) - var(--s3, 12px)); } /* the room body less its sticky title bar (system.css) */
+.g6-screen.gx .gx-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gx-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.g6-screen.gx .k-detail.is-docked { bottom: -16px; margin: 0 -10px -16px; padding-top: var(--s3); }
+.g6-screen.gx .k-detail-head { grid-template-columns: 72px minmax(0, 1fr); }
+.g6-screen.gx .k-detail-art { width: 72px; height: 72px; }
+.g6-screen.gx .k-chiprow { gap: 6px; padding: var(--s2) 0; }
+.g6-screen.gx .k-chiprow > .k-chip { flex: 1 1 auto; min-width: 44px; padding-inline: 6px; }
+.g6-screen.gx .k-chiprow > .gx-rarity { flex: 0 0 96px; padding: 0; }
+.gx-more-pop .k-chiprow { flex-wrap: wrap; }
+.k-detail .gx-why { margin: 0; color: var(--v9-mustard-ink); font-size: .85rem; font-weight: 700; text-align: right; }
+.k-detail .g6-mini { width: 22px; height: 22px; margin-right: 2px; border-radius: 50%; vertical-align: -6px; background: var(--v2-paper); }
 
-/* ---------- chips and the Rarity dropdown ---------- */
-.gx-filters { display: flex; gap: 5px; padding-bottom: 10px; border-bottom: 1px solid var(--gx-edge); }
-.gx-filters .g6-chips { display: flex; flex: 1; min-width: 0; gap: 5px; }
-.g6-screen.gx .g6-chip, .gx-rarity select { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; border: 2px solid transparent; border-radius: 10px; clip-path: none; translate: none;
-  background: var(--gx-tab); color: var(--gx-ink-2); box-shadow: 0 2px 0 var(--gx-tab-dk); font: 700 .92rem var(--v9-body, system-ui); letter-spacing: 0; text-transform: none; text-shadow: none; cursor: pointer; }
-.gx-filters .g6-chip:first-child { flex: 0 0 auto; min-width: 48px; }
-.g6-screen.gx .g6-chip[aria-pressed='true'], .gx-rarity[data-on] select { border-color: var(--gx-tomato); background: var(--gx-card); color: var(--gx-ink); box-shadow: 0 2px 0 var(--gx-tomato-dk); }
-.gx-rarity { position: relative; display: grid; flex: 0 0 84px; }
-.gx-rarity select { width: 100%; padding: 0 24px 0 8px; appearance: none; text-overflow: ellipsis; }
-.gx-rarity::after { content: ''; position: absolute; right: 8px; top: 50%; margin-top: -3px; border: 6px solid transparent; border-top: 7px solid var(--gx-ink); border-bottom: 0; pointer-events: none; }
-
-/* ---------- the grid: four gold-framed cards ---------- */
-.g6-screen.gx .g6-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-.g6-screen.gx .g6-cell { --gx-frame: color-mix(in srgb, var(--rc) 70%, var(--gx-gold)); position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1.02; min-width: 0; padding: 6px 6px 24px;
-  border: 3px solid var(--gx-frame); border-radius: 10px; clip-path: none; translate: none; background: var(--gx-face); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v9-page-hi) 55%, transparent), 0 2px 0 var(--gx-gold-dk), 0 3px 4px var(--gx-shade); cursor: pointer; }
-.g6-screen.gx .g6-cell[aria-pressed='true'] { --gx-frame: var(--gx-pick); box-shadow: 0 0 0 3px color-mix(in srgb, var(--r-mythic) 30%, var(--v9-page-hi)), 0 0 12px 2px color-mix(in srgb, var(--r-mythic) 55%, transparent); }
-.g6-screen.gx .g6-cell .v4-gear-icon { width: 84%; height: 84%; border: 0; border-radius: 0; background: transparent; box-shadow: none; filter: drop-shadow(0 2px 1px color-mix(in srgb, var(--v9-basalt-dk) 25%, transparent)); }
-.g6-screen.gx .g6-cell-lv { position: absolute; left: 6px; bottom: 3px; padding: 0; background: none; box-shadow: none; clip-path: none; color: var(--gx-ink); font-size: .8rem; font-weight: 800; line-height: 18px; }
-.g6-screen.gx .g6-cell-lv::before { content: 'Lv '; font-weight: 700; }
-.g6-screen.gx .g6-rarity-tag { position: absolute; right: -3px; bottom: -3px; width: 22px; height: 22px; }
-.g6-screen.gx .g6-rarity-tag::after { position: absolute; inset: 0; display: grid; place-items: center; min-width: 0; padding: 0; border-radius: 6px 0 8px 0; background: var(--v9-ink); color: var(--gx-light);
-  font-size: .82rem; font-weight: 900; line-height: 22px; box-shadow: none; clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%); }
-.g6-screen.gx .g6-badge.affix { position: absolute; right: 23px; bottom: 7px; width: 9px; height: 9px; background: var(--gx-tomato); box-shadow: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.g6-screen.gx .g6-badge.worn { position: absolute; overflow: hidden; clip-path: none; top: -3px; right: -3px; width: 34%; height: 34%; min-width: 24px; min-height: 24px; border-radius: 0 8px 0 6px; background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--gx-gold), -1px 1px 0 var(--gx-gold-dk); }
-.g6-screen.gx .g6-badge.worn .v5-mon { width: 150% !important; margin: 4% 0 0 -25%; }
-.g6-screen.gx .g6-badge.locked { position: absolute; display: grid; place-items: center; clip-path: none; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--v9-page-hi); box-shadow: inset 0 0 0 1.5px var(--gx-gold); }
-
-/* ---------- empty states and locks ---------- */
+/* ---------- empty states ---------- */
 .gx-note { display: grid; gap: 4px; justify-items: center; margin: 0; padding: 22px 16px; border: 2px dashed var(--gx-edge); border-radius: 12px; background: var(--gx-card); color: var(--gx-ink-2); text-align: center; }
 .gx-empty b { color: var(--gx-ink); font-size: 1.1rem; }
 .gx-link { min-height: 44px; border: 0; background: none; color: var(--gx-tomato); font-weight: 800; text-decoration: underline; cursor: pointer; }
-
-/* ---------- the docked detail card ---------- */
-/* Sticks to the bottom of .v4-content and covers its 38px bottom padding, so no grid peeks out beneath it. */
-.gx-panel { position: sticky; bottom: -38px; z-index: 3; display: grid; gap: 6px; margin: 2px -10px -38px; padding: 12px 16px; border: 1px solid var(--gx-edge); border-bottom: 0; border-radius: 18px 18px 0 0;
-  background: var(--gx-card); box-shadow: 0 -6px 16px color-mix(in srgb, var(--v9-ink) 16%, transparent); }
-.gx-panel-head { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; }
-.gx-panel-art { display: grid; place-items: center; width: 76px; height: 64px; border: 3px solid color-mix(in srgb, var(--rc) 70%, var(--gx-gold)); border-radius: 10px; background: var(--gx-face); }
-.g6-screen.gx .gx-panel-art .v4-gear-icon { width: 54px; height: 54px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.gx-panel-name { margin: 0; overflow: hidden; color: var(--gx-ink); font-family: var(--v9-brush, cursive); font-size: 1.7rem; font-weight: 400; line-height: 1.05; text-overflow: ellipsis; white-space: nowrap; text-shadow: none; }
-.gx-panel-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; margin: 4px 0 0; color: var(--gx-ink-2); font-size: 1rem; font-weight: 600; }
-.gx-panel-sub b { color: color-mix(in srgb, var(--rc) 80%, var(--v9-ink)); font-weight: 800; }
-.gx-panel-sub .g6-mini { width: 22px; height: 22px; margin-right: 2px; border-radius: 50%; background: var(--v9-page-hi); box-shadow: inset 0 0 0 1px var(--gx-gold); clip-path: none; }
-.gx-stats { display: grid; margin: 0; border-top: 1px solid var(--gx-edge); }
-.gx-stats > div { display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding: 0 4px; border-bottom: 1px solid var(--gx-edge); }
-.gx-stats dt { color: var(--gx-ink-2); font-size: .95rem; font-weight: 900; letter-spacing: .04em; }
-.gx-stats .affix dt, .gx-affix b { color: var(--gx-tomato-dk); margin-left: 6px; }
-.gx-stats dd { display: grid; grid-template-columns: 4.5em 1.6em 4.5em; justify-items: end; align-items: center; margin: 0; color: var(--gx-ink-2); font-size: 1.05rem; font-weight: 700; text-align: right; }
-.gx-stats dd b { color: var(--v9-teal-dk); font-weight: 800; }
-.gx-affix { margin: 0; padding: 4px 10px; border-left: 4px solid var(--v9-plum); background: linear-gradient(90deg, color-mix(in srgb, var(--v9-plum) 14%, transparent), transparent); color: var(--gx-ink-2); font-size: .95rem; font-weight: 800; }
-.gx-panel-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
-.gx-file { min-height: 44px; padding: 0 12px; font-family: inherit; border: 0; background: none; color: var(--gx-ink-2); font-size: .95rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.gx-upgrade { display: grid; justify-items: center; gap: 1px; font-family: var(--v9-body, system-ui); min-height: 54px; padding: 5px 12px; border: 0; border-radius: 12px; background: var(--gx-red); color: var(--gx-light);
-  box-shadow: inset 0 1px 0 var(--v9-wax-hi), inset 0 0 0 2px var(--v9-tomato-dk), 0 3px 0 var(--v9-wax-dk); cursor: pointer; }
-.gx-upgrade > span { font-family: var(--v9-brush, cursive); font-size: 1.45rem; line-height: 1; letter-spacing: .02em; }
-.gx-upgrade .g6-cost { color: var(--v9-on-dark); font: 700 .95rem var(--v9-body, system-ui); text-shadow: none; }
-.gx-upgrade:disabled { filter: saturate(.3); opacity: .7; cursor: not-allowed; }
-.gx-why { margin: -2px 0 0; color: var(--v9-mustard-ink); font-size: .85rem; font-weight: 700; text-align: right; }
 
 /* ---------- Forge and Treasury in the same paper ---------- */
 .gx-h { margin: 4px 0 0; color: var(--gx-ink); font-family: var(--v9-brush, cursive); font-size: 1.5rem; font-weight: 400; }
@@ -137,13 +89,11 @@
 .g6-chest-card > .g6-chest { grid-area: art; justify-self: center; }
 .g6-chest-copy { grid-area: copy; display: grid; gap: 3px; min-width: 0; }
 .g6-screen.gx .g6-chest-copy h4 { margin: 0; color: var(--gx-ink); font-family: var(--v9-brush, cursive); font-size: 1.45rem; font-weight: 400; text-transform: none; text-shadow: none; }
-.g6-screen.gx .g6-chest-copy .g6-rarity { color: var(--v9-mustard-ink); }
 .g6-screen.gx .g6-pity { color: var(--gx-tomato-dk); font-size: .78rem; font-weight: 800; }
 .g6-chest-card > :last-child { grid-area: buy; }
 
 /* ---------- Clear-out sale (in the ⋯ menu; Buyout borrows the confirm row) ---------- */
 .gx-clear header { display: grid; gap: 2px; }
-.g6-clear-tiers { display: flex; flex-wrap: wrap; gap: 6px; }
 .g6-clear-actions, .g6-clear-confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
 .g6-clear-confirm p { grid-column: 1 / -1; margin: 0; font-size: .85rem; }
 
@@ -167,6 +117,3 @@
 @media (prefers-reduced-motion: reduce) {
   .g6-chest.opening { animation: none !important; }
 }
-@media (max-width: 370px) {
-  .g6-screen.gx .g6-chip, .gx-rarity select { font-size: .85rem; }
-  }

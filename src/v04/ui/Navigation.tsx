@@ -61,9 +61,14 @@ const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
  * The bottom bar: Town · Dungeons · DEFEND · Crew · HQ. `aria-current="page"` on the room's own tab, "true" on the tab a
  * drill-in belongs to. `compact` on drill-ins; `yieldFill` where the drill-in's own primary is tomato (doc 51 M-c).
  */
-export function MainBar({ current, here, onGo, dots, defend, compact, yieldFill }: { current: BarItem; here: boolean; onGo: (item: BarItem, el: HTMLElement) => void; dots: Partial<Record<BarItem, string>>; defend: ReactNode;
-  /** a drill-in: the compact Defend */ compact?: boolean; /** the drill-in has its own tomato primary: Defend gives up the fill */ yieldFill?: boolean }) {
-  const item = (b: typeof BAR[number]) => <button key={b.id} type="button" className="ds-tab ds-press v10-bar-item" data-bar={b.id}
+export function MainBar({ current, here, onGo, dots, defend, compact, yieldFill, hidden }: { current: BarItem; here: boolean; onGo: (item: BarItem, el: HTMLElement) => void; dots: Partial<Record<BarItem, string>>; defend: ReactNode;
+  /** a drill-in: the compact Defend */ compact?: boolean; /** the drill-in has its own tomato primary: Defend gives up the fill */ yieldFill?: boolean;
+  /**
+   * The Dungeon 1 walkthrough (E6) hides tabs it has not taught yet: pass the bar items for which
+   * `introTabVisible(company, tab)` is false. A hidden tab is absent (no button, nothing to focus), and its slot stays
+   * empty so nothing jumps. Defend always shows.
+   */ hidden?: readonly BarItem[] }) {
+  const item = (b: typeof BAR[number]) => hidden?.includes(b.id) ? <span key={b.id} className="ds-tab-gap" data-bar-hidden={b.id} aria-hidden="true" /> : <button key={b.id} type="button" className="ds-tab ds-press v10-bar-item" data-bar={b.id}
     aria-current={current === b.id ? (here ? 'page' : 'true') : undefined} onClick={e => onGo(b.id, e.currentTarget)}
     aria-label={dots[b.id] ? `${b.label}, ${dots[b.id]}` : undefined}>
     {b.id === 'town' && TOWN_TAB_ICON ? <img className="v4-ui-icon" src={TOWN_TAB_ICON} alt="" aria-hidden="true" draggable={false} /> : <UiIcon name={b.icon} />}

@@ -41,6 +41,8 @@ import { BRANCH_IDS, BRANCHES as INTEL_BRANCHES, BRIEFS, DIVISION_NODES, TERM_ID
 import { HANDBOOK_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, isObj, mergeHandbookText, type Handbook, type HandbookPage, type PageId } from './handbookCore';
 
 export * from './handbookCore';
+import { currentWords } from './copyRules';
+import { featureOn } from '../../engine/features';
 
 // ---------- placeholder copy ----------
 const PH_PAGES: HandbookPage[] = [
@@ -198,8 +200,8 @@ const remodelOpens = opensAtLabel('remodel').replace(/^Opens/, 'opens');
 const d2Shape = shapeFor(2), firstNode = DIVISION_NODES[0]!;
 PH_PAGES.push(
   { id: 'town', title: 'The Town',
-    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown. Every building is a department: tap it to go in, or open the directory to jump to one. A red tag means something is free, an ink tag means work is waiting, and a bar shows progress. A fenced lot says when its department opens. The Elevator goes down to your dungeons.',
-    example: 'The Tavern’s red tag reads “Free hire”. Tap the building, sign the candidate, take the Elevator back down. Commute: none.' },
+    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown, one place at a time. Swipe or tap the arrows to walk; each arrow counts the to-dos that way. The card under the street says what is waiting there, and Go in opens it. The Directory lists every place and jumps to any of them. An empty lot at the end of the street says what opens next. Dungeons is where raids start.',
+    example: 'The Tavern’s card reads “next hire free”. Go in, sign the candidate, walk back to Dungeons. Commute: none.' },
   { id: 'branch_offices', title: 'Branch Offices',
     body: `Every cleared dungeon is a branch. Branch Offices, in HQ › Company, lists each supervisor’s gold an hour, its shift bar and its next ×2 (every ${nextMilestone(1)}th level). Buy ×1, ×10, Next or Max at once. Level all spends inside a payback window (${PAYBACK_WINDOWS.map(windowLabel).join(', ')}) on the best value first. While you are away pay is full for ${Math.round(OFFLINE.fullHours * 60)} minutes, then tapers.`,
     example: `Set Level all to ${windowLabel(DEFAULT_WINDOW)} and it buys only the levels that pay for themselves within the hour. Middle management, automated.` },
@@ -235,6 +237,10 @@ PH_PAGES.push(
   { id: 'overtime_shifts', title: 'Overtime shifts',
     body: `A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: ${PROJECTS.tickets.cap} at most, ${PROJECTS.tickets.perDay} back a day. Not to be confused with a battle’s Overtime.`,
     example: `Floor ${PROJECTS.overtime.crateEvery} brings a crate and hits harder. Clock out after floor ${PROJECTS.overtime.crateEvery - 1} and keep all of it. Nobody asks you to stay late.` },
+  // v1.0 S6: doc 72's live events, copy drafted by E3 (functional draft for the narrative owner); shown while `liveEvents` is on.
+  { id: 'live_events', title: 'Live events',
+    body: 'Each week brings one headline event, such as Shred Week. While it runs, your newest dungeon’s board grows event stickers. Land on them for Brownie Points, which fill a 30-step track of rewards. Spend Red Tape on the Multiplier to boost a roll you like the look of. Raffle Tickets play the week’s mini-game. Unclaimed steps are paid on Sunday, and nothing you earn expires.',
+    example: 'The die shows 3 of 6 faces hit a sticker. Arm ×2 for 1 Red Tape, roll a 4 and land on a bin: 20 BP instead of 10.' },
 );
 
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };
@@ -252,7 +258,17 @@ export function mergeHandbook(data: unknown): Handbook & { problems: string[] } 
   return { ...out, ...mergeHandbookText(data, problems), problems };
 }
 
-const loaded = mergeHandbook(HANDBOOK_JSON);
+/**
+ * v1.0 S6 (lead, doc 70 §3.4): the sale advice in the partners' own words. Only true under economy v2's doubling rule
+ * (a sale is advised when it doubles the bonus), so it is added only while `econV2` is on.
+ */
+export const SALE_ADVICE = '“Good time to sell” means this sale doubles your partners’ bonus.';
+export function withSaleAdvice(id: PageId, body: string, on = featureOn('econV2')): string {
+  return on && (id === 'buyout' || id === 'silent_partners') && !body.includes(SALE_ADVICE) ? `${body} ${SALE_ADVICE}` : body;
+}
+const merged = mergeHandbook(HANDBOOK_JSON);
+// v1.0 S6: every page in today's words (partners; gold once the currency merge is on): ./copyRules
+const loaded = { ...merged, pages: merged.pages.map(p => ({ ...p, title: currentWords(p.title), body: withSaleAdvice(p.id, currentWords(p.body)), example: currentWords(p.example) })) };
 if (loaded.problems.length && import.meta.env?.DEV) console.warn('[v0.6 handbook] handbook.json entries rejected, using placeholders:', loaded.problems);
 
 /** Handbook pages in display order. */

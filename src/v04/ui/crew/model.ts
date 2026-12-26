@@ -9,7 +9,8 @@ import { MONSTERS } from '../../engine/data';
 import { dungeonName } from '../../engine/data05';
 import { dungeonOf, postOf } from '../../engine/dungeon';
 import { divisionPostOf } from '../../engine/divisions';
-import { monsterRarity, rarityIndex } from '../../engine/recruit';
+import { monsterRarity, nextRarity, rarityIndex } from '../../engine/recruit';
+import { crewGradeOpen, monsterFrozen, whyCapped } from './caps'; // E8's names (stubs until engine/caps.ts lands)
 import { lockedByRaid, onAuditCrew, promoteDonors, promotePreview, promotionTarget, type PromotePreview } from '../../engine/roster';
 import { filledDesks, monsterPower, promoteAndPlace } from '../../engine/staffing';
 import { isUnlocked } from '../../engine/unlocks';
@@ -19,8 +20,8 @@ import type { MonsterInstance, MonsterRarity, Role } from '../../engine/types';
 import { ROLE_NAMES } from '../describe';
 
 export const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
-/** "2,603" under 10,000, "12.4K" above (the prototype's BK.k). */
-export const num = (v: number) => (Math.abs(v) < 10_000 ? Math.round(v).toLocaleString('en-US') : abbreviate(v));
+/** Doc 70 §3.6.1: one ladder of number names, never raw and suffixed mixed: "599", "2.6K", "30.0K", "1.2aa". */
+export const num = (v: number) => abbreviate(v);
 
 const GATE = { final: 'Dungeon Heart', mid: 'Mid-boss room', mini: 'Mini-boss room' } as const;
 export interface Posting { n: number; /** "Dungeon Heart", "The Copy Room" */ place: string; /** "The Basement" */ dungeon: string }
@@ -58,7 +59,7 @@ export function rosterRows(c: CompanyState, power?: ReadonlyMap<string, number>)
   for (const m of c.monsters) { const k = `${monsterRarity(m)}|${m.type}`; const g = groups.get(k); if (g) g.push(m); else groups.set(k, [m]); }
   const keepers = new Set<string>();
   if (merging) for (const g of groups.values()) {
-    const ok = g.filter(m => !m.keepLoadout && !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && promotionTarget(monsterRarity(m)));
+    const ok = g.filter(m => !m.keepLoadout && !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && mergeUp(c, monsterRarity(m)));
     if (ok.length < 3) continue;
     for (const m of [...ok].sort((a, b) => pw(b) - pw(a)).slice(0, Math.floor(ok.length / 3))) keepers.add(m.uid);
   }
@@ -67,13 +68,26 @@ export function rosterRows(c: CompanyState, power?: ReadonlyMap<string, number>)
     const todo: Todo = keepers.has(m.uid) ? 'merge' : careers && !m.career && m.level >= CAREER_UNLOCK_LEVEL ? 'career' : null;
     return {
       m, uid: m.uid, name: nameOf(m), typeName: monsterText(m.type).name, role: MONSTERS[m.type].role, rarity, power: pw(m),
-      post: postingOf(c, m.uid), pinned: !!m.keepLoadout, copies: merging && promotionTarget(rarity) ? groups.get(`${rarity}|${m.type}`)!.length : null,
-      todo, xp: atCap ? 1 : Math.max(0, Math.min(1, m.xp / xpToNext(m.level))), atCap, capNote: null,
+      post: postingOf(c, m.uid), pinned: !!m.keepLoadout, copies: merging && mergeUp(c, rarity) ? groups.get(`${rarity}|${m.type}`)!.length : null,
+      todo, xp: atCap ? 1 : Math.max(0, Math.min(1, m.xp / xpToNext(m.level))), atCap, capNote: capNoteOf(c, m, rarity, atCap),
     };
   });
 }
 
 // ---------------------------------------------------------------- filter
+/**
+ * A Merger up from this rarity is possible now: the ladder has a next step below Legendary, and (E8, behind the caps
+ * switch) this dungeon's crew grade has opened it. E8's promotionTarget(rarity, c) folds in the second test.
+ */
+export const mergeUp = (c: CompanyState, rarity: MonsterRarity) => { const up = promotionTarget(rarity); return !!up && crewGradeOpen(c, up); };
+/** E8 (doc 70 §3.6.4–5): the card's cap line. "Frozen" when over this save's cap (grade reason first), else why the level cap holds. */
+export function capNoteOf(c: CompanyState, m: MonsterInstance, rarity: MonsterRarity, atCap: boolean): string | null {
+  // the grade first: whyCapped(c, 'crewGrade', rarity) is null when the grade is open, and the level line always has a
+  // next opening, so it would hide the grade reason (E8's check: a legendary Lv 5 at D1 is frozen by grade, not level)
+  if (monsterFrozen(c, m, rarity)) return `Frozen · ${whyCapped(c, 'crewGrade', rarity) ?? whyCapped(c, 'monsterLevel') ?? 'over this dungeon’s cap'}`;
+  return atCap ? whyCapped(c, 'monsterLevel') : null;
+}
+
 export type Where = 'all' | 'duty' | 'break' | `d${number}`;
 export interface Filter { where: Where; role: Role | null; rarity: MonsterRarity | null; todo: boolean }
 export const NO_FILTER: Filter = { where: 'all', role: null, rarity: null, todo: false };
@@ -176,6 +190,7 @@ export function mergeFor(c: CompanyState, uid: string): MergeVerdict {
   if (!m) return { reason: 'No such monster.' };
   const rarity = monsterRarity(m);
   if (!promotionTarget(rarity)) return { reason: `${RARITY_LABEL[rarity]}: a Merger reaches Epic at most. Legendary and Mythic come from contracts.` };
+  if (!mergeUp(c, rarity)) return { reason: whyCapped(c, 'crewGrade', nextRarity(rarity) ?? undefined) ?? `${RARITY_LABEL[nextRarity(rarity)!]} crew are not open in this dungeon yet.` };
   if (m.keepLoadout) return { reason: `${nameOf(m)} is pinned. Unpin to merge (auto-merge leaves pinned monsters alone).` };
   if (lockedByRaid(c, uid)) return { reason: `${nameOf(m)} is defending the dungeon under raid.` };
   if (onAuditCrew(c, uid)) return { reason: `${nameOf(m)} is on the Item Audit crew. Finish the audit first.` };
@@ -195,6 +210,7 @@ export function mergeOfThree(c: CompanyState, uids: readonly string[]): MergeVer
   const ms = uids.map(u => c.monsters.find(m => m.uid === u)).filter((m): m is MonsterInstance => !!m);
   if (ms.length !== 3) return { reason: 'A Merger takes 3 of the same type and rarity.' };
   if (ms.some(m => m.type !== ms[0]!.type || monsterRarity(m) !== monsterRarity(ms[0]!))) return { reason: 'All three must be the same type and rarity.' };
+  if (promotionTarget(monsterRarity(ms[0]!)) && !mergeUp(c, monsterRarity(ms[0]!))) return { reason: whyCapped(c, 'crewGrade', nextRarity(monsterRarity(ms[0]!)) ?? undefined) ?? 'That grade is not open in this dungeon yet.' };
   const keep = [...ms].sort((a, b) => monsterPower(c, b) - monsterPower(c, a))[0]!;
   return mergePlan(c, keep.uid, ms.filter(m => m !== keep).map(m => m.uid), ms.some(m => m.keepLoadout));
 }
