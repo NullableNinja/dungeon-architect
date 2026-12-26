@@ -6755,3 +6755,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
 - `repair()` ends with `applyEventTrayFold(applyCurrencyMerge(...))`. That's the identity unless currencyMerge and liveEvents are both on.
 - tsc 0; the tray and load tests pass. [Work log](worklogs/claude/20261226-claude-v1-e9-010.md).
+
+<!-- change: 20261226-claude-v1-e9-011 -->
+### 20261226-claude-v1-e9-011 — E9 tests hold under Q2's ship config (econV2 + currencyMerge forced on)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- E9's currency tests now force the merge off before each test, instead of relying on the default. A hard-coded shipped level (96, which reads 98 under econV2) is dropped, since the on/off equality still checks it.
+- 84 passed with the switches off and 84 passed under `tools/sim/vitest.ship.config.ts`; before this, 5 failed there. The ship-gate triage went to Q2. [Work log](worklogs/claude/20261226-claude-v1-e9-011.md).

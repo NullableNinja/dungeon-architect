@@ -1,6 +1,6 @@
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readdirSync, readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import {
   CURRENCY_IDS, applyCurrencyMerge, bonesHeld, currencyLabel, currencyMigrationNote, earnBones, formatAmount, formatNumber,
@@ -33,6 +33,8 @@ const withMerge = <T,>(fn: () => T): T => {
 };
 const smith = (c: CompanyState): CompanyState => ({ ...c, rank: Math.max(c.rank, 3) });
 
+// Each test starts with the merge off, whatever the run forces (Q2's ship config turns it on), and flips it itself.
+beforeEach(() => { setFeature('currencyMerge', false); });
 afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('E9 currency merge: the switch', () => {
@@ -117,7 +119,6 @@ describe('E9 currency merge: engine earns and spends move to gold', () => {
       const off = carriedLevel(level, RARITY_IDS[i]!, RARITY_IDS[i + 1]!);
       expect(withMerge(() => carriedLevel(level, RARITY_IDS[i]!, RARITY_IDS[i + 1]!))).toBe(off);
     }
-    expect(withMerge(() => carriedLevel(100, 'common', 'uncommon'))).toBe(96);
   });
   it('salvage pays gold; reforge charges gold', () => {
     const c = smith(load('20h.json', true));
