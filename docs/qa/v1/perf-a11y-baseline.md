@@ -357,3 +357,38 @@ That is P-1.
 `advice.ts` (around line 329) reads the odds for each candidate fix, up to 7 reads. That is about 420 ms unthrottled on
 20 h. It needs fix 1 too.
 
+## 15. The long-task gate is now median-of-3 (the lead's ruling) and the 20 h result is real
+
+**Measured** on `claude/v1-q3` (contains `claude/v1-build` 01cb9284). Single runs (`PERF_BUDGET_RUNS=1`,
+`--repeat-each=5 --workers=1`), Sound off, 4× CPU, a 45 s window.
+
+| Longest raid-step task | Runs (ms) | Median | Max |
+|---|---|---|---|
+| fresh, phone | 96, 88, 83, 89, 121 | **89** | 121 |
+| 20 h, phone | 188, 184, 191, 204, 233 | **191** | 233 |
+| fresh, small | 100, … | | |
+| 20 h, small | 211, … | | |
+
+The two earlier 3-run passes on phone 20 h gave 222 and 203 ms.
+
+**Reading the numbers.**
+- Fresh is far under the budget.
+- 20 h sits **on** the line in a narrow band (184–233). It is not noisy spikes.
+- Its tasks over 150 ms are at the same moments every run: intro at about 4.9 s (203–222 ms) and dice at about 10.6 s
+  (173 ms). These are the whole-raid odds read (§14, H1 h1-016 through S2's `ui/raid/odds.ts`), and they are not fixed on
+  `claude/v1-build` yet.
+
+**The gate (`tests/e2e/perf-budget.e2e.mjs`, change 20261226-claude-v1-q3-009).**
+- Each test makes 3 runs, each in a fresh browser context, of 45 s each.
+- It fails when the **median** of the 3 runs' longest raid-step task is over **200 ms**, or when **any** run is over
+  **300 ms**.
+- Each run's task list goes into the report as an annotation.
+- Container noise no longer fails it alone. The 20 h test will still fail when its median goes over 200, which is right
+  until the odds read moves off the render.
+
+**Real long tasks over 150 ms, with owners:**
+- **intro and dice, 20 h** (173–222 ms): the odds read. Owners H1 (`engine/odds.ts`) and S2 (`ui/raid/odds.ts`). The fixes
+  are in §14.
+- **"outcome" at raid start, 20 h** (241–283 ms, not gated: before the raid step): S2 is cutting it (P-1).
+- **"outside" Defend tap, 20 h** (151–175 ms, not gated): S2 and the lead (P-1).
+

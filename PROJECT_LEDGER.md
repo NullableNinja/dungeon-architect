@@ -10134,3 +10134,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - Also the advice's 7 reads.
 - [Work log](worklogs/claude/20261226-claude-v1-q3-008.md).
 
+<!-- change: 20261226-claude-v1-q3-009 -->
+### 20261226-claude-v1-q3-009 — perf-budget e2e: median of 3 runs ≤ 200 ms and every run ≤ 300 ms (the lead's ruling); the 20 h misses are real
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. [Baseline §15](docs/qa/v1/perf-a11y-baseline.md).
+- **The gate:** `tests/e2e/perf-budget.e2e.mjs` makes 3 runs, each in a fresh context, of 45 s each.
+  - It fails when the median of the runs' longest raid-step task is over 200 ms, or when any run is over 300 ms.
+  - The ruling is documented in the test.
+- **Measured, 5 single runs, Sound off:**
+  - fresh, phone: median 89 ms, max 121;
+  - 20 h, phone: median 191, max 233, in a narrow band. Not noise.
+- **Owners of tasks over 150 ms:**
+  - the odds read (H1 and S2, §14): intro and dice, 173–222 ms;
+  - the raid-start "outcome" task (S2, being cut);
+  - the Defend tap (S2 and the lead).
+- [Work log](worklogs/claude/20261226-claude-v1-q3-009.md).
+
