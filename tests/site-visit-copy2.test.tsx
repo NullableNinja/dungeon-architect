@@ -97,10 +97,10 @@ describe('2. the CEOs\u2019 phase and victory lines', () => {
       expect(r.ceo.lines?.[k], `${r.id}.${k}`).toBe(held ? undefined : COPY.ceos[r.id][k]);
       if (!held) lines += 1;
     }
-    expect(lines).toBe(23); // 24 lines, Holdings' phase 2 held (its Hostile Takeover copies no skill)
+    expect(lines).toBe(24); // all 24 lines (PR #80 cleared the last hold, Holdings' phase 2)
     expect(ceoPhaseQuote({ chapter: 1, day: VISIT.bossDay })).toBe(COPY.ceos.brimstone.phase2);
     expect(ceoPhaseQuote({ chapter: 1, day: VISIT.bossDay * 2 })).toBe(COPY.ceos.brimstone.phase3);
-    expect(ceoPhaseQuote({ chapter: 8, day: VISIT.bossDay })).toBeUndefined();
+    expect(ceoPhaseQuote({ chapter: 8, day: VISIT.bossDay })).toBe(COPY.ceos.holdings.phase2); // was held until PR #80
     expect(new Set(RIVALS.map(r => r.ceo.lines?.victory)).size).toBe(8);
   });
   it('the CEO\u2019s victory line goes into the notes, before the knockout, when it sends the agent home', () => {
