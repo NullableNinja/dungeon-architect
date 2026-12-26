@@ -6142,3 +6142,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
 - `hireUnplaced` (tavern), `signContract` (Hiring and Mythic Contracts) call `bestiaryOnHire`; `promoteMonster` calls `bestiaryOnMerge` on the kept type. No change without the slice (switch off).
 - [Work log](worklogs/claude/20261226-claude-v1-e4-004.md).
+
+<!-- change: 20261226-claude-v1-e4-005 -->
+### 20261226-claude-v1-e4-005 — Bestiary hook: battle KOs and killing blows in raid.ts (burst 2c)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `resolveRaidBattle` wraps its `fileDowned` company in `bestiaryAfterBattle(…, result)`. No change without the slice.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-005.md).
