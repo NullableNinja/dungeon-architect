@@ -65,5 +65,7 @@ function pickFirstCompany(seed: string, now: number): CompanyState {
   return newCompany(seed, now, { firstSession: true });
 }
 /** v1.0 E6 (docs/74 §7): with the `intro` switch on, a brand-new company starts the Dungeon 1 walkthrough at b0. */
-const withIntro = (c: CompanyState): CompanyState => (featureOn('intro') ? { ...c, intro: newIntro() } : c);
+// The v0.8 coach chips ("1/4 Tap Roll …") stand down: the walkthrough is the one guide voice in D1 (docs/74 §8,
+// Q1-021). `orientation` in `seen` is the coach's own "finished" mark (help/seen.ts coachActive).
+const withIntro = (c: CompanyState): CompanyState => (featureOn('intro') ? { ...c, intro: newIntro(), seen: [...new Set([...(c.seen ?? []), 'orientation'])] } : c);
 // end v0.8 WP-03

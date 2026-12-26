@@ -8,7 +8,7 @@ import { useEffect, useId, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import {
-  PREMISE, SKIP_COPY, STORY_MEMO, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoach, introActive, introBeat, type CoachMark,
+  PREMISE, SKIP_COPY, STORY_MEMO, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoaches, introActive, introBeat, type CoachMark,
 } from '../../engine/intro';
 import { bindIntro, introMark, introSelectors, introSkip } from './api';
 import './raidHooks'; // registers the walkthrough's rule with S2's raid chrome hook, once S2's hooks are merged
@@ -31,7 +31,7 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
   const [skipping, setSkipping] = useState(false);
   const premise = active && cardDue(company, 'premise');
   const story = active && !premise && cardDue(company, 'story');
-  const coach = active && !premise && !story ? dueCoach(company) : null;
+  const coaches = active && !premise && !story ? dueCoaches(company) : [];
   // The walkthrough holds the guidance turn for all of Dungeon 1 (docs/74 §8), so no other tour or memo talks over it.
   const turn = useGuideTurn('spotlight', 'intro', active);
   if (!active || typeof document === 'undefined') return null;
@@ -44,7 +44,7 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
     </div>}
     {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); onDefend(); }} onSkip={() => setSkipping(true)} />}
     {story && <StoryMemo onContinue={() => introMark(BEAT_CARDS.story)} />}
-    {coach && turn && !skipping && <CoachBubble key={coach.id} mark={coach} line={coachLine(company, coach)} />}
+    {coaches.length > 0 && turn && !skipping && <CoachBubble key={coaches.map(m => m.id).join('|')} marks={coaches} lines={coaches.map(m => coachLine(company, m))} />}
     {skipping && <SkipSheet onYes={() => { setSkipping(false); introSkip(); }} onNo={() => setSkipping(false)} />}
   </div>, document.body);
 }
@@ -93,22 +93,23 @@ function SkipSheet({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
 }
 
 type Box = { left: number; top: number; width: number; height: number };
-/** The first visible match of a coach target, measured every 200 ms (boards scroll, sheets slide). */
-function useTargetBox(selectors: readonly string[]): { el: Element; box: Box } | null {
-  const key = selectors.join('|');
-  const [found, setFound] = useState<{ el: Element; box: Box } | null>(null);
+/** The first visible control among `groups` (each a target's selectors, in priority order), measured every 200 ms. */
+function useTargetBox(groups: readonly (readonly string[])[]): { index: number; el: Element; box: Box } | null {
+  const key = groups.map(g => g.join('|')).join('||');
+  const [found, setFound] = useState<{ index: number; el: Element; box: Box } | null>(null);
   useLayoutEffect(() => {
     let last = '';
     const measure = () => {
-      let hit: { el: Element; box: Box } | null = null;
-      for (const el of selectors.flatMap(sel => Array.from(document.querySelectorAll(sel)))) {
+      let hit: { index: number; el: Element; box: Box } | null = null;
+      groups.some((selectors, index) => selectors.some(sel => Array.from(document.querySelectorAll(sel)).some(el => {
         const r = el.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) continue;
-        hit = { el, box: { left: r.left, top: r.top, width: r.width, height: r.height } };
-        break;
-      }
-      const k = hit ? JSON.stringify(hit.box) : '';
-      if (k !== last) { last = k; setFound(hit); }
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) return false;
+        hit = { index, el, box: { left: r.left, top: r.top, width: r.width, height: r.height } };
+        return true;
+      })));
+      const h = hit as { index: number; el: Element; box: Box } | null;
+      const k = h ? `${h.index}:${JSON.stringify(h.box)}` : '';
+      if (k !== last) { last = k; setFound(h); }
     };
     measure();
     const t = window.setInterval(measure, 200);
@@ -118,14 +119,19 @@ function useTargetBox(selectors: readonly string[]): { el: Element; box: Box } |
   return found;
 }
 
-/** One coach mark: a ring on the real control and one line beside it. It waits quietly until the control is on screen. */
-function CoachBubble({ mark, line }: { mark: CoachMark; line: string }) {
-  const found = useTargetBox(introSelectors(mark.target));
+/**
+ * One coach mark: a ring on the real control and one line beside it. Of the marks due, the first whose control is on
+ * screen shows (one at a time); it waits quietly until one is.
+ */
+function CoachBubble({ marks, lines }: { marks: readonly CoachMark[]; lines: readonly string[] }) {
+  const found = useTargetBox(marks.map(m => introSelectors(m.target)));
+  const mark = found ? marks[found.index]! : null;
+  const line = found ? lines[found.index]! : '';
   const lineId = useId();
   const target = found?.el ?? null;
   // Doing the thing closes the mark (R2): a tap on the control, or any tap for a watch-this moment.
   useEffect(() => {
-    if (!target) return;
+    if (!target || !mark) return;
     const close = (e: Event) => {
       if (mark.closeOn === 'any' || (e.target instanceof Node && target.contains(e.target))) window.setTimeout(() => introMark(mark.id), 60);
     };
@@ -134,7 +140,7 @@ function CoachBubble({ mark, line }: { mark: CoachMark; line: string }) {
     target.setAttribute('data-coached', 'true');
     return () => { document.removeEventListener('click', close, true); target.removeAttribute('aria-describedby'); target.removeAttribute('data-coached'); };
   }, [target, mark, lineId]);
-  if (!found) return null;
+  if (!found || !mark) return null;
   const { box } = found;
   const vh = window.innerHeight, vw = window.innerWidth, pad = 6;
   const below = box.top + box.height / 2 < vh / 2;
@@ -144,7 +150,7 @@ function CoachBubble({ mark, line }: { mark: CoachMark; line: string }) {
   const pos = below ? { top: box.top + box.height + pad + 12 } : { bottom: vh - box.top + pad + 12 };
   return <>
     <span className="ix-ring" aria-hidden="true" style={{ left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2 }} />
-    <div className={`ix-coach ${below ? 'ix-coach--up' : 'ix-coach--down'}`} role="status" data-coach={mark.id}
+    <div className={`ix-coach ${below ? 'ix-coach--up' : 'ix-coach--down'}`} role="status" data-coach-mark={mark.id}
       style={{ ...pos, left, width, ['--ax' as string]: `${arrow}px` }}>
       <p id={lineId}>{line}</p>
     </div>
