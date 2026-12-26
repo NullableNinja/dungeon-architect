@@ -6136,3 +6136,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`.
 - `ECON_V2.curve`: D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions, D5 trillions, D13 ≈ 1e36, D200 ≈ 1e223. Finite with no big-number library. Still behind the switch, which ships off.
 - Gates: tsc 0; vitest 2589 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-002.md).
+
+<!-- change: 20261226-claude-v1-e1-003 -->
+### 20261226-claude-v1-e1-003 — E1b: curve decades start at [2, 4, 6] so D2's median lands in Tommy's 10K–100K (Q2 finding)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. The lead's steps are unchanged; behind the switch, which ships off.
+- Gates: tsc 0; vitest 2590 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-003.md).

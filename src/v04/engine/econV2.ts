@@ -25,10 +25,10 @@ export const ECON_V2 = {
   curve: {
     /**
      * Price decades of D1… (lead decision 2026-12-26, Tommy's bands): ×100 D1→D2, ×100 D2→D3, then ×1,000 a dungeon
-     * to D13 (~1e36), then ×10 a dungeon (D200 ~1e223). D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions,
+     * to D13 (1e36), then ×10 a dungeon (D200 1e223); D1 starts at 1e2 so the D2 median lands in 10K–100K (Q2). D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions,
      * D5 trillions.
      */
-    decades: [2.5, 4.5, 6.5] as number[],
+    decades: [2, 4, 6] as number[],
     /** Decades a dungeon after the table, up to `cycleEnd` (the first cycle): ×1,000. */
     cycleStep: 3,
     cycleEnd: 13,
