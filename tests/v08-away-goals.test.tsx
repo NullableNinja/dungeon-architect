@@ -9,6 +9,7 @@ import { claimIncome, newDungeon, pendingIncome, station } from '../src/v04/engi
 import { freeClaims, longGoal, nextGoals, nowGoal, todayGoal } from '../src/v04/engine/goals';
 import { AwaySheet, GoalsStrip } from '../src/v04/ui/AwayGoals';
 import type { Act } from '../src/v04/ui/act';
+import { V2_ACTIVE } from './econGate';
 
 const HOUR = 3_600_000;
 const TODAY = '2026-12-23';
@@ -60,7 +61,7 @@ describe('v0.8 WP-05: While you were away and Collect all', () => {
     expect(collectAll(after, now)).toBe(after);
   });
 
-  it('applies share bonuses and A-07 staffing the way a single Collect does', () => {
+  it.skipIf(V2_ACTIVE)('applies share bonuses and A-07 staffing the way a single Collect does', () => {
     const base = fourManaged();
     const c = { ...base, shares: 5, dungeons: base.dungeons.map(d => (d.n === 2 ? { ...d, staffAtClaim: 0 } : d)) };
     const s = awaySummary(c, 8 * HOUR);

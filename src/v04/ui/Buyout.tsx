@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { BUYOUT, buyoutBlock, investorBuyout } from '../engine/buyout';
+import { BUYOUT, buyoutBlock, investorBuyout, newMarketLine } from '../engine/buyout';
 import { partnersView } from '../engine/partners';
 import { Stamp } from './paper';
 import { Drawer } from './paper';
@@ -43,6 +43,7 @@ export function SilentPartners({ company, act, onNotice, onDone }: { company: Co
   const [confirm, setConfirm] = useState(false);
   const v = partnersView(company);
   const block = buyoutBlock(company);
+  const market = newMarketLine(company); // read before the sale: after it the company is on the new market
   const lead = (company.buyouts ?? 0) % INVESTOR_IDS.length, investor = investorText(INVESTOR_IDS[lead]!);
   return <section className="em-room" aria-label="Silent Partners" data-partners>
     <div className="em-held" data-held={v.held}>
@@ -71,8 +72,9 @@ export function SilentPartners({ company, act, onNotice, onDone }: { company: Co
       <Stamp text="Offer" tone="certified" />
       <Certificate shares={v.offer} />
       {investor.signLine && <p><i>“{investor.signLine}”</i></p>}
+      {market && <p className="em-note" data-new-market>{market}</p>}{/* E1b: this sale moves the company onto the new market */}
       <p>Final answer? Gold ({abbreviate(company.gold)}), rank, training, dungeons and monster levels start over now; the partners stay for good.</p>
-      <button type="button" className="g6-btn danger" onClick={() => { act(c => investorBuyout(c, Date.now()), 'rankup'); onNotice(`Company sold. ${v.offer} partners joined: ${pct(v.multAfter)} on everything.`); onDone(); }}>Yes, sell the company</button>
+      <button type="button" className="g6-btn danger" onClick={() => { act(c => investorBuyout(c, Date.now()), 'rankup'); onNotice(`Company sold. ${v.offer} partners joined: ${pct(v.multAfter)} on everything.${market ? ` ${market}` : ''}`); onDone(); }}>Yes, sell the company</button>
       <button type="button" className="g6-btn" onClick={() => setConfirm(false)}>Not yet</button>
     </div>}
   </section>;

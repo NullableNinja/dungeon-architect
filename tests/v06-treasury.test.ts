@@ -7,6 +7,7 @@ import { affixValue } from '../src/v04/engine/forge';
 import { CHESTS, chestPrice, openChest } from '../src/v04/engine/treasury';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { RARITY_IDS, type Rarity } from '../src/v04/engine/types';
+import { V2_ACTIVE } from './econGate';
 
 const rich = (c: CompanyState = newCompany('treasury')): CompanyState => ({ ...c, gold: 1e9, gems: 1e6 });
 const atLeast = (r: Rarity, min: Rarity) => RARITY_IDS.indexOf(r) >= RARITY_IDS.indexOf(min);
@@ -17,7 +18,7 @@ describe('treasury chests', () => {
       ['supply', 'Supply Crate', 2, 'gold'], ['rare', 'Rare Chest', 3, 'gems'], ['legendary', 'Legendary Chest', 4, 'gems'],
     ]);
   });
-  it('prices the Supply Crate by the frontier dungeon and the others in gems', () => {
+  it.skipIf(V2_ACTIVE)('prices the Supply Crate by the frontier dungeon and the others in gems', () => {
     const c = newCompany('p');
     expect(chestPrice(c, 'supply')).toBe(400);
     const three = { ...c, dungeons: [...c.dungeons, newDungeon('p', 2), newDungeon('p', 3)] };
