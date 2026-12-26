@@ -5949,3 +5949,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-030 -->
 ### 20261226-claude-redesign-orch-030 — Redesign v2 phase 3: merge Live events fixes
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/live-events` @ ded8d4c (folder `docs/proposals/redesign-v2/events`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-030.md).
+
+<!-- change: 20261226-claude-redesign-orch-031 -->
+### 20261226-claude-redesign-orch-031 — Redesign v2 hand-back: final re-merge, 45 live prototypes / 313 states, 0 failures
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Gallery and doc 69 rebuilt; intro and Bestiary re-taken by path. Status: PROPOSED; Tommy decides doc 69 §5. [Work log](worklogs/claude/20261226-claude-redesign-orch-031.md).

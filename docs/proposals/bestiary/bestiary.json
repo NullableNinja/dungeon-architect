@@ -178,7 +178,7 @@
    },
    {
     "key": "onStaff",
-    "label": "On staff now",
+    "label": "In crew now",
     "source": "derived: company.monsters"
    }
   ],

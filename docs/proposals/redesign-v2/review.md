@@ -4,13 +4,13 @@ Rooms: 53
 
 | Room | Type | States | Kit | Chrome | Fails | Warnings | Banned words | Raw hex | Errors |
 |---|---|---|---|---|---|---|---|---|---|
-| bestiary/bestiary/index.html | list | fresh, 3h, 20h, page, L0, L1, L2, L3, L4, poster, lord, complete | yes | yes | — | Words in view, tiles excluded (≤ 80), C1 tomato actions, HUD height · stubs | staff (verb/noun): “Reach rank 2. Uncommon staff start applying at the Tavern.” (L0)<br>shift: “Shift Foreman, Basement (the long s” (lord) | — | — |
+| bestiary/bestiary/index.html | list | fresh, 3h, 20h, page, L0, L1, L2, L3, L4, poster, lord, complete | yes | yes | — | Words in view, tiles excluded (≤ 80), C1 tomato actions, HUD height · stubs | shift: “Shift Foreman, Basement (the long s” (lord) | — | — |
 | bestiary/story-beat/index.html | sheet | d1, d7, d13 | yes | yes | — | C7 blocks over 2 lines, Words in view, tiles excluded (≤ 50) | staff (verb/noun): “Staff parking is available on Level” (d7) | — | — |
 | endless/index.html | hub | fresh, 3h, 8h, 20h, 20h-ready, 40h | yes | yes | — | Words in view, tiles excluded (≤ 60) | — | — | — |
 | endless/boards/index.html | list | 8h, 20h, 40h, 20h-layout | yes | yes | — | Words in view, tiles excluded (≤ 80), C7 blocks over 2 lines | — | — | — |
 | endless/builder/index.html | board | 20h, 20h-crew, 40h, 40h-crew, 8h | yes | n/a | — | C1 tomato actions, Words in view, tiles excluded (≤ 40) | shift: “Werewolf Night-Shift Lead · Lv 52 · 443K power” (40h-crew) | — | — |
 | endless/entrance/index.html | hub | fresh, 3h, 8h, 20h, 40h | yes | yes | — | Words in view, tiles excluded (≤ 60) | — | — | — |
-| endless/overtime/index.html | board | 20h, 8h, 40h, 20h-paid | yes | n/a | — | Words in view, tiles excluded (≤ 40) | bones (folded into gold): “vertime paid 242 souls, 1,914 bones, 1 crate and 0 gold for this” (20h-paid) | — | — |
+| endless/overtime/index.html | board | 20h, 8h, 40h, 20h-paid | yes | n/a | — | Words in view, tiles excluded (≤ 40) | — | — | — |
 | endless/pvp/index.html | hub | find, attack, result, log, ladder | yes | yes | — | Words in view, tiles excluded (≤ 60) | manager: “Manager”<br>employees: “ded board trim and the title "Employee of the Month"” (ladder) | — | — |
 | events/binder/index.html | list | fresh, 3h, 20h, open | yes | yes | — | Words in view, tiles excluded (≤ 80) | — | — | — |
 | events/board/index.html | board | fresh, 3h, 20h, auto, drill | yes | n/a | — | Words in view, tiles excluded (≤ 40) | — | — | — |
@@ -20,14 +20,14 @@ Rooms: 53
 | events/shredder/index.html | board | 3h, 20h, empty | yes | n/a | — | Words in view, tiles excluded (≤ 40) | — | — | — |
 | events/track/index.html | list | fresh, 3h, 20h | yes | yes | — | Words in view, tiles excluded (≤ 80) | — | — | — |
 | intro/index.html | board | b0, b1, b1a, b1b, b1s, b1c, b2, b3a, b3b, b3, b4a, b4b, b4c, b4d, b5, b5b, b6a, b6b, b6, b7, b7b, b8a, b8b, b9, b9b, b9c, b10, b11, skip | yes | n/a | — | C7 blocks over 2 lines, Words in view, tiles excluded (≤ 40), C1 tomato actions | — | — | — |
-| lane1/battle/index.html | board | intro.b1, fresh, room, mini, win | yes | n/a | — | C1 tomato actions, C7 blocks over 2 lines, Words in view, tiles excluded (≤ 40) | Supervisor on Duty (now Duty Office): “Mini-boss fight · Supervisor on Duty” (fresh) | — | — |
-| lane1/dungeons/index.html | hub | fresh, fresh-posted, 3h, 20h, ready, intro.b11 | yes | yes | — | Words in view, tiles excluded (≤ 60), C7 blocks over 2 lines | Supervisor on Duty (now Duty Office): “Supervisor on Duty” (fresh) | — | — |
-| lane1/raid/index.html | board | intro.b1, intro.b1-speed, intro.b6, intro.b7, fresh, roll, fork, pick, build, memo, alarm, after, autopilot | yes | n/a | — | Words in view, tiles excluded (≤ 40), C1 tomato actions, C7 blocks over 2 lines | — | — | — |
+| lane1/battle/index.html | board | intro.b1, fresh, room, mini, win | yes | n/a | — | C1 tomato actions, C7 blocks over 2 lines, Words in view, tiles excluded (≤ 40) | — | — | — |
+| lane1/dungeons/index.html | hub | fresh, fresh-posted, 3h, 20h, ready, intro.b11 | yes | yes | — | Words in view, tiles excluded (≤ 60), C7 blocks over 2 lines | — | — | — |
+| lane1/raid/index.html | board | intro.b1, intro.b1-speed, intro.b6, intro.b7, fresh, roll, fork, pick, build, memo, alarm, after, autopilot, event | yes | n/a | — | Words in view, tiles excluded (≤ 40), C1 tomato actions, C7 blocks over 2 lines | — | — | — |
 | lane1/results/index.html | ceremony | intro.b2, intro.b3, intro.b9, fresh, repelled, escaped, 20h, clear | yes | n/a | — | Words in view, tiles excluded (≤ 30), C7 blocks over 2 lines | — | — | — |
-| lane1/town/index.html | hub | fresh, 3h, 20h, busy, caught, ready | **no** | **no** | — | Words in view, tiles excluded (≤ 60) | — | — | — |
-| lane1/town-a/index.html | hub | fresh, 3h, 20h, busy, caught, ready | yes | yes | — | Words in view, tiles excluded (≤ 60) | — | — | — |
-| lane1/town-b/index.html | hub | fresh, 3h, 20h, busy, caught, ready | yes | yes | — | Words in view, tiles excluded (≤ 60) | — | — | — |
-| lane1/town-c/index.html | hub | fresh, 3h, 20h, busy, caught, ready | yes | yes | — | Words in view, tiles excluded (≤ 60), C7 blocks over 2 lines | — | — | — |
+| lane1/town/index.html | hub | fresh, 3h, 20h, busy, caught, ready, intro.b4 | **no** | **no** | — | Words in view, tiles excluded (≤ 60) | — | — | — |
+| lane1/town-a/index.html | hub | fresh, 3h, 20h, busy, caught, ready, intro.b4 | yes | yes | — | Words in view, tiles excluded (≤ 60) | — | — | — |
+| lane1/town-b/index.html | hub | fresh, 3h, 20h, busy, caught, ready, intro.b4 | yes | yes | — | Words in view, tiles excluded (≤ 60) | — | — | — |
+| lane1/town-c/index.html | hub | fresh, 3h, 20h, busy, caught, ready, intro.b4 | yes | yes | — | Words in view, tiles excluded (≤ 60), C7 blocks over 2 lines | — | — | — |
 | lane2/crew/index.html | list | fresh, 3h, 20h, busy, select | yes | yes | — | — | — | — | — |
 | lane2/monster-file/index.html | detail | fresh, 3h, worth, idle, 20h | yes | yes | — | Words in view, tiles excluded (≤ 70) | — | — | — |
 | lane2/staffing/index.html | board | 3h, 20h, posted, board, handoff | yes | yes | — | Words in view, tiles excluded (≤ 40), C1 tomato actions | — | — | — |
@@ -53,7 +53,7 @@ Rooms: 53
 | lane5/memo/index.html | list | fresh, 3h, busy, letter, claim, 20h, album | yes | yes | — | C1 tomato actions, Words in view, tiles excluded (≤ 80), HUD height · stubs | — | — | — |
 | lane5/menu/index.html | sheet | fresh, 3h, 20h, search | yes | yes | — | C1 tomato actions, Words in view, tiles excluded (≤ 50) | — | — | — |
 | lane5/moved/index.html | sheet | 20h, menu | yes | yes | — | C1 tomato actions, Words in view, tiles excluded (≤ 50) | bones (folded into gold): “Bones” (20h)<br>Case Files (now Memo): “kept: gear, crates, records, Case Files pages.” (20h)<br>Daily Briefing (now Memo): “Daily Briefing” (20h) | — | — |
-| lane5/onboarding/index.html | ? |  | yes | yes | — | — | — | — | Unexpected identifier 's' |
+| lane5/onboarding/index.html | board | d1, ready, traps, redtape, memo, helper, 20h | yes | yes | — | C1 tomato actions, C7 blocks over 2 lines, Words in view, tiles excluded (≤ 40) | — | — | — |
 | lane5/settings/index.html | list | 20h, motion, save, reset | yes | yes | — | Words in view, tiles excluded (≤ 80), C1 tomato actions | — | — | — |
 | lane5/special-projects/index.html | board | fresh, 20h, takeover, crate, result, empty, buyout | yes | yes | — | C1 tomato actions, Words in view, tiles excluded (≤ 40) | — | — | — |
 | shop/index.html | list | fresh, 3h, 20h, owner, web | yes | yes | — | Words in view, tiles excluded (≤ 80) | — | — | — |
