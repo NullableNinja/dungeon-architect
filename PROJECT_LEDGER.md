@@ -6142,3 +6142,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - `git merge origin/claude/v1-build`: one ledger conflict, resolved by hand.
 - None.
 - [Work log](worklogs/claude/20261226-claude-e3-002.md).
+
+<!-- change: 20261226-claude-e3-003 -->
+### 20261226-claude-e3-003 — E3: live events save slice and tunables
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: partial (engine slice 1 of 2).
+- `engine/liveEvents/config.ts`: the doc 72 tunables (HOOKS, AUTO_SMART, the 30-step TRACK, PRIZES, the welcome week, the 10-raid gate), copied from the designer's reference model.
+- `engine/liveEvents/state.ts`: the optional `liveEvents` save slice and `repairLiveEvents`, the pure migration and repair (absent stays absent).
+- `npx tsc --noEmit`: 0 errors. Tests land with the engine in 20261226-claude-e3-005.
+- The lead seam (features.ts, the CompanyState field, the save.ts registration) is the next, separate commit.
+- [Work log](worklogs/claude/20261226-claude-e3-003.md).
