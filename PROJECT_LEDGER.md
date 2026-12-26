@@ -8739,3 +8739,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **HQ:** the first card is Branch Offices, with Collect or Level up best.
 - **Career attributes:** Max affordable by default, with the time until affordable.
 - **Gates:** tsc 0; vitest 3,393 passed and 189 skipped; phone e2e 81 passed; axe clean. [Work log](worklogs/claude/20261226-claude-v1-s5-021.md).
+
+<!-- change: 20261226-claude-v1-s5-022 -->
+### 20261226-claude-v1-s5-022 — S5 for R5: the Remodel editor's dead end fixed, changes listed in Review, one instruction line (Q1)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- A swap that changes nothing (same kind, same level) is no longer recorded as "1 change", and the editor says why. A disabled Confirm always says why.
+- Review lists each change in words ("Spare Chair Store ↔ Lamp Repair"). The idle hint is "Tap a room, then tap where it should go."
+- Gates: tsc 0; vitest 3,395 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-022.md).

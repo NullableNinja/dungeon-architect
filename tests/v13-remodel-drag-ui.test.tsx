@@ -336,3 +336,27 @@ describe('golden save', () => {
     expect(footer()).toContain('1 change');
   }, 30_000); // decodes the 20 h save and renders a 40-slot editor: slow on a loaded runner
 });
+
+describe('Q1 (S5): no dead end when a swap changes nothing', () => {
+  it('two rooms of the same kind and level swapped: no change is recorded, the editor says why, and Review can never show "1 change" with nothing to confirm', () => {
+    vi.useFakeTimers();
+    mount(<Harness start={board()} />);
+    click(slot(21)); settle();
+    click(slot(22)); settle();
+    expect(footer()).toMatch(/No changes yet/);
+    expect(document.querySelector('[role="alert"]')?.textContent ?? '').toMatch(/That changes nothing/);
+  });
+  it('a real swap is listed in words in Review, and a disabled Confirm always says why', () => {
+    vi.useFakeTimers();
+    mount(<Harness start={board()} />);
+    click(slot(21)); settle();
+    click(slot(5)); settle(); // a minion room with a campfire: a real change
+    expect(footer()).toMatch(/1 change/);
+    click(document.querySelector('[data-remodel-review-btn]')); settle();
+    const changes = document.querySelector('[data-review-changes]');
+    expect(changes?.textContent ?? '').toMatch(/↔/);
+    const confirm = document.querySelector<HTMLButtonElement>('[data-remodel-confirm]')!;
+    if (confirm.disabled) expect(confirm.querySelector('[data-why]')?.textContent ?? '').not.toBe('');
+  });
+});
+
