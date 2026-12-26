@@ -9961,3 +9961,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-041 — I2 wiring: merge v1-build 7b1f078 (Q2 re-rule, E4b and E6 e2e fixes)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `7b1f078` (Q2 ship-gate re-rule incl. the greedy-directives band ≤ 1.45×, H1 h1-014, E6 `7a04f8e` town.e2e fix, E4b `ef9381c` bestiary.e2e via the Town place + PageComplete portal, E5 `1147d1b` chest cap from E8, S6, S7). E4b/E5/E6 heads are all contained. Gates: tsc 0; vitest 268 files / 3636 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-041.md).
+<!-- change: 20261226-claude-v1-s3-020 -->
+### 20261226-claude-v1-s3-020 — S3: axe pass over Crew, the file and the Tavern (preview, 3 saves × 2 sizes, all clean); two Tavern fixes
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- **Axe pass**, on base `claude/v1-build` d9bb42ef (a fast-forward):
+  - 18 surfaces under `VITE_PREVIEW=1`, all clean;
+  - checks: axe serious/critical, text under 12 px, controls under 44 px, and accessible names.
+- **Two Tavern fixes:**
+  - the free-hire note wraps inside its button;
+  - free orders read "Free", not "0".
+- **Gates:**
+  - tsc 0;
+  - vitest 3,543 passed;
+  - phone e2e 163 passed, with 4 Bestiary/Dungeons failures that also fail on bare d9bb42ef. [Work log](worklogs/claude/20261226-claude-v1-s3-020.md).
