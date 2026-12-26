@@ -133,3 +133,25 @@ it('DefendRiskFix: while Defend reads Risky the dock leads with the best fix, re
     expect(host.querySelector('[data-best-fix]')).toBeNull();
   } finally { vi.useRealTimers(); }
 });
+
+it('DefendRiskFix yields (lead): never on the Dungeons room, never beside the same fix as the primary', async () => {
+  vi.useFakeTimers();
+  try {
+    const { DefendRiskFix } = await import('../src/v04/ui/Navigation');
+    const c = newCompany('k1-riskfix');
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    const state = { label: 'Defend', status: 'Risky', target: 1, mode: 'start', threat: 'risky' } as const;
+    rAct(() => root.render(<DefendRiskFix company={c} act={() => {}} state={state} room="dungeons" />));
+    rAct(() => { vi.advanceTimersByTime(400); });
+    expect(host.querySelector('[data-best-fix]')).toBeNull();
+    const primary = document.createElement('button'); primary.className = 's2-best-fix'; document.body.appendChild(primary);
+    rAct(() => root.render(<DefendRiskFix company={{ ...c }} act={() => {}} state={state} room="town" />));
+    rAct(() => { vi.advanceTimersByTime(400); });
+    expect(host.querySelector('[data-best-fix]')).toBeNull();
+    primary.remove();
+    rAct(() => root.render(<DefendRiskFix company={{ ...c }} act={() => {}} state={state} room="town" />));
+    rAct(() => { vi.advanceTimersByTime(400); });
+    expect(host.querySelector('[data-dock="best-fix"] [data-best-fix]')).toBeTruthy();
+  } finally { vi.useRealTimers(); }
+});

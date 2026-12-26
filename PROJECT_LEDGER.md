@@ -9880,3 +9880,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-022 — demo refresh: S5's Buyout new-market line and Divisions card, v1-ui, H1, S2
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d6638f1e, v1-ui @ 7d372177, h1 @ cbbc25c4 and s2 @ 274411bf; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3640 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-022.md).
+
+<!-- change: 20261226-claude-v1-k1-021 -->
+### 20261226-claude-v1-k1-021 — K1: the Defend best-fix dock yields on the Dungeons board, beside the same primary, and under 700 px
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's ruling from S2's 360×640 measurement.
+- `DefendRiskFix` never shows on the Dungeons room, never beside S2's `BestFix` primary, and is hidden under 700 px of viewport height.
+- **Target:** `dungeons-first.e2e` :88 and :142 at 360×640 failed on clean v1-build 8a64f0a0 and pass now.
+- **Gates:** tsc 0; full vitest 3641 passed, 0 failed; build 0; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-k1-021.md).
