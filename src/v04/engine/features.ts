@@ -6,9 +6,14 @@
  *   featureOn(id) / setFeature(id, on | null)   (tests: setFeature; null restores the default)
  *   FEATURES[id] (mutable defaults object; tests may flip it directly)
  * Preview: `?features=liveEvents,bestiary` in the URL turns those on for that page load (handy for Tommy's playtests).
+ * Only in the preview build and under vitest (H1 h1-019, the lead): the live game ignores it, so a shared link can never
+ * switch on an unfinished feature, or change a save through one (currencyMerge, econV2).
  */
+const ENV = (import.meta as { env?: Record<string, string | undefined> }).env;
 /** Tommy's preview build (`VITE_PREVIEW=1`, published at /preview/) turns every switch on. */
-const P = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PREVIEW === '1';
+const P = ENV?.VITE_PREVIEW === '1';
+/** Where the URL may turn switches on: the preview build and the unit tests, never the live game. */
+export const QUERY_SWITCHES = P || ENV?.MODE === 'test';
 export const FEATURES = {
   /** E2 / E2b (doc 71): the Endless Dungeon, single-player. */
   endless: P,
@@ -34,6 +39,7 @@ export const FEATURE_DEFAULTS: Readonly<Record<FeatureId, boolean>> = { ...FEATU
 
 const overrides: Partial<Record<FeatureId, boolean>> = {};
 function fromQuery(): Partial<Record<FeatureId, boolean>> {
+  if (!QUERY_SWITCHES) return {};
   try {
     const q = new URLSearchParams((globalThis as { location?: { search?: string } }).location?.search ?? '').get('features');
     return Object.fromEntries((q ?? '').split(',').filter((id): id is FeatureId => id in FEATURES).map(id => [id, true]));
