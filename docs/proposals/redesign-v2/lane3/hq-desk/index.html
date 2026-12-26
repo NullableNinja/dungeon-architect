@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Redesign v2 · Lane 3 · HQ desk and in-tray · Dungeon Architect</title>
+<title>Redesign v2 · Lane 3 · In-tray · Dungeon Architect</title>
 <link rel="stylesheet" href="../../kit/kit.css">
 <link rel="stylesheet" href="../shared/l3.css">
 <style>
@@ -40,7 +40,7 @@
 (function () {
   const L = window.L3, D = L.D;
   const BASE = { fresh: 'fresh', '3h': '3h', 'caught-up': '3h', '20h': '20h', claimed: '20h', away: '20h', 'away-adfree': '20h' };
-  const ICON = { gear: 'ui/ui-blacksmith.webp', forge: 'ui/stat-bones.webp', collect: 'company/objective_collect.webp', envelope: 'ui/ticket-board_approval.webp', case_file: 'ui/chest-legendary_closed.webp', briefing: 'company/briefing_claimed.webp', free_hire: 'company/objective_hire.webp', free_training: 'company/objective_upgrade.webp', promotion: 'ui/stat-promotion.webp', staff: 'ui/ui-crew.webp' };
+  const ICON = { gear: 'ui/ui-blacksmith.webp', forge: 'ui/ui-gold.webp', collect: 'company/objective_collect.webp', envelope: 'ui/ticket-board_approval.webp', case_file: 'ui/chest-legendary_closed.webp', briefing: 'company/briefing_claimed.webp', free_hire: 'company/objective_hire.webp', free_training: 'company/objective_upgrade.webp', promotion: 'ui/stat-promotion.webp', staff: 'ui/ui-crew.webp' };
   const KIND = { gear: ['go', 'Go'], forge: ['go', 'Go'], collect: ['free', 'Free'], case_file: ['free', 'Free'], briefing: ['free', 'Free'], envelope: ['you', 'Needs you'], free_hire: ['go', 'Go'], free_training: ['go', 'Go'], promotion: ['go', 'Go'], staff: ['go', 'Go'] };
   const GO = { gear: L.ROOM.gear.replace('index.html', 'index.html?from=hq#receipt'), forge: L.ROOM.forge.replace('index.html', 'index.html?from=hq#20h'), envelope: L.ROOM.events, free_hire: L.ROOM.tavern, free_training: L.ROOM.hqhub, promotion: L.ROOM.hqhub, staff: '../../lane2/staffing/index.html' };
   /** The engine's in-tray rows (inTray), with the case-file chest going to the Treasury shelf ([Tommy]) and free-first order. */
@@ -50,7 +50,7 @@
     const out = (d.tray || []).filter((r) => r.kind !== 'envelope').map((r) => ({ ...r, label: r.kind === 'case_file' ? 'Memo from the Board: a page is complete' : r.label, detail: r.kind === 'case_file' ? 'A Legendary Chest, to your Treasury shelf' : r.detail.replace('+209.0K', '+209K') }));
     // proposed Go rows (C11, no hidden to-do): ready gear work, from the same engine numbers as Gear and the Forge
     if (d.safeEquip && d.safeEquip.total > 0 && state !== 'fresh') out.push({ kind: 'gear', label: 'Equip best is ready', detail: `${window.K.delta(d.safeEquip.total, 'power')} · ${d.safeEquip.moves.length} changes in Gear` });
-    if (d.forge && d.forge.max.levels && d.rank >= 7) out.push({ kind: 'forge', label: `Forge: +${d.forge.max.levels} levels ready`, detail: `${window.K.fmt(d.forge.max.bones)} bones · ${window.K.delta(d.forgePowerBy.max.after - d.forgePowerBy.max.before, 'power')}` });
+    if (d.forge && d.forge.max.levels && d.rank >= 7) out.push({ kind: 'forge', label: `Forge: +${d.forge.max.levels} levels ready`, detail: `${window.K.fmt(d.forge.max.bones + d.forge.max.gold)} gold · ${window.K.delta(d.forgePowerBy.max.after - d.forgePowerBy.max.before, 'power')}` });
     const order = { free: 0, you: 1, go: 2 };
     return out.sort((a, b) => order[KIND[a.kind][0]] - order[KIND[b.kind][0]]);
   }
@@ -93,7 +93,7 @@
   }
 
   window.ROOM = {
-    lane: 3, id: 'hq-desk', title: 'In-tray and away sheet', type: 'sheet',
+    lane: 3, id: 'hq-desk', title: 'In-tray', type: 'sheet',
     summary: 'Two sheets Lane 4\'s Company HQ opens on top of itself (there is only one HQ hub, lane4/hq): the <b>In-tray</b>, and the <b>away sheet</b> (While you were away). The In-tray is every free thing waiting, each row tagged <b>Free</b>, <b>Needs you</b> or <b>Go</b>; "Claim all free · N" takes the free rows and answers with a receipt, source by source, including a full stockroom selling spares. The away sheet has one Collect primary, one line of why, and the opt-in <b>Sponsored memo · double it</b> (gold and souls, 3 a day); ad-free players see it already doubled.',
     why: 'The In-tray collects everything free: supervisor takings, the Memo from the Board\'s rewards, ready gear work. Claim all takes the free ones; choices and places wait, labelled.',
     states: [['away', 'Away sheet (20 h)'], ['away-adfree', 'Away, ad-free'], ['fresh', 'Fresh (2 to go)'], ['3h', '3 h (takings)'], ['caught-up', 'All caught up'], ['20h', '20 h'], ['claimed', 'Claim all receipt']],
@@ -104,7 +104,7 @@
       const claimed = state === 'claimed';
       const hud = K.hud({ rank: d.rank, ring: state === 'fresh' ? 0 : 1, gold: claimed ? d.gold + d.tray[0].gold : d.gold, second: ['souls', claimed ? d.souls + d.tray[0].souls : d.souls] });
       // the room behind is Lane 4's Company HQ: this prototype owns only the In-tray (and the away sheet) on top of it
-      const behind = `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'Rank, departments and the In-tray')}<div class="k-scroll">` +
+      const behind = `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'In-tray: what\'s free to claim')}<div class="k-scroll">` +
         `<button type="button" class="k-row ds-press" data-open="hq-tray">${K.icon('company/objective_collect.webp', '')}<span><span class="k-row-t">In-tray</span><span class="k-row-m">${list.length ? `${free.length} free · ${list.length - free.length} to go` : 'All caught up'}</span></span>${K.svg.next}</button>` +
         `<button type="button" class="ds-btn ds-btn--ghost ds-press" style="margin-top:8px" data-goto-room="${L.ROOM.hqhub}">The rest of Company HQ is Lane 4's</button></div></section></div>`;
       const sheets = (state === 'away' || state === 'away-adfree') ? away(d, K, state === 'away-adfree') : claimed ? receipt(d, K) : traySheet(state, d, K, list, free);

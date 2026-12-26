@@ -5460,3 +5460,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Wallet Gems row: "Sponsored memo · +5 gems".
 - Forge: ×1 / ×10 / Max.
 - Item Audit unlock confirmed against the engine (first Lv 100 item). [Work log](worklogs/claude/20261226-claude-redesign-l3-005.md).
+
+<!-- change: 20261226-claude-redesign-l3-006 -->
+### 20261226-claude-redesign-l3-006 — Redesign v2 Lane 3: review round 2 (In-tray naming, gold on the Forge row)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Docs only.
+- hq-desk: the title is "In-tray" and the subtitle "In-tray: what's free to claim".
+- The Forge tray row is priced in gold.
+- Other round-2 items were already met in d1d29dd. [Work log](worklogs/claude/20261226-claude-redesign-l3-006.md).
