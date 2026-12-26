@@ -9468,3 +9468,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
 - Four failures with v2 forced on, all test setups: (1) the 'can't afford' case used `price − 1`, which rounds back to `price` once v2's chest price passes 2^53 (~1.5e17 at D9), so the call succeeded; (2–4) `rich()` funded 1e15 gold against v2 chest prices up to 1.5e38 at D13. The switch-off identity test compares item defs only, so it holds once funded.
 - Fix: `rich()` funds 1e300 gold and souls; the short case pays half the price. No skip, no engine change; every assertion still checks the doc 73 §9 prices through `raidPot`, which follows v2. [Work log](worklogs/claude/20261226-claude-e5-015.md).
+
+<!-- change: 20261226-claude-v1-e9-011 -->
+### 20261226-claude-v1-e9-011 — E9 tests hold under Q2's ship config (econV2 + currencyMerge forced on)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- E9's currency tests now force the merge off before each test, instead of relying on the default. A hard-coded shipped level (96, which reads 98 under econV2) is dropped, since the on/off equality still checks it.
+- 84 passed with the switches off and 84 passed under `tools/sim/vitest.ship.config.ts`; before this, 5 failed there. The ship-gate triage went to Q2. [Work log](worklogs/claude/20261226-claude-v1-e9-011.md).
+
+<!-- change: 20261226-claude-v1-e9-012 -->
+### 20261226-claude-v1-e9-012 — the bones-era test files run with the currency merge off (lead-approved, one commit)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`). Lead-owned test files, with the lead's approval.
+- audit-invariants, v06-forge, v07-audit, v061-quality, v04-company, v08-qol and pkgA-projects each set `currencyMerge` off in a `beforeEach` and back to null in an `afterEach`. They guard the switch-off rule; currency-merge.test.ts covers the merge.
+- board-shape-review is not on this branch; I2 adds the same lines when merging. E3 does live-events-engine.
+- tsc 0; these 7 files pass 128/128 with the switches off. Under the ship config the merge failures are gone; the 2 left also fail with econV2 alone. [Work log](worklogs/claude/20261226-claude-v1-e9-012.md).
