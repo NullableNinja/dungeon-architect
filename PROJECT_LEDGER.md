@@ -7148,3 +7148,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (5262e135), S3 (33389f3), S5 (f7563b48, with the lead-owned Ceremony commit) and S6 (23b4cef). S2 6bdc7f8 was dropped before pushing: its Q1-004 source fix clashes with S6's whatNext override (2 help-hub failures), and both streams are reconciling it.
 - Gates on 29a6920d: tsc 0; vitest 2,692 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-008.md).
+
+<!-- change: 20261226-claude-v1-k1-010 -->
+### 20261226-claude-v1-k1-010 — K1: perf check of the shell (no regression found), the audit's contrast tokens, the stopgap dropped
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's items from the lead.
+- **Perf:** Q3's probe, run back to back with and without the K1 CSS, and against v0.32.0, shows no shell cost. The Defend tap task median is about 140 ms in all of them. A profile of the Defend tap puts script time in the raid board mount, not the shell. Q3's `perf-budget.e2e` passes 2/2 (longest raid task 73 ms).
+- **Audit:** in the tokens: muted text `--v9-ink-3` #5d6375; rarity common, uncommon, rare and mythic darkened; teal-dk #145e55. The kit's disabled button is dimmed by colour, not opacity. The kit's pulse respects the OS reduced-motion setting. Decision: keep the game's blanket reduced-motion rule.
+- **Fixes:**
+  - removes K1's own accidental override of `--r-absurd`;
+  - drops the `.cr-count`/`.sb-chip` stopgap now that S3 has the fix.
+- **Gates:** tsc 0; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-010.md).

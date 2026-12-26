@@ -18,7 +18,7 @@ export const RARITY: Record<KitRarity, { letter: string; color: string; name: st
   epic: { letter: 'E', color: 'var(--r-epic)', name: 'Epic' },
   legendary: { letter: 'L', color: 'var(--r-legendary)', name: 'Legendary' },
   mythic: { letter: 'M', color: 'var(--r-mythic)', name: 'Mythic' },
-  absurd: { letter: 'A', color: 'var(--r-absurd)', name: 'Absurd' },
+  absurd: { letter: 'A', color: 'var(--r-absurd)', name: 'Absurd' }, // theme09's #1fb3ad (K1 no longer overrides it)
 };
 const rarityOf = (r?: string) => (r && r in RARITY ? RARITY[r as KitRarity] : undefined);
 const rcStyle = (r?: string): CSSProperties | undefined => { const x = rarityOf(r); return x ? { ['--rc' as string]: x.color } : undefined; };
