@@ -9525,6 +9525,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Review reason copy is updated (one string in whyNot.ts).
 - Fit to width checked at 390: no chit overlap, no sideways scroll.
 - Gates: tsc 0; vitest 3,398 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-024.md).
+<!-- change: 20261226-claude-v1-s5-025 -->
+### 20261226-claude-v1-s5-025 — S5 for R5: Remodel Plans sheet explainers, cards and "In use" (Q1 item 6)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- Added one-line explainers for the Plans sheet, permits, synergies, Renovate and fit-out.
+- Plan cards stack with none cut off, and "In use" reads as the current plan.
+- Synergies are grouped by kind (×N).
+- Gates: tsc 0; vitest 3,413 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-025.md).
 
 <!-- change: 20261226-claude-demo1-017 -->
 ### 20261226-claude-demo1-017 — demo refresh: H1-010 (the D2 wall fix) per the lead's ruling, S7's Remodel row and Best fix, v1-ui, K1, S2, S4, S5, S6
@@ -9576,13 +9583,30 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-s2-018 — S2/R2: the statement's short reveal (stamp lands, takings count up; a tap skips it)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only; reduced motion shows everything still. [Work log](worklogs/claude/20261226-claude-v1-s2-018.md).
 
-<!-- change: 20261226-claude-v1-s5-025 -->
-### 20261226-claude-v1-s5-025 — S5 for R5: Remodel Plans sheet explainers, cards and "In use" (Q1 item 6)
-- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
-- Added one-line explainers for the Plans sheet, permits, synergies, Renovate and fit-out.
-- Plan cards stack with none cut off, and "In use" reads as the current plan.
-- Synergies are grouped by kind (×N).
-- Gates: tsc 0; vitest 3,413 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-025.md).
+<!-- change: 20261226-claude-e3-034 -->
+### 20261226-claude-e3-034 — E3: retire the floating Events launcher (S7's place is the way in); preview layout measured on d9bb42ef
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Base: claude/v1-e3 fast-forwarded to claude/v1-build @ d9bb42ef, which already contains every E3 commit through 017068c4 and S7's Events place. No merge commit was needed.
+- Lead's ruling: with S7's Events place in the Town, there is no floating launcher. `.le-launcher`, its `TOWN_HAS_EVENTS` check and its CSS are deleted. `HostImpl` now renders only the hub. LiveEventsHost still accepts V04App's `launcher` prop and ignores it, so there is no lead-file change. A test checks that no launcher renders.
+- Board share, measured on d9bb42ef's preview build (`VITE_PREVIEW=1 vite build` + `vite preview`), raid-roll save with an event running and the Fire Drill live:
+- Raid-room e2e on d9bb42ef's preview build: 12/12 passed (phone and small).
+- Launcher on d9bb42ef's preview build, with the 8h and 20h saves at 360×640 and 390×844 and an event slice present: `.le-launcher` count 0 in all three runs (TOWN_HAS_EVENTS was true there).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 264 files passed, 34 skipped; 3544 passed, 0 failed, 189 skipped.
+- [Work log](worklogs/claude/20261226-claude-e3-034.md).
+<!-- change: 20261226-claude-h1-013 -->
+### 20261226-claude-h1-013 — strengthNote: the priced nearest path when no affordable fix lifts Long odds
+- Date: 2026-12-26 UTC. Actor: Claude (H1). `engine/advice.ts` `strengthNote(c, n)`: "Long odds with any fix you can afford. Train your company +25 levels (910 gold), or earn it in about 12 min.", or the promotion path. S2 (loss statement) and S6 (top of What next) wire it, briefed through I1.
+- Evidence: a new test; tsc 0; full vitest 3357 passed. [Work log](worklogs/claude/20261226-claude-h1-013.md).
+
+<!-- change: 20261226-claude-h1-012 -->
+### 20261226-claude-h1-012 — D1 mercy for first companies: each D1 loss softens the next party (the lead's ruling)
+- Date: 2026-12-26 UTC. Actor: Claude (H1). On a first company's D1 raids 2–5, outside the walkthrough, each D1 loss takes 10% off the next party's HP and attack, capped at 40%. A winning player never meets it.
+- A top-fix-only player now clears D1 within 10 raids on all 8 seeds (it took 11–14, and one seed never cleared). D1 pacing median 0.51 h (in band).
+- Band deltas, ruled by the lead:
+  - late pacing 1.4× (≤ 1.45×, Q2);
+  - dedicated 8–12 h win 72.6% (≤ 75%, Q2);
+  - board-bites hpAtFinal 0.671 (≤ 0.68, here).
+- Evidence: tests/h1-d1-onramp failed first; tsc 0; full vitest 3545 passed. [Work log](worklogs/claude/20261226-claude-h1-012.md).
 
 <!-- change: 20261226-claude-s6-023 -->
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
@@ -9594,3 +9618,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged S2 (57aa1664), S5 (0515c344) and S6 (847d5912). S6's lossWaiting and DEMO-1's oddsFixLeads guards merged cleanly.
 - Gates on d0fa344c: tsc 0; vitest 3,546 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build, reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-022.md).
+
+<!-- change: 20261226-claude-demo1-019 -->
+### 20261226-claude-demo1-019 — demo refresh: E3 drops the floating launcher, H1 strengthNote, S6 adopts the H1-first ruling, v1-ui, S2, S5
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ bf10b201, e3 @ 05f6e499, h1 @ 56bdd571, s2, s5 and s6 @ 97e3d818. whatNext takes S6's own `adviceLeads` guard. Skipped: none.
+- Evidence: tsc 0; vitest 3549 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-019.md).
+<!-- change: 20261226-claude-v1-i2-039 -->
+### 20261226-claude-v1-i2-039 — I2 wiring: merge claude/v1-build d9bb42e (single base)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `d9bb42e` (fast-forwarded by the lead to claude/v1-demo, containing every branch). Only the ledger conflicted; the merged tree is identical to v1-build's (`git diff --quiet HEAD origin/claude/v1-build`). Gates: tsc 0; vitest 264 files / 3543 passed / 189 skipped / 0 failed. LONG_GUARDS: 68 passed, 1 FAILED, from the base itself: tests/v10-balance.test.ts "every envelope opened (greedy directives): the continuous and idle guards still hold", `expect(cont.ratio).toBeLessThanOrEqual(1.2)` received 1.3 (deterministic; reproduced alone). Reported to the lead and Q2; not reverted, since the tree equals the single base. [Work log](worklogs/claude/20261226-claude-v1-i2-039.md).
+<!-- change: 20261226-claude-v1-s5-026 -->
+### 20261226-claude-v1-s5-026 — S5: E8 rankGoalLine on the rank card; E1b soft-wall lines on attributes and branches
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The rank card shows rankGoalLine. Career attributes and Branch Offices rows show softWall(...).line through the kit's SoftWallLine.
+- The only attribute picker defaults to Max affordable.
+- Gates: tsc 0; vitest 3,545 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab, also on d9bb42ef without this change). [Work log](worklogs/claude/20261226-claude-v1-s5-026.md).
+
+<!-- change: 20261226-claude-demo1-020 -->
+### 20261226-claude-demo1-020 — demo refresh: I1's good_stop gate, S5's Remodel read and rank line, S6; Q2 held back
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-features @ de001d2c, v1-ui @ 26078166, s5 @ 26b4aa4a and s6 @ 847d5912 (whatNext is S6's file).
+- **Held back: v1-q2 @ dfc79ad5.** On the merged tree, v08-board-bites "rewards smart forks" reads +2.78 against the ≥ 4.5 floor; it passes on Q2's branch. The lead and Q2 decide.
+- claude/v1-build was not fast-forwarded: outside this session's push scope; the lead was asked to do it.
+- Evidence: tsc 0; vitest 3551 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-020.md).

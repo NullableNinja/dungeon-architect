@@ -121,6 +121,11 @@ describe('the Events hub', () => {
     expect(closed).toBe(1);
     m.unmount();
   });
+  it('no floating launcher: S7\'s Events place is the way in (lead, 2026-12-26)', async () => {
+    const m = await mount(opened(), (s, act) => <LiveEventsHost company={s} act={act} launcher />);
+    expect(m.host.querySelector('.le-launcher')).toBeNull();
+    m.unmount();
+  });
   it('renders nothing while the switch is off', async () => {
     setFeature('liveEvents', false);
     const m = await mount(opened(), (s, act) => <LiveEventsHost company={s} act={act} launcher />);
