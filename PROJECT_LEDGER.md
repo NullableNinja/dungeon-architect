@@ -5926,3 +5926,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-028 -->
 ### 20261226-claude-redesign-orch-028 — Redesign v2 phase 3: merge Lane 5 (help and the Memo) fixes
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ 23813f5 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-028.md).
+
+<!-- change: 20261226-claude-endless-007 -->
+### 20261226-claude-endless-007 — Endless prototype: no "bones" on the Overtime paid screen
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Prototype copy only.
+- From the orchestrator's review: bones fold into gold, so the 20h-paid comparison now reads "Today's Overtime paid no gold for this run: 242 souls and 1 crate." [Work log](worklogs/claude/20261226-claude-endless-007.md).
+
+<!-- change: 20261226-claude-redesign-orch-029 -->
+### 20261226-claude-redesign-orch-029 — Redesign v2 phase 3: merge Endless Dungeon fixes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 514401c (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-029.md).
