@@ -6262,6 +6262,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-002.md).
 
 
+
+
 <!-- change: 20261226-claude-v1-s4-001 -->
 ### 20261226-claude-v1-s4-001 — S4: Gear rebuilt to Tommy's mock-up (Inventory, docked item card, Forge and Treasury in paper)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1.
@@ -6274,6 +6276,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - The HQ Silent Partners card's heading is the partner chip ("Partners 0 · offer +52"). The "worth it" advice reads "this sale doubles your partners' bonus", and counts are abbreviated. Merged claude/v1-build 243ff90.
 - Gates: tsc 0; vitest 2,579 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-002.md).
+
 
 
 
@@ -6352,6 +6355,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-005 — Town lamp proportions from the art library
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7).
 - The lamp reads `w`/`h` from `ART_LIBRARY.town.lamp`, ready for A1's S lamp (120×560). [Work log](worklogs/claude/20261226-claude-v1-town-005.md).
+
+
 
 <!-- change: 20261226-claude-v1-s4-002 -->
 ### 20261226-claude-v1-s4-002 — S4: Gear meets I1's holds: no hard-coded colours, one red primary, gold once bones are merged
@@ -7011,3 +7016,11 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s3-013 -->
 ### 20261226-claude-v1-s3-013 — merge `claude/v1-ui` (3a21ea0) into `claude/v1-s3`
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-013.md).
+
+<!-- change: 20261226-claude-v1-s4-005 -->
+### 20261226-claude-v1-s4-005 — S4: E8 cap chips (stubbed), the diagnosed fix as the primary, the grid above the panel, the away sheet in the Sheet grammar
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4; AwayGoals for R4). Branch `claude/v1-s4`, to I1.
+- Gear wires E8's whyCapped, itemFrozen and grade reads through stubs with E8's names (one-line swap): lock chips, a Frozen tag, capped Forge rows, merge and chest lines.
+- "Equip best · N" is the red primary when better spares wait. The grid scrolls above the docked panel (axe target-size).
+- The away sheet: a why line, one figure, one red Collect all and one secondary, with the explainer behind a "?".
+- Gates: tsc 0; vitest 2,643 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-005.md).

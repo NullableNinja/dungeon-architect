@@ -61,4 +61,13 @@ describe('S4 Gear: dropdown, docked card, Item file', () => {
     expect(file?.textContent).toContain(name(c, 1));
     expect(file?.textContent).toContain('Unlock');
   });
+  it('the diagnosed fix is the red primary: Equip best goes red with a count while better spares wait, and Upgrade steps down', () => {
+    let c = company();
+    c = { ...c, monsters: c.monsters.map(m => ({ ...m, gear: {} })) }; // nobody wears anything: every item is a better spare
+    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+    const reds = [...document.querySelectorAll('[data-variant="primary"]')].map(b => b.textContent);
+    expect(reds).toHaveLength(1);
+    expect(reds[0]).toMatch(/^Equip best · \d+$/);
+    expect(document.querySelector('.k-detail [data-variant="secondary"]:not(.gx-file)')?.textContent).toMatch(/^Upgrade/);
+  });
 });
