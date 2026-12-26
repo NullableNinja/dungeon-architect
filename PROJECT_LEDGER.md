@@ -9662,3 +9662,15 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-028 -->
 ### 20261226-claude-v1-town-028 — Town: a place that opens with something free takes the street to it (E6's b4 Tavern)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), at E6's request. Gates: tsc 0; vitest 3,544 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-028.md).
+<!-- change: 20261226-claude-v1-e4b-010 -->
+### 20261226-claude-v1-e4b-010 — E4b: merged the single base; a test pins one music stinger per Bestiary moment
+- Date: 2026-12-26 UTC. Actor: Claude (E4b).
+- Merged `claude/v1-build` d9bb42ef. E7's stingers live in `dossier/cues.ts` only (E4's room dropped its copies); a test checks page_complete / records_complete / secret fire once each.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 3544 passed, 189 skipped, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e4b-010.md).
+
+<!-- change: 20261226-claude-v1-e4b-011 -->
+### 20261226-claude-v1-e4b-011 — Bestiary e2e enters through the Town place; the page ceremony is no longer covered by the dock
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), at the lead's request.
+- `tests/e2e/bestiary.e2e.mjs` walks to the Bestiary's Town place instead of the preview hub (hidden on the 20 h save's raid result, Q1-020).
+- Bug it then found: the quick-actions dock covered the ceremony's Claim all. `PageComplete` portals its takeover to `<body>`.
+- Evidence: bestiary e2e 4 passed (phone and small); `npx tsc --noEmit` 0; full `npx vitest run` 3544 passed, 189 skipped, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e4b-011.md).
