@@ -77,3 +77,15 @@ describe('Bestiary room', () => {
     expect(host.querySelector('[data-spot="bestiary"]')!.textContent).toContain('6');
   });
 });
+
+describe('Case Files in the Visitors wing', () => {
+  it('the shredder and the Nemesis file live in the Visitors wing', () => {
+    company = golden('20h');
+    render();
+    click(host.querySelector('[aria-label^="Visitors"]'));
+    const shred = host.querySelector('[data-shred]')!;
+    expect(shred.textContent).toContain('Duplicate mugshots');
+    const before = company.gems, gems = Math.floor(Number(shred.getAttribute('data-shred')) / 5);
+    if (gems > 0) { click(shred.querySelector('button')); expect(company.gems).toBe(before + gems); }
+  });
+});

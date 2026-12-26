@@ -7,7 +7,8 @@ import {
 } from '../../engine/bestiary/bestiary';
 import { BESTIARY_PAGES, OLD_THEMES, TOWER_THEMES, gradeOfPage, pageDef, type BestiaryPageId, type BestiaryWing, type CrewPageId, type GradePageId } from '../../engine/bestiary/pages';
 import { fieldNotesOpen, nextStep } from '../../engine/bestiary/next';
-import { copies, pageProgress as albumProgress, specialCards } from '../../engine/album';
+import { SHRED_COPIES, copies, duplicates, pageProgress as albumProgress, shredDuplicates, shredValue, specialCards } from '../../engine/album';
+import { RivalryFile } from '../special/Special'; // v1.0 docs/50: the Nemesis's file, kept from Case Files
 import { APPEARANCES } from '../../engine/appearances';
 import { CHAMPION_IDS, MONSTER_IDS, MONSTER_RARITIES, type ChampionId, type ClassId, type MonsterId, type ThemeId } from '../../engine/types';
 import { v05File } from '../artFiles';
@@ -84,7 +85,7 @@ export function Bestiary({ company, act, initialPage }: { company: CompanyState;
 
   const body = view.at === 'home'
     ? <Home pages={pages} onWing={w => setView({ at: 'wing', wing: w, page: firstPage(w, pages) })} />
-    : <WingView c={c} wing={view.wing} page={view.page} prog={prog} layers={layers} fresh={fresh} onPage={p => setView({ ...view, page: p })} onOpen={open}
+    : <WingView c={c} act={act} wing={view.wing} page={view.page} prog={prog} layers={layers} fresh={fresh} onPage={p => setView({ ...view, page: p })} onOpen={open}
         onBack={() => setView({ at: 'home' })} onClaim={id => claim([id])} />;
   const done = pages.filter(p => p.claimed).length;
   return <div className="b-room" data-room="bestiary" data-view={view.at}>
@@ -148,10 +149,10 @@ function PageRow({ p, onClaim }: { p: BestiaryPageProgress; onClaim?: () => void
 }
 
 interface WingProps {
-  c: CompanyState; wing: WingDef['id']; page: BestiaryPageId; prog: (id: BestiaryPageId) => BestiaryPageProgress; layers: Record<EntryId, Layer>; fresh: Set<EntryId>;
+  c: CompanyState; act: Act; wing: WingDef['id']; page: BestiaryPageId; prog: (id: BestiaryPageId) => BestiaryPageProgress; layers: Record<EntryId, Layer>; fresh: Set<EntryId>;
   onPage: (p: BestiaryPageId) => void; onOpen: (id: EntryId) => void; onBack: () => void; onClaim: (id: BestiaryPageId) => void;
 }
-function WingView({ c, wing, page, prog, layers, fresh, onPage, onOpen, onBack, onClaim }: WingProps) {
+function WingView({ c, act, wing, page, prog, layers, fresh, onPage, onOpen, onBack, onClaim }: WingProps) {
   const w = WINGS.find(x => x.id === wing)!, ids = pagesOf(wing), p = prog(page), def = pageDef(page);
   const flavour = (B.pages.list.find(x => x.id === page) as { flavour?: string } | undefined)?.flavour;
   return <>
@@ -167,7 +168,18 @@ function WingView({ c, wing, page, prog, layers, fresh, onPage, onOpen, onBack, 
       {p.complete && !p.claimed && <button type="button" className="b-primary" onClick={() => onClaim(page)}>Claim</button>}
     </div>
     <PageTiles c={c} page={page} layers={layers} fresh={fresh} onOpen={onOpen} />
+    {wing === 'visitors' && <Shredder c={c} act={act} />}
+    {page === 'visitors-repeat' && <RivalryFile company={c} />}
   </>;
+}
+
+/** Case Files' duplicate shredder, kept unchanged in the Visitors wing (docs/75 §2: every card, claim and reward kept). */
+function Shredder({ c, act }: { c: CompanyState; act: Act }) {
+  const dupes = duplicates(c), gems = shredValue(c);
+  return <div className="b-row" data-shred={dupes}>
+    <span><b>Duplicate mugshots</b><small>{dupes} spare cop{dupes === 1 ? 'y' : 'ies'} · every {SHRED_COPIES} shred into 1 gem · replays file new cards only</small></span>
+    <button type="button" className="b-outline" disabled={gems < 1} onClick={() => act(shredDuplicates, 'coin')}>Shred{gems > 0 ? ` +${gems}` : ''}</button>
+  </div>;
 }
 
 function Tile({ id, name, meta, src, layer, sil, grade, isNew, onOpen, tag }: { id: EntryId | string; name: string; meta: string; src?: Art; layer: number; sil?: boolean; grade?: string; isNew?: boolean; tag?: string; onOpen?: () => void }) {

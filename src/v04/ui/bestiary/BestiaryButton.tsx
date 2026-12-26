@@ -7,6 +7,12 @@ import { Drawer } from '../paper';
 import type { Act } from '../act';
 import './bestiary.css';
 
+/**
+ * docs/75 §2 (approved): Case Files becomes the Bestiary's Visitors wing. The mount point shows the Bestiary in place of
+ * the Case Files binder when this is true (every card, claim, chest and the shredder are kept in the Visitors wing).
+ */
+export const bestiaryReplacesCaseFiles = (company: CompanyState): boolean => featureOn('bestiary') && !!company.bestiary;
+
 /** The room and its 150 KB of copy load only when the Bestiary is first opened. */
 const Room = lazy(() => import('./Bestiary').then(m => ({ default: m.Bestiary })));
 
@@ -16,7 +22,7 @@ const Room = lazy(() => import('./Bestiary').then(m => ({ default: m.Bestiary })
  */
 export function BestiaryButton({ company, act, defaultOpen = false, page, onClosed }: { company: CompanyState; act: Act; defaultOpen?: boolean; page?: BestiaryPageId; onClosed?: () => void }) {
   const [open, setOpen] = useState(defaultOpen);
-  if (!featureOn('bestiary') || !company.bestiary) return null;
+  if (!bestiaryReplacesCaseFiles(company)) return null;
   const ready = claimableBestiaryPages(company).length;
   return <>
     <button type="button" className="b-entry-btn" data-spot="bestiary" aria-haspopup="dialog" onClick={() => setOpen(true)}>

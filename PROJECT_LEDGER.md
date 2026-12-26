@@ -6232,3 +6232,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - 390×844 shots against the prototype, taken with a temporary local mount and save registration that were not committed: `worklogs/claude/e4-shots/` (home fresh, 3h and 20h; Mezzanine at 1h and 20h; Kobold layer 4; Knight poster; Grundel; Arcane Tower; ceremony).
 - Evidence: tsc 0; `npx vitest run` 198 files passed, 34 skipped; 2610 tests passed, 180 skipped. No e2e: the room has no mount yet.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-008.md).
+
+<!-- change: 20261226-claude-v1-e4-009 -->
+### 20261226-claude-v1-e4-009 — Case Files in the Visitors wing: the shredder and the Nemesis file move in; bestiaryReplacesCaseFiles
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- docs/75 §2 (approved): the Visitors wing now carries Case Files' duplicate shredder, with the same rule (5 spare copies = 1 gem, through `album.ts shredDuplicates`), and the Nemesis's RivalryFile on Repeat Offenders. The class pages, Special Cases and their claims were already the album's own.
+- `bestiaryReplacesCaseFiles(company)` for the mount point: while it is true, show `BestiaryButton` in place of `CaseFilesButton`. `CaseFiles.tsx` itself is unchanged until the Bestiary is mounted, so the preview build never loses Case Files.
+- Evidence: tsc 0; `tests/bestiary` 36 passed.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-009.md).
