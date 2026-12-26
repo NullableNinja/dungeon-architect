@@ -13,6 +13,7 @@ import { FootBar, KitButton, LockChip, PaperTabs, RoomHead, Section } from '../.
 import { paidLabel, rewardLabel, shortDate, stars } from './text';
 import { playSeasonFinaleCue } from './cue';
 import './season.css';
+import { useMusicRoute } from '../../music';
 
 export interface SeasonProps {
   company: CompanyState;
@@ -44,6 +45,7 @@ export function SeasonScreen(p: SeasonProps) {
   const s = getSeason(p.company);
   const season = seasonOfDay(p.localDay);
   const finale = s?.pendingFinale;
+  useMusicRoute('events'); // E7: the season room plays the events music
   const act = (f: () => { company: CompanyState; msg?: string }) => {
     try { const r = f(); p.onChange(r.company); setNote(r.msg ?? null); } catch (e) { setNote((e as Error).message); }
   };
@@ -188,7 +190,6 @@ function CalendarTab({ localDay }: { localDay: number }) {
 /** The Year in Review (doc 72 §8.4): skippable, the button live at once, settling into what / why / next. */
 export function YearInReview({ company, onClose }: { company: CompanyState; onClose: () => void }) {
   const f = getSeason(company)?.pendingFinale;
-  useEffect(() => { if (f) playSeasonFinaleCue(f.season); }, [f?.season]);
   if (!f) return null;
   const theme = themeOf(f.season), next = themeOf(f.season + 1);
   return <div className="sz-ceremony" role="dialog" aria-label="The Year in Review" data-finale={f.season}>

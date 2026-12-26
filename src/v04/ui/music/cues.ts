@@ -26,6 +26,7 @@ export const CUE_IDS = [
   'street_step', 'endless_warning', 'endless_floor_held', 'endless_bank', 'boss_down',
   'event_tile', 'jackpot', 'bullseye',
   'page_complete', 'secret', 'records_complete', 'season_finale',
+  'event_milestone',
 ] as const;
 export type CueId = typeof CUE_IDS[number];
 
@@ -53,6 +54,7 @@ export const CUES: Readonly<Record<CueId, CueDef>> = {
   jackpot: { sfx: [[0, 'jackpot', { rarity: 'epic' }]], sting: 'jackpot' },
   bullseye: { sfx: [[0, 'bullseye']], sting: 'bullseye' },
   season_finale: { sfx: [[0, 'milestone'], [500, 'coin_shower']], sting: 'season_finale' },
+  event_milestone: { sfx: [[0, 'milestone']], sting: 'milestone' }, // E3: a track step claimed
   // E4 (doc 75): a page complete (ST-04), a secret revealed (ST-05), the Complete Records
   page_complete: { sfx: [[0, 'page_turn'], [250, 'seal_crack', { rarity: 'rare' }]], sting: 'page_complete' },
   secret: { sfx: [[0, 'foil_flash', { rarity: 'epic' }]], sting: 'secret' },

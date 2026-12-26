@@ -13,7 +13,7 @@ import { isFrontierRaid, multiplierCost, nearMiss, payLanding, stickersFor, tile
 import { addJob } from './job';
 import { newLiveEvents, type EventFinale, type LiveEventsState, type MultiplierChoice } from './state';
 import { envelopesReached, grant, nothingPaid, stepsReached } from './track';
-import { casualOn, runTickHooks } from './plugins';
+import { casualOn, eventsHidden, runTickHooks } from './plugins';
 import { eventRedTape, fillEventTray, spendEventRedTape } from './bank';
 import { OVERFLOW_ENVELOPE } from './config';
 
@@ -88,7 +88,7 @@ export function liveEventsTick(before: CompanyState, after: CompanyState, clock:
 }
 function tick(before: CompanyState, after: CompanyState, clock: LocalClock, nowMs: number): CompanyState {
   const day = dayNumber(clock.day);
-  if (day === null || !featureOn('liveEvents')) return after;
+  if (day === null || !featureOn('liveEvents') || eventsHidden(after)) return after; // Q1-021: paused while the walkthrough runs
   let ev = after.liveEvents;
   if (!ev) { if (!eventsOpen(after, day)) return after; ev = newLiveEvents(day); }
   const r = after.raid;

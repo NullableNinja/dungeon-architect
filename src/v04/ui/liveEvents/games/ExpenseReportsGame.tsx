@@ -7,6 +7,7 @@ import { useRef, useState, type PointerEvent } from 'react';
 import { RECEIPT, type ExpensePlay } from '../../../engine/liveEvents/events/expenseReports';
 import { PRIZE_NAME, PRIZE_TIERS } from '../../../engine/liveEvents/events/contract';
 import { play } from '../../sound';
+import { eventSfx } from '../sound';
 import { RECEIPT_ART } from './art';
 import { GameFrame, ResultBanner, grantWords, payoff, topTier, useBeats, useSleep, type GameScreenProps, type PlayOutcome } from './shared';
 
@@ -48,6 +49,7 @@ export function ExpenseReportsGame(props: GameScreenProps<ExpensePlay>) {
   }
   const onRub = (i: number) => (e: PointerEvent) => {
     if (e.buttons === 0 && e.pointerType === 'mouse') return;
+    if (!open[i]) eventSfx('scratch_scrape');
     setRub((r) => { const n = r.slice(); n[i] = (n[i] ?? 0) + 1; if (n[i] === SCRATCH_STROKES) reveal(i); return n; });
   };
   /** A receipt with two showing whose third is still under foil: "one more". */

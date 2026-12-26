@@ -7,12 +7,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { CompanyState } from '../../engine/company';
 import { featureOn } from '../../engine/features';
 import {
-  EVENT_TEXT, HOOKS, armAuto, casualOn, eventRedTape, drillLive, expectedBp, hitCount, hotFaces, isFrontierRaid, multiplierCost, nextNeed, raidStickers, setAutoMultiplier, setMultiplier, stepsReached, weekPlan, instanceWeek,
+  EVENT_TEXT, HOOKS, armAuto, casualOn, eventRedTape, eventsHidden, drillLive, expectedBp, hitCount, hotFaces, isFrontierRaid, multiplierCost, raidStickers, setAutoMultiplier, setMultiplier, stepsReached,
   type AutoMultiplier, type HeadlineId, type MultiplierChoice,
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
 import { BinIcon, BpIcon, TapeIcon } from './icons';
 import { JACKPOT_ART, STICKER_ART } from './art';
+import { eventSfx, eventSfxReady, useEventCue } from './sound';
 import { nowClock, openEvents, useClock } from './store';
 import './liveEvents.css';
 
@@ -20,7 +21,7 @@ const headlineOf = (instance: string): HeadlineId => (instance.split('@')[0] as 
 /** Whether the raid layer shows for this company right now. */
 export function eventRaidOn(c: CompanyState): boolean {
   const ev = c.liveEvents;
-  return featureOn('liveEvents') && !!ev?.instance && !!c.raid && isFrontierRaid(c);
+  return featureOn('liveEvents') && !!ev?.instance && !!c.raid && isFrontierRaid(c) && !eventsHidden(c);
 }
 /** Auto's roll arms the Multiplier from the six faces first (RaidView calls this before `rollDie` under autopilot). */
 export function armForAuto(c: CompanyState): CompanyState {
@@ -35,6 +36,13 @@ export function useStickerDecor(c: CompanyState): ((tile: number) => ReactNode) 
   const instance = ev?.instance ?? '', seed = r?.seed ?? '';
   const stickers = useMemo(() => (on && ev ? raidStickers(c, ev) : null), [on, instance, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const hit = ev?.hit, hitKey = hit && hit.bp > 0 ? `${hit.move}:${hit.tile}:${hit.bp}` : '';
+  // E7 (doc 77 §6): a sticker ticks; the Jackpot corner plays its run; at ×5 it is Bullseye (doc 72 §3).
+  const isJackpot = !!stickers && !!hit && hit.tile === stickers.jackpot;
+  // A sticker plays sticker_peel (pack 3) with the tile cue music-only, so nothing doubles; the Jackpot keeps its cue.
+  useEventCue(stickers && hit && hitKey ? `le:${seed}:${hitKey}` : null, !stickers || !hit ? null : isJackpot ? (hit.mult >= 5 ? 'bullseye' : 'jackpot') : 'event_tile', !isJackpot && eventSfxReady() ? { musicOnly: true } : undefined);
+  const slipKey = hit && hit.kind === 'slip' ? `${hit.move}:${hit.tile}` : '', peelKey = hitKey && !isJackpot ? hitKey : '';
+  useEffect(() => { if (peelKey) eventSfx('sticker_peel'); }, [peelKey]);
+  useEffect(() => { if (slipKey) eventSfx('tray_slip'); }, [slipKey]);
   return useMemo(() => {
     if (!stickers) return undefined;
     const text = EVENT_TEXT[headlineOf(instance)];
@@ -66,31 +74,26 @@ export function EventRaidStrip({ company, act }: { company: CompanyState; act: A
   useEffect(() => { if (!open) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [open]);
   if (!on || !ev || !stickers) return null;
   const text = EVENT_TEXT[headlineOf(ev.instance)];
-  const step = stepsReached(ev), need = nextNeed(ev), hits = hitCount(faces), exp = expectedBp(faces, ev);
-  const week = instanceWeek(ev.instance);
-  const season = week !== null ? weekPlan(week) : null;
+  const step = stepsReached(ev), hits = hitCount(faces), exp = expectedBp(faces, ev);
   return <section className="le-strip" aria-label={`${text.name} on this board`}>
     <div className="le-strip-head">
-      <button type="button" className="le-strip-name" onClick={() => openEvents('week')} aria-label={`Open ${text.name}: ${Math.round(ev.bp)} Brownie Points, step ${step} of ${ev.steps}`}>
+      <button type="button" className="le-strip-name" onClick={() => openEvents('week', 'Raid')}>
         <b>{text.name}</b><span><BpIcon size={14} />{Math.round(ev.bp).toLocaleString('en-US')} BP · step {step} of {ev.steps}</span>
       </button>
       {drill && <span className="le-badge drill" title="Every corner pays ×3 and every sticker drops a stub">Fire Drill</span>}
-      {season && <span className="le-badge quiet">Season {season.season} · wk {season.seasonWeek}</span>}
-    </div>
-    <div className="le-faces" role="group" aria-label={faces ? `${hits} of 6 faces hit a sticker` : 'No roll this turn'}>
-      {[1, 2, 3, 4, 5, 6].map(n => { const f = faces?.[n - 1]; return <span key={n} className={`le-face ${f && f.bp > 0 ? (f.bp >= HOOKS.bpJackpot ? 'jackpot' : 'hot') : ''}`} aria-hidden="true"><b>{n}</b><small>{f ? (f.bp > 0 ? `+${f.bp}` : '—') : '·'}</small></span>; })}
-    </div>
-    <div className="le-strip-foot">
       <button type="button" className={`le-mult ${ev.mult > 1 ? 'armed' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(o => !o)}>
         <span>Multiplier</span><b>×{ev.mult}</b><small><TapeIcon size={13} />{eventRedTape(company)}</small>
       </button>
-      <span className="le-read">{faces ? `${hits} of 6 faces hit` : 'No roll this turn'}{faces && exp > 0 ? ` · ~${Math.round(exp)} BP` : ''}</span>
-      <span className="le-tray" aria-label={`Pending Tray: ${ev.slips} of ${HOOKS.trayMax} slips; streak ${ev.streak}`}>
+    </div>
+    <div className="le-strip-row">
+      <div className="le-faces" role="group" aria-label={faces ? `${hits} of 6 faces hit a sticker${exp > 0 ? `, about ${Math.round(exp)} Brownie Points` : ''}` : 'No roll this turn'}>
+        {[1, 2, 3, 4, 5, 6].map(n => { const f = faces?.[n - 1]; return <span key={n} className={`le-face ${f && f.bp > 0 ? (f.bp >= HOOKS.bpJackpot ? 'jackpot' : 'hot') : ''}`} aria-hidden="true"><b>{n}</b><small>{f ? (f.bp > 0 ? `+${f.bp}` : '—') : '·'}</small></span>; })}
+      </div>
+      <span className="le-tray" role="img" aria-label={`Pending Tray: ${ev.slips} of ${HOOKS.trayMax} slips; streak ${ev.streak}`}>
         {Array.from({ length: HOOKS.trayMax }, (_, i) => <i key={i} className={i < ev.slips ? 'on' : ''} />)}
-        <small>streak {ev.streak}</small>
+        <small aria-hidden="true">×{ev.streak}</small>
       </span>
     </div>
-    {need.target > 0 && <div className="le-bar" role="progressbar" aria-label="Next step" aria-valuemin={0} aria-valuemax={need.target} aria-valuenow={Math.round(ev.bp)}><i style={{ width: `${Math.min(100, (ev.bp / need.target) * 100)}%` }} /></div>}
     {open && <div className="le-pop" ref={pop} role="dialog" aria-label="Multiplier">
       <p>Spend Red Tape on this roll's Brownie Points. Resets to ×1 after the roll.</p>
       <div className="le-pop-row">

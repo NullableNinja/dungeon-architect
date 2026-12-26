@@ -30,7 +30,7 @@ import { bump } from './lifetime';
 import { capCareer, careerEffects, dungeonCareerPct, effectSum, trapBonusPct } from './careers';
 import { RARITY_IDS } from './types';
 import { afterFirstSessionRaid, firstCompanySoft, type SoftRaid } from './firstSession'; // v0.8 WP-03; v1.0 readiness #2
-import { introDefersSupervisor, introForkChoice, introGates, introLoss, introRaidStart, introTileKind, introWinGold } from './intro/staging'; // v1.0 E6 docs/74 §6: Dungeon 1 staging (no change unless the walkthrough is running)
+import { introDefersSupervisor, introForkChoice, introGates, introLoss, introRaidStart, introSoft, introTileKind, introWinGold } from './intro/staging'; // v1.0 E6 docs/74 §6: Dungeon 1 staging (no change unless the walkthrough is running)
 import { bestCleared, recordMilestone } from './milestones'; // v0.8 X-07
 // v0.7b divisions
 import { RED_TAPE, gainRedTape, nudgesFor, redTapeOpen, redTapeRaid, redTapeTokens, type Nudge } from './redTape'; // v0.9 WP-02
@@ -214,7 +214,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
   const visit = isNemesisSlot(n, raidNo, total, replay, division === 'hq') ? nemesisVisit(c, n) : null;
   const cast = visit ? { ...nemesisLines(c, visit.retry), name: nemesisIdentity(c.seed).name, members: nemesisIdentity(c.seed).members } : undefined;
   const { info: party, heroes: rolled, pot: basePot } = division !== 'hq' ? divisionParty(c, division, n, raidNo, total, replay, seed) : generateRaidParty(replay ? seed : `${c.seed}:d${n}`, n, raidNo, total, replay, seed, cast, d.theme); // v0.8 X-02: gear by attempt; doc 57 Lords: the dungeon's loot
-  const soft = firstCompanySoft(c, n, raidNo, replay, division === 'hq'); // v1.0 readiness #2
+  const soft = introSoft(c, n, raidNo, replay) ?? firstCompanySoft(c, n, raidNo, replay, division === 'hq'); // v1.0 E6 docs/74 §6: the D1 party table during the walkthrough; v1.0 readiness #2
   const counter = visit ? c.nemesis?.counter : undefined;
   const directed = directiveMods(c); // v1.0 R-061: the Board Meeting directive in force covers this raid
   const heroes = withDirective(visit ? nemesisHeroes(rolled, c.nemesis?.beaten ?? 0, counter) : soft ? rolled.map(h => softenHero(h, soft)) : rolled, directed?.mods.heroHpPct, directed?.mods.heroAtkPct);
@@ -810,7 +810,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   // v0.9 (docs/38, doc 34 A-06 residual): a Leave once the party has moved loses what they carry, exactly as an escape.
   if (!won && (!abandoned || leaveSteals(r)) && !introLoss(c, n)) { // v1.0 E6: a staged D1 loss steals nothing
     const theft = escapeTheft(next, r, fresh);
-    stolenGold = theft.gold;
+    // Doc 63 (PR #88): a Leave forfeits at least this raid's lap tickets (already paid into the wallet), so leaving after a
+    // paid lobby crossing can never bank gold. A larger theft (a funded wallet) is unchanged.
+    stolenGold = abandoned ? Math.max(theft.gold, Math.min(r.paid, next.gold)) : theft.gold;
     if (theft.item) stolenItem = { defId: theft.item.defId, rarity: theft.item.rarity, level: theft.item.level, ...(theft.item.affix ? { affix: theft.item.affix } : {}) };
     next = { ...next, gold: next.gold - stolenGold, inventory: theft.item ? next.inventory.filter(i => i.uid !== theft.item!.uid) : next.inventory };
     // v1.0 QA V1-06: an item taken off a monster in the break room leaves its slot empty.

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { GEM_ITEMS, GEM_PACKS, moneyOffers, WELCOME_PACKET } from '../src/v04/engine/store/catalog';
-import { COMING_WITH_APP, NOT_ON_WEB, StoreEntryRow, StoreScreen } from '../src/v04/ui/store/StoreScreen';
+import { COMING_WITH_APP, StoreEntryRow, StoreScreen } from '../src/v04/ui/store/StoreScreen';
 import storePreview from '../src/v04/ui/store/previewEntry';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -35,51 +35,47 @@ describe('E5 catalogue', () => {
   });
 });
 
-describe('E5 Store screen', () => {
-  it('shows the balance and the spend tab by default', () => {
-    const html = renderToStaticMarkup(<StoreScreen company={company()} />);
-    expect(html).toContain('aria-label="Back to Treasury"');
-    expect(html).toContain('data-testid="store-gems">45<');
-    for (const item of GEM_ITEMS) expect(html).toContain(`store-item-${item.id}`);
-    expect(html.match(/PvP effect: none/g)!.length).toBe(GEM_ITEMS.length);
-  });
-  it('the get tab shows every money product, none purchasable', () => {
-    const { host, unmount } = mount(<StoreScreen company={company()} initialTab="get" />);
-    const offers = [...host.querySelectorAll('[data-testid^="store-offer-"]')];
-    expect(offers.length).toBe(moneyOffers(company()).length);
-    for (const o of offers) {
-      const btn = o.querySelector('button')!;
-      expect(btn.getAttribute('aria-disabled')).toBe('true');
-      expect(btn.querySelector('.k-btn-label')!.textContent).toBe(COMING_WITH_APP);
-      expect(btn.querySelector('.ds-sr')!.textContent).toBe(NOT_ON_WEB);
-    }
-    expect(host.textContent).toContain('Do Not Disturb sign');
-    expect(host.textContent).not.toMatch(/watch ad|remove ads|battle pass|FREE!|don.t miss/i);
-    // Only the back button and the two tabs act; every other button is aria-disabled with a spoken reason.
-    expect([...host.querySelectorAll('button:not([aria-disabled="true"])')].map(b => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Back to Treasury', 'Spend gems', 'Get gems']);
+describe('E5 Store screen (Q1-022: today first, one app list, no PvP noise, one back button)', () => {
+  it('shows the balance, then what gems buy today, before anything that is coming', () => {
+    const { host, unmount } = mount(<StoreScreen company={company()} onOpenRoom={() => {}} />);
+    expect(host.querySelector('[data-testid="store-gems"]')!.textContent).toBe('45');
+    const heads = [...host.querySelectorAll('.k-section-head h2')].map(h => h.textContent);
+    expect(heads).toEqual(['Buy with gems', 'Earned in play', COMING_WITH_APP]);
+    const today = GEM_ITEMS.filter(i => i.state === 'open');
+    expect([...host.querySelectorAll('.st-grid [data-testid^="store-item-"]')].map(e => e.getAttribute('data-testid'))).toEqual(today.map(i => `store-item-${i.id}`));
+    expect(host.textContent).not.toContain('Coming soon');
+    expect(host.textContent).not.toContain('PvP effect');
     unmount();
   });
-  it('tabs switch, and an open item routes to its room', () => {
+  it('collapses every app-only and unbuilt item into one list with one note and no buttons', () => {
+    const { host, unmount } = mount(<StoreScreen company={company()} />);
+    const later = host.querySelector('[data-testid="store-later"]')!;
+    const rows = [...later.querySelectorAll('li')];
+    expect(rows.length).toBe(GEM_ITEMS.filter(i => i.state !== 'open').length + moneyOffers(company()).length);
+    expect(later.querySelectorAll('button').length).toBe(0);
+    expect(host.querySelectorAll('[data-testid="store-app-note"]').length).toBe(1);
+    for (const o of moneyOffers(company())) expect(later.querySelector(`[data-testid="store-offer-${o.id}"]`)!.textContent).toContain(o.usd);
+    expect(host.textContent).toContain('Do Not Disturb sign');
+    expect(host.textContent).not.toMatch(/watch ad|remove ads|battle pass|FREE!|don.t miss/i);
+    // Only Back and the open item act.
+    expect([...host.querySelectorAll('button:not([aria-disabled="true"])')].map(b => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Back to Treasury']);
+    unmount();
+  });
+  it('an open item routes to its room', () => {
     const rooms: string[] = [];
     const { host, unmount } = mount(<StoreScreen company={company()} onOpenRoom={r => rooms.push(r)} />);
     const career = host.querySelector('[data-testid="store-item-career-change"] button') as HTMLButtonElement;
     expect(career.getAttribute('aria-disabled')).toBeNull();
     reactAct(() => career.click());
     expect(rooms).toEqual(['crew']);
-    reactAct(() => (host.querySelectorAll('[role="tab"]')[1] as HTMLButtonElement).click());
-    expect(host.querySelector('[data-testid="store-app-note"]')).not.toBeNull();
     unmount();
   });
-  it('the preview hub entry opens the Store, and its back button closes it', () => {
+  it('the preview hub entry is embedded: no second back button, and the hub closes it', () => {
     expect(storePreview).toMatchObject({ id: 'store', order: 10, label: 'Store' });
-    let closed = 0;
-    const { host, unmount } = mount(<>{storePreview.render({ company: company(), act: (() => {}) as never, onClose: () => { closed++; } })}</>);
-    reactAct(() => (host.querySelector('.k-back') as HTMLButtonElement).click());
-    expect(closed).toBe(1);
-    // No room to route to from the hub: the career change can't dead-end.
+    const { host, unmount } = mount(<>{storePreview.render({ company: company(), act: (() => {}) as never, onClose: () => {} })}</>);
+    expect(host.querySelector('.k-back')).toBeNull();
     const career = host.querySelector('[data-testid="store-item-career-change"] button') as HTMLButtonElement;
-    expect(career.getAttribute('aria-disabled')).toBe('true');
-    reactAct(() => career.click()); // blocked: nothing happens
+    expect(career.getAttribute('aria-disabled')).toBe('true'); // no room routing in the hub: no dead end
     unmount();
   });
   it('an open item the player cannot afford says how many more gems', () => {

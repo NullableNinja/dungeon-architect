@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { supervisorRuleText } from '../engine/branches'; // Package C C-13 copy fix
 import { themeText } from '../engine/content05';
@@ -45,6 +45,8 @@ import { WhyNot } from './guide/Cues';
 import { DungeonsStrip } from './results/DungeonsStrip'; // Package A
 import { RankTrack } from './results/Stars'; // Package A 05: in the board-first header
 import { ProjectsChip } from './results/Projects'; // Package A 07: floats on the board
+import { EndlessCard } from './endless/EndlessCard'; // E2: the Endless Dungeon's entry (doc 71 §0)
+const EndlessOverlay = lazy(() => import('./endless/EndlessScreen').then(m => ({ default: m.EndlessOverlay }))); // E2: its own chunk
 
 /** Every department the rollout opens over time, for Home's one "coming up" chip. */
 const TIERED = FEATURE_UNLOCKS.filter(f => f.rule.kind !== 'always').map(f => f.id);
@@ -70,6 +72,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const [portfolio, setPortfolio] = useState(false);
   const [office, setOffice] = useState(false);
   const [remodel, setRemodel] = useState(false); // v0.9 WP-12
+  const [endless, setEndless] = useState(false); // E2: the Endless Dungeon, opened from the portfolio's last card
   const now = useNow();
   const total = raidsToClear(company, d.n); // v1.0 readiness #9: one raid on a re-clear
   const raidNo = d.cleared ? total : Math.min(total, d.raidsWon + 1);
@@ -132,6 +135,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       </>}
   </>;
   const portfolioDrawer = <>
+    {endless && <DialogScope><Suspense fallback={null}><EndlessOverlay company={company} act={act} onClose={() => setEndless(false)} /></Suspense></DialogScope>}
     <Drawer open={portfolio} onClose={() => setPortfolio(false)} title="Dungeon portfolio">
       {/* v0.8 WP-05: Collect all from the portfolio */}
       {(() => { const all = awaySummary(company, now); return all.dungeons.length > 0 && <button type="button" className="v4-primary" disabled={all.gold + all.souls + all.items + all.gems <= 0} onClick={() => act(c => collectAll(c, Date.now()), 'coin')}>Collect all · <UiIcon name="gold" />{abbreviate(all.gold)} <UiIcon name="soul" />{abbreviate(all.souls)}{all.items > 0 ? ` · ${all.items} gear` : ''}</button>; })()}
@@ -143,6 +147,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
           {x.manager && inc.gold > 0 && <small className="v6-portfolio-income"><UiIcon name="gold" />{abbreviate(inc.gold)}</small>}
         </button>;
       })}
+      <EndlessCard company={company} onOpen={() => { setPortfolio(false); setEndless(true); }} />{/* E2: after the dungeon list */}
     </Drawer>
   </>;
   const name = dname(company, d.n);

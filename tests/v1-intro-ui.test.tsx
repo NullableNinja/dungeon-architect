@@ -110,3 +110,28 @@ describe('S2 raid chrome rule', () => {
     expect(introRaidRule(newCompany('plain'))).toEqual({ autopilot: false, speed: false, autoNew: false, partyLine: false });
   });
 });
+
+describe('one guide voice in D1 (Q1-021)', () => {
+  it('the v0.8 coach chips stand down for a walkthrough company, and stay for others', async () => {
+    const { coachStep } = await import('../src/v04/ui/help/seen');
+    const c = introSync(startRaid(markIntro(newPlayerCompany('ui-voice'), BEAT_CARDS.premise), 1));
+    expect(coachStep(c)).toBeNull();
+    FEATURES.intro = false;
+    expect(coachStep(startRaid(newPlayerCompany('ui-voice'), 1))).toBe('roll');
+  });
+});
+
+describe('one coach mark at a time, first on screen', () => {
+  it('with the doors card up, Open the doors is coached before Roll; never two bubbles', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return (this as HTMLElement).dataset?.coach ? ({ left: 100, top: 600, width: 120, height: 48, right: 220, bottom: 648, x: 100, y: 600, toJSON() {} } as DOMRect) : ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect);
+    });
+    company = introSync(startRaid(markIntro(newPlayerCompany('ui-doors'), BEAT_CARDS.premise), 1));
+    await draw(<><button type="button" data-coach="raid.open-doors">Open the doors</button><button type="button" data-coach="raid.roll">Roll</button></>);
+    await reactAct(async () => { vi.advanceTimersByTime(250); });
+    expect(document.querySelectorAll('.ix-coach').length).toBe(1);
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Open the doors to let the party in.');
+    vi.useRealTimers();
+  });
+});

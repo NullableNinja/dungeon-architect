@@ -8,7 +8,7 @@ import { hire } from '../src/v04/engine/actions';
 import { newDungeon } from '../src/v04/engine/dungeon';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import {
-  BEAT_CARDS, BEAT_IDS, COACH_LINE_MAX, COACH_MARKS, COACH_TARGETS, INTRO_FEATURES, INTRO_OPENS, cardDue, coachDue, coachLine, dueCoach,
+  BEAT_CARDS, BEAT_IDS, COACH_LINE_MAX, COACH_MARKS, COACH_TARGETS, INTRO_FEATURES, INTRO_OPENS, cardDue, coachDue, coachLine, dueCoach, dueCoaches,
   introActive, introAllows, introBeat, introSync, introTabVisible, markIntro, repairIntro, skipIntro,
 } from '../src/v04/engine/intro';
 
@@ -51,6 +51,9 @@ describe('switch on', () => {
     let c = markIntro(fresh(), BEAT_CARDS.premise);
     expect(introBeat(c)).toBe('b1');
     c = introSync(startRaid(c, 1));
+    expect(coachDue(c, 'doors')?.id).toBe('b1.doors');
+    expect(dueCoaches(c).map(m => m.id)).toEqual(['b1.doors', 'b1.roll']); // the layer shows the first on screen
+    c = markIntro(c, 'b1.doors');
     expect(coachDue(c, 'roll')?.id).toBe('b1.roll');
     expect(coachDue(c, 'speed')).toBeNull(); // one at a time, and only in its beat
     expect(introAllows(c, 'speed_2x')).toBe(false);
@@ -58,24 +61,20 @@ describe('switch on', () => {
     c = markIntro(c, 'b1.roll');
     expect(dueCoach(c)).toBeNull();
 
-    // Raid 1 won → b2 (the results ceremony), closing it → b3.
+    // Raid 1 won → b2 (the results ceremony); closing it → b4 (lead decision, Q1-019: the hire before raid 2).
     c = introSync(finishRaid(c, true));
     expect(introBeat(c)).toBe('b2');
     expect(cardDue(c, 'results')).toBe(true);
     expect(introAllows(c, 'speed_2x')).toBe(true);
-    c = markIntro(c, BEAT_CARDS.results);
-    expect(introBeat(c)).toBe('b3');
-    expect(introAllows(c, 'odds_chip')).toBe(true);
     expect(introTabVisible(c, 'town')).toBe(false);
-
-    // Raid 2 (the safe loss) → b4: the Town (Tavern only) and Dungeons tabs.
-    c = playRaid(c, false);
+    c = markIntro(c, BEAT_CARDS.results);
     expect(introBeat(c)).toBe('b4');
     expect(introTabVisible(c, 'town')).toBe(true);
     expect(introTabVisible(c, 'dungeons')).toBe(true);
     expect(introTabVisible(c, 'hq')).toBe(false);
     expect(introAllows(c, 'town_tavern')).toBe(true);
     expect(introAllows(c, 'town_others')).toBe(false);
+    expect(introAllows(c, 'odds_chip')).toBe(false);
     expect(coachDue(c, 'town-tavern')?.id).toBe('b4.tavern');
 
     // The hire is posted (the Tavern posts it at the best desk) → b5: HQ with Might.
@@ -87,7 +86,16 @@ describe('switch on', () => {
     expect(coachDue(c, 'hq-career')?.id).toBe('b5.career');
     expect(coachDue(markIntro(c, 'b5.career'), 'hq-might')?.id).toBe('b5.might');
 
-    // Raid 3 → b6 (Auto, the card shrine); raid 4 → b7 (forks, Crew); raid 5 → b8 (the boss room).
+    // Raid 2 → b3 (the odds chip); a lost raid 2 is retried as raid 2, still b3; once won, raid 3 → b6 (Auto, the card
+    // shrine); raid 4 → b7 (forks, Crew); raid 5 → b8 (the boss room).
+    c = introSync(startRaid(c, 1));
+    expect(introBeat(c)).toBe('b3');
+    expect(introAllows(c, 'odds_chip')).toBe(true);
+    expect(introAllows(c, 'auto_roll')).toBe(false);
+    c = introSync({ ...finishRaid(c, false), lastOutcome: null });
+    expect(introBeat(c)).toBe('b3');
+    c = playRaid(c, true);
+    expect(introBeat(c)).toBe('b6');
     c = introSync(startRaid(c, 1));
     expect(introBeat(c)).toBe('b6');
     expect(introAllows(c, 'auto_roll')).toBe(true);
@@ -127,13 +135,17 @@ describe('switch on', () => {
   });
 
   it('beats follow state when the player does things out of order (R7), and never move back', () => {
-    // A won "loss" still lands on b4; a raid 3 started before hiring jumps to b6 (fallback for b4/b5).
-    let c = playRaid(markIntro(fresh(), BEAT_CARDS.premise), true);
-    c = playRaid(c, true);
+    // Raid 2 started before hiring jumps to b3 (fallback for b4/b5); two wins → b6; losses retry the same raid.
+    let c = introSync({ ...playRaid(markIntro(fresh(), BEAT_CARDS.premise), true), lastOutcome: null });
     expect(introBeat(c)).toBe('b4');
     c = introSync(startRaid(c, 1));
+    expect(introBeat(c)).toBe('b3');
+    c = introSync(finishRaid(c, true));
+    c = introSync(startRaid(c, 1));
     expect(introBeat(c)).toBe('b6');
-    c = introSync(finishRaid(c, false));
+    c = introSync(finishRaid(c, false)); // raid 3 lost: retried as raid 3, still b6
+    expect(introBeat(c)).toBe('b6');
+    c = playRaid(c, true);
     expect(introBeat(c)).toBe('b7');
     // Saved beat wins over a state that implies an earlier one.
     const back = { ...c, intro: { ...c.intro!, beat: 'b8' as const } };
@@ -201,7 +213,7 @@ describe('slice 2 additions', () => {
     let c = playRaid(markIntro(fresh(), BEAT_CARDS.premise), true);
     expect(introBeat(c)).toBe('b2');
     c = introSync({ ...c, lastOutcome: null });
-    expect(introBeat(c)).toBe('b3');
+    expect(introBeat(c)).toBe('b4');
     c = introSync(withD1(playRaid(c, true), { cleared: true }));
     expect(introBeat(c)).toBe('b9');
     c = introSync({ ...c, lastOutcome: null });

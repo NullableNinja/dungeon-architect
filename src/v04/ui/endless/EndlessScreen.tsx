@@ -19,7 +19,8 @@ import type { Act } from '../act';
 import { BoardPicker, boardName, layoutName } from './BoardPicker';
 import { EndlessBuilder } from './EndlessBuilder';
 import { EndlessCrew, LOCK_RULE } from './EndlessCrew';
-import { KitButton, PaperTabs, Panel, TitleBar } from '../kit';
+import { DisplayHeading, KitButton, PaperTabs, Panel, TitleBar } from '../kit';
+import { useMusicRoute } from '../music';
 import './endless.css';
 
 type Place = 'home' | 'crew' | 'boards';
@@ -28,19 +29,19 @@ export const PREVIEW_BUILD = (import.meta as { env?: Record<string, string | und
 export const PREVIEW_EARLY_LINE = 'Preview: unlocked early';
 export const ENDLESS_INTRO = 'Head Office has given you a dungeon of your own. Build it how you like. It pays every time it holds.';
 
-/** The Dungeons-tab card (for R2's Dungeons screen): one entry, opens the Endless home. */
-export function EndlessCard({ company, onOpen }: { company: CompanyState; onOpen: () => void }) {
-  const open = endlessOpen(company);
-  return <button type="button" className="ed-card" data-endless-card disabled={!open} onClick={onOpen}>
-    <b>The Endless Dungeon</b>
-    <small>{open ? (company.endless ? `Tier D${tierOf(company)} · best floor ${bestFloorOf(company)}` : 'Your own dungeon. Build it your way.') : endlessLockLine}</small>
-  </button>;
-}
+export { EndlessCard } from './EndlessCard';
 
-export function EndlessScreen({ company, act, onClose, preview = PREVIEW_BUILD }: { company: CompanyState; act: Act; onClose: () => void; preview?: boolean }) {
+/**
+ * `header`: draw the screen's own TitleBar (default). A host that already shows a header with a way back (the preview
+ * hub) passes `header={false}`, so there is one header, never two (Q1-024).
+ */
+export function EndlessScreen({ company, act, onClose, preview = PREVIEW_BUILD, header = true }: { company: CompanyState; act: Act; onClose: () => void; preview?: boolean; header?: boolean }) {
+  const Header = header ? TitleHeader : NoHeader;
   const [place, setPlace] = useState<Place>('home');
   const [overtime, setOvertime] = useState(false);
   const [editing, setEditing] = useState(false);
+  // Doc 77 (E7's routes): the builder bed on the home, crew and boards; the run screen plays its own (E2b's runMusic).
+  useMusicRoute(overtime ? null : 'endless.builder');
   const now = Date.now();
   const e = company.endless;
   // Notices that ended while away: back to the bench as the screen opens.
@@ -54,9 +55,12 @@ export function EndlessScreen({ company, act, onClose, preview = PREVIEW_BUILD }
     {preview && <Panel className="ed-intro" data-preview-early><p><b>{PREVIEW_EARLY_LINE}.</b> This preview build lets you open it now, with a starter Overtime ticket. The real game opens it at the Dungeon 3 clear.</p>
       <p>{ENDLESS_INTRO}</p><p className="ed-rule"><b>{LOCK_RULE}</b></p>
       <KitButton variant="primary" wide data-endless-open-early onClick={() => act(c => openEndlessEarly(c, Date.now()), 'level')}>Open it early</KitButton></Panel>}</section>;
+  // Nothing built yet (Q1-024): one compact empty state with one primary, not a tall blank card.
   if (!e || !d) return <section className="ed-screen k-panel" aria-label="The Endless Dungeon"><Header onClose={onClose} />
-    <Panel className="ed-intro"><p>{ENDLESS_INTRO}</p><p className="ed-rule"><b>{LOCK_RULE}</b></p>
-      <KitButton variant="primary" wide data-endless-open onClick={() => act(c => openEndless(c, Date.now()), 'level')}>Open your dungeon</KitButton></Panel></section>;
+    <Panel className="ed-intro ed-empty" data-endless-empty>
+      <DisplayHeading level={2} size="h1">Your own dungeon</DisplayHeading>
+      <p>{ENDLESS_INTRO}</p><p className="ed-rule"><b>{LOCK_RULE}</b></p>
+      <KitButton variant="primary" wide data-endless-open sub="Pick a board and a layout" onClick={() => { act(c => openEndless(c, Date.now()), 'level'); setPlace('boards'); }}>Build your first board</KitButton></Panel></section>;
   if (editing) return <EndlessBuilder company={company} act={act} onClose={() => setEditing(false)} />;
   const tickets = runTickets(company, now);
   const tier = tierOf(company);
@@ -85,6 +89,12 @@ export function EndlessScreen({ company, act, onClose, preview = PREVIEW_BUILD }
   </section>;
 }
 
-function Header({ onClose }: { onClose: () => void }) {
+function TitleHeader({ onClose }: { onClose: () => void }) {
   return <div className="ed-head"><TitleBar back="Dungeons" onBack={onClose} title="Endless Dungeon" /></div>;
+}
+function NoHeader(_: { onClose: () => void }) { return null; }
+
+/** The Endless home as a full-screen layer over the Dungeons tab (opened from its card). */
+export function EndlessOverlay({ company, act, onClose }: { company: CompanyState; act: Act; onClose: () => void }) {
+  return <div className="ed-overlay" role="dialog" aria-modal="true" aria-label="The Endless Dungeon" data-endless-overlay><EndlessScreen company={company} act={act} onClose={onClose} /></div>;
 }
