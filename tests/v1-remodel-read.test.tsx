@@ -102,3 +102,19 @@ describe('fix-first: when the real fix is the crew, that is the primary (I1)', (
   }, 60_000);
 });
 
+
+describe('I1: "Not possible now" says why (S5)', () => {
+  it('40h, Dungeon 28: fit-out is blocked and the read gives the engine\'s reason; a confirmable option has none', async () => {
+    const { fixBlockReason } = await import('../src/v04/ui/hq/remodelRead');
+    const { remodelPreview } = await import('../src/v04/engine/remodel');
+    const c = decodeSave(readFileSync('tests/fixtures/saves/v022-40h.json', 'utf8'));
+    const n = frontierOf(c).n;
+    const opts = fixOptions(c, n);
+    const fit = opts.find(o => o.id === 'fit')!;
+    const why = fixBlockReason(c, n, fit);
+    expect(why).toBe(remodelPreview(c, n, fit.ops).reason);
+    expect(why!.length).toBeGreaterThan(10);
+    const gauntlet = opts.find(o => o.id === 'gauntlet')!;
+    expect(fixBlockReason(c, n, gauntlet)).toBeNull();
+  });
+});

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { equip, grantItem } from '../src/v04/engine/actions';
@@ -25,6 +26,11 @@ function auditCompany(): { c: CompanyState; item: string } {
   const item = c.inventory.at(-1)!.uid;
   return { c: equip(c, c.monsters[0]!.uid, item), item };
 }
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); the merged wording has its own tests.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
+
 
 describe('Directors roster', () => {
   // Package C step 3 (docs/proposals/pkg-C §10): the six cards became six polaroids (level, chair, the counter ring) and
