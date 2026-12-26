@@ -32,7 +32,7 @@ The ten marked ★ are the ones sent to every lane. All fifteen bind.
 | ★ C5 | **At most two currencies in the HUD, three on a screen.** The HUD shows gold plus the one currency this room spends (souls in the Boardroom, bones in the Forge, gems in the Treasury). A cost button shows only its own currency. | Count distinct currency icons in the viewport: ≤ 3. | F-06 |
 | ★ C6 | **One name per thing, one verb per action.** Use §2. A building's sign, the room title, the HQ tile and the A–Z entry are the same word. No double names ("Forge · Facilities & Maintenance"). | Grep the prototype for every banned word in §2: zero hits on controls and titles. | F-04, F-13 |
 | ★ C7 | **No paragraphs on a screen.** A text block is at most two lines at 390 px. Mechanics explanations go behind "?" or in a sheet. Flavour: one line, one joke per screen (V3). | Longest visible text block ≤ 2 lines; words on first view ≤ the grammar's budget (§4). | F-08, F-10 |
-| ★ C8 | **Disabled says why and when.** A locked or unaffordable control shows the reason and the unlock ("Opens after Dungeon 3", "Need 1.2K more gold"). Never a silent grey button. | Every `aria-disabled` control has a visible reason. | F-15 |
+| ★ C8 | **Disabled says why and when.** (Exception proposed for Tommy: during the Dungeon 1 intro, locked things are hidden, not greyed; doc 74 R8.) A locked or unaffordable control shows the reason and the unlock ("Opens after Dungeon 3", "Need 1.2K more gold"). Never a silent grey button. | Every `aria-disabled` control has a visible reason. | F-15 |
 | ★ C9 | **One notice at a time.** At most one banner or notice strip on a screen; others queue behind a count ("+2 more"). Tutorials offer once, in the Next card, never as a stacked banner. | ≤ 1 `.ds-banner`/notice visible. | F-03 |
 | ★ C10 | **Results answer three questions in order: what happened, why, what next.** Outcome word + takings first, one-line reason second, one primary next step third. | The statement's first view has these three, top to bottom, and one tomato button. | F-07 |
 | C11 | **No hidden to-do.** Anything that needs the player (a free hire, a claim, a ready merge) appears in the Next card or as a badge on a visible destination, never only somewhere off-screen on a scrolling street. | From each hub, every badge-worthy item is reachable in ≤ 2 taps without scrolling. | F-02 |
@@ -85,6 +85,13 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Season** | One live-events season, 6–8 weeks | battle pass |
 | **Payroll Track** · **Executive Track** | The season's free and paid tracks ("Staff Track" proposed; "staff" is banned on controls) | premium pass, free pass, staff track |
 | **Merit** | Season progress points | XP, season points |
+| **Brownie Points** (BP) | An event's score (event-scoped, never in the HUD) | event points, score |
+| **Raffle Ticket** · **Swag Bag** | One mini-game play · a bag of 3 Binder stickers (event-scoped) | spin, loot box |
+| **Rush ×2 / ×5** | The roll multiplier, paid with Red Tape (§2b). The events designer proposed "Overtime ×2/×5", but Overtime is the Endless farm run; and no sixth currency ("Coffee") | overtime (for this), boost, coffee |
+| **Events** **[Tommy]** | The live-events place in Town. Proposed by the events designer to replace the Notice Board and the Daily Briefing; the approved merge map puts the Briefing in the Memo, so until Tommy decides, Events is its own place and the daily jobs stay in the Memo | — |
+| **Appoint** (a supervisor) | Put a supervisor in charge of a cleared dungeon ("hire" is a Tavern word) | hire supervisor |
+| **Approve** (a node) · **Fine-tune** | Buy a Strategy Board node (Boardroom) · spend souls on small stat nudges | unlock, research · tweak |
+| **Duty Office** | The mini-boss room's name (today "Supervisor on Duty", which clashes with Supervisor; intro audit A4) | Supervisor (as a room name) |
 | **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
 | **Gear** | Equippable items | loot (loot = what a raid drops, before it's gear), items |
 | **Upgrade** | Raise a level by paying (gear at the Forge, attributes at HQ) | train, improve, level up (as a button) |
@@ -209,6 +216,8 @@ room's currency; on a hub the second stub is souls. Right: Menu (44 px). No thir
 **Room header (Hub, List): inside the room body, not a second fixed bar.** Title in `--f-brush` `--t-h1`, subtitle
 (C4) in `--t-caption` `--text-2`, "?" at the right. 56 px total. It scrolls away with the content on lists; the filter
 row sticks.
+
+**One title per screen.** A drill-in shows its name once, in the title bar; it does not repeat it in a room head below. The one-line why then sits as the first line of the body.
 
 **Title bar (Detail, drill-ins): 44 px fixed.** Left: back, which *names its destination* ("‹ Crew", "‹ Town"),
 never just "‹" or "Back". Centre: title. Right: "?" or a 44 px icon action (sort, info). Nothing else.
@@ -363,6 +372,8 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §5: one title per screen (no title bar + room head repeat). | All lanes |
+| 2026-12-26 | §2: event words (BP, Raffle Ticket, Swag Bag, Rush ×2/×5; Events [Tommy]); Appoint, Approve, Fine-tune; Duty Office replaces "Supervisor on Duty". C8 exception pending Tommy: the D1 intro hides locked features instead of greying them (doc 74 R8). | All lanes, events, intro |
 | 2026-12-26 | §2: Endless Dungeon, Overtime (Clock in/out, now inside Endless), Field Trip, Notice, Tier; Season, Payroll/Executive Track, Merit. Sponsored memo placements (shop). | All lanes, endless, events, shop |
 | 2026-12-26 | §2: Stockroom, Equip best (lane 3). Kit: hidden toasts take no taps; state switch drops open overlays. | All lanes |
 | 2026-12-26 | §2: Item Audit, Directive, Mastery; Intel, Travel Voucher, Board approval, Division and Overtime retired (merge map). Kit §23 shell variants k-titled / k-nobar. | All lanes |
