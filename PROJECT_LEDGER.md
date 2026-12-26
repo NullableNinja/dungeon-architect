@@ -6739,3 +6739,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-008 -->
 ### 20261226-claude-v1-s2-008 — S2/R2: Q1 findings 001, 004–007, 013, 017; the fix is the primary; ThreatList on N8
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2), on I1's routing of Q1's first playtest. Presentation and one-tap wiring of existing engine moves only: no rule, balance, save or replay change. Threat08.tsx is now S2 board chrome (I1). [Work log](worklogs/claude/20261226-claude-v1-s2-008.md).
+
+<!-- change: 20261226-claude-v1-s2-009 -->
+### 20261226-claude-v1-s2-009 — S2: raid perf R-1 (Q3): no forced layout on Defend, deferred and cached odds, pop-overs mount when open
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). 20h Defend tap 269 → 137 ms, raid long tasks 22 → 10, board p95 50 → 33 ms (4× CPU). Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-009.md).

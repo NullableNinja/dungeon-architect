@@ -1,4 +1,7 @@
 // S2 (I1 ruling, LANGUAGE N8): the odds words, one scale for the raid HUD, the first-raid card and the threat read.
+import type { CompanyState } from '../../engine/company';
+import { gateThreat, type GateThreat } from '../../engine/threat';
+import { BOSS_GATES } from '../../engine/types';
 /**
  * I1 ruling (LANGUAGE N8), display only: the odds on one scale from the engine's test fights. 4 of 4 wins Easy, 2–3
  * Fair, 1 Risky, 0 Long odds (scaled when the read ran another number of fights); an empty post reads Empty.
@@ -12,3 +15,24 @@ export function oddsN8(t: { staffed: boolean; crewWins: number; sims: number }):
   return { id: 'long', word: 'Long odds', seal: 'risky' };
 }
 
+
+
+/**
+ * Q3 perf (R-1): the HUD's read of the next boss room only, simulated again only when what the fight depends on changes
+ * (the party's HP and statuses, the rooms passed, Winded, the monsters' skills and cards, the crew's strength), not on
+ * every move. The engine's threatRead runs all three rooms and is keyed on the raid object, which every step replaces.
+ */
+let last: { keys: unknown[]; read: GateThreat | null } | null = null;
+/** Raid fields that move the party or show a choice, and never change a boss fight. */
+const MOVE_ONLY = new Set(['log', 'pos', 'turn', 'moves', 'fork', 'offer', 'build', 'memo', 'battle', 'context', 'sack', 'pot', 'laps', 'burnt', 'netted', 'lastRoll', 'stage']);
+export function nextGateRead(c: CompanyState): GateThreat | null {
+  const r = c.raid;
+  if (!r || !r.heroes.some(h => h.hp > 0) || r.gatesDone >= BOSS_GATES.length) return null;
+  // Everything on the raid that a boss fight reads, i.e. all of it but where the party walks and what is on screen.
+  const fight = JSON.stringify(r, (k, v) => (MOVE_ONLY.has(k) ? undefined : v));
+  const keys: unknown[] = [fight, c.dungeons, c.monsters, c.inventory, c.attributes, c.soulLevels, c.talents, c.rank, c.directors];
+  if (last && last.keys.length === keys.length && last.keys.every((k, i) => k === keys[i])) return last.read;
+  const read = gateThreat(c, BOSS_GATES[r.gatesDone]!);
+  last = { keys, read };
+  return read;
+}
