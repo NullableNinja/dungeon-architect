@@ -73,6 +73,7 @@ import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
 import { introActive, introSync } from '../engine/intro/progress'; // v1.0 E6
+import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
 
@@ -526,7 +527,7 @@ export function V04App() {
   };
   // v1.0 S6 (doc 69 step 6): the Menu is the help hub: search, "What should I do next?", quick settings and the help rooms.
   // Package C (lead decision): Clock out stays retired from the Menu; the welcome-back sheet reports the time away.
-  const menu = <HelpMenu company={company} act={act} go={go} onResume={defend} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
+  const menu = <HelpMenu company={company} act={act} go={go} onResume={defend} ready={readyForNext} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
     onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }}
     quick={{ textSize: settings.textSize, sound: settings.sound, motion: settings.motion ?? motionMode() }}
     onQuick={patch => setSettings((s: typeof settings) => ({ ...s, ...patch }))} />;
