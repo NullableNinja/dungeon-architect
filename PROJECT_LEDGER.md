@@ -9999,3 +9999,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream E9, `claude/v1-e9` on v1-build 89628577). The lead directed it, in support of Q2's ship gate.
 - k1-hud, v07-dir-audit-ui and v092-gameplay-ui run with `currencyMerge` off, so they guard the switch-off wording. The Forge explainer check follows the switch in force when the Handbook loaded.
 - **Full suite under the ship config:** 8 failed, down from 12. All 8 also fail under econV2 alone, so the merge adds none. tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-016.md).
+
+<!-- change: 20261226-claude-v1-i2-043 -->
+### 20261226-claude-v1-i2-043 — I2 wiring: merge v1-build 63ad545 and E9 automatic careers
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `63ad545` (S5 unclipped attribute prices, H1 h1-016/017; includes E9's automatic careers via DEMO-1) and E9 (fast-forward of the same; automatic careers: Lv 10+ monsters with no career get a path after every action and once on load; first change free, then 30 gems). Gates: tsc 0; vitest 270 files / 3686 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed (incl. v10-balance doc 41 band with careers). [Work log](worklogs/claude/20261226-claude-v1-i2-043.md).
