@@ -6363,3 +6363,34 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-005 -->
 ### 20261226-claude-v1-s2-005 — S2: E6 hooks (raid.fork, raid.trap, raid.boss-room; New · Auto; the one-line party card)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). The board's boss-room plate and trap tap gain a `data-coach` attribute in the raid only (no art or geometry change). The chrome rule gains `autoNew` and `partyLine` so E6 drives them without S2 importing engine/intro. [Work log](worklogs/claude/20261226-claude-v1-s2-005.md).
+
+<!-- change: 20261226-claude-s6-001 -->
+### 20261226-claude-s6-001 — S6 burst 1: the Menu as a help hub, "What should I do next?", the question-first Handbook, Where did it go?
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6, branch `claude/v1-s6`, to I1).
+- New in `src/v04/ui/help/`: the answer (`whatNext.ts`, over the Now cell's ranking; adds raid-in-progress, report, the boss-room loop fix, loss and promotion lines, "All caught up"), a runner, the Menu sheet with search, quick settings and help rows, Handbook chapters of questions with answers first and Go there, and "Where did it go?" with only this build's moves (merge-map rows wait, `live: false`).
+- Found and reported (not S6's paths): a fresh company's free hire is posted in the Mid-boss room while the Mini-boss room stays empty, which keeps the "move a monster" loop going. Evidence: `tests/help-hub.test.tsx` 15 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-001.md).
+
+<!-- change: 20261226-claude-s6-002 -->
+### 20261226-claude-s6-002 — S6: V04App mounts the help hub (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `V04App.tsx` swaps the three-item Menu pop-over for `HelpMenu`; quick settings write the same settings state; the Handbook drawer takes `initial` and `onGo`. The e2e Menu helpers follow the sheet. [Work log](worklogs/claude/20261226-claude-s6-002.md).
+
+<!-- change: 20261226-claude-s6-003 -->
+### 20261226-claude-s6-003 — S6: "Where did it go?" rows follow the v1.0 switches
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). Merge-map rows appear when their switch in `engine/features.ts` is on (`endless`, `bestiary`, `liveEvents`, `currencyMerge`); the Memo, Boardroom and Forge-section rows wait for their rooms. Evidence: help-hub 16 passed; full vitest 2591 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-s6-003.md).
+
+<!-- change: 20261226-claude-s6-004 -->
+### 20261226-claude-s6-004 — S6: the axe walk checks the Menu as a sheet
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `a11y.e2e.mjs` waits for the Menu dialog instead of the retired pop-over. Evidence: a11y e2e 14 passed (phone, small), 0 serious axe findings on the help hub. [Work log](worklogs/claude/20261226-claude-s6-004.md).
+
+<!-- change: 20261226-claude-s6-005 -->
+### 20261226-claude-s6-005 — S6 burst 1 hand-back: shots and gates
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). Shots in `worklogs/claude/s6-shots/`. Gates: tsc 0; vitest 2591 passed, 0 failed; phone e2e 78 passed, 0 failed; a11y e2e 14 passed on phone and small. LONG_GUARDS not run (no engine or economy file touched). [Work log](worklogs/claude/20261226-claude-s6-005.md).
+
+<!-- change: 20261226-claude-s6-006 -->
+### 20261226-claude-s6-006 — S6: Ready for Dungeon N outranks the answer; the walkthrough can hide it
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). The answer takes the engine's Ready prompt (doc 70 §3.6.6) and puts it first, in the engine's words. The Menu takes `showNext` for the walkthrough's `introAllows(c, 'next_step')`. Both are wired in V04App once progression.ts and engine/intro reach claude/v1-build. Evidence: help-hub 18 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-006.md).
+
+<!-- change: 20261226-claude-s6-007 -->
+### 20261226-claude-s6-007 — S6: coach targets on the menu controls (proposed to E6)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `data-intro="menu"` on the HUD menu button and `data-intro="next-step"` on the answer's Go; inert until E6 adds them to `COACH_TARGETS`. Evidence: help-hub 18 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-007.md).
+
