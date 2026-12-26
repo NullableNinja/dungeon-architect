@@ -53,3 +53,11 @@
 @media (prefers-reduced-motion: reduce) { .sz-ceremony-body { animation: none; } }
 /* A card that is its own room (the preview test kit, the pre-season strip) keeps its height: no full-screen stretch. */
 .sz-room.sz-card { min-height: 0; padding: var(--s3); }
+/* K1 kit pieces inside the season room (RoomHead, PaperTabs, FootBar, Section, LockChip): only the season-specific bits. */
+.sz-room .k-head { padding: 0; }
+.sz-tierpill { display: inline-block; padding: var(--s1) var(--s3); border-radius: var(--r-pill); background: var(--surface-card); color: var(--role-reward-ink); box-shadow: var(--lift-1); font: 900 var(--t-body)/1.2 var(--f-body); white-space: nowrap; }
+.sz-meter--head { margin-top: calc(-1 * var(--s2)); }
+.sz-exec-head { display: grid; gap: var(--s1); justify-items: start; color: var(--role-premium); font: 900 var(--t-caption)/1.2 var(--f-body); }
+.sz-claim { justify-self: start; }
+.sz-room .k-footbar { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s3)); }
+.sz-card .k-section-v2 { margin: 0; }

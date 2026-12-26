@@ -44,14 +44,16 @@ describe('the season room', () => {
   it('claims a reached Payroll tier; the Executive Track is shown and locked', () => {
     const u = mount(seasonOnTrackStep(base(), S1, 3), S1);
     expect(u.all('.is-exec')).toHaveLength(30);
-    expect(u.q('.sz-tier--head')!.textContent).toContain('Executive Track · arrives with the app');
+    expect(u.q('.sz-tier--head')!.textContent).toContain('Executive Track');
+    expect(u.q('.sz-tier--head .k-lockchip')!.textContent).toContain('Comes with the app');
+    expect(u.q('[data-tier="1"] .is-exec')!.getAttribute('aria-label')).toContain('Comes with the app');
     expect(u.q('[data-tier="1"] .is-exec button')).toBeNull();
     const gems = u.out.c.gems;
-    u.click(u.q('[data-tier="1"] .sz-btn'));
+    u.click(u.q('[data-tier="1"] .sz-claim'));
     expect(u.out.c.gems).toBe(gems + 9);
     expect(u.q('[data-season-note]')!.textContent).toContain('Tier 1');
     expect(u.q('[data-tier="1"]')!.textContent).toContain('Claimed');
-    expect(u.q('[data-tier="2"] .sz-btn')).toBeNull();
+    expect(u.q('[data-tier="2"] .sz-claim')).toBeNull();
   });
   it('opens a Swag Bag into the album with a skippable reveal', () => {
     const c0 = seasonTick(base(), S1, 0);
@@ -163,5 +165,34 @@ describe('the New in preview entry', () => {
   it('the hub finds it', async () => {
     const { PREVIEW_ENTRIES } = await import('../src/v04/ui/preview/PreviewHub');
     expect(PREVIEW_ENTRIES.some(e => e.label === 'Season pass')).toBe(true);
+  });
+});
+
+describe('kit polish', () => {
+  it('the test kit leads until something is granted, then the pass comes first', async () => {
+    const { SeasonRoom } = await import('../src/v04/ui/liveEvents/season/SeasonRoom');
+    const now = new Date(2026, 11, 26, 12).getTime();
+    let out = newCompany('order');
+    function H() { const [c, set] = useState(out); out = c; return <SeasonRoom company={c} onChange={set} preview now={now} />; }
+    host = document.createElement('div'); document.body.append(host);
+    act(() => createRoot(host!).render(<H />));
+    const first = () => host!.firstElementChild as HTMLElement;
+    expect(first().hasAttribute('data-preview-kit')).toBe(true);
+    act(() => (host!.querySelector('[data-preview-kit] button') as HTMLElement).click());
+    expect(first().hasAttribute('data-season-room')).toBe(true);
+    expect(host.lastElementChild!.hasAttribute('data-preview-kit')).toBe(true);
+  });
+  it('the room uses the K1 kit: room head, paper tabs, footer bar with one primary', () => {
+    const u = mount(seasonOnTrackStep(base(), S1, 3), S1);
+    expect(u.q('.k-head')!.textContent).toContain('Season 1');
+    expect(u.all('.k-tabs [role="tab"]')).toHaveLength(3);
+    expect(u.all('.k-footbar .k-btn--primary')).toHaveLength(1);
+  });
+  it('The Year in Review plays E7\'s season_finale cue once', async () => {
+    const { playSeasonFinaleCue, seasonCueTesting } = await import('../src/v04/ui/liveEvents/season/cue');
+    seasonCueTesting.reset();
+    if (!seasonCueTesting.available()) { expect(playSeasonFinaleCue(1)).toBe(false); return; } // E7's music not on this branch
+    expect(playSeasonFinaleCue(1)).toBe(true);
+    expect(playSeasonFinaleCue(1)).toBe(false);
   });
 });

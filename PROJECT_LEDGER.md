@@ -6916,3 +6916,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest 2618 passed, 2 failed. The 2 are pre-existing on `claude/v1-build` and come from Codex's copy and competitor-art merges; H1 is fixing them;
   - town/lint tests 40/40;
   - phone e2e town, tabs, first-session and dungeons-first: 41/41. [Work log](worklogs/claude/20261226-claude-town-repaint-001.md).
+
+<!-- change: 20261226-claude-e3c-014 -->
+### 20261226-claude-e3c-014 — E3c: season room on K1's kit; "Comes with the app"; pass above the test kit; E7's finale cue
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c` (claude/v1-build @ e6eaee6 merged for the kit). Status: ready for review.
+- `RoomHead`, `PaperTabs`, `KitButton`, `FootBar`, `Section` and `LockChip` in the season room; Executive Track locked with "Comes with the app"; after Grant the pass is the first screen; The Year in Review plays E7's `season_finale` once (globbed, so it is silent until E7's music reaches this branch).
+- `tests/v1-season-ui.test.tsx`: 16 passed. `npx tsc --noEmit`: 0. Full vitest: 2,707 passed, 2 pre-existing art failures on `claude/v1-build`. Shots refreshed in `worklogs/claude/20261226-claude-e3c-shots/`.
+- [Work log](worklogs/claude/20261226-claude-e3c-014.md).
