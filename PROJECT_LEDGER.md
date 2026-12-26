@@ -6623,3 +6623,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - engine/caps.ts is refreshed verbatim to E8's b9b9b593, the same file as claude/v1-features. The Career sheet shows "Rank cap N · rises at Dungeon M" under "Rank N gives", and passes the company to promotionGains for E8's cap-aware text.
 - Gates: tsc 0; vitest 2,666 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-013.md).
+
+<!-- change: 20261226-claude-v1-s5-014 -->
+### 20261226-claude-v1-s5-014 — S5 for R5: the Boardroom, step 2 (the Strategy Board section)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- **Board:** the price ladder (165 → 223 → 302 → 407), four branch tabs, every node written out ("After: …"), and Approve as the primary with its shortfall.
+- **Fine-Tuning:** a compare card, each stat with its own price, and one Fine-Tune primary.
+- **Gates:** tsc 0; vitest 2,669 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-014.md).
