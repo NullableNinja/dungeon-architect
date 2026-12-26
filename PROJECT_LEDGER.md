@@ -5465,3 +5465,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-monetize-009 — Timer ad placement marked future-only
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - The game has no countdown timers today (Redesign v2 lanes 3 and 4). So the "30 min off a timer" rewarded ad and the timer part of gem time skips in doc 73 are future-only. Three ad placements remain live: the away sheet, the wallet Gems row and the event roll screen. [Work log](worklogs/claude/20261226-claude-monetize-009.md).
+
+<!-- change: 20261226-claude-monetize-010 -->
+### 20261226-claude-monetize-010 — Store re-skinned to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The shop prototype now uses the v2 look from Redesign v2 kit 2d79bd7 (LANGUAGE §6b). It has paper tabs Spend / Buy / Season and gold-framed offer tiles. The picked offer opens in the riveted detail panel, whose one deep-red primary shows the real store price or the gem cost, with the free route beside it.
+- The kit's review tool reports 0 fails, 0 banned words and 0 errors over 5 states. When an item is unaffordable the primary is deliberately disabled rather than replaced with a buy button. [Work log](worklogs/claude/20261226-claude-monetize-010.md).
