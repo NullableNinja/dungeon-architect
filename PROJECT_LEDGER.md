@@ -9891,3 +9891,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-022 — demo refresh: S5's Buyout new-market line and Divisions card, v1-ui, H1, S2
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d6638f1e, v1-ui @ 7d372177, h1 @ cbbc25c4 and s2 @ 274411bf; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3640 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-022.md).
+
+<!-- change: 20261226-claude-v1-i2-042 -->
+### 20261226-claude-v1-i2-042 — I2 wiring: merge v1-build 8a64f0a and E8 rank goal fix
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `8a64f0a` (S5 Buyout new-market line and Divisions card, v1-ui, H1, S2) and E8 `7a850d1` (rankGoalLine "long climb" fix). E8 traced the v10 greedy-directives ratio to H1 d51c5940 (equip priority uses bareStats); covered by Q2's re-rule. Gates: tsc 0; vitest 268 files / 3641 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 3277117 (normal): 84/84. [Work log](worklogs/claude/20261226-claude-v1-i2-042.md).
