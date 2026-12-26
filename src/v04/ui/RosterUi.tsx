@@ -10,7 +10,6 @@ import {
 } from '../engine/roster';
 import { monsterRarity } from '../engine/recruit';
 import { crewGradeOpen, whyCapped } from './crew/caps'; // E8's caps
-import { contractBalance, contractTerms } from '../engine/store/gemRules'; // E5: the Store's contract terms
 import { promoteAndPlace } from '../engine/staffing';
 import { monsterStats } from '../engine/stats';
 import type { MonsterInstance, MonsterRarity } from '../engine/types';
