@@ -131,8 +131,6 @@
 .le-secondary { min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--le-c26); color: var(--le-c10); font-family: inherit; font-weight: 800; font-size: var(--t-title); box-shadow: 0 0 0 1.5px var(--le-c10), 0 3px 0 var(--le-c10); cursor: pointer; }
 .le-primary:disabled, .le-secondary:disabled { opacity: .45; cursor: not-allowed; }
 .le-primary:focus-visible, .le-secondary:focus-visible, .le-tabs button:focus-visible, .le-back:focus-visible, .le-mult:focus-visible { outline: 3px solid var(--le-c14); outline-offset: 2px; }
-.le-launcher { position: fixed; right: 10px; top: calc(70px + env(safe-area-inset-top)); z-index: 60; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
-  border: 0; border-radius: 999px; background: var(--le-c26); color: var(--le-c10); font: 800 var(--t-body) var(--v9-body, system-ui); box-shadow: 0 0 0 1.5px var(--le-c11), 0 3px 0 var(--le-c12); cursor: pointer; }
 
 .le-shredder { display: flex; flex-direction: column; gap: 8px; }
 .le-shredder .le-foot { margin: 0 -12px -16px; position: sticky; bottom: -16px; }
