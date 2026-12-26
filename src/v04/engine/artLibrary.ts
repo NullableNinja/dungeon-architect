@@ -34,7 +34,11 @@ export interface ArtLibrary {
 }
 /** A box on a Town piece's 2x canvas. */
 export interface TownBox { x: number; y: number; w: number; h: number }
-export interface TownPiece { w: number; h: number; baked?: boolean; /** first row of the art (the sign hangs here) */ top?: number; lit?: TownBox; parts?: Record<string, TownBox & { frames: number }> }
+export interface TownPiece {
+  w: number; h: number; baked?: boolean; /** first row of the art (the sign hangs here) */ top?: number; lit?: TownBox; parts?: Record<string, TownBox & { frames: number }>;
+  /** Town repaint (S1-S3, manifest v2): the painted emblem banner or shield, and the doorway (the light pool goes under it). */
+  emblem?: TownBox; door?: TownBox;
+}
 export interface ThemeArt { kind: 'surface' | 'edge' | 'seal' | 'stationery' | 'tape' | 'fx'; tile: 'xy' | 'x' | 'none'; alpha: boolean; width: number; height: number; frames?: number; fps?: number; loop?: boolean }
 const EMPTY: ArtLibrary = {
   ui: { ui: [], stat: [], rank: [], stamp: [], texture: [], chest: [], background: [] },
