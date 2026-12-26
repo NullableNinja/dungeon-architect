@@ -376,7 +376,7 @@ describe('E3 live events in "What should I do next?" (doc 72 §7.3)', () => {
       expect(row.id).toBe('event:job');
       expect(row.text).toMatch(/^Today's Job: .+ \(\d+ of \d+\)$/);
       const done = { ...c, stats: { ...c.stats, upgrades: 999 }, liveEvents: { ...c.liveEvents!, counts: { stickers: 99, jackpots: 0, repels: 99, multipliers: 99, games: 99, rolls: 0 } } };
-      expect(whatNext(done, NOW, TODAY).more.find(m => m.id.startsWith('event:'))!.text).toMatch(/^Shred Week: 1 step to claim$/);
+      expect(whatNext(done, NOW, TODAY).more.find(m => m.id.startsWith('event:'))!.text).toMatch(/^Shred Week: 1 to claim$/);
       // Go opens the hub from the Menu
       const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
       reactAct(() => root.render(<NextCard answer={{ kind: 'step', step: row, more: [], waiting: null }} onRun={s => { if (s.id.startsWith('event:')) openEvents('week', 'Menu'); }} />));

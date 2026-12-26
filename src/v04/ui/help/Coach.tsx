@@ -5,6 +5,7 @@ import type { Act } from '../act';
 import { StaffSprite } from '../art05';
 import { staffFor } from '../../engine/monsterLooks';
 import { COACH, COACH_IDS, type CoachId } from './handbookCore';
+import { introAllows } from '../../engine/intro/progress';
 import { coachMarks, coachMoment, coachStep, markAllSeen, markSeen } from './seen';
 import './help.css';
 
@@ -31,7 +32,8 @@ export function coachLine(c: CompanyState, step: CoachId): string {
  * passes); "Skip" ends the orientation. Marks are saved as `coach:<step>`, so nothing repeats after a reload.
  */
 export function Coach({ company, act, forced = false }: { company: CompanyState; act: Act; forced?: boolean }) {
-  const due = coachStep(company, forced);
+  // E6: during the Dungeon 1 walkthrough its coach marks are the only voice, so these chips are absent (hidden means absent).
+  const due = forced || introAllows(company, 'coach_chips') ? coachStep(company, forced) : null;
   const dueMoment = due ? coachMoment(company, due) : null;
   const [held, setHeld] = useState<{ step: CoachId; moment: string } | null>(null);
   // Showing a chip is reading it: mark it now, and hold it on screen until its moment passes.
