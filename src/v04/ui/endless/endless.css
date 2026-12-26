@@ -1,0 +1,44 @@
+/* E2 · the Endless Dungeon (doc 71). Tokens only (system.css): the token lint covers this folder. Cards are paper on
+   the dark room: ink on card, on-dark text around them. */
+.ed-screen { display: grid; align-content: start; gap: var(--s2); padding: 0 var(--s3) var(--s6); color: var(--ds-text); min-height: 100%; }
+.ed-head { display: flex; align-items: center; gap: var(--s2); min-height: var(--hud-h); }
+.ed-back { min-width: var(--tap-std); min-height: var(--tap-std); font-size: var(--t-h1); background: none; border: 0; color: inherit; cursor: pointer; }
+.ed-title { margin: 0; font-family: var(--f-brush); font-size: var(--t-h1); color: var(--ds-on-dark); }
+.ed-chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.ed-chip { padding: var(--s1) var(--s3); border-radius: var(--r-pill); background: var(--surface-card); color: var(--ds-text); font-weight: 700; font-size: var(--t-caption); }
+.ed-places { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s1); }
+.ed-places button { min-height: var(--tap-std); font-weight: 800; border-radius: var(--r-card); border: 2px solid currentColor; background: none; color: inherit; cursor: pointer; }
+.ed-places button[aria-pressed='true'] { background: var(--role-action); border-color: var(--role-action-edge); color: var(--ds-on-dark); }
+.ed-stage { position: relative; height: 380px; overflow: hidden; border-radius: var(--r-card); }
+.ed-rule { margin: 0; padding: var(--s2) var(--s3); border-left: 4px solid var(--role-action); background: var(--surface-card); color: var(--ds-text); }
+.ed-rule small { display: block; margin-top: var(--s1); }
+.ed-intro { display: grid; gap: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); }
+.ed-lock { font-weight: 700; }
+.ed-empty { margin-top: var(--s3); }
+.ed-empty p { margin: 0; }
+.ed-foot { display: block; }
+.ed-foot .v4-primary { display: grid; min-height: var(--tap-primary); }
+.ed-foot small, .ed-crew-name small, .ed-board small, .ed-choose small, .ed-card small, .ed-pick-btn small { display: block; font-size: var(--t-caption); color: var(--ds-text-2); }
+.ed-posts, .ed-crew-list, .ed-pick, .ed-boards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.ed-post { padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); }
+.ed-post-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.ed-post-head small { color: var(--ds-text-2); }
+.ed-post-add { margin-left: auto; min-height: var(--tap); }
+.ed-crew-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--tap-std); }
+.ed-crew-row .v4-secondary { min-height: var(--tap); }
+.ed-pick-btn, .ed-board { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: var(--tap-std); padding: var(--s1) var(--s2); text-align: left; border-radius: var(--r-chit); border: 1px solid var(--edge); background: var(--surface-card); color: var(--ds-text); cursor: pointer; }
+.ed-board[aria-pressed='true'] { outline: 3px solid var(--role-action); }
+.ed-pick-btn:disabled, .ed-board:disabled { opacity: .55; cursor: default; }
+.ed-layouts { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.ed-layout { min-height: var(--tap); padding: var(--s1) var(--s3); border-radius: var(--r-chit); border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; }
+.ed-layout[aria-pressed='true'] { background: var(--role-action); border-color: var(--role-action-edge); color: var(--ds-on-dark); }
+.ed-layout:disabled { opacity: .45; }
+.ed-choose { display: flex; gap: var(--s3); align-items: flex-start; position: sticky; bottom: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); }
+.ed-choose .v4-primary { margin-top: var(--s2); min-height: var(--tap-std); }
+.ed-sketch { flex: none; }
+.ed-sketch line { stroke: currentColor; stroke-width: .012; opacity: .6; }
+.ed-sketch circle { fill: currentColor; }
+.ed-sketch circle.start { fill: var(--role-action); }
+.ed-card { display: grid; gap: 2px; width: 100%; min-height: 64px; padding: var(--s3); text-align: left; border-radius: var(--r-card); border: 2px solid var(--edge); background: var(--surface-card); color: var(--ds-text); cursor: pointer; }
+.ed-card:disabled { opacity: .6; }
+.ed-chip--preview { background: var(--role-premium); color: var(--ds-on-dark); }

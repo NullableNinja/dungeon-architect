@@ -59,6 +59,8 @@ async function stinger(id: StingerId, gain: number): Promise<Out> {
   const outs: Out[] = [];
   for (const s of MUSIC_STATES) outs.push(await state(s, 14, s === 'raid' ? 0.3 : null, gain));
   outs.push(await state('raid', 12, 0.9, gain));
+  outs.push(await state('town', 12, 0.5, gain)); // v1.0 E7: the Town street walk
+  outs.push(await state('endless', 12, 0.8, gain)); // v1.0 E7: a deep Endless floor
   outs.push(await journey(26, gain));
   for (const id of STINGER_IDS) outs.push(await stinger(id, gain));
   return outs;

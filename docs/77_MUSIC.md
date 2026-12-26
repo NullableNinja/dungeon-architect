@@ -15,9 +15,11 @@ The mood is dark fantasy in an office: minor modes, a soft pad and celesta, and 
 | `raid` | A raid on screen | Tension. An eighth-note bass, hats, and a kick that joins as intensity rises (snare at 0.7, sixteenth hats at 0.85). | 100 bpm, E Phrygian |
 | `boss` | A boss battle | The most intense: kick and backbeat, the drone up front, the lead in short stabs. | 112 bpm, E Phrygian |
 | `event` | Site Visit (the mini-games) | Brighter and playful: the Dorian sixth, swing, a busier mallet. Still in a minor key. | 116 bpm, G Dorian |
-| `menu` | Settings, Handbook, Everything A–Z; a future Bestiary | Quiet: a held pad and drone, with a celesta note now and then. | 56 bpm, D Aeolian |
+| `menu` | Settings, Handbook, Everything A–Z, the Store | Quiet: a held pad and drone, with a celesta note now and then. | 56 bpm, D Aeolian |
+| `bestiary` | The Bestiary (v1.0, doc 76 MU-05) | The library after hours: a long-ringing celesta like a music box, a sparse plucked bass and a quiet clock tick on the beat. | 76 bpm, F# Aeolian |
+| `endless` | An Endless Dungeon run (v1.0, doc 76 MU-06) | The raid's pulse a key lower, with a darker bass. It gets hotter with the floor. | 104 bpm, C# Aeolian |
 
-**Raid intensity** starts at 0.3 and climbs toward 0.9 as the alarm turns approach each boss (`gatesFor`). A fork adds 0.2 and a room battle adds 0.1. In a boss battle the state switches to `boss`: 0.7 for the mini boss, 0.85 for the mid boss and 1 for the final boss. Intensity changes take effect on the next bar line.
+**Raid intensity** starts at 0.3 and climbs toward 0.9 as the alarm turns approach each boss (`gatesFor`). A fork adds 0.2 and a room battle adds 0.1. The mini and mid bosses push the raid to 0.85 and 0.95; v1.0 follows doc 76 MU-03, so only the final boss (the Dungeon Heart) switches to `boss`, at 1. Intensity changes take effect on the next bar line. Doc 76 MU-01: Crew now shares the Town theme with Town and HQ, which keeps its playhead.
 
 **Variety.** At every phrase (four bars), a seeded RNG (`createRng`) picks the progression, sometimes swaps in a borrowed chord, and picks the bass pattern and a new lead motif. It also decides which bars carry the lead and whether the phrase ends with the aside. Each visit to a state gets a fresh seed, so loops of the same state don't repeat exactly.
 
@@ -68,7 +70,62 @@ registerMusicSource('raid', () => new FileLoopSource(`${import.meta.env.BASE_URL
 - Stingers stay procedural until there are files. A file stinger needs a small `playStinger` replacement (same delays).
 - Add the files to the service worker's cache-on-use if they must work offline (doc 46).
 
-## 6. Open
+## 6. The v1.0 API for feature streams (E7, doc 78)
+
+The feature streams never edit `ui/music/**`. Each screen needs one line, imported from `../music` (or `../../music`):
+
+```ts
+useMusicRoute('bestiary');                         // while this screen is up, its music plays
+useMusicRoute('endless.run', endlessMusic(floor).intensity);
+useMusicRoute(endlessMusic(floor, special).route, endlessMusic(floor, special).intensity); // Nemesis/raider floors -> boss
+useCue(`page:${pageId}`, 'page_complete');         // the moment's sfx and stinger, once per key per session
+cue('jackpot');                                    // the same from a handler; returns a cancel for the pending sfx
+```
+
+**Routes** (`MUSIC_ROUTES` in `routes.ts`). A feature route inside a room outranks the room's own claim.
+
+| Route | State | Stream |
+|---|---|---|
+| `town.street` | `town` at 0.5: a soft brushed step joins | S7, the Town street walk |
+| `endless.builder` | `dungeons` at 0.2 | E2, the builder (Remodel) |
+| `endless.run` | `endless`; pass `endlessMusic(floor).intensity` (0.35 → 0.9) | E2 |
+| `endless.boss` | `boss` (Nemesis 1, raider 0.9) | E2 |
+| `events`, `events.minigame` | `event` (the mini-game at 0.6) | E3 |
+| `bestiary` | `bestiary` | E4 |
+| `store`, `menu` | `menu` | E5, S6 |
+
+**Cues** (`CUES` in `cues.ts`). A cue is the whole moment: its sfx plan, played through `sound.ts`, then its stinger. **Don't also play the sfx yourself.** Pass `{ musicOnly: true }` if your screen already makes its own sound, or `{ sfxOnly: true }` to leave the music out. `onCue(listener)` lets your tests hear a cue fire without audio.
+
+| Cue | Sfx | Stinger | Stream and moment |
+|---|---|---|---|
+| `ready` | card_flip | Bb–C, a quick rise | E1/E6: the Ready card (doc 74 b11) |
+| `soft_wall` | paper_rustle | a small "huh", C→B then E over F | E1/E6: the soft wall line (b10) and levelling into it |
+| `walkthrough_beat` | paper_rustle (soft) | two soft celesta notes | E6: each beat's payoff |
+| `walkthrough_done` | review_stamp | F–G–C, warm | E6: `intro.done` |
+| `street_step` | walk_step | none | S7: arriving at a place on the walk |
+| `endless_warning` | alarm_bell | a low E–F and a typewriter bell (ST-06) | E2: the Nemesis or raider floor arriving |
+| `endless_floor_held` | stamp | two notes and a chord | E2: a floor held |
+| `endless_bank` | coin_shower | coins down the stairs | E2: Clock out with the bank |
+| `boss_down` | merger_slam | the theme's last phrase on the celesta alone (ST-07) | S2/E2: a boss falls |
+| `event_tile` | star_pop | none (it happens on many rolls) | E3: an event tile |
+| `jackpot` | jackpot | a fairground run up two octaves | E3: the Jackpot corner |
+| `bullseye` | bullseye | the Jackpot run, then a step higher | E3: Bullseye ×5 |
+| `season_finale` | milestone, coin_shower | Ab–Bb–C into a held Cmaj9 | E3: the season finale |
+| `event_milestone` | milestone | a small step up, E–G over C | E3: an event track step claimed |
+| `page_complete` | page_turn, seal_crack | a rising arpeggio in A and a low thump (ST-04) | E4: a Bestiary page complete |
+| `secret` | foil_flash | a music-box phrase in F# minor (ST-05) | E4: a secret revealed |
+| `records_complete` | page_turn, seal_crack, review_stamp | D–E–A, the arpeggio twice | E4: the Complete Records |
+| `victory`, `defeat`, `clear`, `promotion` | as in §1 | as in §1 | Already wired. Use them for new surfaces of the same moments. |
+
+**Doc 76 rules applied in v1.0:**
+- A newer stinger cuts an older one that is still ringing.
+- Stingers duck the bed by about 12 dB for their length plus 0.3 s.
+- A hidden tab fades out over 400 ms.
+- Music doesn't speed up at 2× or 4×.
+
+Not yet done: the Calm audio setting (§4.10), the Ambience bus, the 2–4 kHz duck while a cue plays, the 13 boss signatures and "good place to stop" at half volume. They need S6's Settings work or real files. Ask E7 for any new route or cue; adding one takes one line here.
+
+## 7. Open
 
 - Tommy should listen to the samples by ear. They are placeholders, and the mood ("not tacky") needs his call.
 - The default is on, at a low volume. See the hand-back for the off-by-default argument.

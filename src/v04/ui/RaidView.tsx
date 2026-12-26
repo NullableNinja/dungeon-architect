@@ -41,6 +41,7 @@ import { purposeOfVisit } from './ux2/copy'; // v1.0 UX pass 2 (#13)
 import { BigCallCard, bigCallDue, closeBigCall, forkKey, openBigCall, useBigCalls } from './ux2/BigCall'; // v1.0 UX pass 2: the Big Call
 import { CARDS_FIRST_USE, hasSeen, markSeen } from './help/seen';
 import { BoardStage } from './board/BoardStage'; // v0.12: Diorama or Classic (Settings › Board)
+import { EventRaidStrip, armForAuto, useStickerDecor } from './liveEvents/RaidLayer'; // v1.0 E3 live events (off behind features.ts)
 import { keepBoardClear } from './board/sheetClear'; // QA 61 #1
 import { prefersReducedMotion } from './juice/motion';
 import { ManageDrawer, type ManageTarget } from './ManageDrawer';
@@ -176,6 +177,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const settled = phase.kind === 'settled';
   const speedRef = useRef(speed); speedRef.current = speed;
   const level = autoLevel(autopilot);
+  const stickerDecor = useStickerDecor(company); // v1.0 E3 live events (undefined while off)
 
   useEffect(() => { preloadLooks(r.heroes.map(h => h.look)); }, [r.heroes]);
   useEffect(() => { feedJournal(company, level); }, [company, level]); // v1 juice: the raid journal (memory only)
@@ -258,7 +260,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       window.setTimeout(() => setPhase(p => (p.kind === 'dice' ? { kind: 'nudge', die, turn } : p)), hopAfter(hand));
       return;
     }
-    act(c => (c.raid?.stage === 'roll' ? rollDie(c, autoNudge(autopilot, c) ?? 0) : c));
+    act(c => (c.raid?.stage === 'roll' ? rollDie(autoLevel(autopilot) >= 1 ? armForAuto(c) : c, autoNudge(autopilot, c) ?? 0) : c)); // v1.0 E3: Auto's Multiplier reads the faces, never the die
   }, [act, company, autopilot]);
   // The pause holds until the bent move's log entry starts the hop, so the landing's event card never shows before the
   // token moves (EventLayer is only `ready` once the phase settles).
@@ -377,7 +379,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
-        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} />}
+        onTile={settled && (r.stage === 'roll' || r.stage === 'fork') ? setManage : undefined} onBossRoom={settled && (r.stage === 'roll' || r.stage === 'fork') ? g => setManage({ gate: g }) : undefined} tileDecor={stickerDecor} />}
       </div>
       <RaidOverlaySlot company={company} />{/* S2: E3's event tiles draw here, over the diorama */}
       {phase.kind === 'dice' && <RaidDie key={`${r.turn}:${phase.value}`} value={phase.value} speed={speed} hand={phase.hand} />}{/* Package D §8 (was v1 juice R-009's DiceTumble) */}
@@ -404,6 +406,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     {/* Package D §7 (D2-09): the board's event cards take the ticker; the narration shows between them */}<RaidTicker raid={r} speed={speed} autopilot={level >= 1} ready={phase.kind === 'pause' || settled} blocked={settled && (r.stage === 'battle' || (level < 3 && (r.stage === 'pick' || r.stage === 'memo')))}>
     <NarrationStrip r={r} entry={(phase.kind === 'dice' && diceTurn.current === r.log.at(-1)?.turn) || phase.kind === 'hop' ? r.log.at(-2) : r.log.at(-1)} fresh={popup?.key ?? null} kind={popup?.kind ?? r.log.at(-1)?.kind ?? 'start'} /></RaidTicker>
     <Coach company={company} act={act} />
+    <EventRaidStrip company={company} act={act} />{/* v1.0 E3 live events: renders nothing unless an event runs on this (frontier) board */}
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     {/* S2 dock: Autopilot · Roll · Speed (Leave moved to the raid menu) */}
     <div className="v5-raid-controls s2-dock">
