@@ -1,3 +1,4 @@
+import { PREVIEW } from './previewIsolation'; // doc 78 §6: Tommy's preview build keeps its own save (must load first)
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { V04App } from './v04/ui/V04App';
@@ -37,4 +38,4 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
 createRoot(root).render(<StrictMode><ErrorBoundary><V04App /><RewardHost /><JuiceRoot /></ErrorBoundary></StrictMode>);
 // v1.0 W8 (docs/46_PLATFORM.md): the service worker exists only in built output (dist/sw.js), so dev never registers it.
-if (import.meta.env.PROD) { listenForInstall(); void registerServiceWorker(); }
+if (import.meta.env.PROD && !PREVIEW) { listenForInstall(); void registerServiceWorker(); } // no service worker in the preview
