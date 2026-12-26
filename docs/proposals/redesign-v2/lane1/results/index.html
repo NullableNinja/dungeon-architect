@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · The raid statement (results, stars, Petty Cash, Get stronger, stop cue) · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .rs-reveal { position: absolute; inset: 0; z-index: 46; display: grid; place-items: center; align-content: center; gap: var(--s3); background: radial-gradient(ellipse 80% 45% at 50% 42%, rgb(255 179 71 / .35), transparent 70%), var(--frame-dk); color: var(--text-on-dark); text-align: center; transition: opacity var(--m-base) var(--e-out); }
+  .rs-reveal img { width: 220px; transform: rotate(-6deg) scale(1.6); opacity: 0; transition: transform var(--m-s) var(--e-pop), opacity var(--m-fast); }
+  .rs-reveal.is-in img { transform: rotate(-6deg) scale(1); opacity: 1; }
+  .rs-reveal .k-big { color: var(--v9-ember-lt); }
+  .rs-reveal.is-out { opacity: 0; pointer-events: none; }
+  :root[data-motion='reduced'] .rs-reveal img { transition: opacity var(--m-fast) linear; transform: rotate(-6deg); }
+  .rs-page { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface-room); }
+  .rs-scroll { flex: 1; min-height: 0; overflow: auto; padding: var(--s4) var(--gutter) var(--s2); }
+  .rs-k { font: 900 var(--t-caption)/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+  .rs-out { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s2); margin-top: 2px; }
+  .rs-out h1 { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); }
+  .rs-out h1.won { color: var(--role-crew-ink); } .rs-out h1.lost { color: var(--role-danger-ink); }
+  .rs-out img { width: 112px; transform: rotate(-6deg); }
+  .rs-take { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s2) 0 0; }
+  .rs-take .k-amt small { margin-left: 2px; }
+  .rs-why { margin-top: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 4px 0 0 var(--why, var(--role-crew)), inset 0 0 0 1px var(--edge); font: 700 var(--t-body)/1.35 var(--f-body); }
+  .rs-why small { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); margin-top: 2px; }
+  .rs-fix { display: grid; grid-template-columns: 40px 1fr auto; gap: var(--s3); align-items: center; margin-top: var(--s2); padding: var(--s2) var(--s2) var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .rs-fix img { width: 40px; height: 40px; }
+  .rs-fix b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .rs-fix small { display: block; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .rs-stars { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s3); }
+  .rs-star { display: grid; justify-items: center; gap: 2px; min-height: 72px; padding: var(--s2) 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); text-align: center; }
+  .rs-star .st { font: 400 var(--t-h1)/1 var(--f-brush); color: var(--role-reward); }
+  .rs-star.is-off .st { color: var(--text-3); }
+  .rs-star b { font: 800 var(--t-caption)/1.15 var(--f-body); }
+  .rs-star small { font: 700 var(--t-caption)/1.15 var(--f-body); color: var(--text-2); }
+  .rs-prog { margin-top: var(--s3); display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-folder); }
+  .rs-prog p { margin: 0; display: flex; justify-content: space-between; gap: var(--s2); font: 800 var(--t-caption)/1.2 var(--f-body); }
+  .rs-seg { display: grid; grid-auto-flow: column; gap: 3px; }
+  .rs-seg i { height: 10px; border-radius: 3px; background: rgb(255 250 240 / .7); }
+  .rs-seg i.on { background: var(--role-crew); }
+  .rs-bar { height: 10px; border-radius: 99px; background: rgb(255 250 240 / .7); overflow: hidden; }
+  .rs-bar i { display: block; height: 100%; background: var(--role-reward); }
+  .rs-dock .k-dock-row { grid-template-columns: 1fr 1.7fr; }
+  .rs-list { display: grid; gap: var(--s2); margin-top: var(--s2); }
+  .rs-row { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s2); padding: var(--s2) 0; border-bottom: 1px dotted var(--edge-dk); font: 700 var(--t-body)/1.3 var(--f-body); }
+  .rs-row small { grid-column: 1 / -1; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .rs-row b { font: 400 var(--t-h2)/1 var(--f-hand); text-align: right; }
+</style>
+</head>
+<body>
+<script src="../_shared/saves.js"></script>
+<script src="../_shared/l1.js"></script>
+<script>
+(function () {
+  const S = window.L1SAVES;
+  // fresh: the brand-new company's first raid as the live game showed it (lane 1 audit §1, new-statement-win): repelled,
+  // +270 gold, +2 souls, 1 gear equipped, stars Repelled + Nothing stolen (Under par missed: turn 12, par 11), 1 of 5.
+  // The golden saves predate the star book: their par star shows as "not recorded" rather than a guess.
+  const pot20 = 628809; // the 20 h save's raid 9 takings
+  const STATES = {
+    fresh: { won: true, d: 'D1 Basement', raid: 1, party: 'The One-Man Committee', line: '“I do not need a committee. I have an axe.”', gold: 270, souls: 2, gear: 1, stars: [1, 1, 0], par: 'Turn 12 · par 11', won_: 1, need: 5, opens: 'D2', starN: 2, starMax: 15, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 2 of 5', 'Long odds'], why: 'Garran fell to the Final boss. Your Mini-boss slowed him to 63% first.', notice: 'An Acting supervisor now earns gold for D1 while you’re away.' },
+    repelled: { won: true, d: 'D2 Crypt Annex', raid: 2, party: S['state-outcome'].outcome.partyName, line: '“' + S['state-outcome'].outcome.line + '”', gold: 593, souls: 3, gear: 2, stars: [1, 1, null], won_: 2, need: 6, opens: 'D3', starN: 2, starMax: 18, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 3 of 6', 'Long odds'], why: 'Both heroes went down before the Final boss.' },
+    escaped: { won: false, d: 'D3 Vault Division', raid: 2, party: S['3h'].outcome.partyName, line: '“' + S['3h'].outcome.line + '”', gold: 0, souls: 0, gear: 4, stolen: 67, stolenItem: 'an uncommon item', stars: [0, 0, null], won_: 1, need: 8, opens: 'D4', starN: 0, starMax: 24, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 2 again', 'Long odds'], why: 'The Heart crew was outmatched: 1,646 power against a 4-hero party.', whySub: 'Your crew won 0 of 4 test fights at the Final boss before the raid.' },
+    '20h': { won: true, d: 'D13 Basement III', raid: 9, party: S['20h'].outcome.partyName, line: '“' + S['20h'].outcome.line + '”', gold: pot20, souls: 29, gear: 2, stars: [1, 1, null], won_: 9, need: 10, opens: 'D14', starN: 0, starMax: 30, starNote: 'Next promotion at 9★', next: ['Raid 10 of 10', 'Clears D13 · Long odds'], why: 'Both heroes went down before the Final boss.' },
+    'intro.b2': { won: true, d: 'D1 Basement', raid: 1, party: 'The One-Man Committee', line: '“I do not need a committee. I have an axe.”', gold: 270, souls: 2, gear: 1, stars: [1, 1, 0], par: 'Turn 12 · par 11', won_: 1, need: 5, opens: 'D2', starN: 2, starMax: 15, starNote: 'Promotions by stars start at Dungeon 4', next: ['Defend again', 'Raid 2 of 5'], why: 'Garran went down before the Final boss.', intro: true },
+    'intro.b3': { won: false, safe: true, d: 'D1 Basement', raid: 2, party: 'The Unpaid Investigators', line: '', gold: 0, souls: 0, gear: 0, stolen: 0, stars: [0, 1, 0], won_: 1, need: 5, opens: 'D2', starN: 3, starMax: 15, starNote: 'Promotions by stars start at Dungeon 4', next: ['Hire a monster', 'Tavern · free'], par: 'Repelled raids only', why: 'Outnumbered: 2 heroes, 1 monster in their way.', whySub: 'Nothing was stolen: Dungeon 1 losses cost nothing (proposal).', intro: true },
+    'intro.b9': { won: true, d: 'D1 Basement', raid: 5, party: 'The Platinum Inspectors · Dame Terribly Professional', line: '', gold: 270, souls: 3, gear: 1, stars: [1, 1, 1], par: 'Turn 10 · par 11', won_: 5, need: 5, opens: 'D2', starN: 9, starMax: 15, starNote: 'Promotions by stars start at Dungeon 4', next: ['Collect', 'Your Acting supervisor’s first takings'], why: 'Five of five parties repelled: the Basement is cleared.', clear: true, intro: true, notice: 'Mosswick Dampwell, your Acting supervisor, now runs the Basement and earns while you’re away.' },
+    clear: { won: true, d: 'D13 Basement III', raid: 10, party: 'Dame Terribly Professional’s Elite', line: '“I have inspected your dungeon and found several opportunities for improvement.”', gold: pot20, souls: 29, gear: 2, stars: [1, 1, null], won_: 10, need: 10, opens: 'D14', starN: 0, starMax: 30, starNote: 'Next promotion at 9★', next: ['Open D14', 'A new dungeon · its first raid'], why: 'Ten of ten parties repelled: Basement III is cleared.', clear: true },
+  };
+  // Get stronger: the engine's scored fixes first, then the UI's extras, in one order (Threat08 strongerRows) — 3 h save
+  const FIXES = [
+    ['stat-grit.webp', 'Upgrade Grit · Lv 18 → 19', 'Company-wide: every monster gets the bonus', '+1.9% crew power', 291],
+    ['stat-promotion.webp', 'Upgrade 10 levels: all five to Lv 20', 'Opens the promotion to rank 3', 'Promotion', 3100],
+    ['stamp-merged.webp', 'Merge: Vernon absorbs two common coworkers', 'Vernon becomes uncommon', '+0.7% crew power', 213],
+    ['stat-attack.webp', 'Upgrade Emergency Fire Jet · Lv 2 → 3', 'The cheapest upgrade in this dungeon', 'Cheapest', 59],
+    ['emblem-relocate.webp', 'Replay Dungeon 2', 'An easier party: wins pay gold and XP', 'Free', 0],
+  ];
+  window.ROOM = {
+    lane: 1, id: 'results', title: 'The raid statement: what happened, why, what next', type: 'ceremony',
+    summary: 'A short reveal (the stamp and the takings counting up, Skip from the first frame), then one page in LANGUAGE C10 order: <b>what happened</b> (Repelled / Escaped and the takings), <b>why</b> in one line with a number, <b>what next</b> as the one tomato button. On an escape, the biggest fix sits under the why and <b>is row 1 of Get stronger</b>, so the two can never disagree. Stars, progress and the next party are one block each. Petty Cash now lives in live events and bones fold into gold (LANGUAGE §2b). The bar is hidden: the statement owns the screen, so “Next raid” and “Defend” no longer compete.',
+    why: 'The statement files the raid: what you earned or lost, why, and the fastest way to do better. Nothing waiting here expires.',
+    states: [['intro.b2', 'Intro B2 · first win'], ['intro.b3', 'Intro B3 · safe escape'], ['intro.b9', 'Intro B9 · D1 clear'], ['fresh', 'Fresh · first raid repelled'], ['repelled', 'Repelled (D2)'], ['escaped', 'Escaped (3 h)'], ['20h', '20 h · repelled'], ['clear', 'Dungeon clear + stop cue']],
+    data: STATES,
+    render(state, d, K) {
+      const starNames = [['Repelled', 'Every hero down'], ['Nothing stolen', 'Vault untouched'], ['Under par', d.par || 'Not recorded in this save']];
+      const takings = d.safe ? `<span class="k-amt">${K.icon('ui/ui-gold.webp', 'gold')}<span class="k-n">0</span><small>gold stolen</small></span>` : d.won ? `${K.amt('gold', d.gold, { delta: true, label: 'gold' })}${K.amt('souls', d.souls, { delta: true, label: 'souls' })}<span class="k-amt">${K.icon('ui/stat-chest.webp', '')}<span class="k-n">${d.gear}</span><small>gear · Equip best</small></span>`
+        : `<span class="k-amt k-loss">${K.icon('ui/ui-gold.webp', 'gold')}<span class="k-n">${K.delta(-d.stolen)}</span><small>gold stolen</small></span><span class="k-amt k-loss">${K.icon('ui/stat-chest.webp', '')}<span class="k-n">−1</span><small>${d.stolenItem}</small></span>`;
+      const seg = Array.from({ length: d.need }, (_, i) => `<i class="${i < d.won_ ? 'on' : ''}"></i>`).join('');
+      const fix = !d.won && !d.safe ? `<div class="rs-fix">${K.icon('ui/' + FIXES[0][0], '')}<span><span class="rs-k" style="color:var(--role-danger-ink)">Biggest fix</span><b>${FIXES[0][1]}</b><small>${FIXES[0][3]}</small></span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="fix">${K.amt('gold', FIXES[0][4])}</button></div>` +
+        `<p style="margin:6px 0 0"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="rs-stronger">See all ${FIXES.length} fixes · Get stronger</button></p>` : '';
+      const notice = d.clear ? `<div class="k-notice" style="margin-top:12px" data-stop-cue><p><b>A good place to stop.</b> Basement III is cleared and filed. Its Supervisor earns while you’re away.</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="hide">Keep playing</button></div>`
+        : d.notice ? `<div class="k-notice" style="margin-top:12px"><p>${d.notice}</p></div>` : '';
+      return `<div class="rs-page"><div class="rs-scroll">` +
+        `<p class="rs-k">Raid ${d.raid} · ${d.d} · ${L1.esc(d.party)}</p>` +
+        `<div class="rs-out"><h1 class="${d.won ? 'won' : 'lost'}">${d.clear ? 'Repelled · cleared' : d.won ? 'Repelled' : 'Escaped'}</h1>${K.icon('ui/' + (d.clear ? 'stamp-cleared.webp' : d.won ? 'stamp-approved.webp' : d.intro ? 'stamp-filed.webp' : 'stamp-written_off.webp'), d.won ? 'Approved stamp' : 'Filed stamp')}</div>` +
+        `<div class="rs-take">${takings}</div>` +
+        `<div class="rs-why" style="--why:${d.won ? 'var(--role-crew)' : 'var(--role-action)'}">${d.why}${d.whySub ? `<small>${d.whySub}</small>` : ''}</div>` + fix + notice +
+        (d.intro ? '' : `<div class="rs-stars">${starNames.map(([n, m], i) => `<button type="button" class="rs-star ds-press${d.stars[i] ? '' : ' is-off'}" data-open="rs-starhelp" aria-label="${n}: ${d.stars[i] ? 'earned' : d.stars[i] === null ? 'not recorded' : 'not earned'}"><span class="st">${d.stars[i] ? '★' : '☆'}</span><b>${n}</b><small>${d.stars[i] === null ? 'Not recorded' : m}</small></button>`).join('')}</div>`) +
+        `<div class="rs-prog"><p><span>${d.won_} of ${d.need} parties repelled</span><span>${d.clear ? `${d.opens} is open` : `Clear opens ${d.opens}`}</span></p><div class="rs-seg">${seg}</div>` +
+        (d.intro ? '' : `<p><span>★ ${d.starN} of ${d.starMax} stars</span><span>${d.starNote}</span></p><div class="rs-bar"><i style="width:${Math.round(100 * d.starN / d.starMax)}%"></i></div>`) + `</div>` +
+        (d.line ? `<p class="k-why" style="margin-top:12px;font-style:italic">${L1.esc(d.line)}</p>` : '') +
+        `<p style="margin-top:4px"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="rs-details">Details · every number from this raid</button></p></div>` +
+        `<div class="k-dock rs-dock"><div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${L1.link('dungeons', state === 'fresh' ? 'fresh-posted' : state === 'escaped' ? '3h' : '20h')}">Back to Dungeons</button>` +
+        `<button type="button" class="ds-btn ds-btn--primary k-stack ds-press" data-goto-room="${state === 'intro.b3' ? '../../lane2/tavern/index.html#fresh' : state === 'intro.b9' ? '../town/index.html#3h' : state === 'intro.b2' ? L1.link('raid', 'intro.b1') : L1.link('raid', 'roll')}"><span>${d.intro ? d.next[0] : d.clear ? 'Defend D14' : 'Next raid'}</span><span class="k-btn-sub">${d.intro ? d.next[1] : d.next[0] + ' · ' + d.next[1]}</span></button></div></div></div>` +
+        `<div class="rs-reveal" aria-hidden="true">${K.icon('ui/' + (d.won ? 'stamp-approved.webp' : 'stamp-written_off.webp'), '')}<p class="k-big" data-count>${d.won ? '+0' : '−0'}</p><p class="k-why" style="color:var(--text-on-dark)">${d.won ? 'gold filed' : 'gold stolen'}</p><button type="button" class="ds-btn ds-btn--secondary ds-press k-skip" data-act="skip" style="pointer-events:auto">Skip</button></div>` +
+        K.sheet('rs-stronger', 'Get stronger', `<p class="k-why">The fastest ways to beat this party, biggest first. The statement shows row 1.</p><div class="rs-list">${FIXES.map(([ic, t, m, g, c], i) => `<div class="rs-fix">${K.icon('ui/' + ic, '')}<span><b>${i + 1}. ${t}</b><small>${g} · ${m}</small></span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="fix" data-i="${i}">${c ? K.amt('gold', c) : 'Go'}</button></div>`).join('')}</div>`, { tall: true }) +
+        K.sheet('rs-starhelp', 'Stars', `<p class="k-why">Up to 3 stars a party: Repelled (every hero down), Nothing stolen (the vault untouched), Under par (repelled within the raid’s par of rolls). Stars lead to promotions for that dungeon and star chests.</p>`, { half: true }) +
+        K.sheet('rs-details', 'Details', `<div class="rs-list">` + (d.safe ? [['Stolen', 'nothing', 'Dungeon 1 losses cost nothing (proposal)'], ['Crew XP', 'earned', 'Every monster that fought']] : d.won ? [['Takings', `+${K.fmt(d.gold)} gold`, 'From the heroes’ loot sacks, the ticket booth and board actions'], ['Souls', `+${d.souls}`, 'Spent at the Boardroom'], ['Gear', `${d.gear} new`, 'Equipped where it beats what a monster wears (Equip best)']]
+          : [['Stolen', `−${d.stolen} gold`, 'Taken from the vault'], ['Treasure stolen', '1 uncommon item', 'Taken from the vault'], ['Crew XP', '+25 each', 'Every monster that fought'], ['Gear', '4 new · 62 changes', 'Equipped where it beats what a monster wears (Equip best)']]).map(([a, b, c]) => `<div class="rs-row"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('') + '</div>', { half: true });
+    },
+    after(state, screen, K) {
+      const d = STATES[state]; const rv = screen.querySelector('.rs-reveal'); const n = screen.querySelector('[data-count]');
+      const reduced = document.documentElement.dataset.motion === 'reduced'; const target = d.won ? d.gold : d.stolen; const sign = d.won ? '+' : '−';
+      requestAnimationFrame(() => rv.classList.add('is-in'));
+      const t0 = performance.now(); const dur = reduced ? 0 : 1100;
+      const tick = t => { const p = dur ? Math.min(1, (t - t0) / dur) : 1; n.textContent = sign + K.fmt(Math.round(target * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+      window.__rsDone = () => { rv.classList.add('is-out'); setTimeout(() => { rv.remove(); }, 250); };
+      setTimeout(() => window.__rsDone && rv.isConnected && window.__rsDone(), reduced ? 700 : 1800);
+    },
+    act: {
+      skip() { window.__rsDone && window.__rsDone(); },
+      fix(el, K) { const i = +(el.dataset.i || 0); const f = FIXES[i]; K.toast(`${f[1]} · ${f[3]}${f[4] ? ' · −' + K.fmt(f[4]) + ' gold' : ''}`); },
+      hide(el) { el.closest('.k-notice').remove(); },
+    },
+    before: { 'intro.b2': '../_audit/before/new-statement-win.webp', 'intro.b9': '../_audit/before/new-statement-win.webp', fresh: '../_audit/before/new-statement-win.webp', repelled: '../_audit/before/state-outcome.webp', escaped: '../_audit/before/3h-statement.webp', '20h': '../_audit/before/20h-statement.webp' },
+    notes: {
+      confusing: [
+        'Two tomato buttons stacked: “Next raid” and the bar’s “Defend” do the same job (AUDIT F-07; lane 1 C12).',
+        'On an escape, the statement’s one-tap fix (“Do it · 291 gold · Train Grit Lv 18 → 19”) and the Get stronger sheet (“Train 10 levels · 3.1K” first) disagree about the biggest fix (C10).',
+        '“Why: the Heart crew was outmatched” with no number: outmatched by how much? (C11).',
+        '“Under par · Turn 12 · par 11”, “2/15”, “0/30”, “next review at 9★”: four ladders without names (C8); “Reviews” are promotions by another name (LANGUAGE §2).',
+        '“They took 67 gold and a uncommon item” (grammar); “Written off” is banned on titles (LANGUAGE §2).',
+        'The first-raid tip covers Details and Case files.',
+      ],
+      changed: [
+        '<b>C10 order on one page</b>: Repelled / Escaped + takings (numbers first, with units), then one line of why with a number, then the one primary: <b>Next raid · Raid 3 of 6 · Long odds</b>. The bar is hidden (ceremony), so Defend no longer doubles it (C1).',
+        '<b>The biggest fix is row 1 of Get stronger</b>; “See all 5 fixes” opens the same list in the same order (engine fixes first, then the extras), so they agree (C10).',
+        '<b>Stars are named and explained</b>: Repelled · Nothing stolen · Under par, each with what earns it; tap for the rule. Progress is one block: “9 of 10 parties repelled · Clear opens D14” and “★ 0 of 30 · Next promotion at 9★”.',
+        '<b>Petty Cash leaves the statement</b>: the merge map moves it into live events (<code>events/</code>), so the statement keeps to one job. <b>Bones fold into gold</b> (LANGUAGE §2b): the takings row is gold, souls and gear.',
+        '<b>Stop cue</b> as the one notice on a clear: “A good place to stop. Basement III is cleared and filed. Its Supervisor earns while you’re away.” with Keep playing (Priya rule 5).',
+        '<b>Reveal ≤ 1.8 s</b>, Skip from the first frame; reduced motion jumps to the number (MO4, MO5).',
+      ],
+      taps: [['Read why you lost (full picture)', '2 (Details, Get stronger)', '0 (why + fix on the page)'], ['Buy the biggest fix', '1', '1'], ['Start the next raid', '3 + scroll', '2 (Next raid → Roll)'], ['Pick a Petty Cash envelope', '1', 'moved to live events']],
+      perf: { before: { dom: 179, longTaskMs: 0, imageKB: 0 }, after: { dom: 150, longTaskMs: 0, imageKB: 0 }, note: 'The live statement is already cheap (160–179 nodes). After: about 130–170 with the sheets closed; the reveal is removed from the DOM when it ends.' },
+      tommy: [{ rule: 'A raid the party escapes steals gold and one treasure, in every dungeon.', proposal: 'The D1 intro designer’s proposal, shown in Intro B3: nothing is stolen in Dungeon 1 losses.', why: 'The first loss teaches “hire more” without a penalty in the first ten minutes.' }],
+      links: [['Lane 1 audit', '../_audit/AUDIT.md'], ['Battle', '../battle/index.html'], ['Raid', '../raid/index.html'], ['Dungeons', '../dungeons/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

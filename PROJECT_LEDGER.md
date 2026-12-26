@@ -5475,3 +5475,45 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-016 -->
 ### 20261226-claude-redesign-orch-016 — Redesign v2: lock-chip wording, Red Tape per the live rule, Multiplier and Today's Job
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-016.md).
+
+<!-- change: 20261226-claude-redesign-l1-001 -->
+### 20261226-claude-redesign-l1-001 — Redesign v2 Lane 1 (the core loop): the before audit
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer, Redesign v2). Branch `claude/redesign-v2-lane1`. Docs only; version unchanged; no src/.
+- [Audit](docs/proposals/redesign-v2/lane1/_audit/AUDIT.md) of Town, Dungeons, the raid, the battle and the results statement on v0.30.0 at 390×844: a fresh company's first raid, the 3h/8h/20h golden saves and the raid fixtures. 64 before shots (WebP), tap counts, DOM nodes and longest task at 4× CPU.
+- Top findings: Open the doors below the fold; three clocks on the raid HUD; a lost mid-raid boss fight is never stated; the loss fix and Get stronger disagree; competing primary buttons; the Dungeons board is the heaviest screen (816 nodes, 365 ms longest task at 4×).
+- Next: one prototype per room once the orchestrator's kit lands. [Work log](worklogs/claude/20261226-claude-redesign-l1-001.md).
+
+<!-- change: 20261226-claude-redesign-l1-002 -->
+### 20261226-claude-redesign-l1-002 — Redesign v2 Lane 1: the kit merged; Dungeons prototype (board first, posting on the board)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (the kit, LANGUAGE.md). Added `lane1/_shared/` (real golden-save numbers via the v0.30.0 engine; a one-canvas board) and [Dungeons](docs/proposals/redesign-v2/lane1/dungeons/index.html): one Next card, boss plates with faces and power, drag-to-post with Undo, one lens chip, Defend names the empty post.
+- Live checks pass at all four states except the hub word count (80–110 vs 60, a check). DOM ~110–200 vs 816 live. [Work log](worklogs/claude/20261226-claude-redesign-l1-002.md).
+
+<!-- change: 20261226-claude-redesign-l1-003 -->
+### 20261226-claude-redesign-l1-003 — Redesign v2 Lane 1: Town, Raid, Battle and Results prototypes; the core loop connects
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Added [Town](docs/proposals/redesign-v2/lane1/town/index.html), [Raid](docs/proposals/redesign-v2/lane1/raid/index.html), [Battle](docs/proposals/redesign-v2/lane1/battle/index.html), [Results](docs/proposals/redesign-v2/lane1/results/index.html) and the [lane 1 summary](docs/proposals/redesign-v2/lane1/README.md). Town → Dungeons → Raid → Battle → Results → back links keep the company state.
+- Real numbers: golden saves and real engine fight logs (`_shared/battles.js`). Start a raid 3 taps + scroll → 2; why you lost 2 taps (disagreeing) → 0; DOM 492–836 → ~90–200 per screen.
+- Proposals for Tommy (naming only): Auto-path → Auto-pick and the visible Auto-continue stop rule; the N8 odds mapping. Review tool: 28 states, 0 fails, 0 banned words, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-003.md).
+
+<!-- change: 20261226-claude-redesign-l1-004 -->
+### 20261226-claude-redesign-l1-004 — Redesign v2 Lane 1: LANGUAGE v1.2 and the ROOMS.md hand-offs applied
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (6ff66eb). Results: no bones, Petty Cash moved to live events, Acting supervisor. Town: Memo from the Board, quiet labels, ≤ 3 badges. Dungeons: cross-dungeon posting hands off to lane 2's Staff sheet. Raid: K.coach tip, a reserved Roll ×1 chip for events. Board/ceremony rooms on k-nobar.
+- Review tool: 27 states, 0 fails, 0 banned words, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-004.md).
+
+<!-- change: 20261226-claude-redesign-l1-005 -->
+### 20261226-claude-redesign-l1-005 — Redesign v2 Lane 1: three home directions, Dungeons review fixes, D1 intro beat states
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Home directions for Tommy: [A office tower](docs/proposals/redesign-v2/lane1/town-a/index.html), [B the ledger](docs/proposals/redesign-v2/lane1/town-b/index.html), [C a quieter street](docs/proposals/redesign-v2/lane1/town/index.html). Dungeons: Endless entrance, Ready for D14 (L3), Tavern and Staff-sheet links. Intro states raid b1/b1-speed/b6/b7, battle b1, results b2/b3/b9, Dungeons b11 (draft copy). [Tommy] carried: nothing stolen in D1 losses.
+- F-18 not reproduced on v0.30.0. Review tool: 50 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-005.md).
+
+<!-- change: 20261226-claude-redesign-l1-006 -->
+### 20261226-claude-redesign-l1-006 — Redesign v2 Lane 1: home folders A/B/C as mapped; D1 intro details from doc 74
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Home: [A street](docs/proposals/redesign-v2/lane1/town-a/index.html), [B office tower](docs/proposals/redesign-v2/lane1/town-b/index.html), [C ledger](docs/proposals/redesign-v2/lane1/town-c/index.html); `lane1/town` redirects to the current pick. D1 intro states follow doc 74 (one boss room at roll 12, 2× speed, tour counter, story parties, Mosswick Dampwell, FILED stamp, no stars in D1, Ready ×1.3).
+- A10 not reproduced. Review tool: 56 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-017 -->
+### 20261226-claude-redesign-orch-017 — Redesign v2 phase 3: merge Lane 1 (core loop)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 67c39b9 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-017.md).

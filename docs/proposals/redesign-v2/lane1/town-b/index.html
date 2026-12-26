@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Home, direction B: the office tower · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .ta-tower { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--gutter) var(--s3); }
+  .ta-frame { border-radius: var(--r-card); background: var(--frame); padding: 6px; box-shadow: var(--lift-2); }
+  .ta-floor { display: grid; grid-template-columns: 34px 44px 1fr auto; gap: var(--s2); align-items: center; width: 100%; min-height: 52px; padding: 4px var(--s2) 4px 4px; border: 0;
+    border-radius: var(--r-chit); background: var(--surface-card); color: var(--text); text-align: left; margin-top: 4px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .ta-floor:first-child { margin-top: 0; }
+  .ta-n { display: grid; place-items: center; height: 36px; border-radius: var(--r-chit); background: var(--surface-tab); font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .ta-floor img { width: 44px; height: 44px; object-fit: contain; }
+  .ta-floor b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .ta-floor small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .ta-floor .ds-badge { position: static; }
+  .ta-floor.is-ground { background: var(--surface-sheet); box-shadow: inset 0 0 0 1px var(--edge-dk); }
+  .ta-floor.is-base { background: var(--frame-hi); color: var(--text-on-dark); box-shadow: none; }
+  .ta-floor.is-base small { color: rgb(255 247 234 / .78); }
+  .ta-floor.is-base .ta-n { background: var(--frame-dk); color: var(--text-on-dark); }
+  .ta-floor.is-locked { background: transparent; box-shadow: inset 0 0 0 1px rgb(255 250 240 / .25); color: var(--text-on-dark); }
+  .ta-floor.is-locked small { color: rgb(255 247 234 / .7); }
+  .ta-floor.is-locked .ta-n { background: transparent; color: var(--text-on-dark); box-shadow: inset 0 0 0 1px rgb(255 250 240 / .25); }
+  .ta-sec { margin: var(--s3) 2px 4px; font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+  .ta-tray { display: grid; grid-template-columns: 44px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s2) var(--s2) var(--s2) var(--s3); margin-bottom: var(--s2); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); }
+  .ta-tray > img { width: 44px; height: 44px; }
+  .ta-tray b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .ta-tray small { display: block; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .ta-tray .k-amt img { width: 18px; height: 18px; }
+  .ta-tray.is-done { display: none; }
+</style>
+</head>
+<body>
+<script src="../_shared/saves.js"></script>
+<script src="../_shared/l1.js"></script>
+<script src="../_shared/town.js"></script>
+<script>
+(function () {
+  const { P, D } = window.L1TOWN;
+  // Floors, top to bottom: management up top, the work in the middle, the front door on the ground floor, the dungeons below.
+  const ORDER = ['branches', 'buyout', 'boardroom', 'head', 'careers', 'memo', 'treasury', 'forge', 'hr', 'temps', 'health'];
+  window.ROOM = {
+    lane: 1, id: 'town-b', title: 'Home · direction B: the office tower', type: 'hub',
+    summary: '<b>Direction B of three</b> (A: <a href="../town-a/index.html">a quieter street</a> · C: <a href="../town-c/index.html">the ledger</a>). Home is a cross-section of your company’s tower: <b>each floor is a department</b>, management on top, the Tavern at the front door, the Dungeons in the basement. <b>Why it reads less tacky:</b> it is a directory, not a toy town: one quiet basalt frame, cream rows set in Nunito, the art reduced to a small icon per floor, no floating signs, colour only on the badges (at most three), the one mustard Collect and the one tomato Defend. Every department is one tap; locked floors fold into one row.',
+    why: 'Your company, floor by floor. Tap a floor to go there; Defend starts a raid; takings wait in the in-tray.',
+    states: window.L1TOWN.STATES, data: D,
+    render(state, d, K) {
+      const open = new Map(d.open.map(o => [o[0], o]));
+      const floorRow = (k, n, cls = '') => { const o = open.get(k); const [name, img] = P[k]; const st = o ? o[1] : ''; const b = o ? o[2] : 0; const href = window.L1TOWN.href(k, state);
+        return `<button type="button" class="ta-floor ds-press ${cls}" ${href ? `data-goto-room="${href}"` : ''} aria-label="${name}: ${st}${b === 'dot' ? ', free now' : b ? `, ${b} ready` : ''}"><span class="ta-n">${n}</span>${K.icon('town/' + img, '')}<span><b>${name}</b><small>${st}</small></span>${b === 'dot' ? '<i class="ds-badge ds-badge--dot"></i>' : b ? `<i class="ds-badge ds-badge--count">${b}</i>` : '<span></span>'}</button>`; };
+      const ups = ORDER.filter(k => open.has(k)); const locked = ORDER.filter(k => !open.has(k));
+      let floors = '';
+      if (locked.length) floors += `<button type="button" class="ta-floor is-locked ds-press" data-open="ta-locked"><span class="ta-n">${ups.length + 2}–${ORDER.length + 1}</span>${K.icon('ui/ui-lock.webp', '')}<span><b>${locked.length} more floors</b><small>${d.later ? d.later[1] : ''}</small></span><span></span></button>`;
+      floors += ups.map((k, i) => floorRow(k, ups.length - i + 1)).join('');
+      floors += floorRow('tavern', 'G', 'is-ground') + floorRow('dungeons', 'B', 'is-base');
+      const tray = d.env && !d.hideEnv ? `<div class="ta-tray" role="group" aria-label="In-tray: Supervisor takings">${K.icon('company/objective_collect.webp', '')}<span><b>In-tray · Supervisor takings</b>${K.amt('gold', d.env.gold, { delta: true, label: 'gold' })} ${K.amt('souls', d.env.souls, { delta: true })}<small>${d.env.from}</small></span><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="collect">Collect</button></div>` : '';
+      return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Town', 'Your company, floor by floor')}` +
+        `<div style="padding:0 var(--gutter)">${tray}</div><div class="ta-tower"><div class="ta-frame" role="list" aria-label="Floors">${floors}</div></div>` +
+        `<div class="k-dock">${window.L1TOWN.nextCard(K, d)}</div></section></div>${K.bar('town', { badges: d.ready ? { dungeons: 'dot' } : {}, defend: { sub: d.defend } })}</div>` +
+        K.sheet('ta-locked', 'Floors still to open', `<div class="k-list" style="margin-top:8px">${locked.map(k => `<div class="k-row is-locked">${K.icon('town/' + P[k][1], '')}<span><span class="k-row-t">${P[k][0]}</span><span class="k-row-m">${{ forge: 'Opens after Dungeon 1', treasury: 'Opens after Dungeon 1', hr: 'Opens with 3 of a kind', memo: 'Opens after Dungeon 2', temps: 'Opens after Dungeon 3', boardroom: 'Opens after Dungeon 3', careers: 'Opens after Dungeon 5', buyout: 'Opens after Dungeon 5', branches: 'Opens after Dungeon 10', health: 'Plans filed · not open yet' }[k] || ''}</span></span><span></span></div>`).join('')}</div>`, { tall: true });
+    },
+    after(state, screen) { const tw = screen.querySelector('.ta-tower'); if (tw) tw.scrollTop = tw.scrollHeight; const df = screen.querySelector('.ds-defend'); if (df) df.setAttribute('data-goto-room', state === 'fresh' ? '../raid/index.html#fresh' : '../raid/index.html#roll'); },
+    act: { collect(el, K, state) { window.L1TOWN.collect(K, state, '.ta-tray'); } },
+    before: window.L1TOWN.BEFORE,
+    notes: {
+      confusing: ['Tommy: the Town “looks tacky” (LANGUAGE §6): cartoon sign-boards over art, saturated fields, many badges.', 'Fresh: two next steps compete (the Tavern flag and Defend) (AUDIT F-01).', 'Hidden to-dos off-screen on a scrolling street (AUDIT F-02, C11).', 'Takings arrive on a blocking sheet with three collect verbs.'],
+      changed: ['<b>Floors are departments</b>: every place in one list, one tap each, no scrolling street (C11). Management on top, work in the middle, the Tavern at the front door, the Dungeons in the basement: the metaphor tells you where things are.', '<b>Quiet materials</b>: one basalt frame, cream rows, Nunito, small icons. Brush lettering only for the room title (LANGUAGE §6).', '<b>The in-tray</b> holds the takings with one Collect; the dock holds one Next card; “Ready for Dungeon 14” outranks it (L3).', 'Locked floors fold into one row naming the next unlock (C8).'],
+      taps: [['Reach any department', '1 + walk the street', '1'], ['Collect takings', '1 (blocking sheet)', '1'], ['Start a raid', '3 + scroll', '2']],
+      perf: { before: { dom: 326, longTaskMs: 0, imageKB: 0 }, after: { dom: 140, longTaskMs: 0, imageKB: 150 }, note: 'Rows instead of large building art: the lightest of the three directions.' },
+      tommy: [], links: [['Direction A · street', '../town-a/index.html'], ['Direction B · tower', '../town-b/index.html'], ['Direction C · ledger', '../town-c/index.html'], ['Dungeons', '../dungeons/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>
