@@ -10234,3 +10234,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `features.ts` (lead's file, at the lead's request): `fromQuery` applies only when `QUERY_SWITCHES` (`VITE_PREVIEW=1` or vitest's `MODE === 'test'`).
   - `bestiary.e2e.mjs`: the Bestiary walk (which loads `?features=bestiary`) runs in the preview build, where it passes on both sizes. The normal build now checks that `?features=bestiary,store,endless,liveEvents` leaves those places out of the Town directory. That check failed on 15086596 and passes now.
 - Evidence: tsc 0; full vitest 3695 passed; phone e2e both sizes 164 passed, 2 skipped (the normal Hire-handbook skip on each size). [Work log](worklogs/claude/20261226-claude-h1-019.md).
+<!-- change: 20261226-claude-v1-q2-034 -->
+### 20261226-claude-v1-q2-034 — Q2: ship gate #3 green on LONG (172/172) with econV2 + currencyMerge on; smoke 89.9 / 83.0%, wall 48.8 / 49.8%, rank catch-up ≤ 0.32 h
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 608f84d1 (E1b c27bf9b0, ×1.53) + E9 16367dcb.
+- Full suite under the ship config: 3 failed (old-economy saves forced onto v2), routed to S5 (fixed), S6 and E8. [Work log](worklogs/claude/20261226-claude-v1-q2-034.md).
