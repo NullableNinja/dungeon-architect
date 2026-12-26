@@ -2,8 +2,11 @@
 // thing (R1), taught by a highlighted target and one line (R2, R3). Copy is functional prototype copy for the
 // narrative owner (DEC-026) to replace; ids are stable (`intro.b0` … are the keys of the tip list).
 
-/** Beat ids in play order. The sub-beats of raid 1 (b1a–b1c) and the story beat (b9c) keep the doc's ids. */
-export const BEAT_IDS = ['b0', 'b1', 'b1a', 'b1b', 'b1c', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b9c', 'b10', 'b11'] as const;
+/**
+ * Beat ids in play order. The sub-beats of raid 1 (b1a–b1c) and the story beat (b9c) keep the doc's ids. Lead decision
+ * 2026-12-26 (Q1-019): the hire (b4) and Might (b5) come before raid 2 (b3), so b3 is listed after them.
+ */
+export const BEAT_IDS = ['b0', 'b1', 'b1a', 'b1b', 'b1c', 'b2', 'b4', 'b5', 'b3', 'b6', 'b7', 'b8', 'b9', 'b9c', 'b10', 'b11'] as const;
 export type BeatId = typeof BEAT_IDS[number];
 export const isBeatId = (x: unknown): x is BeatId => typeof x === 'string' && (BEAT_IDS as readonly string[]).includes(x);
 /** Position of a beat in play order (b0 = 0). */
@@ -16,6 +19,7 @@ export const laterBeat = (a: BeatId, b: BeatId): BeatId => (beatIndex(a) >= beat
  */
 export const COACH_TARGETS = [
   'defend', // the premise card's button and the bar's Defend
+  'doors', // raid board: the first raid's "Open the doors" card (S2 raid.open-doors)
   'roll', // raid HUD: Roll
   'trap-tile', // board: the tile whose trap just fired
   'battle', // battle view: the crew line
@@ -45,6 +49,7 @@ export const COACH_LINE_MAX = 60;
 
 /** Every coach mark, in the order they show. A beat's marks show one at a time (R4), each after the one before. */
 export const COACH_MARKS: readonly CoachMark[] = [
+  { id: 'b1.doors', beat: 'b1', target: 'doors', line: 'Open the doors to let the party in.', closeOn: 'target' },
   { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Tap Roll to move the heroes.', closeOn: 'target' },
   { id: 'b1a.trap', beat: 'b1a', target: 'trap-tile', line: 'Traps hit every hero who walks past.', closeOn: 'any' },
   { id: 'b1b.crew', beat: 'b1b', target: 'battle', line: 'Your crew fights by itself.', closeOn: 'any' },
@@ -92,4 +97,4 @@ export const PREMISE = {
 export const SKIP_COPY = { chip: 'Skip tour', confirm: 'Skip the tour? Everything it would show opens now.', yes: 'Skip tour', no: 'Keep going' } as const;
 /** "Tour n of 12" for the walkthrough's top chip (the prototype's numbering: one step per main beat). */
 export const TOUR_STEPS = 12;
-export const TOUR_STEP: Record<BeatId, number> = { b0: 1, b1: 2, b1a: 2, b1b: 2, b1c: 2, b2: 3, b3: 4, b4: 5, b5: 6, b6: 7, b7: 8, b8: 9, b9: 10, b9c: 10, b10: 11, b11: 12 };
+export const TOUR_STEP: Record<BeatId, number> = { b0: 1, b1: 2, b1a: 2, b1b: 2, b1c: 2, b2: 3, b4: 4, b5: 5, b3: 6, b6: 7, b7: 8, b8: 9, b9: 10, b9c: 10, b10: 11, b11: 12 };
