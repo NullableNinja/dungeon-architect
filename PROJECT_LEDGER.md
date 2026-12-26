@@ -6385,3 +6385,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Wave 1 follows option D (time-based wall, scratch-read Ready, taper to D1000). Known failures (D2 band, D1→D2 overlap, flat curvePrice past par) are held as todos and reported to E1b.
 - Early pacing with the switch on, 8-seed medians: rank 3 0.75 h (floor 1), D2 0.96 h (floor 1.2), raid wins 82% (today 54%). D1 is unchanged.
 - New: `tools/sim/vitest.econv2-on.config.ts` (any test, switch on) and `tools/sim/q2Early.sim.ts`. Full suite 2,637 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-q2-010.md).
+
+<!-- change: 20261226-claude-v1-e1-008 -->
+### 20261226-claude-v1-e1-008 — E1b: lead-owned hook in data05.ts: v2's early hero on-ramp, D1–D4 only (×1 off)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. **Touches a lead-owned file** (`engine/data05.ts`), in its own commit per doc 78 §2. [Work log](worklogs/claude/20261226-claude-v1-e1-008.md).
+
+<!-- change: 20261226-claude-v1-e1-009 -->
+### 20261226-claude-v1-e1-009 — E1b: v2 early pacing back over the floors (rank training by dungeon to rank 3; D1–D4 hero on-ramp)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind `featureOn('econV2')`.
+- 8 seeds, today → v2: rank 3 3.12 → 1.83 h (floor 1 h); D2 1.64 → 1.55 h (floor 1.2 h; 7 of 8 seeds); wins 0–6 h 54% → 74%. v05-economy's early guard passes with the switch on. Smoke at 8–12 h is still about 88%.
+- **Risk:** existing saves get much harder under v2 (late heroes about 3× at D12, old-magnitude gold). This needs a migration before v2 ships to real players.
+- Gates: tsc 0; vitest 2596 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-009.md).
+
+<!-- change: 20261226-claude-v1-e1-010 -->
+### 20261226-claude-v1-e1-010 — E1b: the design curve (curvePrice) keeps ×1.10 a level past the wall (Q2 finding)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch; live prices are unchanged. [Work log](worklogs/claude/20261226-claude-v1-e1-010.md).

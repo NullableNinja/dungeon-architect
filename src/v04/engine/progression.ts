@@ -136,7 +136,7 @@ export function curvePrice(track: Track, home: number, level: number): number {
   const steps = L - 1, below = Math.min(steps, c.par - 1), past = Math.max(0, steps - (c.par - 1));
   const w = c.weight[track] ?? 1;
   // In log space, so a deep dungeon's past-wall price is capped, never Infinity.
-  const log10 = decades(home) + Math.log10(w) + below * Math.log10(c.levelGrowth) + past * Math.log10(c.wallGrowth);
+  const log10 = decades(home) + Math.log10(w) + below * Math.log10(c.levelGrowth) + past * Math.log10(c.levelGrowth * c.wallGrowth);
   return Math.round(finiteCap(10 ** Math.min(300, log10)));
 }
 

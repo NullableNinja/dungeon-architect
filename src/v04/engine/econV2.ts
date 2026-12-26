@@ -64,7 +64,12 @@ export const ECON_V2 = {
     goldTimes: 10,
   },
   /** Option D hero step past D4 (B2's): attack/magic and HP a dungeon. Armour keeps today's. */
-  hero: { lateDungeonPower: 1.5, lateHpPower: 1.53 },
+  /**
+   * Heroes. `early`: an extra multiplier on D1, D2, D3, D4's heroes only (it does not carry into later dungeons): Q2
+   * measured v2's on-ramp twice as fast as today's (D2 clear 0.96 h against a 1.2 h floor). `late*`: option D's step
+   * past the escalation cap (B2's ×1.5 / ×1.53).
+   */
+  hero: { early: [1, 1.35, 1.3, 1.15] as number[], lateDungeonPower: 1.5, lateHpPower: 1.53 },
   /** Option D partners (doc 70 §3.4): offer ⌊(D − 3)^2.2⌋, +3% each; sell when the sale at least doubles the bonus. */
   partners: { base: 3, power: 2.2, sharePct: 3, unlockDungeon: 5 },
 };
@@ -84,10 +89,11 @@ export const magStep = (n: number) => {
   return 10 ** (decades(k) + f * (decades(k + 1) - decades(k)) - decades(1));
 };
 /**
- * The dungeon whose magnitude prices rank r's training (doc 70 §3.6, the inverse of the rank cap 1 + ⌈n/2⌉): rank 1–2
- * at D1, then 2r − 3 (rank 3 → D3, 4 → D5, 8 → D13).
+ * The dungeon whose magnitude prices rank r's training (doc 70 §3.6, the inverse of the rank cap 1 + ⌈n/2⌉): rank r at
+ * Dr up to rank 3 (today's early game earns rank 2 in D2; Q2 measured rank 3 at 0.75 h on "rank 2 at D1"), then 2r − 3
+ * (rank 4 → D5, 8 → D13). Both rules give D3 at rank 3, so there is no jump.
  */
-export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); return r <= 2 ? 1 : 2 * r - 3; };
+export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); return r <= 3 ? r : 2 * r - 3; };
 /** The dungeon whose level cap (doc 70 §3.6.5: +15 a dungeon to 90, then +10; E8 owns the cap) first admits item level L: gear of level L is priced at that dungeon's magnitude. */
 export const dungeonForLevel = (level: number) => { const L = Math.max(1, Math.floor(Number.isFinite(level) ? level : 1)); return L <= 90 ? Math.ceil(L / 15) : 6 + Math.ceil((L - 90) / 10); };
 /** A dungeon step: today's `growth`^(n − 1) while off, `magStep(n)` when on. */

@@ -9,6 +9,8 @@ import { ECON, LITE_R6, SHIPPED, staffForBonus } from './econFlag'; // Package B
 /** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
 /** Today's hero step past the escalation cap (RAID.lateDungeonPower / lateHpPower read these while economy v2 is off). */
 const lateBase = { atk: 1.3, hp: 1.33 };
+/** E1b economy v2: the extra hero step of Dungeons 2–4 (`ECON_V2.hero.early`; ×1 off and from D5), which does not carry into later dungeons. */
+const earlyHeroMult = (n: number) => (ECON_V2.enabled ? ECON_V2.hero.early[Math.floor(n) - 1] ?? 1 : 1);
 export const RAID = {
   // Raids to clear grow 5, 6, 8, 10… then CAP: endless depth comes from escalating difficulty and prestige, never from
   // an exponential raid count (uncapped, dungeon 100 needed ~19.6 billion raids — Tommy, 2026-12-22).
@@ -121,7 +123,7 @@ export const heroScale = (n: number, raid: number) => {
   // flat step. Uncapped, hero HP passed 1.8e308 (Infinity) at D97. v0.10 balance pass (docs/44 §3.2): the cap is
   // Dungeon 4 and the flat step `lateDungeonPower` (x1.3), so the crew that now has to finish every party keeps pace.
   const m = Math.min(n, RAID.escalationCap);
-  return finiteCap(RAID.heroBase * RAID.dungeonPower ** (m - 1) * RAID.lateDungeonPower ** (n - m) * RAID.dungeonEscalation ** ((m - 1) * (m - 2) / 2) * (1 + RAID.raidPower * (raid - 1)));
+  return finiteCap(RAID.heroBase * RAID.dungeonPower ** (m - 1) * RAID.lateDungeonPower ** (n - m) * RAID.dungeonEscalation ** ((m - 1) * (m - 2) / 2) * (1 + RAID.raidPower * (raid - 1)) * earlyHeroMult(n)); // E1b: v2's early on-ramp (×1 off)
 };
 // v0.8 WP-15: the champion multiplier is 1.0 on dungeons 1–2 (championMult from dungeon 3).
 export const championMultFor = (n: number) => (n <= RAID.championEarlyDungeons ? 1 : RAID.championMult);
