@@ -83,8 +83,9 @@ describe('number formatting', () => {
     expect(abbreviate(3_400_000)).toBe('3.4M');
     expect(abbreviate(5.6e9)).toBe('5.6B');
     expect(abbreviate(7.8e12)).toBe('7.8T');
-    expect(abbreviate(1e15)).toBe('1.0aa');
-    expect(abbreviate(2.5e18)).toBe('2.5ab');
+    // E9 (lead, 2026-12-26): from 1e15 the long-scale names with 3 significant digits (was 1.0aa, 2.5ab).
+    expect(abbreviate(1e15)).toBe('1.00Qa');
+    expect(abbreviate(2.5e18)).toBe('2.50Qi');
     expect(abbreviate(Number.MAX_VALUE)).not.toMatch(/NaN|Infinity/);
   });
 });

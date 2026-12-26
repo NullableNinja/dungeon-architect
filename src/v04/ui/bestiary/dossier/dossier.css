@@ -1,0 +1,235 @@
+/* E4b (docs/75): the Bestiary's files: personnel dossier, wanted poster, board biography, site report, the reading
+   sheet, the story memo and the page-complete ceremony. Kit tokens only (system.css; S1/K1's kit). Motion respects
+   Settings › Motion (:root[data-motion='reduced']) and the OS setting. */
+
+/* 1. Room tokens (derived from the kit's paper and frame; the only literals in this sheet) */
+:root {
+  --bd-paper-06: rgb(255 247 234 / .06); --bd-paper-08: rgb(255 247 234 / .08); --bd-paper-16: rgb(255 247 234 / .16);
+  --bd-paper-50: rgb(255 247 234 / .5); --bd-paper-72: rgb(255 247 234 / .74); --bd-paper-80: rgb(255 247 234 / .8);
+  --bd-blueprint-shade: rgb(20 30 50 / .82); --bd-shadow: rgb(40 20 10 / .35); --bd-stamp-paper: rgb(255 255 255 / .6);
+  --bd-step: 40ms; --bd-lead: 120ms; --bd-line-step: 260ms; --bd-face-step: 60ms; --bd-stamp-wait: 240ms; --bd-gems-wait: 420ms; --bd-fade: 150ms;
+}
+
+/* 2. Motion modes: with reduced motion every entrance is a short fade, no movement */
+:root[data-motion='reduced'] :is(.bd-cer-pages li, .bd-file > *, .bd-memo-line, .bd-cer-faces > span, .bd-cer-title, .bd-cer-gems, .bd-cer-stamp, .bd-stamp, .bd-reveal, .bd-track li::before) {
+  animation: bd-fade var(--bd-fade) linear both !important; animation-delay: calc(var(--bd-fade) * 0) !important; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.bd-cer-pages li, .bd-file > *, .bd-memo-line, .bd-cer-faces > span, .bd-cer-title, .bd-cer-gems, .bd-cer-stamp, .bd-stamp, .bd-reveal, .bd-track li::before) {
+    animation: bd-fade var(--bd-fade) linear both !important; animation-delay: calc(var(--bd-fade) * 0) !important; }
+}
+@keyframes bd-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/*
+   3. Components
+*/
+
+.bd-file, .bd-memo, .bd-prose { --bd-ink: var(--ds-text); --bd-ink-2: var(--ds-text-2); --bd-ink-3: var(--ds-text-3); color: var(--bd-ink); }
+.bd-file { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
+.bd-file *, .bd-memo * { min-width: 0; }
+.bd-file > * { animation: bd-rise var(--m-push) var(--e-emph) both; }
+.bd-file > :nth-child(2) { animation-delay: var(--bd-step) } .bd-file > :nth-child(3) { animation-delay: calc(var(--bd-step) * 2) } .bd-file > :nth-child(4) { animation-delay: calc(var(--bd-step) * 3) }
+.bd-file > :nth-child(5) { animation-delay: calc(var(--bd-step) * 4) } .bd-file > :nth-child(n+6) { animation-delay: calc(var(--bd-step) * 5) }
+@keyframes bd-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* type */
+.bd-cap { display: block; font: 900 var(--t-caption)/1.2 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--bd-ink-2); }
+.bd-h { margin: 0 0 var(--s1); font: 900 var(--t-caption)/1.2 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--bd-ink-2); }
+.bd-name { margin: 2px 0 0; font: 400 var(--t-h1)/1.05 var(--f-brush); color: inherit; text-wrap: balance; }
+.bd-role { margin: 2px 0 0; font: 800 var(--t-body)/1.25 var(--f-body); }
+.bd-line { margin: var(--s1) 0 0; font: 600 var(--t-body)/1.45 var(--f-body); text-wrap: pretty; }
+.bd-dim { margin: var(--s1) 0 0; font: 700 var(--t-caption)/1.35 var(--f-body); color: var(--bd-ink-2); }
+.bd-num { font-variant-numeric: tabular-nums; color: var(--bd-ink-2); }
+.bd-aside { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-chit); background: var(--surface-note); font: 600 var(--t-body)/1.4 var(--f-body); font-style: italic; }
+.bd-sec p { margin: 0; font: 600 var(--t-body)/1.45 var(--f-body); }
+.bd-list { margin: 0; padding-left: 18px; display: grid; gap: 2px; font: 600 var(--t-body)/1.4 var(--f-body); }
+.bd-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); }
+
+/* the id card */
+.bd-id { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-card);
+  background: var(--v9-manila, var(--surface-note)); box-shadow: var(--lift-1); }
+.bd-polaroid { position: relative; margin: 0; padding: 6px 6px 16px; background: var(--surface-card); border-radius: 3px; box-shadow: var(--lift-2), inset 0 0 0 3px var(--rc, var(--r-common)); }
+.bd-polaroid > :first-child { width: 100%; }
+.bd-polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.is-sil .bd-polaroid > :first-child, .bd-polaroid.is-sil > :first-child, .bd-frame .is-sil img { filter: brightness(0) drop-shadow(0 0 2px var(--role-action)); opacity: .82; }
+.bd-stamp { position: absolute; right: -10px; bottom: -8px; padding: 4px 8px; border: 2px solid var(--role-danger-ink); border-radius: 4px; transform: rotate(-12deg);
+  font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--role-danger-ink); background: var(--bd-stamp-paper); }
+.bd-file.is-fresh .bd-stamp { animation: bd-stamp var(--m-pop) var(--e-pop) var(--bd-stamp-wait) both; }
+@keyframes bd-stamp { from { opacity: 0; transform: rotate(-12deg) scale(2.2); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
+
+/* the layer track */
+.bd-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.bd-track li { display: grid; gap: 3px; justify-items: center; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--bd-ink-2); text-align: center; }
+.bd-track li::before { content: ''; width: 100%; height: 6px; border-radius: var(--r-pill); background: var(--surface-tab); box-shadow: inset 0 0 0 1px var(--edge); }
+.bd-track li.on { color: var(--bd-ink); }
+.bd-track li.on::before { background: var(--role-crew); box-shadow: none; }
+.bd-track li.on.s::before { background: var(--role-premium); }
+.bd-file.is-fresh .bd-track li[aria-current]::before { animation: bd-fill var(--m-ring) var(--e-out) var(--bd-stamp-wait) both; transform-origin: 0 50%; }
+@keyframes bd-fill { from { transform: scaleX(0); } to { transform: none; } }
+
+/* the riveted stats panel */
+.bd-stats { padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: var(--lift-1), inset 0 0 0 1px var(--edge);
+  background-image: radial-gradient(circle at 8px 8px, var(--edge-dk) 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 8px) 8px, var(--edge-dk) 2px, transparent 2.5px); }
+.bd-stats dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s3); margin: 0; }
+.bd-stats dl > div { display: grid; gap: 2px; min-width: 0; }
+.bd-stats dt { font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--bd-ink-2); }
+.bd-stats dd { margin: 0; font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bd-stats .is-quiet dd { color: var(--bd-ink-2); }
+.bd-stats.is-dark { background-color: var(--bd-paper-08); box-shadow: inset 0 0 0 1px var(--bd-paper-16); }
+.bd-stats.is-dark dt, .bd-stats.is-dark .bd-h { color: var(--bd-paper-72); }
+
+/* field notes */
+.bd-notes { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bd-notes li { display: grid; grid-template-columns: 22px 1fr; gap: var(--s2); align-items: start; font: 600 var(--t-body)/1.4 var(--f-body); }
+.bd-notes i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 900 var(--t-caption)/1 var(--f-body); font-style: normal; background: var(--role-crew); color: var(--ds-on-dark); }
+.bd-notes li.is-off { color: var(--bd-ink-2); }
+.bd-notes li.is-off i { background: var(--surface-tab); color: var(--bd-ink-2); box-shadow: inset 0 0 0 1px var(--edge-dk); }
+
+/* read rows and the reading sheet */
+.bd-reads { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.bd-read { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: var(--tap-std); padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-card);
+  background: var(--surface-card); box-shadow: var(--lift-1); color: inherit; text-align: left; cursor: pointer; }
+.bd-read > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.bd-read b { font: 800 var(--t-title)/1.2 var(--f-body); }
+.bd-read small { font: 600 var(--t-caption)/1.3 var(--f-body); color: var(--bd-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-read > i { font: 900 var(--t-h1)/1 var(--f-body); font-style: normal; color: var(--bd-ink-3); }
+.bd-prose { max-width: 62ch; padding: var(--s2) var(--s1) var(--s4); font: 600 var(--t-title)/1.6 var(--f-body); text-wrap: pretty; hyphens: auto; }
+.bd-prose p { margin: 0 0 var(--s3); }
+.bd-prose .bd-lede::first-letter { float: left; margin: 4px 6px 0 0; font: 400 var(--t-display)/.8 var(--f-brush); color: var(--role-danger-ink); }
+.bd-prose h4 { margin: var(--s4) 0 var(--s1); font: 900 var(--t-caption)/1.2 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--bd-ink-2); }
+.bd-prose .bd-list { font-size: var(--t-title); line-height: 1.5; }
+.bd-career { margin: 0; padding-left: 14px; border-left: 2px solid var(--edge-dk); display: grid; gap: 4px; list-style: none; }
+.bd-incidents b { font-variant-numeric: tabular-nums; color: var(--role-danger-ink); }
+.bd-quote { margin: 0; padding: var(--s2) var(--s3); border-left: 3px solid var(--role-crew); background: var(--surface-note); border-radius: 0 var(--r-chit) var(--r-chit) 0; }
+.bd-quote p { margin: 0; font: 600 var(--t-title)/1.45 var(--f-body); font-style: italic; }
+.bd-quote footer { margin-top: 4px; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--bd-ink-2); }
+.bd-quote.is-dark { background: var(--bd-paper-08); border-left-color: var(--role-reward); }
+.bd-quote.is-dark footer { color: var(--bd-paper-72); }
+
+/* locked layers, the folder and the secret */
+.bd-folder { display: grid; justify-items: center; gap: var(--s2); padding: var(--s6) var(--s4); border-radius: var(--r-card); text-align: center;
+  background: var(--v9-manila, var(--surface-note)); box-shadow: var(--lift-2); position: relative; overflow: hidden; }
+.bd-folder b { font: 400 var(--t-h1)/1.1 var(--f-brush); }
+.bd-folder p { margin: 0; max-width: 30ch; font: 700 var(--t-body)/1.4 var(--f-body); color: var(--bd-ink-2); }
+.bd-folder-stamp { padding: 4px 10px; border: 3px double var(--role-danger-ink); border-radius: 4px; transform: rotate(-6deg); font: 900 var(--t-title)/1 var(--f-body);
+  letter-spacing: .18em; text-transform: uppercase; color: var(--role-danger-ink); opacity: .85; }
+.bd-locked { display: grid; gap: 4px; padding: var(--s3); border-radius: var(--r-chit); background: repeating-linear-gradient(135deg, var(--surface-tab) 0 8px, var(--surface-card) 8px 16px); box-shadow: inset 0 0 0 1px var(--edge); }
+.bd-locked p { margin: 0; font: 700 var(--t-caption)/1.35 var(--f-body); color: var(--bd-ink-2); }
+.bd-secret { display: grid; gap: var(--s1); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+.bd-secret.is-dark { background: var(--bd-paper-06); box-shadow: inset 0 0 0 1px var(--bd-paper-16); }
+.bd-redact { display: inline-block; max-width: 100%; min-width: 4em; height: 1.1em; vertical-align: -2px; background: var(--ds-text); border-radius: 2px; }
+.bd-secret.is-dark .bd-redact { background: var(--ds-on-dark); }
+.bd-lift { justify-self: start; }
+.bd-reveal { margin: 0; font: 700 var(--t-body)/1.45 var(--f-body); animation: bd-ink var(--m-ring) var(--e-out) both; }
+@keyframes bd-ink { 0% { background: var(--ds-text); color: transparent; clip-path: inset(0 0 0 0); } 60% { background: transparent; color: transparent; } 100% { background: transparent; color: inherit; } }
+
+/* the next layer: the kit's riveted detail panel (K1), rounded on all sides inside a file */
+.bd-next .k-detail { border-radius: var(--panel-r, var(--r-card)); box-shadow: var(--lift-1); }
+.bd-next .k-detail-meta { font: 700 var(--t-body)/1.35 var(--f-body); color: var(--bd-ink-2); }
+.bd-next-stamp { display: grid; place-items: center; width: 100%; height: 100%; font: 400 var(--t-display)/1 var(--f-brush); color: var(--role-danger-ink); }
+.bd-bio .bd-next .k-detail { color: var(--ink-strong, var(--ds-text)); }
+
+/* grade strip */
+.bd-grades { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.bd-grade { display: grid; justify-items: center; gap: 2px; padding: 4px 2px; border: 0; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: inset 0 0 0 2px var(--rc);
+  font: 800 var(--t-caption)/1 var(--f-body); color: inherit; cursor: pointer; min-height: var(--tap); }
+.bd-grade > :first-child { width: 100%; max-width: 44px; }
+.bd-grade.is-off > :first-child { filter: grayscale(1) opacity(.35); }
+.bd-grade.is-off { color: var(--bd-ink-2); box-shadow: inset 0 0 0 1px var(--edge); }
+.bd-grade[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--rc), 0 0 0 2px var(--role-select); transform: translateY(-2px); transition: transform var(--m-fast) var(--e-snap); }
+
+/* wanted poster */
+.bd-poster { position: relative; display: grid; gap: var(--s3); padding: var(--s5) var(--s3) var(--s3); border-radius: 4px; background: var(--v9-manila, var(--surface-note)); box-shadow: var(--lift-2); }
+.bd-poster::before, .bd-poster::after { content: ''; position: absolute; top: -6px; width: 56px; height: 18px; background: var(--surface-tab); opacity: .85; box-shadow: var(--lift-1); }
+.bd-poster::before { left: 18px; transform: rotate(-4deg); } .bd-poster::after { right: 18px; transform: rotate(5deg); }
+.bd-poster-h { text-align: center; }
+.bd-poster-h small { font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--role-danger-ink); }
+.bd-poster-h .bd-name { font-size: var(--t-display); }
+.bd-poster-h p { margin: 4px 0 0; font: 700 var(--t-body)/1.3 var(--f-body); color: var(--bd-ink-2); font-style: italic; }
+.bd-mug { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--s3); align-items: start; }
+.bd-mug.is-sil .bd-polaroid > :first-child { filter: brightness(0) drop-shadow(0 0 2px var(--role-action)); opacity: .82; }
+.bd-wanted .bd-list { font-weight: 700; }
+.bd-mugs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.bd-mugs span { aspect-ratio: 1; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); overflow: hidden; }
+.bd-forms { display: grid; gap: 6px; }
+.bd-form { padding: var(--s2) var(--s3); background: var(--surface-card); border-radius: 2px; box-shadow: var(--lift-1); border-top: 3px solid var(--role-select); }
+.bd-form small { display: flex; justify-content: space-between; gap: var(--s2); font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--bd-ink-2); }
+.bd-form p { margin: 3px 0 0; font: 600 var(--t-body)/1.4 var(--f-body); }
+
+/* board biography */
+.bd-bio { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--frame); color: var(--ds-on-dark); box-shadow: var(--lift-2);
+  --bd-ink: var(--ds-on-dark); --bd-ink-2: var(--bd-paper-72); --bd-ink-3: var(--bd-paper-50); }
+.bd-bio .bd-read { background: var(--bd-paper-08); box-shadow: inset 0 0 0 1px var(--bd-paper-16); }
+.bd-bio .ds-btn--ghost { color: var(--role-reward); }
+.bd-bio .bd-track li::before { background: var(--bd-paper-16); box-shadow: none; }
+.bd-bio .bd-track li.on::before { background: var(--role-reward); }
+.bd-bio .bd-locked { background: repeating-linear-gradient(135deg, var(--bd-paper-06) 0 8px, transparent 8px 16px); box-shadow: inset 0 0 0 1px var(--bd-paper-16); }
+.bd-frame { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--s3); align-items: center; }
+.bd-frame figure { margin: 0; padding: 6px; border-radius: 4px; background: var(--role-reward); box-shadow: var(--lift-2); }
+.bd-frame img, .bd-noart { display: block; width: 100%; aspect-ratio: 1; border-radius: 2px; background: var(--surface-card); }
+
+/* site report */
+.bd-site { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.bd-blueprint { position: relative; margin: 0; min-height: 128px; display: grid; align-items: end; padding: var(--s3); border-radius: var(--r-card); overflow: hidden; color: var(--ds-on-dark);
+  background: linear-gradient(transparent 30%, var(--bd-blueprint-shade)), var(--board, none) center / cover, var(--frame); box-shadow: var(--lift-2); }
+.bd-blueprint .bd-cap { color: var(--bd-paper-80); }
+.bd-super { display: flex; align-items: center; gap: var(--s2); }
+.bd-super img { width: 48px; height: 48px; border-radius: var(--r-chit); background: var(--surface-card); }
+.bd-super p { margin: 0; display: grid; font: 800 var(--t-body)/1.2 var(--f-body); }
+.bd-super small { font: 600 var(--t-caption)/1.2 var(--f-body); color: var(--bd-ink-2); }
+.bd-review { padding: var(--s2) 0; border-bottom: 1px dashed var(--edge-dk); }
+.bd-review p { margin: 2px 0; font: 600 var(--t-body)/1.4 var(--f-body); }
+.bd-review small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--bd-ink-2); }
+.bd-stars { color: var(--role-reward); letter-spacing: 1px; } .bd-stars i { font-style: normal; color: var(--edge-dk); }
+.bd-reread { display: grid; gap: 6px; }
+
+/* the story memo */
+.bd-memo { display: grid; gap: var(--s3); }
+.bd-letter { display: grid; gap: 2px; margin: 0; padding-bottom: var(--s2); border-bottom: 1px solid var(--edge); }
+.bd-letter b { font: 900 var(--t-caption)/1.1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--role-danger-ink); }
+.bd-letter span { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--bd-ink-2); }
+.bd-lines { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bd-memo-line { display: grid; grid-template-columns: 44px 1fr; gap: var(--s2); align-items: start; animation: bd-rise var(--m-base) var(--e-out) both; animation-delay: calc(var(--i, 0) * var(--bd-line-step) + var(--bd-lead)); }
+.bd-memo-line img, .bd-memo-line .bd-noart { width: 44px; height: 44px; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); object-fit: cover; }
+.bd-memo-line b { display: block; font: 900 var(--t-caption)/1.2 var(--f-body); color: var(--bd-ink-2); }
+.bd-memo-line p { margin: 2px 0 0; font: 600 var(--t-title)/1.45 var(--f-body); text-wrap: pretty; }
+.bd-memo-line[data-speaker='chairman'] img { object-fit: contain; padding: 2px; }
+.bd-memo-line[data-speaker='chairman'] p { font-family: var(--f-hand); font-size: var(--t-h2); line-height: 1.3; }
+.bd-next-floor { display: grid; gap: 2px; margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--v9-manila, var(--surface-note)); font: 700 var(--t-body)/1.35 var(--f-body); }
+.bd-memo-row { display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
+.bd-memo.is-minute .bd-memo-line p { font-style: italic; }
+
+/* the page-complete ceremony */
+.bd-ceremony { background: radial-gradient(circle at 50% 36%, var(--frame-hi), var(--frame-dk) 72%); }
+.bd-cer-body { width: min(360px, 100%); display: grid; justify-items: center; gap: var(--s3); text-align: center; }
+.bd-cer-body .bd-cap { color: var(--role-reward); }
+.bd-cer-title { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); color: var(--ds-on-dark); text-wrap: balance; animation: bd-pop var(--m-pop) var(--e-pop) both; }
+.bd-cer-flavour { margin: 0; font: 600 var(--t-body)/1.4 var(--f-body); color: var(--bd-paper-80); font-style: italic; }
+.bd-cer-pages { display: grid; gap: var(--s1); width: 100%; margin: 0; padding: 0; list-style: none; }
+.bd-cer-pages li { display: flex; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--bd-paper-08);
+  font: 800 var(--t-body)/1.2 var(--f-body); color: var(--ds-on-dark); animation: bd-pop var(--m-pop) var(--e-pop) both; animation-delay: calc(var(--i, 0) * var(--bd-face-step) + var(--bd-lead)); }
+.bd-cer-pages span { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--role-reward); }
+.bd-cer-faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+.bd-cer-faces > span { aspect-ratio: 1; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: 0 0 0 2px var(--role-reward); overflow: hidden;
+  animation: bd-pop var(--m-pop) var(--e-pop) both; animation-delay: calc(var(--i, 0) * var(--bd-face-step) + var(--bd-lead)); }
+.bd-cer-faces img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bd-cer-gems { display: inline-flex; align-items: center; gap: var(--s2); margin: 0; color: var(--ds-on-dark); animation: bd-pop var(--m-pop) var(--e-pop) var(--bd-gems-wait) both; }
+.bd-cer-gems img { width: 44px; height: 44px; }
+.bd-cer-gems b { font: 400 var(--t-display)/1 var(--f-brush); font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: left; }
+.bd-cer-gems span { font: 800 var(--t-body)/1 var(--f-body); color: var(--bd-paper-80); }
+.bd-cer-cos { display: grid; gap: 2px; margin: 0; padding: var(--s2) var(--s3); width: 100%; border-radius: var(--r-card); background: var(--bd-paper-08); font: 700 var(--t-body)/1.3 var(--f-body); color: var(--ds-on-dark); }
+.bd-cer-stamp { margin: 0; padding: 4px 12px; border: 3px solid var(--role-reward); border-radius: 4px; transform: rotate(-8deg); font: 900 var(--t-h2)/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--role-reward); animation: bd-stamp var(--m-pop) var(--e-pop) both; }
+.bd-ceremony .ds-btn--ghost { color: var(--bd-paper-80); }
+@keyframes bd-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+/* A1's Bestiary art (frames, poster paper, folder, biography frame): drawn when delivered; the code look stays otherwise */
+/* frames go OVER the portrait (A1 spec: 240×260 with a clear window at 12,12,216,216), so the corner tape shows */
+.bd-polaroid[data-art], .bd-frame figure[data-art] { position: relative; aspect-ratio: 240 / 260; padding: 0; background: none; box-shadow: none; }
+.bd-polaroid[data-art] > :first-child, .bd-frame figure[data-art] > :first-child { position: absolute; left: 5%; top: 4.615%; width: 90%; height: 83.077%; aspect-ratio: auto; border-radius: 0; }
+.bd-polaroid[data-art]::after, .bd-frame figure[data-art]::after { content: ''; position: absolute; inset: 0; background: var(--bd-art) center / 100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 2px 3px var(--bd-shadow)); }
+.bd-polaroid .bd-stamp { z-index: 2; }
+.bd-polaroid .bd-accessory { position: absolute; aspect-ratio: 1; object-fit: contain; z-index: 3; top: -8%; right: -10%; width: 34%; height: auto; pointer-events: none; }
+.bd-grade[data-art] { background: var(--bd-art) center / 100% 100% no-repeat; box-shadow: var(--lift-1); }
+.bd-grade[data-art].is-off { filter: grayscale(1); opacity: .55; }
+.bd-poster[data-art] { background: var(--bd-art) center / cover no-repeat, var(--v9-manila, var(--surface-note)); }
+.bd-folder[data-art] { background: var(--bd-art) center / cover no-repeat, var(--v9-manila, var(--surface-note)); }

@@ -27,6 +27,7 @@ import { FIRST_HOME_MARK, emptyBossDesk, firstHomeDue } from './guide/Cues';
 import { guideHolder } from './guide/queue';
 import { markSeen } from './help/seen';
 import { postOf } from '../engine/dungeon';
+import { endlessHolds } from '../engine/endless/hold'; // E2: held by the Endless Dungeon is not on the bench
 import './away.css';
 import { Odometer as SysOdometer } from './system/Odometer'; // Package D §6
 import { collect } from './system/collect';
@@ -239,7 +240,7 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
       const gate = emptyBossDesk(company, company.dungeons[0]!.n);
       if (!gate || anyDrawerOpenNow() || guideHolder()) return;
       act(c => markSeen(c, FIRST_HOME_MARK));
-      startTour({ id: 'first-home', steps: FIRST_HOME_TOUR(gate, false, company.monsters.some(m => !postOf(company, m.uid))) }); // v1.0 UX pass 2 (#7)
+      startTour({ id: 'first-home', steps: FIRST_HOME_TOUR(gate, false, company.monsters.some(m => !postOf(company, m.uid) && !endlessHolds(company, m.uid))) }); // v1.0 UX pass 2 (#7)
     }, 1200);
     return () => window.clearTimeout(t);
   }, [firstHome]); // eslint-disable-line react-hooks/exhaustive-deps

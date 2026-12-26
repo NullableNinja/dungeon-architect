@@ -17,5 +17,4 @@ About half a second. Deterministic: it rewrites [`results.md`](results.md) (comm
 - `liveEvents.sim.ts`: six assertions (Auto's Multiplier rule vs the best threshold; track pacing; gold/souls ≤ 15% of raid
   income; the same share at every depth; push beats farm on both curves; 7-week season calendar; season album pacing) and the tables.
 
-Rewards are priced in R (one won raid at the frontier). Swap the `CURVES.v2` stand-in for doc 70's function when it lands: the
-shares will not move, only the magnitudes.
+Rewards are priced in R (one won raid at the frontier). `CURVES.v2` is doc 70's ladder (`econV2P`); the shares do not depend on the curve, only the magnitudes.
