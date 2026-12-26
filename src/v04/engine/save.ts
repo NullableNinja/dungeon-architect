@@ -30,6 +30,7 @@ import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam
+import { repairLiveEvents } from './liveEvents/state'; // v1.0 E3 live events
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -199,9 +200,10 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, liveEvents: rawEvents, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const siteVisit = repairSiteVisit(rawVisit), siteVisits = repairSiteVisits(rawVisits); // v1 docs/54
+  const liveEvents = repairLiveEvents(rawEvents); // v1.0 E3: absent stays absent
   const lastActive = finite(rawActive) && (rawActive as number) >= 0 ? rawActive as number : undefined; // v1.0 readiness #1
   const activeStreak = repairActiveStreak(rawActiveStreak); // v1.0 W2 R-074
   // v0.9.2 R-071: losses in a row (Auto-continue's three-loss pause), a whole number; absent or 0 means none.
@@ -226,6 +228,7 @@ export function repair(loaded: CompanyState): CompanyState {
     ...(activeStreak ? { activeStreak } : {}), // v1.0 W2 R-074
     ...(nemesis ? { nemesis } : {}), ...(boardMeeting ? { boardMeeting } : {}), // v1.0 docs/50, R-061
     ...(siteVisit ? { siteVisit } : {}), ...(siteVisits ? { siteVisits } : {}), // v1 docs/54
+    ...(liveEvents ? { liveEvents } : {}), // v1.0 E3 live events
   });
   // v0.8 franchise: parked division tracks get the same floor-plan repair.
   const floors = out.divisions ? { ...out, divisions: Object.fromEntries(Object.entries(out.divisions).map(([id, list]) => [id, list?.map(repairFranchise)])) } : out;

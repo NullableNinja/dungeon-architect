@@ -6151,3 +6151,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit`: 0 errors. Tests land with the engine in 20261226-claude-e3-005.
 - The lead seam (features.ts, the CompanyState field, the save.ts registration) is the next, separate commit.
 - [Work log](worklogs/claude/20261226-claude-e3-003.md).
+
+<!-- change: 20261226-claude-e3-004 -->
+### 20261226-claude-e3-004 — LEAD SEAM: engine/features.ts, the liveEvents slice field, its repair in save.ts
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for lead review.
+- Lead-owned files, in a separate commit per doc 78 §2:
+- `npx tsc --noEmit`: 0 errors. Save round trip is asserted in tests/live-events-engine.test.ts (next commit).
+- The lead may rename or move the switch; E3 only calls `featureOn('liveEvents')`.
+- [Work log](worklogs/claude/20261226-claude-e3-004.md).
