@@ -7928,6 +7928,11 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-012 -->
 ### 20261226-claude-v1-e6-012 — E6: merge `claude/v1-build`; the walkthrough layer in the K1 kit
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Premise card, story memo and Skip sheet use the kit (`Panel`, `DisplayHeading`, `KitButton`, `k-frame`); coach mark and chip on v2 tokens; compact "2/12 · Skip tour" chip. Evidence: tsc 0; vitest 2647 passed, 2 failed (art-int-scenes, ca1-art-wiring: same failures on clean v1-build), 180 skipped; 390×844 shots with `?features=intro` show the coach mark on S2's Roll. [Work log](worklogs/claude/20261226-claude-v1-e6-012.md).
+<!-- change: 20261226-claude-e3c-015 -->
+### 20261226-claude-e3c-015 — E3c: 20 s timeout on the preview-hub import test
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
+- `tests/v1-season-ui.test.tsx` "the hub finds it" can pass 5 s on a cold import when run alone (reported by E7 via E3); it now has a 20 s timeout, with no assertion changed. Run alone twice: 16 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-015.md).
 <!-- change: 20261226-claude-e3-017 -->
 ### 20261226-claude-e3-017 — E3: merge claude/v1-build (K1 kit and integration round 2)
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
@@ -8111,11 +8116,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e6-013 — E6: full-tour walk on v1-features; b6–b8 follow the raid number
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Engine walk of the whole tour on claude/v1-features 63122470 (staging wired by I2). Fixed: beats b6–b8 now follow the raid number (wins + 1), as the staging does, so a lost raid's retry keeps its beat and no card-shrine or fork mark shows early. Findings for E1b/content: to the clear, a simple player needs a median of ≈ 16 raids with the walkthrough (≈ 12 without, but half the rolls); doc 74 wants 5. Raids 4–5 are a wall until the D1 party table exists. Evidence: tsc 0; vitest 2647 passed / 2 failed (art, on clean v1-build too) / 180 skipped; intro tests 28 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-013.md).
 
-<!-- change: 20261226-claude-e3c-015 -->
-### 20261226-claude-e3c-015 — E3c: 20 s timeout on the preview-hub import test
-- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
-- `tests/v1-season-ui.test.tsx` "the hub finds it" can pass 5 s on a cold import when run alone (reported by E7 via E3); it now has a 20 s timeout, with no assertion changed. Run alone twice: 16 passed.
-- [Work log](worklogs/claude/20261226-claude-e3c-015.md).
 <!-- change: 20261226-claude-music-010 -->
 ### 20261226-claude-music-010 — E7: hand the Overtime run's music back to E2b's seam
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E2b (Endless run) (told). This reverts music-003's lines in `endless/runScreen.tsx`. E2b already routes the run's music and cues through its own seam, `endless/runMusic.ts` on `claude/v1-e2b`, so keeping both would play everything twice. E2b points RUN_MUSIC and RUN_CUES at E7's ids (`endless.run`, `endless.boss`, `endless_floor_held`, `endless_bank`, `boss_down`). EndlessScreen's `endless.builder` line stays. tsc 0. [Work log](worklogs/claude/20261226-claude-music-010.md).
@@ -8165,3 +8165,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx vitest run tests/live-events-ui.test.tsx`: 14 passed (new: silent and no throw while the pack is absent).
 - `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2668 passed, 2 failed, 180 skipped (the base's art tests).
 - [Work log](worklogs/claude/20261226-claude-e3-024.md).
+
+
+<!-- change: 20261226-claude-e3c-016 -->
+### 20261226-claude-e3c-016 — E3c: the finale's fanfare (E7 pack 3) with the stinger only; merge claude/v1-e3 @ 5a956de4
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- The Year in Review plays `season_fanfare` and `season_finale` with musicOnly when pack 3 is present, otherwise the full cue, once per season.
+- `npx tsc --noEmit`: 0. Full vitest: 2,714 passed, 2 pre-existing art failures on `claude/v1-build`.
+- [Work log](worklogs/claude/20261226-claude-e3c-016.md).
