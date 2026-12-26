@@ -12,7 +12,7 @@ import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
 import { GearIcon, UiIcon, chestArtUrl, gearIconUrl } from './art';
 import { MonsterSprite, monsterStripUrl } from './art05';
-import { Chip, ChipRow, DetailPanel, ItemTile, KitButton, LockChip, PaperTabs, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
+import { Chip, ChipRow, DetailPanel, ItemTile, KitButton, LockChip, SoftWallLine, PaperTabs, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
 import { Drawer } from './paper';
 import { AuditView } from './AuditView';
 import { HiringContractCard } from './RosterUi';
@@ -179,7 +179,7 @@ function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: 
       {forge && <button type="button" className="g6-btn primary" disabled={!!upgradeBlock} onClick={() => act(c => levelItem(c, item.uid), 'level')}>
         <span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} />{upgradeBlock && <small>{upgradeBlock}</small>}
       </button>}
-      {forge && softWall(company, 'gear', item.uid).line && <p className="k-softwall" data-soft-wall>{softWall(company, 'gear', item.uid).line}</p>}
+      {forge && <SoftWallLine line={softWall(company, 'gear', item.uid).line} />}
       {forge && <button type="button" className="g6-btn" disabled={!!reforgeBlock} onClick={() => act(c => reforgeItem(c, item.uid), 'rankup')}>
         <span>{item.affix ? `Reforge ${STAT_SHORT[item.affix.stat]}` : 'Add affix'}</span><Cost bones={rerollCost} />{reforgeBlock && <small>{reforgeBlock}</small>}
       </button>}
@@ -359,7 +359,7 @@ function ItemPanel({ company, item, owner, act, onFile, demoted, docked = true }
         sub={maxed ? undefined : <Cost bones={cost.bones} gold={cost.gold} />}>Upgrade</KitButton>}
     </>}>
     {forge && capWhy ? <LockChip what={capWhy} /> : forge && block && <p className="gx-why" data-why-capped={maxed || undefined}>{block}</p>}
-    {forge && wall && <p className="k-softwall" data-soft-wall>{wall}</p>}{/* E1b: the soft wall, in K1's SoftWallLine look */}
+    {forge && <SoftWallLine line={wall} />}{/* E1b's soft wall (doc 70 §3.6.2), K1's SoftWallLine: nothing when '' */}
   </DetailPanel>;
 }
 
@@ -412,7 +412,7 @@ function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: C
           <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${gearDef(i.defId).name} details`}>
             <GearIcon defId={i.defId} rarity={i.rarity} />
             <span className="g6-forge-copy"><b>{gearDef(i.defId).name}</b><small><span className="g6-mini"><MonsterSprite look={m.look} type={m.type} /></span>{monsterName(m)} · Lv {i.level}</small>
-              {wall && <small className="k-softwall" data-soft-wall>{wall}</small>}</span>
+              {wall && <small className="k-softwall" data-soft-wall>{wall}</small>}{/* inside the row's button: phrasing content, so not SoftWallLine's <p> */}</span>
           </button>
           <button type="button" className="g6-btn compact" disabled={!can} onClick={() => act(c => levelItem(c, i.uid), 'level')} aria-label={`Upgrade ${gearDef(i.defId).name}`}>
             {maxed ? <span>Max</span> : capWhy ? <><span>Capped</span><small>{capWhy}</small></> : <><span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} /></>}
