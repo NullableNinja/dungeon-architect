@@ -8,7 +8,7 @@ import { newCompany } from '../src/v04/engine/company';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { FEATURES } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
-import { BEAT_CARDS, introSync, markIntro } from '../src/v04/engine/intro';
+import { BEAT_CARDS, introSync, markIntro, skipIntro } from '../src/v04/engine/intro';
 import { IntroLayer } from '../src/v04/ui/intro/IntroLayer';
 import { introRaidChrome, introTarget } from '../src/v04/ui/intro/api';
 import { resetGuide } from '../src/v04/ui/guide/queue';
@@ -122,7 +122,7 @@ describe('one guide voice in D1 (Q1-021)', () => {
 });
 
 describe('one coach mark at a time, first on screen', () => {
-  it('with the doors card up, Open the doors is coached before Roll; never two bubbles', async () => {
+  it('while raid 1’s brief (Open the doors) is up no coach mark shows; once it closes, Roll is coached (DEMO-2)', async () => {
     vi.useFakeTimers();
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       return (this as HTMLElement).dataset?.coach ? ({ left: 100, top: 600, width: 120, height: 48, right: 220, bottom: 648, x: 100, y: 600, toJSON() {} } as DOMRect) : ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect);
@@ -130,8 +130,22 @@ describe('one coach mark at a time, first on screen', () => {
     company = introSync(startRaid(markIntro(newPlayerCompany('ui-doors'), BEAT_CARDS.premise), 1));
     await draw(<><button type="button" data-coach="raid.open-doors">Open the doors</button><button type="button" data-coach="raid.roll">Roll</button></>);
     await reactAct(async () => { vi.advanceTimersByTime(250); });
+    expect(document.querySelectorAll('.ix-coach').length).toBe(0);
+    await draw(<button type="button" data-coach="raid.roll">Roll</button>);
+    await reactAct(async () => { vi.advanceTimersByTime(250); });
     expect(document.querySelectorAll('.ix-coach').length).toBe(1);
-    expect(document.querySelector('.ix-coach')?.textContent).toBe('Open the doors to let the party in.');
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
     vi.useRealTimers();
   });
+});
+
+describe('skipping silences every tour tip (DEMO-2)', () => {
+  it('a walkthrough company never gets the first-Home Spotlight, during the tour or after a skip', async () => {
+    const { firstHomeDue } = await import('../src/v04/ui/guide/Cues');
+    const c = newPlayerCompany('ui-firsthome');
+    expect(firstHomeDue(c)).toBe(false);
+    expect(firstHomeDue(skipIntro(c))).toBe(false);
+    FEATURES.intro = false;
+    expect(firstHomeDue(newPlayerCompany('ui-firsthome'))).toBe(true);
+  }, 60_000);
 });

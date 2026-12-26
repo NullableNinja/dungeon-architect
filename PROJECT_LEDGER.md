@@ -9005,3 +9005,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - claude/v1-h1, normal build: 155 passed, 0 failed.
 - The remaining failures are real layout bugs, routed: E3's raid event strip squeezes the board (5 tests), and S4's Gear detail panel leaves an 18 px tile sliver (1 test). [Work log](worklogs/claude/20261226-claude-h1-007.md).
 
+
+<!-- change: 20261226-claude-v1-e6-016 -->
+### 20261226-claude-v1-e6-016 — E6: DEMO-2's bugs: one prompt in raid 1, raid 2 winnable, no tour tip after skip
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. No coach mark shows while raid 1's brief card is up. Raid 2 is softened to 40/45 % hero HP/attack, so the forecast reads "Likely win" on all 96 runs. The first-Home Spotlight is marked seen for walkthrough companies, so nothing tour-like shows after Skip tour. Evidence: 96 runs with the wiring: median 5 raids, max 7, loss run ≤ 2. tsc 0; vitest 2651 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-016.md).
