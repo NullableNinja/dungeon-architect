@@ -6413,3 +6413,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - E3's `loadPlugins.ts` loads `engine/liveEvents/season/index.ts` and `ui/liveEvents/season/register.tsx` with its hub. Ledger kept both sides.
 - `npx tsc --noEmit`: 0. Full vitest: 200 files, 2,662 passed.
 - [Work log](worklogs/claude/20261226-claude-e3c-011.md).
+
+<!-- change: 20261226-claude-e3c-012 -->
+### 20261226-claude-e3c-012 — E3c: the preview test-kit card no longer fills the first screen
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- `season.css`: `.sz-room.sz-card` keeps its own height (it inherited `min-height: 100%`); reported by I2 at 390×844. Shot: `worklogs/claude/20261226-claude-e3c-shots/season-preview-kit-390x844.png`.
+- Season, wiring, lint and a11y tests pass.
+- `claude/v1-build` × `claude/v1-e3` conflict in `RaidView.tsx` (E3's seam vs S2's dock), not mine; merge aborted, flagged to I2 and E3.
+- [Work log](worklogs/claude/20261226-claude-e3c-012.md).

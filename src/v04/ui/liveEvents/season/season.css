@@ -51,3 +51,5 @@
 .sz-room .sz-on-dark, .sz-ceremony small { color: var(--ds-on-dark); }
 @keyframes sz-pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sz-ceremony-body { animation: none; } }
+/* A card that is its own room (the preview test kit, the pre-season strip) keeps its height: no full-screen stretch. */
+.sz-room.sz-card { min-height: 0; padding: var(--s3); }
