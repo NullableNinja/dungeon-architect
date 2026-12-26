@@ -9777,6 +9777,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
 - Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
+<!-- change: 20261226-claude-v1-s2-018 -->
+### 20261226-claude-v1-s2-018 — S2/R2: the statement's short reveal (stamp lands, takings count up; a tap skips it)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only; reduced motion shows everything still. [Work log](worklogs/claude/20261226-claude-v1-s2-018.md).
+- Merged S7 (4303471) and S5 (27b6d959, with ea69c0c3 and lead-file commit -020). V04App import conflict resolved by keeping both.
+- Gates on 37654a61: tsc 0; vitest 3,410 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-017.md).
 
 <!-- change: 20261226-claude-s6-023 -->
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
@@ -9800,6 +9805,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Held back: v1-q2 @ dfc79ad5.** On the merged tree, v08-board-bites "rewards smart forks" reads +2.78 against the ≥ 4.5 floor; it passes on Q2's branch. The lead and Q2 decide.
 - claude/v1-build was not fast-forwarded: outside this session's push scope; the lead was asked to do it.
 - Evidence: tsc 0; vitest 3551 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-020.md).
+
 <!-- change: 20261226-claude-h1-014 -->
 ### 20261226-claude-h1-014 — the advice odds play whole scratch raids; strengthNote prices the promotion path (Tommy's save)
 - Date: 2026-12-26 UTC. Actor: Claude (H1). On a Tommy-like save (rank 5, D5, 26K gold, attributes 40) the boss-room odds and the statement's forecast both said Long odds, while full raids won 8 of 8.
@@ -9880,3 +9886,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-022 — demo refresh: S5's Buyout new-market line and Divisions card, v1-ui, H1, S2
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d6638f1e, v1-ui @ 7d372177, h1 @ cbbc25c4 and s2 @ 274411bf; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3640 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-022.md).
+<!-- change: 20261226-claude-h1-016 -->
+### 20261226-claude-h1-016 — one odds read everywhere: forecast, Defend, the raid HUD and the advice read whole scratch raids
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- New `engine/odds.ts`:
+  - `nextRaidOdds` plays the real next raid out on 4 scratch copies (cached);
+  - `raidOddsLive` does the same for the raid in progress;
+  - `oddsLevel` maps the win share to a band.
+- `forecast.ts` `nextForecast`, `defend.ts` `previewRaid` and the HUD's `nextGateRead` show its band. Tommy's D5 raid reads Even (50%), not Long odds.
+- Evidence:
+  - tests/h1-one-odds pins the surfaces to one band on 3h, 8h, 20h and Tommy (the Tommy cases failed before);
+  - help-hub's Risky case moved to a Risky save;
+  - tsc 0; full vitest 3556 passed; phone e2e 21 passed.
+- [Work log](worklogs/claude/20261226-claude-h1-016.md).
+
