@@ -10,6 +10,7 @@ import { CONTENT, gearDef } from '../src/v04/engine/content';
 import type { Slot } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
 import { GearScreen, STOCKROOM } from '../src/v04/ui/GearScreen';
+import { setFeature } from '../src/v04/engine/features';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -83,4 +84,19 @@ describe('S4 Gear: dropdown, docked card, Item file', () => {
     expect(panel()!.classList.contains('is-docked')).toBe(false); // never pinned over a tile
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: h });
   });
+  it('E5: the Treasury shows the Store entry only with the store switch on, and it opens the Store inside the Treasury', () => {
+    const c = { ...company(), prefs: { ...company().prefs, showAllFeatures: true } };
+    reactAct(() => root.render(<GearScreen company={c} act={noop} initialTab="treasury" />));
+    expect(document.querySelector('[data-testid="store-entry"]')).toBeNull();
+    reactAct(() => root.unmount()); root = createRoot(host);
+    setFeature('store', true);
+    try {
+      reactAct(() => root.render(<GearScreen company={c} act={noop} initialTab="treasury" />));
+      reactAct(() => document.querySelector<HTMLButtonElement>('[data-testid="store-entry"]')!.click());
+      expect(document.querySelector('section[aria-label="Store"]')).toBeTruthy();
+      expect(document.querySelector('.g6-chest-card')).toBeNull(); // the drill-in replaces the chests
+      expect(document.body.textContent).toContain('Treasury'); // "‹ Treasury" goes back
+    } finally { setFeature('store', null); }
+  });
 });
+
