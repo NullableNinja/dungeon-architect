@@ -9900,3 +9900,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - tsc 0; full vitest 3556 passed; phone e2e 21 passed.
 - [Work log](worklogs/claude/20261226-claude-h1-016.md).
 
+<!-- change: 20261226-claude-v1-s2-020 -->
+### 20261226-claude-v1-s2-020 — S2/R2: the loss statement's dock takes H1's first next step (advice row); strengthNote under the Why
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2), on I1's and the lead's notes. Merged claude/v1-build. Presentation only. Gates: tsc 0; vitest 3,554 passed; phone e2e 83 passed, 1 upstream failure (bestiary; also fails on v1-build alone). [Work log](worklogs/claude/20261226-claude-v1-s2-020.md).
