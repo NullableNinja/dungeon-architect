@@ -537,7 +537,7 @@ Restructuring, The Merger, Hell Freezes Over. The pass is the long thread throug
 | | Payroll Track (free) | Executive Track (paid, $7.99 a season, T13) |
 |---|---|---|
 | Tiers | 30 | the same 30, with a second reward on each |
-| Rewards | ~100 gems in total, earned currencies, 2 Expedites, one season cosmetic (a nameplate or die skin) | ~600 gems in total, 3 season cosmetics (a board skin, a uniform and a raid frame), 1 extra Endless layout slot, 5 Expedites |
+| Rewards | ~100 gems in total, earned currencies, 2 short Expedites (30 min of takings each), one season cosmetic (a nameplate or die skin) | ~600 gems in total, 5 season cosmetics (a board skin, a uniform, a raid frame, a die skin and a nameplate), 1 extra Endless layout slot, **no gold of any kind** |
 | PvP effect | none | none (§1.1) |
 
 - **Progress is Merit, paid per claimed step of the weekly event track.** Each week has one 30-step track
@@ -560,13 +560,17 @@ Restructuring, The Merger, Hell Freezes Over. The pass is the long thread throug
   Season cosmetics **return later**, in the Treasury or a later season (doc 51: "events rotate and their rewards come
   back"). So a missed season costs nothing permanently; the pass only gets you there first.
 - **No countdown in red** and no "last chance" copy. The season card says "Season 1 runs until 14 Feb" in plain ink.
-- **Value check:** $7.99 buys ~600 gems (worth ~$7 at the Pouch rate) plus 3 cosmetics. That is a fair deal, not a
+- **Value check:** $7.99 buys ~600 gems (worth ~$7 at the Pouch rate) plus 5 cosmetics. That is a fair deal, not a
   pressure deal.
 - **Gem budget:** the free track's ~100 gems over 7 weeks is ~14 a week, counted inside §1.4's target. Doc 72 took the
   cut (the event track pays 10 a week, not 20), so free play comes to ~56 a week.
-- **Gold budget:** doc 72's ad-taker simulation puts event gold at 10.7–13% of raid gold against its 15% band, leaving
-  ~2–4 points. **The pass pays no gold.** Its Expedites (2 free, 5 paid, each 2 h of takings) are the only gold-like
-  rewards, and doc 72's simulator checks they fit that 2–4 points (if not, they become cosmetics).
+- **Gold budget (checked by doc 72's simulator, claude/live-events @ 39014c8 results.md §2, as reported by its
+  designer):** event gold is 10.7–13% of raid gold against a 15% band. The casual profile (3 × 20 min a day at D5)
+  earns ~62.7 won-raid units of gold a week. Two 2-hour Expedites would add 8.2% (16–20% in total, over the band), and
+  five paid ones 20.5% more. So the **Payroll Track's 2 Expedites are 30 minutes each** (+2.0%, 9.9–14.1% in total,
+  inside the band) and the **Executive Track pays no gold at all**: its Expedites became cosmetics, so buying the pass
+  never buys gold. (The simulator valued takings as active raid income; idle supervisor income is smaller, so this is
+  the cautious reading.)
 
 ### 11.2 Store and compliance
 

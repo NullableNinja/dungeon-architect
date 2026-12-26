@@ -5450,3 +5450,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - Doc 73 §11 now follows doc 72 §8, which runs 7-week seasons (Season 1: 28 Dec – 14 Feb). Each tier costs 100 Merit and each claimed step of the weekly 30-step event track pays 40 Merit. A 3-session player reaches tier 30 in week 5, with double Merit for players behind pace. The pass pays no gold.
 - Free gems now come to ~56 a week from play and ~91 with ads (event track 10, album ~17, Payroll Track ~14, Memo 15). An event roll is one Raffle Ticket with its odds shown. The calendar is seeded and works offline; remote config only overrides it. This is the final hand-back for doc 73; Tommy's decisions T1–T19 remain open. [Work log](worklogs/claude/20261226-claude-monetize-006.md).
+
+<!-- change: 20261226-claude-monetize-007 -->
+### 20261226-claude-monetize-007 — Season pass: no gold on the paid track
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 72's simulator found that 2-hour Expedites in the pass push event gold past its 15% band. Doc 73 §11 now gives the free Payroll Track 2 Expedites of 30 minutes each (+2.0%, which fits) and gives the Executive Track cosmetics instead, so buying the pass never buys gold. [Work log](worklogs/claude/20261226-claude-monetize-007.md).
