@@ -126,8 +126,8 @@ A floor takes about 20–40 s at 4×. A typical run is 10–25 floors, about 5�
 
 The gold is the new part, and it is the "$$". Examples on today's curve:
 
-- **20 h company** (tier 12, D12 raid-1 pot 11,833): a 12-floor run ≈ 1183 × (11 + 0.04 × 55) ≈ **15.6 K gold**. One frontier (D13) raid pays 16.8 K.
-- **8 h company** (tier 5, D5 pot 1,016): a 12-floor run ≈ **1.3 K gold**.
+- **20 h company** (Tier D12, D12 raid-1 pot 11,833): a 12-floor run ≈ 1183 × (11 + 0.04 × 55) ≈ **15.6 K gold**. One frontier (D13) raid pays 16.8 K.
+- **8 h company** (Tier D5, D5 pot 1,016): a 12-floor run ≈ **1.3 K gold**.
 
 ### 2.4 Tickets and idle
 

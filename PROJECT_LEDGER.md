@@ -5437,3 +5437,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-endless-003 — Doc 71: cloud save closes the edited-save gap only with server-side upload checks
 - Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
 - Doc 73 (2905830) builds PvP snapshots from the server's cloud save. Doc 71 §6.6 now says this closes the edited-save gap only if each upload is checked against the previous save (plausible progress; gems from the server ledger). [Work log](worklogs/claude/20261226-claude-endless-003.md).
+
+<!-- change: 20261226-claude-endless-004 -->
+### 20261226-claude-endless-004 — Doc 71: "Tier D12" wording to match the LANGUAGE §2 glossary
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only.
+- The glossary (f53e656) now includes Endless Dungeon, Overtime, Field Trip, Notice and Tier. Doc 71's examples now read "Tier D12"; the prototypes already did. [Work log](worklogs/claude/20261226-claude-endless-004.md).
