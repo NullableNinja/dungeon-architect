@@ -8726,3 +8726,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (eda0b533), S7 (440c4d0), S2 (1a6bf84d), S4 (c354f200) and S3 (31a991a4); cherry-picked DEMO-1's 8166e4b5 and 19f2b9e4 (as the lead asked). Routed Tommy's urgent playtest list to S5, S2, S6 and S4.
 - Gates: tsc 0; vitest 3,385 passed, 0 failed, 189 skipped; phone e2e 81 passed; a11y ×3 21 passed; ledger guard PASS on every commit. [Work log](worklogs/claude/20261226-claude-v1-i1-013.md).
+
+<!-- change: 20261226-claude-v1-s5-020 -->
+### 20261226-claude-v1-s5-020 — lead-owned rooms/V04App: Branch Offices is a room (Tommy: "its own damn menu")
+- Date: 2026-12-26 UTC. Actor: Claude (S5), with the lead's leave. `'branches'` is a Room under HQ with a title bar and Back, a NavTarget `{ room: 'branches' }`, an A to Z entry and Company music.
+- Gates: with -021, tsc 0; vitest 3,393 passed; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-020.md).
