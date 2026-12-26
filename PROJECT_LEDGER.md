@@ -5427,3 +5427,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - Forge Max = +0.3% crew PWR at 20h;
   - the unworn Mythic bow = +6,191 PWR.
 - Prototype data in `tools/l3-data.json`. Rule proposals for Tommy only; none applied. [Work log](worklogs/claude/20261226-claude-redesign-l3-002.md).
+
+<!-- change: 20261226-claude-redesign-l3-003 -->
+### 20261226-claude-redesign-l3-003 — Redesign v2 Lane 3: five room prototypes (Gear, Forge, Treasury, HQ desk, Wallet)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase: static prototypes only; no src/ or version change.
+- [Lane 3 README](docs/proposals/redesign-v2/lane3/README.md). Each prototype has real golden-save numbers, before/after and annotations, and passes the kit's live checks (warnings noted).
+- Cross-room flows:
+  - HQ desk → Gear/Forge/Treasury → back;
+  - the wallet sheet sits behind every HUD stub.
+- Taps: equip one item 5+ → 3; open a chest 6 → 3; what a currency is for → 1.
+- Perf (20h, 4× CPU): Gear 195 ms / 616 nodes → 50 ms / 481; Forge 100 ms / 1,587 → under 50 ms / 229.
+- Also committed: the orchestrator's kit, LANGUAGE.md, AUDIT.md and ROOMS.md, unchanged from claude/redesign-v2 6ada89b.
+- Six [Tommy] proposals; none applied. The headline: a power-safe Equip best (+222,830 power at 20h vs +2,487 today). [Work log](worklogs/claude/20261226-claude-redesign-l3-003.md).

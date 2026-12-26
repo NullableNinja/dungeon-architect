@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 3 · Gear · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/l3.css">
+<style>
+  /* room-only styles: tokens only */
+  .gr-why { margin: 0 0 var(--s2); }
+  .k-filters .ds-chip { min-height: var(--tap); }
+  .gr-grid .k-tile { min-height: 100px; }
+  .gr-more { margin: var(--s3) 0 0; text-align: center; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .gr-pop { top: 150px; }
+  .gr-item-head { display: grid; grid-template-columns: 96px 1fr; gap: var(--s3); align-items: center; padding: var(--s2) 0; }
+  .gr-item-head .gr-art { width: 96px; height: 96px; display: grid; place-items: center; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 3px var(--rc), var(--lift-1); }
+  .gr-item-head .gr-art img { width: 80px; height: 80px; }
+  .gr-item-head h3 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+  .gr-item-head small { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .gr-sec { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s2); margin-top: var(--s2); }
+  .gr-sec .ds-btn { min-height: 48px; font-size: var(--t-caption); padding: 0 var(--s2); }
+  .gr-best { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: var(--r-pill); background: var(--role-crew); color: var(--text-on-dark); font: 900 var(--t-caption)/1.6 var(--f-body); }
+  .gr-tier { display: grid; gap: var(--s2); }
+  .gr-tier .l3-opt { background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .gr-tier .l3-opt[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--role-select); }
+  .gr-sheet-dock { position: sticky; bottom: 0; margin: var(--s3) calc(-1 * var(--gutter)) 0; }
+</style>
+</head>
+<body>
+<script src="../shared/l3-data.js"></script>
+<script src="../shared/l3.js"></script>
+<script>
+(function () {
+  const L = window.L3, D = L.D;
+  const BASE = { fresh: 'fresh', '3h': '3h', '20h': '20h', item: '20h', receipt: '20h', clear: '20h', 'receipt-3h': '3h' };
+  let show = 'all', sort = 'best';
+  const SHOW_LIMIT = 32; // window: two screens of tiles; the rest load on scroll (LANGUAGE §8)
+
+  /** Tiles from the save: upgrades (the PWR-safe Equip best's picks, with their gain), worn gear by wearer power, then spares. */
+  function items(d) {
+    const up = new Map();
+    (d.safeEquip ? d.safeEquip.moves : []).forEach((mv) => { if (!up.has(mv.to.uid)) up.set(mv.to.uid, { ...mv.to, gain: mv.after - mv.before, to: mv.monster }); });
+    const worn = []; d.monsters.forEach((m) => Object.values(m.gear).forEach((g) => { if (g && !up.has(g.uid)) worn.push({ ...g, look: m.look, who: m.name }); }));
+    const spare = (d.bestSpares || []).filter((g) => !up.has(g.uid)).map((g) => ({ ...g }));
+    return { up: [...up.values()], worn, spare };
+  }
+  function tile(g, K) {
+    const status = g.gain ? `<span class="k-tile-meta is-good">${K.delta(g.gain)} power</span>` : g.who ? `<span class="k-tile-meta">Worn</span>` : `<span class="k-tile-meta">Spare</span>`;
+    return `<button type="button" class="k-tile l3-tile ds-press" style="${L.rarStyle(g.rarity)}" data-act="item" data-uid="${g.uid}" aria-label="${K.esc(g.name)}, ${g.rarity}, level ${g.level}${g.gain ? ', an upgrade for ' + K.esc(g.to) : g.who ? ', worn by ' + K.esc(g.who) : ', spare'}">` +
+      `${L.gearImg(g, '')}<span class="k-lv">Lv ${g.level}</span><span class="l3-rl" aria-hidden="true">${L.LETTER[g.rarity]}</span>` +
+      (g.gain ? '<span class="l3-up" aria-hidden="true">↑</span>' : '') + (g.who && g.look ? `<span class="l3-who" aria-hidden="true">${L.face(g.look, '')}</span>` : '') + status + `</button>`;
+  }
+  function meter(d, K) {
+    const full = d.inventory >= 200;
+    return `<div class="l3-meter${full ? ' is-full' : ''}" role="img" aria-label="Stockroom ${d.inventory} of 200: ${d.worn} worn, ${d.spare} spare">` +
+      `<div class="l3-meter-t"><span>Stockroom <b>${K.frac(d.inventory, 200)}</b></span><span>${K.fmt(d.worn)} worn · ${K.fmt(d.spare)} spare</span></div>` +
+      `<div class="l3-meter-bar"><i class="w" style="width:${d.worn / 2}%"></i><i class="s${full ? ' is-full' : ''}" style="width:${d.spare / 2}%"></i></div></div>`;
+  }
+  function popovers(d, K, it) {
+    const opt = (grp, id, label, n, sub) => `<button type="button" class="l3-opt ds-press" data-act="${grp}" data-v="${id}" aria-pressed="${(grp === 'show' ? show : sort) === id}"><span>${K.esc(label)}</span><span class="k-n">${n == null ? '' : K.fmt(n)}</span><small>${K.esc(sub)}</small></button>`;
+    return `<div class="ds-popover l3-pop gr-pop" id="gr-show" role="dialog" aria-label="Showing" hidden><p class="ds-popover-title">Showing</p>` +
+      opt('show', 'all', 'All gear', d.inventory, 'Everything in the stockroom') + opt('show', 'up', 'Upgrades', it.up.length, 'Better than what someone wears') +
+      opt('show', 'worn', 'Worn', d.worn, 'On a monster now') + opt('show', 'spare', 'Spare', d.spare, 'Nobody wears it: sell or salvage') + `</div>` +
+      `<div class="ds-popover l3-pop gr-pop" id="gr-sort" role="dialog" aria-label="Sort" hidden><p class="ds-popover-title">Sort</p>` +
+      opt('sort', 'best', 'Best for my crew', null, 'Upgrades first, then worn, then spare') + opt('sort', 'rarity', 'Rarity', null, 'Mythic first') + opt('sort', 'level', 'Level', null, 'Highest first') + `</div>`;
+  }
+  function receiptSheet(d, K) {
+    const se = d.safeEquip; if (!se) return '';
+    const byMon = new Map(); se.moves.forEach((mv) => { const r = byMon.get(mv.monster) || { look: mv.look, slots: [], before: mv.before, after: mv.after }; r.slots.push(mv.slot); r.after = mv.after; byMon.set(mv.monster, r); });
+    const rows = [...byMon].sort((a, b) => (b[1].after - b[1].before) - (a[1].after - a[1].before));
+    const shown = rows.slice(0, 7);
+    return K.sheet('gr-receipt', 'Equipped', `<div class="l3-total"><span>${K.fmt(se.moves.length)} changes · ${K.fmt(rows.length)} monsters</span><span class="k-gain">${K.delta(se.total, 'power')}</span></div>` +
+      `<div class="l3-receipt">${shown.map(([name, r]) => `<div class="l3-rc is-gain"><span class="l3-face">${L.face(r.look, '')}</span><span><b>${K.esc(name)}</b><small>New ${[...new Set(r.slots)].join(', ')}</small></span><span class="l3-pw">${K.fmt(r.after)}<small class="k-gain">${K.delta(r.after - r.before)}</small></span></div>`).join('')}</div>` +
+      (rows.length > shown.length ? `<p class="gr-more">and ${rows.length - shown.length} more monsters, every one stronger</p>` : '') +
+      `<div class="k-dock gr-sheet-dock"><div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-toast="Undone · everyone back in their old gear">Undo</button><button type="button" class="ds-btn ds-btn--primary ds-press" data-close>Done</button></div></div>`,
+      { why: 'Nobody got weaker: power only goes up.', tall: true });
+  }
+  function itemSheet(d, K) {
+    const t = (d.takers || [])[0]; if (!t) return '';
+    const g = t.item, b = t.best, r = b.replaces || { stats: {} };
+    const keys = [...new Set([...Object.keys(g.stats), ...Object.keys(r.stats || {})])];
+    return K.sheet('gr-item', 'Gear', `<div class="gr-item-head" style="${L.rarStyle(g.rarity)}"><span class="gr-art">${L.gearImg(g, '')}</span><span><h3>${K.esc(g.name)}</h3><small>${L.cap(g.rarity)} ${K.esc(g.slot)} · Lv ${g.level} of 100 · spare</small></span></div>` +
+      `<div class="l3-cmp"><span class="h">Stat</span><span class="h n">This</span><span class="h n">${K.esc(b.monster)}'s now</span>` +
+      keys.map((k) => `<span>${L.STAT[k] || k}</span><span class="n${(g.stats[k] || 0) > ((r.stats || {})[k] || 0) ? ' k-gain' : ''}">${g.stats[k] ? '+' + K.fmt(Math.round(g.stats[k])) : '—'}</span><span class="n">${r.stats && r.stats[k] ? '+' + K.fmt(Math.round(r.stats[k])) : '—'}</span>`).join('') + `</div>` +
+      `<p class="k-why" style="margin-top:8px">Best on <b>${K.esc(b.monster)}</b> (${K.esc(b.type)}), replacing ${K.esc(L.cap(r.rarity || ''))} ${K.esc(r.name || 'nothing')}.</p>` +
+      `<div class="gr-sec"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${L.ROOM.monster}">Pick a monster</button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-toast="Locked · Clear out skips it">Lock</button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-toast="Salvaged · +233 bones">Salvage · 233 bones</button></div>` +
+      `<div class="k-dock gr-sheet-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-close data-toast="Equipped · ${K.esc(b.monster)} ${K.delta(b.delta, 'power')}"><span>Equip on ${K.esc(b.monster)}</span><span class="k-btn-sub">${K.delta(b.delta, 'power')} · ${K.fmt(b.before)} → ${K.fmt(b.after)}</span></button></div>`,
+      { why: 'Who it suits best, and by how much.', tall: true });
+  }
+  function clearSheet(d, K) {
+    const tiers = d.clearOut; const pick = 2; const forgeWants = d.forge && d.forge.all.shortBones > 0;
+    const t = tiers[pick];
+    return K.sheet('gr-clear', 'Clear out spare gear', `<div class="gr-tier" role="group" aria-label="Rarity to clear">${tiers.map((x, i) => `<button type="button" class="l3-opt ds-press" aria-pressed="${i === pick}" data-toast="${K.esc(L.cap(x.tier))} and below · ${x.n} items"><span>${i ? L.cap(x.tier) + ' and below' : 'Common only'}</span><span class="k-n">${K.fmt(x.n)} items</span><small>${K.fmt(x.gold)} gold or ${K.fmt(x.bones)} bones</small></button>`).join('')}</div>` +
+      `<p class="k-why" style="margin-top:8px">Never worn or locked gear. ${forgeWants ? 'Bones suggested: the Forge has upgrades waiting.' : 'Gold suggested: the Forge is caught up.'}</p>` +
+      `<div class="k-dock gr-sheet-dock"><div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close data-toast="Sold ${t.n} items · ${K.delta(t.gold, 'gold')}">Sell · ${K.fmt(t.gold)} gold</button>` +
+      `<button type="button" class="ds-btn ds-btn--primary ds-press" data-close data-toast="Salvaged ${t.n} items · ${K.delta(t.bones, 'bones')}">Salvage · ${K.fmt(t.bones)} bones</button></div></div>`,
+      { why: 'Frees stockroom space. Pick how deep to clear.', tall: true });
+  }
+
+  window.ROOM = {
+    lane: 3, id: 'gear', title: 'Gear', type: 'list',
+    summary: 'Gear shows gear first: the stockroom meter, then the grid, with every upgrade marked by how much power it adds. The one primary is <b>Equip best</b>, and it answers with a receipt (who changed, power before → after, Undo) instead of "19 changes". The item file says who the item suits and equips it in one tap. The stockroom says it is a cap and what happens when it fills.',
+    why: 'Gear your monsters wear adds to their power. Equip the best, upgrade it at the Forge, and sell or salvage the spares. The stockroom holds 200 items, worn ones included.',
+    states: [['fresh', 'Fresh (empty)'], ['3h', '3 h'], ['20h', '20 h (full)'], ['item', 'Item file'], ['receipt', 'Equip best receipt'], ['clear', 'Clear out']],
+    data: D,
+    render(state, _d, K) { const d0 = D[BASE[state]]; return this.draw(state, _d, K) + (d0 ? L.walletSheet(d0, K) : ''); },
+    draw(state, _d, K) {
+      const d = D[BASE[state]];
+      const hud = K.hud({ rank: d.rank, ring: state === 'fresh' ? 0 : 1, gold: d.gold, second: ['bones', d.bones] });
+      const top = '';
+      const tb = K.titlebar(L.back()[0], 'Gear', { backHref: L.back()[1] });
+      if (!d.inventory) {
+        return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper">${top}<div class="k-scroll"><p class="k-why gr-why" style="margin-top:8px">Equip the best, clear out the rest.</p>${meter(d, K)}` +
+          `<div class="ds-empty" style="margin-top:24px">${K.icon('ui/ui-blacksmith.webp', '')}<p class="ds-title">No gear yet</p><p class="k-why">Heroes drop gear when your crew downs them.</p></div></div>` +
+          `<div class="k-dock">${K.next({ title: 'Defend Dungeon 1 to loot some', meta: 'Raid 1 of 5 · Fair', go: 'Defend', attrs: `data-goto-room="${L.ROOM.raid}"` })}</div></section></div>${K.bar('town', { defend: { sub: 'Fair' } })}</div>`;
+      }
+      const it = items(d);
+      let list = show === 'up' ? it.up : show === 'worn' ? it.worn : show === 'spare' ? it.spare : [...it.up, ...it.worn, ...it.spare];
+      if (sort === 'rarity') list = [...list].sort((a, b) => L.RAR.indexOf(b.rarity) - L.RAR.indexOf(a.rarity) || b.level - a.level);
+      if (sort === 'level') list = [...list].sort((a, b) => b.level - a.level);
+      const total = show === 'up' ? it.up.length : show === 'worn' ? d.worn : show === 'spare' ? d.spare : d.inventory;
+      const full = d.inventory >= 200;
+      const next = (d.overflowNext || [])[0];
+      const notice = full ? `<div class="k-notice" style="margin-top:8px"><p>Full: new gear sells your cheapest spare${next ? ` (${K.esc(next.name)}, ${K.fmt(next.value)} gold)` : ''}</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="gr-clear">Clear out</button></div>` : '';
+      const se = d.safeEquip;
+      const primary = se && se.moves.length
+        ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-open="gr-receipt"><span>Equip best · ${K.delta(se.total, 'power')}</span><span class="k-btn-sub">${K.fmt(se.moves.length)} changes · nobody gets weaker</span></button>`
+        : `<button type="button" class="ds-btn ds-btn--secondary ds-press" disabled>Everyone wears their best</button>`;
+      const label = { all: 'All gear', up: 'Upgrades', worn: 'Worn', spare: 'Spare' }[show], slabel = { best: 'Best first', rarity: 'Rarity', level: 'Level' }[sort];
+      return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper">${top}` +
+        `<div class="k-scroll"><p class="k-why gr-why" style="margin-top:8px">Equip the best, clear out the rest.</p>${meter(d, K)}${notice}` +
+        `<div class="k-filters"><button type="button" class="ds-chip ds-press" data-open="gr-show" aria-haspopup="dialog" aria-label="Showing: ${label}">${label} ${K.svg.down}</button><button type="button" class="ds-chip ds-press" data-open="gr-sort" aria-haspopup="dialog" aria-label="Sort: ${slabel}">${slabel} ${K.svg.down}</button><span class="k-grow"></span><button type="button" class="ds-chip ds-press" data-open="gr-clear">Select</button></div>` +
+        `<div class="k-grid gr-grid">${list.slice(0, SHOW_LIMIT).map((g) => tile(g, K)).join('')}</div>` +
+        `<p class="gr-more">Showing ${K.fmt(Math.min(SHOW_LIMIT, list.length))} of ${K.fmt(total)} · more as you scroll</p></div>` +
+        `<div class="k-dock">${primary}</div></section></div>${K.bar('town', { defend: { compact: true, sub: d.rank > 5 ? 'Long odds' : 'Fair' } })}</div>` +
+        popovers(d, K, it) + receiptSheet(d, K) + itemSheet(d, K) + clearSheet(d, K);
+    },
+    after(state, screen, K) {
+      L.wireWallet(screen, K, D[BASE[state]]);
+      const open = { item: 'gr-item', receipt: 'gr-receipt', clear: 'gr-clear' }[state];
+      if (open) setTimeout(() => K.open(open), 60);
+    },
+    act: {
+      show(el, K, state) { show = el.dataset.v; K.go(state); },
+      sort(el, K, state) { sort = el.dataset.v; K.go(state); },
+      item(el, K) { const d = D['20h']; const t = (d.takers || [])[0]; if (t && el.dataset.uid === t.item.uid) K.open('gr-item'); else K.toast('Item file: who it suits, compare, equip (see the Item file state)'); },
+    },
+    before: { fresh: '../before/fresh-gear-empty.webp', '3h': '../before/3h-inventory.webp', '20h': '../before/20h-inventory-first-screen.webp', item: '../before/20h-item-file-mythic-unworn.webp', receipt: '../before/20h-auto-equip-toast.webp', clear: '../before/20h-inventory-first-screen.webp' },
+    notes: {
+      confusing: [
+        'G1: the first Inventory screen at 20 h shows <b>no gear</b>: plaque, two buttons, three tabs, a chip, a 7-control Clear-out Sale and 7 filters come first.',
+        'G2 / F-11: three tomato buttons (Auto-equip, Sell 1, Defend).',
+        'G3: the item file of an unworn <b>Mythic Performance Bow</b> says "In storage, not worn": no comparison, no Equip, no "who should wear it". On Bramble it is +6,191 power.',
+        'G4 + E1: Auto-equip answers "Auto-equip: 19 changes." It swapped a Legendary wand for an Uncommon spork and <b>lowered</b> Fennel (16,422 → 9,839), Thimble and Nubbin; net +2,487 power over 7 monsters.',
+        'G5 + E4: "200 of 200 items" with no word "cap"; worn gear counts; the 201st item silently sells the cheapest spare (a 2-item crate showed 1 item).',
+        'G6: Clear-out tiers hide their counts; Sell vs Salvage has no hint.',
+        'F-06 / G7: bones twice in two formats; gems with two different icons.',
+      ],
+      changed: [
+        'The grid is on the first screen under one stockroom meter (worn · spare · free, as words and a bar) (M7, C3).',
+        'List grammar: sticky <b>Showing ▾</b> (All / Upgrades / Worn / Spare, with counts), <b>Sort ▾</b>, <b>Select</b> (Clear out) as pop-overs (M5, LANGUAGE §4).',
+        'Tiles carry art, level and one status: "+8.1K power" in teal for an upgrade, "Worn" with the wearer\'s face, or "Spare". Rarity is an edge plus a letter (C12, A11-8).',
+        '<b>One primary: Equip best · +223K power</b> (20 h, 40 changes). It opens a receipt: each monster, new slots, power before → after, total, Undo (C1, C15). It never lowers anyone ([Tommy] below).',
+        'The item file compares stat by stat with what the best taker wears now and equips in one tap: "Equip on Bramble · +6.19K power · 15K → 21.2K" (C10).',
+        'Stockroom full is one notice with the next item it would sell and a Clear out button (C9, C11).',
+        'Clear out is one sheet: all four tiers with counts and both values at once, a suggested choice (bones while the Forge wants them), one tap (C14).',
+        'HUD: gold + bones only; the in-room plaque is gone (C5).',
+        'The list renders 32 tiles (two screens) and windows the rest (LANGUAGE §8).',
+      ],
+      taps: [['Equip the best gear', '3 (Crew menu) / 5 (Gear)', '4 (Town → Gear → Equip best → Done)'], ['Equip one specific item (the Mythic bow)', '5+, guess the monster', '3 (Gear → tile → Equip on Bramble)'], ['Find out why the stockroom is full', 'not shown', '1 (Gear: meter + notice)'], ['Clear out spare gear', '3 (tier → Sell → Yes)', '2 (Select → Salvage)']],
+      perf: { before: { dom: 616, longTaskMs: 195, imageKB: 0 }, after: { dom: 481, longTaskMs: 50, imageKB: 138 }, note: 'After = this static page at 20 h (kit live check; longest task at 4× CPU switching to the state, median of 3, tools/proto-perf.cjs). A static page is not React: read it as the DOM and image budget the build must hit. Before: the live Inventory tab, 20 h save, 4× CPU, median of 3 (AUDIT.md §3); Gear opened on the Forge at 154 ms and 1,602 nodes. After: this page\'s live check; 32 tiles, windowed.' },
+      tommy: [
+        { rule: 'Auto-equip ranks gear by its own score (itemScore: crit damage and gold find weigh in), which the power number shown everywhere ignores. On the 20 h save it lowers three monsters\' power and nets +2,487 (3 h: +13 over 12 changes).', proposal: '<b>Equip best never lowers a monster\'s power</b>, and ranks by the power the game shows. Measured with the engine on the same saves: 20 h +222,830 power over 40 changes (+54%), 3 h +1,002 over 25. Or keep the score and make power count what the score counts.', why: 'E1/E2: the player sees power, so "best" must mean more power. The biggest single gain at 20 h is in equipping, not the Forge (+0.3%).' },
+        { rule: 'At 200 items, a new drop silently sells the cheapest unworn common or uncommon (actions.ts grantItem).', proposal: 'Show it, always: the notice names the next item it would sell, and every reward says "1 sold to make room". Optionally hold up to 20 overflow items in a <b>Loading dock</b> instead of selling.', why: 'G5: a 2-item chest showed 1 item; Claim all promised +8 gear and showed 4.' },
+      ],
+      links: [['Lane 3 audit', '../AUDIT.md'], ['Design spec', '../DESIGN.md'], ['Forge', '../forge/index.html'], ['Treasury', '../treasury/index.html'], ['Wallet', '../wallet/index.html'], ['HQ desk', '../hq-desk/index.html'], ['Monster file (lane 2)', '../../lane2/monster-file/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C14: true, C15: true, STATES: true, BEFORE: true, 'A11-7': true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

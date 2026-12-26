@@ -78,6 +78,8 @@ Each line is something seen on the build, with the save it was seen on.
 | E2 | **The best spare items aren't worn.** Auto-equip doesn't pick the unworn **Mythic Performance Bow**. | The bow on Bramble: 15,015 → 21,206 PWR (**+6,191**), replacing an Epic Ultimate Pie Server. The Legendary Executive Power Suit on Nubbin: +9,371 |
 | E3 | **The Forge's Max is a weak buy, and nothing says so.** | Max: +24 levels, 2.7K bones, 4.3K gold → total crew PWR 413,484 → 414,729 (**+0.3%**). 3h: +75 levels for 384 bones and 407 gold → 9,920 → 10,130 (+2.1%) |
 | E4 | **The next overflow sale is predictable**, yet the player never sees it. | The next drop at 200/200 sells the Mop of Malice (uncommon, 17 gold) |
+| E6 | **A power-safe Equip best is worth far more than today's Auto-equip**: a greedy pass that only makes swaps raising a monster's power (the [Tommy] proposal) | 20h: **+222,830 power over 40 changes** (+54%) vs today +2,487. 3h: +1,002 over 25 vs today +13 over 12 |
+| E7 | **At the cap, every chest item costs a spare**: openChest at 200/200 keeps some new items and sells the rest plus old spares | Supply ×1: 2 paid, 1 kept, 2 spares sold. ×10: 20 paid, 9 kept, 20 sold. Case Files chest: 4 kept, 4 old spares sold |
 | E5 | **The wallet's hidden resources are real balances.** | 20h: 1 Travel Voucher, 0 Exit Interview vouchers, 0 Intel, gem dust 0.48 (hidden); the next Strategy Board node costs 165 souls (43 held) |
 
 ---
