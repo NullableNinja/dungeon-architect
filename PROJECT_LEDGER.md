@@ -6339,3 +6339,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - 8 seeds, today → v2: rank 3 3.12 → 1.83 h (floor 1 h); D2 1.64 → 1.55 h (floor 1.2 h; 7 of 8 seeds); wins 0–6 h 54% → 74%. v05-economy's early guard passes with the switch on. Smoke at 8–12 h is still about 88%.
 - **Risk:** existing saves get much harder under v2 (late heroes about 3× at D12, old-magnitude gold). This needs a migration before v2 ships to real players.
 - Gates: tsc 0; vitest 2596 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-009.md).
+
+<!-- change: 20261226-claude-v1-e1-010 -->
+### 20261226-claude-v1-e1-010 — E1b: the design curve (curvePrice) keeps ×1.10 a level past the wall (Q2 finding)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch; live prices are unchanged. [Work log](worklogs/claude/20261226-claude-v1-e1-010.md).

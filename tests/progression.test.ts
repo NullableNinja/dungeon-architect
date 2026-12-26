@@ -76,6 +76,7 @@ describe('switch on (option D): the magnitude ladder', () => {
   });
   it('one seamless ×1.10 level curve: no kink at the wall or anywhere past it', () => {
     on();
+    for (let L = 2; L < 300; L++) expect(curvePrice('trap', 3, L + 1) / curvePrice('trap', 3, L)).toBeCloseTo(1.1, 4); // the design curve too (Q2)
     for (let L = 1; L < 300; L++) expect(upgradeCost('trap', L + 1, 6) / upgradeCost('trap', L, 6)).toBeCloseTo(1.1, 6);
   });
   it('levelCost is the live price at the item\'s home dungeon', () => {
