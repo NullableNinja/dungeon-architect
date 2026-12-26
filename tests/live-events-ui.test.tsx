@@ -2,6 +2,8 @@
 // E3 live events (doc 72) · the hub, the track, The Shredder and the raid strip render from the slice and act on it.
 import { act as reactAct, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { BinIcon } from '../src/v04/ui/liveEvents/binIcon';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
@@ -37,8 +39,10 @@ async function mount(start: CompanyState, view: (c: CompanyState, act: (fn: (c: 
 }
 const click = (el: Element | null | undefined) => reactAct(() => { (el as HTMLElement).click(); });
 
-beforeEach(() => { setFeature('liveEvents', true); LE.setRewardUnit({ gold: () => 1000, souls: () => 10 }); });
-afterEach(() => { closeEvents(); setFeature('liveEvents', null); LE.setRewardUnit(null); document.body.innerHTML = ''; });
+// Switch-off rule for the currency merge (E9): these tests check the events' own Red Tape tray (`liveEvents.redTape`,
+// capped at 60). With `currencyMerge` on, the wallet holds Red Tape instead; tests/red-tape-tray.test.ts covers that.
+beforeEach(() => { setFeature('currencyMerge', false); setFeature('liveEvents', true); LE.setRewardUnit({ gold: () => 1000, souls: () => 10 }); });
+afterEach(() => { setFeature('currencyMerge', null); closeEvents(); setFeature('liveEvents', null); LE.setRewardUnit(null); document.body.innerHTML = ''; });
 
 describe('the Events hub', () => {
   it('claims a reached step and runs Claim all', async () => {
@@ -150,11 +154,8 @@ describe('the art intake (queue item 33)', () => {
     const spec = JSON.parse(readFileSync('art-source/events-library/spec.json', 'utf8')) as { runtime: string; batches: { E1: { id: string }[] } };
     expect(spec.runtime).toBe('src/v04/art/v05/events');
     expect([...EVENT_ART_E1]).toEqual(spec.batches.E1.map(a => a.id));
-    for (const id of EVENT_ART_E1) if (!eventArt(id)) {
-      const m = await mount(opened(), s => <LiveEventsHost company={s} act={() => {}} launcher />);
-      expect(m.host.querySelector('.le-launcher svg')).not.toBeNull(); // the stand-in
-      m.unmount(); break;
-    }
+    // A missing file draws the stand-in SVG (checked on the icon itself: the Town launcher hides once S7's Events place is in).
+    if (!eventArt('jackpot-big_bin')) expect(renderToStaticMarkup(<BinIcon size={22} jackpot art="jackpot-big_bin" />)).toContain('<svg');
   });
 });
 
