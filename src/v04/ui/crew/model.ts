@@ -19,8 +19,8 @@ import type { MonsterInstance, MonsterRarity, Role } from '../../engine/types';
 import { ROLE_NAMES } from '../describe';
 
 export const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
-/** "2,603" under 10,000, "12.4K" above (the prototype's BK.k). */
-export const num = (v: number) => (Math.abs(v) < 10_000 ? Math.round(v).toLocaleString('en-US') : abbreviate(v));
+/** Doc 70 §3.6.1: one ladder of number names, never raw and suffixed mixed: "599", "2.6K", "30.0K", "1.2aa". */
+export const num = (v: number) => abbreviate(v);
 
 const GATE = { final: 'Dungeon Heart', mid: 'Mid-boss room', mini: 'Mini-boss room' } as const;
 export interface Posting { n: number; /** "Dungeon Heart", "The Copy Room" */ place: string; /** "The Basement" */ dungeon: string }
