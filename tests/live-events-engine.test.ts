@@ -112,6 +112,12 @@ describe('the switch and the replay (doc 78 §3.3; doc 72 §10)', () => {
       expect([g2, s2, m2]).toEqual([g1, s1, m1]); // nothing is paid until a claim
     }
   });
+  it('the tick is fail-safe: a broken slice never breaks an action', () => {
+    const c = veteran();
+    const broken = { ...c, liveEvents: { ...LE.newLiveEvents(LE.dayNumber(DAY0)!), counts: null } } as unknown as CompanyState;
+    const after = startRaid(broken, 1);
+    expect(LE.liveEventsTick(broken, after, at(DAY0), 0)).toBe(after);
+  });
   it('events stay closed before 10 raids and before week 0', () => {
     expect(playRaid(newCompany('fresh', 0), 1, at(DAY0)).liveEvents).toBeUndefined();
     expect(playRaid(veteran(), 1, at('2026-12-26')).liveEvents).toBeUndefined();

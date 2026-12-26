@@ -74,8 +74,14 @@ function raidEnd(before: CompanyState, after: CompanyState, ev: LiveEventsState)
   return { ...ev, bp: ev.bp + bp + clear, streak: 0, mult: 1, cursor: undefined, counts: { ...ev.counts, repels: ev.counts.repels + (frontier && o.won ? 1 : 0) } };
 }
 
-/** Run after every action: `before` is the state the action started from, `after` its result. */
+/**
+ * Run after every action: `before` is the state the action started from, `after` its result. Fail-safe: events must never
+ * break the game (the preview build runs with every switch on), so any error leaves the action's result untouched.
+ */
 export function liveEventsTick(before: CompanyState, after: CompanyState, clock: LocalClock, nowMs: number): CompanyState {
+  try { return tick(before, after, clock, nowMs); } catch { return after; }
+}
+function tick(before: CompanyState, after: CompanyState, clock: LocalClock, nowMs: number): CompanyState {
   const day = dayNumber(clock.day);
   if (day === null || !featureOn('liveEvents')) return after;
   let ev = after.liveEvents;
