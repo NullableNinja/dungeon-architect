@@ -6361,3 +6361,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
 - Measured over 6 seeds and 12 h: a Ready read's first raid is won 94% (31/33), against 64% when not Ready.
 - Gates: tsc 0; vitest 2604 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-014.md).
+
+<!-- change: 20261226-claude-v1-e1-015 -->
+### 20261226-claude-v1-e1-015 — E1b: the soft wall is visible: ~20 min wall, and a "time to move on" line on every upgrade while Ready (lead ruling)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. These are read-outs only; no price or pay changes.
+- Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-015.md).

@@ -95,16 +95,18 @@ describe('switch on (option D): the magnitude ladder', () => {
   });
 });
 
-describe('softWall (option D: an hour of raid income, about level 40 everywhere)', () => {
+describe('softWall (lead ruling: about 20 minutes of income; and a move-on line while Ready)', () => {
   const setTile = (c: CompanyState, n: number, i: number, level: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, tiles: d.tiles.map((t, k) => (k === i ? { ...t, level } : t)) } : d)) });
-  it('the wall is the first level costing more than an hour of raid income, the same level in D1 and D5', () => {
+  it('the wall is the first level costing more than wallHours of raid income, the same level in D1 and D5', () => {
     on();
     const c = withDungeons(6, 5), i = trapIndex(c, 1);
     const w1 = softWall(c, 'trap', `1:${i}`).wallLevel, w5 = softWall(c, 'trap', `5:${i}`).wallLevel;
-    expect(w1).toBeGreaterThan(25); expect(w1).toBeLessThan(55);
+    expect(w1).toBeGreaterThan(15); expect(w1).toBeLessThan(45);
     expect(Math.abs(w5 - w1)).toBeLessThanOrEqual(1); // scale-free
-    expect(levelCost(c, 'trap', `1:${i}`, w1 + 1)).toBeGreaterThan(10 * raidPot(1, 1, false));
-    expect(levelCost(c, 'trap', `1:${i}`, w1)).toBeLessThanOrEqual(10 * raidPot(1, 1, false));
+    const budget = ECON_V2.curve.wallHours * ECON_V2.curve.raidsPerHour * raidPot(1, 1, false);
+    expect(ECON_V2.curve.wallHours).toBeCloseTo(1 / 3, 9);
+    expect(levelCost(c, 'trap', `1:${i}`, w1 + 1)).toBeGreaterThan(budget);
+    expect(levelCost(c, 'trap', `1:${i}`, w1)).toBeLessThanOrEqual(budget);
   });
   it('below, near, past; past shows the line once the next dungeon is open', () => {
     on();
@@ -114,8 +116,17 @@ describe('softWall (option D: an hour of raid income, about level 40 everywhere)
     const past = softWall(setTile(c, 1, i, w + 12), 'trap', id);
     expect(past).toMatchObject({ state: 'past', home: 1, moveOn: 2 });
     expect(past.hours).toBeGreaterThan(1);
-    expect(past.line).toMatch(/^Each level now takes ~\d+ h · Dungeon 2 pays ×100$/);
+    expect(past.line).toMatch(/^Each level now takes ~\d+ (h|min) · Dungeon 2 pays ×100$/);
     expect(softWall(setTile(c, 1, i, 1), 'trap', id).line).toBe('');
+  });
+  it('while Ready, every item carries the move-on line, even below the price wall', () => {
+    on();
+    const c = withDungeons(2, 1);
+    const strong: CompanyState = { ...c, attributes: { might: 40, grit: 40, hustle: 40, luck: 40, sorcery: 40 }, monsters: c.monsters.map(m => ({ ...m, level: 60 })) };
+    expect(readyForNext(strong)).toMatchObject({ ready: true, next: 2, text: 'Ready for Dungeon 2 · it pays ×100' });
+    const w = softWall(strong, 'rank', 'might');
+    expect(w.state).not.toBe('past');
+    expect(w).toMatchObject({ moveOn: 2, line: 'Dungeon 2 pays ×100 — time to move on' });
   });
   it('no line while the next dungeon is not open', () => {
     on();
