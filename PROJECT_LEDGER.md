@@ -5419,3 +5419,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Found by the Redesign v2 orchestrator (Lane 4).
 - `src/v04/engine/partners.ts` (partnersView) and `src/v04/ui/rooms.ts` (the HQ Directors note) hard-coded 6. Both now use `THEME_IDS.length` (13 seats, Tommy's 13-seat decision), as CompanyScreen already does since v0.22.0.
 - tsc 0; the related tests and v10-navigation pass (68 passed). Ships in the next release. [Work log](worklogs/claude/20261226-claude-lords13-001.md).
+<!-- change: 20261226-claude-redesign-orch-001 -->
+### 20261226-claude-redesign-orch-001 — Redesign v2 phase 1: the confusion audit, LANGUAGE.md and the prototype kit
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2` from 7e901f9. Design phase only: no src/ change, version unchanged.
+- Tommy's ask: five lane agents prototype every room redesigned and optimized; one orchestrator keeps them themed the same.
+- Added `docs/proposals/redesign-v2/`: [AUDIT.md](docs/proposals/redesign-v2/AUDIT.md) (F-01..F-20 on v0.30.0 at 390×844, fresh/3h/20h), [LANGUAGE.md](docs/proposals/redesign-v2/LANGUAGE.md) (clarity rules, glossary, numbers, layout grammar, nav/back, tokens, motion, perf budget, a11y floor, checklist), [ROOMS.md](docs/proposals/redesign-v2/ROOMS.md) (room ids per lane) and `kit/` (kit.css, kit.js, template, art, before screenshots, snap.cjs).
+- Status: PROPOSED; LANGUAGE rules are design proposals for Tommy; no gameplay rule changed. [Work log](worklogs/claude/20261226-claude-redesign-orch-001.md).
+
+<!-- change: 20261226-claude-redesign-orch-002 -->
+### 20261226-claude-redesign-orch-002 — Redesign v2: review and gallery tooling; lanes briefed
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
+- Added `kit/tools/review.cjs` (live checks, banned words, raw hex, errors for every lane prototype) and `kit/tools/gallery.cjs` (builds the gallery). LANGUAGE §2 gains Intel, Red Tape, Travel Voucher and a free-hire pass rename marked [Tommy].
+- The five lanes were sent the kit (6ada89b) and the ten key rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-002.md).
+
+<!-- change: 20261226-claude-redesign-orch-003 -->
+### 20261226-claude-redesign-orch-003 — Redesign v2 language v1.1: magnitudes, the ladder, visible prestige, "tacky", hand-offs
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
+- Folds in Tommy's direction relayed by the lead: per-dungeon magnitudes (N10), one progression ladder with a shared lock, soft-wall line, "Ready for Dungeon N", no seam past max level, visible Silent Partners and per-dungeon income (LANGUAGE §3b); what "tacky" means (§6); the Town as 2–3 directions; endless/ and events/ join the gallery; hand-off decisions in ROOMS.md. Kit gains K.num/lock/softwall/ready/prestige/ladder/coach.
+- Values for caps, grades and prestige await the economy designer and Tommy. [Work log](worklogs/claude/20261226-claude-redesign-orch-003.md).
+
+<!-- change: 20261226-claude-redesign-orch-004 -->
+### 20261226-claude-redesign-orch-004 — Redesign v2 language v1.2: Tommy's system and currency merge map
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
+- LANGUAGE §2b and ROOMS.md now design toward the merged set approved by Tommy (doc 43 at 20974ae): five currencies, Memo from the Board, Strategy Board in the Boardroom, Item Audit in the Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable via `shop/` (fairness: never PvP power). Lane scopes rebalanced (lane 5 gains the Memo). [Work log](worklogs/claude/20261226-claude-redesign-orch-004.md).
