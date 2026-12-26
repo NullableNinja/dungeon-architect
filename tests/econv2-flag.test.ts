@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ECON_V2 } from '../src/v04/engine/econV2';
+import { ECON_V2, ladderFactor, magStep } from '../src/v04/engine/econV2';
+import { promoteFee } from '../src/v04/engine/roster';
 import { RAID, raidPot, ticketGold, potStep } from '../src/v04/engine/data05';
 import { BRANCH, branchBase } from '../src/v04/engine/branchRules';
 import { finiteCap } from '../src/v04/engine/finite';
@@ -30,5 +31,14 @@ describe('economy v2 flag (docs/70)', () => {
     expect(branchBase(9) / branchBase(8)).toBeCloseTo(1000, 6);
     expect(raidPot(1, 1, false)).toBe(RAID.potBase); // Dungeon 1 keeps today's numbers
     expect(Number.isFinite(raidPot(200, 10, true))).toBe(true);
+  });
+  it('sinks on the ladder (doc 70 §3.6.3): ×1 off; on, the Merger fee keys to the deepest dungeon open', () => {
+    expect(ladderFactor(9)).toBe(1);
+    const c = { rank: 3, milestones: {}, dungeons: [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }] };
+    const off = promoteFee(c, 'common');
+    ECON_V2.enabled = true;
+    expect(ladderFactor(4)).toBeCloseTo(magStep(4) / 1.42 ** 3, 6);
+    expect(promoteFee(c, 'common') / off / ladderFactor(4)).toBeCloseTo(1, 2); // the base fee is rounded
+    expect(promoteFee({ rank: 1 }, 'common')).toBeGreaterThan(0); // the handbook's call, without dungeons
   });
 });

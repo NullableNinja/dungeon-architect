@@ -6610,6 +6610,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - `tests/econv2-caps-guard-{a..d}.test.ts` (LONG_GUARDS) plus a fast audit control in `tests/econv2-guard.test.ts`.
 - pace-b 40 h: 0 breaches in 1,613 raids. The rank cap binds after about 85% of raids; the monster level cap after none. [Work log](worklogs/claude/20261226-claude-v1-q2-017.md).
 
+<!-- change: 20261226-claude-v1-e1-015 -->
+### 20261226-claude-v1-e1-015 — E1b: the soft wall is visible: ~20 min wall, and a "time to move on" line on every upgrade while Ready (lead ruling)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. These are read-outs only; no price or pay changes.
+- Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-015.md).
+
+<!-- change: 20261226-claude-v1-e1-016 -->
+### 20261226-claude-v1-e1-016 — E1b: v2 smoke trimmed (late hero step ×1.53) and the Merger fee on the ladder (dedicated starvation)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
+- 8 seeds, v2 alone:
+  - smoke 8–12 h pooled roaming 82.6% (was 89.8%), dedicated 85.5%;
+  - wall 30–40 h 53.8%;
+  - dedicated longest starved ≤ 28.4 min (was 155–435).
+- Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-016.md).
+
+<!-- change: 20261226-claude-v1-e1-017 -->
+### 20261226-claude-v1-e1-017 — E1b: roster.ts hook: the Merger fee on the v2 ladder (×1 off)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. A one-line hook in E8's hook file, in its own commit; E8 told. [Work log](worklogs/claude/20261226-claude-v1-e1-017.md).
+
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, stream S7) on `claude/v1-town`, for the orchestrator's `claude/v1-ui`.
@@ -6698,6 +6716,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-decisions-009 -->
 ### 20261226-claude-decisions-009 — decisions from Q1's first playtest: the fix is the loudest button; boss rooms fill in route order when short-handed
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Two rows in doc 43, from `docs/qa/v1/00_BASELINE.md` (`claude/v1-q1` 6e747ba). [Work log](worklogs/claude/20261226-claude-decisions-009.md).
+
 <!-- change: 20261226-codex-narrative-pass-001 -->
 ### 20261226-codex-narrative-pass-001 — Handbook and guidance narrative pass
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 29, `codex/narrative-pass`.
@@ -7000,6 +7019,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest 2618 passed, 2 failed. The 2 are pre-existing on `claude/v1-build` and come from Codex's copy and competitor-art merges; H1 is fixing them;
   - town/lint tests 40/40;
   - phone e2e town, tabs, first-session and dungeons-first: 41/41. [Work log](worklogs/claude/20261226-claude-town-repaint-001.md).
+
 <!-- change: 20261226-codex-competitor-copy-2-001 -->
 ### 20261226-codex-competitor-copy-2-001 — Competitor Analysis copy, round two
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 28, `codex/competitor-copy-2`.
@@ -7036,6 +7056,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - The previous commit (acb4cac) updated the line count but left `ceoPhaseQuote({ chapter: 8 })` expecting `undefined`. It now expects `COPY.ceos.holdings.phase2`.
 - `tests/site-visit-copy2.test.tsx` passes 14/14. [Work log](worklogs/claude/20261226-claude-pr80-002.md).
+
 <!-- change: 20261226-codex-store-kit-001 -->
 ### 20261226-codex-store-kit-001 — Store art and PWA icon set
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 27, codex/store-kit.
@@ -7058,6 +7079,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `art-source/store-kit/validate.py` PASS.
 - **One fix:** `icons/icon-1024.png` (658 KB) is a store-listing asset, but the service worker would have precached it on every install. `scripts/sw-precache.mjs` SKIP now covers `(icon|maskable)-(512|1024)`. dist/sw.js now lists only icon-192.
 - **Gates:** platform/PWA tests 24/24; build OK. [Work log](worklogs/claude/20261226-claude-pr87-001.md).
+
 <!-- change: 20261226-codex-board-shape-review-001 -->
 ### 20261226-codex-board-shape-review-001 — Board shape pairing and Remodel route audit
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 26, codex/board-shape-review.
@@ -7148,3 +7170,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-020 — Q2: the ship gate config (econV2 + currencyMerge forced on), for tests and sim runs
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling: the combination is the gate.
 - New `tools/sim/vitest.ship.config.ts` and `shipOn.setup.ts`; `tools/sim/vitest.config.ts` gets an opt-in `Q2_SHIP=1`. The first gate run is on a scratch merge with E9 84cd2ec. [Work log](worklogs/claude/20261226-claude-v1-q2-020.md).
+
+<!-- change: 20261226-claude-hubfab-001 -->
+### 20261226-claude-hubfab-001 — Preview hub button: accessible name starts with its visible text; top-centre placement (from DEMO-1)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2 reported 9 VITE_PREVIEW e2e axe failures (label-content-name-mismatch on `.pv-fab`), already fixed on `claude/v1-demo`.
+- `ui/preview/PreviewHub.tsx`: the aria-label is now `New · N: new features in preview`. `ui/preview/preview.css` is taken from `claude/v1-demo` 32549d5d: a 22 px pill at top centre that overlaps no button, measured by DEMO-1 at 390×844.
+- DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
+- Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).

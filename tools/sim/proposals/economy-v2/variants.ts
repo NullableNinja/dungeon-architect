@@ -10,6 +10,8 @@ export const VARIANTS: Record<string, Variant> = {
   today: { note: 'shipped values' },
   /** E1b: economy v2 as built (option C, option 2 wiring): the switch on, nothing else patched. */
   v2: { note: 'E1b economy v2 as built', tune: { ECON_V2: { enabled: true } } },
+  'v2-h153': { note: 'v2, late hero step ×1.53 / ×1.56', tune: { ECON_V2: { enabled: true, hero: { early: [1, 1.35, 1.3, 1.15], lateDungeonPower: 1.53, lateHpPower: 1.56 } } } },
+  'v2-h156': { note: 'v2, late hero step ×1.56 / ×1.59', tune: { ECON_V2: { enabled: true, hero: { early: [1, 1.35, 1.3, 1.15], lateDungeonPower: 1.56, lateHpPower: 1.59 } } } },
   'v2-r22': { note: 'v2, rank lags more', tune: { ECON_V2: { enabled: true, curve: { ...ECON_V2_CURVE, rankDungeons: 2.2 } } } },
   'v2-h145': { note: 'v2, hero step ×1.45 past D4', tune: { ECON_V2: { enabled: true }, RAID: { lateDungeonPower: 1.45, lateHpPower: 1.48 } } },
   // ---- one-lever screens ----
