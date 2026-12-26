@@ -78,7 +78,7 @@ function menuSheet(K, card, extra = '') {
 }
 function menuQuiet(K) {
   return `<div class="ds-app">${K.hud({ rank: 1, ring: 0.2, gold: 282, second: ['souls', 2] })}<div class="ds-body-host"><div class="ob-bg"></div></div>${K.bar('dungeons', { defend: { sub: 'Raid 2' } })}</div>` +
-    menuSheet(K, K.next({ kicker: 'What should I do next?', title: 'Your walkthrough is running', meta: 'Dungeon 1 · raid 2 of 5', img: 'ui/emblem-goal_today.webp', go: 'Skip tour', attrs: 'data-toast="Tour skipped · the guide takes over"' }));
+    menuSheet(K, K.next({ kicker: 'What should I do next?', title: 'Your walkthrough is running', meta: 'Dungeon 1 · raid 2 of 5', img: 'ui/emblem-goal_today.webp', go: 'Skip tour', attrs: 'data-toast="Tour skipped · the guide takes over"' }), `<p class="k-why" style="margin-top:8px">Dungeon 1 is the intro's walkthrough: <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../../intro/index.html">see the D1 beats</button></p>`);
 }
 function ready(K) {
   return `<div class="ds-app">${K.hud({ rank: 2, ring: 0, gold: 1240, second: ['souls', 12] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Dungeons', 'Your dungeons, one board each', { help: false })}` +

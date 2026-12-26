@@ -43,7 +43,7 @@ window.ROOM = {
   render(state, d, K) {
     const [t, m, img, go, href] = d.next;
     const results = d.q ? `<div class="mn-results"><p class="ds-cap-label">Rooms</p>` +
-      `<button type="button" class="k-row ds-press" data-goto-room="../memo/index.html#busy">${K.icon('company/briefing_claimed.webp', '')}<span><span class="k-row-t">Memo from the Board</span><span class="k-row-m">HQ · the Daily Briefing moved here</span></span></button>` +
+      `<button type="button" class="k-row ds-press" data-goto-room="../memo/index.html#busy">${K.icon('company/briefing_claimed.webp', '')}<span><span class="k-row-t">Memo from the Board</span><span class="k-row-m">HQ · goals, directives, pages</span></span></button>` +
       `<p class="ds-cap-label">Rules</p><button type="button" class="k-row ds-press" data-goto-room="../handbook/index.html#page">${K.icon('ui/ui-handbook.webp', '')}<span><span class="k-row-t">What is the Memo from the Board?</span><span class="k-row-m">Handbook · The Board and the Memo</span></span></button></div>` : '';
     const body = `<label class="mn-search">${K.icon('ui/ui-help.webp', '')}<input type="search" placeholder="Find a room or a rule" aria-label="Find a room or a rule" value="${d.q || ''}" data-hit="44"></label>${results}` +
       (d.q ? '' : `<div style="margin-top:12px">${K.next({ kicker: 'What should I do next?', title: t, meta: m, img, go, attrs: `data-goto-room="${href}"` })}</div>` +
