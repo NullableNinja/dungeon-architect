@@ -431,7 +431,7 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
           <span className="g6-rarity">{CHEST_TAG[chest.id]}</span>
           <h4>{chest.name}</h4>
           <p className="v6-num">{chest.items} items · {guaranteeText(chest)}</p>
-          {gradeCap && <p className="g6-pity">Pays up to {cap(gradeCap)} here: better rolls arrive as {cap(gradeCap)}.</p>}{/* E8: grantItem clamps new items to the dungeon's grade */}
+          {gradeCap && <p className="g6-pity">Pays up to {cap(gradeCap)} gear here.</p>}{/* the chip below says when it rises (E8 copy note) */}{/* E8: grantItem clamps new items to the dungeon's grade */}
           {gradeWhy && <LockChip what={gradeWhy} />}
           {left !== null && <p className="g6-pity v6-num">Guaranteed Legendary within {left} chest{left === 1 ? '' : 's'}</p>}
         </div>

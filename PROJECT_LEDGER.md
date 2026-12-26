@@ -6720,3 +6720,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - `capReason` names the grade cap ("Rare gear opens at Dungeon 5") when an item is frozen by grade, else the level cap.
 - The item file's Upgrade now blocks at the dungeon cap, not only at Lv 100. Checked against E8's real caps.ts in a scratch worktree.
 - Gates: tsc 0; vitest 2,663 passed, 2 failed (art tests that fail on claude/v1-ui itself); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-007.md).
+
+<!-- change: 20261226-claude-v1-s4-008 -->
+### 20261226-claude-v1-s4-008 — S4: Treasury cap line reads once ("Pays up to Common gear here.")
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). E8's copy note: the chest card no longer repeats the grade, and the lock chip says when it rises. tsc 0; targeted vitest 58 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-008.md).
