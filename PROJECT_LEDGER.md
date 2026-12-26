@@ -6590,6 +6590,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
 
 
+<!-- change: 20261226-claude-e3-011 -->
+### 20261226-claude-e3-011 — E3: merge claude/v1-build @ 67fec05
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` @ 67fec05. The lint conflict was resolved by taking the lead's list, which already includes `ui/liveEvents`; that supersedes the E3 one-line edit in e3-008. Ledger: both sides kept.
+- Conflicts resolved by hand; checked by the tsc and vitest runs in 20261226-claude-e3-012.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-011.md).
+
+<!-- change: 20261226-claude-e3-012 -->
+### 20261226-claude-e3-012 — E3: keep season and games through repair; plug-in points for E3b/E3c; EventsScreen with onBack; weekPlan before week 0; preview calendar
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- `repairLiveEvents` keeps `liveEvents.season` (E3c) and `liveEvents.games` (E3b) through `plugins.ts`. A key whose owner registered a repair (`registerSubSlice`) goes through it; an unregistered key holding an object is kept as it is, so a reload never drops it, whatever loaded first. The core imports neither branch.
+- Plug-ins:
+- UI:
+- `weekPlan` gives a valid headline for negative weeks (the reference's modulo bug). There is still no event before week 0.
+- Preview build only (`VITE_PREVIEW=1`): `clockOf` reads Monday 2026-12-28 until the real date gets there, like E3c's season clock, so Shred Week is playable today.
+- `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 40 passed. New tests cover sub-slices surviving a reload (registered and not), negative weeks, the preview clock, tick, claim and casual hooks, the standalone screen with onBack and Coming Monday, and registered tabs.
+- [Work log](worklogs/claude/20261226-claude-e3-012.md).
+
 <!-- change: 20261226-claude-preview-002 -->
 ### 20261226-claude-preview-002 — the preview copies the real save in once, on first open
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
@@ -6886,24 +6905,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-009 -->
 ### 20261226-claude-v1-e6-009 — E6: b5 coach marks follow S5's Career sheet (new target `hq-career`)
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. I1 accepted E6's target names; with Might moved into S5's Career sheet, b5 rings the sheet's opener (`hq-career`) then the Might Upgrade (`hq-might`). tsc 0; intro tests 27 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-009.md).
-<!-- change: 20261226-claude-e3-011 -->
-### 20261226-claude-e3-011 — E3: merge claude/v1-build @ 67fec05
-- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
-- Merged `origin/claude/v1-build` @ 67fec05. The lint conflict was resolved by taking the lead's list, which already includes `ui/liveEvents`; that supersedes the E3 one-line edit in e3-008. Ledger: both sides kept.
-- Conflicts resolved by hand; checked by the tsc and vitest runs in 20261226-claude-e3-012.
-- None.
-- [Work log](worklogs/claude/20261226-claude-e3-011.md).
-
-<!-- change: 20261226-claude-e3-012 -->
-### 20261226-claude-e3-012 — E3: keep season and games through repair; plug-in points for E3b/E3c; EventsScreen with onBack; weekPlan before week 0; preview calendar
-- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
-- `repairLiveEvents` keeps `liveEvents.season` (E3c) and `liveEvents.games` (E3b) through `plugins.ts`. A key whose owner registered a repair (`registerSubSlice`) goes through it; an unregistered key holding an object is kept as it is, so a reload never drops it, whatever loaded first. The core imports neither branch.
-- Plug-ins:
-- UI:
-- `weekPlan` gives a valid headline for negative weeks (the reference's modulo bug). There is still no event before week 0.
-- Preview build only (`VITE_PREVIEW=1`): `clockOf` reads Monday 2026-12-28 until the real date gets there, like E3c's season clock, so Shred Week is playable today.
-- `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 40 passed. New tests cover sub-slices surviving a reload (registered and not), negative weeks, the preview clock, tick, claim and casual hooks, the standalone screen with onBack and Coming Monday, and registered tabs.
-- [Work log](worklogs/claude/20261226-claude-e3-012.md).
 <!-- change: 20261226-claude-e3c-003 -->
 ### 20261226-claude-e3c-003 — E3c: merge claude/v1-build @ 2b1a525 (preview build, canonical features.ts)
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
@@ -7093,6 +7094,33 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4b).
 - Dossier polaroid and Lord frame follow A1's spec (240×260, window 12,12,216,216): portrait in the window, frame over it, grade sticker top-right. Merged `claude/v1-e4` 8e59e99.
 - Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2634 passed, 180 skipped (pre-existing), 0 failed; layout checked with stand-in art. [Work log](worklogs/claude/20261226-claude-v1-e4b-006.md).
+<!-- change: 20261226-claude-e3-013 -->
+### 20261226-claude-e3-013 — E3: merge claude/v1-build @ 9c83b12 (the preview hub)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` @ 9c83b12, which brings the "New in preview" hub (`ui/preview/`). Ledger conflict: both sides kept. V04App auto-merged; the E3 tick and host lines are still in place.
+- The merge applied cleanly apart from the ledger; tsc and vitest run with 20261226-claude-e3-014.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-013.md).
+
+<!-- change: 20261226-claude-e3-014 -->
+### 20261226-claude-e3-014 — E3: preview hub entry; load E3b/E3c registrations when present
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- `ui/liveEvents/previewEntry.tsx`: the "New in preview" hub entry (`liveEvents`, order 40, "Live events"). It renders `EventsScreen` with `onBack = onClose`.
+- `ui/liveEvents/loadPlugins.ts`: an eager `import.meta.glob` of E3c's `season/index.ts` + `season/register.tsx` and E3b's `events/register.ts` + `games/register.tsx`. The hub shows their tabs and games whatever else loaded first; on a branch without those folders it loads nothing.
+- The preview clock pin to Mon 28 Dec landed in 20261226-claude-e3-012 (`clockOf`, `VITE_PREVIEW === '1'` only).
+- `npx vitest run tests/live-events-ui.test.tsx`: 9 passed (new: the preview entry opens Shred Week and closes with onClose).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 197 files passed, 34 skipped; 2618 passed, 180 skipped.
+- E3b: register the game screen from `ui/liveEvents/games/register.tsx` (`registerGameScreen`) instead of the seam edit to EventsHub in e3b-008.
+- [Work log](worklogs/claude/20261226-claude-e3-014.md).
+
+<!-- change: 20261226-claude-e3-015 -->
+### 20261226-claude-e3-015 — E3: opening gate 0 in the preview build only
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Lead's ruling (2026-12-26): `openAfterRaids()` is 10 raids (D11) in the real game and 0 in the preview build (`VITE_PREVIEW === '1'`, doc 78 §6), so a fresh preview company is not locked out. The "Coming Monday" card reads the same value.
+- `npx tsc --noEmit` 0; `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 42 passed (new: the gate is 10, and 0 in preview).
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-015.md).
+
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, stream S7) on `claude/v1-town`, for the orchestrator's `claude/v1-ui`.
@@ -7307,3 +7335,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-011 -->
 ### 20261226-claude-v1-e6-011 — E6: S6's `menu` and `next-step` coach targets listed
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Two targets S6 already carries join `COACH_TARGETS` (no coach mark uses them yet). tsc 0; intro tests green. [Work log](worklogs/claude/20261226-claude-v1-e6-011.md).
+<!-- change: 20261226-claude-e3-016 -->
+### 20261226-claude-e3-016 — E3: merge claude/v1-build @ 8242518 (v0.32.0); RaidView keeps tileDecor and S2's RaidOverlaySlot
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Merged `origin/claude/v1-build` @ 8242518 (v0.32.0, S2's dock and `RaidOverlaySlot`). RaidView conflict on the BoardStage line: kept both `tileDecor={stickerDecor}` (E3) and S2's `<RaidOverlaySlot company />`. The other E3 lines (the import, `useStickerDecor`, `armForAuto`, `<EventRaidStrip>`) merged cleanly. BoardStage still carries S2's copy of `tileDecor`. Ledger: both sides kept.
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2661 tests passed, 2 failed, 180 skipped.
+- The 2 failures (`art-int-scenes`: each new theme has its draft text…; `ca1-art-wiring`: every non-walk manifest id…) fail identically on a clean worktree of `origin/claude/v1-build` @ 8242518. They come from the base, not E3.
+- Move the stickers into S2's `RaidOverlaySlot` once S2 exposes `useTileScreenPos`; then drop `tileDecor`.
+- The two art test failures belong to A1 / the lead.
+- [Work log](worklogs/claude/20261226-claude-e3-016.md).
