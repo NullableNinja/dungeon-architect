@@ -8079,3 +8079,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - `RoomHead`, `PaperTabs`, `KitButton`, `FootBar`, `Section` and `LockChip` in the season room; Executive Track locked with "Comes with the app"; after Grant the pass is the first screen; The Year in Review plays E7's `season_finale` once (globbed, so it is silent until E7's music reaches this branch).
 - `tests/v1-season-ui.test.tsx`: 16 passed. `npx tsc --noEmit`: 0. Full vitest: 2,707 passed, 2 pre-existing art failures on `claude/v1-build`. Shots refreshed in `worklogs/claude/20261226-claude-e3c-shots/`.
 - [Work log](worklogs/claude/20261226-claude-e3c-014.md).
+<!-- change: 20261226-claude-v1-e4-015 -->
+### 20261226-claude-v1-e4-015 — Claim all uses E4b's ceremony; dead file-view CSS removed
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- Merged `claude/v1-e4b` 08e7445: A1's frames are read in E4b's files, and `PageComplete` gains a `pageIds` mode. The ledger is de-duplicated, with no marker lost from either side.
+- Every claim now goes through E4b's `PageComplete`: single page, or Claim all with `pageIds` and `claimAllBestiary`. My own ceremony is removed, along with 51 CSS rules for views the room no longer draws.
+- Checked live through the hub at 390×844 (20h save): Claim all lists 6 pages, +85 gems and 5 cosmetics, with one Claim all. Shot: `worklogs/claude/e4-shots/hub-claimall.webp` (the old `ceremony.webp` is removed).
+- Evidence: tsc 0; `npx vitest run` 201 files passed, 34 skipped; 2634 tests passed, 180 skipped.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-015.md).
+
+<!-- change: 20261226-claude-v1-e4b-007 -->
+### 20261226-claude-v1-e4b-007 — E4b: the ceremony shows the Case Files chests (Rare per class page, Legendary for Special Cases)
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), at E4's request.
+- `PageComplete` adds a "Free chest" line from E4's `pageDef(id).album` and album.ts's rewards. Merged `claude/v1-build` 8242518 and `claude/v1-e4` d0321fb.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2676 passed, 180 skipped, 2 failed: `art-int-scenes` and `ca1-art-wiring`, which fail the same on a clean `claude/v1-build` 8242518 (base, reported to the lead). [Work log](worklogs/claude/20261226-claude-v1-e4b-007.md).
