@@ -9731,6 +9731,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-027 — Town: Branch Offices opens S5's own room
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). The target is `{ room: 'branches' }`; the sheet workaround is removed.
 - Gates: tsc 0; vitest green; town e2e 4/4. [Work log](worklogs/claude/20261226-claude-v1-town-027.md).
+
 <!-- change: 20261226-claude-v1-s2-017 -->
 ### 20261226-claude-v1-s2-017 — S2/R2: the statement page in C10 order (kicker, result word and stamp, takings line, why, next)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-017.md).
@@ -9774,6 +9775,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only; reduced motion shows everything still. [Work log](worklogs/claude/20261226-claude-v1-s2-018.md).
 - Merged S7 (4303471) and S5 (27b6d959, with ea69c0c3 and lead-file commit -020). V04App import conflict resolved by keeping both.
 - Gates on 37654a61: tsc 0; vitest 3,410 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-017.md).
+
+<!-- change: 20261226-claude-v1-i1-021 -->
+### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
+- Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
+
+<!-- change: 20261226-claude-v1-s5-025 -->
+### 20261226-claude-v1-s5-025 — S5 for R5: Remodel Plans sheet explainers, cards and "In use" (Q1 item 6)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- Added one-line explainers for the Plans sheet, permits, synergies, Renovate and fit-out.
+- Plan cards stack with none cut off, and "In use" reads as the current plan.
+- Synergies are grouped by kind (×N).
+- Gates: tsc 0; vitest 3,413 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-025.md).
 
 <!-- change: 20261226-claude-s6-023 -->
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
@@ -9863,3 +9877,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The sale ceremony and notice carry newMarketLine (econV2 on only).
 - The HQ hub shows "The Postal and Kitchen divisions are now Endless boards." with E2's EndlessCard and a lazy EndlessOverlay. It is gated on featureOn('endless') and divisions being earned.
 - Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-027.md).
+<!-- change: 20261226-claude-v1-i1-022 -->
+### 20261226-claude-v1-i1-022 — I1: S2 statement reveal, S5 Remodel item 6 (Q1 Remodel list done), S6 advice-first guard; rooms told v1-build is the single base
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged S2 (57aa1664), S5 (0515c344) and S6 (847d5912). S6's lossWaiting and DEMO-1's oddsFixLeads guards merged cleanly.
+- Gates on d0fa344c: tsc 0; vitest 3,546 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build, reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-022.md).
