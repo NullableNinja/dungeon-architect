@@ -10132,11 +10132,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - The statement's "biggest fix", `nextSteps`' first row, whatNext's `oddsFixLeads` and HelpMenu's strengthNote all read these; ux2 `batchStep` no longer rebatches that `advice:train` row into a training round.
   - S6's whatNext.ts and HelpMenu.tsx: one line each (told S6).
 - Evidence: the new 20 h test failed on the old code (report up: "Train 2 levels: all five to Lv 60"; filed: the Chair); tsc 0; full vitest 3695 passed; LONG_GUARDS 62 passed; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-h1-018.md).
-<!-- change: 20261226-claude-v1-i1-025 -->
-### 20261226-claude-v1-i1-025 — I1: v1-build d1868dae and S5's clipped-price fix (Company grid track) into claude/v1-ui; S6 held; small project joins the gate
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged claude/v1-build (d1868dae) and S5 (e5694cd0). S6 1edd052 dropped before pushing (help-hub Risky case: its free-first order ranks Collect over the Risky pick in H1's updated fixture).
-- Gates on 3dc1e090: tsc 0; vitest 3,685 passed, 0 failed; e2e phone + small 164 passed, 3 failed (2 small dungeons-first, from K1's dock with the fix pending; perf-budget 20h only under parallel load, 190/200 ms alone); a11y ×3 phone + small 42 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-025.md).
 <!-- change: 20261226-claude-v1-e4b-012 -->
 ### 20261226-claude-v1-e4b-012 — The Nemesis's mid-raid line rotates (no repeat in a session under economy v2)
 - Date: 2026-12-26 UTC. Actor: Claude (E4b), lead assignment via Q2.
