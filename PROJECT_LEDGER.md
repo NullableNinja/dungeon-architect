@@ -8387,3 +8387,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
 - E1b + E8 b05570ea, 8 seeds: roaming 8–12 h 86.1% (was 90.7%), dedicated 84.4%, wall 52.0%, seller 60.9%, starved ≤ 35.2 min.
 - Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-019.md).
+<!-- change: 20261226-claude-v1-e6-017 -->
+### 20261226-claude-v1-e6-017 — E6: established companies are never offered the orientation or the walkthrough
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Q1 found the orientation offer on the 20 h save (rank 7). With the `intro` switch on, a company at rank 2+ or with any dungeon cleared now has the orientation offer marked seen (`quietVeterans`, run in `introSync`; exported for I2 to also run on load). The walkthrough was already new-company-only. Banner priority sent to S7 and S6. Evidence: tsc 0; vitest 2652 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-017.md).

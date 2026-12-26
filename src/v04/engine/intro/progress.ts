@@ -95,12 +95,34 @@ export function introBeat(c: CompanyState): BeatId | 'done' {
  * `stampInterim`). Writes the later beat, and `done` once Dungeon 2 is entered. A company without a slice, or with the
  * walkthrough off, is returned unchanged.
  */
-export function introSync(c: CompanyState): CompanyState {
+export function introSync(c0: CompanyState): CompanyState {
+  const c = quietVeterans(c0);
   const s = c.intro;
   if (!s || s.done || s.skipped || !featureOn('intro')) return c;
   const beat = introBeat(c);
   if (beat === 'done') return { ...c, intro: { ...s, beat: BEAT_IDS[BEAT_IDS.length - 1]!, done: true } };
   return beat === s.beat ? c : { ...c, intro: { ...s, beat } };
+}
+
+/**
+ * An established company: it has cleared a dungeon (ever, buyouts included) or reached rank 2. It never gets the
+ * walkthrough or any first-raid tour (Q1, the 20 h save: "Orientation · a two-minute guided raid" on a rank-7 company).
+ */
+export function establishedCompany(c: CompanyState): boolean {
+  return (c.rank ?? 1) >= 2 || (c.buyouts ?? 0) > 0 || hqTrack(c).some(d => d.cleared);
+}
+/** `seen` marks that switch the first-raid offers off: the v0.8 orientation offer and its guided raid. */
+export const VETERAN_QUIET = ['orientation-offer', 'orientation'] as const;
+/**
+ * With the `intro` switch on, an established company is filed as having seen the orientation offer, so it is never
+ * offered (idempotent; runs inside `introSync`, so after every action, and the integrator may also run it on load).
+ * Switch off: unchanged.
+ */
+export function quietVeterans(c: CompanyState): CompanyState {
+  if (!featureOn('intro') || !establishedCompany(c)) return c;
+  const seen = Array.isArray(c.seen) ? c.seen : [];
+  const add = VETERAN_QUIET.filter(id => !seen.includes(id));
+  return add.length ? { ...c, seen: [...seen, ...add] } : c;
 }
 
 /** Record a coach mark or beat card as shown and closed (idempotent), then sync. Unknown ids are ignored. */
