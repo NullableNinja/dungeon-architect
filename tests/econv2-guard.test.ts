@@ -16,6 +16,7 @@ import { env } from 'node:process';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Measure } from '../tools/sim/proposals/economy-v2/econv2';
 import { TARGETS, guardReport, type GuardReport } from '../tools/sim/econV2Guards';
+import { boardProbe, seedsFor } from '../tools/sim/boardProbe';
 import type { CompanyState } from '../src/v04/engine/company';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 import { setFeature } from '../src/v04/engine/features';
@@ -195,8 +196,21 @@ describe('the board still decides raids under economy v2 (lead 2026-12-26; owner
   //   E1b b85988d: tileShare 37.6% → 46.1% (+8.5), boardDmg 34.2% → 39.9% (+5.7), heal 12.1% → 11.2%; smart forks +11.8 → +4.2.
   //   With the coverFirst sim player (Q2 20261226-claude-v1-q2-024, E1b 4760fd29): tileShare 41.1% → 40.7% (−0.4),
   //   boardDmg 32.0% → 40.7% (+8.7), heal 11.0% → 12.4% (+1.4); smart forks +4.9 → +6.9.
-  // Target: each of the three within ±5 points of off. boardDmg is the one left.
-  it.todo('tileShare, boardDmg and heal with v2 on are each within ±5 points of v2 off (boardDmg +8.7 with the coverFirst sim player)');
+  //   E1b 268555b2 (curve.levelGrowth ×1.13), coverFirst sim player: 12 seeds tileShare −4.3, boardDmg +2.6, heal +0.2,
+  //   smart forks 4.9 → 4.9; 24 seeds tileShare −0.2, boardDmg +4.4, heal +0.4, smart forks 6.6 → 5.9. 12 seeds swing
+  //   ±4 points (E1b), so the guard reads 24 (v08's 12 and 12 more).
+  // Target: each of the three within ±5 points of off. LONG_GUARDS (about 2 min).
+  it.skipIf(!env.LONG_GUARDS)('tileShare, boardDmg and heal with v2 on are each within ±5 points of v2 off (24 seeds)', () => {
+    const seeds = seedsFor(24), read = (on: boolean) => {
+      ECON_V2.enabled = on;
+      try {
+        const ps = [1, 3].map(h => boardProbe(h, seeds, 'random')), m = (k: 'tileShare' | 'boardDmg' | 'boardHeal') => (ps[0]![k] + ps[1]![k]) / 2;
+        return { tileShare: m('tileShare'), boardDmg: m('boardDmg'), boardHeal: m('boardHeal') };
+      } finally { resetEconV2Override(); }
+    };
+    const off = read(false), on = read(true), j = JSON.stringify({ off, on });
+    for (const k of ['tileShare', 'boardDmg', 'boardHeal'] as const) expect(Math.abs(on[k] - off[k]) * 100, `${k}: ${j}`).toBeLessThanOrEqual(5);
+  }, 1_800_000);
 });
 
 describe('golden saves under economy v2 (switch on)', () => {

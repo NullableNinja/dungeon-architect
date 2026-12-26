@@ -6,7 +6,7 @@ import { describe, it } from 'vitest';
 // @ts-ignore -- The root browser project deliberately has no Node type dependency.
 import { env } from 'node:process';
 import { ECON_V2, resetEconV2Override } from '../../src/v04/engine/econV2';
-import { boardProbe } from './boardProbe';
+import { boardProbe, seedsFor } from './boardProbe';
 
 export const BOARD_SEEDS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'].map(s => `exp-${s}`);
 describe.skipIf(!env.Q2_BOARD)('Q2 board probe, economy v2 off and on', () => {
@@ -14,7 +14,8 @@ describe.skipIf(!env.Q2_BOARD)('Q2 board probe, economy v2 off and on', () => {
     for (const on of [false, true]) {
       ECON_V2.enabled = on;
       try {
-        const row = (forks: 'random' | 'smart') => [1, 3].map(h => boardProbe(h, BOARD_SEEDS, forks));
+        const seeds = env.Q2_BOARD_SEEDS ? seedsFor(Number(env.Q2_BOARD_SEEDS)) : BOARD_SEEDS;
+        const row = (forks: 'random' | 'smart') => [1, 3].map(h => boardProbe(h, seeds, forks));
         console.log(JSON.stringify({ v2: on, random: row('random'), smart: row('smart') }));
       } finally { resetEconV2Override(); }
     }

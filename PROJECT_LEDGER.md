@@ -7225,3 +7225,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - rank catch-up r3–r12 ≤ 0.25 h;
   - smoke 83.1% / 76.7%, wall 47.3%, seller 57.5%.
 - Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-020.md).
+
+<!-- change: 20261226-claude-v1-q2-027 -->
+### 20261226-claude-v1-q2-027 — Q2: E1b 268555b2 merged; the board still decides raids under v2 (guard live, 24 seeds: tileShare −0.2, boardDmg +4.4, heal +0.4)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` 268555b2.
+- `tests/econv2-guard.test.ts`: the lead's ±5-point board guard is live under LONG_GUARDS on 24 seeds. [Work log](worklogs/claude/20261226-claude-v1-q2-027.md).

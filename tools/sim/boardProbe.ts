@@ -44,3 +44,6 @@ export function boardProbe(hours: number, seeds: string[], forks: ForkPolicy, ra
   const net = (boardDmg - boardHeal + roomDmg) / n;
   return { winPct: 100 * wins / n, boardDmg: boardDmg / n, boardHeal: boardHeal / n, tileShare: net / (net + bossDmg / n), hpAtFinal: atFinal.reduce((a, b) => a + b, 0) / Math.max(1, atFinal.length) };
 }
+
+/** The probe's seeds: exp-a … exp-l are v08-board-bites' own 12; n > 12 adds exp-m, exp-n, … for a less noisy read. */
+export const seedsFor = (n: number) => Array.from({ length: n }, (_, i) => `exp-${String.fromCharCode(97 + (i % 26))}${i >= 26 ? Math.floor(i / 26) : ''}`);
