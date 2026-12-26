@@ -29,6 +29,7 @@ import { REMODEL_REVIEW_REASON } from '../engine/whyNot'; // v1.0 W4 R-018
 import { WhyNot } from './guide/Cues';
 import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v09-remodel.css';
+import { RemodelRead } from './hq/RemodelRead'; // S5 for R5: the read first
 import './drag/drag.css'; // after the editor's own sheet: the one-screen layout overrides the scrolling form
 import { SHAPE_TEXT, shapeFamily, type ShapeId } from '../engine/board'; // v0.12
 import { renovateBlock, renovateFloorPlan, renovatePreview, unlockedShapes } from '../engine/reshape'; // v0.12
@@ -74,7 +75,16 @@ const say = (text: string) => announce(text, { kind: 'toast' });
  * step. Plans, Renovate, synergies, the floor-plan check and layout codes are one tap away under "Plans and codes".
  */
 /** E2 (doc 71 §3.4): `endless` mounts the editor on the Endless Dungeon's floor plan: its own title, and no Renovate (the shape comes with the board). */
-export function FranchiseEditor({ company, act, n, onClose, endless }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string } }) {
+/**
+ * S5 for R5 (the lead, after Tommy's playtest): Remodel opens on the read (how the next party does here, what each remodel
+ * would do, the board, one primary). "Edit by hand" opens the full editor. Endless boards open straight on the editor.
+ */
+export function FranchiseEditor({ start = 'read', ...props }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string }; /** 'edit' skips the read (tests, deep links) */ start?: 'read' | 'edit' }) {
+  const [hand, setHand] = useState(!!props.endless || start === 'edit');
+  return hand ? <RemodelEditor {...props} /> : <RemodelRead company={props.company} act={props.act} n={props.n} onClose={props.onClose} onEdit={() => setHand(true)} />;
+}
+
+function RemodelEditor({ company, act, n, onClose, endless }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string } }) {
   const [steps, setSteps] = useState<RemodelOp[][]>([]);
   const [redo, setRedo] = useState<RemodelOp[][]>([]);
   const ops = useMemo(() => steps.flat(), [steps]);

@@ -8528,3 +8528,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged v1-build c6708293, keeping both sides in RaidView, V04App and BoardStage.
 - HQ's Partners card reads E1b's partnersEstimate. The Career sheet reads E8's promotionGains(next, c). E6's introAllows hides the rest of HQ and every attribute but Might during Dungeon 1.
 - Gates: tsc 0; vitest 3,368 passed and 189 skipped; phone e2e 80 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-018.md).
+
+<!-- change: 20261226-claude-v1-s5-019 -->
+### 20261226-claude-v1-s5-019 — S5 for R5: Remodel leads with the read (Tommy's playtest)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- Remodel opens on one screen:
+  - how many of the next party's 16 test raids the dungeon holds;
+  - the party's health room by room, naming the room that loses;
+  - every remodel option with its cost and result;
+  - the live board, now or after;
+  - one red primary that applies the best option.
+- When no plan helps, it names the real lever. "Edit by hand" opens the unchanged editor.
+- **Gates:** tsc 0; vitest 3,372 passed and 189 skipped; phone e2e 80 passed; axe clean. [Work log](worklogs/claude/20261226-claude-v1-s5-019.md).
