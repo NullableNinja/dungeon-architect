@@ -8964,3 +8964,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-026 -->
 ### 20261226-claude-v1-town-026 — merge `claude/v1-ui` (S5's Branch Offices room) into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-026.md).
+
+<!-- change: 20261226-claude-v1-town-027 -->
+### 20261226-claude-v1-town-027 — Town: Branch Offices opens S5's own room
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). The target is `{ room: 'branches' }`; the sheet workaround is removed.
+- Gates: tsc 0; vitest green; town e2e 4/4. [Work log](worklogs/claude/20261226-claude-v1-town-027.md).
