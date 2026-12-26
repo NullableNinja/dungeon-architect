@@ -24,7 +24,7 @@ import { PAGE_FEATURE, pageHidden, pageLock } from '../src/v04/ui/help/seen';
 import { STARS } from '../src/v04/engine/stars';
 import { PROJECTS } from '../src/v04/engine/projects';
 import { claimGuide, releaseGuide, resetGuide } from '../src/v04/ui/guide/queue';
-import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, startTour } from '../src/v04/ui/guide/Spotlight';
+import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, preloadSpotlight, startTour } from '../src/v04/ui/guide/Spotlight';
 import { PENDING_TOURS, departmentTour } from '../src/v04/ui/guide/tours';
 import { archiveOf } from '../src/v04/ui/polish/memoLog';
 import { targetOfWhere } from '../src/v04/ui/rooms';
@@ -58,6 +58,9 @@ const started = (seed: string) => baselineUnlocks({ ...newCompany(seed, 0), seen
 
 // v1.0 W8 C10: the reward reveal is a lazy chunk; load it (as the app's idle prefetch does) before the fake clocks start.
 beforeAll(async () => { prefetchScreens(run => run()); await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); });
+
+// v1.0 S6 (bundle budget): the Spotlight's overlay is its own chunk; load it once so the host renders it in the same pass.
+beforeAll(async () => { await preloadSpotlight(); }, 60_000);
 
 describe('B7 Handbook pages', () => {
   it('twelve new pages: registered, within the limits, no emoji, and the house-voice copy in handbook.json is used', () => {

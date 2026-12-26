@@ -9053,6 +9053,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-s2-012 — S2/R2: the statement's dock no longer sits over the sheet (the sheet scrolls, the dock is in the flow)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). CSS only. [Work log](worklogs/claude/20261226-claude-v1-s2-012.md).
 
+<!-- change: 20261226-claude-v1-s5-018 -->
+### 20261226-claude-v1-s5-018 — S5: claude/v1-build merged; Partners, cap-aware gains and the walkthrough read the real modules
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Merged v1-build c6708293, keeping both sides in RaidView, V04App and BoardStage.
+- HQ's Partners card reads E1b's partnersEstimate. The Career sheet reads E8's promotionGains(next, c). E6's introAllows hides the rest of HQ and every attribute but Might during Dungeon 1.
+- Gates: tsc 0; vitest 3,368 passed and 189 skipped; phone e2e 80 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-018.md).
+
 <!-- change: 20261226-claude-s6-017 -->
 ### 20261226-claude-s6-017 — S6 bundle budget: the Menu's lower half lazy; handbook.json split so the pages load with the Handbook
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). Entry JS gzip 550,669 → 543,159 (−7.5K of the −15K asked). The Menu's search results, settings, rows and "Where did it go?" are a lazy chunk prefetched on idle, and the button and "What should I do next?" stay eager. ChatGPT's handbook.json is now content/help/handbook-text.json (eager) plus handbook-pages.json (with the Handbook chunk), also out of the engine's content/*.json loaders. Evidence: vitest 2704 passed, 0 failed; phone e2e 78 passed. Remaining options in the work log. [Work log](worklogs/claude/20261226-claude-s6-017.md).
@@ -9431,3 +9438,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The headline reads "Holds 6 of 16 · The party beats your Final boss in 10".
 - When posting the best team holds more raids than any plan, the primary is "Post your best team" (8h: 6 → 10). When nothing helps, it is "Level up in Crew".
 - Gates: tsc 0; vitest 3,397 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-023.md).
+<!-- change: 20261226-claude-s6-020 -->
+### 20261226-claude-s6-020 — S6: lazy Spotlight overlay; contracts in souls with the Store; docs/24 path; E6/E7/E8 swapped in
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). The Spotlight overlay is its own chunk (bundle (b)). Bundle (c) is held: the placeholders are live copy for most explainers and glossary terms. docs/24 names content/help/. The contracts page says souls when E5's Store is on. E3's claim row reads "N to claim". E8's promotionTarget(rarity, c), E7's menu music and E6's next_step and coach_chips gates are in. Evidence: vitest 3391 passed, 0 failed; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-s6-020.md).
+
+<!-- change: 20261226-claude-s6-021 -->
+### 20261226-claude-s6-021 — S6: V04App holds the unlock memo during the walkthrough (lead-owned file, one line)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `pending` is empty while `!introAllows(company, 'unlock_memos')` (E6). Evidence: tsc 0; 290 related tests passed. [Work log](worklogs/claude/20261226-claude-s6-021.md).
+

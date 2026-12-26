@@ -25,7 +25,9 @@ import type { MotionChoice } from '../system/feel';
 import { Icon } from '../system/primitives';
 import type { PageId } from './handbookCore';
 import { runStep, stepTarget } from './runStep';
-import { openEvents } from '../liveEvents/store'; // E3: the store file, not the index (bundle budget)
+import { openEvents } from '../liveEvents/store';
+import { useMusicRoute } from '../music/cues';
+import { introAllows } from '../../engine/intro/progress'; // E3: the store file, not the index (bundle budget)
 import { whatNext, type ReadyPrompt, type WhatNext } from './whatNext';
 import './hub.css';
 
@@ -83,6 +85,9 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
   // A function is read only while the menu is open: readyForNext runs scratch raids for each new state.
+  useMusicRoute('menu'); // E7: the hub has the menu music while it is open
+  // E6: during the Dungeon 1 walkthrough the answer is absent unless the caller says otherwise (hidden means absent).
+  const showNext = p.showNext ?? introAllows(p.company, 'next_step');
   const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date()), { ready: typeof p.ready === 'function' ? p.ready(p.company) : p.ready }), [p.company, p.now, p.today, p.ready]);
   const run = (s: NextStep) => {
     play('tap'); p.onClose();
@@ -96,7 +101,7 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
     <label className="hh-search">{img('help')}
       <input ref={input} type="search" placeholder="Find a room or a rule" aria-label="Find a room or a rule" value={q} onChange={e => setQ(e.target.value)} data-help-search />
     </label>
-    {!q.trim() && p.showNext !== false && <NextCard answer={answer} onRun={run} />}
+    {!q.trim() && showNext && <NextCard answer={answer} onRun={run} />}
     <Suspense fallback={null}>
       <HubMoreLazy company={p.company} q={q} quick={p.quick} onQuick={p.onQuick} onGo={t => { p.onClose(); p.go(t); }} onRule={page => { p.onClose(); p.onHandbook(page); }}
         onHandbook={() => { p.onClose(); p.onHandbook(); }} onMoved={p.onMoved} onAtoZ={() => { p.onClose(); p.onAtoZ(); }} onSettings={() => { p.onClose(); p.onSettings(); }} />

@@ -110,7 +110,8 @@ function eventRow(c: CompanyState): NextStep | null {
   let sum, job;
   try { sum = eventsSummary(c); job = todaysJobLine(c); } catch { return null; }
   if (!sum.open) return null;
-  if (sum.ready > 0) return { id: 'event:claim', text: `${sum.name}: ${sum.ready} step${sum.ready === 1 ? '' : 's'} to claim`, why: `Rewards on the event track wait for you. ${sum.status}.`, cost: 'Free', free: true, go: { apply: true }, apply: x => x };
+  // E3: `ready` counts track steps, a finished Today's Job and a pending finale, so it says "N to claim" (as S7's Town card).
+  if (sum.ready > 0) return { id: 'event:claim', text: `${sum.name}: ${sum.ready} to claim`, why: `Rewards on the event track wait for you. ${sum.status}.`, cost: 'Free', free: true, go: { apply: true }, apply: x => x };
   if (job && !job.done) return { id: 'event:job', text: `Today's Job: ${job.text} (${abbreviate(job.progress)} of ${abbreviate(job.target)})`, why: `It pays Brownie Points on ${sum.name}'s track.`, cost: 'Free', free: true, go: { apply: true }, apply: x => x };
   return null;
 }
