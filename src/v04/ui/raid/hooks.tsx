@@ -22,6 +22,7 @@ export const RAID_COACH = {
   legend: 'raid.legend',
   board: 'raid.board',
   fork: 'raid.fork',
+  cards: 'raid.cards',
   trap: 'raid.trap',
   bossRoom: 'raid.boss-room',
   caption: 'raid.caption',
