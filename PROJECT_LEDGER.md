@@ -8888,3 +8888,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The BestFix row is read a frame behind, only while the list is open. It shows when the frontier's read needs a fix, and is hidden when Ready shows.
 - Remodel from the Town dismisses the statement, as "Back to the dungeon" does.
 - Gates: tsc 0; vitest 3,406 passed; full phone e2e 81 passed and 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-town-024.md).
+
+<!-- change: 20261226-claude-v1-town-025 -->
+### 20261226-claude-v1-town-025 — Town: routes into Dungeons (Remodel, Temp Agency) close a raid statement first; Dungeons keeps it
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's request from DEMO-1. Gates: tsc 0; vitest 3,407 passed; town and dungeons e2e 15/15. [Work log](worklogs/claude/20261226-claude-v1-town-025.md).
