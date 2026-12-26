@@ -17,10 +17,10 @@ const { execFileSync } = require('child_process');
 const BASE = path.resolve(__dirname, '../..');
 const SHOTS = process.argv.includes('--shots');
 const BANNED = [
-  ['shift', /\bshifts?\b/i], ['quarterly', /\bquarterly\b/i], ['desk', /\bdesks?\b/i], ['staff (verb/noun)', /\bstaff(ed|ing)?\b/i],
+  ['shift', /\bshifts?\b(?! supervisor)/i], ['quarterly', /\bquarterly\b/i], ['desk', /\bdesks?\b/i], ['staff (verb/noun)', /\bstaff(ed|ing)?\b/i],
   ['unstaffed', /\bunstaffed\b/i], ['manager', /\bmanagers?\b/i], ['interim', /\binterim\b/i], ['employees', /\bemployees?\b/i],
   ['roster', /\broster\b/i], ['M&A', /mergers? ?& ?acquisitions/i], ['Facilities & Maintenance', /facilities ?& ?maintenance/i],
-  ['Shareholder Relations', /shareholder relations/i], ['written off', /written off/i], ['herd', /\bherd\b/i], ['auto-path', /auto-?path/i], ['bones (folded into gold)', /\bbones\b/i], ['Case Files (now Memo)', /case files/i], ['Daily Briefing (now Memo)', /daily briefing/i],
+  ['Shareholder Relations', /shareholder relations/i], ['written off', /written off/i], ['herd', /\bherd\b/i], ['auto-path', /auto-?path/i], ['pow (say power)', /\d\s?pow\b/i], ['Intel/voucher (retired)', /\bintel(ligence)?\b|travel voucher/i], ['Employee #', /employee #/i], ['bones (folded into gold)', /\bbones\b/i], ['Case Files (now Memo)', /case files/i], ['Daily Briefing (now Memo)', /daily briefing/i],
 ];
 const LANES = fs.readdirSync(BASE).filter((d) => /^(lane\d|endless|events|shop|intro|bestiary)$/.test(d)).sort();
 
