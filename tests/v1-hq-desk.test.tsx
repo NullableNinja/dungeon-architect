@@ -206,3 +206,18 @@ describe('the rank cap lock on E8\'s read-outs (doc 70 §3.6.5)', () => {
     expect(rankCapInfo({ ...c, rank: MAX_RANK }).capped).toBe(true);
   });
 });
+
+describe('the Remodel entry (S5)', () => {
+  it('once Remodel opens, HQ links the frontier dungeon’s floor plan; before that it is absent (hidden, not greyed)', async () => {
+    const { isUnlocked } = await import('../src/v04/engine/unlocks');
+    const { frontierOf } = await import('../src/v04/ui/defend');
+    for (const name of ['fresh', '20h', 'v022-40h']) {
+      const c = load(name), now = Date.now();
+      const r = await render(c, now);
+      const row = r.host.querySelector('[data-hq="remodel"]');
+      expect(!!row, name).toBe(isUnlocked(c, 'remodel'));
+      if (row) expect(row.textContent).toContain(`Remodel Dungeon ${frontierOf(c).n}`);
+      await r.done(); r.host.remove();
+    }
+  });
+});

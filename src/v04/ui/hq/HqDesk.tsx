@@ -5,7 +5,7 @@
 // then search and the places that live elsewhere. Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
 // one place), so tiles and chips carry neutral counts. Clock out is gone: an empty in-tray says when it is a good place to
 // stop. Presentation only; every claim is the engine's own action.
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { PAGE_IDS } from '../../engine/album';
 import { activeDirective, envelopesHeld, letterAwaiting } from '../../engine/boardMeeting';
@@ -35,7 +35,11 @@ import { BUYOUT } from '../../engine/buyout';
 import { THEME_IDS } from '../../engine/types';
 import { rankCapInfo } from './caps';
 import { PARTNER_PCT, partnersEstimate, type PartnersEstimate } from './partners';
-import { LockChip, PartnerChip } from '../kit'; // K1's kit: one lock style (L1), the partners chip (doc 70 §3.4)
+import { LockChip, PartnerChip } from '../kit';
+import { DialogScope } from '../focus';
+import { FranchiseEditor } from '../lazyScreens'; // Remodel's own chunk, loaded when opened
+import { permitsLeft } from '../../engine/franchise';
+import { frontierOf } from '../defend'; // K1's kit: one lock style (L1), the partners chip (doc 70 §3.4)
 import './hq.css';
 
 export interface DeskTile { id: string; name: string; icon: UiIconName; value: string; caption: string; note?: string; target: NavTarget; feature?: FeatureId; locked?: string; branches?: boolean }
@@ -228,6 +232,9 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   const go = (t: NavTarget, feature?: FeatureId, branches?: boolean) => { play('tap'); onGo(t, feature); if (branches) requestBranchOffices(); };
   const byId = Object.fromEntries(tiles.map(t => [t.id, t]));
   const open = hub.filter(t => !t.locked).length;
+  // Remodel entry (S5): the floor plan of the frontier dungeon, one tap from HQ (it also stays on each dungeon).
+  const [remodel, setRemodel] = useState(false);
+  const front = frontierOf(c), raidHere = c.raid?.dungeon === front.n;
   return <div className="v4-screen v10-hq hq-desk hq-hub">
     <header className="hq-head"><h2>Company HQ</h2><small>Your rank and the company’s departments</small></header>
     <RankCard company={c} onOpen={() => go(rows.company!.target)} />
@@ -253,6 +260,10 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       : <button type="button" className="hq-tile ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
           <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small className="hq-st">{t.status}</small>
           {t.count ? <span className="hq-badge" aria-label={`${t.count} to claim`}>{t.count}</span> : null}</button>}</li>)}</ul>
+
+    {isUnlocked(c, 'remodel') && <button type="button" className="hq-remodel ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}>
+      <UiIcon name="floor" /><span><b>Remodel Dungeon {front.n}</b><small>{raidHere ? 'Locked during the raid' : `${permitsLeft(front)} permit${permitsLeft(front) === 1 ? '' : 's'} · move rooms and traps on its floor plan`}</small></span><span aria-hidden="true">›</span></button>}
+    {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} /></Suspense></DialogScope>}
 
     {(() => {
       const minis = FILED.map(([id, under]) => [byId[id], under] as const).filter((x): x is readonly [DeskTile, string] => !!x[0]);
