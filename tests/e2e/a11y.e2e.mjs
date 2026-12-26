@@ -188,3 +188,29 @@ test('UX pass 2: the 2-loss autopilot pause passes axe; its buttons are 44 px', 
   await checkHere(page, `${info.project.name} loss pause`);
   await tapSize(pause.locator('button'));
 });
+
+// C8-08 (docs/audits/2026-12-26-v029-final-qa.md): Settings › Text and Text size were browser-default fieldsets (a grey
+// frame, a thin legend) beside the paper groups. They now read like the Motion group: no frame, the same legend type.
+test('C8-08: the Text and Text size groups in Settings match the paper groups', async ({ app }) => {
+  const { page } = app;
+  await page.goto('./');
+  await expect(mainNav(page)).toBeVisible();
+  await dismissAway(page);
+  await openMenuItem(page, 'Settings');
+  const sheet = page.getByRole('dialog', { name: 'Settings' });
+  await expect(sheet).toBeVisible();
+  const look = await sheet.evaluate(root => {
+    const css = el => { const s = getComputedStyle(el); return { border: s.borderTopWidth, weight: s.fontWeight, family: s.fontFamily, size: s.fontSize, color: s.color }; };
+    const motion = root.querySelector('.ds-seg > legend');
+    return {
+      text: css(root.querySelector('.a11y-text-settings')), size: css(root.querySelector('.a11y-size')),
+      textLegend: css(root.querySelector('.a11y-text-settings > legend')), sizeLegend: css(root.querySelector('.a11y-size > legend')), motion: css(motion),
+    };
+  });
+  expect(look.text.border).toBe('0px');
+  expect(look.size.border).toBe('0px');
+  for (const k of ['weight', 'family', 'size', 'color']) {
+    expect(look.textLegend[k], `Text legend ${k}`).toBe(look.motion[k]);
+    expect(look.sizeLegend[k], `Text size legend ${k}`).toBe(look.motion[k]);
+  }
+});

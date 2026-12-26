@@ -5355,3 +5355,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Cause: the `stars` / `hostile_takeover` / `overtime_shifts` pages waited for FeatureIds that never shipped. They are lead drafts with pre-tuning numbers (reviews 6/15/24, now 9/18/27 from D4; Takeover "legendary", now 3 supply then 2 rare).
 - Fix: they show with Package A's own gates (Stars always; Takeover/Overtime "Opens after Dungeon 6" until the Projects clear); numbers read from `STARS`/`PROJECTS` in the fallback and corrected in `handbook.json`; `performance_stars` and `special_projects` retired (`RETIRED_PAGES`); `petty_cash` stays.
 - Tests: `tests/v1-explain.test.tsx` FQ-01 failed first, passes after; Handbook suites 449/449. [Work log](worklogs/claude/20261226-claude-final-qa-010.md).
+
+<!-- change: 20261226-claude-final-qa-011 -->
+### 20261226-claude-final-qa-011 — C8-08: Settings' Text and Text size groups match the paper groups
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged.
+- Fix: two token-only rules in `system/system.css`: no browser fieldset frame, the Motion segment's legend type.
+- Tests: new e2e `a11y` C8-08 failed first (2 px frame) on both sizes; a11y e2e 14/14 after; system lint passes. [Work log](worklogs/claude/20261226-claude-final-qa-011.md).

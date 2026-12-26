@@ -378,3 +378,8 @@ button.v10-hq-row { cursor: pointer; }
 @keyframes ds-hx-flash { 0%, 100% { filter: none; } 30% { filter: brightness(1.18); } }
 @keyframes ds-hx-thump { 0%, 100% { scale: 1; } 40% { scale: 1.035; } }
 @keyframes ds-jolt { 0%, 100% { translate: 0; } 30% { translate: 0 2px; } 65% { translate: 0 -1px; } }
+
+/* C8-08 (docs/audits/2026-12-26-v029-final-qa.md): Settings › Text and Text size read like the paper groups (the
+   Motion segment's legend, no browser frame). */
+.a11y-text-settings, .a11y-size { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s1); }
+.a11y-text-settings > legend, .a11y-size > legend { padding: 0 0 var(--s1); font: 800 var(--t-body)/1.2 var(--f-body); color: var(--ds-text); }
