@@ -6174,6 +6174,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
 
+
+
 <!-- change: 20261226-claude-lint-dirs-001 -->
 ### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
@@ -6283,6 +6285,34 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1, UI integrator and design reviewer). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (d4f73b9), K1 (e642914), S3 (3964f36), S4 (93d679d) and S5 (f528f4f, a460f34). Only the ledger conflicted; both sides were kept and ids deduped.
 - Gates on 8d429055: tsc 0; vitest 2,608 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS for each merge. The board is still the live diorama. 390×844 shots and design notes are in the work log. [Work log](worklogs/claude/20261226-claude-v1-i1-001.md).
+
+<!-- change: 20261226-claude-v1-k1-004 -->
+### 20261226-claude-v1-k1-004 — K1: HUD on the kit, v2 sheets, deep-red legacy primaries
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's priorities 1–3.
+- **HUD:** `Hud.tsx` uses the kit's `RankRing` and `WalletPill`. The DOM and names are unchanged and the "+" is kept (decisions-008).
+- **Sheets:** every Drawer gets the v2 paper sheet with a kraft head and the display-face title. First-time explainers (the "New Title" card) become a gold-framed card. New kit pieces: `SheetBody`, `ExplainerCard`.
+- **Primaries:** theme09's stitched tomato primaries take the deep red with no stitch, CSS only: results "Next raid", Forge, "Auto-equip", "Collect all", the raid's Roll and Play.
+- **Contrast:** the v2 sheet head let axe measure two chips that were under AA (crew filter counts 3.97, staffing "Swap with" 2.96). Their text now uses `--ink-strong`.
+- **Gates:** tsc 0; full vitest 2599 passed, 0 failed; build 0; phone e2e 78/78, 0 flaky. [Work log](worklogs/claude/20261226-claude-v1-k1-004.md).
+
+<!-- change: 20261226-claude-v1-k1-005 -->
+### 20261226-claude-v1-k1-005 — K1: HUD numbers abbreviated, a wallet for the raid, walkthrough tab hiding
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- **HUD numbers:** the pills show full digits under 10,000 and `abbreviate` above, so 47,168 reads "47.2K" (lead, doc 70 §3.6.1). This adds an optional `format` prop on `system/Odometer.tsx`; the default is unchanged (flagged for R6).
+- **Wallet anywhere:** `Hud.tsx` exports `WalletPills` and `useWallet(company, onGo?)` for S2's raid HUD; without `onGo` the rows are text.
+- **Walkthrough tabs:** `MainBar` takes `hidden` for E6's walkthrough (absent tabs, slot kept, Defend always shows). The lead passes it once `introTabVisible` lands.
+- **Gates:** tsc 0; full vitest 2605 passed, 0 failed; build 0; phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-k1-005.md).
+
+<!-- change: 20261226-claude-v1-s3-003 -->
+### 20261226-claude-v1-s3-003 — S3 Crew: approved words and the doc 70 number ladder
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3), following I1's review rules.
+- The footer reads "N empty posts". Its one primary is **Fill every paying post**, with the bill first. The Posts sheet is "All posts" in the menu. No "desk" appears in Crew or the monster file.
+- Crew numbers use the engine's suffix ladder, with the suffix drawn heavier. Lock chips wait for E8's engine read.
+- Gates: tsc 0; vitest 2,576 passed / 180 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-003.md).
+
+<!-- change: 20261226-claude-v1-s3-004 -->
+### 20261226-claude-v1-s3-004 — merge `claude/v1-build` (36a8227) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-004.md).
 
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
@@ -6512,15 +6542,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates on the merged build:** tsc 0; vitest 2620 passed / 180 skipped; LONG_GUARDS and replay 62/62. Full gates follow in `release.sh 0.32.0`. [Work log](worklogs/claude/20261226-claude-v0320-001.md).
 
 
-<!-- change: 20261226-claude-v1-k1-004 -->
-### 20261226-claude-v1-k1-004 — K1: HUD on the kit, v2 sheets, deep-red legacy primaries
-- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's priorities 1–3.
-- **HUD:** `Hud.tsx` uses the kit's `RankRing` and `WalletPill`. The DOM and names are unchanged and the "+" is kept (decisions-008).
-- **Sheets:** every Drawer gets the v2 paper sheet with a kraft head and the display-face title. First-time explainers (the "New Title" card) become a gold-framed card. New kit pieces: `SheetBody`, `ExplainerCard`.
-- **Primaries:** theme09's stitched tomato primaries take the deep red with no stitch, CSS only: results "Next raid", Forge, "Auto-equip", "Collect all", the raid's Roll and Play.
-- **Contrast:** the v2 sheet head let axe measure two chips that were under AA (crew filter counts 3.97, staffing "Swap with" 2.96). Their text now uses `--ink-strong`.
-- **Gates:** tsc 0; full vitest 2599 passed, 0 failed; build 0; phone e2e 78/78, 0 flaky. [Work log](worklogs/claude/20261226-claude-v1-k1-004.md).
-
 <!-- change: 20261226-claude-v1-s2-006 -->
 ### 20261226-claude-v1-s2-006 — S2: K1's kit; gold + opens the wallet sheet; N8 odds; walkthrough names; E3 tileDecor; E2 mirrored
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on I1's rulings. Merges claude/v1-ui. Display and seams only: no engine, save or replay change, and the shipped board's art and geometry are unchanged. [Work log](worklogs/claude/20261226-claude-v1-s2-006.md).
@@ -6530,6 +6551,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (82425188), K1 (1b87b59), S2 (1c09a1d) and S5 (0c89b89). BoardStage gains only opt-in props and attributes.
 - Gates on e7b056f7: tsc 0; vitest 2,648 passed, 2 failed (inherited from v1-build 82425188, reproduced there and reported), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-004.md).
+
 
 <!-- change: 20261226-claude-v1-k1-005 -->
 ### 20261226-claude-v1-k1-005 — K1: HUD numbers abbreviated, a wallet for the raid, walkthrough tab hiding
@@ -6592,6 +6614,88 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (8606324), S4 (b7a70a2), S5 (b57ed31), S6 (abb16df) and S7 (41d8ba1). The V04App import conflict (S4 wallet vs S6 HelpMenu) was resolved by keeping both. Ledger blocks were verified against every source branch. No board change.
 - Gates on 18617a5c: tsc 0; vitest 2,657 passed, 2 failed (inherited from v1-build 82425188), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-005.md).
+
+<!-- change: 20261226-claude-v1-k1-006 -->
+### 20261226-claude-v1-k1-006 — Q1-003: Defend names the empty boss room, from the board's read (lead-owned defend.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit because `defend.ts` is lead-owned (doc 78 §2).
+- **Empty room:** read from the gate's posts (`emptyBossGate`, the board's read), so the Defend tab and the board cannot disagree. A posted gate that the preview could not simulate reads Risky.
+- **Status:** the room is named, e.g. "Mini-boss room empty".
+- **Test:** `tests/v10-navigation.test.tsx` 22/22. [Work log](worklogs/claude/20261226-claude-v1-k1-006.md).
+
+<!-- change: 20261226-claude-v1-k1-007 -->
+### 20261226-claude-v1-k1-007 — K1: one rule for the second wallet pill (Q1-009), HUD numbers to N1–N2, S7's kit requests
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- **Second pill (Q1-009):** gold always; souls everywhere except the Treasury (gems) and the Forge (bones).
+- **HUD numbers:** full digits under 10,000, then 3 significant figures with doc 70's names ("47.2K", "1.67M"). `tests/v092-saves-safety.test.tsx` now reads the pill through `hudText`.
+- **S7's requests:**
+  - heading `level` on `RoomHead`/`StreetHead` (h2 by default on the street);
+  - `StreetArrow` with `count` and `disabled`;
+  - `KitButton variant="buy"`.
+- **Ledger:** removes two identical duplicate entries left by merge b5601b6.
+- **Gates:**
+  - tsc 0; build 0; phone e2e 78/78.
+  - Full vitest 2626 passed. Two failures, `art-int-scenes` and `ca1-art-wiring`, also fail on clean `claude/v1-build` 8242518; they are not from this branch. [Work log](worklogs/claude/20261226-claude-v1-k1-007.md).
+
+<!-- change: 20261226-claude-v1-town-009 -->
+### 20261226-claude-v1-town-009 — Town checked against A1's S1–S3 art; bunting behind the facades
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- I tested A1's processed art (`claude/v1-a1` 0fb0c5e9) in a throwaway merge. The skyline, `memo`, doors, lamp and parts all draw with no code change.
+- On this branch, the bunting now hangs behind the facades and higher, as in the mock.
+- Shots and notes: [work log](worklogs/claude/20261226-claude-v1-town-009.md).
+
+<!-- change: 20261226-claude-v1-s3-005 -->
+### 20261226-claude-v1-s3-005 — merge `claude/v1-ui` (381e9cc, K1's kit) and `claude/v1-build` (9c83b12) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-005.md).
+
+<!-- change: 20261226-claude-v1-s3-006 -->
+### 20261226-claude-v1-s3-006 — merge `claude/v1-build` (9c83b12) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. [Work log](worklogs/claude/20261226-claude-v1-s3-006.md).
+
+<!-- change: 20261226-claude-v1-s3-007 -->
+### 20261226-claude-v1-s3-007 — S3 burst 2: Crew on K1's kit, three facts per card, Staffing plan sizes, contract secondary
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3), from I1's review.
+- The Crew footer is the kit's `FootBar` with a `KitButton` primary, "Fill every paying post". Cards use the kit's portrait-card classes. The card foot is the status ("On duty" / "Break room"), so D13 no longer shows twice.
+- **Staffing plan drawer** (held for R3):
+  - the "PWR" chips became "Power";
+  - the Rebalance checkbox and the "temps" term are now 44 px;
+  - the e2e size check is restored.
+- The contract card's Sign button is secondary.
+- Gates: tsc 0; vitest 2,610 passed / 180 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-007.md).
+
+<!-- change: 20261226-claude-v1-s3-008 -->
+### 20261226-claude-v1-s3-008 — S3 Crew: the mock-up's words restored ("open desks", Staffing plan), per the lead's 17:10 ruling
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- The footer is the kit's `FootBar`, "N open desks", with the Staffing plan as the one primary. Staff every desk (bill first) is back in the menu, and "desk" wording is back. The kit, the numbers and the card changes stay. [Work log](worklogs/claude/20261226-claude-v1-s3-008.md).
+
+<!-- change: 20261226-claude-v1-s3-009 -->
+### 20261226-claude-v1-s3-009 — merge `claude/v1-build` (8242518, v0.32.0) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with the duplicate change ids removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-009.md).
+
+<!-- change: 20261226-claude-v1-s3-010 -->
+### 20261226-claude-v1-s3-010 — merge `claude/v1-ui` (4dc220f) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-010.md).
+
+<!-- change: 20261226-claude-v1-s3-011 -->
+### 20261226-claude-v1-s3-011 — S3 shots refreshed on the merged head; two upstream art test failures recorded
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- Mock-up | before | after shots regenerated.
+- Gates: tsc 0; phone e2e 155 passed / 1 skipped; vitest 2,638 passed / 2 failed / 180 skipped. The 2 failures (art-int-scenes, ca1-art-wiring) also fail on `claude/v1-build` 8242518 alone. [Work log](worklogs/claude/20261226-claude-v1-s3-011.md).
+
+<!-- change: 20261226-claude-v1-s2-007 -->
+### 20261226-claude-v1-s2-007 — S2: toasts below the HUD; the first-raid card at a third of the board; kit primaries; odds by role; useTileScreenPos
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on I1's notes and E3's request. Display and seams only. [Work log](worklogs/claude/20261226-claude-v1-s2-007.md).
+
+<!-- change: 20261226-claude-v1-s5-008 -->
+### 20261226-claude-v1-s5-008 — S5: Q1-010, no wall of padlocks on a new player's HQ
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Only open departments are tiles, and one "Next: Branch Offices · opens at Dungeon 1" line names the next. The rank card's cap chip is now readable on the dark card.
+- Gates: tsc 0; vitest 2,645 passed and 180 skipped; phone e2e 78 passed; a11y e2e re-run 7 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-008.md).
+
+<!-- change: 20261226-claude-v1-i1-006 -->
+### 20261226-claude-v1-i1-006 — I1: K1 HUD and Defend names, S3 Crew (mock-up words), S2 compact party card, S5 fresh HQ, S7 bunting in claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (59a585a, with lead-file commit 9efb77a), S7 (e301f80), S3 (00c0fd2, hold released), S2 (4fdc644) and S5 (c0e922b). The v1-build e6eaee62 Town conflict went back to S7. S6 6b1ad83 was dropped before pushing because it breaks the a11y e2e (.hh-next-k contrast 2.96) and went back to S6.
+- Gates on bb2e5504: tsc 0; vitest 2,661 passed, 2 failed (inherited from v1-build), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-006.md).
 <!-- change: 20261226-claude-v1-s4-005 -->
 ### 20261226-claude-v1-s4-005 — S4: E8 cap chips (stubbed), the diagnosed fix as the primary, the grid above the panel, the away sheet in the Sheet grammar
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4; AwayGoals for R4). Branch `claude/v1-s4`, to I1.

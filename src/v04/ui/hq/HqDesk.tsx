@@ -18,7 +18,7 @@ import { OFFLINE, reviewRaids } from '../../engine/data05';
 import { abbreviate } from '../../engine/format';
 import { careerView } from '../../engine/promotion';
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from '../../engine/talents';
-import { featureUnlock, isUnlocked, type FeatureId } from '../../engine/unlocks';
+import { featureUnlock, isUnlocked, nextLocked, type FeatureId } from '../../engine/unlocks';
 import type { Act } from '../act';
 import { RankBadge, UiIcon, type UiIconName } from '../art';
 import { requestBranchOffices } from '../empire/BranchOffices';
@@ -136,6 +136,16 @@ export function hubTiles(c: CompanyState, rows: Record<string, HqRow>, now: numb
   ];
 }
 
+/** Q1-010: the one locked department to name ("Next: …"): Branch Offices first (the first clear), else the next in the rollout. */
+export function nextHubTile(c: CompanyState, hub: readonly HubTile[]): HubTile | null {
+  const shut = hub.filter(t => t.locked);
+  if (!shut.length) return null;
+  const branches = shut.find(t => t.id === 'branches');
+  if (branches) return branches;
+  const id = nextLocked(c, shut.map(t => t.feature).filter((f): f is FeatureId => !!f));
+  return shut.find(t => t.feature === id) ?? shut[0]!;
+}
+
 /** The rooms inside the departments, still one tap from HQ until the Boardroom and Memo rooms land (with their parent). */
 const FILED: readonly [id: string, under: string][] = [
   ['strategy_board', 'Boardroom'], ['directors', 'Boardroom'], ['briefing', 'Memo'], ['board_meeting', 'Memo'], ['case_files', 'Memo'], ['site_visit', 'Rivals'], ['treasury', 'Town'],
@@ -228,7 +238,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   const trayMin = Math.round((EMPIRE_RULES.branches ? EMPIRE_RULES.trayHours : OFFLINE.fullHours) * 60);
   const go = (t: NavTarget, feature?: FeatureId, branches?: boolean) => { play('tap'); onGo(t, feature); if (branches) requestBranchOffices(); };
   const byId = Object.fromEntries(tiles.map(t => [t.id, t]));
-  const open = hub.filter(t => !t.locked).length;
+  const open = hub.filter(t => !t.locked).length, nextTile = nextHubTile(c, hub);
   // Remodel entry (S5): the floor plan of the frontier dungeon, one tap from HQ (it also stays on each dungeon).
   const [remodel, setRemodel] = useState(false);
   const front = frontierOf(c), raidHere = c.raid?.dungeon === front.n;
@@ -252,11 +262,12 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
     {after}
 
     <div className="hq-section-head"><h3>Departments</h3><small>{open} of {hub.length} open</small></div>
-    <ul className="hq-tiles hq-tiles--hub" aria-label="Departments">{hub.map(t => <li key={t.id}>{t.locked
-      ? <div className="hq-tile is-locked" data-hq={t.id} data-locked={t.feature ?? 'branches'}><UiIcon name="lock" /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small>{t.locked}</small></div>
-      : <button type="button" className="hq-tile ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
-          <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small className="hq-st">{t.status}</small>
-          {t.count ? <span className="hq-badge" aria-label={`${t.count} to claim`}>{t.count}</span> : null}</button>}</li>)}</ul>
+    {/* Q1-010: only what is open, then one line for the next one to open (no wall of padlocks) */}
+    {open > 0 && <ul className="hq-tiles hq-tiles--hub" aria-label="Departments">{hub.filter(t => !t.locked).map(t => <li key={t.id}>
+      <button type="button" className="hq-tile ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
+        <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small className="hq-st">{t.status}</small>
+        {t.count ? <span className="hq-badge" aria-label={`${t.count} to claim`}>{t.count}</span> : null}</button></li>)}</ul>}
+    {nextTile && <p className="hq-next-unlock" data-next-dept={nextTile.id}><LockChip what={`Next: ${nextTile.name} · ${nextTile.locked!.charAt(0).toLowerCase()}${nextTile.locked!.slice(1)}`} /></p>}
 
     {rows.gear && <button type="button" className="hq-remodel hq-gear ds-press" data-hq="gear" onClick={() => go(rows.gear!.target, rows.gear!.feature)}>
       <UiIcon name={rows.gear.icon} /><span><b>Gear</b><small>Inventory, loadouts and auto-equip</small></span><span aria-hidden="true">›</span></button>}
