@@ -9568,3 +9568,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - board-bites hpAtFinal 0.671 (≤ 0.68, here).
 - Evidence: tests/h1-d1-onramp failed first; tsc 0; full vitest 3545 passed. [Work log](worklogs/claude/20261226-claude-h1-012.md).
 
+<!-- change: 20261226-claude-h1-014 -->
+### 20261226-claude-h1-014 — the advice odds play whole scratch raids; strengthNote prices the promotion path (Tommy's save)
+- Date: 2026-12-26 UTC. Actor: Claude (H1). On a Tommy-like save (rank 5, D5, 26K gold, attributes 40) the boss-room odds and the statement's forecast both said Long odds, while full raids won 8 of 8.
+  - `nextRaidOdds` now plays 4 whole scratch raids.
+  - `strengthNote`'s promotion line gives levels, gold and hours, with income including Branch Offices.
+  - The price floor is a quarter of the wallet; odds are read for at most 6 candidates and not when already Likely win.
+- The forecast is routed to E1/S2. Training at Lv 40 (about 754K gold to the cap) is routed to E1.
+- Evidence: the advice tests pass 18/18; tsc 0; full vitest 3545 passed. [Work log](worklogs/claude/20261226-claude-h1-014.md).
+
