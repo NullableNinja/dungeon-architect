@@ -8646,3 +8646,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - E7 put `page_complete`, `records_complete` and `secret` into E4b's `dossier/cues.ts` at the moment itself (claude/music-procedural 549e2a1): the ceremony and the ink lift. My two room-level stinger calls are removed so each plays once. `useMusicRoute('bestiary')` stays.
 - Evidence: tsc 0; `tests/bestiary` 56 passed.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-018.md).
+
+<!-- change: 20261226-claude-e5-012 -->
+### 20261226-claude-e5-012 — Q1-022: the Store shows today's items first, one "Coming with the app" list, no PvP noise, one back button
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- One page instead of two tabs: balance → **Buy with gems** (items usable today) → **Earned in play** → **Coming with the app** (unbuilt gem items and every money product in one list, one note, plain rows, no dead buttons).
+- "PvP effect" shows only on an item that has one (none in v1.0); the catalogue still records `pvp: 'none'` and the test still holds it.
+- `StoreScreen` takes `embedded`; the preview hub entry uses it, so only the hub's "‹ New in preview" bar shows.
+- Shots: [store.png](docs/qa/e5/store.png), [store-embedded.png](docs/qa/e5/store-embedded.png) (the old two-tab shots removed). [Work log](worklogs/claude/20261226-claude-e5-012.md).
