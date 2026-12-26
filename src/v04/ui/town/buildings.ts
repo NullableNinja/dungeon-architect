@@ -22,6 +22,8 @@ import { ART_LIBRARY, type TownBox, type TownPiece } from '../../engine/artLibra
 import { v05File } from '../artFiles';
 import { frontierOf } from '../defend';
 import { inTray } from '../hq/inTray';
+import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
+import { requestBranchOffices } from '../empire/BranchOffices';
 import type { NavTarget } from '../rooms';
 
 /** doc 59 §2: the runtime ids (src/v04/art/v05/town/<id>-base.webp, <id>-lit.webp, <id>-<part>-<n>.webp). */
@@ -84,6 +86,8 @@ export interface Building {
   district: DistrictId;
   /** Where Go in goes (an existing screen), or null for a planned place with no screen yet. */
   target: NavTarget | null;
+  /** Runs just before Go in navigates (e.g. asks the Company room to open its Branch Offices sheet). */
+  prepare?: () => void;
   /** The rollout department that opens it (engine/unlocks.ts); none = open from the first minute. */
   feature?: FeatureId;
   state: (c: CompanyState, now: number, today: string) => FacadeState;
@@ -94,7 +98,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const supervisors = (c: CompanyState) => c.dungeons.filter(d => d.manager).length;
 
 /**
- * Redesign v2 (town-d, LANGUAGE §2b): 13 places in three districts, in street order. The merge map folds the Archive
+ * Redesign v2 (town-d, LANGUAGE §2b): 13 places in three districts, in street order (by importance: Tommy, 2026-12-26). The merge map folds the Archive
  * (Case Files) into the Memo from the Board; until the Memo room lands, the Memo is the Daily Briefing and Case Files
  * stay on HQ.
  */
@@ -114,6 +118,16 @@ export const BUILDINGS: readonly Building[] = [
       const n = c.tavern.candidates.length;
       return { status: n ? `${plural(n, 'candidate')} · ${free ? 'next hire free' : `from ${abbreviate(hirePrice(c))} gold`}` : 'No candidates today',
         free: free ? 'Free hire' : undefined };
+    } },
+  // Tommy (2026-12-26): "you still make it next to impossible to access even the Branch Offices". Third on the street, one
+  // tap to its sheet; the card is the supervisors and takings per hour, a to-do only when a level-up is affordable.
+  { id: 'branches', name: 'Branch Offices', district: 'main', target: { room: 'company' }, prepare: requestBranchOffices,
+    state: (c, now) => {
+      const cleared = c.dungeons.filter(d => d.cleared).length, supervised = c.dungeons.filter(d => d.manager).length;
+      if (!cleared) return { locked: 'Opens after Dungeon 1', status: 'Opens after Dungeon 1' };
+      const ready = levelAllPlan(c, DEFAULT_WINDOW, now, 1).buys.length > 0;
+      return { status: `${supervised} of ${cleared} supervised · ${abbreviate(totalTakings(c))} gold/h`,
+        count: ready ? 'Level-up ready' : undefined, sub: ready ? 'A supervisor level-up pays for itself' : undefined };
     } },
   // Package D §10: Head Office is HQ's building, so it opens the HQ desk and carries the in-tray count.
   { id: 'headoffice', name: 'Head Office', district: 'main', target: { room: 'hq' },
@@ -160,8 +174,6 @@ export const BUILDINGS: readonly Building[] = [
   { id: 'shareholders', name: 'Buyout', district: 'uptown', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
     state: c => { const s = buyoutShares(c);
       return { status: s > 0 ? `Offer: ${plural(s, 'partner')}` : 'No offer yet', frames: { frames: 1 + Math.min(2, c.buyouts ?? 0) } }; } }, // a portrait per buyout
-  { id: 'branches', name: 'Branch Offices', district: 'uptown', target: { room: 'dungeons' }, feature: 'divisions',
-    state: c => ({ status: `${plural(c.dungeons.length, 'dungeon')} in the portfolio` }) },
 ];
 
 /** A building's state with its rollout lock applied: a closed department is a fenced lot that says when it opens. */
