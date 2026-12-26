@@ -5514,3 +5514,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-bestiary-003 -->
 ### 20261226-claude-bestiary-003 — D1 intro adopts the story beat (b9c) and the shipped D1 parties
 - Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer). Doc 75 §10 updated; docs only. [Work log](worklogs/claude/20261226-claude-bestiary-003.md).
+
+<!-- change: 20261226-claude-bestiary-004 -->
+### 20261226-claude-bestiary-004 — Bestiary prototype: banned word "staff" removed from on-screen copy
+- Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer). From the orchestrator's review of b314fa3. `validate.py` PASS. [Work log](worklogs/claude/20261226-claude-bestiary-004.md).

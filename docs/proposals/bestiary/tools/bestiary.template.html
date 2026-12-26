@@ -218,7 +218,7 @@
     let body = `<div class="b-id">${portrait}<div><h2>${name}</h2><p>${sub}</p>${L === 1 ? `<p style="margin-top:6px">${m.silhouetteHint}</p>` : ''}${L >= 2 ? `<p style="margin-top:6px;color:var(--text)"><b>${m.basics}</b></p>` : ''}</div></div>${track}`;
     if (L >= 2) {
       const stat = (label, v, est) => `<div class="k-stat"><small>${label}</small><b class="${est ? 'est' : ''}">${v}</b></div>`;
-      body += `<div class="b-sec"><h3>Live statistics · your company</h3><div class="k-stats">${stat('On staff', st.onStaff)}${stat('Best level', 'Lv ' + st.bestLevel)}${stat('Best grade', GRADE_T[st.bestGrade])}${stat('Raids on duty', K.fmt(st.estPosted), 1)}${stat('Heroes downed', K.fmt(st.estDowns), 1)}${stat('Merged', L >= 4 ? '1+' : '0', 0)}</div></div>`;
+      body += `<div class="b-sec"><h3>Live statistics · your company</h3><div class="k-stats">${stat('In crew', st.onStaff)}${stat('Best level', 'Lv ' + st.bestLevel)}${stat('Best grade', GRADE_T[st.bestGrade])}${stat('Raids on duty', K.fmt(st.estPosted), 1)}${stat('Heroes downed', K.fmt(st.estDowns), 1)}${stat('Merged', L >= 4 ? '1+' : '0', 0)}</div></div>`;
     }
     if (L >= 3) {
       body += `<button type="button" class="k-row ds-press" data-open="sh-file">${K.gameIcon('v05/ui/stamp-confidential.webp', '')}<span><span class="k-row-t">Read the personnel file</span><span class="k-row-m">Backstory, review, likes, incidents</span></span><span>${K.svg.next}</span></button>`;
@@ -245,7 +245,7 @@
     } else if (L === 1) {
       body += lock('Basics', 'Hire one at the Tavern. It appears there from rank 2.');
     } else {
-      body += lock('Silhouette', 'Reach rank 2. Uncommon staff start applying at the Tavern.');
+      body += lock('Silhouette', 'Reach rank 2. Uncommon monsters start applying at the Tavern.');
     }
     const prim = [
       ['Raise company rank · Head Office', 'data-goto-room="../../lane4/hq/index.html"'],
