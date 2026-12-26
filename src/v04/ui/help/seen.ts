@@ -7,9 +7,11 @@ import { UNLOCKS } from '../../engine/data';
 import { directorsOf } from '../../engine/directors';
 import { monsterRarity } from '../../engine/recruit';
 import { promotionTarget } from '../../engine/roster';
+import type { MonsterRarity } from '../../engine/types';
 import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
 import type { CoachId, ExplainerId, PageId } from './handbook';
+import { featureOn } from '../../engine/features'; // v1.0 S6
 import { FEATURE_IDS, announceMark, announcementPending, isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
 
 /**
@@ -115,12 +117,18 @@ export const V07_EXPLAINER_THRESHOLDS = { caseFilesCards: 10, auditItemLevel: 20
 
 /** Distinct Case Files cards filed (the binder's own count). */
 export const cardsFiled = (c: CompanyState) => ALBUM_PAGES.reduce((t, id) => t + pageProgress(c, id).owned, 0);
+/**
+ * E8 (via I1): `promotionTarget(rarity, company)` so capped grades don't count as mergeable once caps are on. Until E8's
+ * two-argument signature reaches this branch, the company is passed through this typed view (ignored by today's
+ * one-argument function). Drop the wrapper and call `promotionTarget(rarity, c)` once engine/caps.ts is merged.
+ */
+const promotionTargetFor = promotionTarget as (rarity: MonsterRarity, c: CompanyState) => MonsterRarity | null;
 /** True when three monsters of one type and rank exist that a merge could promote (below epic). */
 export function promotableTrio(c: CompanyState): boolean {
   const groups = new Map<string, number>();
   for (const m of c.monsters) {
     const rarity = monsterRarity(m);
-    if (!promotionTarget(rarity)) continue;
+    if (!promotionTargetFor(rarity, c)) continue; // E8: capped grades are not mergeable once caps are on
     const key = `${m.type}:${rarity}`;
     const n = (groups.get(key) ?? 0) + 1;
     if (n >= 3) return true;
@@ -211,6 +219,11 @@ export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
   // v1.0 B7 (docs/43 C6): Silent Partners with the buyout; the Competitor Analysis meta with its department.
   silent_partners: 'buyout', intel_division: 'site_visits', market_research: 'site_visits', contract_terms: 'site_visits', hall_of_records: 'site_visits',
 };
+/** v1.0 S6 (Q1-012): the Handbook page that explains a department (its own id first), so a lock chip can open it. */
+export function pageOfFeature(f: FeatureId): PageId | null {
+  const pages = (Object.keys(PAGE_FEATURE) as PageId[]).filter(id => PAGE_FEATURE[id] === f);
+  return pages.find(id => id === (f as string)) ?? pages[0] ?? null;
+}
 /**
  * FQ-01 (docs/audits/2026-12-26-v029-final-qa.md): Package A shipped without FeatureIds, so its split pages (stars,
  * hostile_takeover, overtime_shifts) follow its own gates: Stars count from the first raid; Special Projects open at the
@@ -218,8 +231,9 @@ export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
  */
 export const RETIRED_PAGES: readonly PageId[] = ['performance_stars', 'special_projects'];
 const PROJECT_PAGES: readonly PageId[] = ['hostile_takeover', 'overtime_shifts'];
-/** Whether a page is left out of the Handbook (a retired duplicate). */
+/** Whether a page is left out of the Handbook (a retired duplicate, or a v1.0 feature whose switch is off). */
 export function pageHidden(_c: CompanyState | undefined, id: PageId): boolean {
+  if (id === 'live_events') return !featureOn('liveEvents'); // v1.0 S6: a page for a switched-off feature is absent
   return RETIRED_PAGES.includes(id);
 }
 /** "Opens after Dungeon 3" while a page's department is still closed (it would spoil the rollout), else null. */

@@ -1,19 +1,12 @@
 // S5 (doc 78): the rank card's cap lock (LANGUAGE §3b L1; doc 70 §3.6.5: "Rank cap 3 · rises at Dungeon 5").
-// Built on E8's engine/caps.ts (claude/v1-e8, behind the caps switch). Until that lands on claude/v1-build, the
-// stubs below stand in with E8's exact names and shapes and today's rule (no rank cap). The swap is one line:
-//   import { capDungeon, capFor, capRow, rankCapped, whyCapped } from '../../engine/caps';
+// Built on E8's engine/caps.ts (behind featureOn('caps'); with caps off capFor is Infinity, so the card shows today's
+// rule: no dungeon cap below the top of the ladder).
 import type { CompanyState } from '../../engine/company';
 import { MAX_RANK } from '../../engine/data';
-
-// ---- stubs for E8's exports (caps off: Infinity, false, null) ----
-const capFor = (_c: CompanyState, _kind: 'rank'): number => Infinity;
-const rankCapped = (_c: CompanyState): boolean => false;
-const whyCapped = (_c: CompanyState, _kind: 'rank'): string | null => null;
-const capRow = (_n: number): { rank: number } => ({ rank: Infinity });
-const capDungeon = (c: CompanyState): number => Math.max(1, c.dungeons.filter(d => d.cleared).length + 1);
+import { capDungeon, capFor, capRow, rankCapped, whyCapped } from '../../engine/caps'; // E8 (engine/caps.ts, behind featureOn('caps'))
 
 /** E8's read-outs, injectable for tests. */
-export interface CapSource { capFor: typeof capFor; rankCapped: typeof rankCapped; whyCapped: typeof whyCapped; capRow: typeof capRow; capDungeon: typeof capDungeon }
+export interface CapSource { capFor: (c: CompanyState, kind: 'rank') => number; rankCapped: (c: CompanyState) => boolean; whyCapped: (c: CompanyState, kind: 'rank') => string | null; capRow: (n: number) => { rank: number }; capDungeon: (c: CompanyState) => number }
 const E8: CapSource = { capFor, rankCapped, whyCapped, capRow, capDungeon };
 
 export interface RankCapInfo {

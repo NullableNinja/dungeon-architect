@@ -5,6 +5,7 @@ import { DAILY_REWARD, claimObjective, claimableCount, ensureDaily, localDateKey
 import { Drawer } from './paper';
 import { objectiveFlavor } from '../engine/text07'; // v0.7 art plumbing: daily.json flavour subtitles
 import type { Act } from './act';
+import { TodaysJobMemoEntry } from './liveEvents/TodaysJob'; // E3: the file itself, not the index (small entry bundle)
 import { withReward } from './reward/store'; // v0.8 WP-06
 import { claimMoment } from './reward/moments'; // v0.8 WP-06
 import { ClassGlyph, classGlyphUrl, companyArtUrl } from './art05'; // Paper Material batch 4: Briefing clipboard and objective icons
@@ -73,6 +74,7 @@ export function DailyBriefingPanel({ company, act, today }: { company: CompanySt
         </li>;
       })}
     </ul>
+    <TodaysJobMemoEntry company={company} act={act} />{/* E3 doc 72 §5.5: Today's Job while an event runs; nothing otherwise */}
     <div className="v7-briefing-foot">
       <span>{done}/{daily.objectives.length} filed today · all three: a free Supply Crate</span>
       <span><BriefingIcon id="briefing_streak" className="v7-seal-icon" />Streak: {daily.streak} {plural(daily.streak, 'day')} · every {DAILY_REWARD.streakDays}th complete day pays +{DAILY_REWARD.streakGems} gems</span>

@@ -104,14 +104,14 @@ export async function selectRoom(page, name) {
   }
   await expect(roomTitle(page)).toHaveText(name === 'HQ' ? 'Company HQ' : name);
 }
-/** Package D: Settings, the Handbook, Everything A to Z and Clock out live in the HUD's Menu. */
+/** Package D: Settings, the Handbook and Everything A to Z live in the HUD's Menu (v1.0 S6: the help hub sheet). */
 export async function openMenuItem(page, name) {
   await dismissTip(page);
   await button(page, 'Menu').tap();
-  const menu = page.getByRole('menu', { name: 'Menu' });
-  await expect(menu).toBeVisible();
-  await menu.getByRole('menuitem', { name: new RegExp(`^${name}`) }).tap();
-  await expect(menu).toBeHidden();
+  const sheet = page.getByRole('dialog', { name: 'Menu' });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('menuitem', { name: new RegExp(`^${name}`) }).tap();
+  await expect(sheet).toBeHidden();
 }
 /** v0.9 name kept for older callers. */
 export const selectTab = selectRoom;

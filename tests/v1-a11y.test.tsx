@@ -201,7 +201,8 @@ describe('V04App in jsdom', () => {
       if (go) { await click(bar(go)); await calm(); }
       found.push(...(await axeRun(document.body)).map(v => `${go ?? 'dungeons'} ${v}`));
     }
-    await click(document.querySelector('[data-hq="hire"]')); // Package B: the Tavern is a drill-in (Town, Crew or HQ)
+    await click(bar('crew')); await calm();
+    await click(document.querySelector('[data-crew-hire]')); // Package B: the Tavern is a drill-in (Town or Crew; S5 retired HQ's chip)
     await calm();
     found.push(...(await axeRun(document.body)).map(v => `tavern ${v}`));
     await click(document.querySelector('[data-hq="gear"]') ?? (await click(bar('hq')), document.querySelector('[data-hq="gear"]')));
@@ -243,6 +244,7 @@ describe('V04App in jsdom', () => {
   it('Settings › Readable text and Large size apply at once and are saved', async () => {
     await mount();
     await click(document.querySelector('button[aria-label="Menu"]')); // Package D: Settings is in the HUD's Menu
+    for (let i = 0; i < 50 && !document.querySelector('[data-menu="settings"]'); i++) await settle(20); // v1.0 S6: the Menu's rows are a lazy chunk
     await click(document.querySelector('[role="menuitem"][data-menu="settings"]'));
     const sheet = document.querySelector('[role="dialog"][aria-label="Settings"]')!;
     const box = [...sheet.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find(i => i.parentElement?.textContent?.includes('Readable text'))!;
