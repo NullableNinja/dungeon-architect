@@ -24,14 +24,8 @@ export const instanceWeek = (instance: string): number | null => { const m = /@(
 export const openAfterRaids = (preview = PREVIEW_CALENDAR): number => (preview ? 0 : OPEN_AFTER_RAIDS);
 export const eventsOpen = (c: CompanyState, day: number | null): boolean => featureOn('liveEvents') && day !== null && c.counters.raids >= openAfterRaids() && weekIndex(day) >= 0;
 
-/** The Fire Drill is live now: its calendar hour, or a Rain Check hour running. */
-export function drillLive(ev: LiveEventsState, clock: LocalClock, nowMs: number): boolean {
-  const day = dayNumber(clock.day); if (day === null) return false;
-  const week = weekIndex(day); if (week < 0) return false;
-  const flash = weekPlan(week).flashes.find(f => f.id === 'fire_drill');
-  if (flash && flashLive(flash, weekday(day), clock.hour)) return true;
-  return ev.drill?.week === week && typeof ev.drill.rainUntil === 'number' && nowMs < ev.drill.rainUntil;
-}
+export { drillLive } from './drill';
+import { drillLive } from './drill';
 
 /** The finale: unclaimed steps and envelopes are paid at today's R; the summary waits for the hub. */
 function finale(c: CompanyState, ev: LiveEventsState): CompanyState {

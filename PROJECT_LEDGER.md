@@ -7068,3 +7068,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - The one failure is `v10-navigation` "Escape and Back close the top sheet first", which passes alone twice (21/21 each): the load flake noted in 20261226-claude-e3-018. The base's two art failures are gone at ffc765f.
 - E7 trial: tsc 0; `eventSfxReady()` is true; events + music + sfx tests 183 passed.
 - [Work log](worklogs/claude/20261226-claude-e3-026.md).
+
+<!-- change: 20261226-claude-e3-027 -->
+### 20261226-claude-e3-027 — E3: lazy-load live events (bundle budget): runtime, strip, hub, memo entry, preview screen
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- The lead's bundle task: on claude/v1-demo 1498cd60 the entry JS was 615,949 gzip against Q3's 575,000, and live events was the largest eager part. The events code now loads lazily.
+- Eager (small):
+- Lazy chunks: `RaidStrip.tsx` (the strip), `HostImpl.tsx` (hub and launcher), `EventsHub.tsx` and `Shredder.tsx`, `TodaysJobImpl.tsx`, and the tick/track/actions engine. `loadPlugins.ts` (the E3b/E3c UI registrations) now loads only with the hub.
+- The V04App import line changes in the next, separate lead-seam commit.
+- Entry measured with the same in-memory Vite build as Q3's perf-budget test (gzip level 9): before (HEAD 67981a95) entry JS 555,590; after 548,562, so −7,028 bytes on E3's branch alone.
+- E3's own eager code went from 75.7K to 36.5K raw. The lazy chunks are EventsHub 4,658, tick 2,909, RaidStrip 1,396, actions 593, HostImpl 486 and runtime 72 (gzip).
+- [Work log](worklogs/claude/20261226-claude-e3-027.md).
