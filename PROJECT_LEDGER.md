@@ -9197,3 +9197,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-features, v1-ui, v1-town @ c8f1094f, h1, e2, e3, s2, s3, s5, s6 and k1. RosterUi takes S3's own E5 and E8 reconciliation; V04App keeps `introTabVisible` and `readyForNext`. Ledger deduped (ids unchanged). Skipped: none.
 - Cross-stream fix: the live-events art-intake test checks the stand-in SVG on `BinIcon`, because S7's Events place hides the floating launcher.
 - Evidence: tsc 0; vitest 3470 passed, the known budget failing (583,471 > 575,000) and live-events-ui now 14/14; preview build OK; smoke clean; the street places open with 0 errors. [Work log](worklogs/claude/20261226-claude-demo1-011.md).
+
+<!-- change: 20261226-claude-hubfab-002 -->
+### 20261226-claude-hubfab-002 — Preview hub button meets the 24 px target size
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2's VITE_PREVIEW phone e2e left one failure: a11y.e2e.mjs:22 (20h save, Menu) reported target-size on `.pv-fab` at 70.9×22 px.
+- `ui/preview/preview.css`: height 22 → 24 px, plus min-width 44 px. It moves up 1 px to keep the same gap under the HUD.
+- Gate: the system-lint and preview-hub tests. [Work log](worklogs/claude/20261226-claude-hubfab-002.md).
