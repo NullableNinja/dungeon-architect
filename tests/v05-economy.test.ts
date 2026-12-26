@@ -35,7 +35,8 @@ describe('v0.5 economy pacing', () => {
     // (was 100%); no unbroken gold-starved stretch over 20 minutes (was the whole first 3 h).
     // v0.9 ruling (lead): Remodel synergies on every board moved the 20th hire to 3.01 h on this seed set; 36 s over a
     // 3 h target is noise, so the guard allows 3.05 h. Re-tighten if it drifts further.
-    expect(r.monsterHours[20], 'monster #20').toBeLessThanOrEqual(3.05);
+    // Lead ruling 2026-12-26 (H1's finding; Q2 change 20261226-claude-v1-q2-024): the simulated player seats a short crew as the game does (coverFirst: every boss room guarded first, simulate.ts seatPosts), no longer stacking the Heart: H1's trial read 3.14 h, so the guard is 3.2 h.
+    expect(r.monsterHours[20], 'monster #20').toBeLessThanOrEqual(3.2);
     const early = firstHours(r, 3);
     expect(early.starved).toBeLessThanOrEqual(0.25);
     expect(early.fill).toBeGreaterThanOrEqual(0.9);
