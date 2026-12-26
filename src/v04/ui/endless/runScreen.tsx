@@ -32,10 +32,12 @@ import { useOverlay } from '../shell/overlay';
 import { armTapShield } from '../shell/tapShield';
 import { prefersReducedMotion } from '../juice/motion';
 import { announce } from '../a11y/announce';
+import { DisplayHeading, KitButton, Panel, TitleBar } from '../kit';
+import { runCue, useRunMusic } from './runMusic';
 import './run.css';
 
 export type RunSpeed = 1 | 2 | 4;
-const KIND_LABEL = { party: 'Party floor', raider: 'Corporate raider', nemesis: 'The Nemesis' } as const;
+const KIND_LABEL = { party: 'Party', raider: 'Raider', nemesis: 'Nemesis' } as const;
 const GATE_NAME = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Final boss room' } as const;
 const END_TITLE: Record<RunSummary['end'], string> = { clocked_out: 'Clocked out', fell: 'Overtime is over', max_floor: 'Top floor reached' };
 
@@ -58,20 +60,20 @@ export function EndlessRunCard({ company, act, now, onOpen }: { company: Company
   const tickets = runTickets(company, now);
   const best = endlessBestFloor(company);
   const start = () => { if (!going) act(c => clockIn(c, Date.now()), 'card'); onOpen(); };
-  return <section className="er-card" data-endless-run-card aria-label="Overtime">
+  return <Panel className="er-card" data-endless-run-card aria-label="Overtime">
     <div className="er-card-head">
-      <h3>Overtime</h3>
+      <DisplayHeading level={3} size="h1">Overtime</DisplayHeading>
       <span className="er-tickets" aria-label={`${tickets} of ${RUN_TICKETS.cap} Overtime tickets`}>
         {Array.from({ length: RUN_TICKETS.cap }, (_, i) => <i key={i} className={i < tickets ? 'full' : ''} aria-hidden="true" />)}
       </span>
     </div>
     <p>Party after party walks your board, each floor {ENDLESS_RUN.floorStepPct}% tougher. Your crew&apos;s stamina carries over. Clock out any time and keep the bank.</p>
     <p className="er-card-meta"><span>Best floor <b>{best}</b></span>{tickets < RUN_TICKETS.cap && <span>Next ticket in {Math.ceil(runNextTicketHours(company, now))} h</span>}</p>
-    <button type="button" className="v4-primary er-go" data-endless-clock-in disabled={!!block && !going} onClick={start}>
-      <b>{going ? `Resume · floor ${runOf(company)!.floor}` : 'Clock in'}</b>
-      <small>{going ? 'Your bank is waiting' : block ?? 'Spends one ticket'}</small>
-    </button>
-  </section>;
+    <KitButton variant="primary" wide className="er-go" data-endless-clock-in reason={!going && block ? block : undefined} onClick={start}
+      sub={going ? 'Your bank is waiting' : block ?? 'Spends one ticket'}>
+      {going ? `Resume · floor ${runOf(company)!.floor}` : 'Clock in'}
+    </KitButton>
+  </Panel>;
 }
 
 // ---------- playback ----------
@@ -129,6 +131,25 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
     return () => window.clearTimeout(t);
   }, [auto, playing, r?.floor, r?.done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (r?.done) setAuto(false); }, [r?.done]);
+  // Music (doc 77, through runMusic.ts): the run's bed, the boss bed on boss-room beats and raider/Nemesis floors; cues
+  // when a boss room downs the party, when a floor is held (after its playback), and when the bank is paid.
+  const beat: FloorStep | undefined = pb && last ? last.steps[pb.step] : undefined;
+  const bossy = beat?.kind === 'boss' || (!!r && !r.done && floorKind(pb && last ? last.floor : r.floor) !== 'party');
+  useRunMusic(r && !r.done ? (bossy ? 'endless.boss' : 'endless.run') : null, r?.floor ?? 1);
+  const cued = useRef<{ report?: FloorReport; boss?: string; done?: boolean }>({ report: last, done: !!r?.done });
+  useEffect(() => {
+    if (beat?.kind === 'boss' && beat.standing === 0 && last && cued.current.boss !== `${last.floor}:${pb!.step}`) { cued.current.boss = `${last.floor}:${pb!.step}`; runCue('boss_down'); }
+  }, [beat]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (playing || !last || cued.current.report === last) return;
+    cued.current.report = last;
+    if (last.held) runCue('endless_floor_held');
+  }, [playing, last]);
+  useEffect(() => {
+    if (!r?.done || cued.current.done) return;
+    cued.current.done = true;
+    runCue('endless_bank');
+  }, [r?.done]);
   const toFloor = fastForwardTo(company);
   const stamina = useMemo(() => (r ? runStamina(company, r) : 0), [company, r]);
   if (!shown) return null;
@@ -148,8 +169,7 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
     const play = () => { if (playing || r.done) return; act(playFloor, 'card'); };
     body = <>
       <header className="er-top">
-        <button type="button" className="v4-secondary er-icon" aria-label="Back (Overtime waits)" onClick={close}>‹</button>
-        <h2><small>Endless Dungeon · Overtime</small>Floor {floorShown}</h2>
+        <TitleBar back="Endless" onBack={close} title={<>Floor {floorShown}</>} />
         <span className={`er-kind ${(showing?.kind ?? nextKind)}`}>{KIND_LABEL[showing?.kind ?? nextKind]}</span>
       </header>
       <div className="er-bank" aria-label={`Banked: ${abbreviate(r.bank.gold)} gold, ${abbreviate(r.bank.souls)} souls, ${r.bank.crates + r.bank.rare} crates`}>
@@ -172,10 +192,8 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
             {toFloor > 0 && !playing && <button type="button" className="er-ff" data-endless-ff onClick={() => act(c => fastForward(c, toFloor), 'card')}>Fast-forward to floor {toFloor}</button>}
           </div>
           <div className="er-main">
-            <button type="button" className="v4-secondary" data-endless-clock-out disabled={playing} onClick={() => act(clockOut, 'coin')}>Clock out<small>bank it all</small></button>
-            <button type="button" className="v4-primary er-play" data-endless-play disabled={playing || auto} onClick={play}>
-              <b>Clock in · floor {r.floor}</b><small>{nextLine(r)}</small>
-            </button>
+            <KitButton variant="secondary" data-endless-clock-out disabled={playing} sub="bank it all" onClick={() => act(clockOut, 'coin')}>Clock out</KitButton>
+            <KitButton variant="primary" className="er-play" data-endless-play disabled={playing || auto} sub={nextLine(r)} onClick={play}>Clock in · floor {r.floor}</KitButton>
           </div>
         </nav>}
       {r.done && !playing && summary && <RunResults company={company} summary={summary} onDone={() => { act(fileRun, 'tap'); close(); }} />}
@@ -198,13 +216,13 @@ function nextLine(r: EndlessRun): string {
 }
 
 function CardPick({ offer, onPick }: { offer: string[]; onPick: (id: string) => void }) {
-  return <section className="er-cards" aria-label="Card shrine: pick one card for the rest of Overtime" data-endless-cards>
-    <h3>Card shrine · pick one</h3>
+  return <Panel className="er-cards" aria-label="Card shrine: pick one card for the rest of Overtime" data-endless-cards>
+    <DisplayHeading level={3} size="h1">Card shrine · pick one</DisplayHeading>
     <ul>{offer.map(id => { const card = cardOf(id); return <li key={id}><button type="button" data-card={id} onClick={() => onPick(id)}>
       <b>{card?.name ?? id}</b><small>{card?.flavor}</small><em>{effectText(id)}</em>
     </button></li>; })}</ul>
-    <p className="v4-muted small">It applies to every fight for the rest of Overtime.</p>
-  </section>;
+    <p className="er-note">It applies to every fight for the rest of Overtime.</p>
+  </Panel>;
 }
 function effectText(id: string): string {
   const card = cardOf(id);
@@ -224,8 +242,8 @@ export function RunResults({ company, summary, onDone }: { company: CompanyState
   const why = summary.end === 'clocked_out' ? 'You clocked out and kept the whole bank.'
     : summary.end === 'max_floor' ? 'The crew held every floor to the top. The whole bank is paid.'
     : `Floor ${summary.reached}'s party got through${summary.lostAt === 'board' ? '' : summary.lostAt ? ` the ${GATE_NAME[summary.lostAt]}` : ''}. Nothing is lost: the whole bank is paid.`;
-  return <section className="er-results" role="status" aria-label="Overtime results" data-endless-results={summary.end}>
-    <h3>{END_TITLE[summary.end]}</h3>
+  return <Panel className="er-results" role="status" aria-label="Overtime results" data-endless-results={summary.end}>
+    <DisplayHeading level={3} size="title">{END_TITLE[summary.end]}</DisplayHeading>
     <p className="er-why">{why}</p>
     <dl className="er-stats">
       <div><dt>Floors held</dt><dd>{summary.held}</dd></div>
@@ -241,6 +259,6 @@ export function RunResults({ company, summary, onDone }: { company: CompanyState
     </p>}
     {items.length > 0 && <p className="er-items"><b>From the crates:</b> {items.slice(0, 6).join(', ')}{items.length > 6 ? ` and ${items.length - 6} more` : ''}.</p>}
     <ol className="er-strip" aria-label="Floors">{summary.log.slice(-30).map(x => <li key={x.floor} className={`${x.kind}${x.held ? ' held' : ' lost'}`} title={`Floor ${x.floor}`}>{x.floor}</li>)}</ol>
-    <button type="button" className="v4-primary er-done" data-endless-file onClick={onDone}>File the timesheet</button>
-  </section>;
+    <KitButton variant="primary" wide className="er-done" data-endless-file onClick={onDone}>File the timesheet</KitButton>
+  </Panel>;
 }

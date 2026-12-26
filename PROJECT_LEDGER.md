@@ -7206,6 +7206,84 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-s3-004 — merge `claude/v1-build` (36a8227) into `claude/v1-s3`
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-004.md).
 
+<!-- change: 20261226-claude-v1-k1-001 -->
+### 20261226-claude-v1-k1-001 — K1: the Redesign v2 kit in React, and the v2 shell applied app-wide
+- Date: 2026-12-26 UTC. Actor: Claude (build stream K1, doc 78 §1.5). Branch `claude/v1-k1`, for I1's `claude/v1-ui`.
+- **Kit** (`src/v04/ui/kit/`, presentation only):
+  - panel and display headings, room head, title bar;
+  - the deep-red primary, secondary and outlined buttons; paper tabs, chips and the tool row;
+  - gold-framed item tiles (level, rarity letter, wearer corner) and portrait cards;
+  - the riveted detail panel with stat deltas, and the footer bar;
+  - wallet pill, rank ring, menu, header; the dark five-slot bar with Defend as a dark tab;
+  - economy placeholders: soft-wall line, lock chip, Next and Ready cards (values from the caller until E1b's selectors land);
+  - street arrows, the place card and the street head.
+- **CSS:** `src/v04/ui/shell/v2-tokens.css`, `v2-kit.css` and `v2-shell.css`. They add no new hues and use tokens only, so the system lint covers them.
+- **Shell:** `Navigation.tsx` loads the kit and the skin, which restyles the live HUD, room panel, title bar, bar, Defend and `.ds-btn` primaries in place. No selector or aria changes; Defend gains an aria-hidden die icon.
+- **Gallery and test:** a dev-only kit gallery at `/src/v04/ui/kit/gallery.html?screen=parts|gear|crew|town` rebuilds Tommy's three mock-ups from the kit. The story test is `tests/k1-kit.test.tsx`.
+- **Gates:**
+  - tsc 0.
+  - Full vitest 2593 passed, 180 skipped, 0 failed (merged with `claude/v1-build` 2b1a525).
+  - Build 0; no gallery asset in `dist/`.
+  - Phone e2e 78/78 passed (local Chromium config, `--retries=1 --trace off`, 0 flaky).
+  - Shots at 390×844 in `worklogs/claude/k1-shots/`.
+- **Open:**
+  - LANGUAGE §6b says "no +" on wallet pills, but the brief keeps the "+"; asked the orchestrator. `WalletPill plus={false}` drops it.
+  - Room primaries not built on `.ds-btn--primary` keep the old look until their rooms adopt `KitButton`. [Work log](worklogs/claude/20261226-claude-v1-k1-001.md).
+
+<!-- change: 20261226-claude-v1-k1-002 -->
+### 20261226-claude-v1-k1-002 — K1: shared ladder components on doc 70 §3.6 (soft-wall line, lock chips, Ready card, partner chip, numbers)
+- Date: 2026-12-26 UTC. Actor: Claude (K1). Branch `claude/v1-k1`, for I1.
+- **Rulings applied:** keep the HUD "+" (lead and I1: Tommy's mock-ups win over LANGUAGE §6b); a tap opens the wallet, never the Store.
+- **New kit components:**
+  - `SoftWallLine` ("Each level now takes ~X h · Dungeon N+1 pays ×1,000"; hidden while the next dungeon is shut);
+  - `LockChip` with grade, level and rank kinds;
+  - `ReadyCard` ("Ready for Dungeon 5 · it pays ×1,000");
+  - `PartnerChip` ("Partners 34 · +102%", "Partners 0 · offer +34", "Investors: D5");
+  - `kit/num.tsx` (K…Dc, then aa from 1e36, with the suffix drawn heavier);
+  - `ladderStep` as a display fallback until E1b exports its own.
+- **Gates:** tsc 0; full vitest 2597 passed, 180 skipped, 0 failed; kit and lint tests 43/43. Phone e2e not re-run: no live DOM or shell change (78/78 on f7212c1). [Work log](worklogs/claude/20261226-claude-v1-k1-002.md).
+
+<!-- change: 20261226-claude-v1-k1-003 -->
+### 20261226-claude-v1-k1-003 — K1: remove merge-conflict markers left in the ledger by dff5c70
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- dff5c70 merged `claude/v1-build` d4f73b9 into `claude/v1-k1`, but the ledger conflict around `20261226-claude-v1-k1-001` was committed unresolved: my mistake, I committed before resolving it.
+- This commit keeps both sides, the lead's `e2e-exe-001` and `decisions-008` and K1's `v1-k1-001`, and removes the markers. No code changes.
+- Check: `grep -rn '^<<<<<<<' $(git ls-files)` finds nothing; ledger guard PASS. [Work log](worklogs/claude/20261226-claude-v1-k1-003.md).
+
+<!-- change: 20261226-claude-v1-s3-001 -->
+### 20261226-claude-v1-s3-001 — v1.0 S3: the Crew grid in the look of Tommy's mock-up
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). Branch `claude/v1-s3`, for `claude/v1-ui`.
+- Crew now has:
+  - the header "Crew · 30 staff · 30 on duty · 0 idle" with Hire;
+  - "All 30" filter, Power sort and Select;
+  - a three-column grid of big portrait cards: name, Lv · role, labelled Power, dungeon tag;
+  - a footer with "N open desks" and the Staffing plan as the one primary.
+- Staff every desk, bill first, moved into the Crew actions menu. The card's footer line is the slot for E8's "why capped" line (`Row.capNote`). The monster file gets the cards' soft wash and display name.
+- No engine or balance change. Crew tests and e2e are updated. [Work log](worklogs/claude/20261226-claude-v1-s3-001.md).
+
+<!-- change: 20261226-claude-v1-s3-002 -->
+### 20261226-claude-v1-s3-002 — merge `claude/v1-build` (243ff90) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-002.md).
+
+<!-- change: 20261226-claude-v1-s4-001 -->
+### 20261226-claude-v1-s4-001 — S4: Gear rebuilt to Tommy's mock-up (Inventory, docked item card, Forge and Treasury in paper)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1.
+- Inventory now has the mock-up's count line with Equip best and a ⋯ menu, slot chips, a Rarity dropdown and a 4-up gold-framed grid (level, affix, rarity letter, wearer's face). A docked card shows the stats now → next, the affix and one Upgrade. The full item file is one tap away. Forge and Treasury are restyled. No rule or price changes.
+- Prices still show bones and gold until E9 folds bones into gold. gear.css 137 → 136 selectors.
+- Gates: tsc 0; vitest 2,576 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-001.md).
+
+<!-- change: 20261226-claude-v1-s5-002 -->
+### 20261226-claude-v1-s5-002 — S5: partner chip and sale advice in doc 70 §3.4 words
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The HQ Silent Partners card's heading is the partner chip ("Partners 0 · offer +52"). The "worth it" advice reads "this sale doubles your partners' bonus", and counts are abbreviated. Merged claude/v1-build 243ff90.
+- Gates: tsc 0; vitest 2,579 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-002.md).
+
+<!-- change: 20261226-claude-v1-i1-001 -->
+### 20261226-claude-v1-i1-001 — I1: K1 kit, S3 Crew, S4 Gear and S5 HQ integrated into claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1, UI integrator and design reviewer). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (d4f73b9), K1 (e642914), S3 (3964f36), S4 (93d679d) and S5 (f528f4f, a460f34). Only the ledger conflicted; both sides were kept and ids deduped.
+- Gates on 8d429055: tsc 0; vitest 2,608 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS for each merge. The board is still the live diorama. 390×844 shots and design notes are in the work log. [Work log](worklogs/claude/20261226-claude-v1-i1-001.md).
+
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, stream S7) on `claude/v1-town`, for the orchestrator's `claude/v1-ui`.
@@ -8180,3 +8258,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Q1-005: the pause fires at the 2nd loss, per the engine probe and Q1's own journal step 022. The later cards counted 3 and 4 because the bot pressed Retry.
 - Evidence: tests failed first; tsc 0; full vitest 2629 passed, 0 failed; LONG_GUARDS 62/62; phone e2e 42 passed. [Work log](worklogs/claude/20261226-claude-h1-005.md).
 
+
+<!-- change: 20261226-claude-v1-e2-008 -->
+### 20261226-claude-v1-e2-008 — E2: the Endless Dungeon in the "New in preview" hub
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `ui/endless/previewEntry.tsx` renders `EndlessScreen` (with E2b's Overtime) for Tommy's preview. Evidence: `tsc` 0; endless UI 8 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-008.md).
+
+<!-- change: 20261226-claude-e2b-005 -->
+### 20261226-claude-e2b-005 — E2b: Overtime screens on K1's kit; the run's music through one seam (runMusic.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Merges `claude/v1-build` e6eaee6 and `claude/v1-e2` 7b4b249.
+- The card, run screen, card pick and results now use K1's `Panel`, `DisplayHeading`, `TitleBar` and `KitButton`.
+- `ui/endless/runMusic.ts` adds `useRunMusic` (endless.run / endless.boss) and `runCue` (endless_floor_held, endless_bank, boss_down). Until E7 adds those names, they map onto `raid`/`boss` and the existing `overtime_floor`/`coin_shower`/`win` cues.
+- Evidence: `tsc` 0; endless-run-ui 4 passed (a new music test); full vitest 2822 passed with 2 art-test failures that also fail on clean `claude/v1-build` e6eaee6. Preview flow check waits for E2's early unlock. [Work log](worklogs/claude/20261226-claude-e2b-005.md).
