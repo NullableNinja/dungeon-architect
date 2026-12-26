@@ -79,7 +79,7 @@
 .hq-tile-n { font: 400 var(--t-h2)/1.05 var(--f-hand); font-variant-numeric: tabular-nums; }
 .hq-tile small { color: var(--ds-text-2); font: 600 var(--t-caption)/1.15 var(--f-body); }
 .hq-tile.is-locked { background: transparent; box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; color: var(--ds-text-3); cursor: default; }
-.hq-tile.is-locked small { color: var(--role-danger-ink); }
+.hq-tile.is-locked small { color: var(--ds-text-2); }
 
 /* the places that live in the bar, the Town and the Menu */
 .hq-elsewhere { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -127,8 +127,7 @@
 .hq-partners-go { font: 900 var(--t-title)/1 var(--f-body); color: var(--ds-text-3); }
 .hq-partners-go.ds-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
 .hq-kicker { color: var(--role-reward-ink); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; }
-.hq-partners.is-ready { background: var(--v9-mustard); box-shadow: inset 0 0 0 2px var(--role-reward-edge), 0 3px 0 var(--role-reward-edge), var(--lift-2); }
-.hq-partners.is-ready :is(.hq-partners-m, .hq-partners-what) { color: var(--ds-text); }
+.hq-partners.is-ready { box-shadow: inset 0 0 0 2px var(--role-reward-edge), var(--lift-2); }
 .hq-partners.is-locked { box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
 
 .hq-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: calc(var(--s2) * -1); }
@@ -142,6 +141,8 @@
 .hq-badge { position: absolute; top: calc(var(--s1) * -1); right: calc(var(--s1) * -1); display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 var(--s1);
   border-radius: var(--r-pill); background: var(--frame); color: var(--ds-on-dark); font: 900 var(--t-caption)/1 var(--f-body); }
 .hq-filed-in { display: grid; gap: var(--s2); }
+.hq-more-shut { display: flex; align-items: center; gap: var(--s1); margin: 0; color: var(--ds-text-2); font: 700 var(--t-caption)/1.3 var(--f-body); }
+.hq-more-shut .v4-ui-icon { width: 18px; height: 18px; }
 .hq-section-sub { font-size: var(--t-title); }
 .hq-minis { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
 .hq-tile.is-mini { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: baseline; min-height: 56px; padding: var(--s2); text-align: left; column-gap: var(--s1); }
