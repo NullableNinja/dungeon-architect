@@ -10055,3 +10055,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - the walkthrough and the rest of the v1 rooms.
 - **Feature switches** (endless, liveEvents, bestiary, store, intro, caps, currencyMerge, econV2) remain off in this build. They are on only in /preview/.
 - Gates: release.sh runs the full unit suite, phone e2e and a live smoke before publishing; it stops on any failure. [Work log](worklogs/claude/20261226-claude-v0330-001.md).
+
+<!-- change: 20261226-claude-uikit-validate-001 -->
+### 20261226-claude-uikit-validate-001 — UI-kit validator reads the split Handbook (release blocker for v0.33.0)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). release.sh 0.33.0 stopped before publishing: `art-source/ui-kit/validate.py` still read `src/v04/content/handbook.json`, which S6 split into `content/help/handbook-text.json` and `handbook-pages.json` (bundle budget). Nothing was published.
+- The validator now merges the two files (together exactly one handbook.json, per content/help/README.md). No content changed.
+- Gate: every `art-source/*/validate.py` passes; ui-kit reports 28 sheets / 72 entries / 27 pages. [Work log](worklogs/claude/20261226-claude-uikit-validate-001.md).
