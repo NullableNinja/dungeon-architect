@@ -224,6 +224,12 @@ Heights are at 390×844: HUD 52 px, bottom bar 64 px (Defend raised to 78), so t
 | **Ceremony** | Loot/chest open, promotion, new hire, raid statement reveal, clear | Full-screen takeover. The reward centred and big; numbers count up (≤ 1.2 s); the CTA is tappable from 600 ms; Skip from frame 1. After the reveal it settles into a summary that obeys C10. | ≤ 30 during reveal | ≤ 300 |
 | **Board** | Raid board, battle, Competitor Analysis map/walk, Takeover | Scene ≥ 65% (M1). One status line, at most two. One action button bottom-centre (Roll / Fight / Next). Modes (autopilot, speed) are chips with pop-overs (M5). Choices (forks, picks) are a card from the bottom, ≤ 3 options, each ≤ 2 lines. | ≤ 40 outside the scene | ≤ 700 |
 
+**The board is the live diorama (Tommy, 2026-12-26).** Wherever a dungeon board is shown (raid, Dungeons tab, intro,
+event raid, Endless), it is the live game's Board Stage diorama, **unchanged**: capture or reuse the live board art and
+layout, never redraw it as square tiles on a grid. The redesign changes only what sits around it (HUD, status line,
+dock, chips, cards, sheets). Exception: the Endless builder may use the Remodel layout for *placing* things, but any view
+presented as the board is the diorama. Capture it with `kit/tools/snap.cjs` (e.g. `snap.cjs raid-roll out.webp`).
+
 ## 5. Header, navigation and back
 
 **HUD (every screen except Ceremony): 52 px, never changes height.**
@@ -421,6 +427,7 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §4: the board is the live diorama, unchanged; the redesign changes only what's around it. | Lane 1, intro, events, endless |
 | 2026-12-26 | §3b economy v2 option B2 figures (doc 70, pending Tommy); §6b art edges decided by the lead (characters keep the edge, Town facades and icons edge-free). | All lanes |
 | 2026-12-26 | §6b the v2 look from Tommy's mock-ups (kit.css §25: paper panel, display headings, gold-framed tiles, deep-red primary, outlined secondary, portrait cards, detail panel, dark bar with Defend as a dark tab). Art edge question [Tommy]. | All lanes and workstreams |
 | 2026-12-26 | §5: one title per screen (no title bar + room head repeat). | All lanes |

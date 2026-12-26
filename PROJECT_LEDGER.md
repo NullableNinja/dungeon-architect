@@ -5965,3 +5965,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-034 -->
 ### 20261226-claude-redesign-orch-034 — Redesign v2 language: economy option B2 figures; art edges decided
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-034.md).
+
+<!-- change: 20261226-claude-redesign-orch-035 -->
+### 20261226-claude-redesign-orch-035 — Redesign v2 language: the board is the live diorama, unchanged
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §4 rule from Tommy via the lead. [Work log](worklogs/claude/20261226-claude-redesign-orch-035.md).
