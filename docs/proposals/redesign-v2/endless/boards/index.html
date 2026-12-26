@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Endless Dungeon · boards and layouts · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+<script src="../data.js"></script>
+<script src="../shared.js"></script>
+<script>
+let showAll = false; let pick = null; let lay = null;
+window.ROOM = {
+  lane: 'Endless', id: 'endless-boards', title: 'The Endless Dungeon · boards and layouts', type: 'list',
+  summary: '50 boards (a biome kit × a shape) and 10 layouts each (5 sizes × mirrored), all drawn from the engine\'s own floor plans. Boards are earned by playing the campaign, so the list grows with you: 6 of 50 at 8 h, 14 at 20 h, 29 at 40 h (doc 71 §3.1–3.2).',
+  why: 'Choose the board and layout of your Endless Dungeon. You earn boards by clearing dungeons of that biome; bigger layouts open as you clear deeper.',
+  states: [['8h', '8 h'], ['20h', '20 h'], ['40h', '40 h'], ['20h-layout', '20 h · layouts']],
+  render(state, _d, K) {
+    const s = ED.saveFor(state); const k = s.deepestCleared; const best = ED.BEST[s.save] || 0; const home = ED.homeBoard(s);
+    if (!pick) pick = home; if (state.endsWith('layout') && !lay) lay = '36m';
+    const mine = ED.BOARDS.filter((b) => !ED.boardLock(s, b, best));
+    const list = showAll ? ED.BOARDS : mine;
+    const tiles = list.map((b) => { const lock = ED.boardLock(s, b, best); return `<button type="button" class="ed-btile ds-press${lock ? ' is-dim' : ''}" data-act="board" data-b="${b.id}" aria-pressed="${b.id === pick.id}" aria-label="${K.esc(b.name)}${lock ? '. Locked: ' + lock : ''}">${ED.boardPic(b, { w: 60, size: 28 })}<b>${K.esc(ED.KIT_NAME[b.kit])}</b><small>${lock ? K.esc(lock) : K.esc(ED.SHAPE_NAME[b.shape])}</small></button>`; }).join('');
+    const max = ED.boardSize(Math.max(1, k));
+    const lays = ED.LAYOUTS.map((l) => { const lk = ED.layoutLock(s, l.size); return `<button type="button" class="ds-press" data-act="layout" data-l="${l.id}" aria-pressed="${lay === l.id}" ${lk ? `aria-disabled="true" data-toast="${K.esc(lk)}"` : ''} aria-label="${l.name}${lk ? '. ' + lk : ''}">${ED.planImg(pick.shape, l.size, { w: 34, mirror: l.mirror })}<span>${l.size}${l.mirror ? ' ⇋' : ''}</span></button>`; }).join('');
+    const layoutSheet = K.sheet('ed-layout', pick.name, `<div class="ed-board" style="background-image:url('${ED.floorArt(pick.kit)}');height:150px;margin:8px 0">${ED.plan(pick.shape, lay ? Number(lay.slice(0, 2)) : max, { w: 120, mirror: !!(lay && lay.endsWith('m')) })}</div><p class="k-why">Up to ${max} tiles at tier D${k}. ⇋ = mirrored.</p><div class="ed-layouts" style="margin-top:8px">${lays}</div>` +
+      `<p class="ed-lockline" style="margin-top:12px">Changing board resets the floor plan. Permits come back; levels go to the stockroom.</p>` +
+      `<p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--primary ds-press" style="width:100%" data-act="use" ${lay ? '' : 'aria-disabled="true"'}>${lay ? 'Use this layout' : 'Pick a layout'}<span class="k-btn-sub">${lay ? `${K.esc(pick.name)} · layout ${lay}` : '10 layouts per board'}</span></button></p>`, { why: 'Pick one of 10 layouts: 5 sizes, each drawn as is or mirrored.', tall: true });
+    return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold, second: ['souls', s.souls] })}<div class="ds-body-host">${K.titlebar('Endless', 'Boards', { backHref: `../index.html#${state.split('-')[0]}` })}<section class="k-room is-paper ed-titled">` +
+      `<div class="k-scroll"><div class="k-filters"><button type="button" class="ds-chip ds-press" data-act="all" aria-pressed="${showAll}">Showing: ${showAll ? 'All 50' : 'Yours'} <span class="ds-count">${mine.length}</span></button><span class="k-grow"></span><span class="ds-chip--status">Now: ${K.esc(ED.KIT_NAME[home.kit])}</span></div>` +
+      `<div class="k-grid k-grid--3">${tiles}</div></div>` +
+      `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-open="ed-layout">Choose a layout<span class="k-btn-sub">${K.esc(pick.name)} · 10 layouts</span></button></div></section></div>${K.bar('dungeons', { defend: { compact: true } })}</div>` + layoutSheet;
+  },
+  after(state, screen, K) { if (state.endsWith('layout')) setTimeout(() => K.open('ed-layout'), 50); },
+  act: {
+    board(el, K, state) { const b = ED.BOARDS.find((x) => x.id === el.dataset.b); const s = ED.saveFor(state); const lock = ED.boardLock(s, b, ED.BEST[s.save] || 0); if (lock) { K.toast(`${b.name} · ${lock}`); return; } pick = b; lay = null; K.go(state); },
+    all(el, K, state) { showAll = !showAll; K.go(state); },
+    layout(el, K, state) { if (el.getAttribute('aria-disabled') === 'true') return; lay = el.dataset.l; K.go(state); setTimeout(() => K.open('ed-layout'), 30); },
+    use(el, K, state) { if (!lay) { K.toast('Pick a layout first'); return; } location.href = `../builder/index.html?board=${pick.id}&layout=${lay}#${state.split('-')[0]}`; },
+  },
+  notes: {
+    confusing: ['Today a dungeon\'s board is chosen for you by biome and depth (`DEPTH_SHAPES`); the player never sees the shapes as a choice.', 'The spokes shape is built and valid but no dungeon uses it.'],
+    changed: ['50 boards = 12 HQ biomes × their 3 campaign shapes (36) + Basement 4 + Postal 3 and Kitchen 3 (the divisions become boards, merge map) + 4 spokes showcases; the 10 non-campaign boards are earned by Overtime floors 10–100.', '10 layouts = sizes 24/28/32/36/40 × mirrored; size unlocks with tier (boardSize).', 'The grid shows "Yours" by default: 14 at 20 h, so the choice stays small early (C12, C7). Locked boards say how to earn them (C8).', 'Every plan is the engine\'s `boardLayout(size, CHORD_LENGTH, shape)`; all 72 shape × size plans pass `checkLayout` (data.js).'],
+    taps: [['Change board and layout', '—', 4]],
+    perf: { note: 'Tiles draw each plan as one data-URI <img>, so 50 tiles stay inside the List DOM budget.' },
+    tommy: [{ rule: 'Boards are generated per dungeon; the player only arranges tiles (Remodel).', proposal: 'In the Endless Dungeon the player picks one of 50 boards and 10 layouts; boards unlock by clearing that biome.', why: 'Tommy\'s "one of like 50 boards and like 10 layouts per board", with an earned, short list early on.' }],
+    links: [['Doc 71 §3', '../../../../71_ENDLESS_AND_PVP.md'], ['Endless home', '../index.html'], ['Build', '../builder/index.html']],
+  },
+  checklist: { C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, STATES: true },
+};
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

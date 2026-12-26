@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Board Meetings and the Nemesis · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .ds-bar { display: block; }
+  .bm-env { position: relative; display: grid; place-items: center; height: 180px; margin: var(--s2) 0; border-radius: var(--r-card); background: var(--surface-folder); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-2); }
+  .bm-env::before { content: ''; position: absolute; inset: 0; background: linear-gradient(155deg, transparent 49.5%, var(--edge) 50%, transparent 50.5%), linear-gradient(25deg, transparent 49.5%, var(--edge) 50%, transparent 50.5%); }
+  .bm-env img { position: relative; width: 84px; height: 84px; }
+  .bm-env.is-cracking img { animation: bm-crack .6s var(--e-out) forwards; }
+  [data-motion='reduced'] .bm-env.is-cracking img { animation: bm-fade .15s linear forwards; }
+  @keyframes bm-crack { 40% { transform: scale(1.15) rotate(-8deg); } to { transform: scale(.6) rotate(20deg); opacity: 0; } }
+  @keyframes bm-fade { to { opacity: 0; } }
+  .bm-dir { display: grid; gap: var(--s2); }
+  .bm-card { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--s2); align-items: center; min-height: 88px; padding: var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), 0 3px 0 var(--edge-dk); }
+  .bm-card[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), 0 3px 0 var(--edge-dk); }
+  .bm-card b { font: 800 var(--t-title)/1.15 var(--f-body); }
+  .bm-card .bm-up { grid-column: 1; font: 700 var(--t-body)/1.25 var(--f-body); color: var(--role-crew-ink); }
+  .bm-card .bm-catch { grid-column: 1; font: 700 var(--t-body)/1.25 var(--f-body); color: var(--role-danger-ink); }
+  .bm-card { grid-template-columns: 1fr; }
+  .bm-card .ds-chip { justify-self: start; min-height: 28px; font-size: var(--t-caption); }
+  .bm-sticky { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s2); padding: var(--s3); border-radius: var(--r-chit); background: var(--surface-note); box-shadow: 0 3px 0 var(--v9-note-dk), var(--lift-2); transform: rotate(-1deg); }
+  .bm-sticky small { font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--role-danger-ink); }
+  .bm-sticky b { font: 800 var(--t-title)/1.2 var(--f-body); }
+  .bm-sticky span { grid-column: 1; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .bm-sticky .k-n { grid-column: 2; grid-row: 1 / span 3; align-self: center; font: 400 var(--t-display)/1 var(--f-brush); }
+  .bm-raidchip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border-radius: var(--r-pill); background: var(--surface-note); color: var(--text); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: var(--lift-1); }
+  .bm-raidchip img { width: 20px; height: 20px; }
+  .bm-preview { display: grid; gap: 6px; padding: var(--s3); border-radius: var(--r-card); background: var(--frame); color: var(--text-on-dark); }
+  .bm-preview small { font: 700 var(--t-caption)/1.2 var(--f-body); opacity: .8; }
+  .bm-poster { display: grid; grid-template-columns: 120px 1fr; gap: var(--s3); align-items: center; }
+  .bm-poster .bm-frame { position: relative; width: 120px; height: 150px; }
+  .bm-poster .bm-frame > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .bm-poster .bm-frame > img + img { position: absolute; left: 20px; top: 26px; width: 80px; height: 80px; z-index: 1; }
+  .bm-rule { display: grid; grid-template-columns: 32px 1fr; gap: var(--s2); align-items: center; font: 700 var(--t-body)/1.3 var(--f-body); }
+  .bm-rule img { width: 32px; height: 32px; }
+  .bm-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s2); }
+  .bm-vs img { width: 120px; height: 120px; }
+  .bm-vs b { font: 400 var(--t-display)/1 var(--f-brush); color: var(--role-reward); }
+  .bm-hq .k-tile { min-height: 92px; }
+</style>
+</head>
+<body>
+<script>
+const BEFORE = (f) => '../_audit/board-nemesis/before/' + f + '.jpg';
+const SEAL = 'v05/theme/seal_horn_ember.webp';
+const DIRS = [
+  ['soul', 'Soul Recount', 'Souls +80%', 'Crew XP −40%', 'Saving for the Boardroom'],
+  ['overtime', 'Overtime Order', 'Raid gold and crew XP +25%', 'Heroes +15% HP, +10% attack', 'You win easily'],
+  ['audit', 'Hostile Audit', 'Raid gold +60%', 'Heroes +15% HP', 'You win easily'],
+];
+
+window.ROOM = {
+  lane: 5, id: 'board-meetings', superseded: 'Memo from the Board (Board Meetings) and the Endless Dungeon (Nemesis)', title: 'Board Meetings and the Nemesis', type: 'sheet',
+  summary: 'Two returning appointments. The Board leaves an envelope twice a day; opening it offers three directives, each a trade-off for your next 3 raids. The Nemesis is one party that comes back at raid 3 of every new dungeon from Dungeon 4 with a counter to what beat them. v2 shows each directive\'s "good when", keeps the directive visible where you fight, never hides an unanswered letter, and gives the Nemesis a wall that says why they are back. Rules unchanged.',
+  why: 'Twice a day the Infernal Board leaves an envelope on your HQ desk. Break the seal to read three directives; adopt one and it changes your next 3 raids you finish: an upside and a catch. Envelopes are free, you hold 2, and they never expire.',
+  states: [['3h', 'Locked (3 h)'], ['20h', 'Envelope (20 h)'], ['letter', 'Letter'], ['waiting', 'Open letter waiting'], ['inforce', 'Directive in force'], ['nemesis', 'Nemesis wall (40 h)'], ['intro', 'Nemesis returns']],
+  data: {
+    '3h': { rank: 2, ring: 1, gold: 7834, souls: 26 },
+    '20h': { rank: 7, ring: 0.5, gold: 911900, souls: 211 },
+    letter: { rank: 7, ring: 0.5, gold: 911900, souls: 211 },
+    waiting: { rank: 7, ring: 0.5, gold: 911900, souls: 211 },
+    inforce: { rank: 7, ring: 0.5, gold: 911900, souls: 211 },
+    nemesis: { rank: 10, ring: 1, gold: 83.0e6, souls: 55939 },
+    intro: {},
+  },
+  render(state, d, K) {
+    if (state === 'intro') return intro(K);
+    if (state === 'nemesis') return wall(d, K);
+    return hq(state, d, K) + sheets(state, K);
+  },
+  after(state, screen, K) {
+    const id = { '3h': 'bm-locked', '20h': 'bm-envelope', letter: 'bm-letter', waiting: null, inforce: null }[state];
+    if (id) setTimeout(() => K.open(id), 250);
+  },
+  act: {
+    crack(el, K) { const e = document.querySelector('.bm-env'); e.classList.add('is-cracking'); setTimeout(() => { K.close(document.getElementById('bm-envelope')); K.open('bm-letter'); }, 650); },
+    pick(el, K) { document.querySelectorAll('.bm-card').forEach((c) => c.setAttribute('aria-pressed', String(c === el))); const b = document.querySelector('[data-adopt]'); b.removeAttribute('aria-disabled'); b.querySelector('span').textContent = 'Adopt ' + el.dataset.name; b.dataset.name = el.dataset.name; },
+    adopt(el, K) { if (el.getAttribute('aria-disabled') === 'true') { K.toast('Pick one directive first'); return; } K.toast('In force · ' + el.dataset.name + ' · 3 raids'); setTimeout(() => K.go('inforce'), 700); },
+  },
+  before: { '3h': BEFORE('01-hq-board-meeting-locked-3h'), '20h': BEFORE('04-sealed-envelope-drawer'), letter: BEFORE('06-letter-three-directives'), waiting: BEFORE('08-hq-letter-open-but-tile-says-0'), inforce: BEFORE('10b-company-desk-in-force'), nemesis: BEFORE('13-nemesis-wall-40h') },
+  notes: {
+    confusing: [
+      'BM-1: closing an opened letter without choosing leaves HQ at "Board Meeting · 0 envelopes" and drops the in-tray item; the letter is still waiting (C11, bug).',
+      'BM-2: the directive in force is never shown on the Dungeons board, Defend or the raid report; "only raids you finish" is fine print (C15).',
+      'BM-3: "Board" names six things (Board Meeting, Infernal Board, Board of Directors, Strategy Board, Board approvals, the game board); "Overtime Order" collides with Overtime (C6).',
+      'BM-4: the Nemesis wall never says why they return; "25 dungeons visited · 25 defeats" reads like a bug (C4).',
+      'BM-5: the wall sits at the bottom of HQ › Company, about 3 screens down, with no tile (C11).',
+      'BM-6: after adopting, the HQ tile says "3 raids left" with no name; "Decline all directives" spends the envelope silently (C8).',
+    ],
+    changed: [
+      'Locked: a sheet with a one-line preview of a directive card and "Opens after the Dungeon 3 clear" (C8).',
+      'Envelope sheet: one line of why, "1 of 2 · next in 12h · free, never expires" as chips, one primary "Break the seal" (C1, C3). The crack is 600 ms; reduced motion fades in 150 ms (MO5).',
+      'Letter: each directive card carries a "Good when" chip (the doc 50 §2.4 sim: Hostile Audit and Overtime Order when you win easily; Lean Quarter and Trap Inspection when walled). Tap a card, then one primary "Adopt Soul Recount" (C1, C12). "Table the motion" says the envelope is used.',
+      'An open, unanswered letter stays in the in-tray and on the tile ("1 open letter") until you choose (C11).',
+      'In force: the sticky note on HQ names the directive, and the same note rides as a chip on Defend and the raid HUD ("Soul Recount · 2 raids left") so it is visible where you fight (C15).',
+      'Nemesis: its own wall (HQ › Company › Nemesis) with the rule in one line ("They return at raid 3 of every new dungeon from Dungeon 4"), their counter and what to do about it; the intro takeover adds the counter tip (C4, C10).',
+    ],
+    taps: [['Open an envelope and adopt', 4, 4], ['See which directive is in force', '2–3', 0], ['Find the Nemesis wall', '2 + 3 screens of scroll', 2], ['Answer a letter you closed', 'hidden', 2]],
+    perf: { before: { dom: 235, longTaskMs: 137, imageKB: null }, after: { dom: 330, longTaskMs: null, imageKB: null }, note: 'Before: live 20 h at 4× CPU: the Board Meeting tile opens HQ › Company plus the sheet in one 137 ms task; the Nemesis wall page 101 ms. After: the sheet opens over HQ without re-mounting Company (the live check counts the HQ stand-in plus the sheet).' },
+    tommy: [],
+    links: [['Audit findings', '../_audit/board-nemesis/FINDINGS.md'], ['Doc 50', '../../../../50_RIVALS_AND_BOARD_MEETINGS.md'], ['HQ (lane 4)', '../../lane4/hq/index.html'], ['Raid (lane 1)', '../../lane1/raid/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C11: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+};
+
+function hq(state, d, K) {
+  const tile = state === 'waiting' ? ['1 open letter', 'dot'] : state === 'inforce' ? ['Soul Recount · 3 raids', 0] : state === '3h' ? ['Opens after D3', 0] : ['1 envelope', 'dot'];
+  const tiles = [['company/objective_win.webp', 'Board Meeting', tile[0], tile[1], state === '3h' ? 'bm-locked' : state === 'inforce' ? 'k-help' : 'bm-envelope'], ['ui/ui-company.webp', 'Boardroom', '6 seated', 0, ''], ['company/objective_chest.webp', 'Case Files', '0 of 9 pages', 0, ''], ['company/branch_finance.webp', 'Branch Offices', '224K/h', 0, ''], ['v1/nemesis_trophy', 'Nemesis', state === '3h' ? 'From D4' : '1 party', 0, ''], ['company/briefing_claimed.webp', 'Daily Briefing', '3 of 3', 0, '']];
+  const art = (p) => p.startsWith('v1/') ? K.gameIcon('v05/' + p + '.webp', '') : K.icon(p, '');
+  const intray = state === 'waiting' ? `<div class="k-notice"><p>The Board's letter waits for your choice</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="bm-letter">Choose</button></div>`
+    : state === 'inforce' ? `<div class="bm-sticky"><small>In force</small><b>Soul Recount</b><span>Souls +80% · crew XP −40% · raids you finish count</span><span class="k-n">3</span></div>` : '';
+  const next = state === 'inforce' ? K.next({ title: 'Defend Dungeon 13 · raid 10 of 10', meta: 'Soul Recount applies · Long odds', img: 'ui/ui-dungeons.webp', go: 'Defend', attrs: 'data-goto-room="../../lane1/raid/index.html"' })
+    : state === '3h' ? K.next({ title: 'Defend Dungeon 3', meta: 'The clear opens Board Meetings', img: 'ui/ui-dungeons.webp', go: 'Defend' })
+      : K.next({ title: state === 'waiting' ? 'Choose a directive' : 'Open the Board\'s envelope', meta: 'Free · for your next 3 raids', img: 'company/objective_win.webp', go: 'Open', attrs: `data-open="${state === 'waiting' ? 'bm-letter' : 'bm-envelope'}"` });
+  return `<div class="ds-app bm-hq">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room is-paper">` +
+    `${K.head('Company HQ', 'Run the company: rank, board, files', { help: false })}<div class="k-scroll">${intray}<div class="k-grid k-grid--3" style="margin-top:8px">` +
+    tiles.map(([img, n, m, b, o]) => `<button type="button" class="k-tile ds-press" ${o ? `data-open="${o}"` : n === 'Nemesis' ? 'data-goto-state="nemesis"' : 'data-toast="Lane 4 owns this room"'}>${art(img)}<span class="k-tile-name">${n}</span><span class="k-tile-meta">${m}</span>${b === 'dot' ? '<i class="ds-badge ds-badge--dot"></i>' : ''}</button>`).join('') +
+    `</div>${state === 'inforce' ? `<div class="k-section"><h2>Where you will see it</h2><small>Defend, the raid HUD, the result</small></div><span class="bm-raidchip">${K.gameIcon(SEAL, '')}Soul Recount · 3 raids left</span>` : ''}</div>` +
+    `<div class="k-dock">${next}</div></section></div>${K.bar('hq', { defend: { sub: state === 'inforce' ? 'Soul Recount' : 'Long odds', compact: state !== 'inforce' } })}</div>`;
+}
+
+function sheets(state, K) {
+  return K.sheet('bm-locked', 'Board Meetings', `<div class="bm-preview"><b>A directive, for example</b><span>Raid gold +60% · heroes +15% HP · 3 raids</span><small>One envelope every 12 hours, free</small></div>` +
+    `<p class="ds-reason" style="margin-top:12px">Opens after the Dungeon 3 clear · you are at Dungeon 3, raid 2 of 4</p>`, { why: 'The Board sends a trade-off for your next 3 raids', half: true }) +
+    K.sheet('bm-envelope', 'From the Infernal Board', `<div class="sp-chips" style="display:flex;gap:8px;flex-wrap:wrap"><span class="ds-chip">1 of 2 envelopes</span><span class="ds-chip">Next in 12h</span><span class="ds-chip">Free · never expires</span></div>` +
+      `<div class="bm-env">${K.gameIcon(SEAL, 'The horned wax seal')}</div>` +
+      `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="crack" style="width:100%">Break the seal</button>`, { why: 'Three directives inside. Pick one for your next 3 raids.' }) +
+    K.sheet('bm-letter', 'Minutes of the Board', `<div class="bm-dir">${DIRS.map(([id, n, up, c, good]) => `<button type="button" class="bm-card ds-press" data-act="pick" data-name="${n}" aria-pressed="false"><b>${n}</b><span class="bm-up">▲ ${up}</span><span class="bm-catch">▼ ${c}</span><span class="ds-chip">Good when: ${good}</span></button>`).join('')}</div>` +
+      `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="adopt" data-adopt aria-disabled="true"><span>Pick a directive</span></button>` +
+      `<button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Tabled · the envelope is used · next in 12h" data-close>Table the motion · no directive</button></div>`, { why: 'One directive for your next 3 raids you finish. Leaving a raid does not use one.', tall: true });
+}
+
+function wall(d, K) {
+  return `<div class="ds-app l5-t">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room is-paper">` +
+    `<div class="ds-titlebar" style="position:static"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-state="20h">${K.svg.back}HQ</button><h1 class="ds-h1">Your Nemesis</h1><button type="button" class="ds-info ds-press" aria-label="How the Nemesis works" data-open="k-help"><span>?</span></button></div>` +
+    `<div class="k-scroll"><div class="bm-poster"><div class="bm-frame">${K.gameIcon('v05/v1/nemesis_trophy.webp', '')}${K.gameIcon('v05/characters/paladin_a_12.webp', 'Justiciar Niko', 'ds-art k-sprite')}</div>` +
+    `<div><p class="ds-cap-label">Wanted</p><p class="ds-title" style="font:400 var(--t-h1)/1.05 var(--f-brush)">The Health and Safety Board</p><p class="k-why">Led by Justiciar Niko · 3 heroes</p></div></div>` +
+    `<div class="k-stats" style="margin-top:12px"><div class="k-stat"><small>Repelled</small><b>25</b></div><div class="k-stat"><small>Escaped</small><b>17</b></div><div class="k-stat"><small>Next visit</small><b>D29</b></div></div>` +
+    `<div class="k-section"><h2>Why they keep coming back</h2></div><div class="k-list">` +
+    `<div class="bm-rule">${K.icon('ui/ui-dungeons.webp', '')}<span>Raid 3 of every new dungeon, from Dungeon 4</span></div>` +
+    `<div class="bm-rule">${K.icon('ui/stat-defence.webp', '')}<span>They bring a counter to what beat them last</span></div>` +
+    `<div class="bm-rule">${K.icon('ui/stat-attack.webp', '')}<span>A little stronger after each defeat, up to 2</span></div></div>` +
+    `<div class="k-section"><h2>Their counter now</h2><small>until you beat them again</small></div><div class="k-notice"><p>Steel-toed boots: your Surprise Floor Spikes do half damage</p></div></div>` +
+    `<div class="k-dock">${K.next({ title: 'Plan for raid 3 of Dungeon 29', meta: 'Post a Fire Jet or a crew on All-out', img: 'ui/emblem-get_stronger.webp', go: 'Plan', attrs: 'data-goto-room="../../lane2/staffing/index.html"' })}</div></section></div>${K.bar('hq', { defend: { sub: 'Fair' } })}</div>` +
+    K.helpSheet('Your Nemesis', ['One named party of three that comes back at raid 3 of every new Headquarters dungeon from Dungeon 4.', 'Each defeat makes them a little stronger (up to 2) and they bring a counter to what beat them: a trap does half damage, or a stance meets more armour.', 'Beating them files a Rivalry page in Case Files. Losing to them takes nothing.'], 'Handbook: Your Nemesis');
+}
+
+function intro(K) {
+  return `<div class="ds-app"><section class="k-ceremony"><button type="button" class="ds-btn ds-btn--ghost ds-press k-skip" style="color:var(--text-on-dark)" data-goto-state="nemesis">Skip</button><div class="k-ceremony-body">` +
+    `<p class="ds-cap-label" style="color:var(--role-reward)">Raid 3 · Dungeon 29</p><h2>Your Nemesis returns</h2>` +
+    `<div class="bm-vs">${K.gameIcon('v05/monsters/archdemon_vp_01.webp', 'Your boss', 'ds-art k-sprite')}<b>vs</b>${K.gameIcon('v05/characters/paladin_a_12.webp', 'Justiciar Niko', 'ds-art k-sprite')}</div>` +
+    `<p class="k-why">"Last time it was the Surprise Floor Spikes. This time we brought steel-toed boots."</p>` +
+    `<div class="k-notice" style="color:var(--text)"><p>Spikes do half damage to them. A Fire Jet does full.</p></div></div>` +
+    `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../../lane1/raid/index.html">Bring it on</button><button type="button" class="ds-btn ds-btn--ghost ds-press" style="color:var(--text-on-dark)" data-toast="Autopilot keeps going">Keep autopilot</button></div></section></div>`;
+}
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

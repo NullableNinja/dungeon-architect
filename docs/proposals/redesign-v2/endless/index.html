@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · The Endless Dungeon · Dungeon Architect</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .eh-scene { position: relative; height: 330px; margin-top: var(--s1); }
+  .eh-scene .ed-board { position: absolute; inset: 0; border-radius: var(--r-card); }
+  .eh-scene .ed-plan { height: 300px; width: auto; }
+  .eh-chips { position: absolute; z-index: 2; left: var(--s2); top: var(--s2); display: grid; gap: var(--s1); justify-items: start; }
+  .eh-chips .ds-chip--status { display: inline-flex; width: auto; background: var(--surface-sheet); }
+</style>
+</head>
+<body>
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+window.ROOM = {
+  lane: 'Endless', id: 'endless', title: 'The Endless Dungeon (home)', type: 'hub',
+  summary: 'The entry screen of the Endless Dungeon and PvP (doc 71). Your showcase dungeon on its board, its tier and best floor; three places (Build, Boards, PvP), and "Clock in" for Overtime as the Next card, unless "Ready for Dungeon N" outranks it (LANGUAGE §3b L3). Overtime, Hostile Takeover, the Nemesis, the Competitor Analysis rivals and the Postal and Kitchen boards all live here now (merge map, §2b).',
+  why: 'Your own dungeon: pick its board, place its traps, post its crew. Clock in for Overtime to earn gold; other companies raid it in PvP.',
+  states: [['fresh', 'Fresh'], ['3h', '3 h'], ['8h', '8 h'], ['20h', '20 h'], ['20h-ready', '20 h · Ready'], ['40h', '40 h']],
+  render(state, _d, K) {
+    const base = state.split('-')[0]; const s = ED.saveFor(state); const k = s.deepestCleared; const open = k >= ED.OPENS_AT; const pvp = k >= ED.PVP_AT;
+    const b = ED.homeBoard(s); const best = ED.BEST[s.save] || 0; const size = ED.boardSize(Math.max(1, k));
+    const yours = ED.BOARDS.filter((x) => !ED.boardLock(s, x, best)).length;
+    const back = K.titlebar('Dungeons', 'Endless Dungeon', { backHref: '../lane1/dungeons/index.html' });
+    let body, next;
+    if (!open) {
+      body = `<div class="eh-scene"><span class="ed-board" style="background-image:url('${ED.floorArt('basement')}');filter:grayscale(1) opacity(.55)">${ED.plan('ring', 24, { w: 180 })}</span><span class="eh-chips">${K.lock('Opens after', ED.OPENS_AT)}</span></div>` +
+        `<div class="k-list" style="margin-top:12px"><div class="k-row is-locked">${K.icon('ui/emblem-remodel.webp', '')}<span><span class="k-row-t">Build your own dungeon</span><span class="k-row-m">50 boards · your traps · your crew</span></span><span></span></div><div class="k-row is-locked">${K.icon('ui/emblem-haul.webp', '')}<span><span class="k-row-t">Overtime pays gold</span><span class="k-row-m">Floor after floor, at your deepest clear's size</span></span><span></span></div></div>`;
+      next = K.next({ title: `Defend Dungeon ${s.frontier.n}`, meta: `Clear Dungeon ${ED.OPENS_AT} to open the Endless Dungeon · ${ED.OPENS_AT - k} to go`, go: 'Defend', attrs: 'data-goto-room="../lane1/raid/index.html"' });
+    } else {
+      const posted = Math.min(ED.desks(k), s.monsterCount - s.postedCount);
+      body = `<div class="eh-scene">${ED.boardPic(b, { w: 200, size, landmark: true, img: false, tiles: ED.fitTiles(s.frontier.tiles, size) })}<span class="eh-chips"><span class="ds-chip--status">Tier D${k}</span><span class="ds-chip--status">Best floor ${best}</span><span class="ds-chip--status" data-tone="good">3/3 tickets</span></span></div>` +
+        `<div class="k-list" style="margin-top:12px">` +
+        `<button type="button" class="k-row ds-press" data-goto-room="builder/index.html#${base}">${K.icon('ui/emblem-remodel.webp', '')}<span><span class="k-row-t">Build</span><span class="k-row-m">${ED.permits(k)} permits · crew ${posted}/${ED.desks(k)} posted</span></span>${K.svg.next}</button>` +
+        `<button type="button" class="k-row ds-press" data-goto-room="boards/index.html#${base}">${K.gameIcon(`v05/boardkit/${b.kit}_landmark.webp`, '')}<span><span class="k-row-t">Boards</span><span class="k-row-m">${K.esc(ED.KIT_NAME[b.kit])} now · ${yours} of 50 yours</span></span>${K.svg.next}</button>` +
+        (pvp ? `<button type="button" class="k-row ds-press" data-goto-room="pvp/index.html#find">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">PvP · Field Trips</span><span class="k-row-m">3/3 trips · 1,184 rating · shield off</span></span>${K.svg.next}</button>`
+          : `<div class="k-row is-locked">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">PvP · Field Trips</span>${K.lock('Opens after', ED.PVP_AT)}</span><span></span></div>`) + `</div>`;
+      next = state.endsWith('ready')
+        ? K.ready(s.frontier.n, `Your crew out-powers its boss ×1.3 · Overtime can wait`)
+        : K.next({ title: 'Clock in for Overtime', meta: `1 of 3 tickets · floor ${best} pays ~${K.fmt(ED.runGold(k, best))} gold`, img: 'ui/emblem-haul.webp', go: 'Clock in', attrs: `data-goto-room="overtime/index.html#${base}"` });
+    }
+    return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold, second: ['souls', s.souls] })}${back}<div class="ds-body-host"><section class="k-room is-paper ed-titled">` +
+      `<div class="k-scroll"><p class="k-why" style="margin-top:8px">${open ? K.esc(ED.LOCK.line) : 'Your own dungeon, built your way. It pays when it holds.'}</p>${body}</div><div class="k-dock">${next}</div></section></div>${K.bar('dungeons', state.endsWith('ready') ? { badges: { dungeons: 'dot' } } : {})}</div>`;
+  },
+  before: { fresh: 'dungeons-fresh.webp', '3h': 'dungeons-3h.webp', '20h': 'dungeons-20h.webp' },
+  notes: {
+    confusing: ['Today the same ideas live in four places: Special Projects (Overtime, Hostile Takeover) in HQ › Company from the D6 clear, the Nemesis inside raid 3 of new dungeons, Competitor Analysis\'s rivals, and the Postal and Kitchen divisions.', 'Overtime pays no gold (real 20 h run: 242 souls, 1,914 bones, 1 crate, 0 gold) and loses floor 1 at 40 h.', 'Idle monsters have nothing to do: 11 at 3 h, 9 at 8 h, 46 at 40 h.'],
+    changed: ['One home for all of it, opened at the D3 clear from one card on the Dungeons tab (Lane 1 owns the card; see the entrance room for its words).', 'Three places, each with at most three facts (C12), and one Next card: Clock in with its cost and pay (C2, C3).', 'The Ready prompt outranks Clock in (L3): farming never pulls a player away from the next dungeon.', 'Locks use the shared lock chip naming the dungeon that lifts them (L1, C8).'],
+    taps: [['Start Overtime (today: HQ › Company › Special Projects › Overtime › Clock in)', 5, 2], ['Change the board', '—', 2], ['Start a PvP raid', '—', 3]],
+    perf: { note: 'The board is one SVG over the kit floor art.' },
+    tommy: [
+      { rule: 'Special Projects (Overtime + Hostile Takeover) open at the D6 clear; the Nemesis is raid 3 of new dungeons from D4.', proposal: 'The Endless Dungeon opens at the D3 clear; Overtime walks your board and pays gold; the raider comes every 10th floor and the Nemesis every 25th; PvP opens at the D6 clear (doc 71).', why: 'Tommy\'s endless dungeon for "$$ and resources", and the merge map (LANGUAGE §2b).' },
+    ],
+    links: [['Doc 71', '../../../71_ENDLESS_AND_PVP.md'], ['Dungeons tab card (for Lane 1)', 'entrance/index.html'], ['Boards', 'boards/index.html'], ['Build', 'builder/index.html'], ['Overtime', 'overtime/index.html'], ['PvP', 'pvp/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, STATES: true, BEFORE: true },
+};
+</script>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

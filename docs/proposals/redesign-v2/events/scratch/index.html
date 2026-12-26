@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live events · Scratch-off Expense Reports · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../_shared/ev.css">
+<style>
+  .sc-app { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--frame-dk); color: var(--text-on-dark); }
+  .sc-top { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; padding: 6px var(--gutter); min-height: 52px; background: var(--frame); }
+  .sc-top .ds-back { color: var(--text-on-dark); } .sc-top h1 { margin: 0; text-align: center; font: 400 var(--t-h2)/1.05 var(--f-hand); }
+  .sc-scene { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; background: url('../../kit/art/theme/paper_kraft.webp') center / 300px; }
+  .sc-card { position: relative; width: 320px; padding: var(--s3); border-radius: var(--r-card); background: var(--v9-page-hi); color: var(--text); box-shadow: var(--lift-3); }
+  .sc-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; border-radius: var(--r-card) var(--r-card) 0 0; background: repeating-linear-gradient(90deg, var(--role-premium) 0 10px, transparent 10px 14px); }
+  .sc-head { display: grid; grid-template-columns: 64px 1fr; gap: var(--s2); align-items: center; margin: 6px 0 var(--s2); }
+  .sc-head img { width: 64px; height: 64px; }
+  .sc-head h2 { margin: 0; font: 400 var(--t-h1)/1 var(--f-brush); }
+  .sc-grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sc-cell { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-chit); background: var(--surface-tab); box-shadow: inset 0 0 0 1px var(--edge); }
+  .sc-cell img { width: 64%; height: 64%; }
+  .sc-cell.is-match { background: var(--surface-note); box-shadow: inset 0 0 0 2px var(--role-reward); }
+  .sc-foil { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-chit); touch-action: none; cursor: crosshair; }
+  .sc-legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: var(--s2); }
+  .sc-legend span { display: grid; justify-items: center; gap: 2px; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); text-align: center; }
+  .sc-legend img { width: 28px; height: 28px; }
+  .sc-panel { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--s2); padding: var(--s2) var(--gutter) var(--s3); background: var(--frame); }
+  .sc-panel .ds-btn--primary { min-height: 60px; flex-direction: column; gap: 0; }
+</style>
+</head>
+<body>
+<script src="../_shared/ev.js"></script>
+<script>
+const SYM = { Small: EV.icon.mug, Medium: 'gear/trinket_stamp_03.webp', Large: 'ui/stat-chest.webp', Jackpot: 'theme/seal_horn_ember.webp' };
+let C = null;
+window.ROOM = {
+  lane: 'events', id: 'scratch', title: 'Scratch-off Expense Reports', type: 'board',
+  summary: 'Performance Review Season\'s mini-game. One Raffle Ticket buys an expense report with nine foil boxes. Scratch (drag) or tap Reveal all; three matching receipts win that tier. Same printed prize table as every mini-game: the tier is rolled first and the card is dealt to show it, with only pairs elsewhere (a near miss you can see is honest: the odds do not change).',
+  why: 'Scratch the foil. Three matching receipts pay that prize. Every card wins something.',
+  states: [['3h', '3 h · 4 tickets'], ['20h', '20 h · 9 tickets']],
+  data: { '3h': EV.state['3h'], '20h': EV.state['20h'] },
+  render(state, d, K) {
+    C = { d, K, tickets: d.tickets, rng: EV.rng(311 + d.d), revealed: false };
+    deal();
+    return `<div class="sc-app"><div class="sc-top"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-room="../hub/index.html#${state}">${K.svg.back}Events</button><h1>Expense Reports</h1><span class="ev-pill ev-pill--dark">${K.icon(EV.icon.ticket, '')}<span id="sc-t">${d.tickets - 1}</span></span></div>` +
+      `<div class="k-status"><span><b>Performance Review Season</b> · scratch three matching receipts · prizes priced at D${d.d}</span></div>` +
+      `<div class="sc-scene k-scene"><div class="sc-card"><div class="sc-head">${K.sprite('monsters/lich_accountant_02.webp', 'The Auditor')}<div><h2>Report #${100 + d.d * 7}</h2><p class="ev-why">"Itemise everything." · the Auditor</p></div></div>` +
+      `<div class="sc-grid" id="sc-grid">${cells(K)}<canvas class="sc-foil" id="sc-foil" width="296" height="296" aria-label="Foil: drag to scratch, or use Reveal all"></canvas></div>` +
+      `<div class="sc-legend">${['Small', 'Medium', 'Large', 'Jackpot'].map((t) => { const p = EV.prizes.find((x) => x[0] === t); return `<span>${K.icon(SYM[t], '')}${t}<br>${K.fmt(Math.round(p[2] * d.R))}</span>`; }).join('')}</div></div></div>` +
+      `<div class="sc-panel"><button type="button" class="ds-btn ds-btn--primary ds-press" id="sc-main" data-act="reveal"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Reveal all</span><span class="k-btn-sub">or drag across the foil</span></button>` +
+      `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-open="sc-odds">Odds</button></div></div>` +
+      K.sheet('sc-odds', 'Prize odds', EV.prizeTable(d, K) + '<p class="ev-why" style="margin-top:8px">The prize is drawn when you open the card; scratching only shows it. Five ticket stubs from Jackpot corners make one Raffle Ticket.</p>', { half: true, why: 'Every card pays. The same table as the Shredder and the Party Floor.' });
+  },
+  after(state, screen) { foil(screen); },
+  act: {
+    reveal(el) { if (C.revealed) return next(el); finish(); },
+  },
+  before: {},
+  notes: {
+    confusing: ['Special Projects\' Takeover and Overtime are separate modes with their own tickets (UTC day, cap 3) that open only at the D6 clear: a player cannot tell which ticket is for what (doc 72 §6).'],
+    changed: ['Raffle Tickets are the ONE mini-game ticket: they play whatever the current headline\'s mini-game is, and carry over between weeks.', 'Drag to scratch with a canvas foil; Reveal all is the tap fallback (A11-9) and the reduced-motion path.', 'The tier is drawn first; the card is dealt with exactly one triple for that tier and no other triple.'],
+    taps: [['Play the mini-game', '—', 2]],
+    perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room.' },
+    tommy: [],
+    links: EV.links,
+  },
+  checklist: { C3: true, C4: true, C13: true, C15: true, MO5: true, STATES: true, 'A11-7': true },
+};
+function deal() {
+  const prize = EV.pick(C.rng); C.prize = prize;
+  const others = ['Small', 'Medium', 'Large', 'Jackpot'].filter((t) => t !== prize[0]);
+  const syms = [prize[0], prize[0], prize[0]]; const count = {};
+  while (syms.length < 9) { const t = others[Math.floor(C.rng() * others.length)]; if ((count[t] || 0) < 2) { count[t] = (count[t] || 0) + 1; syms.push(t); } }
+  for (let i = syms.length - 1; i > 0; i -= 1) { const j = Math.floor(C.rng() * (i + 1)); [syms[i], syms[j]] = [syms[j], syms[i]]; }
+  C.syms = syms;
+}
+const cells = (K) => C.syms.map((t, i) => `<span class="sc-cell" data-i="${i}" data-t="${t}">${K.icon(SYM[t], t)}</span>`).join('');
+function foil(screen) {
+  const cv = screen.querySelector('#sc-foil'); if (!cv) return; const g = cv.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 296, 296); grad.addColorStop(0, '#b9b2a4'); grad.addColorStop(.5, '#e9e4d8'); grad.addColorStop(1, '#a8a091');
+  g.fillStyle = grad; g.fillRect(0, 0, 296, 296); g.fillStyle = 'rgba(35,48,75,.35)'; g.font = '700 14px Nunito, sans-serif'; g.textAlign = 'center';
+  for (let r = 0; r < 3; r += 1) for (let c = 0; c < 3; c += 1) g.fillText('SCRATCH', 50 + c * 99, 54 + r * 99);
+  g.globalCompositeOperation = 'destination-out'; let down = false;
+  const at = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * (296 / b.width), (e.clientY - b.top) * (296 / b.height)]; };
+  cv.addEventListener('pointerdown', (e) => { down = true; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointerup', () => { down = false; check(g); });
+  cv.addEventListener('pointermove', (e) => { if (!down) return; const [x, y] = at(e); g.beginPath(); g.arc(x, y, 18, 0, Math.PI * 2); g.fill(); });
+}
+function check(g) { const px = g.getImageData(0, 0, 296, 296).data; let clear = 0; for (let i = 3; i < px.length; i += 64) if (px[i] === 0) clear += 1; if (clear / (px.length / 64) > 0.6) finish(); }
+function finish() {
+  if (C.revealed) return; C.revealed = true; const cv = document.getElementById('sc-foil'); if (cv) cv.remove();
+  document.querySelectorAll(`.sc-cell[data-t="${C.prize[0]}"]`).forEach((c) => c.classList.add('is-match', 'ev-pop'));
+  const gold = Math.round(C.prize[2] * C.d.R); C.K.toast(`${C.prize[0]} · ${C.K.delta(gold, 'gold')} · ${C.prize[3]}`);
+  const b = document.getElementById('sc-main'); b.innerHTML = C.tickets > 1 ? '<span style="font:400 var(--t-h1)/1 var(--f-brush)">Next report</span><span class="k-btn-sub">1 Raffle Ticket</span>' : '<span style="font:400 var(--t-h1)/1 var(--f-brush)">Back to Events</span><span class="k-btn-sub">No tickets left</span>';
+}
+function next() { if (C.tickets <= 1) { location.href = '../hub/index.html#3h'; return; } C.tickets -= 1; ROOM.data[location.hash.slice(1) || '3h'].tickets = C.tickets; window.K.go(location.hash.slice(1) || '3h'); }
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

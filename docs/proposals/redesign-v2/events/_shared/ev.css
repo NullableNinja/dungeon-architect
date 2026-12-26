@@ -1,0 +1,58 @@
+/* Live events (doc 72) · shared room styles for the event prototypes. Tokens only (kit.css §1); no raw hex. */
+.ev-pill { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border-radius: var(--r-pill); background: var(--surface-card);
+  box-shadow: inset 0 0 0 1px var(--edge); font: 800 var(--t-caption)/1 var(--f-body); color: var(--text); white-space: nowrap; }
+.ev-pill img { width: 20px; height: 20px; }
+.ev-pill--dark { background: rgb(255 250 240 / .12); color: var(--text-on-dark); box-shadow: inset 0 0 0 1px rgb(255 250 240 / .25); }
+.ev-card { position: relative; display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.ev-banner { position: relative; display: grid; grid-template-columns: 72px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-card);
+  background: var(--surface-folder); box-shadow: inset 0 -3px 0 var(--v9-manila-dk), var(--lift-2); color: var(--text); text-align: left; border: 0; width: 100%; }
+.ev-banner > img { width: 72px; height: 72px; }
+.ev-banner h2 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+.ev-banner p { margin: 2px 0 0; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+.ev-tape { position: absolute; top: -8px; right: 14px; width: 64px; height: 18px; background: url('../../kit/art/theme/tape_masking.webp') center / cover; opacity: .9; }
+.ev-meter { display: grid; gap: 4px; }
+.ev-meter-row { display: flex; justify-content: space-between; align-items: baseline; font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+.ev-meter-row b { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--text); font-variant-numeric: tabular-nums; }
+.ev-bar { position: relative; height: 12px; border-radius: var(--r-pill); background: var(--surface-tab); box-shadow: inset 0 1px 2px rgb(60 40 20 / .25); overflow: hidden; }
+.ev-bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: inherit; background: var(--role-reward); box-shadow: inset 0 -3px 0 var(--role-reward-edge); transition: width var(--m-base) var(--e-out); }
+.ev-bar--time > i { background: var(--role-crew); box-shadow: inset 0 -3px 0 var(--role-crew-ink); }
+.ev-bar--coffee > i { background: var(--v9-kraft); box-shadow: inset 0 -3px 0 var(--v9-kraft-dk); }
+.ev-steps { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
+.ev-steps::-webkit-scrollbar { display: none; }
+.ev-step { position: relative; flex: none; display: grid; justify-items: center; gap: 2px; width: 56px; padding: 6px 2px; border-radius: var(--r-card); background: var(--surface-card);
+  box-shadow: inset 0 0 0 1px var(--edge); font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+.ev-step img { width: 32px; height: 32px; }
+.ev-step.is-done { background: var(--surface-tab); }
+.ev-step.is-done::after { content: ''; position: absolute; inset: 8px; background: url('../../kit/art/ui/stamp-claimed.webp') center / contain no-repeat; opacity: .85; transform: rotate(-12deg); }
+.ev-step.is-next { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-2); color: var(--text); }
+.ev-step.is-big { background: var(--surface-note); }
+.ev-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.ev-tilebtn { display: grid; grid-template-columns: 40px 1fr; gap: var(--s2); align-items: center; min-height: 64px; padding: var(--s2); border: 0; border-radius: var(--r-card);
+  background: var(--surface-card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.ev-tilebtn img { width: 40px; height: 40px; }
+.ev-tilebtn b { display: block; font: 800 var(--t-body)/1.15 var(--f-body); }
+.ev-tilebtn small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+.ev-tilebtn .ds-badge { position: absolute; }
+.ev-rel { position: relative; }
+.ev-rel > .ds-badge { position: absolute; top: -5px; right: -5px; }
+.ev-why { margin: 0; font: 600 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+.ev-dark-why { margin: 0; font: 600 var(--t-caption)/1.3 var(--f-body); color: rgb(255 247 234 / .82); }
+.ev-float { position: absolute; z-index: 30; pointer-events: none; font: 400 var(--t-h2)/1 var(--f-hand); color: var(--text-on-dark); text-shadow: 0 2px 0 var(--frame-dk), 0 0 6px var(--frame-dk);
+  animation: ev-float 1.1s var(--e-out) forwards; white-space: nowrap; }
+[data-motion='reduced'] .ev-float { animation: ev-fade 1.1s linear forwards; }
+@keyframes ev-float { 0% { opacity: 0; transform: translate(-50%, 0) scale(.8); } 15% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(1); } }
+@keyframes ev-fade { 0%, 80% { opacity: 1; transform: translate(-50%, -16px); } 100% { opacity: 0; transform: translate(-50%, -16px); } }
+@keyframes ev-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.ev-pop { animation: ev-pop var(--m-base) var(--e-pop) both; }
+[data-motion='reduced'] .ev-pop { animation: ev-fade-in 150ms linear both; }
+@keyframes ev-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.ev-prize { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.ev-prize > span { display: grid; justify-items: center; gap: 2px; padding: 4px 2px; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge);
+  font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); text-align: center; }
+.ev-prize > span b { font: 400 var(--t-title)/1 var(--f-hand); color: var(--text); }
+.ev-sponsor { width: 100%; min-height: 44px; flex-direction: column; gap: 0; color: inherit; }
+.ev-sponsor-m { font: 700 var(--t-caption)/1.1 var(--f-body); opacity: .8; }
+.ev-season { display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); border: 0; width: 100%; text-align: left; }
+.ev-season b { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--text); }
+.ev-season .ev-bar { flex: 1; height: 8px; }
+.ev-season img { width: 32px; height: 32px; flex: none; }

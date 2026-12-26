@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 3 · Treasury · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/l3.css">
+<style>
+  /* room-only styles: tokens only */
+  .ts-chest { display: grid; grid-template-columns: 72px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .ts-chest + .ts-chest { margin-top: var(--s2); }
+  .ts-chest > img { width: 72px; height: 72px; }
+  .ts-chest b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .ts-chest small { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .ts-chest .ds-bar { display: block; margin-top: 6px; --bar: var(--role-premium); }
+  .ts-chest .ts-act { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: var(--s2); }
+  .ts-chest .ts-act .ds-btn { min-height: 48px; }
+  .ts-chest.is-free { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); background: var(--surface-note); }
+  .ts-seg button[aria-pressed='true'] { background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
+  .ts-seg { min-width: 156px; }
+  /* the ceremony */
+  .ts-items { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: var(--s2); width: 100%; max-width: 340px; }
+  .ts-card { position: relative; display: grid; justify-items: center; gap: 2px; padding: var(--s2) 4px; border-radius: var(--r-card); background: var(--surface-card); color: var(--text);
+    box-shadow: inset 0 0 0 3px var(--rc), var(--lift-2); animation: ts-flip var(--m-b, 420ms) var(--e-pop, ease-out) both; animation-delay: calc(var(--i) * 140ms); }
+  .ts-card img { width: 56px; height: 56px; }
+  .ts-card small { font: 800 var(--t-caption)/1.15 var(--f-body); color: var(--text-2); }
+  .ts-card .k-gain { font: 800 var(--t-caption)/1.1 var(--f-body); }
+  .ts-items.is-many .ts-card img { width: 40px; height: 40px; }
+  .ts-items.is-many { --n: 5; }
+  .ts-items.is-many .ts-card small { display: none; }
+  .ts-sum { margin: 0; font: 700 var(--t-body)/1.35 var(--f-body); color: rgb(255 247 234 / .9); }
+  .ts-sum b { color: var(--text-on-dark); }
+  .k-ceremony .k-ceremony-body > img.ts-box { width: 150px; height: 150px; animation: ts-shake 520ms var(--e-out, ease-out) both; }
+  @keyframes ts-flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes ts-shake { 0% { transform: scale(.7) rotate(-6deg); } 40% { transform: scale(1.06) rotate(4deg); } 70% { transform: rotate(-2deg); } 100% { transform: none; } }
+  [data-motion='reduced'] .ts-card, [data-motion='reduced'] .ts-box { animation: ts-fade 150ms linear both !important; animation-delay: 0ms !important; }
+  @keyframes ts-fade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<script src="../shared/l3-data.js"></script>
+<script src="../shared/l3.js"></script>
+<script>
+(function () {
+  const L = window.L3, D = L.D;
+  const BASE = { fresh: 'fresh', '3h': '3h', '20h': '20h', open1: '20h', open10: '20h', free: '20h' };
+  let qty = '1';
+
+  function shelf(d, K, state) {
+    const hasFree = state === '20h';
+    if (!hasFree) return `<div class="ts-chest"><img class="ds-art" src="${K.art('ui/chest-supply_closed.webp')}" alt=""><span><b>No free chests waiting</b><small>The Memo from the Board and milestones put chests here. They never expire.</small></span></div>`;
+    return `<div class="ts-chest is-free">${K.icon('ui/chest-legendary_closed.webp', '')}<span><b>Legendary Chest · free</b><small>From the Memo from the Board · 4 items, one Epic or better</small></span></div>`;
+  }
+  function chests(d, K) {
+    const [sup, rare, leg] = d.chests;
+    const n = qty === '1' ? 1 : qty === '10' ? 10 : Math.min(20, Math.floor(d.gold / sup.price));
+    const cost = n * sup.price, short = Math.max(0, sup.price - d.gold);
+    const sbtn = short ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true" data-toast="Need ${K.fmt(short)} more gold">Need ${K.fmt(short)} more gold</button>`
+      : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="${n === 1 ? 'open1' : 'open10'}">Open ${n > 1 ? '×' + n + ' ' : ''}· ${K.fmt(cost)} gold</button>`;
+    const gem = (c, img, title, sub) => { const pct = Math.min(1, d.gems / c.price); const need = c.price - d.gems;
+      return `<div class="ts-chest">${K.icon(img, '')}<span><b>${title}</b><small>${sub}</small><span class="ds-bar"><i style="--v:${pct.toFixed(2)}"></i></span><small>${K.fmt(d.gems)} of ${K.fmt(c.price)} gems${need > 0 ? ` · need ${K.fmt(need)} more` : ''}</small><small>Earn free: the Memo from the Board, first clears · or buy in the Store</small></span></div>`; };
+    return `<div class="ts-chest">${K.icon('ui/chest-supply_closed.webp', '')}<span><b>Supply Crate · 2 items</b><small>${K.fmt(sup.price)} gold each · no guarantee</small></span>` +
+      `<span class="ts-act"><span class="ds-seg ts-seg" role="group" aria-label="How many crates">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button type="button" class="ds-press" data-act="qty" data-v="${k}" aria-pressed="${k === qty}">${l}</button>`).join('')}</span>${sbtn}</span></div>` +
+      `<div class="k-section"><h2>Gem chests</h2><small>gems: earned free, or bought</small></div>` +
+      gem(rare, 'ui/chest-rare_closed.webp', 'Rare Chest · 3 items', 'One Rare or better') +
+      gem(leg, 'ui/chest-legendary_closed.webp', 'Legendary Chest · 4 items', `One Epic or better · a Legendary within 10 (${leg.pityCount} of 10 opened)`);
+  }
+  function ceremony(d, K, kind) {
+    const r = d.chestRuns[kind === 'open1' ? 'supply1' : kind === 'open10' ? 'supply10' : 'caseFile'];
+    const paid = kind === 'open1' ? 2 : kind === 'open10' ? 20 : 4;
+    const title = kind === 'open1' ? 'Supply Crate' : kind === 'open10' ? '10 Supply Crates' : 'Legendary Chest';
+    const art = kind === 'free' ? 'ui/chest-legendary_open.webp' : 'ui/chest-supply_open.webp';
+    const items = [...r.items].sort((a, b) => L.RAR.indexOf(b.rarity) - L.RAR.indexOf(a.rarity));
+    const ups = items.filter((i) => i.gain > 0); const bestUp = ups.reduce((t, i) => t + i.gain, 0);
+    const soldTotal = paid - items.length + r.sold.length;
+    const many = items.length > 4;
+    const cards = items.map((i, n) => `<div class="ts-card" style="${L.rarStyle(i.rarity)};--i:${n}">${L.gearImg(i, '')}<small>${L.cap(i.rarity)}</small>${i.gain > 0 ? `<span class="k-gain">↑ ${K.fmt(i.gain)}</span>` : ''}</div>`).join('');
+    return `<div class="ds-app"><section class="k-ceremony" role="dialog" aria-modal="true" aria-labelledby="ts-cer-t"><button type="button" class="ds-btn ds-btn--ghost ds-press k-skip" data-goto-state="20h" style="color:var(--text-on-dark)">Skip</button>` +
+      `<div class="k-ceremony-body"><img class="ds-art ts-box" src="${K.art(art)}" alt=""><h2 id="ts-cer-t" tabindex="-1">${title}</h2>` +
+      `<div class="ts-items${many ? ' is-many' : ''}" style="--n:${Math.min(4, items.length)}">${cards}</div>` +
+      `<p class="ts-sum"><b>${paid} items</b> · ${ups.length} upgrade${ups.length === 1 ? '' : 's'} · ${items.length} kept</p>` +
+      `<p class="ts-sum">Stockroom full: <b>${soldTotal} spares sold</b> to make room</p></div>` +
+      `<div class="k-ceremony-actions">${ups.length ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${L.ROOM.gear}#receipt"><span>Equip ${ups.length} upgrade${ups.length === 1 ? '' : 's'}</span><span class="k-btn-sub">up to ${K.delta(bestUp, 'power')} · nobody gets weaker</span></button>` : ''}` +
+      `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="20h">Keep in the stockroom</button></div></section></div>`;
+  }
+
+  window.ROOM = {
+    lane: 3, id: 'treasury', title: 'Treasury', type: 'list',
+    summary: 'The Treasury leads with chests: free ones you earned on a shelf first (they never expire), then the Supply Crate with ×1 / ×10 / Max, then gem chests with a progress bar to the next one and the pity count in sight. Opening is a short, skippable ceremony that settles into a summary: how many items, which are upgrades and by how much, and, honestly, how many spares the full stockroom sold.',
+    why: 'Chests hold gear. Supply Crates cost gold; Rare and Legendary Chests cost gems; chests you earn wait on the shelf for free. Gems are earned in play (first clears, the Memo from the Board) or bought in the Store, which lives here.',
+    states: [['fresh', 'Fresh (locked)'], ['3h', '3 h'], ['20h', '20 h'], ['open1', 'Open ×1'], ['open10', 'Open ×10'], ['free', 'Free chest']],
+    data: D,
+    render(state, _d, K) { const d0 = D[BASE[state]]; return this.draw(state, _d, K) + (d0 ? L.walletSheet(d0, K) : ''); },
+    draw(state, _d, K) {
+      const d = D[BASE[state]];
+      if (['open1', 'open10', 'free'].includes(state)) return ceremony(d, K, state);
+      const hud = K.hud({ rank: d.rank, ring: state === 'fresh' ? 0 : 1, gold: d.gold, second: ['gems', d.gems] });
+      const tb = K.titlebar(L.back()[0], 'Treasury', { backHref: L.back()[1] });
+      if (state === 'fresh') {
+        return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="margin:8px 0">Open chests of gear with gold or gems</p>` +
+          `<div class="k-row is-locked">${K.icon('ui/ui-lock.webp', '')}<span><span class="k-row-t">The Treasury opens after Dungeon 1</span><span class="k-row-m">Supply Crates cost gold; gem chests cost gems</span></span></div></div>` +
+          `<div class="k-dock">${K.next({ title: 'Defend Dungeon 1', meta: 'Raid 1 of 5 · opens the Treasury', go: 'Defend', attrs: `data-goto-room="${L.ROOM.raid}"` })}</div></section></div>${K.bar('town', { defend: { sub: 'Fair' } })}</div>`;
+      }
+      const free = state === '20h';
+      const sup = d.chests[0];
+      const dock = free ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="free"><span>Open your free chest</span><span class="k-btn-sub">Legendary Chest · 4 items · from the Memo</span></button>`
+        : d.gold >= sup.price ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="open1">Open a Supply Crate · ${K.fmt(sup.price)} gold</button>`
+        : K.next({ title: `Supply Crate: ${K.fmt(sup.price - d.gold)} more gold`, meta: `You have ${K.fmt(d.gold)} of ${K.fmt(sup.price)} · repel raids for more`, go: 'Defend', attrs: `data-goto-room="${L.ROOM.raid}"` });
+      return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="margin:8px 0">Open chests of gear with gold or gems</p>` +
+        `<div class="k-section" style="margin-top:8px"><h2>Earned, free</h2><small>never expire</small></div>${shelf(d, K, state)}` +
+        `<div class="k-section"><h2>Supply Crate</h2><small>gold</small></div>${chests(d, K)}` +
+        `<div class="k-section"><h2>Store</h2><small>real money, always shown</small></div><div class="k-list"><button type="button" class="k-row ds-press" data-goto-room="${L.ROOM.shop}">${K.icon('ui/stat-gem_cluster.webp', '')}<span><span class="k-row-t">Store: gems and extras</span><span class="k-row-m">Gem packs, Do Not Disturb (no ads), Expense Account</span></span>${K.svg.next}</button></div>` +
+        `<div class="k-list" style="margin-top:8px"><button type="button" class="k-row ds-press" data-goto-room="${L.ROOM.tavern}">${K.icon('ui/ui-tavern.webp', '')}<span><span class="k-row-t">Hiring contracts</span><span class="k-row-m">Now at the Tavern</span></span>${K.svg.next}</button></div></div>` +
+        `<div class="k-dock">${dock}</div></section></div>${K.bar('town', { defend: { compact: free || d.gold >= sup.price, sub: d.rank > 5 ? 'Long odds' : 'Fair' } })}</div>`;
+    },
+    after(state, screen, K) { L.wireWallet(screen, K, D[BASE[state]]); },
+    act: { qty(el, K, state) { qty = el.dataset.v; K.go(state); } },
+    before: { '3h': '../before/3h-treasury.webp', '20h': '../before/20h-treasury-contracts-first.webp', open1: '../before/20h-supply-crate-one-item.webp', free: '../before/20h-claim-all-result.webp' },
+    notes: {
+      confusing: [
+        'T1: at 20 h the Treasury opens on <b>Hiring and Mythic Contracts</b> (they hire monsters); the chests are below the fold.',
+        'T2: inside Gear the HUD stays on gold and bones while the chests are priced in gems.',
+        'T3: no shelf for earned chests: the Case Files "free legendary chest" opened invisibly inside Claim all, its 4 items mixed with the supervisors\' takings.',
+        'T4 / G5: a "2 items" Supply Crate revealed <b>1 item</b> at the 200 cap (engine: 1 kept, 2 spares sold). ×10 at 20 h: 20 items paid, 9 kept, 20 spares sold.',
+        'T5: no progress to the next gem chest (17 of 40 gems); the pity line only on the Legendary Chest.',
+        'T6: "Equip best" after a chest does not say whether anything beats what is worn.',
+      ],
+      changed: [
+        'Chests lead: <b>Earned, free</b> (a shelf; they never expire, ethics rule 1) → Supply Crate (×1 / ×10 / Max, the total on the button) → Gem chests (a bar and "17 of 40 gems · need 23 more") (C11, M11, C14).',
+        'Contracts move to the Tavern; one row here says so (C6, [Tommy] below).',
+        '<b>The Store lives here</b> (LANGUAGE §2b): one clearly labelled row, "Store: gems and extras", linking to the monetization planner\'s shop/ prototype. No store screens are built in this room.',
+        'Fairness (§2b): every gem price sits next to the earned way ("Earn free: the Memo from the Board, first clears · or buy in the Store"). Gems never buy PvP power; chests hold gear the crew can also loot.',
+        'HUD: gold + gems, the two currencies this room spends (C5).',
+        'One primary: the free chest when there is one, else the Supply Crate, else a Next card that says how much gold is missing and how to get it (C1, C2, C8).',
+        'The opening is a ceremony (LANGUAGE §4): the box pops, cards flip rarest last, Skip from frame 1, CTA live by 600 ms. Reduced motion: 150 ms fades.',
+        'It settles into a summary: items, upgrades with their power gain ("↑ 9,748"), how many were kept, and <b>how many spares the full stockroom sold</b> (C10, C15).',
+        'The primary after a chest: "Equip 4 upgrades · up to +23.2K power" opens Gear\'s Equip best receipt; or keep them.',
+      ],
+      taps: [['Open a Supply Crate', '6 + a scroll', '3 (Town → Treasury → Open · back)'], ['Open a free chest (Memo from the Board)', 'hidden in Claim all', '2 (HQ desk row → open)'], ['See how far the next gem chest is', 'not shown', '0 (bar on the shelf)']],
+      perf: { before: { dom: 191, longTaskMs: 72, imageKB: 0 }, after: { dom: 138, longTaskMs: 0, imageKB: 142 }, note: 'After = this static page at 20 h (kit live check; longest task at 4× CPU switching to the state, median of 3, tools/proto-perf.cjs). A static page is not React: read it as the DOM and image budget the build must hit. Before: the live Treasury tab on the 20 h save, 4× CPU, median of 3. The ceremony state is checked against the ceremony budget (≤ 300 nodes).' },
+      tommy: [
+        { rule: 'Hiring and Mythic Contracts sit at the top of the Treasury once open.', proposal: 'Move them to the Tavern (they hire monsters); the Treasury keeps a link row.', why: 'T1: the chest room leads with a hiring product; one job per room (C6).' },
+        { rule: 'Free chests from Case Files open the moment they are claimed (claimPageReward opens the chest).', proposal: 'Claiming puts the chest on the Treasury shelf (or opens it in its own ceremony from the HQ desk); it never opens silently inside Claim all.', why: 'T3: the best reward of the day was a line item.' },
+      ],
+      links: [['Lane 3 audit', '../AUDIT.md'], ['Gear', '../gear/index.html'], ['Forge', '../forge/index.html'], ['HQ desk', '../hq-desk/index.html'], ['Wallet', '../wallet/index.html'], ['Tavern (lane 2)', '../../lane2/tavern/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C11: true, C13: true, C14: true, C15: true, MO5: true, STATES: true, BEFORE: true, 'A11-7': true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

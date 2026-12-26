@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign v2 · Lane 4 · The company · Dungeon Architect</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  body { margin: 0; background: var(--frame-dk); color: var(--text-on-dark); font: 600 var(--t-body)/1.5 var(--f-body); }
+  main { max-width: 980px; margin: 0 auto; padding: var(--s6) var(--s4); }
+  h1 { font: 400 2.2rem/1.1 var(--f-brush); margin: 0 0 var(--s2); }
+  p { color: rgb(255 247 234 / .85); }
+  a { color: var(--v9-sky); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); margin-top: var(--s4); }
+  .card { padding: var(--s4); border-radius: var(--r-sheet); background: var(--frame); box-shadow: 0 0 0 1px rgb(255 255 255 / .06); }
+  .card h2 { margin: 0 0 4px; font: 400 1.5rem/1.1 var(--f-brush); }
+  .card a.go { display: inline-block; margin-top: var(--s2); font-weight: 900; }
+  .card small { display: block; color: rgb(255 247 234 / .65); font-size: var(--t-caption); }
+  table { width: 100%; border-collapse: collapse; margin-top: var(--s3); font-size: var(--t-caption); }
+  th, td { text-align: left; padding: 6px; border-bottom: 1px solid rgb(255 255 255 / .1); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lane 4 · The company</h1>
+  <p>Redesign v2 prototypes for the rooms players reach later, where “what is this for?” piles up. Built on the orchestrator’s kit and <a href="../LANGUAGE.md">LANGUAGE.md</a>, with real numbers from the golden saves (read through the v0.30.0 engine: <code>data/extract.ts</code>). Each room has an After / Before toggle (press B), its states, live checks and notes. <a href="AUDIT.md">Lane 4 audit</a> · <a href="../index.html">Gallery</a>.</p>
+  <div class="grid">
+    <section class="card"><h2>Company HQ</h2><small>hub · fresh, 3 h, 20 h, promotion ready, promoted</small><p>One hub instead of two, on the merge map: four departments, the Silent Partners block (L5) and the Memo tile. The rank card names its counters; every department tile says what it is for. Career and promotion open as a sheet; promotion is a ceremony.</p><a class="go" href="hq/index.html#20h">Open ›</a></section>
+    <section class="card"><h2>Boardroom</h2><small>list · locked, 20 h, 40 h, seated, a Director’s file</small><p>“On the board” and “in a chair” become two counts; the pick says why (the engine’s own rule); polaroids carry their counter classes.</p><a class="go" href="boardroom/index.html#40h">Open ›</a></section>
+    <section class="card"><h2>Branch Offices</h2><small>list · locked, 3 h, 20 h, 40 h, batch 1 (proposal)</small><p>Income by dungeon on a log scale (L6), one status a row, the payback window as a chip, and Level all that states what it buys. Package C batch 1 shown as a marked proposal.</p><a class="go" href="branch-offices/index.html#20h">Open ›</a></section>
+    <section class="card"><h2>Buyout</h2><small>detail · locked, worth waiting, good time, confirm, after</small><p>“1 partner = +2% for good” first; the mustard “worth it now” block; the gain beside the cost in time; a spend confirmation. Room: Buyout; unit: partners.</p><a class="go" href="silent-partners/index.html#sell">Open ›</a></section>
+    <section class="card"><h2>Strategy Board → Boardroom</h2><small>a section of the Boardroom (merge map) · 8/40, 21/40, Fine-Tuning</small><p>Four labelled branch tabs, each node’s effect written out, the price rule as a ladder of numbers, and Fine-Tuning priced side by side.</p><a class="go" href="boardroom/index.html#strategy">Open ›</a></section>
+    <section class="card"><h2>Case Files · input for Lane 5</h2><small>superseded by lane5/memo (merge map) · list · locked, 3 h, 20 h, claimed, a page</small><p>Nine pages on one grid, the ready page first, and the hidden reward made visible: 210 duplicates shred into 42 gems.</p><a class="go" href="case-files/index.html#20h">Open ›</a></section>
+    <section class="card"><h2>Daily Briefing · input for Lane 5</h2><small>superseded by lane5/memo (merge map) · list · locked, morning, 2 to claim, all filed</small><p>The pay first, a Go on every unfinished job, Claim all. Home moves to the Town Notice Board.</p><a class="go" href="daily-briefing/index.html?from=hq#ready">Open ›</a></section>
+    <section class="card"><h2>Remodel</h2><small>board · locked, open, piece in hand, one change, confirmed</small><p>With a piece in hand every place says yes or no and why (the engine’s fire-code verdicts); ★ marks synergy spots; confirm in place. 365 DOM nodes, down from 1,440.</p><a class="go" href="remodel/index.html#carry">Open ›</a></section>
+  </div>
+  <table>
+    <tr><th>Key task (from Home)</th><th>Taps before</th><th>After</th><th>What changed</th></tr>
+    <tr><td>Seat the best Director</td><td>3</td><td>3</td><td>now says why it is the best</td></tr>
+    <tr><td>Level all branches</td><td>3</td><td>3</td><td>states what it buys before the tap</td></tr>
+    <tr><td>Decide whether to sell</td><td>3 + 2 screens of reading</td><td>2, no scroll</td><td>rule, verdict, gain vs cost in one screen</td></tr>
+    <tr><td>Place a trap in Remodel</td><td>6</td><td>5</td><td>confirm in place; reasons on every place</td></tr>
+    <tr><td>Read today’s Briefing</td><td>2</td><td>2</td><td>pay first; Go and Claim all</td></tr>
+  </table>
+  <table>
+    <tr><th>Room</th><th>DOM before (live, 4× CPU)</th><th>Longest task before</th><th>DOM after (phone)</th><th>Longest task after</th></tr>
+    <tr><td>HQ (20 h)</td><td>208 + 196 Company room</td><td>111 ms</td><td>252</td><td>none over 50 ms</td></tr>
+    <tr><td>Boardroom (40 h)</td><td>378</td><td>212 ms</td><td>277</td><td>none over 50 ms</td></tr>
+    <tr><td>Branch Offices (40 h)</td><td>636</td><td>268 ms</td><td>431 (with the ladder sheet)</td><td>none over 50 ms</td></tr>
+    <tr><td>Buyout (20 h)</td><td>273</td><td>177 ms</td><td>203</td><td>none over 50 ms</td></tr>
+    <tr><td>Strategy Board (20 h, now in the Boardroom)</td><td>404</td><td>223 ms</td><td>167</td><td>none over 50 ms</td></tr>
+    <tr><td>Case Files (20 h)</td><td>333</td><td>238 ms</td><td>219</td><td>none over 50 ms</td></tr>
+    <tr><td>Daily Briefing (20 h)</td><td>264</td><td>98 ms</td><td>137</td><td>none over 50 ms</td></tr>
+    <tr><td>Remodel (20 h, D13)</td><td>1,440</td><td>490 ms</td><td>365</td><td>55–70 ms on a place tap (prototype rebuilds 40 tiles)</td></tr>
+  </table>
+  <p style="font-size:var(--t-caption)">Before: the live build in Chromium at 390×844, whole document, longest long task from the opening tap (audit-scripts/metrics-before.json). After: the prototype’s phone element, state re-rendered three times at 4× CPU (audit-scripts/metrics-after.json). A static prototype is not the React app, so the after numbers are a target for the integrator, not a promise.</p>
+</main>
+</body>
+</html>

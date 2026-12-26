@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Monster file · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane2.css">
+<style>
+  .mf-nav { display: flex; gap: var(--s1); }
+  .mf-postrow { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); }
+  .mf-postrow .ds-chip { flex: 1; justify-content: flex-start; }
+  .mf-stats { margin-top: var(--s2); }
+  .mf-sug { display: grid; grid-template-columns: 44px 1fr auto; gap: var(--s2); align-items: center; }
+  .mf-sug img { width: 44px; height: 44px; }
+</style>
+</head>
+<body>
+<script src="../shared/lane2-data.js"></script>
+<script src="../shared/lane2-model.js"></script>
+<script src="../shared/lane2-ui.js"></script>
+<script>
+(function () {
+  const M = L2M, U = L2U;
+  // state → save and the default monster (a ?m=uid from the Crew room overrides it)
+  const STATES = { fresh: ['fresh', 'm:1'], '3h': ['3h', 'm:30'], worth: ['3h', 'm:10'], idle: ['3h', 'm:86'], '20h': ['20h', null] };
+  const qp = new URLSearchParams(location.search), q = qp.get('m'), qtab = qp.get('tab');
+  let ui = { tab: q && qtab ? qtab : 'overview', posted: null, equipped: false, merged: false, uid: null, for: null };
+  const ROLE_LINE = { tank: 'Heroes hit tanks first: the Dungeon Heart wants your toughest.', bruiser: 'Hits hard up close.', caster: 'Magic that ignores armour.', support: 'Heals and shields the room.' };
+
+  function pick(st) {
+    const [key, def] = STATES[st]; const s = M.save(key);
+    if (ui.for !== st) { ui = { tab: q && qtab ? qtab : 'overview', posted: null, equipped: false, merged: false, for: st, uid: (q && s._by.has(q) && st === (location.hash.slice(1) || st)) ? q : def || s.monsters.slice().sort((a, b) => b.power - a.power)[0].uid }; }
+    if (!s._by.has(ui.uid)) ui.uid = s.monsters.find(m => m.name === 'Wexley' && !m.post)?.uid || s.monsters[0].uid;
+    return { s, m: s._by.get(ui.uid), key };
+  }
+  const rerender = (K, st) => { document.querySelectorAll('[data-screen] .is-open').forEach(el => K.close(el)); K.go(st); };
+
+  window.ROOM = {
+    lane: 2, id: 'monster-file', title: 'Monster file', type: 'detail',
+    summary: 'One monster: who, where, how strong, and the one thing worth doing next. Opens on Overview every time, with one advice line from the save\'s own facts. Gear is one "Equip best" with its power gain; Merge leads with the two numbers that decide it (power of the three, posts left empty).',
+    why: 'Everything about one monster. The advice line says the one thing worth doing; the tabs hold gear, merging and career.',
+    states: [['fresh', 'Fresh · Lv 1'], ['3h', '3 h · merge: hold'], ['worth', '3 h · merge worth doing'], ['idle', '3 h · idle'], ['20h', '20 h · Lv 26, gear']],
+    render(st, _d, K) {
+      const { s, m, key } = pick(st);
+      const order = s.monsters.slice().sort((a, b) => b.power - a.power), i = order.findIndex(x => x.uid === m.uid);
+      const a = M.mergeAdvice(s, m);
+      const best = m.best || { swaps: 0, delta: 0, top: [] };
+      const advice = ui.merged ? `Merged: ${m.name} is now ${M.RAR_LABEL[a.to]}.` : ui.posted ? `Posted to D${ui.posted}. Power there +${K.fmt(m.power)}.` : M.adviceLine(s, m);
+      const hold = a && a.kind === 'hold' && advice.startsWith('Hold');
+      const post = ui.posted ? `D${ui.posted} · ${M.dungeonName(s, ui.posted)}` : M.postLabel(s, m);
+      const tabs = [['overview', 'Overview'], ['gear', 'Gear'], ['merge', 'Merge'], ['career', 'Career']];
+      const stat = (l, v, ic) => `<div class="k-stat"><small>${K.icon('ui/' + ic, '', 'ds-art', 14)} ${l}</small><b>${K.fmt(v)}</b></div>`;
+      let pane = '';
+      if (ui.tab === 'overview') {
+        pane = `<div class="k-stats mf-stats">${stat('HP', m.stats.hp, 'stat-hp.webp')}${stat(m.stats.mag > m.stats.atk ? 'Magic' : 'Attack', Math.max(m.stats.atk, m.stats.mag), m.stats.mag > m.stats.atk ? 'stat-magic.webp' : 'stat-attack.webp')}${stat('Defence', m.stats.def, 'stat-defence.webp')}${stat('Resistance', m.stats.res, 'stat-resistance.webp')}${stat('Speed', m.stats.spd, 'stat-speed.webp')}<div class="k-stat"><small>Level</small><b>Lv ${m.level}</b></div></div>` +
+          `<p style="margin-top:8px">${K.lock(`Level cap ${M.DRAFT.cap(s.frontier)} · rises at`, s.frontier + 1)} <small class="k-row-m" style="display:inline">draft numbers</small></p>` +
+          `<p class="k-why" style="margin-top:12px">${M.ROLE_LABEL[m.role]}: ${ROLE_LINE[m.role]}</p>`;
+      } else if (ui.tab === 'gear') {
+        const slots = ['weapon', 'armor', 'trinket'].map(sl => { const g = m.gear[sl]; return g ? `<div class="l2-slot" data-r="${g.rarity}">${g.art ? `<img class="ds-art" src="${M.gearArt(g.art)}" alt="">` : ''}<b>${K.esc(g.name)}</b><small>${sl === 'armor' ? 'Armour' : sl[0].toUpperCase() + sl.slice(1)} · Lv ${g.level}</small></div>` : `<div class="l2-slot"><b>Empty</b><small>${sl}</small></div>`; }).join('');
+        const sug = best.top.length ? best.top.map(o => `<div class="k-row mf-sug">${o.art ? `<img class="ds-art" src="${M.gearArt(o.art)}" alt="">` : '<span></span>'}<span><span class="k-row-t">${K.esc(o.name)}</span><span class="k-row-m">${M.RAR_LABEL[o.rarity]} ${o.slot} · Lv ${o.level}</span></span><span class="k-gain k-n">${K.delta(o.delta, 'power')}</span></div>`).join('') : '<p class="k-why">Nothing in the stockroom beats what this monster wears.</p>';
+        pane = `<div class="l2-doll">${slots}</div><div class="k-section"><h2>Better in the stockroom</h2><small>${best.top.length ? 'best first' : ''}</small></div><div class="k-list">${sug}</div>` +
+          `<p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../../lane3/forge/index.html#${key === '20h' ? '20h' : '3h'}">Upgrade this gear at the Forge</button></p>`;
+      } else if (ui.tab === 'merge') {
+        if (!a || a.kind === 'cannot') {
+          const need = a && a.copies ? 3 - a.copies : 3;
+          pane = `<div class="l2-verdict"><h3>${a && a.copies ? `${need} more ${M.RAR_LABEL[m.rarity]} ${K.esc(m.typeName)}${need === 1 ? '' : 's'} to merge` : 'This monster can\'t merge'}</h3><p class="k-why">${a && a.copies ? `A merge takes 3 of one type and rarity. You have ${a.copies} of 3.` : K.esc(a ? a.text : 'Mergers reach Epic at most.')}</p></div>` +
+            (a && a.copies ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${U.room('tavern', key === '20h' ? '20h' : key === 'fresh' ? 'fresh' : '3h')}">Hire at the Tavern</button>` : '');
+        } else {
+          pane = `<div class="l2-big2"><div class="k-stat"><small>Power of these three</small><b class="${a.keepAfter < a.threeBefore ? 'k-loss' : 'k-gain'}">${K.fmt(a.threeBefore)} → ${K.fmt(a.keepAfter)}</b></div><div class="k-stat"><small>Posts left empty</small><b class="${a.emptied ? 'k-loss' : 'k-gain'}">${a.emptied}</b></div></div>` +
+            (M.DRAFT.grade[a.to] > s.frontier ? `<p>${K.lock(`${M.RAR_LABEL[a.to]} unlocks at`, M.DRAFT.grade[a.to])} <small class="k-row-m" style="display:inline">draft numbers</small></p>` : '') +
+            `<div class="l2-verdict ${a.kind === 'worth' ? 'is-worth' : 'is-hold'}"><h3>${K.esc(a.headline)}</h3><p class="k-why">${K.esc(a.keep.name)} stays, becomes ${M.RAR_LABEL[a.to]} at Lv ${a.level}: ${K.fmt(a.keepBefore)} → ${K.fmt(a.keepAfter)} power.</p></div>` +
+            `<div class="l2-three">${U.tile(K, s, a.keep, { act: 'none' })}<span>+</span>${U.tile(K, s, a.donors[0], { act: 'none' })}<span>+</span>${U.tile(K, s, a.donors[1], { act: 'none' })}</div>` +
+            `<dl class="l2-kv"><dt>Fee</dt><dd>${K.fmt(a.fee)} gold</dd><dt>Their gear</dt><dd>${a.gearBack} items to the stockroom</dd><dt>Free-hire pass</dt><dd>+${a.vouchers}</dd></dl>`;
+        }
+      } else {
+        pane = `<dl class="l2-kv"><dt>Career path</dt><dd>${m.career ? K.esc(m.career.replace(/_/g, ' ')) : 'Choose at Lv 10'}</dd><dt>Title bonus</dt><dd>${m.level >= 10 ? '+4% stats' : '—'}</dd></dl><p class="k-why">A career is a free path of titles, each with a bonus.</p>` +
+          (m.career ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-toast="Change path costs 30 gems" style="margin-top:8px">${K.icon('ui/stat-gems.webp', '')}Change path · 30 gems</button>` : '');
+      }
+      // the one primary (C1): what this tab is for
+      let primary;
+      if (ui.tab === 'gear') primary = best.delta > 0 && !ui.equipped ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="equip"><span>Equip best · ${K.delta(best.delta, 'power')}</span><span class="k-btn-sub">${best.swaps} swap${best.swaps === 1 ? '' : 's'} from the stockroom · free</span></button>` : `<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">Best gear on<small class="ds-reason">Nothing in the stockroom is better</small></button>`;
+      else if (ui.tab === 'merge' && a && a.kind !== 'cannot') primary = ui.merged ? '' : `<button type="button" class="ds-btn ds-btn--${a.kind === 'worth' ? 'primary' : 'secondary'} ds-press k-stack" data-act="merge"><span>Merge · ${K.fmt(a.fee)} gold</span><span class="k-btn-sub">${a.donors.map(d => d.name).join(' and ')} leave${a.emptied ? ` · ${a.emptied} posts go empty` : ''}</span></button>`;
+      else if (!m.post && !ui.posted) { const to = M.staffPlan(s).rows.find(r => r.gap > 0); primary = to ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="post" data-n="${to.d.n}"><span>Post ${K.esc(m.name)} to D${to.d.n}</span><span class="k-btn-sub">${K.esc(to.d.name)} · its most important empty post · or tap the chip to choose</span></button>` : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-open="mf-post">Post ${K.esc(m.name)}</button>`; }
+      else primary = `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-open="mf-post">Move ${K.esc(m.name)}</button>`;
+
+      const postSheet = K.sheet('mf-post', `Post ${m.name}`, `<p class="k-why">Sorted by need: empty boss posts first, then the frontier, then cleared dungeons below 6 crew.</p><div class="k-list" style="margin-top:8px">` +
+        M.staffPlan(s).rows.slice().sort((x, y) => (y.gap > 0) - (x.gap > 0) || (y.role === 'Frontier') - (x.role === 'Frontier')).map(r => {
+          const here = m.post && m.post.n === r.d.n;
+          const gain = r.role === 'Frontier' ? `+${K.fmt(m.power)} power to the crew that fights` : r.bonus < 6 ? `supervisor bonus +${r.bonus * 10}% → +${(r.bonus + 1) * 10}%` : 'no gain: 6 crew already';
+          return `<div class="l2-drow"><span class="l2-dn${r.role === 'Frontier' ? ' is-front' : ''}">${r.d.n}</span><span><span class="k-row-t">${K.esc(r.d.name)}</span><span class="k-row-m">${K.frac(r.d.staffed, r.d.desks)} posts · ${gain}</span></span>${here ? '<span class="k-row-m">Here</span>' : r.d.staffed >= r.d.desks ? '<button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Swaps with its weakest guard">Swap</button>' : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="post" data-n="${r.d.n}">Post</button>`}</div>`;
+        }).join('') + `<button type="button" class="k-row ds-press" data-toast="${K.esc(m.name)} is off duty. Keeps their gear.">${K.icon('ui/ui-leave.webp', '')}<span><span class="k-row-t">Break room</span><span class="k-row-m">Off duty: keeps gear, doesn't fight or earn</span></span>${K.svg.next}</button></div>`, { tall: true, why: '' });
+
+      return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ui.tab === 'career' ? ['gems', s.gems] : ['souls', s.souls] })}` + K.titlebar('Crew', 'Monster file', { backHref: `../crew/index.html#${key === '20h' ? '20h' : key === 'fresh' ? 'fresh' : '3h'}` }) +
+        `<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
+        `<div class="k-scroll k-scroll--flush"><div class="k-hero k-hero--row"><div class="l2-hero-art" data-r="${m.rarity}"><img class="ds-art" src="${M.monsterArt(s, m)}" alt=""><span class="k-lv" style="position:absolute;left:6px;top:6px">Lv ${m.level}</span></div>` +
+        `<div><h2>${K.esc(m.name)}</h2><p class="k-hero-m">${K.esc(m.typeName)} · ${M.ROLE_LABEL[m.role]} · ${U.rar(K, m.rarity)}</p>` +
+        `<div class="k-power"><small>Power</small><span class="l2-power">${K.icon(U.POWER_ICON, '')}<b>${K.num(m.power + (ui.equipped ? best.delta : 0))}</b></span></div>` +
+        `<div class="l2-xp" aria-label="${m.xp}% of the way to Lv ${m.level + 1}"><i style="width:${m.xp}%"></i></div></div></div>` +
+        `<div class="mf-postrow" style="padding:0 16px 8px"><button type="button" class="ds-chip ds-press" data-open="mf-post">${(m.post || ui.posted) ? K.icon('ui/ui-dungeons.webp', '') : ''}${K.esc(post)}</button>` +
+        `<div class="mf-nav"><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Previous monster" data-act="go" data-d="-1" ${i <= 0 ? 'aria-disabled="true"' : ''}>${K.svg.back}</button><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Next monster" data-act="go" data-d="1" ${i >= order.length - 1 ? 'aria-disabled="true"' : ''}>${K.svg.next}</button></div></div>` +
+        `<div class="l2-advice${hold ? ' is-hold' : ''}">${K.icon(hold ? 'ui/stamp-risky.webp' : 'ui/emblem-goal_now.webp', '')}<span>${K.esc(advice)}</span></div>` +
+        `<div class="ds-seg l2-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${ui.tab === k}" data-act="tab" data-k="${k}">${l}${k === 'merge' && a && a.kind === 'worth' ? ' ✓' : ''}</button>`).join('')}</div>` +
+        `<div class="l2-pane">${pane}</div></div><div class="k-dock">${primary}</div></section></div>` +
+        `${K.bar('crew', { defend: { compact: /ds-btn--primary(?![^>]*aria-disabled)/.test(primary || ''), sub: 'Risky' } })}</div>${postSheet}`;
+    },
+    act: {
+      tab(el, K, st) { ui.tab = el.dataset.k; rerender(K, st); },
+      go(el, K, st) { const { s, m } = pick(st); const o = s.monsters.slice().sort((a, b) => b.power - a.power); const j = o.findIndex(x => x.uid === m.uid) + +el.dataset.d; if (o[j]) { ui.uid = o[j].uid; ui.posted = null; ui.equipped = false; ui.merged = false; rerender(K, st); } },
+      equip(el, K, st) { const { m } = pick(st); ui.equipped = true; rerender(K, st); setTimeout(() => { K.toast(`Equipped · ${m.best.swaps} swaps`); L2U.delta(document.querySelector('[data-screen]'), K.delta(m.best.delta, 'power')); }, 60); },
+      merge(el, K, st) { const { s, m } = pick(st); const a = M.mergeAdvice(s, m); ui.merged = true; rerender(K, st); setTimeout(() => { K.toast(`Merged · ${a.keep.name} is ${M.RAR_LABEL[a.to]}`); L2U.delta(document.querySelector('[data-screen]'), K.delta(a.keepAfter - a.keepBefore, 'power')); }, 60); },
+      post(el, K, st) { ui.posted = +el.dataset.n; rerender(K, st); setTimeout(() => L2U.delta(document.querySelector('[data-screen]'), `Posted to D${ui.posted}`), 60); },
+    },
+    before: { fresh: '../before/b-file-20h-overview.webp', '3h': '../before/b-file-3h-merge.webp', worth: '../before/b-file-3h-merge.webp', '20h': '../before/b-file-20h-gear.webp', idle: '../before/b-file-20h-post.webp' },
+    notes: {
+      confusing: [
+        'The file opened on a different tab each time: Gear on the 20 h save, Overview elsewhere (AUDIT F1).',
+        'Merge tab with too few copies said "You have 2 that can merge", read as "two merges possible"; the "choose who leaves" expander showed anyway (F2).',
+        'The two numbers that decide a merge (power of the three, posts left empty) were rows 6 and 3 of a 7-row table under the fold (F3).',
+        'Gear had four competing ways to change it: three "+1, the Forge can level it now", five Equip rows, ×1/×10/Max and "Optimise and upgrade" (F4).',
+        'Post listed 13 dungeons as equals: "0 of 30 desks · Post" each, no word on what posting does (F5).',
+      ],
+      changed: [
+        'Always opens on Overview (DESIGN L7), except a ✓-badged tile, which opens straight on Merge; one advice line from the save: "Strongest Tank in D13", "Worth doing: Zoglet and Vernon leave no post empty", "Idle. Basement has 11 empty posts."',
+        'Power is the hero number, labelled, with its icon (LANGUAGE §4 Detail).',
+        'Gear: the paper doll, the three best stockroom items with their power gain, one primary "Equip best · +16.9K power" (Rivet, 20 h). Forge upgrades are a link to lane 3\'s Forge (one room per verb, C6).',
+        'Merge: power of the three and posts left empty first, then the verdict (P-L2-2); "Hold" merges are a secondary button, "worth doing" ones the primary.',
+        'Too few copies: "1 more Uncommon Mummy Records Clerk to merge" with a Tavern link (C13).',
+        'Post: rows sorted by need, each saying what posting does ("+30K power to the crew that fights", "supervisor bonus +0% → +10%").',
+      ],
+      taps: [['Equip best (one monster)', 4, 4], ['Merge a ✓ triple (from Home)', 4, 3], ['Post an idle monster', 4, 3], ['See its power', 2, 1]],
+      perf: { before: { dom: 826, longTaskMs: 195, imageKB: null }, after: { dom: 241, longTaskMs: 0, imageKB: 92 }, note: 'Before: v0.30.0 file open on 20 h at CPU ×4 (1,440 nodes / 271 ms with 306 crew). After: live check; measured in ../PERF.md.' },
+      tommy: [{ rule: 'A three of a kind is flagged "a Merger is ready" whatever it costs.', proposal: 'The file recommends a merge (primary button, ✓ on the tab) only when it empties no post; otherwise it says "Hold" with the reason and keeps Merge as a secondary button (P-L2-2).', why: 'Cathy\'s merge on 3 h drops her three from 1,581 to 704 power and empties 2 posts.' }],
+      links: [['Crew', '../crew/index.html#3h'], ['Tavern', '../tavern/index.html#3h'], ['Staffing', '../staffing/index.html#3h'], ['Lane 2 audit', '../AUDIT.md']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 4 · Boardroom · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane4.css">
+<style>
+  .br-why { margin: 0 0 var(--s2); padding: 0 var(--gutter); }
+  .br-next { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--frame); color: var(--text-on-dark); box-shadow: var(--lift-2); }
+  .br-next .k-why { color: rgb(255 247 234 / .85); font-size: var(--t-caption); }
+  .br-party { display: flex; gap: var(--s2); align-items: center; font: 800 var(--t-body)/1 var(--f-body); }
+  .br-party img { width: 26px; height: 26px; }
+  .br-pick { display: grid; grid-template-columns: 56px 1fr; gap: var(--s3); align-items: center; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); color: var(--text); }
+  .br-pick img { width: 56px; height: 56px; }
+  .br-pick b { font: 800 var(--t-title)/1.15 var(--f-body); }
+  .br-counts { display: flex; gap: var(--s2); margin: var(--s3) 0 var(--s1); }
+  .br-count { flex: 1; display: grid; gap: 2px; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .br-count b { font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+  .br-count small { font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .br-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .br-tile { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 132px; padding: 6px 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); text-align: center; }
+  .br-tile .br-face { width: 72px; height: 72px; }
+  .br-tile b { font: 800 var(--t-caption)/1.15 var(--f-body); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .br-tile small { font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
+  .br-tile .k-lv { position: absolute; left: 4px; top: 4px; }
+  .br-cnt { position: absolute; right: 4px; top: 4px; display: grid; gap: 2px; }
+  .br-cnt img { width: 20px; height: 20px; }
+  .br-tile.is-pick { box-shadow: inset 0 0 0 3px var(--role-reward), var(--lift-2); }
+  .br-tile.is-seated small { color: var(--role-crew-ink); }
+  .br-tile.is-out { background: transparent; box-shadow: none; outline: 2px dashed var(--edge-dk); outline-offset: -2px; }
+  .br-tile.is-out .br-face { filter: grayscale(1) brightness(.4) opacity(.5); }
+  .br-hero { display: grid; grid-template-columns: 112px 1fr; gap: var(--s3); align-items: center; }
+  .br-hero img { width: 112px; height: 112px; }
+  .br-hero h3 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+  .br-seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+  .br-seats .ds-chip { justify-content: center; }
+  .sb-price { display: grid; gap: 4px; margin-top: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--frame); color: var(--text-on-dark); box-shadow: var(--lift-2); }
+  .sb-price .k-why { color: rgb(255 247 234 / .85); font-size: var(--t-caption); }
+  .sb-steps { display: flex; gap: 6px; align-items: center; font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+  .sb-steps span:first-child { color: var(--v9-mustard); } .sb-steps span:not(:first-child) { opacity: .7; font-size: var(--t-title); }
+  .sb-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); }
+  .sb-tab { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
+  .sb-tab img { width: 28px; height: 28px; }
+  .sb-tab b { font: 800 var(--t-caption)/1 var(--f-body); }
+  .sb-tab small { font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .sb-tab[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); background: var(--v9-page-hi); }
+  .sb-node { display: grid; grid-template-columns: 28px 1fr auto; gap: var(--s2); align-items: center; min-height: 52px; padding: 6px var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .sb-node .sb-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--edge); font: 900 var(--t-caption)/1 var(--f-body); }
+  .sb-node.is-own .sb-n { background: var(--role-crew); color: var(--text-on-dark); }
+  .sb-node.is-next { box-shadow: inset 0 0 0 3px var(--role-reward), var(--lift-1); }
+  .sb-node.is-later { opacity: .62; }
+  .sb-node .k-row-m { margin-top: 0; }
+  .sb-star { color: var(--role-reward-ink); font-weight: 900; }
+  .sb-tune { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; min-height: 52px; padding: 6px var(--s2) 6px var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .sb-tune .ds-btn { min-width: 96px; }
+</style>
+</head>
+<body>
+<script src="../shared/data.js"></script>
+<script src="../shared/lane4.js"></script>
+<script>
+(function () {
+  const { D, room, CLASS, ART, sess, reset } = window.L4;
+  const SHORT = { basement: 'Baron Grundel', crypt: 'Countess Morta', vault: 'Brassmaw', sewer: 'Lady Sludgemire', foundry: 'Clangrift', tower: 'Vellumspark', parking: 'Warden Clampjaw', callcentre: 'Duchess Queuella', servers: 'Lord Rootkit', hr: 'Madame Grievance', marketing: 'Vicereine Spinwell', legal: 'Hexwrit', executive: 'Lord Tarquin' };
+  const THEME = { basement: 'Basement', crypt: 'Crypt', vault: 'Vault', sewer: 'Sewer', foundry: 'Foundry', tower: 'Tower', parking: 'Parking', callcentre: 'Call Centre', servers: 'Server Room', hr: 'HR', marketing: 'Marketing', legal: 'Legal', executive: 'Executive' };
+  const levelCost = (lv) => Math.round(20 * 1.18 ** (lv - 1)); // directors.ts directorLevelCost (souls)
+  const SAVE = { locked: '3h', '20h': '20h', '40h': '40h', seated: '40h' };
+  // Strategy Board, a section of the Boardroom since the merge map (LANGUAGE §2b)
+  const { talentCost, soulCost } = window.L4;
+  const SBSAVE = { strategy: '20h', strategy40: '40h', tuning: '20h' };
+  const ICON = { operations: 'company/branch_operations.webp', hr: 'ui/ui-crew.webp', finance: 'company/branch_finance.webp', rnd: 'company/branch_rnd.webp' };
+  const SBSHORT = { operations: 'Ops', hr: 'HR', finance: 'Finance', rnd: 'R&D' };
+  const TUNE = { atk: ['Attack', '+2% each'], critdmg: ['Crit damage', '+1 point each'], hp: ['HP', '+2% each'], def: ['Defence', '+2% each'], spd: ['Speed', '+1% each'], dodge: ['Dodge', '+0.3 points each'], crit: ['Crit chance', '+0.5 points each'], goldfind: ['Gold find', '+2% each'], mag: ['Magic', '+2% each'], res: ['Resistance', '+2% each'] };
+  /** The Boardroom's two sections: Directors and the Strategy Board. */
+  function sections(active, save, d, K) {
+    const dirs = d.directors.list.filter((x) => x.joined).length;
+    return `<div class="ds-seg" role="group" aria-label="Section" style="margin-top:var(--s2)"><button type="button" data-goto-state="${save}" aria-pressed="${active === 'directors'}">Directors ${dirs}/13</button><button type="button" data-goto-state="${save === '40h' ? 'strategy40' : 'strategy'}" aria-pressed="${active === 'strategy'}">Strategy Board ${d.strategy.owned}/40</button></div>`;
+  }
+  function strategyView(state, K) {
+      const d = D(SBSAVE[state]), st = d.strategy;
+      const s = sess('sb-' + state, () => ({ tab: state === 'tuning' ? 'tune' : 'nodes', br: 'operations', have: Object.fromEntries(st.branches.map((b) => [b.id, b.have])), owned: st.owned, souls: d.souls, tune: Object.fromEntries(st.tuning.map((t) => [t.id, t.level])) }));
+      const app = (inner, dock) => `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['souls', s.souls] })}${K.titlebar('HQ', 'Boardroom', { backHref: room('hq', '20h') })}<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll">${sections('strategy', SBSAVE[state], d, K)}<p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0">Spend souls on permanent company upgrades</p>${inner}</div><div class="k-dock">${dock}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+      if (false) return app(`<div class="ds-empty" style="padding-top:var(--s5)">${K.icon('ui/ui-souls.webp', '')}<p class="ds-title">Opens after Dungeon 3</p><p class="k-why">Four branches of permanent upgrades: traps and rooms, hiring, gold, and skills. Raids pay the souls.</p></div>`, `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 1<span class="k-btn-sub">Clear 3 dungeons to open the board</span></button>`);
+      const next = talentCost(s.owned), ladder = [0, 1, 2, 3].map((i) => talentCost(s.owned + i));
+      const seg = `<div class="ds-seg" role="group" aria-label="Board or Fine-Tuning" style="margin-top:var(--s3)"><button type="button" data-act="tab" data-t="nodes" aria-pressed="${s.tab === 'nodes'}">Board ${s.owned}/40</button><button type="button" data-act="tab" data-t="tune" aria-pressed="${s.tab === 'tune'}">Fine-Tuning</button></div>`;
+      if (s.tab === 'tune') {
+        const rows = st.tuning.map((t) => { const lv = s.tune[t.id], c = soulCost(lv + 1), short = c > s.souls; return `<div class="sb-tune"><div><span class="ds-title">${TUNE[t.id][0]} <span class="k-lv">Lv ${lv}</span></span><span class="k-row-m">${TUNE[t.id][1]} · whole crew</span></div><button type="button" class="ds-btn ${short ? 'ds-btn--secondary' : 'ds-btn--buy'} ds-press k-stack" data-act="tune" data-id="${t.id}" ${short ? 'aria-disabled="true"' : ''}>+1 Lv<span class="k-btn-sub">${c} souls</span></button></div>`; }).join('');
+        const cheapest = Math.min(...st.tuning.map((t) => soulCost(s.tune[t.id] + 1)));
+        return app(`${seg}<div class="sb-price"><span class="ds-cap-label" style="color:var(--v9-mustard)">Compare</span><span class="k-why">A Fine-Tuning level costs from ${cheapest} souls, each stat on its own price. The next board node costs ${next}.</span></div><div class="k-list" style="margin-top:var(--s3)">${rows}</div>`,
+          cheapest <= s.souls ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="tuneCheap">Fine-tune the cheapest stat<span class="k-btn-sub">${cheapest} souls · +1 level</span></button>` : `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Fine-tune</button><span class="ds-reason">Need ${cheapest - s.souls} more souls · raids pay souls</span>`);
+      }
+      const br = st.branches.find((b) => b.id === s.br), have = s.have[br.id];
+      const tabs = `<div class="sb-tabs" style="margin-top:var(--s3)">${st.branches.map((b) => `<button type="button" class="sb-tab ds-press" data-act="br" data-b="${b.id}" aria-pressed="${s.br === b.id}">${K.icon(ICON[b.id], '')}<b>${SBSHORT[b.id]}</b><small>${s.have[b.id]}/10</small></button>`).join('')}</div>`;
+      const nodes = br.nodes.map((n, i) => {
+        const cls = i < have ? 'is-own' : i === have ? 'is-next' : 'is-later';
+        if (i > have + 2 && !n.milestone) return '';
+        return `<div class="sb-node ${cls}"><span class="sb-n">${i < have ? '✓' : i + 1}</span><div><span class="ds-title">${K.esc(n.title)}${n.milestone ? ' <span class="sb-star">★</span>' : ''}</span><span class="k-row-m">${i === have ? 'After: ' : ''}${K.esc(n.text)}</span></div><span class="k-row-m">${i < have ? 'Owned' : i === have ? next + ' souls' : ''}</span></div>`;
+      }).join('');
+      const nn = br.nodes[have];
+      const dock = !nn ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">${br.name} is complete</button><span class="ds-reason">Pick another branch</span>`
+        : next <= s.souls ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="buy">Approve ${K.esc(nn.title)}<span class="k-btn-sub">${next} souls · ${br.name} ${have + 1} of 10</span></button>`
+        : `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Approve ${K.esc(nn.title)} · ${next} souls</button><span class="ds-reason">Need ${next - s.souls} more souls · raids and supervisors pay souls</span>`;
+      return app(`${seg}<div class="sb-price"><span class="ds-cap-label" style="color:var(--v9-mustard)">Next node, any branch</span><span class="sb-steps">${ladder.map((c) => `<span>${c}</span>`).join('<span>→</span>')}<span style="font:700 var(--t-caption)/1 var(--f-body)">souls</span></span><span class="k-why">Every node raises the next price by 35%, so buy the branch that helps most first.</span></div>` +
+        `${tabs}<div class="k-section"><h2>${br.name}</h2><small>${K.esc(br.blurb)}</small></div><div class="k-list">${nodes}</div><p class="k-why" style="font-size:var(--t-caption);margin-top:var(--s2)">★ milestone: a new ability, not just a bigger number</p>`, dock);
+  }
+
+
+  function why(dir, pick, party) {
+    const p = party.map((c) => CLASS[c]).join(' + ');
+    if (!pick) return '';
+    if (pick.countersNext) return `${SHORT[pick.id]} counters ${p}: her aura doubles (×2).`.replace('her aura', 'the aura');
+    const sameLv = dir.list.filter((x) => x.joined).every((x) => x.level === pick.level);
+    return `Nobody counters ${p} (a counter needs 2 of a Director’s classes). ${sameLv ? 'All are Lv ' + pick.level + ', so the longest-serving goes first.' : 'Highest level wins.'}`;
+  }
+
+  window.ROOM = {
+    lane: 4, id: 'boardroom', title: 'Boardroom', type: 'list',
+    summary: 'Since the merge map (LANGUAGE §2b) the Boardroom has two sections: <b>Directors</b> and the <b>Strategy Board</b>, both spent with souls. Beaten Dungeon Lords join as Directors. The room now separates <b>on the board</b> (joined) from <b>in a chair</b> (seated in a dungeon), shows each Director’s two counter classes on the polaroid, and says <b>why</b> the pick is the pick.',
+    why: 'Seat a Director in a dungeon and its aura boosts every raid there. Against 2 or more heroes of its counter classes the aura doubles. Directors join when you first clear a dungeon of their theme; level them with souls.',
+    states: [['locked', 'Locked (3 h)'], ['20h', '20 h · 6 Directors'], ['40h', '40 h · 13 Directors'], ['seated', 'After seating'], ['sheet', 'A Director’s file'], ['strategy', 'Strategy Board (20 h)'], ['strategy40', 'Strategy Board (40 h)'], ['tuning', 'Fine-Tuning (20 h)']],
+    render(state, _d, K) {
+      if (SBSAVE[state]) return strategyView(state, K);
+      const save = SAVE[state] || '40h', d = D(save), dir = d.directors;
+      if (state === 'locked') return lockedView(d, K);
+      const s = sess('br-' + state, () => ({ seats: Object.fromEntries(dir.list.map((x) => [x.id, x.seat])), levels: Object.fromEntries(dir.list.map((x) => [x.id, x.level])), souls: d.souls, filter: 'all', open: state === 'sheet' ? dir.pick : null }));
+      if (state === 'seated' && !s._seeded) { s.seats[dir.pick] = dir.frontier; s._seeded = true; }
+      const list = dir.list.map((x) => ({ ...x, seat: s.seats[x.id], level: s.levels[x.id] }));
+      const pick = list.find((x) => x.id === dir.pick), joined = list.filter((x) => x.joined), seated = joined.filter((x) => x.seat);
+      const pickSeated = pick && pick.seat === dir.frontier;
+      const party = dir.party.map((c) => `<span class="l4-class">${K.icon(ART.cls(c), '')}${CLASS[c]}</span>`).join('');
+      const shown = list.filter((x) => s.filter === 'all' || (s.filter === 'counter' ? x.countersNext : !!x.seat));
+      const tiles = shown.map((x) => {
+        const cls = x.counters.map((c) => K.icon(ART.cls(c), CLASS[c])).join('');
+        if (!x.joined) return `<button type="button" class="br-tile is-out ds-press" data-act="out" data-id="${x.id}" aria-label="${SHORT[x.id]}: not on the board. Joins when you first clear a ${THEME[x.id]} dungeon">${K.gameIcon(ART.lord(x.id), '', 'ds-art br-face')}<b>Not on the board</b><small>Clear a ${THEME[x.id]}</small></button>`;
+        return `<button type="button" class="br-tile ds-press${x.id === dir.pick ? ' is-pick' : ''}${x.seat ? ' is-seated' : ''}" data-act="file" data-id="${x.id}" aria-label="${SHORT[x.id]}, level ${x.level}, counters ${x.counters.map((c) => CLASS[c]).join(' and ')}, ${x.seat ? 'seated in D' + x.seat : 'not seated'}">
+          <span class="k-lv">Lv ${x.level}</span><span class="br-cnt" aria-hidden="true">${cls}</span>${K.gameIcon(ART.lord(x.id), '', 'ds-art br-face')}<b>${SHORT[x.id]}</b><small>${x.seat ? 'In D' + x.seat : 'No chair'}</small></button>`;
+      }).join('') || `<p class="k-why" style="grid-column:1/-1">No Director here yet. ${s.filter === 'seat' ? 'Seat one from the list.' : ''}</p>`;
+      const primary = pickSeated
+        ? (() => { const c = levelCost(pick.level), short = s.souls < c; return `<button type="button" class="ds-btn ${short ? 'ds-btn--secondary' : 'ds-btn--primary'} ds-press k-stack" data-act="level" data-id="${pick.id}" ${short ? 'aria-disabled="true"' : ''}>Level up ${SHORT[pick.id]} · Lv ${pick.level + 1}<span class="k-btn-sub">${c} souls · aura +2%</span></button>${short ? `<span class="ds-reason">Need ${c - s.souls} more souls</span>` : ''}`; })()
+        : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="seat" data-id="${pick.id}" data-n="${dir.frontier}">Seat ${SHORT[pick.id]} in D${dir.frontier}<span class="k-btn-sub">${K.esc(pick.aura)}${pick.countersNext ? ' · ×2 next raid' : ''}</span></button>`;
+      let html = `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['souls', s.souls] })}` +
+        K.titlebar('HQ', 'Boardroom', { backHref: room('hq', save === '40h' ? '20h' : save) }) + `<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
+        `<div class="k-scroll">${sections('directors', save === '40h' ? '40h' : '20h', d, K)}<p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0">Seat a Director in a dungeon to boost its raids</p>` +
+        `<div class="br-next"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="ds-cap-label" style="color:var(--v9-mustard)">Next raid · D${dir.frontier}</span><span class="br-party">${party}</span></div>` +
+        `<div class="br-pick">${K.gameIcon(ART.lord(pick.id), '')}<div><span class="ds-cap-label">Best pick</span><b style="display:block">${SHORT[pick.id]}${pick.countersNext ? ' · counters ×2' : ''}</b><span class="k-why" style="color:var(--text-2)">${K.esc(why(dir, pick, dir.party))}</span></div></div></div>` +
+        `<div class="br-counts"><div class="br-count"><b>${joined.length} of 13</b><small>On the board</small></div><div class="br-count"><b>${seated.length} of ${d.dungeons.filter((x) => x.cleared).length + 1}</b><small>Dungeons with a Director</small></div></div>` +
+        `<div class="k-filters"><div class="ds-seg" role="group" aria-label="Show" style="flex:1">${[['all', 'All'], ['counter', 'Counters next raid'], ['seat', 'Seated']].map(([k, l]) => `<button type="button" data-act="filter" data-f="${k}" aria-pressed="${s.filter === k}">${l}</button>`).join('')}</div></div>` +
+        `<div class="br-grid">${tiles}</div></div><div class="k-dock">${primary}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+      html += fileSheet(list, dir, s, d, K) + outSheet(K);
+      return html;
+    },
+    after(state, screen) {
+      const s = window.L4.sess('br-' + state, {});
+      const clear = () => { s.open = null; };
+      screen.querySelectorAll('#file [data-close], .ds-scrim').forEach((b) => b.addEventListener('click', clear));
+      if (s.open) setTimeout(() => window.K.open('file'), 30);
+    },
+    act: {
+      tab(el, K, state) { sess('sb-' + state).tab = el.dataset.t; K.go(state); },
+      br(el, K, state) { sess('sb-' + state).br = el.dataset.b; K.go(state); },
+      buy(el, K, state) { const s = sess('sb-' + state), c = talentCost(s.owned); s.souls -= c; s.owned++; s.have[s.br]++; K.go(state); K.toast(`Approved · ${K.delta(-c, 'souls')} · next node ${talentCost(s.owned)}`); },
+      tune(el, K, state) { const s = sess('sb-' + state), id = el.dataset.id, c = soulCost(s.tune[id] + 1); if (c > s.souls) return; s.souls -= c; s.tune[id]++; K.go(state); K.toast(`${TUNE[id][0]} Lv ${s.tune[id]} · ${K.delta(-c, 'souls')}`); },
+      tuneCheap(el, K, state) { const s = sess('sb-' + state); const id = Object.keys(s.tune).sort((a, b) => soulCost(s.tune[a] + 1) - soulCost(s.tune[b] + 1))[0]; const c = soulCost(s.tune[id] + 1); s.souls -= c; s.tune[id]++; K.go(state); K.toast(`${TUNE[id][0]} Lv ${s.tune[id]} · ${K.delta(-c, 'souls')}`); },
+      filter(el, K, state) { sess('br-' + state).filter = el.dataset.f; K.go(state); },
+      seat(el, K, state) { const s = sess('br-' + state); const n = +el.dataset.n; for (const k in s.seats) if (s.seats[k] === n) s.seats[k] = null; s.seats[el.dataset.id] = n; s.open = null; K.go(state); K.toast(`Seated · ${SHORT[el.dataset.id]} in D${n}`); },
+      unseat(el, K, state) { const s = sess('br-' + state); s.seats[el.dataset.id] = null; s.open = null; K.go(state); K.toast(`${SHORT[el.dataset.id]} left the chair`); },
+      level(el, K, state) { const s = sess('br-' + state), id = el.dataset.id, c = levelCost(s.levels[id]); if (s.souls < c) { K.toast(`Need ${c - s.souls} more souls`); return; } s.souls -= c; s.levels[id]++; K.go(state); K.toast(`Lv ${s.levels[id]} · ${K.delta(-c, 'souls')} · aura +2%`); },
+      file(el, K, state) { sess('br-' + state).open = el.dataset.id; K.go(state); },
+      closeFile(el, K, state) { sess('br-' + state).open = null; },
+      out(el, K) { document.getElementById('out-body').innerHTML = `<p class="k-why">${SHORT[el.dataset.id]} runs the ${THEME[el.dataset.id]} dungeons. Clear one for the first time and ${SHORT[el.dataset.id]} joins the board as a Director.</p>`; K.open('out'); },
+    },
+    before: { locked: '../shots/before/3h-hq-p1.webp', '20h': '../shots/before/20h-directors-p1.webp', '40h': '../shots/before/v022-40h-directors-p1.webp', seated: '../shots/before/v022-40h-directors-p2.webp', sheet: '../shots/before/v022-40h-directors-p2.webp', strategy: '../shots/before/20h-strategy-p1.webp', strategy40: '../shots/before/v022-40h-strategy-p1.webp', tuning: '../shots/before/20h-strategy-p2.webp' },
+    notes: {
+      confusing: [
+        '“13 / 13 seated on the board” over 13 polaroids that each say “No chair yet”: joined and seated were the same word (lane 4 audit D1). In both golden saves <b>no Director sits in any chair</b>.',
+        'Why this one? The pick follows the engine (`recommendDirector`: a counter first, then level, then tenure) but the screen only said “No Director counters this party” and still picked one (D2).',
+        'Counter classes were invisible, so you could not plan (D3); 13 captions read “Lv 1 / 250 · No chair yet” (D4).',
+        'Strategy Board: 40 node icons and no words (T1); the price rule “every node raises the price of all the others” was one grey line (T2); Fine-Tuning could not be compared with nodes (T3).',
+      ],
+      changed: [
+        '<b>Two counts, two words:</b> “On the board 13 of 13” and “Dungeons with a Director 0 of 28” (C3, C6).',
+        '<b>The pick explains itself</b> in one line from the engine’s own rule: “Hexwrit counters Paladin + Cleric: the aura doubles (×2)” or “Nobody counters Paladin + Rogue… All are Lv 1, so the longest-serving goes first” (C4).',
+        '<b>Polaroids carry their counters</b> as two class stickers, a Lv chip, a short name and one status, “In D28” or “No chair” (C12). The full name, title, aura, ability and seat picker live in the file sheet.',
+        '<b>One primary that changes with the state:</b> Seat the pick in the next raid’s dungeon; once seated, Level up (souls) with its price and the shortfall when short (C1, C8).',
+        'Filter: All · Counters next raid · Seated. Directors not yet on the board say how they join (“Clear a Legal dungeon”).',
+        'Glossary: “Director” on every control (never “Lord”); “seat” is the Director verb, “post” stays for monsters.',
+        '<b>Strategy Board as a section</b> (merge map): a two-way switch “Directors 6/13 · Strategy Board 8/40”. Four labelled branch tabs, each node’s effect written out, the price rule as a number ladder (165 → 223 → 302 → 407 souls), the next node as the primary, and Fine-Tuning as a tab with a compare card.',
+        'Where it opens: the Strategy Board opens at the Dungeon 3 clear, Directors at 5 wins in Dungeon 4, so the Boardroom opens at D3 with Directors shown locked inside it.',
+      ],
+      taps: [['See what a Strategy node does', '3 per node', 3], ['Approve the next Strategy node', 3, 4], ['Seat the best Director', 3, 3], ['Know why it is the best', '— (not shown)', 0], ['See who counters the next party', '13 sheets', 1], ['Level up the seated Director', 4, 3]],
+      perf: { before: { dom: 378, longTaskMs: 212, imageKB: null }, after: { dom: 277, longTaskMs: '<50', imageKB: 262 }, note: 'Before: live Directors drawer on the 40 h save at 4× CPU (lane 4 audit §4). Portraits are the game’s own files (K.game), so the image check lists them as unmeasured; the 13 portraits are about 25 KB each. After (40h state): 277 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 3 ms to paint at 1×, 262 KB of images in view (audit-scripts/metrics-after.json).' },
+      tommy: [],
+      links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+
+  function fileSheet(list, dir, s, d, K) {
+    const x = list.find((y) => y.id === s.open) || list.find((y) => y.id === dir.pick);
+    const c = levelCost(x.level), short = s.souls < c, here = x.seat === dir.frontier;
+    const seats = [dir.frontier, ...d.dungeons.filter((y) => y.cleared).slice(-3).map((y) => y.n).reverse()].slice(0, 4);
+    const body = `<div class="br-hero">${K.gameIcon(ART.lord(x.id), '')}<div><h3>${SHORT[x.id]}</h3><p class="k-why" style="font-size:var(--t-caption)">${K.esc(x.name)} · ${K.esc(x.title)}</p><p style="margin-top:4px"><span class="k-lv">Lv ${x.level} of ${x.max}</span></p></div></div>` +
+      `<dl class="l4-kv" style="margin-top:var(--s3)"><dt>Aura (every raid in its dungeon)</dt><dd>${K.esc(x.aura)}</dd><dt>Counters</dt><dd>${x.counters.map((cl) => `<span class="l4-class">${K.icon(ART.cls(cl), '')}${CLASS[cl]}</span>`).join(' ')}</dd><dt>Against 2+ of them</dt><dd>aura ×2</dd><dt>Ability in the boss fight</dt><dd>${K.esc(x.ability)}</dd><dt>Seat</dt><dd>${x.seat ? 'D' + x.seat : 'No chair'}</dd></dl>` +
+      `<p class="k-why" style="font-size:var(--t-caption);margin-top:var(--s2)">${K.esc(x.abilityText)}</p>` +
+      `<div class="k-section"><h2>Seat in</h2><small>one Director per dungeon</small></div><div class="br-seats">${seats.map((n) => `<button type="button" class="ds-chip ds-press" data-act="seat" data-id="${x.id}" data-n="${n}" aria-pressed="${x.seat === n}">D${n}${n === dir.frontier ? ' ★' : ''}</button>`).join('')}</div>` +
+      `<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">★ the next raid’s dungeon</p>` +
+      `<div class="k-dock" style="padding:var(--s3) 0 0"><div class="k-dock-row"><button type="button" class="ds-btn ${short ? 'ds-btn--secondary' : 'ds-btn--buy'} ds-press k-stack" data-act="level" data-id="${x.id}" ${short ? 'aria-disabled="true"' : ''}>Level up · Lv ${x.level + 1}<span class="k-btn-sub">${c} souls${short ? ` · need ${c - s.souls} more` : ''}</span></button>${x.seat ? `<button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="unseat" data-id="${x.id}">Leave chair</button>` : ''}</div></div>`;
+    return K.sheet('file', 'Director', body, { why: here ? 'Seated in the next raid’s dungeon.' : 'Its aura works only in the dungeon it sits in.', tall: true });
+  }
+  const outSheet = (K) => K.sheet('out', 'Not on the board yet', '<div id="out-body"></div>', { half: true });
+  function lockedView(d, K) {
+    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.8, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('HQ', 'Boardroom', { backHref: room('hq', '3h') })}<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
+      `<div class="k-scroll"><div class="ds-empty" style="padding-top:var(--s5)">${K.gameIcon(ART.lord('basement'), '', 'ds-art')}<p class="ds-title">The Boardroom opens after 5 wins in Dungeon 4</p>` +
+      `<p class="k-why">Every Dungeon Lord you beat joins as a Director. Seat one in a dungeon and its aura boosts every raid there.</p><p class="k-why" style="margin-top:var(--s2)"><b>2 Directors</b> are waiting to take their seats.</p></div></div>` +
+      `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 3<span class="k-btn-sub">Dungeon 4 opens after this clear</span></button></div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+  }
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

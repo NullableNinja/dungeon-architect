@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Endless Dungeon · Overtime · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared.css">
+<style>
+  .eo-scene { flex: 1; min-height: 0; position: relative; }
+  .eo-scene .ed-plan { width: auto; height: 100%; max-width: 100%; }
+  .eo-floor { position: absolute; z-index: 2; left: var(--s3); top: var(--s3); padding: 4px 10px; border-radius: var(--r-pill); background: var(--frame); color: var(--text-on-dark); font: 400 var(--t-h2)/1 var(--f-hand); }
+  .eo-party { position: absolute; z-index: 2; right: var(--s2); top: var(--s2); display: grid; gap: 2px; }
+  .eo-party img { width: 44px; height: 44px; filter: var(--sticker); }
+  .eo-ceremony { background: var(--frame-dk); color: var(--text-on-dark); }
+</style>
+</head>
+<body>
+<script src="../data.js"></script>
+<script src="../shared.js"></script>
+<script>
+let timer = null; let speed = 2; let run = null;
+/** Floors for a state: 20 h = the real 20 h Overtime run (party, result, stamina) re-priced with the doc 71 pay; others modelled. */
+function floorsFor(state) {
+  const s = ED.saveFor(state); const k = s.deepestCleared;
+  if (s.save === '20h') return s.overtimeRun.map((f) => ({ floor: f.floor, won: f.won, gate: f.gate, stamina: f.stamina, party: f.party.map((h) => ({ name: h.name, cls: h.cls, level: h.level })), real: true }));
+  const lose = (ED.BEST[s.save] || 8) + 1; const r = ED.rng(s.save + ':ot'); const lv = 1 + 4 * (k - 1); const cls = ['paladin', 'rogue', 'cleric', 'mage'];
+  const out = []; let st = 100;
+  for (let f = 1; f <= lose; f++) { st = Math.max(8, Math.round(st - 1 - r() * (f * 0.9))); out.push({ floor: f, won: f < lose, gate: f < lose ? (f < lose / 2 ? 'mini' : 'mid') : 'final', stamina: st, party: cls.slice(0, 3 + (f > 4 ? 1 : 0)).map((c) => ({ name: c, cls: c, level: lv })), real: false }); }
+  return out;
+}
+function newRun(state) { const s = ED.saveFor(state); return { state, s, k: s.deepestCleared, floors: floorsFor(state), i: 0, at: 0, path: [], bank: { gold: 0, bones: 0, souls: 0, crates: 0 }, log: [], done: false }; }
+function payFloor(r, f) {
+  const g = ED.floorGold(r.k, f.floor) + ED.floorBones(r.k); r.bank.gold += g; r.bank.souls += ED.floorSouls(r.k);
+  let extra = ''; if (f.floor % 5 === 0) { r.bank.crates++; extra = ' · Supply Crate'; }
+  if (f.floor % 25 === 0) { r.bank.crates++; extra += ' · Nemesis beaten: rare crate'; } else if (f.floor % 10 === 0) { r.bank.crates += 2; extra += ' · Raider: 62% of his HP, 2 crates'; }
+  r.log.unshift(`Floor ${f.floor} held at the ${f.gate} room · <span class="k-gold">+${K.fmt(g)} gold</span>${extra}`);
+}
+function stop() { clearInterval(timer); timer = null; }
+function tick(K) {
+  const r = run; if (!r || r.done) return stop();
+  const f = r.floors[r.i]; const s = r.s; const b = ED.homeBoard(s); const L = ED.layoutOf(b.shape, Math.min(s.frontier.size, ED.boardSize(Math.max(1, r.k))));
+  const reduced = document.documentElement.dataset.motion === 'reduced';
+  const step = reduced ? L.ring : 1 + Math.floor(ED.rng(`${s.save}:${r.i}:${r.at}`)() * 3);
+  r.at = Math.min(L.ring - 1, r.at + step); r.path.push(r.at);
+  if (r.at >= L.ring - 1) {
+    if (f.won) { payFloor(r, f); r.i++; r.at = 0; r.path = []; if (r.i >= r.floors.length) r.done = true; }
+    else { r.log.unshift(`Floor ${f.floor}: the party beat your ${f.gate} room · the bank is paid`); r.done = true; r.lost = true; }
+  }
+  K.go(r.done ? r.state.split('-')[0] + '-paid' : r.state);
+}
+function startRun(K, state) { stop(); run = newRun(state); timer = setInterval(() => tick(K), 700 / speed); }
+
+window.ROOM = {
+  lane: 'Endless', id: 'endless-overtime', title: 'The Endless Dungeon · Overtime (the farm)', type: 'board',
+  summary: 'Overtime moves into the Endless Dungeon. Each floor a party walks YOUR board (traps, rooms, then the boss rooms), the crew\'s stamina carries over, pay banks, Clock out keeps it. Every 10th floor is the Hostile Takeover raider and every 25th the Nemesis. It now pays gold (bones fold into gold) at the size of your deepest cleared dungeon (doc 71 §2). The 20 h state replays the real 20 h Overtime run (its parties, wins and stamina) with the proposed pay.',
+  why: 'Clock in, hold as many floors as you can, Clock out to keep the bank. A floor you cannot hold also pays the bank: nothing is lost.',
+  states: [['20h', '20 h · real run'], ['8h', '8 h · modelled'], ['40h', '40 h · modelled'], ['20h-paid', '20 h · paid']],
+  render(state, _d, K) {
+    const base = state.split('-')[0];
+    if (!run || run.state.split('-')[0] !== base) run = newRun(base);
+    const r = run; const s = r.s; const k = r.k; const b = ED.homeBoard(s); const size = Math.min(s.frontier.size, ED.boardSize(Math.max(1, k)));
+    if (state.endsWith('paid')) {
+      if (!r.done) { while (!r.done) { const f = r.floors[r.i]; if (f.won) { payFloor(r, f); r.i++; if (r.i >= r.floors.length) r.done = true; } else { r.done = true; r.lost = true; } } }
+      const last = r.floors[r.floors.length - 1]; const held = r.floors.filter((f) => f.won).length;
+      return `<section class="k-ceremony eo-ceremony"><div class="k-ceremony-body">${K.icon('ui/chest-supply_closed.webp', '')}<span class="ds-cap-label">Overtime paid</span><h2>${K.delta(r.bank.gold, 'gold')}</h2>` +
+        `<p class="k-why">Held ${held} floors. Floor ${last.floor}'s party beat your ${last.gate} room at ${last.stamina}% stamina.</p>` +
+        `<p class="k-why">${K.amt('souls', r.bank.souls, { label: 'souls' })} &nbsp; ${r.bank.crates} crates</p>` +
+        (s.save === '20h' ? `<p class="k-why">Today's Overtime paid no gold for this run: 242 souls and 1 crate.</p>` : '') + `</div>` +
+        `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="collect">Collect<span class="k-btn-sub">2 of 3 tickets left · next in 8h</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="../builder/index.html#${base}">Build: strengthen the ${last.gate} room</button></div>` +
+        `<button type="button" class="ds-btn ds-btn--ghost k-skip ds-press" data-goto-room="../index.html#${base}">Skip</button></section>`;
+    }
+    const f = r.floors[Math.min(r.i, r.floors.length - 1)];
+    const party = f.party.map((h) => K.gameIcon(`v05/adventurers/${h.cls}_2.webp`, h.name)).join('');
+    const raider = f.floor % 10 === 0 && f.floor % 25 !== 0 ? `<img class="ed-raider" src="${K.art('ui/raider-hostile_takeover.webp')}" alt="The corporate raider">` : '';
+    const best = ED.BEST[s.save] || 0; const ff = Math.max(0, best - 5);
+    const live = !!timer;
+    return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold, second: null })}${K.titlebar('Endless', 'Overtime', { backHref: `../index.html#${base}` })}<div class="ds-body-host"><section class="k-room is-dark ed-titled">` +
+      `<div class="k-status"><span><b>Floor ${f.floor}</b> · ${f.floor % 10 === 0 ? 'the corporate raider' : `party Lv ${f.party[0].level}, ${f.party.length} heroes`}${f.real ? ' (real 20 h run)' : ''}</span><span>Crew stamina ${f.stamina}% · each floor's party is 8% stronger</span></div>` +
+      `<div class="ed-bank">${K.amt('gold', r.bank.gold, { label: 'gold banked' })}${K.amt('souls', r.bank.souls, { label: 'souls' })}<span class="k-amt">${r.bank.crates}<small>crates</small></span></div>` +
+      `<div class="k-scene ed-scene eo-scene" style="background-image:url('${ED.floorArt(b.kit)}')"><span class="eo-floor">Floor ${f.floor}</span><span class="eo-party">${party}</span>${raider}${ED.plan(b.shape, size, { w: 300, tiles: ED.fitTiles(s.frontier.tiles, size), r: 9, path: [0, ...r.path], at: r.at })}</div>` +
+      `<div class="ed-floorlog" aria-live="polite">${r.log.slice(0, 4).map((l) => `<span>${l}</span>`).join('') || '<span>Clock in to start floor 1. Tier D' + k + ': floor 1 pays ' + K.fmt(ED.floorGold(k, 1)) + ' gold.</span>'}</div>` +
+      `<div class="k-dock"><div class="k-dock-row"><button type="button" class="ds-chip ds-press" data-act="speed" aria-label="Speed ${speed} times">${speed}×</button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="ff" ${ff ? '' : `aria-disabled="true" data-toast="Hold floor 6 once to fast-forward"`}>${ff ? `Fast-forward to ${ff}` : 'Fast-forward'}</button></div>` +
+      (live || r.i > 0 ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="out">Clock out<span class="k-btn-sub">Keep ${K.fmt(r.bank.gold)} gold, ${r.bank.crates} crates</span></button>`
+        : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="in">Clock in<span class="k-btn-sub">1 of 3 tickets · best floor ${best}</span></button>`) +
+      `</div></section></div></div>`;
+  },
+  act: {
+    in(el, K, state) { startRun(K, state.split('-')[0]); K.go(state); },
+    out(el, K, state) { stop(); run.done = true; const base = state.split('-')[0]; run.lostTo = null; K.go(base + '-paid'); },
+    speed(el, K, state) { speed = speed === 4 ? 1 : speed * 2; if (timer) { stop(); timer = setInterval(() => tick(K), 700 / speed); } K.go(state); },
+    ff(el, K, state) { const best = ED.BEST[run.s.save] || 0; const to = best - 5; if (to <= 0) return; if (!timer) startRun(K, state.split('-')[0]); while (run.i < to - 1 && run.floors[run.i].won) { payFloor(run, run.floors[run.i]); run.i++; } run.at = 0; run.path = []; K.go(state); K.toast(`Fast-forwarded to floor ${to} · ${K.fmt(run.bank.gold)} gold banked`); },
+    collect(el, K, state) { K.toast(`Collected ${K.fmt(run.bank.gold)} gold · ${run.bank.crates} crates to open`); setTimeout(() => { location.href = `../index.html#${state.split('-')[0]}`; }, 900); },
+  },
+  notes: {
+    confusing: ['Today\'s Overtime fights the boss rooms only (rooms: false, parties arrive at 50% HP), so a custom board would not matter.', 'It pays souls and bones, no gold: the real 20 h run banked 242 souls, 1,914 bones, 1 crate, 0 gold.', 'At 40 h it cannot be played: the real 40 h run lost floor 1 (a level-93 party).', 'Overtime and Hostile Takeover are two modes with two ticket kinds for one idea.'],
+    changed: ['Floors walk your board, so traps and rooms count; stamina carries over (Overtime\'s rule).', 'Pay: 10% of a tier raid pot a floor, +4% a floor, plus bones folded into gold (merge map); a crate every 5 floors; the raider every 10th, the Nemesis every 25th (doc 71 §2.3, draft numbers on the doc 70 curve).', 'The raider walks one lap with 3× today\'s HP × the floor\'s multiplier (Lane 5\'s audit: today he dies in lap 1 at 20 h), so 100% is a goal, not a given.', 'One primary that changes with the run: Clock in → Clock out with the bank on it (C1, C3). Fast-forward to best − 5 (C14).', 'The paid screen answers what, why, next (C10): the takings, the room that broke, and a link to strengthen that room.'],
+    taps: [['Start a run', 5, 2], ['Clock out', 1, 1]],
+    perf: { note: 'One SVG redraw per step; no images beyond the floor art and party icons.' },
+    tommy: [
+      { rule: 'Overtime: boss rooms only, souls + bones, 3 tickets at +1 a day; Hostile Takeover separate with its own tickets.', proposal: 'Overtime walks the Endless board, pays gold + souls + crates at your deepest clear\'s size, 3 tickets at +1 every 8 h; Takeover\'s raider is every 10th floor.', why: 'Tommy\'s "$$ and resources"; one mode instead of two.' },
+      { rule: 'No guard ties Overtime pay to the frontier.', proposal: 'Pay sits one dungeon below the frontier (tier = deepest clear) and Endless gold per minute stays ≤ 60% of frontier raids (doc 71 §2.6).', why: 'Farming must never beat moving on once "Ready for Dungeon N" fires.' },
+    ],
+    links: [['Doc 71 §2', '../../../../71_ENDLESS_AND_PVP.md'], ['Endless home', '../index.html'], ['Build', '../builder/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C13: true, C14: true, C15: true, MO5: true, STATES: true },
+};
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>
