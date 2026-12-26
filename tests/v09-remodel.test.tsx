@@ -19,6 +19,8 @@ import {
 import type { TileId, TrapId } from '../src/v04/engine/types';
 import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { FranchiseEditor, ReviewPanel, costLine } from '../src/v04/ui/FranchiseEditor';
+import { V2_ACTIVE } from './econGate';
+import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 
 const act = () => {};
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -174,7 +176,7 @@ describe('staff safety', () => {
     expect(d1(moved).temps).toEqual({ 'room:15': 1, 'boss:final': 2 });
     expect(d1(confirmRemodel(moved, 1, [{ op: 'remove', slot: 15 }])).temps).toEqual({ 'boss:final': 2 });
   });
-  it('banks supervised income at the old staffing before staff move (withStaffBanking)', () => {
+  it.skipIf(V2_ACTIVE)('banks supervised income at the old staffing before staff move (withStaffBanking)', () => {
     const t0 = 1_000_000_000_000;
     let c = board(company(), { 12: T('minion_room') });
     const staff = uids(c, 3);
@@ -191,6 +193,25 @@ describe('staff safety', () => {
     expect(stationedIn(d1(after))).toHaveLength(2);
     // Without banking the period would have been paid at the new (empty) staffing.
     expect(pendingIncome(confirmRemodel(c, 1, ops), d1(confirmRemodel(c, 1, ops)), now).gold).toBeLessThan(owed.gold);
+  });
+  // Economy v2 twin (lead ruling 2026-12-26, Q2 20261226-claude-v1-q2-032): E8's away floor (awayPay.ts, Q1-025) lifts a
+  // paying supervisor's gold to a share of the frontier's raid pay, so today's exact gold no longer holds under v2.
+  //   With the floor, a staff move can no longer make the period pay less, so the twin asserts the bank, not the drop.
+  it('under economy v2 a remodel still banks the period at the old staffing first, and never pays more than that', () => {
+    ECON_V2.enabled = true;
+    try {
+      const t0 = 1_000_000_000_000;
+      let c = board(company(), { 12: T('minion_room') });
+      const staff = uids(c, 3);
+      c = station(station(station(c, 1, { kind: 'room', tile: 12 }, [staff[0]!]), 1, { kind: 'room', tile: 21 }, [staff[1]!]), 1, { kind: 'room', tile: 22 }, [staff[2]!]);
+      c = { ...c, dungeons: [{ ...d1(c), cleared: true, manager: { level: 3 }, lastClaim: t0, staffAtClaim: 3 }] };
+      const now = t0 + 2 * 3_600_000, ops: RemodelOp[] = [{ op: 'remove', slot: 12 }];
+      const owed = pendingIncome(c, d1(c), now);
+      const after = commitRemodel(c, 1, ops, now);
+      expect(after.gold).toBe(claimIncome(c, 1, now, addXp).gold);
+      expect(d1(after).lastClaim).toBe(now);
+      expect(pendingIncome(confirmRemodel(c, 1, ops), d1(confirmRemodel(c, 1, ops)), now).gold).toBeLessThanOrEqual(owed.gold);
+    } finally { resetEconV2Override(); }
   });
 });
 

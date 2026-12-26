@@ -271,7 +271,8 @@
   background: var(--surface-sheet); color: var(--ds-text); text-shadow: none; text-transform: none; letter-spacing: 0; font: 800 var(--t-body)/1.15 var(--f-body); flex-wrap: wrap; }
 .tv-room .tv-card .v4-buy::before, .tv-room .tv-card .v4-buy::after { display: none; } /* the old gold-foil layers (paper.css) */
 .tv-card .v4-buy:disabled { opacity: .55; }
-.tv-card .v4-buy .v92-after-free { flex-basis: 100%; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
+.tv-room .tv-card .v4-buy { white-space: normal; }
+.tv-card .v4-buy .v92-after-free { flex-basis: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
 .tv-card .v8-voucher-hire { width: 100%; min-height: var(--tap); font-size: var(--t-caption); }
 /* the price in one line; "Why this price?" opens the reason */
 .tv-rate .tv-why summary { display: inline-flex; align-items: center; min-height: var(--tap); font: 800 var(--t-body)/1.2 var(--f-body); color: var(--role-crew-ink); text-decoration: underline; cursor: pointer; }
