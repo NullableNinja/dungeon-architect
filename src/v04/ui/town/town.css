@@ -169,3 +169,19 @@
 /* short screens: a slimmer card */
 @media (max-height: 700px) { .tw-ticket { min-height: 104px; padding: var(--s3); } .tw-name { font-size: var(--t-h1); } }
 
+
+/* Town queue item 31 (S1–S3 repaint): the painted sky, three skyline layers (parallax), fog, painted lit facades, lit lamps */
+.tw.is-painted .tw-sky { background: var(--tw-sky-art) 50% 100% / cover no-repeat, var(--tw-night); }
+.tw-skyline { position: absolute; left: 0; right: 0; bottom: calc(var(--tw-ground) + 4%); height: 52%; z-index: 1; pointer-events: none; }
+.tw-sl { position: absolute; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-size: auto 100%; }
+.tw-sl-far { height: 100%; background-image: var(--tw-sl-far-art); background-position-x: var(--sx-far, 0); filter: brightness(.62) saturate(.85); }
+.tw-sl-mid { height: 84%; background-image: var(--tw-sl-mid-art); background-position-x: var(--sx-mid, 0); filter: brightness(.74) saturate(.9); }
+.tw-sl-near { height: 66%; background-image: var(--tw-sl-near-art); background-position-x: var(--sx-near, 0); filter: brightness(.86); }
+.tw.is-painted .tw-haze { opacity: .55; }
+.tw-fog { position: absolute; left: 0; right: 0; bottom: calc(var(--tw-ground) - 24px); height: 24%; z-index: 4; pointer-events: none; mix-blend-mode: screen; opacity: .45;
+  background: var(--tw-fog-art) 0 100% / auto 100% repeat-x; }
+.tw-lit.is-paint, .tw-lit.is-paint.is-big { mix-blend-mode: normal; opacity: 1; filter: var(--tw-face-filter); }
+.tw-slot:not(.is-here) .tw-lit.is-paint { opacity: .6; filter: var(--tw-face-filter-away); }
+.tw-lamp-lit { position: absolute; z-index: 1; }
+/* the repaint's canvases are framed for one place a screen with the neighbours peeking in (about 55 px each side at 390) */
+.tw.is-painted .tw-street { padding: 0 18%; }
