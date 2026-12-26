@@ -6,11 +6,13 @@ Evidence: [the before audit](_audit/AUDIT.md) (64 live v0.30.0 screenshots at 39
 
 | Room | Prototype | States | Type |
 |---|---|---|---|
-| Town (home) | [town/](town/index.html) | fresh · 3 h takings · 20 h takings · busy (5 to-dos) · all caught up | hub |
-| Dungeons tab | [dungeons/](dungeons/index.html) | fresh · fresh posted · 3 h busy (11 idle) · 20 h (40 tiles) | hub |
-| Raid | [raid/](raid/index.html) | first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
-| Battle | [battle/](battle/index.html) | first raid Mini-boss (lost) · room fight (lost) · D2 Mini-boss (lost) · 40 h Mini-boss (won, incidents) | board |
-| Results | [results/](results/index.html) | fresh repelled · repelled D2 · escaped 3 h · 20 h · clear + stop cue | ceremony |
+| Home, direction A: office tower | [town-a/](town-a/index.html) | fresh · 3 h · 20 h · busy · all caught up · Ready for D14 | hub |
+| Home, direction B: the ledger | [town-b/](town-b/index.html) | same | hub |
+| Home, direction C: a quieter street | [town/](town/index.html) (kept at the id the kit bar links to) | same | hub |
+| Dungeons tab | [dungeons/](dungeons/index.html) | fresh · fresh posted · 3 h busy (11 idle) · 20 h (40 tiles, Endless entrance) · Ready for D14 · intro.b11 | hub |
+| Raid | [raid/](raid/index.html) | intro.b1 · intro.b1-speed · intro.b6 · intro.b7 · first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
+| Battle | [battle/](battle/index.html) | intro.b1 (1×) · first raid Mini-boss (lost) · room fight (lost) · D2 Mini-boss (lost) · 40 h Mini-boss (won, incidents) | board |
+| Results | [results/](results/index.html) | intro.b2 · intro.b3 (safe escape) · intro.b9 (D1 clear) · fresh repelled · repelled D2 · escaped 3 h · 20 h · clear + stop cue | ceremony |
 
 **The flow connects:** Town's Defend or Next card → Dungeons → Defend → Raid (Roll; fork → battle → card shrine →
 build → memo → alarm → battle) → Results → Next raid / Back to Dungeons. Each link keeps the company (`#fresh`,
@@ -83,3 +85,20 @@ No gameplay rule changes. Everything else is presentation and flow.
   its words); a **Roll ×1** chip is reserved on the raid board for the live-events multiplier.
 - Not tacky (§6): Town labels are quiet Nunito strips, at most three badges on the screen, one tomato, one mustard fill.
 - Board and ceremony rooms use the kit's `k-nobar` shell.
+
+## Round 2 (orchestrator review round 1, Tommy's Town note, the D1 intro beats)
+- **Home is open** (Tommy: the Town “looks tacky”). Three directions on the same data (`_shared/town.js`), each with a
+  “why it reads less tacky” note in its summary: **A** the office tower (floors are departments, management up top, the
+  Dungeons in the basement), **B** the ledger (today's page of what is waiting, a drawer of department tabs), **C** a
+  quieter street (the approved diorama, quiet labels, ≤ 3 badges). Each answers “what next” with one Next card and
+  reaches every department in one tap.
+- **Dungeons**: one Endless Dungeon entrance card (locked before D3; the endless designer's words, draft numbers);
+  “Ready for Dungeon 14” (L3) outranks the Next card and badges the tab; “Hire more at the Tavern” links to lane 2;
+  cross-dungeon posting opens `lane2/staffing/index.html?d=<n>#<state>`.
+- **Intro beat states** (ids keyed to the intro designer's beats; copy marked draft): raid `intro.b1` (hand roll, no
+  Auto or Speed chip, Skip tour on the HUD), `intro.b1-speed`, `intro.b6` (Auto unlocks), `intro.b7` (first fork);
+  battle `intro.b1` at 1× (stand-in log until the staged seed exists); results `intro.b2`, `intro.b3` (safe escape,
+  next = Hire), `intro.b9` (D1 clear, Acting supervisor, Collect); Dungeons `intro.b11` (D1 only, Ready for D2).
+- **[Tommy]** proposal carried from the intro designer and shown in `intro.b3`: nothing is stolen in Dungeon 1 losses.
+- **F-18** (Town sideways shift): not reproduced on v0.30.0 at 390×844 (no save, 3 h, 20 h; open, Walk right ×4, a
+  touch swipe): scroll width 390, no horizontal offset.

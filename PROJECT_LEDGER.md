@@ -5489,3 +5489,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
 - Merged `origin/claude/redesign-v2` (6ff66eb). Results: no bones, Petty Cash moved to live events, Acting supervisor. Town: Memo from the Board, quiet labels, ≤ 3 badges. Dungeons: cross-dungeon posting hands off to lane 2's Staff sheet. Raid: K.coach tip, a reserved Roll ×1 chip for events. Board/ceremony rooms on k-nobar.
 - Review tool: 27 states, 0 fails, 0 banned words, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-004.md).
+
+<!-- change: 20261226-claude-redesign-l1-005 -->
+### 20261226-claude-redesign-l1-005 — Redesign v2 Lane 1: three home directions, Dungeons review fixes, D1 intro beat states
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Home directions for Tommy: [A office tower](docs/proposals/redesign-v2/lane1/town-a/index.html), [B the ledger](docs/proposals/redesign-v2/lane1/town-b/index.html), [C a quieter street](docs/proposals/redesign-v2/lane1/town/index.html). Dungeons: Endless entrance, Ready for D14 (L3), Tavern and Staff-sheet links. Intro states raid b1/b1-speed/b6/b7, battle b1, results b2/b3/b9, Dungeons b11 (draft copy). [Tommy] carried: nothing stolen in D1 losses.
+- F-18 not reproduced on v0.30.0. Review tool: 50 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-005.md).

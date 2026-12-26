@@ -23,7 +23,7 @@
   .dg-plate img.room { width: 40px; height: 40px; object-fit: contain; }
   .dg-plate .g { display: block; font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--role-premium); }
   .dg-plate b { display: block; font: 800 var(--t-caption)/1.15 var(--f-body); }
-  .dg-plate small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .dg-plate small { white-space: nowrap; display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
   .dg-plate .faces { display: flex; margin: 2px 0 1px; }
   .dg-plate .faces img { width: 24px; height: 24px; margin-right: -6px; border-radius: 50%; background: var(--surface-card); box-shadow: 0 0 0 1.5px var(--die-cut); }
   .dg-plate.is-empty { box-shadow: 0 0 0 2px var(--role-action), var(--lift-2); }
@@ -31,6 +31,11 @@
   .dg-plate.is-drop { box-shadow: 0 0 0 3px var(--role-reward), var(--lift-3); }
   .dg-plate.is-narrow { width: 128px; grid-template-columns: 28px 1fr; padding: 5px 6px 5px 4px; }
   .dg-plate.is-narrow img.room { width: 28px; height: 28px; }
+  .dg-endless { position: absolute; left: var(--s2); right: var(--s2); top: 60px; z-index: 5; display: grid; gap: 2px; padding: 6px var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface-sheet); color: var(--text); text-align: left; box-shadow: var(--lift-2); }
+  .dg-endless b { font: 800 var(--t-body)/1.2 var(--f-body); }
+  .dg-endless small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .dg-endless .go { color: var(--role-crew-ink); }
+  .dg-endless.is-locked { background: rgb(255 250 240 / .85); }
   .dg-tray { position: absolute; left: var(--s2); right: var(--s2); bottom: var(--s2); z-index: 5; display: flex; align-items: center; gap: var(--s2); min-height: 60px; padding: 6px var(--s2);
     border-radius: var(--r-card); background: var(--surface-sheet); box-shadow: var(--lift-2); }
   .dg-tray .lbl { flex: none; width: 64px; font: 900 var(--t-caption)/1.15 var(--f-body); }
@@ -74,8 +79,10 @@
   const models = {};
   function model(state) {
     if (models[state]) return models[state];
-    const key = state.startsWith('fresh') ? 'fresh' : state;
-    const s = L1.save(key); s.key = key; s.lens = 'posts'; s.sel = null;
+    const key = state.startsWith('fresh') || state === 'intro.b11' ? 'fresh' : state === 'ready' ? '20h' : state;
+    const s = L1.save(key); s.key = key; s.lens = 'posts'; s.sel = null; s.ready = state === 'ready' ? 14 : state === 'intro.b11' ? 2 : 0;
+    if (state === 'intro.b11') { const f = s.cur.bosses.final; s.cur.bosses.mini = [f.pop()]; s.cur.bosses.mid = [f.pop()]; const d1 = s.dungeons[0]; d1.won = 5; d1.cleared = true; d1.stars = 9; }
+    if (s.ready === 14) { const d13 = s.dungeons.find(x => x.n === 13); d13.won = 10; d13.cleared = true; }
     s.cap = {}; for (const g of GATES) s.cap[g] = key === 'fresh' ? { mini: 1, mid: 2, final: 3 }[g] : Math.max(1, s.cur.bosses[g].length);
     if (state === 'fresh-posted') { const f = s.cur.bosses.final; s.cur.bosses.mini = [f.pop()]; s.cur.bosses.mid = [f.pop()]; }
     return (models[state] = s);
@@ -93,7 +100,7 @@
     lane: 1, id: 'dungeons', title: 'Dungeons: board first, posting on the board', type: 'hub',
     summary: 'The floor plan is the room. The three boss rooms sit on the board as plates with their guards’ faces, power and empty posts; the idle crew is a tray of faces you <b>drag onto a room</b> (or tap a face, then a room). One lens chip decides the one badge each tile shows. The board is <b>one canvas</b> instead of a button and up to three badges per tile, and the Next card names the one thing to do.',
     why: 'Each dungeon is a board the party walks. Post monsters in the three boss rooms and the minion rooms; empty boss rooms let the party walk straight past.',
-    states: [['fresh', 'Fresh · first visit'], ['fresh-posted', 'Fresh · posted'], ['3h', '3 h · busy, 11 idle'], ['20h', '20 h · all posted, 40 tiles']],
+    states: [['fresh', 'Fresh · first visit'], ['fresh-posted', 'Fresh · posted'], ['3h', '3 h · busy, 11 idle'], ['20h', '20 h · all posted, 40 tiles'], ['ready', 'Ready for Dungeon 14'], ['intro.b11', 'Intro B11 · Ready for Dungeon 2']],
     data: {},
     render(state, d, K) {
       const s = model(state); const dd = dOf(s); const g0 = emptyGate(s); const np = NEXT_PARTY[s.key];
@@ -104,20 +111,24 @@
           `<img class="room" src="${L1.game(`v05/boardkit/${th}_bossroom_${g}.webp`)}" alt=""><span><span class="g">${L1.gate[g]}</span><b>${L1.room[g]}</b>` +
           (list.length ? `<span class="faces">${list.slice(0, 5).map(m => L1.sprite(L1.mon(m), m.name)).join('')}</span><small>${list.length}/${s.cap[g]} · ${K.num(pwr(s, g))} power</small>` : '<small>Empty post</small>') + '</span></button>'; }).join('');
       const faces = s.idle.length ? `<div class="dg-faces" role="list">${s.idle.map((m, i) => `<button type="button" class="dg-face" role="listitem" data-face="${i}" aria-pressed="${s.sel === i}" aria-label="${m.name}, Lv ${m.level}, ${K.fmt(m.pwr)} power. Drag onto a room, or tap then tap a room">${L1.sprite(L1.mon(m), '')}</button>`).join('')}</div>`
-        : `<span class="dg-none">${s.key === 'fresh' ? 'All 3 monsters are on duty. Hire more at the Tavern.' : 'Everyone is on duty.'}</span>`;
+        : (s.key === 'fresh' ? '<span class="dg-none">All 3 monsters are on duty. <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../../lane2/tavern/index.html#fresh">Hire more at the Tavern</button></span>' : '<span class="dg-none">Everyone is on duty.</span>');
       const lensWord = { posts: 'Empty posts', levels: 'Levels', traps: 'Traps' }[s.lens];
       let next;
-      if (g0) next = K.next({ title: `Post a monster in the ${L1.gate[g0]}`, meta: 'Empty boss rooms let the party walk past', img: 'ui/emblem-goal_now.webp', go: 'Post', attrs: `data-act="plate" data-gate="${g0}"` });
-      else if (s.idle.length) next = K.next({ title: `Post ${s.idle.length} idle monsters`, meta: emptyPosts(s) ? `${emptyPosts(s)} empty posts here · strongest first` : `${ELSEWHERE[s.key] || 0} empty posts in D1 and D2 · strongest first`, img: 'ui/emblem-goal_now.webp', go: 'Post all', attrs: emptyPosts(s) ? 'data-act="postAll"' : `data-goto-room="../../lane2/staffing/index.html#d=${s.cur.n}"` });
+      if (s.ready) next = K.ready(s.ready, s.ready === 2 ? 'The Basement is cleared · Crypt Annex opens (draft)' : 'Basement III is cleared · Crypt Annex III opens').replace(/data-goto-room="[^"]*"/, 'data-toast="D14 opens: a new board, its first raid"');
+      else if (g0) next = K.next({ title: `Post a monster in the ${L1.gate[g0]}`, meta: 'Empty boss rooms let the party walk past', img: 'ui/emblem-goal_now.webp', go: 'Post', attrs: `data-act="plate" data-gate="${g0}"` });
+      else if (s.idle.length) next = K.next({ title: `Post ${s.idle.length} idle monsters`, meta: emptyPosts(s) ? `${emptyPosts(s)} empty posts here · strongest first` : `${ELSEWHERE[s.key] || 0} empty posts in D1 and D2 · strongest first`, img: 'ui/emblem-goal_now.webp', go: 'Post all', attrs: emptyPosts(s) ? 'data-act="postAll"' : `data-goto-room="../../lane2/staffing/index.html?d=${s.cur.n}#${s.key}"` });
       else next = K.next({ title: `Defend raid ${Math.min(dd.won + 1, dd.need)} of ${dd.need}`, meta: `${np[0]} · ${np[1]} · ${np[2]}`, img: 'ui/emblem-goal_now.webp', go: 'Party', attrs: 'data-open="dg-party"' });
+      const endless = state === 'intro.b11' ? '' : s.key === '20h'
+        ? `<button type="button" class="dg-endless ds-press" data-goto-room="../../endless/index.html" aria-label="The Endless Dungeon: tier D12, best floor 11, 1 of 3 tickets"><b>The Endless Dungeon</b><small>Tier D12 · Best floor 11 · 1/3 tickets</small><small class="go">Clock in for Overtime · floor 11 pays ~15.6K gold (draft)</small></button>`
+        : `<div class="dg-endless is-locked"><b>The Endless Dungeon</b>${K.lock('Opens after', 3)}<small>Build a dungeon of your own that pays in gold</small></div>`;
       const tray = `<div class="dg-tray"><span class="lbl">Idle<small>${s.idle.length ? `${s.idle.length} · drag to post` : 'none'}</small></span>${faces}</div>`;
       return `<div class="ds-app">${K.hud({ rank, ring, gold, second: ['souls', souls] })}` +
         `<div class="ds-body-host"><section class="k-room">${K.head('Dungeons', 'Post monsters where the party will fight')}` +
-        `<div class="dg-scene"><div class="dg-top"><div class="dg-switch"><button type="button" aria-label="Previous dungeon" aria-disabled="${s.cur.n === 1}" data-toast="${s.cur.n === 1 ? 'Dungeon 1 is your first dungeon' : 'Swipe the board to change dungeon'}">‹</button><button type="button" class="mid ds-press" data-open="dg-stars" aria-label="D${s.cur.n} ${s.cur.name}: ${dd.won} of ${dd.need} repelled, ${dd.stars} of ${dd.maxStars} stars"><b>D${s.cur.n} ${s.cur.name}</b><small>${dd.won} of ${dd.need} repelled · ★ ${dd.stars}/${dd.maxStars}</small></button><button type="button" aria-label="Next dungeon: repel ${dd.need - dd.won} more to open D${s.cur.n + 1}" aria-disabled="true" data-toast="Repel ${dd.need - dd.won} more to open D${s.cur.n + 1}">›</button></div>` +
+        `<div class="dg-scene"><div class="dg-top"><div class="dg-switch"><button type="button" aria-label="Previous dungeon" aria-disabled="${s.cur.n === 1}" data-toast="${s.cur.n === 1 ? 'Dungeon 1 is your first dungeon' : 'Swipe the board to change dungeon'}">‹</button><button type="button" class="mid ds-press" data-open="dg-stars" aria-label="D${s.cur.n} ${s.cur.name}: ${dd.won} of ${dd.need} repelled, ${dd.stars} of ${dd.maxStars} stars"><b>D${s.cur.n} ${s.cur.name}</b><small>${dd.won}/${dd.need} repelled · ★ ${dd.stars}/${dd.maxStars}</small></button><button type="button" aria-label="Next dungeon: repel ${dd.need - dd.won} more to open D${s.cur.n + 1}" aria-disabled="true" data-toast="Repel ${dd.need - dd.won} more to open D${s.cur.n + 1}">›</button></div>` +
         `<button type="button" class="ds-chip dg-lens ds-press" data-open="dg-lens" aria-label="Board shows ${lensWord}. Change">${lensWord} ${K.svg.down}</button></div>` +
-        plates + tray + `</div>` +
+        plates + tray + endless + `</div>` +
         `<div class="k-dock">${next}</div></section></div>` +
-        `${K.bar('dungeons', { badges: { crew: s.idle.length || 0 }, defend: { sub: g0 ? `${L1.gate[g0]} empty` : np[2] } })}</div>` +
+        `${K.bar('dungeons', { badges: s.ready ? { dungeons: 'dot' } : {}, defend: { sub: s.ready ? `Dungeon ${s.ready}` : g0 ? `${L1.gate[g0]} empty` : np[2] } })}</div>` +
         K.sheet('dg-plate', 'Boss room', '<div data-fill></div>', { tall: true }) +
         K.sheet('dg-tile', 'Tile', '<div data-fill></div>', { half: true }) +
         K.sheet('dg-warn', 'Defend with an empty post?', `<p class="k-why">The party will walk past the ${g0 ? L1.gate[g0] : ''} without a fight.</p><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="defendAnyway">Defend anyway</button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="plate" data-gate="${g0 || 'mini'}">Post a monster first</button></div>`, { half: true }) +
@@ -128,9 +139,9 @@
     after(state, screen, K) {
       const s = model(state); const scene = screen.querySelector('.dg-scene'); const run = s.cur.shape === 'run';
       const hl = s.sel !== null ? new Set(s.cur.tiles.map((t, i) => (t.k === 'minion_room' && (t.staff || []).length < L1.cap(t) ? i : -1)).filter(i => i >= 0)) : null;
-      L1.board(scene, { save: s, lens: s.lens, highlight: hl, label: `${s.cur.name} floor plan, ${s.cur.tiles.length} tiles`, inset: { t: 58, b: 120, r: run ? 140 : 0 }, onTile: (i, t) => tileTap(i, t) });
-      const place = () => { const r = scene.getBoundingClientRect(); const pos = { mini: [0.33, 0.3], mid: [0.66, 0.43], final: [0.4, 0.58] };
-        screen.querySelectorAll('.dg-plate').forEach(p => { const g = p.dataset.gate; p.classList.toggle('is-narrow', run); p.style.left = (run ? r.width - 72 : pos[g][0] * r.width) + 'px'; p.style.top = (run ? [0.22, 0.42, 0.62][GATES.indexOf(g)] * r.height : pos[g][1] * r.height) + 'px'; }); };
+      L1.board(scene, { save: s, lens: s.lens, highlight: hl, label: `${s.cur.name} floor plan, ${s.cur.tiles.length} tiles`, inset: { t: s.key === '20h' ? 128 : 112, b: 120, r: run ? 140 : 0 }, onTile: (i, t) => tileTap(i, t) });
+      const place = () => { const r = scene.getBoundingClientRect(); const pos = { mini: [0.33, 0.38], mid: [0.66, 0.5], final: [0.4, 0.64] };
+        screen.querySelectorAll('.dg-plate').forEach(p => { const g = p.dataset.gate; p.classList.toggle('is-narrow', run); p.style.left = (run ? r.width - 72 : pos[g][0] * r.width) + 'px'; p.style.top = (run ? [0.32, 0.5, 0.68][GATES.indexOf(g)] * r.height : pos[g][1] * r.height) + 'px'; }); };
       place(); new ResizeObserver(place).observe(scene);
       // the Defend tab keeps the company; with an empty boss post it asks first
       const df = screen.querySelector('.ds-defend'); if (df) { df.removeAttribute('data-goto-room'); df.addEventListener('click', () => { if (emptyGate(s)) K.open('dg-warn'); else location.href = L1.link('raid', L1flow(state)); }); }
@@ -165,7 +176,7 @@
           (list.length ? `<div class="dg-on">${list.map((m, i) => `<button type="button" class="ds-chip ds-press" data-off="${i}" aria-label="${m.name}, Lv ${m.level}. Move to idle">${L1.sprite(L1.mon(m), '')}${m.name} · Lv ${m.level} ✕</button>`).join('')}</div>` : '<p class="k-why" style="margin:8px 0">Empty post. The party walks straight past.</p>') +
           `<p class="ds-cap-label" style="margin-top:12px">${full ? 'Swap in (the weakest goes idle)' : 'Tap to post'}</p><div class="dg-list">` +
           s.idle.map((m, i) => [m, i]).sort((a, b) => b[0].pwr - a[0].pwr).map(([m, i]) => cand(m, 'Idle', false, 'i' + i)).join('') + others.slice(0, 8).map((o, i) => cand(o.m, o.empties ? `Leaves ${o.from} empty` : `From ${o.from}`, o.empties, 'o' + i)).join('') + '</div>' +
-          `<p style="margin-top:10px"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../../lane2/staffing/index.html#d=${s.cur.n}">Posts in every dungeon</button></p>` +
+          `<p style="margin-top:10px"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../../lane2/staffing/index.html?d=${s.cur.n}#${s.key}">Posts in every dungeon</button></p>` +
           (s.idle.length && !full ? `<div class="k-dock" style="padding:12px 0 0;position:sticky;bottom:0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-fill-best>Post the strongest ${Math.min(s.idle.length, s.cap[g] - list.length)} idle</button></div>` : '');
         sh.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.pick; const m = k[0] === 'i' ? s.idle[+k.slice(1)] : others[+k.slice(1)].m; K.close(sh); post(g, m); }));
         sh.querySelectorAll('[data-off]').forEach(b => b.addEventListener('click', () => { const m = list[+b.dataset.off]; const before = snap(s); take(s, m); s.idle.push(m); K.close(sh); K.go(state); L1.undo(screen, `${m.name} moved to idle · −${K.fmt(m.pwr)} power in the ${L1.gate[g]}`, () => { restore(s, before); K.go(state); }); }));
@@ -193,7 +204,7 @@
       lens(el, K, state) { model(state).lens = el.dataset.lens; K.go(state); },
       defendAnyway(el, K, state) { location.href = L1.link('raid', L1flow(state)); },
     },
-    before: { fresh: '../_audit/before/new-dungeons-tip.webp', 'fresh-posted': '../_audit/before/new-dungeons-tip.webp', '3h': '../_audit/before/3h-dungeons-board.webp', '20h': '../_audit/before/20h-dungeons-board.webp' },
+    before: { 'intro.b11': '../_audit/before/new-dungeons-tip.webp', ready: '../_audit/before/20h-dungeons-board.webp', fresh: '../_audit/before/new-dungeons-tip.webp', 'fresh-posted': '../_audit/before/new-dungeons-tip.webp', '3h': '../_audit/before/3h-dungeons-board.webp', '20h': '../_audit/before/20h-dungeons-board.webp' },
     notes: {
       confusing: [
         'Up to four next steps at once: a coach mark, the NOW card, the Defend tab and toasts (“Orientation · Take it”, “Floor plans renovated · OK”) on the 20 h board (lane 1 audit C1, C12; AUDIT F-03).',
@@ -208,6 +219,7 @@
         '<b>A monster on another post says what it leaves behind</b>: “Leaves The Copy Room empty”.',
         '<b>One lens chip</b> (M5): Empty posts (default), Levels, Traps. Default badges: fresh 5, 3 h 0, 20 h 0 (was ~70).',
         '<b>Defend names the hole</b> (“Mini-boss empty”) and asks before a raid with an empty boss post; otherwise it shows the odds.',
+        '<b>Merge map</b>: one Endless Dungeon entrance card (locked before Dungeon 3, words from the endless designer, draft numbers); <b>Ready for Dungeon 14</b> (L3) outranks the Next card and badges the Dungeons tab.',
         '<b>Words</b> per LANGUAGE §2: post / empty post / idle / on duty (was desk, staff, unstaffed, assignments).',
         '<b>Hand-off (ROOMS.md)</b>: this board posts within the dungeon on screen; anything cross-dungeon (“22 empty posts in D1 and D2”) opens lane 2’s shared Staff sheet at <code>#d=3</code> with a “‹ Dungeon 3” back.',
         '<b>The board is one canvas</b>: tiles, posts and badges are pixels; taps hit-test the nearest tile.',

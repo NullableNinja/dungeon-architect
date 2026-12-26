@@ -72,15 +72,17 @@
 <script>
 (function () {
   const B = window.L1BATTLES;
+  // Intro B1 (draft): the first fight plays at 1× and the Speed chip appears after it. Stand-in log: the room fight (real), until the intro's staged seed exists.
+  B['intro.b1'] = Object.assign({}, B.room, { lose: 'A room fight never ends the raid. Watch your crew work (1×).', intro: true });
   const INC = { walkout: ['Walkout next turn', 'Your crew restarts its next attack.'], audit: ['Audit next turn', 'An auditor checks everyone’s numbers.'], coffee_break: ['Coffee break next turn', 'Your monsters heal 10% of their HP.'] };
-  const NEXT = { fresh: ['Continue the raid', L1.link('raid', 'after')], mini: ['Continue the raid', L1.link('results', 'escaped')], room: ['Continue the raid', L1.link('raid', 'pick')], win: ['See the statement', L1.link('results', 'repelled')] };
+  const NEXT = { 'intro.b1': ['Back to the raid · Speed unlocked', L1.link('raid', 'intro.b1-speed')], fresh: ['Continue the raid', L1.link('raid', 'after')], mini: ['Continue the raid', L1.link('results', 'escaped')], room: ['Continue the raid', L1.link('raid', 'pick')], win: ['See the statement', L1.link('results', 'repelled')] };
   const art = u => L1.game((u.side === 'crew' ? 'v05/monsters/' : 'v05/characters/') + u.look + '.webp');
   let speed = 1, timer = 0;
   window.ROOM = {
     lane: 1, id: 'battle', title: 'The battle: fight panel, incidents, speed', type: 'board',
     summary: 'The fight says what it decides before it starts (“Lose and Garran walks on to the Mid-boss”), every unit carries its HP <b>as a number</b> under it, damage floats up, an incident is shown only when one is coming (with what it does), and the end is a plain result card: what happened, why in numbers, and one button back to the raid. These are <b>real fight logs</b> from the v0.30.0 engine, played event by event.',
     why: 'Your posted monsters fight the party automatically. You choose the speed; speed never changes the result.',
-    states: [['fresh', 'First raid · Mini-boss (lost)'], ['room', 'Room fight (lost)'], ['mini', 'D2 Mini-boss (lost)'], ['win', '40 h · Mini-boss (won, incidents)']],
+    states: [['intro.b1', 'Intro B1 · first fight at 1×'], ['fresh', 'First raid · Mini-boss (lost)'], ['room', 'Room fight (lost)'], ['mini', 'D2 Mini-boss (lost)'], ['win', '40 h · Mini-boss (won, incidents)']],
     data: {},
     render(state, d, K) {
       const b = B[state]; const crew = b.units.map((u, i) => ({ ...u, i })).filter(u => u.side === 'crew'); const party = b.units.map((u, i) => ({ ...u, i })).filter(u => u.side !== 'crew');
@@ -95,7 +97,7 @@
         `<p class="bt-log" role="log" aria-live="polite" data-log>${L1.esc(b.events[0].t)}</p>` +
         `<div class="bt-result" hidden><h2></h2><p data-what></p><p class="why" data-why></p><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="${NEXT[state][1]}">${NEXT[state][0]}</button></div></div>` +
         `<div class="bt-teams"><span class="c">Your crew <span class="n" data-tc>${K.fmt(sum(crew, hp0))} / ${K.fmt(max(crew))} HP</span><i><b data-tcb style="width:${100 * sum(crew, hp0) / max(crew)}%"></b></i></span><span class="p">${L1.esc(pName)} <span class="n" data-tp>${K.fmt(sum(party, hp0))} / ${K.fmt(max(party))} HP</span><i><b data-tpb style="width:${100 * sum(party, hp0) / max(party)}%"></b></i></span></div>` +
-        `<div class="k-dock"><div class="bt-dock"><button type="button" class="ds-chip ds-press" data-open="bt-speed" aria-label="Speed ${speed} times. Change"><small>Speed</small><b data-spd>${speed}×</b></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="skip">Skip to the result</button></div></div></section></div></div>` +
+        `<div class="k-dock"><div class="bt-dock">${b.intro ? '<span class="k-why" style="align-self:center;color:var(--text-on-dark)">1× · Speed opens after this fight</span>' : ''}<button type="button" class="ds-chip ds-press" ${b.intro ? 'hidden' : ''} data-open="bt-speed" aria-label="Speed ${speed} times. Change"><small>Speed</small><b data-spd>${speed}×</b></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="skip">Skip to the result</button></div></div></section></div></div>` +
         `<div class="ds-popover bt-speed" id="bt-speed" role="menu" aria-label="Speed" hidden><p class="k-why" style="padding:6px 8px">Faster never changes the result.</p><div class="bt-seg">${[1, 2, 4].map(x => `<button type="button" class="ds-press" aria-pressed="${x === speed}" data-act="speed" data-speed="${x}">${x}×</button>`).join('')}</div></div>`;
     },
     after(state, screen, K) {
@@ -137,7 +139,7 @@
       skip() { window.__btSkip && window.__btSkip(); },
       speed(el, K) { speed = +el.dataset.speed; el.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === el))); document.querySelector('[data-spd]').textContent = speed + '×'; K.toast(`Speed ${speed}× · same result, faster`); K.close(document.getElementById('bt-speed')); },
     },
-    before: { fresh: '../_audit/before/new-battle.webp', room: '../_audit/before/raid-battle.webp', mini: '../_audit/before/new-battle-lost.webp', win: '../_audit/before/new-battle.webp' },
+    before: { 'intro.b1': '../_audit/before/new-battle.webp', fresh: '../_audit/before/new-battle.webp', room: '../_audit/before/raid-battle.webp', mini: '../_audit/before/new-battle-lost.webp', win: '../_audit/before/new-battle.webp' },
     notes: {
       confusing: [
         'The fight shows team % bars (“Your crew 79%”, “The party 96%”) and one log line, but no HP under any unit and no names of who is hitting whom beyond that line (lane 1 audit C9; doc 51 M12).',
