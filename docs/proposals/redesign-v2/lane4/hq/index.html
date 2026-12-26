@@ -17,8 +17,8 @@
   .hq-meter { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font: 700 var(--t-caption)/1.2 var(--f-body); }
   .hq-meter .l4-meter { grid-column: 1 / -1; }
   .hq-go { font: 900 var(--t-caption)/1 var(--f-body); color: var(--v9-mustard); }
-  .hq-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
-  .hq-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 104px; padding: var(--s2) 4px; border: 0; border-radius: var(--r-card);
+  .hq-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+  .hq-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 88px; padding: var(--s2) 4px; border: 0; border-radius: var(--r-card);
     background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); text-align: center; }
   .hq-tile img { width: 40px; height: 40px; }
   .hq-tile b { font: 800 var(--t-caption)/1.15 var(--f-body); }
@@ -72,7 +72,7 @@
       { id: 'branches', name: 'Branch Offices', why: 'Idle gold', img: 'ui/ui-gold.webp', st: open.branches ? `${window.K.rate(d.branches.total)} gold` : LOCK.branches, dot: open.branches && d.branches.levelAll[1]?.levels > 0, href: room('branch-offices', save) },
       { id: 'boardroom', name: 'Boardroom', why: 'Directors and strategy', img: ART.lord(pick?.id || 'basement'), game: true, st: open.boardroom ? (open.directors && pick && pick.seat !== dir.frontier ? 'A seat to fill' : `Next node ${window.K.fmt(d.strategy.next)} souls`) : LOCK.boardroom, dot: open.directors && pick && pick.seat !== dir.frontier, href: room('boardroom', open.directors ? save : 'strategy') },
       { id: 'buyout', name: 'Buyout', why: 'Restart stronger', img: 'ui/cert-dividend.webp', st: open.buyout ? `Offer: ${d.partners.offer} partners` : LOCK.buyout, href: room('silent-partners', save === '20h' ? 'sell' : 'locked') },
-      { id: 'memo', name: 'Memo from the Board', why: 'Daily jobs and rewards', img: 'ui/ui-handbook.webp', st: open.memo ? (memoN ? `${memoN} to claim` : 'All read') : LOCK.memo, n: open.memo ? memoN : 0, href: lane(5, 'memo') },
+      { id: 'memo', name: 'Memo', why: 'Daily jobs and rewards', img: 'ui/ui-handbook.webp', st: open.memo ? (memoN ? `${memoN} to claim` : 'All read') : LOCK.memo, n: open.memo ? memoN : 0, href: lane(5, 'memo') },
 ].map((t) => ({ ...t, locked: !open[t.id] }));
     // Next card (C2, C11): what is ready first, then the step that moves the career.
     let next;
@@ -101,18 +101,18 @@
       const meter = (label, a, b, ok) => `<div class="hq-meter"><span>${label}</span><span class="k-n">${a} of ${b}${ok ? ' ✓' : ''}</span><span class="l4-meter" style="--v:${Math.min(1, a / b)}"><i></i></span></div>`;
       const career = `<button type="button" class="hq-career ds-press" data-open="career" aria-label="${h.title}, rank ${rank} of 12. Open Career">
           ${K.icon(ART.rank(rank), '')}<span><b>${h.title}</b><span class="k-why">Rank ${rank} of 12</span>
-          <span class="hq-meters">${meter('Upgrades this rank', s.done, 50, s.done >= 50)}${meter('Review: raids repelled', Math.min(cv.raids, cv.review), cv.review, cv.raids >= cv.review)}</span></span><span class="hq-go">Career ›</span></button>`;
+          <span style="display:block;margin-top:4px">${K.lock(`Rank cap ${h.variant === 'promo' ? rank + 1 : rank} · rises at`, d.directors.frontier + (h.variant === 'promo' ? 1 : 0))}</span><span class="hq-meters">${meter('Upgrades this rank', s.done, 50, s.done >= 50)}${meter('Review: raids repelled', Math.min(cv.raids, cv.review), cv.review, cv.raids >= cv.review)}</span></span><span class="hq-go">Career ›</span></button>`;
       const tiles = h.tiles.map((t) => {
         const img = t.game ? K.gameIcon(t.img, '') : K.icon(t.img, '');
         const badge = t.n ? `<i class="ds-badge ds-badge--count">${t.n}</i>` : t.dot ? '<i class="ds-badge ds-badge--dot"></i>' : '';
         return t.locked
-          ? `<button type="button" class="hq-tile is-locked ds-press" data-act="locked" data-t="${t.id}" aria-label="${t.name}: ${t.why}. ${t.st}">${img}<b>${t.name}</b><small>${t.why}</small><small class="hq-st">${t.st}</small></button>`
-          : `<button type="button" class="hq-tile ds-press" data-goto-room="${t.href}" aria-label="${t.name}: ${t.why}. ${t.st}">${img}<b>${t.name}</b><small>${t.why}</small><small class="hq-st">${t.st}</small>${badge}</button>`;
+          ? `<button type="button" class="hq-tile is-locked ds-press" data-act="locked" data-t="${t.id}" aria-label="${t.name}: ${t.why}. ${t.st}. Tap for what it does">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small></button>`
+          : `<button type="button" class="hq-tile ds-press" data-goto-room="${t.href}" aria-label="${t.name}: ${t.why}. ${t.st}">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small>${badge}</button>`;
       }).join('');
       const p = d.partners, deep = h.deep;
       const prestige = deep >= 5 && state !== 'ceremony' ? K.prestige({ partners: p.held, pct: Math.round((p.multNow - 1) * 100), gain: p.offer, gainPct: p.gainPct, ready: p.advice.tone === 'sell', attrs: `data-goto-room="${room('silent-partners', 'sell')}" style="margin-top:var(--s2)"` })
         : state === 'ceremony' ? '' : `<p style="margin-top:var(--s2)">${K.lock('Silent Partners: first offer', 5)}</p>`;
-      const tray = h.save === '20h' && state !== 'ceremony' ? `<div class="k-notice" style="margin-top:var(--s2)"><p>Takings to collect in the in-tray</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${lane(3, 'hq-desk')}">Open</button></div>` : '';
+      const tray = h.save === '20h' && state !== 'ceremony' ? `<div class="k-notice" style="margin-top:var(--s2)"><p>Takings to collect in the in-tray</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${lane(3, 'hq-desk', '20h')}">Open</button></div>` : '';
       const nextCard = state === 'ceremony' ? K.next({ kicker: 'Next', title: 'Upgrade toward rank 9 · 50 levels', meta: 'Rank 9 opens Absurd merges at the Forge', img: 'ui/stat-promotion.webp', go: 'Career', attrs: 'data-open="career"' }) : K.next(h.next);
       let html = `<div class="ds-app">${K.hud({ rank, ring: Math.min(1, s.done / 50), gold: s.gold, second: ['souls', h.souls] })}` +
         `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'Your rank and the company’s departments')}` +
@@ -149,12 +149,14 @@
         '<b>Silent Partners are never hidden</b> (LANGUAGE L5): the prestige block under the rank card shows partners held, the live offer and turns mustard when selling is worth it (the engine’s +25% threshold); before Dungeon 5 a lock chip says when the first offer comes (L1).',
         '<b>Merge map</b>: four departments (Branch Offices, Boardroom with the Strategy Board, Buyout, Memo from the Board). Board Meeting, Case Files and Daily Briefing live in the Memo (lane 5); Competitor Analysis folds into the Endless Dungeon.',
         'Buy buttons are paper, not mustard: mustard fills are for claims (LANGUAGE §6, not tacky).',
+        '<b>Rank cap chip</b> (L1) on the rank card: “Rank cap 7 · rises at Dungeon 13”. <b>Draft numbers</b>: today a rank has no dungeon cap (see Tommy note).',
+        'Review round 1: tiles are name + one status (C7); what a department is for moved into the tap sheet and “?”; the in-tray row opens lane 3’s in-tray.',
         '<b>Promotion is a ceremony</b> (the folded career-review room): the rank badge, what changed in numbers, one Continue.',
         'Daily Briefing’s home becomes the Town Notice Board and Remodel stays on each dungeon (LANGUAGE §5: HQ holds management, Town holds places you visit); both keep a link here.',
       ],
       taps: [['Open Career and upgrade 1 attribute', 3, 3], ['Upgrade toward promotion (bulk)', '3 + mode', 3], ['See what the next rank gives', '2 + scroll', 2], ['Know what a locked department is for', '— (not shown)', 2], ['Promote when ready', '2 + find it', 2]],
       perf: { before: { dom: 208, longTaskMs: 111, imageKB: null }, after: { dom: 252, longTaskMs: '<50', imageKB: 114 }, note: 'Before: live v0.30.0 HQ desk on the 20 h save, Chromium at 4× CPU (lane 4 audit §4); the Company room was another 196 nodes / 104 ms. After: the live check in this panel (DOM nodes and image KB of the phone). After (20h state): 252 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 114 KB of images in view (audit-scripts/metrics-after.json).' },
-      tommy: [],
+      tommy: [{ rule: 'Promotion needs every attribute at the rank cap (10 levels each, 50 in all) and the review’s raid wins; ranks go to 12 with no dungeon gate.', proposal: 'LANGUAGE §3b L1 shows a rank cap that rises at a dungeon (“Rank cap 7 · rises at Dungeon 13”). The chip is drawn with draft numbers (cap = your rank, rises at the frontier).', why: 'One ladder: every cap reads as a rung tied to a dungeon. The real table comes from the economy designer; until Tommy approves it, the game keeps today’s rule.' }],
       links: [['Lane 4 audit', '../AUDIT.md'], ['ROOMS.md', '../../ROOMS.md']],
     },
     checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },

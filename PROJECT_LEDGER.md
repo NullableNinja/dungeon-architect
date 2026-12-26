@@ -5481,3 +5481,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (merged `claude/redesign-v2` 3637b58). Design phase; no src/ change; no rule change.
 - Strategy Board is a section of the Boardroom; Case Files and Daily Briefing are kept only as input for lane5/memo. HQ: four departments, Silent Partners block (L5), Memo tile, Next card in the orchestrator's order. Buyout says partners. Branch Offices: income ladder (L6). Buy buttons paper.
 - Remodel place tap 55–70 ms at 4× CPU in the static prototype (budget 50); every other room has no long task over 50 ms. [Work log](worklogs/claude/20261226-claude-redesign-l4-005.md).
+
+<!-- change: 20261226-claude-redesign-l4-006 -->
+### 20261226-claude-redesign-l4-006 — Redesign v2 Lane 4: orchestrator review round 1 on HQ
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change.
+- HQ: rank-cap lock chip (draft, [Tommy] note), in-tray row to lane3/hq-desk, tiles name + one status (C7). 20 h Next card stays "Sell partners": the engine says promotion is not ready (0 of 50 levels). [Work log](worklogs/claude/20261226-claude-redesign-l4-006.md).
