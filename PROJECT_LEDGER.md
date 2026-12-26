@@ -6155,6 +6155,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
 - Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
 - `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+
+<!-- change: 20261226-claude-decisions-008 -->
+### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+
+<!-- change: 20261226-claude-lint-dirs-001 -->
+### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
+- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
+
+<!-- change: 20261226-claude-preview-002 -->
+### 20261226-claude-preview-002 — the preview copies the real save in once, on first open
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- On the first preview open, `previewIsolation.ts` copies every real `dungeon-architect…` key that has no `preview:` copy yet.
+  - Tommy plays the new features on his own company.
+  - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
+- The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
 <!-- change: 20261226-claude-v1-s3-001 -->
 ### 20261226-claude-v1-s3-001 — v1.0 S3: the Crew grid in the look of Tommy's mock-up
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). Branch `claude/v1-s3`, for `claude/v1-ui`.
@@ -6176,3 +6193,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The footer reads "N empty posts". Its one primary is **Fill every paying post**, with the bill first. The Posts sheet is "All posts" in the menu. No "desk" appears in Crew or the monster file.
 - Crew numbers use the engine's suffix ladder, with the suffix drawn heavier. Lock chips wait for E8's engine read.
 - Gates: tsc 0; vitest 2,576 passed / 180 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-003.md).
+
+<!-- change: 20261226-claude-v1-s3-004 -->
+### 20261226-claude-v1-s3-004 — merge `claude/v1-build` (36a8227) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-004.md).
