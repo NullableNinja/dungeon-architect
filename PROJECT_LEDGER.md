@@ -5402,3 +5402,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0300-live-001 — v0.30.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-redesign-l2-001 -->
+### 20261226-claude-redesign-l2-001 — Redesign v2 Lane 2: the crew rooms audit (before)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change; version unchanged.
+- [Audit](docs/proposals/redesign-v2/lane2/AUDIT.md): Crew, the monster file, the Tavern, Staffing, Temp Agency and interim supervisors on v0.30.0 at 390×844 (fresh, 3 h, 20 h, state-temps). 36 confusions, taps for 8 tasks, render cost at 4× CPU (306 monsters: Crew re-open 298 ms, file 271 ms, Arrange posts 1,739 nodes). 40 before screens.
+- The 20 h save holds 30 monsters and 306 desks, not ~300 monsters. [Work log](worklogs/claude/20261226-claude-redesign-l2-001.md).
