@@ -3,6 +3,7 @@
 // pack's same-cue gap apply.
 import { buzz, play, type Sfx } from '../../sound';
 import type { SfxOptions } from '../../../audio/paperSfx';
+import { cue as musicCue } from '../../music';
 
 export type BestiaryCue =
   | 'file_open' // a dossier, poster, biography or site report opens
@@ -17,8 +18,8 @@ export type BestiaryCue =
   | 'claim'; // gems paid
 
 /**
- * E7's mix (claude/music-procedural 7f9ad58, doc 77 §6). `ceremony` and `ink_lift` move to E7's cue API (music
- * stingers after the sound) once that lands in claude/v1-build; until then they stay plain sounds here.
+ * E7's mix (doc 77 §6). `ceremony` and `ink_lift` keep their sound here and add E7's music stinger after it
+ * (page_complete or records_complete, ST-04; secret, ST-05) through the music cue API, music only, so nothing doubles.
  */
 export const BESTIARY_CUES: Record<BestiaryCue, Sfx | null> = {
   file_open: 'page_turn',
@@ -34,9 +35,12 @@ export const BESTIARY_CUES: Record<BestiaryCue, Sfx | null> = {
 };
 
 const OPTS: Partial<Record<BestiaryCue, SfxOptions>> = { memo_line: { volume: 0.35 } };
-/** Play a Bestiary moment's cue (silent when the cue is null or sound is off). */
-export function cue(id: BestiaryCue): void {
+/** Play a Bestiary moment's cue (silent when the cue is null or sound is off). `page`: the ceremony's page id. */
+export function cue(id: BestiaryCue, page?: string): void {
   const sfx = BESTIARY_CUES[id];
   if (sfx) play(sfx, OPTS[id]);
   if (id === 'ink_lift' || id === 'claim' || id === 'stamp') buzz(id === 'claim' ? 18 : 10);
+  // E7: the music stingers (silent when music is off or not yet started)
+  if (id === 'ceremony') musicCue(page === 'complete' ? 'records_complete' : 'page_complete', { musicOnly: true });
+  else if (id === 'ink_lift') musicCue('secret', { musicOnly: true });
 }

@@ -67,7 +67,7 @@ export function PageComplete({ open, onClose, ...props }: PageCompleteProps) {
   const ids = idsOf(props.pageId, props.pageIds);
   const key = ids.join(',');
   const claim = useRef<HTMLElement>(null);
-  useEffect(() => { if (open) cue('ceremony'); }, [open, key]);
+  useEffect(() => { if (open) cue('ceremony', ids.includes('complete') ? 'complete' : ids[0]); }, [open, key]); // E7: the page id picks the stinger
   if (!ids.length) return null;
   const label = ids.length > 1 ? `${ids.length} pages complete` : `${pageDef(ids[0]!)!.name} page complete`;
   return <Takeover id={`bestiary-page:${key}`} open={open} label={label} onBack={onClose} initial={claim} className="bd-ceremony" data-page={key} origin="player">

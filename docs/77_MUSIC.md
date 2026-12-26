@@ -111,6 +111,7 @@ cue('jackpot');                                    // the same from a handler; r
 | `jackpot` | jackpot | a fairground run up two octaves | E3: the Jackpot corner |
 | `bullseye` | bullseye | the Jackpot run, then a step higher | E3: Bullseye ×5 |
 | `season_finale` | milestone, coin_shower | Ab–Bb–C into a held Cmaj9 | E3: the season finale |
+| `event_milestone` | milestone | a small step up, E–G over C | E3: an event track step claimed |
 | `page_complete` | page_turn, seal_crack | a rising arpeggio in A and a low thump (ST-04) | E4: a Bestiary page complete |
 | `secret` | foil_flash | a music-box phrase in F# minor (ST-05) | E4: a secret revealed |
 | `records_complete` | page_turn, seal_crack, review_stamp | D–E–A, the arpeggio twice | E4: the Complete Records |

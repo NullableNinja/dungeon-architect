@@ -36,6 +36,7 @@ import { attributeCost, gearLevelCost } from './economy';
 import { managerLevelCost, raidPot, upgradeCost } from './data05';
 import { deepestCleared, newMarketLine, partnerRules } from './buyout';
 import { boardScore, REMODEL_CHECK } from './remodel';
+import { autoStaff, relocateSource, relocateTeam } from './staffing';
 import { partnersView } from './partners';
 import { CORES, type CoreId } from './types';
 
@@ -70,7 +71,10 @@ export interface SoftWall {
   moveOn: number | null;
   /** Hours of raid income the next level costs (0 where there is no gold price). */
   hours: number;
-  /** The soft-wall line for the level button: "Each level now takes ~3 h · Dungeon 5 pays ×1,000"; '' unless `moveOn`. */
+  /**
+   * The soft-wall line for the level button, '' when none: past the price wall with the next dungeon open, "Each level
+   * now takes ~1 h · Dungeon 5 pays ×1,000"; or, whenever readyForNext is ready, "Dungeon 5 pays ×1,000 — time to move on".
+   */
   line: string;
 }
 
@@ -81,7 +85,7 @@ export interface ReadyForNext {
   /** The dungeon the prompt points to (null when there is none to point to). */
   next: number | null;
   /**
-   * `locked`: no dungeon cleared yet, or the next one is not open; `building`: the next dungeon's read is under
+   * `locked`: no dungeon cleared yet, the next one is not open, or the player has already raided it (no prompt); `building`: the next dungeon's read is under
    * `readyRead`, keep levelling; `ready`: a full-raid scratch read of the next dungeon wins `readyRead` (60%) or more.
    */
   reason: 'locked' | 'building' | 'ready';
@@ -204,10 +208,22 @@ export function paysLabel(from: number, to: number): string {
   const r = raidPot(to, 1, false) / Math.max(1, raidPot(from, 1, false));
   return r >= 9.5 ? `×${(Math.round(r / 10 ** Math.floor(Math.log10(r))) * 10 ** Math.floor(Math.log10(r))).toLocaleString('en-US')}` : `×${r.toFixed(2)}`;
 }
-const hoursText = (h: number) => (h < 10 ? `~${Math.max(1, Math.round(h))} h` : h < 1000 ? `~${Math.round(h)} h` : 'days');
+const hoursText = (h: number) => (h < 1 ? `~${Math.max(1, Math.round(h * 60))} min` : h < 1000 ? `~${Math.round(h)} h` : 'days');
 
-/** Where `track` item `id` stands against its soft wall (see `SoftWall.wallLevel`). */
+/**
+ * Where `track` item `id` stands against its soft wall (see `SoftWall.wallLevel`). Lead ruling 2026-12-26: the line
+ * also shows on every item while `readyForNext` is ready ("Dungeon 5 pays ×1,000 — time to move on"), so the nudge
+ * appears at the moment the player is ready even below the price wall.
+ */
 export function softWall(state: CompanyState, track: Track, id: string): SoftWall {
+  const w = softWallCore(state, track, id);
+  if (w.state === 'past' && w.line) return w;
+  const r = readyForNext(state);
+  if (!r.ready || r.next === null) return w;
+  return { ...w, moveOn: r.next, line: `Dungeon ${r.next} pays ${paysLabel(r.next - 1, r.next)} — time to move on` };
+}
+/** The price wall alone (no Ready check): readyForNext counts walls with it, so the two never recurse. */
+function softWallCore(state: CompanyState, track: Track, id: string): SoftWall {
   const c = C(), it = item(state, track, id);
   const nextFirst = nextDungeonPrice(state, track, it);
   const hourly = hourlyFor(state, track, it), budget = hourly * c.wallHours;
@@ -243,14 +259,25 @@ function frontierItems(s: CompanyState): [Track, string][] {
 
 /** Full-raid scratch reads, cached per company state (a state is immutable, so a read never goes stale). */
 const readCache = new WeakMap<CompanyState, Map<number, number>>();
-/** Share of `REMODEL_CHECK.raids` scratch raids of dungeon n's next party the company wins now (doc 70 §3.6.6). */
+/**
+ * The company as it would walk into dungeon n (a scratch copy, never saved): a fresh dungeon gets the team "Relocate
+ * team" would move there, then the break room fills its empty desks. Q2 (in play): reading the posting as it stands
+ * gave 0 whenever the roaming player had moved the crew back to farm, and a high read on an easy middle party.
+ */
+function staffedFor(state: CompanyState, n: number): CompanyState {
+  let x = state;
+  try { const from = relocateSource(x, n); if (from !== null) x = relocateTeam(x, from, n, 0); } catch { x = state; }
+  try { x = autoStaff(x, n); } catch { /* keep the posting as it stands */ }
+  return x;
+}
+/** Share of `REMODEL_CHECK.raids` scratch raids of dungeon n's next party the company wins, crewed for n (doc 70 §3.6.6). */
 export function scratchRead(state: CompanyState, n: number): number {
   let m = readCache.get(state);
   if (!m) { m = new Map(); readCache.set(state, m); }
   const hit = m.get(n);
   if (hit !== undefined) return hit;
   let read = 0;
-  try { read = Math.floor(boardScore(state, n) / 1000) / REMODEL_CHECK.raids; } catch { read = 0; }
+  try { read = Math.floor(boardScore(staffedFor(state, n), n) / 1000) / REMODEL_CHECK.raids; } catch { read = 0; }
   m.set(n, read);
   return read;
 }
@@ -264,8 +291,11 @@ const deepestOnTrack = (s: CompanyState) => s.dungeons.reduce((k, d) => (d.clear
 export function readyForNext(state: CompanyState): ReadyForNext {
   const c = C(), deep = deepestOnTrack(state), next = deep + 1;
   const items = frontierItems(state);
-  const atWall = items.filter(([t, id]) => softWall(state, t, id).state === 'past').length, counted = items.length;
-  if (deep < 1 || !dungeonN(state, next) || state.raid) return { ready: false, next: null, reason: 'locked', progress: 0, read: null, atWall, counted, text: '' };
+  const atWall = items.filter(([t, id]) => softWallCore(state, t, id).state === 'past').length, counted = items.length;
+  const nd = dungeonN(state, next);
+  // The prompt invites a move: once the player has raided the next dungeon it is moot (Q2, in play: a read taken
+  // after two D2 wins predicted D2's easy third party, not the dungeon).
+  if (deep < 1 || !nd || nd.raidsWon + nd.raidsLost > 0 || state.raid) return { ready: false, next: null, reason: 'locked', progress: 0, read: null, atWall, counted, text: '' };
   const read = scratchRead(state, next), ready = read >= c.readyRead;
   return {
     ready, next, reason: ready ? 'ready' : 'building', progress: Math.min(1, read / c.readyRead), read, atWall, counted,

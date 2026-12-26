@@ -4,7 +4,7 @@
 //   - the one coach mark due now (a ring on the real control, marked by the room with `introTarget`, and one line);
 //   - the "Tour n of 12 · Skip tour" chip on every screen, and the Skip confirm sheet.
 // It draws nothing for any other company. It never blocks a tap: the coach mark is a ring and a line, not a modal.
-import { useEffect, useId, useLayoutEffect, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import {
@@ -15,6 +15,7 @@ import './raidHooks'; // registers the walkthrough's rule with S2's raid chrome 
 import { useGuideTurn } from '../guide/queue';
 import { DisplayHeading, KitButton, Panel } from '../kit';
 import './intro.css';
+import { cue } from '../music';
 
 type Update = (fn: (c: CompanyState) => CompanyState) => void;
 export interface IntroLayerProps {
@@ -34,6 +35,15 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
   const coach = active && !premise && !story ? dueCoach(company) : null;
   // The walkthrough holds the guidance turn for all of Dungeon 1 (docs/74 §8), so no other tour or memo talks over it.
   const turn = useGuideTurn('spotlight', 'intro', active);
+  // E7 (doc 77 §6): each new beat's payoff gets a soft "noted"; b10 is the soft wall, b11 the Ready card, and the end of
+  // the walkthrough (from b11, not a skip) its own. Music only: the beats keep their own sounds.
+  const beatNow = introBeat(company);
+  const prevBeat = useRef(beatNow);
+  useEffect(() => {
+    const was = prevBeat.current; prevBeat.current = beatNow;
+    if (was === beatNow || (beatNow === 'done' && was !== 'b11')) return;
+    cue(beatNow === 'done' ? 'walkthrough_done' : beatNow === 'b10' ? 'soft_wall' : beatNow === 'b11' ? 'ready' : 'walkthrough_beat', { musicOnly: true });
+  }, [beatNow]);
   if (!active || typeof document === 'undefined') return null;
   const beat = introBeat(company);
   const step = beat === 'done' ? TOUR_STEPS : TOUR_STEP[beat];

@@ -64,7 +64,7 @@ describe('the Events hub', () => {
     const m = mount(fresh, (s, act) => <EventsScreen company={s} act={act} onBack={() => { back += 1; }} />);
     expect(m.host.textContent).toContain('Coming Monday');
     expect(m.host.textContent).toContain('after 10 raids');
-    click([...m.host.querySelectorAll('button')].find(b => b.textContent?.includes('Back')));
+    click(m.host.querySelector('[aria-label^="Back to"]'));
     expect(back).toBe(1);
     m.unmount();
   });
@@ -79,12 +79,37 @@ describe('the Events hub', () => {
     registerGameScreen(null);
     m.unmount();
   });
+  it('Q1-023: the back button names its destination; Red Tape is named, so it never reads as tickets', () => {
+    const m = mount(opened(), (s, act) => <LiveEventsHost company={s} act={act} />);
+    reactAct(() => openEvents('week', 'Raid'));
+    expect(m.host.querySelector('[aria-label="Back to Raid"]')).not.toBeNull();
+    expect(m.host.querySelector('[aria-label="Back to Back"]')).toBeNull();
+    expect(m.host.querySelector('.le-tape')?.textContent).toMatch(/^\d+ Red Tape$/);
+    m.unmount();
+    const p = mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => {} })}</>);
+    expect(p.host.querySelector('[aria-label="Back to Preview"]')).not.toBeNull();
+    p.unmount();
+  });
+  it('Q1-021: while the walkthrough runs, every event surface hides and the tick pauses', () => {
+    LE.registerHiddenCheck(() => true);
+    try {
+      const c = opened();
+      expect(eventRaidOn(c)).toBe(false);
+      expect(LE.eventsSummary(c).open).toBe(false);
+      expect(LE.todaysJobLine(c)).toBeNull();
+      const m = mount(c, (s, act) => <><LiveEventsHost company={s} act={act} launcher /><EventRaidStrip company={s} act={act} /></>);
+      expect(m.host.innerHTML).toBe('');
+      m.unmount();
+      const fresh = { ...newCompany('e3-intro', 0), counters: { ...newCompany('e3-intro', 0).counters, raids: 10 } };
+      expect(LE.liveEventsTick(fresh, fresh, { day, hour: 10 }, 0)).toBe(fresh); // no slice opens mid-walkthrough
+    } finally { LE.resetPlugins(); }
+  });
   it('the preview hub entry opens the Events screen and closes with onClose', () => {
     expect([previewEntry.id, previewEntry.label]).toEqual(['liveEvents', 'Live events']);
     let closed = 0;
     const m = mount(opened(), (s, act) => <>{previewEntry.render({ company: s, act, onClose: () => { closed += 1; } })}</>);
     expect(m.host.textContent).toContain('Shred Week');
-    click([...m.host.querySelectorAll('button')].find(b => b.textContent?.includes('Back')));
+    click(m.host.querySelector('[aria-label^="Back to"]'));
     expect(closed).toBe(1);
     m.unmount();
   });
