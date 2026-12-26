@@ -1,0 +1,277 @@
+[
+ {
+  "name": "new-town",
+  "nodes": 298,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "new-dungeons",
+  "nodes": 505,
+  "lt": 252,
+  "ltn": 6,
+  "ltsum": 724
+ },
+ {
+  "name": "3h-town",
+  "nodes": 174,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "3h-dungeons",
+  "nodes": 174,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "3h-raid-brief",
+  "nodes": 631,
+  "lt": 163,
+  "ltn": 9,
+  "ltsum": 873
+ },
+ {
+  "name": "3h-open-doors-y",
+  "y": 982
+ },
+ {
+  "name": "3h-raid-board",
+  "nodes": 558,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "3h-raid-roll",
+  "nodes": 573,
+  "lt": 80,
+  "ltn": 5,
+  "ltsum": 400
+ },
+ {
+  "name": "20h-town",
+  "nodes": 176,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "20h-dungeons",
+  "nodes": 176,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "20h-raid-brief",
+  "nodes": 747,
+  "lt": 113,
+  "ltn": 12,
+  "ltsum": 1218
+ },
+ {
+  "name": "20h-open-doors-y",
+  "y": null
+ },
+ {
+  "name": "raid-roll",
+  "nodes": 602,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "raid-roll-buttons",
+  "bt": [
+   "Manage Headstone Records, 1 of 1 desks filled, 3 steps away",
+   "Manage Emergency Fire Jet, 4 steps away",
+   "We are scholars. Our funding expires before the next full mo",
+   "Leave",
+   "Roll dice",
+   "Autopilot: Off , speed 4×",
+   "Staff it: Mini-boss",
+   "Staff it: Mid-boss",
+   "Staff it: Final boss",
+   "Open the doors"
+  ]
+ },
+ {
+  "name": "raid-fork",
+  "nodes": 555,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "raid-fork-buttons",
+  "bt": [
+   "Manage Surprise Floor Spikes",
+   "Manage Empty Corridor",
+   "Send them this way: Headstone Records, 1 of 1 desks filled (",
+   "Manage Emergency Fire Jet",
+   "The corridor forks. Which way do you herd them?",
+   "Leave",
+   "Choose a corridor",
+   "Autopilot: Off , speed 4×",
+   "OUTER CORRIDOR The Wakes Office 1 of your crew fight Good fo",
+   "SHORTCUT Emergency Fire Jet −47 HP each, burn Good for you ~"
+  ]
+ },
+ {
+  "name": "raid-battle",
+  "nodes": 545,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "raid-battle-buttons",
+  "bt": [
+   "Manage Networking Trap, 6 steps away",
+   "Manage Urn Registry, 1 of 1 desks filled",
+   "Manage Surprise Floor Spikes",
+   "Manage Empty Corridor",
+   "Manage Headstone Records, 1 of 1 desks filled",
+   "Manage Emergency Fire Jet",
+   "The heroes walk past an unsigned attendance sheet. Minion ro",
+   "Leave",
+   "Roll dice",
+   "Autopilot: Off , speed 4×"
+  ]
+ },
+ {
+  "name": "raid-pick",
+  "nodes": 561,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "raid-pick-buttons",
+  "bt": [
+   "THE OFFICE ARCHAEOLOGISTS Party file › 0 Lap 1 Warden Hana F",
+   "LEGEND",
+   "Whole board",
+   "Training budget approved. The crew gathers round the shrine.",
+   "Leave",
+   "Pick a card",
+   "Autopilot: Off , speed 4×",
+   "COMMON BLOOD DONATION Heal for 5% of damage dealt The benefi",
+   "NEW SKILL FIREBALL A scorching hit with lingering heat. Plea",
+   "NEW SKILL POISON CLOUD Applies poison to all heroes. Air qua"
+  ]
+ },
+ {
+  "name": "raid-build",
+  "nodes": 556,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "raid-build-buttons",
+  "bt": [
+   "LEGEND",
+   "Whole board",
+   "Facilities has set out the parts. Choose what goes in. Build",
+   "Leave",
+   "Sign off the build",
+   "Autopilot: Off , speed 4×",
+   "New trap: Questionable Air Vent Empty corridor, 9 tiles behi",
+   "Expand Headstone Records: Lv 1 → 2 Minion room, 15 tiles ahe",
+   "Upgrade Emergency Fire Jet: Lv 1 → 2 Your trap, 16 tiles ahe",
+   "Sign off on this job"
+  ]
+ },
+ {
+  "name": "raid-memo",
+  "nodes": 594,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "raid-memo-buttons",
+  "bt": [
+   "‹ Dungeons",
+   "A PALADIN, A MAGE AND TWO EAGER ROGUES Party file › 0 Lap 1 ",
+   "LEGEND",
+   "Whole board",
+   "The courier has asked for a decision instead of a signature.",
+   "Leave",
+   "Answer the memo",
+   "Autopilot: Off , speed 4×",
+   "Bank the rebate +54 gold (10% of the 544 gold pot) Good for ",
+   "Hurt the heroes Heroes −141 HP each (never lethal) Good for "
+  ]
+ },
+ {
+  "name": "state-outcome",
+  "nodes": 160,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "state-outcome-buttons",
+  "bt": [
+   "Menu",
+   "Details",
+   "Case files",
+   "Back to the dungeon",
+   "Next raid Raid 3 · long odds",
+   "Town",
+   "Dungeons",
+   "Defend Risky",
+   "Crew",
+   "HQ"
+  ]
+ },
+ {
+  "name": "v022-raid-lord",
+  "nodes": 836,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "v022-raid-lord-buttons",
+  "bt": [
+   "‹ Dungeons",
+   "",
+   "Leave",
+   "Fight on",
+   "Autopilot: Off , speed 4×",
+   "1×",
+   "2×",
+   "4×",
+   "Skip ›"
+  ]
+ },
+ {
+  "name": "v022-raid-lord-outcome",
+  "nodes": 179,
+  "lt": 0,
+  "ltn": 0,
+  "ltsum": 0
+ },
+ {
+  "name": "v022-raid-lord-outcome-buttons",
+  "bt": [
+   "Menu",
+   "Details",
+   "Case files",
+   "Back to the dungeon",
+   "Next raid Raid 7 · likely win",
+   "Town",
+   "Dungeons",
+   "Defend Risky",
+   "Crew",
+   "HQ, something to claim"
+  ]
+ }
+]

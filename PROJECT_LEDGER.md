@@ -5402,3 +5402,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0300-live-001 — v0.30.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-redesign-l1-001 -->
+### 20261226-claude-redesign-l1-001 — Redesign v2 Lane 1 (the core loop): the before audit
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer, Redesign v2). Branch `claude/redesign-v2-lane1`. Docs only; version unchanged; no src/.
+- [Audit](docs/proposals/redesign-v2/lane1/_audit/AUDIT.md) of Town, Dungeons, the raid, the battle and the results statement on v0.30.0 at 390×844: a fresh company's first raid, the 3h/8h/20h golden saves and the raid fixtures. 64 before shots (WebP), tap counts, DOM nodes and longest task at 4× CPU.
+- Top findings: Open the doors below the fold; three clocks on the raid HUD; a lost mid-raid boss fight is never stated; the loss fix and Get stronger disagree; competing primary buttons; the Dungeons board is the heaviest screen (816 nodes, 365 ms longest task at 4×).
+- Next: one prototype per room once the orchestrator's kit lands. [Work log](worklogs/claude/20261226-claude-redesign-l1-001.md).
