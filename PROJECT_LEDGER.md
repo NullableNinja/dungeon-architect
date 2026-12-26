@@ -6611,3 +6611,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - The Lane 4 "Promoted" card shows the lit rank badge, "Promoted · rank N of 12", the title, every changed number from promotionGains, the upgrade-cap LockChip and the next goal. Kit tokens only.
 - Gates: tsc 0; v1-hq-career 5 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-011.md).
+
+<!-- change: 20261226-claude-v1-s5-012 -->
+### 20261226-claude-v1-s5-012 — lead-owned V04App: the promotion Ceremony renders the kit card
+- Date: 2026-12-26 UTC. Actor: Claude (S5), with the lead's leave for a small separate commit to `V04App.tsx`.
+- `Ceremony` renders `<PromotionCard>` in place of the paper letter (2 lines in, 11 out). The takeover, the reward ladder, the cues, the stinger and "Back to work" are kept.
+- Gates: tsc 0; vitest 2,664 passed, 180 skipped and 2 failed (the claude/v1-ui base failures, as in -010); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-012.md).
