@@ -218,6 +218,13 @@ The locked chip shows a locked state but does not mark it `aria-disabled`, so it
 took the entry CSS from 92.6 to 100.8 KB gzip (+8.8%). The CSS budgets are now v0.32.0 plus about 7%. The remaining rooms
 must replace their old rules, not add new ones beside them.
 
+**The lead re-ruled the totals (2026-12-26).**
+- The entry budgets are what matter for first load, and they stay put. `claude/v1-demo` 13a09a68 measures entry JS
+  567,929 against 575,000, and entry CSS 106,385 against 108,000.
+- The all-JS and all-CSS totals count every lazy chunk, and they grow with each feature by design. From v1-demo's
+  879,461 and 141,913, they are now **all JS ≤ 950,000** and **all CSS ≤ 156,000**, about 10% headroom.
+- Entry CSS has only 1.5% headroom left.
+
 The JS budget has about 8% headroom. The render budget is the C10 level plus about 25%; the
 regression it guards against roughly doubles it.
 

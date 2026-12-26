@@ -8567,6 +8567,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-s6-016 -->
 ### 20261226-claude-s6-016 — S6: bossFix reads the row id (DEMO-1's hunk), per the lead's Q1-004 ruling
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). The override stays on top of H1's now card: the dungeon and gate come from the row id, with the free hire as fallback, and the Relocate-once guard is kept. Evidence: help-hub 29 passed, both with this branch's nowSteps and with H1's nowSteps and staffing. [Work log](worklogs/claude/20261226-claude-s6-016.md).
+<!-- change: 20261226-claude-v1-e1-011 -->
+### 20261226-claude-v1-e1-011 — E1b: ECON_V2.enabled reads the switch AND the active save's econ: 2 flag
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-011.md).
 
 
 <!-- change: 20261226-claude-v1-s2-008 -->
@@ -8838,6 +8841,38 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4` (merges claude/v1-k1 dcedbb1 + b8f5d75), to I1.
 - The panel and the item file render `<SoftWallLine line=… />`. The Forge row keeps the k-softwall class on a `<small>` inside its button.
 - Gates: tsc 0; vitest 2,694 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-011.md).
+
+<!-- change: 20261226-claude-v1-q3-001 -->
+### 20261226-claude-v1-q3-001 — Q3: performance and accessibility baseline of v0.31.0, three budget tests, Redesign v2 prototype audit
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3 (doc 78 §1.4). Branch `claude/v1-q3`.
+- **Baseline:** [docs/qa/v1/perf-a11y-baseline.md](docs/qa/v1/perf-a11y-baseline.md), all at 4× CPU and 390×844.
+  - Bundle: entry JS 533 KB gzip (1.65 MB raw); entry CSS 92.6 KB gzip.
+  - Renders: 55 (fresh) and 54 (20 h) components per raid step, which holds C10.
+  - Load: Defend ready at 620 ms (fresh) and 744 ms (20 h).
+  - Raids: no task over 200 ms in any raid step.
+  - Memory: no growth in DOM nodes or listeners over 30 minutes of Auto.
+  - Music: its chunk takes 0.36% of the busy main thread.
+  - Motion, targets and contrast: reduced motion stops every animation sampled; no control under 44 px; two minor contrast
+    misses (S2).
+- **Budgets (fail on regression):**
+  - `tests/perf-budget-bundle.test.ts`: gzip budgets and the modules that must stay lazy;
+  - `tests/perf-budget-renders.test.tsx`: at most 70 components per raid commit;
+  - `tests/e2e/perf-budget.e2e.mjs`: no task over 200 ms in a raid step at 4× CPU.
+  - v0.32.0's v2 CSS (entry 100.8 KB gzip, +8.8%) moved the CSS budgets to 108 and 128 KB, with the reason recorded.
+- **Prototype audit:** [docs/qa/v1/rv2-prototype-audit.md](docs/qa/v1/rv2-prototype-audit.md), 61 pages and 367 states,
+  sent to the orchestrator.
+  - Tap targets and focus rings pass everywhere.
+  - Five kit tokens fail contrast; `--text-3` is 2.16:1.
+  - Label-in-name (WCAG 2.5.3) fails on 29 pages.
+  - Open sheets do not take focus or make the room behind inert (70 states).
+  - Three reduced-motion leaks, and a reduced-motion policy conflict between `kit.css` and `system.css`.
+- **Findings for owners:** P-1, the Defend tap's 286–299 ms task on 20 h (S2 and the lead); P-2, first open of Dungeons and
+  Gear (S2, S4); A-1 and A-2, contrast (S2); T-1, the stale a11y-probe route (Q1).
+- **Gates:**
+  - tsc 0.
+  - Vitest on v0.31.0: 2575 passed, 180 skipped. The new budgets pass on v0.32.0.
+  - e2e perf-budget 2/2 (phone).
+- [Work log](worklogs/claude/20261226-claude-v1-q3-001.md).
 
 <!-- change: 20261226-claude-v1-q3-002 -->
 ### 20261226-claude-v1-q3-002 — Q3: v0.32.0 re-measured against the v0.31.0 baseline
@@ -9519,3 +9554,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ d3ec5787, v1-features, s2, s4, s5, s6, v1-h1 @ d51c5940, v1-ui and k1.
 - whatNext: after a loss the engine's `advice:` odds fix leads, and no second Risky fix stacks on it (the lead's ruling); two help-hub expectations follow. s2-q1-fixes keeps a single prefetch. Skipped: none.
 - Evidence: tsc 0; vitest 3542 passed, 1 failed (allJs 880,628 > 800,000; entryJs fits); preview build OK; smoke clean. The Career attributes picker defaults to an affordable amount on 20h (Max +3 · 553K), and at 25.9K it says when +1 is affordable. [Work log](worklogs/claude/20261226-claude-demo1-017.md).
+<!-- change: 20261226-claude-v1-q3-006 -->
+### 20261226-claude-v1-q3-006 — bundle budget re-ruled by the lead: all JS ≤ 950,000, all CSS ≤ 156,000 gzip; entry unchanged
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. The lead's ruling, as written in `tests/perf-budget-bundle.test.ts`.
+- **claude/v1-demo 13a09a68, gzip bytes:** entry JS 567,929 (budget 575,000); entry CSS 106,385 (108,000); all JS
+  879,461; all CSS 141,913.
+- **Totals:** they count every lazy chunk and grow with each feature by design. Now all JS 950,000 and all CSS 156,000,
+  about 10% headroom.
+- **Entry:** budgets unchanged. Entry CSS has 1.5% headroom left.
+- **Gates:** the bundle test passes on v1-demo and on this branch; tsc 0.
+- [Work log](worklogs/claude/20261226-claude-v1-q3-006.md).
+
+<!-- change: 20261226-claude-v1-q3-007 -->
+### 20261226-claude-v1-q3-007 — ledger repair: merge-conflict markers left in by the -006 commit
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3.
+- e2e0531d pushed the ledger with the conflict markers from its `claude/v1-build` merge. This repair removes them and keeps
+  both sides; no entry text changed. [Work log](worklogs/claude/20261226-claude-v1-q3-007.md).
+
