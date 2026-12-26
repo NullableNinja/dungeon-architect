@@ -6838,3 +6838,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `engine/bestiary/storyMinutes.ts`: one Board minute per second-building floor from its Lord (the Landlord's rent), a full beat again at every later top floor, later buildings tagged so nothing repeats. Draft canon for the narrative owner and Tommy.
 - The next-layer block is the kit's riveted `DetailPanel` with milestone rows and one `KitButton` primary; memo and ceremony primaries are `KitButton`.
 - Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2676 passed, 180 skipped, 2 failed (`art-int-scenes`, `ca1-art-wiring`: fail the same on clean `claude/v1-build` e6eaee6); 390×844 shots. [Work log](worklogs/claude/20261226-claude-v1-e4b-008.md).
+
+<!-- change: 20261226-claude-v1-e4b-009 -->
+### 20261226-claude-v1-e4b-009 — E4b: Bestiary file text meets 4.5:1 (axe serious found by E4's phone e2e)
+- Date: 2026-12-26 UTC. Actor: Claude (E4b).
+- Locked field notes, the layer track, quiet stats, the employee number and greyed grade chips move from ink-3 to ink-2 on the file paper.
+- Evidence: axe (serious/critical) reproduced the finding before and is clean after on every file type at 390×844 (20h save); lint, a11y and Bestiary tests pass. [Work log](worklogs/claude/20261226-claude-v1-e4b-009.md).
