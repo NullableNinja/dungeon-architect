@@ -6160,6 +6160,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
 
+<!-- change: 20261226-claude-lint-dirs-001 -->
+### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
+- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
+
 <!-- change: 20261226-claude-s6-001 -->
 ### 20261226-claude-s6-001 — S6 burst 1: the Menu as a help hub, "What should I do next?", the question-first Handbook, Where did it go?
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6, branch `claude/v1-s6`, to I1).
