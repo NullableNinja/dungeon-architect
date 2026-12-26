@@ -161,3 +161,11 @@
 .le-memo-open:focus-visible { outline: 3px solid var(--le-c14); border-radius: 6px; }
 .le-banner { width: 96px; height: auto; flex: none; border-radius: 8px; }
 .le-bin, .le-memo { background-size: cover; background-position: center; }
+/* The compact strip (2 rows) keeps the board's height (Q1/I2 axe target-size on the preview build) */
+.le-strip { padding: 5px 7px; margin: 4px 8px 3px; }
+.le-strip-head { gap: 6px; }
+.le-strip-name { min-height: 36px; }
+.le-strip-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.le-strip-row .le-faces { flex: 1; margin: 0; gap: 3px; }
+.le-strip .le-mult { min-height: 36px; padding: 0 8px; gap: 4px; }
+.le-strip .le-mult > span { font-size: var(--t-caption); }
