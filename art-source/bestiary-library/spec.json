@@ -1,0 +1,228 @@
+{
+ "schemaVersion": 1,
+ "library": "bestiary-library",
+ "key": "bestiary",
+ "runtime": "src/v04/art/v05/bestiary",
+ "batches": {
+  "B1": [
+   {
+    "id": "frame_common",
+    "w": 240,
+    "h": 260,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
+    },
+    "note": "ART-B2 polaroid frame for the common grade, kraft card; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
+   },
+   {
+    "id": "frame_uncommon",
+    "w": 240,
+    "h": 260,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
+    },
+    "note": "ART-B2 polaroid frame for the uncommon grade, teal washi tape; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
+   },
+   {
+    "id": "frame_rare",
+    "w": 240,
+    "h": 260,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
+    },
+    "note": "ART-B2 polaroid frame for the rare grade, a sky-blue map pin; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
+   },
+   {
+    "id": "frame_epic",
+    "w": 240,
+    "h": 260,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
+    },
+    "note": "ART-B2 polaroid frame for the epic grade, a plum wax seal; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
+   },
+   {
+    "id": "frame_legendary",
+    "w": 240,
+    "h": 260,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
+    },
+    "note": "ART-B2 polaroid frame for the legendary grade, brass corners; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
+   },
+   {
+    "id": "frame_mythic",
+    "w": 240,
+    "h": 260,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
+    },
+    "note": "ART-B2 polaroid frame for the mythic grade, gold foil with an ember seal; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
+   },
+   {
+    "id": "accessory_uncommon",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 lanyard, pinned on the polaroid's top-right corner"
+   },
+   {
+    "id": "accessory_rare",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 enamel pin, pinned on the polaroid's top-right corner"
+   },
+   {
+    "id": "accessory_epic",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 wax seal, pinned on the polaroid's top-right corner"
+   },
+   {
+    "id": "accessory_legendary",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 brass badge, pinned on the polaroid's top-right corner"
+   },
+   {
+    "id": "accessory_mythic",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 ember crown, pinned on the polaroid's top-right corner"
+   },
+   {
+    "id": "wing_crew",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the Crew Files (a manila personnel folder) home card, shown at 64 px"
+   },
+   {
+    "id": "wing_grades",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the Grades (a ledger with grade ribbons) home card, shown at 64 px"
+   },
+   {
+    "id": "wing_visitors",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the Visitors (a wanted poster on a cork board) home card, shown at 64 px"
+   },
+   {
+    "id": "wing_board",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the The Board (a boardroom chair and gavel) home card, shown at 64 px"
+   },
+   {
+    "id": "wing_sites",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the Sites (a rolled blueprint) home card, shown at 64 px"
+   },
+   {
+    "id": "poster_paper",
+    "w": 720,
+    "h": 1040,
+    "alpha": "opaque",
+    "edge": false,
+    "note": "ART-B7 wanted poster paper, drawn as a cover background behind the poster header; no words"
+   },
+   {
+    "id": "folder_classified",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": false,
+    "runtime": [
+     216,
+     216
+    ],
+    "note": "ART-B8 closed folder for a layer 0 entry, shown at 64 and 108 px; CONFIDENTIAL is the one allowed stamp word"
+   },
+   {
+    "id": "bio_frame",
+    "w": 240,
+    "h": 260,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
+    },
+    "note": "ART-B10 gilt oil-portrait frame for a Lord's biography, laid over the portrait in the 120x130 polaroid; the window stays fully transparent"
+   }
+  ]
+ }
+}
