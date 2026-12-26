@@ -10061,3 +10061,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). release.sh 0.33.0 stopped before publishing: `art-source/ui-kit/validate.py` still read `src/v04/content/handbook.json`, which S6 split into `content/help/handbook-text.json` and `handbook-pages.json` (bundle budget). Nothing was published.
 - The validator now merges the two files (together exactly one handbook.json, per content/help/README.md). No content changed.
 - Gate: every `art-source/*/validate.py` passes; ui-kit reports 28 sheets / 72 entries / 27 pages. [Work log](worklogs/claude/20261226-claude-uikit-validate-001.md).
+
+<!-- change: 20261226-claude-demo1-027 -->
+### 20261226-claude-demo1-027 — demo: merge v0.33.0 and the UI-kit validator fix from claude/v1-build
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ 7ddb2114 (v0.33.0) and d1466247 (validate.py) so the build branch fast-forwards to the demo again. Skipped: none.
+- Evidence: tsc 0; vitest 3691 passed, 0 failed (on 4c930a97); preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-027.md).
