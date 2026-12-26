@@ -14,7 +14,7 @@ import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { UiIcon } from './art';
 import type { Act } from './act';
 import { DailyBriefingPanel, objectiveText } from './DailyBriefing';
-import { Drawer, OverlayTurn, Sheet, Stamp, anyDrawerOpenNow } from './paper';
+import { Drawer, OverlayTurn, anyDrawerOpenNow } from './paper';
 import { Preview } from './Unlocks'; // v0.9.2 R-051
 import { buzz, play } from './sound';
 import type { NextStep } from '../engine/nextStep'; // v1.0 W4 R-049
@@ -152,34 +152,35 @@ export function AwaySheet({ company, act, open, onClose, now: fixedNow, onDefend
   const fullW = tray ? Math.min(100, (paid / EMPIRE_RULES.trayHours) * 100) : Math.min(100, (Math.min(away, OFFLINE.fullHours) / s.capHours) * 100);
   const tailW = tray ? 0 : Math.max(0, (Math.max(0, away - OFFLINE.fullHours) / s.capHours) * 100);
   const haul = [`+${abbreviate(s.gold)} gold`, s.souls ? `+${abbreviate(s.souls)} souls` : '', s.gems ? `+${s.gems} gem${s.gems === 1 ? '' : 's'}` : '', s.items ? `+${s.items} gear` : ''].filter(Boolean).join(' · ');
+  // v1.0 S4 (I1, Sheet grammar §4): handle and title, one line of why, the haul as one figure, one deep-red Collect all
+  // and one secondary. The taper or in-tray explainer sits behind a "?" (C7: no explainer over two lines on the face).
+  const h = s.awayHours, awayFor = h < 48 ? hoursText(h) : h < 30 * 24 ? `${Math.floor(h / 24)} days` : '30+ days'; // the taper itself is behind the ?
+  const why = `Away ${awayFor} · ${s.dungeons.length} ${s.dungeons.length === 1 ? 'supervisor' : 'supervisors'} kept working`;
+  const explain = tray
+    ? `${paid >= EMPIRE_RULES.trayHours ? `In-tray: ${Math.round(EMPIRE_RULES.trayHours * 60)} min of takings · full, waiting for you` : `In-tray ${Math.round(fullW)}% full · ${Math.round((EMPIRE_RULES.trayHours - paid) * 60)} min of room left`}. Branches fill it for ${Math.round(EMPIRE_RULES.trayHours * 60)} min after you leave, then wait. Nothing is lost.`
+    : s.awayHours > OFFLINE.fullHours ? `Supervisors earn full pay while you play and for ${Math.round(OFFLINE.fullHours * 60)} min after you leave, then less and less: this stretch paid about ${Math.round(paid * 60)} min. They stop at ${s.capHours} h.` : null;
+  const bar = tray || s.awayHours > OFFLINE.fullHours;
   return <OverlayTurn.Provider value="away"><Drawer open onClose={onClose} title="While you were away" inline className="v8-away em-away">
-        <Sheet kind="statement" title="Supervisor takings"
-          meta={[['Away', awayText(s.awayHours, s.capped, s.capHours)], ['Supervisors', `${s.dungeons.length} ${s.dungeons.length === 1 ? 'dungeon' : 'dungeons'}`]]}
-          stamp={filed ? <span className="v8-stamp-slam" key="filed"><Stamp text="Filed" tone="approved" /></span> : <Stamp text="Pending" tone="pending" />}>
-          {(news.length > 0 || shift) && <section className="v1p-news" aria-labelledby="v1p-news-h">
-            <h3 className="v1p-news-h" id="v1p-news-h">Since you left</h3>
-            <ul>{shift && <li data-headline="last-shift">{shiftLine(shift)}</li>}{news.slice(0, shift ? 2 : 3).map(h => <li key={h.id} data-headline={h.id}>{h.text}</li>)}</ul>
-          </section>}
-          <div ref={tally} className="v8-away-tally">
-            <p className="em-haul"><b><TallyRow to={s.gold} delay={120} /></b><span>gold{s.souls ? <> · <TallyRow to={s.souls} delay={240} /> souls</> : null}{s.gems ? <> · +{s.gems} gem{s.gems === 1 ? '' : 's'}</> : null}{s.items ? <> · +{s.items} gear</> : null}</span></p>
-          </div>
-          {tray && <div className="em-tray" data-tray="in-tray">
-            <div className="em-tray-bar" role="img" aria-label={`In-tray ${Math.round(fullW)}% full`}><i style={{ width: `${fullW}%` }} /></div>
-            <small>{paid >= EMPIRE_RULES.trayHours ? `In-tray: ${Math.round(EMPIRE_RULES.trayHours * 60)} min of takings · full, waiting for you` : `In-tray ${Math.round(fullW)}% full · ${Math.round((EMPIRE_RULES.trayHours - paid) * 60)} min of room left`}. Branches fill it for {Math.round(EMPIRE_RULES.trayHours * 60)} min after you leave, then wait. Nothing is lost.</small>
+        <p className="v1s4-away-why" data-away-why>{why}</p>
+        {(news.length > 0 || shift) && <section className="v1p-news" aria-labelledby="v1p-news-h">
+          <h3 className="v1p-news-h" id="v1p-news-h">Since you left</h3>
+          <ul>{shift && <li data-headline="last-shift">{shiftLine(shift)}</li>}{news.slice(0, shift ? 1 : 2).map(h => <li key={h.id} data-headline={h.id}>{h.text}</li>)}</ul>
+        </section>}
+        <div ref={tally} className="v8-away-tally">
+          <p className="em-haul"><b><TallyRow to={s.gold} delay={120} /></b><span>gold{s.souls ? <> · <TallyRow to={s.souls} delay={240} /> souls</> : null}{s.gems ? <> · +{s.gems} gem{s.gems === 1 ? '' : 's'}</> : null}{s.items ? <> · +{s.items} gear</> : null}</span></p>
+          {bar && <div className="em-tray" data-tray={tray ? 'in-tray' : ''}>
+            <div className="em-tray-bar" role="img" aria-label={tray ? `In-tray ${Math.round(fullW)}% full` : `Paid about ${Math.round(paid * 60)} minutes of takings for ${hoursText(away)} away`}>
+              <i style={{ width: `${fullW}%` }} />{!tray && <i style={{ left: `${fullW}%`, width: `${tailW}%` }} />}</div>
           </div>}
-          {!tray && s.awayHours > OFFLINE.fullHours && <div className="em-tray" data-tray>
-            <div className="em-tray-bar" role="img" aria-label={`Paid about ${Math.round(paid * 60)} minutes of takings for ${hoursText(away)} away`}><i style={{ width: `${fullW}%` }} /><i style={{ left: `${fullW}%`, width: `${tailW}%` }} /></div>
-            {/* v1.0 readiness #1: the taper and the cap, as one line (was a four-line paragraph, C-19) */}
-            <small>Supervisors earn full pay while you play and for {Math.round(OFFLINE.fullHours * 60)} min after you leave, then less and less: this stretch paid about {Math.round(paid * 60)} min. They stop at {s.capHours} h.</small>
-          </div>}
-          {/* Package C: the by-dungeon list moved to Branch Offices; the headlines name the best haul. */}
-          {/* Reserved for a future "×2 haul" (ads/pass, v0.9): hidden, keeps its place in the layout contract. */}
-          <div className="v8-away-slot" data-slot="double-haul" hidden aria-hidden="true" />
-          <button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press v8-away-collect" disabled={filed} aria-describedby="em-away-haul" onClick={collectNow}>{filed ? 'Collected' : 'Collect all'}</button>
-          {!filed && <small id="em-away-haul" className="em-note" style={{ display: 'block', textAlign: 'center' }}>{haul}</small>}
-          {onDefend && !filed && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press v10-away-defend" onClick={() => { if (filed) return; setFiled(true); onDefend(); }}>Collect &amp; defend</button>}
-          {!filed && s.dungeons.length > 0 && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-open-branches onClick={() => { act(c => collectAll(c, Date.now()), 'coin'); setFiled(true); onClose(); requestTab('company'); requestBranchOffices(); }}>Collect &amp; open Branch Offices</button>}
-        </Sheet>
+          {explain && <details className="v1s4-away-help"><summary aria-label="How away pay works">?</summary><small>{explain}</small></details>}
+        </div>
+        {/* Reserved for a future "×2 haul" (ads/pass, v0.9): hidden, keeps its place in the layout contract. */}
+        <div className="v8-away-slot" data-slot="double-haul" hidden aria-hidden="true" />
+        <button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press v8-away-collect" disabled={filed} aria-describedby="em-away-haul" onClick={collectNow}>{filed ? 'Collected' : 'Collect all'}</button>
+        <small id="em-away-haul" className="a11y-sr">{haul}</small>
+        {!filed && (onDefend
+          ? <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press v10-away-defend" onClick={() => { if (filed) return; setFiled(true); onDefend(); }}>Collect &amp; defend</button>
+          : s.dungeons.length > 0 && <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-open-branches onClick={() => { act(c => collectAll(c, Date.now()), 'coin'); setFiled(true); onClose(); requestTab('company'); requestBranchOffices(); }}>Collect &amp; open Branch Offices</button>)}
   </Drawer></OverlayTurn.Provider>;
 }
 

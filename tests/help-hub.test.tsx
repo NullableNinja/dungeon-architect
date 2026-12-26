@@ -22,6 +22,11 @@ import { whatNext } from '../src/v04/ui/help/whatNext';
 import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
 import { HelpHub, NextCard, SearchResults } from '../src/v04/ui/help/HelpMenu';
 import { MovedList } from '../src/v04/ui/help/Moved';
+import { LockedChip } from '../src/v04/ui/Unlocks';
+import { pageOfFeature } from '../src/v04/ui/help/seen';
+import { currentWords } from '../src/v04/ui/help/copyRules';
+import { HANDBOOK, SALE_ADVICE, withSaleAdvice } from '../src/v04/ui/help/handbook';
+import { pageParts } from '../src/v04/ui/help/questions';
 import { ROOMS } from '../src/v04/ui/rooms';
 import type { NextStep } from '../src/v04/engine/nextStep';
 
@@ -73,7 +78,7 @@ describe('What should I do next?', () => {
     const a = whatNext(c, NOW, TODAY);
     expect(a.step!.id).toBe('boss-move:1:mini');
     expect(a.step!.text).toBe('Staff the Mini-boss room');
-    expect(a.step!.why).toMatch(/^Move .+ from the Dungeon Heart\. It keeps 2 guards, so nothing is left empty\.$/);
+    expect(a.step!.why).toMatch(/^Move .+ from the Dungeon Heart\. It keeps 2 guards\.$/);
     expect(a.more.some(m => m.id.startsWith('boss-desk:') || m.id.startsWith('boss-move:'))).toBe(false);
     const after = a.step!.apply!(c);
     const d = after.dungeons[0]!;
@@ -88,7 +93,7 @@ describe('What should I do next?', () => {
     c = station(station(station(c, 1, { kind: 'boss', gate: 'final' }, [m1!]), 1, { kind: 'boss', gate: 'mid' }, [m2!]), 1, { kind: 'room', tile: room }, [m3!]);
     const a = whatNext(c, NOW, TODAY);
     expect(a.step!.id).toBe('free-hire');
-    expect(a.step!.why).toMatch(/then move one into the Mini-boss room\.$/);
+    expect(a.step!.why).toMatch(/^Hire first \(\d free\), then move one into the Mini-boss room\.$/);
     expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
     const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
     const after = hire(c, free);
@@ -100,7 +105,7 @@ describe('What should I do next?', () => {
     expect(defendState(c).mode).toBe('blocked');
     const a = whatNext(c, NOW, TODAY);
     expect(a.step!.id).toMatch(/^defend-/);
-    expect(a.step!.why).toMatch(/^Defend is greyed out until /);
+    expect(a.step!.why).toMatch(/^Defend waits until /);
     expect(a.more.some(m => m.id.startsWith('boss-'))).toBe(false);
     expect(defendState(a.step!.apply!(c)).mode).not.toBe('blocked');
   });
@@ -134,9 +139,20 @@ describe('What should I do next?', () => {
     expect(html).toContain('Find a room or a rule');
     expect(html).toContain('data-menu="settings"');
   });
+  it('the rows this module writes fit two lines (I1, C7: at most ~90 characters at 390 px; the card clamps the rest)', () => {
+    const own = /^(boss-move|free-hire|defend-|resume-raid|read-report|ready:)/;
+    let blocked = newCompany('s6-why', 0); for (const m of blocked.monsters) blocked = unstation(blocked, m.uid);
+    const cases = [...SAVES.map(fixture), fixture('raid-fork'), fixture('state-outcome'), newCompany('s6-why2', 0), blocked];
+    let seen = 0;
+    for (const c of cases) for (const s of [whatNext(c, NOW, TODAY).step, ...whatNext(c, NOW, TODAY).more]) {
+      if (s && own.test(s.id)) { seen++; expect(s.why.length, `${s.id}: ${s.why}`).toBeLessThanOrEqual(90); }
+    }
+    expect(seen).toBeGreaterThan(3);
+  });
   it('says why promotion is not ready yet, when it is not', () => {
     const a = whatNext(newCompany('s6-promo', 0), NOW, TODAY);
-    expect(a.waiting).toMatch(/^Promotion: train every attribute to 10/);
+    expect(a.waiting!.text).toMatch(/^Promotion · \S+ 0 of 10$/);
+    expect(a.waiting!.progress).toBe(0);
   });
   it('the card renders the answer, its cost and one button; nothing to do reads "All caught up"', () => {
     const a = whatNext(fixture('3h'), NOW, TODAY);
@@ -226,5 +242,45 @@ describe('Where did it go?', () => {
       for (const id of ['overtime', 'hostile-takeover', 'nemesis', 'competitor-analysis', 'bones']) expect(ids, id).toContain(id);
       expect(ids).not.toContain('daily-briefing'); // waits for the Memo from the Board
     } finally { setFeature('endless', null); setFeature('currencyMerge', null); }
+  });
+});
+
+describe('today\'s words in the Handbook (partners; gold once the currency merge is on)', () => {
+  it('shares are partners always; bones turn to gold only with the switch', () => {
+    expect(currentWords('Each share adds +2% gold, XP, bones and monster stats.', false)).toBe('Each partner adds +2% gold, XP, bones and monster stats.');
+    expect(currentWords('Each share adds +2% gold, XP, bones and monster stats.', true)).toBe('Each partner adds +2% gold, XP and monster stats.');
+    expect(currentWords('Spend bones and gold to reach level 100.', true)).toBe('Spend gold to reach level 100.');
+    expect(currentWords('Spend bones at the Forge', true)).toBe('Spend gold at the Forge');
+    expect(currentWords('Spend bones at the Forge', false)).toBe('Spend bones at the Forge');
+    expect(currentWords('A trap hits for a share of their max HP.', true)).toBe('A trap hits for a share of their max HP.'); // not a partner
+  });
+  it('no Handbook page says shares', () => {
+    for (const p of HANDBOOK) expect(`${p.title} ${p.body} ${p.example}`, p.id).not.toMatch(/\bshares\b/i);
+  });
+  it('a page splits into the answer, two short lines and the rest', () => {
+    expect(pageParts('One. Two. Three. Four.')).toEqual({ lead: 'One.', short: 'Two. Three.', rest: 'Four.' });
+    expect(pageParts('Only one.')).toEqual({ lead: 'Only one.', short: '', rest: '' });
+  });
+});
+
+describe('Q1-012: a lock chip says why', () => {
+  it('"Opens after…" carries a "?" to the department\'s Handbook page', () => {
+    const c = newCompany('s6-lock', 0);
+    const html = renderToStaticMarkup(<LockedChip company={c} ids={['traps']} />);
+    expect(html).toContain('data-locked="traps"');
+    expect(html).toContain('aria-label="What is this department?"'); // its own name: "Help: Traps" would shadow the real button's
+    expect(html).toContain('aria-describedby="v8u-chip-traps"');
+    expect(pageOfFeature('traps')).toBe('traps');
+    expect(pageOfFeature('merging')).toBe('ranked_monsters');
+    expect(pageOfFeature('buyout')).toBe('buyout');
+  });
+});
+
+describe('the sale advice (doc 70 §3.4)', () => {
+  it('is added to the buyout pages only under economy v2', () => {
+    expect(withSaleAdvice('buyout', 'Sell.', true)).toBe(`Sell. ${SALE_ADVICE}`);
+    expect(withSaleAdvice('silent_partners', 'Sell.', true)).toContain('doubles your partners’ bonus');
+    expect(withSaleAdvice('buyout', 'Sell.', false)).toBe('Sell.');
+    expect(withSaleAdvice('forge', 'Forge.', true)).toBe('Forge.');
   });
 });

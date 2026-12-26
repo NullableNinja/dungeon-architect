@@ -212,6 +212,11 @@ export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
   // v1.0 B7 (docs/43 C6): Silent Partners with the buyout; the Competitor Analysis meta with its department.
   silent_partners: 'buyout', intel_division: 'site_visits', market_research: 'site_visits', contract_terms: 'site_visits', hall_of_records: 'site_visits',
 };
+/** v1.0 S6 (Q1-012): the Handbook page that explains a department (its own id first), so a lock chip can open it. */
+export function pageOfFeature(f: FeatureId): PageId | null {
+  const pages = (Object.keys(PAGE_FEATURE) as PageId[]).filter(id => PAGE_FEATURE[id] === f);
+  return pages.find(id => id === (f as string)) ?? pages[0] ?? null;
+}
 /**
  * FQ-01 (docs/audits/2026-12-26-v029-final-qa.md): Package A shipped without FeatureIds, so its split pages (stars,
  * hostile_takeover, overtime_shifts) follow its own gates: Stars count from the first raid; Special Projects open at the

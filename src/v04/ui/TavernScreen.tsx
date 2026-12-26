@@ -12,6 +12,7 @@ import { Takeover } from './shell/Popup'; // Package D prototype 07: the pop-up 
 import type { MonsterInstance } from '../engine/types';
 import { monsterRarity } from '../engine/recruit';
 import { TUNING } from '../engine/data'; // v0.9.2 R-012
+import { whyCapped } from './crew/caps'; // E8's names (stubs until engine/caps.ts lands)
 import { HiringContractCard, RarityBadge, rarityFrameClass } from './RosterUi';
 import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
 import { LockedChip, Preview } from './Unlocks';
@@ -39,11 +40,13 @@ export function RateCard({ company }: { company: CompanyState }) {
   const price = hireCostFor(company, 'goblin_grunt', 'common'); // what a common costs right now (the engine's own price)
   const flat = hireCostFor(company, 'goblin_grunt', 'common', Math.max(owned, fd) + 1); // the back-office price, once past the frontier
   const back = owned >= fd;
+  const tier = whyCapped(company, 'tavernTier');
   return <section className="bk-rate" data-rate-card>
     <p className="bk-rate-head"><b><UiIcon name="gold" />{abbreviate(price)}</b> <span>{back ? 'a hire, flat: the back-office rate' : 'the next frontier hire'}</span></p>
     <p className="bk-note" data-rate-line>{back
       ? `You have ${owned} monsters and Dungeon ${n}, your frontier, has ${fd} desks, so every hire past them is back-office: the price stops climbing with head count (rarer recruits cost ×2, ×4 and up).`
       : `Your first ${fd} monsters crew the frontier (Dungeon ${n}): each of those hires costs 7% more than the last. Past ${fd}, every hire is back-office at a flat ${abbreviate(flat)} gold.`}</p>
+    {tier && <p className="bk-note" data-cap-line>{tier}</p>}{/* E8: "Rare hires join the Tavern at Dungeon 5" */}
   </section>;
 }
 /** Package B: one reveal for a ×N hire, every new face at once. */

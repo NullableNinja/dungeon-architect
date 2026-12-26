@@ -28,10 +28,11 @@ export function HandbookDrawer(props: HandbookDrawerProps) {
 }
 
 /** The "?" on a screen header: opens that screen's Handbook page, with a way into the full Handbook. */
-export function HelpButton({ topic, className = '', company }: { topic: PageId; className?: string; company?: CompanyState }) {
+export function HelpButton({ topic, className = '', company, label, describedBy }: { topic: PageId; className?: string; company?: CompanyState;
+  /** v1.0 S6: the button's name when "Help: <page title>" would repeat a nearby control's name (a lock chip). */ label?: string; describedBy?: string }) {
   const [open, setOpen] = useState<'page' | 'book' | null>(null);
   return <>
-    <button type="button" className={`v6h-help ${className}`} aria-label={`Help: ${pageTitle(topic)}`} aria-haspopup="dialog" onClick={() => setOpen('page')}>?</button>
+    <button type="button" className={`v6h-help ${className}`} aria-label={label ?? `Help: ${pageTitle(topic)}`} aria-describedby={describedBy} aria-haspopup="dialog" onClick={() => setOpen('page')}>?</button>
     {(open === 'page' || handbookLoaded()) && <Suspense fallback={null}>
       <HandbookPageDrawerScreen open={open === 'page'} topic={topic} onClose={() => setOpen(null)} onBook={() => setOpen('book')} />
     </Suspense>}
