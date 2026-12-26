@@ -9640,3 +9640,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Held back: v1-q2 @ dfc79ad5.** On the merged tree, v08-board-bites "rewards smart forks" reads +2.78 against the ≥ 4.5 floor; it passes on Q2's branch. The lead and Q2 decide.
 - claude/v1-build was not fast-forwarded: outside this session's push scope; the lead was asked to do it.
 - Evidence: tsc 0; vitest 3551 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-020.md).
+
+<!-- change: 20261226-claude-v1-town-028 -->
+### 20261226-claude-v1-town-028 — Town: a place that opens with something free takes the street to it (E6's b4 Tavern)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), at E6's request. Gates: tsc 0; vitest 3,544 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-028.md).
