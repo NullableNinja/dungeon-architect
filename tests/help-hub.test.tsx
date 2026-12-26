@@ -14,6 +14,7 @@ import { hireCostFor } from '../src/v04/engine/roster';
 import { postOf, station, unstation } from '../src/v04/engine/dungeon';
 import { defendState, frontierOf, previewRaid } from '../src/v04/ui/defend';
 import { crewPower, getStronger } from '../src/v04/engine/advice';
+import { bestFix } from '../src/v04/ui/raid/BestFix';
 import { levelAllPlan } from '../src/v04/engine/branches';
 import { decodeSave } from '../src/v04/engine/save';
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
@@ -335,10 +336,10 @@ describe("Tommy's playtest: Risky leads with the best fix; a branch that pays ba
     const base = { ...c, lastOutcome: null };
     expect(previewRaid(base, frontierOf(base).n)?.threat).toBe('risky');
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toMatch(/^risky:/);
+    expect(a.step!.id).toBe('risky:best-fix');
     expect(a.step!.why).toMatch(/^The next raid reads Risky\./);
-    const pick = getStronger(base, frontierOf(base).n, 3).find(x => x.kind !== 'replay')!;
-    expect(a.step!.text).toBe(pick.title); // the same fix the loss screen offers
+    expect(a.step!.text).toBe(bestFix(c, frontierOf(base).n)!.title); // S2's one source: the raid card, Defend and Dungeons say the same
+    expect(a.step!.text).toBe(getStronger(base, frontierOf(base).n).find(x => x.kind !== 'replay')!.title);
     expect(crewPower(a.step!.apply!(c), frontierOf(base).n)).toBeGreaterThan(crewPower(c, frontierOf(base).n));
   });
   it('a free fix (idle monsters, the Chair…) still leads a Risky dungeon', () => {

@@ -9368,6 +9368,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-036 — I2 wiring: merge E1b, E2, E2b, E3, E6, E8, E9
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E1b `4760fd2` (late hero step ×1.56, retrimmed for E8's away floor; roaming 8–12 h smoke 86.1%), E6 `b071c94` (quietVeterans; wired in i2-035), E8 `516a7d9` (`promotionEta` / `rankGoalLine`), E2 `af9a38a` with E2b `c498816` (DEMO-2: floor 1 capped by the run crew's level; a run that holds nothing banks a consolation), E3 `88c6253` (launcher pill hides when S7's Events place exists), E9 `c9524d7` (bones-era tests run with currencyMerge off; guard added to board-shape-review in i2-034). No conflicts beyond the ledger. Gates: tsc 0; vitest 246 files / 3367 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at 4f54d34: 80/80 normal, 78 + 1 skipped + 1 failed (.pv-fab target size) with every switch on. [Work log](worklogs/claude/20261226-claude-v1-i2-036.md).
+<!-- change: 20261226-claude-s6-018 -->
+### 20261226-claude-s6-018 — S6 (Tommy's playtest): Risky leads with the best fix; a branch that pays back within the hour ranks; E3's event row
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What should I do next?" leads with Get Stronger's pick when the next raid reads Risky (free fixes still first). It shows the Branch Office buy that pays back soonest within an hour as the first extra row, and E3's event job or claim as the third. Evidence: help-hub 34 passed; vitest 3378 passed, 0 failed; phone e2e 80 passed. [Work log](worklogs/claude/20261226-claude-s6-018.md).
 
 <!-- change: 20261226-claude-v1-s5-022 -->
 ### 20261226-claude-v1-s5-022 — S5 for R5: the Remodel editor's dead end fixed, changes listed in Review, one instruction line (Q1)
@@ -9520,3 +9523,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4, R4's AwayGoals). Branch `claude/v1-s4`, to I1.
 - GoalsStrip renders nothing while introAllows(company, 'goals_strip') is false; other companies are unchanged.
 - Gates: tsc 0; vitest 3,411 passed, 0 failed; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-013.md).
+<!-- change: 20261226-claude-s6-022 -->
+### 20261226-claude-s6-022 — S6: the Risky answer uses S2's bestFix; Q2's v2 test condition; preview Settings a11y fixed
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What should I do next?" takes its Risky fix from S2's `bestFix`. v1-explain checks v2's partner percentage on the two partner pages under economy v2. The two Settings a11y tests seed a save past the walkthrough, which covered them in the preview build. The other preview a11y failures belong to E3 and S2 and were reported. Evidence: vitest 3405 passed, 0 failed; phone e2e 81 passed; preview small Settings 2 passed. [Work log](worklogs/claude/20261226-claude-s6-022.md).
+

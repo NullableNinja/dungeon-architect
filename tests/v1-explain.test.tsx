@@ -18,7 +18,9 @@ import {
 import { HANDBOOK, LIMITS, PACKAGE_A_PAGE_IDS, PAGE_IDS, PLACEHOLDER, V1_EXPLAIN_PAGE_IDS, HANDBOOK_SOURCE, type PageId } from '../src/v04/ui/help/handbook';
 import { Explainer, setExplainerVisit } from '../src/v04/ui/help/Help';
 import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer';
-import { currentWords } from '../src/v04/ui/help/copyRules'; // v1.0 S6 // v1.0 W8 C10: the drawer is its own chunk
+import { currentWords } from '../src/v04/ui/help/copyRules'; // v1.0 S6
+import { ECON_V2 } from '../src/v04/engine/econV2';
+import { partnerRules } from '../src/v04/engine/buyout'; // v1.0 W8 C10: the drawer is its own chunk
 import { prefetchScreens } from '../src/v04/ui/lazyScreens';
 import { PAGE_FEATURE, pageHidden, pageLock } from '../src/v04/ui/help/seen';
 import { STARS } from '../src/v04/engine/stars';
@@ -76,6 +78,11 @@ describe('B7 Handbook pages', () => {
         expect(page.body.length, id).toBeLessThanOrEqual(LIMITS.pageBody);
         expect(page.example.length, id).toBeLessThanOrEqual(LIMITS.pageExample);
         expect(emoji.test(`${page.title} ${page.body} ${page.example}`), id).toBe(false);
+      }
+      // v1.0 S6 (Q2): under economy v2 the partner pages are the engine-read draft (v2's numbers), not the delivered copy.
+      if (ECON_V2.enabled && (id === 'buyout' || id === 'silent_partners')) {
+        expect(HANDBOOK.find(x => x.id === id)!.body, id).toContain(`+${partnerRules().sharePct}%`);
+        continue;
       }
       expect(HANDBOOK.find(x => x.id === id)).toMatchObject({ title: currentWords(j.title), body: currentWords(j.body) }); // v1.0 S6: in today's words (partners)
       // The delivered copy may be rewritten, but every number in it must be one the engine-read draft states.
