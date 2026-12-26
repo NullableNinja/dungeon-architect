@@ -9,20 +9,22 @@ const fs = require('fs');
 const path = require('path');
 const BASE = path.resolve(__dirname, '../..');
 const all = JSON.parse(fs.readFileSync(path.join(BASE, 'review.json'), 'utf8'));
-const rooms = all.filter((r) => !r.superseded);
+const hasTowns = all.some((r) => r.lane === 'lane1' && /^town-/.test(r.room));
+const rooms = all.filter((r) => !r.superseded && !(hasTowns && r.lane === 'lane1' && r.room === 'town'));
 const superseded = all.filter((r) => r.superseded);
 const LANE = { lane1: 'Core loop', lane2: 'Crew', lane3: 'Gear and money', lane4: 'The company', lane5: 'Side games and help', endless: 'Endless dungeon and PvP', events: 'Live events', shop: 'Gem shop and ads', intro: 'Dungeon 1 intro', bestiary: 'Bestiary and story' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const beforeSrc = (r, s) => { const b = (r.before || {})[s]; if (!b) return ''; return b.includes('/') ? path.posix.normalize(`${r.lane}/${r.room}/${b}`) : `kit/before/${b}`; };
+const beforeSrc = (r, s) => { const b = (r.before || {})[s]; if (!b) return ''; return b.includes('/') ? path.posix.normalize(r.room === 'index' ? `${r.lane}/${b}` : `${r.lane}/${r.room}/${b}`) : `kit/before/${b}`; };
 
 let cards = '';
 const towns = rooms.filter((r) => r.lane === 'lane1' && /^town-/.test(r.room));
+const inLanes = (r) => !(r.lane === 'lane1' && /^town-/.test(r.room));
 if (towns.length) {
   cards += `<section class="g-lane"><h2>Pick a home · ${towns.length} directions <small>Tommy: the current Town "looks tacky". Same rules, three moods.</small></h2><div class="g-dirs">` +
     towns.map((r) => `<a class="g-dir" href="${esc(r.path)}#20h"><img src="shots/${r.lane}-${r.room}-${((r.states || []).find((s) => s.state === '20h') || (r.states || [])[0] || {}).state}.webp" alt="" loading="lazy"><h3>${esc(r.title || r.room)}</h3><p class="g-meta">${esc((r.summary || '').replace(/<[^>]+>/g, '').slice(0, 220))}</p></a>`).join('') + '</div></section>';
 }
 for (const lane of Object.keys(LANE)) {
-  const list = rooms.filter((r) => r.lane === lane);
+  const list = rooms.filter((r) => r.lane === lane && inLanes(r));
   if (!list.length) continue;
   cards += `<section class="g-lane"><h2>${/^lane/.test(lane) ? esc(lane.replace('lane', 'Lane ')) + ' · ' : ''}${esc(LANE[lane])} <small>${list.length} room${list.length > 1 ? 's' : ''}</small></h2><div class="g-grid">`;
   for (const r of list) {

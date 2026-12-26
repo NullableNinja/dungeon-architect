@@ -318,6 +318,14 @@ states:
 
 `story-beat/index.html` shows the memo sheet for Dungeons 1, 7 and 13.
 
+**The v2 look.** Both rooms are re-skinned to Tommy's mock-ups (LANGUAGE §6b, kit at 2d79bd7):
+- the home and the page grid use portrait cards, 3 across, with a footer holding the count and one deep-red primary (Claim all, Hire);
+- the page grid has paper tabs for the wing's five pages;
+- the dossier keeps its stats in the riveted detail panel (now, then the next milestone, with the next layer and one primary), and its prose in sheets;
+- the ceremony has one deep-red Claim.
+
+`kit/tools/review.cjs` reports 0 fails, 0 banned words and 0 errors on both rooms.
+
 The numbers come from `tests/fixtures/saves` through the extractor. To rebuild, run `python3 docs/proposals/bestiary/tools/build_prototype.py .`; to check the content against the game, run `python3 -I docs/proposals/bestiary/tools/validate.py .`. `bestiary.json` is the source of truth. Values marked **†** are new counters (§4),
 estimated from the save's company totals until they exist.
 

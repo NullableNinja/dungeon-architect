@@ -5518,3 +5518,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-bestiary-004 -->
 ### 20261226-claude-bestiary-004 — Bestiary prototype: banned word "staff" removed from on-screen copy
 - Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer). From the orchestrator's review of b314fa3. `validate.py` PASS. [Work log](worklogs/claude/20261226-claude-bestiary-004.md).
+
+<!-- change: 20261226-claude-bestiary-005 -->
+### 20261226-claude-bestiary-005 — Bestiary and story-beat prototypes re-skinned to Tommy's mock-ups (v2 kit)
+- Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer).
+- The v2 kit at 2d79bd7 is re-taken; the screens use portrait cards, paper tabs, the riveted detail panel, footers and a deep-red Claim.
+- review.cjs: 0 fails, 0 banned words, 0 errors on both rooms. `validate.py` PASS. [Work log](worklogs/claude/20261226-claude-bestiary-005.md).

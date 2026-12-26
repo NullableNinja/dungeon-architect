@@ -1272,8 +1272,8 @@
    "tier": "uncommon",
    "page": "crew-mezzanine",
    "jobTitle": "Shop Steward, Local 666",
-   "department": "Employee Relations",
-   "employeeNo": "ER-0112",
+   "department": "Labour Relations",
+   "employeeNo": "LR-0112",
    "portrait": "v05/monsters/orc_union_rep_01.webp",
    "silhouetteHint": "Big shoulders, a folding sign.",
    "basics": "Rallies the crew to hit 20% harder, in solidarity.",
@@ -3101,7 +3101,7 @@
    "boardBio": "Grundel kept the Basement boiler running through three evacuations and a flood he still refers to as 'the Damp'. He represents the goblins on the Board, mostly by shouting through a megaphone he expensed. He is the only Director who knows where the stopcock is, and he will not tell anyone.",
    "careerHistory": [
     "Boiler Apprentice, Basement (age six)",
-    "Shift Foreman, Basement (the long shift)",
+    "Night Foreman, Basement (the long night)",
     "Director of Boiler Operations (current)"
    ],
    "committees": [
@@ -4038,7 +4038,7 @@
     "memo": [
      {
       "speaker": "Office of the Chairman",
-      "line": "Staff parking is available on Level B13. Please leave Bay 13B free for the Chairman."
+      "line": "Parking for all monsters is available on Level B13. Please leave Bay 13B free for the Chairman."
      },
      {
       "speaker": "Warden Clampjaw",
