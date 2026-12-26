@@ -5402,3 +5402,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0300-live-001 — v0.30.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-redesign-l4-001 -->
+### 20261226-claude-redesign-l4-001 — Redesign v2 Lane 4: audit of the company rooms on v0.30.0
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase only; no src/ change; version unchanged.
+- [Audit](docs/proposals/redesign-v2/lane4/AUDIT.md): HQ and Career, the Boardroom (Directors and 13 Lords), Branch Offices and Silent Partners, Strategy Board / Case Files / Daily Briefing, Remodel. Before shots in `docs/proposals/redesign-v2/lane4/shots/before/`.
+- Findings: taps are already low (3/3/3/2/6 for seat, level all, sell, briefing, place a trap); the cost is reading (unlabelled counters, hidden reasons, 2–4 screens). Remodel is the heaviest room: 1,440 DOM nodes and a 490 ms long task at 4× CPU.
+- Next: prototypes from the orchestrator's kit. [Work log](worklogs/claude/20261226-claude-redesign-l4-001.md).
