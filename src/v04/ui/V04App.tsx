@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { newCompany, type CompanyState } from '../engine/company';
 import { newPlayerCompany } from '../engine/newPlayer'; // v0.8 WP-03
-import { stampInterim } from '../engine/firstSession'; // v0.8 WP-03
+import { clockInOnOpen, stampInterim } from '../engine/firstSession'; // v0.8 WP-03; v0.31 hotfix 006: clock in on open
 import { withStaffBanking } from '../engine/staffing'; // v0.8 X-04
 import { streakPresence } from '../engine/activeStreak'; // v1.0 W2 R-074: a streak left alone 30 min cools off
 import { CONTENT, rankTitle } from '../engine/content';
@@ -41,7 +41,7 @@ import { useCues } from './juice/sfx'; // v1.0 B8: the ceremony's own cues
 import { DailyBriefingPanel } from './DailyBriefing';
 import { requestOrientation } from './help/seen';
 import { awaySummary, collectAll, markPresent } from '../engine/away';
-import { boardTick, envelopesHeld } from '../engine/boardMeeting'; // v1.0 R-061
+import { boardTick, envelopesPending } from '../engine/boardMeeting'; // v1.0 R-061
 import { autoStaff } from '../engine/staffing';
 import { dismissOutcome } from '../engine/raid';
 // v0.8 WP-05 / WP-11
@@ -72,7 +72,7 @@ import type { Act } from './act';
 import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
-import { buildLabel } from './buildInfo';
+import { BUILD, buildLabel } from './buildInfo';
 import { YourStats } from './juice/YourStats'; // v1 juice R-067
 import { DeviceStatus, SaveCode, UpdateToast } from './platform/Platform'; // v1.0 W8 (docs/46_PLATFORM.md)
 import { cleanFont, cleanSize, TextSettings, useTextPrefs, type FontChoice, type TextSize } from './a11y/textPrefs'; // v1.0 W5 R-042
@@ -102,7 +102,7 @@ const DEFER_FIRST_READ = typeof ResizeObserver === 'function' && typeof requestA
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
   // v0.8 rollout: no dot for a department the player cannot see yet (the Briefing, Case Files).
   const b = freeClaims(isUnlocked(c, 'daily_briefing') ? c : { ...c, daily: null }, now, localDateKey(new Date(now)));
-  return { ...b, company: (b.company && isUnlocked(c, 'case_files')) || companyBadge(c) || (isUnlocked(c, 'board_meetings') && envelopesHeld(c, now) > 0) }; // v1.0 R-061: a sealed envelope is free to open
+  return { ...b, company: (b.company && isUnlocked(c, 'case_files')) || companyBadge(c) || (isUnlocked(c, 'board_meetings') && envelopesPending(c, now) > 0) }; // v1.0 R-061: a sealed envelope is free to open (v0.31: so is answering an opened letter)
 }
 /**
  * v0.9.2 R-012 (DANA-09): the Company tab is badged while a training level costs nothing (the first level of each
@@ -147,7 +147,7 @@ const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32A
 function initial(): { company: CompanyState; error: string | null } {
   if (typeof window === 'undefined') return { company: newCompany('ssr'), error: null };
   const loaded = loadSave(window.localStorage);
-  if (loaded.status === 'ok') return { company: loaded.company, error: null };
+  if (loaded.status === 'ok') return { company: clockInOnOpen(loaded.company, Date.now()), error: null };
   if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
   return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
 }
@@ -244,7 +244,7 @@ export function V04App() {
     const adopted = writer.adopt();
     live.current = true; granted.current = true; setTabMode('live');
     if ('error' in adopted) { saveBlocked.current = true; setState(cur => ({ ...cur, error: adopted.error })); return; }
-    const company = adopted.company ?? latest.current;
+    const company = clockInOnOpen(adopted.company ?? latest.current, Date.now());
     saveBlocked.current = false;
     if (adopted.company) setState({ company, error: null });
     // Writing now bumps the revision, so a late write from the tab that just lost the company is refused.
@@ -324,7 +324,7 @@ export function V04App() {
     saver.current?.flush();
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
-    setState({ company: restored, error: null });
+    setState({ company: clockInOnOpen(restored, Date.now()), error: null });
     setSettingsOpen(false); setRoom('town'); setBack(null);
   }
   /** v1.0 W8: Settings › Save code › Replace my company (confirmed in the panel; the current save is backed up first). */
@@ -332,7 +332,7 @@ export function V04App() {
     saver.current?.flush();
     try { const raw = window.localStorage.getItem(V04_SAVE_KEY); if (raw) writeBackup(window.localStorage, raw); } catch { /* best effort */ }
     saveBlocked.current = false;
-    setState({ company: imported, error: null });
+    setState({ company: clockInOnOpen(imported, Date.now()), error: null });
     setSettingsOpen(false); setRoom('town'); setBack(null);
     setToast('Save code imported. Welcome back!');
   }
@@ -561,7 +561,7 @@ export function V04App() {
         {/* v0.8 rollout: veterans and testers can open every department at once (saved with the company). */}
         <label className="v4-toggle"><input type="checkbox" checked={showAllFeatures(company)} onChange={e => { const on = e.target.checked; act(c => setShowAllFeatures(c, on)); }} /> Show all features</label>
         <p className="v4-muted small v8u-setting-note">Departments normally open as your company grows. This shows them all now.</p>
-        <p className="v4-muted v6-build-stamp">Dungeon Architect {buildLabel()}<br /><small>Compare this with the latest release Claude announces to know you are up to date.</small></p>
+        <p className="v4-muted v6-build-stamp">Dungeon Architect<br />Version {BUILD.version}<br /><small>{buildLabel()}</small></p>
         <SaveCode company={company} canExport={!loadError} onImport={importCompany} />{/* v1.0 W8: export / import */}
         <DeviceStatus />{/* v1.0 W8: saves protected, offline, install */}
         <BackupRestore storage={window.localStorage} onRestore={restoreBackup} />{/* v0.9.2 R-004 */}

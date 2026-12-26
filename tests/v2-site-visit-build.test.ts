@@ -21,6 +21,7 @@ import { EVENTS, autoChoice, eventById } from '../src/v04/engine/siteVisitEvents
 import { EVENT_IDS } from '../src/v04/engine/siteVisitIndex';
 import { cardEffect, cardFlavor, cardName, setName } from '../src/v04/engine/siteVisitText';
 import { createRng } from '../src/engine/rng';
+import { CONTENT } from '../src/v04/engine/content';
 import cardText from '../src/v04/content/siteVisit/siteVisitCardText.json';
 import type { ClassId } from '../src/v04/engine/types';
 
@@ -296,7 +297,11 @@ describe('saves and replays (docs/58 §16)', () => {
   it('every fight saved before P7 replays to the same result, event for event', () => {
     const list = (p6 as unknown as { fights: { seed: string; agent: Agent; seniority: number; day: number; fight: Fight; fp: string }[] }).fights;
     expect(list.length).toBeGreaterThan(60);
-    const diff = list.filter(x => fingerprint(fightResult({ seed: x.seed, agent: x.agent, seniority: x.seniority }, x.day, JSON.parse(JSON.stringify(x.fight)) as Fight)) !== x.fp).length;
+    // v0.31 hotfix 002: a foe without its own name now fights under its display name, not its id (the fixture was
+    // recorded with ids). Map the names back to ids and every fight still matches, event for event.
+    const names = CONTENT.monsters.map(m => [m.name, m.id] as const).sort((a, b) => b[0].length - a[0].length);
+    const asRecorded = (r: unknown) => { let s = JSON.stringify(r); for (const [n, id] of names) s = s.split(n).join(id); return JSON.parse(s) as unknown; };
+    const diff = list.filter(x => fingerprint(asRecorded(fightResult({ seed: x.seed, agent: x.agent, seniority: x.seniority }, x.day, JSON.parse(JSON.stringify(x.fight)) as Fight))) !== x.fp).length;
     expect(diff).toBe(0);
     // A saved fight from then still has no rules field after a load, so it keeps replaying as it was.
     const f = list[0]!.fight;

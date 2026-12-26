@@ -76,6 +76,10 @@ export function boardTick(c: CompanyState, now: number): CompanyState {
 }
 /** Sealed envelopes on the desk now. */
 export const envelopesHeld = (c: CompanyState, now: number) => boardAt(c, now)?.held ?? 0;
+/** An opened letter waits for its answer (a directive chosen, or all declined); it stays pending across a reload. */
+export const letterAwaiting = (c: CompanyState, now: number) => !!boardAt(c, now)?.offer;
+/** Everything on the desk still waiting for the player: the sealed envelopes and an opened, unanswered letter. */
+export const envelopesPending = (c: CompanyState, now: number) => envelopesHeld(c, now) + (letterAwaiting(c, now) ? 1 : 0);
 /** Ms until the next envelope (null while the tray is full or Board Meetings are closed). */
 export function nextEnvelopeIn(c: CompanyState, now: number): number | null {
   const s = boardAt(c, now);

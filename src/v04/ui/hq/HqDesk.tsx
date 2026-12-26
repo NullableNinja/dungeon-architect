@@ -7,7 +7,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { PAGE_IDS } from '../../engine/album';
-import { activeDirective, envelopesHeld } from '../../engine/boardMeeting';
+import { activeDirective, envelopesHeld, letterAwaiting } from '../../engine/boardMeeting';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
 import { EMPIRE_RULES } from '../../engine/branchRules';
 import { rankTitle } from '../../engine/content';
@@ -45,11 +45,12 @@ export function deskTiles(c: CompanyState, rows: Record<string, HqRow>, now: num
   const cleared = c.dungeons.filter(d => d.cleared).length;
   const ready = cleared > 0 && levelAllPlan(c, DEFAULT_WINDOW, now, 40).buys.length > 0;
   const envelopes = isUnlocked(c, 'board_meetings') ? envelopesHeld(c, now) : 0, directive = activeDirective(c);
+  const letter = isUnlocked(c, 'board_meetings') && letterAwaiting(c, now); // opened, not yet answered: still pending
   const visit = c.siteVisit;
   return [
     { id: 'branches', name: 'Branch Offices', icon: 'floor', value: `${abbreviate(totalTakings(c))}/h`, caption: 'takings', note: ready ? 'Level all ready' : undefined,
       target: { room: 'company' }, branches: true, locked: cleared ? undefined : 'Opens with your first cleared dungeon' },
-    tile('board_meeting', directive && !envelopes ? `${directive.raidsLeft}` : `${envelopes}`, directive && !envelopes ? `raid${directive.raidsLeft === 1 ? '' : 's'} left` : `envelope${envelopes === 1 ? '' : 's'}`),
+    letter ? tile('board_meeting', '1', 'letter awaiting your answer', envelopes ? `+${envelopes} sealed` : undefined) : tile('board_meeting', directive && !envelopes ? `${directive.raidsLeft}` : `${envelopes}`, directive && !envelopes ? `raid${directive.raidsLeft === 1 ? '' : 's'} left` : `envelope${envelopes === 1 ? '' : 's'}`),
     tile('briefing', `${claimedCount(c)}/3`, 'claimed today'),
     tile('strategy_board', `${talentsOwned(c)}/${BRANCHES.length * NODES_PER_BRANCH}`, 'nodes', row('strategy_board').note),
     { ...tile('directors', `${(c.directors ?? []).length}`, 'on the board'), name: 'Directors' },

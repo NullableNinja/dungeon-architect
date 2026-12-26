@@ -18,7 +18,7 @@ import { simulateBattle, type BattleMods, type BattleResult, type Combatant } fr
 import { CLASSES, MONSTERS, TUNING } from './data';
 import { raidPot, soulsPerHour } from './data05';
 import { CLASS_RESIST, SKILL_MAX_LEVEL } from './skills';
-import { CONTENT } from './content';
+import { CONTENT, monsterText } from './content';
 import { APPEARANCES, appearanceClass, pickAppearance } from './appearances';
 import { openChest } from './treasury';
 import { EXIT_INTERVIEW } from './data07';
@@ -276,6 +276,10 @@ export function secondOpinion(c: CompanyState): CompanyState {
 const scaleAt = (v: SiteVisitState, day: number) => tuneOf(v.chapter).dayGrowth ** (day - 1) * VISIT.chapterStep ** (v.chapter - 1) * (v.terms?.includes('foes') ? 1 + TERM_FOES_PCT / 100 : 1);
 const tierAt = (v: SiteVisitState, day: number) => Math.min(FOE_POOLS.length - 1, Math.floor((day - 1) / TIER_DAYS) + Math.floor((v.chapter - 1) / VISIT.tierEveryChapters));
 const pickType = (rng: SeededRng, tier: number): MonsterId => { const pool = FOE_POOLS[Math.max(0, Math.min(FOE_POOLS.length - 1, tier))]!; return pool[Math.floor(rng.nextFloat() * pool.length)]!; };
+/** What the player reads for a foe: its own name (an elite, a CEO, the Nemesis), else its monster's display name, never its id. */
+export const foeName = (f: Pick<FoeSpec, 'name' | 'type'>): string => f.name ?? monsterText(f.type).name;
+/** A stored foe label as the player reads it: an older save's raw monster id becomes the monster's display name. */
+export const foeLabel = (s: string): string => CONTENT.monsters.find(m => m.id === s)?.name ?? s;
 /** A FoeSpec as a battle Combatant (the doc's formula: monster base × crewStatMult × the day's scale). */
 export function foeCombatant(f: FoeSpec, i: number): Combatant {
   const spec = MONSTERS[f.type];
@@ -288,7 +292,7 @@ export function foeCombatant(f: FoeSpec, i: number): Combatant {
   if (f.cls && as.attack === 'physical' && s.atk < s.mag) [s.atk, s.mag] = [s.mag, s.atk];
   // hpPct 0: on the floor at the start (a CEO's fallen aide, for a Precedent to raise); otherwise at least 1 HP.
   const hp = f.hpNow !== undefined ? Math.max(0, Math.min(Math.round(s.hp), Math.round(f.hpNow))) : f.hpPct === 0 ? 0 : Math.max(1, Math.round(s.hp * Math.min(100, f.hpPct ?? 100) / 100));
-  return { id: `e${i}`, side: 'enemy', name: f.name ?? f.type, kind: f.cls ?? f.art ?? f.type, slot: i, role: as.role, attack: as.attack, special: f.special ?? as.special, taunt: as.taunt,
+  return { id: `e${i}`, side: 'enemy', name: foeName(f), kind: f.cls ?? f.art ?? f.type, slot: i, role: as.role, attack: as.attack, special: f.special ?? as.special, taunt: as.taunt,
     targetsBack: as.targetsBack, stats: s, hp, ...(f.boss ? { boss: true } : {}), ...(f.look ? { look: f.look } : {}), ...(f.hoard ? { hoardPct: f.hoard } : {}) };
 }
 /**
@@ -691,7 +695,7 @@ function runKind(c: CompanyState, v: SiteVisitState, kind: DayKind, log: DayLog,
     case 'enemy': case 'ambush': case 'elite': case 'boss': {
       const won = fight(c, v, kind, rng, log);
       const lead = log.fight!.foes[0]!;
-      const name = lead.lord ? `the Lord` : lead.name ?? CONTENT.monsters.find(m => m.id === lead.type)?.name ?? lead.type;
+      const name = lead.lord ? `the Lord` : lead.name ?? foeName(lead);
       const pre = kind === 'enemy' ? null : introLine(c, v, log);
       note(v, pre ?? fill(LINES.enemy[Math.floor(createRng(v.seed, `sv-line:${v.day}`).nextFloat() * LINES.enemy.length)]!, h, name));
       if (log.phases?.length) note(v, phaseLine(v, 2), true);

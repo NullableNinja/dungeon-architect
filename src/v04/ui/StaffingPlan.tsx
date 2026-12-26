@@ -174,9 +174,9 @@ export function AutoMergeButton({ company, act, onNotice, initialOpen = false, o
     <Drawer open={open && n > 0} onClose={() => setOpen(false)} title="Auto-merge" wide>
       <p className="v4-muted">Three of one type and rarity become one of the next rarity (up to Epic) with about +15% stats. The strongest of the three stays (name, look, career, gear) and takes the highest level of the three; the other two leave the payroll and their gear goes to the stockroom. Pinned monsters, raid defenders and the Item Audit crew are left out.</p>
       <dl className="bk-ledger" data-merge-ledger>
-        <div className="loss"><dt>Payroll</dt><dd>{ledger.staffBefore} → {ledger.staffAfter}<small>{ledger.leave} leave</small></dd></div>
-        <div className={ledger.emptied ? 'loss' : ''}><dt>Desks filled</dt><dd>{ledger.filledBefore} → {ledger.filledAfter}<small>{ledger.emptied ? `${ledger.emptied} left empty` : 'none empty'}</small></dd></div>
-        <div className={powerPct < 0 ? 'loss' : 'gain'}><dt>Crew power</dt><dd>{abbreviate(ledger.powerBefore)} → {abbreviate(ledger.powerAfter)}<small>{signed(powerPct)}</small></dd></div>
+        <div className="loss"><dt>Payroll</dt><dd>{ledger.staffBefore} → {ledger.staffAfter}<small> · {ledger.leave} leave</small></dd></div>
+        <div className={ledger.emptied ? 'loss' : ''}><dt>Desks filled</dt><dd>{ledger.filledBefore} → {ledger.filledAfter}<small> · {ledger.emptied ? `${ledger.emptied} left empty` : 'none empty'}</small></dd></div>
+        <div className={powerPct < 0 ? 'loss' : 'gain'}><dt>Crew power</dt><dd>{abbreviate(ledger.powerBefore)} → {abbreviate(ledger.powerAfter)}<small> · {signed(powerPct)}</small></dd></div>
         <div><dt>Next hire</dt><dd><UiIcon name="gold" />{abbreviate(ledger.nextHireBefore)} → {abbreviate(ledger.nextHireAfter)}</dd></div>
         {vouchers > 0 && <div className="gain"><dt>Free-hire vouchers</dt><dd>+{vouchers}<small>{ledger.vouchersAfter} held</small></dd></div>}
       </dl>

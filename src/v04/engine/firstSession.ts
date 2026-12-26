@@ -22,7 +22,10 @@ export const FIRST_SESSION = {
  * raid 3 alone was softened): heroes there have `hpPct`% HP and `atkPct`% attack and magic. Every later raid and dungeon, every replay and division, and every company after its first buyout is unchanged.
  */
 export interface SoftRaid { dungeon: number; raid: number; hpPct: number; atkPct: number }
-export const FIRST_COMPANY: { soft: SoftRaid[] } = { soft: [{ dungeon: 1, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 4, hpPct: 85, atkPct: 90 }] };
+// v0.31 hotfix 007: raid 1 of Dungeon 1 is the staged teaching win. Its heroes (already at the tutorial's 0.45) were
+// still beaten by the Heart's starters on a final-boss coin flip: 6% of first raids lost on Auto and up to 43% by hand.
+// At 40% HP / 50% attack no first raid was lost in 9,000 (1,500 seeds × Auto and five hand-play policies).
+export const FIRST_COMPANY: { soft: SoftRaid[] } = { soft: [{ dungeon: 1, raid: 1, hpPct: 40, atkPct: 50 }, { dungeon: 1, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 3, hpPct: 80, atkPct: 90 }, { dungeon: 2, raid: 4, hpPct: 85, atkPct: 90 }] };
 /** v1.0 readiness #2: the softening raid `raidNo` of HQ dungeon n gets for this company (null = none). */
 export const firstCompanySoft = (c: Pick<CompanyState, 'buyouts'>, n: number, raidNo: number, replay: boolean, hq: boolean): SoftRaid | null =>
   (hq && !replay && !((c.buyouts ?? 0) > 0) ? FIRST_COMPANY.soft.find(x => x.dungeon === n && x.raid === raidNo) ?? null : null);
@@ -109,6 +112,17 @@ export function stampInterim(c: CompanyState, now: number): CompanyState {
       ? { ...d, manager: { ...(d.manager as ManagerState), since: now }, lastClaim: now, staffAtClaim: Object.values(d.rooms).flat().concat(d.bosses.mini, d.bosses.mid, d.bosses.final).filter(uid => c.monsters.some(m => m.uid === uid)).length }
       : d)),
   };
+}
+
+/**
+ * v0.31 hotfix 006: clock the Interim Supervisor in when the company is opened (load, restore, import), not on the next
+ * tap. It was seated by an action no later than the last one on record (`lastActive`), so its clock starts there, which
+ * never pays for time before the seat; with no activity on record (or one from the future) it starts now.
+ */
+export function clockInOnOpen(c: CompanyState, now: number): CompanyState {
+  if (!Number.isFinite(now)) return c;
+  const last = c.lastActive;
+  return stampInterim(c, typeof last === 'number' && Number.isFinite(last) && last >= 0 && last <= now ? last : now);
 }
 
 /** "Make it permanent": what hiring this dungeon's supervisor costs (free while the Interim Supervisor holds the post). */

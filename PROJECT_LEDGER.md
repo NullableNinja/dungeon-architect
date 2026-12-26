@@ -5973,3 +5973,41 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy picked the street direction but said it "looks like shit". All four problems apply: the art, flatness, UI on top and a childish vibe.
 - Lane 1 delivered layout and lighting variants town-a1/a2/a3 (`claude/redesign-v2-lane1` 43fae62, merged here) and `TOWN_ART_REQUEST.md`.
 - Queue row 31 is GO and first in the Saturday order; it replaces the old item 17 sky fix. [Work log](worklogs/claude/20261226-claude-chatgpt-item31-001.md).
+
+<!-- change: 20261226-claude-hotfix-001 -->
+### 20261226-claude-hotfix-001 — Settings shows "Version 0.30.0", not a developer note
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 1 of the v0.31 hotfix.
+- `src/v04/ui/V04App.tsx`: the build stamp's line "Compare this with the latest release Claude announces…" is replaced by "Version 0.30.0" (package.json), with the build label kept in small type. No other player-visible text in src names Claude, ChatGPT or Codex (comment-stripped scan). The handbook.json `drafts.note` is never rendered.
+- Regression test `tests/hotfix-v031.test.tsx` (Settings stamp + source scan) failed before and passes after; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-001.md).
+
+<!-- change: 20261226-claude-hotfix-002 -->
+### 20261226-claude-hotfix-002 — the Field Report and share card name the rival's staff, never a raw monster id
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 2 of the v0.31 hotfix.
+- Cause: `foeCombatant` named an unnamed foe by its id, so the best moment read "… hit chimera_liaison for …". Fix: `foeName` (display name) for the battle unit and the day note; `foeLabel` in `momentLine` maps an older save's stored id. The timeline, loss story and notes checked clean.
+- Regression tests in `tests/hotfix-v031.test.tsx` (every foe tier; report and share card) failed before and pass after. The P6 replay test now maps names back to ids before fingerprinting: 85/85 identical event for event (names only changed). tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-002.md).
+
+<!-- change: 20261226-claude-hotfix-003 -->
+### 20261226-claude-hotfix-003 — an opened, unanswered Board Meeting letter stays on the HQ tile and in the in-tray
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 3 of the v0.31 hotfix.
+- Cause: opening moves the envelope from `held` to `offer`; the HQ tile, in-tray and Company badge counted only `held`, so the letter showed "0 envelopes" and left the tray. Fix: `letterAwaiting` / `envelopesPending` in boardMeeting.ts; the tile reads "1 letter awaiting your answer" and the tray adds "Board Meeting: a letter awaiting your answer" until a directive is chosen or declined; the badge counts it. The save already kept `offer`; a reload mid-letter is covered by test.
+- Regression tests in `tests/hotfix-v031.test.tsx` (4) failed before and pass after; related HQ, tray, town and Board Meeting suites pass; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-003.md).
+
+<!-- change: 20261226-claude-hotfix-004 -->
+### 20261226-claude-hotfix-004 — the full-staff dock says "Every desk is staffed" once
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 4 of the v0.31 hotfix, from the lead's audit list.
+- Cause: `StaffDock`'s title and its reason line both said "Every desk is staffed". Fix: the second line now says "Nobody idle with a desk to go to" (the older dock's copy). Regression test failed before (2 matches) and passes after; pkgB-crew passes; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-004.md).
+
+<!-- change: 20261226-claude-hotfix-005 -->
+### 20261226-claude-hotfix-005 — the auto-merge sheet reads "24 → 12 · 12 leave", not "24 → 1212 leave"
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 5 of the v0.31 hotfix, from the lead's audit list.
+- Cause: the ledger's `<small>` note sat flush against the after-count (only a CSS margin between), so the text read "33 → 2112 leave"; Desks filled and Crew power likewise. Fix: a " · " separator opens each note. Regression test failed before and passes after; pkgB-bulk passes; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-005.md).
+
+<!-- change: 20261226-claude-hotfix-006 -->
+### 20261226-claude-hotfix-006 — an Interim Supervisor seated an hour ago shows and pays what it earned
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 6 of the v0.31 hotfix, from the lead's audit list.
+- Cause: `pendingIncome` is 0 until the interim is clocked in, and only an in-app action (`act`) clocked it in; load, restore, import and takeover did not, so an interim seated outside the app read "Collect 0 · 0" until the next tap. Live play accrues correctly (Playwright, 1 h: Collect 104). Fix: `clockInOnOpen` clocks it in when the company opens, from `lastActive` (never before the seat) or now. Regression tests (engine + app) failed before and pass after; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-006.md).
+
+<!-- change: 20261226-claude-hotfix-007 -->
+### 20261226-claude-hotfix-007 — a fresh company's first raid is a guaranteed teaching win again
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 7 of the v0.31 hotfix, from the lead's audit list.
+- Cause: no rule ever guaranteed the first raid. Final-boss losses at turn 12 cost 6% of first raids on Auto and up to 43% by hand, unchanged since v0.8 (checked on four commits; not the seed or the sudden-death heals). Fix: `FIRST_COMPANY.soft` adds D1 raid 1 at 40% HP / 50% attack (same scope as raid 3: never-sold HQ companies, no replays); 0 losses in 9,000 sweep raids. Regression test (50 seeds × Auto + 3 hand policies) failed before (41/200 lost) and passes after; raid 2 and every other raid unchanged. Material first-raid tuning, at the lead's request; flagged for Tommy. [Work log](worklogs/claude/20261226-claude-hotfix-007.md).
