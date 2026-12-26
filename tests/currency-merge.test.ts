@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import {
   CURRENCY_IDS, applyCurrencyMerge, bonesHeld, currencyLabel, currencyMigrationNote, earnBones, formatAmount, formatNumber,
-  gemDustPerHour, mergedPrice, migrateCurrencies, payBones, walletOf,
+  mergedPrice, migrateCurrencies, payBones, walletOf,
 } from '../src/v04/engine/currency';
 import { FEATURES, featureOn, setFeature } from '../src/v04/engine/features';
 import { levelItem, levelItemCost } from '../src/v04/engine/actions';
@@ -12,7 +12,6 @@ import { bulkSalvage, reforgeCost, reforgeItem, salvageItem, salvageValue } from
 import { auditEntryFee, startAudit } from '../src/v04/engine/audit';
 import { clockOut } from '../src/v04/engine/projects';
 import { pendingIncome, stationedIn } from '../src/v04/engine/dungeon';
-import { GEMS_PER_MANAGER_HOUR } from '../src/v04/engine/data05';
 import { decodeSave } from '../src/v04/engine/save';
 import { earnWalletRedTape, repairWalletRedTape, spendWalletRedTape, walletRedTape } from '../src/v04/engine/redTape';
 import { playRaid } from '../src/v04/engine/simulate';
@@ -38,7 +37,6 @@ afterEach(() => { setFeature('currencyMerge', null); });
 describe('E9 currency merge: the switch', () => {
   it('is off by default', () => {
     expect(FEATURES.currencyMerge).toBe(false);
-    expect(gemDustPerHour()).toBe(GEMS_PER_MANAGER_HOUR);
   });
   it('with the switch off, the load hook is the identity on every golden save', () => {
     for (const name of FIXTURES) {
@@ -58,20 +56,19 @@ describe('E9 currency merge: the switch', () => {
 
 describe('E9 currency merge: the save migration on every golden save', () => {
   for (const name of FIXTURES) {
-    it(`${name}: gold + bones, gems + ⌈dust⌉, nothing else moves, idempotent`, () => {
+    it(`${name}: gold + bones, nothing else moves (gem dust is E5's), idempotent`, () => {
       const before = load(name, false);
       const after = migrateCurrencies(before);
       const note = currencyMigrationNote(before);
       expect(after.gold).toBe(before.gold + before.bones);
       expect(after.bones).toBe(0);
-      expect(after.gems).toBe(before.gems + (before.gemDust > 1e-9 ? 1 : 0));
-      expect(after.gemDust).toBe(0);
+      expect(after.gems).toBe(before.gems);
+      expect(after.gemDust).toBe(before.gemDust);
       expect(note.bonesToGold).toBe(before.bones);
       // Nobody loses value: gold + bones (at 1:1) and gems + dust never fall.
       expect(after.gold + after.bones).toBeGreaterThanOrEqual(before.gold + before.bones);
-      expect(after.gems + after.gemDust).toBeGreaterThanOrEqual(before.gems + before.gemDust);
       // Every other field is untouched.
-      const strip = ({ gold: _g, bones: _b, gems: _m, gemDust: _d, ...rest }: CompanyState) => rest;
+      const strip = ({ gold: _g, bones: _b, ...rest }: CompanyState) => rest;
       expect(strip(after)).toEqual(strip(before));
       expect(migrateCurrencies(after)).toBe(after);
       const loaded = after;
@@ -161,15 +158,13 @@ describe('E9 currency merge: engine earns and spends move to gold', () => {
     expect(out.souls).toBe(c.souls + 5);
     expect(out.bones).toBe(0);
   });
-  it('supervisors mint no gem dust with the merge on', () => {
+  it('leaves gem dust alone (E5 owns it): supervisors accrue the same with the merge on', () => {
     const c = load('20h.json', true);
     const d = c.dungeons.find(x => x.manager)!;
     const later = d.lastClaim + 3 * 3_600_000;
     const on = withMerge(() => pendingIncome(c, d, later));
     const off = pendingIncome(load('20h.json', false), d, later);
-    expect(on.gemDust).toBe(0);
-    expect(on.gems).toBe(0);
-    expect(off.gemDust).toBeGreaterThan(0);
+    expect(on.gemDust).toBe(off.gemDust);
     expect(on.gold).toBe(off.gold);
   });
 });
@@ -182,9 +177,8 @@ describe('E9 currency merge: words and numbers', () => {
     expect(currencyLabel('bones')).toBe('Bones');
     withMerge(() => {
       expect(currencyLabel('bones')).toBe('Gold');
-      expect(currencyLabel('gemDust')).toBe('Gems');
       expect(formatAmount('bones', 384, { delta: true })).toBe('+384 gold');
-      for (const id of ['bones', 'gemDust', ...CURRENCY_IDS] as const) expect(formatAmount(id, 12_345).toLowerCase()).not.toMatch(/bone/);
+      for (const id of ['bones', ...CURRENCY_IDS] as const) expect(formatAmount(id, 12_345).toLowerCase()).not.toMatch(/bone/);
     });
   });
   it('formats numbers by LANGUAGE §3 N1–N3 on abbreviate', () => {

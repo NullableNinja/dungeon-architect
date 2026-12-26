@@ -2,11 +2,10 @@ import { shareMult } from './buyout';
 import { BRANCH, EMPIRE_RULES, branchTakings, legacyLevel, trayPayHours } from './branchRules'; // Package C rules batch 1
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
-import { addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
+import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
 import { BOSS_GATES, THEME_IDS, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, shapeFamily, trapRunsOn, type BoardLayout, type ShapeId } from './board';
 import type { CompanyState } from './company';
-import { gemDustPerHour } from './currency'; // v1.0 E9: no gem dust with the currency merge on
 import { talentBonus } from './talents';
 import { bump } from './lifetime';
 import { dungeonCareerPct } from './careers';
@@ -438,7 +437,7 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   // v0.8 WP-03: the Interim Supervisor earns 25% of the gold and souls, and no gems, gear or XP.
   const interim = isInterim(d), share = interimMult(d);
   const level = interim && EMPIRE_RULES.branches ? BRANCH.interimLevel : d.manager.level ?? 1; // Package C batch 1: the Interim runs a level-25 branch
-  const gemDust = interim ? 0 : gemDustPerHour() * pay;
+  const gemDust = interim ? 0 : GEMS_PER_MANAGER_HOUR * pay;
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };

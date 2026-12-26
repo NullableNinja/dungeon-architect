@@ -1,6 +1,6 @@
 /**
  * E9 currency merge (docs/78 §1.5; LANGUAGE §2b, Tommy approved 2026-12-26). Five currencies: Gold, Souls, Red Tape,
- * Partners and Gems. Bones fold into gold and gem dust into gems. Everything here is pure and sits behind
+ * Partners and Gems. Bones fold into gold (gem dust is E5's). Everything here is pure and sits behind
  * `FEATURES.currencyMerge` (engine/features.ts); with the switch off every function returns what the shipped game did.
  *
  * **The rate.** One bone is one gold. The Forge already priced the two side by side at about 1:1. An upgrade cost half
@@ -10,15 +10,13 @@
  * - every bone they would have earned arrives as the same number of gold;
  * - so nobody loses value. What changes is that bones can now fund hires and the rest (reported to Q2 as the delta).
  *
- * **Gem dust.** Held dust becomes whole gems, rounded up (doc 73 §8: "gem dust converts to whole gems, rounded up").
- * With the switch on, supervisors mint no more dust (doc 73: "Remove: with 13 dungeons it mints ~39 gems a day").
- * Agreed with Store stream E5.
+ * **Gem dust is not E9's** (lead, 2026-12-26): Store stream E5 removes it behind `store` (engine/store/gemRules.ts
+ * for the rate, `migrateStore` for the round-up). This module neither zeroes the rate nor converts dust.
  *
  * **Red Tape** is the merged-set wallet field `CompanyState.redTape` (doc 72 §9); its rules live in redTape.ts.
  * **Partners** are the `shares` field (doc 70 §3.4 keeps the field; the conversion of their bonus is E1's).
  */
 import type { CompanyState } from './company';
-import { GEMS_PER_MANAGER_HOUR } from './data05';
 import { featureOn } from './features';
 import { abbreviate } from './format';
 
@@ -26,7 +24,7 @@ import { abbreviate } from './format';
 export const CURRENCY_IDS = ['gold', 'souls', 'redTape', 'partners', 'gems'] as const;
 export type CurrencyId = typeof CURRENCY_IDS[number];
 /** Ids rooms may still meet in old outcome fields and save data; they are worded as their merged home. */
-export const LEGACY_CURRENCY_IDS = ['bones', 'gemDust', 'shares'] as const;
+export const LEGACY_CURRENCY_IDS = ['bones', 'shares'] as const;
 export type LegacyCurrencyId = typeof LEGACY_CURRENCY_IDS[number];
 export type AnyCurrencyId = CurrencyId | LegacyCurrencyId;
 
@@ -34,19 +32,15 @@ export type AnyCurrencyId = CurrencyId | LegacyCurrencyId;
 export const CURRENCY_MERGE = {
   /** Gold for one bone (see the module note: the Forge's own pricing). */
   bonesToGold: 1,
-  /** Gem dust rounds up to whole gems once, at the migration. */
-  dustRoundsUp: true,
 } as const;
 
 /** Whether the merge is on (read at call time, so tests and the release flip can switch it). */
 export const currencyMerged = (): boolean => featureOn('currencyMerge');
 
-/** Where a legacy id lives once merged. With the switch off, bones and gem dust keep their own identity. */
+/** Where a legacy id lives once merged. With the switch off, bones keep their own identity. */
 export function currencyHome(id: AnyCurrencyId): AnyCurrencyId {
   if (id === 'shares') return 'partners';
-  if (!currencyMerged()) return id;
-  if (id === 'bones') return 'gold';
-  if (id === 'gemDust') return 'gems';
+  if (id === 'bones' && currencyMerged()) return 'gold';
   return id;
 }
 
@@ -56,9 +50,8 @@ const LABELS: Record<AnyCurrencyId, { one: string; many: string }> = {
   redTape: { one: 'Red Tape', many: 'Red Tape' },
   partners: { one: 'partner', many: 'partners' },
   gems: { one: 'gem', many: 'gems' },
-  // Shown only with the switch off (the shipped game); with it on these ids are worded as gold and gems.
+  // Shown only with the switch off (the shipped game); with it on bones are worded as gold.
   bones: { one: 'bone', many: 'bones' },
-  gemDust: { one: 'gem dust', many: 'gem dust' },
   shares: { one: 'partner', many: 'partners' },
 };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -129,8 +122,6 @@ export function payBones(c: CompanyState, n: number): CompanyState {
 export function mergedPrice(p: { gold: number; bones: number }): { gold: number; bones: number } {
   return currencyMerged() ? { gold: p.gold + bonesAsGold(p.bones), bones: 0 } : p;
 }
-/** Gem dust a managed dungeon accrues per paid hour: 0 with the merge on (doc 73 §8), else `GEMS_PER_MANAGER_HOUR`. */
-export const gemDustPerHour = (): number => (currencyMerged() ? 0 : GEMS_PER_MANAGER_HOUR);
 
 // ---------- the wallet ----------
 
@@ -142,33 +133,29 @@ export function walletOf(c: CompanyState): Record<CurrencyId, number> {
     souls: c.souls,
     redTape: Math.max(0, Math.floor(c.redTape ?? 0)),
     partners: Math.max(0, Math.floor(c.shares ?? 0)),
-    gems: (c.gems ?? 0) + (merged && (c.gemDust ?? 0) > 1e-9 ? Math.ceil(c.gemDust ?? 0) : 0),
+    gems: c.gems ?? 0,
   };
 }
 
 // ---------- the save migration ----------
 
-/** What a migration moved, for the one-time "Where did it go?" note. All zero when there was nothing to move. */
-export interface CurrencyMigration { bonesToGold: number; bonesFolded: number; dustToGems: number }
+/** What a migration moved, for the one-time "Where did it go?" note (gem dust is E5's: `c.store?.migration`). */
+export interface CurrencyMigration { bonesToGold: number; bonesFolded: number }
 /** What `migrateCurrencies` would move for this company (pure; independent of the switch). */
-export function currencyMigrationNote(c: Pick<CompanyState, 'bones' | 'gemDust'>): CurrencyMigration {
+export function currencyMigrationNote(c: Pick<CompanyState, 'bones'>): CurrencyMigration {
   const bones = Number.isFinite(c.bones) ? Math.max(0, c.bones ?? 0) : 0;
-  const dust = Number.isFinite(c.gemDust) ? Math.max(0, c.gemDust ?? 0) : 0;
-  return { bonesFolded: bones, bonesToGold: bonesAsGold(bones), dustToGems: dust > 1e-9 ? (CURRENCY_MERGE.dustRoundsUp ? Math.ceil(dust - 1e-9) : Math.floor(dust)) : 0 };
+  return { bonesFolded: bones, bonesToGold: bonesAsGold(bones) };
 }
 
 /**
- * The fair save migration, pure and idempotent (a migrated company migrates to itself):
- * - gold += bones × 1, bones = 0;
- * - gems += ⌈gem dust⌉, gem dust = 0;
- * - in-flight bones (an Overtime bank still to clock out, an Item Audit's tally) are converted where they will be
- *   paid: the Overtime bank's bones become gold on clock-out via `earnBones`, so they stay as they are here.
- * Every other field is returned untouched. It does not read the switch: the lead calls it when the switch is on.
+ * The fair save migration, pure and idempotent (a migrated company migrates to itself): gold += bones × 1, bones = 0.
+ * In-flight bones (an Overtime bank still to clock out) are converted where they are paid, by `earnBones`. Every other
+ * field is returned untouched; gem dust is left to E5. It does not read the switch: the load hook calls it when on.
  */
 export function migrateCurrencies(c: CompanyState): CompanyState {
   const note = currencyMigrationNote(c);
-  if (!note.bonesFolded && !note.dustToGems && !(c.gemDust ?? 0)) return c;
-  return { ...c, gold: c.gold + note.bonesToGold, bones: 0, gems: (c.gems ?? 0) + note.dustToGems, gemDust: 0 };
+  if (!note.bonesFolded) return c;
+  return { ...c, gold: c.gold + note.bonesToGold, bones: 0 };
 }
 /** The load hook: migrate when the switch is on, else return the save as it is (identical while off). */
 export const applyCurrencyMerge = (c: CompanyState): CompanyState => (currencyMerged() ? migrateCurrencies(c) : c);
