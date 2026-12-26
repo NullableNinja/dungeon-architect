@@ -6178,3 +6178,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-004 — S6: the axe walk checks the Menu as a sheet
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). `a11y.e2e.mjs` waits for the Menu dialog instead of the retired pop-over. Evidence: a11y e2e 14 passed (phone, small), 0 serious axe findings on the help hub. [Work log](worklogs/claude/20261226-claude-s6-004.md).
 
+<!-- change: 20261226-claude-s6-005 -->
+### 20261226-claude-s6-005 — S6 burst 1 hand-back: shots and gates
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). Shots in `worklogs/claude/s6-shots/`. Gates: tsc 0; vitest 2591 passed, 0 failed; phone e2e 78 passed, 0 failed; a11y e2e 14 passed on phone and small. LONG_GUARDS not run (no engine or economy file touched). [Work log](worklogs/claude/20261226-claude-s6-005.md).
+
