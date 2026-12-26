@@ -8756,3 +8756,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-015 -->
 ### 20261226-claude-music-015 — E7: the season finale's sound goes back to E3c
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E3c (season) (told). This removes music-004's `useCue('season_finale')` in `SeasonScreen.tsx`'s YearInReview. E3c now plays the finale itself, with `season_fanfare` plus `cue('season_finale', { musicOnly: true })` (`claude/v1-e3c` 7fc9fec9), so keeping both would double the moment. The `useMusicRoute('events')` line stays. tsc 0; the season vitest files: 37 passed, 1 known slow import timeout, fixed on `claude/v1-e3c` 34eee8f3 with a 20 s timeout. [Work log](worklogs/claude/20261226-claude-music-015.md).
+<!-- change: 20261226-claude-v1-q3-005 -->
+### 20261226-claude-v1-q3-005 — v1.0 perf comparison method: Sound off, interleaved, ≥3 runs, rates per 1,000 board frames
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. The lead's decision, after the §13 bisect.
+- The method is the header of [docs/qa/v1/perf-a11y-baseline.md](docs/qa/v1/perf-a11y-baseline.md).
+- E7 was told that there is no sound regression to chase. [Work log](worklogs/claude/20261226-claude-v1-q3-005.md).
+
