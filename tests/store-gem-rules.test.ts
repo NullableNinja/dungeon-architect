@@ -149,11 +149,15 @@ describe('E5 switch on: gem dust is 0, with a fair migration', () => {
     const m = migrateStore(c);
     expect(m.gems).toBe(18);
     expect(m.gemDust).toBe(0);
-    expect(m.store).toEqual({ v: 1, gemsKept: 17, dustGems: 1 });
+    expect(m.store).toEqual({ v: 1, migration: { gemsKept: 17, dustGems: 1 } });
     expect(migrateStore(m)).toBe(m);
+    // A slice made by the season pass alone still migrates, and keeps its seasons.
+    const seasonOnly = migrateStore({ ...c, store: { v: 1, seasons: { s1: { merit: 40, claimed: { payroll: 0, executive: 0 } } } } });
+    expect(seasonOnly.gems).toBe(18);
+    expect(seasonOnly.store!.seasons!.s1!.merit).toBe(40);
     const none = migrateStore({ ...c, gemDust: 0 });
     expect(none.gems).toBe(17);
-    expect(none.store!.dustGems).toBe(0);
+    expect(none.store!.migration!.dustGems).toBe(0);
   });
   it('every golden save migrates without losing a gem', () => {
     for (const name of ['fresh', '0.5h', '1h', '3h', '8h', '20h', 'v022-40h']) {
@@ -167,7 +171,8 @@ describe('E5 switch on: gem dust is 0, with a fair migration', () => {
     expect(repairStore(undefined)).toBeUndefined();
     expect(repairStore({ v: 9 })).toBeUndefined();
     expect(repairStore([])).toBeUndefined();
-    expect(repairStore({ v: 1, gemsKept: -3, dustGems: 7 })).toEqual({ v: 1, gemsKept: 0, dustGems: 1 });
+    expect(repairStore({ v: 1, migration: { gemsKept: -3, dustGems: 7 } })).toEqual({ v: 1, migration: { gemsKept: 0, dustGems: 1 } });
+    expect(repairStore({ v: 1 })).toEqual({ v: 1 });
   });
   it('prices are the doc 73 §9 numbers', () => {
     expect(STORE_PRICES).toMatchObject({ rareChestRaids: 20, legendaryChestRaids: 60, hiringContractWins: 150, mythicContractWins: 600, mythicFromDungeon: 11 });
