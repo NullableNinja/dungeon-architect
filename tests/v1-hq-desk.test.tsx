@@ -80,7 +80,9 @@ describe('the desk', () => {
     const { host, done } = await render(empty, now);
     const locked = [...host.querySelectorAll('.hq-tile.is-locked')];
     expect(locked.length).toBeGreaterThan(0);
-    for (const l of locked) expect(l.querySelector('small')?.textContent).toMatch(/Opens|first cleared/);
+    for (const l of locked) expect(l.querySelector('small')?.textContent).toMatch(/^Opens (at Dungeon \d+|after \d+ raids)/); // one lock wording (doc 70)
+    expect(host.querySelectorAll('.hq-tile.is-mini.is-locked')).toHaveLength(0); // locked inner rooms collapse to one line
+    expect(host.querySelector('[data-more-shut]')?.textContent).toMatch(/^\d+ more open as you go deeper$/);
     if (!inTray(empty, now, TODAY).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
     await done();
   });
