@@ -3,10 +3,18 @@
  * The procedural sources (procedural.ts) are placeholders; a recorded loop (fileSource.ts) can replace any state's
  * source with `registerMusicSource` (index.ts) without touching the screens that ask for music.
  */
-export const MUSIC_STATES = ['town', 'dungeons', 'raid', 'boss', 'event', 'menu'] as const;
-/** Where the player is: Home/Town, Dungeons and management, a raid, a boss fight, an event or mini-game, a quiet menu. */
+export const MUSIC_STATES = ['town', 'dungeons', 'raid', 'boss', 'event', 'menu', 'bestiary', 'endless'] as const;
+/**
+ * Where the player is: Home/Town, Dungeons and management, a raid, the final boss, an event or mini-game, a quiet menu,
+ * the Bestiary (doc 76 MU-05) and an Endless Dungeon run (MU-06). Screens name a route (routes.ts), not a state.
+ */
 export type MusicState = typeof MUSIC_STATES[number];
-export const STINGER_IDS = ['victory', 'defeat', 'clear', 'promotion'] as const;
+export const STINGER_IDS = [
+  'victory', 'defeat', 'clear', 'promotion', // doc 77
+  // v1.0 (doc 78 E7, doc 76 ST-01…07): the new features' moments
+  'ready', 'soft_wall', 'warning', 'boss_down', 'floor_held', 'bank', 'jackpot', 'bullseye',
+  'page_complete', 'secret', 'records_complete', 'season_finale', 'beat', 'walkthrough_done',
+] as const;
 export type StingerId = typeof STINGER_IDS[number];
 
 /**

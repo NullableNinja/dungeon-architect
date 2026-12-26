@@ -43,6 +43,8 @@ import { DailyBriefingPanel } from './DailyBriefing';
 import { requestOrientation } from './help/seen';
 import { awaySummary, collectAll, markPresent } from '../engine/away';
 import { boardTick, envelopesPending } from '../engine/boardMeeting'; // v1.0 R-061
+import { settleNotices } from '../engine/endless/lock'; // v1 E2
+import { farmFromProjects } from '../engine/endless/runState'; // v1 E2b
 import { autoStaff } from '../engine/staffing';
 import { dismissOutcome } from '../engine/raid';
 // v0.8 WP-05 / WP-11
@@ -64,6 +66,10 @@ import { UnlockCard } from './Unlocks';
 import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
 import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
+import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
+import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
+import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
+import { introActive, introSync } from '../engine/intro/progress'; // v1.0 E6
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
 
@@ -94,6 +100,8 @@ import { cleanMotion, installPress, motionMode, recentPress, setMotionChoice, ty
 import { collect as collectFx } from './system/collect'; // Package D §6: collect and the odometer
 import { ladderRoot, useLadder } from './system/ladder'; // Package D §7: the reward ladder
 import { Segment } from './system/primitives';
+import { clockOf, liveEventsTick } from '../engine/liveEvents'; // v1.0 E3 live events (the tick is a no-op while the switch is off)
+import { LiveEventsHost } from './liveEvents/LiveEventsHost';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
@@ -151,10 +159,12 @@ export function readSettings(storage?: Pick<Storage, 'getItem'>): { sound: boole
 }
 const freshSeed = () => `company-${Array.from(crypto.getRandomValues(new Uint32Array(2)), w => w.toString(16)).join('')}`;
 
+/** v1.0 E2/E2b (docs/71 §5): an Endless slice without its Overtime farm takes Special Projects' tickets and best floor, once. */
+const overtimeFarm = (c: CompanyState, now: number): CompanyState => (c.endless && !c.endless.farm ? { ...c, endless: { ...c.endless, farm: farmFromProjects(c.projects, now) } } : c);
 function initial(): { company: CompanyState; error: string | null } {
   if (typeof window === 'undefined') return { company: newCompany('ssr'), error: null };
   const loaded = loadSave(window.localStorage);
-  if (loaded.status === 'ok') return { company: clockInOnOpen(loaded.company, Date.now()), error: null };
+  if (loaded.status === 'ok') return { company: clockInOnOpen(settleNotices(overtimeFarm(loaded.company, Date.now()), Date.now()), Date.now()), error: null }; // v1 E2: ended Endless notices release on load
   if (loaded.status === 'error') return { company: newPlayerCompany(freshSeed()), error: loaded.message }; // v0.8 WP-03
   return { company: newPlayerCompany(freshSeed()), error: null }; // v0.8 WP-03
 }
@@ -297,7 +307,7 @@ export function V04App() {
       if (!live.current) return current; // v0.9.2 R-001: read-only while another tab owns the company
       try {
         const now = Date.now();
-        const next = boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now); // v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
+        const next = settleNotices(introSync(liveEventsTick(current.company, boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now), clockOf(new Date(now)), now)), now); // v1.0 E3: liveEventsTick; v1 E2: settleNotices; v1 E6: introSync; v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;
@@ -504,6 +514,8 @@ export function V04App() {
     {away /* v0.8 WP-05 */}
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
+    <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6: the raid's coach marks (Roll, the trap, 2×, the alarm) */}
+    <LiveEventsHost company={company} act={act} />{/* v1.0 E3 live events: the hub over the raid */}
   </main></CalmContext.Provider>;
   const dots: Partial<Record<BarItem, string>> = {
     ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { town: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
@@ -549,6 +561,7 @@ export function V04App() {
     {/* v0.10: Company HQ's own sheets */}
     <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Daily Shift Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
     <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
+    <LiveEventsHost company={company} act={act} launcher={room === 'town' && !company.raid} />{/* v1.0 E3 live events */}
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} company={company} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     <ToastHost collapsed={levelUpLine} />
     <PreviewHub company={company} act={act} />
@@ -559,6 +572,8 @@ export function V04App() {
     <OverlayTurn.Provider value="shift">{shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftShown} onClose={closeShift} />}</OverlayTurn.Provider>{/* v1.0 polish R-026 */}
     <FirstPaycheck company={company} act={act} now={clock} calm={calm && memo.length === 0 && !shiftOpen} />{/* Package D §6: the first paycheck */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
+    <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
+    {featureOn('bestiary') && <StoryHost company={company} act={act} onDungeons={() => go({ room: 'dungeons' })} hold={introActive(company)} />}{/* v1.0 E4b docs/75 §6: the story beat after a first clear; held while the walkthrough runs */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>

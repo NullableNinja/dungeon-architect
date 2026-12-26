@@ -1,0 +1,54 @@
+/* E5 Store, in the Redesign v2 look (doc 73; the shop prototype on claude/monetization @ 59257b1).
+   A system sheet: tokens only (system/system.css), held to tests/v1-system-lint.test.ts. Swap to S1's kit classes when
+   src/v04/ui/kit/ lands. Mobile first, 390 wide; every control at least var(--tap). */
+.st-store {
+  display: grid; gap: var(--s3); padding: 0 var(--s4) var(--s5); min-height: 100%;
+  background: var(--surface-room); color: var(--ds-text); font: 600 var(--t-body)/1.4 var(--f-body);
+}
+.st-titlebar { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 104px 1fr 104px; align-items: center; min-height: var(--title-h); margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s4); background: var(--frame-dk); color: var(--ds-on-dark); }
+.st-back { min-height: var(--tap); padding: 0 var(--s2) 0 0; border: 0; background: none; color: inherit; font: 800 var(--t-body)/1 var(--f-body); text-align: left; white-space: nowrap; cursor: pointer; }
+.st-store .st-title { margin: 0; color: var(--ds-on-dark); text-align: center; font: 400 var(--t-h1)/1 var(--f-brush); }
+.st-balance { display: grid; grid-template-columns: 56px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-sheet); background: var(--surface-card); box-shadow: var(--lift-keyline), var(--lift-1); }
+.st-balance-art { width: 56px; height: 56px; object-fit: contain; }
+.st-big { display: block; font: 400 var(--t-display)/1 var(--f-brush); color: var(--ds-text); }
+.st-balance small { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.st-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); padding: var(--s1); border-radius: var(--r-card); background: var(--surface-tab); }
+.st-tab { min-height: var(--tap); border: 0; border-radius: var(--r-card); background: transparent; color: var(--ds-text-2); font: 800 var(--t-body)/1 var(--f-body); cursor: pointer; }
+.st-tab[aria-selected='true'] { background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-tab-on); }
+.st-tab:focus-visible, .st-btn:focus-visible, .st-back:focus-visible, .st-entry:focus-visible { outline: 3px solid var(--role-select); outline-offset: 2px; }
+.st-panel { display: grid; gap: var(--s2); }
+.st-h2 { margin: var(--s1) 0 0; font: 400 var(--t-h2)/1.1 var(--f-brush); color: var(--ds-text); }
+.st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.st-item { display: grid; gap: var(--s1); justify-items: center; height: 100%; box-sizing: border-box; padding: var(--s3) var(--s2); border-radius: var(--r-sheet); text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--role-reward) 22%, var(--surface-card)) 0%, var(--surface-card) 60%);
+  box-shadow: inset 0 0 0 2px var(--role-reward-edge), var(--lift-1); }
+.st-item[data-state='soon'] { filter: saturate(.75); }
+.st-price { display: inline-flex; align-items: center; gap: var(--s1); font: 900 var(--t-title)/1 var(--f-body); color: var(--role-premium); }
+.st-price-gem { width: 20px; height: 20px; }
+.st-item-name { font: 800 var(--t-title)/1.2 var(--f-body); }
+.st-meta { display: block; font: 700 var(--t-caption)/1.35 var(--f-body); color: var(--ds-text-2); }
+.st-pvp { color: var(--role-crew-ink); }
+.st-btn { align-self: end; width: 100%; min-height: var(--tap); margin-top: var(--s1); padding: 0 var(--s2); border: 0; border-radius: var(--r-card); font: 800 var(--t-caption)/1.1 var(--f-body); cursor: pointer; }
+.st-btn--primary { background: var(--role-action); color: var(--ds-on-dark); box-shadow: var(--lift-primary); font: 400 var(--t-h2)/1 var(--f-brush); }
+.st-btn--primary:disabled { background: var(--ds-text-3); box-shadow: none; cursor: default; font: 800 var(--t-caption)/1.1 var(--f-body); }
+.st-btn--off { background: transparent; color: var(--ds-text-2); box-shadow: inset 0 0 0 2px var(--edge-dk); cursor: default; }
+.st-sources { display: grid; margin: 0; padding: var(--s1) var(--s3); border-radius: var(--r-sheet); background: var(--surface-card); box-shadow: var(--lift-keyline), var(--lift-1); }
+.st-sources > div { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px dashed var(--edge); }
+.st-sources > div:last-child { border-bottom: 0; }
+.st-sources dt { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.st-sources dd { margin: 0; font: 900 var(--t-caption)/1.3 var(--f-body); color: var(--role-premium); }
+.st-note { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-card); outline: 2px dashed var(--edge-dk); outline-offset: -2px; color: var(--ds-text-2); font: 700 var(--t-caption)/1.45 var(--f-body); }
+.st-list { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.st-offer { display: grid; grid-template-columns: 40px 1fr auto; grid-template-areas: 'art text usd' 'btn btn btn'; gap: var(--s1) var(--s2); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r-sheet); background: var(--surface-card); box-shadow: var(--lift-keyline), var(--lift-1); }
+.st-offer-art { grid-area: art; width: 40px; height: 40px; object-fit: contain; }
+.st-offer-text { grid-area: text; min-width: 0; }
+.st-offer-text b { display: block; font: 800 var(--t-title)/1.2 var(--f-body); }
+.st-usd { grid-area: usd; font: 900 var(--t-title)/1 var(--f-body); color: var(--ds-text-2); }
+.st-offer-btn { grid-area: btn; margin-top: 0; }
+.st-fine { margin: var(--s1) 0 0; color: var(--ds-text-2); font: 700 var(--t-caption)/1.45 var(--f-body); }
+.st-entry { display: grid; grid-template-columns: 32px 1fr auto; gap: var(--s2); align-items: center; width: 100%; min-height: var(--tap-primary); padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-sheet); text-align: left; cursor: pointer;
+  background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-keyline), var(--lift-1); font: 600 var(--t-body)/1.3 var(--f-body); }
+.st-entry-art { width: 32px; height: 32px; object-fit: contain; }
+.st-entry b { display: block; font: 800 var(--t-title)/1.2 var(--f-body); }
+.st-entry small { display: block; color: var(--ds-text-2); font: 700 var(--t-caption)/1.3 var(--f-body); }
+.st-btn--primary:not(:disabled):active, .st-tab:active, .st-entry:active { transform: scale(var(--press-btn)); transition: transform var(--m-press) var(--e-out); }

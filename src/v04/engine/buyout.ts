@@ -7,6 +7,7 @@ import { BUYOUT, RARITY_STAT_MULT } from './data07';
 import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
 import { autoStaff } from './staffing'; // v0.8 WP-10
 import { bestCleared, bestRank } from './milestones'; // v0.8 X-07
+import { ECON_V2 } from './econV2'; // E1b option C partners, off
 
 /**
  * v0.7 Investor Buyout (design 2026-12-23 §5; Tommy approved the earlier unlock with the economy package, 2026-12-22).
@@ -21,12 +22,14 @@ const fail = (message: string): never => { throw new Error(message); };
 const hqTrack = (c: CompanyState) => (c.division && c.division !== 'hq' ? c.divisions?.hq ?? [] : c.dungeons);
 export const deepestCleared = (c: CompanyState) => hqTrack(c).reduce((n, d) => (d.cleared ? Math.max(n, d.n) : n), 0);
 /** New shares a buyout would issue right now. */
+/** E1b: the partner numbers in force: option D's (doc 70 §3.4) when economy v2 is on, today's BUYOUT otherwise. */
+export const partnerRules = (): { base: number; power: number; sharePct: number; unlockDungeon: number } => (ECON_V2.enabled ? ECON_V2.partners : BUYOUT);
 export const buyoutShares = (c: CompanyState) => {
-  const deep = deepestCleared(c);
-  return deep < BUYOUT.unlockDungeon ? 0 : Math.floor((deep - BUYOUT.base) ** BUYOUT.power);
+  const deep = deepestCleared(c), p = partnerRules();
+  return deep < p.unlockDungeon ? 0 : Math.floor((deep - p.base) ** p.power);
 };
 /** The permanent multiplier from shares held (gold, XP, bones, monster stats). */
-export const shareMult = (c: Pick<CompanyState, 'shares'>) => 1 + (BUYOUT.sharePct * Math.max(0, c.shares ?? 0)) / 100;
+export const shareMult = (c: Pick<CompanyState, 'shares'>) => 1 + (partnerRules().sharePct * Math.max(0, c.shares ?? 0)) / 100;
 /**
  * v1.0 readiness #9 (R-073, docs/44 §6): how long the next run takes to get back to the best depth after a sale.
  * Every dungeon up to the best is a one-raid re-clear (`isReclear`), so the run takes about `minutesPerDungeon` a

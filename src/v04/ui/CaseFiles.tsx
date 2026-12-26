@@ -13,6 +13,7 @@ import { withReward } from './reward/store'; // v0.8 WP-06
 import { claimMoment } from './reward/moments'; // v0.8 WP-06
 import './v07.css';
 import { RivalryFile } from './special/Special'; // v1.0 docs/50
+import { BestiaryButton, bestiaryReplacesCaseFiles } from './bestiary/BestiaryButton'; // E4 (docs/75 §2): Case Files is the Visitors wing
 
 // v0.7 art plumbing: page names come from caseFiles.json, else the class names and 'Special Cases'.
 const pageName = (id: AlbumPageId) => albumPageTitle(id);
@@ -121,6 +122,14 @@ function SpecialGrid({ company, artUrl }: { company: CompanyState; artUrl: ArtUr
 
 /** Company-tab entry: progress, a badge when a page reward is waiting, and the binder in a drawer. */
 export function CaseFilesButton({ company, act, defaultOpen = false, onClosed }: { company: CompanyState; act: Act; /** v0.10 navigation: opened by a link (HQ). */ defaultOpen?: boolean; onClosed?: () => void }) {
+  // E4 (docs/75 §2, approved): with the Bestiary on, Case Files' place opens its Visitors wing (every card, claim,
+  // chest and the shredder kept there). Old links (HQ, Handbook) land in the same place.
+  if (bestiaryReplacesCaseFiles(company)) return <BestiaryButton company={company} act={act} defaultOpen={defaultOpen} onClosed={onClosed} page={visitorsPage(company)} label="Case Files now lives here, in the Visitors wing" />;
+  return <CaseFilesBinderButton company={company} act={act} defaultOpen={defaultOpen} onClosed={onClosed} />;
+}
+/** The Visitors page to open on: the first Case Files page with a reward waiting, else the Knights. */
+const visitorsPage = (c: CompanyState) => { const p = claimablePages(c)[0]; return p === SPECIAL_PAGE ? 'visitors-special' as const : p ? `visitors-${p}` as const : 'visitors-knight' as const; };
+function CaseFilesBinderButton({ company, act, defaultOpen = false, onClosed }: { company: CompanyState; act: Act; defaultOpen?: boolean; onClosed?: () => void }) {
   const [open, setOpen] = useState(defaultOpen);
   const ready = claimablePages(company).length;
   return <>

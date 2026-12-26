@@ -32,3 +32,30 @@ export const redTapeTokens = (r: RaidState) => (redTapeRaid(r) && Number.isFinit
 export const gainRedTape = (r: RaidState, n: number): RaidState => (redTapeRaid(r) ? { ...r, redTape: Math.min(RED_TAPE.max, redTapeTokens(r) + Math.max(0, n)) } : r);
 /** The nudges a die of `die` allows (the result stays within 1–6). */
 export const nudgesFor = (die: number): Nudge[] => NUDGES.filter(n => die + n >= 1 && die + n <= 6);
+
+// ---------- E9 currency merge: Red Tape in the wallet (LANGUAGE §2b; doc 72 §5.1 and §9) ----------
+/**
+ * The merged set makes Red Tape one of the five currencies. The wallet field is `CompanyState.redTape` (absent = 0):
+ * live events fill it (doc 72: a tray of +20 a day holding 60, track steps, prizes, Today's Job) and the event
+ * Multiplier spends it (×2 costs 1, ×5 costs 4). The raid's own tokens above are unchanged: each raid still starts
+ * with `RED_TAPE.start`, holds at most `RED_TAPE.max`, and loses its unused tokens at the end, so no raid, replay or
+ * golden save moves. Gems never buy Red Tape (doc 73 T3).
+ */
+export const RED_TAPE_WALLET = { max: 9_999 } as const;
+/** Red Tape held in the wallet (a whole number, 0 when absent or damaged). */
+export const walletRedTape = (c: Pick<CompanyState, 'redTape'>): number =>
+  (Number.isFinite(c.redTape) ? Math.max(0, Math.min(RED_TAPE_WALLET.max, Math.floor(c.redTape!))) : 0);
+/** Add `n` Red Tape to the wallet (whole, capped). The field stays absent until something is earned. */
+export function earnWalletRedTape<C extends Pick<CompanyState, 'redTape'>>(c: C, n: number): C {
+  const add = Number.isFinite(n) ? Math.floor(Math.max(0, n)) : 0;
+  return add ? { ...c, redTape: Math.min(RED_TAPE_WALLET.max, walletRedTape(c) + add) } : c;
+}
+/** Spend `n` Red Tape from the wallet; null when there is not enough (nothing is spent). */
+export function spendWalletRedTape<C extends Pick<CompanyState, 'redTape'>>(c: C, n: number): C | null {
+  const cost = Number.isFinite(n) ? Math.floor(Math.max(0, n)) : 0;
+  const have = walletRedTape(c);
+  return have >= cost ? { ...c, redTape: have - cost } : null;
+}
+/** Save repair for the wallet field: absent stays absent; anything else becomes a whole number 0–max. */
+export const repairWalletRedTape = (raw: unknown): number | undefined =>
+  (raw === undefined ? undefined : walletRedTape({ redTape: typeof raw === 'number' ? raw : 0 }));
