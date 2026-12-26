@@ -24,6 +24,8 @@ import { inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
 import { planStaffEveryDesk, staffEveryDesk } from '../src/v04/engine/bulk';
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
+import { mergeLedger } from '../src/v04/engine/staffing';
+import { AutoMergeButton } from '../src/v04/ui/StaffingPlan';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -217,5 +219,20 @@ describe('hotfix-004: the dock says "Every desk is staffed" once', () => {
     expect(text.match(/Every desk is staffed/g)).toHaveLength(1);
     expect(dock.querySelector('small')!.textContent!.trim().length).toBeGreaterThan(0);
     await reactAct(async () => root.unmount()); host.remove();
+  });
+});
+
+describe('hotfix-005: the auto-merge sheet separates the count from the note', () => {
+  it('reads "24 → 12 · 12 leave", and every before → after row keeps its note apart', async () => {
+    const c = { ...decodeSave(fixture('8h')), gold: 1e7 } as CompanyState;
+    const L = mergeLedger(c);
+    expect(L.leave).toBeGreaterThan(0);
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await reactAct(async () => root.render(<AutoMergeButton company={c} act={() => {}} onNotice={() => {}} initialOpen />));
+    const rows = [...document.querySelectorAll('[data-merge-ledger] > div')].map(d => ({ dt: d.querySelector('dt')!.textContent, dd: d.querySelector('dd')!.textContent! }));
+    expect(rows.find(r => r.dt === 'Payroll')!.dd).toBe(`${L.staffBefore} → ${L.staffAfter} · ${L.leave} leave`);
+    for (const r of rows.filter(r => r.dd.includes('→') && r.dt !== 'Next hire')) expect(r.dd, r.dt!).toMatch(/^\S+ → \S+ · \S/);
+    await reactAct(async () => root.unmount()); host.remove(); document.body.innerHTML = '';
   });
 });

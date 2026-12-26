@@ -5442,3 +5442,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-hotfix-004 — the full-staff dock says "Every desk is staffed" once
 - Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 4 of the v0.31 hotfix, from the lead's audit list.
 - Cause: `StaffDock`'s title and its reason line both said "Every desk is staffed". Fix: the second line now says "Nobody idle with a desk to go to" (the older dock's copy). Regression test failed before (2 matches) and passes after; pkgB-crew passes; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-004.md).
+
+<!-- change: 20261226-claude-hotfix-005 -->
+### 20261226-claude-hotfix-005 — the auto-merge sheet reads "24 → 12 · 12 leave", not "24 → 1212 leave"
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 5 of the v0.31 hotfix, from the lead's audit list.
+- Cause: the ledger's `<small>` note sat flush against the after-count (only a CSS margin between), so the text read "33 → 2112 leave"; Desks filled and Crew power likewise. Fix: a " · " separator opens each note. Regression test failed before and passes after; pkgB-bulk passes; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-005.md).
