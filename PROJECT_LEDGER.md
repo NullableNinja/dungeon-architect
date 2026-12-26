@@ -6132,6 +6132,36 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
 - The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
 
+<!-- change: 20261226-codex-narrative-pass-001 -->
+### 20261226-codex-narrative-pass-001 — Handbook and guidance narrative pass
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 29, `codex/narrative-pass`.
+- Replaced draft Handbook, raid memo, Incident and staff copy. Brought all story retry intro and midline pools to four. Filed code-held prose proposals for Claude.
+- TypeScript, production build, copy and UI-kit validators, content and guidance checks passed. [Handoff](docs/copy/narrative-pass.md) · [Work log](worklogs/codex/20261226-codex-narrative-pass-001.md).
+
+<!-- change: 20261226-codex-narrative-pass-queue-001 -->
+### 20261226-codex-narrative-pass-queue-001 — Record item 29 merge in the work queue
+- Date: 2026-12-26 UTC. Actor: Codex. PR #81 merged at `6fa4e1f`.
+- Updated queue item 29 to MERGED under Doc 67 §1.4. Ledger and whitespace checks passed. [Work log](worklogs/codex/20261226-codex-narrative-pass-queue-001.md).
+
+<!-- change: 20261226-claude-chatgpt-item32-001 -->
+### 20261226-claude-chatgpt-item32-001 — ChatGPT queue items 32 (Bestiary art B1) and 33 (events art E1), plus their intake briefs from A1
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- Adds two rows to `docs/CHATGPT_QUEUE.md`:
+  - item 32, Bestiary B1 (19 files, doc 75 P1), on `codex/bestiary-b1`;
+  - item 33, events E1 (31 files, doc 72 MVP), on `codex/events-e1`.
+- Brings A1's briefs, specs and the intake validator from `claude/v1-a1` (6bd4dd75) onto this branch, which is the one ChatGPT reads. The order is now 31 (with its fixes), 32, 33, 28, 29, 30, 18, 27, 26. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-001.md).
+
+<!-- change: 20261226-codex-copy-round-3-001 -->
+### 20261226-codex-copy-round-3-001 — Finish Doc 57 and current screen drafts
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 30, `codex/copy-round-3`.
+- Revised copy for seven Lords and their dungeon entries without rule or identity changes. Filed 147 UI and engine copy proposals and linked the Handbook coverage from item 29.
+- TypeScript, production build, content and system suites and focused Lord checks passed. [Handoff](docs/copy/copy-round-3.md) · [Work log](worklogs/codex/20261226-codex-copy-round-3-001.md).
+
+<!-- change: 20261226-codex-copy-round-3-queue-001 -->
+### 20261226-codex-copy-round-3-queue-001 — Record item 30 merge in the work queue
+- Date: 2026-12-26 UTC. Actor: Codex. PR #82 merged at `d235847`.
+- Updated queue item 30 to MERGED under Doc 67 §1.4. Ledger and whitespace checks passed. [Work log](worklogs/codex/20261226-codex-copy-round-3-queue-001.md).
+
 <!-- change: 20261226-codex-town-s1-001 -->
 ### 20261226-codex-town-s1-001 — Town street repaint S1
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s1`, base `32d59da5`.
@@ -6147,3 +6177,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-codex-town-s1-sync-002 — reconcile the Town S1 ledger with the lead
 - Date: 2026-12-26 UTC. Actor: Codex. Merge from `1d7e3766` into `codex/town-s1`.
 - Kept the complete lead ledger and the Town batch revision entries. [Work log](worklogs/codex/20261226-codex-town-s1-sync-002.md).
+
+<!-- change: 20261226-codex-town-s1-staging-001 -->
+### 20261226-codex-town-s1-staging-001 — isolate the Town repaint until the runtime table switches
+- Date: 2026-12-26 UTC. Actor: Codex. Town S1, codex/town-s1.
+- Kept the active Town art byte-for-byte. Isolated 32 reviewed repaint pairs and their v2 manifest so the old overlay boxes cannot display the full-canvas replacements.
+- Kept all lead and batch ledger entries. [Work log](worklogs/codex/20261226-codex-town-s1-staging-001.md).

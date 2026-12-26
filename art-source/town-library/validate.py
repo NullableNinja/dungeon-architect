@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate the Town art source and runtime handoff in Doc 59 and the Town repaint brief.
 
-Legacy T assets accept the shipped processor output. Repaint S assets are full-size lossless WebPs."""
+The active T library accepts the shipped processor output. Staged S assets are full-size lossless WebPs
+in separate source and runtime paths until the renderer is ready for them."""
 
 import argparse
 import hashlib
@@ -15,6 +16,8 @@ from PIL import Image, ImageChops, ImageCms, ImageFilter
 LIBRARY = Path(__file__).resolve().parent
 REPO = LIBRARY.parents[1]
 RUNTIME = Path("src/v04/art/v05/town")
+REPAINT_RUNTIME = RUNTIME / "repaint"
+REPAINT_CATALOG = LIBRARY / "repaint"
 LEGACY_BATCHES = ("T1", "T2", "T3")
 REPAINT_BATCHES = ("S1", "S2", "S3")
 BATCHES = LEGACY_BATCHES + REPAINT_BATCHES
@@ -98,7 +101,8 @@ def entry(batch, name, w, h, layer, part=None, frame=None):
         stem = f"{name}-{part}-{layer}"
     else:
         stem = f"{name}-{layer}"
-    return {"file": (RUNTIME / f"{stem}.webp").as_posix(), "id": name, "layer": layer,
+    directory = REPAINT_RUNTIME if batch in REPAINT_BATCHES else RUNTIME
+    return {"file": (directory / f"{stem}.webp").as_posix(), "id": name, "layer": layer,
             "part": part, "frame": frame, "w": w, "h": h, "batch": batch}
 
 
@@ -307,10 +311,16 @@ def check_repaint_runtime(source, path):
             path, "runtime visible colors differ from master")
 
 
+def source_path(record):
+    parent = Path(record["id"])
+    if record["batch"] in REPAINT_BATCHES:
+        parent /= "repaint"
+    return parent / f'{Path(record["file"]).stem}.png'
+
+
 def check_entry(record):
-    file, name = record["file"], record["id"]
-    path = REPO / file
-    master = LIBRARY / name / f"{path.stem}.png"
+    path = REPO / record["file"]
+    master = LIBRARY / source_path(record)
     with Image.open(master) as source:
         source.load()
         if record["batch"] in REPAINT_BATCHES:
@@ -328,32 +338,44 @@ def check_tree(expected_files, actual_files, label):
     assert not missing and not unexpected, (label, {"missing": missing, "unexpected": unexpected})
 
 
-def validate(batch):
-    manifest = json.loads((LIBRARY / "manifest.json").read_text(encoding="utf-8"))
-    assert set(manifest) == {"schemaVersion", "library", "entries"}, "invalid manifest keys"
-    assert manifest["library"] == "town", "invalid library"
+def read_manifest(path, version, batches):
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    assert set(manifest) == {"schemaVersion", "library", "entries"}, (path, "invalid manifest keys")
+    assert manifest["library"] == "town" and manifest["schemaVersion"] == version, (path, "invalid manifest header")
     entries = manifest["entries"]
     delivered = {row["batch"] for row in entries}
-    assert delivered and delivered == set(BATCHES[:len(delivered)]), "publish complete batches in T1–T3, S1–S3 order"
-    assert manifest["schemaVersion"] == (2 if "S1" in delivered else 1), "invalid manifest schema version"
-    assert batch is None or batch in delivered, f"{batch} has not been delivered"
-    authored = [row for key in BATCHES if key in delivered for row in expected(key)]
-    # Repaints replace exact runtime paths. Legacy-only paths remain active so the
-    # existing runtime can still load the parts it uses before the table switches.
-    active = {row["file"]: row["batch"] for row in authored}
-    inventory = [row for row in authored if active[row["file"]] == row["batch"]]
-    assert len(entries) == len(inventory), "manifest file count differs from the combined Town inventory"
+    assert delivered and delivered <= set(batches), (path, "incorrect batch in manifest")
+    if version == 1:
+        assert delivered == set(LEGACY_BATCHES), (path, "the active T1–T3 inventory must remain complete")
+    inventory = [row for key in batches if key in delivered for row in expected(key)]
+    assert len(entries) == len(inventory), (path, "manifest file count differs from the Town inventory")
     for record, reference in zip(entries, inventory, strict=True):
         if reference["batch"] in REPAINT_BATCHES:
             assert record.get("edge") is False, (record["file"], "edge must be false for repaint art")
             check_repaint_geometry(record)
             record = record | {"emblem": None, "door": None}
         assert record == reference, (record, "manifest row differs from the Town asset and layer inventory", reference)
-    check_tree({row["file"] for row in inventory},
-               {path.relative_to(REPO).as_posix() for path in (REPO / RUNTIME).glob("*.webp")}, "Town runtime files")
-    masters = {f'{row["id"]}/{Path(row["file"]).stem}.png' for row in inventory}
-    check_tree(masters, {path.relative_to(LIBRARY).as_posix() for path in LIBRARY.glob("*/*.png")}, "Town masters")
+    return entries
+
+
+def validate(batch):
+    active = read_manifest(LIBRARY / "manifest.json", 1, LEGACY_BATCHES)
+    catalogs = {name: REPAINT_CATALOG / f"manifest-{name.lower()}.json" for name in REPAINT_BATCHES}
+    extra = set(REPAINT_CATALOG.glob("manifest*.json")) - set(catalogs.values())
+    assert not extra, ("unexpected repaint manifest", sorted(extra))
+    staged = []
+    for name, catalog in catalogs.items():
+        if catalog.exists():
+            staged.extend(read_manifest(catalog, 2, (name,)))
+    entries = active + staged
+    check_tree({row["file"] for row in entries},
+               {path.relative_to(REPO).as_posix() for path in (REPO / RUNTIME).rglob("*") if path.is_file()},
+               "Town runtime files")
+    masters = {source_path(row).as_posix() for row in entries}
+    master_files = set(LIBRARY.rglob("*.png")) | set(LIBRARY.glob("*/repaint/**/*"))
+    check_tree(masters, {path.relative_to(LIBRARY).as_posix() for path in master_files if path.is_file()}, "Town masters")
     selected = [row for row in entries if batch is None or batch == row["batch"]]
+    assert selected, f"{batch} has not been delivered"
     footprints = {}
     previous = defaultdict(set)
     for row in selected:
