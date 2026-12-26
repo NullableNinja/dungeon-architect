@@ -14,6 +14,9 @@ export const VARIANTS: Record<string, Variant> = {
   'v2-h156': { note: 'v2, late hero step ×1.56 / ×1.59', tune: { ECON_V2: { enabled: true, hero: { early: [1, 1.35, 1.3, 1.15], lateDungeonPower: 1.56, lateHpPower: 1.59 } } } },
   'v2-rp10': { note: 'v2, raidPower 0.10 (later raids in a dungeon tougher)', tune: { ECON_V2: { enabled: true }, RAID: { raidPower: 0.1 } } },
   'v2-rp11': { note: 'v2, raidPower 0.11', tune: { ECON_V2: { enabled: true }, RAID: { raidPower: 0.11 } } },
+  'v2-lg113': { note: 'v2, level growth ×1.13', tune: { ECON_V2: { enabled: true, curve: { ...ECON_V2_CURVE, levelGrowth: 1.13 } } } },
+  'v2-lg112': { note: 'v2, level growth ×1.12', tune: { ECON_V2: { enabled: true, curve: { ...ECON_V2_CURVE, levelGrowth: 1.12 } } } },
+  'v2-next': { note: 'v2, level growth ×1.13 and ranks 8+ at D(r + 4)', tune: { ECON_V2: { enabled: true, curve: { ...ECON_V2_CURVE, levelGrowth: 1.13, rankLateFrom: 7 } } } },
   'v2-r22': { note: 'v2, rank lags more', tune: { ECON_V2: { enabled: true, curve: { ...ECON_V2_CURVE, rankDungeons: 2.2 } } } },
   'v2-h145': { note: 'v2, hero step ×1.45 past D4', tune: { ECON_V2: { enabled: true }, RAID: { lateDungeonPower: 1.45, lateHpPower: 1.48 } } },
   // ---- one-lever screens ----
