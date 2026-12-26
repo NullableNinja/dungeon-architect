@@ -145,3 +145,10 @@
 .v5-raid .s2-battle .ux2-fight-label small { font-weight: 800; }
 /* one deep-red primary on screen: while the first-raid card is up, its Open the doors is the primary and Roll steps back */
 .v5-raid .s2-roll[data-starting] { --pm-btn: var(--surface-tab); background: var(--surface-tab); color: var(--s2-ink); box-shadow: var(--lift-btn); }
+/* E6 (doc 74 §8): the one-line party card, at the top of the board */
+.v5-raid .v5-intro.s2-first-line { bottom: auto; }
+.s2-line { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--s2); margin: 0; }
+.s2-line > :first-child { width: 44px; height: 44px; }
+.s2-line > span { display: grid; min-width: 0; }
+.s2-line b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--t-title)/1.1 var(--f-brush); }
+.s2-line small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--s2-ink-2); }

@@ -362,7 +362,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
       <TrapCombo j={journal} landed={landed} />{/* v1 juice R-035 */}
       {/* v0.9 WP-02 */}{phase.kind === 'nudge' && r.stage === 'roll' && r.turn + 1 === phase.turn && <NudgeBar company={company} die={phase.die} onChoose={bend} />}
       {snip && <RedTapeSnip key={snip} />}
-      {forkOptions.length > 0 && !big && <div className="v5-fork-bar s2-choice" role="group" aria-label="Choose a corridor">
+      {forkOptions.length > 0 && !big && <div className="v5-fork-bar s2-choice" role="group" aria-label="Choose a corridor" data-coach="raid.fork">
         <h2 className="s2-choice-title">Pick their corridor</h2>
         {forkOptions.map((o, oi) => {
           // Show where the party actually LANDS with the rest of this roll (critic review: the first tile misled).
@@ -375,7 +375,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
       {/* S2: the first-raid card sits on the board; Open the doors (or Roll) starts the raid */}
-      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} act={act} />} /* v0.8 WP-08; v1.0 W7 R-057: Staff it */
+      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} line={!!hidden.partyLine} auto={introMs !== null} onGo={() => { setShowIntro(false); play('card'); }} odds={<ThreatList company={company} act={act} />} /* v0.8 WP-08; v1.0 W7 R-057: Staff it */
         premise={<><Premise company={company} raid={r} />{autopilot !== 'off' && newDungeonFirstRaid(r) && !d.cleared && <HandPlayInvite line="A new floor plan to learn. Play this first raid by hand: herd them over traps, away from campfires." action="Play this one by hand" onHand={() => onAutopilot('off')} />}</> /* v1.0 W4 R-007 */} />}
     </div>
     {/* v1.0 W7 (R-013, DANA-04): the strip says the joke first and the number second; v1 juice R-009: the landing's line waits for the landing */}
@@ -385,7 +385,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     {/* v0.8 WP-04: the forks and cards explainers moved to Home's calm queue (help/seen.ts). */}
     {/* S2 dock: Autopilot · Roll · Speed (Leave moved to the raid menu) */}
     <div className="v5-raid-controls s2-dock">
-      {hidden.autopilot ? <span className="s2-dock-gap" /> : <RaidModeChip label={AUTOPILOT.find(a => a.id === autopilot)!.label} auto={level > 0} open={modeOpen} onOpen={() => setModeOpen(true)} />}
+      {hidden.autopilot ? <span className="s2-dock-gap" /> : <RaidModeChip label={AUTOPILOT.find(a => a.id === autopilot)!.label} auto={level > 0} open={modeOpen} onOpen={() => setModeOpen(true)} fresh={!!hidden.autoNew} />}
       <button type="button" className={`v5-roll s2-roll ${phase.kind === 'dice' ? 'rolling' : ''}`} data-coach="raid.roll" data-starting={starting || undefined} disabled={!settled || r.stage !== 'roll'} {...hold} onClick={() => { handRoll.current = true; roll(); }}>{/* v1.0 W5 R-034: named by its visible text */}
         <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
         <span className="s2-roll-text">
@@ -558,12 +558,22 @@ function AlarmMeter({ r, gates, run = false }: { r: RaidState; gates: [number, n
  * full-screen form: who came, why, their HP, and your three boss rooms against them. Open the doors starts the raid,
  * and so does the dock's Roll (the board and the HUD stay live around it).
  */
-function PartyIntro({ r, onGo, auto = false, odds = null, premise = null }: { r: RaidState; onGo: () => void; auto?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
+function PartyIntro({ r, onGo, auto = false, odds = null, premise = null, line = false }: { r: RaidState; onGo: () => void; auto?: boolean; /** E6 (doc 74 §8): the one-line party card */ line?: boolean; odds?: ReactNode /* v0.8 WP-08 */; premise?: ReactNode /* v1.0 W4 R-007 */ }) {
   const threat = r.info.champion ? 'Extreme' : r.heroes.length >= 4 ? 'High' : r.heroes.length >= 2 ? 'Moderate' : 'Unusual';
   // v0.10 navigation (JUN-21): Defend lands here, so the report takes focus (not the page body); the board stays live.
   const box = useRef<HTMLDivElement>(null);
   useDialogFocus(true, box, undefined, { trap: false });
   const max = r.heroes.reduce((t, h) => t + h.maxHp, 0);
+  if (line) {
+    const lead = r.heroes[0]!;
+    return <div className="v5-intro s2-first s2-first-line" role="dialog" aria-modal="false" aria-label="Incident report: a raiding party arrives" ref={box} tabIndex={-1} data-coach="raid.first-card">
+      <div className="s2-first-card"><div className="s2-first-body">
+        <p className="s2-line"><HeroFace raid={r} hero={lead} /><span><b>{r.heroes.length === 1 ? lead.name : r.info.name}</b><small>{r.heroes.length === 1 ? `Lv ${lead.level} ${CONTENT.adventurers.classes.find(c => c.id === lead.classId)?.name ?? lead.classId} · ` : `${r.heroes.length} heroes · `}{hpNum(max)} HP</small></span></p>
+      </div><div className="s2-first-foot">
+        <button type="button" className="v4-primary v4-big s2-first-go" data-coach="raid.open-doors" onClick={onGo}>Open the doors</button>
+      </div></div>
+    </div>;
+  }
   return <div className="v5-intro s2-first" role="dialog" aria-modal="false" aria-label="Incident report: a raiding party arrives" ref={box} tabIndex={-1} data-coach="raid.first-card">
     <div className="s2-first-card"><div className="s2-first-body">
       <header className="s2-first-head">

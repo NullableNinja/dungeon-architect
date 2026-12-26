@@ -47,6 +47,17 @@ describe('S2: hook points', () => {
     expect(document.querySelector('[data-raid-speed-chip]')).toBeNull();
     expect(document.querySelector('.v5-roll')).toBeTruthy();
   });
+  it('the board marks the room the alarm rings to (raid.boss-room), and E6 can ask for New · Auto and the one-line party card', () => {
+    setRaidChromeHidden(() => ({ autoNew: true, partyLine: true }));
+    const c = fresh();
+    mount(c);
+    expect(coachTarget(RAID_COACH.bossRoom)!.className).toContain('next');
+    expect(document.querySelector('[data-raid-mode-chip]')!.textContent).toBe('New · AutoOff');
+    const card = coachTarget(RAID_COACH.firstCard)!;
+    expect(card.classList.contains('s2-first-line')).toBe(true);
+    expect(card.querySelector('section[aria-label="Threat read"]')).toBeNull();
+    expect([...card.querySelectorAll('button')].some(b => b.textContent === 'Open the doors')).toBe(true);
+  });
   it('an overlay registers over the board, inside its box, and unregisters (E3)', () => {
     const c = mid();
     mount(c);
