@@ -5897,3 +5897,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs only; no src/.
 - [Gallery](docs/proposals/redesign-v2/index.html): 28 lane rooms + 17 workstream screens = 45 live prototypes, 301 states; Town as three directions for Tommy. [Doc 69](docs/69_REDESIGN_V2.md): per-room changes, taps, performance, build plan, rule changes for Tommy.
 - Review: 0 live-check failures, 0 console errors except lane5/onboarding (fix requested). Status: PROPOSED; awaiting Tommy. [Work log](worklogs/claude/20261226-claude-redesign-orch-026.md).
+
+<!-- change: 20261226-claude-redesign-l1-007 -->
+### 20261226-claude-redesign-l1-007 — Redesign v2 Lane 1: Duty Office, approved decisions, D1 hides locked places, Multiplier chip
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (0657917). "Supervisor on Duty" → Duty Office; Auto-pick, the N8 mapping and Petty Cash's move recorded as approved; the three home directions hide locked places in D1 and gain an `intro.b4` state; the raid's event chip is "Multiplier ×1"; "Today's Job".
+- Review tool: 59 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-007.md).
+
+<!-- change: 20261226-claude-redesign-l1-008 -->
+### 20261226-claude-redesign-l1-008 — Redesign v2 Lane 1: the live-events raid state
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- [Raid](docs/proposals/redesign-v2/lane1/raid/index.html#event) gains the `event` state from the events designer's spec: Multiplier chip (×1/×2/×5, Red Tape), hot-faces strip, sticker badges and the Jackpot chest, Pending Tray and streak, a Multiplier row in the Auto sheet. Review: 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-027 -->
+### 20261226-claude-redesign-orch-027 — Redesign v2 phase 3: merge Lane 1 (core loop) fixes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 0988e94 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-027.md).

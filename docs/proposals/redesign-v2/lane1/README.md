@@ -11,7 +11,7 @@ Evidence: [the before audit](_audit/AUDIT.md) (64 live v0.30.0 screenshots at 39
 | Home, direction C: the ledger | [town-c/](town-c/index.html) | same | hub |
 | `town/` | [town/](town/index.html) | redirect to the current pick (A), keeping the state hash | — |
 | Dungeons tab | [dungeons/](dungeons/index.html) | fresh · fresh posted · 3 h busy (11 idle) · 20 h (40 tiles, Endless entrance) · Ready for D14 · intro.b11 | hub |
-| Raid | [raid/](raid/index.html) | intro.b1 · intro.b1-speed · intro.b6 · intro.b7 · first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
+| Raid | [raid/](raid/index.html) | event (live events) · intro.b1 · intro.b1-speed · intro.b6 · intro.b7 · first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
 | Battle | [battle/](battle/index.html) | intro.b1 (1×) · first raid Mini-boss (lost) · room fight (lost) · D2 Mini-boss (lost) · 40 h Mini-boss (won, incidents) | board |
 | Results | [results/](results/index.html) | intro.b2 · intro.b3 (safe escape) · intro.b9 (D1 clear) · fresh repelled · repelled D2 · escaped 3 h · 20 h · clear + stop cue | ceremony |
 
@@ -68,7 +68,10 @@ number and says so in a comment.
 The game-side idea behind the board numbers: draw tiles, posts and badges on one hit-tested layer (a canvas, plus an
 off-screen tile list for screen readers) instead of a button and up to three badges per tile.
 
-## Proposals for Tommy (naming only; no rule change)
+## Decisions
+The orchestrator approved (round 3): Auto-pick with the visible stop rule; the N8 odds mapping; Petty Cash out of the statement with no hand-off line. The mini-boss room is now the **Duty Office** (LANGUAGE §2 @ 9733596). Dungeon 1 hides locked places rather than greying them.
+
+## Proposals for Tommy (naming only; no rule change) — as first sent
 - **Autopilot “Auto-path” → “Auto-pick”** (LANGUAGE bans “auto-path”), and show Auto-continue's existing stop rule:
   “Stops after 2 escapes in a row, and at every dungeon clear.”
 - **Odds mapping** (LANGUAGE N8) from the engine's 4 test fights: 4 wins Easy · 2–3 Fair · 1 Risky · 0 Long odds.
@@ -83,7 +86,7 @@ No gameplay rule changes. Everything else is presentation and flow.
   the statement. Daily Briefing and Case Files are one place on the Town street: **Memo from the Board**. “Acting
   supervisor” on the first statement.
 - Hand-offs: cross-dungeon posting opens lane 2's Staff sheet; the first-raid tip is one `K.coach` line (the intro owns
-  its words); a **Roll ×1** chip is reserved on the raid board for the live-events multiplier.
+  its words); a **Multiplier ×1** chip is reserved on the raid board for the live-events Multiplier ×2 / ×5 (Red Tape).
 - Not tacky (§6): Town labels are quiet Nunito strips, at most three badges on the screen, one tomato, one mustard fill.
 - Board and ceremony rooms use the kit's `k-nobar` shell.
 
@@ -110,3 +113,7 @@ No gameplay rule changes. Everything else is presentation and flow.
   Garran's art as a stand-in hero.
 - **A10** (results shifted sideways after a loss): not reproduced on v0.30.0 (3 h and 8 h loss statements, open, 2.5 s,
   Get stronger open/closed: scroll width 390, scrollX 0); likely a driver artefact.
+- **Live event state** (`raid#event`, the events designer's spec): Multiplier chip in the dock (×1 / ×2 · 1 Red Tape /
+  ×5 · 4 Red Tape, resets each roll), hot-faces strip and "3 of 6 faces hit" on Roll, sticker badges (≤ round(N/8)) and
+  the Jackpot chest at N/2, the Pending Tray and streak in the loop's centre, a Multiplier row in the Auto sheet. The
+  earlier reserved Multiplier chip on non-event boards is gone (only during an event, on the frontier board).
