@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ECON_V2, tierStep } from '../src/v04/engine/econV2';
+import { ECON_V2 } from '../src/v04/engine/econV2';
 import { RAID, raidPot, ticketGold, potStep } from '../src/v04/engine/data05';
 import { BRANCH, branchBase } from '../src/v04/engine/branchRules';
 import { finiteCap } from '../src/v04/engine/finite';
@@ -18,13 +18,16 @@ describe('economy v2 flag (docs/70)', () => {
       expect(branchBase(n)).toBeCloseTo(BRANCH.base * BRANCH.growth ** (n - 1), 6);
     }
   });
-  it('on: D1–D4 unchanged, then the late growth a dungeon', () => {
-    Object.assign(ECON_V2, { enabled: true, potLateGrowth: 1.9, branchLateGrowth: 2 });
-    for (const n of [1, 2, 3, 4]) expect(potStep(n)).toBe(RAID.potDungeonGrowth ** (n - 1));
-    expect(potStep(5) / potStep(4)).toBeCloseTo(1.9, 9);
-    expect(potStep(12) / potStep(11)).toBeCloseTo(1.9, 9);
-    expect(branchBase(9) / branchBase(8)).toBeCloseTo(2, 9);
-    expect(tierStep(10, 1.42, 1.9)).toBeCloseTo(1.42 ** 3 * 1.9 ** 6, 6);
+  it('on (E1b option C): every dungeon step is the magnitude step: ×100, ×100, ×1,000 to D13, then ×10', () => {
+    ECON_V2.enabled = true;
+    expect(potStep(1)).toBe(1);
+    expect(potStep(2)).toBeCloseTo(100, 6);
+    expect(potStep(3)).toBeCloseTo(1e4, 4);
+    expect(potStep(4) / potStep(3)).toBeCloseTo(1000, 6);
+    expect(potStep(13) / potStep(12)).toBeCloseTo(1000, 6);
+    expect(potStep(14) / potStep(13)).toBeCloseTo(10, 6);
+    expect(branchBase(9) / branchBase(8)).toBeCloseTo(1000, 6);
+    expect(raidPot(1, 1, false)).toBe(RAID.potBase); // Dungeon 1 keeps today's numbers
     expect(Number.isFinite(raidPot(200, 10, true))).toBe(true);
   });
 });
