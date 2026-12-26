@@ -120,6 +120,12 @@ async function boot(save) {
   await page.getByRole('navigation', { name: 'Main' }).or(page.getByRole('dialog').first()).first().waitFor({ timeout: 25_000 }).catch(() => {});
   await pause(1500);
 }
+/** Change the live save the way a test kit would: flush it, edit the JSON, boot it again. */
+async function patchSave(fn, what) {
+  const raw = await page.evaluate(k => { window.dispatchEvent(new Event('pagehide')); return localStorage.getItem(k); }, SAVE_KEY).catch(() => null);
+  try { const env = JSON.parse(raw); env.company = fn(env.company) ?? env.company; await boot(JSON.stringify(env)); return true; }
+  catch (e) { miss(what, e); return false; }
+}
 const room = name => page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: new RegExp(`^${name}(?:,.*)?$`, 'i') }).first();
 async function goRoom(name) { await clearNotices(); return tap(room(name), `bar: ${name}`); }
 async function openHub(entry) {
@@ -287,7 +293,8 @@ async function sceneD() {
   // Store
   if (await openHub('Store')) {
     await shot('store-gems', 'Store: what gems buy');
-    if (await tap(byText(/^Get gems$/), 'Store: Get gems tab')) await shot('store-get-gems', 'Store: Get gems (packs coming with the app)');
+    if (await tap(byText(/^Get gems$/), 'Store: Get gems tab', { optional: true })) await shot('store-get-gems', 'Store: Get gems (packs coming with the app)');
+    else { const app = page.getByText(/^Coming with the app$/i).first(); if (await app.count()) { await app.scrollIntoViewIfNeeded().catch(() => {}); await shot('store-get-gems', 'Store: packs coming with the app'); } }
   }
   // Chests (gold) and contracts (souls) live in the Treasury on the street, not in the hub's Store screen.
   await closeHub(); await closeHub();
@@ -318,6 +325,12 @@ async function sceneD() {
   if (await openHub('Endless Dungeon')) {
     await pause(1200); await shot('endless-open', 'Endless Dungeon: the offer');
     await tap(btn(/^Open your dungeon$/), 'Endless: Open your dungeon', { optional: true });
+    if (await tap(btn(/^Build your first board/), 'Endless: Build your first board', { optional: true })) {
+      await pause(1200); await shot('endless-first-board', 'Endless: Build your first board opens the board picker');
+      if (await tap(btn(/^Use this board/), 'Endless: Use this board', { optional: true, timeout: 1500 })) { await pause(1500); await clearNotices(); }
+      if (process.env.DEMO_DEBUG) console.log('    endless buttons:', (await page.getByRole('button').evaluateAll(bs => bs.filter(b => b.getClientRects().length).map(b => (b.getAttribute('aria-label') || b.innerText).replace(/\s+/g, ' ').slice(0, 50)))).filter(Boolean).slice(-20).join(' | '));
+    }
+    await tapIf(page.getByText(/^Board$/).first(), null, 1500);
     await pause(1500); await clearNotices(); await shot('endless-board', 'Endless: your dungeon');
     if (await tap(page.getByRole('button', { name: /^Floor plan/ }), 'Endless: Floor plan (builder)', { optional: true })) {
       await pause(1200); await shot('endless-builder', 'Endless: the builder (the Remodel floor plan)');
@@ -364,6 +377,20 @@ async function sceneD() {
         if (await tap(page.getByRole('button', { name: /^Open a Swag Bag/i }).first(), 'Season: open a Swag Bag', { optional: true })) { await pause(1200); await shot('season-bag', 'Season: opening a Swag Bag'); await tapIf(btn(/^Continue|^Done|^OK|^Close|^Nice|^Keep/i), null, 1500); }
       }
       if (await tap(byText(/^Calendar$/, true), 'Season: Calendar tab', { optional: true })) { await pause(500); await shot('season-calendar', 'Season: the 7-week calendar'); }
+    }
+  }
+  // The Shredder needs Raffle Tickets and the preview's test kit grants none, so the tour puts 6 in the save.
+  await closeHub();
+  if (await patchSave(c => (c.liveEvents ? { ...c, liveEvents: { ...c.liveEvents, tickets: (c.liveEvents.tickets ?? 0) + 6 } } : c), 'add Raffle Tickets')) {
+    await clearNotices(); await tapIf(btn(/^Back to the dungeon$/i), null, 2000); await goRoom('Town'); await clearNotices();
+    if (await openHub('Live events') && await tap(byText(/^The Shredder$/, true), 'Events: Shredder')) {
+      await pause(600); await shot('shredder-tickets', 'The Shredder with 6 Raffle Tickets (added by the tour)');
+      if (await tap(btn(/^Drop$/), 'Shredder: Drop')) {
+        await pause(600); await shot('shredder-drop', 'The Shredder: a ticket drops');
+        await pause(3500); await shot('shredder-result', 'The Shredder: the payout');
+        await tapIf(btn(/^Collect|^OK|^Nice|^Done|^Continue/i), null, 1500);
+        if (await tap(btn(/^Drop ×5/), 'Shredder: Drop ×5', { optional: true })) { await pause(5000); await shot('shredder-drop5', 'The Shredder: Drop ×5'); await tapIf(btn(/^Collect|^OK|^Nice|^Done|^Continue/i), null, 1500); }
+      }
     }
   }
   await closeHub();

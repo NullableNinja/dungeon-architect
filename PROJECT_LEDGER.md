@@ -8539,3 +8539,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - raid 2 is at Long odds;
   - a tour tip shows after Skip tour.
 - **Evidence:** 43 shots, 3 misses, 0 page errors on 6bfdf158 (the Endless shots are from cc1f32d6, labelled). [Work log](worklogs/claude/20261226-claude-demo2-001.md).
+
+<!-- change: 20261226-claude-demo2-002 -->
+### 20261226-claude-demo2-002 — demo tour re-run on v1-demo 1498cd60: Endless's first board and the Shredder played
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-2). Demo materials only.
+- **Changed:** `tools/demo/tour.mjs` drives *Build your first board*, plays the Shredder (6 Raffle Tickets added to the save, since the test kit grants none) and handles the single-page Store. `docs/demo/` holds 50 scenes, 56 shots and an 8:40 webm, all from one run.
+- **Evidence:** 56 shots, 0 misses, 0 page errors. [Work log](worklogs/claude/20261226-claude-demo2-002.md).
