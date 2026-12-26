@@ -170,8 +170,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const banner: 'now' | 'boardNote' | 'orientation' = nowShown ? 'now' : company.boardNote ? 'boardNote' : 'orientation';
   if (desk.fold) {
     // ---------- Package A prototype 03: board first (change 20261225-claude-dungeons-first-001) ----------
-    const remodelFab = isUnlocked(company, 'remodel') && <button type="button" className="df-fab" data-remodel-open disabled={raidHere} aria-label={raidHere ? 'Edit layout: locked during the raid' : `Edit layout of ${name}`}
-      onClick={() => { play('tap'); setRemodel(true); }}>{paperEmblemUrl('remodel') ? <img src={paperEmblemUrl('remodel')} alt="" aria-hidden="true" /> : <UiIcon name="floor" />}<span>Edit</span></button>;
+    const remodelFab = isUnlocked(company, 'remodel') && <button type="button" className="df-fab" data-remodel-open disabled={raidHere} aria-label={raidHere ? 'Remodel: locked during the raid' : `Remodel ${name}`}
+      onClick={() => { play('tap'); setRemodel(true); }}>{paperEmblemUrl('remodel') ? <img src={paperEmblemUrl('remodel')} alt="" aria-hidden="true" /> : <UiIcon name="floor" />}<span>Remodel</span></button>; // Q1 Remodel item 7: one name, as the screen it opens
     const officeFab = (dot: boolean) => <button type="button" className="df-fab" data-office-open aria-haspopup="dialog" aria-label={`Office: staff, supervisor and goals${dot ? ' (something to claim)' : ''}`}
       onClick={() => { play('tap'); setOfficeOpen(true); }}><UiIcon name="company" /><span>Office</span>{dot && <i className="v8-goal-dot" aria-hidden="true" />}</button>;
     const relocateFrom = relocateSource(company, d.n);
