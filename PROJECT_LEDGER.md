@@ -5420,3 +5420,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
 - Prototypes `divisions/`, `menu/`, `settings/` on the kit, 0 console errors. Text size from Home 3 → 2 taps; division switch moves to the Dungeons tab header.
 - Live bug noted for the lead: Settings' build line names an internal tool ("…the latest release Claude announces"). [Tommy] note: Item Audit unlock copy vs rule. [Work log](worklogs/claude/20261226-claude-redesign-l5-003.md).
+
+<!-- change: 20261226-claude-redesign-l5-004 -->
+### 20261226-claude-redesign-l5-004 — Redesign v2 Lane 5: Handbook and onboarding guide prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Prototypes `handbook/` (questions, search, answer-first pages with "Go there", A–Z) and `onboarding/` (six one-line steps; F-01's 274-word report becomes 25 words), 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-004.md).
