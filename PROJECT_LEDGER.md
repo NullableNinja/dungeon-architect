@@ -6597,3 +6597,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-010 — S6: lock chips say why (Q1-012); the econV2 sale advice; caption contrast
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6, holding Unlocks). The "Opens after…" chip has a "?" ("What is this department?") that opens the department's Handbook page. The buyout pages add "“Good time to sell” means this sale doubles your partners’ bonus." only under `econV2`. The answer card's caption label passes axe (ink on mustard). Evidence: help-hub 27 passed; vitest 2663 passed, 2 failed (the known base art tests); phone e2e a11y + tabs 39 passed after the fixes. [Work log](worklogs/claude/20261226-claude-s6-010.md).
 
+<!-- change: 20261226-claude-s6-011 -->
+### 20261226-claude-s6-011 — S6: a Handbook page for live events (E3's copy), behind its switch
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What are live events?" sits in a new Events chapter and shows only while `liveEvents` is on: no empty chapter or search hit when it is off. Evidence: help-hub 28 passed; vitest 2664 passed, 2 failed (base art tests); phone e2e a11y + tabs 39 passed. [Work log](worklogs/claude/20261226-claude-s6-011.md).
+

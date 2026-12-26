@@ -10,6 +10,7 @@ import { promotionTarget } from '../../engine/roster';
 import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
 import type { CoachId, ExplainerId, PageId } from './handbook';
+import { featureOn } from '../../engine/features'; // v1.0 S6
 import { FEATURE_IDS, announceMark, announcementPending, isUnlocked, opensAtLabel, type FeatureId } from '../../engine/unlocks'; // v0.8 rollout
 
 /**
@@ -223,8 +224,9 @@ export function pageOfFeature(f: FeatureId): PageId | null {
  */
 export const RETIRED_PAGES: readonly PageId[] = ['performance_stars', 'special_projects'];
 const PROJECT_PAGES: readonly PageId[] = ['hostile_takeover', 'overtime_shifts'];
-/** Whether a page is left out of the Handbook (a retired duplicate). */
+/** Whether a page is left out of the Handbook (a retired duplicate, or a v1.0 feature whose switch is off). */
 export function pageHidden(_c: CompanyState | undefined, id: PageId): boolean {
+  if (id === 'live_events') return !featureOn('liveEvents'); // v1.0 S6: a page for a switched-off feature is absent
   return RETIRED_PAGES.includes(id);
 }
 /** "Opens after Dungeon 3" while a page's department is still closed (it would spoil the rollout), else null. */

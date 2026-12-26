@@ -4,6 +4,8 @@
 // @ts-ignore -- Node built-in test fixtures
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { act as reactAct } from 'react';
+import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
@@ -13,7 +15,7 @@ import { postOf, station, unstation } from '../src/v04/engine/dungeon';
 import { defendState } from '../src/v04/ui/defend';
 import { decodeSave } from '../src/v04/engine/save';
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
-import { PAGE_IDS } from '../src/v04/ui/help/handbookCore';
+import { PAGE_IDS, type PageId } from '../src/v04/ui/help/handbookCore';
 import { pageHidden } from '../src/v04/ui/help/seen';
 import { CHAPTERS, PAGE_TARGET, firstSentence, matches, questionOf } from '../src/v04/ui/help/questions';
 import { MOVES, moveLive, movesFor } from '../src/v04/ui/help/moved';
@@ -27,6 +29,7 @@ import { pageOfFeature } from '../src/v04/ui/help/seen';
 import { currentWords } from '../src/v04/ui/help/copyRules';
 import { HANDBOOK, SALE_ADVICE, withSaleAdvice } from '../src/v04/ui/help/handbook';
 import { pageParts } from '../src/v04/ui/help/questions';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer';
 import { ROOMS } from '../src/v04/ui/rooms';
 import type { NextStep } from '../src/v04/engine/nextStep';
 
@@ -207,10 +210,27 @@ describe('the Menu as the help hub', () => {
 describe('the question-first Handbook', () => {
   it('asks every page the Contents show exactly once, as a question', () => {
     const rows = CHAPTERS.flatMap(ch => ch.rows);
-    const shown = PAGE_IDS.filter(id => !pageHidden(undefined, id));
+    setFeature('liveEvents', true); // every page that can ever show (a v1.0 feature's page shows with its switch)
+    let shown: PageId[];
+    try { shown = PAGE_IDS.filter(id => !pageHidden(undefined, id)); } finally { setFeature('liveEvents', null); }
     expect(rows.map(r => r.page).sort()).toEqual([...shown].sort());
     for (const r of rows) expect(r.q, r.page).toMatch(/\?$/);
     for (const id of shown) expect(questionOf(id), id).toBeTruthy();
+  });
+  it('the live events page (E3\'s copy) shows only with its switch, and leaves no empty chapter or search hit', () => {
+    expect(pageHidden(undefined, 'live_events')).toBe(true);
+    const book = () => { const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+      reactAct(() => root.render(<HandbookDrawer open onClose={noop} />)); const html = document.body.innerHTML; reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; return html; };
+    expect(book()).toContain('data-chapter="raids"');
+    expect(book()).not.toContain('data-chapter="events"');
+    expect(renderToStaticMarkup(<SearchResults company={fixture('3h')} q="live events" onGo={noop} onRule={noop} />)).not.toContain('What are live events?');
+    setFeature('liveEvents', true);
+    try {
+      expect(pageHidden(undefined, 'live_events')).toBe(false);
+      expect(book()).toContain('What are live events?');
+      const p = HANDBOOK.find(x => x.id === 'live_events')!;
+      expect(p.body.length).toBeLessThanOrEqual(420); expect(p.example.length).toBeLessThanOrEqual(160);
+    } finally { setFeature('liveEvents', null); }
   });
   it('every Go there leads to a real room', () => {
     for (const [id, t] of Object.entries(PAGE_TARGET)) expect(ROOMS, id).toContain(t!.room);
