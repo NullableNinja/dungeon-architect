@@ -8995,3 +8995,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (dcedbb1), S3 (e47778d3), S5 (4e387627), S6 (983de86) and S2 (04277a7). Integration fix-up: reverted S2's Q1-004 boss-desk hunk in ui/ux2/nowSteps.ts and its v1-ux2 assertion (the lead ruled H1's fix the source); S2's other Q1 fixes are kept.
 - Gates: tsc 0; vitest 2,708 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-011.md).
+<!-- change: 20261226-claude-h1-007 -->
+### 20261226-claude-h1-007 — preview e2e drift: skip E6's tour, Case Files → Bestiary, offline skipped under preview
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- `tests/e2e/session.mjs` adds `PREVIEW`, `featureOn` and `skipTour`, a locator handler on E6's premise card that the `app` fixture installs. `tabs.e2e` expects the Bestiary when it is on, and `offline.e2e` skips under preview (no service worker by design).
+- Evidence, both projects, --trace off:
+  - demo tree under VITE_PREVIEW: 56 failed before, 6 after (151 passed, 3 skipped);
+  - demo tree, normal build: 1 failed;
+  - claude/v1-h1, normal build: 155 passed, 0 failed.
+- The remaining failures are real layout bugs, routed: E3's raid event strip squeezes the board (5 tests), and S4's Gear detail panel leaves an 18 px tile sliver (1 test). [Work log](worklogs/claude/20261226-claude-h1-007.md).
+
