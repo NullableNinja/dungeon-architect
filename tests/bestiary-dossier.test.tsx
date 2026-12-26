@@ -148,5 +148,9 @@ describe('page-complete ceremony (docs/75 §5)', () => {
     expect(many).toContain('3 pages complete'); expect(many).toContain('Claim all');
     expect(many).toContain('Day One'); expect(many).toContain('The Old Building');
     expect(many).toMatch(/50 gems|\+50/); // 10 + 25 + 15
+    const cases = text(renderToStaticMarkup(<PageCompleteBody pageId="visitors-special" pageIds={['visitors-special', 'visitors-knight']} onClaim={() => {}} onClose={() => {}} />));
+    expect(cases).toContain('Legendary Chest'); expect(cases).toContain('Rare Chest'); expect(cases).toContain('+30');
+    const { chestOf } = await import('../src/v04/ui/bestiary/dossier/PageComplete');
+    expect(chestOf('visitors-special')).toBe('Legendary Chest'); expect(chestOf('visitors-mage')).toBe('Rare Chest'); expect(chestOf('board-old')).toBeNull();
   });
 });

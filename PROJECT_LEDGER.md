@@ -6603,3 +6603,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Checked live through the hub at 390×844 (20h save): Claim all lists 6 pages, +85 gems and 5 cosmetics, with one Claim all. Shot: `worklogs/claude/e4-shots/hub-claimall.webp` (the old `ceremony.webp` is removed).
 - Evidence: tsc 0; `npx vitest run` 201 files passed, 34 skipped; 2634 tests passed, 180 skipped.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-015.md).
+
+<!-- change: 20261226-claude-v1-e4b-007 -->
+### 20261226-claude-v1-e4b-007 — E4b: the ceremony shows the Case Files chests (Rare per class page, Legendary for Special Cases)
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), at E4's request.
+- `PageComplete` adds a "Free chest" line from E4's `pageDef(id).album` and album.ts's rewards. Merged `claude/v1-build` 8242518 and `claude/v1-e4` d0321fb.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2676 passed, 180 skipped, 2 failed: `art-int-scenes` and `ca1-art-wiring`, which fail the same on a clean `claude/v1-build` 8242518 (base, reported to the lead). [Work log](worklogs/claude/20261226-claude-v1-e4b-007.md).

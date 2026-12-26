@@ -7,6 +7,15 @@ import { MonsterSprite, directorPortraitUrl } from '../../art05';
 import { Takeover } from '../../shell/Popup';
 import { v05File } from '../../artFiles';
 import { BESTIARY, artUrl, pageDef } from './content';
+import { isBestiaryPageId, pageDef as enginePage } from '../../../engine/bestiary/pages';
+import { PAGE_REWARD, SPECIAL_REWARD } from '../../../engine/album';
+
+/** A Case Files page keeps its album reward: a Rare Chest per class page, a Legendary Chest for Special Cases. */
+export function chestOf(id: string): 'Rare Chest' | 'Legendary Chest' | null {
+  const album = isBestiaryPageId(id) ? enginePage(id).album : undefined;
+  if (!album) return null;
+  return (album === 'special' ? SPECIAL_REWARD : PAGE_REWARD).chest === 'legendary' ? 'Legendary Chest' : 'Rare Chest';
+}
 import { cue } from './cues';
 import './dossier.css';
 
@@ -84,10 +93,11 @@ export function PageCompleteBody({ pageId, pageIds, onClaim, onClose, claimed = 
     <div className="bd-cer-body">
       <p className="bd-cap">{many ? 'Claim all' : 'Page complete'}</p>
       <h2 className="bd-cer-title">{title}</h2>
-      {many ? <ul className="bd-cer-pages">{pages.map((p, i) => <li key={p.id} style={{ ['--i' as string]: i }}><b>{p.name}</b>{p.gems > 0 && <span>+{p.gems}</span>}</li>)}</ul>
+      {many ? <ul className="bd-cer-pages">{pages.map((p, i) => <li key={p.id} style={{ ['--i' as string]: i }}><b>{p.name}</b><span>{[p.gems > 0 ? `+${p.gems}` : '', chestOf(p.id) ? `+ ${chestOf(p.id)}` : ''].filter(Boolean).join(' ')}</span></li>)}</ul>
         : page.flavour && <p className="bd-cer-flavour">{page.flavour}</p>}
       {!many && <div className="bd-cer-faces" aria-hidden="true">{faces(page.id).map((f, i) => <span key={f.key} style={{ ['--i' as string]: i }}>{f.node}</span>)}</div>}
       {total > 0 && <p className="bd-cer-gems" aria-label={`${total} gems`}>{gem && <img src={gem} alt="" />}<b>+{gems}</b><span>gems</span></p>}
+      {pages.filter(p => chestOf(p.id)).map(p => <p key={`chest:${p.id}`} className="bd-cer-cos"><span className="bd-cap">Free chest</span>{chestOf(p.id)}{many ? ` · ${p.name}` : ''}</p>)}
       {looks.map(p => <p key={p.id} className="bd-cer-cos"><span className="bd-cap">{p.cosmetic!.kind.startsWith('title') ? 'New title' : 'New look'}</span>{p.cosmetic!.name}</p>)}
       {done ? <>
         <p className="bd-cer-stamp" role="status">Claimed</p>
