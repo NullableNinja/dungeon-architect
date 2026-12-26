@@ -6369,6 +6369,46 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged claude/v1-build (36a8227), S7 (cd61709, with lead-owned commit 891e72b), S4 (b3611fb), S2 (e83e6ac) and S5 (3ab1b11). Only the ledger conflicted; one auto-merged duplicate block was dropped. The board has no diff against v1-build.
 - Gates on 84f18414: tsc 0; vitest 2,618 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS on every merge. [Work log](worklogs/claude/20261226-claude-v1-i1-002.md).
 
+<!-- change: 20261226-claude-v1-s2-005 -->
+### 20261226-claude-v1-s2-005 — S2: E6 hooks (raid.fork, raid.trap, raid.boss-room; New · Auto; the one-line party card)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). The board's boss-room plate and trap tap gain a `data-coach` attribute in the raid only (no art or geometry change). The chrome rule gains `autoNew` and `partyLine` so E6 drives them without S2 importing engine/intro. [Work log](worklogs/claude/20261226-claude-v1-s2-005.md).
+
+<!-- change: 20261226-claude-s6-001 -->
+### 20261226-claude-s6-001 — S6 burst 1: the Menu as a help hub, "What should I do next?", the question-first Handbook, Where did it go?
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6, branch `claude/v1-s6`, to I1).
+- New in `src/v04/ui/help/`: the answer (`whatNext.ts`, over the Now cell's ranking; adds raid-in-progress, report, the boss-room loop fix, loss and promotion lines, "All caught up"), a runner, the Menu sheet with search, quick settings and help rows, Handbook chapters of questions with answers first and Go there, and "Where did it go?" with only this build's moves (merge-map rows wait, `live: false`).
+- Found and reported (not S6's paths): a fresh company's free hire is posted in the Mid-boss room while the Mini-boss room stays empty, which keeps the "move a monster" loop going. Evidence: `tests/help-hub.test.tsx` 15 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-001.md).
+
+<!-- change: 20261226-claude-s6-002 -->
+### 20261226-claude-s6-002 — S6: V04App mounts the help hub (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `V04App.tsx` swaps the three-item Menu pop-over for `HelpMenu`; quick settings write the same settings state; the Handbook drawer takes `initial` and `onGo`. The e2e Menu helpers follow the sheet. [Work log](worklogs/claude/20261226-claude-s6-002.md).
+
+<!-- change: 20261226-claude-s6-003 -->
+### 20261226-claude-s6-003 — S6: "Where did it go?" rows follow the v1.0 switches
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). Merge-map rows appear when their switch in `engine/features.ts` is on (`endless`, `bestiary`, `liveEvents`, `currencyMerge`); the Memo, Boardroom and Forge-section rows wait for their rooms. Evidence: help-hub 16 passed; full vitest 2591 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-s6-003.md).
+
+<!-- change: 20261226-claude-s6-004 -->
+### 20261226-claude-s6-004 — S6: the axe walk checks the Menu as a sheet
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `a11y.e2e.mjs` waits for the Menu dialog instead of the retired pop-over. Evidence: a11y e2e 14 passed (phone, small), 0 serious axe findings on the help hub. [Work log](worklogs/claude/20261226-claude-s6-004.md).
+
+<!-- change: 20261226-claude-s6-005 -->
+### 20261226-claude-s6-005 — S6 burst 1 hand-back: shots and gates
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). Shots in `worklogs/claude/s6-shots/`. Gates: tsc 0; vitest 2591 passed, 0 failed; phone e2e 78 passed, 0 failed; a11y e2e 14 passed on phone and small. LONG_GUARDS not run (no engine or economy file touched). [Work log](worklogs/claude/20261226-claude-s6-005.md).
+
+<!-- change: 20261226-claude-s6-006 -->
+### 20261226-claude-s6-006 — S6: Ready for Dungeon N outranks the answer; the walkthrough can hide it
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). The answer takes the engine's Ready prompt (doc 70 §3.6.6) and puts it first, in the engine's words. The Menu takes `showNext` for the walkthrough's `introAllows(c, 'next_step')`. Both are wired in V04App once progression.ts and engine/intro reach claude/v1-build. Evidence: help-hub 18 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-006.md).
+
+<!-- change: 20261226-claude-s6-007 -->
+### 20261226-claude-s6-007 — S6: coach targets on the menu controls (proposed to E6)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `data-intro="menu"` on the HUD menu button and `data-intro="next-step"` on the answer's Go; inert until E6 adds them to `COACH_TARGETS`. Evidence: help-hub 18 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-007.md).
+
+
+<!-- change: 20261226-claude-v1-i1-003 -->
+### 20261226-claude-v1-i1-003 — I1: S2 (E6 hooks) and S6 help hub integrated into claude/v1-ui; S3 held for the Crew wording ruling
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (4b829e3), S2 (f4438ea) and S6 (37a448e, with lead-file commit c47c1e3). S3 89efb25 is held until it restores the mock-up's "open desks / Staffing plan" (lead ruling). BoardStage changes are S2's attributes only.
+- Gates on b81e7a2b: tsc 0; vitest 2,640 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS on every merge. [Work log](worklogs/claude/20261226-claude-v1-i1-003.md).
 <!-- change: 20261226-claude-decisions-009 -->
 ### 20261226-claude-decisions-009 — decisions from Q1's first playtest: the fix is the loudest button; boss rooms fill in route order when short-handed
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Two rows in doc 43, from `docs/qa/v1/00_BASELINE.md` (`claude/v1-q1` 6e747ba). [Work log](worklogs/claude/20261226-claude-decisions-009.md).
@@ -6477,5 +6517,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The footer is the kit's `FootBar`, "N open desks", with the Staffing plan as the one primary. Staff every desk (bill first) is back in the menu, and "desk" wording is back. The kit, the numbers and the card changes stay. [Work log](worklogs/claude/20261226-claude-v1-s3-008.md).
 
 <!-- change: 20261226-claude-v1-s3-009 -->
-### 20261226-claude-v1-s3-009 — merge `claude/v1-build` (8242518, v0.32.0) and `claude/v1-ui` (4dc220f) into `claude/v1-s3`
+### 20261226-claude-v1-s3-009 — merge `claude/v1-build` (8242518, v0.32.0) into `claude/v1-s3`
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with the duplicate change ids removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-009.md).
+
+<!-- change: 20261226-claude-v1-s3-010 -->
+### 20261226-claude-v1-s3-010 — merge `claude/v1-ui` (4dc220f) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-010.md).
