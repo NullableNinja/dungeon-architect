@@ -6505,3 +6505,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - removes K1's own accidental override of `--r-absurd`;
   - drops the `.cr-count`/`.sb-chip` stopgap now that S3 has the fix.
 - **Gates:** tsc 0; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-010.md).
+
+<!-- change: 20261226-claude-v1-k1-011 -->
+### 20261226-claude-v1-k1-011 — K1: SoftWallLine renders E1b's soft-wall line verbatim
+- Date: 2026-12-26 UTC. Actor: Claude (K1), for I1 (S3, S4 and S5 use it under their level buttons).
+- `<SoftWallLine line={softWall(...).line} />` renders E1b's sentence in the `k-softwall` style, both forms included, and nothing when the line is empty.
+- **Gates:** tsc 0; `k1-kit` 24/24; full vitest 2629 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-011.md).
