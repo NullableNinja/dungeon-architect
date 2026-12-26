@@ -10167,3 +10167,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-031 — demo refresh: v1-ui round 25, v1-features; the s5-029 ledger block matches v1-ui's
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ f7336408 (5f55a171) and v1-features @ 4a66474c; ledger only. s5-028, -029 and -030 are byte-identical to v1-ui's. Skipped: none.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-031.md).
+
+<!-- change: 20261226-claude-v1-town-029 -->
+### 20261226-claude-v1-town-029 — Tommy: Competitor Analysis is a Town place; Case Files and Board Meeting in the Directory
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's urgent request.
+- The Competitor Analysis place shows the visit or the vouchers. It is a to-do when a report waits or a visit can start. Go in opens it in the Company room until S5 gives it a room.
+- New Directory rows for Case Files and Board Meeting, with badges. The Boardroom place no longer double-counts envelopes.
+- Gates: tsc 0; vitest 3,702 passed; town e2e green. [Work log](worklogs/claude/20261226-claude-v1-town-029.md).
