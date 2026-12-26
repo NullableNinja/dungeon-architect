@@ -6155,3 +6155,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e2b-002 — lint: `ui/endless` sheets are linted token-only like system/ (one line, outside E2b's paths)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). A small separate commit (doc 78 §2) for the lead or its owner to accept or revert.
 - `tests/v1-system-lint.test.ts` adds `src/v04/ui/endless` to `SYSTEM_DIRS`, so new Endless sheets must use tokens only instead of tripping the "no new old-style sheet" ratchet. No baseline change. [Work log](worklogs/claude/20261226-claude-e2b-002.md).
+
+<!-- change: 20261226-claude-e2b-001 -->
+### 20261226-claude-e2b-001 — E2b: the Endless Dungeon's Overtime run, pay with brakes, results (engine + UI, behind `endless`)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b, doc 78 §1.5). Design: doc 71 §2 (`claude/endless-pvp`). Status: READY FOR REVIEW; switch `endless` stays off.
+- **Engine** (`src/v04/engine/endless/run*.ts`):
+  - each floor a party walks one lap of the board (dice, traps, staffed rooms, campfires, shrines, card shrines), then the three boss rooms; held = party down; +8% a floor; crew HP carries;
+  - every 10th floor the corporate raider (one lap, crates at 25/50/75/100%, can't be lost), every 25th the Nemesis with its own memory and counter (+1 permit once);
+  - ends on Clock out, a floor not held, or past floor 200; the bank (gold, souls, crew XP, crates) is always paid exactly once; fast-forward to best − 5; tickets 1 to start, +1 every 8 h, cap 3;
+  - pay: 10% of P(k) × (1 + 4%(f − 1)), with code brakes: per floor ≤ 60% of frontier gold per minute, per run ≤ 3 frontier raid-1 pays (a steady day under 10 frontier raids). P(n) is today's `raidPot(n, 1)` until E1b's progression.ts (one-line swap, `PAY_CURVE`);
+  - pure save repair and the Overtime migration; `runSource.ts` is the one seam to E2 (placeholder board: the deepest staffed HQ dungeon).
+- **UI** (`src/v04/ui/endless/run*`): the Overtime card, the run screen on the live BoardStage diorama (1/2/4×, Auto, Skip, Fast-forward, card pick), the results summary. Tokens only.
+- **Evidence:** `tsc` 0; `tests/endless-run*.test.ts(x)` 147 passed; full vitest 2722 passed, 180 skipped; `LONG_GUARDS=1` balance and replay 63 passed; 390×844 shots in the work log. Phone e2e not run (not mounted in the app yet).
+- **Open:** E2's interface (proposed, no reply yet); the lead registers `repairEndlessFarm` and `farmFromProjects` when Special Projects retires; E1b's curve; Director seat, event stickers and the Ready-prompt rule later. [Work log](worklogs/claude/20261226-claude-e2b-001.md).
