@@ -372,7 +372,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <HeatMeter raid={r} />
     {/* S2 HUD line 2: one clock. The alarm track with the three boss rooms, the next one in rolls, and its odds (a chip: it opens the threat read) */}
     <section className="rr-status s2-hud-alarm" aria-label="Raid status">
-      <HudAlarm company={company} r={r} gates={gates} run={run} ahead={aheadShort} onOpen={() => setThreatOpen(true)} open={threatOpen} />
+      <HudAlarm company={company} r={r} gates={gates} run={run} ahead={aheadShort} onOpen={() => setThreatOpen(true)} open={threatOpen} withCard={starting && !(champion && showIntro) && !awayUp} />
       {/* v0.8 board legibility */}<LegendButton className="rr-legend" iconOnly withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} />
     </section>
     <div className="v5-board-wrap" data-coach="raid.board" ref={boardBox}>
@@ -508,12 +508,12 @@ function BattleOverlay({ company, r, d, act, speed, onSpeed, intro, manual, star
 export { oddsN8 } from './raid/odds'; // I1 ruling (LANGUAGE N8)
 
 /** S2 HUD line 2: the alarm track (three boss rooms on it), "Roll 3 of 24 · Mini-boss in 5 rolls", and the next room's odds. */
-function HudAlarm({ company, r, gates, run, ahead, onOpen, open }: { company: CompanyState; r: RaidState; gates: [number, number, number]; run: boolean; ahead: string; onOpen: () => void; open: boolean }) {
+function HudAlarm({ company, r, gates, run, ahead, onOpen, open, withCard = false }: { company: CompanyState; r: RaidState; gates: [number, number, number]; run: boolean; ahead: string; onOpen: () => void; open: boolean; /** the first-raid card is up and reads every room: share it */ withCard?: boolean }) {
   // v1.0 QA V1-04 (C10): the read (battle previews) follows one render behind, so a roll paints first.
   // Q3 (perf R-1): the read (battle previews) is never in the tap's task: the first render has none (initial value null)
   // and later turns follow one render behind (v1.0 QA V1-04).
   const later = useDeferredValue<CompanyState | null>(company, null);
-  const t = useMemo(() => (later ? nextGateRead(later) ?? undefined : undefined), [later]); // one room, cached across plain moves
+  const t = useMemo(() => (later ? nextGateRead(later, withCard) ?? undefined : undefined), [later, withCard]); // one room, cached across plain moves
   const o = t ? oddsN8(t) : null, word = o?.word ?? null;
   // Named by its visible text (axe label-content-name-mismatch); the track's own label is read inside it.
   return <button type="button" className="s2-alarm" data-coach="raid.alarm" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>

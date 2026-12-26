@@ -8919,3 +8919,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-022 — Dungeons: the board's "Edit" button says "Remodel" (Q1 Remodel item 7)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), at S5's request. The label and aria-label now match the Remodel screen.
 - Gates: tsc 0; vitest 3,315 passed; dungeons, remodel and town e2e 10/10. [Work log](worklogs/claude/20261226-claude-v1-town-022.md).
+
+<!-- change: 20261226-claude-v1-s2-015 -->
+### 20261226-claude-v1-s2-015 — S2: Defend tap at the budget: the HUD reuses the first-raid card's read (20h 103 ms, fresh 92 ms)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). Presentation only; merges claude/v1-ui. [Work log](worklogs/claude/20261226-claude-v1-s2-015.md).
