@@ -129,16 +129,17 @@ export function ToolRow({ count, children }: { count: ReactNode; children?: Reac
 /**
  * A gold-framed item tile: the art centred, "Lv 21" bottom-left, a red diamond and the dark rarity letter bottom-right,
  * the wearer's portrait in the top-right corner. Selected = a rarity-coloured frame.
+ * Its name starts with the visible text, "Lv 21 M", then the item, the rarity word and the wearer (WCAG 2.5.3, label in name).
  */
 export function ItemTile({ art: a, level, rarity = 'common', wearer, wearerName, selected, name, onClick, dim }: {
   art: Art; level: ReactNode; rarity?: KitRarity; wearer?: Art; wearerName?: string; selected?: boolean; name: string; onClick?: () => void; dim?: boolean;
 }) {
   const r = RARITY[rarity];
   return <button type="button" className={cx('k-tile', 'k-tile--item', 'ds-press', dim && 'is-dim')} style={rcStyle(rarity)} aria-pressed={!!selected}
-    aria-label={`${name}, ${r.name}, level ${typeof level === 'string' || typeof level === 'number' ? level : ''}${wearer ? `, worn${wearerName ? ` by ${wearerName}` : ''}` : ''}`} onClick={onClick} data-rarity={rarity}>
+    aria-label={`Lv ${typeof level === 'string' || typeof level === 'number' ? level : ''} ${r.letter}, ${name}, ${r.name}${wearer ? `, worn${wearerName ? ` by ${wearerName}` : ''}` : ''}`} onClick={onClick} data-rarity={rarity}>
     {art(a)}
     {wearer != null && <span className="k-wearer" aria-hidden="true">{art(wearer, 'k-wearer-img')}</span>}
-    <span className="k-tile-foot" aria-hidden="true"><span className="k-tile-lv">Lv {level}</span><i className="k-gem" /><span className="k-rar">{r.letter}</span></span>
+    <span className="k-tile-foot" aria-hidden="true"><span className="k-tile-lv">Lv {level}</span>{' '}<i className="k-gem" />{' '}<span className="k-rar">{r.letter}</span></span>
   </button>;
 }
 /** A grid of tiles, 4 across (List rooms). */

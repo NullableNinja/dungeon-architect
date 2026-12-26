@@ -48,8 +48,12 @@ describe('K1 kit components', () => {
     const host = mount(<ItemTile art="bow.webp" level={21} rarity="mythic" name="Performance Bow" wearer="w.webp" wearerName="Rivet" selected onClick={onClick} />);
     const b = host.querySelector('button.k-tile.k-tile--item')!;
     expect(b.getAttribute('aria-pressed')).toBe('true');
-    expect(b.getAttribute('aria-label')).toBe('Performance Bow, Mythic, level 21, worn by Rivet');
+    expect(b.getAttribute('aria-label')).toBe('Lv 21 M, Performance Bow, Mythic, worn by Rivet');
     expect(b.querySelector('.k-tile-lv')!.textContent).toBe('Lv 21');
+    // WCAG 2.5.3 (S4's axe label-content-name-mismatch): the name starts with the visible text, spaces included
+    const visible = b.querySelector('.k-tile-foot')!.textContent!.replace(/\s+/g, ' ').trim();
+    expect(visible).toBe('Lv 21 M');
+    expect(b.getAttribute('aria-label')!.startsWith(visible)).toBe(true);
     expect(b.querySelector('.k-rar')!.textContent).toBe('M');
     expect(b.querySelector('.k-wearer img')).toBeTruthy();
     expect((b as HTMLElement).style.getPropertyValue('--rc')).toBe(RARITY.mythic.color);

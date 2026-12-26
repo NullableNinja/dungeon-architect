@@ -6483,3 +6483,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:**
   - tsc 0; build 0; phone e2e 78/78.
   - Full vitest 2626 passed. Two failures, `art-int-scenes` and `ca1-art-wiring`, also fail on clean `claude/v1-build` 8242518; they are not from this branch. [Work log](worklogs/claude/20261226-claude-v1-k1-007.md).
+
+<!-- change: 20261226-claude-v1-k1-008 -->
+### 20261226-claude-v1-k1-008 — K1: ItemTile passes axe label-in-name (WCAG 2.5.3), for S4's Gear
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- The tile's name now starts with its visible text ("Lv 21 M, Performance Bow, Mythic, worn by Rivet"), and the foot's spans carry real spaces, because axe had read the visible text as "Lv 21M".
+- **Evidence:** axe on the kit gallery with the experimental rule on went from 19 failures to clean. `k1-kit` 23/23; full vitest 2627 passed, with only the two base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-008.md).
