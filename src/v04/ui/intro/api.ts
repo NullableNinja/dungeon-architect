@@ -23,7 +23,6 @@ export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
   roll: ['raid.roll'],
   speed: ['battle.speed', 'raid.speed'],
   auto: ['raid.autopilot'],
-  'card-offer': ['raid.first-card'],
   'boss-room': ['raid.boss-room', 'raid.alarm'],
   battle: ['battle.teams'],
   'trap-tile': ['raid.trap'],

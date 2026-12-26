@@ -260,3 +260,30 @@ describe('the E6 walkthrough on HQ (introAllows)', () => {
     await r.done(); r.host.remove();
   });
 });
+
+describe('E8 and E1b seams on the hub and the Career sheet (S5)', () => {
+  it('the rank card says the next rank as E8 words it (rankGoalLine), unless the cap explains instead', async () => {
+    const { rankGoalLine } = await import('../src/v04/engine/promotion');
+    for (const name of ['8h', '20h']) {
+      const c = load(name);
+      const { host, done } = await render(c, Date.now());
+      const line = rankGoalLine(c), shown = host.querySelector('[data-rank-goal]')?.textContent ?? null;
+      if (line && !rankCapInfo(c).capped) expect(shown).toBe(line); else expect(shown).toBeNull();
+      await done();
+    }
+  });
+  it('an attribute shows E1b\'s soft-wall line exactly when softWall gives one', async () => {
+    const { softWall } = await import('../src/v04/engine/progression');
+    const { CareerSheet } = await import('../src/v04/ui/hq/CareerSheet');
+    const c = load('20h');
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await rAct(async () => root.render(<CareerSheet company={c} act={() => {}} />));
+    for (const li of host.querySelectorAll<HTMLElement>('[data-core]')) {
+      const core = li.dataset.core as Parameters<typeof softWall>[2];
+      const want = li.dataset.capped ? '' : softWall(c, 'rank', core).line;
+      expect(li.querySelector('.k-softwall')?.textContent ?? '').toBe(want);
+    }
+    await rAct(async () => root.unmount());
+  });
+});

@@ -76,10 +76,12 @@ describe('What should I do next?', () => {
     const flip: CompanyState = { ...c, lastOutcome: { ...c.lastOutcome!, won: !c.lastOutcome!.won } };
     const b = whatNext(flip, NOW, TODAY);
     expect((b.kind === 'report' ? b.step! : b.more[0]!).text).toBe(want(flip));
-    // 3h: 11 monsters idle with a lost report up: posting them leads
+    // 3h: 11 monsters idle with a lost report up. The lead's ruling (H1-010): after a loss the odds fix (the engine's
+    // `advice:` row) leads; the report is still the second row, and posting the idle monsters stays on the list.
     const h3 = whatNext(fixture('3h'), NOW, TODAY);
-    expect(h3.step!.id).toBe('post-idle');
+    expect(h3.step!.id).toMatch(/^advice:/);
     expect(h3.more[0]!.id).toBe('read-report');
+    expect(h3.more.map(m => m.id)).toContain('post-idle');
   });
   // Behaviour, not step ids (I1): the source fix may live in ux2/nowSteps (S2) or here; either way these hold.
   it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap, leaving no boss room empty', () => {
@@ -343,7 +345,10 @@ describe("Tommy's playtest: Risky leads with the best fix; a branch that pays ba
     expect(crewPower(a.step!.apply!(c), frontierOf(base).n)).toBeGreaterThan(crewPower(c, frontierOf(base).n));
   });
   it('a free fix (idle monsters, the Chair…) still leads a Risky dungeon', () => {
-    expect(whatNext(fixture('8h'), NOW, TODAY).step!.id).toBe('post-idle');
+    // 8h has a lost report up: by the lead's ruling (H1-010) the engine's odds fix leads, never a second Risky pick on top.
+    const h8 = whatNext(fixture('8h'), NOW, TODAY);
+    expect(h8.step!.id).toMatch(/^advice:/);
+    expect([h8.step, ...h8.more].filter(s => s?.id.startsWith('risky:'))).toHaveLength(0);
     expect(whatNext(fixture('20h'), NOW, TODAY).step!.id).toMatch(/^chair:/);
   });
   it('a Branch Office buy that pays back within an hour ranks among the rows, with its gain and payback', () => {
@@ -404,5 +409,16 @@ describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyF
   it('V04App passes the engine prompt to HelpMenu', () => {
     const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
     expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
+  });
+});
+
+describe('lead ruling (H1 h1-010): after a loss the engine\'s first row is not overridden', () => {
+  it('the boss-room override runs only when no loss is waiting', () => {
+    const c = newCompany('s6-ruling', 0);
+    expect(whatNext(c, NOW, TODAY).step!.id).toMatch(/^boss-move:/); // no loss: the one-tap move
+    const lost = { ...c, lossStreak: 1 };
+    const a = whatNext(lost, NOW, TODAY);
+    expect(a.step!.id.startsWith('boss-move:')).toBe(false); // the engine's own first row leads
+    expect(a.step!.id).toBe(uxNextSteps(lost, NOW, TODAY, 1)[0]!.id);
   });
 });

@@ -23,7 +23,7 @@ import { MAX_RANK, TUNING } from './data';
 import { dungeonName, reviewRaids } from './data05';
 import { claimableCount } from './daily';
 import { directorsOf, seatOf } from './directors';
-import { emptyDesks, raidsToClear, tempsAt, type DungeonState } from './dungeon';
+import { emptyDesks, hireManager, raidsToClear, tempsAt, type DungeonState } from './dungeon';
 import { attributeCost, canPromote, rankCap } from './economy';
 import { autoEquip } from './equip';
 import { FIRST_SESSION, isInterim } from './firstSession';
@@ -99,7 +99,8 @@ function freeSteps(c: CompanyState, now: number, today: string, max: number): Ne
   if (full()) return out;
   // Smaller free wins.
   const interim = c.dungeons.find(x => x.cleared && isInterim(x));
-  if (interim) out.push({ id: `supervisor-permanent:${interim.n}`, text: 'Make your supervisor permanent', why: `D${interim.n} earns ${FIRST_SESSION.interimPct}% until you do.`, cost: 'Free', free: true, go: { office: interim.n } });
+  // H1 (20261226-claude-h1-010): Go makes it permanent in place (it used to open the board and leave it to the player).
+  if (interim) { const n = interim.n; out.push({ id: `supervisor-permanent:${n}`, text: 'Make your supervisor permanent', why: `D${n} earns ${FIRST_SESSION.interimPct}% until you do.`, cost: 'Free', free: true, go: { apply: true }, apply: x => hireManager(x, n, now) }); }
   if (full()) return out;
   if (c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank) && !rankCapped(c) /* v1 E8 */) {
     out.push({ id: 'promote', text: 'File for promotion', why: `Rank ${c.rank + 1} raises every training cap.`, cost: 'Free', free: true, go: { tab: 'company' } });
@@ -126,6 +127,18 @@ function freeSteps(c: CompanyState, now: number, today: string, max: number): Ne
 
 /** Up to `max` next steps, free blockers first (see the module comment). Deterministic for a company, time and day. */
 export function nextSteps(c: CompanyState, now: number, today: string, max = NEXT_STEPS_MAX): NextStep[] {
+  // H1 (20261226-claude-h1-010, the lead's ruling): after a lost raid the fix that moves the odds most comes first,
+  // ahead of the supervisor, the Briefing and every other non-combat row.
+  const lost = c.lastOutcome && !c.lastOutcome.won && !c.lastOutcome.abandoned ? c.lastOutcome.dungeon : null;
+  let fix: Advice | undefined;
+  if (lost !== null && !c.raid) { try { fix = getStronger(c, lost, 1).find(a => a.kind !== 'replay'); } catch { fix = undefined; } }
+  if (fix) {
+    const first: NextStep = { id: `advice:${fix.kind}`, text: fix.title, why: `The fix that moves the odds most for the next raid. ${fix.detail}`.trim(), cost: costText(fix), free: !fix.cost, go: { apply: true }, apply: fix.apply };
+    return [first, ...nextStepsAfter(c, now, today, max).filter(r => r.id !== first.id && !(fix!.kind === 'staff' && fix!.title.startsWith('Post ') && r.id === 'post-idle') && !(fix!.kind === 'equip' && r.id === 'equip'))].slice(0, max);
+  }
+  return nextStepsAfter(c, now, today, max);
+}
+function nextStepsAfter(c: CompanyState, now: number, today: string, max: number): NextStep[] {
   const rows = freeSteps(c, now, today, max);
   if (rows.length < max) {
     const d = frontierOf(c);

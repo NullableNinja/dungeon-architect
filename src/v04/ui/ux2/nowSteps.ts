@@ -10,6 +10,8 @@ import { themeText } from '../../engine/content05';
 import { abbreviate } from '../../engine/format';
 import { NEXT_STEPS_MAX, nextSteps, type NextStep } from '../../engine/nextStep';
 import { idleMonsters, relocateSource, relocateTeam, staffAll } from '../../engine/staffing';
+import { hire, tavernRarities } from '../../engine/actions';
+import { hireCostFor } from '../../engine/roster';
 import { applyTrainBatch, promotionPath, trainBatch } from './batch';
 
 const nameOf = (d: { n: number; theme: Parameters<typeof themeText>[0] }) => dungeonName(d.n, themeText(d.theme).name);
@@ -25,6 +27,10 @@ export function batchStep(c: CompanyState, s: NextStep): NextStep {
     return { ...s, text: k > 1 ? `Post all ${plan.moves.length} idle monsters` : s.text, go: { apply: true }, apply: safe(x => staffAll(x).company) };
   }
   if (s.id.startsWith('boss-desk:') && 'boss' in s.go && idleMonsters(c).length === 0) {
+    // H1, Q1-004 (20261226-claude-h1-006): with a free hire waiting, one tap hires, and a new hire guards an empty boss
+    // room first (staffing's COVER_ORDER), so the card does the whole job instead of pointing at an empty break room.
+    const free = c.raid ? -1 : c.tavern.candidates.findIndex((type, i) => hireCostFor(c, type, tavernRarities(c)[i]) === 0);
+    if (free >= 0) return { ...s, text: `Hire a monster for the ${GATE_NAME[s.go.boss]}`, why: 'A free hire is waiting. New hires guard an empty boss room first, so parties have to fight there.', cost: 'Free', go: { apply: true }, apply: safe(x => hire(x, free)) };
     return { ...s, text: `Move a monster into the ${GATE_NAME[s.go.boss]}`, why: 'Nobody is idle. Tap the room: one tap moves a room guard in, so parties have to fight there.' };
   }
   if (s.id.startsWith('train-free:')) {

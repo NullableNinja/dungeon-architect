@@ -1,3 +1,4 @@
+import { withAwayFloor } from './awayPay'; // Q1-025: economy v2 away pay
 import { shareMult } from './buyout';
 import { BRANCH, EMPIRE_RULES, branchTakings, legacyLevel, trayPayHours } from './branchRules'; // Package C rules batch 1
 import { gearPerManagerHour, grantManagerGear } from './treasury';
@@ -446,7 +447,7 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
   const perk = perkPayMult(d); // Package A 05: +10% supervisor pay here (a review perk)
   const branches = EMPIRE_RULES.branches; // Package C batch 1: branch takings (no staff or tile terms); souls and gear at today's rates
-  const rate = branches ? branchTakings(d.n, level, (d.manager as { grade?: number }).grade ?? 0) : incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level);
+  const rate = withAwayFloor(c, d, branches ? branchTakings(d.n, level, (d.manager as { grade?: number }).grade ?? 0) : incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level)); // Q1-025: the v2 frontier floor (unchanged off)
   const [gold, goldDust] = split(carried.gold, rate * t.supervisorMult * synergyIncomeMult(d) * pay * share * perk); // v0.8 franchise: +2% per synergy; v0.10 R-082
   const soulLevel = branches ? legacyLevel(level) : level;
   const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, soulLevel) * pay * share * perk);

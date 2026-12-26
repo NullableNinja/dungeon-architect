@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import {
   buyAttribute, promote, buySoulLevel, hire, equip, unequip, levelItem, mergeItems, toggleLock, sellItem, carriedLevel,
@@ -25,6 +26,11 @@ function playRaid(c: CompanyState): CompanyState {
   }
   return c;
 }
+
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); tests/currency-merge.test.ts covers the merge.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('company attributes and ranks', () => {
   it('buys the first level free, charges for later ones, and never goes negative', () => {

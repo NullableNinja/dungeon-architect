@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import type { CompanyState } from '../engine/company';
 import { monsterText } from '../engine/content';
 import { CONTRACT, MYTHIC_CONTRACT } from '../engine/data07';
+import { contractBalance, contractTerms } from '../engine/store/gemRules'; // E5: souls with the Store on (gems never buy power)
 import { abbreviate } from '../engine/format';
 import {
   LEGENDARY_IDS, contractArtBlock, contractGuaranteesNew, contractPity, hireContract, mythicContract, mythicGuaranteesNew, mythicPity, promoteDonors,
@@ -9,7 +10,6 @@ import {
 } from '../engine/roster';
 import { monsterRarity } from '../engine/recruit';
 import { crewGradeOpen, whyCapped } from './crew/caps'; // E8's caps
-import { contractBalance, contractTerms } from '../engine/store/gemRules'; // E5: the Store's contract terms
 import { promoteAndPlace } from '../engine/staffing';
 import { monsterStats } from '../engine/stats';
 import type { MonsterInstance, MonsterRarity } from '../engine/types';
@@ -28,10 +28,13 @@ export function RarityBadge({ rarity }: { rarity: MonsterRarity }) {
   return <span className={`v7-rarity-badge rarity-${rarity}`} data-rarity={rarity}>{RARITY_NAMES[rarity]}</span>;
 }
 
-/** Treasury / tavern card: gem Hiring Contract (legendary) and Mythic Contract, with their pity counters. */
+/**
+ * Treasury / tavern card: Hiring Contract (legendary) and Mythic Contract, with their pity counters. E5 (DEMO-2, the
+ * lead's ruling): the price and currency come from `contractTerms`, so with the Store on contracts are paid in souls
+ * (the Mythic from D11) and no gem price shows on a power item; with the switch off, the shipped 150 / 600 gems.
+ */
 export function HiringContractCard({ company, act }: { company: CompanyState; act: Act }) {
   const lastSign = useRef(0); // UI review: a double-tap must not sign twice
-  const gems = company.gems ?? 0;
   const owned = new Set(company.monsters.map(m => m.type));
   const artBlock = contractArtBlock(); // v0.8 WP-07: only types with finished art can be pulled
   const row = (kind: 'legendary' | 'mythic') => {
@@ -53,7 +56,7 @@ export function HiringContractCard({ company, act }: { company: CompanyState; ac
     </div>;
   };
   return <section className="v7-contracts" data-hiring-contracts>
-    <h3 className="v4-section-title">Executive search <small>{LEGENDARY_IDS.filter(id => owned.has(id)).length} of {LEGENDARY_IDS.length} legendary types on staff · {gems} gems</small></h3>
+    <h3 className="v4-section-title">Executive search <small>{LEGENDARY_IDS.filter(id => owned.has(id)).length} of {LEGENDARY_IDS.length} legendary types on staff · {abbreviate(contractBalance(company, contractTerms(company, 'legendary')))} {contractTerms(company, 'legendary').currency}</small></h3>
     {artBlock && <p className="v4-muted" data-contract-block>{artBlock}</p>}
     {row('legendary')}
     {row('mythic')}

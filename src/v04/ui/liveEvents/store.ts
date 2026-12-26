@@ -1,6 +1,6 @@
 /** Live events · UI glue: who has the hub open, and the local clock the engine is handed (it never reads one itself). */
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { clockOf, type LocalClock } from '../../engine/liveEvents';
+import { clockOf, type LocalClock } from '../../engine/liveEvents/calendar';
 
 export type HubTab = 'week' | 'track' | 'shredder' | (string & {});
 let open: HubTab | null = null;

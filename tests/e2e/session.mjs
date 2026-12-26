@@ -4,6 +4,26 @@ import { fileURLToPath } from 'node:url';
 import { expect, test as playwrightTest } from '@playwright/test';
 
 export const SAVE_KEY = 'dungeon-architect:v04:company';
+/**
+ * H1 (20261226-claude-h1-007): the build under test. `VITE_PREVIEW=1` (Tommy's preview, doc 78 §6) turns every switch in
+ * src/v04/engine/features.ts on; a normal build has them all off. Specs read a switch the way the game does.
+ */
+export const PREVIEW = process.env.VITE_PREVIEW === '1';
+export const featureOn = (_id) => PREVIEW;
+
+/**
+ * H1: E6's Dungeon 1 walkthrough opens a fresh company on its premise card, over every control. A returning player
+ * taps "I've played before · skip the tour", then confirms "Skip tour"; so does the smoke, whenever the card shows
+ * (a locator handler, so it never races the card). Installed for every spec by the `app` fixture; a no-op without E6.
+ */
+export async function skipTour(page) {
+  await page.addLocatorHandler(page.getByRole('button', { name: /played before · skip the tour/i }), async skip => {
+    await skip.tap();
+    const sheet = page.getByRole('alertdialog');
+    await sheet.getByRole('button', { name: /^skip tour$/i }).tap();
+    await expect(sheet).toBeHidden();
+  });
+}
 const badCopy = /undefined|\bNaN\b|\[object|\{n\}|\{class\}|\broom \d+/i;
 
 export const test = playwrightTest.extend({
@@ -11,6 +31,7 @@ export const test = playwrightTest.extend({
     // Model a phone without vibration hardware. Headless Chromium exposes the API but logs a
     // policy error when the automatic first briefing invokes it before any touch.
     await page.addInitScript(() => { delete Navigator.prototype.vibrate; });
+    await skipTour(page); // H1: E6's premise card (preview builds) is skipped the way a returning player skips it
     const errors = [];
     page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
     page.on('console', message => {
