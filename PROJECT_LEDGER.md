@@ -5464,6 +5464,18 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-orch-013 — Redesign v2 review round 2: 39 prototypes; shared draft ladder rungs
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). 1 budget fail, 0 errors; cross-lane fix lists sent; LANGUAGE §3b draft rungs. [Work log](worklogs/claude/20261226-claude-redesign-orch-013.md).
 
+<!-- change: 20261226-claude-redesign-orch-014 -->
+### 20261226-claude-redesign-orch-014 — Redesign v2 review round 3: 48 prototypes incl. endless, events, shop, intro; glossary and tooling
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-014.md).
+
+<!-- change: 20261226-claude-redesign-orch-015 -->
+### 20261226-claude-redesign-orch-015 — Redesign v2 language: N8 odds mapping
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-015.md).
+
+<!-- change: 20261226-claude-redesign-orch-016 -->
+### 20261226-claude-redesign-orch-016 — Redesign v2: lock-chip wording, Red Tape per the live rule, Multiplier and Today's Job
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-016.md).
+
 <!-- change: 20261226-claude-redesign-l1-001 -->
 ### 20261226-claude-redesign-l1-001 — Redesign v2 Lane 1 (the core loop): the before audit
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer, Redesign v2). Branch `claude/redesign-v2-lane1`. Docs only; version unchanged; no src/.
