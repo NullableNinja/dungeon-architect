@@ -81,9 +81,13 @@
 /* Branch Offices (Lane 4 prototype `branch-offices`) */
 .bo-room { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
 .bo-sum { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.bo-kicker { grid-column: 1; color: var(--v9-mustard) !important; opacity: 1 !important; font: 900 var(--t-caption)/1 var(--f-body) !important; letter-spacing: .12em; text-transform: uppercase; }
+.bo-primary { grid-column: 1 / -1; margin-top: var(--s2); }
+.bo-tools { display: grid; gap: var(--s2); }
+.bo-wait { color: var(--role-danger-ink) !important; font-weight: 800 !important; }
 .bo-total { grid-column: 1; color: var(--ds-on-dark); font: 400 var(--t-display)/1 var(--f-brush); }
 .bo-sum small { grid-column: 1; color: var(--ds-on-dark); opacity: .85; font: 600 var(--t-caption)/1.3 var(--f-body); }
-.bo-without { grid-column: 2; grid-row: 1 / span 2; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); background: var(--surface-card);
+.bo-without { grid-column: 2; grid-row: 1 / span 3; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); background: var(--surface-card);
   color: var(--role-danger-ink); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: inset 0 0 0 2px var(--role-danger-ink); cursor: pointer; }
 .bo-ladder { display: grid; gap: var(--s2); }
 .bo-ladder ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }

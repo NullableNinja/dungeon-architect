@@ -61,7 +61,7 @@ describe('the desk', () => {
     expect(tiles).toHaveLength(9);
     for (const t of tiles) expect(t.value).toBeTruthy();
     const hub = hubTiles(c, rowsOf(c, now), now, inTray(c, now, TODAY));
-    expect(hub.map(t => t.id)).toEqual(['branches', 'boardroom', 'partners', 'memo']);
+    expect(hub.map(t => t.id)).toEqual(['boardroom', 'partners', 'memo']); // Branch Offices is its own card and room (Tommy)
     for (const t of hub) { expect(t.why).toBeTruthy(); expect(t.locked ?? t.status).toBeTruthy(); }
     const { host, done } = await render(c, now);
     for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything'])
