@@ -6689,3 +6689,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Move the stickers into S2's `RaidOverlaySlot` once S2 exposes `useTileScreenPos`; then drop `tileDecor`.
 - The two art test failures belong to A1 / the lead.
 - [Work log](worklogs/claude/20261226-claude-e3-016.md).
+
+<!-- change: 20261226-claude-e3c-013 -->
+### 20261226-claude-e3c-013 — E3c: merge claude/v1-e3 @ 1f1ce60 (with claude/v1-build @ 8242518)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done. Records merge commit fbafdaaa; ledger kept both sides.
+- `npx tsc --noEmit`: 0. Full vitest: 2,704 passed, 2 failed. The 2 failures are pre-existing on `claude/v1-build` itself (`art-int-scenes`, `ca1-art-wiring`), not from this branch; reported to the lead.
+- [Work log](worklogs/claude/20261226-claude-e3c-013.md).
