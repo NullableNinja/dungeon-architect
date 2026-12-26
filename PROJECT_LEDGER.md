@@ -8545,3 +8545,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-2). Demo materials only.
 - **Changed:** `tools/demo/tour.mjs` drives *Build your first board*, plays the Shredder (6 Raffle Tickets added to the save, since the test kit grants none) and handles the single-page Store. `docs/demo/` holds 50 scenes, 56 shots and an 8:40 webm, all from one run.
 - **Evidence:** 56 shots, 0 misses, 0 page errors. [Work log](worklogs/claude/20261226-claude-demo2-002.md).
+
+<!-- change: 20261226-claude-demo2-003 -->
+### 20261226-claude-demo2-003 — demo re-recorded on v1-demo 7b1f0783, leading with "Fixed from your playtest"
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-2). Demo materials only.
+- **Changed:**
+  - a new scene F (Branch Offices, More in the Town, the attributes picker at high and low gold, a Risky Best fix, the loss Why and fix, What next, the one-screen Remodel);
+  - sections A–E refreshed;
+  - 63 scenes, 67 shots and a 10:39 webm.
+- **Found:**
+  - What next after a loss leads with "Seat a Director", under a "Fix this first" kicker;
+  - the attribute buttons' price is clipped at 390 px.
+- **Evidence:** 67 shots, 0 misses, 0 page errors. [Work log](worklogs/claude/20261226-claude-demo2-003.md).

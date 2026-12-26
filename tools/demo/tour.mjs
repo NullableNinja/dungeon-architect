@@ -184,6 +184,14 @@ async function raidLoop({ max = 80, onStep } = {}) {
   return { done: false, log };
 }
 
+
+/** DEMO_DEBUG: what a player could tap right now. */
+async function dump(label) {
+  if (!process.env.DEMO_DEBUG) return;
+  const names = (await page.getByRole('button').evaluateAll(bs => bs.filter(b => b.getClientRects().length).map(b => (b.getAttribute('aria-label') || b.innerText).replace(/\s+/g, ' ').slice(0, 60)))).filter(x => x && !/^\d*$/.test(x));
+  console.log(`    [${label}] ${names.slice(-30).join(' | ')}`);
+}
+
 // ---------- scenes ----------
 async function sceneA() {
   startScene('A', 'A brand-new company: the Dungeon 1 walkthrough');
@@ -424,6 +432,71 @@ async function sceneE() {
   await shot('raid-end', 'Raid result');
 }
 
+
+/** Town: walk to a street place by its name (the street's own buttons), then Go in. */
+async function enterPlace(name) {
+  await goRoom('Town'); await clearNotices();
+  const place = page.getByRole('button', { name: new RegExp(`^${name}\\.`) }).first();
+  if (!await tap(place, `Town place: ${name}`)) return false;
+  await pause(700);
+  await tapIf(btn(/^Go in/), null, 2000); await pause(1200); await clearNotices();
+  return true;
+}
+async function sceneF() {
+  startScene('F', 'Fixed from your playtest');
+  await boot(goldenNow('20h.json'));
+  await clearNotices(); await tapIf(btn(/^Back to the dungeon$/i), null, 2000); await clearNotices();
+  // F1 Branch Offices: a place on the street, its own room.
+  await goRoom('Town'); await clearNotices();
+  const bo = page.getByRole('button', { name: /^Branch Offices\./ }).first();
+  if (await tap(bo, 'Town place: Branch Offices')) { await pause(800); await shot('fx-bo-place', 'Branch Offices on the Town street'); await dump('bo place'); }
+  await tapIf(btn(/^Go in/), null, 2000); await pause(1200); await clearNotices();
+  await shot('fx-bo-room', 'The Branch Offices room'); await dump('bo room');
+  // F2 every feature from the Town: the Directory and "More in the Town".
+  await goRoom('Town'); await clearNotices();
+  if (await tap(page.getByRole('button', { name: /^Directory/ }).first(), 'Town Directory')) {
+    await pause(700); await shot('fx-directory', 'Town Directory');
+    const more = page.getByText(/^More in the Town$/).first();
+    if (await more.count()) { await more.scrollIntoViewIfNeeded().catch(() => {}); await pause(400); await shot('fx-more-in-town', 'Directory: More in the Town'); }
+    else miss('More in the Town', 'not found');
+    await dump('directory');
+    await page.keyboard.press('Escape').catch(() => {}); await tapIf(btn(/^Close$/), null, 800);
+  }
+  // F3 attributes picker, high gold (the 20 h company), then low gold (the 1 h company).
+  const career = async (tag, cap) => {
+    await goRoom('HQ'); await clearNotices();
+    if (await tap(page.getByRole('button', { name: /^(Vice President|Dungeon Intern|[A-Z][a-z]+( [A-Z][a-z]+)*) Rank \d+ of 12/ }).first(), 'HQ rank card')) {
+      await pause(900); await clearNotices(); await pause(300); const attrs = page.getByRole('list', { name: 'Attributes' });
+      if (await attrs.count()) await attrs.scrollIntoViewIfNeeded().catch(() => {});
+      await pause(400); await shot(`fx-attrs-${tag}`, cap); await dump(`career ${tag}`);
+      await page.keyboard.press('Escape').catch(() => {}); await tapIf(btn(/^Close$|^‹ HQ$|^Back$/), null, 800);
+    }
+  };
+  await career('high', 'Attributes at high gold: Max +N');
+  // F5 a Risky raid: the brief's red primary is the Best fix. F4: play it; the loss statement says why and leads with the fix.
+  await clearNotices();
+  if (!await tapIf(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /^Defend/ }), null, 3000)) miss('Defend', 'no Defend');
+  await pause(1500); await clearNotices();
+  await tapIf(btn(/^Bring it on/i), null, 2500); await pause(1200); await clearNotices();
+  await shot('fx-risky-brief', 'A Risky raid: Best fix as the red primary'); await dump('risky brief');
+  const r = await raidLoop({ max: 170 });
+  manifest.raidF = { done: r.done, steps: r.log.length };
+  await pause(1200); await shot('fx-loss-statement', 'A lost raid: Why, and the best fix'); await dump('loss');
+  const stmt = page.locator('[data-loss-why]').first();
+  if (await stmt.count()) { await stmt.scrollIntoViewIfNeeded().catch(() => {}); await pause(300); await shot('fx-loss-why', 'The statement: Why: … and the fix'); }
+  await tapIf(btn(/^Back to the dungeon$/i), null, 2000); await clearNotices();
+  if (await tap(page.getByRole('button', { name: /^Menu$/ }).first(), 'Menu')) { await pause(700); await shot('fx-whatnext-loss', 'What should I do next? after a loss'); await dump('menu'); await page.keyboard.press('Escape').catch(() => {}); await tapIf(btn(/^Close$/), null, 800); }
+  // F6 the one-screen Remodel, from the Directory.
+  await goRoom('Town'); await clearNotices();
+  if (await tap(page.getByRole('button', { name: /^Directory/ }).first(), 'Town Directory')) {
+    if (await tap(page.getByRole('dialog').getByRole('button', { name: /^Remodel/ }).first(), 'Directory: Remodel')) { await tapIf(btn(/^Go in/), null, 1500); await pause(1500); await clearNotices(); await shot('fx-remodel', 'Remodel on one screen'); await dump('remodel'); }
+  }
+  // F3b low gold.
+  await boot(goldenNow('1h.json', c => ({ ...c, gold: 40, bones: 0 })));
+  await clearNotices(); await tapIf(btn(/^Back to the dungeon$/i), null, 2000); await clearNotices();
+  await career('low', 'Attributes at low gold: +1 · price · Affordable in N min');
+}
+
 // ---------- main ----------
 async function main() {
   rmSync(SHOTS, { recursive: true, force: true }); mkdirSync(SHOTS, { recursive: true });
@@ -449,7 +522,7 @@ async function main() {
   page = await ctx.newPage();
   page.on('pageerror', e => { manifest.pageErrors.push(e.message); console.log('  PAGEERROR', e.message); });
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-  const scenes = { A: sceneA, B: sceneB, C: sceneC, D: sceneD, E: sceneE };
+  const scenes = { F: sceneF, A: sceneA, B: sceneB, C: sceneC, D: sceneD, E: sceneE };
   for (const [id, fn] of Object.entries(scenes)) {
     if (ONLY.length && !ONLY.includes(id)) continue;
     try { await fn(); } catch (e) { miss(`scene ${id} aborted`, e); await shot(`${id}-aborted`, `Scene ${id} stopped here`).catch(() => {}); }
