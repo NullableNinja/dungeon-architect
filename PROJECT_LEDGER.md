@@ -6378,3 +6378,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-preview-hub-002 -->
 ### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
 - Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
+
+<!-- change: 20261226-claude-v1-q2-010 -->
+### 20261226-claude-v1-q2-010 — Q2: wave 1 on option D (b8a9f81); early pacing under v2 measured: rank 3 and D2 come twice as fast
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` b8a9f81.
+- Wave 1 follows option D (time-based wall, scratch-read Ready, taper to D1000). Known failures (D2 band, D1→D2 overlap, flat curvePrice past par) are held as todos and reported to E1b.
+- Early pacing with the switch on, 8-seed medians: rank 3 0.75 h (floor 1), D2 0.96 h (floor 1.2), raid wins 82% (today 54%). D1 is unchanged.
+- New: `tools/sim/vitest.econv2-on.config.ts` (any test, switch on) and `tools/sim/q2Early.sim.ts`. Full suite 2,637 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-q2-010.md).
