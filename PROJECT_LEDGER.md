@@ -6110,3 +6110,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
   - new build sessions replacing the design-only sessions, which declined src/ work;
   - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-v1-e8-001 -->
+### 20261226-claude-v1-e8-001 — E8 caps and grades: `engine/caps.ts`, one cap row a dungeon, off by default
+- Date: 2026-12-26 UTC. Actor: Claude (E8, to I2). Tommy: "players could upgrade to legendary crew right away."
+- The crew grades are Tommy's: uncommon at D3, rare D5, epic D7, legendary D9, mythic D11. The table also caps:
+  - monster level: 15 at D1 and 30 at D2, rising to 300 at D13;
+  - gear level: +10 a dungeon, to 100 at D10;
+  - gear grade: one grade ahead of crew;
+  - rank: N opens at Dungeon N−1.
+- These are proposed finer steps, sent to the economy designer. The module provides `capFor`, `gradeCap`, `isFrozen` and `whyCapped` (e.g. "Rare crew open at Dungeon 5").
+- `CAPS.enabled` is off, so the shipped game is unchanged. All 31 golden saves load identical with it on. Evidence: tsc 0, vitest 2653 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-001.md).
