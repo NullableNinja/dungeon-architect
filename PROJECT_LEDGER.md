@@ -9547,3 +9547,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - A swap that changes nothing (same kind, same level) is no longer recorded as "1 change", and the editor says why. A disabled Confirm always says why.
 - Review lists each change in words ("Spare Chair Store ↔ Lamp Repair"). The idle hint is "Tap a room, then tap where it should go."
 - Gates: tsc 0; vitest 3,395 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-022.md).
+<!-- change: 20261226-claude-v1-e1-020 -->
+### 20261226-claude-v1-e1-020 — E1b: v2 level growth ×1.13 (board share within ±5) and ranks 8+ one dungeon a rank (rank 9 catch-up)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
+- Integrated scratch:
+  - board: tile +4.1, damage +2.7, smart forks +8.3;
+  - rank catch-up r3–r12 ≤ 0.25 h;
+  - smoke 83.1% / 76.7%, wall 47.3%, seller 57.5%.
+- Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-020.md).
