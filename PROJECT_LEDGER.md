@@ -8900,3 +8900,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged S7 (4303471) and S5 (27b6d959, with ea69c0c3 and lead-file commit -020). V04App import conflict resolved by keeping both.
 - Gates on 37654a61: tsc 0; vitest 3,410 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-017.md).
+
+<!-- change: 20261226-claude-v1-s4-013 -->
+### 20261226-claude-v1-s4-013 — S4: the goals strip waits for the Dungeon 1 walkthrough (E6 'goals_strip')
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4, R4's AwayGoals). Branch `claude/v1-s4`, to I1.
+- GoalsStrip renders nothing while introAllows(company, 'goals_strip') is false; other companies are unchanged.
+- Gates: tsc 0; vitest 3,411 passed, 0 failed; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-013.md).
