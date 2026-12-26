@@ -6177,3 +6177,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-decisions-008 -->
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+
+<!-- change: 20261226-claude-v1-s5-003 -->
+### 20261226-claude-v1-s5-003 — S5: the rank-cap lock on E8's caps shape
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `ui/hq/caps.ts` stubs E8's `capFor`, `rankCapped`, `whyCapped`, `capRow` and `capDungeon` with today's rule. It derives the "Rank cap N · rises at Dungeon M" chip (doc 70 §3.6.5) and becomes one import when E8 merges.
+- Gates: tsc 0; vitest 2,581 passed and 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-s5-003.md).
