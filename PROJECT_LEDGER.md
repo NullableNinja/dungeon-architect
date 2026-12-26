@@ -7243,3 +7243,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (ffc765f6), S4 (ab0a0325) and S5 (31297b58). S2 is still held for its Q1-004 hunk; S6 is to take DEMO-1's row-id fix.
 - Gates on 5709c5ab: tsc 0; vitest 2,698 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-010.md).
+
+<!-- change: 20261226-claude-v1-k1-011 -->
+### 20261226-claude-v1-k1-011 — K1: SoftWallLine renders E1b's soft-wall line verbatim
+- Date: 2026-12-26 UTC. Actor: Claude (K1), for I1 (S3, S4 and S5 use it under their level buttons).
+- `<SoftWallLine line={softWall(...).line} />` renders E1b's sentence in the `k-softwall` style, both forms included, and nothing when the line is empty.
+- **Gates:** tsc 0; `k1-kit` 24/24; full vitest 2629 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-011.md).

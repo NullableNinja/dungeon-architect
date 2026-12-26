@@ -290,10 +290,13 @@ export function ladderStep(dungeon: number): number {
 /**
  * The soft-wall line under a level button (doc 70 §3.6.2): "Each level now takes ~3 h · Dungeon 5 pays ×1,000".
  * `next` is the next dungeon (N+1). It renders nothing while that dungeon is not open (`nextOpen` false), so a room can
- * always mount it and let the rule decide. Whether the wall is reached (price ÷ gold an hour > the next dungeon's clear
- * time) is the caller's read until E1b's selector lands.
+ * always mount it and let the rule decide. Prefer `line={softWall(...).line}` (E1b's sentence, rendered verbatim; empty or
+ * null renders nothing). The `hours`/`next` form builds the sentence itself, for callers without E1b's read.
  */
-export function SoftWallLine({ hours, next, nextOpen = true, mult }: { hours: ReactNode; next: number; nextOpen?: boolean; mult?: number }) {
+export function SoftWallLine(props: { line: string | null | undefined } | { hours: ReactNode; next: number; nextOpen?: boolean; mult?: number }) {
+  // E1b's `softWall(...).line`, verbatim: "Each level now takes ~1 h · Dungeon 5 pays ×1,000" or "Dungeon 5 pays ×1,000 — time to move on"
+  if ('line' in props) return props.line ? <p className="k-softwall">{props.line}</p> : null;
+  const { hours, next, nextOpen = true, mult } = props;
   if (!nextOpen) return null;
   return <p className="k-softwall">Each level now takes ~{hours} · <b>Dungeon {next} pays {kitMult(mult ?? ladderStep(next))}</b></p>;
 }
