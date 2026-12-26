@@ -9777,12 +9777,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
 - Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
-<!-- change: 20261226-claude-v1-s2-018 -->
-### 20261226-claude-v1-s2-018 — S2/R2: the statement's short reveal (stamp lands, takings count up; a tap skips it)
-- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only; reduced motion shows everything still. [Work log](worklogs/claude/20261226-claude-v1-s2-018.md).
-- Merged S7 (4303471) and S5 (27b6d959, with ea69c0c3 and lead-file commit -020). V04App import conflict resolved by keeping both.
-- Gates on 37654a61: tsc 0; vitest 3,410 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-017.md).
-
 <!-- change: 20261226-claude-s6-023 -->
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). whatNext's boss-room override runs only when no loss is waiting, and a Risky pick never hides an `advice:*` first row. Defensive until H1 reaches the base. Evidence: help-hub 37 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-023.md).
@@ -9931,3 +9925,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **save.ts:** repairs `careerChanges` and `careerNotice`, and ends in `autoCareers`, so existing crews get their paths on load, once.
 - **V04App:** `act` runs `autoCareers` after every action and shows one toast for all new careers, which also runs once on open.
 - tsc 0; careers-auto 38 passed (every golden save re-encodes to itself). [Work log](worklogs/claude/20261226-claude-v1-e9-015.md).
+
+<!-- change: 20261226-claude-demo1-023 -->
+### 20261226-claude-demo1-023 — demo refresh: H1's one honest odds read, S2's loss dock with strengthNote, E9's automatic careers
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 35d7951a, s2 @ 7cba4bd9 and e9 @ 7dfee980 (save.ts repair chain intact, autoCareers last); ledger only. E1b's ×1.53 not pushed yet. Skipped: none.
+- Evidence: tsc 0; vitest 3684 passed, 0 failed; preview build OK; smoke clean (the 20h save loads through E9's repair). [Work log](worklogs/claude/20261226-claude-demo1-023.md).
