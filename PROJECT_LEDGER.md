@@ -6451,3 +6451,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - It is used by `staffAll`, `seat`/`autoStaff` and advice's `postIdle`. The nextStep row checks the rooms in the same order.
 - Evidence: `tests/h1-boss-cover.test.ts` (failed first); tsc 0; vitest 2580 passed; LONG_GUARDS 62/62, the same as base, with the replay fixture unchanged; phone e2e 46 passed. [Work log](worklogs/claude/20261226-claude-h1-001.md).
 
+<!-- change: 20261226-claude-h1-002 -->
+### 20261226-claude-h1-002 — release blocker: drafts follow the finished dungeon copy; CA-2 to CA-5 art processed and wired
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Fixes the 2 tests blocking v0.32.0 on `claude/v1-build` 8242518.
+- `art-int-scenes`: the 7 Director drafts' compared fields now hold the runtime text from Codex's copy round 3 (11 fields).
+- `ca1-art-wiring`: the processor encoded 170 files (61 competitor, 89 stages), and 14 CEO strips and busts were baked. `STAND_INS.art` lists all 122 manifest ids.
+  - Every premises walks its own panels, with measured sign plates. Doors, CEO busts, logos, the Mystery day icon, event header vignettes and per-premises secret rooms draw the new art.
+  - Agent strips, CEO battle strips and the kit overlays wait for their screens.
+- Three Site Visit tests updated from the stand-in state to the landed art, with their invariants kept.
+- Evidence: tsc 0; full vitest 2624 passed, 180 skipped, 0 failed; LONG_GUARDS 62/62; phone e2e 18 passed. [Work log](worklogs/claude/20261226-claude-h1-002.md).
+
