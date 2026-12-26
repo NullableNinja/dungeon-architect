@@ -10131,3 +10131,21 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-027 — S6: merge claude/v1-build 01cb9284; a Risky raid always leads with the best fix (lead ruling)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). When the next raid reads Risky, "What should I do next?" leads with `risky:best-fix` (S2's bestFix on H1's ranking); Collect and chores never lead it. In a calm state with no loss, a free power fix leads ahead of chores. After a loss the odds fix leads (H1-010). Evidence: help-hub 40 passed against H1 62c072c0; vitest 3696 passed, 0 failed; e2e re-run pending after a container restart. [Work log](worklogs/claude/20261226-claude-s6-027.md).
 
+
+<!-- change: 20261226-claude-h1-018 -->
+### 20261226-claude-h1-018 — after a loss, What-next leads with the statement's fix, also once the report is filed (DEMO-2)
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Lead's ruling on DEMO-2's report (20 h save → Defend → lose → Back to the dungeon → Menu: "Fix this first." over "Seat a Director in the Chair").
+  - `engine/lostDungeon.ts` (new, light): the report's dungeon, or the frontier while `lossStreak` counts once the report is filed. `advice.lossFix(c)`: Get Stronger's top non-replay row.
+  - The statement's "biggest fix", `nextSteps`' first row, whatNext's `oddsFixLeads` and HelpMenu's strengthNote all read these; ux2 `batchStep` no longer rebatches that `advice:train` row into a training round.
+  - S6's whatNext.ts and HelpMenu.tsx: one line each (told S6).
+- Evidence: the new 20 h test failed on the old code (report up: "Train 2 levels: all five to Lv 60"; filed: the Chair); tsc 0; full vitest 3695 passed; LONG_GUARDS 62 passed; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-h1-018.md).
+
+<!-- change: 20261226-claude-s6-028 -->
+### 20261226-claude-s6-028 — S6: merge H1 h1-018 (7b681e49); a Risky raid leads with a free power fix, then the best fix (lead's final rule)
+- Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, DEMO-1. Supersedes s6-027's "Risky always leads".
+- The lead's final rule (23:14, agreed with H1), for a Risky raid with no loss waiting:
+  1. a free power fix (equip, Best team, post idle, a free hire), when one exists;
+  2. then Risky's bestFix (shown once when it is that same fix);
+  3. then chores (Collect, Briefing, Chair).
+- After a loss, H1's lossFix leads. h1-018's `oddsFixLeads = lossWaiting && rows[0] is advice:` and HelpMenu's `lostDungeon(c)` are kept.
+- Gates: tsc 0; vitest 3700 passed, 0 failed; help-hub plus h1-loss-first-row 44 passed. [Work log](worklogs/claude/20261226-claude-s6-028.md).

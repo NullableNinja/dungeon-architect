@@ -4,7 +4,7 @@
  * "Your calls", crediting what the player chose by hand. R-035: the best trap combo. Never an offer, never a sale.
  */
 import type { CompanyState } from '../../engine/company';
-import { gapWords, getStronger, strengthGap } from '../../engine/advice';
+import { gapWords, lossFix, strengthGap } from '../../engine/advice';
 import { dungeonOf } from '../../engine/dungeon';
 import type { RaidOutcome } from '../../engine/raid';
 import type { BossGate } from '../../engine/types';
@@ -45,14 +45,14 @@ export function lossReason(c: CompanyState, o: Pick<RaidOutcome, 'won' | 'abando
   try { gap = strengthGap(c, o.dungeon); } catch { gap = null; }
   if (gap !== null) {
     let top: string | undefined;
-    try { top = getStronger(c, o.dungeon, 1).find(a => a.kind !== 'replay')?.title; } catch { top = undefined; }
+    top = lossFix(c, o.dungeon)?.title; // h1-018: the one loss fix What-next also leads with
     // H1 (h1-017, Q1-032): a band from the scratch raids ("well above", "about 2×", "just above"), never a raw ratio.
     return `Why: they're ${gapWords(gap)}. ${top ? `The biggest fix right now: ${top}.` : 'Raid an easier dungeon to train up.'}`;
   }
   if (j && j.campfires > 0 && j.campfirePct >= 10) return `Why: they healed at ${j.campfires === 1 ? 'a campfire' : `${j.campfires} campfires`} (+${Math.round(j.campfirePct)}% HP). Herd them away from the fires.`;
   if (j && j.shrines >= 2) return `Why: ${j.shrines} shrine blessings made them stronger. Herd them away from shrines.`;
   let fix: string | undefined;
-  try { fix = getStronger(c, o.dungeon, 1)[0]?.title; } catch { fix = undefined; }
+  fix = lossFix(c, o.dungeon)?.title; // h1-018
   return fix ? `Why: the Heart crew was outmatched. The biggest fix right now: ${fix}.` : 'Why: the Heart crew was outmatched this time.';
 }
 
