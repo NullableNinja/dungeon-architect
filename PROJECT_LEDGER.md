@@ -9183,3 +9183,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:**
   - tsc 0; build 0; full vitest 3311 passed, 0 failed.
   - Phone e2e 78 passed, 2 failed: the known `.cr-count`/`.sb-chip` cases on this branch alone, which pass once S3's fix is in. [Work log](worklogs/claude/20261226-claude-v1-k1-014.md).
+
+<!-- change: 20261226-claude-e3-030 -->
+### 20261226-claude-e3-030 — E3: the Town launcher steps aside once S7's Events place is in
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- S7 added the Events place to the Town (claude/v1-town c8f1094, `BUILDINGS` id `events`, opening with `openEvents('week', 'Town')`). The stopgap launcher pill now hides whenever `BUILDINGS` has an `events` entry, so whichever order v1-town and v1-e3 merge in, the Town shows one way in.
+- `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx`: 14 passed (the launcher still shows on E3's branch, which has no events place yet). Entry JS 547,856 gzip (unchanged; town/buildings is already eager).
+- Remove the launcher code entirely once c8f1094 is on v1-build.
+- [Work log](worklogs/claude/20261226-claude-e3-030.md).
