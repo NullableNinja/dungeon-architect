@@ -8305,3 +8305,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2, with E1b).
 - Under v2, the 20 h crew loses within the test's 8 floors. The lost floor clocks out and pays the bank (souls +44), so the test's own Clock out was the second one and correctly paid 0.
 - `tests/v022-qa-vera-03.test.ts` now stops before a losing floor. It passes on today's economy and with v2 forced, so Q2's `skipIf(V2_ACTIVE)` can come off. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-008.md).
+
+<!-- change: 20261226-claude-v1-i2-032 -->
+### 20261226-claude-v1-i2-032 — I2 wiring: merge E1b, E8 away pay, E6 and E5 DEMO-2 fixes, E2 bundle, E2b
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` (latest), E1b `f11e447` (pre-clear soft-wall line, flattened high-rank training), E8 `b05570e` (Q1-025: v2 away-pay floor in awayPay.ts, one-line hooks in dungeon.ts pendingIncome and branches.ts branchRate; identical without econ 2), E6 `08b71ab` (DEMO-2: no coach mark over the brief card, raid 2 winnable, no tour tip after Skip), E5 `4814cb7` (DEMO-2: contracts priced from contractTerms, souls with store on), E2 `73f0ce8` (Endless UI lazy, −14.8 KB gzip entry), E2b `704e196` (test-only). No conflicts beyond the ledger. Gates: tsc 0; vitest 243 files / 3342 passed / 189 skipped / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. Phone e2e at 1e4d450: 80 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-032.md).
