@@ -8483,3 +8483,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - `calibrateFrom` plays the run's real floor 1, and a party 2 floors stronger, from the deepest allowed dungeon down, and stores `run.from`.
 - Probe: 20 h held 20 (today) / 10 (v2); 40 h held 14 / 10.
 - Evidence: `tsc` 0; endless tests 198 passed; Q2's v2 tree 181 passed; full vitest 240 files / 3,304 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-016.md).
+
+<!-- change: 20261226-claude-v1-i2-037 -->
+### 20261226-claude-v1-i2-037 — I2 wiring: merge v1-build pv-fab size, E2 floor-1 calibration, E2b, E3
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `d8fec71` (`.pv-fab` 24 px tall, min-width 44), E3 `017068c` (live-events tests pin currencyMerge off; art-intake test reads the stand-in SVG), E2b `3b93b64` (VQ-28 test holds under v2), E2 `dbc1fcd` (floor 1 calibrated by a real fight at Clock in, stored as run.from; works under either economy, clears Q2's v2 endless failure). No conflicts beyond the ledger. Gates: tsc 0; vitest 246 files / 3367 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-037.md).
