@@ -5451,3 +5451,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l5-009 — Redesign v2 Lane 5: Memo shows hidden duplicate-shred gems
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
 - The Memo's 20 h state makes "Shred 210 duplicates · +42 gems" the bulk primary when no page is ready (Lane 4's finding, live numbers). [Work log](worklogs/claude/20261226-claude-redesign-l5-009.md).
+
+<!-- change: 20261226-claude-redesign-l5-010 -->
+### 20261226-claude-redesign-l5-010 — Redesign v2 Lane 5: fix the onboarding page's load error
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- An unescaped apostrophe in onboarding's ROOM.summary (since `-007`) stopped the page loading; escaped. All 10 lane5 pages pass `node --check` and load with 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-010.md).
