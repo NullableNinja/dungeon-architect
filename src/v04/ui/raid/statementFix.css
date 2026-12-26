@@ -9,3 +9,14 @@
 /* Q1-018: the shell shifted ~140 px left on loss statements during the tour. The app root clips sideways overflow, so
    the document is never wider than the phone and a scrollIntoView (a coach mark) cannot scroll it sideways. */
 #root { overflow-x: clip; }
+/* R2 (I1, from the Q1 a11y note): the dock never sits over the statement. The statement fills the room's height, the
+   sheet scrolls inside it, and the dock stands below the sheet in the flow (no sticky overlap at first paint). */
+.v4-content:has(> .pa-outcome) { overflow: hidden; }
+.pa-outcome.v5-outcome { height: 100%; min-height: 0; }
+.pa-outcome .pa-sheet { overflow-y: auto; overscroll-behavior: contain; }
+.pa-outcome .pa-dock.v5-outcome-actions { position: static; }
+/* Q1-018 (the cause): the shell's drifting ember layer (theme09 .v4-app::after, right: -480px, 870 px wide) makes the
+   app wider than the phone. With overflow: hidden the app could still be scrolled by script (a focus() or a coach
+   mark's scrollIntoView), which slid the whole shell sideways while fixed parts stayed. clip looks the same and cannot
+   be scrolled at all (both axes: clip beside hidden would compute to hidden). */
+main.v4-app { overflow: clip; }

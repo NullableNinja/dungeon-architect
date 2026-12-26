@@ -5,6 +5,8 @@ import { equip, grantItem, levelItemCost, toggleLock } from '../src/v04/engine/a
 import { CONTENT, gearDef } from '../src/v04/engine/content';
 import { itemStats } from '../src/v04/engine/forge';
 import { CHESTS, chestPrice } from '../src/v04/engine/treasury';
+import { planChests } from '../src/v04/engine/bulk';
+import { formatNumber } from '../src/v04/engine/currency';
 import { abbreviate } from '../src/v04/engine/format';
 import { GearScreen } from '../src/v04/ui/GearScreen';
 import type { Act } from '../src/v04/ui/act';
@@ -79,7 +81,9 @@ describe('Gear tab — treasury', () => {
     expect(html.match(/class="g6-chest-card"/g)).toHaveLength(3);
     for (const chest of CHESTS) {
       expect(html).toContain(chest.name);
-      expect(html).toContain(`Open ${chest.name} for ${chestPrice(c, chest.id)} ${chest.currency}`);
+      // Tommy (2026-12-26): the gold crate's picker starts on Max affordable, never a price above the wallet.
+      const n = chest.currency === 'gold' ? planChests(c, chest.id, 'max').n : 1;
+      expect(html).toContain(n <= 1 ? `Open ${chest.name} for ${formatNumber(chestPrice(c, chest.id))} ${chest.currency}` : `Open ${n} ${chest.name}s for ${formatNumber(planChests(c, chest.id, 'max').cost)} ${chest.currency}`);
     }
     expect(html).toContain('At least 1 Rare or better');
     expect(html).toContain('Guaranteed Legendary within 7 chests');

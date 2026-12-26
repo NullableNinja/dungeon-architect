@@ -17,7 +17,7 @@ import { emptyStats, noteActive, noteHidden, noteRaid, raidsPerSession, readStat
 import { landingCue } from '../src/v04/ui/juice/sfx';
 import { tumbleMs, autoBeatMs } from '../src/v04/ui/juice/motion';
 import { revealCues } from '../src/v04/ui/juice/revealCues';
-import { DiceTumble, ChampionIntro, championIntroDue } from '../src/v04/ui/juice/RaidJuice';
+import { DiceTumble, ChampionIntro, ChampionIntroCard, championIntroDue } from '../src/v04/ui/juice/RaidJuice';
 import { GrandOpening, SoClose, StatementStinger, YourCalls } from '../src/v04/ui/juice/StatementJuice';
 import { WelcomeAboard, welcomeFor } from '../src/v04/ui/juice/WelcomeAboard';
 import { YourStats } from '../src/v04/ui/juice/YourStats';
@@ -135,7 +135,9 @@ describe('mount points on the raid screen', () => {
     const c = startRaid(newCompany('mount-champ'), 1);
     const champ = { ...c, raid: { ...c.raid!, seed: 'mount-champ-x', info: { ...c.raid!.info, champion: true } } };
     const html = renderToStaticMarkup(<RaidView company={champ} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />);
-    expect(html).toContain('data-champion-intro');
+    // perf (lead 2026-12-26): the card mounts one frame after the board, so the first render shows neither it nor the
+    // Incident Report (the report follows the card); the deferral itself is tested under R-027 below
+    expect(html).not.toContain('data-champion-intro');
     expect(html).not.toContain('Incident report: a raiding party arrives');
     const plain = renderToStaticMarkup(<RaidView company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />);
     expect(plain).not.toContain('data-champion-intro');
@@ -389,7 +391,7 @@ describe('R-027 the champion intro', () => {
     const c = champ('champ-a');
     expect(championIntroDue(c.raid!)).toBe(true);
     const done = vi.fn();
-    mount(<ChampionIntro company={c} r={c.raid!} auto={false} speed={1} onDone={done} />);
+    mount(<ChampionIntroCard company={c} r={c.raid!} auto={false} speed={1} onDone={done} />);
     expect(document.querySelector('[data-champion-intro]')!.textContent).toMatch(/Champion incoming/);
     expect(anyDrawerOpenNow()).toBe(true);
     click(document.querySelector('[data-champion-go]'));
@@ -400,7 +402,7 @@ describe('R-027 the champion intro', () => {
     vi.useFakeTimers();
     const c = champ('champ-b');
     const done = vi.fn(), hand = vi.fn();
-    mount(<ChampionIntro company={c} r={c.raid!} auto speed={4} onDone={done} onHand={hand} />);
+    mount(<ChampionIntroCard company={c} r={c.raid!} auto speed={4} onDone={done} onHand={hand} />);
     expect(document.querySelector('[data-champion-intro]')!.textContent).toMatch(/Herd this one by hand/);
     advance(autoBeatMs(4) + 10);
     expect(done).toHaveBeenCalled();
@@ -408,6 +410,17 @@ describe('R-027 the champion intro', () => {
   });
   it('an ordinary raid has no champion card', () => {
     expect(championIntroDue(startRaid(newCompany('plain'), 1).raid!)).toBe(false);
+  });
+  it('perf: ChampionIntro mounts the card one animation frame after the board, not in the same commit', () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { frames.push(cb); return frames.length; });
+    const c = champ('champ-defer');
+    mount(<ChampionIntro company={c} r={c.raid!} auto={false} speed={1} onDone={() => {}} />);
+    expect(document.querySelector('[data-champion-intro]')).toBeNull();
+    expect(frames).toHaveLength(1);
+    reactAct(() => { frames[0]!(performance.now()); });
+    expect(document.querySelector('[data-champion-intro]')!.textContent).toMatch(/Champion incoming/);
+    raf.mockRestore();
   });
 });
 

@@ -197,6 +197,7 @@ describe('R-026 in the app: the next open shows the report once the app is calm'
     await mount(fixture('3h'));
     await calm();
     await click(document.querySelector('button[aria-label="Menu"]'));
+    for (let i = 0; i < 50 && !document.querySelector('[data-menu="settings"]'); i++) await settle(20); // v1.0 S6: the Menu's rows are a lazy chunk
     expect(document.querySelector('[role="menu"] [data-menu="clock-out"]')).toBeNull();
     await click(document.querySelector('[role="menu"] [role="menuitem"][data-menu="settings"]'));
     expect(document.querySelector('[role="dialog"][aria-label="Settings"] [data-clock-out]')).toBeNull();

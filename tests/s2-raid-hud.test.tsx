@@ -35,7 +35,11 @@ describe('S2: the first-raid card', () => {
     expect(card.querySelector('section[aria-label="Threat read"]')).toBeNull();
     expect(card.querySelectorAll('.s2-first-odds .s2-odds').length).toBeGreaterThan(0);
     expect([...card.querySelectorAll('button')].some(b => /^Threat read/.test(b.textContent ?? ''))).toBe(true);
-    expect(card.querySelector('.s2-first-go')!.classList.contains('k-btn--primary')).toBe(true);
+    // one red primary: Open the doors, or (Risky or worse, I1) the single best fix with Open the doors beside it
+    const foot = card.querySelector('.s2-first-foot')!;
+    expect(foot.querySelectorAll('.k-btn--primary')).toHaveLength(1);
+    if (foot.querySelector('[data-best-fix]')) expect(foot.querySelector('[data-best-fix]')!.textContent).toMatch(/^Best fix: /);
+    else expect(card.querySelector('.s2-first-go')!.classList.contains('k-btn--primary')).toBe(true);
     expect([...card.querySelectorAll('button')].some(b => b.textContent === 'Open the doors')).toBe(true);
     // the dock stays live: Roll says it starts the raid
     expect(document.querySelector('.v5-roll')!.textContent).toContain('Start the raid');
@@ -124,5 +128,44 @@ describe('S2: per-tile screen positions for overlays (E3)', () => {
     reactAct(() => { off = registerRaidOverlay('probe', () => <Probe />); });
     expect(seen).toBeNull(); // jsdom lays nothing out; in a browser this is { x, y, w, h, scale }
     reactAct(() => off());
+  });
+});
+
+import { FEATURES } from '../src/v04/engine/features';
+describe('S2 × E6: the walkthrough opens HUD parts beat by beat (absent, not greyed)', () => {
+  afterEach(() => { FEATURES.intro = false; });
+  it('in Dungeon 1 (intro on, early beat): no odds chip, only the Heart on the alarm, no Red Tape, 1× only', () => {
+    FEATURES.intro = true;
+    const c0 = startRaid(newCompany('s2-intro'), 1);
+    const c = { ...c0, raid: { ...c0.raid!, turn: 3 }, intro: { beat: 'b1' as const } } as CompanyState;
+    mount(c);
+    expect(document.querySelector('.s2-alarm .s2-odds')).toBeNull();
+    expect([...document.querySelectorAll('.s2-stop')].map(e => e.getAttribute('data-gate'))).toEqual(['final']);
+    reactAct(() => { (document.querySelector('[data-raid-speed-chip]') as HTMLElement | null)?.click(); });
+    const seg = document.querySelector('[data-raid-speed-sheet] [role="group"][aria-label="Speed"]');
+    if (seg) expect([...seg.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×']);
+  });
+  it('outside the walkthrough everything shows', () => {
+    FEATURES.intro = true;
+    mount(mid());
+    expect(document.querySelectorAll('.s2-stop')).toHaveLength(3);
+  });
+});
+
+import { bestFix } from '../src/v04/ui/raid/BestFix';
+describe('S2 (I1, urgent): a Risky read leads with the single best fix', () => {
+  it('the first-raid card shows "Best fix: …" as the one red primary, and one tap applies it', () => {
+    const c = fresh();
+    const fix = bestFix(c, 1);
+    let applied: CompanyState | null = null;
+    reactAct(() => root.render(<RaidView company={c} act={((fn: (x: CompanyState) => CompanyState) => { applied = fn(c); }) as never} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />));
+    const btn = document.querySelector<HTMLButtonElement>('[data-best-fix]');
+    expect(fix, 'a fresh company has a fix (a free hire or a move)').not.toBeNull();
+    expect(btn, 'a fresh first raid reads Risky or worse (an empty boss room)').toBeTruthy();
+    expect(btn!.className).toContain('k-btn--primary');
+    expect(btn!.textContent).toContain(fix!.title);
+    expect(document.querySelector('.s2-first-go')!.className).toContain('k-btn--secondary');
+    reactAct(() => btn!.click());
+    expect(applied).not.toBeNull();
   });
 });
