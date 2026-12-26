@@ -5442,3 +5442,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-orch-004 — Redesign v2 language v1.2: Tommy's system and currency merge map
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
 - LANGUAGE §2b and ROOMS.md now design toward the merged set approved by Tommy (doc 43 at 20974ae): five currencies, Memo from the Board, Strategy Board in the Boardroom, Item Audit in the Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable via `shop/` (fairness: never PvP power). Lane scopes rebalanced (lane 5 gains the Memo). [Work log](worklogs/claude/20261226-claude-redesign-orch-004.md).
+
+<!-- change: 20261226-claude-intro-001 -->
+### 20261226-claude-intro-001 — Dungeon 1 as a guided walkthrough: audit, doc 74 and a clickable prototype
+- Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1` (base 4ca53a0 + `claude/redesign-v2` for the kit). Design phase only: no src/ change, version unchanged.
+- Tommy's ask: "a TRUE intro in the first dungeon … a walkthrough … with new features unlocking as you play and teaching themselves". [Doc 74](docs/74_DUNGEON1_INTRO.md): an audit of the first 30 minutes (the staged first-raid win was lost; three boss rooms and a fork in raid 1; contradictory results; raid 2 at 3 heroes / Long odds), twelve beats over five raids (~13 min) ending on "Ready for Dungeon 2", the unlock order, one self-teaching moment per later feature, D1 changes with draft numbers, legacy/skip rules, what it replaces, and seven decisions for Tommy.
+- Prototype: [intro/index.html](docs/proposals/redesign-v2/intro/index.html) (Redesign v2 kit, 390×844, real art, 28 states); 26 in-screen taps from the premise to the Ready card; no page errors, no failed live checks.
+- Status: PROPOSED; gameplay changes marked [Tommy]; numbers are drafts for the economy designer (doc 70). [Work log](worklogs/claude/20261226-claude-intro-001.md).
