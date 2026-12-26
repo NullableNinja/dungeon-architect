@@ -8514,3 +8514,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e2-011 -->
 ### 20261226-claude-v1-e2-011 — E2: the Endless builder music (E7's `endless.builder` route)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `useMusicRoute('endless.builder')` on the Endless home and the Remodel floor plan; Overtime keeps E2b's run beds. Merges `claude/v1-e2b` @ d2694028 (Q1-024). Evidence: `tsc` 0; endless UI 9 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-011.md).
+
+<!-- change: 20261226-claude-e3c-015 -->
+### 20261226-claude-e3c-015 — E3c: 20 s timeout on the preview-hub import test
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
+- `tests/v1-season-ui.test.tsx` "the hub finds it" can pass 5 s on a cold import when run alone (reported by E7 via E3); it now has a 20 s timeout, with no assertion changed. Run alone twice: 16 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-015.md).
