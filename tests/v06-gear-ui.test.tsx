@@ -37,12 +37,22 @@ describe('Gear tab — inventory', () => {
     expect(html).toContain('Weapon');
     expect(html).toContain('Trinket');
   });
-  it('shows the bones and gems balance and the auto actions', () => {
+  it('shows the stockroom count, Equip best and the auto actions (S4: balances live in the shell wallet, as in the mock-up)', () => {
     const html = renderToStaticMarkup(<GearScreen company={company()} act={act} />);
-    expect(html).toContain('Bones 400');
-    expect(html).toContain('Gems 50');
-    expect(html).toContain('Auto-equip best gear');
+    expect(html).toMatch(/3 \/ 200 items/);
+    expect(html).toContain('Equip best');
+    expect(html).toContain('aria-label="Equip best gear"');
     expect(html).toContain('Auto-merge');
+  });
+  it('S4: the docked item card shows the best item, its stats now → next and one Upgrade', () => {
+    const c = company();
+    const html = renderToStaticMarkup(<GearScreen company={c} act={act} />);
+    expect(html).toContain('data-item-panel');
+    expect(html).toContain(`${gearDef(c.inventory[0]!.defId).name}, selected`); // the rare weapon is the best item
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('Affix');
+    expect(html).toContain('>Upgrade<');
+    expect(html).not.toContain('role="dialog"'); // the full file opens only on request
   });
 });
 

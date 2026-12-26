@@ -1,0 +1,267 @@
+{
+ "schemaVersion": 1,
+ "library": "events-library",
+ "key": "events",
+ "runtime": "src/v04/art/v05/events",
+ "batches": {
+  "E1": [
+   {
+    "id": "icon-brownie_point",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 1 event currency icon: Brownie Point"
+   },
+   {
+    "id": "icon-raffle_ticket",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 1 event currency icon: Raffle Ticket"
+   },
+   {
+    "id": "icon-ticket_stub",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 1 event currency icon: ticket stub"
+   },
+   {
+    "id": "icon-swag_bag",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 1 event currency icon: Swag Bag"
+   },
+   {
+    "id": "sticker-confidential_bin",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 2 board sticker, readable at 22 px on a tile: Confidential bin"
+   },
+   {
+    "id": "sticker-party_invite",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 2 board sticker, readable at 22 px on a tile: Party invite"
+   },
+   {
+    "id": "sticker-receipt",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 2 board sticker, readable at 22 px on a tile: Receipt"
+   },
+   {
+    "id": "sticker-budget_line",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 2 board sticker, readable at 22 px on a tile: Budget line"
+   },
+   {
+    "id": "sticker-agenda_item",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 2 board sticker, readable at 22 px on a tile: Agenda item"
+   },
+   {
+    "id": "jackpot-big_bin",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 3 jackpot corner overlay on a 256 px tile cell, art in the top-right quarter: Big Bin"
+   },
+   {
+    "id": "jackpot-punch_bowl",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 3 jackpot corner overlay on a 256 px tile cell, art in the top-right quarter: Punch Bowl"
+   },
+   {
+    "id": "jackpot-filing_cabinet",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 3 jackpot corner overlay on a 256 px tile cell, art in the top-right quarter: Filing Cabinet"
+   },
+   {
+    "id": "jackpot-discretionary_fund",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 3 jackpot corner overlay on a 256 px tile cell, art in the top-right quarter: Discretionary Fund"
+   },
+   {
+    "id": "jackpot-podium",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "row 3 jackpot corner overlay on a 256 px tile cell, art in the top-right quarter: Podium"
+   },
+   {
+    "id": "shredder-machine",
+    "w": 680,
+    "h": 940,
+    "alpha": "clear",
+    "edge": false,
+    "note": "row 4 the Shredder's front: the peg board area (y 100-760) stays plain for the game's staples"
+   },
+   {
+    "id": "shredder-mouth",
+    "w": 176,
+    "h": 48,
+    "alpha": "clear",
+    "edge": false,
+    "note": "row 4 the feed slot at the top of the machine"
+   },
+   {
+    "id": "shredder-peg",
+    "w": 32,
+    "h": 16,
+    "alpha": "clear",
+    "edge": false,
+    "note": "row 4 one staple peg"
+   },
+   {
+    "id": "shredder-memo",
+    "w": 48,
+    "h": 48,
+    "alpha": "clear",
+    "edge": true,
+    "note": "row 4 the crumpled memo ball"
+   },
+   {
+    "id": "shredder-bin",
+    "w": 72,
+    "h": 128,
+    "alpha": "clear",
+    "edge": false,
+    "frames": 9,
+    "note": "row 4 the nine bin cups, left to right: tiers 4 3 2 1 0 1 2 3 4 (0 = jackpot)"
+   },
+   {
+    "id": "banner-shred_week",
+    "w": 1280,
+    "h": 480,
+    "alpha": "opaque",
+    "edge": false,
+    "runtime": [
+     640,
+     240
+    ],
+    "note": "row 10 key art banner, no words (the game writes the headline): Shred Week headline"
+   },
+   {
+    "id": "banner-fire_drill",
+    "w": 1280,
+    "h": 480,
+    "alpha": "opaque",
+    "edge": false,
+    "runtime": [
+     640,
+     240
+    ],
+    "note": "row 10 key art banner, no words (the game writes the headline): Fire Drill flash"
+   },
+   {
+    "id": "banner-rain_check",
+    "w": 1280,
+    "h": 480,
+    "alpha": "opaque",
+    "edge": false,
+    "runtime": [
+     640,
+     240
+    ],
+    "note": "row 10 key art banner, no words (the game writes the headline): Rain Check flash"
+   },
+   {
+    "id": "finale-shred_week",
+    "w": 1536,
+    "h": 1024,
+    "alpha": "opaque",
+    "edge": false,
+    "runtime": [
+     960,
+     640
+    ],
+    "note": "row 12 Shred Week finale ceremony backdrop"
+   }
+  ]
+ }
+}
