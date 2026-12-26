@@ -15,6 +15,9 @@ import { ECON_V2 } from '../../engine/econV2';
 import { readyForNext } from '../../engine/progression';
 import { NextCard } from '../kit';
 import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
+import { nextSteps } from '../../engine/nextStep';
+import { localDateKey } from '../../engine/daily';
+import { strengthNote } from '../../engine/advice';
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
@@ -113,7 +116,23 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   // The lead (Q1 report 02): when the loss read gives no fix to apply (a herding tip), the best fix still leads if there is
   // one (raid/BestFix: the same advice ranking as the Menu's answer and the first-raid card).
   const altFix = useMemo(() => (!o.won && !o.abandoned && lossRead && lossRead.fix.kind !== 'apply' ? bestFix(company, o.dungeon) : null), [o, company, lossRead]);
-  const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
+  // H1-010 (the lead's ruling): after a loss the engine's first next step is the odds fix (`advice:<kind>`); the dock
+  // takes exactly that row, so the statement, Now and the Defend chip name one fix. The loss read is the fallback.
+  const adviceRow = useMemo(() => {
+    if (o.won || o.abandoned) return null;
+    try { const r = nextSteps(company, Date.now(), localDateKey(new Date()), 1)[0]; return r && r.id.startsWith('advice:') && 'apply' in r.go && r.apply ? r : null; } catch { return null; }
+  }, [o, company]);
+  const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = adviceRow
+    ? { title: adviceRow.text, cost: adviceRow.cost ?? 'Free', apply: adviceRow.apply! }
+    : lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
+  // H1-013: when no fix lifts Long odds, the honest priced path under the Why. Read after paint (15–80 ms the first time).
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    setNote(null);
+    if (o.won || o.abandoned || company.raid) return;
+    const id = setTimeout(() => { try { setNote(strengthNote(company, o.dungeon)?.line ?? null); } catch { setNote(null); } }, 0);
+    return () => clearTimeout(id);
+  }, [o, company]);
   const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && !!dockFix;
   const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
   const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
@@ -173,7 +192,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
           <Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} /></div>
       </header>
       <Numbers o={o} skip={revealed} />
-      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} />}
+      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} dockTitle={fixFirst ? dockFix?.title : undefined} note={note} />}
       {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
       {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is above */}
@@ -283,11 +302,11 @@ function NextUp({ f, company }: { f: NextForecast; company: CompanyState }) {
 }
 
 /** On a loss: why, and exactly one fix (the same read as the LossPause card; the full list is under Get stronger). */
-function WhyFix({ company, act, why, nextRaid, inDock = false }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null; /** the fix is the dock's primary */ inDock?: boolean }) {
+function WhyFix({ company, act, why, nextRaid, inDock = false, dockTitle, note }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null; /** the fix is the dock's primary */ inDock?: boolean; /** the dock's fix, named here so the page shows one */ dockTitle?: string; /** H1-013 strengthNote line */ note?: string | null }) {
   void company;
   const { fix } = why;
   return <section className="pa-why" data-loss-why aria-label={`Why: ${why.why}`}>
-    <div><b data-loss-reason>Why: {why.why}</b>{fix.kind === 'herd' && <small data-loss-fix="herd">{fix.line}</small>}{fix.kind === 'apply' && <small>{fix.title}</small>}</div>
+    <div><b data-loss-reason>Why: {why.why}</b>{fix.kind === 'herd' && <small data-loss-fix="herd">{fix.line}</small>}{dockTitle ? fix.kind !== 'herd' && <small>{dockTitle}</small> : fix.kind === 'apply' && <small>{fix.title}</small>}{note && <small data-strength-note>{note}</small>}</div>
     {fix.kind === 'apply' && !inDock && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03: the next fix renders under the finger */ }}>
       Do it<small>{fix.cost}{nextRaid ? ` · for raid ${nextRaid}` : ''}</small></button>}
   </section>;
