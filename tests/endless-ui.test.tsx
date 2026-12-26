@@ -36,14 +36,20 @@ beforeEach(() => { setFeature('endless', true); errors = []; });
 afterEach(() => setFeature('endless', null));
 
 describe('the Endless home', () => {
-  it('the Dungeons card: locked before the D3 clear, opens after', () => {
+  it('the Dungeons card: hidden with the switch off; locked before the D3 clear (open early in the preview); opens after', () => {
     const host = document.createElement('div');
     const root = createRoot(host);
-    reactAct(() => root.render(<EndlessCard company={load()} onOpen={() => undefined} />));
+    reactAct(() => root.render(<EndlessCard company={load()} onOpen={() => undefined} preview={false} />));
+    expect(host.querySelector('[data-endless-card]')!.hasAttribute('disabled')).toBe(false);
+    const young = { ...load(), dungeons: load().dungeons.map(d => (d.n >= 3 ? { ...d, cleared: false } : d)) };
+    reactAct(() => root.render(<EndlessCard company={young} onOpen={() => undefined} preview={false} />));
+    expect(host.textContent).toMatch(/Dungeon 3 clear/);
+    expect(host.querySelector('[data-endless-card]')!.hasAttribute('disabled')).toBe(true);
+    reactAct(() => root.render(<EndlessCard company={young} onOpen={() => undefined} preview />));
     expect(host.querySelector('[data-endless-card]')!.hasAttribute('disabled')).toBe(false);
     setFeature('endless', false);
-    reactAct(() => root.render(<EndlessCard company={{ ...load() }} onOpen={() => undefined} />));
-    expect(host.textContent).toMatch(/Dungeon 3 clear/);
+    reactAct(() => root.render(<EndlessCard company={load()} onOpen={() => undefined} />));
+    expect(host.querySelector('[data-endless-card]')).toBeNull();
     reactAct(() => root.unmount());
   });
   it('first visit: one compact empty state; Build your first board opens it at the board picker, then the live diorama', () => {
@@ -160,3 +166,4 @@ describe('music (doc 77, E7 routes)', () => {
     expect(wantedMusic()).toBeNull();
   });
 });
+

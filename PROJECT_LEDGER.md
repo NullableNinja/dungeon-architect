@@ -8014,3 +8014,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e2-011 -->
 ### 20261226-claude-v1-e2-011 — E2: the Endless builder music (E7's `endless.builder` route)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `useMusicRoute('endless.builder')` on the Endless home and the Remodel floor plan; Overtime keeps E2b's run beds. Merges `claude/v1-e2b` @ d2694028 (Q1-024). Evidence: `tsc` 0; endless UI 9 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-011.md).
+
+<!-- change: 20261226-claude-v1-e2-012 -->
+### 20261226-claude-v1-e2-012 — E2: the Endless card as its own small module, and a full-screen overlay
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `ui/endless/EndlessCard.tsx` and `card.css` (hidden with the switch off; locked before the D3 clear, tappable in the preview) and `EndlessOverlay`. Evidence: `tsc` 0; endless UI and lint green. [Work log](worklogs/claude/20261226-claude-v1-e2-012.md).
