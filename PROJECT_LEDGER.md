@@ -6601,3 +6601,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-011 — S6: a Handbook page for live events (E3's copy), behind its switch
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What are live events?" sits in a new Events chapter and shows only while `liveEvents` is on: no empty chapter or search hit when it is off. Evidence: help-hub 28 passed; vitest 2664 passed, 2 failed (base art tests); phone e2e a11y + tabs 39 passed. [Work log](worklogs/claude/20261226-claude-s6-011.md).
 
+<!-- change: 20261226-claude-s6-012 -->
+### 20261226-claude-s6-012 — S6: the Three of a Kind trigger passes the company to promotionTarget (E8 caps)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `help/seen.ts` `promotableTrio` passes the company, so capped grades don't count once caps are on. It goes through a typed view until E8's two-argument `promotionTarget` lands; no behaviour change today. Evidence: tsc 0; four help suites 70 passed. [Work log](worklogs/claude/20261226-claude-s6-012.md).
+
