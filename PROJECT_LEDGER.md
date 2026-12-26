@@ -5402,3 +5402,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0300-live-001 — v0.30.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-econ-v2-001 -->
+### 20261226-claude-econ-v2-001 — Economy v2 PROPOSAL: every dungeon pays more, money smokes the next one, the investors are visible (doc 70)
+- Date: 2026-12-26 UTC. Actor: Claude (economy designer, at the lead's request). Branch `claude/economy-v2`; base `7e901f9` (v0.30.0). Status: **PROPOSAL, awaiting Tommy.** No shipped value changed.
+- Measured (realistic driver, 8 seeds, 40 h): gold/min ×1.37 a dungeon from D8 to D28, and the cost to be ready ×1.37 too. So every dungeon D5–D28 takes ~75–100 min. The buyout opens at ~7 h, and the first sale that doubles the bonus is at D12 / 17 h. Tommy's reading confirmed.
+- Options:
+  - A: Raises, ×1.6 a dungeon.
+  - B: Branch ladder at ×1.9, levels ×1.10.
+  - **B2: Branch ladder at ×1.9, levels as built (×1.06); hero ×1.5 past D4; partners ⌊(D−3)^2.2⌋ at +3%.** Recommended: 8–12 h win 91.6% / 82.7%; wall at D27 (30–40 h 52.5%); first doubling sale 9.3 h at D8 (+102%); idle 1.04× continuous; branches 37.5% of gold.
+  - C: Full tycoon, ×2.2.
+- Proposed rule changes (⚑ in doc 70): new bands replace doc 41's 55–70% (smoke 75–92%, wall 45–70%, seller ≤ 80%, first doubling sale by 12 h); the doc 44 guards to re-rule are listed in §4.
+- Built (off): `engine/econV2.ts` switch (pot, tickets, Supply Crate, branch base split at D4), read by data05/treasury/branchRules. The simulator gets `marcus.ts` `onBook` and `sell: 'bonus2x'`, plus the `tools/sim/proposals/economy-v2/` harness. Test: `tests/econv2-flag.test.ts`.
+- Gates: tsc 0; vitest 2544 passed / 0 failed; build OK. [Doc 70](docs/70_ECONOMY_V2.md), [tables](docs/econ-v2/tables.md), [work log](worklogs/claude/20261226-claude-econ-v2-001.md).
