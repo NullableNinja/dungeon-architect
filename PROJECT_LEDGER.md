@@ -9552,3 +9552,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-018 — demo refresh: Q3's bundle re-ruling; vitest fully green on claude/v1-demo
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-q3 @ a39cc602 (allJs ≤ 950,000, allCss ≤ 156,000), v1-town @ 9af091b2 and s2 @ 74aadcc6; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3543 passed, 0 failed; bundle gzip entryJs 568,780/575,000, entryCss 106,393/108,000, allJs 880,598/950,000, allCss 142,223/156,000; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-018.md).
+
+<!-- change: 20261226-claude-v1-e9-013 -->
+### 20261226-claude-v1-e9-013 — automatic careers: the `careerChanges` and `careerNotice` fields (lead-owned shape, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's request via the lead).
+- Adds `MonsterInstance.careerChanges?` (the first change is free) and `CompanyState.careerNotice?` (career starts not yet announced). Both are optional.
+- tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-013.md).
