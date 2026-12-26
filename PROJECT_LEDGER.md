@@ -8421,3 +8421,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx`: 14 passed (the launcher still shows on E3's branch, which has no events place yet). Entry JS 547,856 gzip (unchanged; town/buildings is already eager).
 - Remove the launcher code entirely once c8f1094 is on v1-build.
 - [Work log](worklogs/claude/20261226-claude-e3-030.md).
+<!-- change: 20261226-claude-v1-e9-011 -->
+### 20261226-claude-v1-e9-011 — E9 tests hold under Q2's ship config (econV2 + currencyMerge forced on)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- E9's currency tests now force the merge off before each test, instead of relying on the default. A hard-coded shipped level (96, which reads 98 under econV2) is dropped, since the on/off equality still checks it.
+- 84 passed with the switches off and 84 passed under `tools/sim/vitest.ship.config.ts`; before this, 5 failed there. The ship-gate triage went to Q2. [Work log](worklogs/claude/20261226-claude-v1-e9-011.md).
+
+<!-- change: 20261226-claude-v1-e9-012 -->
+### 20261226-claude-v1-e9-012 — the bones-era test files run with the currency merge off (lead-approved, one commit)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`). Lead-owned test files, with the lead's approval.
+- audit-invariants, v06-forge, v07-audit, v061-quality, v04-company, v08-qol and pkgA-projects each set `currencyMerge` off in a `beforeEach` and back to null in an `afterEach`. They guard the switch-off rule; currency-merge.test.ts covers the merge.
+- board-shape-review is not on this branch; I2 adds the same lines when merging. E3 does live-events-engine.
+- tsc 0; these 7 files pass 128/128 with the switches off. Under the ship config the merge failures are gone; the 2 left also fail with econV2 alone. [Work log](worklogs/claude/20261226-claude-v1-e9-012.md).
