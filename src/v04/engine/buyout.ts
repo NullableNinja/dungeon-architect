@@ -7,7 +7,7 @@ import { BUYOUT, RARITY_STAT_MULT } from './data07';
 import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
 import { autoStaff } from './staffing'; // v0.8 WP-10
 import { bestCleared, bestRank } from './milestones'; // v0.8 X-07
-import { ECON_V2 } from './econV2'; // E1b option C partners, off
+import { ECON_V2, econStamp, econV2Switch, useSaveEcon } from './econV2'; // E1b: economy v2 partners and the sale's new market
 
 /**
  * v0.7 Investor Buyout (design 2026-12-23 §5; Tommy approved the earlier unlock with the economy package, 2026-12-22).
@@ -48,6 +48,9 @@ export function nextRunLine(c: CompanyState): string | null {
   const f = nextRunForecast(c);
   return f ? `Your next run reaches D${f.best} in about ${f.hours} h: every dungeon you have cleared re-clears in one raid.` : null;
 }
+/** E1b: the Buyout ceremony's line when this sale moves the company onto economy v2 ('' otherwise). */
+export const NEW_MARKET_LINE = 'The new market: prices and pay now scale by dungeon.';
+export const newMarketLine = (c: Pick<CompanyState, 'econ'>) => (econV2Switch() && c.econ !== 2 ? NEW_MARKET_LINE : '');
 export function buyoutBlock(c: CompanyState): string | null {
   if (deepestCleared(c) < BUYOUT.unlockDungeon) return `Investors are interested once dungeon ${BUYOUT.unlockDungeon} is cleared.`;
   if (c.raid) return 'Finish the raid in progress first.';
@@ -80,6 +83,9 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
     ...divisionsAfterBuyout(c), // v0.7b divisions: every division restarts; back to Headquarters
     ...(c.nemesis ? { nemesis: { ...c.nemesis, at: 0 } } : {}), // v1.0 docs/50: it remembers you, and meets the new run afresh
   };
+  // E1b (lead ruling 2026-12-26): a sale resets levels, so the new run moves to economy v2 when the switch is on.
+  const market: CompanyState = { ...sold, ...econStamp() };
+  useSaveEcon(market);
   // v0.8 WP-10: the rest of the team takes the other posts too (strongest first), so no boss room opens empty.
-  return autoStaff(sold, first.n);
+  return autoStaff(market, first.n);
 }

@@ -1,4 +1,5 @@
 import { repairActiveStreak } from './activeStreak'; // v1.0 W2 R-074
+import { useSaveEcon } from './econV2'; // E1b: economy v2 for new companies only
 import { migrateBoardShapes, repairBoardNote } from './reshape'; // v0.12
 import type { CompanyState } from './company';
 import { migrateBranches } from './branches'; // Package C rules batch 1
@@ -72,9 +73,9 @@ export function decodeSave(text: string): CompanyState {
       || !Array.isArray(c.monsters) || !Array.isArray(c.inventory) || !c.attributes || !c.soulLevels) {
     throw new Error('Save is missing company data.');
   }
-  if (envelope.version === 1) return migrateV1(sanitizeCompany(c) as unknown as V1Company);
+  if (envelope.version === 1) return useSaveEcon(migrateV1(sanitizeCompany(c) as unknown as V1Company)); // E1b: a v0.4 save is today's economy
   if (!Array.isArray(c.dungeons) || !c.dungeons.length || !c.counters) throw new Error('Save is missing dungeon data.');
-  return repair(c);
+  return useSaveEcon(repair(c)); // E1b: the loaded save's economy (econ: 2, or today's) is the one in force
 }
 
 interface V1Company { seed: string; gold: number; souls: number; rank: number; attributes: CompanyState['attributes']; soulLevels: CompanyState['soulLevels'];
