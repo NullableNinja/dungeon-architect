@@ -4,7 +4,9 @@
 // (Q1-006). Presentation only.
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // K1: the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { finishRaid, startRaid } from '../src/v04/engine/raid';
 import { newDungeon } from '../src/v04/engine/dungeon';

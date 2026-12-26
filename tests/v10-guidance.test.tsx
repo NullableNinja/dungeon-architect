@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { decodeSave, encodeSave, V04_SAVE_KEY } from '../src/v04/engine/save';
 import { newDungeon } from '../src/v04/engine/dungeon';
@@ -24,7 +24,7 @@ import { GLOSSARY, GLOSSARY_TERMS, LIMITS, PAGE_IDS, PLACEHOLDER, V011_GLOSSARY_
 import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
 import { PAGE_FEATURE, pageLock } from '../src/v04/ui/help/seen';
 import { claimGuide, guideFree, releaseGuide, resetGuide } from '../src/v04/ui/guide/queue';
-import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, startTour } from '../src/v04/ui/guide/Spotlight';
+import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, preloadSpotlight, startTour } from '../src/v04/ui/guide/Spotlight';
 import { DEPARTMENT_TOURS, FIRST_HOME_TOUR, departmentTour, stepTour } from '../src/v04/ui/guide/tours';
 import { FirstLossPointer, firstHomeDue } from '../src/v04/ui/guide/Cues';
 import { NextStepList } from '../src/v04/ui/guide/NextStep';
@@ -39,6 +39,10 @@ const noop = () => {};
 const emoji = /\p{Extended_Pictographic}/u;
 /** A free blocker: free and not the "Win raids" fallback. */
 const blocker = (s: { free: boolean; id: string }) => s.free && !s.id.startsWith('raid:');
+
+// v1.0 S6 (bundle budget): the Spotlight's overlay is its own chunk; load it once so the host renders it in the same pass.
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // K1: the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await preloadSpotlight(); await prefetchStatement(); }, 60_000); // both lazy chunks loaded once, so they render synchronously as before
 
 describe('R-049 the next-step helper', () => {
   it('8 h golden save: the first row is "Post 9 idle monsters", then the empty Chair, all free', () => {

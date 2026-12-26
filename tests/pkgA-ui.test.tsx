@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
@@ -19,6 +19,8 @@ import { HomeScreen } from '../src/v04/ui/HomeScreen';
 import { ReviewCeremony } from '../src/v04/ui/results/Stars';
 import { ProjectsHub, TakeoverView } from '../src/v04/ui/results/Projects';
 import { PKG_A_ART, artUrl, type PkgAArt } from '../src/v04/ui/results/artSlots';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const noop = () => {};

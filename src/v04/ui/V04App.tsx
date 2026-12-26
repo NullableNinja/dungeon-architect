@@ -26,7 +26,6 @@ import { CHESTS, chestPrice } from '../engine/treasury';
 import { useBack } from './nav';
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { DefendButton, DefendFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
-import { HqDesk } from './hq/HqDesk'; // Package D §10 + Package C §6: HQ is the calm desk
 import { BranchOfficesRoom } from './hq/BranchOfficesRoom'; // S5: Branch Offices as a room (Tommy, 2026-12-26)
 import { BAR, barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
@@ -73,7 +72,7 @@ import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
-import { introActive, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6
+import { introActive, introAllows, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6; introTabVisible: K1)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
@@ -81,7 +80,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, HqDeskScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -410,7 +409,8 @@ export function V04App() {
   useEffect(() => { if (needsAnyBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]); // v1.0 B7: and the explain-only memos
   // The "New department opened" memo waits for a calm moment: no raid on screen, no statement, no tour, no other
   // drawer or overlay. It shows every department that opened since the last memo, then files them as read.
-  const pending = raidMode ? [] : pendingAnnouncements(company); // the memo never shows over a raid (`calm` below)
+  // E6 (via S6): during the Dungeon 1 walkthrough the unlock memo waits (it is the only guide voice; hidden means absent).
+  const pending = raidMode || !introAllows(company, 'unlock_memos') ? [] : pendingAnnouncements(company); // the memo never shows over a raid (`calm` below)
   const pendingKey = pending.join(',');
   const drawerOpen = useAnyDrawerOpen();
   const [memo, setMemo] = useState<FeatureId[]>([]);
@@ -544,10 +544,10 @@ export function V04App() {
       {saveFailed /* v0.9.2 R-004 */}
       {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} act={act} />}
       {room === 'dungeons' && dungeons}
-      {room === 'hq' && <HqDesk company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
+      <Suspense fallback={null}>
+      {/* bundle budget (lead): the HQ desk is a lazy tab like Crew */}{room === 'hq' && <HqDeskScreen company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
         onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }} onAtoZ={() => setShellSheet('everything')}
         after={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />} />}
-      <Suspense fallback={null}>
       {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} onHire={() => go({ room: 'hire' })} freeHire={!!marks.hire} />}{/* Package B: hiring from Crew */}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
         onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}

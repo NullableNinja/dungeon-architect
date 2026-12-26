@@ -18,6 +18,8 @@ import { createRng } from '../src/engine/rng';
 import { TavernScreen } from '../src/v04/ui/TavernScreen';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { StatementDetails } from '../src/v04/ui/results/Statement'; // Package A 06
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 /**
  * docs/36_RECRUITING_ECONOMY.md D1 and D2, approved by Tommy 2026-12-23 ("Approve the fee cut and Exit Interview"):
