@@ -18,13 +18,12 @@
   .hq-meter .l4-meter { grid-column: 1 / -1; }
   .hq-go { font: 900 var(--t-caption)/1 var(--f-body); color: var(--v9-mustard); }
   .hq-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
-  .hq-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 88px; padding: var(--s2) 4px; border: 0; border-radius: var(--r-card);
-    background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); text-align: center; }
+  .hq-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 96px; border: 0; color: var(--text); text-align: center; }
   .hq-tile img { width: 40px; height: 40px; }
-  .hq-tile b { font: 800 var(--t-caption)/1.15 var(--f-body); }
+  .hq-tile b { font: 400 var(--t-title)/1.05 var(--f-brush); }
   .hq-tile small { font: 700 var(--t-caption)/1.15 var(--f-body); color: var(--text-2); }
   .hq-tile .hq-st { color: var(--role-crew-ink); font-weight: 900; }
-  .hq-tile.is-locked { background: transparent; box-shadow: none; outline: 2px dashed var(--edge-dk); outline-offset: -2px; }
+  .hq-tile.is-locked { padding: var(--s2) 4px; border-radius: 12px; background: transparent; box-shadow: none; outline: 2px dashed var(--edge-dk); outline-offset: -2px; }
   .hq-tile.is-locked img { filter: grayscale(1) opacity(.5); }
   .hq-tile.is-locked .hq-st { color: var(--role-danger-ink); }
   .hq-tile > .ds-badge { position: absolute; top: -5px; right: -5px; }
@@ -108,7 +107,7 @@
         const badge = t.n ? `<i class="ds-badge ds-badge--count">${t.n}</i>` : t.dot ? '<i class="ds-badge ds-badge--dot"></i>' : '';
         return t.locked
           ? `<button type="button" class="hq-tile is-locked ds-press" data-act="locked" data-t="${t.id}" aria-label="${t.name}: ${t.why}. ${t.st}. Tap for what it does">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small></button>`
-          : `<button type="button" class="hq-tile ds-press" data-goto-room="${t.href}" aria-label="${t.name}: ${t.why}. ${t.st}">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small>${badge}</button>`;
+          : `<button type="button" class="k-tile hq-tile ds-press" data-goto-room="${t.href}" aria-label="${t.name}: ${t.why}. ${t.st}">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small>${badge}</button>`;
       }).join('');
       const p = d.partners, deep = h.deep;
       const prestige = deep >= 5 && state !== 'ceremony' ? K.prestige({ partners: p.held, pct: Math.round((p.multNow - 1) * 100), gain: p.offer, gainPct: p.gainPct, ready: p.advice.tone === 'sell', attrs: `data-goto-room="${room('silent-partners', 'sell')}" style="margin-top:var(--s2)"` })
@@ -151,13 +150,14 @@
         '<b>Merge map</b>: five departments (Branch Offices, Boardroom with the Strategy Board, Silent Partners, Endless Dungeon, Memo from the Board). Board Meeting, Case Files and Daily Briefing live in the Memo (lane 5); Competitor Analysis folds into the Endless Dungeon (its tile links to ../../endless/). Treasury, Gear and the Forge live in Town (lane 3).',
         '<b>Caps use the shared lock chip</b> (L1): the rank cap on the rank card, “Upgrade cap Lv 70 → 80” in the Career sheet and the ceremony.',
         'Buy buttons are paper, not mustard: mustard fills are for claims (LANGUAGE §6, not tacky).',
+        '<b>v2 look (LANGUAGE §6b)</b>: department tiles are gold-framed k-tiles with display names; the rank card stays an ink panel; one deep-red primary per screen.',
         '<b>Rank cap chip</b> (L1) on the rank card: “Rank cap 7 · rises at Dungeon 13”. <b>Draft numbers</b>: today a rank has no dungeon cap (see Tommy note).',
         'Review round 1: tiles are name + one status (C7); what a department is for moved into the tap sheet and “?”; the in-tray row opens lane 3’s in-tray.',
         '<b>Promotion is a ceremony</b> (the folded career-review room): the rank badge, what changed in numbers, one Continue.',
         'Daily Briefing’s home becomes the Town Notice Board and Remodel stays on each dungeon (LANGUAGE §5: HQ holds management, Town holds places you visit); both keep a link here.',
       ],
       taps: [['Open Career and upgrade 1 attribute', 3, 3], ['Upgrade toward promotion (bulk)', '3 + mode', 3], ['See what the next rank gives', '2 + scroll', 2], ['Know what a locked department is for', '— (not shown)', 2], ['Promote when ready', '2 + find it', 2]],
-      perf: { before: { dom: 208, longTaskMs: 111, imageKB: null }, after: { dom: 252, longTaskMs: '<50', imageKB: 114 }, note: 'Before: live v0.30.0 HQ desk on the 20 h save, Chromium at 4× CPU (lane 4 audit §4); the Company room was another 196 nodes / 104 ms. After: the live check in this panel (DOM nodes and image KB of the phone). After (20h state): 252 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 114 KB of images in view (audit-scripts/metrics-after.json).' },
+      perf: { before: { dom: 208, longTaskMs: 111, imageKB: null }, after: { dom: 270, longTaskMs: '<50', imageKB: 119 }, note: 'Before: live v0.30.0 HQ desk on the 20 h save, Chromium at 4× CPU (lane 4 audit §4); the Company room was another 196 nodes / 104 ms. After: the live check in this panel (DOM nodes and image KB of the phone). After (20h state, v2 skin): 270 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 119 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [{ rule: 'Promotion needs every attribute at the rank cap (10 levels each, 50 in all) and the review’s raid wins; ranks go to 12 with no dungeon gate.', proposal: 'LANGUAGE §3b L1 shows a rank cap that rises at a dungeon (“Rank cap 7 · rises at Dungeon 13”). The chip is drawn with draft numbers (cap = your rank, rises at the frontier).', why: 'One ladder: every cap reads as a rung tied to a dungeon. The real table comes from the economy designer; until Tommy approves it, the game keeps today’s rule.' }],
       links: [['Lane 4 audit', '../AUDIT.md'], ['ROOMS.md', '../../ROOMS.md']],
     },

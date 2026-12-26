@@ -72,7 +72,7 @@
       const paid = rows.filter((r) => r.rate > 0), last = paid[paid.length - 1], prev = paid[paid.length - 2];
       const proj = last && prev ? last.rate * (last.rate / prev.rate) : last ? last.rate * 1.2 : 0;
       const ladderRows = (all) => [...(all ? paid : paid.slice(-4)).map((r) => [`D${r.n}`, r.rate]), ...(last ? [[`D${rows[rows.length - 1].n + 1}`, proj, { next: true }]] : [])];
-      const ladder = paid.length ? `<div class="k-section"><h2>Income by dungeon</h2><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="ladder">All ${paid.length} ›</button></div>${K.ladder(ladderRows(false))}<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">D${rows[rows.length - 1].n + 1}: draft projection until the economy table lands</p>` : '';
+      const ladder = paid.length ? `<div class="k-section"><h2>Income by dungeon</h2><button type="button" class="ds-btn ds-btn--outline ds-press" data-open="ladder">All ${paid.length} ›</button></div>${K.ladder(ladderRows(false))}<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">D${rows[rows.length - 1].n + 1}: draft projection until the economy table lands</p>` : '';
       const propNote = prop ? `<div class="k-notice" style="margin-top:var(--s2);box-shadow:inset 4px 0 0 var(--role-premium),inset 0 0 0 1px var(--edge)"><p><span class="l4-proposal">Proposal</span> Package C batch 1: grades, Promote ×2, a 30-min in-tray</p></div>` : '';
       return head(save === '40h' ? '20h' : save) +
         `<div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0">Supervisors earn gold in your cleared dungeons</p>${sum}${propNote}${ladder}` +
@@ -107,9 +107,10 @@
         'Collecting stays in the in-tray (lane 3’s HQ desk); this room only spends.',
         '<b>Income by dungeon</b> (LANGUAGE L6): the last four branches and the next dungeon’s projected income (greyed, draft) on a log scale; “All 12 ›” opens the full ladder.',
         'Buy buttons are paper; mustard fills stay for claims (LANGUAGE §6).',
+        '<b>v2 look (LANGUAGE §6b)</b>: rows and the ladder sit in the paper panel; “All 12 ›” is an outlined tool; Level all is the one deep-red primary.',
       ],
       taps: [['Level all branches', 3, 3], ['Change the payback window', 3, 3], ['Find dungeons with no supervisor', '3 + scroll 4 screens', 3], ['Know what Level all will buy', '— (after)', 0]],
-      perf: { before: { dom: 398, longTaskMs: 227, imageKB: null }, after: { dom: 431, longTaskMs: '<50', imageKB: 161 }, note: 'Before: live drawer on the 20 h save, 4× CPU (40 h: 636 nodes / 268 ms). After: 8 rows rendered, the rest on demand. After (40h state): 431 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 3 ms to paint at 1×, 161 KB of images in view (audit-scripts/metrics-after.json).' },
+      perf: { before: { dom: 398, longTaskMs: 227, imageKB: null }, after: { dom: 432, longTaskMs: '<50', imageKB: 165 }, note: 'Before: live drawer on the 20 h save, 4× CPU (40 h: 636 nodes / 268 ms). After: 8 rows rendered, the rest on demand. After (40h state, v2 skin): 432 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 3 ms to paint at 1×, 165 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [{ rule: 'Package C rules batch 1 is OFF (EMPIRE_RULES.branches = false): supervisors follow today’s maths, bank up to 8/12 h, need staff.', proposal: 'The “Batch 1” state shows its screen: four grades (Supervisor → Regional Manager), Promote ×2 at levels 25 / 100 / 200, takings without staff, and a 30-min in-tray. The numbers in that state are today’s; the Promote buttons are illustrations.', why: 'It stays off: on the simulator it lifts the 10–12 h frontier win to 92.6% (band 55–70%, doc 43). Shown so the screen is ready if a ladder passes.' }],
       links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h'], ['Buyout', '../silent-partners/index.html#20h']],
     },

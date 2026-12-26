@@ -5508,3 +5508,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l4-008 — Redesign v2 Lane 4: orchestrator review round 3
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change.
 - Buyout title restored; "Sell the company: +52 partners"; Appoint supervisor, Fine-tune; "Unclaimed posts". [Work log](worklogs/claude/20261226-claude-redesign-l4-008.md).
+
+<!-- change: 20261226-claude-redesign-l4-009 -->
+### 20261226-claude-redesign-l4-009 — Redesign v2 Lane 4: re-skin to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`; kit/reference/LANGUAGE from `claude/redesign-v2` 2d79bd7. Design phase; no src/ change.
+- Gold-framed HQ tiles, Boardroom portrait cards + detail panel, Buyout decision panel, outlined tools, gold Remodel pieces. review.cjs: 0 fails on every Lane 4 room. [Work log](worklogs/claude/20261226-claude-redesign-l4-009.md).

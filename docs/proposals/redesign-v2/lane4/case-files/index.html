@@ -80,7 +80,7 @@
         'A page opens as a sheet of polaroids (filed and missing silhouettes) with its reward and its own Claim.',
       ],
       taps: [['Claim a finished page', '2 + swipe tabs', 3], ['Shred duplicates', '2 + scroll to the bottom', 3], ['See how close each page is', '9 tab taps', 2]],
-      perf: { before: { dom: 333, longTaskMs: 238, imageKB: null }, after: { dom: 219, longTaskMs: '<50', imageKB: 79 }, note: 'Before: live drawer on the 20 h save at 4× CPU, 4 screens of polaroids (40 h: 420 / 264 ms). After: 9 page tiles; cards render only inside the open page. After (20h state): 219 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 79 KB of images in view (audit-scripts/metrics-after.json).' },
+      perf: { before: { dom: 333, longTaskMs: 238, imageKB: null }, after: { dom: 212, longTaskMs: '61', imageKB: 83 }, note: 'Before: live drawer on the 20 h save at 4× CPU, 4 screens of polaroids (40 h: 420 / 264 ms). After: 9 page tiles; cards render only inside the open page. After (20h state, v2 skin): 212 nodes in the phone, longest task 61 ms at 4× CPU when the state re-renders (v2 skin; kit CSS), 2 ms to paint at 1×, 83 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [],
       links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h']],
     },

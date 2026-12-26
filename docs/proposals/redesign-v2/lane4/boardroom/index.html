@@ -20,6 +20,7 @@
   .br-count b { font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
   .br-count small { font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
   .br-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .k-pcard.is-out .k-pcard-art img { filter: grayscale(1) brightness(.5); }
   .br-tile { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 132px; padding: 6px 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text);
     box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); text-align: center; }
   .br-tile .br-face { width: 72px; height: 72px; }
@@ -120,36 +121,36 @@
     lane: 4, id: 'boardroom', title: 'Boardroom', type: 'list',
     summary: 'Since the merge map (LANGUAGE §2b) the Boardroom has two sections: <b>Directors</b> and the <b>Strategy Board</b>, both spent with souls. Beaten Dungeon Lords join as Directors. The room now separates <b>on the board</b> (joined) from <b>in a chair</b> (seated in a dungeon), shows each Director’s two counter classes on the polaroid, and says <b>why</b> the pick is the pick.',
     why: 'Seat a Director in a dungeon and its aura boosts every raid there. Against 2 or more heroes of its counter classes the aura doubles. Directors join when you first clear a dungeon of their theme; level them with souls.',
-    states: [['locked', 'Locked (3 h)'], ['20h', '20 h · 6 Directors'], ['40h', '40 h · 13 Directors'], ['seated', 'After seating'], ['sheet', 'A Director’s file'], ['strategy', 'Strategy Board (20 h)'], ['strategy40', 'Strategy Board (40 h)'], ['tuning', 'Fine-Tuning (20 h)']],
+    states: [['locked', 'Locked (3 h)'], ['20h', '20 h · 6 Directors'], ['40h', '40 h · 13 Directors'], ['seated', 'After seating'], ['sheet', 'Another Director selected'], ['strategy', 'Strategy Board (20 h)'], ['strategy40', 'Strategy Board (40 h)'], ['tuning', 'Fine-Tuning (20 h)']],
     render(state, _d, K) {
       if (SBSAVE[state]) return strategyView(state, K);
       const save = SAVE[state] || '40h', d = D(save), dir = d.directors;
       if (state === 'locked') return lockedView(d, K);
-      const s = sess('br-' + state, () => ({ seats: Object.fromEntries(dir.list.map((x) => [x.id, x.seat])), levels: Object.fromEntries(dir.list.map((x) => [x.id, x.level])), souls: d.souls, filter: 'all', open: state === 'sheet' ? dir.pick : null }));
+      const s = sess('br-' + state, () => ({ seats: Object.fromEntries(dir.list.map((x) => [x.id, x.seat])), levels: Object.fromEntries(dir.list.map((x) => [x.id, x.level])), souls: d.souls, filter: 'all', open: null, sel: state === 'sheet' ? dir.list.find((x) => x.joined && x.id !== dir.pick).id : null }));
       if (state === 'seated' && !s._seeded) { s.seats[dir.pick] = dir.frontier; s._seeded = true; }
       const list = dir.list.map((x) => ({ ...x, seat: s.seats[x.id], level: s.levels[x.id] }));
       const pick = list.find((x) => x.id === dir.pick), joined = list.filter((x) => x.joined), seated = joined.filter((x) => x.seat);
       const pickSeated = pick && pick.seat === dir.frontier;
       const party = dir.party.map((c) => `<span class="l4-class">${K.icon(ART.cls(c), '')}${CLASS[c]}</span>`).join('');
       const shown = list.filter((x) => s.filter === 'all' || (s.filter === 'counter' ? x.countersNext : !!x.seat));
+      const sel = list.find((y) => y.id === (s.sel || dir.pick)) || pick;
       const tiles = shown.map((x) => {
-        const cls = x.counters.map((c) => K.icon(ART.cls(c), CLASS[c])).join('');
-        if (!x.joined) return `<button type="button" class="br-tile is-out ds-press" data-act="out" data-id="${x.id}" aria-label="${SHORT[x.id]}: not on the board. Joins when you first clear a ${THEME[x.id]} dungeon">${K.gameIcon(ART.lord(x.id), '', 'ds-art br-face')}<b>Not on the board</b><small>Clear a ${THEME[x.id]}</small></button>`;
-        return `<button type="button" class="br-tile ds-press${x.id === dir.pick ? ' is-pick' : ''}${x.seat ? ' is-seated' : ''}" data-act="file" data-id="${x.id}" aria-label="${SHORT[x.id]}, level ${x.level}, counters ${x.counters.map((c) => CLASS[c]).join(' and ')}, ${x.seat ? 'seated in D' + x.seat : 'not seated'}">
-          <span class="k-lv">Lv ${x.level}</span><span class="br-cnt" aria-hidden="true">${cls}</span>${K.gameIcon(ART.lord(x.id), '', 'ds-art br-face')}<b>${SHORT[x.id]}</b><small>${x.seat ? 'In D' + x.seat : 'No chair'}</small></button>`;
+        const counters = x.counters.map((c) => CLASS[c]).join(' + ');
+        if (!x.joined) return K.pcard({ img: ART.lord(x.id), game: true, sprite: false, tag: '—', name: SHORT[x.id].split(' ').pop(), meta: `Joins at a ${THEME[x.id]} clear`, foot: 'Not on the board', idle: true, attrs: `data-act="out" data-id="${x.id}" aria-label="${SHORT[x.id]}: not on the board. Joins when you first clear a ${THEME[x.id]} dungeon"` }).replace('class="k-pcard', 'class="k-pcard is-out');
+        return K.pcard({ img: ART.lord(x.id), game: true, sprite: false, tag: x.seat ? 'D' + x.seat : 'No chair', name: SHORT[x.id].split(' ').pop(), meta: `Lv ${x.level} · ${counters}`, foot: x.id === dir.pick ? (x.countersNext ? 'Best pick · ×2' : 'Best pick') : x.seat ? 'Seated' : 'On the board', idle: !x.seat, selected: x.id === sel.id, attrs: `data-act="pick" data-id="${x.id}" aria-label="${SHORT[x.id]}, level ${x.level}, counters ${counters}, ${x.seat ? 'seated in D' + x.seat : 'not seated'}"` });
       }).join('') || `<p class="k-why" style="grid-column:1/-1">No Director here yet. ${s.filter === 'seat' ? 'Seat one from the list.' : ''}</p>`;
       const primary = pickSeated
         ? (() => { const c = levelCost(pick.level), short = s.souls < c; return `<button type="button" class="ds-btn ${short ? 'ds-btn--secondary' : 'ds-btn--primary'} ds-press k-stack" data-act="level" data-id="${pick.id}" ${short ? 'aria-disabled="true"' : ''}>Level up ${SHORT[pick.id]} · Lv ${pick.level + 1}<span class="k-btn-sub">${c} souls · aura +2%</span></button>${short ? `<span class="ds-reason">Need ${c - s.souls} more souls</span>` : ''}`; })()
         : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="seat" data-id="${pick.id}" data-n="${dir.frontier}">Seat ${SHORT[pick.id]} in D${dir.frontier}<span class="k-btn-sub">${K.esc(pick.aura)}${pick.countersNext ? ' · ×2 next raid' : ''}</span></button>`;
       let html = `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['souls', s.souls] })}` +
         K.titlebar('HQ', 'Boardroom', { backHref: room('hq', save === '40h' ? '20h' : save) }) + `<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
-        `<div class="k-scroll">${sections('directors', save === '40h' ? '40h' : '20h', d, K)}<p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0">Seat a Director in a dungeon to boost its raids</p>` +
+        `<div class="k-scroll">${sections('directors', save === '40h' ? '40h' : '20h', d, K)}` +
         `<div class="br-next"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="ds-cap-label" style="color:var(--v9-mustard)">Next raid · D${dir.frontier}</span><span class="br-party">${party}</span></div>` +
-        `<div class="br-pick">${K.gameIcon(ART.lord(pick.id), '')}<div><span class="ds-cap-label">Best pick</span><b style="display:block">${SHORT[pick.id]}${pick.countersNext ? ' · counters ×2' : ''}</b><span class="k-why" style="color:var(--text-2)">${K.esc(why(dir, pick, dir.party))}</span></div></div></div>` +
-        `<div class="br-counts"><div class="br-count"><b>${joined.length} of 13</b><small>On the board</small></div><div class="br-count"><b>${seated.length} of ${d.dungeons.filter((x) => x.cleared).length + 1}</b><small>Dungeons with a Director</small></div></div>` +
+        `<span class="k-why"><b style="color:var(--text-on-dark)">Best pick: ${SHORT[pick.id]}${pick.countersNext ? ' · counters ×2' : ''}.</b> ${K.esc(why(dir, pick, dir.party))}</span></div>` +
+        `<p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0"><b>${joined.length} of 13</b> on the board · <b>${seated.length} of ${d.dungeons.filter((x) => x.cleared).length + 1}</b> dungeons with a Director</p>` +
         `<div class="k-filters"><div class="ds-seg" role="group" aria-label="Show" style="flex:1">${[['all', 'All'], ['counter', 'Counters next raid'], ['seat', 'Seated']].map(([k, l]) => `<button type="button" data-act="filter" data-f="${k}" aria-pressed="${s.filter === k}">${l}</button>`).join('')}</div></div>` +
-        `<div class="br-grid">${tiles}</div></div><div class="k-dock">${primary}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
-      html += fileSheet(list, dir, s, d, K) + outSheet(K);
+        `<div class="br-grid">${tiles}</div></div><div class="k-dock" style="padding:0">${detailPanel(sel, dir, s, d, K)}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+      html += outSheet(K);
       return html;
     },
     after(state, screen) {
@@ -168,7 +169,8 @@
       seat(el, K, state) { const s = sess('br-' + state); const n = +el.dataset.n; for (const k in s.seats) if (s.seats[k] === n) s.seats[k] = null; s.seats[el.dataset.id] = n; s.open = null; K.go(state); K.toast(`Seated · ${SHORT[el.dataset.id]} in D${n}`); },
       unseat(el, K, state) { const s = sess('br-' + state); s.seats[el.dataset.id] = null; s.open = null; K.go(state); K.toast(`${SHORT[el.dataset.id]} left the chair`); },
       level(el, K, state) { const s = sess('br-' + state), id = el.dataset.id, c = levelCost(s.levels[id]); if (s.souls < c) { K.toast(`Need ${c - s.souls} more souls`); return; } s.souls -= c; s.levels[id]++; K.go(state); K.toast(`Lv ${s.levels[id]} · ${K.delta(-c, 'souls')} · aura +2%`); },
-      file(el, K, state) { sess('br-' + state).open = el.dataset.id; K.go(state); },
+      file(el, K, state) { sess('br-' + state).sel = el.dataset.id; K.go(state); },
+      pick(el, K, state) { sess('br-' + state).sel = el.dataset.id; K.go(state); },
       closeFile(el, K, state) { sess('br-' + state).open = null; },
       out(el, K) { document.getElementById('out-body').innerHTML = `<p class="k-why">${SHORT[el.dataset.id]} runs the ${THEME[el.dataset.id]} dungeons. Clear one for the first time and ${SHORT[el.dataset.id]} joins the board as a Director.</p>`; K.open('out'); },
     },
@@ -186,12 +188,13 @@
         '<b>Polaroids carry their counters</b> as two class stickers, a Lv chip, a short name and one status, “In D28” or “No chair” (C12). The full name, title, aura, ability and seat picker live in the file sheet.',
         '<b>One primary that changes with the state:</b> Seat the pick in the next raid’s dungeon; once seated, Level up (souls) with its price and the shortfall when short (C1, C8).',
         'Filter: All · Counters next raid · Seated. Directors not yet on the board say how they join (“Clear a Legal dungeon”).',
+        '<b>v2 look (LANGUAGE §6b)</b>: Directors are K.pcard portrait cards, three across, with the chair as the tag (“D28”, “No chair”); tapping one puts it in a riveted K.detail panel at the bottom with its aura, counters, chair before → after and the one deep-red primary (Seat in D28, then Level up).',
         'Glossary: “Director” on every control (never “Lord”); “seat” is the Director verb, “post” stays for monsters.',
         '<b>Strategy Board as a section</b> (merge map): a two-way switch “Directors 6/13 · Strategy Board 8/40”. Four labelled branch tabs, each node’s effect written out, the price rule as a number ladder (165 → 223 → 302 → 407 souls), the next node as the primary, and Fine-Tuning as a tab with a compare card.',
         'Where it opens: the Strategy Board opens at the Dungeon 3 clear, Directors at 5 wins in Dungeon 4, so the Boardroom opens at D3 with Directors shown locked inside it.',
       ],
       taps: [['See what a Strategy node does', '3 per node', 3], ['Approve the next Strategy node', 3, 4], ['Seat the best Director', 3, 3], ['Know why it is the best', '— (not shown)', 0], ['See who counters the next party', '13 sheets', 1], ['Level up the seated Director', 4, 3]],
-      perf: { before: { dom: 378, longTaskMs: 212, imageKB: null }, after: { dom: 277, longTaskMs: '<50', imageKB: 262 }, note: 'Before: live Directors drawer on the 40 h save at 4× CPU (lane 4 audit §4). Portraits are the game’s own files (K.game), so the image check lists them as unmeasured; the 13 portraits are about 25 KB each. After (40h state): 277 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 3 ms to paint at 1×, 262 KB of images in view (audit-scripts/metrics-after.json).' },
+      perf: { before: { dom: 378, longTaskMs: 212, imageKB: null }, after: { dom: 235, longTaskMs: '51', imageKB: 201 }, note: 'Before: live Directors drawer on the 40 h save at 4× CPU (lane 4 audit §4). Portraits are the game’s own files (K.game), so the image check lists them as unmeasured; the 13 portraits are about 25 KB each. After (40h state, v2 skin): 235 nodes in the phone, longest task 51 ms at 4× CPU when the state re-renders (v2 skin; kit CSS), 2 ms to paint at 1×, 201 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [],
       links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h']],
     },
@@ -209,6 +212,18 @@
       `<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">★ the next raid’s dungeon</p>` +
       `<div class="k-dock" style="padding:var(--s3) 0 0"><div class="k-dock-row"><button type="button" class="ds-btn ${short ? 'ds-btn--secondary' : 'ds-btn--buy'} ds-press k-stack" data-act="level" data-id="${x.id}" ${short ? 'aria-disabled="true"' : ''}>Level up · Lv ${x.level + 1}<span class="k-btn-sub">${c} souls${short ? ` · need ${c - s.souls} more` : ''}</span></button>${x.seat ? `<button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="unseat" data-id="${x.id}">Leave chair</button>` : ''}</div></div>`;
     return K.sheet('file', 'Director', body, { why: here ? 'Seated in the next raid’s dungeon.' : 'Its aura works only in the dungeon it sits in.', tall: true });
+  }
+  /** v2 look (LANGUAGE §6b): the selected Director in a riveted K.detail panel with the room's one primary. */
+  function detailPanel(x, dir, s, d, K) {
+    const c = levelCost(x.level), short = s.souls < c, here = x.seat === dir.frontier;
+    const primary = !here
+      ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="seat" data-id="${x.id}" data-n="${dir.frontier}">Seat in D${dir.frontier}<span class="k-btn-sub">the next raid’s dungeon</span></button>`
+      : short ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Level up · ${c} souls</button>`
+      : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="level" data-id="${x.id}">Level up · Lv ${x.level + 1}<span class="k-btn-sub">${c} souls · aura +2%</span></button>`;
+    const power = Math.round(x.power * 100) / 100 || 1, after = x.countersNext ? power : power;
+    const stats = [['Against this party', x.countersNext ? 'aura ×2' : 'aura ×1', x.countersNext ? 'aura ×2' : 'aura ×1'], ['Chair', x.seat ? 'D' + x.seat : 'none', here ? 'D' + x.seat : 'D' + dir.frontier]];
+    const affix = `<span class="l4-class">Counters ${x.counters.map((cl) => `${K.icon(ART.cls(cl), '')}${CLASS[cl]}`).join(' ')}</span> · <span>${K.esc(x.ability)}</span>${short && here ? ` · <span class="ds-reason" style="display:inline">need ${c - s.souls} more souls</span>` : ''}`;
+    return K.detail({ img: ART.lord(x.id), game: true, name: SHORT[x.id], meta: `Lv ${x.level} of ${x.max} · ${K.esc(x.aura)}`, stats: here ? stats.slice(0, 1) : stats, affix, primary });
   }
   const outSheet = (K) => K.sheet('out', 'Not on the board yet', '<div id="out-body"></div>', { half: true });
   function lockedView(d, K) {
