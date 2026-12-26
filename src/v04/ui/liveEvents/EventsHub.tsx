@@ -6,15 +6,18 @@ import { useEffect, useRef, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
 import {
-  EVENT_TEXT, FLASH_TEXT, openAfterRaids, TRACK, WEEKDAYS, claimJob, claimWithHooks, claimable, dayNumber, dismissFinale, drillLive, frontierWinGold, frontierWinSouls, hourText, instanceWeek, jobDone, jobProgress, JOB_TEXT,
+  EVENT_TEXT, FLASH_TEXT, eventRedTape, openAfterRaids, TRACK, WEEKDAYS, claimJob, claimWithHooks, claimable, dayNumber, dismissFinale, drillLive, frontierWinGold, frontierWinSouls, hourText, instanceWeek, jobDone, jobProgress, JOB_TEXT,
   nextNeed, rainCheckOpen, startRainCheck, stepThreshold, stepsReached, weekPlan, weekday, type HeadlineId, type Step,
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
 import { BagIcon, BinIcon, BpIcon, TapeIcon, TicketIcon } from './icons';
 import { Shredder } from './Shredder';
+import { JACKPOT_ART, bannerArt } from './art';
 import { closeEvents, openEvents, useClock, useEventsOpen, type HubTab as TabId } from './store';
 import { gameScreen, hubTabs } from './registry';
 import './loadPlugins'; // E3b / E3c registrations, when their folders are present
+import { FootBar, KitButton, PaperTabs, TitleBar } from '../kit'; // K1's kit (LANGUAGE §6b)
+import { useMusic, useStinger } from '../music'; // E7: the event music state
 import './liveEvents.css';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-US');
@@ -40,7 +43,7 @@ function StepTile({ c, i, onClaim }: { c: CompanyState; i: number; onClaim: () =
     <b>Step {i + 1}</b>
     <small>{state === 'claimed' ? 'Claimed' : state === 'ready' ? 'Ready' : `${n(stepThreshold(i + 1))} BP`}</small>
     <small className="le-step-prize">{stepText(c, s)}</small>
-    {state === 'ready' && i === ev.claimed && <button type="button" className="le-primary small" onClick={onClaim}>Claim</button>}
+    {state === 'ready' && i === ev.claimed && <KitButton variant="outline" onClick={onClaim}>Claim</KitButton>}
   </li>;
 }
 
@@ -55,7 +58,7 @@ export function EventsHub({ company, act }: { company: CompanyState; act: Act })
 function ComingSoon({ company, onBack }: { company: CompanyState; onBack: () => void }) {
   const raids = company.counters.raids, gate = openAfterRaids();
   return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events">
-    <header className="le-hub-head"><button type="button" className="le-back" onClick={onBack}>‹ Back</button><h2>Events</h2><span /></header>
+    <header className="le-hub-head"><TitleBar back="Back" onBack={onBack} title="Events" /></header>
     <div className="le-hub-body">
       <section className="le-card headline"><BinIcon size={54} jackpot /><div><small className="le-kicker">Coming Monday</small><h3>{EVENT_TEXT.shred_week.name}</h3><p>{EVENT_TEXT.shred_week.tagline}</p></div></section>
       <p className="le-dim">{raids < gate ? `Events open after ${gate} raids (${raids} so far). ` : ''}Each week brings one headline event: stickers on your newest dungeon's board, a 30-step track and a mini-game.</p>
@@ -73,6 +76,8 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
   const setTab = (t: string) => (onTab ? onTab(t as TabId) : setOwn(t));
   const { clock, now } = useClock();
   const ref = useRef<HTMLDivElement>(null);
+  useMusic('event'); // E7 (doc 77): the hub plays the event theme while open
+  useStinger(company.liveEvents?.finale ? `finale:${company.liveEvents.finale.instance}` : null, company.liveEvents?.finale ? 'clear' : null);
   useEffect(() => { act(c => c); ref.current?.focus(); const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ev = company.liveEvents;
   if (!ev?.instance) return <ComingSoon company={company} onBack={onBack} />;
@@ -91,14 +96,11 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
   const next4 = Array.from({ length: 4 }, (_, k) => Math.min(ev.steps - 4, Math.max(0, ev.claimed - 1)) + k).filter(i => i >= 0 && i < ev.steps);
   return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events" tabIndex={-1} ref={ref}>
     <header className="le-hub-head">
-      <button type="button" className="le-back" onClick={onBack}>‹ Back</button>
-      <h2>Events</h2>
-      <span className="le-pill"><TapeIcon size={15} />{ev.redTape}</span>
+      <TitleBar back="Back" onBack={onBack} title="Events" />
+      <span className="le-pill le-tape" aria-label={`${eventRedTape(company)} Red Tape`}><TapeIcon size={15} />{eventRedTape(company)}</span>
     </header>
-    <nav className="le-tabs" role="tablist">
-      {([['week', 'This week'], ['track', 'Track'], ['shredder', gameLabel], ...extra.map(t => [t.id, t.label] as const)] as const).map(([id, label]) =>
-        <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}{id === 'track' && ready > 0 ? <i className="le-dot" aria-label={`${ready} to claim`} /> : null}</button>)}
-    </nav>
+    <PaperTabs label="Events" value={tab} onChange={setTab}
+      items={[{ id: 'week', label: 'This week' }, { id: 'track', label: 'Track', badge: ready > 0 }, { id: 'shredder', label: gameLabel }, ...extra.map(t => ({ id: t.id, label: t.label }))]} />
     <div className="le-hub-body">
       {tab === 'week' && <>
         {plan && <p className="le-season">Season {plan.season} · week {plan.seasonWeek} of 7 · {plan.seasonName}</p>}
@@ -106,10 +108,10 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
           <h3>{EVENT_TEXT[(ev.finale.instance.split('@')[0] || 'shred_week') as HeadlineId].finale}</h3>
           <p>Last week reached step {ev.finale.steps}. {ev.finale.paidSteps ? `${ev.finale.paidSteps} unclaimed steps were paid for you` : 'Everything was already claimed'}{ev.finale.envelopes ? `, plus ${ev.finale.envelopes} Overtime Envelopes` : ''}.</p>
           <p className="le-dim">{[ev.finale.gold && `+${abbreviate(ev.finale.gold)} gold`, ev.finale.souls && `+${abbreviate(ev.finale.souls)} souls`, ev.finale.gems && `+${ev.finale.gems} gems`, ev.finale.redTape && `+${ev.finale.redTape} Red Tape`, ev.finale.tickets && `+${ev.finale.tickets} Raffle Tickets`, ...ev.finale.crates.map(x => `${x} crate`)].filter(Boolean).join(' · ') || 'Nothing new.'}</p>
-          <button type="button" className="le-secondary" onClick={() => act(dismissFinale, 'tap')}>Got it</button>
+          <KitButton variant="secondary" onClick={() => act(dismissFinale, 'tap')}>Got it</KitButton>
         </section>}
         <section className="le-card headline">
-          <BinIcon size={54} jackpot />
+          {bannerArt(headline) ? <img className="le-banner" src={bannerArt(headline)} alt="" aria-hidden="true" /> : <BinIcon size={54} jackpot art={JACKPOT_ART[headline]} />}
           <div><small className="le-kicker">Headline · {daysLeft} day{daysLeft === 1 ? '' : 's'} left</small><h3>{text.name}</h3><p>{text.tagline}</p></div>
         </section>
         <div className="le-progress">
@@ -121,12 +123,12 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
         {ev.jobs.map((j, i) => { const p = jobProgress(company, ev, j), done = jobDone(company, ev, j); return <section key={`${j.day}:${j.kind}`} className="le-card job">
           <span className="le-job-icon" aria-hidden="true">✓</span>
           <div><b>Today's Job{j.day < today ? ' (waiting)' : ''} · {p} of {j.target}</b><small>{JOB_TEXT[j.kind](j.target)} · 400 BP + 5 Red Tape</small></div>
-          {done ? <button type="button" className="le-primary small" onClick={() => act(c => claimJob(c, i), 'milestone')}>Claim</button> : <span className="le-dim">{Math.round((p / j.target) * 100)}%</span>}
+          {done ? <KitButton variant="outline" onClick={() => act(c => claimJob(c, i), 'milestone')}>Claim</KitButton> : <span className="le-dim">{Math.round((p / j.target) * 100)}%</span>}
         </section>; })}
         {drill && <section className={`le-card drill ${live ? 'live' : ''}`}>
           <span className="le-job-icon" aria-hidden="true">🔔</span>
           <div><b>{FLASH_TEXT.fire_drill.name} · {live ? 'live now' : `${WEEKDAYS[drill.day]} ${hourText(drill.hour)}`}</b><small>{live ? 'Every corner pays ×3 and every sticker drops a stub.' : rain ? 'You missed it: run your own hour before Sunday midnight.' : '1 hour · a Rain Check if you miss it'}</small></div>
-          {rain && !live && <button type="button" className="le-secondary small" onClick={() => act(c => startRainCheck(c, clock, Date.now()), 'tap')}>Rain Check</button>}
+          {rain && !live && <KitButton variant="outline" onClick={() => act(c => startRainCheck(c, clock, Date.now()), 'tap')}>Rain Check</KitButton>}
         </section>}
         <p className="le-dim">Stickers appear only on your newest dungeon's board. The Multiplier spends Red Tape: +20 a day, the tray holds 60.</p>
       </>}
@@ -139,10 +141,9 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
       {tab === 'shredder' && (game && game.label(company) ? game.render(company, act) : <Shredder company={company} act={act} />)}
       {extra.filter(t => t.id === tab).map(t => <div key={t.id}>{t.render(company, act)}</div>)}
     </div>
-    {(tab === 'week' || tab === 'track') && <footer className="le-foot">
-      <span className="le-pill"><TicketIcon size={16} />{ev.tickets} Raffle Ticket{ev.tickets === 1 ? '' : 's'}</span>
-      {ready > 0 ? <button type="button" className="le-primary" onClick={() => act(c => claimWithHooks(c, true, clock, Date.now()), 'milestone')}>Claim all ({ready})</button>
-        : <button type="button" className="le-primary" onClick={() => setTab('shredder')}>{gameLabel}</button>}
-    </footer>}
+    {(tab === 'week' || tab === 'track') && <FootBar count={<><TicketIcon size={16} /> {ev.tickets}</>} label={`Raffle Ticket${ev.tickets === 1 ? '' : 's'}`}>
+      {ready > 0 ? <KitButton variant="primary" onClick={() => act(c => claimWithHooks(c, true, clock, Date.now()), 'milestone')}>Claim all ({ready})</KitButton>
+        : <KitButton variant="primary" sub="1 Raffle Ticket a play" onClick={() => setTab('shredder')}>{gameLabel}</KitButton>}
+    </FootBar>}
   </div>;
 }

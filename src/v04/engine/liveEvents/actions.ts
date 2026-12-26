@@ -4,6 +4,7 @@ import { dayNumber, flashPast, weekday, weekIndex, weekPlan, type LocalClock } f
 import { autoPick, expectedBp, hotFaces, isFrontierRaid, multiplierCost, raidStickers } from './hooks';
 import { drillLive } from './tick';
 import { casualOn, runClaimHooks } from './plugins';
+import { eventRedTape } from './bank';
 import { claimAll, claimStep } from './track';
 import type { AutoMultiplier, LiveEventsState, MultiplierChoice } from './state';
 
@@ -13,7 +14,7 @@ const put = (c: CompanyState, ev: LiveEventsState): CompanyState => ({ ...c, liv
 /** Arm the Multiplier for the next roll (hand play). ×1 disarms. Refused without the Red Tape for it. */
 export function setMultiplier(c: CompanyState, m: MultiplierChoice, casual = false): CompanyState {
   const ev = evOf(c);
-  if (m !== 1 && ev.redTape < multiplierCost(m, casual)) throw new Error(`The Multiplier ×${m} needs ${multiplierCost(m, casual)} Red Tape.`);
+  if (m !== 1 && eventRedTape(c) < multiplierCost(m, casual)) throw new Error(`The Multiplier ×${m} needs ${multiplierCost(m, casual)} Red Tape.`);
   return put(c, { ...ev, mult: m });
 }
 export const setAutoMultiplier = (c: CompanyState, mode: AutoMultiplier): CompanyState => put(c, { ...evOf(c), auto: mode });
@@ -22,7 +23,7 @@ export function armAuto(c: CompanyState, clock: LocalClock, nowMs: number): Comp
   const ev = c.liveEvents;
   if (!ev || !ev.instance || !isFrontierRaid(c)) return c;
   const s = raidStickers(c, ev); if (!s) return c;
-  const mult = autoPick(ev.auto, expectedBp(hotFaces(c, s, drillLive(ev, clock, nowMs)), ev), ev.redTape, casualOn(c, clock));
+  const mult = autoPick(ev.auto, expectedBp(hotFaces(c, s, drillLive(ev, clock, nowMs)), ev), eventRedTape(c), casualOn(c, clock));
   return mult === ev.mult ? c : put(c, { ...ev, mult });
 }
 /** Whether a Rain Check is on offer: this week's Fire Drill has passed and you did not play in it. */
