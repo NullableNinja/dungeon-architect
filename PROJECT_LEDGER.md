@@ -9910,11 +9910,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
 - The mode chips wrap under the heading.
 - Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-028.md).
-<!-- change: 20261226-claude-v1-i1-022 -->
-### 20261226-claude-v1-i1-022 — I1: S2 statement reveal, S5 Remodel item 6 (Q1 Remodel list done), S6 advice-first guard; rooms told v1-build is the single base
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged S2 (57aa1664), S5 (0515c344) and S6 (847d5912). S6's lossWaiting and DEMO-1's oddsFixLeads guards merged cleanly.
-- Gates on d0fa344c: tsc 0; vitest 3,546 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build, reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-022.md).
 <!-- change: 20261226-claude-h1-015 -->
 ### 20261226-claude-h1-015 — h1-boss-cover's Q1-014 test holds under the ship config
 - Date: 2026-12-26 UTC. Actor: Claude (H1). Under economy v2 prices the 3h save offers no Train row, so the test now checks "staff first; Train after it if listed".
@@ -9987,12 +9982,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The econ sim takes `ECON2_FEATURES`.
 - Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
 
-<!-- change: 20261226-claude-v1-i1-023 -->
-### 20261226-claude-v1-i1-023 — I1: v1-build 3f00730d (S5 rank goal and soft-wall lines), S7 walkthrough street move, S2 Heart plate, S6 strengthNote in the hub
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged claude/v1-build (3f00730d), S7 (6e0a7b9), S2 (274411bf, plate-label positioning only) and S6 (d2b72cb). v1-build's s2-018 ledger block carries two stray i1-017 lines; v1-ui has the correct one.
-- Gates on 70234f74: tsc 0; vitest 3,555 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (inherited bestiary.e2e:36); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-023.md).
-
 <!-- change: 20261226-claude-v1-i2-042 -->
 ### 20261226-claude-v1-i2-042 — I2 wiring: merge v1-build 8a64f0a and E8 rank goal fix
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
@@ -10044,11 +10033,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream E9, `claude/v1-e9` on v1-build 89628577). The lead directed it, in support of Q2's ship gate.
 - k1-hud, v07-dir-audit-ui and v092-gameplay-ui run with `currencyMerge` off, so they guard the switch-off wording. The Forge explainer check follows the switch in force when the Handbook loaded.
 - **Full suite under the ship config:** 8 failed, down from 12. All 8 also fail under econV2 alone, so the merge adds none. tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-016.md).
-
-<!-- change: 20261226-claude-v1-q2-032 -->
-### 20261226-claude-v1-q2-032 — Q2: E8's away-floor supervisor tests gated on v2, each with a v2 twin (supervisor levels, Interim, remodel banking, X-04)
-- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling (gate plus twin).
-- The four files pass with v2 off (86) and forced on (80, plus 6 gated). [Work log](worklogs/claude/20261226-claude-v1-q2-032.md).
 
 <!-- change: 20261226-claude-v1-k1-021 -->
 ### 20261226-claude-v1-k1-021 — K1: the Defend best-fix dock yields on the Dungeons board, beside the same primary, and under 700 px
@@ -10116,12 +10100,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `63ad545` (S5 unclipped attribute prices, H1 h1-016/017; includes E9's automatic careers via DEMO-1) and E9 (fast-forward of the same; automatic careers: Lv 10+ monsters with no career get a path after every action and once on load; first change free, then 30 gems). Gates: tsc 0; vitest 270 files / 3686 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed (incl. v10-balance doc 41 band with careers). [Work log](worklogs/claude/20261226-claude-v1-i2-043.md).
 
-<!-- change: 20261226-claude-v1-e1-021 -->
-### 20261226-claude-v1-e1-021 — E1b: late hero step back to ×1.53 (never-seller wall over its floor with currencyMerge on)
-- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1` on `claude/v1-build` 89628577. Behind the switch.
-- Both switches on, 8 seeds:
-  - smoke roaming 89.9%, dedicated 83.0%;
-  - wall 48.8% / 49.8%;
-  - seller 63.5%.
-- The econ sim takes `ECON2_FEATURES`.
-- Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
+
+<!-- change: 20261226-claude-demo1-028 -->
+### 20261226-claude-demo1-028 — demo refresh: S5's free first career change, E1b ×1.53, H1, Q2, v1-features
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged s5 @ 282097e6, e1 @ c27bf9b0, h1 @ e4bf5162, q2 @ 608f84d1 and v1-features @ 7b3097f6; ledger only. S6 1edd0524 is still held back. Already a descendant of v1-build d1466247.
+- Evidence: tsc 0; vitest 3694 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-028.md).
