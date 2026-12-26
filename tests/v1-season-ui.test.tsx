@@ -156,12 +156,15 @@ describe('the preview link for E3\'s entry', () => {
 });
 
 describe('the New in preview entry', () => {
-  it('is gated by liveEvents, labelled Season pass, and renders the season room', async () => {
+  it('is gated by liveEvents, labelled Season pass, and renders the season room (lazily)', async () => {
     const entry = (await import('../src/v04/ui/liveEvents/season/previewEntry')).default;
     expect(entry).toMatchObject({ id: 'liveEvents', order: 45, label: 'Season pass' });
-    const html = renderToStaticMarkup(<>{entry.render({ company: base(), act: () => {}, onClose: () => {} })}</>);
-    expect(html).toContain('data-season-room');
-  });
+    host = document.createElement('div'); document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<>{entry.render({ company: base(), act: () => {}, onClose: () => {} })}</>); });
+    for (let i = 0; i < 50 && !host.querySelector('[data-season-room]'); i++) await act(async () => { await new Promise(r => setTimeout(r, 20)); });
+    expect(host.querySelector('[data-season-room]')).toBeTruthy(); // lazy: the season chunk loads when the entry opens
+  }, 20_000);
   it('the hub finds it', async () => {
     const { PREVIEW_ENTRIES } = await import('../src/v04/ui/preview/PreviewHub');
     expect(PREVIEW_ENTRIES.some(e => e.label === 'Season pass')).toBe(true);

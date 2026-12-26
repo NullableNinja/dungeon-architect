@@ -7017,3 +7017,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Year in Review plays `season_fanfare` and `season_finale` with musicOnly when pack 3 is present, otherwise the full cue, once per season.
 - `npx tsc --noEmit`: 0. Full vitest: 2,714 passed, 2 pre-existing art failures on `claude/v1-build`.
 - [Work log](worklogs/claude/20261226-claude-e3c-016.md).
+
+<!-- change: 20261226-claude-e3c-017 -->
+### 20261226-claude-e3c-017 — E3c: lazy preview entry (bundle budget)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- `season/previewEntry.tsx` lazy-loads `SeasonRoom` and `register`, so the season UI and engine leave the entry chunk (E3's trial: entry 557,102 → 548,454 gzip).
+- `npx tsc --noEmit`: 0. Season UI, wiring and preview-hub tests pass.
+- [Work log](worklogs/claude/20261226-claude-e3c-017.md).
