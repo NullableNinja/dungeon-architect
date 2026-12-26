@@ -5397,3 +5397,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - After the lead's changes: tsc 0; pkgA-projects, pkgA-balance, Vera-04 and the new test 17/17. The cap leaves every value under 1e300 unchanged.
 - **Still open, Low only:** VQ29-02/03/05, REX29-04, the cosmetic C8 rows, and the earlier Lows listed in the audit.
 - **This is the v1.0 release candidate.** What remains is ChatGPT's Saturday queue (items 18, 26–30) and Tommy's checks (first hour, phone, install/offline, by-ear). Full gates in `release.sh 0.30.0`. [Work log](worklogs/claude/20261226-claude-v0300-001.md).
+
+<!-- change: 20261225-claude-v0300-live-001 -->
+### 20261225-claude-v0300-live-001 — v0.30.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
