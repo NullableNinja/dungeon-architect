@@ -12,6 +12,7 @@ import {
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
 import { BinIcon, BpIcon, TapeIcon } from './icons';
+import { JACKPOT_ART, STICKER_ART } from './art';
 import { nowClock, openEvents, useClock } from './store';
 import './liveEvents.css';
 
@@ -42,7 +43,7 @@ export function useStickerDecor(c: CompanyState): ((tile: number) => ReactNode) 
       const float = hit && hitKey && hit.tile === tile ? <span key={hitKey} className="le-float" aria-hidden="true">+{Math.round(hit.bp)}{hit.mult > 1 ? ` ×${hit.mult}` : ''}</span> : null;
       if (!jackpot && !sticker) return float ? <span className="le-floatwrap">{float}</span> : null;
       return <span className={`le-sticker ${jackpot ? 'jackpot' : ''}`} data-tile={tile}>
-        {(jackpot || sticker) && <><BinIcon size={jackpot ? 22 : 16} jackpot={jackpot} /><b aria-hidden="true">+{jackpot ? HOOKS.bpJackpot : HOOKS.bpEventTile}</b><span className="a11y-sr">{jackpot ? `${text.jackpot}: +${HOOKS.bpJackpot} Brownie Points` : `${text.sticker}: +${HOOKS.bpEventTile} Brownie Points`}</span></>}
+        {(jackpot || sticker) && <><BinIcon size={jackpot ? 22 : 16} jackpot={jackpot} art={(jackpot ? JACKPOT_ART : STICKER_ART)[headlineOf(instance)]} /><b aria-hidden="true">+{jackpot ? HOOKS.bpJackpot : HOOKS.bpEventTile}</b><span className="a11y-sr">{jackpot ? `${text.jackpot}: +${HOOKS.bpJackpot} Brownie Points` : `${text.sticker}: +${HOOKS.bpEventTile} Brownie Points`}</span></>}
         {float}
       </span>;
     };

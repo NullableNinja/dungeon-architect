@@ -4,5 +4,6 @@ export { EventsScreen, EventsHub } from './EventsHub';
 export { LiveEventsHost } from './LiveEventsHost';
 export { EventRaidStrip, armForAuto, eventRaidOn, useStickerDecor } from './RaidLayer';
 export { Shredder } from './Shredder';
+export { TodaysJobMemoEntry } from './TodaysJob';
 export { openEvents, closeEvents, useClock } from './store';
 export { registerHubTab, registerGameScreen, type HubTab, type GameScreen } from './registry';
