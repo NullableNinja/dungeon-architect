@@ -6094,8 +6094,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merges Lane 1's town-a4 (`claude/redesign-v2-lane1` abedc49, `20261226-claude-redesign-l1-012`): one painted place per screen, ‹ ›, Directory, and a place card with Go in, matching Tommy's mock-up.
 - **Fix:** the merge commit 0fd014a left conflict markers in `lane1/TOWN_ART_REQUEST.md`. It now takes Lane 1's version, which has the mock-up as the primary reference and the A4 camera. The gallery on gh-pages is republished. [Work log](worklogs/claude/20261226-claude-town-a4-001.md).
 
+<!-- change: 20261226-claude-v1-build-001 -->
+### 20261226-claude-v1-build-001 — doc 78: the v1.0 build plan (19 streams, ownership, rules); base branch `claude/v1-build`
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy chose "web first then app" and asked to double the agents.
+- Doc 78 sets out:
+  - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
+  - the lead-owned files, the save-slice and switch rules, the gates, and the order.
+- Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
+
+<!-- change: 20261226-claude-v0310-live-001 -->
+### 20261226-claude-v0310-live-001 — v0.31.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
+
 <!-- change: 20261226-codex-town-s1-001 -->
 ### 20261226-codex-town-s1-001 — Town street repaint S1
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s1`, base `32d59da5`.
 - The Elevator, Tavern, Head Office and fenced lot use the shared 900 px camera. Three lit facades, the dusk skyline layers, wet cobbles, lamp and atmospheric effects deliver 32 layered masters and matching lossless runtime WebPs. The v2 manifest records painted emblems and doorways.
 - S1 validator `PASS: 32 files`, cumulative `PASS: 104 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four processor tests and outline check passed. [A4 phone comparisons and seam crops](art-source/town-library/gallery/s1-street.webp) · [Work log](worklogs/codex/20261226-codex-town-s1-001.md).
+
+<!-- change: 20261226-codex-town-s1-sync-001 -->
+### 20261226-codex-town-s1-sync-001 — sync S1 with the v0.31.0 release record
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `5ccefcff` into `codex/town-s1`.
+- Kept the lead’s v1.0 build plan and v0.31.0 release record and the S1 art entry. [Work log](worklogs/codex/20261226-codex-town-s1-sync-001.md).
