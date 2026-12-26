@@ -9888,3 +9888,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-022 — demo refresh: S5's Buyout new-market line and Divisions card, v1-ui, H1, S2
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d6638f1e, v1-ui @ 7d372177, h1 @ cbbc25c4 and s2 @ 274411bf; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3640 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-022.md).
+
+<!-- change: 20261226-claude-v1-s3-020 -->
+### 20261226-claude-v1-s3-020 — S3: axe pass over Crew, the file and the Tavern (preview, 3 saves × 2 sizes, all clean); two Tavern fixes
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- **Axe pass**, on base `claude/v1-build` d9bb42ef (a fast-forward):
+  - 18 surfaces under `VITE_PREVIEW=1`, all clean;
+  - checks: axe serious/critical, text under 12 px, controls under 44 px, and accessible names.
+- **Two Tavern fixes:**
+  - the free-hire note wraps inside its button;
+  - free orders read "Free", not "0".
+- **Gates:**
+  - tsc 0;
+  - vitest 3,543 passed;
+  - phone e2e 163 passed, with 4 Bestiary/Dungeons failures that also fail on bare d9bb42ef. [Work log](worklogs/claude/20261226-claude-v1-s3-020.md).
