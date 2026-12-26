@@ -6093,3 +6093,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - Merges Lane 1's town-a4 (`claude/redesign-v2-lane1` abedc49, `20261226-claude-redesign-l1-012`): one painted place per screen, ‹ ›, Directory, and a place card with Go in, matching Tommy's mock-up.
 - **Fix:** the merge commit 0fd014a left conflict markers in `lane1/TOWN_ART_REQUEST.md`. It now takes Lane 1's version, which has the mock-up as the primary reference and the A4 camera. The gallery on gh-pages is republished. [Work log](worklogs/claude/20261226-claude-town-a4-001.md).
+
+<!-- change: 20261226-claude-v1-build-001 -->
+### 20261226-claude-v1-build-001 — doc 78: the v1.0 build plan (19 streams, ownership, rules); base branch `claude/v1-build`
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy chose "web first then app" and asked to double the agents.
+- Doc 78 sets out:
+  - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
+  - the lead-owned files, the save-slice and switch rules, the gates, and the order.
+- Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
