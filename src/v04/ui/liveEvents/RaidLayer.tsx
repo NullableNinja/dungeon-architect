@@ -75,24 +75,18 @@ export function EventRaidStrip({ company, act }: { company: CompanyState; act: A
   if (!on || !ev || !stickers) return null;
   const text = EVENT_TEXT[headlineOf(ev.instance)];
   const step = stepsReached(ev), hits = hitCount(faces), exp = expectedBp(faces, ev);
-  return <section className="le-strip" aria-label={`${text.name} on this board`}>
+  // One line (~36 px, H1 / raid-room.e2e: the board keeps ≥ 55% of the screen): name and BP, the six faces, the Multiplier.
+  return <section className={`le-strip ${drill ? 'drill' : ''}`} aria-label={`${text.name} on this board${drill ? ', Fire Drill live' : ''}`}>
     <div className="le-strip-head">
       <button type="button" className="le-strip-name" onClick={() => openEvents('week', 'Raid')}>
-        <b>{text.name}</b><span><BpIcon size={14} />{Math.round(ev.bp).toLocaleString('en-US')} BP · step {step} of {ev.steps}</span>
+        <b>{text.name}</b><span><BpIcon size={13} />{Math.round(ev.bp).toLocaleString('en-US')}</span>
       </button>
-      {drill && <span className="le-badge drill" title="Every corner pays ×3 and every sticker drops a stub">Fire Drill</span>}
-      <button type="button" className={`le-mult ${ev.mult > 1 ? 'armed' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <span>Multiplier</span><b>×{ev.mult}</b><small><TapeIcon size={13} />{eventRedTape(company)}</small>
-      </button>
-    </div>
-    <div className="le-strip-row">
-      <div className="le-faces" role="group" aria-label={faces ? `${hits} of 6 faces hit a sticker${exp > 0 ? `, about ${Math.round(exp)} Brownie Points` : ''}` : 'No roll this turn'}>
-        {[1, 2, 3, 4, 5, 6].map(n => { const f = faces?.[n - 1]; return <span key={n} className={`le-face ${f && f.bp > 0 ? (f.bp >= HOOKS.bpJackpot ? 'jackpot' : 'hot') : ''}`} aria-hidden="true"><b>{n}</b><small>{f ? (f.bp > 0 ? `+${f.bp}` : '—') : '·'}</small></span>; })}
+      <div className="le-faces" role="img" aria-label={`${faces ? `${hits} of 6 faces hit a sticker${exp > 0 ? `, about ${Math.round(exp)} Brownie Points` : ''}` : 'No roll this turn'}. Step ${step} of ${ev.steps}. Pending Tray ${ev.slips} of ${HOOKS.trayMax}, streak ${ev.streak}.`}>
+        {[1, 2, 3, 4, 5, 6].map(n => { const f = faces?.[n - 1]; return <span key={n} className={`le-face ${f && f.bp > 0 ? (f.bp >= HOOKS.bpJackpot ? 'jackpot' : 'hot') : ''}`}>{n}</span>; })}
       </div>
-      <span className="le-tray" role="img" aria-label={`Pending Tray: ${ev.slips} of ${HOOKS.trayMax} slips; streak ${ev.streak}`}>
-        {Array.from({ length: HOOKS.trayMax }, (_, i) => <i key={i} className={i < ev.slips ? 'on' : ''} />)}
-        <small aria-hidden="true">×{ev.streak}</small>
-      </span>
+      <button type="button" className={`le-mult ${ev.mult > 1 ? 'armed' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <span className="a11y-sr">Multiplier </span><b>×{ev.mult}</b><small><TapeIcon size={12} /> {eventRedTape(company)}<span className="a11y-sr"> Red Tape</span></small>
+      </button>
     </div>
     {open && <div className="le-pop" ref={pop} role="dialog" aria-label="Multiplier">
       <p>Spend Red Tape on this roll's Brownie Points. Resets to ×1 after the roll.</p>
