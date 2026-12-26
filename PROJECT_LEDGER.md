@@ -9610,3 +9610,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-019 — demo refresh: E3 drops the floating launcher, H1 strengthNote, S6 adopts the H1-first ruling, v1-ui, S2, S5
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ bf10b201, e3 @ 05f6e499, h1 @ 56bdd571, s2, s5 and s6 @ 97e3d818. whatNext takes S6's own `adviceLeads` guard. Skipped: none.
 - Evidence: tsc 0; vitest 3549 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-019.md).
+<!-- change: 20261226-claude-v1-i2-039 -->
+### 20261226-claude-v1-i2-039 — I2 wiring: merge claude/v1-build d9bb42e (single base)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `d9bb42e` (fast-forwarded by the lead to claude/v1-demo, containing every branch). Only the ledger conflicted; the merged tree is identical to v1-build's (`git diff --quiet HEAD origin/claude/v1-build`). Gates: tsc 0; vitest 264 files / 3543 passed / 189 skipped / 0 failed. LONG_GUARDS: 68 passed, 1 FAILED, from the base itself: tests/v10-balance.test.ts "every envelope opened (greedy directives): the continuous and idle guards still hold", `expect(cont.ratio).toBeLessThanOrEqual(1.2)` received 1.3 (deterministic; reproduced alone). Reported to the lead and Q2; not reverted, since the tree equals the single base. [Work log](worklogs/claude/20261226-claude-v1-i2-039.md).
