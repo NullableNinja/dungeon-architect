@@ -20,29 +20,29 @@ import { play } from '../sound';
 import { haptic, recentPress } from '../system/feel';
 import { Icon } from '../system/primitives';
 import { useOverlay } from './overlay';
-import { RankRing, WalletPill } from '../kit';
+import { kitNum, RankRing, WalletPill } from '../kit';
 import type { Room } from '../rooms';
 
 /**
- * The HUD's number (lead, 2026-12-26; doc 70 §3.6.1, LANGUAGE §3): full digits under 10,000, the shared abbreviation
- * above ("47.2K"), so a pill never shows a raw "47,168". E9's `formatAmount` replaces `abbreviate` here once it lands.
+ * The HUD's number (lead, 2026-12-26; doc 70 §3.6.1, LANGUAGE §3): full digits under 10,000, then 3 significant figures
+ * with doc 70's names ("47.2K", "123K", "1.5Qa"), so a pill never shows a raw "47,168". E9's `formatAmount` replaces `abbreviate` here once it lands.
  */
 export function hudText(n: number): string {
-  if (!Number.isFinite(n)) return abbreviate(n);
-  const a = Math.abs(n);
-  return a < 10_000 ? `${n < 0 && Math.floor(a) > 0 ? '-' : ''}${Math.floor(a).toLocaleString('en-US')}` : abbreviate(n);
+  return kitNum(n); // full digits under 10,000; 3 significant figures and doc 70's names (K … Dc, aa …) above (N1–N2)
 }
 
 export const COIN_ICON: Record<Currency, UiIconName> = { gold: 'gold', souls: 'soul', bones: 'bones', gems: 'gems' };
 const held = (c: CompanyState, k: Currency) => ({ gold: c.gold, souls: c.souls, bones: c.bones ?? 0, gems: c.gems ?? 0 })[k];
 /**
- * The two currencies a screen shows (at 390 px four did not fit): gold and souls everywhere, bones beside gold in
- * the Forge and the inventory, gems beside gold in the Treasury and the Tavern (contracts). The rest are one tap away.
+ * The two currencies a screen shows (Q1-009, LANGUAGE §5 / C5), one rule: gold always; the second pill is souls,
+ * except inside a room whose own currency it is: gems in the Treasury, bones in the Forge (until E9 folds bones into
+ * gold). Every other room, the Tavern and the inventory included, shows souls, so the pill never flips between rooms
+ * for no reason. A new room currency (Red Tape in events) joins ROOM_CURRENCY.
  */
-export function coinsFor(room: Room, gear?: 'inventory' | 'forge' | 'treasury'): [Currency, Currency] {
-  if (room === 'gear') return gear === 'treasury' ? ['gold', 'gems'] : ['gold', 'bones'];
-  if (room === 'hire') return ['gold', 'gems'];
-  return ['gold', 'souls'];
+export type GearTab = 'inventory' | 'forge' | 'treasury';
+const ROOM_CURRENCY: Partial<Record<string, Currency>> = { 'gear:treasury': 'gems', 'gear:forge': 'bones' };
+export function coinsFor(room: Room, gear?: GearTab): [Currency, Currency] {
+  return ['gold', ROOM_CURRENCY[room === 'gear' ? `gear:${gear ?? 'inventory'}` : room] ?? 'souls'];
 }
 
 /** The review ring: raids won toward this rank's performance review (full at the top rank). */

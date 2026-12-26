@@ -6174,6 +6174,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
 
+
+
 <!-- change: 20261226-claude-lint-dirs-001 -->
 ### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
@@ -6280,6 +6282,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1, UI integrator and design reviewer). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (d4f73b9), K1 (e642914), S3 (3964f36), S4 (93d679d) and S5 (f528f4f, a460f34). Only the ledger conflicted; both sides were kept and ids deduped.
 - Gates on 8d429055: tsc 0; vitest 2,608 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS for each merge. The board is still the live diorama. 390×844 shots and design notes are in the work log. [Work log](worklogs/claude/20261226-claude-v1-i1-001.md).
+
+<!-- change: 20261226-claude-v1-k1-004 -->
+### 20261226-claude-v1-k1-004 — K1: HUD on the kit, v2 sheets, deep-red legacy primaries
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's priorities 1–3.
+- **HUD:** `Hud.tsx` uses the kit's `RankRing` and `WalletPill`. The DOM and names are unchanged and the "+" is kept (decisions-008).
+- **Sheets:** every Drawer gets the v2 paper sheet with a kraft head and the display-face title. First-time explainers (the "New Title" card) become a gold-framed card. New kit pieces: `SheetBody`, `ExplainerCard`.
+- **Primaries:** theme09's stitched tomato primaries take the deep red with no stitch, CSS only: results "Next raid", Forge, "Auto-equip", "Collect all", the raid's Roll and Play.
+- **Contrast:** the v2 sheet head let axe measure two chips that were under AA (crew filter counts 3.97, staffing "Swap with" 2.96). Their text now uses `--ink-strong`.
+- **Gates:** tsc 0; full vitest 2599 passed, 0 failed; build 0; phone e2e 78/78, 0 flaky. [Work log](worklogs/claude/20261226-claude-v1-k1-004.md).
+
+<!-- change: 20261226-claude-v1-k1-005 -->
+### 20261226-claude-v1-k1-005 — K1: HUD numbers abbreviated, a wallet for the raid, walkthrough tab hiding
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- **HUD numbers:** the pills show full digits under 10,000 and `abbreviate` above, so 47,168 reads "47.2K" (lead, doc 70 §3.6.1). This adds an optional `format` prop on `system/Odometer.tsx`; the default is unchanged (flagged for R6).
+- **Wallet anywhere:** `Hud.tsx` exports `WalletPills` and `useWallet(company, onGo?)` for S2's raid HUD; without `onGo` the rows are text.
+- **Walkthrough tabs:** `MainBar` takes `hidden` for E6's walkthrough (absent tabs, slot kept, Defend always shows). The lead passes it once `introTabVisible` lands.
+- **Gates:** tsc 0; full vitest 2605 passed, 0 failed; build 0; phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-k1-005.md).
 
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
@@ -6507,15 +6526,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates on the merged build:** tsc 0; vitest 2620 passed / 180 skipped; LONG_GUARDS and replay 62/62. Full gates follow in `release.sh 0.32.0`. [Work log](worklogs/claude/20261226-claude-v0320-001.md).
 
 
-<!-- change: 20261226-claude-v1-k1-004 -->
-### 20261226-claude-v1-k1-004 — K1: HUD on the kit, v2 sheets, deep-red legacy primaries
-- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's priorities 1–3.
-- **HUD:** `Hud.tsx` uses the kit's `RankRing` and `WalletPill`. The DOM and names are unchanged and the "+" is kept (decisions-008).
-- **Sheets:** every Drawer gets the v2 paper sheet with a kraft head and the display-face title. First-time explainers (the "New Title" card) become a gold-framed card. New kit pieces: `SheetBody`, `ExplainerCard`.
-- **Primaries:** theme09's stitched tomato primaries take the deep red with no stitch, CSS only: results "Next raid", Forge, "Auto-equip", "Collect all", the raid's Roll and Play.
-- **Contrast:** the v2 sheet head let axe measure two chips that were under AA (crew filter counts 3.97, staffing "Swap with" 2.96). Their text now uses `--ink-strong`.
-- **Gates:** tsc 0; full vitest 2599 passed, 0 failed; build 0; phone e2e 78/78, 0 flaky. [Work log](worklogs/claude/20261226-claude-v1-k1-004.md).
-
 <!-- change: 20261226-claude-v1-s2-006 -->
 ### 20261226-claude-v1-s2-006 — S2: K1's kit; gold + opens the wallet sheet; N8 odds; walkthrough names; E3 tileDecor; E2 mirrored
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on I1's rulings. Merges claude/v1-ui. Display and seams only: no engine, save or replay change, and the shipped board's art and geometry are unchanged. [Work log](worklogs/claude/20261226-claude-v1-s2-006.md).
@@ -6525,14 +6535,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (82425188), K1 (1b87b59), S2 (1c09a1d) and S5 (0c89b89). BoardStage gains only opt-in props and attributes.
 - Gates on e7b056f7: tsc 0; vitest 2,648 passed, 2 failed (inherited from v1-build 82425188, reproduced there and reported), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-004.md).
-
-<!-- change: 20261226-claude-v1-k1-005 -->
-### 20261226-claude-v1-k1-005 — K1: HUD numbers abbreviated, a wallet for the raid, walkthrough tab hiding
-- Date: 2026-12-26 UTC. Actor: Claude (K1).
-- **HUD numbers:** the pills show full digits under 10,000 and `abbreviate` above, so 47,168 reads "47.2K" (lead, doc 70 §3.6.1). This adds an optional `format` prop on `system/Odometer.tsx`; the default is unchanged (flagged for R6).
-- **Wallet anywhere:** `Hud.tsx` exports `WalletPills` and `useWallet(company, onGo?)` for S2's raid HUD; without `onGo` the rows are text.
-- **Walkthrough tabs:** `MainBar` takes `hidden` for E6's walkthrough (absent tabs, slot kept, Defend always shows). The lead passes it once `introTabVisible` lands.
-- **Gates:** tsc 0; full vitest 2605 passed, 0 failed; build 0; phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-k1-005.md).
 
 <!-- change: 20261226-claude-v1-s4-003 -->
 ### 20261226-claude-v1-s4-003 — S4: Gear on K1's kit, and the five-currency wallet
@@ -6586,3 +6588,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (8606324), S4 (b7a70a2), S5 (b57ed31), S6 (abb16df) and S7 (41d8ba1). The V04App import conflict (S4 wallet vs S6 HelpMenu) was resolved by keeping both. Ledger blocks were verified against every source branch. No board change.
 - Gates on 18617a5c: tsc 0; vitest 2,657 passed, 2 failed (inherited from v1-build 82425188), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-005.md).
+
+<!-- change: 20261226-claude-v1-k1-006 -->
+### 20261226-claude-v1-k1-006 — Q1-003: Defend names the empty boss room, from the board's read (lead-owned defend.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit because `defend.ts` is lead-owned (doc 78 §2).
+- **Empty room:** read from the gate's posts (`emptyBossGate`, the board's read), so the Defend tab and the board cannot disagree. A posted gate that the preview could not simulate reads Risky.
+- **Status:** the room is named, e.g. "Mini-boss room empty".
+- **Test:** `tests/v10-navigation.test.tsx` 22/22. [Work log](worklogs/claude/20261226-claude-v1-k1-006.md).
+
+<!-- change: 20261226-claude-v1-k1-007 -->
+### 20261226-claude-v1-k1-007 — K1: one rule for the second wallet pill (Q1-009), HUD numbers to N1–N2, S7's kit requests
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- **Second pill (Q1-009):** gold always; souls everywhere except the Treasury (gems) and the Forge (bones).
+- **HUD numbers:** full digits under 10,000, then 3 significant figures with doc 70's names ("47.2K", "1.67M"). `tests/v092-saves-safety.test.tsx` now reads the pill through `hudText`.
+- **S7's requests:**
+  - heading `level` on `RoomHead`/`StreetHead` (h2 by default on the street);
+  - `StreetArrow` with `count` and `disabled`;
+  - `KitButton variant="buy"`.
+- **Ledger:** removes two identical duplicate entries left by merge b5601b6.
+- **Gates:**
+  - tsc 0; build 0; phone e2e 78/78.
+  - Full vitest 2626 passed. Two failures, `art-int-scenes` and `ca1-art-wiring`, also fail on clean `claude/v1-build` 8242518; they are not from this branch. [Work log](worklogs/claude/20261226-claude-v1-k1-007.md).
