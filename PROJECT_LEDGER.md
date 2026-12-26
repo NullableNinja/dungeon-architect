@@ -5368,3 +5368,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Cause: `-008`'s generic arm in `overlays.release` swallowed the raid's "Open the doors" after the away sheet closed at the same spot (6 small-phone e2e failures on 9b13fea).
 - Fix: the queue no longer arms; the Takeover's File the report and the Overtime File arm it (with the loss fix, `-009`); a tap in a dialog that opened after arming passes.
 - Tests: `tests/v029-tap-shield.test.tsx` rewritten (each case failed first); e2e qa-v011, raid-room, tabs, pkga, results 90/90. [Work log](worklogs/claude/20261226-claude-final-qa-012.md).
+
+<!-- change: 20261226-claude-final-qa-013 -->
+### 20261226-claude-final-qa-013 — final QA round 2: every Medium fixed; gates green on 39b1b0b
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead). Docs only; version unchanged. [Report](docs/audits/2026-12-26-v029-final-qa.md) (round 2 table); doc 65 §5 C6 and C8 updated. [Work log](worklogs/claude/20261226-claude-final-qa-013.md).
+- Fixed at the lead's request: VQ29-01 (`-007`), REX29-02 (`-008`, narrowed in `-012` after 6 small-phone e2e failures), REX29-03 (`-009`), FQ-01 (`-010`), C8-08 (`-011`). Open: Lows and the VQ29-06 rule call.
+- Gates on 39b1b0b: tsc 0; vitest 2539 passed / 0 failed; build OK; phone e2e 155 passed / 1 skipped / 0 flaky; `LONG_GUARDS=1` 62/62.
