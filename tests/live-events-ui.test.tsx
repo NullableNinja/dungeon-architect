@@ -10,6 +10,10 @@ import * as LE from '../src/v04/engine/liveEvents';
 import { LiveEventsHost } from '../src/v04/ui/liveEvents/LiveEventsHost';
 import { EventsScreen, registerGameScreen, registerHubTab } from '../src/v04/ui/liveEvents';
 import previewEntry from '../src/v04/ui/liveEvents/previewEntry';
+import { TodaysJobMemoEntry } from '../src/v04/ui/liveEvents/TodaysJob';
+import { EVENT_ART_E1, eventArt } from '../src/v04/ui/liveEvents/art';
+// @ts-ignore -- Node built-in, to read the art spec
+import { readFileSync } from 'node:fs';
 import { EventRaidStrip, armForAuto, eventRaidOn } from '../src/v04/ui/liveEvents/RaidLayer';
 import { BINS, memoPath } from '../src/v04/ui/liveEvents/Shredder';
 import { closeEvents, openEvents } from '../src/v04/ui/liveEvents/store';
@@ -37,7 +41,7 @@ describe('the Events hub', () => {
     const c0 = opened(); const c = { ...c0, liveEvents: { ...c0.liveEvents!, bp: LE.stepThreshold(3) } };
     const m = mount(c, (s, act) => <LiveEventsHost company={s} act={act} />);
     reactAct(() => openEvents('week'));
-    expect(m.host.querySelector('.le-hub h2')?.textContent).toBe('Events');
+    expect(m.host.querySelector('.le-hub .k-display')?.textContent).toBe('Events');
     expect(m.host.textContent).toContain('Shred Week');
     expect(m.host.textContent).toContain("Today's Job");
     click([...m.host.querySelectorAll('button')].find(b => b.textContent?.startsWith('Claim all')));
@@ -90,6 +94,38 @@ describe('the Events hub', () => {
     reactAct(() => openEvents('week'));
     expect(m.host.innerHTML).toBe('');
     m.unmount();
+  });
+});
+
+describe("Today's Job in the Memo, and the Town line", () => {
+  it('shows the job, claims it when done, and renders nothing with the switch off', () => {
+    const c0 = opened(); const j = c0.liveEvents!.jobs[0]!;
+    expect(LE.todaysJobLine(c0)).toMatchObject({ target: j.target, done: false });
+    expect(LE.eventsSummary(c0)).toMatchObject({ open: true, name: 'Shred Week', status: 'Shred Week · step 0 of 30', ready: 0 });
+    const done = { ...c0, stats: { ...c0.stats, upgrades: 999 }, liveEvents: { ...c0.liveEvents!, counts: { stickers: 99, jackpots: 0, repels: 99, multipliers: 99, games: 99, rolls: 0 } } };
+    expect(LE.eventsSummary(done).ready).toBe(1);
+    const m = mount(done, (s, act) => <TodaysJobMemoEntry company={s} act={act} />);
+    expect(m.host.textContent).toContain("Today's Job");
+    click([...m.host.querySelectorAll('button')].find(b => b.textContent === 'Claim'));
+    expect(m.get().liveEvents!.bp - done.liveEvents!.bp).toBe(400);
+    expect(m.host.innerHTML).toBe(''); // the job is filed
+    m.unmount();
+    setFeature('liveEvents', false);
+    expect(LE.todaysJobLine(c0)).toBeNull();
+    expect(LE.eventsSummary(c0).open).toBe(false);
+  });
+});
+
+describe('the art intake (queue item 33)', () => {
+  it('the E1 ids match art-source/events-library/spec.json; a missing file falls back to the stand-in SVG', () => {
+    const spec = JSON.parse(readFileSync('art-source/events-library/spec.json', 'utf8')) as { runtime: string; batches: { E1: { id: string }[] } };
+    expect(spec.runtime).toBe('src/v04/art/v05/events');
+    expect([...EVENT_ART_E1]).toEqual(spec.batches.E1.map(a => a.id));
+    for (const id of EVENT_ART_E1) if (!eventArt(id)) {
+      const m = mount(opened(), s => <LiveEventsHost company={s} act={() => {}} launcher />);
+      expect(m.host.querySelector('.le-launcher svg')).not.toBeNull(); // the stand-in
+      m.unmount(); break;
+    }
   });
 });
 
