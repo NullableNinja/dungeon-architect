@@ -117,3 +117,14 @@ No gameplay rule changes. Everything else is presentation and flow.
   ×5 · 4 Red Tape, resets each roll), hot-faces strip and "3 of 6 faces hit" on Roll, sticker badges (≤ round(N/8)) and
   the Jackpot chest at N/2, the Pending Tray and streak in the loop's centre, a Multiplier row in the Auto sheet. The
   earlier reserved Multiplier chip on non-event boards is gone (only during an event, on the frontier board).
+
+## Round 4: Tommy picked the street ("it looks like shit right now")
+- Three street treatments from existing art plus CSS, all on one engine (`_shared/street.js`, `street.css`,
+  `townart.js` = the art library's lit-window boxes): **[A1 Dusk walk](town-a1/index.html)**, **[A2 After hours](town-a2/index.html)**,
+  **[A3 Street level, in the fog](town-a3/index.html)**. Each has 390×844 screenshots (`shot-fresh/3h/20h.webp`).
+- What all three do: five layers with parallax (sky with the volcano, the lit skyline ridge, facades on one ground line
+  at one scale, the road, lamps); a colour grade that dims the baked white edges; lit windows from the art library's
+  boxes; lamp pools, fog and embers; brass sign plates carrying name and status (no white label boxes); one beam on the
+  next place, centred when the street opens (no red dots); a chevron and a lot where the street goes on.
+- [The art request](TOWN_ART_REQUEST.md) for ChatGPT: facades without the die-cut edge in one perspective, steps, window
+  light maps, sign brackets, a two-layer skyline, pavement, props, lamp heads, a lit-door frame.

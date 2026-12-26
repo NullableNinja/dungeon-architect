@@ -5524,3 +5524,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l1-008 — Redesign v2 Lane 1: the live-events raid state
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
 - [Raid](docs/proposals/redesign-v2/lane1/raid/index.html#event) gains the `event` state from the events designer's spec: Multiplier chip (×1/×2/×5, Red Tape), hot-faces strip, sticker badges and the Jackpot chest, Pending Tray and streak, a Multiplier row in the Auto sheet. Review: 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-008.md).
+
+<!-- change: 20261226-claude-redesign-l1-009 -->
+### 20261226-claude-redesign-l1-009 — Redesign v2 Lane 1: three street treatments for the Town and an art request
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Tommy picked the street. [A1 Dusk walk](docs/proposals/redesign-v2/lane1/town-a1/index.html), [A2 After hours](docs/proposals/redesign-v2/lane1/town-a2/index.html), [A3 Street level](docs/proposals/redesign-v2/lane1/town-a3/index.html): layered parallax, one ground line and scale, lit windows, lamp pools, fog, embers, brass sign plates, a beam on the next place; existing art + CSS. [Art request](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md).
+- Review: 21 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-009.md).
