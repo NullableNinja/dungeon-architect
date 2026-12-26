@@ -6136,3 +6136,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Behind `FEATURES.bestiary` (off): golden saves load unchanged.
 - Evidence: `npx tsc --noEmit` 0; `npx vitest run` 195 files passed, 34 skipped; 2595 tests passed, 180 skipped; `tests/bestiary` 23 passed.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-002.md).
+
+<!-- change: 20261226-claude-v1-e4b-002 -->
+### 20261226-claude-v1-e4b-002 — E4b: files read E4's engine (layers, type counters); E4 merged
+- Date: 2026-12-26 UTC. Actor: Claude (E4b). Branch `claude/v1-e4b` after merging `claude/v1-e4` 0fca0ea.
+- `EntryFile` defaults its layer to E4's `layerOf` (`entryLayer`, story parties via `storyPartyFiled`); `stats.ts` uses `typeStats`; `story.ts` types against `BestiaryState`.
+- Open (E4): carry `bestiary.story` through `repairBestiary`/`backfillBestiary` (asked).
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2611 passed, 180 skipped (pre-existing), 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e4b-002.md).

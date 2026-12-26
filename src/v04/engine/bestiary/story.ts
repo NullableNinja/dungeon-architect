@@ -1,6 +1,7 @@
 import type { CompanyState } from '../company';
 import { THEME_IDS, type ThemeId } from '../types';
 import { themeFor, themeVisit } from '../data05';
+import { newBestiary, type BestiaryState } from './bestiary';
 
 /**
  * E4b (docs/75 §6): the light story spine. One memo after each dungeon's first clear in cycle one; a one-line Board
@@ -32,8 +33,9 @@ const FLOORS = THEME_IDS.length;
 /** The cap on remembered dungeons (a save cannot clear more than this many in any realistic play). */
 export const STORY_SHOWN_CAP = 2000;
 
-type WithStory = CompanyState & { bestiary?: { story?: StoryState } & Record<string, unknown> };
-const storyOf = (c: CompanyState): StoryState | undefined => (c as WithStory).bestiary?.story;
+/** E4's slice with the story record (E4 adds `story?: StoryState` to BestiaryState and repairs it with `repairStory`). */
+type SliceWithStory = BestiaryState & { story?: StoryState };
+const storyOf = (c: CompanyState): StoryState | undefined => (c.bestiary as SliceWithStory | undefined)?.story;
 
 /**
  * The moment for HQ dungeon `n` (n ≥ 1) of `theme` (its stored theme; a save from before doc 57 has D7 Basement II, so
@@ -66,8 +68,8 @@ export function markStoryShown(c: CompanyState, n: number): CompanyState {
   const prev = storyOf(c)?.shown ?? [];
   if (prev.includes(n) || !Number.isInteger(n) || n < 1) return c;
   const shown = [...prev, n].sort((a, b) => a - b).slice(-STORY_SHOWN_CAP);
-  const b = (c as WithStory).bestiary;
-  return { ...c, bestiary: { ...(b ?? {}), story: { shown } } } as CompanyState;
+  const b: SliceWithStory = c.bestiary ?? newBestiary();
+  return { ...c, bestiary: { ...b, story: { shown } } as BestiaryState };
 }
 
 /**

@@ -13,6 +13,7 @@ import { classText, monsterText } from '../../../engine/content';
 import { themeText } from '../../../engine/content05';
 import { nemesisIdentity } from '../../../engine/nemesis';
 import { rereadable, type StoryMoment } from '../../../engine/bestiary/story';
+import { hqDungeons, isEntryId, layerOf, storyPartyFiled } from '../../../engine/bestiary/bestiary';
 import { CharacterSprite, MonsterSprite, directorPortraitUrl } from '../../art05';
 import { Drawer } from '../../paper';
 import {
@@ -29,8 +30,8 @@ export interface EntryFileProps {
   company: CompanyState;
   /** `monster:<type>`, `class:<id>`, `champion:<id>`, `nemesis`, `party:<id>` (or a `story:` card id), `lord:<theme>`, `site:<theme>`. */
   entryId: string;
-  /** The entry's layer (E4's `entryLayer`), 0 Classified … 4 Secret. */
-  layer: number;
+  /** The entry's layer, 0 Classified … 4 Secret. Left out: E4's `layerOf` (story parties: filed = 2). */
+  layer?: number;
   /** The one next step (E4's `nextStep`, wired to navigation by the room). */
   next?: NextStep | null;
   open: boolean;
@@ -46,10 +47,22 @@ const KIND_TITLE: Record<EntryKind, string> = {
 };
 const look = (portrait: string) => portrait.replace(/^.*\//, '').replace(/\.webp$/, '');
 
+/** An entry's layer from E4's engine; a story party is filed (2), seen once its dungeon is open (1), or classified. */
+export function entryLayer(c: CompanyState, entryId: string): Layer {
+  const ref = parseEntry(entryId);
+  if (!ref) return 0;
+  if (ref.kind === 'storyParty') {
+    const p = storyParty(ref.id);
+    return storyPartyFiled(c, ref.id) ? 2 : p && hqDungeons(c).some(d => d.n === p.dungeon) ? 1 : 0;
+  }
+  const id = ref.kind === 'heroClass' ? `class:${ref.id}` : ref.kind === 'nemesis' ? 'nemesis' : `${ref.kind}:${ref.id}`;
+  return isEntryId(id) ? layerOf(c, id) : 0;
+}
+
 /** The entry as a sheet. Unknown ids render nothing. */
 export function EntryFile(props: EntryFileProps) {
   const ref = parseEntry(props.entryId);
-  const layer = clampLayer(props.layer);
+  const layer = clampLayer(props.layer ?? entryLayer(props.company, props.entryId));
   useEffect(() => { if (props.open && ref) cue('file_open'); }, [props.open, props.entryId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!ref) return null;
   const close = () => { cue('file_close'); props.onClose(); };

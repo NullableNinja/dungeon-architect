@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { storyMomentFor } from '../src/v04/engine/bestiary/story';
-import { FileBody } from '../src/v04/ui/bestiary/dossier/EntryFile';
+import { FileBody, entryLayer } from '../src/v04/ui/bestiary/dossier/EntryFile';
+import { layerOf } from '../src/v04/engine/bestiary/bestiary';
 import { StoryMemo, momentLines } from '../src/v04/ui/bestiary/dossier/StoryBeat';
 import { BESTIARY, parseEntry } from '../src/v04/ui/bestiary/dossier/content';
 import { fieldNotesOpen, monsterStats } from '../src/v04/ui/bestiary/dossier/stats';
@@ -87,6 +88,19 @@ describe('Bestiary files (docs/75 §3)', () => {
     const notes = fieldNotesOpen(withSlice, type, 'common');
     expect(notes.posted10).toBe(true); expect(notes.downs50).toBe(true);
     expect(monsterStats(withSlice, type).find(x => x.key === 'downs')!.value).toBe('51');
+  });
+});
+
+describe('layers come from E4\'s engine', () => {
+  it('maps every file id to the engine\'s layer, and story parties to filed / seen', () => {
+    for (const [, c] of SAVES) {
+      expect(entryLayer(c, 'monster:goblin_grunt')).toBe(layerOf(c, 'monster:goblin_grunt'));
+      expect(entryLayer(c, 'class:knight')).toBe(layerOf(c, 'class:knight'));
+      expect(entryLayer(c, 'lord:basement')).toBe(layerOf(c, 'lord:basement'));
+      expect(entryLayer(c, 'nemesis')).toBe(layerOf(c, 'nemesis'));
+      expect([0, 1, 2]).toContain(entryLayer(c, BESTIARY.heroes.parties[0]!.id));
+    }
+    expect(entryLayer(SAVES[0]![1], 'nonsense')).toBe(0);
   });
 });
 

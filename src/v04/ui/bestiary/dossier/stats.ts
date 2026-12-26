@@ -5,13 +5,12 @@ import type { ClassId, MonsterId, ThemeId } from '../../../engine/types';
 import { albumPage, copies } from '../../../engine/album';
 import { abbreviate } from '../../../engine/format';
 import { causeName, type NemesisCause } from '../../../engine/nemesis';
+import { typeStats } from '../../../engine/bestiary/bestiary';
 import { BESTIARY } from './content';
 
 export interface LiveStat { key: string; label: string; value: string; /** 0 or an empty value: shown quieter. */ quiet?: boolean }
 
-interface TypeCounters { hired?: number; merged?: number; kos?: number; posted?: number; downs?: number; gold?: number; bestLevel?: number; bestGrade?: string }
 interface SliceView {
-  types?: Partial<Record<MonsterId, TypeCounters>>;
   lords?: Partial<Record<ThemeId, { seatedWins?: number }>>;
   champions?: Partial<Record<string, { beaten?: number; clean?: boolean }>>;
 }
@@ -22,21 +21,17 @@ const stat = (key: string, label: string, n: number, fmt: (n: number) => string 
 export const gradeTitle = (id: string | undefined) => BESTIARY.grades.find(g => g.id === id)?.title ?? '—';
 
 export function monsterStats(c: CompanyState, type: MonsterId): LiveStat[] {
-  const t = slice(c).types?.[type] ?? {};
-  const staff = c.monsters.filter(m => m.type === type);
-  const bestLevel = Math.max(whole(t.bestLevel), ...staff.map(m => whole(m.level)));
-  const order = BESTIARY.grades.map(g => g.id);
-  const bestGrade = [t.bestGrade, ...staff.map(m => m.rarity)].filter((g): g is string => !!g).sort((a, b) => order.indexOf(b) - order.indexOf(a))[0];
+  const t = typeStats(c, type);
   return [
-    stat('onStaff', 'In crew now', staff.length),
-    stat('hired', 'Hired', Math.max(whole(t.hired), staff.length)),
+    stat('onStaff', 'In crew now', t.onStaff),
+    stat('hired', 'Hired', Math.max(whole(t.hired), t.onStaff)),
     stat('posted', 'Raids on duty', whole(t.posted)),
     stat('downs', 'Heroes downed', whole(t.downs)),
     stat('gold', 'Gold earned', whole(t.gold)),
     stat('kos', 'Sick days', whole(t.kos)),
     stat('merged', 'Merged', whole(t.merged)),
-    stat('bestLevel', 'Best level', bestLevel),
-    { key: 'bestGrade', label: 'Best grade', value: gradeTitle(bestGrade), quiet: !bestGrade },
+    stat('bestLevel', 'Best level', whole(t.bestLevel)),
+    { key: 'bestGrade', label: 'Best grade', value: gradeTitle(t.bestGrade) },
   ];
 }
 
@@ -90,15 +85,13 @@ export function siteStats(c: CompanyState, theme: ThemeId): LiveStat[] {
  * heroes downed, promoted above its starting grade (the type's tier; legendary types: at mythic).
  */
 export function fieldNotesOpen(c: CompanyState, type: MonsterId, tier: string): Record<string, boolean> {
-  const t = slice(c).types?.[type] ?? {};
-  const staff = c.monsters.filter(m => m.type === type);
+  const t = typeStats(c, type);
   const order = BESTIARY.grades.map(g => g.id);
-  const best = Math.max(order.indexOf(t.bestGrade ?? ''), ...staff.map(m => order.indexOf(m.rarity ?? 'common')));
-  const start = order.indexOf(tier);
+  const start = order.indexOf(tier), best = order.indexOf(t.bestGrade);
   return {
-    hired: staff.length > 0 || whole(t.hired) > 0,
+    hired: t.onStaff > 0 || whole(t.hired) > 0,
     posted10: whole(t.posted) >= 10,
-    level25: Math.max(whole(t.bestLevel), ...staff.map(m => whole(m.level))) >= 25,
+    level25: whole(t.bestLevel) >= 25,
     downs50: whole(t.downs) >= 50,
     promoted: start >= 0 && best > start,
   };
