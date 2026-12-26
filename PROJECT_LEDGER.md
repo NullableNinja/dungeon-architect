@@ -6162,6 +6162,35 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Codex. PR #82 merged at `d235847`.
 - Updated queue item 30 to MERGED under Doc 67 §1.4. Ledger and whitespace checks passed. [Work log](worklogs/codex/20261226-codex-copy-round-3-queue-001.md).
 
+<!-- change: 20261226-codex-competitor-art-2-001 -->
+### 20261226-codex-competitor-art-2-001 — P-B Field Agents and Chaperone disguises
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 18 CA-2, codex/competitor-art-2.
+- Delivered 16 four-pose Field Agent strips, 16 matching busts and four Chaperone overlays. Extended the manifest and validator. Claude owns runtime integration.
+- Competitor library validator passed 54 WebPs and 104 IDs. Content and system suites passed 119/119, art processor 4/4, typecheck and build passed. [Contact sheet](art-source/competitor-library/gallery/ca-2-agents.webp) · [Work log](worklogs/codex/20261226-codex-competitor-art-2-001.md).
+
+<!-- change: 20261226-codex-competitor-art-3-001 -->
+### 20261226-codex-competitor-art-3-001 — Brimstone and Ossuary site visit art
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 18 CA-3, codex/competitor-art-3.
+- Delivered four walk kits, two CEO strips and matching busts, and eight event vignettes. Runtime integration stays with Claude.
+- Validated 90 cumulative WebPs, 140 IDs and 25 ordered joins per biome. Required content/system 119/119, art processor 4/4, typecheck and build passed. [Contact sheet](art-source/competitor-library/gallery/ca-3-rivals.webp) · [Work log](worklogs/codex/20261226-codex-competitor-art-3-001.md).
+
+<!-- change: 20261226-codex-competitor-art-4-001 -->
+### 20261226-codex-competitor-art-4-001 — Gildmaw and Slagworks site visit art
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 18 CA-4, codex/competitor-art-4.
+- Delivered four walk kits, two CEO strips and matching busts, and eight event vignettes. Claude owns runtime integration.
+- Validated 126 cumulative WebPs and 176 IDs, including 25 ordered joins per biome. Required content/system 119/119, processor 4/4, typecheck and build passed. [Contact sheet](art-source/competitor-library/gallery/ca-4-rivals.webp) · [Work log](worklogs/codex/20261226-codex-competitor-art-4-001.md).
+
+<!-- change: 20261226-codex-competitor-art-5-001 -->
+### 20261226-codex-competitor-art-5-001 — Final Competitor Analysis rival art
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 18 CA-5, codex/competitor-art-5.
+- Delivered the final five walk kits, three CEO strips and busts, eight event vignettes and four elite overlays. This finishes the requested CA-2 to CA-5 art packages.
+- Competitor validator passed 171 WebPs and 221 IDs. Required content and system suites 119/119, processor 4/4, typecheck and build passed. [Contact sheet](art-source/competitor-library/gallery/ca-5-rivals.webp) · [Work log](worklogs/codex/20261226-codex-competitor-art-5-001.md).
+
+<!-- change: 20261226-codex-competitor-art-queue-001 -->
+### 20261226-codex-competitor-art-queue-001 — Record all four Competitor Analysis art merges
+- Date: 2026-12-26 UTC. Actor: Codex. Item 18 CA-2 through CA-5 merged as PRs #83–#86.
+- Set queue item 18 to MERGED after #86 at `8a9967e`. Ledger and whitespace checks passed. [Work log](worklogs/codex/20261226-codex-competitor-art-queue-001.md).
+
 <!-- change: 20261226-codex-town-s3-001 -->
 ### 20261226-codex-town-s3-001 — Town street repaint S3
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s3`, base `25400903`.
@@ -6178,3 +6207,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Codex. Town S3, codex/town-s3.
 - Kept the active Town art byte-for-byte. Isolated 24 reviewed repaint pairs and their v2 manifest so the old overlay boxes cannot display the full-canvas replacements.
 - Kept all lead and batch ledger entries. [Work log](worklogs/codex/20261226-codex-town-s3-staging-001.md).
+
+<!-- change: 20261226-codex-town-s3-final-sync-001 -->
+### 20261226-codex-town-s3-final-sync-001 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 652a5c6c into codex/town-s3.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s3-final-sync-001.md).
