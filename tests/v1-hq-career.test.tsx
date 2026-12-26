@@ -113,7 +113,8 @@ describe('Max affordable by default (Tommy: "+9 · 145K gold" with 25.9K in the 
     const r = await render(c);
     const might = r.host.querySelector('[data-core="might"]')!;
     const btn = might.querySelector<HTMLButtonElement>('.hq-attr-buy')!;
-    expect(btn.textContent).toMatch(/^\+1 · /);
+    expect(btn.querySelector('.k-btn-label')!.textContent).toBe('+1');
+    expect(btn.querySelector('.k-btn-sub')!.textContent).toMatch(/ gold$/);
     expect(btn.getAttribute('aria-disabled')).toBe('true');
     expect(might.querySelector('[data-wait]')!.textContent).toMatch(/^(raid to earn it|in .+ at .+\/h)$/);
     await r.done();
