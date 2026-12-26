@@ -18,6 +18,7 @@ import type { CompanyState } from './company';
 import { MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity, type MonsterTier } from './types';
 import { bestRank } from './milestones'; // v0.8
 import { divisionPostOf } from './divisions'; // soak fix A: posts in parked divisions count
+import { bestiaryOnHire, bestiaryOnMerge } from './bestiary/hooks'; // E4 (docs/75 §4): no-ops without the bestiary slice
 
 /**
  * v0.7 Expanded Roster (design §13) and ranked monsters (Tommy): tier-rolled tavern candidates, rarity-priced hires,
@@ -138,7 +139,7 @@ function signContract(c: CompanyState, kind: 'legendary' | 'mythic', opts: Contr
   const recruit: MonsterInstance = { uid, type, level: recruitLevel(c, 'contract'), xp: 0, gear: {}, ...identity, name: uniqueName(c, identity.name), rarity: kind };
   const pity = owned.has(type) ? (kind === 'mythic' ? mythicPity(c) : contractPity(c)) + 1 : 0;
   const next: CompanyState = { ...c, gems: (c.gems ?? 0) - terms.gems, monsters: [...c.monsters, recruit], nextUid: c.nextUid + 1, ...(kind === 'mythic' ? { mythicPity: pity } : { contractPity: pity }) };
-  return stationBest(bump(next, 'hires'), uid); // review M5: contract recruits count as hires
+  return stationBest(bestiaryOnHire(bump(next, 'hires'), type), uid); // review M5: contract recruits count as hires; E4
 }
 /**
  * Hiring Contract: 150 gems for a guaranteed legendary recruit (a legendary type), seeded by the company seed and
@@ -223,11 +224,11 @@ export function promoteMonster(c: CompanyState, keepUid: string, donorUids: read
   // objective (which the rollout's Merger nudge points at) counts it too.
   // Package B R2 (Lite + R6): the two who leave refer a replacement, one free-hire voucher a Merger (held up to the cap).
   const vouchers = ECON.liteR6 ? { exitVouchers: Math.min(EXIT_INTERVIEW.cap, (c.exitVouchers ?? 0) + LITE_R6.mergerVouchers) } : {};
-  return {
+  return bestiaryOnMerge({ // E4: `merged` +1 on the result's type
     ...bump(c, 'merges'), gold: c.gold - preview.fee, ...vouchers,
     dungeons: c.dungeons.map(d => withoutMonsters(inherit(d), gone)),
     // Mechanics audit A-19: donors also leave any post in a parked division's track (as station() does).
     ...(c.divisions ? { divisions: Object.fromEntries(Object.entries(c.divisions).map(([id, list]) => [id, list?.map(d => withoutMonsters(d, gone))])) } : {}),
     monsters: c.monsters.filter(m => !gone.includes(m.uid)).map(m => (m.uid === keepUid ? preview.result : m)),
-  };
+  }, preview.keep.type);
 }

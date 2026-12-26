@@ -6136,3 +6136,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `syncBestiary` now raises `bestLevel` and `bestGrade` from today's crew (level-ups, grants), and gold counters repair up to 1e99.
 - Evidence: tsc 0; tests in the burst's last commit.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-003.md).
+
+<!-- change: 20261226-claude-v1-e4-004 -->
+### 20261226-claude-v1-e4-004 — Bestiary hooks: hire and merge calls in actions.ts and roster.ts (burst 2b)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `hireUnplaced` (tavern), `signContract` (Hiring and Mythic Contracts) call `bestiaryOnHire`; `promoteMonster` calls `bestiaryOnMerge` on the kept type. No change without the slice (switch off).
+- [Work log](worklogs/claude/20261226-claude-v1-e4-004.md).
