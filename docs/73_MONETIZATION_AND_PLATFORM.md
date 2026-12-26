@@ -44,7 +44,7 @@ Each has a recommendation. Nothing on this list is built until Tommy answers.
 | T10 | **Age rating target** (§5.2). | 12+ / Teen; not designed for children, so not in Google's Families programme. Needs T2. |
 | T11 | **Seller identity** (§8). | Decide individual or company account before signing up: an individual account shows your legal name as the seller on both stores. A company needs a D-U-N-S number for Apple (free, days to weeks). |
 | T12 | **Today's earned gems** (§6.3). | Every gem already earned is kept when the economy changes. |
-| T13 | **Season pass** (§11): price and shape. | One season = one live-events season (6–8 weeks). A free Payroll Track and a paid **Executive Track** at $7.99 a season; 30 tiers; buying late unlocks everything already reached; no tier skips for gems at launch; unclaimed rewards arrive by themselves at season end. |
+| T13 | **Season pass** (§11): price and shape. | One season = one live-events season (7 weeks, doc 72 §8). A free Payroll Track and a paid **Executive Track** at $7.99 a season; 30 tiers; buying late unlocks everything already reached; no tier skips for gems at launch; unclaimed rewards arrive by themselves at season end. |
 | T14 | **Push notifications** (§12). | Opt-in, asked only after the first supervisor is hired; at most 2 a day, none 21:00–09:00 local; four types, each with its own switch. Start with on-device (local) notifications: no push server. |
 | T15 | **Analytics** (§14). | Opt-in everywhere (off until the player says yes), stored in our own backend, no advertising id, kept 13 months. |
 | T16 | **Crash reporting** (§16). | Sentry, free tier, personal data scrubbed, on by default with a switch in Settings; plus buy one low-end Android phone (~$100–$150) for testing. |
@@ -109,12 +109,13 @@ board skin or several time skips a month, without ever spending. Numbers are pro
 | Source | Gems | How often | A week |
 |---|---|---|---|
 | Memo from the Board, weekly sign-off **[doc 70/72]** | 15 | weekly | 15 |
-| Live event milestones (the 3rd and 6th of 8) **[doc 72]** | 10 + 10 | weekly | 20 |
-| Album page filed **[doc 72]** | 30 | ~1 every 2 weeks | 15 |
+| Live event weekly track (+5 at step 15, +5 at step 30; doc 72 §8) | 5 + 5 | weekly | 10 |
+| Album page filed (4 pages a 7-week season; doc 72 §8) | 30 | ~4 a season | ~17 |
+| Season pass, Payroll Track (free; §11) | ~100 a season | over 7 weeks | ~14 |
 | Milestones: first clears, promotions, champions | 10–90 | one-time, a few a week early, rarer later | 0–40 |
-| **Play, total** | | | **~50 (40–60)** |
+| **Play, total** | | | **~56 (40–60)** |
 | Sponsored memo (rewarded ad, §2) | 5 | 1 a day | 35 |
-| **With ads** | | | **~85 (75–95)** |
+| **With ads** | | | **~91 (75–95)** |
 
 What it buys at the §1.6 prices: a board skin (400) about every 6–8 weeks without ads, 4–5 weeks with; a time skip
 (20) any day. That is the "meaningful use": a free player does own cosmetics and does skip a wait now and then.
@@ -127,7 +128,7 @@ Priced so a pack buys whole items (no stranded leftovers, §5.6).
 |---|---|---|
 | Expedite (2 h of takings) | 20 | $0.24 |
 | Career change | 30 | $0.36 |
-| Event roll (odds shown, T3), 3 a day max | 20 | $0.24 |
+| Event roll = one Raffle Ticket (odds 62 / 28 / 8.5 / 1.5% shown, doc 72; only if T3), 3 a day max | 20 | $0.24 |
 | Extra Endless layout slot | 150 | $1.78 |
 | Monster uniform | 200 | $2.38 |
 | Board skin / tile set | 400 | $4.75 |
@@ -170,7 +171,7 @@ US prices; the stores convert to local price tiers. Bonus is against the $0.99 r
 | Placement | Reward | Cap a day |
 |---|---|---|
 | Away sheet: "Watch to double" | ×2 the idle takings (gold and souls only) | 3 |
-| Live event: "+1 event roll" **[doc 72]** | one extra roll | 3 |
+| Live event: "+1 event roll" = one Raffle Ticket, on the Shredder and Party Floor screens only (doc 72 §8) | one mini-game play | 3 |
 | Sponsored memo (wallet) | +5 gems | 1 |
 | Forge or Careers timer | −30 min | 1 |
 
@@ -275,8 +276,8 @@ side by side. Tommy pays for one backend, not two.
 Doc 71 adopted this backend (one Supabase project, still Tommy's decision in both docs, T7). The merged table list:
 - **PvP (doc 71):** `players`, `snapshots`, `matches`, `results`, `seasons`, `reports`.
 - **Accounts and purchases (this doc):** the tables below. `accounts` and doc 71's `players` are one row per person
-  (`players.account_id` references `accounts.id`); the season pass's `season_entitlements` (§11) keys on doc 71's
-  `seasons` only if the PvP and event seasons share dates [doc 72], otherwise on its own season id.
+  (`players.account_id` references `accounts.id`); the season pass's `season_entitlements` (§11) keys on the shared
+  `seasons` table: doc 72 §8 confirms the event seasons can share dates with it.
 - **Cloud save closes a PvP gap, only with a plausibility check** (doc 71 §6.6, claude/endless-pvp @ ddcc557). Doc 71
   noted an edited save could post a "maximum legal" board. A cloud save that stores whatever the client sends is still
   an edited save. So every upload goes through a server function, **`accept_save`**, which compares it with the
@@ -525,8 +526,11 @@ which is shared with PvP (doc 71). None of it is built yet, and none of it is pr
 
 ## 11. Season pass
 
-**One season = one live-events season of 6–8 weeks [doc 72].** Its cadence and theme come from the live-events
-designer, and the pass is the long thread that runs through that season's weekly events.
+**One season = one live-events season of 7 weeks** (doc 72 §8, claude/live-events @ 39014c8, as reported by its
+designer). Weeks 1–4 are the four headline events (their order rotates each season), weeks 5–6 two encores chosen by
+the season's theme, and week 7 the finale week, The All-Hands, ending in the season finale ceremony. Week 0 starts on
+Monday 28 Dec 2026, local time, so **Season 1 runs 28 Dec – 14 Feb**. Themes rotate: Onboarding Season, The
+Restructuring, The Merger, Hell Freezes Over. The pass is the long thread through those weekly events.
 
 ### 11.1 Shape
 
@@ -536,27 +540,41 @@ designer, and the pass is the long thread that runs through that season's weekly
 | Rewards | ~100 gems in total, earned currencies, 2 Expedites, one season cosmetic (a nameplate or die skin) | ~600 gems in total, 3 season cosmetics (a board skin, a uniform and a raid frame), 1 extra Endless layout slot, 5 Expedites |
 | PvP effect | none | none (§1.1) |
 
-- **Progress is Merit**, earned by normal play: raids, event rolls, Memo sign-offs and Endless runs. **PvP gives Merit
-  for taking part, never extra for winning**, so buying the pass can't feed PvP results either way.
-- **Pacing:** a player who plays 3 short sessions a week reaches tier 30 by about week 5 of a 7-week season. Missing a
-  week never costs the pass. Merit has a soft weekly pace, not a daily cap, so a weekend player can catch up.
+- **Progress is Merit, paid per claimed step of the weekly event track.** Each week has one 30-step track
+  (200 → 600 event points a step, 12,000 in all, doc 72 §8), filled by normal play. So Merit inherits the event's
+  sources; PvP adds event points for taking part, never extra for winning, so buying the pass can't feed PvP results.
+- **Numbers:** a tier costs **100 Merit** (3,000 for all 30), and each claimed step pays **40 Merit**.
+- **Pacing:**
+
+  | Player (doc 72's archetypes) | Steps a week | Merit a week | Tier 30 |
+  |---|---:|---:|---|
+  | Daily, 3 × 20 min (finishes the track on day 5) | 30 | 1,200 | week 3 |
+  | 3 sessions a week, or two days a week (step 15) | 15 | 600 | **week 5** (the target) |
+  | Weekend-only, ~8 steps a week, with catch-up | 8 | 320, then 640 once behind | week 6 |
+
+- **Catch-up, not pressure:** a player below the season pace line (6 tiers a week) earns **double Merit** until back on
+  it. Missing a week never costs the pass, and a late starter can still finish.
 - **Buying late unlocks every paid reward already reached.** There's no reason to buy early, and no penalty for waiting.
 - **No tier skips for gems at launch.** They are the usual end-of-season pressure sale, and doc 51 forbids that pressure.
 - **Season end:** unclaimed rewards arrive by themselves (doc 51 rule 1, "nothing expires that you've earned").
   Season cosmetics **return later**, in the Treasury or a later season (doc 51: "events rotate and their rewards come
   back"). So a missed season costs nothing permanently; the pass only gets you there first.
-- **No countdown in red** and no "last chance" copy. The season card says "Season 2 runs until 14 Feb" in plain ink.
+- **No countdown in red** and no "last chance" copy. The season card says "Season 1 runs until 14 Feb" in plain ink.
 - **Value check:** $7.99 buys ~600 gems (worth ~$7 at the Pouch rate) plus 3 cosmetics. That is a fair deal, not a
   pressure deal.
-- **Gem budget:** the free track's ~100 gems over 7 weeks is ~14 a week. That is counted **inside** §1.4's ~50 a week
-  target, so event milestones pay less (proposal: 10 a week instead of 20). This is for doc 70 and doc 72 to settle.
+- **Gem budget:** the free track's ~100 gems over 7 weeks is ~14 a week, counted inside §1.4's target. Doc 72 took the
+  cut (the event track pays 10 a week, not 20), so free play comes to ~56 a week.
+- **Gold budget:** doc 72's ad-taker simulation puts event gold at 10.7–13% of raid gold against its 15% band, leaving
+  ~2–4 points. **The pass pays no gold.** Its Expedites (2 free, 5 paid, each 2 h of takings) are the only gold-like
+  rewards, and doc 72's simulator checks they fit that 2–4 points (if not, they become cosmetics).
 
 ### 11.2 Store and compliance
 
 - A consumable (or a non-renewing subscription) per season; **no auto-renew** (as §1.6).
 - The pass's contents are all shown before you buy, nothing is random, and T2 holds.
-- **Backend:** add `season_entitlements` (account, season, track) and award Merit locally. A season's tiers come from
-  remote config (§15), so a new season needs no app update.
+- **Backend:** add `season_entitlements` (account, season, track), keyed on the shared `seasons` table, and award Merit
+  locally. A season's tiers ship with the seeded calendar and remote config can override them (§15), so a new season
+  needs no app update.
 
 ## 12. Push notifications (native apps only)
 
@@ -627,7 +645,9 @@ server, no device tokens and nothing new in the privacy policy. Capacitor's Loca
   shop prices and rotations, ad caps, notification wording, and **kill switches** (shop off, ads off, a broken event
   off).
 - The app ships **bundled defaults**, fetches the config at start (cached, so it works offline) and falls back to the
-  defaults when it can't reach the server.
+  defaults when it can't reach the server. **The event and season calendar is seeded and offline-deterministic by
+  default (doc 72 §8):** remote config may override it, but the game always runs on the seeded calendar with no
+  network.
 - **Determinism (this codebase's rule).** The engine is seeded and replayable (AGENTS.md). Every config document has a
   version, and a raid or event stores the config version it started with, so replays and the replay fixtures still
   reproduce exactly. A change never alters a raid in progress.

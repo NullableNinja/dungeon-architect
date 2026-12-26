@@ -214,7 +214,7 @@ function sheets(d, K) {
 
   const season = K.sheet('sh-season', 'Season 1 \u00b7 The Festival of Fees',
     `<div class="sh-week"><p class="ds-title">Tier ${d.tier} of 30 \u00b7 runs until 14 Feb</p><div class="ds-bar"><i style="--v:${d.tier / 30}"></i></div>` +
-    `<div class="sh-src"><span>Payroll Track (free)</span><b>~100 gems, 1 cosmetic</b><span>Executive Track</span><b>~600 gems, 3 cosmetics, 1 layout slot</b><span>Merit from</span><b>raids, events, the Memo</b></div></div>` +
+    `<div class="sh-src"><span>Payroll Track (free)</span><b>~100 gems, 1 cosmetic</b><span>Executive Track</span><b>~600 gems, 3 cosmetics, 1 layout slot</b><span>Merit from</span><b>the weekly event track</b></div></div>` +
     `<p class="k-why" style="margin-top:8px">Buy any time: every tier you've reached unlocks at once. Unclaimed rewards arrive by themselves. Season cosmetics come back later.</p>` +
     (d.exec || d.web ? `<p class="k-why" style="margin-top:8px">${d.web ? 'The Executive Track is sold in the phone apps.' : 'Executive Track owned.'}</p>` :
     `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="buy" data-reward="Executive Track" data-what="Season 1" data-line="${d.tier} tiers unlocked at once. Changes nothing in PvP."><b>Continue to the store \u00b7 $7.99</b></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Not now</button></div>`),

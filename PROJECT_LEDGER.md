@@ -5444,3 +5444,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-monetize-005 — Free season track renamed Payroll Track
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - Redesign v2's glossary bans "staff" on controls, so doc 73 and the shop prototype now call the free season track the **Payroll Track**. [Work log](worklogs/claude/20261226-claude-monetize-005.md).
+
+<!-- change: 20261226-claude-monetize-006 -->
+### 20261226-claude-monetize-006 — Season pass matched to the 7-week live-events season
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 73 §11 now follows doc 72 §8, which runs 7-week seasons (Season 1: 28 Dec – 14 Feb). Each tier costs 100 Merit and each claimed step of the weekly 30-step event track pays 40 Merit. A 3-session player reaches tier 30 in week 5, with double Merit for players behind pace. The pass pays no gold.
+- Free gems now come to ~56 a week from play and ~91 with ads (event track 10, album ~17, Payroll Track ~14, Memo 15). An event roll is one Raffle Ticket with its odds shown. The calendar is seeded and works offline; remote config only overrides it. This is the final hand-back for doc 73; Tommy's decisions T1–T19 remain open. [Work log](worklogs/claude/20261226-claude-monetize-006.md).
