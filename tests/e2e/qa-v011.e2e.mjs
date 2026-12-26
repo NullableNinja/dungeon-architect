@@ -71,6 +71,8 @@ test('a long party name never pushes the hero portraits over each other or off s
   expect(faces.length).toBeGreaterThanOrEqual(2);
   for (let i = 1; i < faces.length; i++) expect(faces[i].left, `portrait ${i} starts after portrait ${i - 1} ends`).toBeGreaterThanOrEqual(faces[i - 1].right);
   for (const f of faces) { expect(f.right).toBeLessThanOrEqual(vw); expect(f.width).toBeGreaterThanOrEqual(32); } // raid room: a compact strip
-  const name = await box(page, '.rr-party-name');
-  expect(name.right, 'the name ends before the first portrait').toBeLessThanOrEqual(faces[0].left);
+  // S2: the party's name is the header title; the HP and goal start after the last portrait
+  const goal = await box(page, '.s2-goal');
+  expect(goal.left, 'the goal starts after the last portrait').toBeGreaterThanOrEqual(faces.at(-1).right);
+  expect(goal.right).toBeLessThanOrEqual(vw);
 });

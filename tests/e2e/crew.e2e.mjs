@@ -18,7 +18,7 @@ const controls = () => {
     if (el.closest('[inert], [aria-hidden="true"]')) continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
-    // a tile in the 4-column grid is wider than tall only on the narrowest phones; both sides must reach 44
+    // a card in the 3-column grid: both sides must reach 44
     if (r.width < 43.5 || r.height < 43.5) out.small.push(`${norm(el.innerText) || el.getAttribute('aria-label')} ${Math.round(r.width)}×${Math.round(r.height)}`);
     const label = el.getAttribute('aria-label');
     if (!label) continue;
@@ -87,15 +87,27 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await page.locator('[data-crew-select]').tap();
   await expect(page.locator('[data-crew-selbar]')).toBeHidden();
 
-  // Staff every desk: the bill first
-  const dock = page.locator('[data-staff-dock]');
-  await expect(dock).not.toHaveText(/Counting desks/);
-  if (await dock.getAttribute('aria-disabled') !== 'true') {
-    await dock.tap();
+  // v1.0 S3 footer (Tommy's mock-up): the open desks and the Staffing plan
+  await expect(page.locator('[data-crew-foot] [data-open-desks]')).toBeVisible();
+  await page.locator('[data-crew-staffing]').tap();
+  await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeVisible();
+  // (the drawer's own controls belong to stream R3's StaffingPlan.tsx and are checked there)
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeHidden();
+
+  // Staff every desk, from the Crew actions menu: the bill first
+  await page.locator('[data-crew-actions]').tap();
+  const fill = page.locator('[data-opt="fill"]');
+  await expect(fill).toBeVisible();
+  if (await fill.getAttribute('aria-disabled') !== 'true') {
+    await fill.tap();
     await expect(page.getByRole('dialog', { name: 'Staff every desk' })).toBeVisible();
     await check(page, `${name} staff every desk`);
     await page.keyboard.press('Escape');
-  } else info.annotations.push({ type: 'skip', description: `${name}: Staff every desk had nothing to do` });
+  } else {
+    await page.keyboard.press('Escape');
+    info.annotations.push({ type: 'skip', description: `${name}: Staff every desk had nothing to do` });
+  }
 
   // the monster file: each tab, then Post
   await tiles.first().tap();

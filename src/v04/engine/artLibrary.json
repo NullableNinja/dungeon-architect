@@ -3959,142 +3959,245 @@
    }
   },
   "bench": {
-   "w": 200,
-   "h": 120,
-   "top": 11
+   "w": 220,
+   "h": 130,
+   "top": 3
   },
   "boardroom": {
-   "w": 328,
-   "h": 708,
-   "top": 123,
+   "w": 620,
+   "h": 900,
+   "emblem": {
+    "x": 243,
+    "y": 301,
+    "w": 134,
+    "h": 140
+   },
+   "door": {
+    "x": 228,
+    "y": 680,
+    "w": 168,
+    "h": 190
+   },
+   "top": 20,
    "lit": {
-    "x": 52,
-    "y": 315,
-    "w": 229,
-    "h": 269
+    "x": 22,
+    "y": 16,
+    "w": 527,
+    "h": 884
    },
    "parts": {
     "envelope": {
-     "x": 74,
-     "y": 607,
-     "w": 57,
-     "h": 41,
+     "x": 112,
+     "y": 781,
+     "w": 78,
+     "h": 58,
      "frames": 2
     }
    }
   },
   "branches": {
-   "w": 280,
-   "h": 448,
-   "top": 242,
+   "w": 680,
+   "h": 900,
+   "emblem": {
+    "x": 286,
+    "y": 569,
+    "w": 105,
+    "h": 89
+   },
+   "door": {
+    "x": 258,
+    "y": 666,
+    "w": 87,
+    "h": 205
+   },
+   "top": 26,
    "lit": {
-    "x": 36,
-    "y": 361,
-    "w": 211,
-    "h": 57
+    "x": 66,
+    "y": 176,
+    "w": 553,
+    "h": 709
    }
   },
   "bunting": {
-   "w": 512,
-   "h": 96
+   "w": 1024,
+   "h": 160
+  },
+  "cart": {
+   "w": 260,
+   "h": 180,
+   "top": 3
+  },
+  "chimney-smoke": {
+   "w": 160,
+   "h": 400,
+   "parts": {
+    "rise": {
+     "x": 0,
+     "y": 50,
+     "w": 134,
+     "h": 349,
+     "frames": 3
+    }
+   }
   },
   "clinic": {
-   "w": 312,
-   "h": 498,
-   "top": 47,
+   "w": 620,
+   "h": 900,
+   "emblem": {
+    "x": 174,
+    "y": 695,
+    "w": 64,
+    "h": 73
+   },
+   "door": {
+    "x": 238,
+    "y": 671,
+    "w": 130,
+    "h": 199
+   },
+   "top": 19,
    "lit": {
-    "x": 52,
-    "y": 150,
-    "w": 127,
-    "h": 294
+    "x": 64,
+    "y": 120,
+    "w": 487,
+    "h": 770
    },
    "parts": {
     "steam": {
-     "x": 198,
-     "y": 62,
-     "w": 51,
-     "h": 47,
+     "x": 482,
+     "y": 19,
+     "w": 91,
+     "h": 129,
      "frames": 3
-    },
-    "cots": {
-     "x": 60,
-     "y": 410,
-     "w": 102,
-     "h": 27,
-     "frames": 2
     }
    }
   },
+  "crates": {
+   "w": 180,
+   "h": 150,
+   "top": 3
+  },
   "elevator": {
-   "w": 264,
-   "h": 586,
-   "top": 16,
+   "w": 560,
+   "h": 900,
+   "emblem": {
+    "x": 96,
+    "y": 559,
+    "w": 84,
+    "h": 78
+   },
+   "door": {
+    "x": 185,
+    "y": 679,
+    "w": 195,
+    "h": 191
+   },
+   "top": 60,
    "lit": {
-    "x": 85,
-    "y": 113,
-    "w": 94,
-    "h": 148
+    "x": 134,
+    "y": 178,
+    "w": 380,
+    "h": 722
    },
    "parts": {
     "dial": {
-     "x": 102,
-     "y": 307,
-     "w": 56,
-     "h": 40,
+     "x": 244,
+     "y": 543,
+     "w": 75,
+     "h": 60,
      "frames": 3
     }
    }
   },
+  "embers": {
+   "w": 512,
+   "h": 512,
+   "parts": {
+    "drift": {
+     "x": 56,
+     "y": 209,
+     "w": 424,
+     "h": 240,
+     "frames": 3
+    }
+   }
+  },
+  "fog": {
+   "w": 2048,
+   "h": 360
+  },
   "forge": {
-   "w": 364,
-   "h": 564,
-   "top": 42,
+   "w": 680,
+   "h": 900,
+   "emblem": {
+    "x": 286,
+    "y": 447,
+    "w": 108,
+    "h": 142
+   },
+   "door": {
+    "x": 449,
+    "y": 680,
+    "w": 144,
+    "h": 190
+   },
+   "top": 0,
    "lit": {
-    "x": 135,
-    "y": 213,
-    "w": 102,
-    "h": 100
+    "x": 62,
+    "y": 289,
+    "w": 587,
+    "h": 611
    },
    "parts": {
     "sparks": {
-     "x": 96,
-     "y": 447,
-     "w": 55,
-     "h": 58,
+     "x": 188,
+     "y": 743,
+     "w": 91,
+     "h": 105,
      "frames": 3
     },
     "smoke": {
-     "x": 248,
-     "y": 42,
-     "w": 51,
-     "h": 47,
+     "x": 517,
+     "y": 0,
+     "w": 102,
+     "h": 55,
      "frames": 3
     }
    }
   },
+  "gargoyle": {
+   "w": 160,
+   "h": 220,
+   "top": 3
+  },
   "headoffice": {
-   "w": 360,
-   "h": 770,
-   "top": 65,
+   "w": 640,
+   "h": 900,
+   "emblem": {
+    "x": 273,
+    "y": 399,
+    "w": 92,
+    "h": 113
+   },
+   "door": {
+    "x": 243,
+    "y": 675,
+    "w": 157,
+    "h": 194
+   },
+   "top": 23,
    "lit": {
-    "x": 112,
-    "y": 422,
-    "w": 135,
-    "h": 187
+    "x": 42,
+    "y": 307,
+    "w": 552,
+    "h": 593
    },
    "parts": {
     "flag": {
-     "x": 178,
-     "y": 80,
-     "w": 55,
-     "h": 33,
-     "frames": 2
-    },
-    "timeclock": {
-     "x": 248,
-     "y": 668,
-     "w": 41,
-     "h": 39,
+     "x": 444,
+     "y": 116,
+     "w": 63,
+     "h": 37,
      "frames": 2
     }
    }
@@ -4124,37 +4227,86 @@
    "h": 232
   },
   "lamp": {
-   "w": 96,
-   "h": 360,
-   "top": 10,
+   "w": 120,
+   "h": 560,
+   "top": 7,
    "lit": {
-    "x": 21,
-    "y": 54,
-    "w": 53,
-    "h": 50
+    "x": 14,
+    "y": 80,
+    "w": 92,
+    "h": 71
    }
   },
   "lot": {
-   "w": 280,
-   "h": 400,
-   "top": 246
+   "w": 600,
+   "h": 900,
+   "top": 98
+  },
+  "mailbox": {
+   "w": 120,
+   "h": 220,
+   "top": 3
+  },
+  "memo": {
+   "w": 600,
+   "h": 900,
+   "emblem": {
+    "x": 237,
+    "y": 452,
+    "w": 122,
+    "h": 164
+   },
+   "door": {
+    "x": 248,
+    "y": 679,
+    "w": 110,
+    "h": 190
+   },
+   "top": 25,
+   "lit": {
+    "x": 84,
+    "y": 158,
+    "w": 435,
+    "h": 731
+   },
+   "parts": {
+    "notes": {
+     "x": 417,
+     "y": 775,
+     "w": 72,
+     "h": 62,
+     "frames": 3
+    }
+   }
   },
   "mergers": {
-   "w": 296,
-   "h": 498,
-   "top": 113,
+   "w": 600,
+   "h": 900,
+   "emblem": {
+    "x": 237,
+    "y": 450,
+    "w": 126,
+    "h": 150
+   },
+   "door": {
+    "x": 229,
+    "y": 681,
+    "w": 144,
+    "h": 192
+   },
+   "top": 26,
    "lit": {
-    "x": 68,
-    "y": 241,
-    "w": 161,
-    "h": 78
+    "x": 76,
+    "y": 142,
+    "w": 457,
+    "h": 747
    },
    "parts": {
     "stamp": {
-     "x": 84,
-     "y": 394,
-     "w": 33,
-     "h": 35,
+     "x": 466,
+     "y": 714,
+     "w": 45,
+     "h": 74,
      "frames": 2
     }
    }
@@ -4179,24 +4331,36 @@
   },
   "road": {
    "w": 2048,
-   "h": 336
+   "h": 360
   },
   "shareholders": {
-   "w": 368,
-   "h": 632,
-   "top": 214,
+   "w": 720,
+   "h": 900,
+   "emblem": {
+    "x": 320,
+    "y": 404,
+    "w": 82,
+    "h": 119
+   },
+   "door": {
+    "x": 274,
+    "y": 680,
+    "w": 169,
+    "h": 190
+   },
+   "top": 51,
    "lit": {
-    "x": 103,
-    "y": 358,
-    "w": 162,
-    "h": 91
+    "x": 17,
+    "y": 47,
+    "w": 678,
+    "h": 853
    },
    "parts": {
     "frames": {
-     "x": 119,
-     "y": 392,
-     "w": 103,
-     "h": 38,
+     "x": 121,
+     "y": 536,
+     "w": 475,
+     "h": 245,
      "frames": 3
     }
    }
@@ -4221,105 +4385,142 @@
    "h": 1456,
    "parts": {
     "lava": {
-     "x": 1088,
-     "y": 992,
-     "w": 228,
-     "h": 154,
+     "x": 998,
+     "y": 1157,
+     "w": 494,
+     "h": 156,
      "frames": 3
     }
    }
   },
+  "skyline-far": {
+   "w": 2048,
+   "h": 600
+  },
+  "skyline-mid": {
+   "w": 2048,
+   "h": 520
+  },
+  "skyline-near": {
+   "w": 2048,
+   "h": 420
+  },
   "tavern": {
-   "w": 352,
-   "h": 552,
-   "top": 220,
+   "w": 680,
+   "h": 900,
+   "emblem": {
+    "x": 286,
+    "y": 481,
+    "w": 107,
+    "h": 129
+   },
+   "door": {
+    "x": 276,
+    "y": 679,
+    "w": 128,
+    "h": 191
+   },
+   "top": 0,
    "lit": {
-    "x": 48,
-    "y": 328,
-    "w": 264,
-    "h": 197
+    "x": 46,
+    "y": 220,
+    "w": 581,
+    "h": 680
    },
    "parts": {
-    "mug": {
-     "x": 58,
-     "y": 496,
-     "w": 244,
-     "h": 30,
-     "frames": 3
-    },
     "smoke": {
-     "x": 187,
-     "y": 220,
-     "w": 79,
-     "h": 57,
+     "x": 445,
+     "y": 0,
+     "w": 104,
+     "h": 62,
      "frames": 3
     }
    }
   },
   "tempagency": {
-   "w": 232,
-   "h": 426,
-   "top": 52,
+   "w": 560,
+   "h": 900,
+   "emblem": {
+    "x": 450,
+    "y": 515,
+    "w": 95,
+    "h": 123
+   },
+   "door": {
+    "x": 97,
+    "y": 676,
+    "w": 117,
+    "h": 196
+   },
+   "top": 28,
    "lit": {
-    "x": 36,
-    "y": 241,
-    "w": 104,
-    "h": 102
+    "x": 96,
+    "y": 296,
+    "w": 347,
+    "h": 597
    },
    "parts": {
     "temp": {
-     "x": 58,
-     "y": 257,
-     "w": 57,
-     "h": 81,
+     "x": 267,
+     "y": 782,
+     "w": 158,
+     "h": 111,
      "frames": 3
     }
    }
   },
   "training": {
-   "w": 320,
-   "h": 520,
-   "top": 97,
-   "lit": {
-    "x": 74,
-    "y": 241,
-    "w": 174,
-    "h": 91
+   "w": 640,
+   "h": 900,
+   "emblem": {
+    "x": 272,
+    "y": 613,
+    "w": 98,
+    "h": 90
    },
-   "parts": {
-    "desks": {
-     "x": 103,
-     "y": 296,
-     "w": 113,
-     "h": 30,
-     "frames": 2
-    }
+   "door": {
+    "x": 246,
+    "y": 685,
+    "w": 147,
+    "h": 186
+   },
+   "top": 25,
+   "lit": {
+    "x": 66,
+    "y": 178,
+    "w": 514,
+    "h": 711
    }
   },
   "treasury": {
-   "w": 336,
-   "h": 506,
-   "top": 179,
+   "w": 660,
+   "h": 900,
+   "emblem": {
+    "x": 287,
+    "y": 471,
+    "w": 84,
+    "h": 149
+   },
+   "door": {
+    "x": 193,
+    "y": 680,
+    "w": 274,
+    "h": 190
+   },
+   "top": 48,
    "lit": {
-    "x": 73,
-    "y": 257,
-    "w": 189,
-    "h": 52
+    "x": 24,
+    "y": 96,
+    "w": 613,
+    "h": 804
    },
    "parts": {
     "awning": {
-     "x": 16,
-     "y": 316,
-     "w": 304,
-     "h": 60,
+     "x": 176,
+     "y": 637,
+     "w": 309,
+     "h": 43,
      "frames": 2
-    },
-    "crates": {
-     "x": 60,
-     "y": 408,
-     "w": 54,
-     "h": 39,
-     "frames": 3
     }
    }
   }
@@ -4335,18 +4536,168 @@
    "postal_walk_2",
    "postal_walk_3",
    "postal_walk_4",
-   "postal_secret"
+   "postal_secret",
+   "basement_walk_1",
+   "basement_walk_2",
+   "basement_walk_3",
+   "basement_walk_4",
+   "basement_secret",
+   "parking_walk_1",
+   "parking_walk_2",
+   "parking_walk_3",
+   "parking_walk_4",
+   "parking_secret",
+   "crypt_walk_1",
+   "crypt_walk_2",
+   "crypt_walk_3",
+   "crypt_walk_4",
+   "crypt_secret",
+   "legal_walk_1",
+   "legal_walk_2",
+   "legal_walk_3",
+   "legal_walk_4",
+   "legal_secret",
+   "event_M1",
+   "event_M2",
+   "event_M3",
+   "event_M4",
+   "event_M5",
+   "event_M6",
+   "event_M7",
+   "event_M8",
+   "vault_walk_1",
+   "vault_walk_2",
+   "vault_walk_3",
+   "vault_walk_4",
+   "vault_secret",
+   "kitchen_walk_1",
+   "kitchen_walk_2",
+   "kitchen_walk_3",
+   "kitchen_walk_4",
+   "kitchen_secret",
+   "foundry_walk_1",
+   "foundry_walk_2",
+   "foundry_walk_3",
+   "foundry_walk_4",
+   "foundry_secret",
+   "servers_walk_1",
+   "servers_walk_2",
+   "servers_walk_3",
+   "servers_walk_4",
+   "servers_secret",
+   "event_M10",
+   "event_M11",
+   "event_M13",
+   "event_M15",
+   "event_M18",
+   "event_M20",
+   "event_M22",
+   "event_UN1",
+   "tower_walk_1",
+   "tower_walk_2",
+   "tower_walk_3",
+   "tower_walk_4",
+   "tower_secret",
+   "marketing_walk_1",
+   "marketing_walk_2",
+   "marketing_walk_3",
+   "marketing_walk_4",
+   "marketing_secret",
+   "callcentre_walk_1",
+   "callcentre_walk_2",
+   "callcentre_walk_3",
+   "callcentre_walk_4",
+   "callcentre_secret",
+   "hr_walk_1",
+   "hr_walk_2",
+   "hr_walk_3",
+   "hr_walk_4",
+   "hr_secret",
+   "executive_walk_1",
+   "executive_walk_2",
+   "executive_walk_3",
+   "executive_walk_4",
+   "executive_secret",
+   "event_UN3",
+   "event_OQ4",
+   "event_GC1",
+   "event_GC3",
+   "event_SW3",
+   "event_SS5",
+   "event_PP1",
+   "event_IH1"
   ],
   "stand": [
    "sewer_door",
-   "postal_door"
+   "postal_door",
+   "basement_door",
+   "parking_door",
+   "crypt_door",
+   "legal_door",
+   "vault_door",
+   "kitchen_door",
+   "foundry_door",
+   "servers_door",
+   "tower_door",
+   "marketing_door",
+   "callcentre_door",
+   "hr_door",
+   "executive_door"
   ],
   "sprite": [
    "ceo_undertow",
-   "ceo_undertow_bust"
+   "ceo_undertow_bust",
+   "agent_knight_a",
+   "bust_knight_a",
+   "agent_knight_b",
+   "bust_knight_b",
+   "agent_mage_a",
+   "bust_mage_a",
+   "agent_mage_b",
+   "bust_mage_b",
+   "agent_cleric_a",
+   "bust_cleric_a",
+   "agent_cleric_b",
+   "bust_cleric_b",
+   "agent_rogue_a",
+   "bust_rogue_a",
+   "agent_rogue_b",
+   "bust_rogue_b",
+   "agent_ranger_a",
+   "bust_ranger_a",
+   "agent_ranger_b",
+   "bust_ranger_b",
+   "agent_barbarian_a",
+   "bust_barbarian_a",
+   "agent_barbarian_b",
+   "bust_barbarian_b",
+   "agent_bard_a",
+   "bust_bard_a",
+   "agent_bard_b",
+   "bust_bard_b",
+   "agent_paladin_a",
+   "bust_paladin_a",
+   "agent_paladin_b",
+   "bust_paladin_b",
+   "ceo_brimstone",
+   "ceo_brimstone_bust",
+   "ceo_ossuary",
+   "ceo_ossuary_bust",
+   "ceo_gildmaw",
+   "ceo_gildmaw_bust",
+   "ceo_slagworks",
+   "ceo_slagworks_bust",
+   "ceo_spire",
+   "ceo_spire_bust",
+   "ceo_pandemonium",
+   "ceo_pandemonium_bust",
+   "ceo_holdings",
+   "ceo_holdings_bust"
   ],
   "kit": [
-   "report_kit"
+   "report_kit",
+   "chaperone_kit",
+   "elite_kit"
   ],
   "icon": [
    "logo_brimstone",

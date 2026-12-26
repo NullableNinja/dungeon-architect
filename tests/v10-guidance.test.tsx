@@ -260,7 +260,7 @@ describe('R-019 choice cues', () => {
     expect(r.fork!.options[cues.findIndex(x => x.autoPick)]).toBe(bestFork(c, r));
     for (const cue of cues) if (cue.share) expect(cue.share).toMatch(/^~\d+% of their HP$/);
     const html = renderToStaticMarkup(<DungeonsScreen company={c} act={noop} speed={1} onSpeed={noop} />);
-    expect(html).toContain('Auto-path pick');
+    expect(html).toContain('Autopilot’s pick'); // H1: the player-facing word
     expect(emoji.test(html.replace(/<[^>]+>/g, ''))).toBe(false);
   });
   it('memo options: the quote\u2019s tone, the hero-damage share, and Auto-continue\u2019s pick', () => {
