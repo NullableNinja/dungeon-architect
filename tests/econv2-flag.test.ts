@@ -32,7 +32,7 @@ describe('economy v2 flag (docs/70)', () => {
     expect(raidPot(1, 1, false)).toBe(RAID.potBase); // Dungeon 1 keeps today's numbers
     expect(Number.isFinite(raidPot(200, 10, true))).toBe(true);
   });
-  it('sinks on the ladder (doc 70 §3.6.3): ×1 off; on, the Merger fee keys to the deepest dungeon open', () => {
+  it.skipIf(V2_ACTIVE)('sinks on the ladder (doc 70 §3.6.3): ×1 off; on, the Merger fee keys to the deepest dungeon open', () => {
     expect(ladderFactor(9)).toBe(1);
     const c = { rank: 3, milestones: {}, dungeons: [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }] };
     const off = promoteFee(c, 'common');

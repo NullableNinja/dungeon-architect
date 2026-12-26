@@ -33,6 +33,7 @@ import { bestFork } from '../src/v04/engine/forkChoice';
 import { createRng } from '../src/engine/rng';
 import { claimIncome, pendingIncome } from '../src/v04/engine/dungeon';
 import { addXp } from '../src/v04/engine/actions';
+import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -232,7 +233,7 @@ describe('hotfix-004: the dock says "Every desk is staffed" once', () => {
 });
 
 describe('hotfix-005: the auto-merge sheet separates the count from the note', () => {
-  it('reads "24 → 12 · 12 leave", and every before → after row keeps its note apart', async () => {
+  it.skipIf(V2_ACTIVE)('reads "24 → 12 · 12 leave", and every before → after row keeps its note apart', async () => {
     const c = { ...decodeSave(fixture('8h')), gold: 1e7 } as CompanyState;
     const L = mergeLedger(c);
     expect(L.leave).toBeGreaterThan(0);

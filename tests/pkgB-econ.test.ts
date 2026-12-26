@@ -42,7 +42,7 @@ describe('Lite + R6 rules', () => {
       expect(on).toBe(off);
     }
   });
-  it('R2: every Merger leaves one free-hire voucher, held up to the cap', () => {
+  it.skipIf(V2_ACTIVE)('R2: every Merger leaves one free-hire voucher, held up to the cap', () => {
     const c = { ...c8, gold: 1e7, exitVouchers: 0 };
     const keep = c.monsters.find(m => promoteDonors(c, m.uid).length >= 2)!;
     const merged = promoteMonster(c, keep.uid, promoteDonors(c, keep.uid).slice(0, 2).map(m => m.uid));

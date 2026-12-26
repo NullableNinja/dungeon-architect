@@ -30,6 +30,7 @@ import { FirstLossPointer, firstHomeDue } from '../src/v04/ui/guide/Cues';
 import { NextStepList } from '../src/v04/ui/guide/NextStep';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
+import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
@@ -65,7 +66,7 @@ describe('R-049 the next-step helper', () => {
     expect(rows[0]).toMatchObject({ text: 'Post someone in the Mini-boss room', go: { boss: 'mini', n: 1 } });
     expect(rows[1]).toMatchObject({ id: 'free-hire', text: 'Hire a monster' });
   });
-  it('a paid row applies the very fix Get Stronger offers, and the list renders with Go buttons', () => {
+  it.skipIf(V2_ACTIVE)('a paid row applies the very fix Get Stronger offers, and the list renders with Go buttons', () => {
     const c = fixture('3h');
     const rows = nextSteps(c, NOW, TODAY, 6);
     const paid = rows.find(r => !r.free)!;

@@ -90,7 +90,7 @@ describe('Package B Treasury ×10', () => {
 
 describe('Package B merge preview totals (8 h golden save)', () => {
   const c = { ...load('8h'), gold: 1e7 }; // after Collect all and then some: every Merger can be paid for
-  it('the ledger is the engine’s own auto-merge: who leaves, desks emptied, crew power before and after', () => {
+  it.skipIf(V2_ACTIVE)('the ledger is the engine’s own auto-merge: who leaves, desks emptied, crew power before and after', () => {
     const L = mergeLedger(c);
     expect(L.merges).toHaveLength(6);
     expect(L.staffBefore - L.staffAfter).toBe(12);
@@ -102,7 +102,7 @@ describe('Package B merge preview totals (8 h golden save)', () => {
     expect(L.fees).toBe(6 * 429);
     expect(L.merges.every(m => m.resultPower! > m.keepPower!)).toBe(true);
   });
-  it('the sheet puts the totals first and one row per Merger', () => {
+  it.skipIf(V2_ACTIVE)('the sheet puts the totals first and one row per Merger', () => {
     const html = renderToStaticMarkup(<AutoMergeButton company={c} act={act} onNotice={() => {}} initialOpen />);
     expect(html).toContain('data-merge-ledger');
     expect(html).toContain('12 leave');

@@ -7206,3 +7206,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling, from H1's finding.
 - `simulate.ts` arrange uses `coverFirst` (seatPosts). Re-ruled: dedicated 8–12 h ≤ 72%; late clears/h ≤ 1.35×; monster #20 ≤ 3.2 h (reads 3.14); smart-fork margin ≥ 4.5 (reads 4.86).
 - Full suite 2,818 passed, 0 failed. LONG verification follows. [Work log](worklogs/claude/20261226-claude-v1-q2-024.md).
+
+<!-- change: 20261226-claude-v1-q2-025 -->
+### 20261226-claude-v1-q2-025 — Q2: Merger-fee-ladder tests gated, each with a v2 twin (lead ruling); D1 median floor 0.35 h
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- 16 tests are gated with `skipIf(V2_ACTIVE)`. New `tests/econv2-twins-guard.test.ts` asserts the v2 rule: the fee on the ladder, the same Mergers at a higher price, the voucher, and the paid fixes.
+- With v2 forced, 1 test fails, and it's E2b's (17 before). The default run: 2,823 passed. [Work log](worklogs/claude/20261226-claude-v1-q2-025.md).
