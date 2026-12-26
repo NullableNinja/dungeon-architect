@@ -6132,3 +6132,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:** tsc 0; `tests/currency-merge.test.ts` 45 passed (31 golden saves); full vitest with the switch off 2617 passed, 0 failed.
 - **Open (lead, Q2):** with the merge on, folded gold can be stolen on a loss (15%, capped at a pot) and resets at a Buyout, which bones never did; bones also become fungible. The UI still reads `company.bones` (the room owners'; the orchestrator was told). [Work log](worklogs/claude/20261226-claude-v1-e9-002.md).
 
+<!-- change: 20261226-claude-v1-e9-003 -->
+### 20261226-claude-v1-e9-003 — E9: the save.ts load hook and the Red Tape repair (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- `repair()` ends in `applyCurrencyMerge`, the identity while the switch is off. It also repairs `redTape` (absent stays absent; otherwise a whole number 0–9,999).
+- **Lead-owned (docs/78 §2):** the lead may move the hook into saveGuard.
+- **Gates:** tsc 0; currency tests 78 passed (every golden save loads unchanged off, and as `migrateCurrencies` on). [Work log](worklogs/claude/20261226-claude-v1-e9-003.md).
