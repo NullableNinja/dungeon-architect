@@ -65,8 +65,10 @@ import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
 import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
 import { PreviewHub, previewFeatures } from './preview/PreviewHub'; // v1.0 doc 78 §6
+import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
+import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
-import { introSync } from '../engine/intro/progress'; // v1.0 E6
+import { introActive, introSync } from '../engine/intro/progress'; // v1.0 E6
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
 
@@ -569,6 +571,7 @@ export function V04App() {
     <FirstPaycheck company={company} act={act} now={clock} calm={calm && memo.length === 0 && !shiftOpen} />{/* Package D §6: the first paycheck */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
     <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
+    {featureOn('bestiary') && <StoryHost company={company} act={act} onDungeons={() => go({ room: 'dungeons' })} hold={introActive(company)} />}{/* v1.0 E4b docs/75 §6: the story beat after a first clear; held while the walkthrough runs */}
     <PreviewHub company={company} act={act} open={previewOpen} onClose={() => setPreviewOpen(false)} onDefend={defend} />{/* v1.0 doc 78 §6: renders nothing with every switch off */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">

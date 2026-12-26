@@ -6791,3 +6791,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-009 — I2 wiring: mount the New in preview hub and its menu row
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `V04App`: `previewOpen` state, a Menu row "New in preview" only when `previewFeatures().length > 0`, and one `<PreviewHub … onDefend={defend} />` mount next to `IntroLayer`. Normal build (switches off): no row, the hub renders null. [Work log](worklogs/claude/20261226-claude-v1-i2-009.md).
+
+<!-- change: 20261226-claude-v1-i2-010 -->
+### 20261226-claude-v1-i2-010 — I2 wiring: mount E4b StoryHost behind the bestiary switch
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `V04App`: one `{featureOn('bestiary') && <StoryHost company act onDungeons={() => go({ room: 'dungeons' })} hold={introActive(company)} />}` at the app root (E4b docs/75 §6; lead message 16:46). `onBestiary` left unset until E4's room has an app-level opener. [Work log](worklogs/claude/20261226-claude-v1-i2-010.md).
