@@ -6121,8 +6121,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
 
+<!-- change: 20261226-claude-econ-curve-001 -->
+### 20261226-claude-econ-curve-001 — decision: the economy v2 magnitude curve and its ceiling
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated by Tommy).
+- The curve is ×100 from D1 to D2, ×1,000 per dungeon through D13, then ×10 per dungeon past D13.
+- Gold stays finite to D200 (about 1e225). Q2 flagged that a flat ×1e3 overflows at about D103. Decision row in doc 43. [Work log](worklogs/claude/20261226-claude-econ-curve-001.md).
+
+<!-- change: 20261226-claude-econ-curve-002 -->
+### 20261226-claude-econ-curve-002 — correction: D2→D3 is ×100, so the curve matches Tommy's bands exactly
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
+- The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
+
 <!-- change: 20261226-codex-town-s3-001 -->
 ### 20261226-codex-town-s3-001 — Town street repaint S3
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s3`, base `25400903`.
 - Painted Uptown's five facades, their lighting and motions, and six pieces of street dressing including seamless bunting. Delivered 24 lossless layers with exact source and runtime dimensions. [Display-size gallery and A4 proof](art-source/town-library/gallery/s3-street.webp).
 - S3 validator `PASS: 24 files`, independent `PASS: 98 files`, and S1–S3 scratch union `PASS: 113 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four art-processor tests and outline check passed. [Work log](worklogs/codex/20261226-codex-town-s3-001.md).
+
+<!-- change: 20261226-codex-town-s3-sync-001 -->
+### 20261226-codex-town-s3-sync-001 — reconcile the Town S3 ledger with the lead
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `1d7e3766` into `codex/town-s3`.
+- Kept the complete lead ledger and the Town batch revision entries. [Work log](worklogs/codex/20261226-codex-town-s3-sync-001.md).
