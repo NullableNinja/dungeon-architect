@@ -6208,3 +6208,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The brake, tested at every tier D3–D60 on both curves: a shift's gold ≤ 1.5 frontier raid-1 pays; a day's most < 10 frontier raids; gold a minute ≤ 60% of a frontier raid's.
 - Evidence: `tsc` 0; endless tests 41 passed; full vitest 195 files / 2,613 passed, 180 skipped; `LONG_GUARDS=1` balance and replay 67 passed. Golden saves load unchanged.
 - Open: the run engine (doc 78 §1.5 gives `engine/endless/run*` to E2b; contract in `engine/endless/contract.ts`); the lead registers `repairEndless` and `settleNotices` on load. [Work log](worklogs/claude/20261226-claude-v1-e2-002.md).
+
+<!-- change: 20261226-claude-e2b-003 -->
+### 20261226-claude-e2b-003 — E2b on E2's contract: the run lives at `endless.run` and uses E2's board, crew, tickets, pay and payBank
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Merges `claude/v1-features` af24057 and `claude/v1-e2` b76dffc.
+- The Overtime run now stores itself as E2's `EndlessRun`, with E2b's fields beside it (checked on read). It plays on `endlessDungeon`/`endlessCrew`, banks with `bankFloor` (E2's shift cap) and pays once with `payBank` plus crew XP.
+- E2b's duplicate pay, tickets, slice and migration are removed; E2 owns them, with their tests. The Nemesis memory is at `endless.nemesis`, waiting on E2's repair to keep it.
+- Evidence: `tsc` 0; endless tests 59 passed; full vitest 2651 passed, 180 skipped; LONG_GUARDS 63 passed; shots refreshed on the real Endless board. Phone e2e not run: E2's home does not mount the run screen yet. [Work log](worklogs/claude/20261226-claude-e2b-003.md).

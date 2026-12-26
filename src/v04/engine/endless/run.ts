@@ -14,8 +14,8 @@
  *  - Floors up to your best minus `fastForwardGap` can be fast-forwarded: they are deterministic, so it changes nothing.
  *
  * Reused unchanged: board.walk, battle.simulateBattle, raid.heroCombatants / postMonsters / shrineEffect, shift.buildCrew,
- * heroes.generateRaidParty, nemesis.nemesisHeroes, the board-fatigue floor and trap tables, treasury.openChest,
- * actions.addXp. No battle or raid rule changes. Everything is deterministic from the company seed and the run number.
+ * heroes.generateRaidParty, nemesis.nemesisHeroes, the board-fatigue floor and trap tables, actions.addXp. E2's
+ * contract (engine/endless/contract.ts) supplies the board, crew, tickets, pay with its cap, and payBank. No battle or raid rule changes. Everything is deterministic from the company seed and the run number.
  */
 import { createRng } from '../../../engine/rng';
 import type { CompanyState } from '../company';
@@ -31,15 +31,20 @@ import { buildCrew } from '../shift';
 import { simulateBattle, type BattleMods, type BattleResult } from '../battle';
 import { stanceAt } from '../stances';
 import { talentBonus } from '../talents';
-import { openChest, type ChestId } from '../treasury';
 import { addXp } from '../actions';
-import { counterText, nemesisCause, nemesisHeroes, nemesisIdentity, type NemesisCause } from '../nemesis';
+import { counterText, nemesisCause, nemesisHeroes, nemesisIdentity } from '../nemesis';
 import { BOSS_GATES, type BossGate, type CardEffect, type TrapId } from '../types';
-import { floorPay, cappedGold } from './runPay';
-import { endlessOpen, farmOf, runSource, withFarm, ENDLESS_OPENS_AT } from './runSource';
+import type { NemesisCause } from '../nemesis';
+import type { EndlessRun } from './contract';
+import { emptyBank } from './contract';
+import { ENDLESS, endlessDungeon, endlessLockLine, endlessOpen } from './state';
+import { endlessCrew, shiftOn } from './lock';
+import { nextTicketHours, spendTicket, ticketsNow } from './tickets';
+import { PAY, bankFloor, floorKind } from './pay';
+import { payBank } from './payout';
 import {
-  MAX_FLOORS, RUN_TICKETS, emptyBank, newFarm, nextTicketHours, ticketsNow,
-  type EndlessFarm, type EndlessRun, type FloorKind, type FloorReport, type FloorStep, type RunEnd, type RunSummary,
+  MAX_FLOORS, repairNemesisMemory, runExtras,
+  type EndlessNemesisMemory, type FloorReport, type FloorStep, type OvertimeRun, type RunEnd, type RunSummary,
 } from './runState';
 
 export const ENDLESS_RUN = {
@@ -51,12 +56,10 @@ export const ENDLESS_RUN = {
    * floors; 3 gives 7–32 floors at 8 h and 20 h, about the 10–25 floor run docs/71 §2.2 aims at.
    */
   dungeonsBack: 3,
-  /** Every Nth floor is the corporate raider, every Mth the Nemesis (the Nemesis wins a tie: 50, 100…). */
-  raiderEvery: 10, nemesisEvery: 25,
   /** The raider: his HP is this many times the tier's whole champion party (docs/71: 3 laps' worth, one lap). */
   raiderHpMult: 3,
-  raiderMilestones: [25, 50, 75, 100] as const,
-  raiderCrates: ['supply', 'supply', 'rare', 'rare'] as const satisfies readonly ChestId[],
+  /** Crew XP a held floor: this share of a won raid's XP at the tier (banked, paid with the bank). */
+  xpShare: 0.25,
   /** A lap that never closes (a looping corridor) still ends: the party goes to the boss rooms. */
   maxTurns: 40,
   /** Fast-forward reaches at most your best floor minus this (docs/71 §2.2 step 7). */
@@ -66,30 +69,37 @@ export const ENDLESS_RUN = {
 } as const;
 
 const fail = (message: string): never => { throw new Error(message); };
-export const floorKind = (floor: number): FloorKind => (floor % ENDLESS_RUN.nemesisEvery === 0 ? 'nemesis' : floor % ENDLESS_RUN.raiderEvery === 0 ? 'raider' : 'party');
+export { floorKind };
 export const floorMult = (floor: number) => 1 + (ENDLESS_RUN.floorStepPct * (Math.max(1, floor) - 1)) / 100;
+const floorXp = (tier: number) => Math.max(1, Math.round(RAID.xpPerRaid * RAID.xpDungeonGrowth ** (Math.max(1, tier) - 1) * ENDLESS_RUN.xpShare));
 
 // ---------- reads ----------
-export const runOf = (c: CompanyState): EndlessRun | undefined => farmOf(c)?.run;
-/** A run is in progress (not yet paid): the builder and the crew lock read this (docs/71 §3.4). */
-export const runInProgress = (c: CompanyState): boolean => { const r = runOf(c); return !!r && !r.done; };
-/** The deepest floor ever held (the milestone boards and the +1 permit per 25 best floors read it). */
-export const endlessBestFloor = (c: CompanyState): number => farmOf(c)?.best ?? 0;
-/** Permits earned by beating the Nemesis floor the first time (docs/71 §2.3). */
-export const endlessBonusPermits = (c: CompanyState): number => farmOf(c)?.firstNemesis ?? 0;
-export const runTickets = (c: CompanyState, now: number) => ticketsNow(farmOf(c), now).n;
-export const runNextTicketHours = (c: CompanyState, now: number) => nextTicketHours(farmOf(c), now);
+/** The run in `company.endless.run`, with E2b's fields checked (undefined: none). */
+export const runOf = (c: CompanyState): OvertimeRun | undefined => { const r = c.endless?.run; return r ? runExtras(r) : undefined; };
+const withRun = (c: CompanyState, r: OvertimeRun | undefined, extra: { nemesis?: EndlessNemesisMemory } = {}): CompanyState => {
+  const { run: _old, ...e } = c.endless!;
+  return { ...c, endless: { ...e, ...extra, ...(r ? { run: r as EndlessRun } : {}) } };
+};
+/** A run is in progress (not yet paid): E2's builder and crew lock read the same (`shiftOn`). */
+export const runInProgress = (c: CompanyState): boolean => shiftOn(c);
+export const endlessBestFloor = (c: CompanyState): number => c.endless?.best ?? 0;
+const nemesisOf = (c: CompanyState) => repairNemesisMemory(c.endless?.nemesis);
+export const runTickets = (c: CompanyState, now: number) => ticketsNow(c, now).count;
+export const runNextTicketHours = (c: CompanyState, now: number) => nextTicketHours(c, now);
+export const RUN_TICKET_CAP = ENDLESS.tickets.cap;
 /** The furthest floor fast-forward may reach this run (0: none). */
 export const fastForwardTo = (c: CompanyState): number => { const r = runOf(c); if (!r || r.done) return 0; const to = endlessBestFloor(c) - ENDLESS_RUN.fastForwardGap; return to > r.floor ? to : 0; };
 
 /** Why a run can't start (null: it can, or one is in progress to resume). */
 export function runBlock(c: CompanyState, now: number): string | null {
-  if (!endlessOpen(c)) return `The Endless Dungeon opens at the Dungeon ${ENDLESS_OPENS_AT} clear.`;
+  if (!endlessOpen(c)) return endlessLockLine;
+  if (!c.endless) return 'Open the Endless Dungeon first.';
   if (runInProgress(c)) return null;
-  const src = runSource(c);
-  if (!src || !src.crew.length) return 'Post a crew in the Endless Dungeon first.';
-  if (!BOSS_GATES.some(g => src.d.bosses[g].some(uid => src.crew.includes(uid)))) return 'Post a crew in a boss room first.';
-  if (ticketsNow(farmOf(c), now).n <= 0) return `No Overtime ticket left. The next one comes in ${Math.ceil(nextTicketHours(farmOf(c), now))} h.`;
+  const d = endlessDungeon(c)!;
+  const crew = endlessCrew(c);
+  if (!crew.length) return 'Post a crew in the Endless Dungeon first.';
+  if (!BOSS_GATES.some(g => d.bosses[g].some(uid => crew.includes(uid)))) return 'Post a crew in a boss room first.';
+  if (ticketsNow(c, now).count <= 0) return `No Overtime ticket left. The next one comes in ${Math.max(1, Math.ceil(nextTicketHours(c, now)))} h.`;
   return null;
 }
 
@@ -98,21 +108,18 @@ export function runBlock(c: CompanyState, now: number): string | null {
 export function clockIn(c: CompanyState, now: number): CompanyState {
   const block = runBlock(c, now); if (block) fail(block);
   if (runInProgress(c)) return c;
-  const src = runSource(c)!;
-  const farm0: EndlessFarm = farmOf(c) ?? newFarm(now);
-  const tickets = ticketsNow(farm0, now);
-  const run = farm0.runs + 1;
-  const r: EndlessRun = {
-    run, seed: `${c.seed}:endless:${run}`, tier: Math.max(1, src.tier), d: src.d, crew: src.crew, floor: 1, crewHp: {},
-    cards: [], dealt: [], bank: emptyBank(), log: [],
+  const spent = spendTicket(c, now);
+  const run = (spent.endless!.runs ?? 0) + 1;
+  const r: OvertimeRun = {
+    run, seed: `${c.seed}:endless:${run}`, tier: Math.max(1, endlessDungeon(c)!.n), floor: 1, crew: endlessCrew(c), crewHp: {},
+    bank: emptyBank(), cards: [], dealt: [], xp: 0, log: [],
   };
-  const { summary: _filed, ...farm } = farm0;
-  return withFarm(c, { ...farm, tickets: { n: tickets.n - 1, at: tickets.at }, runs: run, run: r });
+  return withRun({ ...spent, endless: { ...spent.endless!, runs: run } }, r);
 }
 
 // ---------- the parties ----------
 /** The run's regulars on floor f: the same crew of three or more (with a tank or a healer), `floorMult` stronger. */
-export function floorParty(c: CompanyState, r: Pick<EndlessRun, 'run' | 'tier' | 'seed'>, floor: number): Hero[] {
+export function floorParty(c: CompanyState, r: Pick<OvertimeRun, 'run' | 'tier' | 'seed'>, floor: number): Hero[] {
   const from = Math.max(1, r.tier - ENDLESS_RUN.dungeonsBack);
   const total = partiesToClear(from);
   let p = generateRaidParty(`${r.seed}:party:0`, from, 1, total, true, `${r.seed}:gear`);
@@ -128,7 +135,7 @@ const scaleHeroes = (heroes: Hero[], floor: number): Hero[] => {
   });
 };
 /** The raider for floor f: the strongest of the tier's champion party, his HP `raiderHpMult` × that whole party's. */
-export function raiderFor(c: CompanyState, r: Pick<EndlessRun, 'run' | 'tier' | 'seed'>, floor: number): { raider: Hero; maxHp: number; baseHp: number } {
+export function raiderFor(c: CompanyState, r: Pick<OvertimeRun, 'run' | 'tier' | 'seed'>, floor: number): { raider: Hero; maxHp: number; baseHp: number } {
   const total = partiesToClear(r.tier);
   const party = generateRaidParty(`${r.seed}:raider`, r.tier, total, total, true, `${r.seed}:gear`);
   const scaled = scaleHeroes(party.heroes, floor);
@@ -139,7 +146,7 @@ export function raiderFor(c: CompanyState, r: Pick<EndlessRun, 'run' | 'tier' | 
 /** The Nemesis's line on its floor: why it is back (docs/71 §2.2 step 4). */
 export function nemesisLine(c: CompanyState): string {
   const id = nemesisIdentity(c.seed);
-  const m = farmOf(c)?.nemesis;
+  const m = nemesisOf(c);
   if (!m?.last) return `We’re ${id.name}. Head Office sent us to audit your showcase dungeon.`;
   if (m.last.won && m.last.by) return `Last time your ${m.last.by.kind === 'trap' ? trapText(m.last.by.trap).name : 'crew'} stopped us. We brought ${counterText(m.last.by).item}.`;
   if (m.last.won) return 'We reviewed the last audit. This one has a revised plan.';
@@ -154,9 +161,11 @@ const cardEffects = (ids: string[]): CardEffect[] => ids.flatMap(id => { const c
 const RUN_CARDS = () => CONTENT.cards.filter(card => card.effect.type === 'stat_pct' || card.effect.type === 'heal_after_wave');
 const hpOf = (heroes: Hero[]) => heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
 const standing = (heroes: Hero[]) => heroes.filter(h => h.hp > 0).length;
+/** A run with the board it walks (E2 locks the board during a run, so the live plan is the run's). */
+type Live = OvertimeRun & { d: DungeonState };
 
 /** One fight of the walker against the run's crew at `post` (null: nobody of the run's crew is standing there). */
-function fightAt(c: CompanyState, r: EndlessRun, w: Walker, post: Post, seed: string): BattleResult | null {
+function fightAt(c: CompanyState, r: Live, w: Walker, post: Post, seed: string): BattleResult | null {
   const d = r.d;
   const uids = postMonsters(d, post.kind === 'boss' ? { kind: 'boss', gate: post.gate } : { kind: 'room', tile: post.tile }).filter(uid => r.crew.includes(uid) && (w.crewHp[uid] ?? 1) > 0);
   const t = talentBonus(c);
@@ -175,7 +184,7 @@ function fightAt(c: CompanyState, r: EndlessRun, w: Walker, post: Post, seed: st
   } });
 }
 /** Carry a finished fight: both sides' HP, and the after-fight patch-up cards for the crew still standing. */
-function settle(r: EndlessRun, w: Walker, b: BattleResult): void {
+function settle(r: Live, w: Walker, b: BattleResult): void {
   const heal = cardEffects(r.cards).filter(e => e.type === 'heal_after_wave').reduce((t, e) => t + e.value, 0);
   for (const u of b.units) {
     if (u.side !== 'crew') continue;
@@ -187,7 +196,7 @@ function settle(r: EndlessRun, w: Walker, b: BattleResult): void {
 }
 
 /** Walk one lap; `land` resolves each landing and returns false to stop the walk (the party is down). */
-function walkLap(r: EndlessRun, salt: string, land: (tile: number, roll: number, path: number[], turn: number) => boolean): void {
+function walkLap(r: Live, salt: string, land: (tile: number, roll: number, path: number[], turn: number) => boolean): void {
   const layout = layoutOf(r.d);
   let pos = 0;
   for (let turn = 1; turn <= ENDLESS_RUN.maxTurns; turn++) {
@@ -210,9 +219,9 @@ function walkLap(r: EndlessRun, salt: string, land: (tile: number, roll: number,
 }
 
 /** Play a party floor (or the Nemesis floor). Mutates nothing it was given; returns the new run and its report. */
-function partyFloor(c: CompanyState, r0: EndlessRun, nemesis: boolean): { r: EndlessRun; report: FloorReport } {
-  const r: EndlessRun = { ...r0, dealt: [...r0.dealt] };
-  const memory = farmOf(c)?.nemesis;
+function partyFloor(c: CompanyState, r0: Live, nemesis: boolean): { r: Live; report: FloorReport } {
+  const r: Live = { ...r0, dealt: [...r0.dealt] };
+  const memory = nemesisOf(c);
   const counter: NemesisCause | undefined = nemesis ? memory?.counter : undefined;
   const base = floorParty(c, r, r.floor);
   const heroes = nemesis ? nemesisHeroes(base, memory?.beaten ?? 0, counter).map(h => ({ ...h, id: `nem:${h.id}` })) : base;
@@ -293,8 +302,8 @@ function partyFloor(c: CompanyState, r0: EndlessRun, nemesis: boolean): { r: End
 }
 
 /** Play the raider floor: one lap, every point of his HP banked, a crate at each milestone. He can't be lost. */
-function raiderFloor(c: CompanyState, r0: EndlessRun): { r: EndlessRun; report: FloorReport } {
-  const r: EndlessRun = { ...r0 };
+function raiderFloor(c: CompanyState, r0: Live): { r: Live; report: FloorReport } {
+  const r: Live = { ...r0 };
   const { raider, maxHp, baseHp } = raiderFor(c, r, r.floor);
   const w: Walker = { heroes: [raider], buffs: { attack: 0, defence: 0, speed: 0, luck: 0 }, winded: 0, crewHp: { ...r.crewHp }, trapHp: {} };
   const steps: FloorStep[] = [];
@@ -342,38 +351,44 @@ function raiderFloor(c: CompanyState, r0: EndlessRun): { r: EndlessRun; report: 
 }
 
 /**
- * Play the current floor (docs/71 §2.2). A held floor banks its pay and climbs; a lost floor (or floor 200) ends the
- * run and pays the bank. A card deal waiting for a pick must be picked (or `autoPick`ed) first.
+ * Play the current floor (docs/71 §2.2). A held floor banks its pay (E2's `bankFloor`, with the shift's gold cap) and
+ * climbs; a lost floor (or the climb past floor 200) ends the run and pays the bank. A card deal waiting for a pick must
+ * be picked (or `autoPick`ed) first.
  */
 export function playFloor(c: CompanyState): CompanyState {
   const r0 = runOf(c) ?? fail('No Overtime run in progress.');
   if (r0!.done) return c;
   if (r0!.offer) fail('Pick a card from the card shrine first.');
+  const d = endlessDungeon(c) ?? fail(endlessLockLine);
+  const live: Live = { ...r0!, d: d! };
   const kind = floorKind(r0!.floor);
-  const { r: r1, report } = kind === 'raider' ? raiderFloor(c, r0!) : partyFloor(c, r0!, kind === 'nemesis');
-  let r = r1;
-  let farm = farmOf(c)!;
+  const { r: played, report } = kind === 'raider' ? raiderFloor(c, live) : partyFloor(c, live, kind === 'nemesis');
+  const { d: _d, ...rest } = played;
+  let r: OvertimeRun = rest;
+  let nemesis = nemesisOf(c);
   if (report.held) {
-    const pay = floorPay(r.tier, r.floor);
-    const gold = cappedGold(r.tier, r.bank.gold, pay.gold);
-    const reached = kind === 'raider' ? ENDLESS_RUN.raiderMilestones.filter(m => (report.raiderPct ?? 0) >= m).length : 0;
-    const raiderSupply = ENDLESS_RUN.raiderCrates.slice(0, reached).filter(x => x === 'supply').length;
-    const raiderRare = reached - raiderSupply;
-    const rare = raiderRare + (kind === 'nemesis' ? 1 : 0);
-    const crates = (pay.crate ? 1 : 0) + raiderSupply;
-    report.pay = { gold, souls: pay.souls, xp: pay.xp, crates, rare };
-    r = { ...r, bank: { gold: r.bank.gold + gold, souls: r.bank.souls + pay.souls, xp: r.bank.xp + pay.xp, crates: r.bank.crates + crates, rare: r.bank.rare + rare } };
+    const before = r.bank;
+    let bank = bankFloor(before, r.tier, r.floor);
+    // The raider's milestone crates (Takeover's), opened with the bank.
+    const reached = kind === 'raider' ? PAY.raiderMilestones.filter(m => (report.raiderPct ?? 0) >= m).length : 0;
+    const supply = PAY.raiderCrates.slice(0, reached).filter(x => x === 'supply').length;
+    bank = { ...bank, crates: bank.crates + supply, rareCrates: bank.rareCrates + (reached - supply) };
+    const xp = floorXp(r.tier);
+    report.pay = { gold: bank.gold - before.gold, souls: bank.souls - before.souls, xp, crates: bank.crates - before.crates, rare: bank.rareCrates - before.rareCrates };
+    r = { ...r, bank, xp: r.xp + xp };
   }
   if (kind === 'nemesis') {
-    const m = farm.nemesis ?? { beaten: 0, escaped: 0 };
-    farm = report.held
-      ? { ...farm, nemesis: { beaten: m.beaten + 1, escaped: m.escaped, ...(report.beatenBy ? { counter: report.beatenBy } : {}), last: { floor: r.floor, won: true, ...(report.beatenBy ? { by: report.beatenBy } : {}) } }, ...(m.beaten === 0 && !farm.firstNemesis ? { firstNemesis: 1 } : {}) }
-      : { ...farm, nemesis: { ...m, escaped: m.escaped + 1, last: { floor: r.floor, won: false } } };
+    const m = nemesis ?? { beaten: 0, escaped: 0 };
+    nemesis = report.held
+      ? { beaten: m.beaten + 1, escaped: m.escaped, ...(report.beatenBy ? { counter: report.beatenBy } : {}), last: { floor: r.floor, won: true, ...(report.beatenBy ? { by: report.beatenBy } : {}) } }
+      : { ...m, escaped: m.escaped + 1, last: { floor: r.floor, won: false } };
   }
-  r = { ...r, last: report, log: [...r.log, { floor: r.floor, kind, held: report.held, gold: report.pay.gold, ...(report.raiderPct !== undefined ? { raiderPct: report.raiderPct } : {}) }].slice(-MAX_FLOORS) };
-  if (!report.held) return payOut(withFarm(c, { ...farm, run: { ...r, offer: undefined } }), 'fell');
+  const gate = report.steps.filter(x => x.kind === 'boss').at(-1)?.gate ?? null;
+  r = { ...r, report, last: { floor: r.floor, held: report.held, gate }, log: [...r.log, { floor: r.floor, kind, held: report.held, gold: report.pay.gold, ...(report.raiderPct !== undefined ? { raiderPct: report.raiderPct } : {}) }].slice(-MAX_FLOORS) };
+  const extra = nemesis ? { nemesis } : {};
+  if (!report.held) { const { offer: _o, ...noOffer } = r; return payOut(withRun(c, noOffer, extra), 'fell'); }
   r = { ...r, floor: r.floor + 1 };
-  const next = withFarm(c, { ...farm, run: r });
+  const next = withRun(c, r, extra);
   return r.floor > MAX_FLOORS ? payOut(next, 'max_floor') : next;
 }
 
@@ -383,40 +398,36 @@ export function pickCard(c: CompanyState, id: string): CompanyState {
   const r = runOf(c) ?? fail('No Overtime run in progress.');
   if (!r!.offer?.includes(id)) fail('That card is not on offer.');
   const { offer: _o, ...rest } = r!;
-  return withFarm(c, { ...farmOf(c)!, run: { ...rest, cards: [...r!.cards, id] } });
+  return withRun(c, { ...rest, cards: [...r!.cards, id] });
 }
 /** Auto and fast-forward take the first card on offer. */
 export const autoPick = (c: CompanyState): CompanyState => { const r = runOf(c); return r?.offer?.length ? pickCard(c, r.offer[0]!) : c; };
 
 // ---------- clock out and pay ----------
-/** Clock out: pay the whole bank (gold, souls, crew XP, crates) and record the best floor and the summary. */
+/** Clock out: pay the whole bank (E2's `payBank`: gold, souls, crates, best floor, boards) plus the crew's XP. */
 export function clockOut(c: CompanyState): CompanyState { return payOut(c, 'clocked_out'); }
 function payOut(c: CompanyState, end: RunEnd): CompanyState {
-  const farm = farmOf(c);
-  const r = farm?.run;
+  const r = runOf(c);
   // A finished run has been paid: a second Clock out (a double tap, a stale tap) pays nothing (VQ-25's rule).
-  if (!farm || !r || r.done) return c;
-  let next: CompanyState = { ...c, gold: c.gold + r.bank.gold, souls: c.souls + r.bank.souls };
-  const crew = r.crew.filter(uid => next.monsters.some(m => m.uid === uid));
-  if (r.bank.xp > 0 && crew.length) next = addXp(next, crew, r.bank.xp);
-  const items: string[] = [];
-  const open = (chest: ChestId, count: number) => { for (let k = 0; k < count; k++) { const o = openChest(next, chest, { free: true }); next = o.company; items.push(...o.items.map(i => i.uid)); } };
-  open('supply', r.bank.crates);
-  open('rare', r.bank.rare);
+  if (!r || r.done) return c;
   const held = r.log.filter(x => x.held).length;
   const deepest = r.log.filter(x => x.held).reduce((m, x) => Math.max(m, x.floor), 0);
-  const summary: RunSummary = { run: r.run, tier: r.tier, end, held, reached: r.log.at(-1)?.floor ?? 0, bestBefore: farm.best, paid: r.bank, items, log: r.log, ...(r.last?.lostAt && end === 'fell' ? { lostAt: r.last.lostAt } : {}) };
-  return withFarm(next, {
-    ...farm, run: { ...r, done: end }, best: Math.max(farm.best, deepest), summary,
-    paid: { gold: farm.paid.gold + r.bank.gold, souls: farm.paid.souls + r.bank.souls, crates: farm.paid.crates + r.bank.crates + r.bank.rare },
-  });
+  const bestBefore = endlessBestFloor(c);
+  const paid = payBank(c, r.bank, deepest);
+  let next = paid.company;
+  const crew = r.crew.filter(uid => next.monsters.some(m => m.uid === uid));
+  if (r.xp > 0 && crew.length) next = addXp(next, crew, r.xp);
+  const summary: RunSummary = {
+    run: r.run, tier: r.tier, end, held, reached: r.log.at(-1)?.floor ?? 0, bestBefore, paid: { ...r.bank, xp: r.xp },
+    items: paid.items.map(i => i.uid), log: r.log, ...(r.report?.lostAt && end === 'fell' ? { lostAt: r.report.lostAt } : {}),
+  };
+  return withRun(next, { ...r, done: true, summary });
 }
-/** File the finished run: the results screen has been read (the summary stays until the next clock-in). */
+/** File the finished run: the results screen has been read. */
 export function fileRun(c: CompanyState): CompanyState {
-  const farm = farmOf(c);
-  if (!farm?.run?.done) return c;
-  const { run: _r, ...rest } = farm;
-  return withFarm(c, rest);
+  const r = c.endless?.run;
+  if (!r?.done) return c;
+  return withRun(c, undefined);
 }
 
 // ---------- fast-forward and the simulator's player ----------
@@ -429,10 +440,10 @@ export function fastForward(c: CompanyState, to: number): CompanyState {
   for (let guard = 0; guard <= MAX_FLOORS && runInProgress(next) && runOf(next)!.floor <= target; guard++) next = playFloor(autoPick(next));
   return next;
 }
-/** The simulator's player: clock in, play to `stopAt` floors (or until lost), clock out, file. */
+/** The simulator's player: clock in, play to `stopAt` floors (or until lost), clock out. */
 export function playRun(c: CompanyState, now: number, stopAt = MAX_FLOORS): CompanyState {
   let next = clockIn(c, now);
   for (let guard = 0; guard <= MAX_FLOORS + 1 && runInProgress(next); guard++) next = runOf(next)!.floor > stopAt ? clockOut(next) : playFloor(autoPick(next));
   return next;
 }
-export { RUN_TICKETS, MAX_FLOORS };
+export { MAX_FLOORS };

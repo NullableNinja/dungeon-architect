@@ -1,6 +1,8 @@
-// v1.0 E2b (docs/71 §2.2–§2.6, docs/78 §1.5): the Endless Dungeon's Overtime run. The gate and the tickets, one floor
-// on the real board (walk, traps, rooms, boss rooms), the raider and Nemesis floors, the bank (paid on Clock out, on a
-// lost floor and at floor 200, never twice), card shrines, fast-forward, determinism, save repair and the migration.
+// v1.0 E2b (docs/71 §2.2, docs/78 §1.5): the Endless Dungeon's Overtime run on E2's engine (contract.ts). One floor on
+// the real Endless board (walk, traps, rooms, boss rooms), the raider and Nemesis floors, the bank (E2's bankFloor and
+// payBank: paid on Clock out, on a lost floor and past floor 200, never twice), card shrines, fast-forward, determinism,
+// E2's locks during a run, and E2b's stored fields surviving save, reload and repair.
+// E2's own tests (tests/endless-pay.test.ts) hold the pay brakes at every tier on both curves.
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -8,202 +10,183 @@ import { setFeature } from '../src/v04/engine/features';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import {
-  ENDLESS_RUN, MAX_FLOORS, autoPick, clockIn, clockOut, endlessBestFloor, endlessBonusPermits, fastForward, fastForwardTo, fileRun,
+  MAX_FLOORS, RUN_TICKET_CAP, autoPick, clockIn, clockOut, endlessBestFloor, fastForward, fastForwardTo, fileRun,
   floorKind, floorMult, floorParty, playFloor, playRun, pickCard, raiderFor, runBlock, runInProgress, runOf, runTickets,
 } from '../src/v04/engine/endless/run';
-import { endlessOpen, endlessTier, farmOf, runSource, withFarm } from '../src/v04/engine/endless/runSource';
-import { RUN_TICKETS, farmFromProjects, repairEndlessFarm, ticketsNow, type EndlessFarm } from '../src/v04/engine/endless/runState';
+import { PAY, buildLocked, endlessCrew, endlessDungeon, endlessOpen, openEndless, postBlock, postToEndless, repairEndless, runGoldCap, tierOf, type EndlessRun } from '../src/v04/engine/endless';
+import { repairNemesisMemory, runExtras } from '../src/v04/engine/endless/runState';
+import { postsOf, stationedIn, type Post } from '../src/v04/engine/dungeon';
+import { BOSS_GATES } from '../src/v04/engine/types';
 
 const H = 3_600_000;
 const T0 = 1_800_000_000_000;
 beforeAll(() => setFeature('endless', true));
 afterAll(() => setFeature('endless', null));
-const load = (name: string): CompanyState => ({ ...decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8')), raid: null, lastOutcome: null });
+const raw = (name: string): CompanyState => ({ ...decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8')), raid: null, lastOutcome: null });
+/** Open the Endless Dungeon and move the deepest staffed main dungeon's crew into it (boss rooms first, then rooms). */
+function staffed(name: string): CompanyState {
+  let c = openEndless(raw(name), T0);
+  const from = [...c.dungeons].reverse().find(d => BOSS_GATES.some(g => d.bosses[g].length))!;
+  const posts: Post[] = [...BOSS_GATES.map(gate => ({ kind: 'boss' as const, gate })).reverse(), ...postsOf(endlessDungeon(c)!).filter(p => p.kind === 'room')];
+  for (const uid of [...from.bosses.final, ...from.bosses.mid, ...from.bosses.mini, ...stationedIn(from)]) {
+    const post = posts.find(p => !postBlock(c, uid, p));
+    if (post) c = postToEndless(c, uid, post);
+  }
+  return c;
+}
+const cache: Record<string, CompanyState> = {};
+const load = (name: string): CompanyState => (cache[name] ??= staffed(name));
 const c8 = () => load('8h');
 const c20 = () => load('20h');
 const run = (c: CompanyState) => runOf(c)!;
-const farm = (c: CompanyState) => farmOf(c)!;
-/** Play the current floor, taking the first card if a shrine dealt. */
+/** Patch the stored run for a test (another floor, say). */
+const patched = (c: CompanyState, patch: Partial<EndlessRun>): CompanyState => ({ ...c, endless: { ...c.endless!, run: { ...c.endless!.run!, ...patch } } });
 const step = (c: CompanyState) => playFloor(autoPick(c));
 
-describe('the gate and the tickets', () => {
-  it('opens at the Dungeon 3 clear; the tier is the deepest cleared Headquarters dungeon', () => {
-    const fresh = newCompany('e2b-fresh');
-    expect(endlessOpen(fresh)).toBe(false);
-    expect(runBlock(fresh, T0)).toMatch(/Dungeon 3 clear/);
-    expect(endlessOpen(load('3h'))).toBe(false); // D2 cleared
+describe('clocking in', () => {
+  it('needs the switch, the D3 clear, an opened Endless Dungeon and a crew in a boss room', () => {
+    expect(runBlock(newCompany('e2b-fresh'), T0)).toMatch(/Dungeon 3 clear/);
+    expect(runBlock(raw('8h'), T0)).toMatch(/Open the Endless Dungeon/);
+    expect(runBlock(openEndless(raw('8h'), T0), T0)).toMatch(/Post a crew/);
+    const opened = c8();
     setFeature('endless', false);
-    expect(endlessOpen(c8())).toBe(false); // behind the switch (docs/78 §3.3)
+    expect(endlessOpen(opened)).toBe(false);
     setFeature('endless', true);
-    expect(endlessTier(c8())).toBe(5);
-    expect(endlessTier(c20())).toBe(12);
     expect(runBlock(c8(), T0)).toBeNull();
+    expect(endlessCrew(c8()).length).toBeGreaterThan(3);
   });
-  it('tickets: 1 to start, +1 every 8 h, 3 at most; a clock wound back adds nothing and takes nothing', () => {
-    expect(runTickets(c8(), T0)).toBe(RUN_TICKETS.start);
-    const c = fileRun(playRun(c8(), T0));
-    expect(runTickets(c, T0)).toBe(0);
-    expect(runBlock(c, T0)).toMatch(/next one comes in 8 h/);
-    expect(runTickets(c, T0 + 8 * H - 1)).toBe(0);
-    expect(runTickets(c, T0 + 8 * H)).toBe(1);
-    expect(runTickets(c, T0 + 100 * H)).toBe(RUN_TICKETS.cap);
-    expect(runTickets(c, T0 - 50 * H)).toBe(0);
-    // A partial refill keeps its progress: 12 h later one ticket and 4 h toward the next.
-    const t = ticketsNow(farm(c), T0 + 12 * H);
-    expect(t).toEqual({ n: 1, at: T0 + 8 * H });
-  });
-  it('clocking in spends one ticket; clocking in again resumes the same run', () => {
+  it('spends one of E2’s tickets; a second Clock in resumes; E2’s builder and posting lock during the run', () => {
+    expect(runTickets(c8(), T0)).toBe(1);
     const a = clockIn(c8(), T0);
     expect(runInProgress(a)).toBe(true);
-    expect(farm(a).tickets.n).toBe(0);
-    expect(run(a).floor).toBe(1);
-    expect(run(a).tier).toBe(5);
+    expect(runTickets(a, T0)).toBe(0);
+    expect(run(a)).toMatchObject({ run: 1, floor: 1, tier: tierOf(c8()), cards: [], xp: 0 });
+    expect(run(a).crew).toEqual(endlessCrew(c8()));
     expect(clockIn(a, T0)).toBe(a);
-    expect(run(a).crew.length).toBeGreaterThan(0);
+    expect(buildLocked(a)).toMatch(/locked during an Overtime shift/);
+    const bench = a.monsters.find(m => !run(a).crew.includes(m.uid))!;
+    expect(postBlock(a, bench.uid, { kind: 'boss', gate: 'mini' })).toMatch(/locked during an Overtime shift/);
+    expect(runBlock(fileRun(clockOut(a)), T0)).toMatch(/next one comes in 8 h/);
+    expect(runTickets(fileRun(clockOut(a)), T0 + 8 * H)).toBe(1);
+    expect(RUN_TICKET_CAP).toBe(3);
   });
 });
 
 describe('one floor on the board', () => {
-  it('floors climb 8% a floor; every 10th is the raider and every 25th the Nemesis (the Nemesis wins a tie)', () => {
-    expect(floorMult(1)).toBe(1);
+  it('floors climb 8% a floor; every 10th is the raider and every 25th the Nemesis', () => {
     expect(floorMult(11)).toBeCloseTo(1.8);
-    expect([1, 9, 10, 20, 25, 30, 50, 75, 100].map(floorKind)).toEqual(['party', 'party', 'raider', 'raider', 'nemesis', 'raider', 'nemesis', 'nemesis', 'nemesis']);
+    expect([1, 10, 20, 25, 30, 50].map(floorKind)).toEqual(['party', 'raider', 'raider', 'nemesis', 'raider', 'nemesis']);
     const a = clockIn(c8(), T0);
     const p1 = floorParty(a, run(a), 1), p11 = floorParty(a, run(a), 11);
-    expect(p1.map(h => h.classId)).toEqual(p11.map(h => h.classId)); // the same regulars all run
+    expect(p1.map(h => h.classId)).toEqual(p11.map(h => h.classId));
     expect(p11[0]!.maxHp).toBe(Math.round(p1[0]!.maxHp * 1.8));
     expect(p1.length).toBeGreaterThanOrEqual(3);
-    expect(p1.every(h => h.hp === h.maxHp)).toBe(true); // they walk the traps at full HP
+    expect(p1.every(h => h.hp === h.maxHp)).toBe(true);
   });
-  it('a party walks one lap of the board, then the boss rooms; a held floor banks its pay and climbs', () => {
+  it('a party walks the board, then the boss rooms; a held floor banks E2’s floor pay and climbs', () => {
     const a = clockIn(c8(), T0);
     const b = step(a);
-    const rep = run(b).last!;
-    expect(rep.floor).toBe(1);
-    expect(rep.kind).toBe('party');
-    expect(rep.held).toBe(true);
+    const rep = run(b).report!;
+    expect(rep).toMatchObject({ floor: 1, kind: 'party', held: true });
     const walked = rep.steps.filter(s => s.kind !== 'boss');
-    // the lap closes before the boss rooms, unless the board downed the party first (then no boss room is needed)
     expect(walked.at(-1)!.kind === 'lap' || walked.at(-1)!.standing === 0).toBe(true);
-    expect(walked.filter(s => s.kind === 'lap').length).toBeLessThanOrEqual(1);
     expect(walked.every(s => s.roll! >= 1 && s.roll! <= 6 && s.path.length >= 1)).toBe(true);
-    const tiles = new Set(walked.flatMap(s => s.path));
-    expect(tiles.size).toBeGreaterThan(5);
+    expect(new Set(walked.flatMap(s => s.path)).size).toBeGreaterThan(5);
     expect(rep.steps.at(-1)!.standing).toBe(0);
     expect(run(b).floor).toBe(2);
+    expect(run(b).last).toEqual({ floor: 1, held: true, gate: rep.steps.filter(s => s.kind === 'boss').at(-1)?.gate ?? null });
     expect(run(b).bank.gold).toBe(rep.pay.gold);
     expect(rep.pay.gold).toBeGreaterThan(0);
-    expect(rep.pay.souls).toBeGreaterThan(0);
-    // stamina carries: the crew's HP is kept for floor 2
-    expect(Object.keys(run(b).crewHp).length).toBeGreaterThan(0);
-    // the gold is banked, not paid yet
-    expect(b.gold).toBe(a.gold);
+    expect(run(b).xp).toBe(rep.pay.xp);
+    expect(b.gold).toBe(a.gold); // banked, not paid
   });
-  it('traps on the board hurt the party; staffed minion rooms fight it', () => {
+  it('traps hurt the party; staffed minion rooms fight it; only the crew posted at clock-in fights', () => {
     let c = clockIn(c20(), T0);
     const kinds = new Set<string>();
-    for (let f = 0; f < 6 && runInProgress(c); f++) { c = step(c); for (const s of run(c).last!.steps) { kinds.add(s.kind); if (s.kind === 'trap') expect(s.after).toBeLessThanOrEqual(s.before); } }
+    for (let f = 0; f < 6 && runInProgress(c); f++) { c = step(c); for (const s of run(c).report!.steps) { kinds.add(s.kind); if (s.kind === 'trap') expect(s.after).toBeLessThanOrEqual(s.before); } }
     expect(kinds.has('trap')).toBe(true);
     expect(kinds.has('room')).toBe(true);
-  });
-  it('only the crew posted at clock-in fights', () => {
-    const a = clockIn(c8(), T0);
-    const outsider = a.monsters.find(m => !run(a).crew.includes(m.uid))!;
-    expect(outsider).toBeTruthy();
-    const b = step(a);
-    expect(Object.keys(run(b).crewHp)).not.toContain(outsider.uid);
-    expect(Object.keys(run(b).crewHp).every(uid => run(a).crew.includes(uid))).toBe(true);
+    expect(Object.keys(run(c).crewHp).every(uid => run(c).crew.includes(uid))).toBe(true);
   });
 });
 
 describe('what ends a run, and the bank', () => {
-  it('Clock out pays the whole bank exactly once (gold, souls, crates) and files the summary', () => {
+  it('Clock out pays the whole bank once through payBank (best floor recorded), plus crew XP', () => {
     let c = clockIn(c8(), T0);
-    for (let f = 0; f < 6; f++) c = step(c);
+    for (let f = 0; f < 6 && runInProgress(c); f++) c = step(c);
+    expect(runInProgress(c)).toBe(true);
     const bank = run(c).bank;
-    const inv = c.inventory.length;
+    expect(bank.crates).toBe(1); // floor 5
+    const crewLevels = run(c).crew.map(uid => c.monsters.find(m => m.uid === uid)!).map(m => m.level * 1e6 + m.xp);
     const out = clockOut(c);
     expect(out.gold).toBeGreaterThanOrEqual(c.gold + bank.gold);
     expect(out.souls).toBe(c.souls + bank.souls);
-    expect(out.inventory.length).toBeGreaterThanOrEqual(Math.min(200, inv + bank.crates)); // a crate on floor 5
-    expect(bank.crates).toBe(1);
-    expect(run(out).done).toBe('clocked_out');
-    const s = farm(out).summary!;
-    expect(s).toMatchObject({ end: 'clocked_out', held: 6, reached: 6, bestBefore: 0, tier: 5 });
-    expect(s.paid).toEqual(bank);
+    expect(run(out).done).toBe(true);
+    expect(run(out).summary).toMatchObject({ end: 'clocked_out', held: 6, reached: 6, bestBefore: 0, paid: { ...bank, xp: run(c).xp } });
     expect(endlessBestFloor(out)).toBe(6);
-    expect(clockOut(out)).toBe(out); // a double tap pays nothing
+    const after = run(c).crew.map(uid => out.monsters.find(m => m.uid === uid)!).map(m => m.level * 1e6 + m.xp);
+    expect(after.some((v, i) => v !== crewLevels[i])).toBe(true);
+    expect(clockOut(out)).toBe(out);
     expect(playFloor(out)).toBe(out);
-    const filed = fileRun(out);
-    expect(runOf(filed)).toBeUndefined();
-    expect(farm(filed).summary).toBeTruthy(); // the summary stays until the next clock-in
-    expect(farm(clockIn({ ...filed }, T0 + 9 * H)).summary).toBeUndefined();
+    expect(buildLocked(out)).toBeNull(); // paid: E2 unlocks
+    expect(fileRun(out).endless!.run).toBeUndefined();
   });
-  it('the floor the crew cannot hold ends the run and still pays the bank (nothing lost)', () => {
+  it('the floor the crew cannot hold ends the run and still pays the bank', () => {
     const before = c20();
     const c = playRun(before, T0);
-    const s = farm(c).summary!;
+    const s = run(c).summary!;
     expect(s.end).toBe('fell');
     expect(s.reached).toBe(s.held + 1);
     expect(s.lostAt).toBeTruthy();
-    // crates can add gold too (a full stockroom sells the overflow), so gold is at least the bank
     expect(c.gold).toBeGreaterThanOrEqual(before.gold + s.paid.gold);
     expect(c.souls).toBe(before.souls + s.paid.souls);
+    expect(s.paid.gold).toBeLessThanOrEqual(runGoldCap(s.tier));
     expect(endlessBestFloor(c)).toBe(s.held);
-    expect(s.log.filter(x => !x.held).length).toBe(1);
   });
   it('past floor 200 the run ends by itself and the bank is paid', () => {
-    const c = clockIn(c8(), T0);
-    // floor 210 is a raider floor (always held), so the climb passes the ceiling
-    const high = withFarm(c, { ...farm(c), run: { ...run(c), floor: 210 } });
+    const high = patched(clockIn(c8(), T0), { floor: 210 });
     expect(floorKind(210)).toBe('raider');
     const after = step(high);
     expect(runInProgress(after)).toBe(false);
-    expect(farm(after).summary!.end).toBe('max_floor');
-    expect(after.gold).toBeGreaterThanOrEqual(c.gold + farm(after).summary!.paid.gold);
-    expect(farm(after).summary!.paid.gold).toBeGreaterThan(0);
+    expect(run(after).summary!.end).toBe('max_floor');
+    expect(run(after).summary!.paid.gold).toBeGreaterThan(0);
+    expect(MAX_FLOORS).toBe(200);
   });
 });
 
 describe('the raider and the Nemesis floors', () => {
-  const at = (c: CompanyState, floor: number) => withFarm(c, { ...farm(c), run: { ...run(c), floor } });
-  it('the raider walks one lap; he cannot be lost; each 25% of him banks a crate', () => {
-    const c = at(clockIn(c20(), T0), 10);
+  it('the raider walks one lap, cannot be lost, and each 25% of him banks a milestone crate', () => {
+    const c = patched(clockIn(c20(), T0), { floor: 10 });
     const b = step(c);
-    const rep = run(b).last!;
-    expect(rep.kind).toBe('raider');
-    expect(rep.held).toBe(true);
+    const rep = run(b).report!;
+    expect(rep).toMatchObject({ kind: 'raider', held: true });
     expect(rep.party).toHaveLength(1);
     expect(rep.raiderPct).toBeGreaterThan(0);
     expect(rep.raiderPct).toBeLessThanOrEqual(100);
-    const reached = ENDLESS_RUN.raiderMilestones.filter(m => rep.raiderPct! >= m).length;
+    const reached = PAY.raiderMilestones.filter(m => rep.raiderPct! >= m).length;
     expect(rep.pay.crates + rep.pay.rare).toBe(reached + 1); // + floor 10's Supply Crate (every 5th floor)
     expect(run(b).floor).toBe(11);
-    // his HP: 3 × the tier's whole champion party, at the floor's strength
     const { maxHp } = raiderFor(c, run(c), 10);
     expect(rep.party[0]!.maxHp).toBe(maxHp);
     expect(raiderFor(c, run(c), 20).maxHp).toBeGreaterThan(maxHp);
   });
-  it('the Nemesis comes on floor 25 with its line; beating it pays a rare crate, remembers why, and +1 permit once', () => {
-    let c = at(clockIn(c8(), T0), 25);
+  it('the Nemesis comes on floor 25 with its line, remembers what beat it, and brings the counter next time', () => {
+    let c = patched(clockIn(c8(), T0), { floor: 25 });
     c = step(c);
-    const rep = run(c).last!;
+    const rep = run(c).report!;
     expect(rep.kind).toBe('nemesis');
     expect(rep.nemesisLine).toMatch(/audit your showcase dungeon/);
     expect(rep.party.every(h => h.id.startsWith('nem:'))).toBe(true);
+    const memory = repairNemesisMemory(c.endless!.nemesis)!;
     if (rep.held) {
       expect(rep.pay.rare).toBe(1);
-      expect(farm(c).nemesis!.beaten).toBe(1);
-      expect(farm(c).nemesis!.counter).toBeTruthy();
-      expect(endlessBonusPermits(c)).toBe(1);
-      // next visit it brings a counter and says why
-      const again = step(at(c, 50));
-      expect(run(again).last!.nemesisLine).toMatch(/Last time|revised plan/);
-      expect(endlessBonusPermits(again)).toBe(1);
+      expect(memory.beaten).toBe(1);
+      expect(memory.counter).toBeTruthy();
+      const again = step(patched(c, { floor: 50 }));
+      expect(run(again).report!.nemesisLine).toMatch(/Last time|revised plan/);
     } else {
-      expect(farm(c).nemesis!.escaped).toBe(1);
-      expect(run(c).done).toBe('fell');
-      expect(endlessBonusPermits(c)).toBe(0);
+      expect(memory.escaped).toBe(1);
+      expect(run(c).done).toBe(true);
     }
   });
 });
@@ -211,79 +194,52 @@ describe('the raider and the Nemesis floors', () => {
 describe('card shrines', () => {
   it('a card shrine deals 1 of 3 run cards; the next floor waits for the pick; the card is kept all run', () => {
     let c = clockIn(c20(), T0);
-    let dealt = false;
-    for (let f = 0; f < 20 && runInProgress(c) && !dealt; f++) { c = playFloor(c); dealt = !!run(c).offer; }
-    if (!dealt) return; // this board has no card shrine on the walked laps (checked: the 20 h board has two)
+    for (let f = 0; f < 20 && runInProgress(c) && !run(c).offer; f++) c = playFloor(c);
+    if (!run(c).offer) return; // no card shrine on this board's walked laps
     const offer = run(c).offer!;
     expect(offer.length).toBeGreaterThan(0);
     expect(offer.length).toBeLessThanOrEqual(3);
     expect(() => playFloor(c)).toThrow(/Pick a card/);
     expect(() => pickCard(c, 'not-a-card')).toThrow(/not on offer/);
-    const picked = pickCard(c, offer[1] ?? offer[0]!);
+    const picked = pickCard(c, offer.at(-1)!);
     expect(run(picked).offer).toBeUndefined();
-    expect(run(picked).cards).toEqual([offer[1] ?? offer[0]]);
-    expect(runInProgress(playFloor(picked))).toBeDefined();
+    expect(run(picked).cards).toEqual([offer.at(-1)]);
   });
 });
 
-describe('fast-forward and determinism', () => {
-  it('fast-forward opens past best floor 6 and reaches at most best − 5; it is the same as watching', () => {
+describe('fast-forward, determinism and saves', () => {
+  it('fast-forward opens past best floor 6, reaches at most best − 5, and equals watching', () => {
     const a = clockIn(c8(), T0);
     expect(fastForwardTo(a)).toBe(0);
     expect(() => fastForward(a, 10)).toThrow(/Fast-forward opens/);
-    const veteran = withFarm(a, { ...farm(a), best: 20 });
+    const veteran: CompanyState = { ...a, endless: { ...a.endless!, best: 20 } };
     expect(fastForwardTo(veteran)).toBe(15);
     const ff = fastForward(veteran, 99);
     let watched = veteran;
     while (runInProgress(watched) && run(watched).floor <= 15) watched = step(watched);
-    expect(JSON.stringify(farm(ff))).toBe(JSON.stringify(farm(watched)));
-    if (runInProgress(ff)) expect(run(ff).floor).toBe(16);
+    expect(JSON.stringify(ff.endless)).toBe(JSON.stringify(watched.endless));
   });
   it('a run is a pure function of the save and the run number', () => {
     const one = playRun(c20(), T0), two = playRun(c20(), T0);
-    expect(JSON.stringify(farm(one))).toBe(JSON.stringify(farm(two)));
-    expect(one.gold).toBe(two.gold);
-    // the next run is a different party
-    const next = playRun(fileRun(one), T0 + 9 * H);
-    expect(farm(next).summary!.run).toBe(2);
+    expect(JSON.stringify(one.endless)).toBe(JSON.stringify(two.endless));
+    expect(run(playRun(fileRun(one), T0 + 9 * H)).summary!.run).toBe(2);
   });
-  it('a run in progress survives a save and reload unchanged', () => {
+  it('a run in progress (cards, report, log, XP) survives a save, reload and E2’s repair unchanged', () => {
     let c = clockIn(c8(), T0);
     for (let f = 0; f < 3; f++) c = step(c);
     const back = decodeSave(encodeSave(c));
-    expect(back.endless?.farm).toEqual(farm(c));
-    expect(JSON.stringify(farm(step(back)))).toBe(JSON.stringify(farm(step(c))));
+    expect(runOf(back)).toEqual(run(c));
+    expect(runOf(repairEndless(back))).toEqual(run(c));
+    expect(JSON.stringify(step(back).endless!.run)).toBe(JSON.stringify(step(c).endless!.run));
   });
-});
-
-describe('save repair and migration', () => {
-  it('drops garbage, keeps a sound farm, clamps tickets and drops an unreadable run', () => {
-    expect(repairEndlessFarm(null)).toBeUndefined();
-    expect(repairEndlessFarm([1, 2])).toBeUndefined();
-    let c = clockIn(c8(), T0);
-    for (let f = 0; f < 2; f++) c = step(c);
-    const sound = JSON.parse(JSON.stringify(farm(c))) as EndlessFarm;
-    expect(repairEndlessFarm(sound)).toEqual(sound);
-    const bad = repairEndlessFarm({ tickets: { n: 99, at: -5 }, best: 1e9, runs: 'x', paid: { gold: Infinity }, run: { seed: 4 } })!;
-    expect(bad.tickets).toEqual({ n: RUN_TICKETS.cap, at: 0 });
-    expect(bad.best).toBe(MAX_FLOORS);
-    expect(bad.runs).toBe(0);
-    expect(bad.paid.gold).toBe(0);
-    expect(bad.run).toBeUndefined();
-    const hurt = repairEndlessFarm({ ...sound, run: { ...sound.run, bank: { gold: -3, souls: NaN, crates: 1e9 }, offer: ['x', 5], done: 'nope' } })!;
-    expect(hurt.run!.bank).toEqual({ gold: 0, souls: 0, xp: 0, crates: 100, rare: 0 });
-    expect(hurt.run!.offer).toEqual(['x']);
-    expect(hurt.run!.done).toBeUndefined();
-  });
-  it('Overtime carries over: shift tickets and the deepest Overtime floor', () => {
-    expect(farmFromProjects(undefined, T0)).toMatchObject({ tickets: { n: RUN_TICKETS.start }, best: 0 });
-    expect(farmFromProjects({ tickets: { shift: 3 }, best: { overtime: { '12': 11, '9': 14 } } }, T0)).toMatchObject({ tickets: { n: 3, at: T0 }, best: 14 });
-    expect(farmFromProjects({ tickets: { shift: 99 }, best: { overtime: { '1': 1e6 } } }, T0)).toMatchObject({ tickets: { n: 3 }, best: MAX_FLOORS });
-  });
-  it('the board source: the deepest staffed Headquarters dungeon stands in until E2 lands', () => {
-    const src = runSource(c20())!;
-    expect(src.tier).toBe(12);
-    expect(src.crew.length).toBeGreaterThan(0);
-    expect(src.d.tiles.length).toBeGreaterThan(20);
+  it('E2b’s own fields are re-checked on read: garbage is dropped', () => {
+    const c = clockIn(c8(), T0);
+    const hurt = runExtras({ ...c.endless!.run!, cards: [1, 'x', 'x'], dealt: ['a', 3], xp: -4, offer: [], log: [{ floor: 'a' }, { floor: 2, kind: 'boss', held: 1, gold: -1 }], report: { steps: 'no' }, summary: { end: 'nope' } } as unknown as EndlessRun);
+    expect(hurt).toMatchObject({ cards: ['x'], dealt: [3], xp: 0, log: [{ floor: 2, kind: 'party', held: true, gold: 0 }] });
+    expect(hurt.offer).toBeUndefined();
+    expect(hurt.report).toBeUndefined();
+    expect(hurt.summary).toBeUndefined();
+    expect(repairNemesisMemory('x')).toBeUndefined();
+    expect(repairNemesisMemory({ beaten: -1, escaped: 2.7 })).toEqual({ beaten: 0, escaped: 2 });
   });
 });
