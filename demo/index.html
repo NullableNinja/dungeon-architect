@@ -1,217 +1,232 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dungeon Architect · v1.0 demo tour</title>
 <style>body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;max-width:760px;margin:0 auto;padding:20px;background:#15161a;color:#e8e6e1}a{color:#f0b64a}h1{font-size:28px}h2{margin-top:44px;border-top:1px solid #333;padding-top:20px}h3{margin-top:30px}img{display:block;width:100%;max-width:390px;border-radius:12px;border:1px solid #333;margin:10px 0}code{background:#24262c;padding:1px 5px;border-radius:4px;font-size:.9em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:6px 8px;text-align:left}strong{color:#fff}</style></head><body><h1>v1.0 demo tour</h1>
 <p><strong>What this is:</strong> a walk through every new v1.0 feature on one preview build, taken at 390×844 on a touch phone profile (DPR 2) by <code>tools/demo/tour.mjs</code>.</p>
-<p><strong>Build:</strong> <code>claude/v1-demo</code> @ <code>6bfdf158</code>, built with <code>VITE_PREVIEW=1</code>, so every switch in <code>engine/features.ts</code> is on. Shots marked <em>(build cc1f32d6)</em> come from an earlier <code>claude/v1-demo</code> head; the newest refresh changed that screen (see Known rough edges).</p>
-<p><strong>Video:</strong> <a href="tour.webm">tour.webm</a>, 6 min 18 s, recorded during the same run. It includes the pauses for screenshots.</p>
+<p><strong>Build:</strong> <code>claude/v1-demo</code> @ <code>1498cd60</code>, built with <code>VITE_PREVIEW=1</code>, so every switch in <code>engine/features.ts</code> is on. All shots come from one run: 56 shots, 0 missed steps, 0 page errors.</p>
+<p><strong>Video:</strong> <a href="tour.webm">tour.webm</a>, 8 min 40 s, recorded during the same run. It includes the pauses for screenshots.</p>
 <p><strong>Saves used:</strong></p>
 <ul>
 <li>a brand-new company (empty storage);</li>
 <li>the 20-hour golden save, <code>tests/fixtures/saves/20h.json</code> (Dungeon 13), with its supervisor clocks moved to "now" so no "While you were away" windfall covers the scene;</li>
 <li>for scene C only, the same save with <code>econ: 2</code>, which switches it to economy v2 the way an Investor Buyout does.</li>
 </ul>
-<p><strong>To play it yourself:</strong> open the preview (<code>/dungeon-architect/preview/</code>). It keeps its own save, so your real game is untouched. The <strong>New · 5</strong> button floats at the bottom right on every screen; that is "Menu → New in preview" below.</p>
+<p><strong>To play it yourself:</strong> open the preview (<code>/dungeon-architect/preview/</code>). It keeps its own save, so your real game is untouched. The <strong>New · 5</strong> pill sits at the top centre, under the wallet, on Town, Crew and HQ; that is "Menu → New in preview" below. It hides during a raid, on the results and while the walkthrough runs.</p>
 <video controls playsinline preload="metadata" src="tour.webm" style="width:100%;max-width:420px;border-radius:12px;background:#000"></video><p><a href="../preview/"><strong>▶ Open the preview and play it yourself</strong></a></p><hr>
 <h2>A. A brand-new company: the Dungeon 1 walkthrough</h2>
 <h3>1. The premise card</h3>
 <p><img alt="premise" src="shots/01-premise.png" loading="lazy"></p>
 <p><strong>What you see:</strong> a new company boots to one card ("Welcome to Middle Management") and one button, <em>Defend the Basement</em>. <em>I've played before · skip the tour</em> sits underneath.</p>
 <p><strong>Try it:</strong> clear the preview's save (Menu → Settings → start over), or open the preview in a private window.</p>
-<h3>2. The first coach mark</h3>
+<h3>2. The first coach mark: one prompt at a time</h3>
 <p><img alt="coach 1" src="shots/02-coach-1.png" loading="lazy"></p>
-<p><strong>What you see:</strong> "Tap Roll to move the heroes." points at the dice. The tour chip at the top right reads <strong>2/12 · Skip tour</strong>.</p>
-<p><strong>Rough edge:</strong> the raid brief's <em>Open the doors</em> card is still up behind the coach mark, so two prompts show at once. Rule R4 in doc 74 says one at a time.</p>
-<h3>3. The raid 1 brief</h3>
-<p><img alt="raid 1 brief" src="shots/03-raid1-brief.png" loading="lazy"></p>
-<p><strong>What you see:</strong> one hero, Garran (242 HP), on a board marked <strong>Easy</strong>, with 12 rolls to the final boss.</p>
+<p><strong>What you see:</strong> "Open the doors to let the party in." points at the brief's <em>Open the doors</em>. The tour chip at the top right reads <strong>2/12 · Skip tour</strong>. Garran has 242 HP, the board is marked <strong>Easy</strong>, and there are 12 rolls to the final boss.</p>
+<p><strong>Fixed since the last build:</strong> the "Tap Roll" mark no longer sits over this card.</p>
+<h3>3. Rolling</h3>
+<p><img alt="coach 2" src="shots/04-coach-2.png" loading="lazy"></p>
+<p><strong>What you see:</strong> "Tap Roll to move the heroes." over the dice, after the doors open.</p>
 <p><strong>Try it:</strong> tap <em>Defend the Basement</em>, then <em>Open the doors</em>.</p>
 <h3>4. Taught by doing: traps</h3>
-<p><img alt="coach 2" src="shots/04-coach-2.png" loading="lazy"></p>
+<p><img alt="coach 3" src="shots/05-coach-3.png" loading="lazy"></p>
 <p><strong>What you see:</strong> at the first trap hit, a single line appears: "Traps hit every hero who walks past."</p>
 <p><strong>Try it:</strong> keep rolling. Each mark closes when you tap its target.</p>
-<h3>5. Taught by doing: the fight</h3>
-<p><img alt="coach 3" src="shots/05-coach-3.png" loading="lazy"></p>
-<p><strong>What you see:</strong> the fight opens with "Your crew fights by itself."; the next mark offers 2× speed.</p>
-<p><strong>Try it:</strong> tap <em>Speed</em> when the mark points at it, or <em>Skip to the result</em>.</p>
+<h3>5. Taught by doing: the boss alarm</h3>
+<p><img alt="coach 4" src="shots/06-coach-4.png" loading="lazy"></p>
+<p><strong>What you see:</strong> "The alarm pulls them to your boss room." as the fight starts.</p>
+<p><strong>Try it:</strong> tap <em>Skip to the result</em>, or watch it.</p>
 <h3>6. The guaranteed teaching win</h3>
-<p><img alt="raid 1 result" src="shots/06-raid1-result.png" loading="lazy"></p>
-<p><strong>What you see:</strong> <em>Raid repelled.</em> with +150 gold. Dungeon 1 pays in the hundreds, as economy v2 intends. The teaching win held on all four runs of this tour.</p>
+<p><img alt="raid 1 result" src="shots/07-raid1-result.png" loading="lazy"></p>
+<p><strong>What you see:</strong> <em>Raid repelled.</em> with +280 gold. Dungeon 1 pays in the hundreds, as economy v2 intends. The teaching win held on every build I ran.</p>
 <p><strong>Rough edge:</strong> the next party is "Raid 2 · 3 heroes · <strong>Long odds</strong>", which is the quit point doc 74 flagged as A7.</p>
 <h3>7. The next tour beat</h3>
-<p><img alt="tour beat" src="shots/07-tour-beat-1.png" loading="lazy"></p>
-<p><strong>What you see:</strong> back on Dungeons, the tour is at 4/12, and the Now line says "Move a monster into the Mini-boss room".</p>
+<p><img alt="tour beat" src="shots/08-tour-beat-1.png" loading="lazy"></p>
+<p><strong>What you see:</strong> back on Dungeons, the tour is at 4/12, and the Now line says "Hire a monster for the Mini-boss room".</p>
 <p><strong>Try it:</strong> tap <em>Back to the dungeon</em> after the result.</p>
 <h3>8. Town during the tour</h3>
-<p><img alt="tour town" src="shots/08-tour-beat-town.png" loading="lazy"></p>
-<p><strong>What you see:</strong> the Town opens on the Tavern ("next hire free"), which is the hiring beat.</p>
+<p><img alt="tour town" src="shots/09-tour-beat-town.png" loading="lazy"></p>
+<p><strong>What you see:</strong> the Town opens on the Tavern, with the coach mark "The Tavern is where monsters apply."</p>
 <p><strong>Try it:</strong> tap <em>Town</em> in the bar.</p>
 <h2>B. The new look</h2>
 <h3>9. Town: the repainted street</h3>
-<p><img alt="town" src="shots/09-town.png" loading="lazy"></p>
+<p><img alt="town" src="shots/10-town.png" loading="lazy"></p>
 <p><strong>What you see:</strong> Main Street, one place per screen (Head Office here), a <em>Go in</em> button, a progress line ("3 of 13 · 2 to do") and the Shred Week chip.</p>
 <p><strong>Try it:</strong> tap <em>Town</em>.</p>
 <h3>10. Walking the street</h3>
-<p><img alt="town walk" src="shots/10-town-walk.png" loading="lazy"></p>
+<p><img alt="town walk" src="shots/11-town-walk.png" loading="lazy"></p>
 <p><strong>What you see:</strong> one › step later, the Memo from the Board.</p>
 <p><strong>Try it:</strong> use the ‹ › arrows on either side of the street.</p>
 <h3>11. The Directory</h3>
-<p><img alt="directory" src="shots/11-town-directory.png" loading="lazy"></p>
+<p><img alt="directory" src="shots/12-town-directory.png" loading="lazy"></p>
 <p><strong>What you see:</strong> every place on the street, with what it says now and what is waiting, grouped by district (Main Street, Industrial Park…).</p>
 <p><strong>Try it:</strong> Town → <em>Directory</em> (top right).</p>
 <h3>12. Crew</h3>
-<p><img alt="crew" src="shots/12-crew.png" loading="lazy"></p>
+<p><img alt="crew" src="shots/13-crew.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the portrait grid with dungeon badges, level, role and Power; filter and sort; <em>Hire</em>; <em>Staffing plan</em>; and 276 open desks.</p>
 <p><strong>Try it:</strong> tap <em>Crew</em>.</p>
 <h3>13. HQ, with Silent Partners up front</h3>
-<p><img alt="hq" src="shots/13-hq.png" loading="lazy"></p>
+<p><img alt="hq" src="shots/14-hq.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the rank card (Vice President, <strong>Rank cap 12 · rises at Dungeon 15</strong>, which is a cap). Then <em>Worth it now</em>: Partners 0 · offer +52, with a <em>Review</em> button.</p>
 <p><strong>Try it:</strong> tap <em>HQ</em>.</p>
 <h3>14. Gear</h3>
-<p><img alt="gear" src="shots/14-gear.png" loading="lazy"></p>
+<p><img alt="gear" src="shots/15-gear.png" loading="lazy"></p>
 <p><strong>What you see:</strong> Inventory, Forge and Treasury tabs; a tile grid with rarity letters; an item card that compares stats; <em>Equip best</em>.</p>
 <p><strong>Try it:</strong> HQ → <em>Gear</em>, or Town → Forge.</p>
 <h3>15. Help: "What should I do next?"</h3>
-<p><img alt="menu" src="shots/15-menu.png" loading="lazy"></p>
+<p><img alt="menu" src="shots/16-menu.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the menu is the help hub. It answers "What should I do next?" first (here: <em>Seat a Director in the Chair · Free · Go</em>), then lists quick settings.</p>
 <p><strong>Try it:</strong> tap ☰ at the top right.</p>
 <h2>C. The economy (economy v2)</h2>
 <h3>16. A new company: Dungeon 1 prices</h3>
-<p><img alt="v2 d1 hq" src="shots/17-v2-d1-hq.png" loading="lazy"></p>
+<p><img alt="v2 d1 hq" src="shots/18-v2-d1-hq.png" loading="lazy"></p>
 <p><strong>What you see:</strong> HQ for a new company: Dungeon Intern, rank 1, "Rank cap 2 · rises at Dungeon 3", "First offer at Dungeon 5", and five free training levels. Money is in the tens and hundreds.</p>
 <p><strong>Try it:</strong> start a new company and tap <em>HQ</em>.</p>
 <h3>17. A new company: Dungeon 1</h3>
-<p><img alt="v2 d1 dungeons" src="shots/18-v2-d1-dungeons.png" loading="lazy"></p>
+<p><img alt="v2 d1 dungeons" src="shots/19-v2-d1-dungeons.png" loading="lazy"></p>
 <p><strong>What you see:</strong> Dungeon 1. A tour tip is still up: "Parties pass an empty boss room…", with <em>Skip</em> and <em>Done</em>.</p>
 <p><strong>Rough edge:</strong> this company chose <em>skip the tour</em> and then confirmed <em>Skip tour</em>, but a tour tip still showed on Dungeons.</p>
 <h3>18. Dungeon 13 on economy v2: caps</h3>
-<p><img alt="v2 d13 hq" src="shots/19-v2-d13-hq.png" loading="lazy"></p>
+<p><img alt="v2 d13 hq" src="shots/20-v2-d13-hq.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the 20-hour company switched to v2: "Rank cap 12 · rises at Dungeon 15", and the Partners offer.</p>
 <p><strong>Rough edge:</strong> this save was forced onto v2 (<code>econ: 2</code>) without converting its gold, so its money still reads on the old scale (705K). The real route is an Investor Buyout.</p>
 <h3>19. Crew on economy v2</h3>
-<p><img alt="v2 crew" src="shots/20-v2-d13-crew.png" loading="lazy"></p>
+<p><img alt="v2 crew" src="shots/21-v2-d13-crew.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the same crew, all badged D13.</p>
-<p><strong>Rough edge:</strong> caps on monster level and gear are not visible on this grid. They show in HQ (#18) and in the kit ladder (#21).</p>
+<p><strong>Rough edge:</strong> caps on monster level and gear are not visible on this grid. They show in HQ and in the kit ladder (#21).</p>
 <h3>20. The Tavern on economy v2</h3>
-<p><img alt="v2 tavern" src="shots/21-v2-tavern.png" loading="lazy"></p>
+<p><img alt="v2 tavern" src="shots/22-v2-tavern.png" loading="lazy"></p>
 <p><strong>What you see:</strong> 244 gold for a back-office hire at a flat rate, with ×1/×10/Max and <em>Hire 1 · 244</em>.</p>
 <p><strong>Try it:</strong> Town → <em>Directory</em> → Tavern → <em>Go in</em>.</p>
 <h3>21. The money ladder, caps, and "Ready for Dungeon N"</h3>
-<p><img alt="kit ready" src="shots/22-kit-ready-card.png" loading="lazy"></p>
+<p><img alt="kit ready" src="shots/23-kit-ready-card.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the kit gallery shows the money ladder per dungeon (999 · 15K · 1.5M · 1.5B · 1.5T · 1.5Qa · 1.5Dc · 1.5aa) and the cap chips ("Level cap 30 · rises at Dungeon 3", "Rank cap 3 · rises at Dungeon 5", "Rare unlocks at Dungeon 5"). It also shows the <strong>Ready for Dungeon 5 · it pays ×1,000</strong> card.</p>
 <p><strong>Rough edge:</strong> none of this is wired into a room yet. The Ready card and the ladder live only in <code>kit/KitGallery.tsx</code> (dev server: <code>/src/v04/ui/kit/gallery.html</code>). The engine (<code>progression.readyForNext</code>) exists, but nothing passes it to the menu.</p>
 <h3>22. The soft-wall line</h3>
-<p><img alt="kit soft wall" src="shots/23-kit-soft-wall.png" loading="lazy"></p>
+<p><img alt="kit soft wall" src="shots/24-kit-soft-wall.png" loading="lazy"></p>
 <p><strong>What you see:</strong> "Each level now takes ~3 h · <strong>Dungeon 5 pays ×1,000</strong>", the line that tells you to move on.</p>
 <p><strong>Rough edge:</strong> like #21, it is in the kit gallery only.</p>
 <h2>D. The "New · N" hub</h2>
 <h3>23. The hub</h3>
-<p><img alt="hub" src="shots/24-hub.png" loading="lazy"></p>
+<p><img alt="hub" src="shots/25-hub.png" loading="lazy"></p>
 <p><strong>What you see:</strong> Store, Bestiary, Endless Dungeon, Live events and Season pass, each with a one-line blurb and a note that this is work in progress.</p>
 <p><strong>Try it:</strong> tap <strong>New · 5</strong>.</p>
 <h3>24. Store: gems</h3>
-<p><img alt="store" src="shots/25-store-gems.png" loading="lazy"></p>
-<p><strong>What you see:</strong> gems on hand (17) and <em>Buy with gems</em> (Career change for 30), plus <em>Earned in play</em> (where gems come from) and <em>Coming with the app</em> (packs, not for sale on the web).</p>
-<p><strong>Try it:</strong> New · 5 → <em>Store</em>. Scroll for "Coming with the app".</p>
+<p><img alt="store" src="shots/26-store-gems.png" loading="lazy"></p>
+<p><strong>What you see:</strong> one page: gems on hand (17), <em>Buy with gems</em> (Career change for 30), <em>Earned in play</em> (where gems come from) and <em>Coming with the app</em> (packs, not sold on the web).</p>
+<p><strong>Try it:</strong> New · 5 → <em>Store</em>, and scroll down.</p>
 <h3>25. Treasury: chests for gold</h3>
-<p><img alt="treasury" src="shots/26-store-treasury.png" loading="lazy"></p>
+<p><img alt="treasury" src="shots/28-store-treasury.png" loading="lazy"></p>
 <p><strong>What you see:</strong> chests paid in gold (Supply Crate 26.9K, Rare and Legendary further down), plus Executive search.</p>
 <p><strong>Rough edge:</strong> Executive search still sells the Hiring Contract for <strong>150 gems</strong> and the Mythic Contract for <strong>600 gems</strong>. The Store says "contracts in souls; gems never buy power".</p>
 <p><strong>Try it:</strong> Town → <em>Directory</em> → Treasury → <em>Go in</em>.</p>
 <h3>26. Bestiary: home</h3>
-<p><img alt="bestiary" src="shots/27-bestiary-home.png" loading="lazy"></p>
+<p><img alt="bestiary" src="shots/29-bestiary-home.png" loading="lazy"></p>
 <p><strong>What you see:</strong> 26 pages across Crew Files, Grade Ledger, Visitors, The Board and Site Reports; "6 pages ready · Claim all +85 gems".</p>
 <p><strong>Try it:</strong> New · 5 → <em>Bestiary</em>.</p>
 <h3>27. Bestiary: a page</h3>
-<p><img alt="bestiary page" src="shots/28-bestiary-page.png" loading="lazy"></p>
+<p><img alt="bestiary page" src="shots/30-bestiary-page.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the Crew Files page, with floor tabs (Ground, Mezzanine…), Secret, Silhouette and Full-dossier tiles, and a gem reward per floor.</p>
 <p><strong>Try it:</strong> tap <em>Crew Files</em>.</p>
 <h3>28. Bestiary: a dossier</h3>
-<p><img alt="dossier" src="shots/29-bestiary-dossier.png" loading="lazy"></p>
+<p><img alt="dossier" src="shots/31-bestiary-dossier.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the Goblin Grunt's personnel file: a CLEARED stamp, live statistics, and field notes that open over time ("Opens when: …").</p>
 <p><strong>Try it:</strong> tap any monster tile.</p>
 <h3>29. Bestiary: the page-complete ceremony</h3>
-<p><img alt="ceremony" src="shots/30-bestiary-ceremony.png" loading="lazy"></p>
+<p><img alt="ceremony" src="shots/32-bestiary-ceremony.png" loading="lazy"></p>
 <p><strong>What you see:</strong> "6 pages complete", +85 gems, a free Legendary Chest, titles (New Starter, Building Manager) and new frame looks.</p>
 <p><strong>Try it:</strong> Bestiary home → <em>Claim all</em>.</p>
 <h3>30. Endless Dungeon: the offer</h3>
-<p><img alt="endless" src="shots/31-endless-open.png" loading="lazy"></p>
+<p><img alt="endless" src="shots/33-endless-open.png" loading="lazy"></p>
 <p><strong>What you see:</strong> "Your own dungeon". Head Office gives you a dungeon to build as you like; monsters posted there work only there.</p>
 <p><strong>Try it:</strong> New · 5 → <em>Endless Dungeon</em> → <em>Build your first board</em>.</p>
-<h3>31. Endless: your dungeon <em>(build cc1f32d6)</em></h3>
-<p><img alt="endless board" src="shots/prev-endless-board.png" loading="lazy"></p>
-<p><strong>What you see:</strong> the Board, Crew and Boards tabs, Tier D12, and Overtime ("each floor 8% tougher… Clock out any time and keep the bank").</p>
-<p><strong>Try it:</strong> after <em>Build your first board</em>.</p>
-<h3>32. Endless: the builder <em>(build cc1f32d6)</em></h3>
-<p><img alt="endless builder" src="shots/prev-endless-builder.png" loading="lazy"></p>
-<p><strong>What you see:</strong> the Remodel floor plan as the builder, with 16 permits, a component tray, Undo and Redo.</p>
+<h3>31. Endless: Build your first board</h3>
+<p><img alt="first board" src="shots/34-endless-first-board.png" loading="lazy"></p>
+<p><strong>What you see:</strong> <em>Build your first board</em> opens the board picker: 13 of 50 boards, by biome, each with 10 layouts. Your current board is ticked; the rest unlock with clears or Overtime floors ("Clear Dungeon 14 to earn it").</p>
+<p><strong>Try it:</strong> New · 5 → <em>Endless Dungeon</em> → <em>Build your first board</em>.</p>
+<h3>32. Endless: your dungeon</h3>
+<p><img alt="endless board" src="shots/35-endless-board.png" loading="lazy"></p>
+<p><strong>What you see:</strong> the Board, Crew and Boards tabs; Tier D12, best floor 0, 1/3 tickets; the Floor plan button; and Overtime ("each floor 8% tougher… Clock out any time and keep the bank").</p>
+<p><strong>Try it:</strong> tap the <em>Board</em> tab.</p>
+<h3>33. Endless: the builder</h3>
+<p><img alt="endless builder" src="shots/36-endless-builder.png" loading="lazy"></p>
+<p><strong>What you see:</strong> the Remodel floor plan as the builder, with 16 permits, 705.5K gold, synergies, a component tray, Undo and Redo.</p>
 <p><strong>Try it:</strong> Endless → <em>Floor plan</em>.</p>
-<h3>33. Endless: the board picker <em>(build cc1f32d6)</em></h3>
-<p><img alt="endless boards" src="shots/prev-endless-boards.png" loading="lazy"></p>
-<p><strong>What you see:</strong> 13 of 50 boards, by biome; others are locked behind clears ("Clear Dungeon 14 to earn it").</p>
-<p><strong>Try it:</strong> Endless → <em>Boards</em>.</p>
-<h3>34. Endless: an Overtime run <em>(build cc1f32d6)</em></h3>
-<p><img alt="endless run" src="shots/prev-endless-run.png" loading="lazy"></p>
+<h3>34. Endless: posting a crew</h3>
+<p><img alt="endless crew" src="shots/38-endless-crew.png" loading="lazy"></p>
+<p><strong>What you see:</strong> every room, each with <em>Post a monster</em>. Rivet, Gronk and Carol are posted; "Free set-up: for the first day, moving out is instant."</p>
+<p><strong>Try it:</strong> Endless → <em>Crew</em> → <em>Post a monster</em>.</p>
+<h3>35. Endless: an Overtime run</h3>
+<p><img alt="endless run" src="shots/39-endless-run.png" loading="lazy"></p>
 <p><strong>What you see:</strong> Floor 1 with the bank (gold, souls, crates), crew stamina, 1×/2×/4×/Auto, <em>Clock out</em> and <em>Clock in · floor 1</em>.</p>
-<p><strong>Try it:</strong> post a monster (Crew → <em>Post a monster</em>), then <em>Clock in</em>.</p>
-<h3>35. Endless: the run ends <em>(build cc1f32d6)</em></h3>
-<p><img alt="endless end" src="shots/prev-endless-run-end.png" loading="lazy"></p>
-<p><strong>What you see:</strong> "Overtime is over": the floor-1 party got through with one monster posted, nothing was lost, and <em>File the timesheet</em> closes the run.</p>
-<p><strong>Rough edge:</strong> with one monster posted the first floor is lost at once, so the bank is 0.</p>
-<h3>36. Live events: Shred Week</h3>
-<p><img alt="events" src="shots/33-events-week.png" loading="lazy"></p>
+<p><strong>Try it:</strong> tap <em>Clock in</em>.</p>
+<h3>36. Endless: the run ends</h3>
+<p><img alt="endless end" src="shots/40-endless-run-end.png" loading="lazy"></p>
+<p><strong>What you see:</strong> "Overtime is over": the floor-1 party got through the final boss room, nothing was lost, and <em>File the timesheet</em> closes the run.</p>
+<p><strong>Rough edge:</strong> three D13 monsters lost floor 1 at once, so the bank is 0. That makes a dull first run.</p>
+<h3>37. Live events: Shred Week</h3>
+<p><img alt="events" src="shots/42-events-week.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the headline event (7 days left), steps 1–4, Today's Job ("Land on 8 event stickers"), and the Fire Drill on Wednesday at 16:00.</p>
 <p><strong>Try it:</strong> New · 5 → <em>Live events</em>.</p>
-<h3>37. Live events: the track</h3>
-<p><img alt="track" src="shots/34-events-track.png" loading="lazy"></p>
+<h3>38. Live events: the track</h3>
+<p><img alt="track" src="shots/43-events-track.png" loading="lazy"></p>
 <p><strong>What you see:</strong> 30 steps with Brownie Point targets and rewards: Red Tape, gold, souls, Swag Bags, Raffle Tickets and gems.</p>
 <p><strong>Try it:</strong> Live events → <em>Track</em>.</p>
-<h3>38. Live events: the Shredder (Shred Week's mini-game)</h3>
-<p><img alt="shredder" src="shots/35-events-shredder.png" loading="lazy"></p>
-<p><strong>What you see:</strong> a drop board with the tier odds table (Small 62%, Medium 28%, Large 8.5%, Jackpot 1.5%).</p>
-<p><strong>Rough edge:</strong> this save has 0 Raffle Tickets, so <em>Drop</em> is greyed out and the tour could not play it. The other mini-games rotate in on later weeks; the calendar is in #42.</p>
-<h3>39. Season pass: the preview test kit</h3>
-<p><img alt="season kit" src="shots/36-season-kit.png" loading="lazy"></p>
+<h3>39. Live events: the Shredder (Shred Week's mini-game)</h3>
+<p><img alt="shredder" src="shots/44-events-shredder.png" loading="lazy"></p>
+<p><strong>What you see:</strong> a drop board with the tier odds table (Small 62%, Medium 28%, Large 8.5%, Jackpot 1.5%) and "No blanks". This save starts with 0 Raffle Tickets, so <em>Drop</em> is greyed out.</p>
+<p><strong>Try it:</strong> Live events → <em>The Shredder</em>. Tickets come from track steps 3 and 25 and from ticket stubs.</p>
+<h3>40. Season pass: the preview test kit</h3>
+<p><img alt="season kit" src="shots/45-season-kit.png" loading="lazy"></p>
 <p><strong>What you see:</strong> a box for the preview build only, "5 Swag Bags and 400 Merit", with <em>Grant</em>, above Season 1 · tier 0 of 30.</p>
 <p><strong>Try it:</strong> Live events → <em>Season</em>, or New · 5 → <em>Season pass</em> → <em>Grant</em>.</p>
-<h3>40. Season pass after the kit</h3>
-<p><img alt="season pass" src="shots/37-season-pass.png" loading="lazy"></p>
+<h3>41. Season pass after the kit</h3>
+<p><img alt="season pass" src="shots/46-season-pass.png" loading="lazy"></p>
 <p><strong>What you see:</strong> Merit 400, tier 4 of 30, four tiers to claim. The Payroll Track is free; the Executive Track says it "arrives with the app".</p>
 <p><strong>Try it:</strong> after <em>Grant</em>, tap <em>Claim all</em>.</p>
-<h3>41. The album</h3>
-<p><img alt="album" src="shots/38-season-album.png" loading="lazy"></p>
+<h3>42. The album</h3>
+<p><img alt="album" src="shots/47-season-album.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the Onboarding Season album (0 of 36), Welcome Mugs (featured ×2 this week), ID Badges, <em>Swap</em>, and <strong>Open a Swag Bag</strong>.</p>
 <p><strong>Try it:</strong> Season → <em>Album</em>.</p>
-<h3>42. Opening a Swag Bag</h3>
-<p><img alt="bag" src="shots/39-season-bag.png" loading="lazy"></p>
+<h3>43. Opening a Swag Bag</h3>
+<p><img alt="bag" src="shots/48-season-bag.png" loading="lazy"></p>
 <p><strong>What you see:</strong> three stickers flip out (1, 3, 3), with "Welcome Mugs: new · Trust Falls: new · ID Badges: new" and <em>Open the next bag · 4 left</em>.</p>
 <p><strong>Try it:</strong> Album → <em>Open a Swag Bag</em>. The <em>Calendar</em> tab shows the 7 weeks of events.</p>
+<h3>44. Playing the Shredder</h3>
+<p><img alt="shredder tickets" src="shots/49-shredder-tickets.png" loading="lazy"></p>
+<p><strong>What you see:</strong> the Shredder with 6 Raffle Tickets, ready to <em>Drop</em> or <em>Drop ×5</em>.</p>
+<p><strong>Rough edge:</strong> the preview test kit grants Swag Bags and Merit but no Raffle Tickets, so the tour wrote 6 into the save (<code>liveEvents.tickets</code>). A player on this save could not play it yet.</p>
+<h3>45. A drop</h3>
+<p><img alt="shredder drop" src="shots/51-shredder-result.png" loading="lazy"></p>
+<p><strong>What you see:</strong> the ticket lands in an S slot: "1 × Small · +5.8K gold". The tier is drawn first, and the board only shows it.</p>
+<p><strong>Try it:</strong> with tickets, tap <em>Drop</em>.</p>
+<h3>46. Drop ×5</h3>
+<p><img alt="shredder drop5" src="shots/52-shredder-drop5.png" loading="lazy"></p>
+<p><strong>What you see:</strong> five tickets at once: "3 × Medium, 2 × Small · +46.1K gold", with each landing slot ringed. One ticket is left.</p>
+<p><strong>Try it:</strong> tap <em>Drop ×5</em>.</p>
 <h2>E. A raid on the new HUD</h2>
-<h3>43. The raid HUD</h3>
-<p><img alt="raid hud" src="shots/40-raid-hud.png" loading="lazy"></p>
+<h3>47. The raid HUD</h3>
+<p><img alt="raid hud" src="shots/53-raid-hud.png" loading="lazy"></p>
 <p><strong>What you see:</strong> a Dungeon 13 raid on the new chrome. On top: party HP and roll progress with mini-boss and boss pips ("Long odds"). On the board: +10 stickers. At the bottom: the Shred Week strip and Autopilot · Roll dice · Speed.</p>
 <p><strong>Try it:</strong> from Dungeons, tap <em>Defend</em>.</p>
-<h3>44. Event stickers</h3>
-<p><img alt="stickers" src="shots/41-raid-sticker.png" loading="lazy"></p>
+<h3>48. Event stickers</h3>
+<p><img alt="stickers" src="shots/54-raid-sticker.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the +10 Brownie Point stickers on board tiles. The strip shows which die faces hit one ("2 of 6 faces hit · ~3 BP").</p>
 <p><strong>Try it:</strong> stickers appear only on your newest dungeon's board.</p>
-<h3>45. The Multiplier</h3>
-<p><img alt="multiplier" src="shots/42-raid-multiplier.png" loading="lazy"></p>
+<h3>49. The Multiplier</h3>
+<p><img alt="multiplier" src="shots/55-raid-multiplier.png" loading="lazy"></p>
 <p><strong>What you see:</strong> ×1 free, ×2 for 1 Red Tape, ×5 for 4 Red Tape, plus an <em>On Auto</em> setting (Off, Smart, Always ×2).</p>
 <p><strong>Try it:</strong> tap <em>Multiplier ×1</em> on the strip.</p>
-<h3>46. The raid result</h3>
-<p><img alt="raid end" src="shots/43-raid-end.png" loading="lazy"></p>
+<h3>50. The raid result</h3>
+<p><img alt="raid end" src="shots/56-raid-end.png" loading="lazy"></p>
 <p><strong>What you see:</strong> the 20-hour crew lost this Dungeon 13 party: "The heroes got away with it", with the Quarterly Statement, the reason ("they healed at a campfire"), and <em>Get stronger</em>.</p>
 <p><strong>Try it:</strong> play a raid to the end.</p>
 <hr>
 <h2>Known rough edges</h2>
-<p>1. <strong>"Ready for Dungeon N" and the soft-wall line are not in any room.</strong> They exist only in the kit gallery (#21, #22). <code>progression.readyForNext</code> exists, but <code>HelpMenu</code>'s <code>ready</code> prop is never passed.</p>
-<p>2. <strong>The Treasury still sells contracts for gems</strong> (150 and 600). The Store says contracts are paid in souls and gems never buy power (#25).</p>
-<p>3. <strong>Two prompts at once in raid 1:</strong> the "Tap Roll" coach mark shows over the brief's <em>Open the doors</em> card (#2).</p>
-<p>4. <strong>Raid 2 is still 3 heroes at "Long odds"</strong> right after the teaching win (#6; doc 74 A7).</p>
-<p>5. **A tour tip appears after <em>Skip tour</em>:** "Parties pass an empty boss room…" still showed on Dungeons for a company that skipped (#17).</p>
-<p>6. <strong>Endless changed under the tour:</strong> the newest refresh (6bfdf158) adds <em>Build your first board</em> before the board. The tour does not drive that step yet, so #31–#35 come from build cc1f32d6.</p>
-<p>7. <strong>The Shredder could not be played</strong> on this save (0 Raffle Tickets, #38). No other mini-game was reachable this week.</p>
-<p>8. <strong>The Endless run:</strong> with one monster posted, the first floor is lost at once (#35). This is expected rather than a bug, but it makes a dull first run.</p>
-<p>9. <strong>Sideways drift in automation (a driver artefact):</strong> Playwright's tap scrolls <code>main.v4-app</code> (overflow hidden) sideways, by 77–170 px, when its target is off-screen. A player's finger can't do that. The tour resets it before every shot. It is the same artefact doc 74 A10 saw.</p>
+<p>1. <strong>"Ready for Dungeon N" and the soft-wall line are not in any room.</strong> They exist only in the kit gallery (#21, #22). The lead says I1 has wired them since; they are not in this build.</p>
+<p>2. <strong>The Treasury still sells contracts for gems</strong> (150 and 600). The Store says contracts are paid in souls and gems never buy power (#25). Routed to E5.</p>
+<p>3. <strong>Raid 2 is still 3 heroes at "Long odds"</strong> right after the teaching win (#6; doc 74 A7). Routed to E6.</p>
+<p>4. **A tour tip appears after <em>Skip tour</em>:** "Parties pass an empty boss room…" still showed on Dungeons for a company that skipped (#17). Routed to E6.</p>
+<p>5. <strong>The test kit grants no Raffle Tickets,</strong> so the Shredder can't be played on a normal save until the event track pays some (#44).</p>
+<p>6. <strong>The first Endless run is lost at once</strong> with three D13 monsters posted (#36). Not a crash, but it makes a dull first run.</p>
+<p>7. <strong>Sideways drift in automation (a driver artefact):</strong> Playwright's tap scrolls <code>main.v4-app</code> (overflow hidden) sideways when its target is off-screen. A player's finger can't do that, and the tour resets it before every shot (doc 74 A10).</p>
+<p>Fixed since the first version of this demo: the two prompts at once in raid 1 (now one coach mark per step, #2).</p>
 <h2>Rerun the tour</h2>
 <p>```sh</p>
 <p>git checkout claude/v1-demo &amp;&amp; npm ci</p>
@@ -227,4 +242,4 @@
 <li><code>--url</code> points the tour at a server you already run;</li>
 <li><code>DEMO_DEBUG=1</code> lists the visible buttons whenever a step misses.</li>
 </ul>
-<p>Each step that cannot find its control is written to <code>manifest.json</code> under <code>misses</code>. The full run takes about 7 minutes. The video was re-encoded to VP9 at 15 fps (<code>ffmpeg -crf 45</code>) to keep it at 11 MB.</p></body></html>
+<p>Each step that cannot find its control is written to <code>manifest.json</code> under <code>misses</code>. The full run takes about 9 minutes. The video was re-encoded to VP9 at 15 fps (<code>ffmpeg -crf 45</code>) to keep it at 14 MB.</p></body></html>
