@@ -6181,3 +6181,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - `liveEvents.css` follows the token-only system discipline (token block, then rules on var() and the --t-* scale).
 - `LiveEventsHost.tsx` adds a Town launcher until S7's Events building lands.
 - [Work log](worklogs/claude/20261226-claude-e3-006.md).
+
+<!-- change: 20261226-claude-e3-007 -->
+### 20261226-claude-e3-007 — S2 SEAM: tileDecor on BoardStage; the event strip and Auto's arm in RaidView
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for S2 review.
+- S2-owned files, in a separate commit:
+- With the switch off, every one of these is undefined or null, so the raid room renders exactly as before.
+- Full `npx vitest run` green (see 20261226-claude-e3-008). perf-board-memo and the board tests pass unchanged.
+- S2 may move the strip or restyle it under the S1 kit; the E3 API is `EventRaidStrip`, `useStickerDecor` and `armForAuto`.
+- [Work log](worklogs/claude/20261226-claude-e3-007.md).
