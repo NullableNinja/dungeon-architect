@@ -2,7 +2,7 @@
 // cap lock (L1), the Silent Partners card that is never hidden (L5: count, live "Sell now" estimate, when it is worth
 // it, what they do), one in-tray of every free claim, four department tiles (Branch Offices, Boardroom, Silent
 // Partners, Memo; merge map), the departments' inner rooms filed under them until the Boardroom and Memo rooms land,
-// then search and the places that live elsewhere. Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
+// then Gear and Remodel, and search. Dungeons, Crew, the Tavern, the Forge, the Handbook and Settings live in the bar, the Town and the Menu (S6). Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
 // one place), so tiles and chips carry neutral counts. Clock out is gone: an empty in-tray says when it is a good place to
 // stop. Presentation only; every claim is the engine's own action.
 import { Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -70,9 +70,6 @@ export function deskTiles(c: CompanyState, rows: Record<string, HqRow>, now: num
     tile('treasury', `${abbreviate(c.gems ?? 0)}`, 'gems'),
   ];
 }
-
-/** The places that live elsewhere (the bar, the Town, the Menu), still one tap from HQ. */
-const ELSEWHERE = ['dungeons', 'crew', 'hire', 'gear', 'forge', 'handbook', 'settings'] as const;
 
 interface SearchHit { key: string; name: string; where: string; target: NavTarget; feature?: FeatureId; hq?: string }
 /** Search: every HQ row and every Everything A to Z entry, matched on words (no new content). */
@@ -148,7 +145,7 @@ const FILED: readonly [id: string, under: string][] = [
 export function RankCard({ company: c, onOpen }: { company: CompanyState; onOpen: () => void }) {
   const v = careerView(c), cap = rankCapInfo(c), review = reviewProgress(c);
   const raids = Math.min(v.raids, v.review);
-  return <button type="button" className="hq-career hq-rank ds-press" data-hq="company" data-rank-card onClick={onOpen}>
+  return <button type="button" className="hq-career hq-rank ds-press" data-hq="company" data-rank-card data-intro="hq-career" onClick={onOpen}>
     <span className="ds-ring hq-ring" style={{ ['--v' as string]: review }} aria-hidden="true"><RankBadge rank={c.rank} /></span>
     <span className="hq-career-copy">
       <b>{rankTitle(c.rank)}</b>
@@ -261,6 +258,8 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
           <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small className="hq-st">{t.status}</small>
           {t.count ? <span className="hq-badge" aria-label={`${t.count} to claim`}>{t.count}</span> : null}</button>}</li>)}</ul>
 
+    {rows.gear && <button type="button" className="hq-remodel hq-gear ds-press" data-hq="gear" onClick={() => go(rows.gear!.target, rows.gear!.feature)}>
+      <UiIcon name={rows.gear.icon} /><span><b>Gear</b><small>Inventory, loadouts and auto-equip</small></span><span aria-hidden="true">›</span></button>}
     {isUnlocked(c, 'remodel') && <button type="button" className="hq-remodel ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}>
       <UiIcon name="floor" /><span><b>Remodel Dungeon {front.n}</b><small>{raidHere ? 'Locked during the raid' : `${permitsLeft(front)} permit${permitsLeft(front) === 1 ? '' : 's'} · move rooms and traps on its floor plan`}</small></span><span aria-hidden="true">›</span></button>}
     {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} /></Suspense></DialogScope>}
@@ -286,9 +285,6 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       ? hits.map(h => <li key={h.key}><button type="button" className="hq-hit ds-press" onClick={() => { setQuery(''); go(h.target, h.feature); }}><b>{h.name}</b><small>{h.where}</small><Icon name="next" /></button></li>)
       : <li className="hq-hit-none">Nothing by that name. Try A to Z.</li>}</ul>}
 
-    <nav className="hq-elsewhere" aria-label="Also from HQ">{ELSEWHERE.map(id => { const r = rows[id]; if (!r) return null;
-      return r.locked ? <span key={id} className="hq-chip is-locked" data-hq={id} data-locked={r.feature}><UiIcon name="lock" />{r.name}</span>
-        : <button key={id} type="button" className="hq-chip ds-press" data-hq={id} onClick={() => go(r.target, r.feature)}><UiIcon name={r.icon} />{r.name}</button>; })}</nav>
   </div>;
 }
 

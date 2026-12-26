@@ -6273,6 +6273,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The HQ Silent Partners card's heading is the partner chip ("Partners 0 · offer +52"). The "worth it" advice reads "this sale doubles your partners' bonus", and counts are abbreviated. Merged claude/v1-build 243ff90.
 - Gates: tsc 0; vitest 2,579 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-002.md).
 
+
+
 <!-- change: 20261226-claude-v1-i1-001 -->
 ### 20261226-claude-v1-i1-001 — I1: K1 kit, S3 Crew, S4 Gear and S5 HQ integrated into claude/v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (I1, UI integrator and design reviewer). Branch `claude/v1-ui`, to the lead.
@@ -6357,6 +6359,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Partners card stays on paper, with only Review in mustard. Locked inner rooms collapse to "N more open as you go deeper", and locks are no longer red. Locks read "Opens at Dungeon N" throughout.
 - Dropping the quick-link chips waits on I1, because shared navigation tests use those ids.
 - Gates: tsc 0; vitest 2,581 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-004.md).
+
+<!-- change: 20261226-claude-v1-s5-005 -->
+### 20261226-claude-v1-s5-005 — S5: the Career sheet, and K1's kit on the HQ hub
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- **HQ:** the cap and partners use K1's `LockChip` and `PartnerChip`.
+- **Career sheet:** `hq/CareerSheet.tsx` replaces `empire/Career` in the Company room. It has the ladder, "Rank N+1 gives", the attributes with ×1/×10/Max, Upgrade toward promotion, the meters, and an always-visible "File for promotion" with its reason. `data-intro="hq-might"` is on Might.
+- Fixed an axe finding on the scrolling ladder.
+- **Gates:** tsc 0; vitest 2,614 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-005.md).
+
+<!-- change: 20261226-claude-v1-s5-006 -->
+### 20261226-claude-v1-s5-006 — S5: the Remodel entry on HQ
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Once Remodel opens, HQ shows "Remodel Dungeon N · K permits". The row opens the existing FranchiseEditor for the frontier dungeon and is disabled during a raid there.
+- The promotion ceremony already exists (V04App `Ceremony`, lead-owned), so it was not duplicated.
+- Gates: tsc 0; vitest 2,615 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-006.md).
 
 <!-- change: 20261226-claude-v1-i1-002 -->
 ### 20261226-claude-v1-i1-002 — I1: S7 Town, S2 raid HUD, S4 and S5 follow-ups integrated into claude/v1-ui
@@ -6503,21 +6520,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-s2-006 — S2: K1's kit; gold + opens the wallet sheet; N8 odds; walkthrough names; E3 tileDecor; E2 mirrored
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on I1's rulings. Merges claude/v1-ui. Display and seams only: no engine, save or replay change, and the shipped board's art and geometry are unchanged. [Work log](worklogs/claude/20261226-claude-v1-s2-006.md).
 
-<!-- change: 20261226-claude-v1-s5-005 -->
-### 20261226-claude-v1-s5-005 — S5: the Career sheet, and K1's kit on the HQ hub
-- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
-- **HQ:** the cap and partners use K1's `LockChip` and `PartnerChip`.
-- **Career sheet:** `hq/CareerSheet.tsx` replaces `empire/Career` in the Company room. It has the ladder, "Rank N+1 gives", the attributes with ×1/×10/Max, Upgrade toward promotion, the meters, and an always-visible "File for promotion" with its reason. `data-intro="hq-might"` is on Might.
-- Fixed an axe finding on the scrolling ladder.
-- **Gates:** tsc 0; vitest 2,614 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-005.md).
-
-<!-- change: 20261226-claude-v1-s5-006 -->
-### 20261226-claude-v1-s5-006 — S5: the Remodel entry on HQ
-- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
-- Once Remodel opens, HQ shows "Remodel Dungeon N · K permits". The row opens the existing FranchiseEditor for the frontier dungeon and is disabled during a raid there.
-- The promotion ceremony already exists (V04App `Ceremony`, lead-owned), so it was not duplicated.
-- Gates: tsc 0; vitest 2,615 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-006.md).
-
 <!-- change: 20261226-claude-v1-i1-004 -->
 ### 20261226-claude-v1-i1-004 — I1: v0.32.0 base, K1 HUD and sheets, S2 raid wallet and odds, S5 Career sheet in claude/v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
@@ -6544,3 +6546,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-s4-004 — lead-owned one-liner: V04App mounts S4's wallet
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
 - `V04App.tsx` imports `WalletSheet` from `./CurrencySheet` instead of `./shell/Hud`: same props, same mount. A separate commit for the lead (doc 78 §2). [Work log](worklogs/claude/20261226-claude-v1-s4-004.md).
+
+<!-- change: 20261226-claude-v1-s5-007 -->
+### 20261226-claude-v1-s5-007 — S5: HQ's quick-link chips retired (S6's Menu covers them); the E6 coach target on the rank card
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The chip row is gone: the bar, the Town and S6's Menu reach those rooms. Gear keeps one HQ row ("HQ › Gear").
+- v10-navigation and v1-a11y now reach those rooms the way a player would. `data-intro="hq-career"` is on the rank card.
+- Gates: tsc 0; vitest 2,645 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-007.md).
