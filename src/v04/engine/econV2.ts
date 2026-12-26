@@ -74,6 +74,9 @@ export const ECON_V2 = {
     raidsPerHour: 10,
     /** Lead ruling 2026-12-26 (Q2: the 1 h wall was never reached in play): about 20 minutes of current income. */
     wallHours: 1 / 3,
+    /** D1 to `earlyWallUntil` clear in under an hour, so their wall is `earlyWallHours` (5 min; Q2 G2: at 20 min D2, D3 and D5 often never showed it). */
+    earlyWallHours: 1 / 12,
+    earlyWallUntil: 5,
     /** The wall level where a track has no gold price (crew levels, Remodel): option D's level 40. */
     par: 40,
     /** "Near the wall" from this share of the wall level. */
@@ -115,9 +118,11 @@ export const magStep = (n: number) => {
 /**
  * The dungeon whose magnitude prices rank r's training (doc 70 §3.6, the inverse of the rank cap 1 + ⌈n/2⌉): rank r at
  * Dr up to rank 3 (today's early game earns rank 2 in D2; Q2 measured rank 3 at 0.75 h on "rank 2 at D1"), then 2r − 3
- * (rank 4 → D5, 8 → D13). Both rules give D3 at rank 3, so there is no jump.
+ * (rank 4 → D5, 8 → D13). Both rules give D3 at rank 3, so there is no jump. Past rank 8, r + 5 (rank 9 → D14,
+ * 12 → D17): lead ruling 2026-12-26, Q2 measured ranks 9–12 taking 2.5–5.7 h to reach against 1–2 h; past D13 a
+ * dungeon is ×10, so 2r − 3 there made every rank ×100.
  */
-export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); return r <= 3 ? r : 2 * r - 3; };
+export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); return r <= 3 ? r : r <= 8 ? 2 * r - 3 : r + 5; };
 /** The dungeon whose level cap (doc 70 §3.6.5: +15 a dungeon to 90, then +10; E8 owns the cap) first admits item level L: gear of level L is priced at that dungeon's magnitude. */
 export const dungeonForLevel = (level: number) => { const L = Math.max(1, Math.floor(Number.isFinite(level) ? level : 1)); return L <= 90 ? Math.ceil(L / 15) : 6 + Math.ceil((L - 90) / 10); };
 /**

@@ -89,25 +89,28 @@ describe('switch on (option D): the magnitude ladder', () => {
     expect(levelCost(c, 'rank', 'nope', 5)).toBe(attributeCost(5, c.rank)); // unknown id: no throw
     expect(levelCost(c, 'rank', 'might', 1)).toBe(0);
   });
-  it('training: rank r is priced at Dungeon r up to rank 3, then 2r − 3 (rank 4 → D5, 8 → D13)', () => {
+  it('training: rank r is priced at Dungeon r up to rank 3, then 2r − 3 to rank 8, then r + 5', () => {
     on();
     const at = (r: number, n: number) => expect(attributeCost(5, r) / attributeCost(5, 1) / (magnitude(n) / magnitude(1))).toBeCloseTo(1, 2);
-    at(2, 2); at(3, 3); at(4, 5); at(8, 13);
+    at(2, 2); at(3, 3); at(4, 5); at(8, 13); at(9, 14); at(12, 17); // past rank 8: r + 5 (lead ruling)
   });
 });
 
-describe('softWall (lead ruling: about 20 minutes of income; and a move-on line while Ready)', () => {
+describe('softWall (lead ruling: about 20 minutes of income, 5 in D1–D5; and a move-on line while Ready)', () => {
   const setTile = (c: CompanyState, n: number, i: number, level: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, tiles: d.tiles.map((t, k) => (k === i ? { ...t, level } : t)) } : d)) });
   it('the wall is the first level costing more than wallHours of raid income, the same level in D1 and D5', () => {
     on();
-    const c = withDungeons(6, 5), i = trapIndex(c, 1);
-    const w1 = softWall(c, 'trap', `1:${i}`).wallLevel, w5 = softWall(c, 'trap', `5:${i}`).wallLevel;
-    expect(w1).toBeGreaterThan(15); expect(w1).toBeLessThan(45);
-    expect(Math.abs(w5 - w1)).toBeLessThanOrEqual(1); // scale-free
-    const budget = ECON_V2.curve.wallHours * ECON_V2.curve.raidsPerHour * raidPot(1, 1, false);
+    const c = withDungeons(10, 9), i = trapIndex(c, 1);
+    const w4 = softWall(c, 'trap', `6:${i}`).wallLevel, w7 = softWall(c, 'trap', `9:${i}`).wallLevel, w1 = softWall(c, 'trap', `1:${i}`).wallLevel;
+    expect(w4).toBeGreaterThan(15); expect(w4).toBeLessThan(45);
+    expect(Math.abs(w7 - w4)).toBeLessThanOrEqual(1); // scale-free from D6
+    expect(w1).toBeLessThan(w4); // D1–D5: the early 5-minute wall
+    const budget = ECON_V2.curve.wallHours * ECON_V2.curve.raidsPerHour * raidPot(6, 1, false);
     expect(ECON_V2.curve.wallHours).toBeCloseTo(1 / 3, 9);
-    expect(levelCost(c, 'trap', `1:${i}`, w1 + 1)).toBeGreaterThan(budget);
-    expect(levelCost(c, 'trap', `1:${i}`, w1)).toBeLessThanOrEqual(budget);
+    expect(levelCost(c, 'trap', `6:${i}`, w4 + 1)).toBeGreaterThan(budget);
+    expect(levelCost(c, 'trap', `6:${i}`, w4)).toBeLessThanOrEqual(budget);
+    const early = ECON_V2.curve.earlyWallHours * ECON_V2.curve.raidsPerHour * raidPot(1, 1, false);
+    expect(levelCost(c, 'trap', `1:${i}`, w1 + 1)).toBeGreaterThan(early);
   });
   it('below, near, past; past shows the line once the next dungeon is open', () => {
     on();
@@ -116,7 +119,7 @@ describe('softWall (lead ruling: about 20 minutes of income; and a move-on line 
     expect(softWall(setTile(c, 1, i, Math.ceil(w * 0.85)), 'trap', id).state).toBe('near');
     const past = softWall(setTile(c, 1, i, w + 12), 'trap', id);
     expect(past).toMatchObject({ state: 'past', home: 1, moveOn: 2 });
-    expect(past.hours).toBeGreaterThan(1);
+    expect(past.hours).toBeGreaterThan(0);
     expect(past.line).toMatch(/^Each level now takes ~\d+ (h|min) · Dungeon 2 pays ×100$/);
     expect(softWall(setTile(c, 1, i, 1), 'trap', id).line).toBe('');
   });
@@ -129,11 +132,13 @@ describe('softWall (lead ruling: about 20 minutes of income; and a move-on line 
     expect(w.state).not.toBe('past');
     expect(w).toMatchObject({ moveOn: 2, line: 'Dungeon 2 pays ×100 — time to move on' });
   });
-  it('no line while the next dungeon is not open', () => {
+  it('before the next dungeon is open, past the wall, the line points at the clear (lead ruling)', () => {
     on();
     const open = withDungeons(1, 0), i = trapIndex(open, 1);
     const w = softWall(open, 'trap', `1:${i}`);
-    expect(softWall(setTile(open, 1, i, w.wallLevel + 20), 'trap', `1:${i}`)).toMatchObject({ state: 'past', moveOn: null, line: '' });
+    expect(softWall(setTile(open, 1, i, w.wallLevel + 20), 'trap', `1:${i}`)).toMatchObject({ state: 'past', moveOn: null });
+    expect(softWall(setTile(open, 1, i, w.wallLevel + 20), 'trap', `1:${i}`).line).toMatch(/^Each level now takes ~\d+ (h|min) · clear this dungeon to reach ×100$/);
+    expect(softWall(setTile(open, 1, i, 1), 'trap', `1:${i}`).line).toBe('');
   });
 });
 

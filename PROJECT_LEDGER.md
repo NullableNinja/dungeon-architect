@@ -7178,3 +7178,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` b85988d.
 - Resolved the roster.ts conflict (E8's promotionTarget, E1b's promoteFee) and removed a duplicated ledger entry.
 - New `tools/sim/boardProbe.ts` and `q2Board.sim.ts`. The board guard is a todo, owned by E1b. [Work log](worklogs/claude/20261226-claude-v1-q2-021.md).
+
+<!-- change: 20261226-claude-v1-e1-018 -->
+### 20261226-claude-v1-e1-018 — E1b: soft-wall line before the clear ("clear this dungeon to reach ×1,000"), a 5-min wall in D1–D5, rank 9+ training at D(r + 5)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. Lead rulings on Q2's guards (b9c20ef).
+- Line coverage, 4 seeds: D3–D13 4/4, D2 2/4. 8 seeds: smoke 81.7% / 85.5%, wall 53.4%, seller 62.7%.
+- Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-018.md).

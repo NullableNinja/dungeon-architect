@@ -73,7 +73,8 @@ export interface SoftWall {
   hours: number;
   /**
    * The soft-wall line for the level button, '' when none: past the price wall with the next dungeon open, "Each level
-   * now takes ~1 h · Dungeon 5 pays ×1,000"; or, whenever readyForNext is ready, "Dungeon 5 pays ×1,000 — time to move on".
+   * now takes ~1 h · Dungeon 5 pays ×1,000"; past it before the next dungeon is open, "Each level now takes ~25 min ·
+   * clear this dungeon to reach ×1,000"; or, whenever readyForNext is ready, "Dungeon 5 pays ×1,000 — time to move on".
    */
   line: string;
 }
@@ -226,7 +227,7 @@ export function softWall(state: CompanyState, track: Track, id: string): SoftWal
 function softWallCore(state: CompanyState, track: Track, id: string): SoftWall {
   const c = C(), it = item(state, track, id);
   const nextFirst = nextDungeonPrice(state, track, it);
-  const hourly = hourlyFor(state, track, it), budget = hourly * c.wallHours;
+  const hourly = hourlyFor(state, track, it), budget = hourly * (it.home <= c.earlyWallUntil ? c.earlyWallHours : c.wallHours);
   let wallLevel = c.par;
   if (ECON_V2.enabled && listPrice(state, track, it, 2) > 0) {
     let lo = 2, hi = 2;
@@ -241,7 +242,10 @@ function softWallCore(state: CompanyState, track: Track, id: string): SoftWall {
   const hours = hourly > 0 && nextCost > 0 ? finiteCap(nextCost / hourly) : 0;
   const hasNext = frontier(state) > it.home || cleared(state, it.home);
   const moveOn = st === 'past' && hasNext ? it.home + 1 : null;
-  const line = moveOn && hours > 0 ? `Each level now takes ${hoursText(hours)} · Dungeon ${moveOn} pays ${paysLabel(it.home, moveOn)}` : '';
+  // Lead ruling (Q2 G2, option b): past the wall before the next dungeon is open, the line points at the clear.
+  const line = !(st === 'past' && hours > 0) ? ''
+    : moveOn ? `Each level now takes ${hoursText(hours)} · Dungeon ${moveOn} pays ${paysLabel(it.home, moveOn)}`
+    : `Each level now takes ${hoursText(hours)} · clear this dungeon to reach ${paysLabel(it.home, it.home + 1)}`;
   return { track, id, home: it.home, level: it.level, wallLevel, state: st, progress, nextCost, vsNextDungeon, moveOn, hours, line };
 }
 
