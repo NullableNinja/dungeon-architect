@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for fixtures and the source scan; the browser project has no Node types.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { V04_SAVE_KEY } from '../src/v04/engine/save';
+import { V04_SAVE_KEY, decodeSave, encodeSave } from '../src/v04/engine/save';
 import { resetGuide } from '../src/v04/ui/guide/queue';
 import { BUILD } from '../src/v04/ui/buildInfo';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
@@ -17,6 +17,11 @@ import { FOE_POOLS } from '../src/v04/engine/siteVisitData';
 import { FieldReportV2, shareInput } from '../src/v04/ui/siteVisit/FieldReport';
 import { layoutVisitCard } from '../src/v04/ui/siteVisit/visitShareCard';
 
+import { boardTick, chooseDirective, envelopesPending, openEnvelope } from '../src/v04/engine/boardMeeting';
+import { arrange } from '../src/v04/engine/simulate';
+import { HqDesk, deskTiles } from '../src/v04/ui/hq/HqDesk';
+import { inTray } from '../src/v04/ui/hq/inTray';
+import { hqGroups } from '../src/v04/ui/rooms';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -129,3 +134,68 @@ describe('hotfix-002: the Field Report names the rival\u2019s staff, never by a 
   });
 });
 
+describe('hotfix-003: an opened, unanswered Board Meeting letter stays pending until a directive is chosen', () => {
+  const H = 3_600_000, T0 = 1_000 * H, TODAY = '2026-12-26';
+  /** Dungeon 3 cleared (Board Meetings open in the rollout), one envelope on the desk, then opened. */
+  const atDesk = (seed: string): CompanyState => {
+    const c = newCompany(seed);
+    const done = [1, 2, 3].map(n => ({ ...(n === 1 ? c.dungeons[0]! : newDungeon(c.seed, n, 0)), cleared: true, firstSession: undefined }));
+    return boardTick(arrange({ ...c, dungeons: [...done, newDungeon(c.seed, 4, 0)], seen: ['orientation', 'forks', 'cards', 'unlocks:baseline'] }, 4), T0);
+  };
+  const LETTER = /letter awaiting your answer/i;
+  const tileOf = (c: CompanyState) => {
+    const rows = Object.fromEntries(hqGroups(c, T0, TODAY).flatMap(g => g.rows).map(r => [r.id, r]));
+    const t = deskTiles(c, rows, T0).find(x => x.id === 'board_meeting')!;
+    return `${t.value} ${t.note ?? t.caption}`;
+  };
+  const trayText = (c: CompanyState) => inTray(c, T0, TODAY).map(i => `${i.label} | ${i.detail}`).join('\n');
+
+  it('the sealed envelope shows on the tile and in the tray; opened, it shows as a letter awaiting your answer', () => {
+    const sealed = atDesk('hf3-a');
+    expect(sealed.boardMeeting).toMatchObject({ held: 1, offer: null });
+    expect(tileOf(sealed)).toBe('1 envelope');
+    expect(trayText(sealed)).toMatch(/1 sealed envelope/);
+
+    const open = openEnvelope(sealed, T0);
+    expect(open.boardMeeting).toMatchObject({ held: 0 });
+    expect(open.boardMeeting!.offer).toHaveLength(3);
+    expect(tileOf(open)).not.toBe('0 envelopes');
+    expect(tileOf(open)).toMatch(LETTER);
+    expect(trayText(open)).toMatch(LETTER);
+    expect(envelopesPending(open, T0)).toBe(1);
+  });
+
+  it('a reload mid-letter keeps it pending, on the tile and in the tray', () => {
+    const open = openEnvelope(atDesk('hf3-b'), T0);
+    const loaded = decodeSave(encodeSave(open));
+    expect(loaded.boardMeeting).toEqual(open.boardMeeting);
+    expect(tileOf(loaded)).toMatch(LETTER);
+    expect(trayText(loaded)).toMatch(LETTER);
+  });
+
+  it('choosing a directive (or declining all) answers it: the letter leaves the tile and the tray', () => {
+    const open = openEnvelope(atDesk('hf3-c'), T0);
+    const chosen = chooseDirective(open, 0);
+    expect(tileOf(chosen)).toBe('3 raids left');
+    expect(trayText(chosen)).not.toMatch(LETTER);
+    const declined = chooseDirective(open, null);
+    expect(tileOf(declined)).not.toMatch(LETTER);
+    expect(trayText(declined)).not.toMatch(LETTER);
+    expect(envelopesPending(declined, T0)).toBe(0);
+  });
+
+  it('with another envelope sealed behind it, the tray shows both and the HQ desk renders the letter', async () => {
+    const open = openEnvelope(atDesk('hf3-d'), T0);
+    const two = boardTick(open, T0 + 12 * H); // the next envelope arrives while the letter waits
+    expect(two.boardMeeting).toMatchObject({ held: 1 });
+    const tray = inTray(two, T0 + 12 * H, TODAY).map(i => i.label).join('\n');
+    expect(tray).toMatch(LETTER);
+    expect(tray).toMatch(/1 sealed envelope/);
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await reactAct(async () => root.render(<HqDesk company={open} act={() => {}} now={T0} today={TODAY} groups={hqGroups(open, T0, TODAY)} onGo={() => {}} onAtoZ={() => {}} />));
+    expect(host.querySelector('.hq-tile[data-hq="board_meeting"]')!.textContent).toMatch(LETTER);
+    expect(host.querySelector('.hq-tray')!.textContent).toMatch(LETTER);
+    await reactAct(async () => root.unmount()); host.remove();
+  });
+});

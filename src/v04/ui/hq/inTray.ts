@@ -5,7 +5,7 @@
 import type { CompanyState } from '../../engine/company';
 import { claimablePages, claimPageReward, PAGE_REWARD, SPECIAL_PAGE, SPECIAL_REWARD } from '../../engine/album';
 import { awaySummary, collectAll } from '../../engine/away';
-import { envelopesHeld } from '../../engine/boardMeeting';
+import { envelopesHeld, letterAwaiting } from '../../engine/boardMeeting';
 import { claimObjective, DAILY_REWARD, ensureDaily, objectiveDone } from '../../engine/daily';
 import { hirePrice } from '../../engine/actions';
 import { attributeCost, canPromote, rankCap } from '../../engine/economy';
@@ -50,6 +50,7 @@ export function inTray(c: CompanyState, now: number, today: string): TrayItem[] 
   const front = frontierOf(c), idle = breakRoom(c).length;
   if (idle > 0 && c.raid?.dungeon !== front.n && emptyDesks(dungeonOf(c, front.n), c) > 0) out.push({ id: 'staff', kind: 'staff', verb: 'Post', label: `${idle} idle monster${idle === 1 ? '' : 's'} in the break room`, detail: 'Post them at the frontier, strongest first', run: x => autoStaff(x, frontierOf(x).n) });
   if (isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings')) {
+    if (letterAwaiting(c, now)) out.push({ id: 'letter', kind: 'envelope', verb: 'Open', label: 'Board Meeting: a letter awaiting your answer', detail: 'Choose a directive for your next 3 raids, or decline them all.', go: { room: 'company', company: 'board_meeting' } });
     const n = envelopesHeld(c, now);
     if (n > 0) out.push({ id: 'envelope', kind: 'envelope', verb: 'Open', label: `Board Meeting: ${n} sealed envelope${n === 1 ? '' : 's'}`, detail: 'A directive for your next 3 raids. It never expires.', go: { room: 'company', company: 'board_meeting' } });
   }

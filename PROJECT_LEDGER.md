@@ -5431,3 +5431,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 2 of the v0.31 hotfix.
 - Cause: `foeCombatant` named an unnamed foe by its id, so the best moment read "… hit chimera_liaison for …". Fix: `foeName` (display name) for the battle unit and the day note; `foeLabel` in `momentLine` maps an older save's stored id. The timeline, loss story and notes checked clean.
 - Regression tests in `tests/hotfix-v031.test.tsx` (every foe tier; report and share card) failed before and pass after. The P6 replay test now maps names back to ids before fingerprinting: 85/85 identical event for event (names only changed). tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-002.md).
+
+<!-- change: 20261226-claude-hotfix-003 -->
+### 20261226-claude-hotfix-003 — an opened, unanswered Board Meeting letter stays on the HQ tile and in the in-tray
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 3 of the v0.31 hotfix.
+- Cause: opening moves the envelope from `held` to `offer`; the HQ tile, in-tray and Company badge counted only `held`, so the letter showed "0 envelopes" and left the tray. Fix: `letterAwaiting` / `envelopesPending` in boardMeeting.ts; the tile reads "1 letter awaiting your answer" and the tray adds "Board Meeting: a letter awaiting your answer" until a directive is chosen or declined; the badge counts it. The save already kept `offer`; a reload mid-letter is covered by test.
+- Regression tests in `tests/hotfix-v031.test.tsx` (4) failed before and pass after; related HQ, tray, town and Board Meeting suites pass; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-003.md).

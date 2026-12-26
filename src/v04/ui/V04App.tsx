@@ -41,7 +41,7 @@ import { useCues } from './juice/sfx'; // v1.0 B8: the ceremony's own cues
 import { DailyBriefingPanel } from './DailyBriefing';
 import { requestOrientation } from './help/seen';
 import { awaySummary, collectAll, markPresent } from '../engine/away';
-import { boardTick, envelopesHeld } from '../engine/boardMeeting'; // v1.0 R-061
+import { boardTick, envelopesPending } from '../engine/boardMeeting'; // v1.0 R-061
 import { autoStaff } from '../engine/staffing';
 import { dismissOutcome } from '../engine/raid';
 // v0.8 WP-05 / WP-11
@@ -102,7 +102,7 @@ const DEFER_FIRST_READ = typeof ResizeObserver === 'function' && typeof requestA
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
   // v0.8 rollout: no dot for a department the player cannot see yet (the Briefing, Case Files).
   const b = freeClaims(isUnlocked(c, 'daily_briefing') ? c : { ...c, daily: null }, now, localDateKey(new Date(now)));
-  return { ...b, company: (b.company && isUnlocked(c, 'case_files')) || companyBadge(c) || (isUnlocked(c, 'board_meetings') && envelopesHeld(c, now) > 0) }; // v1.0 R-061: a sealed envelope is free to open
+  return { ...b, company: (b.company && isUnlocked(c, 'case_files')) || companyBadge(c) || (isUnlocked(c, 'board_meetings') && envelopesPending(c, now) > 0) }; // v1.0 R-061: a sealed envelope is free to open (v0.31: so is answering an opened letter)
 }
 /**
  * v0.9.2 R-012 (DANA-09): the Company tab is badged while a training level costs nothing (the first level of each
