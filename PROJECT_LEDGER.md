@@ -5524,3 +5524,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer).
 - The v2 kit at 2d79bd7 is re-taken; the screens use portrait cards, paper tabs, the riveted detail panel, footers and a deep-red Claim.
 - review.cjs: 0 fails, 0 banned words, 0 errors on both rooms. `validate.py` PASS. [Work log](worklogs/claude/20261226-claude-bestiary-005.md).
+
+<!-- change: 20261226-claude-bestiary-006 -->
+### 20261226-claude-bestiary-006 — Bestiary gems trimmed from 610 to 400 for an 11–14 h cycle one; grade pages carry their unlock dungeons
+- Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer).
+- The economy designer measured cycle one at about 11–14 h of play, short of monetization's 15-week condition for 610, so the total is now 400. Early pages are unchanged.
+- The grade pages fill from D3, D5, D7, D9 and D11.
+- Draft, pending Tommy. `validate.py` PASS; review.cjs clean. [Work log](worklogs/claude/20261226-claude-bestiary-006.md).
