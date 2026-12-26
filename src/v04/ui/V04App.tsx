@@ -20,7 +20,7 @@ import { StaffCameo } from './StaffCameo';
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
 import { Explainer, HandbookDrawer, ScreenExplainer, setExplainerVisit } from './help/Help';
-import { PreviewHub } from './preview/PreviewHub'; // doc 78 §6: the "New in preview" hub (nothing unless a v1.0 switch is on)
+import { PreviewHub, previewHubHidden } from './preview/PreviewHub'; // doc 78 §6: the "New in preview" hub (nothing unless a v1.0 switch is on)
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import { useBack } from './nav';
@@ -568,7 +568,7 @@ export function V04App() {
     <LiveEventsHost company={company} act={act} launcher={room === 'town' && !company.raid} />{/* v1.0 E3 live events */}
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => { setShellSheet(null); setBookPage(undefined); }} company={company} initial={bookPage} onGo={go} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     <ToastHost collapsed={levelUpLine} />
-    <PreviewHub company={company} act={act} />
+    <PreviewHub company={company} act={act} hidden={previewHubHidden(company, room)} />{/* Q1-020 */}
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
     {/* Package D §9: the memo and the shift report are popups of the one queue; their sheets take that turn */}

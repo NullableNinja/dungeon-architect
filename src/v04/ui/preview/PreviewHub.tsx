@@ -1,6 +1,7 @@
 import { Suspense, useMemo, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { featureOn } from '../../engine/features';
+import { introActive } from '../../engine/intro/progress';
 import type { Act } from '../act';
 import type { PreviewEntry } from './types';
 import './preview.css';
@@ -11,7 +12,13 @@ export const PREVIEW_ENTRIES: PreviewEntry[] = Object.values(modules).map(m => m
   .sort((a, b) => (a.order ?? 50) - (b.order ?? 50) || a.label.localeCompare(b.label));
 
 /** Doc 78 §6: the "New in preview" button and sheet. Renders nothing unless at least one entry's switch is on. */
-export function PreviewHub({ company, act }: { company: CompanyState; act: Act }) {
+/** Q1-020: the floating button stays off a raid (open or minimised), the Dungeons results and the walkthrough. */
+export function previewHubHidden(c: Pick<CompanyState, 'raid' | 'lastOutcome' | 'intro'>, room: string): boolean {
+  return !!c.raid || (room === 'dungeons' && !!c.lastOutcome) || introActive(c);
+}
+
+/** Q1-020: `hidden` keeps the floating button off a raid, its results and the walkthrough (it covered Next raid). */
+export function PreviewHub({ company, act, hidden = false }: { company: CompanyState; act: Act; hidden?: boolean }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const live = useMemo(() => PREVIEW_ENTRIES.filter(e => featureOn(e.id)), []);
@@ -19,7 +26,7 @@ export function PreviewHub({ company, act }: { company: CompanyState; act: Act }
   const current = live.find(e => e.label === active);
   const close = () => setActive(null);
   return <>
-    {!open && <button type="button" className="pv-fab" onClick={() => setOpen(true)} aria-label={`New · ${live.length}: new features in preview`}>New · {live.length}</button>}
+    {!open && !hidden && <button type="button" className="pv-fab" onClick={() => setOpen(true)} aria-label={`New · ${live.length}: new features in preview`}>New · {live.length}</button>}
     {open && <div className="pv-sheet" role="dialog" aria-modal="true" aria-label="New in preview">
       {current
         ? <div className="pv-screen">
