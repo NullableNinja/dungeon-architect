@@ -210,14 +210,14 @@ export function FootBar({ count, label, children }: { count: ReactNode; label?: 
  * A wallet pill: cream, the currency icon, the bold number and a gold "+" disc. The whole pill opens the wallet
  * sheet (the shell's Hud uses the same classes: .ds-coin / .ds-coin-stub / .ds-coin-n / .ds-coin-plus).
  */
-export function WalletPill({ icon, value, label, onOpen, plus = true, currency }: { icon: Art; value: ReactNode; label: string; onOpen: () => void; plus?: boolean; currency?: string }) {
-  return <button type="button" className="ds-coin k-pill ds-press" data-currency={currency} aria-label={label} aria-haspopup="dialog" onClick={onOpen}>
+export function WalletPill({ icon, value, label, onOpen, plus = true, currency, title }: { icon: Art; value: ReactNode; label: string; onOpen: (e: React.MouseEvent<HTMLButtonElement>) => void; plus?: boolean; currency?: string; title?: string }) {
+  return <button type="button" className="ds-coin k-pill ds-press" data-currency={currency} aria-label={label} aria-haspopup="dialog" title={title} onClick={onOpen}>
     <span className="ds-coin-stub">{art(icon, 'v4-ui-icon')}<span className="ds-coin-n">{value}</span>
       {plus && <span className="ds-coin-plus" aria-hidden="true"><Icon name="plus" /></span>}</span>
   </button>;
 }
 /** The rank badge: a gold ring filling toward the next review, the rank pin inside, the number on a gold disc. */
-export function RankRing({ rank, progress, pin, label, onOpen }: { rank: number; progress: number; pin?: Art; label: string; onOpen: () => void }) {
+export function RankRing({ rank, progress, pin, label, onOpen }: { rank: number; progress: number; pin?: Art; label: string; onOpen: (e: React.MouseEvent<HTMLButtonElement>) => void }) {
   return <button type="button" className="ds-rank ds-press" aria-label={label} onClick={onOpen}>
     <span className="ds-ring" style={{ ['--v' as string]: Math.max(0, Math.min(1, progress)) }}>{art(pin, 'v4-rank-badge')}</span>
     <span className="ds-rank-n" aria-hidden="true">{rank}</span>
@@ -326,6 +326,25 @@ export function NextCard({ kicker = 'Next', title, meta, icon, go = 'Go', done, 
  */
 export function ReadyCard({ dungeon, mult, meta, icon, onGo }: { dungeon: number; mult?: number; meta?: ReactNode; icon?: Art; onGo: () => void }) {
   return <NextCard ready kicker="Ready" title={<>Ready for Dungeon {dungeon} · it pays {kitMult(mult ?? ladderStep(dungeon))}</>} meta={meta} icon={icon} go="Go" onGo={onGo} />;
+}
+
+/* ------------------------------------------------------------------------------------------------ sheet */
+/**
+ * The v2 sheet body for a room's own sheets. Open, close, focus, Back and drag stay with paper.tsx's `<Drawer>` (the
+ * overlay queue and the back stack live there); the v2 look of every Drawer comes from shell/v2-shell.css. Put this inside a
+ * Drawer for the standard layout: one line of why, the content, one primary, at most one secondary (LANGUAGE §4 Sheet).
+ */
+export function SheetBody({ why, children, primary, secondary }: { why?: ReactNode; children?: ReactNode; primary?: ReactNode; secondary?: ReactNode }) {
+  return <div className="k-sheet-body">
+    {why != null && <p className="k-why">{why}</p>}
+    {children}
+    {(primary != null || secondary != null) && <div className="k-sheet-act">{primary}{secondary}</div>}
+  </div>;
+}
+/** A first-time explainer card in the v2 look (gold frame): a kicker, the text, Got it. */
+export function ExplainerCard({ kicker = 'New policy', children, onDone, more }: { kicker?: string; children: ReactNode; onDone: () => void; more?: ReactNode }) {
+  return <div className="k-explainer"><span className="k-next-k">{kicker}</span><div className="k-explainer-text">{children}</div>
+    <div className="k-sheet-act"><KitButton variant="primary" onClick={onDone}>Got it</KitButton>{more}</div></div>;
 }
 
 /* ------------------------------------------------------------------------------------------------ street */
