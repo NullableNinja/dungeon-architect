@@ -6765,3 +6765,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e2-008 -->
 ### 20261226-claude-v1-e2-008 — E2: the Endless Dungeon in the "New in preview" hub
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `ui/endless/previewEntry.tsx` renders `EndlessScreen` (with E2b's Overtime) for Tommy's preview. Evidence: `tsc` 0; endless UI 8 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-008.md).
+
+<!-- change: 20261226-claude-v1-e2-009 -->
+### 20261226-claude-v1-e2-009 — E2: the preview build can open the Endless Dungeon early, with a starter ticket
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), at the lead's request. `openEndlessEarly` opens it with `early: true` and one Overtime ticket. `EndlessScreen` offers "Open it early" only in `VITE_PREVIEW` builds and shows "Preview: unlocked early". The real game is unchanged. Evidence: `tsc` 0; `tests/endless-preview.test.tsx` 4 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-009.md).

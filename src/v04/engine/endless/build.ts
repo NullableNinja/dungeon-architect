@@ -22,6 +22,9 @@ import { talentBonus } from '../talents';
 import { BOARDS, FIRST_BOARD, boardDef, boardEarned, generatorDungeonFor, layoutDef, layoutOpen, type BoardDef, type BoardId, type LayoutId } from './catalogue';
 import { bestFloorOf, bonusPermits, endlessDungeon, endlessOpen, endlessLockLine, everCleared, themeOfKit, tierOf, type EndlessState } from './state';
 import { keepHeld, SHIFT_LOCK, shiftOn } from './lock';
+import { newFarm } from './runState';
+import { featureOn } from '../features';
+import { activeDivision } from '../divisions';
 
 const fail = (message: string): never => { throw new Error(message); };
 
@@ -63,6 +66,22 @@ export function openEndless(c: CompanyState, now: number): CompanyState {
   const e: EndlessState = {
     v: 1, openedAt: t, board: FIRST_BOARD, layout: '24', dungeon: standardBoard(c.seed, FIRST_BOARD, '24', tierOf(c)),
     notice: {}, earned: [],
+  };
+  return syncEarned({ ...c, endless: e });
+}
+
+/**
+ * Preview build only (doc 78 §6, the caller checks `VITE_PREVIEW`): open the Endless Dungeon before the Dungeon 3 clear,
+ * with a starter Overtime ticket, so Tommy can try it on a fresh company. The slice is marked `early`; the tier stays
+ * the real deepest clear (at least 1 for the board), so nothing here outpaces the campaign.
+ */
+export function openEndlessEarly(c: CompanyState, now: number): CompanyState {
+  if (c.endless) return c;
+  if (!featureOn('endless') || activeDivision(c) !== 'hq') fail(endlessLockLine);
+  const t = Number.isFinite(now) ? Math.max(0, now) : 0;
+  const e: EndlessState = {
+    v: 1, openedAt: t, board: FIRST_BOARD, layout: '24', dungeon: standardBoard(c.seed, FIRST_BOARD, '24', tierOf(c)),
+    notice: {}, earned: [], early: true, farm: newFarm(t),
   };
   return syncEarned({ ...c, endless: e });
 }
