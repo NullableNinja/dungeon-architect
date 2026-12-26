@@ -54,3 +54,11 @@ Four walk routes cover the Brimstone Basement and Level B13, and the Ossuary Cry
 The first eight event vignettes use their live IDs M1–M8. M5 also fits the water cooler brief B4. The image IDs are event_M1 through event_M8, with exact uppercase basenames retained for runtime mapping.
 
 [Walk joins, open doors, CEO poses and event headers](gallery/ca-3-rivals.webp).
+
+## CA-4 Gildmaw and Slagworks
+
+Vault, Hell's Kitchen, Foundry and Server Pits each use a set of four walk panels, a secret panel and a matching transparent stand-up arch. All joins share a 48 px jamb and the y560 walk floor. Lady Aurelia Gildmaw and Ingot Vexhammer use left-facing idle/action art and matching busts.
+
+The eight new event images keep their live IDs M10, M11, M13, M15, M18, M20, M22 and UN1. M22 also suits the existing coffee-machine brief B3.
+
+[Walk joins, open doors and event art](gallery/ca-4-rivals.webp).

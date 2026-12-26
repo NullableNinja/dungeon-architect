@@ -36,6 +36,8 @@ AGENT_BASELINE = 225
 RIVAL_ART_BATCHES = (
     (('basement', 'parking', 'crypt', 'legal'), ('brimstone', 'ossuary'),
      ('M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'), False),
+    (('vault', 'kitchen', 'foundry', 'servers'), ('gildmaw', 'slagworks'),
+     ('M10', 'M11', 'M13', 'M15', 'M18', 'M20', 'M22', 'UN1'), False),
 )
 
 
