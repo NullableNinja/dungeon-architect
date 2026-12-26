@@ -61,7 +61,9 @@ export type BoardStageProps = FloorPlanProps & { fog?: number; dock?: ReactNode 
  * - `postNote(key)` ends a post's accessible name (what dropping the carried monster there would do);
  * - while `holdPan()` is true (a monster is being carried) a finger moving on the board does not pan the camera.
  */
-export interface BoardStaffProps { postDecor?: (key: string) => ReactNode; postNote?: (key: string) => string | null; holdPan?: () => boolean }
+export interface BoardStaffProps { postDecor?: (key: string) => ReactNode; postNote?: (key: string) => string | null; holdPan?: () => boolean;
+  /** v1.0 E3 live events: drawn inside every stop's tap target on the overlay (event stickers); the stage's art is untouched. */
+  tileDecor?: (tile: number) => ReactNode }
 /**
  * The board: Classic (FloorPlan) or the Diorama by shape family.
  *
@@ -128,7 +130,7 @@ export function boardPropsEqual(prev: BoardStageProps, next: BoardStageProps): b
       const ca = a as unknown as Record<string, unknown>, cb = b as unknown as Record<string, unknown>;
       const ck = new Set([...Object.keys(ca), ...Object.keys(cb)]);
       for (const c of ck) if (!STEP_ONLY_KEYS.has(c) && ca[c] !== cb[c]) return false;
-    } else if (k === 'postDecor' || k === 'postNote') {
+    } else if (k === 'postDecor' || k === 'postNote' || k === 'tileDecor') {
       if (a !== b) return false; // called while rendering: a new function may draw something new
     } else if (typeof a === 'function' || typeof b === 'function') {
       if (typeof a !== typeof b) return false;
@@ -288,7 +290,7 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, ${anchor === 'foot' ? '-100%' : '-50%'}) scale(${r3(c.zoom * s.k)})`, zIndex: z, hidden };
 }
 
-function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan }: BoardStageProps) {
+function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan, tileDecor }: BoardStageProps) {
   const layout = layoutOf(d);
   const family = shapeFamily(layout.shape);
   const F = FAMILY[family];
@@ -603,7 +605,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
     const quiet = raidView && !step && !fork; // markers only where the roll can reach (the rest stays a picture)
     const key = `tap${i}`;
     const sig = [d.n, p.x, p.y, tile.kind, tile.level, named, corridor, step, fork, manageable, !!click, token?.at === i, spotlight === i, promoted?.tile === i, quiet,
-      step && hope?.best === i, hope?.tiles.get(i)?.hope, tip?.tile === i, unseen, raidView, filled, desks, art?.coin, fnId(postDecor), fnId(postNote)].join('|');
+      step && hope?.best === i, hope?.tiles.get(i)?.hope, tip?.tile === i, unseen, raidView, filled, desks, art?.coin, fnId(postDecor), fnId(postNote), fnId(tileDecor)].join('|');
     return cached(key, sig, () => <Tag key={key} ref={reg(key, p.x, p.y, STOP, 'tap') as never}
       {...(click ? { type: 'button' as const, onClick: click, onFocus: () => lookAt(i), 'aria-label': fork ? `Send them this way: ${named} (${corridor})` : `Manage ${named}${(tile.kind === 'minion_room' && postNote?.(`room:${i}`)) ? `. ${postNote!(`room:${i}`)}` : ''}` } : { role: 'group', 'aria-label': named })}
       {...tipProps(i)} aria-describedby={tip?.tile === i ? tipId : undefined} data-cat={categoryOf(tile.kind)} data-post={tile.kind === 'minion_room' && manageable ? `room:${i}` : undefined}
@@ -615,6 +617,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       {tile.kind === 'minion_room' && !raidView && <span className={`bs-staff ${!filled ? 'empty' : filled >= desks ? 'full' : ''}`} aria-hidden="true" data-badge={`${filled}/${desks}`} />}
       {step && <span className="bs-step" data-hope={hope?.tiles.get(i)?.hope} aria-hidden="true" data-badge={step} style={coin} />}
       {tile.kind === 'minion_room' && manageable && postDecor?.(`room:${i}`)}
+      {tileDecor?.(i)}{/* v1.0 E3 live events */}
     </Tag>);
   });
 

@@ -105,6 +105,8 @@ export interface CompanyState {
   branchRules?: number;
   /** v1.0 E6 (docs/74): the Dungeon 1 walkthrough, new companies only (absent = never started: nothing is hidden). */
   intro?: import('./intro/state').IntroState;
+  /** v1.0 E3 live events (doc 72 §10): the event slice (absent = never started). Repaired by `repairLiveEvents`. */
+  liveEvents?: import('./liveEvents/state').LiveEventsState;
 }
 
 /**
