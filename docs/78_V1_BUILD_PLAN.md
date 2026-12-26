@@ -243,6 +243,14 @@ Tommy: "I want functionality today… I want to be able to play some of these ne
 
 The real game at `/` is untouched and still ships only through `release.sh`.
 
+**The "New in preview" hub** (`src/v04/ui/preview/`) is a floating "New · N" button that opens a list of features. Each feature stream adds **`src/v04/ui/<its folder>/previewEntry.tsx`** whose default export is a `PreviewEntry`:
+- `id`, the switch;
+- `label` and `blurb`;
+- `order`, optional;
+- `render({ company, act, onClose })`, its screen.
+
+The hub finds entry files by name, so nobody edits the hub or V04App. An entry shows only while its switch is on.
+
 **What streams owe it:**
 - Ship **playable slices early**: rough is fine, broken is not.
 - Integrators merge them as soon as their gates pass.

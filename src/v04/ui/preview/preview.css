@@ -1,16 +1,17 @@
-/* "New in preview" hub (doc 78 §6). Tokens only (tests/v1-system-lint.test.ts lists ui/preview). */
-.pv-note { margin: 0 0 12px; font-size: var(--t-caption); color: var(--ds-text-2); }
-.pv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.pv-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap-std); padding: 10px 12px; border: 0; border-radius: var(--r-card);
-  background: var(--surface-card); box-shadow: var(--lift-btn); color: var(--ds-text); text-align: left; font: inherit; }
-.pv-tap { cursor: pointer; transition: transform var(--m-fast) var(--e-out); }
-.pv-tap:active { transform: scale(var(--press-row)); }
-.pv-text { display: grid; gap: 2px; flex: 1; }
-.pv-text b { font-size: var(--t-title); }
-.pv-text small { font-size: var(--t-caption); color: var(--ds-text-2); }
-.pv-go { font-size: var(--t-h1); color: var(--ds-text-3); }
-.pv-full { position: fixed; inset: 0; z-index: 890; display: flex; flex-direction: column; background: var(--surface-room); color: var(--ds-text); }
-.pv-back { align-self: flex-start; min-height: var(--tap); margin: 8px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--surface-card);
-  box-shadow: var(--lift-btn); color: var(--ds-text); font-size: var(--t-body); cursor: pointer; }
-.pv-body { flex: 1; min-height: 0; overflow: auto; }
-.pv-full[data-feature='endless'] { background: var(--frame-dk); }
+/* Doc 78 §6: the "New in preview" hub. Tokens only (system lint). */
+.pv-fab { position: fixed; right: var(--s3); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 900; min-height: var(--tap); padding: 0 var(--s4);
+  border-radius: 999px; border: 2px solid var(--gold); background: var(--frame); color: var(--ds-on-dark);
+  font: 800 var(--t-body)/1 var(--f-body); box-shadow: var(--lift-2); }
+.pv-sheet { position: fixed; inset: 0; z-index: 950; background: var(--frame); display: flex; flex-direction: column; }
+.pv-list, .pv-screen { display: flex; flex-direction: column; height: 100%; }
+.pv-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--surface-card); color: var(--ds-text); }
+.pv-title { font-weight: 900; font-size: var(--t-title); }
+.pv-back { min-height: var(--tap); padding: 0 var(--s3); border-radius: var(--r-card); border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; }
+.pv-note { margin: var(--s3) var(--s4); color: var(--ds-on-dark); font-size: var(--t-caption); }
+.pv-row { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 2px var(--s3); margin: var(--s2) var(--s4); padding: var(--s3) var(--s4); min-height: 64px; text-align: left;
+  border-radius: var(--r-card); border: 2px solid var(--gold); background: var(--surface-card); color: var(--ds-text); font: inherit; box-shadow: var(--lift-1); }
+.pv-row-label { font-weight: 900; font-size: var(--t-title); }
+.pv-row-blurb { grid-column: 1; font-size: var(--t-caption); }
+.pv-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: var(--t-h2); font-weight: 900; }
+.pv-body { flex: 1; overflow: auto; background: var(--surface-card); }
+.pv-wait { padding: var(--s5); }
