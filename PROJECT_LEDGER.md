@@ -9524,6 +9524,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Review reason copy is updated (one string in whyNot.ts).
 - Fit to width checked at 390: no chit overlap, no sideways scroll.
 - Gates: tsc 0; vitest 3,398 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-024.md).
+<!-- change: 20261226-claude-v1-s5-025 -->
+### 20261226-claude-v1-s5-025 — S5 for R5: Remodel Plans sheet explainers, cards and "In use" (Q1 item 6)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- Added one-line explainers for the Plans sheet, permits, synergies, Renovate and fit-out.
+- Plan cards stack with none cut off, and "In use" reads as the current plan.
+- Synergies are grouped by kind (×N).
+- Gates: tsc 0; vitest 3,413 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-025.md).
 
 <!-- change: 20261226-claude-demo1-017 -->
 ### 20261226-claude-demo1-017 — demo refresh: H1-010 (the D2 wall fix) per the lead's ruling, S7's Remodel row and Best fix, v1-ui, K1, S2, S4, S5, S6
@@ -9630,3 +9637,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
 - Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
+
+<!-- change: 20261226-claude-v1-s5-026 -->
+### 20261226-claude-v1-s5-026 — S5: E8 rankGoalLine on the rank card; E1b soft-wall lines on attributes and branches
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The rank card shows rankGoalLine. Career attributes and Branch Offices rows show softWall(...).line through the kit's SoftWallLine.
+- The only attribute picker defaults to Max affordable.
+- Gates: tsc 0; vitest 3,545 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab, also on d9bb42ef without this change). [Work log](worklogs/claude/20261226-claude-v1-s5-026.md).

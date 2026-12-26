@@ -19,7 +19,8 @@ import { boardBackgroundUrl, supervisorPortraitUrl } from '../art05';
 import { Drawer } from '../paper';
 import { BranchSheet, RowBuy } from '../empire/BranchOffices';
 import { useBulkMode } from '../empire/BulkControl';
-import { Chip, ChipRow, KitButton, Num } from '../kit';
+import { Chip, ChipRow, KitButton, Num, SoftWallLine } from '../kit';
+import { softWall } from '../../engine/progression'; // E1b: the price wall under a branch's level button
 import { etaText } from './eta';
 import './boardroom.css';
 
@@ -99,7 +100,8 @@ export function BranchOfficesRoom({ company: c, act, now = Date.now }: { company
             {r.state === 'supervised' && <i className="hq-lv">Lv {r.level}</i>}
             <small>{r.state === 'supervised' ? `${perHour(r.rate)} gold · ×${r.milestone.mult} at Lv ${r.milestone.at}` : r.state === 'interim' ? `Interim (25%) · ${perHour(r.rate)}` : 'No supervisor: earns nothing yet'}</small>
             {r.state === 'supervised' && <i className="bo-bar is-thin" aria-hidden="true"><i style={{ width: `${toward * 100}%` }} /></i>}
-            {rowWait && <small className="bo-wait" data-wait>{rowWait}</small>}</span>
+            {rowWait && <small className="bo-wait" data-wait>{rowWait}</small>}
+            {r.state === 'supervised' && <SoftWallLine line={softWall(c, 'branch', String(r.n)).line} />}</span>
           <span className="bo-buy">{stuck
             ? <button type="button" className="em-buy" data-short="true" disabled title={rowWait ?? undefined}>+1 Lv<small>{abbreviate(single!.plan!.cost)}</small></button>
             : <RowBuy company={c} act={act} row={r} now={now} />}</span>
