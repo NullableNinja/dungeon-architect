@@ -6856,3 +6856,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-007 -->
 ### 20261226-claude-music-007 — E7: the Store plays the quiet menu music
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E5 (Store) (told). StoreScreen claims the `store` route, which plays the `menu` state while it is up. tsc 0; the store vitest files: 31 passed. [Work log](worklogs/claude/20261226-claude-music-007.md).
+
+<!-- change: 20261226-claude-music-008 -->
+### 20261226-claude-music-008 — E7: the walkthrough's beats, soft wall, Ready card and end play their music cues
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E6 (walkthrough) (told). IntroLayer watches `introBeat`. A new beat plays `walkthrough_beat`; b10 plays `soft_wall`; b11 plays `ready`; and `walkthrough_done` plays only when the walkthrough finishes from b11, not on a skip. All are music only, so the beats keep their own sounds. tsc 0; the intro and first-session vitest files: 48 passed. [Work log](worklogs/claude/20261226-claude-music-008.md).

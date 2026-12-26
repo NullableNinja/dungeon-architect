@@ -13,6 +13,7 @@ import {
 import { bindIntro, introMark, introSelector, introSkip } from './api';
 import { useGuideTurn } from '../guide/queue';
 import './intro.css';
+import { cue } from '../music';
 
 type Update = (fn: (c: CompanyState) => CompanyState) => void;
 export interface IntroLayerProps {
@@ -32,6 +33,15 @@ export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
   const coach = active && !premise && !story ? dueCoach(company) : null;
   // The walkthrough holds the guidance turn for all of Dungeon 1 (docs/74 §8), so no other tour or memo talks over it.
   const turn = useGuideTurn('spotlight', 'intro', active);
+  // E7 (doc 77 §6): each new beat's payoff gets a soft "noted"; b10 is the soft wall, b11 the Ready card, and the end of
+  // the walkthrough (from b11, not a skip) its own. Music only: the beats keep their own sounds.
+  const beatNow = introBeat(company);
+  const prevBeat = useRef(beatNow);
+  useEffect(() => {
+    const was = prevBeat.current; prevBeat.current = beatNow;
+    if (was === beatNow || (beatNow === 'done' && was !== 'b11')) return;
+    cue(beatNow === 'done' ? 'walkthrough_done' : beatNow === 'b10' ? 'soft_wall' : beatNow === 'b11' ? 'ready' : 'walkthrough_beat', { musicOnly: true });
+  }, [beatNow]);
   if (!active || typeof document === 'undefined') return null;
   const beat = introBeat(company);
   const step = beat === 'done' ? TOUR_STEPS : TOUR_STEP[beat];
