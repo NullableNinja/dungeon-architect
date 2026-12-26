@@ -10,7 +10,7 @@
  */
 
 import { PAGE_REWARD, SHRED_COPIES } from '../../engine/album';
-import { BUYOUT } from '../../engine/buyout';
+import { partnerRules } from '../../engine/buyout'; // v1.0 S6 (Q2): economy v2's partner numbers when it is on
 import { CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT } from '../../engine/careers';
 import { CONTRACT, MYTHIC_CONTRACT, PROMOTE } from '../../engine/data07';
 import { DAILY_REWARD } from '../../engine/daily';
@@ -175,7 +175,7 @@ export const PH_EXPLAINERS: Record<ExplainerId, ExplainerText> = {
   careers: { title: 'New Title: Associate',
     body: `A monster reached ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}). Open its file in Crew and choose a career path, free. Each title adds +${GRADE_BONUS_PCT}% stats, and the title climbs with every level.` },
   buyout: { title: 'Investors Are Interested',
-    body: `Dungeon ${BUYOUT.unlockDungeon} is cleared, so you can sell the company. Gold, rank, training, dungeons and levels reset; monsters, gear, gems and souls stay. Each share: +${BUYOUT.sharePct}% gold, XP, bones and stats, for good.` },
+    body: `Dungeon ${partnerRules().unlockDungeon} is cleared, so you can sell the company. Gold, rank, training, dungeons and levels reset; monsters, gear, gems and souls stay. Each share: +${partnerRules().sharePct}% gold, XP, bones and stats, for good.` },
 };
 
 export const PH_GLOSSARY: Record<GlossaryTerm, string> = {
@@ -192,7 +192,7 @@ export const PH_GLOSSARY: Record<GlossaryTerm, string> = {
   Bones: 'Common currency earned on every board move, trap hit, battle and downed hero. Spent at the Forge.',
   Gems: 'Rare currency from first clears, champion wins, promotions and managers. Buys chests of gear.',
   Supervisor: 'A dungeon’s manager. Level them up with gold to multiply that dungeon’s gold and soul income.',
-  Shares: `Earned by an Investor Buyout. Each adds +${BUYOUT.sharePct}% gold, XP, bones and monster stats, permanently.`,
+  Shares: `Earned by an Investor Buyout. Each adds +${partnerRules().sharePct}% gold, XP, bones and monster stats, permanently.`,
   Mastery: 'Bonus levels from Item Audits. Added to an item’s level for its stats, with no cap.',
   Tenure: `A Director’s seniority: +${DIRECTOR_TUNING.tenurePct}% stats for each later first clear of a dungeon of its theme.`,
   Director: 'A theme’s Lord on your board. Seated in a dungeon’s chair, it fights the final-boss battle there.',
