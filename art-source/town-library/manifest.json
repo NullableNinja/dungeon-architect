@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "library": "town",
   "entries": [
     {
@@ -333,126 +333,6 @@
       "batch": "T1"
     },
     {
-      "file": "src/v04/art/v05/town/forge-base.webp",
-      "id": "forge",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 364,
-      "h": 564,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/forge-lit.webp",
-      "id": "forge",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 364,
-      "h": 564,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/forge-sparks-1.webp",
-      "id": "forge",
-      "layer": "animated",
-      "part": "sparks",
-      "frame": 1,
-      "w": 364,
-      "h": 564,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/forge-sparks-2.webp",
-      "id": "forge",
-      "layer": "animated",
-      "part": "sparks",
-      "frame": 2,
-      "w": 364,
-      "h": 564,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/forge-sparks-3.webp",
-      "id": "forge",
-      "layer": "animated",
-      "part": "sparks",
-      "frame": 3,
-      "w": 364,
-      "h": 564,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/forge-smoke-1.webp",
-      "id": "forge",
-      "layer": "animated",
-      "part": "smoke",
-      "frame": 1,
-      "w": 364,
-      "h": 564,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/forge-smoke-2.webp",
-      "id": "forge",
-      "layer": "animated",
-      "part": "smoke",
-      "frame": 2,
-      "w": 364,
-      "h": 564,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/forge-smoke-3.webp",
-      "id": "forge",
-      "layer": "animated",
-      "part": "smoke",
-      "frame": 3,
-      "w": 364,
-      "h": 564,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/treasury-base.webp",
-      "id": "treasury",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 336,
-      "h": 506,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/treasury-lit.webp",
-      "id": "treasury",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 336,
-      "h": 506,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/treasury-awning-1.webp",
-      "id": "treasury",
-      "layer": "animated",
-      "part": "awning",
-      "frame": 1,
-      "w": 336,
-      "h": 506,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/treasury-awning-2.webp",
-      "id": "treasury",
-      "layer": "animated",
-      "part": "awning",
-      "frame": 2,
-      "w": 336,
-      "h": 506,
-      "batch": "T2"
-    },
-    {
       "file": "src/v04/art/v05/town/treasury-crates-1.webp",
       "id": "treasury",
       "layer": "animated",
@@ -480,96 +360,6 @@
       "frame": 3,
       "w": 336,
       "h": 506,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/mergers-base.webp",
-      "id": "mergers",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 296,
-      "h": 498,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/mergers-lit.webp",
-      "id": "mergers",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 296,
-      "h": 498,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/mergers-stamp-1.webp",
-      "id": "mergers",
-      "layer": "animated",
-      "part": "stamp",
-      "frame": 1,
-      "w": 296,
-      "h": 498,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/mergers-stamp-2.webp",
-      "id": "mergers",
-      "layer": "animated",
-      "part": "stamp",
-      "frame": 2,
-      "w": 296,
-      "h": 498,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/tempagency-base.webp",
-      "id": "tempagency",
-      "layer": "base",
-      "part": null,
-      "frame": null,
-      "w": 232,
-      "h": 426,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/tempagency-lit.webp",
-      "id": "tempagency",
-      "layer": "lit",
-      "part": null,
-      "frame": null,
-      "w": 232,
-      "h": 426,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/tempagency-temp-1.webp",
-      "id": "tempagency",
-      "layer": "animated",
-      "part": "temp",
-      "frame": 1,
-      "w": 232,
-      "h": 426,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/tempagency-temp-2.webp",
-      "id": "tempagency",
-      "layer": "animated",
-      "part": "temp",
-      "frame": 2,
-      "w": 232,
-      "h": 426,
-      "batch": "T2"
-    },
-    {
-      "file": "src/v04/art/v05/town/tempagency-temp-3.webp",
-      "id": "tempagency",
-      "layer": "animated",
-      "part": "temp",
-      "frame": 3,
-      "w": 232,
-      "h": 426,
       "batch": "T2"
     },
     {
@@ -941,6 +731,394 @@
       "w": 780,
       "h": 232,
       "batch": "T3"
+    },
+    {
+      "file": "src/v04/art/v05/town/forge-base.webp",
+      "id": "forge",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 680,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": {
+        "x": 286,
+        "y": 447,
+        "w": 108,
+        "h": 142
+      },
+      "door": {
+        "x": 449,
+        "y": 680,
+        "w": 144,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/forge-lit.webp",
+      "id": "forge",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 680,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/forge-sparks-1.webp",
+      "id": "forge",
+      "layer": "animated",
+      "part": "sparks",
+      "frame": 1,
+      "w": 680,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/forge-sparks-2.webp",
+      "id": "forge",
+      "layer": "animated",
+      "part": "sparks",
+      "frame": 2,
+      "w": 680,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/forge-sparks-3.webp",
+      "id": "forge",
+      "layer": "animated",
+      "part": "sparks",
+      "frame": 3,
+      "w": 680,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/forge-smoke-1.webp",
+      "id": "forge",
+      "layer": "animated",
+      "part": "smoke",
+      "frame": 1,
+      "w": 680,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/forge-smoke-2.webp",
+      "id": "forge",
+      "layer": "animated",
+      "part": "smoke",
+      "frame": 2,
+      "w": 680,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/forge-smoke-3.webp",
+      "id": "forge",
+      "layer": "animated",
+      "part": "smoke",
+      "frame": 3,
+      "w": 680,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/treasury-base.webp",
+      "id": "treasury",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 660,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": {
+        "x": 287,
+        "y": 471,
+        "w": 84,
+        "h": 149
+      },
+      "door": {
+        "x": 193,
+        "y": 680,
+        "w": 274,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/treasury-lit.webp",
+      "id": "treasury",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 660,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/treasury-awning-1.webp",
+      "id": "treasury",
+      "layer": "animated",
+      "part": "awning",
+      "frame": 1,
+      "w": 660,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/treasury-awning-2.webp",
+      "id": "treasury",
+      "layer": "animated",
+      "part": "awning",
+      "frame": 2,
+      "w": 660,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/mergers-base.webp",
+      "id": "mergers",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": {
+        "x": 237,
+        "y": 450,
+        "w": 126,
+        "h": 150
+      },
+      "door": {
+        "x": 229,
+        "y": 681,
+        "w": 144,
+        "h": 192
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/mergers-lit.webp",
+      "id": "mergers",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/mergers-stamp-1.webp",
+      "id": "mergers",
+      "layer": "animated",
+      "part": "stamp",
+      "frame": 1,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/mergers-stamp-2.webp",
+      "id": "mergers",
+      "layer": "animated",
+      "part": "stamp",
+      "frame": 2,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/memo-base.webp",
+      "id": "memo",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": {
+        "x": 237,
+        "y": 452,
+        "w": 122,
+        "h": 164
+      },
+      "door": {
+        "x": 248,
+        "y": 679,
+        "w": 110,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/memo-lit.webp",
+      "id": "memo",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/memo-notes-1.webp",
+      "id": "memo",
+      "layer": "animated",
+      "part": "notes",
+      "frame": 1,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/memo-notes-2.webp",
+      "id": "memo",
+      "layer": "animated",
+      "part": "notes",
+      "frame": 2,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/memo-notes-3.webp",
+      "id": "memo",
+      "layer": "animated",
+      "part": "notes",
+      "frame": 3,
+      "w": 600,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/tempagency-base.webp",
+      "id": "tempagency",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 560,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": {
+        "x": 450,
+        "y": 515,
+        "w": 95,
+        "h": 123
+      },
+      "door": {
+        "x": 97,
+        "y": 676,
+        "w": 117,
+        "h": 196
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/tempagency-lit.webp",
+      "id": "tempagency",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 560,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/tempagency-temp-1.webp",
+      "id": "tempagency",
+      "layer": "animated",
+      "part": "temp",
+      "frame": 1,
+      "w": 560,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/tempagency-temp-2.webp",
+      "id": "tempagency",
+      "layer": "animated",
+      "part": "temp",
+      "frame": 2,
+      "w": 560,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/tempagency-temp-3.webp",
+      "id": "tempagency",
+      "layer": "animated",
+      "part": "temp",
+      "frame": 3,
+      "w": 560,
+      "h": 900,
+      "batch": "S2",
+      "edge": false,
+      "emblem": null,
+      "door": null
     }
   ]
 }
