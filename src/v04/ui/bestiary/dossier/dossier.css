@@ -216,3 +216,10 @@
   color: var(--role-reward); animation: bd-stamp var(--m-pop) var(--e-pop) both; }
 .bd-ceremony .ds-btn--ghost { color: var(--bd-paper-80); }
 @keyframes bd-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+/* A1's Bestiary art (frames, poster paper, folder, biography frame): drawn when delivered; the code look stays otherwise */
+.bd-polaroid[data-art], .bd-grade[data-art] { background: var(--bd-art) center / 100% 100% no-repeat; box-shadow: var(--lift-2); }
+.bd-grade[data-art].is-off { filter: grayscale(1); opacity: .55; }
+.bd-poster[data-art] { background: var(--bd-art) center / cover no-repeat, var(--v9-manila, var(--surface-note)); }
+.bd-folder[data-art] { background: var(--bd-art) center / cover no-repeat, var(--v9-manila, var(--surface-note)); }
+.bd-frame figure[data-art] { background: var(--bd-art) center / 100% 100% no-repeat; padding: 12%; }

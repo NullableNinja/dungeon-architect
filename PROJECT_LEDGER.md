@@ -6295,3 +6295,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - New `BestiaryRoom({ company, act, onBack, onGo?, initialPage? })`, one component for I2's "New in preview" hub (lead, 2026-12-26). `onGo(where)` gives each file its next-step primary when the mount point can navigate.
 - Evidence: tsc 0; `npx vitest run` 200 files passed, 34 skipped; 2629 tests passed, 180 skipped.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-011.md).
+
+<!-- change: 20261226-claude-v1-e4b-004 -->
+### 20261226-claude-v1-e4b-004 — E4b: Bestiary files read A1's frame art when it lands; E4's room merged
+- Date: 2026-12-26 UTC. Actor: Claude (E4b).
+- Merged `claude/v1-build` 4b829e3 and `claude/v1-e4` fadd178 (the room opens `EntryFile` and `PageComplete`; `bestiary.story` survives reloads).
+- The dossier polaroid, grade chips, wanted poster, Classified folder and Lord frame use `v05/bestiary/*` art when delivered, else the code look.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2631 passed, 180 skipped (pre-existing), 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e4b-004.md).
