@@ -9191,3 +9191,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx`: 14 passed (the launcher still shows on E3's branch, which has no events place yet). Entry JS 547,856 gzip (unchanged; town/buildings is already eager).
 - Remove the launcher code entirely once c8f1094 is on v1-build.
 - [Work log](worklogs/claude/20261226-claude-e3-030.md).
+
+<!-- change: 20261226-claude-demo1-011 -->
+### 20261226-claude-demo1-011 — demo refresh: S7's street places (Endless, Events, Store, Bestiary), v1-ui, v1-features, K1, S2, S3, S5, S6, H1
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-features, v1-ui, v1-town @ c8f1094f, h1, e2, e3, s2, s3, s5, s6 and k1. RosterUi takes S3's own E5 and E8 reconciliation; V04App keeps `introTabVisible` and `readyForNext`. Ledger deduped (ids unchanged). Skipped: none.
+- Cross-stream fix: the live-events art-intake test checks the stand-in SVG on `BinIcon`, because S7's Events place hides the floating launcher.
+- Evidence: tsc 0; vitest 3470 passed, the known budget failing (583,471 > 575,000) and live-events-ui now 14/14; preview build OK; smoke clean; the street places open with 0 errors. [Work log](worklogs/claude/20261226-claude-demo1-011.md).

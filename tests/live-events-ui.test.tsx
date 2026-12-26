@@ -8,6 +8,8 @@ import { setFeature } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
 import * as LE from '../src/v04/engine/liveEvents';
 import { LiveEventsHost } from '../src/v04/ui/liveEvents/LiveEventsHost';
+import { BinIcon } from '../src/v04/ui/liveEvents/binIcon';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { EventsScreen, registerGameScreen, registerHubTab } from '../src/v04/ui/liveEvents';
 import previewEntry from '../src/v04/ui/liveEvents/previewEntry';
 import { TodaysJobMemoEntry } from '../src/v04/ui/liveEvents/TodaysJob';
@@ -151,9 +153,9 @@ describe('the art intake (queue item 33)', () => {
     expect(spec.runtime).toBe('src/v04/art/v05/events');
     expect([...EVENT_ART_E1]).toEqual(spec.batches.E1.map(a => a.id));
     for (const id of EVENT_ART_E1) if (!eventArt(id)) {
-      const m = await mount(opened(), s => <LiveEventsHost company={s} act={() => {}} launcher />);
-      expect(m.host.querySelector('.le-launcher svg')).not.toBeNull(); // the stand-in
-      m.unmount(); break;
+      // The stand-in SVG. (Once S7's Town has an Events place, the floating launcher that drew it is not shown, so ask the icon.)
+      expect(renderToStaticMarkup(<BinIcon size={22} jackpot />)).toContain('<svg');
+      break;
     }
   });
 });
