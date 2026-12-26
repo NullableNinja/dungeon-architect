@@ -255,14 +255,23 @@ export function bestiaryCosmetics(c: CompanyState): { page: BestiaryPageId; cosm
  */
 export function syncBestiary(c: CompanyState, opts: { quiet?: boolean } = {}): CompanyState {
   if (!c.bestiary) return c;
-  const s = c.bestiary;
+  const s0 = c.bestiary;
+  // Best level and grade are "max ever": raised from today's crew (level-ups, merges, hires and grants all show here).
+  let types: BestiaryState['types'] | null = null;
+  for (const m of c.monsters) {
+    const t = (types ?? s0.types)[m.type] ?? newCounters(m.type), g = monsterRarity(m);
+    if (m.level > t.bestLevel || rarityIndex(g) > rarityIndex(t.bestGrade)) {
+      (types ??= { ...s0.types })[m.type] = { ...t, bestLevel: Math.max(t.bestLevel, m.level), bestGrade: rarityIndex(g) > rarityIndex(t.bestGrade) ? g : t.bestGrade };
+    }
+  }
+  const s = types ? { ...s0, types } : s0;
   const now = derivedLayers(c, s);
   let best: BestiaryState['best'] | null = null;
   const risen: EntryId[] = [];
   for (const id of ENTRY_IDS) {
     if (now[id] > (s.best[id] ?? 0)) { (best ??= { ...s.best })[id] = now[id]; risen.push(id); }
   }
-  if (!best) return c;
+  if (!best) return types ? { ...c, bestiary: s } : c;
   const fresh = opts.quiet ? s.fresh : [...new Set([...s.fresh, ...risen])];
   return { ...c, bestiary: { ...s, best, fresh } };
 }
@@ -285,7 +294,8 @@ export function backfillBestiary(c: CompanyState): BestiaryState {
 }
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
-const whole = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? Math.min(Math.floor(x), 1e15) : 0);
+/** Whole, non-negative and below `cap` (gold can pass 1e17 deep in; 1e100 is corruption, as in `saveGuard`). */
+const whole = (x: unknown, cap = 1e15) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 && x < 1e100 ? Math.min(Math.floor(x), cap) : 0);
 /**
  * Save repair (the lead registers it in `save.ts`): whole non-negative counters, known ids only, layers 1–4, pages once
  * each. Never throws. Absent or not an object → undefined (the slice stays absent).
@@ -301,7 +311,7 @@ export function repairBestiary(raw: unknown): BestiaryState | undefined {
     if (!(MONSTER_IDS as readonly string[]).includes(k) || !isObj(v)) continue;
     const type = k as MonsterId, base = newCounters(type);
     const grade = isMonsterRarity(v.bestGrade) && rarityIndex(v.bestGrade) >= rarityIndex(base.bestGrade) ? v.bestGrade : base.bestGrade;
-    out.types[type] = { hired: whole(v.hired), merged: whole(v.merged), kos: whole(v.kos), posted: whole(v.posted), downs: whole(v.downs), gold: whole(v.gold), bestLevel: whole(v.bestLevel), bestGrade: grade };
+    out.types[type] = { hired: whole(v.hired), merged: whole(v.merged), kos: whole(v.kos), posted: whole(v.posted), downs: whole(v.downs), gold: whole(v.gold, 1e99), bestLevel: whole(v.bestLevel), bestGrade: grade };
   }
   if (isObj(raw.lords)) for (const [k, v] of Object.entries(raw.lords)) {
     if ((THEME_IDS as readonly string[]).includes(k) && isObj(v)) out.lords[k as ThemeId] = { seatedWins: whole(v.seatedWins) };

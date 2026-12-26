@@ -6187,3 +6187,30 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
 - Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
 - `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+<!-- change: 20261226-claude-v1-e4-003 -->
+### 20261226-claude-v1-e4-003 — Bestiary counter hooks module (burst 2a)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- New `engine/bestiary/hooks.ts`: `bestiaryOnHire`, `bestiaryOnMerge`, `bestiaryAfterBattle` (KOs to the crew type, killing blows to the striker's type, classes and champions met → layer 1), `bestiaryAfterRaid` (on a repelled raid: posted once per type in that dungeon, the takings split evenly over the posted crew and credited by type, seated wins, champion defeats and clean, what beat the Nemesis). Every hook returns the company untouched when it has no `bestiary` slice.
+- `syncBestiary` now raises `bestLevel` and `bestGrade` from today's crew (level-ups, grants), and gold counters repair up to 1e99.
+- Evidence: tsc 0; tests in the burst's last commit.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-003.md).
+
+<!-- change: 20261226-claude-v1-e4-004 -->
+### 20261226-claude-v1-e4-004 — Bestiary hooks: hire and merge calls in actions.ts and roster.ts (burst 2b)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `hireUnplaced` (tavern), `signContract` (Hiring and Mythic Contracts) call `bestiaryOnHire`; `promoteMonster` calls `bestiaryOnMerge` on the kept type. No change without the slice (switch off).
+- [Work log](worklogs/claude/20261226-claude-v1-e4-004.md).
+
+<!-- change: 20261226-claude-v1-e4-005 -->
+### 20261226-claude-v1-e4-005 — Bestiary hook: battle KOs and killing blows in raid.ts (burst 2c)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `resolveRaidBattle` wraps its `fileDowned` company in `bestiaryAfterBattle(…, result)`. No change without the slice.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-005.md).
+
+<!-- change: 20261226-claude-v1-e4-006 -->
+### 20261226-claude-v1-e4-006 — Bestiary hook: raid end in outcomeHooks.ts, and the hook tests (burst 2d)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `afterRaid` (the Package A seam) ends with `bestiaryAfterRaid(…, r, before)`.
+- Tests: no-op without the slice (hire, a whole raid; with the slice the dungeons play out identically); tavern hire; Merger (merged, grade, layer 4, fresh); a battle's sick days and killing blows; six real frontier raids from the 1h save (posted ≤ wins, credited gold equals the gold paid within rounding); a seated win from `state-director`.
+- Evidence: tsc 0; `npx vitest run` 196 files passed, 34 skipped; 2601 tests passed, 180 skipped; `tests/bestiary` 29 passed. LONG_GUARDS run: see the hand-back.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-006.md).

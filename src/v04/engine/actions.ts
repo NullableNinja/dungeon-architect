@@ -14,6 +14,7 @@ import { recordMilestone } from './milestones'; // v0.8 X-07
 import { talentBonus } from './talents';
 import { rollIdentity, type MonsterIdentity } from './names';
 import { monsterRarity, recruitRarity } from './recruit';
+import { bestiaryOnHire } from './bestiary/hooks'; // E4 (docs/75 §4): no-op without the bestiary slice
 import { RARITY_IDS, type MonsterRarity, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -102,7 +103,7 @@ export function hireUnplaced(c: CompanyState, index: number, opts: { voucher?: b
   const candidates = c.tavern.candidates.map((id, i) => (i === index ? next.type : id));
   const offers = tavernOffers(c).map((o, i) => (i === index ? rollIdentity(candidates[i]!, `${c.seed}:hire:${c.nextUid}`) : o));
   const rarities = tavernRarities(c).map((r, i) => (i === index ? next.rarity : r));
-  return { ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } };
+  return bestiaryOnHire({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } }, type!); // E4
 }
 /** The recruit who takes a hired candidate's seat: seeded by the hire's uid number, so a reload offers the same one. */
 export function replacementFor(c: Pick<CompanyState, 'seed' | 'rank' | 'nextUid'>, uidNo = c.nextUid): { type: MonsterId; rarity: MonsterRarity } {

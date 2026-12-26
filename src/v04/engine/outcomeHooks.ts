@@ -11,10 +11,11 @@ import type { RaidState } from './raid';
 import { afterRaidStars, repairStars, starReach, syncPerks } from './stars';
 import { afterRaidPettyCash, repairPettyCash } from './pettyCash';
 import { repairProjects } from './projects';
+import { bestiaryAfterRaid } from './bestiary/hooks'; // E4 (docs/75 §4): no-op without the bestiary slice
 
 /** `c` is the settled company, `r` the finished raid and `before` the company finishRaid was given (par reads its crew). */
 export function afterRaid(c: CompanyState, r: RaidState, before: CompanyState): CompanyState {
-  return afterRaidPettyCash(afterRaidStars(c, r, before), r);
+  return bestiaryAfterRaid(afterRaidPettyCash(afterRaidStars(c, r, before), r), r, before); // E4: posted, gold, seated wins, champions
 }
 
 export function repairPackageA(c: CompanyState): CompanyState {
