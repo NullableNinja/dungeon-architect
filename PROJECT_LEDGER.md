@@ -6237,3 +6237,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-008 — Q2: wave 1 follows E1b's income wiring (d9cc2a2): computed wall level, new Ready gold test
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` d9cc2a2.
 - The softWall guard is now "past ⇔ the next level costs a fresh start one dungeon on". The Ready gold test follows E1b's rule, and the override is cleared between tests. 40 passed, 12 todo. [Work log](worklogs/claude/20261226-claude-v1-q2-008.md).
+
+<!-- change: 20261226-claude-v1-q2-009 -->
+### 20261226-claude-v1-q2-009 — Q2: economy v2 wave 2 guard reducer and report
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- `tools/sim/econV2Guards.ts` reduces E1b's measuring runs to the option C guards: smoke, wall, seller, pace, G1 income bands, G5, G6, G7. `econV2Guards.sim.ts` prints the report.
+- First read of v2 (6 seeds): smoke 94.3% (over 92), wall 59.1% ✓, income in band for D1–D13 ✓. [Work log](worklogs/claude/20261226-claude-v1-q2-009.md).
