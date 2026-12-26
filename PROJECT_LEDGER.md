@@ -5683,3 +5683,51 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-020 -->
 ### 20261226-claude-redesign-orch-020 — Redesign v2 phase 3: merge Lane 4 (the company)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane4` @ 7839fbd (folder `docs/proposals/redesign-v2/lane4`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-020.md).
+
+<!-- change: 20261226-claude-redesign-l5-001 -->
+### 20261226-claude-redesign-l5-001 — Redesign v2 Lane 5: Competitor Analysis audit and prototype
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; no `src/` or version change; design proposal, no rule change.
+- Audit of v0.30.0 at 390×844 (`docs/proposals/redesign-v2/lane5/_audit/competitor-analysis/`): 13 confusions (what the mode is, free or not, Recruit vs Send, what Intel buys, a raw ID in the Field Report), taps and 4× CPU timings.
+- Prototype `docs/proposals/redesign-v2/lane5/competitor-analysis/index.html` on the orchestrator's kit: start a visit 5 taps + scroll → 3; back to HQ 2 → 1; 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-001.md).
+
+<!-- change: 20261226-claude-redesign-l5-002 -->
+### 20261226-claude-redesign-l5-002 — Redesign v2 Lane 5: Special Projects and Board Meetings prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Audits of Special Projects, Board Meetings/Nemesis and Divisions/Item Audit (`docs/proposals/redesign-v2/lane5/_audit/`); prototypes `special-projects/` and `board-meetings/` on the kit, 0 console errors.
+- [Tommy] proposal: the Hostile Takeover raider's HP scales to three laps of damage (today 100% falls in lap 1 at 20 h). Overtime handed to the Endless Dungeon designer pending the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-l5-002.md).
+
+<!-- change: 20261226-claude-redesign-l5-003 -->
+### 20261226-claude-redesign-l5-003 — Redesign v2 Lane 5: Divisions, Menu and Settings prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Prototypes `divisions/`, `menu/`, `settings/` on the kit, 0 console errors. Text size from Home 3 → 2 taps; division switch moves to the Dungeons tab header.
+- Live bug noted for the lead: Settings' build line names an internal tool ("…the latest release Claude announces"). [Tommy] note: Item Audit unlock copy vs rule. [Work log](worklogs/claude/20261226-claude-redesign-l5-003.md).
+
+<!-- change: 20261226-claude-redesign-l5-004 -->
+### 20261226-claude-redesign-l5-004 — Redesign v2 Lane 5: Handbook and onboarding guide prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Prototypes `handbook/` (questions, search, answer-first pages with "Go there", A–Z) and `onboarding/` (six one-line steps; F-01's 274-word report becomes 25 words), 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-004.md).
+
+<!-- change: 20261226-claude-redesign-l5-005 -->
+### 20261226-claude-redesign-l5-005 — Redesign v2 Lane 5: merge-map scope (Memo, Where did it go?, post-D1 guide)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Following Tommy's merge map (LANGUAGE §2b): four rooms marked superseded; new `memo/` and `moved/`; `onboarding/` is now the guide after Dungeon 1 with `TIPS.md` (21 tips); Handbook, Menu and Settings use the merged names. 0 console errors.
+- [Tommy] notes: Case Files album to the Bestiary (pending); Market Research reward after Intel retires; retire unlock memos for one-line tips. [Work log](worklogs/claude/20261226-claude-redesign-l5-005.md).
+
+<!-- change: 20261226-claude-redesign-l5-006 -->
+### 20261226-claude-redesign-l5-006 — Redesign v2 Lane 5: orchestrator review fixes (retired names, D1 hand-off link)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- Handbook and Menu drop retired names (bones, "staffed rooms", Daily Briefing); onboarding's D1 state links to the intro. 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-006.md).
+
+<!-- change: 20261226-claude-redesign-l5-007 -->
+### 20261226-claude-redesign-l5-007 — Redesign v2 Lane 5: tip list aligned with the D1 intro (doc 74)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- `onboarding/TIPS.md` v2: 29 post-D1 tips keyed to doc 74 §5; Settings gains "Replay the Dungeon 1 tour". Red Tape wording discrepancy flagged to the intro designer. [Work log](worklogs/claude/20261226-claude-redesign-l5-007.md).
+
+<!-- change: 20261226-claude-redesign-l5-008 -->
+### 20261226-claude-redesign-l5-008 — Redesign v2 Lane 5: review round 3 (one title per screen, Crew XP, Item Audit unlock)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- Memo and Handbook keep one title per screen; directive copy says "Crew XP"; the Handbook says Item Audit "opens with your first level-100 item" (engine confirmed). 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-021 -->
+### 20261226-claude-redesign-orch-021 — Redesign v2 phase 3: merge Lane 5 (side games and help)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ 8b96847 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-021.md).

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Where did it go? · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .mv-row { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; gap: var(--s2); min-height: 56px; padding: 6px var(--s3); border: 0; border-bottom: 1px solid var(--edge); background: transparent; color: var(--text); text-align: left; width: 100%; }
+  .mv-row:last-child { border-bottom: 0; }
+  .mv-old { font: 700 var(--t-body)/1.25 var(--f-body); color: var(--text-2); text-decoration: line-through; text-decoration-color: var(--edge-dk); }
+  .mv-new b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .mv-new small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .mv-arrow { color: var(--role-crew-ink); }
+  .mv-group { border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); overflow: hidden; }
+  .mv-kept { display: flex; align-items: center; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-note); font: 800 var(--t-body)/1.3 var(--f-body); box-shadow: 0 3px 0 var(--v9-note-dk); }
+  .mv-kept img { width: 32px; height: 32px; }
+  .mv-bg { position: absolute; inset: 0; background: var(--surface-room); }
+</style>
+</head>
+<body>
+<script>
+// LANGUAGE §2b (Tommy's merge map, doc 43 at 20974ae). Each row: today's name → its new home (and who owns the prototype).
+const MOVES = [
+  ['Play', [
+    ['Overtime', 'Endless Dungeon', 'floor after floor, Clock out banks it', '../../endless/index.html'],
+    ['Hostile Takeover', 'Endless Dungeon', 'the raider is every 10th floor', '../../endless/index.html'],
+    ['Nemesis', 'Endless Dungeon', 'every 25th floor, same memory', '../../endless/index.html'],
+    ['Competitor Analysis', 'Endless Dungeon and PvP', 'rival firms become rival boards', '../../endless/index.html'],
+    ['Postal and Kitchen', 'Endless boards', 'same rules, new floors', '../../endless/index.html'],
+  ]],
+  ['Company', [
+    ['Daily Briefing', 'Memo from the Board', 'three goals a day', '../memo/index.html#busy'],
+    ['Board Meeting', 'Memo from the Board', 'the envelope and directives', '../memo/index.html#letter'],
+    ['Case Files', 'Memo from the Board', 'pages to claim', '../memo/index.html#busy'],
+    ['Strategy Board', 'Boardroom', 'a section of it', '../../lane4/boardroom/index.html'],
+    ['Item Audit', 'Forge', 'a section of it', '../../lane3/forge/index.html'],
+  ]],
+  ['Money', [
+    ['Bones', 'Gold', 'the Forge now costs gold', '../../lane3/forge/index.html'],
+    ['Petty Cash, Vending Machine', 'Live events', 'they come back by rotation', '../../events/index.html'],
+  ]],
+];
+window.ROOM = {
+  lane: 5, id: 'moved', title: 'Where did it go?', type: 'sheet',
+  summary: 'A one-screen sheet for returning players after the merge map: every room that moved, crossed out, with its new home and one line of what changed, each row one tap to go there. It opens once on the first launch after the update (and stays in Menu › Handbook). It leads with what is kept: every reward, item and record earned in a moved room. Copy is a draft for the narrative owner.',
+  why: 'Some rooms moved into others in this update. Nothing you earned was lost.',
+  states: [['20h', 'First launch after the update (20 h)'], ['menu', 'Later, from the Handbook']],
+  data: { '20h': {}, menu: {} },
+  render(state, d, K) {
+    const groups = MOVES.map(([g, rows]) => `<div class="k-section"><h2>${g}</h2><small>${rows.length}</small></div><div class="mv-group">` +
+      rows.map(([o, n, m, href]) => `<button type="button" class="mv-row ds-press" data-goto-room="${href}"><span class="mv-old">${o}</span><span class="mv-arrow" aria-label="moved to">${K.svg.next}</span><span class="mv-new"><b>${n}</b><small>${m}</small></span></button>`).join('') + `</div>`).join('');
+    const body = `<div class="mv-kept">${K.icon('ui/stamp-filed.webp', '')}<span>Everything you earned is kept: gear, crates, records, Case Files pages.</span></div>${groups}` +
+      `<div class="k-dock" style="padding:16px 0 0">${state === 'menu' ? '' : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-close>Got it · back to work</button>`}<button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../handbook/index.html#20h">Find anything in the Handbook</button></div>`;
+    return `<div class="ds-app">${K.hud({ rank: 7, ring: 0.5, gold: 911900, second: ['souls', 211] })}<div class="ds-body-host"><div class="mv-bg"></div></div>${K.bar('town', { defend: { sub: 'Risky', compact: true } })}</div>` +
+      K.sheet('mv', 'Where did it go?', body, { why: 'Some rooms moved into others. Tap a row to go there.', tall: true });
+  },
+  after(state, screen, K) { setTimeout(() => K.open('mv'), 50); },
+  before: {},
+  notes: {
+    confusing: [
+      'No live screen: the merge map is new. The risk is a returning 20 h player who looks for Overtime, the Daily Briefing or bones and finds nothing (C13).',
+    ],
+    changed: [
+      'One sheet, three groups (Play, Company, Money), each row "old (crossed out) → new home · one line", one tap to go (C6, C13).',
+      'It opens once after the update, leads with "everything you earned is kept" (ethics rule 1), and lives on under Menu › Handbook › Where did it go?',
+      'Retired words (Intel, Travel Voucher, Board approval, Division, the Overtime project) appear only here (LANGUAGE §2 ruling).',
+    ],
+    taps: [['Find where Overtime went', '— (gone)', 1], ['Reopen this sheet later', '—', 3]],
+    perf: { before: { dom: null, longTaskMs: null, imageKB: null }, after: { dom: 200, longTaskMs: null, imageKB: null }, note: 'A sheet of 12 rows; well under the +250 sheet budget.' },
+    tommy: [],
+    links: [['LANGUAGE §2b', '../../LANGUAGE.md'], ['Memo from the Board', '../memo/index.html'], ['Endless', '../../endless/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C13: true, MO5: true, 'A11-7': true },
+};
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>
