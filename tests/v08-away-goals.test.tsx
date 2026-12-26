@@ -152,7 +152,8 @@ describe('v0.8 WP-11: goals ladder and one red-dot rule', () => {
     expect(html.match(/class="v8-goal"/g)?.length).toBe(3);
     // v1.0 W4 R-049 / R-007: Now is the next-step helper's first row: the empty boss room before the free hire.
     // v1.0 UX pass 2 (readiness #7): nobody is idle on a fresh company, so Now says to move a guard in (one tap there)
-    expect(html).toContain('Move a monster into the Mini-boss room');
+    // H1, Q1-004: with a free hire waiting, Now hires in one tap (the hire guards the empty boss room).
+    expect(html).toContain('Hire a monster for the Mini-boss room');
     expect(html).toContain('What should I do next?');
     expect(html).toContain('Briefing 0/3');
     expect(html).toContain('Clear Basement');
