@@ -69,7 +69,7 @@ describe('v0.7.2 auto-merge', () => {
   });
   it('a kept monster left in the break room goes to the best open desk', () => {
     const r = autoMergeMonsters(office([mk('a', 3), mk('b', 2), mk('c', 1)]));
-    expect(at(r.company, 'a')).toEqual({ n: 2, post: { kind: 'boss', gate: 'final' } });
+    expect(at(r.company, 'a')).toEqual({ n: 2, post: { kind: 'boss', gate: 'mini' } }); // H1 ruling: an empty dungeon's first guard takes the Mini-boss room
     const manual = promoteAndPlace(office([mk('a', 3), mk('b', 2), mk('c', 1)]), 'a', ['b', 'c']);
     expect(at(manual, 'a')?.n).toBe(2);
   });
@@ -110,7 +110,7 @@ describe('v0.7.2 staffing plan', () => {
     expect(staffAll(c).moves).toHaveLength(0); // nobody idle, no rebalance
     const r = staffAll(c, { rebalance: true });
     expect(r.moves).toHaveLength(1);
-    expect(r.moves[0]).toMatchObject({ uid: 'm6', n: 2, post: { kind: 'boss', gate: 'final' } });
+    expect(r.moves[0]).toMatchObject({ uid: 'm6', n: 2, post: { kind: 'boss', gate: 'mini' } }); // H1 ruling: route order
     expect(r.moves[0]!.from?.post.kind).toBe('room');
     expect(stationedIn(dungeonOf(r.company, 1))).toHaveLength(6);
     expect(dungeonOf(r.company, 1).bosses).toEqual(dungeonOf(c, 1).bosses);
@@ -161,7 +161,7 @@ describe('v0.7.2 staffing plan', () => {
   it('a new hire lands in the best open desk, falling back to older dungeons when the frontier is full', () => {
     const c = office([]);
     const hired = hire(c, 0);
-    expect(at(hired, 'm:500')).toEqual({ n: 2, post: { kind: 'boss', gate: 'final' } });
+    expect(at(hired, 'm:500')).toEqual({ n: 2, post: { kind: 'boss', gate: 'mini' } }); // H1 ruling: new hires guard the Mini-boss first
     const filled = staffAll(office(Array.from({ length: 60 }, (_, i) => mk(`f${i}`, 1)), 1e9)).company;
     const d2Full = { ...filled, monsters: filled.monsters.filter(m => at(filled, m.uid)?.n === 2), dungeons: filled.dungeons.map(d => (d.n === 1 ? empty(d) : d)) };
     expect(at(hire(d2Full, 0), 'm:500')?.n).toBe(1);

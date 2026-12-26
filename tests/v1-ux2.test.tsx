@@ -259,7 +259,7 @@ describe('The Big Call', () => {
     expect(card.getAttribute('role')).toBe('dialog');
     expect(card.querySelector('[role="group"][aria-label="Choose a corridor"]')).toBeTruthy();
     expect(card.querySelector('[data-big-call-timer="8"]')).toBeTruthy();
-    expect(card.textContent).toContain('Auto-path pick');
+    expect(card.textContent).toContain('Autopilot’s pick'); // H1: the player-facing word
     for (let k = 0; k < BIG_CALL_MS / 1000; k++) reactAct(() => { vi.advanceTimersByTime(1000); });
     reactAct(() => { vi.advanceTimersByTime(50); });
     expect(chose).toEqual([[bestFork(c, r), false]]);

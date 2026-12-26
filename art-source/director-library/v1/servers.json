@@ -2,11 +2,11 @@
   "dungeon": {
     "id": "servers",
     "name": "The Server Pits",
-    "description": "A basalt server farm cooled by a lava loop. The blinking racks never get a day off.",
+    "description": "A lava loop cools the server racks. The helpdesk closed the ticket about the heat.",
     "lordName": "Lord Rootkit Vexbyte",
     "managerName": "Ticket Gremlin #404",
     "managerTitle": "Helpdesk Lead",
-    "managerLine": "It works on my machine."
+    "managerLine": "It works on my machine. Put that in the ticket."
   },
   "director": {
     "id": "servers",
