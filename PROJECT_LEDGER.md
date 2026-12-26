@@ -6265,6 +6265,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0. Full `npx vitest run`: 195 files passed, 34 skipped; 2604 tests passed, 180 skipped (baseline before E3: 2572 passed, 180 skipped).
 - The lead turns `liveEvents` on in `features.ts` when ready. Until then nothing user-visible changes.
 - [Work log](worklogs/claude/20261226-claude-e3-008.md).
+<!-- change: 20261226-claude-e3c-001 -->
+### 20261226-claude-e3c-001 — LEAD SEAM: live-events stylesheets join the token-only lint
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c, seasons). Branch `claude/v1-e3c`. Status: ready for review.
+- `tests/v1-system-lint.test.ts`: `src/v04/ui/liveEvents` added to `SYSTEM_DIRS`, so event rooms may ship a new sheet there if it uses tokens only. One line, its own commit (doc 78 §2).
+- `npx vitest run tests/v1-system-lint.test.ts`: passes.
+- [Work log](worklogs/claude/20261226-claude-e3c-001.md).
+
+<!-- change: 20261226-claude-e3c-002 -->
+### 20261226-claude-e3c-002 — E3c: seasons engine and room (calendar, pass, Merit, album with Swap, All-Hands finale)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c` (claude/v1-e3 @ 77efc51 merged). Status: ready for review; not mounted yet.
+- `engine/liveEvents/season/`: a season layer over E3's `weekPlan` (Season 1 = 28 Dec – 14 Feb; encores; finale week; featured pages), the `liveEvents.season` sub-slice with pure `repairSeason`, the album (bags from E3's `liveEvents.swag`, seeded; Swap; page and album prizes), the 30-tier pass (100 Merit a tier, 40 a claimed track step, ×2 below 6 tiers a week; Payroll Track free; Executive Track defined and locked until the app), the clock guard, and the All-Hands finale that pays unclaimed tiers by itself.
+- `ui/liveEvents/season/`: `SeasonScreen` (Pass / Album / Calendar, Swap, Swag Bag reveal, The Year in Review) and `SeasonStrip`; token-only `season.css`.
+- Decisions under doc 78 §0: Payroll Track = 100 gems, 2 × 30-min Expedites, a nameplate, 6 Supply Crates, 55 Swap Points; no gold beyond the Expedites.
+- `npx vitest run tests/v1-season.test.ts tests/v1-season-ui.test.tsx`: 25 + 7 passed. `npx tsc --noEmit`: 0. Full vitest: 196 files, 2,630 tests passed (180 skipped). Shots: `worklogs/claude/20261226-claude-e3c-shots/`.
+- Blockers on E3: keep `season` in `repairLiveEvents`; call `seasonOnTrackStep` and `seasonTick`; `weekPlan` headline is undefined for negative weeks.
+- [Work log](worklogs/claude/20261226-claude-e3c-002.md).
 
 <!-- change: 20261226-claude-v1-build-003 -->
 ### 20261226-claude-v1-build-003 — doc 78 §5: the live session roster
@@ -6697,3 +6713,23 @@ Each commit must include at least one new change marker. Include date/time with 
 - Preview build only (`VITE_PREVIEW=1`): `clockOf` reads Monday 2026-12-28 until the real date gets there, like E3c's season clock, so Shred Week is playable today.
 - `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 40 passed. New tests cover sub-slices surviving a reload (registered and not), negative weeks, the preview clock, tick, claim and casual hooks, the standalone screen with onBack and Coming Monday, and registered tabs.
 - [Work log](worklogs/claude/20261226-claude-e3-012.md).
+<!-- change: 20261226-claude-e3c-003 -->
+### 20261226-claude-e3c-003 — E3c: merge claude/v1-build @ 2b1a525 (preview build, canonical features.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
+- `features.ts` taken from `claude/v1-build`; ledger kept both sides.
+- `npx tsc --noEmit`: 0; season, live-events and lint tests: 78 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-003.md).
+
+<!-- change: 20261226-claude-e3c-004 -->
+### 20261226-claude-e3c-004 — E3c: SeasonRoom one-line mount and the preview season clock
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review; waiting on E3's hub to mount it.
+- `ui/liveEvents/season/SeasonRoom.tsx`: `SeasonRoom` reads the date and ticks the season; `SeasonCard` for the hub. In the preview build only, days before Season 1 read as 28 Dec so the season is playable today; the real game is unaffected.
+- `tests/v1-season-ui.test.tsx`: 9 passed. `npx tsc --noEmit`: 0. Full vitest: 197 files, 2,634 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-004.md).
+
+<!-- change: 20261226-claude-e3c-005 -->
+### 20261226-claude-e3c-005 — E3c: preview-only season test kit
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- `SeasonRoom` shows a labelled "Preview test kit" in the preview build only: it starts the event slice if needed and grants 5 Swag Bags and 400 Merit, because events open only on 28 Dec. The real game never shows it.
+- `tests/v1-season-ui.test.tsx`: 10 passed; season, lint and a11y tests pass; `npx tsc --noEmit`: 0.
+- [Work log](worklogs/claude/20261226-claude-e3c-005.md).
