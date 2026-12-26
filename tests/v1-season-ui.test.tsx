@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+// E3c · the season room: pass claims, the Executive Track locked, opening a Swag Bag, Swap, the calendar, the finale.
+import { act, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it } from 'vitest';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { newLiveEvents } from '../src/v04/engine/liveEvents';
+import { finaleDay, getSeason, seasonOnTrackStep, seasonStartDay, seasonTick, withSeason } from '../src/v04/engine/liveEvents/season';
+import { SeasonScreen, SeasonStrip } from '../src/v04/ui/liveEvents/season/SeasonScreen';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const S1 = seasonStartDay(1);
+const base = (): CompanyState => ({ ...newCompany('season-ui'), liveEvents: newLiveEvents(S1 - 2) });
+
+let host: HTMLDivElement | null = null;
+afterEach(() => { host?.remove(); host = null; });
+function mount(start: CompanyState, day: number) {
+  const out = { c: start };
+  function Harness() { const [c, set] = useState(start); out.c = c; return <SeasonScreen company={c} localDay={day} now={0} onChange={set} />; }
+  host = document.createElement('div'); document.body.append(host);
+  const root = createRoot(host);
+  act(() => root.render(<Harness />));
+  const q = (sel: string) => host!.querySelector(sel) as HTMLElement | null;
+  const all = (sel: string) => [...host!.querySelectorAll(sel)] as HTMLElement[];
+  const click = (el: HTMLElement | null | undefined) => { expect(el).toBeTruthy(); act(() => el!.click()); };
+  const button = (text: RegExp) => all('button').find(b => text.test(b.textContent ?? ''));
+  return { out, q, all, click, button };
+}
+
+describe('the season room', () => {
+  it('before Season 1 says when it starts, without a countdown', () => {
+    const html = renderToStaticMarkup(<SeasonScreen company={base()} localDay={S1 - 2} now={0} onChange={() => {}} />);
+    expect(html).toContain('Season 1 starts Monday 28 Dec');
+    expect(renderToStaticMarkup(<SeasonStrip company={base()} localDay={S1 - 2} />)).toContain('Starts Monday 28 Dec');
+  });
+  it('the strip says when the season runs until, in plain ink', () => {
+    const c = seasonTick(base(), S1 + 9, 0);
+    const html = renderToStaticMarkup(<SeasonStrip company={c} localDay={S1 + 9} />);
+    expect(html).toContain('Season 1 · Onboarding Season');
+    expect(html).toContain('Week 2 of 7 · runs until 14 Feb');
+    expect(html).not.toMatch(/last chance|hurry/i);
+  });
+  it('claims a reached Payroll tier; the Executive Track is shown and locked', () => {
+    const u = mount(seasonOnTrackStep(base(), S1, 3), S1);
+    expect(u.all('.is-exec')).toHaveLength(30);
+    expect(u.q('.sz-tier--head')!.textContent).toContain('Executive Track · arrives with the app');
+    expect(u.q('[data-tier="1"] .is-exec button')).toBeNull();
+    const gems = u.out.c.gems;
+    u.click(u.q('[data-tier="1"] .sz-btn'));
+    expect(u.out.c.gems).toBe(gems + 9);
+    expect(u.q('[data-season-note]')!.textContent).toContain('Tier 1');
+    expect(u.q('[data-tier="1"]')!.textContent).toContain('Claimed');
+    expect(u.q('[data-tier="2"] .sz-btn')).toBeNull();
+  });
+  it('opens a Swag Bag into the album with a skippable reveal', () => {
+    const c0 = seasonTick(base(), S1, 0);
+    const u = mount({ ...c0, liveEvents: { ...c0.liveEvents!, swag: 2 } }, S1);
+    u.click(u.button(/^Album$/));
+    expect(u.all('[data-page]')).toHaveLength(4);
+    expect(u.q('[data-page="0"]')!.textContent).toContain('featured ×2');
+    u.click(u.button(/Open a Swag Bag/));
+    expect(u.all('[data-reveal]')).toHaveLength(3);
+    expect(u.out.c.liveEvents!.swag).toBe(1);
+    u.click(u.button(/Open the next bag/));
+    expect(u.out.c.liveEvents!.swag).toBe(0);
+    u.click(u.button(/^Done$/));
+    expect(u.q('[aria-label="Swag Bag opened"]')).toBeNull();
+    expect(u.all('.sz-sticker:not(.is-missing)').length).toBeGreaterThan(0);
+  });
+  it('swaps Swap Points for a chosen missing sticker', () => {
+    let c = seasonTick(base(), S1, 0);
+    c = withSeason(c, { ...getSeason(c)!, swapPoints: 30 });
+    const u = mount(c, S1);
+    u.click(u.button(/^Album$/));
+    u.click(u.button(/^Swap$/));
+    expect(u.q('[data-swap="8"]')!.hasAttribute('disabled')).toBe(true); // a 5★ costs 45
+    u.click(u.q('[data-swap="0"]'));
+    expect(getSeason(u.out.c)!.swapPoints).toBe(20);
+    expect(getSeason(u.out.c)!.albums.onboarding!.have[0]).toBe(1);
+  });
+  it('shows the 7-week calendar with the encores and the All-Hands', () => {
+    const u = mount(seasonTick(base(), S1 + 15, 0), S1 + 15);
+    u.click(u.button(/^Calendar$/));
+    const weeks = u.all('[data-week]').map(w => w.textContent ?? '');
+    expect(weeks).toHaveLength(7);
+    expect(weeks[0]).toContain('Shred Week');
+    expect(weeks[4]).toContain('The Office Party (encore)');
+    expect(weeks[6]).toContain('The All-Hands + season finale');
+    expect(u.q('[data-week="3"]')!.className).toContain('is-now');
+  });
+  it('The Year in Review opens after the finale and closes for good', () => {
+    const c = seasonTick(seasonOnTrackStep(base(), S1, 10), finaleDay(1), 0);
+    const u = mount(c, finaleDay(1));
+    expect(u.q('[data-finale="1"]')!.textContent).toContain('Tier 4 of 30');
+    expect(u.q('[data-finale="1"]')!.textContent).toContain('4 unclaimed tiers');
+    u.click(u.button(/On to The Restructuring/));
+    expect(u.q('[data-finale]')).toBeNull();
+    expect(getSeason(u.out.c)!.pendingFinale).toBeUndefined();
+  });
+});

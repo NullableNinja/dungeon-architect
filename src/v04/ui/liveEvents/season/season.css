@@ -1,0 +1,53 @@
+/*
+ * E3c · seasons (doc 72 §8–§9). Scoped to .sz-*. Tokens only (Package D §2.2 lint): roles, surfaces, the type scale,
+ * spacing, radii, lifts and motion from system/system.css; palette names only where no role exists yet (card edge).
+ */
+.sz-room { display: grid; gap: var(--s3); padding: var(--s3); min-height: 100%; box-sizing: border-box; background: var(--surface-room); color: var(--ds-text); font: 700 var(--t-body)/1.3 var(--f-body); }
+.sz-room h2 { margin: 0; font: 900 var(--t-h2)/1.15 var(--f-body); }
+.sz-room h3 { margin: 0; font: 900 var(--t-title)/1.2 var(--f-body); }
+.sz-room small, .sz-muted { color: var(--ds-text-2); font: 700 var(--t-caption)/1.3 var(--f-body); }
+.sz-card { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: var(--lift-1); }
+.sz-strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s1) var(--s3); }
+.sz-meter { grid-column: 1 / -1; height: var(--s2); border-radius: var(--r-pill); background: var(--v9-card-edge); overflow: hidden; }
+.sz-meter > i { display: block; height: 100%; border-radius: inherit; background: var(--role-reward); }
+.sz-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s1); padding: var(--s1); border-radius: var(--r-card); background: var(--surface-tab); }
+.sz-tab { min-height: var(--tap); border: 0; border-radius: var(--r-card); background: transparent; color: var(--ds-text-2); font: 900 var(--t-body)/1 var(--f-body); cursor: pointer; }
+.sz-tab[aria-selected='true'] { background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-1); }
+.sz-btn { min-height: var(--tap); padding: 0 var(--s4); border: 0; border-radius: var(--r-card); background: var(--role-action); color: var(--ds-on-dark); font: 900 var(--t-body)/1 var(--f-body); box-shadow: var(--lift-primary-down); cursor: pointer; }
+.sz-btn--outline { background: var(--surface-card); color: var(--role-danger-ink); box-shadow: var(--lift-btn-down); }
+.sz-btn:disabled { opacity: .45; cursor: default; }
+.sz-list { display: grid; gap: var(--s2); }
+.sz-tier { display: grid; grid-template-columns: 40px 1fr 1fr; gap: var(--s2); align-items: center; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: var(--lift-1); }
+.sz-tier--head { position: sticky; top: 0; z-index: 1; background: var(--surface-room); box-shadow: none; font: 900 var(--t-caption)/1.2 var(--f-body); }
+.sz-tier.is-next { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); }
+.sz-lv { text-align: center; color: var(--ds-text-2); font: 900 var(--t-title)/1 var(--f-body); }
+.sz-tier.is-reached .sz-lv { color: var(--role-reward-ink); }
+.sz-cell { display: grid; gap: var(--s1); font: 700 var(--t-caption)/1.25 var(--f-body); }
+.sz-cell .sz-btn { min-height: var(--tap); justify-self: start; padding: 0 var(--s3); font: 900 var(--t-caption)/1 var(--f-body); }
+.sz-cell.is-exec { color: var(--ds-text-3); }
+.sz-lock { color: var(--role-premium); font: 900 var(--t-caption)/1.2 var(--f-body); }
+.sz-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); width: 100%; }
+.sz-sticker { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-1); font: 900 var(--t-h2)/1 var(--f-body); }
+.sz-sticker.is-missing { background: var(--v9-card-edge); color: var(--ds-text-3); box-shadow: none; }
+.sz-sticker:disabled { opacity: .5; }
+.sz-star { position: absolute; left: var(--s1); bottom: 2px; color: var(--role-reward-ink); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: -.1em; }
+.sz-dup { position: absolute; right: var(--s1); top: 2px; color: var(--role-crew-ink); font: 900 var(--t-caption)/1 var(--f-body); }
+.sz-sticker.is-missing .sz-star { color: var(--ds-text-3); }
+.sz-page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s1) var(--s2); }
+.sz-feat { color: var(--role-reward-ink); font: 900 var(--t-caption)/1.2 var(--f-body); }
+.sz-foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s3)); padding: var(--s2) var(--s3); background: var(--surface-card); box-shadow: var(--lift-bar); }
+.sz-week { display: grid; grid-template-columns: 74px 1fr; gap: var(--s2); padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: var(--lift-1); }
+.sz-week.is-now { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); }
+.sz-week.is-past { opacity: .6; }
+.sz-ceremony { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--s5); overflow-y: auto; background: color-mix(in srgb, var(--v9-basalt-dk) 95%, transparent); color: var(--ds-on-dark); text-align: center; }
+.sz-ceremony h2 { color: var(--ds-on-dark); }
+.sz-ceremony-body { display: grid; gap: var(--s3); justify-items: center; width: 100%; max-width: 340px; animation: sz-pop var(--m-pop) var(--e-out) both; }
+.sz-ceremony .sz-skip { position: absolute; top: var(--s3); right: var(--s3); background: transparent; box-shadow: none; color: var(--ds-on-dark); }
+.sz-reveal { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); width: 100%; }
+.sz-reveal .sz-sticker.is-new { box-shadow: 0 0 0 3px var(--role-reward); }
+.sz-summary { display: grid; grid-template-columns: 1fr auto; gap: var(--s2) var(--s4); width: 100%; text-align: left; }
+.sz-sheet { display: grid; gap: var(--s2); }
+.sz-row { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); box-shadow: var(--lift-1); }
+.sz-room .sz-on-dark, .sz-ceremony small { color: var(--ds-on-dark); }
+@keyframes sz-pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sz-ceremony-body { animation: none; } }

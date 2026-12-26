@@ -6177,3 +6177,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - `tests/v1-system-lint.test.ts`: `src/v04/ui/liveEvents` added to `SYSTEM_DIRS`, so event rooms may ship a new sheet there if it uses tokens only. One line, its own commit (doc 78 §2).
 - `npx vitest run tests/v1-system-lint.test.ts`: passes.
 - [Work log](worklogs/claude/20261226-claude-e3c-001.md).
+
+<!-- change: 20261226-claude-e3c-002 -->
+### 20261226-claude-e3c-002 — E3c: seasons engine and room (calendar, pass, Merit, album with Swap, All-Hands finale)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c` (claude/v1-e3 @ 77efc51 merged). Status: ready for review; not mounted yet.
+- `engine/liveEvents/season/`: a season layer over E3's `weekPlan` (Season 1 = 28 Dec – 14 Feb; encores; finale week; featured pages), the `liveEvents.season` sub-slice with pure `repairSeason`, the album (bags from E3's `liveEvents.swag`, seeded; Swap; page and album prizes), the 30-tier pass (100 Merit a tier, 40 a claimed track step, ×2 below 6 tiers a week; Payroll Track free; Executive Track defined and locked until the app), the clock guard, and the All-Hands finale that pays unclaimed tiers by itself.
+- `ui/liveEvents/season/`: `SeasonScreen` (Pass / Album / Calendar, Swap, Swag Bag reveal, The Year in Review) and `SeasonStrip`; token-only `season.css`.
+- Decisions under doc 78 §0: Payroll Track = 100 gems, 2 × 30-min Expedites, a nameplate, 6 Supply Crates, 55 Swap Points; no gold beyond the Expedites.
+- `npx vitest run tests/v1-season.test.ts tests/v1-season-ui.test.tsx`: 25 + 7 passed. `npx tsc --noEmit`: 0. Full vitest: 196 files, 2,630 tests passed (180 skipped). Shots: `worklogs/claude/20261226-claude-e3c-shots/`.
+- Blockers on E3: keep `season` in `repairLiveEvents`; call `seasonOnTrackStep` and `seasonTick`; `weekPlan` headline is undefined for negative weeks.
+- [Work log](worklogs/claude/20261226-claude-e3c-002.md).
