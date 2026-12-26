@@ -126,6 +126,14 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(settle(dismissOutcome(c)), nextN), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
   }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked, fixFirst]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Q1-018: while the statement is up, the document never stays scrolled sideways (a coach mark's scrollIntoView did it).
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const back = () => { if (window.scrollX !== 0) window.scrollTo(0, window.scrollY); };
+    back();
+    window.addEventListener('scroll', back, { passive: true });
+    return () => window.removeEventListener('scroll', back);
+  }, []);
   // v1.0 W5 R-087: the result, once per statement (it must not be dropped by the rate limit)
   useEffect(() => { announce(`${o.won ? 'Raid repelled' : o.abandoned ? 'Raid abandoned' : 'Raid lost: the heroes got away'}. ${o.partyName}. ${o.won ? `+${abbreviate(o.gold)} gold` : ''}`, { priority: 2 }); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (countdown === AUTO_NEXT_SECONDS) announce(`Auto-continue: next raid in ${AUTO_NEXT_SECONDS} seconds.`, { priority: 0 }); }, [countdown]);

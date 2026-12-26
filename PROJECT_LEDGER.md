@@ -7226,3 +7226,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-009 -->
 ### 20261226-claude-v1-s2-009 — S2: raid perf R-1 (Q3): no forced layout on Defend, deferred and cached odds, pop-overs mount when open
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). 20h Defend tap 269 → 137 ms, raid long tasks 22 → 10, board p95 50 → 33 ms (4× CPU). Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-009.md).
+
+<!-- change: 20261226-claude-v1-s2-010 -->
+### 20261226-claude-v1-s2-010 — S2: Q1-004 back to H1's source fix; "Autopilot" labels (H1); Q1-018 sideways-scroll guards and e2e; merge claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's rulings via I1 and H1. Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-010.md).

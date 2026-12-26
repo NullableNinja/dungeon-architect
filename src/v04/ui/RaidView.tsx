@@ -88,7 +88,7 @@ export type Autopilot = 'off' | 'roll' | 'path' | 'continue';
 export const AUTOPILOT: { id: Autopilot; label: string; hint: string }[] = [
   { id: 'off', label: 'Off', hint: 'You roll and choose every move.' },
   { id: 'roll', label: 'Auto-roll', hint: 'Rolls for you; you pick forks and cards.' },
-  { id: 'path', label: 'Auto-path', hint: 'Rolls and herds the party at forks; you pick cards.' },
+  { id: 'path', label: 'Autopilot', hint: 'Rolls and herds the party at forks; you pick cards.' },
   { id: 'continue', label: 'Auto-continue', hint: 'Plays on by itself: rolls, forks, picks and the next raid.' },
 ];
 const autoLevel = (a: Autopilot) => ({ off: 0, roll: 1, path: 2, continue: 3 })[a];
@@ -761,7 +761,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
       {/* v0.8 WP-08: every option in gold or HP; a heal with no target is greyed out */}
       {choices.map((ch, i) => { const q = quotes[i]!; return <button key={i} type="button" className="v5-option" disabled={!!q.disabled} title={q.disabled} onClick={() => act(c => chooseMemo(c, i), 'card')}>
         <b>{ch.label}</b><small className={`v8-memo-quote ${q.tone}`}>{q.disabled ? `${EFFECT_HINT[ch.effect]}: ${q.disabled}` : q.text}</small>
-        <ChoiceCueRow cue={q.disabled && cues[i] ? { ...cues[i]!, autoPick: false } : cues[i]} autoLabel="Auto-continue pick" />{/* Q1-007: no auto badge on a greyed option */}
+        <ChoiceCueRow cue={q.disabled && cues[i] ? { ...cues[i]!, autoPick: false } : cues[i]} autoLabel="Autopilot’s pick" />{/* Q1-007: no auto badge on a greyed option */}
       </button>; })}
     </div>
   </div></div>;
