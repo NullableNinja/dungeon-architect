@@ -6804,3 +6804,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (H1). With nobody idle and a free hire waiting, "Post someone in the Mini-boss room" becomes "Hire a monster for the Mini-boss room · Free". One tap hires, and the hire guards that room (h1-003). Without a free hire it still says to move a guard in.
 - Evidence: test failed first; tsc 0; full vitest 2633 passed, 0 failed; phone e2e 9 passed. [Work log](worklogs/claude/20261226-claude-h1-006.md).
 
+<!-- change: 20261226-claude-h1-007 -->
+### 20261226-claude-h1-007 — preview e2e drift: skip E6's tour, Case Files → Bestiary, offline skipped under preview
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- `tests/e2e/session.mjs` adds `PREVIEW`, `featureOn` and `skipTour`, a locator handler on E6's premise card that the `app` fixture installs. `tabs.e2e` expects the Bestiary when it is on, and `offline.e2e` skips under preview (no service worker by design).
+- Evidence, both projects, --trace off:
+  - demo tree under VITE_PREVIEW: 56 failed before, 6 after (151 passed, 3 skipped);
+  - demo tree, normal build: 1 failed;
+  - claude/v1-h1, normal build: 155 passed, 0 failed.
+- The remaining failures are real layout bugs, routed: E3's raid event strip squeezes the board (5 tests), and S4's Gear detail panel leaves an 18 px tile sliver (1 test). [Work log](worklogs/claude/20261226-claude-h1-007.md).
+
