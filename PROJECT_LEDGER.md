@@ -9993,3 +9993,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 62c072c0 and v1-s5 @ e5694cd0; ledger only.
 - **Held back: v1-s6 @ 1edd0524.** Its whatNext take on h1-017 lets "Collect all" lead a Risky dungeon on the merged tree (help-hub fails); S6 and H1 to agree.
 - Evidence: tsc 0; vitest 3686 passed, 0 failed; preview build OK; smoke clean; the Company screen is 390 px wide with its buttons inside. [Work log](worklogs/claude/20261226-claude-demo1-025.md).
+
+<!-- change: 20261226-claude-v1-e9-016 -->
+### 20261226-claude-v1-e9-016 — ship gate #3: the currency merge adds 0 failures (3 more test files switch-aware)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E9, `claude/v1-e9` on v1-build 89628577). The lead directed it, in support of Q2's ship gate.
+- k1-hud, v07-dir-audit-ui and v092-gameplay-ui run with `currencyMerge` off, so they guard the switch-off wording. The Forge explainer check follows the switch in force when the Handbook loaded.
+- **Full suite under the ship config:** 8 failed, down from 12. All 8 also fail under econV2 alone, so the merge adds none. tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-016.md).
