@@ -1,0 +1,210 @@
+{
+ "schemaVersion": 1,
+ "library": "bestiary-library",
+ "key": "bestiary",
+ "runtime": "src/v04/art/v05/bestiary",
+ "batches": {
+  "B1": [
+   {
+    "id": "grade-frame-common",
+    "w": 320,
+    "h": 320,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 40,
+     "y": 40,
+     "w": 240,
+     "h": 240
+    },
+    "note": "ART-B2 portrait frame, kraft card; the window is fully clear"
+   },
+   {
+    "id": "grade-frame-uncommon",
+    "w": 320,
+    "h": 320,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 40,
+     "y": 40,
+     "w": 240,
+     "h": 240
+    },
+    "note": "ART-B2 portrait frame, teal washi tape; the window is fully clear"
+   },
+   {
+    "id": "grade-frame-rare",
+    "w": 320,
+    "h": 320,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 40,
+     "y": 40,
+     "w": 240,
+     "h": 240
+    },
+    "note": "ART-B2 portrait frame, sky-blue map pin; the window is fully clear"
+   },
+   {
+    "id": "grade-frame-epic",
+    "w": 320,
+    "h": 320,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 40,
+     "y": 40,
+     "w": 240,
+     "h": 240
+    },
+    "note": "ART-B2 portrait frame, plum wax seal; the window is fully clear"
+   },
+   {
+    "id": "grade-frame-legendary",
+    "w": 320,
+    "h": 320,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 40,
+     "y": 40,
+     "w": 240,
+     "h": 240
+    },
+    "note": "ART-B2 portrait frame, brass corners; the window is fully clear"
+   },
+   {
+    "id": "grade-frame-mythic",
+    "w": 320,
+    "h": 320,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 40,
+     "y": 40,
+     "w": 240,
+     "h": 240
+    },
+    "note": "ART-B2 portrait frame, gold foil with an ember seal; the window is fully clear"
+   },
+   {
+    "id": "grade-accessory-uncommon",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 lanyard, pinned on the frame's top-right corner"
+   },
+   {
+    "id": "grade-accessory-rare",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 enamel pin, pinned on the frame's top-right corner"
+   },
+   {
+    "id": "grade-accessory-epic",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 wax seal, pinned on the frame's top-right corner"
+   },
+   {
+    "id": "grade-accessory-legendary",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 brass badge, pinned on the frame's top-right corner"
+   },
+   {
+    "id": "grade-accessory-mythic",
+    "w": 160,
+    "h": 160,
+    "alpha": "clear",
+    "edge": true,
+    "note": "ART-B3 ember crown, pinned on the frame's top-right corner"
+   },
+   {
+    "id": "page-frame-crew",
+    "w": 720,
+    "h": 1280,
+    "alpha": "opaque",
+    "edge": false,
+    "slice": 96,
+    "note": "ART-B6 page backdrop for the Crew Files (manila folder) wing, 9-slice"
+   },
+   {
+    "id": "page-frame-grades",
+    "w": 720,
+    "h": 1280,
+    "alpha": "opaque",
+    "edge": false,
+    "slice": 96,
+    "note": "ART-B6 page backdrop for the Grades (ledger) wing, 9-slice"
+   },
+   {
+    "id": "page-frame-visitors",
+    "w": 720,
+    "h": 1280,
+    "alpha": "opaque",
+    "edge": false,
+    "slice": 96,
+    "note": "ART-B6 page backdrop for the Visitors (cork board) wing, 9-slice"
+   },
+   {
+    "id": "page-frame-board",
+    "w": 720,
+    "h": 1280,
+    "alpha": "opaque",
+    "edge": false,
+    "slice": 96,
+    "note": "ART-B6 page backdrop for the The Board (boardroom panelling) wing, 9-slice"
+   },
+   {
+    "id": "page-frame-sites",
+    "w": 720,
+    "h": 1280,
+    "alpha": "opaque",
+    "edge": false,
+    "slice": 96,
+    "note": "ART-B6 page backdrop for the Sites (blueprint) wing, 9-slice"
+   },
+   {
+    "id": "wanted-poster",
+    "w": 720,
+    "h": 1040,
+    "alpha": "clear",
+    "edge": false,
+    "slice": 96,
+    "note": "ART-B7 wanted poster paper, torn edges, 9-slice, no words"
+   },
+   {
+    "id": "classified-folder",
+    "w": 320,
+    "h": 320,
+    "alpha": "clear",
+    "edge": false,
+    "note": "ART-B8 closed folder for a layer 0 entry; CONFIDENTIAL is the one allowed stamp word"
+   },
+   {
+    "id": "board-bio-frame",
+    "w": 320,
+    "h": 400,
+    "alpha": "clear",
+    "edge": false,
+    "window": {
+     "x": 40,
+     "y": 40,
+     "w": 240,
+     "h": 320
+    },
+    "note": "ART-B10 oil-portrait frame for a Lord's biography; the window is fully clear"
+   }
+  ]
+ }
+}
