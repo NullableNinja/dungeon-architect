@@ -6132,6 +6132,34 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
 - The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
 
+<!-- change: 20261226-claude-features-001 -->
+### 20261226-claude-features-001 — the canonical `engine/features.ts` with every v1.0 switch, all off
+- Date: 2026-12-26 UTC. Actor: Claude (lead). E3 and E4 had each drafted their own `features.ts` with different APIs, so merges would have conflicted.
+- The lead's file:
+  - covers every feature: endless, liveEvents, bestiary, store, intro, caps, currencyMerge;
+  - supports both APIs (`featureOn`/`setFeature` and a mutable `FEATURES`);
+  - adds a `?features=` URL preview for playtests.
+- Streams take this version on conflict and never edit the file. Test: `tests/v1-features.test.ts`. [Work log](worklogs/claude/20261226-claude-features-001.md).
+
+<!-- change: 20261226-claude-preview-001 -->
+### 20261226-claude-preview-001 — Tommy's isolated preview build: every v1.0 feature on, its own save, at /preview/
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy wants to play the new features today.
+- `src/previewIsolation.ts` (imported first by main.tsx):
+  - prefixes game storage keys with `preview:`;
+  - filters cross-tab storage events;
+  - adds a PREVIEW badge.
+- In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
+- Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-e2e-exe-001 -->
+### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
+- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+
+<!-- change: 20261226-claude-decisions-008 -->
+### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+
 <!-- change: 20261226-claude-s6-001 -->
 ### 20261226-claude-s6-001 — S6 burst 1: the Menu as a help hub, "What should I do next?", the question-first Handbook, Where did it go?
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6, branch `claude/v1-s6`, to I1).

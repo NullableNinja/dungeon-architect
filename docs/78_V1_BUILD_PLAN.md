@@ -228,3 +228,22 @@ The design sessions for Lanes 2–5, endless, events, Bestiary, monetization and
 | Q3 | `session_019NhYc5R9rkRrMenwpfb696` |
 | A1 | `session_019NhYc5QatFdydwFADEriT5` |
 | H1, Q1b, Q4, Q5, Q6 | none yet; waiting for slots |
+
+## 6. Tommy's preview build (from 2026-12-26)
+
+Tommy: "I want functionality today… I want to be able to play some of these new things today."
+
+**What it is:** `nullableninja.github.io/dungeon-architect/preview/` is rebuilt every few hours from `claude/v1-build`, merged with the current `claude/v1-ui` and `claude/v1-features`, and **every switch in `engine/features.ts` is on**.
+
+**How it's isolated** (`src/previewIsolation.ts`):
+- it keeps its own save: every `dungeon-architect…` storage key becomes `preview:…`;
+- it ignores the real game's tabs;
+- it registers no service worker;
+- it shows a small PREVIEW badge.
+
+The real game at `/` is untouched and still ships only through `release.sh`.
+
+**What streams owe it:**
+- Ship **playable slices early**: rough is fine, broken is not.
+- Integrators merge them as soon as their gates pass.
+- A feature behind its switch must never break the game with the switch on: the preview turns it on.
