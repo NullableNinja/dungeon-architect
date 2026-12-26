@@ -9552,3 +9552,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-018 — demo refresh: Q3's bundle re-ruling; vitest fully green on claude/v1-demo
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-q3 @ a39cc602 (allJs ≤ 950,000, allCss ≤ 156,000), v1-town @ 9af091b2 and s2 @ 74aadcc6; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3543 passed, 0 failed; bundle gzip entryJs 568,780/575,000, entryCss 106,393/108,000, allJs 880,598/950,000, allCss 142,223/156,000; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-018.md).
+
+<!-- change: 20261226-claude-v1-e6-018 -->
+### 20261226-claude-v1-e6-018 — E6: town.e2e "opens on the free hire" with the walkthrough on
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Branch fast-forwarded to claude/v1-build d9bb42ef. With `intro` on, the Town shows only Dungeons until the walkthrough's Tavern beat, by design. The spec now skips the tour, flushes the save and reloads under `featureOn('intro')`, then asserts the free hire as before. The coach layer ignores targets scrolled off sideways. Evidence: town.e2e phone 2 passed with and without `VITE_PREVIEW=1`; tsc 0; intro tests 24 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-018.md).
