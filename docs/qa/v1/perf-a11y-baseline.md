@@ -13,6 +13,14 @@ speed 1×, the Diorama board, unless a section says otherwise.
 **How to read these numbers.** There is no GPU, and the container is not a phone. Compare builds measured back to back on
 the same machine. Never compare these numbers with a phone. A single run varies by ±30% (docs/47 §8b).
 
+**The comparison method (the lead, 2026-12-26; it applies to every perf comparison in v1.0):**
+- Run with **Sound off**. In this container, headless Chromium's audio swings the long-task count about 10× from run to
+  run with Sound on, on every build (§13).
+- **Interleave** the builds (A, B, A, B), served side by side on the same machine.
+- Make **at least 3 runs** of each build.
+- Compare **rates**: long tasks per 1,000 frames of board, dice, hop and fork. Do not compare raw counts, which depend on
+  how much of the window is battle.
+
 **Re-measure** with the commands in §10. The three budget tests in §9 fail the gates on a regression.
 
 ---

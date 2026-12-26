@@ -6868,3 +6868,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - v04.css is the lead's file, so this commit stands alone (doc 78 §2). Gates: system-lint 25/25; browser check at 390×844.
   [Work log](worklogs/claude/20261226-claude-v1-q3-004.md).
 
+<!-- change: 20261226-claude-v1-q3-005 -->
+### 20261226-claude-v1-q3-005 — v1.0 perf comparison method: Sound off, interleaved, ≥3 runs, rates per 1,000 board frames
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. The lead's decision, after the §13 bisect.
+- The method is the header of [docs/qa/v1/perf-a11y-baseline.md](docs/qa/v1/perf-a11y-baseline.md).
+- E7 was told that there is no sound regression to chase. [Work log](worklogs/claude/20261226-claude-v1-q3-005.md).
+
