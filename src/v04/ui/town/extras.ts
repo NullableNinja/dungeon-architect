@@ -1,0 +1,45 @@
+// Tommy (2026-12-26): "I don't want to have to hunt for the features. That's the entire point of Town." The lead's
+// ruling: every feature is reachable from the Town in two taps. The places on the street cover the old departments;
+// these rows cover the rest, in the Directory, each with a truthful badge (only when something is waiting).
+// - `entry`: a v1.0 feature behind its switch (engine/features.ts), opened full screen inside the Town from its
+//   "New in preview" entry (doc 78 §6), so the switch, the screen and its back button stay the feature stream's;
+// - `nav`: an existing room, with an optional `prepare` that asks it to open a sheet first (Remodel).
+import type { CompanyState } from '../../engine/company';
+import { featureOn, type FeatureId } from '../../engine/features';
+import { isUnlocked } from '../../engine/unlocks';
+import { eventsSummary } from '../../engine/liveEvents/summary';
+import { claimableBestiaryPages } from '../../engine/bestiary/bestiary';
+import type { NavTarget } from '../rooms';
+import { requestRemodel } from './requests';
+
+export interface TownExtra {
+  id: string;
+  name: string;
+  /** One line: what it is, or what is waiting there. */
+  line: (c: CompanyState) => string;
+  /** Something waiting there (a count), or 0. */
+  todo: (c: CompanyState) => number;
+  /** Whether the row shows at all (its switch is on, or its department is open). */
+  shown: (c: CompanyState) => boolean;
+  open: { kind: 'entry'; feature: FeatureId; label: string } | { kind: 'nav'; target: NavTarget; prepare?: () => void };
+}
+
+const safe = (f: () => number) => { try { return f(); } catch { return 0; } };
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+export const TOWN_EXTRAS: readonly TownExtra[] = [
+  { id: 'events', name: 'Events',
+    line: c => { const s = eventsSummary(c); return s.ready ? `${s.status} · ${s.ready} to claim` : s.status; },
+    todo: c => safe(() => eventsSummary(c).ready), shown: c => featureOn('liveEvents') && eventsSummary(c).open,
+    open: { kind: 'entry', feature: 'liveEvents', label: 'Live events' } },
+  { id: 'bestiary', name: 'Bestiary',
+    line: c => { const n = safe(() => claimableBestiaryPages(c).length); return n ? `${plural(n, 'page')} to claim` : 'Every monster, hero and Lord you have met'; },
+    todo: c => safe(() => claimableBestiaryPages(c).length), shown: () => featureOn('bestiary'),
+    open: { kind: 'entry', feature: 'bestiary', label: 'Bestiary' } },
+  { id: 'endless', name: 'Endless Dungeon', line: () => 'Build your own showcase dungeon and farm it', todo: () => 0, shown: () => featureOn('endless'),
+    open: { kind: 'entry', feature: 'endless', label: 'Endless Dungeon' } },
+  { id: 'store', name: 'Store', line: () => 'Chests and contracts for gold and souls', todo: () => 0, shown: () => featureOn('store'),
+    open: { kind: 'entry', feature: 'store', label: 'Store' } },
+  { id: 'remodel', name: 'Remodel', line: () => 'Rearrange your frontier dungeon’s rooms', todo: () => 0, shown: c => isUnlocked(c, 'remodel'),
+    open: { kind: 'nav', target: { room: 'dungeons' }, prepare: requestRemodel } },
+];

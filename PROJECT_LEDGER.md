@@ -6535,6 +6535,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - `whyCapped(c, kind, want?)` names the asked-for grade.
 - Evidence: a 3 h simulated company stays playable with caps on; tsc 0; vitest 2656 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-004.md).
 
+
 <!-- change: 20261226-claude-lint-dirs-001 -->
 ### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
@@ -6768,6 +6769,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merge: lint test from E3 (lists `ui/liveEvents`); ledger kept both sides. One cast in E3's `tests/live-events-engine.test.ts` (a fake season object), E3 told.
 - `tests/v1-season-wiring.test.tsx`: 4 passed. `npx tsc --noEmit`: 0. Full vitest: 199 files, 2,655 passed.
 - [Work log](worklogs/claude/20261226-claude-e3c-006.md).
+
+
 <!-- change: 20261226-claude-e3c-007 -->
 ### 20261226-claude-e3c-007 — E3c: merge claude/v1-build @ 9c83b12 (New in preview hub)
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done. Ledger kept both sides. This entry was added in the following commit (e3c-008), because the merge commit went in without it.
@@ -7271,6 +7274,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e1-017 -->
 ### 20261226-claude-v1-e1-017 — E1b: roster.ts hook: the Merger fee on the v2 ladder (×1 off)
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. A one-line hook in E8's hook file, in its own commit; E8 told. [Work log](worklogs/claude/20261226-claude-v1-e1-017.md).
+
 
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
@@ -9530,3 +9534,95 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` (latest), E1b `f11e447` (pre-clear soft-wall line, flattened high-rank training), E8 `b05570e` (Q1-025: v2 away-pay floor in awayPay.ts, one-line hooks in dungeon.ts pendingIncome and branches.ts branchRate; identical without econ 2), E6 `08b71ab` (DEMO-2: no coach mark over the brief card, raid 2 winnable, no tour tip after Skip), E5 `4814cb7` (DEMO-2: contracts priced from contractTerms, souls with store on), E2 `73f0ce8` (Endless UI lazy, −14.8 KB gzip entry), E2b `704e196` (test-only). No conflicts beyond the ledger. Gates: tsc 0; vitest 243 files / 3342 passed / 189 skipped / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. Phone e2e at 1e4d450: 80 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-032.md).
 - Merged claude/v1-build c6708293 (v1-features: E1b, E2, E3, E5, E6, E7, E8, E9), K1 (b8f5d75), S4 (8c0f2099) and S5 (0808b4a6). Resolved RaidView, BoardStage and V04App by keeping both sides (E3's tileDecor, LiveEventsHost and stickers with S2's wrapper and mirrored, and S6's HandbookDrawer). History rebuilt before pushing so every merge commit passes the ledger guard; the final tree is unchanged.
 - Gates: tsc 0; vitest 3,377 passed, 0 failed, 189 skipped; phone e2e 80 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-012.md).
+<!-- change: 20261226-claude-v1-k1-006 -->
+### 20261226-claude-v1-k1-006 — Q1-003: Defend names the empty boss room, from the board's read (lead-owned defend.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit because `defend.ts` is lead-owned (doc 78 §2).
+- **Empty room:** read from the gate's posts (`emptyBossGate`, the board's read), so the Defend tab and the board cannot disagree. A posted gate that the preview could not simulate reads Risky.
+- **Status:** the room is named, e.g. "Mini-boss room empty".
+- **Test:** `tests/v10-navigation.test.tsx` 22/22. [Work log](worklogs/claude/20261226-claude-v1-k1-006.md).
+
+<!-- change: 20261226-claude-v1-k1-007 -->
+### 20261226-claude-v1-k1-007 — K1: one rule for the second wallet pill (Q1-009), HUD numbers to N1–N2, S7's kit requests
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- **Second pill (Q1-009):** gold always; souls everywhere except the Treasury (gems) and the Forge (bones).
+- **HUD numbers:** full digits under 10,000, then 3 significant figures with doc 70's names ("47.2K", "1.67M"). `tests/v092-saves-safety.test.tsx` now reads the pill through `hudText`.
+- **S7's requests:**
+  - heading `level` on `RoomHead`/`StreetHead` (h2 by default on the street);
+  - `StreetArrow` with `count` and `disabled`;
+  - `KitButton variant="buy"`.
+- **Ledger:** removes two identical duplicate entries left by merge b5601b6.
+- **Gates:**
+  - tsc 0; build 0; phone e2e 78/78.
+  - Full vitest 2626 passed. Two failures, `art-int-scenes` and `ca1-art-wiring`, also fail on clean `claude/v1-build` 8242518; they are not from this branch. [Work log](worklogs/claude/20261226-claude-v1-k1-007.md).
+
+<!-- change: 20261226-claude-v1-town-006 -->
+### 20261226-claude-v1-town-006 — merge K1's kit (`claude/v1-k1` e642914) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Merged so the Town can adopt the kit.
+- Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-006.md).
+
+<!-- change: 20261226-claude-v1-town-007 -->
+### 20261226-claude-v1-town-007 — Town on K1's kit; walkthrough hook; closer to Tommy's street mock
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- The head, card, buttons and arrows use the kit: `.k-head--street` at h2, `.k-place`, `KitButton` and `.k-arrow`. The town fallbacks are removed.
+- `data-intro="town-tavern"` is on the Tavern's Go in.
+- The facade is larger and the middle place's windows are warmer. The S skyline strips are drawn when present.
+- Gates: tsc 0; vitest 2,598 passed; full phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-town-007.md).
+
+<!-- change: 20261226-claude-v1-town-008 -->
+### 20261226-claude-v1-town-008 — Town: mustard to-dos, a factual Dungeons line, the tour and Handbook copy; Q1-011 answered
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- I1's notes:
+  - the street head's to-do count is now mustard ink;
+  - the Dungeons card reads "N supervisors on duty".
+- The Town tour and the Handbook's Town page use LANGUAGE names. These are S6's files; I1 relayed the hand-off.
+- Q1-011 was found on v0.31's old street. The rebuild has no facade labels, and its Directory marks the to-dos.
+- Gates: tsc 0; vitest 2,598 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-008.md).
+
+<!-- change: 20261226-claude-v1-town-009 -->
+### 20261226-claude-v1-town-009 — Town checked against A1's S1–S3 art; bunting behind the facades
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- I tested A1's processed art (`claude/v1-a1` 0fb0c5e9) in a throwaway merge. The skyline, `memo`, doors, lamp and parts all draw with no code change.
+- On this branch, the bunting now hangs behind the facades and higher, as in the mock.
+- Shots and notes: [work log](worklogs/claude/20261226-claude-v1-town-009.md).
+
+<!-- change: 20261226-claude-v1-town-010 -->
+### 20261226-claude-v1-town-010 — merge `claude/v1-build` into `claude/v1-town` (daily)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-010.md).
+
+<!-- change: 20261226-claude-v1-town-011 -->
+### 20261226-claude-v1-town-011 — merge K1's kit (`claude/v1-k1` 59a585a) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). This brings in the StreetHead level, the StreetArrow count/disabled and the KitButton buy variant.
+- Both ledger sides are kept; there are no duplicate ids. [Work log](worklogs/claude/20261226-claude-v1-town-011.md).
+
+<!-- change: 20261226-claude-v1-town-012 -->
+### 20261226-claude-v1-town-012 — Town on K1's StreetHead, StreetArrow (count, disabled) and the buy button
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- The Town's own head, arrows and mustard button are replaced by the kit's. The Town now only places them.
+- Gates: tsc 0; full phone e2e 78/78; vitest 2,627 passed and 2 failed. The two failing art tests fail identically on `origin/claude/v1-build` and are not Town code. [Work log](worklogs/claude/20261226-claude-v1-town-012.md).
+
+<!-- change: 20261226-claude-v1-town-013 -->
+### 20261226-claude-v1-town-013 — merge `claude/v1-build` e6eaee62 (the lead's Town repaint wiring); reconcile with the kit Town
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), at I1's request.
+- Kept from the lead: the painted sky, the skyline strips, fog, the painted lit facades, the lamp glass and the full-canvas framing. Kept from this branch: the kit head, arrows and buttons, the walkthrough hook, and the bunting behind the facades. One skyline implementation remains.
+- Gates: tsc 0; vitest 2,627 passed and 2 failed (the art tests already failing on v1-build); full phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-town-013.md).
+
+<!-- change: 20261226-claude-v1-town-014 -->
+### 20261226-claude-v1-town-014 — merge `claude/v1-build` (with v1-features) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-014.md).
+
+<!-- change: 20261226-claude-v1-town-015 -->
+### 20261226-claude-v1-town-015 — Tommy: Branch Offices is a Town place, third on the street, one tap to its sheet
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's urgent ruling ("Town is the front door").
+- Branch Offices was last on the street and opened only at the D10 unlock. It now comes after Dungeons and the Tavern.
+  - Card: supervisors and gold/h. It is a to-do only when a level-up is affordable.
+  - Go in opens the Branch Offices sheet. S5's room replaces the sheet when it lands.
+- Gates: tsc 0; vitest 3,306 passed; town e2e 4/4. [Work log](worklogs/claude/20261226-claude-v1-town-015.md).
+
+<!-- change: 20261226-claude-v1-town-016 -->
+### 20261226-claude-v1-town-016 — Tommy: every feature two taps from the Town (Remodel, Store, Events, Bestiary, Endless in the Directory)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), item 2 of the lead's ruling.
+- New Directory section "More in the Town", with truthful badges.
+  - Switch features open full screen inside the Town from their own preview entries.
+  - Remodel opens on arrival at Dungeons.
+  - The places already cover HQ/rank, the Tavern, Branch Offices, the Treasury and the Boardroom.
+- Gates: tsc 0; vitest 3,307 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-016.md).
