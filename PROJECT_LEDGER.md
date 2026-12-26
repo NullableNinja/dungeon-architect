@@ -6116,3 +6116,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - The design-only sessions declined `src/` work, so the build moved to fresh build-scoped sessions. I1 now integrates the rooms, and the orchestrator is design authority.
 - 23 finished or design-only sessions were archived to stay under the cloud limit of about 28 concurrent sessions. §5 lists every live stream and its session id. [Work log](worklogs/claude/20261226-claude-v1-build-003.md).
+<!-- change: 20261226-claude-v0310-live-001 -->
+### 20261226-claude-v0310-live-001 — v0.31.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
