@@ -792,6 +792,8 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
     gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061; v1.0 W2 R-074 streak
+    const staged = introWinGold(c, n, r.raidNo, !d.cleared && d.raidsWon + 1 >= (r.division ? partiesToClear(n) : raidsToClear(c, n))); // v1.0 E6 docs/74 §6: a staged D1 win pays its row (clears: + the bonus)
+    if (staged !== null) gold = staged;
     next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.

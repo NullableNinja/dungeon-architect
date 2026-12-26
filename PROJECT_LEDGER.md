@@ -6821,3 +6821,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-015 — I2 wiring: E6 staging 5: introLoss consolation and no theft
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `raid.ts` finishRaid on a loss: with `introLoss(c, n)` pay its flat gold instead of the consolation, and skip `escapeTheft` (E6 WIRING 5). A Leave still forfeits (abandoned → 0). [Work log](worklogs/claude/20261226-claude-v1-i2-015.md).
+
+<!-- change: 20261226-claude-v1-i2-016 -->
+### 20261226-claude-v1-i2-016 — I2 wiring: E6 staging 6: introWinGold on a win
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `raid.ts` finishRaid on a win: when `introWinGold(c, n, r.raidNo, clearsNow)` is not null it replaces the computed gold (E6 WIRING 6). `clearsNow` is computed in place with the same formula used below (`!d.cleared && raidsWon + 1 >= total`), since the gold comes first. [Work log](worklogs/claude/20261226-claude-v1-i2-016.md).
