@@ -7224,3 +7224,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `ui/preview/PreviewHub.tsx`: the aria-label is now `New · N: new features in preview`. `ui/preview/preview.css` is taken from `claude/v1-demo` 32549d5d: a 22 px pill at top centre that overlaps no button, measured by DEMO-1 at 390×844.
 - DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
 - Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).
+
+<!-- change: 20261226-claude-v1-s4-009 -->
+### 20261226-claude-v1-s4-009 — S4: Gear on the real E8 caps; E1b's soft-wall line under Upgrade (stubbed until progression.ts lands)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1.
+- GearScreen imports engine/caps (stubs removed).
+- softWall(c, 'gear', uid).line shows in K1's k-softwall style under the docked panel's Upgrade, the item file's Upgrade and the Forge rows. It renders nothing until econ v2.
+- Gates: tsc 0; vitest 2,691 passed, 1 flaky navigation test (it also flakes on claude/v1-ui); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-009.md).
