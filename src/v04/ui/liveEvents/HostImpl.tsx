@@ -12,6 +12,9 @@ import type { Act } from '../act';
 import { EventsHub } from './EventsHub';
 import { BinIcon } from './icons';
 import { openEvents, useEventsOpen } from './store';
+import { BUILDINGS } from '../town/buildings';
+/** S7's Town has its own Events place (claude/v1-town c8f1094): the stopgap launcher steps aside once it is in. */
+const TOWN_HAS_EVENTS = BUILDINGS.some(b => (b as { id: string }).id === 'events');
 
 export default function LiveEventsHostImpl({ company, act, launcher = false }: { company: CompanyState; act: Act; launcher?: boolean }) {
   const open = useEventsOpen();
@@ -20,7 +23,7 @@ export default function LiveEventsHostImpl({ company, act, launcher = false }: {
   const text = EVENT_TEXT[(ev.instance.split('@')[0] || 'shred_week') as HeadlineId];
   const ready = claimable(ev) + (ev.finale ? 1 : 0);
   return <>
-    {launcher && !open && <button type="button" className="le-launcher" onClick={() => openEvents('week', 'Town')} aria-label={`Events: ${text.name}${ready ? `, ${ready} waiting` : ''}`}>
+    {launcher && !open && !TOWN_HAS_EVENTS && <button type="button" className="le-launcher" onClick={() => openEvents('week', 'Town')} aria-label={`Events: ${text.name}${ready ? `, ${ready} waiting` : ''}`}>
       <BinIcon size={22} jackpot /><span>{text.name}</span>{ready > 0 && <i className="le-dot" aria-hidden="true" />}
     </button>}
     <EventsHub company={company} act={act} />

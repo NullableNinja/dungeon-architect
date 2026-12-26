@@ -7098,3 +7098,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0. Full `npx vitest run`: 203 files passed, 34 skipped; 2679 passed, 0 failed, 189 skipped.
 - To reach 25K: E3c's lazy preview entry (≈8.7K), plus optionally a lazy sticker decor (≈4–5K; stickers would appear a moment after the app loads, while the switch is on). That is the lead's call, against the brief's "keep the sticker decor eager".
 - [Work log](worklogs/claude/20261226-claude-e3-029.md).
+
+<!-- change: 20261226-claude-e3-030 -->
+### 20261226-claude-e3-030 — E3: the Town launcher steps aside once S7's Events place is in
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- S7 added the Events place to the Town (claude/v1-town c8f1094, `BUILDINGS` id `events`, opening with `openEvents('week', 'Town')`). The stopgap launcher pill now hides whenever `BUILDINGS` has an `events` entry, so whichever order v1-town and v1-e3 merge in, the Town shows one way in.
+- `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx`: 14 passed (the launcher still shows on E3's branch, which has no events place yet). Entry JS 547,856 gzip (unchanged; town/buildings is already eager).
+- Remove the launcher code entirely once c8f1094 is on v1-build.
+- [Work log](worklogs/claude/20261226-claude-e3-030.md).
