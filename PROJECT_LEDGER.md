@@ -6195,3 +6195,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tests: no-op without the slice (hire, a whole raid; with the slice the dungeons play out identically); tavern hire; Merger (merged, grade, layer 4, fresh); a battle's sick days and killing blows; six real frontier raids from the 1h save (posted ≤ wins, credited gold equals the gold paid within rounding); a seated win from `state-director`.
 - Evidence: tsc 0; `npx vitest run` 196 files passed, 34 skipped; 2601 tests passed, 180 skipped; `tests/bestiary` 29 passed. LONG_GUARDS run: see the hand-back.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-006.md).
+
+<!-- change: 20261226-claude-v1-e4-007 -->
+### 20261226-claude-v1-e4-007 — System lint: ui/bestiary is a tokens-only system dir
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `SYSTEM_DIRS` gains `src/v04/ui/bestiary`. The new Bestiary sheet then meets the system rules (tokens only: no raw colour, duration, curve or off-scale font size) and stays out of the older sheets' shrink-only baseline. Other new feature rooms (endless, liveEvents, store) will need the same line.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-007.md).

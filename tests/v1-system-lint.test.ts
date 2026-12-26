@@ -9,7 +9,7 @@ declare const process: { env: Record<string, string | undefined> };
 import { describe, expect, it } from 'vitest';
 
 const UI = 'src/v04/ui';
-const SYSTEM_DIRS = [`${UI}/system`, `${UI}/shell`, `${UI}/town`, `${UI}/hq`, `${UI}/dice`]; // Package D feel: the HQ desk and the die
+const SYSTEM_DIRS = [`${UI}/system`, `${UI}/shell`, `${UI}/town`, `${UI}/hq`, `${UI}/dice`, `${UI}/bestiary`]; // Package D feel: the HQ desk and the die; E4: the Bestiary (tokens only)
 const BASELINE = 'tests/fixtures/css-baseline.json';
 function sheets(dir = UI): string[] {
   return (readdirSync(dir) as string[]).flatMap((f: string) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? sheets(p) : p.endsWith('.css') ? [p] : []; });
