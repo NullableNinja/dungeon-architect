@@ -41,7 +41,7 @@
     if (n == null || Number.isNaN(n)) return '—';
     const neg = n < 0; let a = Math.abs(n); let s;
     if (a < 10000) s = Math.round(a).toLocaleString('en-US');
-    else if (a >= 1e36) s = a.toExponential(1).replace('+', '');
+    else if (a >= 1e36) { const e = Math.floor(Math.log10(a) / 3) * 3; const k = (e - 36) / 3; const v = a / 10 ** e; const L = 'abcdefghijklmnopqrstuvwxyz'; s = (v >= 100 ? Math.round(v).toString() : (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.0+$|(\.\d*?)0+$/, '$1')) + (k < 676 ? L[Math.floor(k / 26)] + L[k % 26] : 'e' + e); }
     else {
       const units = [['Dc', 1e33], ['No', 1e30], ['Oc', 1e27], ['Sp', 1e24], ['Sx', 1e21], ['Qi', 1e18], ['Qa', 1e15], ['T', 1e12], ['B', 1e9], ['M', 1e6], ['K', 1e3]];
       const [u, d] = units.find(([, v]) => a >= v); const v = a / d;

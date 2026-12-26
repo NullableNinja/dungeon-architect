@@ -5982,3 +5982,22 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l1-013 — Redesign v2 Lane 1: the v2 skin (Tommy's mock-ups) on Town D and the four core rooms
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
 - Town A4 becomes home direction [town-d](docs/proposals/redesign-v2/lane1/town-d/index.html) using the kit's street pieces. Dungeons, raid, battle and results now use the paper panel, the display titles, one deep-red primary, outlined tools and gold-framed choice cards. Fixed: the Dungeons board sat under the Endless card. Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-013.md).
+<!-- change: 20261226-claude-redesign-orch-033 -->
+### 20261226-claude-redesign-orch-033 — Redesign v2: the v2 skin from Tommy's mock-ups (kit.css §25, LANGUAGE §6b)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Tommy's Town/Gear/Crew mock-ups (from claude/focused-ptolemy-0g8hln @ 4975123) are the visual target; the kit restyles every room and adds tabs, item tiles, portrait cards, the detail panel and the footer bar. Art edge (doc 51 A1 vs the mock-ups) is [Tommy]. [Work log](worklogs/claude/20261226-claude-redesign-orch-033.md).
+
+<!-- change: 20261226-claude-redesign-orch-034 -->
+### 20261226-claude-redesign-orch-034 — Redesign v2 language: economy option B2 figures; art edges decided
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-034.md).
+
+<!-- change: 20261226-claude-redesign-orch-035 -->
+### 20261226-claude-redesign-orch-035 — Redesign v2 language: the board is the live diorama, unchanged
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §4 rule from Tommy via the lead. [Work log](worklogs/claude/20261226-claude-redesign-orch-035.md).
+
+<!-- change: 20261226-claude-redesign-orch-036 -->
+### 20261226-claude-redesign-orch-036 — Redesign v2 language: the economy magnitude ladder table (draft) and letter notation
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-036.md).
+
+<!-- change: 20261226-claude-redesign-orch-037 -->
+### 20261226-claude-redesign-orch-037 — Redesign v2 kit: tile-foot icon size; review exemptions for the retired-word explainers
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-037.md).
