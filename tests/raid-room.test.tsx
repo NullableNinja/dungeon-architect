@@ -72,7 +72,8 @@ describe('the raid column: nothing is lost, it folds around the board', () => {
     expect(block.querySelectorAll('.s2-stop')).toHaveLength(3);
     const alarm = block.querySelector('button.s2-alarm')!;
     expect(alarm.querySelector('.s2-alarm-line')!.textContent).toMatch(/^Roll 3 of \d+ · Mini-boss in \d+ rolls$/);
-    expect(alarm.getAttribute('aria-label')).toMatch(/^Alarm: roll 3 of \d+\. Mini-boss in \d+ rolls/);
+    expect(alarm.hasAttribute('aria-label')).toBe(false); // named by its visible text (axe label-content-name-mismatch)
+    expect(alarm.getAttribute('aria-haspopup')).toBe('dialog');
     const legend = buttonNamed(block, /^Legend$/)!;
     expect(legend.getAttribute('aria-haspopup')).toBe('dialog');
     expect(legend.querySelector('.a11y-sr')?.textContent).toBe('Legend'); // the dots are the visible part

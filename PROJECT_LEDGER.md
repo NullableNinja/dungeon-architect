@@ -6162,3 +6162,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The raid has a two-line HUD of chips with pop-overs, a first-raid card on the board, and a dock of Autopilot · Roll · Speed; Leave is in the raid menu.
 - The battle has a stake line, HP numbers per unit and per side, and a Speed chip and "Skip to the result".
 - Hook points for E6 (coach ids, hidden chips) and E3 (board overlays) are in `raid/hooks.tsx`. The diorama, engine, saves and replay are unchanged. [Work log](worklogs/claude/20261226-claude-v1-s2-001.md).
+
+<!-- change: 20261226-claude-v1-s2-002 -->
+### 20261226-claude-v1-s2-002 — S2: merge `claude/v1-build`; the alarm chip's unit test follows its visible-text name
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). Tests only; gates green on the merged build (vitest 2,581 passed, phone e2e 78 passed). [Work log](worklogs/claude/20261226-claude-v1-s2-002.md).
