@@ -6102,6 +6102,29 @@ Each commit must include at least one new change marker. Include date/time with 
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
 
+<!-- change: 20261226-claude-events-005 -->
+### 20261226-claude-events-005 — Live events prototypes re-skinned to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on ded8d4c. Design only.
+- Took the kit, reference/ and LANGUAGE §6b from `claude/redesign-v2` at 2d79bd7, unchanged.
+- Rebuilt the event hub, track and Swag Binder in the mock-up family: paper tabs, outlined tools, gold-framed step and sticker tiles, the detail panel, and a footer with one deep-red primary. The board screens take the skin as they are.
+- Evidence: kit `review.cjs` reports 0 fails, 0 banned words and 0 errors across all 7 events rooms and 24 states. The simulator is unchanged at 6/6. [Work log](worklogs/claude/20261226-claude-events-005.md).
+
+<!-- change: 20261226-claude-events-006 -->
+### 20261226-claude-events-006 — Event board on the live diorama; economy v2 ladder in the simulator
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on ffcd4ab. Design only.
+- events/board now shows the live Board Stage diorama, unchanged, per Tommy's rule in LANGUAGE §4. It is a capture of v0.30.0 on the raid-roll save, reproducible with `events/board/capture.cjs`. The event layer sits on top.
+- The simulator's v2 curve is now the economy designer's doc 70 ladder (`frontierWinGold`). Shares are unchanged; pushing the frontier beats farming by ×7 to ×190.
+- Evidence: the simulator passes 6/6. The kit's `review.cjs` reports 0 fails, 0 banned words and 0 errors across all events rooms. [Work log](worklogs/claude/20261226-claude-events-006.md).
+
+<!-- change: 20261226-claude-e3-001 -->
+### 20261226-claude-e3-001 — E3: merge the live-events design into claude/v1-e3
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/live-events` @ 09bd220 (design commits events-005, events-006) into `claude/v1-e3`, cut from `claude/v1-build` @ 3afb784.
+- Ledger conflict resolved by keeping both sides: orch-030 from v1-build and events-005/006 from live-events.
+- `git merge origin/claude/live-events`: one conflict in PROJECT_LEDGER.md, resolved by hand; no code touched.
+- None; next is the Phase 1 engine.
+- [Work log](worklogs/claude/20261226-claude-e3-001.md).
+
 <!-- change: 20261226-claude-v1-build-002 -->
 ### 20261226-claude-v1-build-002 — doc 78 §1.5: about 38 build sessions, two integration tiers, a 22-day target
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy: "Double the agents again. I really want a working version of this in less than 22 days."
@@ -6110,6 +6133,126 @@ Each commit must include at least one new change marker. Include date/time with 
   - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
   - new build sessions replacing the design-only sessions, which declined src/ work;
   - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-e3-002 -->
+### 20261226-claude-e3-002 — E3: merge claude/v1-build @ 54f5d38 (doc 78 round 2)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` @ 54f5d38 (doc 78 round 2) into `claude/v1-e3`. Ledger conflict kept both sides.
+- Noted: round 2 splits events Phase 2 to E3b (`engine/liveEvents/events/**`, `ui/liveEvents/games/**`) and Phase 3 to E3c (`.../season/**`). E3 keeps the rest of the two trees and stays out of those paths.
+- `git merge origin/claude/v1-build`: one ledger conflict, resolved by hand.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-002.md).
+
+<!-- change: 20261226-claude-e3-003 -->
+### 20261226-claude-e3-003 — E3: live events save slice and tunables
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: partial (engine slice 1 of 2).
+- `engine/liveEvents/config.ts`: the doc 72 tunables (HOOKS, AUTO_SMART, the 30-step TRACK, PRIZES, the welcome week, the 10-raid gate), copied from the designer's reference model.
+- `engine/liveEvents/state.ts`: the optional `liveEvents` save slice and `repairLiveEvents`, the pure migration and repair (absent stays absent).
+- `npx tsc --noEmit`: 0 errors. Tests land with the engine in 20261226-claude-e3-005.
+- The lead seam (features.ts, the CompanyState field, the save.ts registration) is the next, separate commit.
+- [Work log](worklogs/claude/20261226-claude-e3-003.md).
+
+<!-- change: 20261226-claude-e3-004 -->
+### 20261226-claude-e3-004 — LEAD SEAM: engine/features.ts, the liveEvents slice field, its repair in save.ts
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for lead review.
+- Lead-owned files, in a separate commit per doc 78 §2:
+- `npx tsc --noEmit`: 0 errors. Save round trip is asserted in tests/live-events-engine.test.ts (next commit).
+- The lead may rename or move the switch; E3 only calls `featureOn('liveEvents')`.
+- [Work log](worklogs/claude/20261226-claude-e3-004.md).
+
+<!-- change: 20261226-claude-e3-005 -->
+### 20261226-claude-e3-005 — E3: live events engine (calendar, hooks, track, prizes, Today's Job, tick)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review (engine).
+- `engine/liveEvents/`: calendar (week 0 = Mon 2026-12-28 local, `weekPlan` as the reference), reward unit R (a swappable placeholder on today's `raidPot` × gold find until E1's `progression.ts`), hooks (stickers on `ev:<instance>:stickers:<raid>`, Jackpot, hot faces, Multiplier ×2/×5, Auto Smart, Pending Tray, streak), track (claim, claim all, envelopes), prizes (tier drawn first), Today's Job, the finale, Fire Drill + Rain Check, and `liveEventsTick`.
+- The tick reads the raid after each action and never writes it, so raids play identically with the switch on or off.
+- Event Red Tape lives in the slice's own tray (+20 a day, holds 60) and pays only for the Multiplier; the ±1 nudge keeps the live raid tokens. E9 (currency merge) can fold the tray into the merged Red Tape later.
+- `npx vitest run tests/live-events-engine.test.ts`: 25 passed. It asserts the numbers against `tools/sim/proposals/live-events/liveEvents.ts` (HOOKS, TRACK, PRIZES, `weekPlan` for weeks −3…119), replay identity on 3 seeds with the switch on, switch-off identity, the clock guard, the tray, the job, the finale and the save slice.
+- `npx tsc --noEmit`: 0.
+- "Leftover BP becomes Overtime Envelopes" is read as: envelopes reached after step 30 are paid at the finale.
+- [Work log](worklogs/claude/20261226-claude-e3-005.md).
+
+<!-- change: 20261226-claude-e3-006 -->
+### 20261226-claude-e3-006 — E3: live events UI (raid strip, board stickers, hub, track, The Shredder)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review (UI).
+- `ui/liveEvents/RaidLayer.tsx`: the raid strip has the score and step, six hot faces, the Multiplier chip and pop-over (×1/×2/×5 in Red Tape, plus Auto Off/Smart/Always ×2), the Pending Tray, the streak and the Fire Drill badge.
+- `useStickerDecor` draws the stickers (+10) and the Jackpot (+40) on the live diorama's own tiles, with a float on a paying landing. `armForAuto` arms Auto's Multiplier from the faces before an autopilot roll.
+- `EventsHub.tsx` has three tabs:
+- `Shredder.tsx`: the tier is drawn first, then the memo takes 8 bounces with exactly the right rights; drop ×1/×5; the prize table is printed; reduced motion skips the animation.
+- `liveEvents.css` follows the token-only system discipline (token block, then rules on var() and the --t-* scale).
+- `LiveEventsHost.tsx` adds a Town launcher until S7's Events building lands.
+- [Work log](worklogs/claude/20261226-claude-e3-006.md).
+
+<!-- change: 20261226-claude-e3-007 -->
+### 20261226-claude-e3-007 — S2 SEAM: tileDecor on BoardStage; the event strip and Auto's arm in RaidView
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for S2 review.
+- S2-owned files, in a separate commit:
+- With the switch off, every one of these is undefined or null, so the raid room renders exactly as before.
+- Full `npx vitest run` green (see 20261226-claude-e3-008). perf-board-memo and the board tests pass unchanged.
+- S2 may move the strip or restyle it under the S1 kit; the E3 API is `EventRaidStrip`, `useStickerDecor` and `armForAuto`.
+- [Work log](worklogs/claude/20261226-claude-e3-007.md).
+
+<!-- change: 20261226-claude-e3-008 -->
+### 20261226-claude-e3-008 — LEAD SEAM: the live-events tick in V04App's act, the host, ui/liveEvents as a token-only sheet dir
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for lead review.
+- Lead-owned, separate commit:
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 195 files passed, 34 skipped; 2604 tests passed, 180 skipped (baseline before E3: 2572 passed, 180 skipped).
+- The lead turns `liveEvents` on in `features.ts` when ready. Until then nothing user-visible changes.
+- [Work log](worklogs/claude/20261226-claude-e3-008.md).
+
+<!-- change: 20261226-claude-v1-build-003 -->
+### 20261226-claude-v1-build-003 — doc 78 §5: the live session roster
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- The design-only sessions declined `src/` work, so the build moved to fresh build-scoped sessions. I1 now integrates the rooms, and the orchestrator is design authority.
+- 23 finished or design-only sessions were archived to stay under the cloud limit of about 28 concurrent sessions. §5 lists every live stream and its session id. [Work log](worklogs/claude/20261226-claude-v1-build-003.md).
+<!-- change: 20261226-claude-v0310-live-001 -->
+### 20261226-claude-v0310-live-001 — v0.31.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-econ-curve-001 -->
+### 20261226-claude-econ-curve-001 — decision: the economy v2 magnitude curve and its ceiling
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated by Tommy).
+- The curve is ×100 from D1 to D2, ×1,000 per dungeon through D13, then ×10 per dungeon past D13.
+- Gold stays finite to D200 (about 1e225). Q2 flagged that a flat ×1e3 overflows at about D103. Decision row in doc 43. [Work log](worklogs/claude/20261226-claude-econ-curve-001.md).
+
+<!-- change: 20261226-claude-econ-curve-002 -->
+### 20261226-claude-econ-curve-002 — correction: D2→D3 is ×100, so the curve matches Tommy's bands exactly
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
+- The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
+
+<!-- change: 20261226-claude-features-001 -->
+### 20261226-claude-features-001 — the canonical `engine/features.ts` with every v1.0 switch, all off
+- Date: 2026-12-26 UTC. Actor: Claude (lead). E3 and E4 had each drafted their own `features.ts` with different APIs, so merges would have conflicted.
+- The lead's file:
+  - covers every feature: endless, liveEvents, bestiary, store, intro, caps, currencyMerge;
+  - supports both APIs (`featureOn`/`setFeature` and a mutable `FEATURES`);
+  - adds a `?features=` URL preview for playtests.
+- Streams take this version on conflict and never edit the file. Test: `tests/v1-features.test.ts`. [Work log](worklogs/claude/20261226-claude-features-001.md).
+
+<!-- change: 20261226-claude-preview-001 -->
+### 20261226-claude-preview-001 — Tommy's isolated preview build: every v1.0 feature on, its own save, at /preview/
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy wants to play the new features today.
+- `src/previewIsolation.ts` (imported first by main.tsx):
+  - prefixes game storage keys with `preview:`;
+  - filters cross-tab storage events;
+  - adds a PREVIEW badge.
+- In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
+- Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-e2e-exe-001 -->
+### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
+- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+
+<!-- change: 20261226-claude-e3-009 -->
+### 20261226-claude-e3-009 — E3: merge claude/v1-build @ 243ff90 (canonical features.ts); the tick is fail-safe
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Merged `origin/claude/v1-build` @ 243ff90. `engine/features.ts` add/add conflict: took the lead's canonical file. It is a superset of the E3 draft (`featureOn`, `setFeature`, `FeatureSwitch`), so E3's seam commit 20261226-claude-e3-004 is superseded for that file. Ledger: kept both sides.
+- `liveEventsTick` is now fail-safe: any error returns the action's result untouched, because the preview build runs with every switch on (doc 78 §6). There is a test for it.
+- `npx tsc --noEmit` 0; `npx vitest run tests/live-events-engine.test.ts` 26 passed.
+- `LONG_GUARDS=1 npx vitest run tests/pkgA-balance.test.ts tests/v1-active-streak.test.ts tests/v10-balance.test.ts tests/v2-battle-replay.test.ts`: 4 files, 66 tests passed (before this merge; the merge touches no engine rule).
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-009.md).
 
 <!-- change: 20261226-claude-e3b-001 -->
 ### 20261226-claude-e3b-001 — E3b: rotation mini-game engines (Party Floor, Expense Reports, Auditor, Budget Wheel, Casual Friday, Vending Machine, Petty Cash stub)
@@ -6126,3 +6269,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b, `claude/v1-e3b`).
 - New in `src/v04/ui/liveEvents/games/`: controlled screens with anticipation, reveal and a payoff sound per tier; the event music bed via `useMusic('event')`; a token-only sheet; a dev preview page (not built).
 - Evidence: tsc 0; vitest 2605 passed / 180 skipped; LONG_GUARDS replay and balance 62 passed; 390×844 shots in `worklogs/claude/e3b-shots/`. Not wired into the app until E3's core lands. [Work log](worklogs/claude/20261226-claude-e3b-003.md).
+
+<!-- change: 20261226-claude-e3b-004 -->
+### 20261226-claude-e3b-004 — E3b: merge claude/v1-e3 @ 7009a37 (the events core)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Ledger kept from both sides; the lint's SYSTEM_DIRS line is E3's (same change as 20261226-claude-e3b-002). [Work log](worklogs/claude/20261226-claude-e3b-004.md).
