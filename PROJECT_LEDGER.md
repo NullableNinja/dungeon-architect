@@ -8173,3 +8173,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Year in Review plays `season_fanfare` and `season_finale` with musicOnly when pack 3 is present, otherwise the full cue, once per season.
 - `npx tsc --noEmit`: 0. Full vitest: 2,714 passed, 2 pre-existing art failures on `claude/v1-build`.
 - [Work log](worklogs/claude/20261226-claude-e3c-016.md).
+<!-- change: 20261226-claude-e3b-012 -->
+### 20261226-claude-e3b-012 — E3b: merge claude/v1-e3 @ 5a956de (sound pack 3 adapter)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Ledger kept from both sides. [Work log](worklogs/claude/20261226-claude-e3b-012.md).
+
+<!-- change: 20261226-claude-e3b-013 -->
+### 20261226-claude-e3b-013 — E3b: pack 3 cues in the mini-games (wheel_tick, party_horn, scratch_scrape) and E7's mini-game music route
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Through E3's `eventSfx` / `useEventRoute` adapters, with fallbacks.
+- Evidence: tsc 0; my suites 34 passed; full vitest 2713 passed, 2 failed in art tests that fail the same on the merged base without E3b changes. [Work log](worklogs/claude/20261226-claude-e3b-013.md).
