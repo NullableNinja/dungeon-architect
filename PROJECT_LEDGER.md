@@ -9674,3 +9674,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - `tests/e2e/bestiary.e2e.mjs` walks to the Bestiary's Town place instead of the preview hub (hidden on the 20 h save's raid result, Q1-020).
 - Bug it then found: the quick-actions dock covered the ceremony's Claim all. `PageComplete` portals its takeover to `<body>`.
 - Evidence: bestiary e2e 4 passed (phone and small); `npx tsc --noEmit` 0; full `npx vitest run` 3544 passed, 189 skipped, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e4b-011.md).
+<!-- change: 20261226-claude-e5-016 -->
+### 20261226-claude-e5-016 — the Store's chest cap reads E8's grade table when caps are on
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Base: `claude/v1-build` @ d9bb42e (a fast-forward; every branch merged).
+- `store/gemRules.ts` `dropCap`: with `caps` on, E8's `gearGradeCap(c)` (the grade authority), never above Mythic; with caps off, the Store's placeholder (Legendary, Mythic from D11). Store off: no cap, as before. [Work log](worklogs/claude/20261226-claude-e5-016.md).
