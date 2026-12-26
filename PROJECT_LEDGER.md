@@ -9288,3 +9288,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-010 -->
 ### 20261226-claude-v1-s2-010 — S2: Q1-004 back to H1's source fix; "Autopilot" labels (H1); Q1-018 sideways-scroll guards and e2e; merge claude/v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's rulings via I1 and H1. Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-010.md).
+<!-- change: 20261226-claude-v1-s5-017 -->
+### 20261226-claude-v1-s5-017 — S5 polish: axe clean on every S5 screen
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Axe at 390×844 (20h, fresh, 40h) on HQ, Career, Strategy Board, Fine-Tuning, Directors and Branch Offices found two issues, now fixed: later-node contrast and the polaroids' label/name mismatch. All 14 checks are clean.
+- Gates: tsc 0; vitest 2,689 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-017.md).
