@@ -10227,3 +10227,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - the Defend tap (S2 and the lead).
 - [Work log](worklogs/claude/20261226-claude-v1-q3-009.md).
 
+
+<!-- change: 20261226-claude-h1-019 -->
+### 20261226-claude-h1-019 — the live build ignores `?features=` (preview build and vitest only), for v0.33.1
+- Date: 2026-12-26 UTC. Actor: Claude (H1). The lead's ruling on my v0.33 readiness note: a shared link could switch store, currencyMerge or econV2 on in the live game and change a save.
+  - `features.ts` (lead's file, at the lead's request): `fromQuery` applies only when `QUERY_SWITCHES` (`VITE_PREVIEW=1` or vitest's `MODE === 'test'`).
+  - `bestiary.e2e.mjs`: the Bestiary walk (which loads `?features=bestiary`) runs in the preview build, where it passes on both sizes. The normal build now checks that `?features=bestiary,store,endless,liveEvents` leaves those places out of the Town directory. That check failed on 15086596 and passes now.
+- Evidence: tsc 0; full vitest 3695 passed; phone e2e both sizes 164 passed, 2 skipped (the normal Hire-handbook skip on each size). [Work log](worklogs/claude/20261226-claude-h1-019.md).
