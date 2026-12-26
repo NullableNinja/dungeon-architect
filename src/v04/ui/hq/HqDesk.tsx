@@ -287,7 +287,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       <UiIcon name={rows.gear.icon} /><span><b>Gear</b><small>Inventory, loadouts and auto-equip</small></span><span aria-hidden="true">›</span></button>}
     {isUnlocked(c, 'remodel') && <button type="button" className="hq-remodel ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}>
       <UiIcon name="floor" /><span><b>Remodel Dungeon {front.n}</b><small>{raidHere ? 'Locked during the raid' : `${permitsLeft(front)} permit${permitsLeft(front) === 1 ? '' : 's'} · move rooms and traps on its floor plan`}</small></span><span aria-hidden="true">›</span></button>}
-    {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} /></Suspense></DialogScope>}
+    {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} onGo={t => go(t)} /></Suspense></DialogScope>}
 
     {(() => {
       const minis = FILED.map(([id, under]) => [byId[id], under] as const).filter((x): x is readonly [DeskTile, string] => !!x[0]);

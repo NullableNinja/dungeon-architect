@@ -8746,3 +8746,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - A swap that changes nothing (same kind, same level) is no longer recorded as "1 change", and the editor says why. A disabled Confirm always says why.
 - Review lists each change in words ("Spare Chair Store ↔ Lamp Repair"). The idle hint is "Tap a room, then tap where it should go."
 - Gates: tsc 0; vitest 3,395 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-022.md).
+
+<!-- change: 20261226-claude-v1-s5-023 -->
+### 20261226-claude-v1-s5-023 — S5 for R5: Remodel read: a short headline, and the crew lever as the primary (I1)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- The headline reads "Holds 6 of 16 · The party beats your Final boss in 10".
+- When posting the best team holds more raids than any plan, the primary is "Post your best team" (8h: 6 → 10). When nothing helps, it is "Level up in Crew".
+- Gates: tsc 0; vitest 3,397 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-023.md).
