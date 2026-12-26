@@ -101,7 +101,7 @@
       const meter = (label, a, b, ok) => `<div class="hq-meter"><span>${label}</span><span class="k-n">${a} of ${b}${ok ? ' ✓' : ''}</span><span class="l4-meter" style="--v:${Math.min(1, a / b)}"><i></i></span></div>`;
       const career = `<button type="button" class="hq-career ds-press" data-open="career" aria-label="${h.title}, rank ${rank} of 12. Open Career">
           ${K.icon(ART.rank(rank), '')}<span><b>${h.title}</b><span class="k-why">Rank ${rank} of 12</span>
-          <span style="display:block;margin-top:4px">${K.lock(`Rank cap ${h.variant === 'promo' ? rank + 1 : rank} · rises at`, d.directors.frontier + (h.variant === 'promo' ? 1 : 0))}</span><span class="hq-meters">${meter('Upgrades this rank', s.done, 50, s.done >= 50)}${meter('Review: raids repelled', Math.min(cv.raids, cv.review), cv.review, cv.raids >= cv.review)}</span></span><span class="hq-go">Career ›</span></button>`;
+          <span style="display:block;margin-top:4px">${K.lock(`Rank cap ${window.L4.B2.rankCap(d.directors.frontier)} · rises at`, window.L4.B2.rankCapRises(d.directors.frontier))}</span><span class="hq-meters">${meter('Upgrades this rank', s.done, 50, s.done >= 50)}${meter('Review: raids repelled', Math.min(cv.raids, cv.review), cv.review, cv.raids >= cv.review)}</span></span><span class="hq-go">Career ›</span></button>`;
       const tiles = h.tiles.map((t) => {
         const img = t.game ? K.gameIcon(t.img, '') : K.icon(t.img, '');
         const badge = t.n ? `<i class="ds-badge ds-badge--count">${t.n}</i>` : t.dot ? '<i class="ds-badge ds-badge--dot"></i>' : '';
@@ -151,14 +151,14 @@
         '<b>Caps use the shared lock chip</b> (L1): the rank cap on the rank card, “Upgrade cap Lv 70 → 80” in the Career sheet and the ceremony.',
         'Buy buttons are paper, not mustard: mustard fills are for claims (LANGUAGE §6, not tacky).',
         '<b>v2 look (LANGUAGE §6b)</b>: department tiles are gold-framed k-tiles with display names; the rank card stays an ink panel; one deep-red primary per screen.',
-        '<b>Rank cap chip</b> (L1) on the rank card: “Rank cap 7 · rises at Dungeon 13”. <b>Draft numbers</b>: today a rank has no dungeon cap (see Tommy note).',
+        '<b>Rank cap chip</b> (L1) on the rank card: “Rank cap 8 · rises at Dungeon 15” (the ladder table: 1 + ⌈n/2⌉ at the frontier dungeon). <b>Draft numbers</b>: today a rank has no dungeon cap (see Tommy note).',
         'Review round 1: tiles are name + one status (C7); what a department is for moved into the tap sheet and “?”; the in-tray row opens lane 3’s in-tray.',
         '<b>Promotion is a ceremony</b> (the folded career-review room): the rank badge, what changed in numbers, one Continue.',
         'Daily Briefing’s home becomes the Town Notice Board and Remodel stays on each dungeon (LANGUAGE §5: HQ holds management, Town holds places you visit); both keep a link here.',
       ],
       taps: [['Open Career and upgrade 1 attribute', 3, 3], ['Upgrade toward promotion (bulk)', '3 + mode', 3], ['See what the next rank gives', '2 + scroll', 2], ['Know what a locked department is for', '— (not shown)', 2], ['Promote when ready', '2 + find it', 2]],
       perf: { before: { dom: 208, longTaskMs: 111, imageKB: null }, after: { dom: 270, longTaskMs: '<50', imageKB: 119 }, note: 'Before: live v0.30.0 HQ desk on the 20 h save, Chromium at 4× CPU (lane 4 audit §4); the Company room was another 196 nodes / 104 ms. After: the live check in this panel (DOM nodes and image KB of the phone). After (20h state, v2 skin): 270 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 119 KB of images in view (audit-scripts/metrics-after.json).' },
-      tommy: [{ rule: 'Promotion needs every attribute at the rank cap (10 levels each, 50 in all) and the review’s raid wins; ranks go to 12 with no dungeon gate.', proposal: 'LANGUAGE §3b L1 shows a rank cap that rises at a dungeon (“Rank cap 7 · rises at Dungeon 13”). The chip is drawn with draft numbers (cap = your rank, rises at the frontier).', why: 'One ladder: every cap reads as a rung tied to a dungeon. The real table comes from the economy designer; until Tommy approves it, the game keeps today’s rule.' }],
+      tommy: [{ rule: 'Promotion needs every attribute at the rank cap (10 levels each, 50 in all) and the review’s raid wins; ranks go to 12 with no dungeon gate.', proposal: 'LANGUAGE §3b L1 shows a rank cap that rises at a dungeon (“Rank cap 8 · rises at Dungeon 15”). The chip uses the economy ladder table’s draft rule: rank cap 1 + ⌈n/2⌉ at the frontier dungeon n.', why: 'One ladder: every cap reads as a rung tied to a dungeon. The real table comes from the economy designer; until Tommy approves it, the game keeps today’s rule.' }],
       links: [['Lane 4 audit', '../AUDIT.md'], ['ROOMS.md', '../../ROOMS.md']],
     },
     checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },

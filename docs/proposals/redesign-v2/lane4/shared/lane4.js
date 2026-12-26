@@ -39,12 +39,15 @@
    * Economy v2 option B2 (docs/70_ECONOMY_V2.md on claude/economy-v2; LANGUAGE §3b) — DRAFT NUMBERS, pending Tommy.
    * Partners: offer ⌊(D−3)^2.2⌋ at the deepest cleared dungeon (D ≥ 5), +3% each; worth it when the sale at least
    * doubles the bonus. Today's engine: ⌊(D−3)^1.8⌋, +2% each, worth it over +25% (kept in each room's notes).
-   * Branch income: ×1.9 per dungeon past D4, D12 = 9.0M/h.
+   * Income (the economy ladder table, LANGUAGE §3b): a dungeon's takings per hour: D1 150, D2 15K, then 1.5 × 10^(3n−3) (D12 1.5Dc, D13 1.5aa).
+ * Rank cap at frontier n = 1 + ⌈n/2⌉.
    */
   const B2 = {
     offerAt: (deep) => (deep < 5 ? 0 : Math.floor((deep - 3) ** 2.2)),
     mult: (sh) => 1 + 0.03 * Math.max(0, sh),
-    branch: (n) => 9.0e6 * 1.9 ** (n - 12),
+    branch: (n) => (n <= 1 ? 150 : n === 2 ? 15e3 : 1.5 * 10 ** (3 * n - 3)), // table: 150 · 15K · 1.5M · 1.5B · … · D12 1.5Dc · D13 1.5aa
+    rankCap: (n) => 1 + Math.ceil(n / 2),
+    rankCapRises: (n) => { const c = 1 + Math.ceil(n / 2); let m = n + 1; while (1 + Math.ceil(m / 2) <= c) m++; return m; },
     view(d) {
       const p = d.partners, held = p.held, deep = p.deepest, offer = B2.offerAt(deep);
       const multNow = B2.mult(held), multAfter = B2.mult(held + offer), gain = (m) => Math.round((m / multNow - 1) * 100);

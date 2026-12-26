@@ -72,11 +72,11 @@
       const paid = rows.filter((r) => r.rate > 0), last = paid[paid.length - 1], prev = paid[paid.length - 2];
       const proj = last && prev ? last.rate * (last.rate / prev.rate) : last ? last.rate * 1.2 : 0;
       const ladderRows = (all) => [...(all ? paid : paid.slice(-4)).map((r) => [`D${r.n}`, r.rate]), ...(last ? [[`D${rows[rows.length - 1].n + 1}`, proj, { next: true }]] : [])];
-      // economy v2 option B2 (draft numbers, pending Tommy): ×1.9 per dungeon past D4, D12 = 9.0M/h; every new branch out-earns the one above
+      // economy ladder table (LANGUAGE §3b, doc 70; draft numbers, pending Tommy): takings ×1,000 per dungeon, D12 1.5Dc; every new branch out-earns the one above
       const b2Rows = (all) => { const ns = rows.map((r) => r.n); const show = all ? ns : ns.slice(-4); return [...show.map((n) => [`D${n}`, window.L4.B2.branch(n)]), [`D${ns[ns.length - 1] + 1}`, window.L4.B2.branch(ns[ns.length - 1] + 1), { next: true }]]; };
       const draft = s.lad === 'b2';
-      const ladSeg = `<div class="ds-seg" role="group" aria-label="Numbers" style="width:200px"><button type="button" data-act="lad" data-l="today" aria-pressed="${!draft}">Today</button><button type="button" data-act="lad" data-l="b2" aria-pressed="${draft}">Draft B2</button></div>`;
-      const ladder = paid.length ? `<div class="k-section"><h2>Income by dungeon</h2>${ladSeg}</div>${K.ladder(draft ? b2Rows(false) : ladderRows(false))}<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">${draft ? 'Draft numbers: ×1.9 per new branch' : `D${rows[rows.length - 1].n + 1}: projected from today’s last two branches`} · <button type="button" class="ds-btn ds-btn--outline ds-press" data-open="ladder" style="min-height:var(--tap)">All ${rows.length} ›</button></p>` : '';
+      const ladSeg = `<div class="ds-seg" role="group" aria-label="Numbers" style="width:200px"><button type="button" data-act="lad" data-l="today" aria-pressed="${!draft}">Today</button><button type="button" data-act="lad" data-l="b2" aria-pressed="${draft}">Draft ladder</button></div>`;
+      const ladder = paid.length ? `<div class="k-section"><h2>Income by dungeon</h2>${ladSeg}</div>${K.ladder(draft ? b2Rows(false) : ladderRows(false))}<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">${draft ? 'Draft numbers: ×1,000 per dungeon' : `D${rows[rows.length - 1].n + 1}: projected from today’s last two branches`} · <button type="button" class="ds-btn ds-btn--outline ds-press" data-open="ladder" style="min-height:var(--tap)">All ${rows.length} ›</button></p>` : '';
       const propNote = prop ? `<div class="k-notice" style="margin-top:var(--s2);box-shadow:inset 4px 0 0 var(--role-premium),inset 0 0 0 1px var(--edge)"><p><span class="l4-proposal">Proposal</span> Package C batch 1: grades, Promote ×2, a 30-min in-tray</p></div>` : '';
       return head(save === '40h' ? '20h' : save) +
         `<div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0">Supervisors earn gold in your cleared dungeons</p>${sum}${propNote}${ladder}` +
@@ -112,7 +112,7 @@
         'Collecting stays in the in-tray (lane 3’s HQ desk); this room only spends.',
         '<b>Income by dungeon</b> (LANGUAGE L6): the last four branches and the next dungeon’s projected income (greyed, draft) on a log scale; “All 12 ›” opens the full ladder.',
         'Buy buttons are paper; mustard fills stay for claims (LANGUAGE §6).',
-        '<b>Economy B2 draft</b> (doc 70, pending Tommy): the ladder opens on “Draft B2”: ×1.9 per dungeon past D4 (D12 9.0M/h, D15 62M/h, D18 440M/h, D21 3.0B/h), so every new branch out-earns the one above it. “Today” shows the engine’s rates on the same save (D9 51.2K/h, D12 not yet supervised): today a new branch can earn less than the one above.',
+        '<b>Economy ladder draft</b> (LANGUAGE §3b, doc 70, pending Tommy): the ladder opens on “Draft ladder”: each dungeon’s takings are ×1,000 the last (D10 1.5Oc/h, D11 1.5No/h, D12 1.5Dc/h, D13 1.5aa/h next), so every new branch out-earns the one above it. “Today” shows the engine’s rates on the same save (D9 51.2K/h, D12 not yet supervised): today a new branch can earn less than the one above.',
         '<b>v2 look (LANGUAGE §6b)</b>: rows and the ladder sit in the paper panel; “All 12 ›” is an outlined tool; Level all is the one deep-red primary.',
       ],
       taps: [['Level all branches', 3, 3], ['Change the payback window', 3, 3], ['Find dungeons with no supervisor', '3 + scroll 4 screens', 3], ['Know what Level all will buy', '— (after)', 0]],

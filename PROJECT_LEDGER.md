@@ -5518,3 +5518,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l4-010 — Redesign v2 Lane 4: economy v2 option B2 as draft numbers
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change; B2 pending Tommy.
 - Buyout and HQ prestige on B2 (+3% a partner, ⌊(D−3)^2.2⌋, sell when the sale doubles the bonus; 20 h +125 / +375%), today's engine numbers in the notes; Branch Offices ladder Today / Draft B2 (×1.9 per dungeon). [Work log](worklogs/claude/20261226-claude-redesign-l4-010.md).
+
+<!-- change: 20261226-claude-redesign-l4-011 -->
+### 20261226-claude-redesign-l4-011 — Redesign v2 Lane 4: the economy ladder table (draft numbers)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`; kit/LANGUAGE from `claude/redesign-v2` 10e978a. Design phase; no src/ change.
+- Branch Offices ladder on the table (×1,000 per dungeon, D12 1.5Dc/h, D13 1.5aa/h), "Today / Draft ladder"; rank cap 1 + ⌈n/2⌉ (20 h: "Rank cap 8 · rises at Dungeon 15"). [Work log](worklogs/claude/20261226-claude-redesign-l4-011.md).
