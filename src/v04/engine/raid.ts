@@ -1,3 +1,4 @@
+import { bestiaryAfterBattle } from './bestiary/hooks'; // E4 (docs/75 §4): no-op without the bestiary slice
 import { streakPct } from './activeStreak'; // v1.0 W2 R-074
 import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
@@ -18,6 +19,7 @@ import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type ItemInstance, type SkillId, type TileId, type TrapId } from './types';
 import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
+import { earnBones } from './currency'; // v1.0 E9 currency merge
 import { addXp, grantItem, refreshTavern, tavernRarities } from './actions';
 import { hireCostFor } from './roster'; // v1.0 readiness #12
 import { autoEquip } from './equip';
@@ -28,6 +30,7 @@ import { bump } from './lifetime';
 import { capCareer, careerEffects, dungeonCareerPct, effectSum, trapBonusPct } from './careers';
 import { RARITY_IDS } from './types';
 import { afterFirstSessionRaid, firstCompanySoft, type SoftRaid } from './firstSession'; // v0.8 WP-03; v1.0 readiness #2
+import { introDefersSupervisor, introForkChoice, introGates, introLoss, introRaidStart, introTileKind, introWinGold } from './intro/staging'; // v1.0 E6 docs/74 §6: Dungeon 1 staging (no change unless the walkthrough is running)
 import { bestCleared, recordMilestone } from './milestones'; // v0.8 X-07
 // v0.7b divisions
 import { RED_TAPE, gainRedTape, nudgesFor, redTapeOpen, redTapeRaid, redTapeTokens, type Nudge } from './redTape'; // v0.9 WP-02
@@ -193,7 +196,7 @@ export const heroesAlive = (r: RaidState) => r.heroes.filter(h => h.hp > 0);
 const bank = (c: CompanyState, r: RaidState, actions: number): [CompanyState, RaidState] => {
   const bones = Math.round(actions * bonesPerAction(r.dungeon) * shareMult(c));
   if (bones <= 0) return [c, r];
-  return [{ ...c, bones: (c.bones ?? 0) + bones }, { ...r, bones: (r.bones ?? 0) + bones }];
+  return [earnBones(c, bones), { ...r, bones: (r.bones ?? 0) + bones }]; // v1.0 E9: gold with the currency merge on
 };
 const pickFrom = <T,>(rng: { nextFloat(): number }, list: readonly T[]): T => list[Math.floor(rng.nextFloat() * list.length)]!;
 
@@ -225,6 +228,7 @@ export function startRaid(c: CompanyState, n: number): CompanyState {
     monsterHp: {}, fought: [], revivesLeft: 0, pot, sack: 0, buffs: { attack: 0, defence: 0, speed: 0, luck: 0 }, fortify: {},
     log: [{ turn: 0, roll: null, tile: 0, kind: 'start', text: info.intro }], paid: 0,
     ...divisionRaidFields(division, n, replay), // v0.7b divisions
+    ...(introRaidStart(c, n, replay) as Partial<RaidState>), // v1.0 E6 docs/74 §6: a staged D1 raid has one boss alarm (gatesDone 2)
     ...(redTapeOpen(c) ? { redTape: RED_TAPE.start } : {}), // v0.9 WP-02
     ...(incidentsOpen(c) ? { incidents: true as const } : {}), // v0.10 battle controls
     ...(visit ? { nemesis: { visit: visit.visit, retry: visit.retry, ...(counter ? { counter } : {}) } } : {}), // v1.0 docs/50
@@ -252,8 +256,8 @@ function softenHero(h: Hero, soft: SoftRaid): Hero {
  * The boss gate the alarm reaches on `turn`, if any. v0.12 (docs/53 §7.1 decision 4): on a run-family board the final
  * boss is not on the alarm: it waits at the Heart's door at the end of the road (`doorOpen`).
  */
-export function gateAt(d: DungeonState, gatesDone: number, turn: number): BossGate | null {
-  const gates = gatesFor(d);
+export function gateAt(d: DungeonState, gatesDone: number, turn: number, staged: readonly [number, number, number] | null = null): BossGate | null {
+  const gates = staged ?? gatesFor(d); // v1.0 E6: `introGates(c, d.n)` during a staged D1 raid
   if (gatesDone >= 2 && isRunBoard(d)) return null;
   return gatesDone < 3 && turn >= gates[gatesDone]! ? (['mini', 'mid', 'final'] as const)[gatesDone]! : null;
 }
@@ -279,7 +283,7 @@ export function pendingDie(c: CompanyState): number | null {
   const r = c.raid;
   if (!r || r.stage !== 'roll' || r.netted || r.skipTurn) return null;
   const d = dungeonOf(c, r.dungeon);
-  if (gateAt(d, r.gatesDone, r.turn + 1)) return null;
+  if (gateAt(d, r.gatesDone, r.turn + 1, introGates(c, d.n))) return null;
   if (doorOpen(d, r.gatesDone, r.turn + 1) && r.pos === layoutOf(d).end) return null; // v0.12: already at the Heart's door
   return nextDie(r);
 }
@@ -367,7 +371,7 @@ export function resolveRaidBattle(c: CompanyState): CompanyState {
   const { stanceLocked: _locked, tapeStun: _stun, autoStance: _auto, ...settled } = r; // v0.10: the next battle starts unlocked
   let next: RaidState = { ...settled, heroes, monsterHp, fought, winded: windedAfter(r), dropped: [...(r.dropped ?? []), ...fallen.flatMap(h => h.gear)], battle: null, revivesLeft: Math.max(0, r.revivesLeft - result!.revivesUsed), stage: 'roll' };
   const kills = result!.kills;
-  let company: CompanyState = fileDowned({ ...c, counters: { ...c.counters, kills: c.counters.kills + kills } }, fallen, r.replay); // v0.8 X-11
+  let company: CompanyState = bestiaryAfterBattle(fileDowned({ ...c, counters: { ...c.counters, kills: c.counters.kills + kills } }, fallen, r.replay), result!); // v0.8 X-11; E4: KOs, killing blows
   [company, next] = bank(company, next, BONES.battle + BONES.heroDowned * fallen.length + careerBones);
   if (!heroesAlive(next).length) return finishRaid({ ...company, raid: next }, true);
   const context = r.context!;
@@ -395,7 +399,7 @@ export function rollDie(c: CompanyState, nudge: Nudge = 0): CompanyState {
   const d = dungeonOf(c, r0.dungeon);
   const turn = r0.turn + 1;
   let r: RaidState = heatTick({ ...r0, turn }); // v0.7b divisions: the kitchen heats up every turn
-  const gate = gateAt(d, r.gatesDone, turn);
+  const gate = gateAt(d, r.gatesDone, turn, introGates(c, d.n));
   if (gate) {
     const fought = fight(c, r, { kind: 'boss', gate });
     const bossName = CONTENT05.board.bosses[gate];
@@ -438,6 +442,8 @@ function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice
   r = { ...r, pos: result.path.at(-1) ?? r.pos };
   if (reached >= 0) return atTheDoor(company, { ...r, fork: null }, die, result.path, bent);
   if (result.stop) {
+    const staged = introForkChoice(company, r.raidNo, result.stop.options, layout); // v1.0 E6: before raid 4 of a staged D1 the party picks its own way
+    if (staged !== null) return move(company, { ...r, fork: null }, die, result.stop.steps, staged, bent);
     return { ...company, raid: pushLog({ ...r, stage: 'fork', fork: { ...result.stop, die } },
       { turn: r.turn, roll: die, tile: r.pos, kind: 'fork', text: `${bent?.note ?? ''}${lapText}The corridor forks. Which way do you herd them?`, path: result.path, move: r.moves, lap: !!lapText, gold: lapGold || undefined, ...(bent ? { bent: bent.die } : {}) }) };
   }
@@ -462,7 +468,9 @@ export function choosePath(c: CompanyState, option: number): CompanyState {
 
 function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapGold: number, path: number[] = [], bent?: { die: number; note: string }): CompanyState {
   const d = dungeonOf(c, r0.dungeon);
-  const tile = d.tiles[r0.pos]!;
+  const placed = d.tiles[r0.pos]!;
+  const staged = introTileKind(c, r0.dungeon, r0.raidNo, placed.kind); // v1.0 E6: in a staged D1 raid memo/build/campfire/shrine/vault (and early card shrines) are corridors
+  const tile = staged === placed.kind ? placed : { ...placed, kind: staged };
   const rng = createRng(r0.seed, `v05-land:${r0.turn}`);
   const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: (bent?.note ?? '') + lapText + text, lap: !!lapText, gold: lapGold || undefined, path, move: r0.moves, ...(bent ? { bent: bent.die } : {}), ...extra }); // v0.9 WP-02: bent
   let r = r0;
@@ -784,11 +792,14 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   if (won) {
     const heroGold = r.heroes.reduce((t, h) => t + h.gold, 0);
     gold = Math.round((r.pot + r.sack * (1 + RAID.vaultInterestPct / 100) + heroGold) * (1 + goldFind(c, d) / 100) * (1 + cardSum('gold_pct') / 100) * (1 + dungeonCareerPct(c, d, 'gold_pct') / 100) * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // v0.7 careers: gold_pct (v0.8 X-06: capped); buyout shares; v1.0 R-061; v1.0 W2 R-074 streak
+    const staged = introWinGold(c, n, r.raidNo, !d.cleared && d.raidsWon + 1 >= (r.division ? partiesToClear(n) : raidsToClear(c, n))); // v1.0 E6 docs/74 §6: a staged D1 win pays its row (clears: + the bonus)
+    if (staged !== null) gold = staged;
     next = { ...next, gold: next.gold + gold };
   } else {
     // Consolation: every hero your dungeon downed still pays out, so a losing streak keeps moving you forward.
+    const staged = introLoss(c, n); // v1.0 E6 docs/74 §6
     const downed = r.heroes.filter(h => h.hp <= 0).length;
-    gold = abandoned ? 0 : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // ruling A-06: Leave forfeits consolation; v1.0 R-061; v1.0 W2 R-074 streak
+    gold = abandoned ? 0 : staged ? staged.gold : Math.round(r.pot * RAID.consolationPct / 100 * downed * shareMult(c) * pctMult(dm.goldPct) * (1 + streak / 100)); // v1.0 E6: a staged D1 loss pays a flat consolation; ruling A-06: Leave forfeits consolation; v1.0 R-061; v1.0 W2 R-074 streak
     next = { ...next, gold: next.gold + gold };
   }
   // Temp Agency payroll: every temp who fought or is still at a desk, taken from this raid's takings only.
@@ -797,7 +808,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   const salary = Math.min(gold, temps * tempSalary(n));
   if (salary > 0) { gold -= salary; next = { ...next, gold: next.gold - salary }; }
   // v0.9 (docs/38, doc 34 A-06 residual): a Leave once the party has moved loses what they carry, exactly as an escape.
-  if (!won && (!abandoned || leaveSteals(r))) {
+  if (!won && (!abandoned || leaveSteals(r)) && !introLoss(c, n)) { // v1.0 E6: a staged D1 loss steals nothing
     const theft = escapeTheft(next, r, fresh);
     stolenGold = theft.gold;
     if (theft.item) stolenItem = { defId: theft.item.defId, rarity: theft.item.rarity, level: theft.item.level, ...(theft.item.affix ? { affix: theft.item.affix } : {}) };
@@ -825,7 +836,7 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
     const crate = openChest(next, MILESTONE_CRATE.chest, { free: true });
     next = crate.company; milestoneCrate = { raids: crateRaids, items: crate.items.length };
   }
-  if (d.firstSession) next = afterFirstSessionRaid(next, n, won); // v0.8 WP-03: the first win hires the Interim Supervisor
+  if (d.firstSession && !introDefersSupervisor(c, n, clearsNow)) next = afterFirstSessionRaid(next, n, won); // v1.0 E6: in a staged D1 the Acting supervisor arrives at the clear; v0.8 WP-03: the first win hires the Interim Supervisor
   // v0.6 gems (design §17.1): the first clear of dungeon n and every champion raid won.
   const parcels = parcelGems(r, abandoned); // v0.7b divisions; v0.8 X-01: only after a fight, never on a Leave
   // v0.8 exploit fix X-07: first-clear and champion gems only for an HQ dungeon deeper than any cleared before (buyouts).

@@ -6,7 +6,8 @@ import { CONTENT } from './content';
 import { CONTENT05 } from './content05';
 import { autoStation, capacity, fitTemps, newDungeon, type DungeonState, type Post } from './dungeon';
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
-import { RED_TAPE } from './redTape'; // v0.9 WP-02
+import { RED_TAPE, repairWalletRedTape } from './redTape'; // v0.9 WP-02; v1.0 E9 wallet Red Tape
+import { applyCurrencyMerge } from './currency'; // v1.0 E9 currency merge (switch in features.ts)
 import { repairStances } from './stances'; // v0.10 battle controls
 import { isStanceId } from './battleControls'; // v0.10 R-039
 import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
@@ -28,8 +29,12 @@ import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 import { repairFranchise } from './franchise'; // v0.8 franchise
 import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
+import { repairIntro } from './intro/state'; // v1.0 E6 docs/74
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam
+import { withBestiary } from './bestiary/bestiary'; // v1 E4: the Bestiary slice (absent stays absent with the switch off)
+import { repairEndless } from './endless/repair'; // v1 E2
+import { repairLiveEvents } from './liveEvents/state'; // v1.0 E3 live events
 
 export const V04_SAVE_KEY = 'dungeon-architect:v04:company';
 const FORMAT = 'dungeon-architect-v04';
@@ -199,14 +204,17 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, redTape: rawWalletTape, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const siteVisit = repairSiteVisit(rawVisit), siteVisits = repairSiteVisits(rawVisits); // v1 docs/54
+  const intro = repairIntro(rawIntro); // v1.0 E6 docs/74: absent stays absent (an old save never sees the walkthrough)
+  const liveEvents = repairLiveEvents(rawEvents); // v1.0 E3: absent stays absent
   const lastActive = finite(rawActive) && (rawActive as number) >= 0 ? rawActive as number : undefined; // v1.0 readiness #1
   const activeStreak = repairActiveStreak(rawActiveStreak); // v1.0 W2 R-074
   // v0.9.2 R-071: losses in a row (Auto-continue's three-loss pause), a whole number; absent or 0 means none.
   const lossStreak = finite(rawStreak) ? Math.min(1000, Math.floor(rawStreak as number)) : 0;
   const milestones = repairMilestones(rawMilestones);
+  const walletTape = repairWalletRedTape(rawWalletTape); // v1.0 E9: absent stays absent
   // v0.8 recruiting D2: Exit Interview vouchers, a whole number 0–3 (absent on older saves stays absent).
   const exitVouchers = rawVouchers === undefined ? undefined : Math.min(EXIT_INTERVIEW.cap, Math.max(0, Math.floor(count(rawVouchers))));
   const out = repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
@@ -221,18 +229,22 @@ export function repair(loaded: CompanyState): CompanyState {
     shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
     ...(milestones ? { milestones } : {}),
     ...(exitVouchers !== undefined ? { exitVouchers } : {}), // v0.8 recruiting D2
+    ...(walletTape !== undefined ? { redTape: walletTape } : {}), // v1.0 E9 wallet Red Tape
     ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
     ...(lastActive !== undefined ? { lastActive } : {}), // v1.0 readiness #1
     ...(activeStreak ? { activeStreak } : {}), // v1.0 W2 R-074
     ...(nemesis ? { nemesis } : {}), ...(boardMeeting ? { boardMeeting } : {}), // v1.0 docs/50, R-061
     ...(siteVisit ? { siteVisit } : {}), ...(siteVisits ? { siteVisits } : {}), // v1 docs/54
+    ...(intro ? { intro } : {}), // v1.0 E6
+    ...(liveEvents ? { liveEvents } : {}), // v1.0 E3 live events
   });
   // v0.8 franchise: parked division tracks get the same floor-plan repair.
   const floors = out.divisions ? { ...out, divisions: Object.fromEntries(Object.entries(out.divisions).map(([id, list]) => [id, list?.map(repairFranchise)])) } : out;
   // v0.12 board redesign (docs/53 §7.1): the update note is kept only when well formed; dungeons from before v0.12 are reshaped.
   const note = repairBoardNote(floors.boardNote);
   const noted = note ? { ...floors, boardNote: note } : (({ boardNote: _n, ...r }) => r)(floors) as CompanyState;
-  return repairPackageA(migrateBranches(migrateBoardShapes(noted))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
+  // v1.0 E9: with `FEATURES.currencyMerge` on, bones fold into gold and gem dust into gems (identity while off).
+  return repairEndless(withBestiary(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted)))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

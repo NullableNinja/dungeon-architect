@@ -1,0 +1,255 @@
+/**
+ * Economy v2 option C selectors (doc 78 E1b; doc 70; Tommy 2026-12-26). FROZEN CONTRACT: other streams code against
+ * the four selectors and their result types below. Fields may be ADDED; none is renamed, retyped or removed without
+ * the E1b owner telling I2 and the lead first.
+ *
+ *   levelCost(state, track, id, level)  the list gold price of reaching `level` on one track item
+ *   softWall(state, track, id)          where that item stands against its dungeon's soft wall
+ *   readyForNext(state)                 the smart "Ready for Dungeon N" prompt
+ *   partnersEstimate(state)             the always-on partners chip and the live "sell now" estimate
+ *
+ * All four are pure: no state is written, no rng moves, no clock is read, and every number is finite.
+ *
+ * **Tracks and ids.** One curve is shared by six tracks. `id` names the item on the track:
+ *   - `rank`:    a training attribute, a CoreId (`'str'` …); home = the frontier dungeon;
+ *   - `trap`:    a board tile, `'<dungeon n>:<tile index>'` (rooms and traps); home = that dungeon;
+ *   - `crew`:    a monster uid; home = the dungeon it is posted in, else the frontier;
+ *   - `gear`:    an item uid; home = the frontier dungeon;
+ *   - `branch`:  a Branch Office (supervisor), `'<dungeon n>'`; home = that dungeon;
+ *   - `remodel`: a dungeon's floor plan, `'<dungeon n>'`; home = that dungeon.
+ * An id that names nothing falls back to the frontier dungeon at level 1 (never a throw).
+ *
+ * **Levels.** `level` is the level being bought: `levelCost(…, 7)` is the price to go from 6 to 7. Level 1 is free.
+ *
+ * **The switch.** `ECON_V2.enabled` reads `featureOn('econV2')`. `levelCost` is always the game's own list price, so the
+ * screens and these selectors never disagree: switch off it is today's price exactly, and switch on it is v2's (today's
+ * Dungeon 1 price × the dungeon's magnitude step, with the soft wall on room and trap levels). It is 0 where no level
+ * is sold for gold (crew levels come from XP; Remodel has no level). "List price" is before Strategy Board, career and
+ * talent discounts, which the room's existing price functions apply on top. `curvePrice` is the abstract design
+ * curve (Tommy's bands), kept for the guards.
+ */
+import { ECON_V2, decades } from './econV2';
+import type { CompanyState } from './company';
+import type { DungeonState } from './dungeon';
+import { finiteCap } from './finite';
+import { attributeCost, gearLevelCost } from './economy';
+import { managerLevelCost, upgradeCost } from './data05';
+import { BUYOUT, deepestCleared } from './buyout';
+import { partnersView } from './partners';
+import { CORES, type CoreId } from './types';
+
+// ---------------------------------------------------------------- the contract
+
+export type Track = 'rank' | 'trap' | 'crew' | 'gear' | 'branch' | 'remodel';
+export const TRACKS: readonly Track[] = ['rank', 'trap', 'crew', 'gear', 'branch', 'remodel'];
+
+/** Where one track item stands against its home dungeon's soft wall. */
+export interface SoftWall {
+  track: Track;
+  id: string;
+  /** The dungeon whose magnitude prices this item. */
+  home: number;
+  /** The item's level now (0 when the id names nothing yet, e.g. an empty branch). */
+  level: number;
+  /** The soft-wall level in the home dungeon (par). Levelling past it never stops; it only gets steep. */
+  wallLevel: number;
+  /** `below` the wall, `near` it (from `nearAt` of par), at or `past` it. */
+  state: 'below' | 'near' | 'past';
+  /** level ÷ wallLevel: 0…1 below the wall, over 1 past it. For a bar; clamp in the UI. */
+  progress: number;
+  /** The list price of the next level. */
+  nextCost: number;
+  /** nextCost ÷ the price of level 1 in the next dungeon: at or over 1, the gold is worth more one dungeon on. */
+  vsNextDungeon: number;
+  /** The dungeon to move on to when `state` is `past` (null below the wall, or when there is no next dungeon yet). */
+  moveOn: number | null;
+}
+
+/** The smart "Ready for Dungeon N" prompt. */
+export interface ReadyForNext {
+  /** Show the prompt. */
+  ready: boolean;
+  /** The dungeon the prompt points to (null when there is none to point to). */
+  next: number | null;
+  /**
+   * `locked`: the frontier is not cleared yet; `building`: cleared, keep levelling here;
+   * `ready`: enough of the frontier is at its wall, or the gold already buys well into the next dungeon.
+   */
+  reason: 'locked' | 'building' | 'ready';
+  /** 0…1, how close the frontier's tracks are to their walls (share of items at or past the wall ÷ readyShare). */
+  progress: number;
+  /** Frontier items at or past the wall, and items counted. */
+  atWall: number;
+  counted: number;
+  /** One line for the prompt or the building state, in LANGUAGE.md v2 voice; '' when locked. */
+  text: string;
+}
+
+/** The partners chip and the live "sell now" estimate. */
+export interface PartnersEstimate {
+  /** Partners held now. */
+  held: number;
+  /** Partners a sale would bring now (0 before the unlock). */
+  offer: number;
+  /** Multipliers on gold, XP and monster stats now and after selling now. */
+  multNow: number;
+  multAfter: number;
+  /** +% the sale adds over what is held now. */
+  gainPct: number;
+  /** The sale at least doubles the partners' bonus (v2's "good time to sell" moment). Off: today's +25% advice. */
+  worthIt: boolean;
+  /** The dungeon investors open at, and whether they are open. */
+  unlockDungeon: number;
+  unlocked: boolean;
+  /** The first deeper dungeon where the offer doubles the bonus (null when it already does, or none within 60). */
+  worthItAt: number | null;
+  /** Header and wallet chip: "Partners 34 · +102%", "Partners 0 · offer +34", "Investors: D5". */
+  chip: string;
+  /** The estimate line: "Sell now: +34 partners → +102% on all gold, XP and monster stats (×2.02)". */
+  sellNow: string;
+}
+
+// ---------------------------------------------------------------- the curve
+
+const C = () => ECON_V2.curve;
+const int = (x: unknown, d = 1) => (typeof x === 'number' && Number.isFinite(x) ? Math.floor(x) : d);
+
+export { decades, magStep } from './econV2';
+/** Dungeon n's magnitude (v2): the price of a weight-1 level 1 there. */
+export const magnitude = (n: number) => finiteCap(10 ** decades(n));
+
+/** The one curve (v2): the list price of level `level` of a `track` item at home dungeon `home`. */
+export function curvePrice(track: Track, home: number, level: number): number {
+  const c = C(), L = int(level);
+  if (L <= 1) return 0;
+  const steps = L - 1, below = Math.min(steps, c.par - 1), past = Math.max(0, steps - (c.par - 1));
+  const w = c.weight[track] ?? 1;
+  // In log space, so a deep dungeon's past-wall price is capped, never Infinity.
+  const log10 = decades(home) + Math.log10(w) + below * Math.log10(c.levelGrowth) + past * Math.log10(c.wallGrowth);
+  return Math.round(finiteCap(10 ** Math.min(300, log10)));
+}
+
+// ---------------------------------------------------------------- reading the state
+
+const frontier = (s: CompanyState) => Math.max(1, s.dungeons.at(-1)?.n ?? 1);
+const dungeonN = (s: CompanyState, n: number): DungeonState | undefined => s.dungeons.find(d => d.n === n);
+const postedIn = (s: CompanyState, uid: string) =>
+  s.dungeons.find(d => Object.values(d.rooms).some(l => l.includes(uid)) || Object.values(d.bosses).some(l => l.includes(uid)))?.n;
+
+interface Item { home: number; level: number; kind?: 'minion_room' | 'trap'; rarity?: Parameters<typeof gearLevelCost>[1] }
+
+/** The item an id names, its home dungeon and level (unknown ids: the frontier at level 0). */
+function item(s: CompanyState, track: Track, id: string): Item {
+  const f = frontier(s), none: Item = { home: f, level: 0 };
+  switch (track) {
+    case 'rank': return CORES.includes(id as CoreId) ? { home: f, level: s.attributes[id as CoreId] ?? 1 } : none;
+    case 'trap': {
+      const [ns, is] = id.split(':'); const n = int(Number(ns), 0), d = dungeonN(s, n), t = d?.tiles[int(Number(is), -1)];
+      return d && t && (t.kind === 'trap' || t.kind === 'minion_room') ? { home: n, level: t.level, kind: t.kind } : none;
+    }
+    case 'crew': { const m = s.monsters.find(x => x.uid === id); return m ? { home: postedIn(s, id) ?? f, level: m.level } : none; }
+    case 'gear': { const g = s.inventory.find(x => x.uid === id); return g ? { home: f, level: g.level, rarity: g.rarity } : none; }
+    case 'branch': { const n = int(Number(id), 0), d = dungeonN(s, n); return d ? { home: n, level: d.manager?.level ?? 0 } : none; }
+    case 'remodel': { const n = int(Number(id), 0), d = dungeonN(s, n); return d ? { home: n, level: 1 } : none; }
+  }
+}
+
+// ---------------------------------------------------------------- the four selectors
+
+/** Today's (or, switch on, v2's) list price of level L of an item at home dungeon `home`; 0 where no gold price exists. */
+function listPrice(state: CompanyState, track: Track, it: Item, L: number, home = it.home): number {
+  if (L <= 1) return 0;
+  switch (track) {
+    case 'rank': return finiteCap(attributeCost(L, state.rank));
+    case 'trap': return finiteCap(upgradeCost(it.kind ?? 'trap', L - 1, home));
+    case 'gear': return it.rarity ? finiteCap(gearLevelCost(L - 1, it.rarity)) : 0;
+    case 'branch': return finiteCap(managerLevelCost(home, L - 1));
+    case 'crew': case 'remodel': return 0;
+  }
+}
+/** The price of starting the same track one dungeon on (level 2 there); 0 where the track has no per-dungeon price. */
+function nextDungeonPrice(state: CompanyState, track: Track, it: Item): number {
+  switch (track) {
+    case 'rank': return finiteCap(attributeCost(2, state.rank + 1)); // moving on = the next rank's magnitude
+    case 'trap': case 'branch': return listPrice(state, track, it, 2, it.home + 1);
+    default: return 0;
+  }
+}
+
+/** The list gold price of reaching `level` on `track` item `id` (level 1 free; see the header for ids and the switch). */
+export function levelCost(state: CompanyState, track: Track, id: string, level: number): number {
+  return listPrice(state, track, item(state, track, id), int(level));
+}
+
+/**
+ * Where `track` item `id` stands against its home dungeon's soft wall. Switch on, the wall is the first level whose
+ * price reaches the price of starting the same track one dungeon on; elsewhere (switch off, or a track with no gold
+ * price) it is the curve's `par`.
+ */
+export function softWall(state: CompanyState, track: Track, id: string): SoftWall {
+  const c = C(), it = item(state, track, id);
+  const nextFirst = nextDungeonPrice(state, track, it);
+  let wallLevel = c.par;
+  if (ECON_V2.enabled && nextFirst > 0 && listPrice(state, track, it, 2) > 0) {
+    let lo = 2, hi = 2;
+    while (hi < 1e6 && listPrice(state, track, it, hi) < nextFirst) { lo = hi; hi *= 2; }
+    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (listPrice(state, track, it, mid) >= nextFirst) hi = mid; else lo = mid + 1; }
+    wallLevel = Math.max(2, hi - 1); // the level whose NEXT level costs a fresh start one dungeon on
+  }
+  const progress = it.level / wallLevel;
+  const st: SoftWall['state'] = it.level >= wallLevel ? 'past' : progress >= c.nearAt ? 'near' : 'below';
+  const nextCost = listPrice(state, track, it, it.level + 1);
+  const vsNextDungeon = nextFirst > 0 ? finiteCap(nextCost / nextFirst) : 0;
+  const hasNext = frontier(state) > it.home || cleared(state, it.home);
+  return { track, id, home: it.home, level: it.level, wallLevel, state: st, progress, nextCost, vsNextDungeon, moveOn: st === 'past' && hasNext ? it.home + 1 : null };
+}
+
+const cleared = (s: CompanyState, n: number) => !!dungeonN(s, n)?.cleared;
+
+/** The frontier's levelled items: training, its rooms and traps, its posted crew, its branch. */
+function frontierItems(s: CompanyState): [Track, string][] {
+  const f = frontier(s), d = dungeonN(s, f), out: [Track, string][] = CORES.map(k => ['rank', k]);
+  if (!d) return out;
+  d.tiles.forEach((t, i) => { if (t.kind === 'trap' || t.kind === 'minion_room') out.push(['trap', `${f}:${i}`]); });
+  for (const m of s.monsters) if (postedIn(s, m.uid) === f) out.push(['crew', m.uid]);
+  if (d.manager) out.push(['branch', String(f)]);
+  return out;
+}
+
+/** The smart "Ready for Dungeon N" prompt for the frontier. */
+export function readyForNext(state: CompanyState): ReadyForNext {
+  const c = C(), f = frontier(state), next = f + 1;
+  const items = frontierItems(state);
+  const atWall = items.filter(([t, id]) => softWall(state, t, id).state === 'past').length;
+  const counted = items.length, share = counted ? atWall / counted : 0;
+  const progress = Math.min(1, share / c.readyShare);
+  if (!cleared(state, f)) return { ready: false, next: null, reason: 'locked', progress, atWall, counted, text: '' };
+  const rich = ECON_V2.enabled && state.gold >= c.goldTimes * upgradeCost('minion_room', 1, next);
+  const ready = share >= c.readyShare || rich;
+  return {
+    ready, next, reason: ready ? 'ready' : 'building', progress, atWall, counted,
+    text: ready ? `Ready for Dungeon ${next}: your gold goes further there.` : `Dungeon ${f} is cleared. Keep levelling here, or move on to Dungeon ${next}.`,
+  };
+}
+
+/** Partner numbers in force: option C's when the switch is on, today's BUYOUT otherwise. */
+export const partnerRules = () => (ECON_V2.enabled ? ECON_V2.partners : BUYOUT);
+const offerAtV = (deep: number) => { const p = partnerRules(); return deep < p.unlockDungeon ? 0 : Math.floor(Math.max(0, deep - p.base) ** p.power); };
+const multV = (shares: number) => 1 + (partnerRules().sharePct * Math.max(0, shares)) / 100;
+/** The doubling rule: (1 + p·(held + offer)) ≥ 2·(1 + p·held). */
+const doubles = (held: number, offer: number) => offer > 0 && multV(held + offer) >= 2 * multV(held);
+const fmtPct = (x: number) => `${Math.round(x).toLocaleString('en-US')}%`;
+
+/** The partners chip and the live "sell now" estimate. */
+export function partnersEstimate(state: CompanyState): PartnersEstimate {
+  const p = partnerRules(), held = Math.max(0, int(state.shares, 0)), deep = deepestCleared(state);
+  const unlocked = deep >= p.unlockDungeon, offer = offerAtV(deep);
+  const multNow = multV(held), multAfter = multV(held + offer), gainPct = Math.round((multAfter / multNow - 1) * 100);
+  const worthIt = ECON_V2.enabled ? doubles(held, offer) : unlocked && partnersView(state).advice.tone === 'sell';
+  let worthItAt: number | null = null;
+  if (!worthIt) for (let d = Math.max(deep + 1, p.unlockDungeon); d <= deep + 60; d++) if (doubles(held, offerAtV(d))) { worthItAt = d; break; }
+  const bonus = Math.round((multNow - 1) * 100);
+  const chip = !unlocked && held === 0 ? `Investors: D${p.unlockDungeon}` : held === 0 ? `Partners 0 · offer +${offer}` : `Partners ${held.toLocaleString('en-US')} · +${fmtPct(bonus)}`;
+  const sellNow = offer > 0 ? `Sell now: +${offer.toLocaleString('en-US')} partners → +${fmtPct((multAfter - 1) * 100)} on all gold, XP and monster stats (×${multAfter.toFixed(2)})` : `Investors make an offer once Dungeon ${p.unlockDungeon} is cleared.`;
+  return { held, offer, multNow, multAfter, gainPct, worthIt, unlockDungeon: p.unlockDungeon, unlocked, worthItAt, chip, sellNow };
+}

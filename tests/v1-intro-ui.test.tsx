@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+// v1.0 E6 (docs/74): the walkthrough layer — premise card, one coach mark on a room's marked control, Skip tour.
+import { act as reactAct } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CompanyState } from '../src/v04/engine/company';
+import { newCompany } from '../src/v04/engine/company';
+import { newPlayerCompany } from '../src/v04/engine/newPlayer';
+import { FEATURES } from '../src/v04/engine/features';
+import { startRaid } from '../src/v04/engine/raid';
+import { BEAT_CARDS, introSync, markIntro } from '../src/v04/engine/intro';
+import { IntroLayer } from '../src/v04/ui/intro/IntroLayer';
+import { introRaidChrome, introTarget } from '../src/v04/ui/intro/api';
+import { resetGuide } from '../src/v04/ui/guide/queue';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLDivElement, root: Root;
+let company: CompanyState;
+const act = vi.fn((fn: (c: CompanyState) => CompanyState) => { company = fn(company); });
+const onDefend = vi.fn();
+const draw = (extra?: React.ReactNode) => reactAct(() => { root.render(<>{extra}<IntroLayer company={company} act={act} onDefend={onDefend} /></>); });
+
+beforeEach(() => {
+  FEATURES.intro = true;
+  resetGuide();
+  act.mockClear(); onDefend.mockClear();
+  host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return (this as HTMLElement).dataset?.intro ? ({ left: 100, top: 600, width: 120, height: 48, right: 220, bottom: 648, x: 100, y: 600, toJSON() {} } as DOMRect) : ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect);
+  });
+});
+afterEach(() => {
+  reactAct(() => root.unmount()); host.remove();
+  FEATURES.intro = false;
+  vi.restoreAllMocks();
+});
+
+describe('IntroLayer', () => {
+  it('draws nothing for a company outside the walkthrough', async () => {
+    company = newCompany('plain', 0, { firstSession: true });
+    await draw();
+    expect(document.querySelector('.ix-layer')).toBeNull();
+  });
+
+  it('b0: the premise card; Defend records it and starts the app’s Defend', async () => {
+    company = newPlayerCompany('ui-premise');
+    await draw();
+    expect(document.querySelector('.ix-premise h1')?.textContent).toBe('Welcome to middle management');
+    expect(document.querySelector('.ix-tourchip')).toBeNull(); // the card carries its own skip
+    const go = document.querySelector<HTMLButtonElement>('.ix-premise .ix-btn--primary')!;
+    await reactAct(async () => { go.click(); });
+    expect(onDefend).toHaveBeenCalledTimes(1);
+    expect(company.intro?.marks).toContain(BEAT_CARDS.premise);
+  });
+
+  it('b1: one coach mark rings the room’s marked control; tapping it closes the mark', async () => {
+    vi.useFakeTimers();
+    company = introSync(startRaid(markIntro(newPlayerCompany('ui-roll'), BEAT_CARDS.premise), 1));
+    await draw(<button type="button" {...introTarget('roll')}>Roll</button>);
+    await reactAct(async () => { vi.advanceTimersByTime(250); });
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    expect(document.querySelectorAll('.ix-coach').length).toBe(1);
+    expect(document.querySelector('.ix-tourchip')?.textContent).toContain('Tour 2 of 12');
+    const roll = document.querySelector<HTMLButtonElement>('[data-intro="roll"]')!;
+    expect(roll.getAttribute('data-coached')).toBe('true');
+    await reactAct(async () => { roll.click(); vi.advanceTimersByTime(100); });
+    expect(company.intro?.marks).toContain('b1.roll');
+    vi.useRealTimers();
+  });
+
+  it('Skip tour asks once, then opens everything', async () => {
+    company = introSync(startRaid(markIntro(newPlayerCompany('ui-skip'), BEAT_CARDS.premise), 1));
+    await draw();
+    await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-tourchip-skip')!.click(); });
+    expect(document.querySelector('.ix-sheet-line')?.textContent).toBe('Skip the tour? Everything it would show opens now.');
+    await reactAct(async () => { document.querySelector<HTMLButtonElement>('.ix-sheet .ix-btn--primary')!.click(); });
+    expect(company.intro?.skipped).toBe(true);
+    await draw();
+    expect(document.querySelector('.ix-layer')).toBeNull();
+  });
+});
+
+describe('S2 coach ids', () => {
+  it('a coach mark also finds S2’s data-coach control', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return (this as HTMLElement).dataset?.coach ? ({ left: 100, top: 600, width: 120, height: 48, right: 220, bottom: 648, x: 100, y: 600, toJSON() {} } as DOMRect) : ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect);
+    });
+    company = introSync(startRaid(markIntro(newPlayerCompany('ui-s2'), BEAT_CARDS.premise), 1));
+    await draw(<button type="button" data-coach="raid.roll">Roll</button>);
+    await reactAct(async () => { vi.advanceTimersByTime(250); });
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    vi.useRealTimers();
+  });
+  it('introRaidChrome hides Speed until b1b and Autopilot until b6, and nothing outside the walkthrough', () => {
+    const c = introSync(startRaid(markIntro(newPlayerCompany('ui-chrome'), BEAT_CARDS.premise), 1));
+    expect(introRaidChrome(c)).toEqual({ autopilot: true, speed: true });
+    expect(introRaidChrome(newCompany('plain'))).toEqual({ autopilot: false, speed: false });
+  });
+});

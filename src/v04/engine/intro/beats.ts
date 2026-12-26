@@ -1,0 +1,93 @@
+// v1.0 E6 (docs/74 §3–§4): the Dungeon 1 walkthrough as data. Twelve beats over five raids; each beat brings one new
+// thing (R1), taught by a highlighted target and one line (R2, R3). Copy is functional prototype copy for the
+// narrative owner (DEC-026) to replace; ids are stable (`intro.b0` … are the keys of the tip list).
+
+/** Beat ids in play order. The sub-beats of raid 1 (b1a–b1c) and the story beat (b9c) keep the doc's ids. */
+export const BEAT_IDS = ['b0', 'b1', 'b1a', 'b1b', 'b1c', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b9c', 'b10', 'b11'] as const;
+export type BeatId = typeof BEAT_IDS[number];
+export const isBeatId = (x: unknown): x is BeatId => typeof x === 'string' && (BEAT_IDS as readonly string[]).includes(x);
+/** Position of a beat in play order (b0 = 0). */
+export const beatIndex = (b: BeatId): number => BEAT_IDS.indexOf(b);
+export const laterBeat = (a: BeatId, b: BeatId): BeatId => (beatIndex(a) >= beatIndex(b) ? a : b);
+
+/**
+ * Where a coach mark points. Rooms put `data-intro="<target>"` on the real control; the coach layer rings the first
+ * visible match. The list is the contract with the room streams (S2–S7): add a target here before a room uses it.
+ */
+export const COACH_TARGETS = [
+  'defend', // the premise card's button and the bar's Defend
+  'roll', // raid HUD: Roll
+  'trap-tile', // board: the tile whose trap just fired
+  'battle', // battle view: the crew line
+  'speed', // battle: the speed chip (2×)
+  'boss-room', // board: the Dungeon Heart
+  'town-tavern', // Town: the Tavern building
+  'empty-room', // Dungeons board: the empty minion room
+  'hq-career', // HQ: the control that opens the Career sheet (where the attributes live)
+  'hq-might', // Career sheet: the Might row's Upgrade
+  'auto', // raid HUD: the Auto chip
+  'card-offer', // card shrine: the three cards
+  'fork', // fork card
+  'boss-post', // Dungeons board: the boss room post
+  'supervisor', // Dungeons: the Acting supervisor's Collect
+] as const;
+export type CoachTarget = typeof COACH_TARGETS[number];
+
+/**
+ * One coach mark: a ringed target and one line (≤ 60 characters, R3). `{name}` is filled in by the caller. `closeOn`:
+ * 'target' = tapping the real control closes it (R2); 'any' = any tap (a watch-this moment: the trap, the fight, the
+ * alarm). `waits`: it stays due after its beat has passed, until shown (the supervisor's first Collect).
+ */
+export interface CoachMark { id: string; beat: BeatId; target: CoachTarget; line: string; closeOn: 'target' | 'any'; waits?: true }
+export const COACH_LINE_MAX = 60;
+
+/** Every coach mark, in the order they show. A beat's marks show one at a time (R4), each after the one before. */
+export const COACH_MARKS: readonly CoachMark[] = [
+  { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Tap Roll to move the heroes.', closeOn: 'target' },
+  { id: 'b1a.trap', beat: 'b1a', target: 'trap-tile', line: 'Traps hit every hero who walks past.', closeOn: 'any' },
+  { id: 'b1b.crew', beat: 'b1b', target: 'battle', line: 'Your crew fights by itself.', closeOn: 'any' },
+  { id: 'b1b.speed', beat: 'b1b', target: 'speed', line: 'Tap 2× to speed fights up.', closeOn: 'target' },
+  { id: 'b1c.alarm', beat: 'b1c', target: 'boss-room', line: 'The alarm pulls them to your boss room.', closeOn: 'any' },
+  { id: 'b4.tavern', beat: 'b4', target: 'town-tavern', line: 'The Tavern is where monsters apply.', closeOn: 'target' },
+  { id: 'b4.post', beat: 'b4', target: 'empty-room', line: 'Tap the empty room to post {name}.', closeOn: 'target' },
+  { id: 'b5.career', beat: 'b5', target: 'hq-career', line: 'Might makes every monster hit harder.', closeOn: 'target' },
+  { id: 'b5.might', beat: 'b5', target: 'hq-might', line: 'Upgrade Might: the first level is free.', closeOn: 'target' },
+  { id: 'b6.auto', beat: 'b6', target: 'auto', line: 'New: Auto rolls for you. Tap to try.', closeOn: 'target' },
+  { id: 'b6.card', beat: 'b6', target: 'card-offer', line: 'Pick one. It lasts this raid.', closeOn: 'target' },
+  { id: 'b7.fork', beat: 'b7', target: 'fork', line: 'You choose their path. Pick the painful one.', closeOn: 'target' },
+  { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs here.', closeOn: 'target' },
+  { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out.", closeOn: 'target', waits: true },
+];
+export const coachMark = (id: string): CoachMark | undefined => COACH_MARKS.find(m => m.id === id);
+
+/**
+ * The beat screens that are not coach marks: a full card or a ceremony the player closes. Each is a mark id too
+ * (closing it records the mark), so progress through them is saved the same way.
+ */
+export const BEAT_CARDS = {
+  premise: 'b0.premise', // b0: "Welcome to middle management" → Defend the Basement
+  results: 'b2.results', // b2: the first results ceremony
+  clear: 'b9.clear', // b9: the CLEARED ceremony
+  story: 'b9c.story', // b9c: the Office of the Chairman memo (doc 75 §6)
+  softwall: 'b10.softwall', // b10: the soft-wall line on HQ
+} as const;
+/** b9c's memo (doc 75 §6 owns the final copy; placeholder lines from doc 74 §3). */
+export const STORY_MEMO = {
+  from: 'Office of the Chairman',
+  lines: ['This message was scheduled in advance.', 'The Basement is yours. Baron Grundel sends his regards, loudly.', 'I am back in five minutes.'],
+  action: 'Continue',
+} as const;
+export type BeatCard = keyof typeof BEAT_CARDS;
+
+/** Premise copy (b0). */
+export const PREMISE = {
+  title: 'Welcome to middle management',
+  line: 'Heroes want your gold. Your monsters disagree.',
+  action: 'Defend the Basement',
+  skip: "I've played before · skip the tour",
+} as const;
+/** The Skip tour confirm sheet (§7). */
+export const SKIP_COPY = { chip: 'Skip tour', confirm: 'Skip the tour? Everything it would show opens now.', yes: 'Skip tour', no: 'Keep going' } as const;
+/** "Tour n of 12" for the walkthrough's top chip (the prototype's numbering: one step per main beat). */
+export const TOUR_STEPS = 12;
+export const TOUR_STEP: Record<BeatId, number> = { b0: 1, b1: 2, b1a: 2, b1b: 2, b1c: 2, b2: 3, b3: 4, b4: 5, b5: 6, b6: 7, b7: 8, b8: 9, b9: 10, b9c: 10, b10: 11, b11: 12 };

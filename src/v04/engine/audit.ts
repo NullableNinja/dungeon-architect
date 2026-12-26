@@ -8,6 +8,7 @@ import { monsterStats } from './stats';
 import { effectiveLevel } from './forge';
 import { simulateBattle, type BattleMods, type BattleResult, type Combatant } from './battle';
 import type { CompanyState } from './company';
+import { bonesHeld, currencyLabel, earnBones, payBones } from './currency'; // v1.0 E9 currency merge
 import type { ItemInstance, Rarity, Stats } from './types';
 
 /**
@@ -102,12 +103,12 @@ export function startAudit(c: CompanyState, itemUid: string, crew: string[]): Co
   if (crew.length > AUDIT.crewMax) fail(`An audit crew is at most ${AUDIT.crewMax} monsters.`);
   if (new Set(crew).size !== crew.length || crew.some(uid => !c.monsters.some(m => m.uid === uid))) fail('Unknown or repeated monster.');
   const fee = auditEntryFee(item!);
-  if ((c.bones ?? 0) < fee) fail(`Not enough bones (${fee} needed).`);
+  if (bonesHeld(c) < fee) fail(`Not enough ${currencyLabel('bones', { lower: true })} (${fee} needed).`);
   const run: AuditRun = {
     item: itemUid, crew: [...crew], floor: 1, seed: `${c.seed}:audit:${c.auditsRun ?? 0}:${itemUid}`,
     hp: {}, stage: 'ready', battle: null, gained: { mastery: 0, bones: 0, floors: 0 }, result: null, last: null,
   };
-  return { ...c, bones: (c.bones ?? 0) - fee, audit: run, auditsRun: (c.auditsRun ?? 0) + 1 };
+  return { ...payBones(c, fee), audit: run, auditsRun: (c.auditsRun ?? 0) + 1 };
 }
 
 /** Fight the next floor: the battle is simulated now and stored on the run (stage 'battle') for the UI to play. */
@@ -137,7 +138,7 @@ export function resolveAuditFloor(c: CompanyState): CompanyState {
   const mastery = item ? floorMastery(floor) : 0, bones = item && isSeniorFloor(floor) ? seniorBones(item.rarity, floor) : 0;
   const inventory = c.inventory.map(i => (i.uid === run.item ? { ...i, mastery: (i.mastery ?? 0) + mastery, auditDepth: Math.max(i.auditDepth ?? 0, floor) } : i));
   const gained = { mastery: run.gained.mastery + mastery, bones: run.gained.bones + bones, floors: run.gained.floors + 1 };
-  return { ...c, inventory, bones: (c.bones ?? 0) + bones,
+  return { ...earnBones(c, bones), inventory,
     audit: { ...run, hp, floor: floor + 1, stage: 'ready', battle: null, gained, last: { floor, won: true, mastery, bones } } };
 }
 
