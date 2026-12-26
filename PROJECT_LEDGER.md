@@ -8287,6 +8287,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (K1).
 - Both components accept `children` (overlays), `className` and `...rest`. The rest props, typed `TileRest` (data-*, aria, handlers), are spread last.
 - **Gates:** tsc 0; K1 tests 29/29; axe on the gallery clean; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-009.md).
+
+<!-- change: 20261226-claude-v1-k1-010 -->
+### 20261226-claude-v1-k1-010 — K1: perf check of the shell (no regression found), the audit's contrast tokens, the stopgap dropped
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's items from the lead.
+- **Perf:** Q3's probe, run back to back with and without the K1 CSS, and against v0.32.0, shows no shell cost. The Defend tap task median is about 140 ms in all of them. A profile of the Defend tap puts script time in the raid board mount, not the shell. Q3's `perf-budget.e2e` passes 2/2 (longest raid task 73 ms).
+- **Audit:** in the tokens: muted text `--v9-ink-3` #5d6375; rarity common, uncommon, rare and mythic darkened; teal-dk #145e55. The kit's disabled button is dimmed by colour, not opacity. The kit's pulse respects the OS reduced-motion setting. Decision: keep the game's blanket reduced-motion rule.
+- **Fixes:**
+  - removes K1's own accidental override of `--r-absurd`;
+  - drops the `.cr-count`/`.sb-chip` stopgap now that S3 has the fix.
+- **Gates:** tsc 0; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-010.md).
+
+<!-- change: 20261226-claude-v1-k1-011 -->
+### 20261226-claude-v1-k1-011 — K1: SoftWallLine renders E1b's soft-wall line verbatim
+- Date: 2026-12-26 UTC. Actor: Claude (K1), for I1 (S3, S4 and S5 use it under their level buttons).
+- `<SoftWallLine line={softWall(...).line} />` renders E1b's sentence in the `k-softwall` style, both forms included, and nothing when the line is empty.
+- **Gates:** tsc 0; `k1-kit` 24/24; full vitest 2629 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-011.md).
+
+<!-- change: 20261226-claude-v1-k1-012 -->
+### 20261226-claude-v1-k1-012 — K1: SoftWallLine `line` draws "Dungeon N pays ×…" in bold (S4)
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- E1b's sentence is rendered verbatim, with the "Dungeon N pays ×…" part in bold in both forms.
+- **Gates:** tsc 0; `k1-kit` 24/24; full vitest 2629 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-012.md).
 <!-- change: 20261226-claude-v1-town-009 -->
 ### 20261226-claude-v1-town-009 — Town checked against A1's S1–S3 art; bunting behind the facades
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
@@ -9308,3 +9330,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0. Full `npx vitest run`: 203 files passed, 34 skipped; 2679 passed, 0 failed, 189 skipped.
 - To reach 25K: E3c's lazy preview entry (≈8.7K), plus optionally a lazy sticker decor (≈4–5K; stickers would appear a moment after the app loads, while the switch is on). That is the lead's call, against the brief's "keep the sticker decor eager".
 - [Work log](worklogs/claude/20261226-claude-e3-029.md).
+<!-- change: 20261226-claude-v1-s4-010 -->
+### 20261226-claude-v1-s4-010 — S4: Gear on short phones: one scrolling page, the card after the grid (H1's 360×640 a11y finding)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to H1 and I1.
+- At 820 px and up, the split stays (the grid scrolls above the pinned card).
+- Below 820 px, the room scrolls as one page and the card is never pinned, so it never covers a tile. Picking a tile scrolls the card into view.
+- Gates: the small-project a11y run (preview build) 7 passed; tsc 0; vitest green after the S4 test update; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-010.md).
+
+<!-- change: 20261226-claude-v1-s4-011 -->
+### 20261226-claude-v1-s4-011 — S4: Gear uses K1's SoftWallLine `line` prop for E1b's soft wall
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4` (merges claude/v1-k1 dcedbb1 + b8f5d75), to I1.
+- The panel and the item file render `<SoftWallLine line=… />`. The Forge row keeps the k-softwall class on a `<small>` inside its button.
+- Gates: tsc 0; vitest 2,694 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-011.md).

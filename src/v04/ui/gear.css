@@ -51,10 +51,11 @@
 .gx-rarity .k-caret { position: absolute; right: 10px; pointer-events: none; }
 .gx-rarity[data-on] { box-shadow: inset 0 0 0 2px var(--role-action), 0 2px 0 var(--role-action-edge); }
 .gx-lock-badge { position: absolute; top: 6px; left: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--v2-paper); box-shadow: inset 0 0 0 1.5px var(--gold-frame); pointer-events: none; }
-/* The Inventory fills the room body: the grid scrolls in its own area and the docked panel sits under it, never over
-   a tile (axe target-size: a tile half under the panel is a sliver of a target). The room body (.v4-content, v04.css)
+/* On a tall phone (data-layout="split", GearScreen) the Inventory fills the room body: the grid scrolls in its own area
+   and the docked panel sits under it, never over a tile (axe target-size: a tile half under the panel is a sliver of a
+   target). Shorter phones get one page that scrolls, with the panel after the grid and never pinned. The room body (.v4-content, v04.css)
    pads 10px 10px 16px; the panel spans the sides and the bottom 16px. */
-.g6-screen.gx[data-tab='inventory'] { display: flex; flex-direction: column; height: calc(100% - var(--title-h, 44px) - var(--s3, 12px)); } /* the room body less its sticky title bar (system.css) */
+.g6-screen.gx[data-layout='split'] { display: flex; flex-direction: column; height: calc(100% - var(--title-h, 44px) - var(--s3, 12px)); } /* the room body less its sticky title bar (system.css) */
 .g6-screen.gx .gx-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .gx-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .g6-screen.gx .k-detail.is-docked { bottom: -16px; margin: 0 -10px -16px; padding-top: var(--s3); }
