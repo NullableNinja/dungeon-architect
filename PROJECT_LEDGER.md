@@ -7929,3 +7929,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (8606324), S4 (b7a70a2), S5 (b57ed31), S6 (abb16df) and S7 (41d8ba1). The V04App import conflict (S4 wallet vs S6 HelpMenu) was resolved by keeping both. Ledger blocks were verified against every source branch. No board change.
 - Gates on 18617a5c: tsc 0; vitest 2,657 passed, 2 failed (inherited from v1-build 82425188), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-005.md).
+<!-- change: 20261226-claude-v1-e1-011 -->
+### 20261226-claude-v1-e1-011 — E1b: ECON_V2.enabled reads the switch AND the active save's econ: 2 flag
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-011.md).
+
+<!-- change: 20261226-claude-v1-e1-012 -->
+### 20261226-claude-v1-e1-012 — E1b: lead-owned hook: CompanyState.econ, newCompany stamps it, decodeSave makes the loaded save's economy active
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-012.md).
+
+<!-- change: 20261226-claude-v1-e1-013 -->
+### 20261226-claude-v1-e1-013 — E1b: an Investor Buyout moves the company onto economy v2; the ceremony line; tests
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-013.md).
