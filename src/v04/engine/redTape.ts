@@ -16,6 +16,7 @@
  */
 import type { CompanyState } from './company';
 import { isEarned } from './unlocks';
+import { featureOn } from './features'; // v1.0 E9: the event tray folds into the wallet behind both switches
 import type { RaidState } from './raid';
 
 export const RED_TAPE = { start: 1, max: 3, memo: 1, paperwork: 2 } as const;
@@ -59,3 +60,63 @@ export function spendWalletRedTape<C extends Pick<CompanyState, 'redTape'>>(c: C
 /** Save repair for the wallet field: absent stays absent; anything else becomes a whole number 0–max. */
 export const repairWalletRedTape = (raw: unknown): number | undefined =>
   (raw === undefined ? undefined : walletRedTape({ redTape: typeof raw === 'number' ? raw : 0 }));
+
+// ---------- E9 × E3: the event Red Tape tray folds into the wallet (lead, 2026-12-26) ----------
+/**
+ * Live events (E3, doc 72 §5.1) keep a Red Tape tray in `liveEvents.redTape`: +20 a day, holding 60, paid by the track,
+ * prizes and Today's Job, and spent on the Multiplier. With **both** `currencyMerge` and `liveEvents` on, there is one
+ * Red Tape: the wallet (`CompanyState.redTape`). The tray's rules carry over as:
+ * - the daily fill tops the wallet up toward 60 and never past it (a wallet already over 60 keeps what it has);
+ * - track steps, prizes and jobs pay into the wallet in full (capped only at `RED_TAPE_WALLET.max`);
+ * - the Multiplier spends from the wallet.
+ * With either switch off, these functions act on the tray exactly as E3 shipped it. The raid's own per-raid tokens (above)
+ * are unchanged either way. Typed on the slice's shape, so this module does not import the events engine.
+ */
+export const EVENT_TRAY = { perDay: 20, cap: 60 } as const;
+type TrayHolder = { redTape?: number; liveEvents?: { redTape: number } };
+/** Whether the event tray is the wallet (both switches on). */
+export const eventTrayMerged = (): boolean => featureOn('currencyMerge') && featureOn('liveEvents');
+const trayOf = (c: TrayHolder): number => (Number.isFinite(c.liveEvents?.redTape) ? Math.max(0, Math.floor(c.liveEvents!.redTape)) : 0);
+const withTray = <C extends TrayHolder>(c: C, n: number): C => (c.liveEvents ? { ...c, liveEvents: { ...c.liveEvents, redTape: n } } : c);
+
+/** Red Tape the Multiplier can spend: the wallet when merged, else the tray. */
+export const eventRedTape = (c: TrayHolder): number => (eventTrayMerged() ? walletRedTape(c) : trayOf(c));
+/**
+ * Pay `n` event Red Tape (a track step, a prize, Today's Job). Returns the company and how much actually landed
+ * (the tray stops at 60; the wallet at its max). A company without the events slice gains nothing unless merged.
+ */
+export function earnEventRedTape<C extends TrayHolder>(c: C, n: number, trayCap: number = EVENT_TRAY.cap): { company: C; added: number } {
+  const want = Number.isFinite(n) ? Math.floor(Math.max(0, n)) : 0;
+  if (!want) return { company: c, added: 0 };
+  if (eventTrayMerged()) { const next = earnWalletRedTape(c, want); return { company: next, added: walletRedTape(next) - walletRedTape(c) }; }
+  if (!c.liveEvents) return { company: c, added: 0 };
+  const added = Math.max(0, Math.min(trayCap - trayOf(c), want));
+  return { company: withTray(c, trayOf(c) + added), added };
+}
+/** The daily fill: +`n`, up to `cap` (60). Merged, it tops the wallet up toward 60 and never takes any away. */
+export function fillEventTray<C extends TrayHolder>(c: C, n: number, cap: number = EVENT_TRAY.cap): C {
+  const add = Number.isFinite(n) ? Math.floor(Math.max(0, n)) : 0;
+  if (eventTrayMerged()) {
+    const have = walletRedTape(c);
+    return have >= cap || !add ? c : { ...c, redTape: Math.min(cap, have + add) };
+  }
+  return c.liveEvents ? withTray(c, Math.min(cap, trayOf(c) + add)) : c;
+}
+/** Spend `n` event Red Tape (the Multiplier). Null when there is not enough; nothing is spent. */
+export function spendEventRedTape<C extends TrayHolder>(c: C, n: number): C | null {
+  const cost = Number.isFinite(n) ? Math.floor(Math.max(0, n)) : 0;
+  if (eventTrayMerged()) return spendWalletRedTape(c, cost);
+  const have = trayOf(c);
+  return have >= cost ? withTray(c, have - cost) : null;
+}
+/**
+ * The one-time fold, pure and idempotent: wallet += tray, tray = 0. Nobody loses a token (the wallet is capped at 9,999,
+ * far above the tray's 60). It does not read the switches; `applyEventTrayFold` is the load hook.
+ */
+export function foldEventTray<C extends TrayHolder>(c: C): C {
+  const tray = trayOf(c);
+  if (!tray) return c;
+  return withTray(earnWalletRedTape(c, tray), 0);
+}
+/** The load hook: fold the tray when both switches are on, else return the save unchanged. */
+export const applyEventTrayFold = <C extends TrayHolder>(c: C): C => (eventTrayMerged() ? foldEventTray(c) : c);
