@@ -6293,3 +6293,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-005 — I2 wiring: call introSync in the act pipeline
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `V04App` act pipeline wraps the result in `introSync` (next to `stampInterim`; a no-op without the slice or with `intro` off). [Work log](worklogs/claude/20261226-claude-v1-i2-005.md).
+
+<!-- change: 20261226-claude-v1-i2-006 -->
+### 20261226-claude-v1-i2-006 — I2 wiring: call settleNotices on load and in the act pipeline
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `V04App` calls `settleNotices(c, now)` on load (`initial`) and in the act pipeline (the app has no separate tick; `act` is where `boardTick` runs). A no-op without `company.endless`. [Work log](worklogs/claude/20261226-claude-v1-i2-006.md).
