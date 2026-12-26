@@ -212,7 +212,7 @@
     "alpha": "clear",
     "edge": false,
     "frames": 9,
-    "note": "row 4 the nine bin cups, left to right: tiers 4 3 2 1 0 1 2 3 4 (0 = jackpot)"
+    "note": "row 4 the nine bin cups, left to right (doc 72 section 4.1, jackpot at both edges): Jackpot, Large, Medium, Small, Small, Small, Medium, Large, Jackpot; the gold Jackpot cups are frames 1 and 9; mirrored cups must still differ a little (a dent, a label tab), because every frame must be distinct"
    },
    {
     "id": "banner-shred_week",

@@ -8,7 +8,7 @@ repainted id replaces its T rows. This copies each staged row to <id>/<stem>.png
 replaced T files and the staging folders, and writes the v2 manifest in inventory order. Run it in the integration
 tree (with A1's validate.py), then the processor and the validator.
 
-Usage: python3 -I art-source/town-library/compose_repaint.py <target tree> <s1 tree> <s2 tree> <s3 tree>"""
+Usage: python3 -I art-source/town-library/compose_repaint.py <target tree> <s1 tree> <s2 tree> <s3 tree> [<s4 tree>]"""
 import importlib.util, json, shutil, sys
 from pathlib import Path
 target, *sources = map(Path, sys.argv[1:])
