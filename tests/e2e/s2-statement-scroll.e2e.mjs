@@ -38,3 +38,21 @@ test('Q1-018: a loss statement never scrolls the shell sideways', async ({ app }
   expect(m.x, 'scrollX after scrollIntoView').toBe(0);
   expect(m.sw, 'the document is no wider than the phone').toBeLessThanOrEqual(m.vw);
 });
+
+test('Q1-018: the app shell cannot be scrolled sideways (the ember layer overflows it), not even by script', async ({ app }) => {
+  const { page } = app;
+  await page.goto('./');
+  await dismissAway(page);
+  const m = await page.evaluate(() => {
+    const shell = document.querySelector('main.v4-app');
+    shell.scrollLeft = 300; // what a focus() or a scrollIntoView into the overflow did
+    const t = document.createElement('button'); t.textContent = 'probe'; t.style.cssText = 'position:absolute; left: 700px; top: 10px';
+    shell.appendChild(t); t.focus(); t.scrollIntoView({ inline: 'end' });
+    const r = { left: shell.scrollLeft, x: scrollX, appLeft: Math.round(shell.getBoundingClientRect().left), overflow: getComputedStyle(shell).overflowX };
+    t.remove(); return r;
+  });
+  expect(m.overflow).toBe('clip');
+  expect(m.left, 'the shell never scrolls sideways').toBe(0);
+  expect(m.x).toBe(0);
+  expect(m.appLeft).toBe(0);
+});
