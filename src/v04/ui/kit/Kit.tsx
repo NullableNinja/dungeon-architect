@@ -45,9 +45,10 @@ export function DisplayHeading({ children, level = 1, size = 'room', className, 
   return <Tag id={id} className={cx('k-display', `k-display--${size}`, className)}>{children}</Tag>;
 }
 /** Room head for hubs and lists (LANGUAGE §5): title, one-line subtitle (C4) and up to two actions on the right. */
-export function RoomHead({ title, sub, actions, className }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; className?: string }) {
+export function RoomHead({ title, sub, actions, className, level = 1 }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; className?: string;
+  /** heading level: 2 on a tab root, where the shell's room header is the page's one h1 (S7) */ level?: 1 | 2 | 3 }) {
   return <div className={cx('k-head', className)}>
-    <div className="k-head-text"><DisplayHeading>{title}</DisplayHeading>{sub != null && <p>{sub}</p>}</div>
+    <div className="k-head-text"><DisplayHeading level={level}>{title}</DisplayHeading>{sub != null && <p>{sub}</p>}</div>
     {actions && <div className="k-head-actions">{actions}</div>}
   </div>;
 }
@@ -68,10 +69,11 @@ export function Section({ title, aside, children, className }: { title: ReactNod
 }
 
 /* ------------------------------------------------------------------------------------------------ buttons */
-export type KitButtonVariant = 'primary' | 'secondary' | 'outline';
+export type KitButtonVariant = 'primary' | 'secondary' | 'outline' | 'buy';
 /**
  * Buttons. `primary` is the deep red, one per screen (C1), with an optional caption line (`sub`, e.g. the cost).
- * `secondary` is cream raised; `outline` is the 2 px ink tool button (Equip best, Select, Directory).
+ * `secondary` is cream raised; `outline` is the 2 px ink tool button (Equip best, Select, Directory); `buy` is the mustard
+ * fill, kept for Claim and Collect only (LANGUAGE §6: mustard fills mean claimable).
  * `reason` disables it with a spoken and shown reason (aria-disabled keeps it focusable).
  */
 export function KitButton({ variant = 'secondary', sub, icon, wide, reason, className, children, onClick, ...rest }:
@@ -210,14 +212,14 @@ export function FootBar({ count, label, children }: { count: ReactNode; label?: 
  * A wallet pill: cream, the currency icon, the bold number and a gold "+" disc. The whole pill opens the wallet
  * sheet (the shell's Hud uses the same classes: .ds-coin / .ds-coin-stub / .ds-coin-n / .ds-coin-plus).
  */
-export function WalletPill({ icon, value, label, onOpen, plus = true, currency }: { icon: Art; value: ReactNode; label: string; onOpen: () => void; plus?: boolean; currency?: string }) {
-  return <button type="button" className="ds-coin k-pill ds-press" data-currency={currency} aria-label={label} aria-haspopup="dialog" onClick={onOpen}>
+export function WalletPill({ icon, value, label, onOpen, plus = true, currency, title }: { icon: Art; value: ReactNode; label: string; onOpen: (e: React.MouseEvent<HTMLButtonElement>) => void; plus?: boolean; currency?: string; title?: string }) {
+  return <button type="button" className="ds-coin k-pill ds-press" data-currency={currency} aria-label={label} aria-haspopup="dialog" title={title} onClick={onOpen}>
     <span className="ds-coin-stub">{art(icon, 'v4-ui-icon')}<span className="ds-coin-n">{value}</span>
       {plus && <span className="ds-coin-plus" aria-hidden="true"><Icon name="plus" /></span>}</span>
   </button>;
 }
 /** The rank badge: a gold ring filling toward the next review, the rank pin inside, the number on a gold disc. */
-export function RankRing({ rank, progress, pin, label, onOpen }: { rank: number; progress: number; pin?: Art; label: string; onOpen: () => void }) {
+export function RankRing({ rank, progress, pin, label, onOpen }: { rank: number; progress: number; pin?: Art; label: string; onOpen: (e: React.MouseEvent<HTMLButtonElement>) => void }) {
   return <button type="button" className="ds-rank ds-press" aria-label={label} onClick={onOpen}>
     <span className="ds-ring" style={{ ['--v' as string]: Math.max(0, Math.min(1, progress)) }}>{art(pin, 'v4-rank-badge')}</span>
     <span className="ds-rank-n" aria-hidden="true">{rank}</span>
@@ -328,11 +330,33 @@ export function ReadyCard({ dungeon, mult, meta, icon, onGo }: { dungeon: number
   return <NextCard ready kicker="Ready" title={<>Ready for Dungeon {dungeon} · it pays {kitMult(mult ?? ladderStep(dungeon))}</>} meta={meta} icon={icon} go="Go" onGo={onGo} />;
 }
 
+/* ------------------------------------------------------------------------------------------------ sheet */
+/**
+ * The v2 sheet body for a room's own sheets. Open, close, focus, Back and drag stay with paper.tsx's `<Drawer>` (the
+ * overlay queue and the back stack live there); the v2 look of every Drawer comes from shell/v2-shell.css. Put this inside a
+ * Drawer for the standard layout: one line of why, the content, one primary, at most one secondary (LANGUAGE §4 Sheet).
+ */
+export function SheetBody({ why, children, primary, secondary }: { why?: ReactNode; children?: ReactNode; primary?: ReactNode; secondary?: ReactNode }) {
+  return <div className="k-sheet-body">
+    {why != null && <p className="k-why">{why}</p>}
+    {children}
+    {(primary != null || secondary != null) && <div className="k-sheet-act">{primary}{secondary}</div>}
+  </div>;
+}
+/** A first-time explainer card in the v2 look (gold frame): a kicker, the text, Got it. */
+export function ExplainerCard({ kicker = 'New policy', children, onDone, more }: { kicker?: string; children: ReactNode; onDone: () => void; more?: ReactNode }) {
+  return <div className="k-explainer"><span className="k-next-k">{kicker}</span><div className="k-explainer-text">{children}</div>
+    <div className="k-sheet-act"><KitButton variant="primary" onClick={onDone}>Got it</KitButton>{more}</div></div>;
+}
+
 /* ------------------------------------------------------------------------------------------------ street */
 /** A dark arrow square for walking the Town street (‹ ›). */
-export function StreetArrow({ dir, label, onClick, dot }: { dir: 'prev' | 'next'; label: string; onClick: () => void; dot?: boolean }) {
-  return <button type="button" className="k-arrow ds-press" data-dir={dir} aria-label={label} onClick={onClick}>
-    <Icon name={dir === 'prev' ? 'back' : 'next'} />{dot && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}
+export function StreetArrow({ dir, label, onClick, dot, count, disabled }: { dir: 'prev' | 'next'; label: string; onClick: () => void; dot?: boolean;
+  /** to-dos that way: a mustard pill on the arrow (town-d); include the count in `label` for screen readers */ count?: number;
+  /** at the first or last place: dimmed, aria-disabled, the tap does nothing */ disabled?: boolean }) {
+  return <button type="button" className="k-arrow ds-press" data-dir={dir} aria-label={label} aria-disabled={disabled || undefined} onClick={() => { if (!disabled) onClick(); }}>
+    <Icon name={dir === 'prev' ? 'back' : 'next'} />{dot && !count && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}
+    {!!count && <span className="k-arrow-count" aria-hidden="true">{count}</span>}
   </button>;
 }
 /** The place card at the bottom of the street: the place name, one status line, an extra line, the deep-red "Go in". */
@@ -343,6 +367,6 @@ export function PlaceCard({ name, line, extra, go = 'Go in', onGo, titleId }: { 
   </section>;
 }
 /** The street head: "Main Street", "2 of 14 · 5 to do", Directory (outlined). */
-export function StreetHead({ title, sub, action }: { title: ReactNode; sub?: ReactNode; action?: ReactNode }) {
-  return <RoomHead title={title} sub={sub} actions={action} className="k-head--street" />;
+export function StreetHead({ title, sub, action, level = 2 }: { title: ReactNode; sub?: ReactNode; action?: ReactNode; level?: 1 | 2 | 3 }) {
+  return <RoomHead title={title} sub={sub} actions={action} className="k-head--street" level={level} />;
 }

@@ -5,7 +5,7 @@ import { act as rAct, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  Chip, DetailPanel, FootBar, ItemTile, KitBar, KitButton, KitDefend, kitMult, kitNum, ladderStep, LockChip, NextCard, Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, RARITY, ReadyCard, SoftWallLine,
+  Chip, DetailPanel, FootBar, ItemTile, KitBar, KitButton, KitDefend, kitMult, kitNum, ladderStep, LockChip, NextCard, Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, RARITY, ReadyCard, RoomHead, StreetHead, SheetBody, ExplainerCard, SoftWallLine,
   StreetArrow, TitleBar, WalletPill,
 } from '../src/v04/ui/kit';
 import { KitGallery, KIT_SCREENS } from '../src/v04/ui/kit/KitGallery';
@@ -172,5 +172,27 @@ describe('K1 kit components', () => {
     const host = mount(<Num value={4.2e6} />);
     expect(host.querySelector('.k-n')!.textContent).toBe('4.2M');
     expect(host.querySelector('.k-sfx')!.textContent).toBe('M');
+  });
+  it('SheetBody and ExplainerCard: why line, content, one primary, Got it fires', () => {
+    const done = vi.fn();
+    const host = mount(<><SheetBody why="Why it matters." primary={<KitButton variant="primary">Collect</KitButton>} secondary={<KitButton variant="outline">Later</KitButton>}><p>Body</p></SheetBody>
+      <ExplainerCard onDone={done}>Ranks unlock new rooms.</ExplainerCard></>);
+    expect(host.querySelector('.k-sheet-body .k-why')!.textContent).toBe('Why it matters.');
+    expect(host.querySelectorAll('.k-sheet-body .k-sheet-act button')).toHaveLength(2);
+    expect(host.querySelector('.k-explainer .k-next-k')!.textContent).toBe('New policy');
+    click(host.querySelector('.k-explainer .k-btn--primary')); expect(done).toHaveBeenCalledOnce();
+  });
+  it('S7: heading level on RoomHead/StreetHead, StreetArrow count and disabled, a buy KitButton', () => {
+    const next = vi.fn();
+    const host = mount(<><StreetHead title="Main Street" /><RoomHead title="Crew" level={2} /><RoomHead title="Gear" />
+      <StreetArrow dir="next" label="Next place, 3 to do" onClick={next} count={3} /><StreetArrow dir="prev" label="Previous place" onClick={next} disabled />
+      <KitButton variant="buy">Collect</KitButton></>);
+    expect([...host.querySelectorAll('.k-head .k-display')].map(h => h.tagName)).toEqual(['H2', 'H2', 'H1']);
+    expect(host.querySelector('.k-arrow-count')!.textContent).toBe('3');
+    const prev = host.querySelector('[data-dir="prev"]')!;
+    expect(prev.getAttribute('aria-disabled')).toBe('true');
+    click(prev); expect(next).not.toHaveBeenCalled();
+    click(host.querySelector('[data-dir="next"]')); expect(next).toHaveBeenCalledOnce();
+    expect(host.querySelector('.k-btn--buy')!.textContent).toBe('Collect');
   });
 });

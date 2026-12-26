@@ -10,7 +10,7 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { claimIncome, dungeonOf, newDungeon } from '../src/v04/engine/dungeon';
 import { RAID, heroScale, raidPot } from '../src/v04/engine/data05';
 import { finishRaid, startRaid } from '../src/v04/engine/raid';
-import { abbreviate } from '../src/v04/engine/format'; // v1.0 W5
+import { hudText } from '../src/v04/ui/shell/Hud'; // v1.0 W5; K1: the HUD pill's own number format (doc 70 §3.6.1)
 import { decodeSave, encodeSave, V04_SAVE_KEY } from '../src/v04/engine/save';
 import { arrange, playRaid, soulPick } from '../src/v04/engine/simulate';
 import { grantManagerGear, MANAGER_GEAR_CLAIM_CAP } from '../src/v04/engine/treasury';
@@ -427,7 +427,7 @@ describe('R-001 V04App: another tab saves, this tab turns read-only, and "Use it
     reactAct(() => { use.click(); });
     await settle(400); // the take-over waits 250 ms for the other tab's last flush
     expect(document.querySelector('[data-tab-lock]')).toBeNull();
-    expect(document.querySelector(`[aria-label="Gold ${abbreviate(1_668_864)}"]`)).toBeTruthy(); // v1.0 W5: the name is the shown amount
+    expect(document.querySelector(`[aria-label="Gold ${hudText(1_668_864)}"]`)).toBeTruthy(); // v1.0 W5: the name is the shown amount
     expect(readRev(localStorage.getItem(V04_SAVE_KEY))).toBe(2); // claimed at once
   }, 30_000);
 });
