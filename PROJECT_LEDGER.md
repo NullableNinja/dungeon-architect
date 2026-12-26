@@ -6567,7 +6567,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - `LONG_GUARDS=1 npx vitest run tests/pkgA-balance.test.ts tests/v1-active-streak.test.ts tests/v10-balance.test.ts tests/v2-battle-replay.test.ts`: 4 files, 66 passed (7 m 53 s).
 - Phone e2e: `cd tests/e2e && npx playwright test --project=phone --trace off`: 78 passed (5.7 m) at 7009a37.
 - [Work log](worklogs/claude/20261226-claude-e3-010.md).
-
 <!-- change: 20261226-claude-v1-k1-001 -->
 ### 20261226-claude-v1-k1-001 — K1: the Redesign v2 kit in React, and the v2 shell applied app-wide
 - Date: 2026-12-26 UTC. Actor: Claude (build stream K1, doc 78 §1.5). Branch `claude/v1-k1`, for I1's `claude/v1-ui`.
@@ -8664,3 +8663,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Ruling:** the caps belong to economy v2. With econV2 on, `capsOn(c)` is true only for `econ: 2` companies. With econV2 off, the caps switch alone decides, as before.
 - `engine/caps.ts`: `capsOn` takes the company, and all 14 internal calls pass it. `engine/actions.ts`: the gear check passes it.
 - Gates: tsc 0; 154 caps, econ v2, HQ, crew and gear tests pass; new `tests/caps-old-save-ruling.test.ts` 3/3. [Work log](worklogs/claude/20261226-claude-caps-oldsave-001.md).
+
+<!-- change: 20261226-claude-v1-town-014 -->
+### 20261226-claude-v1-town-014 — merge `claude/v1-build` (with v1-features) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-014.md).
+
+<!-- change: 20261226-claude-v1-town-015 -->
+### 20261226-claude-v1-town-015 — Tommy: Branch Offices is a Town place, third on the street, one tap to its sheet
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's urgent ruling ("Town is the front door").
+- Branch Offices was last on the street and opened only at the D10 unlock. It now comes after Dungeons and the Tavern.
+  - Card: supervisors and gold/h. It is a to-do only when a level-up is affordable.
+  - Go in opens the Branch Offices sheet. S5's room replaces the sheet when it lands.
+- Gates: tsc 0; vitest 3,306 passed; town e2e 4/4. [Work log](worklogs/claude/20261226-claude-v1-town-015.md).

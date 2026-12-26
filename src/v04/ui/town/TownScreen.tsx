@@ -182,7 +182,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   const onGoRef = useRef(onGo); onGoRef.current = onGo;
   const enter = useCallback((b: Building, el: HTMLElement) => {
     if (!b.target) { nope(el); return; }
-    haptic('light', el); play('town_bell'); onGoRef.current(b.target); // the shop-door bell as the player goes in
+    haptic('light', el); play('town_bell'); b.prepare?.(); onGoRef.current(b.target); // the shop-door bell as the player goes in
   }, []);
   const stopsRef = useRef(stops); stopsRef.current = stops;
   const tapStop = useCallback((j: number, el: HTMLElement) => {
