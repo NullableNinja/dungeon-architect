@@ -22,6 +22,7 @@ import {
   BACKUP_KEEP, backupList, createCompanyWriter, freeSaveSpace, holdCompanyLock, pruneBackups, readRev, requestPersistence, writeBackup, type LockLike,
 } from '../src/v04/ui/saveSlot';
 import { createSaveScheduler } from '../src/v04/ui/saveScheduler';
+import { V2_ACTIVE } from './econGate';
 
 /**
  * v0.9.2 Team A, "saves and safety" (docs/41_AUDIT_ROADMAP.md): R-001, R-002, R-003, R-004, R-071, R-097, R-065,
@@ -167,7 +168,7 @@ describe('R-002 the hero curve and currencies stay finite to Dungeon 200 (MARCUS
   const oldScale = (n: number, raid: number) => RAID.heroBase * RAID.dungeonPower ** (n - 1) * RAID.dungeonEscalation ** ((n - 1) * (n - 2) / 2) * (1 + RAID.raidPower * (raid - 1));
   // v0.10 balance pass (20261224-claude-v10-balance-001, docs/44 §3.2): with board fatigue the escalation stops at
   // Dungeon 4 and each later dungeon is a flat x1.3 step (was: unchanged through D60, then x2). Still finite to D200.
-  it('is unchanged through the escalation cap (Dungeon 4), then steps by exactly lateDungeonPower per dungeon', () => {
+  it.skipIf(V2_ACTIVE)('is unchanged through the escalation cap (Dungeon 4), then steps by exactly lateDungeonPower per dungeon', () => {
     expect(RAID.escalationCap).toBe(4);
     for (let n = 1; n <= RAID.escalationCap; n++) for (const raid of [1, 5, 10]) expect(heroScale(n, raid)).toBe(oldScale(n, raid));
     for (let n = RAID.escalationCap + 1; n <= 200; n++) expect(heroScale(n, 1) / heroScale(n - 1, 1)).toBeCloseTo(RAID.lateDungeonPower, 10);

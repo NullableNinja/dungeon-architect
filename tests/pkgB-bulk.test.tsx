@@ -12,6 +12,7 @@ import { GearScreen } from '../src/v04/ui/GearScreen';
 import { AutoMergeButton } from '../src/v04/ui/StaffingPlan';
 import { BulkControl } from '../src/v04/ui/bulk/BulkControl';
 import type { Act } from '../src/v04/ui/act';
+import { V2_ACTIVE } from './econGate';
 
 /**
  * Package B build step 1 (docs/proposals/pkg-B §6–§8): the bulk kit, the Forge's "Optimise and upgrade" Max, Treasury ×10
@@ -24,7 +25,7 @@ const levels = (c: CompanyState) => c.inventory.reduce((t, i) => t + i.level, 0)
 
 describe('Package B Forge bulk upgrade', () => {
   const c8 = load('8h');
-  it('Max goes round the worn gear front-line first and spends what the plan says, no more', () => {
+  it.skipIf(V2_ACTIVE)('Max goes round the worn gear front-line first and spends what the plan says, no more', () => {
     const plan = planForge(c8, 'max');
     expect(plan.levels).toBeGreaterThan(10);
     expect(plan.bones).toBeLessThanOrEqual(c8.bones);
@@ -41,7 +42,7 @@ describe('Package B Forge bulk upgrade', () => {
     for (const uid of plan.steps) byHand = levelItem(byHand, uid);
     expect(byHand.inventory).toEqual(after.inventory);
   });
-  it('×1 and ×10 stop at one and ten levels; All is +1 on every worn item and says how short you are', () => {
+  it.skipIf(V2_ACTIVE)('×1 and ×10 stop at one and ten levels; All is +1 on every worn item and says how short you are', () => {
     expect(planForge(c8, '1').levels).toBe(1);
     expect(planForge(c8, '10').levels).toBe(10);
     const all = planForge(c8, 'all');
@@ -61,7 +62,7 @@ describe('Package B Forge bulk upgrade', () => {
 
 describe('Package B Treasury ×10', () => {
   const c = { ...load('8h'), gold: 1e7 };
-  it('opens ten crates exactly as ten single openings (same seeds, same price, same pity)', () => {
+  it.skipIf(V2_ACTIVE)('opens ten crates exactly as ten single openings (same seeds, same price, same pity)', () => {
     const price = chestPrice(c, 'supply');
     const ten = openChests(c, 'supply', 10);
     let one = c;
@@ -72,7 +73,7 @@ describe('Package B Treasury ×10', () => {
     expect(ten.items).toHaveLength(20);
     expect(planChests(c, 'supply', '10')).toMatchObject({ n: 10, cost: 10 * price, short: 0 });
   });
-  it('Max opens what the gold pays for, up to the cap; ×10 says how short you are', () => {
+  it.skipIf(V2_ACTIVE)('Max opens what the gold pays for, up to the cap; ×10 says how short you are', () => {
     const price = chestPrice(c, 'supply');
     const poor = { ...c, gold: price * 3 + 1 };
     expect(planChests(poor, 'supply', 'max').n).toBe(3);

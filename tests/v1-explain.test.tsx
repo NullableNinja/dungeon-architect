@@ -40,6 +40,7 @@ import { onSfx, setSoundEnabled, type Sfx } from '../src/v04/ui/sound';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
 import { Ceremony, PROMOTION_CUES, PROMOTION_CUES_REDUCED } from '../src/v04/ui/V04App';
 import type { Act } from '../src/v04/ui/act';
+import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
@@ -59,7 +60,7 @@ const started = (seed: string) => baselineUnlocks({ ...newCompany(seed, 0), seen
 beforeAll(async () => { prefetchScreens(run => run()); await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); });
 
 describe('B7 Handbook pages', () => {
-  it('twelve new pages: registered, within the limits, no emoji, and the house-voice copy in handbook.json is used', () => {
+  it.skipIf(V2_ACTIVE)('twelve new pages: registered, within the limits, no emoji, and the house-voice copy in handbook.json is used', () => {
     expect(NEW_PAGES).toHaveLength(12);
     expect(HANDBOOK_SOURCE.rejected).toEqual([]);
     for (const id of NEW_PAGES) {

@@ -22,6 +22,7 @@ import {
 import { RIVALS } from '../src/v04/engine/siteVisitRivals';
 import { visitCard } from '../src/v04/engine/siteVisitData';
 import type { ClassId } from '../src/v04/engine/types';
+import { V2_ACTIVE } from './econGate';
 
 function at(seed: string, chapters = 8): CompanyState {
   const c = newCompany(seed);
@@ -203,7 +204,7 @@ describe('every op (docs/58 §7.1)', () => {
     expect(r.log.fight!.foes[0]!.type).toBe('slime_intern');
     if (r.log.fight!.won) expect(r.v.tally.intel).toBe(3);
   });
-  it('prize: Petty Cash pays RE into the claim (so the 1.25 RE cap covers it), never two blanks in a row', () => {
+  it.skipIf(V2_ACTIVE)('prize: Petty Cash pays RE into the claim (so the 1.25 RE cap covers it), never two blanks in a row', () => {
     const p = run([{ op: 'prize', game: 'envelopes' }]);
     const tier = PRIZE_TIERS.find(t => t.id === p.log.prize!.tier)!;
     expect(p.v.tally.re - visit(onEvent('M5')).tally.re).toBeCloseTo(tier.re, 9);

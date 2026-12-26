@@ -3,14 +3,15 @@ import { ECON_V2 } from '../src/v04/engine/econV2';
 import { RAID, raidPot, ticketGold, potStep } from '../src/v04/engine/data05';
 import { BRANCH, branchBase } from '../src/v04/engine/branchRules';
 import { finiteCap } from '../src/v04/engine/finite';
+import { V2_ACTIVE } from './econGate';
 
 // Economy v2 proposal (docs/70): the flag ships OFF, and off it is today's formula exactly.
 const saved = { ...ECON_V2 };
 afterEach(() => { Object.assign(ECON_V2, saved); });
 
 describe('economy v2 flag (docs/70)', () => {
-  it('ships off', () => { expect(ECON_V2.enabled).toBe(false); });
-  it('off: the pot, tickets and branch base are today\'s growth^(n − 1) at every depth', () => {
+  it.skipIf(V2_ACTIVE)('ships off', () => { expect(ECON_V2.enabled).toBe(false); });
+  it.skipIf(V2_ACTIVE)('off: the pot, tickets and branch base are today\'s growth^(n − 1) at every depth', () => {
     for (const n of [1, 2, 4, 5, 9, 30, 200]) {
       expect(potStep(n)).toBe(RAID.potDungeonGrowth ** (n - 1));
       expect(raidPot(n, 1, false)).toBe(finiteCap(Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1))));

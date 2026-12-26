@@ -6,6 +6,7 @@ import { RAID, championMultFor, windedMult } from '../src/v04/engine/data05';
 import { generateRaidParty } from '../src/v04/engine/heroes';
 import { arrange, simulatePacing, smartFork, type ForkPolicy } from '../src/v04/engine/simulate';
 import { sanitizeWorld } from '../src/v04/engine/saveGuard';
+import { V2_ACTIVE } from './econGate';
 
 /**
  * v0.8 WP-01 "The board bites" and WP-15 "The early wall" (designer brief, 2026-12-23). The board and the minion rooms
@@ -183,7 +184,7 @@ function probe(hours: number, seeds: string[], forks: ForkPolicy, raids = 6) {
 
 describe('v0.8 WP-01: the board decides the raid (probe)', () => {
   const seeds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'].map(s => `exp-${s}`);
-  it('heals at most half the board damage, arrives at the final boss bruised, and rewards smart forks', () => {
+  it.skipIf(V2_ACTIVE)('heals at most half the board damage, arrives at the final boss bruised, and rewards smart forks', () => {
     const random = [1, 3].map(h => probe(h, seeds, 'random')), smart = [1, 3].map(h => probe(h, seeds, 'smart'));
     const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
     const summary = JSON.stringify({ random, smart });

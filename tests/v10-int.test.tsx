@@ -208,6 +208,7 @@ import { CORES, SUBS, TRAP_IDS } from '../src/v04/engine/types';
 import { CONTENT } from '../src/v04/engine/content';
 import { maxCost } from '../src/v04/ui/CompanyScreen';
 import { remodelPreview } from '../src/v04/engine/remodel';
+import { V2_ACTIVE } from './econGate';
 const HUGE_GOLD = [2 ** 53, 2 ** 53 + 2, 2 ** 60, 1e18, 3.7e24, 1e50, 1e100];
 const unabbreviate = (s: string): number => {
   const m = /^(-?)(\d+(?:\.\d)?)([A-Za-z]*)$/.exec(s)!;
@@ -234,7 +235,7 @@ describe('gold past 2^53', () => {
     expect(fullAmount(2 ** 53 - 1)).toBe('9,007,199,254,740,991');
     for (const v of HUGE_GOLD.slice(1)) { expect(fullAmount(v)).toBe(abbreviate(v)); expect(fullAmount(v)).not.toMatch(/e\+/); }
   });
-  it('MAX on the Company tab reports what it really spends, even when the wallet is too big to notice', () => {
+  it.skipIf(V2_ACTIVE)('MAX on the Company tab reports what it really spends, even when the wallet is too big to notice', () => {
     for (const gold of HUGE_GOLD) {
       const c = { ...opened('v10i-max'), rank: 5, gold };
       const max = maxCost(c, 'might');

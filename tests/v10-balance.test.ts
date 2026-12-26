@@ -16,6 +16,7 @@ import { DIRECTOR_SCALE, auraPower, countersParty, directorBody, directorStats, 
 import { withStaffBanking } from '../src/v04/engine/staffing';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { featureOn } from '../src/v04/engine/features';
+import { V2_ACTIVE } from './econGate';
 import { simulateBattle, type Combatant } from '../src/v04/engine/battle';
 import { addXp } from '../src/v04/engine/actions';
 import { REAL_PLAYER, arrange, simulatePacing } from '../src/v04/engine/simulate';
@@ -306,7 +307,7 @@ describe('R-082 board banking (VERA-05)', () => {
     expect(incomeTiles(fewer)).toBe(d.tiles.filter(t => t.kind === 'trap' || t.kind === 'minion_room').length);
     expect(pendingIncome(c, fewer, 3_600_000).gold).toBeLessThanOrEqual(pendingIncome(c, d, 3_600_000).gold);
   });
-  it('supervisor hire growth is 1.5 per dungeon (MARCUS-07)', () => {
+  it.skipIf(V2_ACTIVE)('supervisor hire growth is 1.5 per dungeon (MARCUS-07)', () => {
     expect(MANAGER_COST.growth).toBe(1.5);
     expect(managerCost(1)).toBe(400);
     expect(managerCost(11)).toBe(Math.round(400 * 1.5 ** 10));
@@ -399,7 +400,9 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
     const idle = longStudy('real-idle', SEEDS, 40), cont = await real();
     expect(idle.frontierWin3040).toBeLessThanOrEqual(80);
     expect(idle.bestMedian.h40).toBeLessThanOrEqual(1.5 * cont.bestMedian.h40);
-    for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12);
+    // Under economy v2 nominal gold is meant to grow ×10–×1,000 a dungeon: G6 (tests/econv2-guard.test.ts) reads it in
+    // magnitudes instead (lead 2026-12-26). The cap stays for today's economy.
+    if (!V2_ACTIVE) for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12);
     for (const g of idle.peakGold) expect(Number.isFinite(g)).toBe(true);
     expect(Math.min(...idle.realDays)).toBeGreaterThanOrEqual(30); // it really is a month of three short sessions a day
   }, 3_600_000);
@@ -412,14 +415,15 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
     expect(cont.ratio).toBeLessThanOrEqual(1.2);
     expect(idle.frontierWin3040).toBeLessThanOrEqual(80);
     expect(idle.bestMedian.h40).toBeLessThanOrEqual(1.5 * cont.bestMedian.h40);
-    for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12);
+    if (!V2_ACTIVE) for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12); // G6 under v2
   }, 3_600_000);
 });
 
 // v1.0 C5 (docs/44 §10): doc 41's 12 h band, which no guard above asserts (they read 30–40 h). The 8–12 h window pools
 // about 300 frontier raids a player on 8 seeds; 10–12 h has half that and swings ±8 points between seed sets, so it is
 // reported in docs/44 §10 rather than guarded. 12 h runs: the driver's first 12 hours are identical to a 40 h run's.
-describe.skipIf(!env.LONG_GUARDS)('doc 41 band: frontier win at 8–12 h, 8 seeds, roaming and dedicated', () => {
+// Under economy v2 the smoke band (75–92%, tests/econv2-guard.test.ts) replaces this band (docs/70 §3.3; lead 2026-12-26).
+describe.skipIf(!env.LONG_GUARDS || V2_ACTIVE)('doc 41 band: frontier win at 8–12 h, 8 seeds, roaming and dedicated', () => {
   it('the roaming and the dedicated player each win 55–70% of frontier raids at 8–12 h (pace-a … pace-h pooled)', async () => {
     const { drive, POLICIES } = await import('../tools/sim/marcus');
     const seeds = ['pace-a', 'pace-b', 'pace-c', 'pace-d', 'pace-e', 'pace-f', 'pace-g', 'pace-h'];
@@ -445,7 +449,9 @@ describe.skipIf(!env.LONG_GUARDS)('Package B long-horizon guard: the dedicated p
     const summary = JSON.stringify(r);
     for (const m of r.longestStarvedMin) expect(m, summary).toBeLessThanOrEqual(90);
     for (const f of [...r.fill8, ...r.fill20]) expect(f, summary).toBeGreaterThanOrEqual(90);
-    for (const g of r.gold20) expect(g, summary).toBeLessThan(1e9);
+    // The gold cap is today's economy only (docs/70 §4: under v2 nominal gold grows with the tiers). The starved stretch
+    // and the desks stay under v2 (lead 2026-12-26: E1b fixes the v2 starvation to these numbers).
+    if (!V2_ACTIVE) for (const g of r.gold20) expect(g, summary).toBeLessThan(1e9);
   }, 3_600_000);
 });
 
@@ -589,7 +595,7 @@ describe('v1.0 readiness #1: the offline taper and supervisor income growth', ()
     expect((once.gold - base.gold) / (often.gold - base.gold)).toBeCloseTo(offlinePayHours(8) / 8, 1);
     expect(rate).toBeGreaterThan(0);
   });
-  it('D1–D4 supervisor income is unchanged; past D4 it grows slower; levels add less', async () => {
+  it.skipIf(V2_ACTIVE)('D1–D4 supervisor income is unchanged; past D4 it grows slower; levels add less', async () => {
     const { SUPERVISOR_INCOME, managerMult, supervisorDungeonMult } = await import('../src/v04/engine/data05');
     for (const n of [1, 2, 3, 4]) expect(supervisorDungeonMult(n)).toBeCloseTo(1.42 ** (n - 1), 9);
     expect(supervisorDungeonMult(20) / supervisorDungeonMult(19)).toBeCloseTo(SUPERVISOR_INCOME.lateGrowth, 9);

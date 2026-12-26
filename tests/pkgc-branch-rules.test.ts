@@ -10,6 +10,7 @@ import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { managerCost, managerLevelCost } from '../src/v04/engine/data05';
 import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome } from '../src/v04/engine/dungeon';
 import { decodeSave } from '../src/v04/engine/save';
+import { V2_ACTIVE } from './econGate';
 
 const H = 3_600_000;
 const saved = { ...EMPIRE_RULES };
@@ -25,7 +26,7 @@ function branch(at: number, level: number, grade = 0, cleared = at): CompanyStat
 }
 
 describe('the C2 numbers (§8), on the D8 ladder of C2 §3.2', () => {
-  it('base takings 3 × 1.42^(n−1), level price base × 0.25 h × 1.06^(L−1), hire 5 × the level-15 price', () => {
+  it.skipIf(V2_ACTIVE)('base takings 3 × 1.42^(n−1), level price base × 0.25 h × 1.06^(L−1), hire 5 × the level-15 price', () => {
     expect(branchBase(1)).toBe(3);
     expect(Math.round(branchBase(8))).toBe(35);
     expect(branchLevelPrice(8, 1)).toBe(9);
@@ -34,7 +35,7 @@ describe('the C2 numbers (§8), on the D8 ladder of C2 §3.2', () => {
     expect(managerCost(8)).toBe(branchHirePrice(8)); // the engine's hire reads the branch price under the rules
     expect(managerLevelCost(8, 24)).toBe(branchLevelPrice(8, 24));
   });
-  it('takings are linear in level, ×2 at 25, 50, 100 (speed) and 200…500, ×2 a grade', () => {
+  it.skipIf(V2_ACTIVE)('takings are linear in level, ×2 at 25, 50, 100 (speed) and 200…500, ×2 a grade', () => {
     expect(Math.round(branchTakings(8, 10))).toBe(349);
     expect(Math.round(branchTakings(8, 25, 1))).toBe(3493);
     expect(Math.round(branchTakings(8, 50, 1))).toBe(13970);
@@ -45,7 +46,7 @@ describe('the C2 numbers (§8), on the D8 ladder of C2 §3.2', () => {
 });
 
 describe('promotions (grades) and the bulk rule', () => {
-  it('a promotion waits at its gate, doubles the takings, costs 45 min of them, and levels stop until it is bought', () => {
+  it.skipIf(V2_ACTIVE)('a promotion waits at its gate, doubles the takings, costs 45 min of them, and levels stop until it is bought', () => {
     const c = branch(8, 25);
     const d = dungeonOf(c, 8);
     expect(gradeWaiting(d)).toBe(true);
@@ -58,7 +59,7 @@ describe('promotions (grades) and the bulk rule', () => {
     expect(levelStep(8, 0)(up)).not.toBeNull();
     expect(() => promoteBranch(branch(8, 24), 8, 0)).toThrow(/level 25/);
   });
-  it('Level all buys promotions as a 45-minute payback and never outside its window', () => {
+  it.skipIf(V2_ACTIVE)('Level all buys promotions as a 45-minute payback and never outside its window', () => {
     const c = { ...branch(8, 25), gold: 1e6 };
     const plan = levelAllPlan(c, 1, 0);
     expect(plan.promotions).toBe(1);

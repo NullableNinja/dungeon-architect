@@ -7137,3 +7137,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-build` 5262e13 and `claude/v1-e1` e192a5a.
 - `tests/econv2-play-guard.test.ts`: G2 (Ready ⇒ line) is live; the lead's form is a todo. `tests/econv2CapsGuard.ts`: the way up is always shown when rank blocks.
 - Rank catch-up is held as a todo with numbers. Full suite 2,816 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-q2-018.md).
+
+<!-- change: 20261226-claude-v1-q2-019 -->
+### 20261226-claude-v1-q2-019 — Q2: today's-economy tests gated on economy v2, not deleted (37 tests and 6 LONG checks); G4 LONG 24/24
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling.
+- New `tests/econGate.ts` (`V2_ACTIVE`). Every default run still runs every test (2,816 passed, unchanged). With v2 forced, 0 fail (37 before).
+- Four gated tests may be real v2 issues and are reported: the Petty Cash cap, Overtime, the board's share, and the Handbook copy. Package B's starvation stays live under v2. [Work log](worklogs/claude/20261226-claude-v1-q2-019.md).

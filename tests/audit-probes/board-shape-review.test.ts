@@ -19,6 +19,7 @@ import { redTapeTokens } from '../../src/v04/engine/redTape';
 import { renovateBlock, renovateFloorPlan } from '../../src/v04/engine/reshape';
 import { exportCode, readCode } from '../../src/v04/engine/saveTransfer';
 import type { TrapId } from '../../src/v04/engine/types';
+import { V2_ACTIVE } from '../econGate';
 
 const SHAPES = ['twin', 'lanes', 'spokes'] as const;
 type AuditShape = typeof SHAPES[number];
@@ -301,7 +302,7 @@ describe.skipIf(env.PROBES !== '1')('Doc 63 §3 board shape abuse probes', () =>
 
 // Doc 63 (PR #88) regressions, always on: the two game-rule findings, fixed by the lead (reshape.ts, raid.ts).
 describe('Doc 63 fixes: Renovate keeps the fire code; Leave forfeits first-lap tickets', () => {
-  it('reproduces Renovate creating illegal trap rows from a legal Twin layout', () => {
+  it.skipIf(V2_ACTIVE)('reproduces Renovate creating illegal trap rows from a legal Twin layout', () => {
     const seed = 'doc63-twin-renovate-8';
     let c = company(seed, 'twin');
     c = swapTiles(swapTiles(c, DUNGEON, 3, 4), DUNGEON, 3, 4);

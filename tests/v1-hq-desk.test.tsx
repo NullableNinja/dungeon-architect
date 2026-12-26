@@ -18,6 +18,7 @@ import { careerView } from '../src/v04/engine/promotion';
 import { MAX_RANK } from '../src/v04/engine/data';
 import { claimable, claimAll, inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
+import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
@@ -160,7 +161,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(card.querySelector('[data-sell-now]')).toBeNull();
     await r.done(); r.host.remove();
   });
-  it.each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
+  it.skipIf(V2_ACTIVE).each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
     const c = load(name), now = Date.now();
     const p = partnersEstimate(c);
     if (name === '20h') expect(p).toMatchObject({ offer: 52, worthIt: true });
@@ -178,7 +179,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(card.classList.contains('is-ready')).toBe(p.worthIt);
     await r.done(); r.host.remove();
   });
-  it('the estimate is pure and agrees with today’s buyout numbers (the E1b contract, switch off)', () => {
+  it.skipIf(V2_ACTIVE)('the estimate is pure and agrees with today’s buyout numbers (the E1b contract, switch off)', () => {
     const c = load('20h');
     const p = partnersEstimate(c);
     expect(partnersEstimate(c)).toEqual(p);

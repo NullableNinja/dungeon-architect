@@ -9,6 +9,7 @@ import { applyHires, hireMany, openDeskCount, idleCount, planHires, planStaffEve
 import { TavernScreen } from '../src/v04/ui/TavernScreen';
 import { StaffingPlan } from '../src/v04/ui/StaffingPlan';
 import type { Act } from '../src/v04/ui/act';
+import { V2_ACTIVE } from './econGate';
 
 /**
  * Package B step 4 (docs/proposals/pkg-B §3, §5, §6): Tavern bulk hiring ×1 / ×10 / Max with one reveal and the rate
@@ -23,7 +24,7 @@ afterAll(() => { setEconLiteR6(was); });
 
 describe('Package B bulk hiring (needs R1)', () => {
   for (const save of ['8h', '20h']) {
-    it(`${save}: the quote is exactly what the hires cost, and Max never over-hires`, () => {
+    it.skipIf(V2_ACTIVE)(`${save}: the quote is exactly what the hires cost, and Max never over-hires`, () => {
       const c = { ...load(save), gold: 1e12 };
       const max = planHires(c, 'max');
       expect(max.n).toBe(Math.max(0, openDeskCount(c) - idleCount(c)));
@@ -52,7 +53,7 @@ describe('Package B bulk hiring (needs R1)', () => {
     expect(r.gold).toBe(plan.hires.gold);
     expect(openDeskCount(r.company)).toBe(0);
   });
-  it('the Tavern shows the rate card and the ×1 / ×10 / Max control; Crew\u2019s Staffing plan opens on Staff every desk', () => {
+  it.skipIf(V2_ACTIVE)('the Tavern shows the rate card and the ×1 / ×10 / Max control; Crew\u2019s Staffing plan opens on Staff every desk', () => {
     const c = load('8h');
     const tavern = renderToStaticMarkup(<TavernScreen company={c} act={act} />);
     expect(tavern).toContain('data-rate-card');

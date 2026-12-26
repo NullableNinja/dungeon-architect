@@ -10,6 +10,7 @@ import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, roll
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { validateContent, parseContentFile, CONTENT, PLACEHOLDER } from '../src/v04/engine/content';
 import { CORES } from '../src/v04/engine/types';
+import { V2_ACTIVE } from './econGate';
 
 const rich = (c: CompanyState, gold = 1e9, souls = 1e9): CompanyState => ({ ...c, gold, souls });
 function playRaid(c: CompanyState): CompanyState {
@@ -104,7 +105,7 @@ describe('gear', () => {
     expect(r3.inventory[0]!.level).toBe(2);
   });
 
-  it('merges three of the same item and rarity into the next rarity, keeping the highest level re-priced at the new rarity', () => {
+  it.skipIf(V2_ACTIVE)('merges three of the same item and rarity into the next rarity, keeping the highest level re-priced at the new rarity', () => {
     let c: CompanyState = { ...rich(newCompany('merge')), rank: 3 };
     for (let i = 0; i < 3; i++) c = grantItem(c, 'placeholder_wooden_sword', 'rare');
     c = { ...c, inventory: c.inventory.map((it, i) => (i === 1 ? { ...it, level: 40 } : it)) };

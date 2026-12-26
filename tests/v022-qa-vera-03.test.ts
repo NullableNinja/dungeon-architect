@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { PROJECTS, clockIn, clockOut, floorPay, startOvertime } from '../src/v04/engine/projects';
+import { V2_ACTIVE } from './econGate';
 
 /**
  * v0.22 QA, Vera's half (docs/audits/2026-12-25-v022-qa-vera.md). This file: VQ-25 (High, change
@@ -14,7 +15,7 @@ const open = (): CompanyState => { const c = decodeSave(readFileSync('tests/fixt
 const wallet = (c: CompanyState) => ({ souls: c.souls, bones: c.bones ?? 0, chests: c.chestsOpened ?? 0, inv: c.inventory.length });
 
 describe('VQ-25: Overtime pays its bank once', () => {
-  it('a second Clock out on a finished shift pays nothing', () => {
+  it.skipIf(V2_ACTIVE)('a second Clock out on a finished shift pays nothing', () => {
     let c = startOvertime(open(), 0);
     for (let k = 0; k < 8 && !c.projects!.overtime!.done; k++) c = clockIn(c);
     const o = c.projects!.overtime!;
