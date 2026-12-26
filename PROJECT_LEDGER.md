@@ -5887,3 +5887,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-024 -->
 ### 20261226-claude-redesign-orch-024 — Redesign v2 phase 3: merge the gem shop and ads
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/monetization` @ da8caec (folder `docs/proposals/redesign-v2/shop`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-024.md).
+
+<!-- change: 20261226-claude-redesign-orch-025 -->
+### 20261226-claude-redesign-orch-025 — Redesign v2 phase 3: the Dungeon 1 intro (intro-d1 @ 2f77a33) and the Bestiary (bestiary-story @ e3be42b) folders, by path
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Both branches carry lead-side src/ changes, so only their prototype folders and docs 74–76 were taken; no src/. [Work log](worklogs/claude/20261226-claude-redesign-orch-025.md).
