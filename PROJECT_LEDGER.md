@@ -9990,3 +9990,24 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v0320-live-001 — v0.32.0 verified live
 - Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.32.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 84b3bd4 (bundle index-BSiuw_SJ.js) after 60 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-v0330-001 -->
+### 20261226-claude-v0330-001 — v0.33.0: today's playability fixes go live (new feature switches stay off)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy asked for v0.33 on the live game.
+- The release branch takes `claude/v1-build` 63ad545f (fully green: vitest 3686/0, every bundle budget met) plus the v0.32 live record. The version goes 0.32.0 → 0.33.0.
+- **What players get** (none of it depends on the feature switches):
+  - honest odds everywhere (whole scratch raids, h1-016);
+  - loss advice that ranks training and promotion by the odds they buy, a strength-gap Why and `strengthNote` (h1-009…017);
+  - free fixes first;
+  - D1 mercy (h1-012);
+  - coverFirst staffing and the equip-converges fix;
+  - Branch Offices as a Town place and its own room, with "Level up best" and Max affordable (S5, S7);
+  - Max-affordable pickers with an "affordable in N min" line (S4, S5);
+  - the best fix as the red primary when Risky, on every surface (S2, K1, S6, S7);
+  - the one-screen Remodel read and its Q1 fixes (S5);
+  - automatic first careers with a free first change (E9);
+  - the sideways-shift clip (S2, K1);
+  - the Directory routes that close the report first (S7);
+  - the walkthrough and the rest of the v1 rooms.
+- **Feature switches** (endless, liveEvents, bestiary, store, intro, caps, currencyMerge, econV2) remain off in this build. They are on only in /preview/.
+- Gates: release.sh runs the full unit suite, phone e2e and a live smoke before publishing; it stops on any failure. [Work log](worklogs/claude/20261226-claude-v0330-001.md).
