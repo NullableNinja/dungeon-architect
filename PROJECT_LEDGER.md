@@ -6581,3 +6581,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s3-013 -->
 ### 20261226-claude-v1-s3-013 — merge `claude/v1-ui` (3a21ea0) into `claude/v1-s3`
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-013.md).
+
+<!-- change: 20261226-claude-v1-s3-014 -->
+### 20261226-claude-v1-s3-014 — S3: E8's remaining call sites (file service record, PromotePanel)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The file's level line names the cap, and PromotePanel says where a capped grade opens. No visible change with caps off. [Work log](worklogs/claude/20261226-claude-v1-s3-014.md).

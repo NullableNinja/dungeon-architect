@@ -64,11 +64,13 @@ const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
  */
 export function PromotePanel({ company, monster, act, initialPick }: { company: CompanyState; monster: MonsterInstance; act: Act; initialPick?: string[] }) {
   const rarity = monsterRarity(monster);
-  const target = promotionTarget(rarity);
+  const up = promotionTarget(rarity);
+  const target = up && crewGradeOpen(company, up) ? up : null; // E8: promotionTarget(rarity, c) folds the grade cap in
   const donors = promoteDonors(company, monster.uid);
   const pinned = promoteDonors(company, monster.uid, { includePinned: true }).filter(m => m.keepLoadout);
   const [pick, setPick] = useState<string[]>(initialPick ?? donors.slice(0, 2).map(m => m.uid));
   const live = pick.filter(uid => company.monsters.some(m => m.uid === uid));
+  if (up && !target) return <section className="v7-promote" data-promote="none"><small className="v4-muted" data-cap-line>{whyCapped(company, 'crewGrade', up) ?? `${RARITY_NAMES[up]} crew are not open in this dungeon yet.`}</small></section>;
   if (!target) return <section className="v7-promote" data-promote="none"><small className="v4-muted">{RARITY_NAMES[rarity]}: a Merger reaches Epic at most. Legendary and Mythic come from contracts.</small></section>;
   const includePinned = live.some(uid => pinned.some(m => m.uid === uid));
   let preview: ReturnType<typeof promotePreview> | null = null;

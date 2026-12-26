@@ -2,7 +2,8 @@
 // switch). Until that file reaches claude/v1-build, these stubs stand in with E8's exact names and shapes and what
 // E8 returns while the switch is off (null, open, not frozen), as S5 did in hq/caps.ts. The swap is one line:
 //   export { crewGradeOpen, monsterFrozen, whyCapped } from '../../engine/caps';
-// and `promotionTarget(rarity, c)` (E8's roster.ts takes the company) in crew/model.ts.
+// With E8's roster.ts, `promotionTarget(rarity, c)` folds the grade cap in; the call sites that then take `, c` are
+// crew/model.ts `mergeUp` (which replaces the crewGradeOpen test) and RosterUi.tsx PromotePanel's `up`.
 import type { CompanyState } from '../../engine/company';
 import type { MonsterInstance, MonsterRarity } from '../../engine/types';
 
