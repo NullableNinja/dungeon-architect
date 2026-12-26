@@ -9506,3 +9506,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-k1-020 — V04App mounts the Defend best-fix chip (lead-owned, one line)
 - Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit for the lead-owned file.
 - `DefendRiskFix` is mounted after `DefendFix`; the gates are those of k1-019. [Work log](worklogs/claude/20261226-claude-v1-k1-020.md).
+<!-- change: 20261226-claude-v1-s5-024 -->
+### 20261226-claude-v1-s5-024 — S5 for R5: Remodel, a tap selects and shows info, buttons act (Q1 items 4–5)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- Tapping a room shows its card, with Move, Remove, Fit out and Cancel. Only Move or a drag lifts it.
+- The Review reason copy is updated (one string in whyNot.ts).
+- Fit to width checked at 390: no chit overlap, no sideways scroll.
+- Gates: tsc 0; vitest 3,398 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-024.md).
+<!-- change: 20261226-claude-v1-i1-017 -->
+### 20261226-claude-v1-i1-017 — I1: S5 Branch Offices room and Max-affordable (Tommy's last urgent items), Remodel Q1 1–3; S7 Today's Job on the Memo
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged S7 (4303471) and S5 (27b6d959, with ea69c0c3 and lead-file commit -020). V04App import conflict resolved by keeping both.
+- Gates on 37654a61: tsc 0; vitest 3,410 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-017.md).
