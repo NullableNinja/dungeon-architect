@@ -383,3 +383,7 @@ button.v10-hq-row { cursor: pointer; }
    Motion segment's legend, no browser frame). */
 .a11y-text-settings, .a11y-size { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s1); }
 .a11y-text-settings > legend, .a11y-size > legend { padding: 0 0 var(--s1); font: 800 var(--t-body)/1.2 var(--f-body); color: var(--ds-text); }
+
+/* Doc 77: Settings › Music volume, a row like the toggles above it. */
+.v4-music-volume { display: flex; align-items: center; gap: var(--s2); font-weight: 700; color: var(--ds-text); }
+.v4-music-volume input { flex: 1; min-width: 0; min-height: 40px; accent-color: var(--role-action); }
