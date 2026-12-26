@@ -5464,3 +5464,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Builder crew now uses portrait cards and a footer bar; boards have gold-framed tiles; Overtime results use the riveted detail panel with one "Clock in"; PvP uses tabs and outlined tools.
 - PvP leagues were renamed to glossary-safe names (Cubicle … Penthouse; "Dungeon of the Month").
 - `kit/tools/review.cjs`: every endless room reports fails 0, banned 0, errors 0. [Work log](worklogs/claude/20261226-claude-endless-008.md).
+
+<!-- change: 20261226-claude-endless-009 -->
+### 20261226-claude-endless-009 — Endless prototype: live Board Stage dioramas (LANGUAGE §4) and doc 70 pay and caps in doc 71
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Prototype and docs; **status: PROPOSED**. The kit, reference and LANGUAGE come from `origin/claude/redesign-v2` ba8aa78.
+- **Live dioramas:** every board view (home, Overtime, PvP raid and opponents) is now the live Board Stage diorama. The captures come from golden saves via the new `endless/tools/capture-boards.cjs` into `endless/live/` (5 WebP files, 31–52 KB). The builder plan and the picker thumbnails stay schematic (the allowed exception).
+- **Doc 70 in doc 71:** pay is P(k)-based, with no gems; the guards pass by construction under ×1,000 a dungeon. Snapshot validation cites doc 70's level, grade and rank caps.
+- **Review:** `review.cjs` reports fails 0, banned 0, errors 0 on all six rooms. [Work log](worklogs/claude/20261226-claude-endless-009.md).

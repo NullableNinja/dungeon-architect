@@ -13,6 +13,7 @@
   .eo-party { position: absolute; z-index: 2; right: var(--s2); top: var(--s2); display: grid; gap: 2px; }
   .eo-party img { width: 44px; height: 44px; filter: var(--sticker); }
   .eo-ceremony { background: var(--frame-dk); color: var(--text-on-dark); }
+  .eo-lap { position: absolute; z-index: 2; left: 64px; right: 64px; bottom: var(--s3); }
 </style>
 </head>
 <body>
@@ -69,7 +70,7 @@ window.ROOM = {
         affix: s.save === '20h' ? `Today's Overtime paid no gold for this run: 242 souls and 1 crate.` : `Draft pay on today's curve (doc 71 §2.3).`,
         primary: `<button type="button" class="ds-btn ds-btn--outline ds-press" data-goto-room="../builder/index.html#${base}">Fix the ${last.gate} room</button>&nbsp;<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="again">Clock in<span class="k-btn-sub">2 of 3 tickets</span></button>` });
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold + r.bank.gold, second: ['souls', s.souls + r.bank.souls] })}${K.titlebar('Endless', 'Overtime', { backHref: `../index.html#${base}` })}<div class="ds-body-host"><section class="k-room is-dark ed-titled">` +
-        `<div class="k-scene ed-scene eo-scene" style="background-image:url('${ED.floorArt(ED.homeBoard(s).kit)}')">${ED.plan(ED.homeBoard(s).shape, Math.min(s.frontier.size, ED.boardSize(Math.max(1, k))), { w: 300, tiles: ED.fitTiles(s.frontier.tiles, Math.min(s.frontier.size, ED.boardSize(Math.max(1, k)))), r: 9 })}</div>${panel}</section></div></div>`;
+        `<div class="k-scene ed-live eo-scene"><img class="ed-live-img" src="${ED.liveBoard(s.save, 'follow')}" alt="Your Endless Dungeon on the live board"></div>${panel}</section></div></div>`;
     }
     const f = r.floors[Math.min(r.i, r.floors.length - 1)];
     const party = f.party.map((h) => K.gameIcon(`v05/adventurers/${h.cls}_2.webp`, h.name)).join('');
@@ -79,7 +80,7 @@ window.ROOM = {
     return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold, second: null })}${K.titlebar('Endless', 'Overtime', { backHref: `../index.html#${base}` })}<div class="ds-body-host"><section class="k-room is-dark ed-titled">` +
       `<div class="k-status"><span><b>Floor ${f.floor}</b> · ${f.floor % 10 === 0 ? 'the corporate raider' : `party Lv ${f.party[0].level}, ${f.party.length} heroes`}${f.real ? ' (real 20 h run)' : ''}</span><span>Crew stamina ${f.stamina}% · each floor's party is 8% stronger</span></div>` +
       `<div class="ed-bank">${K.amt('gold', r.bank.gold, { label: 'gold banked' })}${K.amt('souls', r.bank.souls, { label: 'souls' })}<span class="k-amt">${r.bank.crates}<small>crates</small></span></div>` +
-      `<div class="k-scene ed-scene eo-scene" style="background-image:url('${ED.floorArt(b.kit)}')"><span class="eo-floor">Floor ${f.floor}</span><span class="eo-party">${party}</span>${raider}${ED.plan(b.shape, size, { w: 300, tiles: ED.fitTiles(s.frontier.tiles, size), r: 9, path: [0, ...r.path], at: r.at })}</div>` +
+      `<div class="k-scene ed-live eo-scene"><img class="ed-live-img" src="${ED.liveBoard(s.save, 'follow')}" alt="Floor ${f.floor} on the live board"><span class="eo-floor">Floor ${f.floor}</span><span class="eo-party">${party}</span>${raider}<span class="eo-lap"><span class="ds-bar ds-bar--gold ds-bar--thick"><i style="--v:${(r.at / Math.max(1, ED.layoutOf(b.shape, size).ring - 1)).toFixed(3)}"></i><b>Lap ${Math.round((100 * r.at) / Math.max(1, ED.layoutOf(b.shape, size).ring - 1))}% walked</b></span></span></div>` +
       `<div class="ed-floorlog" aria-live="polite">${r.log.slice(0, 4).map((l) => `<span>${l}</span>`).join('') || '<span>Clock in to start floor 1. Tier D' + k + ': floor 1 pays ' + K.fmt(ED.floorGold(k, 1)) + ' gold.</span>'}</div>` +
       `<div class="k-dock"><div class="k-dock-row"><button type="button" class="ds-chip ds-press" data-act="speed" aria-label="Speed ${speed} times">${speed}×</button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="ff" ${ff ? '' : `aria-disabled="true" data-toast="Hold floor 6 once to fast-forward"`}>${ff ? `Fast-forward to ${ff}` : 'Fast-forward'}</button></div>` +
       (live || r.i > 0 ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="out">Clock out<span class="k-btn-sub">Keep ${K.fmt(r.bank.gold)} gold, ${r.bank.crates} crates</span></button>`
@@ -96,7 +97,7 @@ window.ROOM = {
   },
   notes: {
     confusing: ['Today\'s Overtime fights the boss rooms only (rooms: false, parties arrive at 50% HP), so a custom board would not matter.', 'It pays souls and bones, no gold: the real 20 h run banked 242 souls, 1,914 bones, 1 crate, 0 gold.', 'At 40 h it cannot be played: the real 40 h run lost floor 1 (a level-93 party).', 'Overtime and Hostile Takeover are two modes with two ticket kinds for one idea.'],
-    changed: ['Floors walk your board, so traps and rooms count; stamina carries over (Overtime\'s rule).', 'Pay: 10% of a tier raid pot a floor, +4% a floor, plus bones folded into gold (merge map); a crate every 5 floors; the raider every 10th, the Nemesis every 25th (doc 71 §2.3, draft numbers on the doc 70 curve).', 'The raider walks one lap with 3× today\'s HP × the floor\'s multiplier (Lane 5\'s audit: today he dies in lap 1 at 20 h), so 100% is a goal, not a given.', 'One primary that changes with the run: Clock in → Clock out with the bank on it (C1, C3). Fast-forward to best − 5 (C14).', 'The paid screen is the kit\'s riveted detail panel (Tommy\'s mock-ups): what happened, the wallet before → after, why (the room that broke), and next: one deep-red Clock in, with an outlined tool to fix that room (C10).'],
+    changed: ['Floors walk your board, so traps and rooms count; stamina carries over (Overtime\'s rule). The board is the live Board Stage diorama (LANGUAGE §4, captured from the golden save); the floor badge, party and lap bar sit on top.', 'Pay: 10% of a tier raid pot a floor, +4% a floor, plus bones folded into gold (merge map); a crate every 5 floors; the raider every 10th, the Nemesis every 25th (doc 71 §2.3, draft numbers on the doc 70 curve).', 'The raider walks one lap with 3× today\'s HP × the floor\'s multiplier (Lane 5\'s audit: today he dies in lap 1 at 20 h), so 100% is a goal, not a given.', 'One primary that changes with the run: Clock in → Clock out with the bank on it (C1, C3). Fast-forward to best − 5 (C14).', 'The paid screen is the kit\'s riveted detail panel (Tommy\'s mock-ups): what happened, the wallet before → after, why (the room that broke), and next: one deep-red Clock in, with an outlined tool to fix that room (C10).'],
     taps: [['Start a run', 5, 2], ['Clock out', 1, 1]],
     perf: { note: 'One SVG redraw per step; no images beyond the floor art and party icons.' },
     tommy: [

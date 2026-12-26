@@ -75,3 +75,9 @@
 .ed-layouts button { box-shadow: inset 0 0 0 2px var(--gold-frame); }
 .ed-layouts button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-action); }
 .ed-card { box-shadow: inset 0 0 0 3px var(--gold-frame), 0 2px 0 var(--gold-frame-dk), var(--lift-2); }
+/* The live Board Stage diorama as the scene (LANGUAGE §4); chrome sits on top of it. */
+.ed-live { position: relative; overflow: hidden; background: var(--frame-dk) center / contain no-repeat; }
+.ed-live img.ed-live-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ed-live.is-dim img.ed-live-img { filter: grayscale(1) opacity(.5); }
+.eo-lap { display: block; }
+.eo-lap .ds-bar { display: block; width: 100%; }

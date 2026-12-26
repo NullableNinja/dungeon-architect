@@ -7,6 +7,13 @@
 (function () {
   'use strict';
   const D = window.ED_DATA;
+  // LANGUAGE §4 (Tommy): the board is the live diorama, unchanged. live/*.webp are captures of the live Board Stage
+  // (tools/capture-boards.cjs on the golden saves): whole-* = the Whole board view, board-* = following the party.
+  const HERE = (document.currentScript && document.currentScript.src || '').replace(/shared\.js(\?.*)?$/, '');
+  const LIVE = { whole: { '8h': 'whole-8h', '20h': 'whole-20h', 'v022-40h': 'whole-v022-40h' }, follow: { '8h': 'whole-8h', '20h': 'board-20h', 'v022-40h': 'board-v022-40h' } };
+  const liveBoard = (saveKey, view = 'whole') => `${HERE}live/${(LIVE[view][saveKey] || LIVE[view]['20h'])}.webp`;
+  /** The live diorama boards captured, with the dungeon they show (for opponents and previews). */
+  const LIVE_BOARDS = [{ save: '8h', kit: 'tower', shape: 'run', name: 'Arcane Tower · Long run' }, { save: 'v022-40h', kit: 'crypt', shape: 'twin', name: 'Crypt Annex III · Twin loops' }, { save: '20h', kit: 'basement', shape: 'run', name: 'Basement III · Long run' }];
   const THEME = Object.fromEntries(D.themes.map((t) => [t.id, t]));
   const KIT_NAME = { ...Object.fromEntries(D.themes.map((t) => [t.id, t.name])), postal: 'Postal Service', kitchen: 'The Kitchen' };
   const SHAPE_NAME = Object.fromEntries(D.shapes.map((s) => [s.id, s.name]));
@@ -99,5 +106,5 @@
     return `<span class="ed-board" style="background-image:url('${floorArt(b.kit)}')${h ? `;height:${h}px` : ''}">${(img ? planImg : plan)(b.shape, size, { w, mirror, tiles })}${landmark ? `<img class="ed-landmark" src="${landmarkArt(b.kit)}" alt="" loading="lazy">` : ''}</span>`;
   }
 
-  window.ED = { SAVE_OF, BEST, saveFor, homeBoard, floorArt, landmarkArt, boardPic, D, THEME, KIT_NAME, SHAPE_NAME, BOARDS, SIZES, LAYOUTS, OPENS_AT, PVP_AT, boardLock, layoutLock, boardSize, raidPot, floorGold, floorBones, floorSouls, runGold, permits, desks, LOCK, dungeonName, rng, plan, layoutOf, fitTiles, kindOf, TILE_TONE, rivalName, visits, planImg };
+  window.ED = { liveBoard, LIVE_BOARDS, SAVE_OF, BEST, saveFor, homeBoard, floorArt, landmarkArt, boardPic, D, THEME, KIT_NAME, SHAPE_NAME, BOARDS, SIZES, LAYOUTS, OPENS_AT, PVP_AT, boardLock, layoutLock, boardSize, raidPot, floorGold, floorBones, floorSouls, runGold, permits, desks, LOCK, dungeonName, rng, plan, layoutOf, fitTiles, kindOf, TILE_TONE, rivalName, visits, planImg };
 })();

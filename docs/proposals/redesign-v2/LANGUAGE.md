@@ -143,7 +143,7 @@ Treasury hosts its entry and links to `../../shop/index.html`; no other room bui
 | Rule | Format | Examples |
 |---|---|---|
 | N1 Under 10,000 | Full, comma groups | `7,834` · `244` |
-| N2 10K and over | 3 significant figures, then the suffix: K M B T Qa Qi Sx Sp Oc No Dc, then `e` notation | `10.4K` · `702K` · `1.25M` · `3.1B` · `9.99T` · `4.2Qa` · `1.2e36` |
+| N2 10K and over | 3 significant figures, then the suffix: K M B T Qa Qi Sx Sp Oc No Dc, then letters aa, ab, … ac (e36, e39, e42 …) | `10.4K` · `702K` · `1.25M` · `3.1B` · `9.99T` · `4.2Qa` · `1.5aa` |
 | N3 Deltas | Sign always, then number, then unit | `+628K gold` · `−1.2K gold` · `+12 power` |
 | N4 Rates | Number per unit time, `/h` or `/raid` | `8.0K/h` · `224K/h` |
 | N5 Fractions | `n of m` in prose, `n/m` in chips and bars only | `9 of 10 repelled` · chip `3/5` |
@@ -171,10 +171,38 @@ lands and placeholder rungs until then (mark them "draft numbers").
 | L5 | **Prestige is never hidden.** The share/Silent Partner count is in the wallet and on the HQ hub; HQ shows a live "Sell now: +N partners · +X% each" estimate; when selling becomes worth it (economy designer's threshold) the estimate turns to a mustard Claim-style state and becomes the HQ Next card. | `K.prestige(shares, gain, pct, ready)` · `.k-prestige` | "52 partners · +104% income · Sell now: +18 partners" |
 | L6 | **Income visibly grows.** Wherever dungeon income is shown (Branch Offices, Dungeons, HQ), list per-dungeon income side by side with bars on a log scale so each rung is visibly bigger, and the next (locked) dungeon's projected income greyed at the end. | `K.ladder(rows)` · `.k-ladder` | D3 4.2M/h · D4 3.1B/h · D5 (next) ~2.8T/h |
 
-**Shared draft rungs (until the economy table lands; every lane uses these so the ladder matches).** Grades: common D1 ·
-uncommon D2 · rare D3 · epic D5 · legendary D7 · mythic D10 · absurd D13 (gear only). Level cap: 15 per dungeon
-(D1 15, D2 30 …). Soft wall: a level that costs more than 1 h of current income. Mark these "draft numbers" in
-ROOM.notes.
+**Economy v2: the magnitude ladder (economy designer, doc 70, main option; DRAFT, pending Tommy).** Every lane shows
+these figures, marked "draft numbers". It supersedes the earlier B2 figures and the orchestrator's draft rungs.
+
+| Dungeon | Raid-1 win takings = branch takings/h (Lv 25) | Crew & gear level cap | Crew grade unlocks | Gear grade unlocks | Rank cap |
+|---|---|---|---|---|---|
+| D1 | 150 | 15 | common | common | 2 |
+| D2 | 15K | 30 | – | – | 2 |
+| D3 | 1.5M | 45 | uncommon | uncommon | 3 |
+| D4 | 1.5B | 60 | – | – | 3 |
+| D5 | 1.5T | 75 | rare | rare | 4 |
+| D6 | 1.5Qa | 90 | – | – | 4 |
+| D7 | 1.5Qi | 100 | epic | epic | 5 |
+| D8 | 1.5Sx | 110 | – | – | 5 |
+| D9 | 1.5Sp | 120 | legendary | legendary | 6 |
+| D10 | 1.5Oc | 130 | – | – | 6 |
+| D11 | 1.5No | 140 | mythic | mythic | 7 |
+| D12 | 1.5Dc | 150 | – | – | 7 |
+| D13 | 1.5aa (e36) | 160 | – | absurd | 8 |
+
+- **Growth per dungeon:** ×100 for D1→D3, ×1,000 for D4–D13, ×100 for D14–D26, ×10 for D27–D52, then ×1.42. Within a
+  dungeon, takings grow +8% per raid. Level cap +10 a dungeon to 200 at D17, then +10 a dungeon; rank cap 1 + ⌈n/2⌉ (min 2).
+- **Lock chip (L1):** "Rare unlocks at Dungeon 5" · "Level cap 45 · rises at Dungeon 4" · "Rank cap 3 · rises at Dungeon 5".
+- **Soft wall (L2):** shown on a level button when next-level cost ÷ current gold per hour (raids + branches) exceeds the
+  estimated time to clear the next dungeon; hidden on uncleared dungeons. "Each level now takes ~X h · Dungeon N+1 pays ×M",
+  M from the table (×100 / ×1,000 …).
+- **Ready (L3):** when N is cleared and the threat read for N+1's raid 1 is Fair or better (win ≥ 60%). "Ready for
+  Dungeon 5: it pays ×1,000." Outranks Overtime/Endless.
+- **No seam (L4):** cost per level keeps one rate (×1.10 a level) straight into the next magnitude; no label anywhere.
+- **Silent Partners (L5):** offer ⌊(D−3)^2.2⌋, **+3%** each to all gold, XP and monster stats; worth it when a sale at
+  least doubles the bonus, 1 + 0.03·(held + offer) ≥ 2·(1 + 0.03·held) (first at D8, about 9 h in). Chip "Partners 34 ·
+  +102%"; live "Sell now: +34 partners → +102%"; one-liner "Each Silent Partner adds +3% to all gold, XP and monster
+  stats, for good. They stay when you sell again." Before the first sale "Partners 0 · offer +34"; before D5 "Investors: D5".
 
 ## 4. Layout grammar
 
@@ -207,6 +235,12 @@ Heights are at 390×844: HUD 52 px, bottom bar 64 px (Defend raised to 78), so t
 | **Sheet** | Away, confirmations, pickers, "?" explainers, wallet | Bottom sheet over the room (M6): handle, title, one line of why, content, one primary, at most one secondary. Swipe down, X (44 px) and scrim close it, except a confirmation of a spend (X and Cancel only). Never two sheets deep: a sheet replaces a sheet. | ≤ 50 | ≤ 250 added |
 | **Ceremony** | Loot/chest open, promotion, new hire, raid statement reveal, clear | Full-screen takeover. The reward centred and big; numbers count up (≤ 1.2 s); the CTA is tappable from 600 ms; Skip from frame 1. After the reveal it settles into a summary that obeys C10. | ≤ 30 during reveal | ≤ 300 |
 | **Board** | Raid board, battle, Competitor Analysis map/walk, Takeover | Scene ≥ 65% (M1). One status line, at most two. One action button bottom-centre (Roll / Fight / Next). Modes (autopilot, speed) are chips with pop-overs (M5). Choices (forks, picks) are a card from the bottom, ≤ 3 options, each ≤ 2 lines. | ≤ 40 outside the scene | ≤ 700 |
+
+**The board is the live diorama (Tommy, 2026-12-26).** Wherever a dungeon board is shown (raid, Dungeons tab, intro,
+event raid, Endless), it is the live game's Board Stage diorama, **unchanged**: capture or reuse the live board art and
+layout, never redraw it as square tiles on a grid. The redesign changes only what sits around it (HUD, status line,
+dock, chips, cards, sheets). Exception: the Endless builder may use the Remodel layout for *placing* things, but any view
+presented as the board is the diorama. Capture it with `kit/tools/snap.cjs` (e.g. `snap.cjs raid-roll out.webp`).
 
 ## 5. Header, navigation and back
 
@@ -315,9 +349,10 @@ pictures (the mock-ups show bones, "+" on currency pills, "open desks" and "Staf
 **Colour roles change:** the one primary is the deep red; Defend no longer competes with it, so C1 counts only the deep-red
 buttons in the room. Gold frames mean "a thing you own or can pick"; mustard fills stay for Claim/Collect.
 
-**[Tommy] / art:** the mock-ups show art with **no white die-cut edge**; doc 51 A1 (approved) puts a white edge on every
-character and sticker, and our art files have it baked in. The prototypes can't remove a baked edge; the kit only drops
-the extra drop shadow. Re-baking the sprites without the edge is an art-pipeline change for Tommy to confirm.
+**Art edges (decided by the lead, 2026-12-26; no art-pipeline change):** characters (monsters, heroes, Lords, CEOs) keep
+their white die-cut edge, the approved papercraft look, which Tommy's Crew mock-up also shows; Town facades are
+edge-free (v0.31.0 stops baking the edge on them, matching the street mock-up); item and gear icons were never baked,
+matching the Gear mock-up. The kit only drops the extra drop shadow inside frames.
 
 ## 7. Motion
 
@@ -404,6 +439,9 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §3b: the economy designer's magnitude ladder table replaces B2 and the draft rungs; N2 letter notation after Dc. | All lanes, endless |
+| 2026-12-26 | §4: the board is the live diorama, unchanged; the redesign changes only what's around it. | Lane 1, intro, events, endless |
+| 2026-12-26 | §3b economy v2 option B2 figures (doc 70, pending Tommy); §6b art edges decided by the lead (characters keep the edge, Town facades and icons edge-free). | All lanes |
 | 2026-12-26 | §6b the v2 look from Tommy's mock-ups (kit.css §25: paper panel, display headings, gold-framed tiles, deep-red primary, outlined secondary, portrait cards, detail panel, dark bar with Defend as a dark tab). Art edge question [Tommy]. | All lanes and workstreams |
 | 2026-12-26 | §5: one title per screen (no title bar + room head repeat). | All lanes |
 | 2026-12-26 | §2: event words (BP, Raffle Ticket, Swag Bag, Multiplier ×2/×5 (was Rush); Today's Job; Red Tape = ±1 nudge per the live rule [Tommy]; Events [Tommy]); Appoint, Approve, Fine-tune; Duty Office replaces "Supervisor on Duty". C8 exception pending Tommy: the D1 intro hides locked features instead of greying them (doc 74 R8). | All lanes, events, intro |

@@ -14,8 +14,8 @@ It uses real board geometry, real game art (from `src/v04/art`, not copied) and 
 **Words:** this doc follows the Redesign v2 glossary (LANGUAGE.md §2). "Shift" and "run" are banned on controls for a raid, so the farm keeps its existing name, **Overtime**, and is started with **Clock in**.
 
 **Depends on:**
-- The unified economy curve (doc 70, branch `claude/economy-v2`, not on origin when this was written). Every pay number below is a placeholder that sits on that curve. §2.6 states the rules that number must obey.
-- The Redesign v2 kit (`claude/redesign-v2`, merged into this branch). The prototype uses it unchanged and keeps its own extra styles in `endless/shared.css` (tokens only).
+- The unified economy curve (doc 70, branch `claude/economy-v2`, now on origin). §2.3 states the pay in doc 70's terms; the examples and the prototype stay on today's curve, because the golden saves hold today's gold. §2.6 states the rules the numbers must obey.
+- The Redesign v2 kit (kit/, LANGUAGE.md and reference/ copied from `claude/redesign-v2`). The prototype uses it unchanged and keeps its own extra styles in `endless/shared.css` (tokens only). Following LANGUAGE §4, every view shown as *the* board is the live Board Stage diorama, captured from golden saves into `endless/live/` by `endless/tools/capture-boards.cjs`. The builder's floor plan, the Remodel exception, and the board picker's catalogue thumbnails stay as schematic plans.
 
 **Tommy, verbatim:**
 > "We should have an endless dungeon that is used for gaining $$ and resources."
@@ -119,7 +119,7 @@ What this shows:
 
 A floor takes about 20–40 s at 4×. A typical run is 10–25 floors, about 5–12 minutes, which suits a 15-minute session (DEC-002).
 
-### 2.3 What it pays (placeholders on the doc 70 curve)
+### 2.3 What it pays (on the doc 70 curve)
 
 | Per floor held | Proposal | Source of the shape |
 |---|---|---|
@@ -129,7 +129,13 @@ A floor takes about 20–40 s at 4×. A typical run is 10–25 floors, about 5�
 | Raider floor (every 10th) | Takeover's milestone crates (supply, supply, rare, rare) | Takeover, unchanged |
 | Nemesis floor (every 25th) | a rare crate, and +1 permit the first time | doc 50's Nemesis, moved |
 
-The gold is the new part, and it is the "$$". Examples on today's curve:
+**Doc 70 confirms the shape** (economy designer, `claude/economy-v2`, `docs/70_ECONOMY_V2.md`):
+- Pay is in D*k*'s magnitude: floor gold = 10% of doc 70's raid-1 pay P(*k*) × (1 + 4% × (*f*−1)).
+- P(*n*) is D1 150, D2 15K, D3 1.5M, D4 1.5B, D5 1.5T, then ×1,000 a dungeon to D13 (1.5e36).
+- Souls stay. The Endless Dungeon pays **no gems**. Bones fold into gold.
+- Under doc 70's ladder, D(*k*+1) pays ×1,000 over D*k* from D4 to D13 (×100 for D1–D3 and D14–D26, ×10 for D27–D52, ×1.42 after). So once "Ready" fires, the Endless Dungeon pays about 0.1% of the frontier's rate, and the §2.6 guards pass by construction.
+
+The prototype still shows today's curve, because the golden saves hold today's gold. The gold is the new part, and it is the "$$". Examples on today's curve:
 
 - **20 h company** (Tier D12, D12 raid-1 pot 11,833): a 12-floor run ≈ 1183 × (11 + 0.04 × 55) ≈ **15.6 K gold**. One frontier (D13) raid pays 16.8 K.
 - **8 h company** (Tier D5, D5 pot 1,016): a 12-floor run ≈ **1.3 K gold**.
@@ -392,7 +398,11 @@ Saves live in `localStorage`, so **nothing the client says can be trusted**. The
    - A client result that doesn't match is logged and flagged.
 3. **The attacker's power is server-built** (§4.1), so there is nothing to cheat on that side.
 4. **The defender's snapshot is validated against what's legal for its tier:**
-   - every level, gear grade, rarity and rank is within the doc 70 caps for D*k*;
+   - every level, gear grade, rarity and rank is within the doc 70 caps for D*k*:
+     - **level cap** (crew and gear): 15 a dungeon to D6 (90), then +10 a dungeon (200 at D17), and +10 a dungeon after;
+     - **grades:** common D1, uncommon D3, rare D5, epic D7, legendary D9, mythic D11, absurd (gear only) D13;
+     - **rank cap:** max(2, 1 + ⌈*k*/2⌉);
+     - saves from before doc 70 keep higher values and are checked against their grandfathered marks;
    - the trap and room counts obey the Remodel rules;
    - the permits spent are within the D*k* allowance;
    - the desk counts are right;
@@ -474,7 +484,7 @@ B is a credible budget alternative if Tommy prefers about $5/month and is happy 
 2. Engine drift between client and server (mitigated by version pinning and the CI re-sim test).
 3. Edited saves reaching "max legal" (bounded by §6.3.5).
 4. The ongoing cost and privacy duty of any stored data.
-5. The economy curve not yet published (§2.6 guards are written to hold whatever doc 70 sets).
+5. Doc 70's magnitude ladder is still landing. The §2.6 guards hold under it by construction (×1,000 a dungeon to D13).
 6. PvP pressure on a calm idle game. That is why rewards are cosmetic, nothing is stolen and shields exist.
 
 ---
