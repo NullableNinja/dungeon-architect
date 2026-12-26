@@ -23,13 +23,17 @@ export const ECON_V2 = {
    * that never stops (no cap, no message).
    */
   curve: {
-    /** Price decades of D1… (D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions, D5 trillions). */
-    decades: [2.5, 4.5, 6.5, 9, 12] as number[],
-    /** Decades a dungeon after the table, up to `cycleEnd` (the first cycle). */
+    /**
+     * Price decades of D1… (lead decision 2026-12-26, Tommy's bands): ×100 D1→D2, ×100 D2→D3, then ×1,000 a dungeon
+     * to D13 (~1e36), then ×10 a dungeon (D200 ~1e223). D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions,
+     * D5 trillions.
+     */
+    decades: [2.5, 4.5, 6.5] as number[],
+    /** Decades a dungeon after the table, up to `cycleEnd` (the first cycle): ×1,000. */
     cycleStep: 3,
     cycleEnd: 13,
-    /** The taper: decades a dungeon past `cycleEnd`. */
-    taperStep: 1.5,
+    /** The taper: decades a dungeon past `cycleEnd`: ×10. */
+    taperStep: 1,
     /** Hard ceiling on decades, so every price stays finite (FINITE_MAX is 1e300). */
     maxDecades: 280,
     levelGrowth: 1.15,

@@ -55,7 +55,13 @@ describe('switch on: one curve, a magnitude a dungeon', () => {
   it('each dungeon costs more than the last, and the taper keeps everything finite', () => {
     on();
     for (let n = 2; n <= 400; n++) expect(decades(n)).toBeGreaterThanOrEqual(decades(n - 1));
-    expect(decades(14) - decades(13)).toBe(ECON_V2.curve.taperStep);
+    // Lead decision 2026-12-26: ×100, ×100, then ×1,000 a dungeon to D13, then ×10.
+    expect(decades(2) - decades(1)).toBe(2);
+    expect(decades(3) - decades(2)).toBe(2);
+    for (let n = 4; n <= 13; n++) expect(decades(n) - decades(n - 1)).toBe(3);
+    for (let n = 14; n <= 200; n++) expect(decades(n) - decades(n - 1)).toBe(1);
+    expect(Math.floor(decades(13))).toBe(36);
+    expect(Math.floor(decades(200))).toBe(223);
     for (const n of [13, 60, 200, 10_000]) for (const L of [2, 25, 500, 1e6]) expect(Number.isFinite(curvePrice('remodel', n, L))).toBe(true);
     expect(Number.isFinite(magnitude(1e9))).toBe(true);
   });
