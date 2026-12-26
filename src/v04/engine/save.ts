@@ -7,7 +7,7 @@ import { CONTENT } from './content';
 import { CONTENT05 } from './content05';
 import { autoStation, capacity, fitTemps, newDungeon, type DungeonState, type Post } from './dungeon';
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
-import { RED_TAPE, repairWalletRedTape } from './redTape'; // v0.9 WP-02; v1.0 E9 wallet Red Tape
+import { RED_TAPE, applyEventTrayFold, repairWalletRedTape } from './redTape'; // v0.9 WP-02; v1.0 E9 wallet Red Tape and the event tray fold
 import { applyCurrencyMerge } from './currency'; // v1.0 E9 currency merge (switch in features.ts)
 import { repairStances } from './stances'; // v0.10 battle controls
 import { isStanceId } from './battleControls'; // v0.10 R-039
@@ -245,7 +245,8 @@ export function repair(loaded: CompanyState): CompanyState {
   const note = repairBoardNote(floors.boardNote);
   const noted = note ? { ...floors, boardNote: note } : (({ boardNote: _n, ...r }) => r)(floors) as CompanyState;
   // v1.0 E9: with `FEATURES.currencyMerge` on, bones fold into gold and gem dust into gems (identity while off).
-  return repairEndless(withBestiary(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted)))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
+  // v1.0 E9: with currencyMerge and liveEvents both on, the event Red Tape tray folds into the wallet (identity otherwise).
+  return repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted))))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {
