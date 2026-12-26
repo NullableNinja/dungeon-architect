@@ -8987,3 +8987,65 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx vitest run tests/live-events-ui.test.tsx`: 14 passed (new: silent and no throw while the pack is absent).
 - `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2668 passed, 2 failed, 180 skipped (the base's art tests).
 - [Work log](worklogs/claude/20261226-claude-e3-024.md).
+
+
+<!-- change: 20261226-claude-e3b-001 -->
+### 20261226-claude-e3b-001 — E3b: rotation mini-game engines (Party Floor, Expense Reports, Auditor, Budget Wheel, Casual Friday, Vending Machine, Petty Cash stub)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b, `claude/v1-e3b`). Doc 72 phase 2, as recommended.
+- New pure modules in `src/v04/engine/liveEvents/events/`, each play on its own seeded stream; nothing imports them yet (E3's core wires them), so replays and golden saves are unchanged.
+- Evidence: tsc 0; `tests/liveEvents-games.test.ts` 24 passed. [Work log](worklogs/claude/20261226-claude-e3b-001.md).
+
+<!-- change: 20261226-claude-e3b-002 -->
+### 20261226-claude-e3b-002 — E3b: `ui/liveEvents` joins the system-lint directories (one line in tests/v1-system-lint.test.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Separate small commit for the lead to review: new live-events sheets live under `src/v04/ui/liveEvents/` and meet the token-only lint. [Work log](worklogs/claude/20261226-claude-e3b-002.md).
+
+<!-- change: 20261226-claude-e3b-003 -->
+### 20261226-claude-e3b-003 — E3b: rotation mini-game screens (Party Floor, Expense Reports, Budget Wheel, Vending Machine, Petty Cash envelopes, Casual Friday, the Auditor)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b, `claude/v1-e3b`).
+- New in `src/v04/ui/liveEvents/games/`: controlled screens with anticipation, reveal and a payoff sound per tier; the event music bed via `useMusic('event')`; a token-only sheet; a dev preview page (not built).
+- Evidence: tsc 0; vitest 2605 passed / 180 skipped; LONG_GUARDS replay and balance 62 passed; 390×844 shots in `worklogs/claude/e3b-shots/`. Not wired into the app until E3's core lands. [Work log](worklogs/claude/20261226-claude-e3b-003.md).
+
+<!-- change: 20261226-claude-e3b-004 -->
+### 20261226-claude-e3b-004 — E3b: merge claude/v1-e3 @ 7009a37 (the events core)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Ledger kept from both sides; the lint's SYSTEM_DIRS line is E3's (same change as 20261226-claude-e3b-002). [Work log](worklogs/claude/20261226-claude-e3b-004.md).
+
+<!-- change: 20261226-claude-e3b-005 -->
+### 20261226-claude-e3b-005 — E3b: rotation games wired to the events core (playGame, GameRoom, Casual Friday on the company)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b, `claude/v1-e3b`).
+- One prize table (E3's `PRIZES`); `playGame` spends a ticket and pays through E3's `grant`; `GameRoom` shows the week's game via `act`; Casual Friday's flag, free pull and Rain Check on the company.
+- Evidence: tsc 0; vitest 2650 passed / 180 skipped. Open: E3 to keep `liveEvents.games` in `repairLiveEvents` and mount `GameRoom` in the hub. [Work log](worklogs/claude/20261226-claude-e3b-005.md).
+
+<!-- change: 20261226-claude-e3b-006 -->
+### 20261226-claude-e3b-006 — E3b: merge claude/v1-build @ 67fec05
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Ledger kept from both sides; SYSTEM_DIRS from v1-build. [Work log](worklogs/claude/20261226-claude-e3b-006.md).
+
+<!-- change: 20261226-claude-e3b-007 -->
+### 20261226-claude-e3b-007 — E3b: games slice repair module; fix the plays stalling in dev StrictMode
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). `events/repair.ts`; `useSleep` re-arms on mount (StrictMode had stopped the shows after one beat in dev). [Work log](worklogs/claude/20261226-claude-e3b-007.md).
+
+<!-- change: 20261226-claude-e3b-008 -->
+### 20261226-claude-e3b-008 — E3b SEAM (E3's files): the hub's game tab plays the week's rotation game; repairLiveEvents keeps `games`
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Small marked seam in `state.ts` (2 lines) and `EventsHub.tsx` (game tab), for the lead's "playable today". E3 told.
+- Evidence: tsc 0; vitest 2650 passed / 180 skipped; phone e2e town+tabs 34 passed; the real app plays Party Floor, Expense Reports and Budget Wheel (clock faked to their weeks). Events open from Mon 2026-12-28 (E3's calendar). [Work log](worklogs/claude/20261226-claude-e3b-008.md).
+
+<!-- change: 20261226-claude-e3b-009 -->
+### 20261226-claude-e3b-009 — E3b: merge claude/v1-e3 @ 07db09e (plug-in points replace the e3b-008 seam)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Took E3's state.ts/EventsHub.tsx; one cast in E3's engine test for the typed `games` sub-slice. [Work log](worklogs/claude/20261226-claude-e3b-009.md).
+
+<!-- change: 20261226-claude-e3b-010 -->
+### 20261226-claude-e3b-010 — E3b: the rotation registers through E3's plug-ins (games slice, Casual Friday, the week's game)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). New `events/register.ts` and `games/register.tsx`; one E3b SEAM import line in `EventsHub.tsx` to load them.
+- Evidence: tsc 0; vitest 2660 passed / 180 skipped; LONG_GUARDS 62 passed; phone e2e town+tabs 34 passed; the real app plays all three weekly games. [Work log](worklogs/claude/20261226-claude-e3b-010.md).
+
+<!-- change: 20261226-claude-e3b-011 -->
+### 20261226-claude-e3b-011 — E3b: merge claude/v1-e3 @ 6903f6f; the seam import line goes (E3's loadPlugins loads the rotation)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). The branch no longer edits E3 source files. Evidence: tsc 0; vitest 2664 passed / 180 skipped; phone e2e town+tabs passed; the real app plays the week's game. [Work log](worklogs/claude/20261226-claude-e3b-011.md).
+
+<!-- change: 20261226-claude-e3b-012 -->
+### 20261226-claude-e3b-012 — E3b: merge claude/v1-e3 @ 5a956de (sound pack 3 adapter)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Ledger kept from both sides. [Work log](worklogs/claude/20261226-claude-e3b-012.md).
+
+<!-- change: 20261226-claude-e3b-013 -->
+### 20261226-claude-e3b-013 — E3b: pack 3 cues in the mini-games (wheel_tick, party_horn, scratch_scrape) and E7's mini-game music route
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Through E3's `eventSfx` / `useEventRoute` adapters, with fallbacks.
+- Evidence: tsc 0; my suites 34 passed; full vitest 2713 passed, 2 failed in art tests that fail the same on the merged base without E3b changes. [Work log](worklogs/claude/20261226-claude-e3b-013.md).
