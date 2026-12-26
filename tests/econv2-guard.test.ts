@@ -304,6 +304,8 @@ describe('economy v2 wave 2, still to come', () => {
   // lead's "way up shown when blocked by rank". Rank catch-up, pace-a 40 h on e192a5a, hours from the cap rising to rank
   // reaching it: ranks 3–8 0.02–0.9 h; ranks 9–12 2.5–5.7 h (roaming and dedicated), ≤ 2.6 h (seller). Lead ruled: ≤ 2 h
   // for every rank, roaming and dedicated; E1b flattens training for rank ≥ 9. Live when it lands.
-  it.todo('rank reachable: rank reaches each new cap within 2 h of play, every rank, roaming and dedicated (r9–r12 2.5–5.7 h on e192a5a)');
+  // On f11e447 (training past rank 8 at D(r+5)), pace-a/b × roaming/dedicated: r3–r8 ≤ 0.4 h, r10 1.1–1.9 h, r11
+  // 0.6–1.0 h, r12 ≤ 0.12 h, but r9 3.0–3.6 h on all four. Reported to E1b.
+  it.todo('rank reachable: rank reaches each new cap within 2 h of play, every rank, roaming and dedicated (r9 3.0–3.6 h on f11e447)');
   it.todo('a maxed dungeon keeps levelling: power rises in every 30 min of play once every cap is hit');
 });
