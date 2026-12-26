@@ -8159,6 +8159,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Board:** the price ladder (165 → 223 → 302 → 407), four branch tabs, every node written out ("After: …"), and Approve as the primary with its shortfall.
 - **Fine-Tuning:** a compare card, each stat with its own price, and one Fine-Tune primary.
 - **Gates:** tsc 0; vitest 2,669 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-014.md).
+
 <!-- change: 20261226-claude-s6-009 -->
 ### 20261226-claude-s6-009 — S6 polish from I1's review: paper card, sky selection, short lines, promotion bar, Handbook layout, kit buttons, today's words
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). The answer card is paper with a gold edge and a mustard label; quick settings select in sky; the module's lines fit two lines; promotion shows "Promotion · Might 60 of 70" with a bar; Handbook pages lead with the answer and two lines; Go and Go there use K1's KitButton. The Handbook says partners, and says gold for bones once `currencyMerge` is on. Merged claude/v1-ui for the kit and removed two duplicate ledger entries. [Work log](worklogs/claude/20261226-claude-s6-009.md).
@@ -8192,6 +8193,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - Axe at 390×844 (20h, fresh, 40h) on HQ, Career, Strategy Board, Fine-Tuning, Directors and Branch Offices found two issues, now fixed: later-node contrast and the polaroids' label/name mismatch. All 14 checks are clean.
 - Gates: tsc 0; vitest 2,689 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-017.md).
+
 <!-- change: 20261226-codex-board-shape-review-001 -->
 ### 20261226-codex-board-shape-review-001 — Board shape pairing and Remodel route audit
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 26, codex/board-shape-review.
@@ -8651,6 +8653,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - Below 820 px, the room scrolls as one page and the card is never pinned, so it never covers a tile. Picking a tile scrolls the card into view.
 - Gates: the small-project a11y run (preview build) 7 passed; tsc 0; vitest green after the S4 test update; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-010.md).
 
+<!-- change: 20261226-claude-v1-s5-018 -->
+### 20261226-claude-v1-s5-018 — S5: claude/v1-build merged; Partners, cap-aware gains and the walkthrough read the real modules
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Merged v1-build c6708293, keeping both sides in RaidView, V04App and BoardStage.
+- HQ's Partners card reads E1b's partnersEstimate. The Career sheet reads E8's promotionGains(next, c). E6's introAllows hides the rest of HQ and every attribute but Might during Dungeon 1.
+- Gates: tsc 0; vitest 3,368 passed and 189 skipped; phone e2e 80 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-018.md).
+
+<!-- change: 20261226-claude-v1-s5-019 -->
+### 20261226-claude-v1-s5-019 — S5 for R5: Remodel leads with the read (Tommy's playtest)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- Remodel opens on one screen:
+  - how many of the next party's 16 test raids the dungeon holds;
+  - the party's health room by room, naming the room that loses;
+  - every remodel option with its cost and result;
+  - the live board, now or after;
+  - one red primary that applies the best option.
+- When no plan helps, it names the real lever. "Edit by hand" opens the unchanged editor.
+- **Gates:** tsc 0; vitest 3,372 passed and 189 skipped; phone e2e 80 passed; axe clean. [Work log](worklogs/claude/20261226-claude-v1-s5-019.md).
+
 <!-- change: 20261226-claude-v1-i1-012 -->
 ### 20261226-claude-v1-i1-012 — I1: v1-build c670829 (all v1-features) into claude/v1-ui; K1, S4 small-screen Gear, S5 axe polish
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
@@ -8733,13 +8754,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-s2-012 — S2/R2: the statement's dock no longer sits over the sheet (the sheet scrolls, the dock is in the flow)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). CSS only. [Work log](worklogs/claude/20261226-claude-v1-s2-012.md).
 
-<!-- change: 20261226-claude-v1-s5-018 -->
-### 20261226-claude-v1-s5-018 — S5: claude/v1-build merged; Partners, cap-aware gains and the walkthrough read the real modules
-- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
-- Merged v1-build c6708293, keeping both sides in RaidView, V04App and BoardStage.
-- HQ's Partners card reads E1b's partnersEstimate. The Career sheet reads E8's promotionGains(next, c). E6's introAllows hides the rest of HQ and every attribute but Might during Dungeon 1.
-- Gates: tsc 0; vitest 3,368 passed and 189 skipped; phone e2e 80 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-018.md).
-
 <!-- change: 20261226-claude-s6-017 -->
 ### 20261226-claude-s6-017 — S6 bundle budget: the Menu's lower half lazy; handbook.json split so the pages load with the Handbook
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). Entry JS gzip 550,669 → 543,159 (−7.5K of the −15K asked). The Menu's search results, settings, rows and "Where did it go?" are a lazy chunk prefetched on idle, and the button and "What should I do next?" stay eager. ChatGPT's handbook.json is now content/help/handbook-text.json (eager) plus handbook-pages.json (with the Handbook chunk), also out of the engine's content/*.json loaders. Evidence: vitest 2704 passed, 0 failed; phone e2e 78 passed. Remaining options in the work log. [Work log](worklogs/claude/20261226-claude-s6-017.md).
@@ -8805,18 +8819,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-s2-013 — S2: Q1-018 found and fixed: the ember layer overflowed the shell, and overflow: hidden let script scroll it sideways
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). `main.v4-app { overflow: clip }` plus an e2e that fails without it. CSS only. [Work log](worklogs/claude/20261226-claude-v1-s2-013.md).
 
-<!-- change: 20261226-claude-v1-s5-019 -->
-### 20261226-claude-v1-s5-019 — S5 for R5: Remodel leads with the read (Tommy's playtest)
-- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
-- Remodel opens on one screen:
-  - how many of the next party's 16 test raids the dungeon holds;
-  - the party's health room by room, naming the room that loses;
-  - every remodel option with its cost and result;
-  - the live board, now or after;
-  - one red primary that applies the best option.
-- When no plan helps, it names the real lever. "Edit by hand" opens the unchanged editor.
-- **Gates:** tsc 0; vitest 3,372 passed and 189 skipped; phone e2e 80 passed; axe clean. [Work log](worklogs/claude/20261226-claude-v1-s5-019.md).
-
 <!-- change: 20261226-claude-v1-i1-015 -->
 ### 20261226-claude-v1-i1-015 — I1: Remodel step 1 (S5), Q1-018 sideways scroll fixed (S2), Town places and seams (S7), S3 E5/E6/E8 wiring, K1 intro tabs
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
@@ -8873,10 +8875,76 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-021 — Town: Today's Job on the Memo's card while an event runs (E3)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). It reads `todaysJobLine`. Gates: tsc 0; vitest green. [Work log](worklogs/claude/20261226-claude-v1-town-021.md).
 
+<!-- change: 20261226-claude-v1-s5-020 -->
+### 20261226-claude-v1-s5-020 — lead-owned rooms/V04App: Branch Offices is a room (Tommy: "its own damn menu")
+- Date: 2026-12-26 UTC. Actor: Claude (S5), with the lead's leave. `'branches'` is a Room under HQ with a title bar and Back, a NavTarget `{ room: 'branches' }`, an A to Z entry and Company music.
+- Gates: with -021, tsc 0; vitest 3,393 passed; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-020.md).
+
+<!-- change: 20261226-claude-v1-s5-021 -->
+### 20261226-claude-v1-s5-021 — S5: Branch Offices room and HQ card; Max affordable by default; Level up best never greyed
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- **The room:** takings and one red "Level up best · N gold" with no payback gate. When nothing is affordable, it says when ("in N min at X/h"). Rows buy Max affordable by default.
+- **HQ:** the first card is Branch Offices, with Collect or Level up best.
+- **Career attributes:** Max affordable by default, with the time until affordable.
+- **Gates:** tsc 0; vitest 3,393 passed and 189 skipped; phone e2e 81 passed; axe clean. [Work log](worklogs/claude/20261226-claude-v1-s5-021.md).
+
+<!-- change: 20261226-claude-v1-s5-022 -->
+### 20261226-claude-v1-s5-022 — S5 for R5: the Remodel editor's dead end fixed, changes listed in Review, one instruction line (Q1)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- A swap that changes nothing (same kind, same level) is no longer recorded as "1 change", and the editor says why. A disabled Confirm always says why.
+- Review lists each change in words ("Spare Chair Store ↔ Lamp Repair"). The idle hint is "Tap a room, then tap where it should go."
+- Gates: tsc 0; vitest 3,395 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-022.md).
+
+<!-- change: 20261226-claude-v1-i1-017 -->
+### 20261226-claude-v1-i1-017 — I1: S5 Branch Offices room and Max-affordable (Tommy's last urgent items), Remodel Q1 1–3; S7 Today's Job on the Memo
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged S7 (4303471) and S5 (27b6d959, with ea69c0c3 and lead-file commit -020). V04App import conflict resolved by keeping both.
+- Gates on 37654a61: tsc 0; vitest 3,410 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-017.md).
+
+<!-- change: 20261226-claude-v1-k1-017 -->
+### 20261226-claude-v1-k1-017 — bundle budget, part 1: the HQ desk is a lazy tab (lead-owned V04App, lazyScreens)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's task. Kept as a separate commit because it touches lead-owned files.
+- `HqDeskScreen` is in `lazyScreens` (BY_TAB, prefetched on idle) and rendered inside V04App's Suspense.
+- Measured with part 2 in k1-018. [Work log](worklogs/claude/20261226-claude-v1-k1-017.md).
+
+<!-- change: 20261226-claude-v1-k1-018 -->
+### 20261226-claude-v1-k1-018 — bundle budget, part 2: the Statement and the Arrange board load lazily; entry JS 583,471 → 565,668
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's task.
+- **The Quarterly Statement** is a lazy chunk, fetched as soon as a raid is on screen. Its loss counter moves to `results/lossStreak.ts`, re-exported unchanged.
+- **The Arrange posts board** loads when the Staffing plan opens.
+- **On `claude/v1-demo` 9052e56e, with k1-017:** entry JS **565,668**/575,000 (target ≤ 570,000) and entry CSS 106,159/108,000 are back under budget. All JS and all CSS were already over before this change, from the feature streams; left for Q3 and the lead.
+- **Gates:** tsc 0; full vitest 3312 passed, 0 failed; build 0; phone e2e 77 passed, the 3 failures being the known contrast cases on this branch alone. [Work log](worklogs/claude/20261226-claude-v1-k1-018.md).
+
 <!-- change: 20261226-claude-v1-town-022 -->
 ### 20261226-claude-v1-town-022 — Dungeons: the board's "Edit" button says "Remodel" (Q1 Remodel item 7)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), at S5's request. The label and aria-label now match the Remodel screen.
 - Gates: tsc 0; vitest 3,315 passed; dungeons, remodel and town e2e 10/10. [Work log](worklogs/claude/20261226-claude-v1-town-022.md).
+
+<!-- change: 20261226-claude-v1-s2-015 -->
+### 20261226-claude-v1-s2-015 — S2: Defend tap at the budget: the HUD reuses the first-raid card's read (20h 103 ms, fresh 92 ms)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). Presentation only; merges claude/v1-ui. [Work log](worklogs/claude/20261226-claude-v1-s2-015.md).
+
+<!-- change: 20261226-claude-v1-s5-023 -->
+### 20261226-claude-v1-s5-023 — S5 for R5: Remodel read: a short headline, and the crew lever as the primary (I1)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- The headline reads "Holds 6 of 16 · The party beats your Final boss in 10".
+- When posting the best team holds more raids than any plan, the primary is "Post your best team" (8h: 6 → 10). When nothing helps, it is "Level up in Crew".
+- Gates: tsc 0; vitest 3,397 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-023.md).
+
+<!-- change: 20261226-claude-s6-020 -->
+### 20261226-claude-s6-020 — S6: lazy Spotlight overlay; contracts in souls with the Store; docs/24 path; E6/E7/E8 swapped in
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). The Spotlight overlay is its own chunk (bundle (b)). Bundle (c) is held: the placeholders are live copy for most explainers and glossary terms. docs/24 names content/help/. The contracts page says souls when E5's Store is on. E3's claim row reads "N to claim". E8's promotionTarget(rarity, c), E7's menu music and E6's next_step and coach_chips gates are in. Evidence: vitest 3391 passed, 0 failed; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-s6-020.md).
+
+<!-- change: 20261226-claude-s6-021 -->
+### 20261226-claude-s6-021 — S6: V04App holds the unlock memo during the walkthrough (lead-owned file, one line)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `pending` is empty while `!introAllows(company, 'unlock_memos')` (E6). Evidence: tsc 0; 290 related tests passed. [Work log](worklogs/claude/20261226-claude-s6-021.md).
+
+
+<!-- change: 20261226-claude-v1-i1-018 -->
+### 20261226-claude-v1-i1-018 — I1: Defend tap at budget (S2, 103/92 ms), K1 bundle −17.8K, S5 Remodel fix-first, S6 lazy Spotlight and gates, S7 "Remodel" button
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (2a63a8d, lead-file f99969a), S7 (4423f58), S2 (a0542da5), S5 (ed6e8647) and S6 (8ba4c04, lead-file commit). Resolved V04App, help-hub and v10-guidance (both lazy preloads kept); a test-only fix-up adds the statement preload to tests/s2-q1-fixes.test.tsx.
+- Gates: tsc 0; vitest 3,412 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-018.md).
 
 <!-- change: 20261226-claude-v1-town-023 -->
 ### 20261226-claude-v1-town-023 — merge `claude/v1-ui` into `claude/v1-town` (I1: the integration base)
@@ -8892,3 +8960,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-025 -->
 ### 20261226-claude-v1-town-025 — Town: routes into Dungeons (Remodel, Temp Agency) close a raid statement first; Dungeons keeps it
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's request from DEMO-1. Gates: tsc 0; vitest 3,407 passed; town and dungeons e2e 15/15. [Work log](worklogs/claude/20261226-claude-v1-town-025.md).
+
+<!-- change: 20261226-claude-v1-town-026 -->
+### 20261226-claude-v1-town-026 — merge `claude/v1-ui` (S5's Branch Offices room) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-026.md).

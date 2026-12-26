@@ -1,6 +1,6 @@
 // S2 (I1 ruling, LANGUAGE N8): the odds words, one scale for the raid HUD, the first-raid card and the threat read.
 import type { CompanyState } from '../../engine/company';
-import { gateThreat, type GateThreat } from '../../engine/threat';
+import { gateThreat, threatRead, type GateThreat } from '../../engine/threat';
 import { BOSS_GATES } from '../../engine/types';
 /**
  * I1 ruling (LANGUAGE N8), display only: the odds on one scale from the engine's test fights. 4 of 4 wins Easy, 2–3
@@ -25,9 +25,12 @@ export function oddsN8(t: { staffed: boolean; crewWins: number; sims: number }):
 let last: { keys: unknown[]; read: GateThreat | null } | null = null;
 /** Raid fields that move the party or show a choice, and never change a boss fight. */
 const MOVE_ONLY = new Set(['log', 'pos', 'turn', 'moves', 'fork', 'offer', 'build', 'memo', 'battle', 'context', 'sack', 'pot', 'laps', 'burnt', 'netted', 'lastRoll', 'stage']);
-export function nextGateRead(c: CompanyState): GateThreat | null {
+export function nextGateRead(c: CompanyState, withCard = false): GateThreat | null {
   const r = c.raid;
   if (!r || !r.heroes.some(h => h.hp > 0) || r.gatesDone >= BOSS_GATES.length) return null;
+  // At the raid's start the first-raid card reads every room (threatRead, cached on this raid object): reuse its first
+  // room rather than simulate it twice in the Defend tap's window.
+  if (withCard && r.turn === 0) return threatRead(c)[0] ?? null;
   // Everything on the raid that a boss fight reads, i.e. all of it but where the party walks and what is on screen.
   const fight = JSON.stringify(r, (k, v) => (MOVE_ONLY.has(k) ? undefined : v));
   const keys: unknown[] = [fight, c.dungeons, c.monsters, c.inventory, c.attributes, c.soulLevels, c.talents, c.rank, c.directors];

@@ -9,7 +9,8 @@ import { Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { PAGE_IDS } from '../../engine/album';
 import { activeDirective, envelopesHeld, letterAwaiting } from '../../engine/boardMeeting';
-import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
+import { DEFAULT_WINDOW, levelAll, levelAllPlan, totalTakings } from '../../engine/branches';
+import { ANY_WINDOW, levelAllLine } from './BranchOfficesRoom';
 import { EMPIRE_RULES } from '../../engine/branchRules';
 import { rankTitle } from '../../engine/content';
 import { claimedCount } from '../../engine/daily';
@@ -106,7 +107,7 @@ export function trackText(c: CompanyState): string {
 /** A hub tile: name, what it is for (2–3 words), one status; locked tiles keep the purpose and say when. */
 export interface HubTile { id: string; name: string; why: string; icon: UiIconName; status: string; count?: number; target: NavTarget; feature?: FeatureId; locked?: string; branches?: boolean }
 
-/** The four departments of the merge map: Branch Offices, Boardroom (Directors + Strategy), Silent Partners, Memo. */
+/** The departments of the merge map after Branch Offices (its own card and room since Tommy's playtest): Boardroom (Directors + Strategy), Silent Partners, Memo. */
 export function hubTiles(c: CompanyState, rows: Record<string, HqRow>, now: number, tray: readonly TrayItem[], p: PartnersEstimate = partnersEstimate(c)): HubTile[] {
   const cleared = c.dungeons.filter(d => d.cleared).length;
   const ready = cleared > 0 && levelAllPlan(c, DEFAULT_WINDOW, now, 40).buys.length > 0;
@@ -114,8 +115,6 @@ export function hubTiles(c: CompanyState, rows: Record<string, HqRow>, now: numb
   const boardOpen = !!board && !board.locked, dirsOpen = !!dirs && !dirs.locked;
   const memoN = tray.filter(i => i.kind === 'briefing' || i.kind === 'envelope' || i.kind === 'case_file').length;
   return [
-    { id: 'branches', name: 'Branch Offices', why: 'Idle gold', icon: 'gold', status: ready ? 'Level all ready' : `${abbreviate(totalTakings(c))}/h`,
-      target: { room: 'company' }, branches: true, locked: cleared ? undefined : 'Opens when you clear Dungeon 1' },
     { id: 'boardroom', name: 'Boardroom', why: 'Directors and strategy', icon: 'soul',
       status: dirsOpen ? `${(c.directors ?? []).length} of ${THEME_IDS.length} Lords` : `${talentsOwned(c)}/${BRANCHES.length * NODES_PER_BRANCH} nodes`,
       target: boardOpen ? board!.target : dirs?.target ?? { room: 'company' }, feature: boardOpen ? board!.feature : dirs?.feature,
@@ -129,10 +128,10 @@ export function hubTiles(c: CompanyState, rows: Record<string, HqRow>, now: numb
 
 /** Q1-010: the one locked department to name ("Next: …"): Branch Offices first (the first clear), else the next in the rollout. */
 export function nextHubTile(c: CompanyState, hub: readonly HubTile[]): HubTile | null {
+  // Branch Offices (its own card now) opens with the first clear, before every department
+  if (!c.dungeons.some(d => d.cleared)) return { id: 'branches', name: 'Branch Offices', why: 'Idle gold', icon: 'gold', status: '', target: { room: 'branches' }, locked: 'Opens when you clear Dungeon 1' };
   const shut = hub.filter(t => t.locked);
   if (!shut.length) return null;
-  const branches = shut.find(t => t.id === 'branches');
-  if (branches) return branches;
   const id = nextLocked(c, shut.map(t => t.feature).filter((f): f is FeatureId => !!f));
   return shut.find(t => t.feature === id) ?? shut[0]!;
 }
@@ -141,6 +140,27 @@ export function nextHubTile(c: CompanyState, hub: readonly HubTile[]): HubTile |
 const FILED: readonly [id: string, under: string][] = [
   ['strategy_board', 'Boardroom'], ['directors', 'Boardroom'], ['briefing', 'Memo'], ['board_meeting', 'Memo'], ['case_files', 'Memo'], ['site_visit', 'Rivals'], ['treasury', 'Town'],
 ];
+
+
+/**
+ * Branch Offices, HQ's first card (Tommy, 2026-12-26: "can't upgrade… why is it so hard to do anything?!"): the takings
+ * an hour and one action, Collect when takings wait in the tray, else "Level up best" (the room's own rule). The card
+ * opens the Branch Offices room.
+ */
+export function BranchCard({ company: c, act, now, tray, onOpen, onCollect }: { company: CompanyState; act: Act; now: number; tray: readonly TrayItem[]; onOpen: () => void; onCollect: (it: TrayItem, el: HTMLElement) => void }) {
+  const cleared = c.dungeons.some(d => d.cleared);
+  if (!cleared) return null;
+  const take = tray.find(i => i.kind === 'collect');
+  const plan = levelAllPlan(c, ANY_WINDOW, now);
+  const supervised = c.dungeons.filter(d => d.manager).length;
+  return <section className="hq-bo" aria-label="Branch Offices" data-branch-card>
+    <button type="button" className="hq-bo-open ds-press" data-hq="branches" onClick={onOpen}>
+      <UiIcon name="gold" /><span><b>Branch Offices</b><small>{abbreviate(totalTakings(c))}/h gold · {supervised} supervisor{supervised === 1 ? '' : 's'}</small></span><span aria-hidden="true">›</span></button>
+    {take ? <button type="button" className="ds-btn ds-btn--buy ds-press hq-bo-go" data-branch-collect onClick={e => onCollect(take, e.currentTarget)}>Collect {take.gold ? `${abbreviate(take.gold)} gold` : 'takings'}</button>
+      : plan.buys.length ? <button type="button" className="ds-btn ds-btn--secondary ds-press hq-bo-go" data-branch-level onClick={() => act(x => levelAll(x, ANY_WINDOW, Date.now()), 'rankup')}>Level up best · {abbreviate(plan.cost)} gold<small>{levelAllLine(plan)}</small></button>
+      : null}
+  </section>;
+}
 
 /** The rank card: the title, the rank, the cap lock and two labelled meters (Lane 4: "Upgrades this rank", "Review"). */
 export function RankCard({ company: c, onOpen }: { company: CompanyState; onOpen: () => void }) {
@@ -235,6 +255,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   const front = frontierOf(c), raidHere = c.raid?.dungeon === front.n;
   return <div className="v4-screen v10-hq hq-desk hq-hub">
     <header className="hq-head"><h2>Company HQ</h2><small>Your rank and the company’s departments</small></header>
+    {introAllows(c, 'hq_other_rows') && <BranchCard company={c} act={act} now={now} tray={items} onOpen={() => go({ room: 'branches' })} onCollect={claimOne} />}
     {introAllows(c, 'hq_rank') && <RankCard company={c} onOpen={() => go(rows.company!.target)} />}
     {/* E6 walkthrough (doc 74): during Dungeon 1 only the rank card shows; the rest of the hub is absent, not greyed */}
     {introAllows(c, 'hq_other_rows') && <>
@@ -266,7 +287,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
       <UiIcon name={rows.gear.icon} /><span><b>Gear</b><small>Inventory, loadouts and auto-equip</small></span><span aria-hidden="true">›</span></button>}
     {isUnlocked(c, 'remodel') && <button type="button" className="hq-remodel ds-press" data-hq="remodel" disabled={raidHere} onClick={() => { play('tap'); setRemodel(true); }}>
       <UiIcon name="floor" /><span><b>Remodel Dungeon {front.n}</b><small>{raidHere ? 'Locked during the raid' : `${permitsLeft(front)} permit${permitsLeft(front) === 1 ? '' : 's'} · move rooms and traps on its floor plan`}</small></span><span aria-hidden="true">›</span></button>}
-    {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} /></Suspense></DialogScope>}
+    {remodel && <DialogScope><Suspense fallback={null}><FranchiseEditor company={c} act={act} n={front.n} onClose={() => setRemodel(false)} onGo={t => go(t)} /></Suspense></DialogScope>}
 
     {(() => {
       const minis = FILED.map(([id, under]) => [byId[id], under] as const).filter((x): x is readonly [DeskTile, string] => !!x[0]);

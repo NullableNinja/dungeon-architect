@@ -329,22 +329,6 @@ describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
   });
 });
 
-describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyForNext)', () => {
-  const noop = () => {};
-  it('a ready function is read when the hub opens and ranks Ready first', () => {
-    let reads = 0;
-    const ready = () => { reads++; return { ready: true, next: 2, text: 'Your crew can take Dungeon 2.' }; };
-    const html = renderToStaticMarkup(<HelpHub company={fixture('3h')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
-      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} ready={ready} />);
-    expect(reads).toBe(1);
-    expect(html).toContain('Ready for Dungeon 2');
-  });
-  it('V04App passes the engine prompt to HelpMenu', () => {
-    const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
-    expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
-  });
-});
-
 describe("Tommy's playtest: Risky leads with the best fix; a branch that pays back within the hour ranks", () => {
   it('when the next raid reads Risky, the answer leads with the engine\'s best fix (Get Stronger\'s pick)', () => {
     const c = fixture('0.5h');
@@ -392,7 +376,7 @@ describe('E3 live events in "What should I do next?" (doc 72 §7.3)', () => {
       expect(row.id).toBe('event:job');
       expect(row.text).toMatch(/^Today's Job: .+ \(\d+ of \d+\)$/);
       const done = { ...c, stats: { ...c.stats, upgrades: 999 }, liveEvents: { ...c.liveEvents!, counts: { stickers: 99, jackpots: 0, repels: 99, multipliers: 99, games: 99, rolls: 0 } } };
-      expect(whatNext(done, NOW, TODAY).more.find(m => m.id.startsWith('event:'))!.text).toMatch(/^Shred Week: 1 step to claim$/);
+      expect(whatNext(done, NOW, TODAY).more.find(m => m.id.startsWith('event:'))!.text).toMatch(/^Shred Week: 1 to claim$/);
       // Go opens the hub from the Menu
       const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
       reactAct(() => root.render(<NextCard answer={{ kind: 'step', step: row, more: [], waiting: null }} onRun={s => { if (s.id.startsWith('event:')) openEvents('week', 'Menu'); }} />));
@@ -403,5 +387,21 @@ describe('E3 live events in "What should I do next?" (doc 72 §7.3)', () => {
   });
   it('is absent while the switch is off', () => {
     expect([whatNext(opened(), NOW, TODAY).step, ...whatNext(opened(), NOW, TODAY).more].some(s => s?.id.startsWith('event:'))).toBe(false);
+  });
+});
+
+describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyForNext)', () => {
+  const noop = () => {};
+  it('a ready function is read when the hub opens and ranks Ready first', () => {
+    let reads = 0;
+    const ready = () => { reads++; return { ready: true, next: 2, text: 'Your crew can take Dungeon 2.' }; };
+    const html = renderToStaticMarkup(<HelpHub company={fixture('3h')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} ready={ready} />);
+    expect(reads).toBe(1);
+    expect(html).toContain('Ready for Dungeon 2');
+  });
+  it('V04App passes the engine prompt to HelpMenu', () => {
+    const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
+    expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
   });
 });
