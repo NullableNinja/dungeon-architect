@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CompanyState } from '../engine/company';
-import { exitVouchers, hire, tavernOffers, tavernRarities } from '../engine/actions';
+import { exitVouchers, hire, hireUnplaced, tavernOffers, tavernRarities } from '../engine/actions';
 import { EXIT_INTERVIEW } from '../engine/data07'; // v0.8 recruiting D2
 import { CONTENT, monsterText } from '../engine/content';
 import { MONSTERS } from '../engine/data';
@@ -12,6 +12,7 @@ import { Takeover } from './shell/Popup'; // Package D prototype 07: the pop-up 
 import type { MonsterInstance } from '../engine/types';
 import { monsterRarity } from '../engine/recruit';
 import { TUNING } from '../engine/data'; // v0.9.2 R-012
+import { introActive, introAllows } from '../engine/intro/progress'; // E6: the Dungeon 1 walkthrough
 import { whyCapped } from './crew/caps'; // E8's names (stubs until engine/caps.ts lands)
 import { HiringContractCard, RarityBadge, rarityFrameClass } from './RosterUi';
 import { isUnlocked } from '../engine/unlocks'; // v0.8 rollout
@@ -109,7 +110,8 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
   const [batch, setBatch] = useState<MonsterInstance[] | null>(null); // Package B: one reveal per ×N hire
   const take = (i: number, voucher: boolean) => {
     if (hired?.slot === i) return; setHired({ slot: i, who: whoAt(i) });
-    act(c => { const next = hire(c, i, { voucher }); const w = welcomeFor(c, next, voucher); if (w) window.setTimeout(() => setWelcome(w), 0); return next; }, 'coin');
+    // E6: while the Dungeon 1 walkthrough runs, the hire waits in the break room so its "Tap the empty room to post X" beat can play
+    act(c => { const next = introActive(c) ? hireUnplaced(c, i, { voucher }) : hire(c, i, { voucher }); const w = welcomeFor(c, next, voucher); if (w) window.setTimeout(() => setWelcome(w), 0); return next; }, 'coin');
   };
   // QA 61 #2 (supersedes the v0.9.2 R-012 label): a card that is free right now says "Hire · Free", since tapping it
   // spends a free hire. When the free hires would run out before the board does, it also says what hiring costs next.
@@ -141,7 +143,7 @@ export function TavernScreen({ company, act }: { company: CompanyState; act: Act
     </div>
     {/* v0.8 recruiting D2; v0.9.2 R-036 (JUN-14): the box waits for the first voucher */}{vouchers > 0 && <p className="v8-vouchers has" data-vouchers={vouchers}><b>Exit Interview vouchers: {vouchers}/{EXIT_INTERVIEW.cap}</b>
         <span>Each one makes a hire free. The recruit still counts toward head count.</span></p>}
-    {ECON.liteR6 && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
+    {ECON.liteR6 && introAllows(company, 'tavern_bulk') && <BulkHire company={company} act={act} onBatch={(h, vouchers) => { if (h.length > 1) { setBatch(h); return; } const w = welcomeFor(company, { ...company, monsters: [...company.monsters, ...h] }, vouchers > 0); if (w) setWelcome(w); }} />}
     {ECON.liteR6 && <RateCard company={company} />}
     <div className="v4-tavern-board"><h2>{tavern.boardTitle}</h2><p>“{line}”</p>
       <small>{company.monsters.length} on staff · new hires report to the first open post · new faces after every real raid (a Leave before any fight doesn’t count)</small>

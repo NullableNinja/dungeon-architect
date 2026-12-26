@@ -8,7 +8,8 @@ import {
   promoteMonster, promotePreview, promotionTarget,
 } from '../engine/roster';
 import { monsterRarity } from '../engine/recruit';
-import { crewGradeOpen, whyCapped } from './crew/caps'; // E8's names (stubs until engine/caps.ts lands)
+import { crewGradeOpen, whyCapped } from './crew/caps'; // E8's caps
+import { contractBalance, contractTerms } from '../engine/store/gemRules'; // E5: the Store's contract terms
 import { promoteAndPlace } from '../engine/staffing';
 import { monsterStats } from '../engine/stats';
 import type { MonsterInstance, MonsterRarity } from '../engine/types';
@@ -34,10 +35,12 @@ export function HiringContractCard({ company, act }: { company: CompanyState; ac
   const owned = new Set(company.monsters.map(m => m.type));
   const artBlock = contractArtBlock(); // v0.8 WP-07: only types with finished art can be pulled
   const row = (kind: 'legendary' | 'mythic') => {
-    const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT;
+    const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT; // pity counts (the Store does not change them)
+    const deal = contractTerms(company, kind); // E5: gems today; souls, and Mythic from D11, with the store switch on
+    const balance = contractBalance(company, deal);
     const pity = kind === 'mythic' ? mythicPity(company) : contractPity(company);
     const sure = kind === 'mythic' ? mythicGuaranteesNew(company) : contractGuaranteesNew(company);
-    const shut = crewGradeOpen(company, kind) ? null : whyCapped(company, 'crewGrade', kind) ?? `${kind === 'mythic' ? 'Mythic' : 'Legendary'} crew are not open in this dungeon yet.`; // E8
+    const shut = !deal.open ? deal.closed ?? 'Not offered yet.' : crewGradeOpen(company, kind) ? null : whyCapped(company, 'crewGrade', kind) ?? `${kind === 'mythic' ? 'Mythic' : 'Legendary'} crew are not open in this dungeon yet.`; // E5, then E8
     return <div className={`v7-contract rarity-${kind}`} data-contract={kind}>
       <span className="v7-contract-copy">
         <b>{kind === 'mythic' ? 'Mythic Contract' : 'Hiring Contract'}</b>
@@ -46,7 +49,7 @@ export function HiringContractCard({ company, act }: { company: CompanyState; ac
         {shut && <small className="v7-contract-shut" data-cap-line>{shut}</small>}
       </span>
       {/* v1.0 S3: secondary (K1's kit) wherever it sits: the Tavern's hires and the Treasury's Open are each room's one primary */}
-      <button type="button" className="k-btn k-btn--secondary ds-press v7-contract-sign" disabled={!!artBlock || !!shut || gems < terms.gems} aria-disabled={!!artBlock || !!shut || gems < terms.gems || undefined} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(withReward(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), contractMoment), 'rankup'); }}>{/* v0.8 WP-06 */}Sign · {terms.gems} gems</button>
+      <button type="button" className="k-btn k-btn--secondary ds-press v7-contract-sign" disabled={!!artBlock || !!shut || balance < deal.price} aria-disabled={!!artBlock || !!shut || balance < deal.price || undefined} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(withReward(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), contractMoment), 'rankup'); }}>{/* v0.8 WP-06 */}Sign · {abbreviate(deal.price)} {deal.currency}</button>
     </div>;
   };
   return <section className="v7-contracts" data-hiring-contracts>
@@ -64,8 +67,8 @@ const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
  */
 export function PromotePanel({ company, monster, act, initialPick }: { company: CompanyState; monster: MonsterInstance; act: Act; initialPick?: string[] }) {
   const rarity = monsterRarity(monster);
-  const up = promotionTarget(rarity);
-  const target = up && crewGradeOpen(company, up) ? up : null; // E8: promotionTarget(rarity, c) folds the grade cap in
+  const up = promotionTarget(rarity); // the ladder's next step (none past Epic)
+  const target = promotionTarget(rarity, company); // E8: null while this dungeon's crew grade is capped
   const donors = promoteDonors(company, monster.uid);
   const pinned = promoteDonors(company, monster.uid, { includePinned: true }).filter(m => m.keepLoadout);
   const [pick, setPick] = useState<string[]>(initialPick ?? donors.slice(0, 2).map(m => m.uid));
