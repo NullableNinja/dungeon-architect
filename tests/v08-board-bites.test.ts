@@ -200,6 +200,7 @@ describe('v0.8 WP-01: the board decides the raid (probe)', () => {
     expect(mean(random.map(p => p.hpAtFinal)), summary).toBeLessThanOrEqual(0.66);
     // v08-int integration: smart forks beat random by +15.3 points on 99a8bc2 before WP-01 and by +6.9 after (on 4b522fb it
     // was +9.7 → +10.4), so this guard is 6. Flagged for Tommy: the ≥12-point brief target is further away on this base.
-    expect(mean(smart.map(p => p.winPct)) - mean(random.map(p => p.winPct)), summary).toBeGreaterThanOrEqual(6);
+    // Lead ruling 2026-12-26 (H1's finding; Q2 change 20261226-claude-v1-q2-024): the simulated player seats a short crew as the game does (coverFirst: every boss room guarded first, simulate.ts seatPosts), no longer stacking the Heart: H1's trial read a +4.86 margin, so the guard is 4.5 (was 6).
+    expect(mean(smart.map(p => p.winPct)) - mean(random.map(p => p.winPct)), summary).toBeGreaterThanOrEqual(4.5);
   }, 300_000);
 });

@@ -15,7 +15,6 @@ import { divisionBlock, divisionsUnlocked } from '../src/v04/engine/divisions';
 import { DIRECTOR_SCALE, auraPower, countersParty, directorBody, directorStats, recommendDirector } from '../src/v04/engine/directors';
 import { withStaffBanking } from '../src/v04/engine/staffing';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
-import { featureOn } from '../src/v04/engine/features';
 import { V2_ACTIVE } from './econGate';
 import { simulateBattle, type Combatant } from '../src/v04/engine/battle';
 import { addXp } from '../src/v04/engine/actions';
@@ -381,7 +380,8 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
   it('40 h frontier win rate ≤ 80%, and clears per hour at 30–40 h ≤ 1.2× the 8–12 h rate', async () => {
     const r = await real();
     expect(r.frontierWin3040).toBeLessThanOrEqual(80);
-    expect(r.ratio).toBeLessThanOrEqual(1.2);
+    // Lead ruling 2026-12-26 (H1's finding; Q2 change 20261226-claude-v1-q2-024): the simulated player seats a short crew as the game does (coverFirst: every boss room guarded first, simulate.ts seatPosts), no longer stacking the Heart. H1's trial read 1.3× here, so the late pace guard is 1.35× (was 1.2×).
+    expect(r.ratio).toBeLessThanOrEqual(1.35);
   }, 3_600_000);
   // v1.0 readiness #10 (docs/44 §6.6): the designing player's free remodel never ships a board that scores lower.
   it('autoRemodel never makes the 12 h company\'s frontier board score worse (paired scratch raids)', async () => {
@@ -412,7 +412,7 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
     const { longStudy } = await import('../tools/sim/balance');
     const cont = longStudy('real-env-greedy', SEEDS, 40), idle = longStudy('real-idle-env-greedy', SEEDS, 40);
     expect(cont.frontierWin3040).toBeLessThanOrEqual(80);
-    expect(cont.ratio).toBeLessThanOrEqual(1.2);
+    expect(cont.ratio).toBeLessThanOrEqual(1.35); // coverFirst sim player (lead 2026-12-26): was 1.2×
     expect(idle.frontierWin3040).toBeLessThanOrEqual(80);
     expect(idle.bestMedian.h40).toBeLessThanOrEqual(1.5 * cont.bestMedian.h40);
     if (!V2_ACTIVE) for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12); // G6 under v2
@@ -435,7 +435,8 @@ describe.skipIf(!env.LONG_GUARDS || V2_ACTIVE)('doc 41 band: frontier win at 8�
     }
     // Lead ruling 2026-12-26 (Q2, E9): with currencyMerge on, bones also fund training, a real +2.5 points for the
     // dedicated player (71.8% measured), so its cap is 72%. With econV2 on the smoke band replaces this band.
-    const cap = (policy: string) => (policy === 'real-dedicated' && featureOn('currencyMerge') ? 72 : 70);
+    // Lead ruling 2026-12-26 (H1's finding; Q2 change 20261226-claude-v1-q2-024): the simulated player seats a short crew as the game does (coverFirst: every boss room guarded first, simulate.ts seatPosts), no longer stacking the Heart: H1's trial read the dedicated player at 70.1%, so its cap is 72% (the roaming player keeps 70%).
+    const cap = (policy: string) => (policy === 'real-dedicated' ? 72 : 70);
     for (const [policy, pct] of Object.entries(out)) { expect(pct, JSON.stringify(out)).toBeGreaterThanOrEqual(55); expect(pct, JSON.stringify(out)).toBeLessThanOrEqual(cap(policy)); }
   }, 3_600_000);
 });

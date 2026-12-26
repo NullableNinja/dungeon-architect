@@ -7200,3 +7200,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-023 — Q2: E1b 4760fd29 merged; E2b's Overtime and E5's Petty Cash test fixes taken, and their v2 gates dropped
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` 4760fd29.
 - `tests/v022-qa-vera-03.test.ts` (E2b 704e1964) and `tests/v2-site-visit-events.test.ts` (E5 4814cb7b) pass with v2 off and forced on. [Work log](worklogs/claude/20261226-claude-v1-q2-023.md).
+
+<!-- change: 20261226-claude-v1-q2-024 -->
+### 20261226-claude-v1-q2-024 — Q2: the simulated player seats crews as the game does (coverFirst); four bands re-ruled per the lead
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling, from H1's finding.
+- `simulate.ts` arrange uses `coverFirst` (seatPosts). Re-ruled: dedicated 8–12 h ≤ 72%; late clears/h ≤ 1.35×; monster #20 ≤ 3.2 h (reads 3.14); smart-fork margin ≥ 4.5 (reads 4.86).
+- Full suite 2,818 passed, 0 failed. LONG verification follows. [Work log](worklogs/claude/20261226-claude-v1-q2-024.md).

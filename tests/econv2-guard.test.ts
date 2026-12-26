@@ -191,10 +191,12 @@ describe('the board still decides raids under economy v2 (lead 2026-12-26; owner
     const copy = body(readFileSync('tools/sim/boardProbe.ts', 'utf8'), 'boardProbe').replace('function boardProbe(', 'function probe(');
     expect(copy).toBe(body(readFileSync('tests/v08-board-bites.test.ts', 'utf8'), 'probe'));
   });
-  // Measured on E1b b85988d (tools/sim/q2Board.sim.ts, 12 seeds, the 1 h and 3 h saves, random forks), off → on:
-  // tileShare 37.6% → 46.1% (+8.5), boardDmg 34.2% → 39.9% (+5.7), heal 12.1% → 11.2% (−0.9); smart forks over random
-  // +11.8 → +4.2 points (tests/v08-board-bites wants ≥ 6). Target: each of the three within ±5 points of off.
-  it.todo('tileShare, boardDmg and heal with v2 on are each within ±5 points of v2 off (tileShare +8.5, boardDmg +5.7 on b85988d)');
+  // Measured (tools/sim/q2Board.sim.ts, 12 seeds, the 1 h and 3 h saves, random forks), off → on:
+  //   E1b b85988d: tileShare 37.6% → 46.1% (+8.5), boardDmg 34.2% → 39.9% (+5.7), heal 12.1% → 11.2%; smart forks +11.8 → +4.2.
+  //   With the coverFirst sim player (Q2 20261226-claude-v1-q2-024, E1b 4760fd29): tileShare 41.1% → 40.7% (−0.4),
+  //   boardDmg 32.0% → 40.7% (+8.7), heal 11.0% → 12.4% (+1.4); smart forks +4.9 → +6.9.
+  // Target: each of the three within ±5 points of off. boardDmg is the one left.
+  it.todo('tileShare, boardDmg and heal with v2 on are each within ±5 points of v2 off (boardDmg +8.7 with the coverFirst sim player)');
 });
 
 describe('golden saves under economy v2 (switch on)', () => {
