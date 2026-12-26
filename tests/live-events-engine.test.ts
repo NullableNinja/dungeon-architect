@@ -40,8 +40,10 @@ function rollOnce(c: CompanyState): CompanyState {
 }
 const strip = (c: CompanyState) => { const { liveEvents: _e, ...rest } = c; return rest; };
 
-beforeEach(() => { setFeature('liveEvents', true); LE.setRewardUnit({ gold: () => 1000, souls: () => 10 }); });
-afterEach(() => { setFeature('liveEvents', null); LE.setRewardUnit(null); });
+// Switch-off rule for the currency merge (E9): these tests check the events' own Red Tape tray (`liveEvents.redTape`,
+// capped at 60). With `currencyMerge` on, the wallet holds Red Tape instead; tests/red-tape-tray.test.ts covers that.
+beforeEach(() => { setFeature('currencyMerge', false); setFeature('liveEvents', true); LE.setRewardUnit({ gold: () => 1000, souls: () => 10 }); });
+afterEach(() => { setFeature('currencyMerge', null); setFeature('liveEvents', null); LE.setRewardUnit(null); });
 
 describe('the reference numbers (doc 72 §3, §5.2, §7.1)', () => {
   it('hooks match the reference', () => {
