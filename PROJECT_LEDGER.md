@@ -5437,3 +5437,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 3 of the v0.31 hotfix.
 - Cause: opening moves the envelope from `held` to `offer`; the HQ tile, in-tray and Company badge counted only `held`, so the letter showed "0 envelopes" and left the tray. Fix: `letterAwaiting` / `envelopesPending` in boardMeeting.ts; the tile reads "1 letter awaiting your answer" and the tray adds "Board Meeting: a letter awaiting your answer" until a directive is chosen or declined; the badge counts it. The save already kept `offer`; a reload mid-letter is covered by test.
 - Regression tests in `tests/hotfix-v031.test.tsx` (4) failed before and pass after; related HQ, tray, town and Board Meeting suites pass; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-003.md).
+
+<!-- change: 20261226-claude-hotfix-004 -->
+### 20261226-claude-hotfix-004 — the full-staff dock says "Every desk is staffed" once
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 4 of the v0.31 hotfix, from the lead's audit list.
+- Cause: `StaffDock`'s title and its reason line both said "Every desk is staffed". Fix: the second line now says "Nobody idle with a desk to go to" (the older dock's copy). Regression test failed before (2 matches) and passes after; pkgB-crew passes; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-004.md).

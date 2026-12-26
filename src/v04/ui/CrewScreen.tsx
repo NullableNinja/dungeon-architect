@@ -215,7 +215,8 @@ function StaffDock({ company, act, onNotice }: { company: CompanyState; act: Act
   const short = hires.target > hires.n;
   const reason = battle ? 'After the fight' : !posted && !hires.n ? (hires.openDesks ? (hires.target ? 'Not enough gold for a hire' : 'Nothing to do') : 'Every desk is staffed') : null;
   const title = !hires.openDesks ? 'Every desk is staffed' : hires.n && hires.gold ? `Staff every desk · ${abbreviate(hires.gold)} gold` : 'Staff every desk';
-  const sub = reason ?? [posted ? `post ${posted} idle` : '', hires.n ? `hire ${hires.n}${short ? ` of ${hires.target}` : ''}` : '', `${hires.openDesks} desk${hires.openDesks === 1 ? '' : 's'} open`].filter(Boolean).join(' · ');
+  // v0.31 hotfix 004: with every desk filled the title already says so; the second line says why, not the same words again.
+  const sub = reason === title ? 'Nobody idle with a desk to go to' : reason ?? [posted ? `post ${posted} idle` : '', hires.n ? `hire ${hires.n}${short ? ` of ${hires.target}` : ''}` : '', `${hires.openDesks} desk${hires.openDesks === 1 ? '' : 's'} open`].filter(Boolean).join(' · ');
   const filled = desksTotal(company) - hires.openDesks, after = filled + posted + hires.n;
   const commit = () => {
     act(c => staffEveryDesk(c).company, 'coin');

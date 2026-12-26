@@ -22,6 +22,8 @@ import { arrange } from '../src/v04/engine/simulate';
 import { HqDesk, deskTiles } from '../src/v04/ui/hq/HqDesk';
 import { inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
+import { planStaffEveryDesk, staffEveryDesk } from '../src/v04/engine/bulk';
+import { CrewScreen } from '../src/v04/ui/CrewScreen';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -196,6 +198,24 @@ describe('hotfix-003: an opened, unanswered Board Meeting letter stays pending u
     await reactAct(async () => root.render(<HqDesk company={open} act={() => {}} now={T0} today={TODAY} groups={hqGroups(open, T0, TODAY)} onGo={() => {}} onAtoZ={() => {}} />));
     expect(host.querySelector('.hq-tile[data-hq="board_meeting"]')!.textContent).toMatch(LETTER);
     expect(host.querySelector('.hq-tray')!.textContent).toMatch(LETTER);
+    await reactAct(async () => root.unmount()); host.remove();
+  });
+});
+
+describe('hotfix-004: the dock says "Every desk is staffed" once', () => {
+  it('with every desk filled, the disabled Staff every desk dock names it once, with a different second line', async () => {
+    const rich = { ...decodeSave(fixture('8h')), raid: null, gold: 1e15 } as CompanyState;
+    const full = staffEveryDesk(rich).company;
+    expect(planStaffEveryDesk(full).hires.openDesks).toBe(0);
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await reactAct(async () => root.render(<CrewScreen company={full} act={() => {}} />));
+    await reactAct(async () => { await new Promise(r => setTimeout(r, 60)); });
+    const dock = host.querySelector('[data-staff-dock]')!;
+    expect(dock.getAttribute('aria-disabled')).toBe('true');
+    const text = dock.textContent ?? '';
+    expect(text.match(/Every desk is staffed/g)).toHaveLength(1);
+    expect(dock.querySelector('small')!.textContent!.trim().length).toBeGreaterThan(0);
     await reactAct(async () => root.unmount()); host.remove();
   });
 });
