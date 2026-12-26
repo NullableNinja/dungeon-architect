@@ -6517,3 +6517,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (K1).
 - E1b's sentence is rendered verbatim, with the "Dungeon N pays ×…" part in bold in both forms.
 - **Gates:** tsc 0; `k1-kit` 24/24; full vitest 2629 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-012.md).
+
+<!-- change: 20261226-claude-v1-k1-013 -->
+### 20261226-claude-v1-k1-013 — perf: the champion intro card mounts a frame after the raid board (lead-assigned, RaidJuice.tsx)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's task (the file is unowned).
+- `ChampionIntro` defers the card (`ChampionIntroCard`) by one animation frame, so the board paints first. The raid still waits for it, through `showIntro` and then the card's drawer.
+- **Q3's method** (20 h save, 4× CPU, interleaved, 3 runs): Defend tap task 189/173 → **102/129 ms**; the card is visible sooner too (330 → 226 ms).
+- `perf-budget.e2e` 2/2. Juice, special-UI and a11y tests 74/74 (the tests mount the card directly; a new test checks the deferral).
+- **Gates:** tsc 0; full vitest 2630 passed, with only the base failures noted in k1-007; phone e2e 77/78, the one failure being the known `.sb-chip` case on this branch alone (green in v1-ui). [Work log](worklogs/claude/20261226-claude-v1-k1-013.md).

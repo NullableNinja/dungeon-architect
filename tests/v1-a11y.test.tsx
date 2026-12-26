@@ -19,7 +19,7 @@ import { announce, announcer, ANNOUNCE_GAP_MS, ensureLiveRegion, quietFor, setAn
 import { applyTextPrefs, cleanFont, cleanSize, markBigText, TextSettings } from '../src/v04/ui/a11y/textPrefs';
 import { FloorPlan } from '../src/v04/ui/FloorPlan';
 import { RevealGrid } from '../src/v04/ui/GearScreen';
-import { ChampionIntro } from '../src/v04/ui/juice/RaidJuice';
+import { ChampionIntroCard as ChampionIntro } from '../src/v04/ui/juice/RaidJuice'; // the card itself; ChampionIntro defers it a frame (tested in v1-juice)
 import { GrandOpening } from '../src/v04/ui/juice/StatementJuice';
 import { WelcomeAboard } from '../src/v04/ui/juice/WelcomeAboard';
 import { chestMoment } from '../src/v04/ui/reward/moments';

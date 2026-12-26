@@ -109,11 +109,22 @@ const seenChampions = new Set<string>();
 /** Whether raid `seed` still owes its champion intro (once per raid in this tab). v1.0 docs/50: a Nemesis visit too. */
 export const championIntroDue = (r: RaidState) => (!!r.info.champion || !!r.nemesis) && r.turn === 0 && !seenChampions.has(r.seed);
 /**
+ * The champion card, mounted one frame after the raid board (perf, lead 2026-12-26: S2's profile put ~60 ms of the 20 h
+ * Defend tap in this card). The board paints first; the card follows on the next animation frame. The raid still waits
+ * for it: RaidView's autopilot holds while `showIntro` is up, and the card's drawer holds everything once it mounts.
+ */
+export function ChampionIntro(props: ChampionIntroProps) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const f = requestAnimationFrame(() => setReady(true)); return () => cancelAnimationFrame(f); }, []);
+  return ready ? <ChampionIntroCard {...props} /> : null;
+}
+type ChampionIntroProps = { company: CompanyState; r: RaidState; auto: boolean; speed: number; onDone: () => void; onHand?: () => void };
+/**
  * R-027 (DANA-06, PRIYA-11): a champion arrives with build-up. Your Heart's boss on the left, the champion on the right,
  * a VS stamp and the party's opening line. It holds the raid like a drawer, so autopilot waits; under Auto-continue it
  * files itself after a short beat, and it offers to herd this one by hand (never forced).
  */
-export function ChampionIntro({ company, r, auto, speed, onDone, onHand }: { company: CompanyState; r: RaidState; auto: boolean; speed: number; onDone: () => void; onHand?: () => void }) {
+export function ChampionIntroCard({ company, r, auto, speed, onDone, onHand }: ChampionIntroProps) {
   const go = useRef<HTMLButtonElement>(null); // v1.0 W5 R-033: take, trap, return focus (the Takeover does it, and holds the raid)
   const reduced = useRef(prefersReducedMotion()).current;
   const close = useRef(onDone); close.current = onDone;
