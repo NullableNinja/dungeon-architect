@@ -8842,3 +8842,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The kit's Ready card sits on the next dungeon's row with `readyForNext` text. It shows under economy v2 only, read a frame behind and only while the list is open.
 - Banners: the NOW card first, then the board note, then the orientation offer. The orientation offer for new players with the intro switch off is flagged to E6 and the lead.
 - Gates: tsc 0; vitest 3,315 passed; full phone e2e 79 passed and 1 skipped of 80. [Work log](worklogs/claude/20261226-claude-v1-town-020.md).
+
+<!-- change: 20261226-claude-v1-s2-014 -->
+### 20261226-claude-v1-s2-014 — S2: Risky or worse leads with the single best fix (BestFix; first-raid card), for Defend and Dungeons to reuse
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), urgent via I1. Presentation and one-tap wiring of existing advice only. [Work log](worklogs/claude/20261226-claude-v1-s2-014.md).
