@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { PARTY_LAPS, PARTY_LOOP, PARTY_SPACE, lapPrizeFor, type PartyFloorState, type PartyPlay } from '../../../engine/liveEvents/events/partyFloor';
 import { PRIZE_NAME } from '../../../engine/liveEvents/events/contract';
 import { play } from '../../sound';
+import { eventSfx, eventSfxReady } from '../sound';
 import { SPACE_ART } from './art';
 import { GameFrame, ResultBanner, grantWords, payoff, runBulk, topTier, useBeats, useSleep, type GameScreenProps, type PlayOutcome } from './shared';
 
@@ -39,7 +40,7 @@ export function PartyFloorGame(props: GameScreenProps<PartyPlay> & { state?: Par
       let at = m.from;
       for (let s = 0; s < steps; s += 1) {
         at = (at + 1) % PARTY_LOOP.length; setPos(at); play('walk_step');
-        if (at === 0) { setLaps((l) => l + 1); play('milestone'); }
+        if (at === 0) { setLaps((l) => l + 1); if (eventSfxReady()) eventSfx('party_horn'); else play('milestone'); }
         if (!(await sleep(beat(s >= steps - 2 ? 300 : 170)))) return false; // anticipation: slow on the last two hops
       }
       setHit(m.to); if (!(await sleep(beat(220)))) return false; setHit(null);
