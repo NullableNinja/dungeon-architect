@@ -799,7 +799,9 @@ export function finishRaid(c: CompanyState, won: boolean, abandoned = false): Co
   // v0.9 (docs/38, doc 34 A-06 residual): a Leave once the party has moved loses what they carry, exactly as an escape.
   if (!won && (!abandoned || leaveSteals(r))) {
     const theft = escapeTheft(next, r, fresh);
-    stolenGold = theft.gold;
+    // Doc 63 (PR #88): a Leave forfeits at least this raid's lap tickets (already paid into the wallet), so leaving after a
+    // paid lobby crossing can never bank gold. A larger theft (a funded wallet) is unchanged.
+    stolenGold = abandoned ? Math.max(theft.gold, Math.min(r.paid, next.gold)) : theft.gold;
     if (theft.item) stolenItem = { defId: theft.item.defId, rarity: theft.item.rarity, level: theft.item.level, ...(theft.item.affix ? { affix: theft.item.affix } : {}) };
     next = { ...next, gold: next.gold - stolenGold, inventory: theft.item ? next.inventory.filter(i => i.uid !== theft.item!.uid) : next.inventory };
     // v1.0 QA V1-06: an item taken off a monster in the break room leaves its slot empty.
