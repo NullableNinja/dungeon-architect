@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { claimIncome, dungeonOf, hireManager, levelUpManager, pendingIncome, postOf, station } from '../src/v04/engine/dungeon';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../src/v04/engine/raid';
@@ -35,6 +36,11 @@ const startEmpty = (c: CompanyState): CompanyState => {
   const started = startRaid(c, 1);
   return { ...started, dungeons: started.dungeons.map(d => ({ ...d, rooms: Object.fromEntries(Object.keys(d.rooms).map(k => [k, []])), bosses: { mini: [], mid: [], final: [] } })) };
 };
+
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); tests/currency-merge.test.ts covers the merge.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('forge: upgrades cost bones and half the gold', () => {
   it('prices bones by level and rarity', () => {

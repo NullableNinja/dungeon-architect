@@ -36,7 +36,7 @@ test('every room and the main drawers pass axe (0 serious) with no text under 12
   }
   // Drawers: the Menu, Settings, the Handbook, Everything, a Personnel file, the Town directory and the wallet.
   await button(page, 'Menu').tap();
-  await expect(page.getByRole('menu', { name: 'Menu' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible(); // v1.0 S6: the Menu is the help hub sheet
   await checkHere(page, 'Menu');
   await page.keyboard.press('Escape');
   await openMenuItem(page, 'Settings');
@@ -102,15 +102,20 @@ test('the raid: axe on the Incident Report and the board, and the live region re
 
 test('dialog focus is taken, trapped and returned (Settings), and the readable-text setting swaps the fonts', async ({ app }) => {
   const { page } = app;
+  // v1.0 S6: a save past Dungeon 1, so the walkthrough (E6, on in the preview build) does not cover Settings for a new company.
+  await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('a11y')) { sessionStorage.setItem('a11y', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save('3h') });
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
   await dismissTip(page);
-  // Package D: Settings is the Menu's first item; the keyboard path is Menu, Enter, Enter.
+  // v1.0 S6: the Menu is the help hub sheet; focus goes to its heading, the arrow keys walk its menu rows.
   const gear = page.getByRole('button', { name: 'Menu' });
   await gear.focus();
   await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('menuitem');
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+  await page.getByRole('menuitem', { name: /^Employee Handbook/ }).focus();
+  await page.keyboard.press('ArrowUp'); // wraps from the first row to the last: Settings
+  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-menu'))).toBe('settings');
   await page.keyboard.press('Enter');
   const sheet = page.getByRole('dialog', { name: 'Settings' });
   await expect(sheet).toBeVisible();
@@ -193,6 +198,8 @@ test('UX pass 2: the 2-loss autopilot pause passes axe; its buttons are 44 px', 
 // frame, a thin legend) beside the paper groups. They now read like the Motion group: no frame, the same legend type.
 test('C8-08: the Text and Text size groups in Settings match the paper groups', async ({ app }) => {
   const { page } = app;
+  // v1.0 S6: a save past Dungeon 1, so the walkthrough (E6, on in the preview build) does not cover Settings for a new company.
+  await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('a11y')) { sessionStorage.setItem('a11y', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save('3h') });
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);

@@ -41,9 +41,10 @@ function priority(c: CompanyState): { uid: string; frontier: boolean }[] {
       if (!seen.has(uid)) { seen.add(uid); out.push({ uid, frontier: d === frontier }); }
     }
   }
-  // Perf audit: each monster's power once (it is pure), not twice per comparison.
+  // Perf audit: each monster's power once (it is pure), not twice per comparison. H1 (20261226-claude-h1-009): BARE
+  // power (no gear), so equipping never reorders the break room and a second Equip best finds nothing to change.
   const powers = new Map<MonsterInstance, number>();
-  const power = (m: MonsterInstance) => { let p = powers.get(m); if (p === undefined) { const s = monsterStats(c, m); p = s.hp / 4 + s.atk + s.mag + s.def + s.res; powers.set(m, p); } return p; };
+  const power = (m: MonsterInstance) => { let p = powers.get(m); if (p === undefined) { const s = bareStats(c, m); p = s.hp / 4 + s.atk + s.mag + s.def + s.res; powers.set(m, p); } return p; };
   for (const m of [...c.monsters].sort((a, b) => power(b) - power(a))) if (!seen.has(m.uid)) out.push({ uid: m.uid, frontier: false });
   return out;
 }

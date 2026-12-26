@@ -30,7 +30,8 @@ import { sanitizeCompany, sanitizeWorld } from './saveGuard';
 import { repairFranchise } from './franchise'; // v0.8 franchise
 import { repairNemesis, repairRaidNemesis } from './nemesis'; // v1.0 docs/50
 import { isDirectiveId, repairBoardMeeting } from './boardMeeting'; // v1.0 R-061
-import { repairIntro } from './intro/state'; // v1.0 E6 docs/74
+import { repairIntro } from './intro/state';
+import { quietVeterans } from './intro/progress'; // v1.0 E6: established companies never see the orientation offer (intro on only) // v1.0 E6 docs/74
 import { repairSiteVisit, repairSiteVisits } from './siteVisitSave'; // v1 docs/54 (v2: the light repair; the mode itself is a lazy chunk)
 import { repairPackageA } from './outcomeHooks'; // Package A seam
 import { withBestiary } from './bestiary/bestiary'; // v1 E4: the Bestiary slice (absent stays absent with the switch off)
@@ -246,7 +247,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const noted = note ? { ...floors, boardNote: note } : (({ boardNote: _n, ...r }) => r)(floors) as CompanyState;
   // v1.0 E9: with `FEATURES.currencyMerge` on, bones fold into gold and gem dust into gems (identity while off).
   // v1.0 E9: with currencyMerge and liveEvents both on, the event Red Tape tray folds into the wallet (identity otherwise).
-  return repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted))))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
+  return quietVeterans(repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted)))))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

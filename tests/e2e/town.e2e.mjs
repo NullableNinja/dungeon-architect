@@ -51,12 +51,12 @@ test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', asy
   await page.keyboard.press('Home');
   await expect(card(page)).toHaveText('Dungeons');
   await expect(page.locator('.tw-line')).toHaveText(new RegExp(`^1 of ${slots} · `));
-  await expect(page.locator('.tw-arrow.is-prev')).toBeDisabled();
-  await page.locator('.tw-arrow.is-next').tap();
+  await expect(page.locator('.k-arrow[data-dir="prev"]')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('.k-arrow[data-dir="next"]').tap();
   await expect(card(page)).toHaveText('Tavern');
   await page.keyboard.press('ArrowRight');
-  await expect(card(page)).toHaveText('Head Office');
-  await page.locator('.tw-arrow.is-prev').tap();
+  await expect(card(page)).toHaveText('Branch Offices');
+  await page.locator('.k-arrow[data-dir="prev"]').tap();
   await expect(card(page)).toHaveText('Tavern');
 
   // A swipe snaps to the next place (the strip scrolls; nothing lays the scene out) and opens nothing.
@@ -65,7 +65,7 @@ test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', asy
   await swipe(page, 260);
   await expect(roomTitle(page)).toHaveText('Town'); // the swipe opened nothing
   await expect.poll(at).toBeGreaterThan(before + 100);
-  await expect(card(page)).toHaveText('Head Office');
+  await expect(card(page)).toHaveText('Branch Offices');
   const w = await page.locator('.tw-slot').first().evaluate(el => el.offsetWidth);
   await expect.poll(async () => Math.abs((await at()) % w)).toBeLessThan(3); // snapped on a place
 
@@ -96,6 +96,13 @@ test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', asy
   await checkScreen(app, info, 'town-tavern');
   await button(page, 'Back to Town').tap();
   await expect(roomTitle(page)).toHaveText('Town');
+
+  // Tommy: the Town is the front door. Branch Offices is third on the street and Go in opens its room (S5) in one tap.
+  await page.locator('.tw-district').tap();
+  await page.getByRole('dialog', { name: 'Town directory' }).locator('[data-go="branches"]').tap();
+  await expect(card(page)).toHaveText('Branch Offices');
+  await page.locator('.tw-ticket').getByRole('button', { name: /^Go in/ }).tap();
+  await expect(roomTitle(page)).toHaveText('Branch Offices');
 });
 
 test('the Town during Dungeon 1: only open places, the free hire first, nothing closed in the Directory', async ({ app }, info) => {

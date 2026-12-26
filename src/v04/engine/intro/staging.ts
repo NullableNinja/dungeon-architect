@@ -24,7 +24,8 @@ export const INTRO_D1 = {
   /** A D1 loss steals nothing and pays this consolation. */
   lossGold: 50,
   /** What a won raid pays, by raid number (raid 2 is designed as the safe loss; a win there pays its row). */
-  takings: { 1: 150, 2: 200, 3: 250, 4: 400, 5: 600 } as Record<number, number>,
+  // Q1-019 / lead: raid 1 must not pay less than the game's own first win (278 in Q1's run A), so the table starts at 280.
+  takings: { 1: 280, 2: 300, 3: 350, 4: 450, 5: 600 } as Record<number, number>,
   /** Paid on top of the raid's takings when the raid clears Dungeon 1. */
   clearBonus: 1000,
 } as const;
@@ -85,14 +86,14 @@ export const introDefersSupervisor = (c: CompanyState, n: number, clearsNow: boo
 
 /**
  * Doc 74 §6's Dungeon 1 party table, as hero HP and attack (and magic) percentages by raid number, applied the way
- * `firstCompanySoft` softens a party. Raid 1 keeps the shipped teaching win (40 / 50); raid 2 is the designed narrow
- * escape; raids 3–5 are Fair; raid 5 brings the champion at HP ×0.7 (doc 74's "arrives Winded" is folded into its
+ * `firstCompanySoft` softens a party. Raid 1 keeps the shipped teaching win (40 / 50); raid 2 reads as winnable (lead,
+ * DEMO-2: "Likely win" on the forecast, no designed loss); raids 3–5 are Fair; raid 5 brings the champion at HP ×0.7 (doc 74's "arrives Winded" is folded into its
  * attack). Every loss already taken at the same raid softens the retry by `mercyPct` points more (floor `mercyFloor`),
  * so a run of losses ends quickly. Draft numbers for E1b, tuned by simulation (see the E6 work log).
  */
 export const INTRO_PARTY = {
-  table: { 1: { hpPct: 40, atkPct: 50 }, 2: { hpPct: 100, atkPct: 100 }, 3: { hpPct: 45, atkPct: 50 }, 4: { hpPct: 50, atkPct: 55 }, 5: { hpPct: 55, atkPct: 50 } } as Record<number, { hpPct: number; atkPct: number }>,
-  mercyPct: 35,
+  table: { 1: { hpPct: 40, atkPct: 50 }, 2: { hpPct: 40, atkPct: 45 }, 3: { hpPct: 30, atkPct: 35 }, 4: { hpPct: 35, atkPct: 40 }, 5: { hpPct: 35, atkPct: 35 } } as Record<number, { hpPct: number; atkPct: number }>,
+  mercyPct: 40,
   mercyFloor: 30,
 } as const;
 

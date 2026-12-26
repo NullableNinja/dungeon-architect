@@ -191,7 +191,7 @@ describe('Fine-Tuning explainer at rank 2', () => {
   it('says the rest of the board opens after Dungeon 3, within the handbook limit', () => {
     expect(EXPLAINERS.soul_tuning.body).toMatch(/rest of the (Strategy )?Board opens after Dungeon 3/i);
     expect(EXPLAINERS.soul_tuning.body.length).toBeLessThanOrEqual(220);
-    const json = JSON.parse(readFileSync('src/v04/content/handbook.json', 'utf8'));
+    const json = { ...JSON.parse(readFileSync('src/v04/content/help/handbook-text.json', 'utf8')), ...JSON.parse(readFileSync('src/v04/content/help/handbook-pages.json', 'utf8')) } /* v1.0 S6: handbook.json in two parts */;
     expect(json.explainers.find((x: { id: string }) => x.id === 'soul_tuning').body).toMatch(/after Dungeon 3/);
   });
 });

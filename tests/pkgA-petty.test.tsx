@@ -4,7 +4,7 @@
 import { act as reactAct } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createRng } from '../src/engine/rng';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { dismissOutcome, finishRaid, startRaid, abandonRaid, type RaidState } from '../src/v04/engine/raid';
@@ -14,6 +14,8 @@ import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { arrange } from '../src/v04/engine/simulate';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

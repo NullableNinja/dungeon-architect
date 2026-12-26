@@ -40,12 +40,14 @@ function board(spec: Record<number, BoardTile> = {}): CompanyState {
 function Harness({ start }: { start: CompanyState }) {
   const [company, setCompany] = useState(start);
   const act: Act = fn => setCompany(cur => { try { return fn(cur); } catch { return cur; } });
-  return <><FranchiseEditor company={company} act={act} n={1} onClose={() => {}} /><output data-tiles>{JSON.stringify(company.dungeons[0]!.tiles)}</output></>;
+  return <><FranchiseEditor start="edit" company={company} act={act} n={1} onClose={() => {}} /><output data-tiles>{JSON.stringify(company.dungeons[0]!.tiles)}</output></>;
 }
 const slot = (i: number) => document.querySelector<HTMLButtonElement>(`[data-remodel-stage] [data-slot="${i}"]`);
 const footer = () => document.querySelector('[data-remodel-footer]')!.textContent ?? '';
 /** Let the progressive judge light every slot (it works a few slots per task). */
 const settle = () => { for (let k = 0; k < 40; k++) reactAct(() => { vi.advanceTimersByTime(20); }); };
+/** Q1 item 4: a tap only selects a tile; its card's Move lifts it for the tap-tap path. */
+const lift = (i: number) => { click(slot(i)); click(document.querySelector('[data-move-selected]')); };
 const button = (text: RegExp) => [...document.querySelectorAll('button')].find(b => text.test(b.textContent ?? ''));
 
 describe('tap-tap: the same lit places as the drag', () => {
@@ -74,13 +76,13 @@ describe('tap-tap: the same lit places as the drag', () => {
     vi.useFakeTimers();
     const start = board({ 12: T('trap'), 15: T('vault') });
     mount(<Harness start={start} />);
-    click(slot(12)); settle();
+    lift(12); settle();
     expect(slot(12)!.getAttribute('aria-pressed')).toBe('true');
     expect(slot(12)!.className).toContain('dl-source');
     expect(slot(15)!.getAttribute('aria-label')).toMatch(/Swap with Treasure Vault: free/);
     click(slot(15));
     expect(footer()).toContain('1 change');
-    click(slot(15)); settle(); click(slot(17)); // the trap now at 15, onto the corridor at 17
+    lift(15); settle(); click(slot(17)); // the trap now at 15, onto the corridor at 17
     expect(footer()).toContain('2 changes');
     expect(slot(17)!.getAttribute('aria-label')).toMatch(/^Edit Surprise Floor Spikes/);
     click(button(/^Undo$/));
@@ -105,7 +107,7 @@ describe('tap-tap: the same lit places as the drag', () => {
   it('a lifted tile turns the tray into the sell zone with the Remodel rate; Remove sells it as one step', () => {
     vi.useFakeTimers();
     mount(<Harness start={board({ 12: T('vault') })} />);
-    click(slot(12)); settle();
+    lift(12); settle();
     const tray = document.querySelector('[data-drop-tray]')!;
     expect(tray.getAttribute('aria-label')).toBe('Sell zone');
     expect(tray.textContent).toContain('Drop here to sell Treasure Vault');
@@ -118,9 +120,9 @@ describe('tap-tap: the same lit places as the drag', () => {
   it('tapping the carried tile again, or Escape, puts it down; a corridor first, then a tile, moves the tile there', () => {
     vi.useFakeTimers();
     mount(<Harness start={board({ 12: T('vault') })} />);
-    click(slot(12)); click(slot(12));
+    lift(12); click(slot(12));
     expect(slot(12)!.getAttribute('aria-pressed')).toBe('false');
-    click(slot(12));
+    lift(12);
     reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     expect(slot(12)!.getAttribute('aria-pressed')).toBe('false');
     expect(document.querySelector('[data-remodel-hint]')!.textContent).not.toMatch(/Carrying/);
@@ -145,7 +147,7 @@ describe('tap-tap: the same lit places as the drag', () => {
   it('ctrl-Z and ctrl-shift-Z undo and redo; the announcer says what happened', () => {
     vi.useFakeTimers();
     mount(<Harness start={board({ 12: T('vault') })} />);
-    click(slot(12)); settle(); click(slot(14));
+    lift(12); settle(); click(slot(14));
     expect(footer()).toContain('1 change');
     reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true })); });
     expect(footer()).toContain('No changes yet');
@@ -153,14 +155,14 @@ describe('tap-tap: the same lit places as the drag', () => {
     expect(footer()).toContain('1 change');
     reactAct(() => { vi.advanceTimersByTime(10_000); });
     const said = announcer.said().join(' | ');
-    expect(said).toMatch(/Picked up Treasure Vault/);
+    expect(said).toMatch(/Picked up Treasure Vault|Treasure Vault selected/);
     expect(said).toMatch(/Redone|Undone|Move to this corridor/);
   });
   it('Discard asks first, and the review still confirms a drag-built draft', () => {
     vi.useFakeTimers();
     const start = board({ 12: T('vault') });
     mount(<Harness start={start} />);
-    click(slot(12)); settle(); click(slot(14));
+    lift(12); settle(); click(slot(14));
     click(button(/^Discard$/));
     expect(document.querySelector('[data-remodel-discard]')?.textContent).toContain('Discard 1 change?');
     click(button(/^Keep editing$/));
@@ -188,7 +190,7 @@ describe('the shell overlay queue (v0.14)', () => {
   it('the Discard question is a popup in the queue: it waits while another surface holds the screen', () => {
     vi.useFakeTimers();
     mount(<Harness start={board({ 12: T('vault') })} />);
-    click(slot(12)); settle(); click(slot(14));
+    lift(12); settle(); click(slot(14));
     reactAct(() => { overlays.request('someone-else', 'takeover'); });
     click(button(/^Discard$/));
     expect(document.querySelector('[data-remodel-discard]')).toBeNull(); // queued behind the takeover
@@ -202,7 +204,7 @@ describe('the shell overlay queue (v0.14)', () => {
 
 describe('the one-screen editor', () => {
   it('renders the board, tray and footer up front, and plans, codes and checks in a sheet one tap away', () => {
-    const html = renderToStaticMarkup(<FranchiseEditor company={board()} act={() => {}} n={1} onClose={() => {}} />);
+    const html = renderToStaticMarkup(<FranchiseEditor start="edit" company={board()} act={() => {}} n={1} onClose={() => {}} />);
     expect(html).toContain('data-remodel-stage');
     expect(html).toContain('data-drop-tray');
     expect(html).toMatch(/<section class="dl-more"[^>]*hidden=""/);
@@ -325,14 +327,60 @@ describe('golden save', () => {
     vi.useFakeTimers();
     const c = decodeSave(readFileSync('tests/fixtures/saves/20h.json', 'utf8'));
     const n = 13;
-    function H() { const [co, set] = useState(c); return <FranchiseEditor company={co} act={fn => set(x => fn(x))} n={n} onClose={() => {}} />; }
+    function H() { const [co, set] = useState(c); return <FranchiseEditor start="edit" company={co} act={fn => set(x => fn(x))} n={n} onClose={() => {}} />; }
     mount(<H />);
     const d = dungeonOf(c, n);
     const room = d.tiles.findIndex((t, i) => i > 2 && t.kind === 'minion_room');
-    click(slot(room)); settle();
+    lift(room); settle();
     const ok = [...document.querySelectorAll('[data-remodel-stage] [data-slot].dl-ok')];
     expect(ok.length).toBeGreaterThan(3);
     click(ok[0]);
     expect(footer()).toContain('1 change');
   }, 30_000); // decodes the 20 h save and renders a 40-slot editor: slow on a loaded runner
+});
+
+describe('Q1 (S5): no dead end when a swap changes nothing', () => {
+  it('two rooms of the same kind and level swapped: no change is recorded, the editor says why, and Review can never show "1 change" with nothing to confirm', () => {
+    vi.useFakeTimers();
+    mount(<Harness start={board()} />);
+    lift(21); settle();
+    click(slot(22)); settle();
+    expect(footer()).toMatch(/No changes yet/);
+    expect(document.querySelector('[role="alert"]')?.textContent ?? '').toMatch(/That changes nothing/);
+  });
+  it('a real swap is listed in words in Review, and a disabled Confirm always says why', () => {
+    vi.useFakeTimers();
+    mount(<Harness start={board()} />);
+    lift(21); settle();
+    click(slot(5)); settle(); // a minion room with a campfire: a real change
+    expect(footer()).toMatch(/1 change/);
+    click(document.querySelector('[data-remodel-review-btn]')); settle();
+    const changes = document.querySelector('[data-review-changes]');
+    expect(changes?.textContent ?? '').toMatch(/↔/);
+    const confirm = document.querySelector<HTMLButtonElement>('[data-remodel-confirm]')!;
+    if (confirm.disabled) expect(confirm.querySelector('[data-why]')?.textContent ?? '').not.toBe('');
+  });
+});
+
+describe('Q1 item 4 (S5): a tap looks, a button acts', () => {
+  it('tapping a room selects it and shows what it is, with Move, Remove and Cancel; nothing is lifted until Move', () => {
+    vi.useFakeTimers();
+    mount(<Harness start={board({ 12: T('vault') })} />);
+    click(slot(12)); settle();
+    const tray = document.querySelector('[data-drop-tray]')!;
+    expect(tray.getAttribute('aria-label')).toBe('Component tray'); // not the sell zone: nothing is carried
+    expect(tray.querySelector('.v8-selected-panel')?.textContent).toContain('Treasure Vault');
+    expect(document.querySelector('[data-remodel-hint]')!.textContent).toMatch(/Treasure Vault selected/);
+    expect(document.querySelectorAll('[data-remodel-stage] [data-slot].dl-ok').length).toBe(0);
+    click(slot(12)); // the same tile again: deselected, nothing moved
+    expect(tray.querySelector('.v8-selected-panel')).toBeNull();
+    expect(footer()).toContain('No changes yet');
+    click(slot(12)); click(button(/^Cancel$/));
+    expect(tray.querySelector('.v8-selected-panel')).toBeNull();
+    click(slot(12)); click(document.querySelector('[data-move-selected]')); settle();
+    expect(document.querySelector('[data-drop-tray]')!.getAttribute('aria-label')).toBe('Sell zone');
+    expect(document.querySelectorAll('[data-remodel-stage] [data-slot].dl-ok').length).toBeGreaterThan(0);
+    click(document.querySelector('[data-put-down]'));
+    expect(document.querySelector('[data-remodel-hint]')!.textContent).not.toMatch(/Carrying/);
+  });
 });

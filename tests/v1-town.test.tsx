@@ -14,13 +14,15 @@ import { setShowAllFeatures } from '../src/v04/engine/unlocks';
 import type { CompanyState } from '../src/v04/engine/company';
 import { raidsToClear } from '../src/v04/engine/dungeon';
 import { awaySummary } from '../src/v04/engine/away';
-import { artIdOf, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, todoOf, townArtUrl, townFile, townPiece } from '../src/v04/ui/town/buildings';
+import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, todoOf, townArtUrl, townFile, townPiece } from '../src/v04/ui/town/buildings';
 import { duringFirstDungeon, startStop, todoSides, townStops } from '../src/v04/ui/town/places';
 import { resetTownMemory, TownScreen } from '../src/v04/ui/town/TownScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { inTray } from '../src/v04/ui/hq/inTray';
 import type { NavTarget } from '../src/v04/ui/rooms';
 import type { Act } from '../src/v04/ui/act';
+import { setFeature } from '../src/v04/engine/features';
+import { takeRemodelRequest } from '../src/v04/ui/town/requests';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
@@ -29,13 +31,13 @@ const stopsOf = (c: CompanyState, now = 0) => townStops(c, BUILDINGS.map(b => fa
 const ids = (c: CompanyState, now = 0) => stopsOf(c, now).map(s => (s.kind === 'lot' ? `lot:${s.b.id}` : s.b.id));
 
 describe('the place table (town-d, LANGUAGE §2)', () => {
-  it('13 places in three districts, in street order, with one name each', () => {
-    expect(BUILDINGS).toHaveLength(13);
+  it('13 places and the 4 feature places in three districts, in street order, with one name each', () => {
+    expect(BUILDINGS).toHaveLength(17);
     expect(DISTRICTS.map(d => d.name)).toEqual(['Main Street', 'Industrial Park', 'Uptown']);
     expect(BUILDINGS.map(b => `${b.district}:${b.name}`)).toEqual([
-      'main:Dungeons', 'main:Tavern', 'main:Head Office', 'main:Memo from the Board', 'main:HR',
-      'industrial:Forge', 'industrial:Treasury', 'industrial:Temp Agency', 'industrial:Occupational Health',
-      'uptown:Boardroom', 'uptown:Careers', 'uptown:Buyout', 'uptown:Branch Offices',
+      'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Head Office', 'main:Events', 'main:Memo from the Board', 'main:HR',
+      'industrial:Forge', 'industrial:Treasury', 'industrial:Store', 'industrial:Temp Agency', 'industrial:Occupational Health',
+      'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Buyout',
     ]);
   });
   it('every place opens an existing screen (the planned clinic has none yet)', () => {
@@ -49,6 +51,16 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(t.elevator).toEqual({ room: 'dungeons' });
     expect(t.noticeboard).toEqual({ room: 'town', sheet: 'briefing' });
     expect(t.clinic).toBeNull();
+    expect(t.branches).toEqual({ room: 'branches' }); // S5: Branch Offices is its own room
+  });
+  it('Branch Offices (Tommy: front door): third on the street; supervisors and gold/h; a to-do only when a level-up pays', () => {
+    expect(BUILDINGS.slice(0, 3).map(b => b.id)).toEqual(['elevator', 'tavern', 'branches']);
+    const fresh = facadeOf(BUILDINGS.find(b => b.id === 'branches')!, newPlayerCompany('bo-fresh'), 0, TODAY);
+    expect(fresh.locked).toBe('Opens after Dungeon 1'); // hidden during D1
+    const c = load('3h'); const f = facadeOf(BUILDINGS.find(b => b.id === 'branches')!, c, Date.now(), TODAY);
+    expect(f.locked).toBeUndefined();
+    expect(f.status).toMatch(/^\d+ of \d+ supervised · .+ gold\/h$/);
+    expect(f.count === undefined || f.count === 'Level-up ready').toBe(true);
   });
   it('the art comes from the art library (T today, the S repaint later): every facade, lit layer and part frame is in the build', () => {
     for (const b of BUILDINGS) {
@@ -93,8 +105,8 @@ describe('places from the real state', () => {
     expect(todoOf(f.tavern!)).toBe(1);
     expect(todoOf(f.forge!)).toBe(0); // a closed place has no to-do
     expect(f.elevator!.meter).toEqual({ label: `0 of ${raidsToClear(c, 1)} raids`, value: 0 });
-    expect(buildingLabel(BUILDINGS[1]!, f.tavern!)).toMatch(/^Tavern\. \d+ candidates · next hire free\. Free hire$/);
-    expect(buildingLabel(BUILDINGS[5]!, f.forge!)).toBe('Forge: Opens after Dungeon 1');
+    expect(buildingLabel(BUILDINGS.find(b => b.id === 'tavern')!, f.tavern!)).toMatch(/^Tavern\. \d+ candidates · next hire free\. Free hire$/);
+    expect(buildingLabel(BUILDINGS.find(b => b.id === 'forge')!, f.forge!)).toBe('Forge: Opens after Dungeon 1');
   });
   it('the town fills in: every department open shows nothing closed but the planned clinic', () => {
     const c = setShowAllFeatures(load('8h'), true);
@@ -147,6 +159,21 @@ describe('the stops on the street', () => {
   });
 });
 
+describe('E6: the Dungeon 1 walkthrough gates the Town (introAllows)', () => {
+  it('while the walkthrough runs, only the Tavern (from its beat) or Dungeons alone; the street is never empty', () => {
+    setFeature('intro', true);
+    try {
+      const c = newPlayerCompany('town-intro');
+      const early = ids({ ...c, intro: { beat: 'b0' } } as CompanyState);
+      expect(early).toEqual(['elevator']); // before the Tavern beat: Dungeons stands alone
+      const b4 = ids({ ...c, intro: { beat: 'b4' } } as CompanyState);
+      expect(b4).toContain('tavern');
+      expect(b4.filter(id => id !== 'tavern')).toEqual([]); // every other place waits for the end
+      expect(ids({ ...c, intro: { beat: 'b4', done: true } } as CompanyState).length).toBeGreaterThan(1);
+    } finally { setFeature('intro', null); }
+  });
+});
+
 describe('the Town screen', () => {
   let host: HTMLDivElement, root: Root;
   beforeEach(() => { overlays.reset(); resetTownMemory(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
@@ -165,11 +192,15 @@ describe('the Town screen', () => {
     expect(document.querySelectorAll('.tw-slot')).toHaveLength(n);
     expect([...document.querySelectorAll<HTMLButtonElement>('.tw-b')].filter(b => b.tabIndex === 0)).toHaveLength(1); // roving focus
     expect(card()).toBe('Tavern'); // the free hire
+    expect(document.querySelector('.tw-ticket .tw-go')!.getAttribute('data-intro')).toBe('town-tavern'); // E6's coach mark anchors here
     expect(document.querySelector('.tw-line')!.textContent).toMatch(new RegExp(`^${ids(c).indexOf('tavern') + 1} of ${n} · `));
     key('Home');
     expect(card()).toBe('Dungeons');
-    expect(document.querySelector<HTMLButtonElement>('.tw-arrow.is-prev')!.disabled).toBe(true);
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-arrow.is-next')!.click(); });
+    const prev = document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="prev"]')!;
+    expect(prev.getAttribute('aria-disabled')).toBe('true'); // the kit's StreetArrow: dimmed, a tap does nothing
+    reactAct(() => { prev.click(); });
+    expect(card()).toBe('Dungeons');
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="next"]')!.click(); });
     expect(card()).toBe('Tavern');
     reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-go')!.click(); });
     expect(went).toEqual([{ room: 'hire' }]);
@@ -184,7 +215,7 @@ describe('the Town screen', () => {
     render(c, () => {});
     key('Home');
     const s = stopsOf(c); const t = todoSides(s, 0);
-    const pip = document.querySelector('.tw-arrow.is-next i');
+    const pip = document.querySelector('.k-arrow[data-dir="next"] .k-arrow-count');
     expect(pip?.textContent ?? '0').toBe(String(t.right));
     expect(document.querySelector('.tw-line')!.textContent).toMatch(t.total ? new RegExp(`${t.total} to do$`) : /All caught up$/);
   });
@@ -224,5 +255,57 @@ describe('the Town screen', () => {
     expect(document.querySelector('.tw-take')!.textContent).toMatch(/gold/);
     reactAct(() => { collect!.click(); });
     expect(acts).toHaveLength(1);
+  });
+  it('Tommy: every feature two taps from the Town. Switched-on features have a Directory row that opens them in the Town', () => {
+    setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false);
+    try {
+      const c = setShowAllFeatures(load('3h'), true);
+      const went: NavTarget[] = [];
+      render(c, t => went.push(t), (() => {}) as Act);
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+      const dir = document.querySelector('[role="dialog"][aria-label="Town directory"]')!;
+      expect(dir.querySelector('[data-extra="store"]')).toBeTruthy();
+      expect(dir.querySelector('[data-extra="endless"]')).toBeNull(); // its switch is off: no row
+      reactAct(() => { dir.querySelector<HTMLButtonElement>('[data-extra="store"]')!.click(); });
+      expect(document.querySelector('.tw-feature[role="dialog"][aria-label="Store"]')).toBeTruthy(); // full screen, in the Town
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-feature .ds-back')!.click(); });
+      expect(document.querySelector('.tw-feature')).toBeNull();
+      // Remodel: Dungeons opens with Remodel already open
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+      const dir2 = document.querySelector('[role="dialog"][aria-label="Town directory"]')!;
+      reactAct(() => { dir2.querySelector<HTMLButtonElement>('[data-extra="remodel"]')!.click(); });
+      expect(went.at(-1)).toEqual({ room: 'dungeons' });
+      expect(takeRemodelRequest()).toBe(true);
+    } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
+  });
+  it('Tommy: the feature places are on the street only while their switches are on; Go in opens them in the Town', async () => {
+    setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false);
+    try {
+      const c = load('3h');
+      expect(ids(c)).toContain('store');
+      expect(ids(c)).not.toContain('endless');
+      expect(standsIn('store')).toBe(!townPiece('store')); // the lot stands in until A1's facade lands
+      render(c, () => {}, (() => {}) as Act);
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+      reactAct(() => { document.querySelector<HTMLButtonElement>('[role="dialog"] [data-go="store"]')!.click(); });
+      await reactAct(async () => { await new Promise(r => setTimeout(r, 0)); }); // the Directory walks on the next tick
+      expect(card()).toBe('Store');
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-ticket .tw-go')!.click(); });
+      expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy();
+    } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
+  });
+  it('the lead (DEMO-1): with a raid statement up, Remodel and Temp Agency close it first; the Dungeons place keeps it', () => {
+    const c = { ...setShowAllFeatures(load('3h'), true), lastOutcome: { dungeon: 1 } } as unknown as CompanyState;
+    const acted: unknown[] = []; const went: NavTarget[] = [];
+    render(c, t => went.push(t), (fn => { acted.push(fn); }) as Act);
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+    reactAct(() => { document.querySelector<HTMLButtonElement>('[role="dialog"] [data-extra="remodel"]')!.click(); });
+    expect(acted).toHaveLength(1); // the statement closed
+    expect(went.at(-1)).toEqual({ room: 'dungeons' });
+    takeRemodelRequest();
+    const n = acted.length;
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); }); // walk or go in: never closes it
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); });
+    expect(acted).toHaveLength(n);
   });
 });

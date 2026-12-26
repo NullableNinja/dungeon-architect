@@ -42,6 +42,8 @@ async function openEditor(page, n) {
   const fold = page.locator('.v1p-desk-toggle[aria-expanded="false"]');
   if (!await open.isVisible().catch(() => false) && await fold.isVisible().catch(() => false)) await fold.tap();
   await open.tap();
+  // S5 (Tommy's playtest): Remodel opens on the read; "Edit by hand" opens the editor this spec drives.
+  await page.locator('[data-remodel-edit]').tap();
   const editor = page.locator('[data-franchise-editor]');
   await expect(editor).toBeVisible();
   await expect(editor.locator('[data-remodel-stage] [data-slot]').first()).toBeVisible();
@@ -171,16 +173,18 @@ for (const [n, board] of [[1, 'ring'], [2, 'run']]) {
     await expect(footer(page)).toHaveText('3 changes');
     // a tile, then another tile: a swap
     const t1 = await visibleSlot(page, '.v5-tile-minion_room');
-    await t1.tap();
+    await t1.tap(); // Q1 item 4: a tap selects and shows the tile's card; Move lifts it
+    await expect(page.locator('[data-drop-tray] .v8-selected-panel')).toBeVisible();
+    await page.locator('[data-move-selected]').tap();
     await expect(t1).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => stage(page).locator('[data-slot].dl-ok').count()).toBeGreaterThan(0);
     await (await visibleSlot(page, '.dl-ok:not(.v5-tile-corridor)', Number(await t1.getAttribute('data-slot')))).tap();
     await expect(footer(page)).toHaveText('4 changes');
-    // a tile, then Remove in the sell zone
+    // a tile, then Remove on its card
     const t2 = await visibleSlot(page, '.v5-tile-trap');
     const t2At = Number(await t2.getAttribute('data-slot'));
     await t2.tap();
-    await expect(page.locator('[data-drop-tray]')).toHaveAttribute('aria-label', 'Sell zone');
+    await expect(page.locator('[data-drop-tray] .v8-selected-panel')).toBeVisible();
     await page.locator('[data-drop-tray]').getByRole('button', { name: /^Remove/ }).tap();
     await expect(footer(page)).toHaveText('5 changes');
     await expect(stage(page).locator(`[data-slot="${t2At}"]`)).toHaveClass(/v5-tile-corridor/);
@@ -189,6 +193,7 @@ for (const [n, board] of [[1, 'ring'], [2, 'run']]) {
     // a refused tap says why and keeps it in hand; tapping it again puts it down
     const t3 = await visibleSlot(page, ':not(.v5-tile-corridor):not(.v5-tile-start)');
     await t3.tap();
+    await page.locator('[data-move-selected]').tap();
     await expect.poll(() => stage(page).locator('[data-slot].dl-ok, [data-slot].dl-bad').count()).toBeGreaterThan(0);
     const refuse = await visibleSlot(page, '.dl-bad', Number(await t3.getAttribute('data-slot')));
     if (refuse) { await refuse.tap(); await expect(page.locator('[data-drop-badge="bad"]')).toBeVisible(); await expect(footer(page)).toHaveText('4 changes'); }

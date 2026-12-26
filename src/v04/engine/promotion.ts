@@ -1,7 +1,8 @@
 import { buyAttribute } from './actions';
 import type { CompanyState } from './company';
 import { CREW_SLOTS, MAX_RANK, MONSTER_LEVEL_CAP, TUNING, UNLOCKS } from './data';
-import { DESKS, GEMS, offlineCapHours, reviewRaids } from './data05';
+import { DESKS, GEMS, RAID, offlineCapHours, raidIncomePerHour, reviewRaids } from './data05';
+import { branchRate } from './branches'; // v1 E8: the promotion estimate counts supervisor pay
 import { TIER_UNLOCK_RANK } from './data07';
 import { DIRECTOR_TUNING } from './directors';
 import { attributeCost, rankCap } from './economy';
@@ -85,4 +86,58 @@ export function trainToPromotion(c0: CompanyState, full = false): { levels: numb
   }
   const complete = CORES.every(k => c.attributes[k] >= rankCap(c.rank));
   return { levels, cost, after: full ? { ...c, gold: c0.gold - cost } : c, complete };
+}
+
+// ---------- v1 E8: the promotion target with a time estimate (lead, for Q2's "2 h or less a rank" guard) ----------
+export interface PromotionEta {
+  /** The rank the company would file for next. */
+  rank: number;
+  /** Gold still to find for the training to that rank (after the gold in hand), and the gold an hour the estimate assumes. */
+  gold: number; goldPerHour: number;
+  /** Review raids still to win. */
+  raids: number;
+  /** The estimate: the slower of the training gold and the review raids, in minutes (0 = ready now). */
+  minutes: number;
+}
+/**
+ * How long to the next promotion at today's income: the training still to buy (every attribute to this rank's cap, the
+ * engine's own prices, so economy v2 and any flattening of the training curve are read live) less the gold in hand,
+ * over the frontier's raid gold an hour plus the supervisors' pay; or the review raids still owed at the design raid
+ * length, whichever is longer. Null at the top of the ladder, or while the dungeon caps hold the next rank back.
+ */
+export function promotionEta(c: CompanyState): PromotionEta | null {
+  if (c.rank >= MAX_RANK || rankCapped(c)) return null;
+  const v = careerView(c);
+  const cost = trainToPromotion(c, true).cost;
+  const gold = Math.max(0, cost - Math.max(0, c.gold));
+  const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1);
+  const supervisors = c.dungeons.reduce((t, d) => t + (d.manager ? branchRate(c, d) : 0), 0);
+  const goldPerHour = (frontier ? raidIncomePerHour(frontier.n) : 0) + (Number.isFinite(supervisors) ? supervisors : 0);
+  const raids = Math.max(0, v.review - v.raids);
+  const goldMin = gold <= 0 ? 0 : goldPerHour > 0 ? (gold / goldPerHour) * 60 : Infinity;
+  const raidMin = raids * RAID.raidMinutesTarget;
+  return { rank: c.rank + 1, gold, goldPerHour, raids, minutes: Math.max(goldMin, raidMin) };
+}
+/** "about 40 min" / "about 2.5 h" / "about 30 h" / "under a minute" (minutes to 5 from 10, hours to the half hour, whole hours from 10). */
+export function etaText(minutes: number): string {
+  if (!Number.isFinite(minutes)) return 'a long while';
+  if (minutes < 1) return 'under a minute';
+  if (minutes < 10) return `about ${Math.round(minutes)} min`;
+  if (minutes < 60) return `about ${Math.min(55, Math.round(minutes / 5) * 5)} min`;
+  if (minutes >= 600) return `about ${Math.round(minutes / 60)} h`;
+  const h = Math.round(minutes / 30) / 2;
+  return `about ${h % 1 ? h.toFixed(1) : h} h`;
+}
+/**
+ * The rank card's goal line: the dungeon cap's reason when it holds the next rank back ("Rank 3 opens at Dungeon 3"),
+ * otherwise the target with its estimate ("Rank 5: about 40 min of training", or "Rank 5 is ready: file for promotion").
+ * Null at the top of the ladder.
+ */
+export function rankGoalLine(c: CompanyState): string | null {
+  if (c.rank >= MAX_RANK) return null;
+  if (rankCapped(c)) return whyCapped(c, 'rank');
+  const eta = promotionEta(c)!;
+  if (eta.minutes <= 0) return `Rank ${eta.rank} is ready: file for promotion`;
+  const what = eta.gold > 0 && eta.raids > 0 ? 'training and review raids' : eta.gold > 0 ? 'training' : 'review raids';
+  return `Rank ${eta.rank}: ${etaText(eta.minutes)} of ${what}`;
 }

@@ -8,14 +8,20 @@ import { Popup } from './shell/Popup'; // Package D prototype 07
 import './unlocks.css';
 import { useCues } from './juice/sfx'; // v1 juice R-008
 import { RemodelEmblem } from './art05'; // doc 48 B4
+import { HelpButton } from './help/Help'; // v1.0 S6 (Q1-012)
+import { pageOfFeature } from './help/seen';
 
-/** One quiet line for the next department still closed among `ids`, or nothing when they are all open. */
+/** One quiet line for the next department still closed among `ids` (with a "?" to its Handbook page), or nothing when they are all open. */
 export function LockedChip({ company, ids, className = '' }: { company: CompanyState; ids: readonly FeatureId[]; className?: string }) {
   const next = nextLocked(company, ids);
   if (!next) return null;
+  const page = pageOfFeature(next);
+  const nameId = `v8u-chip-${next}`;
+  // v1.0 S6 (Q1-012): a number with no why ("Opens after Dungeon 4") gets a "?" to the department's Handbook page.
   return <p className={`v8u-chip ${className}`} data-locked={next}>
-    <span className="v8u-chip-name">{featureUnlock(next).name}</span>
+    <span className="v8u-chip-name" id={nameId}>{featureUnlock(next).name}</span>
     <span className="v8u-chip-when">{opensAtLabel(next)}</span>
+    {page && <HelpButton topic={page} company={company} className="v8u-chip-why" label="What is this department?" describedBy={nameId} />}
   </p>;
 }
 

@@ -4,12 +4,17 @@
 // - #8: one tap does the whole job: post every idle monster, take every free training level, train a full round toward
 //   promotion (the row says where promotion is), and do a paid room or trap upgrade in place instead of opening a drawer.
 import type { CompanyState } from '../../engine/company';
-import { upgradeTile } from '../../engine/dungeon';
+import { dungeonOf, stationedIn, upgradeTile } from '../../engine/dungeon';
+import { dungeonName } from '../../engine/data05';
+import { themeText } from '../../engine/content05';
 import { abbreviate } from '../../engine/format';
 import { NEXT_STEPS_MAX, nextSteps, type NextStep } from '../../engine/nextStep';
-import { idleMonsters, staffAll } from '../../engine/staffing';
+import { idleMonsters, relocateSource, relocateTeam, staffAll } from '../../engine/staffing';
+import { hire, tavernRarities } from '../../engine/actions';
+import { hireCostFor } from '../../engine/roster';
 import { applyTrainBatch, promotionPath, trainBatch } from './batch';
 
+const nameOf = (d: { n: number; theme: Parameters<typeof themeText>[0] }) => dungeonName(d.n, themeText(d.theme).name);
 const GATE_NAME = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' } as const;
 const safe = (fn: (c: CompanyState) => CompanyState) => (c: CompanyState): CompanyState => { try { return fn(c); } catch { return c; } };
 
@@ -22,6 +27,10 @@ export function batchStep(c: CompanyState, s: NextStep): NextStep {
     return { ...s, text: k > 1 ? `Post all ${plan.moves.length} idle monsters` : s.text, go: { apply: true }, apply: safe(x => staffAll(x).company) };
   }
   if (s.id.startsWith('boss-desk:') && 'boss' in s.go && idleMonsters(c).length === 0) {
+    // H1, Q1-004 (20261226-claude-h1-006): with a free hire waiting, one tap hires, and a new hire guards an empty boss
+    // room first (staffing's COVER_ORDER), so the card does the whole job instead of pointing at an empty break room.
+    const free = c.raid ? -1 : c.tavern.candidates.findIndex((type, i) => hireCostFor(c, type, tavernRarities(c)[i]) === 0);
+    if (free >= 0) return { ...s, text: `Hire a monster for the ${GATE_NAME[s.go.boss]}`, why: 'A free hire is waiting. New hires guard an empty boss room first, so parties have to fight there.', cost: 'Free', go: { apply: true }, apply: safe(x => hire(x, free)) };
     return { ...s, text: `Move a monster into the ${GATE_NAME[s.go.boss]}`, why: 'Nobody is idle. Tap the room: one tap moves a room guard in, so parties have to fight there.' };
   }
   if (s.id.startsWith('train-free:')) {
@@ -51,10 +60,21 @@ export function batchStep(c: CompanyState, s: NextStep): NextStep {
 export function uxNextSteps(c: CompanyState, now: number, today: string, max = NEXT_STEPS_MAX): NextStep[] {
   const seen = new Set<string>();
   const out: NextStep[] = [];
+  // Q1-006 (S2/R2): while a new dungeon stands empty and a team can move in, the job is Relocate. Now says exactly that
+  // (the statement's red button and the Defend fix chip say the same), never a different first step.
+  const fresh = [...c.dungeons].reverse().find(d => stationedIn(d).length === 0);
+  const from = fresh && !c.raid ? relocateSource(c, fresh.n) : null;
+  if (fresh && from !== null) {
+    const name = nameOf(dungeonOf(c, from));
+    out.push({ id: `relocate:${fresh.n}`, text: `Relocate the team from ${name}`, why: `${nameOf(fresh)} has nobody on duty. One tap moves the ${name} team in, strongest to the Heart first.`,
+      cost: 'Free', free: true, go: { apply: true }, apply: safe(x => relocateTeam(x, from, fresh.n, Date.now())) });
+    seen.add(out[0]!.id);
+  }
   for (const s of nextSteps(c, now, today, max)) {
     const b = batchStep(c, s);
-    if (seen.has(b.id)) continue;
+    if (seen.has(b.id) || out.length >= max) continue;
     seen.add(b.id); out.push(b);
   }
   return out;
 }
+

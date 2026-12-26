@@ -127,11 +127,11 @@ describe('the raid column: nothing is lost, it folds around the board', () => {
     const sheet = document.querySelector('[data-raid-mode-sheet]')!;
     expect(sheet).toBeTruthy();
     const group = sheet.querySelector('[role="group"][aria-label="Autopilot"]')!;
-    expect([...group.querySelectorAll('.rr-mode-row > button')].map(b => b.textContent)).toEqual(['Off', 'Auto-roll', 'Auto-path', 'Auto-continue']);
+    expect([...group.querySelectorAll('.rr-mode-row > button')].map(b => b.textContent)).toEqual(['Off', 'Auto-roll', 'Autopilot', 'Auto-continue']); // H1 / lead: the path mode is called Autopilot (LANGUAGE, audit F-09)
     expect(group.querySelector('[aria-pressed="true"]')!.textContent).toBe('Off');
     expect(group.textContent).toContain('You roll and choose every move.');
     expect(buttonNamed(group, /^Help: /)).toBeTruthy();
-    click(buttonNamed(group, /^Auto-path$/));
+    click(buttonNamed(group, /^Autopilot$/));
     expect(picked).toEqual(['path']);
     const speed = sheet.querySelector('[role="group"][aria-label="Speed"]')!;
     expect([...speed.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×', '2×', '4×']);

@@ -65,4 +65,4 @@ export function nextDungeonReason(d: DungeonState): string {
 }
 
 /** Remodel's Review button before any change. */
-export const REMODEL_REVIEW_REASON = 'Make a change first: tap two tiles to swap them';
+export const REMODEL_REVIEW_REASON = 'Make a change first: move, add or remove a room';

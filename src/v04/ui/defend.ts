@@ -9,6 +9,7 @@ import { collectAll } from '../engine/away';
 import { dismissOutcome, startRaid } from '../engine/raid';
 import { autoStaff, breakRoom, relocateSource, relocateTeam } from '../engine/staffing';
 import { THREAT_LABEL, threatRead, type ThreatLevel } from '../engine/threat';
+import { BOSS_GATES, type BossGate } from '../engine/types';
 
 /** What tapping the Defend button does. */
 export type DefendMode =
@@ -65,10 +66,20 @@ export function previewRaid(c: CompanyState, n: number): { party: string; threat
   let raid: CompanyState;
   try { raid = startRaid(c.lastOutcome ? dismissOutcome(c) : c, n); } catch { return null; }
   const reads = threatRead(raid);
-  const threat = !reads.length ? null : reads.some(t => !t.staffed) ? 'unstaffed'
+  // Q1-003: "empty" is the board's read (the gate's posts), so Defend and the board cannot disagree. A gate the preview
+  // could not simulate while the board shows someone on duty counts as the worst staffed read, Risky.
+  const threat = !reads.length ? null : emptyBossGate(c, n) ? 'unstaffed' : reads.some(t => !t.staffed) ? 'risky'
     : reads.some(t => t.level === 'risky') ? 'risky' : reads.some(t => t.level === 'even') ? 'even' : 'favoured';
   return { party: raid.raid!.info.name, threat };
 }
+
+/** The first boss room ahead with nobody posted, read exactly as the board reads it (`d.bosses[gate]`); null if all are posted. */
+export function emptyBossGate(c: CompanyState, n: number): BossGate | null {
+  const d = dungeonOf(c, n);
+  return BOSS_GATES.find(g => !(d.bosses[g] ?? []).length) ?? null;
+}
+/** The Defend status for an empty boss room names it (Q1-003): "Mini-boss room empty". */
+export const GATE_ROOM: Record<BossGate, string> = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' };
 
 /** v1.0 UX pass 2 (C3): characters the Defend status shows in full at 360–390 px (two lines). */
 export const STATUS_FIT = 26;
@@ -97,7 +108,8 @@ export function defendState(c: CompanyState, opts: { awayPending?: boolean; thre
   // The threat leads (it is the decision), then the party: "Risky · The One-Man Committee".
   // v1.0 UX pass 2 (C3): the status line must fit (it was cut off: "Boss room empty · The…"). An empty boss room says
   // only that (the fix is the point); a long party name drops out of the line (it stays on the Incident Report).
-  const word = threat ? THREAT_WORD[threat] : null;
+  const empty = threat === 'unstaffed' ? emptyBossGate(base, d.n) : null;
+  const word = threat ? (empty ? `${GATE_ROOM[empty]} room empty` : THREAT_WORD[threat]) : null;
   const full = [word, d.cleared ? 'Replay' : null, threat === 'unstaffed' ? null : party ?? null].filter(Boolean).join(' · ');
   const detail = full.length <= STATUS_FIT ? full : [word, d.cleared ? 'Replay' : null].filter(Boolean).join(' · ') || (party ?? '');
   if (opts.awayPending) return { mode: 'collect', label: 'Defend', status: 'Collect first', target: d.n, party, threat };

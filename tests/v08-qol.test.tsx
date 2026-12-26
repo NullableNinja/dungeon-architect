@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { hire, levelItem, grantItem } from '../src/v04/engine/actions';
@@ -34,6 +35,11 @@ const crew = (c: CompanyState, levels: number[], type: MonsterInstance['type'] =
   ...c, nextUid: c.nextUid + levels.length,
   monsters: [...c.monsters, ...levels.map((level, i): MonsterInstance => ({ uid: `m:x${i}`, type, level, xp: 0, gear: {}, rarity: 'common', name: `Extra ${i}` }))],
 });
+
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); tests/currency-merge.test.ts covers the merge.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('v0.8 WP-07: recruits worth having', () => {
   it('contract recruits join at the top-five average level and out-power a common of that level', () => {
@@ -176,7 +182,8 @@ describe('v0.8 WP-10: staffing, names and bug sweep', () => {
     expect(fighterLabel('Bartholomew the Unbearable')).toBe('Bartholomew');
     expect(fighterLabel('Ann Lee')).toBe('Ann Lee');
     const html = renderToStaticMarkup(<CompanyScreen company={newCompany('train')} act={act} />);
-    expect(html).toMatch(/This rank: 0 of 50 training levels \(10 per attribute\)/);
+    expect(html).toMatch(/<span>Upgrades this rank<\/span><span>0 of 50<\/span>/); // S5: the labelled meter (Lane 4 glossary: Upgrade)
+    expect(html).toContain('every attribute to Lv 10');
   });
 });
 
