@@ -5484,3 +5484,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gold shown in each dungeon's magnitude (20h: 4.72aa), with prices keeping their minutes-of-income cost.
 - Partners chip "Partners 0 · offer +158" and +3% each.
 - review.cjs: lane3 at 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l3-008.md).
+
+<!-- change: 20261226-claude-redesign-l3-009 -->
+### 20261226-claude-redesign-l3-009 — Redesign v2 Lane 3: Partners offer from the deepest cleared dungeon
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Docs only.
+- Wallet chip at 20h: "Partners 0 · offer +125" (D12 cleared), matching Lane 4's HQ and Buyout. Draft numbers. [Work log](worklogs/claude/20261226-claude-redesign-l3-009.md).

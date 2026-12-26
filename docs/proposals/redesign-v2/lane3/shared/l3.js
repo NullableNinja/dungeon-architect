@@ -11,6 +11,7 @@
     [150, 15, 'common', 2], [15e3, 30, null, 2], [1.5e6, 45, 'uncommon', 3], [1.5e9, 60, null, 3], [1.5e12, 75, 'rare', 4], [1.5e15, 90, null, 4], [1.5e18, 100, 'epic', 5],
     [1.5e21, 110, null, 5], [1.5e24, 120, 'legendary', 6], [1.5e27, 130, null, 6], [1.5e30, 140, 'mythic', 7], [1.5e33, 150, null, 7], [1.5e36, 160, 'absurd', 8]];
   const FRONT_OF = { fresh: 1, '3h': 3, '20h': 13 };
+  const CLEARED = { fresh: 0, '3h': 2, '20h': 12 }; // deepest cleared dungeon on each golden save
   // Bones fold into gold (merge map, LANGUAGE §2b): 1 bone = 1 gold at today's prices. Then every gold amount is moved into its
   // dungeon's magnitude (N10): M = the ladder's takings at the frontier ÷ the save's takings today, so a price keeps the same
   // number of minutes of income it costs in the live game (20 h: 224K/h → 1.5aa/h). Power, souls and gems are not rescaled.
@@ -33,8 +34,9 @@
     d.front = f;
   }
   // Silent Partners (draft B, doc 70): +3% each; the offer at dungeon D is ⌊(D−3)^2.2⌋; worth selling when a sale doubles the bonus.
-  const partnerOffer = (front) => (front >= 5 ? Math.floor(Math.pow(front - 3, 2.2)) : 0);
-  for (const k of ['fresh', '3h', '20h']) { D[k].partners = 0; D[k].partnerOffer = partnerOffer(D[k].front); }
+  // The offer uses the deepest CLEARED dungeon (the engine's rule, as Lane 4's HQ and Buyout show it).
+  const partnerOffer = (cleared) => (cleared >= 5 ? Math.floor(Math.pow(cleared - 3, 2.2)) : 0);
+  for (const k of ['fresh', '3h', '20h']) { D[k].cleared = CLEARED[k]; D[k].partners = 0; D[k].partnerOffer = partnerOffer(CLEARED[k]); }
   const partnersWorth = (held, offer) => 1 + 0.03 * (held + offer) >= 2 * (1 + 0.03 * held);
   const RAR = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'absurd'];
   const LETTER = { common: 'C', uncommon: 'U', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M', absurd: 'A' };
@@ -93,7 +95,7 @@
     const f = frontOf(d);
     if (m.id === 'souls') return f >= 3 || d.nodes > 0;
     if (m.id === 'redtape') return f >= 2;
-    if (m.id === 'partners') return f >= 5;
+    if (m.id === 'partners') return (d.cleared || 0) >= 5;
     return true;
   };
   function wrow(m, d, K) {
