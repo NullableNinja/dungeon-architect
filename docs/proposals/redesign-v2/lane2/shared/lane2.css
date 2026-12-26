@@ -35,7 +35,9 @@
 
 /* ---- detail (monster file) ---- */
 .l2-hero { display: grid; grid-template-columns: 136px 1fr; gap: var(--s3); align-items: center; padding: var(--s3) var(--gutter) var(--s2); }
-.l2-hero-art { position: relative; width: 136px; height: 136px; border-radius: var(--r-card); background: radial-gradient(ellipse at 50% 60%, var(--v9-page-hi), var(--surface-folder)); box-shadow: inset 0 -5px 0 var(--rc, var(--edge)), var(--lift-1); }
+.k-hero--row .l2-hero-art img { width: 112px; height: 112px; }
+.k-hero--row > div:last-child { width: 100%; }
+.l2-hero-art { position: relative; width: 112px; height: 112px; border-radius: var(--r-card); background: radial-gradient(ellipse at 50% 60%, var(--v9-page-hi), var(--surface-folder)); box-shadow: inset 0 -5px 0 var(--rc, var(--edge)), var(--lift-1); }
 .l2-hero-art img { width: 136px; height: 136px; }
 .l2-hero h2 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
 .l2-hero-m { margin: 2px 0 var(--s2); font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
@@ -126,6 +128,6 @@
 @keyframes l2-fade { 0%, 70% { opacity: 1; } to { opacity: 0; } }
 
 /* detail rooms: the kit's title bar sits on .ds-app under the HUD; the body host starts under it */
-.l2-under-title { top: calc(var(--hud-h) + var(--title-h)); }
+
 .ds-chip > img.ds-art { width: 24px; height: 24px; }
 .ds-seg button[aria-checked='true'] { background: var(--v9-page-hi); color: var(--text); box-shadow: var(--lift-1); }

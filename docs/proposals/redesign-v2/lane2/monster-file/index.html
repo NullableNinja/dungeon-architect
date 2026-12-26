@@ -53,7 +53,8 @@
       const stat = (l, v, ic) => `<div class="k-stat"><small>${K.icon('ui/' + ic, '', 'ds-art', 14)} ${l}</small><b>${K.fmt(v)}</b></div>`;
       let pane = '';
       if (ui.tab === 'overview') {
-        pane = `<div class="k-stats mf-stats">${stat('HP', m.stats.hp, 'stat-hp.webp')}${stat(m.stats.mag > m.stats.atk ? 'Magic' : 'Attack', Math.max(m.stats.atk, m.stats.mag), m.stats.mag > m.stats.atk ? 'stat-magic.webp' : 'stat-attack.webp')}${stat('Defence', m.stats.def, 'stat-defence.webp')}${stat('Resistance', m.stats.res, 'stat-resistance.webp')}${stat('Speed', m.stats.spd, 'stat-speed.webp')}<div class="k-stat"><small>Level</small><b>${m.level} of ${m.cap}</b></div></div>` +
+        pane = `<div class="k-stats mf-stats">${stat('HP', m.stats.hp, 'stat-hp.webp')}${stat(m.stats.mag > m.stats.atk ? 'Magic' : 'Attack', Math.max(m.stats.atk, m.stats.mag), m.stats.mag > m.stats.atk ? 'stat-magic.webp' : 'stat-attack.webp')}${stat('Defence', m.stats.def, 'stat-defence.webp')}${stat('Resistance', m.stats.res, 'stat-resistance.webp')}${stat('Speed', m.stats.spd, 'stat-speed.webp')}<div class="k-stat"><small>Level</small><b>Lv ${m.level}</b></div></div>` +
+          `<p style="margin-top:8px">${K.lock(`Level cap ${m.cap} · +25 at your next promotion`)}</p>` +
           `<p class="k-why" style="margin-top:12px">${M.ROLE_LABEL[m.role]}: ${ROLE_LINE[m.role]}</p>`;
       } else if (ui.tab === 'gear') {
         const slots = ['weapon', 'armor', 'trinket'].map(sl => { const g = m.gear[sl]; return g ? `<div class="l2-slot" data-r="${g.rarity}">${g.art ? `<img class="ds-art" src="${M.gearArt(g.art)}" alt="">` : ''}<b>${K.esc(g.name)}</b><small>${sl === 'armor' ? 'Armour' : sl[0].toUpperCase() + sl.slice(1)} · Lv ${g.level}</small></div>` : `<div class="l2-slot"><b>Empty</b><small>${sl}</small></div>`; }).join('');
@@ -90,11 +91,11 @@
         }).join('') + `<button type="button" class="k-row ds-press" data-toast="${K.esc(m.name)} is off duty. Keeps their gear.">${K.icon('ui/ui-leave.webp', '')}<span><span class="k-row-t">Break room</span><span class="k-row-m">Off duty: keeps gear, doesn't fight or earn</span></span>${K.svg.next}</button></div>`, { tall: true, why: '' });
 
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ui.tab === 'career' ? ['gems', s.gems] : ['souls', s.souls] })}` + K.titlebar('Crew', 'Monster file', { backHref: `../crew/index.html#${key === '20h' ? '20h' : key === 'fresh' ? 'fresh' : '3h'}` }) +
-        `<div class="ds-body-host l2-under-title"><section class="k-room is-paper">` +
-        `<div class="k-scroll k-scroll--flush"><div class="l2-hero"><div class="l2-hero-art" data-r="${m.rarity}"><img class="ds-art" src="${M.monsterArt(s, m)}" alt=""><span class="k-lv" style="position:absolute;left:6px;top:6px">Lv ${m.level}</span></div>` +
-        `<div><h2>${K.esc(m.name)}</h2><p class="l2-hero-m">${K.esc(m.typeName)} · ${M.ROLE_LABEL[m.role]} · ${U.rar(K, m.rarity)}</p>` +
-        `<div class="l2-power">${K.icon(U.POWER_ICON, '')}<span><small>Power</small><br><b>${K.fmt(m.power + (ui.equipped ? best.delta : 0))}</b></span></div>` +
-        `<div class="l2-xp" aria-label="Level ${m.level} of ${m.cap}, ${m.xp}% to the next"><i style="width:${m.xp}%"></i></div></div></div>` +
+        `<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
+        `<div class="k-scroll k-scroll--flush"><div class="k-hero k-hero--row"><div class="l2-hero-art" data-r="${m.rarity}"><img class="ds-art" src="${M.monsterArt(s, m)}" alt=""><span class="k-lv" style="position:absolute;left:6px;top:6px">Lv ${m.level}</span></div>` +
+        `<div><h2>${K.esc(m.name)}</h2><p class="k-hero-m">${K.esc(m.typeName)} · ${M.ROLE_LABEL[m.role]} · ${U.rar(K, m.rarity)}</p>` +
+        `<div class="k-power"><small>Power</small><span class="l2-power">${K.icon(U.POWER_ICON, '')}<b>${K.num(m.power + (ui.equipped ? best.delta : 0))}</b></span></div>` +
+        `<div class="l2-xp" aria-label="${m.xp}% of the way to Lv ${m.level + 1}"><i style="width:${m.xp}%"></i></div></div></div>` +
         `<div class="mf-postrow" style="padding:0 16px 8px"><button type="button" class="ds-chip ds-press" data-open="mf-post">${(m.post || ui.posted) ? K.icon('ui/ui-dungeons.webp', '') : ''}${K.esc(post)}</button>` +
         `<div class="mf-nav"><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Previous monster" data-act="go" data-d="-1" ${i <= 0 ? 'aria-disabled="true"' : ''}>${K.svg.back}</button><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Next monster" data-act="go" data-d="1" ${i >= order.length - 1 ? 'aria-disabled="true"' : ''}>${K.svg.next}</button></div></div>` +
         `<div class="l2-advice${hold ? ' is-hold' : ''}">${K.icon(hold ? 'ui/stamp-risky.webp' : 'ui/emblem-goal_now.webp', '')}<span>${K.esc(advice)}</span></div>` +

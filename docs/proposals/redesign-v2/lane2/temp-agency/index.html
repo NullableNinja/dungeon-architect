@@ -42,24 +42,24 @@
 
   window.ROOM = {
     lane: 2, id: 'temp-agency', title: 'Temp Agency', type: 'list',
-    summary: 'Cover staff, shown where they cover: temps as dashed cut-outs in the posts they fill, with their total cost per raid and when they go home; the acting supervisor as a card with a bar to "permanent". The Temp Agency is one screen for both doors (Main Street and the Staff sheet).',
+    summary: 'Cover crew, shown where they cover: temps as dashed cut-outs in the posts they fill, with their total cost per raid and when they go home; the acting supervisor as a card with a bar to "permanent". The Temp Agency is one screen for both doors (Main Street and the Posts sheet).',
     why: 'Temps fill empty posts at 70% strength for a salary from every raid. They go home when a real monster takes the post.',
     states: [['locked', 'Locked (fresh)'], ['open', 'Open · 8 empty posts'], ['hired', '8 temps on duty'], ['acting', 'Acting supervisor']],
     render(st, _d, K) {
       if (ui.st !== st) ui = { st, sent: false, called: null };
       const s = M.save(SAVE[st]); const d = s.dungeons[0];
-      const head = (sub) => `<div class="ds-app">${K.hud({ rank: s.rank, ring: .2, gold: s.gold, second: ['souls', s.souls] })}` + K.titlebar('Staff', st === 'acting' ? 'Supervisor' : 'Temp Agency', { backHref: st === 'acting' ? '../../lane1/dungeons/index.html#fresh' : U.room('staffing', '3h') }) +
-        `<div class="ds-body-host l2-under-title"><section class="k-room is-paper"><div class="k-scroll" style="padding-top:8px">${sub}`;
+      const head = (sub) => `<div class="ds-app">${K.hud({ rank: s.rank, ring: .2, gold: s.gold, second: ['souls', s.souls] })}` + K.titlebar(st === 'acting' ? 'Dungeons' : 'Posts', st === 'acting' ? 'Supervisor' : 'Temp Agency', { backHref: st === 'acting' ? '../../lane1/dungeons/index.html#fresh' : U.room('staffing', '3h') }) +
+        `<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll" style="padding-top:8px">${sub}`;
       const foot = (dock) => `</div><div class="k-dock">${dock}</div></section></div>${K.bar('town', { defend: { compact: true, sub: 'Fair' } })}</div>`;
       if (st === 'locked') {
-        return head(`<div class="ds-empty">${K.icon('ui/ui-lock.webp', '')}<p class="ds-title">Opens after Dungeon 3</p><p class="k-why">Clear Dungeon 3 (repel 8 parties there) and temps can cover empty posts.</p></div>` +
-          `<div class="ta-card"><h3>What a temp is</h3><p class="k-why">70% as strong as a hire. No levels, no gear. Paid from every raid's takings.</p></div>`) +
+        return head(`<div class="ds-empty">${K.icon('ui/ui-lock.webp', '')}<p class="ds-title">Opens after Dungeon 3</p><p class="k-why">Clear Dungeon 3 (8 parties) to open it.</p></div>` +
+          `<div class="ta-card"><h3>What a temp is</h3><p class="k-why">70% as strong as a hire, paid per raid.</p></div>`) +
           foot(K.next({ title: 'Hire at the Tavern meanwhile', meta: '2 free hires left · fills an empty post for good', go: 'Hire', img: 'ui/ui-tavern.webp', attrs: `data-goto-room="${U.room('tavern', 'fresh', 'from=town')}"` }));
       }
       if (st === 'acting') {
         const left = ACTING.need - ACTING.won;
-        return head(`<div class="ta-card ta-sup">${K.icon('ui/bust-supervisor-basement.webp', '')}<div><h3>${ACTING.name} <span class="l2-cover">acting</span></h3><p class="k-why">Runs D1 while you're away at ${ACTING.pct}% of a supervisor's pay.</p></div></div>` +
-          `<div class="ta-card"><h3>Permanent in ${left} raids</h3><div class="l2-bar" style="height:12px" aria-label="${ACTING.won} of ${ACTING.need} raids"><i style="width:${ACTING.won / ACTING.need * 100}%"></i></div><p class="k-why" style="margin-top:6px">${K.frac(ACTING.won, ACTING.need)} parties repelled in D1. At ${ACTING.need} of ${ACTING.need} the job is permanent, free: full pay plus gems.</p></div>` +
+        return head(`<div class="ta-card ta-sup">${K.icon('ui/bust-supervisor-basement.webp', '')}<div><h3>${ACTING.name} <span class="l2-cover">acting</span></h3><p class="k-why">Runs D1 while you're away, at ${ACTING.pct}% pay.</p></div></div>` +
+          `<div class="ta-card"><h3>Permanent in ${left} raids</h3><div class="l2-bar" style="height:12px" aria-label="${ACTING.won} of ${ACTING.need} raids"><i style="width:${ACTING.won / ACTING.need * 100}%"></i></div><p class="k-why" style="margin-top:6px">${K.frac(ACTING.won, ACTING.need)} repelled in D1. Then permanent and free.</p></div>` +
           `<dl class="l2-kv"><dt>Pay now</dt><dd>${ACTING.pct}% of gold and souls</dd><dt>Banks takings for</dt><dd>${ACTING.bank}h</dd><dt>Gems and gear</dt><dd>after permanent</dd></dl>`) +
           foot(`<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">Collect<small class="ds-reason">Starts earning on your next raid</small></button>`);
       }
@@ -68,7 +68,7 @@
       const bossEmpty = d.posts.filter(p => p.kind === 'boss').reduce((t, p) => t + p.cap - p.who.length, 0);
       const cost = temps * d.tempSalary;
       const summary = temps ? `<div class="k-notice"><p>${temps} temps on duty · ${K.fmt(cost)} gold from every raid</p><span class="k-more">${d.tempSalary} each</span></div>` : '';
-      const body = `${summary}<div class="ta-card"><h3>D${d.n} · ${K.esc(d.name)}: ${K.frac(d.staffed, d.desks)} posts filled by crew</h3><p class="k-why">A temp fights at 70%, never levels or wears gear, and goes home when a real monster takes the post.</p></div>` +
+      const body = `${summary}<div class="ta-card"><h3>D${d.n} · ${K.esc(d.name)}: ${K.frac(d.staffed, d.desks)} posts filled by crew</h3><p class="k-why">Temps fight at 70% and leave when crew takes the post.</p></div>` +
         `<div class="k-section"><h2>Posts</h2><small>dashed = temp</small></div><div class="l2-board">${postsView(K, s, d, temps)}</div>`;
       let dock;
       if (temps) dock = `<div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="send">Send temps home</button><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${U.room('tavern', 'fresh')}"><span>Hire to replace</span><span class="k-btn-sub">2 free · no salary</span></button></div>`;

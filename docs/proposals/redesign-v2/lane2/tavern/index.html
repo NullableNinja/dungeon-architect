@@ -27,7 +27,7 @@
   const rerender = (K, st) => { document.querySelectorAll('[data-screen] .is-open').forEach(el => K.close(el)); K.go(st); };
   const ROLE_LINE = { tank: 'Draws attacks', bruiser: 'Hits hard', caster: 'Magic damage', support: 'Heals the room' };
 
-  /** The order sizes: ×1, ×10, Max (= the posts that pay, P-L2-1, after the idle are posted). */
+  /** The order sizes: ×1, ×10, Max (= the paying posts, P-L2-1, after the idle are posted). */
   function order(s, size) {
     const p = M.staffPlan(s).fill, h = s.hire;
     if (size === '1') return { n: h.x1.n, gold: h.x1.gold, short: h.x1.short };
@@ -54,15 +54,15 @@
       const sizes = `<div class="ds-seg tv-sizes" role="radiogroup" aria-label="How many to hire">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${ui.size === k}" aria-pressed="${ui.size === k}" data-act="size" data-k="${k}">${l}</button>`).join('')}</div>`;
       let line, primary;
       if (ui.size === 'max' && !o.n) {
-        line = o.posted ? `Your ${o.posted} idle monsters can fill every post that pays. No hire needed.` : 'Every post that pays is filled.';
-        primary = o.posted ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${U.room('crew', st === 'reveal' ? '3h' : st)}"><span>Post ${o.posted} idle monsters</span><span class="k-btn-sub">free · on the Crew tab</span></button>` : `<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">Hire<small class="ds-reason">Every post that pays is filled</small></button>`;
+        line = o.posted ? `Your ${o.posted} idle can fill every paying post.` : 'Every paying post is filled.';
+        primary = o.posted ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${U.room('crew', st === 'reveal' ? '3h' : st)}"><span>Post ${o.posted} idle monsters</span><span class="k-btn-sub">free · on the Crew tab</span></button>` : `<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">Hire<small class="ds-reason">Every paying post is filled</small></button>`;
       } else {
-        line = ui.size === 'max' ? `<b>Max: ${o.n} hires</b> fill every post that pays · ${K.fmt(o.gold)} gold${avg ? ` · ${K.fmt(avg)} each on average` : ''}` :
-          `<b>${o.n} hire${o.n === 1 ? '' : 's'}</b> · ${o.gold ? K.fmt(o.gold) + ' gold' : 'free'}${avg && avg !== price ? ` · ${K.fmt(avg)} each on average: rarer recruits cost more` : ''}`;
+        line = ui.size === 'max' ? `<b>Max: ${o.n} hires</b> fill every paying post · ${K.fmt(o.gold)} gold${avg ? ` · ${K.fmt(avg)} each on average` : ''}` :
+          `<b>${o.n} hire${o.n === 1 ? '' : 's'}</b> · ${o.gold ? K.fmt(o.gold) + ' gold' : 'free'}${avg && avg !== price ? ` · ${K.fmt(avg)} each: rarer cost more` : ''}`;
         primary = o.short ? `<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">Hire ${o.n}<small class="ds-reason">Need ${K.fmt(o.short)} more gold · try Max</small></button>`
           : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="order"><span>Hire ${o.n} · ${o.gold ? K.fmt(o.gold) + ' gold' : 'free'}</span><span class="k-btn-sub">${o.n === 1 ? 'the cheapest candidate' : 'cheapest first'} · best empty post</span></button>`;
       }
-      const allRow = st === '20h' || st === 'max' ? `<p class="k-why" style="margin-top:6px">Every post in every dungeon: ${s.hire.max.n} hires · ${K.fmt(s.hire.max.gold)} gold. <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${U.room('staffing', '20h')}">Staff sheet</button></p>` : '';
+      const allRow = st === '20h' || st === 'max' ? `<p class="k-why" style="margin-top:6px">All posts: ${s.hire.max.n} hires · ${K.fmt(s.hire.max.gold)} gold. <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${U.room('staffing', '20h')}">All posts</button></p>` : '';
       const contracts = s.rank >= 4 ? `<div class="k-section"><h2>Hiring Contracts</h2><small>a guaranteed legendary</small></div><div class="k-row tv-contract">${K.icon('ui/stamp-certified.webp', '')}<span><span class="k-row-t">Hiring Contract</span><span class="k-row-m">Legendary recruit · a new type within 3</span></span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-toast="Need 132 more gems" aria-label="Sign for 150 gems">${K.icon('ui/stat-gems.webp', '')}150</button></div>`
         : `<div class="k-row is-locked" style="margin-top:16px">${K.icon('ui/stamp-certified.webp', '')}<span><span class="k-row-t">Hiring Contracts</span><span class="k-row-m">Opens after 4 wins in Dungeon 3</span></span><span></span></div>`;
       const passes = free ? `<span class="l2-pass">${K.icon('ui/stamp-hired.webp', '', 'ds-art', 20)}${free} free hires left</span>` : s.vouchers ? `<span class="l2-pass">${s.vouchers} free-hire passes</span>` : '';
@@ -70,12 +70,12 @@
 
       const why = K.sheet('k-help', 'Why this price?', `<dl class="l2-kv"><dt>A common hire now</dt><dd>${free ? 'free' : K.fmt(price) + ' gold'}</dd><dt>Rarer recruits</dt><dd>×2 · ×4 · ×8 · ×16</dd><dt>Crew now</dt><dd>${s.staff}</dd><dt>Posts in D${s.frontier} (the frontier)</dt><dd>${s.frontierDesks}</dd></dl>` +
         `<p class="k-why">${free ? 'Your first 5 crew are free.' : s.staff < s.frontierDesks ? `Each hire costs 7% more than the last until you have ${s.frontierDesks} crew.` : `Past ${s.frontierDesks} crew the price stops climbing: ${K.fmt(s.hire.flat)} gold a common.`}</p><p class="k-why">Free-hire passes (from merges and beaten heroes) make any hire free.</p>`, { half: true });
-      const reveal = st === 'reveal' ? (() => { const c = s.candidates[0]; return `<div class="k-ceremony tv-reveal" role="dialog" aria-label="New hire"><button type="button" class="ds-btn ds-btn--ghost k-skip ds-press" data-goto-state="3h">Skip</button><div class="k-ceremony-body">${K.icon('ui/stamp-hired.webp', '', 'ds-art', 72)}<img class="ds-art k-face" src="${M.monsterArt(s, { look: c.look })}" alt=""><h2>${K.esc(c.name)}</h2><p class="k-why">${K.esc(c.typeName)} · ${M.RAR_LABEL[c.rarity]} · Employee #${s.staff + 1}</p><p class="k-why"><b>Posted to D2 · Dungeon Heart</b>, which was empty.</p></div><div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="3h">Done</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${U.room('monster-file', '3h')}">Open the file</button></div></div>`; })() : '';
+      const reveal = st === 'reveal' ? (() => { const c = s.candidates[0]; return `<div class="k-ceremony tv-reveal" role="dialog" aria-label="New hire"><button type="button" class="ds-btn ds-btn--ghost k-skip ds-press" data-goto-state="3h">Skip</button><div class="k-ceremony-body">${K.icon('ui/stamp-hired.webp', '', 'ds-art', 72)}<img class="ds-art k-face" src="${M.monsterArt(s, { look: c.look })}" alt=""><h2>${K.esc(c.name)}</h2><p class="k-why">${K.esc(c.typeName)} · ${M.RAR_LABEL[c.rarity]} · crew no. ${s.staff + 1}</p><p class="k-why"><b>Posted to D2 · Dungeon Heart</b>, which was empty.</p></div><div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="3h">Done</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${U.room('monster-file', '3h')}">Open the file</button></div></div>`; })() : '';
 
       if (st === 'reveal') return `<div class="ds-app">${reveal}</div>`;
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold - ui.hired.reduce((t, i) => t + (free ? 0 : s.candidates[i].price), 0), second: ['souls', s.souls] })}` +
         K.titlebar(back[0], 'Tavern', { backHref: back[1] }) +
-        `<div class="ds-body-host l2-under-title"><section class="k-room is-paper"><div class="k-scroll">` +
+        `<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll">` +
         `<div class="l2-rate">${K.amt('gold', price, { label: free ? '' : 'gold a hire' })}${free ? '<b>Free</b>' : ''}<button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="k-help">Why this price?</button><span class="k-grow" style="flex:1"></span>${passes}</div>` +
         `<div class="k-section" style="margin-top:4px"><h2>Tonight's candidates</h2><small>new faces after every raid</small></div><div class="l2-cands">${cands}</div>` +
         `${sizes}<p class="tv-line">${line}</p>${allRow}${contracts}</div>` +
@@ -99,14 +99,14 @@
         'Candidates first, as Package B approved: art, name, type, role in two words, a rarity chip, one hire button with its price (C12, C3).',
         'The price is one line, "76 gold a hire"; the head-count rule moves behind "Why this price?" (C4, C7).',
         'Bulk lines state the average when rarities move it: "10 hires · 5,152 gold · 515 each on average: rarer recruits cost more" (20 h).',
-        'Max fills the posts that pay (P-L2-1): 20 h 72 hires · 94.8K gold; 3 h it says your 11 idle can fill them and sends you to post them (C8).',
+        'Max fills the paying posts (P-L2-1): 20 h 72 hires · 94.8K gold; 3 h it says your 11 idle can fill them and sends you to post them (C8).',
         'Free hires are one counter ("2 free hires left"); the HUD keeps gold + souls; gems appear only on the contract (C5).',
         'The reveal says where the hire went and why it mattered: "Posted to D2 · Dungeon Heart, which was empty" (C15).',
         'Back names where you came from (Town or Crew); every door opens this same screen (DESIGN L4).',
       ],
-      taps: [['Hire one', 4, 2], ['Hire 10', 5, 3], ['Fill the posts that pay', 3, 3]],
+      taps: [['Hire one', 4, 2], ['Hire 10', 5, 3], ['Fill the paying posts', 3, 3]],
       perf: { before: { dom: 186, longTaskMs: 100, imageKB: null }, after: { dom: 148, longTaskMs: 0, imageKB: 99 }, note: 'Before: v0.30.0 Tavern on 20 h at CPU ×4 (AUDIT §3). The Tavern was already small; its cost was layout (candidates below the fold), not size.' },
-      tommy: [{ rule: 'The Tavern\'s Max hires for every open desk the break room can\'t fill (20 h: 276 hires, 350.3K gold).', proposal: 'Max hires for the posts that pay: the frontier plus 6 crew per cleared dungeon (P-L2-1); "every post" stays one link away.', why: 'Same supervisor pay for 255K less gold at 20 h.' }],
+      tommy: [{ rule: 'The Tavern\'s Max hires for every open desk the break room can\'t fill (20 h: 276 hires, 350.3K gold).', proposal: 'Max hires for the paying posts: the frontier plus 6 crew per cleared dungeon (P-L2-1); "every post" stays one link away.', why: 'Same supervisor pay for 255K less gold at 20 h.' }],
       links: [['Crew', '../crew/index.html#3h'], ['Staffing', '../staffing/index.html#3h'], ['Lane 2 audit', '../AUDIT.md']],
     },
     checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },

@@ -87,8 +87,8 @@
         const subx = short > 0 ? ` · ${short} more need gold` : '';
         dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-open="cr-staff"><span>${t}</span><span class="k-btn-sub">${sub}${subx}</span></button>`;
       } else {
-        dock = K.next(ui.staffed || !open ? { title: 'Every post that pays is filled', meta: worth.size ? `${worth.size} merges worth doing` : 'A good place to stop', done: !worth.size, go: 'Review', img: 'ui/stamp-approved.webp', attrs: worth.size ? 'data-goto-room="' + U.room('monster-file', st) + '"' : '' }
-          : { kicker: 'Optional', title: `${open} empty posts in cleared dungeons`, meta: 'They add nothing past 6 crew each', go: 'Staff', img: 'ui/emblem-relocate.webp', attrs: 'data-open="cr-staff"' });
+        dock = K.next(ui.staffed || !open ? { title: 'Every paying post is filled', meta: worth.size ? `${worth.size} merges worth doing` : 'A good place to stop', done: !worth.size, go: 'Review', img: 'ui/stamp-approved.webp', attrs: worth.size ? 'data-goto-room="' + U.room('monster-file', st) + '"' : '' }
+          : { kicker: 'Optional', title: `${open} empty posts in cleared dungeons`, meta: 'They add nothing past 6 crew each', go: 'Fill', img: 'ui/emblem-relocate.webp', attrs: 'data-open="cr-staff"' });
       }
 
       const hire = `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${U.room('tavern', st === 'select' ? '3h' : st === 'busy' ? '20h' : st)}">${K.icon('ui/ui-tavern.webp', '')}Hire</button>`;
@@ -110,7 +110,7 @@
       })(), { why: 'Filters stack; the chip on the roster says how many show.' });
       const sortPop = `<div class="ds-popover cr-pop-sort" id="cr-sort" role="menu" aria-label="Sort by" hidden><div class="ds-popover-title"><span class="ds-cap-label">Sort by</span></div>` +
         Object.entries(M.SORTS).map(([k, v]) => `<button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="${ui.sort === k}" data-act="sort" data-k="${k}"><span></span><span><b>${v.label}${v.proposal ? ' · new' : ''}</b><small>${v.line}</small></span>${K.svg.check}</button>`).join('') + '</div>';
-      const staff = K.sheet('cr-staff', 'Staff every dungeon', U.staffBody(K, s, { state: st === 'busy' ? '20h' : st === 'select' ? '3h' : st }), { tall: true });
+      const staff = K.sheet('cr-staff', 'Posts in every dungeon', U.staffBody(K, s, { state: st === 'busy' ? '20h' : st === 'select' ? '3h' : st }), { tall: true });
       const merge3 = (() => {
         const pick = ui.picked.map(u => s._by.get(u)).filter(Boolean).sort((a, b) => b.power - a.power);
         const a = pick.length === 3 ? M.mergeAdvice(s, pick[0]) : null;
@@ -122,7 +122,7 @@
       const menu = `<div class="ds-popover cr-pop" id="cr-menu" role="menu" aria-label="Crew actions" hidden><div class="ds-popover-title"><span class="ds-cap-label">Crew actions</span></div>` +
         `<button type="button" class="ds-opt ds-press" role="menuitem" data-toast="Best gear on everyone · +power shown per monster">${K.icon('ui/ui-blacksmith.webp', '')}<span><b>Equip best gear on everyone</b><small>Front line first; pinned monsters keep theirs</small></span><span></span></button>` +
         `<button type="button" class="ds-opt ds-press" role="menuitem" data-act="filtermerge">${K.icon('ui/stamp-merged.webp', '')}<span><b>Merges worth doing · ${worth.size}</b><small>${worth.size ? 'Each empties no post' : `None: every Merger would empty a post`}</small></span><span></span></button>` +
-        `<button type="button" class="ds-opt ds-press" role="menuitem" data-open="cr-staff">${K.icon('ui/emblem-relocate.webp', '')}<span><b>Staff every dungeon</b><small>${K.frac(s.totalDesks - s.openDesks, s.totalDesks)} posts filled</small></span><span></span></button></div>`;
+        `<button type="button" class="ds-opt ds-press" role="menuitem" data-open="cr-staff">${K.icon('ui/emblem-relocate.webp', '')}<span><b>Fill posts in every dungeon</b><small>${K.frac(s.totalDesks - s.openDesks, s.totalDesks)} posts filled</small></span><span></span></button></div>`;
 
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ['souls', s.souls] })}` +
         `<div class="ds-body-host"><section class="k-room is-paper" data-crew>${K.head('Crew', 'Who works for you, and where they are posted')}` +
@@ -158,7 +158,7 @@
         'Power is labelled on every tile with one icon (C3); the tile shows Lv, name and power only (C12), with an "Idle" stamp instead of a D-number chip.',
         'The teal ✓ badge marks only a Merger that empties no post (P-L2-2). 3 h: 2 worth doing (not 6). 306 crew: 0 (not 79).',
         'The dock is the one step that pays (C1, C2): 3 h "Post 11 idle monsters · free" (was 836 gold for 11 extra hires); fresh "Fill 2 empty posts · free"; 20 h a quiet Next card, because the frontier is full.',
-        'One status chip replaces the stat dump; it opens the Staff sheet (shared with Staffing and the monster file).',
+        'One status chip replaces the stat dump; it opens the Posts sheet (shared with Staffing and the monster file).',
         'Filter splits "Merge worth doing" from "Career ready"; new sort "Weakest" (P-L2-3).',
         'Paging: 24 tiles, then "Show 24 more · 282 left" (LANGUAGE §8 windowing).',
         'Hire is one button to the Tavern (the only door to hiring); the Defend tab goes compact so the dock holds the one tomato.',
@@ -166,7 +166,7 @@
       taps: [['Find your strongest', 2, 1], ['Staff every post', 3, 2], ['Merge (one triple)', 4, 3], ['Hire one', 4, 3], ['Equip best (everyone)', 3, 3]],
       perf: { before: { dom: 1304, longTaskMs: 298, imageKB: null }, after: { dom: 554, longTaskMs: 0, imageKB: 172 }, note: 'Before: v0.30.0 Crew re-opened with 306 crew, CPU ×4 (AUDIT §3); 20 h with 30 crew was 689 nodes / 86–169 ms. After: the live check below; measured numbers in ../PERF.md.' },
       tommy: [
-        { rule: 'Staff every desk posts the idle, then hires for every empty desk in every dungeon (20 h: 276 hires, 350.3K gold).', proposal: 'The dock and the Staff sheet\'s primary fill the frontier plus 6 crew per cleared dungeon (the supervisor bonus cap); "Fill all" stays one tap away (P-L2-1). 20 h: 72 hires, 94.8K gold.', why: 'Past 6 a cleared dungeon gains nothing unless you replay it, and 255K gold is a lot to spend by accident.' },
+        { rule: 'Staff every desk posts the idle, then hires for every empty desk in every dungeon (20 h: 276 hires, 350.3K gold).', proposal: 'The dock and the Posts sheet\'s primary fill the frontier plus 6 crew per cleared dungeon (the supervisor bonus cap); "Fill all" stays one tap away (P-L2-1). 20 h: 72 hires, 94.8K gold.', why: 'Past 6 a cleared dungeon gains nothing unless you replay it, and 255K gold is a lot to spend by accident.' },
         { rule: 'Any three of a kind shows "a Merger is ready" and counts in Review mergers.', proposal: 'Recommend (badge, count) only Mergers that empty no post, or when crew outnumbers posts (P-L2-2). Every Merger is still allowed.', why: '3 h: the six "ready" Mergers cost 39% of crew power; at 306 crew the 104 cost 53% and 467K gold.' },
       ],
       links: [['Lane 2 audit', '../AUDIT.md'], ['Lane 2 design', '../DESIGN.md'], ['Monster file', '../monster-file/index.html#3h'], ['Tavern', '../tavern/index.html#3h'], ['Staffing', '../staffing/index.html#3h']],

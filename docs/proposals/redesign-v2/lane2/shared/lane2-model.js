@@ -72,7 +72,7 @@
   function adviceLine(s, m) {
     if (idle(m)) {
       const open = s.dungeons.filter(d => d.staffed < d.desks);
-      return open.length ? `Idle. ${dungeonName(s, open[0].n)} has ${plural(open[0].desks - open[0].staffed, 'open desk')}.` : 'Idle. Every desk is filled.';
+      return open.length ? `Idle. ${dungeonName(s, open[0].n)} has ${plural(open[0].desks - open[0].staffed, 'empty post')}.` : 'Idle. Every post is filled.';
     }
     const peers = s.monsters.filter(x => x.post && x.post.n === m.post.n && x.role === m.role).sort((a, b) => b.power - a.power);
     const rank = peers.findIndex(x => x.uid === m.uid) + 1;

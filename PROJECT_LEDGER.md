@@ -5415,6 +5415,43 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
 - Added `kit/tools/review.cjs` (live checks, banned words, raw hex, errors for every lane prototype) and `kit/tools/gallery.cjs` (builds the gallery). LANGUAGE §2 gains Intel, Red Tape, Travel Voucher and a free-hire pass rename marked [Tommy].
 - The five lanes were sent the kit (6ada89b) and the ten key rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-002.md).
+
+<!-- change: 20261226-claude-redesign-orch-003 -->
+### 20261226-claude-redesign-orch-003 — Redesign v2 language v1.1: magnitudes, the ladder, visible prestige, "tacky", hand-offs
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
+- Folds in Tommy's direction relayed by the lead: per-dungeon magnitudes (N10), one progression ladder with a shared lock, soft-wall line, "Ready for Dungeon N", no seam past max level, visible Silent Partners and per-dungeon income (LANGUAGE §3b); what "tacky" means (§6); the Town as 2–3 directions; endless/ and events/ join the gallery; hand-off decisions in ROOMS.md. Kit gains K.num/lock/softwall/ready/prestige/ladder/coach.
+- Values for caps, grades and prestige await the economy designer and Tommy. [Work log](worklogs/claude/20261226-claude-redesign-orch-003.md).
+
+<!-- change: 20261226-claude-redesign-orch-004 -->
+### 20261226-claude-redesign-orch-004 — Redesign v2 language v1.2: Tommy's system and currency merge map
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
+- LANGUAGE §2b and ROOMS.md now design toward the merged set approved by Tommy (doc 43 at 20974ae): five currencies, Memo from the Board, Strategy Board in the Boardroom, Item Audit in the Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable via `shop/` (fairness: never PvP power). Lane scopes rebalanced (lane 5 gains the Memo). [Work log](worklogs/claude/20261226-claude-redesign-orch-004.md).
+
+<!-- change: 20261226-claude-redesign-orch-005 -->
+### 20261226-claude-redesign-orch-005 — Redesign v2: Dungeon 1 intro and Bestiary workstreams join the gallery
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
+- ROOMS.md gains `intro/` (owns the D1 beat list) and `bestiary/`; the onboarding hand-off is now intro → Lane 1 surfaces, Lane 5 after D1. Review and gallery tools cover both. [Work log](worklogs/claude/20261226-claude-redesign-orch-005.md).
+
+<!-- change: 20261226-claude-redesign-orch-006 -->
+### 20261226-claude-redesign-orch-006 — Redesign v2 kit: hideable tabs for the Dungeon 1 intro
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. K.bar takes `hide` so tabs can unlock one by one. [Work log](worklogs/claude/20261226-claude-redesign-orch-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-007 -->
+### 20261226-claude-redesign-orch-007 — Redesign v2 glossary: Acting supervisor, Paying post
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2 rows answering lane 2. [Work log](worklogs/claude/20261226-claude-redesign-orch-007.md).
+
+<!-- change: 20261226-claude-redesign-orch-008 -->
+### 20261226-claude-redesign-orch-008 — Redesign v2: first review (lane 2) and kit promotions
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit gains lane 2 tile variants and a compact detail hero; review.cjs scans rendered text for banned words. [Work log](worklogs/claude/20261226-claude-redesign-orch-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-009 -->
+### 20261226-claude-redesign-orch-009 — Redesign v2 glossary: Bestiary and monetization words; the store lives in the Treasury
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b/§5. Open [Tommy]: Case Files album into the Bestiary. [Work log](worklogs/claude/20261226-claude-redesign-orch-009.md).
+
+<!-- change: 20261226-claude-redesign-orch-010 -->
+### 20261226-claude-redesign-orch-010 — Redesign v2: glossary rulings (Item Audit, Directive, Mastery; merge-map retirements), kit shell variants, superseded rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Docs/kit only. [Work log](worklogs/claude/20261226-claude-redesign-orch-010.md).
+
 <!-- change: 20261226-claude-redesign-l2-001 -->
 ### 20261226-claude-redesign-l2-001 — Redesign v2 Lane 2: the crew rooms audit (before)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change; version unchanged.
@@ -5435,3 +5472,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l2-004 — Redesign v2 Lane 2: Tavern, Staffing and Temp Agency prototypes; performance before → after
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
 - All five Lane 2 rooms now exist under `docs/proposals/redesign-v2/lane2/` (crew, monster-file, tavern, staffing, temp-agency) with real save numbers, before/after, annotations and connected flows. Kit live checks pass on every state (words-in-view soft checks noted). [PERF.md](docs/proposals/redesign-v2/lane2/PERF.md): Crew at 306 crew 554 nodes / 0 ms long task at CPU ×4 (live 1,304 / 298 ms); drag board 186 nodes (live 1,132). Proposals for Tommy: P-L2-1, P-L2-2, P-L2-3. [Work log](worklogs/claude/20261226-claude-redesign-l2-004.md).
+
+<!-- change: 20261226-claude-redesign-l2-005 -->
+### 20261226-claude-redesign-l2-005 — Redesign v2 Lane 2: review round 0 fixes (glossary, L1 lock chip, kit classes)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- Merged `claude/redesign-v2` 3637b58 (both ledger histories kept). Applied orch-008: no banned words on screen (staff, desk, employee), level as "Lv N" plus the L1 lock chip, kit `.k-tile` / `.k-hero--row` / `k-titled`, "Fill every paying post". `kit/tools/review.cjs`: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-005.md).
