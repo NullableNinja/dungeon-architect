@@ -32,25 +32,29 @@ export const COACH_TARGETS = [
 ] as const;
 export type CoachTarget = typeof COACH_TARGETS[number];
 
-/** One coach mark: a ringed target and one line (≤ 60 characters, R3). `{name}` is filled in by the caller. */
-export interface CoachMark { id: string; beat: BeatId; target: CoachTarget; line: string }
+/**
+ * One coach mark: a ringed target and one line (≤ 60 characters, R3). `{name}` is filled in by the caller. `closeOn`:
+ * 'target' = tapping the real control closes it (R2); 'any' = any tap (a watch-this moment: the trap, the fight, the
+ * alarm). `waits`: it stays due after its beat has passed, until shown (the supervisor's first Collect).
+ */
+export interface CoachMark { id: string; beat: BeatId; target: CoachTarget; line: string; closeOn: 'target' | 'any'; waits?: true }
 export const COACH_LINE_MAX = 60;
 
 /** Every coach mark, in the order they show. A beat's marks show one at a time (R4), each after the one before. */
 export const COACH_MARKS: readonly CoachMark[] = [
-  { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Tap Roll to move the heroes.' },
-  { id: 'b1a.trap', beat: 'b1a', target: 'trap-tile', line: 'Traps hit every hero who walks past.' },
-  { id: 'b1b.crew', beat: 'b1b', target: 'battle', line: 'Your crew fights by itself.' },
-  { id: 'b1b.speed', beat: 'b1b', target: 'speed', line: 'Tap 2× to speed fights up.' },
-  { id: 'b1c.alarm', beat: 'b1c', target: 'boss-room', line: 'The alarm pulls them to your boss room.' },
-  { id: 'b4.tavern', beat: 'b4', target: 'town-tavern', line: 'The Tavern is where monsters apply.' },
-  { id: 'b4.post', beat: 'b4', target: 'empty-room', line: 'Tap the empty room to post {name}.' },
-  { id: 'b5.might', beat: 'b5', target: 'hq-might', line: 'Might makes every monster hit harder.' },
-  { id: 'b6.auto', beat: 'b6', target: 'auto', line: 'New: Auto rolls for you. Tap to try.' },
-  { id: 'b6.card', beat: 'b6', target: 'card-offer', line: 'Pick one. It lasts this raid.' },
-  { id: 'b7.fork', beat: 'b7', target: 'fork', line: 'You choose their path. Pick the painful one.' },
-  { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs here.' },
-  { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out." },
+  { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Tap Roll to move the heroes.', closeOn: 'target' },
+  { id: 'b1a.trap', beat: 'b1a', target: 'trap-tile', line: 'Traps hit every hero who walks past.', closeOn: 'any' },
+  { id: 'b1b.crew', beat: 'b1b', target: 'battle', line: 'Your crew fights by itself.', closeOn: 'any' },
+  { id: 'b1b.speed', beat: 'b1b', target: 'speed', line: 'Tap 2× to speed fights up.', closeOn: 'target' },
+  { id: 'b1c.alarm', beat: 'b1c', target: 'boss-room', line: 'The alarm pulls them to your boss room.', closeOn: 'any' },
+  { id: 'b4.tavern', beat: 'b4', target: 'town-tavern', line: 'The Tavern is where monsters apply.', closeOn: 'target' },
+  { id: 'b4.post', beat: 'b4', target: 'empty-room', line: 'Tap the empty room to post {name}.', closeOn: 'target' },
+  { id: 'b5.might', beat: 'b5', target: 'hq-might', line: 'Might makes every monster hit harder.', closeOn: 'target' },
+  { id: 'b6.auto', beat: 'b6', target: 'auto', line: 'New: Auto rolls for you. Tap to try.', closeOn: 'target' },
+  { id: 'b6.card', beat: 'b6', target: 'card-offer', line: 'Pick one. It lasts this raid.', closeOn: 'target' },
+  { id: 'b7.fork', beat: 'b7', target: 'fork', line: 'You choose their path. Pick the painful one.', closeOn: 'target' },
+  { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs here.', closeOn: 'target' },
+  { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out.", closeOn: 'target', waits: true },
 ];
 export const coachMark = (id: string): CoachMark | undefined => COACH_MARKS.find(m => m.id === id);
 
@@ -65,6 +69,12 @@ export const BEAT_CARDS = {
   story: 'b9c.story', // b9c: the Office of the Chairman memo (doc 75 §6)
   softwall: 'b10.softwall', // b10: the soft-wall line on HQ
 } as const;
+/** b9c's memo (doc 75 §6 owns the final copy; placeholder lines from doc 74 §3). */
+export const STORY_MEMO = {
+  from: 'Office of the Chairman',
+  lines: ['This message was scheduled in advance.', 'The Basement is yours. Baron Grundel sends his regards, loudly.', 'I am back in five minutes.'],
+  action: 'Continue',
+} as const;
 export type BeatCard = keyof typeof BEAT_CARDS;
 
 /** Premise copy (b0). */
@@ -76,3 +86,6 @@ export const PREMISE = {
 } as const;
 /** The Skip tour confirm sheet (§7). */
 export const SKIP_COPY = { chip: 'Skip tour', confirm: 'Skip the tour? Everything it would show opens now.', yes: 'Skip tour', no: 'Keep going' } as const;
+/** "Tour n of 12" for the walkthrough's top chip (the prototype's numbering: one step per main beat). */
+export const TOUR_STEPS = 12;
+export const TOUR_STEP: Record<BeatId, number> = { b0: 1, b1: 2, b1a: 2, b1b: 2, b1c: 2, b2: 3, b3: 4, b4: 5, b5: 6, b6: 7, b7: 8, b8: 9, b9: 10, b9c: 10, b10: 11, b11: 12 };

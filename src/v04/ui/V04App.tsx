@@ -63,6 +63,8 @@ import { UnlockCard } from './Unlocks';
 import { anyDrawerOpenNow, useAnyDrawerOpen } from './paper';
 import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
+import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
+import { introSync } from '../engine/intro/progress'; // v1.0 E6
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
 
@@ -296,7 +298,7 @@ export function V04App() {
       if (!live.current) return current; // v0.9.2 R-001: read-only while another tab owns the company
       try {
         const now = Date.now();
-        const next = boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now); // v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
+        const next = introSync(boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now)); // v1.0 E6: the walkthrough's beat follows the company // v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;
@@ -503,6 +505,7 @@ export function V04App() {
     {away /* v0.8 WP-05 */}
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
+    <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6: the raid's coach marks (Roll, the trap, 2×, the alarm) */}
   </main></CalmContext.Provider>;
   const dots: Partial<Record<BarItem, string>> = {
     ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { town: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
@@ -557,6 +560,7 @@ export function V04App() {
     <OverlayTurn.Provider value="shift">{shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftShown} onClose={closeShift} />}</OverlayTurn.Provider>{/* v1.0 polish R-026 */}
     <FirstPaycheck company={company} act={act} now={clock} calm={calm && memo.length === 0 && !shiftOpen} />{/* Package D §6: the first paycheck */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
+    <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">
         <label className="v4-toggle"><input type="checkbox" checked={settings.sound} onChange={e => setSettings((s: typeof settings) => ({ ...s, sound: e.target.checked }))} /> Sound effects</label>

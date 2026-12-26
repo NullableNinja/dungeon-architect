@@ -54,9 +54,12 @@ export function impliedBeat(c: CompanyState): BeatId | 'done' {
   const s = c.intro;
   const d1 = hqTrack(c).find(d => d.n === 1);
   if (!d1) return 'b0';
+  // The results ceremony (b2) and the clear ceremony (b9) count as closed when the room dismisses the outcome card, so
+  // the results room needs no walkthrough call of its own (it may still `markIntro` the card).
+  const outcomeClosed = !c.lastOutcome;
   if (d1.cleared) {
     if (marked(s, BEAT_CARDS.story)) return 'b11';
-    return marked(s, BEAT_CARDS.clear) ? 'b9c' : 'b9';
+    return marked(s, BEAT_CARDS.clear) || outcomeClosed ? 'b9c' : 'b9';
   }
   const played = playedIn(d1);
   const raid = c.raid && !c.raid.replay && c.raid.dungeon === 1 ? c.raid : null;
@@ -66,7 +69,7 @@ export function impliedBeat(c: CompanyState): BeatId | 'done' {
     if (raid.stage === 'battle' && raid.context?.kind === 'room') return 'b1b';
     return (c.stats?.trapHits ?? 0) > 0 ? 'b1a' : 'b1';
   }
-  if (played === 1) return raid ? 'b3' : marked(s, BEAT_CARDS.results) ? 'b3' : 'b2';
+  if (played === 1) return raid || outcomeClosed || marked(s, BEAT_CARDS.results) ? 'b3' : 'b2';
   if (played === 2) {
     if (raid) return 'b6';
     if (!hirePosted(c)) return 'b4';
@@ -158,7 +161,8 @@ export const introTabVisible = (c: CompanyState, tab: IntroTab): boolean => intr
 
 /**
  * The coach mark due on `target` now, or null. A mark is due during its own beat, once every earlier mark of that
- * beat is closed (one at a time, R4); a mark whose beat has passed is not shown (the player has moved on).
+ * beat is closed (one at a time, R4); a mark whose beat has passed is not shown (the player has moved on), unless it
+ * `waits`.
  */
 export function coachDue(c: CompanyState, target: CoachTarget): CoachMark | null {
   const due = dueCoach(c);
@@ -169,7 +173,8 @@ export function dueCoach(c: CompanyState): CoachMark | null {
   if (!introActive(c)) return null;
   const beat = introBeat(c);
   if (beat === 'done') return null;
-  return COACH_MARKS.find(m => m.beat === beat && !marked(c.intro, m.id)) ?? null;
+  const at = beatIndex(beat);
+  return COACH_MARKS.find(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat)))) ?? null;
 }
 /** The line of a coach mark with `{name}` filled in (b4's hire). */
 export function coachLine(c: CompanyState, mark: CoachMark): string {
