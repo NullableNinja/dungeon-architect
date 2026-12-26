@@ -5422,3 +5422,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Audit](docs/proposals/redesign-v2/lane1/_audit/AUDIT.md) of Town, Dungeons, the raid, the battle and the results statement on v0.30.0 at 390×844: a fresh company's first raid, the 3h/8h/20h golden saves and the raid fixtures. 64 before shots (WebP), tap counts, DOM nodes and longest task at 4× CPU.
 - Top findings: Open the doors below the fold; three clocks on the raid HUD; a lost mid-raid boss fight is never stated; the loss fix and Get stronger disagree; competing primary buttons; the Dungeons board is the heaviest screen (816 nodes, 365 ms longest task at 4×).
 - Next: one prototype per room once the orchestrator's kit lands. [Work log](worklogs/claude/20261226-claude-redesign-l1-001.md).
+
+<!-- change: 20261226-claude-redesign-l1-002 -->
+### 20261226-claude-redesign-l1-002 — Redesign v2 Lane 1: the kit merged; Dungeons prototype (board first, posting on the board)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (the kit, LANGUAGE.md). Added `lane1/_shared/` (real golden-save numbers via the v0.30.0 engine; a one-canvas board) and [Dungeons](docs/proposals/redesign-v2/lane1/dungeons/index.html): one Next card, boss plates with faces and power, drag-to-post with Undo, one lens chip, Defend names the empty post.
+- Live checks pass at all four states except the hub word count (80–110 vs 60, a check). DOM ~110–200 vs 816 live. [Work log](worklogs/claude/20261226-claude-redesign-l1-002.md).
