@@ -6110,3 +6110,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
   - new build sessions replacing the design-only sessions, which declined src/ work;
   - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-v1-e4-001 -->
+### 20261226-claude-v1-e4-001 — engine/features.ts: the feature-switch file, with `bestiary` off
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- New lead-owned `engine/features.ts` (doc 78 §3.3): `FEATURES.bestiary = false` and `featureOn(id)`. Nothing reads it yet.
+- Evidence: `npx tsc --noEmit` 0.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-001.md).
