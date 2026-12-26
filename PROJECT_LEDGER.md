@@ -6201,3 +6201,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
 - `SYSTEM_DIRS` gains `src/v04/ui/bestiary`. The new Bestiary sheet then meets the system rules (tokens only: no raw colour, duration, curve or off-scale font size) and stays out of the older sheets' shrink-only baseline. Other new feature rooms (endless, liveEvents, store) will need the same line.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-007.md).
+
+<!-- change: 20261226-claude-v1-e4-008 -->
+### 20261226-claude-v1-e4-008 — Bestiary room (burst 3): home, wing pages, entry files, posters, biography, site report, ceremony
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `ui/bestiary/BestiaryButton.tsx`: the HQ entry (a badge for ready pages) and a wide sheet that lazy-loads the room, so its 150 KB of copy loads only when the room opens. It renders nothing while `featureOn('bestiary')` is off or the company has no slice. **Not mounted yet**: the HQ owner adds one line.
+- `ui/bestiary/Bestiary.tsx`:
+  - home: Day One, five wing cards, Complete Records, and a footer with the count and one red Claim all;
+  - a wing: paper tabs per page, a page head (progress, gems, title, Claim), and tiles at their layer: silhouette, "Seen", the next step, "New" badges;
+  - entry files in a sheet: the basic monster file (live stats, field notes, prose by layer, secret ink-lift), class wanted posters with HR complaints, champion and Nemesis posters, Lord biography, site report; each with the layer track and its next step (C8);
+  - the page-complete ceremony: one Claim, single or all.
+  - E4b's full dossier (`ui/bestiary/dossier/**`) can replace `MonsterFile`.
+- `ui/bestiary/bestiary.css`: tokens only, every font at least 12 px, reduced motion respected.
+- `engine/bestiary/next.ts`: `nextStep` (the next-step copy and its room) and `fieldNotesOpen`.
+- Tests: the room renders and claims (20h: Claim all +85 gems through the ceremony), the Mezzanine tiles, the Kobold file at layer 4 with its secret, silhouettes name their next step, the Knight poster, the button hidden while the switch is off; every entry has a next step.
+- 390×844 shots against the prototype, taken with a temporary local mount and save registration that were not committed: `worklogs/claude/e4-shots/` (home fresh, 3h and 20h; Mezzanine at 1h and 20h; Kobold layer 4; Knight poster; Grundel; Arcane Tower; ceremony).
+- Evidence: tsc 0; `npx vitest run` 198 files passed, 34 skipped; 2610 tests passed, 180 skipped. No e2e: the room has no mount yet.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-008.md).
