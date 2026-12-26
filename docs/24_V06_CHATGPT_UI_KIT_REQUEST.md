@@ -9,7 +9,7 @@ Claude is restyling the interface to an ink-and-brass "corporate dark fantasy" f
 |---|---|---|
 | Interface code, layout, CSS tokens, loaders, validation, microcopy fallbacks | ✅ | — |
 | UI icon set, rank insignia, stamps, textures (art-source/ui-kit) | processes | ✅ |
-| Handbook, coach marks, explainers, glossary text (src/v04/content/handbook.json) | loads; placeholder text | ✅ |
+| Handbook, coach marks, explainers, glossary text (src/v04/content/help/handbook-text.json + handbook-pages.json; was src/v04/content/handbook.json) | loads; placeholder text | ✅ |
 
 ## Prompt for ChatGPT (copy everything inside the box)
 
@@ -19,7 +19,7 @@ docs/superpowers/specs/2026-12-22-v06-corporate-dark-design.md first. The interf
 "kids' game" look into an adult cartoon "Corporate Hell" (think Disgaea / Hazbin Hotel): near-black panels, gold
 art-deco frames, crimson and hot-pink accents, bold condensed capitals, sharp angular shapes. The joke is that the dungeon is a
 company and the UI is its paperwork. Your existing papercraft characters stay as-is; this batch is the FRAME around them.
-Work on branch `codex/v06-ui-kit` and touch ONLY art-source/ui-kit/** and src/v04/content/handbook.json. Follow
+Work on branch `codex/v06-ui-kit` and touch ONLY art-source/ui-kit/** and src/v04/content/help/handbook-*.json. Follow
 AGENTS.md (append one PROJECT_LEDGER.md entry and your own worklogs/codex/<change-id>.md in the same commit).
 
 STYLE FOR THIS BATCH: still layered cut-cardstock papercraft, in the Corporate Hell palette — gold foil cardstock
@@ -48,7 +48,7 @@ A6. art-source/ui-kit/manifest.json: { "schemaVersion": 1, "sheets": [...], "ent
     "x","y","width","height", "kind": "ui|stat|rank|stamp|texture" } ] } and art-source/ui-kit/validate.py checking sizes,
     transparency (except textures), non-empty cells and ids.
 
-TEXT — src/v04/content/handbook.json (valid JSON, no comments). Deadpan corporate voice, PG-13, short sentences, plain
+TEXT — the handbook.json object below, delivered as two files since v1.0 (S6, bundle budget; see src/v04/content/help/README.md): `pages` in src/v04/content/help/handbook-pages.json, everything else (coach, explainers, glossary, drafts) in src/v04/content/help/handbook-text.json (valid JSON, no comments). Deadpan corporate voice, PG-13, short sentences, plain
 explanations first and the joke second. Every id below is FIXED; do not add or rename ids.
 {
   "pages": [ 13 × { "id": "<raids|forks|alarm|stations|traps|cards|loot|managers|promotion|blacksmith|autopilot|tavern|crew>",
@@ -76,5 +76,5 @@ match), and the ledger/work-log entries. Validate the JSON and run validate.py b
 ````
 
 ## Claude's side
-- Loads `handbook.json` when valid; otherwise the placeholder copy in `src/v04/ui/help/handbook.ts` is used.
+- Loads the two handbook files (content/help/) when valid; otherwise the placeholder copy in `src/v04/ui/help/handbook.ts` is used.
 - Processes `art-source/ui-kit` into `src/v04/art/v06/**` (icons 128 px, stamps 512×256, textures as-is), then swaps the icon, rank and stamp components to the new art, with line-glyph fallbacks.

@@ -1,12 +1,12 @@
 {
-  "version": "0.32.0",
-  "milestone": "the Redesign v2 screens, the Town repaint, PRs 80/87/88",
+  "version": "0.33.0",
+  "milestone": "today's playability fixes",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "5262e135781473223a00e3526fd7cc70320f04b6",
-  "sourceTree": "12358bf0c12295f10fc47345b4ea0569bd7558fb",
-  "automatedTests": { "passed": 2628, "total": 2628, "skipped": 189, "phoneSmoke": "155/155" },
+  "sourceCommit": "01cb9284ed7600765b62adbaff613b9310c284c6",
+  "sourceTree": "8837d2ebd8e9633751050f5ed42515cc5aa166aa",
+  "automatedTests": { "passed": 3694, "total": 3694, "skipped": 227, "phoneSmoke": "162/162" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "a19c96c"
+  "previousDeployment": "e2244b8a"
 }
