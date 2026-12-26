@@ -20,6 +20,7 @@ import { activeDirective, envelopesHeld } from '../engine/boardMeeting'; // v1.0
 import { vouchersHeld } from '../engine/siteVisitSave'; // v1 docs/54 (v2: the light module; the mode is a lazy chunk)
 import type { UiIconName } from './art';
 import type { PageId } from './help/handbook';
+import { THEME_IDS } from '../engine/types'; // the 13 Lord seats (doc 57)
 
 /**
  * Every full screen. Package D's shell (Tommy: "home would be the town"): the bar holds the four tab roots (Town,
@@ -145,7 +146,7 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
       { id: 'strategy_board', name: 'Strategy Board', icon: 'soul', line: 'Souls buy permanent upgrades and Fine-Tuning', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board',
         locked: boardOpen ? undefined : opensAtLabel('strategy_board'), note: boardReady ? 'Ready' : undefined },
       { id: 'directors', name: 'Board of Directors', icon: 'company', line: 'Lords you beat; seat one in a dungeon', target: { room: 'company', company: 'directors' }, feature: 'directors',
-        locked: lock('directors'), note: isUnlocked(c, 'directors') ? `${(c.directors ?? []).length} of 6` : undefined },
+        locked: lock('directors'), note: isUnlocked(c, 'directors') ? `${(c.directors ?? []).length} of ${THEME_IDS.length}` : undefined },
       { id: 'case_files', name: 'Case Files', icon: 'card', line: 'Every hero you down, on file; pages pay rewards', target: { room: 'company', company: 'case_files' }, feature: 'case_files',
         locked: lock('case_files'), free: pages > 0 ? `${pages} reward${pages === 1 ? '' : 's'}` : undefined },
       // v1.0 R-061 (docs/50): the envelope on the desk is free and never expires, so it is a "something to claim" badge.

@@ -2,7 +2,7 @@ import { BUYOUT, buyoutShares, deepestCleared, nextRunForecast, shareMult } from
 import type { CompanyState } from './company';
 import { abbreviate } from './format';
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from './talents';
-import { CORES } from './types';
+import { CORES, THEME_IDS } from './types';
 
 /**
  * Package C step 5 (docs/proposals/pkg-C §4, prototype 02): the Silent Partners screen on today's shares. Pure
@@ -51,7 +51,7 @@ export function partnersView(c: CompanyState): PartnersView {
     ['Gear', `${c.inventory.length} item${c.inventory.length === 1 ? '' : 's'}`],
     ['Souls', abbreviate(c.souls)],
     ['Strategy Board', `${talentsOwned(c)}/${BRANCHES.length * NODES_PER_BRANCH} nodes and Fine-Tuning`],
-    ['Directors', `${(c.directors ?? []).length} of 6`],
+    ['Directors', `${(c.directors ?? []).length} of ${THEME_IDS.length}`],
     ['Gems, bones, Case Files', 'all kept'],
   ];
   const resets: [string, string, string][] = [
