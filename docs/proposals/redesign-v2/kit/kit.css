@@ -708,3 +708,6 @@ body.k-proto { background: radial-gradient(ellipse 70% 40% at 50% 105%, rgb(255 
 .ds-body-host.k-nobar { bottom: 0; }
 .ds-app.k-nohud .ds-body-host { top: 0; }
 /* meters: .ds-bar fills by --v (0..1), never by width. Use style="--v:.42" */
+
+/* 24. A hidden toast never takes taps (lane 3 found it swallowing HUD taps) */
+.ds-toast:not(.is-open) { pointer-events: none; }

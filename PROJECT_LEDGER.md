@@ -5455,3 +5455,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-monetize-007 — Season pass: no gold on the paid track
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - Doc 72's simulator found that 2-hour Expedites in the pass push event gold past its 15% band. Doc 73 §11 now gives the free Payroll Track 2 Expedites of 30 minutes each (+2.0%, which fits) and gives the Executive Track cosmetics instead, so buying the pass never buys gold. [Work log](worklogs/claude/20261226-claude-monetize-007.md).
+
+<!-- change: 20261226-claude-monetize-008 -->
+### 20261226-claude-monetize-008 — The gem shop prototype becomes the Store inside the Treasury
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Redesign v2 review round 3 found one clash: Lane 3 already owns the Treasury room. `shop/index.html` is now a drill-in called **Store**, with a "‹ Treasury" back button, and its title appears once. Kit refreshed to 9733596. Every live check passes except the accepted word-count warning. [Work log](worklogs/claude/20261226-claude-monetize-008.md).

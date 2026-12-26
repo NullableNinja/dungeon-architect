@@ -51,7 +51,7 @@ const ITEMS = [
   ['ui/emblem-relocate.webp', 'Career change', 'Move one monster\u2019s career', 30, 'Career change ready', ''],
 ];
 window.ROOM = {
-  lane: 'doc 73', id: 'shop', title: 'Treasury · gems', type: 'list',
+  lane: 'doc 73', id: 'shop', title: 'Store (in the Treasury)', type: 'list',
   summary: 'Doc 73 prototype. The Treasury\u2019s gem counter: what gems buy (looks and time, never power), the gem packs, the ad-free Do Not Disturb sign, a rewarded ad as a sponsored memo on the away sheet, the wallet\u2019s gem part, and how a free player earns gems. Calm office voice, no pop-up offers, no countdowns.',
   why: 'Gems buy looks and saved time. They never buy monsters, gear, levels or anything that changes a PvP fight. A free player earns about 50 a week from the Memo, events and the album.',
   states: [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h'], ['owner', 'Ad-free owner'], ['web', 'Web build']],
@@ -102,9 +102,9 @@ window.ROOM = {
         ? K.next({ kicker: 'Free gems', title: 'Memo from the Board \u00b7 +15 gems', meta: 'Sign off this week\u2019s memo', go: 'Open', img: 'ui/emblem-goal_long.webp', attrs: 'data-toast="Opens the Memo from the Board"' })
         : K.next({ kicker: 'Optional', title: 'Sponsored memo \u00b7 +5 gems', meta: '1 of 1 today \u00b7 about 30 seconds', go: 'Play', img: 'ui/emblem-goal_now.webp', attrs: 'data-open="sh-memo"' });
 
-    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['gems', d.gems] })}` +
-      `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Treasury', 'Gems buy looks and time. Never power.')}` +
-      `<div class="k-scroll">${body}</div><div class="k-dock">${next}</div></section></div>` +
+    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['gems', d.gems] })}${K.titlebar('Treasury', 'Store', { backHref: '../lane3/treasury/index.html#20h' })}` +
+      `<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
+      `<div class="k-scroll"><p class="k-why" style="margin-top:8px">Gems buy looks and time. Never power.</p>${body}</div><div class="k-dock">${next}</div></section></div>` +
       `${K.bar('town', { defend: { sub: state === 'fresh' ? 'Easy' : state === '3h' ? 'Fair' : 'Long odds' } })}</div>` +
       sheets(d, K);
   },
@@ -135,7 +135,7 @@ window.ROOM = {
       'Once gems are sold, random chests and contracts priced in gems become paid loot boxes (doc 73 \u00a75.1).',
     ],
     changed: [
-      'One home for buying: the Treasury (C5 already pairs gems with it). No "+" on the HUD stub and no pop-up offers (doc 73 \u00a75.6).',
+      'One home for buying: the Store, inside the Treasury (C5 already pairs gems with it; lane 3\u2019s Treasury room holds the entry row, back goes there). No "+" on the HUD stub and no pop-up offers (doc 73 \u00a75.6).',
       'The subtitle states the fairness rule in six words (C4): "Gems buy looks and time. Never power."',
       'The balance splits earned and bought gems, so a free player sees their own earnings first (doc 73 \u00a74.3).',
       'Every gem item shows what it is, and the earned route sits next to every gem price (LANGUAGE \u00a72b); unaffordable items say how many more gems (C8).',
@@ -230,7 +230,7 @@ function showCeremony(big, what, line) {
   const screen = document.querySelector('[data-screen]'); if (!screen) return;
   screen.insertAdjacentHTML('beforeend', `<div class="k-ceremony" role="dialog" aria-label="${what}"><button type="button" class="ds-btn ds-btn--ghost ds-press k-skip" data-act="ceremonyDone" style="color:inherit">Skip</button>` +
     `<div class="k-ceremony-body"><img class="ds-art" src="${window.K.art(img)}" alt=""><h2>${big}</h2><p class="ds-title">${what}</p><p class="k-why">${line}</p></div>` +
-    `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-act="ceremonyDone">Back to the Treasury</button></div></div>`);
+    `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-act="ceremonyDone">Back to the Store</button></div></div>`);
 }
 </script>
 <script src="../kit/kit.js"></script>

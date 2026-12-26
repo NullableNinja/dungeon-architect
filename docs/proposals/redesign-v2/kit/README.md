@@ -18,3 +18,5 @@ In-screen attributes: `data-open="id"`, `data-close`, `data-goto-state`, `data-g
 `data-modal` on an overlay that the scrim must not close.
 
 Character art is a 512×256 sheet of two poses; always draw it with `K.sprite(path)` (or `.k-sprite`).
+
+Shell variants: a drill-in puts `K.titlebar(...)` as a sibling of the HUD (not inside the body) and adds `k-titled` to `.ds-body-host`; Board/Ceremony rooms without the bar add `k-nobar`.

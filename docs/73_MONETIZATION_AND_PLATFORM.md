@@ -496,7 +496,8 @@ No agent creates or configures any of these (this burst's ground rule). Listed i
 - **Redesign v2 (orchestrator):** the kit's HUD rule says "no '+' that opens a store (there is no store)". With Tommy's
   decision there is a store; it lives in the **Treasury** (glossary C5 already pairs gems with the Treasury). Proposal:
   keep the HUD free of any "+" or shop button (calmer, no dark pattern); the wallet sheet links to the Treasury.
-  **Accepted (LANGUAGE at 89048ff):** the store lives in the Treasury, no "+" on HUD stubs, the wallet's Gems row links
+  **Accepted (LANGUAGE at 89048ff; review round 3 at 9733596):** the **Store** is a drill-in inside lane 3's Treasury
+  room (title bar "‹ Treasury" · Store; the Treasury holds the entry row), no "+" on HUD stubs, the wallet's Gems row links
   there, and §2 has **Do Not Disturb sign**, **Sponsored memo**, **Expense Account** and **Welcome Packet** (with
   banned synonyms: "watch ad", "remove ads", "battle pass"…; the prototype's controls follow them). Season, **Executive
   Track** and **Merit** were added at f53e656; the free track is the **Payroll Track** ("staff" is banned on controls,
