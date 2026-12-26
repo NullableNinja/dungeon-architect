@@ -72,7 +72,7 @@
     const primary = open && ui.idle.length ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="autofill"><span>Fill ${Math.min(open, ui.idle.length)} empty posts here</span><span class="k-btn-sub">strongest idle to the boss rooms first · free</span></button>`
       : open ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${U.room('tavern', ui.st === 'posted' ? '20h' : '3h')}"><span>Hire for ${open} empty posts</span><span class="k-btn-sub">nobody idle · Tavern</span></button>` : `<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">All posts filled<small class="ds-reason">Drag to swap guards</small></button>`;
     return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ['souls', s.souls] })}` + K.titlebar('Posts', 'Edit posts', { backHref: `?#${ui.st === 'board' ? '3h' : ui.st}` }) +
-      `<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-status"><span><b>${K.esc(d.name)}</b> · ${K.frac(filled, cap)} posts · ${ui.idle.length} idle</span><span>Drag onto a post, or tap then tap.</span></div>` +
+      `<div class="ds-body-host k-titled"><section class="k-room"><div class="k-status"><span><b>${K.esc(d.name)}</b> · ${K.frac(filled, cap)} posts · ${ui.idle.length} idle</span><span>Drag onto a post, or tap then tap.</span></div>` +
       `<div class="sf-dsel"><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Previous dungeon" data-act="dn" data-d="-1" ${i <= 0 ? 'aria-disabled="true"' : ''}>${K.svg.back}</button><div><h2>D${d.n} · ${K.esc(d.name)}</h2><small>${d.n === s.frontier ? 'Frontier: the crew that fights' : 'Cleared · 6 crew pays the supervisor in full'}</small></div><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Next dungeon" data-act="dn" data-d="1" ${i >= s.dungeons.length - 1 ? 'aria-disabled="true"' : ''}>${K.svg.next}</button></div>` +
       `<div class="k-scroll"><div class="l2-board" style="margin-top:8px">${posts}</div></div>` +
       `<div class="sf-tray" data-act="tray"><h3>Break room · ${ui.idle.length} idle</h3><div class="l2-tray">${tray}</div></div>` +
@@ -96,7 +96,7 @@
       }
       const body = U.staffBody(K, s, { hl: qd, state: st === 'posted' ? '20h' : st });
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ['souls', s.souls] })}` + K.titlebar('Crew', 'Posts', { backHref: U.room('crew', st === 'posted' ? 'busy' : st) }) +
-        `<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll" style="padding-top:8px">${body}</div></section></div>${K.bar('crew', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+        `<div class="ds-body-host k-titled"><section class="k-room"><div class="k-scroll" style="padding-top:8px">${body}</div></section></div>${K.bar('crew', { defend: { sub: 'Risky' } })}</div>`;
     },
     after(st, screen, K) {
       if (st === 'handoff') setTimeout(() => K.open('sf-sheet'), 60);

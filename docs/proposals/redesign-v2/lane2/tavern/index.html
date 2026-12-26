@@ -48,8 +48,10 @@
       const avg = o.n > 1 && o.gold ? Math.round(o.gold / o.n) : 0;
       const cands = s.candidates.map((c, i) => {
         const hired = ui.hired.includes(i);
-        return `<div class="l2-cand${hired ? ' is-hired' : ''}" data-r="${c.rarity}"><img class="ds-art" src="${c.look ? M.monsterArt(s, { look: c.look }) : ''}" alt=""><b>${K.esc(c.name)}</b><small>${K.esc(c.typeName)}</small><small>${M.ROLE_LABEL[c.role]}</small>${U.rar(K, c.rarity)}` +
-          (hired ? `<span class="ds-btn ds-btn--ghost" aria-disabled="true">Hired</span>` : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="hire" data-i="${i}" aria-label="Hire ${K.esc(c.name)} for ${free ? 'free' : K.fmt(c.price) + ' gold'}">${free ? 'Hire · free' : `${K.icon('ui/ui-gold.webp', '')}${K.fmt(c.price)}`}</button>`) + '</div>';
+        const price = free ? 'Hire · free' : `Hire · ${K.fmt(c.price)} gold`;
+        return K.pcard({ img: M.monsterArt(s, { look: c.look }).replace('../shared/monsters/', '../../lane2/shared/busts/'), sprite: false, tag: M.RAR_LABEL[c.rarity], name: c.name,
+          meta: `${c.typeName} · ${M.ROLE_LABEL[c.role]}`, foot: hired ? 'Hired' : price, tint: `color-mix(in srgb, var(--r-${c.rarity}) 32%, var(--v9-page))`,
+          attrs: hired ? 'aria-disabled="true"' : `data-act="hire" data-i="${i}" data-r="${c.rarity}" aria-label="Hire ${K.esc(c.name)}, ${K.esc(c.typeName)}, ${M.RAR_LABEL[c.rarity]}, for ${free ? 'free' : K.fmt(c.price) + ' gold'}"` });
       }).join('');
       const sizes = `<div class="ds-seg tv-sizes" role="radiogroup" aria-label="How many to hire">${[['1', '×1'], ['10', '×10'], ['max', 'Max']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${ui.size === k}" aria-pressed="${ui.size === k}" data-act="size" data-k="${k}">${l}</button>`).join('')}</div>`;
       let line, primary;
@@ -60,7 +62,7 @@
         line = ui.size === 'max' ? `<b>Max: ${o.n} hires</b> fill every paying post · ${K.fmt(o.gold)} gold${avg ? ` · ${K.fmt(avg)} each on average` : ''}` :
           `<b>${o.n} hire${o.n === 1 ? '' : 's'}</b> · ${o.gold ? K.fmt(o.gold) + ' gold' : 'free'}${avg && avg !== price ? ` · ${K.fmt(avg)} each: rarer cost more` : ''}`;
         primary = o.short ? `<button type="button" class="ds-btn ds-btn--primary ds-press" aria-disabled="true">Hire ${o.n}<small class="ds-reason">Need ${K.fmt(o.short)} more gold · try Max</small></button>`
-          : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="order"><span>Hire ${o.n} · ${o.gold ? K.fmt(o.gold) + ' gold' : 'free'}</span><span class="k-btn-sub">${o.n === 1 ? 'the cheapest candidate' : 'cheapest first'} · best empty post</span></button>`;
+          : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="order"><span>Hire ${o.n} · ${o.gold ? K.fmt(o.gold) + ' gold' : 'free'}</span><span class="k-btn-sub">${o.n === 1 ? 'the cheapest' : 'cheapest first'}</span></button>`;
       }
       const allRow = st === '20h' || st === 'max' ? `<p class="k-why" style="margin-top:6px">All posts: ${s.hire.max.n} hires · ${K.fmt(s.hire.max.gold)} gold. <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${U.room('staffing', '20h')}">Posts sheet</button></p>` : '';
       const contracts = s.rank >= 4 ? `<div class="k-section"><h2>Hiring Contracts</h2><small>a guaranteed legendary</small></div><div class="k-row tv-contract">${K.icon('ui/stamp-certified.webp', '')}<span><span class="k-row-t">Hiring Contract</span><span class="k-row-m">Legendary recruit · a new type within 3</span></span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-toast="Need 132 more gems" aria-label="Sign for 150 gems">${K.icon('ui/stat-gems.webp', '')}150</button></div>`
@@ -75,11 +77,11 @@
       if (st === 'reveal') return `<div class="ds-app">${reveal}</div>`;
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold - ui.hired.reduce((t, i) => t + (free ? 0 : s.candidates[i].price), 0), second: ['souls', s.souls] })}` +
         K.titlebar(back[0], 'Tavern', { backHref: back[1] }) +
-        `<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll">` +
+        `<div class="ds-body-host k-titled"><section class="k-room"><div class="k-scroll">` +
         `<div class="l2-rate">${K.amt('gold', price, { label: free ? '' : 'gold a hire' })}${free ? '<b>Free</b>' : ''}<button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="k-help">Why this price?</button><span class="k-grow" style="flex:1"></span>${passes}</div>` +
-        `<div class="k-section" style="margin-top:4px"><h2>Tonight's candidates</h2><small>new faces after every raid</small></div><div class="l2-cands">${cands}</div>` +
+        `<div class="k-section" style="margin-top:4px"><h2>Tonight's candidates</h2><small>new faces after every raid</small></div><div class="k-pgrid">${cands}</div>` +
         `${sizes}<p class="tv-line">${line}</p>${allRow}${contracts}</div>` +
-        `<div class="k-dock">${primary}</div></section></div>${K.bar('crew', { defend: { compact: true, sub: 'Risky' } })}</div>${why}${reveal}`;
+        K.footbar(free ? `${free} <small>free hires left</small>` : `${K.fmt(price)} <small>gold a hire</small>`, primary) + `</section></div>${K.bar('crew', { defend: { sub: 'Risky' } })}</div>${why}${reveal}`;
     },
     act: {
       size(el, K, st) { ui.size = el.dataset.k; rerender(K, st); },

@@ -59,7 +59,7 @@
       } else if (ui.tab === 'gear') {
         const slots = ['weapon', 'armor', 'trinket'].map(sl => { const g = m.gear[sl]; return g ? `<div class="l2-slot" data-r="${g.rarity}">${g.art ? `<img class="ds-art" src="${M.gearArt(g.art)}" alt="">` : ''}<b>${K.esc(g.name)}</b><small>${sl === 'armor' ? 'Armour' : sl[0].toUpperCase() + sl.slice(1)} · Lv ${g.level}</small></div>` : `<div class="l2-slot"><b>Empty</b><small>${sl}</small></div>`; }).join('');
         const sug = best.top.length ? best.top.map(o => `<div class="k-row mf-sug">${o.art ? `<img class="ds-art" src="${M.gearArt(o.art)}" alt="">` : '<span></span>'}<span><span class="k-row-t">${K.esc(o.name)}</span><span class="k-row-m">${M.RAR_LABEL[o.rarity]} ${o.slot} · Lv ${o.level}</span></span><span class="k-gain k-n">${K.delta(o.delta, 'power')}</span></div>`).join('') : '<p class="k-why">Nothing in the stockroom beats what this monster wears.</p>';
-        pane = `<div class="l2-doll">${slots}</div><div class="k-section"><h2>Better in the stockroom</h2><small>${best.top.length ? 'best first' : ''}</small></div><div class="k-list">${sug}</div>` +
+        pane = (best.delta > 0 ? `<div class="k-statrow"><span>POWER</span><span>${K.fmt(m.power)}</span><span aria-hidden="true">→</span><span class="k-up">${K.fmt(m.power + best.delta)}</span></div>` : '') + `<div class="l2-doll">${slots}</div><div class="k-section"><h2>Better in the stockroom</h2><small>${best.top.length ? 'best first' : ''}</small></div><div class="k-list">${sug}</div>` +
           `<p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../../lane3/forge/index.html#${key === '20h' ? '20h' : '3h'}">Upgrade this gear at the Forge</button></p>`;
       } else if (ui.tab === 'merge') {
         if (!a || a.kind === 'cannot') {
@@ -92,7 +92,7 @@
         }).join('') + `<button type="button" class="k-row ds-press" data-toast="${K.esc(m.name)} is off duty. Keeps their gear.">${K.icon('ui/ui-leave.webp', '')}<span><span class="k-row-t">Break room</span><span class="k-row-m">Off duty: keeps gear, doesn't fight or earn</span></span>${K.svg.next}</button></div>`, { tall: true, why: '' });
 
       return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ui.tab === 'career' ? ['gems', s.gems] : ['souls', s.souls] })}` + K.titlebar('Crew', 'Monster file', { backHref: `../crew/index.html#${key === '20h' ? '20h' : key === 'fresh' ? 'fresh' : '3h'}` }) +
-        `<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
+        `<div class="ds-body-host k-titled"><section class="k-room">` +
         `<div class="k-scroll k-scroll--flush"><div class="k-hero k-hero--row"><div class="l2-hero-art" data-r="${m.rarity}"><img class="ds-art" src="${M.monsterArt(s, m)}" alt=""><span class="k-lv" style="position:absolute;left:6px;top:6px">Lv ${m.level}</span></div>` +
         `<div><h2>${K.esc(m.name)}</h2><p class="k-hero-m">${K.esc(m.typeName)} · ${M.ROLE_LABEL[m.role]} · ${U.rar(K, m.rarity)}</p>` +
         `<div class="k-power"><small>Power</small><span class="l2-power">${K.icon(U.POWER_ICON, '')}<b>${K.num(m.power + (ui.equipped ? best.delta : 0))}</b></span></div>` +
@@ -101,8 +101,8 @@
         `<div class="mf-nav"><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Previous monster" data-act="go" data-d="-1" ${i <= 0 ? 'aria-disabled="true"' : ''}>${K.svg.back}</button><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Next monster" data-act="go" data-d="1" ${i >= order.length - 1 ? 'aria-disabled="true"' : ''}>${K.svg.next}</button></div></div>` +
         `<div class="l2-advice${hold ? ' is-hold' : ''}">${K.icon(hold ? 'ui/stamp-risky.webp' : 'ui/emblem-goal_now.webp', '')}<span>${K.esc(advice)}</span></div>` +
         `<div class="ds-seg l2-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${ui.tab === k}" data-act="tab" data-k="${k}">${l}${k === 'merge' && a && a.kind === 'worth' ? ' ✓' : ''}</button>`).join('')}</div>` +
-        `<div class="l2-pane">${pane}</div></div><div class="k-dock">${primary}</div></section></div>` +
-        `${K.bar('crew', { defend: { compact: /ds-btn--primary(?![^>]*aria-disabled)/.test(primary || ''), sub: 'Risky' } })}</div>${postSheet}`;
+        `<div class="l2-pane"><section class="k-detail" style="--rc:var(--r-${m.rarity})">${pane}</section></div></div><div class="k-dock">${primary}</div></section></div>` +
+        `${K.bar('crew', { defend: { sub: 'Risky' } })}</div>${postSheet}`;
     },
     act: {
       tab(el, K, st) { ui.tab = el.dataset.k; rerender(K, st); },

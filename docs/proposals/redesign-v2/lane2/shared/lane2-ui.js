@@ -21,6 +21,18 @@
       (worth ? `<i class="ds-badge l2-badge-merge" aria-hidden="true">✓</i>` : '') + '</button>';
   }
 
+  /** The v2 portrait card (Tommy's crew mock-up) on the kit's K.pcard: tinted by rarity, D-tag, name, Lv · role, Power,
+   *  the post (or Idle) as the foot; a teal ✓ when a merge is worth doing (P-L2-2). */
+  function card(K, s, m, { worth = false, selectable = false, selected = false, act = '', href = '' } = {}) {
+    const idle = !m.post;
+    const label = `${m.name}, ${m.typeName}, ${M.RAR_LABEL[m.rarity]}, level ${m.level}, ${K.fmt(m.power)} power, ${idle ? 'idle' : 'D' + m.post.n + ' ' + m.post.place}${worth ? ', merge worth doing' : ''}`;
+    const attrs = (selectable ? `data-act="pick" data-uid="${m.uid}"` : act ? `data-act="${act}" data-uid="${m.uid}"` : `data-goto-room="${href}"`) + ` data-r="${m.rarity}" aria-label="${K.esc(label)}"`;
+    const html = K.pcard({ img: M.monsterArt(s, m).replace('../shared/monsters/', '../../lane2/shared/busts/'), sprite: false, tag: idle ? '' : (m.post.n ? 'D' + m.post.n : 'New'), name: m.name,
+      meta: `Lv ${m.level} · ${M.ROLE_LABEL[m.role]}`, power: m.power, foot: idle ? 'Idle' : m.post.place, idle, tint: `color-mix(in srgb, var(--r-${m.rarity}) 32%, var(--v9-page))`,
+      selected: selectable ? selected : null, attrs });
+    return worth ? html.replace(/<\/button>$/, '<i class="ds-badge l2-badge-merge" aria-hidden="true">✓</i></button>') : html;
+  }
+
   const rar = (K, r) => `<span class="l2-rar" data-r="${r}">${M.RAR_LABEL[r]}</span>`;
 
   /**
@@ -40,7 +52,7 @@
       const d = r.d, front = r.role === 'Frontier';
       const what = front ? `${K.frac(d.staffed, d.desks)} posts · the crew that fights` : `${K.frac(d.staffed, d.desks)} posts · supervisor bonus +${r.bonus * 10}% of +60%`;
       const tW = d.desks ? (d.temps / d.desks * 100) : 0, sW = d.desks ? d.staffed / d.desks * 100 : 0, pW = d.desks ? r.gap / d.desks * 100 : 0;
-      const btn = r.gap > 0 ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="fillone" data-n="${d.n}">${front ? 'Fill' : 'Fill to 6'}</button>` : `<span class="k-row-m">${front ? 'Full' : r.bonus >= 6 ? 'Max pay' : ''}</span>`;
+      const btn = r.gap > 0 ? `<button type="button" class="ds-btn ds-btn--outline ds-press" data-act="fillone" data-n="${d.n}">${front ? 'Fill' : 'Fill to 6'}</button>` : `<span class="k-row-m">${front ? 'Full' : r.bonus >= 6 ? 'Max pay' : ''}</span>`;
       return `<div class="l2-drow${hl === d.n ? ' is-hl' : ''}" data-dn="${d.n}"><span class="l2-dn${front ? ' is-front' : ''}">${d.n}</span>` +
         `<span><span class="k-row-t">${K.esc(d.name)} <small class="k-row-m" style="display:inline">· ${r.role}</small></span><span class="k-row-m">${what}${d.temps ? ` · <span class="l2-cover">${d.temps} temps</span>` : ''}</span>` +
         `<span class="l2-bar" aria-hidden="true"><i style="width:${sW}%"></i><i class="is-temp" style="width:${tW}%"></i><i class="is-plan" style="width:${pW}%"></i></span></span>${btn}</div>`;
@@ -60,5 +72,5 @@
     setTimeout(() => el.remove(), 1400);
   }
 
-  window.L2U = { tile, pow, rar, staffBody, delta, room, POWER_ICON };
+  window.L2U = { tile, card, pow, rar, staffBody, delta, room, POWER_ICON };
 })();

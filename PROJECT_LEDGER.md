@@ -5961,3 +5961,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-033 -->
 ### 20261226-claude-redesign-orch-033 — Redesign v2: the v2 skin from Tommy's mock-ups (kit.css §25, LANGUAGE §6b)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Tommy's Town/Gear/Crew mock-ups (from claude/focused-ptolemy-0g8hln @ 4975123) are the visual target; the kit restyles every room and adds tabs, item tiles, portrait cards, the detail panel and the footer bar. Art edge (doc 51 A1 vs the mock-ups) is [Tommy]. [Work log](worklogs/claude/20261226-claude-redesign-orch-033.md).
+
+<!-- change: 20261226-claude-redesign-l2-010 -->
+### 20261226-claude-redesign-l2-010 — Redesign v2 Lane 2: re-skin to Tommy's mock-ups (Crew headline)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- Crew rebuilt on the v2 skin to match `reference/tommy-chatgpt-crew.png`: portrait cards (`K.pcard`, rarity-tinted bust crops), tool row, "72 empty posts · Fill every paying post" footer, dark Defend tab. Tavern candidates as portrait cards; monster file in the riveted detail panel; Posts and Temp Agency with gold frames and outlined tools. After shots in `lane2/after/`. Review: 0 fails on all five rooms. [Work log](worklogs/claude/20261226-claude-redesign-l2-010.md).
