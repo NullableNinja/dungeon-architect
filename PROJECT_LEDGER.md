@@ -7142,3 +7142,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-011 — S6: a Handbook page for live events (E3's copy), behind its switch
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What are live events?" sits in a new Events chapter and shows only while `liveEvents` is on: no empty chapter or search hit when it is off. Evidence: help-hub 28 passed; vitest 2664 passed, 2 failed (base art tests); phone e2e a11y + tabs 39 passed. [Work log](worklogs/claude/20261226-claude-s6-011.md).
 
+
+<!-- change: 20261226-claude-v1-i1-008 -->
+### 20261226-claude-v1-i1-008 — I1: v1-build 5262e13 (art tests fixed), S3 cap lines, S5 caps and promotion card, S6 events page; S2 held for a help-hub clash
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (5262e135), S3 (33389f3), S5 (f7563b48, with the lead-owned Ceremony commit) and S6 (23b4cef). S2 6bdc7f8 was dropped before pushing: its Q1-004 source fix clashes with S6's whatNext override (2 help-hub failures), and both streams are reconciling it.
+- Gates on 29a6920d: tsc 0; vitest 2,692 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-008.md).
