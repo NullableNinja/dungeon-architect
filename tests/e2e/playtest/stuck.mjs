@@ -92,8 +92,10 @@ export async function stuckWalk({ url, out, build, seed, save = null, clearAt = 
   // Keep the stuck company as a save (same format as tests/fixtures/saves), so the wall can be replayed and its fixes tried.
   const raw = await page.evaluate(k => { window.dispatchEvent(new Event('pagehide')); return localStorage.getItem(k); }, SAVE_KEY).catch(() => null);
   if (raw) writeFileSync(resolve(out, 'stuck-save.json'), raw);
-  const verdict = clearAt ? { pass: !!cleared && cleared.lossesBefore < 4 && trainAdvised, cleared, trainAdvised } : null;
-  if (verdict) await j.step(page, `VERDICT: ${verdict.pass ? 'PASS' : 'FAIL'} — D${clearAt} ${cleared ? `cleared after ${cleared.lossesBefore} losses` : 'not cleared'}; advice ${trainAdvised ? 'did' : 'did not'} point at training`, { flag: verdict.pass ? 'note' : 'dead-end' });
+  // A clear with no loss never shows the loss advice: it passes, and says the advice went untested.
+  const adviceTested = lossLog.some(e => e.dungeon === clearAt);
+  const verdict = clearAt ? { pass: !!cleared && cleared.lossesBefore < 4 && (!adviceTested || trainAdvised), cleared, trainAdvised, adviceTested } : null;
+  if (verdict) await j.step(page, `VERDICT: ${verdict.pass ? 'PASS' : 'FAIL'} — D${clearAt} ${cleared ? `cleared after ${cleared.lossesBefore} losses` : 'not cleared'}; ${adviceTested ? `advice ${trainAdvised ? 'did' : 'did not'} point at training` : 'no loss there, so the loss advice went untested'}`, { flag: verdict.pass ? 'note' : 'dead-end' });
   j.write({ stuck, cleared, trainAdvised, verdict, lossLog, end: stateLine(c) });
   await p.close();
   return { stuck, cleared, trainAdvised, verdict, losses: lossLog.length, end: stateLine(c) };

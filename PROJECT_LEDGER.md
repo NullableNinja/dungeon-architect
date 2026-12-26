@@ -8254,3 +8254,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
 - `run.mjs stuck [save|-] [clearAt]` replays a wall from a saved company, or plays from a fresh one. It stops at the first win in `clearAt`, records the losses before it and whether the advice pointed at training. PASS means fewer than 4 losses and training advised.
 - This is ready for the lead's check of H1's scored advice, once the preview passes `af541d34`. Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-007.md).
+
+<!-- change: 20261226-claude-v1-q1-008 -->
+### 20261226-claude-v1-q1-008 — Q1 report 03: the stuck journey on H1's scored advice
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
+- `docs/qa/v1/03_2026-12-26.md`, on preview `817f7252` (includes H1 d38889db):
+  - **Stuck save:** D2 won on the first try, so the advice went untested.
+  - **Fresh reader:** D2 cleared on the 5th try, **failing the "within 4" bar by one**.
+    - The advice leads to training every time, and the loss statement's red button is the fix. Q1-001/026/027 are fixed.
+    - It spends one attribute per loss and never offers promotion.
+    - Suggestion: rank "Train to promotion" (the bundle) first after a Risky or long-odds loss.
+  - **Golden fresh/0.5h/1h/8h/buyout:** the Menu answers are right.
+- `stuck.mjs`: a clear with no loss is "advice untested". Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-008.md).
