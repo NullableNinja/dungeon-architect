@@ -25,17 +25,18 @@ const atPost = (d: DungeonState, post: Post) => (post.kind === 'boss' ? d.bosses
 const busy = (c: CompanyState, n: number) => !!c.raid && c.raid.dungeon === n;
 
 /**
- * H1 (change 20261226-claude-h1-001): the order in which staffing covers boss rooms nobody guards: the Heart, then the
- * others in route order (mini, then mid). The advice's "Post someone in the …" row checks the rooms in the same order,
- * so it always names the room the next newcomer takes.
+ * H1 (change 20261226-claude-h1-001, the lead's ruling): the order in which staffing covers boss rooms nobody guards:
+ * route order, the order a party meets them (Mini-boss, Mid-boss, then the Heart). The advice's "Post someone in the …"
+ * row checks the rooms in the same order, so it always names the room the next newcomer takes.
  */
-export const COVER_ORDER: readonly BossGate[] = ['final', 'mini', 'mid'];
+export const COVER_ORDER: readonly BossGate[] = ['mini', 'mid', 'final'];
 /**
  * H1: which `k` of one dungeon's open desks (one entry per desk, in priority order: Heart, mid, mini, then minion rooms)
  * newcomers take. When there are too few to fill them all, each boss room nobody guards (no monster, no temp) gets one
  * desk first, in `COVER_ORDER`, so a short crew never leaves a boss room empty while another holds two (a fresh
  * company's free hire guards the Mini-boss room, not a second Mid-boss desk); the rest follow in priority order. The
- * result keeps priority order, so the strongest newcomer still takes the Heart. With enough newcomers nothing changes.
+ * result keeps priority order, so of the newcomers placed the strongest takes the Heart's desk if it gets one. With
+ * enough newcomers for every desk nothing changes.
  */
 export function coverFirst<T extends { post: Post }>(c: CompanyState, d: DungeonState, desks: readonly T[], k: number): T[] {
   if (k >= desks.length) return [...desks];

@@ -33,13 +33,13 @@ describe('H1 bug 1: every boss room is covered before any gets a second monster'
       expect(bosses).toEqual({ mini: ['c'], mid: ['b'], final: ['a'] });
     }
   });
-  it('one monster in an empty dungeon still takes the Heart; the next covers the Mini-boss room, and the advice says so', () => {
+  it('a short crew covers the boss rooms in route order (the lead\'s ruling); the advice names the next one', () => {
     const one = staffAll(bare([mk('a', 5)])).company;
-    expect(one.dungeons[0]!.bosses).toEqual({ mini: [], mid: [], final: ['a'] });
-    expect(nextSteps(one, 0, '2026-12-26', 3)[0]?.text).toBe('Post someone in the Mini-boss room');
+    expect(one.dungeons[0]!.bosses).toEqual({ mini: ['a'], mid: [], final: [] });
+    expect(nextSteps(one, 0, '2026-12-26', 3)[0]?.text).toBe('Post someone in the Mid-boss room');
     const two = staffAll(bare([mk('a', 5), mk('b', 3)])).company;
-    expect(two.dungeons[0]!.bosses).toEqual({ mini: ['b'], mid: [], final: ['a'] });
-    expect(nextSteps(two, 0, '2026-12-26', 3)[0]?.text).toBe('Post someone in the Mid-boss room');
+    expect(two.dungeons[0]!.bosses).toEqual({ mini: ['b'], mid: ['a'], final: [] });
+    expect(nextSteps(two, 0, '2026-12-26', 3)[0]?.text).toBe('Post someone in the Dungeon Heart');
   });
   it('a full crew is seated as before: Heart first, strongest first', () => {
     const ms = Array.from({ length: 12 }, (_, i) => mk(`m${String(i).padStart(2, '0')}`, 20 - i));
