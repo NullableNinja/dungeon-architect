@@ -84,7 +84,8 @@ describe('switch on', () => {
     expect(introTabVisible(c, 'hq')).toBe(true);
     expect(introAllows(c, 'hq_might')).toBe(true);
     expect(introAllows(c, 'hq_other_attributes')).toBe(false);
-    expect(coachDue(c, 'hq-might')?.id).toBe('b5.might');
+    expect(coachDue(c, 'hq-career')?.id).toBe('b5.career');
+    expect(coachDue(markIntro(c, 'b5.career'), 'hq-might')?.id).toBe('b5.might');
 
     // Raid 3 → b6 (Auto, the card shrine); raid 4 → b7 (forks, Crew); raid 5 → b8 (the boss room).
     c = introSync(startRaid(c, 1));

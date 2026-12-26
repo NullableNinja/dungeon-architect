@@ -23,7 +23,8 @@ export const COACH_TARGETS = [
   'boss-room', // board: the Dungeon Heart
   'town-tavern', // Town: the Tavern building
   'empty-room', // Dungeons board: the empty minion room
-  'hq-might', // HQ: the Might row's Upgrade
+  'hq-career', // HQ: the control that opens the Career sheet (where the attributes live)
+  'hq-might', // Career sheet: the Might row's Upgrade
   'auto', // raid HUD: the Auto chip
   'card-offer', // card shrine: the three cards
   'fork', // fork card
@@ -49,7 +50,8 @@ export const COACH_MARKS: readonly CoachMark[] = [
   { id: 'b1c.alarm', beat: 'b1c', target: 'boss-room', line: 'The alarm pulls them to your boss room.', closeOn: 'any' },
   { id: 'b4.tavern', beat: 'b4', target: 'town-tavern', line: 'The Tavern is where monsters apply.', closeOn: 'target' },
   { id: 'b4.post', beat: 'b4', target: 'empty-room', line: 'Tap the empty room to post {name}.', closeOn: 'target' },
-  { id: 'b5.might', beat: 'b5', target: 'hq-might', line: 'Might makes every monster hit harder.', closeOn: 'target' },
+  { id: 'b5.career', beat: 'b5', target: 'hq-career', line: 'Might makes every monster hit harder.', closeOn: 'target' },
+  { id: 'b5.might', beat: 'b5', target: 'hq-might', line: 'Upgrade Might: the first level is free.', closeOn: 'target' },
   { id: 'b6.auto', beat: 'b6', target: 'auto', line: 'New: Auto rolls for you. Tap to try.', closeOn: 'target' },
   { id: 'b6.card', beat: 'b6', target: 'card-offer', line: 'Pick one. It lasts this raid.', closeOn: 'target' },
   { id: 'b7.fork', beat: 'b7', target: 'fork', line: 'You choose their path. Pick the painful one.', closeOn: 'target' },

@@ -6207,3 +6207,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-008 -->
 ### 20261226-claude-v1-e6-008 — E6: coach marks find S2's `data-coach` ids; `introRaidChrome` for S2's chip hook
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`. The layer also matches S2's raid/battle `data-coach` ids (no RaidView edit needed); `introRaidChrome` gives S2's `setRaidChromeHidden` the Speed/Autopilot hiding (b1b, b6). Evidence: tsc 0; full vitest 2602 passed / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-008.md).
+
+<!-- change: 20261226-claude-v1-e6-009 -->
+### 20261226-claude-v1-e6-009 — E6: b5 coach marks follow S5's Career sheet (new target `hq-career`)
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. I1 accepted E6's target names; with Might moved into S5's Career sheet, b5 rings the sheet's opener (`hq-career`) then the Might Upgrade (`hq-might`). tsc 0; intro tests 27 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-009.md).
