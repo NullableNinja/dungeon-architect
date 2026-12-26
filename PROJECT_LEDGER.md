@@ -6380,3 +6380,36 @@ Each commit must include at least one new change marker. Include date/time with 
 - `ui/liveEvents/season/previewEntry.tsx` (id `liveEvents`, order 45) renders `SeasonRoom` with the preview test kit; importing it registers the season's save repair and hooks.
 - Season UI and preview hub tests: 14 passed. `npx tsc --noEmit`: 0. Full vitest: 200 files, 2,660 passed.
 - [Work log](worklogs/claude/20261226-claude-e3c-010.md).
+<!-- change: 20261226-claude-e3-013 -->
+### 20261226-claude-e3-013 — E3: merge claude/v1-build @ 9c83b12 (the preview hub)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` @ 9c83b12, which brings the "New in preview" hub (`ui/preview/`). Ledger conflict: both sides kept. V04App auto-merged; the E3 tick and host lines are still in place.
+- The merge applied cleanly apart from the ledger; tsc and vitest run with 20261226-claude-e3-014.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-013.md).
+
+<!-- change: 20261226-claude-e3-014 -->
+### 20261226-claude-e3-014 — E3: preview hub entry; load E3b/E3c registrations when present
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- `ui/liveEvents/previewEntry.tsx`: the "New in preview" hub entry (`liveEvents`, order 40, "Live events"). It renders `EventsScreen` with `onBack = onClose`.
+- `ui/liveEvents/loadPlugins.ts`: an eager `import.meta.glob` of E3c's `season/index.ts` + `season/register.tsx` and E3b's `events/register.ts` + `games/register.tsx`. The hub shows their tabs and games whatever else loaded first; on a branch without those folders it loads nothing.
+- The preview clock pin to Mon 28 Dec landed in 20261226-claude-e3-012 (`clockOf`, `VITE_PREVIEW === '1'` only).
+- `npx vitest run tests/live-events-ui.test.tsx`: 9 passed (new: the preview entry opens Shred Week and closes with onClose).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 197 files passed, 34 skipped; 2618 passed, 180 skipped.
+- E3b: register the game screen from `ui/liveEvents/games/register.tsx` (`registerGameScreen`) instead of the seam edit to EventsHub in e3b-008.
+- [Work log](worklogs/claude/20261226-claude-e3-014.md).
+
+<!-- change: 20261226-claude-e3-015 -->
+### 20261226-claude-e3-015 — E3: opening gate 0 in the preview build only
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Lead's ruling (2026-12-26): `openAfterRaids()` is 10 raids (D11) in the real game and 0 in the preview build (`VITE_PREVIEW === '1'`, doc 78 §6), so a fresh preview company is not locked out. The "Coming Monday" card reads the same value.
+- `npx tsc --noEmit` 0; `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 42 passed (new: the gate is 10, and 0 in preview).
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-015.md).
+
+<!-- change: 20261226-claude-e3c-011 -->
+### 20261226-claude-e3c-011 — E3c: merge claude/v1-e3 @ ca59bde (E3 loads the season registrations)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
+- E3's `loadPlugins.ts` loads `engine/liveEvents/season/index.ts` and `ui/liveEvents/season/register.tsx` with its hub. Ledger kept both sides.
+- `npx tsc --noEmit`: 0. Full vitest: 200 files, 2,662 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-011.md).
