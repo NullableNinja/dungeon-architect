@@ -6296,3 +6296,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-e3b-007 -->
 ### 20261226-claude-e3b-007 — E3b: games slice repair module; fix the plays stalling in dev StrictMode
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b). `events/repair.ts`; `useSleep` re-arms on mount (StrictMode had stopped the shows after one beat in dev). [Work log](worklogs/claude/20261226-claude-e3b-007.md).
+
+<!-- change: 20261226-claude-e3b-008 -->
+### 20261226-claude-e3b-008 — E3b SEAM (E3's files): the hub's game tab plays the week's rotation game; repairLiveEvents keeps `games`
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Small marked seam in `state.ts` (2 lines) and `EventsHub.tsx` (game tab), for the lead's "playable today". E3 told.
+- Evidence: tsc 0; vitest 2650 passed / 180 skipped; phone e2e town+tabs 34 passed; the real app plays Party Floor, Expense Reports and Budget Wheel (clock faked to their weeks). Events open from Mon 2026-12-28 (E3's calendar). [Work log](worklogs/claude/20261226-claude-e3b-008.md).

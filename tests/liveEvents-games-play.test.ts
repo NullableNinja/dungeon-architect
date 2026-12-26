@@ -36,13 +36,12 @@ describe('playGame', () => {
   it('refuses without a ticket', () => {
     expect(() => playGame(with_('office_party@1', 0), 'party_floor', clock('2027-01-05'))).toThrow(/No Raffle Tickets/);
   });
-  it('a reload never re-draws: plays (the core\'s, persisted) seeds the stream; the games slice survives its repair', () => {
+  it('a reload never re-draws: the saved company plays exactly the same next play (save → load round trip)', () => {
     const c = with_('office_party@1');
     const a = playGame(c, 'party_floor', clock('2027-01-05'));
-    // What the core's repair keeps of the slice once it calls repairGames (asked of E3; save.ts wires repairLiveEvents).
-    const ev = LE.repairLiveEvents(JSON.parse(JSON.stringify(a.company.liveEvents)))!;
-    const reloaded: CompanyState = { ...decodeSave(encodeSave(a.company)), liveEvents: { ...ev, games: repairGames(JSON.parse(JSON.stringify(a.company.liveEvents!.games))) } };
+    const reloaded = decodeSave(encodeSave(a.company));
     expect(reloaded.liveEvents!.plays).toBe(1);
+    expect(reloaded.liveEvents!.games).toEqual(a.company.liveEvents!.games);
     const b1 = playGame(a.company, 'party_floor', clock('2027-01-05'));
     const b2 = playGame(reloaded, 'party_floor', clock('2027-01-05'));
     expect(b2.play).toEqual(b1.play);

@@ -12,6 +12,8 @@ import {
 import type { Act } from '../act';
 import { BagIcon, BinIcon, BpIcon, TapeIcon, TicketIcon } from './icons';
 import { Shredder } from './Shredder';
+import { GameRoom, GAME_TITLE } from './games'; // E3b SEAM: the rotation's mini-games
+import { currentGame } from '../../engine/liveEvents/events/play'; // E3b SEAM
 import { closeEvents, openEvents, useClock, useEventsOpen } from './store';
 import './liveEvents.css';
 
@@ -60,6 +62,9 @@ export function EventsHub({ company, act }: { company: CompanyState; act: Act })
   const live = drillLive(ev, clock, now), rain = rainCheckOpen(ev, clock);
   const claimOne = () => act(c => claimStep(c).company, 'milestone');
   const next4 = Array.from({ length: 4 }, (_, k) => Math.min(ev.steps - 4, Math.max(0, ev.claimed - 1)) + k).filter(i => i >= 0 && i < ev.steps);
+  // E3b SEAM: the game tab plays the Shredder in Shred Week, else the week's rotation game (the Vending Machine between events).
+  const shredWeek = (ev.instance.split('@')[0] || 'shred_week') === 'shred_week';
+  const gameLabel = shredWeek ? 'The Shredder' : GAME_TITLE[currentGame(company)];
   return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events" tabIndex={-1} ref={ref}>
     <header className="le-hub-head">
       <button type="button" className="le-back" onClick={closeEvents}>‹ Back</button>
@@ -67,7 +72,7 @@ export function EventsHub({ company, act }: { company: CompanyState; act: Act })
       <span className="le-pill"><TapeIcon size={15} />{ev.redTape}</span>
     </header>
     <nav className="le-tabs" role="tablist">
-      {([['week', 'This week'], ['track', 'Track'], ['shredder', 'The Shredder']] as const).map(([id, label]) =>
+      {([['week', 'This week'], ['track', 'Track'], ['shredder', gameLabel]] as const).map(([id, label]) =>
         <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => openEvents(id)}>{label}{id === 'track' && ready > 0 ? <i className="le-dot" aria-label={`${ready} to claim`} /> : null}</button>)}
     </nav>
     <div className="le-hub-body">
@@ -107,12 +112,12 @@ export function EventsHub({ company, act }: { company: CompanyState; act: Act })
         {reached >= ev.steps && <p className="le-dim">After the last step: an Overtime Envelope every 600 BP ({ev.envelopes} opened).</p>}
         <p className="le-dim">Unclaimed steps are paid at Sunday's finale. Gold grows with your newest dungeon.</p>
       </>}
-      {tab === 'shredder' && <Shredder company={company} act={act} />}
+      {tab === 'shredder' && (shredWeek ? <Shredder company={company} act={act} /> : <GameRoom company={company} act={act} />)}
     </div>
     {tab !== 'shredder' && <footer className="le-foot">
       <span className="le-pill"><TicketIcon size={16} />{ev.tickets} Raffle Ticket{ev.tickets === 1 ? '' : 's'}</span>
       {ready > 0 ? <button type="button" className="le-primary" onClick={() => act(c => claimAll(c).company, 'milestone')}>Claim all ({ready})</button>
-        : <button type="button" className="le-primary" onClick={() => openEvents('shredder')}>The Shredder</button>}
+        : <button type="button" className="le-primary" onClick={() => openEvents('shredder')}>{gameLabel}</button>}
     </footer>}
   </div>;
 }

@@ -4,6 +4,7 @@
  * The instance id `<eventId>@<week>` grants each milestone once.
  */
 import { HOOKS } from './config';
+import { repairGames } from './events/repair'; // E3b SEAM: the rotation games' sub-slice
 
 export type MultiplierChoice = 1 | 2 | 5;
 export type AutoMultiplier = 'off' | 'smart' | 'always2';
@@ -104,5 +105,6 @@ export function repairLiveEvents(raw: unknown): LiveEventsState | undefined {
     out.finale = { instance: f.instance as string, steps: int(f.steps), paidSteps: int(f.paidSteps), envelopes: int(f.envelopes), gold: num(f.gold), souls: num(f.souls), gems: int(f.gems), redTape: int(f.redTape), tickets: int(f.tickets), swag: int(f.swag), crates: Array.isArray(f.crates) ? f.crates.filter((x): x is string => typeof x === 'string').slice(0, 10) : [] };
   }
   if (raw.welcomed === true) out.welcomed = true;
+  const games = repairGames(raw.games); if (games) out.games = games; // E3b SEAM
   return out;
 }
