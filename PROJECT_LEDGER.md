@@ -5398,6 +5398,676 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Still open, Low only:** VQ29-02/03/05, REX29-04, the cosmetic C8 rows, and the earlier Lows listed in the audit.
 - **This is the v1.0 release candidate.** What remains is ChatGPT's Saturday queue (items 18, 26–30) and Tommy's checks (first hour, phone, install/offline, by-ear). Full gates in `release.sh 0.30.0`. [Work log](worklogs/claude/20261226-claude-v0300-001.md).
 
+<!-- change: 20261225-claude-v0300-live-001 -->
+### 20261225-claude-v0300-live-001 — v0.30.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-redesign-orch-001 -->
+### 20261226-claude-redesign-orch-001 — Redesign v2 phase 1: the confusion audit, LANGUAGE.md and the prototype kit
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2` from 7e901f9. Design phase only: no src/ change, version unchanged.
+- Tommy's ask: five lane agents prototype every room redesigned and optimized; one orchestrator keeps them themed the same.
+- Added `docs/proposals/redesign-v2/`: [AUDIT.md](docs/proposals/redesign-v2/AUDIT.md) (F-01..F-20 on v0.30.0 at 390×844, fresh/3h/20h), [LANGUAGE.md](docs/proposals/redesign-v2/LANGUAGE.md) (clarity rules, glossary, numbers, layout grammar, nav/back, tokens, motion, perf budget, a11y floor, checklist), [ROOMS.md](docs/proposals/redesign-v2/ROOMS.md) (room ids per lane) and `kit/` (kit.css, kit.js, template, art, before screenshots, snap.cjs).
+- Status: PROPOSED; LANGUAGE rules are design proposals for Tommy; no gameplay rule changed. [Work log](worklogs/claude/20261226-claude-redesign-orch-001.md).
+
+<!-- change: 20261226-claude-redesign-orch-002 -->
+### 20261226-claude-redesign-orch-002 — Redesign v2: review and gallery tooling; lanes briefed
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
+- Added `kit/tools/review.cjs` (live checks, banned words, raw hex, errors for every lane prototype) and `kit/tools/gallery.cjs` (builds the gallery). LANGUAGE §2 gains Intel, Red Tape, Travel Voucher and a free-hire pass rename marked [Tommy].
+- The five lanes were sent the kit (6ada89b) and the ten key rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-002.md).
+
+<!-- change: 20261226-claude-redesign-orch-003 -->
+### 20261226-claude-redesign-orch-003 — Redesign v2 language v1.1: magnitudes, the ladder, visible prestige, "tacky", hand-offs
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
+- Folds in Tommy's direction relayed by the lead: per-dungeon magnitudes (N10), one progression ladder with a shared lock, soft-wall line, "Ready for Dungeon N", no seam past max level, visible Silent Partners and per-dungeon income (LANGUAGE §3b); what "tacky" means (§6); the Town as 2–3 directions; endless/ and events/ join the gallery; hand-off decisions in ROOMS.md. Kit gains K.num/lock/softwall/ready/prestige/ladder/coach.
+- Values for caps, grades and prestige await the economy designer and Tommy. [Work log](worklogs/claude/20261226-claude-redesign-orch-003.md).
+
+<!-- change: 20261226-claude-redesign-orch-004 -->
+### 20261226-claude-redesign-orch-004 — Redesign v2 language v1.2: Tommy's system and currency merge map
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
+- LANGUAGE §2b and ROOMS.md now design toward the merged set approved by Tommy (doc 43 at 20974ae): five currencies, Memo from the Board, Strategy Board in the Boardroom, Item Audit in the Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable via `shop/` (fairness: never PvP power). Lane scopes rebalanced (lane 5 gains the Memo). [Work log](worklogs/claude/20261226-claude-redesign-orch-004.md).
+
+<!-- change: 20261226-claude-redesign-orch-005 -->
+### 20261226-claude-redesign-orch-005 — Redesign v2: Dungeon 1 intro and Bestiary workstreams join the gallery
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
+- ROOMS.md gains `intro/` (owns the D1 beat list) and `bestiary/`; the onboarding hand-off is now intro → Lane 1 surfaces, Lane 5 after D1. Review and gallery tools cover both. [Work log](worklogs/claude/20261226-claude-redesign-orch-005.md).
+
+<!-- change: 20261226-claude-redesign-orch-006 -->
+### 20261226-claude-redesign-orch-006 — Redesign v2 kit: hideable tabs for the Dungeon 1 intro
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. K.bar takes `hide` so tabs can unlock one by one. [Work log](worklogs/claude/20261226-claude-redesign-orch-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-007 -->
+### 20261226-claude-redesign-orch-007 — Redesign v2 glossary: Acting supervisor, Paying post
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2 rows answering lane 2. [Work log](worklogs/claude/20261226-claude-redesign-orch-007.md).
+
+<!-- change: 20261226-claude-redesign-orch-008 -->
+### 20261226-claude-redesign-orch-008 — Redesign v2: first review (lane 2) and kit promotions
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit gains lane 2 tile variants and a compact detail hero; review.cjs scans rendered text for banned words. [Work log](worklogs/claude/20261226-claude-redesign-orch-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-009 -->
+### 20261226-claude-redesign-orch-009 — Redesign v2 glossary: Bestiary and monetization words; the store lives in the Treasury
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b/§5. Open [Tommy]: Case Files album into the Bestiary. [Work log](worklogs/claude/20261226-claude-redesign-orch-009.md).
+
+<!-- change: 20261226-claude-redesign-orch-010 -->
+### 20261226-claude-redesign-orch-010 — Redesign v2: glossary rulings (Item Audit, Directive, Mastery; merge-map retirements), kit shell variants, superseded rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Docs/kit only. [Work log](worklogs/claude/20261226-claude-redesign-orch-010.md).
+
+<!-- change: 20261226-claude-redesign-orch-011 -->
+### 20261226-claude-redesign-orch-011 — Redesign v2 review round 1: 19 prototypes, 0 check fails; kit fixes; fix lists sent
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit: hidden toast takes no taps, state switch drops overlays; glossary Stockroom, Equip best; review.cjs word rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-011.md).
+
+<!-- change: 20261226-claude-redesign-orch-012 -->
+### 20261226-claude-redesign-orch-012 — Redesign v2 glossary: Endless and Season words; Sponsored memo placements
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b. [Work log](worklogs/claude/20261226-claude-redesign-orch-012.md).
+
+<!-- change: 20261226-claude-redesign-orch-013 -->
+### 20261226-claude-redesign-orch-013 — Redesign v2 review round 2: 39 prototypes; shared draft ladder rungs
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). 1 budget fail, 0 errors; cross-lane fix lists sent; LANGUAGE §3b draft rungs. [Work log](worklogs/claude/20261226-claude-redesign-orch-013.md).
+
+<!-- change: 20261226-claude-redesign-orch-014 -->
+### 20261226-claude-redesign-orch-014 — Redesign v2 review round 3: 48 prototypes incl. endless, events, shop, intro; glossary and tooling
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-014.md).
+
+<!-- change: 20261226-claude-redesign-orch-015 -->
+### 20261226-claude-redesign-orch-015 — Redesign v2 language: N8 odds mapping
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-015.md).
+
+<!-- change: 20261226-claude-redesign-orch-016 -->
+### 20261226-claude-redesign-orch-016 — Redesign v2: lock-chip wording, Red Tape per the live rule, Multiplier and Today's Job
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-016.md).
+
+<!-- change: 20261226-claude-redesign-l1-001 -->
+### 20261226-claude-redesign-l1-001 — Redesign v2 Lane 1 (the core loop): the before audit
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer, Redesign v2). Branch `claude/redesign-v2-lane1`. Docs only; version unchanged; no src/.
+- [Audit](docs/proposals/redesign-v2/lane1/_audit/AUDIT.md) of Town, Dungeons, the raid, the battle and the results statement on v0.30.0 at 390×844: a fresh company's first raid, the 3h/8h/20h golden saves and the raid fixtures. 64 before shots (WebP), tap counts, DOM nodes and longest task at 4× CPU.
+- Top findings: Open the doors below the fold; three clocks on the raid HUD; a lost mid-raid boss fight is never stated; the loss fix and Get stronger disagree; competing primary buttons; the Dungeons board is the heaviest screen (816 nodes, 365 ms longest task at 4×).
+- Next: one prototype per room once the orchestrator's kit lands. [Work log](worklogs/claude/20261226-claude-redesign-l1-001.md).
+
+<!-- change: 20261226-claude-redesign-l1-002 -->
+### 20261226-claude-redesign-l1-002 — Redesign v2 Lane 1: the kit merged; Dungeons prototype (board first, posting on the board)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (the kit, LANGUAGE.md). Added `lane1/_shared/` (real golden-save numbers via the v0.30.0 engine; a one-canvas board) and [Dungeons](docs/proposals/redesign-v2/lane1/dungeons/index.html): one Next card, boss plates with faces and power, drag-to-post with Undo, one lens chip, Defend names the empty post.
+- Live checks pass at all four states except the hub word count (80–110 vs 60, a check). DOM ~110–200 vs 816 live. [Work log](worklogs/claude/20261226-claude-redesign-l1-002.md).
+
+<!-- change: 20261226-claude-redesign-l1-003 -->
+### 20261226-claude-redesign-l1-003 — Redesign v2 Lane 1: Town, Raid, Battle and Results prototypes; the core loop connects
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Added [Town](docs/proposals/redesign-v2/lane1/town/index.html), [Raid](docs/proposals/redesign-v2/lane1/raid/index.html), [Battle](docs/proposals/redesign-v2/lane1/battle/index.html), [Results](docs/proposals/redesign-v2/lane1/results/index.html) and the [lane 1 summary](docs/proposals/redesign-v2/lane1/README.md). Town → Dungeons → Raid → Battle → Results → back links keep the company state.
+- Real numbers: golden saves and real engine fight logs (`_shared/battles.js`). Start a raid 3 taps + scroll → 2; why you lost 2 taps (disagreeing) → 0; DOM 492–836 → ~90–200 per screen.
+- Proposals for Tommy (naming only): Auto-path → Auto-pick and the visible Auto-continue stop rule; the N8 odds mapping. Review tool: 28 states, 0 fails, 0 banned words, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-003.md).
+
+<!-- change: 20261226-claude-redesign-l1-004 -->
+### 20261226-claude-redesign-l1-004 — Redesign v2 Lane 1: LANGUAGE v1.2 and the ROOMS.md hand-offs applied
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (6ff66eb). Results: no bones, Petty Cash moved to live events, Acting supervisor. Town: Memo from the Board, quiet labels, ≤ 3 badges. Dungeons: cross-dungeon posting hands off to lane 2's Staff sheet. Raid: K.coach tip, a reserved Roll ×1 chip for events. Board/ceremony rooms on k-nobar.
+- Review tool: 27 states, 0 fails, 0 banned words, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-004.md).
+
+<!-- change: 20261226-claude-redesign-l1-005 -->
+### 20261226-claude-redesign-l1-005 — Redesign v2 Lane 1: three home directions, Dungeons review fixes, D1 intro beat states
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Home directions for Tommy: [A office tower](docs/proposals/redesign-v2/lane1/town-a/index.html), [B the ledger](docs/proposals/redesign-v2/lane1/town-b/index.html), [C a quieter street](docs/proposals/redesign-v2/lane1/town/index.html). Dungeons: Endless entrance, Ready for D14 (L3), Tavern and Staff-sheet links. Intro states raid b1/b1-speed/b6/b7, battle b1, results b2/b3/b9, Dungeons b11 (draft copy). [Tommy] carried: nothing stolen in D1 losses.
+- F-18 not reproduced on v0.30.0. Review tool: 50 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-005.md).
+
+<!-- change: 20261226-claude-redesign-l1-006 -->
+### 20261226-claude-redesign-l1-006 — Redesign v2 Lane 1: home folders A/B/C as mapped; D1 intro details from doc 74
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Home: [A street](docs/proposals/redesign-v2/lane1/town-a/index.html), [B office tower](docs/proposals/redesign-v2/lane1/town-b/index.html), [C ledger](docs/proposals/redesign-v2/lane1/town-c/index.html); `lane1/town` redirects to the current pick. D1 intro states follow doc 74 (one boss room at roll 12, 2× speed, tour counter, story parties, Mosswick Dampwell, FILED stamp, no stars in D1, Ready ×1.3).
+- A10 not reproduced. Review tool: 56 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-017 -->
+### 20261226-claude-redesign-orch-017 — Redesign v2 phase 3: merge Lane 1 (core loop)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 67c39b9 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-017.md).
+
+<!-- change: 20261226-claude-redesign-l2-001 -->
+### 20261226-claude-redesign-l2-001 — Redesign v2 Lane 2: the crew rooms audit (before)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change; version unchanged.
+- [Audit](docs/proposals/redesign-v2/lane2/AUDIT.md): Crew, the monster file, the Tavern, Staffing, Temp Agency and interim supervisors on v0.30.0 at 390×844 (fresh, 3 h, 20 h, state-temps). 36 confusions, taps for 8 tasks, render cost at 4× CPU (306 monsters: Crew re-open 298 ms, file 271 ms, Arrange posts 1,739 nodes). 40 before screens.
+- The 20 h save holds 30 monsters and 306 desks, not ~300 monsters. [Work log](worklogs/claude/20261226-claude-redesign-l2-001.md).
+
+<!-- change: 20261226-claude-redesign-l2-002 -->
+### 20261226-claude-redesign-l2-002 — Redesign v2 Lane 2: prototype data from the golden saves
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- `docs/proposals/redesign-v2/lane2/tools/lane2.data.ts` computes `shared/lane2-data.js` from fresh, 3h, 20h, state-temps and 20h after Staff every desk (306 monsters) with the v0.30.0 engine; 201 monster looks and 36 gear icons copied from `src/v04/art/v05/`. Cross-checked against the live screens (836 gold / 76 a hire / −39% auto-merge on 3h). 20h-306 auto-merge: 104 Mergers, power 2.01M → 0.95M, fees 467K. [Work log](worklogs/claude/20261226-claude-redesign-l2-002.md).
+
+<!-- change: 20261226-claude-redesign-l2-003 -->
+### 20261226-claude-redesign-l2-003 — Redesign v2 Lane 2: kit merged; Crew and Monster file prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- Merged `claude/redesign-v2` (kit + LANGUAGE.md v1); ledger conflict kept both histories. New `lane2/crew/` and `lane2/monster-file/` from the kit template with real save numbers, plus `lane2/shared/` model/UI/CSS. Proposals for Tommy marked P-L2-1 (fill frontier + 6 per cleared dungeon) and P-L2-2 (recommend only merges that empty no post). Kit live checks pass except the Crew grid's word count (soft). [Work log](worklogs/claude/20261226-claude-redesign-l2-003.md).
+
+<!-- change: 20261226-claude-redesign-l2-004 -->
+### 20261226-claude-redesign-l2-004 — Redesign v2 Lane 2: Tavern, Staffing and Temp Agency prototypes; performance before → after
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- All five Lane 2 rooms now exist under `docs/proposals/redesign-v2/lane2/` (crew, monster-file, tavern, staffing, temp-agency) with real save numbers, before/after, annotations and connected flows. Kit live checks pass on every state (words-in-view soft checks noted). [PERF.md](docs/proposals/redesign-v2/lane2/PERF.md): Crew at 306 crew 554 nodes / 0 ms long task at CPU ×4 (live 1,304 / 298 ms); drag board 186 nodes (live 1,132). Proposals for Tommy: P-L2-1, P-L2-2, P-L2-3. [Work log](worklogs/claude/20261226-claude-redesign-l2-004.md).
+
+<!-- change: 20261226-claude-redesign-l2-005 -->
+### 20261226-claude-redesign-l2-005 — Redesign v2 Lane 2: review round 0 fixes (glossary, L1 lock chip, kit classes)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- Merged `claude/redesign-v2` 3637b58 (both ledger histories kept). Applied orch-008: no banned words on screen (staff, desk, employee), level as "Lv N" plus the L1 lock chip, kit `.k-tile` / `.k-hero--row` / `k-titled`, "Fill every paying post". `kit/tools/review.cjs`: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-005.md).
+
+<!-- change: 20261226-claude-redesign-l2-006 -->
+### 20261226-claude-redesign-l2-006 — Redesign v2 Lane 2: the decided staffing hand-off (#d=n) and honest tap counts
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- `lane2/staffing/#d=<n>` opens the Posts sheet over the Dungeons board with that dungeon highlighted and a "‹ Dungeon n" back (ROOMS.md hand-off). Free dock steps act in one tap; ✓ tiles open the file on Merge; the file posts an idle monster in one tap; taps recounted from Home. review.cjs: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-006.md).
+
+<!-- change: 20261226-claude-redesign-l2-007 -->
+### 20261226-claude-redesign-l2-007 — Redesign v2 Lane 2: merge review round 1 (clean)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Merges `claude/redesign-v2` f53e656; both ledger histories kept. review.cjs with the round 1 rules: lane 2's 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-007.md).
+
+<!-- change: 20261226-claude-redesign-l2-008 -->
+### 20261226-claude-redesign-l2-008 — Redesign v2 Lane 2: review rounds 0–1 closed (ladder lock chips, full Defend, one-line intros)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- Level-cap and grade lock chips on the draft ladder (marked "draft numbers"), full Defend where the room has no tomato, "Fill every post" / "Hire #25" / "Posts sheet", one-line Posts and Temp Agency intros with the rules behind "?". review.cjs: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-008.md).
+
+<!-- change: 20261226-claude-redesign-l2-009 -->
+### 20261226-claude-redesign-l2-009 — Redesign v2 Lane 2: grade rungs match lane 3 (draft)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only. Draft grade unlocks common D1 … epic D5, legendary D7, mythic D10, absurd D13, as lane 3; full Defend confirmed on the monster file. [Work log](worklogs/claude/20261226-claude-redesign-l2-009.md).
+
+<!-- change: 20261226-claude-redesign-orch-018 -->
+### 20261226-claude-redesign-orch-018 — Redesign v2 phase 3: merge Lane 2 (crew)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane2` @ 7e52183 (folder `docs/proposals/redesign-v2/lane2`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-018.md).
+
+<!-- change: 20261226-claude-redesign-l3-001 -->
+### 20261226-claude-redesign-l3-001 — Redesign v2 Lane 3 (gear and money): audit of v0.30.0
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Branch `claude/redesign-v2-lane3`. Design phase, docs only; no src/ or version change.
+- [Audit](docs/proposals/redesign-v2/lane3/AUDIT.md):
+  - Rooms: Gear, the Forge, the Treasury, the HQ desk, the wallet.
+  - Saves: fresh, 3h and 20h, at 390×844.
+  - Contents: 36 confusion points, 25 before screenshots, tap counts, and 4× CPU render cost (Gear opens at 154 ms / 1,602 DOM nodes).
+- Top findings:
+  - the 200-item stockroom silently sells loot;
+  - Optimise spends gold (407 of 410 at 3h);
+  - no Equip in the item file;
+  - the wallet shows 4 of 9 resources;
+  - the "vouchers" tile counts the wrong voucher.
+- Rule-change proposals for Tommy are in §4 (none applied). Prototypes wait for the orchestrator's kit. [Work log](worklogs/claude/20261226-claude-redesign-l3-001.md).
+
+<!-- change: 20261226-claude-redesign-l3-002 -->
+### 20261226-claude-redesign-l3-002 — Redesign v2 Lane 3: design spec and engine-measured findings
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Docs only.
+- [Design spec](docs/proposals/redesign-v2/lane3/DESIGN.md) covers the money model and the five rooms.
+- [Audit](docs/proposals/redesign-v2/lane3/AUDIT.md) E1–E5:
+  - Auto-equip can lower a monster's PWR (net +2,487 over 7; Thimble −8,481);
+  - Forge Max = +0.3% crew PWR at 20h;
+  - the unworn Mythic bow = +6,191 PWR.
+- Prototype data in `tools/l3-data.json`. Rule proposals for Tommy only; none applied. [Work log](worklogs/claude/20261226-claude-redesign-l3-002.md).
+
+<!-- change: 20261226-claude-redesign-l3-003 -->
+### 20261226-claude-redesign-l3-003 — Redesign v2 Lane 3: five room prototypes (Gear, Forge, Treasury, HQ desk, Wallet)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase: static prototypes only; no src/ or version change.
+- [Lane 3 README](docs/proposals/redesign-v2/lane3/README.md). Each prototype has real golden-save numbers, before/after and annotations, and passes the kit's live checks (warnings noted).
+- Cross-room flows:
+  - HQ desk → Gear/Forge/Treasury → back;
+  - the wallet sheet sits behind every HUD stub.
+- Taps: equip one item 5+ → 3; open a chest 6 → 3; what a currency is for → 1.
+- Perf (20h, 4× CPU): Gear 195 ms / 616 nodes → 50 ms / 481; Forge 100 ms / 1,587 → under 50 ms / 229.
+- Also committed: the orchestrator's kit, LANGUAGE.md, AUDIT.md and ROOMS.md, unchanged from claude/redesign-v2 6ada89b.
+- Six [Tommy] proposals; none applied. The headline: a power-safe Equip best (+222,830 power at 20h vs +2,487 today). [Work log](worklogs/claude/20261226-claude-redesign-l3-003.md).
+
+<!-- change: 20261226-claude-redesign-l3-004 -->
+### 20261226-claude-redesign-l3-004 — Redesign v2 Lane 3: merge map, ladder and Partners applied to the five rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only.
+- The rooms follow LANGUAGE §2b/§3b (kit v1.1, 3637b58):
+  - five currencies; bones fold into gold;
+  - Item Audit in the Forge; the store entry in the Treasury;
+  - envelopes moved to live events;
+  - ladder lock chips and the soft wall, with draft numbers;
+  - Partners visible in the wallet.
+- No gameplay change. Tommy proposals are in the [lane 3 README](docs/proposals/redesign-v2/lane3/README.md). [Work log](worklogs/claude/20261226-claude-redesign-l3-004.md).
+
+<!-- change: 20261226-claude-redesign-l3-005 -->
+### 20261226-claude-redesign-l3-005 — Redesign v2 Lane 3: review round 1 (In-tray only, away sheet, Sponsored memo placements)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only.
+- hq-desk:
+  - is now the In-tray and away sheets that Lane 4's single HQ hub opens;
+  - the away sheet has one Collect, one line, and the opt-in "Sponsored memo · double it" (3 a day), plus an ad-free state.
+- Wallet Gems row: "Sponsored memo · +5 gems".
+- Forge: ×1 / ×10 / Max.
+- Item Audit unlock confirmed against the engine (first Lv 100 item). [Work log](worklogs/claude/20261226-claude-redesign-l3-005.md).
+
+<!-- change: 20261226-claude-redesign-l3-006 -->
+### 20261226-claude-redesign-l3-006 — Redesign v2 Lane 3: review round 2 (In-tray naming, gold on the Forge row)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Docs only.
+- hq-desk: the title is "In-tray" and the subtitle "In-tray: what's free to claim".
+- The Forge tray row is priced in gold.
+- Other round-2 items were already met in d1d29dd. [Work log](worklogs/claude/20261226-claude-redesign-l3-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-019 -->
+### 20261226-claude-redesign-orch-019 — Redesign v2 phase 3: merge Lane 3 (gear and money)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane3` @ 3888a0c (folder `docs/proposals/redesign-v2/lane3`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-019.md).
+
+<!-- change: 20261226-claude-redesign-l4-001 -->
+### 20261226-claude-redesign-l4-001 — Redesign v2 Lane 4: audit of the company rooms on v0.30.0
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase only; no src/ change; version unchanged.
+- [Audit](docs/proposals/redesign-v2/lane4/AUDIT.md): HQ and Career, the Boardroom (Directors and 13 Lords), Branch Offices and Silent Partners, Strategy Board / Case Files / Daily Briefing, Remodel. Before shots in `docs/proposals/redesign-v2/lane4/shots/before/`.
+- Findings: taps are already low (3/3/3/2/6 for seat, level all, sell, briefing, place a trap); the cost is reading (unlabelled counters, hidden reasons, 2–4 screens). Remodel is the heaviest room: 1,440 DOM nodes and a 490 ms long task at 4× CPU.
+- Next: prototypes from the orchestrator's kit. [Work log](worklogs/claude/20261226-claude-redesign-l4-001.md).
+
+<!-- change: 20261226-claude-redesign-l4-002 -->
+### 20261226-claude-redesign-l4-002 — Redesign v2 Lane 4: real numbers from the golden saves for the prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Docs/proposals only; no src/ change.
+- `docs/proposals/redesign-v2/lane4/data/extract.ts` (own vitest config) reads five golden saves through the engine; `lane4/shared/data.js` feeds the static prototypes. Audit S5: the Buyout's "Directors N of 6" is stale (13 Lords). [Work log](worklogs/claude/20261226-claude-redesign-l4-002.md).
+
+<!-- change: 20261226-claude-redesign-l4-003 -->
+### 20261226-claude-redesign-l4-003 — Redesign v2 Lane 4: HQ and Boardroom prototypes on the kit
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (kit merged from `claude/redesign-v2`). Design phase; no src/ change.
+- `docs/proposals/redesign-v2/lane4/hq/` (one hub; Career sheet; promotion ceremony) and `lane4/boardroom/` (on the board vs in a chair, why the pick, counters on polaroids). No rule change. [Work log](worklogs/claude/20261226-claude-redesign-l4-003.md).
+
+<!-- change: 20261226-claude-redesign-l4-004 -->
+### 20261226-claude-redesign-l4-004 — Redesign v2 Lane 4: all eight company rooms prototyped
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change; no rule change.
+- Rooms in `docs/proposals/redesign-v2/lane4/`: hq (career-review folded in), boardroom, branch-offices, silent-partners (Buyout), strategy-board, case-files, daily-briefing, remodel; [lane index](docs/proposals/redesign-v2/lane4/index.html).
+- Taps: seat 3 → 3 (now with why), Level all 3 → 3 (states what it buys), sell 3 + 2 screens → 2, place a trap 6 → 5, Briefing 2 → 2. DOM: Remodel 1,440 → 364; every room under its budget; no long task over 50 ms at 4× CPU.
+- For Tommy: Package C batch 1 shown as a proposal state only. For the integrator: `partnersView` "Directors N of 6" is stale (13). [Work log](worklogs/claude/20261226-claude-redesign-l4-004.md).
+
+<!-- change: 20261226-claude-redesign-l4-005 -->
+### 20261226-claude-redesign-l4-005 — Redesign v2 Lane 4: rooms updated to Tommy's merge map and the ladder rules
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (merged `claude/redesign-v2` 3637b58). Design phase; no src/ change; no rule change.
+- Strategy Board is a section of the Boardroom; Case Files and Daily Briefing are kept only as input for lane5/memo. HQ: four departments, Silent Partners block (L5), Memo tile, Next card in the orchestrator's order. Buyout says partners. Branch Offices: income ladder (L6). Buy buttons paper.
+- Remodel place tap 55–70 ms at 4× CPU in the static prototype (budget 50); every other room has no long task over 50 ms. [Work log](worklogs/claude/20261226-claude-redesign-l4-005.md).
+
+<!-- change: 20261226-claude-redesign-l4-006 -->
+### 20261226-claude-redesign-l4-006 — Redesign v2 Lane 4: orchestrator review round 1 on HQ
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change.
+- HQ: rank-cap lock chip (draft, [Tommy] note), in-tray row to lane3/hq-desk, tiles name + one status (C7). 20 h Next card stays "Sell partners": the engine says promotion is not ready (0 of 50 levels). [Work log](worklogs/claude/20261226-claude-redesign-l4-006.md).
+
+<!-- change: 20261226-claude-redesign-l4-007 -->
+### 20261226-claude-redesign-l4-007 — Redesign v2 Lane 4: orchestrator review round 2
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (merged `claude/redesign-v2` a28c97e). Design phase; no src/ change.
+- Superseded markers (case-files, daily-briefing → Memo; strategy-board → Boardroom section); HQ grid with Silent Partners and the Endless Dungeon; Silent Partners title; caps as lock chips; "Unclaimed Posts"; Case Files images under budget. [Work log](worklogs/claude/20261226-claude-redesign-l4-007.md).
+
+<!-- change: 20261226-claude-redesign-l4-008 -->
+### 20261226-claude-redesign-l4-008 — Redesign v2 Lane 4: orchestrator review round 3
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change.
+- Buyout title restored; "Sell the company: +52 partners"; Appoint supervisor, Fine-tune; "Unclaimed posts". [Work log](worklogs/claude/20261226-claude-redesign-l4-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-020 -->
+### 20261226-claude-redesign-orch-020 — Redesign v2 phase 3: merge Lane 4 (the company)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane4` @ 7839fbd (folder `docs/proposals/redesign-v2/lane4`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-020.md).
+
+<!-- change: 20261226-claude-redesign-l5-001 -->
+### 20261226-claude-redesign-l5-001 — Redesign v2 Lane 5: Competitor Analysis audit and prototype
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; no `src/` or version change; design proposal, no rule change.
+- Audit of v0.30.0 at 390×844 (`docs/proposals/redesign-v2/lane5/_audit/competitor-analysis/`): 13 confusions (what the mode is, free or not, Recruit vs Send, what Intel buys, a raw ID in the Field Report), taps and 4× CPU timings.
+- Prototype `docs/proposals/redesign-v2/lane5/competitor-analysis/index.html` on the orchestrator's kit: start a visit 5 taps + scroll → 3; back to HQ 2 → 1; 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-001.md).
+
+<!-- change: 20261226-claude-redesign-l5-002 -->
+### 20261226-claude-redesign-l5-002 — Redesign v2 Lane 5: Special Projects and Board Meetings prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Audits of Special Projects, Board Meetings/Nemesis and Divisions/Item Audit (`docs/proposals/redesign-v2/lane5/_audit/`); prototypes `special-projects/` and `board-meetings/` on the kit, 0 console errors.
+- [Tommy] proposal: the Hostile Takeover raider's HP scales to three laps of damage (today 100% falls in lap 1 at 20 h). Overtime handed to the Endless Dungeon designer pending the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-l5-002.md).
+
+<!-- change: 20261226-claude-redesign-l5-003 -->
+### 20261226-claude-redesign-l5-003 — Redesign v2 Lane 5: Divisions, Menu and Settings prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Prototypes `divisions/`, `menu/`, `settings/` on the kit, 0 console errors. Text size from Home 3 → 2 taps; division switch moves to the Dungeons tab header.
+- Live bug noted for the lead: Settings' build line names an internal tool ("…the latest release Claude announces"). [Tommy] note: Item Audit unlock copy vs rule. [Work log](worklogs/claude/20261226-claude-redesign-l5-003.md).
+
+<!-- change: 20261226-claude-redesign-l5-004 -->
+### 20261226-claude-redesign-l5-004 — Redesign v2 Lane 5: Handbook and onboarding guide prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Prototypes `handbook/` (questions, search, answer-first pages with "Go there", A–Z) and `onboarding/` (six one-line steps; F-01's 274-word report becomes 25 words), 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-004.md).
+
+<!-- change: 20261226-claude-redesign-l5-005 -->
+### 20261226-claude-redesign-l5-005 — Redesign v2 Lane 5: merge-map scope (Memo, Where did it go?, post-D1 guide)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Following Tommy's merge map (LANGUAGE §2b): four rooms marked superseded; new `memo/` and `moved/`; `onboarding/` is now the guide after Dungeon 1 with `TIPS.md` (21 tips); Handbook, Menu and Settings use the merged names. 0 console errors.
+- [Tommy] notes: Case Files album to the Bestiary (pending); Market Research reward after Intel retires; retire unlock memos for one-line tips. [Work log](worklogs/claude/20261226-claude-redesign-l5-005.md).
+
+<!-- change: 20261226-claude-redesign-l5-006 -->
+### 20261226-claude-redesign-l5-006 — Redesign v2 Lane 5: orchestrator review fixes (retired names, D1 hand-off link)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- Handbook and Menu drop retired names (bones, "staffed rooms", Daily Briefing); onboarding's D1 state links to the intro. 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-006.md).
+
+<!-- change: 20261226-claude-redesign-l5-007 -->
+### 20261226-claude-redesign-l5-007 — Redesign v2 Lane 5: tip list aligned with the D1 intro (doc 74)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- `onboarding/TIPS.md` v2: 29 post-D1 tips keyed to doc 74 §5; Settings gains "Replay the Dungeon 1 tour". Red Tape wording discrepancy flagged to the intro designer. [Work log](worklogs/claude/20261226-claude-redesign-l5-007.md).
+
+<!-- change: 20261226-claude-redesign-l5-008 -->
+### 20261226-claude-redesign-l5-008 — Redesign v2 Lane 5: review round 3 (one title per screen, Crew XP, Item Audit unlock)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- Memo and Handbook keep one title per screen; directive copy says "Crew XP"; the Handbook says Item Audit "opens with your first level-100 item" (engine confirmed). 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-021 -->
+### 20261226-claude-redesign-orch-021 — Redesign v2 phase 3: merge Lane 5 (side games and help)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ 8b96847 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-021.md).
+
+<!-- change: 20261226-claude-endless-001 -->
+### 20261226-claude-endless-001 — The Endless Dungeon and PvP: design (doc 71) and kit prototype
+- Date: 2026-12-26 UTC. Actor: Claude (game designer for the Endless Dungeon and PvP, sent by the lead). Branch `claude/endless-pvp`. Docs and a prototype only; no shipping code, save rule or version changed. **Status: PROPOSED.** Every rule change awaits Tommy.
+- **The design** ([doc 71](docs/71_ENDLESS_AND_PVP.md)):
+  - **One showcase dungeon,** opened at the D3 clear.
+  - **50 boards × 10 layouts** (a biome kit × a shape; sizes 24–40 × mirrored). Boards are earned by clearing that biome. Postal, Kitchen and spokes boards are earned by Overtime floors.
+  - **The Remodel editor** as the builder.
+  - **The crew lock:** posted here = works only here; moving out takes an 8 h notice.
+  - **Overtime moves in:** it walks your board and pays gold and souls at the size of the deepest clear. The raider comes every 10th floor and the Nemesis every 25th.
+  - **The brake:** tier = deepest clear; ≤ 60% of frontier gold a minute; the Ready prompt outranks Clock in.
+  - **Async PvP:** parties built at the band's level raid uploaded snapshots; the server re-runs every raid; nothing is stolen; gems never buy PvP power.
+  - **Merge map** (LANGUAGE §2b) applied: Special Projects is cut; Overtime, Takeover, the Nemesis, the Competitor Analysis rivals and the Divisions fold in.
+- **Technical plan** (doc 71 §6):
+  - Supabase recommended (about $25/month; Cloudflare about $5/month as the alternative), shared with doc 73's purchases and cloud save.
+  - Phases: (1) single-player, no server; (2) async PvP; (3) seasons.
+  - **Adding a backend, accounts and stored player data is Tommy's decision.**
+- **Prototype:** `docs/proposals/redesign-v2/endless/index.html` (home), plus the entrance, boards, builder, overtime and pvp rooms, on the Redesign v2 kit (kit/, LANGUAGE.md and ROOMS.md copied from `origin/claude/redesign-v2` 68194f5). Real numbers come from `endless/data/extract.ts` (golden saves through the engine).
+- **Evidence:**
+  - Extraction: 1 passed; all 72 shape × size layouts pass `checkLayout`.
+  - Real Overtime: 20 h held 11 floors for 0 gold; 40 h lost floor 1.
+  - Idle crew: 11 at 3 h, 9 at 8 h, 46 at 40 h.
+  - Playwright 390×844 screenshots pass the kit's automatic checks, except the word budgets.
+- **Open:** doc 70's curve (pay is draft numbers); Tommy's ten decisions (doc 71 §7). [Work log](worklogs/claude/20261226-claude-endless-001.md).
+
+<!-- change: 20261226-claude-endless-002 -->
+### 20261226-claude-endless-002 — Endless Dungeon: raider HP scaled for one real lap (Lane 5's proposal folded in)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Lane 5's audit: today's Takeover raider is beaten to 100% in lap 1 at 20 h (489.7K HP, about 8 rolls).
+- Doc 71 §2.2 now has the raider floor walk one lap with 3× today's HP × `floorMult`. Guard: full power reaches 100% on fewer than 1 in 4 raider floors (draft number for the balance runner). [Work log](worklogs/claude/20261226-claude-endless-002.md).
+
+<!-- change: 20261226-claude-endless-003 -->
+### 20261226-claude-endless-003 — Doc 71: cloud save closes the edited-save gap only with server-side upload checks
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Doc 73 (2905830) builds PvP snapshots from the server's cloud save. Doc 71 §6.6 now says this closes the edited-save gap only if each upload is checked against the previous save (plausible progress; gems from the server ledger). [Work log](worklogs/claude/20261226-claude-endless-003.md).
+
+<!-- change: 20261226-claude-endless-004 -->
+### 20261226-claude-endless-004 — Doc 71: "Tier D12" wording to match the LANGUAGE §2 glossary
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only.
+- The glossary (f53e656) now includes Endless Dungeon, Overtime, Field Trip, Notice and Tier. Doc 71's examples now read "Tier D12"; the prototypes already did. [Work log](worklogs/claude/20261226-claude-endless-004.md).
+
+<!-- change: 20261226-claude-endless-005 -->
+### 20261226-claude-endless-005 — Doc 71: live-event hooks (stickers in Overtime only; no Auditor; nothing in PvP)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Doc 72's event stickers may appear on Overtime floors and pay Brownie Points at doc 72's rates. They never appear in Field Trips or PvP defense. The Auditor guest is declined. Overtime's climb is already in doc 71. [Work log](worklogs/claude/20261226-claude-endless-005.md).
+
+<!-- change: 20261226-claude-endless-006 -->
+### 20261226-claude-endless-006 — Doc 71: Lane 5's Takeover and Nemesis audit findings carried into the raider and Nemesis floors
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED**.
+- Raider floor: the best updates live, crates open on screen, and no second board is mounted. The 150%/200%-milestone alternative is noted for Tommy. Nemesis floor: a one-line reason they returned, and a plain record. Source: `claude/redesign-v2-lane5` @ 467b9a4. [Work log](worklogs/claude/20261226-claude-endless-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-022 -->
+### 20261226-claude-redesign-orch-022 — Redesign v2 phase 3: merge the Endless Dungeon and PvP
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 0c5cc73 (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-022.md).
+
+<!-- change: 20261226-claude-events-001 -->
+### 20261226-claude-events-001 — Live events proposal: every roll matters, a weekly rotation, one daily job (doc 72)
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` from `claude/redesign-v2` 6ada89b. Design and prototype phase only: no src/ change, version unchanged, no deploy.
+- Tommy's ask: an "X factor where every roll is meaningful" plus stock events rotating weekly that add resources. Proposal in [doc 72](docs/72_LIVE_EVENTS.md): frontier-board event stickers, Jackpot corner, hot faces, Overtime ×2/×5 for Coffee, Pending Tray, Productivity streak; 4 headline events (Shred Week, The Office Party, Performance Review Season, Budget Season) + 2 flashes (Fire Drill, Casual Friday) with peg-drop, festival board, scratch card and wheel mini-games; Swag Binder album; Today's Job. Replaces the Daily Briefing, absorbs Market Research dailies and Board Meeting timers, retires Special Projects and the active streak (Tommy decisions D1–D11).
+- Evidence: `tools/sim/proposals/live-events/` 6/6 pass ([results](tools/sim/proposals/live-events/results.md)): daily player finishes the 30-step track on day 5, event gold 9.6–14.5% of raid gold at every depth (continuous 5–6.6%), pushing the frontier beats farming on both curves, Auto Overtime = best threshold. Seven static prototypes in `docs/proposals/redesign-v2/events/` checked in Chromium at 390×844.
+- Status: PROPOSED; awaits Tommy, economy-v2's R function and the Endless designer's hook choice. [Work log](worklogs/claude/20261226-claude-events-001.md).
+
+<!-- change: 20261226-claude-events-002 -->
+### 20261226-claude-events-002 — Live events v2: Tommy's merged set and 7-week seasons (doc 72)
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on 203301b. Design only: no src/ change.
+- Doc 72 now follows LANGUAGE §2b (Tommy approved): the Multiplier and re-rolls are paid in Red Tape (no Coffee); no bones rewards; event gems 10/week (doc 73 §11); Today's Job is delivered in the Memo from the Board; Petty Cash, the Vending Machine and envelopes move into events; Special Projects point at doc 71 (Endless Overtime floors carry stickers); Sponsored memo +1 Raffle Ticket 3/day on mini-game screens.
+- New §8 Seasons (the lead's ask): 7 weeks (4 headlines, 2 encores, The All-Hands finale week), four stock themes, a 30-tier pass (Payroll/Executive Track, Merit; doc 73 owns economics), a 4-page season album, a season finale, and a sample Season 1 calendar.
+- Evidence: simulator 6/6 ([results](tools/sim/proposals/live-events/results.md)): daily event gold 7.0–8.8% of raid gold at every depth (12% with Sponsored memos), track done day 5, album week 6 of 7, push beats farm. Prototypes re-checked in Chromium.
+- Status: PROPOSED; Tommy D1–D12. [Work log](worklogs/claude/20261226-claude-events-002.md).
+
+<!-- change: 20261226-claude-events-003 -->
+### 20261226-claude-events-003 — Live events: orchestrator review round 3 fixes
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on 39014c8. Design only: no src/ change.
+- What changed:
+  - The roll multiplier is renamed **Rush ×2 / ×5** (LANGUAGE §2 @ 9733596).
+  - Today's Job becomes an event-only **event job**, so it no longer duplicates the Memo from the Board's daily goals.
+  - Events is its own Town place, pending Tommy (doc 72 D10; the replacement idea is withdrawn).
+  - The Sponsored memo now reads "+1 roll".
+  - The track uses the kit's `k-titled` title bar.
+  - The Binder's first view fits the image budget.
+  - The kit, LANGUAGE.md and ROOMS.md were re-taken from `claude/redesign-v2` at 9733596.
+- Evidence:
+  - The simulator passes 6 of 6, with unchanged numbers.
+  - Every prototype state passes the kit's live checks in Chromium.
+- [Work log](worklogs/claude/20261226-claude-events-003.md).
+
+<!-- change: 20261226-claude-redesign-orch-023 -->
+### 20261226-claude-redesign-orch-023 — Redesign v2 phase 3: merge Live events
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/live-events` @ bcefc4c (folder `docs/proposals/redesign-v2/events`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-023.md).
+
+<!-- change: 20261226-claude-decisions-007 -->
+### 20261226-claude-decisions-007 — Tommy's Redesign v2, Economy v2, Endless/PvP, live events, merge map and monetization decisions
+- Date: 2026-12-26 UTC. Actor: Claude (lead), recording Tommy's direction.
+- Six decision rows added to the decisions log in `docs/43_V1_PLAN.md`: Redesign v2, Economy v2, the Endless Dungeon, live events, the system and currency merge map (gems kept as premium), and monetization (gems for sale plus ad-free).
+- Work in flight, on cloud sessions:
+  - `claude/redesign-v2`: orchestrator and five lanes;
+  - `claude/economy-v2` (doc 70);
+  - `claude/endless-pvp` (doc 71);
+  - `claude/live-events` (doc 72);
+  - the monetization and platform plan (doc 73). [Work log](worklogs/claude/20261226-claude-decisions-007.md).
+
+<!-- change: 20261226-claude-lords13-001 -->
+### 20261226-claude-lords13-001 — "Directors N of 6" in Silent Partners and the HQ room note now count 13 seats
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Found by the Redesign v2 orchestrator (Lane 4).
+- `src/v04/engine/partners.ts` (partnersView) and `src/v04/ui/rooms.ts` (the HQ Directors note) hard-coded 6. Both now use `THEME_IDS.length` (13 seats, Tommy's 13-seat decision), as CompanyScreen already does since v0.22.0.
+- tsc 0; the related tests and v10-navigation pass (68 passed). Ships in the next release. [Work log](worklogs/claude/20261226-claude-lords13-001.md).
+<!-- change: 20261226-claude-monetize-001 -->
+### 20261226-claude-monetize-001 — Doc 73: monetization and platform plan, and the Treasury gem shop prototype
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- [Doc 73](docs/73_MONETIZATION_AND_PLATFORM.md): gems buy looks and time, never PvP power (rule T1); gems never buy a random reward (T2: today's gem chests and contracts must move to earned currencies before gems are sold); ~50 free gems a week (~85 with optional ads); five packs $0.99–$49.99, a $2.99 Welcome Packet, a non-renewing $4.99 Expense Account; rewarded ads only (no interstitials, 8 a day); ad-free "Do Not Disturb sign" $4.99 that pays ad bonuses automatically within the same caps.
+- Platform: (c) both, phased: Android then iOS via Capacitor with store purchases (RevenueCat) and AdMob rewarded; the PWA stays free with no ads or web shop at first; one backend shared with PvP (doc 71, Supabase). ~6–9 weeks to Android plus a 14-day closed test; ~3 more to iOS; running costs ~$400–$650 in year one; revenue estimate a few hundred to a few thousand dollars in year one (estimate, not forecast).
+- Prototype: `docs/proposals/redesign-v2/shop/index.html` on the Redesign v2 kit (kit and LANGUAGE.md copied byte-identical from `claude/redesign-v2` 1b333f9).
+- **Open for Tommy:** decisions T1–T12 in doc 73 §0. Docs 70–72 must confirm earn rates, PvP matching and the shared backend. [Work log](worklogs/claude/20261226-claude-monetize-001.md).
+
+<!-- change: 20261226-claude-monetize-002 -->
+### 20261226-claude-monetize-002 — Doc 73 post-launch plan (season pass, notifications, accounts, analytics, remote config, crashes, localization, soft launch)
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 73 §11–§19 cover Tommy's approved post-launch list. The season pass runs on the live-events seasons: a free Staff Track and a $7.99 Executive Track, with late buyers unlocking every tier reached, no gem tier skips and no PvP effect. Push notifications are local first, opt-in and capped at 2 a day. Analytics are opt-in on our own backend. Remote config is version-stamped so replays stay deterministic. Crash reporting uses Sentry, plus a ~$120 low-end Android phone and a test plan. The localization audit finds ~60K words in total, ~37% outside `src/v04/content`; extraction takes 2–3 weeks and a reviewed language costs ~$1.5–3K. Soft launch is Android in Canada and the Philippines for 4–6 weeks, with a go/no-go at D1 ≥ 30% and D7 ≥ 10%.
+- New decisions T13–T19 are in §0. The shop prototype is updated to the newer Redesign v2 kit (68194f5) and its "tacky" and earned-route rules, and gains a season row.
+- **Open for Tommy:** decisions T1–T19. [Work log](worklogs/claude/20261226-claude-monetize-002.md).
+
+<!-- change: 20261226-claude-monetize-003 -->
+### 20261226-claude-monetize-003 — Doc 73 lined up with doc 71 and the Redesign v2 glossary
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 71 (reported at claude/endless-pvp da8cf0e) adopts the no-PvP-power rule T1 and matches by tier ±1 and power ±25%, so time skips need no harder cap. Doc 73 §4.2 merges the purchase tables with doc 71's PvP tables in one backend (still Tommy's T7).
+- Redesign v2 accepted the Treasury store and four glossary terms; the shop prototype's controls now use "Sponsored memo" (no "watch ad"). Kit refreshed to 3637b58. [Work log](worklogs/claude/20261226-claude-monetize-003.md).
+
+<!-- change: 20261226-claude-monetize-004 -->
+### 20261226-claude-monetize-004 — Doc 73: cloud saves checked by accept_save before PvP uses them
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 73 §4.2 now mirrors doc 71's correction. A server function `accept_save` checks each cloud-save upload against the previous one: progress must be bounded by play time and purchases, bought gems are capped at gem_ledger, and the rules version is pinned. PvP snapshots come only from saves that pass. A refused save still plays locally. [Work log](worklogs/claude/20261226-claude-monetize-004.md).
+
+<!-- change: 20261226-claude-monetize-005 -->
+### 20261226-claude-monetize-005 — Free season track renamed Payroll Track
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Redesign v2's glossary bans "staff" on controls, so doc 73 and the shop prototype now call the free season track the **Payroll Track**. [Work log](worklogs/claude/20261226-claude-monetize-005.md).
+
+<!-- change: 20261226-claude-monetize-006 -->
+### 20261226-claude-monetize-006 — Season pass matched to the 7-week live-events season
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 73 §11 now follows doc 72 §8, which runs 7-week seasons (Season 1: 28 Dec – 14 Feb). Each tier costs 100 Merit and each claimed step of the weekly 30-step event track pays 40 Merit. A 3-session player reaches tier 30 in week 5, with double Merit for players behind pace. The pass pays no gold.
+- Free gems now come to ~56 a week from play and ~91 with ads (event track 10, album ~17, Payroll Track ~14, Memo 15). An event roll is one Raffle Ticket with its odds shown. The calendar is seeded and works offline; remote config only overrides it. This is the final hand-back for doc 73; Tommy's decisions T1–T19 remain open. [Work log](worklogs/claude/20261226-claude-monetize-006.md).
+
+<!-- change: 20261226-claude-monetize-007 -->
+### 20261226-claude-monetize-007 — Season pass: no gold on the paid track
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 72's simulator found that 2-hour Expedites in the pass push event gold past its 15% band. Doc 73 §11 now gives the free Payroll Track 2 Expedites of 30 minutes each (+2.0%, which fits) and gives the Executive Track cosmetics instead, so buying the pass never buys gold. [Work log](worklogs/claude/20261226-claude-monetize-007.md).
+
+<!-- change: 20261226-claude-monetize-008 -->
+### 20261226-claude-monetize-008 — The gem shop prototype becomes the Store inside the Treasury
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Redesign v2 review round 3 found one clash: Lane 3 already owns the Treasury room. `shop/index.html` is now a drill-in called **Store**, with a "‹ Treasury" back button, and its title appears once. Kit refreshed to 9733596. Every live check passes except the accepted word-count warning. [Work log](worklogs/claude/20261226-claude-monetize-008.md).
+
+<!-- change: 20261226-claude-monetize-009 -->
+### 20261226-claude-monetize-009 — Timer ad placement marked future-only
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The game has no countdown timers today (Redesign v2 lanes 3 and 4). So the "30 min off a timer" rewarded ad and the timer part of gem time skips in doc 73 are future-only. Three ad placements remain live: the away sheet, the wallet Gems row and the event roll screen. [Work log](worklogs/claude/20261226-claude-monetize-009.md).
+
+<!-- change: 20261226-claude-redesign-orch-024 -->
+### 20261226-claude-redesign-orch-024 — Redesign v2 phase 3: merge the gem shop and ads
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/monetization` @ da8caec (folder `docs/proposals/redesign-v2/shop`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-024.md).
+
+<!-- change: 20261226-claude-redesign-orch-025 -->
+### 20261226-claude-redesign-orch-025 — Redesign v2 phase 3: the Dungeon 1 intro (intro-d1 @ 2f77a33) and the Bestiary (bestiary-story @ e3be42b) folders, by path
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Both branches carry lead-side src/ changes, so only their prototype folders and docs 74–76 were taken; no src/. [Work log](worklogs/claude/20261226-claude-redesign-orch-025.md).
+
+<!-- change: 20261226-claude-redesign-orch-026 -->
+### 20261226-claude-redesign-orch-026 — Redesign v2 phase 3: the gallery and doc 69
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs only; no src/.
+- [Gallery](docs/proposals/redesign-v2/index.html): 28 lane rooms + 17 workstream screens = 45 live prototypes, 301 states; Town as three directions for Tommy. [Doc 69](docs/69_REDESIGN_V2.md): per-room changes, taps, performance, build plan, rule changes for Tommy.
+- Review: 0 live-check failures, 0 console errors except lane5/onboarding (fix requested). Status: PROPOSED; awaiting Tommy. [Work log](worklogs/claude/20261226-claude-redesign-orch-026.md).
+
+<!-- change: 20261226-claude-redesign-l1-007 -->
+### 20261226-claude-redesign-l1-007 — Redesign v2 Lane 1: Duty Office, approved decisions, D1 hides locked places, Multiplier chip
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (0657917). "Supervisor on Duty" → Duty Office; Auto-pick, the N8 mapping and Petty Cash's move recorded as approved; the three home directions hide locked places in D1 and gain an `intro.b4` state; the raid's event chip is "Multiplier ×1"; "Today's Job".
+- Review tool: 59 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-007.md).
+
+<!-- change: 20261226-claude-redesign-l1-008 -->
+### 20261226-claude-redesign-l1-008 — Redesign v2 Lane 1: the live-events raid state
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- [Raid](docs/proposals/redesign-v2/lane1/raid/index.html#event) gains the `event` state from the events designer's spec: Multiplier chip (×1/×2/×5, Red Tape), hot-faces strip, sticker badges and the Jackpot chest, Pending Tray and streak, a Multiplier row in the Auto sheet. Review: 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-027 -->
+### 20261226-claude-redesign-orch-027 — Redesign v2 phase 3: merge Lane 1 (core loop) fixes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 0988e94 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-027.md).
+
+<!-- change: 20261226-claude-redesign-l5-009 -->
+### 20261226-claude-redesign-l5-009 — Redesign v2 Lane 5: Memo shows hidden duplicate-shred gems
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- The Memo's 20 h state makes "Shred 210 duplicates · +42 gems" the bulk primary when no page is ready (Lane 4's finding, live numbers). [Work log](worklogs/claude/20261226-claude-redesign-l5-009.md).
+
+<!-- change: 20261226-claude-redesign-l5-010 -->
+### 20261226-claude-redesign-l5-010 — Redesign v2 Lane 5: fix the onboarding page's load error
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- An unescaped apostrophe in onboarding's ROOM.summary (since `-007`) stopped the page loading; escaped. All 10 lane5 pages pass `node --check` and load with 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-010.md).
+
+<!-- change: 20261226-claude-redesign-orch-028 -->
+### 20261226-claude-redesign-orch-028 — Redesign v2 phase 3: merge Lane 5 (help and the Memo) fixes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ 23813f5 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-028.md).
+
+<!-- change: 20261226-claude-endless-007 -->
+### 20261226-claude-endless-007 — Endless prototype: no "bones" on the Overtime paid screen
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Prototype copy only.
+- From the orchestrator's review: bones fold into gold, so the 20h-paid comparison now reads "Today's Overtime paid no gold for this run: 242 souls and 1 crate." [Work log](worklogs/claude/20261226-claude-endless-007.md).
+
+<!-- change: 20261226-claude-redesign-orch-029 -->
+### 20261226-claude-redesign-orch-029 — Redesign v2 phase 3: merge Endless Dungeon fixes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 514401c (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-029.md).
+
+<!-- change: 20261226-claude-events-004 -->
+### 20261226-claude-events-004 — Live events: wording locked to LANGUAGE §2 @ 0657917
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on bcefc4c. Design only.
+- Wording now matches LANGUAGE §2 at 0657917:
+  - Multiplier ×2 / ×5 (not Rush).
+  - Today's Job is the one daily event job, delivered in the Memo.
+  - Red Tape keeps its live ±1 nudge and pays for the Multiplier; re-rolls are [Tommy].
+- Album Swap costs retuned.
+- Simulator passes 6 of 6 ([results](tools/sim/proposals/live-events/results.md)). Daily event gold is 7–10% of raid gold; the album finishes in week 5 of 7. [Work log](worklogs/claude/20261226-claude-events-004.md).
+
+<!-- change: 20261226-claude-redesign-orch-030 -->
+### 20261226-claude-redesign-orch-030 — Redesign v2 phase 3: merge Live events fixes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/live-events` @ ded8d4c (folder `docs/proposals/redesign-v2/events`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-030.md).
+
+<!-- change: 20261226-claude-redesign-orch-031 -->
+### 20261226-claude-redesign-orch-031 — Redesign v2 hand-back: final re-merge, 45 live prototypes / 313 states, 0 failures
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Gallery and doc 69 rebuilt; intro and Bestiary re-taken by path. Status: PROPOSED; Tommy decides doc 69 §5. [Work log](worklogs/claude/20261226-claude-redesign-orch-031.md).
+
+<!-- change: 20261226-claude-redesign-orch-032 -->
+### 20261226-claude-redesign-orch-032 — Redesign v2 doc 69: final counts and open items
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-032.md).
+<!-- change: 20261226-claude-redesign-l1-009 -->
+### 20261226-claude-redesign-l1-009 — Redesign v2 Lane 1: three street treatments for the Town and an art request
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Tommy picked the street. [A1 Dusk walk](docs/proposals/redesign-v2/lane1/town-a1/index.html), [A2 After hours](docs/proposals/redesign-v2/lane1/town-a2/index.html), [A3 Street level](docs/proposals/redesign-v2/lane1/town-a3/index.html): layered parallax, one ground line and scale, lit windows, lamp pools, fog, embers, brass sign plates, a beam on the next place; existing art + CSS. [Art request](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md).
+- Review: 21 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-009.md).
+
+<!-- change: 20261226-claude-chatgpt-item31-001 -->
+### 20261226-claude-chatgpt-item31-001 — ChatGPT queue item 31 (top priority): Town street repaint
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy picked the street direction but said it "looks like shit". All four problems apply: the art, flatness, UI on top and a childish vibe.
+- Lane 1 delivered layout and lighting variants town-a1/a2/a3 (`claude/redesign-v2-lane1` 43fae62, merged here) and `TOWN_ART_REQUEST.md`.
+- Queue row 31 is GO and first in the Saturday order; it replaces the old item 17 sky fix. [Work log](worklogs/claude/20261226-claude-chatgpt-item31-001.md).
+
+<!-- change: 20261226-claude-hotfix-001 -->
+### 20261226-claude-hotfix-001 — Settings shows "Version 0.30.0", not a developer note
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 1 of the v0.31 hotfix.
+- `src/v04/ui/V04App.tsx`: the build stamp's line "Compare this with the latest release Claude announces…" is replaced by "Version 0.30.0" (package.json), with the build label kept in small type. No other player-visible text in src names Claude, ChatGPT or Codex (comment-stripped scan). The handbook.json `drafts.note` is never rendered.
+- Regression test `tests/hotfix-v031.test.tsx` (Settings stamp + source scan) failed before and passes after; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-001.md).
+
+<!-- change: 20261226-claude-hotfix-002 -->
+### 20261226-claude-hotfix-002 — the Field Report and share card name the rival's staff, never a raw monster id
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 2 of the v0.31 hotfix.
+- Cause: `foeCombatant` named an unnamed foe by its id, so the best moment read "… hit chimera_liaison for …". Fix: `foeName` (display name) for the battle unit and the day note; `foeLabel` in `momentLine` maps an older save's stored id. The timeline, loss story and notes checked clean.
+- Regression tests in `tests/hotfix-v031.test.tsx` (every foe tier; report and share card) failed before and pass after. The P6 replay test now maps names back to ids before fingerprinting: 85/85 identical event for event (names only changed). tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-002.md).
+
+<!-- change: 20261226-claude-hotfix-003 -->
+### 20261226-claude-hotfix-003 — an opened, unanswered Board Meeting letter stays on the HQ tile and in the in-tray
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 3 of the v0.31 hotfix.
+- Cause: opening moves the envelope from `held` to `offer`; the HQ tile, in-tray and Company badge counted only `held`, so the letter showed "0 envelopes" and left the tray. Fix: `letterAwaiting` / `envelopesPending` in boardMeeting.ts; the tile reads "1 letter awaiting your answer" and the tray adds "Board Meeting: a letter awaiting your answer" until a directive is chosen or declined; the badge counts it. The save already kept `offer`; a reload mid-letter is covered by test.
+- Regression tests in `tests/hotfix-v031.test.tsx` (4) failed before and pass after; related HQ, tray, town and Board Meeting suites pass; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-003.md).
+
+<!-- change: 20261226-claude-hotfix-004 -->
+### 20261226-claude-hotfix-004 — the full-staff dock says "Every desk is staffed" once
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 4 of the v0.31 hotfix, from the lead's audit list.
+- Cause: `StaffDock`'s title and its reason line both said "Every desk is staffed". Fix: the second line now says "Nobody idle with a desk to go to" (the older dock's copy). Regression test failed before (2 matches) and passes after; pkgB-crew passes; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-004.md).
+
+<!-- change: 20261226-claude-hotfix-005 -->
+### 20261226-claude-hotfix-005 — the auto-merge sheet reads "24 → 12 · 12 leave", not "24 → 1212 leave"
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 5 of the v0.31 hotfix, from the lead's audit list.
+- Cause: the ledger's `<small>` note sat flush against the after-count (only a CSS margin between), so the text read "33 → 2112 leave"; Desks filled and Crew power likewise. Fix: a " · " separator opens each note. Regression test failed before and passes after; pkgB-bulk passes; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-005.md).
+
+<!-- change: 20261226-claude-hotfix-006 -->
+### 20261226-claude-hotfix-006 — an Interim Supervisor seated an hour ago shows and pays what it earned
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 6 of the v0.31 hotfix, from the lead's audit list.
+- Cause: `pendingIncome` is 0 until the interim is clocked in, and only an in-app action (`act`) clocked it in; load, restore, import and takeover did not, so an interim seated outside the app read "Collect 0 · 0" until the next tap. Live play accrues correctly (Playwright, 1 h: Collect 104). Fix: `clockInOnOpen` clocks it in when the company opens, from `lastActive` (never before the seat) or now. Regression tests (engine + app) failed before and pass after; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-006.md).
+
+<!-- change: 20261226-claude-hotfix-007 -->
+### 20261226-claude-hotfix-007 — a fresh company's first raid is a guaranteed teaching win again
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 7 of the v0.31 hotfix, from the lead's audit list.
+- Cause: no rule ever guaranteed the first raid. Final-boss losses at turn 12 cost 6% of first raids on Auto and up to 43% by hand, unchanged since v0.8 (checked on four commits; not the seed or the sudden-death heals). Fix: `FIRST_COMPANY.soft` adds D1 raid 1 at 40% HP / 50% attack (same scope as raid 3: never-sold HQ companies, no replays); 0 losses in 9,000 sweep raids. Regression test (50 seeds × Auto + 3 hand policies) failed before (41/200 lost) and passes after; raid 2 and every other raid unchanged. Material first-raid tuning, at the lead's request; flagged for Tommy. [Work log](worklogs/claude/20261226-claude-hotfix-007.md).
+
+<!-- change: 20261226-claude-music-001 -->
+### 20261226-claude-music-001 — procedural background music (placeholder) behind a replaceable MusicSource
+- Date: 2026-12-26 UTC. Actor: Claude (engineer, for the lead). Branch `claude/music-procedural`; no PR. Version unchanged. Tommy: "do the code-generated music as a placeholder for now". Doc: [77_MUSIC](docs/77_MUSIC.md).
+- **What:**
+  - A Web Audio engine in `src/v04/ui/music/`: a lookahead scheduler; a pad, drone, bass, celesta, and noise percussion with a kick; six seeded states (town, dungeons, raid, boss, event, menu); four stingers.
+  - Crossfades on bar lines; ducking under the big sfx; `MusicSource` and `registerMusicSource`; a `FileLoopSource` for real tracks.
+  - Hooks: one line each in V04App (room, raid with intensity, menus, promotion), StatementJuice (victory, defeat, clear) and SiteVisitScreen (event).
+  - Settings › Music, with its toggle and volume: on by default at 35 %. Sound effects is the master. Nothing plays before the first gesture, and a hidden tab stops it.
+- **Gates:**
+  - tsc 0; vitest 2557 passed, 0 failed (new `tests/music.test.ts`, 16); `LONG_GUARDS=1` v10-balance 55/55.
+  - Build OK: the entry is +4.2 KB (+1.7 KB gzip) and the lazy `director` chunk is 13.8 KB (5.3 KB gzip).
+  - Phone e2e (preview on 4887, `--retries=1 --trace off`): 155 passed, 1 skipped, 0 flaky.
+- **Performance at 4× CPU on the raid:** the music takes 0.41 % of main-thread time, and its longest run is 4.8 ms. There are no long tasks of its own, and fps and p95 are unchanged.
+- **Samples:** `docs/audio-samples/music/*.wav` (12 files). [Work log](worklogs/claude/20261226-claude-music-001.md).
+- **Open:** Tommy's by-ear verdict on the mood; on versus off by default; a phone speaker test.
+<!-- change: 20261226-claude-town-request-002 -->
+### 20261226-claude-town-request-002 — the final Town street art request (item 31) from Lane 1
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- Takes Lane 1's final `TOWN_ART_REQUEST.md` (claude/redesign-v2-lane1 0dd25f8): §7 is the paste-in prompt. The town-a1/a2/a3 prototypes are labelled "layout and lighting, final art pending".
+- Engineering note from §5, for when the art lands: `tools/process-v05-art.py town()` plus `bake-paper-outline.py` bake the 9 px white die-cut edge onto every Town base, and that edge is the sticker look. Skip the bake for `edge: false`, add the skyline and fog strips to TOWN_STRIPS, and carry the sign boxes into artLibrary.json. [Work log](worklogs/claude/20261226-claude-town-request-002.md).
+
+<!-- change: 20261226-claude-town-ref-001 -->
+### 20261226-claude-town-ref-001 — Tommy's ChatGPT street mock-up becomes the Town reference
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- Adds `docs/proposals/redesign-v2/lane1/reference/tommy-chatgpt-street-mock.png`, a sample Tommy made in ChatGPT.
+  - **Art:** painted facades lit from within, no white edges, a layered dusk skyline with chimney smoke, bunting and a lamp.
+  - **Layout:** one place per screen with ‹ › arrows, "Main Street · 2 of 14 · 5 to do", a Directory button, and a bottom card with the place, its status and "Go in".
+- Lane 1 prototypes it as town-a4, and the art request (item 31) cites it as the style target. [Work log](worklogs/claude/20261226-claude-town-ref-001.md).
+
+<!-- change: 20261226-claude-v0310-001 -->
+### 20261226-claude-v0310-001 — version 0.31.0: seven live-game fixes, placeholder music, the Town without the sticker edge
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merged:**
+  - **Hotfixes** (`claude/hotfix-v031` 15931f8, `20261226-claude-hotfix-001..007`):
+    - Settings shows "Version" instead of a developer note.
+    - The Field Report shows display names, not ids.
+    - An opened Board letter stays pending.
+    - The dock reason line no longer repeats its title.
+    - Merge counts are separated ("33 → 21 · 12 leave").
+    - Interim supervisors clock in on load.
+    - The first raid is a guaranteed teaching win (decision row).
+  - **Placeholder procedural music** (`claude/music-procedural` 0f9a904, `20261226-claude-music-001`, doc 77):
+    - adaptive states;
+    - its own Music toggle and volume;
+    - a lazy 5.3 KB gzip chunk, about 0.4% of main-thread time in a raid.
+    - V04App's import conflict was resolved by keeping `BUILD` and the music imports.
+- **Lead changes:**
+  - Town bases are no longer baked with the white die-cut edge (decision row). The 20 facades were re-encoded from `art-source/town-library` masters at quality 86, their `baked` flags dropped from artLibrary.json, and their entries dropped from `tools/paper-baked.lock.json`.
+  - v10-navigation's preload hook gets a 120 s timeout; it timed out at 10 s under load.
+- **Gates:**
+  - tsc 0.
+  - Full vitest 2564 passed; the one failure was the hook timeout, now fixed (21/21).
+  - `LONG_GUARDS` + replay 62/62.
+  - Bake check 0, processor test 0, every validator, Town/art tests 109/109, build OK.
+- Full gates in `release.sh 0.31.0`. [Work log](worklogs/claude/20261226-claude-v0310-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -5677,3 +6347,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source cf87d92d5d67b9e5d5b3aee82185aea60babf3c5 (tree 81e10ad9babdc63b3b2db4343f8b1faa039a8276) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2541 tests (180 skipped), phone smoke 155/155. Previous deployment f204c5d.
 - Milestone: final QA fixes; the v1.0 release candidate
 - Evidence: [work log](worklogs/claude/20261225-claude-v0300-publish-001.md); live verification follows.
+
+<!-- change: 20261226-claude-v0310-publish-001 -->
+### 20261226-claude-v0310-publish-001 — Publish v0.31.0 to GitHub Pages
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source b968a8dfa4ef4d1c5351e7a6293d96394d0a0002 (tree e2385021d0aa73c06dbdac570c9c439755ed8dd6) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2572 tests (180 skipped), phone smoke 155/155. Previous deployment 4914852.
+- Milestone: seven fixes, placeholder music, the Town without the sticker edge
+- Evidence: [work log](worklogs/claude/20261226-claude-v0310-publish-001.md); live verification follows.

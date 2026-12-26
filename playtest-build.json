@@ -1,12 +1,12 @@
 {
-  "version": "0.30.0",
-  "milestone": "final QA fixes; the v1.0 release candidate",
+  "version": "0.31.0",
+  "milestone": "seven fixes, placeholder music, the Town without the sticker edge",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "cf87d92d5d67b9e5d5b3aee82185aea60babf3c5",
-  "sourceTree": "81e10ad9babdc63b3b2db4343f8b1faa039a8276",
-  "automatedTests": { "passed": 2541, "total": 2541, "skipped": 180, "phoneSmoke": "155/155" },
+  "sourceCommit": "b968a8dfa4ef4d1c5351e7a6293d96394d0a0002",
+  "sourceTree": "e2385021d0aa73c06dbdac570c9c439755ed8dd6",
+  "automatedTests": { "passed": 2572, "total": 2572, "skipped": 180, "phoneSmoke": "155/155" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "f204c5d"
+  "previousDeployment": "4914852"
 }

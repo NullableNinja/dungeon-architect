@@ -119,11 +119,6 @@ No gameplay rule changes. Everything else is presentation and flow.
   earlier reserved Multiplier chip on non-event boards is gone (only during an event, on the frontier board).
 
 ## Round 4: Tommy picked the street ("it looks like shit right now")
-- Tommy's follow-up: the art itself is cheap and clip-art-like, empty and flat, the UI sits on top, too cartoonish. So
-  **[the art request](TOWN_ART_REQUEST.md) is the main deliverable**: a paste-ready ChatGPT queue item (art direction,
-  one camera, S1–S3 asset table, manifest v2 with `edge: false` and `sign` boxes, validator checks incl. the seamless
-  strips, contact sheets, and the engineering note that the processor's baked die-cut edge must be skipped). The
-  variants below are labelled **layout and lighting, final art pending**.
 - Three street treatments from existing art plus CSS, all on one engine (`_shared/street.js`, `street.css`,
   `townart.js` = the art library's lit-window boxes): **[A1 Dusk walk](town-a1/index.html)**, **[A2 After hours](town-a2/index.html)**,
   **[A3 Street level, in the fog](town-a3/index.html)**. Each has 390×844 screenshots (`shot-fresh/3h/20h.webp`).
@@ -133,22 +128,3 @@ No gameplay rule changes. Everything else is presentation and flow.
   next place, centred when the street opens (no red dots); a chevron and a lot where the street goes on.
 - [The art request](TOWN_ART_REQUEST.md) for ChatGPT: facades without the die-cut edge in one perspective, steps, window
   light maps, sign brackets, a two-layer skyline, pavement, props, lamp heads, a lit-door frame.
-- **Edge test** ([town-a2-noedge](town-a2-noedge/index.html), compare images in its folder): A2 with the un-baked
-  masters from `art-source/town-library/<id>/<id>-base.png` (no 9 px white die-cut edge). Clearly better: the facades
-  sit in the scene instead of floating on a white halo. Prototype only; the live switch is the processor skipping the
-  bake for the Town (lead).
-
-## Round 5: Tommy's mock, one place per screen (town-a4)
-- Tommy's ChatGPT mock ([reference/tommy-chatgpt-street-mock.webp](reference/tommy-chatgpt-street-mock.webp)) is the
-  target for look and layout. **[A4](town-a4/index.html)** builds its layout with real states (fresh, 3h, 20h, Ready, all
-  caught up, intro B4): one place centred per screen with neighbours peeking in; ‹ › arrows plus swipe (scroll-snap,
-  one stop per place); the head "Main Street · 2 of 9 · 5 to do" with **Directory** (every place, status and to-dos;
-  closed places say when they open; D1 hides them); the place card (name, status, second line, one tomato **Go in**;
-  on Dungeons the second line is the takings with Collect); "+" on the HUD stubs ([Tommy] proposal against C5).
-- Art from what we have, edge-free masters: dusk sky, two back rows of the town's own facades in shadow with lit
-  windows and chimney smoke as the skyline, bunting, a lamp between places, kerb, wet cobbles with reflections and
-  warm pools. Shots: `town-a4/shot-{fresh,3h,3h-tavern,3h-directory,20h,ready}.webp`.
-- [The art request](TOWN_ART_REQUEST.md) now names the mock as the primary style reference: each facade is a full
-  painted scene piece framed for one place per screen (560–720 × 900, no empty headroom, silhouettes in the lit windows,
-  an emblem instead of a sign plate), a chimney-smoke part, a sagging bunting tile, and a side-by-side with the mock in
-  acceptance.

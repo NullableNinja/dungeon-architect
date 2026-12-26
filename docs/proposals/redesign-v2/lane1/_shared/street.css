@@ -20,7 +20,6 @@
 .st-b .st-lit.is-big { opacity: .32; animation: none; }
 .st-b.is-next .st-lit.is-big { opacity: .5; }
 .st-takings .k-amt { white-space: nowrap; }
-.st-takings .k-amt > * { flex: none; }
 .st-b.is-lot .st-face { filter: brightness(.45) saturate(.4); }
 .st-b.is-next .st-face { filter: brightness(1) saturate(1.02) drop-shadow(0 0 18px rgb(255 170 80 / .45)) drop-shadow(0 6px 10px rgb(0 0 0 / .45)); }
 .st-b.is-next .st-lit { animation: none; opacity: .85; filter: sepia(1) saturate(4) hue-rotate(-20deg) brightness(1) drop-shadow(0 0 14px rgb(255 165 70 / .95)); }
