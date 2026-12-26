@@ -8497,3 +8497,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - rank catch-up r3–r12 ≤ 0.25 h;
   - smoke 83.1% / 76.7%, wall 47.3%, seller 57.5%.
 - Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-020.md).
+
+<!-- change: 20261226-claude-v1-i2-038 -->
+### 20261226-claude-v1-i2-038 — I2 wiring: merge E1b board share and rank catch-up, E2b
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E2b `8b5af7a` (merges E2's dbc1fcd; ledger only) and E1b `268555b` (v2 level growth ×1.13 on every track, board guard within ±5; ranks 8+ step one dungeon a rank). No conflicts beyond the ledger. Gates: tsc 0; vitest 246 files / 3367 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head ad745e2: 80/80 normal, 79 + 1 skipped (offline) with every switch on. [Work log](worklogs/claude/20261226-claude-v1-i2-038.md).
