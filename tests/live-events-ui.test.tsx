@@ -8,6 +8,7 @@ import { setFeature } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
 import * as LE from '../src/v04/engine/liveEvents';
 import { LiveEventsHost } from '../src/v04/ui/liveEvents/LiveEventsHost';
+import { EventsScreen, registerGameScreen, registerHubTab } from '../src/v04/ui/liveEvents';
 import { EventRaidStrip, armForAuto, eventRaidOn } from '../src/v04/ui/liveEvents/RaidLayer';
 import { BINS, memoPath } from '../src/v04/ui/liveEvents/Shredder';
 import { closeEvents, openEvents } from '../src/v04/ui/liveEvents/store';
@@ -50,6 +51,27 @@ describe('the Events hub', () => {
     click([...m.host.querySelectorAll('button')].find(b => b.textContent === 'Drop'));
     expect(m.get().liveEvents!.tickets).toBe(1);
     expect(m.get().liveEvents!.plays).toBe(1);
+    m.unmount();
+  });
+  it('EventsScreen stands alone with onBack, and says "Coming Monday" before the first event', () => {
+    let back = 0;
+    const fresh = newCompany('e3-fresh', 0);
+    const m = mount(fresh, (s, act) => <EventsScreen company={s} act={act} onBack={() => { back += 1; }} />);
+    expect(m.host.textContent).toContain('Coming Monday');
+    expect(m.host.textContent).toContain('after 10 raids');
+    click([...m.host.querySelectorAll('button')].find(b => b.textContent?.includes('Back')));
+    expect(back).toBe(1);
+    m.unmount();
+  });
+  it('a registered Season tab and game screen appear in the hub', () => {
+    registerHubTab({ id: 'season', label: 'Season', render: () => <p>season room</p> });
+    registerGameScreen({ label: () => 'The Party Floor', render: () => <p>party floor</p> });
+    const m = mount(opened(), (s, act) => <EventsScreen company={s} act={act} onBack={() => {}} />);
+    click([...m.host.querySelectorAll('[role=tab]')].find(b => b.textContent === 'Season'));
+    expect(m.host.textContent).toContain('season room');
+    click([...m.host.querySelectorAll('[role=tab]')].find(b => b.textContent === 'The Party Floor'));
+    expect(m.host.textContent).toContain('party floor');
+    registerGameScreen(null);
     m.unmount();
   });
   it('renders nothing while the switch is off', () => {

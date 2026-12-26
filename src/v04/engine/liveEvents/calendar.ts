@@ -36,7 +36,7 @@ export interface WeekPlan { week: number; season: number; seasonName: string; se
 export function weekPlan(week: number): WeekPlan {
   const season = Math.floor(week / SEASON_WEEKS); const sw = ((week % SEASON_WEEKS) + SEASON_WEEKS) % SEASON_WEEKS;
   const theme = SEASONS[((season % SEASONS.length) + SEASONS.length) % SEASONS.length]!;
-  const headline: HeadlineId = sw < 4 ? HEADLINES[(sw + season) % 4]! : sw < 6 ? theme.encores[sw - 4]! : 'all_hands';
+  const headline: HeadlineId = sw < 4 ? HEADLINES[(((sw + season) % 4) + 4) % 4]! : sw < 6 ? theme.encores[sw - 4]! : 'all_hands';
   const rng = createRng('live-events-calendar', `week:${week}`);
   const drillDay = 1 + Math.floor(rng.nextFloat() * 3); const drillHour = 12 + Math.floor(rng.nextFloat() * 10);
   const flashes: Flash[] = [{ id: 'fire_drill', day: drillDay, hour: drillHour, hours: 1 }];
@@ -46,7 +46,12 @@ export function weekPlan(week: number): WeekPlan {
 
 /** A local moment the caller reads from the device clock. */
 export interface LocalClock { day: string; hour: number }
-export const clockOf = (d: Date): LocalClock => ({ day: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, hour: d.getHours() });
+/** Tommy's preview build (doc 78 §6): until the real date reaches week 0, the events calendar reads Monday 2026-12-28. */
+export const PREVIEW_CALENDAR = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PREVIEW === '1';
+export function clockOf(d: Date, preview = PREVIEW_CALENDAR): LocalClock {
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return { day: preview && day < '2026-12-28' ? '2026-12-28' : day, hour: d.getHours() };
+}
 
 /** Whether `flash` is live at (weekday, hour) of its week. */
 export function flashLive(flash: Flash, wd: number, hour: number): boolean {

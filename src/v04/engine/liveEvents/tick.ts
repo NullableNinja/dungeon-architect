@@ -13,6 +13,7 @@ import { isFrontierRaid, multiplierCost, nearMiss, payLanding, stickersFor, tile
 import { addJob } from './job';
 import { newLiveEvents, type EventFinale, type LiveEventsState, type MultiplierChoice } from './state';
 import { envelopesReached, grant, nothingPaid, stepsReached } from './track';
+import { casualOn, runTickHooks } from './plugins';
 import { OVERFLOW_ENVELOPE } from './config';
 
 export const instanceOf = (day: number): string => { const week = weekIndex(day); return week < 0 ? '' : `${weekPlan(week).headline}@${week}`; };
@@ -47,12 +48,12 @@ function rollover(c: CompanyState, ev: LiveEventsState, day: number): CompanySta
   return { ...closed, liveEvents: { ...e, instance, steps: first && weekday(day) > 0 ? WELCOME_STEPS : 30, bp: 0, claimed: 0, envelopes: 0, slips: 0, streak: 0, mult: 1, drill: { week: weekIndex(day), played: false }, hit: undefined } };
 }
 
-function landing(c: CompanyState, ev: LiveEventsState, drill: boolean): LiveEventsState {
+function landing(c: CompanyState, ev: LiveEventsState, drill: boolean, casual = false): LiveEventsState {
   const r = c.raid!;
   const d = dungeonOf(c, r.dungeon);
   const s = stickersFor(d, ev.instance, r.seed);
   const value = tileValue(s, r.pos, drill);
-  const cost = multiplierCost(ev.mult);
+  const cost = multiplierCost(ev.mult, casual);
   const mult: MultiplierChoice = ev.mult !== 1 && ev.redTape >= cost ? ev.mult : 1;
   const slipped = value === 0 && nearMiss(d, s, r.pos);
   const pay = payLanding(ev, value, mult, slipped);
@@ -96,9 +97,9 @@ function tick(before: CompanyState, after: CompanyState, clock: LocalClock, nowM
   if (!ev.instance) return c;
   if (ev.trayDay < day) ev = { ...ev, redTape: Math.min(HOOKS.redTapeCap, ev.redTape + HOOKS.redTapePerDay * (day - Math.max(ev.trayDay, day - 3))), trayDay: day };
   if (ev.jobDay < day) ev = addJob(c, ev, day);
-  if (moved && isFrontierRaid(c, r)) ev = landing(c, ev, drillLive(ev, clock, nowMs));
+  if (moved && isFrontierRaid(c, r)) ev = landing(c, ev, drillLive(ev, clock, nowMs), casualOn(c, clock));
   ev = { ...ev, cursor };
   if (before.raid && !after.raid) ev = raidEnd(before, after, ev);
-  return { ...c, liveEvents: ev };
+  return runTickHooks({ ...c, liveEvents: ev }, day, clock, nowMs); // E3b / E3c (plugins.ts)
 }
 

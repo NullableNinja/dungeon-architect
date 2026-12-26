@@ -6281,3 +6281,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Conflicts resolved by hand; checked by the tsc and vitest runs in 20261226-claude-e3-012.
 - None.
 - [Work log](worklogs/claude/20261226-claude-e3-011.md).
+
+<!-- change: 20261226-claude-e3-012 -->
+### 20261226-claude-e3-012 — E3: keep season and games through repair; plug-in points for E3b/E3c; EventsScreen with onBack; weekPlan before week 0; preview calendar
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- `repairLiveEvents` keeps `liveEvents.season` (E3c) and `liveEvents.games` (E3b) through `plugins.ts`. A key whose owner registered a repair (`registerSubSlice`) goes through it; an unregistered key holding an object is kept as it is, so a reload never drops it, whatever loaded first. The core imports neither branch.
+- Plug-ins:
+- UI:
+- `weekPlan` gives a valid headline for negative weeks (the reference's modulo bug). There is still no event before week 0.
+- Preview build only (`VITE_PREVIEW=1`): `clockOf` reads Monday 2026-12-28 until the real date gets there, like E3c's season clock, so Shred Week is playable today.
+- `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 40 passed. New tests cover sub-slices surviving a reload (registered and not), negative weeks, the preview clock, tick, claim and casual hooks, the standalone screen with onBack and Coming Monday, and registered tabs.
+- [Work log](worklogs/claude/20261226-claude-e3-012.md).

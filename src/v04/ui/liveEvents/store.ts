@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { clockOf, type LocalClock } from '../../engine/liveEvents';
 
-type HubTab = 'week' | 'track' | 'shredder';
+export type HubTab = 'week' | 'track' | 'shredder' | (string & {});
 let open: HubTab | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach(f => f());
