@@ -53,14 +53,14 @@ window.ROOM = {
   lane: 5, id: 'memo', title: 'Memo from the Board', type: 'list',
   summary: 'One inbox for everything the Board sends: today\'s three goals (the Daily Briefing), the Board\'s envelope and its directive, and pages ready to claim. Today these are three HQ tiles and two sheets (Daily Briefing, Board Meeting, Case Files) and Market Research lived inside Competitor Analysis. v2: one list, newest action first, one primary that claims or opens the top thing, a ceremony for claims, "All caught up" when done. The Case Files album may move to the Bestiary (pending Tommy).',
   why: 'The Board\'s daily memo: three goals for gems, an envelope with a directive for your next 3 raids, and pages ready to claim. Nothing here expires; anything finished is filed for you at midnight.',
-  states: [['fresh', 'Locked (fresh)'], ['3h', 'Morning (3 h)'], ['busy', 'Busy (20 h)'], ['letter', 'The Board\'s letter'], ['claim', 'Claim all'], ['20h', 'All caught up (20 h)'], ['album', 'Pages → Bestiary']],
+  states: [['fresh', 'Locked (fresh)'], ['3h', 'Morning (3 h)'], ['busy', 'Busy (20 h)'], ['letter', 'The Board\'s letter'], ['claim', 'Claim all'], ['20h', 'Shred duplicates (20 h)'], ['album', 'Pages → Bestiary']],
   data: {
     fresh: { gold: 0, gems: 0, rank: 1, ring: 0 },
     '3h': { gold: 7834, gems: 15, rank: 2, ring: 1, goals: GOALS['3h'], streak: 1, board: 'locked', page: null },
     busy: { gold: 911900, gems: 18, rank: 7, ring: 0.5, goals: GOALS['20h'], streak: 5, board: 'envelope', page: 'Special Cases' },
     letter: { gold: 911900, gems: 18, rank: 7, ring: 0.5, goals: GOALS['20h'], streak: 5, board: 'envelope', page: 'Special Cases' },
     claim: { gold: 911900, gems: 18, rank: 7, ring: 0.5 },
-    '20h': { gold: 911900, gems: 33, rank: 7, ring: 0.5, goals: GOALS['20h'].map((g) => [...g]), streak: 5, done: true, board: 'inforce', page: null },
+    '20h': { gold: 911900, gems: 33, rank: 7, ring: 0.5, goals: GOALS['20h'].map((g) => [...g]), streak: 5, done: true, board: 'inforce', page: null, shred: [210, 42] },
     album: { gold: 911900, gems: 33, rank: 7, ring: 0.5, goals: GOALS['20h'], streak: 5, done: true, board: 'inforce', page: 'Special Cases', album: true },
   },
   render(state, d, K) {
@@ -91,6 +91,7 @@ window.ROOM = {
       'The directive in force is a sticky note at the top and rides on Defend and the raid HUD (C15).',
       'Claims share one ceremony that counts up and settles into a summary (C10, MO4).',
       'Pages: the claim row links to the Bestiary, pending Tommy\'s decision on the album move.',
+      'When no page is ready, the bulk primary is "Shred 210 duplicates · +42 gems" (Lane 4\'s finding: 5 copies a gem, album.ts SHRED_COPIES; the live 20 h sheet hides it at the bottom; v022-40h holds 618, about 123 gems) (C11, C14).',
     ],
     taps: [['Claim today\'s goals (from Town)', '3 (HQ, Briefing, auto-filed)', 2], ['Open the envelope and adopt', 4, 4], ['Claim a finished page', '3 + scroll past 8 rows', 2], ['See the directive in force', '2–3', 0]],
     perf: { before: { dom: 330, longTaskMs: 137, imageKB: null }, after: { dom: 300, longTaskMs: null, imageKB: null }, note: 'Before: the Case Files sheet at 20 h (12 Special Cases cards, 9 page rows) and the Board Meeting tile (137 ms at 4× CPU). After: one list of at most ~9 rows; the album lives in the Bestiary.' },
@@ -119,17 +120,19 @@ function inbox(state, d, K) {
   const board = d.board === 'locked' ? `<div class="k-row is-locked">${K.gameIcon(SEAL, '')}<span><span class="k-row-t">The Board's envelope</span><span class="k-row-m">Opens after the Dungeon 3 clear</span></span></div>`
     : d.board === 'inforce' ? `<div class="mm-sticky"><small>In force</small><b>Soul Recount</b><span>Souls +80% · crew XP −40% · raids you finish count</span><span class="k-n">3</span></div><p class="k-why" style="margin-top:6px">Next envelope in 12h</p>`
       : `<button type="button" class="k-row mm-env ds-press" data-open="mm-envelope">${K.gameIcon(SEAL, '')}<span><span class="k-row-t">1 sealed envelope</span><span class="k-row-m">A directive for your next 3 raids · free</span></span><i class="ds-badge ds-badge--dot"></i></button>`;
+  const shredRow = d.shred ? `<div class="k-section"><h2>Pages</h2><small>no page ready</small></div><div class="k-row">${K.icon('ui/emblem-shred.webp', '')}<span><span class="k-row-t">${d.shred[0]} duplicate cards</span><span class="k-row-m">Every 5 shred into 1 gem · replays file new cards only</span></span>${K.amt('gems', d.shred[1], { delta: true })}</div>` : '';
   const page = d.page ? `<div class="k-section"><h2>Pages</h2><small>${d.album ? 'pending Tommy: moving to the Bestiary' : '1 ready'}</small></div>` +
     `<button type="button" class="k-row ds-press" ${d.album ? 'data-goto-room="../../bestiary/index.html"' : 'data-goto-state="claim"'}>${K.gameIcon('v05/company/page_special.webp', '')}<span><span class="k-row-t">${d.page}: 15 of 15</span><span class="k-row-m">${d.album ? 'Claim in the Bestiary · Visitors' : 'A free Legendary Chest'}</span></span>${d.album ? K.svg.next : '<span class="ds-chip ds-chip--status" data-tone="good">Ready</span>'}</button>` : '';
   let dock;
   if (state === '3h') dock = K.next({ title: 'Send parties through 4 more traps', meta: 'Today\'s closest goal · +5 gems', img: 'company/objective_traps.webp', go: 'Defend', attrs: 'data-goto-room="../../lane1/raid/index.html"' });
   else if (d.album) dock = K.next({ title: 'Claim Special Cases', meta: 'A free Legendary Chest · in the Bestiary', img: 'company/objective_chest.webp', go: 'Claim', attrs: 'data-goto-room="../../bestiary/index.html"' });
+  else if (d.shred) dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-toast="+42 gems · 210 duplicates shredded"><span>Shred ${d.shred[0]} duplicates · +${d.shred[1]} gems</span><span class="k-btn-sub">then all caught up · new goals at midnight</span></button>`;
   else if (d.done) dock = K.next({ done: true, title: 'All caught up. A good place to stop.', meta: 'New goals at midnight · next envelope in 12h' });
   else dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="claim"><span>Claim 15 gems and a Supply Crate</span><span class="k-btn-sub">3 goals done · then the envelope and a page</span></button>`;
   return shell(d, K, `<div class="k-scroll"><p class="k-why" style="margin-top:8px">Daily goals for gems and the Board's orders</p>` +
     `<div class="k-section" style="margin-top:12px"><h2>Today</h2><small>${d.done ? '3 of 3 filed' : `${ready} of 3 done`}</small></div><div class="k-list">${goals}</div>` +
     `<p class="mm-foot"><span>All three: a free Supply Crate</span><span>Streak ${d.streak} day${d.streak > 1 ? 's' : ''} · day 7 pays +20 gems</span></p>` +
-    `<div class="k-section"><h2>The Board</h2><small>${d.board === 'envelope' ? '1 of 2 · next in 12h' : ''}</small></div>${board}${page}<div style="height:12px"></div></div>` +
+    `<div class="k-section"><h2>The Board</h2><small>${d.board === 'envelope' ? '1 of 2 · next in 12h' : ''}</small></div>${board}${page}${shredRow}<div style="height:12px"></div></div>` +
     `<div class="k-dock">${dock}</div>`) + sheets(K) +
     K.helpSheet('Memo from the Board', ['Three goals a day, 5 gems each; finish all three for a free Supply Crate. Anything finished is filed for you at midnight.', 'Twice a day the Board leaves an envelope. Adopt one of its three directives for your next 3 raids, or table it.', 'Nothing here expires.'], 'Handbook: Memo from the Board');
 }
