@@ -24,11 +24,14 @@ import { frontierOf } from '../defend';
 import { inTray } from '../hq/inTray';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
 import { requestBranchOffices } from '../empire/BranchOffices';
+import { TOWN_EXTRAS } from './extras';
 import type { NavTarget } from '../rooms';
 
 /** doc 59 §2: the runtime ids (src/v04/art/v05/town/<id>-base.webp, <id>-lit.webp, <id>-<part>-<n>.webp). */
 export type TownArtId = 'elevator' | 'tavern' | 'headoffice' | 'noticeboard' | 'mergers' | 'forge' | 'treasury' | 'tempagency' | 'clinic'
-  | 'boardroom' | 'training' | 'archive' | 'shareholders' | 'branches';
+  | 'boardroom' | 'training' | 'archive' | 'shareholders' | 'branches'
+  /** v1.0 features, places since Tommy's ruling (art: A1 batches S4/S5; a stand-in until then) */
+  | 'events' | 'store' | 'bestiary' | 'endless';
 export type DistrictId = 'main' | 'industrial' | 'uptown';
 export const DISTRICTS: readonly { id: DistrictId; name: string; sign: 'signpost-a' | 'signpost-b' | 'signpost-c' }[] = [
   { id: 'main', name: 'Main Street', sign: 'signpost-a' }, { id: 'industrial', name: 'Industrial Park', sign: 'signpost-b' }, { id: 'uptown', name: 'Uptown', sign: 'signpost-c' },
@@ -62,12 +65,16 @@ export const townArtUrl = (id: string, layer: 'base' | 'lit' = 'base'): string |
 /** A piece's processed boxes (artLibrary.json `town`): its 2× canvas, lit overlay and animated parts. */
 export const townPiece = (id: string): TownPieceArt | undefined => ART_LIBRARY.town?.[id];
 /** The art a place draws: the S repaint's single `memo` facade replaces the Notice Board (and the Archive) when it lands. */
-export const artIdOf = (id: TownArtId | 'lot'): string => (id === 'noticeboard' && townPiece('memo') ? 'memo' : id);
+export const artIdOf = (id: TownArtId | 'lot'): string => (id === 'noticeboard' && townPiece('memo') ? 'memo' : townPiece(id) ? id : 'lot');
+/** A place whose own facade has not landed yet draws the lot as a neutral stand-in, its name on the blank board. */
+export const standsIn = (id: TownArtId | 'lot'): boolean => id !== 'lot' && artIdOf(id) === 'lot';
 
 /** What a place says right now. `free` is something free to take (a to-do); `count` is work waiting (a to-do). */
 export interface FacadeState {
   /** "Opens after Dungeon 1" while the place is closed. */
   locked?: string;
+  /** Not on the street or in the Directory at all (a v1.0 feature whose switch is off). */
+  hidden?: boolean;
   /** The place card's status line: the one thing to do there, or what it is. */
   status: string;
   /** The place card's second line, when there is a real one. */
@@ -86,6 +93,8 @@ export interface Building {
   district: DistrictId;
   /** Where Go in goes (an existing screen), or null for a planned place with no screen yet. */
   target: NavTarget | null;
+  /** A v1.0 feature place: Go in opens it the way its Directory row does (town/extras.ts). */
+  extra?: string;
   /** Runs just before Go in navigates (e.g. asks the Company room to open its Branch Offices sheet). */
   prepare?: () => void;
   /** The rollout department that opens it (engine/unlocks.ts); none = open from the first minute. */
@@ -93,6 +102,14 @@ export interface Building {
   state: (c: CompanyState, now: number, today: string) => FacadeState;
 }
 
+/** A feature place's card from its Directory row (one definition): hidden while its switch is off. */
+const extraState = (id: string) => (c: CompanyState): FacadeState => {
+  const x = TOWN_EXTRAS.find(e => e.id === id)!;
+  let shown = false; try { shown = x.shown(c); } catch { shown = false; }
+  if (!shown) return { hidden: true, status: '' };
+  const t = x.todo(c);
+  return { status: x.line(c), free: t ? `${t} to claim` : undefined };
+};
 const lockOf = (c: CompanyState, id: FeatureId | undefined) => (id && !isUnlocked(c, id) ? opensAtLabel(id) : undefined);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const supervisors = (c: CompanyState) => c.dungeons.filter(d => d.manager).length;
@@ -129,6 +146,8 @@ export const BUILDINGS: readonly Building[] = [
       return { status: `${supervised} of ${cleared} supervised · ${abbreviate(totalTakings(c))} gold/h`,
         count: ready ? 'Level-up ready' : undefined, sub: ready ? 'A supervisor level-up pays for itself' : undefined };
     } },
+  // Tommy's ruling (lead, 2026-12-26): the v1.0 features are places too, shown while their switches are on.
+  { id: 'endless', name: 'Endless Dungeon', district: 'main', target: null, extra: 'endless', state: extraState('endless') },
   // Package D §10: Head Office is HQ's building, so it opens the HQ desk and carries the in-tray count.
   { id: 'headoffice', name: 'Head Office', district: 'main', target: { room: 'hq' },
     state: (c, now, today) => {
@@ -138,6 +157,8 @@ export const BUILDINGS: readonly Building[] = [
       return { status: `Rank ${c.rank} · ${rankTitle(c.rank)}`, free: tray ? `${tray} in the in-tray` : undefined, sub: tray ? `${plural(tray, 'thing')} in the in-tray${review ? ` · ${review}` : ''}` : review,
         meter: review ? { label: review, value: need ? done / need : 1 } : undefined };
     } },
+  // Doc 72 D10: Events is its own place, near the Memo; shown while an event runs.
+  { id: 'events', name: 'Events', district: 'main', target: null, extra: 'events', state: extraState('events') },
   { id: 'noticeboard', name: 'Memo from the Board', district: 'main', target: { room: 'town', sheet: 'briefing' }, feature: 'daily_briefing',
     state: (c, _now, today) => {
       const ready = c.daily?.date === today ? claimableCount(c) : 0; const all = c.daily?.objectives.length ?? 3; const claimed = c.daily?.date === today ? c.daily.claimed.filter(Boolean).length : 0;
@@ -157,11 +178,13 @@ export const BUILDINGS: readonly Building[] = [
   { id: 'treasury', name: 'Treasury', district: 'industrial', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury',
     state: c => { const price = chestPrice(c, 'supply');
       return { status: `Supply Crate · ${abbreviate(price)} gold`, frames: { crates: price > 0 ? Math.min(3, Math.floor(c.gold / price)) : 3 } }; } },
+  { id: 'store', name: 'Store', district: 'industrial', target: null, extra: 'store', state: extraState('store') },
   { id: 'tempagency', name: 'Temp Agency', district: 'industrial', target: { room: 'dungeons' }, feature: 'temp_agency',
     state: c => { const f = frontierOf(c); const empty = c.raid?.dungeon === f.n ? 0 : emptyDesks(dungeonOf(c, f.n), c);
       return { status: empty ? `${plural(empty, 'empty post')} at Dungeon ${f.n}` : 'Every post is filled', sub: empty ? 'A temp fills a post for one raid' : undefined }; } },
   { id: 'clinic', name: 'Occupational Health', district: 'industrial', target: null,
     state: () => ({ locked: 'Plans filed · not open yet', status: 'Plans filed · not open yet', frames: { cots: 1 } }) },
+  { id: 'bestiary', name: 'Bestiary', district: 'uptown', target: null, extra: 'bestiary', state: extraState('bestiary') },
   { id: 'boardroom', name: 'Boardroom', district: 'uptown', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board',
     state: (c, now) => {
       const env = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? envelopesHeld(c, now) : 0;
@@ -184,7 +207,7 @@ export function facadeOf(b: Building, c: CompanyState, now: number, today: strin
 }
 
 /** To-dos at a place: something free or work waiting counts one; a closed place has none. */
-export const todoOf = (f: FacadeState): number => (f.locked ? 0 : (f.free ? 1 : 0) + (f.count ? 1 : 0));
+export const todoOf = (f: FacadeState): number => (f.locked || f.hidden ? 0 : (f.free ? 1 : 0) + (f.count ? 1 : 0));
 
 /** The accessible name: the place, then everything its card says, in order (WCAG 2.5.3). */
 export function buildingLabel(b: Building, f: FacadeState): string {
