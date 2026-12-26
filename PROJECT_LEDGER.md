@@ -7212,3 +7212,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
 - 16 tests are gated with `skipIf(V2_ACTIVE)`. New `tests/econv2-twins-guard.test.ts` asserts the v2 rule: the fee on the ladder, the same Mergers at a higher price, the voucher, and the paid fixes.
 - With v2 forced, 1 test fails, and it's E2b's (17 before). The default run: 2,823 passed. [Work log](worklogs/claude/20261226-claude-v1-q2-025.md).
+
+<!-- change: 20261226-claude-v1-q2-026 -->
+### 20261226-claude-v1-q2-026 — Q2: E2b's VQ-28 Overtime test fix taken (passes with v2 off and forced on)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). `tests/v022-qa-vera-04.test.ts` from `claude/v1-e2b` 3b93b646. [Work log](worklogs/claude/20261226-claude-v1-q2-026.md).
