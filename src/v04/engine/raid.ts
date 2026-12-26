@@ -442,6 +442,8 @@ function move(c: CompanyState, r0: RaidState, die: number, steps: number, choice
   r = { ...r, pos: result.path.at(-1) ?? r.pos };
   if (reached >= 0) return atTheDoor(company, { ...r, fork: null }, die, result.path, bent);
   if (result.stop) {
+    const staged = introForkChoice(company, r.raidNo, result.stop.options, layout); // v1.0 E6: before raid 4 of a staged D1 the party picks its own way
+    if (staged !== null) return move(company, { ...r, fork: null }, die, result.stop.steps, staged, bent);
     return { ...company, raid: pushLog({ ...r, stage: 'fork', fork: { ...result.stop, die } },
       { turn: r.turn, roll: die, tile: r.pos, kind: 'fork', text: `${bent?.note ?? ''}${lapText}The corridor forks. Which way do you herd them?`, path: result.path, move: r.moves, lap: !!lapText, gold: lapGold || undefined, ...(bent ? { bent: bent.die } : {}) }) };
   }

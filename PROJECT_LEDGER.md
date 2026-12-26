@@ -6806,3 +6806,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-012 — I2 wiring: E6 staging 2: introGates for the alarm turns
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `raid.ts` gateAt takes an optional `staged` gates override (default null = `gatesFor(d)`, unchanged); pendingDie and rollDie pass `introGates(c, d.n)` (E6 WIRING 2: a staged D1 raid alarms at turn 12). [Work log](worklogs/claude/20261226-claude-v1-i2-012.md).
+
+<!-- change: 20261226-claude-v1-i2-013 -->
+### 20261226-claude-v1-i2-013 — I2 wiring: E6 staging 3: introForkChoice at forks
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `raid.ts` move: at a fork, when `introForkChoice(company, r.raidNo, result.stop.options, layout)` is a number, continue the move down that option (as `choosePath` does) instead of stopping (E6 WIRING 3). [Work log](worklogs/claude/20261226-claude-v1-i2-013.md).
