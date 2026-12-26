@@ -6263,6 +6263,53 @@ Each commit must include at least one new change marker. Include date/time with 
   - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
 - The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
 
+<!-- change: 20261226-claude-v1-town-001 -->
+### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, stream S7) on `claude/v1-town`, for the orchestrator's `claude/v1-ui`.
+- What changed:
+  - The real Town (`src/v04/ui/town/**`) is rebuilt in place to Lane 1's town-d prototype and Tommy's street mock-up.
+  - One place per screen, on native scroll-snap.
+  - A head with "n of N · k to do" and Directory.
+  - ‹ › arrows carrying the to-dos that way.
+  - A place card with the one Go in, plus Collect on Dungeons when `act` is passed.
+  - One empty lot after Dungeon 1; closed places hidden during Dungeon 1.
+- Places follow LANGUAGE §2 and §2b: Dungeons, Head Office, Memo from the Board, Careers, Buyout. The Archive folds into the Memo. No bones, desks or shares in the copy.
+- Town image weight drops from 545 KB to 189 KB.
+- No rule or balance change.
+- Gates: tsc 0; vitest 2,573 passed and 180 skipped; town, tabs and a11y e2e 82 passed (phone and small).
+- Shots and open items: [work log](worklogs/claude/20261226-claude-v1-town-001.md).
+
+<!-- change: 20261226-claude-v1-town-002 -->
+### 20261226-claude-v1-town-002 — lead-owned: V04App passes `act` to the Town (Collect on the Dungeons card)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). A small separate commit under doc 78 §2.
+- One prop on `<TownScreen>`. The place card's Collect calls `collectAll`, as the away sheet does.
+- No save or rule change. [Work log](worklogs/claude/20261226-claude-v1-town-002.md).
+
+<!-- change: 20261226-claude-v1-town-003 -->
+### 20261226-claude-v1-town-003 — merge `claude/v1-build` (243ff90) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). The daily merge (doc 78 §3.1).
+- Both ledger sides are kept; there are no duplicate ids and no code conflicts. [Work log](worklogs/claude/20261226-claude-v1-town-003.md).
+
+<!-- change: 20261226-claude-v1-town-004 -->
+### 20261226-claude-v1-town-004 — Town reads its art generically from the art library (ready for A1's S repaint)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- Part lists come from `ART_LIBRARY.town`, with the motion looked up by part name; the `TOWN_ART` table is removed.
+- The S `memo` facade replaces the Notice Board when present. The light pool sits under `door`.
+- The art test is generic.
+- Gates: tsc 0; vitest 2,575 passed; town e2e 4/4. [Work log](worklogs/claude/20261226-claude-v1-town-004.md).
+
+<!-- change: 20261226-claude-v1-town-005 -->
+### 20261226-claude-v1-town-005 — Town lamp proportions from the art library
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7).
+- The lamp reads `w`/`h` from `ART_LIBRARY.town.lamp`, ready for A1's S lamp (120×560). [Work log](worklogs/claude/20261226-claude-v1-town-005.md).
+
+<!-- change: 20261226-claude-v1-s4-002 -->
+### 20261226-claude-v1-s4-002 — S4: Gear meets I1's holds: no hard-coded colours, one red primary, gold once bones are merged
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1.
+- Gear says gold (no bones) once E9's merge is real: the currencyMerge switch is on and the engine prices with no bones part. Checked against claude/v1-e9 in a scratch worktree.
+- gear.css uses theme tokens only. Each tab has one deep-red primary. E8's cap chips wait for E8 to reach an integration branch.
+- Gates: tsc 0; vitest 2,578 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-002.md).
+
 <!-- change: 20261226-claude-preview-hub-001 -->
 ### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
 - Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
@@ -6293,6 +6340,25 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-004 -->
 ### 20261226-claude-v1-s2-004 — S2: one deep-red primary while the first-raid card is up
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). Roll steps back to the tab surface while Open the doors is on screen. [Work log](worklogs/claude/20261226-claude-v1-s2-004.md).
+
+<!-- change: 20261226-claude-v1-s5-003 -->
+### 20261226-claude-v1-s5-003 — S5: the rank-cap lock on E8's caps shape
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `ui/hq/caps.ts` stubs E8's `capFor`, `rankCapped`, `whyCapped`, `capRow` and `capDungeon` with today's rule. It derives the "Rank cap N · rises at Dungeon M" chip (doc 70 §3.6.5) and becomes one import when E8 merges.
+- Gates: tsc 0; vitest 2,581 passed and 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-s5-003.md).
+
+<!-- change: 20261226-claude-v1-s5-004 -->
+### 20261226-claude-v1-s5-004 — S5: HQ design notes from I1 (paper Partners card, collapsed locks, one lock wording)
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The Partners card stays on paper, with only Review in mustard. Locked inner rooms collapse to "N more open as you go deeper", and locks are no longer red. Locks read "Opens at Dungeon N" throughout.
+- Dropping the quick-link chips waits on I1, because shared navigation tests use those ids.
+- Gates: tsc 0; vitest 2,581 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-004.md).
+
+<!-- change: 20261226-claude-v1-i1-002 -->
+### 20261226-claude-v1-i1-002 — I1: S7 Town, S2 raid HUD, S4 and S5 follow-ups integrated into claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (36a8227), S7 (cd61709, with lead-owned commit 891e72b), S4 (b3611fb), S2 (e83e6ac) and S5 (3ab1b11). Only the ledger conflicted; one auto-merged duplicate block was dropped. The board has no diff against v1-build.
+- Gates on 84f18414: tsc 0; vitest 2,618 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS on every merge. [Work log](worklogs/claude/20261226-claude-v1-i1-002.md).
 
 <!-- change: 20261226-claude-v1-s2-005 -->
 ### 20261226-claude-v1-s2-005 — S2: E6 hooks (raid.fork, raid.trap, raid.boss-room; New · Auto; the one-line party card)

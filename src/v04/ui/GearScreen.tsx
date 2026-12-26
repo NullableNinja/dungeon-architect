@@ -22,6 +22,7 @@ import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
 import { showReward } from './reward/store'; // v0.8 WP-06
 import { chestMoment } from './reward/moments'; // v0.8 WP-06
+import { featureOn } from '../engine/features'; // v1.0 E9 switch: bones fold into gold
 import './gear.css';
 
 /**
@@ -72,10 +73,18 @@ function mergeSummary(merges: MergeRecord[]): string {
 }
 
 /**
- * Currency words for this room, in one place. Tommy's merge map folds bones into gold; until stream E9's
- * currencyLabel / formatAmount land, the engine still charges both, so the room names both honestly.
+ * Currency words for this room, in one place. Tommy's merge map folds bones into gold (E9, the `currencyMerge`
+ * switch): with it on the engine charges and pays gold where it used to say bones (levelItemCost's bones part is 0),
+ * so the room says gold; with it off the engine still charges both, and the room names both honestly.
+ * Swap to E9's currencyLabel / formatAmount when they reach the integration branch.
  */
-const MONEY = { bones: 'bones', gold: 'gold', gems: 'gems' } as const;
+// Honest either way: gold only once the engine itself prices upgrades without bones (E9 integrated and switched on).
+const merged = () => featureOn('currencyMerge') && levelItemCost({ level: 1, rarity: 'rare' }).bones === 0;
+/** What the room can spend where the engine says bones: gold plus any unmigrated bones when merged (E9 bonesHeld). */
+const bonesHave = (c: CompanyState) => (merged() ? c.gold + (c.bones ?? 0) : c.bones ?? 0);
+/** A price in words: one gold figure when merged, else bones and gold. */
+const priceText = (bones: number, gold: number) => (merged() ? `${abbreviate(bones + gold)} gold` : `${abbreviate(bones)} bones · ${abbreviate(gold)} gold`);
+const MONEY = { get bones() { return merged() ? 'gold' : 'bones'; }, gold: 'gold', gems: 'gems' } as const;
 
 // ---------- small art ----------
 function BoneGlyph() { return <i className="g6-glyph g6-bone" aria-hidden="true" />; }
@@ -94,7 +103,7 @@ export function ChestArt({ id, opening = false }: { id: ChestId; opening?: boole
 }
 function Cost({ bones, gold, gems }: { bones?: number; gold?: number; gems?: number }) {
   return <span className="g6-cost">
-    {bones !== undefined && <span><BoneGlyph />{abbreviate(bones)} <small>{MONEY.bones}</small></span>}
+    {!!bones && <span>{merged() ? <UiIcon name="gold" /> : <BoneGlyph />}{abbreviate(bones)} <small>{MONEY.bones}</small></span>}
     {gold !== undefined && <span><UiIcon name="gold" />{abbreviate(gold)} <small>{MONEY.gold}</small></span>}
     {gems !== undefined && <span><GemGlyph />{abbreviate(gems)} <small>{MONEY.gems}</small></span>}
   </span>;
@@ -107,12 +116,12 @@ function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: 
   const forge = isEarned(company, 'forge'); // v0.8 rollout: Forge actions appear with the Forge; v0.9.2 R-051 the real schedule
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
-  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? 'Already at max level' : company.bones < cost.bones ? `Need ${abbreviate(cost.bones - company.bones)} more bones` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
+  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? 'Already at max level' : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
   const now = statRows(item);
   const next = maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 }));
   const nextOf = new Map(next);
   const rerollCost = reforgeCost(item);
-  const reforgeBlock = !open ? smithReason() : item.rarity === 'common' ? 'Commons hold no affix' : company.bones < rerollCost ? `Need ${abbreviate(rerollCost - company.bones)} more bones` : null;
+  const reforgeBlock = !open ? smithReason() : item.rarity === 'common' ? 'Commons hold no affix' : bonesHave(company) < rerollCost ? `Need ${abbreviate(rerollCost - bonesHave(company))} more ${MONEY.bones}` : null;
   const salvage = salvageValue(item);
   const salvageBlock = !open ? smithReason() : item.locked ? 'Unlock it first' : owner ? `Worn by ${monsterName(owner)}` : null;
   const sellBlock = item.locked ? 'Unlock it first' : owner ? `Worn by ${monsterName(owner)}` : null;
@@ -179,19 +188,19 @@ function ClearOut({ company, act, onNotice }: { company: CompanyState; act: Act;
   const run = (mode: 'sell' | 'salvage') => {
     setConfirm(null);
     if (mode === 'sell') { act(c => bulkSell(c, tier).company, 'coin'); onNotice(`Liquidated ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(gold)} gold.`); }
-    else { act(c => bulkSalvage(c, tier).company, 'coin'); onNotice(`Salvaged ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} bones.`); }
+    else { act(c => bulkSalvage(c, tier).company, 'coin'); onNotice(`Salvaged ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} ${MONEY.bones}.`); }
   };
   return <section className="gx-clear" aria-label="Clear out spare gear">
     <header><span className="v6-label">Clear-out sale</span><small>Spare gear only: never worn or locked items. Lock anything you want to keep.</small></header>
     <div className="g6-clear-tiers" role="radiogroup" aria-label="Rarity to clear">{CLEAR_TIERS.map(t =>
       <button type="button" key={t.rarity} role="radio" aria-checked={tier === t.rarity} className={`g6-chip rarity-${t.rarity} ${tier === t.rarity ? 'on' : ''}`} onClick={() => { setTier(t.rarity); setConfirm(null); }}>{t.label}</button>)}</div>
     {confirm
-      ? <div className="g6-clear-confirm"><p>{confirm === 'sell' ? `Sell ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(gold)} gold?` : `Salvage ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} bones?`} This can't be undone.</p>
+      ? <div className="g6-clear-confirm"><p>{confirm === 'sell' ? `Sell ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(gold)} gold?` : `Salvage ${items.length} item${items.length === 1 ? '' : 's'} for ${abbreviate(bones)} ${MONEY.bones}?`} This can't be undone.</p>
           <button type="button" className="g6-btn danger" onClick={() => run(confirm)}>Yes, {confirm} them</button>
           <button type="button" className="g6-btn" onClick={() => setConfirm(null)}>Cancel</button></div>
       : <div className="g6-clear-actions">
-          <button type="button" className="g6-btn primary" disabled={!items.length} onClick={() => setConfirm('sell')}>Sell {items.length} · <UiIcon name="gold" />{abbreviate(gold)}</button>
-          {isEarned(company, 'forge') && <button type="button" className="g6-btn" disabled={!items.length || !smith} onClick={() => setConfirm('salvage')}>{smith ? <>Salvage {items.length} · <i className="g6-glyph g6-bone" aria-hidden="true" />{abbreviate(bones)}</> : `Salvage opens at rank ${UNLOCKS.blacksmith}`}</button>}
+          <button type="button" className="g6-btn" disabled={!items.length} onClick={() => setConfirm('sell')}>Sell {items.length} · <UiIcon name="gold" />{abbreviate(gold)}</button>
+          {isEarned(company, 'forge') && <button type="button" className="g6-btn" disabled={!items.length || !smith} onClick={() => setConfirm('salvage')}>{smith ? <>Salvage {items.length} · <Cost bones={bones} /></> : `Salvage opens at rank ${UNLOCKS.blacksmith}`}</button>}
         </div>}
   </section>;
 }
@@ -285,7 +294,7 @@ function ItemPanel({ company, item, owner, act, onFile }: { company: CompanyStat
   const forge = isEarned(company, 'forge');
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
-  const block = !upgradeOpen(company) ? upgradeReason() : maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : company.bones < cost.bones ? `Need ${abbreviate(cost.bones - company.bones)} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more ${MONEY.gold}` : null;
+  const block = !upgradeOpen(company) ? upgradeReason() : maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more ${MONEY.gold}` : null;
   const now = statRows(item);
   const nextOf = new Map(maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 })));
   return <section className="gx-panel" data-rarity={item.rarity} style={rarityStyle(item.rarity)} aria-label={`${def.name}, selected`} data-item-panel>
@@ -318,7 +327,7 @@ function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: C
   if (!upgradeOpen(company)) return <section className="gx-locked" aria-label="Forge locked">
     <LockGlyph />
     <h3>The Forge is closed</h3>
-    <p>{smithReason()}. Unlocks upgrading with bones, reforging affixes, salvaging gear for bones, merging three of a kind and Auto-merge.</p>
+    <p>{smithReason()}. Unlocks upgrading with {MONEY.bones}, reforging affixes, salvaging gear for {MONEY.bones}, merging three of a kind and Auto-merge.</p>
     <p className="g6-dim">You can still equip, lock and sell gear, and open chests in the Treasury.</p>
   </section>;
   const priority = ownerPriority(company);
@@ -328,28 +337,28 @@ function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: C
   // then bones go round the worn gear, front-line staff first, one level a pass. The per-item rows stay, folded.
   const quote = (size: BulkSize): BulkQuote => {
     const p = planForge(company, size, { optimise: size === 'max' });
-    const cost = <>{abbreviate(p.bones)} bones · {abbreviate(p.gold)} gold</>;
+    const cost = <>{priceText(p.bones, p.gold)}</>;
     if (!rows.length) return { line: 'Nobody is wearing anything yet.', commit: 'Upgrade', reason: 'Try Auto-equip best gear first' };
     if (!p.upgradable) return { line: 'Every worn item is at level 100.', commit: 'Upgrade', reason: 'Nothing left to upgrade' };
     if (size === 'all') {
-      const short = p.shortBones ? `Need ${abbreviate(p.shortBones)} more bones · try Max` : p.shortGold ? `Need ${abbreviate(p.shortGold)} more gold · try Max` : null;
+      const short = p.shortBones ? `Need ${abbreviate(p.shortBones)} more ${MONEY.bones} · try Max` : p.shortGold ? `Need ${abbreviate(p.shortGold)} more gold · try Max` : null;
       return { line: <><b>All: +1 on all {p.items} worn items</b> · {cost}</>, commit: `Upgrade all ${p.items}`, sub: cost, reason: short };
     }
-    if (!p.levels) return { line: <>Not enough for one level: the cheapest costs {abbreviate(cheapest(rows).bones)} bones.</>, commit: size === 'max' ? 'Optimise and upgrade' : 'Upgrade', reason: 'Out of bones: salvage spare gear or raid' };
+    if (!p.levels) return { line: <>Not enough for one level: the cheapest costs {priceText(cheapest(rows).bones, cheapest(rows).gold)}.</>, commit: size === 'max' ? 'Optimise and upgrade' : 'Upgrade', reason: `Out of ${MONEY.bones}: salvage spare gear or raid` };
     const swaps = p.swaps ? ` · ${p.swaps} better spare${p.swaps === 1 ? '' : 's'} put on first` : '';
     return { line: <><b>{size === 'max' ? 'Max: ' : ''}+{p.levels} level{p.levels === 1 ? '' : 's'}</b> on {p.items} item{p.items === 1 ? '' : 's'} · {cost}{swaps}</>,
       commit: size === 'max' ? `Optimise and upgrade · +${p.levels}` : `Upgrade +${p.levels}`, sub: <>{cost} · front-line staff first</> };
   };
   return <section className="g6-forge" aria-label="Forge">
     <h3 className="gx-h">Upgrade worn gear <small>front-line staff first</small></h3>
-    <p className="bk-note" data-forge-explain>The Forge raises the level of gear your monsters wear: each level adds a few percent to the item&apos;s stats. It costs bones (from salvaging spare gear and from raids) and a little gold.</p>
-    {!smithOpen(company) && <p className="g6-dim" data-forge-partial>Upgrades are open: spend your bones here. Reforging, salvaging and merging open at {rankTitle(UNLOCKS.blacksmith)} (rank {UNLOCKS.blacksmith}).</p>}
+    <p className="bk-note" data-forge-explain>The Forge raises the level of gear your monsters wear: each level adds a few percent to the item&apos;s stats. {merged() ? 'It costs gold.' : 'It costs bones (from salvaging spare gear and from raids) and a little gold.'}</p>
+    {!smithOpen(company) && <p className="g6-dim" data-forge-partial>Upgrades are open: spend your {MONEY.bones} here. Reforging, salvaging and merging open at {rankTitle(UNLOCKS.blacksmith)} (rank {UNLOCKS.blacksmith}).</p>}
     {!rows.length && <p className="gx-note">Nobody is wearing anything. Try Auto-equip best gear.</p>}
     {rows.length > 0 && <BulkControl room="forge" sizes={['1', '10', 'max', 'all']} initial="max" label="How much to upgrade" quote={quote}
       onCommit={size => {
         const p = planForge(company, size, { optimise: size === 'max' });
         act(c => applyForge(c, size, { optimise: size === 'max' }), 'level');
-        if (p.levels) onNotice(`Forge: +${p.levels} level${p.levels === 1 ? '' : 's'} on ${p.items} item${p.items === 1 ? '' : 's'} for ${abbreviate(p.bones)} bones${p.swaps ? `, ${p.swaps} better spare${p.swaps === 1 ? '' : 's'} put on first` : ''}.`);
+        if (p.levels) onNotice(`Forge: +${p.levels} level${p.levels === 1 ? '' : 's'} on ${p.items} item${p.items === 1 ? '' : 's'} for ${priceText(p.bones, p.gold)}${p.swaps ? `, ${p.swaps} better spare${p.swaps === 1 ? '' : 's'} put on first` : ''}.`);
       }} />}
     {rows.length > 0 && <details className="bk-fold" data-forge-one>
       <summary>Upgrade one item instead · {rows.length} worn</summary>
@@ -361,7 +370,7 @@ function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: C
             <GearIcon defId={i.defId} rarity={i.rarity} />
             <span className="g6-forge-copy"><b>{gearDef(i.defId).name}</b><small><span className="g6-mini"><MonsterSprite look={m.look} type={m.type} /></span>{monsterName(m)} · Lv {i.level}</small></span>
           </button>
-          <button type="button" className="g6-btn primary compact" disabled={!can} onClick={() => act(c => levelItem(c, i.uid), 'level')} aria-label={`Upgrade ${gearDef(i.defId).name}`}>
+          <button type="button" className="g6-btn compact" disabled={!can} onClick={() => act(c => levelItem(c, i.uid), 'level')} aria-label={`Upgrade ${gearDef(i.defId).name}`}>
             {maxed ? <span>Max</span> : <><span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} /></>}
           </button>
         </li>;
@@ -399,7 +408,7 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
         {bulk ? <div className="g6-chest-bulk"><BulkControl room={`chest-${chest.id}`} sizes={['1', '10', 'max']} label={`How many ${chest.name}s`} quote={quote}
             commitLabel={size => { const p = planChests(company, chest.id, size); return p.n === 1 ? `Open ${chest.name} for ${price} ${chest.currency}` : `Open ${p.n} ${chest.name}s for ${p.cost} ${chest.currency}`; }}
             onCommit={size => onOpen(chest.id, planChests(company, chest.id, size).n)} /></div>
-          : <button type="button" className="g6-btn primary" disabled={have < price} onClick={() => onOpen(chest.id, 1)} aria-label={`Open ${chest.name} for ${price} ${chest.currency}`}>
+          : <button type="button" className="g6-btn" disabled={have < price} onClick={() => onOpen(chest.id, 1)} aria-label={`Open ${chest.name} for ${price} ${chest.currency}`}>
           <span>Open</span><Cost gems={price} />
           {have < price && <small>Need {abbreviate(price - have)} more {chest.currency}</small>}
         </button>}
