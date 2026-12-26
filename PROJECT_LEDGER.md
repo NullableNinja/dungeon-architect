@@ -6292,3 +6292,31 @@ Each commit must include at least one new change marker. Include date/time with 
 - Preview build only (`VITE_PREVIEW=1`): `clockOf` reads Monday 2026-12-28 until the real date gets there, like E3c's season clock, so Shred Week is playable today.
 - `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 40 passed. New tests cover sub-slices surviving a reload (registered and not), negative weeks, the preview clock, tick, claim and casual hooks, the standalone screen with onBack and Coming Monday, and registered tabs.
 - [Work log](worklogs/claude/20261226-claude-e3-012.md).
+
+<!-- change: 20261226-claude-preview-002 -->
+### 20261226-claude-preview-002 — the preview copies the real save in once, on first open
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- On the first preview open, `previewIsolation.ts` copies every real `dungeon-architect…` key that has no `preview:` copy yet.
+  - Tommy plays the new features on his own company.
+  - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
+- The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
+
+<!-- change: 20261226-claude-preview-hub-001 -->
+### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
+- Adds `src/v04/ui/preview/`: `PreviewHub`, `PreviewEntry` and a token-only sheet.
+  - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
+  - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
+- Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
+
+<!-- change: 20261226-claude-preview-hub-002 -->
+### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
+
+<!-- change: 20261226-claude-e3-013 -->
+### 20261226-claude-e3-013 — E3: merge claude/v1-build @ 9c83b12 (the preview hub)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` @ 9c83b12, which brings the "New in preview" hub (`ui/preview/`). Ledger conflict: both sides kept. V04App auto-merged; the E3 tick and host lines are still in place.
+- The merge applied cleanly apart from the ledger; tsc and vitest run with 20261226-claude-e3-014.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-013.md).
