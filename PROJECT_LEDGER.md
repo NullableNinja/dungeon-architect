@@ -9552,3 +9552,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-018 — demo refresh: Q3's bundle re-ruling; vitest fully green on claude/v1-demo
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-q3 @ a39cc602 (allJs ≤ 950,000, allCss ≤ 156,000), v1-town @ 9af091b2 and s2 @ 74aadcc6; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3543 passed, 0 failed; bundle gzip entryJs 568,780/575,000, entryCss 106,393/108,000, allJs 880,598/950,000, allCss 142,223/156,000; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-018.md).
+
+<!-- change: 20261226-claude-v1-e4b-010 -->
+### 20261226-claude-v1-e4b-010 — E4b: merged the single base; a test pins one music stinger per Bestiary moment
+- Date: 2026-12-26 UTC. Actor: Claude (E4b).
+- Merged `claude/v1-build` d9bb42ef. E7's stingers live in `dossier/cues.ts` only (E4's room dropped its copies); a test checks page_complete / records_complete / secret fire once each.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 3544 passed, 189 skipped, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e4b-010.md).
