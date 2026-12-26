@@ -1,0 +1,115 @@
+/* Redesign v2 · Lane 1 · town-a4: one place per screen (Tommy's mock). Kit tokens; lighting uses rgb() with alpha. */
+.f4-room { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--frame-dk); }
+/* HUD "+" on the two stubs (Tommy's mock; LANGUAGE v1.2 says no "+": a [Tommy] proposal) */
+.f4-room ~ .ds-hud .ds-coin-plus, .ds-hud .ds-coin-plus { font: 900 .9rem/1 var(--f-body); }
+
+/* the street head: district, place n of N, to-dos, Directory */
+.f4-head { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s3); padding: var(--s2) var(--gutter) var(--s2); background: linear-gradient(var(--v9-page-hi), var(--surface-room));
+  box-shadow: 0 2px 0 rgb(140 110 70 / .35), 0 6px 12px rgb(0 0 0 / .35); position: relative; z-index: 3; }
+.f4-head h1 { margin: 0; font: 400 1.5rem/1.05 var(--f-hand); color: var(--text); }
+.f4-head p { margin: 2px 0 0; font: 700 var(--t-body)/1.2 var(--f-body); color: var(--text-2); }
+.f4-head p b { color: var(--role-danger-ink); }
+.f4-dir { min-height: var(--tap); padding: 0 var(--s4); border-radius: 8px; border: 2px solid var(--text); background: transparent; font: 800 var(--t-title)/1 var(--f-body); color: var(--text); }
+
+/* the scene */
+.f4-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; background: rgb(22 20 40); --ground: 27%; }
+.f4-sky { position: absolute; inset: 0 0 var(--ground) 0; z-index: 0; background:
+  radial-gradient(ellipse 70% 40% at 55% 100%, rgb(214 118 92 / .55), transparent 70%),
+  linear-gradient(rgb(30 32 72), rgb(58 50 102) 45%, rgb(122 78 112) 78%, rgb(176 102 98)); }
+.f4-skyart { position: absolute; left: 0; top: 0; width: 300%; height: calc(100% - var(--ground)); z-index: 0; background-size: auto 100%; background-repeat: repeat-x; background-position: 40% 100%; opacity: .32; mix-blend-mode: soft-light; will-change: transform; }
+/* back rows: the town's own facades, small, in shadow, windows lit (the skyline with lit windows) */
+.f4-back { position: absolute; left: 0; bottom: calc(var(--ground) + 12%); height: 30%; z-index: 1; display: flex; align-items: flex-end; gap: 6px; will-change: transform; pointer-events: none; }
+.f4-back.is-far { height: 26%; bottom: calc(var(--ground) + 24%); z-index: 1; gap: 2px; }
+.f4-back .f4-bb { position: relative; flex: none; height: var(--bh, 100%); aspect-ratio: var(--ar); }
+.f4-back .f4-bb > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(.24) saturate(.5) hue-rotate(205deg) contrast(1.1) blur(.4px); }
+.f4-back.is-far .f4-bb > img:first-child { filter: brightness(.17) saturate(.4) hue-rotate(215deg) blur(.9px); }
+.f4-back .f4-lit { position: absolute; mix-blend-mode: screen; opacity: .55; filter: sepia(1) saturate(4) hue-rotate(-22deg) brightness(.85); }
+.f4-back.is-far .f4-lit { opacity: .4; }
+.f4-haze { position: absolute; left: 0; right: 0; bottom: var(--ground); height: 48%; z-index: 2; pointer-events: none; background: linear-gradient(rgb(110 76 110 / 0), rgb(110 72 104 / .42) 60%, rgb(80 52 76 / .62)); }
+/* chimney smoke */
+.f4-smoke { position: absolute; z-index: 2; width: 26px; height: 90px; pointer-events: none; }
+.f4-smoke i { position: absolute; left: 50%; bottom: 0; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle, rgb(214 200 214 / .42), rgb(214 200 214 / 0) 70%); animation: f4-smoke 6s linear infinite; opacity: 0; }
+.f4-smoke i:nth-child(2) { animation-delay: 3s; }
+@keyframes f4-smoke { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(22px, -84px) scale(2.4); opacity: 0; } }
+/* bunting across the street */
+.f4-bunting { position: absolute; left: 0; top: 24%; width: 400%; height: 42px; z-index: 6; background-size: auto 100%; background-repeat: repeat-x; filter: brightness(.62) saturate(1.1) drop-shadow(0 3px 3px rgb(0 0 0 / .4)); pointer-events: none; will-change: transform; }
+/* pavement and wet cobbles */
+.f4-curb { position: absolute; left: 0; right: 0; bottom: calc(var(--ground) - 10px); height: 12px; z-index: 3; background: linear-gradient(rgb(120 110 118), rgb(70 62 70) 40%, rgb(40 34 40)); box-shadow: 0 2px 0 rgb(20 16 20 / .6); }
+.f4-road { position: absolute; left: 0; bottom: 0; width: 300%; height: calc(var(--ground) - 10px); z-index: 3; background-size: auto 140%; background-position: 0 30%; background-repeat: repeat-x; filter: brightness(.62) saturate(.7) hue-rotate(200deg) contrast(1.2); will-change: transform; }
+.f4-wet { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--ground) - 10px); z-index: 4; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 40% 50% at 50% 8%, rgb(255 180 100 / .3), transparent 70%), linear-gradient(rgb(255 190 120 / .16), rgb(120 110 170 / .08) 40%, rgb(0 0 0 / 0)); }
+
+/* the place strip: one place per screen, neighbours peek in at the edges */
+.f4-street { position: absolute; inset: 0; z-index: 5; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 11%; overscroll-behavior-x: contain; }
+.f4-street::-webkit-scrollbar { display: none; }
+.f4-slot { position: relative; flex: none; width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; container-type: size; }
+.f4-b { position: absolute; left: 50%; bottom: calc(var(--ground) - 4px); width: min(96cqw, calc(60cqh / var(--vis) * var(--ar))); aspect-ratio: var(--ar); transform: translateX(-50%); padding: 0; border: 0; background: none; transition: filter var(--m-base); }
+.f4-b .f4-face { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(.96) saturate(1.05) contrast(1.04) drop-shadow(0 0 22px rgb(255 160 80 / .22)) drop-shadow(0 8px 10px rgb(0 0 0 / .5)); transition: filter var(--m-base); }
+.f4-slot:not(.is-here) .f4-face { filter: brightness(.62) saturate(.75) hue-rotate(200deg) drop-shadow(0 8px 10px rgb(0 0 0 / .5)); }
+.f4-slot.is-lot .f4-face { filter: brightness(.38) saturate(.35) drop-shadow(0 8px 10px rgb(0 0 0 / .5)); }
+.f4-b .f4-lit { position: absolute; z-index: 2; mix-blend-mode: screen; opacity: .85; filter: sepia(1) saturate(4) hue-rotate(-20deg) brightness(1) drop-shadow(0 0 12px rgb(255 165 70 / .9)); animation: f4-flicker 7s ease-in-out infinite; }
+.f4-b .f4-lit.is-big { opacity: .5; animation: none; }
+.f4-slot.is-here .f4-lit.is-big { opacity: .62; }
+.f4-slot:not(.is-here) .f4-lit { opacity: .5; }
+.f4-b .f4-part { position: absolute; z-index: 2; opacity: .7; animation: f4-rise 5s ease-in infinite; }
+/* the wet-cobble reflection: the facade flipped, blurred and faded below the ground line */
+.f4-refl { position: absolute; left: 0; top: calc(100% + 8px); width: 100%; height: 50%; overflow: hidden; pointer-events: none; opacity: .34; filter: blur(2px) brightness(.9) saturate(1.2);
+  -webkit-mask-image: linear-gradient(rgb(0 0 0), rgb(0 0 0 / 0) 85%); mask-image: linear-gradient(rgb(0 0 0), rgb(0 0 0 / 0) 85%); }
+.f4-refl img { position: absolute; left: 0; bottom: 0; width: 100%; transform: scaleY(-1); transform-origin: 50% 100%; }
+.f4-slot:not(.is-here) .f4-refl { opacity: .12; }
+/* a warm light pool under the open door */
+.f4-pool { position: absolute; left: 50%; bottom: calc(var(--ground) - 70px); width: 120%; height: 90px; transform: translateX(-50%); border-radius: 50%; z-index: 4; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse, rgb(255 178 90 / .32), rgb(255 150 60 / 0) 68%); }
+.f4-slot:not(.is-here) .f4-pool { opacity: .35; }
+/* the lamp between places */
+.f4-lamp { position: absolute; right: 0; bottom: calc(var(--ground) - 16px); width: 12cqw; aspect-ratio: 96 / 360; transform: translateX(50%); z-index: 6; pointer-events: none; }
+.f4-lamp img { width: 100%; height: 100%; filter: brightness(.6) saturate(.9); }
+.f4-glow { position: absolute; left: 50%; top: 4%; width: 230%; aspect-ratio: 1; transform: translate(-50%, -22%); border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgb(255 222 150 / .95) 0 8%, rgb(255 176 80 / .5) 20%, rgb(255 140 50 / 0) 62%); animation: f4-lamp 5s ease-in-out infinite; }
+.f4-lamp::after { content: ''; position: absolute; left: 50%; bottom: -46px; width: 520%; height: 80px; transform: translateX(-50%); border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(ellipse, rgb(255 178 90 / .5), rgb(255 150 60 / 0) 66%); }
+.f4-vignette { position: absolute; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgb(10 6 14 / .55)); }
+/* arrows (swipe works too) */
+.f4-arrow { position: absolute; z-index: 8; bottom: calc(var(--ground) / 2 - 26px); width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border-radius: 10px;
+  border: 2px solid rgb(214 168 90); background: linear-gradient(rgb(62 50 46), rgb(36 28 26)); box-shadow: inset 0 1px 0 rgb(255 230 180 / .25), 0 4px 10px rgb(0 0 0 / .5); color: rgb(246 234 214); }
+.f4-arrow .ds-i { width: 26px; height: 26px; stroke-width: 3; }
+.f4-arrow.is-prev { left: var(--s3); } .f4-arrow.is-prev .ds-i { transform: scaleX(-1); }
+.f4-arrow.is-next { right: var(--s3); }
+.f4-arrow[disabled] { opacity: .3; }
+.f4-arrow i { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--role-reward); color: var(--text); font: 900 var(--t-caption)/20px var(--f-body); font-style: normal; box-shadow: 0 1px 0 var(--role-reward-edge); }
+
+/* the place card */
+.f4-card { flex: none; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2) var(--s3); margin: 0; padding: var(--s3) var(--gutter) var(--s4);
+  background: linear-gradient(var(--v9-page-hi), var(--surface-room)); box-shadow: 0 -2px 0 rgb(140 110 70 / .35), 0 -6px 14px rgb(0 0 0 / .4); min-height: 132px; }
+.f4-card h2 { margin: 0; font: 400 2rem/1 var(--f-hand); color: var(--text); }
+.f4-card .f4-st { margin: 4px 0 0; font: 700 var(--t-title)/1.25 var(--f-body); color: var(--text); }
+.f4-card .f4-sub { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; gap: 6px; font: 700 var(--t-body)/1.25 var(--f-body); color: var(--text-2); flex-wrap: wrap; }
+.f4-card .f4-sub img { width: 22px; height: 22px; }
+.f4-card .k-amt { white-space: nowrap; } .f4-card .k-amt > * { flex: none; }
+.f4-go { min-width: 128px; min-height: var(--tap-primary); font-size: 1.5rem; }
+.f4-take { display: inline-flex; align-items: center; gap: 6px; }
+.f4-take .ds-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
+.f4-take.is-done { opacity: .45; pointer-events: none; }
+.f4-card.is-ready::before { content: 'Ready'; position: absolute; left: var(--gutter); top: -13px; padding: 3px 10px; border-radius: 4px; background: var(--role-reward); color: var(--text); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 1px 0 var(--role-reward-edge); }
+.f4-card.is-lot h2 { color: var(--text-2); }
+.f4-card .is-swap, .f4-card .f4-sub { animation: f4-in var(--m-base) var(--e-out); }
+@keyframes f4-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* the Directory sheet */
+.f4-dirl { display: grid; gap: 2px; margin-top: var(--s2); }
+.f4-dirl h3 { margin: var(--s3) 0 var(--s1); font: 400 var(--t-h2)/1.1 var(--f-hand); color: var(--text-2); }
+.f4-row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: var(--s3); min-height: 56px; padding: var(--s1) var(--s2); border: 0; border-radius: 8px; background: var(--surface-card); box-shadow: var(--lift-1); text-align: left; width: 100%; }
+.f4-row img { width: 44px; height: 48px; object-fit: contain; object-position: bottom; }
+.f4-row b { display: block; font: 800 var(--t-title)/1.2 var(--f-body); color: var(--text); }
+.f4-row small { display: block; font: 700 var(--t-body)/1.25 var(--f-body); color: var(--text-2); }
+.f4-row .f4-pip { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--role-reward); color: var(--text); font: 900 var(--t-caption)/22px var(--f-body); text-align: center; }
+.f4-row.is-here { box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
+.f4-row.is-locked { background: transparent; box-shadow: inset 0 0 0 1px var(--edge); }
+.f4-row.is-locked img { filter: grayscale(1) brightness(.7); opacity: .6; }
+.f4-row.is-locked b { color: var(--text-3); }
+
+@keyframes f4-flicker { 0%, 100% { opacity: .85; } 47% { opacity: .85; } 49% { opacity: .66; } 51% { opacity: .9; } }
+@keyframes f4-rise { 0% { transform: translateY(0) scale(.9); opacity: 0; } 20% { opacity: .7; } 100% { transform: translateY(-30px) scale(1.3); opacity: 0; } }
+@keyframes f4-lamp { 0%, 100% { opacity: 1; } 50% { opacity: .9; } }
+:root[data-motion='reduced'] .f4-lit, :root[data-motion='reduced'] .f4-glow { animation: none; }
+:root[data-motion='reduced'] .f4-smoke, :root[data-motion='reduced'] .f4-part { display: none; }
