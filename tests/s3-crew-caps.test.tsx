@@ -18,7 +18,7 @@ vi.mock('../src/v04/ui/crew/caps', () => ({
   monsterFrozen: () => caps.frozen,
 }));
 
-const { rosterRows, mergeFor, capNoteOf } = await import('../src/v04/ui/crew/model');
+const { rosterRows, capNoteOf } = await import('../src/v04/ui/crew/model');
 const { HiringContractCard } = await import('../src/v04/ui/RosterUi');
 const { RateCard } = await import('../src/v04/ui/TavernScreen');
 const { MonsterTile } = await import('../src/v04/ui/crew/MonsterTile');
@@ -46,16 +46,7 @@ describe('S3 × E8 caps', () => {
     caps.on = true; caps.frozen = true;
     expect(capNoteOf(c8, c8.monsters[0]!, 'legendary', true)).toBe('Frozen · Legendary crew open at Dungeon 5');
   });
-  it('caps on: a Merger into an unopened grade says where it opens, and no Merger stamp is offered for it', () => {
-    caps.on = true;
-    const rows = rosterRows(c8);
-    const blocked = rows.find(r => r.rarity === 'uncommon');
-    if (blocked) {
-      const v = mergeFor(c8, blocked.uid);
-      expect('reason' in v && v.reason).toBe('Rare crew open at Dungeon 5');
-      expect(rows.filter(r => r.rarity === 'uncommon').every(r => r.todo !== 'merge')).toBe(true);
-    }
-  });
+  // the Merger case runs against E8's real promotionTarget(rarity, c): tests/s3-crew-caps-real.test.tsx
   it('caps on: contracts for an unopened grade cannot be signed and say why; the Tavern names the tier', () => {
     caps.on = true;
     const html = renderToStaticMarkup(<><HiringContractCard company={{ ...c8, gems: 1e6 }} act={() => {}} /><RateCard company={c8} /></>);
