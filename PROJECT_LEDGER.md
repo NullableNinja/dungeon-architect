@@ -6130,3 +6130,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Frozen pure selectors, for other streams to code against: `levelCost(state, track, id, level)`, `softWall(state, track, id)`, `readyForNext(state)`, `partnersEstimate(state)`. One curve over six tracks (rank, trap, crew, gear, branch, remodel) at a magnitude a dungeon (D1 hundreds–thousands … D5 trillions, tapered past D13, always finite).
 - Off (shipped) the game is unchanged; `buyoutShares`/`shareMult` read option C partner numbers only when on. Option C numbers are placeholders until the economy designer sends them.
 - Gates: tsc 0; vitest 2589 passed / 180 skipped / 0 failed. Test: `tests/progression.test.ts`. [Work log](worklogs/claude/20261226-claude-v1-e1-001.md).
+
+<!-- change: 20261226-claude-v1-i2-001 -->
+### 20261226-claude-v1-i2-001 — I2: `claude/v1-features` opened; E1b selector contract merged
+- Date: 2026-12-26 UTC. Actor: Claude (I2, feature integrator). Branch `claude/v1-features`, base `54f5d38`.
+- Merged `claude/v1-e1` @ `217f799` (E1b selectors behind `ECON_V2`, off). No conflicts; no source edits by I2.
+- Gates after merge: tsc 0; vitest 2589 passed / 180 skipped / 0 failed; LONG_GUARDS balance and replay 62 passed; phone e2e 78 passed (run with the container's Chromium 1243 via a local config; the pinned 1.66.1 headless shell is absent). [Work log](worklogs/claude/20261226-claude-v1-i2-001.md).
