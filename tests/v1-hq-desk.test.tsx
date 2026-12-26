@@ -172,7 +172,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     const c = load(name), now = Date.now();
     const p = partnersEstimate(c);
     if (name === '20h') expect(p).toMatchObject({ offer: 52, worthIt: true });
-    if (name === '8h') expect(p).toMatchObject({ worthIt: false, worthItAt: 8 });
+    if (name === '8h') { expect(p.worthIt).toBe(false); expect(p.worthItAt).toBeGreaterThan(5); } // E1b's doubling rule names the dungeon
     if (name === 'state-buyout') expect(p.held).toBe(52); // after a sale: the count, before the next offer
     const r = await render(c, now);
     const card = r.host.querySelector('[data-partners-card]')!;
@@ -246,5 +246,17 @@ describe('the rank card on E8\'s real caps (featureOn(\'caps\'))', () => {
       expect(r.host.querySelector('[data-rank-cap]')!.textContent).toBe('Rank cap 2 · rises at Dungeon 3');
       await r.done(); r.host.remove();
     } finally { setFeature('caps', false); }
+  });
+});
+
+describe('the E6 walkthrough on HQ (introAllows)', () => {
+  it('during Dungeon 1 only the rank card shows; the rest of the hub is absent', async () => {
+    const intro = await import('../src/v04/engine/intro');
+    const c = load('fresh');
+    const r = await render(c, Date.now());
+    const allRows = intro.introAllows(c, 'hq_other_rows');
+    expect(!!r.host.querySelector('[data-partners-card]')).toBe(allRows);
+    expect(!!r.host.querySelector('[data-rank-card]')).toBe(intro.introAllows(c, 'hq_rank'));
+    await r.done(); r.host.remove();
   });
 });

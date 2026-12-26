@@ -8521,3 +8521,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-029 — I2 wiring: merge E2 builder music, E6 party table
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E2 `3cd9fd6` (Endless builder music; EndlessScreen taken as E2 has it, which releases the bed while Overtime is open; a duplicate import from the auto-merge removed) and E6 `6e972dd` (D1 party table, wired in i2-028). Gates: tsc 0; vitest 239 files / 3296 passed / 189 skipped / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-029.md).
+
+<!-- change: 20261226-claude-v1-s5-018 -->
+### 20261226-claude-v1-s5-018 — S5: claude/v1-build merged; Partners, cap-aware gains and the walkthrough read the real modules
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Merged v1-build c6708293, keeping both sides in RaidView, V04App and BoardStage.
+- HQ's Partners card reads E1b's partnersEstimate. The Career sheet reads E8's promotionGains(next, c). E6's introAllows hides the rest of HQ and every attribute but Might during Dungeon 1.
+- Gates: tsc 0; vitest 3,368 passed and 189 skipped; phone e2e 80 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-018.md).

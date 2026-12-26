@@ -19,6 +19,7 @@ import { abbreviate } from '../../engine/format';
 import { careerView } from '../../engine/promotion';
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from '../../engine/talents';
 import { isUnlocked, nextLocked, type FeatureId } from '../../engine/unlocks';
+import { introAllows } from '../../engine/intro';
 import { lockText } from './locks';
 export { lockText };
 import type { Act } from '../act';
@@ -36,7 +37,7 @@ import { claimable, claimAll, inTray, type TrayItem } from './inTray';
 import { BUYOUT } from '../../engine/buyout';
 import { THEME_IDS } from '../../engine/types';
 import { rankCapInfo } from './caps';
-import { PARTNER_PCT, partnersEstimate, type PartnersEstimate } from './partners';
+import { partnerPct, partnersEstimate, type PartnersEstimate } from './partners';
 import { LockChip, PartnerChip } from '../kit';
 import { DialogScope } from '../focus';
 import { FranchiseEditor } from '../lazyScreens'; // Remodel's own chunk, loaded when opened
@@ -173,7 +174,7 @@ const pctOf = (m: number) => `+${Math.round((m - 1) * 100).toLocaleString('en-US
  */
 export function PartnersCard({ company: c, onOpen, estimate }: { company: CompanyState; onOpen: () => void; estimate?: PartnersEstimate }) {
   const p = estimate ?? partnersEstimate(c);
-  const what = `What they do: each partner adds +${PARTNER_PCT}% to all gold, XP and monster stats, for good. Sell the company to get them.`;
+  const what = `What they do: each partner adds +${partnerPct()}% to all gold, XP and monster stats, for good. Sell the company to get them.`;
   const when = p.worthIt ? 'worth it now' : p.worthItAt ? `worth it at Dungeon ${p.worthItAt}` : 'grows with every dungeon';
   const more = p.held > 0 ? ` (+${p.gainPct.toLocaleString('en-US')}% more)` : '';
   const open = () => onOpen();
@@ -234,7 +235,9 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
   const front = frontierOf(c), raidHere = c.raid?.dungeon === front.n;
   return <div className="v4-screen v10-hq hq-desk hq-hub">
     <header className="hq-head"><h2>Company HQ</h2><small>Your rank and the company’s departments</small></header>
-    <RankCard company={c} onOpen={() => go(rows.company!.target)} />
+    {introAllows(c, 'hq_rank') && <RankCard company={c} onOpen={() => go(rows.company!.target)} />}
+    {/* E6 walkthrough (doc 74): during Dungeon 1 only the rank card shows; the rest of the hub is absent, not greyed */}
+    {introAllows(c, 'hq_other_rows') && <>
     <PartnersCard company={c} estimate={partners} onOpen={() => go(rows.buyout?.target ?? { room: 'company', company: 'buyout' }, rows.buyout?.feature)} />
 
     <section ref={tray} className="hq-tray" aria-labelledby="hq-tray-h" data-tray-count={items.length}>
@@ -285,7 +288,7 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
     {query.trim() && <ul className="hq-hits" aria-label="Search results">{hits.length
       ? hits.map(h => <li key={h.key}><button type="button" className="hq-hit ds-press" onClick={() => { setQuery(''); go(h.target, h.feature); }}><b>{h.name}</b><small>{h.where}</small><Icon name="next" /></button></li>)
       : <li className="hq-hit-none">Nothing by that name. Try A to Z.</li>}</ul>}
-
+    </>}
   </div>;
 }
 
