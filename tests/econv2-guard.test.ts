@@ -241,8 +241,10 @@ describe.skipIf(!env.LONG_GUARDS)('economy v2 wave 2 (LONG_GUARDS, switch on, 8 
 });
 
 describe('economy v2 wave 2, still to come', () => {
-  it.todo('G2 wall on time in play: at each Dn the frontier\'s next level comes to cost over ~1 h of income before Dn+1 is cleared (needs a softWall hook in the driver)');
-  it.todo('G3 Ready prompt fair: the first 10 raids after Ready win ≥ 80%; a read of ≥ 60% never wins under 70% (needs a readyForNext hook in the driver)');
+  // G2 measured in play (tools/sim/econV2Play.ts, df8d923, 8 seeds, 40 h): no frontier ever had over 29% of its items
+  // past the wall before it was cleared, and none from D15 on: the player moves on before the wall shows. Lead/designer.
+  it.todo('G2 wall on time in play: the soft wall shows at the frontier before each Dn is cleared (not reached on df8d923; lead and designer to rule)');
+  // G3 is live in tests/econv2-play-guard.test.ts (LONG_GUARDS).
   it.todo('G4 caps and grades: no source lifts monster level, gear level or rank past the dungeon caps, or a grade past its unlock (E8\'s capsFor / gradesFor)');
   it.todo('a maxed dungeon keeps levelling: power rises in every 30 min of play once every cap is hit');
 });

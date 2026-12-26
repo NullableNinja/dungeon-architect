@@ -6419,3 +6419,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `tests/econv2-guard.test.ts` wave 2 runs E1b's grid (about 18 min) and asserts smoke, wall plus seller, pace, G1 income, G5, G6 and G7.
 - On df8d923: smoke 91.6 / 84.6%; wall 52.5 / 52.8%; seller 63.7%; pace 0.32×; per-raid takings in band D1–D13; idle 1.2×; first doubling sale at 7.1–8.5 h, +102%, on 8/8 seeds.
 - Two re-rules flagged to the lead: G1 read per raid, G6 gold read in magnitudes. [Work log](worklogs/claude/20261226-claude-v1-q2-013.md).
+
+<!-- change: 20261226-claude-v1-q2-014 -->
+### 20261226-claude-v1-q2-014 — Q2: Ready prompt fair in play (G3 live: 81.5% after Ready); the soft wall is never reached in play (G2, to the lead)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- New: `tools/sim/econV2Play.ts` and `tests/econv2-play-guard.test.ts` (LONG_GUARDS, 8 seeds, 40 h). G3 on df8d923: 60–80% reads win 79.4%, ≥ 80% reads 83.4%, pooled 81.5%.
+- G2: no frontier ever has over 29% of its items at the wall before it is cleared. Sent to the lead and the designer. [Work log](worklogs/claude/20261226-claude-v1-q2-014.md).
