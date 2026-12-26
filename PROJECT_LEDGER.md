@@ -5284,3 +5284,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Decision (lead, delegated; doc 43 row):** the Defend button's threat read starts deferred too, so for one frame after load it reads "Dungeon N · raid K". Browser only.
 - **Results (base 1f5ab1f, 4×, median of 5):** start-up task fresh 559 → 190 ms, 3 h 411 → 333, 20 h 313 → 298; Gear 3 h 202 → 90, 20 h 196 → 179; Collect all 3 h 152 → 0. Components per raid step 180 → 54.
 - **Gates:** tsc 0; vitest 2,529 passed / 0 failed; `LONG_GUARDS` 55/55; build OK; phone e2e 151 passed, 1 skipped. Open: the intermittent lean at forks (perf-002), the phone. [Work log](worklogs/claude/20261225-claude-perf-003.md).
+
+<!-- change: 20261226-claude-nav-test-001 -->
+### 20261226-claude-nav-test-001 — v10-navigation test preloads the lazy Handbook and reward-reveal chunks
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Failure:** "Escape and Back close the top sheet first…" failed on a clean v0.29.0 checkout run alone, after a container restart (cold module cache). The first Handbook open raced the lazy chunk (v1.0 W8 split, `20261225-claude-v1-backlog-001`), and the failing step moved between line 233 (the Handbook dialog) and 247.
+- **Not a game bug:** the app prefetches both chunks on idle.
+- **Fix:** the test preloads both chunks in `beforeAll`, as `tests/v1-explain.test.tsx` already does. Result: 21/21, three runs in a row.
+- Also merges `claude/v1-perf` 494f4b1 (`20261225-claude-perf-003`): the Defend button's first threat read is deferred, as the v0.29.0 entry records. [Work log](worklogs/claude/20261226-claude-nav-test-001.md).
