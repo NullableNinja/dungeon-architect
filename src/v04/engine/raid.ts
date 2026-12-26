@@ -18,6 +18,7 @@ import { SKILL_MAX_LEVEL } from './skills';
 import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type ItemInstance, type SkillId, type TileId, type TrapId } from './types';
 import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
+import { earnBones } from './currency'; // v1.0 E9 currency merge
 import { addXp, grantItem, refreshTavern, tavernRarities } from './actions';
 import { hireCostFor } from './roster'; // v1.0 readiness #12
 import { autoEquip } from './equip';
@@ -193,7 +194,7 @@ export const heroesAlive = (r: RaidState) => r.heroes.filter(h => h.hp > 0);
 const bank = (c: CompanyState, r: RaidState, actions: number): [CompanyState, RaidState] => {
   const bones = Math.round(actions * bonesPerAction(r.dungeon) * shareMult(c));
   if (bones <= 0) return [c, r];
-  return [{ ...c, bones: (c.bones ?? 0) + bones }, { ...r, bones: (r.bones ?? 0) + bones }];
+  return [earnBones(c, bones), { ...r, bones: (r.bones ?? 0) + bones }]; // v1.0 E9: gold with the currency merge on
 };
 const pickFrom = <T,>(rng: { nextFloat(): number }, list: readonly T[]): T => list[Math.floor(rng.nextFloat() * list.length)]!;
 

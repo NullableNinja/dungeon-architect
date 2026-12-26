@@ -8,6 +8,7 @@ import { fullAmount } from './format'; // v0.10-int
 import { hireCostFor, recruitLevel, rollTavernType } from './roster';
 import { stationBest } from './staffing';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
+import { bonesHeld, currencyLabel, mergedPrice, payBones } from './currency'; // v1.0 E9 currency merge
 import type { CompanyState } from './company';
 import { bump } from './lifetime';
 import { recordMilestone } from './milestones'; // v0.8 X-07
@@ -161,13 +162,16 @@ export function levelItem(c: CompanyState, itemUid: string): CompanyState {
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
   if (item!.level >= GEAR_MAX_LEVEL) fail('Already at level 100.');
   const { gold, bones } = levelItemCost(item!);
-  if ((c.bones ?? 0) < bones) fail(`Not enough bones (${bones} needed).`);
-  const paid = spend(c, gold);
-  return { ...paid, bones: (c.bones ?? 0) - bones, inventory: paid.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, level: i.level + 1 }) : i)) };
+  if (bonesHeld(c) < bones) fail(`Not enough ${currencyLabel('bones', { lower: true })} (${bones} needed).`);
+  const paid = payBones(spend(c, gold), bones);
+  return { ...paid, inventory: paid.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, level: i.level + 1 }) : i)) };
 }
-/** v0.6 Forge price of one upgrade: bones plus half the v0.5 gold price (design §17.3). */
+/**
+ * v0.6 Forge price of one upgrade: bones plus half the v0.5 gold price (design §17.3). v1.0 E9: with the currency merge
+ * on, the whole price is gold (gold + bones at 1:1) and `bones` is 0.
+ */
 export function levelItemCost(item: Pick<ItemInstance, 'level' | 'rarity'>): { gold: number; bones: number } {
-  return { gold: Math.round(gearLevelCost(item.level, item.rarity) / 2), bones: bonesLevelCost(item.level, item.rarity) };
+  return mergedPrice({ gold: Math.round(gearLevelCost(item.level, item.rarity) / 2), bones: bonesLevelCost(item.level, item.rarity) });
 }
 export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[] {
   const item = c.inventory.find(i => i.uid === itemUid);

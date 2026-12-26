@@ -6117,3 +6117,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - New `engine/features.ts` (docs/78 §3.3): `FEATURES.currencyMerge = false`, plus `setFeature` and `featureOn`. The game is identical while it is off.
 - `CompanyState.redTape?`: the merged-set Red Tape wallet field (LANGUAGE §2b, doc 72 §9). It's optional and unread in this commit.
 - **Lead-owned (docs/78 §2):** `features.ts` and the `CompanyState` shape, for the lead's review. tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-001.md).
+
+<!-- change: 20261226-claude-v1-e9-002 -->
+### 20261226-claude-v1-e9-002 — E9: `engine/currency.ts` (1 bone = 1 gold, dust rounds up to gems), the earn/spend hooks, `currencyLabel`/`formatAmount`, the Red Tape wallet
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- **The rules:**
+  - 1 bone = 1 gold. The Forge already priced the two at about 1:1, so every bundle stays affordable and every bone earned arrives as gold.
+  - Held gem dust becomes whole gems, rounded up (doc 73 §8), and supervisors mint no more dust (agreed with E5).
+- **The migration:** `migrateCurrencies` is pure and idempotent.
+- **Earns and spends now go to gold:** Forge upgrade, reforge, salvage, Item Audit fee and Senior bones, raid board bones, the Overtime bank, and supervisor gem dust.
+- **For rooms:** `currencyLabel`, `formatAmount`, `formatNumber` (LANGUAGE §3) and `walletOf`.
+- **Red Tape:** wallet helpers in `redTape.ts`; the raid tokens are unchanged.
+- **All behind `FEATURES.currencyMerge`, which is off.** With it off, the game is identical.
+- **Gates:** tsc 0; `tests/currency-merge.test.ts` 45 passed (31 golden saves); full vitest with the switch off 2617 passed, 0 failed.
+- **Open (lead, Q2):** with the merge on, folded gold can be stolen on a loss (15%, capped at a pot) and resets at a Buyout, which bones never did; bones also become fungible. The UI still reads `company.bones` (the room owners'; the orchestrator was told). [Work log](worklogs/claude/20261226-claude-v1-e9-002.md).
+
