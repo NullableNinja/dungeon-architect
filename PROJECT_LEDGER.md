@@ -5634,3 +5634,52 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-019 -->
 ### 20261226-claude-redesign-orch-019 — Redesign v2 phase 3: merge Lane 3 (gear and money)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane3` @ 3888a0c (folder `docs/proposals/redesign-v2/lane3`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-019.md).
+
+<!-- change: 20261226-claude-redesign-l4-001 -->
+### 20261226-claude-redesign-l4-001 — Redesign v2 Lane 4: audit of the company rooms on v0.30.0
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase only; no src/ change; version unchanged.
+- [Audit](docs/proposals/redesign-v2/lane4/AUDIT.md): HQ and Career, the Boardroom (Directors and 13 Lords), Branch Offices and Silent Partners, Strategy Board / Case Files / Daily Briefing, Remodel. Before shots in `docs/proposals/redesign-v2/lane4/shots/before/`.
+- Findings: taps are already low (3/3/3/2/6 for seat, level all, sell, briefing, place a trap); the cost is reading (unlabelled counters, hidden reasons, 2–4 screens). Remodel is the heaviest room: 1,440 DOM nodes and a 490 ms long task at 4× CPU.
+- Next: prototypes from the orchestrator's kit. [Work log](worklogs/claude/20261226-claude-redesign-l4-001.md).
+
+<!-- change: 20261226-claude-redesign-l4-002 -->
+### 20261226-claude-redesign-l4-002 — Redesign v2 Lane 4: real numbers from the golden saves for the prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Docs/proposals only; no src/ change.
+- `docs/proposals/redesign-v2/lane4/data/extract.ts` (own vitest config) reads five golden saves through the engine; `lane4/shared/data.js` feeds the static prototypes. Audit S5: the Buyout's "Directors N of 6" is stale (13 Lords). [Work log](worklogs/claude/20261226-claude-redesign-l4-002.md).
+
+<!-- change: 20261226-claude-redesign-l4-003 -->
+### 20261226-claude-redesign-l4-003 — Redesign v2 Lane 4: HQ and Boardroom prototypes on the kit
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (kit merged from `claude/redesign-v2`). Design phase; no src/ change.
+- `docs/proposals/redesign-v2/lane4/hq/` (one hub; Career sheet; promotion ceremony) and `lane4/boardroom/` (on the board vs in a chair, why the pick, counters on polaroids). No rule change. [Work log](worklogs/claude/20261226-claude-redesign-l4-003.md).
+
+<!-- change: 20261226-claude-redesign-l4-004 -->
+### 20261226-claude-redesign-l4-004 — Redesign v2 Lane 4: all eight company rooms prototyped
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change; no rule change.
+- Rooms in `docs/proposals/redesign-v2/lane4/`: hq (career-review folded in), boardroom, branch-offices, silent-partners (Buyout), strategy-board, case-files, daily-briefing, remodel; [lane index](docs/proposals/redesign-v2/lane4/index.html).
+- Taps: seat 3 → 3 (now with why), Level all 3 → 3 (states what it buys), sell 3 + 2 screens → 2, place a trap 6 → 5, Briefing 2 → 2. DOM: Remodel 1,440 → 364; every room under its budget; no long task over 50 ms at 4× CPU.
+- For Tommy: Package C batch 1 shown as a proposal state only. For the integrator: `partnersView` "Directors N of 6" is stale (13). [Work log](worklogs/claude/20261226-claude-redesign-l4-004.md).
+
+<!-- change: 20261226-claude-redesign-l4-005 -->
+### 20261226-claude-redesign-l4-005 — Redesign v2 Lane 4: rooms updated to Tommy's merge map and the ladder rules
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (merged `claude/redesign-v2` 3637b58). Design phase; no src/ change; no rule change.
+- Strategy Board is a section of the Boardroom; Case Files and Daily Briefing are kept only as input for lane5/memo. HQ: four departments, Silent Partners block (L5), Memo tile, Next card in the orchestrator's order. Buyout says partners. Branch Offices: income ladder (L6). Buy buttons paper.
+- Remodel place tap 55–70 ms at 4× CPU in the static prototype (budget 50); every other room has no long task over 50 ms. [Work log](worklogs/claude/20261226-claude-redesign-l4-005.md).
+
+<!-- change: 20261226-claude-redesign-l4-006 -->
+### 20261226-claude-redesign-l4-006 — Redesign v2 Lane 4: orchestrator review round 1 on HQ
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change.
+- HQ: rank-cap lock chip (draft, [Tommy] note), in-tray row to lane3/hq-desk, tiles name + one status (C7). 20 h Next card stays "Sell partners": the engine says promotion is not ready (0 of 50 levels). [Work log](worklogs/claude/20261226-claude-redesign-l4-006.md).
+
+<!-- change: 20261226-claude-redesign-l4-007 -->
+### 20261226-claude-redesign-l4-007 — Redesign v2 Lane 4: orchestrator review round 2
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (merged `claude/redesign-v2` a28c97e). Design phase; no src/ change.
+- Superseded markers (case-files, daily-briefing → Memo; strategy-board → Boardroom section); HQ grid with Silent Partners and the Endless Dungeon; Silent Partners title; caps as lock chips; "Unclaimed Posts"; Case Files images under budget. [Work log](worklogs/claude/20261226-claude-redesign-l4-007.md).
+
+<!-- change: 20261226-claude-redesign-l4-008 -->
+### 20261226-claude-redesign-l4-008 — Redesign v2 Lane 4: orchestrator review round 3
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change.
+- Buyout title restored; "Sell the company: +52 partners"; Appoint supervisor, Fine-tune; "Unclaimed posts". [Work log](worklogs/claude/20261226-claude-redesign-l4-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-020 -->
+### 20261226-claude-redesign-orch-020 — Redesign v2 phase 3: merge Lane 4 (the company)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane4` @ 7839fbd (folder `docs/proposals/redesign-v2/lane4`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-020.md).

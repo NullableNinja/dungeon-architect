@@ -1,0 +1,254 @@
+{
+ "3h-hq": {
+  "taps": 1,
+  "nodes": 188,
+  "longest": 83,
+  "longTasks": 1,
+  "scrollH": 809,
+  "viewH": 720,
+  "pages": 2
+ },
+ "3h-company": {
+  "taps": 2,
+  "nodes": 178,
+  "longest": 101,
+  "longTasks": 1,
+  "scrollH": 1050,
+  "viewH": 722,
+  "pages": 2
+ },
+ "3h-directors": {
+  "taps": 2,
+  "nodes": 188,
+  "longest": 0,
+  "longTasks": 0,
+  "scrollH": 809,
+  "viewH": 720,
+  "pages": 2
+ },
+ "3h-strategy": {
+  "taps": 2,
+  "nodes": 386,
+  "longest": 160,
+  "longTasks": 1,
+  "scrollH": 1403,
+  "viewH": 669,
+  "pages": 3
+ },
+ "3h-casefiles": {
+  "taps": 2,
+  "nodes": 369,
+  "longest": 216,
+  "longTasks": 1,
+  "scrollH": 1925,
+  "viewH": 669,
+  "pages": 3
+ },
+ "3h-buyout": {
+  "taps": 2,
+  "nodes": 188,
+  "longest": 0,
+  "longTasks": 0,
+  "scrollH": 809,
+  "viewH": 720,
+  "pages": 2
+ },
+ "3h-briefing": {
+  "taps": 2,
+  "nodes": 244,
+  "longest": 79,
+  "longTasks": 1,
+  "scrollH": 707,
+  "viewH": 669,
+  "pages": 2
+ },
+ "20h-hq": {
+  "taps": 1,
+  "nodes": 208,
+  "longest": 111,
+  "longTasks": 1,
+  "scrollH": 856,
+  "viewH": 720,
+  "pages": 2
+ },
+ "20h-company": {
+  "taps": 2,
+  "nodes": 196,
+  "longest": 104,
+  "longTasks": 1,
+  "scrollH": 1324,
+  "viewH": 722,
+  "pages": 2
+ },
+ "20h-directors": {
+  "taps": 2,
+  "nodes": 335,
+  "longest": 204,
+  "longTasks": 1,
+  "scrollH": 1108,
+  "viewH": 669,
+  "pages": 2
+ },
+ "20h-strategy": {
+  "taps": 2,
+  "nodes": 404,
+  "longest": 223,
+  "longTasks": 1,
+  "scrollH": 1403,
+  "viewH": 669,
+  "pages": 3
+ },
+ "20h-casefiles": {
+  "taps": 2,
+  "nodes": 333,
+  "longest": 238,
+  "longTasks": 1,
+  "scrollH": 2242,
+  "viewH": 669,
+  "pages": 4
+ },
+ "20h-buyout": {
+  "taps": 2,
+  "nodes": 273,
+  "longest": 177,
+  "longTasks": 1,
+  "scrollH": 951,
+  "viewH": 669,
+  "pages": 2
+ },
+ "20h-briefing": {
+  "taps": 2,
+  "nodes": 264,
+  "longest": 98,
+  "longTasks": 1,
+  "scrollH": 856,
+  "viewH": 720,
+  "pages": 2
+ },
+ "20h-remodel": {
+  "taps": 2,
+  "nodes": 1440,
+  "longest": 490,
+  "longTasks": 3,
+  "scrollH": 1625,
+  "viewH": 449,
+  "pages": 4
+ },
+ "v022-40h-hq": {
+  "taps": 1,
+  "nodes": 215,
+  "longest": 117,
+  "longTasks": 1,
+  "scrollH": 1011,
+  "viewH": 720,
+  "pages": 2
+ },
+ "v022-40h-company": {
+  "taps": 2,
+  "nodes": 203,
+  "longest": 106,
+  "longTasks": 1,
+  "scrollH": 1508,
+  "viewH": 722,
+  "pages": 3
+ },
+ "v022-40h-directors": {
+  "taps": 2,
+  "nodes": 378,
+  "longest": 212,
+  "longTasks": 1,
+  "scrollH": 1257,
+  "viewH": 669,
+  "pages": 2
+ },
+ "v022-40h-strategy": {
+  "taps": 2,
+  "nodes": 411,
+  "longest": 227,
+  "longTasks": 1,
+  "scrollH": 1403,
+  "viewH": 669,
+  "pages": 3
+ },
+ "v022-40h-casefiles": {
+  "taps": 2,
+  "nodes": 420,
+  "longest": 264,
+  "longTasks": 1,
+  "scrollH": 1944,
+  "viewH": 669,
+  "pages": 3
+ },
+ "v022-40h-buyout": {
+  "taps": 2,
+  "nodes": 280,
+  "longest": 175,
+  "longTasks": 1,
+  "scrollH": 951,
+  "viewH": 669,
+  "pages": 2
+ },
+ "v022-40h-briefing": {
+  "taps": 2,
+  "nodes": 271,
+  "longest": 115,
+  "longTasks": 1,
+  "scrollH": 707,
+  "viewH": 669,
+  "pages": 2
+ },
+ "v022-40h-remodel": {
+  "taps": 2,
+  "nodes": 1378,
+  "longest": 509,
+  "longTasks": 3,
+  "scrollH": 937,
+  "viewH": 449,
+  "pages": 3
+ },
+ "3h-branches": {
+  "taps": 2,
+  "nodes": 236,
+  "longest": 133,
+  "longTasks": 1,
+  "scrollH": 1050,
+  "viewH": 722,
+  "pages": 2
+ },
+ "20h-branches": {
+  "taps": 2,
+  "nodes": 398,
+  "longest": 227,
+  "longTasks": 1,
+  "scrollH": 1183,
+  "viewH": 669,
+  "pages": 2
+ },
+ "v022-40h-branches": {
+  "taps": 2,
+  "nodes": 636,
+  "longest": 268,
+  "longTasks": 1,
+  "scrollH": 2404,
+  "viewH": 669,
+  "pages": 4
+ },
+ "fresh-hq": {
+  "taps": 1,
+  "nodes": 190,
+  "longest": 69,
+  "longTasks": 1,
+  "scrollH": 851,
+  "viewH": 720,
+  "pages": 2
+ },
+ "fresh-company": {
+  "taps": 2,
+  "nodes": 158,
+  "longest": 76,
+  "longTasks": 1,
+  "scrollH": 859,
+  "viewH": 722,
+  "pages": 2
+ }
+}
