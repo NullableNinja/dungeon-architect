@@ -9357,6 +9357,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-035 — I2 wiring: run quietVeterans in the save repair
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `save.ts` repair ends in `quietVeterans(...)` (E6's optional wiring: with intro on, an established company — rank ≥ 2, a buyout or a cleared dungeon — has the orientation offer filed as seen before the first render; identity with intro off). Intro and save tests 120 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-035.md).
+<!-- change: 20261226-claude-v1-s4-012 -->
+### 20261226-claude-v1-s4-012 — S4: the five seams wired (E1b soft wall, E9 words and numbers, E5 Store in the Treasury, E6 walkthrough gate, E3 Today's Job), Max affordable by default
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4` (merges claude/v1-ui 318267cc), to I1.
+- Gear now reads E1b's softWall, E9's currencyLabel and formatNumber, and E6's introAllows('gear_screen'). The Treasury gets E5's StoreEntryRow and the Store drill-in, and the Memo gets E3's TodaysJobMemoEntry.
+- The chest pickers start on Max affordable, and the Forge says what one level still needs. No "Open 0 …" labels.
+- Gates: tsc 0; vitest 3,378 passed, 0 failed; phone e2e 80 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-012.md).
 
 <!-- change: 20261226-claude-v1-i2-036 -->
 ### 20261226-claude-v1-i2-036 — I2 wiring: merge E1b, E2, E2b, E3, E6, E8, E9
@@ -9506,3 +9512,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-038 — I2 wiring: merge E1b board share and rank catch-up, E2b
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E2b `8b5af7a` (merges E2's dbc1fcd; ledger only) and E1b `268555b` (v2 level growth ×1.13 on every track, board guard within ±5; ranks 8+ step one dungeon a rank). No conflicts beyond the ledger. Gates: tsc 0; vitest 246 files / 3367 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head ad745e2: 80/80 normal, 79 + 1 skipped (offline) with every switch on. [Work log](worklogs/claude/20261226-claude-v1-i2-038.md).
+<!-- change: 20261226-claude-v1-s2-016 -->
+### 20261226-claude-v1-s2-016 — S2: the loss statement always leads with the best fix; boss_down cue; boss plates a 24 px target on small phones
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's and I1's notes. Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-016.md).
