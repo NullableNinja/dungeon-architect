@@ -6150,6 +6150,20 @@ Each commit must include at least one new change marker. Include date/time with 
   - adds a PREVIEW badge.
 - In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
 - Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-e2e-exe-001 -->
+### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
+- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+
+<!-- change: 20261226-claude-decisions-008 -->
+### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+
+<!-- change: 20261226-claude-lint-dirs-001 -->
+### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
+- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
 <!-- change: 20261226-claude-v1-e4-001 -->
 ### 20261226-claude-v1-e4-001 — engine/features.ts: the feature-switch file, with `bestiary` off
 - Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
