@@ -8018,3 +8018,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e2-012 -->
 ### 20261226-claude-v1-e2-012 — E2: the Endless card as its own small module, and a full-screen overlay
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `ui/endless/EndlessCard.tsx` and `card.css` (hidden with the switch off; locked before the D3 clear, tappable in the preview) and `EndlessOverlay`. Evidence: `tsc` 0; endless UI and lint green. [Work log](worklogs/claude/20261226-claude-v1-e2-012.md).
+
+<!-- change: 20261226-claude-v1-e2-013 -->
+### 20261226-claude-v1-e2-013 — E2: the Endless Dungeon card at the end of the Dungeons tab's dungeon list
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), at the lead's request. `HomeScreen.tsx`: the portfolio ends with `EndlessCard` (locked until the D3 clear), which opens `EndlessOverlay` (a lazy chunk). Nothing renders with the switch off. Evidence: `tsc` 0; endless UI 11 passed (the HomeScreen flow included); a real-app check at 390×844. [Work log](worklogs/claude/20261226-claude-v1-e2-013.md).

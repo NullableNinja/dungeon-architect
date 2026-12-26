@@ -167,3 +167,23 @@ describe('music (doc 77, E7 routes)', () => {
   });
 });
 
+
+describe('the Dungeons tab entry', () => {
+  it('the portfolio lists the Endless card after the dungeons; tapping it opens the Endless home', async () => {
+    const { HomeScreen } = await import('../src/v04/ui/HomeScreen');
+    function H() { const [c, setC] = useState(load()); live = c; return <HomeScreen company={c} act={fn => setC(p => fn(p))} />; }
+    const host = document.createElement('div'); document.body.append(host);
+    const root = createRoot(host);
+    reactAct(() => root.render(<H />));
+    const nameBtn = document.querySelector<HTMLButtonElement>('.df-name, [aria-label*="All dungeons"]');
+    if (nameBtn) reactAct(() => { nameBtn.click(); });
+    const card = document.querySelector<HTMLButtonElement>('[data-endless-card]');
+    expect(card).not.toBeNull();
+    const rows = [...document.querySelectorAll('.v6-portfolio-row, [data-endless-card]')];
+    expect(rows.at(-1)).toBe(card); // at the end of the dungeon list
+    reactAct(() => { card!.click(); });
+    for (let i = 0; i < 40 && !document.querySelector('[data-endless-overlay]'); i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 50)); });
+    expect(document.querySelector('[data-endless-overlay]')).not.toBeNull();
+    reactAct(() => root.unmount()); host.remove();
+  });
+});
