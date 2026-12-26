@@ -33,33 +33,45 @@ export const ECON_V2 = {
    */
   curve: {
     /**
-     * Price decades of D1… (lead decision 2026-12-26, Tommy's bands): ×100 D1→D2, ×100 D2→D3, then ×1,000 a dungeon
-     * to D13 (1e36), then ×10 a dungeon (D200 1e223); D1 starts at 1e2 so the D2 median lands in 10K–100K (Q2). D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions,
-     * D5 trillions.
+     * Option D price decades (doc 70 §3.6.1; lead decision 2026-12-26): D1 150 (log10 150), ×100 to D2 and D3, ×1,000 a
+     * dungeon to D13 (1.5e36), ×10 a dungeon to D200, then +0.05 decades a dungeon (D1000 ≈ 1e263): finite forever.
      */
-    decades: [2, 4, 6] as number[],
+    decades: [Math.log10(150), Math.log10(150) + 2, Math.log10(150) + 4] as number[],
     /** Decades a dungeon after the table, up to `cycleEnd` (the first cycle): ×1,000. */
     cycleStep: 3,
     cycleEnd: 13,
-    /** The taper: decades a dungeon past `cycleEnd`: ×10. */
+    /** The taper: decades a dungeon past `cycleEnd`, up to `taperEnd`: ×10. */
     taperStep: 1,
+    taperEnd: 200,
+    /** The tail: decades a dungeon past `taperEnd`. */
+    tailStep: 0.05,
     /** Hard ceiling on decades, so every price stays finite (FINITE_MAX is 1e300). */
     maxDecades: 280,
-    levelGrowth: 1.15,
-    /** Dungeons a rank: rank r trains at the magnitude of Dungeon 1 + rankDungeons × (r − 1). */
-    rankDungeons: 1.7,
-    /** The soft wall: the par level in every dungeon, and the growth a level past it. */
-    par: 25,
-    wallGrowth: 1.6,
-    /** "Near the wall" from this share of par. */
+    /** Option D: one seamless ×1.10 a level (no kink past the wall: Tommy rejected any seam). */
+    levelGrowth: 1.1,
+    /** Past-wall growth on top of `levelGrowth`: 1 = none (option D). */
+    wallGrowth: 1,
+    /** The soft wall (doc 70 §3.6.2): the first level costing more than `wallHours` of `raidsPerHour` raid-1 wins. */
+    raidsPerHour: 10,
+    wallHours: 1,
+    /** The wall level where a track has no gold price (crew levels, Remodel): option D's level 40. */
+    par: 40,
+    /** "Near the wall" from this share of the wall level. */
     nearAt: 0.8,
     weight: { rank: 1, trap: 1, crew: 1.5, gear: 1.2, branch: 2, remodel: 3 } as Record<string, number>,
-    /** Ready for Dungeon N: this share of the frontier's tracks at the wall, or gold ≥ `goldTimes` × the next level-1 price. */
-    readyShare: 0.6,
+    /** Ready (doc 70 §3.6.6): a full-raid scratch read of the next dungeon (`boardScore`, 16 raids) wins at least this share. */
+    readyRead: 0.6,
     goldTimes: 10,
   },
-  /** Option C partners (placeholders): offer ⌊(D − base)^power⌋, +sharePct% each; sell when the sale at least doubles the bonus. */
-  partners: { base: 3, power: 2.5, sharePct: 4, unlockDungeon: 5 },
+  /** Option D hero step past D4 (B2's): attack/magic and HP a dungeon. Armour keeps today's. */
+  /**
+   * Heroes. `early`: an extra multiplier on D1, D2, D3, D4's heroes only (it does not carry into later dungeons): Q2
+   * measured v2's on-ramp twice as fast as today's (D2 clear 0.96 h against a 1.2 h floor). `late*`: option D's step
+   * past the escalation cap (B2's ×1.5 / ×1.53).
+   */
+  hero: { early: [1, 1.35, 1.3, 1.15] as number[], lateDungeonPower: 1.5, lateHpPower: 1.53 },
+  /** Option D partners (doc 70 §3.4): offer ⌊(D − 3)^2.2⌋, +3% each; sell when the sale at least doubles the bonus. */
+  partners: { base: 3, power: 2.2, sharePct: 3, unlockDungeon: 5 },
 };
 /** Tests: drop a set override, so `enabled` reads the feature switch again. */
 export function resetEconV2Override(): void { enabledOverride = null; }
@@ -68,17 +80,22 @@ export function resetEconV2Override(): void { enabledOverride = null; }
 export function decades(n: number): number {
   const c = ECON_V2.curve, k = Math.max(1, Number.isFinite(n) ? Math.floor(n) : 1), table = c.decades, last = table.length;
   if (k <= last) return table[k - 1]!;
-  const inCycle = Math.max(0, Math.min(k, c.cycleEnd) - last);
-  const tapered = Math.max(0, k - Math.max(c.cycleEnd, last));
-  return Math.min(c.maxDecades, table[last - 1]! + c.cycleStep * inCycle + c.taperStep * tapered);
+  const span = (from: number, to: number) => Math.max(0, Math.min(k, to) - from); // dungeons in (from, to] up to k
+  return Math.min(c.maxDecades, table[last - 1]! + c.cycleStep * span(last, c.cycleEnd) + c.taperStep * span(Math.max(last, c.cycleEnd), c.taperEnd) + c.tailStep * Math.max(0, k - Math.max(last, c.cycleEnd, c.taperEnd)));
 }
 /** Dungeon n's magnitude step over Dungeon 1 (×1 at D1): 10^(decades(n) − decades(1)); fractional n interpolates. */
 export const magStep = (n: number) => {
   const x = Math.max(1, Number.isFinite(n) ? n : 1), k = Math.floor(x), f = x - k;
   return 10 ** (decades(k) + f * (decades(k + 1) - decades(k)) - decades(1));
 };
-/** The dungeon whose magnitude prices rank r's training: today a rank lags the frontier (rank 3 at about D5). */
-export const rankDungeon = (rank: number) => 1 + ECON_V2.curve.rankDungeons * (Math.max(1, rank) - 1);
+/**
+ * The dungeon whose magnitude prices rank r's training (doc 70 §3.6, the inverse of the rank cap 1 + ⌈n/2⌉): rank r at
+ * Dr up to rank 3 (today's early game earns rank 2 in D2; Q2 measured rank 3 at 0.75 h on "rank 2 at D1"), then 2r − 3
+ * (rank 4 → D5, 8 → D13). Both rules give D3 at rank 3, so there is no jump.
+ */
+export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); return r <= 3 ? r : 2 * r - 3; };
+/** The dungeon whose level cap (doc 70 §3.6.5: +15 a dungeon to 90, then +10; E8 owns the cap) first admits item level L: gear of level L is priced at that dungeon's magnitude. */
+export const dungeonForLevel = (level: number) => { const L = Math.max(1, Math.floor(Number.isFinite(level) ? level : 1)); return L <= 90 ? Math.ceil(L / 15) : 6 + Math.ceil((L - 90) / 10); };
 /** A dungeon step: today's `growth`^(n − 1) while off, `magStep(n)` when on. */
 export const dungeonStep = (n: number, growth: number) => (ECON_V2.enabled ? magStep(n) : growth ** (Math.max(1, n) - 1));
 /** The soft wall on a level price: ×1 off, and ×`wallGrowth` a level past `par` when on. */

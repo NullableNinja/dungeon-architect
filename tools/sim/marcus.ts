@@ -14,7 +14,7 @@ import { addXp } from '../../src/v04/engine/actions';
 import { newCompany, type CompanyState } from '../../src/v04/engine/company';
 import { claimIncome, dungeonOf } from '../../src/v04/engine/dungeon';
 import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
-import { BUYOUT, buyoutShares, deepestCleared, investorBuyout } from '../../src/v04/engine/buyout';
+import { BUYOUT, buyoutShares, deepestCleared, investorBuyout, partnerRules } from '../../src/v04/engine/buyout';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
 import { GOLD_IN, REAL_PLAYER, canRaid, designerRemodel, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
 import { BRANCH, EMPIRE_RULES } from '../../src/v04/engine/branchRules'; // Package C rules switches (and the ladder's levers)
@@ -227,7 +227,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     const target = plan.length ? plan[Math.min(buyouts.length, plan.length - 1)]! : null;
     const doubling = o.sell === 'doubling' && buyoutShares(c) > 0 && buyoutShares(c) >= Math.max(1, c.shares ?? 0);
     // Economy v2 (docs/70): sell when the sale at least doubles the partners' bonus multiplier (1 + pct × shares).
-    const bonus2x = o.sell === 'bonus2x' && buyoutShares(c) > 0 && 1 + (BUYOUT.sharePct * ((c.shares ?? 0) + buyoutShares(c))) / 100 >= 2 * (1 + (BUYOUT.sharePct * (c.shares ?? 0)) / 100);
+    const bonus2x = o.sell === 'bonus2x' && buyoutShares(c) > 0 && 1 + (partnerRules().sharePct * ((c.shares ?? 0) + buyoutShares(c))) / 100 >= 2 * (1 + (partnerRules().sharePct * (c.shares ?? 0)) / 100); // E1b: the same partner numbers the sale pays (Q2)
     if (((target !== null && deep >= target) || doubling || bonus2x) && !c.raid) {
       saleBooks.push({ h: active / 3600, payback: null, back: null, before: rate15(), at: deep });
       const shares = buyoutShares(c);

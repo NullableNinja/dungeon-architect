@@ -978,12 +978,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy: make sprites look like paper (as in Dojo Deckbuilder). Four-way white drop-shadow outline plus a soft ground shadow on every adventurer/monster sprite, thicker on the battle stage, thinner in small portraits.
 - Evidence: Build OK; browser 390×844 crew list and battle checked. [Work log](worklogs/claude/20261222-claude-paper-outline-001.md).
 - Next: Merge v0.7 branches.
+
 <!-- change: 20261222-claude-v07-directors-001 -->
 ### 20261222-claude-v07-directors-001 — feat(v0.7): Directors (theme Lords in the Director's Chair) and Item Audits (mastery floors)
 - Date: 2026-12-22 (America/Chicago); actor: Claude (feature agent); task: V05-RAID-BOARD (DEC-038), v0.7a design §3, §4; branch worktree-agent-af05e863cf7f6533c (for the integrator to merge).
 - Directors: Lords join on a theme's first clear, tenure on later first clears; 3× goblin stats scaled by level, tenure and rank; soul levels to 25 × rank; one Director per chair; final-boss unit plus dungeon-wide aura and every-3rd-action ability through an optional, fenced `simulateBattle` hook (no config, no change). Item Audits: mastery adds to the level for item stats, merges keep the max; persisted runs of auditor floors (+1, Senior +3 and bones every 10th), 30% heal between floors, cash out any time, bones fee; never alongside a raid. Save repair for every new field (version 2). UI: DirectorsScreen, DirectorChair, AuditView, crowned Director in BattleView. Stale v05-raid lastClaim assertion updated to the v0.6.1 rule.
 - Evidence: tsc clean; vitest 41 files / 472 tests; v05 economy pacing unchanged (simulator seats no Directors); scratch 20 h variant seating Directors clears 13 dungeons vs 11. [Work log](worklogs/claude/20261222-claude-v07-directors-001.md).
 - Next: Integrator mounts the screens (Company tab, dungeon home, Gear drawer) and the outcome notice; simulator policy for Directors and audits; Director art (D1).
+
 <!-- change: 20261222-claude-v07-meta-001 -->
 ### 20261222-claude-v07-meta-001 — feat(v0.7): Case Files album, Daily Shift Briefing, Strategy Board talent tree
 - Date: 2026-12-22 (America/Chicago); actor: Claude (sub-agent, worktree branch worktree-agent-acaef9e8d5e034f1e, base a35c8dd); task: v0.7a design §6, §7, §8, §10 (Tommy approved all seven v0.7 ideas, 2026-12-22).
@@ -1005,6 +1007,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Mounted the merged v0.7 features: Home shows a one-line Daily Briefing chip and the Director's Chair (once a Director exists); Company tab gets Strategy Board, Case Files and Board of Directors entries; Gear item file gets Internal audit (drawer; resumes an open audit); the Quarterly Statement notes a Director joining or gaining tenure; the Hire badge uses talent-discounted prices. Home switched to a flex column so only the floor plan stretches (61% of a 390×844 screen). Fixed a stylesheet comment broken by the merge. Added Tommy's v0.8 Franchise Builder (player-designed dungeons) as a proposal doc.
 - Evidence: Suite 46 files / 516 tests; tsc clean; build OK; browser 390×844 Home, Company, Strategy Board, Case Files, Directors with zero page errors. [Work log](worklogs/claude/20261222-claude-v07-mount-001.md).
 - Next: Roster/careers/ranked-monsters merge; economy package after Tommy approves; audit agents' findings.
+
 <!-- change: 20261222-claude-v07-roster-careers-001 -->
 ### 20261222-claude-v07-roster-careers-001 — feat(v0.7): Expanded Roster (32 types, 12 specials), ranked monsters with merge promotion and contracts, employee careers
 - Date: 2026-12-22 (America/Chicago); actor: Claude (roster/careers sub-agent); task: v0.7a §12, §13 and Tommy's per-monster rarity addition, branch worktree-agent-ae8bdce6e3bbcbd55 (base a35c8dd).
@@ -1039,12 +1042,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Company tab entry 'Sell to investors' shows the live offer (new shares and the resulting bonus) or the unlock rule; the drawer is a stamped term sheet with the share ledger, what resets and what is kept, and a two-step confirm. Toasts the result.
 - Evidence: tests/v07-buyout.test.ts 5/5; full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v07-buyout-ui-001.md).
 - Next: Merge agent work as it lands; v0.7 review and publish.
+
 <!-- change: 20261222-claude-v07-chatgpt-request-001 -->
 ### 20261222-claude-v07-chatgpt-request-001 — docs(v0.7): one paste-ready ChatGPT request for all v0.7 art and text (D1–D9)
 - Date: 2026-12-22 (America/Chicago); actor: Claude (request-writer sub-agent); task: V05-RAID-BOARD (DEC-038), v0.7a/b content; branch worktree-agent-a6ad50c7a24cfa1b7 (base 2155031).
 - Added docs/29_V07_CHATGPT_REQUEST.md: a boxed prompt (paste once per batch), then per deliverable the exact ids copied from the code (THEME_IDS and dungeons.json lordName, V07_MONSTER_IDS, BRANCH_IDS and node numbers, CAREER_GRADES and all 96 CAREER_PATHS ids, PAGE_IDS and the 15 Special Cases card ids, OBJECTIVE_KINDS, SLOTS), files under art-source/{director,roster,company,fx,biome}-library, sizes, cell layouts (roster sheets in the v0.5 monster-library format exactly), manifest fields, nine text-file schemas, four batches, acceptance checks and Claude's integration blockers. Where code has no ids (investors, Division realms) the doc fixes provisional ids and says so. Resource list §D marks D1–D9 READY with batch numbers.
 - Evidence: docs only, no source change; ids re-read from src/v04/engine (career path effects and roster specs dumped with a throwaway vitest script, not committed). check_ledger --staged PASS. [Work log](worklogs/claude/20261222-claude-v07-chatgpt-request-001.md).
 - Next: Tommy pastes the box with BATCH = 1; integrator builds the Director loader, the roster-library processor step and look re-pick for bare-type looks before batch 1 merges (doc 29 §14).
+
 <!-- change: 20261222-claude-v07-help-001 -->
 ### 20261222-claude-v07-help-001 — feat(v0.7): Handbook pages, one-time explainers and glossary for every v0.7 system
 - Date: 2026-12-22 (America/Chicago); actor: Claude (help sub-agent); task: V05-RAID-BOARD (DEC-038), worktree branch off claude/focused-ptolemy-0g8hln (base 2155031).
@@ -1058,12 +1063,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - ScreenExplainer on Home and on the Crew, Gear, Hire and Company tabs (one at a time, never during the tour); help buttons for buyouts, careers and ranked monsters.
 - Evidence: Full suite green; tsc clean. [Work log](worklogs/claude/20261222-claude-v07-help-mount-001.md).
 - Next: Merge remaining agents; v0.7 review and publish.
+
 <!-- change: 20261222-claude-v07b-divisions-001 -->
 ### 20261222-claude-v07b-divisions-001 — feat(v0.7b): Expansion Divisions engine and minimal UI — Purgatory Postal Service and Hell's Kitchen
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), design v0.7 §9; branch: worktree of claude/focused-ptolemy-0g8hln.
 - Divisions unlock after the first Investor Buyout. `company.dungeons` stays the active division's track (every existing caller unchanged); the others are parked in `company.divisions`, `company.division` names the active one (absent = Headquarters, so old saves load into HQ). Switching is refused during a raid. One post per monster across all divisions (station strips parked tracks; a switch clears stale postings and Director chairs held elsewhere). Postal: parcels per raid (3, +1 every 3 dungeons, max 6; replays 1), `sorting` (lose next turn), `dead_letter` (steal a parcel; 1 gem each at raid end, win or lose). Kitchen: heat +5 a turn, at 100 every battle starts in Overtime (new optional BattleMods.overtimeFrom), `walk_in` (skip a turn), `grill` (5% scorch, never below 1 HP, plus burn). Division parties are generated at HQ difficulty n+1 (Postal) / n+2 (Kitchen), never HQ stories or champions; Case Files come from HQ raids only. A buyout counts HQ only, restarts every division and returns to HQ. Save repair for all new fields; save version stays 2. UI: DivisionSwitcher, ParcelCounter, HeatMeter (src/v04/ui/Divisions.tsx), CSS board icons for the four tiles (no emoji).
 - Evidence: tsc clean; vitest 52 files / 601 tests green (new tests/v07b-divisions.test.ts 19, tests/v07b-divisions-ui.test.tsx 6). [Work log](worklogs/claude/20261222-claude-v07b-divisions-001.md).
 - Next: integrator mounts DivisionSwitcher (Home top), ParcelCounter and HeatMeter (RaidView strip) and shows divisionPostOf on Crew; simulator checks parcel gems against the 60% dailies-plus-album target; Tommy reviews difficulty offsets, delivery tiles (not built) and the staffing pressure of three tracks sharing one crew.
+
 <!-- change: 20261222-claude-playtest-audit-001 -->
 ### 20261222-claude-playtest-audit-001 — fix: phone playtest audit of v0.6.1 (Auto-continue intro stall, unreachable home rooms, double-tap purchases, Back from Settings)
 - Date: 2026-12-22 (America/Chicago); actor: Claude (QA playtest agent); task: V05-RAID-BOARD (DEC-038), branch worktree-agent-a92cc8393bee562cf from 1ed798b.
@@ -1164,6 +1171,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Temp Agency UI for the merged economy package: a one-line Home chip (empty desks / temps on duty) opening a drawer that explains temps (70% strength, salary per raid, auto-replaced by real hires) with Temps for boss rooms (recommended), Fill every desk and Send temps home; locked while that dungeon is raided. The Quarterly Statement shows the temp payroll. Build-site and Handbook copy now describe the new desk counts.
 - Evidence: Suite 712 pass + help/ui tests 42/42 after the copy fix; tsc clean. [Work log](worklogs/claude/20261223-claude-temp-agency-ui-001.md).
 - Next: Merge reviewers' findings; publish v0.7.
+
 <!-- change: 20261222-codex-v06-ui-kit-001 -->
 ### 20261222-codex-v06-ui-kit-001 — art + text: Corporate Hell UI kit, Forge & Treasury and Employee Handbook
 - Date: 2026-12-22 (America/Chicago); actor: ChatGPT / Codex; branch codex/v06-ui-kit; task: v0.6 resource list B1/B2/C1–C3.
@@ -1418,6 +1426,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Version 0.7.0: Directors, Item Audits, Case Files, Daily Briefing, Strategy Board, 32 monster types with ranks and promotion, careers, contracts, Investor Buyout, Expansion Divisions, the economy package and Temp Agency, Codex art stack sources, exploit fixes.
 - Evidence: Ledger guard. [Work log](worklogs/claude/20261223-claude-v070-version-001.md).
 - Next: Clean build and test; publish on Tommy's approval.
+
 <!-- change: 20261223-claude-v08-away-001 -->
 ### 20261223-claude-v08-away-001 — feat: While you were away sheet with Collect all (WP-05); Now / Today / Long goals strip and one red-dot rule (WP-11)
 - Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 agent); task: v0.8a WP-05 and WP-11 (designer brief 2026-12-23); worktree branch based on claude/focused-ptolemy-0g8hln @ 4b522fb. Not pushed.
@@ -1425,6 +1434,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - WP-11: `nextGoals` / `freeClaims` (new `engine/goals.ts`) and a three-cell strip on Home (Now, Today, Long), each one tap. It replaces the Briefing card; with Directors, the chair takes the Next party chip's place. Red dots now mean only a free claim: income worth collecting, a finished objective, a free hire, a Case Files reward.
 - Evidence: tsc clean; full suite 60 files / 725 tests green (--maxWorkers=2), including the new tests/v08-away-goals.test.tsx (13). Playwright at 390×844 with supervisors' lastClaim moved back 8 h: the sheet opens and Collect all banks all three dungeons. The floor plan keeps 470 of 844 px. [Work log](worklogs/claude/20261223-claude-v08-away-001.md).
 - Next: integrate with WP-03 (Interim Supervisor via `pendingIncome`) and WP-10 (room names in Now goals); consider pausing Auto-continue while the sheet is open.
+
 <!-- change: 20261223-claude-v08-reward-001 -->
 ### 20261223-claude-v08-reward-001 — feat: v0.8 WP-06 reward moments kit (contract reveal, merger, chests, claims, Collect)
 - Date: 2026-12-23 (America/Chicago); actor: Claude (WP-06 agent); task: v0.8 reskin WP-06 "reward moments"; branch worktree (base 4b522fb, claude/focused-ptolemy-0g8hln). Not pushed.
@@ -1432,6 +1442,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Wired (fenced `v0.8 WP-06`): HiringContractCard and PromotePanel (RosterUi), Treasury chests (GearScreen; ChestReveal no longer rendered, Equip best kept as an action), Daily Briefing claim, Case Files page claim, supervisor Collect (HomeScreen). No engine changes; contract recruits are still auto-posted (the brief's "Post her to the Heart?" choice needs roster.ts and is left for WP-07/WP-10).
 - Evidence: tests/v08-reward.test.tsx 13/13; full suite 725 passed / 2 skipped (--maxWorkers=2); tsc clean; Playwright 390×844 DPR 2 on an edited save (gems 5000): Rare Chest and Hiring/Mythic Contract reveals screenshotted mid-animation and at rest. [Work log](worklogs/claude/20261223-claude-v08-reward-001.md).
 - Next: integrator merges with WP-05/10/11 HomeScreen edits; the paper.css restyle may adopt the `--pm-*` motion tokens defined in reward.css; contract envelope and seal art (2 new cells) can replace the CSS stand-ins.
+
 <!-- change: 20261223-claude-v08-threat-001 -->
 ### 20261223-claude-v08-threat-001 — feat: v0.8 WP-08 threat read, numbers on raid choices, Get Stronger after losses
 - Date: 2026-12-23 (America/Chicago); actor: Claude (WP-08 agent); task: v0.8 WP-08 (designer brief); branch worktree-agent-a32fde92b53471b1c (base 4b522fb). Not pushed.
@@ -1463,6 +1474,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Queue items 6 (careers, daily, caseFiles text) and 7 (sound pack, golden saves, attrition probe, e2e smoke) are GO; the share card is HOLD for v0.9. tests/content-gate.test.ts (doc 33 Appendix A) is on the branch, so every text package fails loudly if an entry would be rejected. Doc 33 text takes precedence over the text items in doc 30 batches 3-4.
 - Evidence: tests/content-gate.test.ts 78/78; tsc clean. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-002.md).
 - Next: ChatGPT works the queue; v0.8 integration.
+
 <!-- change: 20261223-codex-paper-material-batch1-001 -->
 ### 20261223-codex-paper-material-batch1-001 — Paper Material Batch 1 source delivery
 - Date: 2026-12-23 UTC. Codex and three production agents. Queue item 1, `codex/paper-material-batch-1`, from Claude’s `c259332`.
@@ -1476,6 +1488,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #26 (batch 1) merged as 342cca241 after review; queue item 1 marked MERGED and item 2 (batch 2) opened. Later batches and HOLD items keep their gates.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-003.md).
 - Next: ChatGPT starts batch 2.
+
 <!-- change: 20261223-claude-v08-qol-001 -->
 ### 20261223-claude-v08-qol-001 — feat(v0.8): recruits worth having, Auto-continue staffing, Relocate team, room names, currency and naming clarity (WP-07/09/10/14)
 - Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 QoL agent); task: V05-RAID-BOARD (DEC-038) v0.8a; base 4b522fb. Not pushed.
@@ -1512,6 +1525,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - WP-07 gates contracts on finished legendary art; the WP-06 reveal tests now pass artReady so they test the reveal, not the art gate.
 - Evidence: tests/v08-reward.test.tsx 13/13; v08-int suite otherwise green (851 passed before the fix). [Work log](worklogs/claude/20261223-claude-v08-int-fix-001.md).
 - Next: Merge paper and events branches.
+
 <!-- change: 20261223-claude-v08-paper-001 -->
 ### 20261223-claude-v08-paper-001 — feat: Paper Material reskin in CSS (v0.8) and WP-13 phone layouts
 - Date: 2026-12-23 (America/Chicago); actor: Claude (paper reskin agent); task: v0.8 Paper Material (art direction 2026-12-22 §2/§4) + WP-13; branch worktree off claude/focused-ptolemy-0g8hln at 4b522fb. Not pushed.
@@ -1534,6 +1548,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - Engine: additive optional `Landing.ev` (fenced `// v0.8 events`) measured from applied deltas (hero HP before/after, sack, bones, buffs, memo gold/souls/monster HP/trap levels), so WP-01 healing changes flow through. RaidView: one fenced mount line. Code in src/v04/ui/events/.
 - Evidence: tests/v08-events.test.tsx 15/15 (engine numbers equal the applied deltas over 6 seeded raids; mapping; queue; timing); full suite 60 files / 728 passed, 2 skipped (--maxWorkers=2); tsc clean; vite build OK. Playwright 390×844 Auto-roll: 13 distinct cards captured and inspected, zero page errors, also under reduced motion. [Work log](worklogs/claude/20261223-claude-v08-events-001.md).
 - Next: process fx-library batch 2 (coin_shower, soul_gain, loot_sack_states, vault_door_states) so those cards play their art (fallbacks render now; states are addressed by name). XP is still only granted at raid end (outcome screen), so no in-raid XP card. paper.css can theme `.event-card*` / `.event-feed*`.
+
 <!-- change: 20261223-claude-v08-firstsession-001 -->
 ### 20261223-claude-v08-firstsession-001 — feat: v0.8 WP-03 first session (12-turn first raid, Interim Supervisor) and WP-04 coach chips, calm explainers
 - Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 WP-03/04 agent); task: v0.8 designer brief WP-03 and WP-04; worktree branch based on claude/focused-ptolemy-0g8hln @ 4b522fb. Not pushed.
@@ -1565,12 +1580,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - WP-04 replaced the seven-step coach with four chips (roll, fork, battle, report); the delivered handbook.json still carries the old coach ids, which the content gate reported as rejections. Retired ids are now skipped quietly.
 - Evidence: content gate + help + first-session tests 136/136; v08-int suite otherwise 889 passed. [Work log](worklogs/claude/20261223-claude-v08-int-fix-002.md).
 - Next: Version stamp; v0.7.1 art drop.
+
 <!-- change: 20261223-claude-build-stamp-001 -->
 ### 20261223-claude-build-stamp-001 — feat: version and build stamp in Settings; version 0.7.1
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
 - Tommy's request: Settings shows 'Dungeon Architect v0.7.1 · build <commit> · <date>' (vite define __BUILD_SHA__/__BUILD_DATE__ via buildInfo.ts) so he can tell whether he is on the latest build. Version bumped to 0.7.1 for the art drop.
 - Evidence: Full suite green; build embeds the commit; tsc clean. [Work log](worklogs/claude/20261223-claude-build-stamp-001.md).
 - Next: Merge the art wiring; publish v0.7.1.
+
 <!-- change: 20261223-claude-art-wire-001 -->
 ### 20261223-claude-art-wire-001 — Wire the Codex art stack and authored copy into the runtime
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: art wire (Tommy's request), base 369c756.
@@ -1612,6 +1629,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #33 (batch 2) merged as 20939c8f5 after review, runtime effect generation and the ink-speckle alpha fix; queue item 2 marked MERGED and item 3 (batch 3) opened. Later batches and HOLD items keep their gates.
 - Evidence: Docs only; ledger guard. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-004.md).
 - Next: ChatGPT starts batch 3; doc 33 PR merges.
+
 <!-- change: 20261223-codex-text-careers-001 -->
 ### 20261223-codex-text-careers-001 — content: v0.8 careers copy
 - Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 T1, branch codex/v08-text-careers, base 1913026.
@@ -1632,6 +1650,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Preserved Claude's art wiring and art-drop revisions, the Careers delivery and its prior sync record. Resolved the sole ledger conflict without changing the Careers JSON.
 - Evidence: `npx vitest run tests/v07-careers.test.ts tests/content-gate.test.ts --maxWorkers=2` — `Test Files  2 passed (2)`, `Tests  98 passed (98)`. JSON structure — `PASS: 32 types x 3 paths, 9 grades`. [Work log](worklogs/codex/20261223-codex-text-careers-sync-002.md).
 - Next: Review Careers PR #27 against Claude's updated integration branch.
+
 <!-- change: 20261223-codex-text-daily-001 -->
 ### 20261223-codex-text-daily-001 — content: Daily Shift Briefing
 - Date: 2026-12-23 UTC. Codex, Doc 33 T2, `codex/v08-text-daily`.
@@ -1648,6 +1667,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-codex-pr29-ledger-sync-002 — Reconcile PR #29 with Claude's runtime art drop
 - Date: 2026-12-23 UTC. Codex, Doc 33 T2. Synchronized with ec5033b and retained both ledger histories.
 - Evidence: 95 focused tests passed. The package files match the original delivery. [Work log](worklogs/codex/20261223-codex-pr29-ledger-sync-002.md).
+
 <!-- change: 20261223-codex-text-casefiles-001 -->
 ### 20261223-codex-text-casefiles-001 — content: Case Files album
 - Date: 2026-12-23 UTC. Codex, Doc 33 T3, `codex/v08-text-casefiles`.
@@ -1664,6 +1684,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-codex-pr28-ledger-sync-002 — Reconcile PR #28 with Claude's runtime art drop
 - Date: 2026-12-23 UTC. Codex, Doc 33 T3. Synchronized with ec5033b and retained both ledger histories.
 - Evidence: 94 focused tests passed. The package files match the original delivery. [Work log](worklogs/codex/20261223-codex-pr28-ledger-sync-002.md).
+
 <!-- change: 20261223-codex-paper-sfx-001 -->
 ### 20261223-codex-paper-sfx-001 — audio: procedural Paper Material cues
 - Date: 2026-12-23 (UTC). Actor: Codex. Task: doc 33 C1, branch codex/v08-paper-sfx, base 1913026.
@@ -1684,6 +1705,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Preserved Claude's art wiring and art-drop revisions, the original sound delivery and its prior sync record. Resolved the sole ledger conflict while preserving all package files.
 - Evidence: `npx vitest run tests/paper-sfx.test.ts --maxWorkers=2` — `Test Files  1 passed (1)`, `Tests  40 passed (40)`. `npm run build` passed typecheck and Vite production build. [Work log](worklogs/codex/20261223-codex-paper-sfx-sync-002.md).
 - Next: Review PR #31 against Claude's updated integration branch, then wire gameplay and check phone playback.
+
 <!-- change: 20261223-codex-golden-saves-001 -->
 ### 20261223-codex-golden-saves-001 — QA: frozen golden company save corpus
 - Date: 2026-12-23 (America/Chicago). Actor: Codex QA. Doc 33 C2 on `codex/v08-golden-saves`, with synthetic fixtures captured at `e36457f`.
@@ -1703,6 +1725,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C2, `codex/v08-golden-saves`.
 - Merged Claude `ec5033b` into topic `56632c9`. Retained both topic ledger entries and the upstream art-release history. No package source or receipt was overwritten.
 - Evidence: `npx vitest run tests/save-corpus.test.ts` passed 19/19 in 2.04 s, including round trips on the updated roster-art registry. All fixture and test files match the pre-sync topic. [Work log](worklogs/codex/20261223-codex-golden-saves-sync-002.md).
+
 <!-- change: 20261223-codex-attrition-probe-001 -->
 ### 20261223-codex-attrition-probe-001 — QA: repeatable board attrition probe
 - Date: 2026-12-23 UTC. Actor: Codex QA. Doc 33 C3 on `codex/v08-attrition-probe`. Engine baseline `e36457f`.
@@ -1732,6 +1755,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged Claude `ec5033b` into topic `308392d`. Retained both topic ledger entries and the upstream art-release history. No package source or receipt was overwritten.
 - Evidence: `npx vitest run --config tools/sim/vitest.config.ts` passed 1/1 in 10.81 s. `cmp` verified all 144 trial results remained byte-identical to `tools/sim/baselines/e36457f.json`. [Work log](worklogs/codex/20261223-codex-attrition-probe-sync-002.md).
 - Next: Claude reviews this package independently of the other Doc 33 PRs.
+
 <!-- change: 20261223-codex-e2e-smoke-001 -->
 ### 20261223-codex-e2e-smoke-001 — test: add isolated Playwright phone smoke
 - Date: 2026-12-23 UTC. Codex QA, Doc 33 C4, `codex/v08-e2e-smoke`, based on Claude’s `ec5033b`.
@@ -1759,6 +1783,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - After syncing v08-int with the v0.7.1 release line (art drop, batch 2, doc 33 merges), vault_door_states now has processed art, so the fallback test points at an fx id with no strip.
 - Evidence: v08-int full suite: 976 passed + this file 15/15. [Work log](worklogs/claude/20261223-claude-v08-sync-001.md).
 - Next: Tiered rollout, board legibility, recruiting economy teams.
+
 <!-- change: 20261223-codex-paper-material-batch3-001 -->
 ### 20261223-codex-paper-material-batch3-001 — Paper Material Batch 3 career and Case Files source art
 - Date: 2026-12-23 UTC. Codex and three production agents. Queue item 3 and Doc 30 §6, `codex/paper-material-batch-3` from Claude’s `1925e60`.
@@ -1815,6 +1840,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Code: default-off `SimPolicy` hooks plus a `merge` gold sink in `simulate.ts`; `tools/sim/recruiting*.ts`, skipped unless `RECRUIT_STUDY=1`; `tests/sim-policy-hooks.test.ts`.
 - Evidence: `npx tsc --noEmit` exit 0; `npx vitest run --maxWorkers=2` 980 passed, 2 skipped; study runs 37 variants × 12 seeds × 20 h. [Doc 36](docs/36_RECRUITING_ECONOMY.md), [work log](worklogs/claude/20261223-claude-recruiting-econ-001.md).
 - Next: Tommy decides D1–D4. The lead looks at the Daily "merge" objective, which counts Forge item merges rather than monster Mergers.
+
 <!-- change: 20261223-claude-v08-exploit-fixes-001 -->
 ### 20261223-claude-v08-exploit-fixes-001 — fix(v0.8): close the doc 34 exploits Tommy approved
 - Date: 2026-12-23 (America/Chicago). Actor: Claude, game-systems engineer for the lead developer. Task: doc 34 exploit fixes ("I approve all of those fixes that you can reasonably do. Please implement for v0.8"). Branch `worktree-agent-abbf6ec6b8ac4b88d` from v08-int `1371a39`.
@@ -1838,6 +1864,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - Tommy: D1 champion attempts (on-ramp) and the deferred A-06/Hoard calls.
   - Codex: update the e2e smoke for the v0.8 away sheet.
   - Integration: when merging the v0.7.2 supervisor-XP cap, keep `claimIncome`'s `worked` parameter.
+
 <!-- change: 20261223-claude-v072-001 -->
 ### 20261223-claude-v072-001 — feat(v0.7.2): monster auto-merge, Staffing plan, landing-aware Auto-path, supervisor training cap, battle sprite box fix
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: v0.7.2 point release (Tommy's requests and playtest), branch claude/focused-ptolemy-0g8hln, base e646ba6. Version 0.7.2.
@@ -1884,6 +1911,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy delegated v0.9 decisions; the theme art request (singed paper, horned wax seals, Infernal Board stationery, basalt desk texture; doc 37) is open so ChatGPT can deliver in parallel with the v0.9 re-skin.
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-007.md).
 - Next: ChatGPT delivers item 9; Claude processes and wires it.
+
 <!-- change: 20261223-claude-v08-smoke-001 -->
 ### 20261223-claude-v08-smoke-001 — test(v0.8): phone smoke tests handle the away sheet, reduced motion and greyed memo options
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V05-RAID-BOARD (DEC-038), branch claude/focused-ptolemy-0g8hln.
@@ -1951,6 +1979,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy delegated the open calls. Decided: ship WP-12 Remodel (D4 unlock) and WP-02 Red Tape (±1 nudges); cuts C-1, C-3, C-4; C-2 deferred (save migration risk); careers at D5; Forge after D1; keep the ~35 min Dungeon 1 (target 30–45); Leave loses carried loot; Hoard cap 2 h of frontier raid income; no temp-to-perm; ~4 h Epic accepted.
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-v09-decisions-001.md).
 - Next: v0.9 teams build these on v08-int.
+
 <!-- change: 20261223-claude-v08-recruiting-001 -->
 ### 20261223-claude-v08-recruiting-001 — feat(v0.8): Merger fee base 150 and Exit Interview vouchers (doc 36 D1, D2)
 - Date: 2026-12-23 (America/Chicago); actor: Claude (v0.8 recruiting agent); task: docs/36 D1 + D2, approved by Tommy 2026-12-23 ("Approve the fee cut and Exit Interview"); worktree-agent-ad9b848bc47820a0a on v08-int cbc1e8a. Not pushed. D3 and D4 not approved, not built.
@@ -2003,6 +2032,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - The Case Files binder draws binder_page, the three frames in the manifest window, page tabs and the Case Closed stamp, with a code-drawn fallback. Long Special Case names wrap.
 - Evidence: tsc clean; vitest 81 files / 1,141 tests (17 skipped); exploit probes 15/15; build OK; phone smoke 40/40 (header buttons 44×44 asserted); 390×844 screenshots checked. [Work log](worklogs/claude/20261223-claude-v09-decisions-impl-001.md).
 - Next: the integrator merges with the theme re-skin (tokens at the top of `src/v04/ui/v09.css`); Tommy reviews the "Fine-Tuning" name (the brief said "Overtime", which collides with the battle rule) and the early Hoard buff.
+
 <!-- change: 20261223-codex-v09-theme-art-001 -->
 ### 20261223-codex-v09-theme-art-001 — v0.9 infernal scrapbook theme source art
 - Date: 2026-12-23 UTC. Codex and three production agents, queue item 9, `codex/v09-theme-art` from Claude’s `86c16ca`.
@@ -2024,6 +2054,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - PR #36 merged as e9f6b09 after the theme-library validator, npm test, build, ledger guard and the 390×844 Home/Raid/Incident Report checks on the v0.9 re-skin (fixes recorded in 20261223-claude-v09-theme-int-001 on v09-int). Item 4 (batch 4) and item 8 (share card) stay GO; batch 5 waits for batch 4.
 - Evidence: Docs only. [Work log](worklogs/claude/20261223-claude-chatgpt-queue-009.md).
 - Next: ChatGPT continues with batch 4.
+
 <!-- change: 20261223-claude-v09-autocontinue-leave-001 -->
 ### 20261223-claude-v09-autocontinue-leave-001 — Auto-continue no longer starts the next raid after a manual Leave
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: bug from Tommy's playtest ("auto continue auto continues even if I manually leave the dungeon"), branch v09-int.
@@ -2046,6 +2077,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Art: `paper_kit` step in tools/process-v05-art.py (13 emblems to ui/emblem-<id>.webp, `artLibrary.json` `paperKit`). `RedTapeIcon` draws the `red_tape` emblem, with the SVG ribbon as fallback. `RedTapeSnip` plays `red_tape_snip` once when a nudge is spent. Fix: the nudge pause now holds until the hop starts, so the landing's event card no longer shows before the token moves.
 - Evidence: tsc clean; vitest 81 files / 1,133 tests (17 skipped); art processor tests 4/4, and the processor re-run is idempotent; build OK; phone smoke 40/40. Screenshots are in the scratchpad (v09-redtape 03, 09). [Work log](worklogs/claude/20261223-claude-v09-redtape-002.md).
 - Next: wire the other paper-kit emblems (Winded and the goals) when their screens are touched.
+
 <!-- change: 20261223-claude-v09-theme-001 -->
 ### 20261223-claude-v09-theme-001 — v0.9 theme: the Infernal Desk (company scrapbook, blueprint raid board, infernal layer)
 - Date: 2026-12-23 (America/Chicago); actor: Claude (theme subagent); task: v0.9 theming per docs/37 (Tommy's pick), worktree-agent-abe269735a944a310 on pr36-int e9f6b09. Not pushed.
@@ -2118,6 +2150,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - GitHub Pages served gh-pages d8d38ec (bundle index-Bb6P5StK.js) about 40 s after the push.
 - Live phone smoke (tests/e2e against https://nullableninja.github.io/dungeon-architect/): 40/40 at 390×844 and 360×640, zero browser errors.
 - Next: v0.9.1 polish from the review minors; v0.10 battle controls in progress.
+
 <!-- change: 20261223-codex-paper-material-batch4-001 -->
 ### 20261223-codex-paper-material-batch4-001 — Paper Material batch 4 roster and Briefing source art
 - Date: 2026-12-23 UTC. Codex and three production agents, queue item 4, `codex/paper-material-batch-4`.
@@ -2250,6 +2283,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - about 190 screenshots in the session scratchpad.
   - [Work log](worklogs/claude/20261224-claude-audit-jun-001.md).
 - **Next:** the lead takes presentation fixes by ID, in the suggested order: the S pass, then the Spotlight and helper, then the accessibility pass, then layout. Tommy decides JUN-14 (Temp Agency visibility) and JUN-03's explainer remap. Handbook copy (JUN-02, JUN-07) goes to the narrative owner.
+
 <!-- change: 20261224-claude-audit-dana-001 -->
 ### 20261224-claude-audit-dana-001 — audit: fresh-player first impressions (Dana persona), v0.9.1
 - Date: 2026-12-23 UTC (overnight audit batch, dated 2026-12-24). Actor: Claude sub-agent ("Dana", mobile gamer and first-impression critic). Task: overnight game audit (Tommy). Worktree branch on claude/focused-ptolemy-0g8hln at 5a0151d. Docs only; no app code changed. Not pushed.
@@ -2304,6 +2338,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Rule notes: an old floor plan already over a cap (saved before v0.9.2) keeps its tiles and keeps working; edits that add more of a capped kind are refused, edits that remove or rearrange still work. "Show all features" no longer opens Red Tape, temps, Remodel edits or other actions early; the toggle shows those screens locked with their "Opens after …" note.
 - Evidence: tests/v092-gameplay-ui.test.tsx (37, test-first); tsc clean; vitest 1,308 passed / 52 skipped; build OK; phone smoke 40/40. Gear long task 278 ms at 4× on a 1,839-item save (was 18,660 ms); reduced-motion toasts gone after 1.5 s; 0 vibrations in 60 s untouched; VERA walls buy 0 extra tiles, D8 next trap 17,650 both ways, Show-all clear hours equal the normal schedule on five seeds, Hoard cap 69,840 everywhere. [Work log](worklogs/claude/20261224-claude-v092-b-001.md).
 - Next: merge with Team A's v0.9.2 commit; Team A's index.html change can carry the static title.
+
 <!-- change: 20261224-claude-v092-a-001 -->
 ### 20261224-claude-v092-a-001 — v0.9.2 Team A "saves and safety": two tabs, overflow, save repair and storage (R-001, R-002, R-003, R-004, R-071, R-097, R-065, R-098, R-099)
 - Date: 2026-12-23 UTC (v0.9.2 batch). Actor: Claude sub-agent (Team A). Task: the docs/41 v0.9.2 save-and-safety items. Worktree branch from claude/focused-ptolemy-0g8hln at 0005c62. One commit; not pushed; no version bump.
@@ -2371,6 +2406,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy asked for a substantial push toward v1.0 (content close, polish to grow). Doc 43 sets 12 v1.0 criteria (no Critical/High open, saves never lost, Defend front and centre, first-hour peaks, late game stays a game, every system explained, juice, one coherent look, accessible, fast, installable/offline, content complete) and 8 workstreams with every backlog item, its doc 41 source and status.
 - Evidence: Docs only. [Work log](worklogs/claude/20261224-claude-v1-plan-001.md).
 - Next: W3 juice and W4 guidance teams start; W1 nav and W2 integration already building.
+
 <!-- change: 20261223-claude-v10-battle-controls-001 -->
 ### 20261223-claude-v10-battle-controls-001 — feat(v0.10): battle stances, Workplace Incidents, Red Tape complaint
 - Date: 2026-12-23 (America/Chicago); actor: Claude (v0.10 subagent); task: Tommy's "more controls over auto battle / an event every 5 turns", lead-approved for v0.10; worktree branch off v09-int c01fe32. Not pushed.
@@ -2448,6 +2484,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - Lead review and integration alongside the nav (W1) and battle-controls teams; expect small RaidView overlaps.
   - Tommy's call: should the champion card pause Auto-continue rather than file itself?
   - Test the sounds on a physical phone.
+
 <!-- change: 20261224-claude-v10-nav-001 -->
 ### 20261224-claude-v10-nav-001 — navigation overhaul: Defend on every screen, Company HQ, rooms
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: v0.10 navigation (Tommy: defending front and center; "you don't know where anything is"); worktree branch off claude/focused-ptolemy-0g8hln at cb1890d. Not pushed; no version bump.
@@ -2509,6 +2546,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - Lead merge into v1-int.
   - The art list in docs/45 goes to the ChatGPT queue: binder page, story and champion frames, promotion letterhead, stamps, seating chart, division tabs and mugshot wall.
   - The Settings sheet as a folder is left to the shell owner.
+
 <!-- change: 20261224-claude-v1-platform-001 -->
 ### 20261224-claude-v1-platform-001 — v1.0 W8 platform: installable, offline, update toast, save codes, perf budget
 - Date: 2026-12-23 (America/Chicago); actor: Claude (platform team); task: docs/43 W8 (C10, C11, C2); worktree branch off v1-int at b66b610. Not pushed; no version bump.
@@ -2521,6 +2559,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: v1.0 push (docs/43), branch v1-int.
 - Merged W6 screens (1cd2738, no conflicts) and W8 platform (dc433ab, ledger only). Home-screen name set to "Architect" in the manifest and the iOS title (lead call). Doc 43 W6/W8 statuses and the open performance items recorded.
 - Evidence: 1,488 tests passed (52 skipped); phone smoke 42/42 including the new offline test; the build precaches 20 shell files and caches 1,360 art files on use. [Work log](worklogs/claude/20261224-claude-v1-int-004.md).
+
 <!-- change: 20261224-claude-v10-balance-001 -->
 ### 20261224-claude-v10-balance-001 — v0.10 balance pass: board fatigue, fire code, gold-find cap, recommended stances, rollout re-table (doc 41 §4 steps 1–4, doc 44)
 - Date: 2026-12-23 UTC (v1.0 batch, dated 2026-12-24). Actor: Claude (systems designer-engineer sub-agent), doc 43 W2. Worktree branch reset to local `v1-int` at 391c17d. One commit; not pushed; version unchanged.
@@ -2581,6 +2620,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261224-claude-v0101-live-001 — v0.10.1 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 7ba350e (bundle index-BnAWvrny.js) after 220 s (v0.10.0's deploy had sat queued; v0.10.1 superseded it). sw.js and manifest.webmanifest return 200. Live phone smoke 42/42, including offline.
+
 <!-- change: 20261224-claude-v1-content-001 -->
 ### 20261224-claude-v1-content-001 — v1.0 W7 content and tone: line pools, the narration strip, art request, store copy
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: docs/43 W7 (C12), R-020, R-089, DANA-05, R-013, DANA-04; worktree branch off v1-int at 28fbd0d (v0.10.1).
@@ -2695,6 +2735,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0105-live-001 — v0.10.5 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.5 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 24c9088 (bundle index-BsKxju8s.js) after 290 s. Live phone smoke: 48 passed .
+
 <!-- change: 20261224-claude-v10-balance-002 -->
 ### 20261224-claude-v10-balance-002 — v0.10.3 balance follow-up: crew stats decide fights past D4, the milestone crate, Chain Reaction 50%, Hold −10/+25 (doc 44 §5)
 - Date: 2026-12-23 UTC (v1.0 batch, dated 2026-12-24). Actor: Claude (systems designer-engineer sub-agent), doc 43 W2. Worktree branch reset to local `v1-int` at ff637d2 (v0.10.2 live). One commit; not pushed; version unchanged.
@@ -2731,6 +2772,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0106-live-001 — v0.10.6 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.6 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages e28f1c0 (bundle index-DOoSV2Ce.js) after 50 s. Live phone smoke: 48 passed .
+
 <!-- change: 20261225-claude-v1-experience-001 -->
 ### 20261225-claude-v1-experience-001 — v1.0 readiness audit: experience (Dana, Marcus, Priya) on v0.10.6
 - Date: 2026-12-23 UTC (v1.0 readiness batch, dated 2026-12-25). Actor: Claude sub-agent (Dana, Marcus and Priya as one review team). Worktree branch reset to local `v1-int` at fea0449 (0.10.6). One commit; not pushed; no product code changed.
@@ -2765,6 +2807,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - v0.10.7 = v0.10.6 + the readiness UX pass (023e720): the first clear's ceremony waits for a tap; autopilot pauses after a 2nd loss with why and one fix; explainers at first use; Get Stronger names real fixes; Now batches the tap farm; the battle's fight panel; a good-place-to-stop cue; C3 fixes; the Big Call.
 - Lead calls (docs/43): the training batch spends at most half the gold per tap (test-first: 2,450 of 3,000 before, ≤ 1,500 after); the Big Call stays memory-only for now.
 - Evidence: [work log](worklogs/claude/20261225-claude-v0107-001.md); the clean-copy release checks follow.
+
 <!-- change: 20261225-claude-v1-qa-001 -->
 ### 20261225-claude-v1-qa-001 — v1.0 readiness QA (Rex and Vera): C1 and C2 re-checked, two Highs fixed
 - Date: 2026-12-23 UTC (v1.0 batch, dated 2026-12-25). Actor: Claude sub-agent (Rex, QA and stress, with Vera, exploits and security), doc 43 C1, C2 (and C10/C11 robustness). Worktree branch reset to local `v1-int` at fea0449 (v0.10.6). One commit; not pushed; version unchanged.
@@ -2839,6 +2882,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261223-claude-v0109-live-001 — v0.10.9 verified live
 - Date: 2026-12-23 (America/Chicago); actor: Claude; task: V0.10.9 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 2980c99 (bundle index-Qy7D5l17.js) after 220 s. Live phone smoke: 54 passed .
+
 <!-- change: 20261225-claude-v1-special-001 -->
 ### 20261225-claude-v1-special-001 — "Make it special" #2 and #3: the Nemesis and Board Meeting envelopes (R-061, Decision 10; doc 50)
 - Date: 2026-12-24 UTC (v1.0 readiness batch, dated 2026-12-25). Actor: Claude (game designer-engineer sub-agent). Worktree branch reset to local `v1-int` at 61fc435 (0.10.9). One commit; not pushed; version unchanged. New rules: for the lead's review and Tommy's playtest.
@@ -2879,6 +2923,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Package B and C audits found three places still promising a 12-hour (or "full 8 h") supervisor shift after v0.10.9's taper (a long absence banks about 56 min of pay): the rank-4 promotion line (removed; that perk is now effectively worthless and needs a real replacement in the Package C progression redesign), the "Since you left" capped headlines ("worked a short shift, then took a long lunch") and the away sheet's "(supervisors stopped at 12 h)" (now "pay tapers off after 30 min", from OFFLINE). Tests updated to the true copy.
 - Not shipped: the gold-find-aware auto-equip (Package B E6). Test-first it cut frontier gold-find slots 23 → under 60% (8 h) and 36 → 19 (20 h), but the stronger crew dropped tests/v08-board-bites' smart-vs-random fork guard from ≥ 6 to 4.2 points (it passes with the old equip). That is a balance change, so it is parked in tools/sim/proposals/ for the Package B economy rebalance; no guard was loosened.
 - Evidence: [work log](worklogs/claude/20261225-claude-v0111-001.md); the clean-copy release checks follow.
+
 <!-- change: 20261225-claude-board-001 -->
 ### 20261225-claude-board-001 — Board redesign proposal: a diorama world and a library of board shapes (doc 53)
 - Date: 2026-12-25 UTC. Actor: Claude (board designer and art director sub-agent). Worktree branch reset to local `v1-int` at 882a6cb (v0.11.0). One commit; not pushed; no product code changed.
@@ -2904,6 +2949,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261224-claude-v0111-live-001 — v0.11.1 verified live
 - Date: 2026-12-24 (America/Chicago); actor: Claude; task: V0.11.1 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 9cea110 (bundle index-BBcf9N9l.js) after 60 s. Live phone smoke: 54 passed .
+
 <!-- change: 20261225-claude-adventurer-001 -->
 ### 20261225-claude-adventurer-001 — proposal: "Competitor Analysis", the adventurer's side of the dungeon (doc 54)
 - Date: 2026-12-25 UTC. Actor: Claude (principal game designer-engineer sub-agent). Worktree branch reset to local `v1-int` at 882a6cb (0.11.0). One commit; not pushed; version unchanged. **Status: proposal, awaiting Tommy** (a new mode is a material gameplay change). No shipping code changed.
@@ -2975,6 +3021,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-dungeons-approved-001 — Tommy approves new dungeons 3 to 7
 - Date: 2026-12-25 UTC. Actor: Claude (lead), recording Tommy's decision ("Approve dungeons 3 to 7"). Docs only; version unchanged.
 - [Doc 57](docs/57_NEW_DUNGEONS.md) is now approved. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) item 15 is GO for ND-1 to ND-7: the pilot pair first, then the rest back to back. The [doc 43](docs/43_V1_PLAN.md) decisions log gains the row. [Work log](worklogs/claude/20261225-claude-dungeons-approved-001.md).
+
 <!-- change: 20261225-claude-v1-perfqa-001 -->
 ### 20261225-claude-v1-perfqa-001 — v1.0 perf and QA pass: late fights on the compositor (V1-04, C10), theft and parked gear (V1-06), reload keeps the company (V1-07), shift report under clock skew (V1-08), one sheet on resume (V1-09), crew-proof parties (#11)
 - Date: 2026-12-25 UTC. Actor: Claude (front-end performance and QA sub-agent). Worktree branch reset to local `v1-int` at 61fc435 (v0.10.9). Not pushed; version unchanged.
@@ -3003,6 +3050,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - crew-proof parties (#11, accepted in `20261225-claude-decisions-003`).
 
   The release record follows from release.sh. [Work log](worklogs/claude/20261225-claude-v0112-001.md).
+
 <!-- change: 20261225-claude-crew-econ-001 -->
 ### 20261225-claude-crew-econ-001 — Package B step 1 (UI only): the bulk kit, Forge "Optimise and upgrade", Treasury ×10 and the merge preview totals
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy). Worktree from origin/claude/focused-ptolemy-0g8hln at f6cfd0c, rebased onto 5f8967a (v0.11.2). Not pushed; version unchanged. **No rule, price or rate changed:** every bulk action replays the engine's own single action (`levelItem`, `openChest`); the merge preview reads the engine's own `autoMergeMonsters`.
@@ -3084,6 +3132,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-chatgpt-queue-003 — ChatGPT queue items 22–23 and doc 62
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Docs only.
 - New [doc 62](docs/62_CHATGPT_WAVE3.md): item 22, Competitor Analysis copy keyed by doc 58 ids, with a checker; item 23, paper sound pack 2, 17 cues in C1's API shape, new files only. [CHATGPT_QUEUE](docs/CHATGPT_QUEUE.md) gains both as GO. [Work log](worklogs/claude/20261225-claude-chatgpt-queue-003.md).
+
 <!-- change: 20261225-claude-board-build-001 -->
 ### 20261225-claude-board-build-001 — Board redesign build: board shapes in the engine (P2) and the Board Stage (P1)
 - Date: 2026-12-25 UTC. Actor: Claude (principal game engineer sub-agent). Worktree branch reset to `origin/claude/focused-ptolemy-0g8hln` at 0859016 (v0.11.1 + docs 51–53). One commit; not pushed; version unchanged. Implements Tommy's decisions in [doc 53 §7.1](docs/53_BOARD_REDESIGN.md); build record and numbers in doc 53 §7.2.
@@ -3137,6 +3186,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - [a11y.e2e.mjs](tests/e2e/a11y.e2e.mjs): the 20 h room walk closes explainers before each tab as well as after. A new-Title card popping up between rooms blocked the HQ tap.
   - release.sh's phone smoke now runs with `--retries=1`. A test that fails twice still blocks the release, and Playwright reports a pass on retry as "flaky".
 - **Evidence:** the Big Call check passes after the fix. The phone a11y + tabs suite on the patched release copy: 24 passed, and the 20 h walk failed until the explainer change. The full gates follow in release.sh. [Work log](worklogs/claude/20261225-claude-v0130-fix-001.md).
+
 <!-- change: 20261225-claude-shell-001 -->
 ### 20261225-claude-shell-001 — shell build step 1: the component system (Package D §12 step 1)
 - Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, shell and Town owner). Worktree branch from claude/focused-ptolemy-0g8hln at 59770e7. Not pushed; version unchanged. Tommy approved the order shell + Town, then boards, then Competitor Analysis.
@@ -3169,6 +3219,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tests: `tests/v1-town.test.tsx` (street physics; the building table against doc 59's ids and 2× sizes; stand-ins that exist and no broken image while the files are missing; facades from the fresh, 8 h and all-open saves; roving focus, keys, ticket, directory), `tests/e2e/town.e2e.mjs` (drag moves the street by transform and opens nothing, keys, directory, Go in, Back to the same building, Crew → Tavern, a fresh company's lots), and the probe `tests/e2e/town-perf-probe.mjs`.
 - Performance (360 × 740, Chromium): moving the street costs what moving a bare div costs (0.36 vs 0.31 ms of style a frame, 0 layout; 3.8 vs 4.0 ms at 4× CPU); the full drag-and-fling probe at 4× CPU ran at a median 33–50 ms a frame against a 33 ms idle floor on the same page, with the machine at load average 25–43 from other agents. A quiet-machine or phone run is still owed.
 - Evidence: tsc 0; build; every art validator, the processor test and the bake check; e2e **58/58** (phone and small; the 54 tours plus 4 Town tests); the 18 px rule measured on every tab root and drill-in at both sizes (the smallest clearance above the raised Defend is 24 px: Crew's last control and the Town's ticket). vitest with 4 CPUs at load average 41: 1702 passed, 14 failed, 75 skipped (1791); every failing file passes when rerun alone except the untouched engine timing test ("< 30 ms" at 52 ms). [Work log](worklogs/claude/20261225-claude-shell-004.md).
+
 <!-- change: 20261225-claude-soak-001 -->
 ### 20261225-claude-soak-001 — soak-test bots (engine and browser) and the first soak report
 - Date: 2026-12-25 UTC. Actor: Claude (QA automation sub-agent). The soak ran on 4c8f199; the commit is rebased onto 6a32b1c. New files only, plus four `soak*` scripts in package.json. Not pushed. No game code changed.
@@ -3357,6 +3408,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `npm run build` OK. 12 validators, the processor test and the bake check PASS.
   - Whole phone suite: local config on port 4805, `--retries=1`, `--trace off`. 68 passed, 1 flaky, 1 skipped (the touch test runs on the phone project only). The flaky test is town.e2e, where a "Got it" card covered the Town tab; it passed on retry. The 5 remodel-drag tests passed first time on both projects.
 - Screenshots: session scratchpad `remodel-drag/v14/`. [Work log](worklogs/claude/20261225-claude-remodel-drag-002.md).
+
 <!-- change: 20261225-codex-stages-basement-001 -->
 ### 20261225-codex-stages-basement-001 — art: Basement battle scenes (SC-1)
 - Date: 2026-12-25 UTC. Codex, queue item 14, branch `codex/stages-basement` from `6af5b2b`.
@@ -3750,6 +3802,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - full vitest 1918 passed / 11 failed. Of those, the shape file passes 21/21 after the update, and v1-polish and v10-navigation pass alone under load.
 
   [Work log](worklogs/claude/20261225-claude-v0160-001.md).
+
 <!-- change: 20261225-claude-pkgC-build-001 -->
 ### 20261225-claude-pkgC-build-001 — Package C step 1: the idle empire's screens on today's rules, the simulator plumbing, and the two-chairs soak fix
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Package C). Worktree from `claude/focused-ptolemy-0g8hln` 4c8f199; not pushed; version unchanged. Implements [the Package C proposal](docs/proposals/pkg-C/PROPOSAL.md) §12 steps 3–6 (Tommy approved the build and delegated the design calls to the lead; the lead's decisions are in the task brief). No rule, price or save field changes: presentation only, plus off-by-default simulator switches.
@@ -4112,6 +4165,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0170-live-001 — v0.17.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.17.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages fee8917 (bundle index-CwFPYC55.js) after 50 s. Live phone smoke: 4 failed 69 passed 4 passed .
+
 <!-- change: 20261225-claude-crew-econ-007 -->
 ### 20261225-claude-crew-econ-007 — merge origin/claude/focused-ptolemy-0g8hln (ef7461a, v0.17.0) on top; the 4-seed table and the gates on the merged tree
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, Crew economy). A second merge, ef7461a into 91c16c6 (`-006`). Not pushed.
@@ -4187,6 +4241,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS`: 54;
   - phone suite: 73 passed.
 - **Sizes:** dist +4.17 MB of art; entry chunk +108 KB. [Work log](worklogs/claude/20261225-claude-v0190-001.md).
+
 <!-- change: 20261225-claude-v0180-live-001 -->
 ### 20261225-claude-v0180-live-001 — v0.18.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.18.0 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -4346,6 +4401,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS`: 54;
   - phone e2e: 77 passed, 2 flaky (tabs 3h and 8h: tap timeouts at load average 30–40, passed on retry), 1 skipped.
 - Shared files: siteVisit.css (declarations), standIns.ts, visitArt.tsx, SiteVisitScreen.tsx. [Work log](worklogs/claude/20261225-claude-fixes-004.md).
+
 <!-- change: 20261225-claude-ca-v2-p9-001 -->
 ### 20261225-claude-ca-v2-p9-001 — Competitor Analysis v2, P9–P11: the meta, UX and Overtime, art integration
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent, wave 3). On 0cd5b60 (v0.19.0). Not pushed; version unchanged. Implements docs/58 §16 P9, P10 and P11. No battle-engine change.
@@ -4374,6 +4430,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Approved by Tommy ("Yes, write item 28 and hook up the unused copy").
 - New `docs/64_CHATGPT_WAVE5.md`: part A rewrites the 112 kept lines (71 numbers differ, 39 holds, 2 choice counts) against the runtime; part B writes copy for the runtime words with none. Queue row 28 is GO.
 - The 77 entries with no runtime home go to a Claude team (`20261225-claude-ca-copy2-*`), not ChatGPT. [Work log](worklogs/claude/20261225-claude-chatgpt-wave5-001.md).
+
 <!-- change: 20261225-claude-v0200-live-001 -->
 ### 20261225-claude-v0200-live-001 — v0.20.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.20.0 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -4384,6 +4441,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (lead). Tommy: "ChatGPT is temp down, so work around that until Saturday … add its work to the queue and be specific … on how it can merge its work itself".
 - `docs/CHATGPT_QUEUE.md`: Saturday banner and order (28, 29, 18, 27, 26, the item 17 sky fix); items 24 and 25 marked TAKEN BY CLAUDE; new row 29 (narrative pass).
 - New `docs/67_CHATGPT_SATURDAY.md`: §1 how ChatGPT delivers and merges its own work (allowed paths, gates, merge-not-rebase, ledger union, merge-commit rules, never gh-pages, version or release); §2 item 29. [Work log](worklogs/claude/20261225-claude-chatgpt-saturday-001.md).
+
 <!-- change: 20261225-claude-v1-gap-001 -->
 ### 20261225-claude-v1-gap-001 — the v1.0 gap audit: every item not started, the criteria re-measured on v0.21.0 (doc 65)
 - Date: 2026-12-25 UTC. Actor: Claude (audit sub-agent). Base 986fd0e (v0.21.0). Not pushed; no game code changed.
@@ -4409,10 +4467,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261225-claude-chatgpt-item30-001 -->
 ### 20261225-claude-chatgpt-item30-001 — ChatGPT queue item 30: copy round 3 (doc 65 B14)
 - Date: 2026-12-25 UTC. Actor: Claude (lead). From the v1.0 gap audit (`20261225-claude-v1-gap-001`, doc 65 B14). Queue row 30 and the Saturday order (28, 29, 30, 18, 27, 26, the item 17 fix) in `docs/CHATGPT_QUEUE.md` and `docs/67_CHATGPT_SATURDAY.md`. [Work log](worklogs/claude/20261225-claude-chatgpt-item30-001.md).
+
 <!-- change: 20261225-claude-v0210-live-001 -->
 ### 20261225-claude-v0210-live-001 — v0.21.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.21.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages f9c844a (bundle index-BPUtQYQu.js) after 50 s. Live phone smoke: 8 failed 77 passed 8 passed .
+
 <!-- change: 20261225-claude-lords-001 -->
 ### 20261225-claude-lords-001 — the seven new Lords' own auras and abilities, and the new themes' own loot pools
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent for the lead). Worktree from `claude/focused-ptolemy-0g8hln` 0cd5b60 (v0.19.0); not pushed; version unchanged. Implements Tommy's "give the Lords their own abilities and loot pools" (`20261225-claude-decisions-006`). [Work log](worklogs/claude/20261225-claude-lords-001.md); doc 57 §7.
@@ -4431,6 +4491,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Fix: Company HQ said "n of 6 Lords on the board"; now "n of 13" (`THEME_IDS.length`, the 13-seat decision).
 - Gates on the merge: tsc 0; `v2-lords`, `v10-navigation`, `v07-dir-audit-ui` and `v2-battle-replay` 61/61. The agent's gates: `LONG_GUARDS` 54/54, replay corpus byte-identical, 19 golden saves identical. Full gates in `release.sh 0.22.0`.
 - Noted for later: in main-game sudden death, heals ×6 let a D13 champion paladin heal 205K in one beat. Logged for the v1.0 balance pass. [Work log](worklogs/claude/20261225-claude-v0220-001.md).
+
 <!-- change: 20261225-claude-ca-copy2-001 -->
 ### 20261225-claude-ca-copy2-001 — the Competitor Analysis copy with no runtime home, hooked up (Tommy approved)
 - Date: 2026-12-25 UTC. Actor: Claude (Competitor Analysis copy sub-agent). On 2448781 (v0.21.0). Not pushed.
@@ -4462,6 +4523,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merges `20261225-claude-ca-copy2-001` (46b7ebe): 76 of 77 unused copy lines in the game (dossiers, CEO phase and victory lines, elite intros, Field Report headlines, stop lines, Walk past). Only the ledger conflicted.
 - **Decision (lead, delegated):** the copy's five Walk past flavour lines each name the room behind the door, which the player hasn't opened yet. So the Bullseye door shows the copy's label with one room-neutral line (`DOOR_WALK_LINE`) until ChatGPT item 28 brings neutral variants. The data and the per-seed pick are kept.
 - tsc 0; `site-visit-copy2` 14/14. Full gates in `release.sh 0.22.0`. [Work log](worklogs/claude/20261225-claude-v0220-002.md).
+
 <!-- change: 20261225-claude-pkgA-build-005 -->
 ### 20261225-claude-pkgA-build-005 — Merge v0.18.0 (8d2d865) into Package A
 - Date: 2026-12-25 UTC. Actor: Claude (game systems engineer sub-agent). Merge, not rebase, per the lead. Not pushed.
@@ -4477,6 +4539,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - 4 seeds, roaming and dedicated, before (8d2d865) and after: every doc 44 guard and band passes (doc 44 §9.4). 8–12 h roaming 68.2 → 66.2, dedicated 66.7 → 68.4.
 - `LONG_GUARDS` 55 passed. Board-bites 0.353 / 0.376 / 0.629 / +11.8. Petty Cash 1.4% of raid gold.
 - [Work log](worklogs/claude/20261225-claude-pkgA-build-006.md).
+
 <!-- change: 20261225-claude-pkgD-feel-001 -->
 ### 20261225-claude-pkgD-feel-001 — Package D feel step 1: collect and the odometer (prototype 04)
 - Date: 2026-12-25 UTC. Actor: Claude (front-end sub-agent, Package D feel). Worktree branch from 0cd5b60 (v0.19.0); not pushed; version unchanged.
@@ -4690,6 +4753,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - e2e raid-room, first-session and qa-v011: 16/16 on both sizes.
   - Lead's screenshot at 390×844 (die on Roll, chip beside it, board share 60.9%): `scratchpad/raidroom/merged-diorama-390x844.png`.
 - Full gates in `release.sh 0.23.0`. [Work log](worklogs/claude/20261225-claude-v0230-002.md).
+
 <!-- change: 20261225-claude-crew-screens-001 -->
 ### 20261225-claude-crew-screens-001 — Package B prototypes 02 and 03: the Crew roster (Org Chart) and the monster file
 - Date: 2026-12-25 UTC. Actor: Claude (engineer, cloud session; handed over by the lead). Branch `claude/v1-crew-screens`, on the "WIP crew-screens" snapshot (35e332b, kept in history) and the prototypes copy (0030e83). Version unchanged; no PR. Tommy approved the Package B prototypes; no rule changes, every action is an existing engine call.
@@ -4722,16 +4786,19 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0220-live-001 — v0.22.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.22.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages cc1cb8e (bundle index-AibberUa.js) after 50 s. Live phone smoke: 1 failed 84 passed 1 passed .
+
 <!-- change: 20261225-claude-qa-vera-001 -->
 ### 20261225-claude-qa-vera-001 — QA (Vera, doc 65 B2) VQ-01: an empty card hand no longer locks Competitor Analysis
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`, base 3e7a5a2 (v0.22.0). Area: Competitor Analysis engine.
 - **High, fixed:** an Exclusivity Deal with all four active slots at Lv 5 dealt an empty hand; nothing could leave the pick stage and no new visit could start, even after a reload. Now the owed pick lapses and the day ends (`dealHand` in siteVisit.ts; save repair waits at dusk). No value changed.
 - Evidence: tests/v022-qa-vera-01.test.ts 3/3 (3 failed before); site-visit suites 186/186; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-001.md).
+
 <!-- change: 20261225-claude-qa-vera-002 -->
 ### 20261225-claude-qa-vera-002 — QA (Vera, doc 65 B2) VQ-02: a second-copy Training point pays once, for a Case Files hero
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Competitor Analysis Field Agents (engine + FieldAgents sheet).
 - **High, fixed:** re-recruiting the same "second copy" applicant (or any walk-in look) paid a Training point every visit: 71 points in 30 instant visits, all five records on a Seniority-0 agent. Now each Case Files card pays once (`FieldAgent.copies`, saved and repaired); walk-ins pay none (docs/58 §5.1). No value changed.
 - Evidence: tests/v022-qa-vera-02.test.ts 2/2 (both failed before); site-visit agent suites pass; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-002.md).
+
 <!-- change: 20261225-claude-qa-vera-003 -->
 ### 20261225-claude-qa-vera-003 — QA (Vera, doc 65 B2): the v0.22 exploit and economy audit, its probes and the guard runs
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Docs, skipped probes and a report-only simulator file; no engine, UI or balance change.
@@ -4739,6 +4806,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Guards: `LONG_GUARDS` 54/54 on v0.22.0 and on the tip; doc 44 §8.2 4-seed run (flag on) all green; the dedicated idle depth ratio sits exactly at its 1.5× limit.
 - For the lead, not changed: sudden death's ×6 heals cost the crew 4–33 points where the heroes bring a healer (timeouts); √6 like DoT ticks is recommended. First hour: D2 at 105–133 min, inside the guarded 1.2–6 h band; the D2 champion (6 tries on 3 seeds) is the wall, for Tommy's playtest.
 - Evidence: probes 52/52 (`VERA22_PROBES=1`); full suite 2,220 passed / 0 failed; tsc 0; build OK; `site-visit.e2e` 12/12 on preview port 4863. [Work log](worklogs/claude/20261225-claude-qa-vera-003.md).
+
 <!-- change: 20261225-claude-qa-vera-004 -->
 ### 20261225-claude-qa-vera-004 — QA (Vera): merge the target branch (v0.23.0) into `claude/v1-qa-vera`; gates on the merge
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Merges origin/claude/focused-ptolemy-0g8hln at f702cb4 onto 8633d6b. Only the ledger conflicted (append-only; both kept).
@@ -4762,6 +4830,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - Full vitest: 2377 passed, 0 failed (with the √6 value; heals are the only change since).
   - `LONG_GUARDS=1` v10-balance + pkgA-balance + replay: 61/61 at 0.75. At 0.5, the dedicated-player guard failed on one seed (fill at 8 h 85.2 against 90); at 1, it passes.
 - Full gates in `release.sh 0.24.0`. [Work log](worklogs/claude/20261225-claude-v0240-001.md).
+
 <!-- change: 20261225-claude-popups-001 -->
 ### 20261225-claude-popups-001 — the pop-up family, 1 of 4: reveals and ceremonies are takeovers (Package D prototype 07)
 - Date: 2026-12-25 UTC. Actor: Claude (front-end, cloud sub-agent of the lead). Branch claude/v1-popups on 291ba53. Not merged; version unchanged.
@@ -4796,6 +4865,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Converted on the merge:** Package A's Performance review (`results/Stars.tsx`) borrowed the `.v4-ceremony` / `.v1-letter` frame rules this work deleted; it is now a `Takeover` with a `.ds-letter` (smallest edit, names and data attributes kept). Package D's HQ desk has no pop-ups; the Crew monster file uses the shared `Drawer`; Crew's own pop-over already matches the family (listed for the Crew team in docs/66), as is Package A's project overlay.
 - **CSS selectors:** claude/v1-next 5,203 older / 677 system / 5,880 total → merged 5,065 / 711 / 5,776.
 - **Gates (merged tree):** tsc 0; vitest 164 files, 2378 passed / 78 skipped / 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 art validators PASS; phone e2e 54/54 (local config, `vite preview --port 4851`, `--retries=1 --trace off`), no flakes. Screenshots of the merged promotion, chest reveal, Treasury grid and away sheet at 390×844 looked at. [Work log](worklogs/claude/20261225-claude-popups-005.md).
+
 <!-- change: 20261225-claude-v1-wire-001 -->
 ### 20261225-claude-v1-wire-001 — v1.0 C8 and C12: doc 48 art on its screens, doc 60 class glyphs, item 13 copy in the runtime
 - Date: 2026-12-25 UTC. Actor: Claude (cloud session, handed over from the lead). Branch `claude/v1-v1-wire` on 6c3d2ee; finishes the unreviewed WIP snapshot 48e7628. Not merged; version unchanged.
@@ -4821,6 +4891,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - before/after screenshots at 390 × 844, DSF 2, of every wired piece (scratchpad, not committed).
 - **Shared files touched:** `Directors.tsx`, `Divisions.tsx`, `FloorPlan.tsx`, `FranchiseEditor.tsx`, `Unlocks.tsx`, `AuditView.tsx`, `CaseFiles.tsx`, `DailyBriefing.tsx`, `reward/RewardReveal.tsx`, `special/Special.tsx` and `special.css`, `art.tsx`, `art05.tsx`, `v1-screens.css`, `v09.css`, `v09-remodel.css`; copy in `guide/tours.ts`, `guide/Cues.tsx`, `polish/headlines.ts`, `polish/ShiftReport.tsx`, `ux2/StopCue.tsx`, `engine/nemesis.ts`, `engine/boardMeeting.ts`; engine `linePools.ts`, `content.ts`, `content07.ts`, `raid.ts` (one line); `tests/fixtures/css-baseline.json` (`v09-remodel.css` 92 → 91).
 - **Open:** the Remodel chip emblem (`HomeScreen.tsx`), the Handbook Remodel page, Personnel files clips and corners (Crew team), the raid HUD glyphs (raid team), the kraft photo corner (no screen), the Town icon and Dividend certificate. The seating chart's seven-chair row has a faint seam where a chair slice repeats. [Work log](worklogs/claude/20261225-claude-v1-wire-001.md).
+
 <!-- change: 20261225-claude-v1-wire-002 -->
 ### 20261225-claude-v1-wire-002 — merge origin/claude/v1-next into the v1-wire branch
 - Date: 2026-12-25 UTC. Actor: Claude (cloud session), at the lead's request. Merges `origin/claude/v1-next` (raid redesign, Packages A and D, Handbook pages, Crew screens) into `claude/v1-v1-wire` on 1d64878. Version unchanged.
@@ -4898,15 +4969,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (engineer). Branch `claude/v1-ca-rest`. Merges f272692 at the lead's request (merge, not rebase). Only the ledger conflicted: both sides' entries kept, 541 markers, no duplicates. v1-next touches none of this branch's engine, Site Visit or simulator files.
 - **Correction to -003:** on the final tip the proposal model is **20/40, not 23/40**. Its v1 base reads `VISIT.dayGrowth`, and my "after" run predated the retune. Confirmed byte-identical at 088ac33 and on the merge. New proposal-model campaign misses (Brimstone 36.67, Spire 36.04) come from the model's stale leanings; the shipped engine still passes every chapter (18.33–33.33). Report §6 corrected, §8 added.
 - Gates on the merge: tsc 0; vitest 179 files, 2386 passed / 78 skipped / 0 failed; `LONG_GUARDS` 54/54 (404 s); build OK; 16 validators PASS; shipped-engine study byte-identical to before the merge; e2e 107 passed / 1 skipped (existing) / 0 failed / 0 flaky. [Work log](worklogs/claude/20261225-claude-ca-rest-006.md).
+
 <!-- change: 20261225-claude-qa-vera-005 -->
 ### 20261225-claude-qa-vera-005 — QA (Vera): merge `origin/claude/v1-next` (the Crew screens) into `claude/v1-qa-vera` for round 2
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Merges f272692 onto d6396b0, at the lead's request (merge, not rebase). Only the ledger conflicted (append-only; both kept).
 - Evidence on the merge: tsc 0; `LONG_GUARDS` 54/54. Tip gates in -007. [Work log](worklogs/claude/20261225-claude-qa-vera-005.md).
+
 <!-- change: 20261225-claude-qa-vera-006 -->
 ### 20261225-claude-qa-vera-006 — QA (Vera, round 2) VQ-25: Overtime's Clock out pays its bank once
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only.
 - **High, fixed:** `clockOut` paid the whole bank (souls, bones, crates) on every call. A double tap in one React batch, or a stale Clock out after a lost floor, paid it twice. It now returns on a finished shift; the 200-floor cap still pays. No value changed; the simulator never called it twice.
 - Evidence: tests/v022-qa-vera-03.test.ts 3/3 (2 failed before); Projects suites 52/52; `pkga.e2e` 6/6; tsc 0. [Work log](worklogs/claude/20261225-claude-qa-vera-006.md).
+
 <!-- change: 20261225-claude-qa-vera-007 -->
 ### 20261225-claude-qa-vera-007 — QA (Vera, round 2): Package A, Package D, Overtime/Takeover and old saves; guards on the merged tree
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Docs and skipped probes only; no engine, UI or balance change.
@@ -4942,6 +5016,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0240-live-001 — v0.24.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.24.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages c1e11d0 (bundle index-B_AoXAqQ.js) after 50 s. Live phone smoke: 2 failed 105 passed 2 passed .
+
 <!-- change: 20261225-claude-qa-vera-008 -->
 ### 20261225-claude-qa-vera-008 — QA (Vera, round 2) VQ-28: Overtime and Takeover fight with the crew they started with
 - Date: 2026-12-25 UTC. Actor: Claude (QA). Branch `claude/v1-qa-vera`. Area: Package A (Projects); engine only. Fixed at the lead's request; VQ-26 and VQ-29 (save-code rerolls) deferred past v1.0 by the lead.
@@ -5015,6 +5090,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0250-live-001 — v0.25.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.25.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 6cde1af (bundle index-Bs6U9K0z.js) after 50 s. Live phone smoke: 107 passed .
+
 <!-- change: 20261225-claude-autopick-001 -->
 ### 20261225-claude-autopick-001 — ChatGPT queue item 25: Competitor Analysis Auto-pick study (guard not met; runtime unchanged)
 - Date: 2026-12-25 UTC. Actor: Claude (cloud session delegated by the lead; ChatGPT is offline). Branch `claude/v1-ladder-autopick`, on the WIP snapshot f903ce7, whose Auto-pick study it keeps and extends.
@@ -5076,6 +5152,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - After the merges: tsc 0, and lint, pkgA, HQ, raid-room, Vera-04, Town and Special 131/131.
 - **Open:** `town.e2e` "drag, tap, keys" flaked 2 of 37 on Package D's branch (an explainer's Got it opening under the Town tap). Left for the QA pass.
 - Full gates in `release.sh 0.26.0`. [Work log](worklogs/claude/20261225-claude-v0260-001.md).
+
 <!-- change: 20261225-claude-pkgD-rest-012 -->
 ### 20261225-claude-pkgD-rest-012 — Merge origin/claude/v1-next (v0.25.0) into Package D rest
 - Date: 2026-12-25 UTC. Actor: Claude (front-end, Package D remaining pieces). At the lead's request: `git merge origin/claude/v1-next` at 39847f5 (v0.25.0: the pop-up family, art and copy wiring, Competitor Analysis leftovers, Vera rounds 2 and VQ-28) into `claude/v1-pkgd-rest`, after the e9ff66d merge in `20261225-claude-pkgD-rest-010`; merged, not rebased. Version unchanged.
@@ -5093,35 +5170,41 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0260-live-001 — v0.26.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.26.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages aaa1c4d (bundle index-CGb2dO87.js) after 50 s. Live phone smoke: 107 passed .
+
 <!-- change: 20261225-claude-dungeons-first-003 -->
 ### 20261225-claude-dungeons-first-003 — Dungeons, board first: merged with v1-next 39847f5; drop Undo recalls temps
 - Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On merge ce4cc60 (`-002` + `origin/claude/v1-next` 39847f5; only the ledger conflicted, both sides kept). Version unchanged.
 - A drop on the Dungeons board now undoes with the upstream `undoStaff` (it recalls temps the drop sent home), as Arrange posts does.
 - **Gates on the merged tree:** tsc 0; vitest 179 files / 2449 tests passed, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e 117 passed, 1 skipped, 0 flaky. Pan probe vs a 39847f5 build: 20 h 45–52 fps vs 43–53; 3 h 46–50 vs 44–51. [Work log](worklogs/claude/20261225-claude-dungeons-first-003.md).
+
 <!-- change: 20261225-claude-qa-fix-001 -->
 ### 20261225-claude-qa-fix-001 — REX22-01: a drag released off the Staffing board no longer closes it
 - Date: 2026-12-25 UTC. Actor: Claude (QA fixes, branch `claude/v1-qa-fixes` on v1-next 478f79c). Version unchanged.
 - Cause: a release off the board sends its click to the common ancestor of press and release, the sheet's scrim (closes on click), outside the drag root where the swallow listened.
 - Fix: `dragLayer.ts` swallows the drag's click with a window capture listener; any new press clears it. Covers Arrange posts and Dungeons board-first.
 - Tests: unit `v13-remodel-drag-ui` and e2e `staffing-drag` REX22-01 cases failed first and pass; a `dungeons-first` guard case passes. [Work log](worklogs/claude/20261225-claude-qa-fix-001.md).
+
 <!-- change: 20261225-claude-qa-fix-002 -->
 ### 20261225-claude-qa-fix-002 — REX22-02: a newer version's save in storage says so and is kept untouched
 - Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Version unchanged.
 - Cause: `decodeSave` threw "Not a Dungeon Architect save." for any envelope version other than 1 or 2.
 - Fix: a version written as text reads as its number; our format with a version above 2 throws `NEWER_SAVE`, and the load banner says the save comes from a newer version, has not been changed, and offers update, restore a backup or start a new company. Writes stay blocked (existing `saveBlocked`). Foreign formats are unchanged.
 - Tests: `tests/v1-rex22-fixes.test.ts` (5 failed first, 11/11 after) and `tests/e2e/rex22-saves.e2e.mjs` (4 failed first, 4/4 after). [Work log](worklogs/claude/20261225-claude-qa-fix-002.md).
+
 <!-- change: 20261225-claude-qa-fix-003 -->
 ### 20261225-claude-qa-fix-003 — REX22-07: one bad Site Visit agent field is repaired and the visit kept
 - Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Version unchanged.
 - Cause: `repairSiteVisit` dropped the whole visit when the agent's `cls`, `card`, `name` or `look` was unreadable.
 - Fix: `repairAgent` in `siteVisitSave.ts`: the class from the card or look, card and look stand in for each other (else a seeded pick), a lost name is `agentName(card, cls)`; the visit drops only when no class can be read. `agentName` moved unchanged into `siteVisitSave.ts` and re-exported from `siteVisit.ts`.
 - Tests: `tests/v1-rex22-fixes.test.ts` REX22-07 block (22 failed first; 34/34 after). [Work log](worklogs/claude/20261225-claude-qa-fix-003.md).
+
 <!-- change: 20261225-claude-qa-fix-004 -->
 ### 20261225-claude-qa-fix-004 — the town.e2e "drag, tap, keys" flake: test timing, fixed in the test
 - Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Test only; version unchanged.
 - Cause: the Supervisor and Forge explainers open a frame after their screen by design (V1-04, ~120–150 ms); the test's `gotIt` checked once with no wait, so on a loaded machine the card opened after the check and the next bar tap was blocked under it. Not an explainer/guidance queue ordering bug (the bar tap was never delivered under the card).
 - Fix: `gotIt(page, title)` waits up to 5 s for the named, due explainer before closing it.
 - Evidence: before, 1 of 40 failed under CPU load; after, 40/40 twice under the same load and **40/40** with `--repeat-each=40` unloaded. [Work log](worklogs/claude/20261225-claude-qa-fix-004.md).
+
 <!-- change: 20261225-claude-qa-fix-005 -->
 ### 20261225-claude-qa-fix-005 — QA fixes REX22-01/02/07 and the town flake: gates
 - Date: 2026-12-25 UTC. Actor: Claude (QA fixes, `claude/v1-qa-fixes`). Docs only; version unchanged.
@@ -5142,6 +5225,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Findings:** Critical 0 · High 0. Medium: REX22-01, releasing a carried monster over the backdrop closes the Staffing board (Crew tab); REX22-02, a newer save in storage reads as "Not a Dungeon Architect save" (extends V1-10); REX22-07, one bad Site Visit agent field drops the visit in progress (Competitor Analysis save repair). Low: REX22-03 to 06 and 08 to 10. None loses progress on an uncorrupted save. Nothing fixed (the brief limits fixes to Critical and High).
 - **C1 (stress half) and C2 hold on v0.22.0.** Vera's B2 pass is separate. Package A, Package D and the raid redesign get the frozen-build re-check.
 - **Gates:** tsc 0; vitest 2,228 passed / 78 skipped; `LONG_GUARDS` 54/54; build OK; full phone e2e 111 passed / 1 skipped / 0 flaky (port 4861, `--retries=1 --trace off`).
+
 <!-- change: 20261225-claude-ladder-002 -->
 ### 20261225-claude-ladder-002 — merge origin/claude/v1-next into claude/v1-ladder-autopick
 - Date: 2026-12-25 UTC. Actor: Claude (delegated). At the lead's request, merged origin/claude/v1-next (39847f5), no rebase.
@@ -5278,6 +5362,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0290-live-001 — v0.29.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.29.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages f204c5d (bundle index-CJhYillY.js) after 50 s. Live phone smoke: 151 passed .
+
 <!-- change: 20261225-claude-perf-003 -->
 ### 20261225-claude-perf-003 — C10 perf on v0.28.0: merged 1f5ab1f; the Defend read skips the first render (lead decision)
 - Date: 2026-12-26 UTC. Actor: Claude (performance engineer). Merge 101bb83 on `claude/v1-perf`, no PR. Only the ledger conflicted.
@@ -5837,6 +5922,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Found by the Redesign v2 orchestrator (Lane 4).
 - `src/v04/engine/partners.ts` (partnersView) and `src/v04/ui/rooms.ts` (the HQ Directors note) hard-coded 6. Both now use `THEME_IDS.length` (13 seats, Tommy's 13-seat decision), as CompanyScreen already does since v0.22.0.
 - tsc 0; the related tests and v10-navigation pass (68 passed). Ships in the next release. [Work log](worklogs/claude/20261226-claude-lords13-001.md).
+
 <!-- change: 20261226-claude-monetize-001 -->
 ### 20261226-claude-monetize-001 — Doc 73: monetization and platform plan, and the Treasury gem shop prototype
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
@@ -5934,6 +6020,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l1-012 — Redesign v2 Lane 1: Town A4, one place per screen to Tommy's mock; the mock leads the art request
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
 - [town-a4](docs/proposals/redesign-v2/lane1/town-a4/index.html): one place per screen with arrows, swipe, a Directory, a place card with Go in, and "+" on the HUD stubs ([Tommy] proposal against C5). Real states, edge-free art. [TOWN_ART_REQUEST.md](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md) now treats Tommy's mock as the primary style reference. Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-012.md).
+
 <!-- change: 20261226-claude-redesign-orch-027 -->
 ### 20261226-claude-redesign-orch-027 — Redesign v2 phase 3: merge Lane 1 (core loop) fixes
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 0988e94 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-027.md).
@@ -5982,6 +6069,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-032 -->
 ### 20261226-claude-redesign-orch-032 — Redesign v2 doc 69: final counts and open items
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-032.md).
+
 <!-- change: 20261226-claude-chatgpt-item31-001 -->
 ### 20261226-claude-chatgpt-item31-001 — ChatGPT queue item 31 (top priority): Town street repaint
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy picked the street direction but said it "looks like shit". All four problems apply: the art, flatness, UI on top and a childish vibe.
@@ -6041,6 +6129,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Performance at 4× CPU on the raid:** the music takes 0.41 % of main-thread time, and its longest run is 4.8 ms. There are no long tasks of its own, and fps and p95 are unchanged.
 - **Samples:** `docs/audio-samples/music/*.wav` (12 files). [Work log](worklogs/claude/20261226-claude-music-001.md).
 - **Open:** Tommy's by-ear verdict on the mood; on versus off by default; a phone speaker test.
+
 <!-- change: 20261226-claude-town-request-002 -->
 ### 20261226-claude-town-request-002 — the final Town street art request (item 31) from Lane 1
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
@@ -6318,6 +6407,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - The design-only sessions declined `src/` work, so the build moved to fresh build-scoped sessions. I1 now integrates the rooms, and the orchestrator is design authority.
 - 23 finished or design-only sessions were archived to stay under the cloud limit of about 28 concurrent sessions. §5 lists every live stream and its session id. [Work log](worklogs/claude/20261226-claude-v1-build-003.md).
+
 <!-- change: 20261226-claude-v0310-live-001 -->
 ### 20261226-claude-v0310-live-001 — v0.31.0 verified live
 - Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
@@ -6682,6 +6772,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e2-006 — E2: held monsters are never idle or merge donors (small guards in other streams' files)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2), at the lead's request.
 - `endlessHolds` guards in `goals.ts` (`nowGoal`), `ManageDrawer.tsx`, `AwayGoals.tsx`, and `roster.ts` (`promoteDonors` and `promoteMonster`). They are inert with the switch off. Test: `tests/endless-held.test.ts`, 3 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-006.md).
+
+<!-- change: 20261226-claude-v1-e1-006 -->
+### 20261226-claude-v1-e1-006 — E1b: lead-owned hook in data05.ts for option D (hero step, ×1.10 levels; identical while off)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. **Touches a lead-owned file** (`engine/data05.ts`), in its own commit per doc 78 §2. [Work log](worklogs/claude/20261226-claude-v1-e1-006.md).
+
+<!-- change: 20261226-claude-v1-e1-007 -->
+### 20261226-claude-v1-e1-007 — E1b: economy v2 option D (lead-approved): magnitude ladder, ×1.10 seamless levels, time-based soft wall, scratch-read Ready, partners ⌊(D−3)^2.2⌋ at +3%
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind `featureOn('econV2')`; off is unchanged.
+- D1 150 … D5 1.5T, ×1,000 to D13, ×10 to D200, then +0.05 decades a dungeon (finite at D1000). The soft wall is about L40 everywhere, with a line on the level button. Ready uses 16 scratch raids at 60% or better. Partners agree across the sale, the Buyout screen and the estimate. Fixes Q2's two partners bugs.
+- Sim, 15 h, 4 seeds: smoke 83–94% at 8–12 h (band 75–92%); the wall starts at 12–15 h (62–81%). **The first hours are easier than today** (71–93%); next with Q2.
+- Gates: tsc 0; vitest 2594 passed / 180 skipped / 0 failed; phone e2e 78/78 with econV2 on. [Work log](worklogs/claude/20261226-claude-v1-e1-007.md).
 
 <!-- change: 20261226-claude-v1-e2-007 -->
 ### 20261226-claude-v1-e2-007 — E2: an Endless variant of the Remodel editor (title, no Renovate)
@@ -7106,3 +7207,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - S7's Town A4 on today's art.
 - Every v1.0 feature switch is off in this build. The preview (/preview/) has them on.
 - **Gates on the merged build:** tsc 0; vitest 2620 passed / 180 skipped; LONG_GUARDS and replay 62/62. Full gates follow in `release.sh 0.32.0`. [Work log](worklogs/claude/20261226-claude-v0320-001.md).
+
+<!-- change: 20261226-claude-v1-e1-008 -->
+### 20261226-claude-v1-e1-008 — E1b: lead-owned hook in data05.ts: v2's early hero on-ramp, D1–D4 only (×1 off)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. **Touches a lead-owned file** (`engine/data05.ts`), in its own commit per doc 78 §2. [Work log](worklogs/claude/20261226-claude-v1-e1-008.md).
+
+<!-- change: 20261226-claude-v1-e1-009 -->
+### 20261226-claude-v1-e1-009 — E1b: v2 early pacing back over the floors (rank training by dungeon to rank 3; D1–D4 hero on-ramp)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind `featureOn('econV2')`.
+- 8 seeds, today → v2: rank 3 3.12 → 1.83 h (floor 1 h); D2 1.64 → 1.55 h (floor 1.2 h; 7 of 8 seeds); wins 0–6 h 54% → 74%. v05-economy's early guard passes with the switch on. Smoke at 8–12 h is still about 88%.
+- **Risk:** existing saves get much harder under v2 (late heroes about 3× at D12, old-magnitude gold). This needs a migration before v2 ships to real players.
+- Gates: tsc 0; vitest 2596 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-009.md).
+
+<!-- change: 20261226-claude-v1-e1-010 -->
+### 20261226-claude-v1-e1-010 — E1b: the design curve (curvePrice) keeps ×1.10 a level past the wall (Q2 finding)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch; live prices are unchanged. [Work log](worklogs/claude/20261226-claude-v1-e1-010.md).
