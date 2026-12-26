@@ -10121,3 +10121,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-029 — demo refresh: S5's Remodel permits line at 360 px and economy v2 test fixes
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d1328cdb; ledger only. S6 1edd0524 is still held back.
 - Evidence: tsc 0; vitest 3694 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-029.md).
+<!-- change: 20261226-claude-v1-e4b-012 -->
+### 20261226-claude-v1-e4b-012 — The Nemesis's mid-raid line rotates (no repeat in a session under economy v2)
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), lead assignment via Q2.
+- `tests/v1-line-pools.test.ts` "w7-c after 8 h" failed under economy v2: the Nemesis's mid-raid line was one fixed sentence, repeated across a run of retries. `nemesisMidLine` rotates six asides by raids played against it; first visit unchanged; no rule, number or RNG change.
+- Evidence: line-pools 29 passed under econv2-on, ship and default configs; `npx tsc --noEmit` 0; full `npx vitest run` 3687 passed, 0 failed; `LONG_GUARDS=1` balance/replay 148 passed. [Work log](worklogs/claude/20261226-claude-v1-e4b-012.md).
