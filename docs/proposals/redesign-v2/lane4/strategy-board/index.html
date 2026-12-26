@@ -2,12 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strategy Board moved to the Boardroom · Redesign v2 · Lane 4</title>
-<meta http-equiv="refresh" content="0; url=../boardroom/index.html#strategy">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 4 · Strategy Board (moved to the Boardroom) · Dungeon Architect</title>
 <link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane4.css">
 </head>
-<body style="background:var(--frame-dk);color:var(--text-on-dark);font:600 var(--t-body)/1.5 var(--f-body);padding:var(--s6)">
-<p>The Strategy Board is now a section of the Boardroom (LANGUAGE §2b, the merge map). <a style="color:var(--v9-sky)" href="../boardroom/index.html#strategy">Open the Boardroom’s Strategy Board ›</a></p>
+<body>
+<script src="../shared/data.js"></script>
+<script src="../shared/lane4.js"></script>
+<script>
+(function () {
+  const { D, room } = window.L4;
+  window.ROOM = {
+    lane: 4, id: 'strategy-board', superseded: 'a section of the Boardroom', title: 'Strategy Board', type: 'sheet',
+    summary: 'The merge map (LANGUAGE §2b) folds the Strategy Board into the <b>Boardroom</b>: one room spends souls on Directors and on permanent upgrades. The full design is the Boardroom’s <a href="../boardroom/index.html#strategy">Strategy Board section</a>; this page is the hand-off a returning player would see.',
+    why: 'The Strategy Board moved into the Boardroom.',
+    states: [['moved', 'Moved (20 h)']],
+    render(state, _d, K) {
+      const d = D('20h');
+      return `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('HQ', 'Strategy Board', { backHref: room('hq', '20h') })}<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll">` +
+        `<div class="ds-empty" style="padding-top:var(--s5)">${K.icon('company/branch_operations.webp', '')}<p class="ds-title">The Strategy Board is in the Boardroom now</p><p class="k-why">Your ${d.strategy.owned} of 40 nodes and Fine-Tuning came with it. Same souls, same prices.</p></div></div>` +
+        `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../boardroom/index.html#strategy">Open the Boardroom<span class="k-btn-sub">Strategy Board section</span></button></div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+    },
+    before: { moved: '../shots/before/20h-strategy-p1.webp' },
+    notes: {
+      confusing: ['See the Boardroom’s notes: 40 unlabelled icons, a hidden price rule and Fine-Tuning beside it (lane 4 audit T1–T3).'],
+      changed: ['Folded into the Boardroom as a section (merge map). This page is only the hand-off.'],
+      taps: [['Approve the next node', 3, 4]],
+      perf: { before: { dom: 404, longTaskMs: 223, imageKB: null }, after: { dom: 167, longTaskMs: '<50', imageKB: 65 }, note: 'After: the Boardroom’s Strategy Board section (boardroom#strategy).' },
+      tommy: [],
+      links: [['Boardroom · Strategy Board', '../boardroom/index.html#strategy']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C13: true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
 </body>
 </html>

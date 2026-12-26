@@ -36,7 +36,7 @@
   const SHRED = 5; // album.ts SHRED_COPIES: duplicates per gem
 
   window.ROOM = {
-    lane: 4, id: 'case-files', title: 'Case Files', type: 'list',
+    lane: 4, id: 'case-files', superseded: 'Memo from the Board (lane 5)', title: 'Case Files', type: 'list',
     summary: '<b>Superseded by the merge map (LANGUAGE §2b):</b> Case Files is now part of Lane 5’s <a href="../../lane5/memo/index.html">Memo from the Board</a>. This prototype is kept as input for Lane 5. Every hero you beat is filed as a card on a page; a full page pays gems and a chest. Nine pages become one 3×3 grid with progress bars, the page that pays comes first, and the <b>hidden reward</b>, duplicates that shred into gems, is a visible bulk action.',
     why: 'Each hero your dungeons beat is filed as a card on its class’s page. Fill a page for gems and a chest. Story parties and champions fill Special Cases. Extra copies are duplicates: every 5 shred into 1 gem.',
     states: [['locked', 'Locked (fresh)'], ['3h', '3 h · 51 on file'], ['20h', '20 h · page to claim'], ['claimed', 'After the claim'], ['page', 'Inside a page']],
@@ -89,7 +89,7 @@
 
   function pageSheet(p, K) {
     const cls = p.id === 'special' ? ['knight', 'mage', 'cleric', 'rogue', 'bard', 'paladin'] : [p.id];
-    const show = Math.min(p.size, 16);
+    const show = Math.min(p.size, 12);
     const cards = Array.from({ length: show }, (_, i) => { const own = i < Math.round(p.progress.owned * show / p.size); const c = cls[i % cls.length]; return `<div class="cf-card${own ? '' : ' is-missing'}">${K.sprite(`v05/characters/${c}_a_0${(i % 5) + 1}.webp`, own ? 'Filed hero' : 'Not filed yet', { game: true })}<small>${own ? 'Filed' : '???'}</small></div>`; }).join('');
     const dock = p.ready ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="claim" data-p="${p.id}">Claim the page<span class="k-btn-sub">${reward(p.id)}</span></button>` : `<p class="k-why">${p.done ? 'Claimed.' : `${p.size - p.progress.owned} more to file · pays ${reward(p.id)}`}</p>`;
     return K.sheet('pg', SHORT[p.id], `<div class="cf-cards">${cards}</div>${p.size > show ? `<p class="k-why" style="font-size:var(--t-caption);margin-top:var(--s2)">+${p.size - show} more on this page</p>` : ''}<div class="k-dock" style="padding:var(--s3) 0 0">${dock}</div>`, { why: `${p.progress.owned} of ${p.size} filed.`, tall: true });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Redesign v2 · Lane 4 · Buyout · Dungeon Architect</title>
+<title>Redesign v2 · Lane 4 · Silent Partners · Dungeon Architect</title>
 <link rel="stylesheet" href="../../kit/kit.css">
 <link rel="stylesheet" href="../shared/lane4.css">
 <style>
@@ -32,13 +32,13 @@
   const pct = (m) => Math.round((m - 1) * 100);
 
   window.ROOM = {
-    lane: 4, id: 'silent-partners', title: 'Buyout (Silent Partners)', type: 'detail',
-    summary: 'Sell the company to investors for <b>partners</b> (Silent Partners), restart at rank 1, and grow faster for good. The room leads with what a partner is (<b>1 partner = +2% for good</b>), puts the gain beside the cost in time, and folds the keep/reset lists into the confirmation. One name: <b>Buyout</b> (LANGUAGE §2).',
+    lane: 4, id: 'silent-partners', title: 'Silent Partners', type: 'detail',
+    summary: 'Sell the company to investors for <b>partners</b> (Silent Partners), restart at rank 1, and grow faster for good. The room leads with what a partner is (<b>1 partner = +2% for good</b>), puts the gain beside the cost in time, and folds the keep/reset lists into the confirmation. Room: <b>Silent Partners</b>; verb: Sell the company; unit: partners.',
     why: 'Silent Partners buy the company. You restart at rank 1 with no gold, but keep your monsters, gear, souls and Directors, and every partner adds +2% gold, XP and monster stats for good. Deeper dungeons get bigger offers.',
     states: [['locked', 'Locked (3 h)'], ['wait', 'Worth waiting (8 h)'], ['sell', 'Good time (20 h)'], ['confirm', 'Confirm sale'], ['after', 'After the sale']],
     render(state, _d, K) {
       const d = D(SAVE[state]), p = d.partners;
-      const app = (inner, back = SAVE[state]) => `<div class="ds-app">${K.hud({ rank: state === 'after' ? 1 : d.rank, ring: 0.2, gold: state === 'after' ? 0 : d.gold, second: ['souls', d.souls] })}${K.titlebar('HQ', 'Buyout', { backHref: room('hq', back) })}<div class="ds-body-host k-titled"><section class="k-room is-paper">${inner}</section></div>${K.bar('hq', { defend: { compact: true, sub: state === 'after' ? 'Fair' : 'Risky' } })}</div>`;
+      const app = (inner, back = SAVE[state]) => `<div class="ds-app">${K.hud({ rank: state === 'after' ? 1 : d.rank, ring: 0.2, gold: state === 'after' ? 0 : d.gold, second: ['souls', d.souls] })}${K.titlebar('HQ', 'Silent Partners', { backHref: room('hq', back) })}<div class="ds-body-host k-titled"><section class="k-room is-paper">${inner}</section></div>${K.bar('hq', { defend: { compact: true, sub: state === 'after' ? 'Fair' : 'Risky' } })}</div>`;
       const sub = '<p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0">Sell to Silent Partners; restart stronger</p>';
       const rule = `<div class="sp-rule">${K.icon('ui/stat-promotion.webp', '', 'ds-art', 28)}<span>1 partner = +2% gold, XP and monster stats, for good</span></div>`;
       if (state === 'locked') return app(`<div class="k-scroll">${sub}${rule}<div class="ds-empty" style="padding-top:var(--s4)">${K.icon('ui/stat-promotion.webp', '')}<p class="ds-title">Investors make an offer once Dungeon 5 is cleared</p><p class="k-why">You are on Dungeon 3. The deeper you clear, the more partners they offer.</p></div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 3<span class="k-btn-sub">2 more clears to an offer</span></button></div>`);
@@ -81,7 +81,7 @@
         '<b>Gain beside cost</b>: “You gain +104% for good” and “It costs ~1 h to get back to D12 · rank 7 → 1 · 703K gold → 0” as two equal cards (C10 order applied to a decision).',
         '<b>The verdict says why</b>: “Good time to sell · this sale adds +104%; anything over +25% is worth the restart”, or “Worth waiting · at D6 the offer is 7 shares” (the engine’s own advice and threshold).',
         '<b>When waiting is right, Sell is not tomato</b>: the primary becomes paper so the screen does not push a bad sale (ethics; C1).',
-        '<b>One name and one unit</b> (LANGUAGE §2b): the room is Buyout, the currency is <b>partners</b> (Silent Partners), never “shares” on a control (C6). Bones fold into gold, so a partner raises gold, XP and monster stats.',
+        '<b>One name and one unit</b> (LANGUAGE §2b, orchestrator round 2): the room is <b>Silent Partners</b>, the verb is Sell the company, the currency is <b>partners</b>, never “shares” on a control (C6). Bones fold into gold, so a partner raises gold, XP and monster stats.',
         '<b>The worth-it moment is obvious</b> (L5): when the sale adds over +25% (the engine’s own threshold) the mustard Silent Partners block sits on top with “worth it now”, the same block HQ shows, and Sell turns tomato.',
         '<b>Confirm is a spend confirmation sheet</b>: gain, time, what restarts, “cannot be undone”, X and Cancel only (LANGUAGE §4 Sheet).',
         'Directors “6 of 13” (fixed count).',

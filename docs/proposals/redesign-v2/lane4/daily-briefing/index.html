@@ -33,7 +33,7 @@
   const KINDS = ['hire', 'win', 'down'];
 
   window.ROOM = {
-    lane: 4, id: 'daily-briefing', title: 'Daily Briefing', type: 'list',
+    lane: 4, id: 'daily-briefing', superseded: 'Memo from the Board (lane 5)', title: 'Daily Briefing', type: 'list',
     summary: '<b>Superseded by the merge map (LANGUAGE §2b):</b> the Daily Briefing is now part of Lane 5’s <a href="../../lane5/memo/index.html">Memo from the Board</a>. This prototype is kept as input for Lane 5. Three small jobs a day, each with a reward. The room already worked; it now leads with what it pays, every job has a <b>Go</b> to where you do it, and finished jobs claim in one tap. Its home moves to the Town’s Notice Board (LANGUAGE §5); HQ links here.',
     why: 'Three small jobs arrive every day at midnight, local time. Each pays 5 gems; finishing all three adds a free Supply Crate, and every 7th complete day in a row pays +20 gems. Anything finished and not claimed is filed for you.',
     states: [['locked', 'Locked (fresh)'], ['start', 'Morning · 0 of 3'], ['ready', '2 to claim'], ['done', 'All filed (20 h)']],

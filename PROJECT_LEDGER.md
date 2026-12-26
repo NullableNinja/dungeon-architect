@@ -5498,3 +5498,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l4-006 — Redesign v2 Lane 4: orchestrator review round 1 on HQ
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change.
 - HQ: rank-cap lock chip (draft, [Tommy] note), in-tray row to lane3/hq-desk, tiles name + one status (C7). 20 h Next card stays "Sell partners": the engine says promotion is not ready (0 of 50 levels). [Work log](worklogs/claude/20261226-claude-redesign-l4-006.md).
+
+<!-- change: 20261226-claude-redesign-l4-007 -->
+### 20261226-claude-redesign-l4-007 — Redesign v2 Lane 4: orchestrator review round 2
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (merged `claude/redesign-v2` a28c97e). Design phase; no src/ change.
+- Superseded markers (case-files, daily-briefing → Memo; strategy-board → Boardroom section); HQ grid with Silent Partners and the Endless Dungeon; Silent Partners title; caps as lock chips; "Unclaimed Posts"; Case Files images under budget. [Work log](worklogs/claude/20261226-claude-redesign-l4-007.md).
