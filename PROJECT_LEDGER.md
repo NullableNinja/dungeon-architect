@@ -5479,3 +5479,19 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-013 -->
 ### 20261226-claude-redesign-orch-013 — Redesign v2 review round 2: 39 prototypes; shared draft ladder rungs
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). 1 budget fail, 0 errors; cross-lane fix lists sent; LANGUAGE §3b draft rungs. [Work log](worklogs/claude/20261226-claude-redesign-orch-013.md).
+
+<!-- change: 20261226-claude-bestiary-001 -->
+### 20261226-claude-bestiary-001 — The Bestiary, the story spine and the audio brief (proposal)
+- Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer). Branch `claude/bestiary-story`; claude/redesign-v2 merged in for the kit.
+- [Doc 75](docs/75_BESTIARY_AND_STORY.md): the Bestiary.
+  - Five wings and 26 pages: monster dossiers, the Grade Ledger, Visitors wanted posters (absorbing Case Files, proposed), Lord board biographies and site reports.
+  - Four discovery layers that open through play, with live statistics from the player's save.
+  - The save fields and the migration backfill.
+  - **610 new gems** across 17 new pages; draft, pending the economy and monetization designers.
+  - The 13-beat story spine and a build estimate of 4–5 bursts.
+- [Doc 76](docs/76_AUDIO_BRIEF.md): the music brief.
+  - 6 loops, 3 raid layers, 13 boss signatures and 7 stingers, with adaptive rules and a delivery spec.
+  - Sourcing routes from about $300 (library) to $18K (full commission); hybrid recommended at about $6.3K–$10.8K.
+- `docs/proposals/bestiary/bestiary.json`: about 15,600 words, all draft. Prototypes: `docs/proposals/redesign-v2/bestiary/{bestiary,story-beat}/`.
+- **Evidence:** `validate.py` PASS; the prototype rebuilds from the golden saves; no console errors at 390×844.
+- **Open:** Tommy's decisions (doc 75 §12, doc 76 §8); the narrative voice pass. No game code touched. [Work log](worklogs/claude/20261226-claude-bestiary-001.md).
