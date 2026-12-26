@@ -425,11 +425,11 @@ describe('Crew actions and the dock: engine calls', () => {
   it('v1.0 S3 footer: the empty posts, and "All posts" in the menu opens the Posts sheet', () => {
     const start = { ...c8, raid: null };
     mount(<Live start={start} />);
-    const foot = $('[data-crew-foot]')!;
-    expect(foot.querySelector('[data-open-desks]')!.getAttribute('data-open-desks')).toBe(String(openDeskCount(start)));
+    const foot = $('[data-open-desks]')!.closest('.k-footbar')!; // K1's FootBar
+    expect($('[data-open-desks]')!.getAttribute('data-open-desks')).toBe(String(openDeskCount(start)));
     expect(foot.textContent).toMatch(new RegExp(`${num(openDeskCount(start))} empty posts?`));
     expect(foot.textContent).not.toMatch(/desk|Staffing plan/i); // approved words (I1, Lane 2 L3)
-    expect($$('.ds-btn--primary').length).toBe(1); // one deep-red primary on screen
+    expect($$('.ds-btn--primary, .k-btn--primary').length).toBe(1); // one deep-red primary on screen
     click($('[data-crew-actions]'));
     click($('[data-opt="staffing"]'));
     expect(dialog('Staffing plan')).toBeTruthy();

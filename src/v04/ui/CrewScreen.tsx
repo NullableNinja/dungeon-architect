@@ -27,6 +27,7 @@ import { withReward } from './reward/store';
 import { mergerMoment } from './reward/moments';
 import { ROLE_NAMES } from './describe';
 import { MonsterTile, Num } from './crew/MonsterTile';
+import { FootBar, KitButton } from './kit';
 import { MonsterFile, MergeLedger } from './crew/MonsterFile';
 import { Chip, CrewIcon, Popover, useLongPress } from './crew/Popover';
 import {
@@ -200,13 +201,10 @@ function SelAct({ img, label, why, onWhy, onClick }: { img?: string; label: stri
  */
 function CrewFoot({ openDesks, quote, onFill }: { openDesks: number; quote: Quote | null; onFill: () => void }) {
   const off = !quote || quote.off;
-  return <div className="cr-dock cr-foot" data-crew-foot>
-    <p className="cr-desks" data-open-desks={openDesks}>
-      <Num v={openDesks} /> empty post{openDesks === 1 ? '' : 's'}
-    </p>
-    <button type="button" className="ds-btn ds-btn--primary ds-press cr-plan" data-crew-fill data-staff-dock aria-haspopup="dialog" aria-disabled={off || undefined} onClick={onFill}>
-      <span className="cr-btn-stack"><span>{quote && !quote.plan.hires.openDesks ? quote.title : 'Fill every paying post'}</span><small>{quote ? quote.line : 'Counting posts…'}</small></span></button>
-  </div>;
+  return <FootBar count={<span data-open-desks={openDesks}><Num v={openDesks} /></span>} label={`empty post${openDesks === 1 ? '' : 's'}`}>
+    <KitButton variant="primary" sub={quote ? quote.line : 'Counting posts…'} data-crew-fill data-staff-dock aria-haspopup="dialog" aria-disabled={off || undefined} onClick={onFill}>
+      {quote && !quote.plan.hires.openDesks ? quote.title : 'Fill every paying post'}</KitButton>
+  </FootBar>;
 }
 
 type Quote = { plan: ReturnType<typeof planStaffEveryDesk>; title: string; line: string; reason: string | null; off: boolean };

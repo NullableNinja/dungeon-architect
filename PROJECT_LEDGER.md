@@ -6287,3 +6287,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s3-006 -->
 ### 20261226-claude-v1-s3-006 — merge `claude/v1-build` (9c83b12) into `claude/v1-s3`
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. [Work log](worklogs/claude/20261226-claude-v1-s3-006.md).
+
+<!-- change: 20261226-claude-v1-s3-007 -->
+### 20261226-claude-v1-s3-007 — S3 burst 2: Crew on K1's kit, three facts per card, Staffing plan sizes, contract secondary
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3), from I1's review.
+- The Crew footer is the kit's `FootBar` with a `KitButton` primary, "Fill every paying post". Cards use the kit's portrait-card classes. The card foot is the status ("On duty" / "Break room"), so D13 no longer shows twice.
+- **Staffing plan drawer** (held for R3):
+  - the "PWR" chips became "Power";
+  - the Rebalance checkbox and the "temps" term are now 44 px;
+  - the e2e size check is restored.
+- The contract card's Sign button is secondary.
+- Gates: tsc 0; vitest 2,610 passed / 180 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-007.md).

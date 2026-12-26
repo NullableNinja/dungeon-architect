@@ -118,7 +118,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
       </section>
       <h4 className="v6-label">Break room · {idle.length} idle</h4>
       {idle.length
-        ? <div className="v72-idle">{idle.slice(0, 12).map(m => <span key={m.uid} className={`v72-idle-card ${rarityFrameClass(m)}`}><Portrait m={m} /><small>{nameOf(m)}<br /><Term word="PWR" /> {abbreviate(power.get(m.uid) ?? 0)}</small></span>)}{idle.length > 12 && <small className="v4-muted">and {idle.length - 12} more</small>}</div>
+        ? <div className="v72-idle">{idle.slice(0, 12).map(m => <span key={m.uid} className={`v72-idle-card ${rarityFrameClass(m)}`}><Portrait m={m} /><small>{nameOf(m)}<br />{abbreviate(power.get(m.uid) ?? 0)} Power</small></span>)}{idle.length > 12 && <small className="v4-muted">and {idle.length - 12} more</small>}</div>
         : <p className="v4-muted">Nobody idle. Everyone hired is posted somewhere.</p>}
       <label className="v4-toggle v72-rebalance"><input type="checkbox" checked={rebalance} onChange={e => setRebalance(e.target.checked)} disabled={company.raid?.stage === 'battle'} />
         <span>Rebalance to the frontier<small>Also moves minion-room monsters from cleared, supervised dungeons to Dungeon {frontier.n}. Each keeps at least as many monsters as its boss rooms have desks; nobody leaves a dungeon under raid.</small></span></label>
@@ -126,13 +126,13 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
       {plan.moves.length
         ? <ol className="v72-moves" data-plan-moves>{plan.moves.slice(0, 30).map(mv => {
             const m = byUid.get(mv.uid)!;
-            return <li key={mv.uid}><Portrait m={m} /><span><b>{nameOf(m)}</b> <small>PWR {abbreviate(mv.power)}</small><br /><small>{mv.from ? `${postLabel(company, mv.from.n, mv.from.post)} → ` : 'Break room → '}<b>{postLabel(company, mv.n, mv.post)}</b></small></span></li>;
+            return <li key={mv.uid}><Portrait m={m} /><span><b>{nameOf(m)}</b> <small>{abbreviate(mv.power)} Power</small><br /><small>{mv.from ? `${postLabel(company, mv.from.n, mv.from.post)} → ` : 'Break room → '}<b>{postLabel(company, mv.n, mv.post)}</b></small></span></li>;
           })}{plan.moves.length > 30 && <li className="v4-muted">and {plan.moves.length - 30} more</li>}</ol>
         : <p className="v4-muted">{idle.length ? 'Every desk is taken. Upgrade minion rooms (a 2nd desk at Lv 15) or merge duplicates in Crew.' : rebalance ? 'Nothing to move: no cleared, supervised dungeon has more staff than its boss-room desks.' : 'Nobody to post. Hire at the Tavern, or turn on Rebalance.'}</p>}
       {note && <p className="v61-note" role="status" data-plan-note>{note}</p>}
       <button type="button" className="v4-primary v72-fill" data-fill-all disabled={!plan.moves.length} onClick={() => fill()}>Fill every empty desk{plan.moves.length ? ` (${plan.moves.length})` : ''}<WhyNot reason={fillAllReason(idle.length, plan.moves.length)} /></button>
       {/* v0.9.2 R-036 (JUN-14): no Temp Agency offer before the Dungeon 3 clear opens it */}{idle.length === 0 && tempable.length > 0 && isEarned(company, 'temp_agency') && <div className="v72-temps">
-        <p className="v4-muted">Desks still empty and nobody left to post. The Temp Agency can cover them (<Term word="Temp">temps</Term> fight at 70% and draw a salary each raid).</p>
+        <p className="v4-muted v72-temps-note">Posts still empty and nobody left to post. The Temp Agency can cover them (<Term word="Temp">temps</Term> fight at 70% and draw a salary each raid).</p>
         {tempable.slice(0, 3).map(d => <button key={d.n} type="button" className="v4-secondary" onClick={() => act(c => hireTemps(c, d.n), 'tap')}>Temps for D{d.n} · {emptyDesks(d, company)} desk{emptyDesks(d, company) === 1 ? '' : 's'}</button>)}
       </div>}
     </Drawer>
@@ -185,7 +185,7 @@ export function AutoMergeButton({ company, act, onNotice, initialOpen = false, o
         return <li key={`${mg.keep.uid}:${i}`}>
           <span className="v72-trio"><span className={rarityFrameClass(mg.keep)}><Portrait m={mg.keep} /></span>{mg.donors.map(d => <span key={d.uid} className={`v72-donor ${rarityFrameClass(d)}`}><Portrait m={d} /></span>)}</span>
           <span className="bk-merge-row"><b>{nameOf(mg.keep)} stays <small>Lv {mg.level}</small> <RarityBadge rarity={mg.to} /></b>
-            {mg.keepPower !== undefined && <small className="bk-gain">PWR {abbreviate(mg.keepPower)} → {abbreviate(mg.resultPower ?? mg.keepPower)}</small>}
+            {mg.keepPower !== undefined && <small className="bk-gain">Power {abbreviate(mg.keepPower)} → {abbreviate(mg.resultPower ?? mg.keepPower)}</small>}
             <small className="bk-loss">{mg.donors.map(nameOf).join(' and ')} leave{posted ? ` · ${posted} desk${posted === 1 ? '' : 's'} freed` : ''}</small>
             {note && <small className="bk-warn">{note}</small>}</span>
           <small className="v72-fee"><UiIcon name="gold" />{abbreviate(mg.fee)}</small>

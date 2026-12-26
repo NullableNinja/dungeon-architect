@@ -225,7 +225,7 @@ describe('hotfix-004: the dock says "Every desk is staffed" once', () => {
     expect(dock.getAttribute('aria-disabled')).toBe('true');
     const text = dock.textContent ?? '';
     expect(text.match(/Every paying post is filled/g)).toHaveLength(1);
-    expect(dock.querySelector('small')!.textContent!.trim().length).toBeGreaterThan(0);
+    expect(dock.querySelector('.k-btn-sub')!.textContent!.trim().length).toBeGreaterThan(0); // K1's KitButton second line
     await reactAct(async () => root.unmount()); host.remove();
   });
 });

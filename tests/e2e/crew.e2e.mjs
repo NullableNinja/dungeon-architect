@@ -88,7 +88,7 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await expect(page.locator('[data-crew-selbar]')).toBeHidden();
 
   // v1.0 S3 footer (Tommy's mock-up, approved words): the empty posts and Fill every paying post, the bill first
-  await expect(page.locator('[data-crew-foot] [data-open-desks]')).toBeVisible();
+  await expect(page.locator('.k-footbar [data-open-desks]')).toBeVisible();
   const fill = page.locator('[data-crew-fill]');
   await expect(fill).not.toHaveText(/Counting posts/);
   if (await fill.getAttribute('aria-disabled') !== 'true') {
@@ -98,10 +98,11 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
     await page.keyboard.press('Escape');
   } else info.annotations.push({ type: 'skip', description: `${name}: Fill every paying post had nothing to do` });
 
-  // All posts (the Posts sheet), from the Crew actions menu; its own controls belong to R3's StaffingPlan.tsx
+  // All posts (the Posts sheet), from the Crew actions menu
   await page.locator('[data-crew-actions]').tap();
   await page.locator('[data-opt="staffing"]').tap();
   await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeVisible();
+  await check(page, `${name} staffing plan`);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeHidden();
 

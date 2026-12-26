@@ -5,7 +5,7 @@
 /* ---------------------------------------------------------------- the room: header, tools, grid (v1.0 S3, Tommy's mock-up) */
 .v4-screen.cr-room { display: flex; flex-direction: column; gap: var(--s2); min-height: 100%; }
 .cr-room > * { flex: none; }
-.cr-room > :is(.cr-dock, .cr-selbar) { margin-top: auto; } /* a short crew: the footer still sits in thumb reach */
+.cr-room > .cr-selbar { margin-top: auto; } /* a short crew: the footer still sits in thumb reach */
 .cr-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s2); min-height: 64px; }
 .cr-id { display: grid; gap: 4px; min-width: 0; }
 .cr-title { margin: 0; font: 900 var(--t-display)/1 var(--f-body); letter-spacing: -.01em; color: var(--ds-text); }
@@ -44,25 +44,18 @@
 :is(.cr-tile, .cr-rdot, .fl-polaroid, .fl-slot, .fl-item):is([data-r='legendary']) { --rc: var(--r-legendary); }
 :is(.cr-tile, .cr-rdot, .fl-polaroid, .fl-slot, .fl-item):is([data-r='mythic']) { --rc: var(--r-mythic); }
 :is(.cr-tile, .cr-rdot, .fl-polaroid, .fl-slot, .fl-item):is([data-r='absurd']) { --rc: var(--r-absurd); }
-.cr-tile { position: relative; display: grid; gap: 2px; width: 100%; min-width: 0; padding: 5px 5px 6px; border: 0; border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text);
-  text-align: left; box-shadow: inset 0 0 0 1.5px var(--edge), var(--lift-1); cursor: pointer; }
+.cr-tile.k-pcard { width: 100%; }
 .cr-tile.ds-press.is-pressed { transform: scale(var(--press-tile)); }
 .cr-tile.is-static { cursor: default; }
-.cr-art { position: relative; display: block; aspect-ratio: 6 / 5; margin-bottom: 3px; border-radius: 7px; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--rc) 22%, var(--surface-sheet)), color-mix(in srgb, var(--rc) 42%, var(--surface-card))); }
+/* the kit's portrait well (.k-pcard-art) tinted by rarity; the sprite strip cropped to head and shoulders */
+.cr-tile .cr-art { --tint: color-mix(in srgb, var(--rc) 30%, var(--surface-sheet)); }
 .cr-art > .cr-face { position: absolute; inset: 6% 0 0; width: 100% !important; height: 94%; aspect-ratio: auto !important; filter: var(--sticker); }
-.cr-tag { position: absolute; right: 4px; top: 4px; z-index: 1; padding: 3px 7px; border-radius: var(--r-pill); background: var(--surface-sheet); color: var(--ds-text); font: 900 var(--t-caption)/1.1 var(--f-body); box-shadow: var(--lift-1); }
 .cr-tag.is-idle { background: var(--surface-note); }
 .cr-lock { position: absolute; left: 4px; bottom: 4px; z-index: 1; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: var(--ds-text); color: var(--ds-on-dark); }
 .cr-lock .ds-i { width: 14px; height: 14px; stroke-width: 2.6; }
-.cr-name { padding: 0 3px; font: 900 var(--t-coin)/1.1 var(--f-body); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-meta { padding: 0 3px; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-pwr { padding: 0 3px; font: 800 var(--t-caption)/1.25 var(--f-body); color: var(--role-crew-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-pwr b { font-size: var(--t-title); font-weight: 800; font-variant-numeric: tabular-nums; }
-.cr-suf { font-weight: 900; } /* doc 70 §3.6.1: the suffix heavier than the digits */
-.cr-where { margin: 2px 3px 0; padding-top: 3px; border-top: 1.5px solid var(--edge-dk); font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-where.is-idle { color: var(--ds-text-2); }
-.cr-where.is-capped { color: var(--role-danger-ink); white-space: normal; } /* E8's "why capped" line */
+.cr-tile .cr-where { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-tile .cr-where.is-capped { color: var(--role-danger-ink); white-space: normal; } /* E8's "why capped" line */
+.cr-pwr .cr-num { font-weight: 800; }
 .cr-todo { position: absolute; left: 9px; top: 9px; z-index: 2; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-sheet); color: var(--role-crew-ink);
   box-shadow: 0 0 0 2px var(--role-crew), var(--lift-1); font: 900 var(--t-caption)/1 var(--f-body); }
 .cr-check { position: absolute; inset: 0; z-index: 3; display: none; border-radius: var(--r-card); box-shadow: inset 0 0 0 3px var(--role-select); background: var(--tint-select); pointer-events: none; }
@@ -75,14 +68,12 @@
 /* ---------------------------------------------------------------- the footer and the selection bar (sticky, over Defend's raised top) */
 /* sticky bottom 0 sits on the content box, above the room's padding that clears Defend's raised top; the second shadow
    paints the room's paper over that strip, so no card shows under the footer */
-.cr-dock, .cr-selbar { position: sticky; bottom: 0; z-index: 8; margin: var(--s1) -10px 0; padding: var(--s2) 10px var(--s1); background: var(--surface-room);
+.cr-selbar { position: sticky; bottom: 0; z-index: 8; margin: var(--s1) -10px 0; padding: var(--s2) 10px var(--s1); background: var(--surface-room);
   box-shadow: 0 -1px 0 var(--edge), 0 var(--dock-clear) 0 var(--surface-room); }
-.cr-foot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); }
-.cr-desks { min-width: 0; margin: 0; padding-left: var(--s1); font: 800 var(--t-title)/1.15 var(--f-body); color: var(--ds-text); }
-.cr-desks b { display: block; font: 800 var(--t-defend)/1 var(--f-body); font-variant-numeric: tabular-nums; }
-.cr-desks small { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
-.cr-plan { min-height: 60px; padding: 4px var(--s2); }
-.cr-plan .cr-btn-stack > span { font-size: var(--t-h2); }
+/* the kit's FootBar (.k-footbar) as Crew's footer: full-bleed, and its paper painted over Defend's raised top */
+.cr-room > .k-footbar { position: sticky; bottom: 0; z-index: 8; margin: auto -10px 0; padding: var(--s2) 10px var(--s1); box-shadow: 0 var(--dock-clear) 0 var(--v2-paper); }
+.cr-room > .k-footbar .k-btn--primary { padding: 6px var(--s3); }
+.cr-suf { font-weight: 900; } /* doc 70 §3.6.1: the suffix heavier than the digits */
 .cr-btn-stack { display: grid; justify-items: center; gap: 2px; min-width: 0; }
 .cr-btn-stack > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .cr-btn-stack small { font: 800 var(--t-caption)/1.15 var(--f-body); color: var(--ds-on-dark); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -104,8 +95,7 @@
   .cr-hire { padding: 0 var(--s2) 0 var(--s1); }
   .cr-tools { gap: 6px; }
   .cr-mode, .cr-tools > .cr-select { padding: 0 var(--s2); }
-  .cr-name { font-size: var(--t-title); }
-  .cr-plan { padding: 0 var(--s3); }
+  .cr-tile .cr-name { font-size: var(--t-title); }
 }
 
 /* ---------------------------------------------------------------- pop-over, filter sheet, post sheet */
@@ -230,7 +220,7 @@
 .fl-trio { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .fl-trio .cr-tile { width: 92px; }
 .fl-trio :is(.cr-meta, .cr-where) { display: none; }
-.fl-trio .cr-name { font-size: var(--t-caption); }
+.fl-trio .cr-tile .cr-name { font-size: var(--t-caption); }
 .fl-donor { display: flex; align-items: center; gap: 6px; }
 .fl-donor .cr-art { filter: grayscale(.5); }
 .fl-plus { font: 400 var(--t-h1)/1 var(--f-brush); color: var(--ds-text-2); }
@@ -250,3 +240,13 @@
   .fl-fig { min-height: 0; }
   .fl-figure { width: min(124px, 100%); }
 }
+
+/* ---------------------------------------------------------------- the Staffing plan drawer (StaffingPlan.tsx, S3 while R3 has no session) */
+/* the rebalance checkbox is a 44 px box with a 24 px square drawn in it (the label stays the wider target) */
+.v72-rebalance input { appearance: none; flex: none; width: var(--tap); height: var(--tap); margin: -10px 0; border-radius: var(--r-card); cursor: pointer;
+  background: transparent; box-shadow: inset 0 0 0 10px var(--surface-sheet), inset 0 0 0 12.5px var(--ds-text), inset 0 0 0 24px var(--surface-card); }
+.v72-rebalance input:checked { box-shadow: inset 0 0 0 10px var(--surface-sheet), inset 0 0 0 24px var(--role-select);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.v72-rebalance input:disabled { opacity: .5; cursor: not-allowed; }
+.v72-rebalance input:focus-visible { outline: 3px solid var(--role-select); outline-offset: -8px; }
+.v72-temps-note .v6h-term-word { min-width: var(--tap); min-height: var(--tap); }
