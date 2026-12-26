@@ -3,12 +3,18 @@
 // the "+" disc per doc 43 decisions-008, and a tap opening the wallet).
 import { act as rAct } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { newCompany } from '../src/v04/engine/company';
 import { Hud } from '../src/v04/ui/shell/Hud';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => { document.body.innerHTML = ''; });
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); the merged wording has its own tests.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
+
 
 it('HUD: rank ring, two wallet pills with "+", a tap opens the wallet, the rank opens Company', () => {
   const onCoin = vi.fn(), onRank = vi.fn();
