@@ -8178,6 +8178,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E2 `3cd9fd6` (Endless builder music; EndlessScreen taken as E2 has it, which releases the bed while Overtime is open; a duplicate import from the auto-merge removed) and E6 `6e972dd` (D1 party table, wired in i2-028). Gates: tsc 0; vitest 239 files / 3296 passed / 189 skipped / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-029.md).
 
+<!-- change: 20261226-claude-caps-oldsave-001 -->
+### 20261226-claude-caps-oldsave-001 — Caps apply only to new-economy companies (Tommy's preview save was trapped)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy's old preview save (rank 5, D4/D5) showed "Rank cap 4 · rises at Dungeon 7" and "Rank 6 opens at Dungeon 9": he could neither promote nor win.
+- **Ruling:** the caps belong to economy v2. With econV2 on, `capsOn(c)` is true only for `econ: 2` companies. With econV2 off, the caps switch alone decides, as before.
+- `engine/caps.ts`: `capsOn` takes the company, and all 14 internal calls pass it. `engine/actions.ts`: the gear check passes it.
+- Gates: tsc 0; 154 caps, econ v2, HQ, crew and gear tests pass; new `tests/caps-old-save-ruling.test.ts` 3/3. [Work log](worklogs/claude/20261226-claude-caps-oldsave-001.md).
+
 <!-- change: 20261226-claude-v1-k1-006 -->
 ### 20261226-claude-v1-k1-006 — Q1-003: Defend names the empty boss room, from the board's read (lead-owned defend.ts)
 - Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit because `defend.ts` is lead-owned (doc 78 §2).
@@ -8280,3 +8287,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Dungeons card shows `readyForNext` text with a Ready tag, under economy v2 only.
 - `introAllows`: the Tavern from b4, the other places at the end of the walkthrough.
 - Gates: tsc 0; vitest 3,308 passed; full phone e2e 80/80. [Work log](worklogs/claude/20261226-claude-v1-town-017.md).
+
+<!-- change: 20261226-claude-v1-town-018 -->
+### 20261226-claude-v1-town-018 — merge `claude/v1-build` (E3 live events) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-018.md).
