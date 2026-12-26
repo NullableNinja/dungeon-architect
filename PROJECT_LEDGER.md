@@ -6857,3 +6857,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Fresh case:** asserts behaviour rather than the row id. One Go staffs the Mini-boss and empties no boss room that had guards, whichever row (S6's or S2's `boss-desk`) is shown.
 - **Results:** on `claude/v1-s6` b3b91bf, 4 passed. On `claude/v1-demo` dc3eefff (older S6), the raid case fails as expected until DEMO-1 merges S6's change.
 - Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-005.md).
+
+<!-- change: 20261226-claude-v1-q1-006 -->
+### 20261226-claude-v1-q1-006 — Q1 report 02: where Tommy gets stuck (D2, the cure the game never names), Remodel, diff against 01
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
+- `docs/qa/v1/02_2026-12-26.md`, on preview bases `6bfdf15`, `962de0eb` and `af6fb6c9`:
+  - **Stuck point:** a fresh company playing as a reading player loses **D2 raid 1 five times in a row** (by minute 21.6–36), while rank 1, with every attribute at Lv 1 and 20–40K gold unspent.
+    - The statement offers one more hire. The Menu offers "Make your supervisor permanent" (its Go does not complete it) or a Briefing reward. No Ready or soft-wall line appears.
+    - From the stuck save, training to Lv 10 plus a promotion (about 2,450 gold) wins the raid.
+  - **Remodel R1–R7:** Confirm is greyed after "1 change", and more.
+  - **Diff:** 9 findings fixed (Q1-004, 008, 014, 015, 020 hub, 021–024). Q1-018 has a repro. Q1-001/005/006 are still open. D1 is now cleared in 6.9 min.
+  - **New findings:** Q1-026 to Q1-031.
+- Harness: `stuck.mjs` (play until stuck, keep the save); `phone()` takes a save path; S6-aware golden; the hub found from Town.
+- Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-006.md).

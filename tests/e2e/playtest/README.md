@@ -13,6 +13,7 @@ node tests/e2e/playtest/run.mjs new              # (a) a brand-new player by han
 node tests/e2e/playtest/run.mjs auto             # (b) the same on Auto
 node tests/e2e/playtest/run.mjs golden 3h 20h    # (c) golden saves (default: fresh 0.5h 1h 3h 8h 20h state-buyout)
 node tests/e2e/playtest/run.mjs hub 3h 20h       # the preview's "New · N" entries (default: a new company and 3h)
+node tests/e2e/playtest/run.mjs stuck            # play until a frontier is lost 5 times in a row; logs each loss's advice, keeps stuck-save.json
 node tests/e2e/playtest/run.mjs all
 ```
 
@@ -37,6 +38,7 @@ PLAYTEST_URL=http://127.0.0.1:4820/ node tests/e2e/playtest/run.mjs golden
 | `PLAYTEST_SEED` | `q1-baseline` | Seeds `crypto.getRandomValues` and `Math.random`, so a new company is the same company every run. |
 | `PLAYTEST_OUT` | `tests/e2e/out/playtest/<stamp>` | Output folder. It is git-ignored; copy the shots a report cites into `docs/qa/v1/shots/<NN>/`. |
 | `PLAYTEST_MOTION` | `reduce` | `full` plays with full motion. |
+| `STUCK_LOSSES` / `PLAYTEST_STUCK_MINUTES` | 5 / 75 | When `stuck` stops. |
 | `PLAYTEST_CHROMIUM` | `/opt/pw-browsers/chromium` | Browser binary. |
 
 ## What it does

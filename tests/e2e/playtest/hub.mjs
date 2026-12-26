@@ -32,6 +32,8 @@ export async function hubWalk({ url, save, out, build, seed }) {
   const stamp = await buildStamp(page);
   j.meta.stamp = stamp;
   const fab = page.locator('.pv-fab');
+  // The hub button hides during raids and on the Dungeons room: look for it from Town, as a player would.
+  if (!await fab.isVisible().catch(() => false)) { await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /^Town/ }).tap().catch(() => {}); await sleep(900); for (let i = 0; i < 6 && (await observe(page)).dialogs.length; i++) await bot.turn(); }
   await j.step(page, `Loaded ${save ?? 'a new company'} (build ${stamp ?? 'unknown'}); hub button: ${await fab.isVisible().catch(() => false) ? await fab.innerText() : 'none'}`);
   if (!await fab.isVisible().catch(() => false)) { await j.step(page, 'No “New · N” hub button on this build', { flag: 'note' }); j.write(); await p.close(); return { entries: [] }; }
   await fab.tap(); await sleep(500);

@@ -23,6 +23,15 @@ export async function goldenWalk({ url, save, out, build, seed }) {
     await menu.tap(); await sleep(400);
     const items = (await page.getByRole('menuitem').allInnerTexts().catch(() => [])).map(s => s.replace(/\s+/g, ' ').trim());
     await j.step(page, 'Menu opened looking for “what next”', { detail: items.join(' · ') });
+    // S6's Menu shows its answer as a card ([data-next-answer]) at the top of the sheet; older menus had no helper.
+    const card = page.locator('[data-next-answer]');
+    if (await card.isVisible().catch(() => false)) {
+      await j.step(page, `“What should I do next?”: ${(await card.innerText()).replace(/\s+/g, ' ').slice(0, 200)}`, { detail: `${await card.getAttribute('data-next-answer')} ${await card.getAttribute('data-step')}` });
+      await page.keyboard.press('Escape');
+      const close = page.getByRole('dialog').last().getByRole('button', { name: /^(close|done|×)/i }).first();
+      if (await close.isVisible().catch(() => false)) await close.tap();
+      await sleep(300);
+    } else {
     const next = page.getByRole('menuitem', { name: /what (should|do) i do|next/i }).first();
     if (await next.isVisible().catch(() => false)) {
       await next.tap(); await sleep(600);
@@ -32,6 +41,7 @@ export async function goldenWalk({ url, save, out, build, seed }) {
       const close = page.getByRole('dialog').last().getByRole('button', { name: /^(close|done|got it|×)/i }).first();
       if (await close.isVisible().catch(() => false)) await close.tap();
     } else { await j.step(page, 'The menu has no “what should I do next?” entry', { flag: 'confused', detail: items.join(' · ') }); await page.keyboard.press('Escape'); }
+    }
     await sleep(300);
   }
 

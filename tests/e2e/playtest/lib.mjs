@@ -71,7 +71,7 @@ export async function phone({ url, save = null, seed = null, startTime = Date.UT
     crypto.getRandomValues = arr => { for (let i = 0; i < arr.length; i++) arr[i] = next(); return arr; };
   }, seed);
   if (save) {
-    const raw = readFileSync(resolve(REPO, 'tests/fixtures/saves', `${save}.json`), 'utf8');
+    const raw = readFileSync(save.includes('/') ? save : resolve(REPO, 'tests/fixtures/saves', `${save}.json`), 'utf8'); // a fixture name, or a path (e.g. stuck.mjs's stuck-save.json)
     await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('playtest-loaded')) { sessionStorage.setItem('playtest-loaded', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw });
   }
   await page.clock.install({ time: startTime });
