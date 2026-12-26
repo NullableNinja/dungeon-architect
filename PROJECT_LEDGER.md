@@ -6213,3 +6213,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e2-006 — E2: held monsters are never idle or merge donors (small guards in other streams' files)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2), at the lead's request.
 - `endlessHolds` guards in `goals.ts` (`nowGoal`), `ManageDrawer.tsx`, `AwayGoals.tsx`, and `roster.ts` (`promoteDonors` and `promoteMonster`). They are inert with the switch off. Test: `tests/endless-held.test.ts`, 3 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-006.md).
+
+<!-- change: 20261226-claude-v1-e2-007 -->
+### 20261226-claude-v1-e2-007 — E2: an Endless variant of the Remodel editor (title, no Renovate)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), routed by the lead. `FranchiseEditor` takes optional `endless={{ title }}`: the board's name, the "Remodel · Endless Dungeon" label and no Renovate panel. Unchanged without the prop. Evidence: endless UI 6 passed; Remodel and franchise tests 48 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-007.md).

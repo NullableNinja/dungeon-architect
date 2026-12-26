@@ -115,6 +115,9 @@ describe('the floor plan is the Remodel editor, on the Endless plan', () => {
     expect(m.host.querySelector('[data-endless-builder]')).not.toBeNull();
     for (let i = 0; i < 40 && !m.host.querySelector('[data-endless-builder] button'); i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 100)); });
     expect(m.host.querySelector('[data-endless-builder] button')).not.toBeNull(); // the Remodel editor itself
+    expect(m.host.textContent).toContain('Remodel · Endless Dungeon');
+    expect(m.host.textContent).toContain('Basement · The original ring');
+    expect(m.host.querySelector('[data-renovate]')).toBeNull(); // the shape comes with the board
     expect(errors).toEqual([]);
     m.done();
   });

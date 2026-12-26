@@ -73,7 +73,8 @@ const say = (text: string) => announce(text, { kind: 'toast' });
  * place), and so does the keyboard. Every drop is the engine's own edit (`dropVerdict` → `applyOp`); one drop is one undo
  * step. Plans, Renovate, synergies, the floor-plan check and layout codes are one tap away under "Plans and codes".
  */
-export function FranchiseEditor({ company, act, n, onClose }: { company: CompanyState; act: Act; n: number; onClose: () => void }) {
+/** E2 (doc 71 §3.4): `endless` mounts the editor on the Endless Dungeon's floor plan: its own title, and no Renovate (the shape comes with the board). */
+export function FranchiseEditor({ company, act, n, onClose, endless }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string } }) {
   const [steps, setSteps] = useState<RemodelOp[][]>([]);
   const [redo, setRedo] = useState<RemodelOp[][]>([]);
   const ops = useMemo(() => steps.flat(), [steps]);
@@ -122,7 +123,8 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   const links = useMemo(() => synergyLinks(d, synergies), [d, synergies]);
   const problemSlots = useMemo(() => problems.flatMap(p => p.slots), [problems]);
   const tile = selected !== null ? d.tiles[selected] : undefined;
-  const name = dungeonName(d.n, themeText(d.theme).name);
+  const name = endless?.title ?? dungeonName(d.n, themeText(d.theme).name);
+  const where = endless ? 'Endless Dungeon' : `Dungeon ${d.n}`;
   // ---- the drop verdicts of what is carried: judged a few at a time, so lifting on a 40-slot board never blocks a frame
   const judge = useMemo(() => (carry ? dropJudge(draft, n, carry.what) : null), [carry, draft, n]);
   useEffect(() => {
@@ -366,7 +368,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
           })}
         </div>
       </section>
-      <RenovatePanel company={company} act={act} n={n} locked={locked} drafting={ops.length > 0} />{/* v0.12 (docs/53 §7.1 decision 2) */}
+      {!endless && <RenovatePanel company={company} act={act} n={n} locked={locked} drafting={ops.length > 0} />}{/* v0.12 (docs/53 §7.1 decision 2) */}
       <p className="v8-hint"><Term word="Permit">Permits</Term> are this dungeon’s design budget and come back in full when you remove what they bought. Past the allowance, components cost gold.</p>
       <section className="v8-synergies" aria-label="Synergies">
         <h2 className="v8-h"><Term word="Synergy">Synergies</Term> <small>{synergies.length} active · supervisor income +{synergyIncomePct(d)}% <i>(per kind of synergy)</i></small></h2>
@@ -385,7 +387,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
 
   if (review) return <div className="v8-editor v9-remodel" role="dialog" aria-modal="true" aria-label={`Review remodel of ${name}`} data-franchise-editor data-remodel-review tabIndex={-1}>
     <header className="v8-head">
-      <div><span className="v6-label">Remodel · Dungeon {d.n}</span><h1>Review changes</h1></div>
+      <div><span className="v6-label">Remodel · {where}</span><h1>Review changes</h1></div>
       <button type="button" className="v4-secondary v8-done" onClick={() => setReview(false)}>Back</button>
     </header>
     <ReviewPanel company={company} n={n} preview={preview} draft={draft} />
@@ -412,7 +414,7 @@ export function FranchiseEditor({ company, act, n, onClose }: { company: Company
   return <div ref={rootRef} className={`v8-editor v9-remodel dl-editor${carry ? ' dl-carrying' : ''}${carry?.via === 'drag' ? ' dl-dragging' : ''}`} role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor tabIndex={-1}>
     <header className="v8-head dl-head">
       <button type="button" className="v4-secondary v8-done" onClick={() => (ops.length ? setAskDiscard(true) : onClose())}>{ops.length ? 'Discard' : 'Close'}</button>
-      <div><span className="v6-label"><RemodelEmblem />Remodel · Dungeon {d.n}</span><h1>{name}</h1></div>
+      <div><span className="v6-label"><RemodelEmblem />Remodel · {where}</span><h1>{name}</h1></div>
       <button type="button" className="v4-secondary dl-more-btn" aria-haspopup="dialog" aria-expanded={moreShown} onClick={() => setMore(true)} data-remodel-more>Plans<span className="a11y-sr"> and codes: designed floor plans, Renovate, synergies, the floor plan check and layout codes</span></button>
     </header>
     <Allowance d={d} gold={draft.gold} synergies={synergies.length} problems={problems.length} onMore={() => setMore(true)} />

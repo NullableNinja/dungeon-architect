@@ -6,7 +6,8 @@
  */
 import { lazy, Suspense, useCallback, useMemo } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { endlessShim, endlessUnshim } from '../../engine/endless';
+import { boardDef, endlessShim, endlessUnshim } from '../../engine/endless';
+import { boardName } from './BoardPicker';
 import type { Act } from '../act';
 
 const FranchiseEditor = lazy(() => import('../FranchiseEditor').then(m => ({ default: m.FranchiseEditor })));
@@ -19,5 +20,6 @@ export function EndlessBuilder({ company, act, onClose }: { company: CompanyStat
     return endlessUnshim(c, fn(s.company));
   }, sfx), [act]);
   if (!view) return null;
-  return <div className="ed-builder" data-endless-builder><Suspense fallback={null}><FranchiseEditor company={view.company} act={shimAct} n={view.n} onClose={onClose} /></Suspense></div>;
+  const b = boardDef(company.endless!.board);
+  return <div className="ed-builder" data-endless-builder><Suspense fallback={null}><FranchiseEditor company={view.company} act={shimAct} n={view.n} onClose={onClose} endless={{ title: b ? boardName(b) : 'The Endless Dungeon' }} /></Suspense></div>;
 }
