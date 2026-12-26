@@ -6111,3 +6111,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-002 — Q2: G1 and G5 take the lead's magnitude curve (D200 ≈ 1e225)
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
 - The todo guards record the curve: ×100 from D1 to D2, ×1,000 a dungeon to D13, ×10 after. Flagged: D3–D5 sit one decade above Tommy's bands unless D2→D3 is ×100. [Work log](worklogs/claude/20261226-claude-v1-q2-002.md).
+
+<!-- change: 20261226-claude-v1-q2-003 -->
+### 20261226-claude-v1-q2-003 — Q2: curve corrected to Tommy's bands (×100, ×100, then ×1,000 to D13, ×10 after)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- The lead's ruling: D3 millions, D4 billions, D5 trillions, D13 ≈ 1e36, D200 ≈ 1e223. The G1 and G5 todo text is updated. [Work log](worklogs/claude/20261226-claude-v1-q2-003.md).
