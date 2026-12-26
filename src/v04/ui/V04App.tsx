@@ -94,7 +94,7 @@ import { cleanMotion, installPress, motionMode, recentPress, setMotionChoice, ty
 import { collect as collectFx } from './system/collect'; // Package D §6: collect and the odometer
 import { ladderRoot, useLadder } from './system/ladder'; // Package D §7: the reward ladder
 import { Segment } from './system/primitives';
-import { clockOf, liveEventsTick } from '../engine/liveEvents'; // v1.0 E3 live events (the tick is a no-op while the switch is off)
+import { clockOf, liveEventsTick } from './liveEvents/eager'; // v1.0 E3 live events: a stub; the tick loads lazily while the switch is on (bundle budget)
 import { LiveEventsHost } from './liveEvents/LiveEventsHost';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */

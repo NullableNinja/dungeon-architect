@@ -7079,3 +7079,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Entry measured with the same in-memory Vite build as Q3's perf-budget test (gzip level 9): before (HEAD 67981a95) entry JS 555,590; after 548,562, so −7,028 bytes on E3's branch alone.
 - E3's own eager code went from 75.7K to 36.5K raw. The lazy chunks are EventsHub 4,658, tick 2,909, RaidStrip 1,396, actions 593, HostImpl 486 and runtime 72 (gzip).
 - [Work log](worklogs/claude/20261226-claude-e3-027.md).
+
+<!-- change: 20261226-claude-e3-028 -->
+### 20261226-claude-e3-028 — LEAD SEAM: V04App takes the live-events tick from the eager stub
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for lead review.
+- Lead-owned file, separate commit: `import { clockOf, liveEventsTick } from './liveEvents/eager'` replaces the import from `../engine/liveEvents`, the index that pulled the whole events engine into the entry. Same names and signatures; the stub loads the real tick lazily while the switch is on.
+- `npx tsc --noEmit` 0; full vitest green (see 20261226-claude-e3-027); entry JS 555,590 → 548,562 gzip with both commits.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-028.md).
