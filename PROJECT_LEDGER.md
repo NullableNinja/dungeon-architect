@@ -7039,3 +7039,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-010 — S6: lock chips say why (Q1-012); the econV2 sale advice; caption contrast
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6, holding Unlocks). The "Opens after…" chip has a "?" ("What is this department?") that opens the department's Handbook page. The buyout pages add "“Good time to sell” means this sale doubles your partners’ bonus." only under `econV2`. The answer card's caption label passes axe (ink on mustard). Evidence: help-hub 27 passed; vitest 2663 passed, 2 failed (the known base art tests); phone e2e a11y + tabs 39 passed after the fixes. [Work log](worklogs/claude/20261226-claude-s6-010.md).
 
+
+<!-- change: 20261226-claude-v1-i1-007 -->
+### 20261226-claude-v1-i1-007 — I1: Town repaint reconciled (S7), v1-build 592d2cc, K1 tiles, S3/S4 caps, S5 Boardroom, S6 contrast fix in claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged S7 (d979a32, with v1-build e6eaee62 reconciled), claude/v1-build (592d2cc), K1 (e9c9f34), S3 (f8cf113), S4 (4577b2a), S5 (4325230) and S6 (a4203a9).
+- Gates on f76adedc: tsc 0; vitest 2,679 passed, 2 failed (inherited), 180 skipped (one v10-navigation load flake on the first run, passing on rerun); phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-007.md).
