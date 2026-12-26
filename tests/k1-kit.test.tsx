@@ -199,4 +199,17 @@ describe('K1 kit components', () => {
     click(host.querySelector('[data-dir="next"]')); expect(next).toHaveBeenCalledOnce();
     expect(host.querySelector('.k-btn--buy')!.textContent).toBe('Collect');
   });
+  it('S3: PortraitCard and ItemTile pass data attributes and overlay children through', () => {
+    const host = mount(<><PortraitCard art="m.webp" name="Rivet" data-uid="m-7" aria-describedby="why" className="is-pinned"><span className="cr-stamp">Merger</span><span className="ds-sr">pinned</span></PortraitCard>
+      <ItemTile art="b.webp" level={3} name="Bow" data-item="i-2"><span className="lock">L</span></ItemTile></>);
+    const card = host.querySelector('.k-pcard')!;
+    expect(card.getAttribute('data-uid')).toBe('m-7');
+    expect(card.getAttribute('aria-describedby')).toBe('why');
+    expect(card.classList.contains('is-pinned')).toBe(true);
+    expect(card.querySelector('.cr-stamp')!.textContent).toBe('Merger');
+    const tile = host.querySelector('.k-tile')!;
+    expect(tile.getAttribute('data-item')).toBe('i-2');
+    expect(tile.querySelector('.lock')).toBeTruthy();
+    expect(tile.getAttribute('aria-label')).toBe('Lv 3 C, Bow, Common');
+  });
 });

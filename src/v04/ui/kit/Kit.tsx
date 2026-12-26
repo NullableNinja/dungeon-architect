@@ -127,19 +127,26 @@ export function ToolRow({ count, children }: { count: ReactNode; children?: Reac
 
 /* ------------------------------------------------------------------------------------------------ tiles and cards */
 /**
+ * Extra button attributes a room can pass to a tile or card: data-* (e2e and delegated handlers), aria-describedby,
+ * aria-label (overrides the built name), id, title and pointer and keyboard handlers. Spread last, so they win.
+ */
+export type TileRest = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'onClick' | 'type' | 'style'> & { [data: `data-${string}`]: string | number | boolean | undefined };
+/**
  * A gold-framed item tile: the art centred, "Lv 21" bottom-left, a red diamond and the dark rarity letter bottom-right,
  * the wearer's portrait in the top-right corner. Selected = a rarity-coloured frame.
  * Its name starts with the visible text, "Lv 21 M", then the item, the rarity word and the wearer (WCAG 2.5.3, label in name).
  */
-export function ItemTile({ art: a, level, rarity = 'common', wearer, wearerName, selected, name, onClick, dim }: {
+export function ItemTile({ art: a, level, rarity = 'common', wearer, wearerName, selected, name, onClick, dim, children, className, ...rest }: {
   art: Art; level: ReactNode; rarity?: KitRarity; wearer?: Art; wearerName?: string; selected?: boolean; name: string; onClick?: () => void; dim?: boolean;
-}) {
+  /** overlays inside the tile (a lock, a stamp, a select check, screen-reader text) */ children?: ReactNode; className?: string;
+} & TileRest) {
   const r = RARITY[rarity];
-  return <button type="button" className={cx('k-tile', 'k-tile--item', 'ds-press', dim && 'is-dim')} style={rcStyle(rarity)} aria-pressed={!!selected}
-    aria-label={`Lv ${typeof level === 'string' || typeof level === 'number' ? level : ''} ${r.letter}, ${name}, ${r.name}${wearer ? `, worn${wearerName ? ` by ${wearerName}` : ''}` : ''}`} onClick={onClick} data-rarity={rarity}>
+  return <button type="button" className={cx('k-tile', 'k-tile--item', 'ds-press', dim && 'is-dim', className)} style={rcStyle(rarity)} aria-pressed={!!selected}
+    aria-label={`Lv ${typeof level === 'string' || typeof level === 'number' ? level : ''} ${r.letter}, ${name}, ${r.name}${wearer ? `, worn${wearerName ? ` by ${wearerName}` : ''}` : ''}`} onClick={onClick} data-rarity={rarity} {...rest}>
     {art(a)}
     {wearer != null && <span className="k-wearer" aria-hidden="true">{art(wearer, 'k-wearer-img')}</span>}
     <span className="k-tile-foot" aria-hidden="true"><span className="k-tile-lv">Lv {level}</span>{' '}<i className="k-gem" />{' '}<span className="k-rar">{r.letter}</span></span>
+    {children}
   </button>;
 }
 /** A grid of tiles, 4 across (List rooms). */
@@ -150,11 +157,12 @@ export function TileGrid({ children, label, cols = 4 }: { children: ReactNode; l
  * A portrait card, 3 across (Crew, Bestiary, Directors): a tinted portrait with a dungeon tag, the name, "Lv 26 · Tank",
  * "30.0K Power" in teal, a rule, then the dungeon or status. `idle` paints the foot in mustard ink.
  */
-export function PortraitCard({ art: a, tint, tag, name, meta, power, foot, idle, selected, onClick, cover }: {
+export function PortraitCard({ art: a, tint, tag, name, meta, power, foot, idle, selected, onClick, cover, children, className, ...rest }: {
   art: Art; tint?: string; tag?: ReactNode; name: string; meta?: ReactNode; power?: ReactNode; foot?: ReactNode; idle?: boolean; selected?: boolean; onClick?: () => void;
   /** art is a two-pose strip: show the first pose cropped to cover (the game's sprite sheets) */ cover?: 'strip';
-}) {
-  return <button type="button" className={cx('k-pcard', 'ds-press', idle && 'is-idle')} aria-pressed={selected == null ? undefined : selected} onClick={onClick}>
+  /** overlays inside the card (the Merger stamp, the pin, the select check, screen-reader text); the card is position: relative */ children?: ReactNode; className?: string;
+} & TileRest) {
+  return <button type="button" className={cx('k-pcard', 'ds-press', idle && 'is-idle', className)} aria-pressed={selected == null ? undefined : selected} onClick={onClick} {...rest}>
     <span className="k-pcard-art" style={tint ? { ['--tint' as string]: tint } : undefined}>
       {cover === 'strip' && typeof a === 'string' ? <span className="k-pcard-pic" style={{ backgroundImage: `url("${a}")` }} aria-hidden="true" /> : art(a)}
       {tag != null && <span className="k-pcard-tag">{tag}</span>}
@@ -163,6 +171,7 @@ export function PortraitCard({ art: a, tint, tag, name, meta, power, foot, idle,
     {meta != null && <span className="k-pcard-meta">{meta}</span>}
     {power != null && <span className="k-pcard-pow">{power} Power</span>}
     {foot != null && <span className="k-pcard-foot">{foot}</span>}
+    {children}
   </button>;
 }
 export function PortraitGrid({ children, label }: { children: ReactNode; label: string }) {
