@@ -6230,3 +6230,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s3-002 -->
 ### 20261226-claude-v1-s3-002 — merge `claude/v1-build` (243ff90) into `claude/v1-s3`
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-002.md).
+
+<!-- change: 20261226-claude-v1-s4-001 -->
+### 20261226-claude-v1-s4-001 — S4: Gear rebuilt to Tommy's mock-up (Inventory, docked item card, Forge and Treasury in paper)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1.
+- Inventory now has the mock-up's count line with Equip best and a ⋯ menu, slot chips, a Rarity dropdown and a 4-up gold-framed grid (level, affix, rarity letter, wearer's face). A docked card shows the stats now → next, the affix and one Upgrade. The full item file is one tap away. Forge and Treasury are restyled. No rule or price changes.
+- Prices still show bones and gold until E9 folds bones into gold. gear.css 137 → 136 selectors.
+- Gates: tsc 0; vitest 2,576 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-001.md).
