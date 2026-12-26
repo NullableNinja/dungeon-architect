@@ -6790,3 +6790,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - New Town batch **S4**: `events`, 600×900, base, lit, `shred` ×3, emblem and door (doc 72 D10, asked for by E3 and S7). Added to the validator, the processor and compose_repaint, with its brief in the town-library README.
 - Evidence: Town validator PASS 101 (unchanged); the Python art tests OK (10 and 5).
 - Queue item 33 needs the corrected files, and S4 needs a queue row. [Work log](worklogs/claude/20261226-claude-v1-a1-012.md).
+
+<!-- change: 20261226-claude-v0320-live-001 -->
+### 20261226-claude-v0320-live-001 — v0.32.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.32.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 84b3bd4 (bundle index-BSiuw_SJ.js) after 60 s. Live phone smoke: 155 passed .
