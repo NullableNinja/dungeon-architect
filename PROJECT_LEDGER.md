@@ -6110,3 +6110,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
   - new build sessions replacing the design-only sessions, which declined src/ work;
   - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-e3b-001 -->
+### 20261226-claude-e3b-001 — E3b: rotation mini-game engines (Party Floor, Expense Reports, Auditor, Budget Wheel, Casual Friday, Vending Machine, Petty Cash stub)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b, `claude/v1-e3b`). Doc 72 phase 2, as recommended.
+- New pure modules in `src/v04/engine/liveEvents/events/`, each play on its own seeded stream; nothing imports them yet (E3's core wires them), so replays and golden saves are unchanged.
+- Evidence: tsc 0; `tests/liveEvents-games.test.ts` 24 passed. [Work log](worklogs/claude/20261226-claude-e3b-001.md).
