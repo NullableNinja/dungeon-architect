@@ -84,8 +84,10 @@
   }
   /** Bottom bar: Town · Dungeons · Defend · Crew · HQ. active = tab id; badges = { town: 'dot'|n }; defend = { label, sub, compact, state } */
   const TABS = [['town', 'Town', 'town/tavern-base.webp', 'lane1/town'], ['dungeons', 'Dungeons', 'ui/ui-dungeons.webp', 'lane1/dungeons'], ['defend'], ['crew', 'Crew', 'ui/ui-crew.webp', 'lane2/crew'], ['hq', 'HQ', 'ui/ui-company.webp', 'lane4/hq']];
-  function bar(active = 'town', { badges = {}, defend = {} } = {}) {
+  function bar(active = 'town', { badges = {}, defend = {}, hide = [] } = {}) {
+    /* hide: tab ids not unlocked yet (the D1 intro reveals tabs one by one); their slot stays empty so nothing jumps */
     return `<nav class="ds-bar5" aria-label="Main">` + TABS.map(([id, label, img, href]) => {
+      if (hide.includes(id)) return '<span aria-hidden="true"></span>';
       if (id === 'defend') {
         const compact = defend.compact ? ' ds-defend--compact' : '';
         return `<button type="button" class="ds-defend ds-press${compact}" ${defend.state ? `data-state="${defend.state}"` : ''} data-goto-room="${KIT}../lane1/raid/index.html"><b>${esc(defend.label || 'Defend')}</b>${defend.sub ? `<small>${esc(defend.sub)}</small>` : ''}</button>`;

@@ -5431,3 +5431,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-orch-005 — Redesign v2: Dungeon 1 intro and Bestiary workstreams join the gallery
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
 - ROOMS.md gains `intro/` (owns the D1 beat list) and `bestiary/`; the onboarding hand-off is now intro → Lane 1 surfaces, Lane 5 after D1. Review and gallery tools cover both. [Work log](worklogs/claude/20261226-claude-redesign-orch-005.md).
+
+<!-- change: 20261226-claude-redesign-orch-006 -->
+### 20261226-claude-redesign-orch-006 — Redesign v2 kit: hideable tabs for the Dungeon 1 intro
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. K.bar takes `hide` so tabs can unlock one by one. [Work log](worklogs/claude/20261226-claude-redesign-orch-006.md).
