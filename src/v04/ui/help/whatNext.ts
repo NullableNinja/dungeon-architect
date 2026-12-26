@@ -23,7 +23,7 @@ import { idleMonsters } from '../../engine/staffing';
 import { promotionReason } from '../../engine/whyNot';
 import { uxNextSteps } from '../ux2/nowSteps';
 
-export type AnswerKind = 'raid' | 'report' | 'step' | 'caught-up';
+export type AnswerKind = 'ready' | 'raid' | 'report' | 'step' | 'caught-up';
 export interface WhatNext {
   kind: AnswerKind;
   /** The main row (absent only when all caught up). */
@@ -48,9 +48,19 @@ function freeHireFor(c: CompanyState, s: NextStep): NextStep | null {
     why: `Nobody is idle, so moving a guard empties another room. Hire first (free for ${left} more), then move one into the ${GATE_NAME[s.go.boss]}.` };
 }
 
+/**
+ * The engine's "Ready for Dungeon N" prompt (doc 70 §3.6.6, `engine/progression.readyForNext`, on claude/v1-features).
+ * The shape is passed in, so this module builds before progression.ts reaches claude/v1-build; the app passes the
+ * engine's result once it does. Its text is the engine's own (never written here).
+ */
+export interface ReadyPrompt { ready: boolean; next: number | null; text: string }
+export interface WhatNextOptions { ready?: ReadyPrompt | null }
+
 /** "What should I do next?" for this company, time and day. Deterministic. */
-export function whatNext(c: CompanyState, now: number, today: string): WhatNext {
+export function whatNext(c: CompanyState, now: number, today: string, opts: WhatNextOptions = {}): WhatNext {
   const waiting = promotionWaiting(c);
+  // Doc 70 §3.6.6: Ready for Dungeon N outranks every other suggestion (a raid in progress still has to finish first).
+  const ready = opts.ready?.ready && opts.ready.next !== null && !c.raid ? opts.ready : null;
   if (c.raid) {
     const n = c.raid.dungeon;
     return { kind: 'raid', more: [], waiting, step: { id: 'resume-raid', text: `Finish the raid at ${dname(c, n)}`, why: 'A party is inside. Defend takes you back to the board.', cost: 'Free', free: true, go: { dungeon: n } } };
@@ -62,6 +72,10 @@ export function whatNext(c: CompanyState, now: number, today: string): WhatNext 
   // An Incident Report on the board: its Next raid is the engine's "Win raids", so the report takes that row's place.
   const report = c.lastOutcome ? reportStep(c, c.lastOutcome) : null;
   if (report) rows = rows.filter(r => !r.id.startsWith('raid:'));
+  if (ready) {
+    const step: NextStep = { id: `ready:${ready.next}`, text: `Ready for Dungeon ${ready.next}`, why: ready.text, cost: 'Free', free: true, go: { dungeon: ready.next! } };
+    return { kind: 'ready', step, more: (report ? [report, ...rows] : rows).slice(0, 2), waiting };
+  }
   const [step, ...more] = rows;
   if (!step) return report ? { kind: 'report', step: report, more: [], waiting } : { kind: 'caught-up', more: [], waiting };
   return { kind: 'step', step, more: (report ? [report, ...more] : more).slice(0, 2), waiting, context: lostContext(c) };

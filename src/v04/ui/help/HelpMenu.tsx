@@ -25,7 +25,7 @@ import { movesFor } from './moved';
 import { CHAPTERS, matches } from './questions';
 import type { PageId } from './handbookCore';
 import { runStep, stepTarget } from './runStep';
-import { whatNext, type WhatNext } from './whatNext';
+import { whatNext, type ReadyPrompt, type WhatNext } from './whatNext';
 import './hub.css';
 
 export interface QuickSettings { textSize: TextSize; sound: boolean; motion: MotionChoice }
@@ -38,6 +38,13 @@ export interface HelpMenuProps {
   onSettings: () => void;
   onHandbook: (page?: PageId) => void;
   onAtoZ: () => void;
+  /** The engine's Ready prompt (progression.readyForNext), once it reaches claude/v1-build; it outranks every row. */
+  ready?: ReadyPrompt | null;
+  /**
+   * The walkthrough's gate for the answer (`introAllows(company, 'next_step')`, E6): false hides the card (hidden means
+   * absent: during Dungeon 1 the walkthrough is the only guide voice). Search, settings and the help rows stay.
+   */
+  showNext?: boolean;
   /** Fixed time and day (tests and shots); live by default. */
   now?: number;
   today?: string;
@@ -64,7 +71,7 @@ export function HelpMenu(p: HelpMenuProps) {
 export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () => void }) {
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date())), [p.company, p.now, p.today]);
+  const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date()), { ready: p.ready }), [p.company, p.now, p.today, p.ready]);
   const run = (s: NextStep) => {
     play('tap'); p.onClose();
     // A finished report covers the board: a row that needs the board files it first (as the report's own Stations link does).
@@ -77,7 +84,7 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
       <input ref={input} type="search" placeholder="Find a room or a rule" aria-label="Find a room or a rule" value={q} onChange={e => setQ(e.target.value)} data-help-search />
     </label>
     {q.trim() ? <SearchResults company={p.company} q={q} onGo={t => { p.onClose(); p.go(t); }} onRule={page => { p.onClose(); p.onHandbook(page); }} /> : <>
-      <NextCard answer={answer} onRun={run} />
+      {p.showNext !== false && <NextCard answer={answer} onRun={run} />}
       <div className="hh-section"><h2>Quick settings</h2><small>change at once</small></div>
       <div className="hh-quick">
         <Quick label="Text size" value={p.quick.textSize} options={[['normal', 'Normal'], ['large', 'Large']]} onChange={textSize => p.onQuick({ textSize })} />

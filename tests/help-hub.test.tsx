@@ -92,6 +92,25 @@ describe('What should I do next?', () => {
     expect(whatNext({ ...c, lossStreak: 1 }, NOW, TODAY).context ?? 'Your last raid was lost. Fix this first.').toBe('Your last raid was lost. Fix this first.');
     expect(whatNext({ ...c, lossStreak: 0 }, NOW, TODAY).context).toBeUndefined();
   });
+  it('Ready for Dungeon N outranks every other row (doc 70 §3.6.6), in the engine\'s words; a raid still finishes first', () => {
+    const c = fixture('3h');
+    const ready = { ready: true, next: 4, text: 'Ready for Dungeon 4: your gold goes further there.' };
+    const a = whatNext(c, NOW, TODAY, { ready });
+    expect(a.kind).toBe('ready');
+    expect(a.step!.text).toBe('Ready for Dungeon 4');
+    expect(a.step!.why).toBe(ready.text);
+    expect(stepTarget(a.step!)).toEqual({ room: 'dungeons' });
+    expect(a.more[0]!.id).toBe('read-report'); // the 3h report, then the old first row
+    expect(whatNext(c, NOW, TODAY, { ready: { ...ready, ready: false } }).kind).not.toBe('ready');
+    expect(whatNext(fixture('raid-roll'), NOW, TODAY, { ready }).kind).toBe('raid');
+  });
+  it('the walkthrough can hide the answer (hidden means absent); search, settings and help stay', () => {
+    const html = renderToStaticMarkup(<HelpHub company={fixture('fresh')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} showNext={false} />);
+    expect(html).not.toContain('data-next-answer');
+    expect(html).toContain('Find a room or a rule');
+    expect(html).toContain('data-menu="settings"');
+  });
   it('says why promotion is not ready yet, when it is not', () => {
     const a = whatNext(newCompany('s6-promo', 0), NOW, TODAY);
     expect(a.waiting).toMatch(/^Promotion: train every attribute to 10/);
