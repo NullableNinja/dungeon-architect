@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { decodeSave } from '../src/v04/engine/save';
@@ -18,7 +18,7 @@ import { CORES } from '../src/v04/engine/types';
 import { EXIT_INTERVIEW } from '../src/v04/engine/data07';
 import { partiesToClear } from '../src/v04/engine/data05';
 import { announceMark } from '../src/v04/engine/unlocks';
-import { DungeonsScreen, AUTO_LOSS_LIMIT } from '../src/v04/ui/DungeonsScreen';
+import { DungeonsScreen, AUTO_LOSS_LIMIT, prefetchStatement } from '../src/v04/ui/DungeonsScreen';
 import { StaffPicker, moveCandidate } from '../src/v04/ui/ManageDrawer';
 import { FIRST_HOME_TOUR } from '../src/v04/ui/guide/tours';
 import { emptyBossDesk } from '../src/v04/ui/guide/Cues';
@@ -47,6 +47,8 @@ const lostOutcome = (raidNo = 2): RaidOutcome => ({ dungeon: 1, raidNo, won: fal
 
 let host: HTMLDivElement, root: Root;
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); resetBigCalls(); resetStopCues(); });
+// the Quarterly Statement is a lazy chunk (bundle budget); loaded once here, it renders synchronously like before
+beforeAll(async () => { await prefetchStatement(); });
 afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; vi.useRealTimers(); });
 const mount = (ui: React.ReactNode) => reactAct(() => root.render(ui));
 

@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { addXp, soulCap } from '../src/v04/engine/actions';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { claimIncome, dungeonOf, newDungeon } from '../src/v04/engine/dungeon';
@@ -22,6 +22,8 @@ import {
   BACKUP_KEEP, backupList, createCompanyWriter, freeSaveSpace, holdCompanyLock, pruneBackups, readRev, requestPersistence, writeBackup, type LockLike,
 } from '../src/v04/ui/saveSlot';
 import { createSaveScheduler } from '../src/v04/ui/saveScheduler';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 /**
  * v0.9.2 Team A, "saves and safety" (docs/41_AUDIT_ROADMAP.md): R-001, R-002, R-003, R-004, R-071, R-097, R-065,

@@ -41,7 +41,8 @@ const emoji = /\p{Extended_Pictographic}/u;
 const blocker = (s: { free: boolean; id: string }) => s.free && !s.id.startsWith('raid:');
 
 // v1.0 S6 (bundle budget): the Spotlight's overlay is its own chunk; load it once so the host renders it in the same pass.
-beforeAll(async () => { await preloadSpotlight(); }, 60_000);
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // K1: the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await preloadSpotlight(); await prefetchStatement(); }, 60_000); // both lazy chunks loaded once, so they render synchronously as before
 
 describe('R-049 the next-step helper', () => {
   it('8 h golden save: the first row is "Post 9 idle monsters", then the empty Chair, all free', () => {

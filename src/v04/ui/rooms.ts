@@ -27,9 +27,9 @@ import { THEME_IDS } from '../engine/types'; // the 13 Lord seats (doc 57)
  * Dungeons, Crew, HQ) around Defend; the Tavern (Hire), Gear and Company are drill-ins opened from the Town's buildings,
  * Crew and Company HQ.
  */
-export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company';
+export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company' | 'branches';
 export type BarItem = 'town' | 'dungeons' | 'crew' | 'hq';
-export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company'];
+export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company', 'branches'];
 /** The tab roots: no title bar (the bar says where you are); Back from one goes to the Town. */
 export const isTabRoot = (r: Room): r is BarItem => r === 'town' || r === 'dungeons' || r === 'crew' || r === 'hq';
 
@@ -42,13 +42,15 @@ export const ROOM: Record<Room, RoomInfo> = {
   hq: { name: 'Company HQ', icon: 'company', line: 'Every department in one place', help: 'promotion', explainer: null },
   gear: { name: 'Gear', icon: 'blacksmith', line: 'Inventory, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Company', icon: 'promotion', line: 'Rank, promotion and training', help: 'promotion', explainer: 'company' },
+  // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
+  branches: { name: 'Branch Offices', icon: 'gold', line: 'Gold from your cleared dungeons', help: 'managers', explainer: null },
 };
 
 /**
  * One level up when a room was not opened from somewhere else (Back, Escape and the title bar's ‹). The Town is the
  * root; a drill-in normally goes back to where it was opened from (V04App remembers that).
  */
-export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq' };
+export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq' };
 /** The bar item a room belongs under: a tab root is its own; a drill-in sits under the room it goes back to. */
 export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => (isTabRoot(room) ? room : back ? barOf(back) : 'town');
 /** Root first, ending with `room` ("Dungeons › Company HQ › Gear" is shortened to "Company HQ › Gear" in the header). */
@@ -200,6 +202,7 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Board Meeting envelopes', where: 'HQ › Company › Board Meeting', target: { room: 'company', company: 'board_meeting' }, feature: 'board_meetings' }, // v1.0 R-061
   { name: 'Board of Directors', where: 'HQ › Company › Board of Directors', target: { room: 'company', company: 'directors' }, feature: 'directors' },
   { name: 'Boss rooms and staffing', where: 'Dungeons › tap a boss room', target: { room: 'dungeons' } },
+  { name: 'Branch Offices (supervisors, Level up best)', where: 'HQ › Branch Offices, or the Town', target: { room: 'branches' } }, // S5: its own room
   { name: 'Careers', where: 'Crew › open a monster (level 10+)', target: { room: 'crew' }, feature: 'careers' },
   { name: 'Case Files', where: 'HQ › Company › Case Files', target: { room: 'company', company: 'case_files' }, feature: 'case_files' },
   { name: 'Collect supervisor income', where: 'Dungeons › Supervisor chip, or Collect near Defend', target: { room: 'dungeons' } },

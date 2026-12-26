@@ -3,7 +3,7 @@
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { reachableTiles } from '../src/v04/engine/board';
 import { dungeonOf, layoutOf, type BoardTile } from '../src/v04/engine/dungeon';
@@ -30,6 +30,8 @@ import { RaidView } from '../src/v04/ui/RaidView';
 import { TavernScreen } from '../src/v04/ui/TavernScreen';
 import type { Act } from '../src/v04/ui/act';
 import type { MonsterInstance } from '../src/v04/engine/types';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;

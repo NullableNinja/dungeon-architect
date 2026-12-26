@@ -30,6 +30,7 @@ import { WhyNot } from './guide/Cues';
 import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v09-remodel.css';
 import { RemodelRead } from './hq/RemodelRead'; // S5 for R5: the read first
+import type { NavTarget } from './rooms';
 import './drag/drag.css'; // after the editor's own sheet: the one-screen layout overrides the scrolling form
 import { SHAPE_TEXT, shapeFamily, type ShapeId } from '../engine/board'; // v0.12
 import { renovateBlock, renovateFloorPlan, renovatePreview, unlockedShapes } from '../engine/reshape'; // v0.12
@@ -79,9 +80,9 @@ const say = (text: string) => announce(text, { kind: 'toast' });
  * S5 for R5 (the lead, after Tommy's playtest): Remodel opens on the read (how the next party does here, what each remodel
  * would do, the board, one primary). "Edit by hand" opens the full editor. Endless boards open straight on the editor.
  */
-export function FranchiseEditor({ start = 'read', ...props }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string }; /** 'edit' skips the read (tests, deep links) */ start?: 'read' | 'edit' }) {
+export function FranchiseEditor({ start = 'read', onGo, ...props }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string }; /** 'edit' skips the read (tests, deep links) */ start?: 'read' | 'edit'; /** leave for another room (the read's crew lever) */ onGo?: (t: NavTarget) => void }) {
   const [hand, setHand] = useState(!!props.endless || start === 'edit');
-  return hand ? <RemodelEditor {...props} /> : <RemodelRead company={props.company} act={props.act} n={props.n} onClose={props.onClose} onEdit={() => setHand(true)} />;
+  return hand ? <RemodelEditor {...props} /> : <RemodelRead company={props.company} act={props.act} n={props.n} onClose={props.onClose} onEdit={() => setHand(true)} onGo={onGo} />;
 }
 
 function RemodelEditor({ company, act, n, onClose, endless }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string } }) {
@@ -156,7 +157,13 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
   const tones = useMemo(() => { const t: Record<number, 'ok' | 'warn' | 'bad'> = {}; for (const v of verdicts.values()) if (v.at !== 'tray') t[v.at] = dropTone(v); return t; }, [verdicts]);
   const says = useMemo(() => { if (!carry) return undefined; const s: Record<number, string> = {}; for (const v of verdicts.values()) if (v.at !== 'tray') s[v.at] = dropSays(v, carry.name, tileLabel(d, v.at)); return s; }, [verdicts, carry, d]);
   // ---- edits: one drop (or one designed plan, one code) is one undo step
-  const record = (step: RemodelOp[]) => { setSteps(s => [...s, step]); setRedo([]); setError(null); setDone(null); setFailed(false); };
+  // Q1 (S5): a step that changes nothing (two rooms of the same kind and level swapped) is not a change: say so, record nothing
+  const record = (step: RemodelOp[]) => {
+    let after: CompanyState | null = null;
+    try { after = step.reduce((x, op) => applyOp(x, n, op), draft); } catch { after = null; }
+    if (after && planKey(after, n) === planKey(draft, n)) { setError('That changes nothing: both are the same kind of tile at the same level.'); say('That changes nothing.'); return false; }
+    setSteps(s => [...s, step]); setRedo([]); setError(null); setDone(null); setFailed(false); return true;
+  };
   /** Add an edit to the draft if the engine accepts it; otherwise say why. */
   const push = (...next: RemodelOp[]) => {
     if (locked) return;
@@ -179,7 +186,7 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
     say(`Picked up ${next.name}.${next.via === 'tap' ? ' Tap a lit place, or tap it again to put it down.' : ''}${left}`);
   }
   function apply(v: DropVerdict, by: Carry) {
-    record(v.ops);
+    if (!record(v.ops)) { setCarry(null); setHover(null); setSelected(null); return; }
     const spot = v.at === 'tray' ? null : slotSpot(v.at);
     const lines = [...v.gained.map(id => `+1 ${SYNERGIES[id].name}`), ...v.lost.map(id => `−1 ${SYNERGIES[id].name}`)];
     if (spot && lines.length) setFloats({ key: Date.now(), x: spot.x + spot.w / 2, y: spot.y, lines });
@@ -400,10 +407,10 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
       <div><span className="v6-label">Remodel · {where}</span><h1>Review changes</h1></div>
       <button type="button" className="v4-secondary v8-done" onClick={() => setReview(false)}>Back</button>
     </header>
-    <ReviewPanel company={company} n={n} preview={preview} draft={draft} />
+    <ReviewPanel company={company} n={n} preview={preview} draft={draft} changes={describeSteps(company, n, steps)} />
     <div className="v9-footer">
       <button type="button" className="v4-secondary" onClick={() => setReview(false)}>Keep editing</button>
-      <button type="button" className="v4-primary" disabled={!preview.ok} onClick={confirm} data-remodel-confirm>Confirm remodel{preview.gold < 0 ? ` · ${abbreviate(-preview.gold)} gold` : ''}</button>
+      <button type="button" className="v4-primary" disabled={!preview.ok} onClick={confirm} data-remodel-confirm>Confirm remodel{preview.gold < 0 ? ` · ${abbreviate(-preview.gold)} gold` : ''}<WhyNot reason={preview.ok ? null : preview.reason ?? 'Nothing to confirm yet.'} /></button>
     </div>
   </div>;
 
@@ -420,7 +427,7 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
   const hint = locked ? 'Showing the current floor plan.'
     : carry ? `Carrying ${carry.name}: ${carry.via === 'tap' ? 'tap a lit place' : 'drop it on a lit place'}${'from' in carry.what ? ', or the tray to sell it' : ''}.${carry.via === 'tap' ? ' Tap it again to put it down.' : ''}`
     : selected !== null && tile?.kind === 'corridor' ? 'Empty corridor selected: pick a component below, or tap a tile to move it here.'
-    : 'Drag a tile to swap or move it, or a component onto the plan. Or tap one, then a lit place.';
+    : 'Tap a room, then tap where it should go.';
   return <div ref={rootRef} className={`v8-editor v9-remodel dl-editor${carry ? ' dl-carrying' : ''}${carry?.via === 'drag' ? ' dl-dragging' : ''}`} role="dialog" aria-modal="true" aria-label={`Remodel ${name}`} data-franchise-editor tabIndex={-1}>
     <header className="v8-head dl-head">
       <button type="button" className="v4-secondary v8-done" onClick={() => (ops.length ? setAskDiscard(true) : onClose())}>{ops.length ? 'Discard' : 'Close'}</button>
@@ -531,11 +538,15 @@ export function PlanThumb({ d, changed, label }: { d: DungeonState; changed: rea
   </figure>;
 }
 
-export function ReviewPanel({ company, n, preview, draft }: { company: CompanyState; n: number; preview: RemodelPreview; draft?: CompanyState }) {
+export function ReviewPanel({ company, n, preview, draft, changes = [] }: { company: CompanyState; n: number; preview: RemodelPreview; draft?: CompanyState; /** Q1 (S5): each change in words */ changes?: readonly string[] }) {
   const before = dungeonOf(company, n);
   const notice = breakRoomNotice(preview.toBreakRoom);
   const names = (ids: readonly string[]) => ids.map(id => SYNERGIES[id as keyof typeof SYNERGIES]?.name ?? id).join(', ');
   return <div className="v9-review">
+    {changes.length > 0 && <section className="v9-review-card" aria-label="Changes" data-review-changes>
+      <h2 className="v8-h">Changes</h2>
+      <ul>{changes.map((line, i) => <li key={i}>{line}</li>)}</ul>
+    </section>}
     {draft && <section className="v9-review-card" aria-label="Floor plan" data-review-thumbs>
       <h2 className="v8-h">Floor plan</h2>
       <div style={{ display: 'flex', gap: 12, justifyContent: 'space-around', flexWrap: 'wrap' }}>
@@ -569,6 +580,25 @@ export function ReviewPanel({ company, n, preview, draft }: { company: CompanySt
   </div>;
 }
 
+
+/** Q1 (S5): each step of a draft in words, read on the plan as it was before that step ("Spare Chair Store ↔ Lamp Repair"). */
+export function describeSteps(company: CompanyState, n: number, steps: readonly RemodelOp[][]): string[] {
+  const out: string[] = [];
+  let x = company;
+  for (const step of steps) {
+    const d = dungeonOf(x, n);
+    const parts = step.map(op => op.op === 'swap' ? `${tileLabel(d, op.a)} ↔ ${tileLabel(d, op.b)}`
+      : op.op === 'buy' ? `New ${componentName(componentOf(op.id))} at place ${op.slot}`
+      : op.op === 'remove' ? `${tileLabel(d, op.slot)} sold`
+      : op.op === 'fit' ? `${tileLabel(d, op.slot)} fitted out (+1 level)`
+      : op.op === 'retrap' ? `${tileLabel(d, op.slot)} → ${trapText(op.trap).name}`
+      : op.op === 'reset' ? 'Back to the standard floor plan' : 'A pasted layout code');
+    out.push(parts.join(' · '));
+    try { x = step.reduce((y, op) => applyOp(y, n, op), x); } catch { break; }
+  }
+  return out;
+}
+
 /** The one-line cost of a draft, for the footer. */
 export function costLine(p: RemodelPreview): string {
   const gold = p.gold < 0 ? `${abbreviate(-p.gold)} gold` : p.gold > 0 ? `${abbreviate(p.gold)} gold back` : 'no gold';
@@ -576,6 +606,8 @@ export function costLine(p: RemodelPreview): string {
 }
 /** The live floor plan of dungeon n (a successful remodel always changes it: an unchanged draft cannot be confirmed). */
 const tilesKey = (c: CompanyState, n: number) => JSON.stringify(dungeonOf(c, n).tiles);
+/** What a player can see of a plan: each tile's kind, trap, level and fit-out (a step that leaves this alone changes nothing). */
+const planKey = (c: CompanyState, n: number) => JSON.stringify(dungeonOf(c, n).tiles.map(t => [t.kind, t.trap ?? '', t.level, t.fit ?? 0]));
 const summaryLines = (p: RemodelPreview): string[] => [
   `${costLine(p).replace(/^./, ch => ch.toUpperCase())}.`,
   `Synergies ${p.synergiesBefore.length} → ${p.synergiesAfter.length}; supervisor income +${p.incomePctAfter}%.`,
