@@ -9666,3 +9666,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - `etaText`.
 - Training prices are read live, so E1b's flattening shows up automatically.
 - Evidence: tsc 0; vitest 3344 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-009.md).
+
+<!-- change: 20261226-claude-v1-a1-013 -->
+### 20261226-claude-v1-a1-013 — A1: Town S5 brief: Store, Bestiary and Endless facades
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1), on the lead's request. Branch `claude/v1-a1`.
+- New batch S5: `store`, `bestiary` and `endless`, each 600×900, base and lit, with emblem and door, the same as S4.
+- Added to the validator, the processor and compose_repaint. The brief and prompt are in the town-library README.
+- Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261226-claude-v1-a1-013.md).
+
+<!-- change: 20261226-claude-v1-a1-014 -->
+### 20261226-claude-v1-a1-014 — ChatGPT queue: items 34 (Town S4 Events) and 35 (Town S5 Store, Bestiary, Endless); rows 32 and 33 match their revised briefs
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1), on the lead's request. This is a lead-owned file, so it is a separate commit. Rows 34 and 35 are GO after 33, and the run order is updated. [Work log](worklogs/claude/20261226-claude-v1-a1-014.md).

@@ -36,3 +36,27 @@ The live events get their own place on Main Street. It is one facade in the S1�
 | `events` | **Events**: a narrow office front dressed for the event, with paper bunting strung across its own front, a shredder visible in the ground-floor window, a cork board of notices in the upper window, and a pictorial emblem banner (a party popper crossed with a shredded memo, no words) | 600 × 900 | base, lit, `shred` ×3 (paper ribbons spilling from the shredder in the window) |
 
 Deliver it like S1–S3: `codex/town-s4`, a staged or canonical layout (`compose_repaint.py` folds a staged `repaint/manifest-s4.json`), and `validate.py --batch S4 --strict` printing `PASS: 5 files`. The lit layer must glow: warm windows and silhouettes, as on the Tavern and Forge.
+
+## S5: the Store, the Bestiary and the Endless Dungeon (the lead, 2026-12-26)
+
+Three more places on the street, built exactly like S4's `events`: painted papercraft scene pieces in the S1–S3 style and camera (`TOWN_ART_REQUEST.md` §1–§2), with no white die-cut edge and no text or numerals. Each is 600 × 900 with the ground line on the bottom edge, eye level 300 px, a 260 px ground floor, 180 px upper floors, a 190 px door on a 30 px step, the roofline within the top 120 px, and a pictorial emblem banner. The `emblem` and `door` boxes go in the manifest.
+
+| id | Piece | Size (px, 2×) | Layers |
+|---|---|---|---|
+| `store` | **Store**: the company shop, a gift counter behind a bow window. Shelves of branded mugs, plush imps and boxed merchandise, a brass bell over the door, a striped awning. Emblem: a ribboned gift box. | 600 × 900 | base, lit |
+| `bestiary` | **Bestiary**: a records archive and field museum. Tall arched windows show specimen jars, mounted skulls and card-index drawers; there are stone steps and a bronze lamp. Emblem: an open ledger with a claw mark. | 600 × 900 | base, lit |
+| `endless` | **Endless** ("Overtime"): a narrow stairwell tower that seems to sink below the pavement. A spiral stair shows through slit windows, and a lift dial is stuck past its last floor. It is lit late, with the upper windows burning when the street is dark. Emblem: a descending spiral. | 600 × 900 | base, lit |
+
+**The lit layer must glow**: warm windows with silhouettes and the door ajar, as on the Tavern and Forge. `validate.py --strict` checks this (at least 3% of the changed pixels reach L* 75).
+
+**Delivery:**
+- Branch `codex/town-s5`, either canonical or staged (`repaint/manifest-s5.json`; `compose_repaint.py` folds it).
+- `python3 -I art-source/town-library/validate.py --batch S5 --strict` must print `PASS: 6 files`.
+- A contact sheet `gallery/s5-street.webp` with the three facades beside S1's Tavern and Head Office on the road, unlit and lit, and each in the A4 phone crop.
+- A ledger entry and a work log.
+
+> Copy-paste prompt: "Make Dungeon Architect's Town batch S5 exactly as the S5 section of `art-source/town-library/README.md`
+> says: the `store`, `bestiary` and `endless` facades, 600 × 900, base and lit, painted in the S1–S3 Town style and camera
+> (read `docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md` §1–§2 and look at Tommy's mock first). No die-cut edge, no
+> text, emblem and door boxes in the manifest, the validator `--batch S5 --strict` PASS, the contact sheet, a PR from
+> `codex/town-s5`."
