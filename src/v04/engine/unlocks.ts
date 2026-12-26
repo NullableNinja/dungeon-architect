@@ -167,7 +167,7 @@ export function duplicateTrio(c: CompanyState, count = 3): { type: MonsterId; ra
   const groups = new Map<string, number>();
   for (const m of c.monsters) {
     const rarity = monsterRarity(m);
-    if (!promotionTarget(rarity)) continue;
+    if (!promotionTarget(rarity, c)) continue; // v1 E8: c = the caps
     const key = `${m.type}|${rarity}`;
     const n = (groups.get(key) ?? 0) + 1;
     groups.set(key, n);

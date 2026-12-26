@@ -1,0 +1,217 @@
+// v1.0 E6 (docs/74): the Dungeon 1 walkthrough engine — beats, unlock gates, hidden tabs and the save slice.
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { newPlayerCompany } from '../src/v04/engine/newPlayer';
+import { FEATURES } from '../src/v04/engine/features';
+import { finishRaid, startRaid } from '../src/v04/engine/raid';
+import { hire } from '../src/v04/engine/actions';
+import { newDungeon } from '../src/v04/engine/dungeon';
+import { decodeSave, encodeSave } from '../src/v04/engine/save';
+import {
+  BEAT_CARDS, BEAT_IDS, COACH_LINE_MAX, COACH_MARKS, COACH_TARGETS, INTRO_FEATURES, INTRO_OPENS, cardDue, coachDue, coachLine, dueCoach,
+  introActive, introAllows, introBeat, introSync, introTabVisible, markIntro, repairIntro, skipIntro,
+} from '../src/v04/engine/intro';
+
+const d1 = (c: CompanyState) => c.dungeons.find(d => d.n === 1)!;
+const withD1 = (c: CompanyState, patch: Partial<ReturnType<typeof d1>>): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, ...patch } : d)) });
+/** Play raid `n` of Dungeon 1 to its end (the engine's own finish; the outcome is what the test asks for). */
+const playRaid = (c: CompanyState, won: boolean) => introSync(finishRaid(introSync(startRaid(c, 1)), won));
+const fresh = () => newPlayerCompany('v1-intro');
+
+describe('switch off (the default): nothing changes', () => {
+  it('ships off, and a new company carries no slice', () => {
+    expect(FEATURES.intro).toBe(false);
+    expect(fresh().intro).toBeUndefined();
+  });
+  it('a slice present while the switch is off hides nothing', () => {
+    const c = { ...fresh(), intro: { beat: 'b0' as const } };
+    expect(introActive(c)).toBe(false);
+    for (const f of INTRO_FEATURES) expect(introAllows(c, f)).toBe(true);
+    expect(introSync(c)).toBe(c);
+    expect(dueCoach(c)).toBeNull();
+  });
+});
+
+describe('switch on', () => {
+  beforeEach(() => { FEATURES.intro = true; });
+  afterEach(() => { FEATURES.intro = false; });
+
+  it('a brand-new player company starts at b0 with only Defend; test companies and old saves have no slice', () => {
+    const c = fresh();
+    expect(c.intro).toEqual({ beat: 'b0' });
+    expect(introBeat(c)).toBe('b0');
+    for (const t of ['town', 'dungeons', 'crew', 'hq'] as const) expect(introTabVisible(c, t)).toBe(false);
+    expect(cardDue(c, 'premise')).toBe(true);
+    expect(newCompany('sim').intro).toBeUndefined();
+    const old = newCompany('old', 0, { firstSession: true });
+    for (const f of INTRO_FEATURES) expect(introAllows(old, f)).toBe(true);
+  });
+
+  it('walks the beats of docs/74 §3 from the company state, one coach mark at a time', () => {
+    let c = markIntro(fresh(), BEAT_CARDS.premise);
+    expect(introBeat(c)).toBe('b1');
+    c = introSync(startRaid(c, 1));
+    expect(coachDue(c, 'roll')?.id).toBe('b1.roll');
+    expect(coachDue(c, 'speed')).toBeNull(); // one at a time, and only in its beat
+    expect(introAllows(c, 'speed_2x')).toBe(false);
+    expect(introAllows(c, 'auto_roll')).toBe(false);
+    c = markIntro(c, 'b1.roll');
+    expect(dueCoach(c)).toBeNull();
+
+    // Raid 1 won → b2 (the results ceremony), closing it → b3.
+    c = introSync(finishRaid(c, true));
+    expect(introBeat(c)).toBe('b2');
+    expect(cardDue(c, 'results')).toBe(true);
+    expect(introAllows(c, 'speed_2x')).toBe(true);
+    c = markIntro(c, BEAT_CARDS.results);
+    expect(introBeat(c)).toBe('b3');
+    expect(introAllows(c, 'odds_chip')).toBe(true);
+    expect(introTabVisible(c, 'town')).toBe(false);
+
+    // Raid 2 (the safe loss) → b4: the Town (Tavern only) and Dungeons tabs.
+    c = playRaid(c, false);
+    expect(introBeat(c)).toBe('b4');
+    expect(introTabVisible(c, 'town')).toBe(true);
+    expect(introTabVisible(c, 'dungeons')).toBe(true);
+    expect(introTabVisible(c, 'hq')).toBe(false);
+    expect(introAllows(c, 'town_tavern')).toBe(true);
+    expect(introAllows(c, 'town_others')).toBe(false);
+    expect(coachDue(c, 'town-tavern')?.id).toBe('b4.tavern');
+
+    // The hire is posted (the Tavern posts it at the best desk) → b5: HQ with Might.
+    c = introSync(hire(c, 0));
+    expect(introBeat(c)).toBe('b5');
+    expect(introTabVisible(c, 'hq')).toBe(true);
+    expect(introAllows(c, 'hq_might')).toBe(true);
+    expect(introAllows(c, 'hq_other_attributes')).toBe(false);
+    expect(coachDue(c, 'hq-career')?.id).toBe('b5.career');
+    expect(coachDue(markIntro(c, 'b5.career'), 'hq-might')?.id).toBe('b5.might');
+
+    // Raid 3 → b6 (Auto, the card shrine); raid 4 → b7 (forks, Crew); raid 5 → b8 (the boss room).
+    c = introSync(startRaid(c, 1));
+    expect(introBeat(c)).toBe('b6');
+    expect(introAllows(c, 'auto_roll')).toBe(true);
+    expect(introAllows(c, 'fork_card')).toBe(false);
+    c = introSync(finishRaid(c, true));
+    expect(introBeat(c)).toBe('b7');
+    expect(introTabVisible(c, 'crew')).toBe(true);
+    expect(introAllows(c, 'fork_card')).toBe(true);
+    c = playRaid(c, true);
+    expect(introBeat(c)).toBe('b8');
+    expect(introAllows(c, 'boss_post')).toBe(true);
+    expect(introAllows(c, 'supervisor')).toBe(false);
+
+    // Hidden for the whole of Dungeon 1.
+    for (const f of INTRO_FEATURES.filter(f => INTRO_OPENS[f] === 'end')) expect(introAllows(c, f)).toBe(false);
+
+    // The clear → b9 → story memo b9c → Ready b11, with the soft-wall line waiting for HQ.
+    c = introSync(withD1(c, { cleared: true }));
+    expect(introBeat(c)).toBe('b9');
+    expect(cardDue(c, 'clear')).toBe(true);
+    expect(introAllows(c, 'collect')).toBe(true);
+    c = markIntro(c, BEAT_CARDS.clear);
+    expect(introBeat(c)).toBe('b9c');
+    expect(cardDue(c, 'story')).toBe(true);
+    c = markIntro(c, BEAT_CARDS.story);
+    expect(introBeat(c)).toBe('b11');
+    expect(cardDue(c, 'softwall')).toBe(true);
+    expect(introAllows(c, 'ready_d2')).toBe(true);
+    expect(introAllows(c, 'next_step')).toBe(true);
+    expect(introAllows(c, 'souls_stub')).toBe(false);
+
+    // Dungeon 2 entered → done, and nothing is hidden any more.
+    c = introSync({ ...c, dungeons: [...c.dungeons, { ...newDungeon(c.seed, 2, 0), raidsWon: 1 }] });
+    expect(c.intro?.done).toBe(true);
+    expect(introActive(c)).toBe(false);
+    for (const f of INTRO_FEATURES) expect(introAllows(c, f)).toBe(true);
+  });
+
+  it('beats follow state when the player does things out of order (R7), and never move back', () => {
+    // A won "loss" still lands on b4; a raid 3 started before hiring jumps to b6 (fallback for b4/b5).
+    let c = playRaid(markIntro(fresh(), BEAT_CARDS.premise), true);
+    c = playRaid(c, true);
+    expect(introBeat(c)).toBe('b4');
+    c = introSync(startRaid(c, 1));
+    expect(introBeat(c)).toBe('b6');
+    c = introSync(finishRaid(c, false));
+    expect(introBeat(c)).toBe('b7');
+    // Saved beat wins over a state that implies an earlier one.
+    const back = { ...c, intro: { ...c.intro!, beat: 'b8' as const } };
+    expect(introBeat(back)).toBe('b8');
+  });
+
+  it('a stale coach mark is dropped once its beat has passed', () => {
+    let c = markIntro(fresh(), BEAT_CARDS.premise);
+    c = playRaid(c, true); // b1.roll never closed
+    expect(dueCoach(c)).toBeNull();
+    expect(coachDue(c, 'roll')).toBeNull();
+  });
+
+  it('skipping the tour opens everything Dungeon 1 would show, keeps the slice, and loses nothing', () => {
+    const c0 = fresh();
+    const c = skipIntro(c0);
+    expect(c.intro?.skipped).toBe(true);
+    expect(introActive(c)).toBe(false);
+    for (const f of INTRO_FEATURES) expect(introAllows(c, f)).toBe(true);
+    expect({ ...c, intro: undefined }).toEqual({ ...c0, intro: undefined });
+    expect(skipIntro(c)).toBe(c);
+    expect(markIntro(c, BEAT_CARDS.premise)).toBe(c);
+  });
+
+  it('the slice survives save and load; old saves load without one', () => {
+    const c = markIntro(fresh(), BEAT_CARDS.premise);
+    expect(decodeSave(encodeSave(c)).intro).toEqual(c.intro);
+    const legacy = decodeSave(encodeSave(newCompany('legacy', 0, { firstSession: true })));
+    expect(legacy.intro).toBeUndefined();
+  });
+
+  it('b4 names the hire waiting for a post', () => {
+    const c = fresh();
+    const m = COACH_MARKS.find(x => x.id === 'b4.post')!;
+    expect(coachLine(c, m)).toBe('Tap the empty room to post your hire.');
+  });
+});
+
+describe('repairIntro', () => {
+  it('keeps a good slice, drops junk, and treats an unknown beat as finished', () => {
+    expect(repairIntro(undefined)).toBeUndefined();
+    expect(repairIntro(null)).toBeUndefined();
+    expect(repairIntro([1])).toBeUndefined();
+    expect(repairIntro({ beat: 'b3', marks: ['b0.premise', 'nope', 7, 'b0.premise'] })).toEqual({ beat: 'b3', marks: ['b0.premise'] });
+    expect(repairIntro({ beat: 'b99' })).toEqual({ beat: 'b11', done: true });
+    expect(repairIntro({ beat: 'b2', skipped: true, done: 'yes' })).toEqual({ beat: 'b2', skipped: true });
+  });
+});
+
+describe('the data contract', () => {
+  it('every coach line fits one line (R3), every mark has a known beat and target, ids are unique', () => {
+    for (const m of COACH_MARKS) {
+      expect(m.line.replace('{name}', 'Fizzle Wobbleton').length).toBeLessThanOrEqual(COACH_LINE_MAX);
+      expect(BEAT_IDS).toContain(m.beat);
+      expect(COACH_TARGETS).toContain(m.target);
+    }
+    expect(new Set(COACH_MARKS.map(m => m.id)).size).toBe(COACH_MARKS.length);
+  });
+});
+
+describe('slice 2 additions', () => {
+  beforeEach(() => { FEATURES.intro = true; });
+  afterEach(() => { FEATURES.intro = false; });
+  it('closing the outcome card counts as closing the results (b2) and clear (b9) ceremonies', () => {
+    let c = playRaid(markIntro(fresh(), BEAT_CARDS.premise), true);
+    expect(introBeat(c)).toBe('b2');
+    c = introSync({ ...c, lastOutcome: null });
+    expect(introBeat(c)).toBe('b3');
+    c = introSync(withD1(playRaid(c, true), { cleared: true }));
+    expect(introBeat(c)).toBe('b9');
+    c = introSync({ ...c, lastOutcome: null });
+    expect(introBeat(c)).toBe('b9c');
+  });
+  it('the supervisor’s coach mark waits past its beat until shown', () => {
+    let c = introSync(withD1({ ...markIntro(fresh(), BEAT_CARDS.premise), lastOutcome: null }, { cleared: true, raidsWon: 5 }));
+    c = markIntro(c, BEAT_CARDS.story);
+    expect(introBeat(c)).toBe('b11');
+    expect(dueCoach(c)?.id).toBe('b9.supervisor');
+    expect(dueCoach(markIntro(c, 'b9.supervisor'))).toBeNull();
+  });
+});

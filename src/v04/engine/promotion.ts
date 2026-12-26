@@ -5,6 +5,7 @@ import { DESKS, GEMS, offlineCapHours, reviewRaids } from './data05';
 import { TIER_UNLOCK_RANK } from './data07';
 import { DIRECTOR_TUNING } from './directors';
 import { attributeCost, rankCap } from './economy';
+import { rankCapped, whyCapped } from './caps'; // v1 E8 caps
 import { CORES, type CoreId } from './types';
 
 /**
@@ -48,12 +49,15 @@ export interface CareerView {
   /** Training levels bought this rank (of 10 per attribute) and the review's raid wins. */
   done: number; needed: number; raids: number; review: number;
   ready: boolean;
+  /** v1 E8: why the next rank is held back by the dungeon caps (e.g. "Rank 4 opens at Dungeon 3"); null when it isn't. */
+  capped: string | null;
 }
 export function careerView(c: CompanyState): CareerView {
   const cap = rankCap(c.rank), floor = rankCap(c.rank - 1);
   const done = CORES.reduce((t, k) => t + Math.min(c.attributes[k], cap) - Math.min(c.attributes[k], floor), 0);
   const review = reviewRaids(c.rank), atTop = c.rank >= MAX_RANK;
-  return { rank: c.rank, cap, atTop, done, needed: CORES.length * 10, raids: c.counters.raidsWon, review, ready: !atTop && done >= CORES.length * 10 && c.counters.raidsWon >= review };
+  const capped = !atTop && rankCapped(c) ? whyCapped(c, 'rank') : null; // v1 E8
+  return { rank: c.rank, cap, atTop, done, needed: CORES.length * 10, raids: c.counters.raidsWon, review, ready: !atTop && !capped && done >= CORES.length * 10 && c.counters.raidsWon >= review, capped };
 }
 
 /** One training level of `core` as a plan step (null at the rank cap). */
