@@ -7087,3 +7087,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0; full vitest green (see 20261226-claude-e3-027); entry JS 555,590 → 548,562 gzip with both commits.
 - None.
 - [Work log](worklogs/claude/20261226-claude-e3-028.md).
+
+<!-- change: 20261226-claude-e3-029 -->
+### 20261226-claude-e3-029 — E3: trim the eager sticker decor (bin icon and sticker names split out); bundle numbers with E3b/E3c
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- The eager sticker decor no longer pulls in every icon or the full event copy:
+- Same in-memory build as Q3's perf-budget test (gzip 9), E3 branch alone: entry JS 555,590 (67981a95) → 548,562 (0d006735) → 547,842 here, −7,748 in all.
+- Trial with E3b (claude/v1-e3b) and E3c (claude/v1-e3c) merged, E3's side kept in E3 files:
+- What remains eager of the events code (about 23K raw in the trial):
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 203 files passed, 34 skipped; 2679 passed, 0 failed, 189 skipped.
+- To reach 25K: E3c's lazy preview entry (≈8.7K), plus optionally a lazy sticker decor (≈4–5K; stickers would appear a moment after the app loads, while the switch is on). That is the lead's call, against the brief's "keep the sticker decor eager".
+- [Work log](worklogs/claude/20261226-claude-e3-029.md).
