@@ -7197,3 +7197,20 @@ Each commit must include at least one new change marker. Include date/time with 
 
 - Merged S7 (d979a32, with v1-build e6eaee62 reconciled), claude/v1-build (592d2cc), K1 (e9c9f34), S3 (f8cf113), S4 (4577b2a), S5 (4325230) and S6 (a4203a9).
 - Gates on f76adedc: tsc 0; vitest 2,679 passed, 2 failed (inherited), 180 skipped (one v10-navigation load flake on the first run, passing on rerun); phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-007.md).
+
+<!-- change: 20261226-claude-s6-012 -->
+### 20261226-claude-s6-012 — S6: the Three of a Kind trigger passes the company to promotionTarget (E8 caps)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `help/seen.ts` `promotableTrio` passes the company, so capped grades don't count once caps are on. It goes through a typed view until E8's two-argument `promotionTarget` lands; no behaviour change today. Evidence: tsc 0; four help suites 70 passed. [Work log](worklogs/claude/20261226-claude-s6-012.md).
+
+<!-- change: 20261226-claude-s6-013 -->
+### 20261226-claude-s6-013 — S6: whatNext sits on S2's source fix; behaviour tests instead of step ids
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). The boss-room override yields once ux2/nowSteps does the move itself (S2 6bd607c), and Defend's fix is skipped when S2's Relocate row leads. The help-hub tests assert behaviour, not step ids: the Mini-boss room staffed in one tap, no boss room emptied, one fix said once. Evidence: help-hub 28 passed with and without S2's nowSteps.ts. [Work log](worklogs/claude/20261226-claude-s6-013.md).
+
+<!-- change: 20261226-claude-s6-014 -->
+### 20261226-claude-s6-014 — S6: "Finish the raid" reopens the raid in one tap
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). From Q1's what-next spec: the Menu's Go on a raid in progress now calls Defend's Resume (`onResume`) instead of stopping on the Dungeons room, so no explainer can open in between. Evidence: help-hub 29 passed. [Work log](worklogs/claude/20261226-claude-s6-014.md).
+
+<!-- change: 20261226-claude-s6-015 -->
+### 20261226-claude-s6-015 — S6: V04App passes Defend's Resume to the Menu (lead-owned file, one prop)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `onResume={defend}` on HelpMenu. Evidence: tsc 0. Q1's what-next e2e: 3 passed; the raid case's pinned two-tap step now opens the raid in one tap (Q1 to update). [Work log](worklogs/claude/20261226-claude-s6-015.md).
+
