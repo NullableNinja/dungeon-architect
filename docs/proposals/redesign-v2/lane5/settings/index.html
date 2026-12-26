@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Settings · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .l5-titled .ds-body-host { top: calc(var(--hud-h) + var(--title-h)); }
+  .st-group { display: grid; gap: 0; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); overflow: hidden; }
+  .st-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s2); min-height: 56px; padding: 6px var(--s3); border: 0; border-top: 1px solid var(--edge); background: transparent; color: var(--text); text-align: left; width: 100%; }
+  .st-row:first-child { border-top: 0; }
+  .st-row b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .st-row small { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .st-seg { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--surface-tab); }
+  .st-seg button { min-width: 72px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-2); font: 800 var(--t-caption)/1 var(--f-body); }
+  .st-seg button[aria-pressed='true'] { background: var(--surface-card); color: var(--text); box-shadow: var(--lift-1); }
+  .st-switch { position: relative; width: 56px; height: 44px; border: 0; background: transparent; }
+  .st-switch::before { content: ''; position: absolute; left: 4px; right: 4px; top: 10px; height: 24px; border-radius: var(--r-pill); background: var(--edge-dk); transition: background var(--m-fast); }
+  .st-switch::after { content: ''; position: absolute; left: 8px; top: 13px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-card); transition: transform var(--m-fast) var(--e-out); }
+  .st-switch[aria-checked='true']::before { background: var(--role-crew); }
+  .st-switch[aria-checked='true']::after { transform: translateX(22px); }
+  .st-ok { font: 800 var(--t-caption)/1 var(--f-body); }
+  .st-ok[data-ok='yes'] { color: var(--role-crew-ink); } .st-ok[data-ok='no'] { color: var(--role-reward-ink); }
+  .st-preview { display: grid; place-items: center; height: 60px; margin: 4px var(--s3) var(--s3); border-radius: var(--r-card); background: var(--surface-folder); }
+  .st-preview i { width: 28px; height: 28px; border-radius: var(--r-chit); background: var(--role-action); animation: st-bob 1.2s var(--e-out) infinite alternate; }
+  [data-motion='reduced'] .st-preview i { animation: st-fade 1.2s linear infinite alternate; }
+  @keyframes st-bob { to { transform: translateX(80px) rotate(90deg); } }
+  @keyframes st-fade { to { opacity: .35; } }
+  .st-danger { color: var(--role-danger-ink); }
+  .st-code { padding: var(--s3); border-radius: var(--r-card); background: var(--surface-folder); font: 700 var(--t-caption)/1.4 ui-monospace, monospace; color: var(--text); word-break: break-all; }
+  [data-text='large'] .st-row b { font-size: 18px; } [data-text='large'] .st-row small { font-size: 15px; }
+</style>
+</head>
+<body>
+<script>
+window.ROOM = {
+  lane: 5, id: 'settings', title: 'Settings', type: 'list',
+  summary: 'Settings as a list of groups, not a scroll of checkboxes and paragraphs. Each control applies at once and shows its effect (Motion previews itself, Text size resizes the page). Device status becomes three yes/no rows with one fix. "Start a new company" moves to the bottom behind a typed confirm. The build line no longer names an internal tool.',
+  why: 'Sound, reading, motion, the board view, your save code and this device. Every change applies at once and is saved on this device.',
+  states: [['20h', 'Settings'], ['motion', 'Motion: reduced'], ['save', 'Save code'], ['reset', 'Start a new company']],
+  data: { '20h': {}, motion: { reduced: true }, save: {}, reset: {} },
+  render(state, d, K) {
+    const r = !!d.reduced;
+    const g = (title, rows) => `<div class="k-section"><h2>${title}</h2></div><div class="st-group">${rows.join('')}</div>`;
+    const body =
+      g('Sound and feel', [sw('Sound effects', 'Taps, rewards, the raid', true), sw('Vibration', 'On phones that support it', true)]) +
+      g('Reading', [seg('Text size', 'Every word in the game', ['Normal', 'Large'], 0, 'text'), sw('Plain lettering', 'Nunito instead of hand-lettered titles', false)]) +
+      g('Motion', [seg('Motion', r ? 'Fades instead of slides and bounces' : 'Slides, bounces, count-ups', ['Full', 'Reduced'], r ? 1 : 0, 'motion') + `<div class="st-preview" aria-hidden="true"><i></i></div>`]) +
+      g('Board', [seg('Board view', 'Diorama: tilted papercraft · Classic: flat plan', ['Diorama', 'Classic'], 0, 'board')]) +
+      g('Your company', [nav('Save code', 'Back up or move your company', 'st-save'), sw('Show all features', 'Show rooms before they open', false), nav('Your stats', 'Kept on this device only', 'st-stats')]) +
+      g('This device', [stat('Save protected from cleanup', false), stat('Plays offline', false, '3 of 2,418 art files saved'), stat('Installed to the home screen', false), `<button type="button" class="st-row ds-press" data-toast="The browser was asked again"><span><b>Protect my save</b><small>Asks the browser to keep it</small></span><span aria-hidden="true">${K.svg.next}</span></button>`]) +
+      `<div class="k-section"><h2>About</h2></div><p class="k-why">Dungeon Architect v0.30.0 · build 7e901f9 · 2026-12-26</p>` +
+      `<div class="k-section"><h2>Start over</h2></div><div class="st-group"><button type="button" class="st-row ds-press" data-open="st-reset"><span><b class="st-danger">Start a new company</b><small>Back up your save code first</small></span><span aria-hidden="true">${K.svg.next}</span></button></div><div style="height:16px"></div>`;
+    return `<div class="ds-app l5-titled">${K.hud({ rank: 7, ring: 0.5, gold: 911900, second: ['souls', 211] })}${K.titlebar('Menu', 'Settings', { backHref: '../menu/index.html#20h' })}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll" data-scroll>${body}</div></section></div>${K.bar('town', { defend: { sub: 'Risky' } })}</div>` +
+      K.sheet('st-save', 'Save code', `<div class="st-code">DA2·H4sIAAAAAAAAA6tWKkktLlGyUlAqS8wpTtVRSs7PS8lMz0sMyE…</div><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-toast="Copied · paste it somewhere safe">Copy the code</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Paste a code to load it">Load a code</button></div>`, { why: 'Copy it somewhere safe. Paste it on another device to move your company.', half: true }) +
+      K.sheet('st-stats', 'Your stats', `<div class="k-stats"><div class="k-stat"><small>Raids</small><b>312</b></div><div class="k-stat"><small>Hours</small><b>20</b></div><div class="k-stat"><small>Clears</small><b>12</b></div></div>`, { why: 'Counted on this device. Never sent anywhere.', half: true }) +
+      K.sheet('st-reset', 'Start a new company?', `<p class="k-why">This deletes Vice President rank 7, 13 dungeons and 30 crew on this device.</p><p class="k-why" style="margin-top:8px">Type <b>NEW</b> to confirm.</p><label class="mn-search" style="display:flex;margin-top:8px;min-height:48px;padding:0 12px;border-radius:var(--r-card);background:var(--surface-card);box-shadow:inset 0 0 0 1.5px var(--edge-dk)"><input aria-label="Type NEW to confirm" style="flex:1;min-height:44px;border:0;background:transparent;font:700 var(--t-body)/1 var(--f-body)"></label>` +
+        `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-open="st-save">Back up first · save code</button><button type="button" class="ds-btn ds-btn--ghost ds-press st-danger" aria-disabled="true" data-toast="Type NEW first">Delete and start over</button><p class="ds-reason">Type NEW above to enable</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-close>Cancel</button></div>`, { why: 'This cannot be undone.', half: true });
+  },
+  after(state, screen, K) {
+    if (state === 'motion') { document.documentElement.dataset.motion = 'reduced'; document.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.m === 'reduced'))); setTimeout(() => { const s = screen.querySelector('[data-scroll]'); s.scrollTop = 300; }, 50); }
+    if (state === 'save') setTimeout(() => K.open('st-save'), 50);
+    if (state === 'reset') setTimeout(() => K.open('st-reset'), 50);
+  },
+  act: {
+    seg(el, K) { el.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); const k = el.dataset.k, v = el.dataset.v;
+      if (k === 'motion') { document.documentElement.dataset.motion = v === 'Reduced' ? 'reduced' : 'full'; document.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.m === (v === 'Reduced' ? 'reduced' : 'full')))); }
+      if (k === 'text') document.querySelector('[data-screen]').dataset.text = v === 'Large' ? 'large' : '';
+      K.toast(v + ' · saved'); },
+    sw(el, K) { const on = el.getAttribute('aria-checked') !== 'true'; el.setAttribute('aria-checked', String(on)); K.toast((on ? 'On' : 'Off') + ' · saved'); },
+  },
+  before: { '20h': '../_audit/help-guide/before/20-03-settings-top.jpg', motion: '../_audit/help-guide/before/20-03-settings-top.jpg', save: '../_audit/help-guide/before/20-03-settings-scroll1.jpg', reset: '../_audit/help-guide/before/20-03-settings-scroll4.jpg' },
+  notes: {
+    confusing: [
+      'ST-1: a long scroll of browser-style checkboxes, radios and paragraphs; Text and Text size are two separate groups (C7).',
+      'ST-2: "Compare this with the latest release Claude announces to know you are up to date": an internal tool name in player copy (V9, C6).',
+      'ST-3: "This device" is three bare yes/no lines plus a 3-line paragraph about cleanup; "partly (art 3 of 2,418 saved)" is unexplained (C3, C7).',
+      'ST-4: two tomato buttons at the bottom (Start a new company, Done) side by side; the destructive one is one tap from Done (C1).',
+      'ST-5: nothing shows what Motion: Reduced does before you choose it (A11-4).',
+    ],
+    changed: [
+      'Six groups (Sound and feel, Reading, Motion, Board, Your company, This device), each control a 56 px row with a one-line why (C4, C7).',
+      'Text size and Plain lettering sit together under Reading; the Large choice resizes the page as you tap it (C15).',
+      'Motion previews itself (a tile slides, or fades when reduced); it drives the kit\'s Motion switch (A11-4, MO5).',
+      'This device: three rows with a yes/no word and one fix ("Protect my save"), no paragraph (C3, C7).',
+      'No Done button (changes apply at once; back is "‹ Menu"). "Start a new company" is a red-ink row at the bottom with a typed confirm and a save-code backup first (C1, C8).',
+      'The build line names only the version and date.',
+    ],
+    taps: [['Change text size (from Home)', 3, '2 (Menu) / 3 (here)'], ['Turn on reduced motion', 4, '2 (Menu) / 3 (here)'], ['Copy the save code', 3, 3], ['Start a new company (by mistake)', 2, '4 + typing']],
+    perf: { before: { dom: 260, longTaskMs: null, imageKB: null }, after: { dom: 230, longTaskMs: null, imageKB: null }, note: 'Settings is light in both versions; the change is clarity, not speed.' },
+    tommy: [],
+    links: [['Menu', '../menu/index.html'], ['Help audit', '../_audit/help-guide/FINDINGS.md']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, BEFORE: true },
+};
+function sw(t, m, on) { return `<div class="st-row"><span><b>${t}</b><small>${m}</small></span><button type="button" class="st-switch ds-press" role="switch" aria-checked="${on}" aria-label="${t}" data-act="sw"></button></div>`; }
+function seg(t, m, opts, on, k) { return `<div class="st-row" ${k === 'motion' ? 'id="motion"' : ''}><span><b>${t}</b><small>${m}</small></span><span class="st-seg" role="group" aria-label="${t}">${opts.map((o, i) => `<button type="button" class="ds-press" data-act="seg" data-k="${k}" data-v="${o}" aria-pressed="${i === on}">${o}</button>`).join('')}</span></div>`; }
+function nav(t, m, id) { return `<button type="button" class="st-row ds-press" data-open="${id}"><span><b>${t}</b><small>${m}</small></span><span aria-hidden="true">${window.K.svg.next}</span></button>`; }
+function stat(t, ok, m) { return `<div class="st-row"><span><b>${t}</b>${m ? `<small>${m}</small>` : ''}</span><span class="st-ok" data-ok="${ok ? 'yes' : 'no'}">${ok ? 'Yes' : 'Not yet'}</span></div>`; }
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

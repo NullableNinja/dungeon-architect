@@ -5414,3 +5414,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
 - Audits of Special Projects, Board Meetings/Nemesis and Divisions/Item Audit (`docs/proposals/redesign-v2/lane5/_audit/`); prototypes `special-projects/` and `board-meetings/` on the kit, 0 console errors.
 - [Tommy] proposal: the Hostile Takeover raider's HP scales to three laps of damage (today 100% falls in lap 1 at 20 h). Overtime handed to the Endless Dungeon designer pending the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-l5-002.md).
+
+<!-- change: 20261226-claude-redesign-l5-003 -->
+### 20261226-claude-redesign-l5-003 — Redesign v2 Lane 5: Divisions, Menu and Settings prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only; design proposal.
+- Prototypes `divisions/`, `menu/`, `settings/` on the kit, 0 console errors. Text size from Home 3 → 2 taps; division switch moves to the Dungeons tab header.
+- Live bug noted for the lead: Settings' build line names an internal tool ("…the latest release Claude announces"). [Tommy] note: Item Audit unlock copy vs rule. [Work log](worklogs/claude/20261226-claude-redesign-l5-003.md).

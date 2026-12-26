@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Menu · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .mn-search { display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s3); border-radius: var(--r-pill); background: var(--surface-card); box-shadow: inset 0 0 0 1.5px var(--edge-dk); }
+  .mn-search img { width: 24px; height: 24px; }
+  .mn-search input { flex: 1; min-height: 44px; border: 0; background: transparent; font: 700 var(--t-body)/1 var(--f-body); color: var(--text); }
+  .mn-search input::placeholder { color: var(--text-2); }
+  .mn-quick { display: grid; gap: var(--s2); }
+  .mn-q { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s2); min-height: 48px; font: 800 var(--t-body)/1.2 var(--f-body); }
+  .mn-seg { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--surface-tab); }
+  .mn-seg button { min-width: 64px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-2); font: 800 var(--t-caption)/1 var(--f-body); }
+  .mn-seg button[aria-pressed='true'] { background: var(--surface-card); color: var(--text); box-shadow: var(--lift-1); }
+  .mn-results { display: grid; gap: 6px; margin-top: var(--s2); }
+  .mn-room-bg { position: absolute; inset: 0; background: var(--surface-room); }
+  [data-text='large'] .ds-sheet { font-size: 112%; }
+  [data-text='large'] .k-row-t { font-size: 18px; } [data-text='large'] .k-row-m, [data-text='large'] .k-why { font-size: 15px; }
+</style>
+</head>
+<body>
+<script>
+const NEXT = {
+  fresh: ['Defend Dungeon 1', 'Your first raid · about 2 minutes', 'ui/ui-dungeons.webp', 'Defend', '../../lane1/raid/index.html'],
+  '3h': ['Post 11 idle monsters', 'Dungeon 3 has 11 empty posts · free', 'ui/ui-crew.webp', 'Post', '../../lane2/staffing/index.html'],
+  '20h': ['Open the Board\'s envelope', 'Free · a directive for your next 3 raids', 'company/objective_win.webp', 'Open', '../board-meetings/index.html#20h'],
+};
+window.ROOM = {
+  lane: 5, id: 'menu', title: 'Menu', type: 'sheet',
+  summary: 'The Menu sheet behind the HUD\'s menu button. Today it is three links (Settings, Handbook, A to Z). v2 makes it the help hub: one search for rooms and rules, the "What should I do next?" card, the three quick settings players change most (text size, sound, motion) in one tap, and the three destinations. Text size goes from 3 taps to 2.',
+  why: 'The Menu holds help and settings: find any room or rule, see what to do next, change text size, sound and motion, and open the Handbook or Settings.',
+  states: [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h'], ['search', 'Search: "intel"']],
+  data: {
+    fresh: { rank: 1, ring: 0, gold: 0, souls: 0, next: NEXT.fresh },
+    '3h': { rank: 2, ring: 1, gold: 7834, souls: 26, next: NEXT['3h'] },
+    '20h': { rank: 7, ring: 0.5, gold: 911900, souls: 211, next: NEXT['20h'] },
+    search: { rank: 7, ring: 0.5, gold: 911900, souls: 211, next: NEXT['20h'], q: 'intel' },
+  },
+  render(state, d, K) {
+    const [t, m, img, go, href] = d.next;
+    const results = d.q ? `<div class="mn-results"><p class="ds-cap-label">Rooms</p>` +
+      `<button type="button" class="k-row ds-press" data-goto-room="../competitor-analysis/index.html#intel">${K.gameIcon('v05/competitor/intel_folder.webp', '')}<span><span class="k-row-t">Intelligence Division</span><span class="k-row-m">HQ › Competitor Analysis › Intel</span></span></button>` +
+      `<p class="ds-cap-label">Rules</p><button type="button" class="k-row ds-press" data-goto-room="../handbook/index.html#page">${K.icon('ui/ui-handbook.webp', '')}<span><span class="k-row-t">What does Intel buy?</span><span class="k-row-m">Handbook · Competitor Analysis</span></span></button></div>` : '';
+    const body = `<label class="mn-search">${K.icon('ui/ui-help.webp', '')}<input type="search" placeholder="Find a room or a rule" aria-label="Find a room or a rule" value="${d.q || ''}" data-hit="44"></label>${results}` +
+      (d.q ? '' : `<div style="margin-top:12px">${K.next({ kicker: 'What should I do next?', title: t, meta: m, img, go, attrs: `data-goto-room="${href}"` })}</div>` +
+        `<div class="k-section"><h2>Quick settings</h2><small>change at once</small></div><div class="mn-quick">` +
+        q('Text size', ['Normal', 'Large'], 0, 'text') + q('Sound', ['On', 'Off'], 0, 'sound') + q('Motion', ['Full', 'Reduced'], 0, 'motion') + `</div>` +
+        `<div class="k-section"><h2>More</h2></div><div class="k-list">` +
+        row(K, 'ui/ui-handbook.webp', 'Handbook', 'Every rule in plain words', '../handbook/index.html') +
+        row(K, 'ui/ui-company.webp', 'Everything, A to Z', 'Every room and where it lives', '../handbook/index.html#az') +
+        row(K, 'ui/ui-settings.webp', 'Settings', 'Board, save code, this device', '../settings/index.html') + `</div>`);
+    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><div class="mn-room-bg"></div></div>${K.bar('town', { defend: { sub: 'Fair' } })}</div>` +
+      K.sheet('mn', 'Menu', body, { tall: true });
+  },
+  after(state, screen, K) { setTimeout(() => K.open('mn'), 50); },
+  act: {
+    seg(el, K) {
+      el.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+      const k = el.dataset.k, v = el.dataset.v;
+      if (k === 'motion') { document.documentElement.dataset.motion = v === 'Reduced' ? 'reduced' : 'full'; }
+      if (k === 'text') document.querySelector('[data-screen]').dataset.text = v === 'Large' ? 'large' : '';
+      K.toast(`${el.closest('.mn-q').firstChild.textContent}: ${v}`);
+    },
+  },
+  before: { fresh: 'menu-fresh.webp', '3h': 'menu-3h.webp', '20h': 'menu-20h.webp' },
+  notes: {
+    confusing: [
+      'MN-1: the Menu is three links with long sublines; nothing there helps a stuck player ("What should I do next?" lives elsewhere) (C2).',
+      'MN-2: text size, sound and motion (the most changed settings) are 2 taps in, inside a long Settings sheet (C14 spirit, B1).',
+      'MN-3: two search boxes with different reach: HQ\'s "Find a department" finds rooms, the Handbook has none; "intel" finds the department but not the rule (C11).',
+    ],
+    changed: [
+      'One search for rooms and rules, at the top; results split into Rooms and Rules, each a row with where it lives (C6, C11).',
+      'The "What should I do next?" card is the Menu\'s first item, the same helper as the onboarding guide (C2). It always has an answer, or "All caught up".',
+      'Quick settings: Text size, Sound and Motion as segmented controls that apply at once (Motion drives the kit\'s reduced-motion switch, A11-4).',
+      'Three destinations as rows with a one-line why (C4): Handbook, Everything A to Z, Settings.',
+    ],
+    taps: [['Change text size', 3, 2], ['Open the Handbook', 2, 2], ['Find a rule ("what does Intel buy")', '4+ (no search)', 3], ['What should I do next?', '2–3', 1]],
+    perf: { before: { dom: 230, longTaskMs: null, imageKB: null }, after: { dom: 250, longTaskMs: null, imageKB: null }, note: 'Before: the live Menu is a small pop-over (kit/before/menu-*). After: a sheet of ~120 nodes over the room (budget +250).' },
+    tommy: [],
+    links: [['Settings', '../settings/index.html'], ['Handbook', '../handbook/index.html'], ['Onboarding guide', '../onboarding/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C11: true, C12: true, C13: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+};
+function q(label, opts, on, k) { return `<div class="mn-q">${label}<span class="mn-seg" role="group" aria-label="${label}">${opts.map((o, i) => `<button type="button" class="ds-press" data-act="seg" data-k="${k}" data-v="${o}" aria-pressed="${i === on}">${o}</button>`).join('')}</span></div>`; }
+function row(K, img, t, m, href) { return `<button type="button" class="k-row ds-press" data-goto-room="${href}">${K.icon(img, '')}<span><span class="k-row-t">${t}</span><span class="k-row-m">${m}</span></span><span aria-hidden="true">${K.svg.next}</span></button>`; }
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

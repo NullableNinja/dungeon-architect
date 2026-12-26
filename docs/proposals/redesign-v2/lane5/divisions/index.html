@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Divisions and Item Audit · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .ds-bar { display: block; }
+  .ds-bar > i[style*='width'] { transform: none; }
+  .l5-titled .ds-body-host { top: calc(var(--hud-h) + var(--title-h)); }
+  .dv-row { grid-template-columns: 64px 1fr auto; min-height: 76px; }
+  .dv-row img { width: 64px; height: 64px; border-radius: var(--r-chit); object-fit: cover; }
+  .dv-row[aria-current='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); }
+  .dv-rules { display: grid; gap: var(--s2); }
+  .dv-rule { display: grid; grid-template-columns: 32px 1fr; gap: var(--s2); align-items: center; font: 700 var(--t-body)/1.3 var(--f-body); }
+  .dv-rule img { width: 32px; height: 32px; }
+  .dv-board { position: relative; flex: 1; min-height: 0; background: var(--frame-dk) center / cover; }
+  .dv-dhead { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; padding: 6px var(--gutter); background: var(--surface-room); }
+  .dv-dhead h1 { margin: 0; font: 400 var(--t-h1)/1 var(--f-brush); }
+  .dv-dhead small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .dv-switch { min-height: 44px; }
+  .dv-switch img { width: 22px; height: 22px; }
+  .dv-meter { position: absolute; left: var(--gutter); right: var(--gutter); top: 10px; display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 4px 12px; border-radius: var(--r-card); background: rgb(248 241 227 / .94); font: 700 var(--t-caption)/1.25 var(--f-body); }
+  .dv-meter img { width: 28px; height: 28px; }
+  .dv-item { display: grid; grid-template-columns: 96px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), inset 0 -4px 0 var(--r-rare); }
+  .dv-item img { width: 96px; height: 96px; }
+  .dv-crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+  .dv-floors { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .dv-floors i { height: 20px; border-radius: 3px; background: var(--edge); }
+  .dv-floors i.is-done { background: var(--role-crew); } .dv-floors i.is-now { box-shadow: inset 0 0 0 2px var(--role-reward); background: var(--surface-note); }
+  .dv-floors i.is-boss { background: var(--role-premium); opacity: .5; }
+  .dv-stage { position: relative; height: 240px; border-radius: var(--r-card); background: var(--frame-dk) center / cover; overflow: hidden; }
+  .dv-stage .k-sprite { position: absolute; bottom: 10px; width: 96px; height: 96px; }
+</style>
+</head>
+<body>
+<script>
+const BEFORE = (f) => '../_audit/divisions-audit/before/' + f + '.jpg';
+const DIV = {
+  hq: ['tab_hq', 'Headquarters', 'Your main company'],
+  postal: ['tab_postal', 'Purgatory Postal Service', 'Parties carry parcels; parcels pay gems'],
+  kitchen: ['tab_kitchen', "Hell's Kitchen", 'Heat rises each turn; fights get fiercer'],
+};
+window.ROOM = {
+  lane: 5, id: 'divisions', title: 'Divisions and Item Audit', type: 'list',
+  summary: 'Two late-game side tracks. Divisions are second and third companies (Postal, Kitchen) with harder parties and their own rules, sharing your crew and money. An Item Audit sends a crew to fight floors inside one gear item for mastery. v2 puts the division switch on the Dungeons tab, names the division on the board, explains each in three lines before you switch, and gives the audit one name, a crew picked for you and the start button in the dock. Rules unchanged.',
+  why: 'Divisions are extra companies that open after the Dungeon 10 clear. Each has its own dungeons and a rule that makes parties harder and pays something else (Postal: gems from parcels; Kitchen: heat). Your crew, gold and souls are shared; switching never loses progress.',
+  states: [['3h', 'Locked (3 h)'], ['20h', 'Divisions (20 h)'], ['postal', 'Postal board'], ['item', 'Item Audit · setup'], ['floor', 'Audit · floor 4'], ['report', 'Audit report']],
+  data: {
+    '3h': { rank: 2, ring: 1, gold: 7834, souls: 26 },
+    '20h': { rank: 7, ring: 0.5, gold: 911900, souls: 211 },
+    postal: { rank: 1, ring: 0, gold: 0, souls: 52 },
+    item: { rank: 1, ring: 0.4, gold: 2900, bones: 1400 },
+    floor: { rank: 1, ring: 0.4, gold: 2900, bones: 1366 },
+    report: { rank: 1, ring: 0.4, gold: 2900, bones: 1366 },
+  },
+  render(state, d, K) {
+    if (state === '3h' || state === '20h') return list(state, d, K);
+    if (state === 'postal') return postal(d, K);
+    return audit(state, d, K);
+  },
+  act: {
+    switchTo(el, K) { K.toast('Home is now Postal · HQ waits, supervisors keep earning'); setTimeout(() => K.go('postal'), 800); },
+  },
+  before: { '3h': BEFORE('01-office-no-divisions-3h'), '20h': BEFORE('02-office-division-tabs-20h'), postal: BEFORE('04-postal-board'), item: BEFORE('19-audit-setup'), floor: BEFORE('15-audit-floor-4'), report: BEFORE('16-audit-report') },
+  notes: {
+    confusing: [
+      'DV-1: after switching, the board still says "Basement · D1" and the raid HUD "RAID 1 · D1"; only the Office sheet names Postal (C6, C13).',
+      'DV-2: nothing says what a division is for; the description lives in a `title` tooltip touch players never see (A11-5, C4).',
+      'DV-3: the switch is buried in one dungeon\'s Office sheet, under staffing; "Not opened yet" reads as locked (C8, C11).',
+      'DV-4: one tap switches at once; a veteran then gets the Orientation offer and the "Welcome aboard" first-day report.',
+      'AU-1: three names (Item Audits, Internal audit, Audit request); the Office says "opens with your first level 100 item" yet a Lv 1 Common can be audited (C6, C8).',
+      'AU-2: a 6-line rules paragraph; the start button sits under the whole crew list (13+ rows); the default crew is only the wearer (C7, C14).',
+      'AU-3: the report adds nothing visible on the item; the battle log reuses "Shift saved!" (C15, C6).',
+    ],
+    changed: [
+      'The division switch is a chip on the Dungeons tab header ("Headquarters ▾"), opening this list; locked says "Opens after the Dungeon 10 clear" with progress (C8, C11).',
+      'Each division row: art, name, one status ("Ready to open", "1 dungeon open"); tapping opens a sheet with three rule lines and what is shared, then one primary "Open Postal" that states the switch (C4, C12).',
+      'The board names the division in its title ("Postal · D1") and carries one meter strip that says what parcels are and pay (C3, C6).',
+      'Veterans skip the first-day onboarding in a new division (Lane 1 owns the report; flagged to the orchestrator).',
+      'One name: Item Audit. Opens from the item file ("Audit this item"); setup shows the item, what mastery does in numbers, a crew of 4 picked for you ("Best 4" with Change), and the fee on the primary in the dock (C1, C3, C14).',
+      'Floors as a 10-segment bar with the Senior Auditor marked; Cash out is a secondary; the report shows "+4 mastery · stats as Lv 7" on the item (C10, C15).',
+    ],
+    taps: [['Switch to a division', '3 (+1 to close)', 3], ['Start an Item Audit (from the item file)', '3 + scroll', 2], ['Resume an audit', 3, 2]],
+    perf: { before: { dom: 846, longTaskMs: 142, imageKB: null }, after: { dom: 300, longTaskMs: null, imageKB: null }, note: 'Before: live 20 h at 4× CPU: the Office sheet over the board 846 nodes; switching to Postal 142 ms, Kitchen 134 ms. After: the list is its own screen (no board behind it); the audit crew picker shows 4 picks, the roster is a sheet built on demand.' },
+    tommy: [{ rule: 'Item Audits open with the first item at level 100 per the Office line, but the engine allows any item (state-item-audit audits a Common Lv 1).', proposal: 'Either gate audits at level 100 as the copy says, or change the copy to "any item; mastery matters past level 100".', why: 'The copy and the rule disagree; the reward (stats past level 100) is meaningless before then.' }],
+    links: [['Audit findings', '../_audit/divisions-audit/FINDINGS.md'], ['Dungeons (lane 1)', '../../lane1/dungeons/index.html'], ['Gear (lane 3)', '../../lane3/gear/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+};
+
+function list(state, d, K) {
+  const locked = state === '3h';
+  const row = (id, meta, cur) => { const [img, n] = DIV[id]; return `<button type="button" class="k-row dv-row ds-press${locked && id !== 'hq' ? ' is-locked' : ''}" ${cur ? 'aria-current="true"' : ''} ${locked && id !== 'hq' ? 'data-toast="Opens after the Dungeon 10 clear"' : id === 'hq' ? '' : `data-open="dv-${id}"`}>${K.gameIcon('v05/v1/' + img + '.webp', '')}<span><span class="k-row-t">${n}</span><span class="k-row-m">${meta}</span></span>${cur ? '<span class="ds-chip ds-chip--status" data-tone="good">Home</span>' : ''}</button>`; };
+  return `<div class="ds-app l5-titled">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('Dungeons', 'Divisions', { backHref: '../../lane1/dungeons/index.html' })}` +
+    `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Divisions', 'Extra companies with harder parties and new rules')}<div class="k-scroll"><div class="k-list">` +
+    row('hq', locked ? '3 dungeons open' : '13 dungeons open · you are here', true) +
+    row('postal', locked ? 'Opens after the Dungeon 10 clear' : 'Ready to open · parties +1 dungeon harder') +
+    row('kitchen', locked ? 'Opens after the Dungeon 10 clear' : 'Ready to open · parties +2 dungeons harder') + `</div>` +
+    (locked ? `<div class="k-section"><h2>Dungeon 10 clear</h2><small>you are at Dungeon 3</small></div><div class="ds-bar" role="progressbar" aria-label="Progress to Divisions" aria-valuemin="0" aria-valuemax="10" aria-valuenow="2"><i style="width:20%"></i></div>`
+      : `<div class="k-section"><h2>Shared</h2><small>with Headquarters</small></div><p class="k-why">Crew, gold, souls and gems. Switching never loses progress.</p>`) +
+    `</div><div class="k-dock">${locked ? K.next({ title: 'Defend Dungeon 3', meta: 'Clears open Divisions at Dungeon 10', img: 'ui/ui-dungeons.webp', go: 'Defend' }) : K.next({ title: 'Try Purgatory Postal Service', meta: 'Parcels pay 1 gem each · HQ waits', img: 'ui/ui-dungeons.webp', go: 'Look', attrs: 'data-open="dv-postal"' })}</div></section></div>${K.bar('dungeons', { defend: { sub: 'Long odds' } })}</div>` +
+    divSheet(K, 'postal', [['ui/stat-gems.webp', 'Parties carry 3 to 6 parcels; each one pays 1 gem when your crew fights'], ['ui/stamp-void.webp', 'The Dead Letter Office steals one; the Sorting Office costs a turn'], ['ui/stat-attack.webp', 'Parties are one dungeon harder than at HQ']]) +
+    divSheet(K, 'kitchen', [['ui/stat-crit.webp', 'Heat rises 5 a turn; at 100 every fight starts fiercer'], ['ui/stat-hp.webp', 'The Grill scorches 5% max HP; the Walk-in costs a turn'], ['ui/stat-attack.webp', 'Parties are two dungeons harder than at HQ']]);
+}
+function divSheet(K, id, rules) {
+  const [img, n, line] = DIV[id];
+  return K.sheet('dv-' + id, n, `<div class="dv-rules">${rules.map(([i, t]) => `<div class="dv-rule">${K.icon(i, '')}<span>${t}</span></div>`).join('')}</div>` +
+    `<p class="k-why" style="margin-top:12px">Your HQ dungeons wait; supervisors keep earning.</p>` +
+    `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="switchTo"><span>Open ${id === 'postal' ? 'Postal' : 'the Kitchen'}</span><span class="k-btn-sub">switches your Dungeons tab · switch back any time</span></button></div>`, { why: line, half: true });
+}
+
+function postal(d, K) {
+  return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room">` +
+    `<div class="dv-dhead"><button type="button" class="ds-chip dv-switch ds-press" data-goto-state="20h" aria-label="Division: Postal. Change">${K.gameIcon('v05/v1/tab_postal.webp', '')}Postal ${K.svg.down}</button><span><h1>Postal · D1</h1><small>Sorting Floor · raid 1 of 5 · 0 posted</small></span><button type="button" class="ds-info ds-press" aria-label="How Postal works" data-open="k-help"><span>?</span></button></div>` +
+    `<div class="dv-board" style="background-image:url('${K.game('v05/boards/postal.webp')}')"><div class="dv-meter">${K.icon('ui/stat-gems.webp', '')}<span><b>Parcels: 3 carried · 0 stolen</b><br>Each pays 1 gem when your crew fights the party</span></div></div>` +
+    `<div class="k-dock">${K.next({ title: 'Post 30 idle monsters here', meta: 'Postal D1 has empty posts · free', img: 'ui/ui-crew.webp', go: 'Post', attrs: 'data-goto-room="../../lane2/staffing/index.html"' })}</div></section></div>${K.bar('dungeons', { defend: { sub: 'Post crew first' } })}</div>` +
+    K.helpSheet('Purgatory Postal Service', ['A second company with its own dungeons. Parties carry parcels that pay 1 gem each when your crew fights them.', 'Crew, gold and souls are shared with Headquarters. Switch back from the Postal chip at any time.'], 'Handbook: Divisions');
+}
+
+function audit(state, d, K) {
+  const head = K.titlebar('Gear', 'Item Audit', { backHref: '../../lane3/gear/index.html' });
+  const item = `<div class="dv-item"><img class="ds-art" src="${K.art('gear/weapon_axe_02.webp')}" alt=""><div><p class="ds-title">Wand of Oh No</p><p class="k-why">Rare weapon · Lv 3 of 100 · mastery ${state === 'item' ? 0 : state === 'floor' ? 3 : 4}</p></div></div>`;
+  const crew = [['goblin_grunt_a_03', 'Larry', 7], ['imp_marketing_a_04', 'Crumple', 7], ['goblin_grunt_b_02', 'Nork', 7], ['hellhound_courier_01', 'Cathy', 2]];
+  let body = '', dock = '';
+  if (state === 'item') {
+    body = item + `<div class="k-section"><h2>What you get</h2><small>each floor cleared</small></div><p class="k-why">+1 mastery: the item's stats count one level higher, for good (past level 100 too)</p>` +
+      `<div class="k-section"><h2>Audit crew</h2><button type="button" class="ds-chip ds-press" data-open="dv-roster">Best 4 · change</button></div><div class="dv-crew">${crew.map(([i, n, lv]) => `<div class="k-tile">${K.sprite('monsters/' + i + '.webp', '')}<span class="k-lv">Lv ${lv}</span><span class="k-tile-name">${n}</span></div>`).join('')}</div>` +
+      `<p class="k-why" style="margin-top:8px">The crew heals 30% each floor. Their posts stay staffed.</p>`;
+    dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="floor"><span>Start the audit · 34 bones</span><span class="k-btn-sub">1.4K bones held · floor 10 is a Senior Auditor</span></button>`;
+  } else if (state === 'floor') {
+    body = item + `<div class="k-section"><h2>Floor 4 cleared</h2><small>Padding Annex next</small></div><div class="dv-floors" role="img" aria-label="Floors 1 to 4 cleared, floor 5 next, Senior Auditor on 10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 4 ? 'is-done' : i === 4 ? 'is-now' : i === 9 ? 'is-boss' : ''}"></i>`).join('')}</div>` +
+      `<div class="dv-stage" style="margin-top:12px;background-image:url('${K.game('v05/company/audit_weapon.webp')}')">${K.sprite('monsters/goblin_grunt_a_03.webp', 'Larry', { pose2: false }).replace('k-sprite', 'k-sprite" style="left:18%')}</div>` +
+      `<p class="k-why" style="margin-top:8px"><b class="k-gain">+4 mastery so far</b> · the crew healed 30%</p>`;
+    dock = `<div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="report">Cash out · keep +4</button></div><button type="button" class="ds-btn ds-btn--primary ds-press">Fight floor 5</button>`;
+  } else {
+    body = `<div class="k-hero">${K.icon('ui/stamp-certified.webp', 'Certified')}<h2>+4 mastery</h2><span class="k-hero-m">Wand of Oh No · 4 floors · cashed out</span></div>` +
+      `<div class="k-stats"><div class="k-stat"><small>Stats as Lv</small><b class="k-gain">7</b></div><div class="k-stat"><small>Floors</small><b>4</b></div><div class="k-stat"><small>Bones won</small><b>0</b></div></div>` +
+      `<p class="k-why" style="margin-top:12px">Deepest floor so far: 4. The Senior Auditor on floor 10 pays bones.</p>`;
+    dock = `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../../lane3/gear/index.html">File the report · back to Gear</button>`;
+  }
+  return `<div class="ds-app l5-titled">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['bones', d.bones] })}${head}<div class="ds-body-host"><section class="k-room is-paper">` +
+    `${state === 'item' ? K.head('Item Audit', 'Fight floors inside an item to raise its mastery') : ''}<div class="k-scroll">${body}</div><div class="k-dock">${dock}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Fair' } })}</div>` +
+    K.sheet('dv-roster', 'Audit crew', `<p class="k-why">Picked by power. Tap to swap; up to 4.</p>`, { half: true }) +
+    K.helpSheet('Item Audit', ['Send up to 4 monsters to fight floors inside one item. Each floor cleared adds 1 mastery to it for good.', 'Cash out any time and keep what you earned. Every 10th floor is a Senior Auditor who pays bones.'], 'Handbook: Item Audit');
+}
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>
