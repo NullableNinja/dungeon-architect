@@ -7,7 +7,7 @@
  * the placeholder with the same id (see ./handbookCore).
  */
 import { PAGE_REWARD, SHRED_COPIES, albumPage } from '../../engine/album';
-import { BUYOUT, buyoutShares } from '../../engine/buyout';
+import { buyoutShares, partnerRules } from '../../engine/buyout';
 import { CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, renewalCost } from '../../engine/careers';
 import type { CompanyState } from '../../engine/company';
 import { CONTENT } from '../../engine/content';
@@ -49,6 +49,7 @@ export const HANDBOOK_JSON: unknown = HANDBOOK_TEXT_JSON === null || PAGES_JSON 
 
 export * from './handbookCore';
 import { currentWords } from './copyRules';
+import { ECON_V2 } from '../../engine/econV2';
 import { featureOn } from '../../engine/features';
 
 // ---------- placeholder copy ----------
@@ -107,7 +108,7 @@ const firstClass = CLASS_IDS[0];
 const firstClassName = CONTENT.adventurers.classes.find(c => c.id === firstClass)?.name ?? firstClass;
 const repeatTheme = Array.from({ length: 24 }, (_, i) => i + 2).find(n => themeFor(n) === themeFor(1)) ?? 7;
 const grades = CAREER_GRADES.slice(1, 4).map(g => `${g.name} at ${g.level}`).join(', ');
-const FIRST_BUYOUT = BUYOUT.unlockDungeon, LATER_BUYOUT = BUYOUT.unlockDungeon + 3;
+const FIRST_BUYOUT = partnerRules().unlockDungeon, LATER_BUYOUT = partnerRules().unlockDungeon + 3; // v1.0 S6 (Q2): v2-aware
 
 const PH_PAGES_V07: HandbookPage[] = [
   { id: 'strategy_board', title: 'The Strategy Board',
@@ -135,8 +136,8 @@ const PH_PAGES_V07: HandbookPage[] = [
     body: `Monsters earn titles by level: ${grades} and beyond. Each title above Intern adds +${GRADE_BONUS_PCT}% to their main stats. At ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}) choose one of three career paths in Crew, free; switching costs ${RESPEC_GEMS} gems. A monster’s level cap is ${MONSTER_LEVEL_CAP(1)} × company rank. After your first Investor Buyout, Career Renewal at the cap resets it to level 1 for souls and a star: +${RENEWAL_STAR_PCT}% stats, +${MONSTER_LEVEL_CAP(0, 1)} cap.`,
     example: `At rank 2 a monster caps at ${MONSTER_LEVEL_CAP(2)}. Renew for ${renewalCost(0)} souls: level 1, one star, +${RENEWAL_STAR_PCT}% stats, cap ${MONSTER_LEVEL_CAP(2, 1)}. The next renewal costs ${renewalCost(1)}.` },
   { id: 'buyout', title: 'The Investor Buyout',
-    body: `Once dungeon ${BUYOUT.unlockDungeon} is cleared, you can sell the company to investors. Gold, rank, training, dungeons and monster levels reset. What you collected stays: monsters with their rank, career, stars and gear, items, gems, souls, Case Files, the Strategy Board and Directors. You get shares; each adds +${BUYOUT.sharePct}% gold, XP, bones and monster stats for good. Clear deeper first for more shares.`,
-    example: `Sell after clearing dungeon ${FIRST_BUYOUT}: ${sharesAt(FIRST_BUYOUT)} shares, +${sharesAt(FIRST_BUYOUT) * BUYOUT.sharePct}% for good. Hold out to dungeon ${LATER_BUYOUT}: ${sharesAt(LATER_BUYOUT)} shares, +${sharesAt(LATER_BUYOUT) * BUYOUT.sharePct}%.` },
+    body: `Once dungeon ${partnerRules().unlockDungeon} is cleared, you can sell the company to investors. Gold, rank, training, dungeons and monster levels reset. What you collected stays: monsters with their rank, career, stars and gear, items, gems, souls, Case Files, the Strategy Board and Directors. You get shares; each adds +${partnerRules().sharePct}% gold, XP, bones and monster stats for good. Clear deeper first for more shares.`,
+    example: `Sell after clearing dungeon ${FIRST_BUYOUT}: ${sharesAt(FIRST_BUYOUT)} shares, +${sharesAt(FIRST_BUYOUT) * partnerRules().sharePct}% for good. Hold out to dungeon ${LATER_BUYOUT}: ${sharesAt(LATER_BUYOUT)} shares, +${sharesAt(LATER_BUYOUT) * partnerRules().sharePct}%.` },
 ];
 PH_PAGES.push(...PH_PAGES_V07);
 
@@ -213,8 +214,8 @@ PH_PAGES.push(
     body: `Every cleared dungeon is a branch. Branch Offices, in HQ › Company, lists each supervisor’s gold an hour, its shift bar and its next ×2 (every ${nextMilestone(1)}th level). Buy ×1, ×10, Next or Max at once. Level all spends inside a payback window (${PAYBACK_WINDOWS.map(windowLabel).join(', ')}) on the best value first. While you are away pay is full for ${Math.round(OFFLINE.fullHours * 60)} minutes, then tapers.`,
     example: `Set Level all to ${windowLabel(DEFAULT_WINDOW)} and it buys only the levels that pay for themselves within the hour. Middle management, automated.` },
   { id: 'silent_partners', title: 'Silent Partners',
-    body: `Silent Partners, in HQ › Company, is where you sell the company. It shows the shares you hold (each +${BUYOUT.sharePct}% gold, XP, bones and monster stats, for good), the offer from Dungeon ${BUYOUT.unlockDungeon} and two deeper forecasts. “Worth waiting” means a sale now adds under 25%. Monsters, gear, gems, souls, the Strategy Board and Directors stay; gold, rank, training and dungeons start over.`,
-    example: `Clear Dungeon ${BUYOUT.unlockDungeon} and the offer is ${offerAt(BUYOUT.unlockDungeon)} shares. Hold out to Dungeon ${BUYOUT.unlockDungeon + 3} and it is ${offerAt(BUYOUT.unlockDungeon + 3)}. The partners stay silent either way.` },
+    body: `Silent Partners, in HQ › Company, is where you sell the company. It shows the shares you hold (each +${partnerRules().sharePct}% gold, XP, bones and monster stats, for good), the offer from Dungeon ${partnerRules().unlockDungeon} and two deeper forecasts. “Worth waiting” means a sale now adds under 25%. Monsters, gear, gems, souls, the Strategy Board and Directors stay; gold, rank, training and dungeons start over.`,
+    example: `Clear Dungeon ${partnerRules().unlockDungeon} and the offer is ${offerAt(partnerRules().unlockDungeon)} shares. Hold out to Dungeon ${partnerRules().unlockDungeon + 3} and it is ${offerAt(partnerRules().unlockDungeon + 3)}. The partners stay silent either way.` },
   { id: 'board_shapes', title: 'Floor plan shapes',
     body: `Dungeon 1 keeps the original ring. Deeper dungeons get their own shape: a loop, a long run, braids, switchbacks, lanes or twin loops. On a loop the alarm calls the bosses; on a road the Heart waits at the end. Renovate, in Remodel › Plans, rebuilds a dungeon on any shape unlocked so far: levels stay, staff follow, bought parts return all permits and ${REMODEL.goldRefundPct}% gold. Remodel ${remodelOpens}.`,
     example: `Dungeon 2 is a ${SHAPE_TEXT[d2Shape].name.toLowerCase()}: ${shapeFamily(d2Shape) === 'run' ? 'the Heart waits at the end of the road. Post your best guards there, not at the door' : 'the alarm calls the bosses. Staff every boss room'}.` },
@@ -275,7 +276,13 @@ export function withSaleAdvice(id: PageId, body: string, on = featureOn('econV2'
 }
 const merged = mergeHandbook(HANDBOOK_JSON);
 // v1.0 S6: every page in today's words (partners; gold once the currency merge is on): ./copyRules
-const loaded = { ...merged, pages: merged.pages.map(p => ({ ...p, title: currentWords(p.title), body: withSaleAdvice(p.id, currentWords(p.body)), example: currentWords(p.example) })) };
+/**
+ * v1.0 S6 (Q2): under economy v2 the partner pages state v2's numbers (partnerRules: +3% a partner, option D's offers).
+ * The delivered copy states today's, so while v2 is on those pages use the engine-read draft.
+ */
+const V2_PARTNER_PAGES: readonly PageId[] = ['buyout', 'silent_partners'];
+const pageSource = (p: HandbookPage): HandbookPage => (ECON_V2.enabled && V2_PARTNER_PAGES.includes(p.id) ? PH_PAGES.find(x => x.id === p.id) ?? p : p);
+const loaded = { ...merged, pages: merged.pages.map(pageSource).map(p => ({ ...p, title: currentWords(p.title), body: withSaleAdvice(p.id, currentWords(p.body)), example: currentWords(p.example) })) };
 if (loaded.problems.length && import.meta.env?.DEV) console.warn('[v0.6 handbook] handbook.json entries rejected, using placeholders:', loaded.problems);
 
 setDeliveredTitles(loaded.pages); // v1.0 S6: the "?" labels use the delivered titles from here on
