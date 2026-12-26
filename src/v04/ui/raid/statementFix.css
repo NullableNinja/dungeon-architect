@@ -1,0 +1,8 @@
+/* S2 / R2 (Q1-001, Q1-005; the lead's rule): when the statement has diagnosed an affordable fix, the fix is the red
+   primary (the dock's wide right cell) and Next raid steps back to its left; Back to the dungeon joins the links. Tokens only (a system sheet). */
+.pa-outcome .pa-dock .pa-fix-primary { position: relative; min-height: var(--tap-primary); width: 100%; padding: 4px var(--s3); }
+.pa-outcome .pa-dock .pa-fix-primary .pa-next-label b { font-size: var(--t-title); line-height: 1.15; white-space: normal; }
+.pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label b { font-size: var(--t-title); color: var(--ds-text); }
+.pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label small { color: var(--ds-text-2); }
+/* the pause card's fix as the red primary keeps the card's height (the links below stay clear of the sticky dock) */
+.ux2-loss-pause .ux2-hand.v4-secondary { min-height: var(--tap-primary); }

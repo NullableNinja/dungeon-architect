@@ -9,7 +9,7 @@ import { CONTENT, rankTitle } from '../../engine/content';
 import { MAX_RANK } from '../../engine/data';
 import { rankCap } from '../../engine/economy';
 import { bulkPlan, runPlan } from '../../engine/empireBulk';
-import { careerView, nextUnlock, promotionGains, trainToPromotion } from '../../engine/promotion';
+import { careerView, nextUnlock, promotionGains, trainToPromotion, type Gain } from '../../engine/promotion';
 import { CORES, type CoreId } from '../../engine/types';
 import { promotionReason } from '../../engine/whyNot';
 import type { Act } from '../act';
@@ -25,6 +25,9 @@ import './hq.css';
 export const CORE_WHAT: Record<CoreId, string> = {
   might: 'Attack and crit damage', grit: 'HP and defence', hustle: 'Speed and dodge', luck: 'Crit chance and gold found', sorcery: 'Magic and resistance',
 };
+/** E8 (claude/v1-e8 f37cbb77): promotionGains(rank, c) reads the dungeon's caps ("Monster level cap stays 30"); today's
+ * promotionGains(rank) ignores the company, so this call is right before and after E8's change lands. */
+const gainsFor = (rank: number, c: CompanyState): Gain[] => (promotionGains as (rank: number, c?: CompanyState) => Gain[])(rank, c);
 const MODES = [['x1', '×1'], ['x10', '×10'], ['max', 'Max']] as const;
 
 export function CareerSheet({ company: c, act }: { company: CompanyState; act: Act }) {
@@ -33,7 +36,7 @@ export function CareerSheet({ company: c, act }: { company: CompanyState; act: A
   const v = careerView(c), cap = rankCapInfo(c);
   const full = trainToPromotion(c, true), now = trainToPromotion(c);
   const next = Math.min(MAX_RANK, c.rank + 1);
-  const gains = v.atTop ? [] : promotionGains(next).filter(g => g.id !== 'training');
+  const gains = v.atTop ? [] : gainsFor(next, c).filter(g => g.id !== 'training');
   const toGo = Math.max(0, v.needed - v.done);
   const raids = Math.min(v.raids, v.review);
   const reason = v.ready ? null : promotionReason(c);
@@ -49,7 +52,8 @@ export function CareerSheet({ company: c, act }: { company: CompanyState; act: A
     {!v.atTop && <div className="hq-gives" data-next-rank={next}>
       <h3>Rank {next} gives</h3>
       <ul>{gains.map(g => <li key={g.id}>{g.text}</li>)}</ul>
-      <LockChip what={`Upgrade cap Lv ${rankCap(c.rank)} → ${rankCap(next)}`} />
+      <span className="hq-gives-chips"><LockChip what={`Upgrade cap Lv ${rankCap(c.rank)} → ${rankCap(next)}`} />
+        {cap.risesAt && <span data-rank-cap-chip><LockChip kind="rank" cap={cap.cap} dungeon={cap.risesAt} /></span>}</span>
       {blockedByCap && <p className="hq-cap-why" data-cap-why>{cap.why}</p>}
     </div>}
 

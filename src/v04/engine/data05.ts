@@ -3,9 +3,14 @@ import { EMPIRE_RULES, branchHirePrice, branchLevelPrice } from './branchRules';
 import { ORIGINAL_THEME_IDS, THEME_IDS } from './types';
 import { themeText } from './content05'; // doc 57: dungeonName finds the theme a name belongs to
 import { finiteCap } from './finite'; // v0.9.2 R-002
+import { ECON_V2, dungeonStep, magStep, tierStep, wallMult } from './econV2'; // economy v2 (docs/70 option C; E1b), behind featureOn('econV2')
 import { ECON, LITE_R6, SHIPPED, staffForBonus } from './econFlag'; // Package B Lite + R6
 
 /** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
+/** Today's hero step past the escalation cap (RAID.lateDungeonPower / lateHpPower read these while economy v2 is off). */
+const lateBase = { atk: 1.3, hp: 1.33 };
+/** E1b economy v2: the extra hero step of Dungeons 2–4 (`ECON_V2.hero.early`; ×1 off and from D5), which does not carry into later dungeons. */
+const earlyHeroMult = (n: number) => (ECON_V2.enabled ? ECON_V2.hero.early[Math.floor(n) - 1] ?? 1 : 1);
 export const RAID = {
   // Raids to clear grow 5, 6, 8, 10… then CAP: endless depth comes from escalating difficulty and prestige, never from
   // an exponential raid count (uncapped, dungeon 100 needed ~19.6 billion raids — Tommy, 2026-12-22).
@@ -21,11 +26,16 @@ export const RAID = {
   // (docs/44 §3.2): 60 → 4 and the flat step ×2 → ×1.3. Board fatigue took away the % max-HP answer to the escalating
   // curve, so the crew must keep up with it: on the old curve the first run walled at D7–D9 by 20 h (21–25% wins).
   escalationCap: 4,
-  lateDungeonPower: 1.3,
+  // E1b economy v2 (option D): ×1.5 attack / ×1.53 HP past the cap when `featureOn('econV2')` (ECON_V2.hero). Assigning
+  // sets today's value, as before.
+  get lateDungeonPower(): number { return ECON_V2.enabled ? ECON_V2.hero.lateDungeonPower : lateBase.atk; },
+  set lateDungeonPower(v: number) { lateBase.atk = v; },
   // v0.10.3 (docs/44 §5): past the cap the step splits by stat (heroes.ts `lateStatMult`): attack keeps ×1.3 a dungeon,
   // HP ×1.33 and armour (def, res) ×1.05, and a small party's armour takes the square-rooted size bonus. On the full
   // ×1.3 for every stat a D8 hero took 1,000–4,600 crew hits to down (D2: 20), so only percent damage decided fights.
-  lateHpPower: 1.33, lateDefPower: 1.05, lateDefSizeRoot: true,
+  get lateHpPower(): number { return ECON_V2.enabled ? ECON_V2.hero.lateHpPower : lateBase.hp; },
+  set lateHpPower(v: number) { lateBase.hp = v; },
+  lateDefPower: 1.05, lateDefSizeRoot: true,
   // Solo heroes and small parties are individually tougher.
   sizeMult: [0, 2.3, 1.45, 1.15, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.
@@ -113,17 +123,19 @@ export const heroScale = (n: number, raid: number) => {
   // flat step. Uncapped, hero HP passed 1.8e308 (Infinity) at D97. v0.10 balance pass (docs/44 §3.2): the cap is
   // Dungeon 4 and the flat step `lateDungeonPower` (x1.3), so the crew that now has to finish every party keeps pace.
   const m = Math.min(n, RAID.escalationCap);
-  return finiteCap(RAID.heroBase * RAID.dungeonPower ** (m - 1) * RAID.lateDungeonPower ** (n - m) * RAID.dungeonEscalation ** ((m - 1) * (m - 2) / 2) * (1 + RAID.raidPower * (raid - 1)));
+  return finiteCap(RAID.heroBase * RAID.dungeonPower ** (m - 1) * RAID.lateDungeonPower ** (n - m) * RAID.dungeonEscalation ** ((m - 1) * (m - 2) / 2) * (1 + RAID.raidPower * (raid - 1)) * earlyHeroMult(n)); // E1b: v2's early on-ramp (×1 off)
 };
 // v0.8 WP-15: the champion multiplier is 1.0 on dungeons 1–2 (championMult from dungeon 3).
 export const championMultFor = (n: number) => (n <= RAID.championEarlyDungeons ? 1 : RAID.championMult);
 /** v0.8 WP-01: attack/defence multiplier for `stacks` party Winded stacks (capped at windedMax). */
 export const windedMult = (stacks = 0) => 1 - RAID.windedPct / 100 * Math.max(0, Math.min(RAID.windedMax, Math.floor(stacks)));
 // end v0.8 WP-15 / WP-01
-export const raidPot = (n: number, raid: number, champion: boolean) => finiteCap(Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1)));
+/** Dungeon n's raid-gold step over Dungeon 1 (economy v2 proposal, docs/70: today's `potDungeonGrowth`^(n − 1) while off). */
+export const potStep = (n: number) => tierStep(n, RAID.potDungeonGrowth, ECON_V2.potLateGrowth);
+export const raidPot = (n: number, raid: number, champion: boolean) => finiteCap(Math.round(RAID.potBase * potStep(n) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1)));
 /** v0.9: dungeon n's raid income per hour: its first-raid pot at the design raid length (deterministic, no state). */
 export const raidIncomePerHour = (n: number) => raidPot(n, 1, false) * 60 / RAID.raidMinutesTarget;
-export const ticketGold = (n: number) => Math.round(RAID.ticketBase * RAID.potDungeonGrowth ** (n - 1));
+export const ticketGold = (n: number) => Math.round(RAID.ticketBase * potStep(n));
 export const heroLevel = (n: number, raid: number) => 1 + 4 * (n - 1) + (raid - 1);
 
 // ---------- stations ----------
@@ -157,8 +169,8 @@ export const tempSalary = (n: number) => Math.max(1, Math.round(raidPot(n, 1, fa
 
 // ---------- building (gold, between raids) ----------
 export const upgradeCost = (kind: 'minion_room' | 'trap', level: number, n: number) =>
-  Math.round((kind === 'minion_room' ? 30 : 24) * 1.16 ** (level - 1) * 1.45 ** (n - 1));
-export const addTrapCost = (n: number, trapsOnBoard: number) => Math.round(60 * 1.45 ** (n - 1) * 1.25 ** trapsOnBoard);
+  finiteCap(Math.round((kind === 'minion_room' ? 30 : 24) * (ECON_V2.enabled ? ECON_V2.curve.levelGrowth : 1.16) ** (level - 1) * dungeonStep(n, 1.45) * wallMult(level + 1))); // E1b: v2 magnitude + the one ×1.10 level curve
+export const addTrapCost = (n: number, trapsOnBoard: number) => finiteCap(Math.round(60 * dungeonStep(n, 1.45) * 1.25 ** trapsOnBoard)); // E1b: v2 magnitude
 /** Percent of each hero's max HP a trap deals on landing, by level (capped). */
 export const TRAP_BASE: Record<TrapId, { damagePct: number; status?: 'burn' | 'freeze' | 'shock' | 'poison' }> = {
   spikes: { damagePct: 9 }, fire_jet: { damagePct: 5, status: 'burn' }, ice_floor: { damagePct: 3, status: 'freeze' },
@@ -170,7 +182,7 @@ export const trapDamagePct = (trap: TrapId, level: number) => Math.min(30, TRAP_
 // v0.10 (MARCUS-07, docs/44): hire growth 2.4 → 1.5 per dungeon, so a late supervisor still pays back in hours, not
 // thousands of hours (its income grows 1.42 per dungeon). Level costs keep their ×1.32 per level on this base.
 export const MANAGER_COST = { base: 400, growth: 1.5 };
-export const managerCost = (n: number) => (EMPIRE_RULES.branches ? branchHirePrice(n) : finiteCap(Math.round(MANAGER_COST.base * MANAGER_COST.growth ** (n - 1)))); // Package C rules batch 1
+export const managerCost = (n: number) => (EMPIRE_RULES.branches ? branchHirePrice(n) : finiteCap(Math.round(MANAGER_COST.base * dungeonStep(n, MANAGER_COST.growth)))); // Package C rules batch 1
 export const offlineCapHours = (rank: number) => (rank >= 4 ? 12 : 8);
 /**
  * v1.0 readiness #1 (docs/44 §6, the idle runaway): supervisors pay full rate while the player is active
@@ -196,6 +208,7 @@ export const offlinePayRate = (hours: number) => (hours < OFFLINE.fullHours ? 1 
 export const SUPERVISOR_INCOME = { dungeonGrowth: 1.42, lateFrom: 4, lateGrowth: 1.3, levelPct: 25, lateLevelPct: 15 };
 /** v1.0 readiness #1: dungeon n's supervisor income step over Dungeon 1 (×1 at D1). */
 export const supervisorDungeonMult = (n: number) => {
+  if (ECON_V2.enabled) return magStep(n); // E1b: v2 magnitude
   const { dungeonGrowth: g, lateFrom: k, lateGrowth: late } = SUPERVISOR_INCOME;
   return g ** (Math.min(n, k) - 1) * late ** Math.max(0, n - k);
 };

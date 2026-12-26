@@ -10,6 +10,7 @@
  * StopCue (Clock out), Relocate team and Staff the new dungeon, Stop, the paused banners and the announce() lines.
  * No rule changes: every number here is read from the outcome and the company.
  */
+import '../raid/statementFix.css'; // S2 / R2: the fix is the primary (Q1-001)
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
@@ -108,29 +109,36 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const hq = activeDivision(company) === 'hq';
   const stop = useMemo(() => stopReason(company, o, shiftStart, Date.now(), outcomeKey(company, o)), [o, shiftStart]); // eslint-disable-line react-hooks/exhaustive-deps
   const clockOut = onClockOut ? () => { setClocked(true); onClockOut(); } : undefined;
-  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked;
+  // Q1-001 / Q1-005 (lead rule): a diagnosed, affordable fix is the red primary and Next raid steps back; Auto-continue
+  // waits on it. One fix per statement: once taken (or the player starts the next raid) Next raid is the primary again.
+  const [fixed, setFixed] = useState(false);
+  useEffect(() => { setFixed(false); }, [o]);
+  const lossRead = useMemo(() => (!o.won && !o.abandoned ? safeLossRead(company, o) : null), [o, company]);
+  const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && lossRead?.fix.kind === 'apply';
+  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
   const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
   const wasOpen = useRef(gateOpen);
   useEffect(() => { if (gateOpen && !wasOpen.current) setCountdown(AUTO_NEXT_SECONDS); wasOpen.current = gateOpen; }, [gateOpen]);
   const next = (c: CompanyState) => startRaid(settle(dismissOutcome(c)), nextN);
   useEffect(() => {
-    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand || clocked) { setCountdown(0); return; }
+    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand || clocked || fixFirst) { setCountdown(0); return; }
     if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(settle(dismissOutcome(c)), nextN), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
-  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked, fixFirst]); // eslint-disable-line react-hooks/exhaustive-deps
   // v1.0 W5 R-087: the result, once per statement (it must not be dropped by the rate limit)
   useEffect(() => { announce(`${o.won ? 'Raid repelled' : o.abandoned ? 'Raid abandoned' : 'Raid lost: the heroes got away'}. ${o.partyName}. ${o.won ? `+${abbreviate(o.gold)} gold` : ''}`, { priority: 2 }); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (countdown === AUTO_NEXT_SECONDS) announce(`Auto-continue: next raid in ${AUTO_NEXT_SECONDS} seconds.`, { priority: 0 }); }, [countdown]);
   // The forecast for the next party (the threat read at the doors, on a scratch copy). Only once the dungeon is staffed.
   const forecast = useMemo(() => (nextStaffed ? nextForecast(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN) : null), [o, nextStaffed, nextN]); // eslint-disable-line react-hooks/exhaustive-deps
   const pausedCard = autopilot !== 'off' && !o.won && !o.abandoned && tooManyLosses && nextStaffed;
-  const why = !o.won && !o.abandoned && !pausedCard ? safeLossRead(company, o) : null;
+  const why = !pausedCard ? lossRead : null;
   const stronger = !o.won ? strongerRows(company, o.dungeon).length : 0;
   const paused: { key: string; text: string } | null = autopilot !== 'continue' ? null
     : leftByHand ? { key: 'left', text: 'you left the raid. Start the next one when you\u2019re ready and Auto-continue picks up from there.' }
     : tooManyLosses ? null /* v1.0 UX pass 2: the LossPause card says why, the one fix and invites hand play */
     : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
+    : fixFirst ? { key: 'fix', text: 'take the fix below first, or start the next raid yourself.' }
     : null;
   const back = () => act(c => settle(dismissOutcome(c)), 'tap');
   const total = raidsToClear(company, o.dungeon);
@@ -155,8 +163,9 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
       {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is below */}
       {forecast && <NextUp f={forecast} company={company} />}
-      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} />}
+      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} />}
       <div className="pa-links">
+        {fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}{/* Q1-001: the dock holds Next raid and the fix */}
         <button type="button" className="v4-secondary" data-details onClick={() => setSheet('details')}>Details</button>
         {!o.won ? <button type="button" className="v4-secondary" data-get-stronger onClick={() => setSheet('stronger')}>Get stronger{stronger ? ` · ${stronger}` : ''}</button> : slots.winLink ?? (hq && <button type="button" className="v4-secondary" data-case-files onClick={() => setSheet('rank')}>Case files</button>)}
       </div>
@@ -164,13 +173,16 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     <Coach company={company} act={act} />
     <StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} onFiled={() => act(c => markSeen(c, 'managers'))} />
     <div className="v5-outcome-actions pa-dock">
-      <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>
+      {!fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}
       {nextStaffed
-        ? <NextButton label={o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown}
+        ? <NextButton label={o.newDungeon ? 'Next dungeon' : 'Next raid'} sub={nextSub(o, forecast)} countdown={countdown} secondary={fixFirst || (pausedCard && lossRead?.fix.kind === 'apply')}
             onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} onStop={countdown > 0 ? () => onAutopilot('path') : undefined} />
         : relocateFrom !== null
           ? <button type="button" className="v4-primary pa-next" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, nextN, Date.now()), 'level')}>Relocate team from {nameOf(dungeonOf(company, relocateFrom))}</button>
           : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
+      {nextStaffed && fixFirst && lossRead?.fix.kind === 'apply' && (() => { const fix = lossRead.fix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
+          onClick={() => { act(fix.apply, 'level'); setFixed(true); armTapShield(); /* REX29-03 */ }}>
+          <span className="pa-next-label"><b>Do it: {fix.title}</b><small>{fix.cost}{forecast?.raidNo ? ` · before raid ${forecast.raidNo}` : ''}</small></span></button>; })()}
     </div>
     <Drawer open={sheet === 'details'} onClose={() => setSheet(null)} title="Statement details"><StatementDetails company={company} o={o} /></Drawer>
     <Drawer open={sheet === 'stronger'} onClose={() => setSheet(null)} title="Get stronger"><GetStronger company={company} act={act} n={o.dungeon} /></Drawer>
@@ -256,12 +268,12 @@ function NextUp({ f, company }: { f: NextForecast; company: CompanyState }) {
 }
 
 /** On a loss: why, and exactly one fix (the same read as the LossPause card; the full list is under Get stronger). */
-function WhyFix({ company, act, why, nextRaid }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null }) {
+function WhyFix({ company, act, why, nextRaid, inDock = false }: { company: CompanyState; act: Act; why: ReturnType<typeof lossPauseRead>; nextRaid: number | null; /** the fix is the dock's primary */ inDock?: boolean }) {
   void company;
   const { fix } = why;
   return <section className="pa-why" data-loss-why aria-label={`Why: ${why.why}`}>
     <div><b data-loss-reason>Why: {why.why}</b>{fix.kind === 'herd' && <small data-loss-fix="herd">{fix.line}</small>}{fix.kind === 'apply' && <small>{fix.title}</small>}</div>
-    {fix.kind === 'apply' && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03: the next fix renders under the finger */ }}>
+    {fix.kind === 'apply' && !inDock && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03: the next fix renders under the finger */ }}>
       Do it<small>{fix.cost}{nextRaid ? ` · for raid ${nextRaid}` : ''}</small></button>}
   </section>;
 }
@@ -272,11 +284,11 @@ function nextSub(o: RaidOutcome, f: NextForecast | null): string {
 }
 
 /** The big Next raid button. Under Auto-continue it fills like a bar and carries a Stop chip. */
-function NextButton({ label, sub, countdown, onGo, onStop }: { label: string; sub: string; countdown: number; onGo: () => void; onStop?: () => void }) {
+function NextButton({ label, sub, countdown, onGo, onStop, secondary = false }: { label: string; sub: string; countdown: number; onGo: () => void; onStop?: () => void; /** a fix is the primary (Q1-001) */ secondary?: boolean }) {
   const auto = countdown > 0;
   const filled = auto ? ((AUTO_NEXT_SECONDS - countdown + 1) / AUTO_NEXT_SECONDS) * 100 : 0;
   return <div className="pa-next-wrap">
-    <button type="button" className="v4-primary pa-next" data-auto-next={auto ? countdown : undefined} onClick={onGo}
+    <button type="button" className={`${secondary ? 'v4-secondary' : 'v4-primary'} pa-next`} data-auto-next={auto ? countdown : undefined} onClick={onGo}
       aria-label={auto ? `${label}: starts when the bar fills, in ${countdown} seconds. Tap to start now` : undefined}>
       {auto && <span className="pa-fill" aria-hidden="true" style={{ width: `${filled}%` }} />}
       <span className="pa-next-label"><b>{label}</b>{auto ? <small className="v5-autonext">Auto-continue · next raid in {countdown}…</small> : sub && <small>{sub}</small>}</span>

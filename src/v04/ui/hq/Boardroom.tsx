@@ -20,7 +20,7 @@ import type { Act } from '../act';
 import { ClassGlyph } from '../art05';
 import { frontierOf } from '../defend';
 import { DirectorCard, DirectorPortrait, VacantCard } from '../Directors';
-import { StrategyBoard } from '../StrategyBoard';
+import { StrategySection } from './StrategySection';
 import { Drawer } from '../paper';
 import { Chip, ChipRow, KitButton, LockChip, Num, PaperTabs } from '../kit';
 import { lockText } from './locks';
@@ -60,7 +60,7 @@ export function Boardroom({ company: c, act, section, onSection }: { company: Co
     ]} />
     {section === 'directors'
       ? dirsOpen ? <DirectorsSection company={c} act={act} /> : <div className="br-shut"><p className="br-sub">Beaten Dungeon Lords join as Directors. Seat one in a dungeon to boost its raids.</p><LockChip what={lockText('directors')} /></div>
-      : <><p className="br-sub">Spend souls on permanent company upgrades</p><StrategyBoard company={c} act={act} /></>}
+      : <StrategySection company={c} act={act} />}
   </section>;
 }
 
@@ -115,12 +115,12 @@ function LevelUp({ company: c, act, dir }: { company: CompanyState; act: Act; di
 /** One polaroid: Lv chip, the two counter classes as stickers, the portrait, the short name and one status. */
 function Polaroid({ company: c, id, counter, pick, onOpen }: { company: CompanyState; id: ThemeId; counter: boolean; pick: boolean; onOpen: () => void }) {
   const dir = findDirector(c, id), seat = dir ? seatOf(c, id) : null;
-  return <button type="button" className={`br-polaroid ds-press${pick ? ' is-pick' : ''}`} data-director={id} data-locked={dir ? undefined : 'true'} data-counter={counter || undefined} onClick={onOpen}
-    aria-label={dir ? `${directorName(id)}, level ${dir.level}, ${seat ? `in Dungeon ${seat}` : 'no chair'}${counter ? ', counters the next raid' : ''}` : `${directorName(id)}, not on the board yet`}>
+  return <button type="button" className={`br-polaroid ds-press${pick ? ' is-pick' : ''}`} data-director={id} data-locked={dir ? undefined : 'true'} data-counter={counter || undefined} onClick={onOpen}>
     {dir && <span className="br-lv">Lv {dir.level}</span>}
     <span className="br-stickers" aria-hidden="true">{DIRECTOR_COUNTERS[id].map(k => <ClassGlyph key={k} classId={k} size={18} />)}</span>
     <DirectorPortrait id={id} locked={!dir} />
     <b title={directorName(id)}>{shortName(id)}</b>
     <small>{dir ? (seat ? `In D${seat}` : 'No chair') : `Clear ${themeText(id).name.replace(/^The /, 'the ')}`}</small>
+    {counter && <span className="ds-sr">, counters the next raid</span>}
   </button>;
 }

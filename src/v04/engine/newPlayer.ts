@@ -6,6 +6,8 @@ import { newCompany, type CompanyState } from './company';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
 import { dungeonOf, layoutOf } from './dungeon';
 import { isBranchStart, walk } from './board';
+import { featureOn } from './features'; // v1.0 E6
+import { newIntro } from './intro/state'; // v1.0 E6
 
 type ForkPolicy = 'outer' | 'shortcut' | 'landing';
 export interface FirstRaidReport { won: boolean; rolls: number; roomFights: number; trapHits: number }
@@ -53,10 +55,15 @@ export const SEED_TRIES = 48;
  * passes `goodFirstRaid`. Deterministic for a given seed.
  */
 export function newPlayerCompany(seed: string, now = 0): CompanyState {
+  return withIntro(pickFirstCompany(seed, now));
+}
+function pickFirstCompany(seed: string, now: number): CompanyState {
   for (let i = 0; i < SEED_TRIES; i++) {
     const c = newCompany(i === 0 ? seed : `${seed}~${i}`, now, { firstSession: true });
     if (goodFirstRaid(c)) return c;
   }
   return newCompany(seed, now, { firstSession: true });
 }
+/** v1.0 E6 (docs/74 §7): with the `intro` switch on, a brand-new company starts the Dungeon 1 walkthrough at b0. */
+const withIntro = (c: CompanyState): CompanyState => (featureOn('intro') ? { ...c, intro: newIntro() } : c);
 // end v0.8 WP-03

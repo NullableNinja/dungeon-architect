@@ -22,6 +22,7 @@ import { withReward } from '../reward/store'; // v1.0 B8: the permanent-supervis
 import { permanentMoment } from '../reward/moments';
 import { BulkControl, useBulkMode } from './BulkControl';
 import './empire.css';
+import { BranchOfficesRoom } from '../hq/BranchOfficesRoom'; // S5 for R5: the Lane 4 room
 
 /**
  * Package C step 4 (docs/proposals/pkg-C §3, prototype 01): Branch Offices on today's supervisor rules. Every cleared
@@ -39,7 +40,7 @@ function ShiftBar({ row, now, index }: { row: BranchRow; now: number; index: num
   return <IncomeBar className="em-bar" cycle={row.cycle} perCycle={row.perCycle} rate={row.rate} now={now} lastClaim={row.d.lastClaim} index={index} idle={idle} />;
 }
 
-function RowBuy({ company, act, row, now }: { company: CompanyState; act: Act; row: BranchRow; now: () => number }) {
+export function RowBuy({ company, act, row, now }: { company: CompanyState; act: Act; row: BranchRow; now: () => number }) {
   if (row.state === 'unsupervised') {
     const cost = row.hire!.cost, short = company.gold < cost;
     return <button type="button" className="em-buy" data-short={short ? 'true' : undefined} disabled={short} onClick={() => act(c => hireManager(c, row.n, now()), 'coin')}>
@@ -62,7 +63,7 @@ function RowBuy({ company, act, row, now }: { company: CompanyState; act: Act; r
 }
 
 /** A small chip with a pop-over menu (the payback window). */
-function ChipMenu<T extends string | number>({ label, value, options, render, onPick }: { label: string; value: T; options: readonly T[]; render: (v: T) => ReactNode; onPick: (v: T) => void }) {
+export function ChipMenu<T extends string | number>({ label, value, options, render, onPick }: { label: string; value: T; options: readonly T[]; render: (v: T) => ReactNode; onPick: (v: T) => void }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   const id = useId();
@@ -76,6 +77,9 @@ function ChipMenu<T extends string | number>({ label, value, options, render, on
 }
 
 let windowChoice: PaybackWindow = DEFAULT_WINDOW;
+/** The payback window the player last picked (shared by both Branch Offices layouts). */
+export const paybackChoice = () => windowChoice;
+export const setPaybackChoice = (w: PaybackWindow) => { windowChoice = w; };
 
 export function BranchOffices({ company, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
   const [mode, setMode] = useBulkMode('branches', 'next');
@@ -120,7 +124,7 @@ export function BranchOffices({ company, act, now = Date.now }: { company: Compa
   </section>;
 }
 
-function BranchSheet({ company, row }: { company: CompanyState; row: BranchRow }) {
+export function BranchSheet({ company, row }: { company: CompanyState; row: BranchRow }) {
   const level = row.level;
   return <div className="em-sheet" data-branch-sheet={row.n}>
     <dl>
@@ -154,6 +158,6 @@ export function BranchOfficesButton({ company, act, defaultOpen = false }: { com
       <span className="v6-label">Branch Offices</span>
       <b>{cleared ? `${supervised} of ${cleared} branches supervised · ${perHour(totalTakings(company))}${ready ? ' · Level all ready' : ''}` : 'Opens with your first cleared dungeon'}</b>
     </button>
-    <Drawer open={open} onClose={() => setOpen(false)} title="Branch Offices" wide><BranchOffices company={company} act={act} /></Drawer>
+    <Drawer open={open} onClose={() => setOpen(false)} title="Branch Offices" wide><BranchOfficesRoom company={company} act={act} /></Drawer>
   </>;
 }
