@@ -88,10 +88,10 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-home`);
   await checkScreen(app, info, `${prefix}-home`);
   await expect(defendButton(page)).toBeVisible();
-  // Package D's shell: the HUD (rank, two currencies, Menu), the five slots and the raised Defend are all 44 px targets.
+  // The HUD (rank, two currencies, Menu), the six room shortcuts and Defend are all 44 px targets.
   const headerButtons = page.locator('.ds-hud button, .v10-bar > button, .v10-bar .v10-defend');
-  await expect(headerButtons).toHaveCount(9);
-  await expect(mainNav(page).getByRole('button')).toHaveCount(5);
+  await expect(headerButtons).toHaveCount(11);
+  await expect(mainNav(page).getByRole('button')).toHaveCount(7);
   for (const box of await Promise.all((await headerButtons.all()).map(b => b.boundingBox()))) {
     expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);

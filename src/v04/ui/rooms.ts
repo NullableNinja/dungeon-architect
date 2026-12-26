@@ -22,21 +22,18 @@ import type { UiIconName } from './art';
 import type { PageId } from './help/handbook';
 import { THEME_IDS } from '../engine/types'; // the 13 Lord seats (doc 57)
 
-/**
- * Every full screen. Package D's shell (Tommy: "home would be the town"): the bar holds the four tab roots (Town,
- * Dungeons, Crew, HQ) around Defend; the Tavern (Hire), Gear and Company are drill-ins opened from the Town's buildings,
- * Crew and Company HQ.
- */
-export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company';
-export type BarItem = 'town' | 'dungeons' | 'crew' | 'hq';
-export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company'];
-/** The tab roots: no title bar (the bar says where you are); Back from one goes to the Town. */
-export const isTabRoot = (r: Room): r is BarItem => r === 'town' || r === 'dungeons' || r === 'crew' || r === 'hq';
+type RoomTab = 'town' | 'dungeons' | 'facilities' | 'crew' | 'hq';
+export type Room = RoomTab | 'hire' | 'gear' | 'company';
+export type BarItem = RoomTab | 'gear';
+export const ROOMS: readonly Room[] = ['town', 'dungeons', 'facilities', 'crew', 'hire', 'hq', 'gear', 'company'];
+/** Rooms that are always tab roots. Gear is also a tab when reached directly from the bar. */
+export const isTabRoot = (r: Room): r is RoomTab => r === 'town' || r === 'dungeons' || r === 'facilities' || r === 'crew' || r === 'hq';
 
 export interface RoomInfo { name: string; icon: UiIconName; line: string; help: PageId; explainer: 'home' | 'crew' | 'gear' | 'hire' | 'company' | null }
 export const ROOM: Record<Room, RoomInfo> = {
   town: { name: 'Town', icon: 'company', line: 'Every building, one street', help: 'raids', explainer: null },
   dungeons: { name: 'Dungeons', icon: 'floor', line: 'Floor plans, staff and traps', help: 'raids', explainer: 'home' },
+  facilities: { name: 'Facilities', icon: 'promotion', line: 'Cleared dungeons and takings', help: 'branch_offices', explainer: null },
   crew: { name: 'Crew', icon: 'crew', line: 'Monsters, gear and careers', help: 'crew', explainer: 'crew' },
   hire: { name: 'Tavern', icon: 'tavern', line: 'Hire monsters and contracts', help: 'tavern', explainer: 'hire' },
   hq: { name: 'Company HQ', icon: 'company', line: 'Every department in one place', help: 'promotion', explainer: null },
@@ -48,9 +45,12 @@ export const ROOM: Record<Room, RoomInfo> = {
  * One level up when a room was not opened from somewhere else (Back, Escape and the title bar's ‹). The Town is the
  * root; a drill-in normally goes back to where it was opened from (V04App remembers that).
  */
-export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq' };
+export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', facilities: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq' };
 /** The bar item a room belongs under: a tab root is its own; a drill-in sits under the room it goes back to. */
-export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => (isTabRoot(room) ? room : back ? barOf(back) : 'town');
+export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => {
+  if (isTabRoot(room) || (room === 'gear' && back === null)) return room;
+  return back ? barOf(back) : 'town';
+};
 /** Root first, ending with `room` ("Dungeons › Company HQ › Gear" is shortened to "Company HQ › Gear" in the header). */
 export function trail(room: Room): Room[] {
   const out: Room[] = [];
@@ -58,9 +58,10 @@ export function trail(room: Room): Room[] {
   return out;
 }
 
-/** The four bar destinations around the centre Defend button (two each side): Town · Dungeons · DEFEND · Crew · HQ. */
+/** The destinations on either side of Defend. */
 export const BAR: readonly { id: BarItem; label: string; icon: UiIconName }[] = [
   { id: 'town', label: 'Town', icon: 'company' }, { id: 'dungeons', label: 'Dungeons', icon: 'floor' },
+  { id: 'facilities', label: 'Facilities', icon: 'promotion' }, { id: 'gear', label: 'Gear', icon: 'blacksmith' },
   { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'hq', label: 'HQ', icon: 'company' },
 ];
 
@@ -212,10 +213,11 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Dungeon portfolio (all dungeons)', where: 'Dungeons › All', target: { room: 'dungeons' } },
   { name: 'Employee Handbook', where: 'Menu › Handbook, or ? on a screen', target: { room: 'hq', sheet: 'handbook' } },
   { name: 'Exit Interview vouchers', where: 'Town › Tavern', target: { room: 'hire' } },
+  { name: 'Facilities (cleared dungeons)', where: 'Facilities tab', target: { room: 'facilities' } },
   { name: 'Forge (upgrade, reforge, salvage, merge gear)', where: 'Town › Forge', target: { room: 'gear', gear: 'forge' }, feature: 'forge' },
   { name: 'Hiring and the Tavern', where: 'Town › Tavern, or Crew › Hire', target: { room: 'hire' } },
   { name: 'Hiring Contracts', where: 'Town › Tavern', target: { room: 'hire' }, feature: 'contracts' },
-  { name: 'Inventory', where: 'HQ › Gear', target: { room: 'gear', gear: 'inventory' } },
+  { name: 'Inventory', where: 'Gear tab', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Investor Buyout', where: 'HQ › Company › Investor Buyout', target: { room: 'company', company: 'buyout' }, feature: 'buyout' },
   { name: 'Item Audits', where: 'HQ › Gear › open an item', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
   { name: 'Mergers (monsters)', where: 'Crew › open a monster', target: { room: 'crew' }, feature: 'merging' },

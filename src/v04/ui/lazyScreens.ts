@@ -65,6 +65,7 @@ const screen = lazyScreen;
 
 const crew = screen(() => import('./CrewScreen'), m => m.CrewScreen);
 const gear = screen(() => import('./GearScreen'), m => m.GearScreen);
+const facilities = screen(() => import('./FacilitiesScreen'), m => m.FacilitiesScreen);
 const company = screen(() => import('./CompanyScreen'), m => m.CompanyScreen);
 const hire = screen(() => import('./TavernScreen'), m => m.TavernScreen);
 // v1.0 W8 (docs/46_PLATFORM.md): the Remodel editor opens rarely (from D4, between raids), so it is a chunk of its own.
@@ -89,6 +90,7 @@ export function useScreenLoads(): number {
   return useSyncExternalStore(fn => { loadListeners.add(fn); return () => { loadListeners.delete(fn); }; }, () => loadVersion, () => loadVersion);
 }
 export const GearScreen = gear.Component;
+export const FacilitiesScreen = facilities.Component;
 export const CompanyScreen = company.Component;
 export const TavernScreen = hire.Component;
 
@@ -97,7 +99,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hire, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, facilities, company, hire, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

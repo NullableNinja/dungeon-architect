@@ -7,7 +7,7 @@ import type { MusicState } from './types';
 
 /** Home/Town is the Town and HQ; the Dungeons tab and the management rooms are `dungeons`. */
 export const ROOM_MUSIC: Readonly<Record<Room, MusicState>> = {
-  town: 'town', hq: 'town', dungeons: 'dungeons', crew: 'dungeons', hire: 'dungeons', gear: 'dungeons', company: 'dungeons',
+  town: 'town', hq: 'town', dungeons: 'dungeons', facilities: 'dungeons', crew: 'dungeons', hire: 'dungeons', gear: 'dungeons', company: 'dungeons',
 };
 
 /**

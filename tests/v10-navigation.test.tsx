@@ -5,7 +5,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { awaySummary } from '../src/v04/engine/away';
 import { stationedIn } from '../src/v04/engine/dungeon';
@@ -116,17 +116,18 @@ describe('Defend: states and targets', () => {
 });
 
 describe('the information architecture', () => {
-  it('four bar rooms around Defend (Town · Dungeons · DEFEND · Crew · HQ); the Town is home; drill-ins sit under their opener', () => {
-    expect(BAR.map(b => b.id)).toEqual(['town', 'dungeons', 'crew', 'hq']);
+  it('six bar rooms around Defend; the Town is home and drill-ins sit under their opener', () => {
+    expect(BAR.map(b => b.id)).toEqual(['town', 'dungeons', 'facilities', 'gear', 'crew', 'hq']);
     expect(barOf('gear')).toBe('town'); // the Forge is in the Town
     expect(barOf('gear', 'hq')).toBe('hq'); // opened from Company HQ, it sits under HQ
+    expect(barOf('gear', null)).toBe('gear'); // Gear's own tab opens Inventory
     expect(barOf('hire', 'crew')).toBe('crew'); // Crew's Hire button
     expect(barOf('company')).toBe('hq');
     for (const r of ROOMS) expect(trail(r)[0]).toBe('town');
     expect(trail('gear')).toEqual(['town', 'gear']);
     expect(trail('company')).toEqual(['town', 'hq', 'company']);
     expect(PARENT.town).toBeNull();
-    expect(ROOMS.filter(isTabRoot)).toEqual(['town', 'dungeons', 'crew', 'hq']);
+    expect(ROOMS.filter(isTabRoot)).toEqual(['town', 'dungeons', 'facilities', 'crew', 'hq']);
     for (const r of ROOMS) expect(ROOM[r].line.length).toBeLessThanOrEqual(32); // one short line each
   });
 
@@ -204,12 +205,12 @@ describe('V04App navigation', () => {
     await calm();
   };
 
-  it('the bar: a Main landmark, exactly five slots with Defend in the middle; Home is the Town; the room header names the room', async () => {
+  it('the bar: a Main landmark with Defend in the middle; Home is the Town; the room header names the room', async () => {
     await mount();
     const items = [...nav().querySelectorAll('button')].map(b => b.textContent);
-    expect(items).toHaveLength(5);
-    expect(items[2]).toMatch(/^Defend/);
-    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Town', 'Dungeons', 'Crew', 'HQ']);
+    expect(items).toHaveLength(7);
+    expect(items[3]).toMatch(/^Defend/);
+    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Town', 'Dungeons', 'Facilities', 'Gear', 'Crew', 'HQ']);
     expect(bar('town').getAttribute('aria-current')).toBe('page');
     expect(title()).toBe('Town');
     expect(document.querySelectorAll('h1')).toHaveLength(1);
@@ -221,6 +222,25 @@ describe('V04App navigation', () => {
     expect(bar('crew').getAttribute('aria-current')).toBe('page');
     expect(bar('dungeons').getAttribute('aria-current')).toBeNull();
     expect(nav().querySelector('.v10-defend')).toBeTruthy(); // Defend on every screen
+  }, 30_000);
+
+  it('Facilities lists cleared dungeons and Gear opens Inventory directly', async () => {
+    const company = load('3h');
+    await mount(fixture('3h'));
+    await click(bar('facilities'));
+    expect(title()).toBe('Facilities');
+    expect(bar('facilities').getAttribute('aria-current')).toBe('page');
+    await vi.waitFor(() => {
+      const listed = Array.from(document.querySelectorAll('[data-branch]'), row => Number(row.getAttribute('data-branch')));
+      expect(listed).toEqual(company.dungeons.filter(d => d.cleared).map(d => d.n));
+    });
+    await click(bar('gear'));
+    expect(title()).toBe('Gear');
+    expect(bar('gear').getAttribute('aria-current')).toBe('page');
+    await vi.waitFor(() => expect(document.querySelector('.g6-screen')?.getAttribute('data-tab')).toBe('inventory'));
+    await calm();
+    await escape();
+    expect(title()).toBe('Town');
   }, 30_000);
 
   it('Escape and Back close the top sheet first, then go up one level', async () => {

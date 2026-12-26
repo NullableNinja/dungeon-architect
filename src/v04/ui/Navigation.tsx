@@ -1,5 +1,5 @@
 // The shell's navigation (docs/42_NAVIGATION.md, rebuilt on Package D's shell, prototype 02): the title bar on drill-ins
-// ("where am I" and the way back), the five-slot bar (Town · Dungeons · DEFEND · Crew · HQ) with the raised Defend, its
+// ("where am I" and the way back), the bottom bar with the raised Defend, its
 // one-tap fix, the Company HQ directory and the "Everything, A to Z" index. Presentation only.
 import { useId, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
@@ -24,7 +24,7 @@ export function RoomBack({ room, up, onUp }: { room: Room; up: Room | null; onUp
 }
 
 /**
- * "Where am I": the page's one h1. On a tab root (Town, Dungeons, Crew, HQ) the bar already says where you are, so the
+ * "Where am I": the page's one h1. On a tab root the bar already says where you are, so the
  * title is for screen readers only and the scene keeps the room (charter M1/M2). A drill-in gets the 44 px title bar:
  * the ‹ back chip to where it was opened from, the title, and its Handbook page.
  */
@@ -58,7 +58,7 @@ export function DefendButton({ state, onDefend }: { state: DefendState; onDefend
 /** The Town tab's icon: a stand-in sticker until doc 59's art lands (listed in the art request). */
 const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
 /**
- * The bottom bar: Town · Dungeons · DEFEND · Crew · HQ. `aria-current="page"` on the room's own tab, "true" on the tab a
+ * `aria-current="page"` on the room's own tab, "true" on the tab a
  * drill-in belongs to. `compact` on drill-ins; `yieldFill` where the drill-in's own primary is tomato (doc 51 M-c).
  */
 export function MainBar({ current, here, onGo, dots, defend, compact, yieldFill }: { current: BarItem; here: boolean; onGo: (item: BarItem, el: HTMLElement) => void; dots: Partial<Record<BarItem, string>>; defend: ReactNode;
@@ -69,10 +69,11 @@ export function MainBar({ current, here, onGo, dots, defend, compact, yieldFill 
     {b.id === 'town' && TOWN_TAB_ICON ? <img className="v4-ui-icon" src={TOWN_TAB_ICON} alt="" aria-hidden="true" draggable={false} /> : <UiIcon name={b.icon} />}
     <span>{b.label}</span>{dots[b.id] && <Badge kind="dot" />}
   </button>;
+  const middle = BAR.length / 2;
   return <nav className={`ds-bar5 v10-bar${compact ? ' is-compact' : ''}${yieldFill ? ' is-yield' : ''}`} aria-label="Main">
-    {BAR.slice(0, 2).map(item)}
+    {BAR.slice(0, middle).map(item)}
     {defend}
-    {BAR.slice(2).map(item)}
+    {BAR.slice(middle).map(item)}
   </nav>;
 }
 
