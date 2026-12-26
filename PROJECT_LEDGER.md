@@ -6150,3 +6150,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - adds a PREVIEW badge.
 - In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
 - Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-e2b-002 -->
+### 20261226-claude-e2b-002 — lint: `ui/endless` sheets are linted token-only like system/ (one line, outside E2b's paths)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). A small separate commit (doc 78 §2) for the lead or its owner to accept or revert.
+- `tests/v1-system-lint.test.ts` adds `src/v04/ui/endless` to `SYSTEM_DIRS`, so new Endless sheets must use tokens only instead of tripping the "no new old-style sheet" ratchet. No baseline change. [Work log](worklogs/claude/20261226-claude-e2b-002.md).
