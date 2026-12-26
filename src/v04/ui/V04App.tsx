@@ -94,6 +94,8 @@ import { Segment } from './system/primitives';
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null };
+const NO_MARKS: Partial<Record<Tab, boolean>> = {}; // raid mode: no bar on screen (perf-001)
+const IN_RAID = Symbol('in raid'); // the Defend read's deferred value while a raid exists (perf-001)
 /* v0.8 WP-11: red dots mean only "something free to claim" (designer brief): supervisor income worth collecting or a
    finished Briefing objective (both on Home), a free hire, a Case Files page reward (Company). Nothing else gets a dot. */
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
@@ -183,7 +185,9 @@ export function V04App() {
   const [wallet, setWallet] = useState<Currency | null>(null); // v0.8 WP-14
   const [gearSection, setGearSection] = useState<{ tab: GearSection; key: number }>({ tab: 'inventory', key: 0 }); // v0.8 rollout: "Show me"
   // v0.12: the Board setting is also a store BoardStage reads; set before any board mounts, then on every change.
-  const [settings, setSettings] = useState(() => { const s = readSettings(typeof window === 'undefined' ? undefined : window.localStorage); setBoardPref(s.board); return s; });
+  // Perf (change 20261225-claude-perf-001): Sound and Vibration apply here too, before the first screen mounts. Child effects
+  // run before this component's own, so the Town's street bed was synthesised on every start even with Sound off.
+  const [settings, setSettings] = useState(() => { const s = readSettings(typeof window === 'undefined' ? undefined : window.localStorage); setBoardPref(s.board); setSoundEnabled(s.sound); setHapticsEnabled(s.haptics); return s; });
   const saveBlocked = useRef(!!loadError);
   // v0.9.2 R-001: 'elsewhere' while another tab owns the company (this one is read-only); R-004: the last failed write.
   const [tabMode, setTabMode] = useState<'live' | 'elsewhere'>('live');
@@ -362,7 +366,9 @@ export function V04App() {
   // v0.8 WP-11: the dots follow the clock too (income becomes "worth collecting" while you look at the screen).
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setClock(Date.now()), 60_000); return () => window.clearInterval(t); }, []);
-  const marks = useMemo(() => badges(company, clock), [company, clock]);
+  // Perf (C10, docs/65 B20, change 20261225-claude-perf-001): the bar's dots, HQ's quick jobs and the memo queue are
+  // shell-only reads. Raid mode shows no shell, so they wait until it closes instead of running on every raid step.
+  const marks = useMemo(() => (raidMode ? NO_MARKS : badges(company, clock)), [raidMode, company, clock]);
   // v0.8 WP-05: the "While you were away" sheet on open and on resume; WP-11: the goals strip can switch tabs.
   const [awayOpen, closeAway] = useAwaySheet(company);
   // v1.0 QA V1-09: the away sheet takes its turn in the guidance queue (one voice at a time), and a raid's Incident
@@ -375,7 +381,7 @@ export function V04App() {
   useEffect(() => { if (needsAnyBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]); // v1.0 B7: and the explain-only memos
   // The "New department opened" memo waits for a calm moment: no raid on screen, no statement, no tour, no other
   // drawer or overlay. It shows every department that opened since the last memo, then files them as read.
-  const pending = pendingAnnouncements(company);
+  const pending = raidMode ? [] : pendingAnnouncements(company); // the memo never shows over a raid (`calm` below)
   const pendingKey = pending.join(',');
   const drawerOpen = useAnyDrawerOpen();
   const [memo, setMemo] = useState<FeatureId[]>([]);
@@ -437,11 +443,15 @@ export function V04App() {
   // strength and the party (not on gold or the clock).
   // v1.0 W8 (docs/47 §7): the read follows the company one render behind (useDeferredValue), so a tap that changes the
   // crew's gear (Collect all hands out supervisor gear) paints first and the battle previews run after, off the tap.
-  const later = useDeferredValue(company);
+  // Perf (C10, docs/65 B20, change 20261225-claude-perf-001): while a raid exists the read is null anyway, so the deferred
+  // value holds one marker instead of the company. Before, every raid step changed it and React rendered the whole raid
+  // screen a second time, in the background, for a value nothing used.
+  const deferred = useDeferredValue<CompanyState | typeof IN_RAID>(company.raid ? IN_RAID : company);
+  const later = deferred === IN_RAID ? company : deferred;
   const front = frontierOf(later.lastOutcome ? dismissOutcome(later) : later);
-  const preview = useMemo(() => (later.raid ? null : previewRaid(later, front.n)),
+  const preview = useMemo(() => (deferred === IN_RAID || later.raid ? null : previewRaid(later, front.n)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [!!later.raid, front.n, front.raidsWon, front.cleared, later.seed, later.counters.raids, later.dungeons, later.monsters, later.inventory, later.attributes, later.soulLevels, later.talents, later.rank, later.directors, later.division]);
+    [deferred === IN_RAID, !!later.raid, front.n, front.raidsWon, front.cleared, later.seed, later.counters.raids, later.dungeons, later.monsters, later.inventory, later.attributes, later.soulLevels, later.talents, later.rank, later.directors, later.division]);
   const defendNow = defendState(company, { awayPending: awayOpen, threat: preview?.threat, party: preview?.party });
   const defend = useCallback(() => {
     const s = defendState(latest.current, { awayPending: awayOpen });

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../engine/company';
 import { itemValue, levelItem, levelItemCost, mergeCandidates, mergeItems, sellItem, toggleLock } from '../engine/actions';
 import { gearDef, monsterText, rankTitle } from '../engine/content';
@@ -190,6 +190,8 @@ function ClearOut({ company, act, onNotice }: { company: CompanyState; act: Act;
   </section>;
 }
 
+/** Inventory cells drawn in the frame that opens Gear (two rows on a phone; the rest follow a frame later). */
+const FIRST_CELLS = 12;
 function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map<string, MonsterInstance>; onPick: (uid: string) => void }) {
   const [slot, setSlot] = useState<SlotFilter>('all');
   const [sort, setSort] = useState<SortKey>('rarity');
@@ -201,13 +203,23 @@ function Inventory({ company, worn, onPick }: { company: CompanyState; worn: Map
       return sort === 'rarity' ? r || l || n : sort === 'level' ? l || r || n : n;
     });
   const [limit, more] = usePaged(`${slot}:${sort}`); // v0.9.2 R-005: first 60 cells, then Show more
+  // Perf (C10, change 20261225-claude-perf-001; the Crew pattern of docs/47 §8): the first open draws the cells a phone
+  // shows (they sit under the Clear-out sale), then the rest one frame later in a transition, so the tap that opens
+  // Gear lays out a fifth of the grid. In jsdom and server rendering (no ResizeObserver) all at once.
+  const [warm, setWarm] = useState(() => !(typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function'));
+  useEffect(() => {
+    if (warm) return;
+    const id = requestAnimationFrame(() => startTransition(() => setWarm(true)));
+    return () => cancelAnimationFrame(id);
+  }, [warm]);
+  const drawn = warm ? limit : Math.min(limit, FIRST_CELLS);
   return <section className="g6-inventory" aria-label="Inventory">
     <div className="g6-filters">
       <div className="g6-chips" role="group" aria-label="Slot">{SLOT_FILTERS.map(f => <button key={f.id} type="button" className="g6-chip" aria-pressed={slot === f.id} onClick={() => setSlot(f.id)}>{f.label}</button>)}</div>
       <div className="g6-chips" role="group" aria-label="Sort">{SORTS.map(s => <button key={s.id} type="button" className="g6-chip sort" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.label}</button>)}</div>
     </div>
     <p className="g6-dim g6-count v6-num">{items.length} of {company.inventory.length} item{company.inventory.length === 1 ? '' : 's'}</p>
-    {items.length ? <><div className="g6-grid" role="group" aria-label="Items">{items.slice(0, limit).map(i => {
+    {items.length ? <><div className="g6-grid" role="group" aria-label="Items">{items.slice(0, drawn).map(i => {
       const m = worn.get(i.uid);
       return <button key={i.uid} type="button" className="g6-cell" data-rarity={i.rarity} style={rarityStyle(i.rarity)} onClick={() => onPick(i.uid)}
         aria-label={`${gearDef(i.defId).name}, ${i.rarity}, level ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>

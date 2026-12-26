@@ -3,6 +3,7 @@
 // drag with momentum and snap; each building opens an existing screen; facades carry live counts and filling bars;
 // closed departments are fenced lots that fill in as the dungeons that open them are cleared. Presentation only.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
 import { Drawer } from '../paper';
 import { v05File } from '../artFiles';
@@ -143,13 +144,35 @@ export function TownScreen({ company, now, today, onGo }: { company: CompanyStat
     onStop: setCurrent,
   });
   // The scene scales to the room it has (a 360 × 640 phone gets about 0.87); measured once per resize, not per frame.
-  useLayoutEffect(() => {
-    const fit = () => { const h = view.current?.clientHeight ?? DESIGN_H; setScale(Math.max(0.7, Math.min(1.1, h / DESIGN_H))); };
-    fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit);
-  }, []);
-  // A new scale moves every stop: keep the same building in the middle.
+  // Perf (C10, change 20261225-claude-perf-001): in a browser the size comes from a ResizeObserver, whose first report
+  // arrives after the browser's own layout and before the first paint. Reading it in a layout effect forced a full
+  // layout of the first screen inside the render task (~95 ms of the start-up task at 4x CPU). The new scale renders at
+  // once (flushSync) and the street is placed, so the first paint is the same. Without one (jsdom), as before.
   const currentRef = useRef(current); currentRef.current = current; lastStop = current;
-  useLayoutEffect(() => { api.glideTo(currentRef.current, 0); }, [scale, api]);
+  const observed = typeof ResizeObserver === 'function';
+  useLayoutEffect(() => {
+    const fitTo = (h: number) => Math.max(0.7, Math.min(1.1, h / DESIGN_H));
+    const fit = () => setScale(fitTo(view.current?.clientHeight ?? DESIGN_H));
+    const el = view.current;
+    let ro: ResizeObserver | null = null;
+    if (observed && el) {
+      // Only the first report (the same layout a layout-effect read would see), then window resizes as before. It places
+      // the street on the building the Town opened at: the street's own first paint may have reported another by then.
+      const opened = currentRef.current;
+      ro = new ResizeObserver(() => {
+        ro?.disconnect(); ro = null;
+        flushSync(() => { setScale(fitTo(el.clientHeight)); });
+        flushSync(() => { api.glideTo(opened, 0); });
+      });
+      ro.observe(el);
+    } else fit();
+    window.addEventListener('resize', fit);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // A new scale moves every stop: keep the same building in the middle (in a browser, the first placement is the
+  // observer's; after that every new scale re-centres, as before).
+  const placed = useRef(!observed);
+  useLayoutEffect(() => { if (placed.current) api.glideTo(currentRef.current, 0); else placed.current = true; }, [scale, api]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const facadesRef = useRef(facades); facadesRef.current = facades;
   const onGoRef = useRef(onGo); onGoRef.current = onGo;

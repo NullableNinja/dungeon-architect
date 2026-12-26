@@ -348,7 +348,14 @@ export function roomSpots(layout: BoardLayout): RoomSpots {
     const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
     return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
   };
-  const clearance = (p: { x: number; y: number }, taken: { x: number; y: number }[]) => Math.min(...segs.map(([a, b]) => segDist(p, a, b)), ...taken.map(q => Math.hypot(p.x - q.x, p.y - q.y) * 0.6));
+  // perf (20261225-claude-perf-001): the smallest distance, without building arrays per grid point, and it stops as soon as
+  // the point can no longer beat `floor` (the caller only takes a strictly better score), so the spots are unchanged.
+  const clearance = (p: { x: number; y: number }, taken: { x: number; y: number }[], floor = -Infinity) => {
+    let m = Infinity;
+    for (const [a, b] of segs) { const d = segDist(p, a, b); if (d < m) { m = d; if (m <= floor) return m; } }
+    for (const q of taken) { const d = Math.hypot(p.x - q.x, p.y - q.y) * 0.6; if (d < m) { m = d; if (m <= floor) return m; } }
+    return m;
+  };
   const H = layout.aspect, run = layout.end !== null;
   const ys = layout.pos.map(p => p.y), top = Math.min(...ys), bottom = Math.max(...ys);
   const bands: Record<'mini' | 'mid' | 'final', [number, number]> = run
@@ -361,7 +368,8 @@ export function roomSpots(layout: BoardLayout): RoomSpots {
     let best = { x: 0.5, y: (y0 + y1) / 2 }, score = -1;
     for (let y = y0; y <= y1 + 1e-9; y += 0.025) for (let x = 0.14; x <= 0.86 + 1e-9; x += 0.02) {
       const p = { x, y: Math.max(0.04, Math.min(H - 0.04, y)) };
-      const sc = clearance(p, taken) - Math.abs(x - 0.5) * 0.02; // a slight pull to the middle
+      const pull = Math.abs(x - 0.5) * 0.02; // a slight pull to the middle
+      const sc = clearance(p, taken, score + pull) - pull;
       if (sc > score) { score = sc; best = p; }
     }
     out[gate] = { x: Math.round(best.x * 1e3) / 1e3, y: Math.round(best.y * 1e3) / 1e3 };

@@ -73,6 +73,9 @@ function fillLoop(data: Float32Array, seconds: number, pitch: number, seed: stri
   }
 }
 
+/** Filled loop beds per audio context (see `loop` below). */
+const loopBuffers = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
+
 /** Schedule one finite cue at `ctx.currentTime + at`. Pass the returned period as the loop stride. */
 export function playPaperSfx2(ctx: BaseAudioContext, out: AudioNode, id: PaperSfx2Id, at = 0, opts: SfxOptions = {}): number {
   const origin = finiteOr(ctx.currentTime + Math.max(0, finiteOr(at, 0)), ctx.currentTime);
@@ -139,8 +142,17 @@ export function playPaperSfx2(ctx: BaseAudioContext, out: AudioNode, id: PaperSf
     const length = sliceEnd(0, SFX2_LENGTH[id]);
     if (!volume) return;
     const source = ctx.createBufferSource();
-    const buffer = ctx.createBuffer(1, Math.round(ctx.sampleRate * length), ctx.sampleRate);
-    fillLoop(buffer.getChannelData(0), length, pitch, seed, town);
+    // Perf (C10, change 20261225-claude-perf-001): the bed is the same samples every period (seeded), so each context
+    // fills it once and every later period replays that buffer (the Town re-filled 4 s of audio every 4 s).
+    const key = `${town}|${length}|${pitch}|${seed}|${ctx.sampleRate}`;
+    let beds = loopBuffers.get(ctx);
+    if (!beds) loopBuffers.set(ctx, beds = new Map());
+    let buffer = beds.get(key);
+    if (!buffer) {
+      buffer = ctx.createBuffer(1, Math.round(ctx.sampleRate * length), ctx.sampleRate);
+      fillLoop(buffer.getChannelData(0), length, pitch, seed, town);
+      beds.set(key, buffer);
+    }
     source.buffer = buffer;
     const amp = ctx.createGain();
     const level = (town ? .00102 : .066) * volume;
