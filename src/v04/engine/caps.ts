@@ -17,7 +17,12 @@ import { MONSTER_RARITIES, RARITY_IDS, type ItemInstance, type MonsterInstance, 
  *   gets no further levels (and no further grade) until the cap catches up. Loading never lowers anything.
  * - Pure: no company is changed here; the hooks in actions, roster, recruit, forge, careers and promotion read it.
  */
-export const capsOn = () => featureOn('caps');
+/**
+ * Lead ruling (Tommy's playtest, 2026-12-26): the caps belong to economy v2. With economy v2 switched on, they apply only to a
+ * company on the new market (`econ: 2`), so an older save is never trapped (rank 5 under a rank cap of 4 that rises at D7).
+ * With economy v2 off, the caps switch alone decides, as before.
+ */
+export const capsOn = (c?: object) => featureOn('caps') && (!featureOn('econV2') || c === undefined || (c as { econ?: number }).econ === 2);
 /** Tests and the simulator: force the caps on or off (null restores the feature default). */
 export const setCaps = (on: boolean | null) => setFeature('caps', on);
 
@@ -72,7 +77,7 @@ const gradeIndex = (kind: 'crewGrade' | 'tavernTier' | 'gearGrade', r: string) =
  * Tavern, RARITY_IDS for gear). Infinity while the caps are off. Monster level here is before renewal stars.
  */
 export function capFor(c: Omit<CapsShape, 'rank'>, kind: CapKind): number {
-  if (!capsOn()) return Infinity;
+  if (!capsOn(c)) return Infinity;
   const r = capRow(capDungeon(c));
   switch (kind) {
     case 'crewGrade': case 'tavernTier': case 'gearGrade': return gradeIndex(kind, r[kind]);
@@ -82,19 +87,19 @@ export function capFor(c: Omit<CapsShape, 'rank'>, kind: CapKind): number {
   }
 }
 /** True when `value` is over the cap: the save keeps it, but it gets no further levels (or grade) until the cap catches up. */
-export const isFrozen = (c: Omit<CapsShape, 'rank'>, kind: CapKind, value: number) => capsOn() && value > capFor(c, kind);
+export const isFrozen = (c: Omit<CapsShape, 'rank'>, kind: CapKind, value: number) => capsOn(c) && value > capFor(c, kind);
 
 // ---------- helpers the hooks use (each one is today's rule while the caps are off) ----------
 /** The highest crew grade this company can get, or undefined while off. */
-export const crewGradeCap = (c: Omit<CapsShape, 'rank'>): MonsterRarity | undefined => (capsOn() ? capRow(capDungeon(c)).crewGrade : undefined);
+export const crewGradeCap = (c: Omit<CapsShape, 'rank'>): MonsterRarity | undefined => (capsOn(c) ? capRow(capDungeon(c)).crewGrade : undefined);
 /** The highest type tier the Tavern rolls, or undefined while off. */
-export const tavernTierCap = (c: Omit<CapsShape, 'rank'>): MonsterRarity | undefined => (capsOn() ? capRow(capDungeon(c)).tavernTier : undefined);
+export const tavernTierCap = (c: Omit<CapsShape, 'rank'>): MonsterRarity | undefined => (capsOn(c) ? capRow(capDungeon(c)).tavernTier : undefined);
 /** The highest gear grade that can be made, dropped or merged, or undefined while off. */
-export const gearGradeCap = (c: Omit<CapsShape, 'rank'>): Rarity | undefined => (capsOn() ? capRow(capDungeon(c)).gearGrade : undefined);
+export const gearGradeCap = (c: Omit<CapsShape, 'rank'>): Rarity | undefined => (capsOn(c) ? capRow(capDungeon(c)).gearGrade : undefined);
 /** True when this crew grade is allowed (always while off). */
-export const crewGradeOpen = (c: Omit<CapsShape, 'rank'>, r: MonsterRarity) => !capsOn() || MONSTER_RARITIES.indexOf(r) <= capFor(c, 'crewGrade');
+export const crewGradeOpen = (c: Omit<CapsShape, 'rank'>, r: MonsterRarity) => !capsOn(c) || MONSTER_RARITIES.indexOf(r) <= capFor(c, 'crewGrade');
 /** True when this gear grade is allowed (always while off). */
-export const gearGradeOpen = (c: Omit<CapsShape, 'rank'>, r: Rarity) => !capsOn() || RARITY_IDS.indexOf(r) <= capFor(c, 'gearGrade');
+export const gearGradeOpen = (c: Omit<CapsShape, 'rank'>, r: Rarity) => !capsOn(c) || RARITY_IDS.indexOf(r) <= capFor(c, 'gearGrade');
 /** A crew grade brought down to the cap (unchanged while off). */
 export function clampCrewGrade(c: Omit<CapsShape, 'rank'>, r: MonsterRarity): MonsterRarity {
   return crewGradeOpen(c, r) ? r : MONSTER_RARITIES[capFor(c, 'crewGrade')]!;
@@ -110,26 +115,26 @@ export function clampGearGrade(c: Omit<CapsShape, 'rank'>, r: Rarity): Rarity {
 export function monsterLevelCapFor(c: CapsShape, m: Pick<MonsterInstance, 'renewals' | 'level'> & Partial<Pick<MonsterInstance, 'type' | 'rarity'>>, rarity?: MonsterRarity): number {
   const stars = Math.max(0, Math.floor(m.renewals ?? 0));
   const rule = MONSTER_LEVEL_CAP(c.rank, stars);
-  if (!capsOn()) return rule;
+  if (!capsOn(c)) return rule;
   const cap = Math.min(rule, capFor(c, 'monsterLevel') + 25 * stars);
   if (FREEZE_OVER_GRADE.levels && rarity && !crewGradeOpen(c, rarity)) return Math.min(cap, m.level);
   return cap;
 }
 /** The level cap of one item: level 100, and with the caps on the dungeon's gear level (frozen when over grade). */
 export function gearLevelCapFor(c: Omit<CapsShape, 'rank'>, item: Pick<ItemInstance, 'level' | 'rarity'>): number {
-  if (!capsOn()) return GEAR_MAX_LEVEL;
+  if (!capsOn(c)) return GEAR_MAX_LEVEL;
   const cap = capFor(c, 'gearLevel');
   if (FREEZE_OVER_GRADE.levels && !gearGradeOpen(c, item.rarity)) return Math.min(cap, item.level);
   return cap;
 }
 /** True when the caps stop this company filing for its next rank. */
-export const rankCapped = (c: CapsShape) => capsOn() && c.rank + 1 > capFor(c, 'rank');
+export const rankCapped = (c: CapsShape) => capsOn(c) && c.rank + 1 > capFor(c, 'rank');
 /** A monster that is over a cap on this save (kept, but frozen). */
 export const monsterFrozen = (c: CapsShape, m: Pick<MonsterInstance, 'level' | 'renewals'>, rarity: MonsterRarity) =>
-  capsOn() && (m.level > Math.min(MONSTER_LEVEL_CAP(c.rank, m.renewals ?? 0), capFor(c, 'monsterLevel') + 25 * Math.max(0, Math.floor(m.renewals ?? 0))) || !crewGradeOpen(c, rarity));
+  capsOn(c) && (m.level > Math.min(MONSTER_LEVEL_CAP(c.rank, m.renewals ?? 0), capFor(c, 'monsterLevel') + 25 * Math.max(0, Math.floor(m.renewals ?? 0))) || !crewGradeOpen(c, rarity));
 /** An item that is over a cap on this save (kept, but frozen). */
 export const itemFrozen = (c: Omit<CapsShape, 'rank'>, item: Pick<ItemInstance, 'level' | 'rarity'>) =>
-  capsOn() && (item.level > capFor(c, 'gearLevel') || !gearGradeOpen(c, item.rarity));
+  capsOn(c) && (item.level > capFor(c, 'gearLevel') || !gearGradeOpen(c, item.rarity));
 
 // ---------- the UI line ----------
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -153,7 +158,7 @@ export function gradeOpensAt(kind: 'crewGrade' | 'tavernTier' | 'gearGrade', r: 
  * above the cap. Null while the caps are off, when `want` is already open, or when nothing more of that kind opens.
  */
 export function whyCapped(c: CapsShape, kind: CapKind, want?: string | number): string | null {
-  if (!capsOn()) return null;
+  if (!capsOn(c)) return null;
   const n = capDungeon(c);
   switch (kind) {
     case 'crewGrade': case 'tavernTier': case 'gearGrade': {
@@ -200,6 +205,6 @@ export interface CapAudit {
 export function capAudit(c: CapsShape & Pick<CompanyState, 'monsters' | 'inventory'>, rarityOf: (m: MonsterInstance) => MonsterRarity): CapAudit {
   const monsters = c.monsters.filter(m => monsterFrozen(c, m, rarityOf(m))).map(m => m.uid);
   const items = c.inventory.filter(i => itemFrozen(c, i)).map(i => i.uid);
-  const rank = capsOn() && c.rank > capFor(c, 'rank');
+  const rank = capsOn(c) && c.rank > capFor(c, 'rank');
   return { dungeon: capDungeon(c), monsters, items, rank, total: monsters.length + items.length + (rank ? 1 : 0) };
 }

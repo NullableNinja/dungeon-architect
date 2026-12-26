@@ -8253,3 +8253,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-031 — I2 wiring: merge E3 one-line raid strip
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E3 `67981a9` (one-line raid strip: board keeps ≥55% in the preview, 360×640 target-size fixed; pack-3 sounds through E3's adapter). No conflicts beyond the ledger; E7's head was already in. Gates: tsc 0; vitest 240 files / 3307 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 1e4d450: 80 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-031.md).
+
+<!-- change: 20261226-claude-caps-oldsave-001 -->
+### 20261226-claude-caps-oldsave-001 — Caps apply only to new-economy companies (Tommy's preview save was trapped)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy's old preview save (rank 5, D4/D5) showed "Rank cap 4 · rises at Dungeon 7" and "Rank 6 opens at Dungeon 9": he could neither promote nor win.
+- **Ruling:** the caps belong to economy v2. With econV2 on, `capsOn(c)` is true only for `econ: 2` companies. With econV2 off, the caps switch alone decides, as before.
+- `engine/caps.ts`: `capsOn` takes the company, and all 14 internal calls pass it. `engine/actions.ts`: the gear check passes it.
+- Gates: tsc 0; 154 caps, econ v2, HQ, crew and gear tests pass; new `tests/caps-old-save-ruling.test.ts` 3/3. [Work log](worklogs/claude/20261226-claude-caps-oldsave-001.md).

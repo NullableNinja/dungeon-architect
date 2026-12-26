@@ -137,7 +137,7 @@ const withoutItems = (c: CompanyState, uids: string[]) => ({
 });
 export function grantItem(c: CompanyState, defId: string, rarity: Rarity, level = 1, affix?: Affix): CompanyState {
   // v1 E8: every new item (drops, chests, supervisors, rewards) obeys the gear grade and level caps. Off: unchanged.
-  if (capsOn() && (!gearGradeOpen(c, rarity) || level > capFor(c, 'gearLevel'))) {
+  if (capsOn(c) && (!gearGradeOpen(c, rarity) || level > capFor(c, 'gearLevel'))) {
     rarity = clampGearGrade(c, rarity); level = Math.max(1, Math.min(level, capFor(c, 'gearLevel')));
     affix = rarity === 'common' || !affix ? undefined : rescaleAffix({ uid: '', defId, rarity, level, affix }).affix;
   }
