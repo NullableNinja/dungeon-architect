@@ -6128,3 +6128,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Behind `FEATURES.bestiary` (off): golden saves load unchanged.
 - Evidence: `npx tsc --noEmit` 0; `npx vitest run` 195 files passed, 34 skipped; 2595 tests passed, 180 skipped; `tests/bestiary` 23 passed.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-002.md).
+
+<!-- change: 20261226-claude-v1-e4-003 -->
+### 20261226-claude-v1-e4-003 — Bestiary counter hooks module (burst 2a)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- New `engine/bestiary/hooks.ts`: `bestiaryOnHire`, `bestiaryOnMerge`, `bestiaryAfterBattle` (KOs to the crew type, killing blows to the striker's type, classes and champions met → layer 1), `bestiaryAfterRaid` (on a repelled raid: posted once per type in that dungeon, the takings split evenly over the posted crew and credited by type, seated wins, champion defeats and clean, what beat the Nemesis). Every hook returns the company untouched when it has no `bestiary` slice.
+- `syncBestiary` now raises `bestLevel` and `bestGrade` from today's crew (level-ups, grants), and gold counters repair up to 1e99.
+- Evidence: tsc 0; tests in the burst's last commit.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-003.md).
