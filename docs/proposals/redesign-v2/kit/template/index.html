@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Template room · Dungeon Architect</title>
+<!--
+  HOW TO USE THIS TEMPLATE
+  1. Copy this folder to docs/proposals/redesign-v2/laneN/<room-id>/ (room ids: ../../ROOMS.md). The two paths below
+     ("../../kit/") then still resolve, because laneN/<room-id>/ is two levels under redesign-v2/ exactly like kit/template/.
+  2. Fill window.ROOM: lane, id, title, type, states, data (real numbers from tests/fixtures/saves), render(), before,
+     notes, checklist. Build the screen ONLY from K.hud / K.bar / K.head / K.titlebar / K.next / K.sheet / K.amt / K.fmt
+     and the ds-* / k-* classes in kit.css, so every lane's chrome is identical.
+  3. Room-only CSS goes in the <style> block, using tokens (var(--s3), var(--role-crew) …), never raw hex.
+  4. Open the file directly in a browser (file://). Watch the "Live checks" table go green.
+-->
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .ex-hero { display: grid; grid-template-columns: 96px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); }
+  .ex-hero > img { width: 96px; height: 96px; }
+</style>
+</head>
+<body>
+<script>
+window.ROOM = {
+  lane: 0, id: 'template', title: 'Template room', type: 'hub',
+  summary: 'A worked example of the kit: HUD, room head with its one-line why, one notice, a 4-up tile grid, the Next card and ONE primary in the dock, a sheet, and three save states with real numbers. Replace everything.',
+  why: 'Explain the room in one sentence here; it becomes the ? sheet.',
+  states: [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h'], ['empty', 'Empty'], ['busy', 'Busy']],
+  // Real numbers, read from tests/fixtures/saves/{fresh,3h,20h}.json (seed golden-a), after the away sheet is collected.
+  data: {
+    fresh: { rank: 1, ring: 0, gold: 0, souls: 0, crew: [['slime_intern_a_02', 'Scribble', 1, 'On duty'], ['goblin_grunt_a_03', 'Nork', 1, 'On duty'], ['skeleton_clerk_a_05', 'Agatha', 1, 'On duty']], idle: 0, next: { title: 'Hire your first monster', meta: 'Tavern · free', go: 'Hire' } },
+    '3h': { rank: 2, ring: 1, gold: 7834, souls: 26, crew: [['goblin_grunt_a_03', 'Nork', 16, 'D3'], ['slime_intern_a_02', 'Scribble', 15, 'D3'], ['imp_marketing_a_04', 'Pyra', 13, 'Idle'], ['skeleton_clerk_b_01', 'Agatha', 13, 'D3'], ['kobold_trap_technician_03', 'Fizz', 11, 'Idle'], ['ogre_bouncer_a_02', 'Brick', 16, 'D3'], ['spider_hr_a_01', 'Lattice', 15, 'Idle'], ['mimic_accountant_a_03', 'Ledger', 1, 'Idle']], idle: 11, next: { title: 'Post 11 idle monsters', meta: 'Dungeon 3 has 11 empty posts · free', go: 'Post' } },
+    '20h': { rank: 7, ring: 1, gold: 911900, souls: 211, crew: [['minotaur_middle_manager_01', 'Gord', 33, 'D13'], ['lich_accountant_02', 'Morticia', 32, 'D13'], ['succubus_sales_rep_02', 'Vex', 31, 'D13'], ['archdemon_vp_01', 'Baal', 27, 'D13'], ['hellhound_courier_01', 'Rex', 26, 'D13'], ['ogre_bouncer_a_02', 'Brick', 24, 'D13'], ['spider_hr_b_03', 'Lattice', 24, 'D13'], ['goblin_grunt_b_02', 'Nork', 21, 'D13']], idle: 0, next: { title: 'Defend Dungeon 13 · raid 10 of 10', meta: 'Long odds · clears D13 and opens D14', go: 'Defend' } },
+    empty: { rank: 1, ring: 0, gold: 0, souls: 0, crew: [], idle: 0, next: { title: 'Hire your first monster', meta: 'Tavern · free', go: 'Hire' } },
+    busy: { rank: 2, ring: 1, gold: 7834, souls: 26, crew: [], idle: 11, busy: true, next: { title: 'Post 11 idle monsters', meta: 'Dungeon 3 has 11 empty posts · free', go: 'Post' } },
+  },
+  render(state, d, K) {
+    const tiles = d.crew.map(([img, name, lv, status]) =>
+      `<button type="button" class="k-tile ds-press" data-open="ex-file" aria-label="${name}, level ${lv}, ${status}">${K.sprite('monsters/' + img + '.webp', '')}<span class="k-lv">Lv ${lv}</span><span class="k-tile-name">${name}</span><span class="k-tile-meta">${status}</span></button>`).join('');
+    const body = d.crew.length
+      ? `<div class="k-section"><h2>Your crew</h2><small>${d.crew.length} shown</small></div><div class="k-grid">${tiles}</div>`
+      : `<div class="ds-empty">${K.icon('ui/ui-tavern.webp', '')}<p class="ds-title">No crew yet</p><p class="k-why">Hire at the Tavern. Your first three are free.</p></div>`;
+    const notice = d.busy ? `<div class="k-notice"><p>Dungeon 3 has empty posts</p><span class="k-more">+2 more</span><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Notices queue behind a count (C9)">View</button></div>` : '';
+    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}` +
+      `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Template room', 'One sentence on what this room is for')}` +
+      `<div class="k-scroll">${notice}<div class="ex-hero" style="margin-top:8px">${K.icon('company/objective_hire.webp', '')}<div><p class="ds-title">Example hero block</p><p class="k-why">Numbers carry units: ${K.amt('gold', d.gold, { label: 'gold' })}</p></div></div>${body}</div>` +
+      `<div class="k-dock">${K.next({ ...d.next, attrs: 'data-toast="The Next card runs the next step (C2)"' })}</div>` +
+      `</section></div>${K.bar('town', { badges: { crew: d.idle ? d.idle : 0 }, defend: { sub: state === '20h' ? 'Long odds' : 'Fair' } })}</div>` +
+      K.sheet('ex-file', 'Monster file', `<div class="k-hero">${K.sprite('monsters/goblin_grunt_a_03.webp', '')}<h2>Nork</h2><span class="k-hero-m">Goblin Grunt · Bruiser</span></div><div class="k-stats"><div class="k-stat"><small>Power</small><b>594</b></div><div class="k-stat"><small>HP</small><b>1,210</b></div><div class="k-stat"><small>Attack</small><b>88</b></div></div><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-toast="Upgraded · Nork Lv 17 · +36 power">Upgrade · 1.2K gold</button></div>`, { why: 'Everything about one monster. Details live here, not on the tile (C12).' });
+  },
+  before: { fresh: 'crew-fresh.webp', '3h': 'crew-3h.webp', '20h': 'crew-20h.webp' },
+  notes: {
+    confusing: ['Cite the AUDIT finding (F-05) or your own walk: what a new player could not tell.'],
+    changed: ['What changed and why, one bullet per change, each naming the rule (C1…C15, M1…M14).'],
+    taps: [['Your main verb', 3, 1], ['Second verb', 2, 2]],
+    perf: { before: { dom: 674, longTaskMs: 0, imageKB: 0 }, after: { dom: 260, longTaskMs: 0, imageKB: 120 }, note: 'Before from kit/tools/snap.cjs on the 20 h save; after from the live check.' },
+    tommy: [{ rule: 'only if your room changes a gameplay rule: say today\'s rule', proposal: 'the change', why: 'the player benefit' }],
+    links: [['AUDIT.md', '../../AUDIT.md'], ['ROOMS.md', '../../ROOMS.md']],
+  },
+  checklist: { C2: true, C3: true, C4: true, STATES: true, BEFORE: true, MO5: true },
+};
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>
