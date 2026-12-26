@@ -9966,3 +9966,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-024 — demo refresh: E8's rank goal line, v1-ui round 22, v1-features, S3
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-e8 @ b224ccac (7a850d16), v1-ui @ d11f8a19 (round 22; the s2-018 block already matched v1-ui's), v1-features and s3. Skipped: none.
 - Evidence: tsc 0; vitest 3685 passed, 0 failed; preview build OK; smoke clean; HQ reads "Rank 8: a long climb. Clear Dungeon 13 first". [Work log](worklogs/claude/20261226-claude-demo1-024.md).
+
+<!-- change: 20261226-claude-v1-s2-021 -->
+### 20261226-claude-v1-s2-021 — engine/odds.ts: one scratch raid per call (oddsSim, oddsOf, peek/prime the live read), so a screen can spread the read
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's perf request; an H1-owned file in its own commit. Additive; same seeds, same results. [Work log](worklogs/claude/20261226-claude-v1-s2-021.md).
