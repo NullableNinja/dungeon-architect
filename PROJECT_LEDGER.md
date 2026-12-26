@@ -5402,3 +5402,18 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0300-live-001 — v0.30.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-redesign-l3-001 -->
+### 20261226-claude-redesign-l3-001 — Redesign v2 Lane 3 (gear and money): audit of v0.30.0
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Branch `claude/redesign-v2-lane3`. Design phase, docs only; no src/ or version change.
+- [Audit](docs/proposals/redesign-v2/lane3/AUDIT.md):
+  - Rooms: Gear, the Forge, the Treasury, the HQ desk, the wallet.
+  - Saves: fresh, 3h and 20h, at 390×844.
+  - Contents: 36 confusion points, 25 before screenshots, tap counts, and 4× CPU render cost (Gear opens at 154 ms / 1,602 DOM nodes).
+- Top findings:
+  - the 200-item stockroom silently sells loot;
+  - Optimise spends gold (407 of 410 at 3h);
+  - no Equip in the item file;
+  - the wallet shows 4 of 9 resources;
+  - the "vouchers" tile counts the wrong voucher.
+- Rule-change proposals for Tommy are in §4 (none applied). Prototypes wait for the orchestrator's kit. [Work log](worklogs/claude/20261226-claude-redesign-l3-001.md).
