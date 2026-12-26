@@ -6632,3 +6632,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Python art tests OK (10, 5, 4); `tsc` 0;
   - full vitest 2618 passed and 2 failed; both failures predate this work (they fail the same on v1-build 82425188): `art-int-scenes` callcentre text, `ca1-art-wiring` stand-in table.
   [Work log](worklogs/claude/20261226-claude-v1-a1-009.md).
+
+<!-- change: 20261226-claude-v1-a1-010 -->
+### 20261226-claude-v1-a1-010 — A1: processed runtime for merged Competitor Analysis art (batches 3–5) and stage panels (separate, droppable commit)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- The same processor run produced 150 runtime files (4.8 MB) from sources v1-build already holds: competitor agents, busts, CEOs, doors and kits, and biome walk, secret and event panels.
+- Other changes: the `competitor` section of `artLibrary.json`; 13 CEO files baked (608/608, 2 CSS fallbacks).
+- `ca1-art-wiring` still needs the 61 ids added to `standIns.ts` (not A1-owned); it fails the same on v1-build. [Work log](worklogs/claude/20261226-claude-v1-a1-010.md).
