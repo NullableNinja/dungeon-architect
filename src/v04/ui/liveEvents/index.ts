@@ -1,4 +1,5 @@
 /** Live events · the UI's public surface (the lead's menu, S2's raid room, E3b and E3c). */
+import './loadPlugins';
 export { EventsScreen, EventsHub } from './EventsHub';
 export { LiveEventsHost } from './LiveEventsHost';
 export { EventRaidStrip, armForAuto, eventRaidOn, useStickerDecor } from './RaidLayer';

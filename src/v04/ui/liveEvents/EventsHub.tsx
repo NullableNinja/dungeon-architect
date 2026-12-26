@@ -14,6 +14,7 @@ import { BagIcon, BinIcon, BpIcon, TapeIcon, TicketIcon } from './icons';
 import { Shredder } from './Shredder';
 import { closeEvents, openEvents, useClock, useEventsOpen, type HubTab as TabId } from './store';
 import { gameScreen, hubTabs } from './registry';
+import './loadPlugins'; // E3b / E3c registrations, when their folders are present
 import './liveEvents.css';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-US');
