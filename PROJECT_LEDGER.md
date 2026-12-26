@@ -8890,3 +8890,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Currency merge:** with `currencyMerge` on, the Forge pill is souls and the wallet has no Bones row.
 - **Merge:** merges `origin/claude/v1-ui`.
 - **Gates:** tsc 0; full vitest 3407 passed, 0 failed; build 0; phone e2e **82/82**. [Work log](worklogs/claude/20261226-claude-v1-k1-019.md).
+
+<!-- change: 20261226-claude-v1-k1-020 -->
+### 20261226-claude-v1-k1-020 — V04App mounts the Defend best-fix chip (lead-owned, one line)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit for the lead-owned file.
+- `DefendRiskFix` is mounted after `DefendFix`; the gates are those of k1-019. [Work log](worklogs/claude/20261226-claude-v1-k1-020.md).
