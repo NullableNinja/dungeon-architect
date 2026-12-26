@@ -73,6 +73,8 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Welcome Packet** | The one-time starter pack | starter bundle, deal |
 | **Item Audit** | The Forge section that audits one item (one name) | internal audit, audit request |
 | **Mastery** | An item's level of Item Audit progress (kept through merges) | expertise, proficiency |
+| **Stockroom** | Where spare gear is kept (200-item cap) | inventory (on controls), storage, bag |
+| **Equip best** | The one-tap auto-equip | auto-equip, optimise (for equipping) |
 | **Directive** | A Board order that applies for the next N raids (in the Memo from the Board) | order, mandate |
 | ~~Intel · Travel Voucher · Board approval · Division · Overtime (project)~~ | Retired by the merge map (§2b): they fold into the Endless Dungeon and PvP. Don't design new screens with them; a returning player sees them only in Lane 5's "Where did it go?" sheet | — |
 | **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
@@ -348,6 +350,7 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2: Stockroom, Equip best (lane 3). Kit: hidden toasts take no taps; state switch drops open overlays. | All lanes |
 | 2026-12-26 | §2: Item Audit, Directive, Mastery; Intel, Travel Voucher, Board approval, Division and Overtime retired (merge map). Kit §23 shell variants k-titled / k-nobar. | All lanes |
 | 2026-12-26 | §2: Bestiary, Dossier, Page; Do Not Disturb sign, Sponsored memo, Expense Account, Welcome Packet. §2b/§5: the store lives in the Treasury, no "+" on HUD stubs. | All lanes, shop, bestiary |
 | 2026-12-26 | §2: Acting supervisor, Paying post (from lane 2). | All lanes, intro |

@@ -5451,3 +5451,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-010 -->
 ### 20261226-claude-redesign-orch-010 — Redesign v2: glossary rulings (Item Audit, Directive, Mastery; merge-map retirements), kit shell variants, superseded rooms
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Docs/kit only. [Work log](worklogs/claude/20261226-claude-redesign-orch-010.md).
+
+<!-- change: 20261226-claude-redesign-orch-011 -->
+### 20261226-claude-redesign-orch-011 — Redesign v2 review round 1: 19 prototypes, 0 check fails; kit fixes; fix lists sent
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit: hidden toast takes no taps, state switch drops overlays; glossary Stockroom, Equip best; review.cjs word rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-011.md).
