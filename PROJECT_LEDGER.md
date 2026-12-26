@@ -6241,3 +6241,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `ui/liveEvents/season/SeasonRoom.tsx`: `SeasonRoom` reads the date and ticks the season; `SeasonCard` for the hub. In the preview build only, days before Season 1 read as 28 Dec so the season is playable today; the real game is unaffected.
 - `tests/v1-season-ui.test.tsx`: 9 passed. `npx tsc --noEmit`: 0. Full vitest: 197 files, 2,634 passed.
 - [Work log](worklogs/claude/20261226-claude-e3c-004.md).
+
+<!-- change: 20261226-claude-e3c-005 -->
+### 20261226-claude-e3c-005 — E3c: preview-only season test kit
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- `SeasonRoom` shows a labelled "Preview test kit" in the preview build only: it starts the event slice if needed and grants 5 Swag Bags and 400 Merit, because events open only on 28 Dec. The real game never shows it.
+- `tests/v1-season-ui.test.tsx`: 10 passed; season, lint and a11y tests pass; `npx tsc --noEmit`: 0.
+- [Work log](worklogs/claude/20261226-claude-e3c-005.md).

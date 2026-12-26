@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import type { CompanyState } from '../../../engine/company';
 import { localDateKey } from '../../../engine/daily';
-import { localDayNumber, seasonStartDay, seasonTick } from '../../../engine/liveEvents/season';
+import { newLiveEvents } from '../../../engine/liveEvents/state';
+import { localDayNumber, seasonAddMerit, seasonStartDay, seasonTick } from '../../../engine/liveEvents/season';
 import { SeasonScreen, SeasonStrip } from './SeasonScreen';
 
 /** Tommy's preview build (doc 78 §6) runs before Season 1 opens; there the season clock starts at Season 1's Monday. */
@@ -17,11 +18,29 @@ export function seasonDay(d: Date, preview = PREVIEW): number {
   return preview ? Math.max(day, seasonStartDay(1)) : day;
 }
 
-export function SeasonRoom({ company, onChange, onDefend, now = Date.now() }: { company: CompanyState; onChange: (c: CompanyState) => void; onDefend?: () => void; now?: number }) {
-  const day = seasonDay(new Date(now));
+/**
+ * Preview build only (doc 78 §6): before 28 Dec live events have not opened, so nothing earns Merit or Swag Bags yet.
+ * The test kit starts the event slice if needed and grants 5 Swag Bags and 400 Merit, so Tommy can try the pass, the
+ * album and Swap today. It exists only in the preview's isolated save; the real game never shows it.
+ */
+export function previewKit(c: CompanyState, day: number, now: number): CompanyState {
+  const withEvents = c.liveEvents ? c : { ...c, liveEvents: newLiveEvents(day) };
+  const ticked = seasonTick(withEvents, day, now);
+  const bagged = { ...ticked, liveEvents: { ...ticked.liveEvents!, swag: ticked.liveEvents!.swag + 5 } };
+  return seasonAddMerit(bagged, day, 400, now);
+}
+
+export function SeasonRoom({ company, onChange, onDefend, now = Date.now(), preview = PREVIEW }: { company: CompanyState; onChange: (c: CompanyState) => void; onDefend?: () => void; now?: number; preview?: boolean }) {
+  const day = seasonDay(new Date(now), preview);
   // Start or advance the season (clock guard, finale, rollover) when the room opens on a new day.
   useEffect(() => { const next = seasonTick(company, day, now); if (next !== company) onChange(next); }, [company, day, now, onChange]);
-  return <SeasonScreen company={company} localDay={day} now={now} onChange={onChange} onDefend={onDefend} />;
+  return <>
+    {preview && <div className="sz-room sz-card sz-strip" data-preview-kit>
+      <span><h3>Preview test kit</h3><small>Preview build only: 5 Swag Bags and 400 Merit, so you can try the season before events open on 28 Dec.</small></span>
+      <button type="button" className="sz-btn sz-btn--outline" onClick={() => onChange(previewKit(company, day, now))}>Grant</button>
+    </div>}
+    <SeasonScreen company={company} localDay={day} now={now} onChange={onChange} onDefend={onDefend} />
+  </>;
 }
 export function SeasonCard({ company, onOpen, now = Date.now() }: { company: CompanyState; onOpen?: () => void; now?: number }) {
   return <SeasonStrip company={company} localDay={seasonDay(new Date(now))} onOpen={onOpen} />;

@@ -118,3 +118,22 @@ describe('the one-line mount', () => {
     expect(host.querySelector('[data-season-room="1"]')).toBeTruthy();
   });
 });
+
+describe('the preview test kit', () => {
+  it('only the preview shows it; it starts events, grants 5 bags and 400 Merit, and the album opens', async () => {
+    const { SeasonRoom, previewKit } = await import('../src/v04/ui/liveEvents/season/SeasonRoom');
+    const plain = newCompany('kit');
+    expect(renderToStaticMarkup(<SeasonRoom company={plain} onChange={() => {}} preview={false} now={0} />)).not.toContain('data-preview-kit');
+    const now = new Date(2026, 11, 26, 12).getTime();
+    let out = plain;
+    function H() { const [c, set] = useState(out); out = c; return <SeasonRoom company={c} onChange={set} preview now={now} />; }
+    host = document.createElement('div'); document.body.append(host);
+    act(() => createRoot(host!).render(<H />));
+    const grant = [...host.querySelectorAll('[data-preview-kit] button')][0] as HTMLElement;
+    act(() => grant.click());
+    expect(out.liveEvents!.swag).toBe(5);
+    expect(getSeason(out)!.merit).toBe(400);
+    expect(getSeason(out)!.season).toBe(1);
+    expect(previewKit(out, S1, now).liveEvents!.swag).toBe(10);
+  });
+});
