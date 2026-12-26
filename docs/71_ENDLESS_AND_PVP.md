@@ -129,6 +129,11 @@ The gold is the new part, and it is the "$$". Examples on today's curve:
 - **20 h company** (Tier D12, D12 raid-1 pot 11,833): a 12-floor run ≈ 1183 × (11 + 0.04 × 55) ≈ **15.6 K gold**. One frontier (D13) raid pays 16.8 K.
 - **8 h company** (Tier D5, D5 pot 1,016): a 12-floor run ≈ **1.3 K gold**.
 
+**Live events (doc 72, branch `claude/live-events`).**
+- During a weekly event, Overtime floors can show the event's stickers and pay Brownie Points at doc 72's frontier rates.
+- Stickers appear in **Overtime only**, never in Field Trips or PvP defense. No PvP or ladder reward ever depends on an event (Priya rule 4).
+- The Auditor guest pawn is **not** added. Overtime parties walk your board automatically, so there is nothing for the player to land on.
+
 ### 2.4 Tickets and idle
 
 - **Overtime tickets:** hold up to 3, and one refills every **8 h** (Overtime: +1 a day).

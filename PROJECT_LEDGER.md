@@ -5442,3 +5442,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-endless-004 — Doc 71: "Tier D12" wording to match the LANGUAGE §2 glossary
 - Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only.
 - The glossary (f53e656) now includes Endless Dungeon, Overtime, Field Trip, Notice and Tier. Doc 71's examples now read "Tier D12"; the prototypes already did. [Work log](worklogs/claude/20261226-claude-endless-004.md).
+
+<!-- change: 20261226-claude-endless-005 -->
+### 20261226-claude-endless-005 — Doc 71: live-event hooks (stickers in Overtime only; no Auditor; nothing in PvP)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Doc 72's event stickers may appear on Overtime floors and pay Brownie Points at doc 72's rates. They never appear in Field Trips or PvP defense. The Auditor guest is declined. Overtime's climb is already in doc 71. [Work log](worklogs/claude/20261226-claude-endless-005.md).
