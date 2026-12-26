@@ -35,6 +35,15 @@ export function artOf(path: string | null | undefined): Art | undefined {
   return url ? { url, strip: STRIPS.has(m![1]!) } : undefined;
 }
 const stripArt = (group: 'characters' | 'monsters', id: string): Art | undefined => { const url = v05File(group, id); return url ? { url, strip: true } : undefined; };
+/**
+ * docs/75 §8 art (ART-B2/B6/B7/B8/B10), wired by name so A1 only drops files into `src/v04/art/v05/bestiary/`:
+ * `frame_<grade>` (six grade frames), `wing_<crew|grades|visitors|board|sites>`, `poster_paper`, `folder_classified`,
+ * `bio_frame`. Each piece falls back to today's look on its own until its file lands.
+ */
+export const BESTIARY_ART = ['frame_common', 'frame_uncommon', 'frame_rare', 'frame_epic', 'frame_legendary', 'frame_mythic',
+  'wing_crew', 'wing_grades', 'wing_visitors', 'wing_board', 'wing_sites', 'poster_paper', 'folder_classified', 'bio_frame'] as const;
+const bArt = (id: (typeof BESTIARY_ART)[number]) => v05File('bestiary', id);
+const frameStyle = (grade: string): CSSProperties => { const f = bArt(`frame_${grade}` as (typeof BESTIARY_ART)[number]); return { ...rc(grade), ...(f ? { backgroundImage: `url("${f}")`, backgroundSize: '100% 100%' } : {}) }; };
 const monsterC = (id: MonsterId) => B.monsters.find(m => m.id === id)! as MonsterC;
 const rc = (grade: string): CSSProperties => ({ ['--rc' as string]: `var(--r-${grade})` });
 
@@ -127,7 +136,7 @@ function Home({ pages, onWing }: { pages: BestiaryPageProgress[]; onWing: (w: Wi
         const ids = pagesOf(w.id), ps = ids.map(p), done = ps.filter(x => x.complete).length, readyN = ps.filter(x => x.complete && !x.claimed).length;
         return <button key={w.id} type="button" role="listitem" className="b-card" onClick={() => onWing(w.id)} aria-label={`${w.name}: ${done} of ${ids.length} pages complete`}>
           {readyN > 0 && <span className="b-tag is-ready">{readyN} ready</span>}
-          <Pic src={artOf(w.art)} />
+          <Pic src={(() => { const u = bArt(`wing_${w.id}` as (typeof BESTIARY_ART)[number]); return u ? { url: u, strip: false } : artOf(w.art); })()} />
           <span className="b-card-n">{w.name}</span>
           <span className="b-card-m">{w.sub}</span>
           <Meter v={done / ids.length} gold={readyN > 0} />
@@ -225,7 +234,7 @@ function PageTiles({ c, page, layers, fresh, onOpen }: { c: CompanyState; page: 
 
 /** One picture: a strip shows its idle frame; a silhouette is the art in black; no art is a closed folder. */
 const Pic = ({ src, sil }: { src?: Art; sil?: boolean }) => {
-  if (!src) return <span className="b-folder" aria-hidden="true">?</span>;
+  if (!src) { const f = bArt('folder_classified'); return f ? <img src={f} alt="" className="b-folder-art" draggable={false} /> : <span className="b-folder" aria-hidden="true">?</span>; }
   if (!src.strip) return <img src={src.url} alt="" className={sil ? 'b-sil' : undefined} draggable={false} />;
   return <span className={`b-strip ${sil ? 'b-sil' : ''}`} aria-hidden="true" style={{ backgroundImage: `url("${src.url}")` }} />;
 };
@@ -260,6 +269,7 @@ function EntryFile({ c, id, layer }: { c: CompanyState; id: EntryId; layer: Laye
   </div>;
 }
 
+const posterPaper = (): CSSProperties | undefined => { const u = bArt('poster_paper'); return u ? { backgroundImage: `url("${u}")`, backgroundSize: 'cover', padding: '12px' } : undefined; };
 const Secret = ({ text, open, rule }: { text: string; open: boolean; rule: string }) => <div className="b-sec"><h4>Secret</h4>
   {open ? <p className="b-reveal">{text}</p> : <><p><span className="b-redact" aria-label="Redacted">{'█'.repeat(Math.min(40, Math.ceil(text.length / 2)))}</span></p><p className="b-sub">{rule}</p></>}</div>;
 const List = ({ title, items }: { title: string; items: readonly string[] }) => <div className="b-sec"><h4>{title}</h4><ul>{items.map(x => <li key={x}>{x}</li>)}</ul></div>;
@@ -272,7 +282,7 @@ function MonsterFile({ c, type, layer }: { c: CompanyState; type: MonsterId; lay
   const m = monsterC(type), st = typeStats(c, type), notes = fieldNotesOpen(c, type);
   return <>
     <div className="b-id">
-      <div className="b-polaroid" style={rc(st.bestGrade)}><Pic src={layer >= 1 ? artOf(m.portrait) : undefined} sil={layer === 1} /></div>
+      <div className="b-polaroid" style={frameStyle(st.bestGrade)}><Pic src={layer >= 1 ? artOf(m.portrait) : undefined} sil={layer === 1} /></div>
       <div><h3>{layer >= 2 ? m.name : layer === 1 ? 'Applicant' : 'Classified'}</h3><p>{layer >= 1 ? m.jobTitle : m.department}</p>{layer >= 2 && <p>{m.department} · {m.employeeNo}</p>}<p>{layer >= 2 ? m.basics : m.silhouetteHint}</p></div>
     </div>
     {layer >= 2 && <div className="b-stats">
@@ -295,7 +305,7 @@ const monsterRuleFor = (type: MonsterId) => (B.monsters.find(m => m.id === type)
 function Poster({ c, cls, layer }: { c: CompanyState; cls: ClassId; layer: Layer }) {
   const h = B.heroes.classes.find(x => x.id === cls)!, a = albumProgress(c, cls), name = `${cls[0]!.toUpperCase()}${cls.slice(1)}`;
   return <>
-    <div className="b-poster-h"><small>Wanted · for repeated visits</small><h3>The {name}</h3>{layer >= 2 && <p>"{h.alias}"</p>}</div>
+    <div className="b-poster-h" style={posterPaper()}><small>Wanted · for repeated visits</small><h3>The {name}</h3>{layer >= 2 && <p>"{h.alias}"</p>}</div>
     <div className="b-id"><div className="b-polaroid"><Pic src={layer >= 1 ? artOf(h.portrait) : undefined} sil={layer === 1} /></div>
       <div>{layer >= 2 ? <List title="Wanted for" items={h.wantedFor} /> : <p className="b-sub">A party with this class has to come through your door first.</p>}</div></div>
     {layer >= 2 && <div className="b-stats"><Stat k="Downed by you" v={c.stats?.heroesDownedByClass?.[cls] ?? 0} /><Stat k="Mugshots" v={`${a.owned}/${a.total}`} /><Stat k="Page pays" v="30 gems" /></div>}
@@ -328,7 +338,7 @@ function NemesisPoster({ c, layer }: { c: CompanyState; layer: Layer }) {
 function LordBio({ c, theme, layer }: { c: CompanyState; theme: ThemeId; layer: Layer }) {
   const l = B.lords.find(x => x.id === theme)!, d = (c.directors ?? []).find(x => x.id === theme), seated = c.bestiary?.lords[theme]?.seatedWins ?? 0;
   return <>
-    <div className="b-id"><div className="b-polaroid"><Pic src={layer >= 1 ? artOf(`v05/directors/portrait_${theme}.webp`) : undefined} sil={layer < 3} /></div>
+    <div className="b-id"><div className="b-polaroid" style={bArt('bio_frame') ? { backgroundImage: `url("${bArt('bio_frame')}")`, backgroundSize: '100% 100%' } : undefined}><Pic src={layer >= 1 ? artOf(`v05/directors/portrait_${theme}.webp`) : undefined} sil={layer < 3} /></div>
       <div><h3>{layer >= 1 ? l.name : 'Classified'}</h3>{layer >= 1 && <p>{l.title}</p>}<p>Seat {l.seat} of 13{layer >= 2 ? ` · ${l.species}` : ''}</p></div></div>
     {layer >= 2 && <div className="b-sec"><h4>Personality</h4><p>{l.personality}</p></div>}
     {layer >= 3 && <>

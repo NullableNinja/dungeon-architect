@@ -6240,3 +6240,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `bestiaryReplacesCaseFiles(company)` for the mount point: while it is true, show `BestiaryButton` in place of `CaseFilesButton`. `CaseFiles.tsx` itself is unchanged until the Bestiary is mounted, so the preview build never loses Case Files.
 - Evidence: tsc 0; `tests/bestiary` 36 passed.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-009.md).
+
+<!-- change: 20261226-claude-v1-e4-010 -->
+### 20261226-claude-v1-e4-010 — Bestiary art slots for A1 (burst 5 seed): grade frames, wing art, poster paper, classified folder, bio frame
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- docs/75 §8 P1 art is wired by name: `src/v04/art/v05/bestiary/{frame_<grade>×6, wing_<id>×5, poster_paper, folder_classified, bio_frame}.webp` (`BESTIARY_ART`). Each piece falls back to today's look on its own until its file lands, so A1 only drops files in.
+- Evidence: tsc 0; `tests/bestiary` and system lint 57 passed.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-010.md).
