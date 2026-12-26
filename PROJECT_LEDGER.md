@@ -5476,3 +5476,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-monetize-011 — Economy v2 agrees with doc 73's gem rates and T2
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - The economy designer agreed with doc 73's gem plan. About 50 gems a week earned fits, and progression needs no gems. Supervisor gem dust goes to 0. For T2, the Rare and Legendary Chests cost earned gold (20 and 60 frontier raids' worth), and the Hiring and Mythic Contracts cost souls (150× and 600× the frontier's souls per win; Mythic from D11), with drops capped at the frontier's unlocked grade. Recorded in doc 73 §1.3 and §9. [Work log](worklogs/claude/20261226-claude-monetize-011.md).
+
+<!-- change: 20261226-claude-monetize-012 -->
+### 20261226-claude-monetize-012 — Bestiary gems recorded in doc 73
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The Bestiary now pays 400 one-off gems, cut from 610 to fit economy v2's 11–14 h first cycle. The early pages pay little, and none of its pages are sold. Doc 73 §9 counts it in the one-time milestone gems. [Work log](worklogs/claude/20261226-claude-monetize-012.md).

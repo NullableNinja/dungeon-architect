@@ -500,6 +500,10 @@ No agent creates or configures any of these (this burst's ground rule). Listed i
   by tier ±1 and power ±25%, §2.5 keeps Endless gem sinks cosmetic, §6.6 shares the backend. Originally asked: adopt the §1.1 rule; match by power rating or bracket so time skips don't
   become PvP strength; cosmetic board skins and layout slots are the Endless gem sinks; host one backend (§4) with the
   purchase tables beside the PvP tables; PvP validated on the server.
+- **Bestiary (doc 75, claude/bestiary-story @ 28f3fff, as reported by its designer):** 400 one-off gems, sized for
+  economy v2's first cycle of about 11–14 h. Early pages are small (10, 20, 15) and several late pages usually finish in
+  cycle two, so they sit inside §1.4's one-time milestone bucket. The Mythic page pays a title and frame and no gems,
+  the Top Floor page counts legendary types from any earned source, and the Bestiary has no shop links.
 - **Live events (doc 72):** event milestones pay ~20 gems a week; the album pays 30 a page; "+1 event roll" is a
   rewarded-ad placement (cap 3); gem-bought rolls only if T3 passes, with odds shown; every gem-bought event extra comes
   back free next rotation.
