@@ -8475,3 +8475,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e2b-010 — VQ-28 test under v2: stop before a losing floor (same cause as VQ-25)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2).
 - `tests/v022-qa-vera-04.test.ts` now plays up to 3 Overtime floors, stops before one that would end the shift, and asserts at least one floor was held. It passes on today's economy and with v2 forced. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-010.md).
+
+<!-- change: 20261226-claude-v1-e2-016 -->
+### 20261226-claude-v1-e2-016 — Endless: floor 1 is calibrated by a real fight at Clock in (holds under economy v2 too)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), for Q2's report.
+- Under v2 the board was never toothless. The failing "traps and rooms" test predates -015 and passes on Q2's v2 tree with it. But -015's level match failed under v2, where heroes outgrow their level.
+- `calibrateFrom` plays the run's real floor 1, and a party 2 floors stronger, from the deepest allowed dungeon down, and stores `run.from`.
+- Probe: 20 h held 20 (today) / 10 (v2); 40 h held 14 / 10.
+- Evidence: `tsc` 0; endless tests 198 passed; Q2's v2 tree 181 passed; full vitest 240 files / 3,304 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-016.md).
