@@ -6258,3 +6258,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The tiles are drawn with the kit's classes rather than `<ItemTile>`. That component's name lacks its visible "Lv N" and fails axe; the fix is proposed to K1.
 - New `WalletSheet`: Gold, Souls, Red Tape, Partners (doc 70 §3.4 chip, engine reads) and Gems. Bones appear only while unmerged; no store.
 - Gates: tsc 0; vitest 2,610 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-003.md).
+
+<!-- change: 20261226-claude-v1-s4-004 -->
+### 20261226-claude-v1-s4-004 — lead-owned one-liner: V04App mounts S4's wallet
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
+- `V04App.tsx` imports `WalletSheet` from `./CurrencySheet` instead of `./shell/Hud`: same props, same mount. A separate commit for the lead (doc 78 §2). [Work log](worklogs/claude/20261226-claude-v1-s4-004.md).
