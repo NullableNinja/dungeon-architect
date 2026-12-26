@@ -52,7 +52,7 @@
 (function () {
   const { D, lane, sess, reset } = window.L4;
   const R = window.L4_REMODEL, RULES = window.L4_RULES;
-  R.tiles.forEach((t) => { t.n = t.n.replace(/\bDesks\b/, 'Posts'); }); // glossary: post, not desk (LANGUAGE §2)
+  R.tiles.forEach((t) => { t.n = t.n.replace(/\bDesks\b/, 'posts'); }); // glossary: post, not desk (LANGUAGE §2)
   const CAT = { trap: ['var(--role-action)', 'Traps'], minion_room: ['var(--role-crew)', 'Monster rooms'], vault: ['var(--role-reward)', 'Loot'], memo: ['var(--role-premium)', 'Perks'], build: ['var(--role-premium)', 'Perks'], card_shrine: ['var(--role-premium)', 'Perks'], shrine: ['var(--role-select)', 'Heroes’ help'], campfire: ['var(--role-select)', 'Heroes’ help'], start: ['var(--edge-dk)', ''], break_room: ['var(--role-crew)', 'Monster rooms'] };
   const LEGEND = [['var(--role-action)', 'Traps'], ['var(--role-crew)', 'Monster rooms'], ['var(--role-reward)', 'Loot'], ['var(--role-premium)', 'Perks'], ['var(--role-select)', 'Heroes’ help']];
   const TRAPART = { net: 'net', ice_floor: 'ice_floor', lightning_rod: 'lightning_rod', poison_gas: 'poison_gas', spikes: 'spikes', fire_jet: 'fire_jet' };
@@ -128,7 +128,7 @@
         '<b>Confirm in place</b>: the footer states the result before you press (“1 change · permits 16 → 14 · synergies 7 → 8 · +6% → +6%”) with Undo beside it. The before/after review screen is gone (C15).',
         'A legend names the five colours, every tile has art, a level and a short name, and the plan is one 5-column route of 40 numbered places that fits about one and a half screens.',
         'Drag stays (doc 51 M9); tap-tap is shown here because the prototype is static.',
-        'Glossary: room names say “post”, not “desk” (“Unclaimed Posts”).',
+        'Glossary: room names say “post”, not “desk” (“Unclaimed posts”).',
       ],
       taps: [['Place a trap in Remodel', 6, 5], ['Find out why a place is refused', '— (screen reader only)', 1], ['See what a synergy does', 2, 1]],
       perf: { before: { dom: 1440, longTaskMs: 490, imageKB: null }, after: { dom: 365, longTaskMs: '55–70', imageKB: 99 }, note: 'Before: live editor on the 20 h save (D13) at 4× CPU (40 h: 1,378 / 509 ms). After: one button per place, no per-tile SVG links or nested chit layers; the live check reads the DOM. After (carry state): 365 nodes in the phone, 55–70 ms longest task at 4× CPU on a place tap over 5 runs (the prototype rebuilds all 40 tiles; the game should patch only the changed tile and its neighbours to stay under 50 ms), 8 ms to paint at 1×, 99 KB of images in view (audit-scripts/metrics-after.json).' },

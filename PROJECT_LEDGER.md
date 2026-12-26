@@ -5503,3 +5503,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l4-007 — Redesign v2 Lane 4: orchestrator review round 2
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (merged `claude/redesign-v2` a28c97e). Design phase; no src/ change.
 - Superseded markers (case-files, daily-briefing → Memo; strategy-board → Boardroom section); HQ grid with Silent Partners and the Endless Dungeon; Silent Partners title; caps as lock chips; "Unclaimed Posts"; Case Files images under budget. [Work log](worklogs/claude/20261226-claude-redesign-l4-007.md).
+
+<!-- change: 20261226-claude-redesign-l4-008 -->
+### 20261226-claude-redesign-l4-008 — Redesign v2 Lane 4: orchestrator review round 3
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change.
+- Buyout title restored; "Sell the company: +52 partners"; Appoint supervisor, Fine-tune; "Unclaimed posts". [Work log](worklogs/claude/20261226-claude-redesign-l4-008.md).

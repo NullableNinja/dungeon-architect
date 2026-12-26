@@ -71,7 +71,7 @@
     const tiles = [
       { id: 'branches', name: 'Branch Offices', why: 'Idle gold', img: 'ui/ui-gold.webp', st: open.branches ? `${window.K.rate(d.branches.total)} gold` : LOCK.branches, dot: open.branches && d.branches.levelAll[1]?.levels > 0, href: room('branch-offices', save) },
       { id: 'boardroom', name: 'Boardroom', why: 'Directors and strategy', img: ART.lord(pick?.id || 'basement'), game: true, st: open.boardroom ? (open.directors && pick && pick.seat !== dir.frontier ? 'A seat to fill' : `Next node ${window.K.fmt(d.strategy.next)} souls`) : LOCK.boardroom, dot: open.directors && pick && pick.seat !== dir.frontier, href: room('boardroom', open.directors ? save : 'strategy') },
-      { id: 'buyout', name: 'Silent Partners', why: 'Sell the company, restart stronger', img: 'ui/cert-dividend.webp', st: open.buyout ? `Offer: ${d.partners.offer} partners` : LOCK.buyout, href: room('silent-partners', save === '20h' ? 'sell' : 'locked') },
+      { id: 'buyout', name: 'Buyout', why: 'Sell the company, restart stronger', img: 'ui/cert-dividend.webp', st: open.buyout ? `Offer: ${d.partners.offer} partners` : LOCK.buyout, href: room('silent-partners', save === '20h' ? 'sell' : 'locked') },
       { id: 'endless', name: 'Endless Dungeon', why: 'Your own showcase dungeon', img: 'ui/ui-dungeons.webp', st: open.endless ? 'Showcase · PvP' : LOCK.endless, href: '../../endless/index.html' },
       { id: 'memo', name: 'Memo', why: 'Daily jobs and rewards', img: 'ui/ui-handbook.webp', st: open.memo ? (memoN ? `${memoN} to claim` : 'All read') : LOCK.memo, n: open.memo ? memoN : 0, href: lane(5, 'memo') },
 ].map((t) => ({ ...t, locked: !open[t.id] }));
@@ -79,7 +79,7 @@
     let next;
     const p = d.partners, sell = p && p.advice.tone === 'sell' && variant !== 'after';
     if (variant === 'promo') next = { kicker: 'Promotion ready', title: `File for promotion to rank ${d.rank + 1}`, meta: `${d.ranks[d.rank].title} · +15% all crew stats`, img: ART.rank(d.rank + 1), go: 'File', attrs: 'data-act="promote"' };
-    else if (sell) next = { kicker: 'Worth it now', title: `Sell to investors: +${p.offer} partners`, meta: `+${p.gainPct}% gold, XP and monster stats for good`, img: 'ui/cert-dividend.webp', go: 'Review', attrs: `data-goto-room="${room('silent-partners', 'sell')}"` };
+    else if (sell) next = { kicker: 'Worth it now', title: `Sell the company: +${p.offer} partners`, meta: `+${p.gainPct}% gold, XP and monster stats for good`, img: 'ui/cert-dividend.webp', go: 'Review', attrs: `data-goto-room="${room('silent-partners', 'sell')}"` };
     else if (claim + (deep >= 3 ? 1 : 0) > 0 && deep >= 2) next = { title: `Claim ${claim + (deep >= 3 ? 1 : 0)} in the Memo from the Board`, meta: 'Case Files page · Board envelope', img: 'ui/ui-handbook.webp', go: 'Open', attrs: `data-goto-room="${lane(5, 'memo')}"` };
     else if (save === 'fresh') next = { title: 'Claim 5 free upgrade levels', meta: 'In-tray · the first level of each attribute is on the house', img: 'ui/stat-might.webp', go: 'Claim', attrs: 'data-act="freeLevels"' };
     else next = { done: true, title: 'A good place to stop', meta: `Next goal: ${50 - done} upgrade levels to promotion`, img: 'ui/stat-promotion.webp' };

@@ -37,14 +37,14 @@
 
   window.ROOM = {
     lane: 4, id: 'branch-offices', title: 'Branch Offices', type: 'list',
-    summary: 'Every cleared dungeon is a <b>branch</b>: hire it a supervisor and it earns gold while you are away. One summary, one row per dungeon with a single status, the payback window as a visible chip, and <b>Level all</b> that states what it buys before you press it. Today’s rules; the batch-1 version is a marked proposal state.',
-    why: 'Every cleared dungeon can run without you. Hire it a supervisor and it earns gold an hour, banked for up to 12 hours while you are away. Levels raise the rate; every 10th level doubles it. Collect in the in-tray.',
+    summary: 'Every cleared dungeon is a <b>branch</b>: appoint it a supervisor and it earns gold while you are away. One summary, one row per dungeon with a single status, the payback window as a visible chip, and <b>Level all</b> that states what it buys before you press it. Today’s rules; the batch-1 version is a marked proposal state.',
+    why: 'Every cleared dungeon can run without you. Appoint it a supervisor and it earns gold an hour, banked for up to 12 hours while you are away. Levels raise the rate; every 10th level doubles it. Collect in the in-tray.',
     states: [['locked', 'Locked (fresh)'], ['3h', '3 h · 2 branches'], ['20h', '20 h · 12 branches'], ['40h', '40 h · 27 branches'], ['proposal', 'Batch 1 (proposal)']],
     render(state, _d, K) {
       const save = SAVE[state], d = D(save);
       const head = (back) => `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.3, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('HQ', 'Branch Offices', { backHref: room('hq', back) })}<div class="ds-body-host k-titled"><section class="k-room is-paper">`;
       const tail = `</section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
-      if (state === 'locked') return head('fresh') + `<div class="k-scroll"><div class="ds-empty" style="padding-top:var(--s5)">${K.icon('ui/bust-supervisor-basement.webp', '')}<p class="ds-title">Opens with your first cleared dungeon</p><p class="k-why">A cleared dungeon becomes a branch. Hire it a supervisor and it earns gold while you are away.</p></div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 1<span class="k-btn-sub">Clear it to open your first branch</span></button></div>` + tail;
+      if (state === 'locked') return head('fresh') + `<div class="k-scroll"><div class="ds-empty" style="padding-top:var(--s5)">${K.icon('ui/bust-supervisor-basement.webp', '')}<p class="ds-title">Opens with your first cleared dungeon</p><p class="k-why">A cleared dungeon becomes a branch. Appoint it a supervisor and it earns gold while you are away.</p></div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 1<span class="k-btn-sub">Clear it to open your first branch</span></button></div>` + tail;
       const s = sess('bo-' + state, () => ({ win: '1', filter: 'all', more: false, total: d.branches.total, gold: d.gold, done: false }));
       const rows = d.branches.rows, plan = d.branches.levelAll[s.win];
       const none = rows.filter((r) => r.state === 'unsupervised');
@@ -53,7 +53,7 @@
       const prop = state === 'proposal';
       const rowHtml = list.map((r) => {
         const toX2 = r.milestone - r.level, prog = 1 - toX2 / 10;
-        if (r.state === 'unsupervised') return `<div class="bo-row is-none">${bust(r.theme, K)}<div><span class="ds-title">D${r.n} ${K.esc(r.name)}</span><span class="k-row-m">No supervisor · earns nothing</span></div><button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-act="hire" data-n="${r.n}" ${r.hire > s.gold ? 'aria-disabled="true"' : ''}>Hire supervisor<span class="k-btn-sub">${K.fmt(r.hire)} gold</span></button></div>`;
+        if (r.state === 'unsupervised') return `<div class="bo-row is-none">${bust(r.theme, K)}<div><span class="ds-title">D${r.n} ${K.esc(r.name)}</span><span class="k-row-m">No supervisor · earns nothing</span></div><button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-act="hire" data-n="${r.n}" ${r.hire > s.gold ? 'aria-disabled="true"' : ''}>Appoint supervisor<span class="k-btn-sub">${K.fmt(r.hire)} gold</span></button></div>`;
         const short = r.buyCost > s.gold;
         const gate = prop && r.level >= 8 && r.n % 3 === 0; // illustration only: rows at a grade gate under batch 1
         const btn = gate ? `<button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-toast="Proposal: a promotion doubles this branch’s takings">Promote · ×2<span class="k-btn-sub">¾ h of takings</span></button>`
@@ -88,7 +88,7 @@
       win(el, K, state) { const s = sess('bo-' + state); s.win = el.dataset.w; s.done = false; K.go(state); },
       levelAll(el, K, state) { const s = sess('bo-' + state), p = D(SAVE[state]).branches.levelAll[s.win]; s.total += p.gain; s.done = true; K.go(state); K.toast(`+${K.rate(p.gain)} gold · ${K.delta(-p.cost, 'gold')}`); },
       level(el, K, state) { const s = sess('bo-' + state), r = D(SAVE[state]).branches.rows.find((x) => x.n === +el.dataset.n); s.total += r.gain; s.gold -= r.buyCost; K.go(state); K.toast(`D${r.n} Lv ${r.level + r.buyCount} · +${K.rate(r.gain)} gold`); },
-      hire(el, K, state) { const r = D(SAVE[state]).branches.rows.find((x) => x.n === +el.dataset.n); sess('bo-' + state).gold -= r.hire; K.toast(`Supervisor hired for D${r.n} · ${K.delta(-r.hire, 'gold')}`); },
+      hire(el, K, state) { const r = D(SAVE[state]).branches.rows.find((x) => x.n === +el.dataset.n); sess('bo-' + state).gold -= r.hire; K.toast(`Supervisor appointed for D${r.n} · ${K.delta(-r.hire, 'gold')}`); },
     },
     before: { locked: '../shots/before/fresh-hq-p1.webp', '3h': '../shots/before/3h-branches-p1.webp', '20h': '../shots/before/20h-branches-p1.webp', '40h': '../shots/before/v022-40h-branches-p1.webp' },
     notes: {
