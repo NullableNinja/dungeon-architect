@@ -213,3 +213,6 @@
 /* the clamped premise: the vertical space is border, not padding, so a fourth line never shows through it */
 .v5-raid .s2-first .vg-premise { padding-block: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .v6-raid-mode .v5-raid .s2-dock .v5-roll[data-starting] .s2-roll-sub { color: var(--s2-ink-2); }
+/* the raid board's boss-room plates (a text button, not art): 48 px tall so the strip the stops leave uncovered stays a
+   24 px target on a small phone (axe target-size; the stops still read over the plates) */
+.v5-raid .bs-room { min-height: 48px; }
