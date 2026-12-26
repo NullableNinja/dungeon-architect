@@ -8852,3 +8852,80 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (4c46f40), S3 (35c956b), S4 (4cf6912e), S5 (499a9f66) and S6 (b3b91bf5, with lead-owned commit s6-015). S2 is held for the Q1-004 ruling (H1's fix is the source). Removed two stray i1-007 lines a merge had copied under s4-008; every block was verified against its source branch.
 - Gates on c90a38e8: tsc 0; vitest 2,698 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y/crew/staffing ×2 24 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-009.md).
+<!-- change: 20261226-claude-hubfab-001 -->
+### 20261226-claude-hubfab-001 — Preview hub button: accessible name starts with its visible text; top-centre placement (from DEMO-1)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2 reported 9 VITE_PREVIEW e2e axe failures (label-content-name-mismatch on `.pv-fab`), already fixed on `claude/v1-demo`.
+- `ui/preview/PreviewHub.tsx`: the aria-label is now `New · N: new features in preview`. `ui/preview/preview.css` is taken from `claude/v1-demo` 32549d5d: a 22 px pill at top centre that overlaps no button, measured by DEMO-1 at 390×844.
+- DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
+- Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).
+
+<!-- change: 20261226-claude-v1-q3-001 -->
+### 20261226-claude-v1-q3-001 — Q3: performance and accessibility baseline of v0.31.0, three budget tests, Redesign v2 prototype audit
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3 (doc 78 §1.4). Branch `claude/v1-q3`.
+- **Baseline:** [docs/qa/v1/perf-a11y-baseline.md](docs/qa/v1/perf-a11y-baseline.md), all at 4× CPU and 390×844.
+  - Bundle: entry JS 533 KB gzip (1.65 MB raw); entry CSS 92.6 KB gzip.
+  - Renders: 55 (fresh) and 54 (20 h) components per raid step, which holds C10.
+  - Load: Defend ready at 620 ms (fresh) and 744 ms (20 h).
+  - Raids: no task over 200 ms in any raid step.
+  - Memory: no growth in DOM nodes or listeners over 30 minutes of Auto.
+  - Music: its chunk takes 0.36% of the busy main thread.
+  - Motion, targets and contrast: reduced motion stops every animation sampled; no control under 44 px; two minor contrast
+    misses (S2).
+- **Budgets (fail on regression):**
+  - `tests/perf-budget-bundle.test.ts`: gzip budgets and the modules that must stay lazy;
+  - `tests/perf-budget-renders.test.tsx`: at most 70 components per raid commit;
+  - `tests/e2e/perf-budget.e2e.mjs`: no task over 200 ms in a raid step at 4× CPU.
+  - v0.32.0's v2 CSS (entry 100.8 KB gzip, +8.8%) moved the CSS budgets to 108 and 128 KB, with the reason recorded.
+- **Prototype audit:** [docs/qa/v1/rv2-prototype-audit.md](docs/qa/v1/rv2-prototype-audit.md), 61 pages and 367 states,
+  sent to the orchestrator.
+  - Tap targets and focus rings pass everywhere.
+  - Five kit tokens fail contrast; `--text-3` is 2.16:1.
+  - Label-in-name (WCAG 2.5.3) fails on 29 pages.
+  - Open sheets do not take focus or make the room behind inert (70 states).
+  - Three reduced-motion leaks, and a reduced-motion policy conflict between `kit.css` and `system.css`.
+- **Findings for owners:** P-1, the Defend tap's 286–299 ms task on 20 h (S2 and the lead); P-2, first open of Dungeons and
+  Gear (S2, S4); A-1 and A-2, contrast (S2); T-1, the stale a11y-probe route (Q1).
+- **Gates:**
+  - tsc 0.
+  - Vitest on v0.31.0: 2575 passed, 180 skipped. The new budgets pass on v0.32.0.
+  - e2e perf-budget 2/2 (phone).
+- [Work log](worklogs/claude/20261226-claude-v1-q3-001.md).
+
+<!-- change: 20261226-claude-v1-q3-002 -->
+### 20261226-claude-v1-q3-002 — Q3: v0.32.0 re-measured against the v0.31.0 baseline
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. Branch `claude/v1-q3`. [Baseline §12](docs/qa/v1/perf-a11y-baseline.md).
+- **20 h, 4× CPU:**
+  - Defend ready 744 → 917 ms;
+  - the Defend tap's task 143 → 214 ms;
+  - long tasks in a raid 31 → 61; board step p95 frame 33 → 50 ms.
+- **Fresh:** Defend ready unchanged at 620 ms. One run had a 235 ms battle task.
+- **Budgets:** the e2e perf budget passes on v0.32.0, twice. The longest raid-step task was 86 ms.
+- **Reported:** R-1 (S2 and K1), R-2 (K1 and S7), R-3 (S2), through the lead.
+- [Work log](worklogs/claude/20261226-claude-v1-q3-001.md).
+
+<!-- change: 20261226-claude-v1-q3-003 -->
+### 20261226-claude-v1-q3-003 — Q3: no v0.30 → v0.31 raid regression (bisect); Settings rows grow to 44 px
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. Branch `claude/v1-q3`. [Baseline §13](docs/qa/v1/perf-a11y-baseline.md).
+- **Bisect** (the lead's priority, from E7): four builds (v0.30.0, the hotfix merge, the music merge, v0.31.0), served side
+  by side, ran the 4× CPU raid profile interleaved.
+  - Sound off: long tasks match, 3.5–4.6 per 1,000 board frames on 20 h.
+  - Sound on: every build swings from 2.6 to 34 per 1,000, v0.30 included.
+  - A CPU profile shows Sound's JavaScript under 1%; the swing is native work.
+  - **No regression.** Proposal: compare builds with Sound off, interleaved, at least 3 runs, as a rate.
+- **Fix:** `.v4-toggle` gets `min-height: 44px` in the existing `src/v04/ui/v04.css` rule, from H1's pass.
+  - v04.css is the lead's file, so this is its own small commit (`20261226-claude-v1-q3-004`, doc 78 §2).
+  - Adding the selector to the Q3-owned a11y.css would break the new shrink-only CSS lint.
+  - Settings Sound, Music, Vibration, Readable text, Text size, Show all features and Staffing's Rebalance went from 25–28 px
+    to 44 px. Checked in the browser at 390×844.
+- **Probe:** `tests/perf-probes/q3-probe.mjs` adds a `profile` mode: CPU self time grouped by file and function.
+- **Gates:** tsc 0; `tests/v1-a11y.test.tsx` and the bundle budget pass, 30/30.
+- [Work log](worklogs/claude/20261226-claude-v1-q3-003.md).
+
+<!-- change: 20261226-claude-v1-q3-004 -->
+### 20261226-claude-v1-q3-004 — Settings check and radio rows are 44 px tall (lead-owned v04.css, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. From H1's pass on live v0.31.0.
+- The `.v4-toggle` rule in `src/v04/ui/v04.css` gets `min-height: 44px`. This is one declaration and adds no selector.
+- The rows were 25–28 px: Sound, Music, Vibration, Readable text, Text size, Show all features and Staffing's Rebalance.
+- v04.css is the lead's file, so this commit stands alone (doc 78 §2). Gates: system-lint 25/25; browser check at 390×844.
+  [Work log](worklogs/claude/20261226-claude-v1-q3-004.md).
+
