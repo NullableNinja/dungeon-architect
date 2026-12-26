@@ -5467,3 +5467,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-intro-005 -->
 ### 20261226-claude-intro-005 — Doc 74: audit A10 recorded as a driver artefact; Lane 1 has applied the beats
 - Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs only. Lane 1 applied doc 74 at 67c39b9 on claude/redesign-v2-lane1. [Work log](worklogs/claude/20261226-claude-intro-005.md).
+
+<!-- change: 20261226-claude-intro-006 -->
+### 20261226-claude-intro-006 — Dungeon 1 walkthrough prototype re-skinned to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs/prototype only. Kit, reference/ and LANGUAGE.md re-taken from claude/redesign-v2 @ 2d79bd7.
+- The intro now uses the v2 look: K.bar with hidden tabs, the street place card for the Town, portrait cards, a gold-framed item tile, and the deep-red primary. review.cjs: 29 states, 0 fails, 0 banned words, 0 errors; it still plays through in 27 taps. [Work log](worklogs/claude/20261226-claude-intro-006.md).

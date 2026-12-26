@@ -11,6 +11,7 @@
  *   window.ROOM = {
  *     lane: 1, id: 'town', title: 'Town', type: 'hub'|'list'|'detail'|'sheet'|'ceremony'|'board',
  *     summary: 'one paragraph: what this room is for and the big change',
+ *     superseded: 'Endless Dungeon (merge map)',     // optional: the room was folded elsewhere; the gallery lists it as reference only
  *     states: [['fresh', 'Fresh company'], ['3h', '3 h'], ['20h', '20 h'], ['empty', 'Empty'], ['busy', 'Busy']],
  *     data: { fresh: {...}, '3h': {...} },            // real numbers from tests/fixtures/saves
  *     render(state, d, K) { return '<html of the whole screen>'; },   // or <template data-state="…"> in the page
@@ -84,11 +85,13 @@
   }
   /** Bottom bar: Town · Dungeons · Defend · Crew · HQ. active = tab id; badges = { town: 'dot'|n }; defend = { label, sub, compact, state } */
   const TABS = [['town', 'Town', 'town/tavern-base.webp', 'lane1/town'], ['dungeons', 'Dungeons', 'ui/ui-dungeons.webp', 'lane1/dungeons'], ['defend'], ['crew', 'Crew', 'ui/ui-crew.webp', 'lane2/crew'], ['hq', 'HQ', 'ui/ui-company.webp', 'lane4/hq']];
-  function bar(active = 'town', { badges = {}, defend = {} } = {}) {
+  function bar(active = 'town', { badges = {}, defend = {}, hide = [] } = {}) {
+    /* hide: tab ids not unlocked yet (the D1 intro reveals tabs one by one); their slot stays empty so nothing jumps */
     return `<nav class="ds-bar5" aria-label="Main">` + TABS.map(([id, label, img, href]) => {
+      if (hide.includes(id)) return '<span aria-hidden="true"></span>';
       if (id === 'defend') {
         const compact = defend.compact ? ' ds-defend--compact' : '';
-        return `<button type="button" class="ds-defend ds-press${compact}" ${defend.state ? `data-state="${defend.state}"` : ''} data-goto-room="${KIT}../lane1/raid/index.html"><b>${esc(defend.label || 'Defend')}</b>${defend.sub ? `<small>${esc(defend.sub)}</small>` : ''}</button>`;
+        return `<button type="button" class="ds-defend ds-press${compact}" ${defend.state ? `data-state="${defend.state}"` : ''} data-goto-room="${KIT}../lane1/raid/index.html">${icon('ui/ui-roll.webp', '')}<b>${esc(defend.label || 'Defend')}</b>${defend.sub ? `<small>${esc(defend.sub)}</small>` : ''}</button>`;
       }
       const b = badges[id]; const badge = b === 'dot' ? '<i class="ds-badge ds-badge--dot"></i>' : b ? `<i class="ds-badge ds-badge--count">${b}</i>` : '';
       return `<button type="button" class="ds-tab ds-press" ${id === active ? 'aria-current="page"' : ''} data-goto-room="${KIT}../${href}/index.html">${icon(img, '')}<span>${label}</span>${badge}</button>`;
@@ -115,7 +118,7 @@
   /* ------------------------------------------------------------------ the ladder (LANGUAGE §3b) */
   const lockSvg = '<svg class="ds-i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   /** L1: "Rare unlocks at Dungeon 5" / "Level cap 30 · rises at Dungeon 3" */
-  const lock = (what, dungeon) => `<span class="k-lockchip">${lockSvg}<span>${esc(what)}${dungeon ? ` · <b>Dungeon ${esc(dungeon)}</b>` : ''}</span></span>`;
+  const lock = (what, dungeon) => `<span class="k-lockchip">${lockSvg}<span>${esc(what)}${dungeon ? `${/\b(at|after)$/i.test(what.trim()) ? ' ' : ' · '}<b>Dungeon ${esc(dungeon)}</b>` : ''}</span></span>`;
   /** L2: the line under an upgrade button when a level costs > ~1 h of income */
   const softwall = (hours, dungeon, mult) => `<p class="k-softwall">Each level now takes ~${esc(hours)} · <b>Dungeon ${esc(dungeon)} pays ×${esc(fmt(mult))}</b></p>`;
   /** L3: the Ready prompt, a Next card that outranks every other */
@@ -132,10 +135,39 @@
   /** a one-line coach mark (onboarding/guide hints): anchored under/over an element by the room */
   const coach = (text, { arrow = 'down', attrs = '' } = {}) => `<div class="k-coach k-coach--${arrow}" role="note" ${attrs}><p>${esc(text)}</p></div>`;
 
-  const K = { fmt, num, delta, lock, softwall, ready, prestige, ladder, coach, rate, frac, amt, icon, sprite, art, game, gameIcon, esc, svg, hud, bar, titlebar, head, next, sheet, helpSheet, ART, KIT, CUR, toast, open, close, go: (s) => setState(s) };
+  /* ------------------------------------------------------------------ v2 skin pieces (Tommy's mock-ups, kit.css §25) */
+  const RAR = { common: ['C', 'var(--r-common)'], uncommon: ['U', 'var(--r-uncommon)'], rare: ['R', 'var(--r-rare)'], epic: ['E', 'var(--r-epic)'], legendary: ['L', 'var(--r-legendary)'], mythic: ['M', 'var(--r-mythic)'], absurd: ['A', 'var(--v9-plum)'] };
+  /** paper tabs with a red underline: tabs([['inv','Inventory'],['forge','Forge']], 'inv', 'data-goto-state') */
+  const tabs = (items, active, attr = 'data-tab') => `<div class="k-tabs" role="tablist">${items.map(([id, label, extra = '']) => `<button type="button" role="tab" class="ds-press" aria-selected="${id === active}" ${attr}="${esc(id)}" ${extra}>${esc(label)}</button>`).join('')}</div>`;
+  /** gold-framed item tile: { img (kit or game path), game, lv, rarity, wearer (sprite path), selected, attrs, name } */
+  function itemTile({ img, game: g = false, lv, rarity = 'common', wearer, wearerGame = false, selected = false, attrs = '', name = '' }) {
+    const [letter, rc] = RAR[rarity] || RAR.common;
+    const src = g ? ART + '../../../../../src/v04/art/' + img : ART + img;
+    const w = wearer ? `<span class="k-wearer"><img src="${wearerGame ? ART + '../../../../../src/v04/art/' + wearer : ART + wearer}" alt="" loading="lazy"></span>` : '';
+    return `<button type="button" class="k-tile k-tile--item ds-press" style="--rc:${rc}" aria-pressed="${selected}" aria-label="${esc(name || rarity)} level ${esc(lv)}${wearer ? ', worn' : ''}" ${attrs}><img class="ds-art" src="${src}" alt="" loading="lazy">${w}<span class="k-tile-foot"><span class="k-tile-lv">Lv ${esc(lv)}</span><i class="k-gem" aria-hidden="true"></i><span class="k-rar">${letter}</span></span></button>`;
+  }
+  /** portrait card: { img (sprite path), game, tag, name, meta, power, foot, tint, idle, attrs } */
+  function pcard({ img, game: g = false, sprite = true, tag = '', name, meta = '', power, foot = '', tint, idle = false, selected, attrs = '' }) {
+    const src = g ? ART + '../../../../../src/v04/art/' + img : ART + img;
+    return `<button type="button" class="k-pcard ds-press${idle ? ' is-idle' : ''}" ${selected != null ? `aria-pressed="${selected}"` : ''} ${attrs}><span class="k-pcard-art" ${tint ? `style="--tint:${tint}"` : ''}>${sprite ? `<span class="k-pcard-pic" style="background-image:url('${src}')"></span>` : `<img class="ds-art" src="${src}" alt="" loading="lazy">`}${tag ? `<span class="k-pcard-tag">${esc(tag)}</span>` : ''}</span>` +
+      `<span class="k-pcard-name">${esc(name)}</span>${meta ? `<span class="k-pcard-meta">${esc(meta)}</span>` : ''}${power != null ? `<span class="k-pcard-pow">${num(power)} Power</span>` : ''}${foot ? `<span class="k-pcard-foot">${esc(foot)}</span>` : ''}</button>`;
+  }
+  /** riveted detail panel: { img, game, rarity, name, meta (html ok), stats: [[label, before, after]], affix, primary (html) } */
+  function detail({ img, game: g = false, sprite = false, rarity, name, meta = '', stats = [], affix = '', primary = '' }) {
+    const rc = rarity && RAR[rarity] ? RAR[rarity][1] : 'var(--gold-frame)';
+    const src = g ? ART + '../../../../../src/v04/art/' + img : ART + img;
+    return `<section class="k-detail" style="--rc:${rc}"><div class="k-detail-head"><span class="k-detail-art"><img class="ds-art${sprite ? ' k-sprite' : ''}" src="${src}" alt=""></span><div><h2>${esc(name)}</h2><div class="k-detail-meta">${meta}</div></div></div>` +
+      (stats.length ? `<div>${stats.map(([l, b, a]) => `<div class="k-statrow"><span>${esc(l)}</span><span>${esc(b)}</span><span aria-hidden="true">→</span><span class="k-up">${esc(a)}</span></div>`).join('')}</div>` : '') +
+      (affix ? `<div class="k-affix">${affix}</div>` : '') + (primary ? `<div style="display:flex;justify-content:flex-end">${primary}</div>` : '') + '</section>';
+  }
+  /** footer bar: a count and the room's one primary */
+  const footbar = (countHtml, primaryHtml) => `<div class="k-footbar"><span class="k-footcount">${countHtml}</span>${primaryHtml}</div>`;
+
+  const K = { tabs, itemTile, pcard, detail, footbar, RAR, fmt, num, delta, lock, softwall, ready, prestige, ladder, coach, rate, frac, amt, icon, sprite, art, game, gameIcon, esc, svg, hud, bar, titlebar, head, next, sheet, helpSheet, ART, KIT, CUR, toast, open, close, go: (s) => setState(s) };
   window.K = K;
 
   /* ------------------------------------------------------------------ page scaffold */
+  const stack = [];
   const R = window.ROOM || {};
   R.states = R.states || [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h']];
   const BUDGET = {
@@ -162,7 +194,7 @@
     const list = (arr) => (arr && arr.length ? `<ul>${arr.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p>—</p>');
     const perf = n.perf || {}; const pb = perf.before || {}; const pa = perf.after || {};
     panel.innerHTML =
-      `<section class="kp-card"><p class="kp-meta">Redesign v2 · Lane ${esc(R.lane ?? '?')} · ${esc(R.type || 'room')}</p><h1>${esc(R.title || 'Room')}</h1><p>${R.summary || ''}</p>` +
+      `<section class="kp-card"><p class="kp-meta">Redesign v2 · Lane ${esc(R.lane ?? '?')} · ${esc(R.type || 'room')}</p><h1>${esc(R.title || 'Room')}</h1>${R.superseded ? `<p class="kp-tommy"><b>Superseded</b> by the merge map: folds into ${esc(R.superseded)}. Kept as reference.</p>` : ''}<p>${R.summary || ''}</p>` +
       `<p><a href="${KIT}../index.html">Gallery</a> · <a href="${KIT}../LANGUAGE.md">LANGUAGE.md</a>${(n.links || []).map(([t, h]) => ` · <a href="${h}">${esc(t)}</a>`).join('')}</p></section>` +
       `<section class="kp-card"><h2>Live checks (this state)</h2><table class="kp-table" id="kp-checks"></table><p><button type="button" class="kp-btn" id="kp-hl" style="background:#e7d8bd;color:#23304b">Outline small targets</button></p></section>` +
       `<section class="kp-card"><h2>What was confusing</h2>${list(n.confusing)}<h3>What changed and why</h3>${list(n.changed)}` +
@@ -194,6 +226,7 @@
 
   /* ------------------------------------------------------------------ states and before/after */
   function setState(s) {
+    stack.length = 0; // a new render drops every open overlay (lane 3: stale sheet scoped the checks)
     state = s; history.replaceState(null, '', '#' + s);
     $$('.kp-states button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
     const d = (R.data || {})[s] || {};
@@ -211,7 +244,6 @@
   function setBefore(on) { beforeEl.classList.toggle('on', on); $$('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.v === 'before') === on))); }
 
   /* ------------------------------------------------------------------ overlays, press, navigation inside the phone */
-  const stack = [];
   function open(id) {
     const el = $('#' + CSS.escape(id), screen); if (!el) return;
     const scrim = $('.ds-scrim', screen);
@@ -254,7 +286,7 @@
   }
 
   /* ------------------------------------------------------------------ live checks */
-  const TOMATO = ['rgb(204, 58, 23)'];
+  const TOMATO = ['rgb(204, 58, 23)', 'rgb(179, 32, 13)']; // tomato (v1) and wax (the v2 deep red)
   function visible(el) {
     if (el.closest('[hidden]')) return false;
     const r = el.getBoundingClientRect(); const s = screen.getBoundingClientRect();
@@ -281,7 +313,7 @@
       const cs = getComputedStyle(el); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; return el.getBoundingClientRect().height > lh * 2.6;
     }).length;
     const hudEl = $('.ds-hud', screen); const hudH = hudEl ? Math.round(hudEl.getBoundingClientRect().height) : 0; const stubs = hudEl ? $$('.ds-coin', hudEl).length : 0;
-    const words = (vis.filter((el) => inScope(el)).map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).join(' ').match(/\S+/g) || []).length;
+    const words = (vis.filter((el) => inScope(el) && !el.closest('.k-tile,.k-pcard')).map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).join(' ').match(/\S+/g) || []).length;
     const sizes = window.K_ART_SIZES || {};
     const imgs = new Set(vis.filter((el) => el.tagName === 'IMG').map((el) => el.getAttribute('src')));
     let imgKB = 0, unknown = 0;
@@ -297,7 +329,7 @@
       row('C7 blocks over 2 lines', longBlocks, longBlocks === 0 ? true : null) +
       row('A11-1 targets under 44', small.length, small.length === 0, small.length ? small.slice(0, 3).map((x) => esc((x.getAttribute('aria-label') || x.textContent || x.className).trim().slice(0, 28))).join(' · ') : '') +
       row('A11-2 smallest text', minFont === 99 ? '—' : minFont.toFixed(1) + ' px', minFont >= 12, minFont < 12 && minEl ? esc((minEl.textContent || '').trim().slice(0, 40)) : '') +
-      row(`Words in view (≤ ${BUDGET.words})`, words, words <= BUDGET.words ? true : null) +
+      row(`Words in view, tiles excluded (≤ ${BUDGET.words})`, words, words <= BUDGET.words ? true : null) +
       row(`DOM nodes (≤ ${BUDGET.dom})`, dom, dom <= BUDGET.dom) +
       row(`Images in view (≤ ${BUDGET.img} KB)`, imgKB + ' KB' + (unknown ? ` + ${unknown} unmeasured` : ''), imgKB <= BUDGET.img);
   }

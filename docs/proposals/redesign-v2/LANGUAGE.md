@@ -13,7 +13,7 @@ do*.
 The evidence is in [AUDIT.md](AUDIT.md): a walk of v0.30.0 at 390×844 with a fresh company and the 3 h and 20 h golden
 saves. Rule numbers below cite the audit finding they fix (F-nn).
 
-Contents: 1 Clarity rules · 2 Words (the glossary) · 2b The merged set · 3 Numbers · 3b The ladder · 4 Layout grammar · 5 Header, navigation and back ·
+Contents (6b = Tommy's mock-ups, the visual target): 1 Clarity rules · 2 Words (the glossary) · 2b The merged set · 3 Numbers · 3b The ladder · 4 Layout grammar · 5 Header, navigation and back ·
 6 Type, colour, spacing · 7 Motion · 8 Performance budget · 9 Accessibility floor · 10 The prototype checklist ·
 11 Change log
 
@@ -32,7 +32,7 @@ The ten marked ★ are the ones sent to every lane. All fifteen bind.
 | ★ C5 | **At most two currencies in the HUD, three on a screen.** The HUD shows gold plus the one currency this room spends (souls in the Boardroom, bones in the Forge, gems in the Treasury). A cost button shows only its own currency. | Count distinct currency icons in the viewport: ≤ 3. | F-06 |
 | ★ C6 | **One name per thing, one verb per action.** Use §2. A building's sign, the room title, the HQ tile and the A–Z entry are the same word. No double names ("Forge · Facilities & Maintenance"). | Grep the prototype for every banned word in §2: zero hits on controls and titles. | F-04, F-13 |
 | ★ C7 | **No paragraphs on a screen.** A text block is at most two lines at 390 px. Mechanics explanations go behind "?" or in a sheet. Flavour: one line, one joke per screen (V3). | Longest visible text block ≤ 2 lines; words on first view ≤ the grammar's budget (§4). | F-08, F-10 |
-| ★ C8 | **Disabled says why and when.** A locked or unaffordable control shows the reason and the unlock ("Opens after Dungeon 3", "Need 1.2K more gold"). Never a silent grey button. | Every `aria-disabled` control has a visible reason. | F-15 |
+| ★ C8 | **Disabled says why and when.** (Exception proposed for Tommy: during the Dungeon 1 intro, locked things are hidden, not greyed; doc 74 R8.) A locked or unaffordable control shows the reason and the unlock ("Opens after Dungeon 3", "Need 1.2K more gold"). Never a silent grey button. | Every `aria-disabled` control has a visible reason. | F-15 |
 | ★ C9 | **One notice at a time.** At most one banner or notice strip on a screen; others queue behind a count ("+2 more"). Tutorials offer once, in the Next card, never as a stacked banner. | ≤ 1 `.ds-banner`/notice visible. | F-03 |
 | ★ C10 | **Results answer three questions in order: what happened, why, what next.** Outcome word + takings first, one-line reason second, one primary next step third. | The statement's first view has these three, top to bottom, and one tomato button. | F-07 |
 | C11 | **No hidden to-do.** Anything that needs the player (a free hire, a claim, a ready merge) appears in the Next card or as a badge on a visible destination, never only somewhere off-screen on a scrolling street. | From each hub, every badge-worthy item is reachable in ≤ 2 taps without scrolling. | F-02 |
@@ -62,6 +62,37 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Hire** | Get a new monster (Tavern) | recruit (fine in flavour), buy |
 | **Supervisor** | The monster who runs a cleared dungeon while you're away | manager |
 | **Temp** | A monster rented for one raid (Temp Agency) | interim, contractor |
+| **Acting supervisor** | The stand-in (25% pay) who runs Dungeon 1 until it's cleared | interim supervisor, temp supervisor |
+| **Paying post** | A post that earns (the frontier's plus 6 per cleared dungeon); "Fill every paying post" vs "Fill all N posts" | productive desk, active desk |
+| **Bestiary** | The room of every monster, hero, Lord and dungeon you've met | compendium, codex, album |
+| **Dossier** | One Bestiary entry | card, entry (on controls) |
+| **Page** | A group of dossiers that pays gems when complete | set, collection |
+| **Do Not Disturb sign** | The ad-free purchase | remove ads, premium |
+| **Sponsored memo** | An opt-in rewarded ad | watch ad, video |
+| **Expense Account** | A 30-day pass that does not auto-renew | subscription, VIP, battle pass |
+| **Welcome Packet** | The one-time starter pack | starter bundle, deal |
+| **Item Audit** | The Forge section that audits one item (one name) | internal audit, audit request |
+| **Mastery** | An item's level of Item Audit progress (kept through merges) | expertise, proficiency |
+| **Stockroom** | Where spare gear is kept (200-item cap) | inventory (on controls), storage, bag |
+| **Equip best** | The one-tap auto-equip | auto-equip, optimise (for equipping) |
+| **Directive** | A Board order that applies for the next N raids (in the Memo from the Board) | order, mandate |
+| ~~Intel · Travel Voucher · Board approval · Division · Special Projects~~ | Retired by the merge map (§2b): they fold into the Endless Dungeon and PvP. Don't design new screens with them; a returning player sees them only in Lane 5's "Where did it go?" sheet | — |
+| **Endless Dungeon** | Your own showcase dungeon (opens at the D3 clear); every upgrade pays into it | showcase, sandbox |
+| **Overtime** · **Clock in / Clock out** | The farm run inside the Endless Dungeon, and its verbs | shift, run, project |
+| **Field Trip** | A PvP raid on another company's dungeon | attack, battle, match |
+| **Notice** | The 8 h before a monster posted in the Endless Dungeon can move out | cooldown, lock |
+| **Tier** | Your deepest cleared dungeon (sets the Endless Dungeon's scale) | band, bracket (on controls) |
+| **Season** | One live-events season, 6–8 weeks | battle pass |
+| **Payroll Track** · **Executive Track** | The season's free and paid tracks ("Staff Track" proposed; "staff" is banned on controls) | premium pass, free pass, staff track |
+| **Merit** | Season progress points | XP, season points |
+| **Brownie Points** (BP) | An event's score (event-scoped, never in the HUD) | event points, score |
+| **Raffle Ticket** · **Swag Bag** | One mini-game play · a bag of 3 Binder stickers (event-scoped) | spin, loot box |
+| **Multiplier ×2 / ×5** | The event roll multiplier, paid with Red Tape (plain words, V1). Not "Overtime" (the Endless farm run), not "Rush"; no sixth currency ("Coffee") | overtime (for this), boost, coffee |
+| **Today's Job** | The one daily event job; it is delivered in the Memo from the Board | daily quest |
+| **Events** **[Tommy]** | The live-events place in Town. Proposed by the events designer to replace the Notice Board and the Daily Briefing; the approved merge map puts the Briefing in the Memo, so until Tommy decides, Events is its own place and the daily jobs stay in the Memo | — |
+| **Appoint** (a supervisor) | Put a supervisor in charge of a cleared dungeon ("hire" is a Tavern word) | hire supervisor |
+| **Approve** (a node) · **Fine-tune** | Buy a Strategy Board node (Boardroom) · spend souls on small stat nudges | unlock, research · tweak |
+| **Duty Office** | The mini-boss room's name (today "Supervisor on Duty", which clashes with Supervisor; intro audit A4) | Supervisor (as a room name) |
 | **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
 | **Gear** | Equippable items | loot (loot = what a raid drops, before it's gear), items |
 | **Upgrade** | Raise a level by paying (gear at the Forge, attributes at HQ) | train, improve, level up (as a button) |
@@ -71,7 +102,7 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Takings** | Gold and goods earned by a raid or by supervisors | earnings, income (income is a rate: "8.0K/h") |
 | **Promotion** | Moving up a rank at Head Office | review (the review is the *requirement*: "Review: 3 of 3 raids") |
 | **Gold · Souls · Red Tape · Partners · Gems** | The five currencies of the merged set (§2b). Bones fold into gold. | coins, essence, crystals, scrap, bones (new designs) |
-| **Red Tape** | Re-rolls and the roll multiplier on the raid board | — |
+| **Red Tape** | Nudges a roll by ±1 (the live rule, engine/redTape.ts) and pays for the roll Multiplier. The merge map's "re-rolls" wording is **[Tommy]** to confirm | re-roll token |
 | **Partners** (Silent Partners) | The prestige currency: each one raises all income (§3b L5) | shares (on controls: say partners), angels, investors |
 | **Gems** | The premium currency: rarely earned in play, purchasable (Tommy, §2b) | crystals, diamonds |
 | **Memo from the Board** | The one daily/board inbox: Daily Briefing, Board Meetings, Market Research and Case Files merged | briefing, case files, board meeting, envelope (as separate rooms) |
@@ -98,13 +129,14 @@ its new home, or as a one-line hand-off card while the transition is explained.
 | Bones | Fold into **gold** (the Forge costs gold) | Lane 3 |
 | Intel, Travel Voucher, Exit Interview voucher | Retire with the modes they served (the economy designer confirms) | — |
 
-**Currencies: Gold, Souls, Red Tape, Partners, Gems.** C5 still holds: the HUD shows gold plus the room's currency.
+**Currencies: Gold, Souls, Red Tape, Partners, Gems.** (Red Tape's live rule is a ±1 nudge to a roll; it also pays for the event Multiplier.) C5 still holds: the HUD shows gold plus the room's currency.
 **Gems are premium** (Tommy): a few are earned in play and players can buy more; there is also an ad-free purchase.
 This supersedes doc 51 §6's "no currency can be bought" for gems only. Pending the monetization plan (doc 73), the
 redesign keeps every other ethics rule and the fairness rule **gems never buy PvP power**; a gem price is always shown
-next to the earned way to get the same thing where one exists; no paid retry, no countdown in red. The gem shop, the
-ad-free offer and rewarded-ad prompts are prototyped by the monetization planner in `shop/`; lanes link to
-`../../shop/index.html` and never build their own store.
+next to the earned way to get the same thing where one exists; no paid retry, no countdown in red. The store lives in the **Treasury** (C5 already pairs it with gems); the HUD keeps no "+" and the wallet's Gems row
+links to the Treasury. The gem shop, the ad-free offer and rewarded-ad prompts are prototyped by the monetization
+planner in `shop/` (doc 73; no pop-up offers, no countdowns, real money always shown, two taps to buy); lane 3's
+Treasury hosts its entry and links to `../../shop/index.html`; no other room builds a store. **Sponsored memos** (opt-in rewarded ads) appear only where the monetization planner placed them: the away sheet (secondary under Collect, "Sponsored memo · double it", gold and souls, 3 a day), the live-event roll screen (+1 roll, 3 a day), the wallet's Gems row (+5 gems, once a day) and Forge/Careers timers (30 min off, once a day), each with "Optional · N of M left today"; closing early keeps the base; ad-free players get the bonus with no ad. Never on a loss screen, the raid board, PvP or launch.
 
 ## 3. Numbers
 
@@ -117,7 +149,7 @@ ad-free offer and rewarded-ad prompts are prototyped by the monetization planner
 | N5 Fractions | `n of m` in prose, `n/m` in chips and bars only | `9 of 10 repelled` · chip `3/5` |
 | N6 Percent | Only for odds and bonuses, never for progress (progress is a bar plus a fraction) | `+2% gold` · `64% to win` |
 | N7 Time | Largest two units, no seconds over 1 min | `2h 14m` · `45s` |
-| N8 Odds words | One scale everywhere: **Easy · Fair · Risky · Long odds** with the % on the detail | chip `Risky` |
+| N8 Odds words | One scale everywhere: **Easy · Fair · Risky · Long odds** with the % on the detail. Mapping (lane 1, from the engine's 4 test fights): 4 wins Easy, 2–3 Fair, 1 Risky, 0 Long odds | chip `Risky` |
 | N10 The scale is the news | Each dungeon deals in its own magnitude (D1 hundreds–thousands, D2 tens–hundreds of thousands, D3 millions, D4 billions, D5 trillions …, Tommy 2026-12-26). The suffix is drawn heavier than the digits (`K.num`, `.k-sfx`) so 4.2**M** vs 3.1**B** reads at a glance. Never mix full digits and suffixes for the same quantity on one screen. | `4.2`**`M`** · `3.1`**`B`** |
 | N9 Hand-lettered numbers | Display and currency numbers use `--f-hand`; numbers in body text stay Nunito; always `tabular-nums` | — |
 
@@ -138,6 +170,11 @@ lands and placeholder rungs until then (mark them "draft numbers").
 | L4 | **No seam.** Past a dungeon's own max level, levels keep counting into the next magnitude with no message, no "new curve" banner. The only guidance is L2 and L3. | — | Lv 31 simply follows Lv 30 |
 | L5 | **Prestige is never hidden.** The share/Silent Partner count is in the wallet and on the HQ hub; HQ shows a live "Sell now: +N partners · +X% each" estimate; when selling becomes worth it (economy designer's threshold) the estimate turns to a mustard Claim-style state and becomes the HQ Next card. | `K.prestige(shares, gain, pct, ready)` · `.k-prestige` | "52 partners · +104% income · Sell now: +18 partners" |
 | L6 | **Income visibly grows.** Wherever dungeon income is shown (Branch Offices, Dungeons, HQ), list per-dungeon income side by side with bars on a log scale so each rung is visibly bigger, and the next (locked) dungeon's projected income greyed at the end. | `K.ladder(rows)` · `.k-ladder` | D3 4.2M/h · D4 3.1B/h · D5 (next) ~2.8T/h |
+
+**Shared draft rungs (until the economy table lands; every lane uses these so the ladder matches).** Grades: common D1 ·
+uncommon D2 · rare D3 · epic D5 · legendary D7 · mythic D10 · absurd D13 (gear only). Level cap: 15 per dungeon
+(D1 15, D2 30 …). Soft wall: a level that costs more than 1 h of current income. Mark these "draft numbers" in
+ROOM.notes.
 
 ## 4. Layout grammar
 
@@ -175,12 +212,13 @@ Heights are at 390×844: HUD 52 px, bottom bar 64 px (Defend raised to 78), so t
 
 **HUD (every screen except Ceremony): 52 px, never changes height.**
 Left: the rank ring (44 px, opens Head Office). Middle: at most two currency stubs (C5): gold always, plus the
-room's currency; on a hub the second stub is souls. Right: Menu (44 px). No third stub, no "+" that opens a store
-(there is no store). Tapping a stub opens the **wallet sheet** (lane 3): every currency, what it's for, where to get it.
+room's currency; on a hub the second stub is souls. Right: Menu (44 px). No third stub and no "+" on any stub. Tapping a stub opens the **wallet sheet** (lane 3): every currency, what it's for, where to get it.
 
 **Room header (Hub, List): inside the room body, not a second fixed bar.** Title in `--f-brush` `--t-h1`, subtitle
 (C4) in `--t-caption` `--text-2`, "?" at the right. 56 px total. It scrolls away with the content on lists; the filter
 row sticks.
+
+**One title per screen.** A drill-in shows its name once, in the title bar; it does not repeat it in a room head below. The one-line why then sits as the first line of the body.
 
 **Title bar (Detail, drill-ins): 44 px fixed.** Left: back, which *names its destination* ("‹ Crew", "‹ Town"),
 never just "‹" or "Back". Centre: title. Right: "?" or a 44 px icon action (sort, info). Nothing else.
@@ -249,6 +287,37 @@ framed in its place, not shouting over the UI.
 **Spacing.** 4-pt grid: `--s1` 4 · `--s2` 8 · `--s3` 12 · `--s4` 16 · `--s5` 24 · `--s6` 32. Screen gutter 16. Card
 padding 12. Gap between cards 8; between sections 24. Radii: chit 4, card 10, sheet 14, pill. Elevation: three lifts
 only.
+
+## 6b. The v2 look: Tommy's mock-ups (2026-12-26)
+
+Tommy made three mock-ups (Town street, Gear, Crew; `reference/`). They are the **visual target for every room** and
+supersede the v1 skin where they differ; the kit implements them in `kit.css` §25. Approved rules still win over the
+pictures (the mock-ups show bones, "+" on currency pills, "open desks" and "Staffing plan"; we use gold, no "+",
+"empty posts" and "Fill every paying post").
+
+| Element | The look | Kit |
+|---|---|---|
+| Frame and panel | Warm cream paper panel, inset 6 px with 16 px corners, on a near-black frame | `.ds-body-host` (automatic) |
+| Headings | Bold display face (brush) for room titles, tabs, item names, place names, the primary label | `K.head`, `K.titlebar`, `.k-tabs` |
+| HUD | Cream currency pills, bold numbers, gold rank ring, dark menu square; no "+" | `K.hud` |
+| Title bar | Cream "‹ Town" pill, centred display title, teal "?" square | `K.titlebar` |
+| Tabs | Paper tabs, the active one lighter with a red underline | `K.tabs` |
+| Primary | **Deep red** (`--v9-wax` family), display label, optional caption line; one per screen | `.ds-btn--primary` |
+| Secondary | Cream raised, or **outlined** (2 px ink) for tools such as Equip best, Select, Directory | `.ds-btn--secondary`, `.ds-btn--outline` |
+| Chips | Rounded rectangles; the active one outlined in red | `.ds-chip[aria-pressed]` |
+| Collection tiles | **Gold-framed** square tiles: art centred, "Lv 21" bottom-left, a red diamond and a dark rarity-letter badge bottom-right, the wearer's portrait in the top-right corner; selected = rarity-coloured frame | `K.itemTile` |
+| People | **Portrait cards**, 3 across: a tinted portrait with a dungeon tag, name, "Lv 26 · Tank", "30.0K Power" in teal, a rule, the dungeon or status | `K.pcard` |
+| Detail | A **riveted paper panel** at the bottom: framed art, name, "Mythic · Lv 21 · In storage", stat rows with before → after in green, an affix row, one primary | `K.detail` |
+| Footer | A big count and the room's one primary ("72 empty posts · Fill every paying post") | `K.footbar` |
+| Bar | The dark five-slot bar; the active tab is cream with a gold underline; **Defend is a dark tab** with the die and its odds in red, not a raised tomato button | `K.bar` |
+| Art | Painted and lit, no extra sticker shadow inside frames | `.k-tile .ds-art` etc. |
+
+**Colour roles change:** the one primary is the deep red; Defend no longer competes with it, so C1 counts only the deep-red
+buttons in the room. Gold frames mean "a thing you own or can pick"; mustard fills stay for Claim/Collect.
+
+**[Tommy] / art:** the mock-ups show art with **no white die-cut edge**; doc 51 A1 (approved) puts a white edge on every
+character and sticker, and our art files have it baked in. The prototypes can't remove a baked edge; the kit only drops
+the extra drop shadow. Re-baking the sprites without the edge is an art-pipeline change for Tommy to confirm.
 
 ## 7. Motion
 
@@ -335,6 +404,14 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §6b the v2 look from Tommy's mock-ups (kit.css §25: paper panel, display headings, gold-framed tiles, deep-red primary, outlined secondary, portrait cards, detail panel, dark bar with Defend as a dark tab). Art edge question [Tommy]. | All lanes and workstreams |
+| 2026-12-26 | §5: one title per screen (no title bar + room head repeat). | All lanes |
+| 2026-12-26 | §2: event words (BP, Raffle Ticket, Swag Bag, Multiplier ×2/×5 (was Rush); Today's Job; Red Tape = ±1 nudge per the live rule [Tommy]; Events [Tommy]); Appoint, Approve, Fine-tune; Duty Office replaces "Supervisor on Duty". C8 exception pending Tommy: the D1 intro hides locked features instead of greying them (doc 74 R8). | All lanes, events, intro |
+| 2026-12-26 | §2: Endless Dungeon, Overtime (Clock in/out, now inside Endless), Field Trip, Notice, Tier; Season, Payroll/Executive Track, Merit. Sponsored memo placements (shop). | All lanes, endless, events, shop |
+| 2026-12-26 | §2: Stockroom, Equip best (lane 3). Kit: hidden toasts take no taps; state switch drops open overlays. | All lanes |
+| 2026-12-26 | §2: Item Audit, Directive, Mastery; Intel, Travel Voucher, Board approval, Division and Overtime retired (merge map). Kit §23 shell variants k-titled / k-nobar. | All lanes |
+| 2026-12-26 | §2: Bestiary, Dossier, Page; Do Not Disturb sign, Sponsored memo, Expense Account, Welcome Packet. §2b/§5: the store lives in the Treasury, no "+" on HUD stubs. | All lanes, shop, bestiary |
+| 2026-12-26 | §2: Acting supervisor, Paying post (from lane 2). | All lanes, intro |
 | 2026-12-26 | §2/§2b: Tommy's merge map: five currencies (Gold, Souls, Red Tape, Partners, Gems), bones fold into gold, Memo from the Board, Strategy Board into Boardroom, Item Audit into Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable (shop/). | All lanes, endless, events, shop |
 | 2026-12-26 | §3 N2/N10 magnitudes and suffixes; new §3b the ladder (L1 lock, L2 soft wall, L3 Ready for Dungeon N, L4 no seam, L5 visible prestige, L6 income ladder); §6 what "tacky" means. From Tommy via the lead. | All lanes, endless, events |
 | 2026-12-26 | §2: Intel, Red Tape, Travel Voucher, free-hire pass added (from lane 3's money model). | All lanes (next review round) |

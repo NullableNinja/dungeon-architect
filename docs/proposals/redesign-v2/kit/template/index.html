@@ -18,7 +18,7 @@
 <style>
   /* room-only styles: tokens only */
   .ex-hero { display: grid; grid-template-columns: 96px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); }
-  .ex-hero > img { width: 96px; height: 96px; }
+  .ex-unused > img { width: 96px; height: 96px; }
 </style>
 </head>
 <body>
@@ -37,18 +37,21 @@ window.ROOM = {
     busy: { rank: 2, ring: 1, gold: 7834, souls: 26, crew: [], idle: 11, busy: true, next: { title: 'Post 11 idle monsters', meta: 'Dungeon 3 has 11 empty posts · free', go: 'Post' } },
   },
   render(state, d, K) {
-    const tiles = d.crew.map(([img, name, lv, status]) =>
-      `<button type="button" class="k-tile ds-press" data-open="ex-file" aria-label="${name}, level ${lv}, ${status}">${K.sprite('monsters/' + img + '.webp', '')}<span class="k-lv">Lv ${lv}</span><span class="k-tile-name">${name}</span><span class="k-tile-meta">${status}</span></button>`).join('');
+    // v2 skin (kit.css §25, Tommy's mock-ups): paper panel on a dark frame, portrait cards, a footer with ONE deep-red primary
+    const tints = ['#b9c79f', '#a9cbe0', '#d9b9c6', '#c8bfe0', '#e3d0a6', '#bcd3c4'];
+    const cards = d.crew.map(([img, name, lv, status], i) => K.pcard({ img: 'monsters/' + img + '.webp', name, meta: `Lv ${lv} · Bruiser`, power: 100 + lv * 40, tag: status === 'Idle' ? '' : status, foot: status, idle: status === 'Idle', tint: tints[i % tints.length], attrs: 'data-open="ex-file"' })).join('');
     const body = d.crew.length
-      ? `<div class="k-section"><h2>Your crew</h2><small>${d.crew.length} shown</small></div><div class="k-grid">${tiles}</div>`
+      ? `<div class="k-pgrid" style="margin-top:12px">${cards}</div>`
       : `<div class="ds-empty">${K.icon('ui/ui-tavern.webp', '')}<p class="ds-title">No crew yet</p><p class="k-why">Hire at the Tavern. Your first three are free.</p></div>`;
-    const notice = d.busy ? `<div class="k-notice"><p>Dungeon 3 has empty posts</p><span class="k-more">+2 more</span><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Notices queue behind a count (C9)">View</button></div>` : '';
+    const notice = d.busy ? `<div class="k-notice" style="margin-top:12px"><p>Dungeon 3 has empty posts</p><span class="k-more">+2 more</span><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Notices queue behind a count (C9)">View</button></div>` : '';
+    const primary = d.idle ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-toast="Posted 11 · +1,240 power">Post ${d.idle} idle</button>` : `<button type="button" class="ds-btn ds-btn--outline ds-press" data-goto-room="../../lane2/tavern/index.html">Hire</button>`;
     return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}` +
-      `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Template room', 'One sentence on what this room is for')}` +
-      `<div class="k-scroll">${notice}<div class="ex-hero" style="margin-top:8px">${K.icon('company/objective_hire.webp', '')}<div><p class="ds-title">Example hero block</p><p class="k-why">Numbers carry units: ${K.amt('gold', d.gold, { label: 'gold' })}</p></div></div>${body}</div>` +
-      `<div class="k-dock">${K.next({ ...d.next, attrs: 'data-toast="The Next card runs the next step (C2)"' })}</div>` +
-      `</section></div>${K.bar('town', { badges: { crew: d.idle ? d.idle : 0 }, defend: { sub: state === '20h' ? 'Long odds' : 'Fair' } })}</div>` +
-      K.sheet('ex-file', 'Monster file', `<div class="k-hero">${K.sprite('monsters/goblin_grunt_a_03.webp', '')}<h2>Nork</h2><span class="k-hero-m">Goblin Grunt · Bruiser</span></div><div class="k-stats"><div class="k-stat"><small>Power</small><b>594</b></div><div class="k-stat"><small>HP</small><b>1,210</b></div><div class="k-stat"><small>Attack</small><b>88</b></div></div><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-toast="Upgraded · Nork Lv 17 · +36 power">Upgrade · 1.2K gold</button></div>`, { why: 'Everything about one monster. Details live here, not on the tile (C12).' });
+      `<div class="ds-body-host"><section class="k-room">${K.head('Template room', `${d.crew.length} crew · ${d.idle} idle`)}` +
+      `<div class="k-toolrow"><button type="button" class="ds-chip ds-press" aria-pressed="true">All ${d.crew.length}</button><button type="button" class="ds-chip ds-press">Power ▾</button><span class="k-grow"></span><button type="button" class="ds-btn ds-btn--outline ds-press">Select</button></div>` +
+      `<div class="k-scroll">${notice}${body}</div>` +
+      K.footbar(`${d.idle} <small>idle monsters</small>`, primary) +
+      `</section></div>${K.bar('crew', { badges: { crew: d.idle ? d.idle : 0 }, defend: { sub: state === '20h' ? 'Long odds' : 'Fair' } })}</div>` +
+      K.sheet('ex-file', 'Monster file', K.detail({ img: 'monsters/goblin_grunt_a_03.webp', sprite: true, rarity: 'uncommon', name: 'Nork', meta: '<b>Uncommon</b> · Lv 16 · Dungeon 3', stats: [['ATK', '+88', '+92'], ['HP', '1,210', '1,264']], primary: '<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-toast="Upgraded · Nork Lv 17 · +36 power">Upgrade<span class="k-btn-sub">1.2K gold</span></button>' }), { why: 'Everything about one monster. Details live here, not on the card (C12).' });
   },
   before: { fresh: 'crew-fresh.webp', '3h': 'crew-3h.webp', '20h': 'crew-20h.webp' },
   notes: {

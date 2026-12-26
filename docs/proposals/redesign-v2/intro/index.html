@@ -193,14 +193,13 @@
   const coach = (K, text, { top, left, arrow = 'down', ax = 24 }) => `<div class="ix-coachpos" style="top:${top}px;left:${left}px;--ax:${ax}px">${K.coach(text, { arrow })}</div>`;
   const top = (s, light = false, y = 0) => `<div class="ix-top${light ? ' ix-light' : ''}"${y ? ` style="--ix-top:${y}px"` : ''}><span class="ix-beat">Tour ${TOUR[s]} of 12</span><button type="button" class="ix-skip ds-press" data-open="ix-skipsheet">Skip tour</button></div>`;
   const hud = (K, s) => K.hud({ rank: 1, ring: ['b9', 'b9b', 'b10', 'b11'].includes(s) ? 1 : 0.2, gold: GOLD[s], second: null });
-  function bar(K, s, active, { compact = false, badge = {} } = {}) {
+  function bar(K, s, active, { badge = {} } = {}) {
     const t = TABS_AT(s);
-    const tab = (id, label, img) => t[id]
-      ? `<button type="button" class="ds-tab ds-press" ${id === active ? 'aria-current="page"' : ''} data-act="tab" data-tab="${id}">${K.icon(img, '')}<span>${label}</span>${badge[id] ? '<i class="ds-badge ds-badge--dot"></i>' : ''}</button>`
-      : '<span class="ix-bar5-empty" aria-hidden="true"></span>';
-    return `<nav class="ds-bar5" aria-label="Main">${tab('town', 'Town', 'town/tavern-base.webp')}${tab('dungeons', 'Dungeons', 'ui/ui-dungeons.webp')}` +
-      `<button type="button" class="ds-defend ds-press${compact ? ' ds-defend--compact' : ''}" data-act="defend"><b>Defend</b><small>Raid ${raidNo(s)} of 5</small></button>` +
-      `${tab('crew', 'Crew', 'ui/ui-crew.webp')}${tab('hq', 'HQ', 'ui/ui-company.webp')}</nav>`;
+    const hide = ['town', 'dungeons', 'crew', 'hq'].filter((k) => !t[k]);
+    const badges = {}; Object.keys(badge).forEach((k) => { badges[k] = 'dot'; });
+    return K.bar(active, { hide, badges, defend: { sub: `Raid ${raidNo(s)} of 5` } })
+      .replace(/class="ds-tab ds-press"([^>]*?)data-goto-room="[^"]*\/(lane\d)\/(\w+)\/index\.html"/g, (m, a, l, room) => `class="ds-tab ds-press"${a}data-act="tab" data-tab="${room}"`)
+      .replace(/(class="ds-defend[^"]*"[^>]*?)data-goto-room="[^"]*"/, '$1data-act="defend"');
   }
   const RAID_AT = { b3a: 2, b3b: 2, b3: 3, b4a: 3, b4b: 3, b4c: 3, b4d: 3, b5: 3, b5b: 3, b6a: 3, b6b: 3, b6: 4, b7: 4, b7b: 5, b8a: 5, b8b: 5, b9: 5, b9b: 5, b9c: 5, b10: 5, b11: 5 };
   const raidNo = (s) => RAID_AT[s] || (s === 'b2' ? 2 : 1);
@@ -227,10 +226,10 @@
   }
   function resultsScreen(K, s, { won, title, gold, why, pips, nextTitle, nextMeta, nextTo, nextImg = 'ui/emblem-goal_now.webp', toast = '' }) {
     const stamp = won ? 'ui/stamp-approved.webp' : 'ui/stamp-filed.webp';
-    return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll"><div class="ix-sum">${K.icon(stamp, won ? 'Approved' : 'Filed', 'ix-stamp')}` +
+    return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room"><div class="k-scroll"><div class="ix-sum">${K.icon(stamp, won ? 'Approved' : 'Filed', 'ix-stamp')}` +
       `<h2>${title}</h2>${K.amt('gold', gold, { delta: true, label: 'gold' })}<p class="k-why">${why}</p>` +
       `<div class="ix-prog"><div class="ix-prog-row"><span>Parties repelled · clear opens Dungeon 2</span><span>${pips} of 5</span></div><div class="ix-pips">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < pips ? 'on' : ''}"></i>`).join('')}</div></div></div></div>` +
-      `<div class="k-dock">${toast}${K.next({ title: nextTitle, meta: nextMeta, img: nextImg, go: 'Go', attrs: `data-goto-state="${nextTo}"` })}</div></section></div>${bar(K, s, '', {})}${top(s, true)}</div>`;
+      `<div class="k-dock">${toast}<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="${nextTo}">${K.esc(nextTitle)}<span class="k-btn-sub">${K.esc(nextMeta)}</span></button></div></section></div>${bar(K, s, '', {})}${top(s, true)}</div>`;
   }
   const ceremony = (K, s, inner, actions) => `<div class="ds-app"><div class="k-ceremony" style="background:var(--frame-dk)">${s === 'b0' ? '' : '<button type="button" class="ds-btn ds-btn--ghost ds-press k-skip" style="color:var(--text-on-dark)" data-act="skipcer">Skip</button>'}<div class="k-ceremony-body">${inner}</div><div class="k-ceremony-actions">${actions}</div></div></div>`;
 
@@ -261,17 +260,15 @@
         case 'b3b': return fightScreen(K, s, { raid: 2, room: 'The boss room', stage: 'v05/stages/basement-boss_final-v4.webp', speed: '2×', crew: [{ k: 'norma', name: 'Norma', hp: 0, down: true }], heroes: [{ k: 'knight', name: 'Investigator', hp: 0.12 }, { k: 'cleric', name: 'Auditor', hp: 0.4 }], crewHp: 0, heroHp: 0.26, done: true, doneTo: 'b3', doneLabel: 'They escaped · Continue' }) + this.skipSheet(K);
         case 'b3': return resultsScreen(K, s, { won: false, title: 'Escaped', gold: 50, why: 'Two heroes, one monster in their way.', pips: 1, nextTitle: 'Hire a second monster', nextMeta: 'Tavern · free', nextImg: 'ui/ui-tavern.webp', nextTo: 'b4a',
           toast: '<p class="k-why" style="text-align:center">Nothing was stolen. First dungeon, first lesson.</p>' }) + this.skipSheet(K);
-        case 'b4a': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Town', 'Places you visit. More open as you grow.', { help: false })}` +
+        case 'b4a': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room">${K.head('Main Street', '1 of 1 open · 1 to do', { help: false })}` +
           `<div class="ix-town" style="background-image:url('${K.art('town/sky-base.webp')}')"><div class="ix-road" style="background-image:url('${K.art('town/road-base.webp')}')"></div>` +
-          `<div class="ix-bld is-empty" style="left:-40px">${K.icon('town/lot-base.webp', '', '', 0).replace('<img', '<img style="width:140px;height:200px"')}</div>` +
-          `<button type="button" class="ix-bld is-hl ds-press" style="left:115px" data-goto-state="b4b" aria-label="Tavern">${K.icon('town/tavern-base.webp', '').replace('<img', '<img style="width:170px;height:266px"')}<span>Tavern</span></button>` +
-          `<div class="ix-bld is-empty" style="right:-40px">${K.icon('town/lot-base.webp', '', '', 0).replace('<img', '<img style="width:140px;height:200px"')}</div>` +
-          `${coach(K, 'The Tavern is where monsters apply.', { top: 40, left: 70, ax: 110 })}</div>` +
-          `<div class="k-dock">${K.next({ title: 'Hire a second monster', meta: 'Tavern · free', img: 'ui/ui-tavern.webp', go: 'Go', attrs: 'data-goto-state="b4b"' })}</div></section></div>${bar(K, s, 'town', { badge: { town: 1 } })}${top(s)}</div>` + this.skipSheet(K);
-        case 'b4b': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-paper">${K.titlebar('Town', 'Tavern', { help: false })}<div class="k-scroll" style="padding-top:52px"><p class="k-why" style="margin-top:8px">Three applicants today. Your first hire is free.</p><div class="ix-cands">` +
-          [['brick', 'Brick', 'Ogre bouncer · tough, hits hard', true], ['fizzle', 'Fizzle', 'Imp · fast, fragile', false], ['lattice', 'Lattice', 'Spider · slows heroes', false]].map(([k, n, m, on]) =>
-            `<button type="button" class="ix-cand ds-press" aria-pressed="${on}" data-act="pick">${spr(K, k, '')}<span><b>${n}</b><small>${m}</small></span><span class="k-lv">Lv 1</span></button>`).join('') +
-          `</div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b4c" id="ix-hire">Hire Brick · free</button></div></section></div>${bar(K, s, 'town', { compact: true })}${top(s, true)}</div>` + this.skipSheet(K);
+          `<button type="button" class="ix-bld is-hl ds-press" style="left:50%;transform:translateX(-50%)" data-goto-state="b4b" aria-label="Tavern">${K.icon('town/tavern-base.webp', '').replace('<img', '<img style="width:190px;height:298px"')}</button>` +
+          `${coach(K, 'The Tavern is where monsters apply.', { top: 24, left: 70, ax: 110 })}</div>` +
+          `<div class="k-dock"><div class="k-place"><div><h2>Tavern</h2><p class="k-why">3 applicants · first hire free</p></div><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b4b">Go in</button></div></div></section></div>${bar(K, s, 'town', { badge: { town: 1 } })}${top(s, false, 120)}</div>` + this.skipSheet(K);
+        case 'b4b': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room">${K.titlebar('Town', 'Tavern', { help: false })}<div class="k-scroll" style="padding-top:112px"><div class="k-pgrid">` +
+          [['brick', 'Brick', 'Lv 1 · Bouncer', 64, 'Tough, hits hard', true], ['fizzle', 'Fizzle', 'Lv 1 · Imp', 52, 'Fast, fragile', false], ['lattice', 'Lattice', 'Lv 1 · Spider', 48, 'Slows heroes', false]].map(([k, n, m, pw, f, on]) =>
+            K.pcard({ img: SPR[k], name: n, meta: m, power: pw, foot: f, selected: on, attrs: 'data-act="pick"' })).join('') +
+          `</div></div>${K.footbar('1 <small>free hire</small>', '<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b4c" id="ix-hire">Hire Brick</button>')}</section></div>${bar(K, s, 'town')}${top(s, true, 104)}</div>` + this.skipSheet(K);
         case 'b4c': return ceremony(K, s, `${K.icon('ui/stamp-hired.webp', 'Hired', 'ix-stamp').replace('<img', '<img style="width:200px;height:100px"')}${spr(K, 'brick', 'Brick')}<h2 style="color:var(--text-on-dark)">Brick joins the crew</h2><p class="k-why">Ogre bouncer · Lv 1</p>`,
           `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b4d">Post Brick</button>`) + this.skipSheet(K);
         case 'b4d': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Dungeon 1 · Basement', 'Post monsters on rooms. Heroes fight them there.', { help: false })}` +
@@ -292,7 +289,7 @@
             `<button type="button" class="ds-press" data-goto-state="b7b" data-toast="Straight to the boss room">${K.icon('tiles/basement-final.webp', '')}<b>Shortcut</b><small><span class="k-loss">Good for them</span> · no traps</small></button></div></div>`,
           coachHtml: coach(K, 'You choose their path. Pick the painful one.', { top: 250, left: 40, ax: 60 }) }) + this.skipSheet(K);
         case 'b7b': return resultsScreen(K, s, { won: true, title: 'Repelled', gold: 400, why: 'You walked them through the Spikes twice.', pips: 3, nextTitle: 'Put your strongest in the boss room', nextMeta: 'Raid 5 brings a champion', nextImg: 'ui/emblem-goal_today.webp', nextTo: 'b8a',
-          toast: `<div class="k-notice"><p>Nork equipped a Rusty Axe · <b class="k-gain">+8 power</b></p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="tab" data-tab="crew">See it</button></div>` }) + this.skipSheet(K);
+          toast: `<div class="k-notice"><span style="width:56px;flex:none">${K.itemTile({ img: 'gear/weapon_axe_02.webp', lv: 1, rarity: 'common', wearer: SPR.nork, name: 'Rusty Axe' })}</span><p>Nork equipped a Rusty Axe · <b class="k-gain">+8 power</b></p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="tab" data-tab="crew">See it</button></div>` }) + this.skipSheet(K);
         case 'b8a': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Dungeon 1 · Basement', 'Post monsters on rooms. Heroes fight them there.', { help: false })}` +
           `<div class="ix-scene" style="background-image:url('${K.art('boards/basement.webp')}')">${board(K, { brick: true, shrine: true, hl: 7, tap: 'boss', tapTo: 'b8b', tapLabel: 'Move Brick to the boss room' })}${coach(K, 'Your strongest monster belongs here.', { top: 6, left: 70, ax: 120 })}</div>` +
           `<div class="ix-tray">${spr(K, 'brick', '')}<span>Brick selected · tap the boss room</span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="b8b">Defend</button></div></section></div>${bar(K, s, 'dungeons', {})}${top(s)}</div>` + this.skipSheet(K);
@@ -314,21 +311,20 @@
       const btn = s === 'b5'
         ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b5b">Upgrade Might · free</button>`
         : s === 'b5b'
-          ? `<button type="button" class="ds-btn ds-btn--buy ds-press" data-goto-state="b6a" data-toast="Might Lv 3 · +12 power"><span class="ds-price">Upgrade · ${K.icon('ui/ui-gold.webp', '')}180</span></button>`
-          : `<button type="button" class="ds-btn ds-btn--buy ds-press" data-toast="Might Lv 10 · +40 power"><span class="ds-price">Upgrade · ${K.icon('ui/ui-gold.webp', '')}2,400</span></button>${K.softwall('1 h', 2, 100)}`;
+          ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b6a" data-toast="Might Lv 3 · +12 power">Upgrade · 180 gold</button>`
+          : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-toast="Might Lv 10 · +40 power">Upgrade · 2,400 gold</button>${K.softwall('1 h', 2, 100)}`;
       const next = s === 'b5b'
         ? K.next({ title: 'Defend raid 3 of 5', meta: 'Fair odds · your crew is stronger', img: 'ui/emblem-goal_now.webp', go: 'Go', attrs: 'data-goto-state="b6a"' })
         : s === 'b10' ? K.ready(2, 'your crew out-powers its boss ×1.3').replace(/data-goto-room="[^"]*"/, 'data-goto-state="b11"') : '';
       const coachHtml = s === 'b5' ? coach(K, 'Might makes every monster hit harder.', { top: 196, left: 40, ax: 40 }) : '';
-      return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'Upgrade your whole company here.', { help: false })}<div class="k-scroll" style="position:relative">` +
+      return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room">${K.head('Company HQ', 'Upgrade your whole company here.', { help: false })}<div class="k-scroll" style="position:relative">` +
         `<div class="ix-attr">${K.icon('ui/stat-might.webp', '')}<span><b>Might · Lv ${lv}</b><small>Every monster's attack</small></span>${s === 'b5b' ? '<span class="ix-delta">+12 power</span>' : `<span class="k-lv">Lv ${lv}</span>`}</div>` +
         (s === 'b10' ? `<p style="margin-top:8px">${K.lock('Level cap 10 · rises at', 2).replace(' · <b>', ' <b>')}</p>` : '') +
-        `<div class="ix-crewstrip">${['nork', 'norma', 'brick'].map((k) => `<div>${spr(K, k, '')}<small>${k[0].toUpperCase() + k.slice(1)}</small></div>`).join('')}</div>` +
-        `<p class="k-why" style="text-align:center;margin-top:8px">Crew power <b>${power}</b></p>${coachHtml}</div>` +
+        `<div class="k-section"><h2>Your crew</h2><small>${power} power in all</small></div><div class="k-pgrid">${[['nork', 'Nork', 'Grunt', 'Room'], ['norma', 'Norma', 'Clerk', 'Boss room'], ['brick', 'Brick', 'Bouncer', 'Room']].map(([k, n, r, f]) => K.pcard({ img: SPR[k], name: n, meta: `Lv ${s === 'b10' ? 10 : 1} · ${r}`, power: Math.round(power / 3), foot: f })).join('')}</div>${coachHtml}</div>` +
         `<div class="k-dock">${btn}${next}</div></section></div>${bar(K, s, 'hq', { compact: true })}${s === 'b10' ? '' : top(s, true)}</div>` + this.skipSheet(K);
     },
     dungeons(K, s) {
-      return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Dungeons', 'Your dungeons. Cleared ones keep earning.', { help: false })}<div class="k-scroll"><div class="ix-d2">` +
+      return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room">${K.head('Dungeons', 'Your dungeons. Cleared ones keep earning.', { help: false })}<div class="k-scroll"><div class="ix-d2">` +
         `<div class="ix-dcard">${K.icon('boards/basement.webp', '', 'ix-dimg')}${K.icon('ui/stamp-cleared.webp', 'Cleared', 'ix-stampmini')}<b>Dungeon 1 · Basement</b><small>Acting supervisor · 48/h</small></div>` +
         `<div class="ix-dcard is-next">${K.icon('boards/crypt.webp', '', 'ix-dimg')}<b>Dungeon 2 · Crypt</b><small>Takings in the tens of thousands</small></div></div>` +
         `<p class="k-why" style="margin-top:12px;text-align:center">The tour is done. The helper takes it from here.</p></div>` +
@@ -339,7 +335,7 @@
     },
     after(s, screen, K) { if (s === 'skip') setTimeout(() => K.open('ix-skipsheet'), 60); },
     act: {
-      pick(el, K) { el.parentElement.querySelectorAll('.ix-cand').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); const n = el.querySelector('b').textContent; const h = document.getElementById('ix-hire'); if (h) h.textContent = `Hire ${n} · free`; },
+      pick(el, K) { el.parentElement.querySelectorAll('.k-pcard').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); const n = el.querySelector('.k-pcard-name').textContent; const h = document.getElementById('ix-hire'); if (h) h.textContent = `Hire ${n}`; },
       tab(el, K, s) { K.toast('Tabs work in the room prototypes; the tour keeps you on its path'); },
       defend(el, K) { K.toast('Defend starts the next raid'); },
       skipcer(el, K, s) { const next = { b0: 'b1', b4c: 'b4d', b9: 'b9b', b9b: 'b9c', b9c: 'b10' }[s]; if (next) K.go(next); },
