@@ -5891,3 +5891,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-025 -->
 ### 20261226-claude-redesign-orch-025 — Redesign v2 phase 3: the Dungeon 1 intro (intro-d1 @ 2f77a33) and the Bestiary (bestiary-story @ e3be42b) folders, by path
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Both branches carry lead-side src/ changes, so only their prototype folders and docs 74–76 were taken; no src/. [Work log](worklogs/claude/20261226-claude-redesign-orch-025.md).
+
+<!-- change: 20261226-claude-redesign-orch-026 -->
+### 20261226-claude-redesign-orch-026 — Redesign v2 phase 3: the gallery and doc 69
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs only; no src/.
+- [Gallery](docs/proposals/redesign-v2/index.html): 28 lane rooms + 17 workstream screens = 45 live prototypes, 301 states; Town as three directions for Tommy. [Doc 69](docs/69_REDESIGN_V2.md): per-room changes, taps, performance, build plan, rule changes for Tommy.
+- Review: 0 live-check failures, 0 console errors except lane5/onboarding (fix requested). Status: PROPOSED; awaiting Tommy. [Work log](worklogs/claude/20261226-claude-redesign-orch-026.md).
