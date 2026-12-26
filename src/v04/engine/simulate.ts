@@ -1,13 +1,14 @@
+import { currencyMerged } from './currency'; // v1.0 E9: rank gear by its gold part with the merge on
 import { RARITY_MULT, UNLOCKS } from './data';
 import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, rankCap, soulCost } from './economy';
-import { addXp, buySoulLevel, buyAttribute, equip, exitVouchers, hire, hirePrice, levelItem, levelItemCost, promote, soulCap, tavernRarities } from './actions';
+import { addXp, buySoulLevel, buyAttribute, equip, exitVouchers, hire, hirePrice, levelItem, levelItemParts, promote, soulCap, tavernRarities } from './actions';
 import { newCompany, type CompanyState } from './company';
 import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
 import { NODES_PER_BRANCH, buyTalent, nextTalentCost, type BranchId } from './talents';
 import { claimObjective, ensureDaily, objectiveDone } from './daily';
-import { autoMerge, salvageItem } from './forge';
+import { autoMerge, salvageItem, salvageValue } from './forge';
 import { chestPrice, openChest } from './treasury';
 import { bestNudge } from './forkChoice'; // v0.9 WP-02
 import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from './raid';
@@ -32,6 +33,15 @@ import { EMPIRE_RULES } from './branchRules';
 export const SECONDS = { roll: 5, battle: 22, choice: 6 };
 const CARD_PREFERENCE = ['revive_once', 'lifesteal', 'heal_after_wave', 'stat_pct', 'shield_start', 'double_strike_chance', 'execute_below', 'thorns', 'gold_pct', 'souls_pct'];
 const SOUL_PRIORITY: SubId[] = ['hp', 'atk', 'mag', 'def', 'res', 'spd', 'crit', 'critdmg', 'dodge', 'goldfind'];
+/**
+ * v1.0 E9: the simulated player's bones budget while the currency merge is on (the gold that came in as bones, less
+ * the bones parts of Forge prices it paid). A sim-only property on the company object: engine updates spread it along,
+ * and the simulator never saves. Absent = 0. Unused with the switch off.
+ */
+const SIM_BONES = '__simBones';
+export const simBones = (c: CompanyState): number => ((c as unknown as Record<string, number>)[SIM_BONES] ?? 0);
+const withSimBones = (c: CompanyState, n: number): CompanyState => ({ ...c, [SIM_BONES]: Math.max(0, n) } as CompanyState);
+
 /**
  * The soul stat the simulated player tunes next: the lowest level in SOUL_PRIORITY order. v0.9.2 R-097 (REX-16): capped
  * stats (crit, dodge) are skipped, as the UI disables them; buying one threw "That stat is already at its cap." after
@@ -274,13 +284,19 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     }
     const core = [...CORES].filter(k => c.attributes[k] < rankCap(c.rank)).sort((a, b) => c.attributes[a] - c.attributes[b])[0];
     const coreCost = core ? attributeCost(c.attributes[core] + 1, c.rank) : Infinity;
-    let gearPick: { uid: string; cost: number } | null = null;
+    // `cost` ranks the pick and `pay` is the gold it takes. v1.0 E9 (Q2, 2026-12-26): with the currency merge on, the
+    // simulated player keeps playing the shipped policy. The bones part of a Forge price is funded from a sim-only
+    // budget of the gold that came in as bones (`simBones`), and the pick is ranked by its gold part as before. Off,
+    // `pay` is the gold part and the budget is `c.bones`: the shipped policy.
+    let gearPick: { uid: string; cost: number; pay: number; bones: number } | null = null;
+    const merged = currencyMerged();
+    const boneBudget = merged ? simBones(c) : c.bones;
     const inv = c.rank >= UNLOCKS.blacksmith && open('forge') ? new Map(c.inventory.map(i => [i.uid, i])) : null;
     if (inv) for (const m of c.monsters) for (const slot of SLOTS) {
       const item = m.gear[slot] && inv.get(m.gear[slot]!);
       if (item && item.level < 100) {
-        const price = levelItemCost(item);
-        if (price.bones <= c.bones && (!gearPick || price.gold < gearPick.cost)) gearPick = { uid: item.uid, cost: price.gold };
+        const parts = levelItemParts(item);
+        if (parts.bones <= boneBudget && (!gearPick || parts.gold < gearPick.cost)) gearPick = { uid: item.uid, cost: parts.gold, pay: merged ? parts.gold + parts.bones : parts.gold, bones: parts.bones };
       }
     }
     const tiles = d().tiles.map((t, i) => ({ t, i })).filter(({ t }) => t.kind === 'minion_room' || t.kind === 'trap');
@@ -291,9 +307,9 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
       gearPick ? { kind: 'gear', cost: gearPick.cost * (core ? 4 : 1.5) } : null,
       tilePick ? { kind: 'tile', cost: tilePick.cost * (core ? 5 : 2) } : null,
     ].filter((o): o is { kind: string; cost: number } => !!o).sort((a, b) => a.cost - b.cost);
-    const best = choices.find(o => c.gold >= (o.kind === 'gear' ? gearPick!.cost : o.kind === 'tile' ? tilePick!.cost : o.cost));
+    const best = choices.find(o => c.gold >= (o.kind === 'gear' ? gearPick!.pay : o.kind === 'tile' ? tilePick!.cost : o.cost));
     if (best?.kind === 'core') { c = track('training', buyAttribute(c, core!)); continue; }
-    if (best?.kind === 'gear') { c = track('forge', levelItem(c, gearPick!.uid)); continue; }
+    if (best?.kind === 'gear') { c = track('forge', levelItem(c, gearPick!.uid)); if (merged) c = withSimBones(c, simBones(c) - gearPick!.bones); continue; }
     if (best?.kind === 'tile') { c = track('build', upgradeTile(c, n, tilePick!.i)); continue; }
     const sub = soulPick(c);
     const soulPrice = sub && c.rank >= UNLOCKS.soulTuning ? soulCost(c.soulLevels[sub] + 1) : Infinity;
@@ -321,7 +337,7 @@ export function spend(c: CompanyState, n: number, now: number, options: SimOptio
     // Salvage spare commons for bones once the stockroom passes 60 items.
     const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)));
     const spare = c.inventory.filter(i => i.rarity === 'common' && !i.locked && !worn.has(i.uid)).sort((a, b) => a.level - b.level);
-    for (const item of spare) { if (c.inventory.length <= 60) break; c = salvageItem(c, item.uid); }
+    for (const item of spare) { if (c.inventory.length <= 60) break; c = salvageItem(c, item.uid); if (currencyMerged()) c = withSimBones(c, simBones(c) + salvageValue(item)); }
   }
   const score = (i: { rarity: keyof typeof RARITY_MULT; level: number }) => RARITY_MULT[i.rarity] * (1 + 0.1 * (i.level - 1));
   const used = new Set<string>();
@@ -451,7 +467,10 @@ export function playRaid(c: CompanyState, n: number, book: Book = () => {}, fork
     const salary = o.salary ?? 0;
     book(o.won ? 'pot' : 'consolation', o.gold + salary);
     book('salary', salary); book('theft', o.stolenGold); book('memos', memos);
-    book('tickets', c.gold - start - (o.gold - o.stolenGold) - memos);
+    // v1.0 E9: with the currency merge on, the raid's board bones arrived as gold; they are not ticket gold.
+    const boneGold = currencyMerged() ? o.bones ?? 0 : 0;
+    book('tickets', c.gold - start - (o.gold - o.stolenGold) - memos - boneGold);
+    if (boneGold > 0) c = withSimBones(c, simBones(c) + boneGold);
   }
   return { company: c, seconds, won: !!o?.won, shape };
 }

@@ -7,7 +7,8 @@ import {
   mergedPrice, migrateCurrencies, payBones, walletOf,
 } from '../src/v04/engine/currency';
 import { FEATURES, featureOn, setFeature } from '../src/v04/engine/features';
-import { levelItem, levelItemCost } from '../src/v04/engine/actions';
+import { carriedLevel, levelItem, levelItemCost } from '../src/v04/engine/actions';
+import { RARITY_IDS } from '../src/v04/engine/types';
 import { bulkSalvage, reforgeCost, reforgeItem, salvageItem, salvageValue } from '../src/v04/engine/forge';
 import { auditEntryFee, startAudit } from '../src/v04/engine/audit';
 import { clockOut } from '../src/v04/engine/projects';
@@ -110,6 +111,13 @@ describe('E9 currency merge: engine earns and spends move to gold', () => {
     const next = levelItem(c, item.uid);
     expect(next.gold).toBe(c.gold - price.gold);
     expect(next.bones).toBe(c.bones - price.bones);
+  });
+  it('a merge carries the same level with the switch on (X-09 re-prices by the shipped gold part)', () => {
+    for (let i = 0; i + 1 < RARITY_IDS.length; i++) for (const level of [1, 10, 50, 100]) {
+      const off = carriedLevel(level, RARITY_IDS[i]!, RARITY_IDS[i + 1]!);
+      expect(withMerge(() => carriedLevel(level, RARITY_IDS[i]!, RARITY_IDS[i + 1]!))).toBe(off);
+    }
+    expect(withMerge(() => carriedLevel(100, 'common', 'uncommon'))).toBe(96);
   });
   it('salvage pays gold; reforge charges gold', () => {
     const c = smith(load('20h.json', true));
