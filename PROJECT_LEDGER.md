@@ -5193,6 +5193,48 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Open for the v1.0 balance pass** (`claude/v1-balance`): the 8–12 h frontier win reads 70.4–75.1% outside the guard's seeds.
 - Full gates in `release.sh 0.27.0`. [Work log](worklogs/claude/20261225-claude-v0270-001.md).
 
+<!-- change: 20261225-claude-v0270-live-001 -->
+### 20261225-claude-v0270-live-001 — v0.27.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.27.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 2dcf712 (bundle index-B3hertwq.js) after 50 s. Live phone smoke: 151 passed .
+
+<!-- change: 20261225-claude-v1-balance-001 -->
+### 20261225-claude-v1-balance-001 — v1.0 C5: the 12 h frontier band; the active-play streak caps at +5%
+- Date: 2026-12-25/26 UTC. Actor: Claude (balance engineer, delegated by the lead). Branch `claude/v1-balance` on `claude/v1-next` 478f79c. Version unchanged.
+- **Why the guard passed while two teams saw 70–75%:**
+  - no `LONG_GUARDS` test asserted the 8–12 h or 10–12 h band (only 30–40 h, the ratio, idle and staffing);
+  - its 4 seeds include the two hardest roaming seeds of 16 (`pace-a` 44%, `pace-b` 50% at 10–12 h);
+  - one seed sees about 38 frontier raids at 8–12 h and 19 at 10–12 h (per-seed SD 7.5 and 13 points).
+  - On 48 seeds the base is over the band by a little: roaming 71.3% / 71.5%, dedicated 68.2% / 69.0% (8–12 / 10–12 h).
+- **Change:** `ACTIVE_STREAK.maxPct` 10 → **5** (+1% raid gold every 6 min, full after 30 min). This was the lead's first lever. Loot pools off and post-D4 HP, attack and armour growth were screened and not taken (doc 44 §10.3). Idle players are identical hour by hour. The streak never enters a fight, so the battle replay fixture is not re-recorded.
+- **After:**
+  - 8 seeds `pace-a`–`h`, 8–12 h: roaming 69.1 → 68.3, dedicated 70.9 → 69.0;
+  - 48 seeds: 67.5 / 67.1 (10–12 h 68.8 / 67.8);
+  - guard seeds: 30–40 h 66.8 / 66.2, clears/h ratio 0.8 / 0.8, idle depth ÷ continuous 1.44 (was 1.34; limit 1.5).
+- **New guard** (`LONG_GUARDS=1`, `tests/v10-balance.test.ts`): both players' 8–12 h frontier win in 55–70% on 8 seeds, 12 h runs. It fails on the base (dedicated 70.9%). New tools: `tools/sim/c5.sim.ts`, `tools/sim/c5-report.mjs`.
+- **Gates on this tree:**
+  - `npx tsc --noEmit` 0;
+  - `npx vitest run --maxWorkers=3`: 184 files passed, 25 skipped; 2476 tests passed, 162 skipped, 0 failed;
+  - `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts tests/pkgA-balance.test.ts tests/v2-battle-replay.test.ts`: **62 passed** (460 s);
+  - `npm run build` OK.
+- **Open:** Tommy to confirm the halved desk bonus (a material call). The 10–12 h window on 8 seeds still reads 73.4 / 75.5, inside its seed noise. Doc 44 §10, decision row in doc 43. [Work log](worklogs/claude/20261225-claude-v1-balance-001.md).
+
+<!-- change: 20261226-claude-v0280-001 -->
+### 20261226-claude-v0280-001 — version 0.28.0: the v1.0 balance pass (C5), streak bonus capped at +5%
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merged on v0.27.0:** `claude/v1-balance` c08eac7 (`20261225-claude-v1-balance-*`, doc 44 §10).
+- **Cause:** no LONG_GUARDS test asserted the 8–12 h band, and the 4 guard seeds include the two hardest roaming seeds.
+  - Before, on 48 seeds: roaming 71.3%, dedicated 68.2%.
+- **Fix:** `ACTIVE_STREAK.maxPct` 10 → 5.
+  - After, on 48 seeds: 67.5% / 67.1%; on the 8 pace seeds: 68.3% / 69.0%.
+  - A new 8-seed band test is part of LONG_GUARDS.
+- **Gates on the merged tree** (v0.27.0 + the balance pass):
+  - tsc 0;
+  - full vitest 2524 passed / 0 failed;
+  - `LONG_GUARDS=1` v10 + pkgA + replay 62/62;
+  - replay fixture unchanged.
+- Full gates in `release.sh 0.28.0`. [Work log](worklogs/claude/20261226-claude-v0280-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -5451,3 +5493,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 2df95cf71ede4f21221f81f3fed4fb0a55af5b2d (tree 05c18d3a995ec88cace8fe47324518295ed84dc4) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2524 tests (162 skipped), phone smoke 151/151. Previous deployment aaa1c4d.
 - Milestone: Dungeons board first with staffing on the board, QA fixes
 - Evidence: [work log](worklogs/claude/20261225-claude-v0270-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0280-publish-001 -->
+### 20261225-claude-v0280-publish-001 — Publish v0.28.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.28.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 1f5ab1f2570a96c17d212416e5d773726fb3d9da (tree 4692bd2f2731d46520e0bf5c190e6e009580d527) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2524 tests (163 skipped), phone smoke 151/151. Previous deployment 2dcf712.
+- Milestone: the v1.0 balance pass
+- Evidence: [work log](worklogs/claude/20261225-claude-v0280-publish-001.md); live verification follows.

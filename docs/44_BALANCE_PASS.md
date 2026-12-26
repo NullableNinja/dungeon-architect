@@ -577,3 +577,85 @@ The merge of v0.18.0 (8d2d865) put Package A on top of the Crew economy (Lite + 
 
 - **What moved:** Projects at the **Dungeon 6** clear (was 4). The Overtime floor pays **1** a-hero unit of souls (was 4) and pays the same on every floor (was +8% a floor). The simulator charges 5 s a Takeover turn and 6 s an Overtime floor. Nothing else changed: stars, chests, perks, Petty Cash, tickets and Takeover crates are as in §9.1.
 - **Still short:** Petty Cash pays 1.4% of raid gold (expected 2–3%; 1.8% before the merge). The 8–12 h rate moves 3–5 points between configurations that differ by a single source (at 12 h, 4 seeds see about 200 frontier raids), so the band was checked on 12 fresh seeds as well as the guard seeds.
+
+## 10. v1.0 C5: the 12 h frontier band on 8 seeds (change `20261225-claude-v1-balance-001`)
+
+**Base:** `claude/v1-next` 478f79c (v0.26.0 + Dungeons board first). **Author:** Claude (balance engineer, delegated by the lead). **Question:** Vera's 4-seed exploit pass (roaming 70.4%) and the ladder team (dedicated 71.6% on 4 seeds, 75.1% on 8) read the 12 h frontier win at or over doc 41's 55–70% band, while `LONG_GUARDS=1` passed 54–55/55.
+
+**Runner:** `tools/sim/c5.sim.ts` (one `drive` per process, whole run dumped) and `tools/sim/c5-report.mjs` (pools any window and seed set). The driver's first 12 hours are identical to a 40 h run's (checked hour by hour on `pace-b`, dedicated), so the band screens are 12 h runs. Usage is in the files' headers.
+
+### 10.1 Why the guard passed
+
+1. **No guard asserts the band.** The `LONG_GUARDS` blocks assert 30–40 h ≤ 80%, the clears-an-hour ratio, the idle bounds and the dedicated staffing bounds. The 8–12 h and 10–12 h rates were only ever read off the §8 and §9 tables. So "55/55" said nothing about the band.
+2. **The guard seeds are the hard ones for the roaming player.** `pace-a` and `pace-b` win 44% and 50% of their frontier raids at 10–12 h, the lowest two of the first sixteen seeds. Their 4-seed set reads 59.2% where 48 seeds read 71.5%.
+3. **The windows are small.** One seed plays about 38 frontier raids at 8–12 h and 19 at 10–12 h. Across seeds the per-seed rate has a standard deviation of 7.5 points (8–12 h) and 13 points (10–12 h). Disjoint 4-seed sets of the same 48 seeds read 64.6–76.3% (8–12 h) and 59.2–83.1% (10–12 h); 8-seed sets 68.6–73.2% and 66.2–77.4%.
+4. **Under the noise the band is exceeded, by a little.** On 48 seeds (`pace-a`…`x`, `x-a`…`x`; 900+ frontier raids a cell) the roaming player wins 71.3% at 8–12 h and 71.5% at 10–12 h; the dedicated player 68.2% and 69.0%. Both teams' readings are inside the seed spread around those values.
+
+Base, 40 h continuous (idle: 3 × 20 min a day), frontier win % pooled over the seeds:
+
+| Player | Seeds | 8–12 h | 10–12 h | 30–40 h | Clears/h 8–12 → 30–40 | Best depth at 40 h (median) | D1 / D2 clear (min, per seed) |
+|---|---|---|---|---|---|---|---|
+| Roaming | `pace-a`–`d` (the guard's) | 64.6 | 59.2 | 69.9 | 0.75 → 0.8 (1.07×) | D29 | 29/40/38/52 · 88/104/109/104 |
+| Roaming | `pace-a`–`h` | 69.1 | **72.1** | 71.2 | 0.75 → 0.7 (0.93×) | D29 | + 31/31/36/39 · 76/64/91/95 |
+| Roaming | 16 (`pace-a`–`p`) | **71.1** | **74.8** | 71.4 | 0.75 → 0.7 (0.93×) | D29 | |
+| Dedicated | `pace-a`–`d` | **70.6** | **71.6** | 64.6 | 0.75 → 0.6 (0.8×) | D27 | 29/40/38/52 · 99/104/128/123 |
+| Dedicated | `pace-a`–`h` | **70.9** | **75.1** | 65.9 | 0.75 → 0.6 (0.8×) | D27 | + 31/31/36/39 · 88/74/96/110 |
+| Dedicated | 16 | 68.3 | **71.3** | 66.3 | 0.75 → 0.6 (0.8×) | D27 | |
+| Idle roaming | `pace-a`–`h` | (97.6) | (98.7) | 67.8 | — | D39 (1.34× continuous) | |
+| Idle dedicated | `pace-a`–`h` | (97.5) | (98.4) | 62.9 | — | D39 | |
+
+- The idle player's 8–12 h is 8–12 active hours on day 3–4, after the offline pay; it is not the band's player.
+- The dedicated D2 clear on the guard seeds is 99–128 min, as Vera measured (105–133); the roaming player's is 64–109 min.
+
+### 10.2 Why the hero curve barely moves it
+
+Past Dungeon 4 every dungeon has 10 parties (`partiesCap`), and each party is 8% stronger than the last (`raidPower`): raid 10 is ×1.72 raid 1. The next dungeon's step is ×1.3, so its first party is about three quarters of the last one beaten. The frontier win rate follows that saw-tooth: easy openings, a wall at raids 8–10. A steeper step moves the player to a shallower frontier at 12 h but leaves the saw-tooth, and so the rate, nearly as it was.
+
+### 10.3 Levers screened (in the lead's order)
+
+12 h runs on 48 seeds (24 for two rows), frontier win %, roaming / dedicated; 40 h rows are 8 seeds.
+
+| Lever | 8–12 h | 10–12 h | Note |
+|---|---|---|---|
+| Base | 71.3 / 68.2 | 71.5 / 69.0 | 48 seeds |
+| Streak cap +10% → **+5%** | **67.5 / 67.1** | **68.8 / 67.8** | 48 seeds; **shipped** |
+| Streak off (+0%) | 68.7 / 67.4 | 68.8 / 70.4 | 48 seeds; no better than +5% |
+| Loot pools off (every theme on the original six pools) | 70.1 / 69.7 | 70.3 / 72.3 | 8 seeds, 40 h; base on the same seeds 69.1 / 70.9: no effect |
+| HP growth 1.33 → 1.34 | 67.3 / 70.8 | 73.0 / 73.8 | 8 seeds, 40 h; clears/h ratio 1.2 (at the guard) |
+| HP growth 1.33 → 1.40 | 68.0 / 65.2 | 68.2 / 64.7 | 48 seeds; HP ×3.4 at D28, a far larger change for the same effect on the roaming player |
+| Attack growth 1.30 → 1.33 | 70.1 / 67.0 | 74.8 / 68.1 | 8 seeds, 40 h |
+| Attack growth 1.30 → 1.38 | 68.7 / 68.0 | 71.9 / 67.2 | 24 seeds (base 70.3 / 67.6, 72.1 / 68.8) |
+| Armour growth 1.05 → 1.12 | 67.7 / 66.3 | 71.2 / 66.9 | 24 seeds |
+
+- **The streak cap is the cause the guard missed and the smallest lever.** The continuous player holds the cap from its first hour on, so +10% raid gold lifts the whole 8–12 h stretch; the roaming player loses about 4 points at +5%, the dedicated player about 1. Idle sessions are 20 minutes (+3% at most), so the idle player is byte-identical.
+- The loot pools (doc 57) changed nothing measurable. The hero growth numbers needed very large steps to move the roaming player and change every D5+ fight, so none was taken.
+
+### 10.4 As built: the streak cap at +5%
+
+`ACTIVE_STREAK.maxPct` 10 → **5** (`engine/activeStreak.ts`): +1% raid gold every 6 minutes at the desk, full after half an hour. The step, the 30-minute cool-off and the no-loss rules are unchanged; the statement row shows the smaller percent. The streak never enters a fight, so the battle replay fixture is unchanged (not re-recorded).
+
+40 h continuous (idle: 3 × 20 min a day), before → after:
+
+| Guard / band | Rule | `pace-a`–`d` before → after | `pace-a`–`h` before → after |
+|---|---|---|---|
+| Roaming: frontier win 8–12 h | 55–70% | 64.6 → 66.9 | 69.1 → **68.3** ✓ |
+| Roaming: frontier win 10–12 h | report (§10.1) | 59.2 → 67.1 | 72.1 → 73.4 |
+| Roaming: frontier win 30–40 h | ≤ 80% | 69.9 → 66.8 ✓ | 71.2 → 69.2 ✓ |
+| Roaming: clears/h 30–40 ÷ 8–12 | ≤ 1.2× | 1.07 → 0.8 ✓ | 0.93 → 0.8 ✓ |
+| Roaming: best depth at 40 h (median) | report | D29 → D27 | D29 → D28 |
+| Dedicated: frontier win 8–12 h | 55–70% | 70.6 → 65.8 ✓ | 70.9 → **69.0** ✓ |
+| Dedicated: frontier win 10–12 h | report (§10.1) | 71.6 → 76.3 | 75.1 → 75.5 |
+| Dedicated: frontier win 30–40 h | ≤ 80% | 64.6 → 66.2 ✓ | 65.9 → 68.1 ✓ |
+| Dedicated: clears/h ratio | ≤ 1.2× | 0.8 → 0.8 ✓ | 0.8 → 0.8 ✓ |
+| Dedicated: best depth at 40 h (median) | report | D27 → D27 | D27 → D27 |
+| Idle roaming: depth 40 h ÷ continuous (guard) | ≤ 1.5× | 39 ÷ 29 = 1.34 → 39 ÷ 27 = **1.44** ✓ | 39 ÷ 29 → 39 ÷ 28 = 1.39 ✓ |
+| Idle roaming / dedicated: frontier win 30–40 h | ≤ 80% | 68.7 / 60.9 (runs identical hour by hour) ✓ | 67.8 / 62.9 (identical; dedicated after run on the 4 guard seeds only) ✓ |
+| Idle: real days (min), gold by day 35 (max) | ≥ 30, < 10¹² | 34.0, 5.9 × 10⁹ (unchanged) ✓ | 34.0, 5.9 × 10⁹ ✓ |
+| First hour: D1 clear (min) | v05-economy bands | 29/40/38/52 (unchanged) | + 31/31/36/39 (unchanged) |
+| D2 clear, roaming / dedicated (min) | v05-economy bands | 88–109 → 88–130 / 99–128 → 103–131 | |
+
+48 seeds, 12 h, after: roaming 67.5% (8–12 h) / 68.8% (10–12 h), dedicated 67.1% / 67.8%. The idle guard keeps the smallest margin (1.44 against 1.5): the continuous player's 40 h median on the guard seeds fell two dungeons, inside its seed spread (D26–D28).
+
+### 10.5 The new guard
+
+`tests/v10-balance.test.ts`, `LONG_GUARDS=1`: **doc 41 band: frontier win at 8–12 h, 8 seeds, roaming and dedicated** — `pace-a`…`pace-h`, 12 h each, pooled; both players in 55–70%. It fails on the base (dedicated 70.9%) and passes after (68.3% / 69.0%). The 10–12 h window is reported here, not guarded: on 8 seeds its 95% range is about ±9 points, wider than the band's half-width. Runtime is about 2 minutes.
