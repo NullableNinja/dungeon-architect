@@ -77,3 +77,6 @@
 
 /* kit workaround (reported to the orchestrator): the hidden toast sits over the HUD at opacity 0 and eats taps on the stubs */
 .ds-toast:not(.is-open) { pointer-events: none; }
+.wl-row .wl-amt b, .wl-row .wl-amt .k-sfx { display: inline; font-family: var(--f-body); font-size: .8em; }
+.wl-more .k-prestige { margin-top: var(--s1); }
+.k-tile-pow.k-gain { color: var(--role-crew-ink); }

@@ -42,11 +42,12 @@
   const BASE = { fresh: 'fresh', '3h': '3h', 'caught-up': '3h', '20h': '20h', claimed: '20h', search: '20h' };
   const ICON = { gear: 'ui/ui-blacksmith.webp', forge: 'ui/stat-bones.webp', collect: 'company/objective_collect.webp', envelope: 'ui/ticket-board_approval.webp', case_file: 'ui/chest-legendary_closed.webp', briefing: 'company/briefing_claimed.webp', free_hire: 'company/objective_hire.webp', free_training: 'company/objective_upgrade.webp', promotion: 'ui/stat-promotion.webp', staff: 'ui/ui-crew.webp' };
   const KIND = { gear: ['go', 'Go'], forge: ['go', 'Go'], collect: ['free', 'Free'], case_file: ['free', 'Free'], briefing: ['free', 'Free'], envelope: ['you', 'Needs you'], free_hire: ['go', 'Go'], free_training: ['go', 'Go'], promotion: ['go', 'Go'], staff: ['go', 'Go'] };
-  const GO = { gear: L.ROOM.gear.replace('index.html', 'index.html?from=hq#receipt'), forge: L.ROOM.forge.replace('index.html', 'index.html?from=hq#20h'), envelope: L.ROOM.boardMeeting, free_hire: L.ROOM.tavern, free_training: L.ROOM.hqhub, promotion: L.ROOM.hqhub, staff: '../../lane2/staffing/index.html' };
+  const GO = { gear: L.ROOM.gear.replace('index.html', 'index.html?from=hq#receipt'), forge: L.ROOM.forge.replace('index.html', 'index.html?from=hq#20h'), envelope: L.ROOM.events, free_hire: L.ROOM.tavern, free_training: L.ROOM.hqhub, promotion: L.ROOM.hqhub, staff: '../../lane2/staffing/index.html' };
   /** The engine's in-tray rows (inTray), with the case-file chest going to the Treasury shelf ([Tommy]) and free-first order. */
   function rows(state, d) {
     if (state === 'caught-up') return [];
-    const out = (d.tray || []).map((r) => ({ ...r, detail: r.kind === 'case_file' ? 'A Legendary Chest, to your Treasury shelf' : r.kind === 'envelope' ? 'A directive for your next 3 raids' : r.detail.replace('+209.0K', '+209K') }));
+    // Board Meeting envelopes move to live events (merge map): the row is dropped; Case Files merge into the Memo from the Board
+    const out = (d.tray || []).filter((r) => r.kind !== 'envelope').map((r) => ({ ...r, label: r.kind === 'case_file' ? 'Memo from the Board: a page is complete' : r.label, detail: r.kind === 'case_file' ? 'A Legendary Chest, to your Treasury shelf' : r.detail.replace('+209.0K', '+209K') }));
     // proposed Go rows (C11, no hidden to-do): ready gear work, from the same engine numbers as Gear and the Forge
     if (d.safeEquip && d.safeEquip.total > 0 && state !== 'fresh') out.push({ kind: 'gear', label: 'Equip best is ready', detail: `${window.K.delta(d.safeEquip.total, 'power')} · ${d.safeEquip.moves.length} changes in Gear` });
     if (d.forge && d.forge.max.levels && d.rank >= 7) out.push({ kind: 'forge', label: `Forge: +${d.forge.max.levels} levels ready`, detail: `${window.K.fmt(d.forge.max.bones)} bones · ${window.K.delta(d.forgePowerBy.max.after - d.forgePowerBy.max.before, 'power')}` });
@@ -61,15 +62,14 @@
       `<button type="button" class="ds-btn ${cls === 'free' ? 'ds-btn--buy' : 'ds-btn--secondary'} ds-press" ${attr}>${verb}</button></div>`;
   }
   function tiles(state, d, K) {
+    const se = d.safeEquip, fg = d.forge && d.forge.max;
     const t = d.rank >= 7
-      ? [['Branch Offices', 'ui/ui-dungeons.webp', K.rate(d.takingsPerH), 'takings', '../../lane4/branch-offices/index.html'], ['Board Meeting', 'ui/ticket-board_approval.webp', state === 'claimed' ? '1' : '1', 'envelope', L.ROOM.boardMeeting],
-        ['Daily Briefing', 'company/briefing_claimed.webp', '3/3', 'claimed', '../../lane4/daily-briefing/index.html'], ['Strategy Board', 'ui/ui-souls.webp', `${d.nodes}/40`, 'nodes', L.ROOM.strategy],
-        ['Directors', 'ui/stat-promotion.webp', '6', 'on the board', '../../lane4/boardroom/index.html'], ['Case Files', 'company/objective_chest.webp', state === 'claimed' ? '1/9' : '0/9', 'pages', L.ROOM.caseFiles],
-        ['Competitor Analysis', { game: 'v05/competitor/intel_keycard.webp' }, K.fmt(d.travelVouchers), d.travelVouchers === 1 ? 'Travel Voucher' : 'Travel Vouchers', L.ROOM.competitor], ['Buyout', 'ui/cert-dividend.webp', '52', 'shares offered', '../../lane4/silent-partners/index.html'],
-        ['Treasury', 'ui/chest-supply_closed.webp', K.fmt(d.gems), 'gems', L.ROOM.treasury]]
-      : [['Branch Offices', 'ui/ui-dungeons.webp', d.takingsPerH ? K.rate(d.takingsPerH) : null, 'takings', '', 'Opens with your first clear'], ['Daily Briefing', 'company/briefing_claimed.webp', d.rank >= 2 ? '3/3' : null, 'claimed', '', 'Opens after 10 raids'],
-        ['Strategy Board', 'ui/ui-souls.webp', d.nodes ? `${d.nodes}/40` : null, 'nodes', L.ROOM.strategy, 'Opens after Dungeon 3'], ['Case Files', 'company/objective_chest.webp', d.rank >= 2 ? '0/9' : null, 'pages', L.ROOM.caseFiles, 'Opens after Dungeon 2'],
-        ['Treasury', 'ui/chest-supply_closed.webp', d.rank >= 2 ? K.fmt(d.gems) : null, 'gems', L.ROOM.treasury, 'Opens after Dungeon 1'], ['Board Meeting', 'ui/ticket-board_approval.webp', null, '', '', 'Opens after Dungeon 3']];
+      ? [['Branch Offices', 'ui/ui-dungeons.webp', K.rate(d.takingsPerH), 'takings', '../../lane4/branch-offices/index.html'], ['Boardroom', 'ui/ui-souls.webp', `${d.nodes}/40`, 'perks · 6 directors', L.ROOM.boardroom],
+        ['Memo from the Board', 'company/briefing_claimed.webp', '3/3', 'claimed today', L.ROOM.memo], ['Treasury', 'ui/chest-supply_closed.webp', K.fmt(d.gems), 'gems', L.ROOM.treasury],
+        ['Gear', 'ui/ui-blacksmith.webp', se ? K.delta(se.total) : '—', 'power ready', L.ROOM.gear + '?from=hq#receipt'], ['Forge', 'ui/ui-gold.webp', fg ? `+${fg.levels}` : '—', 'levels ready', L.ROOM.forge + '?from=hq#20h']]
+      : [['Branch Offices', 'ui/ui-dungeons.webp', d.takingsPerH ? K.rate(d.takingsPerH) : null, 'takings', '../../lane4/branch-offices/index.html', 'Opens with your first clear'], ['Boardroom', 'ui/ui-souls.webp', d.nodes ? `${d.nodes}/40` : null, 'perks', L.ROOM.boardroom, 'Opens after Dungeon 3'],
+        ['Memo from the Board', 'company/briefing_claimed.webp', d.rank >= 2 ? '3/3' : null, 'claimed today', L.ROOM.memo, 'Opens after 10 raids'], ['Treasury', 'ui/chest-supply_closed.webp', d.rank >= 2 ? K.fmt(d.gems) : null, 'gems', L.ROOM.treasury, 'Opens after Dungeon 1'],
+        ['Gear', 'ui/ui-blacksmith.webp', d.inventory ? (se && se.total ? K.delta(se.total) : 'All best') : 'Empty', d.inventory && se && se.total ? 'power ready' : 'stockroom', L.ROOM.gear + '?from=hq'], ['Forge', 'ui/ui-gold.webp', fg && fg.levels ? `+${fg.levels}` : null, 'levels ready', L.ROOM.forge + '?from=hq', 'Opens after Dungeon 1']];
     return `<div class="hq-tiles">${t.map(([n, img, v, cap, href, lock]) => {
       const ic = typeof img === 'string' ? K.icon(img, '') : `<img class="ds-art" src="${K.game(img.game)}" alt="" loading="lazy">`;
       return v == null ? `<div class="hq-tile is-locked">${ic}<b>${n}</b><span>${lock}</span></div>` : `<button type="button" class="hq-tile ds-press" data-goto-room="${href}">${ic}<b>${n}</b><span>${v} ${cap}</span></button>`; }).join('')}</div>`;
@@ -78,20 +78,20 @@
     const take = d.tray.find((r) => r.kind === 'collect');
     return K.sheet('hq-claimed', 'Claimed', `<div class="l3-receipt">` +
       `<div class="l3-rc is-gain"><span class="l3-face">${K.icon('company/objective_collect.webp', '')}</span><span><b>Supervisor takings</b><small>+8 gear · stockroom full: 8 spares sold</small></span><span class="l3-pw" style="font-size:var(--t-title)">${K.delta(take.gold)}<small>${K.delta(take.souls, 'souls')}</small></span></div>` +
-      `<div class="l3-rc is-gain"><span class="l3-face">${K.icon('ui/chest-legendary_closed.webp', '')}</span><span><b>Case Files: Special Cases</b><small>Legendary Chest · on your Treasury shelf</small></span><span class="l3-pw" style="font-size:var(--t-title)">+1<small>chest</small></span></div>` +
-      `<div class="l3-rc"><span class="l3-face">${K.icon('ui/ticket-board_approval.webp', '')}</span><span><b>Still needs you</b><small>Board Meeting: pick a directive</small></span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${L.ROOM.boardMeeting}" style="min-height:44px">Open</button></div></div>` +
+      `<div class="l3-rc is-gain"><span class="l3-face">${K.icon('ui/chest-legendary_closed.webp', '')}</span><span><b>Memo from the Board</b><small>Legendary Chest · on your Treasury shelf</small></span><span class="l3-pw" style="font-size:var(--t-title)">+1<small>chest</small></span></div>` +
+      `</div></div>` +
       `<div class="k-dock hq-sheet-dock"><div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Done</button><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="${L.ROOM.treasury}#free">Open the chest</button></div></div>`,
-      { why: '2 free claimed · 1 needs you' });
+      { why: '2 free claimed' });
   }
   function hits(K) {
-    const h = [['Souls · in the Wallet', 'Strategy Board perks · 43 held', L.ROOM.wallet + '#3h'], ['Strategy Board', 'Spend souls on permanent perks · 8 of 40', L.ROOM.strategy], ['Supervisor takings', 'Pay gold and souls while you are away', L.ROOM.hq + '#20h']];
+    const h = [['Souls · in the Wallet', 'Boardroom perks · 43 held', L.ROOM.wallet + '#3h'], ['Boardroom', 'Spend souls on permanent perks · 8 of 40', L.ROOM.boardroom], ['Supervisor takings', 'Pay gold and souls while you are away', L.ROOM.hq + '#20h']];
     return `<div class="k-list" aria-label="Search results">${h.map(([t, m, href]) => `<button type="button" class="k-row ds-press" data-goto-room="${href}">${K.icon('ui/ui-souls.webp', '')}<span><span class="k-row-t">${t}</span><span class="k-row-m">${m}</span></span>${K.svg.next}</button>`).join('')}</div>`;
   }
 
   window.ROOM = {
     lane: 3, id: 'hq-desk', title: 'HQ desk and in-tray', type: 'hub',
-    summary: 'The in-tray is every free thing waiting, each row tagged <b>Free</b> (claim now), <b>Needs you</b> (a choice) or <b>Go</b> (a place). Claim all takes the free rows and says what it took, source by source, including a full stockroom selling spares; anything that needs you stays, labelled. The Competitor Analysis tile counts Travel Vouchers, not free-hire passes. Search finds currencies too. The in-tray is the component lane 4\'s HQ hub embeds.',
-    why: 'Your desk collects everything free in one tray: supervisor takings, Case Files pages, Briefing jobs. Claim all takes the free ones; choices and places wait, labelled.',
+    summary: 'The in-tray is every free thing waiting, each row tagged <b>Free</b> (claim now), <b>Needs you</b> (a choice) or <b>Go</b> (a place). Claim all takes the free rows and says what it took, source by source, including a full stockroom selling spares; anything that needs you stays, labelled. Tiles follow Tommy\'s merge map. Search finds currencies too. The in-tray is the component lane 4\'s HQ hub embeds.',
+    why: 'Your desk collects everything free in one tray: supervisor takings, the Memo from the Board\'s rewards, ready gear work. Claim all takes the free ones; choices and places wait, labelled.',
     states: [['fresh', 'Fresh (2 to go)'], ['3h', '3 h (takings)'], ['caught-up', 'All caught up'], ['20h', '20 h (3 rows)'], ['claimed', 'Claim all receipt'], ['search', 'Search "souls"']],
     data: D,
     render(state, _d, K) { const d0 = D[BASE[state]]; return this.draw(state, _d, K) + (d0 ? L.walletSheet(d0, K) : ''); },
@@ -132,15 +132,16 @@
         'The dock\'s one primary is <b>Claim all free · 2</b> with what it pays on the button: "+209K gold · +168 souls · a chest" (C1, C3).',
         'Claim all answers with a receipt, one line per source, including "+8 gear · stockroom full: 8 spares sold"; the Legendary Chest goes to the Treasury shelf and the receipt\'s primary opens it; "Still needs you" names the envelope with its own Open (C10, C15).',
         'Empty tray says "All caught up … A good place to stop" (C2, ethics rule 5).',
-        'The Competitor Analysis tile counts <b>Travel Vouchers</b> (1 at 20 h).',
-        'Search also finds currencies: "souls" → the wallet row, the Strategy Board and supervisor takings.',
+        'Tiles follow the merge map (LANGUAGE §2b): Branch Offices, Boardroom (perks and directors), Memo from the Board, Treasury, Gear and Forge with what is ready. The "vouchers" tile is gone with Competitor Analysis (H3 was showing the wrong voucher).',
+        'Board Meeting envelopes move to live events (merge map) and leave the tray; the Needs you tag stays for choices such as a promotion.',
+        'Search also finds currencies: "souls" → the wallet row, the Boardroom and supervisor takings.',
         'The quick-link row that duplicated the tab bar is gone (F-13); locked tiles say when they open.',
         'For lane 4: embed <code>.hq-tray</code> (rows from the engine\'s <code>inTray</code>) and the dock primary; the receipt sheet comes with it.',
       ],
       taps: [['Claim everything free', '3 (HQ → Claim all → Back to work)', '3 (HQ → Claim all free → Done)'], ['Know what Claim all claimed', 'not shown per source', '0 (the receipt lists it)'], ['Open the free chest from Case Files', 'hidden inside Claim all', '1 more (receipt → Open the chest)'], ['Find what souls are for from HQ', '2 + scroll', '2 (search → row)']],
       perf: { before: { dom: 208, longTaskMs: 98, imageKB: 0 }, after: { dom: 194, longTaskMs: 0, imageKB: 216 }, note: 'After = this static page at 20 h (kit live check; longest task at 4× CPU switching to the state, median of 3, tools/proto-perf.cjs). A static page is not React: read it as the DOM and image budget the build must hit. Before: the live HQ on the 20 h save, 4× CPU, median of 3. After: this page\'s live check.' },
       tommy: [
-        { rule: 'Claiming a Case Files page opens its chest at once (claimPageReward → openChest).', proposal: 'The chest lands on the Treasury shelf and opens in its own ceremony (see the Treasury prototype).', why: 'H2/T3: the chest\'s items vanished into a mixed list.' },
+        { rule: 'Claiming a Case Files page (Memo from the Board in v2) opens its chest at once (claimPageReward → openChest).', proposal: 'The chest lands on the Treasury shelf and opens in its own ceremony (see the Treasury prototype).', why: 'H2/T3: the chest\'s items vanished into a mixed list.' },
       ],
       links: [['Lane 3 audit', '../AUDIT.md'], ['Treasury', '../treasury/index.html'], ['Gear', '../gear/index.html'], ['Forge', '../forge/index.html'], ['Wallet', '../wallet/index.html'], ['HQ hub (lane 4)', '../../lane4/hq/index.html']],
     },

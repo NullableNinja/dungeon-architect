@@ -1,16 +1,16 @@
 # Redesign v2 · Lane 3 (gear and money)
 
-Five clickable static prototypes, built on the orchestrator's kit (`../kit/`). Open any `index.html` straight from disk.
+Five clickable static prototypes, built on the orchestrator's kit (`../kit/`, v1.1 at 3637b58). They follow Tommy's merge map (LANGUAGE §2b): five currencies (Gold, Souls, Red Tape, Partners, Gems), bones folded into gold, Item Audit in the Forge, the store entry in the Treasury, envelopes moved to live events. The ladder (§3b) uses **draft numbers** (grades unlock by dungeon: common D1, uncommon D2, rare D3, epic D5, legendary D7, mythic D10, absurd D13; level cap 15 per dungeon) until the economy designer's table lands. Open any `index.html` straight from disk.
 The evidence is in [AUDIT.md](AUDIT.md), the spec in [DESIGN.md](DESIGN.md). Real numbers come from the golden saves through the engine
 ([`tools/extract-data.test.ts.txt`](tools/extract-data.test.ts.txt) → [`shared/l3-data.js`](shared/l3-data.js)).
 
 | Room | Path | Type | States |
 |---|---|---|---|
 | Gear (inventory, equip, auto-equip, stockroom, Clear out) | [gear/](gear/index.html) | list | fresh (empty), 3 h, 20 h (full), item file, Equip best receipt, Clear out |
-| The Forge (upgrade, bulk) | [forge/](forge/index.html) | detail | fresh (locked), 3 h (gold warning), 20 h, after upgrade, one item |
+| The Forge (upgrade, bulk, Item Audit) | [forge/](forge/index.html) | detail | fresh (locked), 3 h, 20 h, soft wall (draft), after upgrade, one item |
 | The Treasury (chests, loot ceremony) | [treasury/](treasury/index.html) | list + ceremony | fresh (locked), 3 h, 20 h (free chest), open ×1, open ×10, free chest |
 | HQ desk and in-tray (Claim all, tiles, search) | [hq-desk/](hq-desk/index.html) | hub part | fresh, 3 h, all caught up, 20 h, Claim all receipt, search |
-| Wallet / currency sheet | [wallet/](wallet/index.html) | sheet | fresh, 3 h (from souls), 20 h, from the Forge, a locked one |
+| Wallet / currency sheet | [wallet/](wallet/index.html) | sheet | fresh, 3 h (from souls), 20 h (Partners), from the Treasury (gems), a locked one |
 
 ## Cross-room flows
 
@@ -45,11 +45,10 @@ After: the static page, kit live check, 4× CPU.
 
 ## Proposals for Tommy (nothing applied)
 
-1. **Equip best never lowers power.** It ranks by the power number the game shows.
-   - Today's Auto-equip lowers three monsters at 20 h, for a net +2,487.
-   - A power-safe pass gives **+222,830** (+54%).
-2. **Show the stockroom overflow.** Name the next item it would sell, and say "N sold to make room" on every reward. Optionally add a **Loading dock** instead of auto-selling.
-3. **A gold floor for the Forge's bulk upgrade.** At 3 h, 407 of 410 gold went on it. Also, the Forge stops equipping as a side effect.
+1. **Equip best never lowers power** and ranks by the power number the game shows. Today's Auto-equip lowers three monsters at 20 h (net +2,487); a power-safe pass gives **+222,830** (+54%).
+2. **Show the stockroom overflow**: name the next item it would sell; every reward says "N sold to make room". Optionally a **Loading dock** instead of auto-selling.
+3. **The Forge only upgrades**; equipping is Gear's (today Optimise silently re-equips).
 4. **Hiring contracts move from the Treasury to the Tavern.**
-5. **Free chests (Case Files) land on the Treasury shelf** instead of opening silently inside Claim all.
-6. **Rename "Exit Interview voucher" to "Free-hire pass"**, so "voucher" means only the Travel Voucher. The HQ tile then counts Travel Vouchers.
+5. **Free chests (Memo from the Board) land on the Treasury shelf** instead of opening silently inside Claim all.
+
+Retired by the merge map: the gold floor for the Forge (one currency now) and the free-hire pass rename (the voucher retires).

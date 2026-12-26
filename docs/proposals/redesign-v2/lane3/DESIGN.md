@@ -12,6 +12,11 @@ engine actions.
 
 ## 0. The money model (the fix for "too many currencies")
 
+> **Superseded in part (2026-12-26, Tommy's merge map, LANGUAGE §2b):** the game now has **five currencies: Gold, Souls,
+> Red Tape, Partners, Gems.** Bones fold into gold (the Forge costs gold); Intel and the vouchers retire with their modes;
+> gems are premium (earned a little, purchasable; the store lives in the Treasury). The prototypes follow the five; the
+> table below is kept as the record of the first proposal. The principle (one job per currency, named by its room) stands.
+
 Each resource gets **one job**, named by the room where it is spent. That sentence is the first line wherever the
 resource appears: the HUD chip's sheet, the wallet, the room's balance plaque, any price.
 

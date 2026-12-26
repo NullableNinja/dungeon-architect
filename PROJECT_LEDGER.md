@@ -5439,3 +5439,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Perf (20h, 4× CPU): Gear 195 ms / 616 nodes → 50 ms / 481; Forge 100 ms / 1,587 → under 50 ms / 229.
 - Also committed: the orchestrator's kit, LANGUAGE.md, AUDIT.md and ROOMS.md, unchanged from claude/redesign-v2 6ada89b.
 - Six [Tommy] proposals; none applied. The headline: a power-safe Equip best (+222,830 power at 20h vs +2,487 today). [Work log](worklogs/claude/20261226-claude-redesign-l3-003.md).
+
+<!-- change: 20261226-claude-redesign-l3-004 -->
+### 20261226-claude-redesign-l3-004 — Redesign v2 Lane 3: merge map, ladder and Partners applied to the five rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only.
+- The rooms follow LANGUAGE §2b/§3b (kit v1.1, 3637b58):
+  - five currencies; bones fold into gold;
+  - Item Audit in the Forge; the store entry in the Treasury;
+  - envelopes moved to live events;
+  - ladder lock chips and the soft wall, with draft numbers;
+  - Partners visible in the wallet.
+- No gameplay change. Tommy proposals are in the [lane 3 README](docs/proposals/redesign-v2/lane3/README.md). [Work log](worklogs/claude/20261226-claude-redesign-l3-004.md).
