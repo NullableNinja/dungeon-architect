@@ -53,7 +53,7 @@ export function PageComplete({ pageId, open, onClaim, onClose, claimed = false }
   const [paid, setPaid] = useState(false);
   const claim = useRef<HTMLButtonElement>(null);
   const gems = useCountUp(page?.gems ?? 0, open && !claimed);
-  useEffect(() => { if (open) { cue('ceremony'); setPaid(false); } }, [open, pageId]);
+  useEffect(() => { if (open) { cue('ceremony', pageId); setPaid(false); } }, [open, pageId]);
   if (!page) return null;
   const done = claimed || paid;
   const gem = v05File('ui', 'stat-gems');

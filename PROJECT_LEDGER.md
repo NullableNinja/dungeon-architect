@@ -6844,3 +6844,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-004 -->
 ### 20261226-claude-music-004 — E7: music and cues in the Events hub, the Shredder, the season room and on event tiles
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E3 (live events) (told). EventsScreen and SeasonScreen claim `events`; the Shredder claims `events.minigame`. The Shredder's Jackpot plays through `cue('jackpot')`: the same sfx, then the stinger. YearInReview plays `season_finale` once per season. On the raid board, a sticker hit plays `event_tile` (sound only), and a Jackpot corner plays `jackpot`, or `bullseye` at ×5. These landings were silent before. tsc 0; the live-events, season and events vitest files: 141 passed. [Work log](worklogs/claude/20261226-claude-music-004.md).
+
+<!-- change: 20261226-claude-music-005 -->
+### 20261226-claude-music-005 — E7: the Bestiary ceremony and secret play their music stingers
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E4b (Bestiary dossiers) (told). In dossier/cues.ts, `ceremony` adds `page_complete`, or `records_complete` on The Complete Records, and `ink_lift` adds `secret`. Both are music only, so E4b's own sounds are unchanged and nothing doubles. PageComplete passes its page id. This is what E4b planned once the API landed; E4b is told. tsc 0; the bestiary vitest files: green (see the hand-back). [Work log](worklogs/claude/20261226-claude-music-005.md).
