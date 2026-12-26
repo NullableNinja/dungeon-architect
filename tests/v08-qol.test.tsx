@@ -203,7 +203,7 @@ describe('v0.8 WP-14: currency and naming clarity', () => {
     setBulkMode('training', 'max'); // Package C: the training tiles follow the bulk chip (×1 by default)
     const html = renderToStaticMarkup(<CompanyScreen company={c} act={act} />);
     setBulkMode('training', 'x1');
-    expect(html).toMatch(/Max \+\d+ · /);
+    expect(html).toMatch(/Max \+\d+<\/span><span class="k-btn-sub"><span class="k-n">[^<]+<\/span> gold/); // S5/H1: levels, then the real price on its own line
     expect(html).not.toMatch(/v4-buy-max[^>]*>[^<]*Free/i);
   });
   it('each currency has an Earn here / Spend here sheet', () => {

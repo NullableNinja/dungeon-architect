@@ -5,7 +5,7 @@ import { setCaps } from '../src/v04/engine/caps';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { MAX_RANK } from '../src/v04/engine/data';
 import { RAID } from '../src/v04/engine/data05';
-import { etaText, promotionEta, rankGoalLine, trainToPromotion } from '../src/v04/engine/promotion';
+import { LONG_CLIMB_MINUTES, etaText, promotionEta, rankGoalLine, trainToPromotion } from '../src/v04/engine/promotion';
 import { decodeSave } from '../src/v04/engine/save';
 
 /** v1 E8 (lead, for Q2's rank guard): the rank card's goal line names the next rank with a time estimate. */
@@ -42,6 +42,11 @@ describe('promotionEta and rankGoalLine', () => {
     expect(promotionEta(c)).toBeNull();
     expect(rankGoalLine(c)).toBe('Rank 3 opens at Dungeon 3');
     expect(rankGoalLine(atDungeon(c, 3))).toMatch(/^Rank 3: about /);
+  });
+  it('past 4 h the line stops quoting a figure and points at the next dungeon (lead: the 20 h save read "about 29 h")', () => {
+    const c = load('20h'); // rank 7, old economy, frontier D13
+    expect(promotionEta(c)!.minutes).toBeGreaterThan(LONG_CLIMB_MINUTES);
+    expect(rankGoalLine(c)).toBe('Rank 8: a long climb. Clear Dungeon 13 first');
   });
   it('the top of the ladder has no goal line', () => {
     const c = { ...newCompany('eta-top'), rank: MAX_RANK };

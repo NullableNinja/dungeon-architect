@@ -1,7 +1,7 @@
 import { buyAttribute } from './actions';
 import type { CompanyState } from './company';
 import { CREW_SLOTS, MAX_RANK, MONSTER_LEVEL_CAP, TUNING, UNLOCKS } from './data';
-import { DESKS, GEMS, RAID, offlineCapHours, raidIncomePerHour, reviewRaids } from './data05';
+import { DESKS, GEMS, RAID, offlineCapHours, raidPot, reviewRaids } from './data05';
 import { branchRate } from './branches'; // v1 E8: the promotion estimate counts supervisor pay
 import { TIER_UNLOCK_RANK } from './data07';
 import { DIRECTOR_TUNING } from './directors';
@@ -112,7 +112,9 @@ export function promotionEta(c: CompanyState): PromotionEta | null {
   const gold = Math.max(0, cost - Math.max(0, c.gold));
   const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1);
   const supervisors = c.dungeons.reduce((t, d) => t + (d.manager ? branchRate(c, d) : 0), 0);
-  const goldPerHour = (frontier ? raidIncomePerHour(frontier.n) : 0) + (Number.isFinite(supervisors) ? supervisors : 0);
+  // The frontier's pot at its next raid (pots grow with each raid of a dungeon) at the design raid length, plus supervisors.
+  const raidGold = frontier ? raidPot(frontier.n, frontier.raidsWon + 1, false) * 60 / RAID.raidMinutesTarget : 0;
+  const goldPerHour = raidGold + (Number.isFinite(supervisors) ? supervisors : 0);
   const raids = Math.max(0, v.review - v.raids);
   const goldMin = gold <= 0 ? 0 : goldPerHour > 0 ? (gold / goldPerHour) * 60 : Infinity;
   const raidMin = raids * RAID.raidMinutesTarget;
@@ -129,8 +131,14 @@ export function etaText(minutes: number): string {
   return `about ${h % 1 ? h.toFixed(1) : h} h`;
 }
 /**
+ * Past this many minutes the line stops quoting a figure: the estimate holds today's income still, but income climbs as
+ * the player clears dungeons (the 20 h golden save read "about 30 h" for rank 8; the same simulated player took 4.3 h).
+ */
+export const LONG_CLIMB_MINUTES = 240;
+/**
  * The rank card's goal line: the dungeon cap's reason when it holds the next rank back ("Rank 3 opens at Dungeon 3"),
- * otherwise the target with its estimate ("Rank 5: about 40 min of training", or "Rank 5 is ready: file for promotion").
+ * otherwise the target with its estimate ("Rank 5: about 40 min of training", or "Rank 5 is ready: file for promotion"),
+ * or past 4 h "Rank 8: a long climb. Clear Dungeon 13 first" (the deeper dungeon is what speeds it up).
  * Null at the top of the ladder.
  */
 export function rankGoalLine(c: CompanyState): string | null {
@@ -138,6 +146,10 @@ export function rankGoalLine(c: CompanyState): string | null {
   if (rankCapped(c)) return whyCapped(c, 'rank');
   const eta = promotionEta(c)!;
   if (eta.minutes <= 0) return `Rank ${eta.rank} is ready: file for promotion`;
+  if (eta.minutes > LONG_CLIMB_MINUTES) {
+    const frontier = c.dungeons.filter(d => !d.cleared).at(-1);
+    return frontier ? `Rank ${eta.rank}: a long climb. Clear Dungeon ${frontier.n} first` : `Rank ${eta.rank}: a long climb`;
+  }
   const what = eta.gold > 0 && eta.raids > 0 ? 'training and review raids' : eta.gold > 0 ? 'training' : 'review raids';
   return `Rank ${eta.rank}: ${etaText(eta.minutes)} of ${what}`;
 }
