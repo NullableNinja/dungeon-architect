@@ -6224,3 +6224,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-a1-005 -->
 ### 20261226-claude-v1-a1-005 — A1: art tests no longer leave `__pycache__` in art-source
 - Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a test-only change. The two A1 tests pass (9 and 5), and `git status` is clean afterwards. [Work log](worklogs/claude/20261226-claude-v1-a1-005.md).
+
+<!-- change: 20261226-claude-v1-a1-006 -->
+### 20261226-claude-v1-a1-006 — A1: Town repaint staging reviewed; `compose_repaint.py` folds the staged S1–S3 into the v2 library
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- The new heads (#77 c3f15c24, #78 ebcafa9a, #79 93a18d07) stage the repaint beside the live library and change no pixels.
+- The new `art-source/town-library/compose_repaint.py` composes them into the canonical v2 library: 82 repaint rows, 101 entries.
+- The A1 validator still fails on the art:
+  - the skyline-mid seam (0.45);
+  - six flat lit layers (glow 0–1.7%).
+- With those set aside, the library passes (101 files).
+- At integration A1 keeps its own validator and runs the script. Codex needs to make only the pixel fixes. [Work log](worklogs/claude/20261226-claude-v1-a1-006.md).
