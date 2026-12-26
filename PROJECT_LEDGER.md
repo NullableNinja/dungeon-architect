@@ -7118,3 +7118,22 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s3-014 -->
 ### 20261226-claude-v1-s3-014 — S3: E8's remaining call sites (file service record, PromotePanel)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The file's level line names the cap, and PromotePanel says where a capped grade opens. No visible change with caps off. [Work log](worklogs/claude/20261226-claude-v1-s3-014.md).
+
+<!-- change: 20261226-claude-v1-s5-010 -->
+### 20261226-claude-v1-s5-010 — S5: the rank card reads E8's caps
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `ui/hq/caps.ts` imports E8's caps API. `engine/caps.ts` is copied verbatim from claude/v1-features 724aec4, so the later merge is clean.
+- With caps on, a fresh D1 company reads "Rank cap 2 · rises at Dungeon 3", and at the cap the card shows E8's reason. With caps off, nothing changes.
+- **Gates:** tsc 0; vitest 2,664 passed, 180 skipped and 2 failed. Both failures are already on the claude/v1-ui base (art/copy data) and are reported to I1. Phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-010.md).
+
+<!-- change: 20261226-claude-v1-s5-011 -->
+### 20261226-claude-v1-s5-011 — S5: the promotion card on the kit (hq/PromotionCard)
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The Lane 4 "Promoted" card shows the lit rank badge, "Promoted · rank N of 12", the title, every changed number from promotionGains, the upgrade-cap LockChip and the next goal. Kit tokens only.
+- Gates: tsc 0; v1-hq-career 5 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-011.md).
+
+<!-- change: 20261226-claude-v1-s5-012 -->
+### 20261226-claude-v1-s5-012 — lead-owned V04App: the promotion Ceremony renders the kit card
+- Date: 2026-12-26 UTC. Actor: Claude (S5), with the lead's leave for a small separate commit to `V04App.tsx`.
+- `Ceremony` renders `<PromotionCard>` in place of the paper letter (2 lines in, 11 out). The takeover, the reward ladder, the cues, the stinger and "Back to work" are kept.
+- Gates: tsc 0; vitest 2,664 passed, 180 skipped and 2 failed (the claude/v1-ui base failures, as in -010); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-012.md).
