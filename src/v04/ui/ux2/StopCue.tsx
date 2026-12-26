@@ -8,6 +8,7 @@ import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
 import { dungeonOf } from '../../engine/dungeon';
+import { introAllows } from '../../engine/intro/progress';
 import type { RaidOutcome } from '../../engine/raid';
 
 /** A shift this long (minutes) makes the next win a good place to stop. */
@@ -16,6 +17,7 @@ const offered = new Set<string>();
 
 /** Why now is a good place to stop, or null. A clear always qualifies; the 20-minute mark once per shift. */
 export function stopReason(c: CompanyState, o: RaidOutcome, shiftStart: number | null, now: number, key: string): string | null {
+  if (!introAllows(c, 'good_stop')) return null; // v1.0 E6 (doc 74): during the Dungeon 1 walkthrough the cue waits until b11
   if (!o.won || o.abandoned) return null;
   if (o.cleared && c.dungeons.some(d => d.n === o.dungeon)) {
     const d = dungeonOf(c, o.dungeon);

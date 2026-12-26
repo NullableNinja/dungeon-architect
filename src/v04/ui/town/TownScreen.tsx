@@ -23,6 +23,8 @@ import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
+import { dismissOutcome } from '../../engine/raid';
+import { settlePettyCash } from '../../engine/pettyCash';
 import { useCue, useMusicRoute } from '../music/cues';
 import { readyForNext } from '../../engine/progression';
 import { ECON_V2 } from '../../engine/econV2';
@@ -195,10 +197,16 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   // ------------------------------------------------------------------ going in
   const onGoRef = useRef(onGo); onGoRef.current = onGo;
   const openExtraRef = useRef<(x: TownExtra) => void>(() => {});
+  /** Close a raid statement up on Dungeons, as "Back to the dungeon" does (an unopened envelope settles, never lost). */
+  const closeStatement = () => { if (company.lastOutcome && act) act(c => settlePettyCash(dismissOutcome(c)), 'tap'); };
+  const closeStatementRef = useRef(closeStatement); closeStatementRef.current = closeStatement;
   const enter = useCallback((b: Building, el: HTMLElement) => {
     const x = b.extra ? TOWN_EXTRAS.find(e => e.id === b.extra) : undefined;
     if (x) { haptic('light', el); openExtraRef.current(x); return; }
     if (!b.target) { nope(el); return; }
+    // The lead (DEMO-1): a place opens its own thing directly, so a raid statement up on Dungeons is closed first when a
+    // place other than Dungeons itself lands there (Temp Agency); on Dungeons the statement is what you came to read.
+    if (b.target.room === 'dungeons' && b.id !== 'elevator') closeStatementRef.current();
     haptic('light', el); play('town_bell'); b.prepare?.(); onGoRef.current(b.target); // the shop-door bell as the player goes in
   }, []);
   const stopsRef = useRef(stops); stopsRef.current = stops;
@@ -224,7 +232,12 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   useBack(!!feature, () => setFeature(null));
   const openExtra = (x: TownExtra) => {
     setDirectory(false); play('town_bell');
-    if (x.open.kind === 'nav') { x.open.prepare?.(); onGo(x.open.target); return; }
+    if (x.open.kind === 'nav') {
+      // DEMO-1: a raid statement up on Dungeons would cover what the row opens (Remodel); close it first, as "Back to
+      // the dungeon" does (an unopened envelope settles, never lost).
+      if (x.open.target.room === 'dungeons') closeStatement();
+      x.open.prepare?.(); onGo(x.open.target); return;
+    }
     if (x.open.kind === 'call') { x.open.run(); return; }
     const o = x.open; const entry = PREVIEW_ENTRIES.find(e => e.id === o.feature && e.label === o.label);
     if (entry && act) setFeature({ label: x.name, entry });

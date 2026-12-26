@@ -13,7 +13,8 @@
 import '../raid/statementFix.css';
 import { ECON_V2 } from '../../engine/econV2';
 import { readyForNext } from '../../engine/progression';
-import { NextCard } from '../kit'; // S2 / R2: the fix is the primary (Q1-001)
+import { NextCard } from '../kit';
+import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
@@ -107,7 +108,11 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const [fixed, setFixed] = useState(false);
   useEffect(() => { setFixed(false); }, [o]);
   const lossRead = useMemo(() => (!o.won && !o.abandoned ? safeLossRead(company, o) : null), [o, company]);
-  const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && lossRead?.fix.kind === 'apply';
+  // The lead (Q1 report 02): when the loss read gives no fix to apply (a herding tip), the best fix still leads if there is
+  // one (raid/BestFix: the same advice ranking as the Menu's answer and the first-raid card).
+  const altFix = useMemo(() => (!o.won && !o.abandoned && lossRead && lossRead.fix.kind !== 'apply' ? bestFix(company, o.dungeon) : null), [o, company, lossRead]);
+  const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
+  const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && !!dockFix;
   const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
   const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
   const wasOpen = useRef(gateOpen);
@@ -186,7 +191,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
         : relocateFrom !== null
           ? <button type="button" className="v4-primary pa-next" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, nextN, Date.now()), 'level')}>Relocate team from {nameOf(dungeonOf(company, relocateFrom))}</button>
           : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
-      {nextStaffed && fixFirst && lossRead?.fix.kind === 'apply' && (() => { const fix = lossRead.fix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
+      {nextStaffed && fixFirst && dockFix && (() => { const fix = dockFix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
           onClick={() => { act(fix.apply, 'level'); setFixed(true); armTapShield(); /* REX29-03 */ }}>
           <span className="pa-next-label"><b>Do it: {fix.title}</b><small>{fix.cost}{forecast?.raidNo ? ` · before raid ${forecast.raidNo}` : ''}</small></span></button>; })()}
     </div>

@@ -295,4 +295,18 @@ describe('the Town screen', () => {
       expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy();
     } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
   });
+  it('the lead (DEMO-1): with a raid statement up, Remodel and Temp Agency close it first; the Dungeons place keeps it', () => {
+    const c = { ...setShowAllFeatures(load('3h'), true), lastOutcome: { dungeon: 1 } } as unknown as CompanyState;
+    const acted: unknown[] = []; const went: NavTarget[] = [];
+    render(c, t => went.push(t), (fn => { acted.push(fn); }) as Act);
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+    reactAct(() => { document.querySelector<HTMLButtonElement>('[role="dialog"] [data-extra="remodel"]')!.click(); });
+    expect(acted).toHaveLength(1); // the statement closed
+    expect(went.at(-1)).toEqual({ room: 'dungeons' });
+    takeRemodelRequest();
+    const n = acted.length;
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); }); // walk or go in: never closes it
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); });
+    expect(acted).toHaveLength(n);
+  });
 });
