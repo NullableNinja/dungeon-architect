@@ -1,4 +1,5 @@
 import { bump } from './lifetime';
+import { ladderFactor, rankDungeon } from './econV2'; // E1b: economy v2, every sink on the ladder (×1 off)
 import type { DungeonState } from './dungeon';
 import { talentBonus } from './talents';
 import { createRng } from '../../engine/rng';
@@ -157,8 +158,8 @@ export function grantMythic(c: CompanyState, uid: string): CompanyState {
 // ---------- promotion by merge ----------
 /** Gold fee to promote from `rarity` to the next one. */
 /** v0.8 (doc 34 minor): the fee follows the best rank the company ever reached, so it doesn't drop right after a buyout. */
-export const promoteFee = (c: Pick<CompanyState, 'rank' | 'milestones'>, rarity: MonsterRarity) =>
-  Math.round(PROMOTE.feeBase * PROMOTE.feeTierGrowth ** rarityIndex(rarity) * PROMOTE.feeRankGrowth ** (bestRank(c) - 1));
+export const promoteFee = (c: Pick<CompanyState, 'rank' | 'milestones'> & { dungeons?: readonly Pick<DungeonState, 'n'>[] }, rarity: MonsterRarity) =>
+  Math.round(Math.min(1e300, PROMOTE.feeBase * PROMOTE.feeTierGrowth ** rarityIndex(rarity) * PROMOTE.feeRankGrowth ** (bestRank(c) - 1) * ladderFactor(Math.max(rankDungeon(bestRank(c)), c.milestones?.cleared ?? 1, ...(c.dungeons ?? []).map(d => d.n))))); // E1b: economy v2 ladder at the deepest dungeon open (doc 70 §3.6.3; ×1 off)
 /** Rarity a merge would reach, or null when this rarity can't be promoted by merging (epic and above). */
 export function promotionTarget(rarity: MonsterRarity): MonsterRarity | null {
   const up = nextRarity(rarity);

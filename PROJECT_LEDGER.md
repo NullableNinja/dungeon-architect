@@ -6375,3 +6375,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - wall 30–40 h 53.8%;
   - dedicated longest starved ≤ 28.4 min (was 155–435).
 - Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-016.md).
+
+<!-- change: 20261226-claude-v1-e1-017 -->
+### 20261226-claude-v1-e1-017 — E1b: roster.ts hook: the Merger fee on the v2 ladder (×1 off)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. A one-line hook in E8's hook file, in its own commit; E8 told. [Work log](worklogs/claude/20261226-claude-v1-e1-017.md).
