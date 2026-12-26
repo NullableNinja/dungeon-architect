@@ -5516,7 +5516,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-redesign-orch-017 -->
 ### 20261226-claude-redesign-orch-017 — Redesign v2 phase 3: merge Lane 1 (core loop)
-- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 67c39b9 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-017.md).
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 67c39b9 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-017.md).
 
 <!-- change: 20261226-claude-redesign-l2-001 -->
 ### 20261226-claude-redesign-l2-001 — Redesign v2 Lane 2: the crew rooms audit (before)
@@ -5564,7 +5564,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-redesign-orch-018 -->
 ### 20261226-claude-redesign-orch-018 — Redesign v2 phase 3: merge Lane 2 (crew)
-- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane2` @ 7e52183 (folder `docs/proposals/redesign-v2/lane2`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-018.md).
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane2` @ 7e52183 (folder `docs/proposals/redesign-v2/lane2`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-018.md).
 
 <!-- change: 20261226-claude-redesign-l3-001 -->
 ### 20261226-claude-redesign-l3-001 — Redesign v2 Lane 3 (gear and money): audit of v0.30.0
@@ -5633,7 +5633,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-redesign-orch-019 -->
 ### 20261226-claude-redesign-orch-019 — Redesign v2 phase 3: merge Lane 3 (gear and money)
-- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane3` @ 3888a0c (folder `docs/proposals/redesign-v2/lane3`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-019.md).
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane3` @ 3888a0c (folder `docs/proposals/redesign-v2/lane3`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-019.md).
 
 <!-- change: 20261226-claude-redesign-l4-001 -->
 ### 20261226-claude-redesign-l4-001 — Redesign v2 Lane 4: audit of the company rooms on v0.30.0
@@ -5682,7 +5682,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-redesign-orch-020 -->
 ### 20261226-claude-redesign-orch-020 — Redesign v2 phase 3: merge Lane 4 (the company)
-- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane4` @ 7839fbd (folder `docs/proposals/redesign-v2/lane4`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-020.md).
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane4` @ 7839fbd (folder `docs/proposals/redesign-v2/lane4`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-020.md).
 
 <!-- change: 20261226-claude-redesign-l5-001 -->
 ### 20261226-claude-redesign-l5-001 — Redesign v2 Lane 5: Competitor Analysis audit and prototype
@@ -5730,7 +5730,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-redesign-orch-021 -->
 ### 20261226-claude-redesign-orch-021 — Redesign v2 phase 3: merge Lane 5 (side games and help)
-- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ 8b96847 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-021.md).
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ 8b96847 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-021.md).
 
 <!-- change: 20261226-claude-endless-001 -->
 ### 20261226-claude-endless-001 — The Endless Dungeon and PvP: design (doc 71) and kit prototype
@@ -5784,7 +5784,7 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-redesign-orch-022 -->
 ### 20261226-claude-redesign-orch-022 — Redesign v2 phase 3: merge the Endless Dungeon and PvP
-- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 0c5cc73 (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-022.md).
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 0c5cc73 (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-022.md).
 
 <!-- change: 20261226-claude-events-001 -->
 ### 20261226-claude-events-001 — Live events proposal: every roll matters, a weekly rotation, one daily job (doc 72)
@@ -5819,4 +5819,71 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-redesign-orch-023 -->
 ### 20261226-claude-redesign-orch-023 — Redesign v2 phase 3: merge Live events
-- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/live-events` @ bcefc4c (folder `docs/proposals/redesign-v2/events`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-023.md).
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/live-events` @ bcefc4c (folder `docs/proposals/redesign-v2/events`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-023.md).
+
+<!-- change: 20261226-claude-decisions-007 -->
+### 20261226-claude-decisions-007 — Tommy's Redesign v2, Economy v2, Endless/PvP, live events, merge map and monetization decisions
+- Date: 2026-12-26 UTC. Actor: Claude (lead), recording Tommy's direction.
+- Six decision rows added to the decisions log in `docs/43_V1_PLAN.md`: Redesign v2, Economy v2, the Endless Dungeon, live events, the system and currency merge map (gems kept as premium), and monetization (gems for sale plus ad-free).
+- Work in flight, on cloud sessions:
+  - `claude/redesign-v2`: orchestrator and five lanes;
+  - `claude/economy-v2` (doc 70);
+  - `claude/endless-pvp` (doc 71);
+  - `claude/live-events` (doc 72);
+  - the monetization and platform plan (doc 73). [Work log](worklogs/claude/20261226-claude-decisions-007.md).
+
+<!-- change: 20261226-claude-monetize-001 -->
+### 20261226-claude-monetize-001 — Doc 73: monetization and platform plan, and the Treasury gem shop prototype
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- [Doc 73](docs/73_MONETIZATION_AND_PLATFORM.md): gems buy looks and time, never PvP power (rule T1); gems never buy a random reward (T2: today's gem chests and contracts must move to earned currencies before gems are sold); ~50 free gems a week (~85 with optional ads); five packs $0.99–$49.99, a $2.99 Welcome Packet, a non-renewing $4.99 Expense Account; rewarded ads only (no interstitials, 8 a day); ad-free "Do Not Disturb sign" $4.99 that pays ad bonuses automatically within the same caps.
+- Platform: (c) both, phased: Android then iOS via Capacitor with store purchases (RevenueCat) and AdMob rewarded; the PWA stays free with no ads or web shop at first; one backend shared with PvP (doc 71, Supabase). ~6–9 weeks to Android plus a 14-day closed test; ~3 more to iOS; running costs ~$400–$650 in year one; revenue estimate a few hundred to a few thousand dollars in year one (estimate, not forecast).
+- Prototype: `docs/proposals/redesign-v2/shop/index.html` on the Redesign v2 kit (kit and LANGUAGE.md copied byte-identical from `claude/redesign-v2` 1b333f9).
+- **Open for Tommy:** decisions T1–T12 in doc 73 §0. Docs 70–72 must confirm earn rates, PvP matching and the shared backend. [Work log](worklogs/claude/20261226-claude-monetize-001.md).
+
+<!-- change: 20261226-claude-monetize-002 -->
+### 20261226-claude-monetize-002 — Doc 73 post-launch plan (season pass, notifications, accounts, analytics, remote config, crashes, localization, soft launch)
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 73 §11–§19 cover Tommy's approved post-launch list. The season pass runs on the live-events seasons: a free Staff Track and a $7.99 Executive Track, with late buyers unlocking every tier reached, no gem tier skips and no PvP effect. Push notifications are local first, opt-in and capped at 2 a day. Analytics are opt-in on our own backend. Remote config is version-stamped so replays stay deterministic. Crash reporting uses Sentry, plus a ~$120 low-end Android phone and a test plan. The localization audit finds ~60K words in total, ~37% outside `src/v04/content`; extraction takes 2–3 weeks and a reviewed language costs ~$1.5–3K. Soft launch is Android in Canada and the Philippines for 4–6 weeks, with a go/no-go at D1 ≥ 30% and D7 ≥ 10%.
+- New decisions T13–T19 are in §0. The shop prototype is updated to the newer Redesign v2 kit (68194f5) and its "tacky" and earned-route rules, and gains a season row.
+- **Open for Tommy:** decisions T1–T19. [Work log](worklogs/claude/20261226-claude-monetize-002.md).
+
+<!-- change: 20261226-claude-monetize-003 -->
+### 20261226-claude-monetize-003 — Doc 73 lined up with doc 71 and the Redesign v2 glossary
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 71 (reported at claude/endless-pvp da8cf0e) adopts the no-PvP-power rule T1 and matches by tier ±1 and power ±25%, so time skips need no harder cap. Doc 73 §4.2 merges the purchase tables with doc 71's PvP tables in one backend (still Tommy's T7).
+- Redesign v2 accepted the Treasury store and four glossary terms; the shop prototype's controls now use "Sponsored memo" (no "watch ad"). Kit refreshed to 3637b58. [Work log](worklogs/claude/20261226-claude-monetize-003.md).
+
+<!-- change: 20261226-claude-monetize-004 -->
+### 20261226-claude-monetize-004 — Doc 73: cloud saves checked by accept_save before PvP uses them
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 73 §4.2 now mirrors doc 71's correction. A server function `accept_save` checks each cloud-save upload against the previous one: progress must be bounded by play time and purchases, bought gems are capped at gem_ledger, and the rules version is pinned. PvP snapshots come only from saves that pass. A refused save still plays locally. [Work log](worklogs/claude/20261226-claude-monetize-004.md).
+
+<!-- change: 20261226-claude-monetize-005 -->
+### 20261226-claude-monetize-005 — Free season track renamed Payroll Track
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Redesign v2's glossary bans "staff" on controls, so doc 73 and the shop prototype now call the free season track the **Payroll Track**. [Work log](worklogs/claude/20261226-claude-monetize-005.md).
+
+<!-- change: 20261226-claude-monetize-006 -->
+### 20261226-claude-monetize-006 — Season pass matched to the 7-week live-events season
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 73 §11 now follows doc 72 §8, which runs 7-week seasons (Season 1: 28 Dec – 14 Feb). Each tier costs 100 Merit and each claimed step of the weekly 30-step event track pays 40 Merit. A 3-session player reaches tier 30 in week 5, with double Merit for players behind pace. The pass pays no gold.
+- Free gems now come to ~56 a week from play and ~91 with ads (event track 10, album ~17, Payroll Track ~14, Memo 15). An event roll is one Raffle Ticket with its odds shown. The calendar is seeded and works offline; remote config only overrides it. This is the final hand-back for doc 73; Tommy's decisions T1–T19 remain open. [Work log](worklogs/claude/20261226-claude-monetize-006.md).
+
+<!-- change: 20261226-claude-monetize-007 -->
+### 20261226-claude-monetize-007 — Season pass: no gold on the paid track
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 72's simulator found that 2-hour Expedites in the pass push event gold past its 15% band. Doc 73 §11 now gives the free Payroll Track 2 Expedites of 30 minutes each (+2.0%, which fits) and gives the Executive Track cosmetics instead, so buying the pass never buys gold. [Work log](worklogs/claude/20261226-claude-monetize-007.md).
+
+<!-- change: 20261226-claude-monetize-008 -->
+### 20261226-claude-monetize-008 — The gem shop prototype becomes the Store inside the Treasury
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Redesign v2 review round 3 found one clash: Lane 3 already owns the Treasury room. `shop/index.html` is now a drill-in called **Store**, with a "‹ Treasury" back button, and its title appears once. Kit refreshed to 9733596. Every live check passes except the accepted word-count warning. [Work log](worklogs/claude/20261226-claude-monetize-008.md).
+
+<!-- change: 20261226-claude-monetize-009 -->
+### 20261226-claude-monetize-009 — Timer ad placement marked future-only
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The game has no countdown timers today (Redesign v2 lanes 3 and 4). So the "30 min off a timer" rewarded ad and the timer part of gem time skips in doc 73 are future-only. Three ad placements remain live: the away sheet, the wallet Gems row and the event roll screen. [Work log](worklogs/claude/20261226-claude-monetize-009.md).
+
+<!-- change: 20261226-claude-redesign-orch-024 -->
+### 20261226-claude-redesign-orch-024 — Redesign v2 phase 3: merge the gem shop and ads
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/monetization` @ da8caec (folder `docs/proposals/redesign-v2/shop`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator; three stray root PNGs (20h-b.png, 20h-c.png, season.png) left out. [Work log](worklogs/claude/20261226-claude-redesign-orch-024.md).
