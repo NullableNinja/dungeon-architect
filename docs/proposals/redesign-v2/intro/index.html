@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Dungeon 1 walkthrough · Dungeon Architect</title>
+<!--
+  The Dungeon 1 guided walkthrough (docs/74_DUNGEON1_INTRO.md), every beat as a screen state, playable from the premise
+  to "Ready for Dungeon 2". Built with the Redesign v2 kit (../kit/). Open the file directly (file://); no build.
+  Play it: tap the highlighted control on each screen. The state strip above the phone jumps to any beat.
+-->
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .ix-top { position: absolute; z-index: 30; top: var(--ix-top, 60px); right: var(--s3); display: flex; gap: var(--s2); align-items: center; }
+  .ix-skip { min-height: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); background: rgb(255 247 234 / .92); color: var(--text-2); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: var(--lift-1); }
+  .ix-beat { font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-on-dark); background: rgb(36 28 26 / .7); padding: 6px 10px; border-radius: var(--r-pill); }
+  .ix-light .ix-beat { color: var(--text-2); background: var(--surface-tab); }
+
+  /* the board scene */
+  .ix-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) center / cover; }
+  .ix-board { position: absolute; left: 50%; top: 50%; width: 338px; height: 338px; transform: translate(-50%, -46%); }
+  .ix-t { position: absolute; width: 80px; height: 80px; border-radius: var(--r-card); background: var(--surface-card) center / cover; box-shadow: 0 3px 0 var(--edge-dk), var(--lift-1); }
+  .ix-t > img.ix-tile { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+  .ix-t.is-covered > img.ix-tile { filter: grayscale(1) opacity(.35); }
+  .ix-t.is-covered::after { content: ''; position: absolute; left: 10px; right: 10px; top: 34px; height: 14px; background: var(--surface-folder); opacity: .9; transform: rotate(-12deg); box-shadow: var(--lift-1); }
+  .ix-t .ix-mon { position: absolute; right: -6px; bottom: -4px; width: 46px; height: 46px; }
+  .ix-t.is-hl, .ix-heart.is-hl { box-shadow: 0 0 0 4px var(--role-select-lt), 0 0 0 8px rgb(140 190 230 / .35), var(--lift-2); }
+  .ix-t.is-fire { box-shadow: 0 0 0 4px var(--role-action), var(--lift-2); }
+  .ix-t.is-fire::before { content: '−55'; position: absolute; z-index: 3; left: 50%; top: -18px; transform: translateX(-50%); font: 400 var(--t-h2)/1 var(--f-hand); color: var(--role-danger-ink); background: var(--surface-card); padding: 2px 6px; border-radius: var(--r-chit); animation: ix-rise 900ms var(--e-out) infinite alternate; }
+  .ix-heart { position: absolute; left: 86px; top: 86px; width: 166px; height: 166px; border-radius: var(--r-card); background: var(--surface-card); box-shadow: 0 4px 0 var(--edge-dk), var(--lift-2); display: grid; place-items: center; }
+  .ix-heart > img.ix-tile { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; opacity: .9; }
+  .ix-heart .ix-mon { position: relative; width: 92px; height: 92px; }
+  .ix-heart small { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font: 800 var(--t-caption)/1 var(--f-body); color: var(--text); }
+  .ix-party img { width: 100%; height: 100%; }
+  .ix-party { position: absolute; z-index: 4; width: 58px; height: 58px; transition: left var(--m-push) var(--e-emph), top var(--m-push) var(--e-emph); filter: drop-shadow(0 3px 2px rgb(0 0 0 / .4)); }
+  .ix-fork { position: absolute; z-index: 3; left: 200px; top: 176px; width: 74px; height: 10px; border-radius: var(--r-pill); background: repeating-linear-gradient(90deg, var(--role-select-lt) 0 10px, transparent 10px 16px); transform: rotate(180deg); }
+  .ix-alarm { position: absolute; inset: 0; z-index: 2; border: 6px solid var(--role-premium); border-radius: 0; pointer-events: none; animation: ix-pulse 900ms ease-in-out infinite alternate; }
+  .ix-coachpos { position: absolute; z-index: 20; }
+  .ix-coachpos .k-coach { font: 700 var(--t-body)/1.3 var(--f-body); }
+  .ix-coachpos .k-coach--up::after { left: var(--ax, 24px); }
+  .ix-coachpos .k-coach--down::after { left: var(--ax, 24px); }
+  @keyframes ix-rise { from { transform: translate(-50%, 0); } to { transform: translate(-50%, -6px); } }
+  @keyframes ix-pulse { from { opacity: .35; } to { opacity: .9; } }
+  :root[data-motion='reduced'] .ix-t.is-fire::before, :root[data-motion='reduced'] .ix-alarm, :root[data-motion='reduced'] .ix-pulse { animation: none; }
+
+  /* party card + status */
+  .ix-pcard { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: var(--s2); margin: var(--s2) var(--gutter) 0; padding: 6px var(--s3) 6px 6px; border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); }
+  .ix-pcard img { width: 48px; height: 48px; }
+  .ix-pcard b { display: block; font: 800 var(--t-title)/1.1 var(--f-body); }
+  .ix-pcard small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .ix-hp { height: 6px; margin-top: 4px; border-radius: var(--r-pill); background: rgb(35 48 75 / .15); overflow: hidden; }
+  .ix-hp i { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--role-action); }
+  .ix-hp.is-crew i { background: var(--role-crew); }
+
+  /* raid dock */
+  .ix-dock { flex: none; display: grid; grid-template-columns: 76px 1fr 76px; gap: var(--s2); align-items: center; padding: var(--s2) var(--gutter) var(--s4); background: var(--frame-dk); }
+  .ix-roll { width: 100%; }
+  .ix-roll img { width: 28px; height: 28px; margin-right: 6px; vertical-align: middle; filter: brightness(1.6); }
+  .ix-mode { min-height: 56px; border: 0; border-radius: var(--r-card); background: var(--surface-tab); color: var(--text); font: 800 var(--t-caption)/1.15 var(--f-body); box-shadow: 0 3px 0 var(--edge-dk); display: grid; place-items: center; gap: 2px; padding: 4px; }
+  .ix-mode img { width: 24px; height: 24px; }
+  .ix-mode.ix-pulse { box-shadow: 0 0 0 3px var(--role-select-lt), 0 3px 0 var(--edge-dk); animation: ix-pulse 800ms ease-in-out infinite alternate; }
+  .ix-mode-ph { min-height: 56px; }
+
+  /* battle */
+  .ix-fight { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) center / cover; }
+  .ix-side { position: absolute; bottom: 150px; display: flex; gap: 2px; align-items: flex-end; }
+  .ix-side.is-crew { left: 10px; } .ix-side.is-heroes { right: 10px; }
+  .ix-unit { position: relative; display: grid; justify-items: center; width: 92px; }
+  .ix-unit img { width: 92px; height: 92px; }
+  .ix-side.is-heroes .ix-unit img { transform: scaleX(-1); }
+  .ix-unit .ix-hp { width: 80px; }
+  .ix-unit b { font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-on-dark); text-shadow: 0 1px 2px rgb(0 0 0 / .8); }
+  .ix-unit.is-down img { filter: grayscale(1) opacity(.45); transform: rotate(-80deg) translateY(20px); }
+  .ix-side.is-heroes .ix-unit.is-down img { transform: scaleX(-1) rotate(-80deg) translateY(20px); }
+  .ix-dmg { position: absolute; top: -8px; font: 400 var(--t-h2)/1 var(--f-hand); color: var(--surface-card); text-shadow: 0 2px 0 var(--role-danger-ink); animation: ix-rise 700ms var(--e-out) infinite alternate; }
+  .ix-fightbar { position: absolute; left: var(--gutter); right: var(--gutter); top: var(--s3); display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s2); align-items: center; color: var(--text-on-dark); font: 800 var(--t-caption)/1 var(--f-body); }
+  .ix-fightbar .ix-hp { height: 10px; }
+  .ix-result { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%) rotate(-6deg); width: 240px; }
+
+  /* results / summary */
+  .ix-sum { display: grid; justify-items: center; gap: var(--s2); padding: var(--s4) var(--gutter) 0; text-align: center; }
+  .ix-sum .ix-stamp { width: 200px; height: 100px; object-fit: contain; }
+  .ix-sum h2 { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); }
+  .ix-sum .k-amt { font-size: 1.75rem; }
+  .ix-sum .k-amt img { width: 32px; height: 32px; }
+  .ix-prog { width: 100%; display: grid; gap: 6px; margin-top: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .ix-prog-row { display: flex; justify-content: space-between; font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .ix-pips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .ix-pips i { height: 10px; border-radius: var(--r-pill); background: rgb(35 48 75 / .12); }
+  .ix-pips i.on { background: var(--role-crew); }
+
+  /* town */
+  .ix-town { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) top center / cover; }
+  .ix-road { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: center / cover; }
+  .ix-bld { position: absolute; bottom: 92px; display: grid; justify-items: center; border: 0; background: none; padding: 0; }
+  .ix-bld img { display: block; }
+  .ix-bld.is-empty img { filter: grayscale(1) brightness(.6) opacity(.5); }
+  .ix-bld.is-hl img { filter: drop-shadow(0 0 10px var(--role-select-lt)) drop-shadow(0 0 2px var(--role-select-lt)); }
+  .ix-bld span { margin-top: -6px; padding: 4px 10px; border-radius: var(--r-chit); background: var(--surface-card); font: 800 var(--t-caption)/1 var(--f-body); color: var(--text); box-shadow: var(--lift-1); }
+
+  /* rows */
+  .ix-cands { display: grid; gap: var(--s2); margin-top: var(--s2); }
+  .ix-cand { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: var(--s3); min-height: 76px; padding: var(--s2) var(--s3) var(--s2) var(--s2); border: 0; border-radius: var(--r-card); background: var(--surface-card); text-align: left; color: var(--text); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .ix-cand[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-2); }
+  .ix-cand img { width: 64px; height: 64px; }
+  .ix-cand b { display: block; font: 800 var(--t-title)/1.1 var(--f-body); }
+  .ix-cand small { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .ix-attr { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .ix-attr img { width: 48px; height: 48px; }
+  .ix-attr b { display: block; font: 800 var(--t-title)/1.1 var(--f-body); }
+  .ix-attr small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .ix-delta { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--role-crew-ink); }
+  .ix-crewstrip { display: flex; gap: var(--s2); justify-content: center; margin-top: var(--s4); }
+  .ix-crewstrip > div { display: grid; justify-items: center; width: 84px; padding: 6px 4px; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .ix-crewstrip img { width: 60px; height: 60px; }
+  .ix-crewstrip small { font: 800 var(--t-caption)/1.1 var(--f-body); }
+  .ix-tray { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--gutter); background: var(--frame); color: var(--text-on-dark); font: 700 var(--t-caption)/1.2 var(--f-body); }
+  .ix-tray img { width: 48px; height: 48px; }
+  .ix-tray button { margin-left: auto; }
+  .ix-bust { width: 132px; height: 132px; border-radius: 50%; background: var(--surface-folder); box-shadow: var(--lift-2); }
+  .ix-quote { max-width: 300px; padding: var(--s3) var(--s4); border-radius: var(--r-card); background: var(--surface-card); color: var(--text); font: 700 var(--t-body)/1.35 var(--f-body); box-shadow: var(--lift-1); }
+  .ix-choice3 { --n: 3; }
+  .ix-choice3 > button { min-height: 120px; }
+  .ix-choice3 img, .ix-fork-opt img { width: 40px; height: 40px; }
+  .ix-sheet-card { position: absolute; left: 0; right: 0; bottom: 0; z-index: 12; padding: var(--s3) var(--gutter) var(--s4); border-radius: 14px 14px 0 0; background: var(--surface-sheet); box-shadow: var(--lift-3); }
+  .ix-sheet-card h2 { margin: 0 0 var(--s2); font: 400 var(--t-h1)/1 var(--f-brush); }
+  .ix-d2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s2); }
+  .ix-dcard { position: relative; display: grid; gap: 4px; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .ix-dcard img.ix-dimg { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; }
+  .ix-dcard b { font: 800 var(--t-title)/1.1 var(--f-body); }
+  .ix-dcard small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .ix-dcard.is-next img.ix-dimg { filter: grayscale(.4) brightness(.8); }
+  .ix-dcard .ix-stampmini { position: absolute; right: 6px; top: 70px; width: 96px; height: 48px; transform: rotate(-8deg); }
+  .ix-bar5-empty { visibility: hidden; }
+</style>
+</head>
+<body>
+<script>
+(function () {
+  const BEATS = [
+    ['b0', 'b0 Premise'], ['b1', 'b1 Roll'], ['b1a', 'b1 Trap'], ['b1b', 'b1 Fight'], ['b1s', 'b1 Speed'], ['b1c', 'b1 Boss alarm'],
+    ['b2', 'b2 Results'], ['b3a', 'b3 Raid 2 odds'], ['b3b', 'b3 Close fight'], ['b3', 'b3 Safe loss'],
+    ['b4a', 'b4 Town'], ['b4b', 'b4 Tavern'], ['b4c', 'b4 Hired'], ['b4d', 'b4 Post'],
+    ['b5', 'b5 Upgrade'], ['b5b', 'b5 Upgraded'], ['b6a', 'b6 Auto'], ['b6b', 'b6 Card shrine'], ['b6', 'b6 Results'],
+    ['b7', 'b7 Fork'], ['b7b', 'b7 Gear'], ['b8a', 'b8 Boss post'], ['b8b', 'b8 Champion'],
+    ['b9', 'b9 Cleared'], ['b9b', 'b9 Supervisor'], ['b9c', 'b9 Story beat'], ['b10', 'b10 Soft wall'], ['b11', 'b11 Ready'], ['skip', 'Skip tour sheet'],
+  ];
+  const TOUR = { b0: 1, b1: 2, b1a: 2, b1b: 2, b1s: 2, b1c: 2, b2: 3, b3a: 4, b3b: 4, b3: 4, b4a: 5, b4b: 5, b4c: 5, b4d: 5, b5: 6, b5b: 6, b6a: 7, b6b: 7, b6: 7, b7: 8, b7b: 8, b8a: 9, b8b: 9, b9: 10, b9b: 10, b9c: 10, b10: 11, b11: 12, skip: 2 };
+  // Which bottom-bar tabs exist at each beat (doc 74 §4: tabs arrive with their beat).
+  const TABS_AT = (s) => {
+    const i = BEATS.findIndex(([k]) => k === s);
+    const at = (k) => i >= BEATS.findIndex(([x]) => x === k);
+    return { town: at('b4a'), dungeons: at('b4d'), crew: at('b7b'), hq: at('b5') };
+  };
+  // Gold through the tour (draft numbers, doc 74 §6): 150, +50, −180 (Might Lv 3), +250, +400, +600, +1,000.
+  const GOLD = { b0: 0, b1: 0, b1a: 0, b1b: 0, b1s: 0, b1c: 0, b2: 150, b3a: 150, b3b: 150, b3: 200, b4a: 200, b4b: 200, b4c: 200, b4d: 200, b5: 200, b5b: 200, b6a: 20, b6b: 20, b6: 270, b7: 270, b7b: 670, b8a: 670, b8b: 670, b9: 2270, b9b: 2282, b9c: 2282, b10: 2282, b11: 2282, skip: 0 };
+
+  const SPR = {
+    nork: 'monsters/goblin_grunt_a_03.webp', norma: 'monsters/skeleton_clerk_a_05.webp', brick: 'monsters/ogre_bouncer_a_02.webp',
+    fizzle: 'monsters/imp_marketing_a_04.webp', lattice: 'monsters/spider_hr_a_01.webp',
+    garran: 'v05/characters/barbarian_a_01.webp', knight: 'characters/knight_a_01.webp', cleric: 'characters/cleric_a_01.webp',
+    ranger: 'characters/ranger_a_01.webp', paladin: 'characters/paladin_a_01.webp', champ: 'v05/characters/knight_a_03.webp',
+  };
+  const spr = (K, key, alt = '', cls = '') => {
+    const p = SPR[key]; const g = p.startsWith('v05/');
+    return K.sprite(p, alt, { game: g }).replace('class="ds-art k-sprite', `class="ds-art k-sprite ${cls}`);
+  };
+
+  // 12-tile ring on a 4×4 grid, clockwise from the door (bottom-left). Centre = the Dungeon Heart (the one boss room).
+  const POS = [[0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3]];
+  const KIND = ['start', 'corridor', 'trap', 'corner', 'minion_room', 'card_shrine', 'memo', 'minion_room', 'corridor', 'vault', 'trap', 'campfire'];
+  const COVERED_D1 = [6, 9, 11]; // memo, vault, campfire: Dungeon 2 (doc 74 §6)
+  function board(K, o = {}) {
+    const tiles = POS.map(([c, r], i) => {
+      const covered = COVERED_D1.includes(i) || (i === 5 && !o.shrine);
+      const mon = i === 4 ? spr(K, 'nork', 'Nork', 'ix-mon') : i === 7 && o.brick && !o.brickBoss ? spr(K, 'brick', 'Brick', 'ix-mon') : '';
+      const cls = ['ix-t', covered ? 'is-covered' : '', o.hl === i ? 'is-hl' : '', o.fire === i ? 'is-fire' : ''].join(' ');
+      const tap = o.tap === i ? ` role="button" tabindex="0" class="${cls} ds-press" data-goto-state="${o.tapTo}" aria-label="${o.tapLabel}"` : ` class="${cls}"`;
+      return `<div${tap} style="left:${c * 86}px;top:${r * 86}px">${K.icon('tiles/basement-' + KIND[i] + '.webp', covered ? 'Under construction' : KIND[i].replace('_', ' '), 'ix-tile')}${mon}</div>`;
+    }).join('');
+    const bossMon = o.brickBoss ? spr(K, 'brick', 'Brick', 'ix-mon') : spr(K, 'norma', 'Norma', 'ix-mon');
+    const heartAttrs = o.tap === 'boss' ? ` role="button" tabindex="0" class="ix-heart ds-press is-hl" data-goto-state="${o.tapTo}" aria-label="${o.tapLabel}"` : ` class="ix-heart${o.hl === 'boss' ? ' is-hl' : ''}"`;
+    const heart = `<div${heartAttrs}>${K.icon('tiles/basement-final.webp', '', 'ix-tile')}${bossMon}<small>Boss room</small></div>`;
+    let party = '';
+    if (o.party != null) {
+      const [c, r] = o.party === 'boss' ? [1.5, 1.5] : POS[o.party];
+      party = `<div class="ix-party" style="left:${c * 86 + 11}px;top:${r * 86 - 18}px">${spr(K, o.hero || 'garran', 'The party')}</div>`;
+    }
+    const fork = o.fork ? '<i class="ix-fork" aria-hidden="true"></i>' : '';
+    return `<div class="ix-board">${tiles}${heart}${fork}${party}</div>${o.alarm ? '<div class="ix-alarm" aria-hidden="true"></div>' : ''}`;
+  }
+  const coach = (K, text, { top, left, arrow = 'down', ax = 24 }) => `<div class="ix-coachpos" style="top:${top}px;left:${left}px;--ax:${ax}px">${K.coach(text, { arrow })}</div>`;
+  const top = (s, light = false, y = 0) => `<div class="ix-top${light ? ' ix-light' : ''}"${y ? ` style="--ix-top:${y}px"` : ''}><span class="ix-beat">Tour ${TOUR[s]} of 12</span><button type="button" class="ix-skip ds-press" data-open="ix-skipsheet">Skip tour</button></div>`;
+  const hud = (K, s) => K.hud({ rank: 1, ring: ['b9', 'b9b', 'b10', 'b11'].includes(s) ? 1 : 0.2, gold: GOLD[s], second: null });
+  function bar(K, s, active, { compact = false, badge = {} } = {}) {
+    const t = TABS_AT(s);
+    const tab = (id, label, img) => t[id]
+      ? `<button type="button" class="ds-tab ds-press" ${id === active ? 'aria-current="page"' : ''} data-act="tab" data-tab="${id}">${K.icon(img, '')}<span>${label}</span>${badge[id] ? '<i class="ds-badge ds-badge--dot"></i>' : ''}</button>`
+      : '<span class="ix-bar5-empty" aria-hidden="true"></span>';
+    return `<nav class="ds-bar5" aria-label="Main">${tab('town', 'Town', 'town/tavern-base.webp')}${tab('dungeons', 'Dungeons', 'ui/ui-dungeons.webp')}` +
+      `<button type="button" class="ds-defend ds-press${compact ? ' ds-defend--compact' : ''}" data-act="defend"><b>Defend</b><small>Raid ${raidNo(s)} of 5</small></button>` +
+      `${tab('crew', 'Crew', 'ui/ui-crew.webp')}${tab('hq', 'HQ', 'ui/ui-company.webp')}</nav>`;
+  }
+  const RAID_AT = { b3a: 2, b3b: 2, b3: 3, b4a: 3, b4b: 3, b4c: 3, b4d: 3, b5: 3, b5b: 3, b6a: 3, b6b: 3, b6: 4, b7: 4, b7b: 5, b8a: 5, b8b: 5, b9: 5, b9b: 5, b9c: 5, b10: 5, b11: 5 };
+  const raidNo = (s) => RAID_AT[s] || (s === 'b2' ? 2 : 1);
+
+  // ------------------------------------------------------------------ screens
+  function raidScreen(K, s, { raid, turn, party, hero = 'garran', heroName = 'Garran', heroes = 1, hp = 1, odds = 'easy', oddsW = 'Easy', board: bo = {}, coachHtml = '', dock = {}, sheet = '' }) {
+    const status = `<div class="k-status"><span><b>Raid ${raid} of 5</b> · turn ${turn} of 12 · the alarm rings at 12</span></div>`;
+    const pcard = `<div class="ix-pcard">${spr(K, hero, '')}<span><b>${heroName}</b><small>${heroes === 1 ? '1 hero' : heroes + ' heroes'} · <span class="k-odds" data-odds="${odds}">${oddsW}</span></small><div class="ix-hp"><i style="--v:${hp}"></i></div></span><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Party file: the full report lives here">Party file</button></div>`;
+    const speed = dock.speed ? `<button type="button" class="ix-mode ds-press${dock.speedPulse ? ' ix-pulse' : ''}" ${dock.speedTo ? `data-goto-state="${dock.speedTo}"` : 'data-toast="Speed 2×"'} aria-label="Speed ${dock.speed}">${K.icon('ui/ui-speed.webp', '')}<span>${dock.speed}</span></button>` : '<span class="ix-mode-ph"></span>';
+    const auto = dock.auto ? `<button type="button" class="ix-mode ds-press${dock.autoPulse ? ' ix-pulse' : ''}" ${dock.autoTo ? `data-goto-state="${dock.autoTo}"` : 'data-toast="Auto rolls for you"'} aria-label="Auto ${dock.auto}">${K.icon('ui/ui-autopilot.webp', '')}<span>Auto ${dock.auto}</span></button>` : '<span class="ix-mode-ph"></span>';
+    const roll = dock.noRoll ? '<span></span>' : `<button type="button" class="ds-btn ds-btn--primary ds-press ix-roll" ${dock.rollTo ? `data-goto-state="${dock.rollTo}"` : 'data-toast="Rolling…"'}>${K.icon('ui/ui-roll.webp', '')}${dock.rollLabel || 'Roll'}</button>`;
+    return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${status}${pcard}` +
+      `<div class="ix-scene" style="background-image:url('${K.art('boards/basement.webp')}')">${board(K, { party, hero, ...bo })}${coachHtml}${sheet}</div>` +
+      `<div class="ix-dock">${speed}${roll}${auto}</div></section></div>${top(s, false, 172)}</div>`;
+  }
+  function fightScreen(K, s, { raid, room = 'Nork\'s room', crew, heroes, crewHp, heroHp, coachHtml = '', speed = '1×', speedPulse = false, speedTo = '', done = '', doneTo = '', doneLabel = 'Continue', stage = 'v05/stages/basement-battle-v4.webp', stamp = '' }) {
+    const unit = (u) => `<div class="ix-unit${u.down ? ' is-down' : ''}">${u.dmg ? `<span class="ix-dmg">−${u.dmg}</span>` : ''}${spr(K, u.k, u.name)}<b>${u.name}</b><div class="ix-hp${u.crew ? ' is-crew' : ''}"><i style="--v:${u.hp}"></i></div></div>`;
+    return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark"><div class="k-status"><span><b>Raid ${raid} of 5</b> · ${room}</span></div>` +
+      `<div class="ix-fight" style="background-image:url('${K.game(stage)}')"><div class="ix-fightbar"><div><span>Your crew</span><div class="ix-hp is-crew"><i style="--v:${crewHp}"></i></div></div><span>vs</span><div style="text-align:right"><span>The party</span><div class="ix-hp"><i style="--v:${heroHp}"></i></div></div></div>` +
+      `<div class="ix-side is-crew">${crew.map((u) => unit({ ...u, crew: true })).join('')}</div><div class="ix-side is-heroes">${heroes.map(unit).join('')}</div>${stamp}${coachHtml}</div>` +
+      `<div class="ix-dock"><button type="button" class="ix-mode ds-press${speedPulse ? ' ix-pulse' : ''}" ${speedTo ? `data-goto-state="${speedTo}"` : 'data-toast="Speed"'} aria-label="Speed ${speed}">${K.icon('ui/ui-speed.webp', '')}<span>${speed}</span></button>` +
+      (done ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="${doneTo}">${doneLabel}</button>` : '<span></span>') +
+      `<button type="button" class="ix-mode ds-press" ${doneTo ? `data-goto-state="${doneTo}"` : 'data-toast="Skip the fight"'} aria-label="Skip the fight"><span>Skip ›</span></button></div></section></div>${top(s, false, 150)}</div>`;
+  }
+  function resultsScreen(K, s, { won, title, gold, why, pips, nextTitle, nextMeta, nextTo, nextImg = 'ui/emblem-goal_now.webp', toast = '' }) {
+    const stamp = won ? 'ui/stamp-approved.webp' : 'ui/stamp-filed.webp';
+    return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll"><div class="ix-sum">${K.icon(stamp, won ? 'Approved' : 'Filed', 'ix-stamp')}` +
+      `<h2>${title}</h2>${K.amt('gold', gold, { delta: true, label: 'gold' })}<p class="k-why">${why}</p>` +
+      `<div class="ix-prog"><div class="ix-prog-row"><span>Parties repelled · clear opens Dungeon 2</span><span>${pips} of 5</span></div><div class="ix-pips">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < pips ? 'on' : ''}"></i>`).join('')}</div></div></div></div>` +
+      `<div class="k-dock">${toast}${K.next({ title: nextTitle, meta: nextMeta, img: nextImg, go: 'Go', attrs: `data-goto-state="${nextTo}"` })}</div></section></div>${bar(K, s, '', {})}${top(s, true)}</div>`;
+  }
+  const ceremony = (K, s, inner, actions) => `<div class="ds-app"><div class="k-ceremony" style="background:var(--frame-dk)">${s === 'b0' ? '' : '<button type="button" class="ds-btn ds-btn--ghost ds-press k-skip" style="color:var(--text-on-dark)" data-act="skipcer">Skip</button>'}<div class="k-ceremony-body">${inner}</div><div class="k-ceremony-actions">${actions}</div></div></div>`;
+
+  window.ROOM = {
+    lane: 'intro', id: 'intro', title: 'Dungeon 1 walkthrough', type: 'board',
+    summary: 'Dungeon 1 as a 13-minute guided walkthrough (doc 74): five raids, twelve beats, one new thing per beat, each taught by a highlighted target, one line and the player doing it. Tabs and features arrive with their beat; it ends on "Ready for Dungeon 2". <b>Play it:</b> start at b0 and tap the highlighted control on each screen. Draft numbers.',
+    why: 'Your first dungeon teaches the game one piece at a time. Skip it whenever you like; nothing is lost.',
+    states: BEATS,
+    data: {},
+    render(s, d, K) {
+      switch (s) {
+        case 'b0': return ceremony(K, s,
+          `${K.icon('ui/bust-supervisor-basement.webp', 'Your supervisor', 'ix-bust')}<h2 style="color:var(--text-on-dark)">Welcome to middle management</h2><p class="ix-quote">Heroes want your gold. Your monsters disagree.</p>`,
+          `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b1">Defend the Basement</button><button type="button" class="ds-btn ds-btn--ghost ds-press" style="color:var(--text-on-dark)" data-open="ix-skipsheet">I've played before · skip the tour</button>`) + this.skipSheet(K);
+        case 'b1': case 'skip': return raidScreen(K, s, { raid: 1, turn: 0, party: 0, heroName: 'Garran', odds: 'easy', oddsW: 'Easy', dock: { rollTo: 'b1a' },
+          coachHtml: coach(K, 'Tap Roll to move the heroes.', { top: 470, left: 92, ax: 90 }) }) + this.skipSheet(K);
+        case 'b1a': return raidScreen(K, s, { raid: 1, turn: 1, party: 2, hp: 0.91, board: { fire: 2 }, dock: { rollTo: 'b1b' },
+          coachHtml: coach(K, 'Traps hit every hero who walks past.', { top: 150, left: 70, arrow: 'down', ax: 20 }) }) + this.skipSheet(K);
+        case 'b1b': return fightScreen(K, s, { raid: 1, crew: [{ k: 'nork', name: 'Nork', hp: 0.86, dmg: 29 }], heroes: [{ k: 'garran', name: 'Garran', hp: 0.62, dmg: 31 }], crewHp: 0.86, heroHp: 0.62,
+          coachHtml: coach(K, 'Your crew fights by itself.', { top: 90, left: 24 }), done: true, doneTo: 'b1s', doneLabel: 'Nork wins · Continue' }) + this.skipSheet(K);
+        case 'b1s': return raidScreen(K, s, { raid: 1, turn: 4, party: 4, hp: 0.48, dock: { speed: '1×', speedPulse: true, speedTo: 'b1c', rollTo: 'b1c' },
+          coachHtml: coach(K, 'Tap 2× to speed fights up.', { top: 512, left: 12, ax: 30 }) }) + this.skipSheet(K);
+        case 'b1c': return raidScreen(K, s, { raid: 1, turn: 12, party: 'boss', hp: 0.3, board: { alarm: true, hl: 'boss' }, dock: { speed: '2×', rollTo: 'b2', rollLabel: 'Fight' },
+          coachHtml: coach(K, 'The alarm pulls them to your boss room.', { top: 92, left: 40, ax: 140 }) }) + this.skipSheet(K);
+        case 'b2': return resultsScreen(K, s, { won: true, title: 'Repelled', gold: 150, why: 'Garran never made it past Norma.', pips: 1, nextTitle: 'Defend raid 2 of 5', nextMeta: 'Two heroes this time', nextTo: 'b3a' }) + this.skipSheet(K);
+        case 'b3a': return raidScreen(K, s, { raid: 2, turn: 0, party: 0, hero: 'knight', heroName: 'The Unpaid Investigators', heroes: 2, odds: 'long', oddsW: 'Long odds', dock: { speed: '2×', rollTo: 'b3b' },
+          coachHtml: coach(K, 'Long odds: they outnumber your crew.', { top: 52, left: 16, arrow: 'up', ax: 70 }) }) + this.skipSheet(K);
+        case 'b3b': return fightScreen(K, s, { raid: 2, room: 'The boss room', stage: 'v05/stages/basement-boss_final-v4.webp', speed: '2×', crew: [{ k: 'norma', name: 'Norma', hp: 0, down: true }], heroes: [{ k: 'knight', name: 'Investigator', hp: 0.12 }, { k: 'cleric', name: 'Auditor', hp: 0.4 }], crewHp: 0, heroHp: 0.26, done: true, doneTo: 'b3', doneLabel: 'They escaped · Continue' }) + this.skipSheet(K);
+        case 'b3': return resultsScreen(K, s, { won: false, title: 'Escaped', gold: 50, why: 'Two heroes, one monster in their way.', pips: 1, nextTitle: 'Hire a second monster', nextMeta: 'Tavern · free', nextImg: 'ui/ui-tavern.webp', nextTo: 'b4a',
+          toast: '<p class="k-why" style="text-align:center">Nothing was stolen. First dungeon, first lesson.</p>' }) + this.skipSheet(K);
+        case 'b4a': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Town', 'Places you visit. More open as you grow.', { help: false })}` +
+          `<div class="ix-town" style="background-image:url('${K.art('town/sky-base.webp')}')"><div class="ix-road" style="background-image:url('${K.art('town/road-base.webp')}')"></div>` +
+          `<div class="ix-bld is-empty" style="left:-40px">${K.icon('town/lot-base.webp', '', '', 0).replace('<img', '<img style="width:140px;height:200px"')}</div>` +
+          `<button type="button" class="ix-bld is-hl ds-press" style="left:115px" data-goto-state="b4b" aria-label="Tavern">${K.icon('town/tavern-base.webp', '').replace('<img', '<img style="width:170px;height:266px"')}<span>Tavern</span></button>` +
+          `<div class="ix-bld is-empty" style="right:-40px">${K.icon('town/lot-base.webp', '', '', 0).replace('<img', '<img style="width:140px;height:200px"')}</div>` +
+          `${coach(K, 'The Tavern is where monsters apply.', { top: 40, left: 70, ax: 110 })}</div>` +
+          `<div class="k-dock">${K.next({ title: 'Hire a second monster', meta: 'Tavern · free', img: 'ui/ui-tavern.webp', go: 'Go', attrs: 'data-goto-state="b4b"' })}</div></section></div>${bar(K, s, 'town', { badge: { town: 1 } })}${top(s)}</div>` + this.skipSheet(K);
+        case 'b4b': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-paper">${K.titlebar('Town', 'Tavern', { help: false })}<div class="k-scroll" style="padding-top:52px"><p class="k-why" style="margin-top:8px">Three applicants today. Your first hire is free.</p><div class="ix-cands">` +
+          [['brick', 'Brick', 'Ogre bouncer · tough, hits hard', true], ['fizzle', 'Fizzle', 'Imp · fast, fragile', false], ['lattice', 'Lattice', 'Spider · slows heroes', false]].map(([k, n, m, on]) =>
+            `<button type="button" class="ix-cand ds-press" aria-pressed="${on}" data-act="pick">${spr(K, k, '')}<span><b>${n}</b><small>${m}</small></span><span class="k-lv">Lv 1</span></button>`).join('') +
+          `</div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b4c" id="ix-hire">Hire Brick · free</button></div></section></div>${bar(K, s, 'town', { compact: true })}${top(s, true)}</div>` + this.skipSheet(K);
+        case 'b4c': return ceremony(K, s, `${K.icon('ui/stamp-hired.webp', 'Hired', 'ix-stamp').replace('<img', '<img style="width:200px;height:100px"')}${spr(K, 'brick', 'Brick')}<h2 style="color:var(--text-on-dark)">Brick joins the crew</h2><p class="k-why">Ogre bouncer · Lv 1</p>`,
+          `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b4d">Post Brick</button>`) + this.skipSheet(K);
+        case 'b4d': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Dungeon 1 · Basement', 'Post monsters on rooms. Heroes fight them there.', { help: false })}` +
+          `<div class="ix-scene" style="background-image:url('${K.art('boards/basement.webp')}')">${board(K, { tap: 7, tapTo: 'b5', tapLabel: 'Post Brick on this empty room', hl: 7 })}${coach(K, 'Tap the empty room to post Brick.', { top: 6, left: 120, arrow: 'down', ax: 200 })}</div>` +
+          `<div class="ix-tray">${spr(K, 'brick', '')}<span>Brick · idle</span></div></section></div>${bar(K, s, 'dungeons', {})}${top(s)}</div>` + this.skipSheet(K);
+        case 'b5': case 'b5b': case 'b10': return this.hq(K, s);
+        case 'b6a': return raidScreen(K, s, { raid: 3, turn: 0, party: 0, hero: 'ranger', heroName: 'The Pocket Patrol', heroes: 2, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true }, dock: { speed: '2×', auto: 'off', autoPulse: true, autoTo: 'b6b', rollTo: 'b6b' },
+          coachHtml: coach(K, 'New: Auto rolls for you. Tap to try.', { top: 512, left: 120, ax: 220 }) }) + this.skipSheet(K);
+        case 'b6b': return raidScreen(K, s, { raid: 3, turn: 5, party: 5, hero: 'ranger', heroName: 'The Pocket Patrol', heroes: 2, hp: 0.7, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true, hl: 5 }, dock: { speed: '2×', auto: 'on', noRoll: true },
+          sheet: `<div class="ix-sheet-card"><h2>Card shrine</h2><div class="k-choice ix-choice3">` +
+            [['ui/stat-attack.webp', 'Throwing Stars', 'Every 2nd hit throws two'], ['ui/stat-defence.webp', 'Thick Hide', 'Crew take 15% less'], ['ui/stat-crit.webp', 'Paper Cut', 'Hits make them bleed']].map(([i, t, m]) =>
+              `<button type="button" class="ds-press" data-goto-state="b6" data-toast="${t} · this raid">${K.icon(i, '')}<b>${t}</b><small>${m}</small></button>`).join('') + '</div></div>',
+          coachHtml: coach(K, 'Pick one. It lasts this raid.', { top: 330, left: 70, ax: 40 }) }) + this.skipSheet(K);
+        case 'b6': return resultsScreen(K, s, { won: true, title: 'Repelled', gold: 250, why: 'Brick held the room; Throwing Stars did the rest.', pips: 2, nextTitle: 'Defend raid 4 of 5', nextMeta: 'Fair odds', nextTo: 'b7' }) + this.skipSheet(K);
+        case 'b7': return raidScreen(K, s, { raid: 4, turn: 7, party: 8, hero: 'paladin', heroName: 'The Unpaid Investigators · rematch', heroes: 2, hp: 0.8, odds: 'fair', oddsW: 'Fair', board: { brick: true, shrine: true, fork: true, hl: 8 }, dock: { speed: '2×', auto: 'on', noRoll: true },
+          sheet: `<div class="ix-sheet-card"><h2>A fork</h2><div class="k-choice ix-fork-opt">` +
+            `<button type="button" class="ds-press" data-goto-state="b7b">${K.icon('tiles/basement-trap.webp', '')}<b>Past your Spikes</b><small><span class="k-gain">Good for you</span> · 2 traps</small></button>` +
+            `<button type="button" class="ds-press" data-goto-state="b7b" data-toast="Straight to the boss room">${K.icon('tiles/basement-final.webp', '')}<b>Shortcut</b><small><span class="k-loss">Good for them</span> · no traps</small></button></div></div>`,
+          coachHtml: coach(K, 'You choose their path. Pick the painful one.', { top: 250, left: 40, ax: 60 }) }) + this.skipSheet(K);
+        case 'b7b': return resultsScreen(K, s, { won: true, title: 'Repelled', gold: 400, why: 'You walked them through the Spikes twice.', pips: 3, nextTitle: 'Put your strongest in the boss room', nextMeta: 'Raid 5 brings a champion', nextImg: 'ui/emblem-goal_today.webp', nextTo: 'b8a',
+          toast: `<div class="k-notice"><p>Nork equipped a Rusty Axe · <b class="k-gain">+8 power</b></p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="tab" data-tab="crew">See it</button></div>` }) + this.skipSheet(K);
+        case 'b8a': return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-dark">${K.head('Dungeon 1 · Basement', 'Post monsters on rooms. Heroes fight them there.', { help: false })}` +
+          `<div class="ix-scene" style="background-image:url('${K.art('boards/basement.webp')}')">${board(K, { brick: true, shrine: true, hl: 7, tap: 'boss', tapTo: 'b8b', tapLabel: 'Move Brick to the boss room' })}${coach(K, 'Your strongest monster belongs here.', { top: 6, left: 70, ax: 120 })}</div>` +
+          `<div class="ix-tray">${spr(K, 'brick', '')}<span>Brick selected · tap the boss room</span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-state="b8b">Defend</button></div></section></div>${bar(K, s, 'dungeons', {})}${top(s)}</div>` + this.skipSheet(K);
+        case 'b8b': return fightScreen(K, s, { raid: 5, room: 'The boss room · champion', stage: 'v05/stages/basement-boss_final-v4.webp', speed: '2×', crew: [{ k: 'brick', name: 'Brick', hp: 0.55 }, { k: 'norma', name: 'Norma', hp: 0.3 }], heroes: [{ k: 'champ', name: 'Dame Terribly Professional', hp: 0, down: true }, { k: 'cleric', name: 'Inspector', hp: 0, down: true }], crewHp: 0.45, heroHp: 0,
+          stamp: K.icon('ui/stamp-cleared.webp', 'Repelled', 'ix-result'), done: true, doneTo: 'b9', doneLabel: 'Repelled · Continue' }) + this.skipSheet(K);
+        case 'b9': return ceremony(K, s, `${K.icon('ui/stamp-cleared.webp', 'Cleared').replace('<img', '<img style="width:240px;height:120px"')}<h2 style="color:var(--text-on-dark)">Basement cleared</h2><p class="k-why">5 of 5 parties repelled</p>${K.amt('gold', 1000, { delta: true, label: 'clear bonus' }).replace('class="k-amt"', 'class="k-amt" style="color:var(--text-on-dark);font-size:1.75rem"')}`,
+          `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b9b">Continue</button>`) + this.skipSheet(K);
+        case 'b9b': return ceremony(K, s, `${K.icon('ui/bust-supervisor-basement.webp', 'Your supervisor', 'ix-bust')}<p class="ix-quote">Mosswick Dampwell, Acting supervisor: “I'll run the Basement while you're out.”</p><p class="k-why">Your Acting supervisor keeps a cleared dungeon earning.</p>`,
+          `<button type="button" class="ds-btn ds-btn--buy ds-press" data-goto-state="b9c" data-toast="+12 gold collected"><span class="ds-price">${K.icon('ui/ui-gold.webp', '')}Collect +12 gold</span></button>`) + this.skipSheet(K);
+        case 'b9c': return ceremony(K, s, `<p class="k-why" style="color:var(--text-on-dark)">Office of the Chairman</p><p class="ix-quote">“Congratulations on your first quarter. This message was scheduled in advance. I am back in five minutes.”</p><p class="ix-quote">Baron Grundel: “Fine. You're management now. There's a door behind the boiler.”</p>`,
+          `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b10">Continue</button>`) + this.skipSheet(K);
+        case 'b11': return this.dungeons(K, s);
+      }
+      return '';
+    },
+    hq(K, s) {
+      const lv = s === 'b5' ? 1 : s === 'b5b' ? 2 : 9;
+      const power = s === 'b5' ? 96 : s === 'b5b' ? 108 : 310;
+      const btn = s === 'b5'
+        ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="b5b">Upgrade Might · free</button>`
+        : s === 'b5b'
+          ? `<button type="button" class="ds-btn ds-btn--buy ds-press" data-goto-state="b6a" data-toast="Might Lv 3 · +12 power"><span class="ds-price">Upgrade · ${K.icon('ui/ui-gold.webp', '')}180</span></button>`
+          : `<button type="button" class="ds-btn ds-btn--buy ds-press" data-toast="Might Lv 10 · +40 power"><span class="ds-price">Upgrade · ${K.icon('ui/ui-gold.webp', '')}2,400</span></button>${K.softwall('1 h', 2, 100)}`;
+      const next = s === 'b5b'
+        ? K.next({ title: 'Defend raid 3 of 5', meta: 'Fair odds · your crew is stronger', img: 'ui/emblem-goal_now.webp', go: 'Go', attrs: 'data-goto-state="b6a"' })
+        : s === 'b10' ? K.ready(2, 'your crew out-powers its boss ×1.3').replace(/data-goto-room="[^"]*"/, 'data-goto-state="b11"') : '';
+      const coachHtml = s === 'b5' ? coach(K, 'Might makes every monster hit harder.', { top: 196, left: 40, ax: 40 }) : '';
+      return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'Upgrade your whole company here.', { help: false })}<div class="k-scroll" style="position:relative">` +
+        `<div class="ix-attr">${K.icon('ui/stat-might.webp', '')}<span><b>Might · Lv ${lv}</b><small>Every monster's attack</small></span>${s === 'b5b' ? '<span class="ix-delta">+12 power</span>' : `<span class="k-lv">Lv ${lv}</span>`}</div>` +
+        (s === 'b10' ? `<p style="margin-top:8px">${K.lock('Level cap 10 · rises at', 2).replace(' · <b>', ' <b>')}</p>` : '') +
+        `<div class="ix-crewstrip">${['nork', 'norma', 'brick'].map((k) => `<div>${spr(K, k, '')}<small>${k[0].toUpperCase() + k.slice(1)}</small></div>`).join('')}</div>` +
+        `<p class="k-why" style="text-align:center;margin-top:8px">Crew power <b>${power}</b></p>${coachHtml}</div>` +
+        `<div class="k-dock">${btn}${next}</div></section></div>${bar(K, s, 'hq', { compact: true })}${s === 'b10' ? '' : top(s, true)}</div>` + this.skipSheet(K);
+    },
+    dungeons(K, s) {
+      return `<div class="ds-app">${hud(K, s)}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Dungeons', 'Your dungeons. Cleared ones keep earning.', { help: false })}<div class="k-scroll"><div class="ix-d2">` +
+        `<div class="ix-dcard">${K.icon('boards/basement.webp', '', 'ix-dimg')}${K.icon('ui/stamp-cleared.webp', 'Cleared', 'ix-stampmini')}<b>Dungeon 1 · Basement</b><small>Acting supervisor · 48/h</small></div>` +
+        `<div class="ix-dcard is-next">${K.icon('boards/crypt.webp', '', 'ix-dimg')}<b>Dungeon 2 · Crypt</b><small>Takings in the tens of thousands</small></div></div>` +
+        `<p class="k-why" style="margin-top:12px;text-align:center">The tour is done. The helper takes it from here.</p></div>` +
+        `<div class="k-dock">${K.ready(2, 'your crew out-powers its boss ×1.3').replace(/data-goto-room="[^"]*"/, 'data-toast="Dungeon 2 opens · the walkthrough ends here"')}</div></section></div>${bar(K, s, 'dungeons', { badge: { dungeons: 1 } })}</div>`;
+    },
+    skipSheet(K) {
+      return K.sheet('ix-skipsheet', 'Skip the tour?', `<p class="k-why">Everything the tour would show opens now. You keep every reward.</p><div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="doskip">Skip the tour</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-close>Keep the tour</button></div>`, { half: true });
+    },
+    after(s, screen, K) { if (s === 'skip') setTimeout(() => K.open('ix-skipsheet'), 60); },
+    act: {
+      pick(el, K) { el.parentElement.querySelectorAll('.ix-cand').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); const n = el.querySelector('b').textContent; const h = document.getElementById('ix-hire'); if (h) h.textContent = `Hire ${n} · free`; },
+      tab(el, K, s) { K.toast('Tabs work in the room prototypes; the tour keeps you on its path'); },
+      defend(el, K) { K.toast('Defend starts the next raid'); },
+      skipcer(el, K, s) { const next = { b0: 'b1', b4c: 'b4d', b9: 'b9b', b9b: 'b9c', b9c: 'b10' }[s]; if (next) K.go(next); },
+      doskip(el, K) { K.go('b11'); setTimeout(() => K.toast('Tour skipped · Dungeon 1 is fully open'), 100); },
+    },
+    before: {
+      b0: '../intro/before/fresh-town.webp', b1: '../intro/before/raid1-incident-report.webp', b1a: '../intro/before/raid1-board.webp', b1b: '../intro/before/raid1-battle.webp',
+      b1s: '../intro/before/autopilot-sheet.webp', b2: '../intro/before/results-repelled.webp', b3: '../intro/before/results-escaped.webp', b4a: '../intro/before/fresh-town.webp',
+      b4b: '../intro/before/tavern-fresh.webp', b5: '../intro/before/hq-unlock-memo.webp', b6b: '../intro/before/card-shrine.webp', b7: '../intro/before/raid1-fork.webp',
+    },
+    notes: {
+      confusing: [
+        'A1: the staged "teaching win" of raid 1 was <b>lost</b> in the audit walk (escaped at 32%) and stamped WRITTEN OFF.',
+        'A2/A3: boot lands on a 14-building Town; the premise is a paragraph inside a ~170-word Incident Report.',
+        'A4: three boss rooms in raid 1, two empty; the mini-boss room is called "Supervisor on Duty", the glossary word for something else.',
+        'A5: a fork with percentages on roll 2 of the first raid; autopilot (4 modes) and 4× before the first roll.',
+        'A6/A7: contradictory results ("Repelled" next to "Escaped", "Nothing stolen" next to "9 gold taken"), then raid 2 at 24 turns, 3 heroes, Long odds.',
+        'A9: "2 new departments opened" (Trap building, Room levels) after one won raid.',
+      ],
+      changed: [
+        'One new thing per beat, taught by doing (doc 74 R1, R2); one coach line at a time, ≤ 44 characters (R3, R4, C7, C9).',
+        'The bottom bar starts empty and gains Town, Dungeons, HQ, Crew as their beats arrive (§4); hidden features are absent, not greyed (R8).',
+        'One boss room in Dungeon 1; every raid 12 turns, one alarm (§6, [Tommy]).',
+        'Raid 1 staged so it cannot be lost; raid 2 shows Long odds first and its loss steals nothing (§6, [Tommy]).',
+        'Speed after the first fight, Auto only from raid 3 (R6); forks resolve by themselves until raid 4.',
+        'Skip tour on every screen (R5); skipping opens everything Dungeon 1 would show and loses nothing (§7).',
+        'Ends on the K.ready "Ready for Dungeon 2" card after the clear, the supervisor and the soft wall (L2, L3).',
+      ],
+      taps: [['Start the first raid', 2, 1], ['First roll', 3, 2], ['First hire (from results)', 4, 2], ['First upgrade (from results)', 5, 2]],
+      perf: { before: { dom: 747, longTaskMs: 132, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'Before: raid board at fresh (LANGUAGE §8, AUDIT.md). After: see the live check for each beat (budget = board, the largest beat type).' },
+      tommy: [
+        { rule: 'Raid 1 alarms at 4/8/12 with three boss rooms; later D1 raids 24 turns (8/16/24).', proposal: 'Every Dungeon 1 raid is 12 turns with one alarm and one boss room; mini and mid rooms open in Dungeon 2.', why: 'One idea at a time; a raid stays ~2 minutes.' },
+        { rule: 'A loss lets the heroes take gold and a treasure.', proposal: 'In Dungeon 1 a loss steals nothing and pays 50 gold; raid 2 is tuned so most players lose it narrowly, odds shown first.', why: 'The first loss is safe and explained.' },
+        { rule: 'The Acting supervisor (engine: interim) clocks in after the first won raid.', proposal: 'The Acting supervisor clocks in at the clear (b9).', why: 'Matches the glossary: supervisors run cleared dungeons.' },
+        { rule: 'Features show as locked "Opens after …" rows and buildings from the first boot.', proposal: 'Absent in Dungeon 1; each opens later with one self-teaching moment.', why: 'Fewer things on screen; each new thing gets its own moment.' },
+      ],
+      links: [['Doc 74', '../../../74_DUNGEON1_INTRO.md'], ['ROOMS.md', '../ROOMS.md']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C11: true, C12: true, C13: true, C15: true, MO5: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

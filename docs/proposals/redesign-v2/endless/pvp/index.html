@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Endless Dungeon · PvP · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared.css">
+<style>
+  .ep-seg { margin: 0 0 var(--s2); }
+  .ep-opp { grid-template-columns: 76px 1fr auto; min-height: 92px; }
+  .ep-opp .ed-board { width: 76px; height: 76px; }
+  .ep-opp[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); }
+  .ep-scene { flex: 1; min-height: 0; position: relative; }
+  .ep-scene .ed-plan { width: auto; height: 100%; max-width: 100%; }
+  .ep-choice { position: absolute; z-index: 3; left: var(--s2); right: var(--s2); bottom: var(--s2); padding: var(--s2); border-radius: var(--r-sheet); background: var(--surface-sheet); color: var(--text); box-shadow: var(--lift-3); }
+  .ep-choice p { margin: 0 0 var(--s2); font: 800 var(--t-title)/1.2 var(--f-body); }
+  .ep-res { display: grid; justify-items: center; gap: var(--s2); padding: var(--s4) var(--gutter); background: var(--frame-dk); color: var(--text-on-dark); text-align: center; }
+  .ep-res .k-why { color: rgb(255 247 234 / .82); }
+  .ep-res .k-amt small { color: rgb(255 247 234 / .78); }
+</style>
+</head>
+<body>
+<script src="../data.js"></script>
+<script src="../shared.js"></script>
+<script>
+const S = ED.D.saves['20h']; const K12 = S.deepestCleared; const MY_RATING = 1184; const BAND_LV = 1 + 4 * (K12 - 1) + 9;
+const myPower = S.monsters.slice(0, ED.desks(K12)).reduce((t, m) => t + m.power, 0);
+const OPP = [['easier', 0.85, K12 - 1, -38], ['even', 1.0, K12, 22], ['harder', 1.22, K12 + 1, 61]].map(([odds, mult, tier, dr], i) => {
+  const r = ED.rng('opp' + i); const b = ED.BOARDS.filter((x) => x.how === 'visit')[Math.floor(r() * 30)];
+  return { odds, tier, name: ED.rivalName('pvp' + i), ai: i === 0, rating: MY_RATING + dr, power: Math.round(myPower * mult), board: b, purse: Math.round(ED.floorGold(tier, 1) * (odds === 'harder' ? 1.5 : 1)), gain: odds === 'easier' ? 9 : odds === 'even' ? 16 : 27 };
+});
+let chosen = 1; let party = ['paladin', 'rogue', 'mage']; let raid = null; let timer = null;
+const CLASSES = ['paladin', 'rogue', 'mage', 'cleric', 'knight', 'ranger', 'barbarian', 'bard'];
+const oddsWord = { easier: 'Easy', even: 'Fair', harder: 'Risky' }; const oddsKey = { easier: 'easy', even: 'fair', harder: 'risky' };
+const LOG = [
+  { who: ED.rivalName('d1'), stars: 3, ago: '2h', note: 'Beat your final room', rev: true },
+  { who: ED.rivalName('d2'), stars: 1, ago: '5h', note: `Repelled · +${K12 ? Math.round(ED.floorGold(K12, 1) * 0.25) : 0} gold fee` },
+  { who: ED.rivalName('d3') + ' (AI)', stars: 0, ago: '9h', note: `Repelled at the mini room · +${Math.round(ED.floorGold(K12, 1) * 0.25)} gold fee` },
+  { who: ED.rivalName('d4'), stars: 2, ago: '14h', note: 'Fell at your final room' },
+  { who: ED.rivalName('d5'), stars: 1, ago: '1d', note: `Repelled · +${Math.round(ED.floorGold(K12, 1) * 0.25)} gold fee` },
+];
+const stars = (n, big) => `<span class="${big ? 'ed-stars-big' : 'ds-stars'}" aria-label="${n} of 3 stars">${[0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+function shell(K, state, inner, dock, { title } = {}) {
+  const seg = `<nav class="ds-seg ep-seg" aria-label="PvP">${[['find', 'Find'], ['log', 'Defense log'], ['ladder', 'Ladder']].map(([id, l]) => `<button type="button" data-goto-state="${id}" aria-pressed="${state === id}">${l}</button>`).join('')}</nav>`;
+  return `<div class="ds-app">${K.hud({ rank: S.rank, ring: .4, gold: S.gold, second: null })}${K.titlebar('Endless', title || 'PvP · Field Trips', { backHref: '../index.html#20h' })}<div class="ds-body-host"><section class="k-room is-paper ed-titled">` +
+    `<div class="k-scroll" style="padding-top:8px">${seg}${inner}</div>${dock ? `<div class="k-dock">${dock}</div>` : ''}</section></div>${K.bar('dungeons', { defend: { compact: true } })}</div>`;
+}
+function walk(K) {
+  const o = OPP[chosen]; const L = ED.layoutOf(o.board.shape, ED.boardSize(o.tier));
+  const fork = (L.branches[0] && L.branches[0].fork) || Math.floor(L.ring / 3);
+  if (raid.pause) return;
+  if (!raid.forked && raid.at >= fork) { raid.pause = true; K.go('attack'); return; }
+  raid.at = Math.min(L.ring - 1, raid.at + 1); raid.path.push(raid.at);
+  if (raid.at >= L.ring - 1) { clearInterval(timer); timer = null; raid.done = true; K.go('result'); return; }
+  K.go('attack');
+}
+window.ROOM = {
+  lane: 'Endless', id: 'endless-pvp', title: 'The Endless Dungeon · PvP (async)', type: 'hub',
+  summary: 'Async PvP on uploaded ghosts (doc 71 §4). You send a hero party of three through another company\'s Endless Dungeon: their board, traps, rooms and boss rooms. You make the forks and card picks; the server re-runs the raid from its seed to check it. Pick 1 of 3 opponents in your band; Rival (AI) fills thin bands. Your own dungeon is defended while you are away; nothing is ever stolen.',
+  why: 'Raid other companies\' Endless Dungeons with a hero party, and see how yours held. Stars, not loot: a failed defense costs only rating.',
+  states: [['find', 'Find'], ['attack', 'Raid'], ['result', 'Result'], ['log', 'Defense log'], ['ladder', 'Ladder']],
+  render(state, _d, K) {
+    const o = OPP[chosen];
+    if (state === 'find') {
+      const rows = OPP.map((p, i) => `<button type="button" class="k-row ep-opp ds-press" data-act="pick" data-i="${i}" aria-pressed="${i === chosen}">${ED.boardPic(p.board, { w: 40, size: ED.boardSize(p.tier) })}<span><span class="k-row-t">${K.esc(p.name)}${p.ai ? ' · AI' : ''}</span><span class="k-row-m">D${p.tier} · ${K.fmt(p.rating)} rating · ${K.fmt(p.power)} power</span><span class="k-row-m">+${p.gain} rating · ${K.fmt(p.purse)} gold a star</span></span><span class="k-odds" data-odds="${oddsKey[p.odds]}">${oddsWord[p.odds]}</span></button>`).join('');
+      const inner = `<div class="k-status" style="border-radius:var(--r-card)"><span><b>Band D${K12 - 1}–D${K12 + 1} · power ±25%</b> · you: ${K.fmt(MY_RATING)} rating, Manager league</span><span>Field Trips 3 of 3 · your party fights at Lv ${BAND_LV} (the band's level)</span></div>` +
+        `<div class="k-section"><h2>Pick an opponent</h2><small>1 of 3</small></div><div class="k-list">${rows}</div>` +
+        `<div class="k-section"><h2>Your party</h2><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="ep-party">Change</button></div><div class="ed-party">${party.map((c) => K.icon(`ui/class-${c}.webp`, c)).join('')}</div>`;
+      const sheet = K.sheet('ep-party', 'Your party', `<p class="k-why">Tap a slot to change its class. Level and kit are set by the band, so the raid is about choices, not grinding.</p><div class="k-grid k-grid--3" style="margin-top:8px">${party.map((c, i) => `<button type="button" class="k-tile ds-press" data-act="cls" data-i="${i}">${K.icon(`ui/class-${c}.webp`, '')}<span class="k-tile-name">${c[0].toUpperCase() + c.slice(1)}</span><span class="k-tile-meta">Lv ${BAND_LV}</span></button>`).join('')}</div>`, { half: true });
+      return shell(K, state, inner, `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="go">Send the party<span class="k-btn-sub">${K.esc(o.name)} · ${oddsWord[o.odds]} · 1 of 3 trips</span></button>`) + sheet;
+    }
+    if (state === 'attack') {
+      if (!raid) raid = { at: 0, path: [0], forked: false, pause: false };
+      const L = ED.layoutOf(o.board.shape, ED.boardSize(o.tier)); const br = L.branches[0];
+      const choice = raid.pause ? `<div class="ep-choice"><p>A fork. Which way?</p><div class="k-choice" style="--n:2"><button type="button" class="ds-press" data-act="fork" data-w="branch"><b>${K.esc(br ? br.label : 'Bridge')}</b><small>Shorter · past 2 traps</small></button><button type="button" class="ds-press" data-act="fork" data-w="main"><b>Main corridor</b><small>Longer · a campfire heals you</small></button></div></div>` : '';
+      return `<div class="ds-app">${K.hud({ rank: S.rank, ring: .4, gold: S.gold, second: null })}${K.titlebar('PvP', 'Field Trip', { backHref: 'index.html#find', help: true })}<div class="ds-body-host"><section class="k-room is-dark ed-titled">` +
+        `<div class="k-status"><span><b>${K.esc(o.name)}</b> · ${K.esc(o.board.name)}</span><span>Party Lv ${BAND_LV} · server seed #4f1c · result checked by re-run</span></div>` +
+        `<div class="k-scene ed-scene ep-scene" style="background-image:url('${ED.floorArt(o.board.kit)}')"><span class="eo-party">${party.map((c) => K.gameIcon(`v05/adventurers/${c}_2.webp`, c)).join('')}</span>${ED.plan(o.board.shape, ED.boardSize(o.tier), { w: 300, r: 9, tiles: ED.fitTiles(S.frontier.tiles, ED.boardSize(o.tier)), path: raid.path, at: raid.at })}${choice}</div>` +
+        `<div class="k-dock"><div class="k-dock-row"><button type="button" class="ds-chip ds-press" data-act="auto">Auto picks: off</button><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="roll" ${raid.pause ? 'aria-disabled="true"' : ''}>${timer ? 'Walking…' : 'Roll'}</button></div></div></section></div></div>`;
+    }
+    if (state === 'result') {
+      const inner = `<div class="ep-res" style="border-radius:var(--r-card)">${stars(2, true)}<h2 class="ds-h1">2 of 3 boss rooms</h2><p class="k-why">Their final room held: ${K.esc(S.monsters[0].name)} the ${K.esc(S.monsters[0].typeName)}.</p><p>${K.amt('gold', o.purse * 2, { delta: true, label: 'gold' })} &nbsp; <b>+${o.gain} rating</b></p></div>` +
+        `<p class="k-why" style="margin-top:8px">The server re-ran this raid from its seed and your picks; this is its result.</p>`;
+      return shell(K, 'find', inner, `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="again">Find another<span class="k-btn-sub">2 of 3 Field Trips left</span></button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Replays play from the seed: the same raid, every time">Watch the replay</button>`, { title: 'Field Trip result' });
+    }
+    if (state === 'log') {
+      const rows = LOG.map((l) => `<div class="k-row">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">${K.esc(l.who)}</span><span class="k-row-m">${stars(l.stars)} ${l.ago} ago · ${K.esc(l.note)}</span></span>${l.rev ? '<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="revenge">Revenge</button>' : '<button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Replays from the seed: see the room that broke">Replay</button>'}</div>`).join('');
+      const inner = `<div class="k-notice"><p>Shield on · 10h left after a 3-star loss</p></div><div class="k-section"><h2>Raids on your dungeon</h2><small>today 3 of 5 fees</small></div><div class="k-list">${rows}</div><p class="k-why" style="margin-top:8px">Nothing is ever stolen. A loss moves only your rating.</p>`;
+      return shell(K, state, inner, `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../builder/index.html#20h">Fix the final room<span class="k-btn-sub">2 raids beat it this week</span></button>`);
+    }
+    // ladder
+    const top = [['Thrumm Holdings', 1611], ['Vexley Underworks', 1588], ['Ashcombe Catacomb Co.', 1540], ['Quill Pit Partners', 1502], ['Gloam Deep Office', 1477], ['Cinder Holdings', 1460]];
+    const rows = top.map(([n, r], i) => `<div class="k-row"><span class="ed-rank">${i + 1}</span><span><span class="k-row-t">${n}</span><span class="k-row-m">${K.fmt(r)} rating</span></span><span></span></div>`).join('') + `<div class="k-row ed-me"><span class="ed-rank">41</span><span><span class="k-row-t">You</span><span class="k-row-m">${K.fmt(MY_RATING)} rating · +16 today</span></span><span class="ds-chip--status" data-tone="good">Manager</span></div>`;
+    const inner = `<div class="k-status" style="border-radius:var(--r-card)"><span><b>Season 1 · 12 days left</b> · Manager league</span><span>Season prize: gilded board trim and the title "Employee of the Month"</span></div><div class="k-section"><h2>Manager league</h2><small>top 100</small></div><div class="k-list">${rows}</div>`;
+    return shell(K, state, inner, `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-state="find">Find an opponent<span class="k-btn-sub">3 of 3 Field Trips</span></button>`);
+  },
+  act: {
+    pick(el, K) { chosen = Number(el.dataset.i); K.go('find'); },
+    cls(el, K) { const i = Number(el.dataset.i); party[i] = CLASSES[(CLASSES.indexOf(party[i]) + 1) % CLASSES.length]; K.go('find'); setTimeout(() => K.open('ep-party'), 20); },
+    go(el, K) { raid = null; K.go('attack'); },
+    roll(el, K) { if (!raid || raid.pause || timer) return; timer = setInterval(() => walk(K), document.documentElement.dataset.motion === 'reduced' ? 60 : 220); K.go('attack'); },
+    fork(el, K) { raid.pause = false; raid.forked = true; K.toast(el.dataset.w === 'branch' ? 'Took the shortcut' : 'Took the main corridor'); },
+    auto(el, K) { K.toast('Auto picks forks and cards for you, like a hero\'s personality does today'); },
+    again(el, K) { raid = null; chosen = (chosen + 1) % 3; K.go('find'); },
+    revenge(el, K) { chosen = 2; K.toast('Revenge is free: no Field Trip used'); K.go('find'); },
+  },
+  notes: {
+    confusing: ['The game has no PvP and no server; Competitor Analysis\'s rivals (folded in here by the merge map) are generated, never real players.'],
+    changed: ['Attack = a raid on their board with a hero party; you make the forks and card picks (the heroes\' side, decided by personality today).', 'The party is built by the server at the band\'s level each raid (no roster to grind or buy), so only the defender\'s snapshot needs validating (doc 71 §6.3).', 'Pick 1 of 3 opponents: Easy, Fair, Risky (N8 odds words); AI rivals are labelled.', 'Results: stars and rating; the defender loses nothing but rating; holds pay a small fee; revenge is free; a shield follows a 3-star loss (doc 71 §4.5).', 'The result screen says what happened, why, and what next (C10).'],
+    taps: [['Start a PvP raid', '—', 3]],
+    perf: { note: 'Opponent boards are single data-URI images; the raid scene is one SVG.' },
+    tommy: [
+      { rule: 'No PvP; no server; saves only in the browser.', proposal: 'Phase 2 adds anonymous accounts, snapshot upload, matchmaking and server re-simulation on a hosted backend (Supabase recommended, about $25/month).', why: 'PvP cannot be fair or validated without a server. Adding one, and storing player data, is Tommy\'s decision.' },
+      { rule: 'Attack power is open.', proposal: 'A party built at the band\'s level each raid; the defense uses full power. Opponents are matched by defense power ±25%, so gem time skips mean harder opponents (doc 73 T1).', why: 'Fair raids decided by choices; nothing the attacker\'s client says is trusted.' },
+      { rule: 'Rewards are open.', proposal: 'Cosmetic season prizes plus small capped gold; nothing stolen on defense.', why: 'PvP never becomes required for progress and never punishes a player who is away.' },
+    ],
+    links: [['Doc 71 §4 and §6', '../../../../71_ENDLESS_AND_PVP.md'], ['Endless home', '../index.html'], ['Build', '../builder/index.html']],
+  },
+  checklist: { C3: true, C4: true, C6: true, C8: true, C10: true, C13: true, STATES: true },
+};
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

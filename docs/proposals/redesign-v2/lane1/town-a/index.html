@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Town (home) · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .tw-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--frame-dk) center top / cover no-repeat; }
+  .tw-street { position: absolute; left: 0; right: 0; bottom: 0; top: 0; display: flex; align-items: flex-end; gap: var(--s4); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 0 var(--s5) 92px; }
+  .tw-road { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: var(--frame) center / auto 100% repeat-x; pointer-events: none; }
+  .tw-b { position: relative; flex: none; scroll-snap-align: center; display: grid; justify-items: center; width: 150px; padding: 0; border: 0; background: none; color: var(--text); z-index: 1; }
+  .tw-b img { width: 150px; height: 220px; object-fit: contain; object-position: bottom; filter: var(--sticker); }
+  .tw-b.is-sm img { width: 120px; height: 170px; }
+  .tw-label { margin-top: 2px; display: grid; justify-items: center; gap: 0; min-width: 120px; padding: 3px var(--s2); border-radius: var(--r-chit); background: rgb(255 250 240 / .92); box-shadow: inset 0 0 0 1px var(--edge); }
+  .tw-label b { font: 800 var(--t-body)/1.2 var(--f-body); }
+  .tw-label small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); white-space: nowrap; }
+  .tw-b .ds-badge { position: absolute; top: 36px; right: 14px; }
+  .tw-later { position: relative; flex: none; align-self: flex-end; display: grid; gap: 4px; width: 170px; margin-bottom: 30px; padding: var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface-folder); color: var(--text); text-align: left; box-shadow: var(--lift-2); scroll-snap-align: center; }
+  .tw-later b { font: 800 var(--t-title)/1.15 var(--f-body); }
+  .tw-later small { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .tw-crew { position: absolute; bottom: 22px; z-index: 2; width: 52px; height: 52px; pointer-events: none; }
+  .tw-env { position: absolute; left: var(--s3); right: var(--s3); top: var(--s3); z-index: 3; display: grid; grid-template-columns: 52px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s2) var(--s2) var(--s2) var(--s3);
+    border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-3); }
+  .tw-env > img { width: 52px; height: 52px; }
+  .tw-env .k-amt img { width: 20px; height: 20px; }
+  .tw-env b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .tw-env small { display: block; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .tw-env .k-amt { font-size: var(--t-h2); }
+  .tw-env.is-done { opacity: 0; transform: translateY(-12px); transition: opacity var(--m-base), transform var(--m-base) var(--e-out); pointer-events: none; }
+  .tw-dots { position: absolute; right: var(--s3); bottom: 8px; z-index: 2; display: flex; gap: 6px; padding: 4px 8px; border-radius: var(--r-pill); background: rgb(36 28 26 / .6); }
+  .tw-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgb(255 250 240 / .5); }
+  .tw-dots i.is-on { background: var(--role-free); }
+  .tw-pending { position: absolute; right: var(--s3); top: var(--s3); z-index: 3; }
+</style>
+</head>
+<body>
+<script src="../_shared/saves.js"></script>
+<script src="../_shared/l1.js"></script>
+<script src="../_shared/town.js"></script>
+<script>
+(function () {
+  const { P, D } = window.L1TOWN;
+  window.ROOM = {
+    lane: 1, id: 'town-a', title: 'Home · direction A: a quieter street', type: 'hub',
+    summary: '<b>Direction A of three</b> (B: <a href="../town-b/index.html">office tower</a> · C: <a href="../town-c/index.html">the ledger</a>). <b>Why it reads less tacky:</b> the approved street kept, but labels are quiet Nunito strips instead of brush sign-boards, only open places stand on it, at most three badges on screen, one mustard fill and one tomato. Home is the street of places you visit (the approved Package D diorama). Only the <b>open</b> places stand on the street; everything still locked folds into one sign at the end that names the next unlock. Each building carries its place name, one status line and a badge (red dot = free now; a number = things ready). Takings from Supervisors arrive as <b>one envelope with one Collect</b>, not a blocking sheet with three collect buttons. The dock holds one Next card; Defend in the bar is the raid.',
+    why: 'Town is home: walk the street to visit a place. Supervisors’ takings wait here in an envelope; Defend starts a raid.',
+    states: window.L1TOWN.STATES,
+    data: D,
+    render(state, d, K) {
+      const blds = d.open.map(([k, st, badge], i) => { const [name, img] = P[k]; const href = k === 'dungeons' ? '../dungeons/index.html#' + (state === 'fresh' ? 'fresh' : state === 'busy' ? '3h' : state === 'caught' ? '20h' : state) : k === 'tavern' ? `../../lane2/tavern/index.html#${state === 'fresh' ? 'fresh' : '3h'}` : k === 'head' ? '../../lane4/hq/index.html' : '';
+        return `<button type="button" class="tw-b ds-press${i > 2 ? ' is-sm' : ''}" ${href ? `data-goto-room="${href}"` : `data-toast="${name}: another lane’s room"`} aria-label="${name}: ${st}${badge === 'dot' ? ', free now' : badge ? `, ${badge} ready` : ''}">${K.icon('town/' + img, '')}<span class="tw-label"><b>${name}</b><small>${st}</small></span>${badge === 'dot' ? '<i class="ds-badge ds-badge--dot"></i>' : badge ? `<i class="ds-badge ds-badge--count">${badge}</i>` : ''}</button>`; }).join('');
+      const later = d.later && !/^(fresh|intro)/.test(state) ? `<button type="button" class="tw-later ds-press" data-open="tw-later"><b>${d.later[0]}</b><small>${d.later[1]}</small></button>` : '';
+      const env = d.env && !d.hideEnv ? `<div class="tw-env" role="group" aria-label="Supervisor takings">${K.icon('company/objective_collect.webp', '')}<span><b>Supervisor takings</b><span class="k-amt k-gold">${K.icon('ui/ui-gold.webp', 'gold')}<span class="k-n">${K.delta(d.env.gold)}</span><small>gold</small></span> <span class="k-amt">${K.icon('ui/ui-souls.webp', 'souls')}<span class="k-n">${K.delta(d.env.souls)}</span></span>${d.env.gems ? ` <span class="k-amt">${K.icon('ui/stat-gems.webp', 'gems')}<span class="k-n">+${d.env.gems}</span></span>` : ''}<small>${d.env.from}</small></span><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="collect">Collect</button></div>` : '';
+      const dots = d.open.map(o => `<i class="${o[2] ? 'is-on' : ''}"></i>`).join('');
+      const nx = window.L1TOWN.nextCard(K, d);
+      return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room">${K.head('Town', 'Walk the street to visit a place')}` +
+        `<div class="tw-scene" style="background-image:url('${K.art('town/sky-base.webp')}')"><div class="tw-road" style="background-image:url('${K.art('town/road-base.webp')}')"></div>${env}` +
+        `<div class="tw-street" aria-label="Main Street">${blds}${later}</div>` +
+        d.crewOut.map((m, i) => `<img class="ds-art k-sprite tw-crew" src="${L1.game('v05/monsters/' + m + '.webp')}" alt="" style="left:${8 + i * 14}%">`).join('') + `</div>` +
+        `<div class="k-dock">${nx}</div></section></div>${K.bar('town', { hide: state === 'intro.b4' ? ['hq', 'crew'] : [], badges: {}, defend: { sub: d.defend } })}</div>` +
+        K.sheet('tw-later', 'Opens as you grow', `<div class="k-list" style="margin-top:8px">${Object.entries(P).filter(([k]) => !d.open.some(o => o[0] === k)).map(([k, [n, img]]) => `<div class="k-row is-locked">${K.icon('town/' + img, '')}<span><span class="k-row-t">${n}</span><span class="k-row-m">${{ forge: 'Opens after Dungeon 1', treasury: 'Opens after Dungeon 1', hr: 'Opens with 3 of a kind', memo: 'Opens after Dungeon 2', temps: 'Opens after Dungeon 3', boardroom: 'Opens after Dungeon 3', careers: 'Opens after Dungeon 5', buyout: 'Opens after Dungeon 5', branches: 'Opens after Dungeon 10', health: 'Plans filed · not open yet' }[k] || ''}</span></span><span></span></div>`).join('')}</div>`, { tall: true });
+    },
+    after(state, screen, K) {
+      const df = screen.querySelector('.ds-defend'); if (df) df.setAttribute('data-goto-room', state === 'fresh' ? '../raid/index.html#fresh' : '../raid/index.html#roll');
+    },
+    act: {
+      collect(el, K, state) {
+        const d = D[state]; if (!d.env) return; const env = document.querySelector('.tw-env');
+        const stubs = document.querySelectorAll('.ds-coin-n'); if (stubs[0]) stubs[0].textContent = K.fmt(d.gold + d.env.gold); if (stubs[1]) stubs[1].textContent = K.fmt(d.souls + d.env.souls);
+        document.querySelectorAll('.ds-coin').forEach(c => { c.style.transform = 'scale(1.08)'; setTimeout(() => { c.style.transform = ''; }, 200); });
+        if (env) env.classList.add('is-done');
+        K.toast(`Collected · ${K.delta(d.env.gold, 'gold')} · ${K.delta(d.env.souls, 'souls')}`);
+        if (state === 'busy') setTimeout(() => { const t = document.querySelector('.k-next-t'); const m = document.querySelector('.k-next-m'); const k = document.querySelector('.k-next-k'); if (t) t.textContent = 'Post 11 idle monsters'; if (m) m.textContent = '22 empty posts in D1 and D2 · free'; if (k) k.textContent = 'Next · +3 more'; const n = document.querySelector('.k-next'); n.removeAttribute('data-act'); n.setAttribute('data-goto-room', '../dungeons/index.html#3h'); }, 300);
+      },
+    },
+    before: window.L1TOWN.BEFORE,
+    notes: {
+      confusing: [
+        'Fresh: two next steps compete, the Tavern’s “Free hire” flag and the bar’s “Defend · Boss room empty”; nothing says which first (lane 1 audit C1; AUDIT F-01).',
+        'Locked buildings outnumber open ones on the first street (11 of 14 on a fresh company), each with its own “Opens after …” label (C11).',
+        'Away takings arrive as a blocking sheet with three collect verbs (Collect all · Collect & defend · Collect & open Branch Offices) and a paragraph with three clocks (30 min, 56 min, 12 h) (C12, C7).',
+        'Double names on the signs (“Forge · Facilities & Maintenance”, “HR · Mergers & Acquisitions”, “Archive · Case Files”) (AUDIT F-04).',
+        'The company already has 3 monsters on a fresh start, but the street never shows them.',
+      ],
+      changed: ['<b>Dungeon 1 hides locked places</b> instead of greying them (the D1 intro’s [Tommy] item, doc 74): the fresh state shows only what is open.', 
+        '<b>One Next card</b> (C2): fresh “Hire your first monster · Tavern · free”; with takings waiting, the envelope; then “Post 11 idle”, with “+3 more” behind it (C9).',
+        '<b>Takings as one envelope on the street</b> with one Collect (mustard: a claimable reward) and the numbers first; it never blocks the screen (Priya rule 2: nothing is lost by waiting).',
+        '<b>Only open places stand on the street</b>; the locked ones fold into one sign that names the next unlock (“Forge and Treasury open after Dungeon 1”), with the full list one tap away (C8, C11).',
+        '<b>One name per place</b> (LANGUAGE §2, merge map §2b): Dungeons, HR, Memo from the Board (Daily Briefing and Case Files in one), Careers, Buyout. One status line and one badge each (C12); bones are gone (they fold into gold).',
+        '<b>Not tacky</b> (LANGUAGE §6): labels are quiet Nunito strips, not brush sign-boards; at most three badges on the whole screen (the bar carries none on Town); colour only where it means something (the envelope’s Collect is the one mustard fill, Defend the one tomato).',
+        '<b>Your crew walks the street</b>: the 3 starters are visible from the first second.',
+        '<b>Defend → Roll</b> starts a raid from Town in 2 taps (was 3 + a scroll).',
+      ],
+      taps: [['Collect takings', '1 (blocking sheet, 3 verbs)', '1 (envelope)'], ['Start a raid from Town', '3 + scroll', '2'], ['Find the free hire (fresh)', '1', '1 (Next card)'], ['See what opens next', 'walk the street', '0 (the sign) · 1 for all']],
+      perf: { before: { dom: 326, longTaskMs: 0, imageKB: 0 }, after: { dom: 120, longTaskMs: 0, imageKB: 300 }, note: 'Before: the live Town 298–326 nodes, no long task (lane 1 audit §5). After: fewer buildings on the street (only the open ones), about 90–150 nodes. Image weight is the town art itself; the 20 h street (14 buildings) is the heaviest state.' },
+      tommy: [],
+      links: [['Direction A · street', '../town-a/index.html'], ['Direction B · tower', '../town-b/index.html'], ['Direction C · ledger', '../town-c/index.html'], ['Dungeons', '../dungeons/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,1879 @@
+{
+ "save": "v022-40h",
+ "gold": 2819091,
+ "souls": 29,
+ "gems": 32,
+ "rank": 10,
+ "rankTitle": "Chief Dungeon Officer",
+ "maxRank": 12,
+ "ranks": [
+  {
+   "rank": 1,
+   "title": "Dungeon Intern",
+   "gains": []
+  },
+  {
+   "rank": 2,
+   "title": "Shift Supervisor",
+   "gains": [
+    "+15% all crew stats (now ×1.32 from rank)",
+    "+20 gems",
+    "Training cap Lv 10 → 20 on every attribute",
+    "Monster level cap 25 → 50",
+    "Director level cap 25 → 50",
+    "Party crew slots 3 → 4",
+    "The Tavern offers uncommon hires",
+    "Fine-Tuning opens on the Strategy Board"
+   ]
+  },
+  {
+   "rank": 3,
+   "title": "Manager",
+   "gains": [
+    "+15% all crew stats (now ×1.52 from rank)",
+    "+20 gems",
+    "Training cap Lv 20 → 30 on every attribute",
+    "Monster level cap 50 → 75",
+    "Director level cap 50 → 75",
+    "+1 desk in every boss room",
+    "The full Blacksmith: merge, reforge and salvage gear"
+   ]
+  },
+  {
+   "rank": 4,
+   "title": "Senior Manager",
+   "gains": [
+    "+15% all crew stats (now ×1.75 from rank)",
+    "+20 gems",
+    "Training cap Lv 30 → 40 on every attribute",
+    "Monster level cap 75 → 100",
+    "Director level cap 75 → 100",
+    "Supervisors bank up to 12 h (was 8 h)",
+    "The Tavern offers rare hires"
+   ]
+  },
+  {
+   "rank": 5,
+   "title": "Dungeon Director",
+   "gains": [
+    "+15% all crew stats (now ×2.01 from rank)",
+    "+20 gems",
+    "Training cap Lv 40 → 50 on every attribute",
+    "Monster level cap 100 → 125",
+    "Director level cap 100 → 125",
+    "Party crew slots 4 → 5"
+   ]
+  },
+  {
+   "rank": 6,
+   "title": "Regional Director",
+   "gains": [
+    "+15% all crew stats (now ×2.31 from rank)",
+    "+20 gems",
+    "Training cap Lv 50 → 60 on every attribute",
+    "Monster level cap 125 → 150",
+    "Director level cap 125 → 150",
+    "+1 desk in every boss room",
+    "The Tavern offers epic hires"
+   ]
+  },
+  {
+   "rank": 7,
+   "title": "Vice President",
+   "gains": [
+    "+15% all crew stats (now ×2.66 from rank)",
+    "+20 gems",
+    "Training cap Lv 60 → 70 on every attribute",
+    "Monster level cap 150 → 175",
+    "Director level cap 150 → 175"
+   ]
+  },
+  {
+   "rank": 8,
+   "title": "Senior VP",
+   "gains": [
+    "+15% all crew stats (now ×3.06 from rank)",
+    "+20 gems",
+    "Training cap Lv 70 → 80 on every attribute",
+    "Monster level cap 175 → 200",
+    "Director level cap 175 → 200"
+   ]
+  },
+  {
+   "rank": 9,
+   "title": "Dark Division Chief",
+   "gains": [
+    "+15% all crew stats (now ×3.52 from rank)",
+    "+20 gems",
+    "Training cap Lv 80 → 90 on every attribute",
+    "Monster level cap 200 → 225",
+    "Director level cap 200 → 225",
+    "Absurd merges at the Forge"
+   ]
+  },
+  {
+   "rank": 10,
+   "title": "Chief Dungeon Officer",
+   "gains": [
+    "+15% all crew stats (now ×4.05 from rank)",
+    "+20 gems",
+    "Training cap Lv 90 → 100 on every attribute",
+    "Monster level cap 225 → 250",
+    "Director level cap 225 → 250"
+   ]
+  },
+  {
+   "rank": 11,
+   "title": "Arch-Executive",
+   "gains": [
+    "+15% all crew stats (now ×4.65 from rank)",
+    "+20 gems",
+    "Training cap Lv 100 → 110 on every attribute",
+    "Monster level cap 250 → 275",
+    "Director level cap 250 → 275"
+   ]
+  },
+  {
+   "rank": 12,
+   "title": "Chief Overlord Deluxe",
+   "gains": [
+    "+15% all crew stats (now ×5.35 from rank)",
+    "+20 gems",
+    "Training cap Lv 110 → 120 on every attribute",
+    "Monster level cap 275 → 300",
+    "Director level cap 275 → 300"
+   ]
+  }
+ ],
+ "career": {
+  "rank": 10,
+  "cap": 100,
+  "atTop": false,
+  "done": 0,
+  "needed": 50,
+  "raids": 279,
+  "review": 66,
+  "ready": false
+ },
+ "nextUnlock": null,
+ "trainToPromotion": {
+  "levels": 0,
+  "cost": 0,
+  "complete": false
+ },
+ "attributes": [
+  {
+   "id": "might",
+   "level": 90,
+   "cap": 100,
+   "next": 11948993
+  },
+  {
+   "id": "grit",
+   "level": 90,
+   "cap": 100,
+   "next": 11948993
+  },
+  {
+   "id": "hustle",
+   "level": 90,
+   "cap": 100,
+   "next": 11948993
+  },
+  {
+   "id": "luck",
+   "level": 90,
+   "cap": 100,
+   "next": 11948993
+  },
+  {
+   "id": "sorcery",
+   "level": 90,
+   "cap": 100,
+   "next": 11948993
+  }
+ ],
+ "branches": {
+  "total": 52207661.46164286,
+  "rows": [
+   {
+    "n": 1,
+    "name": "Basement",
+    "theme": "basement",
+    "state": "supervised",
+    "level": 17,
+    "rate": 11988.000000000002,
+    "cycle": 20,
+    "perCycle": 66.60000000000001,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 3,
+    "buyCost": 69024,
+    "gain": 15584.400000000003
+   },
+   {
+    "n": 2,
+    "name": "Crypt Annex",
+    "theme": "crypt",
+    "state": "supervised",
+    "level": 15,
+    "rate": 10418.051520000003,
+    "cycle": 32,
+    "perCycle": 92.60490240000003,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 5,
+    "buyCost": 137470,
+    "gain": 16205.85792
+   },
+   {
+    "n": 3,
+    "name": "Vault Division",
+    "theme": "vault",
+    "state": "supervised",
+    "level": 18,
+    "rate": 33879.2463072,
+    "cycle": 51.20000000000001,
+    "perCycle": 481.83816970240014,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 2,
+    "buyCost": 117074,
+    "gain": 40332.43607999999
+   },
+   {
+    "n": 4,
+    "name": "Sewer Services",
+    "theme": "sewer",
+    "state": "supervised",
+    "level": 19,
+    "rate": 69324.82955340798,
+    "cycle": 81.92000000000002,
+    "perCycle": 1577.5250102819953,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 1,
+    "buyCost": 99916,
+    "gain": 75627.08678553601
+   },
+   {
+    "n": 5,
+    "name": "Foundry Works",
+    "theme": "foundry",
+    "state": "supervised",
+    "level": 17,
+    "rate": 67107.58087265021,
+    "cycle": 131.07200000000003,
+    "perCycle": 2443.3124555944473,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 3,
+    "buyCost": 349431,
+    "gain": 84871.35228011648
+   },
+   {
+    "n": 6,
+    "name": "Arcane Tower",
+    "theme": "tower",
+    "state": "supervised",
+    "level": 17,
+    "rate": 94710.32168441958,
+    "cycle": 209.71520000000004,
+    "perCycle": 5517.276126142331,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 3,
+    "buyCost": 524232,
+    "gain": 119780.70095382477
+   },
+   {
+    "n": 7,
+    "name": "Level B13",
+    "theme": "parking",
+    "state": "supervised",
+    "level": 16,
+    "rate": 94937.489411014,
+    "cycle": 335.54432000000014,
+    "perCycle": 8848.815368590529,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 4,
+    "buyCost": 932786,
+    "gain": 129991.3316550807
+   },
+   {
+    "n": 8,
+    "name": "The Hold Line",
+    "theme": "callcentre",
+    "state": "supervised",
+    "level": 18,
+    "rate": 267800.69648182526,
+    "cycle": 536.8709120000002,
+    "perCycle": 39937.334487342436,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 2,
+    "buyCost": 888975,
+    "gain": 313062.78602804913
+   },
+   {
+    "n": 9,
+    "name": "The Server Pits",
+    "theme": "servers",
+    "state": "supervised",
+    "level": 17,
+    "rate": 337967.19879084115,
+    "cycle": 858.9934592000004,
+    "perCycle": 80642.11477374414,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 3,
+    "buyCost": 1769067,
+    "gain": 427429.10435312265
+   },
+   {
+    "n": 10,
+    "name": "Inhuman Resources",
+    "theme": "hr",
+    "state": "supervised",
+    "level": 17,
+    "rate": 451152.1868422704,
+    "cycle": 1374.3895347200007,
+    "perCycle": 172238.5678227941,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 3,
+    "buyCost": 2653427,
+    "gain": 570574.8245358127
+   },
+   {
+    "n": 11,
+    "name": "The Brand Pit",
+    "theme": "marketing",
+    "state": "supervised",
+    "level": 16,
+    "rate": 521284.61622673384,
+    "cycle": 2199.023255552001,
+    "perCycle": 318421.3871789132,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 4,
+    "buyCost": 4722479,
+    "gain": 713758.9360642971
+   },
+   {
+    "n": 12,
+    "name": "Hall of Litigation",
+    "theme": "legal",
+    "state": "supervised",
+    "level": 16,
+    "rate": 776444.4482039232,
+    "cycle": 3518.437208883202,
+    "perCycle": 758853.0658865193,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 4,
+    "buyCost": 7083719,
+    "gain": 1063131.629079218
+   },
+   {
+    "n": 13,
+    "name": "The Executive Floor",
+    "theme": "executive",
+    "state": "supervised",
+    "level": 14,
+    "rate": 736230.0363617699,
+    "cycle": 3600,
+    "perCycle": 736230.0363617699,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 6,
+    "buyCost": 12849391,
+    "gain": 1185455.1432943754
+   },
+   {
+    "n": 14,
+    "name": "Basement II",
+    "theme": "basement",
+    "state": "supervised",
+    "level": 14,
+    "rate": 898779.7016933293,
+    "cycle": 3600,
+    "perCycle": 898779.7016933293,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 6,
+    "buyCost": 19273961,
+    "gain": 1447187.6552689204
+   },
+   {
+    "n": 15,
+    "name": "Crypt Annex II",
+    "theme": "crypt",
+    "state": "supervised",
+    "level": 15,
+    "rate": 1862756.0712857742,
+    "cycle": 3600,
+    "perCycle": 1862756.0712857742,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 5,
+    "buyCost": 26754341,
+    "gain": 2764089.654165989
+   },
+   {
+    "n": 16,
+    "name": "Vault Division II",
+    "theme": "vault",
+    "state": "supervised",
+    "level": 14,
+    "rate": 2077908.6319519677,
+    "cycle": 3600,
+    "perCycle": 2077908.6319519677,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 6,
+    "buyCost": 43366413,
+    "gain": 3345785.085346389
+   },
+   {
+    "n": 17,
+    "name": "Sewer Services II",
+    "theme": "sewer",
+    "state": "supervised",
+    "level": 9,
+    "rate": 942618.0894722384,
+    "cycle": 3600,
+    "perCycle": 942618.0894722384,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 1,
+    "buyCost": 1210824,
+    "gain": 1071156.919854816
+   },
+   {
+    "n": 18,
+    "name": "Foundry Works II",
+    "theme": "foundry",
+    "state": "supervised",
+    "level": 13,
+    "rate": 3367117.609800327,
+    "cycle": 3600,
+    "perCycle": 3367117.609800327,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 7,
+    "buyCost": 103088336,
+    "gain": 5892455.817150572
+   },
+   {
+    "n": 19,
+    "name": "Arcane Tower II",
+    "theme": "tower",
+    "state": "supervised",
+    "level": 12,
+    "rate": 3825922.95716747,
+    "cycle": 3600,
+    "perCycle": 3825922.9571674694,
+    "milestone": 20,
+    "hire": null,
+    "buyCount": 8,
+    "buyCost": 160898310,
+    "gain": 7290909.786300273
+   },
+   {
+    "n": 20,
+    "name": "Level B13 II",
+    "theme": "parking",
+    "state": "supervised",
+    "level": 8,
+    "rate": 1388735.5903753845,
+    "cycle": 3600,
+    "perCycle": 1388735.5903753845,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 2,
+    "buyCost": 7182396,
+    "gain": 1795194.787558424
+   },
+   {
+    "n": 21,
+    "name": "The Hold Line II",
+    "theme": "callcentre",
+    "state": "supervised",
+    "level": 8,
+    "rate": 2230393.523936224,
+    "cycle": 3600,
+    "perCycle": 2230393.523936224,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 2,
+    "buyCost": 10773598,
+    "gain": 2883191.628502923
+   },
+   {
+    "n": 22,
+    "name": "The Server Pits II",
+    "theme": "servers",
+    "state": "supervised",
+    "level": 8,
+    "rate": 2951288.5736370385,
+    "cycle": 3600,
+    "perCycle": 2951288.5736370385,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 2,
+    "buyCost": 16160394,
+    "gain": 3815080.351286903
+   },
+   {
+    "n": 23,
+    "name": "Inhuman Resources II",
+    "theme": "hr",
+    "state": "supervised",
+    "level": 7,
+    "rate": 3469780.9463345427,
+    "cycle": 3600,
+    "perCycle": 3469780.9463345427,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 3,
+    "buyCost": 32156143,
+    "gain": 5113361.394598274
+   },
+   {
+    "n": 24,
+    "name": "The Brand Pit II",
+    "theme": "marketing",
+    "state": "supervised",
+    "level": 7,
+    "rate": 5331206.955064256,
+    "cycle": 3600,
+    "perCycle": 5331206.955064256,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 3,
+    "buyCost": 48234220,
+    "gain": 7856515.5127262715
+   },
+   {
+    "n": 25,
+    "name": "Hall of Litigation II",
+    "theme": "legal",
+    "state": "supervised",
+    "level": 5,
+    "rate": 4721280.025814015,
+    "cycle": 3600,
+    "perCycle": 4721280.025814015,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 5,
+    "buyCost": 96065277,
+    "gain": 9147480.05001465
+   },
+   {
+    "n": 26,
+    "name": "The Executive Floor II",
+    "theme": "executive",
+    "state": "supervised",
+    "level": 5,
+    "rate": 8656144.62592602,
+    "cycle": 3600,
+    "perCycle": 8656144.62592602,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 5,
+    "buyCost": 144097909,
+    "gain": 16771280.212731661
+   },
+   {
+    "n": 27,
+    "name": "Basement III",
+    "theme": "basement",
+    "state": "supervised",
+    "level": 3,
+    "rate": 7010483.456928223,
+    "cycle": 3600,
+    "perCycle": 7010483.456928223,
+    "milestone": 10,
+    "hire": null,
+    "buyCount": 7,
+    "buyCost": 246769225,
+    "gain": 18335110.57965843
+   }
+  ],
+  "levelAll": {
+   "1": {
+    "levels": 0,
+    "hires": 0,
+    "cost": 0,
+    "gain": 0,
+    "reason": "Nothing pays back within 1 h"
+   },
+   "8": {
+    "levels": 2,
+    "hires": 0,
+    "cost": 1310740,
+    "gain": 1146784.006640352,
+    "reason": null
+   },
+   "0.25": {
+    "levels": 0,
+    "hires": 0,
+    "cost": 0,
+    "gain": 0,
+    "reason": "Nothing pays back within 15 min"
+   },
+   "Infinity": {
+    "levels": 18,
+    "hires": 0,
+    "cost": 4359191,
+    "gain": 1375858.2167206202,
+    "reason": null
+   }
+  }
+ },
+ "directors": {
+  "frontier": 28,
+  "party": [
+   "paladin",
+   "cleric"
+  ],
+  "pick": "legal",
+  "list": [
+   {
+    "id": "basement",
+    "name": "Baron Grundel of the Boiler",
+    "title": "Director of Boiler Operations",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 2,
+    "seat": null,
+    "aura": "Goblins +20% attack",
+    "ability": "Mob Rule",
+    "abilityText": "All crew +30% speed for 2 actions",
+    "counters": [
+     "knight",
+     "paladin"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "crypt",
+    "name": "Countess Morta Ledgerbone",
+    "title": "Director of Arrears",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Burn, poison and bleed +50%",
+    "ability": "Late Fees",
+    "abilityText": "Drains 8% max HP from every hero, healing herself",
+    "counters": [
+     "cleric",
+     "bard"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "vault",
+    "name": "Grand Treasurer Brassmaw",
+    "title": "Chief Treasury Officer",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Raid pot +25%",
+    "ability": "Compound Interest",
+    "abilityText": "Hits for 1.2×, compounding +20% per previous use",
+    "counters": [
+     "rogue",
+     "ranger"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "sewer",
+    "name": "Lady Sludgemire",
+    "title": "Director of Wastewater",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Heroes start each fight poisoned",
+    "ability": "Backflow",
+    "abilityText": "Poisons every hero, ×2 if already poisoned",
+    "counters": [
+     "barbarian",
+     "paladin"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "foundry",
+    "name": "Forge Lord Clangrift",
+    "title": "Director of Forge Shifts",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Traps +40% damage",
+    "ability": "Overtime",
+    "abilityText": "Crew deal ×1.5 damage for the rest of the fight (Overtime starts early)",
+    "counters": [
+     "mage",
+     "rogue"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "tower",
+    "name": "Archdirector Vellumspark",
+    "title": "Director of Arcane Process",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Freeze chance +15% for all ice effects",
+    "ability": "Bureaucracy",
+    "abilityText": "Freezes every hero once per fight",
+    "counters": [
+     "ranger",
+     "mage"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "parking",
+    "name": "Warden Clampjaw",
+    "title": "Director of Parking Enforcement",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Trap statuses a hero carries in hit 50% harder",
+    "ability": "Clamped",
+    "abilityText": "Hits the hardest-hitting hero and stuns it for a turn",
+    "counters": [
+     "rogue",
+     "barbarian"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "callcentre",
+    "name": "Duchess Queuella Holdwell",
+    "title": "Director of Customer Experience",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Heroes start each fight 30% of a turn behind",
+    "ability": "Transferring You Now",
+    "abilityText": "The hero next to act goes to the back of the line and waits again",
+    "counters": [
+     "bard",
+     "cleric"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "servers",
+    "name": "Lord Rootkit Vexbyte",
+    "title": "Chief Technology Officer",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "IT gremlins and kobolds +20% attack",
+    "ability": "Turned Off and On Again",
+    "abilityText": "Every hero loses its shield and its turn progress",
+    "counters": [
+     "mage",
+     "knight"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "hr",
+    "name": "Madame Grievance Thornquill",
+    "title": "Chief People Officer",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Spiders and cultists +30% defence",
+    "ability": "Disciplinary Hearing",
+    "abilityText": "Stuns the hardest-hitting hero for 3 turns, once per fight",
+    "counters": [
+     "paladin",
+     "knight"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "marketing",
+    "name": "Vicereine Spinwell Glossmaw",
+    "title": "Chief Brand Officer",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Imps and succubi +20% attack",
+    "ability": "Rebrand",
+    "abilityText": "Every hero's shield becomes Shock; a hero without one is Weakened",
+    "counters": [
+     "bard",
+     "rogue"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   },
+   {
+    "id": "legal",
+    "name": "Archbarrister Clauseworth Hexwrit",
+    "title": "General Counsel",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Heroes heal 30% less",
+    "ability": "Fine Print",
+    "abilityText": "Each hero's next heal damages it instead",
+    "counters": [
+     "cleric",
+     "paladin"
+    ],
+    "countersNext": true,
+    "power": 2,
+    "levelCost": 20
+   },
+   {
+    "id": "executive",
+    "name": "Lord Tarquin Gilt-Hornsby",
+    "title": "Vice President of Synergy",
+    "joined": true,
+    "level": 1,
+    "max": 250,
+    "tenure": 1,
+    "seat": null,
+    "aura": "Archdemons, dragons and hydras each add 15% of the others' attack",
+    "ability": "Delegation",
+    "abilityText": "Repeats the last special a crew member used",
+    "counters": [
+     "knight",
+     "barbarian"
+    ],
+    "countersNext": false,
+    "power": 1,
+    "levelCost": 20
+   }
+  ]
+ },
+ "strategy": {
+  "owned": 21,
+  "next": 8187,
+  "costs": [
+   8187,
+   11052,
+   14920,
+   20142,
+   27192,
+   36709
+  ],
+  "branches": [
+   {
+    "id": "operations",
+    "name": "Operations",
+    "blurb": "Traps, rooms and building.",
+    "have": 5,
+    "nodes": [
+     {
+      "title": "Safety Waiver",
+      "text": "Traps +8% damage, rooms +1% per level, building −4%"
+     },
+     {
+      "title": "Sharper Spikes",
+      "text": "Traps +16% damage, rooms +2% per level, building −8%"
+     },
+     {
+      "title": "Load-Bearing Walls",
+      "text": "Traps +24% damage, rooms +3% per level, building −12%"
+     },
+     {
+      "title": "Bulk Concrete",
+      "text": "Traps +32% damage, rooms +4% per level, building −16%"
+     },
+     {
+      "title": "Fourth Quote",
+      "text": "Traps +40% damage, rooms +5% per level, building −20% · build tiles offer a 4th option",
+      "milestone": true
+     },
+     {
+      "title": "Hazard Pay",
+      "text": "Traps +48% damage, rooms +6% per level, building −24%"
+     },
+     {
+      "title": "Spec Sheet",
+      "text": "Traps +56% damage, rooms +7% per level, building −28%"
+     },
+     {
+      "title": "Value Engineering",
+      "text": "Traps +64% damage, rooms +8% per level, building −32%"
+     },
+     {
+      "title": "Site Survey",
+      "text": "Traps +72% damage, rooms +9% per level, building −36%"
+     },
+     {
+      "title": "Double Dose",
+      "text": "Traps +80% damage, rooms +10% per level, building −40% · trap statuses hit twice as hard",
+      "milestone": true
+     }
+    ]
+   },
+   {
+    "id": "hr",
+    "name": "Human Resources",
+    "blurb": "Hiring, training and headcount.",
+    "have": 5,
+    "nodes": [
+     {
+      "title": "Referral Bonus",
+      "text": "Hiring −5%, monster XP +6%"
+     },
+     {
+      "title": "Onboarding Deck",
+      "text": "Hiring −10%, monster XP +12%"
+     },
+     {
+      "title": "Mentorship",
+      "text": "Hiring −15%, monster XP +18%"
+     },
+     {
+      "title": "Team Building",
+      "text": "Hiring −20%, monster XP +24%"
+     },
+     {
+      "title": "Open Plan",
+      "text": "Hiring −25%, monster XP +30% · +1 slot in every minion room",
+      "milestone": true
+     },
+     {
+      "title": "Career Ladder",
+      "text": "Hiring −30%, monster XP +36%"
+     },
+     {
+      "title": "Lunch and Learn",
+      "text": "Hiring −35%, monster XP +42%"
+     },
+     {
+      "title": "Talent Pipeline",
+      "text": "Hiring −40%, monster XP +48%"
+     },
+     {
+      "title": "Succession Plan",
+      "text": "Hiring −45%, monster XP +54%"
+     },
+     {
+      "title": "Executive Suite",
+      "text": "Hiring −50%, monster XP +60% · +1 slot in every boss room",
+      "milestone": true
+     }
+    ]
+   },
+   {
+    "id": "finance",
+    "name": "Finance",
+    "blurb": "Gold, supervisors and loss prevention.",
+    "have": 6,
+    "nodes": [
+     {
+      "title": "Petty Cash",
+      "text": "Raid gold +5%, supervisor income +8%, theft −5%"
+     },
+     {
+      "title": "Cost Centre",
+      "text": "Raid gold +10%, supervisor income +16%, theft −10%"
+     },
+     {
+      "title": "Accruals",
+      "text": "Raid gold +15%, supervisor income +24%, theft −15%"
+     },
+     {
+      "title": "Overhead Audit",
+      "text": "Raid gold +20%, supervisor income +32%, theft −20%"
+     },
+     {
+      "title": "Quarterly Close",
+      "text": "Raid gold +25%, supervisor income +40%, theft −25%"
+     },
+     {
+      "title": "Compound Ledger",
+      "text": "Raid gold +30%, supervisor income +48%, theft −30%"
+     },
+     {
+      "title": "Shrinkage Report",
+      "text": "Raid gold +35%, supervisor income +56%, theft −35%"
+     },
+     {
+      "title": "Hedge Fund",
+      "text": "Raid gold +40%, supervisor income +64%, theft −40%"
+     },
+     {
+      "title": "Offshore Account",
+      "text": "Raid gold +45%, supervisor income +72%, theft −45%"
+     },
+     {
+      "title": "Iron Vault",
+      "text": "Raid gold +50%, supervisor income +80%, theft −50% · thieves never take items",
+      "milestone": true
+     }
+    ]
+   },
+   {
+    "id": "rnd",
+    "name": "R&D",
+    "blurb": "Skills, cards and evolutions.",
+    "have": 5,
+    "nodes": [
+     {
+      "title": "Whiteboard",
+      "text": "Skill damage +6%"
+     },
+     {
+      "title": "Prototype",
+      "text": "Skill damage +12%"
+     },
+     {
+      "title": "Card Index",
+      "text": "Skill damage +18% · card shrines offer 4 cards",
+      "milestone": true
+     },
+     {
+      "title": "Lab Budget",
+      "text": "Skill damage +24%"
+     },
+     {
+      "title": "Peer Review",
+      "text": "Skill damage +30%"
+     },
+     {
+      "title": "Field Kit",
+      "text": "Skill damage +36% · raids start with a random level-1 skill",
+      "milestone": true
+     },
+     {
+      "title": "Patent Office",
+      "text": "Skill damage +42%"
+     },
+     {
+      "title": "Skunkworks",
+      "text": "Skill damage +48%"
+     },
+     {
+      "title": "Moonshot",
+      "text": "Skill damage +54%"
+     },
+     {
+      "title": "Early Adopter",
+      "text": "Skill damage +60% · skills evolve at level 4",
+      "milestone": true
+     }
+    ]
+   }
+  ],
+  "tuning": [
+   {
+    "id": "atk",
+    "level": 50,
+    "next": 3251
+   },
+   {
+    "id": "critdmg",
+    "level": 49,
+    "next": 2827
+   },
+   {
+    "id": "hp",
+    "level": 50,
+    "next": 3251
+   },
+   {
+    "id": "def",
+    "level": 50,
+    "next": 3251
+   },
+   {
+    "id": "spd",
+    "level": 50,
+    "next": 3251
+   },
+   {
+    "id": "dodge",
+    "level": 49,
+    "next": 2827
+   },
+   {
+    "id": "crit",
+    "level": 49,
+    "next": 2827
+   },
+   {
+    "id": "goldfind",
+    "level": 49,
+    "next": 2827
+   },
+   {
+    "id": "mag",
+    "level": 50,
+    "next": 3251
+   },
+   {
+    "id": "res",
+    "level": 50,
+    "next": 3251
+   }
+  ]
+ },
+ "partners": {
+  "held": 0,
+  "multNow": 1,
+  "offer": 305,
+  "multAfter": 7.1,
+  "gainPct": 610,
+  "deepest": 27,
+  "forecasts": [
+   {
+    "label": "Sell now",
+    "at": 27,
+    "offer": 305,
+    "multAfter": 7.1,
+    "gainPct": 610,
+    "dungeonsAway": 0
+   },
+   {
+    "label": "At D39",
+    "at": 39,
+    "offer": 632,
+    "multAfter": 13.64,
+    "gainPct": 1264,
+    "dungeonsAway": 12
+   },
+   {
+    "label": "At D44",
+    "at": 44,
+    "offer": 799,
+    "multAfter": 16.98,
+    "gainPct": 1598,
+    "dungeonsAway": 17
+   }
+  ],
+  "advice": {
+   "tone": "sell",
+   "text": "Good time to sell: +610% on gold, XP, bones and monster stats for good."
+  },
+  "back": {
+   "best": 27,
+   "hours": 2
+  },
+  "keeps": [
+   [
+    "Monsters",
+    "84, with their rank, career, stars and gear"
+   ],
+   [
+    "Gear",
+    "308 items"
+   ],
+   [
+    "Souls",
+    "29"
+   ],
+   [
+    "Strategy Board",
+    "21/40 nodes and Fine-Tuning"
+   ],
+   [
+    "Directors",
+    "13 of 6"
+   ],
+   [
+    "Gems, bones, Case Files",
+    "all kept"
+   ]
+  ],
+  "resets": [
+   [
+    "Gold",
+    "2.8M",
+    "0"
+   ],
+   [
+    "Rank",
+    "10",
+    "1"
+   ],
+   [
+    "Training",
+    "450 levels",
+    "5"
+   ],
+   [
+    "Monster levels",
+    "median 52",
+    "1"
+   ],
+   [
+    "Dungeons",
+    "D1–D27 cleared",
+    "reopen; each re-clears in one raid"
+   ]
+  ]
+ },
+ "caseFiles": {
+  "claimable": [
+   "mage",
+   "ranger",
+   "special"
+  ],
+  "duplicates": 618,
+  "pages": [
+   {
+    "id": "knight",
+    "title": "Knights on Record",
+    "progress": {
+     "owned": 27,
+     "total": 29,
+     "complete": false,
+     "claimed": false
+    },
+    "size": 29
+   },
+   {
+    "id": "mage",
+    "title": "Arcane Correspondence",
+    "progress": {
+     "owned": 29,
+     "total": 29,
+     "complete": true,
+     "claimed": false
+    },
+    "size": 29
+   },
+   {
+    "id": "cleric",
+    "title": "Divine Receipts",
+    "progress": {
+     "owned": 24,
+     "total": 26,
+     "complete": false,
+     "claimed": false
+    },
+    "size": 26
+   },
+   {
+    "id": "rogue",
+    "title": "Recovered Statements",
+    "progress": {
+     "owned": 25,
+     "total": 26,
+     "complete": false,
+     "claimed": false
+    },
+    "size": 26
+   },
+   {
+    "id": "ranger",
+    "title": "Trail Reports",
+    "progress": {
+     "owned": 28,
+     "total": 28,
+     "complete": true,
+     "claimed": false
+    },
+    "size": 28
+   },
+   {
+    "id": "barbarian",
+    "title": "Structural Incident Files",
+    "progress": {
+     "owned": 23,
+     "total": 28,
+     "complete": false,
+     "claimed": false
+    },
+    "size": 28
+   },
+   {
+    "id": "bard",
+    "title": "Performance Reviews",
+    "progress": {
+     "owned": 24,
+     "total": 26,
+     "complete": false,
+     "claimed": false
+    },
+    "size": 26
+   },
+   {
+    "id": "paladin",
+    "title": "Seals of Office",
+    "progress": {
+     "owned": 22,
+     "total": 24,
+     "complete": false,
+     "claimed": false
+    },
+    "size": 24
+   },
+   {
+    "id": "special",
+    "title": "Special Cases",
+    "progress": {
+     "owned": 15,
+     "total": 15,
+     "complete": true,
+     "claimed": false
+    },
+    "size": 15
+   }
+  ]
+ },
+ "daily": {
+  "date": "2027-01-10",
+  "objectives": [
+   {
+    "id": "2027-01-10:0:chest",
+    "kind": "chest",
+    "target": 1,
+    "base": 49
+   },
+   {
+    "id": "2027-01-10:1:traps",
+    "kind": "traps",
+    "target": 3,
+    "base": 2496
+   },
+   {
+    "id": "2027-01-10:2:win",
+    "kind": "win",
+    "target": 3,
+    "base": 255
+   }
+  ],
+  "claimed": [
+   true,
+   true,
+   true
+  ],
+  "streak": 10,
+  "lastComplete": "2027-01-10"
+ },
+ "remodel": {
+  "n": 28,
+  "name": "Crypt Annex III",
+  "permits": 16,
+  "left": 16,
+  "spent": 0,
+  "synergies": [
+   {
+    "id": "chain_reaction",
+    "name": "Chain Reaction",
+    "effect": "Landing on either trap also fires the other at 50% damage (one neighbour fires, never a whole row).",
+    "tiles": [
+     4,
+     5
+    ]
+   },
+   {
+    "id": "warm_shift",
+    "name": "Warm Shift",
+    "effect": "Staff in that room heal 25% after each fight there.",
+    "tiles": [
+     34,
+     35
+    ]
+   }
+  ],
+  "incomePct": 4,
+  "rules": {
+   "chain_reaction": {
+    "name": "Chain Reaction",
+    "rule": "Two traps side by side.",
+    "effect": "Landing on either trap also fires the other at 50% damage (one neighbour fires, never a whole row)."
+   },
+   "security_detail": {
+    "name": "Security Detail",
+    "rule": "A minion room right before a vault.",
+    "effect": "Heroes who win steal 50% less gold."
+   },
+   "warm_shift": {
+    "name": "Warm Shift",
+    "rule": "A campfire next to a minion room.",
+    "effect": "Staff in that room heal 25% after each fight there."
+   },
+   "rigged_shrine": {
+    "name": "Rigged Shrine",
+    "rule": "A shrine with a trap right before and right after it.",
+    "effect": "The shrine gives the party no blessing."
+   },
+   "forge_heated": {
+    "name": "Forge-heated",
+    "rule": "A Furnace next to a trap.",
+    "effect": "That trap deals 30% more damage."
+   },
+   "rested_staff": {
+    "name": "Rested Staff",
+    "rule": "A Break Room next to a minion room.",
+    "effect": "Staff in that room fight with +10% stats."
+   },
+   "research_library": {
+    "name": "Research Library",
+    "rule": "A Records Room next to a card shrine.",
+    "effect": "That card shrine offers 1 more card."
+   },
+   "foundry_floor": {
+    "name": "Foundry Floor",
+    "rule": "A Furnace next to a build site.",
+    "effect": "That build site offers 1 more option."
+   }
+  },
+  "franchise": {
+   "permitsBase": 5,
+   "permitsPerDungeon": 1,
+   "permitsMax": 16,
+   "goldPerPermitBase": 40,
+   "goldPerPermitGrowth": 1.45,
+   "goldRefundPct": 50,
+   "fitPermits": 1,
+   "fitCap": 3,
+   "feePotPct": 0,
+   "minimum": {
+    "minion_room": 3,
+    "vault": 1,
+    "campfire": 2,
+    "shrine": 2,
+    "card_shrine": 1
+   },
+   "maximum": {
+    "vault": 4,
+    "break_room": 2,
+    "records": 2,
+    "furnace": 2,
+    "build": 3,
+    "memo": 2
+   },
+   "lobbySlots": 2,
+   "incomePctPerSynergy": 2,
+   "incomeMaxPct": 16,
+   "trapsInRowMax": 2
+  },
+  "tiles": [
+   {
+    "kind": "start",
+    "level": 1
+   },
+   {
+    "kind": "memo",
+    "level": 1
+   },
+   {
+    "kind": "trap",
+    "trap": "poison_gas",
+    "level": 12
+   },
+   {
+    "kind": "build",
+    "level": 1
+   },
+   {
+    "kind": "trap",
+    "trap": "fire_jet",
+    "level": 12
+   },
+   {
+    "kind": "trap",
+    "level": 12,
+    "trap": "ice_floor"
+   },
+   {
+    "kind": "minion_room",
+    "level": 14
+   },
+   {
+    "kind": "trap",
+    "trap": "fire_jet",
+    "level": 12
+   },
+   {
+    "kind": "minion_room",
+    "level": 11
+   },
+   {
+    "kind": "trap",
+    "level": 12,
+    "trap": "ice_floor"
+   },
+   {
+    "kind": "minion_room",
+    "level": 12
+   },
+   {
+    "kind": "shrine",
+    "level": 1
+   },
+   {
+    "kind": "trap",
+    "level": 12,
+    "trap": "poison_gas"
+   },
+   {
+    "kind": "card_shrine",
+    "level": 1
+   },
+   {
+    "kind": "campfire",
+    "level": 1
+   },
+   {
+    "kind": "trap",
+    "level": 12,
+    "trap": "lightning_rod"
+   },
+   {
+    "kind": "corridor",
+    "level": 1
+   },
+   {
+    "kind": "trap",
+    "trap": "spikes",
+    "level": 12
+   },
+   {
+    "kind": "card_shrine",
+    "level": 1
+   },
+   {
+    "kind": "minion_room",
+    "level": 12
+   },
+   {
+    "kind": "minion_room",
+    "level": 11
+   },
+   {
+    "kind": "minion_room",
+    "level": 11
+   },
+   {
+    "kind": "trap",
+    "level": 12,
+    "trap": "fire_jet"
+   },
+   {
+    "kind": "shrine",
+    "level": 1
+   },
+   {
+    "kind": "card_shrine",
+    "level": 1
+   },
+   {
+    "kind": "vault",
+    "level": 1
+   },
+   {
+    "kind": "build",
+    "level": 1
+   },
+   {
+    "kind": "memo",
+    "level": 1
+   },
+   {
+    "kind": "trap",
+    "trap": "fire_jet",
+    "level": 12
+   },
+   {
+    "kind": "corridor",
+    "level": 1
+   },
+   {
+    "kind": "trap",
+    "trap": "spikes",
+    "level": 12
+   },
+   {
+    "kind": "corridor",
+    "level": 1
+   },
+   {
+    "kind": "trap",
+    "trap": "poison_gas",
+    "level": 12
+   },
+   {
+    "kind": "build",
+    "level": 1
+   },
+   {
+    "kind": "campfire",
+    "level": 1
+   },
+   {
+    "kind": "minion_room",
+    "level": 12
+   },
+   {
+    "kind": "minion_room",
+    "level": 11
+   },
+   {
+    "kind": "minion_room",
+    "level": 11
+   },
+   {
+    "kind": "trap",
+    "trap": "spikes",
+    "level": 12
+   },
+   {
+    "kind": "vault",
+    "level": 1
+   }
+  ]
+ },
+ "dungeons": [
+  {
+   "n": 1,
+   "theme": "basement",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 2,
+   "theme": "crypt",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 3,
+   "theme": "vault",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 4,
+   "theme": "sewer",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 5,
+   "theme": "foundry",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 6,
+   "theme": "tower",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 7,
+   "theme": "parking",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 8,
+   "theme": "callcentre",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 9,
+   "theme": "servers",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 10,
+   "theme": "hr",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 11,
+   "theme": "marketing",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 12,
+   "theme": "legal",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 13,
+   "theme": "executive",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 14,
+   "theme": "basement",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 15,
+   "theme": "crypt",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 16,
+   "theme": "vault",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 17,
+   "theme": "sewer",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 18,
+   "theme": "foundry",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 19,
+   "theme": "tower",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 20,
+   "theme": "parking",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 21,
+   "theme": "callcentre",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 22,
+   "theme": "servers",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 23,
+   "theme": "hr",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 24,
+   "theme": "marketing",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 25,
+   "theme": "legal",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 26,
+   "theme": "executive",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 27,
+   "theme": "basement",
+   "cleared": true,
+   "director": null,
+   "manager": true
+  },
+  {
+   "n": 28,
+   "theme": "crypt",
+   "cleared": false,
+   "director": null,
+   "manager": false
+  }
+ ]
+}

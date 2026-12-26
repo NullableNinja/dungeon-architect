@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 3 · Forge · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/l3.css">
+<style>
+  /* room-only styles: tokens only */
+  .fg-hero { grid-template-columns: 112px 1fr; display: grid; align-items: center; gap: var(--s3); justify-items: start; text-align: left; padding: var(--s3) 0; }
+  .fg-hero > img { width: 112px; height: 112px; }
+  .fg-hero .k-big { display: block; }
+  .fg-seg { margin-top: var(--s3); }
+  .fg-seg button { font-size: var(--t-caption); line-height: 1.15; padding: 0 4px; }
+  .fg-seg button[aria-pressed='true'] { background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
+  .fg-plan { margin-top: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); display: grid; gap: 4px; }
+  .fg-plan b { font: 800 var(--t-title)/1.2 var(--f-body); }
+  .fg-plan span { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .fg-plan .k-loss, .fg-plan .k-gain { font-weight: 800; }
+  .fg-items .k-row { grid-template-columns: 44px 1fr auto; }
+  .fg-items .ds-btn { min-height: 44px; padding: 0 var(--s3); font-size: var(--t-caption); }
+  .fg-chips { display: flex; flex-wrap: wrap; gap: var(--s1); margin-bottom: var(--s2); }
+  .fg-sheet-dock { position: sticky; bottom: 0; margin: var(--s3) calc(-1 * var(--gutter)) 0; }
+</style>
+</head>
+<body>
+<script src="../shared/l3-data.js"></script>
+<script src="../shared/l3.js"></script>
+<script>
+(function () {
+  const L = window.L3, D = L.D;
+  const BASE = { fresh: 'fresh', '3h': '3h', '20h': '20h', wall: '20h', done: '20h', items: '20h' };
+  // the Forge costs gold now (bones fold into gold): DRAFT NUMBERS = the engine's bones + gold prices, 1 bone = 1 gold
+  const SIZES = [['1', '×1'], ['10', '×10'], ['max', 'Max']];
+  let size = 'max';
+  const cost = (p) => p.bones + p.gold;
+
+  function plan(d, K, sz) {
+    const p = d.forge[sz], pw = (d.forgePowerBy || {})[sz];
+    if (!p || !p.levels) return { p: null };
+    return { p, pw, c: cost(p), title: `+${K.fmt(p.levels)} level${p.levels === 1 ? '' : 's'} on ${K.fmt(p.items)} item${p.items === 1 ? '' : 's'}`,
+      power: pw ? `${K.delta(pw.after - pw.before, 'power')} · crew ${K.fmt(pw.before)} → ${K.fmt(pw.after)}` : '' };
+  }
+  const planBox = (d, K, sz) => { const q = plan(d, K, sz); return `<div class="fg-plan"><b>${q.title}</b><span>${K.num(q.c)} gold · leaves ${K.num(d.gold - q.c)} gold</span>${q.power ? `<span class="k-gain">${q.power}</span>` : ''}</div>`; };
+  function primary(d, K, sz, wall) {
+    const q = plan(d, K, sz); if (!q.p) return '';
+    const hours = q.c / Math.max(1, d.takingsPerH);
+    // L2: the soft wall line appears when a level costs more than ~1 h of income. Real 20 h numbers stay under it; the "Soft wall" state shows it with draft numbers.
+    const sw = wall ? K.softwall('6 h', 14, 1000) : hours > 1 ? K.softwall(`${Math.round(hours)} h`, L.frontOf(d) + 1, 1000) : '';
+    return `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="upgrade"><span>Upgrade · +${K.fmt(q.p.levels)} levels</span><span class="k-btn-sub">${K.fmt(q.c)} gold${q.pw ? ' · ' + K.delta(q.pw.after - q.pw.before, 'power') : ''}</span></button>${sw}`;
+  }
+  function itemsSheet(d, K) {
+    const rows = d.monsters.slice(0, 6).flatMap((m) => Object.values(m.gear).filter(Boolean).map((g) => ({ g, m })));
+    return K.sheet('fg-items', 'Upgrade one item', `<div class="k-list fg-items">${rows.slice(0, 9).map(({ g, m }) => `<div class="k-row" style="${L.rarStyle(g.rarity)}">${L.gearImg(g, '')}<span><span class="k-row-t">${K.esc(g.name)}</span><span class="k-row-m">Lv ${g.level} · ${K.esc(m.name)}</span></span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-toast="${K.esc(g.name)} Lv ${g.level + 1} · −${K.fmt(cost(g.cost))} gold">+1 · ${K.fmt(cost(g.cost))} gold</button></div>`).join('')}</div><p class="k-why" style="margin-top:8px">Front line first. ${K.fmt(d.worn - 9)} more items below.</p>`,
+      { why: 'Pick one item by hand. The list loads only when you open it.', tall: true });
+  }
+  function doneSheet(d, K) {
+    const p = d.forge.max, pw = d.forgePowerBy.max;
+    return K.sheet('fg-done', 'Upgraded', `<div class="k-stats"><div class="k-stat"><small>Levels</small><b class="k-gain">+${K.fmt(p.levels)}</b></div><div class="k-stat"><small>Items</small><b>${K.fmt(p.items)}</b></div><div class="k-stat"><small>Gold</small><b>${K.delta(-cost(p))}</b></div></div>` +
+      `<div class="l3-total"><span>Crew power ${K.fmt(pw.before)} → ${K.fmt(pw.after)}</span><span class="k-gain">${K.delta(pw.after - pw.before)}</span></div>` +
+      `<div class="k-next" style="margin-top:8px">${K.icon('ui/ui-gold.webp', '')}<span><span class="k-next-k">Next</span><span class="k-next-t">+1 on all ${d.forge.all.items}: ${K.num(cost(d.forge.all))} gold</span><span class="k-next-m">Or Equip best in Gear: far more power</span></span></div>` +
+      `<div class="k-dock fg-sheet-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-close>Done</button></div>`, { why: `${K.fmt(p.items)} worn items, front line first.` });
+  }
+
+  window.ROOM = {
+    lane: 3, id: 'forge', title: 'Forge', type: 'detail',
+    summary: 'The Forge does one job: spend gold to raise worn gear\'s level (bones fold into gold, LANGUAGE §2b). The one primary says the levels, the gold and the power it buys. It sits on the ladder: the level cap names the dungeon that lifts it, and when a level costs more than an hour of income a soft-wall line says so and names the next dungeon\'s payoff. Item Audit is now a section here. Equipping (today hidden inside "Optimise and upgrade") lives in Gear, and the Forge says when equipping is worth far more.',
+    why: 'Spend gold to raise the level of gear your monsters wear; each level adds a few percent to its stats. The level cap rises with each new dungeon. Item Audit (mastery) is here too.',
+    states: [['fresh', 'Fresh (locked)'], ['3h', '3 h'], ['20h', '20 h'], ['wall', 'Soft wall (draft)'], ['done', 'After upgrade'], ['items', 'One item']],
+    data: D,
+    render(state, _d, K) { const d0 = D[BASE[state]]; return this.draw(state, _d, K) + (d0 ? L.walletSheet(d0, K) : ''); },
+    draw(state, _d, K) {
+      const d = D[BASE[state]];
+      const hud = K.hud({ rank: d.rank, ring: state === 'fresh' ? 0 : 1, gold: d.gold, second: null });
+      const tb = K.titlebar(L.back()[0], 'Forge', { backHref: L.back()[1] });
+      const front = L.frontOf(d);
+      const head = (big, small) => `<div class="k-hero fg-hero">${K.icon('ui/ui-blacksmith.webp', '')}<div><p class="k-why">Spend gold to raise worn gear's level</p><span class="k-power"><small>${small}</small><span class="k-big">${big}</span></span></div></div>`;
+      if (state === 'fresh') {
+        return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper"><div class="k-scroll">${head('—', 'Crew power from gear')}` +
+          `<div class="k-row is-locked">${K.icon('ui/ui-lock.webp', '')}<span><span class="k-row-t">The Forge opens after Dungeon 1</span><span class="k-row-m">Raids drop gear. Then upgrade it here.</span></span></div></div>` +
+          `<div class="k-dock">${K.next({ title: 'Defend Dungeon 1', meta: 'Raid 1 of 5 · opens the Forge', go: 'Defend', attrs: `data-goto-room="${L.ROOM.raid}"` })}</div></section></div>${K.bar('town', { defend: { sub: 'Fair' } })}</div>`;
+      }
+      const se = d.safeEquip, pw = d.forgePowerBy.max;
+      const tip = se && se.total > (pw.after - pw.before) * 2
+        ? `<div class="k-notice"><p>Equip best first: ${K.delta(se.total, 'power')} (this: ${K.delta(pw.after - pw.before)})</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${L.ROOM.gear}#receipt">Gear</button></div>` : '';
+      const chips = `<div class="fg-chips">${K.lock(`Level cap ${L.levelCap(front)}, rises`, front + 1)}</div>`;
+      const merge = d.rank >= 3
+        ? `<button type="button" class="k-row ds-press" data-goto-room="${L.ROOM.gear}#item">${K.icon('ui/stamp-merged.webp', '')}<span><span class="k-row-t">Merge and reforge</span><span class="k-row-m">In each item's file in Gear</span></span>${K.svg.next}</button>`
+        : `<div class="k-row is-locked">${K.icon('ui/stamp-merged.webp', '')}<span><span class="k-row-t">Merge and reforge</span><span class="k-row-m">${K.lock('Open at rank 3', null)}</span></span></div>`;
+      const audit = `<div class="k-row is-locked">${K.icon('ui/stamp-certified.webp', '')}<span><span class="k-row-t">Item Audit</span><span class="k-row-m">${K.lock('Opens with a Lv 100 item', 7)}</span></span></div>`;
+      return `<div class="ds-app">${hud}${tb}<div class="ds-body-host l3-has-title"><section class="k-room is-paper"><div class="k-scroll">${head(K.num(pw.before), 'Crew power')}${chips}${tip}` +
+        `<div class="k-stats" style="margin-top:8px"><div class="k-stat"><small>Worn items</small><b>${K.fmt(d.worn)}</b></div><div class="k-stat"><small>Cheapest level</small><b>${K.num(cost(d.forge['1']))}</b><small>gold</small></div><div class="k-stat"><small>+1 on all</small><b>${K.num(cost(d.forge.all))}</b><small>gold</small></div></div>` +
+        `<div class="ds-seg fg-seg" role="group" aria-label="How much to upgrade">${SIZES.map(([k, l]) => `<button type="button" class="ds-press" data-act="size" data-v="${k}" aria-pressed="${k === size}">${l}</button>`).join('')}</div>${planBox(d, K, size)}` +
+        `<div class="k-list" style="margin-top:12px"><button type="button" class="k-row ds-press" data-open="fg-items">${K.icon('ui/ui-blacksmith.webp', '')}<span><span class="k-row-t">Upgrade one item</span><span class="k-row-m">${K.fmt(d.worn)} worn, front line first</span></span>${K.svg.next}</button>${merge}${audit}</div></div>` +
+        `<div class="k-dock">${primary(d, K, size, state === 'wall')}</div></section></div>${K.bar('town', { defend: { compact: true, sub: d.rank > 5 ? 'Long odds' : 'Fair' } })}</div>` + itemsSheet(d, K) + doneSheet(d, K);
+    },
+    after(state, screen, K) { L.wireWallet(screen, K, D[BASE[state]]); const id = { done: 'fg-done', items: 'fg-items' }[state]; if (id) setTimeout(() => K.open(id), 60); },
+    act: {
+      size(el, K, state) { size = el.dataset.v; K.go(state); },
+      upgrade(el, K, state) { if (BASE[state] === '20h') K.open('fg-done'); else { const d = D['3h']; const q = d.forge[size]; K.toast(`+${q.levels} levels · −${K.fmt(cost(q))} gold`); } },
+    },
+    before: { '3h': '../before/3h-forge.webp', '20h': '../before/20h-forge.webp', wall: '../before/20h-forge.webp', done: '../before/20h-forge-after-optimise.webp', items: '../before/20h-forge.webp' },
+    notes: {
+      confusing: [
+        'F1: "Optimise and upgrade" spent two currencies: at 3 h it took <b>407 of 410 gold</b> plus 384 bones for +75 levels, the gold in small type inside the button. (Moot once bones fold into gold: one price.)',
+        'F2: the same button silently re-equips ("12 better spares put on first"); the toast never names them.',
+        'E3: nothing says what the upgrade buys. Max at 20 h: +24 levels = <b>+1,245 crew power (+0.3%)</b>; a power-safe Equip best is worth +222,830.',
+        'F3 / F-15: a padlock on the Forge tab while upgrading is open; "Opens at Manager (rank 3)" uses a title the player hasn\'t seen.',
+        'F4: ×1 / ×10 / Max / All: "Max" and "All" sound the same.',
+        'F-06: bones shown as 2,785 in the HUD and 2.8K in the room.',
+        'F6: the folded per-item list keeps ~1,000 DOM nodes (Forge 1,587).',
+      ],
+      changed: [
+        'Detail grammar: title bar (back names where you came from: "‹ Town" or "‹ HQ"), a hero with the one number that matters (crew power) and the one-line why (C4).',
+        '<b>Gold only</b> (merge map): every price is one gold number; HUD shows gold alone (C5). Draft numbers: the engine\'s bones + gold prices at 1 bone = 1 gold.',
+        '<b>One primary</b>: "Upgrade · +24 levels · 7,026 gold · +1,245 power" (C1, C3, C15). Bulk is one ×1 · ×10 · Max segment with a plan box, the total on the primary (levels, items, gold, what it leaves, power) (C14).',
+        '<b>The ladder</b> (§3b, draft numbers): the level-cap chip names the dungeon that lifts it ("Level cap 195, rises · Dungeon 14") (L1); past ~1 h of income per level the button carries the soft-wall line ("Each level now takes ~6 h · Dungeon 14 pays ×1,000"), shown in the Soft wall state (L2); no seam past a cap (L4).',
+        '<b>Item Audit</b> is a section of the Forge (merge map), with its lock chip.',
+        'One notice when equipping beats upgrading by 2× or more, linking to Gear\'s Equip best (C9, C11).',
+        'No padlock on a tab: merge and reforge are one row with a lock chip ("Open at rank 3") (C8, L1). Salvage is gone: selling pays gold.',
+        'Upgrade one item opens a sheet and renders only then (LANGUAGE §8); each row shows its own gold cost.',
+        'After the tap: a receipt with levels, items, gold, crew power before → after, and the next goal (C10).',
+      ],
+      taps: [['Upgrade all worn gear', 5, '4 (Town → Forge → Upgrade → Done)'], ['Upgrade one item', '6 (… → open the folded list → row)', '4 (Forge → One item → row)'], ['See what an upgrade buys', 'not shown', '0 (on the button)']],
+      perf: { before: { dom: 1587, longTaskMs: 100, imageKB: 0 }, after: { dom: 229, longTaskMs: 0, imageKB: 81 }, note: 'After = this static page at 20 h (kit live check; longest task at 4× CPU switching to the state, median of 3, tools/proto-perf.cjs). A static page is not React: read it as the DOM and image budget the build must hit. Before: the live Forge tab, 20 h save, 4× CPU, median of 3 (Gear opening on the Forge: 154 ms, 1,602 nodes).' },
+      tommy: [
+        { rule: 'The Forge\'s Max ("Optimise") also equips better spares before upgrading.', proposal: 'The Forge only upgrades; equipping is Gear\'s Equip best (which never lowers power, see Gear). The Forge shows a notice when Equip best is worth more.', why: 'One job per room (C6); the side effect was invisible (F2).' },
+      ],
+      links: [['Lane 3 audit', '../AUDIT.md'], ['Gear', '../gear/index.html'], ['Treasury', '../treasury/index.html'], ['Wallet', '../wallet/index.html#20h'], ['HQ desk', '../hq-desk/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C13: true, C14: true, C15: true, STATES: true, BEFORE: true, 'A11-7': true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

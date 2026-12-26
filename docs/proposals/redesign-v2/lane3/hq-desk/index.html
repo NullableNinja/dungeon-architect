@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 3 · In-tray · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/l3.css">
+<style>
+  /* room-only styles: tokens only. The in-tray (.hq-tray) is the component lane 4's HQ hub embeds. */
+  .hq-search { display: grid; grid-template-columns: 1fr; margin: var(--s2) 0; }
+  .hq-search input { min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); background: var(--surface-card); box-shadow: inset 0 0 0 1.5px var(--edge-dk);
+    font: 700 var(--t-body)/1 var(--f-body); color: var(--text); }
+  .hq-tray { padding: var(--s2) var(--s3) var(--s3); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); }
+  .hq-tray-h { display: flex; align-items: baseline; justify-content: space-between; margin: var(--s1) 0 var(--s2); }
+  .hq-tray-h h2 { margin: 0; font: 400 var(--t-h2)/1.1 var(--f-hand); }
+  .hq-tray-h small { font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .hq-row { grid-template-columns: 40px 1fr auto; min-height: 60px; }
+  .hq-row img { width: 40px; height: 40px; }
+  .hq-tag { display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: var(--r-pill); font: 900 var(--t-caption)/1.6 var(--f-body); }
+  .hq-tag.free { background: var(--role-reward); color: var(--text); }
+  .hq-tag.you { background: var(--role-premium); color: var(--text-on-dark); }
+  .hq-tag.go { background: rgb(35 48 75 / .12); color: var(--text-2); }
+  .hq-row .ds-btn { min-height: 44px; min-width: 84px; padding: 0 var(--s3); font-size: var(--t-caption); }
+  .hq-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .hq-tile { display: grid; justify-items: center; gap: 2px; min-height: 84px; padding: var(--s2) 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); text-align: center; }
+  .hq-tile img { width: 32px; height: 32px; }
+  .hq-tile b { font: 800 var(--t-caption)/1.15 var(--f-body); }
+  .hq-tile span { font: 700 var(--t-caption)/1.15 var(--f-body); color: var(--text-2); }
+  .hq-tile.is-locked { background: transparent; box-shadow: none; outline: 2px dashed var(--edge-dk); outline-offset: -2px; }
+  .hq-tile.is-locked img { filter: grayscale(1) opacity(.45); }
+  .hq-sheet-dock { position: sticky; bottom: 0; margin: var(--s3) calc(-1 * var(--gutter)) 0; }
+</style>
+</head>
+<body>
+<script src="../shared/l3-data.js"></script>
+<script src="../shared/l3.js"></script>
+<script>
+(function () {
+  const L = window.L3, D = L.D;
+  const BASE = { fresh: 'fresh', '3h': '3h', 'caught-up': '3h', '20h': '20h', claimed: '20h', away: '20h', 'away-adfree': '20h' };
+  const ICON = { gear: 'ui/ui-blacksmith.webp', forge: 'ui/ui-gold.webp', collect: 'company/objective_collect.webp', envelope: 'ui/ticket-board_approval.webp', case_file: 'ui/chest-legendary_closed.webp', briefing: 'company/briefing_claimed.webp', free_hire: 'company/objective_hire.webp', free_training: 'company/objective_upgrade.webp', promotion: 'ui/stat-promotion.webp', staff: 'ui/ui-crew.webp' };
+  const KIND = { gear: ['go', 'Go'], forge: ['go', 'Go'], collect: ['free', 'Free'], case_file: ['free', 'Free'], briefing: ['free', 'Free'], envelope: ['you', 'Needs you'], free_hire: ['go', 'Go'], free_training: ['go', 'Go'], promotion: ['go', 'Go'], staff: ['go', 'Go'] };
+  const GO = { gear: L.ROOM.gear.replace('index.html', 'index.html?from=hq#receipt'), forge: L.ROOM.forge.replace('index.html', 'index.html?from=hq#20h'), envelope: L.ROOM.events, free_hire: L.ROOM.tavern, free_training: L.ROOM.hqhub, promotion: L.ROOM.hqhub, staff: '../../lane2/staffing/index.html' };
+  /** The engine's in-tray rows (inTray), with the case-file chest going to the Treasury shelf ([Tommy]) and free-first order. */
+  function rows(state, d) {
+    if (state === 'caught-up') return [];
+    // Board Meeting envelopes move to live events (merge map): the row is dropped; Case Files merge into the Memo from the Board
+    const out = (d.tray || []).filter((r) => r.kind !== 'envelope').map((r) => ({ ...r, label: r.kind === 'case_file' ? 'Memo from the Board: a page is complete' : r.label, detail: r.kind === 'case_file' ? 'A Legendary Chest, to your Treasury shelf' : r.detail.replace('+209.0K', '+209K') }));
+    // proposed Go rows (C11, no hidden to-do): ready gear work, from the same engine numbers as Gear and the Forge
+    if (d.safeEquip && d.safeEquip.total > 0 && state !== 'fresh') out.push({ kind: 'gear', label: 'Equip best is ready', detail: `${window.K.delta(d.safeEquip.total, 'power')} · ${d.safeEquip.moves.length} changes in Gear` });
+    if (d.forge && d.forge.max.levels && d.rank >= 7) out.push({ kind: 'forge', label: `Forge: +${d.forge.max.levels} levels ready`, detail: `${window.K.fmt(d.forge.max.bones + d.forge.max.gold)} gold · ${window.K.delta(d.forgePowerBy.max.after - d.forgePowerBy.max.before, 'power')}` });
+    const order = { free: 0, you: 1, go: 2 };
+    return out.sort((a, b) => order[KIND[a.kind][0]] - order[KIND[b.kind][0]]);
+  }
+  function row(r, K) {
+    const [cls, tag] = KIND[r.kind];
+    const verb = r.kind === 'collect' ? 'Collect' : cls === 'free' ? 'Claim' : cls === 'you' ? 'Open' : 'Go';
+    const attr = cls === 'free' ? `data-toast="${K.esc(r.label)} · claimed"` : `data-goto-room="${GO[r.kind] || L.ROOM.hqhub}"`;
+    return `<div class="k-row hq-row" data-tray-item>${K.icon(ICON[r.kind] || 'ui/ui-company.webp', '')}<span><span class="k-row-t">${K.esc(r.label)}</span><span class="k-row-m"><span class="hq-tag ${cls}">${tag}</span>${K.esc(r.detail)}</span></span>` +
+      `<button type="button" class="ds-btn ${cls === 'free' ? 'ds-btn--buy' : 'ds-btn--secondary'} ds-press" ${attr}>${verb}</button></div>`;
+  }
+  function receipt(d, K) {
+    const take = d.tray.find((r) => r.kind === 'collect');
+    return K.sheet('hq-claimed', 'Claimed', `<div class="l3-receipt">` +
+      `<div class="l3-rc is-gain"><span class="l3-face">${K.icon('company/objective_collect.webp', '')}</span><span><b>Supervisor takings</b><small>+8 gear · stockroom full: 8 spares sold</small></span><span class="l3-pw" style="font-size:var(--t-title)">${K.delta(take.gold)}<small>${K.delta(take.souls, 'souls')}</small></span></div>` +
+      `<div class="l3-rc is-gain"><span class="l3-face">${K.icon('ui/chest-legendary_closed.webp', '')}</span><span><b>Memo from the Board</b><small>Legendary Chest · on your Treasury shelf</small></span><span class="l3-pw" style="font-size:var(--t-title)">+1<small>chest</small></span></div>` +
+      `</div></div>` +
+      `<div class="k-dock hq-sheet-dock"><div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Done</button><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="${L.ROOM.treasury}#free">Open the chest</button></div></div>`,
+      { why: '2 free claimed' });
+  }
+  /** The away sheet (money/collect, F-10): one Collect primary, one line, and the opt-in Sponsored memo (LANGUAGE §2b). */
+  function away(d, K, adFree) {
+    const t = d.tray.find((r) => r.kind === 'collect');
+    const g = adFree ? 2 * t.gold : t.gold, so = adFree ? 2 * t.souls : t.souls;
+    return K.sheet('hq-away', 'While you were away', `<div class="k-stats"><div class="k-stat"><small>Gold</small><b class="k-gain">${K.delta(g)}</b></div><div class="k-stat"><small>Souls</small><b class="k-gain">${K.delta(so)}</b></div><div class="k-stat"><small>Gear</small><b>+8</b></div></div>` +
+      `<p class="k-why" style="margin-top:8px">9 supervisors paid about 56 min of full pay${adFree ? ' · doubled by Do Not Disturb' : ''}.</p>` +
+      `<div class="k-dock hq-sheet-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-state="20h"><span>Collect</span><span class="k-btn-sub">${K.delta(g, 'gold')} · ${K.delta(so, 'souls')} · +1 gem · +8 gear</span></button>` +
+      (adFree ? '' : `<button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-goto-room="${L.ROOM.shop}"><span>Sponsored memo · double it</span><span class="k-btn-sub">Optional · 3 of 3 left today</span></button>`) + `</div>`,
+      { why: 'Your supervisors kept working. Collect, or double it with an optional Sponsored memo.' });
+  }
+  function traySheet(state, d, K, list, free) {
+    const take = free.find((r) => r.kind === 'collect');
+    let dock;
+    if (free.length) {
+      const parts = [take ? K.delta(take.gold, 'gold') : '', take && take.souls ? K.delta(take.souls, 'souls') : '', free.some((r) => r.kind === 'case_file') ? 'a chest' : ''].filter(Boolean).join(' · ');
+      dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" ${state === '20h' ? 'data-goto-state="claimed"' : 'data-close data-toast="Claimed · ' + K.esc(parts) + '"'}><span>Claim all free · ${free.length}</span><span class="k-btn-sub">${parts}</span></button>`;
+    } else if (list.length) { const r = list[0]; dock = K.next({ title: r.label, meta: r.detail, go: 'Go', attrs: `data-goto-room="${GO[r.kind] || L.ROOM.hqhub}"` }); }
+    else dock = K.next({ title: 'All caught up', meta: 'A good place to stop', done: true });
+    const body = list.length ? `<div class="k-list" style="margin-top:8px">${list.map((r) => row(r, K)).join('')}</div>` : `<p class="k-why" style="margin-top:8px">Branches fill the tray for 30 min after you leave, then wait.</p>`;
+    return K.sheet('hq-tray', 'In-tray', `${body}<div class="k-dock hq-sheet-dock">${dock}</div>`, { why: list.length ? `${free.length} free · ${list.length - free.length} to go` : 'All caught up. A good place to stop.' });
+  }
+
+  window.ROOM = {
+    lane: 3, id: 'hq-desk', title: 'In-tray', type: 'sheet',
+    summary: 'Two sheets Lane 4\'s Company HQ opens on top of itself (there is only one HQ hub, lane4/hq): the <b>In-tray</b>, and the <b>away sheet</b> (While you were away). The In-tray is every free thing waiting, each row tagged <b>Free</b>, <b>Needs you</b> or <b>Go</b>; "Claim all free · N" takes the free rows and answers with a receipt, source by source, including a full stockroom selling spares. The away sheet has one Collect primary, one line of why, and the opt-in <b>Sponsored memo · double it</b> (gold and souls, 3 a day); ad-free players see it already doubled.',
+    why: 'The In-tray collects everything free: supervisor takings, the Memo from the Board\'s rewards, ready gear work. Claim all takes the free ones; choices and places wait, labelled.',
+    states: [['away', 'Away sheet (20 h)'], ['away-adfree', 'Away, ad-free'], ['fresh', 'Fresh (2 to go)'], ['3h', '3 h (takings)'], ['caught-up', 'All caught up'], ['20h', '20 h'], ['claimed', 'Claim all receipt']],
+    data: D,
+    render(state, _d, K) {
+      const d = D[BASE[state]];
+      const list = rows(state, d), free = list.filter((r) => KIND[r.kind][0] === 'free');
+      const claimed = state === 'claimed';
+      const hud = K.hud({ rank: d.rank, ring: state === 'fresh' ? 0 : 1, gold: claimed ? d.gold + d.tray[0].gold : d.gold, second: ['souls', claimed ? d.souls + d.tray[0].souls : d.souls] });
+      // the room behind is Lane 4's Company HQ: this prototype owns only the In-tray (and the away sheet) on top of it
+      const behind = `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'In-tray: what\'s free to claim')}<div class="k-scroll">` +
+        `<button type="button" class="k-row ds-press" data-open="hq-tray">${K.icon('company/objective_collect.webp', '')}<span><span class="k-row-t">In-tray</span><span class="k-row-m">${list.length ? `${free.length} free · ${list.length - free.length} to go` : 'All caught up'}</span></span>${K.svg.next}</button>` +
+        `<button type="button" class="ds-btn ds-btn--ghost ds-press" style="margin-top:8px" data-goto-room="${L.ROOM.hqhub}">The rest of Company HQ is Lane 4's</button></div></section></div>`;
+      const sheets = (state === 'away' || state === 'away-adfree') ? away(d, K, state === 'away-adfree') : claimed ? receipt(d, K) : traySheet(state, d, K, list, free);
+      return `<div class="ds-app">${hud}${behind}${K.bar('hq', { badges: { hq: free.length ? 'dot' : 0 }, defend: { compact: true, sub: d.rank > 5 ? 'Long odds' : d.rank > 1 ? 'Risky' : 'Boss room empty' } })}</div>` + sheets + L.walletSheet(d, K);
+    },
+    after(state, screen, K) { L.wireWallet(screen, K, D[BASE[state]]); const id = state === 'claimed' ? 'hq-claimed' : state.startsWith('away') ? 'hq-away' : 'hq-tray'; setTimeout(() => K.open(id), 60); },
+    before: { away: '../before/20h-away-sheet.webp', 'away-adfree': '../before/20h-away-sheet.webp', fresh: '../before/fresh-hq-desk.webp', '3h': '../before/3h-hq-desk.webp', 'caught-up': '../before/3h-hq-desk.webp', '20h': '../before/20h-hq-intray-full.webp', claimed: '../before/20h-claim-all-result.webp' },
+    notes: {
+      confusing: [
+        'H1: "Claim all · 2" with 3 rows; afterwards the Board Meeting envelope stays and nothing says why (it needs a choice).',
+        'H2: the result card listed +209.2K gold, +168 souls, +1 gem and 4 items, while the takings had promised +8 gear and the Case Files row a legendary chest: no per-source lines, and the full stockroom sold the difference silently.',
+        'H4: "Go" rows (a free hire, free training) look the same as claims.',
+        'F-10: the away sheet carries a taper paragraph ("Supervisors earn full pay while you play and for 30 min after you leave, then less and less: this stretch paid about 56 min. They stop at 12 h.") and three actions: Collect all, Collect &amp; defend, Collect &amp; open Branch Offices.',
+        'F-20: HQ had a rank banner, search, the in-tray, 9 tiles and a quick-link row: three navigation systems.',
+      ],
+      changed: [
+        '<b>One HQ hub</b>: this prototype is only the In-tray and the away sheet, opened from Lane 4\'s Company HQ (its departments and search are Lane 4\'s). The room behind the sheet is a placeholder for lane4/hq.',
+        'In-tray rows carry a tag: <b>Free</b> (mustard Claim/Collect), <b>Needs you</b> (plum), <b>Go</b> (a place), free first (C6, C8). Go rows add ready gear work: "Equip best is ready · +223K power", "Forge: +24 levels ready" (C11).',
+        '<b>Claim all free · 2</b> is the one primary with what it pays: "+209K gold · +168 souls · a chest" (C1, C3).',
+        'The receipt lists one line per source, including "+8 gear · stockroom full: 8 spares sold"; the Legendary Chest (Memo from the Board) goes to the Treasury shelf and the receipt\'s primary opens it (C10, C15).',
+        'Empty: "All caught up. A good place to stop." (C2, ethics rule 5). Board Meeting envelopes are gone from the tray (live events, merge map).',
+        '<b>Away sheet</b> (F-10): one Collect primary with the totals, one line ("9 supervisors paid about 56 min of full pay") instead of the taper paragraph, the two "Collect &amp; …" buttons dropped (C1, C7).',
+        '<b>Sponsored memo · double it</b> under Collect (LANGUAGE §2b, the monetization planner\'s placement): optional, "3 of 3 left today", doubles gold and souls only; closing early keeps the base; ad-free (Do Not Disturb) players see it already doubled and no button. Never on a loss screen, the raid board or PvP.',
+        'For lane 4: open <code>#hq-tray</code> from the HQ hub\'s In-tray row (rows from the engine\'s <code>inTray</code>); the receipt and away sheets come with it.',
+      ],
+      taps: [['Claim everything free', '3 (HQ → Claim all → Back to work)', '3 (HQ → In-tray → Claim all free)'], ['Know what Claim all claimed', 'not shown per source', '0 (the receipt lists it)'], ['Collect after time away', '1 (of 3 look-alike buttons)', '1 (one Collect)'], ['Open the free chest from the Memo', 'hidden inside Claim all', '1 more (receipt → Open the chest)']],
+      perf: { before: { dom: 208, longTaskMs: 98, imageKB: 0 }, after: { dom: 217, longTaskMs: 0, imageKB: 100 }, note: 'Before: the live HQ on the 20 h save, 4× CPU, median of 3. After: this page\'s live check (the In-tray sheet over a placeholder room).' },
+      tommy: [
+        { rule: 'Claiming a Case Files page (Memo from the Board in v2) opens its chest at once (claimPageReward → openChest).', proposal: 'The chest lands on the Treasury shelf and opens in its own ceremony (see the Treasury prototype).', why: 'H2/T3: the chest\'s items vanished into a mixed list.' },
+      ],
+      links: [['Lane 3 audit', '../AUDIT.md'], ['Company HQ (lane 4)', '../../lane4/hq/index.html'], ['Treasury', '../treasury/index.html'], ['Gear', '../gear/index.html'], ['Forge', '../forge/index.html'], ['Wallet', '../wallet/index.html'], ['Store (shop/)', '../../shop/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C10: true, C11: true, C12: true, C13: true, C15: true, STATES: true, BEFORE: true, 'A11-7': true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>
