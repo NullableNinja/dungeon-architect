@@ -7,12 +7,13 @@
  * means as much at D1 as at D40. Every play draws from its own stream, `ev:<instance>:<game>:<n>`, never the raid's,
  * so the replay fixture and the golden saves are identical with events on or off.
  *
- * The events core (E3, `engine/liveEvents/**` outside `events/`) owns spending the ticket and applying grants; if it
- * publishes its own prize table, this file re-exports it and the local copy below goes.
+ * The events core (E3, `engine/liveEvents/**` outside `events/`) owns the prize table (`PRIZES`) and `grant`;
+ * `play.ts` spends the ticket and pays through it.
  */
 import { createRng, type SeededRng } from '../../../../engine/rng';
+import { PRIZES, type PrizeTier } from '../config';
 
-export type PrizeTier = 'small' | 'medium' | 'large' | 'jackpot';
+export type { PrizeTier };
 export const PRIZE_TIERS: readonly PrizeTier[] = ['small', 'medium', 'large', 'jackpot'];
 
 /** One thing a play pays. `goldR` is a multiple of R; the core turns it into gold at claim time. */
@@ -31,13 +32,11 @@ export interface PrizeGrant {
   bp?: number;
 }
 
-/** Doc 72 §5.2, the one printed table. No blanks. */
-export const PRIZE_TABLE: Readonly<Record<PrizeTier, { p: number; goldR: number; redTape?: number; stubs?: number; swag?: number }>> = {
-  small: { p: 0.62, goldR: 0.05, redTape: 1 },
-  medium: { p: 0.28, goldR: 0.10, stubs: 2 },
-  large: { p: 0.085, goldR: 0.30, swag: 1 },
-  jackpot: { p: 0.015, goldR: 1.00, swag: 2 },
-};
+/** Doc 72 §5.2, the one printed table (the events core's `PRIZES`, as chances). No blanks. */
+export const PRIZE_TABLE: Readonly<Record<PrizeTier, { p: number; goldR: number; redTape?: number; stubs?: number; swag?: number }>> = (() => {
+  const total = PRIZES.reduce((a, x) => a + x.w, 0);
+  return Object.fromEntries(PRIZES.map((x) => [x.id, { p: x.w / total, goldR: x.gold, ...(x.redTape ? { redTape: x.redTape } : {}), ...(x.stubs ? { stubs: x.stubs } : {}), ...(x.swag ? { swag: x.swag } : {}) }])) as Record<PrizeTier, { p: number; goldR: number }>;
+})();
 export const PRIZE_NAME: Readonly<Record<PrizeTier, string>> = { small: 'Small', medium: 'Medium', large: 'Large', jackpot: 'Jackpot' };
 
 /** Draw one tier from a table of chances (rows need not sum to 1). */

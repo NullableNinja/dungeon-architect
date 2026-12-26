@@ -17,3 +17,4 @@ export type { GameScreenProps, PlayOutcome } from './shared';
 export { CasualFridayBanner } from './CasualFridayBanner';
 export { EnvelopeReveal } from './EnvelopeReveal';
 export { AuditorPawn, WriteUp } from './AuditorPawn';
+export { GameRoom } from './GameRoom';

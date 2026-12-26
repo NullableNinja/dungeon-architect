@@ -118,3 +118,25 @@ describe('mini-game screens', () => {
     expect(rc).toHaveBeenCalled();
   });
 });
+
+import { GameRoom } from '../src/v04/ui/liveEvents/games/GameRoom';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import * as LE from '../src/v04/engine/liveEvents';
+
+describe('GameRoom: the week\'s game on the company', () => {
+  it('plays through act: one ticket spent, gold paid, the screen shows the paid outcome', async () => {
+    LE.setRewardUnit({ gold: () => 1000, souls: () => 10 });
+    let company: CompanyState = { ...newCompany('room', 0), liveEvents: { ...LE.newLiveEvents(LE.dayNumber('2027-01-12')!), instance: 'performance_review@2', tickets: 3 } };
+    const render = () => act(() => root.render(<GameRoom company={company} act={(fn) => { company = fn(company); render(); }} />));
+    render();
+    await run(10); // the lazy screen
+    expect(host.querySelector('.eg--scratch')).not.toBeNull();
+    const gold0 = company.gold;
+    await press('.eg-btn--primary');
+    expect(company.liveEvents!.tickets).toBe(2);
+    expect(company.liveEvents!.counts.games).toBe(1);
+    expect(company.gold).toBeGreaterThan(gold0);
+    expect(host.querySelectorAll('.eg-box')).toHaveLength(9);
+    LE.setRewardUnit(null);
+  });
+});

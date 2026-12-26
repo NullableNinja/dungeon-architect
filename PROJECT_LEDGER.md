@@ -6273,3 +6273,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-e3b-004 -->
 ### 20261226-claude-e3b-004 — E3b: merge claude/v1-e3 @ 7009a37 (the events core)
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Ledger kept from both sides; the lint's SYSTEM_DIRS line is E3's (same change as 20261226-claude-e3b-002). [Work log](worklogs/claude/20261226-claude-e3b-004.md).
+
+<!-- change: 20261226-claude-e3b-005 -->
+### 20261226-claude-e3b-005 — E3b: rotation games wired to the events core (playGame, GameRoom, Casual Friday on the company)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b, `claude/v1-e3b`).
+- One prize table (E3's `PRIZES`); `playGame` spends a ticket and pays through E3's `grant`; `GameRoom` shows the week's game via `act`; Casual Friday's flag, free pull and Rain Check on the company.
+- Evidence: tsc 0; vitest 2650 passed / 180 skipped. Open: E3 to keep `liveEvents.games` in `repairLiveEvents` and mount `GameRoom` in the hub. [Work log](worklogs/claude/20261226-claude-e3b-005.md).

@@ -168,3 +168,10 @@
 @keyframes eg-nudge { 50% { transform: translateY(-2px); } }
 @keyframes eg-glow { 50% { box-shadow: 0 0 0 3px var(--eg-reward), var(--eg-glow); } }
 @keyframes eg-reel { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+/* =====================================================================================================================
+   9. The room around a game (the hub's game tab)
+   ===================================================================================================================== */
+.eg-room { display: grid; gap: var(--s2); }
+.eg-room > .eg-cf { margin: 0 var(--s3); }
+.eg-loading { margin: var(--s4); font: 400 var(--t-title)/1.2 var(--v9-hand); color: var(--ds-text-2); text-align: center; }
