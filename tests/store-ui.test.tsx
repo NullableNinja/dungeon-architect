@@ -12,7 +12,7 @@ import { GEM_ITEMS, GEM_PACKS, moneyOffers, WELCOME_PACKET } from '../src/v04/en
 import { COMING_WITH_APP, StoreEntryRow, StoreScreen } from '../src/v04/ui/store/StoreScreen';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-afterEach(() => setFeature('store', false));
+afterEach(() => setFeature('store', null));
 
 const company = (over: Partial<CompanyState> = {}): CompanyState => ({ ...newCompany('e5-ui'), gems: 45, ...over });
 function mount(node: React.ReactElement) {

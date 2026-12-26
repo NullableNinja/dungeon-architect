@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { newCompany } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
-import { FEATURES, setFeature, withFeature } from '../src/v04/engine/features';
+import { featureOn, setFeature } from '../src/v04/engine/features';
 import { CHESTS, chestPrice, openChest } from '../src/v04/engine/treasury';
 import { hireContract, mythicContract } from '../src/v04/engine/roster';
 import { pendingIncome } from '../src/v04/engine/dungeon';
@@ -24,13 +24,15 @@ function atFrontier(c: CompanyState, n: number): CompanyState {
 }
 const rich = (c: CompanyState): CompanyState => ({ ...c, gold: 1e15, souls: 1e12, gems: 1e6 });
 
-afterEach(() => setFeature('store', false));
+afterEach(() => setFeature('store', null));
 
 describe('E5 store switch', () => {
-  it('is off by default, and withFeature restores it', () => {
-    expect(FEATURES.store).toBe(false);
-    withFeature('store', true, () => expect(FEATURES.store).toBe(true));
-    expect(FEATURES.store).toBe(false);
+  it('is off by default, and null restores it', () => {
+    expect(featureOn('store')).toBe(false);
+    setFeature('store', true);
+    expect(featureOn('store')).toBe(true);
+    setFeature('store', null);
+    expect(featureOn('store')).toBe(false);
   });
 });
 

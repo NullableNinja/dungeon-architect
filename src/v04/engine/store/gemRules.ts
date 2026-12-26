@@ -10,14 +10,14 @@
  *  3. **Supervisor gem dust is 0** (`GEMS_PER_MANAGER_HOUR` 0.125 → 0); gems already held are kept (`migrateStore`).
  * The frontier's numbers come from `./frontier`, the swappable placeholders for E1's `progression.ts`.
  */
-import { feature } from '../features';
+import { featureOn } from '../features';
 import { GEMS_PER_MANAGER_HOUR } from '../data05';
 import { CONTRACT, MYTHIC_CONTRACT } from '../data07';
 import type { CompanyState } from '../company';
 import type { Rarity } from '../types';
 import { MYTHIC_FROM_DUNGEON, frontierGrade, frontierRaidGold, frontierSoulsPerWin, storeFrontier } from './frontier';
 
-export const storeOn = () => feature('store');
+export const storeOn = () => featureOn('store');
 
 /** Doc 73 §9: the random sinks' prices, in frontier units. */
 export const STORE_PRICES = {

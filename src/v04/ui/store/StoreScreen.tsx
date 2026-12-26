@@ -9,7 +9,7 @@ import { useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
 import { GEM_ITEMS, gemSources, moneyOffers, type GemItem, type MoneyOffer } from '../../engine/store/catalog';
-import { feature } from '../../engine/features';
+import { featureOn } from '../../engine/features';
 import { UiIcon } from '../art';
 import './store.css';
 
@@ -100,7 +100,7 @@ export default StoreScreen;
  * while `FEATURES.store` is off, so S4 can place it in the Treasury today.
  */
 export function StoreEntryRow({ company, onOpen }: { company: CompanyState; onOpen: () => void }) {
-  if (!feature('store')) return null;
+  if (!featureOn('store')) return null;
   return <button type="button" className="st-entry" onClick={onOpen} data-testid="store-entry">
     <UiIcon name="gems" className="st-entry-art" />
     <span><b>Store</b><small>{abbreviate(Math.max(0, Math.floor(company.gems ?? 0)))} gems · what they buy</small></span>
