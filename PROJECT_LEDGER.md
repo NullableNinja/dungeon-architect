@@ -9576,16 +9576,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-q3 @ a39cc602 (allJs ≤ 950,000, allCss ≤ 156,000), v1-town @ 9af091b2 and s2 @ 74aadcc6; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3543 passed, 0 failed; bundle gzip entryJs 568,780/575,000, entryCss 106,393/108,000, allJs 880,598/950,000, allCss 142,223/156,000; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-018.md).
 
-<!-- change: 20261226-claude-v1-i1-019 -->
-### 20261226-claude-v1-i1-019 — E6's good_stop gate on the stop cue (ui/ux2/StopCue.tsx), lead-cleared integration commit
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`. `stopReason` returns null while `introAllows(c, 'good_stop')` is false (Dungeon 1 walkthrough, until b11); no change outside the walkthrough. New tests/i1-good-stop-gate.test.ts.
-- Gates: tsc 0; vitest 3,419 passed, 0 failed; phone e2e 82 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-019.md).
-
-<!-- change: 20261226-claude-v1-i1-020 -->
-### 20261226-claude-v1-i1-020 — I1: Risky fix on the Defend dock (K1) and Dungeons row (S7), S2 loss primary and 48 px plates, S4 goals_strip, S6 one bestFix source
-- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged K1 (a9bc327, lead-file commit), S7 (d3ec578), S2 (c229abf2), S4 (0c5a7ba5) and S6 (8dfe0bd). V04App imports and one test conflict resolved by keeping both sides.
-- Gates: tsc 0; vitest 3,419 passed, 0 failed, 189 skipped; phone e2e 82 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-020.md).
 <!-- change: 20261226-claude-e3-034 -->
 ### 20261226-claude-e3-034 — E3: retire the floating Events launcher (S7's place is the way in); preview layout measured on d9bb42ef
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
@@ -9617,14 +9607,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged S7 (4303471) and S5 (27b6d959, with ea69c0c3 and lead-file commit -020). V04App import conflict resolved by keeping both.
 - Gates on 37654a61: tsc 0; vitest 3,410 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-017.md).
 
-<!-- change: 20261226-claude-v1-s5-025 -->
-### 20261226-claude-v1-s5-025 — S5 for R5: Remodel Plans sheet explainers, cards and "In use" (Q1 item 6)
-- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
-- Added one-line explainers for the Plans sheet, permits, synergies, Renovate and fit-out.
-- Plan cards stack with none cut off, and "In use" reads as the current plan.
-- Synergies are grouped by kind (×N).
-- Gates: tsc 0; vitest 3,413 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-025.md).
-
 <!-- change: 20261226-claude-s6-023 -->
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). whatNext's boss-room override runs only when no loss is waiting, and a Risky pick never hides an `advice:*` first row. Defensive until H1 reaches the base. Evidence: help-hub 37 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-023.md).
@@ -9649,3 +9631,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The rank card shows rankGoalLine. Career attributes and Branch Offices rows show softWall(...).line through the kit's SoftWallLine.
 - The only attribute picker defaults to Max affordable.
 - Gates: tsc 0; vitest 3,545 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab, also on d9bb42ef without this change). [Work log](worklogs/claude/20261226-claude-v1-s5-026.md).
+
+<!-- change: 20261226-claude-demo1-020 -->
+### 20261226-claude-demo1-020 — demo refresh: I1's good_stop gate, S5's Remodel read and rank line, S6; Q2 held back
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-features @ de001d2c, v1-ui @ 26078166, s5 @ 26b4aa4a and s6 @ 847d5912 (whatNext is S6's file).
+- **Held back: v1-q2 @ dfc79ad5.** On the merged tree, v08-board-bites "rewards smart forks" reads +2.78 against the ≥ 4.5 floor; it passes on Q2's branch. The lead and Q2 decide.
+- claude/v1-build was not fast-forwarded: outside this session's push scope; the lead was asked to do it.
+- Evidence: tsc 0; vitest 3551 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-020.md).
