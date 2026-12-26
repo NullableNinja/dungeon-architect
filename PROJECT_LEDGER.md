@@ -9648,3 +9648,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-019 -->
 ### 20261226-claude-v1-s2-019 — S2 board chrome: a boss plate the board's top edge would cut sits whole under the top band (the Heart's note)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on S5's report via I1. Positioning only (placeStyle 'plate'); no art, geometry or CSS change. Gates: tsc 0; vitest 3,421 passed; phone e2e 82 passed. [Work log](worklogs/claude/20261226-claude-v1-s2-019.md).
+
+<!-- change: 20261226-claude-s6-024 -->
+### 20261226-claude-s6-024 — S6: the hub shows H1's strength note after a loss (ready for h1-013)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). After a lost raid and outside a raid, the hub heads with `strengthNote(c, n).line`, read only while it is open. It takes the function as a prop until H1's advice.ts reaches the base. Evidence: help-hub + lint 77 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-024.md).
+
