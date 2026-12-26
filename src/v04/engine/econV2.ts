@@ -70,9 +70,10 @@ export const ECON_V2 = {
     levelGrowth: 1.1,
     /** Past-wall growth on top of `levelGrowth`: 1 = none (option D). */
     wallGrowth: 1,
-    /** The soft wall (doc 70 §3.6.2): the first level costing more than `wallHours` of `raidsPerHour` raid-1 wins. */
+    /** The soft wall (doc 70 §3.6.2): the first level costing more than `wallHours` of `raidsPerHour` raid-1 wins an hour. */
     raidsPerHour: 10,
-    wallHours: 1,
+    /** Lead ruling 2026-12-26 (Q2: the 1 h wall was never reached in play): about 20 minutes of current income. */
+    wallHours: 1 / 3,
     /** The wall level where a track has no gold price (crew levels, Remodel): option D's level 40. */
     par: 40,
     /** "Near the wall" from this share of the wall level. */
