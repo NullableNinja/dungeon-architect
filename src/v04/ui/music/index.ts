@@ -12,9 +12,12 @@ import type { MusicSourceFactory, MusicState, StingerId } from './types';
 
 export type { MusicSource, MusicSourceFactory, MusicState, StingerId } from './types';
 export { MUSIC_STATES, STINGER_IDS } from './types';
+// v1.0 E7: the API the feature streams use (one line each); see doc 77 §6.
+export { CUE_IDS, cue, onCue, useCue, useMusicRoute, type CueId } from './cues';
+export { MUSIC_ROUTES, endlessMusic, raidMusic, type MusicRoute } from './routes';
 
 /** A higher claim wins; a tie goes to the latest. */
-export const MUSIC_PRIORITY: Readonly<Record<MusicState, number>> = { town: 0, dungeons: 0, menu: 2, event: 3, raid: 4, boss: 5 };
+export const MUSIC_PRIORITY: Readonly<Record<MusicState, number>> = { town: 0, dungeons: 0, bestiary: 1, menu: 2, event: 3, raid: 4, endless: 4, boss: 5 };
 /** Settings › Music defaults: on, at a low volume. */
 export const MUSIC_DEFAULT_VOLUME = 0.35;
 /** The slider (0–1) to a gain (a 1.6 power law, so the low end is usable). The default 35% sits ~13 dB down. */
@@ -27,7 +30,7 @@ const DUCK: Partial<Record<Sfx, readonly [number, number]>> = {
   coin_shower: [0.5, 1.2], bullseye: [0.5, 0.9], d20_land: [0.6, 0.5], overtime_floor: [0.5, 1],
 };
 
-interface Claim { state: MusicState; intensity: number; order: number }
+interface Claim { state: MusicState; intensity: number; order: number; priority: number }
 const claims = new Map<number, Claim>();
 let nextClaim = 1, order = 0;
 
@@ -46,7 +49,7 @@ const overrides = new Map<MusicState, (seed: string) => import('./types').MusicS
 /** The claim that plays now, if any. */
 export function wantedMusic(): { state: MusicState; intensity: number } | null {
   let best: Claim | null = null;
-  for (const c of claims.values()) if (!best || MUSIC_PRIORITY[c.state] > MUSIC_PRIORITY[best.state] || (MUSIC_PRIORITY[c.state] === MUSIC_PRIORITY[best.state] && c.order > best.order)) best = c;
+  for (const c of claims.values()) if (!best || c.priority > best.priority || (c.priority === best.priority && c.order > best.order)) best = c;
   return best && { state: best.state, intensity: best.intensity };
 }
 /** Whether music may sound now: Sound and Music on, a volume, a gesture seen, the tab visible. */
@@ -70,27 +73,30 @@ function ensure(): void {
   }).catch(() => { /* the chunk did not load (offline before it was cached): stay silent */ }).finally(() => { loading = null; });
 }
 
-/** Claim a state; the returned handle updates or releases it. */
-export function claimMusic(state: MusicState, intensity = 0): { update(state: MusicState, intensity?: number): void; release(): void } {
+/**
+ * Claim a state; the returned handle updates or releases it. `priority` defaults to the state's (MUSIC_PRIORITY); a
+ * feature route inside a room passes a little more, so it outranks the room's own claim (routes.ts).
+ */
+export function claimMusic(state: MusicState, intensity = 0, priority = MUSIC_PRIORITY[state]): { update(state: MusicState, intensity?: number, priority?: number): void; release(): void } {
   const id = nextClaim++;
-  claims.set(id, { state, intensity, order: ++order });
+  claims.set(id, { state, intensity, order: ++order, priority });
   apply();
   return {
-    update(s, i = 0) { const c = claims.get(id); if (!c) return; const moved = c.state !== s; claims.set(id, { state: s, intensity: i, order: moved ? ++order : c.order }); apply(); },
+    update(s, i = 0, p = MUSIC_PRIORITY[s]) { const c = claims.get(id); if (!c) return; const moved = c.state !== s; claims.set(id, { state: s, intensity: i, order: moved ? ++order : c.order, priority: p }); apply(); },
     release() { if (claims.delete(id)) apply(); },
   };
 }
 
 /** While mounted with a state, ask for it (null asks for nothing). Intensity changes land on the next bar line. */
-export function useMusic(state: MusicState | null, intensity = 0): void {
+export function useMusic(state: MusicState | null, intensity = 0, priority?: number): void {
   const handle = useRef<ReturnType<typeof claimMusic> | null>(null);
   const latest = useRef(intensity); latest.current = intensity;
   useEffect(() => {
     if (!state) return;
-    const h = claimMusic(state, latest.current); handle.current = h;
+    const h = claimMusic(state, latest.current, priority); handle.current = h;
     return () => { h.release(); if (handle.current === h) handle.current = null; };
-  }, [state]);
-  useEffect(() => { if (state) handle.current?.update(state, intensity); }, [state, intensity]);
+  }, [state, priority]);
+  useEffect(() => { if (state) handle.current?.update(state, intensity, priority); }, [state, intensity, priority]);
 }
 
 /** Play a stinger (once per call); silent when music is not audible. */

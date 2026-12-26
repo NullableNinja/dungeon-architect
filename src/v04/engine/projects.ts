@@ -15,6 +15,7 @@
  */
 import { createRng } from '../../engine/rng';
 import type { CompanyState } from './company';
+import { earnBones } from './currency'; // v1.0 E9 currency merge
 import { TUNING } from './data';
 import { finiteCap } from './finite';
 import { RAID, bonesPerAction, partiesToClear, trapDamagePct } from './data05';
@@ -376,7 +377,7 @@ export function clockOut(c: CompanyState): CompanyState {
   // v0.22 QA VQ-25 (change 20261225-claude-qa-vera-006): a finished shift has been paid (a lost floor clocks out by
   // itself); a second Clock out, a double tap in one React batch or a stale tap, pays nothing.
   if (!o || o.done) return c;
-  let next: CompanyState = { ...c, souls: c.souls + o.bank.souls, bones: (c.bones ?? 0) + o.bank.bones };
+  let next: CompanyState = earnBones({ ...c, souls: c.souls + o.bank.souls }, o.bank.bones); // v1.0 E9: gold with the merge on
   const items: ItemInstance[] = [];
   for (let k = 0; k < o.bank.crates; k++) { const opened = openChest(next, PROJECTS.overtime.crate, { free: true }); next = opened.company; items.push(...opened.items); }
   const reached = Math.max(0, o.floor - 1);

@@ -12,14 +12,18 @@ import { artTablePlugin } from '../scripts/art-table.mjs';
 /**
  * Budgets in gzip bytes (level 9). Baseline v0.31.0: entry JS 532,887, entry CSS 92,628, all JS 703,167, all CSS 110,402.
  * v0.32.0 (the first Redesign v2 rooms and the kit's v2-*.css) took the CSS to 100,799 entry / 118,875 all, so the CSS
- * budgets are set from v0.32.0 plus about 7%: the remaining rooms must replace their old rules, not add beside them.
+ * budgets were set from v0.32.0 plus about 7%: the remaining rooms must replace their old rules, not add beside them.
+ * Lead's ruling, 2026-12-26 (20261226-claude-v1-q3-006): the entry budgets are what matter for first load and stay put
+ * (entry JS 575,000; `claude/v1-demo` 13a09a68 measures 567,929 after K1's lazy HQ desk). The all-JS and all-CSS totals
+ * count every lazy chunk and grow with each feature by design: re-ruled from v1-demo (all JS 879,461, all CSS 141,913)
+ * to all JS 950,000 and all CSS 156,000 (about 10% headroom).
  * Raise one only on purpose, in the same commit as the reason, and record it in docs/qa/v1/perf-a11y-baseline.md §9.
  */
 export const BUNDLE_BUDGET = {
   entryJs: 575_000,
   entryCss: 108_000,
-  allJs: 800_000,
-  allCss: 128_000,
+  allJs: 950_000,
+  allCss: 156_000,
   /** no single lazy chunk may outgrow the Site Visit (62.5 KB gzip in v0.31.0) by much */
   lazyChunkJs: 80_000,
 } as const;

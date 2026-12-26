@@ -1,0 +1,75 @@
+// E4 (docs/75): the Bestiary through the "New in preview" hub (doc 78 §6), in the real browser at the phone sizes.
+// The hub entry backfills the slice from the save, the home shows the ready pages, a wing opens, a tile opens E4b's
+// file, Claim all claims through the ceremony, and every surface passes axe (0 serious), no text under 12 px and no
+// visible control under 44 px. Runs with the phone smoke (playwright.config.mjs).
+import { readFileSync } from 'node:fs';
+import { runAxe, tinyText } from './a11y-probe.mjs';
+import { dismissAway, dismissTip, expect, mainNav, readCompany, SAVE_KEY, test } from './session.mjs';
+
+const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
+const serious = violations => violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes}): ${v.sample.join(' | ')}`);
+const small = () => [...document.querySelectorAll('[data-room="bestiary"] button, .bd-file-sheet button, .bd-ceremony button')]
+  .filter(el => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !el.closest('[inert], [aria-hidden="true"]'))
+  .map(el => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.width > 0 && (r.width < 43.5 || r.height < 43.5))
+  .map(({ el, r }) => `${(el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 30)} ${Math.round(r.width)}×${Math.round(r.height)}`);
+
+async function check(page, where) {
+  await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
+  expect(serious(await runAxe(page)), `${where}: axe serious/critical`).toEqual([]);
+  expect(await page.evaluate(tinyText), `${where}: text under 12 px`).toEqual([]);
+  expect(await page.evaluate(small), `${where}: controls under 44 px`).toEqual([]);
+}
+
+async function openBestiary(page, name) {
+  await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('bestiary-e2e')) { sessionStorage.setItem('bestiary-e2e', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save(name) });
+  await page.goto('./?features=bestiary');
+  await expect(mainNav(page)).toBeVisible();
+  await dismissAway(page);
+  await dismissTip(page);
+  await page.locator('.pv-fab').tap();
+  const hub = page.getByRole('dialog', { name: 'New in preview' });
+  await expect(hub).toBeVisible();
+  await hub.getByText('Bestiary', { exact: true }).first().tap();
+  await expect(page.locator('[data-room="bestiary"]')).toBeVisible();
+}
+
+test('the Bestiary from the preview hub, 20h save: home, a wing, a file, Claim all', async ({ app }) => {
+  const { page } = app;
+  await openBestiary(page, '20h');
+  const room = page.locator('[data-room="bestiary"]');
+  await expect(room.locator('.b-grid .b-card')).toHaveCount(5);
+  await expect(room.locator('.b-foot')).toContainText('6 pages ready');
+  await check(page, 'home');
+
+  await room.locator('[aria-label^="Crew Files"]').tap();
+  await expect(room.getByRole('tab')).toHaveCount(5);
+  await room.getByRole('tab', { name: /^Mezz\./ }).tap();
+  await expect(room.locator('[data-entry^="monster:"]')).toHaveCount(8);
+  await check(page, 'Mezzanine');
+
+  await room.locator('[data-entry="monster:kobold_trap_technician"]').tap();
+  const file = page.locator('.bd-file[data-entry="monster:kobold_trap_technician"]');
+  await expect(file).toBeVisible();
+  await expect(file).toHaveAttribute('data-layer', '4');
+  await check(page, 'Kobold file');
+  await page.keyboard.press('Escape');
+  await expect(file).toBeHidden();
+
+  const before = (await readCompany(page)).gems;
+  await room.getByRole('button', { name: /^Claim all/ }).tap();
+  const cer = page.locator('.bd-ceremony');
+  await expect(cer).toBeVisible();
+  await expect(cer.getByLabel('85 gems')).toBeVisible();
+  await check(page, 'Claim all ceremony');
+  await cer.getByRole('button', { name: 'Claim all' }).tap();
+  await expect.poll(async () => (await readCompany(page)).gems).toBe(before + 85);
+});
+
+test('a fresh company: the Bestiary opens with Day One at 3 of 6 and nothing to claim', async ({ app }) => {
+  const { page } = app;
+  await openBestiary(page, 'fresh');
+  const room = page.locator('[data-room="bestiary"]');
+  await expect(room.locator('.b-foot')).toContainText('3/6');
+  await expect(room.getByRole('button', { name: /^Claim all/ })).toHaveCount(0);
+  await check(page, 'fresh home');
+});

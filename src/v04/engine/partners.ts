@@ -1,4 +1,5 @@
-import { BUYOUT, buyoutShares, deepestCleared, nextRunForecast, shareMult } from './buyout';
+import { buyoutShares, deepestCleared, nextRunForecast, partnerRules, shareMult } from './buyout';
+import { ECON_V2 } from './econV2';
 import type { CompanyState } from './company';
 import { abbreviate } from './format';
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from './talents';
@@ -11,8 +12,8 @@ import { CORES, THEME_IDS } from './types';
  */
 
 /** Shares a sale at deepest-cleared `deep` would issue (today's ⌊(D − 3)^1.8⌋ from D5). */
-export const offerAt = (deep: number) => (deep < BUYOUT.unlockDungeon ? 0 : Math.floor((deep - BUYOUT.base) ** BUYOUT.power));
-export const multWith = (shares: number) => 1 + (BUYOUT.sharePct * Math.max(0, shares)) / 100;
+export const offerAt = (deep: number) => { const p = partnerRules(); return deep < p.unlockDungeon ? 0 : Math.floor((deep - p.base) ** p.power); }; // E1b: option D's numbers when economy v2 is on
+export const multWith = (shares: number) => 1 + (partnerRules().sharePct * Math.max(0, shares)) / 100;
 
 export interface SaleForecast { label: string; at: number; offer: number; multAfter: number; gainPct: number; dungeonsAway: number }
 export interface PartnersView {
@@ -34,16 +35,19 @@ export function partnersView(c: CompanyState): PartnersView {
   const held = Math.max(0, c.shares ?? 0), deepest = deepestCleared(c), offer = buyoutShares(c);
   const multNow = shareMult(c), multAfter = multWith(held + offer);
   const forecast = (label: string, at: number): SaleForecast => { const o = offerAt(at); const after = multWith(held + o); return { label, at, offer: o, multAfter: after, gainPct: Math.round((after / multNow - 1) * 100), dungeonsAway: Math.max(0, at - deepest) }; };
-  const now = forecast('Sell now', Math.max(deepest, BUYOUT.unlockDungeon));
+  const now = forecast('Sell now', Math.max(deepest, partnerRules().unlockDungeon));
   // The first depth where the offer is at least double today's (and at least +1 dungeon); then D15, or 5 past that.
-  let doubleAt = Math.max(deepest + 1, BUYOUT.unlockDungeon);
+  let doubleAt = Math.max(deepest + 1, partnerRules().unlockDungeon);
   while (offerAt(doubleAt) < Math.max(1, 2 * offer) && doubleAt < deepest + 60) doubleAt++;
   const far = Math.max(15, doubleAt + 5);
   const forecasts = [now, forecast(`At D${doubleAt}`, doubleAt), forecast(`At D${far}`, far)];
   const gainPct = Math.round((multAfter / multNow - 1) * 100);
-  const advice: PartnersView['advice'] = deepest < BUYOUT.unlockDungeon ? { tone: 'locked', text: `Investors make an offer once Dungeon ${BUYOUT.unlockDungeon} is cleared.` }
-    : gainPct < 25 ? { tone: 'wait', text: `Worth waiting: selling now adds +${gainPct}% and resets your rank, training and dungeons. At D${doubleAt} (${doubleAt - deepest} more dungeon${doubleAt - deepest === 1 ? '' : 's'}) the offer is ${offerAt(doubleAt)} shares, +${forecasts[1]!.gainPct}%.` }
-    : { tone: 'sell', text: `Good time to sell: +${gainPct}% on gold, XP, bones and monster stats for good.` };
+  const unlockAt = partnerRules().unlockDungeon;
+  // E1b: with economy v2 on, the clear moment is a sale that at least doubles the partners' bonus (doc 70 §3.4).
+  const worth = ECON_V2.enabled ? offer > 0 && multAfter >= 2 * multNow : gainPct >= 25;
+  const advice: PartnersView['advice'] = deepest < unlockAt ? { tone: 'locked', text: `Investors make an offer once Dungeon ${unlockAt} is cleared.` }
+    : !worth ? { tone: 'wait', text: `Worth waiting: selling now adds +${gainPct}% and resets your rank, training and dungeons. At D${doubleAt} (${doubleAt - deepest} more dungeon${doubleAt - deepest === 1 ? '' : 's'}) the offer is ${offerAt(doubleAt)} shares, +${forecasts[1]!.gainPct}%.` }
+    : { tone: 'sell', text: ECON_V2.enabled ? `Good time to sell: this sale doubles your partners' bonus (+${gainPct}% on gold, XP and monster stats for good).` : `Good time to sell: +${gainPct}% on gold, XP and monster stats for good.` };
   const levels = CORES.reduce((t, k) => t + c.attributes[k], 0);
   const median = (xs: number[]) => { const v = [...xs].sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)]! : 0; };
   const keeps: [string, string][] = [
@@ -52,7 +56,7 @@ export function partnersView(c: CompanyState): PartnersView {
     ['Souls', abbreviate(c.souls)],
     ['Strategy Board', `${talentsOwned(c)}/${BRANCHES.length * NODES_PER_BRANCH} nodes and Fine-Tuning`],
     ['Directors', `${(c.directors ?? []).length} of ${THEME_IDS.length}`],
-    ['Gems, bones, Case Files', 'all kept'],
+    ['Gems and Case Files', 'all kept'],
   ];
   const resets: [string, string, string][] = [
     ['Gold', abbreviate(c.gold), '0'],
