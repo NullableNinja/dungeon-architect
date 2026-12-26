@@ -6140,3 +6140,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - supports both APIs (`featureOn`/`setFeature` and a mutable `FEATURES`);
   - adds a `?features=` URL preview for playtests.
 - Streams take this version on conflict and never edit the file. Test: `tests/v1-features.test.ts`. [Work log](worklogs/claude/20261226-claude-features-001.md).
+
+<!-- change: 20261226-claude-preview-001 -->
+### 20261226-claude-preview-001 — Tommy's isolated preview build: every v1.0 feature on, its own save, at /preview/
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy wants to play the new features today.
+- `src/previewIsolation.ts` (imported first by main.tsx):
+  - prefixes game storage keys with `preview:`;
+  - filters cross-tab storage events;
+  - adds a PREVIEW badge.
+- In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
+- Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).

@@ -7,21 +7,25 @@
  *   FEATURES[id] (mutable defaults object; tests may flip it directly)
  * Preview: `?features=liveEvents,bestiary` in the URL turns those on for that page load (handy for Tommy's playtests).
  */
+/** Tommy's preview build (`VITE_PREVIEW=1`, published at /preview/) turns every switch on. */
+const P = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PREVIEW === '1';
 export const FEATURES = {
   /** E2 / E2b (doc 71): the Endless Dungeon, single-player. */
-  endless: false,
+  endless: P,
   /** E3 / E3b / E3c (doc 72): live events, rotation, seasons. */
-  liveEvents: false,
+  liveEvents: P,
   /** E4 / E4b (docs 75, 76): the Bestiary and story spine. */
-  bestiary: false,
+  bestiary: P,
   /** E5 (doc 73): the in-game Store (no real money). */
-  store: false,
+  store: P,
   /** E6 (doc 74): the Dungeon 1 walkthrough (new companies only). */
-  intro: false,
+  intro: P,
   /** E8: per-dungeon caps on grades, monster level, gear and rank. */
-  caps: false,
+  caps: P,
+  /** E1b (doc 70 option C): economy v2. `ECON_V2.enabled` should read `featureOn('econV2')`. */
+  econV2: P,
   /** E9: the five-currency merge (bones into gold, gem dust out). */
-  currencyMerge: false,
+  currencyMerge: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */
