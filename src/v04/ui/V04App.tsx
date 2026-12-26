@@ -29,7 +29,8 @@ import { DefendButton, DefendFix, EverythingIndex, MainBar, RoomBack, RoomHeader
 import { HqDesk } from './hq/HqDesk'; // Package D §10 + Package C §6: HQ is the calm desk
 import { barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
-import { coinsFor, Hud, WalletSheet } from './shell/Hud';
+import { coinsFor, Hud } from './shell/Hud';
+import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wallet (Gold, Souls, Red Tape, Partners, Gems)
 import { HelpMenu } from './help/HelpMenu'; // v1.0 S6: the Menu as the help hub
 import type { PageId } from './help/handbookCore';
 import { TownScreen } from './town/TownScreen';
@@ -54,7 +55,7 @@ import { AwaySheet, Odometer, useAwaySheet, useTabRequests } from './AwayGoals';
 import { restampRewound } from '../engine/away'; // v0.9.2 R-080
 import { CalmContext } from './help/calm'; // v0.9.2 R-023
 import { attributeCost, canPromote, rankCap } from '../engine/economy';
-import { PromotionGains } from './empire/PromotionGains'; // Package C step 6 (C-10)
+import { PromotionCard } from './hq/PromotionCard'; // S5: the promotion ceremony on the kit (Package C C-10's numbers inside)
 import { reviewRaids } from '../engine/data05';
 import { CORES } from '../engine/types';
 import type { Autopilot } from './RaidView';
@@ -615,16 +616,7 @@ export function Ceremony({ rank, onClose }: { rank: number; onClose: () => void 
   const root = ladderRoot('H');
   // Package D prototype 07: a takeover (focus, Back, the battle hold), the letter on the dark desk; the rank pin is the seal.
   return <Takeover id="promotion" open label="Promotion" onBack={onClose} initial={done} frameRef={box} className={`v1-ceremony ${root.className}`} data-tier={root['data-tier']} style={root.style} data-done={lad.done}>
-    <article className="ds-letter v1-letter">
-      <div className="ds-letter-seal v1-ceremony-seal">
-        {!prefersReducedMotion() && <span className="v1-ceremony-fx" aria-hidden="true"><FxSprite id="confetti_burst" play="once" /></span>}
-        <RankBadge rank={rank} /><Stamp text="Promoted" tone="approved" /></div>
-      <span className="ds-cap-label">Promotion</span>
-      <h2 className="ds-letter-title">{rankTitle(rank)}</h2>
-      <p className="v1-ceremony-speech">{CONTENT.company.ranks.find(r => r.rank === rank)?.promotionSpeech}</p>
-      <PromotionGains rank={rank} />{/* Package C (C-10): every number the promotion changed */}
-      <div className="v5-applause"><StaffCameo roles={['executive assistant']} staffKey="promo-a#" className="compact" /><StaffCameo roles={['pr executive']} staffKey="promo-b#" className="compact" /></div>
-    </article>
+    <PromotionCard rank={rank} still={still} />{/* S5 (doc 78): the ceremony on the kit (Lane 4 "Promoted"); hq/PromotionCard.tsx */}
     <div className="ds-takeover-cta"><button type="button" className="ds-btn ds-btn--primary ds-press" ref={done} onClick={onClose}>Back to work</button></div>
   </Takeover>;
 }

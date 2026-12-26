@@ -8,10 +8,11 @@ import type { CompanyState } from '../../engine/company';
 import { Drawer, Sheet } from '../paper';
 import { useBack } from '../nav';
 import { UiIcon } from '../art';
+import { KitButton } from '../kit';
 import './hub.css';
 import { handbookPage, type HandbookPage, type PageId } from './handbook';
 import type { NavTarget } from '../rooms';
-import { CHAPTERS, PAGE_TARGET, chapterOf, firstSentence, matches, questionOf } from './questions'; // v1.0 S6: question-first
+import { CHAPTERS, PAGE_TARGET, chapterOf, firstSentence, matches, pageParts, questionOf } from './questions'; // v1.0 S6: question-first
 import { pageHidden, pageLock } from './seen';
 import { EXPLAINER_PAGE } from './Help';
 import { TipsArchive } from '../polish/TipsArchive'; // v1.0 polish R-057
@@ -22,14 +23,17 @@ import { archiveOf } from '../polish/memoLog';
  * a worked example, and "Go there" when the page has a room.
  */
 export function HandbookPageView({ page, onGo }: { page: HandbookPage; onGo?: (t: NavTarget) => void }) {
-  const lead = firstSentence(page.body), rest = page.body.trim().slice(lead.length).trim();
+  const { lead, short, rest } = pageParts(page.body);
   const target = onGo ? PAGE_TARGET[page.id] : undefined;
   return <Sheet kind="memo" title={page.title} meta={[['Question', questionOf(page.id) ?? page.title], ['Chapter', chapterOf(page.id)?.title ?? 'General']]} className="v6h-page">
-    <p className="v6h-page-body"><b className="hh-answer">{lead}</b>{rest && <> {rest}</>}</p>
+    {/* I1 review: the bold answer, two short lines, the example, then the rest (it was a 7-line block) */}
+    <p className="v6h-page-body"><b className="hh-answer">{lead}</b>{short && <> {short}</>}</p>
     <p className="v6h-example"><b className="v6-label">Example</b> {page.example}</p>
-    {target && <button type="button" className="ds-btn ds-btn--primary ds-press hh-go" data-page-go onClick={() => onGo!(target)}>Go there</button>}
+    {rest && <p className="v6h-page-body hh-page-rest" data-page-rest>{rest}</p>}
+    {target && <KitButton variant="primary" wide className="hh-go" data-page-go onClick={() => onGo!(target)}>Go there</KitButton>}
   </Sheet>;
 }
+
 
 /** A screen's "?" sheet: its Handbook page, with a way into the full Handbook. */
 export function HandbookPageDrawer({ open, topic, onClose, onBook }: { open: boolean; topic: PageId; onClose: () => void; onBook: () => void }) {
@@ -61,7 +65,7 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, co
         <span><b>{question}</b><small>{lock ?? firstSentence(handbookPage(id).body)}</small></span><span aria-hidden="true">{lock ? '' : '›'}</span></button>
     </li>;
   };
-  const found = q.trim() ? CHAPTERS.flatMap(ch => ch.rows.filter(r => matches(q, r.q, handbookPage(r.page).title, handbookPage(r.page).body))) : null;
+  const found = q.trim() ? CHAPTERS.flatMap(ch => ch.rows.filter(r => !pageHidden(company, r.page) && matches(q, r.q, handbookPage(r.page).title, handbookPage(r.page).body))) : null;
   return <Drawer open={open} onClose={onClose} title="Employee Handbook" wide>
     {page ? <>
       <button type="button" className="v6h-link back" onClick={() => setCurrent(null)}>‹ Contents</button>
@@ -75,7 +79,7 @@ export function HandbookDrawer({ open, onClose, initial, onReplayOrientation, co
         <input type="search" placeholder="Search the Handbook" aria-label="Search the Handbook" value={q} onChange={e => setQ(e.target.value)} data-book-search /></label>
       {found ? (found.length ? <ol className="hh-list v6h-index" aria-label="Search results">{found.map(r => row(r.page, r.q))}</ol>
         : <p className="hh-empty">Nothing in the Handbook says “{q.trim()}”. Try one word, like “hire”.</p>)
-        : CHAPTERS.map(ch => <section key={ch.id} data-chapter={ch.id} aria-label={ch.title}>
+        : CHAPTERS.filter(ch => ch.rows.some(r => !pageHidden(company, r.page))).map(ch => <section key={ch.id} data-chapter={ch.id} aria-label={ch.title}>
           <h3 className="hh-chapter">{ch.title}</h3>
           <ol className="hh-list v6h-index">{ch.rows.map(r => row(r.page, r.q))}</ol>
         </section>)}

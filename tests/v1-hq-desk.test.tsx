@@ -64,23 +64,29 @@ describe('the desk', () => {
     expect(hub.map(t => t.id)).toEqual(['branches', 'boardroom', 'partners', 'memo']);
     for (const t of hub) { expect(t.why).toBeTruthy(); expect(t.locked ?? t.status).toBeTruthy(); }
     const { host, done } = await render(c, now);
-    for (const id of ['dungeons', 'crew', 'hire', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'handbook', 'everything', 'settings', 'branches'])
+    for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything'])
       expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
-    expect(host.querySelectorAll('.hq-tiles--hub > li')).toHaveLength(4);
-    for (const id of ['boardroom', 'partners', 'memo']) expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
+    // Q1-010: only the open departments are tiles; the next one to open is one line
+    expect(host.querySelectorAll('.hq-tiles--hub > li')).toHaveLength(hub.filter(t => !t.locked).length);
+    expect(host.querySelectorAll('.hq-tile.is-locked:not(.is-mini)')).toHaveLength(0);
+    for (const t of hub) expect(!!host.querySelector(`.hq-tiles--hub [data-hq="${t.id}"]`), t.id).toBe(!t.locked);
     // no data-hq id appears twice (the e2e taps them by id)
     const ids = [...host.querySelectorAll('[data-hq]')].map(e => e.getAttribute('data-hq'));
     expect(ids.length).toBe(new Set(ids).size);
     expect(host.querySelector('[data-clock-out]')).toBeNull(); // Clock out is retired
+    // the quick-link chips are retired (I1 note 2): Dungeons and Crew are in the bar, the Tavern and Forge in the Town,
+    // the Handbook and Settings in the Menu (S6); Gear keeps its HQ row (help hub: "Gear tab → HQ › Gear")
+    for (const id of ['dungeons', 'crew', 'hire', 'forge', 'handbook', 'settings']) expect(host.querySelector(`[data-hq="${id}"]`), id).toBeNull();
     await done();
   });
   it('a fresh company: locked tiles say why, the tray tells you it is a good place to stop when it is empty', async () => {
     const c = load('fresh'), now = Date.now();
     const empty = { ...c, monsters: c.monsters, tavern: { ...c.tavern, candidates: [] } };
     const { host, done } = await render(empty, now);
-    const locked = [...host.querySelectorAll('.hq-tile.is-locked')];
-    expect(locked.length).toBeGreaterThan(0);
-    for (const l of locked) expect(l.querySelector('small')?.textContent).toMatch(/^Opens (at Dungeon \d+|after \d+ raids)/); // one lock wording (doc 70)
+    // Q1-010: no wall of padlocks; nothing locked is drawn as a tile, and one line names the next department to open
+    expect(host.querySelectorAll('.hq-tile.is-locked')).toHaveLength(0);
+    expect(host.querySelector('.hq-tiles--hub')).toBeNull();
+    expect(host.querySelector('[data-next-dept="branches"]')?.textContent).toBe('Next: Branch Offices · opens at Dungeon 1');
     expect(host.querySelectorAll('.hq-tile.is-mini.is-locked')).toHaveLength(0); // locked inner rooms collapse to one line
     expect(host.querySelector('[data-more-shut]')?.textContent).toMatch(/^\d+ more open as you go deeper$/);
     if (!inTray(empty, now, TODAY).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
@@ -134,6 +140,8 @@ describe('Package C career review track on the desk (Package D rest)', () => {
     const r = await render(c, now);
     const card = r.host.querySelector('[data-rank-card]')!;
     expect(card.getAttribute('data-hq')).toBe('company');
+    expect(card.getAttribute('data-intro')).toBe('hq-career'); // E6 walkthrough: ring 1 (then hq-might in the Career sheet)
+    expect(r.host.querySelectorAll('[data-intro="hq-career"]')).toHaveLength(1);
     expect(card.textContent).toContain(`Rank ${c.rank} of ${MAX_RANK}`);
     expect(card.querySelector('[data-meter="upgrades"]')!.textContent).toContain(`${v.done} of ${v.needed}`);
     expect(card.querySelector('[data-meter="review"]')!.textContent).toContain(`${Math.min(v.raids, v.review)} of ${v.review}`);
@@ -219,5 +227,24 @@ describe('the Remodel entry (S5)', () => {
       if (row) expect(row.textContent).toContain(`Remodel Dungeon ${frontierOf(c).n}`);
       await r.done(); r.host.remove();
     }
+  });
+});
+
+describe('the rank card on E8\'s real caps (featureOn(\'caps\'))', () => {
+  it('caps on, a fresh company at Dungeon 1: "Rank cap 2 · rises at Dungeon 3"; capped at rank 2 with E8\'s reason', async () => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    const { whyCapped } = await import('../src/v04/engine/caps');
+    setFeature('caps', true);
+    try {
+      const c = load('fresh');
+      expect(rankCapInfo(c)).toMatchObject({ cap: 2, risesAt: 3, capped: false, chip: 'Rank cap 2 · rises at Dungeon 3' });
+      const at = { ...c, rank: 2 };
+      const info = rankCapInfo(at);
+      expect(info.capped).toBe(true);
+      expect(info.why).toBe(whyCapped(at, 'rank'));
+      const r = await render(c, Date.now());
+      expect(r.host.querySelector('[data-rank-cap]')!.textContent).toBe('Rank cap 2 · rises at Dungeon 3');
+      await r.done(); r.host.remove();
+    } finally { setFeature('caps', false); }
   });
 });

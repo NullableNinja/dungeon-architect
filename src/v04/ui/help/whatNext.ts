@@ -14,15 +14,22 @@
  */
 import { hirePrice } from '../../engine/actions';
 import type { CompanyState } from '../../engine/company';
+import { CONTENT, monsterText } from '../../engine/content';
 import { themeText } from '../../engine/content05';
-import { TUNING } from '../../engine/data';
-import { dungeonName } from '../../engine/data05';
+import { MAX_RANK, TUNING } from '../../engine/data';
+import { dungeonName, reviewRaids } from '../../engine/data05';
+import { dungeonOf, station } from '../../engine/dungeon';
+import { canPromote, rankCap } from '../../engine/economy';
+import { abbreviate } from '../../engine/format';
 import type { NextStep } from '../../engine/nextStep';
 import type { RaidOutcome } from '../../engine/raid';
-import { idleMonsters } from '../../engine/staffing';
-import { promotionReason } from '../../engine/whyNot';
+import { idleMonsters, monsterPower } from '../../engine/staffing';
+import { CORES, type BossGate } from '../../engine/types';
+import { rollReason } from '../../engine/whyNot';
+import { defendState, runFix } from '../defend';
 import { uxNextSteps } from '../ux2/nowSteps';
 
+export interface Waiting { text: string; progress: number }
 export type AnswerKind = 'ready' | 'raid' | 'report' | 'step' | 'caught-up';
 export interface WhatNext {
   kind: AnswerKind;
@@ -32,20 +39,58 @@ export interface WhatNext {
   context?: string;
   /** Up to two more rows, most useful first. */
   more: NextStep[];
-  /** A thing the player may be waiting for and why it is not ready ("Promotion: win 2 more raids"), or null. */
-  waiting: string | null;
+  /** What promotion still needs, as a progress line ("Promotion · Might 60 of 70" and 0–1), or null. */
+  waiting: Waiting | null;
 }
 
 const GATE_NAME = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeon Heart' } as const;
 const dname = (c: CompanyState, n: number) => { const d = c.dungeons.find(x => x.n === n); return d ? dungeonName(d.n, themeText(d.theme).name) : `Dungeon ${n}`; };
 
-/** The free hire that breaks the move-a-guard loop, when one is on offer. */
-function freeHireFor(c: CompanyState, s: NextStep): NextStep | null {
+/**
+ * Q1-002/003/004 (docs/qa/v1/00_BASELINE.md): an empty boss room with nobody idle. A boss room with two or more guards
+ * can spare one without leaving anything empty, so the answer does that move in one tap (the weakest spare, as the boss
+ * room drawer's own "Move X here" picks from a crowded boss room). Without a spare, a free hire; else the engine's row.
+ */
+function bossFix(c: CompanyState, s: NextStep): NextStep | null {
   if (!s.id.startsWith('boss-desk:') || !('boss' in s.go)) return null;
-  if (idleMonsters(c).length > 0 || c.tavern.candidates.length === 0 || hirePrice(c) !== 0) return null;
+  const { boss: gate, n } = s.go;
+  if (idleMonsters(c).length > 0) return null;
+  const spare = spareGuard(c, n, gate);
+  if (spare) {
+    return { id: `boss-move:${n}:${gate}`, text: `Staff the ${GATE_NAME[gate]}`, cost: 'Free', free: true, go: { apply: true },
+      why: `Move ${spare.name} from the ${GATE_NAME[spare.from]}. It keeps ${spare.left} guard${spare.left === 1 ? '' : 's'}.`,
+      apply: x => { try { return station(x, n, { kind: 'boss', gate }, [spare.uid]); } catch { return x; } } };
+  }
+  if (c.tavern.candidates.length === 0 || hirePrice(c) !== 0) return null;
   const left = Math.max(1, TUNING.freeHires - c.monsters.length);
   return { id: 'free-hire', text: 'Hire a free monster', cost: 'Free', free: true, go: { tab: 'hire' },
-    why: `Nobody is idle, so moving a guard empties another room. Hire first (free for ${left} more), then move one into the ${GATE_NAME[s.go.boss]}.` };
+    why: `Hire first (${left} free), then move one into the ${GATE_NAME[gate]}.` };
+}
+
+/** The weakest guard of a boss room in dungeon `n` that keeps at least one other guard. */
+export function spareGuard(c: CompanyState, n: number, gate: BossGate): { uid: string; name: string; from: BossGate; left: number } | null {
+  const d = dungeonOf(c, n);
+  const power = (uid: string) => { const m = c.monsters.find(x => x.uid === uid); return m ? monsterPower(c, m) : 0; };
+  let best: { uid: string; from: BossGate; left: number; p: number } | null = null;
+  for (const g of ['final', 'mid', 'mini'] as const) {
+    if (g === gate || d.bosses[g].length < 2) continue;
+    for (const uid of d.bosses[g]) { const p = power(uid); if (!best || p < best.p) best = { uid, from: g, left: d.bosses[g].length - 1, p }; }
+  }
+  if (!best) return null;
+  const m = c.monsters.find(x => x.uid === best!.uid)!;
+  return { uid: best.uid, name: m.name ?? monsterText(m.type).name, from: best.from, left: best.left };
+}
+
+/** Q1-006: Defend greyed out ("Staff Crypt Annex first"): one thing only, Defend's own one-tap fix. */
+function defendFix(c: CompanyState, now: number): NextStep | null {
+  let st;
+  try { st = defendState(c); } catch { return null; }
+  if (st.mode !== 'blocked' || !st.fix) return null;
+  const fix = st.fix, where = dname(c, st.target);
+  const why = `Defend waits until ${where} has a guard.`;
+  if (fix.kind === 'hire') return { id: 'defend-hire', text: 'Hire a monster', why: `${why} Nobody is free.`, cost: 'Tavern', free: true, go: { tab: 'hire' } };
+  return { id: `defend-${fix.kind}`, text: fix.label, why: fix.kind === 'relocate' ? `${why} Strongest to the Dungeon Heart.` : why, cost: 'Free', free: true,
+    go: { apply: true }, apply: x => { try { return runFix(x, fix, now); } catch { return x; } } };
 }
 
 /**
@@ -63,12 +108,16 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   const ready = opts.ready?.ready && opts.ready.next !== null && !c.raid ? opts.ready : null;
   if (c.raid) {
     const n = c.raid.dungeon;
-    return { kind: 'raid', more: [], waiting, step: { id: 'resume-raid', text: `Finish the raid at ${dname(c, n)}`, why: 'A party is inside. Defend takes you back to the board.', cost: 'Free', free: true, go: { dungeon: n } } };
+    const wait = rollReason(c.raid.stage); // Q1-013: the raid is waiting on a choice, say which
+    return { kind: 'raid', more: [], waiting, step: { id: 'resume-raid', text: `Finish the raid at ${dname(c, n)}`,
+      why: wait ? `It is waiting for you: ${wait.charAt(0).toLowerCase()}${wait.slice(1)}.` : 'A party is inside. Defend takes you back.', cost: 'Free', free: true, go: { dungeon: n } } };
   }
   let rows: NextStep[] = [];
   try { rows = uxNextSteps(c, now, today, 3); } catch { rows = []; }
-  const swap = rows[0] ? freeHireFor(c, rows[0]) : null;
-  if (swap) rows = [swap, ...rows.slice(1).filter(r => r.id !== 'free-hire')]; // the hire replaces the move, never sits beside it
+  const swap = rows[0] ? bossFix(c, rows[0]) : null;
+  if (swap) rows = [swap, ...rows.slice(1).filter(r => r.id !== 'free-hire')]; // the fix replaces the engine's move, never sits beside it
+  const blocked = defendFix(c, now);
+  if (blocked) rows = [blocked, ...rows.filter(r => !r.id.startsWith('boss-desk:') && !r.id.startsWith('boss-move:'))]; // one thing only (Q1-006)
   // An Incident Report on the board: its Next raid is the engine's "Win raids", so the report takes that row's place.
   const report = c.lastOutcome ? reportStep(c, c.lastOutcome) : null;
   if (report) rows = rows.filter(r => !r.id.startsWith('raid:'));
@@ -84,8 +133,8 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
 /** The report still on the board: start the next raid after a win, see the fixes after a loss. */
 function reportStep(c: CompanyState, o: RaidOutcome): NextStep {
   return o.won
-    ? { id: 'read-report', text: 'Start the next raid', why: `The raid at ${dname(c, o.dungeon)} was won. The Incident Report has Next raid at the bottom.`, cost: 'Free', free: true, go: { dungeon: o.dungeon } }
-    : { id: 'read-report', text: 'See why the raid was lost', why: `The party got through ${dname(c, o.dungeon)}. The Incident Report lists one-tap fixes.`, cost: 'Free', free: true, go: { dungeon: o.dungeon } };
+    ? { id: 'read-report', text: 'Start the next raid', why: `${dname(c, o.dungeon)} was won. Next raid is on the report.`, cost: 'Free', free: true, go: { dungeon: o.dungeon } }
+    : { id: 'read-report', text: 'See why the raid was lost', why: `The party got through. The report lists the fixes.`, cost: 'Free', free: true, go: { dungeon: o.dungeon } };
 }
 
 /** After a loss (the report already filed): the fix is for that dungeon. */
@@ -94,7 +143,20 @@ function lostContext(c: CompanyState): string | undefined {
   return n > 0 ? `${n === 1 ? 'Your last raid was' : `Your last ${n} raids were`} lost. Fix this first.` : undefined;
 }
 
-/** Promotion is the one thing players wait on without a reason shown (help audit: the HQ dot nobody explained). */
-function promotionWaiting(c: CompanyState): string | null {
-  try { const r = promotionReason(c); return r ? `Promotion: ${r.charAt(0).toLowerCase()}${r.slice(1)}` : null; } catch { return null; }
+/**
+ * Promotion is the one thing players wait on without a reason shown (help audit: the HQ dot nobody explained). I1 (C7):
+ * the lock / progress form, "Promotion · Might 60 of 70" with a bar, never a truncated sentence.
+ */
+function promotionWaiting(c: CompanyState): Waiting | null {
+  if (c.rank >= MAX_RANK) return null;
+  const cap = rankCap(c.rank);
+  if (!canPromote(c.attributes, c.rank)) {
+    const short = CORES.find(k => c.attributes[k] < cap)!;
+    const name = CONTENT.company.attributes.find(a => a.id === short)?.name ?? short;
+    const done = CORES.reduce((t, k) => t + Math.min(c.attributes[k], cap), 0);
+    return { text: `Promotion · ${name} ${abbreviate(c.attributes[short])} of ${abbreviate(cap)}`, progress: done / (CORES.length * cap) };
+  }
+  const need = reviewRaids(c.rank);
+  if (c.counters.raidsWon >= need) return null; // ready: the engine's "File for promotion" row says so
+  return { text: `Promotion · ${abbreviate(c.counters.raidsWon)} of ${abbreviate(need)} review wins`, progress: c.counters.raidsWon / need };
 }

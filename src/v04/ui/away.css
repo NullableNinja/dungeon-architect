@@ -25,26 +25,24 @@
 /* The one red dot (free to claim) */
 .v8-goal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hot, #ff3d8b); box-shadow: 1px 1px 0 #a0124f; }
 
-/* ---------- WP-05 haul sheet: a cream statement popped up at z4 over a dimmed desk ---------- */
-/* clip-path trap (art direction §4.2): the clipped sheet takes its elevation from a drop-shadow on this wrapper */
-.v8-away .v6-sheet { padding: 16px 16px 14px; }
-.v8-away .v6-sheet-title { font-size: 1.45rem; }
-.v8-away-tally .v6-ledger { font-size: .95rem; }
-.v8-away-tally .v6-ledger th { display: flex; align-items: center; gap: 6px; }
-.v8-away-tally .v6-ledger th .v4-ui-icon, .v8-away-tally .v6-ledger th img, .v8-away-tally .v6-ledger th .g6-glyph { width: 20px; height: 20px; }
-.v8-away-tally .v6-ledger td { font-size: 1.05rem; }
-/* Stamp slam with a small paper spring (art direction §2.6), and a 2 px nudge of the sheet at contact */
+/* ---------- WP-05 haul sheet, v1.0 S4: the Sheet grammar (I1 §4): why line, one figure, one red Collect all, one secondary ---------- */
+.v1s4-away-why { margin: 0 0 var(--s2, 8px); color: var(--v9-ink-2); font: 700 var(--t-body, 1rem)/1.3 var(--f-body); }
+.v8-away-tally { position: relative; display: grid; gap: var(--s2, 8px); margin: var(--s2, 8px) 0 var(--s4, 16px); }
+.v8-away-tally .em-haul { margin: 0; text-align: center; color: var(--ink-strong); }
+.v8-away-tally .em-haul b { display: block; font: 900 2.4rem/1.05 var(--f-body); color: var(--v9-teal-dk); font-variant-numeric: tabular-nums; }
+.v1s4-away-help { position: absolute; top: 0; right: 0; }
+.v1s4-away-help > summary { display: grid; place-items: center; width: var(--tap, 44px); height: var(--tap, 44px); border-radius: 50%; list-style: none; cursor: pointer; color: var(--v9-ink-2); font: 900 1.1rem var(--f-body); box-shadow: inset 0 0 0 2px var(--edge-dk); }
+.v1s4-away-help > summary::-webkit-details-marker { display: none; }
+.v1s4-away-help[open] { position: static; grid-column: 1 / -1; }
+.v1s4-away-help small { display: block; margin-top: var(--s2, 8px); color: var(--v9-ink-2); }
+.v8-away .ds-btn + .ds-btn { margin-top: var(--s2, 8px); }
+/* Stamp slam with a small paper spring (art direction §2.6): the unlock memo's Approved stamp (Unlocks.tsx) */
 .v8-stamp-slam { display: inline-block; }
 .v8-stamp-slam .v6-stamp { animation: v8-slam 260ms var(--v8-spring) both; }
-.v8-away:has(.v8-stamp-slam) .v6-sheet { animation: v8-nudge 120ms 180ms var(--v8-ease-out) both; }
-
-/* Package D §6: the chits and the odometer moved to system/feel.css (system/collect.ts, system/Odometer.tsx). */
-
 @keyframes v8-slam { 0% { transform: scale(1.6) rotate(-8deg); opacity: 0; } 70% { transform: scale(.94) rotate(-8deg); opacity: .9; } 100% { transform: scale(1) rotate(-8deg); opacity: .9; } }
-@keyframes v8-nudge { 50% { transform: translate(1px, 2px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .v8-stamp-slam .v6-stamp, .v8-away:has(.v8-stamp-slam) .v6-sheet { animation: none; }
+  .v8-stamp-slam .v6-stamp { animation: none; }
   .v8-goal { transition: none; }
 }
 

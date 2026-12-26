@@ -11,19 +11,20 @@
   box-shadow: 0 0 0 1px var(--v2-black-35), 0 6px 18px var(--v2-black-50); }
 .ds-app > .v4-content.is-town { background: var(--v2-frame); }
 
+/* the pill rules also match `.k-pill`, so the wallet pills keep the v2 look outside the app shell (the raid HUD, S2) */
 /* ---- HUD: gold rank ring, cream wallet pills with bold numbers and a gold "+", the dark menu square --------------- */
 .ds-app .ds-hud { gap: 6px; padding: 0 var(--panel-gap); background: var(--v2-frame); box-shadow: none; }
 .ds-app .ds-ring { background: conic-gradient(var(--gold-frame) calc(var(--v) * 1turn), color-mix(in srgb, var(--gold-frame-dk) 45%, var(--v2-black) 55%) 0); }
 .ds-app .ds-ring::before { inset: 4px; background: color-mix(in srgb, var(--v9-wax-dk) 55%, var(--v2-frame) 45%); }
 .ds-app .ds-rank-n { min-width: 20px; height: 20px; line-height: 20px; background: var(--gold-frame); color: var(--ink-strong); box-shadow: 0 0 0 2px var(--v2-frame); }
-.ds-app .ds-coin-stub { height: 38px; gap: 6px; padding: 0 6px 0 8px; border-radius: 10px; -webkit-mask: none; mask: none; background: var(--v2-card);
+:is(.ds-app, .k-pill) .ds-coin-stub { height: 38px; gap: 6px; padding: 0 6px 0 8px; border-radius: 10px; -webkit-mask: none; mask: none; background: var(--v2-card);
   box-shadow: inset 0 -2px 0 var(--v2-umber-18), 0 1px 2px var(--v2-black-40); }
-.ds-app .ds-coin-stub .v4-ui-icon { width: 24px; height: 24px; margin-left: 0; }
-.ds-app .ds-coin-n { font: 900 var(--t-coin)/1 var(--f-body); color: var(--ink-strong); text-align: center; }
-.ds-app .ds-coin-plus { width: 24px; height: 24px; margin-right: 0; background: var(--gold-frame); color: var(--ink-strong); box-shadow: inset 0 -2px 0 var(--gold-frame-dk), 0 0 0 1px var(--gold-frame-dk); }
-.ds-app .ds-coin-plus .ds-i { width: 14px; height: 14px; stroke-width: 3.6; }
+:is(.ds-app, .k-pill) .ds-coin-stub .v4-ui-icon { width: 24px; height: 24px; margin-left: 0; }
+:is(.ds-app, .k-pill) .ds-coin-n { font: 900 var(--t-coin)/1 var(--f-body); color: var(--ink-strong); text-align: center; }
+:is(.ds-app, .k-pill) .ds-coin-plus { width: 24px; height: 24px; margin-right: 0; background: var(--gold-frame); color: var(--ink-strong); box-shadow: inset 0 -2px 0 var(--gold-frame-dk), 0 0 0 1px var(--gold-frame-dk); }
+:is(.ds-app, .k-pill) .ds-coin-plus .ds-i { width: 14px; height: 14px; stroke-width: 3.6; }
 .ds-app .ds-menu > span { width: 42px; height: 42px; border-radius: 10px; background: color-mix(in srgb, var(--v9-basalt) 80%, var(--v2-black) 20%); box-shadow: inset 0 0 0 1px var(--v2-white-12), 0 2px 0 var(--v2-black); color: var(--v9-page-hi); }
-@container (max-width: 370px) { .ds-app .ds-coin-stub { gap: 3px; padding: 0 4px; } .ds-app .ds-coin-plus { width: 20px; height: 20px; } .ds-app .ds-coin-n { font-size: var(--t-v2-coin-sm); } }
+@container (max-width: 370px) { .ds-app .ds-coin-stub { gap: 3px; padding: 0 4px; } :is(.ds-app, .k-pill) .ds-coin-plus { width: 20px; height: 20px; } :is(.ds-app, .k-pill) .ds-coin-n { font-size: var(--t-v2-coin-sm); } }
 
 /* ---- the drill-in title bar: cream "‹ Town" pill, display title, teal "?" square ---------------------------------- */
 .ds-app .ds-titlebar:not(.is-root) { min-height: 56px; margin: -10px -10px 10px; padding: 0 var(--s2); border-radius: var(--panel-r) var(--panel-r) 0 0;

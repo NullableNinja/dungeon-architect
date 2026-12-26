@@ -4,15 +4,18 @@
 // @ts-ignore -- Node built-in test fixtures
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { act as reactAct } from 'react';
+import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { hire, tavernRarities } from '../src/v04/engine/actions';
 import { hireCostFor } from '../src/v04/engine/roster';
-import { postOf } from '../src/v04/engine/dungeon';
+import { postOf, station, unstation } from '../src/v04/engine/dungeon';
+import { defendState } from '../src/v04/ui/defend';
 import { decodeSave } from '../src/v04/engine/save';
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
-import { PAGE_IDS } from '../src/v04/ui/help/handbookCore';
+import { PAGE_IDS, type PageId } from '../src/v04/ui/help/handbookCore';
 import { pageHidden } from '../src/v04/ui/help/seen';
 import { CHAPTERS, PAGE_TARGET, firstSentence, matches, questionOf } from '../src/v04/ui/help/questions';
 import { MOVES, moveLive, movesFor } from '../src/v04/ui/help/moved';
@@ -21,6 +24,12 @@ import { whatNext } from '../src/v04/ui/help/whatNext';
 import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
 import { HelpHub, NextCard, SearchResults } from '../src/v04/ui/help/HelpMenu';
 import { MovedList } from '../src/v04/ui/help/Moved';
+import { LockedChip } from '../src/v04/ui/Unlocks';
+import { pageOfFeature } from '../src/v04/ui/help/seen';
+import { currentWords } from '../src/v04/ui/help/copyRules';
+import { HANDBOOK, SALE_ADVICE, withSaleAdvice } from '../src/v04/ui/help/handbook';
+import { pageParts } from '../src/v04/ui/help/questions';
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer';
 import { ROOMS } from '../src/v04/ui/rooms';
 import type { NextStep } from '../src/v04/engine/nextStep';
 
@@ -66,24 +75,46 @@ describe('What should I do next?', () => {
     expect(h3.step!.id).toBe('post-idle');
     expect(h3.more[0]!.id).toBe('read-report');
   });
-  it('breaks the move-a-guard loop (help audit 0:10): nobody idle and a free hire on offer, so hire', () => {
+  it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap from a crowded boss room', () => {
     const c = newCompany('s6-loop', 0);
-    const engine = uxNextSteps(c, NOW, TODAY, 3);
+    expect(uxNextSteps(c, NOW, TODAY, 1)[0]!.id).toBe('boss-desk:1:mini'); // the engine's "Move a monster into…"
     const a = whatNext(c, NOW, TODAY);
-    if (engine[0]?.id.startsWith('boss-desk:')) {
-      expect(a.step!.id).toBe('free-hire');
-      expect(a.step!.text).toBe('Hire a free monster');
-      expect(a.step!.why).toMatch(/then move one into the (Mini-boss room|Mid-boss room|Dungeon Heart)\.$/);
-      expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
-      expect(a.more.some(m => m.id === 'free-hire' || m.id.startsWith('boss-desk:'))).toBe(false); // the hire replaces the move
-      // and the promise holds: the free hire is posted (it adds a guard; it opens no new hole)
-      const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
-      const after = hire(c, free);
-      expect(postOf(after, after.monsters.at(-1)!.uid)).not.toBeNull();
-      expect(after.gold).toBe(c.gold);
-    } else {
-      expect(a.step).toBeTruthy(); // the fresh company has no empty boss room: whatever the engine ranks first
-    }
+    expect(a.step!.id).toBe('boss-move:1:mini');
+    expect(a.step!.text).toBe('Staff the Mini-boss room');
+    expect(a.step!.why).toMatch(/^Move .+ from the Dungeon Heart\. It keeps 2 guards\.$/);
+    expect(a.more.some(m => m.id.startsWith('boss-desk:') || m.id.startsWith('boss-move:'))).toBe(false);
+    const after = a.step!.apply!(c);
+    const d = after.dungeons[0]!;
+    expect(d.bosses.mini).toHaveLength(1);
+    expect(d.bosses.final).toHaveLength(2); // nothing left empty
+    expect(whatNext(after, NOW, TODAY).step!.id).not.toMatch(/^boss-(desk|move):1:mini$/); // the loop is broken
+  });
+  it('without a spare guard, a free hire (Hire first, then move one in)', () => {
+    let c = newCompany('s6-loop2', 0);
+    const [m1, m2, m3] = c.monsters.map(m => m.uid);
+    const room = Number(Object.keys(c.dungeons[0]!.rooms)[0]);
+    c = station(station(station(c, 1, { kind: 'boss', gate: 'final' }, [m1!]), 1, { kind: 'boss', gate: 'mid' }, [m2!]), 1, { kind: 'room', tile: room }, [m3!]);
+    const a = whatNext(c, NOW, TODAY);
+    expect(a.step!.id).toBe('free-hire');
+    expect(a.step!.why).toMatch(/^Hire first \(\d free\), then move one into the Mini-boss room\.$/);
+    expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
+    const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
+    const after = hire(c, free);
+    expect(postOf(after, after.monsters.at(-1)!.uid)).not.toBeNull(); // the hire is posted: one more guard, no new hole
+  });
+  it('Q1-006: Defend greyed out: one thing only, Defend\'s own fix, and it unblocks Defend', () => {
+    let c = newCompany('s6-blocked', 0);
+    for (const m of c.monsters) c = unstation(c, m.uid);
+    expect(defendState(c).mode).toBe('blocked');
+    const a = whatNext(c, NOW, TODAY);
+    expect(a.step!.id).toMatch(/^defend-/);
+    expect(a.step!.why).toMatch(/^Defend waits until /);
+    expect(a.more.some(m => m.id.startsWith('boss-'))).toBe(false);
+    expect(defendState(a.step!.apply!(c)).mode).not.toBe('blocked');
+  });
+  it('Q1-013: a raid waiting on a choice says which', () => {
+    expect(whatNext(fixture('raid-fork'), NOW, TODAY).step!.why).toMatch(/waiting for you: choose a corridor/);
+    expect(whatNext(fixture('raid-pick'), NOW, TODAY).step!.why).toMatch(/waiting for you: pick a card/);
   });
   it('after a loss, says the fix is for that loss', () => {
     const c = { ...fixture('3h'), lossStreak: 2 };
@@ -111,9 +142,20 @@ describe('What should I do next?', () => {
     expect(html).toContain('Find a room or a rule');
     expect(html).toContain('data-menu="settings"');
   });
+  it('the rows this module writes fit two lines (I1, C7: at most ~90 characters at 390 px; the card clamps the rest)', () => {
+    const own = /^(boss-move|free-hire|defend-|resume-raid|read-report|ready:)/;
+    let blocked = newCompany('s6-why', 0); for (const m of blocked.monsters) blocked = unstation(blocked, m.uid);
+    const cases = [...SAVES.map(fixture), fixture('raid-fork'), fixture('state-outcome'), newCompany('s6-why2', 0), blocked];
+    let seen = 0;
+    for (const c of cases) for (const s of [whatNext(c, NOW, TODAY).step, ...whatNext(c, NOW, TODAY).more]) {
+      if (s && own.test(s.id)) { seen++; expect(s.why.length, `${s.id}: ${s.why}`).toBeLessThanOrEqual(90); }
+    }
+    expect(seen).toBeGreaterThan(3);
+  });
   it('says why promotion is not ready yet, when it is not', () => {
     const a = whatNext(newCompany('s6-promo', 0), NOW, TODAY);
-    expect(a.waiting).toMatch(/^Promotion: train every attribute to 10/);
+    expect(a.waiting!.text).toMatch(/^Promotion · \S+ 0 of 10$/);
+    expect(a.waiting!.progress).toBe(0);
   });
   it('the card renders the answer, its cost and one button; nothing to do reads "All caught up"', () => {
     const a = whatNext(fixture('3h'), NOW, TODAY);
@@ -168,10 +210,27 @@ describe('the Menu as the help hub', () => {
 describe('the question-first Handbook', () => {
   it('asks every page the Contents show exactly once, as a question', () => {
     const rows = CHAPTERS.flatMap(ch => ch.rows);
-    const shown = PAGE_IDS.filter(id => !pageHidden(undefined, id));
+    setFeature('liveEvents', true); // every page that can ever show (a v1.0 feature's page shows with its switch)
+    let shown: PageId[];
+    try { shown = PAGE_IDS.filter(id => !pageHidden(undefined, id)); } finally { setFeature('liveEvents', null); }
     expect(rows.map(r => r.page).sort()).toEqual([...shown].sort());
     for (const r of rows) expect(r.q, r.page).toMatch(/\?$/);
     for (const id of shown) expect(questionOf(id), id).toBeTruthy();
+  });
+  it('the live events page (E3\'s copy) shows only with its switch, and leaves no empty chapter or search hit', () => {
+    expect(pageHidden(undefined, 'live_events')).toBe(true);
+    const book = () => { const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+      reactAct(() => root.render(<HandbookDrawer open onClose={noop} />)); const html = document.body.innerHTML; reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; return html; };
+    expect(book()).toContain('data-chapter="raids"');
+    expect(book()).not.toContain('data-chapter="events"');
+    expect(renderToStaticMarkup(<SearchResults company={fixture('3h')} q="live events" onGo={noop} onRule={noop} />)).not.toContain('What are live events?');
+    setFeature('liveEvents', true);
+    try {
+      expect(pageHidden(undefined, 'live_events')).toBe(false);
+      expect(book()).toContain('What are live events?');
+      const p = HANDBOOK.find(x => x.id === 'live_events')!;
+      expect(p.body.length).toBeLessThanOrEqual(420); expect(p.example.length).toBeLessThanOrEqual(160);
+    } finally { setFeature('liveEvents', null); }
   });
   it('every Go there leads to a real room', () => {
     for (const [id, t] of Object.entries(PAGE_TARGET)) expect(ROOMS, id).toContain(t!.room);
@@ -203,5 +262,45 @@ describe('Where did it go?', () => {
       for (const id of ['overtime', 'hostile-takeover', 'nemesis', 'competitor-analysis', 'bones']) expect(ids, id).toContain(id);
       expect(ids).not.toContain('daily-briefing'); // waits for the Memo from the Board
     } finally { setFeature('endless', null); setFeature('currencyMerge', null); }
+  });
+});
+
+describe('today\'s words in the Handbook (partners; gold once the currency merge is on)', () => {
+  it('shares are partners always; bones turn to gold only with the switch', () => {
+    expect(currentWords('Each share adds +2% gold, XP, bones and monster stats.', false)).toBe('Each partner adds +2% gold, XP, bones and monster stats.');
+    expect(currentWords('Each share adds +2% gold, XP, bones and monster stats.', true)).toBe('Each partner adds +2% gold, XP and monster stats.');
+    expect(currentWords('Spend bones and gold to reach level 100.', true)).toBe('Spend gold to reach level 100.');
+    expect(currentWords('Spend bones at the Forge', true)).toBe('Spend gold at the Forge');
+    expect(currentWords('Spend bones at the Forge', false)).toBe('Spend bones at the Forge');
+    expect(currentWords('A trap hits for a share of their max HP.', true)).toBe('A trap hits for a share of their max HP.'); // not a partner
+  });
+  it('no Handbook page says shares', () => {
+    for (const p of HANDBOOK) expect(`${p.title} ${p.body} ${p.example}`, p.id).not.toMatch(/\bshares\b/i);
+  });
+  it('a page splits into the answer, two short lines and the rest', () => {
+    expect(pageParts('One. Two. Three. Four.')).toEqual({ lead: 'One.', short: 'Two. Three.', rest: 'Four.' });
+    expect(pageParts('Only one.')).toEqual({ lead: 'Only one.', short: '', rest: '' });
+  });
+});
+
+describe('Q1-012: a lock chip says why', () => {
+  it('"Opens after…" carries a "?" to the department\'s Handbook page', () => {
+    const c = newCompany('s6-lock', 0);
+    const html = renderToStaticMarkup(<LockedChip company={c} ids={['traps']} />);
+    expect(html).toContain('data-locked="traps"');
+    expect(html).toContain('aria-label="What is this department?"'); // its own name: "Help: Traps" would shadow the real button's
+    expect(html).toContain('aria-describedby="v8u-chip-traps"');
+    expect(pageOfFeature('traps')).toBe('traps');
+    expect(pageOfFeature('merging')).toBe('ranked_monsters');
+    expect(pageOfFeature('buyout')).toBe('buyout');
+  });
+});
+
+describe('the sale advice (doc 70 §3.4)', () => {
+  it('is added to the buyout pages only under economy v2', () => {
+    expect(withSaleAdvice('buyout', 'Sell.', true)).toBe(`Sell. ${SALE_ADVICE}`);
+    expect(withSaleAdvice('silent_partners', 'Sell.', true)).toContain('doubles your partners’ bonus');
+    expect(withSaleAdvice('buyout', 'Sell.', false)).toBe('Sell.');
+    expect(withSaleAdvice('forge', 'Forge.', true)).toBe('Forge.');
   });
 });

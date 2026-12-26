@@ -1,12 +1,12 @@
 import type { CompanyState } from './company';
 import { addXp, hire, tavernRarities } from './actions';
-import { capacity, claimIncome, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, station, stationedIn, type DungeonState, type Post } from './dungeon';
+import { capacity, claimIncome, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, station, stationedIn, tempsAt, type DungeonState, type Post } from './dungeon';
 import { divisionPostOf } from './divisions';
 import { monsterRarity, rarityIndex } from './recruit';
 import { hireCostFor, lockedByRaid, onAuditCrew, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { monsterStats } from './stats';
 import { isEarned } from './unlocks';
-import { BOSS_GATES, MONSTER_IDS, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
+import { BOSS_GATES, MONSTER_IDS, type BossGate, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
 
 /**
  * v0.8 WP-09 / WP-10 (designer brief 2026-12-23): one-tap staffing. Relocate a team to a newly opened dungeon, fill
@@ -24,17 +24,43 @@ const strongestFirst = (c: CompanyState, uids: string[]) => {
 const atPost = (d: DungeonState, post: Post) => (post.kind === 'boss' ? d.bosses[post.gate] : d.rooms[String(post.tile)] ?? []);
 const busy = (c: CompanyState, n: number) => !!c.raid && c.raid.dungeon === n;
 
-/** Seat `uids` (in order) at the free desks of dungeon n: boss rooms (Heart first), then minion rooms in route order. */
-function seat(c: CompanyState, n: number, uids: string[]): CompanyState {
-  let next = c, i = 0;
-  for (const post of postsOf(dungeonOf(c, n))) {
-    if (i >= uids.length) break;
-    const d = dungeonOf(next, n), here = atPost(d, post), free = capacity(d, post, next) - here.length;
-    if (free <= 0) continue;
-    const chunk = uids.slice(i, i + free);
-    i += chunk.length;
-    next = station(next, n, post, [...here, ...chunk]);
+/**
+ * H1 (change 20261226-claude-h1-001, the lead's ruling): the order in which staffing covers boss rooms nobody guards:
+ * route order, the order a party meets them (Mini-boss, Mid-boss, then the Heart). The advice's "Post someone in the …"
+ * row checks the rooms in the same order, so it always names the room the next newcomer takes.
+ */
+export const COVER_ORDER: readonly BossGate[] = ['mini', 'mid', 'final'];
+/**
+ * H1: which `k` of one dungeon's open desks (one entry per desk, in priority order: Heart, mid, mini, then minion rooms)
+ * newcomers take. When there are too few to fill them all, each boss room nobody guards (no monster, no temp) gets one
+ * desk first, in `COVER_ORDER`, so a short crew never leaves a boss room empty while another holds two (a fresh
+ * company's free hire guards the Mini-boss room, not a second Mid-boss desk); the rest follow in priority order. The
+ * result keeps priority order, so of the newcomers placed the strongest takes the Heart's desk if it gets one. With
+ * enough newcomers for every desk nothing changes.
+ */
+export function coverFirst<T extends { post: Post }>(c: CompanyState, d: DungeonState, desks: readonly T[], k: number): T[] {
+  if (k >= desks.length) return [...desks];
+  const pick = new Set<number>();
+  for (const gate of COVER_ORDER) {
+    if (pick.size >= k) break;
+    if (d.bosses[gate].length || tempsAt(d, { kind: 'boss', gate }, c)) continue;
+    const i = desks.findIndex(x => x.post.kind === 'boss' && x.post.gate === gate);
+    if (i >= 0) pick.add(i);
   }
+  for (let i = 0; i < desks.length && pick.size < k; i++) pick.add(i);
+  return desks.filter((_, i) => pick.has(i));
+}
+/** One entry per free desk of dungeon d (a temp's desk counts as free), in priority order. */
+const freeDesks = (c: CompanyState, d: DungeonState) =>
+  postsOf(d).flatMap(post => Array.from({ length: Math.max(0, capacity(d, post, c) - atPost(d, post).length) }, () => ({ post })));
+
+/** Seat `uids` (strongest first) at the free desks of dungeon n: Heart first, then mid, mini and minion rooms in route order (boss rooms covered first, `coverFirst`). */
+export function seat(c: CompanyState, n: number, uids: string[]): CompanyState {
+  const d = dungeonOf(c, n), desks = coverFirst(c, d, freeDesks(c, d), uids.length);
+  const groups = new Map<string, { post: Post; uids: string[] }>();
+  desks.forEach(({ post }, i) => { const g = groups.get(postKey(post)) ?? { post, uids: [] }; g.uids.push(uids[i]!); groups.set(postKey(post), g); });
+  let next = c;
+  for (const g of groups.values()) next = station(next, n, g.post, [...atPost(dungeonOf(next, n), g.post), ...g.uids]);
   return next;
 }
 
@@ -189,6 +215,17 @@ function openDesks(c: CompanyState, only?: number): { n: number; post: Post }[] 
   }
   return out;
 }
+/** H1: the first `k` open desks, dungeon by dungeon as `openDesks` orders them, each dungeon's share chosen by `coverFirst`. */
+function takeDesks(c: CompanyState, desks: { n: number; post: Post }[], k: number): { n: number; post: Post }[] {
+  const out: { n: number; post: Post }[] = [];
+  for (let i = 0; i < desks.length && out.length < k;) {
+    const n = desks[i]!.n;
+    let j = i; while (j < desks.length && desks[j]!.n === n) j++;
+    out.push(...coverFirst(c, dungeonOf(c, n), desks.slice(i, j), k - out.length));
+    i = j;
+  }
+  return out;
+}
 /** Station every move (grouped per post, in order). Each post keeps its current monsters and adds the newcomers. */
 function apply(c: CompanyState, moves: StaffMove[]): CompanyState {
   const groups = new Map<string, { n: number; post: Post; uids: string[] }>();
@@ -234,20 +271,23 @@ export function staffAll(c: CompanyState, opts: StaffOptions = {}): StaffResult 
     const pool = byPower(c, [...idle(), ...pulled.map(p => p.m)]);
     const used = new Set<string>();
     const phase: StaffMove[] = [];
-    for (const desk of openDesks(c, frontier.n)) {
+    const open = openDesks(c, frontier.n);
+    const picks: { m: MonsterInstance; power: number; from: { n: number; post: Post } | null }[] = [];
+    while (picks.length < open.length) {
       const pick = pool.find(({ m }) => !used.has(m.uid) && (!fromOf.has(m.uid) || allowance.get(fromOf.get(m.uid)!.key)! > 0));
       if (!pick) break;
       used.add(pick.m.uid);
       const src = fromOf.get(pick.m.uid);
       if (src) allowance.set(src.key, allowance.get(src.key)! - 1);
-      phase.push({ uid: pick.m.uid, n: desk.n, post: desk.post, from: src?.from ?? null, power: pick.power });
+      picks.push({ m: pick.m, power: pick.power, from: src?.from ?? null });
     }
+    takeDesks(c, open, picks.length).forEach((desk, i) => phase.push({ uid: picks[i]!.m.uid, n: desk.n, post: desk.post, from: picks[i]!.from, power: picks[i]!.power }));
     c = apply(c, phase);
     moves.push(...phase);
   }
   // Phase 2: every remaining open desk (vacated desks included), from the break room.
   const pool = byPower(c, idle());
-  const phase = openDesks(c, opts.only).slice(0, pool.length).map((desk, i) => ({ uid: pool[i]!.m.uid, n: desk.n, post: desk.post, from: null, power: pool[i]!.power }));
+  const phase = takeDesks(c, openDesks(c, opts.only), pool.length).map((desk, i) => ({ uid: pool[i]!.m.uid, n: desk.n, post: desk.post, from: null, power: pool[i]!.power }));
   c = apply(c, phase);
   moves.push(...phase);
   return { company: c, moves, leftovers: idle().map(m => m.uid) };

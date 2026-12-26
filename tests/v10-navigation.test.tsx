@@ -14,7 +14,7 @@ import { startRaid } from '../src/v04/engine/raid';
 import { decodeSave, V04_SAVE_KEY } from '../src/v04/engine/save';
 import { breakRoom } from '../src/v04/engine/staffing';
 import { FEATURE_UNLOCKS, setShowAllFeatures } from '../src/v04/engine/unlocks';
-import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix, STATUS_FIT } from '../src/v04/ui/defend';
+import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix, emptyBossGate, GATE_ROOM, STATUS_FIT } from '../src/v04/ui/defend';
 import { backStack } from '../src/v04/ui/nav';
 import {
   BAR, barOf, EVERYTHING, isTabRoot, hqGroups, LEGACY_TAB, PARENT, quickActions, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
@@ -36,7 +36,7 @@ describe('Defend: states and targets', () => {
     const s = defendState(c, { party: p.party, threat: p.threat });
     expect(s).toMatchObject({ mode: 'start', label: 'Defend', target: 1 });
     // v1.0 UX pass 2 (C3): an empty boss room says only that (the line fits); otherwise the party is named
-    if (p.threat === 'unstaffed') expect(s.status).toBe('Boss room empty'); else expect(s.status).toContain(p.party);
+    if (p.threat === 'unstaffed') expect(s.status).toBe(`${GATE_ROOM[emptyBossGate(c, 1)!]} room empty`); else expect(s.status).toContain(p.party); // Q1-003: the room is named
     expect(s.status.length).toBeLessThanOrEqual(STATUS_FIT);
     const next = runDefend(c, s, 0);
     expect(next.raid?.dungeon).toBe(1);
@@ -326,20 +326,24 @@ describe('V04App navigation', () => {
 
   it('every v0.9 destination is reachable: each room, each Gear section, each Company drawer, each HQ sheet', async () => {
     await mount(fixture('state-buyout')); // after a buyout every department is open
-    const reach = async (hq: string, check: () => boolean, label: string) => {
-      await click(bar('hq'));
-      await calm();
-      await click(document.querySelector(`[data-hq="${hq}"]`));
+    // S5 (I1 note 2): the HQ quick-link chips are retired; each place is reached the way a player now would: Dungeons and
+    // Crew from the bar, the Tavern from Crew's Hire, the Forge from Gear's tabs, the Handbook and Settings from the Menu.
+    const via = async (open: () => Promise<void>, check: () => boolean, label: string) => {
+      await open();
       await settle(20);
       expect(check(), label).toBe(true);
       await calm();
     };
+    const fromHq = (hq: string) => async () => { await click(bar('hq')); await calm(); await click(document.querySelector(`[data-hq="${hq}"]`)); };
+    const fromMenu = (row: string) => async () => { await click(document.querySelector('[data-help-menu]')); await click(document.querySelector(`[data-menu="${row}"]`)); };
+    const reach = (hq: string, check: () => boolean, label: string) => via(fromHq(hq), check, label);
     const room = (r: Room) => () => title() === ROOM[r].name;
-    await reach('dungeons', room('dungeons'), 'Dungeons');
-    await reach('crew', () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
-    await reach('hire', () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
+    await via(() => click(bar('dungeons')), room('dungeons'), 'Dungeons');
+    await via(() => click(bar('crew')), () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
+    await via(async () => { await click(bar('crew')); await calm(); await click(document.querySelector('[data-crew-hire]')); }, () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
     await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Gear');
-    await reach('forge', () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
+    await via(async () => { await fromHq('gear')(); await calm(); await click([...document.querySelectorAll('[role="tab"]')].find(t => t.textContent === 'Forge')); },
+      () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
     await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
     await reach('company', () => room('company')() && !!document.querySelector('.v4-company'), 'Company');
     await reach('strategy_board', () => !!dialog('Strategy Board') && room('company')(), 'Strategy Board');
@@ -347,9 +351,9 @@ describe('V04App navigation', () => {
     await reach('case_files', () => !!dialog('Case Files'), 'Case Files');
     await reach('buyout', () => !!dialog('Investor Buyout'), 'Buyout');
     await reach('briefing', () => !!dialog('Daily Shift Briefing'), 'Briefing');
-    await reach('handbook', () => !!dialog('Employee Handbook'), 'Handbook');
+    await via(fromMenu('handbook'), () => !!dialog('Employee Handbook'), 'Handbook');
     await reach('everything', () => !!dialog('Everything, A to Z'), 'Everything');
-    await reach('settings', () => !!dialog('Settings'), 'Settings');
+    await via(fromMenu('settings'), () => !!dialog('Settings'), 'Settings');
   }, 60_000);
 
   it('a drawer opened from HQ returns to HQ when it closes', async () => {
@@ -363,4 +367,17 @@ describe('V04App navigation', () => {
     expect(dialog('Strategy Board')).toBeNull();
     expect(title()).toBe('Company HQ');
   }, 30_000);
+});
+
+describe('Q1-003: Defend names the empty boss room, from the board\'s read', () => {
+  it('a company with only the mini-boss room empty says "Mini-boss room empty"; posted rooms never read as empty', () => {
+    const c0 = newPlayerCompany('q1-003');
+    const n = frontierOf(c0).n;
+    const c = { ...c0, dungeons: c0.dungeons.map(d => (d.n === n ? { ...d, bosses: { ...d.bosses, mini: [] } } : d)) };
+    expect(emptyBossGate(c, n)).toBe('mini');
+    expect(defendState(c, { threat: 'unstaffed' }).status).toBe('Mini-boss room empty');
+    const full = c0.dungeons.find(d => d.n === n)!;
+    if (full.bosses.mini.length && full.bosses.mid.length && full.bosses.final.length) expect(previewRaid(c0, n)?.threat).not.toBe('unstaffed');
+    for (const g of ['Mini-boss', 'Mid-boss', 'Final boss']) expect(`${g} room empty`.length).toBeLessThanOrEqual(STATUS_FIT);
+  });
 });

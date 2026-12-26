@@ -45,9 +45,10 @@ export function DisplayHeading({ children, level = 1, size = 'room', className, 
   return <Tag id={id} className={cx('k-display', `k-display--${size}`, className)}>{children}</Tag>;
 }
 /** Room head for hubs and lists (LANGUAGE §5): title, one-line subtitle (C4) and up to two actions on the right. */
-export function RoomHead({ title, sub, actions, className }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; className?: string }) {
+export function RoomHead({ title, sub, actions, className, level = 1 }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; className?: string;
+  /** heading level: 2 on a tab root, where the shell's room header is the page's one h1 (S7) */ level?: 1 | 2 | 3 }) {
   return <div className={cx('k-head', className)}>
-    <div className="k-head-text"><DisplayHeading>{title}</DisplayHeading>{sub != null && <p>{sub}</p>}</div>
+    <div className="k-head-text"><DisplayHeading level={level}>{title}</DisplayHeading>{sub != null && <p>{sub}</p>}</div>
     {actions && <div className="k-head-actions">{actions}</div>}
   </div>;
 }
@@ -68,10 +69,11 @@ export function Section({ title, aside, children, className }: { title: ReactNod
 }
 
 /* ------------------------------------------------------------------------------------------------ buttons */
-export type KitButtonVariant = 'primary' | 'secondary' | 'outline';
+export type KitButtonVariant = 'primary' | 'secondary' | 'outline' | 'buy';
 /**
  * Buttons. `primary` is the deep red, one per screen (C1), with an optional caption line (`sub`, e.g. the cost).
- * `secondary` is cream raised; `outline` is the 2 px ink tool button (Equip best, Select, Directory).
+ * `secondary` is cream raised; `outline` is the 2 px ink tool button (Equip best, Select, Directory); `buy` is the mustard
+ * fill, kept for Claim and Collect only (LANGUAGE §6: mustard fills mean claimable).
  * `reason` disables it with a spoken and shown reason (aria-disabled keeps it focusable).
  */
 export function KitButton({ variant = 'secondary', sub, icon, wide, reason, className, children, onClick, ...rest }:
@@ -125,18 +127,26 @@ export function ToolRow({ count, children }: { count: ReactNode; children?: Reac
 
 /* ------------------------------------------------------------------------------------------------ tiles and cards */
 /**
+ * Extra button attributes a room can pass to a tile or card: data-* (e2e and delegated handlers), aria-describedby,
+ * aria-label (overrides the built name), id, title and pointer and keyboard handlers. Spread last, so they win.
+ */
+export type TileRest = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'onClick' | 'type' | 'style'> & { [data: `data-${string}`]: string | number | boolean | undefined };
+/**
  * A gold-framed item tile: the art centred, "Lv 21" bottom-left, a red diamond and the dark rarity letter bottom-right,
  * the wearer's portrait in the top-right corner. Selected = a rarity-coloured frame.
+ * Its name starts with the visible text, "Lv 21 M", then the item, the rarity word and the wearer (WCAG 2.5.3, label in name).
  */
-export function ItemTile({ art: a, level, rarity = 'common', wearer, wearerName, selected, name, onClick, dim }: {
+export function ItemTile({ art: a, level, rarity = 'common', wearer, wearerName, selected, name, onClick, dim, children, className, ...rest }: {
   art: Art; level: ReactNode; rarity?: KitRarity; wearer?: Art; wearerName?: string; selected?: boolean; name: string; onClick?: () => void; dim?: boolean;
-}) {
+  /** overlays inside the tile (a lock, a stamp, a select check, screen-reader text) */ children?: ReactNode; className?: string;
+} & TileRest) {
   const r = RARITY[rarity];
-  return <button type="button" className={cx('k-tile', 'k-tile--item', 'ds-press', dim && 'is-dim')} style={rcStyle(rarity)} aria-pressed={!!selected}
-    aria-label={`${name}, ${r.name}, level ${typeof level === 'string' || typeof level === 'number' ? level : ''}${wearer ? `, worn${wearerName ? ` by ${wearerName}` : ''}` : ''}`} onClick={onClick} data-rarity={rarity}>
+  return <button type="button" className={cx('k-tile', 'k-tile--item', 'ds-press', dim && 'is-dim', className)} style={rcStyle(rarity)} aria-pressed={!!selected}
+    aria-label={`Lv ${typeof level === 'string' || typeof level === 'number' ? level : ''} ${r.letter}, ${name}, ${r.name}${wearer ? `, worn${wearerName ? ` by ${wearerName}` : ''}` : ''}`} onClick={onClick} data-rarity={rarity} {...rest}>
     {art(a)}
     {wearer != null && <span className="k-wearer" aria-hidden="true">{art(wearer, 'k-wearer-img')}</span>}
-    <span className="k-tile-foot" aria-hidden="true"><span className="k-tile-lv">Lv {level}</span><i className="k-gem" /><span className="k-rar">{r.letter}</span></span>
+    <span className="k-tile-foot" aria-hidden="true"><span className="k-tile-lv">Lv {level}</span>{' '}<i className="k-gem" />{' '}<span className="k-rar">{r.letter}</span></span>
+    {children}
   </button>;
 }
 /** A grid of tiles, 4 across (List rooms). */
@@ -147,11 +157,12 @@ export function TileGrid({ children, label, cols = 4 }: { children: ReactNode; l
  * A portrait card, 3 across (Crew, Bestiary, Directors): a tinted portrait with a dungeon tag, the name, "Lv 26 · Tank",
  * "30.0K Power" in teal, a rule, then the dungeon or status. `idle` paints the foot in mustard ink.
  */
-export function PortraitCard({ art: a, tint, tag, name, meta, power, foot, idle, selected, onClick, cover }: {
+export function PortraitCard({ art: a, tint, tag, name, meta, power, foot, idle, selected, onClick, cover, children, className, ...rest }: {
   art: Art; tint?: string; tag?: ReactNode; name: string; meta?: ReactNode; power?: ReactNode; foot?: ReactNode; idle?: boolean; selected?: boolean; onClick?: () => void;
   /** art is a two-pose strip: show the first pose cropped to cover (the game's sprite sheets) */ cover?: 'strip';
-}) {
-  return <button type="button" className={cx('k-pcard', 'ds-press', idle && 'is-idle')} aria-pressed={selected == null ? undefined : selected} onClick={onClick}>
+  /** overlays inside the card (the Merger stamp, the pin, the select check, screen-reader text); the card is position: relative */ children?: ReactNode; className?: string;
+} & TileRest) {
+  return <button type="button" className={cx('k-pcard', 'ds-press', idle && 'is-idle', className)} aria-pressed={selected == null ? undefined : selected} onClick={onClick} {...rest}>
     <span className="k-pcard-art" style={tint ? { ['--tint' as string]: tint } : undefined}>
       {cover === 'strip' && typeof a === 'string' ? <span className="k-pcard-pic" style={{ backgroundImage: `url("${a}")` }} aria-hidden="true" /> : art(a)}
       {tag != null && <span className="k-pcard-tag">{tag}</span>}
@@ -160,6 +171,7 @@ export function PortraitCard({ art: a, tint, tag, name, meta, power, foot, idle,
     {meta != null && <span className="k-pcard-meta">{meta}</span>}
     {power != null && <span className="k-pcard-pow">{power} Power</span>}
     {foot != null && <span className="k-pcard-foot">{foot}</span>}
+    {children}
   </button>;
 }
 export function PortraitGrid({ children, label }: { children: ReactNode; label: string }) {
@@ -349,9 +361,12 @@ export function ExplainerCard({ kicker = 'New policy', children, onDone, more }:
 
 /* ------------------------------------------------------------------------------------------------ street */
 /** A dark arrow square for walking the Town street (‹ ›). */
-export function StreetArrow({ dir, label, onClick, dot }: { dir: 'prev' | 'next'; label: string; onClick: () => void; dot?: boolean }) {
-  return <button type="button" className="k-arrow ds-press" data-dir={dir} aria-label={label} onClick={onClick}>
-    <Icon name={dir === 'prev' ? 'back' : 'next'} />{dot && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}
+export function StreetArrow({ dir, label, onClick, dot, count, disabled }: { dir: 'prev' | 'next'; label: string; onClick: () => void; dot?: boolean;
+  /** to-dos that way: a mustard pill on the arrow (town-d); include the count in `label` for screen readers */ count?: number;
+  /** at the first or last place: dimmed, aria-disabled, the tap does nothing */ disabled?: boolean }) {
+  return <button type="button" className="k-arrow ds-press" data-dir={dir} aria-label={label} aria-disabled={disabled || undefined} onClick={() => { if (!disabled) onClick(); }}>
+    <Icon name={dir === 'prev' ? 'back' : 'next'} />{dot && !count && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}
+    {!!count && <span className="k-arrow-count" aria-hidden="true">{count}</span>}
   </button>;
 }
 /** The place card at the bottom of the street: the place name, one status line, an extra line, the deep-red "Go in". */
@@ -362,6 +377,6 @@ export function PlaceCard({ name, line, extra, go = 'Go in', onGo, titleId }: { 
   </section>;
 }
 /** The street head: "Main Street", "2 of 14 · 5 to do", Directory (outlined). */
-export function StreetHead({ title, sub, action }: { title: ReactNode; sub?: ReactNode; action?: ReactNode }) {
-  return <RoomHead title={title} sub={sub} actions={action} className="k-head--street" />;
+export function StreetHead({ title, sub, action, level = 2 }: { title: ReactNode; sub?: ReactNode; action?: ReactNode; level?: 1 | 2 | 3 }) {
+  return <RoomHead title={title} sub={sub} actions={action} className="k-head--street" level={level} />;
 }

@@ -72,6 +72,9 @@ export const CHAPTERS: readonly Chapter[] = [
     { q: 'What are Contract Terms?', page: 'contract_terms' },
     { q: 'What is the Hall of Records?', page: 'hall_of_records' },
   ] },
+  { id: 'events', title: 'Events', rows: [
+    { q: 'What are live events?', page: 'live_events' },
+  ] },
 ];
 
 /** A page's question (the first that opens it). */
@@ -105,4 +108,13 @@ export function matches(query: string, ...texts: (string | undefined)[]): boolea
   if (!q.length) return false;
   const words = norm(texts.filter(Boolean).join(' ')).split(' ');
   return q.every(w => words.some(t => t.startsWith(w)));
+}
+
+/** A page body as the answer (first sentence), up to two more sentences, and the rest. */
+export function pageParts(body: string): { lead: string; short: string; rest: string } {
+  const lead = firstSentence(body);
+  const after = body.trim().slice(lead.length).trim();
+  const sentences = after.match(/[^.!?]+[.!?]+(\s+|$)/g) ?? (after ? [after] : []);
+  const short = sentences.slice(0, 2).join('').trim();
+  return { lead, short, rest: after.slice(short.length).trim() };
 }

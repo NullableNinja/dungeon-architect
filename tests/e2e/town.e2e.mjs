@@ -51,12 +51,12 @@ test('the Town: swipe, arrows, keys, Directory and Back on the 8-hour save', asy
   await page.keyboard.press('Home');
   await expect(card(page)).toHaveText('Dungeons');
   await expect(page.locator('.tw-line')).toHaveText(new RegExp(`^1 of ${slots} · `));
-  await expect(page.locator('.tw-arrow.is-prev')).toBeDisabled();
-  await page.locator('.tw-arrow.is-next').tap();
+  await expect(page.locator('.k-arrow[data-dir="prev"]')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('.k-arrow[data-dir="next"]').tap();
   await expect(card(page)).toHaveText('Tavern');
   await page.keyboard.press('ArrowRight');
   await expect(card(page)).toHaveText('Head Office');
-  await page.locator('.tw-arrow.is-prev').tap();
+  await page.locator('.k-arrow[data-dir="prev"]').tap();
   await expect(card(page)).toHaveText('Tavern');
 
   // A swipe snaps to the next place (the strip scrolls; nothing lays the scene out) and opens nothing.

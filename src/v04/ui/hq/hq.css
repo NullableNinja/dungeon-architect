@@ -81,12 +81,6 @@
 .hq-tile.is-locked { background: transparent; box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; color: var(--ds-text-3); cursor: default; }
 .hq-tile.is-locked small { color: var(--ds-text-2); }
 
-/* the places that live in the bar, the Town and the Menu */
-.hq-elsewhere { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.hq-chip { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s3) 0 var(--s2); border: 0; border-radius: var(--r-pill);
-  background: var(--surface-card); color: var(--ds-text); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; }
-.hq-chip .v4-ui-icon { width: 24px; height: 24px; }
-.hq-chip.is-locked { background: transparent; color: var(--ds-text-3); box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; cursor: default; }
 
 
 /* ---- the one hub (doc 69 step 5, Lane 4 prototype `hq`): header, rank card, Silent Partners, four tiles ---- */
@@ -112,6 +106,7 @@
 .hq-bar.is-review > i { background: var(--role-crew); }
 
 .hq-cap { display: flex; margin-top: var(--s1); }
+.hq-cap .k-lockchip, .hq-cap .k-lockchip b { color: var(--ds-text); }
 .hq-partners { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); width: 100%; min-height: 72px; padding: var(--s3);
   border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); text-align: left;
   box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); }
@@ -142,6 +137,7 @@
 .hq-badge { position: absolute; top: calc(var(--s1) * -1); right: calc(var(--s1) * -1); display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 var(--s1);
   border-radius: var(--r-pill); background: var(--frame); color: var(--ds-on-dark); font: 900 var(--t-caption)/1 var(--f-body); }
 .hq-filed-in { display: grid; gap: var(--s2); }
+.hq-next-unlock { margin: 0; }
 .hq-remodel { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: var(--s2); width: 100%; min-height: 56px; padding: var(--s2) var(--s3);
   border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); cursor: pointer; }
 .hq-remodel .v4-ui-icon { width: 32px; height: 32px; }
@@ -190,6 +186,19 @@
 .hq-attr-buy { min-width: 104px; }
 .hq-meters--sheet { margin-top: 0; color: var(--ds-text); }
 .hq-note-line { margin: 0; color: var(--ds-text-2); font: 600 var(--t-caption)/1.35 var(--f-body); }
+
+
+/* ---- the promotion ceremony on the kit (Lane 4 prototype `hq`, "Promoted") ---- */
+.hq-promo { display: grid; justify-items: center; gap: var(--s2); width: 100%; max-width: 360px; margin: 0 auto; padding: var(--s4) var(--s2); color: var(--ds-on-dark); text-align: center; }
+.hq-promo-badge.v1-ceremony-seal::before { background: radial-gradient(circle, var(--v9-mustard) 0%, transparent 70%); opacity: .45; }
+.hq-promo-kicker { color: var(--v9-mustard); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; }
+.hq-promo-title { margin: 0; color: var(--ds-on-dark); font: 400 var(--t-display)/1.05 var(--f-brush); }
+.hq-promo-speech { max-width: 32ch; margin: 0; color: var(--ds-on-dark); opacity: .85; font: 400 var(--t-body)/1.35 var(--f-hand); }
+.hq-promo-gains { list-style: none; margin: var(--s1) 0 0; padding: 0; display: grid; gap: var(--s1); justify-self: stretch; text-align: left; }
+.hq-promo-gains li { display: flex; gap: var(--s2); font: 700 var(--t-body)/1.3 var(--f-body); }
+.hq-promo-gains li::before { content: '+'; color: var(--role-crew); font-weight: 900; }
+.hq-promo .k-lockchip, .hq-promo .k-lockchip b { color: var(--ds-text); }
+.hq-promo-next { margin: 0; color: var(--ds-on-dark); opacity: .8; font: 600 var(--t-caption)/1.35 var(--f-body); }
 
 /* =====================================================================================================================
    4. Keyframes

@@ -23,6 +23,7 @@ import { RAID, TEMPS } from '../../engine/data05';
 import { RED_TAPE } from '../../engine/redTape';
 import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
 import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
+import { currentRecord, currentWords } from './copyRules'; // v1.0 S6
 
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
 export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
@@ -49,11 +50,13 @@ export const PKG_A_PAGE_IDS = ['performance_stars', 'special_projects', 'petty_c
  */
 export const V1_EXPLAIN_PAGE_IDS = ['town', 'branch_offices', 'silent_partners', 'board_shapes', 'staffing_board', 'intel_division', 'market_research', 'contract_terms', 'hall_of_records'] as const;
 export const PACKAGE_A_PAGE_IDS = ['stars', 'hostile_takeover', 'overtime_shifts'] as const;
+/** v1.0 S6 (doc 72, copy drafted by E3): live events, shown while the `liveEvents` switch is on. */
+export const V1_EVENT_PAGE_IDS = ['live_events'] as const;
 
 /** v0.8 WP-14: the terms renamed for players; deliveries and old links that use the old words still find them. */
 export const GLOSSARY_ALIASES: Record<string, string> = { 'career grade': 'Title', 'promotion (monster)': 'Merger' };
 
-export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS, ...PKG_A_PAGE_IDS, ...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS] as const;
+export const PAGE_IDS = ['raids', 'forks', 'alarm', 'stations', 'traps', 'cards', 'loot', 'managers', 'promotion', 'blacksmith', 'autopilot', 'tavern', 'crew', 'forge', 'treasury', ...V07_PAGE_IDS, ...V011_PAGE_IDS, ...V1_SPECIAL_PAGE_IDS, ...V1_SITE_VISIT_PAGE_IDS, ...PKG_A_PAGE_IDS, ...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS, ...V1_EVENT_PAGE_IDS] as const;
 // v0.8 WP-04: the 7 coach marks became 4 one-line chips that advance on the action (was intro, stations, roll, tiles, alarm, fork, outcome).
 export const COACH_IDS = ['roll', 'fork', 'battle', 'report'] as const;
 /** Coach ids of the v0.6 seven-step tour (replaced in v0.8); delivered lines for them are ignored. */
@@ -131,6 +134,7 @@ export const PH_PAGE_TITLES: Record<PageId, string> = {
   stars: 'Performance Stars',
   hostile_takeover: 'Hostile Takeover',
   overtime_shifts: 'Overtime shifts',
+  live_events: 'Live events',
 };
 
 // v0.8 WP-04: one line each (the chip sits above the control it names).
@@ -277,9 +281,12 @@ function parse(text: string | undefined): unknown {
 }
 /** The parsed handbook.json: undefined when absent, null when it does not parse. ./handbook merges its pages. */
 export const HANDBOOK_JSON: unknown = parse(files['../../content/handbook.json']);
-const text = isObj(HANDBOOK_JSON) ? mergeHandbookText(HANDBOOK_JSON, []) : { coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
+const text0 = isObj(HANDBOOK_JSON) ? mergeHandbookText(HANDBOOK_JSON, []) : { coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
+// v1.0 S6: today's words (partners; gold once the currency merge is on): ./copyRules
+const text = { coach: currentRecord(text0.coach), explainers: currentRecord(text0.explainers), glossary: currentRecord(text0.glossary) };
 const titles: Record<PageId, string> = { ...PH_PAGE_TITLES };
 if (isObj(HANDBOOK_JSON)) for (const p of deliveredPages(HANDBOOK_JSON, [])) titles[p.id] = p.title;
+for (const id of Object.keys(titles) as PageId[]) titles[id] = currentWords(titles[id]);
 
 /** Coach marks for the guided first raid, keyed by step. */
 export const COACH: Record<CoachId, string> = text.coach;

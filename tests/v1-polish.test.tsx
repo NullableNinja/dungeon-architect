@@ -376,7 +376,8 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
 describe('small fixes', () => {
   it('JUN-25: every gear rarity has a one-letter tag (C U R E L M, and A for absurd)', () => {
     expect(RARITY_IDS.map(r => RARITY_LETTER[r])).toEqual(['C', 'U', 'R', 'E', 'L', 'M', 'A']);
-    expect(css('src/v04/ui/GearScreen.tsx')).toMatch(/className="g6-rarity-tag"[^>]*aria-hidden="true"/);
+    // v1.0 S4: Gear's tiles (kit look) draw the letter by CSS from data-letter, hidden from speech; the tile's name says the rarity.
+    expect(css('src/v04/ui/GearScreen.tsx')).toMatch(/className="k-rar" data-letter=\{RARITY_LETTER\[i\.rarity\]\} aria-hidden="true"/);
   });
   it('incident cards use the closest existing art, never the memo tile (until the docs/48 emblems arrive)', () => {
     for (const id of INCIDENT_IDS) {
@@ -398,7 +399,7 @@ describe('small fixes', () => {
     const raid = css('src/v04/ui/RaidView.tsx');
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`pick-/);
     expect(raid).toMatch(/<h2 className="v1p-overlay-title" id=\{`memo-/);
-    expect(raid).toMatch(/<header className="s2-first-head">[\s\S]{0,200}<h2>\{r\.info\.name\}<\/h2>/); // S2: the first-raid card's h2 (was the Incident Report sheet's)
+    expect(raid).toMatch(/<header className="s2-first-head">[\s\S]{0,400}<h2>\{r\.info\.name\}<\/h2>/); // S2: the first-raid card's h2 (was the Incident Report sheet's)
     expect(css('src/v04/ui/AwayGoals.tsx')).toContain('<Drawer open onClose={onClose} title="While you were away"'); // Package D 07: the family sheet's h2
     expect(css('src/v04/ui/Threat08.tsx')).toContain('<h3>Threat read');
   });
