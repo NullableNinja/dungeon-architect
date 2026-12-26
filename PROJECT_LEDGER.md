@@ -6278,3 +6278,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` @ `243ff90`, `claude/music-procedural` @ `82050f5`, `claude/v1-e2` @ `b76dffc`, `claude/v1-e4` @ `87d247a`, `claude/v1-e6` @ `6a15b09`; E3c held until E3 lands. Lead-authorized one-line wirings, each its own commit:
   - `save.ts` repair ends in `withBestiary(...)`.
 - [Work log](worklogs/claude/20261226-claude-v1-i2-002.md).
+
+<!-- change: 20261226-claude-v1-i2-003 -->
+### 20261226-claude-v1-i2-003 — I2 wiring: register repairIntro in the save repair
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `save.ts` repair runs the intro slice through `repairIntro` (`withIntroSlice`). [Work log](worklogs/claude/20261226-claude-v1-i2-003.md).
