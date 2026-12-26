@@ -86,7 +86,7 @@ describe('the desk', () => {
     // Q1-010: no wall of padlocks; nothing locked is drawn as a tile, and one line names the next department to open
     expect(host.querySelectorAll('.hq-tile.is-locked')).toHaveLength(0);
     expect(host.querySelector('.hq-tiles--hub')).toBeNull();
-    expect(host.querySelector('[data-next-dept="branches"]')?.textContent).toBe('Next: Branch Offices · opens at Dungeon 1');
+    expect(host.querySelector('[data-next-dept="branches"]')?.textContent).toBe('Next: Branch Offices · opens when you clear Dungeon 1');
     expect(host.querySelectorAll('.hq-tile.is-mini.is-locked')).toHaveLength(0); // locked inner rooms collapse to one line
     expect(host.querySelector('[data-more-shut]')?.textContent).toMatch(/^\d+ more open as you go deeper$/);
     if (!inTray(empty, now, TODAY).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
