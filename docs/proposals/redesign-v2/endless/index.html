@@ -42,8 +42,8 @@ window.ROOM = {
         (pvp ? `<button type="button" class="k-row ds-press" data-goto-room="pvp/index.html#find">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">PvP · Field Trips</span><span class="k-row-m">3/3 trips · 1,184 rating · shield off</span></span>${K.svg.next}</button>`
           : `<div class="k-row is-locked">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">PvP · Field Trips</span>${K.lock('Opens after', ED.PVP_AT)}</span><span></span></div>`) + `</div>`;
       next = state.endsWith('ready')
-        ? K.ready(s.frontier.n, `Your crew out-powers its boss ×1.3 · Overtime can wait`)
-        : K.footbar(`~${K.num(ED.runGold(k, best))} <small>gold at floor ${best}</small>`, `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="overtime/index.html#${base}">Clock in<span class="k-btn-sub">1 of 3 tickets</span></button>`);
+        ? K.ready(s.frontier.n, `It pays ×1,000 · raid 1 reads Fair · Overtime can wait (draft numbers)`)
+        : K.footbar(`~${K.num(ED.runGold(k, best))} <small>gold at floor ${best} · draft</small>`, `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="overtime/index.html#${base}">Clock in<span class="k-btn-sub">1 of 3 tickets</span></button>`);
     }
     return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold, second: ['souls', s.souls] })}${back}<div class="ds-body-host"><section class="k-room is-paper ed-titled">` +
       `<div class="k-scroll"><p class="k-why" style="margin-top:8px">${open ? K.esc(ED.LOCK.line) : 'Your own dungeon, built your way. It pays when it holds.'}</p>${body}</div>${next.includes('k-footbar') ? next : `<div class="k-dock">${next}</div>`}</section></div>${K.bar('dungeons', state.endsWith('ready') ? { badges: { dungeons: 'dot' } } : {})}</div>`;

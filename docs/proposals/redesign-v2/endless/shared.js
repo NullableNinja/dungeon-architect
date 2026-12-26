@@ -45,9 +45,11 @@
   const LAYOUTS = SIZES.flatMap((size) => [false, true].map((mirror) => ({ size, mirror, id: `${size}${mirror ? 'm' : ''}`, name: `${size} tiles${mirror ? ' · mirrored' : ''}` })));
 
   /* ---------- pay placeholders (doc 71 §2.3, today's curve; doc 70 replaces the constants) ---------- */
-  const raidPot = (k) => Math.round(250 * 1.42 ** (k - 1));
-  const floorGold = (k, f) => Math.round(0.10 * raidPot(k) * (1 + 0.04 * (f - 1)));
-  const floorBones = (k) => 6 * Math.round(2 * 1.25 ** (k - 1));
+  /** Doc 70's magnitude ladder (draft numbers, LANGUAGE §3b): raid-1 pay P(n). D1 150; ×100 to D3; ×1,000 to D13;
+   *  ×100 to D26; ×10 to D52; ×1.42 after. The prototype's pay reads in this magnitude (the golden saves' wallets don't). */
+  const raidPot = (k) => { let p = 150; for (let n = 2; n <= k; n++) p *= n <= 3 ? 100 : n <= 13 ? 1000 : n <= 26 ? 100 : n <= 52 ? 10 : 1.42; return p; };
+  const floorGold = (k, f) => 0.10 * raidPot(k) * (1 + 0.04 * (f - 1));
+  const floorBones = () => 0; // bones fold into gold (merge map); their value is inside floorGold's draft share
   const floorSouls = (k) => Math.max(1, Math.round(1.5 * 1.25 ** (k - 1)));
   const runGold = (k, floors) => { let g = 0; for (let f = 1; f <= floors; f++) g += floorGold(k, f); return g; };
   const permits = (k) => Math.min(16, 5 + (k - 1));

@@ -5471,3 +5471,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Live dioramas:** every board view (home, Overtime, PvP raid and opponents) is now the live Board Stage diorama. The captures come from golden saves via the new `endless/tools/capture-boards.cjs` into `endless/live/` (5 WebP files, 31–52 KB). The builder plan and the picker thumbnails stay schematic (the allowed exception).
 - **Doc 70 in doc 71:** pay is P(k)-based, with no gems; the guards pass by construction under ×1,000 a dungeon. Snapshot validation cites doc 70's level, grade and rank caps.
 - **Review:** `review.cjs` reports fails 0, banned 0, errors 0 on all six rooms. [Work log](worklogs/claude/20261226-claude-endless-009.md).
+
+<!-- change: 20261226-claude-endless-010 -->
+### 20261226-claude-endless-010 — Endless prototype: Overtime pay on doc 70's magnitude ladder (draft numbers)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Prototype only.
+- Floor gold = 10% × P(tier) on the LANGUAGE §3b ladder; 20 h, Tier D12: ~1.98Dc for 11 floors. Labelled "draft numbers". Ready ("pays ×1,000") outranks Clock in. review.cjs: fails 0, banned 0, errors 0. [Work log](worklogs/claude/20261226-claude-endless-010.md).
