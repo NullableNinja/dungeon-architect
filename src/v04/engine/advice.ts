@@ -11,7 +11,7 @@ import { attributeCost, canPromote, rankCap } from './economy';
 import { buyAttribute, hire, hirePrice, promote, tavernRarities } from './actions';
 import { MAX_RANK } from './data';
 import { reviewRaids } from './data05';
-import { RAID, tempSalary } from './data05';
+import { RAID, raidIncomePerHour, tempSalary } from './data05';
 import { capacity, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, tempsAt, tileUpgradeCost, upgradeTile, type Post } from './dungeon';
 import { autoEquip } from './equip';
 import { dismissOutcome, previewGateBattle, startRaid } from './raid';
@@ -101,6 +101,47 @@ export function strengthGap(c: CompanyState, n: number): number | null {
   if (!o || o.win >= THREAT_CUTS.finalEven) return null;
   return Math.round(10 / Math.max(0.05, o.worn)) / 10;
 }
+/**
+ * H1 (20261226-claude-h1-013, the lead's ruling): the honest line when no fix the player can afford lifts the odds
+ * above Long: the nearest real path, priced. "Long odds with any fix you can afford. Train Might +5 (420 gold), or earn
+ * it in about 6 min." Null unless the next raid reads Long odds and none of the listed fixes lifts the band.
+ */
+export interface StrengthNote { line: string; path: { title: string; gold: number; minutes: number } | null }
+const noteCache = new WeakMap<CompanyState, Map<number, StrengthNote | null>>();
+export function strengthNote(c: CompanyState, n: number): StrengthNote | null {
+  const hit = noteCache.get(c)?.get(n); if (hit !== undefined) return hit;
+  const note = noteFor(c, n);
+  let byN = noteCache.get(c); if (!byN) noteCache.set(c, byN = new Map());
+  byN.set(n, note);
+  return note;
+}
+function noteFor(c: CompanyState, n: number): StrengthNote | null {
+  if (c.raid) return null;
+  const base = nextRaidOdds(c, n);
+  if (!base || oddsBand(base.win) > 0) return null;
+  const lifts = (x: CompanyState) => { const o = nextRaidOdds(x, n); return !!o && oddsBand(o.win) > 0; };
+  for (const a of getStronger(c, n)) if (a.kind !== 'replay' && lifts(safe(a.apply)(c))) return null;
+  // Training, priced but not limited by the wallet: the fewest cheapest-first levels that lift the band.
+  const rich = { ...c, gold: Number.MAX_SAFE_INTEGER };
+  const all = trainCompany(rich);
+  if (all.levels > 0 && lifts({ ...all.company, gold: c.gold })) {
+    let lo = 1, hi = all.levels;
+    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (lifts({ ...trainCompany(rich, mid).company, gold: c.gold })) hi = mid; else lo = mid + 1; }
+    const t = trainCompany(rich, lo), raised = CORES.filter(k => t.company.attributes[k] > c.attributes[k]);
+    const title = raised.length === 1 ? `Train ${raised[0]![0]!.toUpperCase()}${raised[0]!.slice(1)} +${lo}` : `Train your company +${lo} levels`;
+    const short = Math.max(0, t.gold - c.gold), perMin = raidIncomePerHour(n) / 60;
+    const minutes = short > 0 ? Math.max(1, Math.ceil(short / Math.max(1, perMin))) : 0;
+    const line = short > 0 ? `Long odds with any fix you can afford. ${title} (${gold(t.gold)}), or earn it in about ${minutes} min.` : `Long odds as you stand. ${title} (${gold(t.gold)}) lifts them.`;
+    return { line, path: { title, gold: t.gold, minutes } };
+  }
+  // Even full training at this rank is not enough: promotion, or level the crew where it wins.
+  if (c.rank < MAX_RANK) {
+    const wins = Math.max(0, reviewRaids(c.rank) - c.counters.raidsWon);
+    const line = `Long odds even with every training level at Rank ${c.rank}. ${wins > 0 ? `Win ${wins} more raid${wins === 1 ? '' : 's'} for your review, then` : 'Train to the cap and'} file for promotion: the next rank raises the crew's stats.`;
+    return { line, path: null };
+  }
+  return { line: n > 1 ? `Long odds even fully trained. Raid Dungeon ${n - 1} to level the crew, then come back.` : 'Long odds even fully trained. Every raid trains the crew: keep raiding.', path: null };
+}
 /** One number per read: the win share first, how hard the boss rooms hit as the tie-break. */
 const oddsValue = (o: RaidOdds) => o.win + o.worn / 100;
 
@@ -131,10 +172,10 @@ export function postIdle(c: CompanyState, n: number): CompanyState {
  * H1 (20261226-claude-h1-010): "Train your company": buy levels one at a time, always the cheapest attribute next (ties
  * in catalogue order), up to the rank cap, while the gold lasts. Returns the trained company, the levels and the gold.
  */
-export function trainCompany(c: CompanyState): { company: CompanyState; levels: number; gold: number; line: string } {
+export function trainCompany(c: CompanyState, maxLevels = Infinity): { company: CompanyState; levels: number; gold: number; line: string } {
   let x = c, levels = 0;
   const cap = rankCap(c.rank);
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 500 && levels < maxLevels; guard++) {
     const next = CORES.filter(k => x.attributes[k] + 1 <= cap).map(k => ({ k, cost: attributeCost(x.attributes[k] + 1, x.rank) })).filter(o => o.cost <= x.gold)
       .sort((a, b) => a.cost - b.cost || CORES.indexOf(a.k) - CORES.indexOf(b.k))[0];
     if (!next) break;

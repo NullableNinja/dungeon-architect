@@ -9609,3 +9609,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Launcher on d9bb42ef's preview build, with the 8h and 20h saves at 360×640 and 390×844 and an event slice present: `.le-launcher` count 0 in all three runs (TOWN_HAS_EVENTS was true there).
 - `npx tsc --noEmit` 0. Full `npx vitest run`: 264 files passed, 34 skipped; 3544 passed, 0 failed, 189 skipped.
 - [Work log](worklogs/claude/20261226-claude-e3-034.md).
+<!-- change: 20261226-claude-h1-013 -->
+### 20261226-claude-h1-013 — strengthNote: the priced nearest path when no affordable fix lifts Long odds
+- Date: 2026-12-26 UTC. Actor: Claude (H1). `engine/advice.ts` `strengthNote(c, n)`: "Long odds with any fix you can afford. Train your company +25 levels (910 gold), or earn it in about 12 min.", or the promotion path. S2 (loss statement) and S6 (top of What next) wire it, briefed through I1.
+- Evidence: a new test; tsc 0; full vitest 3357 passed. [Work log](worklogs/claude/20261226-claude-h1-013.md).
+
+<!-- change: 20261226-claude-h1-012 -->
+### 20261226-claude-h1-012 — D1 mercy for first companies: each D1 loss softens the next party (the lead's ruling)
+- Date: 2026-12-26 UTC. Actor: Claude (H1). On a first company's D1 raids 2–5, outside the walkthrough, each D1 loss takes 10% off the next party's HP and attack, capped at 40%. A winning player never meets it.
+- A top-fix-only player now clears D1 within 10 raids on all 8 seeds (it took 11–14, and one seed never cleared). D1 pacing median 0.51 h (in band).
+- Band deltas, ruled by the lead:
+  - late pacing 1.4× (≤ 1.45×, Q2);
+  - dedicated 8–12 h win 72.6% (≤ 75%, Q2);
+  - board-bites hpAtFinal 0.671 (≤ 0.68, here).
+- Evidence: tests/h1-d1-onramp failed first; tsc 0; full vitest 3545 passed. [Work log](worklogs/claude/20261226-claude-h1-012.md).
+
