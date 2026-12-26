@@ -5413,3 +5413,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - `claude/endless-pvp` (doc 71);
   - `claude/live-events` (doc 72);
   - the monetization and platform plan (doc 73). [Work log](worklogs/claude/20261226-claude-decisions-007.md).
+
+<!-- change: 20261226-claude-monetize-001 -->
+### 20261226-claude-monetize-001 — Doc 73: monetization and platform plan, and the Treasury gem shop prototype
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- [Doc 73](docs/73_MONETIZATION_AND_PLATFORM.md): gems buy looks and time, never PvP power (rule T1); gems never buy a random reward (T2: today's gem chests and contracts must move to earned currencies before gems are sold); ~50 free gems a week (~85 with optional ads); five packs $0.99–$49.99, a $2.99 Welcome Packet, a non-renewing $4.99 Expense Account; rewarded ads only (no interstitials, 8 a day); ad-free "Do Not Disturb sign" $4.99 that pays ad bonuses automatically within the same caps.
+- Platform: (c) both, phased: Android then iOS via Capacitor with store purchases (RevenueCat) and AdMob rewarded; the PWA stays free with no ads or web shop at first; one backend shared with PvP (doc 71, Supabase). ~6–9 weeks to Android plus a 14-day closed test; ~3 more to iOS; running costs ~$400–$650 in year one; revenue estimate a few hundred to a few thousand dollars in year one (estimate, not forecast).
+- Prototype: `docs/proposals/redesign-v2/shop/index.html` on the Redesign v2 kit (kit and LANGUAGE.md copied byte-identical from `claude/redesign-v2` 1b333f9).
+- **Open for Tommy:** decisions T1–T12 in doc 73 §0. Docs 70–72 must confirm earn rates, PvP matching and the shared backend. [Work log](worklogs/claude/20261226-claude-monetize-001.md).

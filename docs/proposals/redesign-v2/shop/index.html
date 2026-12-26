@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Treasury gems, ad-free and sponsored memos · Dungeon Architect</title>
+<!--
+  Doc 73 prototype (monetization). Built from the Redesign v2 kit only (K.* helpers and ds-/k- classes).
+  The folder sits one level under redesign-v2/, so the kit is "../kit/". Static file: open it directly.
+  Prices are proposals (doc 73 §1.6). Nothing here is wired to a store; "store sheet" steps are placeholders.
+-->
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .sh-bal { display: grid; grid-template-columns: 64px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); margin-top: var(--s2); }
+  .sh-bal > img { width: 64px; height: 64px; }
+  .sh-bal .k-big { display: block; }
+  .sh-bal small { display: block; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .sh-item { display: grid; gap: var(--s1); justify-items: center; padding: var(--s3) var(--s2); text-align: center; }
+  .sh-item > img { width: 72px; height: 72px; }
+  .sh-item .ds-row-title { font-size: var(--t-body); }
+  .sh-item .ds-btn { width: 100%; }
+  .sh-price { font: 900 var(--t-title)/1 var(--f-body); white-space: nowrap; }
+  .ds-row .ds-row-title, .ds-row .ds-row-meta { display: block; }
+  .sh-pack .ds-row-meta { white-space: normal; }
+  .sh-week { padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .sh-week .ds-bar { margin: var(--s2) 0; }
+  .sh-src { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s2); font: 700 var(--t-caption)/1.5 var(--f-body); color: var(--text-2); }
+  .sh-src b { color: var(--text); font-weight: 800; text-align: right; }
+  .sh-ad { display: grid; place-items: center; gap: var(--s3); min-height: 220px; margin-top: var(--s2); border-radius: var(--r-card); background: var(--frame-dk); color: var(--text-on-dark); text-align: center; padding: var(--s4); }
+  .sh-store { padding: var(--s3); border-radius: var(--r-card); outline: 2px dashed var(--edge-dk); outline-offset: -2px; color: var(--text-2); font: 700 var(--t-caption)/1.4 var(--f-body); }
+  .sh-fine { margin-top: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .sh-list { margin: var(--s2) 0 0; padding-left: 1.1em; font: 600 var(--t-body)/1.45 var(--f-body); }
+</style>
+</head>
+<body>
+<script>
+/* Real gem balances from tests/fixtures/saves (fresh 0, 3h 0, 20h 17); gold as the kit template (after the away sheet). */
+const PACKS = [
+  ['Handful of gems', 80, '$0.99', ''],
+  ['Pouch', 420, '$4.99', '+5% gems'],
+  ['Strongbox', 900, '$9.99', '+13% gems'],
+  ['Vault', 1900, '$19.99', '+19% gems'],
+  ['Treasury reserve', 5000, '$49.99', '+25% gems'],
+];
+const ITEMS = [
+  ['ui/ui-speed.webp', 'Expedite', '2 h of takings now', 20, 'Expedited · +16.0K gold'],
+  ['ui/emblem-remodel.webp', 'Board skin', 'Tax Season · looks only', 400, 'Skin filed · Endless board'],
+  ['ui/emblem-permit.webp', 'Layout slot', 'Save one more Endless layout', 150, 'Slot added · 4 of 4 layouts'],
+  ['ui/emblem-relocate.webp', 'Career change', 'Move one monster\u2019s career', 30, 'Career change ready'],
+];
+window.ROOM = {
+  lane: 'doc 73', id: 'shop', title: 'Treasury · gems', type: 'list',
+  summary: 'Doc 73 prototype. The Treasury\u2019s gem counter: what gems buy (looks and time, never power), the gem packs, the ad-free Do Not Disturb sign, a rewarded ad as a sponsored memo on the away sheet, the wallet\u2019s gem part, and how a free player earns gems. Calm office voice, no pop-up offers, no countdowns.',
+  why: 'Gems buy looks and saved time. They never buy monsters, gear, levels or anything that changes a PvP fight. A free player earns about 50 a week from the Memo, events and the album.',
+  states: [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h'], ['owner', 'Ad-free owner'], ['web', 'Web build']],
+  data: {
+    fresh: { rank: 1, ring: 0, gold: 0, gems: 0, earned: 0, bought: 0, week: 0, adfree: false, web: false, away: 0, claim: null, welcome: false },
+    '3h': { rank: 2, ring: 1, gold: 7834, gems: 0, earned: 0, bought: 0, week: 15, adfree: false, web: false, away: 8000, claim: { what: 'Album page filed', n: 30 }, welcome: false },
+    '20h': { rank: 7, ring: 1, gold: 911900, gems: 17, earned: 17, bought: 0, week: 35, adfree: false, web: false, away: 224000, claim: null, welcome: true },
+    owner: { rank: 7, ring: 1, gold: 911900, gems: 437, earned: 17, bought: 420, week: 40, adfree: true, web: false, away: 224000, claim: null, welcome: true },
+    web: { rank: 7, ring: 1, gold: 911900, gems: 17, earned: 17, bought: 0, week: 35, adfree: false, web: true, away: 224000, claim: null, welcome: true },
+  },
+  render(state, d, K) {
+    const gemIcon = K.icon('ui/stat-gems.webp', '');
+    const item = ([img, name, meta, cost, done]) => {
+      const short = d.gems < cost;
+      const btn = short
+        ? `<button type="button" class="ds-btn ds-btn--buy is-short ds-press" aria-disabled="true" data-toast="Need ${K.fmt(cost - d.gems)} more gems \u00b7 Memo, events and the album pay them"><span class="ds-price">${gemIcon}${K.fmt(cost)}</span></button><small class="ds-row-meta">Need ${K.fmt(cost - d.gems)} more</small>`
+        : `<button type="button" class="ds-btn ds-btn--buy ds-press" data-open="sh-confirm-${cost}"><span class="ds-price">${gemIcon}${K.fmt(cost)}</span></button>`;
+      return `<div class="ds-card sh-item">${K.icon(img, '')}<span class="ds-row-title">${K.esc(name)}</span>${btn}</div>`;
+    };
+    const pack = ([name, n, price, bonus]) => d.web
+      ? `<div class="ds-card ds-row sh-pack is-locked" aria-disabled="true">${gemIcon}<span><span class="ds-row-title">${name} \u00b7 ${K.fmt(n)} gems</span><span class="ds-row-meta">Sold in the phone apps for now</span></span><span class="sh-price">${price}</span></div>`
+      : `<button type="button" class="ds-card ds-row sh-pack ds-press" data-open="sh-pack" data-pack="${n}|${price}|${name}">${gemIcon}<span><span class="ds-row-title">${name} \u00b7 ${K.fmt(n)} gems</span>${bonus ? `<span class="ds-row-meta">${bonus}</span>` : ''}</span><span class="sh-price">${price}</span></button>`;
+
+    const claim = d.claim
+      ? `<div class="k-notice"><p>${K.esc(d.claim.what)} \u00b7 ${K.amt('gems', d.claim.n, { delta: true, label: 'gems' })}</p><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="claim">Claim</button></div>`
+      : (d.away ? `<div class="k-notice"><p>Supervisors kept working \u00b7 ${K.amt('gold', d.away, { label: 'gold' })}</p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-open="sh-away">View</button></div>` : '');
+
+    const welcome = d.welcome && !d.web && !d.adfree
+      ? `<button type="button" class="ds-card ds-row ds-press" data-open="sh-pack" data-pack="300|$2.99|Welcome Packet">${K.icon('ui/emblem-haul.webp', '')}<span><span class="ds-row-title">Welcome Packet \u00b7 once</span><span class="ds-row-meta">300 gems + the Tax Season board skin</span></span><span class="sh-price">$2.99</span></button>`
+      : (d.welcome ? '' : `<div class="ds-card ds-row is-locked" aria-disabled="true">${K.icon('ui/emblem-haul.webp', '')}<span><span class="ds-row-title">Welcome Packet \u00b7 once</span><span class="ds-row-meta">Opens after you clear Dungeon 2</span></span><span class="sh-price">$2.99</span></div>`);
+
+    const adfree = d.adfree
+      ? `<div class="ds-card ds-row">${K.icon('ui/stamp-approved.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign \u00b7 owned</span><span class="ds-row-meta">Ad bonuses paid for you, same daily limits</span></span><span class="ds-chip--status ds-chip" data-tone="good">On</span></div>`
+      : d.web ? `<div class="ds-card ds-row is-locked" aria-disabled="true">${K.icon('ui/stamp-confidential.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign</span><span class="ds-row-meta">The web build has no ads to remove</span></span><span class="sh-price">\u2014</span></div>`
+      : `<button type="button" class="ds-card ds-row ds-press" data-open="sh-adfree">${K.icon('ui/stamp-confidential.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign</span><span class="ds-row-meta">Ad-free \u00b7 bonuses paid for you</span></span><span class="sh-price">$4.99</span></button>`;
+
+    const body =
+      `<div class="sh-bal">${K.icon('ui/stat-gem_cluster.webp', '')}<div><span class="k-big">${K.fmt(d.gems)}</span><small>${K.fmt(d.earned)} earned \u00b7 ${K.fmt(d.bought)} bought</small></div><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="k-wallet">Where from</button></div>` +
+      `<div style="margin-top:8px">${claim}</div>` +
+      `<div class="k-section"><h2>Spend gems</h2></div><div class="k-grid k-grid--2">${ITEMS.map(item).join('')}</div>` +
+      `<div class="k-section"><h2>Buy gems</h2>${d.web ? '<small>Phone apps only</small>' : ''}</div><div class="k-list">${welcome}${PACKS.map(pack).join('')}</div>` +
+      `<div class="k-section"><h2>Ad-free</h2></div><div class="k-list">${adfree}</div>` +
+      `<div class="sh-fine"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="sh-rules">Odds, refunds, restore</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="sh-limit">Spend limit</button></div>`;
+
+    const next = d.adfree
+      ? K.next({ done: true, title: 'A good place to stop', meta: 'Today\u2019s ad bonuses were paid for you' })
+      : d.web
+        ? K.next({ kicker: 'Free gems', title: 'Memo from the Board \u00b7 +15 gems', meta: 'Sign off this week\u2019s memo', go: 'Open', img: 'ui/emblem-goal_long.webp', attrs: 'data-toast="Opens the Memo from the Board"' })
+        : K.next({ kicker: 'Sponsored memo \u00b7 optional', title: 'Watch a short ad \u00b7 +5 gems', meta: '1 of 1 today \u00b7 about 30 seconds', go: 'Watch', img: 'ui/emblem-goal_now.webp', attrs: 'data-open="sh-memo"' });
+
+    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['gems', d.gems] })}` +
+      `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Treasury', 'Gems buy looks and time. Never power.')}` +
+      `<div class="k-scroll">${body}</div><div class="k-dock">${next}</div></section></div>` +
+      `${K.bar('town', { defend: { sub: state === 'fresh' ? 'Easy' : state === '3h' ? 'Fair' : 'Long odds' } })}</div>` +
+      sheets(d, K);
+  },
+  act: {
+    claim(el, K) { const p = el.closest('.k-notice'); if (p) p.remove(); showCeremony('+30 gems', 'Album page filed', 'Filed under "earned". Spend them on looks or time.'); },
+    watch(el, K) { const box = document.querySelector('[data-screen] #sh-adbox'); if (!box) return; box.innerHTML = '<p class="ds-title">Sponsor\u2019s memo playing</p><p class="k-why" style="color:inherit">This is where the ad runs (about 30 s).</p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="adDone">Ad finished</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="adSkip" style="color:inherit">Close early \u00b7 keep the base</button>'; },
+    adDone(el, K) { const s = el.closest('.ds-sheet'); K.close(s); const n = s.dataset.reward; showCeremony(n, s.dataset.what, 'Thanks to our sponsors. That was 1 of today\u2019s 8.'); },
+    adSkip(el, K) { const s = el.closest('.ds-sheet'); K.close(s); K.toast(s.dataset.base ? 'Collected ' + s.dataset.base + ' \u00b7 no bonus, nothing lost' : 'Closed \u00b7 nothing lost'); },
+    collect(el, K) { K.close(el.closest('.ds-sheet')); K.toast(el.dataset.msg); },
+    buy(el, K) { const s = el.closest('.ds-sheet'); K.close(s); showCeremony(el.dataset.reward, el.dataset.what, el.dataset.line || 'Receipt filed in Settings \u203a Purchases.'); },
+    swap(el, K) { K.close(el.closest('.ds-sheet')); setTimeout(() => K.open(el.dataset.to), 330); },
+    ceremonyDone(el) { const c = el.closest('.k-ceremony'); if (c) c.remove(); },
+  },
+  after(state, screen, K) {
+    screen.addEventListener('click', (e) => {
+      const p = e.target.closest('[data-pack]'); if (!p) return;
+      const [n, price, name] = p.dataset.pack.split('|');
+      const s = screen.querySelector('#sh-pack');
+      s.querySelector('#sh-pack-t').textContent = name;
+      s.querySelector('[data-slot="what"]').textContent = K.fmt(+n) + ' gems for ' + price + (name === 'Welcome Packet' ? ' + the Tax Season board skin' : '');
+      const b = s.querySelector('[data-act="buy"]'); b.dataset.reward = '+' + K.fmt(+n) + ' gems'; b.dataset.what = name; b.querySelector('b').textContent = 'Continue to the store \u00b7 ' + price;
+    }, true);
+  },
+  before: {},
+  notes: {
+    confusing: [
+      'Today (v0.30.0) gems come from daily objectives, milestones and supervisor gem dust, and buy random chests and recruit contracts. The 3 h golden save holds 0 gems and the 20 h save 17: a player sees gems but no sink they would choose.',
+      'Once gems are sold, random chests and contracts priced in gems become paid loot boxes (doc 73 \u00a75.1).',
+    ],
+    changed: [
+      'One home for buying: the Treasury (C5 already pairs gems with it). No "+" on the HUD stub and no pop-up offers (doc 73 \u00a75.6).',
+      'The subtitle states the fairness rule in six words (C4): "Gems buy looks and time. Never power."',
+      'The balance splits earned and bought gems, so a free player sees their own earnings first (doc 73 \u00a74.3).',
+      'Every gem item shows what it is; unaffordable items say how many more gems and where they come from (C8).',
+      'Packs show the real store price; bonuses are plain percentages; no "was" prices, no countdowns.',
+      'The rewarded ad is a sponsored memo: optional, in the Next card or as a secondary on the away sheet; closing early keeps the base takings.',
+      'Ad-free owners see the bonus already paid ("Do Not Disturb doubled it"), within the same daily limits.',
+      'The web build hides ads and shows packs as "sold in the phone apps for now" (doc 73 \u00a73.2).',
+      'The store sheet is a placeholder; the prototype never imitates a store\u2019s payment window.',
+    ],
+    taps: [['Buy a pack', 0, 3], ['Double away takings with an ad', 0, 2], ['See where gems come from', 0, 1]],
+    perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'No live screen (new room). Live checks at 390×844: 400–414 DOM nodes, 76–87 KB of images, one tomato (the bar\u2019s Defend). Words in view are 78–104 against the list budget of 80: the price list is the content; a later pass can fold the packs behind a "Buy gems" row.' },
+    tommy: [
+      { rule: 'Doc 51 ethics: "no currency can be bought".', proposal: 'Gems only are sold (your 2026-12-26 decision); every other doc 51 rule stays.', why: 'Records the supersession (doc 73 T4).' },
+      { rule: 'Gems buy Rare and Legendary Chests and Hiring and Mythic Contracts (random rewards, and power).', proposal: 'Price those in earned currencies; gems never buy a random reward.', why: 'Paid loot boxes are banned or restricted in several countries and raise the age rating (doc 73 T2).' },
+      { rule: 'LANGUAGE \u00a75: "no + that opens a store (there is no store)".', proposal: 'There is a store, in the Treasury; the HUD stays without a "+".', why: 'Calm HUD, no nagging (doc 73 \u00a79).' },
+    ],
+    links: [['Doc 73', '../../../73_MONETIZATION_AND_PLATFORM.md']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true },
+};
+
+function sheets(d, K) {
+  const gem = K.icon('ui/stat-gems.webp', '');
+  const confirm = ITEMS.map(([img, name, meta, cost, done]) => K.sheet('sh-confirm-' + cost, name,
+    `<div class="ds-card ds-row">${K.icon(img, '')}<span><span class="ds-row-title">${K.esc(meta)}</span><span class="ds-row-meta">PvP effect: none</span></span><span class="sh-price">${K.fmt(cost)} gems</span></div>` +
+    `<p class="k-why" style="margin-top:8px">${K.fmt(d.gems)} gems now \u00b7 ${K.fmt(d.gems - cost)} after</p>` +
+    `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="buy" data-reward="${K.esc(done)}" data-what="${K.esc(name)}" data-line="${K.fmt(cost)} gems spent \u00b7 ${K.fmt(d.gems - cost)} left"><span class="ds-price">${gem}Spend ${K.fmt(cost)}</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Cancel</button></div>`,
+    { why: 'Spending gems asks once. Nothing random, nothing that changes a fight.', half: true })).join('');
+
+  const wallet = K.sheet('k-wallet', 'Wallet \u00b7 gems',
+    `<div class="sh-week"><p class="ds-title">This week: ${K.fmt(d.week)} of about 50 earned</p><div class="ds-bar"><i style="--v:${Math.min(1, d.week / 50)}"></i></div>` +
+    `<div class="sh-src"><span>Memo from the Board, weekly</span><b>+15</b><span>Live event milestones</span><b>+20</b><span>Album page</span><b>+30</b><span>First clears and promotions</span><b>+10 to +90</b><span>Sponsored memo (optional ad)</span><b>${d.web ? 'apps only' : d.adfree ? '+5, paid for you' : '+5 a day'}</b></div></div>` +
+    `<p class="k-why" style="margin-top:12px">Gems buy board skins, uniforms, layout slots and time skips. Never monsters, gear or levels.</p>` +
+    `<p style="margin-top:8px">${K.amt('gold', d.gold, { label: 'gold' })} &nbsp; ${K.amt('souls', 26, { label: 'souls' })} &nbsp; ${K.amt('gems', d.gems, { label: 'gems' })}</p>`,
+    { why: 'Every currency, what it is for and where it comes from. Lane 3 owns the full sheet.', half: true });
+
+  const adfree = K.sheet('sh-adfree', 'Do Not Disturb sign',
+    `<p class="k-why">Hang it on the office door. The sponsors stop knocking.</p>` +
+    `<ul class="sh-list"><li>No ad prompts, anywhere.</li><li>Ad bonuses are paid for you: doubled away takings, +1 event roll, +5 gems a day. Same daily limits as everyone.</li><li>One purchase for every device on your account. Restore any time.</li><li>Changes nothing in PvP.</li></ul>` +
+    `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="buy" data-reward="Do Not Disturb" data-what="Sign hung" data-line="Ad bonuses are now paid for you. Receipt in Settings \u203a Purchases."><b>Continue to the store \u00b7 $4.99</b></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Not now</button></div>` +
+    `<p class="sh-store" style="margin-top:8px">The store\u2019s own payment sheet appears next. The game never sees your card.</p>`,
+    { half: false });
+
+  const packSheet = K.sheet('sh-pack', 'Gem pack',
+    `<p class="ds-title" data-slot="what">\u2014</p><p class="k-why">Spent this month: $0.00 \u00b7 spend limit: none set</p>` +
+    `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="buy" data-reward="" data-what=""><b>Continue to the store</b></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Cancel</button></div>` +
+    `<p class="sh-store" style="margin-top:8px">The store\u2019s own payment sheet appears next. Gems arrive after the store confirms.</p>`,
+    { why: 'Gems buy looks and time. Refunds go through the store.', half: true });
+
+  const awayGold = d.away || 224000;
+  const away = d.adfree
+    ? K.sheet('sh-away', 'While you were away', `<p class="ds-title">Supervisors ran ${d.rank > 2 ? '6' : '1'} dungeon${d.rank > 2 ? 's' : ''} for 4h 12m</p>` +
+      `<p style="margin-top:8px">${K.amt('gold', awayGold * 2, { label: 'gold' })}</p><p class="k-why">Do Not Disturb doubled it \u00b7 2 of 3 today</p>` +
+      `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="collect" data-msg="Collected ${K.delta(awayGold * 2, 'gold')}">Collect ${K.fmt(awayGold * 2)} gold</button></div>`, { half: true })
+    : K.sheet('sh-away', 'While you were away', `<p class="ds-title">Supervisors ran ${d.rank > 2 ? '6' : '1'} dungeon${d.rank > 2 ? 's' : ''} for 4h 12m</p>` +
+      `<p style="margin-top:8px">${K.amt('gold', awayGold, { label: 'gold' })}</p>` +
+      `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="collect" data-msg="Collected ${K.delta(awayGold, 'gold')}">Collect ${K.fmt(awayGold)} gold</button>` +
+      (d.web ? '' : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="swap" data-to="sh-ad-double"><span class="ds-btn-stack"><b>Watch a short ad \u00b7 double it</b><small>Optional \u00b7 3 of 3 left today</small></span></button>`) + `</div>`, { half: true });
+
+  const adSheet = (id, title, reward, what, base) => `<section class="ds-sheet ds-sheet--half" id="${id}" role="dialog" aria-modal="true" aria-labelledby="${id}-t" data-reward="${reward}" data-what="${what}" data-base="${base}" hidden><div class="ds-handle" data-close aria-hidden="true"></div>` +
+    `<div class="ds-ov-head"><h2 class="ds-h1" id="${id}-t" tabindex="-1">${title}</h2><button type="button" class="ds-close ds-press" data-close aria-label="Close">${K.svg.close}</button></div>` +
+    `<div class="ds-ov-body"><p class="k-why">A word from our sponsors. About 30 seconds. Close it whenever; ${base ? 'the ' + base + ' stays' : 'nothing is lost'}.</p>` +
+    `<div class="sh-ad" id="sh-adbox"><p class="ds-title">${reward} when it ends</p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="watch">Play the ad</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="adSkip" style="color:inherit">No thanks</button></div></div></section>`;
+
+  const rules = K.sheet('sh-rules', 'Odds, refunds, restore',
+    `<ul class="sh-list"><li>Gems never buy a random reward. Every item shows what you get.</li><li>Random rewards you earn in play (envelopes, chests, event prizes) show their odds and pity on the screen.</li><li>Refunds go through the App Store or Google Play.</li><li>Gems never change a PvP fight.</li></ul>` +
+    `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-toast="Restored \u00b7 Do Not Disturb sign and ${K.fmt(d.bought)} bought gems">Restore purchases</button></div>`,
+    { why: 'The house rules for anything bought.', half: true });
+
+  const limit = K.sheet('sh-limit', 'Spend limit',
+    `<button type="button" class="ds-switch ds-press" role="switch" aria-checked="false" data-toast="Limit set \u00b7 the game asks before going over $20 this month"><span>Ask me before spending over $20 a month<small>Off by default \u00b7 on for under-18 accounts</small></span><span class="ds-switch-track"></span></button>` +
+    `<p class="k-why" style="margin-top:8px">Spent this month: $${d.bought ? '4.99' : '0.00'}. The store\u2019s own parental controls also apply.</p>`,
+    { why: 'Your purchases, your limit.', half: true });
+
+  return confirm + wallet + adfree + packSheet + away +
+    adSheet('sh-ad-double', 'Double the takings', '+' + K.fmt(awayGold * 2) + ' gold', 'Takings doubled', K.fmt(awayGold) + ' gold') +
+    adSheet('sh-memo', 'Sponsored memo', '+5 gems', 'Sponsored memo', '') + rules + limit;
+}
+
+function showCeremony(big, what, line) {
+  const img = /gold/.test(big) ? 'ui/ui-gold.webp' : /Disturb/.test(big) ? 'ui/stamp-approved.webp' : /gems/.test(big) ? 'ui/stat-gem_cluster.webp' : 'ui/stamp-filed.webp';
+  const screen = document.querySelector('[data-screen]'); if (!screen) return;
+  screen.insertAdjacentHTML('beforeend', `<div class="k-ceremony" role="dialog" aria-label="${what}"><button type="button" class="ds-btn ds-btn--ghost ds-press k-skip" data-act="ceremonyDone" style="color:inherit">Skip</button>` +
+    `<div class="k-ceremony-body"><img class="ds-art" src="${window.K.art(img)}" alt=""><h2>${big}</h2><p class="ds-title">${what}</p><p class="k-why">${line}</p></div>` +
+    `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-act="ceremonyDone">Back to the Treasury</button></div></div>`);
+}
+</script>
+<script src="../kit/kit.js"></script>
+</body>
+</html>
