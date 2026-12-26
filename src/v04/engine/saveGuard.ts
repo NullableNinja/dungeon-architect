@@ -3,6 +3,7 @@ import { legacyThemeFor } from './data05';
 import { newDungeon } from './dungeon';
 import { isShapeId } from './board'; // v0.12
 import { rollCandidates } from './actions';
+import { econRepair } from './econV2'; // v1.0 E1b
 import { CONTENT05 } from './content05';
 import { CONTENT, gearDef } from './content';
 import { affixValue } from './forge';
@@ -136,7 +137,7 @@ export function sanitizeCompany<T>(raw: T): T {
   c.tavern = candidates
     ? { ...tavern, candidates, refresh, ...(offers ? { offers } : { offers: undefined }) }
     : { candidates: rollCandidates({ seed: String(c.seed), rank } as never, refresh), refresh };
-  return c as unknown as T;
+  return econRepair(c) as unknown as T; // v1.0 E1b: `econ` is 2 or absent
 }
 
 /** Shape-check the v0.5+ fields: dungeons, the raid in progress and the last outcome card. */

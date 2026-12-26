@@ -25,7 +25,7 @@ function CueGlyph({ tone }: { tone: ChoiceCue['tone'] }) {
 }
 const TONE_TEXT = { good: 'Good for you', bad: 'Helps them', none: '' } as const;
 /** One option's cue row: tick or cross with its words, the HP share, and the autopilot's pick sticker. */
-export function ChoiceCueRow({ cue, autoLabel = 'Auto-path pick' }: { cue: ChoiceCue | undefined; autoLabel?: string }) {
+export function ChoiceCueRow({ cue, autoLabel = 'Autopilot’s pick' /* H1: not "Auto-path" (LANGUAGE, audit F-09) */ }: { cue: ChoiceCue | undefined; autoLabel?: string }) {
   if (!cue || (cue.tone === 'none' && !cue.share && !cue.autoPick)) return null;
   return <span className="vg-cues" data-cue={cue.tone}>
     {cue.tone !== 'none' && <span className="vg-cue" data-tone={cue.tone}><CueGlyph tone={cue.tone} />{TONE_TEXT[cue.tone]}</span>}

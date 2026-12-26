@@ -1,0 +1,203 @@
+// v1.0 E6 (docs/74 §3, §4, §9): where the walkthrough is, what it lets the player see, and how it moves on.
+// Beats are driven by state, not a clock (R7): the beat is the later of the one saved and the one the company's own
+// state implies (raids played in Dungeon 1, a hire posted, Might trained, the clear, Dungeon 2 entered), so a player
+// who does things out of order, reloads or closes the app mid-beat lands on the right beat. The UI records only what
+// the company cannot show by itself: a coach mark or a beat card closed (`markIntro`).
+import type { CompanyState } from '../company';
+import type { DungeonState } from '../dungeon';
+import { featureOn } from '../features';
+import { STARTER_MONSTERS } from '../data';
+import { BEAT_CARDS, BEAT_IDS, COACH_MARKS, beatIndex, coachMark, laterBeat, type BeatCard, type BeatId, type CoachMark, type CoachTarget } from './beats';
+import type { IntroState } from './state';
+
+// ---------- is the walkthrough running ----------
+
+/** The walkthrough is running for this company: the switch is on, the slice exists, and it is neither done nor skipped. */
+export function introActive(c: Pick<CompanyState, 'intro'>): boolean {
+  const s = c.intro;
+  return featureOn('intro') && !!s && !s.done && !s.skipped;
+}
+
+const hqTrack = (c: CompanyState): DungeonState[] => (!c.division || c.division === 'hq' ? c.dungeons : c.divisions?.hq ?? []);
+const playedIn = (d: DungeonState | undefined) => (d ? d.raidsWon + d.raidsLost : 0);
+const marked = (s: IntroState | undefined, id: string) => !!s?.marks?.includes(id);
+const starterUids = new Set(STARTER_MONSTERS.map((_, i) => `m:${i + 1}`));
+const postedUids = (d: DungeonState) => [...Object.values(d.rooms).flat(), ...d.bosses.mini, ...d.bosses.mid, ...d.bosses.final];
+
+/** Dungeon 2 (or deeper) has been entered: a raid there started or finished, or a deeper dungeon cleared. */
+export function enteredDungeon2(c: CompanyState): boolean {
+  if (c.raid && !c.raid.replay && c.raid.dungeon >= 2) return true;
+  return hqTrack(c).some(d => d.n >= 2 && (playedIn(d) > 0 || d.cleared));
+}
+/** A hire (not one of the three starters) stands at a post in Dungeon 1 (b4 is done). */
+export function hirePosted(c: CompanyState): boolean {
+  const d1 = hqTrack(c).find(d => d.n === 1);
+  return !!d1 && postedUids(d1).some(uid => !starterUids.has(uid) && c.monsters.some(m => m.uid === uid));
+}
+/** The first hire still waiting for a post, for b4's "Tap the empty room to post {name}". */
+export function hireToPost(c: CompanyState): CompanyState['monsters'][number] | null {
+  const d1 = hqTrack(c).find(d => d.n === 1);
+  if (!d1) return null;
+  const posted = new Set(postedUids(d1));
+  return c.monsters.find(m => !starterUids.has(m.uid) && !posted.has(m.uid)) ?? null;
+}
+
+/**
+ * The beat this company's state implies (ignoring the saved one), or 'done' once Dungeon 2 is entered. Pure; the
+ * table follows docs/74 §3: raid 1 is b1–b1c, its results b2, raid 2 b3, then the hire (b4) and Might (b5) until
+ * raid 3 (b6, two raids won), raid 4 the first fork (b7), raid 5 onward the boss room (b8), the clear b9, its story memo b9c and
+ * the Ready prompt b11. b10 (the soft-wall line) is a side beat: its line waits for the first HQ visit after the
+ * clear without holding up b11.
+ */
+export function impliedBeat(c: CompanyState): BeatId | 'done' {
+  if (enteredDungeon2(c)) return 'done';
+  const s = c.intro;
+  const d1 = hqTrack(c).find(d => d.n === 1);
+  if (!d1) return 'b0';
+  // The results ceremony (b2) and the clear ceremony (b9) count as closed when the room dismisses the outcome card, so
+  // the results room needs no walkthrough call of its own (it may still `markIntro` the card).
+  const outcomeClosed = !c.lastOutcome;
+  if (d1.cleared) {
+    if (marked(s, BEAT_CARDS.story)) return 'b11';
+    return marked(s, BEAT_CARDS.clear) || outcomeClosed ? 'b9c' : 'b9';
+  }
+  const played = playedIn(d1);
+  const raid = c.raid && !c.raid.replay && c.raid.dungeon === 1 ? c.raid : null;
+  if (played === 0) {
+    if (!raid) return marked(s, BEAT_CARDS.premise) ? 'b1' : 'b0';
+    if (raid.stage === 'battle' && raid.context?.kind === 'boss') return 'b1c';
+    if (raid.stage === 'battle' && raid.context?.kind === 'room') return 'b1b';
+    return (c.stats?.trapHits ?? 0) > 0 ? 'b1a' : 'b1';
+  }
+  if (played === 1) return raid || outcomeClosed || marked(s, BEAT_CARDS.results) ? 'b3' : 'b2';
+  // From raid 3 the beats follow the raid NUMBER (raids won + 1, as `startRaid` counts it), not raids played: a lost
+  // raid is retried as the same raid, with the same staging (card shrine from raid 3, fork card from raid 4).
+  const won = d1.raidsWon;
+  if (won >= 4) return 'b8';
+  if (won === 3) return 'b7';
+  // Raid 2 played (won or lost): the hire (b4) and Might (b5) come next; raid 3 starting moves on to b6 even if they
+  // were skipped (the fallback, R7). A lost raid 2 is retried as raid 2, still on b4/b5.
+  if (won === 2 && raid) return 'b6';
+  if (!hirePosted(c)) return 'b4';
+  return won === 2 && c.attributes.might >= 2 ? 'b6' : 'b5';
+}
+
+/** The beat the walkthrough is on: the later of the saved beat and the implied one (beats never move back). */
+export function introBeat(c: CompanyState): BeatId | 'done' {
+  const s = c.intro;
+  if (!s) return 'done';
+  if (s.done) return 'done';
+  const implied = impliedBeat(c);
+  return implied === 'done' ? 'done' : laterBeat(s.beat, implied);
+}
+
+/**
+ * Bring the saved slice up to date with the company (idempotent; the app runs it after every action, as it does
+ * `stampInterim`). Writes the later beat, and `done` once Dungeon 2 is entered. A company without a slice, or with the
+ * walkthrough off, is returned unchanged.
+ */
+export function introSync(c: CompanyState): CompanyState {
+  const s = c.intro;
+  if (!s || s.done || s.skipped || !featureOn('intro')) return c;
+  const beat = introBeat(c);
+  if (beat === 'done') return { ...c, intro: { ...s, beat: BEAT_IDS[BEAT_IDS.length - 1]!, done: true } };
+  return beat === s.beat ? c : { ...c, intro: { ...s, beat } };
+}
+
+/** Record a coach mark or beat card as shown and closed (idempotent), then sync. Unknown ids are ignored. */
+export function markIntro(c: CompanyState, id: string): CompanyState {
+  const s = c.intro;
+  if (!introActive(c) || !s || (!coachMark(id) && !(Object.values(BEAT_CARDS) as string[]).includes(id)) || marked(s, id)) return c;
+  return introSync({ ...c, intro: { ...s, marks: [...(s.marks ?? []), id] } });
+}
+
+/** Skip the tour (§7): everything Dungeon 1 would have shown opens now; nothing earned is lost. */
+export function skipIntro(c: CompanyState): CompanyState {
+  const s = c.intro;
+  if (!s || s.done || s.skipped) return c;
+  return { ...c, intro: { ...s, skipped: true } };
+}
+
+// ---------- what the walkthrough lets the player see (docs/74 §4) ----------
+
+/**
+ * Everything the walkthrough hides, with the beat it opens at. `'end'` = absent for the whole of Dungeon 1 (it opens
+ * with its own moment in Dungeon 2, §5). The list is the contract with the room streams: a room asks
+ * `introAllows(c, id)` before it draws the thing, and draws it as usual when that is true.
+ */
+export const INTRO_OPENS = {
+  // The bar (Defend is always there).
+  tab_town: 'b4', tab_dungeons: 'b4', tab_hq: 'b5', tab_crew: 'b7',
+  // Raid HUD and battle.
+  roll: 'b1', speed_2x: 'b1b', odds_chip: 'b3', auto_roll: 'b6', fork_card: 'b7',
+  speed_4x: 'end', auto_path: 'end', auto_continue: 'end', souls_stub: 'end', mini_mid_boss: 'end', red_tape: 'end',
+  // Results.
+  stars: 'end', loot_toast: 'b7',
+  // Town: only the Tavern is lit until Dungeon 2; Tavern bulk hiring waits.
+  town_tavern: 'b4', town_others: 'end', tavern_bulk: 'end',
+  // HQ: rank and Might only.
+  hq_might: 'b5', hq_rank: 'b5', hq_other_attributes: 'end', hq_other_rows: 'end',
+  // Dungeons: the boss-room post and the supervisor.
+  post: 'b4', boss_post: 'b8', supervisor: 'b9', collect: 'b9', ready_d2: 'b11',
+  // Gear and the other guide voices (the walkthrough is the only voice in Dungeon 1, R4).
+  gear_screen: 'end', unlock_memos: 'end', next_step: 'b11', goals_strip: 'b11', good_stop: 'b11', coach_chips: 'end',
+} as const satisfies Record<string, BeatId | 'end'>;
+export type IntroFeature = keyof typeof INTRO_OPENS;
+export const INTRO_FEATURES = Object.keys(INTRO_OPENS) as IntroFeature[];
+
+/**
+ * Whether the walkthrough lets the player see `feature` now. True whenever the walkthrough is not running (switch
+ * off, no slice, done or skipped), so every other company is unaffected. Rooms consult this before `isUnlocked`.
+ */
+export function introAllows(c: CompanyState, feature: IntroFeature): boolean {
+  if (!introActive(c)) return true;
+  const opens = INTRO_OPENS[feature];
+  if (opens === 'end') return false;
+  const beat = introBeat(c);
+  return beat === 'done' || beatIndex(beat) >= beatIndex(opens);
+}
+
+export type IntroTab = 'town' | 'dungeons' | 'crew' | 'hq';
+/** The bottom bar's tabs the walkthrough shows (Defend is always shown). */
+export const introTabVisible = (c: CompanyState, tab: IntroTab): boolean => introAllows(c, `tab_${tab}` as IntroFeature);
+
+// ---------- coach marks and beat cards ----------
+
+/**
+ * The coach mark due on `target` now, or null. A mark is due during its own beat, once every earlier mark of that
+ * beat is closed (one at a time, R4); a mark whose beat has passed is not shown (the player has moved on), unless it
+ * `waits`.
+ */
+export function coachDue(c: CompanyState, target: CoachTarget): CoachMark | null {
+  const due = dueCoach(c);
+  return due && due.target === target ? due : null;
+}
+/** The one coach mark due anywhere now, or null. */
+export function dueCoach(c: CompanyState): CoachMark | null {
+  if (!introActive(c)) return null;
+  const beat = introBeat(c);
+  if (beat === 'done') return null;
+  const at = beatIndex(beat);
+  return COACH_MARKS.find(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat)))) ?? null;
+}
+/** The line of a coach mark with `{name}` filled in (b4's hire). */
+export function coachLine(c: CompanyState, mark: CoachMark): string {
+  return mark.line.replace('{name}', hireToPost(c)?.name ?? 'your hire');
+}
+
+/** The beat each card belongs to, and whether it may wait past its beat (the clear and its memo do; b0 and b2 don't). */
+const CARD_BEAT: Record<BeatCard, { beat: BeatId; waits: boolean }> = {
+  premise: { beat: 'b0', waits: false },
+  results: { beat: 'b2', waits: false },
+  clear: { beat: 'b9', waits: true },
+  story: { beat: 'b9c', waits: true },
+  softwall: { beat: 'b10', waits: true },
+};
+/** Whether a beat card is due now (not yet closed, and the walkthrough is at its beat, or past it for those that wait). */
+export function cardDue(c: CompanyState, card: BeatCard): boolean {
+  if (!introActive(c) || marked(c.intro, BEAT_CARDS[card])) return false;
+  const beat = introBeat(c);
+  if (beat === 'done') return false;
+  const { beat: at, waits } = CARD_BEAT[card];
+  return waits ? beatIndex(beat) >= beatIndex(at) : beat === at;
+}

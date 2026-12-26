@@ -154,7 +154,12 @@ test('Competitor Analysis (P6): a rival\u2019s signature event and a Petty Cash 
   const { page } = app;
   test.setTimeout(4 * 60_000);
   if (info.project.name !== 'phone') return;
-  await page.addInitScript(({ prefs }) => { localStorage.setItem('dungeon-architect:site-visit:prefs', prefs); }, { prefs: JSON.stringify({ auto: false, speed: 1 }) });
+  // Hand play from the first reload on. The preview build (VITE_PREVIEW) reads its own `preview:` copy of each game key,
+  // copied from the plain key only on its first open, so once that copy exists it is set too (same timing in both builds).
+  await page.addInitScript(({ key, prefs }) => {
+    localStorage.setItem(key, prefs);
+    if (localStorage.getItem(`preview:${key}`) !== null) localStorage.setItem(`preview:${key}`, prefs);
+  }, { key: PREFS, prefs: JSON.stringify({ auto: false, speed: 1 }) });
   await openDepartment(page);
   await page.locator('[data-start-visit]').tap();
   await expect(page.locator('[data-sheet="pick"]')).toBeVisible({ timeout: 15_000 });
@@ -198,7 +203,12 @@ test('Competitor Analysis (P7): a card evolves, then its Merger is proposed, fil
   const { page } = app;
   test.setTimeout(4 * 60_000);
   if (info.project.name !== 'phone') return;
-  await page.addInitScript(({ prefs }) => { localStorage.setItem('dungeon-architect:site-visit:prefs', prefs); }, { prefs: JSON.stringify({ auto: false, speed: 1 }) });
+  // Hand play from the first reload on. The preview build (VITE_PREVIEW) reads its own `preview:` copy of each game key,
+  // copied from the plain key only on its first open, so once that copy exists it is set too (same timing in both builds).
+  await page.addInitScript(({ key, prefs }) => {
+    localStorage.setItem(key, prefs);
+    if (localStorage.getItem(`preview:${key}`) !== null) localStorage.setItem(`preview:${key}`, prefs);
+  }, { key: PREFS, prefs: JSON.stringify({ auto: false, speed: 1 }) });
   await openDepartment(page);
   await page.locator('[data-start-visit]').tap();
   await expect(page.locator('[data-sheet="pick"]')).toBeVisible({ timeout: 15_000 });
@@ -231,7 +241,12 @@ test('Competitor Analysis (P8): recruit a Field Agent, merge and equip their Fie
   const { page } = app;
   test.setTimeout(4 * 60_000);
   if (info.project.name !== 'phone') return;
-  await page.addInitScript(({ prefs }) => { localStorage.setItem('dungeon-architect:site-visit:prefs', prefs); }, { prefs: JSON.stringify({ auto: false, speed: 1 }) });
+  // Hand play from the first reload on. The preview build (VITE_PREVIEW) reads its own `preview:` copy of each game key,
+  // copied from the plain key only on its first open, so once that copy exists it is set too (same timing in both builds).
+  await page.addInitScript(({ key, prefs }) => {
+    localStorage.setItem(key, prefs);
+    if (localStorage.getItem(`preview:${key}`) !== null) localStorage.setItem(`preview:${key}`, prefs);
+  }, { key: PREFS, prefs: JSON.stringify({ auto: false, speed: 1 }) });
   await openDepartment(page);
   await checkSizes(page, 'field agents');
   await page.locator('[data-recruit]').tap();
