@@ -6093,3 +6093,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - Merges Lane 1's town-a4 (`claude/redesign-v2-lane1` abedc49, `20261226-claude-redesign-l1-012`): one painted place per screen, ‹ ›, Directory, and a place card with Go in, matching Tommy's mock-up.
 - **Fix:** the merge commit 0fd014a left conflict markers in `lane1/TOWN_ART_REQUEST.md`. It now takes Lane 1's version, which has the mock-up as the primary reference and the A4 camera. The gallery on gh-pages is republished. [Work log](worklogs/claude/20261226-claude-town-a4-001.md).
+
+<!-- change: 20261226-codex-town-s1-001 -->
+### 20261226-codex-town-s1-001 — Town street repaint S1
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s1`, base `32d59da5`.
+- The Elevator, Tavern, Head Office and fenced lot use the shared 900 px camera. Three lit facades, the dusk skyline layers, wet cobbles, lamp and atmospheric effects deliver 32 layered masters and matching lossless runtime WebPs. The v2 manifest records painted emblems and doorways.
+- S1 validator `PASS: 32 files`, cumulative `PASS: 104 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four processor tests and outline check passed. [A4 phone comparisons and seam crops](art-source/town-library/gallery/s1-street.webp) · [Work log](worklogs/codex/20261226-codex-town-s1-001.md).
