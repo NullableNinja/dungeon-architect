@@ -9401,6 +9401,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-015 — demo refresh: v1-ui round 16 (BestFix, what-next Branch and Risky, Max-affordable chests, Q1-018 clip), S7 "Remodel", v1-features
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ bf428e9f, v1-town @ 4423f588 and v1-features @ ad745e24; ledger only. 39 duplicate ledger ids removed. Skipped: none.
 - Evidence: tsc 0; vitest 3498 passed, 1 failed (the known budget, 586,332 > 575,000); preview build OK; smoke clean (hub, street places, Branch Offices, Remodel). [Work log](worklogs/claude/20261226-claude-demo1-015.md).
+
 <!-- change: 20261226-claude-v1-k1-017 -->
 ### 20261226-claude-v1-k1-017 — bundle budget, part 1: the HQ desk is a lazy tab (lead-owned V04App, lazyScreens)
 - Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's task. Kept as a separate commit because it touches lead-owned files.
@@ -9414,6 +9415,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **The Arrange posts board** loads when the Staffing plan opens.
 - **On `claude/v1-demo` 9052e56e, with k1-017:** entry JS **565,668**/575,000 (target ≤ 570,000) and entry CSS 106,159/108,000 are back under budget. All JS and all CSS were already over before this change, from the feature streams; left for Q3 and the lead.
 - **Gates:** tsc 0; full vitest 3312 passed, 0 failed; build 0; phone e2e 77 passed, the 3 failures being the known contrast cases on this branch alone. [Work log](worklogs/claude/20261226-claude-v1-k1-018.md).
+
+
 
 <!-- change: 20261226-claude-v1-s2-015 -->
 ### 20261226-claude-v1-s2-015 — S2: Defend tap at the budget: the HUD reuses the first-raid card's read (20h 103 ms, fresh 92 ms)
@@ -9492,6 +9495,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (2a63a8d, lead-file f99969a), S7 (4423f58), S2 (a0542da5), S5 (ed6e8647) and S6 (8ba4c04, lead-file commit). Resolved V04App, help-hub and v10-guidance (both lazy preloads kept); a test-only fix-up adds the statement preload to tests/s2-q1-fixes.test.tsx.
 - Gates: tsc 0; vitest 3,412 passed, 0 failed, 189 skipped; phone e2e 81 passed, 1 existing skip; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-018.md).
+
 
 <!-- change: 20261226-claude-v1-k1-019 -->
 ### 20261226-claude-v1-k1-019 — K1: the Defend dock leads with the best fix while the read is Risky; no Bones pill under the currency merge
@@ -9620,6 +9624,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Plan cards stack with none cut off, and "In use" reads as the current plan.
 - Synergies are grouped by kind (×N).
 - Gates: tsc 0; vitest 3,413 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-025.md).
+
 <!-- change: 20261226-claude-s6-023 -->
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). whatNext's boss-room override runs only when no loss is waiting, and a Risky pick never hides an `advice:*` first row. Defensive until H1 reaches the base. Evidence: help-hub 37 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-023.md).

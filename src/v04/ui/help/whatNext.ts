@@ -163,9 +163,8 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   let rows: NextStep[] = [];
   try { rows = uxNextSteps(c, now, today, 3); } catch { rows = []; }
   // Lead ruling (H1 h1-010): after a lost raid the engine leads with the best-odds fix (`advice:<kind>`); nothing here
-  // replaces or hides an advice/risky first row then, and the boss-room override runs only when no loss is waiting.
+  // is placed over the odds fix then (oddsFixLeads below), and the boss-room override runs only when no loss is waiting.
   const lossWaiting = c.lastOutcome ? !c.lastOutcome.won : (c.lossStreak ?? 0) > 0;
-  const adviceLeads = !!rows[0] && /^(advice:|risky:)/.test(rows[0].id);
   const swap = rows[0] && !lossWaiting ? bossFix(c, rows[0]) : null;
   if (swap) rows = [swap, ...rows.slice(1).filter(r => r.id !== 'free-hire')]; // the fix replaces the engine's move, never sits beside it
   // S2's nowSteps (Q1-006) may already lead with "Relocate the team from…": then Defend's fix would say the same twice.
@@ -174,7 +173,10 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   // Tommy's playtest (via I1): when the next raid reads Risky, lead with the single best fix (the engine's Get Stronger
   // pick, the same one the loss screen and S2's HUD offer), unless a free blocker above already fixes the dungeon.
   const risky = blocked ? null : riskyFix(c);
-  if (risky && !adviceLeads && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
+  // The lead's ruling (H1-010): after a loss the engine already leads with the odds fix (`advice:<kind>`, Get Stronger's
+  // pick); that row is the best fix, so Risky does not stack a second one on top of it.
+  const oddsFixLeads = !!c.lastOutcome && !c.lastOutcome.won && !!rows[0]?.id.startsWith('advice:');
+  if (risky && !oddsFixLeads && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
   // Tommy's playtest: a Branch Office buy that pays back within an hour ranks right under the leading fix (it is shown
   // as the first "Also worth doing" row), so it is never pushed out of view by the smaller free jobs.
   const branch = branchRow(c, now);
