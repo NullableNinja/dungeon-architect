@@ -8,6 +8,7 @@ import { openChest } from '../treasury';
 import { HOOKS, OVERFLOW_ENVELOPE, PRIZES, TRACK, type Prize, type Step } from './config';
 import { frontierWinGold, frontierWinSouls } from './reward';
 import type { LiveEventsState } from './state';
+import { earnEventRedTape } from './bank';
 
 /** A reward in event units (gold in R, souls in wins). */
 export interface Payout { gold?: number; souls?: number; gems?: number; redTape?: number; tickets?: number; stubs?: number; swag?: number; crate?: Step['crate'] }
@@ -25,9 +26,9 @@ export function foldStubs(ev: LiveEventsState): LiveEventsState {
 export function grant(c: CompanyState, p: Payout, into: Paid = nothingPaid()): { company: CompanyState; paid: Paid } {
   const ev = evOf(c);
   const gold = Math.round((p.gold ?? 0) * frontierWinGold(c)), souls = Math.round((p.souls ?? 0) * frontierWinSouls(c));
-  const redTape = Math.min(HOOKS.redTapeCap - ev.redTape, p.redTape ?? 0);
   let next: CompanyState = { ...c, gold: c.gold + gold, souls: c.souls + souls, gems: (c.gems ?? 0) + (p.gems ?? 0),
-    liveEvents: foldStubs({ ...ev, redTape: ev.redTape + Math.max(0, redTape), tickets: ev.tickets + (p.tickets ?? 0), stubs: ev.stubs + (p.stubs ?? 0), swag: ev.swag + (p.swag ?? 0) }) };
+    liveEvents: foldStubs({ ...ev, tickets: ev.tickets + (p.tickets ?? 0), stubs: ev.stubs + (p.stubs ?? 0), swag: ev.swag + (p.swag ?? 0) }) };
+  const earned = earnEventRedTape(next, p.redTape ?? 0, HOOKS.redTapeCap); next = earned.company; const redTape = earned.added;
   if (p.crate) next = openChest(next, p.crate, { free: true }).company;
   return { company: next, paid: { gold: into.gold + gold, souls: into.souls + souls, gems: into.gems + (p.gems ?? 0), redTape: into.redTape + Math.max(0, redTape), tickets: into.tickets + (p.tickets ?? 0), swag: into.swag + (p.swag ?? 0), crates: p.crate ? [...into.crates, p.crate] : into.crates } };
 }

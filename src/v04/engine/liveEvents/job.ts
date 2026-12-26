@@ -6,6 +6,7 @@
 import { createRng } from '../../../engine/rng';
 import type { CompanyState } from '../company';
 import { HOOKS } from './config';
+import { earnEventRedTape } from './bank';
 import { JOB_KINDS, type EventJob, type JobKind, type LiveEventsState } from './state';
 
 export const JOB_TARGET: Record<JobKind, number> = { stickers: 8, repel: 3, multiplier: 5, games: 3, upgrade: 5 };
@@ -41,5 +42,5 @@ export function claimJob(c: CompanyState, index: number): CompanyState {
   const j = ev?.jobs[index];
   if (!ev || !j) throw new Error('No such objective.');
   if (!jobDone(c, ev, j)) throw new Error('That job is not finished yet.');
-  return { ...c, liveEvents: { ...ev, bp: ev.bp + HOOKS.bpJob, redTape: Math.min(HOOKS.redTapeCap, ev.redTape + HOOKS.redTapeJob), jobs: ev.jobs.filter((_, i) => i !== index) } };
+  return earnEventRedTape({ ...c, liveEvents: { ...ev, bp: ev.bp + HOOKS.bpJob, jobs: ev.jobs.filter((_, i) => i !== index) } }, HOOKS.redTapeJob, HOOKS.redTapeCap).company;
 }

@@ -321,6 +321,26 @@ describe('plug-in points for E3b and E3c', () => {
   });
 });
 
+describe("bank.ts: event Red Tape through E9's interface (switches off = the tray)", () => {
+  it('earn caps at 60 and reports what landed; fill tops up; spend is null when short', () => {
+    const c0 = LE.liveEventsTick(veteran(), veteran(), at(DAY0), 0); // tray 20
+    expect(LE.eventRedTape(c0)).toBe(20);
+    const e = LE.earnEventRedTape(c0, 50);
+    expect([LE.eventRedTape(e.company), e.added]).toEqual([60, 40]);
+    expect(LE.eventRedTape(LE.fillEventTray(c0, 100))).toBe(60);
+    expect(LE.spendEventRedTape(c0, 21)).toBeNull();
+    expect(LE.eventRedTape(LE.spendEventRedTape(c0, 4)!)).toBe(16);
+    expect(LE.earnEventRedTape(veteran(), 5)).toEqual({ company: veteran(), added: 0 }); // no slice: nothing
+  });
+  it('a track step pays its Red Tape through the bank, and paid.redTape is what landed', () => {
+    const c0 = LE.liveEventsTick(veteran(), veteran(), at(DAY0), 0);
+    const c = { ...c0, liveEvents: { ...c0.liveEvents!, redTape: 55, bp: LE.stepThreshold(1) } };
+    const g = LE.claimStep(c);
+    expect(g.paid.redTape).toBe(5);
+    expect(LE.eventRedTape(g.company)).toBe(60);
+  });
+});
+
 describe('the save slice (doc 78 §3.2)', () => {
   it('absent stays absent; a slice survives a save round trip; garbage is repaired', () => {
     const plain = veteran();

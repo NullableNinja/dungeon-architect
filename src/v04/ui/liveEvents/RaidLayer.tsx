@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { CompanyState } from '../../engine/company';
 import { featureOn } from '../../engine/features';
 import {
-  EVENT_TEXT, HOOKS, armAuto, casualOn, drillLive, expectedBp, hitCount, hotFaces, isFrontierRaid, multiplierCost, nextNeed, raidStickers, setAutoMultiplier, setMultiplier, stepsReached, weekPlan, instanceWeek,
+  EVENT_TEXT, HOOKS, armAuto, casualOn, eventRedTape, drillLive, expectedBp, hitCount, hotFaces, isFrontierRaid, multiplierCost, nextNeed, raidStickers, setAutoMultiplier, setMultiplier, stepsReached, weekPlan, instanceWeek,
   type AutoMultiplier, type HeadlineId, type MultiplierChoice,
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
@@ -82,7 +82,7 @@ export function EventRaidStrip({ company, act }: { company: CompanyState; act: A
     </div>
     <div className="le-strip-foot">
       <button type="button" className={`le-mult ${ev.mult > 1 ? 'armed' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <span>Multiplier</span><b>×{ev.mult}</b><small><TapeIcon size={13} />{ev.redTape}</small>
+        <span>Multiplier</span><b>×{ev.mult}</b><small><TapeIcon size={13} />{eventRedTape(company)}</small>
       </button>
       <span className="le-read">{faces ? `${hits} of 6 faces hit` : 'No roll this turn'}{faces && exp > 0 ? ` · ~${Math.round(exp)} BP` : ''}</span>
       <span className="le-tray" aria-label={`Pending Tray: ${ev.slips} of ${HOOKS.trayMax} slips; streak ${ev.streak}`}>
@@ -94,7 +94,7 @@ export function EventRaidStrip({ company, act }: { company: CompanyState; act: A
     {open && <div className="le-pop" ref={pop} role="dialog" aria-label="Multiplier">
       <p>Spend Red Tape on this roll's Brownie Points. Resets to ×1 after the roll.</p>
       <div className="le-pop-row">
-        {([1, 2, 5] as const).map(m => <button key={m} type="button" className={ev.mult === m ? 'on' : ''} disabled={m !== 1 && ev.redTape < multiplierCost(m, casual)} onClick={() => choose(m)}>
+        {([1, 2, 5] as const).map(m => <button key={m} type="button" className={ev.mult === m ? 'on' : ''} disabled={m !== 1 && eventRedTape(company) < multiplierCost(m, casual)} onClick={() => choose(m)}>
           ×{m}<small>{m === 1 ? 'free' : `${multiplierCost(m, casual)} Red Tape`}</small></button>)}
       </div>
       <p className="le-pop-sub">On Auto</p>
