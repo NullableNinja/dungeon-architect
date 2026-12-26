@@ -6419,3 +6419,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The chip row is gone: the bar, the Town and S6's Menu reach those rooms. Gear keeps one HQ row ("HQ › Gear").
 - v10-navigation and v1-a11y now reach those rooms the way a player would. `data-intro="hq-career"` is on the rank card.
 - Gates: tsc 0; vitest 2,645 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-007.md).
+
+<!-- change: 20261226-claude-v1-s5-008 -->
+### 20261226-claude-v1-s5-008 — S5: Q1-010, no wall of padlocks on a new player's HQ
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Only open departments are tiles, and one "Next: Branch Offices · opens at Dungeon 1" line names the next. The rank card's cap chip is now readable on the dark card.
+- Gates: tsc 0; vitest 2,645 passed and 180 skipped; phone e2e 78 passed; a11y e2e re-run 7 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-008.md).
