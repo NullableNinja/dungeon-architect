@@ -26,7 +26,7 @@ function company(): CompanyState {
   c = toggleLock(c, c.inventory[1]!.uid);
   return { ...c, gold: 5000, bones: 400 };
 }
-const panel = () => document.querySelector('.k-detail.is-docked');
+const panel = () => document.querySelector('.k-detail');
 const panelName = () => panel()!.querySelector('h2')!.textContent;
 const name = (c: CompanyState, n: number) => gearDef(c.inventory[n]!.defId).name;
 
@@ -69,5 +69,18 @@ describe('S4 Gear: dropdown, docked card, Item file', () => {
     expect(reds).toHaveLength(1);
     expect(reds[0]).toMatch(/^Equip best · \d+$/);
     expect(document.querySelector('.k-detail [data-variant="secondary"]:not(.gx-file)')?.textContent).toMatch(/^Upgrade/);
+  });
+  it('a tall phone pins the card under a grid that scrolls on its own; a short one scrolls as one page (H1, 360×640)', () => {
+    const c = company(), h = window.innerHeight;
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+    expect(document.querySelector('.g6-screen')!.getAttribute('data-layout')).toBe('split');
+    expect(panel()!.classList.contains('is-docked')).toBe(true);
+    reactAct(() => root.unmount()); root = createRoot(host);
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 640 });
+    reactAct(() => root.render(<GearScreen company={c} act={noop} />));
+    expect(document.querySelector('.g6-screen')!.hasAttribute('data-layout')).toBe(false);
+    expect(panel()!.classList.contains('is-docked')).toBe(false); // never pinned over a tile
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: h });
   });
 });
