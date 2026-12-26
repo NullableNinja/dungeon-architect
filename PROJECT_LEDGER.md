@@ -6274,3 +6274,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - docs/75 §8 P1 art is wired by name: `src/v04/art/v05/bestiary/{frame_<grade>×6, wing_<id>×5, poster_paper, folder_classified, bio_frame}.webp` (`BESTIARY_ART`). Each piece falls back to today's look on its own until its file lands, so A1 only drops files in.
 - Evidence: tsc 0; `tests/bestiary` and system lint 57 passed.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-010.md).
+
+<!-- change: 20261226-claude-v1-e4-011 -->
+### 20261226-claude-v1-e4-011 — Bestiary: BestiaryRoom for the preview hub; E4b's EntryFile and PageComplete wired; story record kept in the slice
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- Merged `claude/v1-build` 36a8227 and `claude/v1-e4b` 58b90dd (the dossier, story and cues), keeping the lead's system-lint list and de-duplicating the ledger: no marker from any parent was lost.
+- `BestiaryState.story?: StoryState` (E4b's request): repaired with `repairStory` when present, and backfilled with `backfillStory` so a veteran's old clears count as shown.
+- The room opens E4b's `EntryFile` for every tile, including the story-party cards on Special Cases, and E4b's `PageComplete` for a single page; my multi-page ceremony stays for Claim all. My own basic file views are removed (E4b owns files).
+- New `BestiaryRoom({ company, act, onBack, onGo?, initialPage? })`, one component for I2's "New in preview" hub (lead, 2026-12-26). `onGo(where)` gives each file its next-step primary when the mount point can navigate.
+- Evidence: tsc 0; `npx vitest run` 200 files passed, 34 skipped; 2629 tests passed, 180 skipped.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-011.md).

@@ -46,10 +46,9 @@ describe('Bestiary room', () => {
     const tiles = host.querySelectorAll('.b-grid [data-entry^="monster:"]');
     expect(tiles).toHaveLength(8);
     click(host.querySelector('[data-entry="monster:kobold_trap_technician"]'));
-    const file = document.querySelector('.b-file[data-entry="monster:kobold_trap_technician"]')!;
+    const file = document.querySelector('.bd-file[data-entry="monster:kobold_trap_technician"]')!;
     expect(file.getAttribute('data-layer')).toBe('4');
     expect(file.textContent).toContain('Kobold Trap Technician');
-    expect(file.querySelector('.b-reveal')).not.toBeNull(); // the secret is unstamped
   });
   it('a silhouette says what opens it', () => {
     company = golden('1h');
@@ -64,7 +63,7 @@ describe('Bestiary room', () => {
     click(host.querySelector('[aria-label^="Visitors"]'));
     click([...host.querySelectorAll('[role="tab"]')].find(t => t.textContent?.startsWith('Knights')));
     click(host.querySelector('[data-entry="class:knight"]'));
-    const file = document.querySelector('.b-file[data-entry="class:knight"]')!;
+    const file = document.querySelector('.bd-file[data-entry="heroClass:knight"], .bd-file[data-entry="class:knight"]')!;
     expect(file.textContent).toContain('HR complaints');
     expect(file.textContent).toContain('Wanted for');
   });
@@ -87,5 +86,21 @@ describe('Case Files in the Visitors wing', () => {
     expect(shred.textContent).toContain('Duplicate mugshots');
     const before = company.gems, gems = Math.floor(Number(shred.getAttribute('data-shred')) / 5);
     if (gems > 0) { click(shred.querySelector('button')); expect(company.gems).toBe(before + gems); }
+  });
+});
+
+describe('BestiaryRoom (the preview hub mount)', () => {
+  it('renders with Back, and a single page claim opens E4b\'s ceremony', async () => {
+    const { BestiaryRoom } = await import('../../src/v04/ui/bestiary/Bestiary');
+    company = golden('1h');
+    let back = 0;
+    reactAct(() => root.render(<BestiaryRoom company={company} act={act} onBack={() => { back += 1; }} />));
+    click(button(/Back/));
+    expect(back).toBe(1);
+    const gems = company.gems;
+    click(button(/^Claim all/));
+    const claim = [...document.querySelectorAll('button')].find(b => /Claim/.test(b.textContent ?? '') && !/Claim all/.test(b.textContent ?? ''));
+    click(claim);
+    expect(company.gems).toBe(gems + 10);
   });
 });
