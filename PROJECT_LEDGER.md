@@ -6331,3 +6331,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - `entry` deep-link prop on `Bestiary`, `BestiaryRoom` and `BestiaryButton` (lead's ask): it opens that entry's file at once, for S3's Crew "File" link and the Boardroom biography. `BestiaryButton` also takes `label`.
 - Evidence: tsc 0; `npx vitest run` 201 files passed, 34 skipped; 2633 tests passed, 180 skipped.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-014.md).
+
+<!-- change: 20261226-claude-v1-e4-015 -->
+### 20261226-claude-v1-e4-015 — Claim all uses E4b's ceremony; dead file-view CSS removed
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- Merged `claude/v1-e4b` 08e7445: A1's frames are read in E4b's files, and `PageComplete` gains a `pageIds` mode. The ledger is de-duplicated, with no marker lost from either side.
+- Every claim now goes through E4b's `PageComplete`: single page, or Claim all with `pageIds` and `claimAllBestiary`. My own ceremony is removed, along with 51 CSS rules for views the room no longer draws.
+- Checked live through the hub at 390×844 (20h save): Claim all lists 6 pages, +85 gems and 5 cosmetics, with one Claim all. Shot: `worklogs/claude/e4-shots/hub-claimall.webp` (the old `ceremony.webp` is removed).
+- Evidence: tsc 0; `npx vitest run` 201 files passed, 34 skipped; 2634 tests passed, 180 skipped.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-015.md).
