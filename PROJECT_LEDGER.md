@@ -6580,3 +6580,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Town tour and the Handbook's Town page use LANGUAGE names. These are S6's files; I1 relayed the hand-off.
 - Q1-011 was found on v0.31's old street. The rebuild has no facade labels, and its Directory marks the to-dos.
 - Gates: tsc 0; vitest 2,598 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-008.md).
+
+<!-- change: 20261226-claude-v1-i1-005 -->
+### 20261226-claude-v1-i1-005 — I1: K1 HUD numbers and wallet hook, S4 Gear on the kit, S5 chips retired, S6 lost moments, S7 Town on the kit
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (8606324), S4 (b7a70a2), S5 (b57ed31), S6 (abb16df) and S7 (41d8ba1). The V04App import conflict (S4 wallet vs S6 HelpMenu) was resolved by keeping both. Ledger blocks were verified against every source branch. No board change.
+- Gates on 18617a5c: tsc 0; vitest 2,657 passed, 2 failed (inherited from v1-build 82425188), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-005.md).
