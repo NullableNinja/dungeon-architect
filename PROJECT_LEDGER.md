@@ -10178,3 +10178,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-030 -->
 ### 20261226-claude-v1-town-030 — merge `claude/v1-build` into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-030.md).
+
+<!-- change: 20261226-claude-v1-town-031 -->
+### 20261226-claude-v1-town-031 — Dungeons room board-first on every screen (tall phones fell back to the old stack)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's urgent request from Tommy's v0.33 shot.
+- The board-first layout applied only up to 900 px tall. It now applies on every real screen.
+- `dungeons-first.e2e` tests 412×915 and 430×932, where the board share is above 55%.
+- Gates: tsc 0; vitest green; full phone e2e 84 passed and 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-town-031.md).
