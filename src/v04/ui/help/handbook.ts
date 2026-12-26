@@ -38,7 +38,14 @@ import { shapeFor } from '../../engine/dungeon';
 import { FRANCHISE as REMODEL } from '../../engine/franchise';
 import { opensAtLabel } from '../../engine/unlocks';
 import { BRANCH_IDS, BRANCHES as INTEL_BRANCHES, BRIEFS, DIVISION_NODES, TERM_IDS, TERM_INTEL_PCT, TERM_FOES_PCT, TREE_COST } from '../../engine/siteVisitMeta';
-import { HANDBOOK_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, isObj, mergeHandbookText, type Handbook, type HandbookPage, type PageId } from './handbookCore';
+import { HANDBOOK_TEXT_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, isObj, mergeHandbookText, parseJson, setDeliveredTitles, type Handbook, type HandbookPage, type PageId } from './handbookCore';
+/** v1.0 S6 (bundle budget): the delivered pages load with this chunk (content/help/handbook-pages.json), not the first screen. */
+const pageFiles = import.meta.glob('../../content/help/handbook-pages.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const PAGES_JSON = parseJson(pageFiles['../../content/help/handbook-pages.json']);
+/** The delivered handbook as one object (the old handbook.json): undefined when absent, null when a part does not parse. */
+export const HANDBOOK_JSON: unknown = HANDBOOK_TEXT_JSON === null || PAGES_JSON === null ? null
+  : HANDBOOK_TEXT_JSON === undefined && PAGES_JSON === undefined ? undefined
+    : { ...(isObj(HANDBOOK_TEXT_JSON) ? HANDBOOK_TEXT_JSON : {}), ...(isObj(PAGES_JSON) ? PAGES_JSON : {}) };
 
 export * from './handbookCore';
 import { currentWords } from './copyRules';
@@ -270,6 +277,8 @@ const merged = mergeHandbook(HANDBOOK_JSON);
 // v1.0 S6: every page in today's words (partners; gold once the currency merge is on): ./copyRules
 const loaded = { ...merged, pages: merged.pages.map(p => ({ ...p, title: currentWords(p.title), body: withSaleAdvice(p.id, currentWords(p.body)), example: currentWords(p.example) })) };
 if (loaded.problems.length && import.meta.env?.DEV) console.warn('[v0.6 handbook] handbook.json entries rejected, using placeholders:', loaded.problems);
+
+setDeliveredTitles(loaded.pages); // v1.0 S6: the "?" labels use the delivered titles from here on
 
 /** Handbook pages in display order. */
 export const HANDBOOK: HandbookPage[] = loaded.pages;

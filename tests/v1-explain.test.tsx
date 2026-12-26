@@ -44,7 +44,7 @@ import type { Act } from '../src/v04/ui/act';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
-const json = JSON.parse(readFileSync('src/v04/content/handbook.json', 'utf8')) as { pages: { id: string; title: string; body: string; example: string }[]; drafts: { pages: string[] } };
+const json = { ...JSON.parse(readFileSync('src/v04/content/help/handbook-text.json', 'utf8')), ...JSON.parse(readFileSync('src/v04/content/help/handbook-pages.json', 'utf8')) } /* v1.0 S6: handbook.json in two parts */ as { pages: { id: string; title: string; body: string; example: string }[]; drafts: { pages: string[] } };
 const noop = () => {};
 const emoji = /\p{Extended_Pictographic}/u;
 const NEW_PAGES: readonly PageId[] = [...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS];

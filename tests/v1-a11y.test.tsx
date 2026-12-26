@@ -244,6 +244,7 @@ describe('V04App in jsdom', () => {
   it('Settings › Readable text and Large size apply at once and are saved', async () => {
     await mount();
     await click(document.querySelector('button[aria-label="Menu"]')); // Package D: Settings is in the HUD's Menu
+    for (let i = 0; i < 50 && !document.querySelector('[data-menu="settings"]'); i++) await settle(20); // v1.0 S6: the Menu's rows are a lazy chunk
     await click(document.querySelector('[role="menuitem"][data-menu="settings"]'));
     const sheet = document.querySelector('[role="dialog"][aria-label="Settings"]')!;
     const box = [...sheet.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find(i => i.parentElement?.textContent?.includes('Readable text'))!;
