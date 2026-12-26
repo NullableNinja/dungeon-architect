@@ -62,7 +62,7 @@ export function useBeats() {
 /** A cancellable sleep tied to the screen: leaving mid-play stops the show, never the result (it is already paid). */
 export function useSleep() {
   const alive = useRef(true);
-  useEffect(() => () => { alive.current = false; }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []); // StrictMode runs effects twice: re-arm on mount
   return useCallback((ms: number) => new Promise<boolean>((res) => setTimeout(() => res(alive.current), ms)), []);
 }
 

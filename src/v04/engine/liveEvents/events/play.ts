@@ -12,25 +12,13 @@ import type { CompanyState } from '../../company';
 import { dayNumber, flashLive, weekIndex, weekPlan, weekday, weekStart, type LocalClock } from '../calendar';
 import { grant, nothingPaid, type Paid, type Payout } from '../track';
 import type { LiveEventsState } from '../state';
-import { forInstance, isObj, type GameCtx, type GameId, type PrizeGrant } from './contract';
-import { canRainCheck, casualFridayLive, flashWindow, repairCasualFriday, startRainCheck as startCfRainCheck, type CasualFridayState } from './casualFriday';
-import { GAMES, gameFor, repairGames as repairGameStates, type GamesState } from './index';
+import { forInstance, type GameCtx, type GameId, type PrizeGrant } from './contract';
+import type { RotationState } from './repair';
+import { canRainCheck, casualFridayLive, flashWindow, startRainCheck as startCfRainCheck } from './casualFriday';
+import { GAMES, gameFor } from './index';
 import { freePullReady, vending, VENDING_INSTANCE } from './vending';
 
-export interface RotationState extends GamesState { casual_friday?: CasualFridayState }
-declare module '../state' {
-  interface LiveEventsState {
-    /** Stream E3b: the rotation games' own state (optional; absent = never played). */
-    games?: RotationState;
-  }
-}
-/** Repair of `liveEvents.games` (the core calls it from `repairLiveEvents`). */
-export function repairGames(raw: unknown): RotationState | undefined {
-  const base: RotationState = repairGameStates(raw) ?? {};
-  const cf = isObj(raw) ? repairCasualFriday(raw.casual_friday) : undefined;
-  if (cf) base.casual_friday = cf;
-  return Object.keys(base).length ? base : undefined;
-}
+export { repairGames, type RotationState } from './repair';
 
 /** Local hours since the epoch for a clock (the window arithmetic's unit). */
 const hourOf = (day: number, hour: number) => day * 24 + hour;

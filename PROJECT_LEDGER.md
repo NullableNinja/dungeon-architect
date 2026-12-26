@@ -6292,3 +6292,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-e3b-006 -->
 ### 20261226-claude-e3b-006 — E3b: merge claude/v1-build @ 67fec05
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Ledger kept from both sides; SYSTEM_DIRS from v1-build. [Work log](worklogs/claude/20261226-claude-e3b-006.md).
+
+<!-- change: 20261226-claude-e3b-007 -->
+### 20261226-claude-e3b-007 — E3b: games slice repair module; fix the plays stalling in dev StrictMode
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). `events/repair.ts`; `useSleep` re-arms on mount (StrictMode had stopped the shows after one beat in dev). [Work log](worklogs/claude/20261226-claude-e3b-007.md).

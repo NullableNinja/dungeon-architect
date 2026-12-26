@@ -15,6 +15,7 @@ import { useClock } from '../store';
 import { CasualFridayBanner } from './CasualFridayBanner';
 import { GAME_SCREENS } from './index';
 import type { PlayOutcome } from './shared';
+import './games.css';
 
 export function GameRoom({ company, act, game, onClose }: { company: CompanyState; act: Act; game?: GameId; onClose?(): void }) {
   const { clock } = useClock();
