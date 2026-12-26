@@ -184,6 +184,19 @@ describe('G4 control: the cap audit sees a breach', () => {
   });
 });
 
+describe('the board still decides raids under economy v2 (lead 2026-12-26; owner E1b)', () => {
+  // tools/sim/boardProbe.ts is a copy of tests/v08-board-bites.test.ts's probe; the two must not drift apart.
+  it('the probe copy matches the probe in tests/v08-board-bites.test.ts', () => {
+    const body = (text: string, name: string) => text.slice(text.indexOf(`function ${name}(`), text.indexOf('\n}\n', text.indexOf(`function ${name}(`)));
+    const copy = body(readFileSync('tools/sim/boardProbe.ts', 'utf8'), 'boardProbe').replace('function boardProbe(', 'function probe(');
+    expect(copy).toBe(body(readFileSync('tests/v08-board-bites.test.ts', 'utf8'), 'probe'));
+  });
+  // Measured on E1b b85988d (tools/sim/q2Board.sim.ts, 12 seeds, the 1 h and 3 h saves, random forks), off → on:
+  // tileShare 37.6% → 46.1% (+8.5), boardDmg 34.2% → 39.9% (+5.7), heal 12.1% → 11.2% (−0.9); smart forks over random
+  // +11.8 → +4.2 points (tests/v08-board-bites wants ≥ 6). Target: each of the three within ±5 points of off.
+  it.todo('tileShare, boardDmg and heal with v2 on are each within ±5 points of v2 off (tileShare +8.5, boardDmg +5.7 on b85988d)');
+});
+
 describe('golden saves under economy v2 (switch on)', () => {
   econV2On();
   function finish(c: CompanyState): CompanyState {
@@ -289,7 +302,8 @@ describe('economy v2 wave 2, still to come', () => {
   it.todo('smoke band with currencyMerge on too: frontier win 75–92% at 8–12 h (roaming 93.8% on df8d923 + E9 b429fa4)');
   // G4 is live in tests/econv2-caps-guard-{a,b,c,d}.test.ts (LONG_GUARDS, E8's capAudit after every raid), with the
   // lead's "way up shown when blocked by rank". Rank catch-up, pace-a 40 h on e192a5a, hours from the cap rising to rank
-  // reaching it: ranks 3–8 0.02–0.9 h; ranks 9–12 2.5–5.7 h (roaming and dedicated), ≤ 2.6 h (seller). Lead to rule.
-  it.todo('rank reachable: at each frontier, rank reaches its new cap within 2 h of play (ranks 9–12 take 2.5–5.7 h on e192a5a)');
+  // reaching it: ranks 3–8 0.02–0.9 h; ranks 9–12 2.5–5.7 h (roaming and dedicated), ≤ 2.6 h (seller). Lead ruled: ≤ 2 h
+  // for every rank, roaming and dedicated; E1b flattens training for rank ≥ 9. Live when it lands.
+  it.todo('rank reachable: rank reaches each new cap within 2 h of play, every rank, roaming and dedicated (r9–r12 2.5–5.7 h on e192a5a)');
   it.todo('a maxed dungeon keeps levelling: power rises in every 30 min of play once every cap is hit');
 });

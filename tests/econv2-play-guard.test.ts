@@ -45,5 +45,6 @@ describe.skipIf(!env.LONG_GUARDS)('economy v2 in play (LONG_GUARDS, switch on, 8
     for (const r of m) expect(r.readyWithoutLine, `${r.seed}: Ready without the line, D`).toEqual([]);
     expect(runs.reduce((a, r) => a + r.ready.filter(x => x.ready).length, 0), j).toBeGreaterThanOrEqual(40);
   });
-  it.todo('G2 (lead\'s form) the line shows at each frontier D2–D13 before its clear (4–8 of 12 frontiers a seed miss on e192a5a; lead to rule)');
+  // Lead ruled (b), 2026-12-26: E1b shows the wall line on frontier items too, pointing at the clear. Live when it lands.
+  it.todo('G2 the line shows at every frontier D2–D13 before its clear, every seed (4–8 of 12 miss on e192a5a; E1b building (b))');
 });

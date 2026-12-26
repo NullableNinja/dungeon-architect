@@ -7149,11 +7149,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: Town validator PASS 101 (unchanged); the Python art tests OK (10 and 5).
 - Queue item 33 needs the corrected files, and S4 needs a queue row. [Work log](worklogs/claude/20261226-claude-v1-a1-012.md).
 
-<!-- change: 20261226-claude-v1-e1-015 -->
-### 20261226-claude-v1-e1-015 — E1b: the soft wall is visible: ~20 min wall, and a "time to move on" line on every upgrade while Ready (lead ruling)
-- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. These are read-outs only; no price or pay changes.
-- Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-015.md).
-
 <!-- change: 20261226-claude-v1-q2-018 -->
 ### 20261226-claude-v1-q2-018 — Q2: G2 live as "the line shows whenever Ready fires"; "before every clear" misses 4–8 of 12; the rank way up is always shown; ranks 9–12 take 2.5–5.7 h
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-build` 5262e13 and `claude/v1-e1` e192a5a.
@@ -7177,3 +7172,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `ui/preview/PreviewHub.tsx`: the aria-label is now `New · N: new features in preview`. `ui/preview/preview.css` is taken from `claude/v1-demo` 32549d5d: a 22 px pill at top centre that overlaps no button, measured by DEMO-1 at 390×844.
 - DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
 - Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).
+
+<!-- change: 20261226-claude-v1-q2-021 -->
+### 20261226-claude-v1-q2-021 — Q2: E1b b85988d merged (Package B passes under v2); board-share guard measured (tileShare +8.5, boardDmg +5.7 under v2); fill8 sampling fix
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` b85988d.
+- Resolved the roster.ts conflict (E8's promotionTarget, E1b's promoteFee) and removed a duplicated ledger entry.
+- New `tools/sim/boardProbe.ts` and `q2Board.sim.ts`. The board guard is a todo, owned by E1b. [Work log](worklogs/claude/20261226-claude-v1-q2-021.md).
