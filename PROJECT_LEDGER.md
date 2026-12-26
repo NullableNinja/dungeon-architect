@@ -10150,3 +10150,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4b), lead assignment via Q2.
 - `tests/v1-line-pools.test.ts` "w7-c after 8 h" failed under economy v2: the Nemesis's mid-raid line was one fixed sentence, repeated across a run of retries. `nemesisMidLine` rotates six asides by raids played against it; first visit unchanged; no rule, number or RNG change.
 - Evidence: line-pools 29 passed under econv2-on, ship and default configs; `npx tsc --noEmit` 0; full `npx vitest run` 3687 passed, 0 failed; `LONG_GUARDS=1` balance/replay 148 passed. [Work log](worklogs/claude/20261226-claude-v1-e4b-012.md).
+<!-- change: 20261226-claude-s6-025 -->
+### 20261226-claude-s6-025 — S6: free power fixes before paid ones in "What should I do next?" (H1 h1-017)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). With no loss waiting, the Risky pick no longer leads while a free power fix is on offer, and the paid branch row sits after the free fixes. Evidence: help-hub 39 passed; full vitest: Tests  3548 passed | 189 skipped (3737). [Work log](worklogs/claude/20261226-claude-s6-025.md).
+
+<!-- change: 20261226-claude-s6-026 -->
+### 20261226-claude-s6-026 — S6: merge claude/v1-build (H1 h1-016/017); the Risky row trusts bestFix's free-first order
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). After H1's fixture change, 1edd052 let Collect lead. The Risky pick (S2's bestFix, free-first by crew power since h1-017) leads again unless the engine's first row is a free fix. The paid branch row stays after the free power fixes. Evidence: vitest 3687 passed, 0 failed; help-hub 39 passed; phone + small e2e 164 passed, 3 failed (2 also fail on v1-build alone; perf-budget passes alone). [Work log](worklogs/claude/20261226-claude-s6-026.md).
+
+<!-- change: 20261226-claude-s6-027 -->
+### 20261226-claude-s6-027 — S6: merge claude/v1-build 01cb9284; a Risky raid always leads with the best fix (lead ruling)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). When the next raid reads Risky, "What should I do next?" leads with `risky:best-fix` (S2's bestFix on H1's ranking); Collect and chores never lead it. In a calm state with no loss, a free power fix leads ahead of chores. After a loss the odds fix leads (H1-010). Evidence: help-hub 40 passed against H1 62c072c0; vitest 3696 passed, 0 failed; e2e re-run pending after a container restart. [Work log](worklogs/claude/20261226-claude-s6-027.md).
+
