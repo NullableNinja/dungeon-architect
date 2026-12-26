@@ -45,7 +45,7 @@ export interface HelpMenuProps {
   /** Reopen the raid in progress (Defend's Resume): "Finish the raid" is then one tap (Q1, what-next spec). */
   onResume?: () => void;
   /** The engine's Ready prompt (progression.readyForNext), once it reaches claude/v1-build; it outranks every row. */
-  ready?: ReadyPrompt | null;
+  ready?: ReadyPrompt | null | ((c: CompanyState) => ReadyPrompt | null);
   /**
    * The walkthrough's gate for the answer (`introAllows(company, 'next_step')`, E6): false hides the card (hidden means
    * absent: during Dungeon 1 the walkthrough is the only guide voice). Search, settings and the help rows stay.
@@ -77,7 +77,8 @@ export function HelpMenu(p: HelpMenuProps) {
 export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () => void }) {
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date()), { ready: p.ready }), [p.company, p.now, p.today, p.ready]);
+  // A function is read only while the menu is open: readyForNext runs scratch raids for each new state.
+  const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date()), { ready: typeof p.ready === 'function' ? p.ready(p.company) : p.ready }), [p.company, p.now, p.today, p.ready]);
   const run = (s: NextStep) => {
     play('tap'); p.onClose();
     // A finished report covers the board: a row that needs the board files it first (as the report's own Stations link does).

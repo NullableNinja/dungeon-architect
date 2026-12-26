@@ -8691,3 +8691,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The candidates come first: three compact cards with cream secondary hire buttons. Then the ×1 / ×10 / Max order with its one red commit.
 - The rate card is one line, with "Why this price?". The poster and the recruiter move below.
 - All test hooks kept. Gates: tsc 0; vitest 2,695 passed / 189 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-017.md).
+
+<!-- change: 20261226-claude-demo1-007 -->
+### 20261226-claude-demo1-007 — the Menu's "What should I do next?" reads Ready for Dungeon N (DEMO-2 #1, part)
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). The lead's ruling: V04App passes `ready={readyForNext}` to HelpMenu, so the answer ranks Ready for Dungeon N first (doc 72 §7.3). HelpMenu's `ready` may also be a function, read only while the Menu is open: readyForNext runs scratch raids for each new state. The room cards (results, the Dungeons row, soft-wall lines) stay with I1.
+- Evidence: tsc 0; help-hub 31/31, with 2 new tests (the function is read once when the hub opens and ranks Ready first; V04App passes it). [Work log](worklogs/claude/20261226-claude-demo1-007.md).
