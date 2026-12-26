@@ -6514,3 +6514,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Once Remodel opens, HQ shows "Remodel Dungeon N · K permits". The row opens the existing FranchiseEditor for the frontier dungeon and is disabled during a raid there.
 - The promotion ceremony already exists (V04App `Ceremony`, lead-owned), so it was not duplicated.
 - Gates: tsc 0; vitest 2,615 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-006.md).
+
+<!-- change: 20261226-claude-v1-i1-004 -->
+### 20261226-claude-v1-i1-004 — I1: v0.32.0 base, K1 HUD and sheets, S2 raid wallet and odds, S5 Career sheet in claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged claude/v1-build (82425188), K1 (1b87b59), S2 (1c09a1d) and S5 (0c89b89). BoardStage gains only opt-in props and attributes.
+- Gates on e7b056f7: tsc 0; vitest 2,648 passed, 2 failed (inherited from v1-build 82425188, reproduced there and reported), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-004.md).
