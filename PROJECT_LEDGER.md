@@ -6101,3 +6101,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
+
+<!-- change: 20261226-claude-v1-q2-001 -->
+### 20261226-claude-v1-q2-001 — Q2: economy v2 guard suite scaffold (option C targets, pending E1)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- Adds `tests/econv2-guard.test.ts`: the option C guards (G1–G7, doc 70 §3.3's bands, golden saves under v2) as `it.todo` until E1's engine lands. The current guards are untouched. No balance value changed. [Work log](worklogs/claude/20261226-claude-v1-q2-001.md).
