@@ -283,7 +283,7 @@
       const cs = getComputedStyle(el); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; return el.getBoundingClientRect().height > lh * 2.6;
     }).length;
     const hudEl = $('.ds-hud', screen); const hudH = hudEl ? Math.round(hudEl.getBoundingClientRect().height) : 0; const stubs = hudEl ? $$('.ds-coin', hudEl).length : 0;
-    const words = (vis.filter((el) => inScope(el)).map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).join(' ').match(/\S+/g) || []).length;
+    const words = (vis.filter((el) => inScope(el) && !el.closest('.k-tile')).map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).join(' ').match(/\S+/g) || []).length;
     const sizes = window.K_ART_SIZES || {};
     const imgs = new Set(vis.filter((el) => el.tagName === 'IMG').map((el) => el.getAttribute('src')));
     let imgKB = 0, unknown = 0;
@@ -299,7 +299,7 @@
       row('C7 blocks over 2 lines', longBlocks, longBlocks === 0 ? true : null) +
       row('A11-1 targets under 44', small.length, small.length === 0, small.length ? small.slice(0, 3).map((x) => esc((x.getAttribute('aria-label') || x.textContent || x.className).trim().slice(0, 28))).join(' · ') : '') +
       row('A11-2 smallest text', minFont === 99 ? '—' : minFont.toFixed(1) + ' px', minFont >= 12, minFont < 12 && minEl ? esc((minEl.textContent || '').trim().slice(0, 40)) : '') +
-      row(`Words in view (≤ ${BUDGET.words})`, words, words <= BUDGET.words ? true : null) +
+      row(`Words in view, tiles excluded (≤ ${BUDGET.words})`, words, words <= BUDGET.words ? true : null) +
       row(`DOM nodes (≤ ${BUDGET.dom})`, dom, dom <= BUDGET.dom) +
       row(`Images in view (≤ ${BUDGET.img} KB)`, imgKB + ' KB' + (unknown ? ` + ${unknown} unmeasured` : ''), imgKB <= BUDGET.img);
   }

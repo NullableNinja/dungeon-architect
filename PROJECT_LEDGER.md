@@ -5439,3 +5439,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-007 -->
 ### 20261226-claude-redesign-orch-007 — Redesign v2 glossary: Acting supervisor, Paying post
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2 rows answering lane 2. [Work log](worklogs/claude/20261226-claude-redesign-orch-007.md).
+
+<!-- change: 20261226-claude-redesign-orch-008 -->
+### 20261226-claude-redesign-orch-008 — Redesign v2: first review (lane 2) and kit promotions
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit gains lane 2 tile variants and a compact detail hero; review.cjs scans rendered text for banned words. [Work log](worklogs/claude/20261226-claude-redesign-orch-008.md).
