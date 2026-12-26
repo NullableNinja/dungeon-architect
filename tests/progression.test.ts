@@ -1,14 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ECON_V2 } from '../src/v04/engine/econV2';
+import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { attributeCost, gearLevelCost } from '../src/v04/engine/economy';
-import { managerLevelCost, upgradeCost } from '../src/v04/engine/data05';
+import { RAID, managerLevelCost, raidPot, upgradeCost } from '../src/v04/engine/data05';
+import { partnersView } from '../src/v04/engine/partners';
 import { buyoutShares, shareMult } from '../src/v04/engine/buyout';
-import { curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, softWall, TRACKS } from '../src/v04/engine/progression';
+import { curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, scratchRead, softWall } from '../src/v04/engine/progression';
 
 // E1b (doc 78): the frozen option C selectors. Off = today's prices; on = one curve, a magnitude a dungeon.
 const saved = structuredClone({ ...ECON_V2 });
-afterEach(() => { Object.assign(ECON_V2, structuredClone(saved)); });
+afterEach(() => { Object.assign(ECON_V2, structuredClone(saved)); resetEconV2Override(); });
 const on = () => { ECON_V2.enabled = true; };
 
 const fresh = () => newCompany('e1b-progression', 0);
@@ -42,131 +43,134 @@ describe('switch off: the game is unchanged', () => {
   });
 });
 
-describe('switch on: one curve, a magnitude a dungeon', () => {
-  it('D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions, D5 trillions', () => {
+describe('switch on (option D): the magnitude ladder', () => {
+  it('D1 150, D2 15K, D3 1.5M, D4 1.5B, D5 1.5T: ×100, ×100, then ×1,000 a dungeon to D13', () => {
     on();
-    const band = (n: number, lo: number, hi: number) => {
-      for (const t of TRACKS) for (const L of [2, ECON_V2.curve.par]) {
-        const p = curvePrice(t, n, L); expect(p).toBeGreaterThanOrEqual(lo); expect(p).toBeLessThan(hi);
-      }
-    };
-    band(1, 100, 1e4); band(2, 1e4, 1e6); band(3, 1e6, 1e9); band(4, 1e9, 1e12); band(5, 1e12, 1e15);
+    expect(magnitude(1)).toBeCloseTo(150, 6);
+    expect(magnitude(2) / 1.5e4).toBeCloseTo(1, 9);
+    expect(magnitude(3) / 1.5e6).toBeCloseTo(1, 9);
+    expect(magnitude(4) / 1.5e9).toBeCloseTo(1, 9);
+    expect(magnitude(5) / 1.5e12).toBeCloseTo(1, 9);
+    for (let n = 4; n <= 13; n++) expect(decades(n) - decades(n - 1)).toBeCloseTo(3, 9);
+    expect(magnitude(13) / 1.5e36).toBeCloseTo(1, 6);
   });
-  it('the median price of D1 and D2 sits in Tommy\'s bands (Q2)', () => {
+  it('then ×10 a dungeon to D200, then +0.05 decades a dungeon: finite at D1000 and beyond', () => {
     on();
-    const median = (n: number) => { const v: number[] = []; for (const t of TRACKS) for (let L = 2; L <= ECON_V2.curve.par; L++) v.push(curvePrice(t, n, L)); v.sort((a, b) => a - b); return v[Math.floor(v.length / 2)]!; };
-    expect(median(1)).toBeGreaterThanOrEqual(100); expect(median(1)).toBeLessThan(1e4);
-    expect(median(2)).toBeGreaterThanOrEqual(1e4); expect(median(2)).toBeLessThan(1e5);
-    expect(median(3)).toBeGreaterThanOrEqual(1e6); expect(median(3)).toBeLessThan(1e9);
+    for (let n = 14; n <= 200; n++) expect(decades(n) - decades(n - 1)).toBeCloseTo(1, 9);
+    for (let n = 201; n <= 1000; n++) expect(decades(n) - decades(n - 1)).toBeCloseTo(0.05, 9);
+    expect(decades(1000)).toBeLessThan(270);
+    for (const n of [200, 1000, 1e6]) for (const L of [2, 40, 500]) {
+      expect(Number.isFinite(curvePrice('remodel', n, L))).toBe(true);
+      expect(Number.isFinite(upgradeCost('trap', L, n))).toBe(true);
+      expect(Number.isFinite(raidPot(n, 10, true))).toBe(true);
+    }
   });
-  it('each dungeon costs more than the last, and the taper keeps everything finite', () => {
+  it('the live prices and the raid pot step together, so Dungeon 1 is today\'s and each dungeon is its magnitude', () => {
     on();
-    for (let n = 2; n <= 400; n++) expect(decades(n)).toBeGreaterThanOrEqual(decades(n - 1));
-    // Lead decision 2026-12-26: ×100, ×100, then ×1,000 a dungeon to D13, then ×10.
-    expect(decades(2) - decades(1)).toBe(2);
-    expect(decades(3) - decades(2)).toBe(2);
-    for (let n = 4; n <= 13; n++) expect(decades(n) - decades(n - 1)).toBe(3);
-    for (let n = 14; n <= 200; n++) expect(decades(n) - decades(n - 1)).toBe(1);
-    expect(decades(13)).toBe(36);
-    expect(decades(200)).toBe(223);
-    for (const n of [13, 60, 200, 10_000]) for (const L of [2, 25, 500, 1e6]) expect(Number.isFinite(curvePrice('remodel', n, L))).toBe(true);
-    expect(Number.isFinite(magnitude(1e9))).toBe(true);
+    expect(raidPot(1, 1, false)).toBe(RAID.potBase);
+    for (const n of [2, 3, 5, 13, 40]) {
+      const step = magnitude(n) / magnitude(1);
+      expect(raidPot(n, 1, false) / (RAID.potBase * step)).toBeCloseTo(1, 3);
+      expect(upgradeCost('trap', 5, n) / upgradeCost('trap', 5, 1) / step).toBeCloseTo(1, 2);
+    }
   });
-  it('a maxed dungeon keeps levelling: past the wall prices climb steeply, never stop', () => {
+  it('one seamless ×1.10 level curve: no kink at the wall or anywhere past it', () => {
     on();
-    const { par, levelGrowth, wallGrowth } = ECON_V2.curve;
-    expect(curvePrice('rank', 1, par) / curvePrice('rank', 1, par - 1)).toBeCloseTo(levelGrowth, 3);
-    expect(curvePrice('rank', 1, par + 1) / curvePrice('rank', 1, par)).toBeCloseTo(wallGrowth, 3);
-    for (let L = 2; L < 200; L++) expect(curvePrice('trap', 2, L + 1)).toBeGreaterThan(curvePrice('trap', 2, L));
+    for (let L = 1; L < 300; L++) expect(upgradeCost('trap', L + 1, 6) / upgradeCost('trap', L, 6)).toBeCloseTo(1.1, 6);
   });
-  it('levelCost is the live v2 price, at the item\'s home dungeon', () => {
+  it('levelCost is the live price at the item\'s home dungeon', () => {
     on();
     const c = withDungeons(3, 2), i = trapIndex(c, 2), kind = c.dungeons[1]!.tiles[i]!.kind as 'trap';
     expect(levelCost(c, 'trap', `2:${i}`, 5)).toBe(upgradeCost(kind, 4, 2));
-    expect(upgradeCost(kind, 4, 2) / upgradeCost(kind, 4, 1)).toBeCloseTo(100, -1); // ×100 a dungeon, D1→D2 (rounded prices)
     expect(levelCost(c, 'branch', '1', 5)).toBe(managerLevelCost(1, 4));
     expect(levelCost(c, 'rank', 'might', 5)).toBe(attributeCost(5, c.rank));
     expect(levelCost(c, 'rank', 'nope', 5)).toBe(attributeCost(5, c.rank)); // unknown id: no throw
     expect(levelCost(c, 'rank', 'might', 1)).toBe(0);
   });
-  it('off and on agree at Dungeon 1 for rooms, traps and training', () => {
-    const c = withDungeons(1, 0), i = trapIndex(c, 1);
-    const off = [levelCost(c, 'trap', `1:${i}`, 6), levelCost(c, 'rank', 'might', 6)];
+  it('training: rank r is priced at Dungeon 2r − 3 (rank 1–2 at D1)', () => {
     on();
-    expect([levelCost(c, 'trap', `1:${i}`, 6), levelCost(c, 'rank', 'might', 6)]).toEqual(off);
+    expect(attributeCost(5, 2) / attributeCost(5, 1)).toBeCloseTo(1, 6);
+    expect(attributeCost(5, 3) / attributeCost(5, 1) / (magnitude(3) / magnitude(1))).toBeCloseTo(1, 2);
+    expect(attributeCost(5, 8) / attributeCost(5, 1) / (magnitude(13) / magnitude(1))).toBeCloseTo(1, 2);
   });
 });
 
-describe('softWall', () => {
-  const setTile = (c: CompanyState, i: number, level: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, tiles: d.tiles.map((t, k) => (k === i ? { ...t, level } : t)) } : d)) });
-  it('the wall is where a level here costs a fresh start one dungeon on; below, near, past', () => {
+describe('softWall (option D: an hour of raid income, about level 40 everywhere)', () => {
+  const setTile = (c: CompanyState, n: number, i: number, level: number): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === n ? { ...d, tiles: d.tiles.map((t, k) => (k === i ? { ...t, level } : t)) } : d)) });
+  it('the wall is the first level costing more than an hour of raid income, the same level in D1 and D5', () => {
     on();
-    const c = withDungeons(2, 1), i = trapIndex(c, 1), id = `1:${i}`;
-    const w = softWall(c, 'trap', id).wallLevel;
-    expect(w).toBeGreaterThan(5);
-    expect(levelCost(c, 'trap', id, w + 1)).toBeGreaterThanOrEqual(levelCost(c, 'trap', `2:${i}`, 2));
-    expect(levelCost(c, 'trap', id, w)).toBeLessThan(levelCost(c, 'trap', `2:${i}`, 2));
-    expect(softWall(setTile(c, i, 1), 'trap', id).state).toBe('below');
-    expect(softWall(setTile(c, i, Math.ceil(w * 0.85)), 'trap', id).state).toBe('near');
-    const past = softWall(setTile(c, i, w), 'trap', id);
+    const c = withDungeons(6, 5), i = trapIndex(c, 1);
+    const w1 = softWall(c, 'trap', `1:${i}`).wallLevel, w5 = softWall(c, 'trap', `5:${i}`).wallLevel;
+    expect(w1).toBeGreaterThan(25); expect(w1).toBeLessThan(55);
+    expect(Math.abs(w5 - w1)).toBeLessThanOrEqual(1); // scale-free
+    expect(levelCost(c, 'trap', `1:${i}`, w1 + 1)).toBeGreaterThan(10 * raidPot(1, 1, false));
+    expect(levelCost(c, 'trap', `1:${i}`, w1)).toBeLessThanOrEqual(10 * raidPot(1, 1, false));
+  });
+  it('below, near, past; past shows the line once the next dungeon is open', () => {
+    on();
+    const c = withDungeons(2, 1), i = trapIndex(c, 1), id = `1:${i}`, w = softWall(c, 'trap', id).wallLevel;
+    expect(softWall(setTile(c, 1, i, 1), 'trap', id).state).toBe('below');
+    expect(softWall(setTile(c, 1, i, Math.ceil(w * 0.85)), 'trap', id).state).toBe('near');
+    const past = softWall(setTile(c, 1, i, w + 12), 'trap', id);
     expect(past).toMatchObject({ state: 'past', home: 1, moveOn: 2 });
-    expect(past.vsNextDungeon).toBeGreaterThanOrEqual(1);
+    expect(past.hours).toBeGreaterThan(1);
+    expect(past.line).toMatch(/^Each level now takes ~\d+ h · Dungeon 2 pays ×100$/);
+    expect(softWall(setTile(c, 1, i, 1), 'trap', id).line).toBe('');
   });
-  it('levelling past the wall never stops: prices keep climbing, finite', () => {
-    on();
-    const c = withDungeons(1, 1), i = trapIndex(c, 1);
-    for (let L = 2; L < 400; L++) expect(levelCost(c, 'trap', `1:${i}`, L + 1)).toBeGreaterThan(levelCost(c, 'trap', `1:${i}`, L));
-    expect(Number.isFinite(levelCost(c, 'trap', `1:${i}`, 5000))).toBe(true);
-  });
-  it('moveOn is null until the home dungeon is cleared', () => {
+  it('no line while the next dungeon is not open', () => {
     on();
     const open = withDungeons(1, 0), i = trapIndex(open, 1);
-    expect(softWall(setTile(open, i, 500), 'trap', `1:${i}`).moveOn).toBeNull();
+    const w = softWall(open, 'trap', `1:${i}`);
+    expect(softWall(setTile(open, 1, i, w.wallLevel + 20), 'trap', `1:${i}`)).toMatchObject({ state: 'past', moveOn: null, line: '' });
   });
 });
 
-describe('readyForNext', () => {
-  it('locked until the frontier is cleared', () => {
-    const r = readyForNext(withDungeons(1, 0));
-    expect(r).toMatchObject({ ready: false, reason: 'locked', next: null, text: '' });
+describe('readyForNext (option D: a full-raid scratch read of 60% or more)', () => {
+  it('locked until a dungeon is cleared and the next is open', () => {
+    expect(readyForNext(withDungeons(1, 0))).toMatchObject({ ready: false, reason: 'locked', next: null, read: null, text: '' });
+    expect(readyForNext(withDungeons(1, 1)).reason).toBe('locked'); // D2 not open
   });
-  it('building, then ready once enough tracks are at the wall', () => {
+  it('reads the next dungeon, agrees with its own threshold, and caches per state', () => {
     on();
-    const c = withDungeons(1, 1);
-    const building = readyForNext(c);
-    expect(building.reason).toBe('building');
-    expect(building.next).toBe(2);
-    const par = ECON_V2.curve.par, attrs = Object.fromEntries(Object.keys(c.attributes).map(k => [k, par])) as CompanyState['attributes'];
-    const walled: CompanyState = { ...c, attributes: attrs, dungeons: c.dungeons.map(d => ({ ...d, tiles: d.tiles.map(t => ({ ...t, level: 200 })) })), monsters: c.monsters.map(m => ({ ...m, level: par })) };
-    const ready = readyForNext(walled);
-    expect(ready).toMatchObject({ ready: true, reason: 'ready', next: 2 });
-    expect(ready.text).toContain('Dungeon 2');
-    expect(ready.progress).toBe(1);
-  });
-  it('ready when the gold already buys well into the next dungeon', () => {
-    on();
-    const c = { ...withDungeons(1, 1), gold: 1e30 };
-    expect(readyForNext(c).ready).toBe(true);
+    const c = withDungeons(2, 1), r = readyForNext(c);
+    expect(r.next).toBe(2);
+    expect(r.read).not.toBeNull();
+    expect(r.read!).toBeGreaterThanOrEqual(0); expect(r.read!).toBeLessThanOrEqual(1);
+    expect(r.ready).toBe(r.read! >= ECON_V2.curve.readyRead);
+    expect(r.reason).toBe(r.ready ? 'ready' : 'building');
+    expect(r.text).toContain('Dungeon 2');
+    if (r.ready) expect(r.text).toBe('Ready for Dungeon 2 · it pays ×100');
+    expect(scratchRead(c, 2)).toBe(r.read);
   });
 });
 
-describe('partnersEstimate', () => {
+describe('partnersEstimate (option D: ⌊(D − 3)^2.2⌋ at +3%, sell when the sale doubles the bonus)', () => {
   it('chip before the unlock, before the first sale, and after', () => {
     on();
     expect(partnersEstimate(withDungeons(3, 3)).chip).toBe('Investors: D5');
     const e8 = partnersEstimate(withDungeons(8, 8));
-    expect(e8.offer).toBe(Math.floor(5 ** 2.5));
-    expect(e8.chip).toBe(`Partners 0 · offer +${e8.offer}`);
+    expect(e8.offer).toBe(34);
+    expect(e8.chip).toBe('Partners 0 · offer +34');
     expect(e8.worthIt).toBe(true);
     const held = partnersEstimate({ ...withDungeons(8, 8), shares: 25 });
-    expect(held.chip).toBe('Partners 25 · +100%');
-    expect(held.sellNow).toMatch(/^Sell now: \+55 partners → \+320% on all gold, XP and monster stats \(×4\.20\)$/);
+    expect(held.chip).toBe('Partners 25 · +75%');
+    expect(held.sellNow).toBe('Sell now: +34 partners → +177% on all gold, XP and monster stats (×2.77)');
+    expect(held.worthIt).toBe(false);
+  });
+  it('the sale, the Buyout screen and the estimate agree', () => {
+    on();
+    const c = { ...withDungeons(9, 9), shares: 25 }, e = partnersEstimate(c), v = partnersView(c);
+    expect(buyoutShares(c)).toBe(e.offer);
+    expect(v.offer).toBe(e.offer);
+    expect(v.multAfter).toBeCloseTo(e.multAfter, 12);
+    expect(v.multNow).toBeCloseTo(shareMult(c), 12);
+    expect(v.advice.tone === 'sell').toBe(e.worthIt);
+    expect(JSON.stringify(v)).not.toMatch(/bones/i);
   });
   it('the doubling rule, and where it next fires', () => {
     on();
     const big = partnersEstimate({ ...withDungeons(8, 8), shares: 1000 });
     expect(big.worthIt).toBe(false);
     expect(big.worthItAt).toBeGreaterThan(8);
-    expect(buyoutShares(withDungeons(8, 8))).toBe(big.offer); // the sale matches the estimate
   });
 });

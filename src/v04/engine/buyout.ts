@@ -22,12 +22,14 @@ const fail = (message: string): never => { throw new Error(message); };
 const hqTrack = (c: CompanyState) => (c.division && c.division !== 'hq' ? c.divisions?.hq ?? [] : c.dungeons);
 export const deepestCleared = (c: CompanyState) => hqTrack(c).reduce((n, d) => (d.cleared ? Math.max(n, d.n) : n), 0);
 /** New shares a buyout would issue right now. */
+/** E1b: the partner numbers in force: option D's (doc 70 §3.4) when economy v2 is on, today's BUYOUT otherwise. */
+export const partnerRules = (): { base: number; power: number; sharePct: number; unlockDungeon: number } => (ECON_V2.enabled ? ECON_V2.partners : BUYOUT);
 export const buyoutShares = (c: CompanyState) => {
-  const deep = deepestCleared(c), p = ECON_V2.enabled ? ECON_V2.partners : BUYOUT; // E1b: option C's numbers when on
+  const deep = deepestCleared(c), p = partnerRules();
   return deep < p.unlockDungeon ? 0 : Math.floor((deep - p.base) ** p.power);
 };
 /** The permanent multiplier from shares held (gold, XP, bones, monster stats). */
-export const shareMult = (c: Pick<CompanyState, 'shares'>) => 1 + ((ECON_V2.enabled ? ECON_V2.partners : BUYOUT).sharePct * Math.max(0, c.shares ?? 0)) / 100;
+export const shareMult = (c: Pick<CompanyState, 'shares'>) => 1 + (partnerRules().sharePct * Math.max(0, c.shares ?? 0)) / 100;
 /**
  * v1.0 readiness #9 (R-073, docs/44 §6): how long the next run takes to get back to the best depth after a sale.
  * Every dungeon up to the best is a one-raid re-clear (`isReclear`), so the run takes about `minutesPerDungeon` a

@@ -1,7 +1,7 @@
 import { GEAR_MAX_LEVEL, PROFILE_BASE, POINT_STATS, RARITY_COST, RARITY_MULT, TUNING } from './data';
 import type { CoreId, Rarity, StatProfile, SubId } from './types';
 import { CORES } from './types';
-import { ECON_V2, dungeonStep, magStep, rankDungeon } from './econV2'; // E1b: economy v2, behind featureOn('econV2')
+import { ECON_V2, dungeonForLevel, dungeonStep, magStep, rankDungeon } from './econV2'; // E1b: economy v2, behind featureOn('econV2')
 
 /** Gold to buy core level `level` (1-based). Level 1 is free; then a steady climb plus a step per rank. */
 export function attributeCost(level: number, rank: number): number {
@@ -18,9 +18,9 @@ export function canPromote(attributes: Record<CoreId, number>, rank: number): bo
 export const soulCost = (level: number) => Math.ceil(TUNING.soulBase * TUNING.soulGrowth ** (level - 1));
 /** Gold to raise an item from `level` to `level + 1`. */
 export function gearLevelCost(level: number, rarity: Rarity): number {
-  // E1b economy v2: an item of level L is priced at the magnitude of the dungeon whose heroes are that level
-  // (heroLevel = 1 + 4(n − 1)), so gear keeps pace with the dungeon it is used in, and raising it past that is a soft wall.
-  const band = Math.floor((Math.max(1, Math.min(level, GEAR_MAX_LEVEL)) - 1) / 4) + 1;
+  // E1b economy v2 (option D): an item of level L is priced at the magnitude of the first dungeon whose level cap
+  // admits it (15 levels a dungeon to L90, then 10), so gear keeps pace with the dungeon it is used in.
+  const band = dungeonForLevel(Math.min(level, GEAR_MAX_LEVEL));
   return Math.round(Math.min(1e300, TUNING.gearBase * TUNING.gearGrowth ** (Math.min(level, GEAR_MAX_LEVEL) - 1) * RARITY_COST[rarity] * (ECON_V2.enabled ? magStep(band) : 1)));
 }
 /** Gold to hire the next monster when `owned` monsters are already on staff. */

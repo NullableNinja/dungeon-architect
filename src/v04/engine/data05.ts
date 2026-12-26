@@ -7,6 +7,8 @@ import { ECON_V2, dungeonStep, magStep, tierStep, wallMult } from './econV2'; //
 import { ECON, LITE_R6, SHIPPED, staffForBonus } from './econFlag'; // Package B Lite + R6
 
 /** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
+/** Today's hero step past the escalation cap (RAID.lateDungeonPower / lateHpPower read these while economy v2 is off). */
+const lateBase = { atk: 1.3, hp: 1.33 };
 export const RAID = {
   // Raids to clear grow 5, 6, 8, 10… then CAP: endless depth comes from escalating difficulty and prestige, never from
   // an exponential raid count (uncapped, dungeon 100 needed ~19.6 billion raids — Tommy, 2026-12-22).
@@ -22,11 +24,16 @@ export const RAID = {
   // (docs/44 §3.2): 60 → 4 and the flat step ×2 → ×1.3. Board fatigue took away the % max-HP answer to the escalating
   // curve, so the crew must keep up with it: on the old curve the first run walled at D7–D9 by 20 h (21–25% wins).
   escalationCap: 4,
-  lateDungeonPower: 1.3,
+  // E1b economy v2 (option D): ×1.5 attack / ×1.53 HP past the cap when `featureOn('econV2')` (ECON_V2.hero). Assigning
+  // sets today's value, as before.
+  get lateDungeonPower(): number { return ECON_V2.enabled ? ECON_V2.hero.lateDungeonPower : lateBase.atk; },
+  set lateDungeonPower(v: number) { lateBase.atk = v; },
   // v0.10.3 (docs/44 §5): past the cap the step splits by stat (heroes.ts `lateStatMult`): attack keeps ×1.3 a dungeon,
   // HP ×1.33 and armour (def, res) ×1.05, and a small party's armour takes the square-rooted size bonus. On the full
   // ×1.3 for every stat a D8 hero took 1,000–4,600 crew hits to down (D2: 20), so only percent damage decided fights.
-  lateHpPower: 1.33, lateDefPower: 1.05, lateDefSizeRoot: true,
+  get lateHpPower(): number { return ECON_V2.enabled ? ECON_V2.hero.lateHpPower : lateBase.hp; },
+  set lateHpPower(v: number) { lateBase.hp = v; },
+  lateDefPower: 1.05, lateDefSizeRoot: true,
   // Solo heroes and small parties are individually tougher.
   sizeMult: [0, 2.3, 1.45, 1.15, 1] as const,
   // Gold: raid prize pot, ticket booth per lap, hero pocket money.
@@ -160,7 +167,7 @@ export const tempSalary = (n: number) => Math.max(1, Math.round(raidPot(n, 1, fa
 
 // ---------- building (gold, between raids) ----------
 export const upgradeCost = (kind: 'minion_room' | 'trap', level: number, n: number) =>
-  finiteCap(Math.round((kind === 'minion_room' ? 30 : 24) * 1.16 ** (level - 1) * dungeonStep(n, 1.45) * wallMult(level + 1))); // E1b: v2 magnitude + soft wall
+  finiteCap(Math.round((kind === 'minion_room' ? 30 : 24) * (ECON_V2.enabled ? ECON_V2.curve.levelGrowth : 1.16) ** (level - 1) * dungeonStep(n, 1.45) * wallMult(level + 1))); // E1b: v2 magnitude + the one ×1.10 level curve
 export const addTrapCost = (n: number, trapsOnBoard: number) => finiteCap(Math.round(60 * dungeonStep(n, 1.45) * 1.25 ** trapsOnBoard)); // E1b: v2 magnitude
 /** Percent of each hero's max HP a trap deals on landing, by level (capped). */
 export const TRAP_BASE: Record<TrapId, { damagePct: number; status?: 'burn' | 'freeze' | 'shock' | 'poison' }> = {
