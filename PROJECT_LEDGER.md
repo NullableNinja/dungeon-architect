@@ -8657,3 +8657,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build c6708293 (v1-features: E1b, E2, E3, E5, E6, E7, E8, E9), K1 (b8f5d75), S4 (8c0f2099) and S5 (0808b4a6). Resolved RaidView, BoardStage and V04App by keeping both sides (E3's tileDecor, LiveEventsHost and stickers with S2's wrapper and mirrored, and S6's HandbookDrawer). History rebuilt before pushing so every merge commit passes the ledger guard; the final tree is unchanged.
 - Gates: tsc 0; vitest 3,377 passed, 0 failed, 189 skipped; phone e2e 80 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-012.md).
+
+<!-- change: 20261226-claude-caps-oldsave-001 -->
+### 20261226-claude-caps-oldsave-001 — Caps apply only to new-economy companies (Tommy's preview save was trapped)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy's old preview save (rank 5, D4/D5) showed "Rank cap 4 · rises at Dungeon 7" and "Rank 6 opens at Dungeon 9": he could neither promote nor win.
+- **Ruling:** the caps belong to economy v2. With econV2 on, `capsOn(c)` is true only for `econ: 2` companies. With econV2 off, the caps switch alone decides, as before.
+- `engine/caps.ts`: `capsOn` takes the company, and all 14 internal calls pass it. `engine/actions.ts`: the gear check passes it.
+- Gates: tsc 0; 154 caps, econ v2, HQ, crew and gear tests pass; new `tests/caps-old-save-ruling.test.ts` 3/3. [Work log](worklogs/claude/20261226-claude-caps-oldsave-001.md).
