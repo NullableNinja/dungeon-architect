@@ -9451,3 +9451,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (054609a), S7 (5c0cdcd), S2 (6f0f3cce), S5 (091406fc) and S6 (6159fa4). No code conflicts; no doubled lines after the branches' own v1-build merges.
 - Gates on eee4f784: tsc 0; vitest 3,386 passed, 0 failed, 189 skipped; phone e2e 81 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-014.md).
+<!-- change: 20261226-claude-e2b-010 -->
+### 20261226-claude-e2b-010 — VQ-28 test under v2: stop before a losing floor (same cause as VQ-25)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2).
+- `tests/v022-qa-vera-04.test.ts` now plays up to 3 Overtime floors, stops before one that would end the shift, and asserts at least one floor was held. It passes on today's economy and with v2 forced. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-010.md).

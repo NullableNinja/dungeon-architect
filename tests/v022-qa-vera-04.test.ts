@@ -28,9 +28,12 @@ function swapBossCrew(c: CompanyState, n: number): CompanyState {
 describe('VQ-28: a mid-run re-posting does not refresh the crew', () => {
   it('Overtime: monsters posted after Clock in do not fight, and stamina does not jump back to 100%', () => {
     let c = startOvertime(open(), 0);
-    for (let k = 0; k < 3 && !c.projects!.overtime!.done; k++) c = clockIn(c);
+    // Up to 3 floors, stopping before one the crew would lose (a lost floor ends the shift by itself; under economy v2
+    // the 20 h crew loses sooner). At least one floor is held, so the stamina has dropped.
+    for (let k = 0; k < 3; k++) { const next = clockIn(c); if (next.projects!.overtime!.done) break; c = next; }
     const o = c.projects!.overtime!;
     expect(o.done).toBeFalsy();
+    expect(o.floor).toBeGreaterThan(1);
     const before = crewStamina(c, o, o.n);
     expect(before).toBeLessThan(100);
     const swapped = swapBossCrew(c, o.n);
