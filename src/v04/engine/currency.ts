@@ -19,7 +19,7 @@
  */
 import type { CompanyState } from './company';
 import { GEMS_PER_MANAGER_HOUR } from './data05';
-import { FEATURES } from './features';
+import { featureOn } from './features';
 
 /** The merged wallet, in the order the wallet sheet lists it. */
 export const CURRENCY_IDS = ['gold', 'souls', 'redTape', 'partners', 'gems'] as const;
@@ -38,7 +38,7 @@ export const CURRENCY_MERGE = {
 } as const;
 
 /** Whether the merge is on (read at call time, so tests and the release flip can switch it). */
-export const currencyMerged = (): boolean => FEATURES.currencyMerge === true;
+export const currencyMerged = (): boolean => featureOn('currencyMerge');
 
 /** Where a legacy id lives once merged. With the switch off, bones and gem dust keep their own identity. */
 export function currencyHome(id: AnyCurrencyId): AnyCurrencyId {

@@ -6,7 +6,7 @@ import {
   CURRENCY_IDS, applyCurrencyMerge, bonesHeld, currencyLabel, currencyMigrationNote, earnBones, formatAmount, formatNumber,
   gemDustPerHour, mergedPrice, migrateCurrencies, payBones, walletOf,
 } from '../src/v04/engine/currency';
-import { FEATURES, setFeature } from '../src/v04/engine/features';
+import { FEATURES, featureOn, setFeature } from '../src/v04/engine/features';
 import { levelItem, levelItemCost } from '../src/v04/engine/actions';
 import { bulkSalvage, reforgeCost, reforgeItem, salvageItem, salvageValue } from '../src/v04/engine/forge';
 import { auditEntryFee, startAudit } from '../src/v04/engine/audit';
@@ -22,16 +22,18 @@ const FIXTURES = (readdirSync(DIRECTORY) as string[]).filter(name => name.endsWi
 const text = (name: string) => readFileSync(`${DIRECTORY}/${name}`, 'utf8') as string;
 /** A golden save as the shipped game loads it, or migrated by the pure function (the load hook is tested in currency-merge-load). */
 const load = (name: string, merged: boolean): CompanyState => {
-  const was = setFeature('currencyMerge', false);
+  const was = featureOn('currencyMerge');
+  setFeature('currencyMerge', false);
   try { const c = decodeSave(text(name)); return merged ? migrateCurrencies(c) : c; } finally { setFeature('currencyMerge', was); }
 };
 const withMerge = <T,>(fn: () => T): T => {
-  const was = setFeature('currencyMerge', true);
+  const was = featureOn('currencyMerge');
+  setFeature('currencyMerge', true);
   try { return fn(); } finally { setFeature('currencyMerge', was); }
 };
 const smith = (c: CompanyState): CompanyState => ({ ...c, rank: Math.max(c.rank, 3) });
 
-afterEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('E9 currency merge: the switch', () => {
   it('is off by default', () => {
