@@ -6165,3 +6165,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Inventory now has the mock-up's count line with Equip best and a ⋯ menu, slot chips, a Rarity dropdown and a 4-up gold-framed grid (level, affix, rarity letter, wearer's face). A docked card shows the stats now → next, the affix and one Upgrade. The full item file is one tap away. Forge and Treasury are restyled. No rule or price changes.
 - Prices still show bones and gold until E9 folds bones into gold. gear.css 137 → 136 selectors.
 - Gates: tsc 0; vitest 2,576 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-001.md).
+
+<!-- change: 20261226-claude-v1-s4-002 -->
+### 20261226-claude-v1-s4-002 — S4: Gear meets I1's holds: no hard-coded colours, one red primary, gold once bones are merged
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1.
+- Gear says gold (no bones) once E9's merge is real: the currencyMerge switch is on and the engine prices with no bones part. Checked against claude/v1-e9 in a scratch worktree.
+- gear.css uses theme tokens only. Each tab has one deep-red primary. E8's cap chips wait for E8 to reach an integration branch.
+- Gates: tsc 0; vitest 2,578 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-002.md).
