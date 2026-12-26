@@ -7933,3 +7933,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-025 — I2 wiring: merge v1-build 592d2cc, E1b, E2b, E3, E4, E5, E6, E9
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Batch merged: `claude/v1-build` `592d2cc`, E1b `37de071` (economy v2 for new companies only; `econ?: 2` added beside `intro`/`liveEvents` in company.ts), E5 `74a730f`, E2 `4bad540` (already in via v1-build), E2b `54fe54d`, E4 `0592b86` (with E4b `3f393b8`, music calls, bestiary e2e), E6 `7c09600`, E3 `47850e6`, E9 `84cd2ec` (save.ts repair now `repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(...)))))`; the ledger carried 8 identical duplicate E9 ids, deduped). Gates: tsc 0; vitest 3278 passed / 2 failed (the known v1-build art tests) / 180 skipped; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring) 65 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-025.md).
+
+<!-- change: 20261226-claude-v1-e8-007 -->
+### 20261226-claude-v1-e8-007 — Q1-025: `awayPay.ts`, the economy v2 frontier floor for supervisor pay
+- Date: 2026-12-26 UTC. Actor: Claude (E8, for the lead). Under v2, supervisors sit behind the frontier, ×100–×1,000 smaller, so an hour away paid 0.1–0.6% of an hour of play.
+- New `v2AwayFloor` / `withAwayFloor`: a supervisor earns at least the frontier's raid gold an hour × 0.5^(distance to the frontier).
+- The floor follows the frontier, not the supervisor level. It is 0 while v2 is off. [Work log](worklogs/claude/20261226-claude-v1-e8-007.md).
