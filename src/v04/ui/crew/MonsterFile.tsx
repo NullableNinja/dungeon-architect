@@ -91,6 +91,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
         <h3 className="fl-name">{nameOf(m)}</h3>
         <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
         <p className="fl-xp"><span>Lv {m.level}<span className="fl-cap"> / {cap}</span></span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: xp }} /></span><span>{row?.atCap ? 'max' : `${Math.round(xp * 100)}%`}</span></p>
+        {row?.capNote && <p className={`fl-capwhy${row.capNote.startsWith('Frozen') ? ' is-frozen' : ''}`} data-cap-line>{row.capNote}</p>}
         <p className="fl-postrow"><span className={`fl-where${post ? '' : ' is-idle'}`}>{post ? `D${post.n} · ${post.place}` : 'Break room · no desk'}</span>
           <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-haspopup="dialog" aria-label={`Post ${nameOf(m)} to a desk`} onClick={() => setSheet('post')}>
             <img src={v05File('ui', 'emblem-relocate')} alt="" />Post</button></p>

@@ -158,3 +158,54 @@
 .s2-plus .ds-i, .s2-plus svg { width: 12px; height: 12px; }
 .v5-raid .s2-odds[data-odds='long'] { color: var(--role-danger-ink); }
 .v5-raid .s2-odds { padding: 2px 6px; font-size: var(--t-caption); letter-spacing: 0; white-space: nowrap; }
+
+/* ---- round 3 (I1 notes): kit primary, role-coloured odds, the compact first-raid card, the toast below the HUD ---- */
+/* Roll wears K1's primary: the older paper button's face, stitch and clip are switched off on this one button */
+.v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary { clip-path: none; border-radius: 12px; color: var(--v9-page-hi); --pm-btn-line: none; }
+.v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary::before, .v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary::after { content: none; display: none; }
+.v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary:disabled { opacity: .55; }
+.v6-raid-mode .v5-raid .s2-dock .v5-roll[data-starting] { background-image: none; background-color: var(--surface-tab); color: var(--s2-ink); box-shadow: var(--lift-btn); }
+.v5-raid .s2-first .s2-first-go { white-space: normal; }
+
+/* the odds chip by role (red reads as alarm): Easy crew teal, Fair select blue, Risky reward mustard, Long odds plum */
+.v5-raid .s2-odds { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border-radius: var(--r-pill); font: 800 var(--t-caption)/1 var(--f-body); letter-spacing: 0; white-space: nowrap; box-shadow: none; }
+.v5-raid .s2-odds[data-odds='easy'] { background: var(--role-crew); color: var(--ds-on-dark); }
+.v5-raid .s2-odds[data-odds='fair'] { background: var(--role-select); color: var(--ds-on-dark); }
+.v5-raid .s2-odds[data-odds='risky'] { background: var(--role-reward); color: var(--role-reward-ink); }
+.v5-raid .s2-odds[data-odds='long'] { background: var(--role-premium); color: var(--ds-on-dark); }
+.v5-raid .s2-odds[data-odds='empty'] { background: var(--surface-tab); color: var(--s2-ink-2); box-shadow: inset 0 0 0 1px var(--tint-ink); }
+
+/* the first-raid card: the party line, the odds per room, Threat read ›, Open the doors; sized to its content */
+.v5-raid .v5-intro.s2-first { bottom: auto; max-height: calc(100% - 2 * var(--s2)); display: flex; }
+.v5-raid .s2-first .s2-first-card { max-height: 100%; }
+.s2-first-party { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s2); }
+.s2-first-party > span:last-child { display: grid; min-width: 0; }
+.s2-first-party small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--s2-ink-2); }
+.s2-first-faces { display: flex; }
+.s2-first-faces > * { width: 36px; height: 36px; margin-right: -8px; border-radius: 50%; overflow: hidden; background: var(--surface-card); box-shadow: 0 0 0 2px var(--die-cut); }
+.s2-first-faces > *:last-child { margin-right: 0; }
+.v5-raid .s2-first-why { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.s2-first-odds { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.s2-first-odds li { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 28px; padding: 0 var(--s2); border-radius: var(--r-chit); background: color-mix(in srgb, var(--surface-card) 70%, transparent); font: 700 var(--t-caption)/1.2 var(--f-body); }
+.s2-first-more { justify-self: start; min-height: var(--tap); padding: 0 var(--s2); border: 0; background: none; color: var(--role-select); font: 800 var(--t-body)/1 var(--f-body); cursor: pointer; }
+
+/* C9: one notice, and it never hides status. In the raid the toast sits on the board's top edge, under the HUD lines */
+.v6-raid-mode .ds-toast { position: fixed; top: calc(var(--s2-board-top, 180px) + var(--s2)); left: var(--s3); right: var(--s3); max-width: 456px; margin-inline: auto; }
+/* round 3b: the card at about a third of the board (M1) */
+.v5-raid .s2-first-body { gap: 6px; padding: var(--s2) var(--s3) 6px; }
+.v5-raid .s2-first h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-title); }
+.s2-first-party small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s2-first-faces > * { width: 32px; height: 32px; }
+.s2-first-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.v5-raid .s2-first-odds { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; gap: 4px; }
+.v5-raid .s2-first-odds > li { min-height: 26px; padding: 2px 8px 2px 3px; gap: 4px; }
+.s2-first-odds > li > i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--surface-card) 85%, transparent); color: var(--s2-ink); font: 900 var(--t-caption)/1 var(--f-body); font-style: normal; }
+.v5-raid .s2-first-more { flex: none; min-height: var(--tap); padding: 0 4px; font-size: var(--t-caption); }
+.v5-raid .s2-first-foot { padding: 6px var(--s3) var(--s2); }
+.v5-raid .s2-first .s2-first-go { min-height: var(--tap-std); }
+.v5-raid .s2-first .vg-premise { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary:not([data-starting]) { background-color: var(--role-action);
+  background-image: linear-gradient(var(--role-action-hi) -40%, var(--role-action) 45%, color-mix(in srgb, var(--role-action) 80%, var(--v2-black) 20%));
+  box-shadow: 0 4px 0 var(--role-action-edge), 0 6px 12px var(--v2-oxblood-35); font: 400 var(--t-v2-btn)/1 var(--f-brush); }
+.v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary .s2-roll-sub { font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--v2-cream-92); }
+.s2-board-host { display: contents; }

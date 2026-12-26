@@ -61,7 +61,7 @@
    "choices": [
     {
      "label": "Open the chest",
-     "effect": "45% a skill pick, 30% heal 15%, 25% +30 petty cash.",
+     "effect": "45%: take a pick. 30%: heal 15% HP. 25%: gain 30 petty cash.",
      "outcomes": [
       {
        "p": 0.45,
@@ -118,7 +118,7 @@
    "choices": [
     {
      "label": "Force the lock",
-     "effect": "-10% HP. 50%: a pick and a Keycard behind the files; 50%: it stays shut.",
+     "effect": "Lose 10% HP. 50%: a pick and a Keycard. 50%: the cabinet stays locked.",
      "odds": "50%",
      "outcomes": [
       {
@@ -153,7 +153,7 @@
     },
     {
      "label": "Spend Red Tape",
-     "effect": "Spend 1 Red Tape. A Keycard and the 20 petty cash inside.",
+     "effect": "Spend 1 Red Tape. Take the Keycard and 20 petty cash.",
      "cost": {
       "redTape": 1
      },
@@ -202,7 +202,7 @@
    "choices": [
     {
      "label": "Eat the sandwich",
-     "effect": "Heal 25%. 30%: the owner finds you (a fight one tier up).",
+     "effect": "Heal 25% HP. 30%: the owner finds you and starts a fight one tier higher.",
      "odds": "70%",
      "outcomes": [
       {
@@ -235,7 +235,7 @@
     },
     {
      "label": "Leave a note",
-     "effect": "+6 XP. Passive-aggression is a transferable skill.",
+     "effect": "+6 XP. The note has been filed beside the sandwich.",
      "outcomes": [
       {
        "p": 1,
@@ -271,7 +271,7 @@
    "id": "L4",
    "kind": "treasure",
    "title": "The stationery cupboard",
-   "sub": "Unlocked since the last audit. Take one item for the Field Kit.",
+   "sub": "The audit seal came off with the handle. Inside are a Field Kit item and a better one that needs a deposit.",
    "weight": 1,
    "art": "cupboard",
    "choices": [
@@ -291,8 +291,8 @@
      ]
     },
     {
-     "label": "Take the good item",
-     "effect": "A Rare Field Kit item. -10 petty cash (a deposit).",
+     "label": "Buy Rare item · 10 cash",
+     "effect": "Take a Rare Field Kit item. Spend 10 petty cash on the deposit.",
      "when": {
       "cashAtLeast": 10
      },
@@ -314,7 +314,7 @@
     },
     {
      "label": "Close the cupboard",
-     "effect": "Somebody counts these.",
+     "effect": "You leave the shelves in inventory order.",
      "walk": true,
      "outcomes": []
     }
@@ -335,7 +335,7 @@
    "choices": [
     {
      "label": "Wear the badge",
-     "effect": "Your next Mystery choice with odds is +15% likelier to go well.",
+     "effect": "Your next choice with favourable odds gains 15 percentage points on the good outcome.",
      "outcomes": [
       {
        "p": 1,
@@ -388,7 +388,7 @@
    "choices": [
     {
      "label": "Fight the Mimic Accountant",
-     "effect": "An elite-lite Mimic Accountant. Win: what it swallowed (a pick).",
+     "effect": "Fight an elite-lite Mimic Accountant. Win for a pick.",
      "outcomes": [
       {
        "p": 1,
@@ -550,7 +550,7 @@
    "choices": [
     {
      "label": "Nap · 1 Red Tape",
-     "effect": "Heal 35%. -1 Red Tape (the booking system notices).",
+     "effect": "Heal 35% HP and spend 1 Red Tape.",
      "when": {
       "redTapeAtLeast": 1
      },
@@ -572,7 +572,7 @@
     },
     {
      "label": "Take a power nap",
-     "effect": "Heal 20%.",
+     "effect": "Heal 20% HP.",
      "outcomes": [
       {
        "p": 1,
@@ -608,7 +608,7 @@
    "choices": [
     {
      "label": "Drink an espresso",
-     "effect": "+10% speed for the next 2 fights.",
+     "effect": "+10% speed for your next 2 fights.",
      "outcomes": [
       {
        "p": 1,
@@ -625,7 +625,7 @@
     },
     {
      "label": "Drink a decaf",
-     "effect": "Heal 20%.",
+     "effect": "Heal 20% HP.",
      "outcomes": [
       {
        "p": 1,
@@ -707,7 +707,7 @@
    "choices": [
     {
      "label": "Attend the seminar",
-     "effect": "Heal 20%.",
+     "effect": "Heal 20% HP.",
      "outcomes": [
       {
        "p": 1,
@@ -722,7 +722,7 @@
     },
     {
      "label": "Skip the seminar",
-     "effect": "+1 Revise and resubmit.",
+     "effect": "Gain 1 Revise and resubmit.",
      "outcomes": [
       {
        "p": 1,
@@ -783,7 +783,7 @@
      ]
     },
     {
-     "label": "Training course (60)",
+     "label": "Buy a course · 60 cash",
      "effect": "Take a pick.",
      "cost": {
       "cash": 60
@@ -831,7 +831,7 @@
    "art": "catalogue",
    "choices": [
     {
-     "label": "A common card (60)",
+     "label": "Buy Common · 60 cash",
      "effect": "Buy a Common card.",
      "cost": {
       "cash": 60
@@ -848,7 +848,7 @@
      ]
     },
     {
-     "label": "A rare card (90)",
+     "label": "Buy Rare · 90 cash",
      "effect": "Buy a Rare card.",
      "cost": {
       "cash": 90
@@ -866,7 +866,7 @@
      ]
     },
     {
-     "label": "An epic card (130)",
+     "label": "Buy Epic · 130 cash",
      "effect": "Buy an Epic card.",
      "cost": {
       "cash": 130
@@ -914,8 +914,8 @@
    "art": "auction",
    "choices": [
     {
-     "label": "Bid 60",
-     "effect": "40%: a Rare-or-better pick. 60%: a crate of nothing much (+10 XP).",
+     "label": "Bid 60 cash",
+     "effect": "40%: a Rare or better pick. 60%: a disappointing crate and +10 XP.",
      "cost": {
       "cash": 60
      },
@@ -989,7 +989,7 @@
     },
     {
      "label": "Sell a passive copy",
-     "effect": "Your weakest passive copy for store credit: a pick and +20 petty cash.",
+     "effect": "Trade your weakest passive copy for a pick and +20 petty cash.",
      "when": {
       "hasPassive": true
      },
@@ -1040,7 +1040,7 @@
    "choices": [
     {
      "label": "Comply · 20 cash",
-     "effect": "-20 petty cash. +1 Revise and resubmit.",
+     "effect": "Spend 20 petty cash. Gain 1 Revise and resubmit.",
      "outcomes": [
       {
        "p": 1,
@@ -1059,7 +1059,7 @@
     },
     {
      "label": "Appeal",
-     "effect": "Spend 1 Red Tape. No loss.",
+     "effect": "Spend 1 Red Tape. Keep your petty cash.",
      "cost": {
       "redTape": 1
      },
@@ -1072,7 +1072,7 @@
     },
     {
      "label": "Walk out",
-     "effect": "The next Procurement is half price.",
+     "effect": "Your next Procurement is half price.",
      "outcomes": [
       {
        "p": 1,
@@ -1109,7 +1109,7 @@
    "choices": [
     {
      "label": "Post a suggestion",
-     "effect": "Read: a free skill pick. Read aloud at the all-hands: -10% HP.",
+     "effect": "55%: a free skill pick. 45%: lose 10% HP at the all-hands.",
      "odds": "55%",
      "outcomes": [
       {
@@ -1170,8 +1170,8 @@
      ]
     },
     {
-     "label": "A skills workshop",
-     "effect": "60%: one skill pick. 40%: you doze off.",
+     "label": "Attend the workshop",
+     "effect": "60%: take a skill pick. 40%: sleep through the workshop.",
      "odds": "60%",
      "outcomes": [
       {
@@ -1257,7 +1257,7 @@
    "choices": [
     {
      "label": "Share notes",
-     "effect": "+8 XP. Professional courtesy.",
+     "effect": "+8 XP. The notes are now in both case files.",
      "outcomes": [
       {
        "p": 1,
@@ -1272,7 +1272,7 @@
     },
     {
      "label": "Race your Nemesis",
-     "effect": "Beat the day-30 CEO and they lose the race.",
+     "effect": "Beat the day-30 CEO to win the race against your Nemesis.",
      "outcomes": [
       {
        "p": 1,
@@ -1307,7 +1307,7 @@
    "choices": [
     {
      "label": "Listen to the rumour",
-     "effect": "+6 XP and +15 petty cash.",
+     "effect": "+6 XP, +15 petty cash and a piece of rival gossip.",
      "outcomes": [
       {
        "p": 1,
@@ -1419,7 +1419,7 @@
    "choices": [
     {
      "label": "Evacuate",
-     "effect": "+6 XP. Safe.",
+     "effect": "+6 XP. Someone checked you off at the assembly point.",
      "outcomes": [
       {
        "p": 1,
@@ -1482,7 +1482,7 @@
    "choices": [
     {
      "label": "Take the trust fall",
-     "effect": "60%: +1 Office Snack Stash copy. 40%: -10% HP.",
+     "effect": "60%: +1 copy of Office Snack Stash. 40%: lose 10% HP.",
      "odds": "60%",
      "outcomes": [
       {
@@ -1530,7 +1530,7 @@
    "choices": [
     {
      "label": "Pat the hellhound",
-     "effect": "It follows you around: +5% attack for 5 days.",
+     "effect": "+5% attack for 5 days. The hellhound has attached itself to the visit.",
      "outcomes": [
       {
        "p": 1,
@@ -1582,7 +1582,7 @@
     },
     {
      "label": "Take the stairs",
-     "effect": "+8 XP.",
+     "effect": "+8 XP. The stairs are working as designed.",
      "outcomes": [
       {
        "p": 1,
@@ -1641,7 +1641,7 @@
     },
     {
      "label": "Take the stapler",
-     "effect": "A Field Kit item (a weapon).",
+     "effect": "The stapler goes in your Field Kit as a weapon.",
      "outcomes": [
       {
        "p": 1,
@@ -1693,7 +1693,7 @@
    "choices": [
     {
      "label": "Trade one passive",
-     "effect": "Trade one copy of your weakest passive for a random Rare passive.",
+     "effect": "Trade a copy of your weakest passive for a random Rare one.",
      "when": {
       "hasPassive": true
      },
@@ -1879,7 +1879,7 @@
    "choices": [
     {
      "label": "Escort the intern",
-     "effect": "+8 XP, and they give you their Keycard.",
+     "effect": "+8 XP and a Keycard from the intern.",
      "outcomes": [
       {
        "p": 1,
@@ -1898,7 +1898,7 @@
     },
     {
      "label": "Give directions and leave",
-     "effect": "+4 XP.",
+     "effect": "+4 XP. Your directions are clearer than the signs.",
      "outcomes": [
       {
        "p": 1,
@@ -1932,8 +1932,8 @@
    "art": "assessment",
    "choices": [
     {
-     "label": "Rate your attack highly",
-     "effect": "60%: +10% attack for the visit. 40%: -5%.",
+     "label": "Rate your attack",
+     "effect": "60%: +10% attack for the visit. 40%: −5% attack.",
      "odds": "60%",
      "outcomes": [
       {
@@ -1962,8 +1962,8 @@
      ]
     },
     {
-     "label": "Rate your defence highly",
-     "effect": "60%: +10% defence for the visit. 40%: -5%.",
+     "label": "Rate your defence",
+     "effect": "60%: +10% defence for the visit. 40%: −5% defence.",
      "odds": "60%",
      "outcomes": [
       {
@@ -1992,8 +1992,8 @@
      ]
     },
     {
-     "label": "Skip it",
-     "effect": "Self-awareness can wait.",
+     "label": "Skip the review",
+     "effect": "The form goes back in its blank folder.",
      "walk": true,
      "outcomes": []
     }
@@ -2013,7 +2013,7 @@
    "choices": [
     {
      "label": "Enter the authorised door",
-     "effect": "An elite-lite fight. Win: a pick.",
+     "effect": "Start an elite-lite fight. Win for a pick.",
      "outcomes": [
       {
        "p": 1,
@@ -2074,7 +2074,7 @@
    "choices": [
     {
      "label": "Reschedule · 20 cash",
-     "effect": "Your next department fight becomes a Break Room. Today pays nothing (you filed it in your own time).",
+     "effect": "Your next department fight becomes a Break Room. You lose today's pay.",
      "cost": {
       "cash": 20
      },
@@ -2117,7 +2117,7 @@
    "choices": [
     {
      "label": "Debug the spreadsheet",
-     "effect": "-5% HP. 50%: a skill pick.",
+     "effect": "Lose 5% HP. 50%: take a skill pick.",
      "odds": "50%",
      "outcomes": [
       {
@@ -2174,7 +2174,7 @@
    "choices": [
     {
      "label": "Attend the meeting",
-     "effect": "+8 XP.",
+     "effect": "+8 XP. Your name is on the attendance sheet.",
      "outcomes": [
       {
        "p": 1,
@@ -2189,7 +2189,7 @@
     },
     {
      "label": "Sneak out",
-     "effect": "Spend 1 Red Tape. +1 Revise and resubmit.",
+     "effect": "Spend 1 Red Tape. Gain 1 Revise and resubmit.",
      "cost": {
       "redTape": 1
      },
@@ -2227,7 +2227,7 @@
    "choices": [
     {
      "label": "Compare notes",
-     "effect": "+1 Revise and resubmit. The next elite has +5% HP.",
+     "effect": "Gain 1 Revise and resubmit. Your next elite has 5% more HP.",
      "outcomes": [
       {
        "p": 1,
@@ -2334,7 +2334,7 @@
    "choices": [
     {
      "label": "Shred a passive copy",
-     "effect": "Lose one copy of your weakest passive. +1 Shred and a pick.",
+     "effect": "Lose your weakest passive copy. Gain 1 Shred and a pick.",
      "when": {
       "hasPassive": true
      },
@@ -2413,7 +2413,7 @@
     },
     {
      "label": "Report the outage",
-     "effect": "+6 XP.",
+     "effect": "+6 XP. A maintenance ticket goes on the wall.",
      "outcomes": [
       {
        "p": 1,
@@ -2621,7 +2621,7 @@
    "choices": [
     {
      "label": "Help find the keys",
-     "effect": "A Commute item for the Field Kit.",
+     "effect": "Get a Commute item for the Field Kit.",
      "outcomes": [
       {
        "p": 1,
@@ -2658,7 +2658,7 @@
    "choices": [
     {
      "label": "Open the parcel",
-     "effect": "50%: a pick. 50%: it is a Slime Intern, and it is upset (a fight).",
+     "effect": "50%: take a pick. 50%: fight an annoyed Slime Intern.",
      "odds": "50%",
      "outcomes": [
       {
@@ -2765,7 +2765,7 @@
    "choices": [
     {
      "label": "Open the sluice gate",
-     "effect": "Your next department fight is washed out (it becomes a Break Room). You lose today's pay.",
+     "effect": "Your next department fight becomes a Break Room. You lose today's pay.",
      "outcomes": [
       {
        "p": 1,
@@ -2925,7 +2925,7 @@
     },
     {
      "label": "Contest the order",
-     "effect": "Spend 1 Red Tape. Nothing happens.",
+     "effect": "Spend 1 Red Tape. The case goes no further.",
      "cost": {
       "redTape": 1
      },
@@ -2938,7 +2938,7 @@
     },
     {
      "label": "Fight the bailiff",
-     "effect": "A department fight one tier up. Win: +8 XP.",
+     "effect": "Fight a department one tier higher. Win for +8 XP.",
      "outcomes": [
       {
        "p": 1,
@@ -3001,7 +3001,7 @@
     },
     {
      "label": "Read the waiver",
-     "effect": "+6 XP.",
+     "effect": "+6 XP. The waiver is back on the desk.",
      "outcomes": [
       {
        "p": 1,
@@ -3089,7 +3089,7 @@
    "choices": [
     {
      "label": "File a claim",
-     "effect": "50%: a skill pick. 50%: a Skeleton Clerk objects (a fight).",
+     "effect": "50%: a skill pick. 50%: a Skeleton Clerk files an objection in person.",
      "odds": "50%",
      "outcomes": [
       {
@@ -3181,8 +3181,8 @@
    "rival": "gildmaw",
    "choices": [
     {
-     "label": "Three courses (30)",
-     "effect": "Heal 45%.",
+     "label": "Order courses · 30 cash",
+     "effect": "Heal 45% HP.",
      "cost": {
       "cash": 30
      },
@@ -3281,7 +3281,7 @@
    "choices": [
     {
      "label": "Crack the safe",
-     "effect": "45%: an Epic pick. 55%: the alarm (an elite-lite fight).",
+     "effect": "45%: an Epic pick. 55%: an elite-lite fight for +10 XP on a win.",
      "odds": "45%",
      "outcomes": [
       {
@@ -3352,7 +3352,7 @@
     },
     {
      "label": "Argue the dress code",
-     "effect": "+1 Red Tape (a formal complaint).",
+     "effect": "+1 Red Tape. Your complaint is on file.",
      "outcomes": [
       {
        "p": 1,
@@ -3429,7 +3429,7 @@
    "choices": [
     {
      "label": "Reboot",
-     "effect": "Lose your temporary buffs. Heal 15%.",
+     "effect": "Lose all temporary buffs and heal 15% HP.",
      "outcomes": [
       {
        "p": 1,
@@ -3517,7 +3517,7 @@
    "choices": [
     {
      "label": "Log the ticket",
-     "effect": "60%: a free pick in 5 days. 40%: closed, won't fix.",
+     "effect": "60%: a free pick in 5 days. 40%: the ticket closes without a fix.",
      "odds": "60%",
      "outcomes": [
       {
@@ -3540,7 +3540,7 @@
     },
     {
      "label": "Escalate the ticket",
-     "effect": "Spend 1 Red Tape. 60%: the pick in 2 days.",
+     "effect": "Spend 1 Red Tape. 60%: a pick in 2 days. Otherwise, the ticket closes.",
      "cost": {
       "redTape": 1
      },
@@ -3587,7 +3587,7 @@
    "choices": [
     {
      "label": "Take the double shift",
-     "effect": "Tomorrow is a department fight, for +50% XP.",
+     "effect": "Tomorrow's department fight pays +50% XP.",
      "outcomes": [
       {
        "p": 1,
@@ -3682,7 +3682,7 @@
    "choices": [
     {
      "label": "Attend the workshop",
-     "effect": "Your departments count one higher for 5 days.",
+     "effect": "All departments count one higher for 5 days.",
      "outcomes": [
       {
        "p": 1,
@@ -3699,7 +3699,7 @@
     },
     {
      "label": "Skip the workshop",
-     "effect": "+4 XP.",
+     "effect": "+4 XP. The facilitator records your absence.",
      "outcomes": [
       {
        "p": 1,
@@ -3774,7 +3774,7 @@
    "choices": [
     {
      "label": "Show your build",
-     "effect": "+1 Revise and resubmit.",
+     "effect": "Gain 1 Revise and resubmit.",
      "outcomes": [
       {
        "p": 1,
@@ -3810,7 +3810,7 @@
    "choices": [
     {
      "label": "Climb to the roof",
-     "effect": "40%: an Epic pick. 60%: -12% HP.",
+     "effect": "40%: an Epic pick. 60%: lose 12% HP.",
      "odds": "40%",
      "outcomes": [
       {
@@ -3865,7 +3865,7 @@
    "choices": [
     {
      "label": "Raise attack, lower defence",
-     "effect": "+10% attack, -15% defence for the visit.",
+     "effect": "+10% attack and −15% defence for the rest of the visit.",
      "outcomes": [
       {
        "p": 1,
@@ -3967,7 +3967,7 @@
     },
     {
      "label": "Hang up",
-     "effect": "+4 XP.",
+     "effect": "+4 XP. The line is free for the next caller.",
      "outcomes": [
       {
        "p": 1,
@@ -4009,7 +4009,7 @@
    "choices": [
     {
      "label": "Give a rating of 1",
-     "effect": "The next fight is angrier: foes +25% attack, double XP.",
+     "effect": "Next fight: foes get +25% attack and you earn double XP.",
      "outcomes": [
       {
        "p": 1,
@@ -4089,7 +4089,7 @@
     },
     {
      "label": "Skip the module",
-     "effect": "+1 Red Tape (an exemption).",
+     "effect": "+1 Red Tape. Your exemption is filed.",
      "outcomes": [
       {
        "p": 1,
@@ -4157,7 +4157,7 @@
     },
     {
      "label": "Spend Red Tape",
-     "effect": "Spend 1 Red Tape. Dismissed.",
+     "effect": "Spend 1 Red Tape. The case is dismissed.",
      "cost": {
       "redTape": 1
      },
@@ -4191,7 +4191,7 @@
    "choices": [
     {
      "label": "Schedule a fight",
-     "effect": "Tomorrow is a fight, at +50% XP.",
+     "effect": "Tomorrow's fight pays +50% XP.",
      "outcomes": [
       {
        "p": 1,
@@ -4212,7 +4212,7 @@
     },
     {
      "label": "Schedule a chest",
-     "effect": "Tomorrow is Lost Property; the call costs today's pay and 10% HP.",
+     "effect": "Tomorrow is Lost Property. Lose today's pay and 10% HP.",
      "outcomes": [
       {
        "p": 1,
@@ -4234,7 +4234,7 @@
     },
     {
      "label": "Schedule a Break Room",
-     "effect": "Tomorrow is a Break Room; the call costs today's pay and 15% HP.",
+     "effect": "Tomorrow is a Break Room. Lose today's pay and 15% HP.",
      "outcomes": [
       {
        "p": 1,
@@ -4374,7 +4374,7 @@
    "choices": [
     {
      "label": "Take the Board pack",
-     "effect": "+20 Intel. Tomorrow is an elite ambush, and security is ready (+50% HP).",
+     "effect": "+20 Intel. Tomorrow's elite ambush has +50% HP.",
      "outcomes": [
       {
        "p": 1,
@@ -4420,7 +4420,7 @@
    "choices": [
     {
      "label": "Befriend the nephew",
-     "effect": "He follows you around chattering: +5% attack for 5 days.",
+     "effect": "+5% attack for 5 days. The nephew has joined your tour.",
      "outcomes": [
       {
        "p": 1,
@@ -4493,12 +4493,12 @@
    "id": "R1",
    "kind": "rare",
    "title": "Head Office is calling",
-   "sub": "Your own boss calls. Head Office sends two of its best.",
+   "sub": "Head Office has called. Someone has left a chair beside the telephone for the duration.",
    "art": "phone",
    "choices": [
     {
      "label": "Take the call",
-     "effect": "An Epic pick (Rare if no Epic is left). The call is long: -25% HP.",
+     "effect": "Take an Epic pick, or Rare if none remain. Lose 25% HP on the call.",
      "outcomes": [
       {
        "p": 1,
@@ -4517,7 +4517,7 @@
     },
     {
      "label": "Walk past",
-     "effect": "They will call back. They always do.",
+     "effect": "The telephone rings on the empty desk.",
      "walk": true,
      "outcomes": []
     }
@@ -4532,12 +4532,12 @@
    "id": "R2",
    "kind": "rare",
    "title": "The golden stapler",
-   "sub": "A legendary stapler. It staples copies.",
+   "sub": "The Golden Stapler is tethered to the desk. Dispatch says you may borrow it for your next filing.",
    "art": "stapler",
    "choices": [
     {
-     "label": "Take it",
-     "effect": "The next passive you pick comes with a second copy, up to its cap.",
+     "label": "Take the stapler",
+     "effect": "Your next passive pick comes with a second copy, up to the card's cap.",
      "outcomes": [
       {
        "p": 1,
@@ -4567,12 +4567,12 @@
    "id": "R3",
    "kind": "rare",
    "title": "The time clock",
-   "sub": "A clock that runs both ways.",
+   "sub": "The two slots on the clock stamp separate entries. Payroll says to keep either.",
    "art": "clock",
    "choices": [
     {
      "label": "Clock in twice",
-     "effect": "The next 2 days, you roll twice and keep either.",
+     "effect": "For the next 2 days, roll twice and keep either result.",
      "outcomes": [
       {
        "p": 1,
@@ -4589,7 +4589,7 @@
     },
     {
      "label": "Walk past",
-     "effect": "Time is money. Nobody has either.",
+     "effect": "You leave both slots free for the next shift.",
      "walk": true,
      "outcomes": []
     }
@@ -4604,12 +4604,12 @@
    "id": "R4",
    "kind": "rare",
    "title": "The defector",
-   "sub": "A rival employee wants out.",
+   "sub": "A rival employee has an exit form and would like their next manager to sign it.",
    "art": "defector",
    "choices": [
     {
      "label": "Recruit the defector",
-     "effect": "+15 Intel. Their file goes to Head Office (they join the roster when Field Agents open).",
+     "effect": "+15 Intel. The defector joins your roster when Field Agents open.",
      "outcomes": [
       {
        "p": 1,
@@ -4642,12 +4642,12 @@
    "id": "R5",
    "kind": "rare",
    "title": "The doppelganger",
-   "sub": "Someone in your clothes. With your badge.",
+   "sub": "Your Nemesis has sent someone in your clothes. The resemblance extends to the build.",
    "art": "mirror",
    "choices": [
     {
      "label": "Fight your double",
-     "effect": "An elite-lite fight against yourself. Win: a pick.",
+     "effect": "Fight an elite-lite copy of your build. Win for a pick.",
      "outcomes": [
       {
        "p": 1,
@@ -4688,12 +4688,12 @@
    "id": "R6",
    "kind": "rare",
    "title": "The office party",
-   "sub": "Everyone is at the punch bowl.",
+   "sub": "The rival has called the whole shift to the punch bowl. A sign on the return door says when.",
    "art": "party",
    "choices": [
     {
      "label": "Join the office party",
-     "effect": "No fights for 3 days, and Break Rooms heal 50% more.",
+     "effect": "For 3 days, department fights and ambushes become Break Rooms and those heal 50% more.",
      "outcomes": [
       {
        "p": 1,
@@ -4759,12 +4759,12 @@
    "id": "S2",
    "kind": "secret",
    "title": "The supply bunker",
-   "sub": "The good stationery. All of it.",
+   "sub": "A sealed container is waiting on a supply shelf. The inventory tag marks it Rare.",
    "art": "bunker",
    "choices": [
     {
-     "label": "Take one",
-     "effect": "A Rare Field Kit item.",
+     "label": "Take the Rare item",
+     "effect": "Take a Rare Field Kit item.",
      "outcomes": [
       {
        "p": 1,
@@ -4824,7 +4824,7 @@
    "choices": [
     {
      "label": "Choose an archived card",
-     "effect": "An Epic pick (Rare if no Epic is left).",
+     "effect": "Take an Epic pick, or Rare if no Epic is left.",
      "outcomes": [
       {
        "p": 1,

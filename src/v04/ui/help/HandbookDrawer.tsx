@@ -8,10 +8,11 @@ import type { CompanyState } from '../../engine/company';
 import { Drawer, Sheet } from '../paper';
 import { useBack } from '../nav';
 import { UiIcon } from '../art';
+import { KitButton } from '../kit';
 import './hub.css';
 import { handbookPage, type HandbookPage, type PageId } from './handbook';
 import type { NavTarget } from '../rooms';
-import { CHAPTERS, PAGE_TARGET, chapterOf, firstSentence, matches, questionOf } from './questions'; // v1.0 S6: question-first
+import { CHAPTERS, PAGE_TARGET, chapterOf, firstSentence, matches, pageParts, questionOf } from './questions'; // v1.0 S6: question-first
 import { pageHidden, pageLock } from './seen';
 import { EXPLAINER_PAGE } from './Help';
 import { TipsArchive } from '../polish/TipsArchive'; // v1.0 polish R-057
@@ -22,14 +23,17 @@ import { archiveOf } from '../polish/memoLog';
  * a worked example, and "Go there" when the page has a room.
  */
 export function HandbookPageView({ page, onGo }: { page: HandbookPage; onGo?: (t: NavTarget) => void }) {
-  const lead = firstSentence(page.body), rest = page.body.trim().slice(lead.length).trim();
+  const { lead, short, rest } = pageParts(page.body);
   const target = onGo ? PAGE_TARGET[page.id] : undefined;
   return <Sheet kind="memo" title={page.title} meta={[['Question', questionOf(page.id) ?? page.title], ['Chapter', chapterOf(page.id)?.title ?? 'General']]} className="v6h-page">
-    <p className="v6h-page-body"><b className="hh-answer">{lead}</b>{rest && <> {rest}</>}</p>
+    {/* I1 review: the bold answer, two short lines, the example, then the rest (it was a 7-line block) */}
+    <p className="v6h-page-body"><b className="hh-answer">{lead}</b>{short && <> {short}</>}</p>
     <p className="v6h-example"><b className="v6-label">Example</b> {page.example}</p>
-    {target && <button type="button" className="ds-btn ds-btn--primary ds-press hh-go" data-page-go onClick={() => onGo!(target)}>Go there</button>}
+    {rest && <p className="v6h-page-body hh-page-rest" data-page-rest>{rest}</p>}
+    {target && <KitButton variant="primary" wide className="hh-go" data-page-go onClick={() => onGo!(target)}>Go there</KitButton>}
   </Sheet>;
 }
+
 
 /** A screen's "?" sheet: its Handbook page, with a way into the full Handbook. */
 export function HandbookPageDrawer({ open, topic, onClose, onBook }: { open: boolean; topic: PageId; onClose: () => void; onBook: () => void }) {

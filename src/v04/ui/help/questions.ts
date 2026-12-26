@@ -106,3 +106,12 @@ export function matches(query: string, ...texts: (string | undefined)[]): boolea
   const words = norm(texts.filter(Boolean).join(' ')).split(' ');
   return q.every(w => words.some(t => t.startsWith(w)));
 }
+
+/** A page body as the answer (first sentence), up to two more sentences, and the rest. */
+export function pageParts(body: string): { lead: string; short: string; rest: string } {
+  const lead = firstSentence(body);
+  const after = body.trim().slice(lead.length).trim();
+  const sentences = after.match(/[^.!?]+[.!?]+(\s+|$)/g) ?? (after ? [after] : []);
+  const short = sentences.slice(0, 2).join('').trim();
+  return { lead, short, rest: after.slice(short.length).trim() };
+}

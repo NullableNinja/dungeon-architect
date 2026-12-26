@@ -16,6 +16,7 @@ import { dismissOutcome } from '../../engine/raid';
 import type { Act } from '../act';
 import { UiIcon, uiIconUrl, type UiIconName } from '../art';
 import type { TextSize } from '../a11y/textPrefs';
+import { KitButton } from '../kit';
 import { Drawer } from '../paper';
 import { EVERYTHING, type NavTarget } from '../rooms';
 import { play } from '../sound';
@@ -111,7 +112,7 @@ export function NextCard({ answer, onRun }: { answer: WhatNext; onRun: (s: NextS
     <span className="hh-next-k">What should I do next?</span>
     <b className="hh-next-t">All caught up</b>
     <span className="hh-next-m">Nothing needs you right now. Press Defend to raid again, or come back when your supervisors have earned.</span>
-    {answer.waiting && <span className="hh-next-wait">{answer.waiting}</span>}
+    <Wait w={answer.waiting} />
   </section>;
   return <section className="hh-next" data-next-answer={answer.kind} data-step={s.id} aria-label="What should I do next?">
     <span className="hh-next-k">What should I do next?</span>
@@ -120,14 +121,22 @@ export function NextCard({ answer, onRun }: { answer: WhatNext; onRun: (s: NextS
     <span className="hh-next-m">{s.why}</span>
     <div className="hh-next-foot">
       <span className={`hh-cost${s.free ? ' is-free' : ''}`}>{s.cost}</span>
-      <button type="button" className="ds-btn ds-btn--primary ds-press hh-next-go" data-next-go data-intro="next-step" onClick={() => onRun(s)}>{s.free ? 'Go' : 'Do it'}</button>
+      <KitButton variant="primary" className="hh-next-go" data-next-go data-intro="next-step" onClick={() => onRun(s)}>{s.free ? 'Go' : 'Do it'}</KitButton>
     </div>
     {answer.more.length > 0 && <ol className="hh-more" aria-label="Also worth doing">
       {answer.more.map(m => <li key={m.id} data-step={m.id}><button type="button" className="hh-more-row ds-press" onClick={() => onRun(m)}>
         <span><b>{m.text}</b><small>{m.cost}</small></span><Icon name="next" /></button></li>)}
     </ol>}
-    {answer.waiting && <span className="hh-next-wait">{answer.waiting}</span>}
+    <Wait w={answer.waiting} />
   </section>;
+}
+
+/** "Promotion · Might 60 of 70" with a bar (the lock / progress form; never a cut-off sentence). */
+function Wait({ w }: { w: WhatNext['waiting'] }) {
+  if (!w) return null;
+  return <div className="hh-next-wait" data-waiting><span>{w.text}</span>
+    <span className="hh-bar" role="progressbar" aria-label={w.text} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(w.progress * 100)}><i style={{ width: `${Math.round(Math.min(1, w.progress) * 100)}%` }} /></span>
+  </div>;
 }
 
 /** One quick setting: its name, then two options that apply at once (a 56 px row, lane 5 Settings ST-1). */

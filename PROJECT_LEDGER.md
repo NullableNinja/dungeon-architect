@@ -6174,6 +6174,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
 
+
+
 <!-- change: 20261226-claude-lint-dirs-001 -->
 ### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
@@ -6260,6 +6262,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-002.md).
 
 
+
+
 <!-- change: 20261226-claude-v1-s4-001 -->
 ### 20261226-claude-v1-s4-001 — S4: Gear rebuilt to Tommy's mock-up (Inventory, docked item card, Forge and Treasury in paper)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`, to I1.
@@ -6275,11 +6279,42 @@ Each commit must include at least one new change marker. Include date/time with 
 
 
 
+
 <!-- change: 20261226-claude-v1-i1-001 -->
 ### 20261226-claude-v1-i1-001 — I1: K1 kit, S3 Crew, S4 Gear and S5 HQ integrated into claude/v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (I1, UI integrator and design reviewer). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (d4f73b9), K1 (e642914), S3 (3964f36), S4 (93d679d) and S5 (f528f4f, a460f34). Only the ledger conflicted; both sides were kept and ids deduped.
 - Gates on 8d429055: tsc 0; vitest 2,608 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS for each merge. The board is still the live diorama. 390×844 shots and design notes are in the work log. [Work log](worklogs/claude/20261226-claude-v1-i1-001.md).
+
+<!-- change: 20261226-claude-v1-k1-004 -->
+### 20261226-claude-v1-k1-004 — K1: HUD on the kit, v2 sheets, deep-red legacy primaries
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's priorities 1–3.
+- **HUD:** `Hud.tsx` uses the kit's `RankRing` and `WalletPill`. The DOM and names are unchanged and the "+" is kept (decisions-008).
+- **Sheets:** every Drawer gets the v2 paper sheet with a kraft head and the display-face title. First-time explainers (the "New Title" card) become a gold-framed card. New kit pieces: `SheetBody`, `ExplainerCard`.
+- **Primaries:** theme09's stitched tomato primaries take the deep red with no stitch, CSS only: results "Next raid", Forge, "Auto-equip", "Collect all", the raid's Roll and Play.
+- **Contrast:** the v2 sheet head let axe measure two chips that were under AA (crew filter counts 3.97, staffing "Swap with" 2.96). Their text now uses `--ink-strong`.
+- **Gates:** tsc 0; full vitest 2599 passed, 0 failed; build 0; phone e2e 78/78, 0 flaky. [Work log](worklogs/claude/20261226-claude-v1-k1-004.md).
+
+<!-- change: 20261226-claude-v1-k1-005 -->
+### 20261226-claude-v1-k1-005 — K1: HUD numbers abbreviated, a wallet for the raid, walkthrough tab hiding
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- **HUD numbers:** the pills show full digits under 10,000 and `abbreviate` above, so 47,168 reads "47.2K" (lead, doc 70 §3.6.1). This adds an optional `format` prop on `system/Odometer.tsx`; the default is unchanged (flagged for R6).
+- **Wallet anywhere:** `Hud.tsx` exports `WalletPills` and `useWallet(company, onGo?)` for S2's raid HUD; without `onGo` the rows are text.
+- **Walkthrough tabs:** `MainBar` takes `hidden` for E6's walkthrough (absent tabs, slot kept, Defend always shows). The lead passes it once `introTabVisible` lands.
+- **Gates:** tsc 0; full vitest 2605 passed, 0 failed; build 0; phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-k1-005.md).
+
+<!-- change: 20261226-claude-v1-s3-003 -->
+### 20261226-claude-v1-s3-003 — S3 Crew: approved words and the doc 70 number ladder
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3), following I1's review rules.
+- The footer reads "N empty posts". Its one primary is **Fill every paying post**, with the bill first. The Posts sheet is "All posts" in the menu. No "desk" appears in Crew or the monster file.
+- Crew numbers use the engine's suffix ladder, with the suffix drawn heavier. Lock chips wait for E8's engine read.
+- Gates: tsc 0; vitest 2,576 passed / 180 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-003.md).
+
+<!-- change: 20261226-claude-v1-s3-004 -->
+### 20261226-claude-v1-s3-004 — merge `claude/v1-build` (36a8227) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-004.md).
+
+
 
 <!-- change: 20261226-claude-v1-town-001 -->
 ### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
@@ -6320,6 +6355,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-005 — Town lamp proportions from the art library
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7).
 - The lamp reads `w`/`h` from `ART_LIBRARY.town.lamp`, ready for A1's S lamp (120×560). [Work log](worklogs/claude/20261226-claude-v1-town-005.md).
+
+
 
 <!-- change: 20261226-claude-v1-s4-002 -->
 ### 20261226-claude-v1-s4-002 — S4: Gear meets I1's holds: no hard-coded colours, one red primary, gold once bones are merged
@@ -6490,6 +6527,92 @@ Each commit must include at least one new change marker. Include date/time with 
 - Takes A1's revised `art-source/bestiary-library/spec.json` and `README.md` (`claude/v1-a1` e6d34969) before ChatGPT starts. The new names match E4's room: `frame_<grade>` 240×260 with a clear window, `wing_<wing>` 256 px stickers, `poster_paper`, `folder_classified`, `bio_frame` and `accessory_<grade>`.
 - Still 19 files; the validator is unchanged. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-002.md).
 
+<!-- change: 20261226-codex-town-s3-001 -->
+### 20261226-codex-town-s3-001 — Town street repaint S3
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s3`, base `25400903`.
+- Painted Uptown's five facades, their lighting and motions, and six pieces of street dressing including seamless bunting. Delivered 24 lossless layers with exact source and runtime dimensions. [Display-size gallery and A4 proof](art-source/town-library/gallery/s3-street.webp).
+- S3 validator `PASS: 24 files`, independent `PASS: 98 files`, and S1–S3 scratch union `PASS: 113 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four art-processor tests and outline check passed. [Work log](worklogs/codex/20261226-codex-town-s3-001.md).
+
+<!-- change: 20261226-codex-town-s3-sync-001 -->
+### 20261226-codex-town-s3-sync-001 — reconcile the Town S3 ledger with the lead
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `1d7e3766` into `codex/town-s3`.
+- Kept the complete lead ledger and the Town batch revision entries. [Work log](worklogs/codex/20261226-codex-town-s3-sync-001.md).
+
+<!-- change: 20261226-codex-town-s3-staging-001 -->
+### 20261226-codex-town-s3-staging-001 — isolate the Town repaint until the runtime table switches
+- Date: 2026-12-26 UTC. Actor: Codex. Town S3, codex/town-s3.
+- Kept the active Town art byte-for-byte. Isolated 24 reviewed repaint pairs and their v2 manifest so the old overlay boxes cannot display the full-canvas replacements.
+- Kept all lead and batch ledger entries. [Work log](worklogs/codex/20261226-codex-town-s3-staging-001.md).
+
+<!-- change: 20261226-codex-town-s3-final-sync-001 -->
+### 20261226-codex-town-s3-final-sync-001 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 652a5c6c into codex/town-s3.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s3-final-sync-001.md).
+
+<!-- change: 20261226-codex-town-s3-final-sync-002 -->
+### 20261226-codex-town-s3-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/town-s3.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s3-final-sync-002.md).
+
+<!-- change: 20261226-codex-town-s2-001 -->
+### 20261226-codex-town-s2-001 — Town street repaint S2
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s2`, base `5ccefcff`.
+- Repainted Forge, Treasury, HR, Memo and Temp Agency as 26 lossless layered assets with matching alpha and doorway/emblem metadata. [Display-size gallery and A4 crop](art-source/town-library/gallery/s2-street.webp).
+- S2 validator `PASS: 26 files`, cumulative independent `PASS: 99 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four processor tests and outline check passed. [Work log and manifest reconciliation](worklogs/codex/20261226-codex-town-s2-001.md).
+
+<!-- change: 20261226-codex-town-s2-sync-001 -->
+### 20261226-codex-town-s2-sync-001 — reconcile the Town S2 ledger with the lead
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `8b05bb89` into `codex/town-s2`.
+- Kept the complete lead ledger and the Town batch revision entries. [Work log](worklogs/codex/20261226-codex-town-s2-sync-001.md).
+
+<!-- change: 20261226-codex-town-s2-staging-001 -->
+### 20261226-codex-town-s2-staging-001 — isolate the Town repaint until the runtime table switches
+- Date: 2026-12-26 UTC. Actor: Codex. Town S2, codex/town-s2.
+- Kept the active Town art byte-for-byte. Isolated 26 reviewed repaint pairs and their v2 manifest so the old overlay boxes cannot display the full-canvas replacements.
+- Kept all lead and batch ledger entries. [Work log](worklogs/codex/20261226-codex-town-s2-staging-001.md).
+
+<!-- change: 20261226-codex-town-s2-final-sync-001 -->
+### 20261226-codex-town-s2-final-sync-001 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 652a5c6c into codex/town-s2.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s2-final-sync-001.md).
+
+<!-- change: 20261226-codex-town-s2-final-sync-002 -->
+### 20261226-codex-town-s2-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/town-s2.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s2-final-sync-002.md).
+
+<!-- change: 20261226-codex-town-s1-001 -->
+### 20261226-codex-town-s1-001 — Town street repaint S1
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s1`, base `32d59da5`.
+- The Elevator, Tavern, Head Office and fenced lot use the shared 900 px camera. Three lit facades, the dusk skyline layers, wet cobbles, lamp and atmospheric effects deliver 32 layered masters and matching lossless runtime WebPs. The v2 manifest records painted emblems and doorways.
+- S1 validator `PASS: 32 files`, cumulative `PASS: 104 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four processor tests and outline check passed. [A4 phone comparisons and seam crops](art-source/town-library/gallery/s1-street.webp) · [Work log](worklogs/codex/20261226-codex-town-s1-001.md).
+
+<!-- change: 20261226-codex-town-s1-sync-001 -->
+### 20261226-codex-town-s1-sync-001 — sync S1 with the v0.31.0 release record
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `5ccefcff` into `codex/town-s1`.
+- Kept the lead’s v1.0 build plan and v0.31.0 release record and the S1 art entry. [Work log](worklogs/codex/20261226-codex-town-s1-sync-001.md).
+
+<!-- change: 20261226-codex-town-s1-sync-002 -->
+### 20261226-codex-town-s1-sync-002 — reconcile the Town S1 ledger with the lead
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `1d7e3766` into `codex/town-s1`.
+- Kept the complete lead ledger and the Town batch revision entries. [Work log](worklogs/codex/20261226-codex-town-s1-sync-002.md).
+
+<!-- change: 20261226-codex-town-s1-staging-001 -->
+### 20261226-codex-town-s1-staging-001 — isolate the Town repaint until the runtime table switches
+- Date: 2026-12-26 UTC. Actor: Codex. Town S1, codex/town-s1.
+- Kept the active Town art byte-for-byte. Isolated 32 reviewed repaint pairs and their v2 manifest so the old overlay boxes cannot display the full-canvas replacements.
+- Kept all lead and batch ledger entries. [Work log](worklogs/codex/20261226-codex-town-s1-staging-001.md).
+
+<!-- change: 20261226-codex-town-s1-final-sync-001 -->
+### 20261226-codex-town-s1-final-sync-001 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 652a5c6c into codex/town-s1.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s1-final-sync-001.md).
+
+<!-- change: 20261226-codex-town-s1-final-sync-002 -->
+### 20261226-codex-town-s1-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/town-s1.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s1-final-sync-002.md).
+
 <!-- change: 20261226-claude-chatgpt-item32-003 -->
 ### 20261226-claude-chatgpt-item32-003 — Bestiary art brief: frames sit over the portrait (wording only)
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Takes A1's fd2a3d96 copy of `art-source/bestiary-library/spec.json` and `README.md`. Ids and sizes are unchanged. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-003.md).
@@ -6507,15 +6630,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates on the merged build:** tsc 0; vitest 2620 passed / 180 skipped; LONG_GUARDS and replay 62/62. Full gates follow in `release.sh 0.32.0`. [Work log](worklogs/claude/20261226-claude-v0320-001.md).
 
 
-<!-- change: 20261226-claude-v1-k1-004 -->
-### 20261226-claude-v1-k1-004 — K1: HUD on the kit, v2 sheets, deep-red legacy primaries
-- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's priorities 1–3.
-- **HUD:** `Hud.tsx` uses the kit's `RankRing` and `WalletPill`. The DOM and names are unchanged and the "+" is kept (decisions-008).
-- **Sheets:** every Drawer gets the v2 paper sheet with a kraft head and the display-face title. First-time explainers (the "New Title" card) become a gold-framed card. New kit pieces: `SheetBody`, `ExplainerCard`.
-- **Primaries:** theme09's stitched tomato primaries take the deep red with no stitch, CSS only: results "Next raid", Forge, "Auto-equip", "Collect all", the raid's Roll and Play.
-- **Contrast:** the v2 sheet head let axe measure two chips that were under AA (crew filter counts 3.97, staffing "Swap with" 2.96). Their text now uses `--ink-strong`.
-- **Gates:** tsc 0; full vitest 2599 passed, 0 failed; build 0; phone e2e 78/78, 0 flaky. [Work log](worklogs/claude/20261226-claude-v1-k1-004.md).
-
 <!-- change: 20261226-claude-v1-s2-006 -->
 ### 20261226-claude-v1-s2-006 — S2: K1's kit; gold + opens the wallet sheet; N8 odds; walkthrough names; E3 tileDecor; E2 mirrored
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on I1's rulings. Merges claude/v1-ui. Display and seams only: no engine, save or replay change, and the shipped board's art and geometry are unchanged. [Work log](worklogs/claude/20261226-claude-v1-s2-006.md).
@@ -6525,14 +6639,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (82425188), K1 (1b87b59), S2 (1c09a1d) and S5 (0c89b89). BoardStage gains only opt-in props and attributes.
 - Gates on e7b056f7: tsc 0; vitest 2,648 passed, 2 failed (inherited from v1-build 82425188, reproduced there and reported), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-004.md).
-
-<!-- change: 20261226-claude-v1-k1-005 -->
-### 20261226-claude-v1-k1-005 — K1: HUD numbers abbreviated, a wallet for the raid, walkthrough tab hiding
-- Date: 2026-12-26 UTC. Actor: Claude (K1).
-- **HUD numbers:** the pills show full digits under 10,000 and `abbreviate` above, so 47,168 reads "47.2K" (lead, doc 70 §3.6.1). This adds an optional `format` prop on `system/Odometer.tsx`; the default is unchanged (flagged for R6).
-- **Wallet anywhere:** `Hud.tsx` exports `WalletPills` and `useWallet(company, onGo?)` for S2's raid HUD; without `onGo` the rows are text.
-- **Walkthrough tabs:** `MainBar` takes `hidden` for E6's walkthrough (absent tabs, slot kept, Defend always shows). The lead passes it once `introTabVisible` lands.
-- **Gates:** tsc 0; full vitest 2605 passed, 0 failed; build 0; phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-k1-005.md).
 
 <!-- change: 20261226-claude-v1-s4-003 -->
 ### 20261226-claude-v1-s4-003 — S4: Gear on K1's kit, and the five-currency wallet
@@ -6592,6 +6698,332 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged K1 (8606324), S4 (b7a70a2), S5 (b57ed31), S6 (abb16df) and S7 (41d8ba1). The V04App import conflict (S4 wallet vs S6 HelpMenu) was resolved by keeping both. Ledger blocks were verified against every source branch. No board change.
 - Gates on 18617a5c: tsc 0; vitest 2,657 passed, 2 failed (inherited from v1-build 82425188), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-005.md).
 
+<!-- change: 20261226-claude-v1-a1-001 -->
+### 20261226-claude-v1-a1-001 — A1: the art pipeline is ready for the Town repaint (manifest v2, seam test, emblem and door boxes)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1, doc 78). Branch `claude/v1-a1`.
+- `validate.py` builds on Codex's #77 version (identical lines, so they merge cleanly) and adds three things:
+  - the 512 px seam test centred on the wrap;
+  - a repainted id replaces all of its T rows;
+  - S runtime files may be the processor output.
+- `process-v05-art.py`:
+  - adds the skyline depths and the fog to TOWN_STRIPS;
+  - bakes the die-cut edge only for `edge: true`;
+  - writes the `emblem` and `door` boxes into artLibrary.json `town`;
+  - drops the legacy rows of repainted ids;
+  - handles parts-only pieces (chimney smoke, embers).
+- Evidence:
+  - new `tests/test_town_art_pipeline.py` OK (8) and `tests/test_art_processor.py` OK (4);
+  - the repo Town validator gives PASS: 94 files;
+  - `tsc` 0; full vitest 193 files and 2572 tests passed (34 files skipped, the existing opt-in suites).
+- On a scratch copy of S1, the processed runtime is 2.1 MB, down from 11 MB.
+- **S1 (#77) needs two fixes before merge:**
+  - the skyline-mid seam is smeared (detail 0.45);
+  - five legacy T1 rows (tavern mug, head office time clock) must go.
+  [Work log](worklogs/claude/20261226-claude-v1-a1-001.md).
+
+<!-- change: 20261226-claude-v1-a1-002 -->
+### 20261226-claude-v1-a1-002 — A1: `TownPiece` gains optional `emblem` and `door` boxes (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a type change only in `src/v04/engine/artLibrary.ts`, so that S7 can read the repaint's boxes. `tsc` 0. [Work log](worklogs/claude/20261226-claude-v1-a1-002.md).
+
+<!-- change: 20261226-claude-v1-a1-003 -->
+### 20261226-claude-v1-a1-003 — A1: spec-driven art intake for the Bestiary (B1, 19 files) and live events (E1, 31 files)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- Each library has a `spec.json` and a README brief:
+  - `art-source/bestiary-library/`: doc 75 §8 P1;
+  - `art-source/events-library/`: the doc 72 §11 MVP slice, covering Shred Week, the Shredder, Fire Drill, Rain Check and the finale.
+- New `art-source/intake/validate_intake.py` checks:
+  - manifest against spec, master tree, size and alpha;
+  - no white rim, and a bake margin for edge rows;
+  - frame windows clear, 9-slice corners painted, frames distinct.
+- The processor gains `intake()`, which writes runtime files at the spec's runtime size and `artLibrary.json[bestiary|events]`. The bake tool covers `edge: true` rows.
+- Evidence:
+  - `tests/test_art_intake.py` OK (5); the Town pipeline tests OK (8); the processor tests OK (4);
+  - processor on the repo: artLibrary.json byte-identical; bake check unchanged (594/0).
+- The ChatGPT queue rows are proposed to the lead, not added. [Work log](worklogs/claude/20261226-claude-v1-a1-003.md).
+
+<!-- change: 20261226-claude-v1-a1-004 -->
+### 20261226-claude-v1-a1-004 — A1: Town S1–S3 reviewed on a combined tree; validator gains the lit-glow rule
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- The S1, S2 and S3 PRs (#77–#79) were composed into one tree and validated and processed together: 101 files, 3.9 MB processed, all 13 departments with emblem and door.
+- Two validator changes:
+  - a fully repainted T batch counts as delivered;
+  - new rule: at least 3% of a repaint lit layer's changed pixels reach L* 75.
+- Verdict: changes needed.
+  - #77 (S1) still has the skyline-mid seam and the five legacy rows.
+  - The lit windows of HR, Memo and Temp Agency (#78) and of Careers, Branch Offices and Occupational Health (#79) are flat olive, with 0–1.7% glow against 4.6–26% for the rest.
+  - #78 and #79 are not stacked on S1, so their manifests conflict.
+- Evidence: `tests/test_town_art_pipeline.py` OK (9); repo Town validator PASS: 94. [Work log](worklogs/claude/20261226-claude-v1-a1-004.md).
+
+<!-- change: 20261226-claude-v1-a1-005 -->
+### 20261226-claude-v1-a1-005 — A1: art tests no longer leave `__pycache__` in art-source
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a test-only change. The two A1 tests pass (9 and 5), and `git status` is clean afterwards. [Work log](worklogs/claude/20261226-claude-v1-a1-005.md).
+
+<!-- change: 20261226-claude-v1-a1-006 -->
+### 20261226-claude-v1-a1-006 — A1: Town repaint staging reviewed; `compose_repaint.py` folds the staged S1–S3 into the v2 library
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- The new heads (#77 c3f15c24, #78 ebcafa9a, #79 93a18d07) stage the repaint beside the live library and change no pixels.
+- The new `art-source/town-library/compose_repaint.py` composes them into the canonical v2 library: 82 repaint rows, 101 entries.
+- The A1 validator still fails on the art:
+  - the skyline-mid seam (0.45);
+  - six flat lit layers (glow 0–1.7%).
+- With those set aside, the library passes (101 files).
+- At integration A1 keeps its own validator and runs the script. Codex needs to make only the pixel fixes. [Work log](worklogs/claude/20261226-claude-v1-a1-006.md).
+
+<!-- change: 20261226-claude-v1-a1-007 -->
+### 20261226-claude-v1-a1-007 — A1: Bestiary B1 spec fitted to E4's room (runtime file names, polaroid frames, wing pictures)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`. Nothing had been delivered yet.
+- The ids are now the names E4's room loads (`claude/v1-e4` f8a9876):
+  - `frame_<grade>`, 240×260, window (12, 12, 216, 216);
+  - `wing_<wing>`, 256 px pictures at runtime 128;
+  - `poster_paper`, `folder_classified`, `bio_frame`;
+  - new for ART-B3: `accessory_<grade>`.
+- Still 19 files. `tests/test_art_intake.py` OK.
+- **Queue item 32 needs these files** before ChatGPT starts. [Work log](worklogs/claude/20261226-claude-v1-a1-007.md).
+
+<!-- change: 20261226-claude-v1-a1-008 -->
+### 20261226-claude-v1-a1-008 — A1: Bestiary B1 brief says the frames are laid over the portrait (E4b's dossier)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). This changes wording only; ids and sizes are the same. The window stays fully transparent, matching the validator. `tests/test_art_intake.py` OK. [Work log](worklogs/claude/20261226-claude-v1-a1-008.md).
+
+<!-- change: 20261226-claude-v1-a1-009 -->
+### 20261226-claude-v1-a1-009 — A1: Town repaint S1–S3 integrated and processed (101 files, 4.0 MB); seam and glow rules warn
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1), at the lead's request (Tommy asked to merge now). Branch `claude/v1-a1`.
+- Merges, in order:
+  - claude/v1-build 82425188 (v0.32.0);
+  - #77 codex/town-s1 a51e2a8f, #78 codex/town-s2 ade1ff93, #79 codex/town-s3 d6def586.
+- Integration:
+  - `compose_repaint.py` folded the staged repaint into the v2 manifest (101 entries);
+  - the processor regenerated `src/v04/art/v05/town/` (about 24 MB lossless down to 3.9 MB) and `artLibrary.json` `town` (41 pieces, 17 animated parts, emblem and door on all 13 departments).
+- Validator: `PASS: 101 files (7 art warnings; --strict fails them)`.
+- **Codex follow-ups** (the seven warnings):
+  - `skyline-mid-base`: smeared seam (0.45);
+  - flat lit layers: `mergers-lit` 0.0%, `memo-lit` 1.7%, `tempagency-lit` 0.3%, `training-lit` 0.3%, `branches-lit` 0.0%, `clinic-lit` 0.2% (need 3%).
+- Evidence:
+  - Python art tests OK (10, 5, 4); `tsc` 0;
+  - full vitest 2618 passed and 2 failed; both failures predate this work (they fail the same on v1-build 82425188): `art-int-scenes` callcentre text, `ca1-art-wiring` stand-in table.
+  [Work log](worklogs/claude/20261226-claude-v1-a1-009.md).
+
+<!-- change: 20261226-claude-v1-a1-010 -->
+### 20261226-claude-v1-a1-010 — A1: processed runtime for merged Competitor Analysis art (batches 3–5) and stage panels (separate, droppable commit)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- The same processor run produced 150 runtime files (4.8 MB) from sources v1-build already holds: competitor agents, busts, CEOs, doors and kits, and biome walk, secret and event panels.
+- Other changes: the `competitor` section of `artLibrary.json`; 13 CEO files baked (608/608, 2 CSS fallbacks).
+- `ca1-art-wiring` still needs the 61 ids added to `standIns.ts` (not A1-owned); it fails the same on v1-build. [Work log](worklogs/claude/20261226-claude-v1-a1-010.md).
+
+<!-- change: 20261226-claude-town-repaint-001 -->
+### 20261226-claude-town-repaint-001 — Town repaint (PRs #77, #78, #79) merged and wired into Town A4 at full-canvas sizing
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy asked to review and merge #77, #78 and #79 in that order and wire them into A4 in the same change.
+- **Merge:** A1 merged the PR heads in order into `claude/v1-a1` (0f1e2d1): #77 a51e2a8f, #78 ade1ff93, #79 d6def586.
+  - Both sides of every ledger conflict were kept.
+  - `compose_repaint.py` folded `manifest-s1/s2/s3.json` (82 repaint rows) into the v2 library.
+  - The repaint was registered in `tools/process-v05-art.py`, and the runtime was regenerated: 101 files, 4.0 MB.
+  - Validator PASS. The seam and lit-glow rules only warn.
+- **Wiring (`ui/town/TownScreen.tsx`, `town.css`):**
+  - when the repaint is in the build (`PAINTED`), the street draws the painted sky, the three skyline strips with their own parallax, and fog, in place of the gradient sky and back row of facades;
+  - repaint facades (they carry a door box) draw their lit layer as a painted replacement: positioned on the full canvas, normal blend, no tint;
+  - the painted lamp's lit glass is drawn;
+  - the street is padded so the neighbours peek in about 55 px each side at 390, as in the proofs.
+- **Checked at 390×844** on the fresh, 3h and v022-40h saves, every stop (13 on the 40h save), against the PR proofs:
+  - one ground line and scale across every facade;
+  - lit windows and open doors;
+  - the door pool centred on the door box;
+  - tap targets: building at least 190×297, arrows 56×56, Directory 103×44, Go in at least 128 px wide.
+- **Known follow-ups for Codex** (from A1's review; the pixels are unchanged in the PRs): the `skyline-mid` seam (0.45, needs 0.5), and flat lit layers on mergers, memo, tempagency, training, branches and clinic.
+- **Gates:**
+  - tsc 0;
+  - vitest 2618 passed, 2 failed. The 2 are pre-existing on `claude/v1-build` and come from Codex's copy and competitor-art merges; H1 is fixing them;
+  - town/lint tests 40/40;
+  - phone e2e town, tabs, first-session and dungeons-first: 41/41. [Work log](worklogs/claude/20261226-claude-town-repaint-001.md).
+
+<!-- change: 20261226-claude-v1-k1-006 -->
+### 20261226-claude-v1-k1-006 — Q1-003: Defend names the empty boss room, from the board's read (lead-owned defend.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit because `defend.ts` is lead-owned (doc 78 §2).
+- **Empty room:** read from the gate's posts (`emptyBossGate`, the board's read), so the Defend tab and the board cannot disagree. A posted gate that the preview could not simulate reads Risky.
+- **Status:** the room is named, e.g. "Mini-boss room empty".
+- **Test:** `tests/v10-navigation.test.tsx` 22/22. [Work log](worklogs/claude/20261226-claude-v1-k1-006.md).
+
+<!-- change: 20261226-claude-v1-k1-007 -->
+### 20261226-claude-v1-k1-007 — K1: one rule for the second wallet pill (Q1-009), HUD numbers to N1–N2, S7's kit requests
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- **Second pill (Q1-009):** gold always; souls everywhere except the Treasury (gems) and the Forge (bones).
+- **HUD numbers:** full digits under 10,000, then 3 significant figures with doc 70's names ("47.2K", "1.67M"). `tests/v092-saves-safety.test.tsx` now reads the pill through `hudText`.
+- **S7's requests:**
+  - heading `level` on `RoomHead`/`StreetHead` (h2 by default on the street);
+  - `StreetArrow` with `count` and `disabled`;
+  - `KitButton variant="buy"`.
+- **Ledger:** removes two identical duplicate entries left by merge b5601b6.
+- **Gates:**
+  - tsc 0; build 0; phone e2e 78/78.
+  - Full vitest 2626 passed. Two failures, `art-int-scenes` and `ca1-art-wiring`, also fail on clean `claude/v1-build` 8242518; they are not from this branch. [Work log](worklogs/claude/20261226-claude-v1-k1-007.md).
+
+<!-- change: 20261226-claude-v1-town-009 -->
+### 20261226-claude-v1-town-009 — Town checked against A1's S1–S3 art; bunting behind the facades
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- I tested A1's processed art (`claude/v1-a1` 0fb0c5e9) in a throwaway merge. The skyline, `memo`, doors, lamp and parts all draw with no code change.
+- On this branch, the bunting now hangs behind the facades and higher, as in the mock.
+- Shots and notes: [work log](worklogs/claude/20261226-claude-v1-town-009.md).
+
+<!-- change: 20261226-claude-v1-s3-005 -->
+### 20261226-claude-v1-s3-005 — merge `claude/v1-ui` (381e9cc, K1's kit) and `claude/v1-build` (9c83b12) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-005.md).
+
+<!-- change: 20261226-claude-v1-s3-006 -->
+### 20261226-claude-v1-s3-006 — merge `claude/v1-build` (9c83b12) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. [Work log](worklogs/claude/20261226-claude-v1-s3-006.md).
+
+<!-- change: 20261226-claude-v1-s3-007 -->
+### 20261226-claude-v1-s3-007 — S3 burst 2: Crew on K1's kit, three facts per card, Staffing plan sizes, contract secondary
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3), from I1's review.
+- The Crew footer is the kit's `FootBar` with a `KitButton` primary, "Fill every paying post". Cards use the kit's portrait-card classes. The card foot is the status ("On duty" / "Break room"), so D13 no longer shows twice.
+- **Staffing plan drawer** (held for R3):
+  - the "PWR" chips became "Power";
+  - the Rebalance checkbox and the "temps" term are now 44 px;
+  - the e2e size check is restored.
+- The contract card's Sign button is secondary.
+- Gates: tsc 0; vitest 2,610 passed / 180 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-007.md).
+
+<!-- change: 20261226-claude-v1-s3-008 -->
+### 20261226-claude-v1-s3-008 — S3 Crew: the mock-up's words restored ("open desks", Staffing plan), per the lead's 17:10 ruling
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- The footer is the kit's `FootBar`, "N open desks", with the Staffing plan as the one primary. Staff every desk (bill first) is back in the menu, and "desk" wording is back. The kit, the numbers and the card changes stay. [Work log](worklogs/claude/20261226-claude-v1-s3-008.md).
+
+<!-- change: 20261226-claude-v1-s3-009 -->
+### 20261226-claude-v1-s3-009 — merge `claude/v1-build` (8242518, v0.32.0) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with the duplicate change ids removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-009.md).
+
+<!-- change: 20261226-claude-v1-s3-010 -->
+### 20261226-claude-v1-s3-010 — merge `claude/v1-ui` (4dc220f) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-010.md).
+
+<!-- change: 20261226-claude-v1-s3-011 -->
+### 20261226-claude-v1-s3-011 — S3 shots refreshed on the merged head; two upstream art test failures recorded
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- Mock-up | before | after shots regenerated.
+- Gates: tsc 0; phone e2e 155 passed / 1 skipped; vitest 2,638 passed / 2 failed / 180 skipped. The 2 failures (art-int-scenes, ca1-art-wiring) also fail on `claude/v1-build` 8242518 alone. [Work log](worklogs/claude/20261226-claude-v1-s3-011.md).
+
+<!-- change: 20261226-claude-v1-s2-007 -->
+### 20261226-claude-v1-s2-007 — S2: toasts below the HUD; the first-raid card at a third of the board; kit primaries; odds by role; useTileScreenPos
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on I1's notes and E3's request. Display and seams only. [Work log](worklogs/claude/20261226-claude-v1-s2-007.md).
+
+<!-- change: 20261226-claude-v1-i1-006 -->
+### 20261226-claude-v1-i1-006 — I1: K1 HUD and Defend names, S3 Crew (mock-up words), S2 compact party card, S5 fresh HQ, S7 bunting in claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (59a585a, with lead-file commit 9efb77a), S7 (e301f80), S3 (00c0fd2, hold released), S2 (4fdc644) and S5 (c0e922b). The v1-build e6eaee62 Town conflict went back to S7. S6 6b1ad83 was dropped before pushing because it breaks the a11y e2e (.hh-next-k contrast 2.96) and went back to S6.
+- Gates on bb2e5504: tsc 0; vitest 2,661 passed, 2 failed (inherited from v1-build), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-006.md).
+
+<!-- change: 20261226-claude-v1-town-010 -->
+### 20261226-claude-v1-town-010 — merge `claude/v1-build` into `claude/v1-town` (daily)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-010.md).
+
+<!-- change: 20261226-claude-v1-town-011 -->
+### 20261226-claude-v1-town-011 — merge K1's kit (`claude/v1-k1` 59a585a) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). This brings in the StreetHead level, the StreetArrow count/disabled and the KitButton buy variant.
+- Both ledger sides are kept; there are no duplicate ids. [Work log](worklogs/claude/20261226-claude-v1-town-011.md).
+
+<!-- change: 20261226-claude-v1-town-012 -->
+### 20261226-claude-v1-town-012 — Town on K1's StreetHead, StreetArrow (count, disabled) and the buy button
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- The Town's own head, arrows and mustard button are replaced by the kit's. The Town now only places them.
+- Gates: tsc 0; full phone e2e 78/78; vitest 2,627 passed and 2 failed. The two failing art tests fail identically on `origin/claude/v1-build` and are not Town code. [Work log](worklogs/claude/20261226-claude-v1-town-012.md).
+
+<!-- change: 20261226-claude-v1-town-013 -->
+### 20261226-claude-v1-town-013 — merge `claude/v1-build` e6eaee62 (the lead's Town repaint wiring); reconcile with the kit Town
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), at I1's request.
+- Kept from the lead: the painted sky, the skyline strips, fog, the painted lit facades, the lamp glass and the full-canvas framing. Kept from this branch: the kit head, arrows and buttons, the walkthrough hook, and the bunting behind the facades. One skyline implementation remains.
+- Gates: tsc 0; vitest 2,627 passed and 2 failed (the art tests already failing on v1-build); full phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-town-013.md).
+
+<!-- change: 20261226-codex-competitor-copy-2-001 -->
+### 20261226-codex-competitor-copy-2-001 — Competitor Analysis copy, round two
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 28, `codex/competitor-copy-2`.
+- Reconciled Doc 64 holds against current event ops and boardroom rules. Added runtime-keyed copy for outcomes, cards, policies, rivals, CEOs, elite traits and premises, plus neutral Walk past variants. Claude owns integration.
+- TypeScript and production build passed. The content, system and Site Visit suites passed 162/162. [Work log](worklogs/codex/20261226-codex-competitor-copy-2-001.md).
+
+<!-- change: 20261226-codex-competitor-copy-2-final-sync-001 -->
+### 20261226-codex-competitor-copy-2-final-sync-001 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 652a5c6c into codex/competitor-copy-2.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-competitor-copy-2-final-sync-001.md).
+
+<!-- change: 20261226-codex-competitor-copy-2-final-sync-002 -->
+### 20261226-codex-competitor-copy-2-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/competitor-copy-2.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-competitor-copy-2-final-sync-002.md).
+
+<!-- change: 20261226-claude-pr80-001 -->
+### 20261226-claude-pr80-001 — PR #80 merged: the Competitor Analysis copy, with Part A applied to the runtime
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy asked me to apply and verify #80's pending runtime copy.
+- Merged `codex/competitor-copy-2` @ cf3fabbf, keeping both sides of the ledger.
+- Ran `node tools/copy/apply-competitor-copy.mjs`. It applied 108 lines (CEOs 5, events 103) to `src/v04/content/siteVisit/siteVisitEvents.json` and `siteVisitRivals.json`, leaving 0 kept for numbers, 0 for holds and 0 for choice counts.
+- **Checks:**
+  - `--check --verbose` exits 0;
+  - `check-competitor-copy.mjs` PASS;
+  - `tests/site-visit-copy2.test.tsx`: its CEO line count goes from 23 to 24, since the PR cleared the last hold.
+- **Part B is a follow-up** (assigned to E4b):
+  - extend the applier's mappings to the copy categories it has no field for: 53 outcome lines, 52 card effects, 12 evolved flavours, 6 policy sets, rival signs and gossip, CEO phase names and hints, 22 trait lines, Nemesis and Acting CEO lines, premises names;
+  - map the 4 pact choices and PC1/PC2;
+  - add the room-neutral Walk past line before Bullseye's room reveal.
+- **Gates:** tsc 0; vitest 2617 passed. The 2 remaining failures are the known v1-build ones (art-int-scenes, ca1-art-wiring) that H1 is fixing. [Work log](worklogs/claude/20261226-claude-pr80-001.md).
+
+<!-- change: 20261226-claude-pr80-002 -->
+### 20261226-claude-pr80-002 — fix: the PR #80 copy test expects Holdings' phase-2 line now that its hold is cleared
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- The previous commit (acb4cac) updated the line count but left `ceoPhaseQuote({ chapter: 8 })` expecting `undefined`. It now expects `COPY.ceos.holdings.phase2`.
+- `tests/site-visit-copy2.test.tsx` passes 14/14. [Work log](worklogs/claude/20261226-claude-pr80-002.md).
+<!-- change: 20261226-codex-store-kit-001 -->
+### 20261226-codex-store-kit-001 — Store art and PWA icon set
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 27, codex/store-kit.
+- Delivered six horned-briefcase PNGs, a Town splash, Foundry composition and transparent wordmark. The validator verifies the maskable safe zone and asset geometry.
+- Store art validator passed all nine assets. Required tests 119/119, processor 4/4, typecheck and build passed. [Contact sheet](art-source/store-kit/contact.webp) · [Work log](worklogs/codex/20261226-codex-store-kit-001.md).
+
+<!-- change: 20261226-codex-store-kit-final-sync-002 -->
+### 20261226-codex-store-kit-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/store-kit.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-store-kit-final-sync-002.md).
+
+<!-- change: 20261226-claude-pr87-001 -->
+### 20261226-claude-pr87-001 — PR #87 merged: the store kit and PWA icons; the 1024 store icon is kept out of the offline cache
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy asked me to review #87's store and PWA assets.
+- Merged `codex/store-kit` @ ed858160, keeping both sides of the ledger.
+- **Reviewed:**
+  - icons 192, 512, maskable-512, 1024, apple-touch and favicon are opaque PNGs at their exact sizes; the maskable art sits inside the safe zone (radius 195.93 of 204.80 px);
+  - the favicon reads at 16 px;
+  - the splash is 1290×2796 with a clear sky for the logo; the feature graphic is 1024×500; the wordmark is 1600×480;
+  - `art-source/store-kit/validate.py` PASS.
+- **One fix:** `icons/icon-1024.png` (658 KB) is a store-listing asset, but the service worker would have precached it on every install. `scripts/sw-precache.mjs` SKIP now covers `(icon|maskable)-(512|1024)`. dist/sw.js now lists only icon-192.
+- **Gates:** platform/PWA tests 24/24; build OK. [Work log](worklogs/claude/20261226-claude-pr87-001.md).
+
+<!-- change: 20261226-claude-v1-k1-008 -->
+### 20261226-claude-v1-k1-008 — K1: ItemTile passes axe label-in-name (WCAG 2.5.3), for S4's Gear
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- The tile's name now starts with its visible text ("Lv 21 M, Performance Bow, Mythic, worn by Rivet"), and the foot's spans carry real spaces, because axe had read the visible text as "Lv 21M".
+- **Evidence:** axe on the kit gallery with the experimental rule on went from 19 failures to clean. `k1-kit` 23/23; full vitest 2627 passed, with only the two base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-008.md).
+
+<!-- change: 20261226-claude-v1-k1-009 -->
+### 20261226-claude-v1-k1-009 — K1: PortraitCard and ItemTile take data attributes and overlay children (for S3's Crew)
+- Date: 2026-12-26 UTC. Actor: Claude (K1).
+- Both components accept `children` (overlays), `className` and `...rest`. The rest props, typed `TileRest` (data-*, aria, handlers), are spread last.
+- **Gates:** tsc 0; K1 tests 29/29; axe on the gallery clean; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-009.md).
+
+<!-- change: 20261226-claude-v1-s3-012 -->
+### 20261226-claude-v1-s3-012 — S3: E8 cap read-outs in Crew, the file, Mergers, contracts and the Tavern; two contrast fixes
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- `ui/crew/caps.ts` stubs E8's `whyCapped`, `crewGradeOpen` and `monsterFrozen` until engine/caps.ts lands (one-line swap). They feed:
+  - `Row.capNote` (card foot and file);
+  - the Merger reasons and stamps;
+  - contract Sign gating;
+  - the Tavern tier line.
+- `.cr-count` and `.sb-chip` meet AA through `--ink-strong`. Caps off: no visible change. [Work log](worklogs/claude/20261226-claude-v1-s3-012.md).
+
+<!-- change: 20261226-claude-v1-s3-013 -->
+### 20261226-claude-v1-s3-013 — merge `claude/v1-ui` (3a21ea0) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-013.md).
+
+<!-- change: 20261226-claude-v1-s4-005 -->
+### 20261226-claude-v1-s4-005 — S4: E8 cap chips (stubbed), the diagnosed fix as the primary, the grid above the panel, the away sheet in the Sheet grammar
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4; AwayGoals for R4). Branch `claude/v1-s4`, to I1.
+- Gear wires E8's whyCapped, itemFrozen and grade reads through stubs with E8's names (one-line swap): lock chips, a Frozen tag, capped Forge rows, merge and chest lines.
+- "Equip best · N" is the red primary when better spares wait. The grid scrolls above the docked panel (axe target-size).
+- The away sheet: a why line, one figure, one red Collect all and one secondary, with the explainer behind a "?".
+- Gates: tsc 0; vitest 2,643 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-005.md).
+
 <!-- change: 20261226-claude-v1-s5-009 -->
 ### 20261226-claude-v1-s5-009 — S5 for R5: the Boardroom, step 1 (one room, Directors redesigned)
 - Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
@@ -6630,3 +7062,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Board:** the price ladder (165 → 223 → 302 → 407), four branch tabs, every node written out ("After: …"), and Approve as the primary with its shortfall.
 - **Fine-Tuning:** a compare card, each stat with its own price, and one Fine-Tune primary.
 - **Gates:** tsc 0; vitest 2,669 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-014.md).
+<!-- change: 20261226-claude-s6-009 -->
+### 20261226-claude-s6-009 — S6 polish from I1's review: paper card, sky selection, short lines, promotion bar, Handbook layout, kit buttons, today's words
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). The answer card is paper with a gold edge and a mustard label; quick settings select in sky; the module's lines fit two lines; promotion shows "Promotion · Might 60 of 70" with a bar; Handbook pages lead with the answer and two lines; Go and Go there use K1's KitButton. The Handbook says partners, and says gold for bones once `currencyMerge` is on. Merged claude/v1-ui for the kit and removed two duplicate ledger entries. [Work log](worklogs/claude/20261226-claude-s6-009.md).
+
+<!-- change: 20261226-claude-s6-010 -->
+### 20261226-claude-s6-010 — S6: lock chips say why (Q1-012); the econV2 sale advice; caption contrast
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6, holding Unlocks). The "Opens after…" chip has a "?" ("What is this department?") that opens the department's Handbook page. The buyout pages add "“Good time to sell” means this sale doubles your partners’ bonus." only under `econV2`. The answer card's caption label passes axe (ink on mustard). Evidence: help-hub 27 passed; vitest 2663 passed, 2 failed (the known base art tests); phone e2e a11y + tabs 39 passed after the fixes. [Work log](worklogs/claude/20261226-claude-s6-010.md).
+
+
+<!-- change: 20261226-claude-v1-i1-007 -->
+### 20261226-claude-v1-i1-007 — I1: Town repaint reconciled (S7), v1-build 592d2cc, K1 tiles, S3/S4 caps, S5 Boardroom, S6 contrast fix in claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged S7 (d979a32, with v1-build e6eaee62 reconciled), claude/v1-build (592d2cc), K1 (e9c9f34), S3 (f8cf113), S4 (4577b2a), S5 (4325230) and S6 (a4203a9).
+- Gates on f76adedc: tsc 0; vitest 2,679 passed, 2 failed (inherited), 180 skipped (one v10-navigation load flake on the first run, passing on rerun); phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-007.md).

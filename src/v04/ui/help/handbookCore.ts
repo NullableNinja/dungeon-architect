@@ -23,6 +23,7 @@ import { RAID, TEMPS } from '../../engine/data05';
 import { RED_TAPE } from '../../engine/redTape';
 import { BOARD_MEETING } from '../../engine/boardMeeting'; // v1.0 R-061
 import { NEMESIS } from '../../engine/nemesis'; // v1.0 docs/50
+import { currentRecord, currentWords } from './copyRules'; // v1.0 S6
 
 /** The v0.7 additions (Strategy Board, Case Files, Daily Briefing, Directors, Item Audits, roster, careers, buyout). */
 export const V07_PAGE_IDS = ['strategy_board', 'case_files', 'daily_briefing', 'directors', 'item_audits', 'ranked_monsters', 'contracts', 'careers', 'buyout'] as const;
@@ -277,9 +278,12 @@ function parse(text: string | undefined): unknown {
 }
 /** The parsed handbook.json: undefined when absent, null when it does not parse. ./handbook merges its pages. */
 export const HANDBOOK_JSON: unknown = parse(files['../../content/handbook.json']);
-const text = isObj(HANDBOOK_JSON) ? mergeHandbookText(HANDBOOK_JSON, []) : { coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
+const text0 = isObj(HANDBOOK_JSON) ? mergeHandbookText(HANDBOOK_JSON, []) : { coach: { ...PH_COACH }, explainers: { ...PH_EXPLAINERS }, glossary: { ...PH_GLOSSARY } };
+// v1.0 S6: today's words (partners; gold once the currency merge is on): ./copyRules
+const text = { coach: currentRecord(text0.coach), explainers: currentRecord(text0.explainers), glossary: currentRecord(text0.glossary) };
 const titles: Record<PageId, string> = { ...PH_PAGE_TITLES };
 if (isObj(HANDBOOK_JSON)) for (const p of deliveredPages(HANDBOOK_JSON, [])) titles[p.id] = p.title;
+for (const id of Object.keys(titles) as PageId[]) titles[id] = currentWords(titles[id]);
 
 /** Coach marks for the guided first raid, keyed by step. */
 export const COACH: Record<CoachId, string> = text.coach;
