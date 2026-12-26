@@ -4,6 +4,7 @@ import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { featureOn, setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { CONTENT } from '../src/v04/engine/content';
 import { addTrapPrice, dungeonOf, newDungeon, stationedIn, tempCount, trapCount, type BoardTile } from '../src/v04/engine/dungeon';
@@ -66,7 +67,14 @@ function Live({ start, children }: { start: CompanyState; children: (c: CompanyS
   return <>{children(company, act)}</>;
 }
 
-// ---------- R-005 (REX-04): late-game inventories render 60 cells, then Show more ----------
+// ---------- R-005 (REX-04): late-game inventories render 60 cells, then Show more ----------/** Whether the currency merge was on when this file was collected (the Handbook's words are fixed at that load). */
+const MERGED_AT_LOAD = featureOn('currencyMerge');
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); the merged wording has its own tests.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
+
+
 describe('R-005: Gear and Crew render the first 60 and page the rest', () => {
   const rarities: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   const stocked = (count: number): CompanyState => {
@@ -218,7 +226,8 @@ describe('R-016: the Forge and Fine-Tuning explainers match the rollout', () => 
     // v1.0 UX pass 2 (readiness #5): the Forge memo says what the Forge card said, so once it is read the card is too.
     expect(nextExplainer(showAll({ ...c, seen: (c.seen ?? []).filter(id => id !== 'unlock:forge') }), ['forge', 'blacksmith', 'treasury'])).toBe('forge'); // no memo (Show all features): the card still explains
     expect(explainerDue(c, 'forge')).toBe(false);
-    expect(EXPLAINERS.forge.body).toMatch(/bones/i);
+    // v1.0 E9: the Handbook words are fixed when it loads (copyRules.ts), so the Forge's currency is the one in force then.
+    expect(EXPLAINERS.forge.body).toMatch(MERGED_AT_LOAD ? /gold/i : /bones/i);
     expect(EXPLAINERS.blacksmith.body).not.toMatch(/Rank 3 opens the Forge/);
     expect(EXPLAINERS.blacksmith.body).toMatch(/Rank 3 adds/);
   });
