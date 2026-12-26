@@ -7742,3 +7742,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-010 -->
 ### 20261226-claude-music-010 — E7: hand the Overtime run's music back to E2b's seam
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E2b (Endless run) (told). This reverts music-003's lines in `endless/runScreen.tsx`. E2b already routes the run's music and cues through its own seam, `endless/runMusic.ts` on `claude/v1-e2b`, so keeping both would play everything twice. E2b points RUN_MUSIC and RUN_CUES at E7's ids (`endless.run`, `endless.boss`, `endless_floor_held`, `endless_bank`, `boss_down`). EndlessScreen's `endless.builder` line stays. tsc 0. [Work log](worklogs/claude/20261226-claude-music-010.md).
+
+<!-- change: 20261226-claude-music-011 -->
+### 20261226-claude-music-011 — E7: an event_milestone cue for a claimed event track step
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E7 (own files) for E3 (told). New `milestone` stinger: a small step up, E–G over C, 1.8 s, coming in 0.65 s after the pack 2 `milestone` sfx. New cue `event_milestone`. Requested by E3; added to doc 77 §6. tsc 0; the music and Endless vitest files: 211 passed (each stinger's rig, length and delay checks cover the new one). [Work log](worklogs/claude/20261226-claude-music-011.md).

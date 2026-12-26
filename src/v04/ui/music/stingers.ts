@@ -33,6 +33,7 @@ export const STINGERS: Readonly<Record<StingerId, StingerPlan>> = {
   season_finale: { delay: 0.7, length: 4.6 },
   beat: { delay: 0.15, length: 1.3 },
   walkthrough_done: { delay: 0.3, length: 3 },
+  milestone: { delay: 0.65, length: 1.8 },
 };
 
 const C = 48, MINOR = MODES.aeolian, MAJOR = MODES.ionian, PHRYG = MODES.phrygian;
@@ -145,6 +146,10 @@ export function playStinger(ctx: BaseAudioContext, out: AudioNode, id: StingerId
       rig.pad(chord(MAJOR, C + 12, 4), at + 2 * b, 0.06, 0.1); rig.bass(C - 5, at + 2 * b, b * 1.8, 0.7);
       line(rig, MAJOR, C + 24, at, [[0, 0], [2, 1], [4, 2], [6, 3]], 0.6, 0.6);
       rig.pad(chord(MAJOR, C + 12, 0), at + 4 * b, 0.07, 0.15); rig.bass(C, at + 4 * b, b * 2.5, 0.8); rig.lead(degree(MAJOR, C + 24, 7), at + 4 * b, 0.55, 1.1);
+      break;
+    case 'milestone': // An event track step: a small step up, E - G over C, quick and bright. It happens often.
+      rig.pad(chord(MAJOR, C + 12, 0), at, 0.045, 0.01); rig.bass(C, at, b * 1.5, 0.6);
+      line(rig, MAJOR, C + 24, at, [[2, 0], [4, 0.5]], 0.55, 0.6);
       break;
   }
   rig.stop(at + length);
