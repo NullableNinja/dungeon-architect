@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { createRng } from '../../../../src/engine/rng';
-import { BINDER, CURVES, HOOKS, simBinder, PRIZE_EV_GOLD, PROFILES, TRACK, TRACK_TOTAL, boardSize, moveOnCheck, simRaid, simWeek, weekPlan, type OvertimePolicy, type WeekOut } from './liveEvents';
+import { BINDER, CURVES, HOOKS, simBinder, PRIZE_EV_GOLD, PROFILES, TRACK, TRACK_TOTAL, boardSize, moveOnCheck, simRaid, simWeek, weekPlan, type MultiplierPolicy, type WeekOut } from './liveEvents';
 
 /**
  * Live events (doc 72) simulator. Fast (about 2 s); runs by default:
@@ -20,10 +20,11 @@ const weeks: Record<string, Record<number, WeekOut>> = {};
 for (const p of PROFILES) { weeks[p.id] = {}; for (const d of DEPTHS) weeks[p.id]![d] = simWeek(p, d); }
 
 it('roll hooks: Auto plays Overtime almost as well as the best reading, and far better than blind ×2', () => {
-  const policies: OvertimePolicy[] = ['none', 'always2', 'smart', 'hand'];
-  log('## 1. Roll hooks (2,000 raids of 30 rolls on a 28-tile board, 20 Coffee per 12 raids ≈ one day of 3 × 20 min)');
+  const policies: MultiplierPolicy[] = ['none', 'always2', 'smart', 'hand'];
+  // (the Multiplier is paid in Red Tape; the model's field is still called coffee)
+  log('## 1. Roll hooks (2,000 raids of 30 rolls on a 28-tile board, 20 Red Tape per 12 raids ≈ one day of 3 × 20 min)');
   log('');
-  log('| Overtime policy | BP per raid | sticker landings / roll | Jackpot / roll | near misses / roll | streak 3+ / roll | rolls boosted |');
+  log('| Multiplier policy | BP per raid | sticker landings / roll | Jackpot / roll | near misses / roll | streak 3+ / roll | rolls boosted |');
   log('|---|---:|---:|---:|---:|---:|---:|');
   const res: Record<string, { bp: number; perCoffee: number }> = {};
   for (const pol of policies) {
@@ -42,8 +43,8 @@ it('roll hooks: Auto plays Overtime almost as well as the best reading, and far 
   const none = res.none!.bp;
   for (const pol of ['always2', 'smart', 'hand'] as const) res[pol]!.perCoffee = ((res[pol]!.bp - none) * 2000) / Math.max(1, res[pol]!.perCoffee);
   log('');
-  log(`BP gained per Coffee: always ×2 ${res.always2!.perCoffee.toFixed(1)}, Auto (smart) ${res.smart!.perCoffee.toFixed(1)}, hand ${res.hand!.perCoffee.toFixed(1)}. ` +
-    `A Coffee spent blind is worth the average roll (${((none) / 30).toFixed(1)} BP); spent on a hot roll it is worth several.`);
+  log(`BP gained per Red Tape: always ×2 ${res.always2!.perCoffee.toFixed(1)}, Auto (smart) ${res.smart!.perCoffee.toFixed(1)}, hand ${res.hand!.perCoffee.toFixed(1)}. ` +
+    `A Red Tape spent blind is worth the average roll (${((none) / 30).toFixed(1)} BP); spent on a hot roll it is worth several.`);
   log('');
   // How good is Auto's fixed rule? Sweep the threshold a reading player might use and compare BP per raid.
   const sweep = [6, 9, 12, 15, 18, 24].map((t) => {
@@ -64,25 +65,24 @@ it('the week: casual finishes the track, continuous overflows into small envelop
   log('');
   log(`Track: 30 steps, ${TRACK_TOTAL.toLocaleString('en-US')} BP. Mini-game play EV: ${PRIZE_EV_GOLD.toFixed(3)} R gold.`);
   log('');
-  log('| Player | raids | BP | BP from tiles / Overtime / raids / clears / job | steps | track done on day | overflow envelopes | tickets | event gold (R) | raid gold (R) | gold share | bones share | souls share | gems | Swag Bags | crates |');
-  log('|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|');
+  log('| Player | raids | BP | BP from tiles / Multiplier / raids / clears / job | steps | track done on day | overflow envelopes | tickets | event gold (R) | raid gold (R) | gold share | souls share | gems | Swag Bags | crates |');
+  log('|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|');
   for (const p of PROFILES) {
     const w = weeks[p.id]![5]!; const s = w.bpBySource;
-    log(`| ${p.label} | ${w.raids} | ${w.bp.toLocaleString('en-US')} | ${s.tiles} / ${s.overtime} / ${s.raids} / ${s.clears} / ${s.job} | ${w.stepsReached} | ${w.dayTrackDone ?? '—'} | ${w.overflowEnvelopes} | ${w.tickets} | ${w.reward.goldR.toFixed(1)} | ${w.raidGoldR} | ${pct(w.goldShare)} | ${pct(w.bonesShare)} | ${pct(w.soulsShare)} | ${w.reward.gems} | ${w.reward.swag.toFixed(1)} | ${w.reward.crates.join(', ')} |`);
+    log(`| ${p.label} | ${w.raids} | ${w.bp.toLocaleString('en-US')} | ${s.tiles} / ${s.overtime} / ${s.raids} / ${s.clears} / ${s.job} | ${w.stepsReached} | ${w.dayTrackDone ?? '—'} | ${w.overflowEnvelopes} | ${w.tickets} | ${w.reward.goldR.toFixed(1)} | ${w.raidGoldR} | ${pct(w.goldShare)} | ${pct(w.soulsShare)} | ${w.reward.gems} | ${w.reward.swag.toFixed(1)} | ${w.reward.crates.join(', ')} |`);
   }
   log('');
-  const c = weeks.casual![5]!; const ca = weeks['casual-auto']![5]!; const k = weeks.continuous![5]!; const we = weeks.weekend![5]!;
+  const c = weeks.casual![5]!; const ca = weeks['casual-auto']![5]!; const k = weeks.continuous![5]!; const we = weeks.weekend![5]!; const ad = weeks['casual-ads']![5]!;
   expect(c.stepsReached).toBe(30);                              // a 3 × 20 min player finishes the track
   expect(c.dayTrackDone).toBeGreaterThanOrEqual(5);             // ...but not on day one: the week has a shape
   expect(ca.stepsReached).toBeGreaterThanOrEqual(28);           // Auto still plays well
   expect(we.stepsReached).toBeGreaterThanOrEqual(10);           // two days still earns a third of the track
   expect(k.dayTrackDone).toBeLessThanOrEqual(2);
-  for (const w of [c, ca, k, we]) {
+  for (const w of [c, ca, k, we, ad]) {
     expect(w.goldShare).toBeLessThanOrEqual(0.15);               // G1: event gold ≤ 15% of the week's raid gold
-    expect(w.bonesShare).toBeLessThanOrEqual(0.15);
     expect(w.soulsShare).toBeLessThanOrEqual(0.15);
   }
-  expect(c.reward.gems).toBeLessThanOrEqual(1.5 * (7 * 15 + 20 + 7 * 0)); // gems ≤ 1.5× the Daily Briefing they replace
+  expect(c.reward.gems).toBeLessThanOrEqual(10);                 // event track gems: 10 a week (doc 73 §11 asks ~10)
 });
 
 it('the curve: shares are the same at D1 and at D40 because every reward reads R', () => {
@@ -118,10 +118,10 @@ it('moving on: pushing the frontier always beats farming a cleared dungeon for e
   log('');
 });
 
-it('the Swag Binder: a daily player finishes in about one six-week calendar, nothing is wasted', () => {
-  log('## 6. The Swag Binder (81 stickers, 9 sets, 3 per Swag Bag, featured set ×2, Swag Swap for duplicates)');
+it('the season album: a daily player finishes inside the 7-week season, nothing is wasted', () => {
+  log('## 5. The season album in the Swag Binder (36 stickers, 4 pages of 9, 3 per Swag Bag, featured page ×2, Swag Swap for duplicates)');
   log('');
-  log('| Player | Swag Bags a week | weeks to finish | first set done (week) | swaps used |');
+  log('| Player | Swag Bags a week | weeks to finish | first page done (week) | swaps used |');
   log('|---|---:|---:|---:|---:|');
   const rows: [string, number][] = [['3 × 20 min a day', weeks.casual![5]!.reward.swag], ['continuous', weeks.continuous![5]!.reward.swag], ['two days a week', weeks.weekend![5]!.reward.swag]];
   const out: number[] = [];
@@ -130,27 +130,28 @@ it('the Swag Binder: a daily player finishes in about one six-week calendar, not
     log(`| ${label} | ${bags.toFixed(1)} | ${b.weeks} | ${Math.min(...b.setWeeks.filter((x) => x > 0))} | ${b.swaps} |`);
   }
   log('');
-  log(`Sets: ${BINDER.sets} × ${BINDER.perSet}; star mix per set ${BINDER.stars.join(', ')}. A finished Binder opens Edition 2 (same sets, new foil art); Edition 1 stays on the shelf.`);
+  log(`Pages: ${BINDER.sets} × ${BINDER.perSet}; star mix per page ${BINDER.stars.join(', ')}; Swap costs ${Object.values(BINDER.swapCost).join(' / ')} points for 1★–5★. Unfinished pages stay in the Binder and finish when that season's stickers return.`);
   log('');
-  expect(out[0]).toBeGreaterThanOrEqual(4); expect(out[0]).toBeLessThanOrEqual(8);   // casual: about one calendar
+  expect(out[0]).toBeGreaterThanOrEqual(4); expect(out[0]).toBeLessThanOrEqual(7);   // casual: inside one 7-week season
   expect(out[1]).toBeGreaterThanOrEqual(2);                                          // continuous cannot finish in a week
-  expect(out[2]).toBeLessThanOrEqual(20);                                            // light players still finish
+  expect(out[2]).toBeLessThanOrEqual(30);                                            // light players finish when the season's pages return
 });
 
-it('the calendar: deterministic, offline, one headline a week and 1–2 flashes', () => {
-  log('## 5. Six-week calendar from the offline seed (week 0 = Mon 2026-12-28, local time)');
+it('the calendar: deterministic, offline, seasons of 7 weeks, one headline a week and 1–2 flashes', () => {
+  log('## 6. Season 1 calendar from the offline seed (week 0 = Mon 2026-12-28, local time)');
   log('');
-  log('| Week | Headline (Mon 00:00 → Sun 24:00) | Flashes |');
-  log('|---:|---|---|');
+  log('| Week | Season · week | Headline (Mon 00:00 → Sun 24:00) | Flashes |');
+  log('|---:|---|---|---|');
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  for (let w = 0; w < 6; w += 1) {
+  for (let w = 0; w < 8; w += 1) {
     const plan = weekPlan(w); const again = weekPlan(w);
     expect(again).toEqual(plan);
     expect(plan.flashes.length).toBeGreaterThanOrEqual(1); expect(plan.flashes.length).toBeLessThanOrEqual(2);
-    log(`| ${w} | ${plan.headline} | ${plan.flashes.map((f) => `${f.id} ${days[f.day]} ${String(f.hour).padStart(2, '0')}:00 for ${f.hours} h`).join(' · ')} |`);
+    log(`| ${w} | S${plan.season} ${plan.seasonName} · ${plan.seasonWeek} of 7 | ${plan.headline} | ${plan.flashes.map((f) => `${f.id} ${days[f.day]} ${String(f.hour).padStart(2, '0')}:00 for ${f.hours} h`).join(' · ')} |`);
   }
   log('');
   expect(new Set([0, 1, 2, 3].map((w) => weekPlan(w).headline)).size).toBe(4);
+  expect(weekPlan(6).headline).toBe('all_hands'); expect(weekPlan(7).season).toBe(2);
   const out = { hooks: HOOKS, track: TRACK, trackTotal: TRACK_TOTAL, weeks };
   mkdirSync('tools/sim/out', { recursive: true });
   writeFileSync('tools/sim/out/live-events.json', JSON.stringify(out, null, 2));

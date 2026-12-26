@@ -25,8 +25,8 @@
 const ev = EV.events.shred_week;
 window.ROOM = {
   lane: 'events', id: 'event-hub', title: 'Event hub', type: 'hub',
-  summary: 'One place for everything that rotates: this week\'s headline event, its 30-step track, the mini-game, the flash event, Today\'s Job and the Coffee pot. It replaces the Daily Briefing at the Notice Board and absorbs Board Meetings, Market Research dailies, Special Projects tickets and the active-play streak (doc 72 §6).',
-  why: 'This week\'s event. Land on event stickers in your newest dungeon to earn Brownie Points, fill the track and win prizes. Nothing here expires: unclaimed steps are paid when the week ends.',
+  summary: 'One place for everything that rotates: the season strip, this week\'s headline event, its 30-step track, the mini-game, the flash event and the event Red Tape tray. Today\'s Job is delivered in the Memo from the Board (lane 5) and shown here as the Next card. Petty Cash and the Vending Machine now belong to events (LANGUAGE §2b).',
+  why: 'This week\'s event, inside a 7-week season. Land on event stickers in your newest dungeon to earn Brownie Points, fill the track and win prizes. Nothing here expires: unclaimed steps are paid when the week ends.',
   states: [['fresh', 'Fresh (D1)'], ['3h', '3 h (D3)'], ['20h', '20 h (D13)'], ['drill', 'Fire Drill live'], ['finale', 'Sunday finale']],
   data: { fresh: EV.state.fresh, '3h': EV.state['3h'], '20h': EV.state['20h'], drill: { ...EV.state['3h'], drill: true }, finale: { ...EV.state['3h'], finale: true, bp: 13400, step: 30 } },
   render(state, d, K) {
@@ -39,7 +39,8 @@ window.ROOM = {
     const flash = d.drill
       ? `<button type="button" class="hb-flash is-live ds-press" data-goto-room="../board/index.html#drill">${K.icon(EV.icon.drill, '')}<span><b class="k-row-t">Fire Drill · now</b><span class="k-row-m">Corners pay ×3 · 38 min left</span></span><span class="ds-btn ds-btn--secondary">Board</span></button>`
       : `<div class="hb-flash">${K.icon(EV.icon.drill, '')}<span><b class="k-row-t">Fire Drill · Thu 16:00</b><span class="k-row-m">1 hour · missed it? a Rain Check waits</span></span><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="hb-rain">Info</button></div>`;
-    const body = `<div class="k-scroll" style="display:grid;gap:12px;padding-top:4px">
+    const season = `<button type="button" class="ev-season ds-press" data-goto-room="${EV.season.shop}" aria-label="Season ${EV.season.n}, ${EV.season.name}, week ${d.week} of 7. Open the season pass">${K.icon(EV.icon.binder, '', 'ds-art')}<span><b>${EV.season.name}</b><br>Week ${d.week} of 7 · Payroll Track</span><span class="ev-bar ev-bar--time"><i style="--v:${(d.week / 7).toFixed(2)}"></i></span></button>`;
+    const body = `<div class="k-scroll" style="display:grid;gap:12px;padding-top:4px">${season}
       <button type="button" class="ev-banner ds-press" data-goto-room="../track/index.html#${state === '20h' ? '20h' : '3h'}" aria-label="${ev.name}: open the track">
         <span class="ev-tape"></span>${K.icon(EV.icon[ev.icon], '')}
         <span><span class="ds-cap-label">${ev.kind}</span><h2>${ev.name}</h2><p>${ev.line}</p></span></button>
@@ -51,38 +52,38 @@ window.ROOM = {
       </div>
       <div class="ev-two">
         <button type="button" class="ev-tilebtn ev-rel ds-press" data-goto-room="${ev.gameHref}#${state === '20h' ? '20h' : '3h'}">${K.icon(EV.icon.shred, '')}<span><b>${ev.game}</b><small>${d.tickets} Raffle Tickets</small></span>${d.tickets ? '<i class="ds-badge ds-badge--count">' + d.tickets + '</i>' : ''}</button>
-        <button type="button" class="ev-tilebtn ds-press" data-goto-room="../binder/index.html#${state === '20h' ? '20h' : '3h'}">${K.icon(EV.icon.binder, '')}<span><b>Swag Binder</b><small>${K.frac(d.binder, 81)} stickers</small></span></button>
+        <button type="button" class="ev-tilebtn ds-press" data-goto-room="../binder/index.html#${state === '20h' ? '20h' : '3h'}">${K.icon(EV.icon.binder, '')}<span><b>Swag Binder</b><small>Season album ${K.frac(d.binder, 36)}</small></span></button>
       </div>
       ${flash}
-      <div class="ev-card hb-coffee">${K.icon(EV.icon.coffee, '')}<div class="ev-meter"><div class="ev-meter-row"><span>Coffee pot · pays for Overtime ×2 / ×5</span><b>${d.coffee} of 60</b></div><div class="ev-bar ev-bar--coffee"><i style="--v:${(d.coffee / 60).toFixed(2)}"></i></div><div class="ev-meter-row"><span>+20 a day, even when you're away</span><span>${d.coffee >= 60 ? 'Full' : ''}</span></div></div></div>
+      <div class="ev-card hb-coffee">${K.icon(EV.icon.redtape, '')}<div class="ev-meter"><div class="ev-meter-row"><span>Event Red Tape · Multiplier and re-rolls</span><b>${d.coffee} of 60</b></div><div class="ev-bar ev-bar--coffee"><i style="--v:${(d.coffee / 60).toFixed(2)}"></i></div><div class="ev-meter-row"><span>+20 a day during events, even when you're away</span><span>${d.coffee >= 60 ? 'Full' : ''}</span></div></div></div>
     </div>`;
     const job = d.job[0] >= d.job[1]
-      ? { kicker: "Today's Job · done", title: 'Claim 400 BP, 15 gems and a Swag Bag', meta: `Timesheet ${d.punch + 1} of 7 · day 7 adds a Supply Crate`, go: 'Claim', img: EV.icon.job }
-      : { kicker: "Today's Job", title: `Land on 8 event stickers · ${d.job[0]} of 8`, meta: '400 BP · 15 gems · 1 Swag Bag', go: 'Defend', img: EV.icon.job };
+      ? { kicker: "Today's Job · done", title: 'Claim 400 BP and 5 Red Tape', meta: 'From the Memo from the Board', go: 'Claim', img: EV.icon.job }
+      : { kicker: "Today's Job · from the Memo", title: `Land on 8 event stickers · ${d.job[0]} of 8`, meta: '400 BP · 5 Red Tape', go: 'Defend', img: EV.icon.job };
     let html = `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Events', "This week's event, today's job and your prizes")}${body}` +
-      `<div class="k-dock">${K.next({ ...job, attrs: job.go === 'Claim' ? 'data-act="claimJob"' : 'data-goto-room="../board/index.html#3h"' })}</div></section></div>${K.bar('town', { badges: { town: 'dot' }, defend: { sub: 'D' + d.d } })}</div>`;
+      `<div class="k-dock">${K.next({ ...job, attrs: job.go === 'Claim' ? 'data-act="claimJob"' : 'data-goto-room="../board/index.html#3h"' })}</div></section></div>${K.bar('town', { badges: { town: 'dot' }, defend: { sub: 'D' + d.d, compact: !!d.finale } })}</div>`;
     html += K.sheet('hb-rain', 'Fire Drill', `<p class="k-why">Once a week, for one hour, every corner on your newest board pays ×3 BP and every event sticker drops a ticket stub.</p><p class="k-why" style="margin-top:8px">Missed it? You get a Rain Check: start your own Fire Drill hour any time before Sunday midnight.</p>`, { half: true });
     if (d.finale) html += `<div class="k-ceremony ev-pop" id="hb-fin" role="dialog" aria-label="Shred Week finale"><button type="button" class="ds-btn ds-btn--ghost k-skip ds-press" data-act="skipFin" style="color:var(--text-on-dark)">Skip</button>
       <div class="k-ceremony-body">${K.icon(EV.icon.legendary, '')}<h2>Shred Week filed</h2><p class="ev-dark-why">30 of 30 steps · 13,400 BP · 41 drops in the Shredder</p>
       <div class="hb-sum"><div class="k-row">${K.icon('ui/ui-gold.webp', '')}<span><b class="k-row-t">${K.delta(Math.round(7.6 * d.R), 'gold')}</b><span class="k-row-m">Track, drops and envelopes this week</span></span><span></span></div>
       <div class="k-row">${K.icon(EV.icon.swag, '')}<span><b class="k-row-t">+17 Swag Bags</b><span class="k-row-m">Binder 38 → 52 of 81</span></span><span></span></div>
-      <div class="k-row">${K.icon(EV.icon.party, '')}<span><b class="k-row-t">Next week: The Office Party</b><span class="k-row-m">Your Coffee and Raffle Tickets carry over</span></span><span></span></div></div></div>
+      <div class="k-row">${K.icon(EV.icon.party, '')}<span><b class="k-row-t">Next week: The Office Party</b><span class="k-row-m">Your Red Tape and Raffle Tickets carry over</span></span><span></span></div></div></div>
       <div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="skipFin">Collect · open Legendary Crate</button></div></div>`;
     return html;
   },
   act: {
-    claimJob(el, K) { K.toast('+400 BP · +15 gems · Swag Bag'); const r = el.getBoundingClientRect(), s = document.querySelector('[data-screen]').getBoundingClientRect(); EV.float(document.querySelector('[data-screen]'), r.left - s.left + 120, r.top - s.top, '+400 BP'); },
+    claimJob(el, K) { K.toast('+400 BP · +5 Red Tape'); const r = el.getBoundingClientRect(), s = document.querySelector('[data-screen]').getBoundingClientRect(); EV.float(document.querySelector('[data-screen]'), r.left - s.left + 120, r.top - s.top, '+400 BP'); },
     skipFin(el, K) { const f = document.getElementById('hb-fin'); if (f) f.remove(); K.toast('Legendary Crate opened · added to Gear'); },
   },
   before: { fresh: 'town-fresh.webp', '3h': 'town-3h.webp', '20h': 'town-20h.webp' },
   notes: {
-    confusing: ['Five daily systems each with their own timer and tray: Daily Briefing (3 objectives, local day), Market Research dailies (UTC day), Special Projects tickets (UTC day, cap 3), Board Meeting envelopes (12 h), the active-play streak (+1% per 6 min, resets after 30 min idle). AUDIT F-02 (hidden to-dos) and Tommy: "the game is confusing".', 'Nothing in the live game rotates weekly, so there is no reason to come back on Monday and nothing makes an individual roll matter.'],
-    changed: ['ONE daily task (Today\'s Job) replaces the Briefing\'s three and the Market Research dailies (C2, C11).', 'ONE weekly headline event with a visible 30-step track (M11) and one mini-game; one flash event card at a time (C9).', 'Board Meetings\' directive envelopes move onto the track (every 5th step), so the 12 h timer goes.', 'The Coffee pot replaces Special Projects tickets as the only refill rhythm: +20 a day, holds 3 days (Priya rules 2–3).', 'The Sunday finale answers what happened (takings), why (steps, drops) and what next (next week\'s event) in order (C10).'],
-    taps: [['See today\'s task', 2, 1], ['Claim daily reward', 3, 1], ['Open the mini-game', '—', 2], ['See event progress', '—', 1]],
+    confusing: ['Five recurring systems on four clocks: Daily Briefing (local day), Market Research dailies (UTC day), Special Projects tickets (UTC day, cap 3), Board Meeting envelopes (12 h), the active-play streak (30 min). AUDIT F-02 (hidden to-dos) and Tommy: "the game is confusing".', 'Nothing rotates weekly or by season, so there is no reason to come back on Monday and nothing makes an individual roll matter.'],
+    changed: ['The merge map (LANGUAGE §2b) puts the dailies in the Memo from the Board and Special Projects in the Endless Dungeon; this hub is only what rotates.', 'Season strip on top: Season 1 of 7 weeks, links to the pass in shop/ (doc 73); events never sell.', 'ONE weekly headline event with a visible 30-step track (M11) and one mini-game; one flash card at a time (C9).', 'The event Red Tape tray: +20 a day during events, holds 3 days (Priya rules 2–3); it pays for the Multiplier and re-rolls.', 'The Sunday finale answers what happened (takings), why (steps, drops) and what next (next week) in order (C10).'],
+    taps: [['See today\'s task', 2, 1], ['Open the mini-game', '—', 2], ['See event progress', '—', 1], ['See the season pass', '—', 1]],
     perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room: no live before. After numbers: see the live checks table.' },
     tommy: [
-      { rule: 'Daily Briefing: 3 objectives a day, 5 gems each, all three = Supply Crate, every 7th day +20 gems.', proposal: "Today's Job: 1 task a day, 15 gems + 400 BP + 1 Swag Bag; the 7-day Timesheet keeps the +20 gems and adds the Supply Crate.", why: 'Same gems, one thing to remember, and it feeds the event.' },
-      { rule: 'Board Meetings deal an envelope every 12 h (tray of 2).', proposal: 'Directive envelopes arrive at track steps 5, 10, 15, 20, 25, 30 instead.', why: 'Removes a timer; directives stay.' },
+      { rule: 'No weekly events or seasons.', proposal: 'Weekly headline + 1–2 flashes, inside 7-week seasons with a theme, a season album and a finale (doc 72 §8).', why: 'A reason to come back each Monday and a bigger arc every season.' },
+      { rule: 'The active-play streak: +1% gold per 6 min, resets after 30 min idle.', proposal: 'Remove it; fold its +5% into base raid gold; the roll-level Productivity streak replaces the feeling.', why: 'Today it punishes taking a break.' },
     ],
     links: EV.links,
   },

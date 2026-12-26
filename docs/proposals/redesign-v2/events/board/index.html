@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Live events · Raid board with event stickers and Overtime · Dungeon Architect</title>
+<title>Live events · Raid board with event stickers and the Multiplier · Dungeon Architect</title>
 <link rel="stylesheet" href="../../kit/kit.css">
 <link rel="stylesheet" href="../_shared/ev.css">
 <style>
@@ -62,8 +62,8 @@ function geom(N) { const side = N / 4 + 1; const sz = Math.floor(352 / side); co
 let S = null; // live state for this render
 window.ROOM = {
   lane: 'events', id: 'event-board', title: 'Raid board during an event', type: 'board',
-  summary: 'The frontier raid board during Shred Week. Confidential bins (event stickers) sit on some tiles; the far corner is the Jackpot. Before each roll the six die faces show which ones land on a sticker, so the player decides whether to spend Coffee on Overtime ×2 or ×5. Near misses file slips in the Pending Tray; landing on stickers in a row builds a Productivity streak. Auto plays the same rules with a fixed Smart threshold. Tap Roll (or switch Auto on) to play it.',
-  why: 'Event stickers pay Brownie Points when the party lands on them. Overtime multiplies that roll\'s points for Coffee. Stickers only appear on your newest dungeon.',
+  summary: 'The frontier raid board during Shred Week. Confidential bins (event stickers) sit on some tiles; the far corner is the Jackpot. Before each roll the six die faces show which ones land on a sticker, so the player decides whether to spend Red Tape on the Multiplier ×2 or ×5 (or on a re-roll after a miss). Near misses file slips in the Pending Tray; landing on stickers in a row builds a Productivity streak. Auto plays the same rules with a fixed Smart threshold. Tap Roll (or switch Auto on) to play it.',
+  why: 'Event stickers pay Brownie Points when the party lands on them. The Multiplier multiplies that roll\'s points for Red Tape. Stickers only appear on your newest dungeon.',
   states: [['fresh', 'D1 · 24 tiles'], ['3h', 'D3 · 28 tiles'], ['20h', 'D13 · 40 tiles'], ['auto', 'Auto on'], ['drill', 'Fire Drill']],
   data: { fresh: { ...EV.state.fresh, N: 24 }, '3h': { ...EV.state['3h'], N: 28 }, '20h': { ...EV.state['20h'], N: 40 }, auto: { ...EV.state['3h'], N: 28, auto: true }, drill: { ...EV.state['3h'], N: 28, drill: true } },
   render(state, d, K) {
@@ -78,34 +78,34 @@ window.ROOM = {
       return `<span class="bd-t" data-i="${i}" style="left:${x}px;top:${y}px;width:${g.sz - 3}px;height:${g.sz - 3}px;background-image:url('${TILE(kind)}')">${inner}</span>`;
     }).join('');
     const mid = g.w - 2 * g.sz;
-    return `<div class="bd-app"><div class="bd-top"><button type="button" class="ds-back ds-press" data-hit="44" data-act="back">${K.svg.back}Dungeons</button><h1>Raid 4 · D${d.d} · Turn <span id="bd-turn">9</span></h1><span class="ev-pill ev-pill--dark" data-cur="coffee">${K.icon(EV.icon.coffee, '')}<span id="bd-coffee">${d.coffee}</span></span></div>` +
+    return `<div class="bd-app"><div class="bd-top"><button type="button" class="ds-back ds-press" data-hit="44" data-act="back">${K.svg.back}Dungeons</button><h1>Raid 4 · D${d.d} · Turn <span id="bd-turn">9</span></h1><span class="ev-pill ev-pill--dark" data-cur="redtape">${K.icon(EV.icon.redtape, '')}<span id="bd-coffee">${d.coffee}</span></span></div>` +
       `<div class="k-status"><span><b>Shred Week</b> · <span id="bd-bp">${K.fmt(d.bp)}</span> BP · step <span id="bd-step">${EV.stepAt(d.bp)}</span> of 30</span><span>Boss alarm at turn 16 · stickers only on your newest dungeon</span></div>` +
       `<div class="bd-scene k-scene">${S.drill ? `<div class="bd-flash">${K.icon(EV.icon.drill, '')}<span>Fire Drill · every corner pays ×3 for 38 more minutes</span></div>` : ''}` +
       `<div class="bd-ring" style="width:${g.w}px;height:${g.w}px;${S.drill ? 'margin-top:20px' : ''}">${tiles}<span class="bd-pawn" id="bd-pawn">${K.sprite('characters/knight_a_01.webp', 'The party')}</span>` +
       `<div class="bd-mid" style="left:${g.sz}px;top:${g.sz}px;width:${mid}px;height:${mid}px"><div class="bd-die" id="bd-die" aria-live="polite">–</div><p class="ev-dark-why" id="bd-last">Roll to move the party</p>` +
       `<div class="bd-tray" aria-label="Pending Tray">${[0, 1, 2, 3, 4].map(() => '<i></i>').join('')}</div><p class="ev-dark-why">Pending Tray · <span id="bd-streak">streak 0</span></p></div></div></div>` +
       `<div class="bd-faces" id="bd-faces" aria-label="What each face lands on"></div>` +
-      `<div class="bd-dock"><button type="button" class="bd-chip ds-press" id="bd-mult" data-mult="1" data-open="bd-ot" aria-label="Overtime: times 1. Change">Overtime<b>×1</b></button>` +
-      `<button type="button" class="ds-btn ds-btn--primary ds-press" id="bd-roll" data-act="roll"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Roll</span><span class="k-btn-sub" id="bd-rollsub">no Coffee spent</span></button>` +
+      `<div class="bd-dock"><button type="button" class="bd-chip ds-press" id="bd-mult" data-mult="1" data-open="bd-ot" aria-label="Multiplier: times 1. Change">Multiplier<b>×1</b></button>` +
+      `<button type="button" class="ds-btn ds-btn--primary ds-press" id="bd-roll" data-act="roll"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Roll</span><span class="k-btn-sub" id="bd-rollsub">no Red Tape spent</span></button>` +
       `<button type="button" class="bd-chip ds-press" id="bd-auto" data-act="auto" aria-pressed="${S.auto}">Auto<b>${S.auto ? 'Smart' : 'Off'}</b></button></div>` +
-      `</div>` + K.sheet('bd-ot', 'Overtime for the next roll', `<div class="bd-optrow">` +
-      [[1, 'Off', 'Free'], [2, '×2', '1 Coffee'], [5, '×5', '4 Coffee']].map(([m, l, c]) => `<button type="button" class="ds-press" data-act="setMult" data-m="${m}" aria-pressed="${m === 1}"><b>${l}</b><small>${m === 1 ? 'Points as rolled' : 'Points ×' + m + ' on this roll'}</small><span class="ev-pill">${c}</span></button>`).join('') +
+      `</div>` + K.sheet('bd-ot', 'Multiplier for the next roll', `<div class="bd-optrow">` +
+      [[1, 'Off', 'Free'], [2, '×2', '1 Red Tape'], [5, '×5', S.drill ? '4 Red Tape' : '4 Red Tape']].map(([m, l, c]) => `<button type="button" class="ds-press" data-act="setMult" data-m="${m}" aria-pressed="${m === 1}"><b>${l}</b><small>${m === 1 ? 'Points as rolled' : 'Points ×' + m + ' on this roll'}</small><span class="ev-pill">${c}</span></button>`).join('') +
       `</div><p class="ev-why" style="margin-top:8px">Auto's Smart rule: ×5 when this roll is worth 15+ BP on average, ×2 at 7+.</p>`, { why: 'Multiplies the event points this roll pays. Spend it when many faces are hot.', half: true });
   },
   after(state, screen, K) { place(S.pos); paintFaces(K); if (S.auto) autoLoop(K); },
   act: {
     roll(el, K) { if (!S.rolling) doRoll(K); },
     setMult(el, K) { setMult(Number(el.dataset.m), K); const pop = document.getElementById('bd-ot'); K.close(pop); },
-    auto(el, K) { S.auto = !S.auto; el.setAttribute('aria-pressed', String(S.auto)); el.querySelector('b').textContent = S.auto ? 'Smart' : 'Off'; K.toast(S.auto ? 'Auto on · Smart Overtime' : 'Auto off · you roll'); if (S.auto) autoLoop(K); },
+    auto(el, K) { S.auto = !S.auto; el.setAttribute('aria-pressed', String(S.auto)); el.querySelector('b').textContent = S.auto ? 'Smart' : 'Off'; K.toast(S.auto ? 'Auto on · Smart Multiplier' : 'Auto off · you roll'); if (S.auto) autoLoop(K); },
     back(el, K) { K.toast('‹ Dungeons · the raid waits for you'); },
   },
   before: { '3h': 'raid-board-3h.webp', '20h': 'raid-board-20h.webp', fresh: 'raid-board-fresh.webp' },
   notes: {
     confusing: ['Bullseye and So close are cosmetic today (ui/juice/hope.ts: "nothing here reads or changes the seeded die"), so a roll\'s only stakes are the raid. Tommy: "add the X factor somehow where every roll is meaningful".', 'Red Tape nudges exist but only matter to the raid; most rolls are watched, not decided.'],
-    changed: ['Event stickers (Confidential bins this week) on round(N/8) tiles of the frontier board, re-stuck every raid; landing pays 10 BP. The far corner is the Jackpot: 40 BP + 1 ticket stub.', 'Hot faces row: before each roll the six faces show what they land on (M11, C3). The decision every roll: spend Coffee on Overtime or not.', 'Overtime ×2 = 1 Coffee, ×5 = 4 Coffee. Each Coffee buys one extra ×1 of that roll\'s points, so the skill is WHEN, not how much (simulator: a Coffee spent on a hot roll earns 12 BP, spent blind 5).', 'Pending Tray: stopping 1 short of a sticker files a slip (So close now pays: +5 BP per slip on the next sticker). Productivity streak: second sticker in a row +50%, third +100%.', 'Auto chip (M5) plays Smart Overtime; the simulator shows the fixed rule reaches 100% of the best threshold, so Auto loses nothing; hand rolls get the hot-face read, the slow-mo on approach and the decision.', 'The raid itself is unchanged: forks still pick for defence first (bestFork); event value is only a tie-break.'],
+    changed: ['Event stickers (Confidential bins this week) on round(N/8) tiles of the frontier board, re-stuck every raid; landing pays 10 BP. The far corner is the Jackpot: 40 BP + 1 ticket stub.', 'Hot faces row: before each roll the six faces show what they land on (M11, C3). The decision every roll: spend Red Tape on the Multiplier, keep it for a re-roll, or neither.', 'Multiplier ×2 = 1 Red Tape, ×5 = 4 (Red Tape pays for re-rolls and the Multiplier, LANGUAGE §2b). Each Red Tape buys one extra ×1 of that roll\'s points, so the skill is WHEN, not how much (simulator: 12.6 BP per Red Tape on a hot roll, 2.1 blind).', 'Pending Tray: stopping 1 short of a sticker files a slip (So close now pays: +5 BP per slip on the next sticker). Productivity streak: second sticker in a row +50%, third +100%.', 'Auto chip (M5) plays the Smart Multiplier; the simulator shows the fixed rule reaches 100% of the best threshold, so Auto loses nothing; hand rolls get the hot-face read, the slow-mo on approach and the decision.', 'The raid itself is unchanged: forks still pick for defence first (bestFork); event value is only a tie-break.'],
     taps: [['Roll', 1, 1], ['Roll with ×2', '—', 3], ['Turn Auto on', 2, 1]],
     perf: { before: { dom: 747, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'Before: raid board at 20 h (AUDIT §3). The prototype ring is simplified (no forks, no rooms); board art is the kit basement tile set.' },
-    tommy: [{ rule: 'Rolls have no event value; Bullseye / So close pay nothing.', proposal: 'During events, stickers + Jackpot + Overtime (Coffee) + Pending Tray + streak, on the frontier board only.', why: 'Every roll carries a small decision and a visible chance; the raid rules do not change.' },
+    tommy: [{ rule: 'Rolls have no event value; Bullseye / So close pay nothing.', proposal: 'During events, stickers + Jackpot + Multiplier and re-rolls (Red Tape) + Pending Tray + streak, on the frontier board only.', why: 'Every roll carries a small decision and a visible chance; the raid rules do not change.' },
       { rule: 'Hand and Auto rolls pay the same.', proposal: 'Keep them equal (simulator: Auto reaches the best threshold). Option: +10% BP on hand rolls.', why: 'Your call: equal is fairer to idle players; a bonus makes hand rolls feel better.' }],
     links: EV.links,
   },
@@ -119,8 +119,8 @@ function paintFaces(K) {
   S.ev = ev; const sub = document.getElementById('bd-rollsub'); if (sub) sub.textContent = `${hot} of 6 faces hit${S.mult > 1 ? ' · ×' + S.mult : ''}`;
 }
 function setMult(m, K) {
-  const cost = { 1: 0, 2: 1, 5: 4 }[m]; if (cost > S.coffee) { K.toast(`Need ${cost} Coffee · you have ${S.coffee}`); return; }
-  S.mult = m; const b = document.getElementById('bd-mult'); b.dataset.mult = m; b.querySelector('b').textContent = '×' + m; b.setAttribute('aria-label', 'Overtime: times ' + m + '. Change');
+  const cost = { 1: 0, 2: 1, 5: 4 }[m]; if (cost > S.coffee) { K.toast(`Need ${cost} Red Tape · you have ${S.coffee}`); return; }
+  S.mult = m; const b = document.getElementById('bd-mult'); b.dataset.mult = m; b.querySelector('b').textContent = '×' + m; b.setAttribute('aria-label', 'Multiplier: times ' + m + '. Change');
   document.querySelectorAll('[data-act="setMult"]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.m) === m))); paintFaces(K);
 }
 function doRoll(K) {

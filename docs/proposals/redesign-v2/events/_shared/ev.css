@@ -50,3 +50,9 @@
 .ev-prize > span { display: grid; justify-items: center; gap: 2px; padding: 4px 2px; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge);
   font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); text-align: center; }
 .ev-prize > span b { font: 400 var(--t-title)/1 var(--f-hand); color: var(--text); }
+.ev-sponsor { width: 100%; min-height: 44px; flex-direction: column; gap: 0; color: inherit; }
+.ev-sponsor-m { font: 700 var(--t-caption)/1.1 var(--f-body); opacity: .8; }
+.ev-season { display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); border: 0; width: 100%; text-align: left; }
+.ev-season b { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--text); }
+.ev-season .ev-bar { flex: 1; height: 8px; }
+.ev-season img { width: 32px; height: 32px; flex: none; }

@@ -26,7 +26,7 @@
 <script>
 window.ROOM = {
   lane: 'events', id: 'event-track', title: 'Milestone track', type: 'list',
-  summary: 'The 30 steps of this week\'s event. Every reward is priced from R (one won raid at your newest dungeon) when you claim it, so the same table means +164 gold at D1 and +12K gold at D13, and pushing the frontier mid-week grows every step still ahead. Board Meetings\' directive envelopes sit on steps 5, 10, 15, 20, 25 and 30.',
+  summary: 'The 30 steps of this week\'s event. Every reward is priced from R (one won raid at your newest dungeon) when you claim it, so the same table means +164 gold at D1 and +12K gold at D13, and pushing the frontier mid-week grows every step still ahead. Each claimed step also pays Merit to the season pass (doc 73).',
   why: 'Brownie Points fill the track. Each step pays once; anything unclaimed is paid automatically when the week ends.',
   states: [['fresh', 'Fresh (D1)'], ['3h', '3 h (D3) · 2 ready'], ['20h', '20 h (D13) · done']],
   data: { fresh: { ...EV.state.fresh, claimed: 4 }, '3h': { ...EV.state['3h'], claimed: 17 }, '20h': { ...EV.state['20h'], claimed: 30, env: 5 } },
@@ -35,7 +35,7 @@ window.ROOM = {
     const rows = EV.track.map((s) => {
       const cls = s.n <= d.claimed ? 'is-done' : s.n <= reached ? 'is-ready' : '';
       const right = s.n <= d.claimed ? '<span class="tr-stamp" aria-label="Claimed"></span>' : s.n <= reached ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="claim" data-n="${s.n}">Claim</button>` : `<span class="tr-m">${K.fmt(EV.cum[s.n - 1])} BP</span>`;
-      return `<div class="tr-row ${cls}${s.big ? ' is-big' : ''}" id="st-${s.n}"><span class="tr-n">${s.n}</span>${K.icon(EV.stepIcon(s), '')}${s.directive ? K.icon(EV.icon.directive, 'Directive envelope', 'ds-art tr-env') : ''}<span><span class="tr-t">${EV.reward(s, d, K)}</span><span class="tr-m" style="display:block">${s.directive ? 'Plus a Board directive envelope' : s.kind === 'gold' ? 'Priced at your newest dungeon' : s.big ? 'Returns next rotation' : '&nbsp;'}</span></span>${right}</div>`;
+      return `<div class="tr-row ${cls}${s.big ? ' is-big' : ''}" id="st-${s.n}"><span class="tr-n">${s.n}</span>${K.icon(EV.stepIcon(s), '')}<span><span class="tr-t">${EV.reward(s, d, K)}</span><span class="tr-m" style="display:block">${s.kind === 'gold' ? 'Priced at your newest dungeon' : s.big ? 'Returns next rotation' : '&nbsp;'}</span></span>${right}</div>`;
     }).join('');
     const into = reached >= 30 ? 1 : (d.bp - (EV.cum[reached - 1] || 0)) / EV.track[reached].cost;
     const overflow = reached >= 30 ? `<div class="k-notice"><p>Track done · ${d.env} Overtime Envelopes opened · next at ${K.fmt(Math.round(600 * 1.1 ** d.env))} BP</p></div>` : '';

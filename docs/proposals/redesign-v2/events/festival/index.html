@@ -43,7 +43,7 @@ const KIND = {
   booth: { icon: 'ui/stat-card.webp', name: 'Photo booth', pay: '+1 Swag Bag' },
   conga: { icon: '../../../../../src/v04/art/v05/v1/incident_team_building.webp', name: 'Conga line', pay: 'Move 3 more' },
   karaoke: { icon: 'ui/ui-speed.webp', name: 'Karaoke', pay: 'Free roll' },
-  talk: { icon: EV.icon.coffee, name: 'Small talk', pay: '+1 Coffee' },
+  talk: { icon: EV.icon.redtape, name: 'Small talk', pay: '+1 Red Tape' },
   santa: { icon: '../../../../../src/v04/art/v05/town/boardroom-envelope-1.webp', name: 'Secret Santa', pay: '+2 ticket stubs' },
 };
 const LOOP = ['start', 'hat', 'talk', 'gift', 'hat', 'conga', 'santa', 'hat', 'booth', 'talk', 'hat', 'karaoke', 'gift', 'hat', 'santa', 'conga', 'talk', 'hat', 'gift', 'booth'];
@@ -51,12 +51,12 @@ const LAPS = [['Medium', 'ui/chest-supply_closed.webp'], ['Large', 'ui/chest-rar
 let F = null;
 window.ROOM = {
   lane: 'events', id: 'festival', title: 'The Party Floor (festival board)', type: 'board',
-  summary: 'The Office Party\'s festival screen: a separate 20-space loop outside the raid board (Capybara-festival style). Raffle Tickets roll its die; spaces pay prizes, Conga moves you on, Karaoke gives a free roll, and every lap past The Speech pays a lap prize that grows over five laps. Its average per ticket equals one Shredder drop, so the weekly budget does not change with the mini-game.',
+  summary: 'The Office Party\'s festival screen (and, reskinned, the All-Hands\' Town Hall that closes each season): a separate 20-space loop outside the raid board (Capybara-festival style). Raffle Tickets roll its die; spaces pay prizes, Conga moves you on, Karaoke gives a free roll, and every lap past The Speech pays a lap prize that grows over five laps. Its average per ticket equals one Shredder drop, so the weekly budget does not change with the mini-game.',
   why: 'Spend a Raffle Ticket to roll on the Party Floor. Every space pays; laps pay a bigger prize each time.',
   states: [['3h', '3 h · lap 2'], ['20h', '20 h · lap 4']],
   data: { '3h': { ...EV.state['3h'], lap: 1, pos: 6 }, '20h': { ...EV.state['20h'], lap: 3, pos: 15 } },
   render(state, d, K) {
-    F = { d, K, pos: d.pos, lap: d.lap, tickets: d.tickets, rng: EV.rng(77 + d.lap), busy: false };
+    F = { d, K, pos: d.pos, lap: d.lap, tickets: d.tickets, rng: EV.rng(77 + d.lap), busy: false, ads: 3 };
     const W = 390, H = 470, cx = W / 2, cy = H / 2 - 6, rx = 160, ry = 196;
     F.xy = LOOP.map((_, i) => { const a = Math.PI / 2 + (i / LOOP.length) * Math.PI * 2; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
     const tiles = LOOP.map((k, i) => `<span class="fe-t" data-i="${i}" data-k="${k}" style="left:${F.xy[i][0]}px;top:${F.xy[i][1]}px" aria-label="${KIND[k].name}: ${KIND[k].pay}">${K.icon(KIND[k].icon, '')}</span>`).join('');
@@ -67,10 +67,10 @@ window.ROOM = {
       `<div class="fe-scene k-scene">${tiles}<span class="fe-pawn" id="fe-pawn">${K.sprite('monsters/imp_marketing_a_04.webp', 'Your party animal')}</span>` +
       `<div class="fe-mid"><div class="fe-die" id="fe-die">–</div><p class="ev-dark-why" id="fe-last">Attendance is mandatory. Fun is also mandatory.</p></div></div>` +
       `<div class="fe-key">${key}</div>` +
-      `<div class="fe-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="roll"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Roll</span><span class="k-btn-sub">1 Raffle Ticket</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="roll5">Roll ×5</button></div></div>`;
+      `<div class="fe-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="roll"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Roll</span><span class="k-btn-sub">1 Raffle Ticket</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="roll5">Roll ×5</button></div><div style="padding:0 var(--gutter) var(--s2);background:var(--frame)">${EV.sponsored(K, F.ads)}</div></div>`;
   },
   after() { place(); },
-  act: { roll(el, K) { roll(K, 1); }, roll5(el, K) { roll(K, 5); } },
+  act: { roll(el, K) { roll(K, 1); }, roll5(el, K) { roll(K, 5); }, sponsor(el, K) { if (F.ads <= 0) { K.toast('No Sponsored memos left today'); return; } F.ads -= 1; F.tickets += 1; document.getElementById('fe-t').textContent = F.tickets; el.querySelector('.ev-sponsor-m').textContent = `Optional · ${F.ads} of 3 left today`; K.toast('+1 Raffle Ticket · thanks to our sponsor'); } },
   before: {},
   notes: {
     confusing: ['Nothing in the live game lives outside the raid board except Competitor Analysis; events had no screen of their own.'],
@@ -107,7 +107,7 @@ function land(K, done) {
   if (k === 'hat') { at('+' + K.fmt(gold('Small')) + ' gold'); last.textContent = 'Party hat · small prize'; done(); }
   else if (k === 'gift') { at('+' + K.fmt(gold('Medium')) + ' gold'); last.textContent = 'Gift table · medium prize'; done(); }
   else if (k === 'booth') { at('+1 Swag Bag'); last.textContent = 'Photo booth · a Swag Bag for the Binder'; done(); }
-  else if (k === 'talk') { at('+1 Coffee'); last.textContent = 'Small talk · +1 Coffee'; done(); }
+  else if (k === 'talk') { at('+1 Red Tape'); last.textContent = 'Small talk · +1 Red Tape'; done(); }
   else if (k === 'santa') { at('+2 stubs'); last.textContent = 'Secret Santa · two ticket stubs'; done(); }
   else if (k === 'karaoke') { at('Free roll'); last.textContent = 'Karaoke · roll again, on the house'; const face = 1 + Math.floor(F.rng() * 6); document.getElementById('fe-die').textContent = face; setTimeout(() => move(K, face, done), 500); }
   else if (k === 'conga') { at('Conga +3'); last.textContent = 'Conga line · three more spaces'; setTimeout(() => move(K, 3, done), 450); }

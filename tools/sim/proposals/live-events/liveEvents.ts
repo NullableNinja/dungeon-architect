@@ -4,11 +4,12 @@
  * Every reward is priced in "R" = the player's expected gold for one won raid at their frontier dungeon (pot + purses,
  * after gold find) on whatever economy curve ships. Because R is read at claim time, the same table stays meaningful at
  * D1 and at D40, and a player who pushes the frontier mid-week sees the rest of the track grow (the "move on" nudge).
- * Bones and souls are priced in "one frontier raid's bones / souls"; gems are flat counts (gems do not scale today).
+ * Souls are priced in "one frontier win's souls"; gems are flat counts (gems are premium: rarely earned, LANGUAGE §2b).
+ * Merged set (Tommy, LANGUAGE §2b): bones fold into gold; Red Tape pays for re-rolls and the roll multiplier.
  *
  * The model plays rolls on a loop board (one d6, the shipped die), stickers event tiles each raid, applies the roll
- * hooks (event tiles, the Jackpot corner, Overtime ×2/×5 paid in Coffee, the Pending Tray for near misses, the
- * Productivity streak, a Red Tape nudge), then rolls the week up for two player profiles and checks the guardrails.
+ * hooks (event tiles, the Jackpot corner, the Multiplier ×2/×5 paid in Red Tape, the Pending Tray for near misses, the
+ * Productivity streak, a Red Tape re-roll), then rolls the week up for two player profiles and checks the guardrails.
  */
 import { createRng, type SeededRng } from '../../../../src/engine/rng';
 
@@ -27,9 +28,10 @@ export const HOOKS = {
   trayMax: 5,
   /** Productivity streak: consecutive sticker landings. Second in a row +50%, third and on +100%. */
   streakBonus: [0, 0.5, 1.0] as const,
-  /** Overtime: ×2 costs 1 Coffee, ×5 costs 4 Coffee. Each Coffee buys exactly one extra "×1" of that roll's BP. */
+  /** Multiplier: ×2 costs 1 Red Tape, ×5 costs 4. Each Red Tape buys exactly one extra "×1" of that roll's BP. */
   overtimeCost: { 2: 1, 5: 4 } as Record<number, number>,
-  /** Coffee: +20 a day into a pot that holds 60 (three days away loses nothing; the pot stops filling when full). */
+  /** Event Red Tape: during events +20 a day into a tray that holds 60 (three days away loses nothing; it stops filling when full).
+   *  The economy designer owns Red Tape's base income; this is the events' share. */
   coffeePerDay: 20,
   coffeeCap: 60,
   /** Raid results (frontier = your newest uncleared dungeon). Losing still progresses (ethics: losses inform). */
@@ -40,36 +42,38 @@ export const HOOKS = {
   bpFirstClear: 250,
   /** Today's Job: one task a day, about 20 minutes of normal play. */
   bpJob: 400,
+  /** Sponsored memo (opt-in rewarded ad, doc 73): +1 Raffle Ticket, at most 3 a day, on mini-game screens only. */
+  adTicketsPerDay: 3,
   /** After the 30th step, every `overflowStep` BP opens one Overtime Envelope (overflowStepGrowth makes each dearer). */
   overflowStep: 600,
   overflowStepGrowth: 1.1,
 } as const;
 
 /** One milestone: BP to reach it from the previous one, and what it pays. */
-export interface Step { cost: number; gold?: number; bones?: number; souls?: number; gems?: number; coffee?: number; tickets?: number; swag?: number; crate?: 'supply' | 'rare' | 'legendary'; directive?: boolean; cosmetic?: string }
+export interface Step { cost: number; gold?: number; souls?: number; gems?: number; coffee?: number; tickets?: number; swag?: number; crate?: 'supply' | 'rare' | 'legendary'; directive?: boolean; cosmetic?: string }
 
 /**
  * The shared 30-step track. Each event reskins the names and art; the economy is one table so it can be tuned once.
- * Costs rise from 200 to 600 BP (12,000 BP in all). Gold in R, bones/souls in frontier raids' worth, gems flat.
+ * Costs rise from 200 to 600 BP (12,000 BP in all). Gold in R, souls in frontier wins' worth, gems flat (10 a week).
+ * `coffee` is event Red Tape (the field keeps its old name in the model).
  */
 export const TRACK: Step[] = Array.from({ length: 30 }, (_, i): Step => {
   const n = i + 1;
   const cost = Math.round(200 + (400 * i) / 29);
   const s: Step = { cost };
-  if (n % 5 === 0) s.directive = true;                    // Board Meetings' envelopes move here (no 12 h timer)
   switch (n % 6) {
-    case 1: s.coffee = 10; break;
-    case 2: s.gold = 0.2 + 0.01 * n; break;
+    case 1: s.coffee = 10; break;                          // event Red Tape
+    case 2: if (n === 8 || n === 26) s.swag = 1; else s.gold = 0.12 + 0.01 * n; break;
     case 3: s.tickets = 2; break;
-    case 4: s.swag = 1; break;
-    case 5: s.bones = 1.0; break;
-    case 0: s.souls = 1.0; break;
+    case 4: if (n === 4 || n === 16 || n === 22 || n === 28) s.swag = 1; else s.gold = 0.12 + 0.01 * n; break;
+    case 5: s.souls = 1.0; break;
+    case 0: s.coffee = 10; break;
   }
-  if (n === 10) s.crate = 'supply';
-  if (n === 15) { s.gems = 15; s.swag = (s.swag ?? 0) + 1; }
+  if (n === 10) { s.crate = 'supply'; delete s.gold; }
+  if (n === 15) s.gems = 5;
   if (n === 20) s.crate = 'rare';
-  if (n === 25) { s.gems = 25; s.tickets = (s.tickets ?? 0) + 3; }
-  if (n === 30) { s.crate = 'legendary'; s.gold = (s.gold ?? 0) + 1.25; s.cosmetic = 'event die skin + board trim (returns next rotation)'; }
+  if (n === 25) s.tickets = (s.tickets ?? 0) + 3;
+  if (n === 30) { s.crate = 'legendary'; s.gems = 5; s.gold = (s.gold ?? 0) + 1.0; s.cosmetic = 'event die skin + board trim (returns next rotation)'; }
   return s;
 });
 export const TRACK_TOTAL = TRACK.reduce((a, s) => a + s.cost, 0);
@@ -77,21 +81,21 @@ export const TRACK_TOTAL = TRACK.reduce((a, s) => a + s.cost, 0);
 /** Mini-game prize table (one Raffle Ticket = one play). Shared EV across peg-drop, scratch-off, wheel, festival roll. */
 export const PRIZES = [
   { id: 'blank', w: 0, gold: 0 },                         // no blanks: every play pays something (pity is built in)
-  { id: 'small', w: 62, gold: 0.06, coffee: 1 },
-  { id: 'medium', w: 28, gold: 0.12, stub: 2 },
-  { id: 'large', w: 8.5, gold: 0.4, swag: 1 },
-  { id: 'jackpot', w: 1.5, gold: 1.5, swag: 2 },
+  { id: 'small', w: 62, gold: 0.05, coffee: 1 },
+  { id: 'medium', w: 28, gold: 0.10, stub: 2 },
+  { id: 'large', w: 8.5, gold: 0.3, swag: 1 },
+  { id: 'jackpot', w: 1.5, gold: 1.0, swag: 2 },
 ] as const;
 export const PRIZE_EV_GOLD = PRIZES.reduce((a, p) => a + p.w * p.gold, 0) / PRIZES.reduce((a, p) => a + p.w, 0);
 export const PRIZE_EV_SWAG = PRIZES.reduce((a, p) => a + p.w * ('swag' in p ? p.swag : 0), 0) / 100;
 
-export const OVERFLOW_ENVELOPE = { gold: 0.08, coffee: 3 };
+export const OVERFLOW_ENVELOPE = { gold: 0.06, coffee: 3 };
 
 /* ------------------------------------------------------------------------------------------------ the board */
 export function boardSize(d: number): number { return Math.min(40, 24 + 2 * (d - 1)); }
 
-export type OvertimePolicy = 'none' | 'always2' | 'smart' | 'hand';
-export interface RaidSimOpts { size: number; rolls: number; policy: OvertimePolicy; coffee: number; redTape: number; rng: SeededRng; handThreshold?: number }
+export type MultiplierPolicy = 'none' | 'always2' | 'smart' | 'hand';
+export interface RaidSimOpts { size: number; rolls: number; policy: MultiplierPolicy; coffee: number; redTape: number; rng: SeededRng; handThreshold?: number }
 export interface RaidSimOut { bp: number; coffeeUsed: number; stickerLandings: number; jackpots: number; nearMisses: number; streak3: number; nudges: number; bpByMult: Record<number, number>; rollsBoosted: number }
 
 const die = (rng: SeededRng) => 1 + Math.floor(rng.nextFloat() * 6);
@@ -113,10 +117,10 @@ function faceValue(pos: number, face: number, size: number, b: { tiles: Set<numb
 
 /**
  * One raid of `rolls` rolls. The Overtime choice is made BEFORE the die is seen, from the six faces' values:
- *  - smart (Auto's rule): ×5 if the expected BP of this roll ≥ 15, ×2 if ≥ 7, else ×1 (and only with Coffee for it);
+ *  - smart (Auto's rule): ×5 if the expected BP of this roll ≥ 15, ×2 if ≥ 7, else ×1 (and only with Red Tape for it);
  *  - hand: a player who reads the hot faces and spends on the best rolls: same as smart with a tunable threshold;
- *  - always2: ×2 on every roll while Coffee lasts; none: never.
- * Red Tape: 1 token, used to nudge ±1 onto a sticker when the roll missed (raid-neutral tie-break only).
+ *  - always2: ×2 on every roll while Red Tape lasts; none: never.
+ * Red Tape re-roll: once a raid from D3, after a miss on a hot roll (raid-neutral tie-break only).
  */
 export function simRaid(o: RaidSimOpts): RaidSimOut {
   const { size, rng } = o;
@@ -134,9 +138,11 @@ export function simRaid(o: RaidSimOpts): RaidSimOut {
     if (mult > 1) { coffee -= HOOKS.overtimeCost[mult] ?? 0; out.coffeeUsed += HOOKS.overtimeCost[mult] ?? 0; out.rollsBoosted += 1; }
     let face = die(rng);
     let v = faceValue(pos, face, size, b);
-    if (v === 0 && redTape > 0) {
-      const up = face < 6 ? faceValue(pos, face + 1, size, b) : 0; const dn = face > 1 ? faceValue(pos, face - 1, size, b) : 0;
-      if (up > 0 || dn > 0) { face = up >= dn ? face + 1 : face - 1; v = Math.max(up, dn); redTape -= 1; out.nudges += 1; }
+    // Red Tape re-roll (merged set): after a miss on a roll worth ≥ 10 BP on average, spend 1 Red Tape to roll again,
+    // at most `redTape` times a raid (1 from D3). Auto and hand both use it; it comes out of the same tray as the multiplier.
+    if (v === 0 && redTape > 0 && coffee >= 1 && ev >= 10 && o.policy !== 'none' && o.policy !== 'always2') {
+      coffee -= 1; out.coffeeUsed += 1; redTape -= 1; out.nudges += 1;
+      face = die(rng); v = faceValue(pos, face, size, b);
     }
     pos = (pos + face) % size;
     if (v > 0) {
@@ -153,11 +159,12 @@ export function simRaid(o: RaidSimOpts): RaidSimOut {
 }
 
 /* ------------------------------------------------------------------------------------------------ the week */
-export interface Profile { id: string; label: string; minutesPerDay: number; raidMinutes: number; rollsPerRaid: number; frontierWin: number; policy: OvertimePolicy; playsDaily: boolean; clearsPerWeek: number; frontierShare: number }
+export interface Profile { ads?: boolean; id: string; label: string; minutesPerDay: number; raidMinutes: number; rollsPerRaid: number; frontierWin: number; policy: MultiplierPolicy; playsDaily: boolean; clearsPerWeek: number; frontierShare: number }
 
 /** Raids are about 5 minutes (data05 raidIncomePerHour) and about 30 rolls (final alarm at turn 24–36). */
 export const PROFILES: Profile[] = [
   { id: 'casual', label: '3 × 20 min a day, hand rolls', minutesPerDay: 60, raidMinutes: 5, rollsPerRaid: 30, frontierWin: 0.65, policy: 'hand', playsDaily: true, clearsPerWeek: 1, frontierShare: 1 },
+  { id: 'casual-ads', label: '3 × 20 min a day + 3 Sponsored memos', ads: true, minutesPerDay: 60, raidMinutes: 5, rollsPerRaid: 30, frontierWin: 0.65, policy: 'hand', playsDaily: true, clearsPerWeek: 1, frontierShare: 1 },
   { id: 'casual-auto', label: '3 × 20 min a day, Auto', minutesPerDay: 60, raidMinutes: 5, rollsPerRaid: 30, frontierWin: 0.65, policy: 'smart', playsDaily: true, clearsPerWeek: 1, frontierShare: 1 },
   { id: 'continuous', label: 'continuous: 8 h a day on Auto', minutesPerDay: 480, raidMinutes: 5, rollsPerRaid: 30, frontierWin: 0.55, policy: 'smart', playsDaily: true, clearsPerWeek: 3, frontierShare: 1 },
   { id: 'weekend', label: 'two days a week, 1 h each, hand', minutesPerDay: 60, raidMinutes: 5, rollsPerRaid: 30, frontierWin: 0.65, policy: 'hand', playsDaily: false, clearsPerWeek: 0.5, frontierShare: 1 },
@@ -165,8 +172,8 @@ export const PROFILES: Profile[] = [
 
 export interface WeekOut {
   profile: string; raids: number; rolls: number; bp: number; bpBySource: Record<string, number>; stepsReached: number; dayTrackDone: number | null; overflowEnvelopes: number;
-  tickets: number; coffeeUsed: number; coffeeWasted: number; reward: { goldR: number; bonesRaids: number; soulsRaids: number; gems: number; swag: number; crates: string[] };
-  raidGoldR: number; raidBonesRaids: number; raidSoulsRaids: number; goldShare: number; bonesShare: number; soulsShare: number;
+  tickets: number; coffeeUsed: number; coffeeWasted: number; reward: { goldR: number; soulsRaids: number; gems: number; swag: number; crates: string[] };
+  raidGoldR: number; raidSoulsRaids: number; goldShare: number; soulsShare: number;
   perRoll: { stickerRate: number; jackpotRate: number; nearMissRate: number; streak3Rate: number; boostedRate: number };
 }
 
@@ -185,11 +192,12 @@ export function simWeek(p: Profile, d: number, seed = 'live-events'): WeekOut {
   let dayTrackDone: number | null = null;
   const calendarDays = 7;
   for (let day = 0; day < calendarDays; day += 1) {
-    // Coffee arrives every day whether or not you play (pot cap 60): nothing is lost for being away up to 3 days.
+    // Event Red Tape arrives every day whether or not you play (tray cap 60): nothing is lost for being away up to 3 days.
     const before = coffee; coffee = Math.min(HOOKS.coffeeCap, coffee + HOOKS.coffeePerDay); coffeeWasted += HOOKS.coffeePerDay - (coffee - before);
     const plays = p.playsDaily || day >= 5;
     if (!plays) continue;
-    if (days > 0) { bp += HOOKS.bpJob; src.job = (src.job ?? 0) + HOOKS.bpJob; }
+    if (days > 0) { bp += HOOKS.bpJob; src.job = (src.job ?? 0) + HOOKS.bpJob; coffee = Math.min(HOOKS.coffeeCap, coffee + 5); }
+    if (p.ads) tickets += HOOKS.adTicketsPerDay;
     for (let r = 0; r < raidsPerDay; r += 1) {
       const raid = simRaid({ size, rolls: p.rollsPerRaid, policy: p.policy, coffee, redTape: d >= 3 ? 1 : 0, rng });
       coffee -= raid.coffeeUsed; coffeeUsed += raid.coffeeUsed;
@@ -207,10 +215,10 @@ export function simWeek(p: Profile, d: number, seed = 'live-events'): WeekOut {
   const clears = p.clearsPerWeek; bp += clears * HOOKS.bpFirstClear; src.clears = clears * HOOKS.bpFirstClear;
   if (dayTrackDone == null && bp >= TRACK_TOTAL) dayTrackDone = 7;
   // milestones
-  let left = bp; let steps = 0; const reward = { goldR: 0, bonesRaids: 0, soulsRaids: 0, gems: 0, swag: 0, crates: [] as string[] };
+  let left = bp; let steps = 0; const reward = { goldR: 0, soulsRaids: 0, gems: 0, swag: 0, crates: [] as string[] };
   for (const s of TRACK) {
     if (left < s.cost) break; left -= s.cost; steps += 1;
-    reward.goldR += s.gold ?? 0; reward.bonesRaids += s.bones ?? 0; reward.soulsRaids += s.souls ?? 0; reward.gems += s.gems ?? 0; reward.swag += s.swag ?? 0; tickets += s.tickets ?? 0;
+    reward.goldR += s.gold ?? 0; reward.soulsRaids += s.souls ?? 0; reward.gems += s.gems ?? 0; reward.swag += s.swag ?? 0; tickets += s.tickets ?? 0;
     if (s.crate) reward.crates.push(s.crate);
   }
   let envelopes = 0;
@@ -221,16 +229,14 @@ export function simWeek(p: Profile, d: number, seed = 'live-events'): WeekOut {
   }
   tickets += Math.floor(stubs / HOOKS.stubsPerTicket);
   reward.goldR += tickets * PRIZE_EV_GOLD; reward.swag += tickets * PRIZE_EV_SWAG;
-  // Today's Job keeps the replaced Daily Briefing's gems: 15 a day + 20 every 7th punched day.
-  const jobDays = p.playsDaily ? 7 : 2; reward.gems += jobDays * 15 + (jobDays >= 7 ? 20 : 0); reward.swag += jobDays; // one Swag Bag per job
+  // Today's Job lives in the Memo from the Board (lane 5): it pays BP and 5 Red Tape here; its gems are the Memo's (doc 73 §1.4).
   const raidGoldR = wins * 1 + losses * 0.24;
-  // bones: every step pays bones; a raid's bones are "one raid's worth" by definition. souls: about one raid's worth per win.
-  const raidBones = raids; const raidSouls = wins;
+  const raidSouls = wins;
   return {
     profile: p.id, raids, rolls, bp: Math.round(bp), bpBySource: Object.fromEntries(Object.entries(src).map(([k, v]) => [k, Math.round(v)])), stepsReached: steps, dayTrackDone, overflowEnvelopes: envelopes,
     tickets, coffeeUsed, coffeeWasted, reward: { ...reward, goldR: +reward.goldR.toFixed(2) },
-    raidGoldR: +raidGoldR.toFixed(1), raidBonesRaids: raidBones, raidSoulsRaids: raidSouls,
-    goldShare: reward.goldR / raidGoldR, bonesShare: reward.bonesRaids / raidBones, soulsShare: reward.soulsRaids / Math.max(1, raidSouls),
+    raidGoldR: +raidGoldR.toFixed(1), raidSoulsRaids: raidSouls,
+    goldShare: reward.goldR / raidGoldR, soulsShare: reward.soulsRaids / Math.max(1, raidSouls),
     perRoll: { stickerRate: stickers / rolls, jackpotRate: jackpots / rolls, nearMissRate: near / rolls, streak3Rate: streak3 / rolls, boostedRate: boosted / rolls },
   };
 }
@@ -259,30 +265,43 @@ export function moveOnCheck(curve: (d: number) => number, f: number, wFrontier: 
 }
 
 /* ------------------------------------------------------------------------------------------------ the offline calendar */
-/** Headlines rotate every 4 weeks; flashes per week from a seeded draw. Week 0 starts Monday 2026-12-28 (local). */
+/**
+ * Seasons of 7 weeks (Tommy loves seasons; doc 72 §8). Weeks 1–4 run the four headlines (order rotates each season),
+ * weeks 5–6 run two encores picked by the season's theme, week 7 is the season finale event, The All-Hands.
+ * Week 0 starts Monday 2026-12-28 (local).
+ */
 export const HEADLINES = ['shred_week', 'office_party', 'performance_review', 'budget_season'] as const;
 export const FLASHES = ['fire_drill', 'casual_friday'] as const;
+export const SEASON_WEEKS = 7;
+export const SEASONS = [
+  { id: 'onboarding', name: 'Onboarding Season', encores: ['office_party', 'shred_week'] },
+  { id: 'restructuring', name: 'The Restructuring', encores: ['performance_review', 'budget_season'] },
+  { id: 'hostile_merger', name: 'The Merger', encores: ['budget_season', 'office_party'] },
+  { id: 'hell_freezes', name: 'Hell Freezes Over', encores: ['shred_week', 'performance_review'] },
+] as const;
 const DAY_MS = 86_400_000;
 /** Local calendar day number (days since 1970-01-01 in the player's zone); Monday-based week index from the anchor. */
 export function weekIndex(localDay: number): number { const anchor = Math.floor(Date.UTC(2026, 11, 28) / DAY_MS); return Math.floor((localDay - anchor) / 7); }
 export function weekPlan(week: number) {
-  const headline = HEADLINES[((week % 4) + 4) % 4]!;
+  const season = Math.floor(week / SEASON_WEEKS); const sw = ((week % SEASON_WEEKS) + SEASON_WEEKS) % SEASON_WEEKS;
+  const theme = SEASONS[((season % SEASONS.length) + SEASONS.length) % SEASONS.length]!;
+  const headline = sw < 4 ? HEADLINES[(sw + season) % 4]! : sw < 6 ? theme.encores[sw - 4]! : 'all_hands';
   const rng = createRng('live-events-calendar', `week:${week}`);
   // Fire Drill every week: a 1 h window on Tue–Thu at a seeded hour 12:00–21:00; Casual Friday on alternate weeks (Fri 18:00 → Sun 18:00).
   const drillDay = 1 + Math.floor(rng.nextFloat() * 3); const drillHour = 12 + Math.floor(rng.nextFloat() * 10);
   const flashes: { id: string; day: number; hour: number; hours: number }[] = [{ id: 'fire_drill', day: drillDay, hour: drillHour, hours: 1 }];
   if (week % 2 === 0) flashes.push({ id: 'casual_friday', day: 4, hour: 18, hours: 48 });
-  return { week, headline, flashes };
+  return { week, season: season + 1, seasonName: theme.name, seasonWeek: sw + 1, headline, flashes };
 }
 
 /* ------------------------------------------------------------------------------------------------ the Swag Binder (album) */
-/** 9 sets × 9 stickers. Star tiers per set: 3×1★, 2×2★, 2×3★, 1×4★, 1×5★. A Swag Bag holds 3 stickers. */
-export const BINDER = { sets: 9, perSet: 9, perBag: 3, stars: [1, 1, 1, 2, 2, 3, 3, 4, 5], starWeight: { 1: 10, 2: 6, 3: 3.5, 4: 1.6, 5: 0.7 } as Record<number, number>, featuredBoost: 2, swapCost: { 1: 5, 2: 8, 3: 12, 4: 18, 5: 25 } as Record<number, number> };
+/** The season album: 4 pages × 9 stickers (one season). Star tiers per page: 3×1★, 2×2★, 2×3★, 1×4★, 1×5★. A Swag Bag holds 3 stickers. */
+export const BINDER = { sets: 4, perSet: 9, perBag: 3, stars: [1, 1, 1, 2, 2, 3, 3, 4, 5], starWeight: { 1: 10, 2: 6, 3: 3.5, 4: 1.6, 5: 0.7 } as Record<number, number>, featuredBoost: 2, swapCost: { 1: 8, 2: 12, 3: 18, 4: 26, 5: 36 } as Record<number, number> };
 
 /**
- * Weeks to finish the Binder at `bagsPerWeek`. The week's featured set (headline rotation over 9 sets) draws ×2.
+ * Weeks to finish the Binder at `bagsPerWeek`. The week's featured page (week mod pages) draws ×2.
  * The Swag Swap turns duplicates into Swap Points (a duplicate N★ is worth N points); a missing N★ sticker of your choice
- * costs swapCost[N] points (pity you can see and steer). Returns weeks to complete each set and the whole Binder.
+ * costs swapCost[N] points (pity you can see and steer). Returns weeks to complete each page and the whole season album.
  */
 export function simBinder(bagsPerWeek: number, seed = 'binder'): { weeks: number; setWeeks: number[]; swaps: number } {
   const rng = createRng(seed, `bags:${bagsPerWeek}`);

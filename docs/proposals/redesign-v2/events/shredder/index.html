@@ -44,7 +44,7 @@ window.ROOM = {
   states: [['3h', '3 h · 4 tickets'], ['20h', '20 h · 9 tickets'], ['empty', 'No tickets']],
   data: { '3h': EV.state['3h'], '20h': EV.state['20h'], empty: { ...EV.state['3h'], tickets: 0 } },
   render(state, d, K) {
-    G = { d, tickets: d.tickets, rng: EV.rng(d.tickets * 97 + 5), busy: false, won: 0 };
+    G = { d, tickets: d.tickets, rng: EV.rng(d.tickets * 97 + 5), busy: false, won: 0, ads: 3 };
     const W = 340, top = 50, gap = 44, dx = W / 10; let pegs = '';
     for (let r = 0; r < ROWS; r += 1) for (let c = 0; c <= r + 1; c += 1) { const x = W / 2 + (c - (r + 1) / 2) * dx; pegs += `<i class="sh-peg" data-r="${r}" data-c="${c}" style="left:${x}px;top:${top + r * gap}px"></i>`; }
     const slots = SLOTS.map((t, i) => { const p = EV.prizes.find((x) => x[0] === t); const g = Math.round(p[2] * d.R); const short = g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 0 : 1) + 'K' : String(g); return `<span class="sh-slot" data-i="${i}" data-t="${t}" aria-label="${t}: ${K.fmt(g)} gold">${t === 'Jackpot' ? '★' : t[0]}<br>${short}</span>`; }).join('');
@@ -55,15 +55,16 @@ window.ROOM = {
       `<div class="sh-panel">${EV.prizeTable(d, K)}<div class="sh-dock">` +
       (can ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="drop" data-n="1"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Drop a memo</span><span class="k-btn-sub">1 Raffle Ticket</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="drop" data-n="5" ${d.tickets < 5 ? 'aria-disabled="true"' : ''}>${d.tickets < 5 ? 'Drop ×5 · need 5' : 'Drop ×5'}</button>`
         : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../board/index.html#3h"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Defend · earn tickets</span><span class="k-btn-sub">Track step 21 pays 2 · 5 Jackpot stubs = 1</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">No tickets</button>`) +
-      `</div></div></div>`;
+      `</div>${EV.sponsored(K, G.ads)}</div></div>`;
   },
   act: {
+    sponsor(el, K) { if (G.ads <= 0) { K.toast('No Sponsored memos left today'); return; } G.ads -= 1; G.tickets += 1; document.getElementById('sh-t').textContent = G.tickets; el.querySelector('.ev-sponsor-m').textContent = `Optional · ${G.ads} of 3 left today`; const b5 = document.querySelector('[data-n="5"]'); if (b5 && G.tickets >= 5) { b5.removeAttribute('aria-disabled'); b5.textContent = 'Drop ×5'; } K.toast('+1 Raffle Ticket · thanks to our sponsor'); },
     drop(el, K) { if (G.busy || el.getAttribute('aria-disabled') === 'true') { if (el.getAttribute('aria-disabled') === 'true') K.toast('Need 5 Raffle Tickets'); return; } let n = Number(el.dataset.n); const go = () => { if (n-- <= 0 || G.tickets <= 0) { G.busy = false; return; } dropOne(K, go); }; G.busy = true; go(); },
   },
   before: {},
   notes: {
     confusing: ['Petty Cash envelopes and the Site Visit Vending Machine are the only prize mini-games; their sound hook (results/sfx.ts) is a no-op stub and PC1/PC2 art are stand-ins (doc 72 §2).'],
-    changed: ['A peg-drop with the shared prize table (62 / 28 / 8.5 / 1.5%, no blanks), so every mini-game has the same, printed odds (Priya: keep pity visible).', 'Outcome first, animation second: the engine rolls the tier from a seeded stream, then the memo takes a random path of 8 left/right bounces with exactly the right number of rights to land in a bin of that tier.', 'Drop ×5 (C14). With no tickets, the primary says where tickets come from (C8, C13).', 'Sound: reuse pack 2 reel_stop / jackpot / jam; new peg_tick ×3 pitches and shredder_whirr (doc 72 §10).'],
+    changed: ['A peg-drop with the shared prize table (62 / 28 / 8.5 / 1.5%, no blanks), so every mini-game has the same, printed odds (Priya: keep pity visible).', 'Outcome first, animation second: the engine rolls the tier from a seeded stream, then the memo takes a random path of 8 left/right bounces with exactly the right number of rights to land in a bin of that tier.', 'Drop ×5 (C14). With no tickets, the primary says where tickets come from (C8, C13).', 'Sponsored memo (doc 73, LANGUAGE §2b): an opt-in rewarded ad, +1 Raffle Ticket, 3 a day, ghost button under the dock with "Optional · N of 3 left today"; ad-free players get it with no ad. Never on the raid board.', 'Sound: reuse pack 2 reel_stop / jackpot / jam; new peg_tick ×3 pitches and shredder_whirr (doc 72 §11).'],
     taps: [['Play the mini-game', '—', 2]],
     perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room. 44 pegs + 9 bins.' },
     tommy: [],
