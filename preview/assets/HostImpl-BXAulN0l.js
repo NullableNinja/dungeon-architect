@@ -1,1 +1,0 @@
-import{Co as e,bo as t,cm as n}from"./index-CF-6ZMTT.js";import{EventsHub as r}from"./EventsHub-DS4k227s.js";var i=t();function a({company:t,act:a}){return!n(`liveEvents`)||!t.liveEvents?.instance||e(t)?null:i.jsx(r,{company:t,act:a})}export{a as default};
