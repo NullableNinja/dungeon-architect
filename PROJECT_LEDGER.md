@@ -5967,3 +5967,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
 - Tommy picked the street. [A1 Dusk walk](docs/proposals/redesign-v2/lane1/town-a1/index.html), [A2 After hours](docs/proposals/redesign-v2/lane1/town-a2/index.html), [A3 Street level](docs/proposals/redesign-v2/lane1/town-a3/index.html): layered parallax, one ground line and scale, lit windows, lamp pools, fog, embers, brass sign plates, a beam on the next place; existing art + CSS. [Art request](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md).
 - Review: 21 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-009.md).
+
+<!-- change: 20261226-claude-chatgpt-item31-001 -->
+### 20261226-claude-chatgpt-item31-001 — ChatGPT queue item 31 (top priority): Town street repaint
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy picked the street direction but said it "looks like shit". All four problems apply: the art, flatness, UI on top and a childish vibe.
+- Lane 1 delivered layout and lighting variants town-a1/a2/a3 (`claude/redesign-v2-lane1` 43fae62, merged here) and `TOWN_ART_REQUEST.md`.
+- Queue row 31 is GO and first in the Saturday order; it replaces the old item 17 sky fix. [Work log](worklogs/claude/20261226-claude-chatgpt-item31-001.md).
