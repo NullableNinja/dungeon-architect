@@ -1,0 +1,284 @@
+# Redesign v2: the language
+
+**Status:** v1, 2026-12-26 UTC. **Owner:** the Redesign v2 orchestrator (Claude). **Binding on:** the five lane prototypes
+(`docs/proposals/redesign-v2/lane1` … `lane5`). **Approval:** this is a design proposal. Tommy approves; nothing here
+changes a gameplay rule. Where a rule below would change one, it is marked **[Tommy]**.
+
+**Builds on, does not replace:** [doc 51](../../51_CREATIVE_DIRECTION.md) (pillars P1–P3, mobile rules M1–M14, art
+rules A1–A10, copy voice V1–V9, ethics, the review checklist), [doc 42](../../42_NAVIGATION.md) and Package D's
+component system (`docs/proposals/prototypes/pkg-D/01-components/system.css`), which the kit copies unchanged as its
+base. Doc 51 says *what the game is*. This page says *how every room is laid out so a new player always knows what to
+do*.
+
+The evidence is in [AUDIT.md](AUDIT.md): a walk of v0.30.0 at 390×844 with a fresh company and the 3 h and 20 h golden
+saves. Rule numbers below cite the audit finding they fix (F-nn).
+
+Contents: 1 Clarity rules · 2 Words (the glossary) · 3 Numbers · 4 Layout grammar · 5 Header, navigation and back ·
+6 Type, colour, spacing · 7 Motion · 8 Performance budget · 9 Accessibility floor · 10 The prototype checklist ·
+11 Change log
+
+---
+
+## 1. Clarity rules
+
+The ten marked ★ are the ones sent to every lane. All fifteen bind.
+
+| # | Rule | Pass when | Fixes |
+|---|---|---|---|
+| ★ C1 | **One primary action per screen.** One tomato button, in the dock (bottom 30%). Everything else is secondary (paper) or ghost. | Count the tomato fills on screen: exactly 1 (0 on a screen that is only for reading). The Defend tab counts unless it is in its compact paper form. | F-03, F-07, F-11 |
+| ★ C2 | **"What do I do next" is always on screen.** Hubs show a **Next card** in the dock: one verb, its object, its cost, one tap to do it. Rooms show it as the primary button. When nothing is waiting, say so: "All caught up. A good place to stop." | A cold reader can name the next action from a screenshot. | F-01, F-02, F-12 |
+| ★ C3 | **Every number says what it is.** A number carries a unit or label (`+628.8K gold`, `Lv 24`, `9 of 10 repelled`). Bare numbers are allowed only for a level inside a `Lv` chip and a count inside a badge. | No orphan numbers. Hover-free: the label is visible, not in `aria-label` only. | F-05, F-09 |
+| ★ C4 | **Every system has one sentence of why.** Under each room title: a 1-line subtitle saying what the room is for, in plain words ("Spend bones to raise a gear item's level"). The "?" opens 2–4 sentences and a Handbook link. | Subtitle present, ≤ 60 characters, no jargon from §2's banned column. | F-04, F-14 |
+| ★ C5 | **At most two currencies in the HUD, three on a screen.** The HUD shows gold plus the one currency this room spends (souls in the Boardroom, bones in the Forge, gems in the Treasury). A cost button shows only its own currency. | Count distinct currency icons in the viewport: ≤ 3. | F-06 |
+| ★ C6 | **One name per thing, one verb per action.** Use §2. A building's sign, the room title, the HQ tile and the A–Z entry are the same word. No double names ("Forge · Facilities & Maintenance"). | Grep the prototype for every banned word in §2: zero hits on controls and titles. | F-04, F-13 |
+| ★ C7 | **No paragraphs on a screen.** A text block is at most two lines at 390 px. Mechanics explanations go behind "?" or in a sheet. Flavour: one line, one joke per screen (V3). | Longest visible text block ≤ 2 lines; words on first view ≤ the grammar's budget (§4). | F-08, F-10 |
+| ★ C8 | **Disabled says why and when.** A locked or unaffordable control shows the reason and the unlock ("Opens after Dungeon 3", "Need 1.2K more gold"). Never a silent grey button. | Every `aria-disabled` control has a visible reason. | F-15 |
+| ★ C9 | **One notice at a time.** At most one banner or notice strip on a screen; others queue behind a count ("+2 more"). Tutorials offer once, in the Next card, never as a stacked banner. | ≤ 1 `.ds-banner`/notice visible. | F-03 |
+| ★ C10 | **Results answer three questions in order: what happened, why, what next.** Outcome word + takings first, one-line reason second, one primary next step third. | The statement's first view has these three, top to bottom, and one tomato button. | F-07 |
+| C11 | **No hidden to-do.** Anything that needs the player (a free hire, a claim, a ready merge) appears in the Next card or as a badge on a visible destination, never only somewhere off-screen on a scrolling street. | From each hub, every badge-worthy item is reachable in ≤ 2 taps without scrolling. | F-02 |
+| C12 | **At most three facts per tile or row.** Collections show art, level and one status; the rest goes in the detail sheet (M7). | Count text/number items per tile: ≤ 3. | F-09 |
+| C13 | **No dead ends.** Every screen has a back that names its destination and a forward (the primary or the Next card). Every empty state has a verb ("No gear yet · Defend to loot some"). | Walk every state: never stuck, never only "Close". | F-16 |
+| C14 | **Bulk by default.** Repeated verbs offer ×1 / ×10 / Max or "All" with the total cost and result on the button (M10). | Each repeated verb has a bulk form. | — |
+| C15 | **Explain changes you caused.** When a number changes because of the player, show the delta where they are looking (`+12 power`) for ≥ 600 ms. | Each state-changing tap in the prototype shows its delta. | F-17 |
+
+## 2. Words: the glossary
+
+One word per concept, everywhere: controls, titles, sheets, toasts, the Handbook. The left column is the only word a
+control or title may use. "Banned" words may still appear in flavour lines and lore, never on a control, title or chip.
+Lanes add rows here through the orchestrator; never invent a synonym locally.
+
+| Use | Means | Banned on controls and titles |
+|---|---|---|
+| **Raid** | One hero party's visit to one dungeon, board to result | shift, incident (on controls), quarter, run |
+| **Defend** | The verb that starts or resumes a raid | play, start raid, open the doors (keep as the raid's first-roll flavour only) |
+| **Party** | The heroes in one raid | adventurers (fine in flavour), visitors |
+| **Repelled / Escaped** | The two raid outcomes (you won / they got away) | won, lost, written off |
+| **Dungeon** + number (D1…D13) | One board you own | branch (that is Branch Offices), division (Package-level only) |
+| **Clear** | Repel the required number of parties in a dungeon | complete, finish |
+| **Crew** | All the monsters you employ | staff (as noun), employees, roster |
+| **Post** (verb) · **post** (noun) | Put a monster on a room; the room's slot | desk, staff (verb), station, assign, seat (except Directors) |
+| **On duty / Idle** | Posted / not posted | free, unstaffed (use "empty post") |
+| **Empty post** | A room slot with nobody on it | open desk, unstaffed |
+| **Hire** | Get a new monster (Tavern) | recruit (fine in flavour), buy |
+| **Supervisor** | The monster who runs a cleared dungeon while you're away | manager |
+| **Temp** | A monster rented for one raid (Temp Agency) | interim, contractor |
+| **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
+| **Gear** | Equippable items | loot (loot = what a raid drops, before it's gear), items |
+| **Upgrade** | Raise a level by paying (gear at the Forge, attributes at HQ) | train, improve, level up (as a button) |
+| **Merge** | 3-of-a-kind → 1 higher (HR) | M&A, combine, fuse |
+| **Claim** | Take a reward that is ready | collect (only "Collect" for idle takings and the away sheet), redeem |
+| **Collect** | Take idle takings (supervisors, Branch Offices) | claim |
+| **Takings** | Gold and goods earned by a raid or by supervisors | earnings, income (income is a rate: "8.0K/h") |
+| **Promotion** | Moving up a rank at Head Office | review (the review is the *requirement*: "Review: 3 of 3 raids") |
+| **Gold · Souls · Gems · Bones** | The four spendable currencies | coins, essence, crystals, scrap |
+| **Stars** (★) | A dungeon's performance rating | renewal, rating points |
+| **Intel** | Competitor Analysis's own currency | research points |
+| **Red Tape** | A raid-only token: nudge a die ±1; gone after the raid | — |
+| **Travel Voucher** | One Site Visit in Competitor Analysis | ticket |
+| **Free-hire pass** **[Tommy]** | One free Tavern hire (today "Exit Interview voucher"; lane 3 proposes the rename so "voucher" means only the Travel Voucher) | voucher (for this) |
+
+**Place names (C6).** One name each. The building, its room title, its HQ tile and its A–Z entry match:
+Elevator → **Dungeons**; Tavern; **HR** (merges); Head Office; Notice Board → **Daily Briefing**; **Forge**;
+**Treasury**; Temp Agency; **Boardroom**; Training Centre → **Careers**; Archive → **Case Files**; Shareholder
+Relations → **Buyout**; Branch Offices; Occupational Health. A building may keep its painted sign as art, but its label
+is the place name. Lane 4 and lane 5 own the final list and report changes here.
+
+## 3. Numbers
+
+| Rule | Format | Examples |
+|---|---|---|
+| N1 Under 10,000 | Full, comma groups | `7,834` · `244` |
+| N2 10K and over | 3 significant figures, suffix K M B T, then `e` notation past 999T | `10.4K` · `702K` · `1.25M` · `9.99T` · `1.2e15` |
+| N3 Deltas | Sign always, then number, then unit | `+628K gold` · `−1.2K gold` · `+12 power` |
+| N4 Rates | Number per unit time, `/h` or `/raid` | `8.0K/h` · `224K/h` |
+| N5 Fractions | `n of m` in prose, `n/m` in chips and bars only | `9 of 10 repelled` · chip `3/5` |
+| N6 Percent | Only for odds and bonuses, never for progress (progress is a bar plus a fraction) | `+2% gold` · `64% to win` |
+| N7 Time | Largest two units, no seconds over 1 min | `2h 14m` · `45s` |
+| N8 Odds words | One scale everywhere: **Easy · Fair · Risky · Long odds** with the % on the detail | chip `Risky` |
+| N9 Hand-lettered numbers | Display and currency numbers use `--f-hand`; numbers in body text stay Nunito; always `tabular-nums` | — |
+
+The kit's `K.fmt(n)` implements N1–N2 and `K.delta(n, unit)` N3. Use them for every number in a prototype.
+
+## 4. Layout grammar
+
+Six room types. Every prototype declares its type in `ROOM.type`; the kit's checker applies that type's budget.
+Heights are at 390×844: HUD 52 px, bottom bar 64 px (Defend raised to 78), so the room body is 728 px.
+
+```
+ HUB                 LIST                DETAIL              SHEET               CEREMONY            BOARD
+┌───────────┐       ┌───────────┐       ┌───────────┐       ┌───────────┐       ┌───────────┐       ┌───────────┐
+│ HUD 52    │       │ HUD 52    │       │ HUD 52    │       │ (room dim)│       │           │       │ HUD 52    │
+├───────────┤       ├───────────┤       ├───────────┤       │           │       │  reward   │       ├───────────┤
+│ title+sub │       │ title+sub │       │‹ back  ?  │       ├───────────┤       │  art +    │       │ status ≤2 │
+│           │       │ filter row│       │ hero art  │       │ handle    │       │  count-up │       │           │
+│ scene /   │       │┌──┬──┬──┬─┐       │ name · Lv │       │ title     │       │           │       │  scene    │
+│ overview  │       ││  │  │  │ ││       │ POWER     │       │ one line  │       │ what/why  │       │  ≥ 65%    │
+│ ≥ 60%     │       │├──┼──┼──┼─┤       │ stats 3×2 │       │ content   │       │           │       │           │
+│ badges on │       ││  │  │  │ ││       │ slots     │       │           │       │           │       │           │
+│ places    │       │└──┴──┴──┴─┘       │ secondary │       │[primary  ]│       │[ Collect ]│       │ [ Roll ]  │
+│[Next card]│       │[bulk prim.]       │[primary  ]│       │ secondary │       │ skip      │       │ chips     │
+├───────────┤       ├───────────┤       ├───────────┤       └───────────┘       └───────────┘       └───────────┘
+│ bar 64    │       │ bar 64    │       │ bar 64    │
+└───────────┘       └───────────┘       └───────────┘
+```
+
+| Type | Rooms (examples) | Must | First-view word budget | DOM budget |
+|---|---|---|---|---|
+| **Hub** | Town, Dungeons tab, HQ | Title + subtitle; overview/scene ≥ 60% of the body; destinations carry badges and one status each; **Next card** in the dock (C2). No paragraphs, no second banner. | ≤ 60 | ≤ 500 |
+| **List** | Crew, Gear, Case Files, Branch Offices, Item Audit | Sticky filter row: one `Showing ▾` chip, one `Sort ▾` chip, `Select` (bulk). Grid 4 across (tile ≥ 84 px) or rows ≥ 56 px. Tiles: art, level, one status (C12). Bulk primary in the dock with its total. Empty state with a verb. | ≤ 80 | ≤ 600 (window the list past 2 screens) |
+| **Detail** | Monster file, gear item, dungeon, director | Title bar with named back. Hero block: art ≥ 160 px, name, one big number (power). Stats as a 3×2 grid of labelled stats. Primary in the dock; ≤ 3 secondaries in one row. Prev/next arrows when opened from a list. | ≤ 70 | ≤ 400 |
+| **Sheet** | Away, confirmations, pickers, "?" explainers, wallet | Bottom sheet over the room (M6): handle, title, one line of why, content, one primary, at most one secondary. Swipe down, X (44 px) and scrim close it, except a confirmation of a spend (X and Cancel only). Never two sheets deep: a sheet replaces a sheet. | ≤ 50 | ≤ 250 added |
+| **Ceremony** | Loot/chest open, promotion, new hire, raid statement reveal, clear | Full-screen takeover. The reward centred and big; numbers count up (≤ 1.2 s); the CTA is tappable from 600 ms; Skip from frame 1. After the reveal it settles into a summary that obeys C10. | ≤ 30 during reveal | ≤ 300 |
+| **Board** | Raid board, battle, Competitor Analysis map/walk, Takeover | Scene ≥ 65% (M1). One status line, at most two. One action button bottom-centre (Roll / Fight / Next). Modes (autopilot, speed) are chips with pop-overs (M5). Choices (forks, picks) are a card from the bottom, ≤ 3 options, each ≤ 2 lines. | ≤ 40 outside the scene | ≤ 700 |
+
+## 5. Header, navigation and back
+
+**HUD (every screen except Ceremony): 52 px, never changes height.**
+Left: the rank ring (44 px, opens Head Office). Middle: at most two currency stubs (C5): gold always, plus the
+room's currency; on a hub the second stub is souls. Right: Menu (44 px). No third stub, no "+" that opens a store
+(there is no store). Tapping a stub opens the **wallet sheet** (lane 3): every currency, what it's for, where to get it.
+
+**Room header (Hub, List): inside the room body, not a second fixed bar.** Title in `--f-brush` `--t-h1`, subtitle
+(C4) in `--t-caption` `--text-2`, "?" at the right. 56 px total. It scrolls away with the content on lists; the filter
+row sticks.
+
+**Title bar (Detail, drill-ins): 44 px fixed.** Left: back, which *names its destination* ("‹ Crew", "‹ Town"),
+never just "‹" or "Back". Centre: title. Right: "?" or a 44 px icon action (sort, info). Nothing else.
+
+**Bottom bar: five tabs, fixed order:** Town · Dungeons · **Defend** · Crew · HQ. Defend is raised and tomato; on a
+screen whose own primary is tomato it goes compact and paper (pkg-D's `.ds-defend--compact`) so C1 holds. The bar is
+hidden only on Board and Ceremony screens. Badges: red dot = something free to claim now; number = count of ready
+things; nothing else.
+
+**Where things live (proposal, C6 and C11).** Each room has exactly one *home* and is reachable from it plus the
+A–Z search. Today most rooms have three entrances (a Town building, an HQ tile, a quick-link chip) and the HQ quick-link
+row duplicates the tab bar (F-13). v2: Town holds the places you *visit* (Tavern, Forge, Treasury, HR, Temp Agency,
+Notice Board…); HQ holds the company's *management* (rank, Boardroom, Strategy Board, Case Files, Branch Offices,
+Buyout, Careers); the duplicates go. Lanes 1, 4 and 5 own the final map; the orchestrator keeps it in §2.
+
+**Back rules.**
+1. Back (title bar, Android back, Escape) closes the top-most layer first: pop-over → sheet → drill-in → tab root.
+2. Back from a tab root goes to Town; back on Town does nothing (no exit prompt on web).
+3. A drill-in pushes from the right (300 ms); back pops it (220 ms). Tabs cross-fade sideways, never push.
+4. Leaving a raid is a "‹ Dungeons" back in the raid HUD, and it never loses progress (the raid waits; ethics rule 3).
+5. Cross-room jumps (Crew → Tavern, results → Crew) push the target with a back that returns to the source.
+
+**Sheets and pop-overs.** One at a time. Pop-overs for modes (M5) anchor to their chip. Sheets: half height by default,
+full when the content needs it; the room behind stays visible and dimmed (`--scrim`).
+
+## 6. Type, colour, spacing
+
+**No new palette, no new tokens.** The kit's `kit.css` §1 is pkg-D's token block copied unchanged from `theme09`.
+v2 tightens how they're used.
+
+**Type: six steps, three families.**
+
+| Token | Size | Family | Use (only) |
+|---|---|---|---|
+| `--t-display` | 32 px | brush | Ceremony numbers, the one hero number on a detail |
+| `--t-h1` | 22 px | brush | Room titles, primary button label |
+| `--t-h2` | 18 px | hand | Section titles, currency and stat numbers |
+| `--t-title` | 16 px | Nunito 800 | Row titles, button labels, sheet titles' second line |
+| `--t-body` | 14 px | Nunito 600 | Everything that must be read |
+| `--t-caption` | 12 px | Nunito 700 | Subtitles, chips, tab labels, metadata. **The floor: nothing smaller.** |
+
+Hand lettering never carries a sentence. Uppercase only in `.ds-cap-label` section labels (≤ 3 words).
+
+**Colour roles.** Screens use roles, never palette names (pkg-D §1): `--role-action` tomato = the one primary and
+danger; `--role-crew` teal = your crew, help, positive deltas; `--role-reward` mustard = gold, loot, claimable;
+`--role-premium` plum = bosses, gems, epic; `--role-select` sky = selection and focus, and the hero faction;
+`--role-free` = the red badge dot only. Tightening:
+- At most **three roles** besides neutrals on one screen's first view (tomato counts once).
+- Mustard fills are for claimable rewards only (the Claim button, a ready chest); a gold *amount* is mustard ink, not a
+  mustard fill.
+- Rarity colours (`--r-*`) only on rarity edges and rarity chips.
+- Red is never a countdown colour (ethics).
+
+**Spacing.** 4-pt grid: `--s1` 4 · `--s2` 8 · `--s3` 12 · `--s4` 16 · `--s5` 24 · `--s6` 32. Screen gutter 16. Card
+padding 12. Gap between cards 8; between sections 24. Radii: chit 4, card 10, sheet 14, pill. Elevation: three lifts
+only.
+
+## 7. Motion
+
+Tokens are pkg-D's D2 set (`--m-press` 70 ms, `--m-fast` 140, `--m-base` 220, `--m-push` 300, `--m-s/m/b/h` for
+ceremonies; easings `--e-out`, `--e-emph`, `--e-snap`, `--e-pop`).
+
+| Rule | Standard |
+|---|---|
+| MO1 Press | Every pressable paints on pointer-down (`.ds-press`, scale .94–.98). |
+| MO2 Navigation | Tabs: sideways fade 220 ms. Drill-in: push 300 ms `--e-emph`; back 220 ms. Sheet in 300 ms, out 200 ms. |
+| MO3 One thing moves | On a hub, at most one attention animation at a time (the Next card's pulse *or* a badge pop). Ambient loops (embers, smoke) pause off-screen and when the tab is hidden. |
+| MO4 Earned moments | Rewards fly to their stub and the stub bumps; numbers count up ≤ 1.2 s. Never block input for longer than 600 ms; Skip always works. |
+| MO5 Reduced motion | Replaces, never removes: transforms become 150 ms fades; count-ups jump to the final number with a glow; information is identical. The kit's Motion switch shows it. |
+| MO6 No motion for its own sake | Nothing loops forever in the reading area; nothing tilts or wobbles that is interactive (doc 51). |
+
+## 8. Performance budget (per screen, measured at 390×844)
+
+Measured today (AUDIT.md §3): Dungeons tab 805 DOM nodes at 20 h, raid board 747, Crew 674; long tasks of 64–132 ms
+on boot and the first Dungeons/Town paint.
+
+| Budget | Hub | List | Detail | Sheet | Ceremony | Board |
+|---|---|---|---|---|---|---|
+| DOM nodes (whole document) | ≤ 500 | ≤ 600 | ≤ 400 | +250 over its room | ≤ 300 | ≤ 700 |
+| Longest task on open / on tap | ≤ 50 ms | ≤ 50 ms | ≤ 50 ms | ≤ 50 ms | ≤ 50 ms | ≤ 50 ms (≤ 100 ms on raid start) |
+| Image weight, first view | ≤ 400 KB | ≤ 350 KB | ≤ 250 KB | ≤ 120 KB | ≤ 300 KB | ≤ 500 KB |
+| Tap → first paint | ≤ 100 ms | ≤ 100 ms | ≤ 100 ms | ≤ 100 ms | ≤ 100 ms | ≤ 100 ms |
+
+How to meet them: window long lists (render 2 screens of tiles, recycle); keep only the visible board's art decoded;
+images at 2× display size in WebP; animate `transform` and `opacity` only; no per-frame React state on hubs. The kit's
+checker counts DOM nodes in the phone screen and image bytes; record the before (live) and after numbers in the
+annotations. A prototype that cannot hit a budget says why in its notes.
+
+## 9. Accessibility floor
+
+| Rule | Standard |
+|---|---|
+| A11-1 Targets | Every tap target ≥ 44×44 px (visual can be smaller if the hit area is 44). Primary ≥ 56 px tall. |
+| A11-2 Text | ≥ 12 px everywhere (the `--t-caption` floor); body 14 px; survives 200% zoom without overlap on the 390 frame. |
+| A11-3 Contrast | WCAG AA: 4.5:1 body, 3:1 for ≥ 18 px text, icons and focus rings. Ink on cream passes; check text on manila, kraft, tomato and on art. |
+| A11-4 Reduced motion | Every motion has its MO5 version; the kit's Motion switch must show it working. |
+| A11-5 No hover-only | Nothing lives only in `title` or hover. |
+| A11-6 Names | Every control has an accessible name that matches its visible label; icon-only buttons have `aria-label`. |
+| A11-7 Focus | Opening a sheet moves focus to its title; closing returns it; visible `:focus-visible` ring (sky). |
+| A11-8 Colour is never alone | Status uses an icon or word as well as colour (rarity has a letter on the chip). |
+| A11-9 Drag has a tap fallback | M9: tap-select then tap-place. |
+
+## 10. The prototype checklist
+
+Every room prototype passes all of this before review. The kit's panel runs the automatic items (⚙) live; the rest the
+lane ticks in `ROOM.checklist`.
+
+**Format**
+- [ ] Copied from `kit/template/`; opens as a static file (double-click, no server, no build).
+- [ ] `ROOM` declares lane, id, title, type (§4) and the before screenshots.
+- [ ] Shows the room at 390×844 in its key states: **fresh, 3 h, 20 h**, plus **empty** and **busy** where they exist,
+      with real numbers from the golden saves (`tests/fixtures/saves`).
+- [ ] Annotations: what was confusing (cite AUDIT F-nn or your own walk), what changed and why, taps before → after
+      for the room's main verbs, performance before → after.
+- [ ] Before/after toggle shows a live-game screenshot for each state that exists in the live game.
+- [ ] Cross-room links (`data-goto-room`) point at the sibling prototype's path, even if it's another lane's.
+
+**Clarity (§1)** — ⚙ C1 one tomato · C2 next step visible · C3 numbers labelled · C4 subtitle · ⚙ C5 ≤ 3 currencies ·
+C6 glossary words only · ⚙ C7 no block over 2 lines · C8 disabled says why · ⚙ C9 ≤ 1 notice · C10 results order ·
+C11 no hidden to-do · C12 ≤ 3 facts per tile · C13 no dead end · C14 bulk · C15 deltas.
+
+**Grammar and chrome (§4–5)** — correct type layout · ⚙ HUD 52 px with ≤ 2 stubs · back names its destination · bar
+present unless Board/Ceremony · sheet rules.
+
+**Look (§6, doc 51 T1–T5)** — kit tokens only (no raw hex in the room's CSS) · ⚙ text ≥ 12 px · ≤ 3 colour roles ·
+papercraft materials · one infernal cue · real game art.
+
+**Motion (§7)** — press on everything · reduced-motion version shown.
+
+**Performance (§8)** — ⚙ DOM nodes within budget · ⚙ image weight within budget · before/after numbers in notes.
+
+**Accessibility (§9)** — ⚙ targets ≥ 44 px · contrast checked · names match labels · focus moves into sheets.
+
+**Rules** — no gameplay change unless the note is marked **[Tommy]** with the current rule, the proposal and why.
+
+## 11. Change log
+
+| Date | Change | Told |
+|---|---|---|
+| 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2: Intel, Red Tape, Travel Voucher, free-hire pass added (from lane 3's money model). | All lanes (next review round) |

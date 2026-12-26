@@ -5403,6 +5403,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
 
+<!-- change: 20261226-claude-redesign-orch-001 -->
+### 20261226-claude-redesign-orch-001 — Redesign v2 phase 1: the confusion audit, LANGUAGE.md and the prototype kit
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2` from 7e901f9. Design phase only: no src/ change, version unchanged.
+- Tommy's ask: five lane agents prototype every room redesigned and optimized; one orchestrator keeps them themed the same.
+- Added `docs/proposals/redesign-v2/`: [AUDIT.md](docs/proposals/redesign-v2/AUDIT.md) (F-01..F-20 on v0.30.0 at 390×844, fresh/3h/20h), [LANGUAGE.md](docs/proposals/redesign-v2/LANGUAGE.md) (clarity rules, glossary, numbers, layout grammar, nav/back, tokens, motion, perf budget, a11y floor, checklist), [ROOMS.md](docs/proposals/redesign-v2/ROOMS.md) (room ids per lane) and `kit/` (kit.css, kit.js, template, art, before screenshots, snap.cjs).
+- Status: PROPOSED; LANGUAGE rules are design proposals for Tommy; no gameplay rule changed. [Work log](worklogs/claude/20261226-claude-redesign-orch-001.md).
+
+<!-- change: 20261226-claude-redesign-orch-002 -->
+### 20261226-claude-redesign-orch-002 — Redesign v2: review and gallery tooling; lanes briefed
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
+- Added `kit/tools/review.cjs` (live checks, banned words, raw hex, errors for every lane prototype) and `kit/tools/gallery.cjs` (builds the gallery). LANGUAGE §2 gains Intel, Red Tape, Travel Voucher and a free-hire pass rename marked [Tommy].
+- The five lanes were sent the kit (6ada89b) and the ten key rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-002.md).
 <!-- change: 20261226-claude-redesign-l2-001 -->
 ### 20261226-claude-redesign-l2-001 — Redesign v2 Lane 2: the crew rooms audit (before)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change; version unchanged.
@@ -5413,3 +5425,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l2-002 — Redesign v2 Lane 2: prototype data from the golden saves
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
 - `docs/proposals/redesign-v2/lane2/tools/lane2.data.ts` computes `shared/lane2-data.js` from fresh, 3h, 20h, state-temps and 20h after Staff every desk (306 monsters) with the v0.30.0 engine; 201 monster looks and 36 gear icons copied from `src/v04/art/v05/`. Cross-checked against the live screens (836 gold / 76 a hire / −39% auto-merge on 3h). 20h-306 auto-merge: 104 Mergers, power 2.01M → 0.95M, fees 467K. [Work log](worklogs/claude/20261226-claude-redesign-l2-002.md).
+
+<!-- change: 20261226-claude-redesign-l2-003 -->
+### 20261226-claude-redesign-l2-003 — Redesign v2 Lane 2: kit merged; Crew and Monster file prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- Merged `claude/redesign-v2` (kit + LANGUAGE.md v1); ledger conflict kept both histories. New `lane2/crew/` and `lane2/monster-file/` from the kit template with real save numbers, plus `lane2/shared/` model/UI/CSS. Proposals for Tommy marked P-L2-1 (fill frontier + 6 per cleared dungeon) and P-L2-2 (recommend only merges that empty no post). Kit live checks pass except the Crew grid's word count (soft). [Work log](worklogs/claude/20261226-claude-redesign-l2-003.md).

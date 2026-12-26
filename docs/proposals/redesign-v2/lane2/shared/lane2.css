@@ -1,0 +1,130 @@
+/* Lane 2 (the crew rooms) shared styles: kit tokens only, no raw colour. Loaded after ../../kit/kit.css. */
+
+/* ---- the crew tile: art, Lv, name, labelled Power (C12: three facts) ---- */
+.l2-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 112px; padding: 6px 4px 6px; border: 0; border-radius: var(--r-card);
+  background: var(--surface-card); color: var(--text); text-align: center; box-shadow: inset 0 0 0 1px var(--edge), inset 0 -4px 0 var(--rc, transparent), var(--lift-1); }
+.l2-tile img { width: 56px; height: 56px; }
+.l2-tile .k-lv { position: absolute; left: 4px; top: 4px; }
+.l2-tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 var(--t-caption)/1.15 var(--f-body); }
+.l2-pow { display: inline-flex; align-items: center; gap: 2px; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.l2-pow img { width: 14px; height: 14px; }
+.l2-tile .l2-pow img { display: none; }
+.k-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.l2-tile.is-idle { background: var(--surface-note); }
+.l2-tile .l2-stamp { position: absolute; right: 3px; top: 44px; padding: 1px 5px; border-radius: var(--r-chit); background: var(--surface-tab); color: var(--role-danger-ink);
+  font: 900 var(--t-caption)/1.2 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge-dk); transform: rotate(-4deg); }
+.l2-tile > .ds-badge { position: absolute; top: -6px; right: -6px; }
+.l2-badge-merge { min-width: 22px; height: 22px; border-radius: var(--r-pill); background: var(--role-crew); color: var(--text-on-dark); box-shadow: 0 0 0 2px var(--die-cut); }
+.l2-tile[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); }
+.l2-tile[aria-pressed='true']::after { content: '✓'; position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--role-select); color: var(--text-on-dark); font: 900 var(--t-caption)/1 var(--f-body); }
+.l2-tile.is-dim { opacity: .45; }
+.l2-group { grid-column: 1 / -1; margin: var(--s3) 0 0; font: 400 var(--t-h2)/1.1 var(--f-hand); }
+.l2-group small { font: 700 var(--t-caption)/1 var(--f-body); color: var(--text-2); margin-left: var(--s1); }
+.l2-more { grid-column: 1 / -1; margin-top: var(--s2); }
+
+/* ---- header status chip, filter row ---- */
+.l2-status { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-pill);
+  background: var(--surface-card); color: var(--text); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.l2-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--role-free); }
+.l2-status.is-ok i { background: var(--role-crew); }
+.l2-headrow { display: flex; gap: var(--s2); align-items: center; padding: 0 var(--gutter) var(--s1); }
+.l2-headrow .k-grow { flex: 1; }
+.l2-headrow .ds-btn img, .ds-btn > img.ds-art { width: 28px; height: 28px; }
+.k-filters .ds-chip { min-height: var(--tap); }
+
+/* ---- detail (monster file) ---- */
+.l2-hero { display: grid; grid-template-columns: 136px 1fr; gap: var(--s3); align-items: center; padding: var(--s3) var(--gutter) var(--s2); }
+.l2-hero-art { position: relative; width: 136px; height: 136px; border-radius: var(--r-card); background: radial-gradient(ellipse at 50% 60%, var(--v9-page-hi), var(--surface-folder)); box-shadow: inset 0 -5px 0 var(--rc, var(--edge)), var(--lift-1); }
+.l2-hero-art img { width: 136px; height: 136px; }
+.l2-hero h2 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+.l2-hero-m { margin: 2px 0 var(--s2); font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+.l2-power { display: flex; align-items: center; gap: 6px; }
+.l2-power img { width: 28px; height: 28px; }
+.l2-power b { font: 400 var(--t-display)/1 var(--f-brush); font-variant-numeric: tabular-nums; }
+.l2-power small { font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+.l2-xp { height: 8px; margin-top: var(--s2); border-radius: var(--r-pill); background: var(--tint-ink); overflow: hidden; }
+.l2-xp > i { display: block; height: 100%; background: var(--role-crew); }
+.l2-advice { display: grid; grid-template-columns: 28px 1fr; gap: var(--s2); align-items: center; margin: 0 var(--gutter) var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-card);
+  background: var(--surface-note); font: 700 var(--t-body)/1.3 var(--f-body); box-shadow: inset 4px 0 0 var(--role-crew); }
+.l2-advice.is-hold { box-shadow: inset 4px 0 0 var(--role-reward); }
+.l2-advice img { width: 28px; height: 28px; }
+.l2-tabs { margin: 0 var(--gutter) var(--s2); }
+.l2-pane { padding: 0 var(--gutter) var(--s4); }
+.l2-kv { display: grid; grid-template-columns: 1fr auto; gap: 6px var(--s3); margin: var(--s2) 0; font: 700 var(--t-body)/1.3 var(--f-body); }
+.l2-kv dt { color: var(--text-2); } .l2-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.l2-doll { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.l2-slot { display: grid; justify-items: center; gap: 2px; min-height: 104px; padding: var(--s2) 4px; border-radius: var(--r-card); background: var(--surface-card);
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 -4px 0 var(--rc, transparent); text-align: center; }
+.l2-slot img { width: 48px; height: 48px; }
+.l2-slot b { font: 800 var(--t-caption)/1.15 var(--f-body); }
+.l2-slot small { font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
+.l2-three { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 4px; align-items: center; margin: var(--s2) 0; }
+.l2-three .l2-tile { min-height: 100px; }
+.l2-three > span { font: 900 var(--t-h2)/1 var(--f-body); color: var(--text-2); }
+.l2-verdict { margin: var(--s2) 0; padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+.l2-verdict h3 { margin: 0 0 4px; font: 800 var(--t-title)/1.2 var(--f-body); }
+.l2-verdict.is-worth { box-shadow: inset 4px 0 0 var(--role-crew), inset 0 0 0 1px var(--edge); }
+.l2-verdict.is-hold { box-shadow: inset 4px 0 0 var(--role-reward), inset 0 0 0 1px var(--edge); }
+.l2-big2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin: var(--s2) 0; }
+
+/* ---- rows with a fill bar (Staff sheet, posts) ---- */
+.l2-drow { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: var(--s3); min-height: 64px; padding: var(--s2) var(--s2) var(--s2) var(--s3); border-radius: var(--r-card);
+  background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.l2-drow.is-hl { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); }
+.l2-dn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--frame); color: var(--text-on-dark); font: 400 var(--t-h2)/1 var(--f-hand); }
+.l2-dn.is-front { background: var(--role-action); }
+.l2-bar { height: 8px; margin-top: 4px; border-radius: var(--r-pill); background: var(--tint-ink); overflow: hidden; display: flex; }
+.l2-bar > i { display: block; height: 100%; background: var(--role-crew); }
+.l2-bar > i.is-temp { background: repeating-linear-gradient(45deg, var(--role-crew) 0 4px, transparent 4px 8px); }
+.l2-bar > i.is-plan { background: var(--tint-select); box-shadow: inset 0 0 0 1px var(--role-select); }
+.l2-verbs { display: grid; gap: var(--s2); }
+
+/* ---- the drag board (Arrange posts) ---- */
+.l2-board { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.l2-post { padding: var(--s2); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: inset 0 0 0 1px var(--edge-dk); min-height: 88px; }
+.l2-post.is-boss { grid-column: 1 / -1; background: var(--surface-note); }
+.l2-post.is-target { box-shadow: inset 0 0 0 3px var(--role-select); }
+.l2-post h3 { display: flex; justify-content: space-between; margin: 0 0 6px; font: 800 var(--t-caption)/1.2 var(--f-body); }
+.l2-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.l2-chip { display: inline-grid; grid-template-columns: 28px auto; align-items: center; gap: 4px; min-height: var(--tap); padding: 2px 8px 2px 2px; border: 0; border-radius: var(--r-pill);
+  background: var(--surface-card); color: var(--text); font: 800 var(--t-caption)/1.1 var(--f-body); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); touch-action: none; }
+.l2-chip img { width: 28px; height: 28px; }
+.l2-chip small { display: block; font-weight: 700; color: var(--text-2); }
+.l2-chip.is-picked { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-2); }
+.l2-chip.is-temp { background: transparent; box-shadow: inset 0 0 0 1.5px var(--edge-dk); border: 1.5px dashed var(--edge-dk); color: var(--text-2); }
+.l2-chip.is-empty { background: transparent; box-shadow: none; border: 1.5px dashed var(--edge-dk); color: var(--text-2); grid-template-columns: auto; padding: 2px 10px; }
+.l2-tray { display: flex; gap: var(--s2); overflow-x: auto; padding: var(--s2) 0; }
+.l2-dragging { position: fixed; z-index: 80; pointer-events: none; transform: translate(-50%, -50%) scale(1.08); box-shadow: var(--lift-3); }
+
+/* ---- Tavern ---- */
+.l2-cands { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.l2-cand { display: grid; justify-items: center; gap: 4px; padding: var(--s2) 6px; border-radius: var(--r-card); background: var(--surface-card); text-align: center;
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 -4px 0 var(--rc, transparent), var(--lift-1); }
+.l2-cand img { width: 80px; height: 80px; }
+.l2-cand b { font: 800 var(--t-title)/1.1 var(--f-body); }
+.l2-cand small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+.l2-cand .ds-btn { width: 100%; min-height: var(--tap); padding: 0 6px; }
+.l2-cand.is-hired { opacity: .55; }
+.l2-rate { display: flex; align-items: center; gap: var(--s2); margin: var(--s2) 0; font: 700 var(--t-body)/1.3 var(--f-body); }
+.l2-pass { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border-radius: var(--r-pill); background: var(--surface-note); font: 800 var(--t-caption)/1 var(--f-body);
+  box-shadow: inset 0 0 0 1.5px var(--role-reward); }
+.l2-rar { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: var(--r-chit); background: var(--rc); color: var(--text-on-dark); font: 900 var(--t-caption)/1.3 var(--f-body); }
+
+/* ---- cover staff (temps, acting supervisor) ---- */
+.l2-cover { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: var(--r-chit); border: 1.5px dashed var(--edge-dk); color: var(--text-2); font: 900 var(--t-caption)/1.3 var(--f-body); }
+
+/* rarity edges */
+[data-r='common'] { --rc: var(--r-common); } [data-r='uncommon'] { --rc: var(--r-uncommon); } [data-r='rare'] { --rc: var(--r-rare); }
+[data-r='epic'] { --rc: var(--r-epic); } [data-r='legendary'] { --rc: var(--r-legendary); } [data-r='mythic'] { --rc: var(--r-mythic); }
+
+/* deltas (C15) */
+.l2-delta { position: absolute; z-index: 60; left: 50%; top: 40%; transform: translateX(-50%); padding: 6px 12px; border-radius: var(--r-pill); background: var(--role-crew); color: var(--text-on-dark);
+  font: 400 var(--t-h2)/1 var(--f-hand); pointer-events: none; animation: l2-rise var(--m-b, .9s) var(--e-out, ease-out) forwards; }
+@keyframes l2-rise { from { opacity: 0; transform: translate(-50%, 10px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -40px); } }
+[data-motion='reduced'] .l2-delta { animation: l2-fade 1.2s linear forwards; }
+@keyframes l2-fade { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+
+/* detail rooms: the kit's title bar sits on .ds-app under the HUD; the body host starts under it */
+.l2-under-title { top: calc(var(--hud-h) + var(--title-h)); }
+.ds-chip > img.ds-art { width: 24px; height: 24px; }

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Crew · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane2.css">
+<style>
+  .cr-pop { right: 12px; top: 112px; }
+  .cr-pop-sort { left: 120px; top: 168px; }
+  .cr-filter .ds-chip { margin: 0 6px 6px 0; }
+  .cr-filter h3 { margin: var(--s3) 0 var(--s1); }
+  .cr-selbar { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s2); align-items: center; }
+  .cr-selbar p { margin: 0; font: 800 var(--t-body)/1.2 var(--f-body); }
+</style>
+</head>
+<body>
+<script src="../shared/lane2-data.js"></script>
+<script src="../shared/lane2-model.js"></script>
+<script src="../shared/lane2-ui.js"></script>
+<script>
+(function () {
+  const M = L2M, U = L2U;
+  const SAVE = { fresh: 'fresh', '3h': '3h', '20h': '20h', busy: '20h-306', select: '3h' };
+  const PAGE = 24;
+  // per-visit UI state (reset when the state switcher changes save)
+  let ui = null, uiFor = null;
+  const reset = (st) => ({ sort: 'power', where: 'all', role: null, rarity: null, todo: null, shown: PAGE, select: st === 'select', picked: st === 'select' ? ['m:30', 'm:63', 'm:2'] : [], merged: 0, staffed: false });
+  const rerender = (K, st) => { document.querySelectorAll('[data-screen] .is-open').forEach(el => K.close(el)); K.go(st); };
+
+  function rowsFor(s) {
+    let rows = s.monsters.slice();
+    if (ui.where === 'duty') rows = rows.filter(m => m.post); else if (ui.where === 'idle') rows = rows.filter(m => !m.post);
+    else if (ui.where.startsWith('d')) rows = rows.filter(m => m.post && 'd' + m.post.n === ui.where);
+    if (ui.role) rows = rows.filter(m => m.role === ui.role);
+    if (ui.rarity) rows = rows.filter(m => m.rarity === ui.rarity);
+    const worth = M.worthKeepers(s);
+    if (ui.todo === 'merge') rows = rows.filter(m => worth.has(m.uid));
+    if (ui.todo === 'career') rows = rows.filter(m => m.todo === 'career');
+    return rows.sort(M.SORTS[ui.sort].cmp);
+  }
+
+  window.ROOM = {
+    lane: 2, id: 'crew', title: 'Crew', type: 'list',
+    summary: 'The Org Chart, redesigned around three questions: who works for you, where, and who to hire or let go. Power is labelled on every tile; the merge badge only marks a Merger that empties no post; the dock offers the one staffing step that pays, not "hire 276".',
+    why: 'Everyone you employ. Tap a monster for its file; the dock fills empty posts; Hire opens the Tavern.',
+    states: [['fresh', 'Fresh (3)'], ['3h', '3 h (24, 11 idle)'], ['20h', '20 h (30)'], ['busy', '20 h · 306 crew'], ['select', 'Select · merge 3']],
+    render(st, _d, K) {
+      if (uiFor !== st) { ui = reset(st); uiFor = st; }
+      const s = M.save(SAVE[st]);
+      const worth = M.worthKeepers(s);
+      const plan = M.staffPlan(s);
+      const rows = rowsFor(s);
+      const grouped = ui.sort === 'type' || ui.sort === 'post';
+      let tiles = '', last = null;
+      rows.slice(0, ui.shown).forEach(m => {
+        if (grouped) {
+          const key = ui.sort === 'type' ? `${m.typeName} · ${M.RAR_LABEL[m.rarity]}` : (m.post ? M.dungeonName(s, m.post.n) : 'Break room');
+          if (key !== last) { const n = rows.filter(x => (ui.sort === 'type' ? `${x.typeName} · ${M.RAR_LABEL[x.rarity]}` : (x.post ? M.dungeonName(s, x.post.n) : 'Break room')) === key).length; tiles += `<h3 class="l2-group">${K.esc(key)}<small>${n}</small></h3>`; last = key; }
+        }
+        tiles += U.tile(K, s, m, { worth: worth.has(m.uid), selectable: ui.select, selected: ui.picked.includes(m.uid), href: U.room('monster-file', st === 'select' ? '3h' : st, 'm=' + encodeURIComponent(m.uid)) });
+      });
+      const left = rows.length - Math.min(rows.length, ui.shown);
+      if (left > 0) tiles += `<button type="button" class="ds-btn ds-btn--secondary ds-press l2-more" data-act="more">Show ${Math.min(PAGE, left)} more · ${K.fmt(left)} left</button>`;
+      const empty = !rows.length ? `<div class="ds-empty" style="grid-column:1/-1">${K.icon('ui/ui-crew.webp', '')}<p class="ds-title">Nobody matches</p><p class="k-why">Clear the filter to see all ${s.staff}.</p><p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="clear">Show everyone</button></p></div>` : '';
+
+      // header status chip: the one thing the crew needs (C2), stat dump behind it (AUDIT C10)
+      const open = s.openDesks;
+      const status = s.idle ? `${s.idle} idle` : plan.fill.gap ? `${plan.fill.gap} posts to fill` : open ? 'Posts that pay: filled' : 'Every post filled';
+      const ok = !s.idle && !plan.fill.gap;
+      const filterLabel = ui.where === 'all' && !ui.role && !ui.rarity && !ui.todo ? `All ${s.staff}` : `${rows.length} of ${s.staff}`;
+
+      // the dock: ONE primary (C1) when a staffing step pays; otherwise a Next card (C2)
+      let dock;
+      if (ui.select) {
+        const pick = ui.picked.map(u => s._by.get(u)).filter(Boolean);
+        const same = pick.length === 3 && pick.every(p => p.type === pick[0].type && p.rarity === pick[0].rarity);
+        const m3 = same ? M.mergeAdvice(s, pick.slice().sort((a, b) => b.power - a.power)[0]) : null;
+        dock = `<div class="cr-selbar"><p>${pick.length} selected${same && m3 && m3.fee ? ` · Merge fee ${K.fmt(m3.fee)} gold` : pick.length && !same ? ' · Merge needs 3 of one type and rarity' : ''}</p>` +
+          `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="bench" ${pick.length ? '' : 'aria-disabled="true"'}>Bench</button>` +
+          `<button type="button" class="ds-btn ds-btn--primary ds-press" data-open="cr-merge3" ${same ? '' : 'aria-disabled="true"'}>Merge 3</button></div>`;
+      } else if (s.idle || plan.fill.gap) {
+        const sub = [plan.fill.posted ? `post ${plan.fill.posted} idle` : '', plan.fill.hires ? `hire ${plan.fill.hires}` : ''].filter(Boolean).join(' · ') + ` · ${plan.fill.gold ? K.fmt(plan.fill.gold) + ' gold' : 'free'}`;
+        const n = plan.fill.posted + plan.fill.hires, short = plan.fill.gap - n;
+        const t = plan.fill.posted && !plan.fill.hires ? `Post ${plan.fill.posted} idle monsters` : plan.fill.hires && !plan.fill.posted && !plan.fill.gold ? `Hire ${plan.fill.hires} free monsters` : `Fill ${n} empty posts`;
+        const subx = short > 0 ? ` · ${short} more need gold` : '';
+        dock = `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-open="cr-staff"><span>${t}</span><span class="k-btn-sub">${sub}${subx}</span></button>`;
+      } else {
+        dock = K.next(ui.staffed || !open ? { title: 'Every post that pays is filled', meta: worth.size ? `${worth.size} merges worth doing` : 'A good place to stop', done: !worth.size, go: 'Review', img: 'ui/stamp-approved.webp', attrs: worth.size ? 'data-goto-room="' + U.room('monster-file', st) + '"' : '' }
+          : { kicker: 'Optional', title: `${open} empty posts in cleared dungeons`, meta: 'They add nothing past 6 crew each', go: 'Staff', img: 'ui/emblem-relocate.webp', attrs: 'data-open="cr-staff"' });
+      }
+
+      const hire = `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${U.room('tavern', st === 'select' ? '3h' : st === 'busy' ? '20h' : st)}">${K.icon('ui/ui-tavern.webp', '')}Hire</button>`;
+      const body = `<div class="k-scroll"><div class="k-filters">` +
+        `<button type="button" class="ds-mode ds-press" data-open="cr-filter"><span class="ds-mode-val"><small>Showing</small>${filterLabel}</span>${K.svg.down}</button>` +
+        `<button type="button" class="ds-mode ds-press" data-open="cr-sort"><span class="ds-mode-val"><small>Sort</small>${M.SORTS[ui.sort].label}</span>${K.svg.down}</button><span class="k-grow"></span>` +
+        `<button type="button" class="ds-chip ds-press" data-act="select" aria-pressed="${ui.select}">${ui.select ? 'Done' : 'Select'}</button></div>` +
+        `<div class="k-grid">${tiles}${empty}</div></div>`;
+
+      const filterSheet = K.sheet('cr-filter', 'Filter the crew', (() => {
+        const chip = (key, val, label, n) => `<button type="button" class="ds-chip ds-press" data-act="f" data-k="${key}" data-v="${val ?? ''}" aria-pressed="${ui[key] === val}">${label}<span class="ds-count">${n}</span></button>`;
+        const cnt = f => s.monsters.filter(f).length;
+        return `<div class="cr-filter"><h3 class="ds-cap-label">Where</h3>${chip('where', 'all', 'Everyone', s.staff)}${chip('where', 'duty', 'On duty', cnt(m => m.post))}${chip('where', 'idle', 'Idle', cnt(m => !m.post))}` +
+          s.dungeons.filter(d => d.staffed).slice(-3).reverse().map(d => chip('where', 'd' + d.n, 'D' + d.n, d.staffed)).join('') +
+          `<h3 class="ds-cap-label">Role</h3>${['tank', 'bruiser', 'caster', 'support'].map(r => chip('role', r, M.ROLE_LABEL[r] + 's', cnt(m => m.role === r))).join('')}` +
+          `<h3 class="ds-cap-label">Rarity</h3>${M.RAR.filter(r => cnt(m => m.rarity === r)).map(r => chip('rarity', r, M.RAR_LABEL[r], cnt(m => m.rarity === r))).join('')}` +
+          `<h3 class="ds-cap-label">Something to do</h3>${chip('todo', 'merge', 'Merge worth doing', worth.size)}${chip('todo', 'career', 'Career ready', cnt(m => m.todo === 'career'))}</div>` +
+          `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-close>Show ${rows.length}</button></div>`;
+      })(), { why: 'Filters stack; the chip on the roster says how many show.' });
+      const sortPop = `<div class="ds-popover cr-pop-sort" id="cr-sort" role="menu" aria-label="Sort by" hidden><div class="ds-popover-title"><span class="ds-cap-label">Sort by</span></div>` +
+        Object.entries(M.SORTS).map(([k, v]) => `<button type="button" class="ds-opt ds-press" role="menuitemradio" aria-checked="${ui.sort === k}" data-act="sort" data-k="${k}"><span></span><span><b>${v.label}${v.proposal ? ' · new' : ''}</b><small>${v.line}</small></span>${K.svg.check}</button>`).join('') + '</div>';
+      const staff = K.sheet('cr-staff', 'Staff every dungeon', U.staffBody(K, s, { state: st === 'busy' ? '20h' : st === 'select' ? '3h' : st }), { tall: true });
+      const merge3 = (() => {
+        const pick = ui.picked.map(u => s._by.get(u)).filter(Boolean).sort((a, b) => b.power - a.power);
+        const a = pick.length === 3 ? M.mergeAdvice(s, pick[0]) : null;
+        if (!a || a.kind === 'cannot') return K.sheet('cr-merge3', 'Merge 3', '<p class="k-why">Pick three of one type and rarity.</p>', { half: true });
+        return K.sheet('cr-merge3', `Merge 3 ${pick[0].typeName}s`, `<div class="l2-three">${U.tile(K, s, a.keep, { act: 'none' })}<span>+</span>${U.tile(K, s, a.donors[0], { act: 'none' })}<span>+</span>${U.tile(K, s, a.donors[1], { act: 'none' })}</div>` +
+          `<div class="l2-verdict ${a.kind === 'worth' ? 'is-worth' : 'is-hold'}"><h3>${K.esc(a.headline)}</h3><p class="k-why">${K.esc(a.keep.name)} stays and becomes ${M.RAR_LABEL[a.to]}, Lv ${a.level}: ${K.fmt(a.keepBefore)} → ${K.fmt(a.keepAfter)} power.</p></div>` +
+          `<div class="k-dock" style="padding:8px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="domerge"><span>Merge · ${K.fmt(a.fee)} gold</span><span class="k-btn-sub">${a.donors.map(d => d.name).join(' and ')} leave · +1 free-hire pass</span></button></div>`, { half: true, why: 'Three of one type and rarity become one of the next rarity. The strongest stays.' });
+      })();
+      const menu = `<div class="ds-popover cr-pop" id="cr-menu" role="menu" aria-label="Crew actions" hidden><div class="ds-popover-title"><span class="ds-cap-label">Crew actions</span></div>` +
+        `<button type="button" class="ds-opt ds-press" role="menuitem" data-toast="Best gear on everyone · +power shown per monster">${K.icon('ui/ui-blacksmith.webp', '')}<span><b>Equip best gear on everyone</b><small>Front line first; pinned monsters keep theirs</small></span><span></span></button>` +
+        `<button type="button" class="ds-opt ds-press" role="menuitem" data-act="filtermerge">${K.icon('ui/stamp-merged.webp', '')}<span><b>Merges worth doing · ${worth.size}</b><small>${worth.size ? 'Each empties no post' : `None: every Merger would empty a post`}</small></span><span></span></button>` +
+        `<button type="button" class="ds-opt ds-press" role="menuitem" data-open="cr-staff">${K.icon('ui/emblem-relocate.webp', '')}<span><b>Staff every dungeon</b><small>${K.frac(s.totalDesks - s.openDesks, s.totalDesks)} posts filled</small></span><span></span></button></div>`;
+
+      return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .5, gold: s.gold, second: ['souls', s.souls] })}` +
+        `<div class="ds-body-host"><section class="k-room is-paper" data-crew>${K.head('Crew', 'Who works for you, and where they are posted')}` +
+        `<div class="l2-headrow"><button type="button" class="l2-status ds-press${ok ? ' is-ok' : ''}" data-open="cr-staff"><i></i>${status}</button><span class="k-grow"></span>${hire}` +
+        `<button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="Crew actions" data-open="cr-menu">${K.svg.menu}</button></div>` +
+        `${body}<div class="k-dock">${dock}</div></section></div>` +
+        `${K.bar('crew', { badges: { crew: s.idle || 0 }, defend: { sub: st === 'fresh' ? 'Fair' : 'Risky', compact: true } })}</div>${filterSheet}${sortPop}${staff}${merge3}${menu}`;
+    },
+    act: {
+      more(el, K, st) { ui.shown += PAGE; rerender(K, st); },
+      sort(el, K, st) { ui.sort = el.dataset.k; ui.shown = PAGE; rerender(K, st); },
+      f(el, K, st) { const k = el.dataset.k, v = el.dataset.v || null; ui[k] = ui[k] === v && k !== 'where' ? null : v; ui.shown = PAGE; rerender(K, st); setTimeout(() => K.open('cr-filter'), 30); },
+      clear(el, K, st) { Object.assign(ui, { where: 'all', role: null, rarity: null, todo: null }); rerender(K, st); },
+      filtermerge(el, K, st) { Object.assign(ui, { where: 'all', role: null, rarity: null, todo: 'merge' }); rerender(K, st); },
+      select(el, K, st) { ui.select = !ui.select; ui.picked = []; rerender(K, st); },
+      pick(el, K, st) { const u = el.dataset.uid; ui.picked = ui.picked.includes(u) ? ui.picked.filter(x => x !== u) : [...ui.picked, u].slice(-3); rerender(K, st); },
+      bench(el, K) { K.toast(`${ui.picked.length} sent to the break room`); },
+      domerge(el, K, st) { document.querySelectorAll('[data-screen] .is-open').forEach(x => K.close(x)); K.toast('Merged · Cathy is now Uncommon'); L2U.delta(document.querySelector('[data-screen]'), '+105 power'); ui.select = false; ui.picked = []; setTimeout(() => K.go(st), 700); },
+      fillall(el, K, st) { const s = M.save(SAVE[st]); const p = M.staffPlan(s).fill; document.querySelectorAll('[data-screen] .is-open').forEach(x => K.close(x)); K.toast(`${p.posted ? `Posted ${p.posted}` : ''}${p.posted && p.hires ? ' · ' : ''}${p.hires ? `Hired ${p.hires}` : ''}${p.gold ? ' · −' + K.fmt(p.gold) + ' gold' : ''}`); L2U.delta(document.querySelector('[data-screen]'), p.posted && !p.hires ? `+${p.posted} on duty` : `+${p.hires} crew`); ui.staffed = true; },
+      fillevery(el, K, st) { K.toast('Fill all: every post, including cleared dungeons past 6'); },
+      fillone(el, K) { K.toast(`D${el.dataset.n} filled`); },
+    },
+    before: { fresh: '../before/b-crew-fresh.webp', '3h': '../before/b-crew-3h.webp', '20h': '../before/b-crew-20h.webp', busy: '../before/b-crew-20h-306.webp', select: '../before/b-crew-20h-select.webp' },
+    notes: {
+      confusing: [
+        'The number under every tile had no label; elsewhere it was "PWR" or "Power" (AUDIT C1).',
+        '"2/3" in the tile corner meant copies toward a Merger, read as posts or a level (C2).',
+        'The merge badge sat on one monster of a triple, and on 3 h it pushed six Mergers that cost 39% of crew power and emptied 4 posts (C3, C6).',
+        'At 20 h the tomato dock said "Staff every desk · 350.0K gold · Hire 276" over a roster of 30; after pressing it, "Review mergers (79 ready)" asked to undo it (C5, C6).',
+        'The header was a stat dump: "30 staff · 30 on duty · 0 idle · 276 open desks" (C10).',
+      ],
+      changed: [
+        'Power is labelled on every tile with one icon (C3); the tile shows Lv, name and power only (C12), with an "Idle" stamp instead of a D-number chip.',
+        'The teal ✓ badge marks only a Merger that empties no post (P-L2-2). 3 h: 2 worth doing (not 6). 306 crew: 0 (not 79).',
+        'The dock is the one step that pays (C1, C2): 3 h "Post 11 idle monsters · free" (was 836 gold for 11 extra hires); fresh "Fill 2 empty posts · free"; 20 h a quiet Next card, because the frontier is full.',
+        'One status chip replaces the stat dump; it opens the Staff sheet (shared with Staffing and the monster file).',
+        'Filter splits "Merge worth doing" from "Career ready"; new sort "Weakest" (P-L2-3).',
+        'Paging: 24 tiles, then "Show 24 more · 282 left" (LANGUAGE §8 windowing).',
+        'Hire is one button to the Tavern (the only door to hiring); the Defend tab goes compact so the dock holds the one tomato.',
+      ],
+      taps: [['Find your strongest', 2, 1], ['Staff every post', 3, 2], ['Merge (one triple)', 4, 3], ['Hire one', 4, 3], ['Equip best (everyone)', 3, 3]],
+      perf: { before: { dom: 1304, longTaskMs: 298, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'Before: v0.30.0 Crew re-opened with 306 crew, CPU ×4 (AUDIT §3); 20 h with 30 crew was 689 nodes / 86–169 ms. After: the live check below; measured numbers in ../PERF.md.' },
+      tommy: [
+        { rule: 'Staff every desk posts the idle, then hires for every empty desk in every dungeon (20 h: 276 hires, 350.3K gold).', proposal: 'The dock and the Staff sheet\'s primary fill the frontier plus 6 crew per cleared dungeon (the supervisor bonus cap); "Fill all" stays one tap away (P-L2-1). 20 h: 72 hires, 94.8K gold.', why: 'Past 6 a cleared dungeon gains nothing unless you replay it, and 255K gold is a lot to spend by accident.' },
+        { rule: 'Any three of a kind shows "a Merger is ready" and counts in Review mergers.', proposal: 'Recommend (badge, count) only Mergers that empty no post, or when crew outnumbers posts (P-L2-2). Every Merger is still allowed.', why: '3 h: the six "ready" Mergers cost 39% of crew power; at 306 crew the 104 cost 53% and 467K gold.' },
+      ],
+      links: [['Lane 2 audit', '../AUDIT.md'], ['Lane 2 design', '../DESIGN.md'], ['Monster file', '../monster-file/index.html#3h'], ['Tavern', '../tavern/index.html#3h'], ['Staffing', '../staffing/index.html#3h']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

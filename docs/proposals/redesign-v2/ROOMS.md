@@ -1,0 +1,48 @@
+# Redesign v2: rooms, ids and ownership
+
+Each room prototype lives at `docs/proposals/redesign-v2/<lane>/<room-id>/index.html`, copied from
+[`kit/template/`](kit/template/index.html). Ids are fixed so cross-room links work before the target exists: link to
+`../../<lane>/<room-id>/index.html#<state>`. The kit's HUD and bottom bar already link to `lane1/town`,
+`lane1/dungeons`, `lane1/raid`, `lane2/crew`, `lane4/hq`, `lane3/wallet`, `lane5/menu` and `lane5/handbook`.
+
+A lane may split a room into two prototypes (add `-2`) or fold two into one; tell the orchestrator so this table and
+the gallery stay right. Each lane pushes to its own branch `claude/redesign-v2-laneN` and touches only its own folder
+(plus a new `worklogs/claude/<change-id>.md` and its ledger entry).
+
+| Lane | Room id | Room | Type (LANGUAGE §4) | Key states | Live before (kit/before/) |
+|---|---|---|---|---|---|
+| 1 Core loop | `town` | Town (home) | hub | fresh, 3h, 20h, busy (3 to-dos) | town-*.webp, away-*.webp |
+| 1 | `dungeons` | The Dungeons tab | hub | fresh, 3h, 20h | dungeons-*.webp |
+| 1 | `raid` | Raid: board, roll, fork, autopilot | board | first raid (fresh), roll, fork, autopilot on, boss alarm | raid-report-*, raid-board-*, raid-fork-* |
+| 1 | `battle` | The battle | board | fresh, 20h, win, loss | capture with snap.cjs `raid-battle` |
+| 1 | `results` | The raid statement | ceremony → summary | repelled, escaped, clear | results-*.webp |
+| 2 Crew | `crew` | Crew roster | list | fresh (3), 3h (24, 11 idle), 20h (30), empty, select mode | crew-*.webp |
+| 2 | `monster-file` | Monster file | detail | Lv 1, Lv 33, gear slots, upgrade | capture |
+| 2 | `tavern` | Tavern (hiring) | hub/list | fresh (free hires), 3h, 20h, max | tavern-*.webp |
+| 2 | `staffing` | Arrange posts and on-board staffing | board | 11 idle, all posted, drag | capture `state-director`, raid HUD |
+| 2 | `temp-agency` | Temp Agency and interim supervisors | list | locked, open, temps hired | capture `state-temps` |
+| 3 Gear and money | `gear` | Gear and inventory | list | fresh, 3h, 20h, empty | forge-20h.webp, capture |
+| 3 | `forge` | The Forge | detail | upgrade, ×10/Max, locked reforge | forge-20h.webp |
+| 3 | `treasury` | Treasury chests and loot ceremonies | ceremony + list | chest ready, opening, pity | capture |
+| 3 | `hq-desk` | HQ desk and in-tray | hub (part of HQ) | empty, 2 items, claim | hq-*.webp |
+| 3 | `wallet` | Wallet / currency sheet | sheet | fresh, 20h | — (new) |
+| 4 The company | `hq` | Company HQ: rank, attributes, promotion | hub | fresh, 3h, 20h, promotion ready | hq-*.webp |
+| 4 | `boardroom` | Boardroom (Directors / Lords) | list/detail | locked, 6 seated | capture |
+| 4 | `branch-offices` | Branch Offices | list | locked, 13 dungeons | capture |
+| 4 | `silent-partners` | Silent Partners | detail | offer, after buyout | capture `state-buyout` |
+| 4 | `career-review` | Career and Performance review | ceremony/detail | review due, passed | capture |
+| 4 | `strategy-board` | Strategy Board | board | 2/40, 8/40 | capture |
+| 4 | `case-files` | Case Files | list | 0/9, page to claim | capture |
+| 4 | `daily-briefing` | Daily Briefing | list | 0/3, 3/3 | capture |
+| 4 | `remodel` | Remodel | board | drag, place | capture |
+| 5 Side games and help | `competitor-analysis` | Competitor Analysis: map, walk, fight, Field Report, Intelligence Division, briefs, records | board | the `v022-visit-*` saves | capture |
+| 5 | `special-projects` | Special Projects: Takeover and Overtime | board | locked, running, filed | capture |
+| 5 | `board-meetings` | Board Meetings and Nemesis | sheet/ceremony | envelope, nemesis due | capture |
+| 5 | `divisions` | Divisions and Item Audit | list | `state-division`, `state-item-audit` | capture |
+| 5 | `menu` | Menu | sheet | — | menu-*.webp |
+| 5 | `settings` | Settings | list | — | capture |
+| 5 | `handbook` | Handbook | list/detail | — | capture |
+| 5 | `onboarding` | Onboarding guide (first 20 minutes) | ceremony/sheet | first boot, first raid, first hire | raid-report-fresh.webp |
+
+Capturing a "before": `node docs/proposals/redesign-v2/kit/tools/snap.cjs <save> <out.webp> [taps]` with
+`npx vite preview --port 4173` running (see the script header).
