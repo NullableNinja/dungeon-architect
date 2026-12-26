@@ -38,7 +38,7 @@
 .bd-role { margin: 2px 0 0; font: 800 var(--t-body)/1.25 var(--f-body); }
 .bd-line { margin: var(--s1) 0 0; font: 600 var(--t-body)/1.45 var(--f-body); text-wrap: pretty; }
 .bd-dim { margin: var(--s1) 0 0; font: 700 var(--t-caption)/1.35 var(--f-body); color: var(--bd-ink-2); }
-.bd-num { font-variant-numeric: tabular-nums; color: var(--bd-ink-3); }
+.bd-num { font-variant-numeric: tabular-nums; color: var(--bd-ink-2); }
 .bd-aside { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-chit); background: var(--surface-note); font: 600 var(--t-body)/1.4 var(--f-body); font-style: italic; }
 .bd-sec p { margin: 0; font: 600 var(--t-body)/1.45 var(--f-body); }
 .bd-list { margin: 0; padding-left: 18px; display: grid; gap: 2px; font: 600 var(--t-body)/1.4 var(--f-body); }
@@ -58,7 +58,7 @@
 
 /* the layer track */
 .bd-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.bd-track li { display: grid; gap: 3px; justify-items: center; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--bd-ink-3); text-align: center; }
+.bd-track li { display: grid; gap: 3px; justify-items: center; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--bd-ink-2); text-align: center; }
 .bd-track li::before { content: ''; width: 100%; height: 6px; border-radius: var(--r-pill); background: var(--surface-tab); box-shadow: inset 0 0 0 1px var(--edge); }
 .bd-track li.on { color: var(--bd-ink); }
 .bd-track li.on::before { background: var(--role-crew); box-shadow: none; }
@@ -73,7 +73,7 @@
 .bd-stats dl > div { display: grid; gap: 2px; min-width: 0; }
 .bd-stats dt { font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--bd-ink-2); }
 .bd-stats dd { margin: 0; font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.bd-stats .is-quiet dd { color: var(--bd-ink-3); }
+.bd-stats .is-quiet dd { color: var(--bd-ink-2); }
 .bd-stats.is-dark { background-color: var(--bd-paper-08); box-shadow: inset 0 0 0 1px var(--bd-paper-16); }
 .bd-stats.is-dark dt, .bd-stats.is-dark .bd-h { color: var(--bd-paper-72); }
 
@@ -81,8 +81,8 @@
 .bd-notes { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .bd-notes li { display: grid; grid-template-columns: 22px 1fr; gap: var(--s2); align-items: start; font: 600 var(--t-body)/1.4 var(--f-body); }
 .bd-notes i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 900 var(--t-caption)/1 var(--f-body); font-style: normal; background: var(--role-crew); color: var(--ds-on-dark); }
-.bd-notes li.is-off { color: var(--bd-ink-3); }
-.bd-notes li.is-off i { background: var(--surface-tab); color: var(--bd-ink-3); box-shadow: inset 0 0 0 1px var(--edge-dk); }
+.bd-notes li.is-off { color: var(--bd-ink-2); }
+.bd-notes li.is-off i { background: var(--surface-tab); color: var(--bd-ink-2); box-shadow: inset 0 0 0 1px var(--edge-dk); }
 
 /* read rows and the reading sheet */
 .bd-reads { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -122,10 +122,11 @@
 .bd-reveal { margin: 0; font: 700 var(--t-body)/1.45 var(--f-body); animation: bd-ink var(--m-ring) var(--e-out) both; }
 @keyframes bd-ink { 0% { background: var(--ds-text); color: transparent; clip-path: inset(0 0 0 0); } 60% { background: transparent; color: transparent; } 100% { background: transparent; color: inherit; } }
 
-/* the next layer */
-.bd-next { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-sheet); box-shadow: var(--lift-1), inset 0 3px 0 var(--role-action); }
-.bd-next p { margin: 0; font: 700 var(--t-body)/1.4 var(--f-body); }
-.bd-go { width: 100%; }
+/* the next layer: the kit's riveted detail panel (K1), rounded on all sides inside a file */
+.bd-next .k-detail { border-radius: var(--panel-r, var(--r-card)); box-shadow: var(--lift-1); }
+.bd-next .k-detail-meta { font: 700 var(--t-body)/1.35 var(--f-body); color: var(--bd-ink-2); }
+.bd-next-stamp { display: grid; place-items: center; width: 100%; height: 100%; font: 400 var(--t-display)/1 var(--f-brush); color: var(--role-danger-ink); }
+.bd-bio .bd-next .k-detail { color: var(--ink-strong, var(--ds-text)); }
 
 /* grade strip */
 .bd-grades { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
@@ -133,7 +134,7 @@
   font: 800 var(--t-caption)/1 var(--f-body); color: inherit; cursor: pointer; min-height: var(--tap); }
 .bd-grade > :first-child { width: 100%; max-width: 44px; }
 .bd-grade.is-off > :first-child { filter: grayscale(1) opacity(.35); }
-.bd-grade.is-off { color: var(--bd-ink-3); box-shadow: inset 0 0 0 1px var(--edge); }
+.bd-grade.is-off { color: var(--bd-ink-2); box-shadow: inset 0 0 0 1px var(--edge); }
 .bd-grade[aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--rc), 0 0 0 2px var(--role-select); transform: translateY(-2px); transition: transform var(--m-fast) var(--e-snap); }
 
 /* wanted poster */

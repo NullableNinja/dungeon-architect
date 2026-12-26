@@ -7,9 +7,11 @@ import type { ThemeId } from '../../../engine/types';
 import { themeText } from '../../../engine/content05';
 import { dungeonName } from '../../../engine/data05';
 import type { StoryMoment } from '../../../engine/bestiary/story';
+import { TOP_FLOOR_AGAIN, minuteFor } from '../../../engine/bestiary/storyMinutes';
 import { directorPortraitUrl } from '../../art05';
 import { v05File } from '../../artFiles';
 import { Drawer } from '../../paper';
+import { KitButton } from '../../kit';
 import { beatFor, lordBio, type MemoLine } from './content';
 import { cue } from './cues';
 import './dossier.css';
@@ -24,18 +26,17 @@ const portraitFor = (speaker: string, theme: ThemeId) => SPEAKER_ART[speaker]?.(
 const siteName = (n: number, theme: ThemeId) => dungeonName(n, themeText(theme)?.name ?? theme, theme);
 
 /**
- * The lines of a moment. A cycle-one memo is the drafted beat; a later top floor reuses its floor's beat with the
- * Chairman's memo only (the full later-cycle beats are pending the designer); a minute is one line, marked draft.
+ * The lines of a moment: the drafted beat for a theme's first building; the second-and-later top-floor beat; one line
+ * of Board minutes for any other later floor (engine/bestiary/storyMinutes.ts). `draft` marks the neutral fallback only.
  */
 export function momentLines(m: StoryMoment): { lines: MemoLine[]; next?: string; draft: boolean } {
   const beat = beatFor(m.theme);
-  const lord = lordBio(m.theme)?.name ?? 'The Board';
   if (m.kind === 'memo' && m.cycle === 1 && beat) return { lines: beat.memo, next: beat.next, draft: false };
-  if (m.kind === 'memo' && beat) return { lines: beat.memo.filter(l => l.speaker === CHAIRMAN).concat(minute(m, lord)), draft: true };
-  // Placeholder minute (neutral, no new canon) until the designer's cycle-two minutes land.
-  return { lines: [minute(m, lord)], draft: true };
+  if (m.kind === 'memo') return { lines: TOP_FLOOR_AGAIN.memo, next: TOP_FLOOR_AGAIN.next, draft: false };
+  const written = minuteFor(m.theme, m.cycle);
+  if (written) return { lines: [written], draft: false };
+  return { lines: [{ speaker: lordBio(m.theme)?.name ?? 'The Board', line: `Board minute: ${siteName(m.n, m.theme)} cleared. Noted.` }], draft: true };
 }
-const minute = (m: StoryMoment, lord: string): MemoLine => ({ speaker: lord, line: `Board minute: ${siteName(m.n, m.theme)} cleared. Noted.` });
 
 export interface StoryBeatSheetProps {
   moment: StoryMoment | null;
@@ -68,7 +69,7 @@ export function StoryMemo({ moment, reread = false, onClose, next, onBestiary }:
       <span>{moment.kind === 'memo' ? 'Scheduled, not sent' : siteName(moment.n, moment.theme)}{body.draft ? ' · draft' : ''}</span></p>
     <ol className="bd-lines">{body.lines.map((l, i) => <Line key={i} line={l} theme={moment.theme} i={i} />)}</ol>
     {body.next && <p className="bd-next-floor"><span className="bd-cap">Next</span>{body.next}</p>}
-    {!reread && next && <button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" onClick={next.onGo}>{next.label}</button>}
+    {!reread && next && <KitButton variant="primary" wide onClick={next.onGo}>{next.label}</KitButton>}
     <div className="bd-memo-row">
       {!reread && onBestiary && <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={onBestiary}>Reread later in the Bestiary</button>}
       <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={onClose}>{reread ? 'Close' : 'Skip'}</button>
