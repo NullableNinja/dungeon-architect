@@ -8211,3 +8211,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Q1's "Hire a monster · 50 → 54 → 57 gold" on every Champion loss is gone. Clearing D1 by raid 7 is still not met: the odds stay Long for every affordable fix, which is balance work for E1/Q2, reported.
 - Evidence: test failed first (4/12) and passes 11/11; tsc 0; full vitest 3351 passed; the advice change moves no LONG_GUARD. [Work log](worklogs/claude/20261226-claude-h1-009.md).
 
+<!-- change: 20261226-claude-h1-010 -->
+### 20261226-claude-h1-010 — D2's wall: train the company, promote, best fix first after a loss, the strength gap named
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Implements the lead's rulings on Q1's second wall.
+  - New fix candidates: "Train your company: N levels" and "Train to the cap and file for promotion".
+  - A full wallet buys the strongest fix, not the cheapest.
+  - After a loss, What next leads with the best odds fix.
+  - The supervisor row's Go makes the Interim Supervisor permanent.
+  - The loss Why names the strength gap ("about 2.4× your crew's strength").
+- Sim: D2 raid 1 falls in 2–3 tries (it was 5–7).
+- Evidence: tests failed first (5/16) and pass 16/16; tsc 0; full vitest 3325 passed; LONG_GUARDS 62/62. [Work log](worklogs/claude/20261226-claude-h1-010.md).
+

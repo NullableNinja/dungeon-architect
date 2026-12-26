@@ -7,8 +7,10 @@
  * the dungeon that was lost: a fix that does not make that crew stronger is not shown, so the card never lies.
  */
 import type { CompanyState } from './company';
-import { attributeCost, rankCap } from './economy';
-import { buyAttribute, hire, hirePrice, tavernRarities } from './actions';
+import { attributeCost, canPromote, rankCap } from './economy';
+import { buyAttribute, hire, hirePrice, promote, tavernRarities } from './actions';
+import { MAX_RANK } from './data';
+import { reviewRaids } from './data05';
 import { RAID, tempSalary } from './data05';
 import { capacity, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, tempsAt, tileUpgradeCost, upgradeTile, type Post } from './dungeon';
 import { autoEquip } from './equip';
@@ -26,7 +28,7 @@ import { THREAT_CUTS } from './threat';
 import { seat } from './staffing';
 import { planBestTeam } from './boardStaff';
 
-export type AdviceKind = 'staff' | 'temps' | 'equip' | 'merger' | 'train' | 'talent' | 'upgrade' | 'hire' | 'replay';
+export type AdviceKind = 'staff' | 'temps' | 'equip' | 'merger' | 'train' | 'promote' | 'talent' | 'upgrade' | 'hire' | 'replay';
 export interface Advice {
   kind: AdviceKind;
   title: string;
@@ -89,6 +91,16 @@ export function nextRaidOdds(c: CompanyState, n: number, sims = ODDS_SIMS): Raid
 }
 /** The odds band (Long odds 0 · Even odds 1 · Likely win 2), on the forecast's final-gate cut-offs. */
 export const oddsBand = (win: number) => (win >= THREAT_CUTS.finalFavoured ? 2 : win >= THREAT_CUTS.finalEven ? 1 : 0);
+/**
+ * H1 (h1-010, the lead's ruling): how many times the crew's strength the next party is, read from the same test raids:
+ * the boss rooms take `worn` of the party's HP, so the party is about 1/worn crews strong. Null when the crew is not
+ * outmatched (it wins half the test raids or more) or no raid can start.
+ */
+export function strengthGap(c: CompanyState, n: number): number | null {
+  const o = nextRaidOdds(c, n);
+  if (!o || o.win >= THREAT_CUTS.finalEven) return null;
+  return Math.round(10 / Math.max(0.05, o.worn)) / 10;
+}
 /** One number per read: the win share first, how hard the boss rooms hit as the tie-break. */
 const oddsValue = (o: RaidOdds) => o.win + o.worn / 100;
 
@@ -113,6 +125,23 @@ function idle(c: CompanyState): string[] {
 /** Post idle monsters at dungeon n's free desks (Dungeon Heart first, every boss room covered first: `seat`); temps give their desks up. */
 export function postIdle(c: CompanyState, n: number): CompanyState {
   return seat(c, n, idle(c));
+}
+
+/**
+ * H1 (20261226-claude-h1-010): "Train your company": buy levels one at a time, always the cheapest attribute next (ties
+ * in catalogue order), up to the rank cap, while the gold lasts. Returns the trained company, the levels and the gold.
+ */
+export function trainCompany(c: CompanyState): { company: CompanyState; levels: number; gold: number; line: string } {
+  let x = c, levels = 0;
+  const cap = rankCap(c.rank);
+  for (let guard = 0; guard < 500; guard++) {
+    const next = CORES.filter(k => x.attributes[k] + 1 <= cap).map(k => ({ k, cost: attributeCost(x.attributes[k] + 1, x.rank) })).filter(o => o.cost <= x.gold)
+      .sort((a, b) => a.cost - b.cost || CORES.indexOf(a.k) - CORES.indexOf(b.k))[0];
+    if (!next) break;
+    try { x = buyAttribute(x, next.k as CoreId); levels += 1; } catch { break; }
+  }
+  const raised = CORES.filter(k => x.attributes[k] > c.attributes[k]).map(k => `${k[0]!.toUpperCase()}${k.slice(1)} ${c.attributes[k]} → ${x.attributes[k]}`);
+  return { company: x, levels, gold: c.gold - x.gold, line: raised.join(', ') };
 }
 
 /** `after`: the company once applied (scored against the lost dungeon); `extra`: power added on top of `after` (temps). */
@@ -179,6 +208,16 @@ function candidates(c: CompanyState, n: number): Candidate[] {
     if (k < 2) continue;
     const name = `${core[0]!.toUpperCase()}${core.slice(1)}`;
     push({ kind: 'train', title: `Train ${name} Lv ${c.attributes[core]} → ${lv}`, detail: `${k} levels, company-wide: every monster gets the bonus.`, cost: { gold: spent }, apply: x => { let y = x; for (let i = 0; i < k; i++) y = buyAttribute(y, core as CoreId); return y; } });
+  }
+
+  // H1 (20261226-claude-h1-010, the lead's ruling): train the whole company in one tap, a level at a time on the
+  // cheapest attribute, up to the rank cap, as far as the gold goes; and file for promotion when that (or nothing more)
+  // is all that stands between the company and the next rank (+crew stats at every rank).
+  const bundle = trainCompany(c);
+  if (bundle.levels >= 2) push({ kind: 'train', title: `Train your company: ${bundle.levels} levels`, detail: `${bundle.line}. Company-wide: every monster gets the bonus.`, cost: { gold: bundle.gold }, apply: x => trainCompany(x).company });
+  if (c.rank < MAX_RANK && c.counters.raidsWon >= reviewRaids(c.rank)) {
+    const ready = canPromote(c.attributes, c.rank) ? c : canPromote(bundle.company.attributes, c.rank) ? bundle.company : null;
+    if (ready) push({ kind: 'promote', title: ready === c ? `File for promotion: Rank ${c.rank + 1}` : `Train to the cap and file for promotion: Rank ${c.rank + 1}`, detail: 'A new rank raises every training cap and the crew\'s stats.', cost: ready === c ? null : { gold: bundle.gold }, apply: x => promote(canPromote(x.attributes, x.rank) ? x : trainCompany(x).company) });
   }
 
   // Strategy Board: unspent souls.
@@ -248,7 +287,9 @@ function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
   const base = c.raid ? null : nextRaidOdds(c, n);
   const ranked = base ? byPower.map((a, i) => {
     const o = nextRaidOdds(safe(a.apply)(c), n) ?? base;
-    const lift = oddsValue(o) - oddsValue(base), price = (a.cost?.gold ?? 0) + (a.cost?.souls ?? 0) * 10;
+    // H1 (h1-010): a price under a tenth of the wallet counts as a tenth, so a full wallet buys the strongest fix rather
+    // than the cheapest crumb; a tight wallet still weighs every coin.
+    const lift = oddsValue(o) - oddsValue(base), price = Math.max((a.cost?.gold ?? 0) + (a.cost?.souls ?? 0) * 10, c.gold / 10);
     const tier = oddsBand(o.win) > oddsBand(base.win) ? 2 : lift > 1e-9 ? 1 : 0;
     return { a, i, tier, perGold: lift / (price + 1) };
   }).sort((x, y) => y.tier - x.tier || (x.tier ? y.perGold - x.perGold : 0) || x.i - y.i).map(x => x.a) : byPower;

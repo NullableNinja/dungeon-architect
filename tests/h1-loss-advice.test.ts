@@ -47,3 +47,68 @@ describe('the loss fix moves the odds most', () => {
     }
   });
 });
+
+// H1 (20261226-claude-h1-010, the lead's rulings on Q1's second wall: D2 raid 1 lost 5 times with 40K gold unspent).
+describe('D2: train the company, promote, the best fix first, the strength gap named', () => {
+  /** A preview company (every switch on) that takes only the top fix after each loss, to its first D2 loss. */
+  async function toD2Loss(seed = 'q1-baseline') {
+    const { FEATURES, setFeature } = await import('../src/v04/engine/features');
+    const { relocateSource, relocateTeam, staffAll } = await import('../src/v04/engine/staffing');
+    for (const id of Object.keys(FEATURES) as (keyof typeof FEATURES)[]) setFeature(id, true);
+    let c = newPlayerCompany(seed), tries = 0, firstLoss: CompanyState | null = null;
+    for (let k = 0; k < 40; k++) {
+      const n = c.dungeons.at(-1)!.n;
+      if (n >= 3 || (n === 2 && c.dungeons[1]!.raidsWon > 0)) break;
+      const from = relocateSource(c, n); if (from !== null) c = relocateTeam(c, from, n, 0);
+      c = staffAll(c).company;
+      const r = playRaid(c, n); c = r.company;
+      if (n === 2) tries += 1;
+      if (!r.won) { if (n === 2 && !firstLoss) firstLoss = c; const top = getStronger(c, n)[0]; if (top && top.kind !== 'replay') c = top.apply(c); }
+      c = dismissOutcome(c);
+    }
+    for (const id of Object.keys(FEATURES) as (keyof typeof FEATURES)[]) setFeature(id, null);
+    return { tries, won: (c.dungeons[1]?.raidsWon ?? 0) > 0, firstLoss };
+  }
+  it('Q1\'s bot, following only the fix, clears D2 raid 1 within 4 tries', async () => {
+    for (const seed of ['q1-baseline', 'h1-a', 'h1-b']) {
+      const r = await toD2Loss(seed);
+      expect(r.won, seed).toBe(true);
+      expect(r.tries, seed).toBeLessThanOrEqual(4);
+    }
+  });
+  it('a loss with gold to spend offers training the whole company in one tap (or training to the cap and promotion)', async () => {
+    const { firstLoss } = await toD2Loss();
+    expect(firstLoss).toBeTruthy();
+    const rows = getStronger(firstLoss!, 2);
+    expect(rows[0]!.kind === 'train' || rows[0]!.kind === 'promote', rows.map(a => a.title).join(' | ')).toBe(true);
+    expect(rows[0]!.title).toMatch(/Train your company|Train to the cap and file for promotion/);
+  });
+  it('after a loss, What should I do next? starts with that fix; Go applies it', async () => {
+    const { nextSteps } = await import('../src/v04/engine/nextStep');
+    const { firstLoss } = await toD2Loss();
+    const row = nextSteps(firstLoss!, 0, '2026-12-26', 4)[0]!;
+    expect(row.id).toMatch(/^advice:/);
+    expect('apply' in row.go).toBe(true);
+    expect(row.apply!(firstLoss!).gold).toBeLessThan(firstLoss!.gold);
+  });
+  it('when the odds are Long, the statement\'s Why names the strength gap and the fix', async () => {
+    const { lossReason } = await import('../src/v04/ui/juice/statement');
+    const { strengthGap } = await import('../src/v04/engine/advice');
+    const { firstLoss } = await toD2Loss();
+    const gap = strengthGap(firstLoss!, 2);
+    expect(gap).toBeGreaterThanOrEqual(1.2);
+    expect(lossReason(firstLoss!, firstLoss!.lastOutcome!, null)).toMatch(/^Why: they're about [\d.]+× your crew's strength\. The biggest fix right now: /);
+  });
+  it('the supervisor row\'s Go makes the Interim Supervisor permanent', async () => {
+    const { nextSteps } = await import('../src/v04/engine/nextStep');
+    const { isInterim } = await import('../src/v04/engine/firstSession');
+    const c0 = newPlayerCompany('h1-interim');
+    const d1 = { ...c0.dungeons[0]!, cleared: true, manager: { level: 1, interim: true, since: 0 } } as CompanyState['dungeons'][number];
+    const c: CompanyState = { ...c0, dungeons: [d1] };
+    expect(isInterim(c.dungeons[0]!)).toBe(true);
+    const row = nextSteps(c, 1e12, '2026-12-26', 12).find(s => s.id.startsWith('supervisor-permanent:'));
+    expect(row, 'the cleared D1 has its Interim Supervisor waiting to be made permanent').toBeTruthy();
+    expect('apply' in row!.go).toBe(true);
+    expect(isInterim(row!.apply!(c).dungeons[0]!)).toBe(false);
+  });
+});
