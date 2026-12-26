@@ -6283,3 +6283,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-003 — I2 wiring: register repairIntro in the save repair
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `save.ts` repair runs the intro slice through `repairIntro` (`withIntroSlice`). [Work log](worklogs/claude/20261226-claude-v1-i2-003.md).
+
+<!-- change: 20261226-claude-v1-i2-004 -->
+### 20261226-claude-v1-i2-004 — I2 wiring: register repairEndless in the save repair
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `save.ts` repair ends in `repairEndless(...)` (absent `endless` stays absent). [Work log](worklogs/claude/20261226-claude-v1-i2-004.md).
