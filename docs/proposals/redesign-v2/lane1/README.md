@@ -133,3 +133,7 @@ No gameplay rule changes. Everything else is presentation and flow.
   next place, centred when the street opens (no red dots); a chevron and a lot where the street goes on.
 - [The art request](TOWN_ART_REQUEST.md) for ChatGPT: facades without the die-cut edge in one perspective, steps, window
   light maps, sign brackets, a two-layer skyline, pavement, props, lamp heads, a lit-door frame.
+- **Edge test** ([town-a2-noedge](town-a2-noedge/index.html), compare images in its folder): A2 with the un-baked
+  masters from `art-source/town-library/<id>/<id>-base.png` (no 9 px white die-cut edge). Clearly better: the facades
+  sit in the scene instead of floating on a white halo. Prototype only; the live switch is the processor skipping the
+  bake for the Town (lead).

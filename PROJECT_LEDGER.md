@@ -5535,3 +5535,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l1-010 — Redesign v2 Lane 1: the Town street art request (ChatGPT queue item)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
 - Tommy: the street art itself is cheap, flat and too cartoonish. [TOWN_ART_REQUEST.md](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md) is now a paste-ready queue item (direction, one camera, S1–S3 assets, manifest v2 with `edge: false` and sign boxes, validator, contact sheets, prompt) and notes that the processor's baked white edge must be skipped. The street variants are labelled "layout and lighting, final art pending". [Work log](worklogs/claude/20261226-claude-redesign-l1-010.md).
+
+<!-- change: 20261226-claude-redesign-l1-011 -->
+### 20261226-claude-redesign-l1-011 — Redesign v2 Lane 1: Town edge test — un-baked facades read clearly better
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
+- [town-a2-noedge](docs/proposals/redesign-v2/lane1/town-a2-noedge/index.html): A2 using the art-source/town-library masters before the 9 px die-cut bake; comparisons in the folder. Clearly better (no white halo; the facades sit in the scene). Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-011.md).
