@@ -8766,3 +8766,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - Already fixed in k1-007 on v1-ui: the Tavern shows gold and souls. v1-build and v1-features still carry the old gems line until they take v1-ui.
 - **New test:** the Tavern shows souls with the Store on (contracts cost souls, per `contractTerms`) and off. The comment explains why the pill is not read from `contractTerms`, which returns gems with the Store off.
 - **Gates:** tsc 0; tests 41/41. [Work log](worklogs/claude/20261226-claude-v1-k1-015.md).
+
+<!-- change: 20261226-claude-v1-town-017 -->
+### 20261226-claude-v1-town-017 — Town: street music and step (E7), Ready for Dungeon N (E1b, econ v2 only), walkthrough gate (E6)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- Music:
+  - `town.street` lifts while walking;
+  - `street_step` plays as a place snaps in.
+- The Dungeons card shows `readyForNext` text with a Ready tag, under economy v2 only.
+- `introAllows`: the Tavern from b4, the other places at the end of the walkthrough.
+- Gates: tsc 0; vitest 3,308 passed; full phone e2e 80/80. [Work log](worklogs/claude/20261226-claude-v1-town-017.md).
+
+<!-- change: 20261226-claude-v1-town-018 -->
+### 20261226-claude-v1-town-018 — merge `claude/v1-build` (E3 live events) into `claude/v1-town`
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-018.md).
+
+<!-- change: 20261226-claude-v1-town-019 -->
+### 20261226-claude-v1-town-019 — Town: Endless, Events, Store and Bestiary are places on the street (stand-in art until A1's S4/S5)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Lead and E3.
+- Each place shows only while its switch is on; Events only while an event runs.
+- Go in opens the feature in the Town. Events opens E3's hub, whose back reads "Back to Town".
+- The lot with the place's name stands in until each facade lands. The Directory rows stay, and to-dos are counted once.
+- Gates: tsc 0; vitest 3,312 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-019.md).
