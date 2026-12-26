@@ -82,3 +82,17 @@ it('MainBar hides walkthrough tabs (absent, slot kept) and always shows Defend',
   expect(nav.children).toHaveLength(5);
   expect(nav.querySelector('.v10-defend')).toBeTruthy();
 });
+
+it('the Tavern never shows a Gems pill (lead, Q1-009): souls, which is what contracts cost with the Store on', async () => {
+  const { coinsFor } = await import('../src/v04/ui/shell/Hud');
+  const { setFeature } = await import('../src/v04/engine/features');
+  const { contractTerms } = await import('../src/v04/engine/store/gemRules');
+  const c = newCompany('k1-tavern');
+  try {
+    setFeature('store', true);
+    expect(contractTerms(c, 'legendary').currency).toBe('souls');
+    expect(coinsFor('hire')).toEqual(['gold', 'souls']);
+    setFeature('store', false);
+    expect(coinsFor('hire')).toEqual(['gold', 'souls']); // one rule: gems only inside the Treasury
+  } finally { setFeature('store', null); }
+});

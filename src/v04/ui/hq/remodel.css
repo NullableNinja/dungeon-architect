@@ -1,0 +1,49 @@
+/*
+ * Remodel, the read first (S5 for R5, after Tommy's playtest): the verdict card, the options with cost and result, the
+ * board, and one dock primary. Kit tokens only (tests/v1-system-lint.test.ts). The board is the live diorama, untouched.
+ * Sections: 3 the screen
+ */
+
+/* =====================================================================================================================
+   3. The screen
+   ================================================================================================================== */
+.rm-read { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-width: 480px; margin: 0 auto;
+  background: var(--surface-room); color: var(--ds-text); }
+.rm-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); background: var(--surface-sheet);
+  box-shadow: inset 0 -1px 0 var(--edge); }
+.rm-head > div { min-width: 0; text-align: center; }
+.rm-head h1 { margin: 2px 0 0; overflow: hidden; color: var(--ds-text); font: 400 var(--t-h2)/1.1 var(--f-brush); text-overflow: ellipsis; white-space: nowrap; }
+.rm-head .v6-label { display: inline-flex; align-items: center; gap: var(--s1); color: var(--ds-text-2); font: 800 var(--t-caption)/1 var(--f-body); }
+.rm-head button { min-height: var(--tap); }
+.rm-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s3); overflow-y: auto; overscroll-behavior: contain; padding: var(--s3); }
+.rm-note, .rm-done { margin: 0; padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-note); color: var(--ds-text); font: 700 var(--t-caption)/1.35 var(--f-body); }
+.rm-done { box-shadow: inset 0 0 0 2px var(--role-crew); }
+.rm-card { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--frame); color: var(--ds-on-dark); box-shadow: var(--lift-2); }
+.rm-kicker { color: var(--v9-mustard); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; }
+.rm-big { font: 400 var(--t-display)/1 var(--f-brush); }
+.rm-line { margin: 0; font: 700 var(--t-body)/1.35 var(--f-body); }
+.rm-why { margin: 0; color: var(--ds-text-2); font: 600 var(--t-caption)/1.35 var(--f-body); }
+.rm-card .rm-why { color: var(--ds-on-dark); opacity: .85; }
+.rm-walk { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.rm-walk li { display: grid; grid-template-columns: 80px minmax(0, 1fr) 44px; align-items: center; gap: 2px var(--s2); font: 800 var(--t-caption)/1.2 var(--f-body); }
+.rm-walk li small { grid-column: 2 / -1; opacity: .8; font: 600 var(--t-caption)/1.2 var(--f-body); }
+.rm-walk li b { text-align: right; }
+.rm-walk li.is-weak { color: var(--v9-mustard); }
+.rm-hp { display: block; height: 8px; border-radius: var(--r-pill); background: var(--ring-track); overflow: hidden; }
+.rm-hp > i { display: block; height: 100%; border-radius: inherit; background: var(--role-danger-ink); }
+.rm-options { display: grid; gap: var(--s2); }
+.rm-options h2 { margin: 0; color: var(--ds-text); font: 400 var(--t-h2)/1.1 var(--f-hand); }
+.rm-options ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.rm-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2); width: 100%; min-height: 56px; padding: var(--s2) var(--s3); border: 0;
+  border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); cursor: pointer; }
+.rm-opt[data-state='better'] .rm-opt-end b { color: var(--role-crew-ink); }
+.rm-opt.is-on { box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
+.rm-opt:disabled { cursor: default; background: transparent; }
+.rm-opt-copy { display: grid; gap: 2px; min-width: 0; }
+.rm-opt-copy b { font: 800 var(--t-body)/1.2 var(--f-body); }
+.rm-opt-copy small, .rm-opt-end small { color: var(--ds-text-2); font: 600 var(--t-caption)/1.25 var(--f-body); }
+.rm-opt-end { display: grid; justify-items: end; gap: 2px; white-space: nowrap; font: 800 var(--t-caption)/1.2 var(--f-body); }
+.rm-opt-end b { font: 800 var(--t-body)/1.1 var(--f-body); }
+.rm-board { display: grid; gap: var(--s2); }
+.rm-stage { height: 360px; overflow: hidden; border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--edge); }
+.rm-dock { padding: var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom)); background: var(--surface-sheet); box-shadow: inset 0 1px 0 var(--edge); }

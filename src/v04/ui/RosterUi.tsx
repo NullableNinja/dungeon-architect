@@ -8,6 +8,8 @@ import {
   promoteMonster, promotePreview, promotionTarget,
 } from '../engine/roster';
 import { monsterRarity } from '../engine/recruit';
+import { crewGradeOpen, whyCapped } from './crew/caps'; // E8's caps
+import { contractBalance, contractTerms } from '../engine/store/gemRules'; // E5: the Store's contract terms
 import { promoteAndPlace } from '../engine/staffing';
 import { monsterStats } from '../engine/stats';
 import type { MonsterInstance, MonsterRarity } from '../engine/types';
@@ -16,6 +18,7 @@ import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
 import { contractMoment, mergerMoment } from './reward/moments'; // v0.8 WP-06
 import './v07.css';
+import './kit'; // K1's kit CSS (the contract's secondary button)
 
 export const RARITY_NAMES: Record<MonsterRarity, string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
 /** Class names for a rarity frame on any monster card (CSS only; colours match gear rarities). */
@@ -32,16 +35,21 @@ export function HiringContractCard({ company, act }: { company: CompanyState; ac
   const owned = new Set(company.monsters.map(m => m.type));
   const artBlock = contractArtBlock(); // v0.8 WP-07: only types with finished art can be pulled
   const row = (kind: 'legendary' | 'mythic') => {
-    const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT;
+    const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT; // pity counts (the Store does not change them)
+    const deal = contractTerms(company, kind); // E5: gems today; souls, and Mythic from D11, with the store switch on
+    const balance = contractBalance(company, deal);
     const pity = kind === 'mythic' ? mythicPity(company) : contractPity(company);
     const sure = kind === 'mythic' ? mythicGuaranteesNew(company) : contractGuaranteesNew(company);
+    const shut = !deal.open ? deal.closed ?? 'Not offered yet.' : crewGradeOpen(company, kind) ? null : whyCapped(company, 'crewGrade', kind) ?? `${kind === 'mythic' ? 'Mythic' : 'Legendary'} crew are not open in this dungeon yet.`; // E5, then E8
     return <div className={`v7-contract rarity-${kind}`} data-contract={kind}>
       <span className="v7-contract-copy">
         <b>{kind === 'mythic' ? 'Mythic Contract' : 'Hiring Contract'}</b>
         <small>{kind === 'mythic' ? 'A mythic recruit of a legendary type.' : 'A guaranteed legendary recruit.'} Joins at your top five’s average level.{' '}
           {sure ? 'This one guarantees a type you do not have yet.' : `A new type is guaranteed within ${terms.pity - pity} contract${terms.pity - pity === 1 ? '' : 's'}.`}</small>
+        {shut && <small className="v7-contract-shut" data-cap-line>{shut}</small>}
       </span>
-      <button type="button" className="v4-buy" disabled={!!artBlock || gems < terms.gems} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(withReward(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), contractMoment), 'rankup'); }}>{/* v0.8 WP-06 */}Sign · {terms.gems} gems</button>
+      {/* v1.0 S3: secondary (K1's kit) wherever it sits: the Tavern's hires and the Treasury's Open are each room's one primary */}
+      <button type="button" className="k-btn k-btn--secondary ds-press v7-contract-sign" disabled={!!artBlock || !!shut || balance < deal.price} aria-disabled={!!artBlock || !!shut || balance < deal.price || undefined} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(withReward(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), contractMoment), 'rankup'); }}>{/* v0.8 WP-06 */}Sign · {abbreviate(deal.price)} {deal.currency}</button>
     </div>;
   };
   return <section className="v7-contracts" data-hiring-contracts>
@@ -59,11 +67,13 @@ const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
  */
 export function PromotePanel({ company, monster, act, initialPick }: { company: CompanyState; monster: MonsterInstance; act: Act; initialPick?: string[] }) {
   const rarity = monsterRarity(monster);
-  const target = promotionTarget(rarity);
+  const up = promotionTarget(rarity); // the ladder's next step (none past Epic)
+  const target = promotionTarget(rarity, company); // E8: null while this dungeon's crew grade is capped
   const donors = promoteDonors(company, monster.uid);
   const pinned = promoteDonors(company, monster.uid, { includePinned: true }).filter(m => m.keepLoadout);
   const [pick, setPick] = useState<string[]>(initialPick ?? donors.slice(0, 2).map(m => m.uid));
   const live = pick.filter(uid => company.monsters.some(m => m.uid === uid));
+  if (up && !target) return <section className="v7-promote" data-promote="none"><small className="v4-muted" data-cap-line>{whyCapped(company, 'crewGrade', up) ?? `${RARITY_NAMES[up]} crew are not open in this dungeon yet.`}</small></section>;
   if (!target) return <section className="v7-promote" data-promote="none"><small className="v4-muted">{RARITY_NAMES[rarity]}: a Merger reaches Epic at most. Legendary and Mythic come from contracts.</small></section>;
   const includePinned = live.some(uid => pinned.some(m => m.uid === uid));
   let preview: ReturnType<typeof promotePreview> | null = null;

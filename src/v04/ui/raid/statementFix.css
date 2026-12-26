@@ -1,0 +1,22 @@
+/* S2 / R2 (Q1-001, Q1-005; the lead's rule): when the statement has diagnosed an affordable fix, the fix is the red
+   primary (the dock's wide right cell) and Next raid steps back to its left; Back to the dungeon joins the links. Tokens only (a system sheet). */
+.pa-outcome .pa-dock .pa-fix-primary { position: relative; min-height: var(--tap-primary); width: 100%; padding: 4px var(--s3); }
+.pa-outcome .pa-dock .pa-fix-primary .pa-next-label b { font-size: var(--t-title); line-height: 1.15; white-space: normal; }
+.pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label b { font-size: var(--t-title); color: var(--ds-text); }
+.pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label small { color: var(--ds-text-2); }
+/* the pause card's fix as the red primary keeps the card's height (the links below stay clear of the sticky dock) */
+.ux2-loss-pause .ux2-hand.v4-secondary { min-height: var(--tap-primary); }
+/* Q1-018: the shell shifted ~140 px left on loss statements during the tour. The app root clips sideways overflow, so
+   the document is never wider than the phone and a scrollIntoView (a coach mark) cannot scroll it sideways. */
+#root { overflow-x: clip; }
+/* R2 (I1, from the Q1 a11y note): the dock never sits over the statement. The statement fills the room's height, the
+   sheet scrolls inside it, and the dock stands below the sheet in the flow (no sticky overlap at first paint). */
+.v4-content:has(> .pa-outcome) { overflow: hidden; }
+.pa-outcome.v5-outcome { height: 100%; min-height: 0; }
+.pa-outcome .pa-sheet { overflow-y: auto; overscroll-behavior: contain; }
+.pa-outcome .pa-dock.v5-outcome-actions { position: static; }
+/* Q1-018 (the cause): the shell's drifting ember layer (theme09 .v4-app::after, right: -480px, 870 px wide) makes the
+   app wider than the phone. With overflow: hidden the app could still be scrolled by script (a focus() or a coach
+   mark's scrollIntoView), which slid the whole shell sideways while fixed parts stayed. clip looks the same and cannot
+   be scrolled at all (both axes: clip beside hidden would compute to hidden). */
+main.v4-app { overflow: clip; }

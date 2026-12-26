@@ -37,7 +37,8 @@ const held = (c: CompanyState, k: Currency) => ({ gold: c.gold, souls: c.souls, 
  * The two currencies a screen shows (Q1-009, LANGUAGE §5 / C5), one rule: gold always; the second pill is souls,
  * except inside a room whose own currency it is: gems in the Treasury, bones in the Forge (until E9 folds bones into
  * gold). Every other room, the Tavern and the inventory included, shows souls, so the pill never flips between rooms
- * for no reason. A new room currency (Red Tape in events) joins ROOM_CURRENCY.
+ * for no reason. The Tavern never shows gems (lead, 2026-12-26): contracts cost souls with the Store on (`contractTerms`).
+ * A new room currency (Red Tape in events) joins ROOM_CURRENCY.
  */
 export type GearTab = 'inventory' | 'forge' | 'treasury';
 const ROOM_CURRENCY: Partial<Record<string, Currency>> = { 'gear:treasury': 'gems', 'gear:forge': 'bones' };
