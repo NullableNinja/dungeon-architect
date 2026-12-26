@@ -123,8 +123,16 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
  * One coach mark: a ring on the real control and one line beside it. Of the marks due, the first whose control is on
  * screen shows (one at a time); it waits quietly until one is.
  */
+/**
+ * Room cards that are themselves the prompt (DEMO-2: raid 1's brief, "Open the doors"): while one is on screen no coach
+ * mark shows, so the player meets one prompt at a time (R4) — the brief first, then the coach mark.
+ */
+const PROMPT_CARDS = ['[data-coach="raid.open-doors"]', '[data-coach="raid.first-card"]'];
+
 function CoachBubble({ marks, lines }: { marks: readonly CoachMark[]; lines: readonly string[] }) {
-  const found = useTargetBox(marks.map(m => introSelectors(m.target)));
+  const blocker = useTargetBox([PROMPT_CARDS]);
+  const found0 = useTargetBox(marks.map(m => introSelectors(m.target)));
+  const found = blocker ? null : found0;
   const mark = found ? marks[found.index]! : null;
   const line = found ? lines[found.index]! : '';
   const lineId = useId();
