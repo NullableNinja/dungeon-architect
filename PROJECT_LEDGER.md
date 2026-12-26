@@ -8520,3 +8520,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
 - `tests/v1-season-ui.test.tsx` "the hub finds it" can pass 5 s on a cold import when run alone (reported by E7 via E3); it now has a 20 s timeout, with no assertion changed. Run alone twice: 16 passed.
 - [Work log](worklogs/claude/20261226-claude-e3c-015.md).
+
+<!-- change: 20261226-claude-demo1-004 -->
+### 20261226-claude-demo1-004 — demo refresh: E6's 6-raid walkthrough, newest features, v1-ui, e2 and e3c
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-e6 @ 6e972ddf, v1-features, v1-ui, e2 and e3c.
+- Music: HEAD's handback to E3's and E2b's adapters is kept over v1-features' older calls; EndlessScreen takes E2's route.
+- caps.ts keeps HEAD's `capAudit`. 29 duplicate ledger ids removed. Skipped: none.
+- Evidence: tsc 0; vitest 3367 passed, 0 failed; preview build OK; smoke clean on the fresh and 20h saves; the walkthrough's premise card, skip chip and Roll coach mark show on a fresh company. [Work log](worklogs/claude/20261226-claude-demo1-004.md).
