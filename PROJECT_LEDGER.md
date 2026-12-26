@@ -6591,3 +6591,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged K1 (8606324), S4 (b7a70a2), S5 (b57ed31), S6 (abb16df) and S7 (41d8ba1). The V04App import conflict (S4 wallet vs S6 HelpMenu) was resolved by keeping both. Ledger blocks were verified against every source branch. No board change.
 - Gates on 18617a5c: tsc 0; vitest 2,657 passed, 2 failed (inherited from v1-build 82425188), 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-005.md).
+
+<!-- change: 20261226-claude-v1-s5-009 -->
+### 20261226-claude-v1-s5-009 — S5 for R5: the Boardroom, step 1 (one room, Directors redesigned)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- **One room:** Directors and the Strategy Board sit in one drawer with a "Directors 6/13 · Strategy Board 8/40" switch. The dialog keeps the section's name.
+- **Directors:** the next raid and the best pick with the engine's reason, two counts in words, a filter, polaroids with counter classes, and one primary (Seat the pick, then Level up). The Strategy Board's own redesign is the next step.
+- **Gates:** tsc 0; vitest 2,651 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-009.md).

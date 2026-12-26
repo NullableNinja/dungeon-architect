@@ -18,7 +18,9 @@ import { OFFLINE, reviewRaids } from '../../engine/data05';
 import { abbreviate } from '../../engine/format';
 import { careerView } from '../../engine/promotion';
 import { BRANCHES, NODES_PER_BRANCH, talentsOwned } from '../../engine/talents';
-import { featureUnlock, isUnlocked, nextLocked, type FeatureId } from '../../engine/unlocks';
+import { isUnlocked, nextLocked, type FeatureId } from '../../engine/unlocks';
+import { lockText } from './locks';
+export { lockText };
 import type { Act } from '../act';
 import { RankBadge, UiIcon, type UiIconName } from '../art';
 import { requestBranchOffices } from '../empire/BranchOffices';
@@ -98,18 +100,6 @@ export function trackText(c: CompanyState): string {
   if (v.atTop) return `Rank ${v.rank}/${MAX_RANK} · the top of the ladder`;
   if (v.ready) return `Rank ${v.rank}/${MAX_RANK} · review ready`;
   return `Rank ${v.rank}/${MAX_RANK} · training ${v.done}/${v.needed} · review ${Math.min(v.raids, v.review)}/${v.review}`;
-}
-
-/** One lock wording on the hub (doc 70's form: "Opens at Dungeon 3"); the dungeon is the one whose clear opens it. */
-export function lockText(id: FeatureId): string {
-  const r = featureUnlock(id).rule;
-  switch (r.kind) {
-    case 'cleared': return `Opens at Dungeon ${r.dungeon}`;
-    case 'wins': return `Opens at Dungeon ${r.dungeon} · ${r.wins} wins`;
-    case 'raids': return `Opens after ${r.raids} raids`;
-    case 'buyouts': return r.buyouts === 1 ? 'Opens after your first sale' : `Opens after ${r.buyouts} sales`;
-    default: return 'Opens as you go deeper';
-  }
 }
 
 /** A hub tile: name, what it is for (2–3 words), one status; locked tiles keep the purpose and say when. */

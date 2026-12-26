@@ -8,9 +8,12 @@ import { SceneBanner } from './art';
 import { StaffCameo } from './StaffCameo';
 import { HandbookDrawer } from './help/Help';
 import { Drawer } from './paper';
-import { StrategyBoardButton, strategyBoardVisible } from './StrategyBoard';
+import { strategyBoardVisible } from './StrategyBoard';
+import { Boardroom, type BoardroomSection } from './hq/Boardroom'; // S5 for R5: Directors and the Strategy Board in one room (Lane 4)
+import { BRANCHES, NODES_PER_BRANCH, nextTalentCost, talentsOwned } from '../engine/talents';
+import { abbreviate } from '../engine/format';
+import { isUnlocked } from '../engine/unlocks';
 import { CaseFilesButton } from './CaseFiles';
-import { DirectorsScreen } from './Directors';
 import { BuyoutButton } from './Buyout';
 import { requestOrientation } from './help/seen';
 import { Gate, LockedChip } from './Unlocks'; // v0.8 rollout
@@ -51,7 +54,7 @@ export function maxCost(c: CompanyState, core: CoreId): { gold: number; levels: 
  */
 export function CompanyScreen({ company, act, onNotice = () => {}, section, onSectionClose }: { company: CompanyState; act: Act; onNotice?: (m: string) => void; section?: CompanySection; onSectionClose?: () => void }) {
   const [handbook, setHandbook] = useState(section === 'handbook');
-  const [board, setBoard] = useState(section === 'directors');
+  const [board, setBoard] = useState<BoardroomSection | null>(section === 'directors' || section === 'strategy_board' ? section : null);
   const linked = (id: CompanySection) => (section === id ? onSectionClose : undefined);
   return <div className="v4-screen v4-company">
     {/* Package C step 6 (docs/proposals/pkg-C §5): the subject first: title, the next promotion, training. */}
@@ -63,14 +66,18 @@ export function CompanyScreen({ company, act, onNotice = () => {}, section, onSe
       <BoardMeetingDesk company={company} act={act} defaultOpen={section === 'board_meeting'} onClosed={linked('board_meeting')} />
       <BranchOfficesButton company={company} act={act} />{/* Package C step 4 */}
       <Gate company={company} id="site_visits"><SiteVisitDesk company={company} act={act} defaultOpen={section === 'site_visit'} onClosed={linked('site_visit')} /></Gate>{/* v1 docs/54: Competitor Analysis */}
-      {strategyBoardVisible(company) && <StrategyBoardButton company={company} act={act} defaultOpen={section === 'strategy_board'} onClosed={linked('strategy_board')} />}
+      {strategyBoardVisible(company) && <button type="button" className="v7-entry" data-spot="strategy-board" aria-haspopup="dialog" onClick={() => setBoard('strategy_board')}>
+        <b>Boardroom · Strategy Board</b>
+        <small>{isUnlocked(company, 'strategy_board') ? `${talentsOwned(company)}/${BRANCHES.length * NODES_PER_BRANCH} nodes approved · next ${abbreviate(nextTalentCost(company))} souls · Fine-Tuning` : 'Fine-Tuning open · the branches open at Dungeon 3'}</small></button>}
       <Gate company={company} id="case_files"><CaseFilesButton company={company} act={act} defaultOpen={section === 'case_files'} onClosed={linked('case_files')} /></Gate>
       <Gate company={company} id="buyout"><BuyoutButton company={company} act={act} onNotice={onNotice} defaultOpen={section === 'buyout'} onClosed={linked('buyout')} /></Gate>
-      <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" data-spot="directors" onClick={() => setBoard(true)}><span className="v6-label">The Board of Directors</span><b>{(company.directors ?? []).length} of {THEME_IDS.length} Lords on the board</b></button></Gate>
+      <Gate company={company} id="directors"><button type="button" className="v6-handbook-row" data-spot="directors" onClick={() => setBoard('directors')}><span className="v6-label">Boardroom · Directors</span><b>{(company.directors ?? []).length} of {THEME_IDS.length} Lords on the board</b></button></Gate>
     </div>
     <LockedChip company={company} ids={strategyBoardVisible(company) ? COMPANY_FEATURES.filter(id => id !== 'strategy_board') : COMPANY_FEATURES} />
     <NemesisWall company={company} />{/* v1.0 docs/50: the Nemesis on the HQ wall, once you have met it */}
-    <Drawer open={board} onClose={() => { setBoard(false); linked('directors')?.(); }} title="Board of Directors" wide><DirectorsScreen company={company} act={act} /></Drawer>
+    {/* One Boardroom (merge map); the dialog keeps the open section's name (Strategy Board / Board of Directors) */}
+    <Drawer open={!!board} onClose={() => { setBoard(null); (linked('directors') ?? linked('strategy_board'))?.(); }} title={board === 'directors' ? 'Board of Directors' : 'Strategy Board'} wide>
+      {board && <Boardroom company={company} act={act} section={board} onSection={setBoard} />}</Drawer>
     <HandbookDrawer open={handbook} onClose={() => { setHandbook(false); linked('handbook')?.(); }} company={company} onReplayOrientation={() => { act(requestOrientation); setHandbook(false); }} />
     <SceneBanner id="bg_company" />
     <StaffCameo roles={['payroll']} staffKey="payroll#" fallbackLine="Training invoices go through me. The first one’s on the house." className="compact" />
