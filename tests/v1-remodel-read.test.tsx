@@ -14,6 +14,7 @@ import { dungeonOf } from '../src/v04/engine/dungeon';
 import { frontierOf } from '../src/v04/ui/defend';
 import { bestFix, fixOptions, raidRead, scoreFix } from '../src/v04/ui/hq/remodelRead';
 import { FranchiseEditor } from '../src/v04/ui/FranchiseEditor';
+import { V2_ACTIVE } from './econGate'; // Q2: the 8h numbers below are today's economy
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
@@ -76,7 +77,8 @@ describe('fix-first: when the real fix is the crew, that is the primary (I1)', (
     await flush();
     return { host, calls, done: async () => { await rAct(async () => root.unmount()); host.remove(); } };
   }
-  it('8h: posting the best team holds more raids than any floor plan, so "Post your best team" is the primary', async () => {
+  // today's economy: 8h D6 holds 6, the best team 10, every floor plan 6 (Q2: under v2 the board is priced differently)
+  it.skipIf(V2_ACTIVE)('8h: posting the best team holds more raids than any floor plan, so "Post your best team" is the primary', async () => {
     const { staffFix } = await import('../src/v04/ui/hq/remodelRead');
     const c = load('8h'), n = frontierOf(c).n;
     const s = staffFix(c, n, boardScore(c, n))!;
@@ -87,6 +89,23 @@ describe('fix-first: when the real fix is the crew, that is the primary (I1)', (
     expect(btn.textContent).toContain(`Holds ${s.won} of 16 (now ${s.before})`);
     await rAct(async () => btn.click());
     expect(Math.floor(boardScore(r.calls[0]!(c), n) / 1000)).toBe(s.won);
+    await r.done();
+  }, 60_000);
+  // the v2 twin (Q2): 8h D6 forced onto v2 holds 2; the best team and every floor plan both reach 5. A tie goes to the
+  // floor plan (free, no monster moves), so Apply is the one primary and the crew lever stays as a line under the options.
+  it.runIf(V2_ACTIVE)('v2, 8h: when the best team only ties the best floor plan, the floor plan is the primary and the team is a line', async () => {
+    const { staffFix } = await import('../src/v04/ui/hq/remodelRead');
+    const c = load('8h'), n = frontierOf(c).n, base = boardScore(c, n);
+    const s = staffFix(c, n, base)!, best = bestFix(fixOptions(c, n).map(o => scoreFix(c, n, o, base)), base)!;
+    expect(s.won).toBeGreaterThan(s.before);
+    expect(best.won).toBe(s.won);
+    const r = await open(c, n);
+    expect(r.host.querySelector('[data-remodel-staff]')).toBeNull();
+    const btn = r.host.querySelector<HTMLButtonElement>('[data-remodel-apply]')!;
+    expect(btn.getAttribute('data-variant')).toBe('primary');
+    expect(btn.textContent).toContain(`Holds ${best.won} of 16 (now ${best.before})`);
+    expect(r.host.querySelector('[data-staff-fix]')?.textContent).toContain(`holds ${s.won} of ${s.raids}`);
+    expect(r.host.querySelectorAll('.k-btn--primary')).toHaveLength(1);
     await r.done();
   }, 60_000);
   it('nothing helps (20h after the Trap Gauntlet): the primary sends you to Crew', async () => {

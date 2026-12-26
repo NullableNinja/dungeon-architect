@@ -17,7 +17,7 @@
 /* Status line: permits left (with the meter), gold, synergies or problems */
 .dl-editor .dl-status { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 2px 8px; clip-path: none; }
 .dl-status .dl-permits { display: grid; gap: 3px; min-width: 0; }
-.dl-status .dl-permits p { margin: 0; font-size: var(--t-body, .875rem); white-space: nowrap; }
+.dl-status .dl-permits p { margin: 0; font-size: var(--t-body, .875rem); line-height: 1.2; } /* S5: wraps at 360 instead of running under the gold */
 .dl-status .v8-meter { height: 8px; }
 .dl-status .dl-gold { font-size: var(--t-body, .875rem); font-weight: 800; white-space: nowrap; }
 .dl-status .dl-syn { min-height: var(--tap, 44px); padding: 4px 10px; font-size: var(--t-caption, .75rem); white-space: nowrap; }

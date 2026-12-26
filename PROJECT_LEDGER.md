@@ -10106,3 +10106,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-028 — demo refresh: S5's free first career change, E1b ×1.53, H1, Q2, v1-features
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged s5 @ 282097e6, e1 @ c27bf9b0, h1 @ e4bf5162, q2 @ 608f84d1 and v1-features @ 7b3097f6; ledger only. S6 1edd0524 is still held back. Already a descendant of v1-build d1466247.
 - Evidence: tsc 0; vitest 3694 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-028.md).
+
+<!-- change: 20261226-claude-v1-s5-030 -->
+### 20261226-claude-v1-s5-030 — S5: Q2's v2 failures diagnosed and fixed; 360×640 pass, with the Remodel status strip wrapping
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, Q2.
+- **8h fix-first test:** under forced v2 the best team only ties the floor plans (5 = 5), and a tie goes to the free plan. The test is now `skipIf(V2_ACTIVE)` with a v2 twin asserting the tie rule.
+- **v1-hq-desk:** the partner rate is read from partnerPct().
+- **Remodel editor at 360:** "N of N permits left" now wraps instead of running under the gold figure.
+- Gates: tsc 0; vitest 3,686 passed and 226 skipped; the econv2-on config passes S5's suites; phone e2e 84 passed; small (remodel-drag, tabs, a11y) 41 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-030.md).

@@ -11,7 +11,7 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { awaySummary } from '../src/v04/engine/away';
 import { HqDesk, deskTiles, hubTiles, searchHq, trackText } from '../src/v04/ui/hq/HqDesk';
-import { partnersEstimate } from '../src/v04/ui/hq/partners';
+import { partnerPct, partnersEstimate } from '../src/v04/ui/hq/partners';
 import { rankCapInfo } from '../src/v04/ui/hq/caps';
 import { BUYOUT } from '../src/v04/engine/buyout';
 import { careerView } from '../src/v04/engine/promotion';
@@ -167,7 +167,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     const card = r.host.querySelector('[data-partners-card]')!;
     expect(card).not.toBeNull();
     expect(card.textContent).toContain(`Dungeon ${BUYOUT.unlockDungeon}`);
-    expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${BUYOUT.sharePct}% to all gold, XP and monster stats`));
+    expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${partnerPct()}% to all gold, XP and monster stats`)); // the live rule (v2: +3%)
     expect(card.querySelector('[data-sell-now]')).toBeNull();
     await r.done(); r.host.remove();
   });
