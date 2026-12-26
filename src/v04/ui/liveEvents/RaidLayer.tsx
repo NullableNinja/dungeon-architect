@@ -13,7 +13,7 @@ import {
 import type { Act } from '../act';
 import { BinIcon, BpIcon, TapeIcon } from './icons';
 import { JACKPOT_ART, STICKER_ART } from './art';
-import { useEventCue } from './sound';
+import { eventSfx, eventSfxReady, useEventCue } from './sound';
 import { nowClock, openEvents, useClock } from './store';
 import './liveEvents.css';
 
@@ -37,7 +37,12 @@ export function useStickerDecor(c: CompanyState): ((tile: number) => ReactNode) 
   const stickers = useMemo(() => (on && ev ? raidStickers(c, ev) : null), [on, instance, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const hit = ev?.hit, hitKey = hit && hit.bp > 0 ? `${hit.move}:${hit.tile}:${hit.bp}` : '';
   // E7 (doc 77 §6): a sticker ticks; the Jackpot corner plays its run; at ×5 it is Bullseye (doc 72 §3).
-  useEventCue(stickers && hit && hitKey ? `le:${seed}:${hitKey}` : null, !stickers || !hit ? null : hit.tile === stickers.jackpot ? (hit.mult >= 5 ? 'bullseye' : 'jackpot') : 'event_tile');
+  const isJackpot = !!stickers && !!hit && hit.tile === stickers.jackpot;
+  // A sticker plays sticker_peel (pack 3) with the tile cue music-only, so nothing doubles; the Jackpot keeps its cue.
+  useEventCue(stickers && hit && hitKey ? `le:${seed}:${hitKey}` : null, !stickers || !hit ? null : isJackpot ? (hit.mult >= 5 ? 'bullseye' : 'jackpot') : 'event_tile', !isJackpot && eventSfxReady() ? { musicOnly: true } : undefined);
+  const slipKey = hit && hit.kind === 'slip' ? `${hit.move}:${hit.tile}` : '', peelKey = hitKey && !isJackpot ? hitKey : '';
+  useEffect(() => { if (peelKey) eventSfx('sticker_peel'); }, [peelKey]);
+  useEffect(() => { if (slipKey) eventSfx('tray_slip'); }, [slipKey]);
   return useMemo(() => {
     if (!stickers) return undefined;
     const text = EVENT_TEXT[headlineOf(instance)];
