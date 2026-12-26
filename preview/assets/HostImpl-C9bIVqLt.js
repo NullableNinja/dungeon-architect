@@ -1,0 +1,1 @@
+import{Co as e,Eo as t,mm as n}from"./index-D191IPOE.js";import{EventsHub as r}from"./EventsHub-CBBLlzPf.js";var i=e();function a({company:e,act:a}){return!n(`liveEvents`)||!e.liveEvents?.instance||t(e)?null:i.jsx(r,{company:e,act:a})}export{a as default};
