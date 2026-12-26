@@ -6427,6 +6427,33 @@ Each commit must include at least one new change marker. Include date/time with 
 - Takes A1's revised `art-source/bestiary-library/spec.json` and `README.md` (`claude/v1-a1` e6d34969) before ChatGPT starts. The new names match E4's room: `frame_<grade>` 240×260 with a clear window, `wing_<wing>` 256 px stickers, `poster_paper`, `folder_classified`, `bio_frame` and `accessory_<grade>`.
 - Still 19 files; the validator is unchanged. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-002.md).
 
+<!-- change: 20261226-codex-town-s2-001 -->
+### 20261226-codex-town-s2-001 — Town street repaint S2
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s2`, base `5ccefcff`.
+- Repainted Forge, Treasury, HR, Memo and Temp Agency as 26 lossless layered assets with matching alpha and doorway/emblem metadata. [Display-size gallery and A4 crop](art-source/town-library/gallery/s2-street.webp).
+- S2 validator `PASS: 26 files`, cumulative independent `PASS: 99 files`. TypeScript, production build, 137 content/system/Town/art-table tests, four processor tests and outline check passed. [Work log and manifest reconciliation](worklogs/codex/20261226-codex-town-s2-001.md).
+
+<!-- change: 20261226-codex-town-s2-sync-001 -->
+### 20261226-codex-town-s2-sync-001 — reconcile the Town S2 ledger with the lead
+- Date: 2026-12-26 UTC. Actor: Codex. Merge from `8b05bb89` into `codex/town-s2`.
+- Kept the complete lead ledger and the Town batch revision entries. [Work log](worklogs/codex/20261226-codex-town-s2-sync-001.md).
+
+<!-- change: 20261226-codex-town-s2-staging-001 -->
+### 20261226-codex-town-s2-staging-001 — isolate the Town repaint until the runtime table switches
+- Date: 2026-12-26 UTC. Actor: Codex. Town S2, codex/town-s2.
+- Kept the active Town art byte-for-byte. Isolated 26 reviewed repaint pairs and their v2 manifest so the old overlay boxes cannot display the full-canvas replacements.
+- Kept all lead and batch ledger entries. [Work log](worklogs/codex/20261226-codex-town-s2-staging-001.md).
+
+<!-- change: 20261226-codex-town-s2-final-sync-001 -->
+### 20261226-codex-town-s2-final-sync-001 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 652a5c6c into codex/town-s2.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s2-final-sync-001.md).
+
+<!-- change: 20261226-codex-town-s2-final-sync-002 -->
+### 20261226-codex-town-s2-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/town-s2.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-town-s2-final-sync-002.md).
+
 <!-- change: 20261226-codex-town-s1-001 -->
 ### 20261226-codex-town-s1-001 — Town street repaint S1
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 31, `codex/town-s1`, base `32d59da5`.
