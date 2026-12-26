@@ -8155,3 +8155,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-029 — I2 wiring: merge E2 builder music, E6 party table
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E2 `3cd9fd6` (Endless builder music; EndlessScreen taken as E2 has it, which releases the bed while Overtime is open; a duplicate import from the auto-merge removed) and E6 `6e972dd` (D1 party table, wired in i2-028). Gates: tsc 0; vitest 239 files / 3296 passed / 189 skipped / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-029.md).
+
+<!-- change: 20261226-claude-e5-013 -->
+### 20261226-claude-e5-013 — DEMO-2: the Treasury sold contracts for gems; with the Store on contracts show souls only, and no gem price appears on a power item
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- **Bug (DEMO-2, preview, 20h → Treasury):** the Executive search card (`RosterUi.tsx` `HiringContractCard`, also in the Tavern) printed the shipped `CONTRACT.gems`/`MYTHIC_CONTRACT.gems` (150 / 600 gems) and gated on gems, though the engine already charged souls with the Store on.
+- **Fix (the lead's ruling: contracts are paid in souls only):** the card reads `contractTerms`/`contractBalance`: souls with the Store on (the Mythic shows "Mythic Contracts open at Dungeon 11." before D11), the shipped 150 / 600 gems with the switch off (shipped balance unchanged). `CurrencySheet` `walletGuide('gems')`: with the Store on, gems spend only on a career change, and Supervisors is gone from the earn list.
+- **Test:** `tests/store-power-prices.test.tsx` (no gem price on any power item: engine contracts and chests, the Executive search card on 20h and D11, the wallet's gem page, the Store's gem items; switch-off parity). It fails on the old card (2 of 5). Merges `claude/v1-build` @ c670829 first (a fast-forward). [Work log](worklogs/claude/20261226-claude-e5-013.md).
