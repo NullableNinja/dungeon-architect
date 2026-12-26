@@ -9014,3 +9014,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e2-014 -->
 ### 20261226-claude-v1-e2-014 — E2: the Endless screens leave the entry chunk (Q3's bundle budget)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). The preview entry lazy-loads `EndlessScreen`, and `standardBoard` moved to `engine/endless/standard.ts`, so the save repair no longer pulls in the builder. Evidence: entry JS gzip 606,163 → 591,340 B (−14.8 KB); `tsc` 0; full vitest 239 files / 3,292 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-014.md).
+<!-- change: 20261226-claude-v1-e1-018 -->
+### 20261226-claude-v1-e1-018 — E1b: soft-wall line before the clear ("clear this dungeon to reach ×1,000"), a 5-min wall in D1–D5, rank 9+ training at D(r + 5)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. Lead rulings on Q2's guards (b9c20ef).
+- Line coverage, 4 seeds: D3–D13 4/4, D2 2/4. 8 seeds: smoke 81.7% / 85.5%, wall 53.4%, seller 62.7%.
+- Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-018.md).
