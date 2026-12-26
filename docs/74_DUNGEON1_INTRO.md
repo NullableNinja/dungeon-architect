@@ -146,7 +146,7 @@ Each feature that waits gets **one** moment when it opens: one highlighted targe
 | Gear screen, Forge (gold) | D1 cleared (today's rule) → first D2 visit to Town | The Forge building lights: "Upgrade gear with gold." Upgrade Nork's axe. |
 | Treasury | D1 cleared | The Treasury lights after the Forge moment, next hub visit: "Spare gold buys chests." |
 | Workplace Incidents | D1 cleared → first D2 raid | First incident card between heroes: one line, two options. |
-| Red Tape | D2 cleared | Red Tape stub on the raid board: "Re-roll a bad roll." |
+| Red Tape | D2 cleared | Red Tape stub on the raid board: "Red Tape nudges a roll by 1." (the live rule is a ±1 nudge, `redTape.ts`; LANGUAGE §2's "re-rolls" wording is for the orchestrator to reconcile) |
 | Memo from the Board | 10 raids | Notice Board lights: "Three small jobs a day." |
 | Branch Offices | D2 cleared | Supervisor income row: "Cleared dungeons keep earning." |
 | Temp Agency, Boardroom, stances | D3 cleared | One each, one per hub visit. |

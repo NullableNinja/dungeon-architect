@@ -5454,3 +5454,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-intro-002 — Dungeon 1 walkthrough: "Acting supervisor", shared Ready wording, fork tags
 - Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs/prototype only.
 - Glossary (orchestrator, LANGUAGE §2 @ f445f62): the D1 stand-in is called "Acting supervisor". Lane 5's tip list (467b9a4) supplies the b11 Ready words and the fork tags. Prototype still plays through in 26 taps. [Work log](worklogs/claude/20261226-claude-intro-002.md).
+
+<!-- change: 20261226-claude-intro-003 -->
+### 20261226-claude-intro-003 — Doc 74: Red Tape's moment matches the live ±1 nudge
+- Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs only. Flagged by Lane 5; LANGUAGE §2's "re-rolls" wording is passed to the orchestrator. [Work log](worklogs/claude/20261226-claude-intro-003.md).
