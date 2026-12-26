@@ -139,6 +139,7 @@
   window.K = K;
 
   /* ------------------------------------------------------------------ page scaffold */
+  const stack = [];
   const R = window.ROOM || {};
   R.states = R.states || [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h']];
   const BUDGET = {
@@ -197,6 +198,7 @@
 
   /* ------------------------------------------------------------------ states and before/after */
   function setState(s) {
+    stack.length = 0; // a new render drops every open overlay (lane 3: stale sheet scoped the checks)
     state = s; history.replaceState(null, '', '#' + s);
     $$('.kp-states button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
     const d = (R.data || {})[s] || {};
@@ -214,7 +216,6 @@
   function setBefore(on) { beforeEl.classList.toggle('on', on); $$('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.v === 'before') === on))); }
 
   /* ------------------------------------------------------------------ overlays, press, navigation inside the phone */
-  const stack = [];
   function open(id) {
     const el = $('#' + CSS.escape(id), screen); if (!el) return;
     const scrim = $('.ds-scrim', screen);

@@ -76,7 +76,7 @@
     return `<button type="button" class="wl-row ds-press${open ? '' : ' is-locked'}" data-act="pick" data-m="${m.id}" aria-expanded="false" aria-controls="wl-${m.id}">` +
       `${moneyIcon(m, '')}<span><b>${K.esc(m.name)}</b><small>${K.esc(m.job)}</small></span>${amt}</button>` +
       `<div class="wl-more" id="wl-${m.id}" hidden><span class="wl-k">Earn</span>${earn}<span class="wl-k">Next</span><span>${K.esc(open ? m.next(d) : (m.lockRank || '') + ': ' + m.job.toLowerCase())}</span>` +
-      (m.note ? `<span>${K.esc(m.note)}</span>` : '') + (m.prestige && open && d.partnerOffer ? K.prestige({ partners: d.partners || 0, pct: 2 * (d.partners || 0), gain: d.partnerOffer, gainPct: 2 * d.partnerOffer, attrs: `data-goto-room="${ROOM.hqhub}"` }) : '') + `</div>`;
+      (m.note ? `<span>${K.esc(m.note)}</span>` : '') + (m.id === 'gems' ? `<button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-goto-room="${ROOM.shop}"><span>Sponsored memo · +5 gems</span><span class="k-btn-sub">Optional · once a day</span></button>` : '') + (m.prestige && open && d.partnerOffer ? K.prestige({ partners: d.partners || 0, pct: 2 * (d.partners || 0), gain: d.partnerOffer, gainPct: 2 * d.partnerOffer, attrs: `data-goto-room="${ROOM.hqhub}"` }) : '') + `</div>`;
   }
   function sheetBody(d, K) {
     return `<div class="wl-list" style="margin-top:12px">${MONEY.map((m) => wrow(m, d, K)).join('')}</div>` +

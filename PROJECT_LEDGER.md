@@ -5450,3 +5450,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - ladder lock chips and the soft wall, with draft numbers;
   - Partners visible in the wallet.
 - No gameplay change. Tommy proposals are in the [lane 3 README](docs/proposals/redesign-v2/lane3/README.md). [Work log](worklogs/claude/20261226-claude-redesign-l3-004.md).
+
+<!-- change: 20261226-claude-redesign-l3-005 -->
+### 20261226-claude-redesign-l3-005 — Redesign v2 Lane 3: review round 1 (In-tray only, away sheet, Sponsored memo placements)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only.
+- hq-desk:
+  - is now the In-tray and away sheets that Lane 4's single HQ hub opens;
+  - the away sheet has one Collect, one line, and the opt-in "Sponsored memo · double it" (3 a day), plus an ad-free state.
+- Wallet Gems row: "Sponsored memo · +5 gems".
+- Forge: ×1 / ×10 / Max.
+- Item Audit unlock confirmed against the engine (first Lv 100 item). [Work log](worklogs/claude/20261226-claude-redesign-l3-005.md).

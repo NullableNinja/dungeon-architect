@@ -32,7 +32,7 @@
   const L = window.L3, D = L.D;
   const BASE = { fresh: 'fresh', '3h': '3h', '20h': '20h', wall: '20h', done: '20h', items: '20h' };
   // the Forge costs gold now (bones fold into gold): DRAFT NUMBERS = the engine's bones + gold prices, 1 bone = 1 gold
-  const SIZES = [['1', '+1'], ['10', '+10'], ['max', 'Max']];
+  const SIZES = [['1', '×1'], ['10', '×10'], ['max', 'Max']];
   let size = 'max';
   const cost = (p) => p.bones + p.gold;
 
@@ -114,7 +114,7 @@
       changed: [
         'Detail grammar: title bar (back names where you came from: "‹ Town" or "‹ HQ"), a hero with the one number that matters (crew power) and the one-line why (C4).',
         '<b>Gold only</b> (merge map): every price is one gold number; HUD shows gold alone (C5). Draft numbers: the engine\'s bones + gold prices at 1 bone = 1 gold.',
-        '<b>One primary</b>: "Upgrade · +24 levels · 7,026 gold · +1,245 power" (C1, C3, C15). Bulk +1 · +10 · Max with a plan box (levels, items, gold, what it leaves, power) (C14).',
+        '<b>One primary</b>: "Upgrade · +24 levels · 7,026 gold · +1,245 power" (C1, C3, C15). Bulk is one ×1 · ×10 · Max segment with a plan box, the total on the primary (levels, items, gold, what it leaves, power) (C14).',
         '<b>The ladder</b> (§3b, draft numbers): the level-cap chip names the dungeon that lifts it ("Level cap 195, rises · Dungeon 14") (L1); past ~1 h of income per level the button carries the soft-wall line ("Each level now takes ~6 h · Dungeon 14 pays ×1,000"), shown in the Soft wall state (L2); no seam past a cap (L4).',
         '<b>Item Audit</b> is a section of the Forge (merge map), with its lock chip.',
         'One notice when equipping beats upgrading by 2× or more, linking to Gear\'s Equip best (C9, C11).',

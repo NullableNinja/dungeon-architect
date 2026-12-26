@@ -9,12 +9,12 @@ The evidence is in [AUDIT.md](AUDIT.md), the spec in [DESIGN.md](DESIGN.md). Rea
 | Gear (inventory, equip, auto-equip, stockroom, Clear out) | [gear/](gear/index.html) | list | fresh (empty), 3 h, 20 h (full), item file, Equip best receipt, Clear out |
 | The Forge (upgrade, bulk, Item Audit) | [forge/](forge/index.html) | detail | fresh (locked), 3 h, 20 h, soft wall (draft), after upgrade, one item |
 | The Treasury (chests, loot ceremony) | [treasury/](treasury/index.html) | list + ceremony | fresh (locked), 3 h, 20 h (free chest), open ×1, open ×10, free chest |
-| HQ desk and in-tray (Claim all, tiles, search) | [hq-desk/](hq-desk/index.html) | hub part | fresh, 3 h, all caught up, 20 h, Claim all receipt, search |
+| In-tray and away sheet (Claim all, receipt, Sponsored memo) | [hq-desk/](hq-desk/index.html) | sheets on Lane 4's Company HQ | away (20 h), away ad-free, fresh, 3 h, all caught up, 20 h, Claim all receipt |
 | Wallet / currency sheet | [wallet/](wallet/index.html) | sheet | fresh, 3 h (from souls), 20 h (Partners), from the Treasury (gems), a locked one |
 
 ## Cross-room flows
 
-- **HQ desk → back.** The in-tray's Go rows open Gear's Equip best receipt and the Forge (`?from=hq`), and those rooms' back then says "‹ HQ". The Claim all receipt opens the free chest in the Treasury.
+- **HQ (Lane 4) → In-tray → back.** There is one HQ hub (lane4/hq); it opens the In-tray sheet. The in-tray's Go rows open Gear's Equip best receipt and the Forge (`?from=hq`), and those rooms' back then says "‹ HQ". The Claim all receipt opens the free chest in the Treasury.
 - **Chests → Gear.** A chest's "Equip N upgrades" opens Gear's receipt.
 - **The Forge → Gear.** The Forge's notice links to Gear's Equip best.
 - **The wallet.** In all five rooms, every HUD stub opens the real wallet sheet on that currency (`shared/l3.js` `walletSheet`). Its one primary goes to the room that spends it (lane 2 Tavern, lane 4 Strategy Board, lane 5 Competitor Analysis…).
