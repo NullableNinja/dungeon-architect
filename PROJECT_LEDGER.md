@@ -9980,3 +9980,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
 - The mode chips wrap under the heading.
 - Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-028.md).
+
+<!-- change: 20261226-claude-demo1-025 -->
+### 20261226-claude-demo1-025 — demo refresh: S5's unclipped attribute prices, H1 h1-016/017; S6 s6-025 held back
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 62c072c0 and v1-s5 @ e5694cd0; ledger only.
+- **Held back: v1-s6 @ 1edd0524.** Its whatNext take on h1-017 lets "Collect all" lead a Risky dungeon on the merged tree (help-hub fails); S6 and H1 to agree.
+- Evidence: tsc 0; vitest 3686 passed, 0 failed; preview build OK; smoke clean; the Company screen is 390 px wide with its buttons inside. [Work log](worklogs/claude/20261226-claude-demo1-025.md).
