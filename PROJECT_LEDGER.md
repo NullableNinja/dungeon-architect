@@ -5436,3 +5436,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l5-006 — Redesign v2 Lane 5: orchestrator review fixes (retired names, D1 hand-off link)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
 - Handbook and Menu drop retired names (bones, "staffed rooms", Daily Briefing); onboarding's D1 state links to the intro. 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-006.md).
+
+<!-- change: 20261226-claude-redesign-l5-007 -->
+### 20261226-claude-redesign-l5-007 — Redesign v2 Lane 5: tip list aligned with the D1 intro (doc 74)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- `onboarding/TIPS.md` v2: 29 post-D1 tips keyed to doc 74 §5; Settings gains "Replay the Dungeon 1 tour". Red Tape wording discrepancy flagged to the intro designer. [Work log](worklogs/claude/20261226-claude-redesign-l5-007.md).

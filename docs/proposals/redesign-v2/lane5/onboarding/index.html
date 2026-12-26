@@ -28,7 +28,7 @@
 const BOARD = 'boards/basement.webp';
 window.ROOM = {
   lane: 5, id: 'onboarding', title: 'Onboarding guide (after Dungeon 1)', type: 'board',
-  summary: 'The guide from the end of the Dungeon 1 walkthrough on. The D1 intro (intro/, beats intro.b0 to b11) owns Dungeon 1; until intro.b11 every other guide voice is quiet. After it, each feature teaches itself once when it unlocks: one highlighted target, one line, the player does it (21 tips in TIPS.md, keyed to the live unlock rules). "Ready for Dungeon N" outranks them all. The "What should I do next?" helper gives one answer everywhere, picked by a fixed order. Lane 1 owns the surfaces in its rooms (Next card, K.coach, K.ready); this room shows the guide layer and the helper.',
+  summary: 'The guide from the end of the Dungeon 1 walkthrough on. The D1 intro (intro/, beats intro.b0 to b11) owns Dungeon 1; until intro.b11 every other guide voice is quiet. After it, each feature teaches itself once when it unlocks: one highlighted target, one line, the player does it (29 tips in TIPS.md, aligned with the D1 intro's doc 74 §5). "Ready for Dungeon N" outranks them all. The "What should I do next?" helper gives one answer everywhere, picked by a fixed order. Lane 1 owns the surfaces in its rooms (Next card, K.coach, K.ready); this room shows the guide layer and the helper.',
   why: 'After your first dungeon, each new feature teaches itself once, in one line, where you use it. "What should I do next?" in the Menu always has one answer.',
   states: [['d1', 'During D1 (quiet)'], ['ready', 'intro.b11 → the guide'], ['traps', 'Unlock: traps'], ['redtape', 'Unlock: Red Tape'], ['memo', 'Unlock: the Memo'], ['helper', 'Helper (3 h)'], ['20h', 'All caught up (20 h)']],
   data: {},
