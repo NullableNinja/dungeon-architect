@@ -6430,3 +6430,15 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-chatgpt-item32-003 -->
 ### 20261226-claude-chatgpt-item32-003 — Bestiary art brief: frames sit over the portrait (wording only)
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Takes A1's fd2a3d96 copy of `art-source/bestiary-library/spec.json` and `README.md`. Ids and sizes are unchanged. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-003.md).
+
+<!-- change: 20261226-claude-v0320-001 -->
+### 20261226-claude-v0320-001 — version 0.32.0: the Redesign v2 screens in the live game (new v1.0 features stay off)
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- Merges `claude/v1-build`, which includes `claude/v1-ui` abf66d6e (I1):
+  - K1's kit and shell (the paper panel, gold "+" pills, the dark bar with Defend);
+  - S2's raid HUD and battle (diorama untouched);
+  - S3 Crew and S4 Gear, matched to Tommy's mock-ups;
+  - S5's HQ with Silent Partners up front;
+  - S7's Town A4 on today's art.
+- Every v1.0 feature switch is off in this build. The preview (/preview/) has them on.
+- **Gates on the merged build:** tsc 0; vitest 2620 passed / 180 skipped; LONG_GUARDS and replay 62/62. Full gates follow in `release.sh 0.32.0`. [Work log](worklogs/claude/20261226-claude-v0320-001.md).
