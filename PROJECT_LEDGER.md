@@ -6235,3 +6235,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - six flat lit layers (glow 0–1.7%).
 - With those set aside, the library passes (101 files).
 - At integration A1 keeps its own validator and runs the script. Codex needs to make only the pixel fixes. [Work log](worklogs/claude/20261226-claude-v1-a1-006.md).
+
+<!-- change: 20261226-claude-v1-a1-007 -->
+### 20261226-claude-v1-a1-007 — A1: Bestiary B1 spec fitted to E4's room (runtime file names, polaroid frames, wing pictures)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`. Nothing had been delivered yet.
+- The ids are now the names E4's room loads (`claude/v1-e4` f8a9876):
+  - `frame_<grade>`, 240×260, window (12, 12, 216, 216);
+  - `wing_<wing>`, 256 px pictures at runtime 128;
+  - `poster_paper`, `folder_classified`, `bio_frame`;
+  - new for ART-B3: `accessory_<grade>`.
+- Still 19 files. `tests/test_art_intake.py` OK.
+- **Queue item 32 needs these files** before ChatGPT starts. [Work log](worklogs/claude/20261226-claude-v1-a1-007.md).

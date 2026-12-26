@@ -6,204 +6,222 @@
  "batches": {
   "B1": [
    {
-    "id": "grade-frame-common",
-    "w": 320,
-    "h": 320,
+    "id": "frame_common",
+    "w": 240,
+    "h": 260,
     "alpha": "clear",
     "edge": false,
     "window": {
-     "x": 40,
-     "y": 40,
-     "w": 240,
-     "h": 240
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
     },
-    "note": "ART-B2 portrait frame, kraft card; the window is fully clear"
+    "note": "ART-B2 polaroid frame for the common grade, kraft card; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
-    "id": "grade-frame-uncommon",
-    "w": 320,
-    "h": 320,
+    "id": "frame_uncommon",
+    "w": 240,
+    "h": 260,
     "alpha": "clear",
     "edge": false,
     "window": {
-     "x": 40,
-     "y": 40,
-     "w": 240,
-     "h": 240
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
     },
-    "note": "ART-B2 portrait frame, teal washi tape; the window is fully clear"
+    "note": "ART-B2 polaroid frame for the uncommon grade, teal washi tape; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
-    "id": "grade-frame-rare",
-    "w": 320,
-    "h": 320,
+    "id": "frame_rare",
+    "w": 240,
+    "h": 260,
     "alpha": "clear",
     "edge": false,
     "window": {
-     "x": 40,
-     "y": 40,
-     "w": 240,
-     "h": 240
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
     },
-    "note": "ART-B2 portrait frame, sky-blue map pin; the window is fully clear"
+    "note": "ART-B2 polaroid frame for the rare grade, a sky-blue map pin; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
-    "id": "grade-frame-epic",
-    "w": 320,
-    "h": 320,
+    "id": "frame_epic",
+    "w": 240,
+    "h": 260,
     "alpha": "clear",
     "edge": false,
     "window": {
-     "x": 40,
-     "y": 40,
-     "w": 240,
-     "h": 240
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
     },
-    "note": "ART-B2 portrait frame, plum wax seal; the window is fully clear"
+    "note": "ART-B2 polaroid frame for the epic grade, a plum wax seal; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
-    "id": "grade-frame-legendary",
-    "w": 320,
-    "h": 320,
+    "id": "frame_legendary",
+    "w": 240,
+    "h": 260,
     "alpha": "clear",
     "edge": false,
     "window": {
-     "x": 40,
-     "y": 40,
-     "w": 240,
-     "h": 240
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
     },
-    "note": "ART-B2 portrait frame, brass corners; the window is fully clear"
+    "note": "ART-B2 polaroid frame for the legendary grade, brass corners; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
-    "id": "grade-frame-mythic",
-    "w": 320,
-    "h": 320,
+    "id": "frame_mythic",
+    "w": 240,
+    "h": 260,
     "alpha": "clear",
     "edge": false,
     "window": {
-     "x": 40,
-     "y": 40,
-     "w": 240,
-     "h": 240
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
     },
-    "note": "ART-B2 portrait frame, gold foil with an ember seal; the window is fully clear"
+    "note": "ART-B2 polaroid frame for the mythic grade, gold foil with an ember seal; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
-    "id": "grade-accessory-uncommon",
+    "id": "accessory_uncommon",
     "w": 160,
     "h": 160,
     "alpha": "clear",
     "edge": true,
-    "note": "ART-B3 lanyard, pinned on the frame's top-right corner"
+    "note": "ART-B3 lanyard, pinned on the polaroid's top-right corner"
    },
    {
-    "id": "grade-accessory-rare",
+    "id": "accessory_rare",
     "w": 160,
     "h": 160,
     "alpha": "clear",
     "edge": true,
-    "note": "ART-B3 enamel pin, pinned on the frame's top-right corner"
+    "note": "ART-B3 enamel pin, pinned on the polaroid's top-right corner"
    },
    {
-    "id": "grade-accessory-epic",
+    "id": "accessory_epic",
     "w": 160,
     "h": 160,
     "alpha": "clear",
     "edge": true,
-    "note": "ART-B3 wax seal, pinned on the frame's top-right corner"
+    "note": "ART-B3 wax seal, pinned on the polaroid's top-right corner"
    },
    {
-    "id": "grade-accessory-legendary",
+    "id": "accessory_legendary",
     "w": 160,
     "h": 160,
     "alpha": "clear",
     "edge": true,
-    "note": "ART-B3 brass badge, pinned on the frame's top-right corner"
+    "note": "ART-B3 brass badge, pinned on the polaroid's top-right corner"
    },
    {
-    "id": "grade-accessory-mythic",
+    "id": "accessory_mythic",
     "w": 160,
     "h": 160,
     "alpha": "clear",
     "edge": true,
-    "note": "ART-B3 ember crown, pinned on the frame's top-right corner"
+    "note": "ART-B3 ember crown, pinned on the polaroid's top-right corner"
    },
    {
-    "id": "page-frame-crew",
-    "w": 720,
-    "h": 1280,
-    "alpha": "opaque",
-    "edge": false,
-    "slice": 96,
-    "note": "ART-B6 page backdrop for the Crew Files (manila folder) wing, 9-slice"
+    "id": "wing_crew",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the Crew Files (a manila personnel folder) home card, shown at 64 px"
    },
    {
-    "id": "page-frame-grades",
-    "w": 720,
-    "h": 1280,
-    "alpha": "opaque",
-    "edge": false,
-    "slice": 96,
-    "note": "ART-B6 page backdrop for the Grades (ledger) wing, 9-slice"
+    "id": "wing_grades",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the Grades (a ledger with grade ribbons) home card, shown at 64 px"
    },
    {
-    "id": "page-frame-visitors",
-    "w": 720,
-    "h": 1280,
-    "alpha": "opaque",
-    "edge": false,
-    "slice": 96,
-    "note": "ART-B6 page backdrop for the Visitors (cork board) wing, 9-slice"
+    "id": "wing_visitors",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the Visitors (a wanted poster on a cork board) home card, shown at 64 px"
    },
    {
-    "id": "page-frame-board",
-    "w": 720,
-    "h": 1280,
-    "alpha": "opaque",
-    "edge": false,
-    "slice": 96,
-    "note": "ART-B6 page backdrop for the The Board (boardroom panelling) wing, 9-slice"
+    "id": "wing_board",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the The Board (a boardroom chair and gavel) home card, shown at 64 px"
    },
    {
-    "id": "page-frame-sites",
-    "w": 720,
-    "h": 1280,
-    "alpha": "opaque",
-    "edge": false,
-    "slice": 96,
-    "note": "ART-B6 page backdrop for the Sites (blueprint) wing, 9-slice"
+    "id": "wing_sites",
+    "w": 256,
+    "h": 256,
+    "alpha": "clear",
+    "edge": true,
+    "runtime": [
+     128,
+     128
+    ],
+    "note": "ART-B6 wing picture for the Sites (a rolled blueprint) home card, shown at 64 px"
    },
    {
-    "id": "wanted-poster",
+    "id": "poster_paper",
     "w": 720,
     "h": 1040,
-    "alpha": "clear",
+    "alpha": "opaque",
     "edge": false,
-    "slice": 96,
-    "note": "ART-B7 wanted poster paper, torn edges, 9-slice, no words"
+    "note": "ART-B7 wanted poster paper, drawn as a cover background behind the poster header; no words"
    },
    {
-    "id": "classified-folder",
-    "w": 320,
-    "h": 320,
+    "id": "folder_classified",
+    "w": 256,
+    "h": 256,
     "alpha": "clear",
     "edge": false,
-    "note": "ART-B8 closed folder for a layer 0 entry; CONFIDENTIAL is the one allowed stamp word"
+    "runtime": [
+     216,
+     216
+    ],
+    "note": "ART-B8 closed folder for a layer 0 entry, shown at 64 and 108 px; CONFIDENTIAL is the one allowed stamp word"
    },
    {
-    "id": "board-bio-frame",
-    "w": 320,
-    "h": 400,
+    "id": "bio_frame",
+    "w": 240,
+    "h": 260,
     "alpha": "clear",
     "edge": false,
     "window": {
-     "x": 40,
-     "y": 40,
-     "w": 240,
-     "h": 320
+     "x": 12,
+     "y": 12,
+     "w": 216,
+     "h": 216
     },
-    "note": "ART-B10 oil-portrait frame for a Lord's biography; the window is fully clear"
+    "note": "ART-B10 gilt oil-portrait frame for a Lord's biography, drawn under the 120x130 polaroid; the window is fully clear"
    }
   ]
  }
