@@ -1,4 +1,6 @@
 import type { Variant } from './econv2';
+import { ECON_V2 } from '../../../../src/v04/engine/econV2';
+const ECON_V2_CURVE = { ...ECON_V2.curve };
 
 /**
  * Economy v2 options (docs/70 §3). "today" is the shipped game. Every option is a patch of exported tuning objects,
@@ -6,6 +8,10 @@ import type { Variant } from './econv2';
  */
 export const VARIANTS: Record<string, Variant> = {
   today: { note: 'shipped values' },
+  /** E1b: economy v2 as built (option C, option 2 wiring): the switch on, nothing else patched. */
+  v2: { note: 'E1b economy v2 as built', tune: { ECON_V2: { enabled: true } } },
+  'v2-r22': { note: 'v2, rank lags more', tune: { ECON_V2: { enabled: true, curve: { ...ECON_V2_CURVE, rankDungeons: 2.2 } } } },
+  'v2-h145': { note: 'v2, hero step ×1.45 past D4', tune: { ECON_V2: { enabled: true }, RAID: { lateDungeonPower: 1.45, lateHpPower: 1.48 } } },
   // ---- one-lever screens ----
   's-pot16': { tune: { RAID: { potDungeonGrowth: 1.6 } } },
   's-pot19': { tune: { RAID: { potDungeonGrowth: 1.9 } } },
