@@ -21,6 +21,8 @@ import { overlays } from '../src/v04/ui/shell/overlay';
 import { inTray } from '../src/v04/ui/hq/inTray';
 import type { NavTarget } from '../src/v04/ui/rooms';
 import type { Act } from '../src/v04/ui/act';
+import { setFeature } from '../src/v04/engine/features';
+import { takeRemodelRequest } from '../src/v04/ui/town/requests';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const load = (name: string): CompanyState => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
@@ -239,5 +241,27 @@ describe('the Town screen', () => {
     expect(document.querySelector('.tw-take')!.textContent).toMatch(/gold/);
     reactAct(() => { collect!.click(); });
     expect(acts).toHaveLength(1);
+  });
+  it('Tommy: every feature two taps from the Town. Switched-on features have a Directory row that opens them in the Town', () => {
+    setFeature('store', true); setFeature('endless', false); setFeature('bestiary', false); setFeature('liveEvents', false);
+    try {
+      const c = setShowAllFeatures(load('3h'), true);
+      const went: NavTarget[] = [];
+      render(c, t => went.push(t), (() => {}) as Act);
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+      const dir = document.querySelector('[role="dialog"][aria-label="Town directory"]')!;
+      expect(dir.querySelector('[data-extra="store"]')).toBeTruthy();
+      expect(dir.querySelector('[data-extra="endless"]')).toBeNull(); // its switch is off: no row
+      reactAct(() => { dir.querySelector<HTMLButtonElement>('[data-extra="store"]')!.click(); });
+      expect(document.querySelector('.tw-feature[role="dialog"][aria-label="Store"]')).toBeTruthy(); // full screen, in the Town
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-feature .ds-back')!.click(); });
+      expect(document.querySelector('.tw-feature')).toBeNull();
+      // Remodel: Dungeons opens with Remodel already open
+      reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+      const dir2 = document.querySelector('[role="dialog"][aria-label="Town directory"]')!;
+      reactAct(() => { dir2.querySelector<HTMLButtonElement>('[data-extra="remodel"]')!.click(); });
+      expect(went.at(-1)).toEqual({ room: 'dungeons' });
+      expect(takeRemodelRequest()).toBe(true);
+    } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
   });
 });

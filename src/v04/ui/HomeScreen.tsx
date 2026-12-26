@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { supervisorRuleText } from '../engine/branches'; // Package C C-13 copy fix
 import { themeText } from '../engine/content05';
@@ -23,7 +23,8 @@ import { GoalsStrip, type HomeLink } from './AwayGoals'; // v0.8 WP-05 / WP-11
 import { tourWantsDesk, useDeskFold } from './polish/desk'; // v1.0 polish (R-063)
 import { useTour } from './guide/Spotlight';
 import { paperEmblemUrl } from './art05';
-import { useBoardStaff } from './dungeons/BoardStaff'; // Package A 03/04: staffing on the board
+import { useBoardStaff } from './dungeons/BoardStaff';
+import { takeRemodelRequest, useRemodelRequest } from './town/requests'; // Tommy: the Town's Remodel row // Package A 03/04: staffing on the board
 import { collectAll, awaySummary } from '../engine/away'; // v0.8 WP-05
 import { DivisionSwitcher } from './Divisions';
 import { MarketIntelChip } from './siteVisit/Liaison';
@@ -69,7 +70,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const [manage, setManage] = useState<ManageTarget | null>(null);
   const [portfolio, setPortfolio] = useState(false);
   const [office, setOffice] = useState(false);
-  const [remodel, setRemodel] = useState(false); // v0.9 WP-12
+  const [remodel, setRemodel] = useState(() => takeRemodelRequest() && isUnlocked(company, 'remodel')); // v0.9 WP-12; the Town's Remodel row opens it on arrival
+  useRemodelRequest(useCallback(() => { if (isUnlocked(company, 'remodel') && company.raid?.dungeon !== d.n) setRemodel(true); }, [company, d.n]));
   const now = useNow();
   const total = raidsToClear(company, d.n); // v1.0 readiness #9: one raid on a re-clear
   const raidNo = d.cleared ? total : Math.min(total, d.raidsWon + 1);

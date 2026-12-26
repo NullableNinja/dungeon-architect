@@ -8261,3 +8261,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - Card: supervisors and gold/h. It is a to-do only when a level-up is affordable.
   - Go in opens the Branch Offices sheet. S5's room replaces the sheet when it lands.
 - Gates: tsc 0; vitest 3,306 passed; town e2e 4/4. [Work log](worklogs/claude/20261226-claude-v1-town-015.md).
+
+<!-- change: 20261226-claude-v1-town-016 -->
+### 20261226-claude-v1-town-016 — Tommy: every feature two taps from the Town (Remodel, Store, Events, Bestiary, Endless in the Directory)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), item 2 of the lead's ruling.
+- New Directory section "More in the Town", with truthful badges.
+  - Switch features open full screen inside the Town from their own preview entries.
+  - Remodel opens on arrival at Dungeons.
+  - The places already cover HQ/rank, the Tavern, Branch Offices, the Treasury and the Boardroom.
+- Gates: tsc 0; vitest 3,307 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-016.md).

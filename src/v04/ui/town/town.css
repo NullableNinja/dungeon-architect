@@ -124,6 +124,12 @@
 .tw-take .k-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
 .tw-ticket.is-lot .tw-name { color: var(--ds-text-2); }
 
+/* a feature opened from the Town (Tommy: two taps): full screen over the street, one back to the Town */
+.tw-feature { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--tw-room); }
+.tw-feature-bar { flex: none; display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: var(--s2) var(--s3); box-shadow: inset 0 -1px 0 var(--edge-dk); }
+.tw-feature-bar b { font: 400 var(--t-h1)/1 var(--f-brush); color: var(--tw-ink); }
+.tw-feature-body { flex: 1; min-height: 0; overflow: auto; }
+.tw-dir-extra .tw-dir-face { width: 44px; height: 44px; border-radius: 8px; background: var(--surface-room); box-shadow: inset 0 0 0 2px var(--tw-gold); }
 /* the Directory sheet */
 .tw-why { margin: 0 0 var(--s2); font: 700 var(--t-body)/1.3 var(--f-body); color: var(--ds-text-2); }
 .tw-dir { display: grid; gap: 4px; }

@@ -4,7 +4,7 @@
 // 9 · 5 to do") beside Directory. The place card under the street carries the name, one status line, a second line when
 // there is one (on Dungeons, the supervisors' takings with Collect) and the one big Go in. Presentation only: every
 // action is an existing engine call or a navigation.
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { awaySummary, collectAll } from '../../engine/away';
 import { abbreviate } from '../../engine/format';
@@ -19,6 +19,10 @@ import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
 import { artIdOf, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partMotion, townArtUrl, townFile, townPiece, type Building, type FacadeState, type TownArtId } from './buildings';
 import { districtName, duringFirstDungeon, startStop, todoSides, townStops, type TownStop } from './places';
+import { TOWN_EXTRAS, type TownExtra } from './extras';
+import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
+import type { PreviewEntry } from '../preview/types';
+import { useBack } from '../nav';
 import './town.css';
 
 /** Parallax factors per scroll px: the back row (T art) or the three skyline strips (S repaint), the road and the bunting. */
@@ -192,7 +196,19 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
     enter(s.b, el);
   }, [go, enter]);
 
-  const sides = todoSides(stops, cur);
+  const street_ = todoSides(stops, cur);
+  // Tommy: every feature two taps from the Town. The rows the street has no place for, and what is waiting at them.
+  const extras = TOWN_EXTRAS.filter(x => { try { return x.shown(company); } catch { return false; } });
+  const extraTodo = extras.reduce((n, x) => n + x.todo(company), 0);
+  const sides = { ...street_, total: street_.total + extraTodo };
+  const [feature, setFeature] = useState<{ label: string; entry: PreviewEntry } | null>(null);
+  useBack(!!feature, () => setFeature(null));
+  const openExtra = (x: TownExtra) => {
+    setDirectory(false); play('town_bell');
+    if (x.open.kind === 'nav') { x.open.prepare?.(); onGo(x.open.target); return; }
+    const o = x.open; const entry = PREVIEW_ENTRIES.find(e => e.id === o.feature && e.label === o.label);
+    if (entry && act) setFeature({ label: x.name, entry });
+  };
   const away = stop.b.id === 'elevator' && stop.kind === 'place' ? awaySummary(company, now) : null;
   const take = !!(act && away?.meaningful);
   const lotLine = stop.kind === 'lot' ? `${stop.b.name} ${(stop.f.locked ?? 'opens later').replace(/^Opens/, 'opens')}` : '';
@@ -268,6 +284,17 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
         </section>;
       })}
       {intro && <p className="tw-why">More places open as you clear dungeons.</p>}
+      {extras.length > 0 && <section className="tw-dir" aria-label="More in the Town"><h3>More in the Town</h3>
+        {extras.map(x => { const t = x.todo(company);
+          return <button key={x.id} type="button" className="tw-dir-row tw-dir-extra ds-press" data-extra={x.id} onClick={() => openExtra(x)}>
+            <span className="tw-dir-face" aria-hidden="true" /><span><b>{x.name}</b><small>{x.line(company)}</small></span>
+            {t ? <span className="tw-pip" aria-label={`${t} to do`}>{t}</span> : <span />}
+          </button>; })}
+      </section>}
     </Drawer>
+    {feature && act && <div className="tw-feature" role="dialog" aria-modal="true" aria-label={feature.label}>
+      <div className="tw-feature-bar"><button type="button" className="ds-back ds-press" onClick={() => setFeature(null)} aria-label="Back to Town">‹ Town</button><b>{feature.label}</b></div>
+      <div className="tw-feature-body"><Suspense fallback={<p className="tw-why">Opening…</p>}>{feature.entry.render({ company, act, onClose: () => setFeature(null) })}</Suspense></div>
+    </div>}
   </section>;
 }
