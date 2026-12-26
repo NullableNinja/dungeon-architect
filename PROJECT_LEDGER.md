@@ -6598,3 +6598,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **One room:** Directors and the Strategy Board sit in one drawer with a "Directors 6/13 · Strategy Board 8/40" switch. The dialog keeps the section's name.
 - **Directors:** the next raid and the best pick with the engine's reason, two counts in words, a filter, polaroids with counter classes, and one primary (Seat the pick, then Level up). The Strategy Board's own redesign is the next step.
 - **Gates:** tsc 0; vitest 2,651 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-009.md).
+
+<!-- change: 20261226-claude-v1-s5-010 -->
+### 20261226-claude-v1-s5-010 — S5: the rank card reads E8's caps
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `ui/hq/caps.ts` imports E8's caps API. `engine/caps.ts` is copied verbatim from claude/v1-features 724aec4, so the later merge is clean.
+- With caps on, a fresh D1 company reads "Rank cap 2 · rises at Dungeon 3", and at the cap the card shows E8's reason. With caps off, nothing changes.
+- **Gates:** tsc 0; vitest 2,664 passed, 180 skipped and 2 failed. Both failures are already on the claude/v1-ui base (art/copy data) and are reported to I1. Phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-010.md).
