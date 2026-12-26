@@ -4,7 +4,7 @@ import type { CompanyState } from '../engine/company';
 import { CONTENT05 } from '../engine/content05';
 import { getStronger, type Advice } from '../engine/advice';
 import { strongerExtras, type ExtraRow } from './ux2/batch'; // v1.0 UX pass 2 (readiness #6)
-import { THREAT_HINT, THREAT_LABEL, threatRead, type GateThreat } from '../engine/threat';
+import { THREAT_HINT, threatRead, type GateThreat } from '../engine/threat';
 import { abbreviate } from '../engine/format';
 import { countersParty, directorName, recommendDirector } from '../engine/directors'; // v0.10 R-081
 import { isEarned } from '../engine/unlocks';
@@ -12,6 +12,7 @@ import type { Act } from './act';
 import { Button } from './system/primitives'; // v1.0 W7 R-057
 import { staffGate, staffGatePlan } from './staffIt'; // v1.0 W7 R-057
 import './v08-threat.css';
+import { oddsN8 } from './raid/odds'; // S2: N8 words
 
 const GATE_SHORT = { mini: 'Mini-boss', mid: 'Mid-boss', final: 'Final boss' } as const;
 
@@ -20,8 +21,12 @@ function after(t: GateThreat): string {
   if (t.gate === 'final') return t.crewWins === t.sims ? 'party falls here' : `party ~${t.partyHpAfterPct}% HP after`;
   return `party ~${t.partyHpPct}% → ~${t.partyHpAfterPct}% HP`;
 }
+/** The detail under a read: the HP forecast and, on a staffed post, the test fights it rests on (I1: the % on the detail). */
+const detail = (t: GateThreat) => `${after(t)}${t.staffed && t.sims ? ` · your crew won ${t.crewWins} of ${t.sims} test fights` : ''}`;
+/** S2 (I1 ruling): the odds on LANGUAGE N8's scale (Easy · Fair · Risky · Long odds), the same words as the raid HUD. */
 function Seal({ t }: { t: GateThreat }) {
-  return <b className={`v8-threat-seal ${t.staffed ? t.level : 'empty'}`}>{t.staffed ? THREAT_LABEL[t.level] : 'Unstaffed'}</b>;
+  const o = oddsN8(t);
+  return <b className={`v8-threat-seal ${o.seal}`} data-odds={o.id}>{t.staffed ? o.word : 'Unstaffed'}</b>;
 }
 
 /** One line under the alarm: the next gate's read. Cached per raid state, so re-renders cost nothing. */
@@ -33,7 +38,7 @@ export function ThreatChip({ company }: { company: CompanyState }) {
   const t = reads[0];
   if (!t) return null;
   const best = bestDirectorLine(later);
-  return <p className="v8-threat-chip" role="note" aria-label={`Threat read: ${GATE_SHORT[t.gate]} ${t.staffed ? THREAT_LABEL[t.level] : 'unstaffed'}`}>
+  return <p className="v8-threat-chip" role="note" aria-label={`Threat read: ${GATE_SHORT[t.gate]} ${t.staffed ? oddsN8(t).word : 'unstaffed'}`}>
     <small>{GATE_SHORT[t.gate]} · turn {t.turn}</small><Seal t={t} /><span>{after(t)}</span>
     {best && <small className="v8-threat-director" data-best-director>{best}</small>}{/* v0.10 R-081 */}
   </p>;
@@ -63,7 +68,7 @@ export function ThreatList({ company, act }: { company: CompanyState; act?: Act 
     {reads.map(t => <div key={t.gate} className="v8-threat-row">
       <span><b>{CONTENT05.board.bosses[t.gate]}</b><small>{GATE_SHORT[t.gate]} · turn {t.turn}</small>
         {act && n !== undefined && (!t.staffed || t.level === 'risky') && <StaffIt company={company} act={act} n={n} t={t} />}</span>
-      <small>{after(t)}</small>
+      <small>{detail(t)}</small>
       <Seal t={t} />
     </div>)}
     {risky && <p className="v8-threat-tip">{risky.staffed ? THREAT_HINT.risky : 'An empty boss room lets them straight past.'} Tap a boss room on the floor plan to restaff it.</p>}

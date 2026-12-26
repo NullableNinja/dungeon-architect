@@ -47,9 +47,8 @@ const GATE_NAME = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Dungeo
 const dname = (c: CompanyState, n: number) => { const d = c.dungeons.find(x => x.n === n); return d ? dungeonName(d.n, themeText(d.theme).name) : `Dungeon ${n}`; };
 
 /**
- * Q1-002/003/004 (docs/qa/v1/00_BASELINE.md): an empty boss room with nobody idle. Only while the engine row still
- * points at the board (`go.boss`): once S2's source fix in ux2/nowSteps (the row does the move or offers the hire
- * itself) is in, that row is used as it is. A boss room with two or more guards
+ * Q1-002/003/004 (docs/qa/v1/00_BASELINE.md): an empty boss room with nobody idle (lead ruling 19:08: this override stays
+ * on top of H1's now card, read from the row id, DEMO-1's fix). A boss room with two or more guards
  * can spare one without leaving anything empty, so the answer does that move in one tap (the weakest spare, as the boss
  * room drawer's own "Move X here" picks from a crowded boss room). Without a spare, a free hire; else the engine's row.
  */
