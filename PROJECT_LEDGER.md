@@ -8800,3 +8800,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The contract card reads E5's `contractTerms` for price, currency and open/closed.
 - During the walkthrough, the Tavern hides the bulk order (`introAllows 'tavern_bulk'`) and hires go to the break room (`hireUnplaced`).
 - Gates: tsc 0; vitest 3,379 passed / 189 skipped; phone e2e 159 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-019.md).
+
+<!-- change: 20261226-claude-v1-s2-013 -->
+### 20261226-claude-v1-s2-013 — S2: Q1-018 found and fixed: the ember layer overflowed the shell, and overflow: hidden let script scroll it sideways
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). `main.v4-app { overflow: clip }` plus an e2e that fails without it. CSS only. [Work log](worklogs/claude/20261226-claude-v1-s2-013.md).
