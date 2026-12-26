@@ -366,10 +366,11 @@ That is P-1.
 |---|---|---|---|
 | fresh, phone | 96, 88, 83, 89, 121 | **89** | 121 |
 | 20 h, phone | 188, 184, 191, 204, 233 | **191** | 233 |
-| fresh, small | 100, … | | |
-| 20 h, small | 211, … | | |
+| fresh, small | 100, 106 (2 runs*) | **103** | 106 |
+| 20 h, small | 211, 255 (2 runs*) | **233** | 255 |
 
-The two earlier 3-run passes on phone 20 h gave 222 and 203 ms.
+\* The other three small runs did not start: I moved the local Playwright config away mid-run. They were not test
+failures. The two earlier 3-run passes on phone 20 h gave 222 and 203 ms.
 
 **Reading the numbers.**
 - Fresh is far under the budget.
