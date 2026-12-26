@@ -6180,3 +6180,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
   - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
 - Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
+
+<!-- change: 20261226-claude-preview-hub-002 -->
+### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).

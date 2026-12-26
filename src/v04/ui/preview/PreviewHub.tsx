@@ -6,7 +6,7 @@ import type { PreviewEntry } from './types';
 import './preview.css';
 
 // Every feature folder may carry a previewEntry.tsx (doc 78 §6); missing ones are simply absent.
-const modules = import.meta.glob<{ default: PreviewEntry }>('../*/previewEntry.tsx', { eager: true });
+const modules = import.meta.glob<{ default: PreviewEntry }>(['../*/previewEntry.tsx', '../*/*/previewEntry.tsx'], { eager: true });
 export const PREVIEW_ENTRIES: PreviewEntry[] = Object.values(modules).map(m => m.default).filter(Boolean)
   .sort((a, b) => (a.order ?? 50) - (b.order ?? 50) || a.label.localeCompare(b.label));
 
