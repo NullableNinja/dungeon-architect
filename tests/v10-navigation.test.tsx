@@ -14,7 +14,7 @@ import { startRaid } from '../src/v04/engine/raid';
 import { decodeSave, V04_SAVE_KEY } from '../src/v04/engine/save';
 import { breakRoom } from '../src/v04/engine/staffing';
 import { FEATURE_UNLOCKS, setShowAllFeatures } from '../src/v04/engine/unlocks';
-import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix, STATUS_FIT } from '../src/v04/ui/defend';
+import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix, emptyBossGate, GATE_ROOM, STATUS_FIT } from '../src/v04/ui/defend';
 import { backStack } from '../src/v04/ui/nav';
 import {
   BAR, barOf, EVERYTHING, isTabRoot, hqGroups, LEGACY_TAB, PARENT, quickActions, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
@@ -36,7 +36,7 @@ describe('Defend: states and targets', () => {
     const s = defendState(c, { party: p.party, threat: p.threat });
     expect(s).toMatchObject({ mode: 'start', label: 'Defend', target: 1 });
     // v1.0 UX pass 2 (C3): an empty boss room says only that (the line fits); otherwise the party is named
-    if (p.threat === 'unstaffed') expect(s.status).toBe('Boss room empty'); else expect(s.status).toContain(p.party);
+    if (p.threat === 'unstaffed') expect(s.status).toBe(`${GATE_ROOM[emptyBossGate(c, 1)!]} room empty`); else expect(s.status).toContain(p.party); // Q1-003: the room is named
     expect(s.status.length).toBeLessThanOrEqual(STATUS_FIT);
     const next = runDefend(c, s, 0);
     expect(next.raid?.dungeon).toBe(1);
@@ -367,4 +367,17 @@ describe('V04App navigation', () => {
     expect(dialog('Strategy Board')).toBeNull();
     expect(title()).toBe('Company HQ');
   }, 30_000);
+});
+
+describe('Q1-003: Defend names the empty boss room, from the board\'s read', () => {
+  it('a company with only the mini-boss room empty says "Mini-boss room empty"; posted rooms never read as empty', () => {
+    const c0 = newPlayerCompany('q1-003');
+    const n = frontierOf(c0).n;
+    const c = { ...c0, dungeons: c0.dungeons.map(d => (d.n === n ? { ...d, bosses: { ...d.bosses, mini: [] } } : d)) };
+    expect(emptyBossGate(c, n)).toBe('mini');
+    expect(defendState(c, { threat: 'unstaffed' }).status).toBe('Mini-boss room empty');
+    const full = c0.dungeons.find(d => d.n === n)!;
+    if (full.bosses.mini.length && full.bosses.mid.length && full.bosses.final.length) expect(previewRaid(c0, n)?.threat).not.toBe('unstaffed');
+    for (const g of ['Mini-boss', 'Mid-boss', 'Final boss']) expect(`${g} room empty`.length).toBeLessThanOrEqual(STATUS_FIT);
+  });
 });

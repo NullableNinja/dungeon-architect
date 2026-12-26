@@ -31,9 +31,18 @@ it('HUD: rank ring, two wallet pills with "+", a tap opens the wallet, the rank 
   expect(onRank).toHaveBeenCalledOnce();
 });
 
-it('hudText (lead 2026-12-26, doc 70 §3.6.1): full digits under 10,000, the shared abbreviation above', async () => {
+it('hudText (doc 70 §3.6.1, N1–N2): full digits under 10,000, then 3 significant figures and doc 70 names', async () => {
   const { hudText } = await import('../src/v04/ui/shell/Hud');
-  expect([0, 999, 9_999, 47_168, 1_234_567].map(hudText)).toEqual(['0', '999', '9,999', '47.2K', '1.2M']);
+  expect([0, 999, 9_999, 47_168, 123_456, 1_234_567, 1.5e15].map(hudText)).toEqual(['0', '999', '9,999', '47.2K', '123K', '1.23M', '1.5Qa']);
+});
+
+it('coinsFor (Q1-009): gold always; souls everywhere except the Treasury (gems) and the Forge (bones)', async () => {
+  const { coinsFor } = await import('../src/v04/ui/shell/Hud');
+  expect(coinsFor('town')).toEqual(['gold', 'souls']);
+  expect(coinsFor('hire')).toEqual(['gold', 'souls']);
+  expect(coinsFor('gear', 'inventory')).toEqual(['gold', 'souls']);
+  expect(coinsFor('gear', 'forge')).toEqual(['gold', 'bones']);
+  expect(coinsFor('gear', 'treasury')).toEqual(['gold', 'gems']);
 });
 
 it('the HUD gold pill never shows a raw "47,168"', () => {

@@ -220,7 +220,7 @@ describe('hotfix-004: the dock says "Every desk is staffed" once', () => {
     const root = createRoot(host);
     await reactAct(async () => root.render(<CrewScreen company={full} act={() => {}} />));
     await reactAct(async () => { await new Promise(r => setTimeout(r, 60)); });
-    // v1.0 S3: Staff every desk moved from the dock to the Crew actions menu (the footer holds the Staffing plan)
+    // v1.0 S3: Staff every desk is in the Crew actions menu (the footer holds the Staffing plan, the mock-up's words)
     await reactAct(async () => { (host.querySelector('[data-crew-actions]') as HTMLElement).click(); });
     const dock = document.querySelector('[data-opt="fill"]')!;
     expect(dock.getAttribute('aria-disabled')).toBe('true');

@@ -16,6 +16,7 @@ import type { Act } from './act';
 import { withReward } from './reward/store'; // v0.8 WP-06
 import { contractMoment, mergerMoment } from './reward/moments'; // v0.8 WP-06
 import './v07.css';
+import './kit'; // K1's kit CSS (the contract's secondary button)
 
 export const RARITY_NAMES: Record<MonsterRarity, string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
 /** Class names for a rarity frame on any monster card (CSS only; colours match gear rarities). */
@@ -41,7 +42,8 @@ export function HiringContractCard({ company, act }: { company: CompanyState; ac
         <small>{kind === 'mythic' ? 'A mythic recruit of a legendary type.' : 'A guaranteed legendary recruit.'} Joins at your top five’s average level.{' '}
           {sure ? 'This one guarantees a type you do not have yet.' : `A new type is guaranteed within ${terms.pity - pity} contract${terms.pity - pity === 1 ? '' : 's'}.`}</small>
       </span>
-      <button type="button" className="v4-buy" disabled={!!artBlock || gems < terms.gems} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(withReward(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), contractMoment), 'rankup'); }}>{/* v0.8 WP-06 */}Sign · {terms.gems} gems</button>
+      {/* v1.0 S3: secondary (K1's kit) wherever it sits: the Tavern's hires and the Treasury's Open are each room's one primary */}
+      <button type="button" className="k-btn k-btn--secondary ds-press v7-contract-sign" disabled={!!artBlock || gems < terms.gems} aria-disabled={!!artBlock || gems < terms.gems || undefined} onClick={() => { if (Date.now() - lastSign.current < 900) return; lastSign.current = Date.now(); act(withReward(c => (kind === 'mythic' ? mythicContract(c) : hireContract(c)), contractMoment), 'rankup'); }}>{/* v0.8 WP-06 */}Sign · {terms.gems} gems</button>
     </div>;
   };
   return <section className="v7-contracts" data-hiring-contracts>
