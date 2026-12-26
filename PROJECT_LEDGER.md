@@ -6150,3 +6150,27 @@ Each commit must include at least one new change marker. Include date/time with 
   - adds a PREVIEW badge.
 - In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
 - Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-v1-k1-001 -->
+### 20261226-claude-v1-k1-001 — K1: the Redesign v2 kit in React, and the v2 shell applied app-wide
+- Date: 2026-12-26 UTC. Actor: Claude (build stream K1, doc 78 §1.5). Branch `claude/v1-k1`, for I1's `claude/v1-ui`.
+- **Kit** (`src/v04/ui/kit/`, presentation only):
+  - panel and display headings, room head, title bar;
+  - the deep-red primary, secondary and outlined buttons; paper tabs, chips and the tool row;
+  - gold-framed item tiles (level, rarity letter, wearer corner) and portrait cards;
+  - the riveted detail panel with stat deltas, and the footer bar;
+  - wallet pill, rank ring, menu, header; the dark five-slot bar with Defend as a dark tab;
+  - economy placeholders: soft-wall line, lock chip, Next and Ready cards (values from the caller until E1b's selectors land);
+  - street arrows, the place card and the street head.
+- **CSS:** `src/v04/ui/shell/v2-tokens.css`, `v2-kit.css` and `v2-shell.css`. They add no new hues and use tokens only, so the system lint covers them.
+- **Shell:** `Navigation.tsx` loads the kit and the skin, which restyles the live HUD, room panel, title bar, bar, Defend and `.ds-btn` primaries in place. No selector or aria changes; Defend gains an aria-hidden die icon.
+- **Gallery and test:** a dev-only kit gallery at `/src/v04/ui/kit/gallery.html?screen=parts|gear|crew|town` rebuilds Tommy's three mock-ups from the kit. The story test is `tests/k1-kit.test.tsx`.
+- **Gates:**
+  - tsc 0.
+  - Full vitest 2593 passed, 180 skipped, 0 failed (merged with `claude/v1-build` 2b1a525).
+  - Build 0; no gallery asset in `dist/`.
+  - Phone e2e 78/78 passed (local Chromium config, `--retries=1 --trace off`, 0 flaky).
+  - Shots at 390×844 in `worklogs/claude/k1-shots/`.
+- **Open:**
+  - LANGUAGE §6b says "no +" on wallet pills, but the brief keeps the "+"; asked the orchestrator. `WalletPill plus={false}` drops it.
+  - Room primaries not built on `.ds-btn--primary` keep the old look until their rooms adopt `KitButton`. [Work log](worklogs/claude/20261226-claude-v1-k1-001.md).

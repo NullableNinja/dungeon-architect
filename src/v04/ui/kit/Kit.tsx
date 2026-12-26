@@ -1,0 +1,312 @@
+// The Redesign v2 kit in React (K1; LANGUAGE.md §6b, kit.css §25, Tommy's mock-ups in
+// docs/proposals/redesign-v2/reference/). Presentation only: every component takes ready-made values and callbacks,
+// reads no game state and never calls the engine, so any room can use it. The classes are kit.css's k-* and ds-*
+// names, styled in ./v2-kit.css. The gallery at /?kit (KitGallery.tsx) shows every piece at 390×844.
+import { useId, type CSSProperties, type ReactNode } from 'react';
+import { Icon } from '../system/primitives';
+
+const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
+
+/* ------------------------------------------------------------------------------------------------ rarity */
+export type KitRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'mythic' | 'absurd';
+/** The rarity letter on a tile's dark badge and its colour token (A11-8: colour is never alone). */
+export const RARITY: Record<KitRarity, { letter: string; color: string; name: string }> = {
+  common: { letter: 'C', color: 'var(--r-common)', name: 'Common' },
+  uncommon: { letter: 'U', color: 'var(--r-uncommon)', name: 'Uncommon' },
+  rare: { letter: 'R', color: 'var(--r-rare)', name: 'Rare' },
+  epic: { letter: 'E', color: 'var(--r-epic)', name: 'Epic' },
+  legendary: { letter: 'L', color: 'var(--r-legendary)', name: 'Legendary' },
+  mythic: { letter: 'M', color: 'var(--r-mythic)', name: 'Mythic' },
+  absurd: { letter: 'A', color: 'var(--r-absurd)', name: 'Absurd' },
+};
+const rarityOf = (r?: string) => (r && r in RARITY ? RARITY[r as KitRarity] : undefined);
+const rcStyle = (r?: string): CSSProperties | undefined => { const x = rarityOf(r); return x ? { ['--rc' as string]: x.color } : undefined; };
+
+/** An image or a ready node: rooms pass a URL, or their own <GearIcon>/<Sprite>. */
+export type Art = string | ReactNode;
+const art = (a: Art | undefined, className = 'ds-art') => (typeof a === 'string' ? <img className={className} src={a} alt="" aria-hidden="true" draggable={false} loading="lazy" /> : a ?? null);
+
+/* ------------------------------------------------------------------------------------------------ panel and headings */
+/**
+ * The warm cream paper panel. `inset` adds the 6 px gap and 16 px corners for a panel that floats on the dark
+ * frame (the app shell's room body already gets that from shell/v2-shell.css).
+ */
+export function Panel({ children, inset, className, as: Tag = 'section', ...rest }: { children?: ReactNode; inset?: boolean; className?: string; as?: 'section' | 'div' | 'article' } & Omit<React.HTMLAttributes<HTMLElement>, 'className' | 'children'>) {
+  return <Tag className={cx('k-panel', inset && 'is-inset', className)} {...rest}>{children}</Tag>;
+}
+/** The dark frame (the near-black page under the panel). Used by the gallery and full-screen rooms. */
+export function Frame({ children, className }: { children?: ReactNode; className?: string }) {
+  return <div className={cx('k-frame', className)}>{children}</div>;
+}
+/** The display face (brush). `size`: room = 32 px room title, title = 28 px, h1 = 22 px. */
+export function DisplayHeading({ children, level = 1, size = 'room', className, id }: { children: ReactNode; level?: 1 | 2 | 3; size?: 'room' | 'title' | 'h1'; className?: string; id?: string }) {
+  const Tag = `h${level}` as 'h1';
+  return <Tag id={id} className={cx('k-display', `k-display--${size}`, className)}>{children}</Tag>;
+}
+/** Room head for hubs and lists (LANGUAGE §5): title, one-line subtitle (C4) and up to two actions on the right. */
+export function RoomHead({ title, sub, actions, className }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; className?: string }) {
+  return <div className={cx('k-head', className)}>
+    <div className="k-head-text"><DisplayHeading>{title}</DisplayHeading>{sub != null && <p>{sub}</p>}</div>
+    {actions && <div className="k-head-actions">{actions}</div>}
+  </div>;
+}
+/** Title bar for drill-ins (LANGUAGE §5): a back pill that names its destination, the title, a "?" square. */
+export function TitleBar({ back, onBack, title, help, onHelp }: { back: string; onBack: () => void; title: ReactNode; help?: string; onHelp?: () => void }) {
+  return <div className="k-titlebar">
+    <button type="button" className="k-back ds-press" onClick={onBack} aria-label={`Back to ${back}`}><Icon name="back" /><span>{back}</span></button>
+    <DisplayHeading size="title">{title}</DisplayHeading>
+    {onHelp ? <button type="button" className="k-help ds-press" onClick={onHelp} aria-label={help ?? 'How this works'}><span aria-hidden="true">?</span></button> : <span />}
+  </div>;
+}
+/** A section title inside a room (display face, with an optional right-hand caption). */
+export function Section({ title, aside, children, className }: { title: ReactNode; aside?: ReactNode; children?: ReactNode; className?: string }) {
+  return <section className={cx('k-section-v2', className)}>
+    <div className="k-section-head"><h2>{title}</h2>{aside != null && <small>{aside}</small>}</div>
+    {children}
+  </section>;
+}
+
+/* ------------------------------------------------------------------------------------------------ buttons */
+export type KitButtonVariant = 'primary' | 'secondary' | 'outline';
+/**
+ * Buttons. `primary` is the deep red, one per screen (C1), with an optional caption line (`sub`, e.g. the cost).
+ * `secondary` is cream raised; `outline` is the 2 px ink tool button (Equip best, Select, Directory).
+ * `reason` disables it with a spoken and shown reason (aria-disabled keeps it focusable).
+ */
+export function KitButton({ variant = 'secondary', sub, icon, wide, reason, className, children, onClick, ...rest }:
+  { variant?: KitButtonVariant; sub?: ReactNode; icon?: Art; wide?: boolean; reason?: string; className?: string; children: ReactNode; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void }
+  & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children' | 'onClick'>) {
+  const reasonId = useId();
+  const blocked = !!reason;
+  return <button type="button" className={cx('k-btn', `k-btn--${variant}`, 'ds-press', wide && 'is-wide', sub != null && 'has-sub', className)}
+    aria-disabled={blocked || undefined} aria-describedby={blocked ? reasonId : undefined} data-variant={variant}
+    onClick={e => { if (blocked) { e.preventDefault(); return; } onClick?.(e); }} {...rest}>
+    {icon != null && <span className="k-btn-icon" aria-hidden="true">{art(icon, 'k-btn-img')}</span>}
+    <span className="k-btn-text"><span className="k-btn-label">{children}</span>{sub != null && <span className="k-btn-sub">{sub}</span>}</span>
+    {blocked && <span id={reasonId} className="ds-sr">{reason}</span>}
+  </button>;
+}
+/** A 44 px icon button (the round menu button on Crew's head, "?" squares). */
+export function IconButton({ label, children, onClick, className, round }: { label: string; children: ReactNode; onClick?: () => void; className?: string; round?: boolean }) {
+  return <button type="button" className={cx('k-iconbtn', 'ds-press', round && 'is-round', className)} aria-label={label} onClick={onClick}>{children}</button>;
+}
+
+/* ------------------------------------------------------------------------------------------------ tabs, chips, tool row */
+export interface TabItem<T extends string> { id: T; label: ReactNode; badge?: boolean }
+/** Paper tabs with a red underline on the selected one (Inventory / Forge / Treasury). Arrow keys move along. */
+export function PaperTabs<T extends string>({ items, value, onChange, label }: { items: readonly TabItem<T>[]; value: T; onChange: (id: T) => void; label: string }) {
+  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const at = items.findIndex(t => t.id === value);
+    const next = items[(at + (e.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length]!;
+    onChange(next.id);
+    (e.currentTarget.querySelector(`[data-tab="${next.id}"]`) as HTMLElement | null)?.focus();
+  };
+  return <div className="k-tabs" role="tablist" aria-label={label} onKeyDown={onKey}>
+    {items.map(t => <button key={t.id} type="button" role="tab" className="ds-press" data-tab={t.id} aria-selected={t.id === value} tabIndex={t.id === value ? 0 : -1}
+      onClick={() => onChange(t.id)}>{t.label}{t.badge && <i className="ds-badge ds-badge--dot" aria-hidden="true" />}</button>)}
+  </div>;
+}
+/** A filter chip: rounded rectangle, the active one outlined in red. `menu` adds the ▾ and aria-haspopup. */
+export function Chip({ pressed, onClick, children, menu, icon, className }: { pressed?: boolean; onClick?: () => void; children: ReactNode; menu?: boolean; icon?: ReactNode; className?: string }) {
+  return <button type="button" className={cx('k-chip', 'ds-press', menu && 'is-menu', className)} aria-pressed={menu ? undefined : !!pressed} aria-haspopup={menu ? 'listbox' : undefined} onClick={onClick}>
+    {icon != null && <span className="k-chip-icon" aria-hidden="true">{icon}</span>}<span>{children}</span>{menu && <svg className="k-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>}
+  </button>;
+}
+/** A row of chips (scrolls sideways when it overflows). */
+export function ChipRow({ children, label }: { children: ReactNode; label: string }) {
+  return <div className="k-chiprow" role="group" aria-label={label}>{children}</div>;
+}
+/** The tool row under a list's tabs: a count on the left ("200 / 200 items · Full"), tools on the right. */
+export function ToolRow({ count, children }: { count: ReactNode; children?: ReactNode }) {
+  return <div className="k-toolrow"><span className="k-grow">{count}</span>{children}</div>;
+}
+
+/* ------------------------------------------------------------------------------------------------ tiles and cards */
+/**
+ * A gold-framed item tile: the art centred, "Lv 21" bottom-left, a red diamond and the dark rarity letter bottom-right,
+ * the wearer's portrait in the top-right corner. Selected = a rarity-coloured frame.
+ */
+export function ItemTile({ art: a, level, rarity = 'common', wearer, wearerName, selected, name, onClick, dim }: {
+  art: Art; level: ReactNode; rarity?: KitRarity; wearer?: Art; wearerName?: string; selected?: boolean; name: string; onClick?: () => void; dim?: boolean;
+}) {
+  const r = RARITY[rarity];
+  return <button type="button" className={cx('k-tile', 'k-tile--item', 'ds-press', dim && 'is-dim')} style={rcStyle(rarity)} aria-pressed={!!selected}
+    aria-label={`${name}, ${r.name}, level ${typeof level === 'string' || typeof level === 'number' ? level : ''}${wearer ? `, worn${wearerName ? ` by ${wearerName}` : ''}` : ''}`} onClick={onClick} data-rarity={rarity}>
+    {art(a)}
+    {wearer != null && <span className="k-wearer" aria-hidden="true">{art(wearer, 'k-wearer-img')}</span>}
+    <span className="k-tile-foot" aria-hidden="true"><span className="k-tile-lv">Lv {level}</span><i className="k-gem" /><span className="k-rar">{r.letter}</span></span>
+  </button>;
+}
+/** A grid of tiles, 4 across (List rooms). */
+export function TileGrid({ children, label, cols = 4 }: { children: ReactNode; label: string; cols?: 3 | 4 }) {
+  return <div className={cx('k-grid', cols === 3 && 'is-3')} role="group" aria-label={label}>{children}</div>;
+}
+/**
+ * A portrait card, 3 across (Crew, Bestiary, Directors): a tinted portrait with a dungeon tag, the name, "Lv 26 · Tank",
+ * "30.0K Power" in teal, a rule, then the dungeon or status. `idle` paints the foot in mustard ink.
+ */
+export function PortraitCard({ art: a, tint, tag, name, meta, power, foot, idle, selected, onClick, cover }: {
+  art: Art; tint?: string; tag?: ReactNode; name: string; meta?: ReactNode; power?: ReactNode; foot?: ReactNode; idle?: boolean; selected?: boolean; onClick?: () => void;
+  /** art is a two-pose strip: show the first pose cropped to cover (the game's sprite sheets) */ cover?: 'strip';
+}) {
+  return <button type="button" className={cx('k-pcard', 'ds-press', idle && 'is-idle')} aria-pressed={selected == null ? undefined : selected} onClick={onClick}>
+    <span className="k-pcard-art" style={tint ? { ['--tint' as string]: tint } : undefined}>
+      {cover === 'strip' && typeof a === 'string' ? <span className="k-pcard-pic" style={{ backgroundImage: `url("${a}")` }} aria-hidden="true" /> : art(a)}
+      {tag != null && <span className="k-pcard-tag">{tag}</span>}
+    </span>
+    <span className="k-pcard-name">{name}</span>
+    {meta != null && <span className="k-pcard-meta">{meta}</span>}
+    {power != null && <span className="k-pcard-pow">{power} Power</span>}
+    {foot != null && <span className="k-pcard-foot">{foot}</span>}
+  </button>;
+}
+export function PortraitGrid({ children, label }: { children: ReactNode; label: string }) {
+  return <div className="k-pgrid" role="group" aria-label={label}>{children}</div>;
+}
+
+/* ------------------------------------------------------------------------------------------------ detail panel */
+export interface StatDelta { label: string; from: ReactNode; to?: ReactNode; tone?: 'up' | 'down' | 'same'; color?: 'atk' | 'spd' | 'def' | 'hp' }
+/** One stat row: label, before → after (after in green when it rises, red when it falls). */
+export function StatRow({ label, from, to, tone = 'up', color }: StatDelta) {
+  return <div className="k-statrow" data-stat={color}>
+    <span className="k-stat-l">{label}</span><span className="k-stat-from">{from}</span>
+    {to != null ? <><span className="k-stat-arrow" aria-label="becomes">→</span><span className={tone === 'down' ? 'k-down' : tone === 'same' ? 'k-same' : 'k-up'}>{to}</span></> : <><span /><span /></>}
+  </div>;
+}
+/**
+ * The riveted bottom detail panel (item, monster, place): framed art, the name in the display face, a meta line
+ * ("Mythic · Lv 21 · In storage", the rarity word in its colour), stat rows with deltas, an affix row, one primary.
+ */
+export function DetailPanel({ art: a, rarity, name, meta, stats = [], affix, action, children, titleId, docked }: {
+  /** stick to the bottom of the scrolling room body (Gear's item panel) */ docked?: boolean;
+  art: Art; rarity?: KitRarity; name: ReactNode; meta?: ReactNode; stats?: readonly StatDelta[]; affix?: ReactNode; action?: ReactNode; children?: ReactNode; titleId?: string;
+}) {
+  return <section className={cx('k-detail', docked && 'is-docked')} style={rcStyle(rarity)} aria-labelledby={titleId} data-rarity={rarity}>
+    <div className="k-detail-head">
+      <span className="k-detail-art">{art(a)}</span>
+      <div className="k-detail-id"><h2 id={titleId}>{name}</h2>{meta != null && <div className="k-detail-meta">{meta}</div>}</div>
+    </div>
+    {stats.length > 0 && <div className="k-stats">{stats.map(s => <StatRow key={s.label} {...s} />)}</div>}
+    {affix != null && <div className="k-affix">{affix}</div>}
+    {children}
+    {action != null && <div className="k-detail-act">{action}</div>}
+  </section>;
+}
+/** The rarity word in its colour, for a detail meta line. */
+export function RarityWord({ rarity }: { rarity: KitRarity }) {
+  return <b className="k-rarity-word" style={rcStyle(rarity)}>{RARITY[rarity].name}</b>;
+}
+
+/* ------------------------------------------------------------------------------------------------ footer */
+/** The footer bar (sticks to the bottom of a scrolling room body): a big count with its label and the room's one primary ("72 empty posts · Fill every paying post"). */
+export function FootBar({ count, label, children }: { count: ReactNode; label?: ReactNode; children?: ReactNode }) {
+  return <div className="k-footbar"><span className="k-footcount">{count}{label != null && <small> {label}</small>}</span>{children}</div>;
+}
+
+/* ------------------------------------------------------------------------------------------------ header pieces */
+/**
+ * A wallet pill: cream, the currency icon, the bold number and a gold "+" disc. The whole pill opens the wallet
+ * sheet (the shell's Hud uses the same classes: .ds-coin / .ds-coin-stub / .ds-coin-n / .ds-coin-plus).
+ */
+export function WalletPill({ icon, value, label, onOpen, plus = true, currency }: { icon: Art; value: ReactNode; label: string; onOpen: () => void; plus?: boolean; currency?: string }) {
+  return <button type="button" className="ds-coin k-pill ds-press" data-currency={currency} aria-label={label} aria-haspopup="dialog" onClick={onOpen}>
+    <span className="ds-coin-stub">{art(icon, 'v4-ui-icon')}<span className="ds-coin-n">{value}</span>
+      {plus && <span className="ds-coin-plus" aria-hidden="true"><Icon name="plus" /></span>}</span>
+  </button>;
+}
+/** The rank badge: a gold ring filling toward the next review, the rank pin inside, the number on a gold disc. */
+export function RankRing({ rank, progress, pin, label, onOpen }: { rank: number; progress: number; pin?: Art; label: string; onOpen: () => void }) {
+  return <button type="button" className="ds-rank ds-press" aria-label={label} onClick={onOpen}>
+    <span className="ds-ring" style={{ ['--v' as string]: Math.max(0, Math.min(1, progress)) }}>{art(pin, 'v4-rank-badge')}</span>
+    <span className="ds-rank-n" aria-hidden="true">{rank}</span>
+  </button>;
+}
+/** The dark menu square at the header's right. */
+export function MenuButton({ onOpen, expanded }: { onOpen: () => void; expanded?: boolean }) {
+  return <button type="button" className="ds-menu ds-press" aria-label="Menu" aria-haspopup="menu" aria-expanded={!!expanded} onClick={onOpen}><span><Icon name="menu" /></span></button>;
+}
+/** The 52 px header: rank, at most two wallet pills (C5), menu. The live app's shell/Hud.tsx renders the same DOM. */
+export function KitHeader({ rank, pills, menu }: { rank: ReactNode; pills: ReactNode; menu: ReactNode }) {
+  return <header className="ds-hud k-hud">{rank}<div className="ds-wallet">{pills}</div>{menu}</header>;
+}
+
+/* ------------------------------------------------------------------------------------------------ bottom bar */
+export type BarSlot = 'town' | 'dungeons' | 'crew' | 'hq';
+export interface KitBarTab { id: BarSlot; label: string; icon: Art; dot?: boolean }
+/**
+ * The dark five-slot bar: Town · Dungeons · Defend · Crew · HQ. The active tab is cream with a gold underline; Defend is
+ * a dark tab with the die and its odds in red (§6b). The live app's Navigation.tsx MainBar renders the same DOM.
+ */
+export function KitBar({ tabs, active, onGo, defend }: { tabs: readonly KitBarTab[]; active?: BarSlot; onGo: (id: BarSlot) => void; defend: ReactNode }) {
+  const tab = (t: KitBarTab) => <button key={t.id} type="button" className="ds-tab ds-press" data-bar={t.id} aria-current={t.id === active ? 'page' : undefined}
+    aria-label={t.dot ? `${t.label}, something new` : undefined} onClick={() => onGo(t.id)}>
+    {art(t.icon, 'v4-ui-icon')}<span>{t.label}</span>{t.dot && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}
+  </button>;
+  return <nav className="ds-bar5 k-bar" aria-label="Main">{tabs.slice(0, 2).map(tab)}{defend}{tabs.slice(2).map(tab)}</nav>;
+}
+/** The die face for Defend (an inline SVG, so it needs no art file). */
+export function DieIcon({ className = 'k-die' }: { className?: string }) {
+  return <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M16 2.5 28 9v14l-12 6.5L4 23V9z" fill="var(--v9-wax-hi)" stroke="var(--v9-wax-dk)" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M4 9l12 6.5L28 9M16 15.5v14" fill="none" stroke="var(--v9-wax-dk)" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M16 15.5 28 9v14l-12 6.5z" fill="var(--v9-wax)" />
+    <g fill="var(--v9-page-hi)"><ellipse cx="16" cy="9" rx="2" ry="1.2" /><circle cx="9" cy="16" r="1.5" /><circle cx="11" cy="21" r="1.5" /><circle cx="20" cy="18.5" r="1.5" /><circle cx="24" cy="15" r="1.5" /><circle cx="22" cy="23" r="1.5" /></g>
+  </svg>;
+}
+/** Defend as a dark tab: the die, the label, its status (odds) in red. */
+export function KitDefend({ label = 'Defend', status, blocked, onDefend }: { label?: string; status?: ReactNode; blocked?: boolean; onDefend: () => void }) {
+  return <div className="ds-defend-slot"><button type="button" className="ds-defend ds-press" aria-disabled={blocked || undefined} onClick={() => { if (!blocked) onDefend(); }}>
+    <DieIcon /><b>{label}</b>{status != null && <small>{status}</small>}
+  </button></div>;
+}
+
+/* ------------------------------------------------------------------------------------------------ economy placeholders */
+/**
+ * The soft-wall line under an upgrade button (LANGUAGE §3b L2): "Each level now takes ~2 h · Dungeon 4 pays ×12".
+ * PLACEHOLDER: the values come from the caller until economy stream E1b's selectors land; the look is final.
+ */
+export function SoftWallLine({ hours, dungeon, mult }: { hours: ReactNode; dungeon: ReactNode; mult: ReactNode }) {
+  return <p className="k-softwall" data-placeholder="e1b">Each level now takes ~{hours} · <b>Dungeon {dungeon} pays ×{mult}</b></p>;
+}
+/** The lock chip (L1): "Rare unlocks at Dungeon 5" / "Level cap 30 · rises at Dungeon 3". */
+export function LockChip({ what, dungeon }: { what: string; dungeon?: ReactNode }) {
+  const joiner = /\b(at|after)$/i.test(what.trim()) ? ' ' : ' · ';
+  return <span className="k-lockchip"><Icon name="lock" /><span>{what}{dungeon != null && <>{joiner}<b>Dungeon {dungeon}</b></>}</span></span>;
+}
+/**
+ * The Next card (C2): verb + object + cost, one tap. `done` shows "All caught up". The Ready card (L3) is a Next card
+ * that outranks every other; use <ReadyCard>.
+ */
+export function NextCard({ kicker = 'Next', title, meta, icon, go = 'Go', done, onGo, ready }: { kicker?: string; title: ReactNode; meta?: ReactNode; icon?: Art; go?: string; done?: boolean; onGo?: () => void; ready?: boolean }) {
+  return <button type="button" className={cx('k-next', 'ds-press', done && 'is-done', ready && 'k-ready')} onClick={onGo} data-ready={ready || undefined}>
+    {art(icon, 'k-next-img') ?? <span />}
+    <span><span className="k-next-k">{done ? 'All caught up' : kicker}</span><span className="k-next-t">{title}</span>{meta != null && <span className="k-next-m">{meta}</span>}</span>
+    {!done && <span className="k-btn k-btn--secondary k-next-go">{go}</span>}
+  </button>;
+}
+/**
+ * "Ready for Dungeon N" (L3). PLACEHOLDER: the caller decides when it shows until E1b's `readyFor` selector lands.
+ */
+export function ReadyCard({ dungeon, meta, icon, onGo }: { dungeon: ReactNode; meta?: ReactNode; icon?: Art; onGo: () => void }) {
+  return <NextCard ready kicker="Ready" title={<>Ready for Dungeon {dungeon}</>} meta={meta} icon={icon} go="Go" onGo={onGo} />;
+}
+
+/* ------------------------------------------------------------------------------------------------ street */
+/** A dark arrow square for walking the Town street (‹ ›). */
+export function StreetArrow({ dir, label, onClick, dot }: { dir: 'prev' | 'next'; label: string; onClick: () => void; dot?: boolean }) {
+  return <button type="button" className="k-arrow ds-press" data-dir={dir} aria-label={label} onClick={onClick}>
+    <Icon name={dir === 'prev' ? 'back' : 'next'} />{dot && <span className="ds-badge ds-badge--dot" aria-hidden="true" />}
+  </button>;
+}
+/** The place card at the bottom of the street: the place name, one status line, an extra line, the deep-red "Go in". */
+export function PlaceCard({ name, line, extra, go = 'Go in', onGo, titleId }: { name: ReactNode; line?: ReactNode; extra?: ReactNode; go?: string; onGo: () => void; titleId?: string }) {
+  return <section className="k-place" aria-labelledby={titleId}>
+    <div className="k-place-text"><h2 id={titleId}>{name}</h2>{line != null && <p>{line}</p>}{extra != null && <div className="k-place-extra">{extra}</div>}</div>
+    <KitButton variant="primary" onClick={onGo}>{go}</KitButton>
+  </section>;
+}
+/** The street head: "Main Street", "2 of 14 · 5 to do", Directory (outlined). */
+export function StreetHead({ title, sub, action }: { title: ReactNode; sub?: ReactNode; action?: ReactNode }) {
+  return <RoomHead title={title} sub={sub} actions={action} className="k-head--street" />;
+}
