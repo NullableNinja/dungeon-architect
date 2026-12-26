@@ -7274,3 +7274,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-009 -->
 ### 20261226-claude-v1-s2-009 — S2: raid perf R-1 (Q3): no forced layout on Defend, deferred and cached odds, pop-overs mount when open
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). 20h Defend tap 269 → 137 ms, raid long tasks 22 → 10, board p95 50 → 33 ms (4× CPU). Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-009.md).
+
+<!-- change: 20261226-claude-v1-i1-011 -->
+### 20261226-claude-v1-i1-011 — I1: S2 raid perf (Defend 269 → 137 ms) with its Q1-004 hunk reverted per ruling; K1 SoftWallLine line; S3 real caps; S5 Branch Offices; S6 row-id fix
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (dcedbb1), S3 (e47778d3), S5 (4e387627), S6 (983de86) and S2 (04277a7). Integration fix-up: reverted S2's Q1-004 boss-desk hunk in ui/ux2/nowSteps.ts and its v1-ux2 assertion (the lead ruled H1's fix the source); S2's other Q1 fixes are kept.
+- Gates: tsc 0; vitest 2,708 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-011.md).

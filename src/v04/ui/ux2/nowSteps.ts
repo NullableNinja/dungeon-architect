@@ -4,11 +4,9 @@
 // - #8: one tap does the whole job: post every idle monster, take every free training level, train a full round toward
 //   promotion (the row says where promotion is), and do a paid room or trap upgrade in place instead of opening a drawer.
 import type { CompanyState } from '../../engine/company';
-import { dungeonOf, station, stationedIn, upgradeTile } from '../../engine/dungeon';
-import { moveCandidate } from '../ManageDrawer';
+import { dungeonOf, stationedIn, upgradeTile } from '../../engine/dungeon';
 import { dungeonName } from '../../engine/data05';
 import { themeText } from '../../engine/content05';
-import { hirePrice } from '../../engine/actions';
 import { abbreviate } from '../../engine/format';
 import { NEXT_STEPS_MAX, nextSteps, type NextStep } from '../../engine/nextStep';
 import { idleMonsters, relocateSource, relocateTeam, staffAll } from '../../engine/staffing';
@@ -27,13 +25,7 @@ export function batchStep(c: CompanyState, s: NextStep): NextStep {
     return { ...s, text: k > 1 ? `Post all ${plan.moves.length} idle monsters` : s.text, go: { apply: true }, apply: safe(x => staffAll(x).company) };
   }
   if (s.id.startsWith('boss-desk:') && 'boss' in s.go && idleMonsters(c).length === 0) {
-    // Q1-004 (S2/R2): nobody is idle, so the card does the move itself, from the fullest other post of this dungeon
-    // (a boss room with two or more on duty first, then a minion room); with nobody to move, it offers a hire.
-    const n = s.go.n, gate = s.go.boss;
-    const donor = moveCandidate(c, n); // the same guard the room's drawer offers to move in
-    if (donor) return { ...s, text: `Move ${donor.name} into the ${GATE_NAME[gate]}`, why: `Nobody is idle, so ${donor.name} leaves ${donor.from}. Parties have to fight there now.`,
-      go: { apply: true }, apply: safe(x => { const d = dungeonOf(x, n); return station(x, n, { kind: 'boss', gate }, [...d.bosses[gate], donor.uid]); }) };
-    return { ...s, id: 'free-hire', text: `Hire a monster for the ${GATE_NAME[gate]}`, why: 'Nobody is idle and every post has just one guard. A new hire takes the first open desk.', cost: hirePrice(c) ? `${abbreviate(hirePrice(c))} gold` : 'Free', free: !hirePrice(c), go: { tab: 'hire' } };
+    return { ...s, text: `Move a monster into the ${GATE_NAME[s.go.boss]}`, why: 'Nobody is idle. Tap the room: one tap moves a room guard in, so parties have to fight there.' };
   }
   if (s.id.startsWith('train-free:')) {
     const t = trainBatch(c, { freeOnly: true });
