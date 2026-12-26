@@ -6847,4 +6847,8 @@ Each commit must include at least one new change marker. Include date/time with 
 
 <!-- change: 20261226-claude-music-005 -->
 ### 20261226-claude-music-005 — E7: the Bestiary ceremony and secret play their music stingers
-- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E4b (Bestiary dossiers) (told). In dossier/cues.ts, `ceremony` adds `page_complete`, or `records_complete` on The Complete Records, and `ink_lift` adds `secret`. Both are music only, so E4b's own sounds are unchanged and nothing doubles. PageComplete passes its page id. This is what E4b planned once the API landed; E4b is told. tsc 0; the bestiary vitest files: green (see the hand-back). [Work log](worklogs/claude/20261226-claude-music-005.md).
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E4b (Bestiary dossiers) (told). In dossier/cues.ts, `ceremony` adds `page_complete`, or `records_complete` on The Complete Records, and `ink_lift` adds `secret`. Both are music only, so E4b's own sounds are unchanged and nothing doubles. PageComplete passes its page id. This is what E4b planned once the API landed; E4b is told. tsc 0; the bestiary vitest files: 52 passed. [Work log](worklogs/claude/20261226-claude-music-005.md).
+
+<!-- change: 20261226-claude-music-006 -->
+### 20261226-claude-music-006 — E7: the Bestiary room plays its own music
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E4 (Bestiary) (told). Bestiary claims the `bestiary` route (doc 76 MU-05, library after hours). It outranks the room it opens from and fades out when the Bestiary closes. tsc 0; the bestiary vitest files: 52 passed. [Work log](worklogs/claude/20261226-claude-music-006.md).

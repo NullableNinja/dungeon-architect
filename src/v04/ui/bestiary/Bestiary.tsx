@@ -15,6 +15,7 @@ import { v05File } from '../artFiles';
 import { Drawer } from '../paper';
 import type { Act } from '../act';
 import './bestiary.css';
+import { useMusicRoute } from '../music';
 
 /**
  * E4 (docs/75 §1–§5, §9): the Bestiary room. Home (five wings, Claim all), a wing's pages (tabs, tiles), each entry's
@@ -71,6 +72,7 @@ export function Bestiary({ company, act, initialPage }: { company: CompanyState;
   const [view, setView] = useState<View>(start);
   const [entry, setEntry] = useState<EntryId | null>(null);
   const [ceremony, setCeremony] = useState<{ ids: BestiaryPageId[]; gems: number } | null>(null);
+  useMusicRoute('bestiary'); // E7 (doc 77 §6): the library-after-hours music while the Bestiary is up
   const c = useMemo(() => syncBestiary(company), [company]);
   const pages = useMemo(() => bestiaryPages(c), [c]);
   const layers = useMemo(() => bestiaryLayers(c), [c]);
