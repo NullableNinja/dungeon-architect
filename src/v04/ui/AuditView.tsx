@@ -14,6 +14,7 @@ import { GearIcon } from './art';
 import { auditStageUrl } from './art05'; // v0.7 art plumbing: audit stages
 import { auditFloorName, auditLine, auditSeniorTitle, auditStageName, auditStageOf } from '../engine/text07'; // art wire: audit.json copy
 import { BattleView } from './BattleView';
+import { bonesFolded, bonesHeldUi, bonesWord } from './CurrencySheet'; // v1.0 S4: one honest bones/gold check
 import { Ledger, Sheet, Stamp } from './paper';
 import type { Act } from './act';
 import './v07.css';
@@ -53,11 +54,11 @@ function AuditSetup({ company, act, itemUid }: { company: CompanyState; act: Act
   const fee = item ? auditEntryFee(item) : 0;
   const toggle = (uid: string) => setCrew(picked.includes(uid) ? picked.filter(x => x !== uid) : picked.length < AUDIT.crewMax ? [...picked, uid] : picked);
   const block = !item ? 'Pick an item to audit' : company.raid ? 'Audits can’t start while a raid is in progress' : !picked.length ? 'Pick at least one monster'
-    : company.bones < fee ? `Need ${abbreviate(fee - company.bones)} more bones` : null;
+    : bonesHeldUi(company) < fee ? `Need ${abbreviate(fee - bonesHeldUi(company))} more ${bonesWord()}` : null; // v1.0 S4: bones fold into gold (E9)
   const roster = [...company.monsters].sort((a, b) => Number(picked.includes(b.uid)) - Number(picked.includes(a.uid)) || power(company, b) - power(company, a));
   return <section className="v7-audit" aria-label="Item Audit">
-    <Sheet kind="order" title="Audit request" meta={[['Entry fee', item ? `${abbreviate(fee)} bones` : '—'], ['Bones on hand', abbreviate(company.bones)]]}>
-      <p className="v7-note">Internal Auditors inspect the item floor by floor. Each floor cleared adds +1 mastery (+3 on every 10th, a Senior Auditor, plus bones).
+    <Sheet kind="order" title="Audit request" meta={[['Entry fee', item ? `${abbreviate(fee)} ${bonesWord()}` : '—'], [bonesFolded() ? 'Gold on hand' : 'Bones on hand', abbreviate(bonesHeldUi(company))]]}>
+      <p className="v7-note">Internal Auditors inspect the item floor by floor. Each floor cleared adds +1 mastery (+3 on every 10th, a Senior Auditor, plus {bonesWord()}).
         Mastery raises the item’s stats past level 100. The crew keeps its wounds between floors and heals {AUDIT.healPct}% after each one. Cash out whenever you like: what you earned stays.</p>
       {item ? <ItemLine item={item} /> : <p className="v7-warn">No items in the stockroom yet.</p>}
     </Sheet>
@@ -73,7 +74,7 @@ function AuditSetup({ company, act, itemUid }: { company: CompanyState; act: Act
       </button>)}
     </div>
     <button type="button" className="g6-btn primary v1-act" disabled={!!block} onClick={() => item && act(c => startAudit(c, item.uid, picked), 'tap')}>
-      Open the audit<small>{block ?? `${abbreviate(fee)} bones`}</small></button>
+      Open the audit<small>{block ?? `${abbreviate(fee)} ${bonesWord()}`}</small></button>
   </section>;
 }
 
@@ -102,10 +103,10 @@ function AuditFloor({ company, act, run }: { company: CompanyState; act: Act; ru
   return <section className="v7-audit" aria-label="Item Audit">
     <Sheet kind="order" title={`Audit · ${item ? itemName(item) : 'missing item'}`} meta={[['Mastery this run', `+${run.gained.mastery}`], ['Floors cleared', String(run.gained.floors)]]}
       stamp={run.last?.won ? <Stamp text="PASSED" tone="approved" /> /* doc 48 A4: the PASSED stamp (was the AUDITED art under a PASSED label) */ : undefined}>
-      {run.last?.won && <p className="v7-note">Floor {run.last.floor} cleared: +{run.last.mastery} mastery{run.last.bones ? `, +${abbreviate(run.last.bones)} bones` : ''}. The crew heals {AUDIT.healPct}%.</p>}
+      {run.last?.won && <p className="v7-note">Floor {run.last.floor} cleared: +{run.last.mastery} mastery{run.last.bones ? `, +${abbreviate(run.last.bones)} ${bonesWord()}` : ''}. The crew heals {AUDIT.healPct}%.</p>}
       {quote && <blockquote>“{quote}”</blockquote>}
       <p className="v7-floor"><small>Next{stage && auditFloorName(stage, run.floor) ? ` · ${auditFloorName(stage, run.floor)}` : ''}</small>Floor {run.floor}</p>
-      {senior ? <p className="v7-senior">{auditSeniorTitle(run.floor)} floor: +{floorMastery(run.floor)} mastery and {item ? abbreviate(seniorBones(item.rarity, run.floor)) : 0} bones</p>
+      {senior ? <p className="v7-senior">{auditSeniorTitle(run.floor)} floor: +{floorMastery(run.floor)} mastery and {item ? abbreviate(seniorBones(item.rarity, run.floor)) : 0} {bonesWord()}</p>
         : <p className="v7-note">Clear it for +{floorMastery(run.floor)} mastery. Senior Auditor on floor {Math.ceil(run.floor / AUDIT.seniorEvery) * AUDIT.seniorEvery}.</p>}
       {item && <ItemLine item={item} />}
     </Sheet>
@@ -137,7 +138,7 @@ function AuditReport({ company, act, run, onClose }: { company: CompanyState; ac
       <Ledger rows={[
         { label: 'Floors cleared', value: String(run.gained.floors) },
         { label: 'Mastery gained', value: `+${run.gained.mastery}`, tone: run.gained.mastery ? 'gain' : undefined },
-        { label: 'Bones from Senior Auditors', value: `+${abbreviate(run.gained.bones)}`, tone: run.gained.bones ? 'gain' : undefined },
+        { label: `${bonesFolded() ? 'Gold' : 'Bones'} from Senior Auditors`, value: `+${abbreviate(run.gained.bones)}`, tone: run.gained.bones ? 'gain' : undefined },
         { label: 'Deepest floor (all audits)', value: item?.auditDepth ? `Floor ${item.auditDepth}` : '—', tone: 'total' },
       ]} />
       {item && <ItemLine item={item} />}

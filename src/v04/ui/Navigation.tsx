@@ -1,7 +1,7 @@
 // The shell's navigation (docs/42_NAVIGATION.md, rebuilt on Package D's shell, prototype 02): the title bar on drill-ins
 // ("where am I" and the way back), the five-slot bar (Town · Dungeons · DEFEND · Crew · HQ) with the raised Defend, its
 // one-tap fix, the Company HQ directory and the "Everything, A to Z" index. Presentation only.
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
 import { featureUnlock, isUnlocked, opensAtLabel, type FeatureId } from '../engine/unlocks';
 import { UiIcon } from './art';
@@ -13,6 +13,9 @@ import { haptic, nope } from './system/feel';
 import { Badge, Icon } from './system/primitives';
 import { BAR, EVERYTHING, isTabRoot, ROOM, type BarItem, type NavTarget, type Room } from './rooms';
 import { DieIcon } from './kit';
+import type { Act } from './act';
+import { bestFix, needsFix, type BestFixRow } from './raid/BestFix'; // S2: the one best fix (Tommy: "Risky with no next step")
+import { armTapShield } from './shell/tapShield';
 import './shell/v2-shell.css';
 // Styles: system/system.css (section 8, the shell; section 9, HQ and the index); the v2 skin over it in shell/v2-shell.css (K1).
 
@@ -61,9 +64,14 @@ const TOWN_TAB_ICON = v05File('tiles', 'basement-start');
  * The bottom bar: Town · Dungeons · DEFEND · Crew · HQ. `aria-current="page"` on the room's own tab, "true" on the tab a
  * drill-in belongs to. `compact` on drill-ins; `yieldFill` where the drill-in's own primary is tomato (doc 51 M-c).
  */
-export function MainBar({ current, here, onGo, dots, defend, compact, yieldFill }: { current: BarItem; here: boolean; onGo: (item: BarItem, el: HTMLElement) => void; dots: Partial<Record<BarItem, string>>; defend: ReactNode;
-  /** a drill-in: the compact Defend */ compact?: boolean; /** the drill-in has its own tomato primary: Defend gives up the fill */ yieldFill?: boolean }) {
-  const item = (b: typeof BAR[number]) => <button key={b.id} type="button" className="ds-tab ds-press v10-bar-item" data-bar={b.id}
+export function MainBar({ current, here, onGo, dots, defend, compact, yieldFill, hidden }: { current: BarItem; here: boolean; onGo: (item: BarItem, el: HTMLElement) => void; dots: Partial<Record<BarItem, string>>; defend: ReactNode;
+  /** a drill-in: the compact Defend */ compact?: boolean; /** the drill-in has its own tomato primary: Defend gives up the fill */ yieldFill?: boolean;
+  /**
+   * The Dungeon 1 walkthrough (E6) hides tabs it has not taught yet: pass the bar items for which
+   * `introTabVisible(company, tab)` is false. A hidden tab is absent (no button, nothing to focus), and its slot stays
+   * empty so nothing jumps. Defend always shows.
+   */ hidden?: readonly BarItem[] }) {
+  const item = (b: typeof BAR[number]) => hidden?.includes(b.id) ? <span key={b.id} className="ds-tab-gap" data-bar-hidden={b.id} aria-hidden="true" /> : <button key={b.id} type="button" className="ds-tab ds-press v10-bar-item" data-bar={b.id}
     aria-current={current === b.id ? (here ? 'page' : 'true') : undefined} onClick={e => onGo(b.id, e.currentTarget)}
     aria-label={dots[b.id] ? `${b.label}, ${dots[b.id]}` : undefined}>
     {b.id === 'town' && TOWN_TAB_ICON ? <img className="v4-ui-icon" src={TOWN_TAB_ICON} alt="" aria-hidden="true" draggable={false} /> : <UiIcon name={b.icon} />}
@@ -81,6 +89,30 @@ export function DefendFix({ fix }: { fix?: { label: string; kind: string; onFix:
   if (!fix) return null;
   return <div className="ds-dock" role="group" aria-label="Quick actions">
     <button type="button" className="ds-fix ds-press" data-fix={fix.kind} onClick={fix.onFix}><small>Fix</small><span>{fix.label}</span></button>
+  </div>;
+}
+
+/**
+ * Tommy's playtest (via I1): Defend read Risky with no next step. While the read is Risky (or a boss room is empty), the
+ * dock above the bar leads with the single best fix, S2's `bestFix` (the advice engine's Get Stronger ranking), as one
+ * tap: "Fix · Train Grit Lv 8 → 9 · 70 gold". The read runs on idle after paint, never in the Defend tap's path, and
+ * again when the company changes. Defend itself still works; the fix is the suggestion.
+ */
+export function DefendRiskFix({ company, act, state }: { company: CompanyState; act: Act; state: DefendState }) {
+  const risky = state.mode === 'start' && needsFix(state.threat);
+  const [fix, setFix] = useState<BestFixRow | null>(null);
+  useEffect(() => {
+    if (!risky) { setFix(null); return; }
+    let live = true;
+    const run = () => { if (live) setFix(bestFix(company, state.target)); };
+    const idle = typeof window.requestIdleCallback === 'function'; // Safari has none
+    const id = idle ? window.requestIdleCallback(run, { timeout: 1500 }) : window.setTimeout(run, 300);
+    return () => { live = false; if (idle) window.cancelIdleCallback(id); else window.clearTimeout(id); };
+  }, [risky, company, state.target]);
+  if (!risky || !fix) return null;
+  return <div className="ds-dock" role="group" aria-label="Quick actions">
+    <button type="button" className="ds-fix ds-press" data-fix="best" data-best-fix onClick={() => { act(fix.apply, 'level'); armTapShield(); }}>
+      <small>Fix</small><span>{fix.title} · {fix.cost}</span></button>
   </div>;
 }
 

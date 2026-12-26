@@ -1,13 +1,15 @@
+import { withAwayFloor } from './awayPay'; // Q1-025: economy v2 away pay
 import { shareMult } from './buyout';
 import { BRANCH, EMPIRE_RULES, branchTakings, legacyLevel, trayPayHours } from './branchRules'; // Package C rules batch 1
 import { gearPerManagerHour, grantManagerGear } from './treasury';
 import { createRng } from '../../engine/rng';
-import { GEMS_PER_MANAGER_HOUR, addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
+import { addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour, managerCost, managerLevelCost, managerXpPerHour, offlineCapHours, offlinePayHours, partiesToClear, roomSlots, soulsPerHour, themeFor, upgradeCost } from './data05';
 import { BOSS_GATES, THEME_IDS, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, shapeFamily, trapRunsOn, type BoardLayout, type ShapeId } from './board';
 import type { CompanyState } from './company';
 import { talentBonus } from './talents';
 import { bump } from './lifetime';
+import { gemDustPerManagerHour } from './store/gemRules'; // E5 Store seam
 import { dungeonCareerPct } from './careers';
 import { FIRST_SESSION, firstRaidPending, interimMult, interimWaiting, isInterim } from './firstSession'; // v0.8 WP-03
 import { activeDivision, difficultyOf } from './divisions';
@@ -70,6 +72,7 @@ export interface DungeonState {
 }
 export type Post = { kind: 'room'; tile: number } | { kind: 'boss'; gate: BossGate };
 import type { StanceId } from './battleControls'; // v0.10
+import { ENDLESS_HOLD_LINE, endlessHolds } from './endless/hold'; // E2: the Endless crew lock (doc 71 §3.5)
 
 const fail = (message: string): never => { throw new Error(message); };
 
@@ -232,6 +235,7 @@ const FIGHT_LOCK = 'Stations are locked during a fight.';
 export function station(c: CompanyState, n: number, post: Post, uids: string[]): CompanyState {
   const target = dungeonOf(c, n);
   if (new Set(uids).size !== uids.length || uids.some(uid => !c.monsters.some(m => m.uid === uid))) fail('Unknown or repeated monster.');
+  if (uids.some(uid => endlessHolds(c, uid))) fail(ENDLESS_HOLD_LINE); // E2: held by the Endless Dungeon
   if (uids.length > capacity(target, post, c)) fail(`Only ${capacity(target, post, c)} slot(s) at that post.`);
   const busy = c.raid ? [c.raid.dungeon] : [];
   for (const uid of uids) { const at = postOf(c, uid); if (at && at.n !== n && busy.includes(at.n)) fail('That monster is defending a raid in progress.'); }
@@ -437,13 +441,13 @@ export function pendingIncome(c: CompanyState, d: DungeonState, now: number, wor
   // v0.8 WP-03: the Interim Supervisor earns 25% of the gold and souls, and no gems, gear or XP.
   const interim = isInterim(d), share = interimMult(d);
   const level = interim && EMPIRE_RULES.branches ? BRANCH.interimLevel : d.manager.level ?? 1; // Package C batch 1: the Interim runs a level-25 branch
-  const gemDust = interim ? 0 : GEMS_PER_MANAGER_HOUR * pay;
+  const gemDust = interim ? 0 : gemDustPerManagerHour() * pay; // E5 Store: 0 with FEATURES.store on (doc 73 §9)
   const t = talentBonus(c);
   // A-04: fractions carry over, so collecting often pays the same as collecting rarely.
   const carried = d.incomeDust ?? { gold: 0, souls: 0, xp: 0 };
   const perk = perkPayMult(d); // Package A 05: +10% supervisor pay here (a review perk)
   const branches = EMPIRE_RULES.branches; // Package C batch 1: branch takings (no staff or tile terms); souls and gear at today's rates
-  const rate = branches ? branchTakings(d.n, level, (d.manager as { grade?: number }).grade ?? 0) : incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level);
+  const rate = withAwayFloor(c, d, branches ? branchTakings(d.n, level, (d.manager as { grade?: number }).grade ?? 0) : incomePerHour(d.n, totalLevels(d), staff, incomeTiles(d), level)); // Q1-025: the v2 frontier floor (unchanged off)
   const [gold, goldDust] = split(carried.gold, rate * t.supervisorMult * synergyIncomeMult(d) * pay * share * perk); // v0.8 franchise: +2% per synergy; v0.10 R-082
   const soulLevel = branches ? legacyLevel(level) : level;
   const [souls, soulDust] = split(carried.souls, soulsPerHour(d.n, soulLevel) * pay * share * perk);

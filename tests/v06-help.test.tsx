@@ -5,7 +5,8 @@ import { startRaid } from '../src/v04/engine/raid';
 import { COACH, COACH_IDS, EXPLAINERS, EXPLAINER_IDS, GLOSSARY, GLOSSARY_TERMS, HANDBOOK, LIMITS, PAGE_IDS, PLACEHOLDER, glossaryLine, handbookPage, mergeHandbook } from '../src/v04/ui/help/handbook';
 import { coachStep, explainerDue, hasSeen, markSeen, orientationOfferDue, pageHidden, requestOrientation } from '../src/v04/ui/help/seen';
 import { Explainer, HelpButton, OrientationOffer, Term } from '../src/v04/ui/help/Help';
-import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer';
+import { questionOf } from '../src/v04/ui/help/questions'; // v1.0 S6 // v1.0 W8 C10: the drawer is its own chunk
 import { PH_PAGE_TITLES, pageSection, pageTitle } from '../src/v04/ui/help/handbookCore';
 import { Coach } from '../src/v04/ui/help/Coach';
 
@@ -171,7 +172,7 @@ describe('OrientationOffer and help drawers', () => {
     const helpLabel = markupText(`Help: ${handbookPage('forks').title}`);
     expect(renderToStaticMarkup(<HelpButton topic="forks" />)).toContain(`aria-label="${helpLabel}"`);
     const book = renderToStaticMarkup(<HandbookDrawer open onClose={noop} onReplayOrientation={noop} />);
-    for (const p of HANDBOOK) if (!pageHidden(undefined, p.id)) expect(book).toContain(markupText(p.title)); // v1.0 B7: Package A pages wait for their feature
+    for (const p of HANDBOOK) if (!pageHidden(undefined, p.id)) expect(book).toContain(markupText(questionOf(p.id)!)); // v1.0 B7: Package A pages wait for their feature; v1.0 S6: listed by their question
     expect(book).toContain('Replay orientation');
     const page = renderToStaticMarkup(<HandbookDrawer open onClose={noop} initial="treasury" />);
     expect(page).toContain(markupText(handbookPage('treasury').example));

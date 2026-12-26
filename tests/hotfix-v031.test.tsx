@@ -63,6 +63,8 @@ describe('hotfix-001: Settings shows players a version, not a developer note', (
     await settle(10);
     await calm();
     await click(document.querySelector('button[aria-label="Menu"]'));
+    // v1.0 S6 (bundle budget): the Menu's rows are a lazy chunk (prefetched on idle in the app); wait for them as a player would.
+    for (let i = 0; i < 50 && !document.querySelector('[data-menu="settings"]'); i++) await settle(20);
     await click(document.querySelector('[role="menu"] [role="menuitem"][data-menu="settings"]'));
     const settings = document.querySelector('[role="dialog"][aria-label="Settings"]');
     expect(settings).toBeTruthy();
@@ -221,7 +223,7 @@ describe('hotfix-004: the dock says "Every desk is staffed" once', () => {
     const root = createRoot(host);
     await reactAct(async () => root.render(<CrewScreen company={full} act={() => {}} />));
     await reactAct(async () => { await new Promise(r => setTimeout(r, 60)); });
-    // v1.0 S3: Staff every desk moved from the dock to the Crew actions menu (the footer holds the Staffing plan)
+    // v1.0 S3: Staff every desk is in the Crew actions menu (the footer holds the Staffing plan, the mock-up's words)
     await reactAct(async () => { (host.querySelector('[data-crew-actions]') as HTMLElement).click(); });
     const dock = document.querySelector('[data-opt="fill"]')!;
     expect(dock.getAttribute('aria-disabled')).toBe('true');

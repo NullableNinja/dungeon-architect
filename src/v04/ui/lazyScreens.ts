@@ -80,8 +80,12 @@ export const HandbookPageDrawerScreen = handbookPageSheet.Component;
 /** Has the Handbook chunk loaded (so a closed drawer can stay mounted for its open and close motion)? */
 export const handbookLoaded = () => handbook.ready() && handbookPageSheet.ready();
 
+// Bundle budget (lead, 2026-12-26): the HQ desk is a tab like Crew, so it loads as its own chunk, prefetched on idle.
+const hq = screen(() => import('./hq/HqDesk'), m => m.HqDesk);
+export const HqDeskScreen = hq.Component;
+
 export const CrewScreen = crew.Component;
-const BY_TAB = { crew, gear, company, hire } as const;
+const BY_TAB = { crew, gear, company, hire, hq } as const;
 /** v0.9.2 R-099: has this tab's chunk loaded (so its screen, not a Retry button, is on show)? */
 export const screenReady = (tab: string) => (tab in BY_TAB ? BY_TAB[tab as keyof typeof BY_TAB].ready() : true);
 /** Re-render the caller when a tab chunk finishes loading (pairs with `screenReady`). */
@@ -97,7 +101,7 @@ let prefetched = false;
 export function prefetchScreens(schedule: (run: () => void) => void = defaultSchedule): void {
   if (prefetched) return;
   prefetched = true;
-  schedule(() => { for (const s of [crew, gear, company, hire, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
+  schedule(() => { for (const s of [crew, gear, company, hire, hq, remodel, reward, handbook, handbookPageSheet]) s.fetch().catch(() => { /* retried on first use */ }); });
 }
 function defaultSchedule(run: () => void): void {
   if (typeof window === 'undefined') return;

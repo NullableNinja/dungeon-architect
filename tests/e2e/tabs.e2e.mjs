@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { advanceRaid, bigCallCard, firstOffer } from './raid-actions.mjs';
-import { barItem, button, checkScreen, defendButton, dismissTip, expect, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
+import { barItem, button, checkScreen, defendButton, dismissTip, expect, featureOn, mainNav, openMenuItem, readCompany, recordSkip, roomTitle, SAVE_KEY, selectRoom, test, dismissAway } from './session.mjs';
 
 const fixtureDirectory = process.env.C4_SAVE_DIR ?? fileURLToPath(new URL('../fixtures/saves/', import.meta.url));
 const fixtures = existsSync(fixtureDirectory)
@@ -96,12 +96,13 @@ async function walkTabs(app, info, prefix) {
     expect(box?.width ?? 0, 'nav tap width').toBeGreaterThanOrEqual(44);
     expect(box?.height ?? 0, 'nav tap height').toBeGreaterThanOrEqual(44);
   }
-  // Every currency fits at 390 px: the HUD shows two, the wallet sheet shows all four.
+  // Every currency fits at 390 px: the HUD shows two, the wallet sheet shows all five (v1.0 S4: Gold, Souls, Red Tape,
+  // Partners, Gems; plus Bones while they are still their own currency).
   await expect(page.locator('.ds-hud .ds-coin')).toHaveCount(2);
   await page.locator('.ds-hud .ds-coin').first().tap();
   const wallet = page.getByRole('dialog', { name: 'Wallet' });
   await expect(wallet).toBeVisible();
-  await expect(wallet.locator('[data-wallet-row]')).toHaveCount(4);
+  for (const id of ['gold', 'souls', 'redTape', 'partners', 'gems']) await expect(wallet.locator(`[data-wallet-row="${id}"]`)).toHaveCount(1);
   await checkScreen(app, info, `${prefix}-wallet`);
   await button(wallet, 'Close').tap();
   await expect(wallet).toBeHidden();
@@ -155,7 +156,8 @@ async function walkTabs(app, info, prefix) {
   await dismissExplainers(app, info, `${prefix}-company`);
   await checkScreen(app, info, `${prefix}-company`);
   for (const [name, title] of [
-    ['Employee Handbook', 'Employee Handbook'], ['Strategy Board', 'Strategy Board'], ['Case Files', 'Case Files'],
+    // H1: with E4's Bestiary on, Case Files lives in the Bestiary (the button routes there).
+    ['Employee Handbook', 'Employee Handbook'], ['Strategy Board', 'Strategy Board'], ['Case Files', featureOn('bestiary') ? 'Bestiary' : 'Case Files'],
   ]) {
     await openDrawer(app, info, prefix, name, button(page, new RegExp(name, 'i')).first(), {
       dialogName: title,

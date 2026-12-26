@@ -10,6 +10,7 @@ import { MAX_RANK } from './data';
 import { dungeonName, managerCost, reviewRaids } from './data05';
 import { ensureDaily, claimableCount, type DailyObjective } from './daily';
 import { capacity, postOf, raidsToClear, tileUpgradeCost, type DungeonState } from './dungeon';
+import { endlessHolds } from './endless/hold'; // E2
 import { FIRST_SESSION, isInterim } from './firstSession';
 import { attributeCost, canPromote, rankCap } from './economy';
 import { abbreviate } from './format';
@@ -97,7 +98,7 @@ export function nowGoal(c: CompanyState, now: number): Goal {
   if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) return { id: 'free-hire', text: 'Hire a monster', detail: 'Free', free: true, go: { tab: 'hire' } };
   const d = frontierOf(c);
   // Idle monsters and an open boss-room desk: posting them costs nothing.
-  const idle = c.monsters.filter(m => !postOf(c, m.uid));
+  const idle = c.monsters.filter(m => !postOf(c, m.uid) && !endlessHolds(c, m.uid)); // E2: held by the Endless Dungeon is not idle
   if (idle.length && !(c.raid?.dungeon === d.n && c.raid.stage === 'battle')) {
     const gate = BOSS_GATES.slice().reverse().find(k => d.bosses[k].length < capacity(d, { kind: 'boss', gate: k }, c));
     if (gate) {

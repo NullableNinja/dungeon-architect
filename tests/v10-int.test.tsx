@@ -191,7 +191,7 @@ describe('Fine-Tuning explainer at rank 2', () => {
   it('says the rest of the board opens after Dungeon 3, within the handbook limit', () => {
     expect(EXPLAINERS.soul_tuning.body).toMatch(/rest of the (Strategy )?Board opens after Dungeon 3/i);
     expect(EXPLAINERS.soul_tuning.body.length).toBeLessThanOrEqual(220);
-    const json = JSON.parse(readFileSync('src/v04/content/handbook.json', 'utf8'));
+    const json = { ...JSON.parse(readFileSync('src/v04/content/help/handbook-text.json', 'utf8')), ...JSON.parse(readFileSync('src/v04/content/help/handbook-pages.json', 'utf8')) } /* v1.0 S6: handbook.json in two parts */;
     expect(json.explainers.find((x: { id: string }) => x.id === 'soul_tuning').body).toMatch(/after Dungeon 3/);
   });
 });
@@ -211,8 +211,8 @@ import { remodelPreview } from '../src/v04/engine/remodel';
 import { V2_ACTIVE } from './econGate';
 const HUGE_GOLD = [2 ** 53, 2 ** 53 + 2, 2 ** 60, 1e18, 3.7e24, 1e50, 1e100];
 const unabbreviate = (s: string): number => {
-  const m = /^(-?)(\d+(?:\.\d)?)([A-Za-z]*)$/.exec(s)!;
-  const named = ['', 'K', 'M', 'B', 'T'];
+  const m = /^(-?)(\d+(?:\.\d{1,2})?)([A-Za-z]*)$/.exec(s)!;
+  const named = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; // E9: the long-scale names from 1e15
   const tier = named.includes(m[3]!) ? named.indexOf(m[3]!) : named.length + (m[3]!.charCodeAt(0) - 97) * 26 + (m[3]!.charCodeAt(1) - 97);
   return (m[1] ? -1 : 1) * Number(m[2]) * 10 ** (tier * 3);
 };
@@ -223,7 +223,7 @@ describe('gold past 2^53', () => {
     const values = Array.from({ length: 4000 }, () => 10 ** (3 + rng.nextFloat() * 297)).concat(HUGE_GOLD).sort((a, b) => a - b);
     for (const v of values) {
       const s = abbreviate(v);
-      expect(s, String(v)).toMatch(/^\d{1,3}(\.\d)?[A-Za-z]{0,2}$/);
+      expect(s, String(v)).toMatch(/^\d{1,3}(\.\d{1,2})?[A-Za-z]{0,2}$/); // E9: 3 significant digits from 1e15
       expect(s).not.toMatch(/e\+|NaN|Infinity/);
       const back = unabbreviate(s);
       expect(Math.abs(back - v) / v, `${v} -> ${s}`).toBeLessThan(0.05);

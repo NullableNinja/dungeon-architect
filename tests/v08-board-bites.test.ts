@@ -197,7 +197,9 @@ describe('v0.8 WP-01: the board decides the raid (probe)', () => {
     // HP at the final boss 69%; with WP-01 merged 0.41, 34% (28% / 40%), 62%. WP-01 still adds ~15 points
     // of tile share (it added 12 on 4b522fb), from a lower base, so this guard is 0.33 rather than 0.35. No tuning changed.
     expect(mean(random.map(p => p.tileShare)), summary).toBeGreaterThanOrEqual(0.33);
-    // Lead ruling 2026-12-26 (Q2 20261226-claude-v1-q2-028): H1's D1 mercy (a first company's D1 raids 2–5, outside the walkthrough: each loss takes 10% off the next party, cap 40%), on top of the coverFirst sim player and H1's equip fix (h1-011): H1 measured 0.671, so heroes may arrive at the final boss with up to 68% of their HP (was 66%).
+    // H1 (20261226-claude-h1-012, the lead's ruling): ≤ 0.66 → ≤ 0.68. D1 mercy for first companies (each D1 loss softens
+    // the next party, h1-012) on top of the coverFirst staffing (h1-001/003) and the converging Equip best (h1-011) moves
+    // the probe's saves; measured 0.671 on 1h/3h. No board tuning changed.
     expect(mean(random.map(p => p.hpAtFinal)), summary).toBeLessThanOrEqual(0.68);
     // v08-int integration: smart forks beat random by +15.3 points on 99a8bc2 before WP-01 and by +6.9 after (on 4b522fb it
     // was +9.7 → +10.4), so this guard is 6. Flagged for Tommy: the ≥12-point brief target is further away on this base.

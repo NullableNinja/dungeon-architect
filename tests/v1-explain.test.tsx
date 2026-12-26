@@ -17,13 +17,16 @@ import {
 } from '../src/v04/engine/unlocks';
 import { HANDBOOK, LIMITS, PACKAGE_A_PAGE_IDS, PAGE_IDS, PLACEHOLDER, V1_EXPLAIN_PAGE_IDS, HANDBOOK_SOURCE, type PageId } from '../src/v04/ui/help/handbook';
 import { Explainer, setExplainerVisit } from '../src/v04/ui/help/Help';
-import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
+import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer';
+import { currentWords } from '../src/v04/ui/help/copyRules'; // v1.0 S6
+import { ECON_V2 } from '../src/v04/engine/econV2';
+import { partnerRules } from '../src/v04/engine/buyout'; // v1.0 W8 C10: the drawer is its own chunk
 import { prefetchScreens } from '../src/v04/ui/lazyScreens';
 import { PAGE_FEATURE, pageHidden, pageLock } from '../src/v04/ui/help/seen';
 import { STARS } from '../src/v04/engine/stars';
 import { PROJECTS } from '../src/v04/engine/projects';
 import { claimGuide, releaseGuide, resetGuide } from '../src/v04/ui/guide/queue';
-import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, startTour } from '../src/v04/ui/guide/Spotlight';
+import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, preloadSpotlight, startTour } from '../src/v04/ui/guide/Spotlight';
 import { PENDING_TOURS, departmentTour } from '../src/v04/ui/guide/tours';
 import { archiveOf } from '../src/v04/ui/polish/memoLog';
 import { targetOfWhere } from '../src/v04/ui/rooms';
@@ -44,7 +47,7 @@ import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
-const json = JSON.parse(readFileSync('src/v04/content/handbook.json', 'utf8')) as { pages: { id: string; title: string; body: string; example: string }[]; drafts: { pages: string[] } };
+const json = { ...JSON.parse(readFileSync('src/v04/content/help/handbook-text.json', 'utf8')), ...JSON.parse(readFileSync('src/v04/content/help/handbook-pages.json', 'utf8')) } /* v1.0 S6: handbook.json in two parts */ as { pages: { id: string; title: string; body: string; example: string }[]; drafts: { pages: string[] } };
 const noop = () => {};
 const emoji = /\p{Extended_Pictographic}/u;
 const NEW_PAGES: readonly PageId[] = [...V1_EXPLAIN_PAGE_IDS, ...PACKAGE_A_PAGE_IDS];
@@ -58,6 +61,9 @@ const started = (seed: string) => baselineUnlocks({ ...newCompany(seed, 0), seen
 
 // v1.0 W8 C10: the reward reveal is a lazy chunk; load it (as the app's idle prefetch does) before the fake clocks start.
 beforeAll(async () => { prefetchScreens(run => run()); await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); });
+
+// v1.0 S6 (bundle budget): the Spotlight's overlay is its own chunk; load it once so the host renders it in the same pass.
+beforeAll(async () => { await preloadSpotlight(); }, 60_000);
 
 describe('B7 Handbook pages', () => {
   it.skipIf(V2_ACTIVE)('twelve new pages: registered, within the limits, no emoji, and the house-voice copy in handbook.json is used', () => {
@@ -74,7 +80,12 @@ describe('B7 Handbook pages', () => {
         expect(page.example.length, id).toBeLessThanOrEqual(LIMITS.pageExample);
         expect(emoji.test(`${page.title} ${page.body} ${page.example}`), id).toBe(false);
       }
-      expect(HANDBOOK.find(x => x.id === id)).toMatchObject({ title: j.title, body: j.body });
+      // v1.0 S6 (Q2): under economy v2 the partner pages are the engine-read draft (v2's numbers), not the delivered copy.
+      if (ECON_V2.enabled && (id === 'buyout' || id === 'silent_partners')) {
+        expect(HANDBOOK.find(x => x.id === id)!.body, id).toContain(`+${partnerRules().sharePct}%`);
+        continue;
+      }
+      expect(HANDBOOK.find(x => x.id === id)).toMatchObject({ title: currentWords(j.title), body: currentWords(j.body) }); // v1.0 S6: in today's words (partners)
       // The delivered copy may be rewritten, but every number in it must be one the engine-read draft states.
       const nums = (s: string) => s.match(/\d[\d,]*/g) ?? [];
       const draft = new Set(nums(`${p.title} ${p.body} ${p.example}`));

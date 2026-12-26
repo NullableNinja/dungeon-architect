@@ -19,7 +19,9 @@ const BASELINE = 'tests/fixtures/css-baseline.json';
 function sheets(dir = UI): string[] {
   return (readdirSync(dir) as string[]).flatMap((f: string) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? sheets(p) : p.endsWith('.css') ? [p] : []; });
 }
-const isSystem = (p: string) => SYSTEM_DIRS.some(d => p.startsWith(`${d}/`));
+/** v1.0 S6: new token-only sheets outside those folders (each is linted as a system sheet). */
+const SYSTEM_FILES = [`${UI}/help/hub.css`];
+const isSystem = (p: string) => SYSTEM_FILES.includes(p) || SYSTEM_DIRS.some(d => p.startsWith(`${d}/`));
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** Selectors in a sheet: every comma-separated selector of every rule (keyframe steps and @-rules excluded). */

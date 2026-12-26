@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features'; // v1.0 E9
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { grantItem, equip } from '../src/v04/engine/actions';
 import { bulkCandidates, bulkSell, bulkSalvage } from '../src/v04/engine/forge';
@@ -13,6 +14,11 @@ const base = (): CompanyState => {
   for (const r of ['common', 'common', 'uncommon', 'rare', 'epic'] as const) c = grantItem(c, weapon, r, 3);
   return c;
 };
+
+// v1.0 E9 (lead, 2026-12-26): this file guards the switch-off rule (bones as their own currency), so it runs with the
+// currency merge off even when a run forces it on (Q2's ship config); tests/currency-merge.test.ts covers the merge.
+beforeEach(() => { setFeature('currencyMerge', false); });
+afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('mass sell / salvage', () => {
   it('picks only unworn, unlocked items at or below the rarity', () => {

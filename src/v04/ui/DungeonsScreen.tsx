@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { Suspense, useContext, useEffect, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { dismissOutcome } from '../engine/raid';
 import type { Act } from './act';
@@ -6,7 +6,13 @@ import { RaidView, type Autopilot } from './RaidView';
 import { CalmContext } from './help/calm'; // v0.8 WP-04
 import { HomeScreen } from './HomeScreen';
 import { quietFor, setAnnounceQuiet } from './a11y/announce'; // v1.0 W5 R-087
-import { Outcome as ResultsStatement } from './results/Statement'; // Package A 06: the one-screen statement
+import { lazyScreen } from './lazyScreens';
+// Package A 06: the one-screen statement. Bundle budget (lead, 2026-12-26): it loads as its own chunk, fetched as soon
+// as a raid is on screen (so it is ready at the raid's end) and on idle with the other screens.
+const statement = lazyScreen(() => import('./results/Statement'), m => m.Outcome);
+const ResultsStatement = statement.Component;
+/** Start the statement's download (the raid calls this; idempotent). Resolves once it has loaded (tests await it). */
+export const prefetchStatement = (): Promise<void> => statement.fetch().then(() => undefined, () => { /* retried when shown */ });
 
 
 export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off', onAutopilot = () => {}, showRaid = true, onRaidOpen = () => {}, onClockOut, shiftStart = null }: { company: CompanyState; act: Act; speed: number; onSpeed: (s: number) => void; autopilot?: Autopilot; onAutopilot?: (a: Autopilot) => void; showRaid?: boolean; onRaidOpen?: (open: boolean) => void;
@@ -17,11 +23,12 @@ export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off'
   // v1.0 W5 R-087: raid news is silent under Auto-continue at 4× (the raid and its statements play themselves)
   useEffect(() => { setAnnounceQuiet(quietFor(autopilot, speed)); }, [autopilot, speed]);
   useEffect(() => () => setAnnounceQuiet(false), []);
+  useEffect(() => { if (company.raid || company.lastOutcome) void prefetchStatement(); }, [!!company.raid, !!company.lastOutcome]); // eslint-disable-line react-hooks/exhaustive-deps
   const calm = { autopilot, raidOnScreen: !!(company.raid && showRaid) || !!company.lastOutcome, overlay: shell.overlay, away: shell.away };
   return <CalmContext.Provider value={calm}>{dungeonsBody()}</CalmContext.Provider>;
   function dungeonsBody() {
   if (company.raid && showRaid) return <RaidView company={company} act={act} speed={speed} onSpeed={onSpeed} autopilot={autopilot} onAutopilot={onAutopilot} onHQ={() => onRaidOpen(false)} />;
-  if (company.lastOutcome) return <ResultsStatement company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} onClockOut={onClockOut} shiftStart={shiftStart} />; // Package A 06
+  if (company.lastOutcome) return <Suspense fallback={null}><ResultsStatement company={company} act={act} autopilot={autopilot} onAutopilot={onAutopilot} openStations={n => { act(dismissOutcome); setFocus(n); }} onClockOut={onClockOut} shiftStart={shiftStart} /></Suspense>; // Package A 06
   return <HomeScreen company={company} act={act} focus={focus} onFocus={setFocus} />;
   } // end v0.8 WP-04
 }
@@ -30,4 +37,4 @@ export function DungeonsScreen({ company, act, speed, onSpeed, autopilot = 'off'
  * Package A 06: the one-screen Quarterly Statement lives in ui/results/ (its own files). The loss counter and the
  * Auto-continue loss limit are re-exported here, where tests and older callers import them.
  */
-export { AUTO_LOSS_LIMIT, noteOutcome } from './results/Statement';
+export { AUTO_LOSS_LIMIT, noteOutcome } from './results/lossStreak';

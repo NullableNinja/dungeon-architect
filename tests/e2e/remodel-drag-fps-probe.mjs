@@ -48,6 +48,7 @@ for (const n of BOARDS) for (let run = 0; run < RUNS; run++) {
   const open = page.locator('[data-remodel-open]');
   if (!await open.isVisible().catch(() => false)) await page.locator('.v1p-desk-toggle[aria-expanded="false"]').click();
   await open.click();
+  await page.locator('[data-remodel-edit]').click(); // S5: Remodel opens on the read first
   await page.locator('[data-remodel-stage] [data-slot]').first().waitFor();
   await page.waitForTimeout(800);
   const cdp = await context.newCDPSession(page);

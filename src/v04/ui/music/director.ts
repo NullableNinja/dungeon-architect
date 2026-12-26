@@ -14,6 +14,10 @@ export const BAR_MARGIN_S = 0.12;
 export const FADE_IN_S = 1.5;
 export const FADE_MIN_S = 1.2;
 export const FADE_MAX_S = 3;
+/** Doc 76 §4.8: a hidden tab fades out over 400 ms. */
+export const PAUSE_FADE_S = 0.4;
+/** Doc 76 §4.3: stingers duck the bed by about 12 dB. */
+export const STINGER_DUCK = 0.25;
 
 interface Live { state: MusicState; source: MusicSource; gain: GainNode; startAt: number; endAt: number }
 export interface DirectorOptions { seed: string; factory?: MusicSourceFactory; timers?: Timers }
@@ -35,6 +39,7 @@ export class MusicDirector {
   private visits = 0;
   private paused = false;
   private lastStinger = new Map<StingerId, number>();
+  private sting: { end: number; stop(when: number): void } | null = null;
 
   constructor(readonly ctx: BaseAudioContext, readonly opts: DirectorOptions) {
     this.factory = opts.factory ?? ((state, seed) => new ProceduralSource(state, seed));
@@ -136,8 +141,11 @@ export class MusicDirector {
     if (last !== undefined && now - last < 2) return null;
     this.lastStinger.set(id, now);
     const { delay, length } = STINGERS[id];
-    this.duck(0.22, delay + length);
-    return playStinger(this.ctx, this.volume, id, now + delay);
+    // Doc 76 §4.3: about -12 dB for the stinger plus 0.3 s; a newer stinger cuts an older one still ringing.
+    this.duck(STINGER_DUCK, delay + length + 0.3);
+    this.sting?.stop(now + delay);
+    this.sting = playStinger(this.ctx, this.volume, id, now + delay);
+    return this.sting.end;
   }
 
   /** Stop every voice now (the tab is hidden, Music or Sound went off). Nothing is scheduled until `resume`. */
@@ -146,9 +154,10 @@ export class MusicDirector {
     this.paused = true; this.token++;
     this.lookahead.stop();
     const now = this.ctx.currentTime;
-    for (const l of this.live) { hold(l.gain.gain, now); l.gain.gain.linearRampToValueAtTime(0, now + 0.12); l.source.stop(now + 0.12); }
+    for (const l of this.live) { hold(l.gain.gain, now); l.gain.gain.linearRampToValueAtTime(0, now + PAUSE_FADE_S); l.source.stop(now + PAUSE_FADE_S); }
+    this.sting?.stop(now); this.sting = null;
     const gone = this.live; this.live = []; this.current = null;
-    setTimeout(() => gone.forEach(l => l.gain.disconnect()), 600);
+    setTimeout(() => gone.forEach(l => l.gain.disconnect()), PAUSE_FADE_S * 1000 + 500);
   }
   get isPaused(): boolean { return this.paused; }
   /** Start again from a bar of the wanted state (a fresh phrase, faded in). */
