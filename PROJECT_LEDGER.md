@@ -9647,3 +9647,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - The forecast is routed to E1/S2. Training at Lv 40 (about 754K gold to the cap) is routed to E1.
 - Evidence: the advice tests pass 18/18; tsc 0; full vitest 3545 passed. [Work log](worklogs/claude/20261226-claude-h1-014.md).
 
+<!-- change: 20261226-claude-v1-e6-018 -->
+### 20261226-claude-v1-e6-018 — E6: town.e2e "opens on the free hire" with the walkthrough on
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Branch fast-forwarded to claude/v1-build d9bb42ef. With `intro` on, the Town shows only Dungeons until the walkthrough's Tavern beat, by design. The spec now skips the tour, flushes the save and reloads under `featureOn('intro')`, then asserts the free hire as before. The coach layer ignores targets scrolled off sideways. Evidence: town.e2e phone 2 passed with and without `VITE_PREVIEW=1`; tsc 0; intro tests 24 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-018.md).

@@ -113,7 +113,7 @@ function useTargetBox(groups: readonly (readonly string[])[]): { index: number; 
       let hit: { index: number; el: Element; box: Box } | null = null;
       groups.some((selectors, index) => selectors.some(sel => Array.from(document.querySelectorAll(sel)).some(el => {
         const r = el.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) return false;
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) return false; // off screen either way (the Town's street scrolls sideways)
         hit = { index, el, box: { left: r.left, top: r.top, width: r.width, height: r.height } };
         return true;
       })));
