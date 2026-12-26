@@ -130,7 +130,7 @@ function signContract(c: CompanyState, kind: 'legendary' | 'mythic', opts: Contr
   const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT;
   const artPool = contractPool(opts.artReady); // v0.8 WP-07
   if (!artPool.length) fail(contractArtBlock(opts.artReady)!);
-  if (!crewGradeOpen(c, kind)) fail(whyCapped(c, 'crewGrade')!); // v1 E8: legendary crew open at D9, mythic at D11
+  if (!crewGradeOpen(c, kind)) fail(whyCapped(c, 'crewGrade', kind)!); // v1 E8: legendary crew open at D9, mythic at D11
   if ((c.gems ?? 0) < terms.gems) fail(`A ${kind === 'mythic' ? 'Mythic' : 'Hiring'} Contract costs ${terms.gems} gems.`);
   const rng = createRng(c.seed, `v07-${kind}-contract:${c.nextUid}`);
   const owned = ownedTypes(c, kind === 'mythic' ? 'mythic' : undefined);
@@ -157,7 +157,7 @@ export const mythicContract = (c: CompanyState, opts?: ContractOptions): Company
 export function grantMythic(c: CompanyState, uid: string): CompanyState {
   const m = c.monsters.find(x => x.uid === uid) ?? fail('No such monster.');
   if (monsterRarity(m!) === 'mythic') fail('Already mythic.');
-  if (!crewGradeOpen(c, 'mythic')) fail(whyCapped(c, 'crewGrade')!); // v1 E8: rewards and events obey the cap too
+  if (!crewGradeOpen(c, 'mythic')) fail(whyCapped(c, 'crewGrade', 'mythic')!); // v1 E8: rewards and events obey the cap too
   return { ...c, monsters: c.monsters.map(x => (x.uid === uid ? { ...x, rarity: 'mythic' as const } : x)) };
 }
 
@@ -195,7 +195,7 @@ export function promotePreview(c: CompanyState, keepUid: string, donorUids: read
   const keep = c.monsters.find(m => m.uid === keepUid) ?? fail('No such monster.');
   const from = monsterRarity(keep!);
   const to = promotionTarget(from) ?? fail('A Merger reaches epic at most. Legendary and mythic come from contracts.');
-  if (!crewGradeOpen(c, to!)) fail(whyCapped(c, 'crewGrade')!); // v1 E8 caps
+  if (!crewGradeOpen(c, to!)) fail(whyCapped(c, 'crewGrade', to!)!); // v1 E8 caps
   const ids = [...new Set(donorUids)];
   if (ids.length !== 2 || ids.includes(keepUid)) fail('A Merger takes the kept employee plus two others.') /* v0.8 WP-14 */;
   const donors = ids.map(uid => c.monsters.find(m => m.uid === uid) ?? fail('No such monster.'));

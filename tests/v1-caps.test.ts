@@ -2,11 +2,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  CAP_KINDS, CAP_TABLE, capDungeon, capFor, capRow, gradeCap, isFrozen, itemFrozen, monsterFrozen, monsterLevelCapFor,
+  CAP_KINDS, CAP_TABLE, capDungeon, capFor, capRow, gradeCap, gradeOpensAt, isFrozen, itemFrozen, monsterFrozen, monsterLevelCapFor,
   rankCapped, setCaps, whyCapped,
 } from '../src/v04/engine/caps';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
-import { MAX_RANK, MONSTER_LEVEL_CAP } from '../src/v04/engine/data';
+import { MONSTER_LEVEL_CAP } from '../src/v04/engine/data';
 import { monsterRarity } from '../src/v04/engine/recruit';
 import { decodeSave } from '../src/v04/engine/save';
 import { MONSTER_RARITIES, RARITY_IDS } from '../src/v04/engine/types';
@@ -25,11 +25,17 @@ describe('v1 E8 caps: the table', () => {
     expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(gradeCap)).toEqual([
       'common', 'common', 'uncommon', 'uncommon', 'rare', 'rare', 'epic', 'epic', 'legendary', 'legendary', 'mythic', 'mythic', 'mythic']);
     expect(gradeCap(40)).toBe('mythic');
+    expect(['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'].map(r => gradeOpensAt('crewGrade', r))).toEqual([1, 3, 5, 7, 9, 11]);
   });
-  it('monster level about 15 at D1 and 30 at D2, and every column only rises', () => {
-    expect(capRow(1).monsterLevel).toBe(15);
-    expect(capRow(2).monsterLevel).toBe(30);
-    for (let d = 2; d <= CAP_TABLE.length + 5; d++) {
+  it('approved option D: level 15 a dungeon to 90 at D6, then +10; rank max(2, 1 + ⌈n/2⌉); absurd gear at D13', () => {
+    expect([1, 2, 6, 7, 13, 14].map(d => capRow(d).monsterLevel)).toEqual([15, 30, 90, 100, 160, 170]);
+    expect([1, 6, 7, 13].map(d => capRow(d).gearLevel)).toEqual([15, 90, 100, 100]);
+    expect([1, 2, 3, 4, 5, 13, 21, 40].map(d => capRow(d).rank)).toEqual([2, 2, 3, 3, 4, 8, 12, 12]);
+    expect([1, 3, 5, 7, 9, 11, 13].map(d => capRow(d).gearGrade)).toEqual(['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'absurd']);
+    expect(capRow(14).crewGrade).toBe('mythic');
+  });
+  it('every column only rises, dungeon to dungeon', () => {
+    for (let d = 2; d <= 30; d++) {
       const a = capRow(d - 1), b = capRow(d);
       expect(MONSTER_RARITIES.indexOf(b.crewGrade)).toBeGreaterThanOrEqual(MONSTER_RARITIES.indexOf(a.crewGrade));
       expect(MONSTER_RARITIES.indexOf(b.tavernTier)).toBeGreaterThanOrEqual(MONSTER_RARITIES.indexOf(a.tavernTier));
@@ -39,17 +45,14 @@ describe('v1 E8 caps: the table', () => {
       expect(b.rank).toBeGreaterThanOrEqual(a.rank);
     }
   });
-  it('the Tavern never rolls a type tier above the crew grade, and never legendary or mythic', () => {
-    for (let d = 1; d <= 20; d++) {
+  it('the Tavern rolls a tier one dungeon after the grade opens, never above it, and never legendary or mythic', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 13].map(d => capRow(d).tavernTier)).toEqual(['common', 'common', 'common', 'uncommon', 'uncommon', 'rare', 'rare', 'epic', 'epic']);
+    for (let d = 1; d <= 30; d++) {
       const r = capRow(d);
       expect(MONSTER_RARITIES.indexOf(r.tavernTier)).toBeLessThanOrEqual(MONSTER_RARITIES.indexOf(r.crewGrade));
       expect(['legendary', 'mythic']).not.toContain(r.tavernTier);
     }
-  });
-  it('the top of the table meets the rank rule: rank 12 and level 300 (25 × 12) by D13', () => {
-    expect(capRow(13).rank).toBe(MAX_RANK);
-    expect(capRow(13).monsterLevel).toBe(MONSTER_LEVEL_CAP(MAX_RANK));
-    expect(capRow(14).monsterLevel).toBe(325);
+    expect(CAP_TABLE).toHaveLength(13);
   });
 });
 
@@ -88,14 +91,18 @@ describe('v1 E8 caps: whyCapped lines', () => {
     expect(whyCapped(atDungeon(c, 8), 'crewGrade')).toBe('Legendary crew open at Dungeon 9');
     expect(whyCapped(atDungeon(c, 11), 'crewGrade')).toBeNull();
     expect(whyCapped(c, 'tavernTier')).toBe('Uncommon hires join the Tavern at Dungeon 4');
-    expect(whyCapped(c, 'gearGrade')).toBe('Rare gear opens at Dungeon 3');
+    expect(whyCapped(c, 'gearGrade')).toBe('Uncommon gear opens at Dungeon 3');
+    expect(whyCapped(c, 'gearGrade', 'rare')).toBe('Rare gear opens at Dungeon 5');
+    expect(whyCapped(c, 'gearGrade', 'common')).toBeNull();
+    expect(whyCapped(atDungeon(c, 11), 'gearGrade')).toBe('Absurd gear opens at Dungeon 13');
+    expect(whyCapped(c, 'crewGrade', 'mythic')).toBe('Mythic crew open at Dungeon 11');
     expect(whyCapped(c, 'monsterLevel')).toBe('Crew levels past 15 open at Dungeon 2');
-    expect(whyCapped(c, 'gearLevel')).toBe('Gear levels past 10 open at Dungeon 2');
-    expect(whyCapped(atDungeon(c, 10), 'gearLevel')).toBeNull();
-    expect(whyCapped(c, 'rank')).toBe('Rank 3 opens at Dungeon 2');
+    expect(whyCapped(c, 'gearLevel')).toBe('Gear levels past 15 open at Dungeon 2');
+    expect(whyCapped(atDungeon(c, 7), 'gearLevel')).toBeNull();
+    expect(whyCapped(c, 'rank')).toBe('Rank 3 opens at Dungeon 3');
     // An old save already over the cap is told about the rank it would file for next.
-    expect(whyCapped({ ...c, rank: 5 }, 'rank')).toBe('Rank 6 opens at Dungeon 5');
-    expect(whyCapped(atDungeon(c, 11), 'rank')).toBeNull();
+    expect(whyCapped({ ...c, rank: 5 }, 'rank')).toBe('Rank 6 opens at Dungeon 9');
+    expect(whyCapped(atDungeon(c, 21), 'rank')).toBeNull();
   });
 });
 

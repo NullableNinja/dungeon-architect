@@ -228,7 +228,7 @@ export function renewCareer(c: CompanyState, uid: string): CompanyState {
   const m = findMonster(c, uid);
   const cap = monsterLevelCap(c, m);
   if (m.level < cap) fail(`Career Renewal opens at the level cap (${cap}).`);
-  if (!crewGradeOpen(c, monsterRarity(m))) fail(whyCapped(c, 'crewGrade') ?? 'This employee is over the crew grade cap.'); // v1 E8: frozen
+  if (!crewGradeOpen(c, monsterRarity(m))) fail(whyCapped(c, 'crewGrade', monsterRarity(m)) ?? 'This employee is over the crew grade cap.'); // v1 E8: frozen
   if (isRaiding(c)) fail('Career Renewal waits until the raid is over.');
   const stars = renewalStars(m), cost = renewalCost(stars);
   if (c.souls < cost) fail(`Career Renewal costs ${cost} souls.`);

@@ -95,7 +95,7 @@ export function hireUnplaced(c: CompanyState, index: number, opts: { voucher?: b
   if (!type) fail('No candidate in that spot.');
   // v0.7 roster: the price follows the recruit's rarity (×1 / ×2 / ×4 / ×8), and the recruit keeps that rarity.
   const identity = tavernOffers(c)[index]!, rarity = tavernRarities(c)[index]!;
-  if (!crewGradeOpen(c, rarity)) fail(whyCapped(c, 'crewGrade')!); // v1 E8: an offer an older save kept over the cap
+  if (!crewGradeOpen(c, rarity)) fail(whyCapped(c, 'crewGrade', rarity)!); // v1 E8: an offer an older save kept over the cap
   const cost = hireCostFor(c, type!, rarity);
   if (opts.voucher && exitVouchers(c) <= 0) fail('No Exit Interview voucher to use.');
   if (opts.voucher && cost === 0) fail('This hire is already free. Keep the voucher.');
@@ -169,7 +169,7 @@ export function levelItem(c: CompanyState, itemUid: string): CompanyState {
   if (c.rank < UNLOCKS.forgeUpgrade) fail(`Forge upgrades open at rank ${UNLOCKS.forgeUpgrade}.`); // v0.8 WP-14: rank-1 bones sink
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
   if (item!.level >= GEAR_MAX_LEVEL) fail('Already at level 100.');
-  if (item!.level >= gearLevelCapFor(c, item!)) fail((gearGradeOpen(c, item!.rarity) ? whyCapped(c, 'gearLevel') : whyCapped(c, 'gearGrade')) ?? 'At this dungeon\'s gear level cap.'); // v1 E8
+  if (item!.level >= gearLevelCapFor(c, item!)) fail((gearGradeOpen(c, item!.rarity) ? whyCapped(c, 'gearLevel') : whyCapped(c, 'gearGrade', item!.rarity)) ?? 'At this dungeon\'s gear level cap.'); // v1 E8
   const { gold, bones } = levelItemCost(item!);
   if ((c.bones ?? 0) < bones) fail(`Not enough bones (${bones} needed).`);
   const paid = spend(c, gold);
@@ -211,7 +211,7 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   if (index === RARITY_IDS.length - 1) fail('Absurd is as absurd as it gets.');
   const next = RARITY_IDS[index + 1]!;
   if (next === 'absurd' && c.rank < UNLOCKS.absurdMerge) fail(`Absurd merges unlock at rank ${UNLOCKS.absurdMerge}.`);
-  if (!gearGradeOpen(c, next)) fail(whyCapped(c, 'gearGrade')!); // v1 E8 caps
+  if (!gearGradeOpen(c, next)) fail(whyCapped(c, 'gearGrade', next)!); // v1 E8 caps
   const others = mergeCandidates(c, itemUid);
   if (others.length < 2) fail('Merging needs three copies of the same item and rarity that are unlocked and not worn by another monster.');
   const level = carriedLevel(Math.max(item!.level, ...others.map(o => o.level)), item!.rarity, next); // v0.8 X-09

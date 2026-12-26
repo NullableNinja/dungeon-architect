@@ -6191,3 +6191,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-decisions-008 -->
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
+
+<!-- change: 20261226-claude-v1-e8-004 -->
+### 20261226-claude-v1-e8-004 — E8: the approved cap numbers (option D) behind `featureOn('caps')`
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Merged `claude/v1-build` (features.ts), and the caps now read `featureOn('caps')`.
+- Numbers (lead-approved, doc 70 §3.6.4–3.6.5):
+  - crew grades every two dungeons, common D1 to mythic D11; absurd gear at D13;
+  - level cap 15 a dungeon to 90 at D6, then +10 a dungeon;
+  - rank cap max(2, 1 + ⌈n/2⌉).
+- Agreed finer step: the Tavern rolls a tier's types one dungeon after the grade opens.
+- `whyCapped(c, kind, want?)` names the asked-for grade.
+- Evidence: a 3 h simulated company stays playable with caps on; tsc 0; vitest 2656 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-004.md).

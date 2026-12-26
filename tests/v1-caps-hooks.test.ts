@@ -11,6 +11,7 @@ import { careerView } from '../src/v04/engine/promotion';
 import { monsterRarity } from '../src/v04/engine/recruit';
 import { grantMythic, hireContract, mythicContract, promotePreview, promotionTarget, recruitLevel } from '../src/v04/engine/roster';
 import { decodeSave } from '../src/v04/engine/save';
+import { simulatePacing } from '../src/v04/engine/simulate';
 import { openChest } from '../src/v04/engine/treasury';
 import { MONSTER_RARITIES, RARITY_IDS, type MonsterInstance } from '../src/v04/engine/types';
 
@@ -62,7 +63,7 @@ describe('v1 E8 hooks: crew', () => {
   it('rewards and events: grantMythic waits for D11', () => {
     setCaps(true);
     const c = newCompany('caps-grant');
-    expect(() => grantMythic(c, 'm:1')).toThrow('Uncommon crew open at Dungeon 3');
+    expect(() => grantMythic(c, 'm:1')).toThrow('Mythic crew open at Dungeon 11');
     expect(monsterRarity(grantMythic(atDungeon(c, 11), 'm:1').monsters[0]!)).toBe('mythic');
   });
   it('promotion by Merger: common → uncommon waits for D3; promotionTarget says so given the company', () => {
@@ -96,17 +97,18 @@ describe('v1 E8 hooks: crew', () => {
     for (const m of after.monsters) expect(monsterFrozen(after, m, monsterRarity(m))).toBe(true);
     // At D9 the legendary thaws and levels again (to the D9 cap, under the rank rule of 100).
     expect(addXp(atDungeon(c, 9), ['m:2'], 1e12).monsters[1]!.level).toBe(100);
-    expect(() => renewCareer(rich(c), 'm:2')).toThrow('Uncommon crew open at Dungeon 3');
+    expect(() => renewCareer(rich(c), 'm:2')).toThrow('Legendary crew open at Dungeon 9');
   });
 });
 
 describe('v1 E8 hooks: rank', () => {
-  it('promotion waits for the dungeon: rank 3 opens at D2', () => {
+  it('promotion waits for the dungeon: rank 3 opens at D3', () => {
     setCaps(true);
     const c = promotable(newCompany('caps-rank'), 2);
-    expect(() => promote(c)).toThrow('Rank 3 opens at Dungeon 2');
-    expect(careerView(c)).toMatchObject({ ready: false, capped: 'Rank 3 opens at Dungeon 2' });
-    expect(promote(atDungeon(c, 2)).rank).toBe(3);
+    expect(() => promote(c)).toThrow('Rank 3 opens at Dungeon 3');
+    expect(careerView(c)).toMatchObject({ ready: false, capped: 'Rank 3 opens at Dungeon 3' });
+    expect(() => promote(atDungeon(c, 2))).toThrow('Rank 3 opens at Dungeon 3');
+    expect(promote(atDungeon(c, 3)).rank).toBe(3);
     setCaps(false);
     expect(promote(c).rank).toBe(3);
     expect(careerView(c).capped).toBeNull();
@@ -118,8 +120,11 @@ describe('v1 E8 hooks: gear', () => {
     setCaps(true);
     const c = newCompany('caps-gear');
     const got = grantItem(c, 'discount_wooden_sword', 'legendary', 50, { stat: 'atk', value: 999 }).inventory.at(-1)!;
-    expect(got).toMatchObject({ rarity: 'uncommon', level: 10 });
-    expect(got.affix!.value).toBeLessThan(999);
+    expect(got).toMatchObject({ rarity: 'common', level: 15 });
+    expect(got.affix).toBeUndefined(); // commons hold no bonus line
+    const d3 = grantItem(atDungeon(c, 3), 'discount_wooden_sword', 'legendary', 50, { stat: 'atk', value: 999 }).inventory.at(-1)!;
+    expect(d3).toMatchObject({ rarity: 'uncommon', level: 45 });
+    expect(d3.affix!.value).toBeLessThan(999);
     expect(grantItem(c, 'discount_wooden_sword', 'common', 3).inventory.at(-1)).toMatchObject({ rarity: 'common', level: 3 });
     const chest = openChest(rich(c), 'legendary');
     for (const i of chest.items) expect(RARITY_IDS.indexOf(i.rarity)).toBeLessThanOrEqual(capFor(c, 'gearGrade'));
@@ -130,16 +135,17 @@ describe('v1 E8 hooks: gear', () => {
     setCaps(true);
     let c = rich({ ...newCompany('caps-forge'), rank: 3 });
     c = { ...c, inventory: [
-      { uid: 'i:a', defId: 'discount_wooden_sword', rarity: 'common', level: 10 },
+      { uid: 'i:a', defId: 'discount_wooden_sword', rarity: 'common', level: 15 },
       { uid: 'i:b', defId: 'discount_wooden_sword', rarity: 'epic', level: 1 },
       ...[0, 1, 2].map(k => ({ uid: `i:u${k}`, defId: 'discount_wooden_sword', rarity: 'uncommon' as const, level: 1 })),
     ] };
-    expect(() => levelItem(c, 'i:a')).toThrow('Gear levels past 10 open at Dungeon 2');
-    expect(levelItem(atDungeon(c, 2), 'i:a').inventory[0]!.level).toBe(11);
-    expect(() => levelItem(c, 'i:b')).toThrow('Rare gear opens at Dungeon 3'); // epic at D1: kept, frozen
-    expect(() => mergeItems(c, 'i:u0')).toThrow('Rare gear opens at Dungeon 3');
+    expect(() => levelItem(c, 'i:a')).toThrow('Gear levels past 15 open at Dungeon 2');
+    expect(levelItem(atDungeon(c, 2), 'i:a').inventory[0]!.level).toBe(16);
+    expect(() => levelItem(c, 'i:b')).toThrow('Epic gear opens at Dungeon 7'); // epic at D1: kept, frozen
+    expect(() => mergeItems(c, 'i:u0')).toThrow('Rare gear opens at Dungeon 5');
     expect(autoMerge(c).merges).toEqual([]);
-    expect(autoMerge(atDungeon(c, 3)).merges).toEqual([{ defId: 'discount_wooden_sword', from: 'uncommon', to: 'rare' }]);
+    expect(autoMerge(atDungeon(c, 4)).merges).toEqual([]);
+    expect(autoMerge(atDungeon(c, 5)).merges).toEqual([{ defId: 'discount_wooden_sword', from: 'uncommon', to: 'rare' }]);
   });
 });
 
@@ -156,4 +162,18 @@ describe('v1 E8 hooks over the golden saves', () => {
       expect(m.level).toBeLessThanOrEqual(Math.max(before.level, monsterLevelCap(c, before)));
     });
   });
+});
+
+describe('v1 E8: the game still plays with the caps on (the preview build runs every switch on)', () => {
+  it('a 3-hour simulated company with the caps on opens new dungeons, wins raids and never breaks a cap', () => {
+    setCaps(true);
+    const r = simulatePacing('caps-play', 3);
+    expect(r.wins).toBeGreaterThan(10);
+    expect(r.company.dungeons.length).toBeGreaterThanOrEqual(2);
+    const c = r.company;
+    for (const m of c.monsters) expect(m.level).toBeLessThanOrEqual(monsterLevelCap(c, m));
+    for (const i of c.inventory) expect(RARITY_IDS.indexOf(i.rarity)).toBeLessThanOrEqual(capFor(c, 'gearGrade'));
+    for (const m of c.monsters) expect(MONSTER_RARITIES.indexOf(monsterRarity(m))).toBeLessThanOrEqual(capFor(c, 'crewGrade'));
+    expect(c.rank).toBeLessThanOrEqual(capFor(c, 'rank'));
+  }, 120_000);
 });
