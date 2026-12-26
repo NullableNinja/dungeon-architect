@@ -4,7 +4,7 @@
 // Intel. It is a hard stop: nothing here starts another visit. Copy is draft for the narrative owner.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { VISIT, nextVoucherIn, type FieldReport } from '../../engine/siteVisit';
+import { VISIT, foeLabel, nextVoucherIn, type FieldReport } from '../../engine/siteVisit';
 import { TIMELINE_KEY } from '../../engine/siteVisitCore';
 import { VISIT_CARDS, visitCard, type DayKind } from '../../engine/siteVisitData';
 import { KIND_NAME, cardName } from '../../engine/siteVisitText';
@@ -26,7 +26,7 @@ export function momentLine(r: Pick<FieldReport, 'moment' | 'build' | 'agent'>): 
   const merger = (r.build ?? []).map(id => visitCard(id)).find(k => k?.merger?.active === m.by);
   const card = merger ?? VISIT_CARDS.find(k => k.active === m.by);
   const who = card ? cardName(card.id) : r.agent.name;
-  return `${who} hit ${m.foe} for ${abbreviate(m.n)}`;
+  return `${who} hit ${foeLabel(m.foe)} for ${abbreviate(m.n)}`;
 }
 
 /** A number that counts up from 0 once (a stagger per row); still under reduced motion. */

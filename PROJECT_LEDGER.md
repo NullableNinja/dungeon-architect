@@ -5425,3 +5425,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 1 of the v0.31 hotfix.
 - `src/v04/ui/V04App.tsx`: the build stamp's line "Compare this with the latest release Claude announces…" is replaced by "Version 0.30.0" (package.json), with the build label kept in small type. No other player-visible text in src names Claude, ChatGPT or Codex (comment-stripped scan). The handbook.json `drafts.note` is never rendered.
 - Regression test `tests/hotfix-v031.test.tsx` (Settings stamp + source scan) failed before and passes after; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-001.md).
+
+<!-- change: 20261226-claude-hotfix-002 -->
+### 20261226-claude-hotfix-002 — the Field Report and share card name the rival's staff, never a raw monster id
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 2 of the v0.31 hotfix.
+- Cause: `foeCombatant` named an unnamed foe by its id, so the best moment read "… hit chimera_liaison for …". Fix: `foeName` (display name) for the battle unit and the day note; `foeLabel` in `momentLine` maps an older save's stored id. The timeline, loss story and notes checked clean.
+- Regression tests in `tests/hotfix-v031.test.tsx` (every foe tier; report and share card) failed before and pass after. The P6 replay test now maps names back to ids before fingerprinting: 85/85 identical event for event (names only changed). tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-002.md).

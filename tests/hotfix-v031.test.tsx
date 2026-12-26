@@ -8,6 +8,17 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { V04_SAVE_KEY } from '../src/v04/engine/save';
 import { resetGuide } from '../src/v04/ui/guide/queue';
 import { BUILD } from '../src/v04/ui/buildInfo';
+import { newCompany, type CompanyState } from '../src/v04/engine/company';
+import { newDungeon } from '../src/v04/engine/dungeon';
+import { pickAppearance } from '../src/v04/engine/appearances';
+import { monsterText } from '../src/v04/engine/content';
+import { beginVisit, deptAt, foeCombatant, playOut, reportOf, type FieldReport } from '../src/v04/engine/siteVisit';
+import { FOE_POOLS } from '../src/v04/engine/siteVisitData';
+import { FieldReportV2, shareInput } from '../src/v04/ui/siteVisit/FieldReport';
+import { layoutVisitCard } from '../src/v04/ui/siteVisit/visitShareCard';
+
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
 
@@ -66,3 +77,55 @@ describe('hotfix-001: no player-visible source text names Claude, ChatGPT or Cod
     expect(hits).toEqual([]);
   });
 });
+
+describe('hotfix-002: the Field Report names the rival\u2019s staff, never by a raw monster id', () => {
+  const SNAKE = /\b[a-z]+(?:_[a-z0-9]+)+\b/;
+  const agent = { card: 'card-knight', cls: 'knight' as const, name: 'Agent Test', look: pickAppearance('knight', 'x') };
+  const company = (): CompanyState => {
+    const c = newCompany('hotfix-002');
+    const done = [1, 2, 3].map(n => ({ ...(n === 1 ? c.dungeons[0]! : newDungeon(c.seed, n, 0)), cleared: true }));
+    const base: CompanyState = { ...c, dungeons: [...done, { ...newDungeon(c.seed, 4, 0), raidsWon: 3 }], seen: ['orientation', 'forks', 'cards', 'unlocks:baseline'] };
+    return { ...base, siteVisits: deptAt(base, 0)! };
+  };
+  const every = FOE_POOLS.flatMap((pool, tier) => pool.map(type => ({ tier, type })));
+
+  it('every foe of every tier fights under its display name', () => {
+    expect(FOE_POOLS.length).toBeGreaterThanOrEqual(5);
+    for (const { type } of every) {
+      const u = foeCombatant({ type, scale: 1, hp: 1, hit: 1, role: 'foe' }, 0);
+      expect(u.name, type).toBe(monsterText(type).name);
+      expect(u.name, type).not.toMatch(SNAKE);
+    }
+  });
+
+  it('a Field Report and its share card, with a best moment against each tier\u2019s foes, show no snake_case id', () => {
+    const c = playOut(beginVisit(company(), agent, 0));
+    const r0 = reportOf(c, 0);
+    let host: HTMLDivElement | null = null, root: Root | null = null;
+    try {
+      host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+      for (const { type } of every) {
+        // A fight this build ran (the unit's name), and an older save that stored the raw id.
+        for (const foe of [foeCombatant({ type, scale: 1, hp: 1, hit: 1, role: 'foe' }, 0).name, type]) {
+          const r: FieldReport = { ...r0, moment: { d: 3, n: 1234, foe } };
+          reactAct(() => root!.render(<FieldReportV2 r={r} company={c} reduced onFile={() => {}} />));
+          const text = document.body.textContent ?? '';
+          expect(text, `${type} (${foe})`).toContain(`hit ${monsterText(type).name} for`);
+          expect(text.match(SNAKE)?.[0], `${type} (${foe})`).toBeUndefined();
+          const { input, art } = shareInput(r);
+          const card = layoutVisitCard(input, art).filter(o => o.op === 'text').map(o => (o as { text: string }).text).join(' ');
+          expect(card.match(SNAKE)?.[0], `share card: ${type} (${foe})`).toBeUndefined();
+        }
+      }
+    } finally { if (root) reactAct(() => root!.unmount()); host?.remove(); document.body.innerHTML = ''; }
+  }, 60_000);
+
+  it('the visit\u2019s notes and the battle log name foes by display name', () => {
+    const c = playOut(beginVisit(company(), agent, 0));
+    const v = c.siteVisit!;
+    const lines = v.notes.map(n => n.s).join('\n');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const { type } of every) expect(lines, type).not.toContain(type);
+  });
+});
+
