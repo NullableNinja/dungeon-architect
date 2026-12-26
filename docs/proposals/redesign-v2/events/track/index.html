@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live events · Milestone track · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../_shared/ev.css">
+<style>
+  .tr-list { display: grid; gap: 6px; padding-bottom: var(--s4); }
+  .tr-row { position: relative; display: grid; grid-template-columns: 36px 44px 1fr auto; gap: var(--s2); align-items: center; min-height: 56px; padding: 4px var(--s2); border-radius: var(--r-card);
+    background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .tr-row img { width: 40px; height: 40px; }
+  .tr-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-tab); font: 400 var(--t-h2)/1 var(--f-hand); }
+  .tr-t { font: 800 var(--t-body)/1.15 var(--f-body); } .tr-m { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .tr-row.is-done { background: var(--surface-tab); box-shadow: none; } .tr-row.is-done .tr-t { color: var(--text-2); }
+  .tr-row.is-ready { background: var(--surface-note); box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-2); }
+  .tr-row.is-big { box-shadow: inset 0 0 0 2px var(--role-premium), var(--lift-1); }
+  .tr-stamp { width: 56px; height: 40px; background: url('../../kit/art/ui/stamp-claimed.webp') center / contain no-repeat; transform: rotate(-10deg); opacity: .9; }
+  .tr-env { position: absolute; left: 70px; top: 4px; width: 22px !important; height: 22px !important; }
+  .tr-head { display: grid; gap: 6px; padding: var(--s2) var(--gutter); background: var(--surface-room); }
+</style>
+</head>
+<body>
+<script src="../_shared/ev.js"></script>
+<script>
+window.ROOM = {
+  lane: 'events', id: 'event-track', title: 'Milestone track', type: 'list',
+  summary: 'The 30 steps of this week\'s event. Every reward is priced from R (one won raid at your newest dungeon) when you claim it, so the same table means +164 gold at D1 and +12K gold at D13, and pushing the frontier mid-week grows every step still ahead. Board Meetings\' directive envelopes sit on steps 5, 10, 15, 20, 25 and 30.',
+  why: 'Brownie Points fill the track. Each step pays once; anything unclaimed is paid automatically when the week ends.',
+  states: [['fresh', 'Fresh (D1)'], ['3h', '3 h (D3) · 2 ready'], ['20h', '20 h (D13) · done']],
+  data: { fresh: { ...EV.state.fresh, claimed: 4 }, '3h': { ...EV.state['3h'], claimed: 17 }, '20h': { ...EV.state['20h'], claimed: 30, env: 5 } },
+  render(state, d, K) {
+    const reached = EV.stepAt(d.bp); const ready = reached - d.claimed;
+    const rows = EV.track.map((s) => {
+      const cls = s.n <= d.claimed ? 'is-done' : s.n <= reached ? 'is-ready' : '';
+      const right = s.n <= d.claimed ? '<span class="tr-stamp" aria-label="Claimed"></span>' : s.n <= reached ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="claim" data-n="${s.n}">Claim</button>` : `<span class="tr-m">${K.fmt(EV.cum[s.n - 1])} BP</span>`;
+      return `<div class="tr-row ${cls}${s.big ? ' is-big' : ''}" id="st-${s.n}"><span class="tr-n">${s.n}</span>${K.icon(EV.stepIcon(s), '')}${s.directive ? K.icon(EV.icon.directive, 'Directive envelope', 'ds-art tr-env') : ''}<span><span class="tr-t">${EV.reward(s, d, K)}</span><span class="tr-m" style="display:block">${s.directive ? 'Plus a Board directive envelope' : s.kind === 'gold' ? 'Priced at your newest dungeon' : s.big ? 'Returns next rotation' : '&nbsp;'}</span></span>${right}</div>`;
+    }).join('');
+    const into = reached >= 30 ? 1 : (d.bp - (EV.cum[reached - 1] || 0)) / EV.track[reached].cost;
+    const overflow = reached >= 30 ? `<div class="k-notice"><p>Track done · ${d.env} Overtime Envelopes opened · next at ${K.fmt(Math.round(600 * 1.1 ** d.env))} BP</p></div>` : '';
+    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('Events', 'Shred Week track', { backHref: '../hub/index.html#' + state })}<div class="ds-body-host"><section class="k-room is-paper">` +
+      `<div style="flex:none;height:var(--title-h)"></div><div class="tr-head"><div class="ev-meter"><div class="ev-meter-row"><span>Step ${K.frac(reached, 30)} · ${ready > 0 ? ready + ' ready to claim' : 'keep landing on bins'}</span><b>${K.fmt(d.bp)} BP</b></div><div class="ev-bar"><i style="--v:${into.toFixed(3)}"></i></div></div>${overflow}</div>` +
+      `<div class="k-scroll"><div class="tr-list">${rows}</div></div>` +
+      `<div class="k-dock">${ready > 0 ? `<button type="button" class="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-act="claimAll" style="width:100%">Claim all ${ready} · ${EV.track.slice(d.claimed, reached).map((s) => EV.reward(s, d, K)).join(' · ')}</button>` : K.next({ title: reached >= 30 ? 'Overflow: one envelope every 600 BP' : `Next: ${EV.reward(EV.track[reached], d, K)}`, meta: reached >= 30 ? 'Small and endless; the big prizes are done' : `${K.fmt(EV.cum[reached] - d.bp)} BP · about ${Math.ceil((EV.cum[reached] - d.bp) / 175)} raids`, go: 'Defend', attrs: 'data-goto-room="../board/index.html#' + state + '"' })}</div>` +
+      `</section></div>${K.bar('town', { defend: { sub: 'D' + d.d } })}</div>`;
+  },
+  after(state, screen) { const el = screen.querySelector('.is-ready') || screen.querySelector(`#st-${Math.min(30, EV.stepAt(ROOM.data[state].bp) + 1)}`); const sc = screen.querySelector('.k-scroll'); if (el && sc) setTimeout(() => { sc.scrollTop = el.offsetTop - sc.offsetTop - 160; }, 60); },
+  act: {
+    claim(el, K) { const row = el.closest('.tr-row'); row.classList.remove('is-ready'); row.classList.add('is-done'); el.outerHTML = '<span class="tr-stamp ev-pop" aria-label="Claimed"></span>'; K.toast('Claimed · step ' + el.dataset.n); },
+    claimAll(el, K) { document.querySelectorAll('[data-act="claim"]').forEach((b) => { const row = b.closest('.tr-row'); row.classList.remove('is-ready'); row.classList.add('is-done'); b.outerHTML = '<span class="tr-stamp ev-pop" aria-label="Claimed"></span>'; }); K.toast('All ready steps claimed'); el.disabled = true; el.textContent = 'All claimed · keep landing on bins'; },
+  },
+  before: {},
+  notes: {
+    confusing: ['No weekly goal exists today; progress lives in five separate trays (AUDIT F-02).'],
+    changed: ['One 30-step track, costs rising 200 → 600 BP (12,000 BP). The simulator: a 3 × 20 min player finishes on day 5; a continuous player on day 1 and then opens small Overtime Envelopes, each 10% dearer than the last.', 'Rewards read R at claim time, so they are the same share of raid gold at D1 and D40 (simulator §3: 10–15% for daily players, 5–7% for continuous).', 'Claim all in the dock with the totals (C14); claimable rows are the only mustard fills (LANGUAGE §6).', 'Nothing expires: unclaimed steps and leftover BP are paid at the Sunday finale.'],
+    taps: [['Claim a step', '—', 1], ['Claim all', '—', 1]],
+    perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room.' },
+    tommy: [{ rule: 'No weekly track exists.', proposal: '30 steps, finished by a daily 3 × 20 min player around day 5, overflow envelopes after.', why: 'A finishable goal every week; heavy players keep earning but cannot run away.' }],
+    links: EV.links,
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, STATES: true },
+};
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

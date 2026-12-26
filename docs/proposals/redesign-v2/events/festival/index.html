@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live events · The Party Floor (festival board) · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../_shared/ev.css">
+<style>
+  .fe-app { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--frame-dk); color: var(--text-on-dark); }
+  .fe-top { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; padding: 6px var(--gutter); min-height: 52px; background: var(--frame); }
+  .fe-top .ds-back { color: var(--text-on-dark); } .fe-top h1 { margin: 0; text-align: center; font: 400 var(--t-h1)/1 var(--f-brush); }
+  .fe-laps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px var(--gutter); background: var(--frame); }
+  .fe-lap { display: grid; justify-items: center; gap: 1px; padding: 4px 0; border-radius: var(--r-chit); background: rgb(255 250 240 / .08); font: 800 var(--t-caption)/1.1 var(--f-body); color: rgb(255 247 234 / .75); }
+  .fe-lap img { width: 26px; height: 26px; } .fe-lap.is-done { background: var(--role-crew-ink); color: var(--text-on-dark); } .fe-lap.is-next { background: var(--surface-note); color: var(--text); }
+  .fe-scene { position: relative; flex: 1; min-height: 0; background: radial-gradient(ellipse 60% 40% at 50% 50%, rgb(255 179 71 / .3), transparent 70%), url('../../kit/art/town/interior-tavern-base.webp') center / cover; }
+  .fe-scene::before { content: ''; position: absolute; inset: 0; background: rgb(20 14 12 / .4); }
+  .fe-t { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; display: grid; place-items: center; border-radius: 50%; background: var(--v9-page-hi); box-shadow: 0 3px 0 var(--edge-dk), var(--lift-2); }
+  .fe-t img { width: 34px; height: 34px; }
+  .fe-t[data-k='start'] { width: 60px; height: 60px; margin: -30px 0 0 -30px; background: var(--role-reward); }
+  .fe-t.is-hit { box-shadow: 0 0 0 4px var(--v9-ember-lt), var(--lift-2); }
+  .fe-pawn { position: absolute; z-index: 5; width: 52px; height: 52px; margin: -46px 0 0 -26px; transition: left 180ms var(--e-out), top 180ms var(--e-out); pointer-events: none; filter: drop-shadow(0 3px 2px rgb(0 0 0 / .5)); }
+  .fe-pawn img { width: 52px; height: 52px; }
+  [data-motion='reduced'] .fe-pawn { transition: none; }
+  .fe-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; text-align: center; width: 180px; }
+  .fe-die { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; background: var(--v9-page-hi); color: var(--text); font: 400 40px/1 var(--f-brush); box-shadow: 0 4px 0 var(--edge-dk), var(--lift-2); }
+  .fe-key { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px var(--gutter); background: var(--frame); }
+  .fe-key span { display: grid; grid-template-columns: 24px 1fr; gap: 4px; align-items: center; font: 700 var(--t-caption)/1.15 var(--f-body); color: rgb(255 247 234 / .85); }
+  .fe-key img { width: 24px; height: 24px; }
+  .fe-dock { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--s2); padding: var(--s2) var(--gutter) var(--s3); background: var(--frame); }
+  .fe-dock .ds-btn--primary { min-height: 60px; flex-direction: column; gap: 0; }
+</style>
+</head>
+<body>
+<script src="../_shared/ev.js"></script>
+<script>
+/* The Party Floor: a 20-space loop outside the raid board. One Raffle Ticket = one roll of a d6. Spaces pay from the shared
+   prize table's budget (a roll's average ≈ one mini-game play), laps pay a rising lap prize. */
+const KIND = {
+  start: { icon: 'ui/stamp-approved.webp', name: 'The Speech', pay: 'Lap prize' },
+  hat: { icon: EV.icon.party, name: 'Party hat', pay: 'Small prize' },
+  gift: { icon: 'ui/chest-supply_closed.webp', name: 'Gift table', pay: 'Medium prize' },
+  booth: { icon: 'ui/stat-card.webp', name: 'Photo booth', pay: '+1 Swag Bag' },
+  conga: { icon: '../../../../../src/v04/art/v05/v1/incident_team_building.webp', name: 'Conga line', pay: 'Move 3 more' },
+  karaoke: { icon: 'ui/ui-speed.webp', name: 'Karaoke', pay: 'Free roll' },
+  talk: { icon: EV.icon.coffee, name: 'Small talk', pay: '+1 Coffee' },
+  santa: { icon: '../../../../../src/v04/art/v05/town/boardroom-envelope-1.webp', name: 'Secret Santa', pay: '+2 ticket stubs' },
+};
+const LOOP = ['start', 'hat', 'talk', 'gift', 'hat', 'conga', 'santa', 'hat', 'booth', 'talk', 'hat', 'karaoke', 'gift', 'hat', 'santa', 'conga', 'talk', 'hat', 'gift', 'booth'];
+const LAPS = [['Medium', 'ui/chest-supply_closed.webp'], ['Large', 'ui/chest-rare_closed.webp'], ['Large', 'ui/chest-rare_closed.webp'], ['+2 Swag', '../../../../../src/v04/art/v05/town/boardroom-envelope-1.webp'], ['Jackpot', 'ui/chest-legendary_closed.webp']];
+let F = null;
+window.ROOM = {
+  lane: 'events', id: 'festival', title: 'The Party Floor (festival board)', type: 'board',
+  summary: 'The Office Party\'s festival screen: a separate 20-space loop outside the raid board (Capybara-festival style). Raffle Tickets roll its die; spaces pay prizes, Conga moves you on, Karaoke gives a free roll, and every lap past The Speech pays a lap prize that grows over five laps. Its average per ticket equals one Shredder drop, so the weekly budget does not change with the mini-game.',
+  why: 'Spend a Raffle Ticket to roll on the Party Floor. Every space pays; laps pay a bigger prize each time.',
+  states: [['3h', '3 h · lap 2'], ['20h', '20 h · lap 4']],
+  data: { '3h': { ...EV.state['3h'], lap: 1, pos: 6 }, '20h': { ...EV.state['20h'], lap: 3, pos: 15 } },
+  render(state, d, K) {
+    F = { d, K, pos: d.pos, lap: d.lap, tickets: d.tickets, rng: EV.rng(77 + d.lap), busy: false };
+    const W = 390, H = 470, cx = W / 2, cy = H / 2 - 6, rx = 160, ry = 196;
+    F.xy = LOOP.map((_, i) => { const a = Math.PI / 2 + (i / LOOP.length) * Math.PI * 2; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+    const tiles = LOOP.map((k, i) => `<span class="fe-t" data-i="${i}" data-k="${k}" style="left:${F.xy[i][0]}px;top:${F.xy[i][1]}px" aria-label="${KIND[k].name}: ${KIND[k].pay}">${K.icon(KIND[k].icon, '')}</span>`).join('');
+    const laps = LAPS.map(([l, ic], i) => `<span class="fe-lap${i < d.lap ? ' is-done' : i === d.lap ? ' is-next' : ''}">${K.icon(ic, '')}Lap ${i + 1}<br>${l}</span>`).join('');
+    const key = ['hat', 'gift', 'booth', 'conga', 'karaoke', 'talk', 'santa', 'start'].map((k) => `<span>${K.icon(KIND[k].icon, '')}${KIND[k].pay}</span>`).join('');
+    return `<div class="fe-app"><div class="fe-top"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-room="../hub/index.html#${state}">${K.svg.back}Events</button><h1>The Party Floor</h1><span class="ev-pill ev-pill--dark">${K.icon(EV.icon.ticket, '')}<span id="fe-t">${d.tickets}</span></span></div>` +
+      `<div class="fe-laps" id="fe-laps" aria-label="Lap prizes">${laps}</div>` +
+      `<div class="fe-scene k-scene">${tiles}<span class="fe-pawn" id="fe-pawn">${K.sprite('monsters/imp_marketing_a_04.webp', 'Your party animal')}</span>` +
+      `<div class="fe-mid"><div class="fe-die" id="fe-die">–</div><p class="ev-dark-why" id="fe-last">Attendance is mandatory. Fun is also mandatory.</p></div></div>` +
+      `<div class="fe-key">${key}</div>` +
+      `<div class="fe-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="roll"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Roll</span><span class="k-btn-sub">1 Raffle Ticket</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="roll5">Roll ×5</button></div></div>`;
+  },
+  after() { place(); },
+  act: { roll(el, K) { roll(K, 1); }, roll5(el, K) { roll(K, 5); } },
+  before: {},
+  notes: {
+    confusing: ['Nothing in the live game lives outside the raid board except Competitor Analysis; events had no screen of their own.'],
+    changed: ['A festival board outside the main board, visited with the same Raffle Tickets; the raid board still earns the tickets (stickers, Jackpot stubs, the track).', 'Lap prizes are a visible mini-track of their own (M11).', 'Space payouts are tuned so one roll averages one mini-game play (0.127 R gold + extras): swapping the week\'s mini-game never changes the economy.', 'Roll ×5 bulk (C14).'],
+    taps: [['Play the festival', '—', 2]],
+    perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room. Background is the Tavern interior from the kit as a stand-in for the party floor art.' },
+    tommy: [],
+    links: EV.links,
+  },
+  checklist: { C3: true, C4: true, C13: true, C14: true, C15: true, MO5: true, STATES: true },
+};
+function place() { const p = document.getElementById('fe-pawn'); if (!p) return; const [x, y] = F.xy[F.pos]; p.style.left = x + 'px'; p.style.top = y + 'px'; }
+function roll(K, n) {
+  if (F.busy) return; if (F.tickets <= 0) { K.toast('No Raffle Tickets · earn them on the raid board'); return; }
+  F.busy = true; F.tickets -= 1; document.getElementById('fe-t').textContent = F.tickets;
+  const face = 1 + Math.floor(F.rng() * 6); document.getElementById('fe-die').textContent = face;
+  move(K, face, () => { F.busy = false; if (n > 1) setTimeout(() => roll(K, n - 1), 400); });
+}
+function move(K, steps, done) {
+  const reduced = document.documentElement.dataset.motion === 'reduced'; let s = 0;
+  const hop = () => {
+    s += 1; F.pos = (F.pos + 1) % LOOP.length; place();
+    if (F.pos === 0) lapPrize(K);
+    if (s < steps) setTimeout(hop, reduced ? 30 : 190); else setTimeout(() => land(K, done), reduced ? 30 : 200);
+  };
+  setTimeout(hop, 150);
+}
+function land(K, done) {
+  const k = LOOP[F.pos]; const scr = document.querySelector('[data-screen]'); const tile = scr.querySelector(`.fe-t[data-i="${F.pos}"]`);
+  tile.classList.add('is-hit'); setTimeout(() => tile.classList.remove('is-hit'), 700);
+  const sr = scr.getBoundingClientRect(), b = tile.getBoundingClientRect(); const at = (t) => EV.float(scr, b.left - sr.left + b.width / 2, b.top - sr.top - 4, t);
+  const last = document.getElementById('fe-last');
+  const gold = (tier) => Math.round(EV.prizes.find((x) => x[0] === tier)[2] * F.d.R);
+  if (k === 'hat') { at('+' + K.fmt(gold('Small')) + ' gold'); last.textContent = 'Party hat · small prize'; done(); }
+  else if (k === 'gift') { at('+' + K.fmt(gold('Medium')) + ' gold'); last.textContent = 'Gift table · medium prize'; done(); }
+  else if (k === 'booth') { at('+1 Swag Bag'); last.textContent = 'Photo booth · a Swag Bag for the Binder'; done(); }
+  else if (k === 'talk') { at('+1 Coffee'); last.textContent = 'Small talk · +1 Coffee'; done(); }
+  else if (k === 'santa') { at('+2 stubs'); last.textContent = 'Secret Santa · two ticket stubs'; done(); }
+  else if (k === 'karaoke') { at('Free roll'); last.textContent = 'Karaoke · roll again, on the house'; const face = 1 + Math.floor(F.rng() * 6); document.getElementById('fe-die').textContent = face; setTimeout(() => move(K, face, done), 500); }
+  else if (k === 'conga') { at('Conga +3'); last.textContent = 'Conga line · three more spaces'; setTimeout(() => move(K, 3, done), 450); }
+  else done();
+}
+function lapPrize(K) {
+  const [label] = LAPS[Math.min(F.lap, 4)]; F.lap += 1; K.toast(`Lap ${F.lap} · ${label} prize`);
+  document.querySelectorAll('.fe-lap').forEach((el, i) => { el.classList.toggle('is-done', i < F.lap); el.classList.toggle('is-next', i === F.lap); });
+}
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

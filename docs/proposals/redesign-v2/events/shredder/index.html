@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live events · The Shredder (peg-drop) · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../_shared/ev.css">
+<style>
+  .sh-app { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--frame-dk); color: var(--text-on-dark); }
+  .sh-top { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; padding: 6px var(--gutter); min-height: 52px; background: var(--frame); }
+  .sh-top .ds-back { color: var(--text-on-dark); } .sh-top h1 { margin: 0; text-align: center; font: 400 var(--t-h1)/1 var(--f-brush); }
+  .sh-scene { position: relative; flex: 1; min-height: 0; background: radial-gradient(ellipse 80% 50% at 50% 0%, rgb(255 179 71 / .22), transparent 70%), url('../../kit/art/theme/blueprint.webp') center / 420px; }
+  .sh-machine { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: 340px; height: 470px; border-radius: 18px 18px 10px 10px; background: rgb(20 14 12 / .55); box-shadow: inset 0 0 0 3px var(--frame-hi), var(--lift-3); }
+  .sh-mouth { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); width: 88px; height: 20px; border-radius: 0 0 10px 10px; background: var(--frame-hi); }
+  .sh-peg { position: absolute; width: 14px; height: 6px; margin: -3px 0 0 -7px; border-radius: 3px; background: linear-gradient(var(--v9-page-hi), var(--v9-ink-3)); box-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+  .sh-peg.is-hit { background: var(--v9-ember-lt); box-shadow: 0 0 8px var(--v9-ember); }
+  .sh-ball { position: absolute; z-index: 4; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: url('../../kit/art/ui/texture-paper_aged.webp') center / 60px, var(--v9-page); box-shadow: inset -3px -3px 0 rgb(60 40 20 / .3), 0 2px 3px rgb(0 0 0 / .5);
+    transition: left 150ms cubic-bezier(.3,.7,.4,1), top 150ms cubic-bezier(.5,0,.8,.6); }
+  [data-motion='reduced'] .sh-ball { transition: none; }
+  .sh-slots { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
+  .sh-slot { display: grid; align-content: end; justify-items: center; height: 64px; padding-bottom: 4px; border-radius: 6px 6px 8px 8px; background: var(--frame-hi); font: 900 var(--t-caption)/1.1 var(--f-body); color: var(--text-on-dark); text-align: center; }
+  .sh-slot[data-t='Small'] { background: var(--v9-kraft-dk); } .sh-slot[data-t='Medium'] { background: var(--role-crew-ink); } .sh-slot[data-t='Large'] { background: var(--role-premium); } .sh-slot[data-t='Jackpot'] { background: var(--role-reward); color: var(--text); }
+  .sh-slot.is-win { animation: sh-win 600ms var(--e-pop) 2; box-shadow: 0 0 0 3px var(--v9-page-hi); }
+  @keyframes sh-win { 50% { transform: translateY(-6px); } }
+  [data-motion='reduced'] .sh-slot.is-win { animation: none; }
+  .sh-panel { display: grid; gap: var(--s2); padding: var(--s2) var(--gutter) var(--s3); background: var(--frame); }
+  .sh-panel .ev-prize > span { background: rgb(255 250 240 / .92); }
+  .sh-dock { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--s2); }
+  .sh-dock .ds-btn--primary { min-height: 60px; flex-direction: column; gap: 0; }
+  .sh-result { position: absolute; left: var(--gutter); right: var(--gutter); top: 40%; z-index: 8; display: grid; justify-items: center; gap: 4px; padding: var(--s3); border-radius: var(--r-card); background: var(--surface-note); color: var(--text); box-shadow: var(--lift-3); text-align: center; }
+  .sh-result h2 { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); }
+</style>
+</head>
+<body>
+<script src="../_shared/ev.js"></script>
+<script>
+const SLOTS = ['Jackpot', 'Large', 'Medium', 'Small', 'Small', 'Small', 'Medium', 'Large', 'Jackpot'];
+const ROWS = 8; let G = null;
+window.ROOM = {
+  lane: 'events', id: 'shredder', title: 'The Shredder (peg-drop)', type: 'board',
+  summary: 'Shred Week\'s mini-game. One Raffle Ticket drops one crumpled memo through a board of staples into the Shredder\'s nine bins. The prize is rolled first from the odds printed under the board (no blanks, 1.5% jackpot), then the memo is animated down a path that ends in a bin of that tier: honest odds, full peg-drop drama. Drop ×5 for bulk.',
+  why: 'Spend a Raffle Ticket to drop a memo. Every bin pays; the odds are printed below. Tickets come from the track, Today\'s Job and Jackpot stubs.',
+  states: [['3h', '3 h · 4 tickets'], ['20h', '20 h · 9 tickets'], ['empty', 'No tickets']],
+  data: { '3h': EV.state['3h'], '20h': EV.state['20h'], empty: { ...EV.state['3h'], tickets: 0 } },
+  render(state, d, K) {
+    G = { d, tickets: d.tickets, rng: EV.rng(d.tickets * 97 + 5), busy: false, won: 0 };
+    const W = 340, top = 50, gap = 44, dx = W / 10; let pegs = '';
+    for (let r = 0; r < ROWS; r += 1) for (let c = 0; c <= r + 1; c += 1) { const x = W / 2 + (c - (r + 1) / 2) * dx; pegs += `<i class="sh-peg" data-r="${r}" data-c="${c}" style="left:${x}px;top:${top + r * gap}px"></i>`; }
+    const slots = SLOTS.map((t, i) => { const p = EV.prizes.find((x) => x[0] === t); const g = Math.round(p[2] * d.R); const short = g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 0 : 1) + 'K' : String(g); return `<span class="sh-slot" data-i="${i}" data-t="${t}" aria-label="${t}: ${K.fmt(g)} gold">${t === 'Jackpot' ? '★' : t[0]}<br>${short}</span>`; }).join('');
+    const can = d.tickets > 0;
+    return `<div class="sh-app"><div class="sh-top"><button type="button" class="ds-back ds-press" data-hit="44" data-goto-room="../hub/index.html#${state === 'empty' ? '3h' : state}">${K.svg.back}Events</button><h1>The Shredder</h1><span class="ev-pill ev-pill--dark">${K.icon(EV.icon.ticket, '')}<span id="sh-t">${d.tickets}</span></span></div>` +
+      `<div class="k-status"><span><b>Shred Week</b> · drop a memo, every bin pays · prizes priced at D${d.d}</span></div>` +
+      `<div class="sh-scene k-scene"><div class="sh-machine" id="sh-m"><span class="sh-mouth"></span>${pegs}<div class="sh-slots">${slots}</div></div></div>` +
+      `<div class="sh-panel">${EV.prizeTable(d, K)}<div class="sh-dock">` +
+      (can ? `<button type="button" class="ds-btn ds-btn--primary ds-press" data-act="drop" data-n="1"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Drop a memo</span><span class="k-btn-sub">1 Raffle Ticket</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="drop" data-n="5" ${d.tickets < 5 ? 'aria-disabled="true"' : ''}>${d.tickets < 5 ? 'Drop ×5 · need 5' : 'Drop ×5'}</button>`
+        : `<button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../board/index.html#3h"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Defend · earn tickets</span><span class="k-btn-sub">Track step 21 pays 2 · 5 Jackpot stubs = 1</span></button><button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">No tickets</button>`) +
+      `</div></div></div>`;
+  },
+  act: {
+    drop(el, K) { if (G.busy || el.getAttribute('aria-disabled') === 'true') { if (el.getAttribute('aria-disabled') === 'true') K.toast('Need 5 Raffle Tickets'); return; } let n = Number(el.dataset.n); const go = () => { if (n-- <= 0 || G.tickets <= 0) { G.busy = false; return; } dropOne(K, go); }; G.busy = true; go(); },
+  },
+  before: {},
+  notes: {
+    confusing: ['Petty Cash envelopes and the Site Visit Vending Machine are the only prize mini-games; their sound hook (results/sfx.ts) is a no-op stub and PC1/PC2 art are stand-ins (doc 72 §2).'],
+    changed: ['A peg-drop with the shared prize table (62 / 28 / 8.5 / 1.5%, no blanks), so every mini-game has the same, printed odds (Priya: keep pity visible).', 'Outcome first, animation second: the engine rolls the tier from a seeded stream, then the memo takes a random path of 8 left/right bounces with exactly the right number of rights to land in a bin of that tier.', 'Drop ×5 (C14). With no tickets, the primary says where tickets come from (C8, C13).', 'Sound: reuse pack 2 reel_stop / jackpot / jam; new peg_tick ×3 pitches and shredder_whirr (doc 72 §10).'],
+    taps: [['Play the mini-game', '—', 2]],
+    perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room. 44 pegs + 9 bins.' },
+    tommy: [],
+    links: EV.links,
+  },
+  checklist: { C3: true, C4: true, C8: true, C13: true, C14: true, C15: true, MO5: true, STATES: true },
+};
+function dropOne(K, done) {
+  G.tickets -= 1; document.getElementById('sh-t').textContent = G.tickets;
+  const prize = EV.pick(G.rng); const choices = SLOTS.map((t, i) => (t === prize[0] ? i : -1)).filter((i) => i >= 0);
+  const slot = choices[Math.floor(G.rng() * choices.length)];
+  const moves = Array.from({ length: ROWS }, (_, i) => (i < slot ? 1 : 0)); for (let i = moves.length - 1; i > 0; i -= 1) { const j = Math.floor(G.rng() * (i + 1)); [moves[i], moves[j]] = [moves[j], moves[i]]; }
+  const m = document.getElementById('sh-m'); const ball = document.createElement('span'); ball.className = 'sh-ball'; m.appendChild(ball);
+  const W = 340, dx = W / 10; let c = 0; ball.style.left = W / 2 + 'px'; ball.style.top = '14px';
+  const reduced = document.documentElement.dataset.motion === 'reduced';
+  let r = 0;
+  const step = () => {
+    if (r < ROWS) {
+      const peg = m.querySelector(`.sh-peg[data-r="${r}"][data-c="${c + moves[r]}"]`) || m.querySelector(`.sh-peg[data-r="${r}"]`);
+      c += moves[r]; const x = W / 2 + (c - (r + 1) / 2) * dx; ball.style.left = x + 'px'; ball.style.top = 50 + r * 44 - 12 + 'px';
+      if (peg) { peg.classList.add('is-hit'); setTimeout(() => peg.classList.remove('is-hit'), 220); }
+      r += 1; setTimeout(step, reduced ? 20 : 170);
+    } else {
+      const sl = m.querySelector(`.sh-slot[data-i="${slot}"]`); const x = 10 + ((W - 20) / 9) * (slot + 0.5);
+      ball.style.left = x + 'px'; ball.style.top = 470 - 50 + 'px';
+      setTimeout(() => {
+        ball.remove(); sl.classList.add('is-win'); setTimeout(() => sl.classList.remove('is-win'), 1300);
+        const gold = Math.round(prize[2] * G.d.R); const screen = document.querySelector('[data-screen]');
+        const sr = screen.getBoundingClientRect(), b = sl.getBoundingClientRect();
+        EV.float(screen, b.left - sr.left + b.width / 2, b.top - sr.top - 6, `+${K.fmt(gold)} gold`);
+        K.toast(`${prize[0]} · ${K.delta(gold, 'gold')} · ${prize[3]}`);
+        setTimeout(done, reduced ? 200 : 700);
+      }, reduced ? 50 : 220);
+    }
+  };
+  setTimeout(step, 60);
+}
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

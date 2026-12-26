@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live events · Raid board with event stickers and Overtime · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../_shared/ev.css">
+<style>
+  .bd-app { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--frame-dk); }
+  .bd-scene { position: relative; flex: 1; min-height: 0; background: url('../../kit/art/boards/basement.webp') center / cover; }
+  .bd-scene::before { content: ''; position: absolute; inset: 0; background: rgb(20 14 12 / .35); }
+  .bd-ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .bd-t { position: absolute; border-radius: 6px; background: center / cover; box-shadow: 0 2px 0 rgb(0 0 0 / .35); }
+  .bd-t.is-hit::after { content: ''; position: absolute; inset: -3px; border-radius: 8px; box-shadow: 0 0 0 3px var(--v9-ember-lt); }
+  .bd-st { position: absolute; right: -4px; top: -6px; width: 55%; aspect-ratio: 1; border-radius: 50%; background: var(--v9-page-hi) center / 78% no-repeat; box-shadow: 0 0 0 2px var(--role-reward), var(--lift-1); }
+  .bd-jp { position: absolute; inset: 8%; background: center / contain no-repeat; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .5)); }
+  .bd-x3 { position: absolute; left: 2px; bottom: 2px; padding: 1px 4px; border-radius: var(--r-chit); background: var(--role-action); color: var(--text-on-dark); font: 900 var(--t-caption)/1.2 var(--f-body); }
+  .bd-pawn { position: absolute; z-index: 5; width: 40px; height: 40px; transition: left 160ms var(--e-out), top 160ms var(--e-out); pointer-events: none; filter: drop-shadow(0 3px 2px rgb(0 0 0 / .5)); }
+  .bd-pawn img { width: 40px; height: 40px; }
+  [data-motion='reduced'] .bd-pawn { transition: none; }
+  .bd-mid { position: absolute; display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; color: var(--text-on-dark); }
+  .bd-die { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; background: var(--v9-page-hi); color: var(--text); font: 400 40px/1 var(--f-brush); box-shadow: 0 4px 0 var(--edge-dk), var(--lift-2); }
+  .bd-die.is-rolling { animation: bd-shake 90ms linear infinite; }
+  [data-motion='reduced'] .bd-die.is-rolling { animation: none; opacity: .6; }
+  @keyframes bd-shake { 0% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } 100% { transform: rotate(-8deg); } }
+  .bd-tray { display: flex; gap: 3px; } .bd-tray i { width: 14px; height: 18px; border-radius: 2px; background: rgb(255 250 240 / .18); } .bd-tray i.on { background: var(--surface-note); }
+  .bd-faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 6px var(--gutter) 4px; background: var(--frame); }
+  .bd-face { display: grid; justify-items: center; gap: 1px; padding: 4px 0; border-radius: var(--r-chit); background: rgb(255 250 240 / .08); color: rgb(255 247 234 / .7); font: 800 var(--t-caption)/1.1 var(--f-body); }
+  .bd-face b { font: 400 var(--t-h2)/1 var(--f-brush); color: var(--text-on-dark); }
+  .bd-face.is-hot { background: var(--surface-note); color: var(--text); } .bd-face.is-hot b { color: var(--text); }
+  .bd-face.is-jp { background: var(--role-reward); color: var(--text); } .bd-face.is-jp b { color: var(--text); }
+  .bd-dock { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: var(--s2); align-items: center; padding: var(--s2) var(--gutter) var(--s3); background: var(--frame); }
+  .bd-dock .ds-btn--primary { min-height: 64px; flex-direction: column; gap: 0; }
+  .bd-chip { display: grid; justify-items: center; gap: 0; min-height: 56px; padding: 4px; border: 0; border-radius: var(--r-card); background: var(--surface-tab); color: var(--text); font: 800 var(--t-caption)/1.15 var(--f-body); }
+  .bd-chip b { font: 400 var(--t-h1)/1 var(--f-brush); }
+  .bd-chip[data-mult='2'] { background: var(--surface-note); } .bd-chip[data-mult='5'] { background: var(--role-reward); }
+  .bd-top { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; padding: 6px var(--gutter); background: var(--frame); color: var(--text-on-dark); min-height: 52px; }
+  .bd-top .ds-back { color: var(--text-on-dark); }
+  .bd-top h1 { margin: 0; font: 400 var(--t-h2)/1 var(--f-hand); text-align: center; }
+  .bd-pop { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 150px; z-index: 40; }
+  .bd-pop .ds-opt { width: 100%; }
+  .bd-optrow { display: grid; gap: 6px; }
+  .bd-optrow button { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: var(--s2); min-height: 56px; padding: 6px 10px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge); }
+  .bd-optrow button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
+  .bd-optrow b { font: 400 var(--t-h1)/1 var(--f-brush); } .bd-optrow small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .bd-flash { position: absolute; left: var(--gutter); right: var(--gutter); top: 8px; z-index: 6; display: flex; gap: var(--s2); align-items: center; padding: 4px 10px; border-radius: var(--r-card); background: var(--surface-note); color: var(--text); font: 800 var(--t-caption)/1.2 var(--f-body); box-shadow: var(--lift-2); }
+  .bd-flash img { width: 28px; height: 28px; }
+</style>
+</head>
+<body>
+<script src="../_shared/ev.js"></script>
+<script>
+/* Board geometry: a square loop with side = N/4 + 1 tiles (24 → 7, 28 → 8, 40 → 11). Tile 0 = START, bottom-left; clockwise. */
+const KINDS = ['corridor', 'trap', 'minion_room', 'corridor', 'vault', 'build', 'trap', 'card_shrine', 'corridor', 'minion_room', 'memo', 'campfire', 'trap', 'shrine', 'corridor', 'minion_room'];
+const TILE = (k) => `../../kit/art/tiles/basement-${k === 'corridor' ? 'path' : k}.webp`;
+function geom(N) { const side = N / 4 + 1; const sz = Math.floor(352 / side); const pos = [];
+  for (let i = 0; i < N; i += 1) { const e = side - 1; let x, y;
+    if (i <= e) { x = 0; y = e - i; } else if (i <= 2 * e) { x = i - e; y = 0; } else if (i <= 3 * e) { x = e; y = i - 2 * e; } else { x = 4 * e - i; y = e; }
+    pos.push([x * sz, y * sz]); }
+  return { side, sz, pos, w: side * sz }; }
+let S = null; // live state for this render
+window.ROOM = {
+  lane: 'events', id: 'event-board', title: 'Raid board during an event', type: 'board',
+  summary: 'The frontier raid board during Shred Week. Confidential bins (event stickers) sit on some tiles; the far corner is the Jackpot. Before each roll the six die faces show which ones land on a sticker, so the player decides whether to spend Coffee on Overtime ×2 or ×5. Near misses file slips in the Pending Tray; landing on stickers in a row builds a Productivity streak. Auto plays the same rules with a fixed Smart threshold. Tap Roll (or switch Auto on) to play it.',
+  why: 'Event stickers pay Brownie Points when the party lands on them. Overtime multiplies that roll\'s points for Coffee. Stickers only appear on your newest dungeon.',
+  states: [['fresh', 'D1 · 24 tiles'], ['3h', 'D3 · 28 tiles'], ['20h', 'D13 · 40 tiles'], ['auto', 'Auto on'], ['drill', 'Fire Drill']],
+  data: { fresh: { ...EV.state.fresh, N: 24 }, '3h': { ...EV.state['3h'], N: 28 }, '20h': { ...EV.state['20h'], N: 40 }, auto: { ...EV.state['3h'], N: 28, auto: true }, drill: { ...EV.state['3h'], N: 28, drill: true } },
+  render(state, d, K) {
+    const rng = EV.rng(d.N * 7 + (d.drill ? 1 : 0));
+    const g = geom(d.N); const jp = d.N / 2; const corners = [0, d.N / 4, d.N / 2, (3 * d.N) / 4];
+    const stickers = new Set(); while (stickers.size < Math.round(d.N / 8)) { const t = 1 + Math.floor(rng() * (d.N - 1)); if (t !== jp && !corners.includes(t)) stickers.add(t); }
+    S = { d, g, jp, corners, stickers, pos: 3, turn: 9, mult: 1, coffee: d.coffee, tray: 0, streak: 0, bp: d.bp, rolling: false, rng: EV.rng(42 + d.N), auto: !!d.auto, drill: !!d.drill };
+    const tiles = Array.from({ length: d.N }, (_, i) => {
+      const kind = i === 0 ? 'start' : corners.includes(i) ? 'corner' : KINDS[(i * 5 + d.N) % KINDS.length];
+      const [x, y] = g.pos[i];
+      const inner = i === jp || (S.drill && corners.includes(i) && i !== 0) ? `<span class="bd-jp" style="background-image:url('../../kit/art/ui/chest-star_closed.webp')"></span>${S.drill ? '<span class="bd-x3">×3</span>' : ''}` : stickers.has(i) ? `<span class="bd-st" style="background-image:url('../../kit/art/ui/emblem-shred.webp')"></span>` : '';
+      return `<span class="bd-t" data-i="${i}" style="left:${x}px;top:${y}px;width:${g.sz - 3}px;height:${g.sz - 3}px;background-image:url('${TILE(kind)}')">${inner}</span>`;
+    }).join('');
+    const mid = g.w - 2 * g.sz;
+    return `<div class="bd-app"><div class="bd-top"><button type="button" class="ds-back ds-press" data-hit="44" data-act="back">${K.svg.back}Dungeons</button><h1>Raid 4 · D${d.d} · Turn <span id="bd-turn">9</span></h1><span class="ev-pill ev-pill--dark" data-cur="coffee">${K.icon(EV.icon.coffee, '')}<span id="bd-coffee">${d.coffee}</span></span></div>` +
+      `<div class="k-status"><span><b>Shred Week</b> · <span id="bd-bp">${K.fmt(d.bp)}</span> BP · step <span id="bd-step">${EV.stepAt(d.bp)}</span> of 30</span><span>Boss alarm at turn 16 · stickers only on your newest dungeon</span></div>` +
+      `<div class="bd-scene k-scene">${S.drill ? `<div class="bd-flash">${K.icon(EV.icon.drill, '')}<span>Fire Drill · every corner pays ×3 for 38 more minutes</span></div>` : ''}` +
+      `<div class="bd-ring" style="width:${g.w}px;height:${g.w}px;${S.drill ? 'margin-top:20px' : ''}">${tiles}<span class="bd-pawn" id="bd-pawn">${K.sprite('characters/knight_a_01.webp', 'The party')}</span>` +
+      `<div class="bd-mid" style="left:${g.sz}px;top:${g.sz}px;width:${mid}px;height:${mid}px"><div class="bd-die" id="bd-die" aria-live="polite">–</div><p class="ev-dark-why" id="bd-last">Roll to move the party</p>` +
+      `<div class="bd-tray" aria-label="Pending Tray">${[0, 1, 2, 3, 4].map(() => '<i></i>').join('')}</div><p class="ev-dark-why">Pending Tray · <span id="bd-streak">streak 0</span></p></div></div></div>` +
+      `<div class="bd-faces" id="bd-faces" aria-label="What each face lands on"></div>` +
+      `<div class="bd-dock"><button type="button" class="bd-chip ds-press" id="bd-mult" data-mult="1" data-open="bd-ot" aria-label="Overtime: times 1. Change">Overtime<b>×1</b></button>` +
+      `<button type="button" class="ds-btn ds-btn--primary ds-press" id="bd-roll" data-act="roll"><span style="font:400 var(--t-h1)/1 var(--f-brush)">Roll</span><span class="k-btn-sub" id="bd-rollsub">no Coffee spent</span></button>` +
+      `<button type="button" class="bd-chip ds-press" id="bd-auto" data-act="auto" aria-pressed="${S.auto}">Auto<b>${S.auto ? 'Smart' : 'Off'}</b></button></div>` +
+      `</div>` + K.sheet('bd-ot', 'Overtime for the next roll', `<div class="bd-optrow">` +
+      [[1, 'Off', 'Free'], [2, '×2', '1 Coffee'], [5, '×5', '4 Coffee']].map(([m, l, c]) => `<button type="button" class="ds-press" data-act="setMult" data-m="${m}" aria-pressed="${m === 1}"><b>${l}</b><small>${m === 1 ? 'Points as rolled' : 'Points ×' + m + ' on this roll'}</small><span class="ev-pill">${c}</span></button>`).join('') +
+      `</div><p class="ev-why" style="margin-top:8px">Auto's Smart rule: ×5 when this roll is worth 15+ BP on average, ×2 at 7+.</p>`, { why: 'Multiplies the event points this roll pays. Spend it when many faces are hot.', half: true });
+  },
+  after(state, screen, K) { place(S.pos); paintFaces(K); if (S.auto) autoLoop(K); },
+  act: {
+    roll(el, K) { if (!S.rolling) doRoll(K); },
+    setMult(el, K) { setMult(Number(el.dataset.m), K); const pop = document.getElementById('bd-ot'); K.close(pop); },
+    auto(el, K) { S.auto = !S.auto; el.setAttribute('aria-pressed', String(S.auto)); el.querySelector('b').textContent = S.auto ? 'Smart' : 'Off'; K.toast(S.auto ? 'Auto on · Smart Overtime' : 'Auto off · you roll'); if (S.auto) autoLoop(K); },
+    back(el, K) { K.toast('‹ Dungeons · the raid waits for you'); },
+  },
+  before: { '3h': 'raid-board-3h.webp', '20h': 'raid-board-20h.webp', fresh: 'raid-board-fresh.webp' },
+  notes: {
+    confusing: ['Bullseye and So close are cosmetic today (ui/juice/hope.ts: "nothing here reads or changes the seeded die"), so a roll\'s only stakes are the raid. Tommy: "add the X factor somehow where every roll is meaningful".', 'Red Tape nudges exist but only matter to the raid; most rolls are watched, not decided.'],
+    changed: ['Event stickers (Confidential bins this week) on round(N/8) tiles of the frontier board, re-stuck every raid; landing pays 10 BP. The far corner is the Jackpot: 40 BP + 1 ticket stub.', 'Hot faces row: before each roll the six faces show what they land on (M11, C3). The decision every roll: spend Coffee on Overtime or not.', 'Overtime ×2 = 1 Coffee, ×5 = 4 Coffee. Each Coffee buys one extra ×1 of that roll\'s points, so the skill is WHEN, not how much (simulator: a Coffee spent on a hot roll earns 12 BP, spent blind 5).', 'Pending Tray: stopping 1 short of a sticker files a slip (So close now pays: +5 BP per slip on the next sticker). Productivity streak: second sticker in a row +50%, third +100%.', 'Auto chip (M5) plays Smart Overtime; the simulator shows the fixed rule reaches 100% of the best threshold, so Auto loses nothing; hand rolls get the hot-face read, the slow-mo on approach and the decision.', 'The raid itself is unchanged: forks still pick for defence first (bestFork); event value is only a tie-break.'],
+    taps: [['Roll', 1, 1], ['Roll with ×2', '—', 3], ['Turn Auto on', 2, 1]],
+    perf: { before: { dom: 747, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'Before: raid board at 20 h (AUDIT §3). The prototype ring is simplified (no forks, no rooms); board art is the kit basement tile set.' },
+    tommy: [{ rule: 'Rolls have no event value; Bullseye / So close pay nothing.', proposal: 'During events, stickers + Jackpot + Overtime (Coffee) + Pending Tray + streak, on the frontier board only.', why: 'Every roll carries a small decision and a visible chance; the raid rules do not change.' },
+      { rule: 'Hand and Auto rolls pay the same.', proposal: 'Keep them equal (simulator: Auto reaches the best threshold). Option: +10% BP on hand rolls.', why: 'Your call: equal is fairer to idle players; a bonus makes hand rolls feel better.' }],
+    links: EV.links,
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+};
+function place(i) { const p = document.getElementById('bd-pawn'); if (!p) return; const [x, y] = S.g.pos[i]; p.style.left = x + (S.g.sz - 43) / 2 + 'px'; p.style.top = y + (S.g.sz - 46) / 2 + 'px'; }
+function value(t) { if (t === S.jp) return 40 * (S.drill ? 3 : 1); if (S.drill && S.corners.includes(t) && t !== 0) return 120; return S.stickers.has(t) ? 10 : 0; }
+function paintFaces(K) {
+  const el = document.getElementById('bd-faces'); if (!el) return; let hot = 0, ev = 0;
+  el.innerHTML = [1, 2, 3, 4, 5, 6].map((f) => { const v = value((S.pos + f) % S.d.N); ev += v / 6; if (v) hot += 1; return `<span class="bd-face${v >= 40 ? ' is-jp' : v ? ' is-hot' : ''}"><b>${f}</b>${v ? '+' + v : '—'}</span>`; }).join('');
+  S.ev = ev; const sub = document.getElementById('bd-rollsub'); if (sub) sub.textContent = `${hot} of 6 faces hit${S.mult > 1 ? ' · ×' + S.mult : ''}`;
+}
+function setMult(m, K) {
+  const cost = { 1: 0, 2: 1, 5: 4 }[m]; if (cost > S.coffee) { K.toast(`Need ${cost} Coffee · you have ${S.coffee}`); return; }
+  S.mult = m; const b = document.getElementById('bd-mult'); b.dataset.mult = m; b.querySelector('b').textContent = '×' + m; b.setAttribute('aria-label', 'Overtime: times ' + m + '. Change');
+  document.querySelectorAll('[data-act="setMult"]').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.m) === m))); paintFaces(K);
+}
+function doRoll(K) {
+  S.rolling = true; const die = document.getElementById('bd-die'); die.classList.add('is-rolling');
+  const cost = { 1: 0, 2: 1, 5: 4 }[S.mult]; S.coffee -= cost; document.getElementById('bd-coffee').textContent = S.coffee;
+  const face = 1 + Math.floor(S.rng() * 6);
+  setTimeout(() => {
+    die.classList.remove('is-rolling'); die.textContent = face; let step = 0;
+    const hop = () => { step += 1; S.pos = (S.pos + 1) % S.d.N; place(S.pos); if (step < face) setTimeout(hop, 170); else land(K); };
+    setTimeout(hop, 120);
+  }, 480);
+}
+function land(K) {
+  const screen = document.querySelector('[data-screen]'); const v = value(S.pos); const last = document.getElementById('bd-last');
+  const tile = screen.querySelector(`.bd-t[data-i="${S.pos}"]`); const r = tile.getBoundingClientRect(), s = screen.getBoundingClientRect();
+  if (v) {
+    const bonus = [0, 0.5, 1][Math.min(S.streak, 2)]; const pay = Math.round((v * (1 + bonus) + S.tray * 5) * S.mult);
+    S.bp += pay; EV.float(screen, r.left - s.left + r.width / 2, r.top - s.top, `+${pay} BP${S.mult > 1 ? ' ×' + S.mult : ''}`);
+    last.textContent = (v >= 40 ? 'Jackpot! +1 ticket stub' : 'Confidential bin shredded') + (S.tray ? ` · tray +${S.tray * 5}` : '') + (bonus ? ` · streak +${bonus * 100}%` : '');
+    S.tray = 0; S.streak += 1; tile.classList.add('is-hit'); setTimeout(() => tile.classList.remove('is-hit'), 700);
+  } else {
+    S.streak = 0; const near = value((S.pos + 1) % S.d.N) > 0;
+    if (near) { S.tray = Math.min(5, S.tray + 1); last.textContent = 'So close · a slip goes in the Pending Tray'; EV.float(screen, r.left - s.left + r.width / 2, r.top - s.top, 'So close'); }
+    else last.textContent = 'Corridor · nothing for the event';
+  }
+  screen.querySelectorAll('.bd-tray i').forEach((x, i) => x.classList.toggle('on', i < S.tray));
+  document.getElementById('bd-streak').textContent = 'streak ' + S.streak;
+  document.getElementById('bd-bp').textContent = K.fmt(S.bp); document.getElementById('bd-step').textContent = EV.stepAt(S.bp);
+  S.turn += 1; document.getElementById('bd-turn').textContent = S.turn;
+  if (S.mult > 1) setMult(1, K);
+  paintFaces(K); S.rolling = false;
+}
+function autoLoop(K) {
+  if (!S.auto || !document.getElementById('bd-die')) return;
+  if (!S.rolling) { if (S.ev >= 15 && S.coffee >= 4) setMult(5, K); else if (S.ev >= 7 && S.coffee >= 1) setMult(2, K); doRoll(K); }
+  setTimeout(() => autoLoop(K), 2200);
+}
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>
