@@ -6161,3 +6161,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-codex-copy-round-3-queue-001 — Record item 30 merge in the work queue
 - Date: 2026-12-26 UTC. Actor: Codex. PR #82 merged at `d235847`.
 - Updated queue item 30 to MERGED under Doc 67 §1.4. Ledger and whitespace checks passed. [Work log](worklogs/codex/20261226-codex-copy-round-3-queue-001.md).
+
+<!-- change: 20261226-codex-competitor-art-2-001 -->
+### 20261226-codex-competitor-art-2-001 — P-B Field Agents and Chaperone disguises
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 18 CA-2, codex/competitor-art-2.
+- Delivered 16 four-pose Field Agent strips, 16 matching busts and four Chaperone overlays. Extended the manifest and validator. Claude owns runtime integration.
+- Competitor library validator passed 54 WebPs and 104 IDs. Content and system suites passed 119/119, art processor 4/4, typecheck and build passed. [Contact sheet](art-source/competitor-library/gallery/ca-2-agents.webp) · [Work log](worklogs/codex/20261226-codex-competitor-art-2-001.md).

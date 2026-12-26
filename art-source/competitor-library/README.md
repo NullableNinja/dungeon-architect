@@ -38,3 +38,11 @@ The report atlas divides at x512. The share card uses the left 512 px and has a 
 ## Verify
 
 Run `python3 -I art-source/competitor-library/validate.py` with Pillow and NumPy. It verifies the manifest, cell geometry, codec and alpha, every ordered jamb join, open walk floors, report window and Doc 51 CEO fill and gold measurements. The galleries are review files. Claude owns runtime wiring.
+
+## CA-2 Field Agents
+
+The source delivery adds 16 P-B Mascot Field Agent strips and 16 matching busts, in the approved eight classes and both existing appearance slots. The original P-B rollout's first look in each slot anchors identity, costume and class props. Agents face right with a blank visitor lanyard. The strip order is idle, walk contact, walk passing, action. The matching busts use the same face and costume.
+
+The 1024 × 256 strips use four 256 px cells. The 256 × 256 busts and the four Chaperone overlays use lossless WebP with alpha. The overlay order is moustache and glasses, blank visitor lanyard, trilby, clip-on tie. Apply the runtime paper edge during integration.
+
+[Phone-size review on cream and basalt](gallery/ca-2-agents.webp). Run the library validator to check cell size, transparency, pose distinction, baseline, fill, gold share and unoutlined edges.
