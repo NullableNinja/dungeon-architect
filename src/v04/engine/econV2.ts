@@ -2,8 +2,8 @@
  * Economy v2, option C (docs/70; doc 78 E1b). A leaf module (its only import is the leaf features.ts) so data05,
  * branchRules, economy and treasury can read it without a cycle.
  *
- * `ECON_V2.enabled` reads `featureOn('econV2')` (off in the shipped game, on in Tommy's preview). A test or the
- * simulator may set it (`ECON_V2.enabled = true`, or `Object.assign`), which overrides the switch until set again.
+ * `ECON_V2.enabled` reads `featureOn('econV2')` AND the active save's `econ: 2` flag (see `useSaveEcon`; off in the
+ * shipped game, on in Tommy's preview for companies started there). A test or the simulator may set it (`ECON_V2.enabled = true`, or `Object.assign`), which overrides the switch until set again.
  * Off, every formula is today's exactly.
  *
  * On (option 2, E1b 2026-12-26): each dungeon's gold prices and gold income are today's Dungeon 1 values ×
@@ -15,8 +15,27 @@
 import { featureOn } from './features';
 
 let enabledOverride: boolean | null = null;
+/**
+ * Lead ruling 2026-12-26: economy v2 is for new companies only (and from an Investor Buyout on). The price and pay
+ * functions are state-free, so the active save's flag is held here: `useSaveEcon` is called wherever the game's company
+ * is created, loaded or sold (newCompany, decodeSave, investorBuyout). Absent or 1 = today's economy, exactly.
+ */
+let saveEcon: 1 | 2 = 1;
+/** Make `c`'s economy the one in force (`c.econ === 2` → v2 when the switch is on). Returns `c`. */
+export function useSaveEcon<T extends { econ?: number } | null | undefined>(c: T): T { saveEcon = c?.econ === 2 ? 2 : 1; return c; }
+/** The economy the active save is on. */
+export const activeSaveEcon = () => saveEcon;
+/** The switch alone (newCompany and the sale read it to stamp the flag). */
+export const econV2Switch = () => featureOn('econV2');
+/** The save flag a new company, or a company at an Investor Buyout, should carry: `{ econ: 2 }` when the switch is on. */
+export const econStamp = (): { econ?: 2 } => (econV2Switch() ? { econ: 2 } : {});
+/** Save repair (I2 registers it in saveGuard): `econ` is 2 or absent; anything else is dropped (today's economy). */
+export function econRepair<T extends { econ?: unknown }>(c: T): T {
+  if (c.econ === undefined || c.econ === 2) return c;
+  const { econ: _drop, ...rest } = c; return rest as T;
+}
 export const ECON_V2 = {
-  get enabled(): boolean { return enabledOverride ?? featureOn('econV2'); },
+  get enabled(): boolean { return enabledOverride ?? (featureOn('econV2') && saveEcon === 2); },
   set enabled(on: boolean) { enabledOverride = on; },
   /** The last dungeon on today's growth. */
   lateFrom: 4,

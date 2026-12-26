@@ -34,8 +34,9 @@ import type { DungeonState } from './dungeon';
 import { finiteCap } from './finite';
 import { attributeCost, gearLevelCost } from './economy';
 import { managerLevelCost, raidPot, upgradeCost } from './data05';
-import { deepestCleared, partnerRules } from './buyout';
+import { deepestCleared, newMarketLine, partnerRules } from './buyout';
 import { boardScore, REMODEL_CHECK } from './remodel';
+import { autoStaff, relocateSource, relocateTeam } from './staffing';
 import { partnersView } from './partners';
 import { CORES, type CoreId } from './types';
 
@@ -81,7 +82,7 @@ export interface ReadyForNext {
   /** The dungeon the prompt points to (null when there is none to point to). */
   next: number | null;
   /**
-   * `locked`: no dungeon cleared yet, or the next one is not open; `building`: the next dungeon's read is under
+   * `locked`: no dungeon cleared yet, the next one is not open, or the player has already raided it (no prompt); `building`: the next dungeon's read is under
    * `readyRead`, keep levelling; `ready`: a full-raid scratch read of the next dungeon wins `readyRead` (60%) or more.
    */
   reason: 'locked' | 'building' | 'ready';
@@ -118,6 +119,8 @@ export interface PartnersEstimate {
   chip: string;
   /** The estimate line: "Sell now: +34 partners → +102% on all gold, XP and monster stats (×2.02)". */
   sellNow: string;
+  /** For the Buyout ceremony: "The new market: prices and pay now scale by dungeon." when this sale moves the company onto economy v2; '' otherwise. */
+  newMarket: string;
 }
 
 // ---------------------------------------------------------------- the curve
@@ -241,14 +244,25 @@ function frontierItems(s: CompanyState): [Track, string][] {
 
 /** Full-raid scratch reads, cached per company state (a state is immutable, so a read never goes stale). */
 const readCache = new WeakMap<CompanyState, Map<number, number>>();
-/** Share of `REMODEL_CHECK.raids` scratch raids of dungeon n's next party the company wins now (doc 70 §3.6.6). */
+/**
+ * The company as it would walk into dungeon n (a scratch copy, never saved): a fresh dungeon gets the team "Relocate
+ * team" would move there, then the break room fills its empty desks. Q2 (in play): reading the posting as it stands
+ * gave 0 whenever the roaming player had moved the crew back to farm, and a high read on an easy middle party.
+ */
+function staffedFor(state: CompanyState, n: number): CompanyState {
+  let x = state;
+  try { const from = relocateSource(x, n); if (from !== null) x = relocateTeam(x, from, n, 0); } catch { x = state; }
+  try { x = autoStaff(x, n); } catch { /* keep the posting as it stands */ }
+  return x;
+}
+/** Share of `REMODEL_CHECK.raids` scratch raids of dungeon n's next party the company wins, crewed for n (doc 70 §3.6.6). */
 export function scratchRead(state: CompanyState, n: number): number {
   let m = readCache.get(state);
   if (!m) { m = new Map(); readCache.set(state, m); }
   const hit = m.get(n);
   if (hit !== undefined) return hit;
   let read = 0;
-  try { read = Math.floor(boardScore(state, n) / 1000) / REMODEL_CHECK.raids; } catch { read = 0; }
+  try { read = Math.floor(boardScore(staffedFor(state, n), n) / 1000) / REMODEL_CHECK.raids; } catch { read = 0; }
   m.set(n, read);
   return read;
 }
@@ -263,7 +277,10 @@ export function readyForNext(state: CompanyState): ReadyForNext {
   const c = C(), deep = deepestOnTrack(state), next = deep + 1;
   const items = frontierItems(state);
   const atWall = items.filter(([t, id]) => softWall(state, t, id).state === 'past').length, counted = items.length;
-  if (deep < 1 || !dungeonN(state, next) || state.raid) return { ready: false, next: null, reason: 'locked', progress: 0, read: null, atWall, counted, text: '' };
+  const nd = dungeonN(state, next);
+  // The prompt invites a move: once the player has raided the next dungeon it is moot (Q2, in play: a read taken
+  // after two D2 wins predicted D2's easy third party, not the dungeon).
+  if (deep < 1 || !nd || nd.raidsWon + nd.raidsLost > 0 || state.raid) return { ready: false, next: null, reason: 'locked', progress: 0, read: null, atWall, counted, text: '' };
   const read = scratchRead(state, next), ready = read >= c.readyRead;
   return {
     ready, next, reason: ready ? 'ready' : 'building', progress: Math.min(1, read / c.readyRead), read, atWall, counted,
@@ -289,5 +306,5 @@ export function partnersEstimate(state: CompanyState): PartnersEstimate {
   const bonus = Math.round((multNow - 1) * 100);
   const chip = !unlocked && held === 0 ? `Investors: D${p.unlockDungeon}` : held === 0 ? `Partners 0 · offer +${offer}` : `Partners ${held.toLocaleString('en-US')} · +${fmtPct(bonus)}`;
   const sellNow = offer > 0 ? `Sell now: +${offer.toLocaleString('en-US')} partners → +${fmtPct((multAfter - 1) * 100)} on all gold, XP and monster stats (×${multAfter.toFixed(2)})` : `Investors make an offer once Dungeon ${p.unlockDungeon} is cleared.`;
-  return { held, offer, multNow, multAfter, gainPct, worthIt, unlockDungeon: p.unlockDungeon, unlocked, worthItAt, chip, sellNow };
+  return { held, offer, multNow, multAfter, gainPct, worthIt, unlockDungeon: p.unlockDungeon, unlocked, worthItAt, chip, sellNow, newMarket: newMarketLine(state) };
 }

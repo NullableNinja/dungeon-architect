@@ -18,6 +18,7 @@ import { stageFirstDungeon } from './firstSession'; // v0.8 WP-03
 import type { NemesisState } from './nemesis'; // v1.0 docs/50
 import type { BoardMeetingState } from './boardMeeting'; // v1.0 R-061
 import type { SiteVisitDept, SiteVisitState } from './siteVisit'; // v1 docs/54
+import { econStamp, useSaveEcon } from './econV2'; // E1b: economy v2 for new companies only
 
 export interface CompanyState {
   version: 2;
@@ -103,6 +104,8 @@ export interface CompanyState {
   siteVisits?: SiteVisitDept;
   /** Package C rules batch 1: supervisor levels are Branch Offices levels (absent = an older save, migrated on load). */
   branchRules?: number;
+  /** E1b economy v2 (doc 70 option D): 2 = this company runs economy v2 (started, or sold to investors, with the switch on). Absent = today's economy. */
+  econ?: 2;
 }
 
 /**
@@ -117,7 +120,7 @@ export function newCompany(seed: string, now = 0, opts: { firstSession?: boolean
   // The starting crew guards the Dungeon Heart; the player spreads them out from there.
   first.bosses.final = monsters.map(m => m.uid);
   const dungeon1 = opts.firstSession ? stageFirstDungeon(first, monsters) : first; // v0.8 WP-03
-  return {
+  return useSaveEcon({ // E1b: the new company's economy is the one in force
     version: 2, seed, gold: 0, souls: 0, rank: 1,
     attributes: { might: 0, grit: 0, hustle: 0, luck: 0, sorcery: 0 },
     soulLevels: { atk: 0, critdmg: 0, hp: 0, def: 0, spd: 0, dodge: 0, crit: 0, goldfind: 0, mag: 0, res: 0 },
@@ -131,5 +134,6 @@ export function newCompany(seed: string, now = 0, opts: { firstSession?: boolean
     directors: [], audit: null, auditsRun: 0,
     album: {}, albumClaimed: [], daily: null, talents: newTalents(), stats: newStats(),
     ...(EMPIRE_RULES.branches ? { branchRules: 1 } : {}), // Package C rules batch 1
-  };
+    ...econStamp(), // E1b (lead ruling 2026-12-26): economy v2 for new companies only, when the switch is on
+  });
 }

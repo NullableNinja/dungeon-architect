@@ -130,6 +130,12 @@ describe('readyForNext (option D: a full-raid scratch read of 60% or more)', () 
     expect(readyForNext(withDungeons(1, 0))).toMatchObject({ ready: false, reason: 'locked', next: null, read: null, text: '' });
     expect(readyForNext(withDungeons(1, 1)).reason).toBe('locked'); // D2 not open
   });
+  it('no prompt once the player has raided the next dungeon (Q2, in play)', () => {
+    on();
+    const c = withDungeons(2, 1);
+    const entered: CompanyState = { ...c, dungeons: c.dungeons.map(d => (d.n === 2 ? { ...d, raidsWon: 2 } : d)) };
+    expect(readyForNext(entered)).toMatchObject({ ready: false, reason: 'locked', next: null, read: null });
+  });
   it('reads the next dungeon, agrees with its own threshold, and caches per state', () => {
     on();
     const c = withDungeons(2, 1), r = readyForNext(c);
