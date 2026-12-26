@@ -431,7 +431,7 @@ Saves live in `localStorage`, so **nothing the client says can be trusted**. The
 - AdMob server-side verification;
 - in-app account deletion.
 
-One project and one schema serve both docs (merge doc 73 §4.2's tables with §6.3's). Its **cloud save** is also the real fix for edited saves (§6.3, point 5).
+One project and one schema serve both docs (merge doc 73 §4.2's tables with §6.3's). Doc 73 builds snapshots from the server's copy of the cloud save. That narrows the edited-save gap (§6.3, point 5), but **only closes it if the server also checks each upload against the last one**: progress no faster than play and purchases allow, and gems only from its own gem ledger. A cloud save that just stores whatever the client sends is still an edited save. The plausibility check is the server half to build.
 
 **Recommend A (Supabase Pro, about $25/month)**:
 - shortest path: auth, Postgres, row-level security and TypeScript functions in one product;
@@ -457,7 +457,7 @@ B is a credible budget alternative if Tommy prefers about $5/month and is happy 
 **Phase 3: ladders and seasons.**
 - 4-week seasons and leagues, cosmetic season rewards, leaderboards.
 - Reports and plausibility flags.
-- Optional account linking and cloud save, which is also the real fix for edited saves.
+- Optional account linking and cloud save, which closes the edited-save gap once uploads are checked against the previous save (§6.6).
 
 **Risks:**
 1. Population too small for live matchmaking (mitigated by the labelled AI fill).

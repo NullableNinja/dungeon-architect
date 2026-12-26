@@ -5432,3 +5432,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
 - Lane 5's audit: today's Takeover raider is beaten to 100% in lap 1 at 20 h (489.7K HP, about 8 rolls).
 - Doc 71 §2.2 now has the raider floor walk one lap with 3× today's HP × `floorMult`. Guard: full power reaches 100% on fewer than 1 in 4 raider floors (draft number for the balance runner). [Work log](worklogs/claude/20261226-claude-endless-002.md).
+
+<!-- change: 20261226-claude-endless-003 -->
+### 20261226-claude-endless-003 — Doc 71: cloud save closes the edited-save gap only with server-side upload checks
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Doc 73 (2905830) builds PvP snapshots from the server's cloud save. Doc 71 §6.6 now says this closes the edited-save gap only if each upload is checked against the previous save (plausible progress; gems from the server ledger). [Work log](worklogs/claude/20261226-claude-endless-003.md).
