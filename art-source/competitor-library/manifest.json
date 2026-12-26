@@ -1448,6 +1448,332 @@
       "height": 384,
       "alpha": false,
       "tile": "none"
+    },
+    {
+      "id": "vault_walk_1",
+      "file": "walk/vault_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "vault_walk_2",
+      "file": "walk/vault_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "vault_walk_3",
+      "file": "walk/vault_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "vault_walk_4",
+      "file": "walk/vault_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "vault_secret",
+      "file": "walk/vault_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "vault_door",
+      "file": "walk/vault_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "kitchen_walk_1",
+      "file": "walk/kitchen_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "kitchen_walk_2",
+      "file": "walk/kitchen_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "kitchen_walk_3",
+      "file": "walk/kitchen_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "kitchen_walk_4",
+      "file": "walk/kitchen_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "kitchen_secret",
+      "file": "walk/kitchen_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "kitchen_door",
+      "file": "walk/kitchen_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "foundry_walk_1",
+      "file": "walk/foundry_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "foundry_walk_2",
+      "file": "walk/foundry_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "foundry_walk_3",
+      "file": "walk/foundry_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "foundry_walk_4",
+      "file": "walk/foundry_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "foundry_secret",
+      "file": "walk/foundry_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "foundry_door",
+      "file": "walk/foundry_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "servers_walk_1",
+      "file": "walk/servers_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "servers_walk_2",
+      "file": "walk/servers_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "servers_walk_3",
+      "file": "walk/servers_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "servers_walk_4",
+      "file": "walk/servers_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "servers_secret",
+      "file": "walk/servers_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "servers_door",
+      "file": "walk/servers_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_gildmaw",
+      "file": "ceos/gildmaw.webp",
+      "kind": "sprite",
+      "cells": 2,
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_gildmaw_bust",
+      "file": "ceos/gildmaw_bust.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_slagworks",
+      "file": "ceos/slagworks.webp",
+      "kind": "sprite",
+      "cells": 2,
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_slagworks_bust",
+      "file": "ceos/slagworks_bust.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "event_M10",
+      "file": "events/M10.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M11",
+      "file": "events/M11.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M13",
+      "file": "events/M13.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M15",
+      "file": "events/M15.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M18",
+      "file": "events/M18.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M20",
+      "file": "events/M20.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_M22",
+      "file": "events/M22.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_UN1",
+      "file": "events/UN1.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
     }
   ]
 }
