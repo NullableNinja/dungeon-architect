@@ -1,0 +1,17 @@
+.em-facilities { display: grid; gap: var(--s3); }
+.em-facilities-takings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--surface-card);
+  box-shadow: var(--lift-1);
+}
+.em-facilities-balance { display: grid; gap: var(--s1); line-height: 1.2; }
+.em-facilities-balance small { font-size: var(--t-caption); color: var(--ds-text-2); }
+.em-facilities-coins { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); font-size: var(--t-body); color: var(--ds-text); }
+.em-facilities-coins b { font-size: var(--t-title); }
+.em-facilities-empty { margin: 0; padding: var(--s3); border: 1.5px solid var(--edge); border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text-2); }

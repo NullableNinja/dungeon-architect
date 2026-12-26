@@ -70,7 +70,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, FacilitiesScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -97,7 +97,7 @@ import { Segment } from './system/primitives';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
-const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null };
+const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', facilities: null, crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null };
 const NO_MARKS: Partial<Record<Tab, boolean>> = {}; // raid mode: no bar on screen (perf-001)
 const IN_RAID = Symbol('in raid'); // the Defend read's deferred value while a raid exists (perf-001), and before its first read (perf-003)
 const DEFER_FIRST_READ = typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function';
@@ -363,19 +363,20 @@ export function V04App() {
    * sheet). It leaves raid mode (the raid keeps its place; Defend resumes it), opens the room, then the section or sheet.
    */
   const roomRef = useRef(room); roomRef.current = room;
-  const go = useCallback((t: NavTarget) => {
+  const go = useCallback((t: NavTarget, fromBar = false) => {
     play('tap'); setRaidOpen(false);
     // A drill-in remembers where it was opened from (Crew's Hire, HQ's Gear, the Town's Forge); a tab root forgets.
-    setBack(isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
+    setBack(fromBar || isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
     if (t.gear) setGearSection(g => ({ tab: t.gear!, key: g.key + 1 }));
     setCompanySection(cur => (t.company ? { id: t.company, key: (cur?.key ?? 0) + 1, from: roomRef.current } : null));
     setRoom(t.room);
     if (t.sheet === 'settings') setSettingsOpen(true);
     else if (t.sheet) setShellSheet(t.sheet);
   }, []);
-  const goBar = (item: BarItem) => go({ room: item });
+  const goBar = (item: BarItem) => go(item === 'gear' ? { room: 'gear', gear: 'inventory' } : { room: item }, true);
   const up = useCallback((to: Room) => { play('tap'); setCompanySection(null); setBack(isTabRoot(to) ? null : PARENT[to]); setRoom(to); }, []);
-  const upTo: Room | null = room === 'town' ? null : isTabRoot(room) ? 'town' : back ?? PARENT[room];
+  const atTabRoot = isTabRoot(room) || (room === 'gear' && back === null);
+  const upTo: Room | null = room === 'town' ? null : atTabRoot ? 'town' : back ?? PARENT[room];
   // v0.8 WP-11: the dots follow the clock too (income becomes "worth collecting" while you look at the screen).
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setClock(Date.now()), 60_000); return () => window.clearInterval(t); }, []);
@@ -519,7 +520,7 @@ export function V04App() {
     <RoomBack key={`${room}:${upTo}`} room={room} up={upTo} onUp={up} />{/* v0.10: Back and Escape go up one level once no sheet is open */}
     <Hud company={company} coins={coinsFor(room, gearSection.tab)} onRank={() => go({ room: 'company' })} onCoin={k => setWallet(k)} menu={menu} />
     <div className={`v4-content${room === 'town' ? ' is-town' : ''}`} ref={content}>
-      <RoomHeader room={room} up={upTo} onUp={up} />{/* v0.10: "where am I"; Package D: a title bar on drill-ins only */}
+      <RoomHeader room={room} up={atTabRoot ? null : upTo} onUp={up} />{/* v0.10: "where am I"; Package D: a title bar on drill-ins only */}
       {loadError && (loadError === NEWER_SAVE
         ? <div className="v4-banner" role="alert">Your saved company comes from a newer version of the game. It has not been changed. Update this one to load it (Settings shows when a new version is ready). Playing here won’t save until you update, restore a backup or start a new company in Settings.</div>
         : <div className="v4-banner" role="alert">Your saved company couldn’t be read ({loadError}). It has not been changed. Playing here won’t save until you restore a backup or start a new company in Settings.</div>)}
@@ -530,6 +531,7 @@ export function V04App() {
         onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }} onAtoZ={() => setShellSheet('everything')}
         after={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />} />}
       <Suspense fallback={null}>
+      {room === 'facilities' && <FacilitiesScreen company={company} act={act} now={clock} />}
       {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} onHire={() => go({ room: 'hire' })} freeHire={!!marks.hire} />}{/* Package B: hiring from Crew */}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
         onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}
@@ -541,7 +543,7 @@ export function V04App() {
         strip's Now cell already offers the top one, so the board keeps that height (only Defend's fix shows there). */}
     {/* Package D: the dock keeps only Defend's one-tap fix (the jobs are on the Town's buildings and HQ's To do now) */}
     <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
-    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} />
+    <MainBar current={barOf(room, atTabRoot ? null : upTo)} here={atTabRoot} onGo={goBar} dots={dots} compact={!atTabRoot} yieldFill={room === 'gear' || room === 'company' || room === 'crew' || room === 'facilities'} defend={<DefendButton state={defendNow} onDefend={defend} />} />
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
     {room === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}

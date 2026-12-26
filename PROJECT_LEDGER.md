@@ -6795,3 +6795,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v0320-live-001 — v0.32.0 verified live
 - Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.32.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 84b3bd4 (bundle index-BSiuw_SJ.js) after 60 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-codex-bottom-bar-001 -->
+### 20261226-codex-bottom-bar-001 — Put Gear and Facilities on the bottom bar
+- Date: 2026-12-26 UTC. Actor: Codex. Branch `codex/bottom-bar-gear-facilities`.
+- Tommy approved direct bottom-bar access to Gear and the past-dungeon income screen. Gear opens Inventory. Facilities uses the cleared-dungeon supervisor rows and income bars, with scoped collection and upgrades.
+- The bar retains Town, Dungeons, Crew, HQ and the central Defend control. TypeScript and build passed, targeted suites 162/162, and Chromium verified both new buttons on the phone bar. [Work log](worklogs/codex/20261226-codex-bottom-bar-001.md).

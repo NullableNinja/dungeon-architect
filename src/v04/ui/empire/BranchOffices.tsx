@@ -4,6 +4,7 @@ import { shareMult } from '../../engine/buyout';
 import { themeText } from '../../engine/content05';
 import { OFFLINE, dungeonName, offlineCapHours, soulsPerHour } from '../../engine/data05';
 import { hireManager } from '../../engine/dungeon';
+import { activeDivision } from '../../engine/divisions';
 import {
   DEFAULT_WINDOW, PAYBACK_WINDOWS, branchRows, levelAll, levelAllPlan, levelBranch, managerMult, promoteBranch, supervisorRuleText, totalTakings, windowLabel,
   type BranchRow, type PaybackWindow,
@@ -11,6 +12,7 @@ import {
 import { abbreviate } from '../../engine/format';
 import { interimWaiting } from '../../engine/firstSession';
 import { BRANCH, EMPIRE_RULES, GRADE_NAMES } from '../../engine/branchRules';
+import { perkPayMult } from '../../engine/stars';
 import type { Act } from '../act';
 import { UiIcon } from '../art';
 import { boardBackgroundUrl, supervisorPortraitUrl } from '../art05';
@@ -76,19 +78,47 @@ function ChipMenu<T extends string | number>({ label, value, options, render, on
 }
 
 let windowChoice: PaybackWindow = DEFAULT_WINDOW;
+let facilitiesWindow: PaybackWindow = DEFAULT_WINDOW;
 
-export function BranchOffices({ company, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
-  const [mode, setMode] = useBulkMode('branches', 'next');
-  const [payback, setPayback] = useState<PaybackWindow>(windowChoice);
+function facilitiesPlan(company: CompanyState, window: PaybackWindow, now: number) {
+  // Keep the whole track for planning and suppress only supervisors outside the list as possible buys.
+  const dungeons = company.dungeons.map(d => d.cleared || !d.manager ? d : { ...d, manager: null });
+  return levelAllPlan({ ...company, dungeons }, window, now);
+}
+
+function levelFacilities(company: CompanyState, window: PaybackWindow, now: number) {
+  return facilitiesPlan(company, window, now).buys.reduce((current, buy) => {
+    switch (buy.kind) {
+      case 'hire': return hireManager(current, buy.n, now);
+      case 'promote': return promoteBranch(current, buy.n, now);
+      case 'level': return levelBranch(current, buy.n, 1, now);
+    }
+  }, company);
+}
+
+export function BranchOffices({ company, act, now = Date.now, clearedOnly = false }: { company: CompanyState; act: Act; now?: () => number; clearedOnly?: boolean }) {
+  const [mode, setMode] = useBulkMode(clearedOnly ? 'facilities' : 'branches', 'next');
+  const [payback, setPayback] = useState<PaybackWindow>(clearedOnly ? facilitiesWindow : windowChoice);
   const [sheet, setSheet] = useState<number | null>(null);
   const t = now();
-  const rows = branchRows(company, mode, t);
-  const total = totalTakings(company);
-  const plan = levelAllPlan(company, payback, t);
+  const division = activeDivision(company);
+  const allRows = branchRows(company, mode, t);
+  const rows = clearedOnly ? allRows.filter(row => row.d.cleared).map(row => {
+    const perk = perkPayMult(row.d);
+    return { ...row, rate: row.rate * perk, perCycle: row.perCycle * perk };
+  }) : allRows;
+  if (clearedOnly && !rows.length) return <p className="em-facilities-empty">Clear a dungeon to open your first facility. Hire a supervisor to earn gold while you raid.</p>;
+  const total = clearedOnly ? rows.reduce((sum, row) => sum + row.rate, 0) : totalTakings(company);
+  const plan = clearedOnly ? facilitiesPlan(company, payback, t) : levelAllPlan(company, payback, t);
   const open = rows.find(r => r.n === sheet);
-  return <section className="em-room" aria-label="Branch Offices">
+  const setPaybackWindow = (value: PaybackWindow) => {
+    if (clearedOnly) facilitiesWindow = value;
+    else windowChoice = value;
+    setPayback(value);
+  };
+  return <section className="em-room" aria-label={clearedOnly ? 'Cleared dungeons' : 'Branch Offices'}>
     <div className="em-strip">
-      <span className="em-total"><small>Takings, every branch</small><b>{perHour(total)}</b></span>
+      <span className="em-total"><small>{clearedOnly ? 'Facility takings' : 'Takings, every branch'}</small><b>{perHour(total)}</b></span>
       {(company.shares ?? 0) > 0 && <span className="em-chip plum" title="Investor shares: on all gold">×{shareMult(company).toFixed(2)} shares</span>}
       <BulkControl mode={mode} setMode={setMode} nextLabel="Next ×2" />
     </div>
@@ -97,19 +127,24 @@ export function BranchOffices({ company, act, now = Date.now }: { company: Compa
         // the branch's supervisor (doc 57 / doc 60 busts) once it has one; the board's paper while it runs unsupervised
         const bust = row.state !== 'unsupervised' ? supervisorPortraitUrl(row.d.theme) : undefined;
         const name = dungeonName(row.n, themeText(row.d.theme).name), art = bust ?? boardBackgroundUrl(row.d.theme);
+        const rowAct: Act = clearedOnly ? (change, sfx) => act(c =>
+          activeDivision(c) === division && c.dungeons.some(d => d.n === row.n && d.cleared) ? change(c) : c, sfx) : act;
         return <li key={row.n} className="em-row" data-branch={row.n} data-state={row.state}>
           <button type="button" className="em-row-art" aria-label={`D${row.n} ${name}: details`} onClick={() => setSheet(row.n)}>{art && <img src={art} alt="" draggable={false} loading="lazy" />}<b>D{row.n}</b></button>
           <div className="em-row-head"><h3>{name}</h3><small>{row.state === 'supervised' ? `Lv ${row.level} · ${perHour(row.rate)} · ×2 at Lv ${row.milestone.at}` : row.state === 'interim' ? `Interim (25%) · ${perHour(row.rate)}` : 'Unsupervised: earns nothing yet'}</small></div>
           <ShiftBar row={row} now={t} index={index} />
-          <RowBuy company={company} act={act} row={row} now={now} />
+          <RowBuy company={company} act={rowAct} row={row} now={now} />
         </li>;
       })}</ul>}
     <div className="em-dock">
       <div className="em-dock-row">
-        <ChipMenu label="Pays back in" value={payback} options={PAYBACK_WINDOWS} render={w => windowLabel(w)} onPick={w => { windowChoice = w; setPayback(w); }} />
+        <ChipMenu label="Pays back in" value={payback} options={PAYBACK_WINDOWS} render={w => windowLabel(w)} onPick={setPaybackWindow} />
         <span className="em-note">{plan.buys.length ? `+${abbreviate(plan.gain)}/h` : ''}</span>
       </div>
-      <button type="button" className="em-primary" disabled={!plan.buys.length} onClick={() => act(c => levelAll(c, payback, now()), 'rankup')}>
+      <button type="button" className="em-primary" disabled={!plan.buys.length} onClick={() => act(c => {
+        if (!clearedOnly) return levelAll(c, payback, now());
+        return activeDivision(c) === division ? levelFacilities(c, payback, now()) : c;
+      }, 'rankup')}>
         Level all, best value first
         <small>{plan.buys.length ? [plan.levels ? `+${plan.levels} Lv` : '', plan.hires ? `${plan.hires} hire${plan.hires === 1 ? '' : 's'}` : '', plan.promotions ? `${plan.promotions} promo${plan.promotions === 1 ? '' : 's'}` : '', `${abbreviate(plan.cost)} gold`].filter(Boolean).join(' · ') : plan.reason}</small>
       </button>

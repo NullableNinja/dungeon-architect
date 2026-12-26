@@ -61,6 +61,32 @@
 .ds-app .ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) small { color: var(--v9-wax-hi); }
 @media (max-width: 370px) { .ds-app .ds-bar5 { gap: 4px; padding-inline: 4px; } .ds-app .ds-tab, .ds-app .ds-defend { font-size: var(--t-caption); } }
 
+/* The live bar adds Facilities and Gear. Keep all six rooms one tap away, with Defend centered. */
+.ds-app .v10-bar {
+  grid-template-columns: minmax(44px, .85fr) minmax(56px, 1.1fr) minmax(52px, 1.05fr) minmax(54px, 1.1fr) repeat(3, minmax(44px, 1fr));
+  gap: 3px;
+  padding-inline: 4px;
+}
+.ds-app .v10-bar .v10-bar-item { padding-inline: 0; font-size: var(--t-caption); letter-spacing: -.015em; }
+@media (max-width: 379px) {
+  .ds-app .v10-bar { grid-template-columns: minmax(44px, .9fr) minmax(56px, 1.1fr) minmax(52px, 1.05fr) repeat(3, minmax(44px, 1fr)); }
+  .ds-app .v10-bar > .ds-defend-slot { grid-column: 1 / -1; grid-row: 2; }
+}
+:root:is([data-big-text], [data-text-size='large']) .ds-app .v10-bar {
+  grid-template-columns: repeat(3, minmax(44px, 1fr));
+}
+:root:is([data-big-text], [data-text-size='large']) .ds-app .v10-bar > .ds-defend-slot { grid-column: 1 / -1; grid-row: 3; }
+:root:is([data-big-text], [data-text-size='large']) .ds-app .v10-bar .v10-bar-item { font-size: var(--t-v2-tab); letter-spacing: normal; }
+@media (max-width: 379px) {
+  .ds-app .v10-bar .ds-defend { grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; min-height: 44px; }
+}
+:root:is([data-big-text], [data-text-size='large']) .ds-app .v10-bar .ds-defend {
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
 /* ---- the dock above the bar (Defend's one-tap fix): it no longer overlaps a raised Defend ------------------------- */
 .ds-app .ds-dock { margin-bottom: 0; padding-bottom: 6px; }
 .ds-app .ds-fix { background: var(--v2-card); box-shadow: 0 0 0 2px var(--role-action), var(--lift-2); }
