@@ -201,7 +201,8 @@ describe('V04App in jsdom', () => {
       if (go) { await click(bar(go)); await calm(); }
       found.push(...(await axeRun(document.body)).map(v => `${go ?? 'dungeons'} ${v}`));
     }
-    await click(document.querySelector('[data-hq="hire"]')); // Package B: the Tavern is a drill-in (Town, Crew or HQ)
+    await click(bar('crew')); await calm();
+    await click(document.querySelector('[data-crew-hire]')); // Package B: the Tavern is a drill-in (Town or Crew; S5 retired HQ's chip)
     await calm();
     found.push(...(await axeRun(document.body)).map(v => `tavern ${v}`));
     await click(document.querySelector('[data-hq="gear"]') ?? (await click(bar('hq')), document.querySelector('[data-hq="gear"]')));

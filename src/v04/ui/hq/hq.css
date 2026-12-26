@@ -81,12 +81,6 @@
 .hq-tile.is-locked { background: transparent; box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; color: var(--ds-text-3); cursor: default; }
 .hq-tile.is-locked small { color: var(--ds-text-2); }
 
-/* the places that live in the bar, the Town and the Menu */
-.hq-elsewhere { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.hq-chip { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s3) 0 var(--s2); border: 0; border-radius: var(--r-pill);
-  background: var(--surface-card); color: var(--ds-text); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; }
-.hq-chip .v4-ui-icon { width: 24px; height: 24px; }
-.hq-chip.is-locked { background: transparent; color: var(--ds-text-3); box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; cursor: default; }
 
 
 /* ---- the one hub (doc 69 step 5, Lane 4 prototype `hq`): header, rank card, Silent Partners, four tiles ---- */

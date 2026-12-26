@@ -326,20 +326,24 @@ describe('V04App navigation', () => {
 
   it('every v0.9 destination is reachable: each room, each Gear section, each Company drawer, each HQ sheet', async () => {
     await mount(fixture('state-buyout')); // after a buyout every department is open
-    const reach = async (hq: string, check: () => boolean, label: string) => {
-      await click(bar('hq'));
-      await calm();
-      await click(document.querySelector(`[data-hq="${hq}"]`));
+    // S5 (I1 note 2): the HQ quick-link chips are retired; each place is reached the way a player now would: Dungeons and
+    // Crew from the bar, the Tavern from Crew's Hire, the Forge from Gear's tabs, the Handbook and Settings from the Menu.
+    const via = async (open: () => Promise<void>, check: () => boolean, label: string) => {
+      await open();
       await settle(20);
       expect(check(), label).toBe(true);
       await calm();
     };
+    const fromHq = (hq: string) => async () => { await click(bar('hq')); await calm(); await click(document.querySelector(`[data-hq="${hq}"]`)); };
+    const fromMenu = (row: string) => async () => { await click(document.querySelector('[data-help-menu]')); await click(document.querySelector(`[data-menu="${row}"]`)); };
+    const reach = (hq: string, check: () => boolean, label: string) => via(fromHq(hq), check, label);
     const room = (r: Room) => () => title() === ROOM[r].name;
-    await reach('dungeons', room('dungeons'), 'Dungeons');
-    await reach('crew', () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
-    await reach('hire', () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
+    await via(() => click(bar('dungeons')), room('dungeons'), 'Dungeons');
+    await via(() => click(bar('crew')), () => room('crew')() && !!document.querySelector('.v4-crew'), 'Crew');
+    await via(async () => { await click(bar('crew')); await calm(); await click(document.querySelector('[data-crew-hire]')); }, () => room('hire')() && !!document.querySelector('.v4-tavern'), 'Hire');
     await reach('gear', () => room('gear')() && !!document.querySelector('.g6-screen'), 'Gear');
-    await reach('forge', () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
+    await via(async () => { await fromHq('gear')(); await calm(); await click([...document.querySelectorAll('[role="tab"]')].find(t => t.textContent === 'Forge')); },
+      () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Forge', 'Forge');
     await reach('treasury', () => !!document.querySelector('section[aria-label="Treasury"], [role="region"][aria-label="Treasury"]'), 'Treasury');
     await reach('company', () => room('company')() && !!document.querySelector('.v4-company'), 'Company');
     await reach('strategy_board', () => !!dialog('Strategy Board') && room('company')(), 'Strategy Board');
@@ -347,9 +351,9 @@ describe('V04App navigation', () => {
     await reach('case_files', () => !!dialog('Case Files'), 'Case Files');
     await reach('buyout', () => !!dialog('Investor Buyout'), 'Buyout');
     await reach('briefing', () => !!dialog('Daily Shift Briefing'), 'Briefing');
-    await reach('handbook', () => !!dialog('Employee Handbook'), 'Handbook');
+    await via(fromMenu('handbook'), () => !!dialog('Employee Handbook'), 'Handbook');
     await reach('everything', () => !!dialog('Everything, A to Z'), 'Everything');
-    await reach('settings', () => !!dialog('Settings'), 'Settings');
+    await via(fromMenu('settings'), () => !!dialog('Settings'), 'Settings');
   }, 60_000);
 
   it('a drawer opened from HQ returns to HQ when it closes', async () => {
