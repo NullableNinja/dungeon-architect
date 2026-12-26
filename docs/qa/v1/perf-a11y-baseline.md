@@ -270,3 +270,45 @@ Same machine and method as §3, measured right after the v0.31.0 runs. Medians o
 - **R-3, S2.** A single 235 ms battle task in the fresh raid, in one run only. The e2e budget's 60 s window from fresh
   ends before the battle, so it would not catch this. Watch it.
 - **Better:** first opens of Crew, Gear (20 h) and Dungeons (fresh).
+
+## 13. Bisect: is there a raid regression from v0.30.0 to v0.31.0? (E7's 37 long tasks)
+
+**Question.** E7 saw 37 long tasks, the longest 205 ms, in a raid on `3afb784` with Music off, against 7–11 on v0.30. Did
+v0.31.0 make raids slower?
+
+**Method.** Four builds, served side by side, ran the same 4× CPU raid profile (perf-v1-probe.mjs, `ONLY=raid`,
+`RAID_S=200`), with runs interleaved:
+- v0.30.0 `7e901f9`;
+- the hotfix merge `85790d1b`;
+- the music merge `c05a0b09`;
+- v0.31.0 `b968a8d`.
+
+Raw counts depend on how much of the 200 s window is battle, so the rate below is long tasks per 1,000 frames of board,
+dice, hop and fork.
+
+| 20 h raid | v0.30.0 | hotfix | music | v0.31.0 |
+|---|---|---|---|---|
+| Sound off | 3.9, 4.6 | | | 3.5, 3.9 |
+| Sound on, Music off (batch 1) | 2.6, 11.1 | | | 5.3, 34.0 (lean) |
+| Sound on, Music off (batch 2) | 19.1, 23.9 (lean) | 26.3, 7.1 | 18.4 | 21.3 (lean) |
+
+Fresh, by raw count, was the same on every build: 3–6 long tasks, longest 137–187 ms, nothing over 200 ms.
+
+**Result: no regression from v0.30.0 to v0.31.0.**
+- With Sound off, v0.30.0 and v0.31.0 match: 3.5–4.6 per 1,000 frames.
+- With Sound on, *every* build swings from 2.6 to 34 per 1,000, v0.30.0 included.
+- A CPU profile of 120 s on the 20 h raid (dev build, `q3-probe.mjs profile`) has the same files and the same totals with
+  Sound on and off: 44.6 s against 44.0 s busy. `sound.ts` and the audio code are under 1%.
+- The swing is in native work (`(program)`, 63–64%). That is most likely headless Chromium's audio service in this
+  container, not game code.
+
+E7's 37 (Sound on) against 7–11 is consistent with this spread, and with a different save or window.
+
+**Proposal: change the method, not the code.**
+- Compare builds with Sound off, or with the same Sound setting on both builds.
+- Interleave the builds, run at least 3 times, and compare rates per 1,000 frames of board steps, not raw counts.
+- The perf budget and every Q3 probe default to Sound off.
+
+**Optional, low value:** since v0.31, `music/index.ts` `noteGesture` creates the AudioContext on the first tap even with
+Music off. Before that, the first sound effect created it. Nothing in this data shows a cost.
+

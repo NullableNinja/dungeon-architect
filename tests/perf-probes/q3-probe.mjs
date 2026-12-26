@@ -211,7 +211,40 @@ async function targets(save) {
   await browser.close();
 }
 
-const MODES = { memory, music, motion, targets };
+/**
+ * profile: a sampled CPU profile of PROFILE_S seconds (default 120) of an Auto raid at 4× CPU, self time grouped by source
+ * file and by function. Point it at the dev server (npx vite) so module URLs and names are readable. SETTINGS='{"sound":true}'.
+ */
+async function profile(save) {
+  const secs = Number(process.env.PROFILE_S ?? 120);
+  const browser = await launch();
+  const ctx = await context(browser, save, { autopilot: 'continue', ...JSON.parse(process.env.SETTINGS ?? '{}') });
+  const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  await boot(page);
+  await page.mouse.click(195, 300); // a real gesture (Web Audio and the music wait for one)
+  await settle(page);
+  await keepRaiding(page);
+  await page.waitForTimeout(2000);
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start');
+  const t0 = Date.now();
+  while ((Date.now() - t0) / 1000 < secs) { await keepRaiding(page); await page.waitForTimeout(1500); }
+  const { profile: pr } = await cdp.send('Profiler.stop');
+  await browser.close();
+  const byId = new Map(pr.nodes.map(n => [n.id, n])); const self = new Map();
+  for (let i = 0; i < pr.samples.length; i++) self.set(pr.samples[i], (self.get(pr.samples[i]) ?? 0) + (pr.timeDeltas[i] ?? 0));
+  const files = {}, fns = {}; let busy = 0;
+  for (const [id, us] of self) {
+    const f = byId.get(id).callFrame; if (f.functionName === '(idle)') continue; busy += us;
+    const file = f.url ? new URL(f.url).pathname.replace(/^\/(@fs)?/, '').replace(/\?.*$/, '').split('/').slice(-3).join('/') : `(${f.functionName || 'native'})`;
+    files[file] = (files[file] ?? 0) + us; const fn = `${f.functionName || '(anon)'} ${file}:${f.lineNumber + 1}`; fns[fn] = (fns[fn] ?? 0) + us;
+  }
+  const top = (m, n) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${Math.round(v / 1000)}ms ${(100 * v / busy).toFixed(1)}% ${k}`);
+  log({ save, kind: 'profile', seconds: secs, settings: process.env.SETTINGS ?? '{}', busyMs: Math.round(busy / 1000), files: top(files, 18), functions: top(fns, 18) });
+}
+
+const MODES = { memory, music, motion, targets, profile };
 const run = MODES[MODE];
 if (!run) throw new Error(`mode ${MODE}: one of ${Object.keys(MODES).join(', ')}`);
 for (const save of SAVES.length ? SAVES : MODE === 'memory' || MODE === 'music' ? ['20h'] : ['fresh', '20h']) await run(save);

@@ -6,7 +6,7 @@
 // step through the engine, and fails if a change makes a raid step re-render the board or the whole screen again.
 // @ts-ignore -- Node built-in test fixtures; this project does not install @types/node
 import { readFileSync } from 'node:fs';
-import { afterAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** The hook must exist before react-dom loads (it registers its renderer at module init), so it is hoisted. */
 const R = vi.hoisted(() => {
@@ -38,7 +38,7 @@ const R = vi.hoisted(() => {
 });
 
 import { act as reactAct } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../src/v04/engine/raid';
@@ -73,9 +73,10 @@ function step(c: CompanyState): CompanyState | null {
 const pct = (xs: number[], p: number) => { const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))]!; };
 
 describe('budget: components rendered per raid step', () => {
-  const host = document.createElement('div'); document.body.appendChild(host);
-  const root = createRoot(host);
-  afterAll(() => { reactAct(() => root.unmount()); host.remove(); overlays.reset(); setBoardPref('diorama'); });
+  // A root per case, unmounted after it, so no raid timer from one case fires into the next (or after teardown).
+  let host: HTMLDivElement, root: Root;
+  beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); overlays.reset(); setBoardPref('diorama'); });
 
   for (const save of ['raid-roll', '3h']) {
     it(`${save}: a raid commit re-renders at most ${RENDER_BUDGET.perRaidCommit} components (median), never the whole screen`, () => {
