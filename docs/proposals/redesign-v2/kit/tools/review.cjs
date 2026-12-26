@@ -53,7 +53,7 @@ function visibleCopy(html) {
       page.on('pageerror', (e) => rec.errors.push(e.message));
       page.on('console', (m) => { if (m.type() === 'error') rec.errors.push(m.text()); });
       await page.goto('file://' + file); await page.waitForTimeout(700);
-      const meta = await page.evaluate(() => { const R = window.ROOM || {}; return { title: R.title, type: R.type, lane: R.lane, summary: R.summary, superseded: R.superseded || '', stateList: (R.states || []).map(([k, l]) => [k, l]), taps: (R.notes || {}).taps || [], perf: (R.notes || {}).perf || {}, tommy: ((R.notes || {}).tommy || []).length, before: R.before || {}, checklist: R.checklist || {}, confusing: (R.notes || {}).confusing || [], changed: (R.notes || {}).changed || [] }; }).catch(() => ({}));
+      const meta = await page.evaluate(() => { const R = window.ROOM || {}; return { title: R.title, type: R.type, roomLane: R.lane, summary: R.summary, superseded: R.superseded || '', stateList: (R.states || []).map(([k, l]) => [k, l]), taps: (R.notes || {}).taps || [], perf: (R.notes || {}).perf || {}, tommy: ((R.notes || {}).tommy || []).length, before: R.before || {}, checklist: R.checklist || {}, confusing: (R.notes || {}).confusing || [], changed: (R.notes || {}).changed || [] }; }).catch(() => ({}));
       Object.assign(rec, meta);
       for (const [s] of (meta.stateList || [])) {
         try { await page.goto('file://' + file + '#' + s); await page.reload(); await page.waitForTimeout(800); } catch (e) { rec.errors.push(`state ${s}: ${e.message.split('\n')[0]}`); continue; }

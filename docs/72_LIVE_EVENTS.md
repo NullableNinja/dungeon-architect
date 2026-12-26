@@ -434,12 +434,12 @@ Focused agent-days including tests, after the economy-v2 R function and the merg
 
 ## 14. Prototypes
 
-Static pages on the Redesign v2 kit at 390 × 844, with state switchers, annotations and live checks. Open
+Static pages on the Redesign v2 kit (v2 skin from Tommy's mock-ups, LANGUAGE §6b) at 390 × 844, with state switchers, annotations and live checks. Open
 [`docs/proposals/redesign-v2/events/index.html`](proposals/redesign-v2/events/index.html).
 
 | Prototype | Path | Playable |
 |---|---|---|
-| Event hub (+ season strip, Sunday finale, Fire Drill live) | `events/hub/index.html` | Claim job, finale |
+| Event hub (tabs This week · Track · Album, season tool row, Sunday finale, Fire Drill live) | `events/hub/index.html` | Claim job, finale |
 | Board: stickers, hot faces, Multiplier, tray, streak, Auto, Fire Drill | `events/board/index.html` | Roll, Multiplier, Auto |
 | Milestone track | `events/track/index.html` | Claim, claim all |
 | The Shredder (peg-drop) | `events/shredder/index.html` | Drop, drop ×5, Sponsored memo |

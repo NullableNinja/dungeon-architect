@@ -5450,3 +5450,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Red Tape keeps its live ±1 nudge and pays for the Multiplier; re-rolls are [Tommy].
 - Album Swap costs retuned.
 - Simulator passes 6 of 6 ([results](tools/sim/proposals/live-events/results.md)). Daily event gold is 7–10% of raid gold; the album finishes in week 5 of 7. [Work log](worklogs/claude/20261226-claude-events-004.md).
+
+<!-- change: 20261226-claude-events-005 -->
+### 20261226-claude-events-005 — Live events prototypes re-skinned to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on ded8d4c. Design only.
+- Took the kit, reference/ and LANGUAGE §6b from `claude/redesign-v2` at 2d79bd7, unchanged.
+- Rebuilt the event hub, track and Swag Binder in the mock-up family: paper tabs, outlined tools, gold-framed step and sticker tiles, the detail panel, and a footer with one deep-red primary. The board screens take the skin as they are.
+- Evidence: kit `review.cjs` reports 0 fails, 0 banned words and 0 errors across all 7 events rooms and 24 states. The simulator is unchanged at 6/6. [Work log](worklogs/claude/20261226-claude-events-005.md).
