@@ -17,7 +17,7 @@
      "w": 216,
      "h": 216
     },
-    "note": "ART-B2 polaroid frame for the common grade, kraft card; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
+    "note": "ART-B2 polaroid frame for the common grade, kraft card; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
     "id": "frame_uncommon",
@@ -31,7 +31,7 @@
      "w": 216,
      "h": 216
     },
-    "note": "ART-B2 polaroid frame for the uncommon grade, teal washi tape; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
+    "note": "ART-B2 polaroid frame for the uncommon grade, teal washi tape; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
     "id": "frame_rare",
@@ -45,7 +45,7 @@
      "w": 216,
      "h": 216
     },
-    "note": "ART-B2 polaroid frame for the rare grade, a sky-blue map pin; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
+    "note": "ART-B2 polaroid frame for the rare grade, a sky-blue map pin; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
     "id": "frame_epic",
@@ -59,7 +59,7 @@
      "w": 216,
      "h": 216
     },
-    "note": "ART-B2 polaroid frame for the epic grade, a plum wax seal; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
+    "note": "ART-B2 polaroid frame for the epic grade, a plum wax seal; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
     "id": "frame_legendary",
@@ -73,7 +73,7 @@
      "w": 216,
      "h": 216
     },
-    "note": "ART-B2 polaroid frame for the legendary grade, brass corners; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
+    "note": "ART-B2 polaroid frame for the legendary grade, brass corners; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
     "id": "frame_mythic",
@@ -87,7 +87,7 @@
      "w": 216,
      "h": 216
     },
-    "note": "ART-B2 polaroid frame for the mythic grade, gold foil with an ember seal; drawn under a 120x130 polaroid; the window is fully clear and the decoration lives in the 12 px sides and the 32 px bottom strip"
+    "note": "ART-B2 polaroid frame for the mythic grade, gold foil with an ember seal; laid over the portrait in a 120x130 polaroid; the window stays fully transparent, the decoration lives in the 12 px sides and the 32 px bottom strip"
    },
    {
     "id": "accessory_uncommon",
@@ -221,7 +221,7 @@
      "w": 216,
      "h": 216
     },
-    "note": "ART-B10 gilt oil-portrait frame for a Lord's biography, drawn under the 120x130 polaroid; the window is fully clear"
+    "note": "ART-B10 gilt oil-portrait frame for a Lord's biography, laid over the portrait in the 120x130 polaroid; the window stays fully transparent"
    }
   ]
  }

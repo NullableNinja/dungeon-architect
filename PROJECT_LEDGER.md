@@ -6196,3 +6196,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - Takes A1's revised `art-source/bestiary-library/spec.json` and `README.md` (`claude/v1-a1` e6d34969) before ChatGPT starts. The new names match E4's room: `frame_<grade>` 240×260 with a clear window, `wing_<wing>` 256 px stickers, `poster_paper`, `folder_classified`, `bio_frame` and `accessory_<grade>`.
 - Still 19 files; the validator is unchanged. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-002.md).
+
+<!-- change: 20261226-claude-chatgpt-item32-003 -->
+### 20261226-claude-chatgpt-item32-003 — Bestiary art brief: frames sit over the portrait (wording only)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Takes A1's fd2a3d96 copy of `art-source/bestiary-library/spec.json` and `README.md`. Ids and sizes are unchanged. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-003.md).
