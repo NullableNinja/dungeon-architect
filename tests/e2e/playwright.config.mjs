@@ -1,9 +1,13 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const baseURL = 'http://localhost:4173/';
-const chromiumPhone = { browserName: 'chromium', deviceScaleFactor: 3, isMobile: true, hasTouch: true };
+// Cloud containers ship Chromium at /opt/pw-browsers/chromium, a different build from the one this Playwright pins:
+// use it when present (or PW_CHROMIUM_PATH), so `npx playwright test` works everywhere without a local wrapper config.
+const exe = process.env.PW_CHROMIUM_PATH || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
+const chromiumPhone = { browserName: 'chromium', deviceScaleFactor: 3, isMobile: true, hasTouch: true, ...(exe ? { launchOptions: { executablePath: exe } } : {}) };
 
 export default defineConfig({
   testDir: '.',

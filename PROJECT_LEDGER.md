@@ -6162,3 +6162,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - the inner rooms filed under the tiles, so every `data-hq` id stays reachable.
 - **Placeholders** shaped like E1b's `partnersEstimate` and E8's `capFor`; each swaps with one import. Buyout copy says "partners", and "bones" is gone.
 - **Gates:** tsc 0; vitest 2,577 passed and 180 skipped; phone e2e 78 passed. 390×844 before/after shots are in the work log folder. [Work log](worklogs/claude/20261226-claude-v1-s5-001.md).
+
+<!-- change: 20261226-claude-e2e-exe-001 -->
+### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
+- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
+
+<!-- change: 20261226-claude-decisions-008 -->
+### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
