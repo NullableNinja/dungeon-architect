@@ -57,7 +57,7 @@ each wave's release adds about 1 h (§6).
 | B17 | Apply copy round 2 (queue item 28) when ChatGPT delivers it; the 77 runtime-less entries are already with the in-progress copy team | doc 64 | Claude team | S | C12 |
 | B18 | Split the Handbook, art tables and reward ceremony out of the first screen's chunk (entry 1,684 kB at v0.21.0) | doc 43 W8 | Claude team | M | C10 |
 | B19 | Measure C10 on a real mid-range phone (Lighthouse mobile, frames over 200 ms in normal play), plus the diorama's ≥ 50 fps hop gate (doc 53 §5.5; the default flips to Classic if it's choppy) | doc 43 C10; doc 53 | Tommy / a real device | S | C10 |
-| B20 | Fix what B19 finds. The known remainder is the whole app re-rendering on each raid step, which needs an architecture change (L) if the phone confirms it | doc 43 C10 row | Claude team | L (if needed) | C10 |
+| B20 | Fix what B19 finds. The known remainder is the whole app re-rendering on each raid step, which needs an architecture change (L) if the phone confirms it. **Partly done** (`20261225-claude-perf-001`, doc 47 §8b): raid mode never mounted the shell; the double render of the raid screen per step and the per-hop redraw of the whole board are gone (183 → 55 components per raid step), and the start-up, Defend and Gear tasks are shorter. Left: ~300 ms start-up on long saves at 4×, and the phone | doc 43 C10 row | Claude team | L (if needed) | C10 |
 | B21 | Real-phone install, offline play and `storage.persist()` on Android and iPhone | doc 43 C11, W8 | Tommy / a real device | S | C11 |
 | B22 | Cut and release the v1.0 candidate: freeze, version, release.sh, live check, ledger | doc 43 | Claude (lead) | S | all |
 
@@ -142,7 +142,7 @@ motion. The walk is `tests/e2e/v1gap-walk.probe.mjs` (report-only); the simulato
 | C7 | **partly** | Hire, merge, chest, collect, card, champion and win/loss have cue plans and reduced-motion paths; no moment for a permanent supervisor; promotion and Case File unverified (B8) |
 | C8 | **partly** | A contact sheet of 23 screens (every bar room, the drawers, the raid) is all in the scrapbook theme; un-audited screens and 13 delivered art pieces still unwired (B9–B12) |
 | C9 | **met (automated)** | `a11y.e2e.mjs` 12/12 on both phone sizes (axe 0 serious on every room, the drawers, raid, Big Call, fight panel, loss pause; focus; Readable text); 0 text under 12 px on 28 walked screens (41 scans) |
-| C10 | **needs a real device** | Not met on this shared container at v0.11.x (frames over 200 ms in Auto-continue); not re-measured here (load average 21 on 4 CPUs) (B18–B20) |
+| C10 | **needs a real device** | Not met on this shared container at v0.11.x (frames over 200 ms in Auto-continue). Re-measured on an idle container at 4× (doc 47 §8b): no raid task over 200 ms; start-up on the 3 h and 20 h saves still ~300 ms (B18–B20) |
 | C11 | **needs a real device** | PWA and offline e2e exist and pass in the suite; never checked on a real Android or iPhone (B21) |
 | C12 | **partly** | 0 placeholder words on 28 walked screens, but drafts sit behind them: 20 Handbook pages, undelivered Competitor Analysis art (CA-2 to CA-5), unwired copy (B13–B17) |
 

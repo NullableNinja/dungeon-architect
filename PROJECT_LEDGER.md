@@ -5235,6 +5235,45 @@ Each commit must include at least one new change marker. Include date/time with 
   - replay fixture unchanged.
 - Full gates in `release.sh 0.28.0`. [Work log](worklogs/claude/20261226-claude-v0280-001.md).
 
+<!-- change: 20261225-claude-v0280-live-001 -->
+### 20261225-claude-v0280-live-001 — v0.28.0 verified live
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.28.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages bce2c6c (bundle index-DHexbLpU.js) after 50 s. Live phone smoke: 151 passed .
+
+<!-- change: 20261225-claude-perf-001 -->
+### 20261225-claude-perf-001 — C10: the raid re-render (B20) and the other slow tasks, measured and cut; no visible or rule change
+- Date: 2026-12-25 UTC. Actor: Claude (performance engineer, sent by the lead). On 3e7a5a2. Branch `claude/v1-perf`, no PR.
+- **Measured first** on an idle container (4× CPU, 390×844; fresh, 3 h, 20 h golden saves) with a new probe, `tests/e2e/perf-v1-probe.mjs`: start-up, Collect all, every tab's first open, Defend, and a full raid per step (frames and long tasks), plus React render counts. Before/after table: [doc 47 §8b](docs/47_ACCESSIBILITY.md).
+- **B20 holds in part.** Raid mode never mounts the shell (HUD, bar, Town, rooms). What re-rendered: the whole raid screen twice per company change (the Defend button's deferred threat read changed every step though it is null in a raid), and every board element on every step of a turn. Components per raid step 183 → 55.
+- **Changes:** the deferred Defend read holds a marker during a raid and the shell-only reads wait (`V04App`, hooks only); the Board Stage is a memo boundary ignoring only `raid` and `lastActive` on the company, and the Diorama keeps each overlay element while its inputs are unchanged; `worldOf` and the engine's `roomSpots` lost their per-grid-point arrays (identical output, ~180 ms off Defend); the Town's audio bed is no longer synthesised in the first render (nor at all with Sound off; once per context, not every 4 s) and the Town reads its height from a ResizeObserver's first report; Gear's inventory draws the cells a phone shows first; the Get Stronger scoring is cached per company state.
+- **Results (median of 5, longest task):** fresh start-up 497 → 213 ms; Defend 20 h 259 → 164 ms; Gear first open 20 h 228 → 144, 3 h 235 → 99; back to the Town 3 h 195 → 99. Raids: no task over 200 ms before or after; long tasks per raid fresh 14 → 7, 3 h 11 → 8, 20 h 72 → 55 (full dress on both: 22 → 18). Hop gate: 50 fps at full dress on both builds here (no GPU).
+- **Gates:** tsc 0; vitest full pass (2 new test files: geometry identical to the old search; board memo and cache equal a fresh board); `LONG_GUARDS` 54/54; build OK; phone e2e 85 passed, 1 skipped (`--retries=1 --trace off`, vite preview on 4865); 18 screenshots pixel-identical to base; replay corpus and golden saves in the vitest run.
+- **Left:** 3 h and 20 h start-up ~300 ms at 4× (save load and repair, the Defend button's first threat read: deferring it changes its text for one frame, Tommy's call); the real-phone check (B19). Shared files touched: `V04App.tsx`, `BoardStage.tsx`, `TownScreen.tsx`, `GearScreen.tsx` (Inventory), `sound.ts`, `paperSfx2.ts`, `engine/board.ts`, `engine/advice.ts`, docs 47 and 65. [Work log](worklogs/claude/20261225-claude-perf-001.md).
+
+<!-- change: 20261225-claude-perf-002 -->
+### 20261225-claude-perf-002 — C10 perf work merged with v1-next (478f79c) and re-measured on the redesigned raid screen
+- Date: 2026-12-25/26 UTC. Actor: Claude (performance engineer). Merge 22d99a6 on `claude/v1-perf`, no PR.
+- **Merge:** conflicts in `V04App.tsx` (HQ quick jobs gone upstream), `BoardStage.tsx` (the Dungeons staffing props kept; in the memo boundary `postDecor`/`postNote` count by identity, `holdPan` through the latest-callback wrapper; the overlay cache keys on them) and the ledger (both kept).
+- **Merged tree, 4× (median of 5):** start-up task fresh 682 → 208 ms, 3 h 431 → 329, 20 h 316 → 316; Defend 20 h 191 → 135; Gear 3 h 189 → 89, 20 h 200 → 150; Collect all 3 h 148 → 0. Components per raid step 180 → 54. No raid task over 200 ms in any run. 20 h raid 69 → 37 long tasks. [Doc 47 §8b](docs/47_ACCESSIBILITY.md).
+- **Open:** the frame budget went lean (kit props dropped) in 4 of 12 fresh/3 h runs of the new build, always at a fork, against 0 of 8 base runs; level with full dress forced; cause not found. For the phone check (B19) and the raid team; fallback is to drop the Diorama's per-element cache.
+- **Gates on the merge:** tsc 0; vitest 2,481 passed / 0 failed; `LONG_GUARDS` 54/54; build OK; phone e2e 117 passed, 1 skipped (`--retries=1 --trace off`); 18 screenshots identical once settled. [Work log](worklogs/claude/20261225-claude-perf-002.md).
+
+<!-- change: 20261226-claude-v0290-001 -->
+### 20261226-claude-v0290-001 — version 0.29.0: raid render performance (C10); the v1.0 candidate build
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merges** `claude/v1-perf` 88c0d72 (`20261225-claude-perf-001..002`, doc 47 §8b) onto v0.28.0.
+- **Speed results** (4× CPU, median of 5):
+  - components per raid step: 180 → 54;
+  - fresh start-up task: 682 → 208 ms;
+  - Defend on the 20 h save: 191 → 135 ms;
+  - Gear on the 3 h save: 189 → 89 ms;
+  - Collect all on the 3 h save: 148 → 0 ms;
+  - no raid task over 200 ms.
+- **Decision:** the Defend button's first threat read is deferred, so its text can change for one frame at start-up (lead, delegated).
+- **Open, for the real-phone check:** in 4 of 12 fresh/3 h runs the board went lean at a fork (props and decals dropped). The cause was not found. Fallback if a phone shows it: drop the Diorama's per-element cache.
+- **Gates on the merged tree:** tsc 0; full vitest 2529 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 62/62.
+- **This is the build the final frozen-build QA re-check runs on** (doc 65 wave 3). Full gates in `release.sh 0.29.0`. [Work log](worklogs/claude/20261226-claude-v0290-001.md).
+
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
 - Date: 2026-12-22 (America/Chicago); actor: Claude; task: V06 (corporate dark design), branch gh-pages (authorized Pages publish).
@@ -5500,3 +5539,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source 1f5ab1f2570a96c17d212416e5d773726fb3d9da (tree 4692bd2f2731d46520e0bf5c190e6e009580d527) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2524 tests (163 skipped), phone smoke 151/151. Previous deployment 2dcf712.
 - Milestone: the v1.0 balance pass
 - Evidence: [work log](worklogs/claude/20261225-claude-v0280-publish-001.md); live verification follows.
+
+<!-- change: 20261225-claude-v0290-publish-001 -->
+### 20261225-claude-v0290-publish-001 — Publish v0.29.0 to GitHub Pages
+- Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.29.0 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 6800d7ec6afd49446a7a0a5edbebf457cdf6e4c2 (tree ab917995761dfcce2d1b987cb7afd578c52947f1) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 2529 tests (163 skipped), phone smoke 151/151. Previous deployment bce2c6c.
+- Milestone: raid render performance; the v1.0 candidate
+- Evidence: [work log](worklogs/claude/20261225-claude-v0290-publish-001.md); live verification follows.
