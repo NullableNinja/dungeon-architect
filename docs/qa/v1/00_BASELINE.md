@@ -57,7 +57,7 @@ Every step is a screenshot plus one line. The journals, which list every step wi
 
 - **What happens.** With Auto-continue on, each statement shows the correct *Why* and a teal **Do it · Free · for raid 4**. The red button counts down (*"Auto-continue · next raid in 4…"*) and launches the next raid before a player could read the diagnosis.
 - **What the player does.** The Auto player never hires and keeps the starting 3 monsters all session. In run (b) they lost 9 of 14 raids (including the Champion raid three times) and cleared Dungeon 1 only at minute 14.5.
-- **The pause comes late.** Autopilot does pause, but only after **3 losses in a row** (*"Autopilot paused: 3 raids lost in a row"*; although the code's `AUTO_LOSS_PAUSE` is 2, so the comparison may be off by one). Even then the card's two big red buttons are **Try this one by hand** and **Next raid · Retry 3 · long odds**. The fix, *"The one fix: Free hire waiting · Do it · Free"*, is the small white button between them.
+- **The pause.** Autopilot pauses after **2 losses in a row** (*"Autopilot paused: 2 raids lost in a row"*, journal `new-auto` step 022; `AUTO_LOSS_PAUSE` is 2). *Corrected in report 01: an earlier version of this paragraph said 3. That reading was the bot's doing; it pressed the red Retry on the pause card, so the later cards counted 3 and 4.* On the pause card the two big red buttons are **Try this one by hand** and **Next raid · Retry · long odds**. The fix, *"The one fix: Free hire waiting · Do it · Free"*, is the small white button between them.
 - **Repro.** Run (b), or any fresh company with Auto-continue on from raid 1.
 - **Shots.** [q1-005-auto-loss-countdown.jpg](shots/00/q1-005-auto-loss-countdown.jpg) and the pause card, [q1-005-auto-paused-fix-secondary.jpg](shots/00/q1-005-auto-paused-fix-secondary.jpg).
 - **Fix direction.** When a loss has a free or affordable fix, Auto-continue should pause on the statement until the player takes the fix or chooses to continue. On the pause card, make the fix the red button.
@@ -166,7 +166,9 @@ Every step is a screenshot plus one line. The journals, which list every step wi
 - **Shot.** [q1-017-20h-raid-at-6-min.jpg](shots/00/q1-017-20h-raid-at-6-min.jpg).
 - **Fix direction.** S2. Remember the last speed, or suggest 4× after N raids. Q2 may want to measure raid length by dungeon.
 
-### Q1-016 · No "While you were away" sheet after an hour on a fresh company · **unconfirmed** · S4
+### Q1-016 · No "While you were away" sheet after an hour on a fresh company · **not a game bug (fixture)** · Q2
+
+- **Correction (report 01, from H1).** `fresh.json` is a bare `newCompany` without `firstSession`. A win there never seats an Interim Supervisor, and without a supervisor there is no away income. A new player's company (run a) does get the sheet. Away checks should use the new-player path, or Q2 can regenerate `fresh`.
 
 - **What happens.** On the `fresh` golden save, after 4 raids (2 won) and the promise *"An Interim Supervisor now earns while you're away"*, pocketing the phone for 1 hour brought no sheet and no gold.
 - **The other run.** In run (a) the same pocket did bring *While you were away · +176 gold*.

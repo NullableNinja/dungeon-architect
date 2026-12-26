@@ -6825,3 +6825,20 @@ Each commit must include at least one new change marker. Include date/time with 
     - Q1-025: econ v2 away income is 0.7–2% of play, and the 20h save is off the curve.
 - Harness: `hub.mjs` (the "New · N" entries) and the remote build stamp; the Auto bot plays by hand while the tour hides Autopilot; a per-turn watchdog. Run D (Auto with the walkthrough) stopped on a harness hang and is to be rerun.
 - Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-002.md).
+
+<!-- change: 20261226-claude-v1-q1-003 -->
+### 20261226-claude-v1-q1-003 — Q1: e2e for "What should I do next?", the a11y probe's bar, and report corrections
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
+- `tests/e2e/what-next.e2e.mjs` (new) checks S6's Menu answer at Q1's lost moments, using the stable ids `data-step` and `[data-next-go]`:
+  - fresh: Mini-boss staffed in one tap;
+  - 3h: idle monsters posted;
+  - raid-roll: resume-raid;
+  - 20h: an answer.
+- It reports a coverage skip on builds without S6's Menu. On `claude/v1-s6` e3642e0f: 4 passed. On this branch: 4 passed, with skips.
+- `tests/e2e/a11y-probe.mjs` used the removed Hire tab. It now walks the current bar and reaches the Tavern from Crew. Verified on fresh and 3h.
+- Harness: on Auto, the pause card is answered with "Try this one by hand".
+- Reports corrected from H1:
+  - Q1-005: the pause fires at loss 2, as designed.
+  - Q1-016: a fixture issue (no `firstSession` in `fresh.json`).
+- H1's fixes for Q1-002, -004, -014 and -015 are queued for verification in report 02.
+- Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-003.md).

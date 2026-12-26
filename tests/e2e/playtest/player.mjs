@@ -103,7 +103,9 @@ export class FirstTimer {
     // The walkthrough can hide the mode chip (no Auto yet): an Auto player plays by hand until it is offered.
     const chipShown = await page.locator('[data-raid-mode-chip]').isVisible().catch(() => false);
     if (this.auto && !chipShown && !this.noChipNoted) { this.noChipNoted = true; await j.step(page, 'No Autopilot control on this raid; playing it by hand', { flag: 'note' }); }
-    if (this.auto && chipShown) {
+    const handRaid = this.handRaidAfter !== undefined && (c.counters?.raids ?? 0) <= this.handRaidAfter + 1;
+    if (this.auto && chipShown && handRaid) { /* this one is played by hand, as the pause card asked */ }
+    else if (this.auto && chipShown) {
       // Something turned autopilot off (a lost streak pause, a hand-only raid): turn it back on, as an Auto player would.
       if (this.sameSig >= 2 || !(await page.locator('[data-raid-mode-chip][data-auto]').count())) await this.autopilotOn();
       await sleep(2000); return true;
@@ -167,6 +169,10 @@ export class FirstTimer {
     const won = c.lastOutcome?.won ?? c.lastOutcome?.result;
     const mins = this.raidStart ? ((await page.evaluate(() => Date.now()) - this.raidStart) / 60000).toFixed(1) : '?';
     await j.step(page, `Raid over (${won === true ? 'won' : won === false ? 'lost' : JSON.stringify(won)}) after ${mins} game min; statement shows`, { detail: o.text.slice(0, 400) });
+    // Auto paused after a loss streak: follow the card's loud button ("Try this one by hand") and play that raid by hand.
+    // (00's first runs pressed Retry here and re-armed Auto, which made the pause look late: see 00 Q1-005's correction.)
+    const byHand = this.auto && o.buttons.find(b => b.onTop && !b.disabled && /^try this one by hand/i.test(b.name));
+    if (byHand) { await j.step(page, 'Autopilot paused; following “Try this one by hand”', { flag: 'note' }); this.handRaidAfter = c.counters?.raids; await this.tapByName(byHand.name); return true; }
     await this.tapByName(back.name);
     return true;
   }

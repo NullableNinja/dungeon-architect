@@ -134,7 +134,10 @@ export async function settle(page) {
 
 export async function goRoom(page, room) {
   const nav = page.getByRole('navigation', { name: 'Main' });
-  if (['Dungeons', 'Crew', 'Hire', 'HQ'].includes(room)) await nav.getByRole('button', { name: new RegExp(`^${room}(?:, .+)?$`, 'i') }).click();
+  // The bar is Town · Dungeons · Defend · Crew · HQ (Package D). There is no Hire tab any more: the Tavern (hiring) opens
+  // from Crew's Hire button ("Hire: opens the Tavern"), as a player reaches it.
+  if (['Town', 'Dungeons', 'Crew', 'HQ'].includes(room)) await nav.getByRole('button', { name: new RegExp(`^${room}(?:, .+)?$`, 'i') }).click();
+  else if (room === 'Tavern') { await goRoom(page, 'Crew'); await page.locator('main, .v10-room').first().getByRole('button', { name: /^hire\b/i }).first().click(); }
   else { await goRoom(page, 'HQ'); await page.locator(`.v10-hq [data-hq="${room.toLowerCase()}"]`).click(); }
   await page.waitForTimeout(500);
   await settle(page);
@@ -161,7 +164,7 @@ async function main() {
     await page.waitForSelector('nav[aria-label="Main"], .v6-raid-mode', { timeout: 30_000 });
     await page.waitForTimeout(800);
     await settle(page);
-    const rooms = save.startsWith('raid-') ? ['Raid'] : ['Dungeons', 'Crew', 'Gear', 'Hire', 'HQ', 'Company'];
+    const rooms = save.startsWith('raid-') ? ['Raid'] : ['Town', 'Dungeons', 'Crew', 'Tavern', 'Gear', 'HQ', 'Company'];
     for (const room of rooms) {
       if (room !== 'Raid') await goRoom(page, room);
       else {

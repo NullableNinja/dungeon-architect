@@ -25,7 +25,7 @@ Journals: [`journals/01/`](journals/01/). Shots: [`shots/01/`](shots/01/).
 | Q1-002 | Free hires post to the Final boss; the Mini-boss stays empty | Same in A, and the Tavern copy is unchanged. **Worse in D2:** after "Relocate team from Basement · Strongest to the Heart first", the Crypt Annex Mini-boss is unstaffed again with 0 in the break room ([shot](shots/01/q1-002-d2-after-relocate.jpg)) | **open, wider** |
 | Q1-003 | Defend says "Boss room empty" without naming the room | A: the bar truncates it to **"Boss roo…"**. B: it reads **"Risky"**, which says even less. Improvement in the S2 raid HUD: **"Mini-boss in 8 rolls · EMPTY"** sits in the raid header ([shot](shots/01/raid-hud-miniboss-empty.jpg)) | **open (the HUD is better)** |
 | Q1-004 | NOW card asks for a move from an empty break room | Same. On the `fresh` save it now shows at **minute 0** ([shot](shots/01/q1-004-now-card-minute-0.jpg)) | **open** |
-| Q1-005 | Auto chains raids over a fixable loss | A: same seed, identical results (14 raids, 5 won, D1 at minute 14.5). The pause card is unchanged ([shot](shots/01/q1-005-pause-unchanged.jpg)). D: raid 1 hides Autopilot during the tour (see Q1-021). Auto came on from raid 2 and lost it twice, then paused. A level-up toast covers the pause card's headline, and the fix is still the small white **Do it · Free**. The run then **stopped at minute 2.8**: the harness hung tapping Next raid, which sits under the "New · 5" button (Q1-020). This is a harness issue, to be fixed before the next run | **open** |
+| Q1-005 | Auto chains raids over a fixable loss (**corrected:** the pause fires at loss 2 as designed; the remaining issue is only that on the pause card the fix is the small white button, S2) | A: same seed, identical results (14 raids, 5 won, D1 at minute 14.5). The pause card is unchanged ([shot](shots/01/q1-005-pause-unchanged.jpg)). D: raid 1 hides Autopilot during the tour (see Q1-021). Auto came on from raid 2 and lost it twice, then paused. A level-up toast covers the pause card's headline, and the fix is still the small white **Do it · Free**. The run then **stopped at minute 2.8**: the harness hung tapping Next raid, which sits under the "New · 5" button (Q1-020). This is a harness issue, to be fixed before the next run | **open** |
 | Q1-006 | Three instructions disagree when D2 opens | A: Relocate works, then the NOW card still says "Move a monster into the Mini-boss room" (see Q1-002) | **open** |
 | Q1-007 | Greyed-out option badged AUTO-CONTINUE PICK | Same, "Lost Lunches" in A ([shot](shots/01/q1-007-still.jpg)) | **open** |
 | Q1-008 | No "What should I do next?" | A has S6's new menu (*Employee Handbook · Every rule, as a question · Where did it go? · Everything, A to Z*), but still no next-step entry. B–D have the old menu | **open (S6 in progress)** |
@@ -36,10 +36,15 @@ Journals: [`journals/01/`](journals/01/). Shots: [`shots/01/`](shots/01/).
 | Q1-013 | Red Tape after the roll greys out Roll dice | Same on every golden save | **open** |
 | Q1-014 | Advice picks a paid upgrade while monsters sit idle | A, S3 Crew: **"22 open desks · 11 in the break room · Staffing plan"**. Free posting is no longer bundled with paid hires ([shot](shots/01/q1-014-crew-staffing-plan-3h.jpg)). The statement's *Why* still suggests a paid fix | **partly fixed** |
 | Q1-015 | "New Title: Associate" on a VP's save | Same on `20h` | **open** |
-| Q1-016 | No away sheet on the fresh save | Same: `fresh` +0 after an hour (A) | **open, unconfirmed** |
+| Q1-016 | No away sheet on the fresh save | Same: `fresh` +0 after an hour (A). **H1: this is the fixture, not a game bug.** `fresh.json` has no `firstSession`, so it never gets an Interim Supervisor | **closed (fixture); Q2 may regenerate `fresh`** |
 | Q1-017 | A 20h raid by hand at 1× runs past 6 minutes | Same | **open** |
 
-**Summary:** 2 fixed (Q1-010, Q1-011), 2 better (Q1-003 in the raid HUD, Q1-014 in Crew), 1 wider (Q1-002), and 12 open.
+**Summary:** 2 fixed (Q1-010, Q1-011), 2 better (Q1-003 in the raid HUD, Q1-014 in Crew), 1 wider (Q1-002), 1 closed as a fixture issue (Q1-016), and 11 open.
+
+**Since this run (H1, `claude/v1-h1` 1716e89, part of it merged into `claude/v1-build`):**
+- H1 reports fixes for Q1-002 (hires fill boss rooms in route order), Q1-004 (the NOW card offers a free hire into the Mini-boss), Q1-014 (the 3h advice is the free "Best team") and Q1-015 ("Career Paths Are Open").
+- The "AUTO-PATH PICK" sticker now reads "Autopilot's pick".
+- These will be verified on the next integrated build: report 02.
 
 ## 2. New findings
 
