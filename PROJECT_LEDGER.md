@@ -8248,3 +8248,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The one failure is `v10-navigation` "Escape and Back close the top sheet first", which passes alone twice (21/21 each): the load flake noted in 20261226-claude-e3-018. The base's two art failures are gone at ffc765f.
 - E7 trial: tsc 0; `eventSfxReady()` is true; events + music + sfx tests 183 passed.
 - [Work log](worklogs/claude/20261226-claude-e3-026.md).
+
+<!-- change: 20261226-claude-v1-i2-031 -->
+### 20261226-claude-v1-i2-031 — I2 wiring: merge E3 one-line raid strip
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E3 `67981a9` (one-line raid strip: board keeps ≥55% in the preview, 360×640 target-size fixed; pack-3 sounds through E3's adapter). No conflicts beyond the ledger; E7's head was already in. Gates: tsc 0; vitest 240 files / 3307 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 1e4d450: 80 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-031.md).
