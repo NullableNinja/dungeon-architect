@@ -1,7 +1,8 @@
-// Company HQ as the calm desk (Package D §10, prototype 08, with Package C §6, prototype 04): the Career card, a search
-// that replaces Everything A to Z, one in-tray of every free claim (each with its own claim, plus Claim all), nine
-// tiles with one number each, and a short row for the places that live in the bar, the Town and the Menu. Every HQ
-// destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
+// Company HQ, the one hub (Redesign v2 doc 69 step 5, Lane 4 prototype `hq`; S5 in doc 78): the rank card with its
+// cap lock (L1), the Silent Partners card that is never hidden (L5: count, live "Sell now" estimate, when it is worth
+// it, what they do), one in-tray of every free claim, four department tiles (Branch Offices, Boardroom, Silent
+// Partners, Memo; merge map), the departments' inner rooms filed under them until the Boardroom and Memo rooms land,
+// then search and the places that live elsewhere. Every HQ destination stays reachable by its `data-hq` id. Red means free and lives in the in-tray only (D1 rule 5: every red dot in
 // one place), so tiles and chips carry neutral counts. Clock out is gone: an empty in-tray says when it is a good place to
 // stop. Presentation only; every claim is the engine's own action.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
@@ -30,6 +31,10 @@ import { collect } from '../system/collect';
 import { commit } from '../system/feel';
 import { Icon } from '../system/primitives';
 import { claimable, claimAll, inTray, type TrayItem } from './inTray';
+import { BUYOUT } from '../../engine/buyout';
+import { THEME_IDS } from '../../engine/types';
+import { rankCapInfo } from './caps';
+import { PARTNER_PCT, partnersEstimate, type PartnersEstimate } from './partners';
 import './hq.css';
 
 export interface DeskTile { id: string; name: string; icon: UiIconName; value: string; caption: string; note?: string; target: NavTarget; feature?: FeatureId; locked?: string; branches?: boolean }
@@ -93,11 +98,93 @@ export function trackText(c: CompanyState): string {
   return `Rank ${v.rank}/${MAX_RANK} · training ${v.done}/${v.needed} · review ${Math.min(v.raids, v.review)}/${v.review}`;
 }
 
+/** A hub tile: name, what it is for (2–3 words), one status; locked tiles keep the purpose and say when. */
+export interface HubTile { id: string; name: string; why: string; icon: UiIconName; status: string; count?: number; target: NavTarget; feature?: FeatureId; locked?: string; branches?: boolean }
+
+/** The four departments of the merge map: Branch Offices, Boardroom (Directors + Strategy), Silent Partners, Memo. */
+export function hubTiles(c: CompanyState, rows: Record<string, HqRow>, now: number, tray: readonly TrayItem[], p: PartnersEstimate = partnersEstimate(c)): HubTile[] {
+  const cleared = c.dungeons.filter(d => d.cleared).length;
+  const ready = cleared > 0 && levelAllPlan(c, DEFAULT_WINDOW, now, 40).buys.length > 0;
+  const board = rows.strategy_board, dirs = rows.directors, memo = rows.briefing, buy = rows.buyout;
+  const boardOpen = !!board && !board.locked, dirsOpen = !!dirs && !dirs.locked;
+  const memoN = tray.filter(i => i.kind === 'briefing' || i.kind === 'envelope' || i.kind === 'case_file').length;
+  return [
+    { id: 'branches', name: 'Branch Offices', why: 'Idle gold', icon: 'gold', status: ready ? 'Level all ready' : `${abbreviate(totalTakings(c))}/h`,
+      target: { room: 'company' }, branches: true, locked: cleared ? undefined : 'Opens with your first cleared dungeon' },
+    { id: 'boardroom', name: 'Boardroom', why: 'Directors and strategy', icon: 'soul',
+      status: dirsOpen ? `${(c.directors ?? []).length} of ${THEME_IDS.length} Lords` : `${talentsOwned(c)}/${BRANCHES.length * NODES_PER_BRANCH} nodes`,
+      target: boardOpen ? board!.target : dirs?.target ?? { room: 'company' }, feature: boardOpen ? board!.feature : dirs?.feature,
+      locked: boardOpen || dirsOpen ? undefined : board?.locked ?? dirs?.locked },
+    { id: 'partners', name: 'Silent Partners', why: 'Sell, restart stronger', icon: 'promotion', status: p.offer > 0 ? `Offer: +${p.offer}` : `${p.held} held`,
+      target: buy?.target ?? { room: 'company', company: 'buyout' }, feature: buy?.feature, locked: buy?.locked ? `Opens after Dungeon ${p.unlockDungeon} is cleared` : undefined },
+    { id: 'memo', name: 'Memo', why: 'Daily jobs and rewards', icon: 'handbook', status: memoN ? `${memoN} to claim` : 'All read', count: memoN || undefined,
+      target: memo?.target ?? { room: 'hq', sheet: 'briefing' }, feature: memo?.feature, locked: memo?.locked },
+  ];
+}
+
+/** The rooms inside the departments, still one tap from HQ until the Boardroom and Memo rooms land (with their parent). */
+const FILED: readonly [id: string, under: string][] = [
+  ['strategy_board', 'Boardroom'], ['directors', 'Boardroom'], ['briefing', 'Memo'], ['board_meeting', 'Memo'], ['case_files', 'Memo'], ['site_visit', 'Rivals'], ['treasury', 'Town'],
+];
+
+/** The rank card: the title, the rank, the cap lock and two labelled meters (Lane 4: "Upgrades this rank", "Review"). */
+export function RankCard({ company: c, onOpen }: { company: CompanyState; onOpen: () => void }) {
+  const v = careerView(c), cap = rankCapInfo(c), review = reviewProgress(c);
+  const raids = Math.min(v.raids, v.review);
+  return <button type="button" className="hq-career hq-rank ds-press" data-hq="company" data-rank-card onClick={onOpen}>
+    <span className="ds-ring hq-ring" style={{ ['--v' as string]: review }} aria-hidden="true"><RankBadge rank={c.rank} /></span>
+    <span className="hq-career-copy">
+      <b>{rankTitle(c.rank)}</b>
+      <small className="hq-rank-of">Rank {c.rank} of {MAX_RANK}</small>
+      <span className="hq-lockchip" data-rank-cap={cap.cap} data-capped={cap.capped || undefined} title={cap.why}><UiIcon name="lock" />
+        <span>{cap.risesAt ? <>Rank cap {cap.cap} · rises at <b>Dungeon {cap.risesAt}</b></> : cap.chip}</span></span>
+      {cap.capped && <small className="hq-cap-why" data-cap-why>{cap.why}</small>}
+      {!v.atTop && <span className="hq-meters">
+        <span className="hq-meter" data-meter="upgrades"><span>Upgrades this rank</span><span>{v.done} of {v.needed}{v.done >= v.needed ? ' ✓' : ''}</span>
+          <i className="hq-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (v.done / v.needed) * 100)}%` }} /></i></span>
+        <span className="hq-meter" data-meter="review"><span>Review: raids repelled</span><span>{raids} of {v.review}{raids >= v.review ? ' ✓' : ''}</span>
+          <i className="hq-bar is-review" aria-hidden="true"><i style={{ width: `${Math.min(100, (raids / Math.max(1, v.review)) * 100)}%` }} /></i></span>
+      </span>}
+      <span className="ds-sr">{trackText(c)}</span>
+    </span>
+    <span className="hq-go">Career ›</span>
+  </button>;
+}
+
+const pctOf = (m: number) => `+${Math.round((m - 1) * 100).toLocaleString('en-US')}%`;
+/**
+ * Silent Partners, front and centre (Tommy: "the angel investors are mad hidden"; LANGUAGE L5): how many you hold and
+ * what they add, the live "Sell now" estimate, whether it is worth selling (and if not, when), and what they do. The
+ * card turns mustard when selling is worth it. Before the first offer it says when the investors arrive.
+ */
+export function PartnersCard({ company: c, onOpen, estimate }: { company: CompanyState; onOpen: () => void; estimate?: PartnersEstimate }) {
+  const p = estimate ?? partnersEstimate(c);
+  const what = `What they do: each partner adds +${PARTNER_PCT}% to all gold, XP and monster stats, for good. Sell the company to get them.`;
+  const when = p.worthIt ? 'worth it now' : p.worthItAt ? `worth it at Dungeon ${p.worthItAt}` : 'grows with every dungeon';
+  const more = p.held > 0 ? ` (+${p.gainPct.toLocaleString('en-US')}% more)` : '';
+  return <button type="button" className={`hq-partners ds-press${p.worthIt ? ' is-ready' : ''}${p.unlocked ? '' : ' is-locked'}`} data-hq="buyout" data-partners-card
+    data-held={p.held} data-offer={p.offer} data-worth-it={p.worthIt || undefined} onClick={onOpen}>
+    <span className="hq-partners-n" aria-hidden="true"><b>{abbreviate(p.held)}</b><small>held</small></span>
+    <span className="hq-partners-copy">
+      {p.worthIt && <small className="hq-kicker">Worth it now</small>}
+      <b className="hq-partners-t" data-partners-chip>{p.chip}</b>{/* doc 70 §3.4: "Partners 34 · +102%", "Partners 0 · offer +34", "Investors: D5" */}
+      {p.unlocked
+        ? <span className="hq-partners-m" data-sell-now>Sell now: <b>+{abbreviate(p.offer)} partners</b> → {pctOf(p.multAfter)}{more} · {when}</span>
+        : <span className="hq-lockchip"><UiIcon name="lock" /><span>First offer at <b>Dungeon {p.unlockDungeon}</b></span></span>}
+      {p.worthIt && <small className="hq-partners-advice" data-advice>{p.multAfter >= 2 * p.multNow ? 'Good time to sell: this sale doubles your partners’ bonus.' : `Good time to sell: +${p.gainPct.toLocaleString('en-US')}% on everything.`}</small>}
+      <small className="hq-partners-what">{what}</small>
+    </span>
+    {p.unlocked && <span className={`hq-partners-go${p.worthIt ? ' ds-btn ds-btn--buy' : ''}`}>{p.worthIt ? 'Review' : '›'}</span>}
+  </button>;
+}
+
 export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, after }: { company: CompanyState; act: Act; now: number; today: string; groups: HqGroup[];
   onGo: (t: NavTarget, feature?: FeatureId) => void; onAtoZ: () => void; /** the New departments tray */ after?: ReactNode }) {
   const rows = useMemo(() => Object.fromEntries(groups.flatMap(g => g.rows).map(r => [r.id, r])), [groups]);
   const items = useMemo(() => inTray(c, now, today), [c, now, today]);
   const tiles = useMemo(() => deskTiles(c, rows, now), [c, rows, now]);
+  const partners = useMemo(() => partnersEstimate(c), [c]);
+  const hub = useMemo(() => hubTiles(c, rows, now, items, partners), [c, rows, now, items, partners]);
   const [query, setQuery] = useState('');
   const hits = useMemo(() => searchHq(query, Object.values(rows), c), [query, rows, c]);
   const [filed, setFiled] = useState<{ id: string; label: string }[]>([]);
@@ -122,27 +209,14 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
     if (money) collect({ from: el, rows: [...(tray.current?.querySelectorAll('[data-tray-item] .hq-tray-go') ?? [])], gold: money.gold, souls: money.souls, press: 'medium' }, pay);
     else { commit(el, 'claim', 'medium'); pay(); }
   };
-  const review = reviewProgress(c);
-  const reviewText = c.rank >= MAX_RANK ? 'The top of the ladder' : `Review: ${Math.min(c.counters.raidsWon, reviewRaids(c.rank))} of ${reviewRaids(c.rank)} raids won`;
   const trayMin = Math.round((EMPIRE_RULES.branches ? EMPIRE_RULES.trayHours : OFFLINE.fullHours) * 60);
   const go = (t: NavTarget, feature?: FeatureId, branches?: boolean) => { play('tap'); onGo(t, feature); if (branches) requestBranchOffices(); };
-  return <div className="v4-screen v10-hq hq-desk">
-    <button type="button" className="hq-career ds-press" data-hq="company" onClick={() => go(rows.company!.target, undefined)}>
-      <span className="ds-ring hq-ring" style={{ ['--v' as string]: review }} aria-hidden="true"><RankBadge rank={c.rank} /></span>
-      <span className="hq-career-copy"><b>{rankTitle(c.rank)}</b>
-        <span className="hq-track" data-career-track aria-hidden="true">{Array.from({ length: MAX_RANK }, (_, i) => <i key={i} className={i < c.rank ? 'on' : undefined} data-now={i === c.rank - 1 || undefined} />)}</span>
-        <small>{trackText(c)}</small><span className="ds-sr">{reviewText}</span></span>
-      <Icon name="next" />
-    </button>
-
-    <div className="hq-search" role="search">
-      <label className="hq-search-field"><span className="ds-sr">Search HQ</span>
-        <input type="search" value={query} placeholder="Find a department" autoComplete="off" enterKeyHint="search" onChange={e => setQuery(e.target.value)} /></label>
-      <button type="button" className="hq-atoz ds-press" data-hq="everything" onClick={() => { play('tap'); onAtoZ(); }}>A to Z</button>
-    </div>
-    {query.trim() && <ul className="hq-hits" aria-label="Search results">{hits.length
-      ? hits.map(h => <li key={h.key}><button type="button" className="hq-hit ds-press" onClick={() => { setQuery(''); go(h.target, h.feature); }}><b>{h.name}</b><small>{h.where}</small><Icon name="next" /></button></li>)
-      : <li className="hq-hit-none">Nothing by that name. Try A to Z.</li>}</ul>}
+  const byId = Object.fromEntries(tiles.map(t => [t.id, t]));
+  const open = hub.filter(t => !t.locked).length;
+  return <div className="v4-screen v10-hq hq-desk hq-hub">
+    <header className="hq-head"><h2>Company HQ</h2><small>Your rank and the company’s departments</small></header>
+    <RankCard company={c} onOpen={() => go(rows.company!.target)} />
+    <PartnersCard company={c} estimate={partners} onOpen={() => go(rows.buyout?.target ?? { room: 'company', company: 'buyout' }, rows.buyout?.feature)} />
 
     <section ref={tray} className="hq-tray" aria-labelledby="hq-tray-h" data-tray-count={items.length}>
       <div className="hq-tray-head"><h2 id="hq-tray-h">In-tray</h2>
@@ -158,13 +232,35 @@ export function HqDesk({ company: c, act, now, today, groups, onGo, onAtoZ, afte
     </section>
     {after}
 
-    <ul className="hq-tiles" aria-label="Departments">{tiles.map(t => <li key={t.id}>{t.locked
-      ? <div className="hq-tile is-locked" data-hq={t.id} data-locked={t.feature}><UiIcon name="lock" /><b>{t.name}</b><small>{t.locked}</small></div>
+    <div className="hq-section-head"><h3>Departments</h3><small>{open} of {hub.length} open</small></div>
+    <ul className="hq-tiles hq-tiles--hub" aria-label="Departments">{hub.map(t => <li key={t.id}>{t.locked
+      ? <div className="hq-tile is-locked" data-hq={t.id} data-locked={t.feature ?? 'branches'}><UiIcon name="lock" /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small>{t.locked}</small></div>
       : <button type="button" className="hq-tile ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
-          <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-n">{t.value}</span><small>{t.note ?? t.caption}</small></button>}</li>)}</ul>
+          <UiIcon name={t.icon} /><b>{t.name}</b><span className="hq-tile-why">{t.why}</span><small className="hq-st">{t.status}</small>
+          {t.count ? <span className="hq-badge" aria-label={`${t.count} to claim`}>{t.count}</span> : null}</button>}</li>)}</ul>
+
+    <section className="hq-filed-in" aria-labelledby="hq-filed-h"><h3 id="hq-filed-h" className="hq-section-sub">Inside the departments</h3>
+      <ul className="hq-minis">{FILED.map(([id, under]) => { const t = byId[id]; if (!t) return null;
+        return <li key={id}>{t.locked
+          ? <div className="hq-tile is-mini is-locked" data-hq={t.id} data-locked={t.feature}><b>{t.name}</b><small>{t.locked}</small></div>
+          : <button type="button" className="hq-tile is-mini ds-press" data-hq={t.id} onClick={() => go(t.target, t.feature, t.branches)}>
+              <b>{t.name}</b><span className="hq-tile-n">{t.value}</span><small>{t.note ?? t.caption}</small><em>{under}</em></button>}</li>; })}</ul>
+    </section>
+
+    <div className="hq-search" role="search">
+      <label className="hq-search-field"><span className="ds-sr">Search HQ</span>
+        <input type="search" value={query} placeholder="Find a department" autoComplete="off" enterKeyHint="search" onChange={e => setQuery(e.target.value)} /></label>
+      <button type="button" className="hq-atoz ds-press" data-hq="everything" onClick={() => { play('tap'); onAtoZ(); }}>A to Z</button>
+    </div>
+    {query.trim() && <ul className="hq-hits" aria-label="Search results">{hits.length
+      ? hits.map(h => <li key={h.key}><button type="button" className="hq-hit ds-press" onClick={() => { setQuery(''); go(h.target, h.feature); }}><b>{h.name}</b><small>{h.where}</small><Icon name="next" /></button></li>)
+      : <li className="hq-hit-none">Nothing by that name. Try A to Z.</li>}</ul>}
 
     <nav className="hq-elsewhere" aria-label="Also from HQ">{ELSEWHERE.map(id => { const r = rows[id]; if (!r) return null;
       return r.locked ? <span key={id} className="hq-chip is-locked" data-hq={id} data-locked={r.feature}><UiIcon name="lock" />{r.name}</span>
         : <button key={id} type="button" className="hq-chip ds-press" data-hq={id} onClick={() => go(r.target, r.feature)}><UiIcon name={r.icon} />{r.name}</button>; })}</nav>
   </div>;
 }
+
+/** Before the first offer the investors' arrival is named on the card; this is the dungeon (for tests and the guide). */
+export const PARTNERS_OPEN_AT = BUYOUT.unlockDungeon;
