@@ -38,19 +38,14 @@ for (let n = 6; n <= 13; n++) BANDS[n] = [3 * n - 3, 3 * n];
 
 describe('economy v2 wave 1: the curve (switch on)', () => {
   econV2On();
-  // KNOWN FAILURE (reported to E1b 2026-12-26): on the placeholder decades [2.5, 4.5, 6.5] the D2 median list price is
-  // 10^5.43 (≈270K), over Tommy's 10K–100K. D1 and D3–D13 pass. D2 is a todo until E1b settles decades; not loosened.
-  it('G1a magnitude: the median list price of D1 and D3–D13 sits in its band', () => {
+  // D2 was 10^5.43 on the first placeholders ([2.5, 4.5, 6.5]); E1b moved the decades to [2, 4, 6] (a800972, Q2's report).
+  it('G1a magnitude: the median list price of every dungeon D1–D13 sits in its band (Tommy: D2 10K–100K, D3 millions …)', () => {
     for (let n = 1; n <= 13; n++) {
-      if (n === 2) continue; // G1a-D2, below
       const m = lg(median(pricesOf(n))), [lo, hi] = BANDS[n]!;
       expect(m, `D${n} median 10^${m.toFixed(2)}, band [1e${lo}, 1e${hi})`).toBeGreaterThanOrEqual(lo);
       expect(m, `D${n} median 10^${m.toFixed(2)}, band [1e${lo}, 1e${hi})`).toBeLessThan(hi);
     }
   });
-  it.todo('G1a-D2: the median D2 list price sits in 10K–100K (fails on the placeholder decades; E1b to settle)');
-  // Past D13 the step is ×10 but a dungeon's prices span ×75 (weights 1–3, ×1.15 to par), so D13+ overlap by design;
-  // there the medians step ×10 (G1c). Reported to E1b 2026-12-26.
   it('G1b no overlap in the first cycle: every price of Dn up to the wall is below the cheapest of Dn+1, D1–D13', () => {
     for (let n = 1; n < 13; n++) {
       const top = Math.max(...pricesOf(n)), next = Math.min(...pricesOf(n + 1));
@@ -62,7 +57,7 @@ describe('economy v2 wave 1: the curve (switch on)', () => {
     expect(decades(3) - decades(2)).toBe(2);
     for (let n = 3; n < 13; n++) expect(decades(n + 1) - decades(n), `D${n}→D${n + 1}`).toBe(3);
     for (let n = 13; n < 200; n++) expect(decades(n + 1) - decades(n), `D${n}→D${n + 1}`).toBe(1);
-    expect(lg(magnitude(13))).toBeGreaterThan(36);
+    expect(lg(magnitude(13))).toBeGreaterThanOrEqual(36);
     expect(lg(magnitude(13))).toBeLessThan(37.5);
     expect(lg(magnitude(200))).toBeGreaterThan(222);
     expect(lg(magnitude(200))).toBeLessThan(225);
@@ -153,10 +148,11 @@ describe('golden saves under economy v2 (switch on)', () => {
 
 describe('economy v2 wave 2 (LONG_GUARDS, 8 seeds; live once E1b wires income behind the switch)', () => {
   it.todo('G1 income: ≥ 95% of gold bookings while Dn is the frontier lie in its band, D1–D13');
-  it.todo('G2 soft wall on time: the frontier\'s items reach the wall within 20–60 min at each Dn, while Dn+1 pays ≥ 10×');
-  it.todo('G3 Ready prompt fair: when it first fires for Dn+1, the first 10 raids there win 55–80%');
+  // G2/G3 as the economy designer ruled them (2026-12-26, handing over): the wall is time-based; Ready is measured at 96%.
+  it.todo('G2 soft wall on time: at each Dn the next level comes to cost more than ~1 h of frontier income (the measured time to clear Dn+1)');
+  it.todo('G3 Ready prompt fair: the first 10 raids after Ready win ≥ 80%; a read of ≥ 60% never wins under 70%');
   it.todo('G4 caps and grades: no source lifts monster level, gear level or rank past the dungeon caps, or a grade past its unlock');
-  it.todo('G5 runs: every booking and balance finite in every 40 h run, switch on');
+  it.todo('G5 runs: every booking and balance finite in every 40 h run, switch on (D1000 held until the lead picks a taper past D200; 1e300 is reached near D277)');
   it.todo('G6 idle against continuous: idle depth at 40 h is 0.8–1.5× continuous; idle peak gold ≤ 1e4 × the continuous peak');
   it.todo('G7 investors: the 2× seller makes its first doubling sale by 12 h, worth ≥ +100%, on 8/8 seeds');
   it.todo('smoke band: frontier win 75–92% at 8–12 h, roaming and dedicated');

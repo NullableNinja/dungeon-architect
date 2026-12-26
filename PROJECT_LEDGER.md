@@ -6167,3 +6167,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e1-003 — E1b: curve decades start at [2, 4, 6] so D2's median lands in Tommy's 10K–100K (Q2 finding)
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. The lead's steps are unchanged; behind the switch, which ships off.
 - Gates: tsc 0; vitest 2590 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-003.md).
+
+<!-- change: 20261226-claude-v1-q2-006 -->
+### 20261226-claude-v1-q2-006 — Q2: D2 band live after E1b's decades fix; the designer's G2/G3 rulings; baseline measured values
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` a800972.
+- G1a covers D1–D13 with no exception. The economy designer's rulings go into the wave 2 todo: G2 time-based (about 1 h of income), G3 ≥ 80%.
+- Baseline (today's economy): 8–12 h band roaming 68.3%, dedicated 69.0%; idle depth 1.43× continuous; 30–40 h win 66.8%.
+- Gates: full suite 2,629 passed, 0 failed; LONG_GUARDS on 466b9e7 101 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-q2-006.md).
