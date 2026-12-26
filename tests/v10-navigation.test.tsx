@@ -5,7 +5,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { awaySummary } from '../src/v04/engine/away';
 import { stationedIn } from '../src/v04/engine/dungeon';
@@ -175,6 +175,9 @@ describe('the information architecture', () => {
 
 // ---------- the app ----------
 describe('V04App navigation', () => {
+  // The Handbook and the reward reveal are lazy chunks (v1.0 W8, docs/46 §6), prefetched on idle in the app. Load them
+  // before the first mount so a first open never races the chunk (it failed on a cold module cache).
+  beforeAll(async () => { await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); });
   let host: HTMLDivElement, root: Root;
   beforeEach(() => { localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; });
