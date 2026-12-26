@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { setFeature } from '../src/v04/engine/features';
 import { GEM_ITEMS, GEM_PACKS, moneyOffers, WELCOME_PACKET } from '../src/v04/engine/store/catalog';
-import { COMING_WITH_APP, StoreEntryRow, StoreScreen } from '../src/v04/ui/store/StoreScreen';
+import { COMING_WITH_APP, NOT_ON_WEB, StoreEntryRow, StoreScreen } from '../src/v04/ui/store/StoreScreen';
 import storePreview from '../src/v04/ui/store/previewEntry';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -38,7 +38,7 @@ describe('E5 catalogue', () => {
 describe('E5 Store screen', () => {
   it('shows the balance and the spend tab by default', () => {
     const html = renderToStaticMarkup(<StoreScreen company={company()} />);
-    expect(html).toContain('‹ Treasury');
+    expect(html).toContain('aria-label="Back to Treasury"');
     expect(html).toContain('data-testid="store-gems">45<');
     for (const item of GEM_ITEMS) expect(html).toContain(`store-item-${item.id}`);
     expect(html.match(/PvP effect: none/g)!.length).toBe(GEM_ITEMS.length);
@@ -49,20 +49,21 @@ describe('E5 Store screen', () => {
     expect(offers.length).toBe(moneyOffers(company()).length);
     for (const o of offers) {
       const btn = o.querySelector('button')!;
-      expect(btn.disabled).toBe(true);
       expect(btn.getAttribute('aria-disabled')).toBe('true');
-      expect(btn.textContent).toBe(COMING_WITH_APP);
+      expect(btn.querySelector('.k-btn-label')!.textContent).toBe(COMING_WITH_APP);
+      expect(btn.querySelector('.ds-sr')!.textContent).toBe(NOT_ON_WEB);
     }
     expect(host.textContent).toContain('Do Not Disturb sign');
     expect(host.textContent).not.toMatch(/watch ad|remove ads|battle pass|FREE!|don.t miss/i);
-    expect([...host.querySelectorAll('button:not([disabled])')].map(b => b.textContent)).toEqual(['‹ Treasury', 'Spend gems', 'Get gems']);
+    // Only the back button and the two tabs act; every other button is aria-disabled with a spoken reason.
+    expect([...host.querySelectorAll('button:not([aria-disabled="true"])')].map(b => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Back to Treasury', 'Spend gems', 'Get gems']);
     unmount();
   });
   it('tabs switch, and an open item routes to its room', () => {
     const rooms: string[] = [];
     const { host, unmount } = mount(<StoreScreen company={company()} onOpenRoom={r => rooms.push(r)} />);
     const career = host.querySelector('[data-testid="store-item-career-change"] button') as HTMLButtonElement;
-    expect(career.disabled).toBe(false);
+    expect(career.getAttribute('aria-disabled')).toBeNull();
     reactAct(() => career.click());
     expect(rooms).toEqual(['crew']);
     reactAct(() => (host.querySelectorAll('[role="tab"]')[1] as HTMLButtonElement).click());
@@ -73,10 +74,12 @@ describe('E5 Store screen', () => {
     expect(storePreview).toMatchObject({ id: 'store', order: 10, label: 'Store' });
     let closed = 0;
     const { host, unmount } = mount(<>{storePreview.render({ company: company(), act: (() => {}) as never, onClose: () => { closed++; } })}</>);
-    reactAct(() => (host.querySelector('.st-back') as HTMLButtonElement).click());
+    reactAct(() => (host.querySelector('.k-back') as HTMLButtonElement).click());
     expect(closed).toBe(1);
     // No room to route to from the hub: the career change can't dead-end.
-    expect((host.querySelector('[data-testid="store-item-career-change"] button') as HTMLButtonElement).disabled).toBe(true);
+    const career = host.querySelector('[data-testid="store-item-career-change"] button') as HTMLButtonElement;
+    expect(career.getAttribute('aria-disabled')).toBe('true');
+    reactAct(() => career.click()); // blocked: nothing happens
     unmount();
   });
   it('an open item the player cannot afford says how many more gems', () => {
