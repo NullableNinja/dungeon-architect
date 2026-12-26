@@ -6457,3 +6457,41 @@ Each commit must include at least one new change marker. Include date/time with 
 - E2 adopted e2b-001's design (`endless.farm`, E2b's pay, brakes and tickets) and deleted its duplicates, while e2b-003 had moved the run onto E2's old contract. This merge takes E2's a027e25 for every Endless source and test file, so e2b-003 is superseded.
 - E2's home now mounts the Overtime card and run screen, so the run is reachable in the preview build with `endless` on.
 - Evidence: `tsc` 0; full vitest 2773 passed, 180 skipped. Open: `farmFromProjects` called on load (E2 is asking I2). [Work log](worklogs/claude/20261226-claude-e2b-004.md).
+
+<!-- change: 20261226-claude-v1-e4-007 -->
+### 20261226-claude-v1-e4-007 — System lint: ui/bestiary is a tokens-only system dir
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `SYSTEM_DIRS` gains `src/v04/ui/bestiary`. The new Bestiary sheet then meets the system rules (tokens only: no raw colour, duration, curve or off-scale font size) and stays out of the older sheets' shrink-only baseline. Other new feature rooms (endless, liveEvents, store) will need the same line.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-007.md).
+
+<!-- change: 20261226-claude-v1-e4-008 -->
+### 20261226-claude-v1-e4-008 — Bestiary room (burst 3): home, wing pages, entry files, posters, biography, site report, ceremony
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `ui/bestiary/BestiaryButton.tsx`: the HQ entry (a badge for ready pages) and a wide sheet that lazy-loads the room, so its 150 KB of copy loads only when the room opens. It renders nothing while `featureOn('bestiary')` is off or the company has no slice. **Not mounted yet**: the HQ owner adds one line.
+- `ui/bestiary/Bestiary.tsx`:
+  - home: Day One, five wing cards, Complete Records, and a footer with the count and one red Claim all;
+  - a wing: paper tabs per page, a page head (progress, gems, title, Claim), and tiles at their layer: silhouette, "Seen", the next step, "New" badges;
+  - entry files in a sheet: the basic monster file (live stats, field notes, prose by layer, secret ink-lift), class wanted posters with HR complaints, champion and Nemesis posters, Lord biography, site report; each with the layer track and its next step (C8);
+  - the page-complete ceremony: one Claim, single or all.
+  - E4b's full dossier (`ui/bestiary/dossier/**`) can replace `MonsterFile`.
+- `ui/bestiary/bestiary.css`: tokens only, every font at least 12 px, reduced motion respected.
+- `engine/bestiary/next.ts`: `nextStep` (the next-step copy and its room) and `fieldNotesOpen`.
+- Tests: the room renders and claims (20h: Claim all +85 gems through the ceremony), the Mezzanine tiles, the Kobold file at layer 4 with its secret, silhouettes name their next step, the Knight poster, the button hidden while the switch is off; every entry has a next step.
+- 390×844 shots against the prototype, taken with a temporary local mount and save registration that were not committed: `worklogs/claude/e4-shots/` (home fresh, 3h and 20h; Mezzanine at 1h and 20h; Kobold layer 4; Knight poster; Grundel; Arcane Tower; ceremony).
+- Evidence: tsc 0; `npx vitest run` 198 files passed, 34 skipped; 2610 tests passed, 180 skipped. No e2e: the room has no mount yet.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-008.md).
+
+<!-- change: 20261226-claude-v1-e4-009 -->
+### 20261226-claude-v1-e4-009 — Case Files in the Visitors wing: the shredder and the Nemesis file move in; bestiaryReplacesCaseFiles
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- docs/75 §2 (approved): the Visitors wing now carries Case Files' duplicate shredder, with the same rule (5 spare copies = 1 gem, through `album.ts shredDuplicates`), and the Nemesis's RivalryFile on Repeat Offenders. The class pages, Special Cases and their claims were already the album's own.
+- `bestiaryReplacesCaseFiles(company)` for the mount point: while it is true, show `BestiaryButton` in place of `CaseFilesButton`. `CaseFiles.tsx` itself is unchanged until the Bestiary is mounted, so the preview build never loses Case Files.
+- Evidence: tsc 0; `tests/bestiary` 36 passed.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-009.md).
+
+<!-- change: 20261226-claude-v1-e4-010 -->
+### 20261226-claude-v1-e4-010 — Bestiary art slots for A1 (burst 5 seed): grade frames, wing art, poster paper, classified folder, bio frame
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- docs/75 §8 P1 art is wired by name: `src/v04/art/v05/bestiary/{frame_<grade>×6, wing_<id>×5, poster_paper, folder_classified, bio_frame}.webp` (`BESTIARY_ART`). Each piece falls back to today's look on its own until its file lands, so A1 only drops files in.
+- Evidence: tsc 0; `tests/bestiary` and system lint 57 passed.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-010.md).
