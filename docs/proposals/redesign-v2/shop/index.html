@@ -92,7 +92,7 @@ window.ROOM = {
       `<div style="margin-top:8px">${claim}</div>` +
       `<div class="k-section"><h2>Spend gems</h2></div><div class="k-grid k-grid--2">${ITEMS.map(item).join('')}</div>` +
       `<div class="k-section"><h2>Buy gems</h2>${d.web ? '<small>Phone apps only</small>' : ''}</div><div class="k-list">${welcome}${PACKS.map(pack).join('')}</div>` +
-      `<div class="k-section"><h2>Season</h2>${d.web ? '<small>Phone apps only</small>' : ''}</div><div class="k-list"><button type="button" class="ds-card ds-row ds-press" data-open="sh-season">${K.icon('ui/emblem-goal_long.webp', '')}<span><span class="ds-row-title">Season 1 \u00b7 tier ${d.tier} of 30</span><span class="ds-row-meta">${d.exec ? 'Executive Track owned' : 'Staff Track free \u00b7 Executive Track $7.99'}</span></span><span class="sh-price">${d.exec ? '\u2713' : '\u203a'}</span></button></div>` +
+      `<div class="k-section"><h2>Season</h2>${d.web ? '<small>Phone apps only</small>' : ''}</div><div class="k-list"><button type="button" class="ds-card ds-row ds-press" data-open="sh-season">${K.icon('ui/emblem-goal_long.webp', '')}<span><span class="ds-row-title">Season 1 \u00b7 tier ${d.tier} of 30</span><span class="ds-row-meta">${d.exec ? 'Executive Track owned' : 'Payroll Track free \u00b7 Executive Track $7.99'}</span></span><span class="sh-price">${d.exec ? '\u2713' : '\u203a'}</span></button></div>` +
       `<div class="k-section"><h2>Do Not Disturb</h2></div><div class="k-list">${adfree}</div>` +
       `<div class="sh-fine"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="sh-rules">Odds, refunds, restore</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="sh-limit">Spend limit</button></div>`;
 
@@ -140,7 +140,7 @@ window.ROOM = {
       'The balance splits earned and bought gems, so a free player sees their own earnings first (doc 73 \u00a74.3).',
       'Every gem item shows what it is, and the earned route sits next to every gem price (LANGUAGE \u00a72b); unaffordable items say how many more gems (C8).',
       'Gem prices are paper buttons, not mustard fills (LANGUAGE \u00a76, tacky); spends confirm in a sheet with one primary.',
-      'Season row: free Staff Track and paid Executive Track; buying late unlocks every tier reached (doc 73 \u00a711).',
+      'Season row: free Payroll Track and paid Executive Track; buying late unlocks every tier reached (doc 73 \u00a711).',
       'Packs show the real store price; bonuses are plain percentages; no "was" prices, no countdowns.',
       'The rewarded ad is a sponsored memo: optional, in the Next card or as a secondary on the away sheet; closing early keeps the base takings.',
       'Ad-free owners see the bonus already paid ("Do Not Disturb doubled it"), within the same daily limits.',
@@ -214,7 +214,7 @@ function sheets(d, K) {
 
   const season = K.sheet('sh-season', 'Season 1 \u00b7 The Festival of Fees',
     `<div class="sh-week"><p class="ds-title">Tier ${d.tier} of 30 \u00b7 runs until 14 Feb</p><div class="ds-bar"><i style="--v:${d.tier / 30}"></i></div>` +
-    `<div class="sh-src"><span>Staff Track (free)</span><b>~100 gems, 1 cosmetic</b><span>Executive Track</span><b>~600 gems, 3 cosmetics, 1 layout slot</b><span>Merit from</span><b>raids, events, the Memo</b></div></div>` +
+    `<div class="sh-src"><span>Payroll Track (free)</span><b>~100 gems, 1 cosmetic</b><span>Executive Track</span><b>~600 gems, 3 cosmetics, 1 layout slot</b><span>Merit from</span><b>raids, events, the Memo</b></div></div>` +
     `<p class="k-why" style="margin-top:8px">Buy any time: every tier you've reached unlocks at once. Unclaimed rewards arrive by themselves. Season cosmetics come back later.</p>` +
     (d.exec || d.web ? `<p class="k-why" style="margin-top:8px">${d.web ? 'The Executive Track is sold in the phone apps.' : 'Executive Track owned.'}</p>` :
     `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="buy" data-reward="Executive Track" data-what="Season 1" data-line="${d.tier} tiers unlocked at once. Changes nothing in PvP."><b>Continue to the store \u00b7 $7.99</b></button><button type="button" class="ds-btn ds-btn--secondary ds-press" data-close>Not now</button></div>`),

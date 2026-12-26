@@ -44,7 +44,7 @@ Each has a recommendation. Nothing on this list is built until Tommy answers.
 | T10 | **Age rating target** (§5.2). | 12+ / Teen; not designed for children, so not in Google's Families programme. Needs T2. |
 | T11 | **Seller identity** (§8). | Decide individual or company account before signing up: an individual account shows your legal name as the seller on both stores. A company needs a D-U-N-S number for Apple (free, days to weeks). |
 | T12 | **Today's earned gems** (§6.3). | Every gem already earned is kept when the economy changes. |
-| T13 | **Season pass** (§11): price and shape. | One season = one live-events season (6–8 weeks). A free Staff Track and a paid **Executive Track** at $7.99 a season; 30 tiers; buying late unlocks everything already reached; no tier skips for gems at launch; unclaimed rewards arrive by themselves at season end. |
+| T13 | **Season pass** (§11): price and shape. | One season = one live-events season (6–8 weeks). A free Payroll Track and a paid **Executive Track** at $7.99 a season; 30 tiers; buying late unlocks everything already reached; no tier skips for gems at launch; unclaimed rewards arrive by themselves at season end. |
 | T14 | **Push notifications** (§12). | Opt-in, asked only after the first supervisor is hired; at most 2 a day, none 21:00–09:00 local; four types, each with its own switch. Start with on-device (local) notifications: no push server. |
 | T15 | **Analytics** (§14). | Opt-in everywhere (off until the player says yes), stored in our own backend, no advertising id, kept 13 months. |
 | T16 | **Crash reporting** (§16). | Sentry, free tier, personal data scrubbed, on by default with a switch in Settings; plus buy one low-end Android phone (~$100–$150) for testing. |
@@ -497,8 +497,9 @@ No agent creates or configures any of these (this burst's ground rule). Listed i
   keep the HUD free of any "+" or shop button (calmer, no dark pattern); the wallet sheet links to the Treasury.
   **Accepted (LANGUAGE at 89048ff):** the store lives in the Treasury, no "+" on HUD stubs, the wallet's Gems row links
   there, and §2 has **Do Not Disturb sign**, **Sponsored memo**, **Expense Account** and **Welcome Packet** (with
-  banned synonyms: "watch ad", "remove ads", "battle pass"…; the prototype's controls follow them). Still to add for
-  §11: **Season**, **Staff Track**, **Executive Track** and **Merit**. Lane 3 owns the wallet and folds in this
+  banned synonyms: "watch ad", "remove ads", "battle pass"…; the prototype's controls follow them). Season, **Executive
+  Track** and **Merit** were added at f53e656; the free track is the **Payroll Track** ("staff" is banned on controls,
+  it is the old word for posting crew). The four rewarded-ad placements and the "never" list are in LANGUAGE §2b. Lane 3 owns the wallet and folds in this
   prototype's gem part.
 
 ---
@@ -529,7 +530,7 @@ designer, and the pass is the long thread that runs through that season's weekly
 
 ### 11.1 Shape
 
-| | Staff Track (free) | Executive Track (paid, $7.99 a season, T13) |
+| | Payroll Track (free) | Executive Track (paid, $7.99 a season, T13) |
 |---|---|---|
 | Tiers | 30 | the same 30, with a second reward on each |
 | Rewards | ~100 gems in total, earned currencies, 2 Expedites, one season cosmetic (a nameplate or die skin) | ~600 gems in total, 3 season cosmetics (a board skin, a uniform and a raid frame), 1 extra Endless layout slot, 5 Expedites |

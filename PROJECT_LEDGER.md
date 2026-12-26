@@ -5439,3 +5439,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-monetize-004 — Doc 73: cloud saves checked by accept_save before PvP uses them
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - Doc 73 §4.2 now mirrors doc 71's correction. A server function `accept_save` checks each cloud-save upload against the previous one: progress must be bounded by play time and purchases, bought gems are capped at gem_ledger, and the rules version is pinned. PvP snapshots come only from saves that pass. A refused save still plays locally. [Work log](worklogs/claude/20261226-claude-monetize-004.md).
+
+<!-- change: 20261226-claude-monetize-005 -->
+### 20261226-claude-monetize-005 — Free season track renamed Payroll Track
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Redesign v2's glossary bans "staff" on controls, so doc 73 and the shop prototype now call the free season track the **Payroll Track**. [Work log](worklogs/claude/20261226-claude-monetize-005.md).
