@@ -5257,3 +5257,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Merged tree, 4× (median of 5):** start-up task fresh 682 → 208 ms, 3 h 431 → 329, 20 h 316 → 316; Defend 20 h 191 → 135; Gear 3 h 189 → 89, 20 h 200 → 150; Collect all 3 h 148 → 0. Components per raid step 180 → 54. No raid task over 200 ms in any run. 20 h raid 69 → 37 long tasks. [Doc 47 §8b](docs/47_ACCESSIBILITY.md).
 - **Open:** the frame budget went lean (kit props dropped) in 4 of 12 fresh/3 h runs of the new build, always at a fork, against 0 of 8 base runs; level with full dress forced; cause not found. For the phone check (B19) and the raid team; fallback is to drop the Diorama's per-element cache.
 - **Gates on the merge:** tsc 0; vitest 2,481 passed / 0 failed; `LONG_GUARDS` 54/54; build OK; phone e2e 117 passed, 1 skipped (`--retries=1 --trace off`); 18 screenshots identical once settled. [Work log](worklogs/claude/20261225-claude-perf-002.md).
+
+<!-- change: 20261226-claude-v0290-001 -->
+### 20261226-claude-v0290-001 — version 0.29.0: raid render performance (C10); the v1.0 candidate build
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merges** `claude/v1-perf` 88c0d72 (`20261225-claude-perf-001..002`, doc 47 §8b) onto v0.28.0.
+- **Speed results** (4× CPU, median of 5):
+  - components per raid step: 180 → 54;
+  - fresh start-up task: 682 → 208 ms;
+  - Defend on the 20 h save: 191 → 135 ms;
+  - Gear on the 3 h save: 189 → 89 ms;
+  - Collect all on the 3 h save: 148 → 0 ms;
+  - no raid task over 200 ms.
+- **Decision:** the Defend button's first threat read is deferred, so its text can change for one frame at start-up (lead, delegated).
+- **Open, for the real-phone check:** in 4 of 12 fresh/3 h runs the board went lean at a fork (props and decals dropped). The cause was not found. Fallback if a phone shows it: drop the Diorama's per-element cache.
+- **Gates on the merged tree:** tsc 0; full vitest 2529 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 62/62.
+- **This is the build the final frozen-build QA re-check runs on** (doc 65 wave 3). Full gates in `release.sh 0.29.0`. [Work log](worklogs/claude/20261226-claude-v0290-001.md).
