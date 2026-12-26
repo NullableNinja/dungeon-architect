@@ -9653,3 +9653,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-014 -->
 ### 20261226-claude-v1-s2-014 — S2: Risky or worse leads with the single best fix (BestFix; first-raid card), for Defend and Dungeons to reuse
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), urgent via I1. Presentation and one-tap wiring of existing advice only. [Work log](worklogs/claude/20261226-claude-v1-s2-014.md).
+<!-- change: 20261226-claude-h1-009 -->
+### 20261226-claude-h1-009 — the loss fix is ranked by the odds of the next raid, per gold (the lead's ruling)
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- `engine/advice.ts`:
+  - `nextRaidOdds`: chained boss fights with the party's HP carried over, 8 test raids.
+  - `oddsBand`.
+  - `scoredFixes` puts band-lifting fixes first, then odds-lifting ones, each by lift per gold, then the old order. A fix that leaves the odds unchanged never outranks one that moves them.
+  - Multi-level training candidates.
+- Q1's "Hire a monster · 50 → 54 → 57 gold" on every Champion loss is gone. Clearing D1 by raid 7 is still not met: the odds stay Long for every affordable fix, which is balance work for E1/Q2, reported.
+- Evidence: test failed first (4/12) and passes 11/11; tsc 0; full vitest 3351 passed; the advice change moves no LONG_GUARD. [Work log](worklogs/claude/20261226-claude-h1-009.md).
+
