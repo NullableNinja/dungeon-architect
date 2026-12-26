@@ -8339,6 +8339,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
 - Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).
 
+
 <!-- change: 20261226-claude-v1-e1-011 -->
 ### 20261226-claude-v1-e1-011 — E1b: ECON_V2.enabled reads the switch AND the active save's econ: 2 flag
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-011.md).
@@ -9009,3 +9010,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-016 -->
 ### 20261226-claude-v1-e6-016 — E6: DEMO-2's bugs: one prompt in raid 1, raid 2 winnable, no tour tip after skip
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. No coach mark shows while raid 1's brief card is up. Raid 2 is softened to 40/45 % hero HP/attack, so the forecast reads "Likely win" on all 96 runs. The first-Home Spotlight is marked seen for walkthrough companies, so nothing tour-like shows after Skip tour. Evidence: 96 runs with the wiring: median 5 raids, max 7, loss run ≤ 2. tsc 0; vitest 2651 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-016.md).
+
+<!-- change: 20261226-claude-v1-e2-014 -->
+### 20261226-claude-v1-e2-014 — E2: the Endless screens leave the entry chunk (Q3's bundle budget)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). The preview entry lazy-loads `EndlessScreen`, and `standardBoard` moved to `engine/endless/standard.ts`, so the save repair no longer pulls in the builder. Evidence: entry JS gzip 606,163 → 591,340 B (−14.8 KB); `tsc` 0; full vitest 239 files / 3,292 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-014.md).
