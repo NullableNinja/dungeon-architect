@@ -4,6 +4,7 @@ import { gearDef } from './content';
 import { gearStats } from './economy';
 import { itemValue, mergeCandidates, mergeItems } from './actions';
 import type { CompanyState } from './company';
+import { capFor } from './caps'; // v1 E8 caps
 import { RARITY_IDS, SUBS, type Affix, type ItemInstance, type Rarity, type Slot, type SubId } from './types';
 
 /**
@@ -60,7 +61,8 @@ export interface MergeRecord { defId: string; from: Rarity; to: Rarity }
 export function autoMerge(c: CompanyState): { company: CompanyState; merges: MergeRecord[] } {
   requireSmith(c);
   const merges: MergeRecord[] = [];
-  const top = RARITY_IDS.indexOf(c.rank >= UNLOCKS.absurdMerge ? 'mythic' : 'legendary');
+  // v1 E8: a merge makes the next grade up, so with the caps on the top source grade is one below the gear grade cap.
+  const top = Math.min(RARITY_IDS.indexOf(c.rank >= UNLOCKS.absurdMerge ? 'mythic' : 'legendary'), capFor(c, 'gearGrade') - 1);
   for (let guard = 0; guard < 10_000; guard++) {
     let target: ItemInstance | undefined;
     for (let r = top; r >= 0 && !target; r--) {

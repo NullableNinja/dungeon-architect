@@ -1,5 +1,7 @@
 import { MONSTERS, MONSTER_LEVEL_CAP } from './data';
 import type { CompanyState } from './company';
+import { crewGradeOpen, monsterLevelCapFor, whyCapped, type CapsShape } from './caps'; // v1 E8 caps
+import { monsterRarity } from './recruit'; // v1 E8 caps
 import type { DungeonState } from './dungeon';
 import type { MonsterId, MonsterInstance, StatKey } from './types';
 
@@ -43,7 +45,9 @@ export const renewalCost = (stars: number) => Math.round(50 * 2 ** Math.max(0, s
  * system at a time. Hidden, not cut: the engine still allows it, and a save where any monster already renewed keeps it.
  */
 export const renewalVisible = (c: Pick<CompanyState, 'buyouts' | 'monsters'>) => (c.buyouts ?? 0) > 0 || c.monsters.some(m => (m.renewals ?? 0) > 0);
-export const monsterLevelCap = (c: Pick<CompanyState, 'rank'>, m: Pick<MonsterInstance, 'renewals'>) => MONSTER_LEVEL_CAP(c.rank, renewalStars(m));
+/** v1 E8: with the caps on, also the dungeon's level cap (+25 a star); an over-grade monster is frozen at its level. Off: today's rule. */
+export const monsterLevelCap = (c: CapsShape, m: Pick<MonsterInstance, 'renewals'> & Partial<Pick<MonsterInstance, 'level' | 'type' | 'rarity'>>) =>
+  (m.level === undefined ? MONSTER_LEVEL_CAP(c.rank, renewalStars(m)) : monsterLevelCapFor(c, { level: m.level, renewals: renewalStars(m) }, m.type ? monsterRarity({ type: m.type, rarity: m.rarity }) : undefined));
 /** Gems to switch an already chosen career path. */
 export const RESPEC_GEMS = 30;
 
@@ -224,6 +228,7 @@ export function renewCareer(c: CompanyState, uid: string): CompanyState {
   const m = findMonster(c, uid);
   const cap = monsterLevelCap(c, m);
   if (m.level < cap) fail(`Career Renewal opens at the level cap (${cap}).`);
+  if (!crewGradeOpen(c, monsterRarity(m))) fail(whyCapped(c, 'crewGrade') ?? 'This employee is over the crew grade cap.'); // v1 E8: frozen
   if (isRaiding(c)) fail('Career Renewal waits until the raid is over.');
   const stars = renewalStars(m), cost = renewalCost(stars);
   if (c.souls < cost) fail(`Career Renewal costs ${cost} souls.`);

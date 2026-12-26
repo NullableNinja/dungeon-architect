@@ -6121,3 +6121,14 @@ Each commit must include at least one new change marker. Include date/time with 
   - rank: N opens at Dungeon N−1.
 - These are proposed finer steps, sent to the economy designer. The module provides `capFor`, `gradeCap`, `isFrozen` and `whyCapped` (e.g. "Rare crew open at Dungeon 5").
 - `CAPS.enabled` is off, so the shipped game is unchanged. All 31 golden saves load identical with it on. Evidence: tsc 0, vitest 2653 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-001.md).
+
+<!-- change: 20261226-claude-v1-e8-002 -->
+### 20261226-claude-v1-e8-002 — E8 hooks in owned files: careers, recruit, roster, forge, promotion
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Hooks at the sources the brief names:
+  - the Tavern tier and rarity bump;
+  - contract recruit level;
+  - Hiring and Mythic Contracts, `grantMythic` (rewards and events) and the Merger, all gated by the crew grade;
+  - `autoMerge`, held to the gear grade;
+  - the monster level cap and Career Renewal for frozen crew;
+  - `careerView.capped`.
+- Identical while off. [Work log](worklogs/claude/20261226-claude-v1-e8-002.md).
