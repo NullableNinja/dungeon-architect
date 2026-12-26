@@ -7958,6 +7958,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Sent the rooms the exact whyCapped calls; no room files edited.
 - Evidence: tsc 0; vitest 2659 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-005.md).
 
+<!-- change: 20261226-claude-v1-e8-006 -->
+### 20261226-claude-v1-e8-006 — E8: the promotion read-out states the dungeon-capped monster level
+- Date: 2026-12-26 UTC. Actor: Claude (E8).
+- `promotionGains(rank, c?)`: with caps on, "Rank N gives" names the level the dungeon really allows, e.g. "Monster level cap stays 30 (this dungeon's cap)". Unchanged without a company or with caps off.
+- Found while checking S5's rank card in the preview. That card is correct at 390×844 on the fresh, 1h and 3h saves.
+- Evidence: tsc 0; vitest 2660 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-006.md).
 <!-- change: 20261226-claude-v1-i2-022 -->
 ### 20261226-claude-v1-i2-022 — I2 wiring: merge E2 early unlock, E3c polish, E8 capAudit
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
@@ -9064,3 +9070,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e6-015 — E6: Q1-019/020/021: hire before raid 2, party table retuned, raid 1 pays 280, chip moved, one coach line
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Lead decision on Q1's preview report. The hire (b4) and Might (b5) now come right after raid 1's results, before raid 2 (b3). D1 has no Mini-boss room in the staged tour, so the free hire goes to the empty room on the route. The D1 party table was retuned for the new order. Raid 1 pays 280 (was 150; the live first win pays 278). The tour chip moved below the wallet pills. The old coach chips stand down for walkthrough companies, and the layer shows the first due mark on screen. A new `b1.doors` mark is on S2's Open the doors card.
 - Evidence: 96 runs with the wiring: median 6, max 7, loss run ≤ 2; LONG_GUARDS balance 60 passed; tsc 0; vitest 2650 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-015.md).
+- Batch merged: `claude/v1-build` `592d2cc`, E1b `37de071` (economy v2 for new companies only; `econ?: 2` added beside `intro`/`liveEvents` in company.ts), E5 `74a730f`, E2 `4bad540` (already in via v1-build), E2b `54fe54d`, E4 `0592b86` (with E4b `3f393b8`, music calls, bestiary e2e), E6 `7c09600`, E3 `47850e6`, E9 `84cd2ec` (save.ts repair now `repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(...)))))`; the ledger carried 8 identical duplicate E9 ids, deduped). Gates: tsc 0; vitest 3278 passed / 2 failed (the known v1-build art tests) / 180 skipped; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring) 65 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-025.md).
+
+<!-- change: 20261226-claude-v1-e8-007 -->
+### 20261226-claude-v1-e8-007 — Q1-025: `awayPay.ts`, the economy v2 frontier floor for supervisor pay
+- Date: 2026-12-26 UTC. Actor: Claude (E8, for the lead). Under v2, supervisors sit behind the frontier, ×100–×1,000 smaller, so an hour away paid 0.1–0.6% of an hour of play.
+- New `v2AwayFloor` / `withAwayFloor`: a supervisor earns at least the frontier's raid gold an hour × 0.5^(distance to the frontier).
+- The floor follows the frontier, not the supervisor level. It is 0 while v2 is off. [Work log](worklogs/claude/20261226-claude-v1-e8-007.md).
+
+<!-- change: 20261226-claude-v1-e8-008 -->
+### 20261226-claude-v1-e8-008 — Q1-025: hook the v2 away floor into pendingIncome and branchRate (small separate commit, lead/I2 files)
+- Date: 2026-12-26 UTC. Actor: Claude (E8, for the lead).
+- One line each in dungeon.ts and branches.ts, so the claim, the welcome-back preview and the shown rate agree. Unchanged while v2 is off.
+- Guard `tests/v1-away-pay.test.ts`: under v2, an hour away is 30–100% of an hour of frontier raid gold, D2–D20 (0.40 → 0.80). Golden saves under v2: 0.44 / 0.44 / 0.67 / 0.88, up from 0.1–0.6%.
+- Evidence: tsc 0. vitest 3304 passed; 2 pre-existing failures that also fail on clean v1-features. LONG_GUARDS 92 passed. [Work log](worklogs/claude/20261226-claude-v1-e8-008.md).
