@@ -6801,3 +6801,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-011 — I2 wiring: E6 staging 1: introRaidStart in startRaid
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `raid.ts` startRaid spreads `introRaidStart(c, n, replay)` into the new RaidState (E6 WIRING 1: a staged D1 raid starts at gatesDone 2, one boss alarm). Plus the one import line from `./intro/staging`. [Work log](worklogs/claude/20261226-claude-v1-i2-011.md).
+
+<!-- change: 20261226-claude-v1-i2-012 -->
+### 20261226-claude-v1-i2-012 — I2 wiring: E6 staging 2: introGates for the alarm turns
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `raid.ts` gateAt takes an optional `staged` gates override (default null = `gatesFor(d)`, unchanged); pendingDie and rollDie pass `introGates(c, d.n)` (E6 WIRING 2: a staged D1 raid alarms at turn 12). [Work log](worklogs/claude/20261226-claude-v1-i2-012.md).

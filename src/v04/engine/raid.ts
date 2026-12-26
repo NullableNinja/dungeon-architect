@@ -256,8 +256,8 @@ function softenHero(h: Hero, soft: SoftRaid): Hero {
  * The boss gate the alarm reaches on `turn`, if any. v0.12 (docs/53 §7.1 decision 4): on a run-family board the final
  * boss is not on the alarm: it waits at the Heart's door at the end of the road (`doorOpen`).
  */
-export function gateAt(d: DungeonState, gatesDone: number, turn: number): BossGate | null {
-  const gates = gatesFor(d);
+export function gateAt(d: DungeonState, gatesDone: number, turn: number, staged: readonly [number, number, number] | null = null): BossGate | null {
+  const gates = staged ?? gatesFor(d); // v1.0 E6: `introGates(c, d.n)` during a staged D1 raid
   if (gatesDone >= 2 && isRunBoard(d)) return null;
   return gatesDone < 3 && turn >= gates[gatesDone]! ? (['mini', 'mid', 'final'] as const)[gatesDone]! : null;
 }
@@ -283,7 +283,7 @@ export function pendingDie(c: CompanyState): number | null {
   const r = c.raid;
   if (!r || r.stage !== 'roll' || r.netted || r.skipTurn) return null;
   const d = dungeonOf(c, r.dungeon);
-  if (gateAt(d, r.gatesDone, r.turn + 1)) return null;
+  if (gateAt(d, r.gatesDone, r.turn + 1, introGates(c, d.n))) return null;
   if (doorOpen(d, r.gatesDone, r.turn + 1) && r.pos === layoutOf(d).end) return null; // v0.12: already at the Heart's door
   return nextDie(r);
 }
@@ -399,7 +399,7 @@ export function rollDie(c: CompanyState, nudge: Nudge = 0): CompanyState {
   const d = dungeonOf(c, r0.dungeon);
   const turn = r0.turn + 1;
   let r: RaidState = heatTick({ ...r0, turn }); // v0.7b divisions: the kitchen heats up every turn
-  const gate = gateAt(d, r.gatesDone, turn);
+  const gate = gateAt(d, r.gatesDone, turn, introGates(c, d.n));
   if (gate) {
     const fought = fight(c, r, { kind: 'boss', gate });
     const bossName = CONTENT05.board.bosses[gate];
