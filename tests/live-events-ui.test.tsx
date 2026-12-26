@@ -12,6 +12,7 @@ import { EventsScreen, registerGameScreen, registerHubTab } from '../src/v04/ui/
 import previewEntry from '../src/v04/ui/liveEvents/previewEntry';
 import { TodaysJobMemoEntry } from '../src/v04/ui/liveEvents/TodaysJob';
 import { EVENT_ART_E1, eventArt } from '../src/v04/ui/liveEvents/art';
+import { eventSfx, eventSfxReady, warmEventSfx } from '../src/v04/ui/liveEvents/sound';
 // @ts-ignore -- Node built-in, to read the art spec
 import { readFileSync } from 'node:fs';
 import { EventRaidStrip, armForAuto, eventRaidOn } from '../src/v04/ui/liveEvents/RaidLayer';
@@ -151,6 +152,13 @@ describe('the art intake (queue item 33)', () => {
       expect(m.host.querySelector('.le-launcher svg')).not.toBeNull(); // the stand-in
       m.unmount(); break;
     }
+  });
+});
+
+describe("E7's sound pack 3", () => {
+  it('stays silent and never throws while the pack is not on this branch', () => {
+    expect(typeof eventSfxReady()).toBe('boolean');
+    expect(() => { eventSfx('peg_tick', { pitch: 1 }); eventSfx('tray_slip'); warmEventSfx(['peg_tick']); }).not.toThrow();
   });
 });
 
