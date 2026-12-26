@@ -79,7 +79,7 @@ How it holds when the Endless Dungeon (the PvP dungeon) is fed by every main-gam
 |---|---|---|---|
 | **Cosmetics** (the main sink) | Endless Dungeon board skins and tile sets ("Tax Season", "Open-plan Crypt"); monster uniforms; die skins; office décor in Town; nameplates and raid frames; a PvP banner (looks only) | none | Biggest bucket. Each is shown in full before you pay. Some are also earnable from events and the album, so free players own some. |
 | **Endless Dungeon slots** | A fourth, fifth… saved layout; a second showcase board to keep a layout you're not using | none | Storage only. Every layout *option* (traps, tiles, monsters) is earned in play, never bought. |
-| **Time skips (PvE)** | "Expedite": collect 2 h of supervisor takings now; finish a Forge or Careers timer | none if §1.1.2 holds | Capped (proposal: 3 a day). Never on raids or PvP. |
+| **Time skips (PvE)** | "Expedite": collect 2 h of supervisor takings now (a timer skip only if a timed system is ever added: v0.30.0 has none) | none if §1.1.2 holds | Capped (proposal: 3 a day). Never on raids or PvP. |
 | **Event extras** **[doc 72]** | An extra event roll (odds shown, see T3); an event cosmetic track; the event shop restocked once | none | Every event reward a gem buys is also reachable free in the same or the next rotation (doc 51: events come back). |
 | **Convenience** | Career change (today 30 gems); rename the company; extra save backups; an auto-sell filter preset | none | Small, cheap items. |
 | **Never** | Monsters, gear, attribute levels, souls, Partners, Red Tape inside a raid, Endless traps or tiles, PvP entries, retries of a lost raid or PvP fight, anything random whose odds aren't shown, anything random at all (T2) | — | Doc 51: "never a paid or ad retry; never a paid reroll". |
@@ -173,7 +173,7 @@ US prices; the stores convert to local price tiers. Bonus is against the $0.99 r
 | Away sheet: "Watch to double" | ×2 the idle takings (gold and souls only) | 3 |
 | Live event: "+1 event roll" = one Raffle Ticket, on the Shredder and Party Floor screens only (doc 72 §8) | one mini-game play | 3 |
 | Sponsored memo (wallet) | +5 gems | 1 |
-| Forge or Careers timer | −30 min | 1 |
+| *Future only:* a timer, if one is ever added (Redesign v2 lanes 3 and 4 found none in the Forge, Careers, HQ, Boardroom, Branch Offices, Buyout or Remodel) | −30 min | 1 |
 
 None touches PvP (§1.1): Endless Dungeon takings and PvP rewards are never doubled by an ad.
 

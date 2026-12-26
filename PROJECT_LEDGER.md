@@ -5460,3 +5460,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-monetize-008 — The gem shop prototype becomes the Store inside the Treasury
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - Redesign v2 review round 3 found one clash: Lane 3 already owns the Treasury room. `shop/index.html` is now a drill-in called **Store**, with a "‹ Treasury" back button, and its title appears once. Kit refreshed to 9733596. Every live check passes except the accepted word-count warning. [Work log](worklogs/claude/20261226-claude-monetize-008.md).
+
+<!-- change: 20261226-claude-monetize-009 -->
+### 20261226-claude-monetize-009 — Timer ad placement marked future-only
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The game has no countdown timers today (Redesign v2 lanes 3 and 4). So the "30 min off a timer" rewarded ad and the timer part of gem time skips in doc 73 are future-only. Three ad placements remain live: the away sheet, the wallet Gems row and the event roll screen. [Work log](worklogs/claude/20261226-claude-monetize-009.md).
