@@ -25,6 +25,7 @@ import { inTray } from '../hq/inTray';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
 import { requestBranchOffices } from '../empire/BranchOffices';
 import { TOWN_EXTRAS } from './extras';
+import { todaysJobLine } from '../../engine/liveEvents/summary';
 import type { NavTarget } from '../rooms';
 
 /** doc 59 §2: the runtime ids (src/v04/art/v05/town/<id>-base.webp, <id>-lit.webp, <id>-<part>-<n>.webp). */
@@ -163,7 +164,8 @@ export const BUILDINGS: readonly Building[] = [
     state: (c, _now, today) => {
       const ready = c.daily?.date === today ? claimableCount(c) : 0; const all = c.daily?.objectives.length ?? 3; const claimed = c.daily?.date === today ? c.daily.claimed.filter(Boolean).length : 0;
       return { status: ready ? `${plural(ready, 'reward')} to claim` : `${claimed} of ${all} jobs claimed today`, free: ready ? `${ready} to claim` : undefined,
-        sub: ready ? 'Claim it before the day ends' : undefined,
+        // E3: while an event runs, Today's Job is delivered in the Memo (LANGUAGE §2)
+        sub: ready ? 'Claim it before the day ends' : (() => { const j = todaysJobLine(c); return j && !j.done ? `Today’s Job: ${j.text} · ${j.progress} of ${j.target}` : undefined; })(),
         meter: { label: `${claimed} of ${all} jobs claimed`, value: all ? claimed / all : 0 }, frames: { notes: Math.min(3, Math.max(0, all - claimed)) } };
     } },
   { id: 'mergers', name: 'HR', district: 'main', target: { room: 'crew' }, feature: 'merging',

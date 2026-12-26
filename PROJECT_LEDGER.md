@@ -8306,3 +8306,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The kit's Ready card sits on the next dungeon's row with `readyForNext` text. It shows under economy v2 only, read a frame behind and only while the list is open.
 - Banners: the NOW card first, then the board note, then the orientation offer. The orientation offer for new players with the intro switch off is flagged to E6 and the lead.
 - Gates: tsc 0; vitest 3,315 passed; full phone e2e 79 passed and 1 skipped of 80. [Work log](worklogs/claude/20261226-claude-v1-town-020.md).
+
+<!-- change: 20261226-claude-v1-town-021 -->
+### 20261226-claude-v1-town-021 — Town: Today's Job on the Memo's card while an event runs (E3)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). It reads `todaysJobLine`. Gates: tsc 0; vitest green. [Work log](worklogs/claude/20261226-claude-v1-town-021.md).
