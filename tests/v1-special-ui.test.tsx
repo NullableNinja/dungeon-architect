@@ -15,7 +15,7 @@ import { arrange } from '../src/v04/engine/simulate';
 import { DIRECTIVES, boardTick } from '../src/v04/engine/boardMeeting';
 import { counterText, nemesisIdentity, nemesisLines } from '../src/v04/engine/nemesis';
 import { BoardMeetingPanel, NemesisStatement, NemesisWall, RivalryFile } from '../src/v04/ui/special/Special';
-import { ChampionIntro, championIntroDue } from '../src/v04/ui/juice/RaidJuice';
+import { ChampionIntroCard as ChampionIntro, championIntroDue } from '../src/v04/ui/juice/RaidJuice'; // the card itself; ChampionIntro defers it a frame (tested in v1-juice)
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
 import { autoBeatMs } from '../src/v04/ui/juice/motion';
 import { handbookPage } from '../src/v04/ui/help/handbook';

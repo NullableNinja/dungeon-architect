@@ -103,6 +103,8 @@ export interface OdometerProps {
   sound?: boolean;
   /** Override the roll length (a collect rolls for about 1,200 ms). */
   ms?: number;
+  /** How the number reads (default `odoText`: full digits under 100K). The HUD passes `hudText` (K1, doc 70 §3.6.1). */
+  format?: (n: number) => string;
   className?: string;
 }
 
@@ -110,12 +112,12 @@ export interface OdometerProps {
  * The odometer. Renders the final value as text for assistive tech and tests (`.ds-sr`), and the visible digits as
  * aria-hidden columns. `className` keeps older hooks (`v8-odo`) working.
  */
-export function Odometer({ value, hold, sound = false, ms, className = '' }: OdometerProps) {
+export function Odometer({ value, hold, sound = false, ms, format = odoText, className = '' }: OdometerProps) {
   const held = useHeld(hold);
   const shownRef = useRef(value); // the number on screen (stays put while held)
   if (!held) shownRef.current = value;
   const shown = shownRef.current;
-  const text = odoText(shown);
+  const text = format(shown);
   const prevText = useRef(text), prevValue = useRef(shown);
   const root = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {

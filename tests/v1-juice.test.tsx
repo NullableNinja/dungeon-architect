@@ -3,7 +3,7 @@
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { reachableTiles } from '../src/v04/engine/board';
 import { dungeonOf, layoutOf, type BoardTile } from '../src/v04/engine/dungeon';
@@ -17,7 +17,7 @@ import { emptyStats, noteActive, noteHidden, noteRaid, raidsPerSession, readStat
 import { landingCue } from '../src/v04/ui/juice/sfx';
 import { tumbleMs, autoBeatMs } from '../src/v04/ui/juice/motion';
 import { revealCues } from '../src/v04/ui/juice/revealCues';
-import { DiceTumble, ChampionIntro, championIntroDue } from '../src/v04/ui/juice/RaidJuice';
+import { DiceTumble, ChampionIntro, ChampionIntroCard, championIntroDue } from '../src/v04/ui/juice/RaidJuice';
 import { GrandOpening, SoClose, StatementStinger, YourCalls } from '../src/v04/ui/juice/StatementJuice';
 import { WelcomeAboard, welcomeFor } from '../src/v04/ui/juice/WelcomeAboard';
 import { YourStats } from '../src/v04/ui/juice/YourStats';
@@ -30,6 +30,8 @@ import { RaidView } from '../src/v04/ui/RaidView';
 import { TavernScreen } from '../src/v04/ui/TavernScreen';
 import type { Act } from '../src/v04/ui/act';
 import type { MonsterInstance } from '../src/v04/engine/types';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -135,7 +137,9 @@ describe('mount points on the raid screen', () => {
     const c = startRaid(newCompany('mount-champ'), 1);
     const champ = { ...c, raid: { ...c.raid!, seed: 'mount-champ-x', info: { ...c.raid!.info, champion: true } } };
     const html = renderToStaticMarkup(<RaidView company={champ} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />);
-    expect(html).toContain('data-champion-intro');
+    // perf (lead 2026-12-26): the card mounts one frame after the board, so the first render shows neither it nor the
+    // Incident Report (the report follows the card); the deferral itself is tested under R-027 below
+    expect(html).not.toContain('data-champion-intro');
     expect(html).not.toContain('Incident report: a raiding party arrives');
     const plain = renderToStaticMarkup(<RaidView company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot="off" onAutopilot={() => {}} />);
     expect(plain).not.toContain('data-champion-intro');
@@ -227,7 +231,8 @@ describe('R-015 So close and the loss reason', () => {
     const c = finishRaid(startRaid(newCompany('stmt'), 1), false);
     const html = renderToStaticMarkup(<DungeonsScreen company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot="continue" />);
     expect(html).toContain('data-loss-reason');
-    expect(html).toContain('next raid in 4'); // the same 4 s countdown as before
+    // Q1-005: a diagnosed fix holds Auto-continue (the fix is the primary); without one, the same 4 s countdown as before
+    expect(html.includes('next raid in 4') || (html.includes('data-auto-paused="fix"') && html.includes('pa-fix-primary'))).toBe(true);
     expect(html).not.toMatch(/gems? to retry|buy|watch an ad/i);
   });
 });
@@ -388,7 +393,7 @@ describe('R-027 the champion intro', () => {
     const c = champ('champ-a');
     expect(championIntroDue(c.raid!)).toBe(true);
     const done = vi.fn();
-    mount(<ChampionIntro company={c} r={c.raid!} auto={false} speed={1} onDone={done} />);
+    mount(<ChampionIntroCard company={c} r={c.raid!} auto={false} speed={1} onDone={done} />);
     expect(document.querySelector('[data-champion-intro]')!.textContent).toMatch(/Champion incoming/);
     expect(anyDrawerOpenNow()).toBe(true);
     click(document.querySelector('[data-champion-go]'));
@@ -399,7 +404,7 @@ describe('R-027 the champion intro', () => {
     vi.useFakeTimers();
     const c = champ('champ-b');
     const done = vi.fn(), hand = vi.fn();
-    mount(<ChampionIntro company={c} r={c.raid!} auto speed={4} onDone={done} onHand={hand} />);
+    mount(<ChampionIntroCard company={c} r={c.raid!} auto speed={4} onDone={done} onHand={hand} />);
     expect(document.querySelector('[data-champion-intro]')!.textContent).toMatch(/Herd this one by hand/);
     advance(autoBeatMs(4) + 10);
     expect(done).toHaveBeenCalled();
@@ -407,6 +412,17 @@ describe('R-027 the champion intro', () => {
   });
   it('an ordinary raid has no champion card', () => {
     expect(championIntroDue(startRaid(newCompany('plain'), 1).raid!)).toBe(false);
+  });
+  it('perf: ChampionIntro mounts the card one animation frame after the board, not in the same commit', () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { frames.push(cb); return frames.length; });
+    const c = champ('champ-defer');
+    mount(<ChampionIntro company={c} r={c.raid!} auto={false} speed={1} onDone={() => {}} />);
+    expect(document.querySelector('[data-champion-intro]')).toBeNull();
+    expect(frames).toHaveLength(1);
+    reactAct(() => { frames[0]!(performance.now()); });
+    expect(document.querySelector('[data-champion-intro]')!.textContent).toMatch(/Champion incoming/);
+    raf.mockRestore();
   });
 });
 

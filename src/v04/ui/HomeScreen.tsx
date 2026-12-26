@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Fragment, startTransition, Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { supervisorRuleText } from '../engine/branches'; // Package C C-13 copy fix
 import { themeText } from '../engine/content05';
@@ -24,6 +24,13 @@ import { tourWantsDesk, useDeskFold } from './polish/desk'; // v1.0 polish (R-06
 import { useTour } from './guide/Spotlight';
 import { paperEmblemUrl } from './art05';
 import { useBoardStaff } from './dungeons/BoardStaff'; // Package A 03/04: staffing on the board
+import { takeRemodelRequest, useRemodelRequest } from './town/requests'; // Tommy: the Town's Remodel row
+import { introAllows } from '../engine/intro/progress'; // E6: one banner at a time
+import { readyForNext, type ReadyForNext } from '../engine/progression'; // E1b: Ready for Dungeon N
+import { ECON_V2 } from '../engine/econV2';
+import { NextCard } from './kit'; // E1b: the Ready card
+import { BestFix, needsFix } from './raid/BestFix'; // S2: Risky leads with the one best fix
+import { previewRaid } from './defend'; // the frontier's threat read, for the best fix
 import { collectAll, awaySummary } from '../engine/away'; // v0.8 WP-05
 import { DivisionSwitcher } from './Divisions';
 import { MarketIntelChip } from './siteVisit/Liaison';
@@ -70,8 +77,28 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const d = dungeonOf(company, company.dungeons.some(x => x.n === n) ? n : frontier.n);
   const [manage, setManage] = useState<ManageTarget | null>(null);
   const [portfolio, setPortfolio] = useState(false);
+  // E1b (doc 70 §3.6.6): "Ready for Dungeon N" on the next dungeon's row in the portfolio, under economy v2 only. The
+  // read runs scratch raids, so it is taken one render behind (a frame after the list paints) and only while it is open.
+  const [readyRead, setReadyRead] = useState<{ for: CompanyState; r: ReadyForNext } | null>(null);
+  useEffect(() => {
+    if (!portfolio || !ECON_V2.enabled || readyRead?.for === company) return;
+    const id = requestAnimationFrame(() => startTransition(() => { try { setReadyRead({ for: company, r: readyForNext(company) }); } catch { /* no read */ } }));
+    return () => cancelAnimationFrame(id);
+  }, [portfolio, company]); // eslint-disable-line react-hooks/exhaustive-deps
+  const readyNext = ECON_V2.enabled && readyRead?.r.ready && readyRead.r.next !== null ? readyRead.r : null;
+  // S2 / Tommy ("Risky with no next step"): on the frontier's row, the one best fix while its next raid reads Risky or
+  // worse. The threat read runs battle previews, so it is taken like the Ready read: a frame behind, only while the list
+  // is open. One loud button per screen: Ready wins.
+  const [threatRead_, setThreatRead] = useState<{ for: CompanyState; threat: string | null } | null>(null);
+  useEffect(() => {
+    if (!portfolio || threatRead_?.for === company) return;
+    const id = requestAnimationFrame(() => startTransition(() => { try { setThreatRead({ for: company, threat: previewRaid(company, frontier.n)?.threat ?? null }); } catch { /* no read */ } }));
+    return () => cancelAnimationFrame(id);
+  }, [portfolio, company]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fixHere = !readyNext && threatRead_?.for === company && needsFix(threatRead_.threat) && !company.raid ? frontier.n : null;
   const [office, setOffice] = useState(false);
-  const [remodel, setRemodel] = useState(false); // v0.9 WP-12
+  const [remodel, setRemodel] = useState(() => takeRemodelRequest() && isUnlocked(company, 'remodel')); // v0.9 WP-12; the Town's Remodel row opens it on arrival
+  useRemodelRequest(useCallback(() => { if (isUnlocked(company, 'remodel') && company.raid?.dungeon !== d.n) setRemodel(true); }, [company, d.n]));
   const [endless, setEndless] = useState(false); // E2: the Endless Dungeon, opened from the portfolio's last card
   const now = useNow();
   const total = raidsToClear(company, d.n); // v1.0 readiness #9: one raid on a re-clear
@@ -141,20 +168,28 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
       {(() => { const all = awaySummary(company, now); return all.dungeons.length > 0 && <button type="button" className="v4-primary" disabled={all.gold + all.souls + all.items + all.gems <= 0} onClick={() => act(c => collectAll(c, Date.now()), 'coin')}>Collect all · <UiIcon name="gold" />{abbreviate(all.gold)} <UiIcon name="soul" />{abbreviate(all.souls)}{all.items > 0 ? ` · ${all.items} gear` : ''}</button>; })()}
       {[...company.dungeons].reverse().map(x => {
         const inc = pendingIncome(company, x, now);
-        return <button key={x.n} type="button" className={`v6-portfolio-row ${x.n === d.n ? 'on' : ''}`} onClick={() => { setN(x.n); onFocus?.(x.n); setPortfolio(false); }}>
+        const pick = () => { setN(x.n); onFocus?.(x.n); setPortfolio(false); };
+        return <Fragment key={x.n}>{readyNext?.next === x.n && <div className="v6-portfolio-ready" data-ready-next={x.n}><NextCard ready kicker="Ready" title={readyNext.text} go="Go" onGo={pick} /></div>}
+        {fixHere === x.n && <div className="v6-portfolio-fix" data-best-fix-row={x.n}><BestFix company={company} act={act} n={x.n} /></div>}
+        <button type="button" className={`v6-portfolio-row ${x.n === d.n ? 'on' : ''}`} onClick={pick}>
           <span className="v5-dungeon-num">#{x.n}</span>
           <span><b>{dname(company, x.n)}</b><small>{x.cleared ? `Cleared · ${x.manager ? `supervisor Lv ${x.manager.level}` : 'no supervisor'}` : `${x.raidsWon}/${raidsToClear(company, x.n)} raids`} · {stationedIn(x).length} on staff</small></span>
           {x.manager && inc.gold > 0 && <small className="v6-portfolio-income"><UiIcon name="gold" />{abbreviate(inc.gold)}</small>}
-        </button>;
+        </button></Fragment>;
       })}
       <EndlessCard company={company} onOpen={() => { setPortfolio(false); setEndless(true); }} />{/* E2: after the dungeon list */}
     </Drawer>
   </>;
   const name = dname(company, d.n);
+  // E6 / the lead (Q1, 20 h save): one banner at a time on the Dungeons room, the NOW card first, then the board note,
+  // then the orientation offer. The NOW card shows whenever the goals strip does (not while staffing, not while the
+  // walkthrough hides it). Edit and Office are controls, not banners.
+  const nowShown = !crew.open && introAllows(company, 'goals_strip');
+  const banner: 'now' | 'boardNote' | 'orientation' = nowShown ? 'now' : company.boardNote ? 'boardNote' : 'orientation';
   if (desk.fold) {
     // ---------- Package A prototype 03: board first (change 20261225-claude-dungeons-first-001) ----------
-    const remodelFab = isUnlocked(company, 'remodel') && <button type="button" className="df-fab" data-remodel-open disabled={raidHere} aria-label={raidHere ? 'Edit layout: locked during the raid' : `Edit layout of ${name}`}
-      onClick={() => { play('tap'); setRemodel(true); }}>{paperEmblemUrl('remodel') ? <img src={paperEmblemUrl('remodel')} alt="" aria-hidden="true" /> : <UiIcon name="floor" />}<span>Edit</span></button>;
+    const remodelFab = isUnlocked(company, 'remodel') && <button type="button" className="df-fab" data-remodel-open disabled={raidHere} aria-label={raidHere ? 'Remodel: locked during the raid' : `Remodel ${name}`}
+      onClick={() => { play('tap'); setRemodel(true); }}>{paperEmblemUrl('remodel') ? <img src={paperEmblemUrl('remodel')} alt="" aria-hidden="true" /> : <UiIcon name="floor" />}<span>Remodel</span></button>; // Q1 Remodel item 7: one name, as the screen it opens
     const officeFab = (dot: boolean) => <button type="button" className="df-fab" data-office-open aria-haspopup="dialog" aria-label={`Office: staff, supervisor and goals${dot ? ' (something to claim)' : ''}`}
       onClick={() => { play('tap'); setOfficeOpen(true); }}><UiIcon name="company" /><span>Office</span>{dot && <i className="v8-goal-dot" aria-hidden="true" />}</button>;
     const relocateFrom = relocateSource(company, d.n);
@@ -185,8 +220,8 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
         {/* top right: Package A 07's Special Projects chip (theirs; the board only places it) */}
         {activeDivision(company) === 'hq' && !crew.open && <div className="df-float df-tr"><ProjectsChip company={company} act={act} /></div>}
         <div className="df-float df-bl">
-          {!crew.open && <OrientationOffer company={company} act={act} compact />}{/* the one-time offer, folded onto the board */}
-          {company.boardNote && !crew.open && <span className="df-note" role="status" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3): the note, folded to a pill on the board */}
+          {!crew.open && banner === 'orientation' && <OrientationOffer company={company} act={act} compact />}{/* the one-time offer, folded onto the board */}
+          {company.boardNote && !crew.open && banner === 'boardNote' && <span className="df-note" role="status" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3): the note, folded to a pill on the board */}
             <button type="button" className="df-pill" onClick={() => setNoteOpen(true)}>Floor plans renovated<small>Read</small></button>
             <button type="button" className="df-pill df-pill-go" onClick={() => act(dismissBoardNote)} aria-label="OK: dismiss the floor plans note">OK</button></span>}
           {crew.undo && <button type="button" className="df-pill" data-staff-undo onClick={crew.undoLast} aria-label={`Undo: ${crew.undo.label}`}>Undo<small>{crew.undo.label}</small></button>}
@@ -227,7 +262,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     </div>;
   }
   return <div className="v6-home">
-    <OrientationOffer company={company} act={act} />
+    {banner === 'orientation' && <OrientationOffer company={company} act={act} />}
     {divisionsUnlocked(company) && <DivisionSwitcher company={company} act={act} />}
     <Explainer id="managers" company={company} act={act} when={explainerDue(company, 'managers')} />
     <ScreenExplainer screen="home" company={company} act={act} />
@@ -242,7 +277,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
     </header>
     <DungeonsStrip company={company} act={act} n={d.n} />{/* Package A 05/07: the rank track and the Projects chip */}
     {chips}<GoalsStrip company={company} act={act} onHome={onHome} />{departments}{comingUp}
-    {company.boardNote && <section className="v12-board-note" role="status" aria-label="Floor plans renovated" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3) */}
+    {company.boardNote && banner === 'boardNote' && <section className="v12-board-note" role="status" aria-label="Floor plans renovated" data-board-note>{/* v0.12 (docs/53 §7.1 decision 3) */}
       <b>Floor plans renovated</b>
       <span>Every dungeon past the first now has its own board shape. The Basement keeps its original ring.</span>
       <ul>{boardNoteLines(company.boardNote).map(line => <li key={line}>{line}</li>)}</ul>

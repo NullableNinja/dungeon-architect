@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import type { RaidOutcome } from '../src/v04/engine/raid';
@@ -16,6 +16,8 @@ import { resetTapShield } from '../src/v04/ui/shell/tapShield';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { lossPauseRead } from '../src/v04/ui/ux2/LossPause';
 import type { Act } from '../src/v04/ui/act';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const tap = (el: Element, x = 195, y = 702) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y }));

@@ -7,7 +7,7 @@
  * the placeholder with the same id (see ./handbookCore).
  */
 import { PAGE_REWARD, SHRED_COPIES, albumPage } from '../../engine/album';
-import { BUYOUT, buyoutShares } from '../../engine/buyout';
+import { buyoutShares, partnerRules } from '../../engine/buyout';
 import { CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, renewalCost } from '../../engine/careers';
 import type { CompanyState } from '../../engine/company';
 import { CONTENT } from '../../engine/content';
@@ -38,9 +38,20 @@ import { shapeFor } from '../../engine/dungeon';
 import { FRANCHISE as REMODEL } from '../../engine/franchise';
 import { opensAtLabel } from '../../engine/unlocks';
 import { BRANCH_IDS, BRANCHES as INTEL_BRANCHES, BRIEFS, DIVISION_NODES, TERM_IDS, TERM_INTEL_PCT, TERM_FOES_PCT, TREE_COST } from '../../engine/siteVisitMeta';
-import { HANDBOOK_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, isObj, mergeHandbookText, type Handbook, type HandbookPage, type PageId } from './handbookCore';
+import { HANDBOOK_TEXT_JSON, PH_COACH, PH_EXPLAINERS, PH_GLOSSARY, deliveredPages, isObj, mergeHandbookText, parseJson, setDeliveredTitles, type Handbook, type HandbookPage, type PageId } from './handbookCore';
+/** v1.0 S6 (bundle budget): the delivered pages load with this chunk (content/help/handbook-pages.json), not the first screen. */
+const pageFiles = import.meta.glob('../../content/help/handbook-pages.json', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const PAGES_JSON = parseJson(pageFiles['../../content/help/handbook-pages.json']);
+/** The delivered handbook as one object (the old handbook.json): undefined when absent, null when a part does not parse. */
+export const HANDBOOK_JSON: unknown = HANDBOOK_TEXT_JSON === null || PAGES_JSON === null ? null
+  : HANDBOOK_TEXT_JSON === undefined && PAGES_JSON === undefined ? undefined
+    : { ...(isObj(HANDBOOK_TEXT_JSON) ? HANDBOOK_TEXT_JSON : {}), ...(isObj(PAGES_JSON) ? PAGES_JSON : {}) };
 
 export * from './handbookCore';
+import { currentWords } from './copyRules';
+import { STORE_PRICES, storeOn } from '../../engine/store/gemRules';
+import { ECON_V2 } from '../../engine/econV2';
+import { featureOn } from '../../engine/features';
 
 // ---------- placeholder copy ----------
 const PH_PAGES: HandbookPage[] = [
@@ -98,7 +109,7 @@ const firstClass = CLASS_IDS[0];
 const firstClassName = CONTENT.adventurers.classes.find(c => c.id === firstClass)?.name ?? firstClass;
 const repeatTheme = Array.from({ length: 24 }, (_, i) => i + 2).find(n => themeFor(n) === themeFor(1)) ?? 7;
 const grades = CAREER_GRADES.slice(1, 4).map(g => `${g.name} at ${g.level}`).join(', ');
-const FIRST_BUYOUT = BUYOUT.unlockDungeon, LATER_BUYOUT = BUYOUT.unlockDungeon + 3;
+const FIRST_BUYOUT = partnerRules().unlockDungeon, LATER_BUYOUT = partnerRules().unlockDungeon + 3; // v1.0 S6 (Q2): v2-aware
 
 const PH_PAGES_V07: HandbookPage[] = [
   { id: 'strategy_board', title: 'The Strategy Board',
@@ -119,6 +130,10 @@ const PH_PAGES_V07: HandbookPage[] = [
   { id: 'ranked_monsters', title: 'Monster Ranks and Merging',
     body: `Every monster has a rank: common, uncommon, rare, epic, legendary or mythic. Higher ranks have more HP, attack, defence, magic and resistance. The Tavern offers uncommon types from company rank ${TIER_UNLOCK_RANK.uncommon}, rare from ${TIER_UNLOCK_RANK.rare}, epic from ${TIER_UNLOCK_RANK.epic}. A Merger turns three of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold. The keeper takes the highest level; the other two leave.`,
     example: `Three common goblins merge into one uncommon goblin with ${pct(RARITY_STAT_MULT.uncommon)}% higher main stats. At company rank 1 the paperwork costs ${promoteFee({ rank: 1 }, 'common')} gold.` },
+  // v1.0 S6 (lead): with E5's Store on, contracts cost souls (wins' worth at the newest dungeon); read from its rules.
+  storeOn() ? { id: 'contracts', title: 'Hiring and Mythic Contracts',
+    body: `Contracts, in Hire and in the Treasury, trade souls for a guaranteed recruit at your top five’s average level. A Hiring Contract costs the souls of about ${STORE_PRICES.hiringContractWins} raid wins at your newest dungeon, for a legendary monster; a Mythic Contract costs about ${STORE_PRICES.mythicContractWins} wins’ worth, for a mythic one, and opens at Dungeon ${STORE_PRICES.mythicFromDungeon}. The price on the button is exact.`,
+    example: `There are ${LEGENDARY_IDS.length} legendary types. If two Hiring Contracts in a row bring types you have, the third brings a new one.` } :
   { id: 'contracts', title: 'Hiring and Mythic Contracts',
     body: `Contracts, in Hire and in the Treasury, trade gems for a guaranteed recruit at your top five’s average level. A Hiring Contract costs ${CONTRACT.gems} gems for a legendary monster; a Mythic Contract costs ${MYTHIC_CONTRACT.gems} gems for a mythic one. Mythic never comes from the Tavern or from merging. Pity: after ${CONTRACT.pity - 1} contracts in a row bring a type you already employ, the next brings one you don’t, while any remain. Reloading changes nothing.`,
     example: `There are ${LEGENDARY_IDS.length} legendary types. If two Hiring Contracts in a row bring types you have, the third (${CONTRACT.gems} gems) brings a new one.` },
@@ -126,8 +141,8 @@ const PH_PAGES_V07: HandbookPage[] = [
     body: `Monsters earn titles by level: ${grades} and beyond. Each title above Intern adds +${GRADE_BONUS_PCT}% to their main stats. At ${CAREER_GRADES[1].name} (level ${CAREER_UNLOCK_LEVEL}) choose one of three career paths in Crew, free; switching costs ${RESPEC_GEMS} gems. A monster’s level cap is ${MONSTER_LEVEL_CAP(1)} × company rank. After your first Investor Buyout, Career Renewal at the cap resets it to level 1 for souls and a star: +${RENEWAL_STAR_PCT}% stats, +${MONSTER_LEVEL_CAP(0, 1)} cap.`,
     example: `At rank 2 a monster caps at ${MONSTER_LEVEL_CAP(2)}. Renew for ${renewalCost(0)} souls: level 1, one star, +${RENEWAL_STAR_PCT}% stats, cap ${MONSTER_LEVEL_CAP(2, 1)}. The next renewal costs ${renewalCost(1)}.` },
   { id: 'buyout', title: 'The Investor Buyout',
-    body: `Once dungeon ${BUYOUT.unlockDungeon} is cleared, you can sell the company to investors. Gold, rank, training, dungeons and monster levels reset. What you collected stays: monsters with their rank, career, stars and gear, items, gems, souls, Case Files, the Strategy Board and Directors. You get shares; each adds +${BUYOUT.sharePct}% gold, XP, bones and monster stats for good. Clear deeper first for more shares.`,
-    example: `Sell after clearing dungeon ${FIRST_BUYOUT}: ${sharesAt(FIRST_BUYOUT)} shares, +${sharesAt(FIRST_BUYOUT) * BUYOUT.sharePct}% for good. Hold out to dungeon ${LATER_BUYOUT}: ${sharesAt(LATER_BUYOUT)} shares, +${sharesAt(LATER_BUYOUT) * BUYOUT.sharePct}%.` },
+    body: `Once dungeon ${partnerRules().unlockDungeon} is cleared, you can sell the company to investors. Gold, rank, training, dungeons and monster levels reset. What you collected stays: monsters with their rank, career, stars and gear, items, gems, souls, Case Files, the Strategy Board and Directors. You get shares; each adds +${partnerRules().sharePct}% gold, XP, bones and monster stats for good. Clear deeper first for more shares.`,
+    example: `Sell after clearing dungeon ${FIRST_BUYOUT}: ${sharesAt(FIRST_BUYOUT)} shares, +${sharesAt(FIRST_BUYOUT) * partnerRules().sharePct}% for good. Hold out to dungeon ${LATER_BUYOUT}: ${sharesAt(LATER_BUYOUT)} shares, +${sharesAt(LATER_BUYOUT) * partnerRules().sharePct}%.` },
 ];
 PH_PAGES.push(...PH_PAGES_V07);
 
@@ -198,14 +213,14 @@ const remodelOpens = opensAtLabel('remodel').replace(/^Opens/, 'opens');
 const d2Shape = shapeFor(2), firstNode = DIVISION_NODES[0]!;
 PH_PAGES.push(
   { id: 'town', title: 'The Town',
-    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown. Every building is a department: tap it to go in, or open the directory to jump to one. A red tag means something is free, an ink tag means work is waiting, and a bar shows progress. A fenced lot says when its department opens. The Elevator goes down to your dungeons.',
-    example: 'The Tavern’s red tag reads “Free hire”. Tap the building, sign the candidate, take the Elevator back down. Commute: none.' },
+    body: 'Home is the Town: one street in three districts, Main Street, Industrial Park and Uptown, one place at a time. Swipe or tap the arrows to walk; each arrow counts the to-dos that way. The card under the street says what is waiting there, and Go in opens it. The Directory lists every place and jumps to any of them. An empty lot at the end of the street says what opens next. Dungeons is where raids start.',
+    example: 'The Tavern’s card reads “next hire free”. Go in, sign the candidate, walk back to Dungeons. Commute: none.' },
   { id: 'branch_offices', title: 'Branch Offices',
     body: `Every cleared dungeon is a branch. Branch Offices, in HQ › Company, lists each supervisor’s gold an hour, its shift bar and its next ×2 (every ${nextMilestone(1)}th level). Buy ×1, ×10, Next or Max at once. Level all spends inside a payback window (${PAYBACK_WINDOWS.map(windowLabel).join(', ')}) on the best value first. While you are away pay is full for ${Math.round(OFFLINE.fullHours * 60)} minutes, then tapers.`,
     example: `Set Level all to ${windowLabel(DEFAULT_WINDOW)} and it buys only the levels that pay for themselves within the hour. Middle management, automated.` },
   { id: 'silent_partners', title: 'Silent Partners',
-    body: `Silent Partners, in HQ › Company, is where you sell the company. It shows the shares you hold (each +${BUYOUT.sharePct}% gold, XP, bones and monster stats, for good), the offer from Dungeon ${BUYOUT.unlockDungeon} and two deeper forecasts. “Worth waiting” means a sale now adds under 25%. Monsters, gear, gems, souls, the Strategy Board and Directors stay; gold, rank, training and dungeons start over.`,
-    example: `Clear Dungeon ${BUYOUT.unlockDungeon} and the offer is ${offerAt(BUYOUT.unlockDungeon)} shares. Hold out to Dungeon ${BUYOUT.unlockDungeon + 3} and it is ${offerAt(BUYOUT.unlockDungeon + 3)}. The partners stay silent either way.` },
+    body: `Silent Partners, in HQ › Company, is where you sell the company. It shows the shares you hold (each +${partnerRules().sharePct}% gold, XP, bones and monster stats, for good), the offer from Dungeon ${partnerRules().unlockDungeon} and two deeper forecasts. “Worth waiting” means a sale now adds under 25%. Monsters, gear, gems, souls, the Strategy Board and Directors stay; gold, rank, training and dungeons start over.`,
+    example: `Clear Dungeon ${partnerRules().unlockDungeon} and the offer is ${offerAt(partnerRules().unlockDungeon)} shares. Hold out to Dungeon ${partnerRules().unlockDungeon + 3} and it is ${offerAt(partnerRules().unlockDungeon + 3)}. The partners stay silent either way.` },
   { id: 'board_shapes', title: 'Floor plan shapes',
     body: `Dungeon 1 keeps the original ring. Deeper dungeons get their own shape: a loop, a long run, braids, switchbacks, lanes or twin loops. On a loop the alarm calls the bosses; on a road the Heart waits at the end. Renovate, in Remodel › Plans, rebuilds a dungeon on any shape unlocked so far: levels stay, staff follow, bought parts return all permits and ${REMODEL.goldRefundPct}% gold. Remodel ${remodelOpens}.`,
     example: `Dungeon 2 is a ${SHAPE_TEXT[d2Shape].name.toLowerCase()}: ${shapeFamily(d2Shape) === 'run' ? 'the Heart waits at the end of the road. Post your best guards there, not at the door' : 'the alarm calls the bosses. Staff every boss room'}.` },
@@ -235,6 +250,10 @@ PH_PAGES.push(
   { id: 'overtime_shifts', title: 'Overtime shifts',
     body: `A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: ${PROJECTS.tickets.cap} at most, ${PROJECTS.tickets.perDay} back a day. Not to be confused with a battle’s Overtime.`,
     example: `Floor ${PROJECTS.overtime.crateEvery} brings a crate and hits harder. Clock out after floor ${PROJECTS.overtime.crateEvery - 1} and keep all of it. Nobody asks you to stay late.` },
+  // v1.0 S6: doc 72's live events, copy drafted by E3 (functional draft for the narrative owner); shown while `liveEvents` is on.
+  { id: 'live_events', title: 'Live events',
+    body: 'Each week brings one headline event, such as Shred Week. While it runs, your newest dungeon’s board grows event stickers. Land on them for Brownie Points, which fill a 30-step track of rewards. Spend Red Tape on the Multiplier to boost a roll you like the look of. Raffle Tickets play the week’s mini-game. Unclaimed steps are paid on Sunday, and nothing you earn expires.',
+    example: 'The die shows 3 of 6 faces hit a sticker. Arm ×2 for 1 Red Tape, roll a 4 and land on a bin: 20 BP instead of 10.' },
 );
 
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };
@@ -252,8 +271,26 @@ export function mergeHandbook(data: unknown): Handbook & { problems: string[] } 
   return { ...out, ...mergeHandbookText(data, problems), problems };
 }
 
-const loaded = mergeHandbook(HANDBOOK_JSON);
+/**
+ * v1.0 S6 (lead, doc 70 §3.4): the sale advice in the partners' own words. Only true under economy v2's doubling rule
+ * (a sale is advised when it doubles the bonus), so it is added only while `econV2` is on.
+ */
+export const SALE_ADVICE = '“Good time to sell” means this sale doubles your partners’ bonus.';
+export function withSaleAdvice(id: PageId, body: string, on = featureOn('econV2')): string {
+  return on && (id === 'buyout' || id === 'silent_partners') && !body.includes(SALE_ADVICE) ? `${body} ${SALE_ADVICE}` : body;
+}
+const merged = mergeHandbook(HANDBOOK_JSON);
+// v1.0 S6: every page in today's words (partners; gold once the currency merge is on): ./copyRules
+/**
+ * v1.0 S6 (Q2): under economy v2 the partner pages state v2's numbers (partnerRules: +3% a partner, option D's offers).
+ * The delivered copy states today's, so while v2 is on those pages use the engine-read draft.
+ */
+const V2_PARTNER_PAGES: readonly PageId[] = ['buyout', 'silent_partners'];
+const pageSource = (p: HandbookPage): HandbookPage => (ECON_V2.enabled && V2_PARTNER_PAGES.includes(p.id) ? PH_PAGES.find(x => x.id === p.id) ?? p : p);
+const loaded = { ...merged, pages: merged.pages.map(pageSource).map(p => ({ ...p, title: currentWords(p.title), body: withSaleAdvice(p.id, currentWords(p.body)), example: currentWords(p.example) })) };
 if (loaded.problems.length && import.meta.env?.DEV) console.warn('[v0.6 handbook] handbook.json entries rejected, using placeholders:', loaded.problems);
+
+setDeliveredTitles(loaded.pages); // v1.0 S6: the "?" labels use the delivered titles from here on
 
 /** Handbook pages in display order. */
 export const HANDBOOK: HandbookPage[] = loaded.pages;

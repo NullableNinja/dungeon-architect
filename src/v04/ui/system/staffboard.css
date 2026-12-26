@@ -38,12 +38,12 @@
 .sb-drop { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center; gap: 2px; padding: var(--s2); border: 0; border-radius: var(--r-card);
   background: var(--surface-sheet); color: var(--ds-text); font: 700 var(--t-caption)/1.25 var(--f-body); text-align: center; box-shadow: inset 0 0 0 3px var(--role-reward); cursor: pointer; }
 .sb-drop b { font: 800 var(--t-body)/1.2 var(--f-body); }
-.sb-drop .sb-chip { padding: 2px var(--s2); border-radius: var(--r-pill); background: var(--role-reward); color: var(--role-reward-ink); font: 900 var(--t-title)/1.2 var(--f-body); }
+.sb-drop .sb-chip { padding: 2px var(--s2); border-radius: var(--r-pill); background: var(--role-reward); color: var(--ink-strong); /* AA on the mustard (was 2.96) */ font: 900 var(--t-title)/1.2 var(--f-body); }
 .sb-drop.sb-warn { box-shadow: inset 0 0 0 0 transparent; outline: 3px dashed var(--role-action); outline-offset: -3px; }
 .sb-drop.sb-warn .sb-chip { background: var(--role-action); color: var(--ds-on-dark); }
 .sb-drop.sb-bad { color: var(--role-danger-ink); box-shadow: inset 0 0 0 2px var(--role-danger-ink);
   background: repeating-linear-gradient(135deg, var(--tint-ink) 0 6px, transparent 6px 12px), var(--surface-sheet); }
-.sb-drop.sb-bad .sb-chip { background: var(--tint-ink-2); color: var(--ds-text); }
+.sb-drop.sb-bad .sb-chip { background: var(--tint-ink-2); color: var(--ink-strong); }
 .sb-drop.sb-same { box-shadow: inset 0 0 0 3px var(--role-select); }
 .sb-drop.sb-hot { transform: scale(1.03); box-shadow: inset 0 0 0 5px var(--role-select), var(--lift-2); }
 .sb-drop:focus-visible { outline: 3px solid var(--role-select); outline-offset: 2px; }

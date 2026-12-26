@@ -4,7 +4,7 @@
  * "Your calls", crediting what the player chose by hand. R-035: the best trap combo. Never an offer, never a sale.
  */
 import type { CompanyState } from '../../engine/company';
-import { getStronger } from '../../engine/advice';
+import { getStronger, strengthGap } from '../../engine/advice';
 import { dungeonOf } from '../../engine/dungeon';
 import type { RaidOutcome } from '../../engine/raid';
 import type { BossGate } from '../../engine/types';
@@ -39,6 +39,15 @@ export function lossReason(c: CompanyState, o: Pick<RaidOutcome, 'won' | 'abando
   if (d) for (const g of ['mini', 'mid', 'final'] as const) if (!d.bosses[g].length && !gates.includes(g)) gates.push(g);
   if (gates.includes('final')) return 'Why: the Dungeon Heart had nobody on duty, so they walked right in. Staff the Heart.';
   if (gates.length) return `Why: the ${GATE_ROOM[gates[0]!]} was unstaffed, so they strolled past it.`;
+  // H1 (20261226-claude-h1-010, the lead's ruling): when the odds are Long, name the strength gap and the fix, not a
+  // flavour reason (a campfire, a shrine) that no herding would have overcome.
+  let gap: number | null = null;
+  try { gap = strengthGap(c, o.dungeon); } catch { gap = null; }
+  if (gap !== null && gap >= 1.2) {
+    let top: string | undefined;
+    try { top = getStronger(c, o.dungeon, 1).find(a => a.kind !== 'replay')?.title; } catch { top = undefined; }
+    return `Why: they're about ${gap >= 3 ? Math.round(gap) : gap}× your crew's strength. ${top ? `The biggest fix right now: ${top}.` : 'Raid an easier dungeon to train up.'}`;
+  }
   if (j && j.campfires > 0 && j.campfirePct >= 10) return `Why: they healed at ${j.campfires === 1 ? 'a campfire' : `${j.campfires} campfires`} (+${Math.round(j.campfirePct)}% HP). Herd them away from the fires.`;
   if (j && j.shrines >= 2) return `Why: ${j.shrines} shrine blessings made them stronger. Herd them away from shrines.`;
   let fix: string | undefined;

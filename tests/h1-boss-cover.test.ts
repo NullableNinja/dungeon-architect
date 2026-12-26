@@ -90,3 +90,38 @@ describe('Q1-004: the NOW card for an empty boss room', () => {
     expect(row.text).toBe('Move a monster into the Mini-boss room');
   });
 });
+
+// H1 (20261226-claude-h1-008, the lead): Q1-002 widened to Relocate. Every auto-staffing path, given at least as many
+// monsters as boss rooms but fewer than all desks, leaves no boss room empty.
+describe('every auto-staffing path covers all three boss rooms when it can', () => {
+  const boss = (c: CompanyState, n = 1) => { const d = c.dungeons.find(x => x.n === n)!; return { mini: d.bosses.mini.length, mid: d.bosses.mid.length, final: d.bosses.final.length }; };
+  const covered = (c: CompanyState, n = 1) => { const b = boss(c, n); return b.mini > 0 && b.mid > 0 && b.final > 0; };
+  const crew = (k: number) => Array.from({ length: k }, (_, i) => mk(`c${i}`, 10 - i));
+  // Not here: dungeon.ts autoStation (only the v0.4 save migration uses it: "the old crew guards the Heart") and the
+  // simulator's arrange (Q2's player model; applying the rule there moves the doc 44 guards, reported to the lead).
+  it.each([3, 4, 5])('%i monsters: staffAll, autoStaff, postIdle, Best team and a hire', async k => {
+    const { planBestTeam } = await import('../src/v04/engine/boardStaff');
+    const c = bare(crew(k));
+    expect(covered(staffAll(c).company), 'staffAll').toBe(true);
+    expect(covered(staffAll(c, { only: 1 }).company), 'staffAll only').toBe(true);
+    expect(covered(autoStaff(c, 1)), 'autoStaff').toBe(true);
+    expect(covered(postIdle(c, 1)), 'postIdle').toBe(true);
+    const placed = staffAll(bare(crew(k).slice(0, 1))).company;
+    expect(covered(planBestTeam({ ...placed, monsters: crew(k) }, 1).company), 'Best team').toBe(true);
+    const hired = [0, 1, 2].reduce(x => hire(x, 0), { ...bare([]), gold: 1e9 });
+    expect(covered(hired), 'three hires').toBe(true);
+  });
+  it('Relocate: a short team moving into a new dungeon covers all three boss rooms', async () => {
+    const { relocateTeam } = await import('../src/v04/engine/staffing');
+    const c0 = bare(crew(4));
+    const d1 = { ...staffAll(c0).company.dungeons[0]!, cleared: true };
+    const c = { ...c0, dungeons: [d1, empty(newDungeon('h1', 2))] };
+    const moved = relocateTeam(c, 1, 2, 0);
+    expect(boss(moved, 2)).toEqual({ mini: 1, mid: 1, final: 2 });
+  });
+  it('Auto-continue\'s prep and the free hire cover the boss rooms too', async () => {
+    const { autoContinuePrep } = await import('../src/v04/engine/staffing');
+    const c = bare(crew(3));
+    expect(covered(autoContinuePrep(c, 1))).toBe(true);
+  });
+});
