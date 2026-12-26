@@ -38,6 +38,10 @@ export const CURRENCY_NAMES: Record<Currency, string> = { gold: 'Gold', souls: '
  * (the `currencyMerge` switch on and E9's mergedPrice in), so no room says gold while the engine still charges bones.
  */
 export const bonesFolded = (): boolean => featureOn('currencyMerge') && levelItemCost({ level: 1, rarity: 'rare' }).bones === 0;
+/** What can pay a price the engine calls bones: gold plus any unmigrated bones once folded (E9's bonesHeld), else bones. */
+export const bonesHeldUi = (c: Pick<CompanyState, 'gold' | 'bones'>): number => (bonesFolded() ? c.gold + (c.bones ?? 0) : c.bones ?? 0);
+/** The word for that money: "gold" once folded, else "bones". */
+export const bonesWord = (): string => (bonesFolded() ? 'gold' : 'bones');
 
 /** Where each currency comes from and goes to; rows that are locked say from which rank. */
 export function walletGuide(c: Pick<CompanyState, 'rank'>, kind: Currency): { blurb: string; earn: WalletRow[]; spend: WalletRow[] } {

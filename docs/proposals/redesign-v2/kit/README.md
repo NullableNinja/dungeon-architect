@@ -20,3 +20,5 @@ In-screen attributes: `data-open="id"`, `data-close`, `data-goto-state`, `data-g
 Character art is a 512×256 sheet of two poses; always draw it with `K.sprite(path)` (or `.k-sprite`).
 
 Shell variants: a drill-in puts `K.titlebar(...)` as a sibling of the HUD (not inside the body) and adds `k-titled` to `.ds-body-host`; Board/Ceremony rooms without the bar add `k-nobar`.
+
+**v2 skin (Tommy's mock-ups, `../reference/`):** kit.css §25 restyles every room automatically (panel, HUD, bar, buttons, chips, tiles). New pieces: `K.tabs`, `K.itemTile`, `K.pcard`, `K.detail`, `K.footbar`, `.ds-btn--outline`, `.k-toolrow`, `.k-arrow`, `.k-place`. See LANGUAGE §6b.

@@ -111,7 +111,7 @@ function candidates(c: CompanyState, n: number): Candidate[] {
   const posted = postsOf(d).flatMap(p => atPost(d, p));
   for (const uid of isEarned(c, 'merging') ? posted.slice(0, 8) : []) { // v0.8 review I-1
     const m = c.monsters.find(x => x.uid === uid);
-    if (!m || !promotionTarget(monsterRarity(m))) continue;
+    if (!m || !promotionTarget(monsterRarity(m), c)) continue; // v1 E8: c = the caps
     const donors = promoteDonors(c, uid).filter(x => !posted.includes(x.uid)).slice(0, 2);
     const fee = promoteFee(c, monsterRarity(m));
     if (donors.length < 2 || fee > c.gold) continue;

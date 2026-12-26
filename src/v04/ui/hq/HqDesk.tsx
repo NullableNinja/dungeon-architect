@@ -114,13 +114,13 @@ export function hubTiles(c: CompanyState, rows: Record<string, HqRow>, now: numb
   const memoN = tray.filter(i => i.kind === 'briefing' || i.kind === 'envelope' || i.kind === 'case_file').length;
   return [
     { id: 'branches', name: 'Branch Offices', why: 'Idle gold', icon: 'gold', status: ready ? 'Level all ready' : `${abbreviate(totalTakings(c))}/h`,
-      target: { room: 'company' }, branches: true, locked: cleared ? undefined : 'Opens at Dungeon 1' },
+      target: { room: 'company' }, branches: true, locked: cleared ? undefined : 'Opens when you clear Dungeon 1' },
     { id: 'boardroom', name: 'Boardroom', why: 'Directors and strategy', icon: 'soul',
       status: dirsOpen ? `${(c.directors ?? []).length} of ${THEME_IDS.length} Lords` : `${talentsOwned(c)}/${BRANCHES.length * NODES_PER_BRANCH} nodes`,
       target: boardOpen ? board!.target : dirs?.target ?? { room: 'company' }, feature: boardOpen ? board!.feature : dirs?.feature,
       locked: boardOpen || dirsOpen ? undefined : lockText('strategy_board') },
     { id: 'partners', name: 'Silent Partners', why: 'Sell, restart stronger', icon: 'promotion', status: p.offer > 0 ? `Offer: +${p.offer}` : `${p.held} held`,
-      target: buy?.target ?? { room: 'company', company: 'buyout' }, feature: buy?.feature, locked: buy?.locked ? `Opens at Dungeon ${p.unlockDungeon}` : undefined },
+      target: buy?.target ?? { room: 'company', company: 'buyout' }, feature: buy?.feature, locked: buy?.locked ? `Opens when you clear Dungeon ${p.unlockDungeon}` : undefined },
     { id: 'memo', name: 'Memo', why: 'Daily jobs and rewards', icon: 'handbook', status: memoN ? `${memoN} to claim` : 'All read', count: memoN || undefined,
       target: memo?.target ?? { room: 'hq', sheet: 'briefing' }, feature: memo?.feature, locked: memo?.locked && memo.feature ? lockText(memo.feature) : memo?.locked },
   ];
@@ -186,7 +186,7 @@ export function PartnersCard({ company: c, onOpen, estimate }: { company: Compan
         <PartnerChip held={p.held} bonusPct={(p.multNow - 1) * 100} offer={p.held === 0 ? p.offer : undefined} open={p.unlocked || p.held > 0} opensAt={p.unlockDungeon} onOpen={open} /></span>
       {p.unlocked
         ? <span className="hq-partners-m" data-sell-now>Sell now: <b>+{abbreviate(p.offer)} partners</b> → {pctOf(p.multAfter)}{more} · {when}</span>
-        : <LockChip what="First offer at" dungeon={p.unlockDungeon} />}
+        : <LockChip what={`First offer when you clear Dungeon ${p.unlockDungeon}`} />}
       {p.worthIt && <small className="hq-partners-advice" data-advice>{p.multAfter >= 2 * p.multNow ? 'Good time to sell: this sale doubles your partners’ bonus.' : `Good time to sell: +${p.gainPct.toLocaleString('en-US')}% on everything.`}</small>}
       <small className="hq-partners-what">{what}</small>
     </span>

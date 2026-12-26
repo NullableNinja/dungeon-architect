@@ -89,3 +89,18 @@ describe('the promotion ceremony on the kit (PromotionCard)', () => {
     expect(html).not.toContain('confetti'); // still: no burst
   });
 });
+
+describe('the Career sheet on E8\'s caps', () => {
+  it('caps on, a fresh company: "Rank cap 2 · rises at Dungeon 3" sits under "Rank 2 gives"', async () => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    setFeature('caps', true);
+    try {
+      const r = await render(newCompany('s5-caps'));
+      expect(r.host.querySelector('[data-next-rank] [data-rank-cap-chip]')!.textContent).toBe('Rank cap 2 · rises at Dungeon 3');
+      await r.done();
+    } finally { setFeature('caps', false); }
+    const off = await render(newCompany('s5-caps-off'));
+    expect(off.host.querySelector('[data-rank-cap-chip]')).toBeNull(); // caps off: today's rule, no dungeon cap
+    await off.done();
+  });
+});

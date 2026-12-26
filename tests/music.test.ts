@@ -301,7 +301,7 @@ describe('doc 77 music control: gestures, hidden tabs, the Sound master, priorit
 
 describe('doc 77 routes', () => {
   it('maps every room, and the raid climbs toward the boss', () => {
-    expect(ROOM_MUSIC).toMatchObject({ town: 'town', hq: 'town', dungeons: 'dungeons', crew: 'dungeons' });
+    expect(ROOM_MUSIC).toMatchObject({ town: 'town', hq: 'town', dungeons: 'dungeons', crew: 'town' }); // doc 76 MU-01: Crew shares the theme
     const gates = [5, 10, 15];
     const at = (turn: number, gatesDone = 0, stage = 'roll') => raidMusic({ stage: stage as never, context: null, gatesDone, turn }, gates).intensity;
     expect(at(0)).toBeCloseTo(0.3);

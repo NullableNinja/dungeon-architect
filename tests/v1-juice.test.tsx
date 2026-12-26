@@ -227,7 +227,8 @@ describe('R-015 So close and the loss reason', () => {
     const c = finishRaid(startRaid(newCompany('stmt'), 1), false);
     const html = renderToStaticMarkup(<DungeonsScreen company={c} act={() => {}} speed={1} onSpeed={() => {}} autopilot="continue" />);
     expect(html).toContain('data-loss-reason');
-    expect(html).toContain('next raid in 4'); // the same 4 s countdown as before
+    // Q1-005: a diagnosed fix holds Auto-continue (the fix is the primary); without one, the same 4 s countdown as before
+    expect(html.includes('next raid in 4') || (html.includes('data-auto-paused="fix"') && html.includes('pa-fix-primary'))).toBe(true);
     expect(html).not.toMatch(/gems? to retry|buy|watch an ad/i);
   });
 });

@@ -242,10 +242,19 @@ export function simWeek(p: Profile, d: number, seed = 'live-events'): WeekOut {
 }
 
 /* ------------------------------------------------------------------------------------------------ the curve and the "move on" check */
-/** Two curves: today's (raidPot 250 × 1.42^(n−1)) and the economy-v2 band proposal (provisional: D1 ~1K, D2 ~30K, then ×1,000 from D3). */
+/**
+ * Two curves: today's (raidPot 250 × 1.42^(n−1)) and economy v2 (doc 70, the economy designer, 2026-12-26):
+ * frontierWinGold = P(frontier) × (1 + 0.08 × (raid − 1)) × gold find, with P(n) the raid-1 win takings:
+ * D1 150, then ×100 a dungeon to D3, ×1,000 for D4–D13 (D13 = 1.5e36), ×100 for D14–D26, ×10 for D27–D52, ×1.42 after.
+ */
+export function econV2P(n: number): number {
+  let p = 150;
+  for (let d = 2; d <= n; d += 1) p *= d <= 3 ? 100 : d <= 13 ? 1000 : d <= 26 ? 100 : d <= 52 ? 10 : 1.42;
+  return p;
+}
 export const CURVES: Record<string, (d: number) => number> = {
   current: (d) => 270 * 1.42 ** (d - 1),
-  v2: (d) => (d === 1 ? 1e3 : d === 2 ? 3e4 : 3e6 * 1000 ** (d - 3)),
+  v2: (d) => econV2P(d),
 };
 
 /**

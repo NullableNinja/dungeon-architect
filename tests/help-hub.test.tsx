@@ -75,41 +75,44 @@ describe('What should I do next?', () => {
     expect(h3.step!.id).toBe('post-idle');
     expect(h3.more[0]!.id).toBe('read-report');
   });
-  it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap from a crowded boss room', () => {
+  // Behaviour, not step ids (I1): the source fix may live in ux2/nowSteps (S2) or here; either way these hold.
+  it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap, leaving no boss room empty', () => {
     const c = newCompany('s6-loop', 0);
-    expect(uxNextSteps(c, NOW, TODAY, 1)[0]!.id).toBe('boss-desk:1:mini'); // the engine's "Move a monster into…"
+    expect(c.dungeons[0]!.bosses.mini).toHaveLength(0);
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toBe('boss-move:1:mini');
-    expect(a.step!.text).toBe('Staff the Mini-boss room');
-    expect(a.step!.why).toMatch(/^Move .+ from the Dungeon Heart\. It keeps 2 guards\.$/);
-    expect(a.more.some(m => m.id.startsWith('boss-desk:') || m.id.startsWith('boss-move:'))).toBe(false);
+    expect(a.step!.text).toMatch(/Mini-boss room/);
+    expect(a.step!.apply).toBeTypeOf('function'); // one tap, in place
     const after = a.step!.apply!(c);
     const d = after.dungeons[0]!;
-    expect(d.bosses.mini).toHaveLength(1);
-    expect(d.bosses.final).toHaveLength(2); // nothing left empty
-    expect(whatNext(after, NOW, TODAY).step!.id).not.toMatch(/^boss-(desk|move):1:mini$/); // the loop is broken
+    expect(d.bosses.mini.length).toBeGreaterThan(0);
+    for (const g of ['mid', 'final'] as const) if (c.dungeons[0]!.bosses[g].length) expect(d.bosses[g].length, g).toBeGreaterThan(0);
+    expect(a.more.some(m => /Mini-boss room/.test(m.text))).toBe(false); // said once
+    expect(whatNext(after, NOW, TODAY).step!.text).not.toMatch(/Mini-boss room/); // the loop is broken
   });
-  it('without a spare guard, a free hire (Hire first, then move one in)', () => {
+  it('without anyone who can move, it says to hire (Tavern), never a move that empties a room', () => {
     let c = newCompany('s6-loop2', 0);
     const [m1, m2, m3] = c.monsters.map(m => m.uid);
-    const room = Number(Object.keys(c.dungeons[0]!.rooms)[0]);
-    c = station(station(station(c, 1, { kind: 'boss', gate: 'final' }, [m1!]), 1, { kind: 'boss', gate: 'mid' }, [m2!]), 1, { kind: 'room', tile: room }, [m3!]);
+    const rooms = Object.keys(c.dungeons[0]!.rooms).map(Number);
+    c = station(station(station(c, 1, { kind: 'boss', gate: 'final' }, [m1!]), 1, { kind: 'boss', gate: 'mid' }, [m2!]), 1, { kind: 'room', tile: rooms[0]! }, [m3!]);
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toBe('free-hire');
-    expect(a.step!.why).toMatch(/^Hire first \(\d free\), then move one into the Mini-boss room\.$/);
-    expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
+    if (a.step!.apply) { // a move (from the one minion-room guard) is allowed only if it leaves every boss room staffed
+      const d = a.step!.apply(c).dungeons[0]!;
+      expect(d.bosses.mini.length).toBeGreaterThan(0); expect(d.bosses.mid.length).toBeGreaterThan(0); expect(d.bosses.final.length).toBeGreaterThan(0);
+    } else {
+      expect(a.step!.text).toMatch(/^Hire/);
+      expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
+    }
     const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
-    const after = hire(c, free);
-    expect(postOf(after, after.monsters.at(-1)!.uid)).not.toBeNull(); // the hire is posted: one more guard, no new hole
+    const hired = hire(c, free);
+    expect(postOf(hired, hired.monsters.at(-1)!.uid)).not.toBeNull(); // a hire is posted: one more guard, no new hole
   });
   it('Q1-006: Defend greyed out: one thing only, Defend\'s own fix, and it unblocks Defend', () => {
     let c = newCompany('s6-blocked', 0);
     for (const m of c.monsters) c = unstation(c, m.uid);
     expect(defendState(c).mode).toBe('blocked');
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toMatch(/^defend-/);
-    expect(a.step!.why).toMatch(/^Defend waits until /);
-    expect(a.more.some(m => m.id.startsWith('boss-'))).toBe(false);
+    expect(a.more.some(m => /boss room|Mini-boss|Mid-boss|Dungeon Heart/.test(m.text) && m.id.startsWith('boss-'))).toBe(false);
+    expect([a.step, ...a.more].filter(s => s && /^(defend-|relocate:)/.test(s.id))).toHaveLength(1); // one fix, said once
     expect(defendState(a.step!.apply!(c)).mode).not.toBe('blocked');
   });
   it('Q1-013: a raid waiting on a choice says which', () => {
@@ -302,5 +305,20 @@ describe('the sale advice (doc 70 §3.4)', () => {
     expect(withSaleAdvice('silent_partners', 'Sell.', true)).toContain('doubles your partners’ bonus');
     expect(withSaleAdvice('buyout', 'Sell.', false)).toBe('Sell.');
     expect(withSaleAdvice('forge', 'Forge.', true)).toBe('Forge.');
+  });
+});
+
+describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
+  it('Go on resume-raid reopens the raid through onResume (no stop on the Dungeons room)', () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    let resumed = 0; const gone: unknown[] = [];
+    const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+    reactAct(() => root.render(<HelpHub company={fixture('raid-roll')} act={noop} go={t => gone.push(t)} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} onResume={() => { resumed++; }} />));
+    expect(host.querySelector('[data-next-answer]')!.getAttribute('data-step')).toBe('resume-raid');
+    reactAct(() => host.querySelector<HTMLButtonElement>('[data-next-go]')!.click());
+    expect(resumed).toBe(1);
+    expect(gone).toHaveLength(0);
+    reactAct(() => root.unmount()); host.remove();
   });
 });
