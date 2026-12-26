@@ -100,7 +100,7 @@ describe('2. the CEOs\u2019 phase and victory lines', () => {
     expect(lines).toBe(24); // all 24 lines (PR #80 cleared the last hold, Holdings' phase 2)
     expect(ceoPhaseQuote({ chapter: 1, day: VISIT.bossDay })).toBe(COPY.ceos.brimstone.phase2);
     expect(ceoPhaseQuote({ chapter: 1, day: VISIT.bossDay * 2 })).toBe(COPY.ceos.brimstone.phase3);
-    expect(ceoPhaseQuote({ chapter: 8, day: VISIT.bossDay })).toBeUndefined();
+    expect(ceoPhaseQuote({ chapter: 8, day: VISIT.bossDay })).toBe(COPY.ceos.holdings.phase2); // was held until PR #80
     expect(new Set(RIVALS.map(r => r.ceo.lines?.victory)).size).toBe(8);
   });
   it('the CEO\u2019s victory line goes into the notes, before the knockout, when it sends the agent home', () => {
