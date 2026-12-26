@@ -12,7 +12,7 @@ import { abbreviate } from '../engine/format';
 import type { ItemInstance, MonsterInstance, Rarity, Slot, SubId } from '../engine/types';
 import { GearIcon, UiIcon, chestArtUrl, gearIconUrl } from './art';
 import { MonsterSprite, monsterStripUrl } from './art05';
-import { Chip, ChipRow, DetailPanel, KitButton, LockChip, PaperTabs, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
+import { Chip, ChipRow, DetailPanel, ItemTile, KitButton, LockChip, PaperTabs, RarityWord, TileGrid, ToolRow, type StatDelta } from './kit'; // v1.0 K1 kit
 import { Drawer } from './paper';
 import { AuditView } from './AuditView';
 import { HiringContractCard } from './RosterUi';
@@ -23,7 +23,7 @@ import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
 import { showReward } from './reward/store'; // v0.8 WP-06
 import { chestMoment } from './reward/moments'; // v0.8 WP-06
-import { bonesFolded } from './CurrencySheet'; // v1.0 E9: bones fold into gold
+import { bonesFolded, bonesHeldUi } from './CurrencySheet'; // v1.0 E9: bones fold into gold
 import './gear.css';
 
 /**
@@ -82,7 +82,7 @@ function mergeSummary(merges: MergeRecord[]): string {
 // Honest either way: gold only once the engine itself prices upgrades without bones (E9 integrated and switched on).
 const merged = bonesFolded;
 /** What the room can spend where the engine says bones: gold plus any unmigrated bones when merged (E9 bonesHeld). */
-const bonesHave = (c: CompanyState) => (merged() ? c.gold + (c.bones ?? 0) : c.bones ?? 0);
+const bonesHave = bonesHeldUi;
 /** A price in words: one gold figure when merged, else bones and gold. */
 const priceText = (bones: number, gold: number) => (merged() ? `${abbreviate(bones + gold)} gold` : `${abbreviate(bones)} bones · ${abbreviate(gold)} gold`);
 const MONEY = { get bones() { return merged() ? 'gold' : 'bones'; }, gold: 'gold', gems: 'gems' } as const;
@@ -95,9 +95,18 @@ const MONEY = { get bones() { return merged() ? 'gold' : 'bones'; }, gold: 'gold
 type CapKind = 'gearGrade' | 'gearLevel';
 const whyCapped = (_c: CompanyState, _kind: CapKind, _want?: string | number): string | null => null;
 const itemFrozen = (_c: CompanyState, _item: Pick<ItemInstance, 'level' | 'rarity'>): boolean => false;
-const gearLevelCapFor = (_c: CompanyState, _item: Pick<ItemInstance, 'level' | 'rarity'>): number => GEAR_MAX_LEVEL;
+export const gearLevelCapFor = (_c: CompanyState, _item: Pick<ItemInstance, 'level' | 'rarity'>): number => GEAR_MAX_LEVEL; // BlacksmithScreen reads it from here
 const gearGradeOpen = (_c: CompanyState, _r: Rarity): boolean => true;
 const gearGradeCap = (_c: CompanyState): Rarity | undefined => undefined;
+/**
+ * Why this item can't level here, or null (E8, tested by E8 on 0.5h at D2): an item over the dungeon's grade is frozen
+ * by grade ("Rare gear opens at Dungeon 5"), else at the level cap ("Gear levels past 30 open at Dungeon 3").
+ * Lv 100, the hard ceiling, is not a dungeon cap and says so elsewhere.
+ */
+function capReason(c: CompanyState, item: ItemInstance): string | null {
+  if (item.level >= GEAR_MAX_LEVEL || item.level < gearLevelCapFor(c, item)) return null;
+  return (gearGradeOpen(c, item.rarity) ? whyCapped(c, 'gearLevel') : whyCapped(c, 'gearGrade', item.rarity)) ?? 'At this dungeon’s gear level cap';
+}
 
 // ---------- small art ----------
 function BoneGlyph() { return <i className="g6-glyph g6-bone" aria-hidden="true" />; }
@@ -129,7 +138,8 @@ function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: 
   const forge = isEarned(company, 'forge'); // v0.8 rollout: Forge actions appear with the Forge; v0.9.2 R-051 the real schedule
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
-  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? 'Already at max level' : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
+  const capWhy = capReason(company, item); // E8: the dungeon's grade or level cap (the engine refuses the tap otherwise)
+  const upgradeBlock = !upgradeOpen(company) ? upgradeReason() : maxed ? 'Already at max level' : capWhy ? capWhy : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more gold` : null;
   const now = statRows(item);
   const next = maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 }));
   const nextOf = new Map(next);
@@ -296,20 +306,16 @@ function Inventory({ company, items, filter, setFilter, worn, act, selected, onP
 }
 
 /**
- * One gold-framed Inventory tile in K1's kit look (the k-tile classes), drawn here rather than with <ItemTile> so its
- * accessible name contains its visible text (WCAG 2.5.3; axe label-content-name-mismatch: the kit tile shows "Lv 21"
- * but is named "level 21"). The rarity letter is drawn by CSS from data-letter (v1.0 polish JUN-25: rarity is never
- * colour alone), the red diamond only on items with an affix, the lock on locked items, the wearer's face top right.
+ * One Inventory tile: K1's ItemTile (art, "Lv 21", the affix diamond, the rarity letter, the wearer's face), named
+ * "Lv 21 M, <name>, <Rarity>…" so its name starts with its visible text (WCAG 2.5.3). The lock rides in as an overlay.
  */
 function GearTile({ item: i, wearer: m, selected, onPick }: { item: ItemInstance; wearer?: MonsterInstance; selected: boolean; onPick: (uid: string) => void }) {
-  const strip = m?.look ? monsterStripUrl(m.look) : undefined, url = gearIconUrl(i.defId);
-  return <button type="button" className="k-tile k-tile--item ds-press" data-rarity={i.rarity} style={rarityStyle(i.rarity)} aria-pressed={selected} onClick={() => onPick(i.uid)}
-    aria-label={`${gearDef(i.defId).name}, ${cap(i.rarity)}, Lv ${i.level}${m ? `, worn by ${monsterName(m)}` : ''}${i.locked ? ', locked' : ''}`}>
-    {url ? <img className="ds-art" src={url} alt="" aria-hidden="true" draggable={false} loading="lazy" /> : <GearIcon defId={i.defId} rarity={i.rarity} />}
-    {m && <span className="k-wearer" aria-hidden="true">{strip ? <span className="k-strip" style={{ backgroundImage: `url("${strip}")` }} /> : <MonsterSprite look={m.look} type={m.type} />}</span>}
+  const strip = m?.look ? monsterStripUrl(m.look) : undefined;
+  return <ItemTile art={gearArt(i)} level={i.level} rarity={i.rarity} name={`${gearDef(i.defId).name}${i.locked ? ', locked' : ''}`} selected={selected} onClick={() => onPick(i.uid)}
+    wearer={m ? (strip ? <span className="k-strip" style={{ backgroundImage: `url("${strip}")` }} /> : <MonsterSprite look={m.look} type={m.type} />) : undefined}
+    wearerName={m ? monsterName(m) : undefined}>
     {i.locked && <span className="gx-lock-badge" aria-hidden="true"><LockGlyph /></span>}
-    <span className="k-tile-foot"><span className="k-tile-lv">Lv {i.level}</span>{i.affix && <i className="k-gem" aria-hidden="true" />}<span className="k-rar" data-letter={RARITY_LETTER[i.rarity]} aria-hidden="true" /></span>
-  </button>;
+  </ItemTile>;
 }
 
 /** The kit draws art from a URL; GearIcon (its own frame) only where an item has no icon file. */
@@ -322,7 +328,7 @@ function ItemPanel({ company, item, owner, act, onFile, demoted }: { company: Co
   const cost = upgradeCost(item);
   const maxed = item.level >= GEAR_MAX_LEVEL;
   // E8: the dungeon's gear level cap (below Lv 100) says why and where it lifts, on the kit's lock chip.
-  const capped = !maxed && item.level >= gearLevelCapFor(company, item), capWhy = capped ? whyCapped(company, 'gearLevel') ?? 'At this dungeon’s gear level cap' : null;
+  const capWhy = capReason(company, item);
   const frozen = itemFrozen(company, item);
   const block = !upgradeOpen(company) ? upgradeReason() : maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : capWhy ? capWhy : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more ${MONEY.gold}` : null;
   const nextOf = new Map(maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 })));
@@ -384,7 +390,7 @@ function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: C
       <summary>Upgrade one item instead · {rows.length} worn</summary>
       <ul className="g6-forge-list">{rows.map(i => {
         const m = worn.get(i.uid)!, cost = upgradeCost(i), maxed = i.level >= GEAR_MAX_LEVEL;
-        const capWhy = !maxed && i.level >= gearLevelCapFor(company, i) ? whyCapped(company, 'gearLevel') ?? 'At this dungeon’s gear level cap' : null; // E8
+        const capWhy = capReason(company, i); // E8
         const can = !maxed && !capWhy && bonesHave(company) >= cost.bones && company.gold >= cost.gold;
         return <li key={i.uid} className="g6-forge-row" style={rarityStyle(i.rarity)}>
           <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${gearDef(i.defId).name} details`}>
@@ -425,7 +431,7 @@ function Treasury({ company, onOpen }: { company: CompanyState; onOpen: (id: Che
           <span className="g6-rarity">{CHEST_TAG[chest.id]}</span>
           <h4>{chest.name}</h4>
           <p className="v6-num">{chest.items} items · {guaranteeText(chest)}</p>
-          {gradeCap && <p className="g6-pity">Pays up to {cap(gradeCap)} here: better rolls arrive as {cap(gradeCap)}.</p>}{/* E8: grantItem clamps new items to the dungeon's grade */}
+          {gradeCap && <p className="g6-pity">Pays up to {cap(gradeCap)} gear here.</p>}{/* the chip below says when it rises (E8 copy note) */}{/* E8: grantItem clamps new items to the dungeon's grade */}
           {gradeWhy && <LockChip what={gradeWhy} />}
           {left !== null && <p className="g6-pity v6-num">Guaranteed Legendary within {left} chest{left === 1 ? '' : 's'}</p>}
         </div>

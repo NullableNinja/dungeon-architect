@@ -376,8 +376,9 @@ describe('JUN-12 / R-063 the Dungeons header folds into one desk row on a short 
 describe('small fixes', () => {
   it('JUN-25: every gear rarity has a one-letter tag (C U R E L M, and A for absurd)', () => {
     expect(RARITY_IDS.map(r => RARITY_LETTER[r])).toEqual(['C', 'U', 'R', 'E', 'L', 'M', 'A']);
-    // v1.0 S4: Gear's tiles (kit look) draw the letter by CSS from data-letter, hidden from speech; the tile's name says the rarity.
-    expect(css('src/v04/ui/GearScreen.tsx')).toMatch(/className="k-rar" data-letter=\{RARITY_LETTER\[i\.rarity\]\} aria-hidden="true"/);
+    // v1.0 S4: Gear's tiles are K1's ItemTile, whose foot shows the rarity letter beside the colour (and its name starts "Lv N L").
+    expect(css('src/v04/ui/GearScreen.tsx')).toMatch(/<ItemTile\b/);
+    expect(css('src/v04/ui/kit/Kit.tsx')).toMatch(/<span className="k-rar">\{r\.letter\}<\/span>/);
   });
   it('incident cards use the closest existing art, never the memo tile (until the docs/48 emblems arrive)', () => {
     for (const id of INCIDENT_IDS) {
