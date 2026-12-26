@@ -16,6 +16,8 @@ import { drive, POLICIES, type DriverOptions } from './marcus';
 import { readyForNext, softWall, type Track } from '../../src/v04/engine/progression';
 import type { CompanyState } from '../../src/v04/engine/company';
 import { CORES } from '../../src/v04/engine/types';
+import { capAudit, capFor } from '../../src/v04/engine/caps';
+import { monsterRarity } from '../../src/v04/engine/recruit';
 
 /**
  * wallH: when half its items first stood past the wall; maxShare: the most of its items ever past it while frontier;
@@ -80,4 +82,28 @@ export function wallMisses(runs: PlayStudy[], from = 2, to = 13): { seed: string
     const rows = r.walls.filter(w => w.n >= from && w.n <= to && w.clearH !== null);
     return { seed: r.seed, cleared: rows.length, missed: rows.filter(w => w.lineH === null || w.lineH > w.clearH!).map(w => w.n) };
   });
+}
+
+/**
+ * G4 (caps and grades, E8's capAudit): drive `player` with the caps on and audit the company after every raid. A company
+ * that played from fresh with the caps on must never hold anything over a cap (E8: "must have none").
+ */
+/** bound: raids after which some monster stood exactly at the level cap, or rank at the rank cap (do the caps bite?). */
+export interface CapStudy { seed: string; player: string; raids: number; bound: { monster: number; rank: number }; breaches: { h: number; dungeon: number; monsters: string[]; items: string[]; rank: boolean }[]; maxCapDungeon: number }
+export function capStudy(seed: string, hours: number, playerName: string, player: Omit<DriverOptions, 'activeHours'>): CapStudy {
+  const out: CapStudy = { seed, player: playerName, raids: 0, bound: { monster: 0, rank: 0 }, breaches: [], maxCapDungeon: 0 };
+  drive(seed, {
+    ...player, activeHours: hours,
+    onRaid: (c, n, won, h) => {
+      player.onRaid?.(c, n, won, h);
+      out.raids += 1;
+      const a = capAudit(c, monsterRarity);
+      out.maxCapDungeon = Math.max(out.maxCapDungeon, a.dungeon);
+      const lv = capFor(c, 'monsterLevel');
+      if (c.monsters.some(m => m.level >= lv)) out.bound.monster += 1;
+      if (c.rank >= capFor(c, 'rank')) out.bound.rank += 1;
+      if (a.total > 0 && out.breaches.length < 20) out.breaches.push({ h: Math.round(h * 100) / 100, dungeon: a.dungeon, monsters: a.monsters.slice(0, 5), items: a.items.slice(0, 5), rank: a.rank });
+    },
+  });
+  return out;
 }

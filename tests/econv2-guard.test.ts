@@ -19,6 +19,8 @@ import { TARGETS, guardReport, type GuardReport } from '../tools/sim/econV2Guard
 import type { CompanyState } from '../src/v04/engine/company';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 import { setFeature } from '../src/v04/engine/features';
+import { capAudit, capFor, setCaps } from '../src/v04/engine/caps';
+import { monsterRarity } from '../src/v04/engine/recruit';
 import { FINITE_MAX } from '../src/v04/engine/finite';
 import { raidPot } from '../src/v04/engine/data05';
 import { TRACKS, type Track, curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, softWall } from '../src/v04/engine/progression';
@@ -166,6 +168,22 @@ describe('economy v2 wave 1: the curve (switch on)', () => {
   });
 });
 
+describe('G4 control: the cap audit sees a breach', () => {
+  // The in-play G4 guard (all clean) proves something only if the audit can fail. The 1 h golden save (D2) was played
+  // without caps and holds 17 things over D2's caps; the 20 h save (D13, wide caps) audits clean, so a breach is planted.
+  it('a save played without caps audits over them; a monster or rank lifted past a clean save\'s cap is flagged', () => {
+    setCaps(true);
+    try {
+      expect(capAudit(load('1h.json'), monsterRarity).total).toBeGreaterThan(0);
+      const c = load('20h.json');
+      expect(capAudit(c, monsterRarity).total).toBe(0);
+      const m = c.monsters[0]!;
+      expect(capAudit({ ...c, monsters: [{ ...m, level: capFor(c, 'monsterLevel') + 1 }, ...c.monsters.slice(1)] }, monsterRarity).monsters).toEqual([m.uid]);
+      expect(capAudit({ ...c, rank: capFor(c, 'rank') + 1 }, monsterRarity).rank).toBe(true);
+    } finally { setCaps(null); }
+  });
+});
+
 describe('golden saves under economy v2 (switch on)', () => {
   econV2On();
   function finish(c: CompanyState): CompanyState {
@@ -269,6 +287,6 @@ describe('economy v2 wave 2, still to come', () => {
   // With econV2 + currencyMerge both on (E9 b429fa4 merged), the 8–12 h band reads roaming 93.8%, dedicated 87.6%: the
   // merge's +2 points take roaming over the smoke cap (92). v2 alone: 91.6 / 84.6. Reported to the lead.
   it.todo('smoke band with currencyMerge on too: frontier win 75–92% at 8–12 h (roaming 93.8% on df8d923 + E9 b429fa4)');
-  it.todo('G4 caps and grades: no source lifts monster level, gear level or rank past the dungeon caps, or a grade past its unlock (E8\'s capsFor / gradesFor)');
+  // G4 is live in tests/econv2-caps-guard-{a,b,c,d}.test.ts (LONG_GUARDS, E8's capAudit after every raid).
   it.todo('a maxed dungeon keeps levelling: power rises in every 30 min of play once every cap is hit');
 });

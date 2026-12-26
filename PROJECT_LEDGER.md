@@ -6512,3 +6512,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `promotionGains(rank, c?)`: with caps on, "Rank N gives" names the level the dungeon really allows, e.g. "Monster level cap stays 30 (this dungeon's cap)". Unchanged without a company or with caps off.
 - Found while checking S5's rank card in the preview. That card is correct at 390×844 on the fresh, 1h and 3h saves.
 - Evidence: tsc 0; vitest 2660 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-006.md).
+
+<!-- change: 20261226-claude-v1-q2-017 -->
+### 20261226-claude-v1-q2-017 — Q2: G4 caps and grades live (E8's capAudit after every raid, 8 seeds × 40 h × 3 players, caps + v2 on); the rank cap binds, the monster level cap never does
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e8` f37cbb7.
+- `tests/econv2-caps-guard-{a..d}.test.ts` (LONG_GUARDS) plus a fast audit control in `tests/econv2-guard.test.ts`.
+- pace-b 40 h: 0 breaches in 1,613 raids. The rank cap binds after about 85% of raids; the monster level cap after none. [Work log](worklogs/claude/20261226-claude-v1-q2-017.md).
