@@ -5456,6 +5456,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-orch-011 — Redesign v2 review round 1: 19 prototypes, 0 check fails; kit fixes; fix lists sent
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit: hidden toast takes no taps, state switch drops overlays; glossary Stockroom, Equip best; review.cjs word rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-011.md).
 
+<!-- change: 20261226-claude-redesign-orch-012 -->
+### 20261226-claude-redesign-orch-012 — Redesign v2 glossary: Endless and Season words; Sponsored memo placements
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b. [Work log](worklogs/claude/20261226-claude-redesign-orch-012.md).
+
+<!-- change: 20261226-claude-redesign-orch-013 -->
+### 20261226-claude-redesign-orch-013 — Redesign v2 review round 2: 39 prototypes; shared draft ladder rungs
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). 1 budget fail, 0 errors; cross-lane fix lists sent; LANGUAGE §3b draft rungs. [Work log](worklogs/claude/20261226-claude-redesign-orch-013.md).
+
 <!-- change: 20261226-claude-redesign-l1-001 -->
 ### 20261226-claude-redesign-l1-001 — Redesign v2 Lane 1 (the core loop): the before audit
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer, Redesign v2). Branch `claude/redesign-v2-lane1`. Docs only; version unchanged; no src/.
