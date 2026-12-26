@@ -138,3 +138,15 @@ describe('Bestiary sound hooks (E7 mix, doc 77 §6)', () => {
     expect(Object.values(BESTIARY_CUES)).not.toContain('takeover_hit');
   });
 });
+
+describe('page-complete ceremony (docs/75 §5)', () => {
+  it('lists several pages, sums their gems and offers one Claim all', async () => {
+    const { PageCompleteBody } = await import('../src/v04/ui/bestiary/dossier/PageComplete');
+    const one = text(renderToStaticMarkup(<PageCompleteBody pageId="board-old" onClaim={() => {}} onClose={() => {}} />));
+    expect(one).toContain('The Founding Board'); expect(one).toContain('Claim');
+    const many = text(renderToStaticMarkup(<PageCompleteBody pageId="day-one" pageIds={['day-one', 'board-old', 'sites-old']} onClaim={() => {}} onClose={() => {}} />));
+    expect(many).toContain('3 pages complete'); expect(many).toContain('Claim all');
+    expect(many).toContain('Day One'); expect(many).toContain('The Old Building');
+    expect(many).toMatch(/50 gems|\+50/); // 10 + 25 + 15
+  });
+});

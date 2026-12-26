@@ -11,9 +11,12 @@ import { cue } from './cues';
 import './dossier.css';
 
 export interface PageCompleteProps {
+  /** One page (the single claim). */
   pageId: string;
+  /** Several ready pages at once (Claim all): listed, gems summed, one Claim. Overrides `pageId` when it has two or more. */
+  pageIds?: readonly string[];
   open: boolean;
-  /** Pay the page (the room calls `act(c => claimPage(c, pageId))`). */
+  /** Pay the page(s) (the room calls `claimBestiaryPage` or `claimAllBestiary`). */
   onClaim: () => void;
   onClose: () => void;
   /** Already claimed: the ceremony replays as a keepsake, with no Claim. */
@@ -48,31 +51,51 @@ function useCountUp(n: number, run: boolean): number {
   return v;
 }
 
-export function PageComplete({ pageId, open, onClaim, onClose, claimed = false }: PageCompleteProps) {
-  const page = pageDef(pageId);
-  const [paid, setPaid] = useState(false);
+const idsOf = (pageId: string, pageIds?: readonly string[]) => (pageIds && pageIds.length > 1 ? pageIds : [pageId]).filter(id => !!pageDef(id));
+
+export function PageComplete({ open, onClose, ...props }: PageCompleteProps) {
+  const ids = idsOf(props.pageId, props.pageIds);
+  const key = ids.join(',');
   const claim = useRef<HTMLButtonElement>(null);
-  const gems = useCountUp(page?.gems ?? 0, open && !claimed);
-  useEffect(() => { if (open) { cue('ceremony'); setPaid(false); } }, [open, pageId]);
+  useEffect(() => { if (open) cue('ceremony'); }, [open, key]);
+  if (!ids.length) return null;
+  const label = ids.length > 1 ? `${ids.length} pages complete` : `${pageDef(ids[0]!)!.name} page complete`;
+  return <Takeover id={`bestiary-page:${key}`} open={open} label={label} onBack={onClose} initial={claim} className="bd-ceremony" data-page={key} origin="player">
+    <PageCompleteBody key={key} {...props} onClose={onClose} animate={open} claimRef={claim} />
+  </Takeover>;
+}
+
+/** The ceremony's content (without the takeover frame). */
+export function PageCompleteBody({ pageId, pageIds, onClaim, onClose, claimed = false, animate = false, claimRef }: Omit<PageCompleteProps, 'open'> & {
+  /** Count the gems up from 0. */ animate?: boolean; claimRef?: React.RefObject<HTMLButtonElement | null>;
+}) {
+  const pages = idsOf(pageId, pageIds).map(id => pageDef(id)!);
+  const many = pages.length > 1, page = pages[0];
+  const total = pages.reduce((t, p) => t + p.gems, 0);
+  const [paid, setPaid] = useState(false);
+  const gems = useCountUp(total, animate && !claimed);
   if (!page) return null;
+  const claim = claimRef;
   const done = claimed || paid;
   const gem = v05File('ui', 'stat-gems');
-  return <Takeover id={`bestiary-page:${pageId}`} open={open} label={`${page.name} page complete`} onBack={onClose} initial={claim}
-    className="bd-ceremony" data-page={pageId} origin="player">
+  const title = many ? `${pages.length} pages complete` : page.name;
+  const looks = pages.filter(p => p.cosmetic);
+  return <>
     <div className="bd-cer-body">
-      <p className="bd-cap">Page complete</p>
-      <h2 className="bd-cer-title">{page.name}</h2>
-      {page.flavour && <p className="bd-cer-flavour">{page.flavour}</p>}
-      <div className="bd-cer-faces" aria-hidden="true">{faces(pageId).map((f, i) => <span key={f.key} style={{ ['--i' as string]: i }}>{f.node}</span>)}</div>
-      {page.gems > 0 && <p className="bd-cer-gems" aria-label={`${page.gems} gems`}>{gem && <img src={gem} alt="" />}<b>+{gems}</b><span>gems</span></p>}
-      {page.cosmetic && <p className="bd-cer-cos"><span className="bd-cap">{page.cosmetic.kind.startsWith('title') ? 'New title' : 'New look'}</span>{page.cosmetic.name}</p>}
+      <p className="bd-cap">{many ? 'Claim all' : 'Page complete'}</p>
+      <h2 className="bd-cer-title">{title}</h2>
+      {many ? <ul className="bd-cer-pages">{pages.map((p, i) => <li key={p.id} style={{ ['--i' as string]: i }}><b>{p.name}</b>{p.gems > 0 && <span>+{p.gems}</span>}</li>)}</ul>
+        : page.flavour && <p className="bd-cer-flavour">{page.flavour}</p>}
+      {!many && <div className="bd-cer-faces" aria-hidden="true">{faces(page.id).map((f, i) => <span key={f.key} style={{ ['--i' as string]: i }}>{f.node}</span>)}</div>}
+      {total > 0 && <p className="bd-cer-gems" aria-label={`${total} gems`}>{gem && <img src={gem} alt="" />}<b>+{gems}</b><span>gems</span></p>}
+      {looks.map(p => <p key={p.id} className="bd-cer-cos"><span className="bd-cap">{p.cosmetic!.kind.startsWith('title') ? 'New title' : 'New look'}</span>{p.cosmetic!.name}</p>)}
       {done ? <>
         <p className="bd-cer-stamp" role="status">Claimed</p>
         <button ref={claim} type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press" onClick={onClose}>Back to the Bestiary</button>
       </> : <>
-        <button ref={claim} type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" onClick={() => { cue('claim'); setPaid(true); onClaim(); }}>Claim</button>
-        <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={onClose}>Later · it waits on the page</button>
+        <button ref={claim} type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" onClick={() => { cue('claim'); setPaid(true); onClaim(); }}>{many ? 'Claim all' : 'Claim'}</button>
+        <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={onClose}>Later · {many ? 'they wait' : 'it waits'} on the page</button>
       </>}
     </div>
-  </Takeover>;
+  </>;
 }

@@ -16,6 +16,7 @@ import { rereadable, type StoryMoment } from '../../../engine/bestiary/story';
 import { hqDungeons, isEntryId, layerOf, storyPartyFiled } from '../../../engine/bestiary/bestiary';
 import { CharacterSprite, MonsterSprite, directorPortraitUrl } from '../../art05';
 import { Drawer } from '../../paper';
+import { v05File } from '../../artFiles';
 import {
   BESTIARY, artUrl, championPoster, classPoster, lordBio, monsterDossier, nemesisPoster, parseEntry, siteReport, storyParty,
   type EntryKind, type HrComplaint,
@@ -96,12 +97,18 @@ function useReading() {
   return { open: (title: string, body: ReactNode) => setReading({ title, body }), sheet };
 }
 const List = ({ items }: { items: readonly string[] }) => <ul className="bd-list">{items.map(x => <li key={x}>{x}</li>)}</ul>;
-const Folder = ({ label, hint }: { label: string; hint: string }) => <div className="bd-folder" role="img" aria-label={`${label}: classified`}>
+const Folder = ({ label, hint }: { label: string; hint: string }) => <div className="bd-folder" role="img" aria-label={`${label}: classified`} style={bestiaryArt('folder_classified')} {...artAttr('folder_classified')}>
   <span className="bd-folder-stamp" aria-hidden="true">Confidential</span><b>{label}</b><p>{hint}</p></div>;
 function Complaints({ list }: { list: readonly HrComplaint[] }) {
   return <div className="bd-forms">{list.map(f => <div key={f.ref} className="bd-form"><small><span>{f.ref}</span><span>Filed by {f.filedBy}</span></small><p>{f.text}</p></div>)}</div>;
 }
 const rarityVar = (r: string): CSSProperties => ({ ['--rc' as string]: `var(--r-${r})` });
+/** A1's Bestiary art (E4's BESTIARY_ART names), as a CSS var; absent until delivered, so the code-drawn look stays. */
+const bestiaryArt = (id: string, name = '--bd-art'): CSSProperties => {
+  const u = v05File('bestiary', id);
+  return u ? { [name as string]: `url("${u}")` } as CSSProperties : {};
+};
+const artAttr = (id: string) => (v05File('bestiary', id) ? { 'data-art': id } : {});
 
 // ---------- the personnel dossier ----------
 function MonsterFile({ company, type, layer, next }: { company: CompanyState; type: MonsterId; layer: Layer; next?: NextStep | null }) {
@@ -116,9 +123,10 @@ function MonsterFile({ company, type, layer, next }: { company: CompanyState; ty
   const reached = new Set(company.monsters.filter(m => m.type === type).map(m => m.rarity as string));
   const bestGrade = stats.find(s => s.key === 'bestGrade')?.value;
   const gradeIx = BESTIARY.grades.findIndex(g => g.title === bestGrade);
+  const frameGrade = layer >= 2 ? BESTIARY.grades[Math.max(0, gradeIx)]?.id ?? d.tier : d.tier;
   return <>
     <header className="bd-id" style={rarityVar(d.tier)}>
-      <figure className={`bd-polaroid${sil ? ' is-sil' : ''}`}><MonsterSprite look={look(d.portrait)} type={type} />
+      <figure className={`bd-polaroid${sil ? ' is-sil' : ''}`} style={bestiaryArt(`frame_${frameGrade}`)} {...artAttr(`frame_${frameGrade}`)}><MonsterSprite look={look(d.portrait)} type={type} />
         {layer >= 3 && <figcaption className="bd-stamp" aria-hidden="true">{layer >= 4 ? 'Cleared' : 'On file'}</figcaption>}</figure>
       <div>
         <p className="bd-cap">{d.department} · <span className="bd-num">{d.employeeNo}</span></p>
@@ -170,7 +178,7 @@ function GradeStrip({ type, portrait, reached, best }: { type: MonsterId; portra
     <h3 className="bd-h">Grades · {grades[shown]?.title}</h3>
     <div className="bd-grades" role="radiogroup" aria-label="Grades">{grades.map((g, i) => {
       const on = i <= best || reached.has(g.id);
-      return <button key={g.id} type="button" role="radio" aria-checked={i === shown} className={`bd-grade${on ? '' : ' is-off'}`} style={rarityVar(g.id)}
+      return <button key={g.id} type="button" role="radio" aria-checked={i === shown} className={`bd-grade${on ? '' : ' is-off'}`} style={{ ...rarityVar(g.id), ...bestiaryArt(`frame_${g.id}`) }} {...artAttr(`frame_${g.id}`)}
         onClick={() => { cue('tab'); setPick(i); }} aria-label={`${g.title}${on ? '' : ', not reached yet'}`}>
         <MonsterSprite look={look(portrait)} type={type} /><span>{g.title}</span></button>;
     })}</div>
@@ -180,7 +188,7 @@ function GradeStrip({ type, portrait, reached, best }: { type: MonsterId; portra
 
 // ---------- wanted posters ----------
 function Poster({ kicker, title, alias, art, sil, children }: { kicker: string; title: string; alias: string; art: ReactNode; sil: boolean; children?: ReactNode }) {
-  return <article className="bd-poster">
+  return <article className="bd-poster" style={bestiaryArt('poster_paper')} {...artAttr('poster_paper')}>
     <header className="bd-poster-h"><small>{kicker}</small><h2 className="bd-name">{title}</h2><p>{alias}</p></header>
     <div className={`bd-mug${sil ? ' is-sil' : ''}`}><figure className="bd-polaroid">{art}</figure>{children}</div>
   </article>;
@@ -286,7 +294,7 @@ function LordFile({ company, theme, layer, next, onOpen }: { company: CompanySta
   return <>
     <article className="bd-bio">
       <header className="bd-frame">
-        <figure className={layer < 2 ? 'is-sil' : undefined}>{portrait ? <img src={portrait} alt="" draggable={false} /> : <span className="bd-noart" aria-hidden="true" />}</figure>
+        <figure className={layer < 2 ? 'is-sil' : undefined} style={bestiaryArt('bio_frame')} {...artAttr('bio_frame')}>{portrait ? <img src={portrait} alt="" draggable={false} /> : <span className="bd-noart" aria-hidden="true" />}</figure>
         <div><p className="bd-cap">Seat {b.seat} · {site}</p><h2 className="bd-name">{layer >= 2 ? b.name : 'The Lord of the floor'}</h2>
           <p className="bd-role">{b.title}</p>{layer >= 2 && <p className="bd-line">{b.species}. {b.personality}</p>}</div>
       </header>

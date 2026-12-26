@@ -11,10 +11,10 @@
 }
 
 /* 2. Motion modes: with reduced motion every entrance is a short fade, no movement */
-:root[data-motion='reduced'] :is(.bd-file > *, .bd-memo-line, .bd-cer-faces > span, .bd-cer-title, .bd-cer-gems, .bd-cer-stamp, .bd-stamp, .bd-reveal, .bd-track li::before) {
+:root[data-motion='reduced'] :is(.bd-cer-pages li, .bd-file > *, .bd-memo-line, .bd-cer-faces > span, .bd-cer-title, .bd-cer-gems, .bd-cer-stamp, .bd-stamp, .bd-reveal, .bd-track li::before) {
   animation: bd-fade var(--bd-fade) linear both !important; animation-delay: calc(var(--bd-fade) * 0) !important; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.bd-file > *, .bd-memo-line, .bd-cer-faces > span, .bd-cer-title, .bd-cer-gems, .bd-cer-stamp, .bd-stamp, .bd-reveal, .bd-track li::before) {
+  :is(.bd-cer-pages li, .bd-file > *, .bd-memo-line, .bd-cer-faces > span, .bd-cer-title, .bd-cer-gems, .bd-cer-stamp, .bd-stamp, .bd-reveal, .bd-track li::before) {
     animation: bd-fade var(--bd-fade) linear both !important; animation-delay: calc(var(--bd-fade) * 0) !important; }
 }
 @keyframes bd-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -203,6 +203,10 @@
 .bd-cer-body .bd-cap { color: var(--role-reward); }
 .bd-cer-title { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); color: var(--ds-on-dark); text-wrap: balance; animation: bd-pop var(--m-pop) var(--e-pop) both; }
 .bd-cer-flavour { margin: 0; font: 600 var(--t-body)/1.4 var(--f-body); color: var(--bd-paper-80); font-style: italic; }
+.bd-cer-pages { display: grid; gap: var(--s1); width: 100%; margin: 0; padding: 0; list-style: none; }
+.bd-cer-pages li { display: flex; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--bd-paper-08);
+  font: 800 var(--t-body)/1.2 var(--f-body); color: var(--ds-on-dark); animation: bd-pop var(--m-pop) var(--e-pop) both; animation-delay: calc(var(--i, 0) * var(--bd-face-step) + var(--bd-lead)); }
+.bd-cer-pages span { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--role-reward); }
 .bd-cer-faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
 .bd-cer-faces > span { aspect-ratio: 1; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: 0 0 0 2px var(--role-reward); overflow: hidden;
   animation: bd-pop var(--m-pop) var(--e-pop) both; animation-delay: calc(var(--i, 0) * var(--bd-face-step) + var(--bd-lead)); }
@@ -216,3 +220,10 @@
   color: var(--role-reward); animation: bd-stamp var(--m-pop) var(--e-pop) both; }
 .bd-ceremony .ds-btn--ghost { color: var(--bd-paper-80); }
 @keyframes bd-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+/* A1's Bestiary art (frames, poster paper, folder, biography frame): drawn when delivered; the code look stays otherwise */
+.bd-polaroid[data-art], .bd-grade[data-art] { background: var(--bd-art) center / 100% 100% no-repeat; box-shadow: var(--lift-2); }
+.bd-grade[data-art].is-off { filter: grayscale(1); opacity: .55; }
+.bd-poster[data-art] { background: var(--bd-art) center / cover no-repeat, var(--v9-manila, var(--surface-note)); }
+.bd-folder[data-art] { background: var(--bd-art) center / cover no-repeat, var(--v9-manila, var(--surface-note)); }
+.bd-frame figure[data-art] { background: var(--bd-art) center / 100% 100% no-repeat; padding: 12%; }
