@@ -5,12 +5,11 @@
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // K1: the Quarterly Statement is a lazy chunk (bundle budget)
-beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { finishRaid, startRaid } from '../src/v04/engine/raid';
 import { newDungeon } from '../src/v04/engine/dungeon';
-import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
+import { DungeonsScreen, prefetchStatement } from '../src/v04/ui/DungeonsScreen';
+beforeAll(async () => { await prefetchStatement(); }); // the Quarterly Statement is a lazy chunk (bundle budget); loaded once, it renders synchronously
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import { resetTapShield } from '../src/v04/ui/shell/tapShield';
