@@ -6131,3 +6131,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-econ-curve-002 — correction: D2→D3 is ×100, so the curve matches Tommy's bands exactly
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
 - The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
+
+<!-- change: 20261226-codex-competitor-copy-2-001 -->
+### 20261226-codex-competitor-copy-2-001 — Competitor Analysis copy, round two
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 28, `codex/competitor-copy-2`.
+- Reconciled Doc 64 holds against current event ops and boardroom rules. Added runtime-keyed copy for outcomes, cards, policies, rivals, CEOs, elite traits and premises, plus neutral Walk past variants. Claude owns integration.
+- TypeScript and production build passed. The content, system and Site Visit suites passed 162/162. [Work log](worklogs/codex/20261226-codex-competitor-copy-2-001.md).
