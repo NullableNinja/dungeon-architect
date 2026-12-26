@@ -25,6 +25,8 @@ export const PARALLAX = { back: 0.26, road: 1, bunting: 0.8 } as const;
 /** The back row: the town's own facades, small and in shadow with their windows lit (the skyline). Main Street's, which
  * the street loads anyway, so the skyline costs no extra image weight (LANGUAGE §8: ≤ 400 KB first view). */
 const BACK_ROW: readonly TownArtId[] = ['tavern', 'headoffice', 'mergers', 'elevator', 'tavern', 'mergers', 'headoffice', 'elevator', 'tavern', 'mergers'];
+/** The lamp between places keeps the library's proportions (T 96×360, S 120×560). */
+const LAMP = (() => { const p = townPiece('lamp'); return p ? ({ aspectRatio: `${p.w} / ${p.h}` } as CSSProperties) : undefined; })();
 /** Facades load this many places either side of the one in the middle (and stay once loaded). */
 const LOAD_NEAR = 2;
 const cssUrl = (stem: string) => { const u = townFile(stem); return u ? `url(${u})` : 'none'; };
@@ -82,7 +84,7 @@ const Stop = memo(function Stop({ s, j, here, near, load, fresh, onTap }: { s: T
       <span className="tw-pool" aria-hidden="true" style={piece?.door ? { left: `${((piece.door.x + piece.door.w / 2) / piece.w) * 100}%` } : undefined} />
       {load && <FacadeArt id={id} f={s.f} lot={lot} near={near} />}
     </button>
-    <span className="tw-lamp" aria-hidden="true">{img(townArtUrl('lamp'), '')}<i className="tw-glow" /></span>
+    <span className="tw-lamp" aria-hidden="true" style={LAMP}>{img(townArtUrl('lamp'), '')}<i className="tw-glow" /></span>
   </div>;
 });
 

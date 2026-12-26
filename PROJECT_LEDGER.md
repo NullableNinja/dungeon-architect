@@ -6190,3 +6190,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The S `memo` facade replaces the Notice Board when present. The light pool sits under `door`.
 - The art test is generic.
 - Gates: tsc 0; vitest 2,575 passed; town e2e 4/4. [Work log](worklogs/claude/20261226-claude-v1-town-004.md).
+
+<!-- change: 20261226-claude-v1-town-005 -->
+### 20261226-claude-v1-town-005 — Town lamp proportions from the art library
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7).
+- The lamp reads `w`/`h` from `ART_LIBRARY.town.lamp`, ready for A1's S lamp (120×560). [Work log](worklogs/claude/20261226-claude-v1-town-005.md).
