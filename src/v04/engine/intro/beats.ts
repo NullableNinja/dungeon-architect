@@ -49,7 +49,6 @@ export const COACH_LINE_MAX = 60;
 
 /** Every coach mark, in the order they show. A beat's marks show one at a time (R4), each after the one before. */
 export const COACH_MARKS: readonly CoachMark[] = [
-  { id: 'b1.doors', beat: 'b1', target: 'doors', line: 'Open the doors to let the party in.', closeOn: 'target' },
   { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Tap Roll to move the heroes.', closeOn: 'target' },
   { id: 'b1a.trap', beat: 'b1a', target: 'trap-tile', line: 'Traps hit every hero who walks past.', closeOn: 'any' },
   { id: 'b1b.crew', beat: 'b1b', target: 'battle', line: 'Your crew fights by itself.', closeOn: 'any' },

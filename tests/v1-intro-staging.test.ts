@@ -81,13 +81,12 @@ describe('staging on', () => {
     expect(introDefersSupervisor(c, 1, true)).toBe(false);
   });
 
-  it('the D1 party table: raid 1 keeps the teaching win, raid 2 full strength, 3–5 softened, retries eased', () => {
+  it('the D1 party table: raid 1 keeps the teaching win, raids 2–5 softened, retries eased', () => {
     const c = newPlayerCompany('stage-party');
     expect(introSoft(c, 1, 1, false)).toEqual({ dungeon: 1, raid: 1, hpPct: 40, atkPct: 50 });
-    expect(introSoft(c, 1, 2, false)).toEqual({ dungeon: 1, raid: 2, hpPct: 100, atkPct: 100 });
-    for (const n of [3, 4, 5]) expect(introSoft(c, 1, n, false)!.hpPct).toBeLessThan(100);
+    for (const n of [2, 3, 4, 5]) expect(introSoft(c, 1, n, false)!.hpPct).toBeLessThan(100);
     const lostOnce = withD1(c, { slotLosses: 1 });
-    expect(introSoft(lostOnce, 1, 2, false)).toEqual({ dungeon: 1, raid: 2, hpPct: 100 - INTRO_PARTY.mercyPct, atkPct: 100 - INTRO_PARTY.mercyPct });
+    expect(introSoft(lostOnce, 1, 5, false)!.hpPct).toBe(Math.max(INTRO_PARTY.mercyFloor, 35 - INTRO_PARTY.mercyPct));
     const lostMany = withD1(c, { slotLosses: 9 });
     expect(introSoft(lostMany, 1, 3, false)!.hpPct).toBe(INTRO_PARTY.mercyFloor);
     expect(introSoft(c, 1, 2, true)).toBeNull();

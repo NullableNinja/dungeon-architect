@@ -86,13 +86,13 @@ export const introDefersSupervisor = (c: CompanyState, n: number, clearsNow: boo
 
 /**
  * Doc 74 §6's Dungeon 1 party table, as hero HP and attack (and magic) percentages by raid number, applied the way
- * `firstCompanySoft` softens a party. Raid 1 keeps the shipped teaching win (40 / 50); raid 2 is the designed narrow
- * escape; raids 3–5 are Fair; raid 5 brings the champion at HP ×0.7 (doc 74's "arrives Winded" is folded into its
+ * `firstCompanySoft` softens a party. Raid 1 keeps the shipped teaching win (40 / 50); raid 2 reads as winnable (lead,
+ * DEMO-2: "Likely win" on the forecast, no designed loss); raids 3–5 are Fair; raid 5 brings the champion at HP ×0.7 (doc 74's "arrives Winded" is folded into its
  * attack). Every loss already taken at the same raid softens the retry by `mercyPct` points more (floor `mercyFloor`),
  * so a run of losses ends quickly. Draft numbers for E1b, tuned by simulation (see the E6 work log).
  */
 export const INTRO_PARTY = {
-  table: { 1: { hpPct: 40, atkPct: 50 }, 2: { hpPct: 100, atkPct: 100 }, 3: { hpPct: 30, atkPct: 35 }, 4: { hpPct: 35, atkPct: 40 }, 5: { hpPct: 35, atkPct: 35 } } as Record<number, { hpPct: number; atkPct: number }>,
+  table: { 1: { hpPct: 40, atkPct: 50 }, 2: { hpPct: 40, atkPct: 45 }, 3: { hpPct: 30, atkPct: 35 }, 4: { hpPct: 35, atkPct: 40 }, 5: { hpPct: 35, atkPct: 35 } } as Record<number, { hpPct: number; atkPct: number }>,
   mercyPct: 40,
   mercyFloor: 30,
 } as const;

@@ -51,9 +51,7 @@ describe('switch on', () => {
     let c = markIntro(fresh(), BEAT_CARDS.premise);
     expect(introBeat(c)).toBe('b1');
     c = introSync(startRaid(c, 1));
-    expect(coachDue(c, 'doors')?.id).toBe('b1.doors');
-    expect(dueCoaches(c).map(m => m.id)).toEqual(['b1.doors', 'b1.roll']); // the layer shows the first on screen
-    c = markIntro(c, 'b1.doors');
+    expect(dueCoaches(c).map(m => m.id)).toEqual(['b1.roll']); // the layer shows the first on screen
     expect(coachDue(c, 'roll')?.id).toBe('b1.roll');
     expect(coachDue(c, 'speed')).toBeNull(); // one at a time, and only in its beat
     expect(introAllows(c, 'speed_2x')).toBe(false);

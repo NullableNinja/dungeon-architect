@@ -66,6 +66,8 @@ function pickFirstCompany(seed: string, now: number): CompanyState {
 }
 /** v1.0 E6 (docs/74 §7): with the `intro` switch on, a brand-new company starts the Dungeon 1 walkthrough at b0. */
 // The v0.8 coach chips ("1/4 Tap Roll …") stand down: the walkthrough is the one guide voice in D1 (docs/74 §8,
-// Q1-021). `orientation` in `seen` is the coach's own "finished" mark (help/seen.ts coachActive).
-const withIntro = (c: CompanyState): CompanyState => (featureOn('intro') ? { ...c, intro: newIntro(), seen: [...new Set([...(c.seen ?? []), 'orientation'])] } : c);
+// Q1-021). `orientation` in `seen` is the coach's own "finished" mark (help/seen.ts coachActive); `spot:first-home` is
+// the first-Home Spotlight's (guide/Cues.tsx FIRST_HOME_MARK, DEMO-2: it showed after Skip tour). Both stay quiet after a skip.
+const INTRO_QUIET = ['orientation', 'spot:first-home'];
+const withIntro = (c: CompanyState): CompanyState => (featureOn('intro') ? { ...c, intro: newIntro(), seen: [...new Set([...(c.seen ?? []), ...INTRO_QUIET])] } : c);
 // end v0.8 WP-03
