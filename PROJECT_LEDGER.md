@@ -9577,3 +9577,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The forecast is routed to E1/S2. Training at Lv 40 (about 754K gold to the cap) is routed to E1.
 - Evidence: the advice tests pass 18/18; tsc 0; full vitest 3545 passed. [Work log](worklogs/claude/20261226-claude-h1-014.md).
 
+<!-- change: 20261226-claude-h1-015 -->
+### 20261226-claude-h1-015 — h1-boss-cover's Q1-014 test holds under the ship config
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Under economy v2 prices the 3h save offers no Train row, so the test now checks "staff first; Train after it if listed".
+- Evidence: 12/12 under the default config; every h1-* test passes 64/64 under Q2's ship config. [Work log](worklogs/claude/20261226-claude-h1-015.md).
+
