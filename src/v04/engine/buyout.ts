@@ -7,6 +7,7 @@ import { BUYOUT, RARITY_STAT_MULT } from './data07';
 import { divisionsAfterBuyout } from './divisions'; // v0.7b divisions
 import { autoStaff } from './staffing'; // v0.8 WP-10
 import { bestCleared, bestRank } from './milestones'; // v0.8 X-07
+import { ECON_V2, econStamp, econV2Switch, useSaveEcon } from './econV2'; // E1b: economy v2 partners and the sale's new market
 
 /**
  * v0.7 Investor Buyout (design 2026-12-23 §5; Tommy approved the earlier unlock with the economy package, 2026-12-22).
@@ -21,12 +22,14 @@ const fail = (message: string): never => { throw new Error(message); };
 const hqTrack = (c: CompanyState) => (c.division && c.division !== 'hq' ? c.divisions?.hq ?? [] : c.dungeons);
 export const deepestCleared = (c: CompanyState) => hqTrack(c).reduce((n, d) => (d.cleared ? Math.max(n, d.n) : n), 0);
 /** New shares a buyout would issue right now. */
+/** E1b: the partner numbers in force: option D's (doc 70 §3.4) when economy v2 is on, today's BUYOUT otherwise. */
+export const partnerRules = (): { base: number; power: number; sharePct: number; unlockDungeon: number } => (ECON_V2.enabled ? ECON_V2.partners : BUYOUT);
 export const buyoutShares = (c: CompanyState) => {
-  const deep = deepestCleared(c);
-  return deep < BUYOUT.unlockDungeon ? 0 : Math.floor((deep - BUYOUT.base) ** BUYOUT.power);
+  const deep = deepestCleared(c), p = partnerRules();
+  return deep < p.unlockDungeon ? 0 : Math.floor((deep - p.base) ** p.power);
 };
 /** The permanent multiplier from shares held (gold, XP, bones, monster stats). */
-export const shareMult = (c: Pick<CompanyState, 'shares'>) => 1 + (BUYOUT.sharePct * Math.max(0, c.shares ?? 0)) / 100;
+export const shareMult = (c: Pick<CompanyState, 'shares'>) => 1 + (partnerRules().sharePct * Math.max(0, c.shares ?? 0)) / 100;
 /**
  * v1.0 readiness #9 (R-073, docs/44 §6): how long the next run takes to get back to the best depth after a sale.
  * Every dungeon up to the best is a one-raid re-clear (`isReclear`), so the run takes about `minutesPerDungeon` a
@@ -45,6 +48,9 @@ export function nextRunLine(c: CompanyState): string | null {
   const f = nextRunForecast(c);
   return f ? `Your next run reaches D${f.best} in about ${f.hours} h: every dungeon you have cleared re-clears in one raid.` : null;
 }
+/** E1b: the Buyout ceremony's line when this sale moves the company onto economy v2 ('' otherwise). */
+export const NEW_MARKET_LINE = 'The new market: prices and pay now scale by dungeon.';
+export const newMarketLine = (c: Pick<CompanyState, 'econ'>) => (econV2Switch() && c.econ !== 2 ? NEW_MARKET_LINE : '');
 export function buyoutBlock(c: CompanyState): string | null {
   if (deepestCleared(c) < BUYOUT.unlockDungeon) return `Investors are interested once dungeon ${BUYOUT.unlockDungeon} is cleared.`;
   if (c.raid) return 'Finish the raid in progress first.';
@@ -77,6 +83,9 @@ export function investorBuyout(c: CompanyState, now = 0): CompanyState {
     ...divisionsAfterBuyout(c), // v0.7b divisions: every division restarts; back to Headquarters
     ...(c.nemesis ? { nemesis: { ...c.nemesis, at: 0 } } : {}), // v1.0 docs/50: it remembers you, and meets the new run afresh
   };
+  // E1b (lead ruling 2026-12-26): a sale resets levels, so the new run moves to economy v2 when the switch is on.
+  const market: CompanyState = { ...sold, ...econStamp() };
+  useSaveEcon(market);
   // v0.8 WP-10: the rest of the team takes the other posts too (strongest first), so no boss room opens empty.
-  return autoStaff(sold, first.n);
+  return autoStaff(market, first.n);
 }

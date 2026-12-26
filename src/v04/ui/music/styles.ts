@@ -25,6 +25,8 @@ export interface Style {
   hatAt: number; hat16At: number; kickAt: number; snareAt: number;
   /** 0–0.33 of a 16th: the late offbeats. */
   swing: number;
+  /** 16ths between hats below the 16th-hat threshold (2 = eighths, 4 = a clock tick on the beat), and their level. */
+  hatEvery?: number; hatLevel?: number;
   cutoff: number;
   base: number;
   parts: RigParts;
@@ -42,7 +44,8 @@ export const STYLES: Readonly<Record<MusicState, Style>> = {
     pad: 0.06, drone: 0.03, bass: 0.6, lead: 0.7, leadDensity: 0.55, leadCentre: 74,
     leadRhythms: [[0, 6], [0, 4, 8], [2, 8], [0, 8, 10]],
     bassPatterns: WALTZ_BASS,
-    hatAt: 2, hat16At: 2, kickAt: 2, snareAt: 2, swing: 0, cutoff: 650, base: 0, parts: { perc: false, kick: false },
+    // v1.0 E7: the Town street walk (intensity 0.5) adds a soft brushed step on each beat; at rest it is unchanged.
+    hatAt: 0.45, hat16At: 2, kickAt: 2, snareAt: 2, swing: 0, hatEvery: 4, hatLevel: 0.7, cutoff: 650, base: 0, parts: { perc: true, kick: false },
   },
   // Dungeons / management: steady, a light pulse; the paperwork of running a dungeon.
   dungeons: {
@@ -88,6 +91,26 @@ export const STYLES: Readonly<Record<MusicState, Style>> = {
     leadRhythms: [[0], [8], [4, 12]],
     bassPatterns: [[]],
     hatAt: 2, hat16At: 2, kickAt: 2, snareAt: 2, swing: 0, cutoff: 550, base: 0, parts: { bass: false, perc: false, kick: false },
+  },
+  // v1.0 E7, doc 76 MU-05. Bestiary: the library after hours. Slow, a long-ringing celesta like a music box, a sparse
+  // plucked bass, and a quiet clock tick on the beat. Quiet enough to read under; ST-05 (secret) is in this key.
+  bestiary: {
+    bpm: 76, beats: 4, root: 42, mode: MODES.aeolian, phraseBars: 4,
+    progressions: [[0, 5, 3, 4], [0, 2, 5, 4], [5, 3, 0, 4], [0, 6, 5, 4]],
+    pad: 0.03, drone: 0, bass: 0.4, lead: 0.55, leadDensity: 0.5, leadCentre: 78,
+    leadRhythms: [[0, 6, 8], [2, 10], [0, 4, 12], [8]],
+    bassPatterns: [[[0, 0, 6]], [[0, 0, 4], [8, 2, 4]]],
+    hatAt: 0, hat16At: 2, kickAt: 2, snareAt: 2, swing: 0, hatEvery: 4, hatLevel: 0.45, cutoff: 600, base: 0, parts: { perc: true, kick: false, drone: false },
+  },
+  // v1.0 E7, doc 76 MU-06. Endless Dungeon run: the raid's pulse a key lower with a darker bass. Intensity climbs with
+  // the floor (routes.ts); the Nemesis and raider floors use the boss state.
+  endless: {
+    bpm: 104, beats: 4, root: 37, mode: MODES.aeolian, phraseBars: 4,
+    progressions: [[0, 5, 6, 0], [0, 0, 5, 4], [0, 3, 5, 6], [0, 6, 3, 4]],
+    pad: 0.045, drone: 0.05, bass: 0.75, lead: 0.5, leadDensity: 0.4, leadCentre: 61,
+    leadRhythms: [[0, 3, 6], [8, 10, 14], [0, 6, 12], [2, 4, 10]],
+    bassPatterns: [PULSE_8, [[0, 0, 2], [3, 0, 1], [6, 0, 2], [8, 0, 1], [10, 2, 1], [12, 0, 2], [15, 3, 1]]],
+    hatAt: 0, hat16At: 0.85, kickAt: 0.35, snareAt: 0.65, swing: 0, cutoff: 700, base: 0.35, parts: { perc: true, kick: true },
   },
 };
 

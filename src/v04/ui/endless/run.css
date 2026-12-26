@@ -1,0 +1,67 @@
+/*
+ * v1.0 E2b: the Endless Dungeon's Overtime run (runScreen.tsx). Tokens only, on system.css's roles, type scale, grid,
+ * radii and motion (tests/v1-system-lint.test.ts treats ui/endless like system/, shell/ and town/): no raw colour, no
+ * literal duration, every font size a --t- step. The board inside .er-board is the live BoardStage, untouched.
+ */
+.er-overlay { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: var(--s1);
+  padding: calc(var(--s1) + env(safe-area-inset-top)) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom));
+  color: var(--ds-on-dark); background: var(--v9-desk, var(--frame-dk)); overflow: hidden; }
+.er-top { position: relative; flex: none; min-height: var(--tap-std); }
+/* the kind chip sits in the title bar's empty right-hand column (96 px) */
+.er-top .er-kind { position: absolute; right: var(--s2); top: 50%; transform: translateY(-50%); max-width: 92px; text-align: center; }
+.er-kind { flex: none; padding: var(--s1) var(--s3); border-radius: var(--r-pill); font: 800 var(--t-caption)/1.2 var(--f-body); background: var(--scrim); }
+.er-kind.raider { background: var(--role-action-edge); }
+.er-kind.nemesis { background: var(--role-premium); }
+.er-bank { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s1); }
+.er-bank > div { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s1); padding: var(--s1) var(--s2); border-radius: var(--r-card); background: var(--scrim); }
+.er-bank .v4-ui-icon { grid-row: span 2; width: 26px; height: 26px; }
+.er-bank b { font: 400 var(--t-coin)/1 var(--f-brush); color: var(--role-reward); }
+.er-bank small { font: 700 var(--t-caption)/1.2 var(--f-body); }
+.er-hp { flex: none; display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; font: 800 var(--t-caption)/1.2 var(--f-body); }
+.er-hp-track { height: var(--s2); border-radius: var(--r-chit); background: var(--ring-track); overflow: hidden; }
+.er-hp-track i { display: block; height: 100%; transition: width var(--m-base) var(--e-out); }
+.er-hp.crew i { background: var(--role-crew); }
+.er-hp.party i { background: var(--role-action); }
+.er-board { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; border-radius: var(--r-card); }
+.er-board > * { height: 100%; }
+.er-line { flex: none; margin: 0; min-height: 2.6em; padding: var(--s1) var(--s3); border-radius: var(--r-card); background: var(--scrim); font: 700 var(--t-body)/1.3 var(--f-body); }
+.er-dock { flex: none; display: grid; gap: var(--s1); }
+.er-controls { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
+.er-speed { display: inline-flex; border-radius: var(--r-pill); overflow: hidden; background: var(--scrim); }
+.er-speed button, .er-auto, .er-skip, .er-ff { min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s3); border: 0; color: inherit; background: transparent; font: 800 var(--t-body)/1 var(--f-body); }
+.er-auto, .er-skip, .er-ff { border-radius: var(--r-pill); background: var(--scrim); }
+.er-speed button.on, .er-auto.on { background: var(--role-reward); color: var(--role-reward-ink); }
+.er-ff { margin-left: auto; }
+.er-main { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--s1); }
+.er-cards { flex: none; display: grid; gap: var(--s1); }
+.er-note { margin: 0; font: 600 var(--t-caption)/1.3 var(--f-body); }
+.er-cards ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.er-cards button { width: 100%; min-height: 96px; display: grid; gap: var(--s1); align-content: start; padding: var(--s2); border: 2px solid var(--edge); border-radius: var(--r-card); background: var(--surface-card); color: inherit; text-align: left; }
+.er-cards b { font: 800 var(--t-body)/1.2 var(--f-body); }
+.er-cards small { font: 600 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
+.er-cards em { font: 800 var(--t-caption)/1.2 var(--f-body); font-style: normal; color: var(--role-danger-ink); }
+.er-results { position: absolute; inset: auto var(--s2) calc(var(--s2) + env(safe-area-inset-bottom)) var(--s2); z-index: 2; display: grid; gap: var(--s2); max-height: 80%; overflow: auto;
+  box-shadow: var(--lift-3); }
+.er-why { margin: 0; font: 700 var(--t-body)/1.3 var(--f-body); }
+.er-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s1); margin: 0; }
+.er-stats div { padding: var(--s1) var(--s2); border-radius: var(--r-chit); background: var(--surface-card); }
+.er-stats dt { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
+.er-stats dd { margin: 0; font: 400 var(--t-coin)/1.1 var(--f-brush); }
+.er-stats em { font: 800 var(--t-caption)/1 var(--f-body); color: var(--role-crew-ink); font-style: normal; }
+.er-specials { display: flex; flex-wrap: wrap; gap: var(--s1); margin: 0; font: 700 var(--t-caption)/1.2 var(--f-body); }
+.er-specials span { padding: 2px var(--s2); border-radius: var(--r-pill); background: var(--surface-card); }
+.er-items { margin: 0; font: 600 var(--t-body)/1.3 var(--f-body); }
+.er-strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.er-strip li { min-width: 22px; padding: 2px var(--s1); border-radius: var(--r-chit); text-align: center; font: 800 var(--t-caption)/1.2 var(--f-body); background: var(--role-crew); color: var(--ds-on-dark); }
+.er-strip li.raider { background: var(--role-action-edge); }
+.er-strip li.nemesis { background: var(--role-premium); }
+.er-strip li.lost { background: var(--ds-text-3); outline: 2px solid var(--role-action); }
+.er-done { min-height: var(--tap-primary); }
+.er-empty { margin: auto; }
+.er-card { display: grid; gap: var(--s1); }
+.er-card-head { display: flex; align-items: center; justify-content: space-between; }
+.er-card p { margin: 0; font: 600 var(--t-body)/1.3 var(--f-body); }
+.er-card-meta { display: flex; justify-content: space-between; }
+.er-tickets { display: inline-flex; gap: var(--s1); }
+.er-tickets i { width: 14px; height: 20px; border-radius: 3px; border: 2px solid var(--role-premium); }
+.er-tickets i.full { background: var(--role-premium); }

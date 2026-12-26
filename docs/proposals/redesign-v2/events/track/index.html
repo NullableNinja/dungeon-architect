@@ -7,23 +7,21 @@
 <link rel="stylesheet" href="../../kit/kit.css">
 <link rel="stylesheet" href="../_shared/ev.css">
 <style>
-  .tr-list { display: grid; gap: 6px; padding-bottom: var(--s4); }
-  .tr-row { position: relative; display: grid; grid-template-columns: 36px 44px 1fr auto; gap: var(--s2); align-items: center; min-height: 56px; padding: 4px var(--s2); border-radius: var(--r-card);
-    background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
-  .tr-row img { width: 40px; height: 40px; }
-  .tr-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-tab); font: 400 var(--t-h2)/1 var(--f-hand); }
-  .tr-t { font: 800 var(--t-body)/1.15 var(--f-body); } .tr-m { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
-  .tr-row.is-done { background: var(--surface-tab); box-shadow: none; } .tr-row.is-done .tr-t { color: var(--text-2); }
-  .tr-row.is-ready { background: var(--surface-note); box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-2); }
-  .tr-row.is-big { box-shadow: inset 0 0 0 2px var(--role-premium), var(--lift-1); }
-  .tr-stamp { width: 56px; height: 40px; background: url('../../kit/art/ui/stamp-claimed.webp') center / contain no-repeat; transform: rotate(-10deg); opacity: .9; }
-  .tr-env { position: absolute; left: 70px; top: 4px; width: 22px !important; height: 22px !important; }
-  .tr-head { display: grid; gap: 6px; padding: var(--s2) var(--gutter); background: var(--surface-room); }
+  .k-tile.tr-tile > img.ds-art { width: 40px; height: 40px; }
+  .tr-tile.is-claimed { opacity: .55; }
+  .tr-tile.is-ready { box-shadow: inset 0 0 0 3px var(--role-reward), var(--lift-2); }
+  .tr-tile.is-locked img { filter: grayscale(.5); }
+  #tr-detail .k-detail { border-radius: 0; padding-top: var(--s3); }
+  #tr-detail .k-detail-head img { width: 56px; height: 56px; }
 </style>
 </head>
 <body>
 <script src="../_shared/ev.js"></script>
 <script>
+function detailFor(s, d, K, reached) {
+  const st = s.n <= d.claimed ? 'Claimed' : s.n <= reached ? 'Ready to claim' : K.fmt(Math.max(0, EV.cum[s.n - 1] - d.bp)) + ' BP to go';
+  return K.detail({ img: EV.stepIcon(s), name: 'Step ' + s.n + ' · ' + EV.reward(s, d, K), meta: `<b>${s.kind === 'gold' ? 'Priced at Dungeon ' + d.d : s.big ? 'Returns next rotation' : 'Shred Week'}</b> · ${st}`, rarity: s.big ? 'legendary' : undefined, affix: s.kind === 'gold' ? 'Gold rewards read your newest dungeon when you claim' : '' });
+}
 window.ROOM = {
   lane: 'events', id: 'event-track', title: 'Milestone track', type: 'list',
   summary: 'The 30 steps of this week\'s event. Every reward is priced from R (one won raid at your newest dungeon) when you claim it, so the same table means +164 gold at D1 and +12K gold at D13, and pushing the frontier mid-week grows every step still ahead. Each claimed step also pays Merit to the season pass (doc 73).',
@@ -31,29 +29,33 @@ window.ROOM = {
   states: [['fresh', 'Fresh (D1)'], ['3h', '3 h (D3) · 2 ready'], ['20h', '20 h (D13) · done']],
   data: { fresh: { ...EV.state.fresh, claimed: 4 }, '3h': { ...EV.state['3h'], claimed: 17 }, '20h': { ...EV.state['20h'], claimed: 30, env: 5 } },
   render(state, d, K) {
-    const reached = EV.stepAt(d.bp); const ready = reached - d.claimed;
-    const rows = EV.track.map((s) => {
-      const cls = s.n <= d.claimed ? 'is-done' : s.n <= reached ? 'is-ready' : '';
-      const right = s.n <= d.claimed ? '<span class="tr-stamp" aria-label="Claimed"></span>' : s.n <= reached ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="claim" data-n="${s.n}">Claim</button>` : `<span class="tr-m">${K.fmt(EV.cum[s.n - 1])} BP</span>`;
-      return `<div class="tr-row ${cls}${s.big ? ' is-big' : ''}" id="st-${s.n}"><span class="tr-n">${s.n}</span>${K.icon(EV.stepIcon(s), '')}<span><span class="tr-t">${EV.reward(s, d, K)}</span><span class="tr-m" style="display:block">${s.kind === 'gold' ? 'Priced at your newest dungeon' : s.big ? 'Returns next rotation' : '&nbsp;'}</span></span>${right}</div>`;
+    const reached = EV.stepAt(d.bp); const ready = Math.max(0, reached - d.claimed);
+    const sel = EV.track[Math.min(29, ready ? d.claimed : reached)];
+    const tiles = EV.track.map((s) => {
+      const st = s.n <= d.claimed ? 'claimed' : s.n <= reached ? 'ready' : 'locked';
+      return `<button type="button" class="k-tile ds-press tr-tile is-${st}${s.big ? ' is-big' : ''}" id="st-${s.n}" aria-pressed="${s.n === sel.n}" data-act="pick" data-n="${s.n}" aria-label="Step ${s.n}: ${EV.reward(s, d, K)}, ${st}">${K.icon(EV.stepIcon(s), '')}<span class="k-tile-name">Step ${s.n}</span><span class="k-tile-meta">${st === 'claimed' ? 'Claimed' : st === 'ready' ? 'Ready' : K.fmt(EV.cum[s.n - 1]) + ' BP'}</span></button>`;
     }).join('');
     const into = reached >= 30 ? 1 : (d.bp - (EV.cum[reached - 1] || 0)) / EV.track[reached].cost;
-    const overflow = reached >= 30 ? `<div class="k-notice"><p>Track done · ${d.env} Overtime Envelopes opened · next at ${K.fmt(Math.round(600 * 1.1 ** d.env))} BP</p></div>` : '';
-    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('Events', 'Shred Week track', { backHref: '../hub/index.html#' + state })}<div class="ds-body-host k-titled"><section class="k-room is-paper">` +
-      `<div class="tr-head"><div class="ev-meter"><div class="ev-meter-row"><span>Step ${K.frac(reached, 30)} · ${ready > 0 ? ready + ' ready to claim' : 'keep landing on bins'}</span><b>${K.fmt(d.bp)} BP</b></div><div class="ev-bar"><i style="--v:${into.toFixed(3)}"></i></div></div>${overflow}</div>` +
-      `<div class="k-scroll"><div class="tr-list">${rows}</div></div>` +
-      `<div class="k-dock">${ready > 0 ? `<button type="button" class="ds-btn ds-btn--secondary ds-btn--wide ds-press" data-act="claimAll" style="width:100%">Claim all ${ready} · ${EV.track.slice(d.claimed, reached).map((s) => EV.reward(s, d, K)).join(' · ')}</button>` : K.next({ title: reached >= 30 ? 'Overflow: one envelope every 600 BP' : `Next: ${EV.reward(EV.track[reached], d, K)}`, meta: reached >= 30 ? 'Small and endless; the big prizes are done' : `${K.fmt(EV.cum[reached] - d.bp)} BP · about ${Math.ceil((EV.cum[reached] - d.bp) / 175)} raids`, go: 'Defend', attrs: 'data-goto-room="../board/index.html#' + state + '"' })}</div>` +
-      `</section></div>${K.bar('town', { defend: { sub: 'D' + d.d } })}</div>`;
+    const tabs = K.tabs([['../hub/index.html#' + state, 'This week'], ['.', 'Track'], ['../binder/index.html#' + state, 'Album']], '.', 'data-goto-room');
+    const primary = ready
+      ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="claimAll">Claim all ${ready}<span class="k-btn-sub">${EV.track.slice(d.claimed, reached).map((s) => EV.reward(s, d, K)).join(' · ')}</span></button>`
+      : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../board/index.html#${state}">Defend<span class="k-btn-sub">${reached >= 30 ? 'Overflow envelope every 600 BP' : K.fmt(EV.cum[reached] - d.bp) + ' BP to step ' + (reached + 1)}</span></button>`;
+    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('Events', 'Shred Week', { backHref: '../hub/index.html#' + state })}<div class="ds-body-host k-titled"><section class="k-room">${tabs}` +
+      `<div class="k-toolrow"><span class="k-grow">Step ${K.frac(reached, 30)} · ${K.fmt(d.bp)} BP${reached >= 30 ? ' · ' + d.env + ' envelopes' : ''}</span><button type="button" class="ds-btn ds-btn--outline ds-press" data-open="k-help">Rules</button></div>` +
+      `<div style="padding:8px var(--gutter) 0"><div class="ev-bar"><i style="--v:${into.toFixed(3)}"></i></div></div>` +
+      `<div class="k-scroll" style="padding-top:12px"><div class="k-grid">${tiles}</div></div>` +
+      `<div id="tr-detail">${detailFor(sel, d, K, reached)}</div>` +
+      K.footbar(`${ready} <small>ready to claim</small>`, primary) + `</section></div>${K.bar('town', { defend: { sub: 'D' + d.d } })}</div>`;
   },
-  after(state, screen) { const el = screen.querySelector('.is-ready') || screen.querySelector(`#st-${Math.min(30, EV.stepAt(ROOM.data[state].bp) + 1)}`); const sc = screen.querySelector('.k-scroll'); if (el && sc) setTimeout(() => { sc.scrollTop = el.offsetTop - sc.offsetTop - 160; }, 60); },
+  after(state, screen) { const el = screen.querySelector('.tr-tile[aria-pressed="true"]'); const sc = screen.querySelector('.k-scroll'); if (el && sc) setTimeout(() => { sc.scrollTop = el.offsetTop - sc.offsetTop - 8; }, 60); },
   act: {
-    claim(el, K) { const row = el.closest('.tr-row'); row.classList.remove('is-ready'); row.classList.add('is-done'); el.outerHTML = '<span class="tr-stamp ev-pop" aria-label="Claimed"></span>'; K.toast('Claimed · step ' + el.dataset.n); },
-    claimAll(el, K) { document.querySelectorAll('[data-act="claim"]').forEach((b) => { const row = b.closest('.tr-row'); row.classList.remove('is-ready'); row.classList.add('is-done'); b.outerHTML = '<span class="tr-stamp ev-pop" aria-label="Claimed"></span>'; }); K.toast('All ready steps claimed'); el.disabled = true; el.textContent = 'All claimed · keep landing on bins'; },
+    pick(el, K, state) { const d = ROOM.data[state]; document.querySelectorAll('.tr-tile').forEach((t) => t.setAttribute('aria-pressed', String(t === el))); document.getElementById('tr-detail').innerHTML = detailFor(EV.track[Number(el.dataset.n) - 1], d, K, EV.stepAt(d.bp)); },
+    claimAll(el, K) { document.querySelectorAll('.tr-tile.is-ready').forEach((t) => { t.classList.replace('is-ready', 'is-claimed'); t.querySelector('.k-tile-meta').textContent = 'Claimed'; }); K.toast('All ready steps claimed'); el.outerHTML = '<button type="button" class="ds-btn ds-btn--outline ds-press" disabled>All claimed</button>'; },
   },
   before: {},
   notes: {
     confusing: ['No weekly goal exists today; progress lives in five separate trays (AUDIT F-02).'],
-    changed: ['One 30-step track, costs rising 200 → 600 BP (12,000 BP). The simulator: a 3 × 20 min player finishes on day 5; a continuous player on day 1 and then opens small Overtime Envelopes, each 10% dearer than the last.', 'Rewards read R at claim time, so they are the same share of raid gold at D1 and D40 (simulator §3: 10–15% for daily players, 5–7% for continuous).', 'Claim all in the dock with the totals (C14); claimable rows are the only mustard fills (LANGUAGE §6).', 'Nothing expires: unclaimed steps and leftover BP are paid at the Sunday finale.'],
+    changed: ['One 30-step track, costs rising 200 → 600 BP (12,000 BP). The simulator: a 3 × 20 min player finishes on day 5; a continuous player on day 1 and then opens small Overtime Envelopes, each 10% dearer than the last.', 'Rewards read R at claim time, so they are the same share of raid gold at D1 and D40 (simulator §3: 10–15% for daily players, 5–7% for continuous).', 'v2 skin (LANGUAGE §6b): paper tabs, a tool row with an outlined Rules button, the 30 steps as gold-framed tiles (ready = selected frame), the riveted detail panel for the picked step, and a footer with the ready count and ONE deep-red primary (Claim all, or Defend when nothing is ready) (C14).', 'Nothing expires: unclaimed steps and leftover BP are paid at the Sunday finale.'],
     taps: [['Claim a step', '—', 1], ['Claim all', '—', 1]],
     perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room.' },
     tommy: [{ rule: 'No weekly track exists.', proposal: '30 steps, finished by a daily 3 × 20 min player around day 5, overflow envelopes after.', why: 'A finishable goal every week; heavy players keep earning but cannot run away.' }],

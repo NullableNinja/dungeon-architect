@@ -1,0 +1,177 @@
+/*
+ * Live events, stream E3b: the rotation mini-games (doc 72 §4–§5.4) in the Redesign v2 kit (LANGUAGE §6b).
+ * A system-style sheet (tests/v1-system-lint.test.ts): raw values live only in the token block (1.) and the motion
+ * modes (2.); everything after reads tokens. One warm accent per game, paper bunting not confetti, motion only where it
+ * carries the play (anticipation, reveal, payoff); reduced motion keeps every beat as a highlight.
+ */
+
+/* =====================================================================================================================
+   1. Tokens (the kit's roles from system.css; the few extra paper tints the games need)
+   ===================================================================================================================== */
+.eg, .eg-env, .eg-cf, .eg-writeup, .eg-auditor {
+  --eg-frame: var(--frame); --eg-frame-dk: var(--frame-dk); --eg-page: var(--surface-room); --eg-card: var(--surface-card);
+  --eg-edge: var(--edge); --eg-edge-dk: var(--edge-dk); --eg-ink: var(--ds-text); --eg-ink-2: var(--ds-text-2); --eg-ink-3: var(--ds-text-3);
+  --eg-on-dark: var(--ds-on-dark); --eg-on-dark-2: rgb(255 247 234 / .78); --eg-on-dark-tint: rgb(255 247 234 / .1);
+  --eg-action: var(--role-action); --eg-action-edge: var(--role-action-edge); --eg-reward: var(--role-reward); --eg-reward-edge: var(--role-reward-edge);
+  --eg-crew: var(--role-crew); --eg-premium: var(--role-premium); --eg-note: var(--surface-note); --eg-white: #fff; --eg-paper: #fffaf0;
+  --eg-manila: #ecd29c; --eg-warm: #fff3d6; --eg-mint: #d9f0ea; --eg-small: #8fcfc6; --eg-rule: rgb(34 84 142 / .1); --eg-bunting: rgb(204 58 23 / .14);
+  --eg-foil: linear-gradient(135deg, #c9c3b8, #efeae0 40%, #b9b2a5 60%, #e3ddd2); --eg-foil-rim: inset 0 0 0 2px rgb(255 255 255 / .5);
+  --eg-shade: 0 3px 4px rgb(0 0 0 / .3); --eg-drop: drop-shadow(0 2px 1px rgb(0 0 0 / .35)); --eg-well: inset 0 3px 8px rgb(0 0 0 / .25);
+  --eg-glow: 0 0 24px 4px rgb(234 170 37 / .55); --eg-head-shadow: 0 6px 0 -2px rgb(0 0 0 / .12);
+  --eg-brush: var(--v9-brush); --eg-hand: var(--v9-hand); --eg-body: var(--v9-body);
+  --eg-lift: var(--lift-2); --eg-spring: var(--e-pop); --eg-out: var(--e-out); --eg-spin: cubic-bezier(.12, .7, .14, 1);
+  --eg-m-press: var(--m-fast); --eg-m-pop: 420ms; --eg-m-hit: 500ms; --eg-m-hop: 170ms; --eg-m-shake: 120ms; --eg-m-reel: 300ms; --eg-m-reel-slow: 900ms;
+  --eg-m-tease: 1s; --eg-m-glow: 1.6s; --eg-m-flip: 300ms;
+  --eg-accent: var(--eg-reward);
+}
+
+/* =====================================================================================================================
+   2. Motion modes: reduced keeps each beat, not the travel (feel.ts sets data-motion on <html>)
+   ===================================================================================================================== */
+:root[data-motion='reduced'] .eg, :root[data-motion='reduced'] .eg-env, :root[data-motion='reduced'] .eg-writeup {
+  --eg-m-pop: 1ms; --eg-m-hit: 1ms; --eg-m-hop: 1ms; --eg-m-shake: 1ms; --eg-m-reel: 1ms; --eg-m-reel-slow: 1ms; --eg-m-tease: 1ms; --eg-m-glow: 1ms; --eg-m-flip: 1ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eg, .eg-env, .eg-writeup { --eg-m-pop: 1ms; --eg-m-hit: 1ms; --eg-m-hop: 1ms; --eg-m-shake: 1ms; --eg-m-reel: 1ms; --eg-m-reel-slow: 1ms; --eg-m-tease: 1ms; --eg-m-glow: 1ms; --eg-m-flip: 1ms; }
+}
+
+/* =====================================================================================================================
+   3. The frame: header, pills, dock, the printed table, the payoff banner
+   ===================================================================================================================== */
+.eg--party { --eg-accent: var(--eg-action); } .eg--scratch { --eg-accent: var(--eg-premium); } .eg--wheel { --eg-accent: var(--eg-reward); } .eg--vending { --eg-accent: var(--eg-crew); }
+.eg { display: grid; gap: var(--s3); padding: 0 0 var(--s3); min-height: 100%; max-width: 480px; margin: 0 auto; overflow-x: clip;
+  background: var(--eg-page); color: var(--eg-ink); font: 600 var(--t-body)/1.35 var(--eg-body); }
+.eg-head { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4) var(--s3); background: var(--eg-frame); color: var(--eg-on-dark);
+  border-bottom: 4px solid var(--eg-accent); box-shadow: var(--eg-head-shadow); }
+.eg-back { width: 44px; height: 44px; border: 0; border-radius: var(--r-pill); background: var(--eg-on-dark-tint); color: inherit; font: 400 var(--t-h1)/1 var(--eg-body); cursor: pointer; }
+.eg-titles { flex: 1; min-width: 0; }
+.eg-title { margin: 0; color: var(--eg-on-dark); font: 400 var(--t-defend)/1.05 var(--eg-brush); overflow-wrap: anywhere; }
+.eg-tag { margin: 2px 0 0; font: 400 var(--t-body)/1.2 var(--eg-hand); color: var(--eg-on-dark-2); }
+.eg-pill { display: inline-flex; align-items: center; gap: var(--s1); min-height: 32px; padding: 2px var(--s3) 2px var(--s1); border-radius: var(--r-pill); background: var(--eg-card); color: var(--eg-ink); font: 400 var(--t-h2)/1 var(--eg-hand); box-shadow: var(--eg-lift); }
+.eg-pill-icon { width: 26px; height: 26px; object-fit: contain; }
+.eg-stage { display: grid; gap: var(--s3); padding: 0 var(--s3); }
+.eg-banner { margin: 0 var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--eg-note); font: 700 var(--t-body)/1.3 var(--eg-body); box-shadow: var(--eg-lift); }
+
+.eg-dock { display: flex; flex-wrap: wrap; gap: var(--s2); padding: 0 var(--s3); }
+.eg-btn { min-height: 52px; padding: var(--s1) var(--s4); border: 0; border-radius: var(--r-card); cursor: pointer; font: 800 var(--t-body)/1.1 var(--eg-body); touch-action: manipulation;
+  transition: transform var(--eg-m-press) var(--eg-out), filter var(--eg-m-press) var(--eg-out); }
+.eg-btn:active:not(:disabled) { transform: translateY(2px) scale(.98); }
+.eg-btn:disabled { cursor: default; filter: grayscale(.55) opacity(.7); }
+.eg-btn--primary { flex: 1 1 60%; display: grid; justify-items: center; background: var(--eg-action); color: var(--eg-white); box-shadow: 0 4px 0 var(--eg-action-edge), var(--eg-lift); }
+.eg-btn-verb { font: 400 var(--t-display)/1 var(--eg-brush); }
+.eg-btn-sub { font: 700 var(--t-caption)/1.1 var(--eg-body); }
+.eg-btn--secondary { flex: 1 1 30%; background: var(--eg-card); color: var(--eg-ink); box-shadow: 0 3px 0 var(--eg-edge), var(--eg-lift); }
+.eg-btn--free { flex: 1 1 100%; display: grid; justify-items: center; background: var(--eg-reward); color: var(--eg-ink); box-shadow: 0 4px 0 var(--eg-reward-edge), var(--eg-lift); }
+.eg-btn--sm { flex: 0 0 auto; min-height: 44px; padding: var(--s1) var(--s3); }
+
+.eg-odds { margin: 0 var(--s3); padding: var(--s1) var(--s3); border-radius: var(--r-card); background: var(--eg-card); box-shadow: inset 0 0 0 1px var(--eg-edge); font: 600 var(--t-caption)/1.3 var(--eg-body); }
+.eg-odds summary { cursor: pointer; font: 800 var(--t-caption)/1.3 var(--eg-body); color: var(--eg-ink-2); min-height: 32px; display: flex; align-items: center; }
+.eg-odds table { width: 100%; border-collapse: collapse; } .eg-odds th { text-align: left; } .eg-odds td, .eg-odds th { padding: 3px var(--s1); border-top: 1px dashed var(--eg-edge); }
+
+.eg-result-slot { min-height: 64px; padding: 0 var(--s3); display: grid; }
+.eg-result { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--eg-card); box-shadow: var(--eg-lift); animation: eg-pop var(--eg-m-pop) var(--eg-spring) both; }
+.eg-result-stamp { padding: 2px var(--s3); border: 2px solid currentColor; border-radius: var(--r-chit); transform: rotate(-4deg); font: 400 var(--t-h1)/1.1 var(--eg-brush); text-transform: uppercase; letter-spacing: .04em; }
+.eg-result-words { font: 800 var(--t-body)/1.3 var(--eg-body); } .eg-result-note { flex-basis: 100%; color: var(--eg-ink-2); font: 400 var(--t-body)/1.2 var(--eg-hand); }
+.eg-result--small .eg-result-stamp { color: var(--eg-crew); } .eg-result--medium .eg-result-stamp { color: var(--eg-reward-edge); }
+.eg-result--large { background: var(--eg-note); } .eg-result--large .eg-result-stamp { color: var(--eg-action); }
+.eg-result--jackpot { background: var(--eg-frame); color: var(--eg-on-dark); box-shadow: 0 0 0 3px var(--eg-reward), var(--eg-lift); animation: eg-pop var(--eg-m-pop) var(--eg-spring) both, eg-glow var(--eg-m-glow) ease-in-out 2; }
+.eg-result--jackpot .eg-result-stamp { color: var(--eg-reward); } .eg-result--jackpot .eg-result-note { color: var(--eg-on-dark-2); }
+
+/* =====================================================================================================================
+   4. The Party Floor
+   ===================================================================================================================== */
+.eg-laps { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s1); margin: 0; padding: var(--s1); list-style: none; border-radius: var(--r-card); background: var(--eg-frame); color: var(--eg-on-dark-2); font: 800 var(--t-caption)/1.15 var(--eg-body); text-align: center; }
+.eg-laps li { display: grid; gap: 1px; padding: var(--s1) 0; border-radius: var(--r-chit); background: var(--eg-on-dark-tint); } .eg-laps b { font: 400 var(--t-body)/1 var(--eg-hand); color: var(--eg-on-dark); }
+.eg-laps .is-done { background: var(--eg-crew); color: var(--eg-on-dark); } .eg-laps .is-next { background: var(--eg-note); color: var(--eg-ink); } .eg-laps .is-next b { color: var(--eg-ink); }
+.eg-party { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: var(--s1); aspect-ratio: 1; padding: var(--s2); border-radius: var(--r-sheet);
+  background: var(--eg-manila) repeating-linear-gradient(90deg, transparent 0 22px, var(--eg-bunting) 22px 34px) top / 100% 10px no-repeat; box-shadow: inset 0 0 0 2px var(--eg-edge), var(--eg-lift); }
+.eg-space { position: relative; min-width: 0; display: grid; place-items: center; align-content: center; gap: 1px; padding: 2px; border-radius: var(--r-chit); background: var(--eg-card); box-shadow: 0 2px 0 var(--eg-edge); }
+.eg-space-art { width: 62%; max-width: 34px; aspect-ratio: 1; object-fit: contain; }
+.eg-space-name { font: 800 var(--t-caption)/1 var(--eg-body); color: var(--eg-ink-2); text-align: center; letter-spacing: -.02em; }
+.eg-space--speech { background: var(--eg-note); } .eg-space--booth, .eg-space--gift { background: var(--eg-warm); }
+.eg-space.is-hit { animation: eg-hit var(--eg-m-hit) var(--eg-spring); box-shadow: 0 0 0 3px var(--eg-accent), 0 2px 0 var(--eg-edge); }
+.eg-pawn { position: absolute; inset: -6px auto auto 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50% 50% 46% 46%; background: var(--eg-action); border: 3px solid var(--eg-paper); box-shadow: var(--eg-shade); animation: eg-hop var(--eg-m-hop) var(--eg-out); z-index: 2; }
+.eg-party-mid { grid-row: 2 / 6; grid-column: 2 / 6; display: grid; place-items: center; align-content: center; gap: var(--s2); text-align: center; }
+.eg-party-hint { margin: 0; max-width: 16ch; font: 400 var(--t-title)/1.15 var(--eg-hand); color: var(--eg-ink-2); }
+.eg-die { width: 72px; height: 72px; display: grid; place-items: center; border-radius: var(--r-sheet); background: var(--eg-paper); box-shadow: 0 4px 0 var(--eg-edge), var(--eg-lift); font: 400 var(--t-display)/1 var(--eg-brush); }
+.eg-die.is-shaking { animation: eg-shake var(--eg-m-shake) linear infinite; }
+
+/* =====================================================================================================================
+   5. Expense Reports
+   ===================================================================================================================== */
+.eg-legend { display: flex; justify-content: space-between; gap: var(--s1); margin: 0; padding: 0; list-style: none; font: 800 var(--t-caption)/1 var(--eg-body); }
+.eg-legend li { display: flex; align-items: center; gap: var(--s1); } .eg-legend img { width: 22px; height: 22px; object-fit: contain; }
+.eg-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); padding: var(--s3); border-radius: var(--r-sheet); box-shadow: inset 0 0 0 2px var(--eg-edge), var(--eg-lift);
+  background: var(--eg-paper) repeating-linear-gradient(transparent 0 23px, var(--eg-rule) 23px 24px); }
+.eg-card.is-empty { grid-template-columns: 1fr; min-height: 260px; place-items: center; }
+.eg-card-empty { margin: 0; font: 400 var(--t-h2)/1.2 var(--eg-hand); color: var(--eg-ink-2); text-align: center; }
+.eg-box { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--r-card); background: var(--eg-card); box-shadow: 0 2px 0 var(--eg-edge); cursor: pointer; overflow: hidden; touch-action: none; }
+.eg-box-art { width: 70%; height: 70%; object-fit: contain; }
+.eg-foil { position: absolute; inset: 0; border-radius: inherit; background: var(--eg-foil); box-shadow: var(--eg-foil-rim); transition: opacity var(--eg-m-press) var(--eg-out); }
+.eg-box.is-open .eg-box-art { animation: eg-pop var(--eg-m-pop) var(--eg-spring); }
+.eg-box.is-tease { box-shadow: 0 0 0 3px var(--eg-reward), 0 2px 0 var(--eg-edge); animation: eg-nudge var(--eg-m-tease) ease-in-out infinite; }
+.eg-box.is-win { box-shadow: 0 0 0 3px var(--eg-accent); background: var(--eg-note); }
+.eg-tease { margin: 0; text-align: center; font: 400 var(--t-h2)/1 var(--eg-hand); color: var(--eg-premium); }
+
+/* =====================================================================================================================
+   6. The Budget Wheel
+   ===================================================================================================================== */
+.eg-wheel-wrap { position: relative; width: min(86vw, 330px); aspect-ratio: 1; margin: var(--s1) auto 0; }
+.eg-wheel { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 8px var(--eg-frame), 0 0 0 11px var(--eg-reward-edge), var(--eg-lift); transition-property: transform; transition-timing-function: var(--eg-spin); }
+.eg-seg { stroke: var(--eg-paper); stroke-width: 1.2; }
+.eg-seg--small { fill: var(--eg-small); } .eg-seg--medium { fill: var(--eg-reward); } .eg-seg--large { fill: var(--eg-action); } .eg-seg--jackpot { fill: var(--eg-premium); }
+.eg-seg.is-lit { filter: brightness(1.25) saturate(1.2); stroke: var(--eg-ink); stroke-width: 2.5; }
+.eg-wheel-hub { fill: var(--eg-frame); stroke: var(--eg-reward); stroke-width: 3; }
+.eg-wheel-pointer { position: absolute; z-index: 2; top: -14px; left: 50%; width: 0; height: 0; margin-left: -13px; border: 13px solid transparent; border-top: 26px solid var(--eg-action); filter: var(--eg-drop); }
+
+/* =====================================================================================================================
+   7. The Vending Machine
+   ===================================================================================================================== */
+.eg-machine { display: grid; gap: var(--s3); padding: var(--s4) var(--s3); border-radius: var(--r-sheet); background: var(--eg-frame); box-shadow: inset 0 0 0 4px var(--eg-frame-dk), var(--eg-lift); }
+.eg-reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--eg-paper); box-shadow: var(--eg-well); }
+.eg-reel { position: relative; height: 104px; display: grid; place-items: center; overflow: hidden; border-radius: var(--r-chit); background: var(--eg-card); box-shadow: inset 0 0 0 1px var(--eg-edge); }
+.eg-reel > img { width: 70%; height: 70%; object-fit: contain; animation: eg-pop var(--eg-m-pop) var(--eg-spring); }
+.eg-reel-strip { position: absolute; inset: 0 0 auto; display: grid; gap: var(--s2); justify-items: center; animation: eg-reel var(--eg-m-reel) linear infinite; }
+.eg-reel-strip img { width: 60%; height: 64px; object-fit: contain; filter: blur(1.5px); }
+.eg-reel.is-slow .eg-reel-strip { animation-duration: var(--eg-m-reel-slow); }
+.eg-machine.is-tense .eg-reel.is-slow { box-shadow: inset 0 0 0 3px var(--eg-reward); }
+.eg-machine-key { margin: 0; color: var(--eg-on-dark-2); font: 700 var(--t-caption)/1.3 var(--eg-body); text-align: center; }
+
+/* =====================================================================================================================
+   8. Petty Cash envelopes, the Casual Friday strip, the Auditor
+   ===================================================================================================================== */
+.eg-env { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-sheet); background: var(--eg-card); color: var(--eg-ink); box-shadow: var(--eg-lift); font: 600 var(--t-body)/1.35 var(--eg-body); }
+.eg-env-title { margin: 0; font: 400 var(--t-h1)/1 var(--eg-brush); }
+.eg-env-ladder, .eg-env-hint { margin: 0; font: 600 var(--t-caption)/1.35 var(--eg-body); color: var(--eg-ink-2); }
+.eg-env-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.eg-envelope { position: relative; min-height: 112px; display: grid; place-items: center; padding: var(--s1); border: 0; border-radius: var(--r-card); background: var(--eg-manila); color: var(--eg-ink); font: inherit; box-shadow: 0 3px 0 var(--eg-edge-dk); cursor: pointer; transition: transform var(--eg-m-flip) var(--eg-out); }
+.eg-envelope:disabled { cursor: default; }
+.eg-envelope-art { width: 70%; object-fit: contain; transition: transform var(--eg-m-flip) var(--eg-out), opacity var(--eg-m-flip) var(--eg-out); }
+.eg-envelope.is-picked { transform: translateY(-6px) rotate(-2deg); box-shadow: 0 0 0 3px var(--eg-reward), 0 6px 0 var(--eg-edge-dk); }
+.eg-envelope.is-open .eg-envelope-art { opacity: .25; transform: rotateX(70deg); }
+.eg-envelope-prize { position: absolute; inset: 0; display: grid; place-content: center; gap: 2px; text-align: center; font: 800 var(--t-body)/1.2 var(--eg-body); animation: eg-pop var(--eg-m-pop) var(--eg-spring) both; }
+.eg-envelope-prize b { font: 400 var(--t-h1)/1 var(--eg-brush); }
+.eg-envelope-prize em { display: inline-flex; align-items: center; gap: 3px; justify-content: center; font: 700 var(--t-caption)/1 var(--eg-body); } .eg-envelope-prize em img { width: 18px; }
+.eg-env--large .eg-envelope-prize b { color: var(--eg-action); } .eg-env--blank .eg-envelope-prize { color: var(--eg-ink-3); }
+.eg-cf { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--eg-note); color: var(--eg-ink); box-shadow: var(--lift-1); font: 600 var(--t-caption)/1.3 var(--eg-body); }
+.eg-cf.is-live { background: var(--eg-mint); box-shadow: inset 4px 0 0 var(--eg-crew), var(--lift-1); }
+.eg-cf-art { width: 44px; height: 44px; object-fit: contain; } .eg-cf-text { flex: 1; display: grid; } .eg-cf-text b { font: 400 var(--t-h2)/1.1 var(--eg-hand); }
+.eg-auditor { position: absolute; width: 34px; height: 34px; margin: -30px 0 0 -17px; object-fit: contain; filter: var(--eg-drop); pointer-events: none; transition: left var(--m-base) var(--eg-out), top var(--m-base) var(--eg-out); z-index: 3; }
+.eg-auditor.is-hot { outline: 3px solid var(--eg-premium); outline-offset: 2px; border-radius: 50%; }
+.eg-writeup { display: grid; justify-items: center; gap: 2px; padding: var(--s3) var(--s4); border-radius: var(--r-card); background: var(--eg-premium); color: var(--eg-on-dark); box-shadow: var(--lift-3); animation: eg-pop var(--eg-m-pop) var(--eg-spring) both; font: 700 var(--t-body)/1.2 var(--eg-body); }
+.eg-writeup b { font: 400 var(--t-display)/1 var(--eg-brush); } .eg-writeup small { font: 600 var(--t-caption)/1.2 var(--eg-body); }
+
+@keyframes eg-pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes eg-hit { 40% { transform: scale(1.12); } }
+@keyframes eg-hop { from { transform: translateY(-10px); } }
+@keyframes eg-shake { 0% { transform: rotate(-9deg) translateX(-2px); } 50% { transform: rotate(9deg) translateX(2px); } 100% { transform: rotate(-9deg) translateX(-2px); } }
+@keyframes eg-nudge { 50% { transform: translateY(-2px); } }
+@keyframes eg-glow { 50% { box-shadow: 0 0 0 3px var(--eg-reward), var(--eg-glow); } }
+@keyframes eg-reel { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+/* =====================================================================================================================
+   9. The room around a game (the hub's game tab)
+   ===================================================================================================================== */
+.eg-room { display: grid; gap: var(--s2); }
+.eg-room > .eg-cf { margin: 0 var(--s3); }
+.eg-loading { margin: var(--s4); font: 400 var(--t-title)/1.2 var(--v9-hand); color: var(--ds-text-2); text-align: center; }

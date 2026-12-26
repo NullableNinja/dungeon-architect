@@ -14,7 +14,7 @@ import { addXp } from '../../src/v04/engine/actions';
 import { newCompany, type CompanyState } from '../../src/v04/engine/company';
 import { claimIncome, dungeonOf } from '../../src/v04/engine/dungeon';
 import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
-import { buyoutShares, deepestCleared, investorBuyout } from '../../src/v04/engine/buyout';
+import { BUYOUT, buyoutShares, deepestCleared, investorBuyout, partnerRules } from '../../src/v04/engine/buyout';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
 import { GOLD_IN, REAL_PLAYER, canRaid, designerRemodel, playRaid, spend, simOptions, type Book, type GoldIn, type GoldOut, type SimOptions } from '../../src/v04/engine/simulate';
 import { BRANCH, EMPIRE_RULES } from '../../src/v04/engine/branchRules'; // Package C rules switches (and the ladder's levers)
@@ -50,8 +50,13 @@ export interface DriverOptions {
   rules?: Partial<typeof EMPIRE_RULES>;
   /** Package C ladder tuning (docs/proposals/pkg-C/LADDER_TUNING.md): the Branch Offices numbers for this run (`BRANCH`), restored afterwards. */
   branch?: Partial<typeof BRANCH>;
-  /** Package C: sell the company whenever the offer at least doubles what is held (and is more than 0). */
-  sell?: 'doubling';
+  /** Package C: sell the company whenever the offer at least doubles what is held (and is more than 0); economy v2 `bonus2x`: whenever it doubles the bonus. */
+  sell?: 'doubling' | 'bonus2x';
+  /**
+   * Economy v2 (docs/70): every gold booking, with the dungeon the driver is playing or spending for (`n`), the frontier
+   * it is on and the active hour. Read-only; the driver's own books are unchanged.
+   */
+  onBook?: (kind: GoldIn | GoldOut, amount: number, at: { n: number; frontier: number; h: number; src: number }) => void;
 }
 export interface TimelineEvent { h: number; day: number; kind: string; detail: string }
 export interface HourBook {
@@ -144,7 +149,8 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
   const ev = (kind: string, detail: string) => timeline.push({ h: active / 3600, day: real / DAY_MS, kind, detail });
   const hourAt = () => { const h = Math.floor(active / 3600); while (hours.length <= h) hours.push({ hour: hours.length + 1, gold: {}, frontier: 0, deepest: 0, rank: 0, monsters: 0, gems: 0, souls: 0, bones: 0, goldBanked: 0, raids: 0, wins: 0, shares: 0, frontierRaids: 0, frontierWins: 0, day: 0, goldPeak: 0 }); return hours[h]!; };
   const recent: [number, number][] = []; // Package C: [active seconds, gold in] for the sale payback
-  const book: Book = (kind, amount) => { if (!amount) return; const h = hourAt(); h.gold[kind] = (h.gold[kind] ?? 0) + amount; if (IN_KINDS.has(kind) && amount > 0) recent.push([active, amount]); };
+  let curN = 1, curFrontier = 1, src = 0; // economy v2 (docs/70): what `onBook` is told
+  const book: Book = (kind, amount) => { if (!amount) return; o.onBook?.(kind, amount, { n: curN, frontier: curFrontier, h: active / 3600, src: src || curN }); const h = hourAt(); h.gold[kind] = (h.gold[kind] ?? 0) + amount; if (IN_KINDS.has(kind) && amount > 0) recent.push([active, amount]); };
   const rate15 = () => { while (recent.length && recent[0]![0] < active - 900) recent.shift(); return recent.reduce((t, [, g]) => t + g, 0) * 4; };
   const saleBooks: { h: number; payback: number | null; back: number | null; before: number; at: number }[] = [];
   const plan = o.buyoutPlan ?? (o.buyoutAt ? [o.buyoutAt] : []);
@@ -173,7 +179,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     if (real - sessionStart >= sessionMs) { sessionStart = Math.ceil((real + 1) / gap) * gap; real = sessionStart; }
     const now = real;
     c = streakPresence(c, now); // v1.0 W2 R-074: the player is here (the app stamps every action the same way)
-    for (const d of c.dungeons) if (d.manager) { const g = c.gold; c = claimIncome(c, d.n, now, addXp); book('supervisor', c.gold - g); }
+    for (const d of c.dungeons) if (d.manager) { const g = c.gold; c = claimIncome(c, d.n, now, addXp); src = d.n; book('supervisor', c.gold - g); src = 0; }
     peek();
     if (opts.dailies) {
       c = ensureDaily(c, new Date(Date.UTC(2027, 0, 1) + Math.floor(real / DAY_MS) * DAY_MS).toISOString().slice(0, 10));
@@ -182,6 +188,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!;
     const farm = losses >= 3 ? c.dungeons.filter(d => d.cleared).at(-1) : undefined;
     let n = farm?.n ?? frontier.n;
+    curN = n; curFrontier = frontier.n;
     const rank0 = c.rank;
     const gated = o.rollout ? { ...opts, talents: opts.talents && firstClear[3] !== undefined } : opts;
     const stripCareers = (x: CompanyState) => (o.rollout && firstClear[5] === undefined ? { ...x, monsters: x.monsters.map(m => (m.career ? { ...m, career: undefined } : m)) } : x);
@@ -189,7 +196,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     if (!canRaid(c, n)) {
       const fallback = [...c.dungeons].reverse().find(x => x.cleared && canRaid(c, x.n));
       if (!fallback) { active += 60; real += 60_000; continue; }
-      n = fallback.n; c = stripCareers(safeSpend(c, n, now, gated, book));
+      n = fallback.n; curN = n; c = stripCareers(safeSpend(c, n, now, gated, book));
     }
     if (opts.remodel && (opts.remodel === 'always' || isEarned(c, 'remodel'))) c = designerRemodel(remodelMemo, c, n, now); // v1.0 readiness #10
     const result = playRaid(c, n, book, opts.forks, opts.nudges);
@@ -219,7 +226,9 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     // Buyout policy.
     const target = plan.length ? plan[Math.min(buyouts.length, plan.length - 1)]! : null;
     const doubling = o.sell === 'doubling' && buyoutShares(c) > 0 && buyoutShares(c) >= Math.max(1, c.shares ?? 0);
-    if (((target !== null && deep >= target) || doubling) && !c.raid) {
+    // Economy v2 (docs/70): sell when the sale at least doubles the partners' bonus multiplier (1 + pct × shares).
+    const bonus2x = o.sell === 'bonus2x' && buyoutShares(c) > 0 && 1 + (partnerRules().sharePct * ((c.shares ?? 0) + buyoutShares(c))) / 100 >= 2 * (1 + (partnerRules().sharePct * (c.shares ?? 0)) / 100); // E1b: the same partner numbers the sale pays (Q2)
+    if (((target !== null && deep >= target) || doubling || bonus2x) && !c.raid) {
       saleBooks.push({ h: active / 3600, payback: null, back: null, before: rate15(), at: deep });
       const shares = buyoutShares(c);
       for (const d of c.dungeons) if (d.manager) { const g = c.gold; c = claimIncome(c, d.n, real, addXp); book('supervisor', c.gold - g); }
