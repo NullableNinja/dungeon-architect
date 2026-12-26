@@ -13,7 +13,7 @@ do*.
 The evidence is in [AUDIT.md](AUDIT.md): a walk of v0.30.0 at 390×844 with a fresh company and the 3 h and 20 h golden
 saves. Rule numbers below cite the audit finding they fix (F-nn).
 
-Contents: 1 Clarity rules · 2 Words (the glossary) · 3 Numbers · 3b The ladder · 4 Layout grammar · 5 Header, navigation and back ·
+Contents: 1 Clarity rules · 2 Words (the glossary) · 2b The merged set · 3 Numbers · 3b The ladder · 4 Layout grammar · 5 Header, navigation and back ·
 6 Type, colour, spacing · 7 Motion · 8 Performance budget · 9 Accessibility floor · 10 The prototype checklist ·
 11 Change log
 
@@ -70,18 +70,41 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Collect** | Take idle takings (supervisors, Branch Offices) | claim |
 | **Takings** | Gold and goods earned by a raid or by supervisors | earnings, income (income is a rate: "8.0K/h") |
 | **Promotion** | Moving up a rank at Head Office | review (the review is the *requirement*: "Review: 3 of 3 raids") |
-| **Gold · Souls · Gems · Bones** | The four spendable currencies | coins, essence, crystals, scrap |
-| **Stars** (★) | A dungeon's performance rating | renewal, rating points |
-| **Intel** | Competitor Analysis's own currency | research points |
-| **Red Tape** | A raid-only token: nudge a die ±1; gone after the raid | — |
-| **Travel Voucher** | One Site Visit in Competitor Analysis | ticket |
-| **Free-hire pass** **[Tommy]** | One free Tavern hire (today "Exit Interview voucher"; lane 3 proposes the rename so "voucher" means only the Travel Voucher) | voucher (for this) |
+| **Gold · Souls · Red Tape · Partners · Gems** | The five currencies of the merged set (§2b). Bones fold into gold. | coins, essence, crystals, scrap, bones (new designs) |
+| **Red Tape** | Re-rolls and the roll multiplier on the raid board | — |
+| **Partners** (Silent Partners) | The prestige currency: each one raises all income (§3b L5) | shares (on controls: say partners), angels, investors |
+| **Gems** | The premium currency: rarely earned in play, purchasable (Tommy, §2b) | crystals, diamonds |
+| **Memo from the Board** | The one daily/board inbox: Daily Briefing, Board Meetings, Market Research and Case Files merged | briefing, case files, board meeting, envelope (as separate rooms) |
 
 **Place names (C6).** One name each. The building, its room title, its HQ tile and its A–Z entry match:
-Elevator → **Dungeons**; Tavern; **HR** (merges); Head Office; Notice Board → **Daily Briefing**; **Forge**;
-**Treasury**; Temp Agency; **Boardroom**; Training Centre → **Careers**; Archive → **Case Files**; Shareholder
+Elevator → **Dungeons**; Tavern; **HR** (merges); Head Office;  **Forge**;
+**Treasury**; Temp Agency; **Boardroom**; Training Centre → **Careers**; Archive → **Memo from the Board** (Notice Board too); Shareholder
 Relations → **Buyout**; Branch Offices; Occupational Health. A building may keep its painted sign as art, but its label
 is the place name. Lane 4 and lane 5 own the final list and report changes here.
+
+## 2b. The merged set (Tommy approved, 2026-12-26; doc 43 decision rows at 20974ae)
+
+Prototypes design toward this set, not today's. A room that no longer exists on its own appears only as a section of
+its new home, or as a one-line hand-off card while the transition is explained.
+
+| Today | Becomes | Owner in v2 |
+|---|---|---|
+| Overtime, Hostile Takeover, Nemesis, Competitor Analysis rivals | **The Endless Dungeon and PvP** | `endless/` (endless/PvP designer) |
+| Postal and Kitchen (Divisions) | Endless boards | `endless/` |
+| Daily Briefing, Board Meetings, Market Research, Case Files | **Memo from the Board** (one room) | Lane 5 (`lane5/memo`) |
+| Strategy Board | A section of the **Boardroom** | Lane 4 (`lane4/boardroom`) |
+| Petty Cash, Vending Machine, envelopes | **Live events** | `events/` (live-events designer) |
+| Item Audit | A section of the **Forge** | Lane 3 (`lane3/forge`) |
+| Bones | Fold into **gold** (the Forge costs gold) | Lane 3 |
+| Intel, Travel Voucher, Exit Interview voucher | Retire with the modes they served (the economy designer confirms) | — |
+
+**Currencies: Gold, Souls, Red Tape, Partners, Gems.** C5 still holds: the HUD shows gold plus the room's currency.
+**Gems are premium** (Tommy): a few are earned in play and players can buy more; there is also an ad-free purchase.
+This supersedes doc 51 §6's "no currency can be bought" for gems only. Pending the monetization plan (doc 73), the
+redesign keeps every other ethics rule and the fairness rule **gems never buy PvP power**; a gem price is always shown
+next to the earned way to get the same thing where one exists; no paid retry, no countdown in red. The gem shop, the
+ad-free offer and rewarded-ad prompts are prototyped by the monetization planner in `shop/`; lanes link to
+`../../shop/index.html` and never build their own store.
 
 ## 3. Numbers
 
@@ -312,5 +335,6 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2/§2b: Tommy's merge map: five currencies (Gold, Souls, Red Tape, Partners, Gems), bones fold into gold, Memo from the Board, Strategy Board into Boardroom, Item Audit into Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable (shop/). | All lanes, endless, events, shop |
 | 2026-12-26 | §3 N2/N10 magnitudes and suffixes; new §3b the ladder (L1 lock, L2 soft wall, L3 Ready for Dungeon N, L4 no seam, L5 visible prestige, L6 income ladder); §6 what "tacky" means. From Tommy via the lead. | All lanes, endless, events |
 | 2026-12-26 | §2: Intel, Red Tape, Travel Voucher, free-hire pass added (from lane 3's money model). | All lanes (next review round) |

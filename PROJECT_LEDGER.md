@@ -5421,3 +5421,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
 - Folds in Tommy's direction relayed by the lead: per-dungeon magnitudes (N10), one progression ladder with a shared lock, soft-wall line, "Ready for Dungeon N", no seam past max level, visible Silent Partners and per-dungeon income (LANGUAGE §3b); what "tacky" means (§6); the Town as 2–3 directions; endless/ and events/ join the gallery; hand-off decisions in ROOMS.md. Kit gains K.num/lock/softwall/ready/prestige/ladder/coach.
 - Values for caps, grades and prestige await the economy designer and Tommy. [Work log](worklogs/claude/20261226-claude-redesign-orch-003.md).
+
+<!-- change: 20261226-claude-redesign-orch-004 -->
+### 20261226-claude-redesign-orch-004 — Redesign v2 language v1.2: Tommy's system and currency merge map
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
+- LANGUAGE §2b and ROOMS.md now design toward the merged set approved by Tommy (doc 43 at 20974ae): five currencies, Memo from the Board, Strategy Board in the Boardroom, Item Audit in the Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable via `shop/` (fairness: never PvP power). Lane scopes rebalanced (lane 5 gains the Memo). [Work log](worklogs/claude/20261226-claude-redesign-orch-004.md).

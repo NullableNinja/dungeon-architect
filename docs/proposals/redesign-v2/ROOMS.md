@@ -1,5 +1,7 @@
 # Redesign v2: rooms, ids and ownership
 
+**Updated for Tommy's merge map (LANGUAGE §2b).** Lane 4 no longer owns Strategy Board (now in the Boardroom), Case Files or Daily Briefing; Lane 5 no longer owns Competitor Analysis, Special Projects, Board Meetings/Nemesis or Divisions (all to `endless/`, Board Meetings to the Memo) and gains the Memo from the Board.
+
 Each room prototype lives at `docs/proposals/redesign-v2/<lane>/<room-id>/index.html`, copied from
 [`kit/template/`](kit/template/index.html). Ids are fixed so cross-room links work before the target exists: link to
 `../../<lane>/<room-id>/index.html#<state>`. The kit's HUD and bottom bar already link to `lane1/town`,
@@ -22,23 +24,18 @@ the gallery stay right. Each lane pushes to its own branch `claude/redesign-v2-l
 | 2 | `staffing` | Arrange posts and on-board staffing | board | 11 idle, all posted, drag | capture `state-director`, raid HUD |
 | 2 | `temp-agency` | Temp Agency and interim supervisors | list | locked, open, temps hired | capture `state-temps` |
 | 3 Gear and money | `gear` | Gear and inventory | list | fresh, 3h, 20h, empty | forge-20h.webp, capture |
-| 3 | `forge` | The Forge | detail | upgrade, ×10/Max, locked reforge | forge-20h.webp |
+| 3 | `forge` | The Forge (now with Item Audit; costs gold, bones fold in) | detail | upgrade, ×10/Max, locked reforge | forge-20h.webp |
 | 3 | `treasury` | Treasury chests and loot ceremonies | ceremony + list | chest ready, opening, pity | capture |
 | 3 | `hq-desk` | HQ desk and in-tray | hub (part of HQ) | empty, 2 items, claim | hq-*.webp |
-| 3 | `wallet` | Wallet / currency sheet | sheet | fresh, 20h | — (new) |
+| 3 | `wallet` | Wallet: Gold, Souls, Red Tape, Partners, Gems (gems link to `../../shop/`) | sheet | fresh, 20h | — (new) |
 | 4 The company | `hq` | Company HQ: rank, attributes, promotion | hub | fresh, 3h, 20h, promotion ready | hq-*.webp |
-| 4 | `boardroom` | Boardroom (Directors / Lords) | list/detail | locked, 6 seated | capture |
+| 4 | `boardroom` | Boardroom (Directors / Lords) + Strategy Board as a section | list/detail | locked, 6 seated | capture |
 | 4 | `branch-offices` | Branch Offices | list | locked, 13 dungeons | capture |
 | 4 | `silent-partners` | Silent Partners | detail | offer, after buyout | capture `state-buyout` |
 | 4 | `career-review` | Career and Performance review | ceremony/detail | review due, passed | capture |
-| 4 | `strategy-board` | Strategy Board | board | 2/40, 8/40 | capture |
-| 4 | `case-files` | Case Files | list | 0/9, page to claim | capture |
-| 4 | `daily-briefing` | Daily Briefing | list | 0/3, 3/3 | capture |
 | 4 | `remodel` | Remodel | board | drag, place | capture |
-| 5 Side games and help | `competitor-analysis` | Competitor Analysis: map, walk, fight, Field Report, Intelligence Division, briefs, records | board | the `v022-visit-*` saves | capture |
-| 5 | `special-projects` | Special Projects: hub + Hostile Takeover; Overtime only as a hand-off card to `../../endless/` | board | locked, running, filed | capture |
-| 5 | `board-meetings` | Board Meetings and Nemesis | sheet/ceremony | envelope, nemesis due | capture |
-| 5 | `divisions` | Divisions and Item Audit | list | `state-division`, `state-item-audit` | capture |
+| 5 Side games and help | `memo` | **Memo from the Board**: Daily Briefing + Board Meetings + Market Research + Case Files in one room | list/ceremony | 0/3, 3/3, envelope, page to claim | hq-*.webp, capture |
+| 5 | `moved` | Where did it go? A one-screen map for returning players: Overtime/Takeover/Nemesis/CA → Endless, Divisions → Endless boards, Briefing/Case Files → Memo, Strategy Board → Boardroom, Item Audit → Forge, bones → gold | sheet | 20h | — |
 | 5 | `menu` | Menu | sheet | — | menu-*.webp |
 | 5 | `settings` | Settings | list | — | capture |
 | 5 | `handbook` | Handbook | list/detail | — | capture |
@@ -51,8 +48,9 @@ Capturing a "before": `node docs/proposals/redesign-v2/kit/tools/snap.cjs <save>
 
 | Folder | Owner | What |
 |---|---|---|
-| `endless/` | Endless + PvP designer (`claude/endless-pvp`) | The player's custom showcase dungeon: ~50 boards × ~10 layouts, own traps and monsters (posted there = not usable in the main game), the PvP dungeon. Absorbs Overtime. |
-| `events/` | Live-events designer (`claude/live-events`) | Weekly rotating events: every-roll-counts tiles, roll multiplier, peg-drop and other mini-games, festivals, album. |
+| `endless/` | Endless + PvP designer (`claude/endless-pvp`) | The player's custom showcase dungeon: ~50 boards × ~10 layouts, own traps and monsters (posted there = not usable in the main game), the PvP dungeon. Absorbs Overtime, Hostile Takeover, Nemesis, Competitor Analysis rivals and the Postal/Kitchen boards. |
+| `events/` | Live-events designer (`claude/live-events`) | Weekly rotating events: every-roll-counts tiles, roll multiplier, peg-drop and other mini-games, festivals, album; absorbs Petty Cash, the Vending Machine and envelopes. |
+| `shop/` | Monetization planner (`claude/monetization`) | The gem shop, the ad-free offer and rewarded-ad prompts. Lanes link here; nobody else builds a store. |
 
 ## Hand-offs (decided by the orchestrator, 2026-12-26)
 

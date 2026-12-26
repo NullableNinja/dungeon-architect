@@ -56,7 +56,7 @@
   const frac = (a, b, prose = true) => (prose ? `${fmt(a)} of ${fmt(b)}` : `${fmt(a)}/${fmt(b)}`);
 
   /* ------------------------------------------------------------------ art */
-  const CUR = { gold: 'ui/ui-gold.webp', souls: 'ui/ui-souls.webp', gems: 'ui/stat-gems.webp', bones: 'ui/stat-bones.webp' };
+  const CUR = { gold: 'ui/ui-gold.webp', souls: 'ui/ui-souls.webp', gems: 'ui/stat-gems.webp', partners: 'ui/cert-dividend.webp', redtape: 'ui/emblem-red_tape.webp', bones: 'ui/stat-bones.webp' /* retired: bones fold into gold */ };
   const icon = (path, alt = '', cls = 'ds-art', size) => `<img class="${cls}" src="${ART}${path}" alt="${esc(alt)}"${size ? ` width="${size}" height="${size}"` : ''} loading="lazy" decoding="async">`;
   const art = (path) => ART + path;
   /** A character from a two-pose 512x256 sheet, first pose (kit art path or, with game=true, a src/v04/art path). */

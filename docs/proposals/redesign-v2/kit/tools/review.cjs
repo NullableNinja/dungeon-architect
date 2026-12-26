@@ -20,9 +20,9 @@ const BANNED = [
   ['shift', /\bshifts?\b/i], ['quarterly', /\bquarterly\b/i], ['desk', /\bdesks?\b/i], ['staff (verb/noun)', /\bstaff(ed|ing)?\b/i],
   ['unstaffed', /\bunstaffed\b/i], ['manager', /\bmanagers?\b/i], ['interim', /\binterim\b/i], ['employees', /\bemployees?\b/i],
   ['roster', /\broster\b/i], ['M&A', /mergers? ?& ?acquisitions/i], ['Facilities & Maintenance', /facilities ?& ?maintenance/i],
-  ['Shareholder Relations', /shareholder relations/i], ['written off', /written off/i], ['herd', /\bherd\b/i], ['auto-path', /auto-?path/i],
+  ['Shareholder Relations', /shareholder relations/i], ['written off', /written off/i], ['herd', /\bherd\b/i], ['auto-path', /auto-?path/i], ['bones (folded into gold)', /\bbones\b/i], ['Case Files (now Memo)', /case files/i], ['Daily Briefing (now Memo)', /daily briefing/i],
 ];
-const LANES = fs.readdirSync(BASE).filter((d) => /^(lane\d|endless|events)$/.test(d)).sort();
+const LANES = fs.readdirSync(BASE).filter((d) => /^(lane\d|endless|events|shop)$/.test(d)).sort();
 
 function visibleCopy(html) {
   // text of buttons, headings, k-head, titlebars and chips inside ROOM templates: rough but useful

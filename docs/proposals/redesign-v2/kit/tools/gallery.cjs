@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const BASE = path.resolve(__dirname, '../..');
 const rooms = JSON.parse(fs.readFileSync(path.join(BASE, 'review.json'), 'utf8'));
-const LANE = { lane1: 'Core loop', lane2: 'Crew', lane3: 'Gear and money', lane4: 'The company', lane5: 'Side games and help', endless: 'Endless dungeon and PvP', events: 'Live events' };
+const LANE = { lane1: 'Core loop', lane2: 'Crew', lane3: 'Gear and money', lane4: 'The company', lane5: 'Side games and help', endless: 'Endless dungeon and PvP', events: 'Live events', shop: 'Gem shop and ads' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const beforeSrc = (r, s) => { const b = (r.before || {})[s]; if (!b) return ''; return b.includes('/') ? path.posix.normalize(`${r.lane}/${r.room}/${b}`) : `kit/before/${b}`; };
 
