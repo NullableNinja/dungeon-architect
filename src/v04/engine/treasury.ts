@@ -1,6 +1,6 @@
 import { createRng } from '../../engine/rng';
 import { DROP_RARITY_WEIGHTS } from './data';
-import { RAID, heroLevel } from './data05';
+import { heroLevel, potStep } from './data05';
 import { dropPool } from './heroes';
 import { grantItem } from './actions';
 import { rollAffix } from './forge';
@@ -43,7 +43,7 @@ export const chestItemLevel = (c: CompanyState) => Math.max(1, Math.round(heroLe
 
 /** Price in the chest's currency (gold for the Supply Crate, gems otherwise). */
 export function chestPrice(c: CompanyState, id: ChestId): number {
-  if (id === 'supply') return Math.round(400 * RAID.potDungeonGrowth ** (chestFrontier(c) - 1));
+  if (id === 'supply') return Math.round(400 * potStep(chestFrontier(c))); // economy v2 (docs/70): today's 1.42^(n − 1) while off
   chestDef(id);
   return GEM_PRICES[id];
 }
