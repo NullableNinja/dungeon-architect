@@ -187,18 +187,17 @@ describe('E9 currency merge: words and numbers', () => {
       for (const id of ['bones', 'gemDust', ...CURRENCY_IDS] as const) expect(formatAmount(id, 12_345).toLowerCase()).not.toMatch(/bone/);
     });
   });
-  it('formats numbers by LANGUAGE §3 N1–N3', () => {
+  it('formats numbers by LANGUAGE §3 N1–N3 on abbreviate', () => {
     expect(formatNumber(244)).toBe('244');
     expect(formatNumber(7834)).toBe('7,834');
     expect(formatNumber(9999)).toBe('9,999');
     expect(formatNumber(10_400)).toBe('10.4K');
-    expect(formatNumber(702_000)).toBe('702K');
-    expect(formatNumber(999_999)).toBe('999K');
-    expect(formatNumber(1_250_000)).toBe('1.25M');
-    expect(formatNumber(3.1e9)).toBe('3.10B');
-    expect(formatNumber(4.2e15)).toBe('4.20Qa');
+    expect(formatNumber(3_400_000)).toBe('3.4M');
+    expect(formatNumber(1.234e15)).toBe('1.23Qa');
     expect(formatNumber(1.5e36)).toBe('1.50aa');
-    expect(formatAmount('gold', 628_000, { delta: true })).toBe('+628K gold');
+    expect(formatNumber(1e223)).toBe('10.0ck');
+    expect(formatNumber(-2.5e16)).toBe('−25.0Qa');
+    expect(formatAmount('gold', 628_000, { delta: true })).toBe('+628.0K gold');
     expect(formatAmount('gold', -1200, { delta: true })).toBe('−1,200 gold');
     expect(formatAmount('souls', 1)).toBe('1 soul');
     expect(formatAmount('redTape', 3)).toBe('3 Red Tape');

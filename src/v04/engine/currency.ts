@@ -20,6 +20,7 @@
 import type { CompanyState } from './company';
 import { GEMS_PER_MANAGER_HOUR } from './data05';
 import { featureOn } from './features';
+import { abbreviate } from './format';
 
 /** The merged wallet, in the order the wallet sheet lists it. */
 export const CURRENCY_IDS = ['gold', 'souls', 'redTape', 'partners', 'gems'] as const;
@@ -74,26 +75,16 @@ export function currencyLabel(id: AnyCurrencyId, opts: { n?: number; lower?: boo
   return opts.lower ? word : word.split(' ').map(cap).join(' ').replace('Red tape', 'Red Tape');
 }
 
-const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 /**
- * LANGUAGE §3 N1–N2: under 10,000 in full with comma groups ("7,834"); from 10K, 3 significant figures and a suffix
- * ("10.4K", "702K", "1.25M"), then K M B T Qa Qi Sx Sp Oc No Dc and aa, ab, … past e33.
+ * LANGUAGE §3 N1–N2, built on `abbreviate` (format.ts, the lead's 2026-12-26 table): under 10,000 in full with comma
+ * groups ("7,834"); from 10K the game's abbreviation ("10.4K", "3.4M", and from 1e15 three significant digits:
+ * "1.23Qa" … "1.00aa" … "10.0ck" at 1e223). Negative amounts use the minus sign "−". Never "e+".
  */
 export function formatNumber(value: number): string {
   if (!Number.isFinite(value)) return value > 0 ? '∞' : value < 0 ? '−∞' : '0';
   const sign = value < 0 ? '−' : '';
   const n = Math.abs(value);
-  if (n < 10_000) return sign + Math.floor(n + 1e-9).toLocaleString('en-US');
-  let tier = Math.floor(Math.log10(n) / 3);
-  let scaled = n / 10 ** (tier * 3);
-  // 3 significant figures, truncated (an amount never reads more than it is); 999.9K is shown as 999K.
-  const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
-  let shown = Math.floor(scaled * 10 ** digits + 1e-9) / 10 ** digits;
-  if (shown >= 1000) { tier += 1; scaled /= 1000; shown = Math.floor(scaled * 100) / 100; }
-  const suffix = tier < SUFFIXES.length ? SUFFIXES[tier]!
-    : String.fromCharCode(97 + Math.floor((tier - SUFFIXES.length) / 26) % 26) + String.fromCharCode(97 + (tier - SUFFIXES.length) % 26);
-  const d = shown >= 100 ? 0 : shown >= 10 ? 1 : 2;
-  return `${sign}${shown.toFixed(d)}${suffix}`;
+  return sign + (n < 10_000 ? Math.floor(n + 1e-9).toLocaleString('en-US') : abbreviate(n));
 }
 
 /**

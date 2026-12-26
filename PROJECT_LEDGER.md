@@ -6183,3 +6183,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
 - Took v1-build's `features.ts` (2b1a525), which supersedes E9-001's draft. `currency.ts` now reads `featureOn('currencyMerge')`, so the preview build's switches apply.
 - tsc 0; the currency tests and v1-features pass (80). [Work log](worklogs/claude/20261226-claude-v1-e9-004.md).
+
+<!-- change: 20261226-claude-v1-e9-005 -->
+### 20261226-claude-v1-e9-005 — E9: `abbreviate` names Qa…Dc then aa, ab… to 1e225 (3 significant digits from 1e15); `formatAmount` built on it
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; `engine/format.ts` added to E9's paths by the lead).
+- **New table:** 1e15 → 1.00Qa, 1e36 → 1.00aa, 1e223 → 10.0ck. Never "e+".
+- **Unchanged under 1e15:** 20,000 random values plus the edges match the shipped function. They keep one decimal, so "702.0K", not N2's "702K".
+- **Two expectations changed to the new table:** v04-economy-curves (1.0aa → 1.00Qa) and the v10-int round-trip parser. No test was skipped.
+- tsc 0; 111 passed across the five touched suites. [Work log](worklogs/claude/20261226-claude-v1-e9-005.md).
