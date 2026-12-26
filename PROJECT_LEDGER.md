@@ -8658,3 +8658,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-013 -->
 ### 20261226-claude-v1-s2-013 — S2: Q1-018 found and fixed: the ember layer overflowed the shell, and overflow: hidden let script scroll it sideways
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). `main.v4-app { overflow: clip }` plus an e2e that fails without it. CSS only. [Work log](worklogs/claude/20261226-claude-v1-s2-013.md).
+
+<!-- change: 20261226-claude-v1-s2-014 -->
+### 20261226-claude-v1-s2-014 — S2: Risky or worse leads with the single best fix (BestFix; first-raid card), for Defend and Dungeons to reuse
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), urgent via I1. Presentation and one-tap wiring of existing advice only. [Work log](worklogs/claude/20261226-claude-v1-s2-014.md).

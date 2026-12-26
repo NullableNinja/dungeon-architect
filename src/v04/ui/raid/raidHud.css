@@ -210,3 +210,6 @@
 .v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary .s2-roll-sub { font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--v2-cream-92); }
 .s2-board-host { display: contents; }
 .v5-raid .s2-chip[data-hint] small { color: var(--role-select); font-weight: 900; }
+/* the clamped premise: the vertical space is border, not padding, so a fourth line never shows through it */
+.v5-raid .s2-first .vg-premise { padding-block: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.v6-raid-mode .v5-raid .s2-dock .v5-roll[data-starting] .s2-roll-sub { color: var(--s2-ink-2); }
