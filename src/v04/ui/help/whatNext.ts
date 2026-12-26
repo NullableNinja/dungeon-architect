@@ -52,8 +52,11 @@ const dname = (c: CompanyState, n: number) => { const d = c.dungeons.find(x => x
  * room drawer's own "Move X here" picks from a crowded boss room). Without a spare, a free hire; else the engine's row.
  */
 function bossFix(c: CompanyState, s: NextStep): NextStep | null {
-  if (!s.id.startsWith('boss-desk:') || !('boss' in s.go)) return null;
-  const { boss: gate, n } = s.go;
+  if (!s.id.startsWith('boss-desk:')) return null;
+  // The row's id is `boss-desk:<n>:<gate>`; H1's now card (ux2/nowSteps, Q1-004) may already have turned its `go` into a one-tap hire.
+  const [, nText, gateText] = s.id.split(':');
+  const n = Number(nText), gate = gateText as BossGate;
+  if (!Number.isFinite(n) || !(gate in GATE_NAME)) return null;
   if (idleMonsters(c).length > 0) return null;
   const spare = spareGuard(c, n, gate);
   if (spare) {
