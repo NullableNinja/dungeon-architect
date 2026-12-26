@@ -6256,3 +6256,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - `data-intro="town-tavern"` is on the Tavern's Go in.
 - The facade is larger and the middle place's windows are warmer. The S skyline strips are drawn when present.
 - Gates: tsc 0; vitest 2,598 passed; full phone e2e 78/78. [Work log](worklogs/claude/20261226-claude-v1-town-007.md).
+
+<!-- change: 20261226-claude-v1-town-008 -->
+### 20261226-claude-v1-town-008 — Town: mustard to-dos, a factual Dungeons line, the tour and Handbook copy; Q1-011 answered
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- I1's notes:
+  - the street head's to-do count is now mustard ink;
+  - the Dungeons card reads "N supervisors on duty".
+- The Town tour and the Handbook's Town page use LANGUAGE names. These are S6's files; I1 relayed the hand-off.
+- Q1-011 was found on v0.31's old street. The rebuild has no facade labels, and its Directory marks the to-dos.
+- Gates: tsc 0; vitest 2,598 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-008.md).

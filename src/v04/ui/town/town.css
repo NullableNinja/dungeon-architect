@@ -119,7 +119,7 @@
 
 /* the head and the place card are the kit's (StreetHead, .k-place); the Town adds its stacking, the to-do colour and placement */
 .tw > .k-head { position: relative; z-index: 3; box-shadow: inset 0 -1px 0 var(--edge-dk), var(--tw-head-shade); }
-.tw-line b { color: var(--role-danger-ink); }
+.tw-line b { color: var(--role-reward-ink); } /* to-dos are mustard, like the arrows' counts; red is for alarms */
 .tw-ticket { flex: none; position: relative; z-index: 3; margin: var(--s2); min-height: 124px; }
 .tw-card-copy { min-width: 0; animation: tw-in var(--m-base) var(--e-out); }
 .tw-name { display: block; font: 400 var(--t-display)/1 var(--f-brush); color: var(--tw-ink); }
