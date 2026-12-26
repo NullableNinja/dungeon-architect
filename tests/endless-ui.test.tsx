@@ -13,6 +13,7 @@ import { postOf } from '../src/v04/engine/dungeon';
 import { endlessCrew, endlessDungeon, endlessHolds, endlessShim, endlessUnshim, openEndless } from '../src/v04/engine/endless';
 import { EndlessCard, EndlessScreen } from '../src/v04/ui/endless/EndlessScreen';
 import type { Act } from '../src/v04/ui/act';
+import previewEntry from '../src/v04/ui/endless/previewEntry';
 
 const load = (): CompanyState => ({ ...decodeSave(readFileSync('tests/fixtures/saves/8h.json', 'utf8')), raid: null, lastOutcome: null });
 let live: CompanyState;
@@ -120,5 +121,16 @@ describe('the floor plan is the Remodel editor, on the Endless plan', () => {
     expect(m.host.querySelector('[data-renovate]')).toBeNull(); // the shape comes with the board
     expect(errors).toEqual([]);
     m.done();
+  });
+});
+
+describe('the preview hub entry', () => {
+  it('is the endless switch’s entry and renders the Endless home', () => {
+    expect(previewEntry).toMatchObject({ id: 'endless', order: 30, label: 'Endless Dungeon' });
+    const host = document.createElement('div'); document.body.append(host);
+    const root = createRoot(host);
+    reactAct(() => root.render(<>{previewEntry.render({ company: load(), act: () => undefined, onClose: () => undefined })}</>));
+    expect(host.querySelector('[data-endless-open]')).not.toBeNull();
+    reactAct(() => root.unmount()); host.remove();
   });
 });
