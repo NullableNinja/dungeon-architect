@@ -5426,3 +5426,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - Idle crew: 11 at 3 h, 9 at 8 h, 46 at 40 h.
   - Playwright 390×844 screenshots pass the kit's automatic checks, except the word budgets.
 - **Open:** doc 70's curve (pay is draft numbers); Tommy's ten decisions (doc 71 §7). [Work log](worklogs/claude/20261226-claude-endless-001.md).
+
+<!-- change: 20261226-claude-endless-002 -->
+### 20261226-claude-endless-002 — Endless Dungeon: raider HP scaled for one real lap (Lane 5's proposal folded in)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Lane 5's audit: today's Takeover raider is beaten to 100% in lap 1 at 20 h (489.7K HP, about 8 rolls).
+- Doc 71 §2.2 now has the raider floor walk one lap with 3× today's HP × `floorMult`. Guard: full power reaches 100% on fewer than 1 in 4 raider floors (draft number for the balance runner). [Work log](worklogs/claude/20261226-claude-endless-002.md).
