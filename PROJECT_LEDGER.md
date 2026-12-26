@@ -6116,3 +6116,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b, `claude/v1-e3b`). Doc 72 phase 2, as recommended.
 - New pure modules in `src/v04/engine/liveEvents/events/`, each play on its own seeded stream; nothing imports them yet (E3's core wires them), so replays and golden saves are unchanged.
 - Evidence: tsc 0; `tests/liveEvents-games.test.ts` 24 passed. [Work log](worklogs/claude/20261226-claude-e3b-001.md).
+
+<!-- change: 20261226-claude-e3b-002 -->
+### 20261226-claude-e3b-002 — E3b: `ui/liveEvents` joins the system-lint directories (one line in tests/v1-system-lint.test.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Separate small commit for the lead to review: new live-events sheets live under `src/v04/ui/liveEvents/` and meet the token-only lint. [Work log](worklogs/claude/20261226-claude-e3b-002.md).
