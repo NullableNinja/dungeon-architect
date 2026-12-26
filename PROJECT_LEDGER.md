@@ -8390,3 +8390,13 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-017 -->
 ### 20261226-claude-v1-e6-017 — E6: established companies are never offered the orientation or the walkthrough
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Q1 found the orientation offer on the 20 h save (rank 7). With the `intro` switch on, a company at rank 2+ or with any dungeon cleared now has the orientation offer marked seen (`quietVeterans`, run in `introSync`; exported for I2 to also run on load). The walkthrough was already new-company-only. Banner priority sent to S7 and S6. Evidence: tsc 0; vitest 2652 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-017.md).
+
+<!-- change: 20261226-claude-v1-e8-009 -->
+### 20261226-claude-v1-e8-009 — E8: the rank card's goal line names the next rank with a time estimate
+- Date: 2026-12-26 UTC. Actor: Claude (E8, for the lead; supports Q2's "2 h or less a rank" guard).
+- New in promotion.ts:
+  - `promotionEta`: the training gold still to find over the frontier raid gold plus supervisor pay, or the review raids owed, whichever is longer;
+  - `rankGoalLine`: "Rank 5: about 40 min of training", "… is ready", or the caps' whyCapped line;
+  - `etaText`.
+- Training prices are read live, so E1b's flattening shows up automatically.
+- Evidence: tsc 0; vitest 3344 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-009.md).
