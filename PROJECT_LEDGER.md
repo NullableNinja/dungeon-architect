@@ -9576,6 +9576,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-q3 @ a39cc602 (allJs ≤ 950,000, allCss ≤ 156,000), v1-town @ 9af091b2 and s2 @ 74aadcc6; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3543 passed, 0 failed; bundle gzip entryJs 568,780/575,000, entryCss 106,393/108,000, allJs 880,598/950,000, allCss 142,223/156,000; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-018.md).
 
+<!-- change: 20261226-claude-v1-i2-039 -->
+### 20261226-claude-v1-i2-039 — I2 wiring: merge claude/v1-build d9bb42e (single base)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `d9bb42e` (fast-forwarded by the lead to claude/v1-demo, containing every branch). Only the ledger conflicted; the merged tree is identical to v1-build's (`git diff --quiet HEAD origin/claude/v1-build`). Gates: tsc 0; vitest 264 files / 3543 passed / 189 skipped / 0 failed. LONG_GUARDS: 68 passed, 1 FAILED, from the base itself: tests/v10-balance.test.ts "every envelope opened (greedy directives): the continuous and idle guards still hold", `expect(cont.ratio).toBeLessThanOrEqual(1.2)` received 1.3 (deterministic; reproduced alone). Reported to the lead and Q2; not reverted, since the tree equals the single base. [Work log](worklogs/claude/20261226-claude-v1-i2-039.md).
 <!-- change: 20261226-claude-e3-034 -->
 ### 20261226-claude-e3-034 — E3: retire the floating Events launcher (S7's place is the way in); preview layout measured on d9bb42ef
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
@@ -9650,3 +9654,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-018 -->
 ### 20261226-claude-v1-e6-018 — E6: town.e2e "opens on the free hire" with the walkthrough on
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Branch fast-forwarded to claude/v1-build d9bb42ef. With `intro` on, the Town shows only Dungeons until the walkthrough's Tavern beat, by design. The spec now skips the tour, flushes the save and reloads under `featureOn('intro')`, then asserts the free hire as before. The coach layer ignores targets scrolled off sideways. Evidence: town.e2e phone 2 passed with and without `VITE_PREVIEW=1`; tsc 0; intro tests 24 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-018.md).
+
+<!-- change: 20261226-claude-v1-i2-040 -->
+### 20261226-claude-v1-i2-040 — I2 wiring: merge E3 launcher retirement
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E3 `05f6e49` (v1-build d9bb42e + the floating Events launcher retired; S7's place is the way in; board 56.8% at 390×844 with an event running). Gates: tsc 0; vitest 264 files / 3544 passed / 189 skipped / 0 failed. LONG_GUARDS not rerun (UI only); the base's v10-balance greedy-directives ratio (1.3 vs 1.2) is ruled to ≤ 1.45× by the lead, with Q2's test-only re-rule landing on v1-build. [Work log](worklogs/claude/20261226-claude-v1-i2-040.md).
