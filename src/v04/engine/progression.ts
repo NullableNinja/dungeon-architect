@@ -34,7 +34,7 @@ import type { DungeonState } from './dungeon';
 import { finiteCap } from './finite';
 import { attributeCost, gearLevelCost } from './economy';
 import { managerLevelCost, raidPot, upgradeCost } from './data05';
-import { deepestCleared, partnerRules } from './buyout';
+import { deepestCleared, newMarketLine, partnerRules } from './buyout';
 import { boardScore, REMODEL_CHECK } from './remodel';
 import { partnersView } from './partners';
 import { CORES, type CoreId } from './types';
@@ -118,6 +118,8 @@ export interface PartnersEstimate {
   chip: string;
   /** The estimate line: "Sell now: +34 partners → +102% on all gold, XP and monster stats (×2.02)". */
   sellNow: string;
+  /** For the Buyout ceremony: "The new market: prices and pay now scale by dungeon." when this sale moves the company onto economy v2; '' otherwise. */
+  newMarket: string;
 }
 
 // ---------------------------------------------------------------- the curve
@@ -289,5 +291,5 @@ export function partnersEstimate(state: CompanyState): PartnersEstimate {
   const bonus = Math.round((multNow - 1) * 100);
   const chip = !unlocked && held === 0 ? `Investors: D${p.unlockDungeon}` : held === 0 ? `Partners 0 · offer +${offer}` : `Partners ${held.toLocaleString('en-US')} · +${fmtPct(bonus)}`;
   const sellNow = offer > 0 ? `Sell now: +${offer.toLocaleString('en-US')} partners → +${fmtPct((multAfter - 1) * 100)} on all gold, XP and monster stats (×${multAfter.toFixed(2)})` : `Investors make an offer once Dungeon ${p.unlockDungeon} is cleared.`;
-  return { held, offer, multNow, multAfter, gainPct, worthIt, unlockDungeon: p.unlockDungeon, unlocked, worthItAt, chip, sellNow };
+  return { held, offer, multNow, multAfter, gainPct, worthIt, unlockDungeon: p.unlockDungeon, unlocked, worthItAt, chip, sellNow, newMarket: newMarketLine(state) };
 }
