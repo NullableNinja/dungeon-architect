@@ -57,6 +57,11 @@ export interface HelpMenuProps {
    * absent: during Dungeon 1 the walkthrough is the only guide voice). Search, settings and the help rows stay.
    */
   showNext?: boolean;
+  /**
+   * H1 h1-013 (lead: S6 shows it): engine/advice.ts `strengthNote(c, n)`, once it reaches the base. After a loss, when no
+   * fix lifts the odds band, its `line` heads the hub. Read only while the Menu is open and no raid runs (15–80 ms cold).
+   */
+  strengthNote?: (c: CompanyState, n: number) => { line: string } | null;
   /** Fixed time and day (tests and shots); live by default. */
   now?: number;
   today?: string;
@@ -88,6 +93,8 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
   useMusicRoute('menu'); // E7: the hub has the menu music while it is open
   // E6: during the Dungeon 1 walkthrough the answer is absent unless the caller says otherwise (hidden means absent).
   const showNext = p.showNext ?? introAllows(p.company, 'next_step');
+  const lost = !p.company.raid && p.company.lastOutcome && !p.company.lastOutcome.won ? p.company.lastOutcome.dungeon : null;
+  const note = useMemo(() => { if (lost === null || !p.strengthNote) return null; try { return p.strengthNote(p.company, lost); } catch { return null; } }, [p.company, lost, p.strengthNote]);
   const answer = useMemo(() => whatNext(p.company, p.now ?? Date.now(), p.today ?? localDateKey(new Date()), { ready: typeof p.ready === 'function' ? p.ready(p.company) : p.ready }), [p.company, p.now, p.today, p.ready]);
   const run = (s: NextStep) => {
     play('tap'); p.onClose();
@@ -101,6 +108,7 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
     <label className="hh-search">{img('help')}
       <input ref={input} type="search" placeholder="Find a room or a rule" aria-label="Find a room or a rule" value={q} onChange={e => setQ(e.target.value)} data-help-search />
     </label>
+    {!q.trim() && note && <p className="hh-note" data-strength-note>{note.line}</p>}
     {!q.trim() && showNext && <NextCard answer={answer} onRun={run} />}
     <Suspense fallback={null}>
       <HubMoreLazy company={p.company} q={q} quick={p.quick} onQuick={p.onQuick} onGo={t => { p.onClose(); p.go(t); }} onRule={page => { p.onClose(); p.onHandbook(page); }}

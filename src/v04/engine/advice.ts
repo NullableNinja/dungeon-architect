@@ -11,10 +11,11 @@ import { attributeCost, canPromote, rankCap } from './economy';
 import { buyAttribute, hire, hirePrice, promote, tavernRarities } from './actions';
 import { MAX_RANK } from './data';
 import { reviewRaids } from './data05';
-import { RAID, tempSalary } from './data05';
-import { capacity, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, tempsAt, tileUpgradeCost, upgradeTile, type Post } from './dungeon';
+import { RAID, raidIncomePerHour, tempSalary } from './data05';
+import { capacity, dungeonOf, emptyDesks, hireTemps, pendingIncome, postKey, postOf, postsOf, tempsAt, tileUpgradeCost, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { autoEquip } from './equip';
-import { dismissOutcome, previewGateBattle, startRaid } from './raid';
+import { dismissOutcome, startRaid } from './raid';
+import { nextRaidOdds, ODDS_CANDIDATES, type RaidOdds } from './odds';
 import { hireCostFor, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { fullAmount } from './format'; // v0.10-int
 import { monsterRarity } from './recruit';
@@ -60,35 +61,7 @@ export function crewPower(c: CompanyState, n: number): number {
 }
 
 // ---------- H1 (20261226-claude-h1-009, the lead's ruling): the odds of the next raid ----------
-/** Test raids per read when ranking fixes. */
-export const ODDS_SIMS = 8;
-export interface RaidOdds { /** Share (0-1) of test raids the crew wins. */ win: number; /** Mean share (0-1) of the party's HP the boss rooms take. */ worn: number }
-/**
- * The odds of the next raid at dungeon n, from the threat read's own test fights (`previewGateBattle`), chained: the
- * party meets the Mini-boss, the Mid-boss and the Heart in turn, carrying its HP from one fight to the next (an empty
- * boss room lets it walk past). A test raid is a win when the party is downed. Null when no raid can start.
- */
-export function nextRaidOdds(c: CompanyState, n: number, sims = ODDS_SIMS): RaidOdds | null {
-  const started = scratchRaid(c, n);
-  const r0 = started?.raid;
-  if (!started || !r0) return null;
-  const max = r0.heroes.reduce((t, h) => t + h.maxHp, 0) || 1, start = r0.heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
-  let wins = 0, worn = 0;
-  for (let i = 0; i < sims; i++) {
-    let x = started, left = start;
-    for (const gate of BOSS_GATES.slice(r0.gatesDone)) {
-      const battle = previewGateBattle(x, gate, `${r0.seed}:h1-odds:${gate}:${i}`);
-      if (!battle) continue;
-      const heroes = x.raid!.heroes.map(h => ({ ...h, hp: Math.max(0, battle.finalHp[h.id] ?? h.hp) }));
-      left = heroes.reduce((t, h) => t + h.hp, 0);
-      x = { ...x, raid: { ...x.raid!, heroes } };
-      if (left <= 0) break;
-    }
-    if (left <= 0) wins += 1;
-    worn += Math.min(1, Math.max(0, (start - left) / max));
-  }
-  return { win: wins / sims, worn: worn / sims };
-}
+export { nextRaidOdds, ODDS_SIMS, type RaidOdds } from './odds';
 /** The odds band (Long odds 0 · Even odds 1 · Likely win 2), on the forecast's final-gate cut-offs. */
 export const oddsBand = (win: number) => (win >= THREAT_CUTS.finalFavoured ? 2 : win >= THREAT_CUTS.finalEven ? 1 : 0);
 /**
@@ -100,6 +73,66 @@ export function strengthGap(c: CompanyState, n: number): number | null {
   const o = nextRaidOdds(c, n);
   if (!o || o.win >= THREAT_CUTS.finalEven) return null;
   return Math.round(10 / Math.max(0.05, o.worn)) / 10;
+}
+/**
+ * H1 (20261226-claude-h1-013, the lead's ruling): the honest line when no fix the player can afford lifts the odds
+ * above Long: the nearest real path, priced. "Long odds with any fix you can afford. Train Might +5 (420 gold), or earn
+ * it in about 6 min." Null unless the next raid reads Long odds and none of the listed fixes lifts the band.
+ */
+export interface StrengthNote { line: string; path: { title: string; gold: number; minutes: number } | null }
+const noteCache = new WeakMap<CompanyState, Map<number, StrengthNote | null>>();
+export function strengthNote(c: CompanyState, n: number): StrengthNote | null {
+  const hit = noteCache.get(c)?.get(n); if (hit !== undefined) return hit;
+  const note = noteFor(c, n);
+  let byN = noteCache.get(c); if (!byN) noteCache.set(c, byN = new Map());
+  byN.set(n, note);
+  return note;
+}
+function noteFor(c: CompanyState, n: number): StrengthNote | null {
+  if (c.raid) return null;
+  const base = nextRaidOdds(c, n);
+  if (!base || oddsBand(base.win) > 0) return null;
+  const lifts = (x: CompanyState) => { const o = nextRaidOdds(x, n); return !!o && oddsBand(o.win) > 0; };
+  for (const a of getStronger(c, n)) if (a.kind !== 'replay' && lifts(safe(a.apply)(c))) return null;
+  // Training, priced but not limited by the wallet: the fewest cheapest-first levels that lift the band.
+  const rich = { ...c, gold: Number.MAX_SAFE_INTEGER };
+  const all = trainCompany(rich);
+  if (all.levels > 0 && lifts({ ...all.company, gold: c.gold })) {
+    let lo = 1, hi = all.levels;
+    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (lifts({ ...trainCompany(rich, mid).company, gold: c.gold })) hi = mid; else lo = mid + 1; }
+    const t = trainCompany(rich, lo), raised = CORES.filter(k => t.company.attributes[k] > c.attributes[k]);
+    const title = raised.length === 1 ? `Train ${raised[0]![0]!.toUpperCase()}${raised[0]!.slice(1)} +${lo}` : `Train your company +${lo} levels`;
+    const short = Math.max(0, t.gold - c.gold), perMin = goldPerMinute(c, n);
+    const minutes = short > 0 ? Math.max(1, Math.ceil(short / Math.max(1, perMin))) : 0;
+    const line = short > 0 ? `Long odds with any fix you can afford. ${title} (${gold(t.gold)}), or earn it in about ${minutes} min.` : `Long odds as you stand. ${title} (${gold(t.gold)}) lifts them.`;
+    return { line, path: { title, gold: t.gold, minutes } };
+  }
+  // Even full training at this rank is not enough: promotion, priced (the training to the cap, the minutes to earn it,
+  // the review's wins still to come), or level the crew where it wins.
+  if (c.rank < MAX_RANK) {
+    const wins = Math.max(0, reviewRaids(c.rank) - c.counters.raidsWon);
+    const short = Math.max(0, all.gold - c.gold), minutes = short > 0 ? Math.max(1, Math.ceil(short / Math.max(1, goldPerMinute(c, n)))) : 0;
+    const train = all.levels > 0 ? `Train to the cap (${all.levels} levels, ${gold(all.gold)}${minutes ? `, about ${timeText(minutes)} of income` : ''})` : 'You are at the cap';
+    const review = wins > 0 ? `, win ${wins} more raid${wins === 1 ? '' : 's'} for your review,` : '';
+    const line = `Long odds even with every training level at Rank ${c.rank}. ${train}${review} and file for promotion: the next rank raises the crew's stats.`;
+    return { line, path: all.levels > 0 ? { title: `Train to the cap and promote`, gold: all.gold, minutes } : null };
+  }
+  return { line: n > 1 ? `Long odds even fully trained. Raid Dungeon ${n - 1} to level the crew, then come back.` : 'Long odds even fully trained. Every raid trains the crew: keep raiding.', path: null };
+}
+/** "6 min", "2 h 10 min". */
+const timeText = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`);
+/**
+ * H1 (h1-014): gold per minute of play: the raid pot at dungeon n (`raidIncomePerHour`) plus every supervisor's pay for
+ * an hour of play (Branch Offices included), read from `pendingIncome` on a scratch hour.
+ */
+export function goldPerMinute(c: CompanyState, n: number): number {
+  const T = 1e12;
+  const active = { ...c, lastActive: T };
+  const passive = c.dungeons.reduce((t, d) => {
+    if (!d.manager) return t;
+    try { return t + pendingIncome(active, { ...d, lastClaim: T - 3_600_000, incomeDust: undefined, clockDebt: undefined } as DungeonState, T).gold; } catch { return t; }
+  }, 0);
+  return (raidIncomePerHour(n) + passive) / 60;
 }
 /** One number per read: the win share first, how hard the boss rooms hit as the tie-break. */
 const oddsValue = (o: RaidOdds) => o.win + o.worn / 100;
@@ -131,10 +164,10 @@ export function postIdle(c: CompanyState, n: number): CompanyState {
  * H1 (20261226-claude-h1-010): "Train your company": buy levels one at a time, always the cheapest attribute next (ties
  * in catalogue order), up to the rank cap, while the gold lasts. Returns the trained company, the levels and the gold.
  */
-export function trainCompany(c: CompanyState): { company: CompanyState; levels: number; gold: number; line: string } {
+export function trainCompany(c: CompanyState, maxLevels = Infinity): { company: CompanyState; levels: number; gold: number; line: string } {
   let x = c, levels = 0;
   const cap = rankCap(c.rank);
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 500 && levels < maxLevels; guard++) {
     const next = CORES.filter(k => x.attributes[k] + 1 <= cap).map(k => ({ k, cost: attributeCost(x.attributes[k] + 1, x.rank) })).filter(o => o.cost <= x.gold)
       .sort((a, b) => a.cost - b.cost || CORES.indexOf(a.k) - CORES.indexOf(b.k))[0];
     if (!next) break;
@@ -284,12 +317,15 @@ function scoredFixes(c: CompanyState, n: number): readonly Advice[] {
   // H1 (20261226-claude-h1-009, the lead's ruling): the fix is the action that improves the odds of the next raid most
   // per gold. Fixes that lift the odds band come first, then fixes that lift the odds at all, each by gain per gold;
   // the rest keep the power order. A fix that leaves the odds where they are never outranks one that moves them.
-  const base = c.raid ? null : nextRaidOdds(c, n);
+  // H1 (h1-014): no re-rank while the next raid already reads Likely win (the order matters little; it saves the reads).
+  const read = c.raid ? null : nextRaidOdds(c, n);
+  const base = read && oddsBand(read.win) < 2 ? read : null;
   const ranked = base ? byPower.map((a, i) => {
+    if (i >= ODDS_CANDIDATES) return { a, i, tier: 0, perGold: 0 };
     const o = nextRaidOdds(safe(a.apply)(c), n) ?? base;
-    // H1 (h1-010): a price under a tenth of the wallet counts as a tenth, so a full wallet buys the strongest fix rather
-    // than the cheapest crumb; a tight wallet still weighs every coin.
-    const lift = oddsValue(o) - oddsValue(base), price = Math.max((a.cost?.gold ?? 0) + (a.cost?.souls ?? 0) * 10, c.gold / 10);
+    // H1 (h1-010, h1-014): a price under a quarter of the wallet counts as a quarter, so a full wallet buys the strongest
+    // fix (a training round, the promotion) rather than the cheapest crumb; a tight wallet still weighs every coin.
+    const lift = oddsValue(o) - oddsValue(base), price = Math.max((a.cost?.gold ?? 0) + (a.cost?.souls ?? 0) * 10, c.gold / 4);
     const tier = oddsBand(o.win) > oddsBand(base.win) ? 2 : lift > 1e-9 ? 1 : 0;
     return { a, i, tier, perGold: lift / (price + 1) };
   }).sort((x, y) => y.tier - x.tier || (x.tier ? y.perGold - x.perGold : 0) || x.i - y.i).map(x => x.a) : byPower;

@@ -9,6 +9,7 @@ import { collectAll } from '../engine/away';
 import { dismissOutcome, startRaid } from '../engine/raid';
 import { autoStaff, breakRoom, relocateSource, relocateTeam } from '../engine/staffing';
 import { THREAT_LABEL, threatRead, type ThreatLevel } from '../engine/threat';
+import { nextRaidOdds, oddsLevel } from '../engine/odds'; // H1 (h1-016): one odds read everywhere
 import { BOSS_GATES, type BossGate } from '../engine/types';
 
 /** What tapping the Defend button does. */
@@ -68,7 +69,10 @@ export function previewRaid(c: CompanyState, n: number): { party: string; threat
   const reads = threatRead(raid);
   // Q1-003: "empty" is the board's read (the gate's posts), so Defend and the board cannot disagree. A gate the preview
   // could not simulate while the board shows someone on duty counts as the worst staffed read, Risky.
-  const threat = !reads.length ? null : emptyBossGate(c, n) ? 'unstaffed' : reads.some(t => !t.staffed) ? 'risky'
+  // H1 (20261226-claude-h1-016, the lead's ruling "one odds read everywhere"): otherwise the whole-raid read (scratch
+  // raids, engine/odds.ts), the band the statement's forecast and the HUD show; the gate reads only when it can't run.
+  const odds = !reads.length || emptyBossGate(c, n) ? null : nextRaidOdds(c, n);
+  const threat = !reads.length ? null : emptyBossGate(c, n) ? 'unstaffed' : odds ? oddsLevel(odds.win) : reads.some(t => !t.staffed) ? 'risky'
     : reads.some(t => t.level === 'risky') ? 'risky' : reads.some(t => t.level === 'even') ? 'even' : 'favoured';
   return { party: raid.raid!.info.name, threat };
 }

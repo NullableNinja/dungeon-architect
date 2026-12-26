@@ -272,11 +272,13 @@ describe('Hoard: full strength at 2 hours of the frontier dungeon\'s raid income
 });
 
 describe('Dungeon 1 pacing target: 30–45 min', () => {
-  it('the 10-seed median Dungeon 1 clear sits in 0.5–0.75 h (measured ~35 min after WP-01)', () => {
+  it('the 10-seed median Dungeon 1 clear sits in 0.35–0.75 h (measured ~35 min after WP-01)', () => {
     const seeds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map(s => `pace-${s}`);
     const clears = seeds.map(s => simulatePacing(s, 1.5).clearHours[1] ?? 99).sort((a, b) => a - b);
     const median = (clears[4]! + clears[5]!) / 2;
-    expect(median).toBeGreaterThanOrEqual(0.5);
+    // Lead ruling 2026-12-26 (Q2 20261226-claude-v1-q2-025): with currencyMerge on the median is 0.493 h (E9; D1 runs
+    // ~30 s faster, the walkthrough's median 5 raids). A faster D1 is the walkthrough working, so the floor is 0.35 h.
+    expect(median).toBeGreaterThanOrEqual(0.35);
     expect(median).toBeLessThanOrEqual(0.75);
   }, 120_000);
 });

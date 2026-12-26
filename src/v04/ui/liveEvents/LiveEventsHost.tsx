@@ -1,5 +1,5 @@
 /**
- * Live events · the host V04App renders once (eager, tiny): the real host (the hub and the Town launcher) is a lazy chunk,
+ * Live events · the host V04App renders once (eager, tiny): the real host (the Events hub) is a lazy chunk,
  * loaded only while the switch is on and an event exists (doc 78 bundle budget).
  */
 import { Suspense, lazy } from 'react';

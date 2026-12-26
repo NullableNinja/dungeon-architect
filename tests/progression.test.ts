@@ -6,6 +6,7 @@ import { RAID, managerLevelCost, raidPot, upgradeCost } from '../src/v04/engine/
 import { partnersView } from '../src/v04/engine/partners';
 import { buyoutShares, shareMult } from '../src/v04/engine/buyout';
 import { curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, scratchRead, softWall } from '../src/v04/engine/progression';
+import { V2_ACTIVE } from './econGate';
 
 // E1b (doc 78): the frozen option C selectors. Off = today's prices; on = one curve, a magnitude a dungeon.
 const saved = structuredClone({ ...ECON_V2 });
@@ -21,7 +22,7 @@ function withDungeons(n: number, clearedTo: number): CompanyState {
 const trapIndex = (c: CompanyState, n = 1) => c.dungeons[n - 1]!.tiles.findIndex(t => t.kind === 'trap' || t.kind === 'minion_room');
 
 describe('switch off: the game is unchanged', () => {
-  it('ships off', () => { expect(ECON_V2.enabled).toBe(false); });
+  it.skipIf(V2_ACTIVE)('ships off', () => { expect(ECON_V2.enabled).toBe(false); });
   it('levelCost is today\'s list price on every track that sells levels', () => {
     const c = withDungeons(3, 2), i = trapIndex(c, 2), tile = c.dungeons[1]!.tiles[i]!;
     for (const L of [2, 5, 17]) {

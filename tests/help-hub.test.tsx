@@ -3,6 +3,7 @@
 // game state, the Handbook asks every page as a question, and "Where did it go?" lists only moves in this build.
 // @ts-ignore -- Node built-in test fixtures
 import { readFileSync } from 'node:fs';
+import { staffAll as staffAllH1 } from '../src/v04/engine/staffing'; // H1 (h1-016)
 import { renderToStaticMarkup } from 'react-dom/server';
 import { act as reactAct } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -334,7 +335,10 @@ describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
 
 describe("Tommy's playtest: Risky leads with the best fix; a branch that pays back within the hour ranks", () => {
   it('when the next raid reads Risky, the answer leads with the engine\'s best fix (Get Stronger\'s pick)', () => {
-    const c = fixture('0.5h');
+    // H1 (h1-016, one odds read everywhere): 0.5h's next raid reads Even on the whole-raid read (50%); 1h's reads Risky
+    // (0%). Its lost report is cleared so the after-a-loss row (h1-010) does not lead, and its one idle monster is posted
+    // so the free post-idle row does not either; 5,000 gold so Get Stronger has a fix to compare with.
+    const c = { ...staffAllH1(fixture('1h')).company, lastOutcome: null, gold: 5000 };
     const base = { ...c, lastOutcome: null };
     expect(previewRaid(base, frontierOf(base).n)?.threat).toBe('risky');
     const a = whatNext(c, NOW, TODAY);
@@ -409,5 +413,32 @@ describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyF
   it('V04App passes the engine prompt to HelpMenu', () => {
     const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
     expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
+  });
+});
+
+describe('lead ruling (H1 h1-010): after a loss the engine\'s first row is not overridden', () => {
+  it('the boss-room override runs only when no loss is waiting', () => {
+    const c = newCompany('s6-ruling', 0);
+    expect(whatNext(c, NOW, TODAY).step!.id).toMatch(/^boss-move:/); // no loss: the one-tap move
+    const lost = { ...c, lossStreak: 1 };
+    const a = whatNext(lost, NOW, TODAY);
+    expect(a.step!.id.startsWith('boss-move:')).toBe(false); // the engine's own first row leads
+    expect(a.step!.id).toBe(uxNextSteps(lost, NOW, TODAY, 1)[0]!.id);
+  });
+});
+
+describe('H1 h1-013: the strength note heads the hub after a loss', () => {
+  const props = { act: noop, go: noop, quick: { textSize: 'normal' as const, sound: true, motion: 'full' as const }, onQuick: noop, onSettings: noop, onHandbook: noop, onAtoZ: noop, onClose: noop, onMoved: noop, now: NOW, today: TODAY };
+  it('shows the note line only after a loss and outside a raid', () => {
+    const c = fixture('state-outcome');
+    let reads = 0;
+    const strengthNote = () => { reads++; return { line: 'Long odds: no fix lifts this raid. Train for 12 min, then try.' }; };
+    const lost = { ...c, lastOutcome: { ...c.lastOutcome!, won: false } };
+    expect(renderToStaticMarkup(<HelpHub company={lost} {...props} strengthNote={strengthNote} />)).toContain('data-strength-note');
+    expect(reads).toBe(1);
+    const won = { ...c, lastOutcome: { ...c.lastOutcome!, won: true } };
+    expect(renderToStaticMarkup(<HelpHub company={won} {...props} strengthNote={strengthNote} />)).not.toContain('data-strength-note');
+    expect(renderToStaticMarkup(<HelpHub company={fixture('raid-roll')} {...props} strengthNote={strengthNote} />)).not.toContain('data-strength-note');
+    expect(reads).toBe(1); // never read after a win or in a raid
   });
 });

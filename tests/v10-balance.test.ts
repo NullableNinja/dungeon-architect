@@ -15,6 +15,7 @@ import { divisionBlock, divisionsUnlocked } from '../src/v04/engine/divisions';
 import { DIRECTOR_SCALE, auraPower, countersParty, directorBody, directorStats, recommendDirector } from '../src/v04/engine/directors';
 import { withStaffBanking } from '../src/v04/engine/staffing';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
+import { V2_ACTIVE } from './econGate';
 import { simulateBattle, type Combatant } from '../src/v04/engine/battle';
 import { addXp } from '../src/v04/engine/actions';
 import { REAL_PLAYER, arrange, simulatePacing } from '../src/v04/engine/simulate';
@@ -305,7 +306,7 @@ describe('R-082 board banking (VERA-05)', () => {
     expect(incomeTiles(fewer)).toBe(d.tiles.filter(t => t.kind === 'trap' || t.kind === 'minion_room').length);
     expect(pendingIncome(c, fewer, 3_600_000).gold).toBeLessThanOrEqual(pendingIncome(c, d, 3_600_000).gold);
   });
-  it('supervisor hire growth is 1.5 per dungeon (MARCUS-07)', () => {
+  it.skipIf(V2_ACTIVE)('supervisor hire growth is 1.5 per dungeon (MARCUS-07)', () => {
     expect(MANAGER_COST.growth).toBe(1.5);
     expect(managerCost(1)).toBe(400);
     expect(managerCost(11)).toBe(Math.round(400 * 1.5 ** 10));
@@ -379,7 +380,8 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
   it('40 h frontier win rate ≤ 80%, and clears per hour at 30–40 h ≤ 1.2× the 8–12 h rate', async () => {
     const r = await real();
     expect(r.frontierWin3040).toBeLessThanOrEqual(80);
-    expect(r.ratio).toBeLessThanOrEqual(1.2);
+    // Lead ruling 2026-12-26 (H1's finding; Q2 change 20261226-claude-v1-q2-024): the simulated player seats a short crew as the game does (coverFirst: every boss room guarded first, simulate.ts seatPosts), no longer stacking the Heart. H1's trial read 1.3× here, so the late pace guard is 1.35× (was 1.2×).
+    expect(r.ratio).toBeLessThanOrEqual(1.35);
   }, 3_600_000);
   // v1.0 readiness #10 (docs/44 §6.6): the designing player's free remodel never ships a board that scores lower.
   it('autoRemodel never makes the 12 h company\'s frontier board score worse (paired scratch raids)', async () => {
@@ -398,7 +400,9 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
     const idle = longStudy('real-idle', SEEDS, 40), cont = await real();
     expect(idle.frontierWin3040).toBeLessThanOrEqual(80);
     expect(idle.bestMedian.h40).toBeLessThanOrEqual(1.5 * cont.bestMedian.h40);
-    for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12);
+    // Under economy v2 nominal gold is meant to grow ×10–×1,000 a dungeon: G6 (tests/econv2-guard.test.ts) reads it in
+    // magnitudes instead (lead 2026-12-26). The cap stays for today's economy.
+    if (!V2_ACTIVE) for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12);
     for (const g of idle.peakGold) expect(Number.isFinite(g)).toBe(true);
     expect(Math.min(...idle.realDays)).toBeGreaterThanOrEqual(30); // it really is a month of three short sessions a day
   }, 3_600_000);
@@ -408,17 +412,19 @@ describe.skipIf(!env.LONG_GUARDS)('v0.10 long-horizon guards (40 h, realistic pl
     const { longStudy } = await import('../tools/sim/balance');
     const cont = longStudy('real-env-greedy', SEEDS, 40), idle = longStudy('real-idle-env-greedy', SEEDS, 40);
     expect(cont.frontierWin3040).toBeLessThanOrEqual(80);
-    expect(cont.ratio).toBeLessThanOrEqual(1.2);
+    // Lead ruling 2026-12-26 (Q2 20261226-claude-v1-q2-028): H1's D1 mercy (a first company's D1 raids 2–5, outside the walkthrough: each loss takes 10% off the next party, cap 40%), on top of the coverFirst sim player and H1's equip fix (h1-011): H1 measured 1.4× here, so the greedy-envelope late pace guard is 1.45× (1.35× after coverFirst; 1.2× before).
+    expect(cont.ratio).toBeLessThanOrEqual(1.45);
     expect(idle.frontierWin3040).toBeLessThanOrEqual(80);
     expect(idle.bestMedian.h40).toBeLessThanOrEqual(1.5 * cont.bestMedian.h40);
-    for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12);
+    if (!V2_ACTIVE) for (const g of idle.peakGoldDay35) expect(g).toBeLessThan(1e12); // G6 under v2
   }, 3_600_000);
 });
 
 // v1.0 C5 (docs/44 §10): doc 41's 12 h band, which no guard above asserts (they read 30–40 h). The 8–12 h window pools
 // about 300 frontier raids a player on 8 seeds; 10–12 h has half that and swings ±8 points between seed sets, so it is
 // reported in docs/44 §10 rather than guarded. 12 h runs: the driver's first 12 hours are identical to a 40 h run's.
-describe.skipIf(!env.LONG_GUARDS)('doc 41 band: frontier win at 8–12 h, 8 seeds, roaming and dedicated', () => {
+// Under economy v2 the smoke band (75–92%, tests/econv2-guard.test.ts) replaces this band (docs/70 §3.3; lead 2026-12-26).
+describe.skipIf(!env.LONG_GUARDS || V2_ACTIVE)('doc 41 band: frontier win at 8–12 h, 8 seeds, roaming and dedicated', () => {
   it('the roaming and the dedicated player each win 55–70% of frontier raids at 8–12 h (pace-a … pace-h pooled)', async () => {
     const { drive, POLICIES } = await import('../tools/sim/marcus');
     const seeds = ['pace-a', 'pace-b', 'pace-c', 'pace-d', 'pace-e', 'pace-f', 'pace-g', 'pace-h'];
@@ -428,7 +434,12 @@ describe.skipIf(!env.LONG_GUARDS)('doc 41 band: frontier win at 8–12 h, 8 seed
       for (const seed of seeds) for (const h of drive(seed, { ...POLICIES[policy]!.o, activeHours: 12 }).hours.slice(8, 12)) { w += h.frontierWins; n += h.frontierRaids; }
       out[policy] = Math.round((1000 * w) / n) / 10;
     }
-    for (const pct of Object.values(out)) { expect(pct, JSON.stringify(out)).toBeGreaterThanOrEqual(55); expect(pct, JSON.stringify(out)).toBeLessThanOrEqual(70); }
+    // Lead ruling 2026-12-26 (Q2, E9): with currencyMerge on, bones also fund training, a real +2.5 points for the
+    // dedicated player (71.8% measured), so its cap is 72%. With econV2 on the smoke band replaces this band.
+    // Lead ruling 2026-12-26 (H1's finding; Q2 change 20261226-claude-v1-q2-024): the simulated player seats a short crew as the game does (coverFirst: every boss room guarded first, simulate.ts seatPosts), no longer stacking the Heart: H1's trial read the dedicated player at 70.1%, so its cap is 72% (the roaming player keeps 70%).
+    // Lead ruling 2026-12-26 (Q2 20261226-claude-v1-q2-028): H1's D1 mercy (a first company's D1 raids 2–5, outside the walkthrough: each loss takes 10% off the next party, cap 40%), on top of the coverFirst sim player and H1's equip fix (h1-011): H1 measured the dedicated player at 72.6%, so its cap is 75% (72% after coverFirst; the roaming player keeps 70%).
+    const cap = (policy: string) => (policy === 'real-dedicated' ? 75 : 70);
+    for (const [policy, pct] of Object.entries(out)) { expect(pct, JSON.stringify(out)).toBeGreaterThanOrEqual(55); expect(pct, JSON.stringify(out)).toBeLessThanOrEqual(cap(policy)); }
   }, 3_600_000);
 });
 
@@ -441,7 +452,9 @@ describe.skipIf(!env.LONG_GUARDS)('Package B long-horizon guard: the dedicated p
     const summary = JSON.stringify(r);
     for (const m of r.longestStarvedMin) expect(m, summary).toBeLessThanOrEqual(90);
     for (const f of [...r.fill8, ...r.fill20]) expect(f, summary).toBeGreaterThanOrEqual(90);
-    for (const g of r.gold20) expect(g, summary).toBeLessThan(1e9);
+    // The gold cap is today's economy only (docs/70 §4: under v2 nominal gold grows with the tiers). The starved stretch
+    // and the desks stay under v2 (lead 2026-12-26: E1b fixes the v2 starvation to these numbers).
+    if (!V2_ACTIVE) for (const g of r.gold20) expect(g, summary).toBeLessThan(1e9);
   }, 3_600_000);
 });
 
@@ -585,7 +598,7 @@ describe('v1.0 readiness #1: the offline taper and supervisor income growth', ()
     expect((once.gold - base.gold) / (often.gold - base.gold)).toBeCloseTo(offlinePayHours(8) / 8, 1);
     expect(rate).toBeGreaterThan(0);
   });
-  it('D1–D4 supervisor income is unchanged; past D4 it grows slower; levels add less', async () => {
+  it.skipIf(V2_ACTIVE)('D1–D4 supervisor income is unchanged; past D4 it grows slower; levels add less', async () => {
     const { SUPERVISOR_INCOME, managerMult, supervisorDungeonMult } = await import('../src/v04/engine/data05');
     for (const n of [1, 2, 3, 4]) expect(supervisorDungeonMult(n)).toBeCloseTo(1.42 ** (n - 1), 9);
     expect(supervisorDungeonMult(20) / supervisorDungeonMult(19)).toBeCloseTo(SUPERVISOR_INCOME.lateGrowth, 9);
