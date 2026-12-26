@@ -42,7 +42,7 @@
     states: [['locked', 'Locked (fresh)'], ['3h', '3 h · 2 branches'], ['20h', '20 h · 12 branches'], ['40h', '40 h · 27 branches'], ['proposal', 'Batch 1 (proposal)']],
     render(state, _d, K) {
       const save = SAVE[state], d = D(save);
-      const head = (back) => `<div class="ds-app l4-drill">${K.hud({ rank: d.rank, ring: 0.3, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('HQ', 'Branch Offices', { backHref: room('hq', back) })}<div class="ds-body-host"><section class="k-room is-paper">`;
+      const head = (back) => `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.3, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('HQ', 'Branch Offices', { backHref: room('hq', back) })}<div class="ds-body-host k-titled"><section class="k-room is-paper">`;
       const tail = `</section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
       if (state === 'locked') return head('fresh') + `<div class="k-scroll"><div class="ds-empty" style="padding-top:var(--s5)">${K.icon('ui/bust-supervisor-basement.webp', '')}<p class="ds-title">Opens with your first cleared dungeon</p><p class="k-why">A cleared dungeon becomes a branch. Hire it a supervisor and it earns gold while you are away.</p></div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 1<span class="k-btn-sub">Clear it to open your first branch</span></button></div>` + tail;
       const s = sess('bo-' + state, () => ({ win: '1', filter: 'all', more: false, total: d.branches.total, gold: d.gold, done: false }));
@@ -53,11 +53,11 @@
       const prop = state === 'proposal';
       const rowHtml = list.map((r) => {
         const toX2 = r.milestone - r.level, prog = 1 - toX2 / 10;
-        if (r.state === 'unsupervised') return `<div class="bo-row is-none">${bust(r.theme, K)}<div><span class="ds-title">D${r.n} ${K.esc(r.name)}</span><span class="k-row-m">No supervisor · earns nothing</span></div><button type="button" class="ds-btn ${r.hire <= s.gold ? 'ds-btn--buy' : 'ds-btn--secondary'} ds-press k-stack" data-act="hire" data-n="${r.n}" ${r.hire > s.gold ? 'aria-disabled="true"' : ''}>Hire supervisor<span class="k-btn-sub">${K.fmt(r.hire)} gold</span></button></div>`;
+        if (r.state === 'unsupervised') return `<div class="bo-row is-none">${bust(r.theme, K)}<div><span class="ds-title">D${r.n} ${K.esc(r.name)}</span><span class="k-row-m">No supervisor · earns nothing</span></div><button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-act="hire" data-n="${r.n}" ${r.hire > s.gold ? 'aria-disabled="true"' : ''}>Hire supervisor<span class="k-btn-sub">${K.fmt(r.hire)} gold</span></button></div>`;
         const short = r.buyCost > s.gold;
         const gate = prop && r.level >= 8 && r.n % 3 === 0; // illustration only: rows at a grade gate under batch 1
-        const btn = gate ? `<button type="button" class="ds-btn ds-btn--buy ds-press k-stack" data-toast="Proposal: a promotion doubles this branch’s takings">Promote · ×2<span class="k-btn-sub">¾ h of takings</span></button>`
-          : `<button type="button" class="ds-btn ${short ? 'ds-btn--secondary' : 'ds-btn--buy'} ds-press k-stack" data-act="level" data-n="${r.n}" ${short ? 'aria-disabled="true"' : ''}>+${r.buyCount} Lv<span class="k-btn-sub">${K.fmt(r.buyCost)} gold</span></button>`;
+        const btn = gate ? `<button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-toast="Proposal: a promotion doubles this branch’s takings">Promote · ×2<span class="k-btn-sub">¾ h of takings</span></button>`
+          : `<button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-act="level" data-n="${r.n}" ${short ? 'aria-disabled="true"' : ''}>+${r.buyCount} Lv<span class="k-btn-sub">${K.fmt(r.buyCost)} gold</span></button>`;
         const meta = prop ? `<span class="bo-grade" aria-label="grade 1 of 4"><i class="on"></i><i></i><i></i><i></i></span> Supervisor · ${K.rate(r.rate)} gold` : `${K.rate(r.rate)} gold · ×2 at Lv ${r.milestone}`;
         return `<div class="bo-row">${bust(r.theme, K)}<div><span class="ds-title">D${r.n} ${K.esc(r.name)} <span class="k-lv">Lv ${r.level}</span></span><span class="k-row-m">${meta}</span><span class="l4-meter is-gold" style="--v:${prog}" aria-label="${toX2} levels to ×2"><i></i></span></div>${btn}</div>`;
       }).join('');
@@ -68,13 +68,19 @@
         ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="levelAll">Level all<span class="k-btn-sub">${[plan.levels ? `+${plan.levels} Lv` : '', plan.hires ? `${plan.hires} hire${plan.hires > 1 ? 's' : ''}` : ''].filter(Boolean).join(', ')} · ${K.fmt(plan.cost)} gold · +${K.rate(plan.gain)}</span></button>`
         : `<div><button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true" style="width:100%">Level all</button><span class="ds-reason">${s.done ? 'Done: nothing left that repays within ' + w[1] : plan.reason + (plan.reason.startsWith('Nothing') ? ' · try a longer window' : '')}</span></div>`;
       const sum = `<div class="bo-sum"><div><b>${K.rate(s.total)}</b><small style="display:block">gold from ${rows.length - none.length} supervisor${rows.length - none.length === 1 ? '' : 's'} · banks up to ${prop ? '30 min' : capH(d.rank) + ' h'} away</small></div>${none.length ? `<span class="ds-chip--status ds-chip" data-tone="risky">${none.length} without</span>` : ''}</div>`;
+      // L6: income by dungeon on a log scale, the next dungeon projected and greyed (draft numbers until the economy table)
+      const paid = rows.filter((r) => r.rate > 0), last = paid[paid.length - 1], prev = paid[paid.length - 2];
+      const proj = last && prev ? last.rate * (last.rate / prev.rate) : last ? last.rate * 1.2 : 0;
+      const ladderRows = (all) => [...(all ? paid : paid.slice(-4)).map((r) => [`D${r.n}`, r.rate]), ...(last ? [[`D${rows[rows.length - 1].n + 1}`, proj, { next: true }]] : [])];
+      const ladder = paid.length ? `<div class="k-section"><h2>Income by dungeon</h2><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="ladder">All ${paid.length} ›</button></div>${K.ladder(ladderRows(false))}<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">D${rows[rows.length - 1].n + 1}: draft projection until the economy table lands</p>` : '';
       const propNote = prop ? `<div class="k-notice" style="margin-top:var(--s2);box-shadow:inset 4px 0 0 var(--role-premium),inset 0 0 0 1px var(--edge)"><p><span class="l4-proposal">Proposal</span> Package C batch 1: grades, Promote ×2, a 30-min in-tray</p></div>` : '';
       return head(save === '40h' ? '20h' : save) +
-        `<div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0">Supervisors earn gold in your cleared dungeons</p>${sum}${propNote}` +
+        `<div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0">Supervisors earn gold in your cleared dungeons</p>${sum}${propNote}${ladder}` +
         `<div class="k-filters"><div class="ds-seg" role="group" aria-label="Show" style="flex:1">${[['all', 'All ' + rows.length], ['ready', 'Affordable'], ['none', 'No supervisor ' + none.length]].map(([k, l]) => `<button type="button" data-act="filter" data-f="${k}" aria-pressed="${s.filter === k}">${l}</button>`).join('')}</div></div>` +
         `<div class="k-list">${rowHtml || '<p class="k-why">Nothing here. Every branch has a supervisor.</p>'}${more}</div></div>` +
         `<div class="k-dock"><div class="bo-dockrow"><button type="button" class="ds-chip ds-press" data-open="win" aria-label="Payback window: ${w[1]}. Change">Pays back<br>within ${w[1]} ${K.svg.down}</button>${primary}</div></div>` + tail +
-        K.sheet('win', 'Payback window', `<div class="bo-win">${WIN.map(([k, l, why]) => { const p = d.branches.levelAll[k]; return `<button type="button" class="ds-press" data-act="win" data-w="${k}" aria-pressed="${s.win === k}"><span><span class="ds-title">${l}</span><span class="k-row-m">${why}</span></span><span class="k-row-m" style="text-align:right">${p.reason ? K.esc(p.reason.replace(/ within .*/, '')) : `${p.levels + p.hires} buys<br>${K.fmt(p.cost)} gold`}</span></button>`; }).join('')}</div>`, { why: 'Level all buys the best value first and stops at what repays in this time.', half: true });
+        K.sheet('win', 'Payback window', `<div class="bo-win">${WIN.map(([k, l, why]) => { const p = d.branches.levelAll[k]; return `<button type="button" class="ds-press" data-act="win" data-w="${k}" aria-pressed="${s.win === k}"><span><span class="ds-title">${l}</span><span class="k-row-m">${why}</span></span><span class="k-row-m" style="text-align:right">${p.reason ? K.esc(p.reason.replace(/ within .*/, '')) : `${p.levels + p.hires} buys<br>${K.fmt(p.cost)} gold`}</span></button>`; }).join('')}</div>`, { why: 'Level all buys the best value first and stops at what repays in this time.', half: true }) +
+        K.sheet('ladder', 'Income by dungeon', K.ladder(ladderRows(true)), { why: 'Gold an hour from each supervised dungeon, on a log scale.', tall: true });
     },
     act: {
       filter(el, K, state) { sess('bo-' + state).filter = el.dataset.f; K.go(state); },
@@ -99,9 +105,11 @@
         '<b>Level all states its result</b>: “+9 levels, 3 hires · 146K gold · +402K/h”. When it can’t buy, it says why and what to try (C8).',
         '<b>Filters</b>: All · Affordable · No supervisor; past 8 rows the list folds behind “Show 19 more” (LANGUAGE §8 windowing).',
         'Collecting stays in the in-tray (lane 3’s HQ desk); this room only spends.',
+        '<b>Income by dungeon</b> (LANGUAGE L6): the last four branches and the next dungeon’s projected income (greyed, draft) on a log scale; “All 12 ›” opens the full ladder.',
+        'Buy buttons are paper; mustard fills stay for claims (LANGUAGE §6).',
       ],
       taps: [['Level all branches', 3, 3], ['Change the payback window', 3, 3], ['Find dungeons with no supervisor', '3 + scroll 4 screens', 3], ['Know what Level all will buy', '— (after)', 0]],
-      perf: { before: { dom: 398, longTaskMs: 227, imageKB: null }, after: { dom: 217, longTaskMs: '<50', imageKB: 271 }, note: 'Before: live drawer on the 20 h save, 4× CPU (40 h: 636 nodes / 268 ms). After: 8 rows rendered, the rest on demand. After (40h state): 217 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 271 KB of images in view (audit-scripts/metrics-after.json).' },
+      perf: { before: { dom: 398, longTaskMs: 227, imageKB: null }, after: { dom: 431, longTaskMs: '<50', imageKB: 161 }, note: 'Before: live drawer on the 20 h save, 4× CPU (40 h: 636 nodes / 268 ms). After: 8 rows rendered, the rest on demand. After (40h state): 431 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 3 ms to paint at 1×, 161 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [{ rule: 'Package C rules batch 1 is OFF (EMPIRE_RULES.branches = false): supervisors follow today’s maths, bank up to 8/12 h, need staff.', proposal: 'The “Batch 1” state shows its screen: four grades (Supervisor → Regional Manager), Promote ×2 at levels 25 / 100 / 200, takings without staff, and a 30-min in-tray. The numbers in that state are today’s; the Promote buttons are illustrations.', why: 'It stays off: on the simulator it lifts the 10–12 h frontier win to 92.6% (band 55–70%, doc 43). Shown so the screen is ready if a ladder passes.' }],
       links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h'], ['Buyout', '../silent-partners/index.html#20h']],
     },

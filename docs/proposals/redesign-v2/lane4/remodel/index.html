@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="../../kit/kit.css">
 <link rel="stylesheet" href="../shared/lane4.css">
 <style>
-  .rm-app .ds-body-host { bottom: 0; }
   .rm-meter { display: grid; grid-template-columns: 1fr auto; gap: 6px var(--s2); align-items: center; padding: var(--s2) var(--gutter); background: var(--surface-card); box-shadow: inset 0 -1px 0 var(--edge); }
   .rm-meter b { font: 800 var(--t-body)/1.2 var(--f-body); }
   .rm-meter .l4-meter { grid-column: 1 / 2; }
@@ -97,7 +96,7 @@
       const foot = `<div class="rm-foot">${n ? `<p class="rm-sum"><b>${n} change${n > 1 ? 's' : ''}</b> · permits 16 → ${permits} · synergies ${syns0().length} → ${syn.length} · supervisor income +${kinds(syns0()) * 2}% → +${kinds(syn) * 2}%</p>` : `<p class="rm-sum"><b>No changes yet.</b> Nothing is spent until you confirm.</p>`}` +
         `<div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="undo" ${n ? '' : 'aria-disabled="true"'}>Undo</button>${n ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="confirm">Confirm remodel<span class="k-btn-sub">${16 - permits} permits · no gold</span></button>` : `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Confirm remodel</button>`}</div></div>`;
       const synList = syn.map((x) => [x, (Object.values(RULES.synergies).find((r) => r.name === x) || {})]);
-      return `<div class="ds-app l4-drill rm-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: null })}${K.titlebar('Dungeons', 'Remodel · D13', { backHref: lane(1, 'dungeons') })}<div class="ds-body-host"><section class="k-room" style="background:var(--v9-blueprint)">${meter}${status}<div class="rm-plan">${legend}<div class="rm-grid">${grid}</div></div>${tray}${foot}</section></div></div>` +
+      return `<div class="ds-app rm-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: null })}${K.titlebar('Dungeons', 'Remodel · D13', { backHref: lane(1, 'dungeons') })}<div class="ds-body-host k-titled k-nobar"><section class="k-room" style="background:var(--v9-blueprint)">${meter}${status}<div class="rm-plan">${legend}<div class="rm-grid">${grid}</div></div>${tray}${foot}</section></div></div>` +
         K.sheet('syn', 'Synergies', `<div class="k-list">${synList.map(([nm, r]) => `<div class="k-row" style="grid-template-columns:1fr"><span><span class="k-row-t">${K.esc(nm)}</span><span class="k-row-m">${K.esc(r.rule || '')} ${K.esc(r.effect || '')}</span></span></div>`).join('')}</div><p class="k-why" style="font-size:var(--t-caption);margin-top:var(--s2)">Each kind adds +2% supervisor income: ${kinds(syn)} kinds = +${kinds(syn) * 2}%.</p>`, { why: 'Pieces side by side that work together.', tall: true });
     },
     act: {
@@ -130,7 +129,7 @@
         'Drag stays (doc 51 M9); tap-tap is shown here because the prototype is static.',
       ],
       taps: [['Place a trap in Remodel', 6, 5], ['Find out why a place is refused', '— (screen reader only)', 1], ['See what a synergy does', 2, 1]],
-      perf: { before: { dom: 1440, longTaskMs: 490, imageKB: null }, after: { dom: 364, longTaskMs: '<50', imageKB: 99 }, note: 'Before: live editor on the 20 h save (D13) at 4× CPU (40 h: 1,378 / 509 ms). After: one button per place, no per-tile SVG links or nested chit layers; the live check reads the DOM. After (carry state): 364 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 7 ms to paint at 1×, 99 KB of images in view (audit-scripts/metrics-after.json).' },
+      perf: { before: { dom: 1440, longTaskMs: 490, imageKB: null }, after: { dom: 365, longTaskMs: '55–70', imageKB: 99 }, note: 'Before: live editor on the 20 h save (D13) at 4× CPU (40 h: 1,378 / 509 ms). After: one button per place, no per-tile SVG links or nested chit layers; the live check reads the DOM. After (carry state): 365 nodes in the phone, 55–70 ms longest task at 4× CPU on a place tap over 5 runs (the prototype rebuilds all 40 tiles; the game should patch only the changed tile and its neighbours to stay under 50 ms), 8 ms to paint at 1×, 99 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [],
       links: [['Lane 4 audit', '../AUDIT.md'], ['Package A remodel prototype', '../../../prototypes/pkg-A/02-remodel/index.html']],
     },
@@ -139,7 +138,7 @@
 
   function lockedView(K) {
     const d = D('3h');
-    return `<div class="ds-app l4-drill">${K.hud({ rank: d.rank, ring: 0.8, gold: d.gold, second: null })}${K.titlebar('Dungeons', 'Remodel', { backHref: lane(1, 'dungeons') })}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll"><div class="ds-empty" style="padding-top:var(--s5)">${K.icon('ui/emblem-remodel.webp', '')}<p class="ds-title">Opens after 4 wins in Dungeon 5</p><p class="k-why">Rebuild a dungeon’s route: swap traps, rooms and perks with free permits.</p></div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 3<span class="k-btn-sub">Dungeon 5 is two clears away</span></button></div></section></div>${K.bar('dungeons', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+    return `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.8, gold: d.gold, second: null })}${K.titlebar('Dungeons', 'Remodel', { backHref: lane(1, 'dungeons') })}<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll"><div class="ds-empty" style="padding-top:var(--s5)">${K.icon('ui/emblem-remodel.webp', '')}<p class="ds-title">Opens after 4 wins in Dungeon 5</p><p class="k-why">Rebuild a dungeon’s route: swap traps, rooms and perks with free permits.</p></div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 3<span class="k-btn-sub">Dungeon 5 is two clears away</span></button></div></section></div>${K.bar('dungeons', { defend: { compact: true, sub: 'Risky' } })}</div>`;
   }
 })();
 </script>

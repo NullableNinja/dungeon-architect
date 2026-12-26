@@ -9,5 +9,3 @@
 .l4-kv dt { color: var(--text-2); } .l4-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .l4-class { display: inline-flex; align-items: center; gap: 3px; font: 800 var(--t-caption)/1 var(--f-body); }
 .l4-class img { width: 20px; height: 20px; }
-/* drill-ins: the kit's title bar is absolute under the HUD, so the room body starts below it */
-.ds-app.l4-drill .ds-body-host { top: calc(var(--hud-h) + var(--title-h)); }

@@ -5475,3 +5475,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Rooms in `docs/proposals/redesign-v2/lane4/`: hq (career-review folded in), boardroom, branch-offices, silent-partners (Buyout), strategy-board, case-files, daily-briefing, remodel; [lane index](docs/proposals/redesign-v2/lane4/index.html).
 - Taps: seat 3 → 3 (now with why), Level all 3 → 3 (states what it buys), sell 3 + 2 screens → 2, place a trap 6 → 5, Briefing 2 → 2. DOM: Remodel 1,440 → 364; every room under its budget; no long task over 50 ms at 4× CPU.
 - For Tommy: Package C batch 1 shown as a proposal state only. For the integrator: `partnersView` "Directors N of 6" is stale (13). [Work log](worklogs/claude/20261226-claude-redesign-l4-004.md).
+
+<!-- change: 20261226-claude-redesign-l4-005 -->
+### 20261226-claude-redesign-l4-005 — Redesign v2 Lane 4: rooms updated to Tommy's merge map and the ladder rules
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (merged `claude/redesign-v2` 3637b58). Design phase; no src/ change; no rule change.
+- Strategy Board is a section of the Boardroom; Case Files and Daily Briefing are kept only as input for lane5/memo. HQ: four departments, Silent Partners block (L5), Memo tile, Next card in the orchestrator's order. Buyout says partners. Branch Offices: income ladder (L6). Buy buttons paper.
+- Remodel place tap 55–70 ms at 4× CPU in the static prototype (budget 50); every other room has no long task over 50 ms. [Work log](worklogs/claude/20261226-claude-redesign-l4-005.md).

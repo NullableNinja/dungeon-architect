@@ -37,12 +37,12 @@
 
   window.ROOM = {
     lane: 4, id: 'case-files', title: 'Case Files', type: 'list',
-    summary: 'Every hero you beat is filed as a card on a page; a full page pays gems and a chest. Nine pages become one 3×3 grid with progress bars, the page that pays comes first, and the <b>hidden reward</b>, duplicates that shred into gems, is a visible bulk action.',
+    summary: '<b>Superseded by the merge map (LANGUAGE §2b):</b> Case Files is now part of Lane 5’s <a href="../../lane5/memo/index.html">Memo from the Board</a>. This prototype is kept as input for Lane 5. Every hero you beat is filed as a card on a page; a full page pays gems and a chest. Nine pages become one 3×3 grid with progress bars, the page that pays comes first, and the <b>hidden reward</b>, duplicates that shred into gems, is a visible bulk action.',
     why: 'Each hero your dungeons beat is filed as a card on its class’s page. Fill a page for gems and a chest. Story parties and champions fill Special Cases. Extra copies are duplicates: every 5 shred into 1 gem.',
     states: [['locked', 'Locked (fresh)'], ['3h', '3 h · 51 on file'], ['20h', '20 h · page to claim'], ['claimed', 'After the claim'], ['page', 'Inside a page']],
     render(state, _d, K) {
       const d = D(SAVE[state]);
-      const app = (inner, dock) => `<div class="ds-app l4-drill">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['gems', d.gems ?? 0] })}${K.titlebar('HQ', 'Case Files', { backHref: room('hq', SAVE[state]) })}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0">Every hero you beat is filed here; full pages pay</p>${inner}</div><div class="k-dock">${dock}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+      const app = (inner, dock) => `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['gems', d.gems ?? 0] })}${K.titlebar('HQ', 'Case Files', { backHref: room('hq', SAVE[state]) })}<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0">Every hero you beat is filed here; full pages pay</p>${inner}</div><div class="k-dock">${dock}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
       if (state === 'locked') return app(`<div class="ds-empty" style="padding-top:var(--s5)">${K.gameIcon('v05/company/page_special.webp', '')}<p class="ds-title">Opens after Dungeon 2</p><p class="k-why">Every hero you beat is filed as a card. Fill a page for gems and a chest.</p></div>`, `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 1<span class="k-btn-sub">Clear 2 dungeons to open Case Files</span></button>`);
       const cf = d.caseFiles;
       const s = sess('cf-' + state, () => ({ claimed: state === 'claimed' ? [...cf.claimable] : [], dups: cf.duplicates, gems: d.gems ?? 0, open: state === 'page' ? 'special' : null }));
@@ -80,7 +80,7 @@
         'A page opens as a sheet of polaroids (filed and missing silhouettes) with its reward and its own Claim.',
       ],
       taps: [['Claim a finished page', '2 + swipe tabs', 3], ['Shred duplicates', '2 + scroll to the bottom', 3], ['See how close each page is', '9 tab taps', 2]],
-      perf: { before: { dom: 333, longTaskMs: 238, imageKB: null }, after: { dom: 218, longTaskMs: '<50', imageKB: 79 }, note: 'Before: live drawer on the 20 h save at 4× CPU, 4 screens of polaroids (40 h: 420 / 264 ms). After: 9 page tiles; cards render only inside the open page. After (20h state): 218 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 79 KB of images in view (audit-scripts/metrics-after.json).' },
+      perf: { before: { dom: 333, longTaskMs: 238, imageKB: null }, after: { dom: 219, longTaskMs: '<50', imageKB: 79 }, note: 'Before: live drawer on the 20 h save at 4× CPU, 4 screens of polaroids (40 h: 420 / 264 ms). After: 9 page tiles; cards render only inside the open page. After (20h state): 219 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 79 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [],
       links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h']],
     },
