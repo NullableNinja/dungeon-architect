@@ -164,13 +164,14 @@ export function PartnersCard({ company: c, onOpen, estimate }: { company: Compan
   const more = p.held > 0 ? ` (+${p.gainPct.toLocaleString('en-US')}% more)` : '';
   return <button type="button" className={`hq-partners ds-press${p.worthIt ? ' is-ready' : ''}${p.unlocked ? '' : ' is-locked'}`} data-hq="buyout" data-partners-card
     data-held={p.held} data-offer={p.offer} data-worth-it={p.worthIt || undefined} onClick={onOpen}>
-    <span className="hq-partners-n" aria-hidden="true"><b>{p.held.toLocaleString('en-US')}</b><small>held</small></span>
+    <span className="hq-partners-n" aria-hidden="true"><b>{abbreviate(p.held)}</b><small>held</small></span>
     <span className="hq-partners-copy">
       {p.worthIt && <small className="hq-kicker">Worth it now</small>}
-      <b className="hq-partners-t"><span className="ds-sr">{p.held.toLocaleString('en-US')} </span>Silent Partner{p.held === 1 ? '' : 's'} · {pctOf(p.multNow)} income</b>
+      <b className="hq-partners-t" data-partners-chip>{p.chip}</b>{/* doc 70 §3.4: "Partners 34 · +102%", "Partners 0 · offer +34", "Investors: D5" */}
       {p.unlocked
-        ? <span className="hq-partners-m" data-sell-now>Sell now: <b>+{p.offer.toLocaleString('en-US')} partners</b> → {pctOf(p.multAfter)}{more} · {when}</span>
+        ? <span className="hq-partners-m" data-sell-now>Sell now: <b>+{abbreviate(p.offer)} partners</b> → {pctOf(p.multAfter)}{more} · {when}</span>
         : <span className="hq-lockchip"><UiIcon name="lock" /><span>First offer at <b>Dungeon {p.unlockDungeon}</b></span></span>}
+      {p.worthIt && <small className="hq-partners-advice" data-advice>{p.multAfter >= 2 * p.multNow ? 'Good time to sell: this sale doubles your partners’ bonus.' : `Good time to sell: +${p.gainPct.toLocaleString('en-US')}% on everything.`}</small>}
       <small className="hq-partners-what">{what}</small>
     </span>
     {p.unlocked && <span className={`hq-partners-go${p.worthIt ? ' ds-btn ds-btn--buy' : ''}`}>{p.worthIt ? 'Review' : '›'}</span>}
