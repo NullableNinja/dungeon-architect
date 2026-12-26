@@ -6669,3 +6669,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-007 -->
 ### 20261226-claude-v1-s2-007 — S2: toasts below the HUD; the first-raid card at a third of the board; kit primaries; odds by role; useTileScreenPos
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on I1's notes and E3's request. Display and seams only. [Work log](worklogs/claude/20261226-claude-v1-s2-007.md).
+
+<!-- change: 20261226-claude-v1-s5-008 -->
+### 20261226-claude-v1-s5-008 — S5: Q1-010, no wall of padlocks on a new player's HQ
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Only open departments are tiles, and one "Next: Branch Offices · opens at Dungeon 1" line names the next. The rank card's cap chip is now readable on the dark card.
+- Gates: tsc 0; vitest 2,645 passed and 180 skipped; phone e2e 78 passed; a11y e2e re-run 7 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-008.md).

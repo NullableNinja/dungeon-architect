@@ -64,10 +64,12 @@ describe('the desk', () => {
     expect(hub.map(t => t.id)).toEqual(['branches', 'boardroom', 'partners', 'memo']);
     for (const t of hub) { expect(t.why).toBeTruthy(); expect(t.locked ?? t.status).toBeTruthy(); }
     const { host, done } = await render(c, now);
-    for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything', 'branches'])
+    for (const id of ['gear', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'everything'])
       expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
-    expect(host.querySelectorAll('.hq-tiles--hub > li')).toHaveLength(4);
-    for (const id of ['boardroom', 'partners', 'memo']) expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
+    // Q1-010: only the open departments are tiles; the next one to open is one line
+    expect(host.querySelectorAll('.hq-tiles--hub > li')).toHaveLength(hub.filter(t => !t.locked).length);
+    expect(host.querySelectorAll('.hq-tile.is-locked:not(.is-mini)')).toHaveLength(0);
+    for (const t of hub) expect(!!host.querySelector(`.hq-tiles--hub [data-hq="${t.id}"]`), t.id).toBe(!t.locked);
     // no data-hq id appears twice (the e2e taps them by id)
     const ids = [...host.querySelectorAll('[data-hq]')].map(e => e.getAttribute('data-hq'));
     expect(ids.length).toBe(new Set(ids).size);
@@ -81,9 +83,10 @@ describe('the desk', () => {
     const c = load('fresh'), now = Date.now();
     const empty = { ...c, monsters: c.monsters, tavern: { ...c.tavern, candidates: [] } };
     const { host, done } = await render(empty, now);
-    const locked = [...host.querySelectorAll('.hq-tile.is-locked')];
-    expect(locked.length).toBeGreaterThan(0);
-    for (const l of locked) expect(l.querySelector('small')?.textContent).toMatch(/^Opens (at Dungeon \d+|after \d+ raids)/); // one lock wording (doc 70)
+    // Q1-010: no wall of padlocks; nothing locked is drawn as a tile, and one line names the next department to open
+    expect(host.querySelectorAll('.hq-tile.is-locked')).toHaveLength(0);
+    expect(host.querySelector('.hq-tiles--hub')).toBeNull();
+    expect(host.querySelector('[data-next-dept="branches"]')?.textContent).toBe('Next: Branch Offices · opens at Dungeon 1');
     expect(host.querySelectorAll('.hq-tile.is-mini.is-locked')).toHaveLength(0); // locked inner rooms collapse to one line
     expect(host.querySelector('[data-more-shut]')?.textContent).toMatch(/^\d+ more open as you go deeper$/);
     if (!inTray(empty, now, TODAY).length) expect(host.querySelector('[data-stop-cue="desk"]')?.textContent).toMatch(/good place to stop/);
