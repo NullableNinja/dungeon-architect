@@ -12,6 +12,7 @@ import { GEM_ITEMS, gemSources, moneyOffers, type GemItem, type MoneyOffer } fro
 import { featureOn } from '../../engine/features';
 import { UiIcon } from '../art';
 import './store.css';
+import { useMusicRoute } from '../music';
 
 export type StoreTab = 'spend' | 'get';
 export interface StoreScreenProps {
@@ -27,6 +28,7 @@ export const COMING_WITH_APP = 'Coming with the app';
 
 export function StoreScreen({ company, onBack, onOpenRoom, initialTab = 'spend' }: StoreScreenProps) {
   const [tab, setTab] = useState<StoreTab>(initialTab);
+  useMusicRoute('store'); // E7 (doc 77 §6): the quiet menu music while the Store is up
   const gems = Math.max(0, Math.floor(company.gems ?? 0));
   return <section className="st-store" aria-label="Store" data-tab={tab}>
     <header className="st-titlebar">

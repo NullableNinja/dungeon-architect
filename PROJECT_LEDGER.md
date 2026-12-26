@@ -6852,3 +6852,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-006 -->
 ### 20261226-claude-music-006 — E7: the Bestiary room plays its own music
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E4 (Bestiary) (told). Bestiary claims the `bestiary` route (doc 76 MU-05, library after hours). It outranks the room it opens from and fades out when the Bestiary closes. tsc 0; the bestiary vitest files: 52 passed. [Work log](worklogs/claude/20261226-claude-music-006.md).
+
+<!-- change: 20261226-claude-music-007 -->
+### 20261226-claude-music-007 — E7: the Store plays the quiet menu music
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E5 (Store) (told). StoreScreen claims the `store` route, which plays the `menu` state while it is up. tsc 0; the store vitest files: 31 passed. [Work log](worklogs/claude/20261226-claude-music-007.md).
