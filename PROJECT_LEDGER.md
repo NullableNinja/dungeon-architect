@@ -9024,3 +9024,21 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2, with E1b).
 - Under v2, the 20 h crew loses within the test's 8 floors. The lost floor clocks out and pays the bank (souls +44), so the test's own Clock out was the second one and correctly paid 0.
 - `tests/v022-qa-vera-03.test.ts` now stops before a losing floor. It passes on today's economy and with v2 forced, so Q2's `skipIf(V2_ACTIVE)` can come off. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-008.md).
+<!-- change: 20261226-claude-e3-027 -->
+### 20261226-claude-e3-027 — E3: lazy-load live events (bundle budget): runtime, strip, hub, memo entry, preview screen
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- The lead's bundle task: on claude/v1-demo 1498cd60 the entry JS was 615,949 gzip against Q3's 575,000, and live events was the largest eager part. The events code now loads lazily.
+- Eager (small):
+- Lazy chunks: `RaidStrip.tsx` (the strip), `HostImpl.tsx` (hub and launcher), `EventsHub.tsx` and `Shredder.tsx`, `TodaysJobImpl.tsx`, and the tick/track/actions engine. `loadPlugins.ts` (the E3b/E3c UI registrations) now loads only with the hub.
+- The V04App import line changes in the next, separate lead-seam commit.
+- Entry measured with the same in-memory Vite build as Q3's perf-budget test (gzip level 9): before (HEAD 67981a95) entry JS 555,590; after 548,562, so −7,028 bytes on E3's branch alone.
+- E3's own eager code went from 75.7K to 36.5K raw. The lazy chunks are EventsHub 4,658, tick 2,909, RaidStrip 1,396, actions 593, HostImpl 486 and runtime 72 (gzip).
+- [Work log](worklogs/claude/20261226-claude-e3-027.md).
+
+<!-- change: 20261226-claude-e3-028 -->
+### 20261226-claude-e3-028 — LEAD SEAM: V04App takes the live-events tick from the eager stub
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for lead review.
+- Lead-owned file, separate commit: `import { clockOf, liveEventsTick } from './liveEvents/eager'` replaces the import from `../engine/liveEvents`, the index that pulled the whole events engine into the entry. Same names and signatures; the stub loads the real tick lazily while the switch is on.
+- `npx tsc --noEmit` 0; full vitest green (see 20261226-claude-e3-027); entry JS 555,590 → 548,562 gzip with both commits.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-028.md).
