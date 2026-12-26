@@ -39,6 +39,8 @@ Codex art stack (art wire 2026-12-23; also skipped while a manifest is absent) -
                           animated parts cropped to their boxes, the tileable strips and interior bands; boxes in
                           artLibrary.json `town`
 - v1/<id>.webp            doc 48 v1.0 art (art-source/v1-library) at the runtime sizes of the pieces they replace
+- <spec.runtime>/<stem>.webp  stream A1 intake libraries (art-source/<library>/spec.json: bestiary/, events/), at the
+                          spec row's runtime size; boxes in artLibrary.json[spec.key]
 - competitor/<id>.webp    doc 58 section 15 (art-source/competitor-library): CEOs and busts (baked afterwards), doors,
                           icons 128x128 and the report kit; the AV-1 walk panels go to stages/<biome>-walk_<n>.webp
 - fx `states` entries (loot sack, vault door) also get fx/<id>-<state>.webp per named state; ground-anchored
@@ -901,6 +903,45 @@ def town(w: Writer, anomalies: list[str]) -> dict:
     return dict(sorted(meta.items()))
 
 
+def intake(w: Writer, anomalies: list[str]) -> dict:
+    """Stream A1 spec-driven libraries (art-source/<library>/spec.json + manifest.json, checked by
+    art-source/intake/validate_intake.py): the Bestiary (doc 75 section 8) and the live events (doc 72 section 11).
+    Each master -> <spec.runtime>/<stem>.webp at the row's `runtime` size (else its master size); opaque rows lose
+    alpha. artLibrary.json[spec.key][id] = { w, h, frames?, window?, slice?, baked? } at the runtime size; `baked` (the
+    row's `edge: true`) hands the file to tools/bake-paper-outline.py. Skipped while a library has no manifest."""
+    meta: dict = {}
+    for spec_path in sorted((root / 'art-source').glob('*/spec.json')):
+        lib = spec_path.parent
+        if not (lib / 'manifest.json').exists():
+            continue
+        spec = json.loads(spec_path.read_text())
+        rows = {r['id']: r for batch in spec['batches'].values() for r in batch}
+        dest = root / spec['runtime']
+        section = meta.setdefault(spec['key'], {})
+        for e in json.loads((lib / 'manifest.json').read_text())['entries']:
+            row = rows.get(e['id'])
+            if row is None:
+                anomalies.append(f"{lib.name}/{e['file']}: not in spec.json"); continue
+            im = Image.open(lib / e['file']).convert('RGBA')
+            size = tuple(row['runtime']) if row.get('runtime') else (row['w'], row['h'])
+            stem = Path(e['file']).stem
+            if row['alpha'] == 'opaque':
+                w.save(im.convert('RGB'), dest / f'{stem}.webp', size, quality=82)
+            else:
+                w.save(im, dest / f'{stem}.webp', size, quality=86)
+            scale = size[0] / row['w']
+            item = section.setdefault(e['id'], {'w': size[0], 'h': size[1]})
+            if row.get('frames'):
+                item['frames'] = row['frames']
+            if row.get('window'):
+                item['window'] = {k: round(v * scale) for k, v in row['window'].items()}
+            if row.get('slice'):
+                item['slice'] = round(row['slice'] * scale)
+            if row['edge']:
+                item['baked'] = True
+    return {key: dict(sorted(section.items())) for key, section in sorted(meta.items())}
+
+
 def scenery(w: Writer, anomalies: list[str]) -> None:
     for f in sorted((src / 'effects').glob('*.webp')):
         w.save(Image.open(f).convert('RGBA'), out / 'effects' / f.name, (256, 256))
@@ -950,6 +991,11 @@ def main(argv: list[str] | None = None) -> None:
                    'traps': traps(w, anomalies), 'portraits': portraits(w, anomalies), 'theme': theme(w, anomalies),
                    'paperKit': paper_kit(w, anomalies), 'boardKit': board_kits(w, anomalies, sorted(legacy_boards)),
                    'town': town(w, anomalies), 'competitor': competitor(w, anomalies), 'v1': v1_library(w, anomalies)}
+        extra = intake(w, anomalies)
+        clash = set(extra) & set(library)
+        if clash:
+            raise SystemExit(f'intake spec keys clash with artLibrary.json sections: {sorted(clash)}')
+        library.update(extra)
         scenery(w, anomalies)
         written = w.results()
     # Remove outputs that no longer correspond to any source (renamed/removed art).

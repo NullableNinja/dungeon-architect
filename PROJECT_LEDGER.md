@@ -6158,3 +6158,19 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-a1-002 -->
 ### 20261226-claude-v1-a1-002 — A1: `TownPiece` gains optional `emblem` and `door` boxes (lead-owned file, separate commit)
 - Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a type change only in `src/v04/engine/artLibrary.ts`, so that S7 can read the repaint's boxes. `tsc` 0. [Work log](worklogs/claude/20261226-claude-v1-a1-002.md).
+
+<!-- change: 20261226-claude-v1-a1-003 -->
+### 20261226-claude-v1-a1-003 — A1: spec-driven art intake for the Bestiary (B1, 19 files) and live events (E1, 31 files)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- Each library has a `spec.json` and a README brief:
+  - `art-source/bestiary-library/`: doc 75 §8 P1;
+  - `art-source/events-library/`: the doc 72 §11 MVP slice, covering Shred Week, the Shredder, Fire Drill, Rain Check and the finale.
+- New `art-source/intake/validate_intake.py` checks:
+  - manifest against spec, master tree, size and alpha;
+  - no white rim, and a bake margin for edge rows;
+  - frame windows clear, 9-slice corners painted, frames distinct.
+- The processor gains `intake()`, which writes runtime files at the spec's runtime size and `artLibrary.json[bestiary|events]`. The bake tool covers `edge: true` rows.
+- Evidence:
+  - `tests/test_art_intake.py` OK (5); the Town pipeline tests OK (8); the processor tests OK (4);
+  - processor on the repo: artLibrary.json byte-identical; bake check unchanged (594/0).
+- The ChatGPT queue rows are proposed to the lead, not added. [Work log](worklogs/claude/20261226-claude-v1-a1-003.md).
