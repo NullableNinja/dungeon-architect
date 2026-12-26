@@ -119,6 +119,11 @@ No gameplay rule changes. Everything else is presentation and flow.
   earlier reserved Multiplier chip on non-event boards is gone (only during an event, on the frontier board).
 
 ## Round 4: Tommy picked the street ("it looks like shit right now")
+- Tommy's follow-up: the art itself is cheap and clip-art-like, empty and flat, the UI sits on top, too cartoonish. So
+  **[the art request](TOWN_ART_REQUEST.md) is the main deliverable**: a paste-ready ChatGPT queue item (art direction,
+  one camera, S1–S3 asset table, manifest v2 with `edge: false` and `sign` boxes, validator checks incl. the seamless
+  strips, contact sheets, and the engineering note that the processor's baked die-cut edge must be skipped). The
+  variants below are labelled **layout and lighting, final art pending**.
 - Three street treatments from existing art plus CSS, all on one engine (`_shared/street.js`, `street.css`,
   `townart.js` = the art library's lit-window boxes): **[A1 Dusk walk](town-a1/index.html)**, **[A2 After hours](town-a2/index.html)**,
   **[A3 Street level, in the fog](town-a3/index.html)**. Each has 390×844 screenshots (`shot-fresh/3h/20h.webp`).

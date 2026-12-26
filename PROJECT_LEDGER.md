@@ -5530,3 +5530,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
 - Tommy picked the street. [A1 Dusk walk](docs/proposals/redesign-v2/lane1/town-a1/index.html), [A2 After hours](docs/proposals/redesign-v2/lane1/town-a2/index.html), [A3 Street level](docs/proposals/redesign-v2/lane1/town-a3/index.html): layered parallax, one ground line and scale, lit windows, lamp pools, fog, embers, brass sign plates, a beam on the next place; existing art + CSS. [Art request](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md).
 - Review: 21 states, 0 fails, 0 banned, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-009.md).
+
+<!-- change: 20261226-claude-redesign-l1-010 -->
+### 20261226-claude-redesign-l1-010 — Redesign v2 Lane 1: the Town street art request (ChatGPT queue item)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Tommy: the street art itself is cheap, flat and too cartoonish. [TOWN_ART_REQUEST.md](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md) is now a paste-ready queue item (direction, one camera, S1–S3 assets, manifest v2 with `edge: false` and sign boxes, validator, contact sheets, prompt) and notes that the processor's baked white edge must be skipped. The street variants are labelled "layout and lighting, final art pending". [Work log](worklogs/claude/20261226-claude-redesign-l1-010.md).
