@@ -6727,3 +6727,20 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 26, codex/board-shape-review.
 - Paired all eight shapes against the ring at D4, D8, D13 and D20. Recorded 17 threshold flags, native save examples, and two gameplay findings covering Renovate’s fire-code checks and first-lap Leave payouts at low gold.
 - Required tests 119/119. The 11 opt-in game probes passed and skip by default. Typecheck and build passed. [Report](docs/audits/63_BOARD_SHAPES.md) · [Work log](worklogs/codex/20261226-codex-board-shape-review-001.md).
+
+<!-- change: 20261226-claude-pr88-001 -->
+### 20261226-claude-pr88-001 — PR #88 merged; both Doc 63 game-rule bugs verified with its saves and fixed
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy asked me to use #88's saves to verify the Renovate trap-row bug and the first-lap gold bug.
+- Merged `codex/board-shape-review` @ 62436b37: the report, 25 save codes, the probe file and the exporter. Both sides of the ledger kept.
+- **Verified first:** with PROBES=1 the two probes reproduced exactly:
+  - Renovate (Twin to Ring) left fire-code rows `[[5,6,7],[6,7,8]]`, and a raid could start on it;
+  - the zero-gold Twin wallet kept gold after every first-lap Leave (0 to 259 over 12).
+- **Fix 1, `engine/reshape.ts`:**
+  - a leftover trap goes only to a corridor that keeps the fire code; it no longer falls back to the first free slot;
+  - with no such corridor, it goes back to stock, creating the stock record if the dungeon has none, so it is never lost.
+- **Fix 2, `engine/raid.ts` `finishRaid`:** a Leave forfeits at least this raid's lap tickets: `stolen = max(theft, min(paid, wallet))`. A funded wallet's larger theft is unchanged.
+- **Tests:** the two probes now assert the fixed behaviour (no rows; every Leave ends at 0 gold) and run always in a new describe block; the other 9 probes stay opt-in (11/11 with PROBES=1).
+- **Gates:**
+  - tsc 0;
+  - vitest 2619 passed. The 3 failures: v10-navigation is a load flake that passes 21/21 alone; art-int-scenes and ca1-art-wiring are fixed on `claude/v1-h1`, merged next;
+  - LONG_GUARDS and replay 62/62, replay unchanged. [Work log](worklogs/claude/20261226-claude-pr88-001.md).

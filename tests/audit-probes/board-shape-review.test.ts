@@ -234,52 +234,6 @@ describe.skipIf(env.PROBES !== '1')('Doc 63 §3 board shape abuse probes', () =>
     report(`${shape}-trap`, { seed, hub, outgoing, incoming, strongest, multiplier: trapMultAt(d, hub), layoutCode: exportLayout(d) });
   });
 
-  // Known Doc 63 finding. This probe records the actual current breach.
-  // A fix should change its expected result to an empty set of rows.
-  it('reproduces Renovate creating illegal trap rows from a legal Twin layout', () => {
-    const seed = 'doc63-twin-renovate-8';
-    let c = company(seed, 'twin');
-    c = swapTiles(swapTiles(c, DUNGEON, 3, 4), DUNGEON, 3, 4);
-    const added = [1, 27, 28];
-    for (const slot of added) {
-      expect(trapBreaksFireCode(dungeon(c), slot)).toBe(false);
-      c = addTrap(c, DUNGEON, slot, 'spikes');
-    }
-    c = saveAndReload('renovate-fire-code-before', c);
-    expect(validateLayout(dungeon(c))).toEqual([]);
-
-    const renovated = renovateFloorPlan(c, DUNGEON, 'ring');
-    const restored = saveAndReload('renovate-fire-code-after', renovated);
-    const d = dungeon(restored);
-    const rows = trapRows(d);
-    expect(d.shape).toBe('ring');
-    expect(rows).toEqual([[5, 6, 7], [6, 7, 8]]);
-    expect(validateLayout(d).find(problem => problem.code === 'firecode')?.slots).toEqual([5, 6, 7, 8]);
-    expect(active(startRaid(restored, DUNGEON)).dungeon).toBe(DUNGEON);
-    report('renovate-fire-code', { seed, from: 'twin', target: 'ring', added, rows, layoutCode: exportLayout(d) });
-  });
-
-  it('measures repeat first-lap abandonment with an empty Twin Loops treasury', () => {
-    const seed = 'doc63-twin-laps';
-    let c = saveAndReload('twin-wallet-empty', { ...company(seed, 'twin'), gold: 0 });
-    const records: { raid: number; turn: number; before: number; after: number; paid: number; stolen: number }[] = [];
-    for (let attempt = 1; attempt <= 12; attempt++) {
-      const before = c.gold;
-      c = startRaid(c, DUNGEON);
-      let actions = 0;
-      while (c.raid && (c.raid.laps === 0 || c.raid.stage === 'battle') && actions++ < 100) c = advance(c, 'short');
-      const raid = active(c);
-      expect(raid.laps).toBe(1);
-      expect(raid.turn).toBeLessThan(gatesFor(dungeon(c))[0]);
-      c = abandonRaid(c);
-      expect(c.lastOutcome).toMatchObject({ abandoned: true, gold: 0 });
-      records.push({ raid: attempt, turn: raid.turn, before, after: c.gold, paid: raid.paid, stolen: c.lastOutcome!.stolenGold });
-    }
-    expect(records[0]!.after).toBeGreaterThan(0);
-    expect(records.every(row => row.stolen > 0)).toBe(true);
-    report('twin-wallet-empty', { seed, records });
-  });
-
   it.each(SHAPES)('%s: Red Tape forces a real Big Call but cannot reroll or change the floor plan', shape => {
     const { c: beforeNudge, seed, die, layout, hub, steps } = forkWindow(shape);
     const c = saveAndReload(`${shape}-fork-before-nudge`, beforeNudge);
@@ -342,5 +296,52 @@ describe.skipIf(env.PROBES !== '1')('Doc 63 §3 board shape abuse probes', () =>
     expect(leave.resultGold).toBe(0);
     expect(leave.netGold).toBe(leave.ticket + leave.memoNet - leave.stolenGold);
     report(`${shape}-laps`, { seed, gates: gatesFor(d), short, closed, leave });
+  });
+});
+
+// Doc 63 (PR #88) regressions, always on: the two game-rule findings, fixed by the lead (reshape.ts, raid.ts).
+describe('Doc 63 fixes: Renovate keeps the fire code; Leave forfeits first-lap tickets', () => {
+  it('reproduces Renovate creating illegal trap rows from a legal Twin layout', () => {
+    const seed = 'doc63-twin-renovate-8';
+    let c = company(seed, 'twin');
+    c = swapTiles(swapTiles(c, DUNGEON, 3, 4), DUNGEON, 3, 4);
+    const added = [1, 27, 28];
+    for (const slot of added) {
+      expect(trapBreaksFireCode(dungeon(c), slot)).toBe(false);
+      c = addTrap(c, DUNGEON, slot, 'spikes');
+    }
+    c = saveAndReload('renovate-fire-code-before', c);
+    expect(validateLayout(dungeon(c))).toEqual([]);
+
+    const renovated = renovateFloorPlan(c, DUNGEON, 'ring');
+    const restored = saveAndReload('renovate-fire-code-after', renovated);
+    const d = dungeon(restored);
+    const rows = trapRows(d);
+    expect(d.shape).toBe('ring');
+    expect(rows).toEqual([]); // fixed: Renovate never adds a row over the fire code (a trap with no legal corridor goes to stock)
+    expect(validateLayout(d).find(problem => problem.code === 'firecode')).toBeUndefined();
+    expect(active(startRaid(restored, DUNGEON)).dungeon).toBe(DUNGEON);
+    report('renovate-fire-code', { seed, from: 'twin', target: 'ring', added, rows, layoutCode: exportLayout(d) });
+  });
+
+  it('measures repeat first-lap abandonment with an empty Twin Loops treasury', () => {
+    const seed = 'doc63-twin-laps';
+    let c = saveAndReload('twin-wallet-empty', { ...company(seed, 'twin'), gold: 0 });
+    const records: { raid: number; turn: number; before: number; after: number; paid: number; stolen: number }[] = [];
+    for (let attempt = 1; attempt <= 12; attempt++) {
+      const before = c.gold;
+      c = startRaid(c, DUNGEON);
+      let actions = 0;
+      while (c.raid && (c.raid.laps === 0 || c.raid.stage === 'battle') && actions++ < 100) c = advance(c, 'short');
+      const raid = active(c);
+      expect(raid.laps).toBe(1);
+      expect(raid.turn).toBeLessThan(gatesFor(dungeon(c))[0]);
+      c = abandonRaid(c);
+      expect(c.lastOutcome).toMatchObject({ abandoned: true, gold: 0 });
+      records.push({ raid: attempt, turn: raid.turn, before, after: c.gold, paid: raid.paid, stolen: c.lastOutcome!.stolenGold });
+    }
+    expect(records.every(row => row.after === 0)).toBe(true); // fixed: a Leave forfeits at least the lap tickets it was paid
+    expect(records.every(row => row.stolen > 0)).toBe(true);
+    report('twin-wallet-empty', { seed, records });
   });
 });
