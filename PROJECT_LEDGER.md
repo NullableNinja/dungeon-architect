@@ -6113,3 +6113,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - New `src/v04/engine/store/`: `gemRules.ts` (doc 73 §1.3/§9 prices: Rare/Legendary Chest 20/60 frontier raids' gold; Hiring/Mythic Contract 150×/600× frontier souls per win, Mythic from D11; drop cap at the frontier grade; supervisor gem dust 0), `frontier.ts` (swappable placeholders for E1's `progression.ts`), `state.ts` (the `store` save slice, `migrateStore`/`repairStore`/`guardStore`: gems kept, held dust rounded up to one gem).
 - `treasury.ts`: chest currency follows the switch; chest draws take the grade cap (null with the switch off, so today's seeded draws are unchanged).
 - Switch off = v0.31 rules exactly (tested). Seams in `dungeon.ts`/`roster.ts` follow in the next, separate commit. [Work log](worklogs/claude/20261226-claude-e5-002.md).
+
+<!-- change: 20261226-claude-e5-003 -->
+### 20261226-claude-e5-003 — E5 seams in lead-owned `dungeon.ts` and `roster.ts` (separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- `dungeon.ts` `pendingIncome`: gem dust reads `gemDustPerManagerHour()` (0.125 off, 0 on). `roster.ts` `signContract`: pays through `payContract` (150/600 gems off; souls and Mythic from D11 on). Same error text with the switch off. [Work log](worklogs/claude/20261226-claude-e5-003.md).

@@ -1,4 +1,5 @@
 import { bump } from './lifetime';
+import { payContract } from './store/gemRules'; // E5 Store seam
 import type { DungeonState } from './dungeon';
 import { talentBonus } from './talents';
 import { createRng } from '../../engine/rng';
@@ -122,10 +123,9 @@ export function uniqueName(c: Pick<CompanyState, 'monsters'>, name: string): str
 }
 export interface ContractOptions { artReady?: (type: MonsterId) => boolean }
 function signContract(c: CompanyState, kind: 'legendary' | 'mythic', opts: ContractOptions = {}): CompanyState {
-  const terms = kind === 'mythic' ? MYTHIC_CONTRACT : CONTRACT;
   const artPool = contractPool(opts.artReady); // v0.8 WP-07
   if (!artPool.length) fail(contractArtBlock(opts.artReady)!);
-  if ((c.gems ?? 0) < terms.gems) fail(`A ${kind === 'mythic' ? 'Mythic' : 'Hiring'} Contract costs ${terms.gems} gems.`);
+  const paid = payContract(c, kind); // E5 Store seam: gems today; souls (and Mythic from D11) with FEATURES.store on
   const rng = createRng(c.seed, `v07-${kind}-contract:${c.nextUid}`);
   const owned = ownedTypes(c, kind === 'mythic' ? 'mythic' : undefined);
   const guarantee = kind === 'mythic' ? mythicGuaranteesNew(c) : contractGuaranteesNew(c);
@@ -137,7 +137,7 @@ function signContract(c: CompanyState, kind: 'legendary' | 'mythic', opts: Contr
   // v0.8 WP-07: joins at the top-five average level with a name nobody on staff has.
   const recruit: MonsterInstance = { uid, type, level: recruitLevel(c, 'contract'), xp: 0, gear: {}, ...identity, name: uniqueName(c, identity.name), rarity: kind };
   const pity = owned.has(type) ? (kind === 'mythic' ? mythicPity(c) : contractPity(c)) + 1 : 0;
-  const next: CompanyState = { ...c, gems: (c.gems ?? 0) - terms.gems, monsters: [...c.monsters, recruit], nextUid: c.nextUid + 1, ...(kind === 'mythic' ? { mythicPity: pity } : { contractPity: pity }) };
+  const next: CompanyState = { ...paid, monsters: [...c.monsters, recruit], nextUid: c.nextUid + 1, ...(kind === 'mythic' ? { mythicPity: pity } : { contractPity: pity }) };
   return stationBest(bump(next, 'hires'), uid); // review M5: contract recruits count as hires
 }
 /**
