@@ -9552,3 +9552,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-018 — demo refresh: Q3's bundle re-ruling; vitest fully green on claude/v1-demo
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-q3 @ a39cc602 (allJs ≤ 950,000, allCss ≤ 156,000), v1-town @ 9af091b2 and s2 @ 74aadcc6; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3543 passed, 0 failed; bundle gzip entryJs 568,780/575,000, entryCss 106,393/108,000, allJs 880,598/950,000, allCss 142,223/156,000; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-018.md).
+
+<!-- change: 20261226-claude-v1-e8-010 -->
+### 20261226-claude-v1-e8-010 — E8: the rank goal line says "a long climb" past 4 h instead of a misleading figure
+- Date: 2026-12-26 UTC. Actor: Claude (E8, for the lead).
+- The 20h save's "Rank 8: about 29 h" used old-economy prices and active income. But it held income still, and the simulated player took 4.3 h for that rank.
+- Past 4 h the line now reads "Rank 8: a long climb. Clear Dungeon 13 first". The raid term uses the pot at the frontier's next raid.
+- Evidence: tsc 0; vitest 3544 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-010.md).
