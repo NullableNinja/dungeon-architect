@@ -8923,3 +8923,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-015 -->
 ### 20261226-claude-v1-s2-015 — S2: Defend tap at the budget: the HUD reuses the first-raid card's read (20h 103 ms, fresh 92 ms)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). Presentation only; merges claude/v1-ui. [Work log](worklogs/claude/20261226-claude-v1-s2-015.md).
+
+<!-- change: 20261226-claude-v1-s5-023 -->
+### 20261226-claude-v1-s5-023 — S5 for R5: Remodel read: a short headline, and the crew lever as the primary (I1)
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- The headline reads "Holds 6 of 16 · The party beats your Final boss in 10".
+- When posting the best team holds more raids than any plan, the primary is "Post your best team" (8h: 6 → 10). When nothing helps, it is "Level up in Crew".
+- Gates: tsc 0; vitest 3,397 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-023.md).

@@ -30,6 +30,7 @@ import { WhyNot } from './guide/Cues';
 import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v09-remodel.css';
 import { RemodelRead } from './hq/RemodelRead'; // S5 for R5: the read first
+import type { NavTarget } from './rooms';
 import './drag/drag.css'; // after the editor's own sheet: the one-screen layout overrides the scrolling form
 import { SHAPE_TEXT, shapeFamily, type ShapeId } from '../engine/board'; // v0.12
 import { renovateBlock, renovateFloorPlan, renovatePreview, unlockedShapes } from '../engine/reshape'; // v0.12
@@ -79,9 +80,9 @@ const say = (text: string) => announce(text, { kind: 'toast' });
  * S5 for R5 (the lead, after Tommy's playtest): Remodel opens on the read (how the next party does here, what each remodel
  * would do, the board, one primary). "Edit by hand" opens the full editor. Endless boards open straight on the editor.
  */
-export function FranchiseEditor({ start = 'read', ...props }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string }; /** 'edit' skips the read (tests, deep links) */ start?: 'read' | 'edit' }) {
+export function FranchiseEditor({ start = 'read', onGo, ...props }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string }; /** 'edit' skips the read (tests, deep links) */ start?: 'read' | 'edit'; /** leave for another room (the read's crew lever) */ onGo?: (t: NavTarget) => void }) {
   const [hand, setHand] = useState(!!props.endless || start === 'edit');
-  return hand ? <RemodelEditor {...props} /> : <RemodelRead company={props.company} act={props.act} n={props.n} onClose={props.onClose} onEdit={() => setHand(true)} />;
+  return hand ? <RemodelEditor {...props} /> : <RemodelRead company={props.company} act={props.act} n={props.n} onClose={props.onClose} onEdit={() => setHand(true)} onGo={onGo} />;
 }
 
 function RemodelEditor({ company, act, n, onClose, endless }: { company: CompanyState; act: Act; n: number; onClose: () => void; endless?: { title: string } }) {
