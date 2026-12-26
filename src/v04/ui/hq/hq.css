@@ -79,7 +79,7 @@
 .hq-tile-n { font: 400 var(--t-h2)/1.05 var(--f-hand); font-variant-numeric: tabular-nums; }
 .hq-tile small { color: var(--ds-text-2); font: 600 var(--t-caption)/1.15 var(--f-body); }
 .hq-tile.is-locked { background: transparent; box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; color: var(--ds-text-3); cursor: default; }
-.hq-tile.is-locked small { color: var(--role-danger-ink); }
+.hq-tile.is-locked small { color: var(--ds-text-2); }
 
 /* the places that live in the bar, the Town and the Menu */
 .hq-elsewhere { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -87,6 +87,69 @@
   background: var(--surface-card); color: var(--ds-text); font: 800 var(--t-caption)/1 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; }
 .hq-chip .v4-ui-icon { width: 24px; height: 24px; }
 .hq-chip.is-locked { background: transparent; color: var(--ds-text-3); box-shadow: none; outline: 1.5px dashed var(--edge-dk); outline-offset: -1.5px; cursor: default; }
+
+
+/* ---- the one hub (doc 69 step 5, Lane 4 prototype `hq`): header, rank card, Silent Partners, four tiles ---- */
+.hq-head { display: grid; gap: 2px; }
+.hq-head h2 { margin: 0; color: var(--ds-text); font: 400 var(--t-h1)/1.05 var(--f-brush); }
+.hq-head small { color: var(--ds-text-2); font: 600 var(--t-caption)/1.25 var(--f-body); }
+.hq-rank { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: start; padding: var(--s3); }
+.hq-rank .hq-ring { width: 56px; height: 56px; }
+.hq-rank .hq-ring > img { width: 40px; height: 40px; }
+.hq-rank .hq-career-copy b { font: 400 var(--t-h1)/1.05 var(--f-brush); }
+.hq-rank-of { opacity: .85; }
+.hq-go { align-self: center; color: var(--v9-mustard); font: 900 var(--t-caption)/1 var(--f-body); white-space: nowrap; }
+.hq-lockchip { display: inline-flex; align-items: center; gap: var(--s1); justify-self: start; min-height: 28px; margin-top: var(--s1); padding: 0 var(--s2) 0 var(--s1);
+  border-radius: var(--r-pill); background: var(--surface-tab); color: var(--ds-text-2); font: 700 var(--t-caption)/1.15 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge-dk); }
+.hq-lockchip b { color: var(--ds-text); font-weight: 900; }
+.hq-lockchip .v4-ui-icon { width: 18px; height: 18px; }
+.hq-lockchip[data-capped] { box-shadow: inset 0 0 0 2px var(--role-danger-ink); }
+.hq-career-copy small.hq-cap-why { opacity: 1; color: var(--v9-mustard); }
+.hq-meters { display: grid; gap: var(--s1); margin-top: var(--s2); }
+.hq-meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s2); font: 700 var(--t-caption)/1.2 var(--f-body); }
+.hq-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: var(--r-pill); background: var(--ring-track); overflow: hidden; }
+.hq-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--role-reward); }
+.hq-bar.is-review > i { background: var(--role-crew); }
+
+.hq-partners { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); width: 100%; min-height: 72px; padding: var(--s3);
+  border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); text-align: left; cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); }
+.hq-partners-n { display: grid; place-items: center; align-content: center; width: 48px; height: 52px; border-radius: var(--r-chit); background: var(--hq-manila); color: var(--ds-text);
+  box-shadow: inset 0 0 0 1px var(--hq-manila-edge); }
+.hq-partners-n b { font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+.hq-partners-n small { color: var(--ds-text-2); font: 700 var(--t-caption)/1 var(--f-body); }
+.hq-partners-copy { display: grid; gap: 2px; min-width: 0; }
+.hq-partners-t { font: 800 var(--t-title)/1.15 var(--f-body); }
+.hq-partners-m { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
+.hq-partners-m b { color: var(--role-reward-ink); font-weight: 900; }
+.hq-partners-advice { color: var(--ds-text); font: 800 var(--t-caption)/1.3 var(--f-body); }
+.hq-partners-what { color: var(--ds-text-2); font: 600 var(--t-caption)/1.3 var(--f-body); }
+.hq-partners-go { font: 900 var(--t-title)/1 var(--f-body); color: var(--ds-text-3); }
+.hq-partners-go.ds-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
+.hq-kicker { color: var(--role-reward-ink); font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; }
+.hq-partners.is-ready { box-shadow: inset 0 0 0 2px var(--role-reward-edge), var(--lift-2); }
+.hq-partners.is-locked { box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+
+.hq-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: calc(var(--s2) * -1); }
+.hq-section-head h3, .hq-section-sub { margin: 0; color: var(--ds-text); font: 400 var(--t-h2)/1.1 var(--f-hand); }
+.hq-section-head small { color: var(--ds-text-2); font: 700 var(--t-caption)/1 var(--f-body); }
+.hq-tiles--hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hq-tiles--hub .hq-tile { position: relative; min-height: 104px; }
+.hq-tiles--hub .hq-tile .v4-ui-icon { width: 36px; height: 36px; }
+.hq-tile-why { color: var(--ds-text-2); font: 600 var(--t-caption)/1.15 var(--f-body); }
+.hq-tile small.hq-st { color: var(--role-crew-ink); font-weight: 900; }
+.hq-badge { position: absolute; top: calc(var(--s1) * -1); right: calc(var(--s1) * -1); display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 var(--s1);
+  border-radius: var(--r-pill); background: var(--frame); color: var(--ds-on-dark); font: 900 var(--t-caption)/1 var(--f-body); }
+.hq-filed-in { display: grid; gap: var(--s2); }
+.hq-more-shut { display: flex; align-items: center; gap: var(--s1); margin: 0; color: var(--ds-text-2); font: 700 var(--t-caption)/1.3 var(--f-body); }
+.hq-more-shut .v4-ui-icon { width: 18px; height: 18px; }
+.hq-section-sub { font-size: var(--t-title); }
+.hq-minis { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.hq-tile.is-mini { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: baseline; min-height: 56px; padding: var(--s2); text-align: left; column-gap: var(--s1); }
+.hq-tile.is-mini b { grid-column: 1; }
+.hq-tile.is-mini .hq-tile-n { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: var(--t-title); }
+.hq-tile.is-mini small { grid-column: 1; }
+.hq-tile.is-mini em { grid-column: 1 / -1; color: var(--ds-text-3); font: 700 var(--t-caption)/1 var(--f-body); font-style: normal; }
 
 /* =====================================================================================================================
    4. Keyframes

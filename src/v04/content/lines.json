@@ -8,7 +8,7 @@
       "Another satisfied customer for the {trap}.",
       "Health and Safety would like a word. The {trap} would not.",
       "Quarterly targets exceeded, courtesy of the {trap}.",
-      "The floor plan marks this as a moving part.",
+      "Facilities marks the hazard as demonstrated.",
       "Incident logged. Liability remains with the visitor.",
       "That one will need a form. Several forms.",
       "Maintenance marks the {trap} as fully operational.",
@@ -16,7 +16,7 @@
       "Workplace hazard: confirmed. Workplace: ours.",
       "The warning sign is on order. It has been on order for years.",
       "Facilities adds this to the {trap} performance review.",
-      "Accounts notes a small but meaningful drop in hero morale.",
+      "Accounts has filed the noise as a site expense.",
       "Nobody signed the waiver. The trap fired anyway.",
       "Our risk assessment said “likely”. Our risk assessment was right.",
       "On behalf of the {trap}: thank you for your business.",
@@ -33,13 +33,13 @@
       "Quality Control is pleased to report one quality incident.",
       "A reminder from the {trap}: mind your step. Too late.",
       "Return on investment: immediate, and slightly loud.",
-      "Facilities logs a successful field test of the {trap}.",
+      "The {trap} submitted its report without using a pen.",
       "A complaint about the {trap} has reached Facilities.",
       "The {trap} has moved from testing to customer-facing.",
       "The {trap} would like that marked as a completed task.",
       "The {trap} earns a tick under “fired on cue”.",
-      "The visitors find out what the second pedal does.",
-      "The indicator lamp says it’s safe to clear the floor.",
+      "The site visit now requires an incident report.",
+      "Facilities has initialled the risk assessment.",
       "The incident form has a box for exactly this.",
       "Maintenance would like its clipboard back before the next test.",
       "That is the sound of a passed inspection."
@@ -88,16 +88,16 @@
     ],
     "lossQuote": [
       "Thanks for the loot! Five stars, would raid again.",
-      "A lovely dungeon. We found the vault just before the turn.",
+      "We’ll send the guild our route notes with the receipts.",
       "We will take the gold and the scenic route out.",
-      "We missed most of the guards by taking the side passage.",
+      "The guild asked for a survey. We’ll weigh the findings outside.",
       "Please direct our invoice to the front desk.",
       "We found the exit. It was labelled “Exit”. Bold choice.",
       "I’ll eat my second sandwich when this bag is off my shoulder.",
       "Is it always this generous, or is it our birthday?",
       "Keep the receipt. We kept everything else.",
       "Tell the guild we’re coming back with the heavier bag.",
-      "That was the warm-up. The main event was the vault.",
+      "The guild can file the damage to our equipment under field expenses.",
       "Compliments to the decorator. Condolences to the guards.",
       "We left a review on the door. It says “thanks”.",
       "We have booked again for next quarter. Same room, please.",
@@ -137,7 +137,7 @@
       "If this is the middle, I am afraid of the end.",
       "Somebody here has actually read the dungeon handbook.",
       "I would like to lodge a complaint about the difficulty curve.",
-      "Keep going. The treasure is always behind the angriest door.",
+      "I’ll mark that door on the map as a payable risk.",
       "Did anyone else get a memo about this escalation?",
       "Morale is fine. Morale is absolutely fine.",
       "That was management. The executives are further in.",
@@ -179,7 +179,7 @@
       "Pick a technique from the shrine’s course list.",
       "A lunch-and-learn, minus the lunch.",
       "Continuing education credits, available while the heroes wait.",
-      "The crew gets a training card. The heroes get to watch.",
+      "The shrine lays out its course options. The crew is waiting to pick.",
       "Skills workshop in session. Please silence your screams.",
       "The shrine has refreshed the employee handbook.",
       "A cross-training opportunity, right here on aisle three.",
@@ -207,12 +207,12 @@
       "Compliance has a question. It is a two-part question.",
       "The heroes wait politely while you read your mail.",
       "The courier has delivered a choice. Check both slips.",
-      "A paper decision has reached the floor.",
+      "The memo has survived a trip through internal mail.",
       "The courier waits for a reply while the heroes look for a chair.",
       "The memo goes on top of the file for this raid.",
       "The board has forwarded two possible replies.",
       "Something for management, delivered by hand.",
-      "The courier has asked for a decision instead of a signature."
+      "Two replies will fit in the envelope. Head Office only wants one."
     ],
     "ambush": [
       "Your crew steps out to meet the party.",
@@ -300,14 +300,14 @@
       "The booth has a cash drawer instead of a guest book.",
       "The heroes pay while the stamp pad gets a refill.",
       "Reception has marked them as returning visitors.",
-      "The entry fee goes in the drawer until accounts can collect it."
+      "Accounts has already made room for the entry fee."
     ],
     "bossAlarm": [
       "The boss alarm rings. Management will see them now.",
       "An escalation has been scheduled. Attendance is compulsory.",
       "The alarm sounds. Somebody upstairs has cleared their calendar.",
       "Time for a meeting with a supervisor.",
-      "The boss has stepped out of the office. Towards them.",
+      "Management has opened a file on the visitors. In person.",
       "The alarm announces the party’s meeting with the boss.",
       "Klaxons. The heroes are escorted to the corner office.",
       "The boss cracks their knuckles and opens a file.",
@@ -320,7 +320,7 @@
       "The next meeting will take place on the floor.",
       "Management has heard the report from the front desk.",
       "The alarm has carried all the way to the corner office.",
-      "The floor supervisor is heading for the door.",
+      "The party’s appointment has become compulsory.",
       "The boss has cleared room for one more agenda item.",
       "Further correspondence will be handled by the boss in person."
     ],
@@ -338,25 +338,25 @@
       "The contractor has a quote. The quote is “free”.",
       "Hard hats on. The adventurers will have to wait.",
       "Facilities has set out the parts. Choose what goes in.",
-      "There’s space for a free upgrade between visits.",
+      "A site upgrade has cleared Procurement during the raid.",
       "The foreman has brought an estimate with nothing due.",
       "The plans are open and the contractors are ready.",
       "The dungeon has cleared space for the builders.",
       "Choose a project and leave the invoice to Facilities.",
-      "A supplies delivery has opened up a build slot.",
+      "Supplies have arrived for an approved project.",
       "The foreman cleared the workbench for your next choice."
     ],
     "heroShrine": [
       "The heroes light a candle and ask for a performance bonus.",
       "A shrine. The heroes pray for strength and expense approval.",
       "The party receives a blessing. It is non-transferable.",
-      "Divine intervention, at the worst possible moment for you.",
+      "A blessing has cleared the temple’s approval process.",
       "The shrine approves their application. Ours is still pending.",
       "The heroes have received a blessing. The receipt goes to their temple.",
-      "A small miracle, for a small donation.",
+      "A small miracle, filed under routine assistance.",
       "The shrine has a strict no-monsters policy.",
       "One blessing, gift-wrapped, for the people raiding you.",
-      "The heroes leave a coin and take a boost. Fair, apparently.",
+      "The heroes’ patron has signed off on more field support.",
       "Somebody up there likes them. Somebody down here does not.",
       "The shrine glows. The heroes glow. Your accountant does not.",
       "Someone stamped the petition and returned it approved.",
@@ -399,7 +399,7 @@
       "The party needs more time to work through the mesh.",
       "A strong net, and a weak grasp of knots.",
       "The net has scheduled a follow-up.",
-      "One hero is free. The others are making it worse.",
+      "One hero has found a knot and called it a committee.",
       "Progress report: they have found the edge of the net.",
       "The net stays. The turn goes.",
       "They will be with you shortly. They are in a net.",
@@ -425,9 +425,9 @@
     "coffee_break": [
       "Coffee break! Your crew tops up on something hot and bitter.",
       "Coffee break! The kettle has spoken. Your crew feels almost human.",
-      "Coffee break! Someone finally cleaned the mug. Morale rises slightly.",
+      "Coffee break. The crew returns in better working order, according to the kettle.",
       "Coffee break! Your crew takes it black, like the dungeon.",
-      "Coffee break! The biscuit tin is open. Productivity can wait ten seconds.",
+      "Coffee break. The first-aid box is labelled “Biscuits” for accounting purposes.",
       "Coffee break! The good beans, for once. Nobody asks where they came from."
     ],
     "team_building": [
@@ -435,20 +435,20 @@
       "Team-building! The party shares one strength and one weakness. Mostly weaknesses.",
       "Team-building! The heroes do a trust fall. Everyone is caught. Disappointing.",
       "Team-building! The party builds a raft out of feelings. It floats.",
-      "Team-building! The heroes hold hands and breathe. Your crew waits politely.",
-      "Team-building! Someone brought a talking stick. The party talks. A lot."
+      "Team-building. The heroes put each other back together for the group photo.",
+      "Team-building. The heroes have found a use for the group first-aid kit."
     ],
     "hr_complaint": [
       "HR complaint upheld! Hero shields are confiscated and their momentum is minuted.",
       "HR complaint upheld! The shields were not on the approved equipment list.",
-      "HR complaint upheld! The party's swagger has been noted in their file.",
+      "HR complaint upheld. Shields go to HR. The heroes go to the back of the queue.",
       "HR complaint upheld! Shields go in a labelled box until further notice.",
-      "HR complaint upheld! The heroes must restart after a short mediation.",
-      "HR complaint upheld! Their confidence is suspended pending review."
+      "HR complaint upheld. The heroes restart with a note in their files.",
+      "HR complaint upheld. Their turn meters have been sent back for review."
     ],
     "double_shift": [
       "Double shift! Every monster clocks in for an extra turn.",
-      "Double shift! Payroll blinked. Your crew works twice before anyone notices.",
+      "Double shift. Payroll has stamped the crew’s timecards in duplicate.",
       "Double shift! Your crew punches the clock again. The clock objects.",
       "Double shift! Overtime is approved. Overtime is not paid. Overtime happens.",
       "Double shift! Your crew is on the rota twice. Nobody checked the rota.",
@@ -459,7 +459,7 @@
       "Walkout! Your crew stands outside holding a sign that just says BREAKS.",
       "Walkout! The crew has a list of demands. Item one is chairs.",
       "Walkout! Tools are down. Grievances are up. Start again from the top.",
-      "Walkout! The union rep has arrived. He is also the goblin from room three.",
+      "Walkout. The crew has filed a grievance and cleared its work queue.",
       "Walkout! Your crew returns, but every task has been reassigned to itself."
     ],
     "audit": [
@@ -468,7 +468,7 @@
       "Audit! The auditor picks their best fighter. The paperwork is extensive.",
       "Audit! Their heavy hitter is asked why lunch was coded as equipment.",
       "Audit! The big one is in a side room with a calculator and regrets.",
-      "Audit! Their champion of the day is now their problem of the day."
+      "Audit. The hero with the biggest hit has the longest receipt to explain."
     ],
     "performance_review": [
       "Performance review! Your star employee is in a meeting about synergy.",
@@ -476,23 +476,23 @@
       "Performance review! Your top performer is asked where it sees itself in five years.",
       "Performance review! Your strongest monster is filling in a self-assessment.",
       "Performance review! Your star is told it exceeds expectations, at length.",
-      "Performance review! Your best monster is being praised in a meeting. It cannot leave."
+      "Performance review. The appraisal costs your strongest monster a turn."
     ],
     "power_cut": [
       "Power cut! Nobody can see well enough to land a critical hit.",
-      "Power cut! Everyone swings at roughly where the enemy was.",
-      "Power cut! The emergency lighting is one candle. Aim is approximate.",
+      "Power cut. Apparently critical hits need the lights on.",
+      "Power cut. Facilities has switched the dungeon to ordinary blows.",
       "Power cut! Facilities is looking for the fuse box. So is everyone else.",
-      "Power cut! The dark is very dark. Nobody hits anything important.",
+      "Power cut. The emergency lights provide enough visibility for paperwork.",
       "Power cut! Somebody unplugged the dungeon to charge their phone crystal."
     ],
     "mandatory_fun": [
       "Mandatory fun! Everyone is wearing a paper hat and nobody can concentrate.",
-      "Mandatory fun! There is a quiz. Attendance is compulsory. Swords are lowered.",
+      "Mandatory fun. It is harder to swing with one hand on the answer sheet.",
       "Mandatory fun! The office party has begun. Combat continues, half-heartedly.",
       "Mandatory fun! Someone is handing out balloons. Everyone hits a bit softer.",
       "Mandatory fun! A conga line forms. Both sides refuse to make eye contact.",
-      "Mandatory fun! There is cake. It is the dry kind. Spirits fall."
+      "Mandatory fun. The cake is dry enough to take some force out of the fighting."
     ]
   },
   "storyRetry": {
@@ -500,132 +500,168 @@
       "intro": [
         "The committee has reconvened. Same member. Better axe.",
         "Last meeting was adjourned early. I have tabled the matter again.",
-        "Point of order: I am back, and the lunchbox is still missing."
+        "Point of order: I am back, and the lunchbox is still missing.",
+        "I have reopened the lunchbox inquiry. All present are me."
       ],
       "midLine": [
         "The committee remembers this part. The committee is unimpressed.",
-        "Minutes of the last meeting: ouch. Moving on."
+        "Minutes of the last meeting: ouch. Moving on.",
+        "I move that we take this up with whoever has the lid.",
+        "The minutes will show continued resistance to lunch."
       ]
     },
     "The Unpaid Investigators": {
       "intro": [
         "We have returned with more tea and a sterner receipt request.",
         "A follow-up visit, as promised. We still believe in dialogue.",
-        "Second inquiry. We brought a witness. The witness is also us."
+        "Second inquiry. We brought a witness. The witness is also us.",
+        "We are following up on a receipt. Any clean surface will do."
       ],
       "midLine": [
         "The furniture remembers us. The negotiations are going worse.",
-        "We are noting a pattern. The pattern has teeth."
+        "We are noting a pattern. The pattern has teeth.",
+        "We can pause here for tea while someone checks the ledger.",
+        "I am putting the bandages where both sides can reach them."
       ]
     },
     "The Pocket Patrol": {
       "intro": [
         "About that deposit. We would like to try collecting it again.",
         "We are back. The insurance company says we have to be.",
-        "Round two. This time I read the small print on the door."
+        "Round two. This time I read the small print on the door.",
+        "The deposit is listed as recoverable. We came back to test that."
       ],
       "midLine": [
         "The guards are larger than last time. So is the deposit, apparently.",
-        "We have been here before. The floor has not improved."
+        "We have been here before. The floor has not improved.",
+        "Watch the ceiling. I can do the arithmetic from down here.",
+        "The receipt says refundable. The guards must have a different copy."
       ]
     },
     "The Platinum Inspectors": {
       "intro": [
         "Re-inspection. Your previous findings were not addressed.",
         "We are back to check the corrective actions. There were none.",
-        "Follow-up audit. We have kept your file warm."
+        "Follow-up audit. We have kept your file warm.",
+        "We have reopened the inspection. The original findings remain attached."
       ],
       "midLine": [
         "The middle office is still noncompliant. I am adding a page.",
-        "Same hazards as last time. I am underlining them."
+        "Same hazards as last time. I am underlining them.",
+        "Hold that position. I need a clear sketch of the hazard.",
+        "Please initial the margin where you declined to cooperate."
       ]
     },
     "The Bardic Collective": {
       "intro": [
         "Encore! We are back to finish the set.",
         "Second show. The reviews were mixed, mostly screams.",
-        "The tour has returned by popular demand. Ours."
+        "The tour has returned by popular demand. Ours.",
+        "We have booked a return date. The crypt has yet to object in writing."
       ],
       "midLine": [
         "We know this verse. It ends badly for the drummer.",
-        "The echo remembers our last chord. So do the guards."
+        "The echo remembers our last chord. So do the guards.",
+        "I can play through this. Put the complaint in the programme.",
+        "Mind the tip jar. The band has expenses."
       ]
     },
     "The Office Archaeologists": {
       "intro": [
         "Second dig season. The grant was extended out of pity.",
         "We are resuming the survey. Mind the earlier excavation.",
-        "Back for the register. Our last trip is now a footnote."
+        "Back for the register. Our last trip is now a footnote.",
+        "We are resuming the search for the register. The grant still covers brushes."
       ],
       "midLine": [
         "That door is still statistically significant. More so now.",
-        "We have reached last season's layer. It is mostly us."
+        "We have reached last season's layer. It is mostly us.",
+        "Mark this as disturbed ground. Our earlier notes explain most of it.",
+        "If the register predicted this, it should have left a note."
       ]
     },
     "The Rival Interns": {
       "intro": [
         "Our manager says we did not benchmark hard enough.",
         "Benchmarking trip, part two. The graph needs another point.",
-        "We are back. Our review depends on it."
+        "We are back. Our review depends on it.",
+        "Our supervisor requested a repeat visit for a larger sample."
       ],
       "midLine": [
         "The Unexpected Resistance is now Expected Resistance.",
-        "We have added an axis for pain. It is going up."
+        "We have added an axis for pain. It is going up.",
+        "Put that under training. We were told to log our hours.",
+        "Keep the visitor badge visible. It says we're here to observe."
       ]
     },
     "The Distinguished Faculty": {
       "intro": [
         "The seminar resumes. Last session ran over.",
         "We are back for the follow-up lecture. Attendance remains mandatory.",
-        "Second term. The syllabus has a new chapter about you."
+        "Second term. The syllabus has a new chapter about you.",
+        "Today's field seminar returns to the subject of the missing memo."
       ],
       "midLine": [
         "We discussed this specimen last time. It has not improved.",
-        "A familiar room. Please hold your questions until we leave."
+        "A familiar room. Please hold your questions until we leave.",
+        "I have annotated the margins. There is very little margin left.",
+        "We will count this as fieldwork on the attendance sheet."
       ]
     },
     "The Fiscal Fitness Club": {
       "intro": [
         "Back for another workout. The vault is still the main exercise.",
         "Second session. Our trainer says we gave up too early.",
-        "We have returned to complete our step count."
+        "We have returned to complete our step count.",
+        "We are resuming the vault workout. Somebody brought a claim form."
       ],
       "midLine": [
         "These stairs again. The bag is heavier this time, somehow.",
-        "Rest day is cancelled. Keep climbing."
+        "Rest day is cancelled. Keep climbing.",
+        "Keep your back straight when you lift the bag.",
+        "If we stop here, the watch will log it as a meeting."
       ]
     },
     "The Advisory Board": {
       "intro": [
         "We are back with a revised pitch and a longer invoice.",
         "Second meeting. We have prepared a slide about the first meeting.",
-        "The board has reconvened. The endorsement is still available."
+        "The board has reconvened. The endorsement is still available.",
+        "We have returned to revisit our terms. The invoice remains in effect."
       ],
       "midLine": [
         "Their objections are in last quarter's minutes too.",
-        "This part of the presentation went poorly before."
+        "This part of the presentation went poorly before.",
+        "This is the slide where we show the cost of taking questions.",
+        "Please record that we are still open to offers."
       ]
     },
     "The Locked-Box Society": {
       "intro": [
         "We have returned. The legal reason is now in a different pocket.",
         "Second attempt. I brought more pockets.",
-        "The key is still forgotten. We are still very keen to return it."
+        "The key is still forgotten. We are still very keen to return it.",
+        "We are here about the same key. The purpose of our visit remains legal."
       ],
       "midLine": [
         "Same lock, same pins. Fewer of my fingers are cooperating.",
-        "Pass me the ring again. The other ring."
+        "Pass me the ring again. The other ring.",
+        "Set the keys out in order. I want to know which one we ruled out.",
+        "Returning the key would be easier if the lock would cooperate."
       ]
     },
     "The Unreasonable Tour": {
       "intro": [
         "Encore night, treasury! We have added a second withdrawal.",
         "The tour returns. Last show ended early. Refunds are not available.",
-        "Back on stage. The golden pass is still on the rider."
+        "Back on stage. The golden pass is still on the rider.",
+        "Good evening again. The vault pass remains on tonight's rider."
       ],
       "midLine": [
         "Act two again. This time we know where the exits are.",
-        "Same stage, new disasters. Keep the lights low."
+        "Same stage, new disasters. Keep the lights low.",
+        "Put any additional damage on the production invoice.",
+        "Keep the vault in the spotlight. The scenery can look after itself."
       ]
     }
   }

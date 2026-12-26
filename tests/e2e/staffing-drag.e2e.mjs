@@ -29,9 +29,8 @@ async function openBoard(page) {
   await closeExplainers(page);
   await selectRoom(page, 'Crew');
   await closeExplainers(page, 2_000);
-  // Package B prototype 02: the Staffing plan is in Crew's actions menu
-  await page.locator('[data-crew-actions]').tap();
-  await page.locator('[data-opt="staffing"]').tap();
+  // v1.0 S3: the Staffing plan is Crew's footer primary (Tommy's mock-up)
+  await page.locator('[data-crew-staffing]').tap();
   await page.locator('[data-arrange-open]').tap();
   const board = page.locator('[data-staffing-board]');
   await expect(board).toBeVisible();
