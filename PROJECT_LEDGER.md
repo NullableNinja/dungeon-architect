@@ -6309,3 +6309,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gear says gold (no bones) once E9's merge is real: the currencyMerge switch is on and the engine prices with no bones part. Checked against claude/v1-e9 in a scratch worktree.
 - gear.css uses theme tokens only. Each tab has one deep-red primary. E8's cap chips wait for E8 to reach an integration branch.
 - Gates: tsc 0; vitest 2,578 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-002.md).
+
+<!-- change: 20261226-claude-v1-s2-001 -->
+### 20261226-claude-v1-s2-001 — S2: the Redesign v2 raid HUD, first-raid card, battle stake line and HP, clearer controls
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, docs/78 §1.2). Branch `claude/v1-s2`, for I1.
+- The raid has a two-line HUD of chips with pop-overs, a first-raid card on the board, and a dock of Autopilot · Roll · Speed; Leave is in the raid menu.
+- The battle has a stake line, HP numbers per unit and per side, and a Speed chip and "Skip to the result".
+- Hook points for E6 (coach ids, hidden chips) and E3 (board overlays) are in `raid/hooks.tsx`. The diorama, engine, saves and replay are unchanged. [Work log](worklogs/claude/20261226-claude-v1-s2-001.md).
+
+<!-- change: 20261226-claude-v1-s2-002 -->
+### 20261226-claude-v1-s2-002 — S2: merge `claude/v1-build`; the alarm chip's unit test follows its visible-text name
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). Tests only; gates green on the merged build (vitest 2,581 passed, phone e2e 78 passed). [Work log](worklogs/claude/20261226-claude-v1-s2-002.md).
+
+<!-- change: 20261226-claude-v1-s2-003 -->
+### 20261226-claude-v1-s2-003 — S2: HP through the game formatter (I1 hold); merge `claude/v1-build` 67fec05
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). Raid and battle HP read 1.9K, not 1,874; the lint list keeps `ui/raid`. [Work log](worklogs/claude/20261226-claude-v1-s2-003.md).
+
+<!-- change: 20261226-claude-v1-s2-004 -->
+### 20261226-claude-v1-s2-004 — S2: one deep-red primary while the first-raid card is up
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). Roll steps back to the tab surface while Open the doors is on screen. [Work log](worklogs/claude/20261226-claude-v1-s2-004.md).

@@ -13,7 +13,7 @@ const UI = 'src/v04/ui';
 // edit this line (it conflicted on every merge); a new sheet in these folders must use tokens only.
 const SYSTEM_DIRS = [
   `${UI}/system`, `${UI}/shell`, `${UI}/town`, `${UI}/hq`, `${UI}/dice`,
-  `${UI}/kit`, `${UI}/store`, `${UI}/endless`, `${UI}/bestiary`, `${UI}/liveEvents`, `${UI}/intro`, `${UI}/preview`,
+  `${UI}/kit`, `${UI}/store`, `${UI}/endless`, `${UI}/bestiary`, `${UI}/liveEvents`, `${UI}/intro`, `${UI}/preview`, `${UI}/raid`, // S2: the raid HUD
 ];
 const BASELINE = 'tests/fixtures/css-baseline.json';
 function sheets(dir = UI): string[] {
