@@ -7855,3 +7855,6 @@ Each commit must include at least one new change marker. Include date/time with 
   - Every surface passes axe (0 serious or critical), has no text under 12 px, and has no Bestiary control under 44 px.
 - Evidence: `npx playwright test bestiary.e2e.mjs --trace off`: 4 passed. tsc 0. `npx vitest run`: 231 files passed, 2 failed, 34 skipped; 3253 tests passed. The 2 failures (art-int-scenes, ca1-art-wiring) also fail on `claude/v1-build` and are reported to the lead.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-017.md).
+<!-- change: 20261226-claude-v1-e6-012 -->
+### 20261226-claude-v1-e6-012 — E6: merge `claude/v1-build`; the walkthrough layer in the K1 kit
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Premise card, story memo and Skip sheet use the kit (`Panel`, `DisplayHeading`, `KitButton`, `k-frame`); coach mark and chip on v2 tokens; compact "2/12 · Skip tour" chip. Evidence: tsc 0; vitest 2647 passed, 2 failed (art-int-scenes, ca1-art-wiring: same failures on clean v1-build), 180 skipped; 390×844 shots with `?features=intro` show the coach mark on S2's Roll. [Work log](worklogs/claude/20261226-claude-v1-e6-012.md).
