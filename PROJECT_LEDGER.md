@@ -10126,3 +10126,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4b), lead assignment via Q2.
 - `tests/v1-line-pools.test.ts` "w7-c after 8 h" failed under economy v2: the Nemesis's mid-raid line was one fixed sentence, repeated across a run of retries. `nemesisMidLine` rotates six asides by raids played against it; first visit unchanged; no rule, number or RNG change.
 - Evidence: line-pools 29 passed under econv2-on, ship and default configs; `npx tsc --noEmit` 0; full `npx vitest run` 3687 passed, 0 failed; `LONG_GUARDS=1` balance/replay 148 passed. [Work log](worklogs/claude/20261226-claude-v1-e4b-012.md).
+
+<!-- change: 20261226-claude-v1-i2-045 -->
+### 20261226-claude-v1-i2-045 — I2 wiring: merge v1-build and E4b Nemesis line rotation
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` (latest) and E4b `4580b1a` (economy v2 line-pool fix: the Nemesis mid-raid line rotates six asides by raids against it; text only in engine/nemesis.ts). Gates: tsc 0; vitest 270 files / 3695 passed / 227 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-045.md).
