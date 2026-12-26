@@ -9397,3 +9397,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-015 — demo refresh: v1-ui round 16 (BestFix, what-next Branch and Risky, Max-affordable chests, Q1-018 clip), S7 "Remodel", v1-features
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ bf428e9f, v1-town @ 4423f588 and v1-features @ ad745e24; ledger only. 39 duplicate ledger ids removed. Skipped: none.
 - Evidence: tsc 0; vitest 3498 passed, 1 failed (the known budget, 586,332 > 575,000); preview build OK; smoke clean (hub, street places, Branch Offices, Remodel). [Work log](worklogs/claude/20261226-claude-demo1-015.md).
+<!-- change: 20261226-claude-v1-k1-017 -->
+### 20261226-claude-v1-k1-017 — bundle budget, part 1: the HQ desk is a lazy tab (lead-owned V04App, lazyScreens)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's task. Kept as a separate commit because it touches lead-owned files.
+- `HqDeskScreen` is in `lazyScreens` (BY_TAB, prefetched on idle) and rendered inside V04App's Suspense.
+- Measured with part 2 in k1-018. [Work log](worklogs/claude/20261226-claude-v1-k1-017.md).
+
+<!-- change: 20261226-claude-v1-k1-018 -->
+### 20261226-claude-v1-k1-018 — bundle budget, part 2: the Statement and the Arrange board load lazily; entry JS 583,471 → 565,668
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's task.
+- **The Quarterly Statement** is a lazy chunk, fetched as soon as a raid is on screen. Its loss counter moves to `results/lossStreak.ts`, re-exported unchanged.
+- **The Arrange posts board** loads when the Staffing plan opens.
+- **On `claude/v1-demo` 9052e56e, with k1-017:** entry JS **565,668**/575,000 (target ≤ 570,000) and entry CSS 106,159/108,000 are back under budget. All JS and all CSS were already over before this change, from the feature streams; left for Q3 and the lead.
+- **Gates:** tsc 0; full vitest 3312 passed, 0 failed; build 0; phone e2e 77 passed, the 3 failures being the known contrast cases on this branch alone. [Work log](worklogs/claude/20261226-claude-v1-k1-018.md).
