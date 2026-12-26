@@ -95,7 +95,8 @@ import { Segment } from './system/primitives';
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
 const TAB_OF: Record<Room, Tab | null> = { town: null, dungeons: 'home', crew: 'crew', gear: 'gear', hire: 'hire', company: 'company', hq: null };
 const NO_MARKS: Partial<Record<Tab, boolean>> = {}; // raid mode: no bar on screen (perf-001)
-const IN_RAID = Symbol('in raid'); // the Defend read's deferred value while a raid exists (perf-001)
+const IN_RAID = Symbol('in raid'); // the Defend read's deferred value while a raid exists (perf-001), and before its first read (perf-003)
+const DEFER_FIRST_READ = typeof ResizeObserver === 'function' && typeof requestAnimationFrame === 'function';
 /* v0.8 WP-11: red dots mean only "something free to claim" (designer brief): supervisor income worth collecting or a
    finished Briefing objective (both on Home), a free hire, a Case Files page reward (Company). Nothing else gets a dot. */
 function badges(c: CompanyState, now: number): Partial<Record<Tab, boolean>> {
@@ -446,7 +447,10 @@ export function V04App() {
   // Perf (C10, docs/65 B20, change 20261225-claude-perf-001): while a raid exists the read is null anyway, so the deferred
   // value holds one marker instead of the company. Before, every raid step changed it and React rendered the whole raid
   // screen a second time, in the background, for a value nothing used.
-  const deferred = useDeferredValue<CompanyState | typeof IN_RAID>(company.raid ? IN_RAID : company);
+  // Perf (C10, change 20261225-claude-perf-003; lead decision, doc 43): the first render starts without the read too (the
+  // button says "Dungeon N · raid K" for one frame, then the threat), so start-up doesn't carry ~85 ms of battle previews
+  // (4x CPU). Browser only, as the other deferred paths: jsdom and server rendering compute it at once.
+  const deferred = useDeferredValue<CompanyState | typeof IN_RAID>(company.raid ? IN_RAID : company, DEFER_FIRST_READ ? IN_RAID : undefined);
   const later = deferred === IN_RAID ? company : deferred;
   const front = frontierOf(later.lastOutcome ? dismissOutcome(later) : later);
   const preview = useMemo(() => (deferred === IN_RAID || later.raid ? null : previewRaid(later, front.n)),

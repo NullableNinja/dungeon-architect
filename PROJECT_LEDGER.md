@@ -5252,3 +5252,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Merged tree, 4× (median of 5):** start-up task fresh 682 → 208 ms, 3 h 431 → 329, 20 h 316 → 316; Defend 20 h 191 → 135; Gear 3 h 189 → 89, 20 h 200 → 150; Collect all 3 h 148 → 0. Components per raid step 180 → 54. No raid task over 200 ms in any run. 20 h raid 69 → 37 long tasks. [Doc 47 §8b](docs/47_ACCESSIBILITY.md).
 - **Open:** the frame budget went lean (kit props dropped) in 4 of 12 fresh/3 h runs of the new build, always at a fork, against 0 of 8 base runs; level with full dress forced; cause not found. For the phone check (B19) and the raid team; fallback is to drop the Diorama's per-element cache.
 - **Gates on the merge:** tsc 0; vitest 2,481 passed / 0 failed; `LONG_GUARDS` 54/54; build OK; phone e2e 117 passed, 1 skipped (`--retries=1 --trace off`); 18 screenshots identical once settled. [Work log](worklogs/claude/20261225-claude-perf-002.md).
+
+<!-- change: 20261225-claude-perf-003 -->
+### 20261225-claude-perf-003 — C10 perf on v0.28.0: merged 1f5ab1f; the Defend read skips the first render (lead decision)
+- Date: 2026-12-26 UTC. Actor: Claude (performance engineer). Merge 101bb83 on `claude/v1-perf`, no PR. Only the ledger conflicted.
+- **Decision (lead, delegated; doc 43 row):** the Defend button's threat read starts deferred too, so for one frame after load it reads "Dungeon N · raid K". Browser only.
+- **Results (base 1f5ab1f, 4×, median of 5):** start-up task fresh 559 → 190 ms, 3 h 411 → 333, 20 h 313 → 298; Gear 3 h 202 → 90, 20 h 196 → 179; Collect all 3 h 152 → 0. Components per raid step 180 → 54.
+- **Gates:** tsc 0; vitest 2,529 passed / 0 failed; `LONG_GUARDS` 55/55; build OK; phone e2e 151 passed, 1 skipped. Open: the intermittent lean at forks (perf-002), the phone. [Work log](worklogs/claude/20261225-claude-perf-003.md).
