@@ -32,8 +32,10 @@ describe('Bestiary room', () => {
     expect(all.textContent).toContain('+85 gems');
     const gems = company.gems;
     click(all);
-    expect(host.querySelector('[data-ceremony]')).not.toBeNull();
-    click(button(/^Claim · \+85 gems/));
+    const cer = document.querySelector('.bd-ceremony')!;
+    expect(cer).not.toBeNull();
+    expect(cer.querySelector('[aria-label="85 gems"]')).not.toBeNull();
+    click([...cer.querySelectorAll('button')].find(b => b.textContent === 'Claim all'));
     expect(company.gems).toBe(gems + 85);
     expect(claimableBestiaryPages(company)).toEqual([]);
   });

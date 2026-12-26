@@ -69,8 +69,7 @@ export function Bestiary({ company, act, initialPage, entry: initialEntry, onGo 
   const start: View = initialPage ? { at: 'wing', wing: wingOf(initialPage), page: initialPage } : { at: 'home' };
   const [view, setView] = useState<View>(start);
   const [entry, setEntry] = useState<string | null>(initialEntry ?? null);
-  const [ceremony, setCeremony] = useState<{ ids: BestiaryPageId[]; gems: number } | null>(null);
-  const [single, setSingle] = useState<BestiaryPageId | null>(null);
+  const [ceremony, setCeremony] = useState<BestiaryPageId[] | null>(null);
   const c = useMemo(() => syncBestiary(company), [company]);
   const pages = useMemo(() => bestiaryPages(c), [c]);
   const layers = useMemo(() => bestiaryLayers(c), [c]);
@@ -79,18 +78,9 @@ export function Bestiary({ company, act, initialPage, entry: initialEntry, onGo 
   const readyGems = ready.reduce((t, p) => t + p.gems, 0);
   const prog = (id: BestiaryPageId) => pages.find(p => p.id === id)!;
   const open = (id: string) => { setEntry(id); if (isEntryId(id) && fresh.has(id)) act(x => markBestiaryViewed(x, [id])); };
-  const claim = (ids: BestiaryPageId[]) => {
-    if (ids.length === 1) { setSingle(ids[0]!); return; }
-    setCeremony({ ids, gems: ids.reduce((t, id) => t + prog(id).gems, 0) });
-  };
-  const confirm = () => {
-    const ids = ceremony!.ids;
-    act(x => (ids.length > 1 ? claimAllBestiary(syncBestiary(x)) : claimBestiaryPage(syncBestiary(x), ids[0]!)), 'coin');
-    setCeremony(null);
-  };
+  const claim = (ids: BestiaryPageId[]) => setCeremony(ids);
 
   if (!c.bestiary) return <p className="b-sub">The Bestiary opens soon.</p>;
-  if (ceremony) return <Ceremony ids={ceremony.ids} gems={ceremony.gems} onClaim={confirm} onSkip={() => setCeremony(null)} />;
 
   const body = view.at === 'home'
     ? <Home pages={pages} onWing={w => setView({ at: 'wing', wing: w, page: firstPage(w, pages) })} />
@@ -107,7 +97,8 @@ export function Bestiary({ company, act, initialPage, entry: initialEntry, onGo 
         : <span className="b-hint">{nextHint(c, prog('day-one'))}</span>}
     </div>
     {entry && <EntryFile company={c} entryId={entry} open onClose={() => setEntry(null)} onOpen={id => setEntry(id)} next={goStep(c, entry, onGo)} />}
-    {single && <PageComplete pageId={single} open claimed={prog(single).claimed} onClaim={() => act(x => claimBestiaryPage(syncBestiary(x), single), 'coin')} onClose={() => setSingle(null)} />}
+    {ceremony && <PageComplete pageId={ceremony[0]!} pageIds={ceremony} open claimed={ceremony.every(id => prog(id).claimed)}
+      onClaim={() => act(x => (ceremony.length > 1 ? claimAllBestiary(syncBestiary(x)) : claimBestiaryPage(syncBestiary(x), ceremony[0]!)), 'coin')} onClose={() => setCeremony(null)} />}
   </div>;
 }
 
@@ -246,22 +237,6 @@ const Pic = ({ src, sil }: { src?: Art; sil?: boolean }) => {
 };
 const Meter = ({ v, gold }: { v: number; gold?: boolean }) => <span className={`b-meter ${gold ? 'is-gold' : ''}`}><i style={{ ['--v' as string]: `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%` }} /></span>;
 
-/** The page-complete ceremony: the page name stamps in, the gems and cosmetics, one deep-red Claim. */
-function Ceremony({ ids, gems, onClaim, onSkip }: { ids: BestiaryPageId[]; gems: number; onClaim: () => void; onSkip: () => void }) {
-  const defs = ids.map(pageDef);
-  const cos = defs.map(d => d.cosmetic?.name).filter(Boolean) as string[];
-  const chests = defs.filter(d => d.album).map(d => (d.album === 'special' ? 'a Legendary Chest' : 'a Rare Chest'));
-  return <section className="b-cer" role="dialog" aria-label="Page complete" data-ceremony={ids.join(' ')}>
-    <button type="button" className="b-outline" style={{ justifySelf: 'end' }} onClick={onSkip}>Not now</button>
-    <p className="b-cap">{ids.length > 1 ? `${ids.length} pages complete` : 'Page complete'}</p>
-    <h3 className="b-stampin">{ids.length > 1 ? `${ids.length} pages` : defs[0]!.name}</h3>
-    {ids.length > 1 && <p className="b-names">{defs.map(d => <span key={d.id}>{d.name}</span>)}</p>}
-    {gems > 0 && <span className="b-gems">+{gems} gems</span>}
-    {[...cos, ...chests].map(x => <span key={x} className="b-cos">{x}</span>)}
-    <button type="button" className="b-primary" onClick={onClaim}>{gems > 0 ? `Claim · +${gems} gems` : 'Claim'}</button>
-    <p className="b-sub">Pages never expire. Rewards wait until you claim them.</p>
-  </section>;
-}
 
 /**
  * The Bestiary as one full room, for I2's "New in preview" hub and later the HQ (lead, 2026-12-26). The save's repair
