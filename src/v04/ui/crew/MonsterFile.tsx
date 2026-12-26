@@ -33,6 +33,7 @@ import { mergerMoment } from '../reward/moments';
 import { withReward } from '../reward/store';
 import { Preview } from '../Unlocks';
 import type { Act } from '../act';
+import { whyCapped } from './caps'; // E8's names (stubs until engine/caps.ts lands)
 import { BUST, MonsterTile } from './MonsterTile';
 import { CrewIcon } from './Popover';
 import { mergeFor, nameOf, num, postingOf, RARITY_LABEL, rosterRows, type MergePlan, type Row } from './model';
@@ -152,7 +153,7 @@ function Overview({ company, act, m, onNotice }: { company: CompanyState; act: A
     <p className="fl-note">{roleNote[spec.role]}{spec.taunt ? ' Draws enemy attacks.' : ''}</p>
     <dl className="fl-ledger fl-record" aria-label="Service record">
       <div><dt>Grade</dt><dd>{gradeTitle(careerGrade(m.level).index)}</dd></div>
-      <div><dt>Level</dt><dd>{m.level} of {monsterLevelCap(company, m)}{m.level < monsterLevelCap(company, m) ? ` · ${num(m.xp)} / ${num(xpToNext(m.level))} XP` : ''}</dd></div>
+      <div><dt>Level</dt><dd>{m.level} of {monsterLevelCap(company, m)}{m.level < monsterLevelCap(company, m) ? ` · ${num(m.xp)} / ${num(xpToNext(m.level))} XP` : whyCapped(company, 'monsterLevel') ? ` · ${whyCapped(company, 'monsterLevel')}` : ''}</dd></div>
       {(m.renewals ?? 0) > 0 && <div><dt>Career renewals</dt><dd>{m.renewals} · +{(m.renewals ?? 0) * 10}% stats</dd></div>}
       <div><dt>Career</dt><dd>{careerOf(m) ? careerPathName(m.type, careerOf(m)!.id) : 'none yet'}</dd></div>
       <div><dt>Gear worn</dt><dd>{SLOTS.filter(k => m.gear[k]).length} of {SLOTS.length}</dd></div>
