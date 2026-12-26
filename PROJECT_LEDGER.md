@@ -9997,3 +9997,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-032 — Q2: E8's away-floor supervisor tests gated on v2, each with a v2 twin (supervisor levels, Interim, remodel banking, X-04)
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling (gate plus twin).
 - The four files pass with v2 off (86) and forced on (80, plus 6 gated). [Work log](worklogs/claude/20261226-claude-v1-q2-032.md).
+
+<!-- change: 20261226-claude-v1-k1-021 -->
+### 20261226-claude-v1-k1-021 — K1: the Defend best-fix dock yields on the Dungeons board, beside the same primary, and under 700 px
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on the lead's ruling from S2's 360×640 measurement.
+- `DefendRiskFix` never shows on the Dungeons room, never beside S2's `BestFix` primary, and is hidden under 700 px of viewport height.
+- **Target:** `dungeons-first.e2e` :88 and :142 at 360×640 failed on clean v1-build 8a64f0a0 and pass now.
+- **Gates:** tsc 0; full vitest 3641 passed, 0 failed; build 0; phone e2e 83 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-k1-021.md).
+
+<!-- change: 20261226-claude-v1-k1-022 -->
+### 20261226-claude-v1-k1-022 — V04App passes the room to the Defend best-fix dock (lead-owned, one prop)
+- Date: 2026-12-26 UTC. Actor: Claude (K1). The gates are those of k1-021. [Work log](worklogs/claude/20261226-claude-v1-k1-022.md).

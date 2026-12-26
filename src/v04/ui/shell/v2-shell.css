@@ -102,3 +102,8 @@ html body :is(.v4-primary, .g6-btn.primary, .v6h-btn.primary, .v7-btn:not(.ghost
    `overflow: hidden` the root is still a scroll container, so a scrollIntoView could slide the whole shell sideways;
    `clip` paints the same edge and makes no scroll container. No .ds-app prefix: it holds in raid mode too. ------------ */
 main.v4-app { overflow: clip; }
+
+/* ---- the Defend best-fix dock (k1-019) yields on short screens (lead, from S2's 360×640 measurement: ~50 px on every
+   tab squeezed the Dungeons board under its 45% floor). Under 700 px of viewport height the fix stays on the room's
+   own Now cell and statement. ---------------------------------------------------------------------------------------- */
+@media (max-height: 699px) { .ds-dock[data-dock='best-fix'] { display: none; } }
