@@ -50,7 +50,7 @@ Source: `src/v04/ui/guide/tours.ts`. The first-home conditional has three texts 
 | `tours.ts:98` | Every building is a department. Tap one to go in; the Elevator goes down to the dungeons. | Tap a building to open its department. Take the Elevator down to the dungeons. |
 | `tours.ts:99` | The directory lists every building by district. Red tags are free; ink tags are waiting. | Open the directory to find a building by district and see which departments are open. |
 | `tours.ts:108` | Every party can earn up to 3 stars. Enough stars file a performance review for this dungeon. | Earn up to 3 stars per party. Reach the next threshold to unlock a performance review. |
-| `tours.ts:109` | Special Projects: a Hostile Takeover banks every HP you knock off. You cannot lose it. | Damage to the Takeover target carries into the next attempt. Each hit counts. |
+| `tours.ts:109` | Special Projects: a Hostile Takeover banks every HP you knock off. You cannot lose it. | Takeover damage earns crates at milestones. Crates already earned stay yours. |
 | `tours.ts:110` | Overtime: floor after floor, a little harder each time. Clock out whenever you like and keep it all. | Overtime floors get harder. Clock out whenever you like and file what you've earned. |
 | `tours.ts:119` | Tap a boss room to post a guard. Parties walk past unstaffed rooms. | Tap a boss room to post a guard. An empty room lets the party through. |
 | `tours.ts:120` | Parties pass an empty boss room. Tap this one to post a guard. | Parties pass an empty boss room. Tap this one and post a guard. |
@@ -186,4 +186,4 @@ These are the 22 definitions supplied only by `PH_GLOSSARY` in `src/v04/ui/help/
 
 ## References
 
-[Handbook pages](/workspace/dungeon-narrative-pass/src/v04/ui/help/handbook.ts) · [Handbook schema and fallback terms](/workspace/dungeon-narrative-pass/src/v04/ui/help/handbookCore.ts) · [Current unlocks](/workspace/dungeon-narrative-pass/src/v04/engine/unlocks.ts) · [Rules for the narrative pass](/workspace/dungeon-narrative-pass/docs/67_CHATGPT_SATURDAY.md)
+[Handbook pages](../../src/v04/ui/help/handbook.ts) · [Handbook schema and fallback terms](../../src/v04/ui/help/handbookCore.ts) · [Current unlocks](../../src/v04/engine/unlocks.ts) · [Rules for the narrative pass](../67_CHATGPT_SATURDAY.md)

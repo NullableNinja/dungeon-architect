@@ -6150,3 +6150,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - item 32, Bestiary B1 (19 files, doc 75 P1), on `codex/bestiary-b1`;
   - item 33, events E1 (31 files, doc 72 MVP), on `codex/events-e1`.
 - Brings A1's briefs, specs and the intake validator from `claude/v1-a1` (6bd4dd75) onto this branch, which is the one ChatGPT reads. The order is now 31 (with its fixes), 32, 33, 28, 29, 30, 18, 27, 26. [Work log](worklogs/claude/20261226-claude-chatgpt-item32-001.md).
+
+<!-- change: 20261226-codex-copy-round-3-001 -->
+### 20261226-codex-copy-round-3-001 — Finish Doc 57 and current screen drafts
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 30, `codex/copy-round-3`.
+- Revised copy for seven Lords and their dungeon entries without rule or identity changes. Filed 147 UI and engine copy proposals and linked the Handbook coverage from item 29.
+- TypeScript, production build, content and system suites and focused Lord checks passed. [Handoff](docs/copy/copy-round-3.md) · [Work log](worklogs/codex/20261226-codex-copy-round-3-001.md).
