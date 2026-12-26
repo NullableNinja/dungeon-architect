@@ -6524,3 +6524,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-town-011 — merge K1's kit (`claude/v1-k1` 59a585a) into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). This brings in the StreetHead level, the StreetArrow count/disabled and the KitButton buy variant.
 - Both ledger sides are kept; there are no duplicate ids. [Work log](worklogs/claude/20261226-claude-v1-town-011.md).
+
+<!-- change: 20261226-claude-v1-town-012 -->
+### 20261226-claude-v1-town-012 — Town on K1's StreetHead, StreetArrow (count, disabled) and the buy button
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7) on `claude/v1-town`.
+- The Town's own head, arrows and mustard button are replaced by the kit's. The Town now only places them.
+- Gates: tsc 0; full phone e2e 78/78; vitest 2,627 passed and 2 failed. The two failing art tests fail identically on `origin/claude/v1-build` and are not Town code. [Work log](worklogs/claude/20261226-claude-v1-town-012.md).

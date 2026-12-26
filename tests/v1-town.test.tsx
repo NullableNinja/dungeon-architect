@@ -169,8 +169,11 @@ describe('the Town screen', () => {
     expect(document.querySelector('.tw-line')!.textContent).toMatch(new RegExp(`^${ids(c).indexOf('tavern') + 1} of ${n} · `));
     key('Home');
     expect(card()).toBe('Dungeons');
-    expect(document.querySelector<HTMLButtonElement>('.tw-arrow.is-prev')!.disabled).toBe(true);
-    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-arrow.is-next')!.click(); });
+    const prev = document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="prev"]')!;
+    expect(prev.getAttribute('aria-disabled')).toBe('true'); // the kit's StreetArrow: dimmed, a tap does nothing
+    reactAct(() => { prev.click(); });
+    expect(card()).toBe('Dungeons');
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.k-arrow[data-dir="next"]')!.click(); });
     expect(card()).toBe('Tavern');
     reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-go')!.click(); });
     expect(went).toEqual([{ room: 'hire' }]);
@@ -185,7 +188,7 @@ describe('the Town screen', () => {
     render(c, () => {});
     key('Home');
     const s = stopsOf(c); const t = todoSides(s, 0);
-    const pip = document.querySelector('.tw-arrow.is-next i');
+    const pip = document.querySelector('.k-arrow[data-dir="next"] .k-arrow-count');
     expect(pip?.textContent ?? '0').toBe(String(t.right));
     expect(document.querySelector('.tw-line')!.textContent).toMatch(t.total ? new RegExp(`${t.total} to do$`) : /All caught up$/);
   });

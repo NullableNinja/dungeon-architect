@@ -4,7 +4,7 @@
  * values are below. Performance (docs/32, LANGUAGE §8): the strip is native scroll-snap; parallax is one transform or
  * background-position per layer per scroll frame (rAF); the back row's shading is ONE filter on its row, never per
  * image; only the place in the middle and its neighbours draw a reflection and animate. Reduced motion stops every loop.
- * Shared v2 pieces (the outlined button, the arrow squares, the place card) move to src/v04/ui/kit when S1 lands it.
+ * The shared v2 pieces (street head, place card, arrows, buttons) come from the kit (src/v04/ui/kit); this sheet places them.
  */
 
 /* =====================================================================================================================
@@ -110,12 +110,9 @@
 .tw-lamp::after { content: ''; position: absolute; left: 50%; bottom: -46px; width: 520%; height: 80px; transform: translateX(-50%); border-radius: 50%; mix-blend-mode: screen;
   background: var(--tw-lamp-pool); }
 
-/* the arrows: dark squares with a gold edge; a mustard count of the to-dos that way */
-.tw-arrow { position: absolute; z-index: 8; bottom: calc(var(--tw-ground) / 2 - 28px); }
-.tw-arrow.is-prev { left: var(--s3); } .tw-arrow.is-next { right: var(--s3); }
-.tw-arrow:disabled { opacity: .3; cursor: default; }
-.tw-arrow i { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--role-reward); color: var(--ds-text);
-  font: 900 var(--t-caption)/20px var(--f-body); font-style: normal; box-shadow: 0 1px 0 var(--role-reward-edge); }
+/* the arrows are the kit's StreetArrow (dark square, mustard count, aria-disabled at the ends); the Town places them */
+.tw-scene > .k-arrow { position: absolute; z-index: 8; bottom: calc(var(--tw-ground) / 2 - 28px); }
+.tw-scene > .k-arrow[data-dir='prev'] { left: var(--s3); } .tw-scene > .k-arrow[data-dir='next'] { right: var(--s3); }
 
 /* the head and the place card are the kit's (StreetHead, .k-place); the Town adds its stacking, the to-do colour and placement */
 .tw > .k-head { position: relative; z-index: 3; box-shadow: inset 0 -1px 0 var(--edge-dk), var(--tw-head-shade); }
@@ -127,7 +124,7 @@
 .tw-sub { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--s2); font: 700 var(--t-body)/1.25 var(--f-body); color: var(--ds-text-2); animation: tw-in var(--m-base) var(--e-out); }
 .tw-amt { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font: 400 var(--t-h2)/1 var(--f-hand); color: var(--tw-ink); font-variant-numeric: tabular-nums; }
 .tw-amt .v4-ui-icon { width: 22px; height: 22px; }
-.tw-take .ds-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
+.tw-take .k-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
 .tw-ticket.is-lot .tw-name { color: var(--ds-text-2); }
 
 /* the Directory sheet */

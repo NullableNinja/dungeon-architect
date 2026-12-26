@@ -13,7 +13,7 @@ import { UiIcon } from '../art';
 import { play, setTownAmbience } from '../sound';
 import { haptic, nope, reducedMotion } from '../system/feel';
 import { Icon } from '../system/primitives';
-import { DisplayHeading, KitButton } from '../kit';
+import { KitButton, StreetArrow, StreetHead } from '../kit';
 import type { NavTarget } from '../rooms';
 import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
@@ -191,13 +191,10 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   const walk = (dir: 1 | -1) => { play('tap'); go(cur + dir); };
 
   return <section className="tw" aria-label="Town" style={SCENE}>
-    {/* The kit's street head, built from its pieces at h2: the shell's room header is the screen's one h1. */}
-    <div className="k-head k-head--street">
-      <div className="k-head-text"><DisplayHeading level={2}>{districtName(stop.b)}</DisplayHeading>
-        <p><span className="tw-line">{cur + 1} of {stops.length} · {sides.total ? <b>{sides.total} to do</b> : 'All caught up'}</span></p></div>
-      <div className="k-head-actions"><KitButton variant="outline" className="tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
-        aria-label={`Directory: every place and what is waiting${sides.total ? `, ${sides.total} to do` : ''}`}>Directory</KitButton></div>
-    </div>
+    <StreetHead title={districtName(stop.b)}
+      sub={<span className="tw-line">{cur + 1} of {stops.length} · {sides.total ? <b>{sides.total} to do</b> : 'All caught up'}</span>}
+      action={<KitButton variant="outline" className="tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
+        aria-label={`Directory: every place and what is waiting${sides.total ? `, ${sides.total} to do` : ''}`}>Directory</KitButton>} />
     <div className="tw-scene" onKeyDown={onKey}>
       <div className="tw-sky" aria-hidden="true" />
       {SKYLINE.length > 0 && <div className="tw-skyline" ref={skyline} aria-hidden="true">
@@ -218,10 +215,10 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
       </div>
       <div className="tw-bunting" ref={bunting} aria-hidden="true" />
       <div className="tw-vignette" aria-hidden="true" />
-      <button type="button" className="k-arrow tw-arrow is-prev ds-press" disabled={cur === 0} onClick={() => walk(-1)}
-        aria-label={`Previous place${sides.left ? ` · ${sides.left} to do that way` : ''}`}><Icon name="back" />{sides.left > 0 && <i aria-hidden="true">{sides.left}</i>}</button>
-      <button type="button" className="k-arrow tw-arrow is-next ds-press" disabled={cur === stops.length - 1} onClick={() => walk(1)}
-        aria-label={`Next place${sides.right ? ` · ${sides.right} to do that way` : ''}`}><Icon name="next" />{sides.right > 0 && <i aria-hidden="true">{sides.right}</i>}</button>
+      <StreetArrow dir="prev" disabled={cur === 0} count={sides.left} onClick={() => walk(-1)}
+        label={`Previous place${sides.left ? `, ${sides.left} to do` : ''}`} />
+      <StreetArrow dir="next" disabled={cur === stops.length - 1} count={sides.right} onClick={() => walk(1)}
+        label={`Next place${sides.right ? `, ${sides.right} to do` : ''}`} />
     </div>
     <div className={`k-place tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}`} aria-live="polite">
       <div className="tw-card-copy" key={`${stop.kind}:${stop.b.id}`}>
@@ -236,7 +233,7 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
         <span className="tw-amt"><UiIcon name="gold" />+{abbreviate(away.gold)} gold</span>
         {away.souls > 0 && <span className="tw-amt"><UiIcon name="soul" />+{abbreviate(away.souls)}</span>}
         {away.gems > 0 && <span className="tw-amt">+{away.gems} gem{away.gems === 1 ? '' : 's'}</span>}
-        <button type="button" className="ds-btn ds-btn--buy ds-press" data-town-collect onClick={() => act!(c => collectAll(c, Date.now()), 'coin')}>Collect</button>
+        <KitButton variant="buy" data-town-collect onClick={() => act!(c => collectAll(c, Date.now()), 'coin')}>Collect</KitButton>
       </p>}
       {!take && sub && <p className="tw-sub" key={`sub:${stop.b.id}`}>{sub}</p>}
     </div>
