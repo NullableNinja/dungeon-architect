@@ -211,7 +211,9 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
 function lastLine(f: FloorReport): string {
   if (f.kind === 'raider') return `Floor ${f.floor}: the raider leaves with ${Math.round(100 - (f.raiderPct ?? 0))}% of his HP. ${Math.round(f.raiderPct ?? 0)}% knocked off and banked.`;
   if (f.held) return `Floor ${f.floor} held${f.kind === 'nemesis' ? ': the Nemesis is beaten' : ''}. +${abbreviate(f.pay.gold)} gold banked.`;
-  return `Floor ${f.floor}: they got through ${f.lostAt === 'board' ? 'the board' : `the ${GATE_NAME[f.lostAt ?? 'final']}`}. Overtime is over; the bank is paid.`;
+  const through = `Floor ${f.floor}: they got through ${f.lostAt === 'board' ? 'the board' : `the ${GATE_NAME[f.lostAt ?? 'final']}`}.`;
+  if (f.consolation) return `${through} Consolation: +${abbreviate(f.pay.gold)} gold for clocking in. Overtime is over.`;
+  return `${through} Overtime is over; the bank is paid.`;
 }
 function nextLine(r: EndlessRun): string {
   const kind = floorKind(r.floor);
@@ -242,15 +244,17 @@ function effectText(id: string): string {
 // ---------- results ----------
 export function RunResults({ company, summary, onDone }: { company: CompanyState; summary: RunSummary; onDone: () => void }) {
   const newBest = summary.held > summary.bestBefore;
+  // DEMO-2: a run that held nothing still banks a floor-1 consolation (E2's tune, FloorReport.consolation).
+  const consolation = summary.end === 'fell' && summary.held === 0 && summary.paid.gold > 0;
   const items = summary.items.map(uid => itemName(company, uid)).filter((x): x is string => !!x);
   const raider = summary.log.filter(x => x.kind === 'raider');
   const nemesis = summary.log.filter(x => x.kind === 'nemesis');
   const why = summary.end === 'clocked_out' ? 'You clocked out and kept the whole bank.'
     : summary.end === 'max_floor' ? 'The crew held every floor to the top. The whole bank is paid.'
-    : `Floor ${summary.reached}'s party got through${summary.lostAt === 'board' ? '' : summary.lostAt ? ` the ${GATE_NAME[summary.lostAt]}` : ''}. Nothing is lost: the whole bank is paid.`;
+    : `Floor ${summary.reached}'s party got through${summary.lostAt === 'board' ? '' : summary.lostAt ? ` the ${GATE_NAME[summary.lostAt]}` : ''}. ${consolation ? `Head Office pays a consolation for clocking in: +${abbreviate(summary.paid.gold)} gold. Post a stronger crew to climb.` : 'Nothing is lost: the whole bank is paid.'}`;
   return <Panel className="er-results" role="status" aria-label="Overtime results" data-endless-results={summary.end}>
     <DisplayHeading level={3} size="title">{END_TITLE[summary.end]}</DisplayHeading>
-    <p className="er-why">{why}</p>
+    <p className="er-why" {...(consolation ? { 'data-endless-consolation': '' } : {})}>{why}</p>
     <dl className="er-stats">
       <div><dt>Floors held</dt><dd>{summary.held}</dd></div>
       <div><dt>Best floor</dt><dd>{Math.max(summary.bestBefore, summary.held)}{newBest && <em> · new best</em>}</dd></div>
