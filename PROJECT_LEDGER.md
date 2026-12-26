@@ -6716,6 +6716,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - Tommy plays the new features on his own company.
   - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
 - The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
+
+
+<!-- change: 20261226-claude-preview-hub-001 -->
+### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
+- Adds `src/v04/ui/preview/`: `PreviewHub`, `PreviewEntry` and a token-only sheet.
+  - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
+  - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
+- Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
 <!-- change: 20261226-claude-e5-001 -->
 ### 20261226-claude-e5-001 — the `store` switch in `engine/features.ts` (lead-owned file, separate commit)
 - Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
@@ -7028,14 +7037,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `tests/v1-intro-wiring.test.ts` (3): with intro on, raid 1 is won on both herding choices for 12 seeds (`rehearseFirstRaid`); a staged raid starts at gatesDone 2; a staged loss pays exactly `INTRO_D1.lossGold` and steals nothing; with intro off the raid starts at gatesDone 0. Gates on the staging batch (i2-011…017): tsc 0; vitest 3148 passed / 180 skipped, 0 failed; LONG_GUARDS (v10-balance, pkgA-balance, v2-battle-replay, v08-first-session, hotfix-v031, v1-active-streak) 84 passed, so the replay is unchanged with the switch off. [Work log](worklogs/claude/20261226-claude-v1-i2-018.md).
 
-<!-- change: 20261226-claude-preview-hub-001 -->
-### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
-- Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
-- Adds `src/v04/ui/preview/`: `PreviewHub`, `PreviewEntry` and a token-only sheet.
-  - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
-  - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
-- Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
-
 <!-- change: 20261226-claude-preview-hub-002 -->
 ### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
 - Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
@@ -7222,3 +7223,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e1-010 -->
 ### 20261226-claude-v1-e1-010 — E1b: the design curve (curvePrice) keeps ×1.10 a level past the wall (Q2 finding)
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch; live prices are unchanged. [Work log](worklogs/claude/20261226-claude-v1-e1-010.md).
+
+<!-- change: 20261226-claude-e5-008 -->
+### 20261226-claude-e5-008 — merge `claude/v1-build` @ 9c83b12; the Store's "New in preview" entry
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Merges the preview hub. `tests/v1-system-lint.test.ts` takes v1-build's line, which already lists `ui/store` among every v1.0 folder (supersedes e5-004's edit). Ledger kept on both sides.
+- Adds `src/v04/ui/store/previewEntry.tsx` (doc 78 §6): id `store`, order 10, label Store, renders `StoreScreen` with `onBack={onClose}`. "Use it in Crew" is disabled when no `onOpenRoom` is given (the hub has no room routing), so it can't dead-end. Test in `tests/store-ui.test.tsx`. [Work log](worklogs/claude/20261226-claude-e5-008.md).
