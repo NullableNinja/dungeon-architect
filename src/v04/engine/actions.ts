@@ -1,6 +1,6 @@
 import { shareMult } from './buyout';
 import { createRng } from '../../engine/rng';
-import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, STAT_CAPS, UNLOCKS } from './data';
+import { GEAR_MAX_LEVEL, MAX_RANK, RARITY_MULT, SOUL_EFFECT, STAT_CAPS, UNLOCKS } from './data';
 import { GEMS, reviewRaids } from './data05';
 import { gearDef } from './content';
 import { attributeCost, canPromote, gearLevelCost, hireCost, rankCap, soulCost } from './economy';
@@ -16,6 +16,8 @@ import { talentBonus } from './talents';
 import { rollIdentity, type MonsterIdentity } from './names';
 import { monsterRarity, recruitRarity } from './recruit';
 import { bestiaryOnHire } from './bestiary/hooks'; // E4 (docs/75 §4): no-op without the bestiary slice
+import { capFor, capsOn, clampGearGrade, crewGradeCap, crewGradeOpen, gearGradeOpen, gearLevelCapFor, rankCapped, tavernTierCap, whyCapped, type CapsShape } from './caps'; // v1 E8 caps
+import { monsterLevelCap } from './careers'; // v1 E8 caps
 import { RARITY_IDS, type MonsterRarity, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -35,6 +37,7 @@ export function promote(c: CompanyState): CompanyState {
   if (c.rank >= MAX_RANK) fail('Already at the top of the ladder.');
   if (!canPromote(c.attributes, c.rank)) fail('Every core attribute must reach the rank cap first.');
   if (c.counters.raidsWon < reviewRaids(c.rank)) fail(`Performance review: win ${reviewRaids(c.rank)} raids first (${c.counters.raidsWon} so far).`);
+  if (rankCapped(c)) fail(whyCapped(c, 'rank') ?? 'Your rank is at this dungeon\'s cap.'); // v1 E8 caps
   // v0.6: every promotion pays a gem bonus (design §17.1). v0.8 X-07: once per rank for the company's lifetime.
   const rank = c.rank + 1, paid = rank > (c.milestones?.rank ?? 0);
   return recordMilestone({ ...c, rank, gems: (c.gems ?? 0) + (paid ? GEMS.promotion : 0), counters: { ...c.counters, promotions: c.counters.promotions + 1 } }, 'rank', rank);
@@ -58,7 +61,7 @@ export function buySoulLevel(c: CompanyState, sub: SubId): CompanyState {
 export function rollCandidates(c: CompanyState, refresh = c.tavern.refresh): MonsterId[] {
   const rng = createRng(c.seed, `v04-tavern:${refresh}`);
   // v0.7 roster: each candidate's tier is rolled by rank, then a type of that tier (rank 1 rolls commons exactly as before).
-  return [0, 1, 2].map(() => rollTavernType(c.rank, rng));
+  return [0, 1, 2].map(() => rollTavernType(c.rank, rng, tavernTierCap(c))); // v1 E8: undefined while the caps are off
 }
 /** The exact identities on offer in the tavern (older saves without stored offers get them derived once). */
 export function tavernOffers(c: CompanyState): MonsterIdentity[] {
@@ -68,13 +71,13 @@ export function tavernOffers(c: CompanyState): MonsterIdentity[] {
 /** v0.7: the rarity of each recruit on offer (never below the type's tier; older saves derive it from the same key). */
 export function tavernRarities(c: CompanyState): MonsterRarity[] {
   const stored = c.tavern.rarities;
-  return c.tavern.candidates.map((type, i) => monsterRarity({ type, rarity: stored?.[i] ?? recruitRarity(type, c.rank, `${c.seed}:tavern:${c.tavern.refresh}:${i}`) }));
+  return c.tavern.candidates.map((type, i) => monsterRarity({ type, rarity: stored?.[i] ?? recruitRarity(type, c.rank, `${c.seed}:tavern:${c.tavern.refresh}:${i}`, crewGradeCap(c)) }));
 }
 /** New faces in the tavern (after each raid). */
 export function refreshTavern(c: CompanyState, refresh = c.tavern.refresh + 1): CompanyState['tavern'] {
   const candidates = rollCandidates(c, refresh);
   return { candidates, refresh, offers: candidates.map((type, i) => rollIdentity(type, `${c.seed}:tavern:${refresh}:${i}`)),
-    rarities: candidates.map((type, i) => recruitRarity(type, c.rank, `${c.seed}:tavern:${refresh}:${i}`)) };
+    rarities: candidates.map((type, i) => recruitRarity(type, c.rank, `${c.seed}:tavern:${refresh}:${i}`, crewGradeCap(c))) };
 }
 /** v0.7: gold for the next hire, after the Strategy Board HR discount. */
 /** Cheapest hire on offer right now (for badges); each candidate's own price is hireCostFor. */
@@ -94,6 +97,7 @@ export function hireUnplaced(c: CompanyState, index: number, opts: { voucher?: b
   if (!type) fail('No candidate in that spot.');
   // v0.7 roster: the price follows the recruit's rarity (×1 / ×2 / ×4 / ×8), and the recruit keeps that rarity.
   const identity = tavernOffers(c)[index]!, rarity = tavernRarities(c)[index]!;
+  if (!crewGradeOpen(c, rarity)) fail(whyCapped(c, 'crewGrade', rarity)!); // v1 E8: an offer an older save kept over the cap
   const cost = hireCostFor(c, type!, rarity);
   if (opts.voucher && exitVouchers(c) <= 0) fail('No Exit Interview voucher to use.');
   if (opts.voucher && cost === 0) fail('This hire is already free. Keep the voucher.');
@@ -107,16 +111,16 @@ export function hireUnplaced(c: CompanyState, index: number, opts: { voucher?: b
   return bestiaryOnHire({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } }, type!); // E4
 }
 /** The recruit who takes a hired candidate's seat: seeded by the hire's uid number, so a reload offers the same one. */
-export function replacementFor(c: Pick<CompanyState, 'seed' | 'rank' | 'nextUid'>, uidNo = c.nextUid): { type: MonsterId; rarity: MonsterRarity } {
-  const type = rollTavernType(c.rank, createRng(c.seed, `v04-hire:${uidNo}`));
-  return { type, rarity: recruitRarity(type, c.rank, `${c.seed}:hire:${uidNo}`) };
+export function replacementFor(c: Pick<CompanyState, 'seed' | 'rank' | 'nextUid'> & Partial<CapsShape>, uidNo = c.nextUid): { type: MonsterId; rarity: MonsterRarity } {
+  const type = rollTavernType(c.rank, createRng(c.seed, `v04-hire:${uidNo}`), tavernTierCap(c));
+  return { type, rarity: recruitRarity(type, c.rank, `${c.seed}:hire:${uidNo}`, crewGradeCap(c)) };
 }
 export const xpToNext = (level: number) => Math.round(20 * 1.15 ** (level - 1));
 export function addXp(c: CompanyState, uids: string[], xp: number): CompanyState {
   return { ...c, monsters: c.monsters.map(m => {
     if (!uids.includes(m.uid)) return m;
-    // v0.7 careers: 25 levels per rank plus 25 per Career Renewal star.
-    const cap = MONSTER_LEVEL_CAP(c.rank, m.renewals ?? 0);
+    // v0.7 careers: 25 levels per rank plus 25 per Career Renewal star. v1 E8: and the dungeon cap (frozen over it).
+    const cap = monsterLevelCap(c, m);
     let { level, xp: have } = m; have += Math.round(xp * shareMult(c));
     while (level < cap && have >= xpToNext(level)) { have -= xpToNext(level); level += 1; }
     return { ...m, level, xp: level >= cap ? 0 : have };
@@ -132,6 +136,11 @@ const withoutItems = (c: CompanyState, uids: string[]) => ({
   monsters: c.monsters.map(m => ({ ...m, gear: Object.fromEntries(Object.entries(m.gear).filter(([, uid]) => !uids.includes(uid!))) as Partial<Record<Slot, string>> })),
 });
 export function grantItem(c: CompanyState, defId: string, rarity: Rarity, level = 1, affix?: Affix): CompanyState {
+  // v1 E8: every new item (drops, chests, supervisors, rewards) obeys the gear grade and level caps. Off: unchanged.
+  if (capsOn() && (!gearGradeOpen(c, rarity) || level > capFor(c, 'gearLevel'))) {
+    rarity = clampGearGrade(c, rarity); level = Math.max(1, Math.min(level, capFor(c, 'gearLevel')));
+    affix = rarity === 'common' || !affix ? undefined : rescaleAffix({ uid: '', defId, rarity, level, affix }).affix;
+  }
   const item: ItemInstance = { uid: `i:${c.nextUid}`, defId, rarity, level, ...(affix ? { affix } : {}) };
   let next: CompanyState = { ...c, inventory: [...c.inventory, item], nextUid: c.nextUid + 1 };
   if (next.inventory.length > 200) {
@@ -162,6 +171,7 @@ export function levelItem(c: CompanyState, itemUid: string): CompanyState {
   if (c.rank < UNLOCKS.forgeUpgrade) fail(`Forge upgrades open at rank ${UNLOCKS.forgeUpgrade}.`); // v0.8 WP-14: rank-1 bones sink
   const item = c.inventory.find(i => i.uid === itemUid) ?? fail('No such item.');
   if (item!.level >= GEAR_MAX_LEVEL) fail('Already at level 100.');
+  if (item!.level >= gearLevelCapFor(c, item!)) fail((gearGradeOpen(c, item!.rarity) ? whyCapped(c, 'gearLevel') : whyCapped(c, 'gearGrade', item!.rarity)) ?? 'At this dungeon\'s gear level cap.'); // v1 E8
   const { gold, bones } = levelItemCost(item!);
   if (bonesHeld(c) < bones) fail(`Not enough ${currencyLabel('bones', { lower: true })} (${bones} needed).`);
   const paid = payBones(spend(c, gold), bones);
@@ -206,6 +216,7 @@ export function mergeItems(c: CompanyState, itemUid: string): CompanyState {
   if (index === RARITY_IDS.length - 1) fail('Absurd is as absurd as it gets.');
   const next = RARITY_IDS[index + 1]!;
   if (next === 'absurd' && c.rank < UNLOCKS.absurdMerge) fail(`Absurd merges unlock at rank ${UNLOCKS.absurdMerge}.`);
+  if (!gearGradeOpen(c, next)) fail(whyCapped(c, 'gearGrade', next)!); // v1 E8 caps
   const others = mergeCandidates(c, itemUid);
   if (others.length < 2) fail('Merging needs three copies of the same item and rarity that are unlocked and not worn by another monster.');
   const level = carriedLevel(Math.max(item!.level, ...others.map(o => o.level)), item!.rarity, next); // v0.8 X-09

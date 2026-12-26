@@ -6281,6 +6281,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx vitest run tests/v1-season.test.ts tests/v1-season-ui.test.tsx`: 25 + 7 passed. `npx tsc --noEmit`: 0. Full vitest: 196 files, 2,630 tests passed (180 skipped). Shots: `worklogs/claude/20261226-claude-e3c-shots/`.
 - Blockers on E3: keep `season` in `repairLiveEvents`; call `seasonOnTrackStep` and `seasonTick`; `weekPlan` headline is undefined for negative weeks.
 - [Work log](worklogs/claude/20261226-claude-e3c-002.md).
+<!-- change: 20261226-claude-v1-e8-001 -->
+### 20261226-claude-v1-e8-001 — E8 caps and grades: `engine/caps.ts`, one cap row a dungeon, off by default
+- Date: 2026-12-26 UTC. Actor: Claude (E8, to I2). Tommy: "players could upgrade to legendary crew right away."
+- The crew grades are Tommy's: uncommon at D3, rare D5, epic D7, legendary D9, mythic D11. The table also caps:
+  - monster level: 15 at D1 and 30 at D2, rising to 300 at D13;
+  - gear level: +10 a dungeon, to 100 at D10;
+  - gear grade: one grade ahead of crew;
+  - rank: N opens at Dungeon N−1.
+- These are proposed finer steps, sent to the economy designer. The module provides `capFor`, `gradeCap`, `isFrozen` and `whyCapped` (e.g. "Rare crew open at Dungeon 5").
+- `CAPS.enabled` is off, so the shipped game is unchanged. All 31 golden saves load identical with it on. Evidence: tsc 0, vitest 2653 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-001.md).
+
+<!-- change: 20261226-claude-v1-e8-002 -->
+### 20261226-claude-v1-e8-002 — E8 hooks in owned files: careers, recruit, roster, forge, promotion
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Hooks at the sources the brief names:
+  - the Tavern tier and rarity bump;
+  - contract recruit level;
+  - Hiring and Mythic Contracts, `grantMythic` (rewards and events) and the Merger, all gated by the crew grade;
+  - `autoMerge`, held to the gear grade;
+  - the monster level cap and Career Renewal for frozen crew;
+  - `careerView.capped`.
+- Identical while off. [Work log](worklogs/claude/20261226-claude-v1-e8-002.md).
+
+<!-- change: 20261226-claude-v1-e8-003 -->
+### 20261226-claude-v1-e8-003 — E8 hooks outside E8's paths, as a small separate commit for the lead and I2
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Files and hooks:
+  - `actions.ts`: Tavern rolls; hire; `addXp`; `promote`; `grantItem` (drops, chests, supervisor gear, rewards); `levelItem`; `mergeItems`;
+  - `bulk.ts`: the Forge plan;
+  - `goals.ts` and `nextStep.ts`: no capped promotion is suggested;
+  - `promotionTarget(r, c)` call sites: advice, staffing, simulate, unlocks.
+- Old saves keep anything over a cap, frozen: no further levels or grade until the cap catches up.
+- Identical while off. Tests: `tests/v1-caps-hooks.test.ts`, 41 cases, including every golden save. [Work log](worklogs/claude/20261226-claude-v1-e8-003.md).
 
 <!-- change: 20261226-claude-v1-build-003 -->
 ### 20261226-claude-v1-build-003 — doc 78 §5: the live session roster
@@ -6781,3 +6812,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - The lead ruled that gem dust is E5's (behind `store`). E9 no longer zeroes the dust rate or converts held dust. `dungeon.ts` is restored to v1-build's text, and `gemDustPerHour` and the dust parts of the migration and wallet are removed.
 - `currencyMerge` is now bones into gold only, plus the wallet, labels and suffixes.
 - tsc 0; currency and format tests 81 passed. [Work log](worklogs/claude/20261226-claude-v1-e9-006.md).
+<!-- change: 20261226-claude-v1-e8-004 -->
+### 20261226-claude-v1-e8-004 — E8: the approved cap numbers (option D) behind `featureOn('caps')`
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Merged `claude/v1-build` (features.ts), and the caps now read `featureOn('caps')`.
+- Numbers (lead-approved, doc 70 §3.6.4–3.6.5):
+  - crew grades every two dungeons, common D1 to mythic D11; absurd gear at D13;
+  - level cap 15 a dungeon to 90 at D6, then +10 a dungeon;
+  - rank cap max(2, 1 + ⌈n/2⌉).
+- Agreed finer step: the Tavern rolls a tier's types one dungeon after the grade opens.
+- `whyCapped(c, kind, want?)` names the asked-for grade.
+- Evidence: a 3 h simulated company stays playable with caps on; tsc 0; vitest 2656 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-004.md).

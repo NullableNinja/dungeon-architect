@@ -3,6 +3,7 @@ import { PAGE_IDS, claimablePages, pageProgress, type AlbumPageId } from './albu
 import { awaySummary } from './away';
 import { BUYOUT, buyoutShares, deepestCleared } from './buyout';
 import type { CompanyState } from './company';
+import { rankCapped } from './caps'; // v1 E8 caps
 import { CONTENT, monsterText } from './content';
 import { themeText, trapText } from './content05';
 import { MAX_RANK } from './data';
@@ -66,7 +67,7 @@ function paidOptions(c: CompanyState, d: DungeonState): Goal[] {
   // Merger: three of a type and rarity that can still be merged.
   const groups = new Map<string, string[]>();
   for (const m of c.monsters) {
-    if (m.keepLoadout || lockedByRaid(c, m.uid) || !promotionTarget(monsterRarity(m))) continue;
+    if (m.keepLoadout || lockedByRaid(c, m.uid) || !promotionTarget(monsterRarity(m), c)) continue; // v1 E8: c = the caps
     const key = `${m.type}|${monsterRarity(m)}`;
     groups.set(key, [...(groups.get(key) ?? []), m.uid]);
   }
@@ -105,7 +106,7 @@ export function nowGoal(c: CompanyState, now: number): Goal {
       return { id: `post:${d.n}:${gate}`, text: `Post ${who}`, detail: `to the ${GATE_NAME[gate]}`, free: false, cost: 0, go: { gate, n: d.n } };
     }
   }
-  if (c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) {
+  if (c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank) && !rankCapped(c) /* v1 E8 */) {
     return { id: 'promote', text: 'File for promotion', detail: `to rank ${c.rank + 1}`, free: false, cost: 0, go: { tab: 'company' } };
   }
   const options = paidOptions(c, d).sort((a, b) => a.cost! - b.cost!);

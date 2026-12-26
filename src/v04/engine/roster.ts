@@ -21,6 +21,7 @@ import { bestRank } from './milestones'; // v0.8
 import { divisionPostOf } from './divisions'; // soak fix A: posts in parked divisions count
 import { bestiaryOnHire, bestiaryOnMerge } from './bestiary/hooks'; // E4 (docs/75 §4): no-ops without the bestiary slice
 import { endlessHolds } from './endless/hold'; // E2: monsters held by the Endless Dungeon are never merge donors
+import { capFor, crewGradeOpen, whyCapped, type CapsShape } from './caps'; // v1 E8 caps
 
 /**
  * v0.7 Expanded Roster (design §13) and ranked monsters (Tommy): tier-rolled tavern candidates, rarity-priced hires,
@@ -34,14 +35,18 @@ export const tierPool = (tier: MonsterTier, rank: number): MonsterId[] =>
   MONSTER_IDS.filter(id => monsterTier(id) === tier && MONSTERS[id].unlockRank <= rank);
 export const LEGENDARY_IDS: MonsterId[] = MONSTER_IDS.filter(id => monsterTier(id) === 'legendary');
 
-/** One tavern candidate: roll the tier by rank, then a type from that tier. At rank 1 no tier roll is drawn. */
-export function rollTavernType(rank: number, rng: Rng): MonsterId {
+/**
+ * One tavern candidate: roll the tier by rank, then a type from that tier. At rank 1 no tier roll is drawn. v1 E8:
+ * `tierCap` (the Tavern tier cap from caps.ts; undefined while off) brings a rolled tier down to it; same draws.
+ */
+export function rollTavernType(rank: number, rng: Rng, tierCap?: MonsterTier | 'mythic'): MonsterId {
   const odds = tavernTierOdds(rank);
   let tier: MonsterTier = 'common';
   if (odds.common < 100) {
     let roll = rng.nextFloat() * 100;
     for (const t of TAVERN_TIERS) { roll -= odds[t]; if (roll < 0) { tier = t; break; } }
   }
+  if (tierCap !== undefined && rarityIndex(tier) > rarityIndex(tierCap)) tier = tierCap as MonsterTier; // v1 E8 caps
   const pool = tierPool(tier, rank).length ? tierPool(tier, rank) : tierPool('common', rank);
   return pool[Math.floor(rng.nextFloat() * pool.length)]!;
 }
@@ -110,10 +115,10 @@ export function topFiveAverage(c: Pick<CompanyState, 'monsters'>): number {
   return top.length ? top.reduce((t, l) => t + l, 0) / top.length : 1;
 }
 /** Starting level of a recruit: contracts join at the top-5 average, tavern hires at half of it; both at least 1, capped at the rank cap. */
-export function recruitLevel(c: Pick<CompanyState, 'monsters' | 'rank'>, kind: 'contract' | 'tavern'): number {
+export function recruitLevel(c: Pick<CompanyState, 'monsters' | 'rank'> & Partial<CapsShape>, kind: 'contract' | 'tavern'): number {
   const avg = topFiveAverage(c);
   const level = kind === 'contract' ? Math.round(avg) : Math.floor(0.5 * avg);
-  return Math.max(1, Math.min(MONSTER_LEVEL_CAP(c.rank, 0), level));
+  return Math.max(1, Math.min(MONSTER_LEVEL_CAP(c.rank, 0), capFor(c, 'monsterLevel'), level)); // v1 E8: and the dungeon's level cap
 }
 /** A name no current employee has (the rolled one if it's free, else the next free one in the catalogue). */
 export function uniqueName(c: Pick<CompanyState, 'monsters'>, name: string): string {
@@ -127,6 +132,7 @@ export interface ContractOptions { artReady?: (type: MonsterId) => boolean }
 function signContract(c: CompanyState, kind: 'legendary' | 'mythic', opts: ContractOptions = {}): CompanyState {
   const artPool = contractPool(opts.artReady); // v0.8 WP-07
   if (!artPool.length) fail(contractArtBlock(opts.artReady)!);
+  if (!crewGradeOpen(c, kind)) fail(whyCapped(c, 'crewGrade', kind)!); // v1 E8: legendary crew open at D9, mythic at D11
   const paid = payContract(c, kind); // E5 Store seam: gems today; souls (and Mythic from D11) with FEATURES.store on
   const rng = createRng(c.seed, `v07-${kind}-contract:${c.nextUid}`);
   const owned = ownedTypes(c, kind === 'mythic' ? 'mythic' : undefined);
@@ -153,6 +159,7 @@ export const mythicContract = (c: CompanyState, opts?: ContractOptions): Company
 export function grantMythic(c: CompanyState, uid: string): CompanyState {
   const m = c.monsters.find(x => x.uid === uid) ?? fail('No such monster.');
   if (monsterRarity(m!) === 'mythic') fail('Already mythic.');
+  if (!crewGradeOpen(c, 'mythic')) fail(whyCapped(c, 'crewGrade', 'mythic')!); // v1 E8: rewards and events obey the cap too
   return { ...c, monsters: c.monsters.map(x => (x.uid === uid ? { ...x, rarity: 'mythic' as const } : x)) };
 }
 
@@ -161,10 +168,13 @@ export function grantMythic(c: CompanyState, uid: string): CompanyState {
 /** v0.8 (doc 34 minor): the fee follows the best rank the company ever reached, so it doesn't drop right after a buyout. */
 export const promoteFee = (c: Pick<CompanyState, 'rank' | 'milestones'>, rarity: MonsterRarity) =>
   Math.round(PROMOTE.feeBase * PROMOTE.feeTierGrowth ** rarityIndex(rarity) * PROMOTE.feeRankGrowth ** (bestRank(c) - 1));
-/** Rarity a merge would reach, or null when this rarity can't be promoted by merging (epic and above). */
-export function promotionTarget(rarity: MonsterRarity): MonsterRarity | null {
+/**
+ * Rarity a merge would reach, or null when this rarity can't be promoted by merging (epic and above). v1 E8: given the
+ * company, also null when the caps hold that grade back (whyCapped(c, 'crewGrade') says where it opens).
+ */
+export function promotionTarget(rarity: MonsterRarity, c?: Omit<CapsShape, 'rank'>): MonsterRarity | null {
   const up = nextRarity(rarity);
-  return up && rarityIndex(up) <= rarityIndex(PROMOTE.maxRarity) ? up : null;
+  return up && rarityIndex(up) <= rarityIndex(PROMOTE.maxRarity) && (!c || crewGradeOpen(c, up)) ? up : null;
 }
 /** Monsters guarding the dungeon under raid can't be consumed (it covers boss rooms during a battle). */
 export const lockedByRaid = (c: CompanyState, uid: string) => !!c.raid && stationedIn(dungeonOf(c, c.raid.dungeon)).includes(uid);
@@ -187,6 +197,7 @@ export function promotePreview(c: CompanyState, keepUid: string, donorUids: read
   const keep = c.monsters.find(m => m.uid === keepUid) ?? fail('No such monster.');
   const from = monsterRarity(keep!);
   const to = promotionTarget(from) ?? fail('A Merger reaches epic at most. Legendary and mythic come from contracts.');
+  if (!crewGradeOpen(c, to!)) fail(whyCapped(c, 'crewGrade', to!)!); // v1 E8 caps
   const ids = [...new Set(donorUids)];
   if (ids.length !== 2 || ids.includes(keepUid)) fail('A Merger takes the kept employee plus two others.') /* v0.8 WP-14 */;
   const donors = ids.map(uid => c.monsters.find(m => m.uid === uid) ?? fail('No such monster.'));

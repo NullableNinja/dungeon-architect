@@ -278,7 +278,7 @@ export function autoMergeMonsters(c: CompanyState, opts: { includePinned?: boole
   const merges: AutoMerge[] = [];
   let stopped: string | undefined;
   // Soak fix B: the open Item Audit's crew sits out (as the raid crew does): never a keeper, never a donor.
-  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m));
+  const eligible = (m: MonsterInstance) => !lockedByRaid(c, m.uid) && !onAuditCrew(c, m.uid) && (opts.includePinned || !m.keepLoadout) && !!promotionTarget(monsterRarity(m), c); // v1 E8: c = the caps
   for (let guard = 0; guard < 500; guard++) {
     let group: MonsterInstance[] | null = null;
     // Cheapest first: rarity, then type in catalogue order.

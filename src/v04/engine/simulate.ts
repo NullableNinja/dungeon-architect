@@ -398,7 +398,7 @@ const pathScore = (path: CareerPath) => Math.min(...path.effects.map(e => CAREER
 /** Merge duplicates: three unpinned, unraided monsters of one type and rarity become one of the next (up to epic). */
 export function mergeDuplicates(c: CompanyState): CompanyState {
   for (let guard = 0; guard < 50; guard++) {
-    const keep = [...c.monsters].sort((a, b) => b.level - a.level).find(m => !lockedByRaid(c, m.uid) && promotionTarget(monsterRarity(m)) && promoteDonors(c, m.uid).length >= 2
+    const keep = [...c.monsters].sort((a, b) => b.level - a.level).find(m => !lockedByRaid(c, m.uid) && promotionTarget(monsterRarity(m), c) /* v1 E8 */ && promoteDonors(c, m.uid).length >= 2
       && promoteFee(c, monsterRarity(m)) < c.gold * 0.5);
     if (!keep) break;
     const merged = attempt(() => promoteMonster(c, keep.uid, promoteDonors(c, keep.uid).slice(0, 2).map(m => m.uid)));

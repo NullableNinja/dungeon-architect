@@ -16,6 +16,7 @@ import { getStronger, type Advice } from './advice';
 import { claimablePages } from './album';
 import { awaySummary } from './away';
 import type { CompanyState } from './company';
+import { rankCapped } from './caps'; // v1 E8 caps
 import { CONTENT, monsterText } from './content';
 import { themeText } from './content05';
 import { MAX_RANK, TUNING } from './data';
@@ -99,7 +100,7 @@ function freeSteps(c: CompanyState, now: number, today: string, max: number): Ne
   const interim = c.dungeons.find(x => x.cleared && isInterim(x));
   if (interim) out.push({ id: `supervisor-permanent:${interim.n}`, text: 'Make your supervisor permanent', why: `D${interim.n} earns ${FIRST_SESSION.interimPct}% until you do.`, cost: 'Free', free: true, go: { office: interim.n } });
   if (full()) return out;
-  if (c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) {
+  if (c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank) && !rankCapped(c) /* v1 E8 */) {
     out.push({ id: 'promote', text: 'File for promotion', why: `Rank ${c.rank + 1} raises every training cap.`, cost: 'Free', free: true, go: { tab: 'company' } });
   }
   if (full()) return out;
