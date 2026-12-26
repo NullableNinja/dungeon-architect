@@ -61,7 +61,7 @@ describe('the Endless home', () => {
   it('Crew: post a monster from a main dungeon (it leaves there), then give notice after the free day', () => {
     const opened = openEndless(load(), Date.now() - 48 * 3_600_000);
     const m = mount(opened);
-    click(m.host.querySelector('[data-place="crew"]'));
+    click(m.host.querySelector('[data-tab="crew"]'));
     expect(m.host.querySelector('[data-endless-crew]')).not.toBeNull();
     click(m.host.querySelector('[data-post="boss:final"] .ed-post-add'));
     const pick = [...m.host.querySelectorAll<HTMLButtonElement>('[data-pick]')].find(b => /leaves Dungeon/.test(b.textContent ?? ''))!;
@@ -80,7 +80,7 @@ describe('the Endless home', () => {
   });
   it('Boards: earned boards pick, locked ones say how to earn them; choosing resets to the standard kit', () => {
     const m = mount(openEndless(load(), Date.now()));
-    click(m.host.querySelector('[data-place="boards"]'));
+    click(m.host.querySelector('[data-tab="boards"]'));
     expect(m.host.querySelectorAll('[data-board]')).toHaveLength(50);
     expect(m.host.querySelector('[data-board="kitchen:run"]')!.hasAttribute('disabled')).toBe(true);
     expect(m.host.textContent).toContain('Hold floor 80 in Overtime to earn it.');

@@ -48,6 +48,8 @@ export interface EndlessState {
   earned: BoardId[];
   /** E2b's Overtime: tickets, the run in progress, the best floor, pay (`runState.ts`). Absent = never clocked in. */
   farm?: EndlessFarm;
+  /** Preview build only (doc 78 §6): opened before the Dungeon 3 clear so Tommy can try it on any company. */
+  early?: true;
 }
 declare module '../company' {
   interface CompanyState {
@@ -63,7 +65,7 @@ declare module '../company' {
 export const tierOf = (c: CompanyState): number => deepestCleared(c);
 /** The deepest HQ dungeon ever cleared (survives a Buyout): what earns the biome boards. */
 export const everCleared = (c: CompanyState): number => Math.max(bestCleared(c), deepestCleared(c));
-export const endlessOpen = (c: CompanyState): boolean => featureOn('endless') && activeDivision(c) === 'hq' && tierOf(c) >= ENDLESS.opensAt;
+export const endlessOpen = (c: CompanyState): boolean => featureOn('endless') && activeDivision(c) === 'hq' && (tierOf(c) >= ENDLESS.opensAt || c.endless?.early === true);
 export const endlessLockLine = `The Endless Dungeon opens at the Dungeon ${ENDLESS.opensAt} clear.`;
 /** The stored floor plan, synced to the tier now (its `n` drives permits, desks, alarms and pay). */
 export function endlessDungeon(c: CompanyState): DungeonState | null {

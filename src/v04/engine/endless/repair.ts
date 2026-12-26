@@ -63,6 +63,7 @@ export function repairEndless(c: CompanyState): CompanyState {
   const out: EndlessState = {
     v: 1, openedAt: whole(raw.openedAt), board, layout, dungeon: withoutMonsters(dungeon, []), notice,
     earned: earned.filter(id => !!boardDef(id)),
+    ...(raw.early === true ? { early: true as const } : {}),
     ...(spare.length ? { spare } : {}),
     ...(farm ? { farm } : {}),
   };
