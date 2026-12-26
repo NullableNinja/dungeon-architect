@@ -10004,3 +10004,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-043 — I2 wiring: merge v1-build 63ad545 and E9 automatic careers
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `63ad545` (S5 unclipped attribute prices, H1 h1-016/017; includes E9's automatic careers via DEMO-1) and E9 (fast-forward of the same; automatic careers: Lv 10+ monsters with no career get a path after every action and once on load; first change free, then 30 gems). Gates: tsc 0; vitest 270 files / 3686 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed (incl. v10-balance doc 41 band with careers). [Work log](worklogs/claude/20261226-claude-v1-i2-043.md).
+
+<!-- change: 20261226-claude-v1-e1-021 -->
+### 20261226-claude-v1-e1-021 — E1b: late hero step back to ×1.53 (never-seller wall over its floor with currencyMerge on)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1` on `claude/v1-build` 89628577. Behind the switch.
+- Both switches on, 8 seeds:
+  - smoke roaming 89.9%, dedicated 83.0%;
+  - wall 48.8% / 49.8%;
+  - seller 63.5%.
+- The econ sim takes `ECON2_FEATURES`.
+- Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
