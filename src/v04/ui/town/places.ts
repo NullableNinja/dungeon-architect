@@ -23,13 +23,13 @@ export function townStops(c: CompanyState, facades: readonly FacadeState[]): Tow
   const stops: TownStop[] = [];
   // E6's walkthrough (doc 74): while it runs, the Tavern opens at its beat and every other place waits for its end.
   const allowed = (b: Building) => introAllows(c, b.id === 'tavern' ? 'town_tavern' : 'town_others');
-  BUILDINGS.forEach((b, i) => { const f = facades[i]!; if (!f.locked && allowed(b)) stops.push({ kind: 'place', b, f, todo: todoOf(f) }); });
+  BUILDINGS.forEach((b, i) => { const f = facades[i]!; if (!f.locked && !f.hidden && allowed(b)) stops.push({ kind: 'place', b, f, todo: todoOf(f) }); });
   // Never an empty street: before the walkthrough's Tavern beat, the Dungeons place stands alone.
   if (!stops.length) stops.push({ kind: 'place', b: BUILDINGS[0]!, f: facades[0]!, todo: 0 });
   if (!introAllows(c, 'town_others')) return stops;
   if (!duringFirstDungeon(c)) {
     // The next real department to open (a planned place with no unlock, the clinic, only when nothing else is closed).
-    const closed = BUILDINGS.map((b, i) => ({ b, f: facades[i]! })).filter(x => x.f.locked);
+    const closed = BUILDINGS.map((b, i) => ({ b, f: facades[i]! })).filter(x => x.f.locked && !x.f.hidden);
     const next = closed.find(x => x.b.feature) ?? closed[0];
     if (next) stops.push({ kind: 'lot', b: next.b, f: next.f, todo: 0 });
   }

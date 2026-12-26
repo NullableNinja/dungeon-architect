@@ -8291,3 +8291,11 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-018 -->
 ### 20261226-claude-v1-town-018 — merge `claude/v1-build` (E3 live events) into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-018.md).
+
+<!-- change: 20261226-claude-v1-town-019 -->
+### 20261226-claude-v1-town-019 — Town: Endless, Events, Store and Bestiary are places on the street (stand-in art until A1's S4/S5)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Lead and E3.
+- Each place shows only while its switch is on; Events only while an event runs.
+- Go in opens the feature in the Town. Events opens E3's hub, whose back reads "Back to Town".
+- The lot with the place's name stands in until each facade lands. The Directory rows stay, and to-dos are counted once.
+- Gates: tsc 0; vitest 3,312 passed; town and a11y e2e 18/18. [Work log](worklogs/claude/20261226-claude-v1-town-019.md).

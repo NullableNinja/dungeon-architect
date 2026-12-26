@@ -11,6 +11,7 @@ import { eventsSummary } from '../../engine/liveEvents/summary';
 import { claimableBestiaryPages } from '../../engine/bestiary/bestiary';
 import type { NavTarget } from '../rooms';
 import { requestRemodel } from './requests';
+import { openEvents } from '../liveEvents/store';
 
 export interface TownExtra {
   id: string;
@@ -21,7 +22,7 @@ export interface TownExtra {
   todo: (c: CompanyState) => number;
   /** Whether the row shows at all (its switch is on, or its department is open). */
   shown: (c: CompanyState) => boolean;
-  open: { kind: 'entry'; feature: FeatureId; label: string } | { kind: 'nav'; target: NavTarget; prepare?: () => void };
+  open: { kind: 'entry'; feature: FeatureId; label: string } | { kind: 'nav'; target: NavTarget; prepare?: () => void } | { kind: 'call'; run: () => void };
 }
 
 const safe = (f: () => number) => { try { return f(); } catch { return 0; } };
@@ -31,7 +32,7 @@ export const TOWN_EXTRAS: readonly TownExtra[] = [
   { id: 'events', name: 'Events',
     line: c => { const s = eventsSummary(c); return s.ready ? `${s.status} · ${s.ready} to claim` : s.status; },
     todo: c => safe(() => eventsSummary(c).ready), shown: c => featureOn('liveEvents') && eventsSummary(c).open,
-    open: { kind: 'entry', feature: 'liveEvents', label: 'Live events' } },
+    open: { kind: 'call', run: () => openEvents('week', 'Town') } }, // E3's hub, its back reads "Back to Town"
   { id: 'bestiary', name: 'Bestiary',
     line: c => { const n = safe(() => claimableBestiaryPages(c).length); return n ? `${plural(n, 'page')} to claim` : 'Every monster, hero and Lord you have met'; },
     todo: c => safe(() => claimableBestiaryPages(c).length), shown: () => featureOn('bestiary'),
