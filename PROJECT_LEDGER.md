@@ -9970,3 +9970,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-021 -->
 ### 20261226-claude-v1-s2-021 — engine/odds.ts: one scratch raid per call (oddsSim, oddsOf, peek/prime the live read), so a screen can spread the read
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's perf request; an H1-owned file in its own commit. Additive; same seeds, same results. [Work log](worklogs/claude/20261226-claude-v1-s2-021.md).
+
+<!-- change: 20261226-claude-v1-s2-022 -->
+### 20261226-claude-v1-s2-022 — S2: the raid HUD's odds read in idle slices; the statement warms the board layout (perf margin at 4× CPU)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2), on the lead's request. Presentation and timing only. 20 h longest raid task 85–125 ms at small size (was 202–258). Gates: tsc 0; vitest 3,687 passed; phone e2e 84 passed. [Work log](worklogs/claude/20261226-claude-v1-s2-022.md).
