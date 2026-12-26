@@ -6271,3 +6271,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Design call: b10 (soft-wall line) is a side beat, so Ready (b11) never waits for an HQ visit.
 - Evidence: `npx tsc --noEmit` 0; full vitest 2583 passed / 180 skipped; `tests/v1-intro-engine.test.ts` 11 passed; LONG_GUARDS=1 balance, streak and first-session files 93 passed. No UI change.
 - Open: doc 74 §6 D1 staging rules (raid.ts / dungeon.ts / E1) need their owners. Status: READY FOR REVIEW. [Work log](worklogs/claude/20261226-claude-v1-e6-002.md).
+
+<!-- change: 20261226-claude-v1-i2-002 -->
+### 20261226-claude-v1-i2-002 — I2: v1-build, E7 music, E2 engine, E4 burst 1 and E6 merged; feature repair and act wirings
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`.
+- Merged `claude/v1-build` @ `243ff90`, `claude/music-procedural` @ `82050f5`, `claude/v1-e2` @ `b76dffc`, `claude/v1-e4` @ `87d247a`, `claude/v1-e6` @ `6a15b09`; E3c held until E3 lands. Lead-authorized one-line wirings, each its own commit:
+  - `save.ts` repair ends in `withBestiary(...)`.
+- [Work log](worklogs/claude/20261226-claude-v1-i2-002.md).
