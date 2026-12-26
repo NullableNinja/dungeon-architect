@@ -8448,3 +8448,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-036 — I2 wiring: merge E1b, E2, E2b, E3, E6, E8, E9
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E1b `4760fd2` (late hero step ×1.56, retrimmed for E8's away floor; roaming 8–12 h smoke 86.1%), E6 `b071c94` (quietVeterans; wired in i2-035), E8 `516a7d9` (`promotionEta` / `rankGoalLine`), E2 `af9a38a` with E2b `c498816` (DEMO-2: floor 1 capped by the run crew's level; a run that holds nothing banks a consolation), E3 `88c6253` (launcher pill hides when S7's Events place exists), E9 `c9524d7` (bones-era tests run with currencyMerge off; guard added to board-shape-review in i2-034). No conflicts beyond the ledger. Gates: tsc 0; vitest 246 files / 3367 passed / 189 skipped / 0 failed; LONG_GUARDS 69 passed. Phone e2e at 4f54d34: 80/80 normal, 78 + 1 skipped + 1 failed (.pv-fab target size) with every switch on. [Work log](worklogs/claude/20261226-claude-v1-i2-036.md).
+
+<!-- change: 20261226-claude-hubfab-002 -->
+### 20261226-claude-hubfab-002 — Preview hub button meets the 24 px target size
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2's VITE_PREVIEW phone e2e left one failure: a11y.e2e.mjs:22 (20h save, Menu) reported target-size on `.pv-fab` at 70.9×22 px.
+- `ui/preview/preview.css`: height 22 → 24 px, plus min-width 44 px. It moves up 1 px to keep the same gap under the HUD.
+- Gate: the system-lint and preview-hub tests. [Work log](worklogs/claude/20261226-claude-hubfab-002.md).
