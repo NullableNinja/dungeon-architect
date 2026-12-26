@@ -6849,3 +6849,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The playtest harness reads `preview/preview-build.json` (the preview is now built only from `claude/v1-demo`) at the start and end of a remote run, records `base`, and notes when it moves during a run. The file returned 404 at 18:58 UTC; the harness tolerates that.
 - `tests/e2e/what-next.e2e.mjs` on `claude/v1-demo` dc3eefff (local build): 4 passed, no skips.
 - Report 02 waits for DEMO-1's push after 19:35 UTC. Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-004.md).
+
+<!-- change: 20261226-claude-v1-q1-005 -->
+### 20261226-claude-v1-q1-005 — what-next.e2e follows S6: one-tap resume, and behaviour instead of row ids for the Mini-boss
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
+- **Raid case:** Go on `resume-raid` must reopen the raid in one tap (S6 b3b91bf).
+- **Fresh case:** asserts behaviour rather than the row id. One Go staffs the Mini-boss and empties no boss room that had guards, whichever row (S6's or S2's `boss-desk`) is shown.
+- **Results:** on `claude/v1-s6` b3b91bf, 4 passed. On `claude/v1-demo` dc3eefff (older S6), the raid case fails as expected until DEMO-1 merges S6's change.
+- Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-005.md).

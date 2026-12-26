@@ -34,12 +34,18 @@ test('fresh company: staff the empty Mini-boss (Q1-002/003/004)', async ({ app }
   await load(page, null);
   const card = await askWhatNext(page, info, 'fresh company');
   if (!card) return;
-  const step = await card.getAttribute('data-step');
-  expect(step, 'the first answer fixes the empty Mini-boss').toMatch(/^(boss-move:\d+:mini|free-hire)$/);
+  // Behaviour, not the row id (S6: S2's boss-desk row may be the one shown): one Go puts someone in the Mini-boss room
+  // and leaves no boss room that had guards empty.
   const before = await readCompany(page);
-  expect(before.dungeons[0].bosses.mini, 'the fresh company starts with the Mini-boss empty').toHaveLength(0);
+  const d0 = before.dungeons[0].bosses;
+  expect(d0.mini, 'the fresh company starts with the Mini-boss empty').toHaveLength(0);
+  await expect(card.locator('[data-next-go]'), 'the answer has a Go').toBeVisible();
+  const step = await card.getAttribute('data-step'); // read before Go: the sheet closes
   await card.locator('[data-next-go]').tap();
   await expect.poll(async () => (await readCompany(page)).dungeons[0].bosses.mini.length, { message: 'one tap staffs the Mini-boss' }).toBeGreaterThan(0);
+  const after = (await readCompany(page)).dungeons[0].bosses;
+  for (const room of Object.keys(d0)) if (d0[room].length) expect(after[room].length, `the ${room} boss room keeps a guard`).toBeGreaterThan(0);
+  info.annotations.push({ type: 'what next on fresh', description: String(step) });
 });
 
 test('3h save: post the idle monsters before anything paid (Q1-014)', async ({ app }, info) => {
@@ -54,7 +60,7 @@ test('3h save: post the idle monsters before anything paid (Q1-014)', async ({ a
   await expect.poll(async () => idle(await readCompany(page)), { message: 'one tap posts the idle monsters' }).toBeLessThan(idle(before));
 });
 
-test('a raid left mid-way: resume it (Q1-013)', async ({ app }, info) => {
+test('a raid left mid-way: Go reopens it in one tap (Q1-013)', async ({ app }, info) => {
   const { page } = app;
   await load(page, 'raid-roll'); // raid-fork opens on the Big Call, which cannot be left without choosing
   // The raid may open on load; step out to the Dungeons room the way a player would, then ask.
@@ -64,16 +70,8 @@ test('a raid left mid-way: resume it (Q1-013)', async ({ app }, info) => {
   if (!card) return;
   await expect(card).toHaveAttribute('data-step', 'resume-raid');
   await card.locator('[data-next-go]').tap();
-  // Go lands on the raid's dungeon with Resume on the bar (S6 go: { dungeon }); one more tap reopens the raid where it
-  // stopped. Q1 asked S6 whether Go itself should reopen it (the Q1 hand-back); until then this pins today's two taps.
-  await page.waitForTimeout(400);
-  // A first-visit explainer can open over the bar on arrival; a player reads it and taps Got it / Close.
-  for (let i = 0; i < 3; i++) { const ok = page.locator('.v6-drawer-scrim').getByRole('button', { name: /^(got it|close|×)$/i }).first(); if (!await ok.isVisible().catch(() => false)) break; await ok.tap(); }
-  await dismissTip(page);
-  const resume = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /^resume/i });
-  await expect(resume, 'Go leaves Resume one tap away').toBeVisible();
-  await resume.tap();
-  await expect(page.locator('[data-raid-mode-chip], [data-coach="raid.back"]').first(), 'Resume reopens the raid').toBeVisible();
+  // One tap (S6 b3b91bf): Go reopens the raid where it stopped, with no stop on the Dungeons room and no Resume needed.
+  await expect(page.getByRole('button', { name: /^(?:boss! )?roll dice/i }), 'Go reopens the raid at its roll').toBeVisible();
   expect((await readCompany(page)).raid?.stage).toBe('roll');
 });
 
