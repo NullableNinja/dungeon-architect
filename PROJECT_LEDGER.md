@@ -10167,3 +10167,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-031 — demo refresh: v1-ui round 25, v1-features; the s5-029 ledger block matches v1-ui's
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ f7336408 (5f55a171) and v1-features @ 4a66474c; ledger only. s5-028, -029 and -030 are byte-identical to v1-ui's. Skipped: none.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-031.md).
+
+<!-- change: 20261226-claude-v1-a1-015 -->
+### 20261226-claude-v1-a1-015 — A1: Town S6 brief: the Competitor Analysis facade
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`.
+- No existing competitor-library piece fits the Town camera: the doors are archways and the surfaces are interiors.
+- New batch S6: `competitor`, 600×900, base and lit, with emblem and door. Added to the validator, the processor and compose_repaint, with its brief in the town-library README.
+- Evidence: Town validator PASS 101 (unchanged); `tests/test_town_art_pipeline.py` OK. [Work log](worklogs/claude/20261226-claude-v1-a1-015.md).

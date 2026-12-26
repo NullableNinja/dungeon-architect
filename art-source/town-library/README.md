@@ -60,3 +60,18 @@ Three more places on the street, built exactly like S4's `events`: painted paper
 > (read `docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md` §1–§2 and look at Tommy's mock first). No die-cut edge, no
 > text, emblem and door boxes in the manifest, the validator `--batch S5 --strict` PASS, the contact sheet, a PR from
 > `codex/town-s5`."
+
+## S6: Competitor Analysis (the lead and S7, 2026-12-26)
+
+One more place on the street, built exactly like S4 and S5. The existing competitor-library art cannot stand in: its doors are open archways and its surfaces are interior scenes on another camera.
+
+| id | Piece | Size (px, 2×) | Layers |
+|---|---|---|---|
+| `competitor` | **Competitor Analysis**: a rival firm's premises, slightly too polished for the street. A glossy black-and-plum frontage with frosted glass, a velvet rope and a doorman's lectern, and a corkboard of pinned rival logos and red string seen through the window. A spyglass and a stack of dossiers sit on the sill. Emblem: a magnifying glass over a chess knight. | 600 × 900 | base, lit |
+
+The same rules as S5 apply:
+- the S1–S3 camera and geometry, no die-cut edge, no text;
+- `emblem` and `door` boxes on the base row;
+- the lit layer must glow;
+- `validate.py --batch S6 --strict` must print `PASS: 2 files`;
+- branch `codex/town-s6`.
