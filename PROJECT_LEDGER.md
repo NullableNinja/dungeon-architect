@@ -8658,3 +8658,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-013 -->
 ### 20261226-claude-v1-e6-013 — E6: full-tour walk on v1-features; b6–b8 follow the raid number
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Engine walk of the whole tour on claude/v1-features 63122470 (staging wired by I2). Fixed: beats b6–b8 now follow the raid number (wins + 1), as the staging does, so a lost raid's retry keeps its beat and no card-shrine or fork mark shows early. Findings for E1b/content: to the clear, a simple player needs a median of ≈ 16 raids with the walkthrough (≈ 12 without, but half the rolls); doc 74 wants 5. Raids 4–5 are a wall until the D1 party table exists. Evidence: tsc 0; vitest 2647 passed / 2 failed (art, on clean v1-build too) / 180 skipped; intro tests 28 passed. [Work log](worklogs/claude/20261226-claude-v1-e6-013.md).
+<!-- change: 20261226-claude-v1-e8-006 -->
+### 20261226-claude-v1-e8-006 — E8: the promotion read-out states the dungeon-capped monster level
+- Date: 2026-12-26 UTC. Actor: Claude (E8).
+- `promotionGains(rank, c?)`: with caps on, "Rank N gives" names the level the dungeon really allows, e.g. "Monster level cap stays 30 (this dungeon's cap)". Unchanged without a company or with caps off.
+- Found while checking S5's rank card in the preview. That card is correct at 390×844 on the fresh, 1h and 3h saves.
+- Evidence: tsc 0; vitest 2660 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-006.md).
