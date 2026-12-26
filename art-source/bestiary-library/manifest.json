@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "library": "bestiary-library",
+  "entries": [
+    {
+      "file": "frame_common.png",
+      "id": "frame_common",
+      "frame": null,
+      "w": 240,
+      "h": 260,
+      "batch": "B1",
+      "edge": false,
+      "window": {
+        "x": 12,
+        "y": 12,
+        "w": 216,
+        "h": 216
+      },
+      "slice": null
+    },
+    {
+      "file": "frame_uncommon.png",
+      "id": "frame_uncommon",
+      "frame": null,
+      "w": 240,
+      "h": 260,
+      "batch": "B1",
+      "edge": false,
+      "window": {
+        "x": 12,
+        "y": 12,
+        "w": 216,
+        "h": 216
+      },
+      "slice": null
+    },
+    {
+      "file": "frame_rare.png",
+      "id": "frame_rare",
+      "frame": null,
+      "w": 240,
+      "h": 260,
+      "batch": "B1",
+      "edge": false,
+      "window": {
+        "x": 12,
+        "y": 12,
+        "w": 216,
+        "h": 216
+      },
+      "slice": null
+    },
+    {
+      "file": "frame_epic.png",
+      "id": "frame_epic",
+      "frame": null,
+      "w": 240,
+      "h": 260,
+      "batch": "B1",
+      "edge": false,
+      "window": {
+        "x": 12,
+        "y": 12,
+        "w": 216,
+        "h": 216
+      },
+      "slice": null
+    },
+    {
+      "file": "frame_legendary.png",
+      "id": "frame_legendary",
+      "frame": null,
+      "w": 240,
+      "h": 260,
+      "batch": "B1",
+      "edge": false,
+      "window": {
+        "x": 12,
+        "y": 12,
+        "w": 216,
+        "h": 216
+      },
+      "slice": null
+    },
+    {
+      "file": "frame_mythic.png",
+      "id": "frame_mythic",
+      "frame": null,
+      "w": 240,
+      "h": 260,
+      "batch": "B1",
+      "edge": false,
+      "window": {
+        "x": 12,
+        "y": 12,
+        "w": 216,
+        "h": 216
+      },
+      "slice": null
+    },
+    {
+      "file": "accessory_uncommon.png",
+      "id": "accessory_uncommon",
+      "frame": null,
+      "w": 160,
+      "h": 160,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "accessory_rare.png",
+      "id": "accessory_rare",
+      "frame": null,
+      "w": 160,
+      "h": 160,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "accessory_epic.png",
+      "id": "accessory_epic",
+      "frame": null,
+      "w": 160,
+      "h": 160,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "accessory_legendary.png",
+      "id": "accessory_legendary",
+      "frame": null,
+      "w": 160,
+      "h": 160,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "accessory_mythic.png",
+      "id": "accessory_mythic",
+      "frame": null,
+      "w": 160,
+      "h": 160,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "wing_crew.png",
+      "id": "wing_crew",
+      "frame": null,
+      "w": 256,
+      "h": 256,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "wing_grades.png",
+      "id": "wing_grades",
+      "frame": null,
+      "w": 256,
+      "h": 256,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "wing_visitors.png",
+      "id": "wing_visitors",
+      "frame": null,
+      "w": 256,
+      "h": 256,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "wing_board.png",
+      "id": "wing_board",
+      "frame": null,
+      "w": 256,
+      "h": 256,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "wing_sites.png",
+      "id": "wing_sites",
+      "frame": null,
+      "w": 256,
+      "h": 256,
+      "batch": "B1",
+      "edge": true,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "poster_paper.png",
+      "id": "poster_paper",
+      "frame": null,
+      "w": 720,
+      "h": 1040,
+      "batch": "B1",
+      "edge": false,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "folder_classified.png",
+      "id": "folder_classified",
+      "frame": null,
+      "w": 256,
+      "h": 256,
+      "batch": "B1",
+      "edge": false,
+      "window": null,
+      "slice": null
+    },
+    {
+      "file": "bio_frame.png",
+      "id": "bio_frame",
+      "frame": null,
+      "w": 240,
+      "h": 260,
+      "batch": "B1",
+      "edge": false,
+      "window": {
+        "x": 12,
+        "y": 12,
+        "w": 216,
+        "h": 216
+      },
+      "slice": null
+    }
+  ]
+}
