@@ -7,12 +7,16 @@
  *   smoke  frontier win at 8–12 h, roaming and dedicated, pooled: 75–92%
  *   wall   never-seller frontier win at 30–40 h: 45–70%; the 2× seller at 30–40 h: ≤ 80%
  *   pace   clears per hour at 30–40 h ≤ 1.2× the 8–12 h rate (median of seeds)
- *   G1     income per minute while Dn is the frontier sits in Dn's band, D1–D13 (median of seeds)
+ *   G1     gold a raid in Dn pays (its own raids' takings ÷ raids) sits in Dn's band, D1–D13 (median of seeds); the
+ *          lead anchored a dungeon's magnitude on its raid pot (2026-12-26)
  *   G5     every booking and balance finite, every run
- *   G6     idle depth at 40 h is 0.8–1.5× continuous; idle peak gold ≤ 1e4 × the continuous peak
+ *   G6     idle depth at 40 h is 0.8–1.5× continuous; idle peak gold, in magnitudes of the dungeon it reached, is at
+ *          most 4 decades over the continuous player's (each dungeon is ×10–×1,000 under option C, so a raw ratio
+ *          mostly measures depth); the raw ratio is reported too
  *   G7     the 2× seller's first sale by 12 h, worth ≥ +100%, every seed
  */
 import type { Measure } from './proposals/economy-v2/econv2';
+import { decades } from '../../src/v04/engine/progression';
 
 /** Tommy's bands as decades [lo, hi): D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions, D5 trillions, … */
 export const BANDS: Record<number, [number, number]> = { 1: [2, 4], 2: [4, 5], 3: [6, 9], 4: [9, 12], 5: [12, 15] };
@@ -33,7 +37,7 @@ export function windowWin(runs: Measure[], from: number, to: number): number {
 const clearsIn = (r: Measure, a: number, b: number) => Object.values(r.firstClear).filter(h => h >= a && h < b).length;
 const bestAt = (r: Measure, h: number) => r.bestByHour[h - 1] ?? r.bestByHour.at(-1) ?? 0;
 
-export interface IncomeRow { n: number; seeds: number; minutes: number; perMin: number; log10: number; band: [number, number] | null; inBand: boolean | null; win: number }
+export interface IncomeRow { n: number; seeds: number; minutes: number; perMin: number; perRaid: number; log10: number; band: [number, number] | null; inBand: boolean | null; win: number }
 /** Per frontier dungeon: median minutes there, median income per minute while there, and its decade against the band. */
 export function incomeRows(runs: Measure[], maxN = 13): IncomeRow[] {
   const out: IncomeRow[] = [];
@@ -43,8 +47,9 @@ export function incomeRows(runs: Measure[], maxN = 13): IncomeRow[] {
     const minutes = median(rows.map(x => (x.clear! - x.enter) * 60));
     const perMin = median(rows.map(x => (x.raidIn + x.supIn + x.otherIn) / Math.max(1, (x.clear! - x.enter) * 60)));
     let w = 0, t = 0; for (const x of rows) { w += x.frontierWins; t += x.frontierRaids; }
-    const band = BANDS[n] ?? null, log10 = Math.log10(perMin);
-    out.push({ n, seeds: rows.length, minutes: Math.round(minutes), perMin, log10: Math.round(log10 * 100) / 100, band, inBand: band ? log10 >= band[0] && log10 < band[1] : null, win: t ? r1((100 * w) / t) : NaN });
+    const perRaid = median(rows.filter(x => x.ownRaids > 0).map(x => x.ownRaidGold / x.ownRaids));
+    const band = BANDS[n] ?? null, log10 = Math.log10(perRaid);
+    out.push({ n, seeds: rows.length, minutes: Math.round(minutes), perMin, perRaid, log10: Math.round(log10 * 100) / 100, band, inBand: band ? log10 >= band[0] && log10 < band[1] : null, win: t ? r1((100 * w) / t) : NaN });
   }
   return out;
 }
@@ -56,7 +61,7 @@ export interface GuardReport {
   pace: { rate812: number; rate3040: number; ratio: number; pass: boolean };
   income: { rows: IncomeRow[]; pass: boolean };
   finite: { runs: number; pass: boolean };
-  idle: { depthIdle: number; depthCont: number; ratio: number; peakIdle: number; peakCont: number; pass: boolean } | null;
+  idle: { depthIdle: number; depthCont: number; ratio: number; peakIdle: number; peakCont: number; rawTimes: number; overMagIdle: number; overMagCont: number; pass: boolean } | null;
   firstSale: { perSeed: { seed: string; h: number | null; at: number | null; gainPct: number | null }[]; pass: boolean } | null;
   bestDepth: Record<'h10' | 'h20' | 'h30' | 'h40', number>;
   pass: boolean;
@@ -84,7 +89,11 @@ export function guardReport(variant: string, all: Measure[], sharePct: number): 
     const depthIdle = median(idle.map(r => bestAt(r, 40))), depthCont = median(cont.map(r => bestAt(r, 40)));
     const peakIdle = Math.max(...idle.map(r => r.peakGoldDay35)), peakCont = Math.max(...cont.map(r => r.peakGold));
     const ratioI = Math.round((100 * depthIdle) / depthCont) / 100;
-    idleR = { depthIdle, depthCont, ratio: ratioI, peakIdle, peakCont, pass: ratioI >= T.idleDepth[0] && ratioI <= T.idleDepth[1] && peakIdle <= T.idlePeakTimes * peakCont };
+    // Peak gold over the magnitude of the dungeon reached, in decades (idle: day 35's peak; continuous: the run's).
+    const overMagIdle = Math.round((Math.log10(peakIdle) - decades(Math.floor(depthIdle))) * 100) / 100;
+    const overMagCont = Math.round((Math.log10(peakCont) - decades(Math.floor(depthCont))) * 100) / 100;
+    idleR = { depthIdle, depthCont, ratio: ratioI, peakIdle, peakCont, rawTimes: Number((peakIdle / peakCont).toPrecision(2)), overMagIdle, overMagCont,
+      pass: ratioI >= T.idleDepth[0] && ratioI <= T.idleDepth[1] && overMagIdle - overMagCont <= Math.log10(T.idlePeakTimes) };
   }
   let firstSale: GuardReport['firstSale'] = null;
   if (sell.length) {

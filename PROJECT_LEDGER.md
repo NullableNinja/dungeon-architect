@@ -6412,3 +6412,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
 - `tests/v10-balance.test.ts`: the doc 41 band's dedicated cap is 72% when currencyMerge is on, and 70% otherwise.
 - `tests/econv2-guard.test.ts`: the median D2 todo is dropped. The old-save guard waits on E1b's per-save `econ: 2` flag. [Work log](worklogs/claude/20261226-claude-v1-q2-012.md).
+
+<!-- change: 20261226-claude-v1-q2-013 -->
+### 20261226-claude-v1-q2-013 — Q2: economy v2 wave 2 live under LONG_GUARDS; every band green on E1b df8d923 (8 seeds, 40 h)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- `tests/econv2-guard.test.ts` wave 2 runs E1b's grid (about 18 min) and asserts smoke, wall plus seller, pace, G1 income, G5, G6 and G7.
+- On df8d923: smoke 91.6 / 84.6%; wall 52.5 / 52.8%; seller 63.7%; pace 0.32×; per-raid takings in band D1–D13; idle 1.2×; first doubling sale at 7.1–8.5 h, +102%, on 8/8 seeds.
+- Two re-rules flagged to the lead: G1 read per raid, G6 gold read in magnitudes. [Work log](worklogs/claude/20261226-claude-v1-q2-013.md).

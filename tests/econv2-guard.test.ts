@@ -5,7 +5,17 @@
 // Wave 2 (`it.todo` until E1b wires income to the curve): the 8-seed LONG_GUARDS runs. None is skipped or weakened.
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readdirSync, readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+// @ts-ignore -- Node built-ins for the LONG_GUARDS grid; the browser project has no Node type dependency.
+import { execFileSync } from 'node:child_process';
+// @ts-ignore -- Node built-ins for the LONG_GUARDS grid; the browser project has no Node type dependency.
+import { mkdtempSync } from 'node:fs';
+// @ts-ignore -- Node built-ins for the LONG_GUARDS grid; the browser project has no Node type dependency.
+import { tmpdir } from 'node:os';
+// @ts-ignore -- Node built-ins for the LONG_GUARDS grid; the browser project has no Node type dependency.
+import { env } from 'node:process';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { Measure } from '../tools/sim/proposals/economy-v2/econv2';
+import { TARGETS, guardReport, type GuardReport } from '../tools/sim/econV2Guards';
 import type { CompanyState } from '../src/v04/engine/company';
 import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 import { FINITE_MAX } from '../src/v04/engine/finite';
@@ -187,17 +197,52 @@ describe('golden saves under economy v2 (switch on)', () => {
   });
 });
 
-describe('economy v2 wave 2 (LONG_GUARDS, 8 seeds; live once E1b wires income behind the switch)', () => {
-  it.todo('G1 income: ≥ 95% of gold bookings while Dn is the frontier lie in its band, D1–D13');
-  // G2/G3 as the economy designer ruled them (2026-12-26, handing over): the wall is time-based; Ready is measured at 96%.
-  it.todo('G2 soft wall on time: at each Dn the next level comes to cost more than ~1 h of frontier income (the measured time to clear Dn+1)');
-  it.todo('G3 Ready prompt fair: the first 10 raids after Ready win ≥ 80%; a read of ≥ 60% never wins under 70%');
-  it.todo('G4 caps and grades: no source lifts monster level, gear level or rank past the dungeon caps, or a grade past its unlock');
-  it.todo('G5 runs: every booking and balance finite in every 40 h run, switch on');
-  it.todo('G6 idle against continuous: idle depth at 40 h is 0.8–1.5× continuous; idle peak gold ≤ 1e4 × the continuous peak');
-  it.todo('G7 investors: the 2× seller makes its first doubling sale by 12 h, worth ≥ +100%, on 8/8 seeds');
-  it.todo('smoke band: frontier win 75–92% at 8–12 h, roaming and dedicated');
-  it.todo('wall band: the never-seller wins 45–70% of frontier raids at 30–40 h; the seller ≤ 80%');
-  it.todo('clears per hour at 30–40 h ≤ 1.2× the 8–12 h rate');
+// Wave 2: E1b's per-dungeon measuring runs (tools/sim/proposals/economy-v2, variant v2: the switch on), 40 h, the realistic
+// player: roaming, dedicated and the 2× seller on 8 seeds, the idle player on 4. run.sh runs them 4 at a time (~18 min);
+// ECONV2_RUNS=dir reuses runs already written there (one JSON a run). One reducer (tools/sim/econV2Guards.ts) feeds the
+// report and these guards. First green on E1b df8d923 (Q2 change 20261226-claude-v1-q2-013).
+describe.skipIf(!env.LONG_GUARDS)('economy v2 wave 2 (LONG_GUARDS, switch on, 8 seeds, 40 h)', () => {
+  let report: GuardReport;
+  beforeAll(() => {
+    const dir = env.ECONV2_RUNS ?? mkdtempSync(`${tmpdir()}/econv2-`);
+    const run = (players: string, seeds?: string) => execFileSync('bash', ['tools/sim/proposals/economy-v2/run.sh'], {
+      stdio: 'inherit', env: { ...env, VARIANTS: 'v2', PLAYERS: players, HOURS: '40', OUT: dir, ...(seeds ? { SEEDS: seeds } : {}) },
+    });
+    run('roaming dedicated roaming-seller2x');
+    run('roaming-idle', 'pace-a pace-b pace-c pace-d');
+    const runs: Measure[] = (readdirSync(dir) as string[]).filter(f => f.startsWith('v2__') && f.endsWith('.json')).map(f => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')));
+    expect(runs.length, `runs in ${dir}`).toBe(28);
+    ECON_V2.enabled = true;
+    try { report = guardReport('v2', runs, ECON_V2.partners.sharePct); } finally { resetEconV2Override(); }
+  }, 7_200_000);
+  const T = TARGETS, j = () => JSON.stringify(report, null, 1);
+  it('smoke band: frontier win 75–92% at 8–12 h, roaming and dedicated', () => {
+    for (const x of [report.smoke.roaming, report.smoke.dedicated]) { expect(x, j()).toBeGreaterThanOrEqual(T.smoke[0]); expect(x, j()).toBeLessThanOrEqual(T.smoke[1]); }
+  });
+  it('wall band: the never-seller wins 45–70% of frontier raids at 30–40 h; the 2× seller ≤ 80%', () => {
+    for (const x of [report.wall.roaming, report.wall.dedicated]) { expect(x, j()).toBeGreaterThanOrEqual(T.wall[0]); expect(x, j()).toBeLessThanOrEqual(T.wall[1]); }
+    expect(report.wall.seller, j()).toBeLessThanOrEqual(T.sellerWallMax);
+  });
+  it('clears per hour at 30–40 h ≤ 1.2× the 8–12 h rate', () => { expect(report.pace.ratio, j()).toBeLessThanOrEqual(T.paceMax); });
+  it('G1 income: a raid in each of D1–D13 pays within that dungeon\'s band (median of seeds)', () => {
+    expect(report.income.rows.length, j()).toBe(13);
+    for (const r of report.income.rows) expect(r.inBand, `D${r.n} 10^${r.log10} vs ${JSON.stringify(r.band)}`).toBe(true);
+  });
+  it('G5 runs: every booking and balance finite in every run', () => { expect(report.finite.runs).toBe(28); expect(report.finite.pass, j()).toBe(true); });
+  it('G6 idle against continuous: depth 0.8–1.5×; peak gold at most 4 decades over continuous, in magnitudes of the dungeon reached', () => {
+    const i = report.idle!;
+    expect(i.ratio, j()).toBeGreaterThanOrEqual(T.idleDepth[0]); expect(i.ratio, j()).toBeLessThanOrEqual(T.idleDepth[1]);
+    expect(i.overMagIdle - i.overMagCont, j()).toBeLessThanOrEqual(Math.log10(T.idlePeakTimes));
+  });
+  it('G7 investors: the 2× seller makes its first doubling sale by 12 h, worth ≥ +100%, on 8/8 seeds', () => {
+    expect(report.firstSale!.perSeed.length).toBe(8);
+    for (const s of report.firstSale!.perSeed) { expect(s.h, j()).not.toBeNull(); expect(s.h!, j()).toBeLessThanOrEqual(T.firstSaleH); expect(s.gainPct!, j()).toBeGreaterThanOrEqual(T.firstSaleGainPct); }
+  });
+});
+
+describe('economy v2 wave 2, still to come', () => {
+  it.todo('G2 wall on time in play: at each Dn the frontier\'s next level comes to cost over ~1 h of income before Dn+1 is cleared (needs a softWall hook in the driver)');
+  it.todo('G3 Ready prompt fair: the first 10 raids after Ready win ≥ 80%; a read of ≥ 60% never wins under 70% (needs a readyForNext hook in the driver)');
+  it.todo('G4 caps and grades: no source lifts monster level, gear level or rank past the dungeon caps, or a grade past its unlock (E8\'s capsFor / gradesFor)');
   it.todo('a maxed dungeon keeps levelling: power rises in every 30 min of play once every cap is hit');
 });
