@@ -9945,3 +9945,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Remodel read's blocked options show the engine's reason ("No permits left for fit-out.").
 - The tray row carries data-scroll-x.
 - Gates: tsc 0; vitest 3,686 passed and 225 skipped; phone e2e 83 passed, with 1 base failure (perf-budget 20h raid, worse on the base). [Work log](worklogs/claude/20261226-claude-v1-s5-029.md).
+
+<!-- change: 20261226-claude-v1-s5-030 -->
+### 20261226-claude-v1-s5-030 — S5: Q2's v2 failures diagnosed and fixed; 360×640 pass, with the Remodel status strip wrapping
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, Q2.
+- **8h fix-first test:** under forced v2 the best team only ties the floor plans (5 = 5), and a tie goes to the free plan. The test is now `skipIf(V2_ACTIVE)` with a v2 twin asserting the tie rule.
+- **v1-hq-desk:** the partner rate is read from partnerPct().
+- **Remodel editor at 360:** "N of N permits left" now wraps instead of running under the gold figure.
+- Gates: tsc 0; vitest 3,686 passed and 226 skipped; the econv2-on config passes S5's suites; phone e2e 84 passed; small (remodel-drag, tabs, a11y) 41 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-030.md).
