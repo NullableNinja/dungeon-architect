@@ -9621,3 +9621,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - the simulator's `arrange`. Applying the rule there moves the guards (dedicated win 70.1% > 70%, clears/h ratio 1.3 > 1.2), so I reverted it.
 - Evidence: tsc 0; full vitest 3309 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-h1-008.md).
 
+
+<!-- change: 20261226-claude-e2b-009 -->
+### 20261226-claude-e2b-009 — DEMO-2: the run screen shows E2's floor-1 consolation
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Fast-forwards to `claude/v1-e2` af9a38a7, E2's DEMO-2 tune: floor 1 capped by the crew's level, and a 50% floor-1 consolation when nothing is held. E2b accepts it.
+- The beat line and the results now say that a run with no floor held banked a consolation, and suggest a stronger crew.
+- Evidence: `tsc` 0; endless UI and first-run tests 10 passed; full vitest 3304 passed, 189 skipped, 0 failed. [Work log](worklogs/claude/20261226-claude-e2b-009.md).
