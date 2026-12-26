@@ -6101,3 +6101,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
+
+<!-- change: 20261226-claude-v1-town-001 -->
+### 20261226-claude-v1-town-001 — S7 Town home rebuilt to town-d: one place per screen, Directory, place card with Go in
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, stream S7) on `claude/v1-town`, for the orchestrator's `claude/v1-ui`.
+- What changed:
+  - The real Town (`src/v04/ui/town/**`) is rebuilt in place to Lane 1's town-d prototype and Tommy's street mock-up.
+  - One place per screen, on native scroll-snap.
+  - A head with "n of N · k to do" and Directory.
+  - ‹ › arrows carrying the to-dos that way.
+  - A place card with the one Go in, plus Collect on Dungeons when `act` is passed.
+  - One empty lot after Dungeon 1; closed places hidden during Dungeon 1.
+- Places follow LANGUAGE §2 and §2b: Dungeons, Head Office, Memo from the Board, Careers, Buyout. The Archive folds into the Memo. No bones, desks or shares in the copy.
+- Town image weight drops from 545 KB to 189 KB.
+- No rule or balance change.
+- Gates: tsc 0; vitest 2,573 passed and 180 skipped; town, tabs and a11y e2e 82 passed (phone and small).
+- Shots and open items: [work log](worklogs/claude/20261226-claude-v1-town-001.md).

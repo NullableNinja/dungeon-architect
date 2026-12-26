@@ -1,58 +1,40 @@
-// Home is the Town (Package B §2, Package D §5; Tommy: "home would be the town and would let you scroll left / right on
-// a paper surface and interact with the different buildings like a blacksmith / forge / tavern"). A paper street you
-// drag with momentum and snap; each building opens an existing screen; facades carry live counts and filling bars;
-// closed departments are fenced lots that fill in as the dungeons that open them are cleared. Presentation only.
+// Home is the Town (Redesign v2, town-d, Tommy's street mock-up): ONE place per screen, centred and big, its neighbours
+// peeking in at both edges. ‹ › step one place (each carries the count of to-dos that way), a swipe snaps one place at a
+// time (native scroll-snap), the arrow keys walk. The head says where you are and what is waiting ("Main Street · 2 of
+// 9 · 5 to do") beside Directory. The place card under the street carries the name, one status line, a second line when
+// there is one (on Dungeons, the supervisors' takings with Collect) and the one big Go in. Presentation only: every
+// action is an existing engine call or a navigation.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { flushSync } from 'react-dom';
 import type { CompanyState } from '../../engine/company';
+import { awaySummary, collectAll } from '../../engine/away';
+import { abbreviate } from '../../engine/format';
 import { Drawer } from '../paper';
-import { v05File } from '../artFiles';
+import { UiIcon } from '../art';
 import { play, setTownAmbience } from '../sound';
-import { haptic, nope } from '../system/feel';
-import { Badge, Icon, Meter } from '../system/primitives';
+import { haptic, nope, reducedMotion } from '../system/feel';
+import { Icon } from '../system/primitives';
 import type { NavTarget } from '../rooms';
+import type { Act } from '../act';
 import type { TownBox, TownPiece } from '../../engine/artLibrary';
-import { BUILDINGS, buildingLabel, DISTRICTS, facadeOf, LOT_ART, PROP_ART, TOWN_ART, townArtUrl, townFile, townPiece, type Building, type FacadeState, type TownPart } from './buildings';
-import { PARALLAX, useStreet } from './street';
+import { BUILDINGS, buildingLabel, DISTRICTS, facadeOf, TOWN_ART, townArtUrl, townFile, townPiece, type Building, type FacadeState, type TownArtId, type TownPart } from './buildings';
+import { districtName, duringFirstDungeon, startStop, todoSides, townStops, type TownStop } from './places';
 import './town.css';
 
-/** Design height of the street scene; the scene scales to the room between the HUD and the bar. */
-const DESIGN_H = 640;
-const GAP = 22, EDGE = 40, SIGN_W = PROP_ART.signpost.w, BENCH_W = PROP_ART.bench.w;
-/** Two monsters stroll the sidewalk (existing strips; the first frame of each). */
-const walkerUrl = (id: string) => { const u = v05File('monsters', id); return u ? `url(${u})` : 'none'; };
+/** Parallax factors per scroll px: the back row of the town in shadow, the road and the bunting. */
+export const PARALLAX = { back: 0.26, road: 1, bunting: 0.8 } as const;
+/** The back row: the town's own facades, small and in shadow with their windows lit (the skyline). Main Street's, which
+ * the street loads anyway, so the skyline costs no extra image weight (LANGUAGE §8: ≤ 400 KB first view). */
+const BACK_ROW: readonly TownArtId[] = ['tavern', 'headoffice', 'mergers', 'elevator', 'tavern', 'mergers', 'headoffice', 'elevator', 'tavern', 'mergers'];
+/** Facades load this many places either side of the one in the middle (and stay once loaded). */
+const LOAD_NEAR = 2;
 const cssUrl = (stem: string) => { const u = townFile(stem); return u ? `url(${u})` : 'none'; };
-/** doc 59's scene strips (tileable: sky with the volcano, the mid ridges, the road, the bunting). */
-const SCENE = { '--tw-walker-1': walkerUrl('imp_marketing_a_01'), '--tw-walker-2': walkerUrl('goblin_grunt_a_02'),
-  '--tw-road-art': cssUrl('road-base'), '--tw-bunting-art': cssUrl('bunting-base') } as CSSProperties;
-const FAR = { '--tw-sky-art': cssUrl('sky-base'), '--tw-ridge-art': cssUrl('ridge-base') } as CSSProperties;
-/** The sky strip is 1024 css px wide (2048 at 2×); the lava pulse is placed on the volcano of every tile. */
-const SKY_TILE = 1024;
-/** The buildings open when the player last walked the street, per company (the unfold beat). */
+const SCENE = { '--tw-road-art': cssUrl('road-base'), '--tw-bunting-art': cssUrl('bunting-base') } as CSSProperties;
+/** The places open when the player last walked the street, per company (a newly opened place unfolds once). */
 const openedSeen = new Map<string, string>();
-/** The building the player left the Town at (coming back lands there; Package B). */
-let lastStop = 1;
-type Item = { kind: 'sign'; district: string; sign: string; x: number } | { kind: 'bench'; x: number } | { kind: 'lamp'; x: number }
-  | { kind: 'building'; b: Building; x: number; w: number; h: number };
-
-/**
- * The street in design px: a signpost and a bench at each district, then its buildings, with a lamp post in front of
- * every other gap; stops are the buildings' centres.
- */
-export function streetLayout(): { items: Item[]; width: number; stops: number[] } {
-  const items: Item[] = []; const stops: number[] = [];
-  let x = EDGE; let gaps = 0;
-  for (const d of DISTRICTS) {
-    items.push({ kind: 'sign', district: d.name, sign: d.sign, x }); x += SIGN_W + GAP / 2;
-    items.push({ kind: 'bench', x }); x += BENCH_W + GAP;
-    for (const b of BUILDINGS.filter(q => q.district === d.id)) {
-      const a = TOWN_ART[b.id];
-      items.push({ kind: 'building', b, x, w: a.w, h: a.h }); stops.push(x + a.w / 2); x += a.w + GAP;
-      if (gaps++ % 2) items.push({ kind: 'lamp', x: x - GAP / 2 - PROP_ART.lamp.w / 2 });
-    }
-  }
-  return { items, width: x + EDGE, stops };
-}
+/** The place the player left the Town at (coming back lands there); none yet = open on the next step. */
+let lastPlace: TownArtId | null = null;
+/** Tests start each case fresh. */
+export const resetTownMemory = () => { lastPlace = null; openedSeen.clear(); };
 
 /** A box on a piece's 2× canvas as percentages of the facade (the facade scales; the overlays stay registered). */
 const at = (p: TownPiece, b: TownBox): CSSProperties => ({ left: `${(b.x / p.w) * 100}%`, top: `${(b.y / p.h) * 100}%`, width: `${(b.w / p.w) * 100}%`, height: `${(b.h / p.h) * 100}%` });
@@ -72,178 +54,206 @@ function Part({ id, piece, part, frame, busy }: { id: string; piece: TownPiece; 
   </span>;
 }
 
-/** The facade: doc 59's base (die-cut edge baked), the lit windows as an overlay that fades in, the animated parts. */
-function FacadeArt({ b, f, lit }: { b: Building; f: FacadeState; lit: boolean }) {
-  const piece = townPiece(b.id); const base = townArtUrl(b.id);
-  if (!piece || !base) return null;
+/** The facade art: doc 59's base (edge-free), the lit windows, the animated parts, and (near the middle) its reflection. */
+function FacadeArt({ id, f, lot, near }: { id: TownArtId | 'lot'; f: FacadeState; lot: boolean; near: boolean }) {
+  const piece = townPiece(id); const base = townArtUrl(id);
+  if (!base) return null;
   const busy = !!(f.free || f.count);
-  return <span className="tw-art" aria-hidden="true">
-    {img(base, 'tw-base')}
-    {piece.lit && img(townArtUrl(b.id, 'lit'), `tw-lit${lit ? ' is-on' : ''}`, at(piece, piece.lit))}
-    {TOWN_ART[b.id].parts?.map(part => <Part key={part.name} id={b.id} piece={piece} part={part} frame={f.frames?.[part.name]} busy={busy} />)}
-  </span>;
+  return <>
+    {img(base, 'tw-face')}
+    {!lot && piece?.lit && img(townArtUrl(id, 'lit'), `tw-lit${(piece.lit.w * piece.lit.h) / (piece.w * piece.h) > 0.06 ? ' is-big' : ''}`, at(piece, piece.lit))}
+    {!lot && piece && TOWN_ART[id as TownArtId]?.parts?.map(part => <Part key={part.name} id={id} piece={piece} part={part} frame={f.frames?.[part.name]} busy={busy} />)}
+    {near && <span className="tw-refl" aria-hidden="true">{img(base, '')}</span>}
+  </>;
 }
 
-/** A closed department: doc 59's fenced lot with its blank board (the lock sits on the board; the sign says when). */
-function Lot() {
-  return <span className="tw-lot" aria-hidden="true">{img(townArtUrl('lot'), 'tw-base')}<span className="tw-soon"><Icon name="lock" /></span></span>;
-}
-
-/** One building. Memoised: walking the street re-renders only the facades whose focus or state changed. */
-const Facade = memo(function Facade({ b, f, x, w, h, current, near, fresh, onOpen, onFocusMe }: { b: Building; f: FacadeState; x: number; w: number; h: number; current: boolean; near: boolean; fresh: boolean; onOpen: (b: Building, el: HTMLElement) => void; onFocusMe: (b: Building) => void }) {
-  const locked = !!f.locked;
-  const box = locked ? LOT_ART : { w, h };
-  const piece = townPiece(locked ? 'lot' : b.id);
-  const top = piece?.top ? `${(piece.top / piece.h) * 100}%` : '0%'; // where the art starts: the sign and tags hang here
-  return <button type="button" className={`tw-b ds-press${locked ? ' is-locked' : ''}${near ? ' is-near' : ''}${fresh ? ' is-new' : ''}`} data-b={b.id}
-    style={{ left: x + (w - box.w) / 2, width: box.w, height: box.h, '--tw-art-top': top } as CSSProperties} tabIndex={current ? 0 : -1} aria-label={buildingLabel(b, f)}
-    aria-disabled={locked || undefined} onClick={e => onOpen(b, e.currentTarget)} onFocus={() => onFocusMe(b)}>
-    {locked ? <Lot /> : <FacadeArt b={b} f={f} lit={current || !!(f.free || f.count)} />}
-    {/* the spaces keep the visible words apart, so the name (WCAG 2.5.3) contains them as they read */}
-    <span className="tw-sign" aria-hidden="true">{b.name}{' '}<small>{locked ? f.locked : b.office}</small></span>{' '}
-    {!locked && (f.free || f.count) && <span className="tw-badges" aria-hidden="true">
-      {f.free && <span className="tw-tag is-free"><Badge kind="dot" />{f.free}</span>}{' '}
-      {f.count && <span className="tw-tag">{f.count}</span>}
-    </span>}{' '}
-    {!locked && f.meter && <span className="tw-meter" aria-hidden="true"><span>{f.meter.label}</span><Meter value={f.meter.value} tone="gold" /></span>}
-  </button>;
+/** One stop on the street. Memoised: walking re-renders only the stops whose focus or state changed. */
+const Stop = memo(function Stop({ s, j, here, near, load, fresh, onTap }: { s: TownStop; j: number; here: boolean; near: boolean; load: boolean; fresh: boolean; onTap: (j: number, el: HTMLElement) => void }) {
+  const lot = s.kind === 'lot'; const id = lot ? 'lot' : s.b.id;
+  const piece = townPiece(id);
+  const ar = piece ? piece.w / piece.h : 0.6;
+  const vis = piece ? (piece.h - (piece.top ?? 0)) / piece.h : 1;
+  return <div className={`tw-slot${here ? ' is-here' : ''}${lot ? ' is-lot' : ''}${near ? ' is-near' : ''}${fresh ? ' is-new' : ''}`} data-stop={j}>
+    <span className="tw-pool" aria-hidden="true" />
+    <button type="button" className="tw-b ds-press" data-b={lot ? undefined : s.b.id} data-lot={lot ? s.b.id : undefined} tabIndex={here ? 0 : -1}
+      style={{ '--ar': ar.toFixed(4), '--vis': vis.toFixed(3) } as CSSProperties}
+      aria-label={lot ? `Empty lot: ${s.b.name} ${(s.f.locked ?? '').replace(/^Opens/, 'opens')}` : buildingLabel(s.b, s.f)}
+      onClick={e => onTap(j, e.currentTarget)}>
+      {load && <FacadeArt id={id} f={s.f} lot={lot} near={near} />}
+    </button>
+    <span className="tw-lamp" aria-hidden="true">{img(townArtUrl('lamp'), '')}<i className="tw-glow" /></span>
+  </div>;
 });
 
-export function TownScreen({ company, now, today, onGo }: { company: CompanyState; now: number; today: string; onGo: (t: NavTarget) => void }) {
-  const layout = useMemo(streetLayout, []);
-  const sky = townPiece('sky'); const lava = sky?.parts?.lava;
+export function TownScreen({ company, now, today, onGo, act }: { company: CompanyState; now: number; today: string; onGo: (t: NavTarget) => void;
+  /** Collect on the Dungeons card (the supervisors' takings); without it the card sends you to the Dungeons. */ act?: Act }) {
   const facades = useMemo(() => BUILDINGS.map(b => facadeOf(b, company, now, today)), [company, now, today]);
-  const view = useRef<HTMLDivElement>(null);
-  const street = useRef<HTMLDivElement>(null), far = useRef<HTMLDivElement>(null), mid = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-  const scaleRef = useRef(1); scaleRef.current = scale;
-  const farW = layout.width * scale * PARALLAX.far + 480;
-  const [current, setCurrent] = useState(() => lastStop); // the building you left the Town at; the first visit opens on the Tavern
+  const stops = useMemo(() => townStops(company, facades), [company, facades]);
+  const intro = duringFirstDungeon(company);
+  const [current, setCurrent] = useState(() => {
+    const back = lastPlace ? stops.findIndex(s => s.kind === 'place' && s.b.id === lastPlace) : -1;
+    return back >= 0 ? back : startStop(stops);
+  });
+  const cur = Math.min(current, stops.length - 1);
+  const stop = stops[cur]!;
+  const loaded = useRef(new Set<number>());
+  for (let k = cur - LOAD_NEAR; k <= cur + LOAD_NEAR; k++) loaded.current.add(k);
+  if (stop.kind === 'place') lastPlace = stop.b.id;
   const [directory, setDirectory] = useState(false);
-  // Newly opened buildings unfold once (the town fills in as dungeons are cleared).
-  const opened = BUILDINGS.map((b, i) => (facades[i]!.locked ? '' : b.id)).filter(Boolean).join(',');
-  // Remembered per company for the session, so a building opened by a clear on the Dungeons tab unfolds when the
-  // player next walks the street (the first look of a session only records what is open).
+  const street = useRef<HTMLDivElement>(null), back = useRef<HTMLDivElement>(null);
+  const road = useRef<HTMLDivElement>(null), bunting = useRef<HTMLDivElement>(null);
+
+  // Newly opened places unfold once (the town fills in as dungeons are cleared), remembered per company for the session.
+  const opened = stops.filter(s => s.kind === 'place').map(s => s.b.id).join(',');
   const was = openedSeen.get(company.seed);
   const fresh = was === undefined ? [] : opened.split(',').filter(id => id && !was.split(',').includes(id));
-  // doc 62 §2: a newly opened building's paper door unfolds (building_open)
-  useEffect(() => { if (fresh.length) { play('building_open'); haptic('light', view.current); } openedSeen.set(company.seed, opened); }, [opened, company.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (fresh.length) { play('building_open'); haptic('light', street.current); } openedSeen.set(company.seed, opened); }, [opened, company.seed]); // eslint-disable-line react-hooks/exhaustive-deps
   // doc 62 §2: the street's quiet bed plays only while the Town is on screen (and the Sound setting is on)
   useEffect(() => { setTownAmbience(true); return () => setTownAmbience(false); }, []);
 
-  const api = useStreet(view, {
-    width: () => layout.width * scaleRef.current,
-    stops: () => layout.stops.map(s => s * scaleRef.current),
-    start: 0,
-    apply: x => {
-      const t = (k: number) => `translate3d(${-x * k}px,0,0)`;
-      if (street.current) street.current.style.transform = t(PARALLAX.street);
-      if (far.current) far.current.style.transform = t(PARALLAX.far);
-      if (mid.current) mid.current.style.transform = t(PARALLAX.mid);
-    },
-    onStop: setCurrent,
-  });
-  // The scene scales to the room it has (a 360 × 640 phone gets about 0.87); measured once per resize, not per frame.
-  // Perf (C10, change 20261225-claude-perf-001): in a browser the size comes from a ResizeObserver, whose first report
-  // arrives after the browser's own layout and before the first paint. Reading it in a layout effect forced a full
-  // layout of the first screen inside the render task (~95 ms of the start-up task at 4x CPU). The new scale renders at
-  // once (flushSync) and the street is placed, so the first paint is the same. Without one (jsdom), as before.
-  const currentRef = useRef(current); currentRef.current = current; lastStop = current;
-  const observed = typeof ResizeObserver === 'function';
+  // ------------------------------------------------------------------ the strip: native scroll-snap, parallax by refs
+  const curRef = useRef(cur); curRef.current = cur;
+  const target = useRef<number | null>(null); // a step in flight (arrows, keys, Directory): the card waits for it
+  const width = () => street.current?.querySelector<HTMLElement>('.tw-slot')?.offsetWidth || 0;
+  const parallax = useCallback((x: number) => {
+    if (back.current) back.current.style.transform = `translate3d(${-x * PARALLAX.back}px,0,0)`;
+    if (road.current) road.current.style.backgroundPositionX = `${-x * PARALLAX.road}px`;
+    if (bunting.current) bunting.current.style.backgroundPositionX = `${-x * PARALLAX.bunting}px`;
+  }, []);
+  const frame = useRef(0);
+  const onScroll = useCallback(() => {
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const el = street.current; const w = width(); if (!el || !w) return;
+      parallax(el.scrollLeft);
+      const i = Math.max(0, Math.min(stops.length - 1, Math.round(el.scrollLeft / w)));
+      if (target.current !== null && i !== target.current) return;
+      target.current = null;
+      if (i !== curRef.current) setCurrent(i);
+    });
+  }, [stops.length, parallax]);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  /** Step to stop `i`: the card follows at once; the strip glides there (or jumps, under Reduced motion). */
+  const go = useCallback((i: number, smooth = true) => {
+    const to = Math.max(0, Math.min(stops.length - 1, i));
+    const el = street.current; const w = width();
+    setCurrent(to);
+    if (el && w && typeof el.scrollTo === 'function') {
+      target.current = to;
+      el.scrollTo({ left: to * w, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
+    }
+    window.setTimeout(() => { if (target.current === to) target.current = null; }, 900);
+  }, [stops.length]);
+  // Open on the remembered place (or the next step) without a glide; a finger on the strip ends any step in flight.
   useLayoutEffect(() => {
-    const fitTo = (h: number) => Math.max(0.7, Math.min(1.1, h / DESIGN_H));
-    const fit = () => setScale(fitTo(view.current?.clientHeight ?? DESIGN_H));
-    const el = view.current;
-    let ro: ResizeObserver | null = null;
-    if (observed && el) {
-      // Only the first report (the same layout a layout-effect read would see), then window resizes as before. It places
-      // the street on the building the Town opened at: the street's own first paint may have reported another by then.
-      const opened = currentRef.current;
-      ro = new ResizeObserver(() => {
-        ro?.disconnect(); ro = null;
-        flushSync(() => { setScale(fitTo(el.clientHeight)); });
-        flushSync(() => { api.glideTo(opened, 0); });
-      });
-      ro.observe(el);
-    } else fit();
-    window.addEventListener('resize', fit);
-    return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
+    const el = street.current; const w = width();
+    if (el && w) { el.scrollLeft = cur * w; parallax(el.scrollLeft); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // A new scale moves every stop: keep the same building in the middle (in a browser, the first placement is the
-  // observer's; after that every new scale re-centres, as before).
-  const placed = useRef(!observed);
-  useLayoutEffect(() => { if (placed.current) api.glideTo(currentRef.current, 0); else placed.current = true; }, [scale, api]); // eslint-disable-line react-hooks/exhaustive-deps
+  const released = () => { target.current = null; };
 
-  const facadesRef = useRef(facades); facadesRef.current = facades;
+  const focusStop = (i: number) => {
+    go(i);
+    window.setTimeout(() => street.current?.querySelector<HTMLElement>(`[data-stop="${Math.max(0, Math.min(stops.length - 1, i))}"] .tw-b`)?.focus({ preventScroll: true }), 0);
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    const to = e.key === 'ArrowRight' ? cur + 1 : e.key === 'ArrowLeft' ? cur - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? stops.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault(); play('tap'); focusStop(to);
+  };
+
+  // ------------------------------------------------------------------ going in
   const onGoRef = useRef(onGo); onGoRef.current = onGo;
-  const open = useCallback((b: Building, el: HTMLElement) => {
-    const f = facadesRef.current[BUILDINGS.indexOf(b)]!;
-    if (f.locked || !b.target) { nope(el); return; }
+  const enter = useCallback((b: Building, el: HTMLElement) => {
+    if (!b.target) { nope(el); return; }
     haptic('light', el); play('town_bell'); onGoRef.current(b.target); // the shop-door bell as the player goes in
   }, []);
-  const focusMe = useCallback((b: Building) => { const n = BUILDINGS.indexOf(b); if (n !== currentRef.current) { setCurrent(n); api.glideTo(n); } }, [api]);
-  const focusBuilding = (i: number) => { setCurrent(i); view.current?.querySelector<HTMLElement>(`[data-b="${BUILDINGS[i]!.id}"]`)?.focus({ preventScroll: true }); api.glideTo(i); };
-  const onKey = (e: React.KeyboardEvent) => {
-    const to = e.key === 'ArrowRight' ? current + 1 : e.key === 'ArrowLeft' ? current - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? BUILDINGS.length - 1 : null;
-    if (to === null) return;
-    e.preventDefault(); play('tap'); focusBuilding(Math.max(0, Math.min(BUILDINGS.length - 1, to)));
-  };
-  const b = BUILDINGS[current]!; const f = facades[current]!;
-  const district = DISTRICTS.find(d => d.id === b.district)!;
-  const todo = facades.filter(x => !x.locked && (x.free || x.count)).length;
-  // Edge arrows carry a red dot while something free waits off to that side.
-  const freeLeft = facades.slice(0, current).some(x => !x.locked && x.free), freeRight = facades.slice(current + 1).some(x => !x.locked && x.free);
-  const walk = (dir: 1 | -1) => { play('tap'); focusBuilding(Math.max(0, Math.min(BUILDINGS.length - 1, current + dir))); };
+  const stopsRef = useRef(stops); stopsRef.current = stops;
+  const tapStop = useCallback((j: number, el: HTMLElement) => {
+    const s = stopsRef.current[j]!;
+    if (j !== curRef.current) { play('tap'); go(j); return; } // a neighbour peeking in: walk to it
+    if (s.kind === 'lot') { play('tap'); setDirectory(true); return; }
+    enter(s.b, el);
+  }, [go, enter]);
 
-  return <section className="tw" aria-label="Town">
-    <div className="tw-view" ref={view} style={{ '--tw-k': scale } as CSSProperties} onKeyDown={onKey} role="group" aria-label="The street: drag, or use the arrow keys, to walk between buildings">
+  const sides = todoSides(stops, cur);
+  const away = stop.b.id === 'elevator' && stop.kind === 'place' ? awaySummary(company, now) : null;
+  const take = !!(act && away?.meaningful);
+  const lotLine = stop.kind === 'lot' ? `${stop.b.name} ${(stop.f.locked ?? 'opens later').replace(/^Opens/, 'opens')}` : '';
+  const sub = stop.kind === 'lot' ? 'More places open as you clear dungeons' : take ? null : stop.f.free && stop.b.id === 'elevator' ? stop.f.free : stop.f.sub;
+  const walk = (dir: 1 | -1) => { play('tap'); go(cur + dir); };
+
+  return <section className="tw" aria-label="Town" style={SCENE}>
+    <header className="tw-head">
+      <div className="tw-where">
+        <h2 className="tw-title">{districtName(stop.b)}</h2>
+        <p className="tw-line">{cur + 1} of {stops.length} · {sides.total ? <b>{sides.total} to do</b> : 'All caught up'}</p>
+      </div>
+      <button type="button" className="ds-btn ds-btn--outline ds-press tw-district" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
+        aria-label={`Directory: every place and what is waiting${sides.total ? `, ${sides.total} to do` : ''}`}>Directory</button>
+    </header>
+    <div className="tw-scene" onKeyDown={onKey}>
       <div className="tw-sky" aria-hidden="true" />
-      <div className="tw-layer tw-far" ref={far} aria-hidden="true" style={{ width: farW, ...FAR }}>
-        {lava && Array.from({ length: Math.ceil(farW / SKY_TILE) }, (_, k) => (
-          <span key={k} className="tw-part is-pulse tw-lava" data-n={lava.frames} style={{ left: k * SKY_TILE + lava.x / 2, bottom: `calc(${(sky!.h - lava.y - lava.h) / 2}px + var(--tw-sky-y) * var(--tw-k, 1))`, width: lava.w / 2, height: lava.h / 2 }}>
-            {Array.from({ length: lava.frames }, (_, i) => img(townFile(`sky-lava-${i + 1}`), 'tw-fr', { '--i': i } as CSSProperties))}
-          </span>))}
+      <div className="tw-back" ref={back} aria-hidden="true">
+        {[...BACK_ROW, ...BACK_ROW].map((id, k) => { const p = townPiece(id); const a = TOWN_ART[id];
+          return <span key={k} className="tw-bb" style={{ '--ar': (a.w / a.h).toFixed(4), '--bh': `${Math.round(100 * Math.min(1, a.h / 400))}%` } as CSSProperties}>
+            {img(townArtUrl(id), 'tw-bb-face')}{p?.lit && img(townArtUrl(id, 'lit'), 'tw-bb-lit', at(p, p.lit))}</span>; })}
       </div>
-      <div className="tw-layer tw-mid" ref={mid} aria-hidden="true" style={{ width: layout.width * scale * PARALLAX.mid + 480, ...FAR }}>
-        <span className="tw-ridge" />
-        <span className="tw-banner">Hellmouth Business Park</span>
+      <div className="tw-haze" aria-hidden="true" />
+      <div className="tw-curb" aria-hidden="true" />
+      <div className="tw-road" ref={road} aria-hidden="true" />
+      <div className="tw-wet" aria-hidden="true" />
+      <div className="tw-street" ref={street} onScroll={onScroll} onPointerDown={released} onWheel={released} role="group"
+        aria-label={`${districtName(stop.b)}: swipe, or use the arrow keys, to walk between places`}>
+        {stops.map((s, j) => <Stop key={s.kind === 'lot' ? `lot:${s.b.id}` : s.b.id} s={s} j={j} here={j === cur} near={Math.abs(j - cur) <= 1} load={loaded.current.has(j)}
+          fresh={s.kind === 'place' && fresh.includes(s.b.id)} onTap={tapStop} />)}
       </div>
-      <div className="tw-layer tw-street" ref={street} style={{ width: layout.width * scale }}>
-        <div className="tw-scale" style={{ width: layout.width, transform: `scale(${scale})`, ...SCENE }}>
-          <div className="tw-road" aria-hidden="true" />
-          <div className="tw-bunting" aria-hidden="true" />
-          {layout.items.map((it, i) => it.kind === 'sign'
-            ? <span key={`s${i}`} className="tw-post" style={{ left: it.x }} aria-hidden="true">{img(townArtUrl(it.sign), 'tw-base')}<b>{it.district}</b></span>
-            : it.kind === 'bench' ? <span key={`p${i}`} className="tw-prop tw-bench" style={{ left: it.x }} aria-hidden="true">{img(townArtUrl('bench'), 'tw-base')}</span>
-            : it.kind === 'lamp' ? <span key={`p${i}`} className="tw-prop tw-lamp" style={{ left: it.x }} aria-hidden="true">{img(townArtUrl('lamp'), 'tw-base')}{img(townArtUrl('lamp', 'lit'), 'tw-lit is-on', (() => { const p = townPiece('lamp'); return p?.lit ? at(p, p.lit) : undefined; })())}</span>
-            : <Facade key={it.b.id} b={it.b} f={facades[BUILDINGS.indexOf(it.b)]!} x={it.x} w={it.w} h={it.h} current={BUILDINGS.indexOf(it.b) === current} near={Math.abs(BUILDINGS.indexOf(it.b) - current) <= 2}
-                fresh={fresh.includes(it.b.id)} onOpen={open} onFocusMe={focusMe} />)}
-          <span className="tw-walker w1" aria-hidden="true" /><span className="tw-walker w2" aria-hidden="true" />
-        </div>
-      </div>
+      <div className="tw-bunting" ref={bunting} aria-hidden="true" />
+      <div className="tw-vignette" aria-hidden="true" />
+      <button type="button" className="tw-arrow is-prev ds-press" disabled={cur === 0} onClick={() => walk(-1)}
+        aria-label={`Previous place${sides.left ? ` · ${sides.left} to do that way` : ''}`}><Icon name="back" />{sides.left > 0 && <i aria-hidden="true">{sides.left}</i>}</button>
+      <button type="button" className="tw-arrow is-next ds-press" disabled={cur === stops.length - 1} onClick={() => walk(1)}
+        aria-label={`Next place${sides.right ? ` · ${sides.right} to do that way` : ''}`}><Icon name="next" />{sides.right > 0 && <i aria-hidden="true">{sides.right}</i>}</button>
     </div>
-    <button type="button" className="tw-district ds-press" aria-haspopup="dialog" onClick={() => { play('tap'); setDirectory(true); }}
-      aria-label={`${district.name} ${current + 1} of ${BUILDINGS.length} · ${todo} to do. Open the Town directory`}>
-      <b>{district.name}</b>{' '}<small>{current + 1} of {BUILDINGS.length} · {todo} to do</small>
-    </button>
-    <button type="button" className="tw-walk is-left ds-press" aria-label={`Walk left${freeLeft ? ', something free that way' : ''}`} aria-disabled={current === 0 || undefined} onClick={() => walk(-1)}>
-      <Icon name="back" />{freeLeft && <Badge kind="dot" />}</button>
-    <button type="button" className="tw-walk is-right ds-press" aria-label={`Walk right${freeRight ? ', something free that way' : ''}`} aria-disabled={current === BUILDINGS.length - 1 || undefined} onClick={() => walk(1)}>
-      <Icon name="next" />{freeRight && <Badge kind="dot" />}</button>
-    <div className="tw-ticket" aria-live="off">
-      <span className="tw-ticket-copy"><b>{b.name}</b><small className={f.free && !f.locked ? 'is-free' : undefined}>{f.locked ?? (f.free ? `${f.free} · ${f.status}` : f.status)}</small></span>
-      <button type="button" className="ds-btn ds-btn--secondary ds-press tw-go" aria-disabled={!!f.locked || !b.target || undefined}
-        onClick={e => open(b, e.currentTarget)}>{f.locked ? 'Locked' : b.id === 'elevator' ? 'Go down' : 'Go in'}<span className="ds-sr">: {b.name}</span></button>
+    <div className={`tw-ticket${stop.kind === 'lot' ? ' is-lot' : ''}`} aria-live="polite">
+      <div className="tw-card-copy" key={`${stop.kind}:${stop.b.id}`}>
+        <b className="tw-name">{stop.kind === 'lot' ? 'Empty lot' : stop.b.name}</b>
+        <p className="tw-st">{stop.kind === 'lot' ? lotLine : stop.f.status}</p>
+      </div>
+      {stop.kind === 'lot'
+        ? <button type="button" className="ds-btn ds-btn--ghost ds-press tw-go" onClick={() => { play('tap'); setDirectory(true); }}>Directory</button>
+        : <button type="button" className="ds-btn ds-btn--primary ds-press tw-go" aria-disabled={!stop.b.target || undefined}
+            onClick={e => enter(stop.b, e.currentTarget)}>Go in<span className="ds-sr">: {stop.b.name}</span></button>}
+      {take && away && <p className="tw-sub tw-take">
+        <span className="tw-amt"><UiIcon name="gold" />+{abbreviate(away.gold)} gold</span>
+        {away.souls > 0 && <span className="tw-amt"><UiIcon name="soul" />+{abbreviate(away.souls)}</span>}
+        {away.gems > 0 && <span className="tw-amt">+{away.gems} gem{away.gems === 1 ? '' : 's'}</span>}
+        <button type="button" className="ds-btn ds-btn--buy ds-press" data-town-collect onClick={() => act!(c => collectAll(c, Date.now()), 'coin')}>Collect</button>
+      </p>}
+      {!take && sub && <p className="tw-sub" key={`sub:${stop.b.id}`}>{sub}</p>}
     </div>
     <Drawer open={directory} onClose={() => setDirectory(false)} title="Town directory">
-      {DISTRICTS.map(d => <section key={d.id} className="tw-dir" aria-label={d.name}><h3 className="ds-cap-label">{d.name}</h3>
-        {BUILDINGS.map((x, i) => (x.district !== d.id ? null : <button key={x.id} type="button" className="tw-dir-row ds-press" data-go={x.id}
-          onClick={() => { setDirectory(false); play('tap'); window.setTimeout(() => focusBuilding(i), 0); }}>
-          <span className="tw-dir-face" aria-hidden="true">{img(townArtUrl(facades[i]!.locked ? 'lot' : x.id), '')}</span>
-          <span><b>{x.name}</b><small className={facades[i]!.free && !facades[i]!.locked ? 'is-free' : undefined}>{facades[i]!.locked ?? (facades[i]!.free ? `${facades[i]!.free} · ${facades[i]!.status}` : facades[i]!.status)}</small></span>
-          {facades[i]!.locked ? <Badge kind="lock" /> : facades[i]!.free ? <Badge kind="dot" /> : null}
-        </button>))}
-      </section>)}
+      <p className="tw-why">Every place on the street, what it says now, and what is waiting.</p>
+      {DISTRICTS.map(d => {
+        const rows = BUILDINGS.map((b, i) => ({ b, f: facades[i]! })).filter(x => x.b.district === d.id && !(intro && x.f.locked));
+        if (!rows.length) return null;
+        return <section key={d.id} className="tw-dir" aria-label={d.name}><h3>{d.name}</h3>
+          {rows.map(({ b, f }) => {
+            const j = stops.findIndex(s => s.kind === 'place' && s.b.id === b.id);
+            const face = img(townArtUrl(f.locked ? 'lot' : b.id), '');
+            if (f.locked || j < 0) return <div key={b.id} className="tw-dir-row is-locked" data-closed={b.id}>
+              <span className="tw-dir-face" aria-hidden="true">{face}</span><span><b>{b.name}</b><small>{f.locked ?? 'Opens later'}</small></span><span /></div>;
+            const t = stops[j]!.todo;
+            return <button key={b.id} type="button" className={`tw-dir-row ds-press${j === cur ? ' is-here' : ''}`} data-go={b.id}
+              onClick={() => { setDirectory(false); play('tap'); window.setTimeout(() => go(j, false), 0); }}>
+              <span className="tw-dir-face" aria-hidden="true">{face}</span>
+              <span><b>{b.name}</b><small>{f.status}</small></span>
+              {t ? <span className="tw-pip" aria-label={`${t} to do`}>{t}</span> : <span />}
+            </button>;
+          })}
+        </section>;
+      })}
+      {intro && <p className="tw-why">More places open as you clear dungeons.</p>}
     </Drawer>
   </section>;
 }

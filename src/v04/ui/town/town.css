@@ -1,80 +1,162 @@
 /*
- * Home is the Town (Package B §2, Package D §5, doc 59): a paper street between the HUD and the bar. On the system's
- * tokens (system/system.css) plus the town's own scene values below. Performance (docs/32): the drag moves three layers
- * by transform only (will-change on each); there are no filters on the moving street (the facades carry their baked
- * die-cut edge); every image is lazy; the animated parts are opacity and transform only, and run only on the buildings
- * near the middle. Reduced motion stops the walkers and every animated part on its first frame.
+ * Home is the Town (Redesign v2, town-d; Tommy's street mock-up; LANGUAGE §6b). One place per screen on a dusk street:
+ * the head (district · n of N · to-dos · Directory), the scene, the place card. On the system's tokens; the scene's own
+ * values are below. Performance (docs/32, LANGUAGE §8): the strip is native scroll-snap; parallax is one transform or
+ * background-position per layer per scroll frame (rAF); the back row's shading is ONE filter on its row, never per
+ * image; only the place in the middle and its neighbours draw a reflection and animate. Reduced motion stops every loop.
+ * Shared v2 pieces (the outlined button, the arrow squares, the place card) move to src/v04/ui/kit when S1 lands it.
  */
 
 /* =====================================================================================================================
    1. Tokens: the scene (dusk over the Hellmouth Business Park)
    ================================================================================================================== */
 .tw {
-  /* the sky above doc 59's sky strip (its top colour) and the asphalt below the road strip (its bottom colour) */
-  --tw-sky: linear-gradient(rgb(32 33 62), rgb(55 43 67));
-  --tw-asphalt: rgb(96 78 79);
-  /* doc 59 strips at display size (half their 2× files) */
-  --tw-sky-w: 1024px; --tw-sky-h: 728px; --tw-ridge-w: 700px; --tw-ridge-h: 220px; --tw-bunting-w: 256px; --tw-bunting-h: 48px;
-  /* the road strip is 168 px; the facades stand 45 px down it (the sidewalk), 200 px above the bottom */
-  --tw-road-strip: 168px; --tw-road-top: 245px; --tw-baseline: 200px; --tw-bunting-y: 96px; --tw-lamp-y: 26px;
-  /* the sky strip's ground meets the road strip's lower edge (77 px up), so its volcano stands on the road's far side */
-  --tw-sky-y: 77px;
-  --tw-shadow: radial-gradient(closest-side, rgb(0 0 0 / .38), transparent);
-  --tw-walk-ms: 18s; --tw-unfold-ms: 600ms; --tw-lit-ms: 450ms;
-  /* doc 59 §4: frame swaps on a timer, smoke as alpha and translate, the lava as an alpha pulse */
-  --tw-frame-ms: 520ms; --tw-frame-slow-ms: 1150ms; --tw-puff-ms: 2.6s; --tw-pulse-ms: 3.4s;
+  --tw-ground: 27%;
+  --tw-ink: color-mix(in srgb, var(--v9-ink, #23304b) 55%, var(--v9-basalt-dk, #2a2420) 45%);
+  --tw-card: color-mix(in srgb, var(--v9-page-hi, #fffaf0) 80%, var(--v9-manila, #ead9b5) 20%);
+  --tw-room: color-mix(in srgb, var(--v9-page, #f6ecd9) 72%, var(--v9-manila, #ead9b5) 28%);
+  --tw-gold: var(--v9-mustard, #d9a43a); --tw-gold-dk: var(--v9-mustard-dk, #a8781c);
+  --tw-head-shade: 0 4px 10px rgb(0 0 0 / .35);
+  --tw-night: rgb(22 20 40);
+  --tw-sky: radial-gradient(ellipse 70% 40% at 55% 100%, rgb(214 118 92 / .55), transparent 70%),
+  linear-gradient(rgb(30 32 72), rgb(58 50 102) 45%, rgb(122 78 112) 78%, rgb(176 102 98));
+  --tw-back-filter: brightness(.24) saturate(.5) hue-rotate(205deg);
+  --tw-back-lit-filter: sepia(1) saturate(4) hue-rotate(-22deg) brightness(.85);
+  --tw-haze: linear-gradient(rgb(110 76 110 / 0), rgb(110 72 104 / .42) 60%, rgb(80 52 76 / .62));
+  --tw-curb-background: linear-gradient(rgb(120 110 118), rgb(70 62 70) 40%, rgb(40 34 40));
+  --tw-curb-box-shadow: 0 2px 0 rgb(20 16 20 / .6);
+  --tw-road-background: var(--tw-road-art, none) 0 30% / auto 140% repeat-x, rgb(60 54 72);
+  --tw-road-filter: brightness(.62) saturate(.7) hue-rotate(200deg) contrast(1.2);
+  --tw-wet: radial-gradient(ellipse 40% 50% at 50% 8%, rgb(255 180 100 / .3), transparent 70%), linear-gradient(rgb(255 190 120 / .16), rgb(120 110 170 / .08) 40%, rgb(0 0 0 / 0));
+  --tw-vignette: radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgb(10 6 14 / .55));
+  --tw-face-filter: brightness(.96) saturate(1.05) drop-shadow(0 8px 10px rgb(0 0 0 / .5));
+  --tw-face-filter-away: brightness(.62) saturate(.75) hue-rotate(200deg) drop-shadow(0 8px 10px rgb(0 0 0 / .5));
+  --tw-face-filter-lot: brightness(.38) saturate(.35) drop-shadow(0 8px 10px rgb(0 0 0 / .5));
+  --tw-lit-filter: sepia(1) saturate(4) hue-rotate(-20deg) drop-shadow(0 0 12px rgb(255 165 70 / .9));
+  --tw-pool: radial-gradient(ellipse, rgb(255 178 90 / .32), rgb(255 150 60 / 0) 68%);
+  --tw-glow: radial-gradient(circle, rgb(255 222 150 / .95) 0 8%, rgb(255 176 80 / .5) 20%, rgb(255 140 50 / 0) 62%);
+  --tw-lamp-pool: radial-gradient(ellipse, rgb(255 178 90 / .5), rgb(255 150 60 / 0) 66%);
+  --tw-arrow-background: color-mix(in srgb, var(--v9-basalt, #3b3430) 85%, #000 15%);
+  --tw-arrow-color: var(--v9-page-hi, #fffaf0);
+  --tw-arrow-box-shadow: inset 0 0 0 2px var(--tw-gold-dk), 0 3px 0 #000;
+  --tw-refl-mask: linear-gradient(rgb(0 0 0), rgb(0 0 0 / 0) 85%);
+  --tw-frame-ms: 520ms; --tw-frame-slow-ms: 1150ms; --tw-puff-ms: 2.6s; --tw-unfold-ms: 600ms;
 }
 
 /* =====================================================================================================================
-   2. Motion: the street's ambient life sleeps under Reduced motion
+   2. Motion: every loop sleeps under Reduced motion; the card swaps without a slide (MO5)
    ================================================================================================================== */
-:root[data-motion='reduced'] .tw .tw-walker { animation: none !important; }
 :root[data-motion='reduced'] .tw .tw-fr { animation: none !important; }
 :root[data-motion='reduced'] .tw .tw-part:not(.is-still) .tw-fr:first-child { opacity: 1; }
-:root[data-motion='reduced'] .tw .tw-lit { transition: none; }
+:root[data-motion='reduced'] .tw .tw-part.is-smoke { display: none; }
+:root[data-motion='reduced'] .tw .tw-card-copy, :root[data-motion='reduced'] .tw .tw-sub, :root[data-motion='reduced'] .tw .tw-slot.is-new .tw-b { animation: none; }
+:root[data-motion='reduced'] .tw .tw-street { scroll-behavior: auto; }
+
+@keyframes tw-f2 { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes tw-f3 { 0% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
+@keyframes tw-puff { 0% { opacity: 0; transform: translate(0, 4px); } 25% { opacity: .95; } 100% { opacity: 0; transform: translate(3px, -14px); } }
+@keyframes tw-unfold { from { transform: translateX(-50%) scaleY(.1); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+@keyframes tw-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* =====================================================================================================================
-   3. The street
+   3. The room: head, scene, card
    ================================================================================================================== */
-.tw { position: relative; height: 100%; overflow: hidden; background: var(--frame-dk); color: var(--ds-text); user-select: none; -webkit-user-select: none; }
-.tw-view { position: absolute; inset: 0; overflow: clip; touch-action: pan-y; cursor: grab; } /* clip: never scrolled by focus or scrollIntoView */
-.tw-view.is-dragging { cursor: grabbing; }
-.tw-view:focus-within { outline: none; }
-.tw-sky { position: absolute; inset: 0; background: var(--tw-sky); }
-.tw-layer { position: absolute; left: 0; top: 0; bottom: 0; will-change: transform; contain: layout style; }
-/* doc 59's sky strip (dusk, the volcano, far ridges) on the far layer, its lava pulsing on every tile's volcano */
-.tw-far { background: var(--tw-sky-art, none) 0 calc(100% - var(--tw-sky-y) * var(--tw-k, 1)) / var(--tw-sky-w) var(--tw-sky-h) repeat-x; }
-.tw-lava { position: absolute; }
-/* the mid ridges and old-town towers stand on the road's far edge (the street scales; this layer follows its scale) */
-.tw-mid .tw-ridge { position: absolute; left: 0; right: 0; bottom: calc(var(--tw-road-top) * var(--tw-k, 1) - 10px); height: var(--tw-ridge-h);
-  background: var(--tw-ridge-art, none) 0 100% / var(--tw-ridge-w) var(--tw-ridge-h) repeat-x; }
-.tw-mid .tw-banner { position: absolute; left: 230px; top: 74px; padding: var(--s1) var(--s3); border-radius: var(--r-chit); background: var(--surface-sheet); color: var(--role-danger-ink);
-  font: 400 var(--t-h2)/1 var(--f-brush); box-shadow: var(--lift-2); white-space: nowrap; }
-.tw-scale { position: absolute; left: 0; bottom: 0; height: 640px; transform-origin: 0 100%; }
-.tw-road { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tw-road-top);
-  background: var(--tw-road-art, none) 0 0 / auto var(--tw-road-strip) repeat-x, linear-gradient(var(--tw-asphalt), var(--tw-asphalt)) 0 100% / 100% calc(100% - var(--tw-road-strip) + 2px) no-repeat; }
-.tw-bunting { position: absolute; left: 0; right: 0; bottom: calc(var(--tw-baseline) + var(--tw-bunting-y)); height: var(--tw-bunting-h);
-  background: var(--tw-bunting-art, none) 0 0 / var(--tw-bunting-w) var(--tw-bunting-h) repeat-x; pointer-events: none; }
-/* doc 59 street furniture: the district signposts (the game writes the district on the blank arrow board), benches, lamps */
-.tw-post, .tw-prop { position: absolute; bottom: var(--tw-baseline); pointer-events: none; }
-.tw-post { width: 80px; height: 150px; }
-.tw-post b { position: absolute; left: 20%; right: 14%; top: 39%; height: 22%; display: grid; place-items: center; color: var(--ds-on-dark); text-align: center;
-  font: 900 var(--t-caption)/1 var(--f-body); }
-.tw-bench { width: 100px; height: 60px; }
-.tw-lamp { z-index: 2; bottom: calc(var(--tw-baseline) - var(--tw-lamp-y)); width: 48px; height: 180px; }
+.tw { position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--tw-room); color: var(--ds-text); user-select: none; -webkit-user-select: none; }
+.tw-head { flex: none; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4) var(--s2);
+  background: var(--tw-room); box-shadow: inset 0 -1px 0 var(--edge-dk), var(--tw-head-shade); }
+.tw-title { margin: 0; font: 400 var(--t-display)/1 var(--f-brush); color: var(--tw-ink); }
+.tw-line { margin: 3px 0 0; font: 800 var(--t-body)/1.2 var(--f-body); color: var(--ds-text-2); }
+.tw-line b { color: var(--role-danger-ink); }
+/* the outlined secondary (LANGUAGE §6b); the kit's .ds-btn--outline replaces this when it lands */
+.tw .ds-btn--outline { min-height: var(--tap); padding: 0 var(--s4); border-radius: 12px; background: transparent; color: var(--tw-ink); box-shadow: inset 0 0 0 2px var(--tw-ink); font: 800 var(--t-title)/1 var(--f-body); }
+.tw .ds-btn--outline::before { content: none; }
 
-/* a building: the facade (art, or the cardstock stand-in), its sign, badges and bar. The whole facade is the target. */
-.tw-b { position: absolute; bottom: var(--tw-baseline); padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; transform-origin: 50% 100%; }
-.tw-b.ds-press.is-pressed { transform: scale(var(--press-tile)); }
+/* the scene */
+.tw-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; background: var(--tw-night); }
+.tw-sky { position: absolute; inset: 0 0 var(--tw-ground) 0; z-index: 0; background: var(--tw-sky); }
+/* the back row: the town's own facades, small, in shadow, windows lit (one filter on the row, not one per facade) */
+.tw-back { position: absolute; left: 0; bottom: calc(var(--tw-ground) + 12%); height: 30%; z-index: 1; display: flex; align-items: flex-end; gap: 6px; will-change: transform; pointer-events: none; }
+.tw-bb { position: relative; flex: none; height: var(--bh, 100%); aspect-ratio: var(--ar); }
+.tw-bb-face { position: absolute; inset: 0; width: 100%; height: 100%; filter: var(--tw-back-filter); }
+.tw-bb-lit { position: absolute; mix-blend-mode: screen; opacity: .5; filter: var(--tw-back-lit-filter); }
+.tw-haze { position: absolute; left: 0; right: 0; bottom: var(--tw-ground); height: 48%; z-index: 2; pointer-events: none; background: var(--tw-haze); }
+.tw-curb { position: absolute; left: 0; right: 0; bottom: calc(var(--tw-ground) - 10px); height: 12px; z-index: 3; background: var(--tw-curb-background); box-shadow: var(--tw-curb-box-shadow); }
+.tw-road { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--tw-ground) - 10px); z-index: 3; background: var(--tw-road-background); filter: var(--tw-road-filter); }
+.tw-wet { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--tw-ground) - 10px); z-index: 4; pointer-events: none; mix-blend-mode: screen;
+  background: var(--tw-wet); }
+.tw-bunting { position: absolute; left: 0; right: 0; top: 24%; height: 42px; z-index: 6; background: var(--tw-bunting-art, none) 0 0 / auto 100% repeat-x; filter: brightness(.62) saturate(1.1); pointer-events: none; }
+.tw-vignette { position: absolute; inset: 0; z-index: 7; pointer-events: none; background: var(--tw-vignette); }
+
+/* the strip: one place per screen, the neighbours peek in at both edges */
+.tw-street { position: absolute; inset: 0; z-index: 5; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 11%; overscroll-behavior-x: contain; }
+.tw-street::-webkit-scrollbar { display: none; }
+.tw-slot { position: relative; flex: none; width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; container-type: size; }
+.tw-b { position: absolute; left: 50%; bottom: calc(var(--tw-ground) - 4px); width: min(96cqw, calc(60cqh / var(--vis) * var(--ar))); aspect-ratio: var(--ar); transform: translateX(-50%); padding: 0; border: 0;
+  background: none; cursor: pointer; transform-origin: 50% 100%; }
+.tw-b.ds-press.is-pressed { transform: translateX(-50%) scale(var(--press-tile)); }
 .tw-b:focus-visible { outline: 3px solid var(--v9-focus-dark, var(--v9-ember-lt)); outline-offset: 4px; }
-.tw-b.is-new { animation: tw-unfold var(--tw-unfold-ms) var(--e-pop) both; }
-/* the facade: doc 59's base (edge baked), its lit overlay, its animated parts; a soft ground shadow drawn by the game */
-.tw-art, .tw-lot { position: absolute; inset: 0; pointer-events: none; }
-.tw-b::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: -7px; height: 16px; background: var(--tw-shadow); pointer-events: none; }
-.tw-base { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tw-lit { position: absolute; opacity: 0; transition: opacity var(--tw-lit-ms) var(--e-out, ease-out); }
-.tw-lit.is-on { opacity: 1; }
-.tw-part { position: absolute; --n: 3; }
+.tw-face { position: absolute; inset: 0; width: 100%; height: 100%; filter: var(--tw-face-filter); transition: filter var(--m-base); }
+.tw-slot:not(.is-here) .tw-face { filter: var(--tw-face-filter-away); }
+.tw-slot.is-lot .tw-face { filter: var(--tw-face-filter-lot); }
+.tw-lit { position: absolute; z-index: 2; mix-blend-mode: screen; opacity: .85; filter: var(--tw-lit-filter); }
+.tw-lit.is-big { opacity: .5; }
+.tw-slot:not(.is-here) .tw-lit { opacity: .45; }
+/* the wet-cobble reflection: the facade flipped and faded below the ground line (only near the middle) */
+.tw-refl { position: absolute; left: 0; top: calc(100% + 8px); width: 100%; height: 50%; overflow: hidden; pointer-events: none; opacity: .3; filter: blur(2px);
+  -webkit-mask-image: var(--tw-refl-mask); mask-image: var(--tw-refl-mask); }
+.tw-refl img { position: absolute; left: 0; bottom: 0; width: 100%; transform: scaleY(-1); transform-origin: 50% 100%; }
+.tw-slot:not(.is-here) .tw-refl { opacity: .12; }
+.tw-pool { position: absolute; left: 50%; bottom: calc(var(--tw-ground) - 70px); width: 120%; height: 90px; transform: translateX(-50%); border-radius: 50%; z-index: 0; pointer-events: none; mix-blend-mode: screen;
+  background: var(--tw-pool); }
+.tw-slot:not(.is-here) .tw-pool { opacity: .35; }
+.tw-slot.is-new .tw-b { animation: tw-unfold var(--tw-unfold-ms) var(--e-pop) both; }
+/* the lamp between places */
+.tw-lamp { position: absolute; right: 0; bottom: calc(var(--tw-ground) - 16px); width: 12cqw; aspect-ratio: 96 / 360; transform: translateX(50%); z-index: 6; pointer-events: none; }
+.tw-lamp img { width: 100%; height: 100%; filter: brightness(.6) saturate(.9); }
+.tw-glow { position: absolute; left: 50%; top: 4%; width: 230%; aspect-ratio: 1; transform: translate(-50%, -22%); border-radius: 50%; mix-blend-mode: screen;
+  background: var(--tw-glow); }
+.tw-lamp::after { content: ''; position: absolute; left: 50%; bottom: -46px; width: 520%; height: 80px; transform: translateX(-50%); border-radius: 50%; mix-blend-mode: screen;
+  background: var(--tw-lamp-pool); }
+
+/* the arrows: dark squares with a gold edge; a mustard count of the to-dos that way */
+.tw-arrow { position: absolute; z-index: 8; bottom: calc(var(--tw-ground) / 2 - 28px); width: 56px; height: 56px; padding: 0; border: 0; border-radius: 12px; display: grid; place-items: center;
+  background: var(--tw-arrow-background); color: var(--tw-arrow-color); box-shadow: var(--tw-arrow-box-shadow); cursor: pointer; }
+.tw-arrow .ds-i { width: 26px; height: 26px; }
+.tw-arrow.is-prev { left: var(--s3); } .tw-arrow.is-next { right: var(--s3); }
+.tw-arrow:disabled { opacity: .3; cursor: default; }
+.tw-arrow i { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--role-reward); color: var(--ds-text);
+  font: 900 var(--t-caption)/20px var(--f-body); font-style: normal; box-shadow: 0 1px 0 var(--role-reward-edge); }
+
+/* the place card: name, one status line, the one Go in, a second line when there is one */
+.tw-ticket { flex: none; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2) var(--s3); margin: var(--s2); min-height: 124px;
+  padding: var(--s4); border-radius: 12px; background: var(--tw-card); box-shadow: var(--lift-2); }
+.tw-card-copy { min-width: 0; animation: tw-in var(--m-base) var(--e-out); }
+.tw-name { display: block; font: 400 var(--t-display)/1 var(--f-brush); color: var(--tw-ink); }
+.tw-st { margin: 4px 0 0; font: 800 var(--t-title)/1.25 var(--f-body); color: var(--tw-ink); }
+.tw-go { min-width: 128px; }
+.tw-sub { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--s2); font: 700 var(--t-body)/1.25 var(--f-body); color: var(--ds-text-2); animation: tw-in var(--m-base) var(--e-out); }
+.tw-amt { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font: 400 var(--t-h2)/1 var(--f-hand); color: var(--tw-ink); font-variant-numeric: tabular-nums; }
+.tw-amt .v4-ui-icon { width: 22px; height: 22px; }
+.tw-take .ds-btn { min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-body); }
+.tw-ticket.is-lot .tw-name { color: var(--ds-text-2); }
+
+/* the Directory sheet */
+.tw-why { margin: 0 0 var(--s2); font: 700 var(--t-body)/1.3 var(--f-body); color: var(--ds-text-2); }
+.tw-dir { display: grid; gap: 4px; }
+.tw-dir h3 { margin: var(--s3) 0 var(--s1); font: 400 var(--t-h2)/1.1 var(--f-hand); color: var(--ds-text-2); }
+.tw-dir-row { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); min-height: 56px; padding: var(--s1) var(--s2); border: 0; border-radius: 8px;
+  background: var(--surface-card); color: var(--ds-text); text-align: left; box-shadow: var(--lift-1); cursor: pointer; }
+.tw-dir-row b { display: block; font: 800 var(--t-title)/1.2 var(--f-body); }
+.tw-dir-row small { display: block; font: 700 var(--t-body)/1.25 var(--f-body); color: var(--ds-text-2); }
+.tw-dir-face img { width: 44px; height: 48px; object-fit: contain; object-position: bottom; }
+.tw-dir-row.is-here { box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
+.tw-dir-row.is-locked { background: transparent; box-shadow: inset 0 0 0 1px var(--edge); cursor: default; }
+.tw-dir-row.is-locked img { filter: grayscale(1) brightness(.7); opacity: .6; }
+.tw-dir-row.is-locked b { color: var(--ds-text-3, var(--ds-text-2)); }
+.tw-pip { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--role-reward); color: var(--ds-text); font: 900 var(--t-caption)/22px var(--f-body); text-align: center; }
+
+/* doc 59's animated parts (frames stacked; the CSS runs the swap); only near the middle */
+.tw-part { position: absolute; z-index: 2; --n: 3; }
 .tw-part[data-n='2'] { --n: 2; }
 .tw-part.is-slow { --tw-frame-ms: var(--tw-frame-slow-ms); }
 .tw-fr { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
@@ -82,61 +164,8 @@
 .tw-part.is-cycle .tw-fr { animation: tw-f3 calc(var(--tw-frame-ms) * var(--n)) step-end infinite; animation-delay: calc(var(--tw-frame-ms) * (var(--i) - var(--n))); }
 .tw-part.is-cycle[data-n='2'] .tw-fr { animation-name: tw-f2; }
 .tw-part.is-smoke .tw-fr { animation: tw-puff var(--tw-puff-ms) linear infinite; animation-delay: calc(var(--tw-puff-ms) * var(--i) / var(--n) * -1); }
-.tw-part.is-pulse .tw-fr { animation: tw-pulse var(--tw-pulse-ms) ease-in-out infinite; animation-delay: calc(var(--tw-pulse-ms) * var(--i) / var(--n) * -1); }
-/* only the buildings near the middle animate (low-end phones: a dozen small layers, not sixty) */
-.tw-b:not(.is-near) .tw-fr { animation-play-state: paused; }
-.tw-sign { position: absolute; z-index: 3; left: 50%; top: var(--tw-art-top, 0%); transform: translate(-50%, calc(-100% - 2px)); width: max-content; max-width: 112%; padding: 4px 8px 5px; border-radius: 5px;
-  background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); text-align: center; font: 400 var(--t-h2)/1 var(--f-brush); }
-.tw-sign small { display: block; margin-top: 2px; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--ds-text-2); }
-.tw-badges { position: absolute; z-index: 4; right: -10px; top: calc(var(--tw-art-top, 0%) + 6px); display: grid; justify-items: end; gap: 4px; }
-.tw-tag { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--ds-text); color: var(--ds-on-dark);
-  font: 900 var(--t-caption)/1 var(--f-body); box-shadow: var(--lift-ring); white-space: nowrap; }
-.tw-tag.is-free { background: var(--surface-sheet); color: var(--role-danger-ink); box-shadow: 0 0 0 2px var(--role-free), var(--lift-1); }
-.tw-tag .ds-badge--dot { width: 10px; height: 10px; }
-.tw-meter { position: absolute; z-index: 4; left: 8%; right: 8%; bottom: calc(22% + 8px); padding: 4px 6px 5px; border-radius: 6px; background: var(--surface-sheet); box-shadow: var(--lift-1); text-align: left; }
-.tw-meter span { display: block; font: 800 var(--t-caption)/1.15 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tw-meter .ds-meter { margin-top: 3px; }
-/* a fenced lot: a department that opens later says when */
-.tw-b.is-locked { cursor: default; }
-.tw-b.is-locked .tw-sign { background: var(--surface-tab); }
-.tw-soon { position: absolute; left: 51%; top: 72%; transform: translate(-50%, -50%); display: grid; place-items: center; color: var(--ds-on-dark); } /* the lock on the lot's blank board */
-.tw-soon .ds-i { width: 24px; height: 24px; }
-.tw-walker { position: absolute; bottom: calc(var(--tw-baseline) - 54px); width: 64px; height: 64px; background: var(--art-walker, none) 0 0 / 200% 100% no-repeat; animation: tw-walk var(--tw-walk-ms) linear infinite; pointer-events: none; }
-.tw-walker.w1 { left: 260px; --art-walker: var(--tw-walker-1); }
-.tw-walker.w2 { left: 1320px; --art-walker: var(--tw-walker-2); animation-delay: calc(var(--tw-walk-ms) / -2); }
+.tw-slot:not(.is-near) .tw-fr { animation-play-state: paused; }
 
-/* the chrome over the street: district chip (top), walk arrows (the road), the ticket (thumb height, clear of Defend) */
-.tw-district { position: absolute; z-index: 6; left: var(--s2); top: var(--s2); display: grid; justify-items: start; min-height: var(--tap); padding: 6px 12px; border: 0; border-radius: var(--r-card);
-  background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); text-align: left; cursor: pointer; }
-.tw-district b { font: 400 var(--t-h2)/1 var(--f-brush); }
-.tw-district small { font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--ds-text-2); }
-.tw-walk { position: absolute; z-index: 6; bottom: calc(var(--dock-clear) + 92px); width: var(--tap); height: 64px; padding: 0; border: 0; border-radius: var(--r-card); display: grid; place-items: center;
-  background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); cursor: pointer; }
-.tw-walk.is-left { left: var(--s2); } .tw-walk.is-right { right: var(--s2); }
-.tw-walk[aria-disabled='true'] { opacity: .45; cursor: default; }
-.tw-walk > .ds-badge { position: absolute; top: -5px; right: -5px; }
-.tw-ticket { position: absolute; z-index: 6; left: var(--s3); right: var(--s3); bottom: var(--dock-clear); display: flex; align-items: center; gap: var(--s3); min-height: 66px; padding: var(--s2) var(--s2) var(--s2) var(--s4);
-  border-radius: var(--r-card); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-3); }
-.tw-ticket-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.tw-ticket-copy b { font: 400 var(--t-h1)/1 var(--f-brush); }
-.tw-ticket-copy small { font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--ds-text-2); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.tw-ticket-copy small.is-free, .tw-dir-row small.is-free { color: var(--role-danger-ink); }
-.tw-go { flex: none; }
-/* the Town directory (every building, its state, one tap to walk there) */
-.tw-dir { display: grid; gap: 6px; }
-.tw-dir h3 { margin: var(--s2) 0 0; }
-.tw-dir-row { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); min-height: 56px; padding: 6px var(--s3); border: 0; border-radius: var(--r-card);
-  background: var(--surface-card); color: var(--ds-text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); cursor: pointer; }
-.tw-dir-row b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
-.tw-dir-row small { display: block; font: 600 var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
-.tw-dir-face img { width: 36px; height: 36px; object-fit: contain; }
+/* short screens: a slimmer card */
+@media (max-height: 700px) { .tw-ticket { min-height: 104px; padding: var(--s3); } .tw-name { font-size: var(--t-h1); } }
 
-/* small and short screens keep the ticket and the arrows clear of each other */
-@media (max-height: 700px) { .tw-walk { bottom: calc(var(--dock-clear) + 80px); height: var(--tap-std); } .tw-ticket { min-height: 58px; } }
-
-@keyframes tw-walk { 0%, 100% { transform: translateX(0); } 48%, 52% { transform: translateX(300px); } }
-@keyframes tw-f2 { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
-@keyframes tw-f3 { 0% { opacity: 1; } 33.333%, 100% { opacity: 0; } }
-@keyframes tw-puff { 0% { opacity: 0; transform: translate(0, 4px); } 25% { opacity: .95; } 100% { opacity: 0; transform: translate(3px, -14px); } }
-@keyframes tw-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes tw-unfold { from { transform: scaleY(.1); opacity: 0; } to { transform: none; opacity: 1; } }
