@@ -102,13 +102,13 @@
       const plates = GATES.map(g => { const list = s.cur.bosses[g];
         return `<button type="button" class="dg-plate ds-press${list.length ? '' : ' is-empty'}" data-gate="${g}" aria-label="${L1.gate[g]}, ${L1.room[g]}: ${list.length ? `${list.length} of ${s.cap[g]} posts, power ${K.fmt(pwr(s, g))}` : 'empty post, the party walks past'}">` +
           `<img class="room" src="${L1.game(`v05/boardkit/${th}_bossroom_${g}.webp`)}" alt=""><span><span class="g">${L1.gate[g]}</span><b>${L1.room[g]}</b>` +
-          (list.length ? `<span class="faces">${list.slice(0, 5).map(m => L1.sprite(L1.mon(m), m.name)).join('')}</span><small>${list.length}/${s.cap[g]} · ${K.fmt(pwr(s, g))} power</small>` : '<small>Empty post</small>') + '</span></button>'; }).join('');
+          (list.length ? `<span class="faces">${list.slice(0, 5).map(m => L1.sprite(L1.mon(m), m.name)).join('')}</span><small>${list.length}/${s.cap[g]} · ${K.num(pwr(s, g))} power</small>` : '<small>Empty post</small>') + '</span></button>'; }).join('');
       const faces = s.idle.length ? `<div class="dg-faces" role="list">${s.idle.map((m, i) => `<button type="button" class="dg-face" role="listitem" data-face="${i}" aria-pressed="${s.sel === i}" aria-label="${m.name}, Lv ${m.level}, ${K.fmt(m.pwr)} power. Drag onto a room, or tap then tap a room">${L1.sprite(L1.mon(m), '')}</button>`).join('')}</div>`
         : `<span class="dg-none">${s.key === 'fresh' ? 'All 3 monsters are on duty. Hire more at the Tavern.' : 'Everyone is on duty.'}</span>`;
       const lensWord = { posts: 'Empty posts', levels: 'Levels', traps: 'Traps' }[s.lens];
       let next;
       if (g0) next = K.next({ title: `Post a monster in the ${L1.gate[g0]}`, meta: 'Empty boss rooms let the party walk past', img: 'ui/emblem-goal_now.webp', go: 'Post', attrs: `data-act="plate" data-gate="${g0}"` });
-      else if (s.idle.length) next = K.next({ title: `Post ${s.idle.length} idle monsters`, meta: emptyPosts(s) ? `${emptyPosts(s)} empty posts here · strongest first` : `${ELSEWHERE[s.key] || 0} empty posts in D1 and D2 · strongest first`, img: 'ui/emblem-goal_now.webp', go: 'Post all', attrs: 'data-act="postAll"' });
+      else if (s.idle.length) next = K.next({ title: `Post ${s.idle.length} idle monsters`, meta: emptyPosts(s) ? `${emptyPosts(s)} empty posts here · strongest first` : `${ELSEWHERE[s.key] || 0} empty posts in D1 and D2 · strongest first`, img: 'ui/emblem-goal_now.webp', go: 'Post all', attrs: emptyPosts(s) ? 'data-act="postAll"' : `data-goto-room="../../lane2/staffing/index.html#d=${s.cur.n}"` });
       else next = K.next({ title: `Defend raid ${Math.min(dd.won + 1, dd.need)} of ${dd.need}`, meta: `${np[0]} · ${np[1]} · ${np[2]}`, img: 'ui/emblem-goal_now.webp', go: 'Party', attrs: 'data-open="dg-party"' });
       const tray = `<div class="dg-tray"><span class="lbl">Idle<small>${s.idle.length ? `${s.idle.length} · drag to post` : 'none'}</small></span>${faces}</div>`;
       return `<div class="ds-app">${K.hud({ rank, ring, gold, second: ['souls', souls] })}` +
@@ -165,6 +165,7 @@
           (list.length ? `<div class="dg-on">${list.map((m, i) => `<button type="button" class="ds-chip ds-press" data-off="${i}" aria-label="${m.name}, Lv ${m.level}. Move to idle">${L1.sprite(L1.mon(m), '')}${m.name} · Lv ${m.level} ✕</button>`).join('')}</div>` : '<p class="k-why" style="margin:8px 0">Empty post. The party walks straight past.</p>') +
           `<p class="ds-cap-label" style="margin-top:12px">${full ? 'Swap in (the weakest goes idle)' : 'Tap to post'}</p><div class="dg-list">` +
           s.idle.map((m, i) => [m, i]).sort((a, b) => b[0].pwr - a[0].pwr).map(([m, i]) => cand(m, 'Idle', false, 'i' + i)).join('') + others.slice(0, 8).map((o, i) => cand(o.m, o.empties ? `Leaves ${o.from} empty` : `From ${o.from}`, o.empties, 'o' + i)).join('') + '</div>' +
+          `<p style="margin-top:10px"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../../lane2/staffing/index.html#d=${s.cur.n}">Posts in every dungeon</button></p>` +
           (s.idle.length && !full ? `<div class="k-dock" style="padding:12px 0 0;position:sticky;bottom:0"><button type="button" class="ds-btn ds-btn--primary ds-press" data-fill-best>Post the strongest ${Math.min(s.idle.length, s.cap[g] - list.length)} idle</button></div>` : '');
         sh.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.pick; const m = k[0] === 'i' ? s.idle[+k.slice(1)] : others[+k.slice(1)].m; K.close(sh); post(g, m); }));
         sh.querySelectorAll('[data-off]').forEach(b => b.addEventListener('click', () => { const m = list[+b.dataset.off]; const before = snap(s); take(s, m); s.idle.push(m); K.close(sh); K.go(state); L1.undo(screen, `${m.name} moved to idle · −${K.fmt(m.pwr)} power in the ${L1.gate[g]}`, () => { restore(s, before); K.go(state); }); }));
@@ -208,6 +209,7 @@
         '<b>One lens chip</b> (M5): Empty posts (default), Levels, Traps. Default badges: fresh 5, 3 h 0, 20 h 0 (was ~70).',
         '<b>Defend names the hole</b> (“Mini-boss empty”) and asks before a raid with an empty boss post; otherwise it shows the odds.',
         '<b>Words</b> per LANGUAGE §2: post / empty post / idle / on duty (was desk, staff, unstaffed, assignments).',
+        '<b>Hand-off (ROOMS.md)</b>: this board posts within the dungeon on screen; anything cross-dungeon (“22 empty posts in D1 and D2”) opens lane 2’s shared Staff sheet at <code>#d=3</code> with a “‹ Dungeon 3” back.',
         '<b>The board is one canvas</b>: tiles, posts and badges are pixels; taps hit-test the nearest tile.',
       ],
       taps: [

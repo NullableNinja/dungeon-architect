@@ -13,8 +13,8 @@
   .tw-b { position: relative; flex: none; scroll-snap-align: center; display: grid; justify-items: center; width: 150px; padding: 0; border: 0; background: none; color: var(--text); z-index: 1; }
   .tw-b img { width: 150px; height: 220px; object-fit: contain; object-position: bottom; filter: var(--sticker); }
   .tw-b.is-sm img { width: 120px; height: 170px; }
-  .tw-label { margin-top: -10px; display: grid; justify-items: center; gap: 1px; min-width: 120px; padding: 4px var(--s2); border-radius: var(--r-card); background: var(--surface-sheet); box-shadow: var(--lift-2); }
-  .tw-label b { font: 400 var(--t-h2)/1 var(--f-brush); }
+  .tw-label { margin-top: 2px; display: grid; justify-items: center; gap: 0; min-width: 120px; padding: 3px var(--s2); border-radius: var(--r-chit); background: rgb(255 250 240 / .92); box-shadow: inset 0 0 0 1px var(--edge); }
+  .tw-label b { font: 800 var(--t-body)/1.2 var(--f-body); }
   .tw-label small { font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); white-space: nowrap; }
   .tw-b .ds-badge { position: absolute; top: 36px; right: 14px; }
   .tw-later { position: relative; flex: none; align-self: flex-end; display: grid; gap: 4px; width: 170px; margin-bottom: 30px; padding: var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface-folder); color: var(--text); text-align: left; box-shadow: var(--lift-2); scroll-snap-align: center; }
@@ -43,8 +43,8 @@
   // Place names per LANGUAGE §2 (one name per place). status = the one line; badge: 'dot' (free now) | n (ready) | 0.
   const P = {
     dungeons: ['Dungeons', 'elevator-base.webp'], tavern: ['Tavern', 'tavern-base.webp'], hr: ['HR', 'mergers-base.webp'], head: ['Head Office', 'headoffice-base.webp'],
-    briefing: ['Daily Briefing', 'noticeboard-base.webp'], forge: ['Forge', 'forge-base.webp'], treasury: ['Treasury', 'treasury-base.webp'], boardroom: ['Boardroom', 'boardroom-base.webp'],
-    careers: ['Careers', 'training-base.webp'], cases: ['Case Files', 'archive-base.webp'], temps: ['Temp Agency', 'tempagency-base.webp'], health: ['Occupational Health', 'clinic-base.webp'],
+    memo: ['Memo from the Board', 'noticeboard-base.webp'], forge: ['Forge', 'forge-base.webp'], treasury: ['Treasury', 'treasury-base.webp'], boardroom: ['Boardroom', 'boardroom-base.webp'],
+    careers: ['Careers', 'training-base.webp'], temps: ['Temp Agency', 'tempagency-base.webp'], health: ['Occupational Health', 'clinic-base.webp'],
     buyout: ['Buyout', 'shareholders-base.webp'], branches: ['Branch Offices', 'branches-base.webp'],
   };
   // Real numbers: the live Town's building list on each save (lane 1 audit §2, the TOWN button dump), the away sheet
@@ -52,14 +52,14 @@
   // and the engine's nextSteps (3 h "Post all 11 idle monsters · 22 open desks"; 20 h "209.0K g · 9 dungeons").
   const D = {
     fresh: { rank: 1, ring: 0, gold: 0, souls: 0, open: [['dungeons', 'D1 · 0 of 5 repelled', 0], ['tavern', 'Free hire waiting', 'dot'], ['head', 'Rank 1 · 2 in the in-tray', 2]],
-      later: ['HR, Daily Briefing and 9 more', 'Next: Forge and Treasury open after Dungeon 1'], crewOut: ['slime_intern_a_01', 'goblin_grunt_a_08', 'goblin_shaman_b_12'],
+      later: ['HR, Memo from the Board and 8 more', 'Next: Forge and Treasury open after Dungeon 1'], crewOut: ['slime_intern_a_01', 'goblin_grunt_a_08', 'goblin_shaman_b_12'],
       next: { title: 'Hire your first monster', meta: 'Tavern · free · your 3 starters are on duty', go: 'Hire', img: 'company/objective_hire.webp', room: '../../lane2/tavern/index.html#fresh' }, more: 0, defend: 'Mini-boss empty' },
     '3h': { rank: 2, ring: 0.6, gold: 410, souls: 1, env: { gold: 7424, souls: 25, from: 'D1 Basement and D2 Crypt Annex', line: '2 Supervisors · paid for the first 56 min away' },
-      open: [['dungeons', 'D3 · 1 of 8 repelled', 0], ['tavern', '3 candidates · from 76 gold', 0], ['hr', '6 merges ready', 6], ['head', 'Promotion ready · 3 of 3', 'dot'], ['briefing', '0 of 3 jobs done', 3], ['forge', '9.7K bones to spend', 0], ['treasury', 'Supply Crate · 807 gold', 0], ['boardroom', '26 souls', 0], ['careers', 'No careers to choose', 0], ['cases', 'Every page filed', 0]],
+      open: [['dungeons', 'D3 · 1 of 8 repelled', 0], ['tavern', '3 candidates · from 76 gold', 0], ['hr', '6 merges ready', 6], ['head', 'Promotion ready · 3 of 3', 'dot'], ['memo', 'Today’s jobs · 0 of 3', 3], ['forge', 'Upgrade gear with gold', 0], ['treasury', 'Supply Crate · 807 gold', 0], ['boardroom', '26 souls', 0], ['careers', 'No careers to choose', 0]],
       later: ['Temp Agency and 3 more', 'Next: Temp Agency opens after Dungeon 3'], crewOut: ['goblin_grunt_a_01', 'skeleton_clerk_a_01'],
       next: { title: 'Post 11 idle monsters', meta: '22 empty posts in D1 and D2 · free', go: 'Post', img: 'ui/emblem-goal_now.webp', room: '../dungeons/index.html#3h' }, more: 3, defend: 'Long odds' },
     '20h': { rank: 7, ring: 0.9, gold: 702700, souls: 43, env: { gold: 209200, souls: 168, gems: 1, gear: 8, from: '9 dungeons · top: Vault Division II, 47.8K', line: '9 Supervisors · paid for the first 56 min away' },
-      open: [['dungeons', 'D13 · 9 of 10 repelled', 0], ['tavern', '3 candidates · from 75 gold', 0], ['hr', 'Nothing to merge', 0], ['head', 'Rank 7 · Vice President', 0], ['briefing', 'Waiting on your desk', 'dot'], ['forge', '51.9K bones to spend', 0], ['treasury', 'Supply Crate ready', 0], ['boardroom', '211 souls', 0], ['careers', 'Pick a career', 1], ['cases', 'A page to claim', 1], ['temps', 'Temps for one raid', 0], ['health', 'Plans filed', 0], ['buyout', 'Silent Partners', 0], ['branches', '13 dungeons · 224K/h', 0]],
+      open: [['dungeons', 'D13 · 9 of 10 repelled', 0], ['tavern', '3 candidates · from 75 gold', 0], ['hr', 'Nothing to merge', 0], ['head', 'Rank 7 · Vice President', 0], ['memo', 'A page to claim', 'dot'], ['forge', 'Upgrade gear with gold', 0], ['treasury', 'Supply Crate ready', 0], ['boardroom', '211 souls', 0], ['careers', 'Pick a career', 1], ['temps', 'Temps for one raid', 0], ['health', 'Plans filed', 0], ['buyout', 'Silent Partners', 0], ['branches', '13 dungeons · 224K/h', 0]],
       later: null, crewOut: ['mummy_records_clerk_01', 'plague_doctor_01', 'wisp_consultant_01'],
       next: { title: 'Defend D13 · raid 10 of 10', meta: 'Clears Basement III and opens D14 · Long odds', go: 'Defend', img: 'ui/emblem-goal_now.webp', room: '../raid/index.html#roll' }, more: 2, defend: 'Long odds' },
     busy: null, caught: null,
@@ -82,9 +82,9 @@
       return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room">${K.head('Town', 'Walk the street to visit a place')}` +
         `<div class="tw-scene" style="background-image:url('${K.art('town/sky-base.webp')}')"><div class="tw-road" style="background-image:url('${K.art('town/road-base.webp')}')"></div>${env}` +
         `<div class="tw-street" aria-label="Main Street">${blds}${later}</div>` +
-        d.crewOut.map((m, i) => `<img class="ds-art k-sprite tw-crew" src="${L1.game('v05/monsters/' + m + '.webp')}" alt="" style="left:${8 + i * 14}%">`).join('') + `<div class="tw-dots" aria-hidden="true">${dots}</div></div>` +
-        `<div class="k-dock">${nx}</div></section></div>${K.bar('town', { badges: { town: 0, crew: state === '3h' || state === 'busy' ? 11 : 0, hq: state === '3h' || state === 'busy' ? 'dot' : 0 }, defend: { sub: d.defend } })}</div>` +
-        K.sheet('tw-later', 'Opens as you grow', `<div class="k-list" style="margin-top:8px">${Object.entries(P).filter(([k]) => !d.open.some(o => o[0] === k)).map(([k, [n, img]]) => `<div class="k-row is-locked">${K.icon('town/' + img, '')}<span><span class="k-row-t">${n}</span><span class="k-row-m">${{ forge: 'Opens after Dungeon 1', treasury: 'Opens after Dungeon 1', hr: 'Opens with 3 of a kind', briefing: 'Opens after 10 raids', cases: 'Opens after Dungeon 2', temps: 'Opens after Dungeon 3', boardroom: 'Opens after Dungeon 3', careers: 'Opens after Dungeon 5', buyout: 'Opens after Dungeon 5', branches: 'Opens after Dungeon 10', health: 'Plans filed · not open yet' }[k] || ''}</span></span><span></span></div>`).join('')}</div>`, { tall: true });
+        d.crewOut.map((m, i) => `<img class="ds-art k-sprite tw-crew" src="${L1.game('v05/monsters/' + m + '.webp')}" alt="" style="left:${8 + i * 14}%">`).join('') + `</div>` +
+        `<div class="k-dock">${nx}</div></section></div>${K.bar('town', { badges: {}, defend: { sub: d.defend } })}</div>` +
+        K.sheet('tw-later', 'Opens as you grow', `<div class="k-list" style="margin-top:8px">${Object.entries(P).filter(([k]) => !d.open.some(o => o[0] === k)).map(([k, [n, img]]) => `<div class="k-row is-locked">${K.icon('town/' + img, '')}<span><span class="k-row-t">${n}</span><span class="k-row-m">${{ forge: 'Opens after Dungeon 1', treasury: 'Opens after Dungeon 1', hr: 'Opens with 3 of a kind', memo: 'Opens after Dungeon 2', temps: 'Opens after Dungeon 3', boardroom: 'Opens after Dungeon 3', careers: 'Opens after Dungeon 5', buyout: 'Opens after Dungeon 5', branches: 'Opens after Dungeon 10', health: 'Plans filed · not open yet' }[k] || ''}</span></span><span></span></div>`).join('')}</div>`, { tall: true });
     },
     after(state, screen, K) {
       const df = screen.querySelector('.ds-defend'); if (df) df.setAttribute('data-goto-room', state === 'fresh' ? '../raid/index.html#fresh' : '../raid/index.html#roll');
@@ -112,7 +112,8 @@
         '<b>One Next card</b> (C2): fresh “Hire your first monster · Tavern · free”; with takings waiting, the envelope; then “Post 11 idle”, with “+3 more” behind it (C9).',
         '<b>Takings as one envelope on the street</b> with one Collect (mustard: a claimable reward) and the numbers first; it never blocks the screen (Priya rule 2: nothing is lost by waiting).',
         '<b>Only open places stand on the street</b>; the locked ones fold into one sign that names the next unlock (“Forge and Treasury open after Dungeon 1”), with the full list one tap away (C8, C11).',
-        '<b>One name per place</b> (LANGUAGE §2): Dungeons, HR, Daily Briefing, Careers, Case Files, Buyout. One status line and one badge each (C12).',
+        '<b>One name per place</b> (LANGUAGE §2, merge map §2b): Dungeons, HR, Memo from the Board (Daily Briefing and Case Files in one), Careers, Buyout. One status line and one badge each (C12); bones are gone (they fold into gold).',
+        '<b>Not tacky</b> (LANGUAGE §6): labels are quiet Nunito strips, not brush sign-boards; at most three badges on the whole screen (the bar carries none on Town); colour only where it means something (the envelope’s Collect is the one mustard fill, Defend the one tomato).',
         '<b>Your crew walks the street</b>: the 3 starters are visible from the first second.',
         '<b>Defend → Roll</b> starts a raid from Town in 2 taps (was 3 + a scroll).',
       ],

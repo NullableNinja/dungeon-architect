@@ -41,14 +41,6 @@
   .rs-seg i.on { background: var(--role-crew); }
   .rs-bar { height: 10px; border-radius: 99px; background: rgb(255 250 240 / .7); overflow: hidden; }
   .rs-bar i { display: block; height: 100%; background: var(--role-reward); }
-  .rs-env { margin-top: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
-  .rs-env h2 { margin: 0; font: 400 var(--t-h2)/1.1 var(--f-hand); }
-  .rs-envs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s2); }
-  .rs-envs button { min-height: 84px; border: 0; border-radius: var(--r-card); background: var(--surface-folder); box-shadow: 0 3px 0 var(--v9-manila-dk), var(--lift-1); font: 400 var(--t-h2)/1.1 var(--f-hand); color: var(--text); display: grid; place-items: center; gap: 2px; padding: 4px; }
-  .rs-envs button small { font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
-  .rs-envs button.is-picked { background: var(--surface-note); box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-2); }
-  .rs-envs button.is-missed { opacity: .65; }
-  .rs-ladder { margin: 4px 0 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
   .rs-dock .k-dock-row { grid-template-columns: 1fr 1.7fr; }
   .rs-list { display: grid; gap: var(--s2); margin-top: var(--s2); }
   .rs-row { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s2); padding: var(--s2) 0; border-bottom: 1px dotted var(--edge-dk); font: 700 var(--t-body)/1.3 var(--f-body); }
@@ -65,14 +57,13 @@
   // fresh: the brand-new company's first raid as the live game showed it (lane 1 audit §1, new-statement-win): repelled,
   // +270 gold, +2 souls, 1 gear equipped, stars Repelled + Nothing stolen (Under par missed: turn 12, par 11), 1 of 5.
   // The golden saves predate the star book: their par star shows as "not recorded" rather than a guess.
-  const pot20 = 628809;
+  const pot20 = 628809; // the 20 h save's raid 9 takings
   const STATES = {
-    fresh: { won: true, d: 'D1 Basement', raid: 1, party: 'The One-Man Committee', line: '“I demand to speak to the dungeon’s manager.”', gold: 270, souls: 2, gear: 1, bones: 0, stars: [1, 1, 0], par: 'Turn 12 · par 11', won_: 1, need: 5, opens: 'D2', starN: 2, starMax: 15, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 2 of 5', 'Long odds'], why: 'Garran fell to the Final boss. Your Mini-boss slowed him to 63% first.', notice: 'A stand-in Supervisor now earns gold for D1 while you’re away.' },
-    repelled: { won: true, d: 'D2 Crypt Annex', raid: 2, party: S['state-outcome'].outcome.partyName, line: '“' + S['state-outcome'].outcome.line + '”', gold: 593, souls: 3, gear: 2, bones: 303, stars: [1, 1, null], won_: 2, need: 6, opens: 'D3', starN: 2, starMax: 18, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 3 of 6', 'Long odds'], why: 'Both heroes went down before the Final boss.' },
-    escaped: { won: false, d: 'D3 Vault Division', raid: 2, party: S['3h'].outcome.partyName, line: '“' + S['3h'].outcome.line + '”', gold: 0, souls: 0, gear: 4, bones: 291, stolen: 67, stolenItem: 'an uncommon item', stars: [0, 0, null], won_: 1, need: 8, opens: 'D4', starN: 0, starMax: 24, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 2 again', 'Long odds'], why: 'The Heart crew was outmatched: 1,646 power against a 4-hero party.', whySub: 'Your crew won 0 of 4 test fights at the Final boss before the raid.' },
-    '20h': { won: true, d: 'D13 Basement III', raid: 9, party: S['20h'].outcome.partyName, line: '“' + S['20h'].outcome.line + '”', gold: pot20, souls: 29, gear: 2, bones: 2697, stars: [1, 1, null], won_: 9, need: 10, opens: 'D14', starN: 0, starMax: 30, starNote: 'Next promotion at 9★', next: ['Raid 10 of 10', 'Clears D13 · Long odds'], why: 'Both heroes went down before the Final boss.' },
-    petty: { won: true, d: 'D13 Basement III', raid: 9, party: S['20h'].outcome.partyName, line: '“' + S['20h'].outcome.line + '”', gold: pot20, souls: 29, gear: 2, bones: 2697, stars: [1, 1, null], won_: 9, need: 10, opens: 'D14', starN: 0, starMax: 30, starNote: 'Next promotion at 9★', next: ['Raid 10 of 10', 'Clears D13 · Long odds'], why: 'Both heroes went down before the Final boss.', petty: true },
-    clear: { won: true, d: 'D13 Basement III', raid: 10, party: 'Dame Terribly Professional’s Elite', line: '“I have inspected your dungeon and found several opportunities for improvement.”', gold: pot20, souls: 29, gear: 2, bones: 2697, stars: [1, 1, null], won_: 10, need: 10, opens: 'D14', starN: 0, starMax: 30, starNote: 'Next promotion at 9★', next: ['Open D14', 'A new dungeon · its first raid'], why: 'Ten of ten parties repelled: Basement III is cleared.', clear: true },
+    fresh: { won: true, d: 'D1 Basement', raid: 1, party: 'The One-Man Committee', line: '“I do not need a committee. I have an axe.”', gold: 270, souls: 2, gear: 1, stars: [1, 1, 0], par: 'Turn 12 · par 11', won_: 1, need: 5, opens: 'D2', starN: 2, starMax: 15, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 2 of 5', 'Long odds'], why: 'Garran fell to the Final boss. Your Mini-boss slowed him to 63% first.', notice: 'An Acting supervisor now earns gold for D1 while you’re away.' },
+    repelled: { won: true, d: 'D2 Crypt Annex', raid: 2, party: S['state-outcome'].outcome.partyName, line: '“' + S['state-outcome'].outcome.line + '”', gold: 593, souls: 3, gear: 2, stars: [1, 1, null], won_: 2, need: 6, opens: 'D3', starN: 2, starMax: 18, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 3 of 6', 'Long odds'], why: 'Both heroes went down before the Final boss.' },
+    escaped: { won: false, d: 'D3 Vault Division', raid: 2, party: S['3h'].outcome.partyName, line: '“' + S['3h'].outcome.line + '”', gold: 0, souls: 0, gear: 4, stolen: 67, stolenItem: 'an uncommon item', stars: [0, 0, null], won_: 1, need: 8, opens: 'D4', starN: 0, starMax: 24, starNote: 'Promotions by stars start at Dungeon 4', next: ['Raid 2 again', 'Long odds'], why: 'The Heart crew was outmatched: 1,646 power against a 4-hero party.', whySub: 'Your crew won 0 of 4 test fights at the Final boss before the raid.' },
+    '20h': { won: true, d: 'D13 Basement III', raid: 9, party: S['20h'].outcome.partyName, line: '“' + S['20h'].outcome.line + '”', gold: pot20, souls: 29, gear: 2, stars: [1, 1, null], won_: 9, need: 10, opens: 'D14', starN: 0, starMax: 30, starNote: 'Next promotion at 9★', next: ['Raid 10 of 10', 'Clears D13 · Long odds'], why: 'Both heroes went down before the Final boss.' },
+    clear: { won: true, d: 'D13 Basement III', raid: 10, party: 'Dame Terribly Professional’s Elite', line: '“I have inspected your dungeon and found several opportunities for improvement.”', gold: pot20, souls: 29, gear: 2, stars: [1, 1, null], won_: 10, need: 10, opens: 'D14', starN: 0, starMax: 30, starNote: 'Next promotion at 9★', next: ['Open D14', 'A new dungeon · its first raid'], why: 'Ten of ten parties repelled: Basement III is cleared.', clear: true },
   };
   // Get stronger: the engine's scored fixes first, then the UI's extras, in one order (Threat08 strongerRows) — 3 h save
   const FIXES = [
@@ -84,25 +75,24 @@
   ];
   window.ROOM = {
     lane: 1, id: 'results', title: 'The raid statement: what happened, why, what next', type: 'ceremony',
-    summary: 'A short reveal (the stamp and the takings counting up, Skip from the first frame), then one page in LANGUAGE C10 order: <b>what happened</b> (Repelled / Escaped and the takings), <b>why</b> in one line with a number, <b>what next</b> as the one tomato button. On an escape, the biggest fix sits under the why and <b>is row 1 of Get stronger</b>, so the two can never disagree. Stars, progress and the next party are one block each. The bar is hidden: the statement owns the screen, so “Next raid” and “Defend” no longer compete.',
+    summary: 'A short reveal (the stamp and the takings counting up, Skip from the first frame), then one page in LANGUAGE C10 order: <b>what happened</b> (Repelled / Escaped and the takings), <b>why</b> in one line with a number, <b>what next</b> as the one tomato button. On an escape, the biggest fix sits under the why and <b>is row 1 of Get stronger</b>, so the two can never disagree. Stars, progress and the next party are one block each. Petty Cash now lives in live events and bones fold into gold (LANGUAGE §2b). The bar is hidden: the statement owns the screen, so “Next raid” and “Defend” no longer compete.',
     why: 'The statement files the raid: what you earned or lost, why, and the fastest way to do better. Nothing waiting here expires.',
-    states: [['fresh', 'Fresh · first raid repelled'], ['repelled', 'Repelled (D2)'], ['escaped', 'Escaped (3 h)'], ['20h', '20 h · repelled'], ['petty', 'Petty Cash'], ['clear', 'Dungeon clear + stop cue']],
+    states: [['fresh', 'Fresh · first raid repelled'], ['repelled', 'Repelled (D2)'], ['escaped', 'Escaped (3 h)'], ['20h', '20 h · repelled'], ['clear', 'Dungeon clear + stop cue']],
     data: STATES,
     render(state, d, K) {
       const starNames = [['Repelled', 'Every hero down'], ['Nothing stolen', 'Vault untouched'], ['Under par', d.par || 'Not recorded in this save']];
-      const takings = d.won ? `${K.amt('gold', d.gold, { delta: true, label: 'gold' })}${K.amt('souls', d.souls, { delta: true, label: 'souls' })}${d.bones ? K.amt('bones', d.bones, { delta: true, label: 'bones' }) : ''}<span class="k-amt">${K.icon('ui/stat-chest.webp', '')}<span class="k-n">${d.gear}</span><small>gear, auto-equipped</small></span>`
-        : `<span class="k-amt k-loss">${K.icon('ui/ui-gold.webp', 'gold')}<span class="k-n">${K.delta(-d.stolen)}</span><small>gold stolen</small></span><span class="k-amt k-loss">${K.icon('ui/stat-chest.webp', '')}<span class="k-n">−1</span><small>${d.stolenItem}</small></span>${K.amt('bones', d.bones, { delta: true, label: 'bones' })}`;
+      const takings = d.won ? `${K.amt('gold', d.gold, { delta: true, label: 'gold' })}${K.amt('souls', d.souls, { delta: true, label: 'souls' })}<span class="k-amt">${K.icon('ui/stat-chest.webp', '')}<span class="k-n">${d.gear}</span><small>gear · Equip best</small></span>`
+        : `<span class="k-amt k-loss">${K.icon('ui/ui-gold.webp', 'gold')}<span class="k-n">${K.delta(-d.stolen)}</span><small>gold stolen</small></span><span class="k-amt k-loss">${K.icon('ui/stat-chest.webp', '')}<span class="k-n">−1</span><small>${d.stolenItem}</small></span>`;
       const seg = Array.from({ length: d.need }, (_, i) => `<i class="${i < d.won_ ? 'on' : ''}"></i>`).join('');
       const fix = !d.won ? `<div class="rs-fix">${K.icon('ui/' + FIXES[0][0], '')}<span><span class="rs-k" style="color:var(--role-danger-ink)">Biggest fix</span><b>${FIXES[0][1]}</b><small>${FIXES[0][3]}</small></span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="fix">${K.amt('gold', FIXES[0][4])}</button></div>` +
         `<p style="margin:6px 0 0"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="rs-stronger">See all ${FIXES.length} fixes · Get stronger</button></p>` : '';
-      const petty = d.petty ? `<div class="rs-env"><h2>Petty Cash · pick one envelope</h2><p class="rs-ladder">Odds: 5% nothing · 60% small (+${K.fmt(pot20 * 0.05)}) · 28% medium (+${K.fmt(pot20 * 0.12)}) · 7% large (+${K.fmt(pot20 * 0.35)}). Free; it opens by itself if you skip it.</p><div class="rs-envs">${[0, 1, 2].map(i => `<button type="button" class="ds-press" data-act="envelope" data-i="${i}" aria-label="Envelope ${i + 1}">✉<small>Envelope ${i + 1}</small></button>`).join('')}</div></div>` : '';
       const notice = d.clear ? `<div class="k-notice" style="margin-top:12px" data-stop-cue><p><b>A good place to stop.</b> Basement III is cleared and filed. Its Supervisor earns while you’re away.</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="hide">Keep playing</button></div>`
         : d.notice ? `<div class="k-notice" style="margin-top:12px"><p>${d.notice}</p></div>` : '';
       return `<div class="rs-page"><div class="rs-scroll">` +
         `<p class="rs-k">Raid ${d.raid} · ${d.d} · ${L1.esc(d.party)}</p>` +
         `<div class="rs-out"><h1 class="${d.won ? 'won' : 'lost'}">${d.clear ? 'Repelled · cleared' : d.won ? 'Repelled' : 'Escaped'}</h1>${K.icon('ui/' + (d.clear ? 'stamp-cleared.webp' : d.won ? 'stamp-approved.webp' : 'stamp-written_off.webp'), d.won ? 'Approved stamp' : 'Escaped stamp')}</div>` +
         `<div class="rs-take">${takings}</div>` +
-        `<div class="rs-why" style="--why:${d.won ? 'var(--role-crew)' : 'var(--role-action)'}">${d.why}${d.whySub ? `<small>${d.whySub}</small>` : ''}</div>` + fix + petty + notice +
+        `<div class="rs-why" style="--why:${d.won ? 'var(--role-crew)' : 'var(--role-action)'}">${d.why}${d.whySub ? `<small>${d.whySub}</small>` : ''}</div>` + fix + notice +
         `<div class="rs-stars">${starNames.map(([n, m], i) => `<button type="button" class="rs-star ds-press${d.stars[i] ? '' : ' is-off'}" data-open="rs-starhelp" aria-label="${n}: ${d.stars[i] ? 'earned' : d.stars[i] === null ? 'not recorded' : 'not earned'}"><span class="st">${d.stars[i] ? '★' : '☆'}</span><b>${n}</b><small>${d.stars[i] === null ? 'Not recorded' : m}</small></button>`).join('')}</div>` +
         `<div class="rs-prog"><p><span>${d.won_} of ${d.need} parties repelled</span><span>${d.clear ? `${d.opens} is open` : `Clear opens ${d.opens}`}</span></p><div class="rs-seg">${seg}</div>` +
         `<p><span>★ ${d.starN} of ${d.starMax} stars</span><span>${d.starNote}</span></p><div class="rs-bar"><i style="width:${Math.round(100 * d.starN / d.starMax)}%"></i></div></div>` +
@@ -113,8 +103,8 @@
         `<div class="rs-reveal" aria-hidden="true">${K.icon('ui/' + (d.won ? 'stamp-approved.webp' : 'stamp-written_off.webp'), '')}<p class="k-big" data-count>${d.won ? '+0' : '−0'}</p><p class="k-why" style="color:var(--text-on-dark)">${d.won ? 'gold filed' : 'gold stolen'}</p><button type="button" class="ds-btn ds-btn--secondary ds-press k-skip" data-act="skip" style="pointer-events:auto">Skip</button></div>` +
         K.sheet('rs-stronger', 'Get stronger', `<p class="k-why">The fastest ways to beat this party, biggest first. The statement shows row 1.</p><div class="rs-list">${FIXES.map(([ic, t, m, g, c], i) => `<div class="rs-fix">${K.icon('ui/' + ic, '')}<span><b>${i + 1}. ${t}</b><small>${g} · ${m}</small></span><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="fix" data-i="${i}">${c ? K.amt('gold', c) : 'Go'}</button></div>`).join('')}</div>`, { tall: true }) +
         K.sheet('rs-starhelp', 'Stars', `<p class="k-why">Up to 3 stars a party: Repelled (every hero down), Nothing stolen (the vault untouched), Under par (repelled within the raid’s par of rolls). Stars lead to promotions for that dungeon and star chests.</p>`, { half: true }) +
-        K.sheet('rs-details', 'Details', `<div class="rs-list">` + (d.won ? [['Takings', `+${K.fmt(d.gold)} gold`, 'From the heroes’ loot sacks and the ticket booth'], ['Souls', `+${d.souls}`, 'Spent at the Boardroom'], ['Bones', `+${K.fmt(d.bones)}`, 'From board actions; spent at the Forge'], ['Gear', `${d.gear} new`, 'Auto-equipped where it beats what a monster wears']]
-          : [['Stolen', `−${d.stolen} gold`, 'Taken from the vault'], ['Treasure stolen', '1 uncommon item', 'Taken from the vault'], ['Bones', `+${d.bones}`, 'From board actions; spent at the Forge'], ['Crew XP', '+25 each', 'Every monster that fought'], ['Gear', '4 new · 62 changes', 'Auto-equipped where it beats what a monster wears']]).map(([a, b, c]) => `<div class="rs-row"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('') + '</div>', { half: true });
+        K.sheet('rs-details', 'Details', `<div class="rs-list">` + (d.won ? [['Takings', `+${K.fmt(d.gold)} gold`, 'From the heroes’ loot sacks, the ticket booth and board actions'], ['Souls', `+${d.souls}`, 'Spent at the Boardroom'], ['Gear', `${d.gear} new`, 'Equipped where it beats what a monster wears (Equip best)']]
+          : [['Stolen', `−${d.stolen} gold`, 'Taken from the vault'], ['Treasure stolen', '1 uncommon item', 'Taken from the vault'], ['Crew XP', '+25 each', 'Every monster that fought'], ['Gear', '4 new · 62 changes', 'Equipped where it beats what a monster wears (Equip best)']]).map(([a, b, c]) => `<div class="rs-row"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('') + '</div>', { half: true });
     },
     after(state, screen, K) {
       const d = STATES[state]; const rv = screen.querySelector('.rs-reveal'); const n = screen.querySelector('[data-count]');
@@ -130,13 +120,8 @@
       skip() { window.__rsDone && window.__rsDone(); },
       fix(el, K) { const i = +(el.dataset.i || 0); const f = FIXES[i]; K.toast(`${f[1]} · ${f[3]}${f[4] ? ' · −' + K.fmt(f[4]) + ' gold' : ''}`); },
       hide(el) { el.closest('.k-notice').remove(); },
-      envelope(el, K) { const box = el.parentElement; if (box.dataset.done) return; box.dataset.done = '1'; const pick = +el.dataset.i;
-        // seeded per raid in the game; here: the picked one holds Small, the others show what was missed
-        const prizes = [['Small', pot20 * 0.05], ['Medium', pot20 * 0.12], ['Nothing', 0]]; const order = [pick, (pick + 1) % 3, (pick + 2) % 3];
-        order.forEach((b, k) => { const btn = box.children[b]; const [name, v] = prizes[k]; btn.innerHTML = `${v ? '+' + K.fmt(v) : '—'}<small>${name}${k ? ' · missed' : ''}</small>`; btn.classList.add(k ? 'is-missed' : 'is-picked'); });
-        K.toast(`Petty Cash · +${K.fmt(pot20 * 0.05)} gold`); },
     },
-    before: { fresh: '../_audit/before/new-statement-win.webp', repelled: '../_audit/before/state-outcome.webp', escaped: '../_audit/before/3h-statement.webp', '20h': '../_audit/before/20h-statement.webp', petty: '../_audit/before/20h-statement.webp' },
+    before: { fresh: '../_audit/before/new-statement-win.webp', repelled: '../_audit/before/state-outcome.webp', escaped: '../_audit/before/3h-statement.webp', '20h': '../_audit/before/20h-statement.webp' },
     notes: {
       confusing: [
         'Two tomato buttons stacked: “Next raid” and the bar’s “Defend” do the same job (AUDIT F-07; lane 1 C12).',
@@ -150,11 +135,11 @@
         '<b>C10 order on one page</b>: Repelled / Escaped + takings (numbers first, with units), then one line of why with a number, then the one primary: <b>Next raid · Raid 3 of 6 · Long odds</b>. The bar is hidden (ceremony), so Defend no longer doubles it (C1).',
         '<b>The biggest fix is row 1 of Get stronger</b>; “See all 5 fixes” opens the same list in the same order (engine fixes first, then the extras), so they agree (C10).',
         '<b>Stars are named and explained</b>: Repelled · Nothing stolen · Under par, each with what earns it; tap for the rule. Progress is one block: “9 of 10 parties repelled · Clear opens D14” and “★ 0 of 30 · Next promotion at 9★”.',
-        '<b>Petty Cash</b> inline as three envelopes, the odds ladder shown first, the missed prizes revealed after (pity and auto-open unchanged).',
+        '<b>Petty Cash leaves the statement</b>: the merge map moves it into live events (<code>events/</code>), so the statement keeps to one job. <b>Bones fold into gold</b> (LANGUAGE §2b): the takings row is gold, souls and gear.',
         '<b>Stop cue</b> as the one notice on a clear: “A good place to stop. Basement III is cleared and filed. Its Supervisor earns while you’re away.” with Keep playing (Priya rule 5).',
         '<b>Reveal ≤ 1.8 s</b>, Skip from the first frame; reduced motion jumps to the number (MO4, MO5).',
       ],
-      taps: [['Read why you lost (full picture)', '2 (Details, Get stronger)', '0 (why + fix on the page)'], ['Buy the biggest fix', '1', '1'], ['Start the next raid', '3 + scroll', '2 (Next raid → Roll)'], ['Pick a Petty Cash envelope', '1', '1']],
+      taps: [['Read why you lost (full picture)', '2 (Details, Get stronger)', '0 (why + fix on the page)'], ['Buy the biggest fix', '1', '1'], ['Start the next raid', '3 + scroll', '2 (Next raid → Roll)'], ['Pick a Petty Cash envelope', '1', 'moved to live events']],
       perf: { before: { dom: 179, longTaskMs: 0, imageKB: 0 }, after: { dom: 150, longTaskMs: 0, imageKB: 0 }, note: 'The live statement is already cheap (160–179 nodes). After: about 130–170 with the sheets closed; the reveal is removed from the DOM when it ends.' },
       tommy: [],
       links: [['Lane 1 audit', '../_audit/AUDIT.md'], ['Battle', '../battle/index.html'], ['Raid', '../raid/index.html'], ['Dungeons', '../dungeons/index.html']],

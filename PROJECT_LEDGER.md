@@ -5475,3 +5475,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Added [Town](docs/proposals/redesign-v2/lane1/town/index.html), [Raid](docs/proposals/redesign-v2/lane1/raid/index.html), [Battle](docs/proposals/redesign-v2/lane1/battle/index.html), [Results](docs/proposals/redesign-v2/lane1/results/index.html) and the [lane 1 summary](docs/proposals/redesign-v2/lane1/README.md). Town → Dungeons → Raid → Battle → Results → back links keep the company state.
 - Real numbers: golden saves and real engine fight logs (`_shared/battles.js`). Start a raid 3 taps + scroll → 2; why you lost 2 taps (disagreeing) → 0; DOM 492–836 → ~90–200 per screen.
 - Proposals for Tommy (naming only): Auto-path → Auto-pick and the visible Auto-continue stop rule; the N8 odds mapping. Review tool: 28 states, 0 fails, 0 banned words, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-003.md).
+
+<!-- change: 20261226-claude-redesign-l1-004 -->
+### 20261226-claude-redesign-l1-004 — Redesign v2 Lane 1: LANGUAGE v1.2 and the ROOMS.md hand-offs applied
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/; version unchanged.
+- Merged `origin/claude/redesign-v2` (6ff66eb). Results: no bones, Petty Cash moved to live events, Acting supervisor. Town: Memo from the Board, quiet labels, ≤ 3 badges. Dungeons: cross-dungeon posting hands off to lane 2's Staff sheet. Raid: K.coach tip, a reserved Roll ×1 chip for events. Board/ceremony rooms on k-nobar.
+- Review tool: 27 states, 0 fails, 0 banned words, 0 errors. [Work log](worklogs/claude/20261226-claude-redesign-l1-004.md).

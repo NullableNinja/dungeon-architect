@@ -10,11 +10,11 @@ Evidence: [the before audit](_audit/AUDIT.md) (64 live v0.30.0 screenshots at 39
 | Dungeons tab | [dungeons/](dungeons/index.html) | fresh · fresh posted · 3 h busy (11 idle) · 20 h (40 tiles) | hub |
 | Raid | [raid/](raid/index.html) | first raid · roll · fork · card shrine · build permit · memo · boss alarm · after a lost boss fight · autopilot | board |
 | Battle | [battle/](battle/index.html) | first raid Mini-boss (lost) · room fight (lost) · D2 Mini-boss (lost) · 40 h Mini-boss (won, incidents) | board |
-| Results | [results/](results/index.html) | fresh repelled · repelled D2 · escaped 3 h · 20 h · Petty Cash · clear + stop cue | ceremony |
+| Results | [results/](results/index.html) | fresh repelled · repelled D2 · escaped 3 h · 20 h · clear + stop cue | ceremony |
 
 **The flow connects:** Town's Defend or Next card → Dungeons → Defend → Raid (Roll; fork → battle → card shrine →
 build → memo → alarm → battle) → Results → Next raid / Back to Dungeons. Each link keeps the company (`#fresh`,
-`#3h`, `#20h`). Links to lane 2 (Tavern), lane 4 (HQ, Remodel) and lane 5 (Menu, Handbook) use the ROOMS.md ids.
+`#3h`, `#20h`). Links to lane 2 (Tavern, the shared Staff sheet at `#d=<n>`), lane 4 (HQ, Remodel), lane 5 (Menu, Handbook) and `events/` (the roll multiplier) use the ROOMS.md ids.
 
 **Real numbers.** `_shared/saves.js` and `_shared/battles.js` were generated once from `tests/fixtures/saves`
 through the v0.30.0 engine (decodeSave, threatRead, getStronger, monsterPower, roomName, and the fights'
@@ -74,3 +74,12 @@ off-screen tile list for screen readers) instead of a button and up to three bad
   word belongs to lane 2 (Temp Agency and supervisors).
 
 No gameplay rule changes. Everything else is presentation and flow.
+
+## Following LANGUAGE v1.2 (merged in)
+- Bones fold into gold: no bones on the statement, the Town or the build cards. Petty Cash moves to live events: it left
+  the statement. Daily Briefing and Case Files are one place on the Town street: **Memo from the Board**. “Acting
+  supervisor” on the first statement.
+- Hand-offs: cross-dungeon posting opens lane 2's Staff sheet; the first-raid tip is one `K.coach` line (the intro owns
+  its words); a **Roll ×1** chip is reserved on the raid board for the live-events multiplier.
+- Not tacky (§6): Town labels are quiet Nunito strips, at most three badges on the screen, one tomato, one mustard fill.
+- Board and ceremony rooms use the kit's `k-nobar` shell.

@@ -88,7 +88,7 @@
       const sum = (arr, hp) => arr.reduce((t, u) => t + hp[u.i], 0); const max = arr => arr.reduce((t, u) => t + u.maxHp, 0);
       const pName = party.length === 1 ? party[0].name.split(' ')[0] : 'The party';
       return `<div class="ds-app"><header class="ds-hud bt-hud"><span><b>${b.title} · ${b.room}</b><small>${b.dungeon} · ${L1.esc(b.party)}</small></span><button type="button" class="ds-btn ds-btn--icon ds-press" aria-label="How fights work" data-open="k-help"><span>?</span></button></header>` +
-        `<div class="ds-body-host" style="bottom:0"><section class="k-room is-dark"><p class="bt-stake"><b>${b.where === 'room' ? 'Room fight.' : 'This fight decides:'}</b> ${b.lose}</p>` +
+        `<div class="ds-body-host k-nobar"><section class="k-room is-dark"><p class="bt-stake"><b>${b.where === 'room' ? 'Room fight.' : 'This fight decides:'}</b> ${b.lose}</p>` +
         `<div class="bt-scene" style="background-image:linear-gradient(rgb(20 14 12 / .15), rgb(20 14 12 / .35)), url('${L1.game('v05/stages/' + b.stage + '.webp')}')">` +
         `<div class="bt-incident" hidden role="status"><img class="ds-art" src="${K.art('ui/emblem-red_tape.webp')}" alt="" style="width:32px;height:32px"><span><b data-inc-t></b><span data-inc-m></span></span></div>` +
         `<div class="bt-side crew${crew.length > 2 ? ' many' : ''}">${crew.map(unit).join('')}</div><div class="bt-side party${party.length > 2 ? ' many' : ''}">${party.map(unit).join('')}</div>` +
