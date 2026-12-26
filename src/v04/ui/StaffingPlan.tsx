@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useMemo, useState } from 'react';
+import { startTransition, Suspense, useEffect, useMemo, useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import { monsterText } from '../engine/content';
 import { themeText } from '../engine/content05';
@@ -22,7 +22,10 @@ import { Term } from './help/Help'; // v1.0 W4 R-046
 import './v072.css';
 import { withReward } from './reward/store'; // v1 juice R-028
 import { autoMergerMoment } from './reward/moments'; // v1 juice R-028
-import { StaffingBoard } from './drag/StaffingBoard'; // 20261225-claude-staffdrag-001: Package A prototype 04
+import { lazyScreen } from './lazyScreens';
+// 20261225-claude-staffdrag-001 (Package A prototype 04): the Arrange posts board. Bundle budget (lead, 2026-12-26): it
+// loads as its own chunk when the Staffing plan opens, so it never weighs on the first screen.
+const staffBoard = lazyScreen(() => import('./drag/StaffingBoard'), m => m.StaffingBoard);
 
 const GATE: Record<string, string> = { final: 'Dungeon Heart', mid: 'Mid-boss room', mini: 'Mini-boss room' };
 const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
@@ -77,6 +80,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
   const [rebalance, setRebalance] = useState(initialRebalance);
   const [note, setNote] = useState<string | null>(null);
   const [arrange, setArrange] = useState(false); // the drag-and-drop board (Package A prototype 04)
+  useEffect(() => { if (open) staffBoard.fetch().catch(() => { /* retried when Arrange opens */ }); }, [open]); // fetch while the plan is read
   const idle = useMemo(() => idleMonsters(company), [company]);
   // v0.9.2 R-005: the plan and every monster's power are only needed in the open drawer (on a late-game roster they
   // cost ~100 ms at 4× throttle on every Home and Crew render).
@@ -137,7 +141,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
       </div>}
     </Drawer>
     <Drawer open={open && arrange} onClose={() => setArrange(false)} title="Arrange posts" wide>
-      {open && arrange && <StaffingBoard company={company} act={act} />}
+      {open && arrange && <Suspense fallback={<p className="v4-muted" role="status">Opening the board…</p>}><staffBoard.Component company={company} act={act} /></Suspense>}
     </Drawer>
   </>;
 }

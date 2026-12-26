@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { decodeSave, encodeSave, V04_SAVE_KEY } from '../src/v04/engine/save';
 import { newDungeon } from '../src/v04/engine/dungeon';
@@ -30,6 +30,8 @@ import { FirstLossPointer, firstHomeDue } from '../src/v04/ui/guide/Cues';
 import { NextStepList } from '../src/v04/ui/guide/NextStep';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { CompanyScreen } from '../src/v04/ui/CompanyScreen';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
