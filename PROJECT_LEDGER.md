@@ -9862,3 +9862,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-q2-032 — Q2: E8's away-floor supervisor tests gated on v2, each with a v2 twin (supervisor levels, Interim, remodel banking, X-04)
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling (gate plus twin).
 - The four files pass with v2 off (86) and forced on (80, plus 6 gated). [Work log](worklogs/claude/20261226-claude-v1-q2-032.md).
+
+<!-- change: 20261226-claude-v1-q2-033 -->
+### 20261226-claude-v1-q2-033 — Q2: S6's two partner-copy tests gated on v2, each with a twin asserting partnerRules(); repros to S5 and E4b
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling. v07-help and v1-hq-desk pass with v2 off, with v2 forced and under the ship config. [Work log](worklogs/claude/20261226-claude-v1-q2-033.md).
