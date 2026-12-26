@@ -1,0 +1,78 @@
+/*
+ * The v2 shell skin (K1; LANGUAGE.md §6b, kit.css §25, Tommy's mock-ups). It restyles the live shell's DOM in place:
+ * shell/Hud.tsx (.ds-hud), Navigation.tsx (.ds-titlebar, .ds-bar5, .ds-defend) and the room body (.ds-app > .v4-content).
+ * No selector or aria changes, so rooms and e2e keep working. Every rule is prefixed with .ds-app (or :root.ds-…)
+ * so it outranks system.css and theme09.css whatever the load order. Raid mode (.v6-raid-mode) is untouched.
+ */
+
+/* ---- the frame and the inset paper panel ------------------------------------------------------------------------- */
+.v4-app.ds-app { --defend-rise: 0px; --dock-clear: 16px; background: var(--v2-frame); grid-template-rows: var(--hud-h) minmax(0, 1fr) auto auto; }
+.ds-app > .v4-content { margin: 4px var(--panel-gap) var(--panel-gap); border-radius: var(--panel-r); background: var(--v2-paper); color: var(--ink-strong);
+  box-shadow: 0 0 0 1px var(--v2-black-35), 0 6px 18px var(--v2-black-50); }
+.ds-app > .v4-content.is-town { background: var(--v2-frame); }
+
+/* ---- HUD: gold rank ring, cream wallet pills with bold numbers and a gold "+", the dark menu square --------------- */
+.ds-app .ds-hud { gap: 6px; padding: 0 var(--panel-gap); background: var(--v2-frame); box-shadow: none; }
+.ds-app .ds-ring { background: conic-gradient(var(--gold-frame) calc(var(--v) * 1turn), color-mix(in srgb, var(--gold-frame-dk) 45%, var(--v2-black) 55%) 0); }
+.ds-app .ds-ring::before { inset: 4px; background: color-mix(in srgb, var(--v9-wax-dk) 55%, var(--v2-frame) 45%); }
+.ds-app .ds-rank-n { min-width: 20px; height: 20px; line-height: 20px; background: var(--gold-frame); color: var(--ink-strong); box-shadow: 0 0 0 2px var(--v2-frame); }
+.ds-app .ds-coin-stub { height: 38px; gap: 6px; padding: 0 6px 0 8px; border-radius: 10px; -webkit-mask: none; mask: none; background: var(--v2-card);
+  box-shadow: inset 0 -2px 0 var(--v2-umber-18), 0 1px 2px var(--v2-black-40); }
+.ds-app .ds-coin-stub .v4-ui-icon { width: 24px; height: 24px; margin-left: 0; }
+.ds-app .ds-coin-n { font: 900 var(--t-coin)/1 var(--f-body); color: var(--ink-strong); text-align: center; }
+.ds-app .ds-coin-plus { width: 24px; height: 24px; margin-right: 0; background: var(--gold-frame); color: var(--ink-strong); box-shadow: inset 0 -2px 0 var(--gold-frame-dk), 0 0 0 1px var(--gold-frame-dk); }
+.ds-app .ds-coin-plus .ds-i { width: 14px; height: 14px; stroke-width: 3.6; }
+.ds-app .ds-menu > span { width: 42px; height: 42px; border-radius: 10px; background: color-mix(in srgb, var(--v9-basalt) 80%, var(--v2-black) 20%); box-shadow: inset 0 0 0 1px var(--v2-white-12), 0 2px 0 var(--v2-black); color: var(--v9-page-hi); }
+@container (max-width: 370px) { .ds-app .ds-coin-stub { gap: 3px; padding: 0 4px; } .ds-app .ds-coin-plus { width: 20px; height: 20px; } .ds-app .ds-coin-n { font-size: var(--t-v2-coin-sm); } }
+
+/* ---- the drill-in title bar: cream "‹ Town" pill, display title, teal "?" square ---------------------------------- */
+.ds-app .ds-titlebar:not(.is-root) { min-height: 56px; margin: -10px -10px 10px; padding: 0 var(--s2); border-radius: var(--panel-r) var(--panel-r) 0 0;
+  background: var(--v2-strip); box-shadow: inset 0 -1px 0 var(--edge-dk); }
+.ds-app .ds-titlebar h1 { font: 400 var(--t-v2-title)/1 var(--f-brush); color: var(--ink-strong); }
+.ds-app .ds-titlebar .ds-back { min-height: var(--tap); padding: 0 14px 0 8px; border-radius: 12px; background: var(--v2-card); color: var(--ink-strong); font: 400 var(--t-h2)/1 var(--f-brush);
+  box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
+.ds-app .ds-titlebar .ds-info { width: var(--tap); height: var(--tap); border-radius: 10px; background: var(--v2-card); color: var(--role-crew-ink); font: 900 var(--t-v2-help)/1 var(--f-body);
+  box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
+
+/* ---- the dark five-slot bar: equal slots, active = cream with a gold underline, Defend = a dark tab ---------------- */
+.ds-app .ds-bar5 { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: 6px; min-height: var(--v2-bar-h);
+  padding: 4px var(--panel-gap) calc(6px + env(safe-area-inset-bottom)); background: var(--v2-frame); box-shadow: none; }
+.ds-app .ds-tab, .ds-app .ds-defend { position: relative; height: auto; min-height: 60px; margin: 0; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 2px;
+  border: 0; border-radius: 12px; background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v9-page-hi);
+  font: 800 var(--t-v2-tab)/1 var(--f-body); box-shadow: inset 0 1px 0 var(--v2-white-08), 0 2px 0 var(--v2-black); transform: none; }
+.ds-app .ds-tab .v4-ui-icon, .ds-app .ds-defend .k-die { width: 28px; height: 28px; filter: none; }
+.ds-app .ds-tab[aria-current] { color: var(--v9-page-hi); background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); box-shadow: inset 0 -3px 0 var(--gold-frame-dk), 0 2px 0 var(--v2-black); transform: none; }
+.ds-app .ds-tab[aria-current='page'] { background: var(--v2-card); color: var(--ink-strong); box-shadow: inset 0 -4px 0 var(--gold-frame), 0 2px 0 var(--v2-black); transform: none; }
+.ds-app .ds-tab[aria-current='page'].ds-press.is-pressed, .ds-app .ds-tab.ds-press.is-pressed { transform: scale(var(--press-btn)); }
+.ds-app .ds-tab > .ds-badge { top: -4px; right: 2px; }
+.ds-app .ds-defend-slot { display: grid; align-self: stretch; }
+.ds-app .ds-defend::before { content: none; }
+.ds-app .ds-bar5 .ds-defend-slot .ds-defend > b { font: 800 var(--t-v2-tab)/1 var(--f-body); letter-spacing: 0; }
+.ds-app .ds-defend small { font: 900 var(--t-caption)/1 var(--f-body); color: var(--v9-wax-hi); -webkit-line-clamp: 1; }
+.ds-app .ds-defend.ds-press.is-pressed { transform: scale(var(--press-btn)); box-shadow: inset 0 1px 0 var(--v2-white-08), 0 1px 0 var(--v2-black); }
+.ds-app .ds-defend:focus-visible { outline: 3px solid var(--v9-ember-lt); outline-offset: 2px; }
+/* blocked: still a dark tab, dimmed die; the status (red) says why, the one-tap fix sits above the bar */
+.ds-app .ds-defend[aria-disabled='true'] { background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v2-cream-70); box-shadow: inset 0 1px 0 var(--v2-white-06), 0 2px 0 var(--v2-black); }
+.ds-app .ds-defend[aria-disabled='true'] .k-die { filter: grayscale(.8) brightness(.8); }
+.ds-app .ds-defend[aria-disabled='true'] small { color: var(--v9-wax-hi); }
+/* compact (drill-ins) and yield (a room with its own red primary) look the same now: Defend never competes (§6b) */
+.ds-app .ds-bar5.is-compact .ds-defend, .ds-app .ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) { height: auto; margin: 0; background: linear-gradient(var(--v2-tab-hi), var(--v2-tab-lo)); color: var(--v9-page-hi);
+  box-shadow: inset 0 1px 0 var(--v2-white-08), 0 2px 0 var(--v2-black); }
+.ds-app .ds-bar5.is-yield .ds-defend:not([aria-disabled='true']) small { color: var(--v9-wax-hi); }
+@media (max-width: 370px) { .ds-app .ds-bar5 { gap: 4px; padding-inline: 4px; } .ds-app .ds-tab, .ds-app .ds-defend { font-size: var(--t-caption); } }
+
+/* ---- the dock above the bar (Defend's one-tap fix): it no longer overlaps a raised Defend ------------------------- */
+.ds-app .ds-dock { margin-bottom: 0; padding-bottom: 6px; }
+.ds-app .ds-fix { background: var(--v2-card); box-shadow: 0 0 0 2px var(--role-action), var(--lift-2); }
+
+/* ---- buttons and chips in every room (§25): the deep-red primary with no stitch, cream secondary, red-outlined chips --- */
+.ds-app { --stitch-light: transparent; }
+.ds-app .ds-btn { border-radius: 12px; }
+.ds-app .ds-btn--primary { background-color: var(--role-action); background-image: linear-gradient(var(--role-action-hi) -40%, var(--role-action) 45%, color-mix(in srgb, var(--role-action) 80%, var(--v2-black) 20%));
+  color: var(--v9-page-hi); box-shadow: 0 4px 0 var(--role-action-edge), 0 6px 12px var(--v2-oxblood-35); }
+.ds-app .ds-btn--primary::before { border-color: transparent; }
+.ds-app .ds-btn--primary.is-pressed { box-shadow: 0 2px 0 var(--role-action-edge), 0 3px 6px var(--v2-oxblood-30); }
+.ds-app .ds-btn--primary[aria-disabled='true'] { background: var(--v2-chip); background-image: none; color: var(--text-2); box-shadow: 0 2px 0 var(--edge-dk); }
+.ds-app .ds-btn--secondary { background: var(--v2-card); box-shadow: 0 3px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); }
+.ds-app .ds-chip { border-radius: 12px; }
+.ds-app .ds-chip[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--role-action), 0 2px 0 var(--role-action-edge); }

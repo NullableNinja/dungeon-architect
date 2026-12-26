@@ -22,7 +22,7 @@ import { resetBulkMemory } from '../src/v04/ui/bulk/BulkControl';
 import { filterLabel, layout, matches, mergeFor, mergeOfThree, NO_FILTER, num, rosterRows, sortRows } from '../src/v04/ui/crew/model';
 import { renameMonster, renameFee, unequip } from '../src/v04/engine/actions';
 import { autoEquip } from '../src/v04/engine/equip';
-import { staffEveryDesk, planStaffEveryDesk } from '../src/v04/engine/bulk';
+import { staffEveryDesk, planStaffEveryDesk, openDeskCount } from '../src/v04/engine/bulk';
 import { monsterLevelCap } from '../src/v04/engine/careers';
 import { promoteDonors } from '../src/v04/engine/roster';
 import { monsterRarity } from '../src/v04/engine/recruit';
@@ -402,15 +402,16 @@ describe('Crew actions and the dock: engine calls', () => {
     click($('[data-opt="auto"]'));
     expect(live.c.prefs.autoEquip).toBe(!before);
   });
-  it('Staff every desk is staffEveryDesk (quoted a frame after Crew paints)', async () => {
+  it('Staff every desk (Crew actions menu) is staffEveryDesk, quoted a frame after Crew paints, the bill first', async () => {
     const start = { ...c8, raid: null };
     const plan = planStaffEveryDesk(start);
     mount(<Live start={start} />);
     await reactAct(async () => { await new Promise(r => setTimeout(r, 60)); });
-    expect($('[data-staff-dock]')!.textContent).toContain(`hire ${plan.hires.n}`);
-    const dock = $('[data-staff-dock]')!;
+    click($('[data-crew-actions]'));
+    const opt = $('[data-opt="fill"]')!;
+    expect(opt.textContent).toContain(`hire ${plan.hires.n}`);
     if (plan.posted || plan.hires.n) {
-      click(dock);
+      click(opt);
       // the bill first: nothing has changed yet
       expect(dialog('Staff every desk')).toBeTruthy();
       expect(live.c).toBe(start);
@@ -419,7 +420,27 @@ describe('Crew actions and the dock: engine calls', () => {
       expect(dialog('Staff every desk')).toBeNull();
       expect(live.c.monsters.map(m => m.uid)).toEqual(staffEveryDesk(start).company.monsters.map(m => m.uid));
       expect(live.c.gold).toBe(staffEveryDesk(start).company.gold);
-    } else expect(dock.getAttribute('aria-disabled')).toBe('true');
+    } else expect(opt.getAttribute('aria-disabled')).toBe('true');
+  });
+  it('v1.0 S3 footer: the open desks and the Staffing plan, which opens the plan', () => {
+    const start = { ...c8, raid: null };
+    mount(<Live start={start} />);
+    const foot = $('[data-crew-foot]')!;
+    expect(foot.querySelector('[data-open-desks]')!.getAttribute('data-open-desks')).toBe(String(openDeskCount(start)));
+    expect(foot.textContent).toMatch(new RegExp(`${openDeskCount(start)} open desks?`));
+    click($('[data-crew-staffing]'));
+    expect(dialog('Staffing plan')).toBeTruthy();
+  });
+  it('v1.0 S3 card: name, "Lv · role", labelled Power and the dungeon tag; the footer line is the cap slot', () => {
+    mount(<Live start={c8} />);
+    const r = sortRows(rosterRows(c8), 'power')[0]!;
+    const t = $(`[data-monster-tile][data-uid="${r.uid}"]`)!;
+    expect(t.querySelector('.cr-name')!.textContent).toBe(r.name);
+    expect(t.querySelector('.cr-meta')!.textContent).toBe(`Lv ${r.m.level} · ${ROLE_NAMES[r.role]}`);
+    expect(t.querySelector('.cr-pwr')!.textContent).toBe(`${num(r.power)} Power`);
+    expect(t.querySelector('.cr-tag')!.textContent).toBe(r.post ? `D${r.post.n}` : 'Idle');
+    expect(t.querySelector('[data-cap-slot]')).toBeTruthy();
+    expect(rosterRows(c8).every(x => x.capNote === null)).toBe(true);
   });
 });
 

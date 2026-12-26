@@ -12,7 +12,9 @@ import type { DefendState } from './defend';
 import { haptic, nope } from './system/feel';
 import { Badge, Icon } from './system/primitives';
 import { BAR, EVERYTHING, isTabRoot, ROOM, type BarItem, type NavTarget, type Room } from './rooms';
-// Styles: system/system.css (section 8, the shell; section 9, HQ and the index).
+import { DieIcon } from './kit';
+import './shell/v2-shell.css';
+// Styles: system/system.css (section 8, the shell; section 9, HQ and the index); the v2 skin over it in shell/v2-shell.css (K1).
 
 /** Phone Back and Escape (with no sheet open) go up one level: a drill-in to where it was opened from, a tab to the Town. */
 export function RoomBack({ room, up, onUp }: { room: Room; up: Room | null; onUp: (to: Room) => void }) {
@@ -37,7 +39,7 @@ export function RoomHeader({ room, up, onUp }: { room: Room; up: Room | null; on
 }
 
 /**
- * The big red button, raised in the bar on every screen outside raid mode. While nobody can defend the frontier it is
+ * Defend, the middle slot of the bar on every screen outside raid mode (v2: a dark tab with the die, its odds in red). While nobody can defend the frontier it is
  * aria-disabled (it stays focusable, its status says why, a tap gives the "nope"); the one-tap fix sits right above it.
  */
 export function DefendButton({ state, onDefend }: { state: DefendState; onDefend: () => void }) {
@@ -46,6 +48,7 @@ export function DefendButton({ state, onDefend }: { state: DefendState; onDefend
   return <div className="ds-defend-slot" data-defend={state.mode}>
     <button type="button" className="ds-defend ds-press v10-defend" aria-disabled={blocked || undefined} aria-describedby={statusId}
       data-threat={state.threat} onClick={e => { if (blocked) { nope(e.currentTarget); return; } haptic('medium', e.currentTarget); onDefend(); }}>
+      <DieIcon />{/* v2 (§6b): Defend is a dark tab with the die and its odds in red */}
       <b>{state.label}</b>
       <small id={statusId} aria-hidden="true">{state.status}</small>{/* v1.0 W5 R-034: the description, not part of the name */}
     </button>
