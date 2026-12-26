@@ -10167,3 +10167,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-031 — demo refresh: v1-ui round 25, v1-features; the s5-029 ledger block matches v1-ui's
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-ui @ f7336408 (5f55a171) and v1-features @ 4a66474c; ledger only. s5-028, -029 and -030 are byte-identical to v1-ui's. Skipped: none.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-031.md).
+
+<!-- change: 20261226-claude-v1-e8-011 -->
+### 20261226-claude-v1-e8-011 — E8: v1-rank-eta passes under the ship config (old-save test gated, v2 twin added)
+- Date: 2026-12-26 UTC. Actor: Claude (E8), from Q2's report.
+- The 20h golden "long climb" test is `skipIf(V2_ACTIVE)`: it is an old save, which v2 never reaches.
+- New v2 twin on a company built under v2.
+- Engine checked on a real v2 company: estimates are sensible (D2 about 55 min, D3 about 2.5 h, then "a long climb").
+- Evidence: default 14 passed; ship config 13 passed, 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-e8-011.md).

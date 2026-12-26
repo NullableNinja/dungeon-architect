@@ -7,6 +7,9 @@ import { MAX_RANK } from '../src/v04/engine/data';
 import { RAID } from '../src/v04/engine/data05';
 import { LONG_CLIMB_MINUTES, etaText, promotionEta, rankGoalLine, trainToPromotion } from '../src/v04/engine/promotion';
 import { decodeSave } from '../src/v04/engine/save';
+import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
+import { simulatePacing } from '../src/v04/engine/simulate';
+import { V2_ACTIVE } from './econGate';
 
 /** v1 E8 (lead, for Q2's rank guard): the rank card's goal line names the next rank with a time estimate. */
 const load = (f: string) => decodeSave(readFileSync(`tests/fixtures/saves/${f}.json`, 'utf8'));
@@ -43,7 +46,9 @@ describe('promotionEta and rankGoalLine', () => {
     expect(rankGoalLine(c)).toBe('Rank 3 opens at Dungeon 3');
     expect(rankGoalLine(atDungeon(c, 3))).toMatch(/^Rank 3: about /);
   });
-  it('past 4 h the line stops quoting a figure and points at the next dungeon (lead: the 20 h save read "about 29 h")', () => {
+  // Today's economy: the 20 h golden save is an old-economy save; forcing v2 onto it reads v2 income against its old
+  // gold (Q2, ship config), which is not a state a player can reach. The v2 twin below builds a real v2 company.
+  it.skipIf(V2_ACTIVE)('past 4 h the line stops quoting a figure and points at the next dungeon (lead: the 20 h save read "about 29 h")', () => {
     const c = load('20h'); // rank 7, old economy, frontier D13
     expect(promotionEta(c)!.minutes).toBeGreaterThan(LONG_CLIMB_MINUTES);
     expect(rankGoalLine(c)).toBe('Rank 8: a long climb. Clear Dungeon 13 first');
@@ -60,4 +65,21 @@ describe('promotionEta and rankGoalLine', () => {
     expect(e.goldPerHour).toBeGreaterThan(0);
     expect(rankGoalLine(c)).toMatch(new RegExp(`^Rank ${c.rank + 1}`));
   });
+  // v2 twin (lead's econGate rule): a company built under economy v2 from fresh.
+  it('economy v2: a company built under v2 gets a finite estimate; short ones quote a figure, long ones point at the next dungeon', () => {
+    const was = ECON_V2.enabled;
+    ECON_V2.enabled = true;
+    try {
+      for (const h of [1, 2]) {
+        const c = simulatePacing('eta-v2', h).company, e = promotionEta(c);
+        if (!e) continue; // capped or at the top
+        expect(Number.isFinite(e.minutes)).toBe(true);
+        expect(e.minutes).toBeGreaterThanOrEqual(0);
+        const line = rankGoalLine(c)!;
+        if (e.minutes <= 0) expect(line).toMatch(/is ready/);
+        else if (e.minutes <= LONG_CLIMB_MINUTES) expect(line).toMatch(new RegExp(`^Rank ${e.rank}: about \\d+(\\.5)? (min|h) of `));
+        else expect(line).toMatch(new RegExp(`^Rank ${e.rank}: a long climb`));
+      }
+    } finally { if (V2_ACTIVE) ECON_V2.enabled = was; else resetEconV2Override(); }
+  }, 300_000);
 });
