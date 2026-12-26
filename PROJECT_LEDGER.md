@@ -6150,3 +6150,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - adds a PREVIEW badge.
 - In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
 - Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-e2e-exe-001 -->
+### 20261226-claude-e2e-exe-001 — the e2e config uses the container's Chromium when present
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
+- `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
