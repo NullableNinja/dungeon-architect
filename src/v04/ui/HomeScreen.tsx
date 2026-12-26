@@ -111,6 +111,10 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const hasDirectors = (company.directors ?? []).length > 0 && isUnlocked(company, 'directors'); // v0.8 WP-11; rollout: the chair shows once the Board opens
   const isFrontier = d.n === frontier.n; // v0.10: Defend's target
   const desk = useDeskFold(); // v1.0 polish (R-063)
+  // The lead (Tommy's v0.33 shot: the board at the bottom ~20% under seven stacked blocks): the Dungeons room is board-first
+  // on every real screen, whatever its height. The fold used to apply only up to 900 px tall, so taller phones got the old
+  // stack. The stack now renders only where matchMedia is missing (jsdom unit tests written against it).
+  const boardFirst = desk.fold || (typeof window !== 'undefined' && typeof window.matchMedia === 'function');
   // Package A prototype 03 (board first, change 20261225-claude-dungeons-first-001): on a phone the board is the screen;
   // the cards fold into the Office sheet and staffing happens on the board (the Break room tray).
   const [officeOpen, setOfficeOpen] = useState(false);
@@ -119,12 +123,12 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   const [noteOpen, setNoteOpen] = useState(false);
   const run = useTour();
   const tourTarget = run?.tour.steps[run.index]?.target;
-  const touring = desk.fold && tourWantsDesk(tourTarget) && !/data-remodel-open/.test(tourTarget ?? '');
+  const touring = boardFirst && tourWantsDesk(tourTarget) && !/data-remodel-open/.test(tourTarget ?? '');
   const tourTab: OfficeTab = /data-goal|vg-next-open|data-next-steps/.test(tourTarget ?? '') ? 'goals' : 'staff';
   useEffect(() => { if (touring) { setOfficeTab(tourTab); setOfficeOpen(true); } }, [touring, tourTab]);
   const raidHere = company.raid?.dungeon === d.n;
-  const crew = useBoardStaff({ company, act, d, open: desk.fold && staffing && !raidHere });
-  const openSupervisor = () => { if (desk.fold) { setOfficeTab('supervisor'); setOfficeOpen(true); } else setOffice(true); };
+  const crew = useBoardStaff({ company, act, d, open: boardFirst && staffing && !raidHere });
+  const openSupervisor = () => { if (boardFirst) { setOfficeTab('supervisor'); setOfficeOpen(true); } else setOffice(true); };
   const go = (delta: number) => { const t = company.dungeons[index + delta]; if (t) { play('tap'); setN(t.n); onFocus?.(t.n); } };
   /* v0.8 WP-11: with Directors on the board, the chair takes the "Next party" chip's place (the PLAY button names the party). */
   const chips = <div className={`v6-home-chips${hasDirectors ? ' v7-home-row' : ''}`}>
@@ -186,7 +190,7 @@ export function HomeScreen({ company, act, focus, onFocus }: { company: CompanyS
   // walkthrough hides it). Edit and Office are controls, not banners.
   const nowShown = !crew.open && introAllows(company, 'goals_strip');
   const banner: 'now' | 'boardNote' | 'orientation' = nowShown ? 'now' : company.boardNote ? 'boardNote' : 'orientation';
-  if (desk.fold) {
+  if (boardFirst) {
     // ---------- Package A prototype 03: board first (change 20261225-claude-dungeons-first-001) ----------
     const remodelFab = isUnlocked(company, 'remodel') && <button type="button" className="df-fab" data-remodel-open disabled={raidHere} aria-label={raidHere ? 'Remodel: locked during the raid' : `Remodel ${name}`}
       onClick={() => { play('tap'); setRemodel(true); }}>{paperEmblemUrl('remodel') ? <img src={paperEmblemUrl('remodel')} alt="" aria-hidden="true" /> : <UiIcon name="floor" />}<span>Remodel</span></button>; // Q1 Remodel item 7: one name, as the screen it opens
