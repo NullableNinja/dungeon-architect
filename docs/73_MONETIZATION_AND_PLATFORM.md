@@ -243,7 +243,7 @@ show demand.
 | Phase | What | Gate to the next phase | Build effort |
 |---|---|---|---|
 | **P0 Economy and shop, no money** | Doc 70's gem sources and sinks in the engine; the T2 changes (chests and contracts off gems); the Treasury gem shop with prices but "Opens with the phone apps" on packs; cosmetic data rows; the PvP-effect field and its test | Doc 44-style guards pass; Tommy plays the shop | 1–2 weeks |
-| **P1 Backend and accounts** (shared with doc 71) | Optional accounts (anonymous first, then Google / Apple sign-in), cloud save, gem ledger, entitlements, account deletion | Save migration tests (§6) green; no save lost on 100 replayed migrations | 2–3 weeks (most of it shared with PvP) |
+| **P1 Backend and accounts** (shared with doc 71) | Optional accounts (anonymous first, then Google / Apple sign-in), cloud save with the `accept_save` plausibility check, gem ledger, entitlements, account deletion | Save migration tests (§6) green; no save lost on 100 replayed migrations | 2–3 weeks (most of it shared with PvP) |
 | **P2 Native spike** (CLAUDE.md gate) | Capacitor Android and iOS shells; storage persistence, offline, performance on a real low-end phone, art bundle size (~29 MB of art), back button, safe areas | Tommy sees it running on his phone; persistence survives a force-quit and an OS update | 3–5 days |
 | **P3 Android release** | RevenueCat + Play Billing, AdMob rewarded with SSV, UMP consent, privacy policy, Data safety form, IARC rating, closed test (12 testers, 14 days) | Test purchases and refunds work end to end; Tommy approves the listing | 2–3 weeks + 14-day test |
 | **P4 iOS release** | StoreKit via RevenueCat, Sign in with Apple, ATT (if personalised ads), privacy labels, age rating, TestFlight, review | App Review passes | 2–3 weeks + review |
@@ -277,9 +277,17 @@ Doc 71 adopted this backend (one Supabase project, still Tommy's decision in bot
 - **Accounts and purchases (this doc):** the tables below. `accounts` and doc 71's `players` are one row per person
   (`players.account_id` references `accounts.id`); the season pass's `season_entitlements` (§11) keys on doc 71's
   `seasons` only if the PvP and event seasons share dates [doc 72], otherwise on its own season id.
-- **Cloud save closes a PvP gap:** doc 71 noted an edited save could post a "maximum legal" board. With cloud save,
-  snapshots are taken from the server's copy of the save and checked against the account's history, not from the
-  local file.
+- **Cloud save closes a PvP gap, only with a plausibility check** (doc 71 §6.6, claude/endless-pvp @ ddcc557). Doc 71
+  noted an edited save could post a "maximum legal" board. A cloud save that stores whatever the client sends is still
+  an edited save. So every upload goes through a server function, **`accept_save`**, which compares it with the
+  account's previous accepted save and refuses (or quarantines from PvP) a save that:
+  - progresses faster than the play time since the last upload and the purchases in between allow (bounds from the doc
+    44 simulators' fastest player, with headroom);
+  - holds more bought gems than `gem_ledger` granted (earned gems are bounded by the same progress check);
+  - has a rules or content version other than the one pinned for that build.
+  PvP snapshots are built only from accepted saves. A refused save still plays locally (the main game is
+  single-player); it just can't reach PvP until a plausible save is uploaded, and the player sees a plain notice
+  ("This company couldn't be checked for PvP; your main game is unaffected").
 
 
 - `accounts` (id, created, linked providers, region, age band, spend limit)
@@ -299,8 +307,8 @@ Doc 71 adopted this backend (one Supabase project, still Tommy's decision in bot
 4. A refund arrives as a negative ledger row; the next sync removes those gems, never below zero, and never takes back
    a cosmetic already applied (a store refund is the store's call; we don't punish it in game).
 5. **Honest limit:** a determined player can edit a local save and give themselves gems. That is acceptable because
-   gems buy nothing that matters to anyone else (§1.1). PvP state is validated on the server by doc 71, never trusted
-   from the local save.
+   gems buy nothing that matters to anyone else (§1.1). PvP never trusts the local save: snapshots come only from saves
+   that passed `accept_save` (§4.2).
 
 ---
 

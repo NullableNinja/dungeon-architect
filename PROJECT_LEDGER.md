@@ -5434,3 +5434,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
 - Doc 71 (reported at claude/endless-pvp da8cf0e) adopts the no-PvP-power rule T1 and matches by tier ±1 and power ±25%, so time skips need no harder cap. Doc 73 §4.2 merges the purchase tables with doc 71's PvP tables in one backend (still Tommy's T7).
 - Redesign v2 accepted the Treasury store and four glossary terms; the shop prototype's controls now use "Sponsored memo" (no "watch ad"). Kit refreshed to 3637b58. [Work log](worklogs/claude/20261226-claude-monetize-003.md).
+
+<!-- change: 20261226-claude-monetize-004 -->
+### 20261226-claude-monetize-004 — Doc 73: cloud saves checked by accept_save before PvP uses them
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 73 §4.2 now mirrors doc 71's correction. A server function `accept_save` checks each cloud-save upload against the previous one: progress must be bounded by play time and purchases, bought gems are capped at gem_ledger, and the rules version is pinned. PvP snapshots come only from saves that pass. A refused save still plays locally. [Work log](worklogs/claude/20261226-claude-monetize-004.md).
