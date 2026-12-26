@@ -6083,3 +6083,23 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-043 -->
 ### 20261226-claude-redesign-orch-043 — Redesign v2 phase 3: merge Live events skin round
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/live-events` @ 09bd220 (folder `docs/proposals/redesign-v2/events`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-043.md).
+
+<!-- change: 20261226-claude-monetize-010 -->
+### 20261226-claude-monetize-010 — Store re-skinned to Tommy's mock-ups
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The shop prototype now uses the v2 look from Redesign v2 kit 2d79bd7 (LANGUAGE §6b). It has paper tabs Spend / Buy / Season and gold-framed offer tiles. The picked offer opens in the riveted detail panel, whose one deep-red primary shows the real store price or the gem cost, with the free route beside it.
+- The kit's review tool reports 0 fails, 0 banned words and 0 errors over 5 states. When an item is unaffordable the primary is deliberately disabled rather than replaced with a buy button. [Work log](worklogs/claude/20261226-claude-monetize-010.md).
+
+<!-- change: 20261226-claude-monetize-011 -->
+### 20261226-claude-monetize-011 — Economy v2 agrees with doc 73's gem rates and T2
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The economy designer agreed with doc 73's gem plan. About 50 gems a week earned fits, and progression needs no gems. Supervisor gem dust goes to 0. For T2, the Rare and Legendary Chests cost earned gold (20 and 60 frontier raids' worth), and the Hiring and Mythic Contracts cost souls (150× and 600× the frontier's souls per win; Mythic from D11), with drops capped at the frontier's unlocked grade. Recorded in doc 73 §1.3 and §9. [Work log](worklogs/claude/20261226-claude-monetize-011.md).
+
+<!-- change: 20261226-claude-monetize-012 -->
+### 20261226-claude-monetize-012 — Bestiary gems recorded in doc 73
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- The Bestiary now pays 400 one-off gems, cut from 610 to fit economy v2's 11–14 h first cycle. The early pages pay little, and none of its pages are sold. Doc 73 §9 counts it in the one-time milestone gems. [Work log](worklogs/claude/20261226-claude-monetize-012.md).
+
+<!-- change: 20261226-claude-redesign-orch-044 -->
+### 20261226-claude-redesign-orch-044 — Redesign v2 phase 3: merge Store skin round
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/monetization` @ a643368 (folder `docs/proposals/redesign-v2/shop`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-044.md).
