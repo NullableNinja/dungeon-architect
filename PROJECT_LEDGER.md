@@ -9868,6 +9868,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-021 — demo refresh: Q2's ship-gate re-rule in, H1 h1-014, E6 e2e, E4b bestiary e2e, S6, E5, S7
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 80d1d440, e6 @ 7a04f8ed, e4b @ ef9381cd, v1-features, v1-town, e5, s6 and v1-q2 @ 76841eaf (smart-fork ≥ 2.5; board-bites passes on the merged tree); ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3636 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-021.md).
+
+<!-- change: 20261226-claude-v1-i2-041 -->
+### 20261226-claude-v1-i2-041 — I2 wiring: merge v1-build 7b1f078 (Q2 re-rule, E4b and E6 e2e fixes)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `7b1f078` (Q2 ship-gate re-rule incl. the greedy-directives band ≤ 1.45×, H1 h1-014, E6 `7a04f8e` town.e2e fix, E4b `ef9381c` bestiary.e2e via the Town place + PageComplete portal, E5 `1147d1b` chest cap from E8, S6, S7). E4b/E5/E6 heads are all contained. Gates: tsc 0; vitest 268 files / 3636 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-041.md).
 <!-- change: 20261226-claude-v1-s5-027 -->
 ### 20261226-claude-v1-s5-027 — S5: E1b new-market line on the Buyout ceremony; E2 Divisions hand-off card on HQ
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
@@ -9944,8 +9949,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged claude/v1-build (3f00730d), S7 (6e0a7b9), S2 (274411bf, plate-label positioning only) and S6 (d2b72cb). v1-build's s2-018 ledger block carries two stray i1-017 lines; v1-ui has the correct one.
 - Gates on 70234f74: tsc 0; vitest 3,555 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (inherited bestiary.e2e:36); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-023.md).
 
-<!-- change: 20261226-claude-v1-i2-041 -->
-### 20261226-claude-v1-i2-041 — I2 wiring: merge v1-build 7b1f078 (Q2 re-rule, E4b and E6 e2e fixes)
+<!-- change: 20261226-claude-v1-i2-042 -->
+### 20261226-claude-v1-i2-042 — I2 wiring: merge v1-build 8a64f0a and E8 rank goal fix
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `7b1f078` (Q2 ship-gate re-rule incl. the greedy-directives band ≤ 1.45×, H1 h1-014, E6 `7a04f8e` town.e2e fix, E4b `ef9381c` bestiary.e2e via the Town place + PageComplete portal, E5 `1147d1b` chest cap from E8, S6, S7). E4b/E5/E6 heads are all contained. Gates: tsc 0; vitest 268 files / 3636 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-041.md).
 <!-- change: 20261226-claude-v1-s3-020 -->
@@ -10008,3 +10013,4 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-k1-022 -->
 ### 20261226-claude-v1-k1-022 — V04App passes the room to the Defend best-fix dock (lead-owned, one prop)
 - Date: 2026-12-26 UTC. Actor: Claude (K1). The gates are those of k1-021. [Work log](worklogs/claude/20261226-claude-v1-k1-022.md).
+- Merged `claude/v1-build` `8a64f0a` (S5 Buyout new-market line and Divisions card, v1-ui, H1, S2) and E8 `7a850d1` (rankGoalLine "long climb" fix). E8 traced the v10 greedy-directives ratio to H1 d51c5940 (equip priority uses bareStats); covered by Q2's re-rule. Gates: tsc 0; vitest 268 files / 3641 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 3277117 (normal): 84/84. [Work log](worklogs/claude/20261226-claude-v1-i2-042.md).
