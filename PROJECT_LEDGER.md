@@ -9573,3 +9573,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). whatNext's boss-room override runs only when no loss is waiting, and a Risky pick never hides an `advice:*` first row. Defensive until H1 reaches the base. Evidence: help-hub 37 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-023.md).
 
+<!-- change: 20261226-claude-s6-024 -->
+### 20261226-claude-s6-024 — S6: the hub shows H1's strength note after a loss (ready for h1-013)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). After a lost raid and outside a raid, the hub heads with `strengthNote(c, n).line`, read only while it is open. It takes the function as a prop until H1's advice.ts reaches the base. Evidence: help-hub + lint 77 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-024.md).
+
