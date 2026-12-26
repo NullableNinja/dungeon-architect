@@ -122,10 +122,11 @@
 .bd-reveal { margin: 0; font: 700 var(--t-body)/1.45 var(--f-body); animation: bd-ink var(--m-ring) var(--e-out) both; }
 @keyframes bd-ink { 0% { background: var(--ds-text); color: transparent; clip-path: inset(0 0 0 0); } 60% { background: transparent; color: transparent; } 100% { background: transparent; color: inherit; } }
 
-/* the next layer */
-.bd-next { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-sheet); box-shadow: var(--lift-1), inset 0 3px 0 var(--role-action); }
-.bd-next p { margin: 0; font: 700 var(--t-body)/1.4 var(--f-body); }
-.bd-go { width: 100%; }
+/* the next layer: the kit's riveted detail panel (K1), rounded on all sides inside a file */
+.bd-next .k-detail { border-radius: var(--panel-r, var(--r-card)); box-shadow: var(--lift-1); }
+.bd-next .k-detail-meta { font: 700 var(--t-body)/1.35 var(--f-body); color: var(--bd-ink-2); }
+.bd-next-stamp { display: grid; place-items: center; width: 100%; height: 100%; font: 400 var(--t-display)/1 var(--f-brush); color: var(--role-danger-ink); }
+.bd-bio .bd-next .k-detail { color: var(--ink-strong, var(--ds-text)); }
 
 /* grade strip */
 .bd-grades { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }

@@ -110,11 +110,22 @@ describe('story beat sheet (docs/75 §6)', () => {
     expect(d1.draft).toBe(false);
     expect(d1.lines).toEqual(BESTIARY.story.beats[0]!.memo);
     expect(d1.next).toBe(BESTIARY.story.beats[0]!.next);
-    const d15 = momentLines(storyMomentFor(15));
-    expect(d15.draft).toBe(true);
-    expect(d15.lines).toHaveLength(1);
-    expect(d15.lines[0]!.line).toContain('Crypt Annex II');
-    expect(momentLines(storyMomentFor(26)).lines.length).toBeGreaterThan(1); // the top floor keeps a full beat
+    // cycle two: one written minute per floor, from that floor's Lord; the top floor gets a full beat again
+    for (let n = 14; n <= 25; n++) {
+      const m = momentLines(storyMomentFor(n));
+      expect(m.draft, `D${n}`).toBe(false);
+      expect(m.lines).toHaveLength(1);
+      expect(m.lines[0]!.speaker).toBe(BESTIARY.lords.find(l => l.id === storyMomentFor(n).theme)!.name);
+    }
+    const lines14to25 = Array.from({ length: 12 }, (_, i) => momentLines(storyMomentFor(14 + i)).lines[0]!.line);
+    expect(new Set(lines14to25).size).toBe(12);
+    const d26 = momentLines(storyMomentFor(26));
+    expect(d26.lines.length).toBeGreaterThanOrEqual(3); expect(d26.next).toBeTruthy();
+    // a later building never shows a bare repeat
+    expect(momentLines(storyMomentFor(28)).lines[0]!.line).toContain('Building III');
+    expect(momentLines(storyMomentFor(28)).lines[0]!.line).not.toBe(momentLines(storyMomentFor(15)).lines[0]!.line);
+    // house voice: no exclamation marks, no banned word
+    for (const l of [...lines14to25, ...d26.lines.map(x => x.line), d26.next!]) { expect(l).not.toMatch(/!/); expect(l.toLowerCase()).not.toContain('bones'); }
   });
 
   it('renders the memo with Skip and the one primary, and a reread with Close only', () => {

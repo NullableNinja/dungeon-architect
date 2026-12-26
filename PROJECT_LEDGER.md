@@ -8093,3 +8093,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4b), at E4's request.
 - `PageComplete` adds a "Free chest" line from E4's `pageDef(id).album` and album.ts's rewards. Merged `claude/v1-build` 8242518 and `claude/v1-e4` d0321fb.
 - Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2676 passed, 180 skipped, 2 failed: `art-int-scenes` and `ca1-art-wiring`, which fail the same on a clean `claude/v1-build` 8242518 (base, reported to the lead). [Work log](worklogs/claude/20261226-claude-v1-e4b-007.md).
+
+<!-- change: 20261226-claude-v1-e4b-008 -->
+### 20261226-claude-v1-e4b-008 — E4b: cycle-two Board minutes written (draft canon); the files' next-layer block on K1's kit
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), lead's assignment.
+- `engine/bestiary/storyMinutes.ts`: one Board minute per second-building floor from its Lord (the Landlord's rent), a full beat again at every later top floor, later buildings tagged so nothing repeats. Draft canon for the narrative owner and Tommy.
+- The next-layer block is the kit's riveted `DetailPanel` with milestone rows and one `KitButton` primary; memo and ceremony primaries are `KitButton`.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2676 passed, 180 skipped, 2 failed (`art-int-scenes`, `ca1-art-wiring`: fail the same on clean `claude/v1-build` e6eaee6); 390×844 shots. [Work log](worklogs/claude/20261226-claude-v1-e4b-008.md).

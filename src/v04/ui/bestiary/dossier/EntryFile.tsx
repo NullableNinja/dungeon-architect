@@ -160,8 +160,8 @@ function MonsterFile({ company, type, layer, next }: { company: CompanyState; ty
       <GradeStrip type={type} portrait={d.portrait} reached={reached} best={gradeIx} />
       {d.promotionLine && <p className="bd-aside">{d.promotionLine}</p>}
       <Secret text={d.funFact} open={layer >= 4} kind="monster" />
-    </> : <Locked kind="monster" layer={3} />}
-    <NextLayer kind="monster" layer={layer} next={next} />
+    </> : <Locked kind="monster" layer={3} current={layer} />}
+    <NextLayer kind="monster" layer={layer} next={next} company={company} id={type} />
     {read.sheet}
   </>;
 }
@@ -219,8 +219,8 @@ function ClassFile({ company, cls, layer, next }: { company: CompanyState; cls: 
       <section className="bd-sec"><h3 className="bd-h">Distinguishing marks</h3><p>{p.distinguishingMarks}</p>
         <h3 className="bd-h">Known associates</h3><p>{Array.isArray(p.knownAssociates) ? p.knownAssociates.join(', ') : p.knownAssociates}</p></section>
       <Secret text={p.secret} open={layer >= 4} kind="heroClass" />
-    </> : layer >= 2 && <Locked kind="heroClass" layer={3}>{`HR has ${p.hrComplaints.length} complaints sealed. Down 25 to open them.`}</Locked>}
-    <NextLayer kind="heroClass" layer={layer} next={next} />
+    </> : layer >= 2 && <Locked kind="heroClass" layer={3} current={layer}>{`HR has ${p.hrComplaints.length} complaints sealed. Down 25 to open them.`}</Locked>}
+    <NextLayer kind="heroClass" layer={layer} next={next} company={company} id={cls} />
   </>;
 }
 
@@ -237,8 +237,8 @@ function ChampionFile({ company, id, layer, next }: { company: CompanyState; id:
     <LayerTrack layer={layer} />
     {layer >= 2 && <StatPanel stats={stats} title="Live statistics" />}
     {layer >= 3 ? <><section className="bd-sec"><h3 className="bd-h">HR complaint</h3><Complaints list={p.hrComplaints} /></section>
-      <Secret text={p.secret} open={layer >= 4} kind="champion" /></> : layer >= 2 && <Locked kind="champion" layer={3} />}
-    <NextLayer kind="champion" layer={layer} next={next} />
+      <Secret text={p.secret} open={layer >= 4} kind="champion" /></> : layer >= 2 && <Locked kind="champion" layer={3} current={layer} />}
+    <NextLayer kind="champion" layer={layer} next={next} company={company} id={id} />
   </>;
 }
 
@@ -255,8 +255,8 @@ function NemesisFile({ company, layer, next }: { company: CompanyState; layer: L
     <StatPanel stats={stats} title="The rivalry" />
     {layer >= 2 && <section className="bd-sec"><WantedFor items={p.wantedFor} lastSeen={company.nemesis?.at ? `Dungeon ${company.nemesis.at}` : 'Not yet'} /></section>}
     {layer >= 3 ? <><section className="bd-sec"><h3 className="bd-h">HR complaint</h3><Complaints list={p.hrComplaints} /></section>
-      <Secret text={p.secret} open={layer >= 4} kind="nemesis" /></> : <Locked kind="nemesis" layer={3} />}
-    <NextLayer kind="nemesis" layer={layer} next={next} />
+      <Secret text={p.secret} open={layer >= 4} kind="nemesis" /></> : <Locked kind="nemesis" layer={3} current={layer} />}
+    <NextLayer kind="nemesis" layer={layer} next={next} company={company} id="nemesis" />
   </>;
 }
 
@@ -267,7 +267,7 @@ function PartyFile({ id, layer }: { id: string; layer: Layer }) {
   return <article className="bd-poster">
     <header className="bd-poster-h"><small>Wanted · Dungeon {p.dungeon}</small><h2 className="bd-name">{p.name}</h2></header>
     {p.line && <p className="bd-line">{p.line}</p>}
-    {layer >= 2 ? <Complaints list={[{ ref: `HR-SP-${String(p.dungeon).padStart(4, '0')}`, filedBy: 'the crew', text: p.complaint }]} /> : <Locked kind="storyParty" layer={2} />}
+    {layer >= 2 ? <Complaints list={[{ ref: `HR-SP-${String(p.dungeon).padStart(4, '0')}`, filedBy: 'the crew', text: p.complaint }]} /> : <Locked kind="storyParty" layer={2} current={layer} />}
   </article>;
 }
 
@@ -307,11 +307,11 @@ function LordFile({ company, theme, layer, next, onOpen }: { company: CompanySta
           <h4>Committees</h4><List items={b.committees} /><h4>Boardroom habits</h4><p>{b.boardroomHabits}</p><h4>In the story</h4><p>{b.storyRole}</p></>)} />
         <blockquote className="bd-quote is-dark"><p>{b.quote}</p><footer>— {b.name}</footer></blockquote>
         <Secret text={b.secret} open={layer >= 4} dark kind="lord" />
-      </> : layer >= 2 && <Locked kind="lord" layer={3} />}
+      </> : layer >= 2 && <Locked kind="lord" layer={3} current={layer} />}
       {onOpen && layer >= 1 && <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={() => onOpen(`site:${theme}`)}>Site report · {site}</button>}
     </article>
     <Reread company={company} theme={theme} label="Memos from this floor" />
-    <NextLayer kind="lord" layer={layer} next={next} />
+    <NextLayer kind="lord" layer={layer} next={next} company={company} id={theme} />
     {read.sheet}
   </>;
 }
@@ -336,16 +336,16 @@ function SiteFile({ company, theme, layer, next, onOpen }: { company: CompanySta
         <StatPanel stats={stats} title="Site statistics" />
         <div className="bd-two"><section className="bd-sec"><h3 className="bd-h">Hazards</h3><List items={s.hazards} /></section>
           <section className="bd-sec"><h3 className="bd-h">Amenities</h3><List items={s.amenities} /></section></div>
-      </> : <Locked kind="site" layer={2} />}
+      </> : <Locked kind="site" layer={2} current={layer} />}
       {layer >= 3 ? <>
         <section className="bd-sec"><h3 className="bd-h">Visitor reviews</h3>{s.visitorReviews.map(r => <div key={r.by} className="bd-review">
           <Stars n={r.stars} /><p>{r.text}</p><small>— {r.by}</small></div>)}</section>
         <p className="bd-aside"><b>Landmark:</b> {s.landmark}</p>
         <Secret text={s.secret} open={layer >= 4} kind="site" />
-      </> : layer >= 2 && <Locked kind="site" layer={3} />}
+      </> : layer >= 2 && <Locked kind="site" layer={3} current={layer} />}
       {onOpen && layer >= 1 && <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={() => onOpen(`lord:${theme}`)}>Board biography · {lordBio(theme)?.name}</button>}
     </article>
     <Reread company={company} theme={theme} label="Memos from this site" />
-    <NextLayer kind="site" layer={layer} next={next} />
+    <NextLayer kind="site" layer={layer} next={next} company={company} id={theme} />
   </>;
 }
