@@ -2,6 +2,7 @@
 // and invites hand play, with one line on why the raid was lost and the one fix that helps most. The streak is the
 // company's own `lossStreak` (R-071, saved), so nothing new is stored. Presentation only: the fix is the very same
 // Get Stronger function the card below offers, and "Try this one by hand" turns the autopilot off.
+import { armTapShield } from '../shell/tapShield'; // REX29-03
 import type { CompanyState } from '../../engine/company';
 import { getStronger } from '../../engine/advice';
 import { abbreviate } from '../../engine/format';
@@ -38,7 +39,7 @@ export function LossPause({ company, o, streak, act, onHand }: { company: Compan
     <p className="ux2-loss-why" data-loss-why><b>Why we lost:</b> {why}.</p>
     {fix.kind === 'apply'
       ? <div className="ux2-loss-fix" data-loss-fix="apply"><p><b>The one fix:</b> {fix.title}</p>
-          <button type="button" className="v4-secondary" onClick={() => act(fix.apply, 'level')}>{fix.cost === 'Free' ? 'Do it · Free' : `Do it · ${fix.cost}`}</button></div>
+          <button type="button" className="v4-secondary" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03 */ }}>{fix.cost === 'Free' ? 'Do it · Free' : `Do it · ${fix.cost}`}</button></div>
       : <p className="ux2-loss-fix" data-loss-fix="herd"><b>The one fix:</b> {fix.line}</p>}
     <button type="button" className="v4-primary ux2-hand" data-hand-play onClick={onHand}>Try this one by hand</button>
   </section>;

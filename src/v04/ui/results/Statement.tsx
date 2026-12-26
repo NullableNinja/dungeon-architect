@@ -36,6 +36,7 @@ import { GrandOpening, SoClose, StatementStinger, YourCalls, outcomeKey } from '
 import { NemesisStatement, directiveRow } from '../special/Special';
 import { FirstLossPointer, HandPlayInvite } from '../guide/Cues';
 import { AUTO_LOSS_PAUSE, LossPause, lossPauseRead } from '../ux2/LossPause';
+import { armTapShield } from '../shell/tapShield'; // REX29-03
 import { StopCue, stopReason } from '../ux2/StopCue';
 import { Term } from '../help/Help';
 import { markSeen } from '../help/seen';
@@ -260,7 +261,7 @@ function WhyFix({ company, act, why, nextRaid }: { company: CompanyState; act: A
   const { fix } = why;
   return <section className="pa-why" data-loss-why aria-label={`Why: ${why.why}`}>
     <div><b data-loss-reason>Why: {why.why}</b>{fix.kind === 'herd' && <small data-loss-fix="herd">{fix.line}</small>}{fix.kind === 'apply' && <small>{fix.title}</small>}</div>
-    {fix.kind === 'apply' && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => act(fix.apply, 'level')}>
+    {fix.kind === 'apply' && <button type="button" className="pa-fix" data-loss-fix="apply" onClick={() => { act(fix.apply, 'level'); armTapShield(); /* REX29-03: the next fix renders under the finger */ }}>
       Do it<small>{fix.cost}{nextRaid ? ` · for raid ${nextRaid}` : ''}</small></button>}
   </section>;
 }

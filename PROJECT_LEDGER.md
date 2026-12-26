@@ -5342,3 +5342,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged.
 - Fix: new `shell/tapShield.ts`; `overlays.release` of a shown pop-up/takeover arms it, so pointer clicks at that spot are swallowed for 400 ms (keyboard and synthetic clicks pass; taps elsewhere pass).
 - Tests: new `tests/v029-tap-shield.test.tsx` failed first, passes after. [Work log](worklogs/claude/20261226-claude-final-qa-008.md).
+
+<!-- change: 20261226-claude-final-qa-009 -->
+### 20261226-claude-final-qa-009 — REX29-03: a double tap on the loss fix buys only the fix shown
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged; no price change.
+- Fix: the Statement's and the LossPause card's "Do it" arm the tap shield (`-008`) after the buy, so the next fix rendered under the finger isn't bought by the same tap train.
+- Tests: new `tests/v029-rex29-03.test.tsx` failed first (each button separately), passes after; v1-ux2 17/17. [Work log](worklogs/claude/20261226-claude-final-qa-009.md).
