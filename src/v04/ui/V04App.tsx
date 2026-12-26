@@ -27,7 +27,7 @@ import { useBack } from './nav';
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
 import { DefendButton, DefendFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
 import { HqDesk } from './hq/HqDesk'; // Package D §10 + Package C §6: HQ is the calm desk
-import { barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
+import { BAR, barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
 import { coinsFor, Hud } from './shell/Hud';
 import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wallet (Gold, Souls, Red Tape, Partners, Gems)
@@ -72,7 +72,8 @@ import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
-import { introActive, introSync } from '../engine/intro/progress'; // v1.0 E6
+import { introActive, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6
+import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
 
@@ -526,7 +527,7 @@ export function V04App() {
   };
   // v1.0 S6 (doc 69 step 6): the Menu is the help hub: search, "What should I do next?", quick settings and the help rooms.
   // Package C (lead decision): Clock out stays retired from the Menu; the welcome-back sheet reports the time away.
-  const menu = <HelpMenu company={company} act={act} go={go} onResume={defend} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
+  const menu = <HelpMenu company={company} act={act} go={go} onResume={defend} ready={readyForNext} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
     onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }}
     quick={{ textSize: settings.textSize, sound: settings.sound, motion: settings.motion ?? motionMode() }}
     onQuick={patch => setSettings((s: typeof settings) => ({ ...s, ...patch }))} />;
@@ -557,7 +558,7 @@ export function V04App() {
         strip's Now cell already offers the top one, so the board keeps that height (only Defend's fix shows there). */}
     {/* Package D: the dock keeps only Defend's one-tap fix (the jobs are on the Town's buildings and HQ's To do now) */}
     <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
-    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} />
+    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} hidden={BAR.filter(b => !introTabVisible(company, b.id)).map(b => b.id)} />{/* E6 walkthrough: tabs not yet taught are absent (K1) */}
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
     {room === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}

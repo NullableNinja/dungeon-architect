@@ -295,7 +295,12 @@ export function ladderStep(dungeon: number): number {
  */
 export function SoftWallLine(props: { line: string | null | undefined } | { hours: ReactNode; next: number; nextOpen?: boolean; mult?: number }) {
   // E1b's `softWall(...).line`, verbatim: "Each level now takes ~1 h · Dungeon 5 pays ×1,000" or "Dungeon 5 pays ×1,000 — time to move on"
-  if ('line' in props) return props.line ? <p className="k-softwall">{props.line}</p> : null;
+  if ('line' in props) {
+    if (!props.line) return null;
+    // the "Dungeon N pays ×…" part is drawn heavier, as in the built sentence; the text stays exactly E1b's
+    const m = /^(.*?)(Dungeon \d+ pays ×[\d.,KMBTQaiSxpOcND]+)(.*)$/.exec(props.line);
+    return <p className="k-softwall">{m ? <>{m[1]}<b>{m[2]}</b>{m[3]}</> : props.line}</p>;
+  }
   const { hours, next, nextOpen = true, mult } = props;
   if (!nextOpen) return null;
   return <p className="k-softwall">Each level now takes ~{hours} · <b>Dungeon {next} pays {kitMult(mult ?? ladderStep(next))}</b></p>;

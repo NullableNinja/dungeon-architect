@@ -4,8 +4,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { newCompany } from '../src/v04/engine/company';
-import { setCaps, whyCapped } from '../src/v04/engine/caps';
-import { capNoteOf } from '../src/v04/ui/crew/model';
+import { capRow, setCaps, whyCapped } from '../src/v04/engine/caps';
+import { nextRarity } from '../src/v04/engine/recruit';
+import { capNoteOf, mergeFor, rosterRows } from '../src/v04/ui/crew/model';
 import { HiringContractCard } from '../src/v04/ui/RosterUi';
 
 afterEach(() => setCaps(null));
@@ -27,5 +28,19 @@ describe('S3 × E8 caps (real engine)', () => {
     expect(html.match(/disabled=""[^>]*>Sign ·/g)).toHaveLength(2);
     const m = { ...c.monsters[0]!, rarity: 'legendary' as const, level: 5 };
     expect(capNoteOf(c, m, 'legendary', false)).toBe(`Frozen · ${why}`);
+  });
+  it('caps on at Dungeon 1: a Merger past the grade cap says where it opens, and no Merger stamp is offered', () => {
+    setCaps(true);
+    const base = newCompany('s3-caps-merge');
+    const grade = capRow(1).crewGrade, up = nextRarity(grade);
+    if (!up || up === 'legendary' || up === 'mythic') return; // nothing a Merger can reach is capped at D1
+    const m0 = base.monsters[0]!;
+    const trio = [0, 1, 2].map(k => ({ ...m0, uid: `trio${k}`, rarity: grade, keepLoadout: false }));
+    const c = { ...base, monsters: [...base.monsters, ...trio] };
+    const why = whyCapped(c, 'crewGrade', up);
+    expect(why).toMatch(/crew open at Dungeon \d+$/);
+    const v = mergeFor(c, 'trio0');
+    expect('reason' in v && v.reason).toBe(why);
+    expect(rosterRows(c).filter(r => r.uid.startsWith('trio')).every(r => r.todo !== 'merge')).toBe(true);
   });
 });

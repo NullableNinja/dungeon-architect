@@ -9,7 +9,8 @@ import { CONTENT, rankTitle } from '../../engine/content';
 import { MAX_RANK } from '../../engine/data';
 import { rankCap } from '../../engine/economy';
 import { bulkPlan, runPlan } from '../../engine/empireBulk';
-import { careerView, nextUnlock, promotionGains, trainToPromotion, type Gain } from '../../engine/promotion';
+import { careerView, nextUnlock, promotionGains, trainToPromotion } from '../../engine/promotion';
+import { introAllows } from '../../engine/intro';
 import { CORES, type CoreId } from '../../engine/types';
 import { promotionReason } from '../../engine/whyNot';
 import type { Act } from '../act';
@@ -25,9 +26,6 @@ import './hq.css';
 export const CORE_WHAT: Record<CoreId, string> = {
   might: 'Attack and crit damage', grit: 'HP and defence', hustle: 'Speed and dodge', luck: 'Crit chance and gold found', sorcery: 'Magic and resistance',
 };
-/** E8 (claude/v1-e8 f37cbb77): promotionGains(rank, c) reads the dungeon's caps ("Monster level cap stays 30"); today's
- * promotionGains(rank) ignores the company, so this call is right before and after E8's change lands. */
-const gainsFor = (rank: number, c: CompanyState): Gain[] => (promotionGains as (rank: number, c?: CompanyState) => Gain[])(rank, c);
 const MODES = [['x1', '×1'], ['x10', '×10'], ['max', 'Max']] as const;
 
 export function CareerSheet({ company: c, act }: { company: CompanyState; act: Act }) {
@@ -36,7 +34,7 @@ export function CareerSheet({ company: c, act }: { company: CompanyState; act: A
   const v = careerView(c), cap = rankCapInfo(c);
   const full = trainToPromotion(c, true), now = trainToPromotion(c);
   const next = Math.min(MAX_RANK, c.rank + 1);
-  const gains = v.atTop ? [] : gainsFor(next, c).filter(g => g.id !== 'training');
+  const gains = v.atTop ? [] : promotionGains(next, c).filter(g => g.id !== 'training') /* E8: this dungeon's caps */;
   const toGo = Math.max(0, v.needed - v.done);
   const raids = Math.min(v.raids, v.review);
   const reason = v.ready ? null : promotionReason(c);
@@ -60,7 +58,7 @@ export function CareerSheet({ company: c, act }: { company: CompanyState; act: A
     <div className="hq-attr-head"><h3>Attributes</h3>
       <ChipRow label="How many levels a tap buys">{MODES.map(([m, l]) => <Chip key={m} pressed={mode === m} onClick={() => setMode(m)}>{l}</Chip>)}</ChipRow></div>
     <p className="hq-attr-sub">Every monster gets these. <LockChip what={`Upgrade cap Lv ${v.cap} · rises with promotion`} /></p>
-    <ul className="hq-attrs" aria-label="Attributes">{CORES.map(core => {
+    <ul className="hq-attrs" aria-label="Attributes">{CORES.filter(core => core === 'might' || introAllows(c, 'hq_other_attributes')).map(core => {
       const level = c.attributes[core], capped = level >= v.cap;
       const plan = bulkPlan(c, coreStep(core), mode, v.cap - level);
       const name = CONTENT.company.attributes.find(a => a.id === core)?.name ?? core;

@@ -19,7 +19,7 @@ import { announce, announcer, ANNOUNCE_GAP_MS, ensureLiveRegion, quietFor, setAn
 import { applyTextPrefs, cleanFont, cleanSize, markBigText, TextSettings } from '../src/v04/ui/a11y/textPrefs';
 import { FloorPlan } from '../src/v04/ui/FloorPlan';
 import { RevealGrid } from '../src/v04/ui/GearScreen';
-import { ChampionIntro } from '../src/v04/ui/juice/RaidJuice';
+import { ChampionIntroCard as ChampionIntro } from '../src/v04/ui/juice/RaidJuice'; // the card itself; ChampionIntro defers it a frame (tested in v1-juice)
 import { GrandOpening } from '../src/v04/ui/juice/StatementJuice';
 import { WelcomeAboard } from '../src/v04/ui/juice/WelcomeAboard';
 import { chestMoment } from '../src/v04/ui/reward/moments';
@@ -244,6 +244,7 @@ describe('V04App in jsdom', () => {
   it('Settings › Readable text and Large size apply at once and are saved', async () => {
     await mount();
     await click(document.querySelector('button[aria-label="Menu"]')); // Package D: Settings is in the HUD's Menu
+    for (let i = 0; i < 50 && !document.querySelector('[data-menu="settings"]'); i++) await settle(20); // v1.0 S6: the Menu's rows are a lazy chunk
     await click(document.querySelector('[role="menuitem"][data-menu="settings"]'));
     const sheet = document.querySelector('[role="dialog"][aria-label="Settings"]')!;
     const box = [...sheet.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find(i => i.parentElement?.textContent?.includes('Readable text'))!;

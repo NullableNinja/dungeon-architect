@@ -42,6 +42,8 @@ async function openEditor(page, n) {
   const fold = page.locator('.v1p-desk-toggle[aria-expanded="false"]');
   if (!await open.isVisible().catch(() => false) && await fold.isVisible().catch(() => false)) await fold.tap();
   await open.tap();
+  // S5 (Tommy's playtest): Remodel opens on the read; "Edit by hand" opens the editor this spec drives.
+  await page.locator('[data-remodel-edit]').tap();
   const editor = page.locator('[data-franchise-editor]');
   await expect(editor).toBeVisible();
   await expect(editor.locator('[data-remodel-stage] [data-slot]').first()).toBeVisible();
