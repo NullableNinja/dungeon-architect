@@ -9664,3 +9664,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Q1's "Hire a monster · 50 → 54 → 57 gold" on every Champion loss is gone. Clearing D1 by raid 7 is still not met: the odds stay Long for every affordable fix, which is balance work for E1/Q2, reported.
 - Evidence: test failed first (4/12) and passes 11/11; tsc 0; full vitest 3351 passed; the advice change moves no LONG_GUARD. [Work log](worklogs/claude/20261226-claude-h1-009.md).
 
+<!-- change: 20261226-claude-v1-e2-016 -->
+### 20261226-claude-v1-e2-016 — Endless: floor 1 is calibrated by a real fight at Clock in (holds under economy v2 too)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2), for Q2's report.
+- Under v2 the board was never toothless. The failing "traps and rooms" test predates -015 and passes on Q2's v2 tree with it. But -015's level match failed under v2, where heroes outgrow their level.
+- `calibrateFrom` plays the run's real floor 1, and a party 2 floors stronger, from the deepest allowed dungeon down, and stores `run.from`.
+- Probe: 20 h held 20 (today) / 10 (v2); 40 h held 14 / 10.
+- Evidence: `tsc` 0; endless tests 198 passed; Q2's v2 tree 181 passed; full vitest 240 files / 3,304 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-016.md).
