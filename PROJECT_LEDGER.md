@@ -5565,3 +5565,72 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-018 -->
 ### 20261226-claude-redesign-orch-018 — Redesign v2 phase 3: merge Lane 2 (crew)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane2` @ 7e52183 (folder `docs/proposals/redesign-v2/lane2`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-018.md).
+
+<!-- change: 20261226-claude-redesign-l3-001 -->
+### 20261226-claude-redesign-l3-001 — Redesign v2 Lane 3 (gear and money): audit of v0.30.0
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Branch `claude/redesign-v2-lane3`. Design phase, docs only; no src/ or version change.
+- [Audit](docs/proposals/redesign-v2/lane3/AUDIT.md):
+  - Rooms: Gear, the Forge, the Treasury, the HQ desk, the wallet.
+  - Saves: fresh, 3h and 20h, at 390×844.
+  - Contents: 36 confusion points, 25 before screenshots, tap counts, and 4× CPU render cost (Gear opens at 154 ms / 1,602 DOM nodes).
+- Top findings:
+  - the 200-item stockroom silently sells loot;
+  - Optimise spends gold (407 of 410 at 3h);
+  - no Equip in the item file;
+  - the wallet shows 4 of 9 resources;
+  - the "vouchers" tile counts the wrong voucher.
+- Rule-change proposals for Tommy are in §4 (none applied). Prototypes wait for the orchestrator's kit. [Work log](worklogs/claude/20261226-claude-redesign-l3-001.md).
+
+<!-- change: 20261226-claude-redesign-l3-002 -->
+### 20261226-claude-redesign-l3-002 — Redesign v2 Lane 3: design spec and engine-measured findings
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Docs only.
+- [Design spec](docs/proposals/redesign-v2/lane3/DESIGN.md) covers the money model and the five rooms.
+- [Audit](docs/proposals/redesign-v2/lane3/AUDIT.md) E1–E5:
+  - Auto-equip can lower a monster's PWR (net +2,487 over 7; Thimble −8,481);
+  - Forge Max = +0.3% crew PWR at 20h;
+  - the unworn Mythic bow = +6,191 PWR.
+- Prototype data in `tools/l3-data.json`. Rule proposals for Tommy only; none applied. [Work log](worklogs/claude/20261226-claude-redesign-l3-002.md).
+
+<!-- change: 20261226-claude-redesign-l3-003 -->
+### 20261226-claude-redesign-l3-003 — Redesign v2 Lane 3: five room prototypes (Gear, Forge, Treasury, HQ desk, Wallet)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase: static prototypes only; no src/ or version change.
+- [Lane 3 README](docs/proposals/redesign-v2/lane3/README.md). Each prototype has real golden-save numbers, before/after and annotations, and passes the kit's live checks (warnings noted).
+- Cross-room flows:
+  - HQ desk → Gear/Forge/Treasury → back;
+  - the wallet sheet sits behind every HUD stub.
+- Taps: equip one item 5+ → 3; open a chest 6 → 3; what a currency is for → 1.
+- Perf (20h, 4× CPU): Gear 195 ms / 616 nodes → 50 ms / 481; Forge 100 ms / 1,587 → under 50 ms / 229.
+- Also committed: the orchestrator's kit, LANGUAGE.md, AUDIT.md and ROOMS.md, unchanged from claude/redesign-v2 6ada89b.
+- Six [Tommy] proposals; none applied. The headline: a power-safe Equip best (+222,830 power at 20h vs +2,487 today). [Work log](worklogs/claude/20261226-claude-redesign-l3-003.md).
+
+<!-- change: 20261226-claude-redesign-l3-004 -->
+### 20261226-claude-redesign-l3-004 — Redesign v2 Lane 3: merge map, ladder and Partners applied to the five rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only.
+- The rooms follow LANGUAGE §2b/§3b (kit v1.1, 3637b58):
+  - five currencies; bones fold into gold;
+  - Item Audit in the Forge; the store entry in the Treasury;
+  - envelopes moved to live events;
+  - ladder lock chips and the soft wall, with draft numbers;
+  - Partners visible in the wallet.
+- No gameplay change. Tommy proposals are in the [lane 3 README](docs/proposals/redesign-v2/lane3/README.md). [Work log](worklogs/claude/20261226-claude-redesign-l3-004.md).
+
+<!-- change: 20261226-claude-redesign-l3-005 -->
+### 20261226-claude-redesign-l3-005 — Redesign v2 Lane 3: review round 1 (In-tray only, away sheet, Sponsored memo placements)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only.
+- hq-desk:
+  - is now the In-tray and away sheets that Lane 4's single HQ hub opens;
+  - the away sheet has one Collect, one line, and the opt-in "Sponsored memo · double it" (3 a day), plus an ad-free state.
+- Wallet Gems row: "Sponsored memo · +5 gems".
+- Forge: ×1 / ×10 / Max.
+- Item Audit unlock confirmed against the engine (first Lv 100 item). [Work log](worklogs/claude/20261226-claude-redesign-l3-005.md).
+
+<!-- change: 20261226-claude-redesign-l3-006 -->
+### 20261226-claude-redesign-l3-006 — Redesign v2 Lane 3: review round 2 (In-tray naming, gold on the Forge row)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Docs only.
+- hq-desk: the title is "In-tray" and the subtitle "In-tray: what's free to claim".
+- The Forge tray row is priced in gold.
+- Other round-2 items were already met in d1d29dd. [Work log](worklogs/claude/20261226-claude-redesign-l3-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-019 -->
+### 20261226-claude-redesign-orch-019 — Redesign v2 phase 3: merge Lane 3 (gear and money)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane3` @ 3888a0c (folder `docs/proposals/redesign-v2/lane3`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-019.md).
