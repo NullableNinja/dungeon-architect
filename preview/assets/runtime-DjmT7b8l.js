@@ -1,0 +1,1 @@
+import"./register-BK_DEnwJ.js";import"./season-CA8YkN5b.js";export{n as liveEventsTick}from"./tick-C0OFWB64.js";
