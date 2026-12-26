@@ -8469,3 +8469,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Refresh: merged v1-features, v1-ui (its Town file taken whole), h1, e1, e2b, e3, e4, e5, e6, e8 and music-procedural. The Store, season room and Bestiary stinger music was re-added on the feature side. IntroLayer gets its missing `useRef` import. 38 duplicate ledger ids removed. Skipped: none.
 - Cross-stream fix: `whatNext.bossFix` reads the boss room from the row id. H1's now card rewrites the row's `go`, which broke 2 help-hub tests.
 - Evidence: tsc 0; vitest 3362 passed, 0 failed; preview build OK; smoke (fresh and 20h, five entries) clean; the button is hidden on results, in the walkthrough and in a raid; axe 0. [Work log](worklogs/claude/20261226-claude-demo1-003.md).
+
+<!-- change: 20261226-claude-v1-e6-014 -->
+### 20261226-claude-v1-e6-014 — E6: the Dungeon 1 party table (`introSoft`), tuned to a 6-raid tour
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Lead approved. `introSoft` softens staged D1 parties like `firstCompanySoft` (raid 1 40/50, raid 2 full strength, raids 3–5 about half), and each loss at the same raid eases the retry by 35 points (floor 30). Inert until I2 adds one line in `startRaid` (in `WIRING`).
+- Evidence: 96 simulated runs to the clear with the wiring (3 seed sets × 8 seeds × 2 policies × with/without Might): median 6 raids, max 8, no run of losses over 1 (targets ≤ 6 / ≤ 9 / ≤ 2). With wiring: LONG_GUARDS balance 60 passed; intro and first-session tests 44 passed. This branch: tsc 0; vitest 2648 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-014.md).

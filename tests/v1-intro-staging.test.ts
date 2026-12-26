@@ -6,7 +6,7 @@ import { FEATURES } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
 import { layoutOf } from '../src/v04/engine/dungeon';
 import {
-  INTRO_D1, WIRING, introDefersSupervisor, introForkChoice, introGates, introLoss, introRaidStart, introStaged, introTileKind, introWinGold, skipIntro,
+  INTRO_D1, INTRO_PARTY, WIRING, introSoft, introDefersSupervisor, introForkChoice, introGates, introLoss, introRaidStart, introStaged, introTileKind, introWinGold, skipIntro,
 } from '../src/v04/engine/intro';
 
 const withD1 = (c: CompanyState, patch: object): CompanyState => ({ ...c, dungeons: c.dungeons.map(d => (d.n === 1 ? { ...d, ...patch } : d)) });
@@ -22,6 +22,7 @@ describe('staging off: no change for anyone', () => {
     expect(introWinGold(c, 1, 1, false)).toBeNull();
     expect(introDefersSupervisor(c, 1, false)).toBe(false);
     expect(introForkChoice(c, 1, [3, 9], layoutOf(c.dungeons[0]!))).toBeNull();
+    expect(introSoft(c, 1, 2, false)).toBeNull();
   });
 });
 
@@ -80,8 +81,21 @@ describe('staging on', () => {
     expect(introDefersSupervisor(c, 1, true)).toBe(false);
   });
 
+  it('the D1 party table: raid 1 keeps the teaching win, raid 2 full strength, 3–5 softened, retries eased', () => {
+    const c = newPlayerCompany('stage-party');
+    expect(introSoft(c, 1, 1, false)).toEqual({ dungeon: 1, raid: 1, hpPct: 40, atkPct: 50 });
+    expect(introSoft(c, 1, 2, false)).toEqual({ dungeon: 1, raid: 2, hpPct: 100, atkPct: 100 });
+    for (const n of [3, 4, 5]) expect(introSoft(c, 1, n, false)!.hpPct).toBeLessThan(100);
+    const lostOnce = withD1(c, { slotLosses: 1 });
+    expect(introSoft(lostOnce, 1, 2, false)).toEqual({ dungeon: 1, raid: 2, hpPct: 100 - INTRO_PARTY.mercyPct, atkPct: 100 - INTRO_PARTY.mercyPct });
+    const lostMany = withD1(c, { slotLosses: 9 });
+    expect(introSoft(lostMany, 1, 3, false)!.hpPct).toBe(INTRO_PARTY.mercyFloor);
+    expect(introSoft(c, 1, 2, true)).toBeNull();
+    expect(introSoft(c, 2, 1, false)).toBeNull();
+  });
+
   it('the wiring list names every staging function', () => {
     const text = WIRING.join('\n');
-    for (const fn of ['introRaidStart', 'introGates', 'introForkChoice', 'introTileKind', 'introLoss', 'introWinGold', 'introDefersSupervisor']) expect(text).toContain(fn);
+    for (const fn of ['introSoft', 'introRaidStart', 'introGates', 'introForkChoice', 'introTileKind', 'introLoss', 'introWinGold', 'introDefersSupervisor']) expect(text).toContain(fn);
   });
 });
