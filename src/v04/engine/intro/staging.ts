@@ -10,6 +10,7 @@ import type { BoardLayout } from '../board';
 import { isBranchStart } from '../board';
 import type { TileId } from '../types';
 import { introActive } from './progress';
+import type { SoftRaid } from '../firstSession';
 
 export const INTRO_D1 = {
   /** Every Dungeon 1 raid has one boss alarm, at turn 12, to one boss room (the Dungeon Heart). */
@@ -83,11 +84,35 @@ export function introWinGold(c: CompanyState, n: number, raidNo: number, clearsN
 export const introDefersSupervisor = (c: CompanyState, n: number, clearsNow: boolean): boolean => introStaged(c, n) && !clearsNow;
 
 /**
+ * Doc 74 §6's Dungeon 1 party table, as hero HP and attack (and magic) percentages by raid number, applied the way
+ * `firstCompanySoft` softens a party. Raid 1 keeps the shipped teaching win (40 / 50); raid 2 is the designed narrow
+ * escape; raids 3–5 are Fair; raid 5 brings the champion at HP ×0.7 (doc 74's "arrives Winded" is folded into its
+ * attack). Every loss already taken at the same raid softens the retry by `mercyPct` points more (floor `mercyFloor`),
+ * so a run of losses ends quickly. Draft numbers for E1b, tuned by simulation (see the E6 work log).
+ */
+export const INTRO_PARTY = {
+  table: { 1: { hpPct: 40, atkPct: 50 }, 2: { hpPct: 100, atkPct: 100 }, 3: { hpPct: 45, atkPct: 50 }, 4: { hpPct: 50, atkPct: 55 }, 5: { hpPct: 55, atkPct: 50 } } as Record<number, { hpPct: number; atkPct: number }>,
+  mercyPct: 35,
+  mercyFloor: 30,
+} as const;
+
+/** The softening a staged Dungeon 1 raid gets (null = none: the caller falls back to `firstCompanySoft`). */
+export function introSoft(c: CompanyState, n: number, raidNo: number, replay: boolean): SoftRaid | null {
+  if (!introStaged(c, n, replay)) return null;
+  const rows = INTRO_PARTY.table;
+  const row = rows[raidNo] ?? rows[Math.max(...Object.keys(rows).map(Number))]!;
+  const lost = Math.max(0, Math.trunc(c.dungeons.find(d => d.n === n)?.slotLosses ?? 0));
+  const ease = (pct: number) => Math.max(INTRO_PARTY.mercyFloor, pct - lost * INTRO_PARTY.mercyPct);
+  return { dungeon: n, raid: raidNo, hpPct: ease(row.hpPct), atkPct: ease(row.atkPct) };
+}
+
+/**
  * Where the raid engine calls these (one line each; the integrator wires them). Kept as data so a test can check the
  * list against the functions above.
  */
 export const WIRING = [
   'raid.ts startRaid: spread `...introRaidStart(c, n, replay)` into the new RaidState',
+  'raid.ts startRaid: `const soft = introSoft(c, n, raidNo, replay) ?? firstCompanySoft(…)` (the D1 party table)',
   'raid.ts gateAt / rollDie: use `introGates(c, d.n) ?? gatesFor(d)` for the alarm turns',
   'raid.ts move: when `result.stop` and `introForkChoice(company, r.raidNo, result.stop.options, layout)` is a number, call `move(company, r, die, result.stop.steps … )` down that option instead of stopping at the fork',
   'raid.ts land: read the tile kind through `introTileKind(c, r0.dungeon, r0.raidNo, tile.kind)`',
