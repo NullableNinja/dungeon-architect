@@ -6202,3 +6202,27 @@ Each commit must include at least one new change marker. Include date/time with 
 - Agreed finer step: the Tavern rolls a tier's types one dungeon after the grade opens.
 - `whyCapped(c, kind, want?)` names the asked-for grade.
 - Evidence: a 3 h simulated company stays playable with caps on; tsc 0; vitest 2656 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-004.md).
+<!-- change: 20261226-claude-lint-dirs-001 -->
+### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
+- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
+
+<!-- change: 20261226-claude-preview-002 -->
+### 20261226-claude-preview-002 — the preview copies the real save in once, on first open
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- On the first preview open, `previewIsolation.ts` copies every real `dungeon-architect…` key that has no `preview:` copy yet.
+  - Tommy plays the new features on his own company.
+  - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
+- The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
+
+<!-- change: 20261226-claude-preview-hub-001 -->
+### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
+- Adds `src/v04/ui/preview/`: `PreviewHub`, `PreviewEntry` and a token-only sheet.
+  - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
+  - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
+- Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
+
+<!-- change: 20261226-claude-preview-hub-002 -->
+### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
