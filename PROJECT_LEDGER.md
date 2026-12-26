@@ -5449,3 +5449,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tommy's ask: "a TRUE intro in the first dungeon … a walkthrough … with new features unlocking as you play and teaching themselves". [Doc 74](docs/74_DUNGEON1_INTRO.md): an audit of the first 30 minutes (the staged first-raid win was lost; three boss rooms and a fork in raid 1; contradictory results; raid 2 at 3 heroes / Long odds), twelve beats over five raids (~13 min) ending on "Ready for Dungeon 2", the unlock order, one self-teaching moment per later feature, D1 changes with draft numbers, legacy/skip rules, what it replaces, and seven decisions for Tommy.
 - Prototype: [intro/index.html](docs/proposals/redesign-v2/intro/index.html) (Redesign v2 kit, 390×844, real art, 28 states); 26 in-screen taps from the premise to the Ready card; no page errors, no failed live checks.
 - Status: PROPOSED; gameplay changes marked [Tommy]; numbers are drafts for the economy designer (doc 70). [Work log](worklogs/claude/20261226-claude-intro-001.md).
+
+<!-- change: 20261226-claude-intro-002 -->
+### 20261226-claude-intro-002 — Dungeon 1 walkthrough: "Acting supervisor", shared Ready wording, fork tags
+- Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs/prototype only.
+- Glossary (orchestrator, LANGUAGE §2 @ f445f62): the D1 stand-in is called "Acting supervisor". Lane 5's tip list (467b9a4) supplies the b11 Ready words and the fork tags. Prototype still plays through in 26 taps. [Work log](worklogs/claude/20261226-claude-intro-002.md).

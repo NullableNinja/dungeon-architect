@@ -98,9 +98,9 @@ Twelve beats, five raids. Times are cumulative targets for a player who reads ea
 | **b6 Auto + card shrine** | 6:30–8:30 | Auto-roll, card shrine | At the start of raid 3 the **Auto** chip unlocks (the player has rolled ~24 times): **"New: Auto rolls for you. Tap to try."** The card shrine tile, covered in paper until now, is uncovered on this raid; the party lands on it: **pick 1 of 3** skill cards (≤ 2 lines each). Coach: **"Pick one. It lasts this raid."** Repelled. | Relief from tapping; a first build choice | If Auto is ignored, nothing nags; the chip stays. If the shrine is missed, it is staged for raid 4 instead |
 | **b7 Fork** | 8:30–10:00 | Fork choice, gear (toast) | Raid 4: the first **fork card**: two options, each one line with its tile art: "Past your Spikes" / "Shortcut to the boss". Coach: **"You choose their path. Pick the painful one."** Repelled. Results: a **loot toast** "Nork equipped a Rusty Axe · +8 power" and the **Crew** tab appears. | Clever: I herded them into my trap | On Auto, the fork card still appears once (Auto pauses for the first fork only) |
 | **b8 Boss room** | 10:00–11:30 | Posting to the boss room | Raid 5's party card names its **champion** ("Sir Brannigan, champion · Risky"). The Next card: **Put your strongest in the boss room**. Dungeons board, the boss room ringed: **"Your strongest monster belongs here."** The player drags/taps Nork in. Defend. The champion reaches the boss room Winded; the fight is short (≤ 20 s at 2×, §6). Repelled. | The plan worked | If the player doesn't move anyone, the fight is still winnable (tuned), just longer |
-| **b9 First clear** | 11:30–12:15 | Clear, Supervisor, Collect | Ceremony: **CLEARED** stamp on the Basement, 5 of 5 parties repelled, **+1,000 gold** clear bonus. Then the Basement's **Supervisor** clocks in (the bust from b0): **"I'll run the Basement while you're out."** First **Collect** of a few gold the supervisor earned during the ceremony. | Graduation | — |
+| **b9 First clear** | 11:30–12:15 | Clear, Supervisor, Collect | Ceremony: **CLEARED** stamp on the Basement, 5 of 5 parties repelled, **+1,000 gold** clear bonus. Then the Basement's **Acting supervisor** clocks in (the bust from b0; the glossary's D1 stand-in, LANGUAGE §2): **"I'll run the Basement while you're out."** First **Collect** of a few gold the supervisor earned during the ceremony. | Graduation | — |
 | **b10 Soft wall** | 12:15–12:45 | The soft wall line | HQ, Might row: the next level now costs **2,400 gold**. Under the button: **"Each level now takes ~1 h · Dungeon 2 pays ×100"** (`K.softwall`, draft). One lock chip: **"Level cap 10 · rises at Dungeon 2"** (`K.lock`). | "I've outgrown this place" | Shown on the first HQ visit after the clear, whenever that is |
-| **b11 Ready** | 12:45–13:00 | Dungeons tab, Dungeon 2 | The **"Ready for Dungeon 2"** Next card (`K.ready`) outranks everything on Town and Dungeons; the Dungeons tab badges. Meta: "Your crew out-powers its first party ×1.3". Tap → Dungeon 2's door. **The walkthrough ends** (`intro.done`); Lane 5's helper takes over. | Momentum into the next rung | If the player keeps farming D1, the Ready card stays top until D2 is entered |
+| **b11 Ready** | 12:45–13:00 | Dungeons tab, Dungeon 2 | The **"Ready for Dungeon 2"** Next card (`K.ready`) outranks everything on Town and Dungeons; the Dungeons tab badges. Meta: "your crew out-powers its boss ×1.3" (same words as Lane 5's TIPS.md). Tap → Dungeon 2's door. **The walkthrough ends** (`intro.done`); Lane 5's helper takes over. | Momentum into the next rung | If the player keeps farming D1, the Ready card stays top until D2 is entered |
 
 **Coach lines, all one line (R3):** "Tap Roll to move the heroes." (29) · "Traps hit every hero who walks past." (35) · "Your crew fights by itself." (27) · "Tap 2× to speed fights up." (26) · "The alarm pulls them to your boss room." (39) · "The Tavern is where monsters apply." (35) · "Tap the empty room to post Fizzle." (34) · "Might makes every monster hit harder." (37) · "New: Auto rolls for you. Tap to try." (36) · "Pick one. It lasts this raid." (29) · "You choose their path. Pick the painful one." (44) · "Your strongest monster belongs here." (36) · "I'll run the Basement while you're out." (39). Copy is functional prototype copy for the narrative owner (DEC-026) and Lane 5 to replace.
 
@@ -122,7 +122,7 @@ Only what the core loop needs. The bottom bar starts empty (Defend only) and gai
 | 10 | b6 | Auto-roll; card shrine | Auto chip; the shrine tile uncovered |
 | 11 | b7 | Fork choice; gear auto-equip (toast only) | Fork card; Crew tab |
 | 12 | b8 | Posting to the boss room; the champion | Boss room ring on the Dungeons board |
-| 13 | b9 | Clear, Supervisor, Collect | Clear ceremony; Collect on the Dungeons tab |
+| 13 | b9 | Clear, Acting supervisor, Collect | Clear ceremony; Collect on the Dungeons tab |
 | 14 | b10 | Soft wall, level cap | `K.softwall`, `K.lock` on HQ |
 | 15 | b11 | Dungeon 2 | `K.ready` Next card; Dungeons tab badge |
 
@@ -173,7 +173,7 @@ The walkthrough only lands if Dungeon 1 is built for it. These are **draft numbe
 | Takings (live raid 1 win ≈ 281 gold + memo pot) | **Raid 1 win 150 · raid 2 loss 50 · raid 3 250 · raid 4 400 · raid 5 600 · clear bonus 1,000** (≈ 2,450 by the clear) | Hundreds to thousands; each raid pays more |
 | First training level free (5 free levels) | **Might Lv 2 free, Lv 3 costs 180** (affordable after raids 1–2); the four other attributes wait for D2 with their own free first level | b5 is two taps, both affordable |
 | Free hires: 3 | **b4: 1 free hire from 3 candidates**; the other two free hires wait in the Tavern for D2 ("2 free hires") | One hire is one idea |
-| Interim Supervisor hired after the first *won raid* (`afterFirstSessionRaid`) | **Supervisor clocks in at the clear** (b9) [Tommy] | "Supervisor runs a cleared dungeon" (glossary) |
+| Interim Supervisor (UI name: Acting supervisor) hired after the first *won raid* (`afterFirstSessionRaid`) | **The Acting supervisor clocks in at the clear** (b9) [Tommy] | "Supervisor runs a cleared dungeon" (glossary) |
 | The D1 final fight | **Raid 5's champion: HP ×0.7 of today's D1 champion and arrives Winded** from the Spikes; the boss-room fight lasts ≤ 20 s at 2× | A shorter first boss |
 | No caps | **D1 caps (doc 70 owns the values): monster level 10, Might 10, rank 2**; shown only at b10 as `K.lock` | The ladder (L1) |
 | No soft wall | **Soft wall at the clear**: Might Lv 11 is past the cap; Lv 9–10 cost ~1 h of D1 supervisor income (~2,400 gold); line "Each level now takes ~1 h · Dungeon 2 pays ×100" | L2, and the reason to move on |
@@ -209,7 +209,7 @@ The walkthrough only lands if Dungeon 1 is built for it. These are **draft numbe
 | **Auto-continue loss pause** (readiness #2) | Not reachable (Auto-continue opens in D2) | Unchanged |
 | **First-company soft raid 3** (`FIRST_COMPANY.soft`) | Folded into the §6 party table | D2 raid 3/4 softening unchanged |
 | **`newPlayerCompany` seed search** | Replaced for raid 1 by staging (no reachable choice); kept as a regression check over raids 1–5 | — |
-| **Interim Supervisor after the first win** | Moves to the clear (b9) | — |
+| **Interim Supervisor after the first win** (now "Acting supervisor") | Moves to the clear (b9) | — |
 | **Results "Get stronger · 3"** | The Next card's single fix (b3's "Hire a second monster") | Lane 1 results |
 
 Net: in Dungeon 1 **seven guide surfaces become one** (the beat coach + the Next card); two mechanisms remain underneath (Spotlight, the queue).
@@ -227,7 +227,7 @@ Net: in Dungeon 1 **seven guide surfaces become one** (the beat coach + the Next
 2. **One boss room in Dungeon 1** (mini and mid boss rooms open in Dungeon 2), and every D1 raid is 12 turns (§6).
 3. **The first loss is safe:** in Dungeon 1 a loss steals nothing and pays 50 gold; raid 2 is tuned so most players lose it narrowly, with the odds shown honestly first (§3 b3, §6). Alternative: no designed loss; teach the hire after a close win.
 4. **Hide, don't grey:** features that wait for Dungeon 2+ are absent in Dungeon 1 (no "Opens after …" rows), with one self-teaching moment when they open (§4, §5).
-5. **Supervisor at the clear**, not after the first win (§6).
+5. **The Acting supervisor arrives at the clear**, not after the first win (§6).
 6. **Skipping the tour opens everything Dungeon 1 would have shown and loses nothing**; old saves never see it; Settings can replay it on a throwaway copy (§7).
 7. **Draft numbers** (§6 takings, Might costs, champion ×0.7, caps, the soft-wall line) go to the economy designer for doc 70; Tommy approves the feel at playtest, not the digits.
 
@@ -236,5 +236,6 @@ Net: in Dungeon 1 **seven guide surfaces become one** (the beat coach + the Next
 - **Lane 1** (Town, Dungeons, raid, battle, results): the board and results states in §3, the coach placements, the Ready card on Town and Dungeons, the one-line party card replacing the Incident Report in D1. Lane 1 adapts its rooms to this sequence.
 - **Lane 5** (guide, tips): the tip list keyed by `intro.b0`…`b11` and §5's moments; the helper resumes at b11; Tips & memos archive keeps every line seen.
 - **Economy designer** (doc 70): §6 numbers, D1 caps, the soft-wall threshold and the D2 multiplier, the Ready rule.
-- **Orchestrator:** `intro` row in ROOMS.md and the gallery; the glossary note that "Supervisor" must not name a boss room (audit A4).
+- **Orchestrator:** `intro` row in ROOMS.md and the gallery (done, 9fc424f); the glossary note that "Supervisor" must not name a boss room (audit A4).
+- **Bestiary + story designer:** the b9 clear line and the supervisor bust align with the story spine's Dungeon 1 clear beat.
 - **Sources:** audit walk (§1); `src/v04/engine/firstSession.ts`, `newPlayer.ts`, `unlocks.ts`; `src/v04/ui/guide/*`, `src/v04/ui/help/*`; doc 43 W4, C4 and the 2026-12-26 decision rows; doc 65 C4; `docs/audits/2026-12-26-v029-final-qa.md`; LANGUAGE.md §1, §3b, §4.
