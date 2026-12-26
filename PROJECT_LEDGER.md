@@ -6005,3 +6005,24 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-038 -->
 ### 20261226-claude-redesign-orch-038 — Redesign v2 phase 3: merge Lane 1 skin round
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 045b446 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-038.md).
+
+<!-- change: 20261226-claude-redesign-l3-007 -->
+### 20261226-claude-redesign-l3-007 — Redesign v2 Lane 3: re-skin to Tommy's mock-ups (Gear headline)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only.
+- Gear matches reference/tommy-chatgpt-gear.png: tabs, tool row, chips, the gold-framed item grid, and the detail panel with one deep-red Upgrade.
+  - The numbers are real, from the engine: the bow at +99 → +102 ATK, Upgrade · 81 gold.
+  - Equip on Bramble (+6,191 power) sits beside Upgrade.
+- Forge and Treasury share the three tabs; the In-tray and the wallet use the kit's v2 skin.
+- review.cjs: lane3 at 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l3-007.md).
+
+<!-- change: 20261226-claude-redesign-l3-008 -->
+### 20261226-claude-redesign-l3-008 — Redesign v2 Lane 3: the economy designer's draft ladder and Partners B
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Design phase, docs only; draft numbers pending Tommy (doc 70).
+- Ladder grades and level caps.
+- Gold shown in each dungeon's magnitude (20h: 4.72aa), with prices keeping their minutes-of-income cost.
+- Partners chip "Partners 0 · offer +158" and +3% each.
+- review.cjs: lane3 at 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l3-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-039 -->
+### 20261226-claude-redesign-orch-039 — Redesign v2 phase 3: merge Lane 3 skin round
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane3` @ 093b34c (folder `docs/proposals/redesign-v2/lane3`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-039.md).
