@@ -1,6 +1,6 @@
 /* E2 · the Endless Dungeon (doc 71). Tokens only (system.css): the token lint covers this folder. Cards are paper on
    the dark room: ink on card, on-dark text around them. */
-.ed-screen { display: grid; gap: var(--s2); padding: 0 var(--s3) var(--s6); color: var(--ds-text); min-height: 100%; }
+.ed-screen { display: grid; align-content: start; gap: var(--s2); padding: 0 var(--s3) var(--s6); color: var(--ds-text); min-height: 100%; }
 .ed-head { display: flex; align-items: center; gap: var(--s2); min-height: var(--hud-h); }
 .ed-back { min-width: var(--tap-std); min-height: var(--tap-std); font-size: var(--t-h1); background: none; border: 0; color: inherit; cursor: pointer; }
 .ed-title { margin: 0; font-family: var(--f-brush); font-size: var(--t-h1); color: var(--ds-on-dark); }
@@ -14,6 +14,8 @@
 .ed-rule small { display: block; margin-top: var(--s1); }
 .ed-intro { display: grid; gap: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); color: var(--ds-text); }
 .ed-lock { font-weight: 700; }
+.ed-empty { margin-top: var(--s3); }
+.ed-empty p { margin: 0; }
 .ed-foot { display: block; }
 .ed-foot .v4-primary { display: grid; min-height: var(--tap-primary); }
 .ed-foot small, .ed-crew-name small, .ed-board small, .ed-choose small, .ed-card small, .ed-pick-btn small { display: block; font-size: var(--t-caption); color: var(--ds-text-2); }

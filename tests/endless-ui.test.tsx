@@ -46,17 +46,33 @@ describe('the Endless home', () => {
     expect(host.textContent).toMatch(/Dungeon 3 clear/);
     reactAct(() => root.unmount());
   });
-  it('first visit: the intro and the rule, then Open builds the dungeon on the live diorama', () => {
+  it('first visit: one compact empty state; Build your first board opens it at the board picker, then the live diorama', () => {
     const m = mount(load());
+    expect(m.host.querySelector('[data-endless-empty]')).not.toBeNull(); // Q1-024: one empty state, one primary
+    expect(m.host.querySelectorAll('.k-btn--primary')).toHaveLength(1);
+    expect(m.host.querySelector('[data-endless-open]')!.textContent).toContain('Build your first board');
     expect(m.host.textContent).toContain('Head Office has given you a dungeon of your own');
     expect(m.host.textContent).toContain('Monsters posted here work only here');
     click(m.host.querySelector('[data-endless-open]'));
     expect(live.endless).toBeDefined();
+    expect(m.host.querySelector('[data-endless-boards]')).not.toBeNull();
+    click(m.host.querySelector('[data-tab="home"]'));
     expect(m.host.querySelector('[data-endless-stage]')).not.toBeNull();
     expect(m.host.querySelector('[data-endless-stage] [data-board-stage], [data-endless-stage] .bs-stage, [data-endless-stage] *')).not.toBeNull();
     expect(m.host.textContent).toContain('Tier D5');
     expect(m.host.textContent).toContain('1/3 tickets');
     m.done();
+  });
+  it('one header (Q1-024): the screen draws its TitleBar alone, and none inside the preview hub, which has its own', () => {
+    const own = mount(load());
+    expect(own.host.querySelectorAll('.k-titlebar')).toHaveLength(1);
+    own.done();
+    const host = document.createElement('div'); document.body.append(host);
+    const root = createRoot(host);
+    reactAct(() => { root.render(<>{previewEntry.render({ company: load(), act: () => undefined, onClose: () => undefined })}</>); });
+    expect(host.querySelectorAll('.k-titlebar')).toHaveLength(0);
+    expect(host.querySelector('[data-endless-empty]')).not.toBeNull();
+    reactAct(() => root.unmount()); host.remove();
   });
   it('Crew: post a monster from a main dungeon (it leaves there), then give notice after the free day', () => {
     const opened = openEndless(load(), Date.now() - 48 * 3_600_000);

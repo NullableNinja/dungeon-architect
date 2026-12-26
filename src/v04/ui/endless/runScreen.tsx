@@ -139,12 +139,18 @@ export function EndlessRunScreen({ company, act, onClose }: { company: CompanySt
     return () => window.clearTimeout(t);
   }, [auto, playing, r?.floor, r?.done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (r?.done) setAuto(false); }, [r?.done]);
-  // Music (doc 77, through runMusic.ts): the run's bed, the boss bed on boss-room beats and raider/Nemesis floors; cues
-  // when a boss room downs the party, when a floor is held (after its playback), and when the bank is paid.
+  // Music (doc 77, through runMusic.ts, on E7's routes and cues): the run's bed by depth, the boss bed on raider and
+  // Nemesis floors and on boss-room beats; cues as a raider or Nemesis floor starts, when a boss room downs the party,
+  // when a floor is held (after its playback), and when the bank is paid.
   const beat: FloorStep | undefined = pb && last ? last.steps[pb.step] : undefined;
-  const bossy = beat?.kind === 'boss' || (!!r && !r.done && floorKind(pb && last ? last.floor : r.floor) !== 'party');
-  useRunMusic(r && !r.done ? (bossy ? 'endless.boss' : 'endless.run') : null, r?.floor ?? 1);
-  const cued = useRef<{ report?: FloorReport; boss?: string; done?: boolean }>({ report: last, done: !!r?.done });
+  const musicFloor = pb && last ? last.floor : r?.floor ?? 1;
+  useRunMusic(!!r && !r.done, musicFloor, floorKind(musicFloor), beat?.kind === 'boss');
+  const cued = useRef<{ report?: FloorReport; warned?: FloorReport; boss?: string; done?: boolean }>({ report: last, warned: last, done: !!r?.done });
+  useEffect(() => {
+    if (!last || cued.current.warned === last) return;
+    cued.current.warned = last;
+    if (last.kind !== 'party') runCue('endless_warning');
+  }, [last]);
   useEffect(() => {
     if (beat?.kind === 'boss' && beat.standing === 0 && last && cued.current.boss !== `${last.floor}:${pb!.step}`) { cued.current.boss = `${last.floor}:${pb!.step}`; runCue('boss_down'); }
   }, [beat]); // eslint-disable-line react-hooks/exhaustive-deps
