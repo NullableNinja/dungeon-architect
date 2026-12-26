@@ -1,0 +1,90 @@
+/* Redesign v2 · Lane 1 · the street engine's styles (town-a1/a2/a3). Kit tokens; lighting uses rgb() with alpha. */
+.st-room { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--frame-dk); }
+.st-scene { --s: 1.2; --ground: 17%; --sky-h: 74%; --tint-top: rgb(70 48 112 / .55); --tint-bot: rgb(222 116 58 / .22); --win: 1; --lamp: 1; --grade: brightness(.74) sepia(.32) saturate(1.15) hue-rotate(-12deg) contrast(1.05);
+  position: relative; flex: 1; min-height: 0; overflow: hidden; background: rgb(28 20 30); isolation: isolate; }
+.st-sky { position: absolute; left: 0; top: 0; width: 320%; height: var(--sky-h); background-size: auto 100%; background-repeat: repeat-x; background-position: 38% 100%; z-index: 0; will-change: transform; }
+.st-horizon { position: absolute; left: -10%; right: -10%; bottom: calc(var(--ground) + 9%); height: 26%; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 60% 70% at 50% 100%, rgb(255 110 40 / .38), rgb(255 90 30 / .12) 45%, transparent 75%); mix-blend-mode: screen; }
+.st-ridge { position: absolute; left: 0; bottom: calc(var(--ground) + 3%); width: 520%; height: var(--ridge-h, 30%); background-size: auto 100%; background-repeat: repeat-x; z-index: 2; filter: brightness(.8) saturate(.9); will-change: transform; }
+.st-ground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--ground) + 6%); z-index: 2; background: linear-gradient(rgb(46 32 42 / 0), rgb(34 24 30) 30%, rgb(24 17 20)); }
+.st-road { position: absolute; left: 0; bottom: 0; width: 420%; height: var(--ground); background-size: auto 100%; background-repeat: repeat-x; z-index: 3; filter: brightness(.55) sepia(.25); will-change: transform; }
+.st-street { position: absolute; inset: 0; z-index: 4; display: flex; align-items: flex-end; gap: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity;
+  padding: 0 40vw calc(var(--ground) - 6px) 24px; overscroll-behavior-x: contain; }
+.st-street::-webkit-scrollbar { display: none; }
+.st-end { flex: none; width: 24px; }
+/* a facade: a colour grade (CSS filter, set per variant) dims and warms the baked white die-cut edge so it stops reading as a sticker */
+.st-b { position: relative; flex: none; padding: 0; border: 0; background: none; scroll-snap-align: center; margin: 0 2px; }
+.st-b .st-face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: var(--grade) drop-shadow(0 6px 10px rgb(0 0 0 / .45)); }
+.st-b .st-lit { position: absolute; z-index: 2; mix-blend-mode: screen; opacity: calc(.62 * var(--win)); filter: sepia(1) saturate(4) hue-rotate(-22deg) brightness(.82) drop-shadow(0 0 8px rgb(255 150 50 / .7)); animation: st-flicker 7s ease-in-out infinite; }
+.st-b .st-smoke { position: absolute; z-index: 2; opacity: .55; animation: st-smoke 5s ease-in infinite; }
+.st-b .st-lit.is-big { opacity: .32; animation: none; }
+.st-b.is-next .st-lit.is-big { opacity: .5; }
+.st-takings .k-amt { white-space: nowrap; }
+.st-b.is-lot .st-face { filter: brightness(.45) saturate(.4); }
+.st-b.is-next .st-face { filter: brightness(1) saturate(1.02) drop-shadow(0 0 18px rgb(255 170 80 / .45)) drop-shadow(0 6px 10px rgb(0 0 0 / .45)); }
+.st-b.is-next .st-lit { animation: none; opacity: .85; filter: sepia(1) saturate(4) hue-rotate(-20deg) brightness(1) drop-shadow(0 0 14px rgb(255 165 70 / .95)); }
+.st-beam { position: absolute; z-index: 0; left: 50%; bottom: 8%; width: 170%; height: 240%; transform: translateX(-50%); pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(rgb(255 205 130 / 0), rgb(255 190 110 / .16) 55%, rgb(255 180 100 / .32)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); animation: st-beam 4s ease-in-out infinite; }
+/* the sign: a basalt plate with a brass edge, hung from a bracket; the status lives on the plate */
+.st-plate { position: absolute; z-index: 3; left: -6px; display: grid; gap: 1px; max-width: 150px; padding: 5px 9px 6px; border-radius: 3px; background: linear-gradient(rgb(52 40 38), rgb(36 28 26));
+  box-shadow: inset 0 0 0 1px rgb(214 168 90 / .75), 0 4px 10px rgb(0 0 0 / .5); text-align: left; transform-origin: 20% -14px; }
+.st-plate::before { content: ''; position: absolute; left: 14px; top: -14px; width: 2px; height: 14px; background: rgb(150 118 70); box-shadow: 34px 0 0 rgb(150 118 70); }
+.st-plate b { font: 800 var(--t-caption)/1.15 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: rgb(236 196 120); }
+.st-plate small { font: 700 var(--t-caption)/1.2 var(--f-body); color: rgb(246 234 214); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-plate.is-next { box-shadow: inset 0 0 0 1.5px rgb(255 206 120), 0 0 16px rgb(255 170 80 / .55), 0 4px 10px rgb(0 0 0 / .5); }
+.st-plate.is-next small { color: rgb(255 214 150); }
+/* lamps: post + head glow + a warm pool on the pavement */
+.st-lamp { position: relative; flex: none; width: calc(48px * var(--s)); height: calc(180px * var(--s)); margin: 0 -4px -10px; z-index: 5; pointer-events: none; }
+.st-lamp img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: brightness(.55) saturate(.8); }
+.st-glow { position: absolute; left: 50%; top: 6%; width: 140%; aspect-ratio: 1; transform: translate(-50%, -18%); border-radius: 50%; mix-blend-mode: screen; opacity: var(--lamp);
+  background: radial-gradient(circle, rgb(255 214 140 / .95) 0 9%, rgb(255 170 70 / .45) 22%, rgb(255 140 50 / 0) 62%); }
+.st-lamp::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 320%; height: 44px; transform: translateX(-50%); border-radius: 50%; mix-blend-mode: screen; opacity: var(--lamp);
+  background: radial-gradient(ellipse, rgb(255 178 90 / .42), rgb(255 150 60 / 0) 70%); }
+.st-post { position: relative; flex: none; width: calc(64px * var(--s)); height: calc(120px * var(--s)); margin: 0 4px -6px; z-index: 5; pointer-events: none; }
+.st-post img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: brightness(.6); }
+.st-post i { position: absolute; left: 50%; top: 16%; transform: translateX(-28%); font: 800 var(--t-caption)/1 var(--f-body); font-style: normal; letter-spacing: .06em; color: rgb(246 234 214); white-space: nowrap; text-shadow: 0 1px 2px rgb(0 0 0 / .7); }
+.st-fog { position: absolute; left: -20%; right: -20%; bottom: calc(var(--ground) - 2%); height: 20%; z-index: 6; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 50% 60% at 30% 70%, rgb(210 170 200 / .16), transparent 70%), radial-gradient(ellipse 40% 50% at 75% 60%, rgb(230 170 150 / .14), transparent 70%); animation: st-fog 26s ease-in-out infinite alternate; }
+.st-embers { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.st-embers i { position: absolute; bottom: -8px; width: 3px; height: 3px; border-radius: 50%; background: rgb(255 150 60); box-shadow: 0 0 6px rgb(255 120 40); opacity: 0; animation: st-ember 7s linear infinite; }
+.st-vignette { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: radial-gradient(ellipse 85% 75% at 50% 55%, transparent 55%, rgb(10 6 8 / .55)); }
+.st-bunting { position: absolute; left: 0; top: 13%; width: 420%; height: 34px; z-index: 9; background-size: auto 100%; background-repeat: repeat-x; filter: brightness(.6); pointer-events: none; will-change: transform; }
+.st-cue { position: absolute; right: 0; top: 0; bottom: 0; width: 44px; z-index: 9; display: grid; place-items: center; pointer-events: none; font: 900 1.6rem/1 var(--f-body); color: rgb(246 234 214 / .8);
+  background: linear-gradient(90deg, transparent, rgb(20 14 16 / .55)); transition: opacity var(--m-base); }
+/* overlays on the scene: the room head and the takings plate */
+.st-head { position: absolute; left: 0; right: 0; top: 0; z-index: 10; background: linear-gradient(rgb(20 14 16 / .75), rgb(20 14 16 / 0)); padding-bottom: 18px; }
+.st-head .k-head h1 { color: var(--text-on-dark); }
+.st-head .k-head p { color: rgb(246 234 214 / .8); }
+.st-takings { position: absolute; left: var(--s3); right: var(--s3); top: 62px; z-index: 10; display: grid; grid-template-columns: 1fr auto; gap: var(--s3); align-items: center; padding: var(--s2) var(--s2) var(--s2) var(--s3);
+  border-radius: 4px; background: linear-gradient(rgb(52 40 38 / .95), rgb(36 28 26 / .95)); box-shadow: inset 0 0 0 1px rgb(214 168 90 / .7), 0 6px 14px rgb(0 0 0 / .45); color: var(--text-on-dark); }
+.st-takings b { display: block; font: 800 var(--t-caption)/1.1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: rgb(236 196 120); }
+.st-takings .k-amt { color: var(--text-on-dark); }
+.st-takings .k-amt img { width: 18px; height: 18px; }
+.st-takings small { display: block; font: 700 var(--t-caption)/1.2 var(--f-body); color: rgb(246 234 214 / .75); }
+.st-takings.is-done { opacity: 0; transform: translateY(-8px); transition: all var(--m-base) var(--e-out); pointer-events: none; }
+.st-room .k-dock { background: linear-gradient(rgb(24 17 20 / 0), rgb(24 17 20) 30%); }
+@keyframes st-flicker { 0%, 100% { opacity: calc(.62 * var(--win)); } 46% { opacity: calc(.62 * var(--win)); } 48% { opacity: calc(.45 * var(--win)); } 50% { opacity: calc(.66 * var(--win)); } }
+@keyframes st-smoke { 0% { transform: translateY(0) scale(.9); opacity: 0; } 20% { opacity: .55; } 100% { transform: translateY(-40px) scale(1.3); opacity: 0; } }
+@keyframes st-beam { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+@keyframes st-fog { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+@keyframes st-ember { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(30px, -420px); opacity: 0; } }
+:root[data-motion='reduced'] .st-b .st-lit, :root[data-motion='reduced'] .st-beam, :root[data-motion='reduced'] .st-fog { animation: none; }
+:root[data-motion='reduced'] .st-embers, :root[data-motion='reduced'] .st-smoke { display: none; }
+
+/* ---- variant A1 · Dusk walk: the volcano's glow, warm lamps, light fog ---- */
+.st-a1 { --s: 1.45; --ground: 17%; --sky-h: 76%; --ridge-h: 32%; }
+/* ---- variant A2 · After hours: night sky, the windows carry the light, a strong beam on "next" ---- */
+.st-a2 { --grade: brightness(.56) sepia(.25) saturate(1.1) hue-rotate(200deg) contrast(1.1); --s: 1.6; --ground: 15%; --sky-h: 80%; --ridge-h: 34%; --tint-top: rgb(40 36 92 / .7); --tint-bot: rgb(120 70 120 / .35); --win: 1.1; --lamp: 1.15; background: rgb(14 12 24); }
+.st-a2 .st-sky { filter: brightness(.42) saturate(1.2) hue-rotate(-18deg); }
+.st-a2 .st-ridge { filter: brightness(.45) saturate(1.1) hue-rotate(-12deg); }
+.st-a2 .st-horizon { background: radial-gradient(ellipse 55% 60% at 52% 100%, rgb(255 90 30 / .5), rgb(255 70 20 / .14) 45%, transparent 75%); }
+.st-a2 .st-plate { padding: 6px 10px 7px; }
+.st-a2 .st-beam { background: linear-gradient(rgb(255 205 130 / 0), rgb(255 190 110 / .22) 50%, rgb(255 180 100 / .42)); }
+/* ---- variant A3 · Street level in the fog: a low camera, big facades, blurred skyline, heavy fog and embers ---- */
+.st-a3 { --grade: brightness(.66) sepia(.38) saturate(1.1) hue-rotate(-18deg) contrast(1.08); --s: 1.9; --ground: 21%; --sky-h: 70%; --ridge-h: 30%; --tint-top: rgb(64 44 96 / .62); --tint-bot: rgb(200 100 70 / .3); --lamp: 1.1; }
+.st-a3 .st-ridge { filter: brightness(.55) blur(1.5px); bottom: calc(var(--ground) + 8%); }
+.st-a3 .st-sky { filter: brightness(.7) blur(1px); }
+.st-a3 .st-fog { height: 34%; background: radial-gradient(ellipse 60% 60% at 30% 70%, rgb(220 180 210 / .24), transparent 72%), radial-gradient(ellipse 50% 50% at 78% 62%, rgb(240 180 160 / .2), transparent 72%), linear-gradient(transparent, rgb(200 160 190 / .12)); }
+.st-a3 .st-lamp { transform: scale(1.25); transform-origin: bottom; z-index: 7; }
+.st-a3 .st-lamp img { filter: brightness(.35) blur(.6px); }
+.st-a3 .st-vignette { background: radial-gradient(ellipse 80% 70% at 50% 58%, transparent 45%, rgb(10 6 8 / .7)); }
