@@ -7231,3 +7231,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - GearScreen imports engine/caps (stubs removed).
 - softWall(c, 'gear', uid).line shows in K1's k-softwall style under the docked panel's Upgrade, the item file's Upgrade and the Forge rows. It renders nothing until econ v2.
 - Gates: tsc 0; vitest 2,691 passed, 1 flaky navigation test (it also flakes on claude/v1-ui); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-009.md).
+
+<!-- change: 20261226-claude-v1-s5-015 -->
+### 20261226-claude-v1-s5-015 — S5: locks name the real condition ("Opens when you clear Dungeon 1")
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- HQ and Boardroom locks now say "Opens when you clear Dungeon N", "Opens after 5 wins in Dungeon 4" and "First offer when you clear Dungeon 5", in place of "Opens at Dungeon N", which read oddly while already in that dungeon (E8 via I1).
+- Gates: tsc 0; vitest 2,685 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-015.md).

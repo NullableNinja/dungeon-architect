@@ -72,7 +72,7 @@ describe('the Boardroom', () => {
   it('before any Director joins, the Directors side says how they join and when it opens', async () => {
     const c = load('3h');
     const r = await render({ ...c, directors: [] });
-    expect(r.host.querySelector('.br-shut')!.textContent).toMatch(/Opens at Dungeon 4 · 5 wins/);
+    expect(r.host.querySelector('.br-shut')!.textContent).toMatch(/Opens after 5 wins in Dungeon 4/);
     await r.done();
   });
 });
