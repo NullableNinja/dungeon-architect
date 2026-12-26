@@ -6890,3 +6890,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Trial (scratch worktree): E3 + `origin/claude/music-procedural` 63d8ded, taking E3's versions of EventsHub.tsx, RaidLayer.tsx and Shredder.tsx. tsc 0; events + music tests 74 passed; the adapter finds `cue`, `useCue` and `useMusicRoute`.
 - At integration, take E3's versions of those three files over 8498d57's edits. E7's calls are already in them. SeasonScreen.tsx is E3c's.
 - [Work log](worklogs/claude/20261226-claude-e3-022.md).
+
+<!-- change: 20261226-claude-e3-023 -->
+### 20261226-claude-e3-023 — E3: Q1-021 hide events during the walkthrough; Q1-023 one ticket count, back label
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Q1-021 (docs/qa/v1/01_preview.md, claude/v1-q1 85614e5d): the Shred Week panel showed in walkthrough raid 1. The preview's 0-raid gate let events open on raid 1.
+- Q1-023, two ticket counts: the header's "20" was the Red Tape pill, whose icon reads like a ticket. It now says "N Red Tape"; Raffle Tickets appear only in the foot bar.
+- Q1-023, "Back to Back": the kit's TitleBar names its destination. The hub now passes where it was opened from: Raid (the strip), Town (the launcher), Memo (Today's Job), and Preview (the preview menu entry).
+- `npx vitest run tests/live-events-ui.test.tsx tests/live-events-engine.test.ts`: 48 passed. New: Back to Raid / Back to Preview with no "Back to Back", the Red Tape pill text, and with a hidden check the raid strip, launcher, summary and job are hidden and the tick returns the state unchanged.
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2667 passed, 2 failed, 180 skipped (the base's art tests).
+- The Shredder prize gold on a 3-hour save (292K–5.8M) is R-based: the placeholder `raidPot` × gold find until E1b's selector lands.
+- [Work log](worklogs/claude/20261226-claude-e3-023.md).

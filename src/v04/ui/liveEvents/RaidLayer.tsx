@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { CompanyState } from '../../engine/company';
 import { featureOn } from '../../engine/features';
 import {
-  EVENT_TEXT, HOOKS, armAuto, casualOn, eventRedTape, drillLive, expectedBp, hitCount, hotFaces, isFrontierRaid, multiplierCost, raidStickers, setAutoMultiplier, setMultiplier, stepsReached,
+  EVENT_TEXT, HOOKS, armAuto, casualOn, eventRedTape, eventsHidden, drillLive, expectedBp, hitCount, hotFaces, isFrontierRaid, multiplierCost, raidStickers, setAutoMultiplier, setMultiplier, stepsReached,
   type AutoMultiplier, type HeadlineId, type MultiplierChoice,
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
@@ -21,7 +21,7 @@ const headlineOf = (instance: string): HeadlineId => (instance.split('@')[0] as 
 /** Whether the raid layer shows for this company right now. */
 export function eventRaidOn(c: CompanyState): boolean {
   const ev = c.liveEvents;
-  return featureOn('liveEvents') && !!ev?.instance && !!c.raid && isFrontierRaid(c);
+  return featureOn('liveEvents') && !!ev?.instance && !!c.raid && isFrontierRaid(c) && !eventsHidden(c);
 }
 /** Auto's roll arms the Multiplier from the six faces first (RaidView calls this before `rollDie` under autopilot). */
 export function armForAuto(c: CompanyState): CompanyState {
@@ -72,7 +72,7 @@ export function EventRaidStrip({ company, act }: { company: CompanyState; act: A
   const step = stepsReached(ev), hits = hitCount(faces), exp = expectedBp(faces, ev);
   return <section className="le-strip" aria-label={`${text.name} on this board`}>
     <div className="le-strip-head">
-      <button type="button" className="le-strip-name" onClick={() => openEvents('week')}>
+      <button type="button" className="le-strip-name" onClick={() => openEvents('week', 'Raid')}>
         <b>{text.name}</b><span><BpIcon size={14} />{Math.round(ev.bp).toLocaleString('en-US')} BP · step {step} of {ev.steps}</span>
       </button>
       {drill && <span className="le-badge drill" title="Every corner pays ×3 and every sticker drops a stub">Fire Drill</span>}

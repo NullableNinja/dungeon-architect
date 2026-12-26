@@ -15,7 +15,7 @@ export function TodaysJobMemoEntry({ company, act }: { company: CompanyState; ac
   if (!job) return null;
   return <div className="le-card job le-memo-job" data-testid="todays-job">
     <span className="le-job-icon" aria-hidden="true">✓</span>
-    <button type="button" className="le-memo-open" onClick={() => openEvents('week')} aria-label={`Today's Job: ${job.text}, ${job.progress} of ${job.target}. Open Events`}>
+    <button type="button" className="le-memo-open" onClick={() => openEvents('week', 'Memo')} aria-label={`Today's Job: ${job.text}, ${job.progress} of ${job.target}. Open Events`}>
       <b>Today's Job · {job.progress} of {job.target}</b><small>{job.text} · 400 BP + 5 Red Tape</small>
     </button>
     {job.done && <KitButton variant="outline" onClick={() => act(c => claimJob(c, job.index), 'milestone')}>Claim</KitButton>}

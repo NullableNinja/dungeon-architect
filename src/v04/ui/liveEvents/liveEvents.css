@@ -169,3 +169,4 @@
 .le-strip-row .le-faces { flex: 1; margin: 0; gap: 3px; }
 .le-strip .le-mult { min-height: 36px; padding: 0 8px; gap: 4px; }
 .le-strip .le-mult > span { font-size: var(--t-caption); }
+.le-tape small { font-weight: 700; font-size: var(--t-caption); }
