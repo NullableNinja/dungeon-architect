@@ -7,14 +7,14 @@ import { Suspense, lazy, useEffect, useMemo, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { featureOn } from '../../engine/features';
 import { HOOKS } from '../../engine/liveEvents/config';
-import { EVENT_TEXT } from '../../engine/liveEvents/names';
+import { STICKER_TEXT } from '../../engine/liveEvents/stickerText';
 import { drillLive } from '../../engine/liveEvents/drill';
 import { autoPick, expectedBp, hotFaces, isFrontierRaid, raidStickers } from '../../engine/liveEvents/hooks';
 import { casualOn, eventsHidden } from '../../engine/liveEvents/plugins';
 import { eventRedTape } from '../../engine/liveEvents/bank';
 import type { HeadlineId } from '../../engine/liveEvents/calendar';
 import type { Act } from '../act';
-import { BinIcon } from './icons';
+import { BinIcon } from './binIcon';
 import { JACKPOT_ART, STICKER_ART } from './art';
 import { eventSfx, eventSfxReady, useEventCue } from './sound';
 import { nowClock } from './store';
@@ -51,7 +51,7 @@ export function useStickerDecor(c: CompanyState): ((tile: number) => ReactNode) 
   useEffect(() => { if (slipKey) eventSfx('tray_slip'); }, [slipKey]);
   return useMemo(() => {
     if (!stickers) return undefined;
-    const text = EVENT_TEXT[headlineOf(instance)];
+    const text = STICKER_TEXT[headlineOf(instance)];
     return (tile: number) => {
       const jackpot = tile === stickers.jackpot, sticker = stickers.tiles.includes(tile);
       const float = hit && hitKey && hit.tile === tile ? <span key={hitKey} className="le-float" aria-hidden="true">+{Math.round(hit.bp)}{hit.mult > 1 ? ` ×${hit.mult}` : ''}</span> : null;
