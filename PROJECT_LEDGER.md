@@ -6148,3 +6148,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
 - `resolveRaidBattle` wraps its `fileDowned` company in `bestiaryAfterBattle(…, result)`. No change without the slice.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-005.md).
+
+<!-- change: 20261226-claude-v1-e4-006 -->
+### 20261226-claude-v1-e4-006 — Bestiary hook: raid end in outcomeHooks.ts, and the hook tests (burst 2d)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- `afterRaid` (the Package A seam) ends with `bestiaryAfterRaid(…, r, before)`.
+- Tests: no-op without the slice (hire, a whole raid; with the slice the dungeons play out identically); tavern hire; Merger (merged, grade, layer 4, fresh); a battle's sick days and killing blows; six real frontier raids from the 1h save (posted ≤ wins, credited gold equals the gold paid within rounding); a seated win from `state-director`.
+- Evidence: tsc 0; `npx vitest run` 196 files passed, 34 skipped; 2601 tests passed, 180 skipped; `tests/bestiary` 29 passed. LONG_GUARDS run: see the hand-back.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-006.md).
