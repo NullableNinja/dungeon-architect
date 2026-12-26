@@ -192,3 +192,25 @@ describe('the data contract', () => {
     expect(new Set(COACH_MARKS.map(m => m.id)).size).toBe(COACH_MARKS.length);
   });
 });
+
+describe('slice 2 additions', () => {
+  beforeEach(() => { FEATURES.intro = true; });
+  afterEach(() => { FEATURES.intro = false; });
+  it('closing the outcome card counts as closing the results (b2) and clear (b9) ceremonies', () => {
+    let c = playRaid(markIntro(fresh(), BEAT_CARDS.premise), true);
+    expect(introBeat(c)).toBe('b2');
+    c = introSync({ ...c, lastOutcome: null });
+    expect(introBeat(c)).toBe('b3');
+    c = introSync(withD1(playRaid(c, true), { cleared: true }));
+    expect(introBeat(c)).toBe('b9');
+    c = introSync({ ...c, lastOutcome: null });
+    expect(introBeat(c)).toBe('b9c');
+  });
+  it('the supervisor’s coach mark waits past its beat until shown', () => {
+    let c = introSync(withD1({ ...markIntro(fresh(), BEAT_CARDS.premise), lastOutcome: null }, { cleared: true, raidsWon: 5 }));
+    c = markIntro(c, BEAT_CARDS.story);
+    expect(introBeat(c)).toBe('b11');
+    expect(dueCoach(c)?.id).toBe('b9.supervisor');
+    expect(dueCoach(markIntro(c, 'b9.supervisor'))).toBeNull();
+  });
+});

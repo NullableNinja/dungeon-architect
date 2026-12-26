@@ -6128,3 +6128,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e6-003 — E6: the walkthrough wired into the app (lead-owned hooks, separate commit)
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`.
 - `save.ts` registers `repairIntro`; `V04App` runs `introSync` after every action and mounts `<IntroLayer>` in the hub and in raid mode; `tests/v1-system-lint.test.ts` adds `ui/intro` to the token-only system dirs. All no-ops with the `intro` switch off. Status: READY FOR REVIEW by the lead. [Work log](worklogs/claude/20261226-claude-v1-e6-003.md).
+
+<!-- change: 20261226-claude-v1-e6-004 -->
+### 20261226-claude-v1-e6-004 — E6 slices 2–3: the coach-mark API and the walkthrough layer, switch off
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`.
+- `ui/intro/api.ts` is what rooms call: `introTarget('roll')` on the real control, `introAllows` / `introTabVisible` before drawing a hidden thing, optional `introMark`. `ui/intro/IntroLayer.tsx` draws the premise card, the story memo, one coach mark at a time, "Tour n of 12 · Skip tour" and the Skip sheet, in the kit look, tokens only. Engine: coach marks carry `closeOn`/`waits`; closing the outcome card closes the b2/b9 ceremonies.
+- Evidence: `npx tsc --noEmit` 0; full vitest 2590 passed / 180 skipped; intro tests 17 passed; system lint green; phone e2e (`--trace off`) first-session, tabs, town, results, raid-room 42 passed; 390×844 shots of a local build with the switch on (premise, raid-mode chip, Skip sheet).
+- Open: rooms add their `data-intro` targets and `introAllows` checks (S2–S7, K1); hook list sent to the lead (the orchestrator session was inactive). Status: READY FOR REVIEW. [Work log](worklogs/claude/20261226-claude-v1-e6-004.md).
