@@ -5510,3 +5510,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - the D1 intro timing (b9 and b11);
   - the orchestrator's rulings.
 - The economy cycle length is still pending. `validate.py` PASS; no page errors. [Work log](worklogs/claude/20261226-claude-bestiary-002.md).
+
+<!-- change: 20261226-claude-bestiary-003 -->
+### 20261226-claude-bestiary-003 — D1 intro adopts the story beat (b9c) and the shipped D1 parties
+- Date: 2026-12-26 UTC. Actor: Claude (Bestiary + story designer). Doc 75 §10 updated; docs only. [Work log](worklogs/claude/20261226-claude-bestiary-003.md).

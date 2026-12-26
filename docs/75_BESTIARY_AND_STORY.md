@@ -341,7 +341,7 @@ estimated from the save's company totals until they exist.
   Files move as a [Tommy] decision; Lane 5 will design the Memo so it works either way. Asked for the prose in sheets and
   links to the monster file (both done).
 - **Monetization.** 610 works if cycle one is 15 weeks or more; agrees on Emeritus, the Top Floor rule and no shop links.
-- **Intro designer.** Sent the b9 and b11 timing (§6). I replied with the D1 beat, the narrator and the consistency notes.
+- **Intro designer.** Sent the b9 and b11 timing (§6), then adopted the beat at `claude/intro-d1` fb778cd. It is now beat b9c (after the clear ceremony and Mosswick Dampwell, before the soft wall and the Ready card; skippable; Continue only). The intro now uses the shipped D1 parties, so no new posters are needed. Their b0 premise is unchanged: whether to add the Chairman line there is for the narrative owner and Tommy.
 - **Economy.** No reply yet; followed up on the cycle length and the grade unlock dungeons.
 
 Amounts stay "draft" until the economy designer confirms the cycle length.
