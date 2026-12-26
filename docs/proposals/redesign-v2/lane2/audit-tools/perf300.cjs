@@ -1,0 +1,44 @@
+const L = require('./lib.cjs');
+(async () => {
+  const { browser, page } = await L.open('20h'); page.setDefaultTimeout(15000);
+  await L.closeAway(page);
+  const cdp = await page.context().newCDPSession(page);
+  await page.evaluate(() => { window.__lt = []; new PerformanceObserver(l => l.getEntries().forEach(e => window.__lt.push(e.duration))).observe({ type: 'longtask' }); });
+  const measure = async (label, fn) => {
+    await page.evaluate(() => { window.__lt = []; });
+    try { await fn(); } catch (e) { console.log('FAIL', label, e.message.split('\n')[0]); }
+    await page.waitForTimeout(3000);
+    const r = await page.evaluate(() => ({ nodes: document.getElementsByTagName('*').length, max: Math.round(Math.max(0, ...window.__lt)), total: Math.round(window.__lt.reduce((a, b) => a + b, 0)), n: window.__lt.length }));
+    console.log(JSON.stringify({ label, ...r }));
+  };
+  const nav = n => page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: new RegExp('^' + n, 'i') }).tap();
+  await nav('Crew'); await page.waitForTimeout(1000); await L.closeAway(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.locator('[data-staff-dock]').tap(); await page.waitForTimeout(800);
+  await measure('staff-every-desk-confirm (30→306)', () => page.getByRole('dialog').getByRole('button', { name: /^Hire 276/ }).tap());
+  await page.waitForTimeout(4000); await L.closeAway(page);
+  await L.shot(page, 'b-crew-20h-306');
+  console.log((await L.text(page)).slice(0, 300));
+  await measure('crew-reopen-306', async () => { await nav('Town'); await page.waitForTimeout(1500); await nav('Crew'); });
+  await L.closeAway(page);
+  await measure('scroll-306', async () => { for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 600); await page.waitForTimeout(150); } });
+  await L.shot(page, 'b-crew-20h-306-scrolled');
+  await measure('sort-type-306', async () => { await page.locator('[data-crew-sort]').tap(); await page.waitForTimeout(400); await page.locator('[data-opt="type"]').tap(); });
+  await measure('file-open-306', () => page.locator('[data-monster-tile]').first().tap());
+  await L.shot(page, 'b-file-306');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+  await measure('select-306', () => page.getByRole('button', { name: /^Select$/ }).tap());
+  await page.getByRole('button', { name: /^Done$/ }).tap().catch(()=>{});
+  await measure('actions-automerge-menu', () => page.locator('[data-crew-actions]').tap());
+  await L.shot(page, 'b-crew-306-actions');
+  console.log(await page.evaluate(() => document.querySelector('[role=menu]')?.innerText.replace(/\n+/g,' | ')));
+  await page.keyboard.press('Escape');
+  await measure('staffing-plan-306', async () => { await page.locator('[data-crew-actions]').tap(); await page.waitForTimeout(300); await page.getByRole('menuitem', { name: /Staffing plan/ }).tap(); });
+  await measure('arrange-306', () => page.locator('[data-arrange-open]').tap());
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+  await measure('dungeons-306', () => nav('Dungeons'));
+  await L.closeAway(page);
+  await L.shot(page, 'b-dungeons-20h-306');
+  console.log(JSON.stringify(await L.buttons(page)).slice(0, 1500));
+  await browser.close();
+})();

@@ -5517,3 +5517,51 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-017 -->
 ### 20261226-claude-redesign-orch-017 — Redesign v2 phase 3: merge Lane 1 (core loop)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane1` @ 67c39b9 (folder `docs/proposals/redesign-v2/lane1`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-017.md).
+
+<!-- change: 20261226-claude-redesign-l2-001 -->
+### 20261226-claude-redesign-l2-001 — Redesign v2 Lane 2: the crew rooms audit (before)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change; version unchanged.
+- [Audit](docs/proposals/redesign-v2/lane2/AUDIT.md): Crew, the monster file, the Tavern, Staffing, Temp Agency and interim supervisors on v0.30.0 at 390×844 (fresh, 3 h, 20 h, state-temps). 36 confusions, taps for 8 tasks, render cost at 4× CPU (306 monsters: Crew re-open 298 ms, file 271 ms, Arrange posts 1,739 nodes). 40 before screens.
+- The 20 h save holds 30 monsters and 306 desks, not ~300 monsters. [Work log](worklogs/claude/20261226-claude-redesign-l2-001.md).
+
+<!-- change: 20261226-claude-redesign-l2-002 -->
+### 20261226-claude-redesign-l2-002 — Redesign v2 Lane 2: prototype data from the golden saves
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- `docs/proposals/redesign-v2/lane2/tools/lane2.data.ts` computes `shared/lane2-data.js` from fresh, 3h, 20h, state-temps and 20h after Staff every desk (306 monsters) with the v0.30.0 engine; 201 monster looks and 36 gear icons copied from `src/v04/art/v05/`. Cross-checked against the live screens (836 gold / 76 a hire / −39% auto-merge on 3h). 20h-306 auto-merge: 104 Mergers, power 2.01M → 0.95M, fees 467K. [Work log](worklogs/claude/20261226-claude-redesign-l2-002.md).
+
+<!-- change: 20261226-claude-redesign-l2-003 -->
+### 20261226-claude-redesign-l2-003 — Redesign v2 Lane 2: kit merged; Crew and Monster file prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- Merged `claude/redesign-v2` (kit + LANGUAGE.md v1); ledger conflict kept both histories. New `lane2/crew/` and `lane2/monster-file/` from the kit template with real save numbers, plus `lane2/shared/` model/UI/CSS. Proposals for Tommy marked P-L2-1 (fill frontier + 6 per cleared dungeon) and P-L2-2 (recommend only merges that empty no post). Kit live checks pass except the Crew grid's word count (soft). [Work log](worklogs/claude/20261226-claude-redesign-l2-003.md).
+
+<!-- change: 20261226-claude-redesign-l2-004 -->
+### 20261226-claude-redesign-l2-004 — Redesign v2 Lane 2: Tavern, Staffing and Temp Agency prototypes; performance before → after
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only; no `src/` change.
+- All five Lane 2 rooms now exist under `docs/proposals/redesign-v2/lane2/` (crew, monster-file, tavern, staffing, temp-agency) with real save numbers, before/after, annotations and connected flows. Kit live checks pass on every state (words-in-view soft checks noted). [PERF.md](docs/proposals/redesign-v2/lane2/PERF.md): Crew at 306 crew 554 nodes / 0 ms long task at CPU ×4 (live 1,304 / 298 ms); drag board 186 nodes (live 1,132). Proposals for Tommy: P-L2-1, P-L2-2, P-L2-3. [Work log](worklogs/claude/20261226-claude-redesign-l2-004.md).
+
+<!-- change: 20261226-claude-redesign-l2-005 -->
+### 20261226-claude-redesign-l2-005 — Redesign v2 Lane 2: review round 0 fixes (glossary, L1 lock chip, kit classes)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- Merged `claude/redesign-v2` 3637b58 (both ledger histories kept). Applied orch-008: no banned words on screen (staff, desk, employee), level as "Lv N" plus the L1 lock chip, kit `.k-tile` / `.k-hero--row` / `k-titled`, "Fill every paying post". `kit/tools/review.cjs`: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-005.md).
+
+<!-- change: 20261226-claude-redesign-l2-006 -->
+### 20261226-claude-redesign-l2-006 — Redesign v2 Lane 2: the decided staffing hand-off (#d=n) and honest tap counts
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- `lane2/staffing/#d=<n>` opens the Posts sheet over the Dungeons board with that dungeon highlighted and a "‹ Dungeon n" back (ROOMS.md hand-off). Free dock steps act in one tap; ✓ tiles open the file on Merge; the file posts an idle monster in one tap; taps recounted from Home. review.cjs: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-006.md).
+
+<!-- change: 20261226-claude-redesign-l2-007 -->
+### 20261226-claude-redesign-l2-007 — Redesign v2 Lane 2: merge review round 1 (clean)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Merges `claude/redesign-v2` f53e656; both ledger histories kept. review.cjs with the round 1 rules: lane 2's 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-007.md).
+
+<!-- change: 20261226-claude-redesign-l2-008 -->
+### 20261226-claude-redesign-l2-008 — Redesign v2 Lane 2: review rounds 0–1 closed (ladder lock chips, full Defend, one-line intros)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
+- Level-cap and grade lock chips on the draft ladder (marked "draft numbers"), full Defend where the room has no tomato, "Fill every post" / "Hire #25" / "Posts sheet", one-line Posts and Temp Agency intros with the rules behind "?". review.cjs: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-008.md).
+
+<!-- change: 20261226-claude-redesign-l2-009 -->
+### 20261226-claude-redesign-l2-009 — Redesign v2 Lane 2: grade rungs match lane 3 (draft)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only. Draft grade unlocks common D1 … epic D5, legendary D7, mythic D10, absurd D13, as lane 3; full Defend confirmed on the monster file. [Work log](worklogs/claude/20261226-claude-redesign-l2-009.md).
+
+<!-- change: 20261226-claude-redesign-orch-018 -->
+### 20261226-claude-redesign-orch-018 — Redesign v2 phase 3: merge Lane 2 (crew)
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane2` @ 7e52183 (folder `docs/proposals/redesign-v2/lane2`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-018.md).
