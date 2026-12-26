@@ -87,11 +87,10 @@ describe('switch on (option D): the magnitude ladder', () => {
     expect(levelCost(c, 'rank', 'nope', 5)).toBe(attributeCost(5, c.rank)); // unknown id: no throw
     expect(levelCost(c, 'rank', 'might', 1)).toBe(0);
   });
-  it('training: rank r is priced at Dungeon 2r − 3 (rank 1–2 at D1)', () => {
+  it('training: rank r is priced at Dungeon r up to rank 3, then 2r − 3 (rank 4 → D5, 8 → D13)', () => {
     on();
-    expect(attributeCost(5, 2) / attributeCost(5, 1)).toBeCloseTo(1, 6);
-    expect(attributeCost(5, 3) / attributeCost(5, 1) / (magnitude(3) / magnitude(1))).toBeCloseTo(1, 2);
-    expect(attributeCost(5, 8) / attributeCost(5, 1) / (magnitude(13) / magnitude(1))).toBeCloseTo(1, 2);
+    const at = (r: number, n: number) => expect(attributeCost(5, r) / attributeCost(5, 1) / (magnitude(n) / magnitude(1))).toBeCloseTo(1, 2);
+    at(2, 2); at(3, 3); at(4, 5); at(8, 13);
   });
 });
 
