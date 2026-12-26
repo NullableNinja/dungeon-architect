@@ -6425,3 +6425,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
 - New: `tools/sim/econV2Play.ts` and `tests/econv2-play-guard.test.ts` (LONG_GUARDS, 8 seeds, 40 h). G3 on df8d923: 60–80% reads win 79.4%, ≥ 80% reads 83.4%, pooled 81.5%.
 - G2: no frontier ever has over 29% of its items at the wall before it is cleared. Sent to the lead and the designer. [Work log](worklogs/claude/20261226-claude-v1-q2-014.md).
+
+<!-- change: 20261226-claude-v1-q2-015 -->
+### 20261226-claude-v1-q2-015 — Q2: econV2 + currencyMerge together: smoke 93.8% (over 92); the dedicated player starves up to 7 h under v2
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- The combination that ships, run on a scratch merge with E9 b429fa4: the 8–12 h band reads roaming 93.8% (v2 alone: 91.6).
+- Package B with v2 alone: the longest gold-starved stretch is 155–435 min, against a guard of ≤ 90.
+- Both are held as todos and reported to E1b and the lead. [Work log](worklogs/claude/20261226-claude-v1-q2-015.md).

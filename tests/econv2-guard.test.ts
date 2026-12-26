@@ -245,6 +245,13 @@ describe('economy v2 wave 2, still to come', () => {
   // past the wall before it was cleared, and none from D15 on: the player moves on before the wall shows. Lead/designer.
   it.todo('G2 wall on time in play: the soft wall shows at the frontier before each Dn is cleared (not reached on df8d923; lead and designer to rule)');
   // G3 is live in tests/econv2-play-guard.test.ts (LONG_GUARDS).
+  // Doc 44's Package B guard, kept under v2 (doc 70 §4 re-rules only its gold cap). Measured with the switch on,
+  // dedicatedStudy, 4 seeds, 20 h, df8d923: longest starved stretch 155–435 min (guard ≤ 90), desks at 8 h 89.2–100%
+  // (guard ≥ 90). With currencyMerge also on: 183–324 min. Reported to E1b and the lead.
+  it.todo('Package B under v2: the dedicated player is never gold-starved over 90 min and fills ≥ 90% of its desks at 8 h and 20 h (fails on df8d923)');
+  // With econV2 + currencyMerge both on (E9 b429fa4 merged), the 8–12 h band reads roaming 93.8%, dedicated 87.6%: the
+  // merge's +2 points take roaming over the smoke cap (92). v2 alone: 91.6 / 84.6. Reported to the lead.
+  it.todo('smoke band with currencyMerge on too: frontier win 75–92% at 8–12 h (roaming 93.8% on df8d923 + E9 b429fa4)');
   it.todo('G4 caps and grades: no source lifts monster level, gear level or rank past the dungeon caps, or a grade past its unlock (E8\'s capsFor / gradesFor)');
   it.todo('a maxed dungeon keeps levelling: power rises in every 30 min of play once every cap is hit');
 });
