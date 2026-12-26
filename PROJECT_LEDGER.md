@@ -5421,3 +5421,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l4-002 — Redesign v2 Lane 4: real numbers from the golden saves for the prototypes
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Docs/proposals only; no src/ change.
 - `docs/proposals/redesign-v2/lane4/data/extract.ts` (own vitest config) reads five golden saves through the engine; `lane4/shared/data.js` feeds the static prototypes. Audit S5: the Buyout's "Directors N of 6" is stale (13 Lords). [Work log](worklogs/claude/20261226-claude-redesign-l4-002.md).
+
+<!-- change: 20261226-claude-redesign-l4-003 -->
+### 20261226-claude-redesign-l4-003 — Redesign v2 Lane 4: HQ and Boardroom prototypes on the kit
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (kit merged from `claude/redesign-v2`). Design phase; no src/ change.
+- `docs/proposals/redesign-v2/lane4/hq/` (one hub; Career sheet; promotion ceremony) and `lane4/boardroom/` (on the board vs in a chair, why the pick, counters on polaroids). No rule change. [Work log](worklogs/claude/20261226-claude-redesign-l4-003.md).
