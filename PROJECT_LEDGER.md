@@ -7758,3 +7758,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-014 -->
 ### 20261226-claude-music-014 — E7: profiler options for Q3's sound-on long-task hunt
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E7 (own tool) (told). `tools/music/cpu-profile.mjs` gains SAVE (golden save), SOUND, SPEED (game speed) and BYFILE (per-source-file and per-audio-function self time, against the dev server). These are the commands sent to Q3 to reproduce the 20 h raid profiles. Ran on the 20 h save at 1× and 4×, with sound and music on and off; the numbers are in music-013's hand-back. [Work log](worklogs/claude/20261226-claude-music-014.md).
+
+<!-- change: 20261226-claude-music-015 -->
+### 20261226-claude-music-015 — E7: the season finale's sound goes back to E3c
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E3c (season) (told). This removes music-004's `useCue('season_finale')` in `SeasonScreen.tsx`'s YearInReview. E3c now plays the finale itself, with `season_fanfare` plus `cue('season_finale', { musicOnly: true })` (`claude/v1-e3c` 7fc9fec9), so keeping both would double the moment. The `useMusicRoute('events')` line stays. tsc 0; the season vitest files: 37 passed, 1 known slow import timeout, fixed on `claude/v1-e3c` 34eee8f3 with a 20 s timeout. [Work log](worklogs/claude/20261226-claude-music-015.md).
