@@ -99,3 +99,22 @@ describe('the season room', () => {
     expect(getSeason(u.out.c)!.pendingFinale).toBeUndefined();
   });
 });
+
+describe('the one-line mount', () => {
+  it('the preview clock reads Season 1 before it opens, and agrees with the real date after', async () => {
+    const { seasonDay } = await import('../src/v04/ui/liveEvents/season/SeasonRoom');
+    const before = new Date(2026, 11, 26, 12), after = new Date(2027, 0, 5, 12);
+    expect(seasonDay(before, true)).toBe(S1);
+    expect(seasonDay(before, false)).toBe(S1 - 2);
+    expect(seasonDay(after, true)).toBe(seasonDay(after, false));
+  });
+  it('SeasonRoom starts the season for a company whose events have started', async () => {
+    const { SeasonRoom } = await import('../src/v04/ui/liveEvents/season/SeasonRoom');
+    let out = base();
+    function H() { const [c, set] = useState(out); out = c; return <SeasonRoom company={c} onChange={set} now={new Date(2027, 0, 5, 12).getTime()} />; }
+    host = document.createElement('div'); document.body.append(host);
+    act(() => createRoot(host!).render(<H />));
+    expect(getSeason(out)?.season).toBe(1);
+    expect(host.querySelector('[data-season-room="1"]')).toBeTruthy();
+  });
+});

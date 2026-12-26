@@ -6234,3 +6234,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `features.ts` taken from `claude/v1-build`; ledger kept both sides.
 - `npx tsc --noEmit`: 0; season, live-events and lint tests: 78 passed.
 - [Work log](worklogs/claude/20261226-claude-e3c-003.md).
+
+<!-- change: 20261226-claude-e3c-004 -->
+### 20261226-claude-e3c-004 — E3c: SeasonRoom one-line mount and the preview season clock
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review; waiting on E3's hub to mount it.
+- `ui/liveEvents/season/SeasonRoom.tsx`: `SeasonRoom` reads the date and ticks the season; `SeasonCard` for the hub. In the preview build only, days before Season 1 read as 28 Dec so the season is playable today; the real game is unaffected.
+- `tests/v1-season-ui.test.tsx`: 9 passed. `npx tsc --noEmit`: 0. Full vitest: 197 files, 2,634 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-004.md).
