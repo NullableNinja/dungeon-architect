@@ -10149,3 +10149,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-030 — demo refresh: H1 h1-018 (the loss fix leads after Back to the dungeon), S6's Risky ruling (s6-027, unblocks 1edd0524), v1-ui, E4b
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged h1 @ 7b681e49, v1-ui, e4b and s6 @ a52a7c6e. whatNext combines H1's lossWaiting guard with S6's ordering (Risky leads with the best fix; otherwise a free power fix leads before chores). Nothing held back.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-030.md).
+
+<!-- change: 20261226-claude-v1-town-029 -->
+### 20261226-claude-v1-town-029 — Tommy: Competitor Analysis is a Town place; Case Files and Board Meeting in the Directory
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's urgent request.
+- The Competitor Analysis place shows the visit or the vouchers. It is a to-do when a report waits or a visit can start. Go in opens it in the Company room until S5 gives it a room.
+- New Directory rows for Case Files and Board Meeting, with badges. The Boardroom place no longer double-counts envelopes.
+- Gates: tsc 0; vitest 3,702 passed; town e2e green. [Work log](worklogs/claude/20261226-claude-v1-town-029.md).
