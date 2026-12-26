@@ -6529,3 +6529,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3).
 - Mock-up | before | after shots regenerated.
 - Gates: tsc 0; phone e2e 155 passed / 1 skipped; vitest 2,638 passed / 2 failed / 180 skipped. The 2 failures (art-int-scenes, ca1-art-wiring) also fail on `claude/v1-build` 8242518 alone. [Work log](worklogs/claude/20261226-claude-v1-s3-011.md).
+
+<!-- change: 20261226-claude-v1-s3-012 -->
+### 20261226-claude-v1-s3-012 — S3: E8 cap read-outs in Crew, the file, Mergers, contracts and the Tavern; two contrast fixes
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- `ui/crew/caps.ts` stubs E8's `whyCapped`, `crewGradeOpen` and `monsterFrozen` until engine/caps.ts lands (one-line swap). They feed:
+  - `Row.capNote` (card foot and file);
+  - the Merger reasons and stamps;
+  - contract Sign gating;
+  - the Tavern tier line.
+- `.cr-count` and `.sb-chip` meet AA through `--ink-strong`. Caps off: no visible change. [Work log](worklogs/claude/20261226-claude-v1-s3-012.md).

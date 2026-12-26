@@ -25,7 +25,7 @@
   font: 800 var(--t-body)/1.1 var(--f-body); box-shadow: var(--lift-keyline); cursor: pointer; }
 .cr-chip[aria-pressed='true'] { background: var(--surface-sheet); color: var(--ds-text); box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1); }
 .cr-tools > .cr-select { min-height: 48px; border-radius: var(--r-card); padding: 0 var(--s3); font: 800 var(--t-title)/1 var(--f-body); color: var(--ds-text); }
-.cr-count { min-width: 22px; padding: 2px 6px; border-radius: var(--r-pill); background: var(--tint-ink); font: 900 var(--t-caption)/1.2 var(--f-body); text-align: center; }
+.cr-count { min-width: 22px; padding: 2px 6px; border-radius: var(--r-pill); background: var(--tint-ink); color: var(--ink-strong); font: 900 var(--t-caption)/1.2 var(--f-body); text-align: center; } /* AA on the tint (was 3.97) */
 .cr-note, .cr-caption { margin: 0; font: 600 var(--t-caption)/1.35 var(--f-body); color: var(--ds-text-2); }
 .cr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
 .cr-cell { min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 178px; } /* docs/47 §8: offscreen cards skip layout */
@@ -250,3 +250,8 @@
 .v72-rebalance input:disabled { opacity: .5; cursor: not-allowed; }
 .v72-rebalance input:focus-visible { outline: 3px solid var(--role-select); outline-offset: -8px; }
 .v72-temps-note .v6h-term-word { min-width: var(--tap); min-height: var(--tap); }
+
+/* ---------------------------------------------------------------- E8's cap lines (doc 70 §3.6.4–5): the file, the contracts */
+.fl-capwhy.is-frozen { font-weight: 900; }
+.fl-capwhy { margin: 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--role-danger-ink); }
+.v7-contract-shut { display: block; margin-top: 2px; font: 800 var(--t-caption)/1.3 var(--f-body); color: var(--role-danger-ink); }
