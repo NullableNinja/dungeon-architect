@@ -6997,3 +6997,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (K1).
 - Both components accept `children` (overlays), `className` and `...rest`. The rest props, typed `TileRest` (data-*, aria, handlers), are spread last.
 - **Gates:** tsc 0; K1 tests 29/29; axe on the gallery clean; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-009.md).
+
+<!-- change: 20261226-claude-v1-s3-012 -->
+### 20261226-claude-v1-s3-012 — S3: E8 cap read-outs in Crew, the file, Mergers, contracts and the Tavern; two contrast fixes
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- `ui/crew/caps.ts` stubs E8's `whyCapped`, `crewGradeOpen` and `monsterFrozen` until engine/caps.ts lands (one-line swap). They feed:
+  - `Row.capNote` (card foot and file);
+  - the Merger reasons and stamps;
+  - contract Sign gating;
+  - the Tavern tier line.
+- `.cr-count` and `.sb-chip` meet AA through `--ink-strong`. Caps off: no visible change. [Work log](worklogs/claude/20261226-claude-v1-s3-012.md).
+
+<!-- change: 20261226-claude-v1-s3-013 -->
+### 20261226-claude-v1-s3-013 — merge `claude/v1-ui` (3a21ea0) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-013.md).
