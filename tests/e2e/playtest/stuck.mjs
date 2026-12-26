@@ -22,13 +22,19 @@ async function readAdvice(page) {
   }, HINT_LINES.source);
 }
 
-export async function stuckWalk({ url, out, build, seed }) {
-  const j = new Journal(out, { scenario: 'stuck', build, seed, losses: LOSSES, minutes: MINUTES });
-  const p = await phone({ url, seed });
+/**
+ * `save`: start from a save (a fixture name or a path, e.g. a previous run's stuck-save.json) instead of a new company.
+ * `clearAt`: pass/fail mode — stop at the first win in that dungeon. The result says how many losses came before it and
+ * whether any advice (statement or Menu) pointed at training or promotion.
+ */
+export async function stuckWalk({ url, out, build, seed, save = null, clearAt = null }) {
+  const j = new Journal(out, { scenario: save ? `stuck from ${save.split('/').pop()}` : 'stuck', build, seed, save, clearAt, losses: LOSSES, minutes: MINUTES });
+  const p = await phone({ url, seed, save });
   const { page } = p;
   const bot = new FirstTimer(page, j, { label: 'stuck' });
   const t0 = Date.now();
-  let streak = 0, streakDungeon = null, handled = -1, turns = 0, stuck = null;
+  let streak = 0, streakDungeon = null, handled = -1, turns = 0, stuck = null, cleared = null, trainAdvised = false;
+  const TRAIN = /train|promot|attribute|company level|upgrade toward/i;
   const lossLog = [];
   // Hook the statement: before the first-timer moves on, read the advice and act on it as a reading player would.
   const moveOn = bot.outcome.bind(bot);
@@ -39,9 +45,13 @@ export async function stuckWalk({ url, out, build, seed }) {
     handled = raids;
     const d = c.lastOutcome?.dungeon ?? c.raid?.dungeon ?? c.dungeons.length;
     const isWin = /raid repelled|repelled\./i.test(o.text) && !/got away/i.test(o.text);
-    if (isWin) { streak = 0; streakDungeon = null; return moveOn(c, o, back); }
+    if (isWin) {
+      if (clearAt && d === clearAt && !cleared) { cleared = { dungeon: d, lossesBefore: streakDungeon === d ? streak : 0, min: +((Date.now() - t0) / 60000).toFixed(1) }; await j.step(page, `WIN at D${d} after ${cleared.lossesBefore} losses in a row`, { flag: 'note' }); }
+      streak = 0; streakDungeon = null; return moveOn(c, o, back);
+    }
     streak = streakDungeon === d ? streak + 1 : 1; streakDungeon = d;
     const advice = await readAdvice(page);
+    if (advice.some(a => TRAIN.test(a))) trainAdvised = true;
     const entry = { raids: c.counters?.raids, dungeon: d, streak, advice, state: stateLine(c), min: +((Date.now() - t0) / 60000).toFixed(1) };
     await j.step(page, `Loss ${streak} in a row at D${d}: the statement says`, { flag: streak >= 3 ? 'confused' : 'note', detail: advice.join(' | ') });
     // The statement's fix, if the player can take it now (its "Do it").
@@ -57,6 +67,7 @@ export async function stuckWalk({ url, out, build, seed }) {
       await menu.first().tap().catch(() => {}); await sleep(600);
       const card = page.locator('[data-next-answer]');
       if (await card.isVisible().catch(() => false)) {
+        if (TRAIN.test(await card.innerText())) trainAdvised = true;
         entry.next = { kind: await card.getAttribute('data-next-answer'), step: await card.getAttribute('data-step'), text: (await card.innerText()).replace(/\s+/g, ' ').slice(0, 240) };
         await j.step(page, `Menu “What should I do next?”: ${entry.next.text.slice(0, 140)}`, { detail: `${entry.next.kind} ${entry.next.step}` });
         const go = card.locator('[data-next-go]');
@@ -70,7 +81,7 @@ export async function stuckWalk({ url, out, build, seed }) {
     return true;
   };
   await j.step(page, 'Fresh company on the preview');
-  while (!stuck && turns++ < 20000 && (Date.now() - t0) / 60000 < MINUTES) {
+  while (!stuck && !cleared && turns++ < 20000 && (Date.now() - t0) / 60000 < MINUTES) {
     let ok;
     try { ok = await Promise.race([bot.turn(), new Promise(r => setTimeout(() => r('timeout'), 90_000))]); } catch (e) { await j.step(page, `Stopped: ${String(e.message).split('\n')[0]}`, { flag: 'bug' }); break; }
     if (ok === 'timeout') await j.step(page, 'A turn hung for 90 s; moving on', { flag: 'note' });
@@ -81,7 +92,9 @@ export async function stuckWalk({ url, out, build, seed }) {
   // Keep the stuck company as a save (same format as tests/fixtures/saves), so the wall can be replayed and its fixes tried.
   const raw = await page.evaluate(k => { window.dispatchEvent(new Event('pagehide')); return localStorage.getItem(k); }, SAVE_KEY).catch(() => null);
   if (raw) writeFileSync(resolve(out, 'stuck-save.json'), raw);
-  j.write({ stuck, lossLog, end: stateLine(c) });
+  const verdict = clearAt ? { pass: !!cleared && cleared.lossesBefore < 4 && trainAdvised, cleared, trainAdvised } : null;
+  if (verdict) await j.step(page, `VERDICT: ${verdict.pass ? 'PASS' : 'FAIL'} — D${clearAt} ${cleared ? `cleared after ${cleared.lossesBefore} losses` : 'not cleared'}; advice ${trainAdvised ? 'did' : 'did not'} point at training`, { flag: verdict.pass ? 'note' : 'dead-end' });
+  j.write({ stuck, cleared, trainAdvised, verdict, lossLog, end: stateLine(c) });
   await p.close();
-  return { stuck, losses: lossLog.length, end: stateLine(c) };
+  return { stuck, cleared, trainAdvised, verdict, losses: lossLog.length, end: stateLine(c) };
 }

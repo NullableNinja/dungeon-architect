@@ -8248,3 +8248,9 @@ Each commit must include at least one new change marker. Include date/time with 
   - **New findings:** Q1-026 to Q1-031.
 - Harness: `stuck.mjs` (play until stuck, keep the save); `phone()` takes a save path; S6-aware golden; the hub found from Town.
 - Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-006.md).
+
+<!-- change: 20261226-claude-v1-q1-007 -->
+### 20261226-claude-v1-q1-007 — Q1 harness: stuck journey from a save, with a pass/fail verdict
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1. Branch `claude/v1-q1`. No product code changed.
+- `run.mjs stuck [save|-] [clearAt]` replays a wall from a saved company, or plays from a fresh one. It stops at the first win in `clearAt`, records the losses before it and whether the advice pointed at training. PASS means fewer than 4 losses and training advised.
+- This is ready for the lead's check of H1's scored advice, once the preview passes `af541d34`. Gates: tsc 0; check_ledger PASS. [Work log](worklogs/claude/20261226-claude-v1-q1-007.md).

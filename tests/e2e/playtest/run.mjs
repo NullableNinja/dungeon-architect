@@ -65,7 +65,8 @@ async function play(name, { auto }) {
 try {
   if (mode === 'new' || mode === 'all') await play('new-hand', { auto: false });
   if (mode === 'auto' || mode === 'all') await play('new-auto', { auto: true });
-  if (mode === 'stuck') summary.scenarios.stuck = await stuckWalk({ url: server.url, out: resolve(OUT, 'stuck'), build, seed: SEED });
+  // stuck [save] [clearAt]: e.g. `stuck docs/qa/v1/journals/02/stuckB-save-af6fb6c9.json 2` = from that wall, pass if D2 clears in < 4 losses with training advised.
+  if (mode === 'stuck') summary.scenarios.stuck = await stuckWalk({ url: server.url, out: resolve(OUT, rest[0] && rest[0] !== '-' ? 'stuck-from-save' : 'stuck'), build, seed: SEED, save: rest[0] && rest[0] !== '-' ? resolve(REPO, rest[0]) : null, clearAt: rest[1] ? Number(rest[1]) : null });
   if (mode === 'hub' || mode === 'all') for (const save of (mode === 'hub' && rest.length ? rest : [null, '3h'])) summary.scenarios[`hub-${save ?? 'new'}`] = await hubWalk({ url: server.url, save, out: resolve(OUT, `hub-${save ?? 'new'}`), build, seed: SEED });
   if (mode === 'golden' || mode === 'all') for (const save of GOLDEN) summary.scenarios[`golden-${save}`] = await goldenWalk({ url: server.url, save, out: resolve(OUT, `golden-${save}`), build, seed: SEED });
 } finally {
