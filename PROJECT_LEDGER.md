@@ -6138,3 +6138,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - New in `src/v04/ui/help/`: the answer (`whatNext.ts`, over the Now cell's ranking; adds raid-in-progress, report, the boss-room loop fix, loss and promotion lines, "All caught up"), a runner, the Menu sheet with search, quick settings and help rows, Handbook chapters of questions with answers first and Go there, and "Where did it go?" with only this build's moves (merge-map rows wait, `live: false`).
 - Found and reported (not S6's paths): a fresh company's free hire is posted in the Mid-boss room while the Mini-boss room stays empty, which keeps the "move a monster" loop going. Evidence: `tests/help-hub.test.tsx` 15 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-001.md).
 
+<!-- change: 20261226-claude-s6-002 -->
+### 20261226-claude-s6-002 — S6: V04App mounts the help hub (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `V04App.tsx` swaps the three-item Menu pop-over for `HelpMenu`; quick settings write the same settings state; the Handbook drawer takes `initial` and `onGo`. The e2e Menu helpers follow the sheet. [Work log](worklogs/claude/20261226-claude-s6-002.md).
+

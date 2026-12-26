@@ -28,7 +28,9 @@ import { DefendButton, DefendFix, EverythingIndex, MainBar, RoomBack, RoomHeader
 import { HqDesk } from './hq/HqDesk'; // Package D §10 + Package C §6: HQ is the calm desk
 import { barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
-import { coinsFor, Hud, Menu, WalletSheet } from './shell/Hud';
+import { coinsFor, Hud, WalletSheet } from './shell/Hud';
+import { HelpMenu } from './help/HelpMenu'; // v1.0 S6: the Menu as the help hub
+import type { PageId } from './help/handbookCore';
 import { TownScreen } from './town/TownScreen';
 import { FirstPaycheck } from './hq/FirstPaycheck'; // Package D §6
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
@@ -181,6 +183,7 @@ export function V04App() {
   const tab = TAB_OF[room]; // the v0.9 tab name of this room (null on Company HQ)
   const [companySection, setCompanySection] = useState<{ id: CompanySection; key: number; from: Room } | null>(null);
   const [shellSheet, setShellSheet] = useState<'briefing' | 'everything' | 'handbook' | null>(null);
+  const [bookPage, setBookPage] = useState<PageId | undefined>(undefined); // v1.0 S6: the Menu's search opens a Handbook page
   const [raidOpen, setRaidOpen] = useState(true);
   // A NEW raid (new seed) opens raid mode; returning to HQ mid-raid stays in HQ until Return.
   const lastRaid = useRef<string | undefined>(undefined);
@@ -507,12 +510,12 @@ export function V04App() {
   const dots: Partial<Record<BarItem, string>> = {
     ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { town: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
   };
-  const menu = <Menu items={[
-    { id: 'settings', label: 'Settings', line: 'Sound, vibration, motion, text size, save code', icon: 'settings', run: () => setSettingsOpen(true) },
-    { id: 'handbook', label: 'Employee Handbook', line: 'How every room works', icon: 'handbook', run: () => setShellSheet('handbook') },
-    { id: 'everything', label: 'Everything, A to Z', line: 'Find any department and where it lives', icon: 'help', run: () => setShellSheet('everything') },
-    // Package C (lead decision): Clock out is retired from the Menu; the welcome-back sheet reports the time away.
-  ]} />;
+  // v1.0 S6 (doc 69 step 6): the Menu is the help hub: search, "What should I do next?", quick settings and the help rooms.
+  // Package C (lead decision): Clock out stays retired from the Menu; the welcome-back sheet reports the time away.
+  const menu = <HelpMenu company={company} act={act} go={go} onSettings={() => setSettingsOpen(true)} onAtoZ={() => setShellSheet('everything')}
+    onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }}
+    quick={{ textSize: settings.textSize, sound: settings.sound, motion: settings.motion ?? motionMode() }}
+    onQuick={patch => setSettings((s: typeof settings) => ({ ...s, ...patch }))} />;
   return <CalmContext.Provider value={calmValue}><main className="v4-app ds-app">
     <ThemeArtVars />{/* v0.9 theme-library art as CSS variables */}
     <RoomBack key={`${room}:${upTo}`} room={room} up={upTo} onUp={up} />{/* v0.10: Back and Escape go up one level once no sheet is open */}
@@ -548,7 +551,7 @@ export function V04App() {
     {/* v0.10: Company HQ's own sheets */}
     <Drawer open={shellSheet === 'briefing'} onClose={() => setShellSheet(null)} title="Daily Shift Briefing"><DailyBriefingPanel company={company} act={act} today={today} /></Drawer>
     <Drawer open={shellSheet === 'everything'} onClose={() => setShellSheet(null)} title="Everything, A to Z"><EverythingIndex company={company} onGo={t => { setShellSheet(null); go(t); }} /></Drawer>
-    <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => setShellSheet(null)} company={company} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
+    <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => { setShellSheet(null); setBookPage(undefined); }} company={company} initial={bookPage} onGo={go} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     <ToastHost collapsed={levelUpLine} />
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
