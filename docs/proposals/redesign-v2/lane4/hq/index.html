@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 4 · Company HQ · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane4.css">
+<style>
+  /* room-only styles: tokens only */
+  .hq-career { display: grid; grid-template-columns: 56px 1fr auto; gap: var(--s3); align-items: center; width: 100%; margin-top: var(--s2); padding: var(--s3); border: 0; border-radius: var(--r-card);
+    background: var(--frame); color: var(--text-on-dark); text-align: left; box-shadow: var(--lift-2); }
+  .hq-career > img { width: 56px; height: 56px; }
+  .hq-career b { display: block; font: 400 var(--t-h1)/1 var(--f-brush); }
+  .hq-career .k-why { color: rgb(255 247 234 / .82); font-size: var(--t-caption); }
+  .hq-meters { display: grid; gap: 6px; margin-top: 6px; }
+  .hq-meter { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font: 700 var(--t-caption)/1.2 var(--f-body); }
+  .hq-meter .l4-meter { grid-column: 1 / -1; }
+  .hq-go { font: 900 var(--t-caption)/1 var(--f-body); color: var(--v9-mustard); }
+  .hq-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .hq-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 88px; padding: var(--s2) 4px; border: 0; border-radius: var(--r-card);
+    background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); text-align: center; }
+  .hq-tile img { width: 40px; height: 40px; }
+  .hq-tile b { font: 800 var(--t-caption)/1.15 var(--f-body); }
+  .hq-tile small { font: 700 var(--t-caption)/1.15 var(--f-body); color: var(--text-2); }
+  .hq-tile .hq-st { color: var(--role-crew-ink); font-weight: 900; }
+  .hq-tile.is-locked { background: transparent; box-shadow: none; outline: 2px dashed var(--edge-dk); outline-offset: -2px; }
+  .hq-tile.is-locked img { filter: grayscale(1) opacity(.5); }
+  .hq-tile.is-locked .hq-st { color: var(--role-danger-ink); }
+  .hq-tile > .ds-badge { position: absolute; top: -5px; right: -5px; }
+  .hq-attr { display: grid; grid-template-columns: 36px 1fr auto; gap: var(--s2); align-items: center; padding: var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .hq-attr img { width: 36px; height: 36px; }
+  .hq-attr .ds-btn { min-width: 104px; }
+  .hq-gains { display: grid; gap: 4px; margin: var(--s2) 0 0; padding: 0; list-style: none; }
+  .hq-gains li { display: flex; gap: var(--s2); align-items: baseline; font: 700 var(--t-body)/1.3 var(--f-body); }
+  .hq-gains li::before { content: '+'; color: var(--role-crew-ink); font-weight: 900; }
+  .hq-ladder { display: flex; gap: 4px; overflow-x: auto; padding: 2px 0 var(--s2); }
+  .hq-ladder span { flex: none; display: grid; justify-items: center; width: 44px; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
+  .hq-ladder img { width: 32px; height: 32px; }
+  .hq-ladder .is-now { color: var(--text); } .hq-ladder .is-next img { outline: 2px solid var(--role-select); border-radius: 50%; }
+  .hq-ladder .is-future img { filter: grayscale(1) opacity(.45); }
+</style>
+</head>
+<body>
+<script src="../shared/data.js"></script>
+<script src="../shared/lane4.js"></script>
+<script>
+(function () {
+  const { D, room, lane, CORE, ART, attributeCost, sess, reset } = window.L4;
+  const LOCK = { branches: 'After your first clear', boardroom: 'After Dungeon 3', buyout: 'After Dungeon 5', memo: 'After Dungeon 2', endless: 'After Dungeon 3' };
+
+  /** One HQ state from a golden save (or a derived state), as the room needs it. */
+  function hqData(save, variant) {
+    const d = D(save), deep = d.dungeons.filter((x) => x.cleared).length;
+    const cv = d.career, attrs = d.attributes.map((a) => ({ ...a }));
+    let gold = d.gold, ready = cv.ready, done = cv.done;
+    if (variant === 'promo') { // the 20 h save after buying its 50 levels (simulated with the engine's prices)
+      for (const a of attrs) { for (let l = a.level + 1; l <= a.cap; l++) gold -= attributeCost(l, d.rank); a.level = a.cap; a.next = null; }
+      gold = Math.max(gold, 0) + 2400000; done = 50; ready = true; // + the gold a player would bring back from ~2 h of raids
+    }
+    let rank = d.rank, title = d.rankTitle, review = cv.review;
+    if (variant === 'after') { // promoted: rank 8, caps +10, a fresh 0 of 50
+      for (const a of attrs) { for (let l = a.level + 1; l <= a.cap; l++) gold -= attributeCost(l, d.rank); a.level = a.cap; }
+      gold = Math.max(gold, 0) + 2400000; rank = d.rank + 1; title = d.ranks[rank - 1].title; done = 0; ready = false; review = [1, 3, 6, 10, 15, 22, 30, 40, 52, 66, 82][rank - 1]; // data05.ts REVIEW_RAIDS
+      for (const a of attrs) { a.cap += 10; a.next = attributeCost(a.level + 1, rank); }
+    }
+    const dir = d.directors, pick = dir.list.find((x) => x.id === dir.pick);
+    const open = { branches: deep >= 1, boardroom: deep >= 3, directors: deep >= 5 && dir.list.some((x) => x.joined), buyout: deep >= 5, memo: deep >= 2, endless: deep >= 3 };
+    const claim = (d.caseFiles?.claimable || []).length;
+    const memoN = claim + (deep >= 3 ? 1 : 0); // Case Files pages + the Board Meeting envelope (Memo from the Board, lane 5)
+    const tiles = [
+      { id: 'branches', name: 'Branch Offices', why: 'Idle gold', img: 'ui/ui-gold.webp', st: open.branches ? `${window.K.rate(d.branches.total)} gold` : LOCK.branches, dot: open.branches && d.branches.levelAll[1]?.levels > 0, href: room('branch-offices', save) },
+      { id: 'boardroom', name: 'Boardroom', why: 'Directors and strategy', img: ART.lord(pick?.id || 'basement'), game: true, st: open.boardroom ? (open.directors && pick && pick.seat !== dir.frontier ? 'A seat to fill' : `Next node ${window.K.fmt(d.strategy.next)} souls`) : LOCK.boardroom, dot: open.directors && pick && pick.seat !== dir.frontier, href: room('boardroom', open.directors ? save : 'strategy') },
+      { id: 'buyout', name: 'Buyout', why: 'Sell the company, restart stronger', img: 'ui/cert-dividend.webp', st: open.buyout ? `Offer: ${d.partners.offer} partners` : LOCK.buyout, href: room('silent-partners', save === '20h' ? 'sell' : 'locked') },
+      { id: 'endless', name: 'Endless Dungeon', why: 'Your own showcase dungeon', img: 'ui/ui-dungeons.webp', st: open.endless ? 'Showcase · PvP' : LOCK.endless, href: '../../endless/index.html' },
+      { id: 'memo', name: 'Memo', why: 'Daily jobs and rewards', img: 'ui/ui-handbook.webp', st: open.memo ? (memoN ? `${memoN} to claim` : 'All read') : LOCK.memo, n: open.memo ? memoN : 0, href: lane(5, 'memo') },
+].map((t) => ({ ...t, locked: !open[t.id] }));
+    // Next card (C2, C11): what is ready first, then the step that moves the career.
+    let next;
+    const p = d.partners, sell = p && p.advice.tone === 'sell' && variant !== 'after';
+    if (variant === 'promo') next = { kicker: 'Promotion ready', title: `File for promotion to rank ${d.rank + 1}`, meta: `${d.ranks[d.rank].title} · +15% all crew stats`, img: ART.rank(d.rank + 1), go: 'File', attrs: 'data-act="promote"' };
+    else if (sell) next = { kicker: 'Worth it now', title: `Sell the company: +${p.offer} partners`, meta: `+${p.gainPct}% gold, XP and monster stats for good`, img: 'ui/cert-dividend.webp', go: 'Review', attrs: `data-goto-room="${room('silent-partners', 'sell')}"` };
+    else if (claim + (deep >= 3 ? 1 : 0) > 0 && deep >= 2) next = { title: `Claim ${claim + (deep >= 3 ? 1 : 0)} in the Memo from the Board`, meta: 'Case Files page · Board envelope', img: 'ui/ui-handbook.webp', go: 'Open', attrs: `data-goto-room="${lane(5, 'memo')}"` };
+    else if (save === 'fresh') next = { title: 'Claim 5 free upgrade levels', meta: 'In-tray · the first level of each attribute is on the house', img: 'ui/stat-might.webp', go: 'Claim', attrs: 'data-act="freeLevels"' };
+    else next = { done: true, title: 'A good place to stop', meta: `Next goal: ${50 - done} upgrade levels to promotion`, img: 'ui/stat-promotion.webp' };
+    return { d, save, variant, gold, souls: d.souls, rank, title, cv: { ...cv, done, ready, review }, attrs, tiles, next, deep };
+  }
+
+  const CACHE = {};
+  const SRC = { fresh: ['fresh'], '3h': ['3h'], '20h': ['20h'], promo: ['20h', 'promo'], ceremony: ['20h', 'after'] };
+  const HQ = (state) => (CACHE[state] ??= hqData(...SRC[state]));
+  window.ROOM = {
+    lane: 4, id: 'hq', title: 'Company HQ', type: 'hub',
+    summary: 'The company’s one hub (merge map applied: four departments, Strategy Board inside the Boardroom, the Memo from the Board for daily rewards, visible Silent Partners): your rank and the next promotion on one card, every management department as a tile that says <b>what it is for</b>, and one Next card. The Company room is folded in (Career and promotion open as a sheet), so there is one map, not two.',
+    why: 'HQ runs the company: your rank (it raises every monster’s stats and caps) and the departments that pay off later.',
+    states: [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h'], ['promo', 'Promotion ready'], ['ceremony', 'Promoted']],
+    render(state, _d, K) {
+      const h = HQ(state);
+      const s = sess('hq-' + state, () => ({ attrs: h.attrs.map((a) => ({ ...a })), gold: h.gold, done: h.cv.done, mode: 1 }));
+      if (state === 'ceremony' && !s.settled) return ceremony(h, K);
+      const d = h.d, cv = h.cv, rank = h.rank;
+      const meter = (label, a, b, ok) => `<div class="hq-meter"><span>${label}</span><span class="k-n">${a} of ${b}${ok ? ' ✓' : ''}</span><span class="l4-meter" style="--v:${Math.min(1, a / b)}"><i></i></span></div>`;
+      const career = `<button type="button" class="hq-career ds-press" data-open="career" aria-label="${h.title}, rank ${rank} of 12. Open Career">
+          ${K.icon(ART.rank(rank), '')}<span><b>${h.title}</b><span class="k-why">Rank ${rank} of 12</span>
+          <span style="display:block;margin-top:4px">${K.lock(`Rank cap ${h.variant === 'promo' ? rank + 1 : rank} · rises at`, d.directors.frontier + (h.variant === 'promo' ? 1 : 0))}</span><span class="hq-meters">${meter('Upgrades this rank', s.done, 50, s.done >= 50)}${meter('Review: raids repelled', Math.min(cv.raids, cv.review), cv.review, cv.raids >= cv.review)}</span></span><span class="hq-go">Career ›</span></button>`;
+      const tiles = h.tiles.map((t) => {
+        const img = t.game ? K.gameIcon(t.img, '') : K.icon(t.img, '');
+        const badge = t.n ? `<i class="ds-badge ds-badge--count">${t.n}</i>` : t.dot ? '<i class="ds-badge ds-badge--dot"></i>' : '';
+        return t.locked
+          ? `<button type="button" class="hq-tile is-locked ds-press" data-act="locked" data-t="${t.id}" aria-label="${t.name}: ${t.why}. ${t.st}. Tap for what it does">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small></button>`
+          : `<button type="button" class="hq-tile ds-press" data-goto-room="${t.href}" aria-label="${t.name}: ${t.why}. ${t.st}">${img}<b>${t.name}</b><small class="hq-st">${t.st}</small>${badge}</button>`;
+      }).join('');
+      const p = d.partners, deep = h.deep;
+      const prestige = deep >= 5 && state !== 'ceremony' ? K.prestige({ partners: p.held, pct: Math.round((p.multNow - 1) * 100), gain: p.offer, gainPct: p.gainPct, ready: p.advice.tone === 'sell', attrs: `data-goto-room="${room('silent-partners', 'sell')}" style="margin-top:var(--s2)"` })
+        : state === 'ceremony' ? '' : `<p style="margin-top:var(--s2)">${K.lock('Silent Partners: first offer', 5)}</p>`;
+      const tray = h.save === '20h' && state !== 'ceremony' ? `<div class="k-notice" style="margin-top:var(--s2)"><p>Takings to collect in the in-tray</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${lane(3, 'hq-desk', '20h')}">Open</button></div>` : '';
+      const nextCard = state === 'ceremony' ? K.next({ kicker: 'Next', title: 'Upgrade toward rank 9 · 50 levels', meta: 'Rank 9 opens Absurd merges at the Forge', img: 'ui/stat-promotion.webp', go: 'Career', attrs: 'data-open="career"' }) : K.next(h.next);
+      let html = `<div class="ds-app">${K.hud({ rank, ring: Math.min(1, s.done / 50), gold: s.gold, second: ['souls', h.souls] })}` +
+        `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'Your rank and the company’s departments')}` +
+        `<div class="k-scroll">${career}${prestige}${tray}<div class="k-section"><h2>Departments</h2><small>${h.tiles.filter((t) => !t.locked).length} of ${h.tiles.length} open</small></div><div class="hq-tiles">${tiles}</div>` +
+        `<p class="k-why" style="margin-top:var(--s3);font-size:var(--t-caption)">Elsewhere: <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${room('remodel', '20h')}">Remodel (each dungeon)</button></p></div>` +
+        `<div class="k-dock">${nextCard}</div></section></div>${K.bar('hq', { badges: { hq: h.tiles.some((t) => t.dot || t.n) ? 'dot' : 0 }, defend: { sub: h.save === 'fresh' ? 'Fair' : 'Risky' } })}</div>`;
+      html += careerSheet(state, h, s, K) + lockedSheet(h, K);
+      return html;
+    },
+    act: {
+      locked(el, K) { const t = HQ(window.location.hash.slice(1) || 'fresh').tiles.find((x) => x.id === el.dataset.t); window.ROOM._locked = t; const box = document.getElementById('lk-body'); box.innerHTML = lockedBody(t, K); K.open('locked'); },
+      mode(el, K, state) { const s = sess('hq-' + state); s.mode = el.dataset.m === 'max' ? 'max' : +el.dataset.m; K.go(state); setTimeout(() => K.open('career'), 0); },
+      buy(el, K, state) { buyLevels(state, el.dataset.core, K); },
+      buyAll(el, K, state) { buyLevels(state, null, K); },
+      freeLevels(el, K, state) { const s = sess('hq-' + state); s.attrs.forEach((a) => { if (a.level < 1) a.level = 1; }); s.done = s.attrs.reduce((t, a) => t + a.level, 0); K.go(state); K.toast('+5 levels · free · every monster stronger'); },
+      promote(el, K) { reset('hq-ceremony'); K.go('ceremony'); },
+      settle(el, K) { sess('hq-ceremony', {}).settled = true; const s = sess('hq-ceremony'); K.go('ceremony'); },
+      claimCase(el, K) { K.toast('Opening Case Files…'); },
+    },
+    before: { fresh: '../shots/before/fresh-hq-p1.webp', '3h': '../shots/before/3h-hq-p1.webp', '20h': '../shots/before/20h-hq-p1.webp', promo: '../shots/before/20h-company-p1.webp' },
+    notes: {
+      confusing: [
+        'Two hubs for one company: HQ’s 9 tiles, then the Company room listing the same 8 departments again; drawers opened over Company, so Back landed in the wrong place (lane 4 audit C1).',
+        'The career card was a code: “Rank 7/12 · training 0/50 · review 30/30” (C2). What a promotion gives was a grey footnote naming rank 9, not the next rank (C3).',
+        'Locked tiles said when, never what: “Directors · Opens after 5 wins in Dungeon 4” (F1, F2).',
+        'Attributes read “Lv 60/70 +1 · 167.2K” with no word on what Might does (C4); promotion had no button until it was met (C5).',
+      ],
+      changed: [
+        '<b>One hub (LANGUAGE §5, C6).</b> The Company room is gone: Career and promotion are a sheet on HQ; each department tile opens its own room, and its Back returns to HQ.',
+        '<b>The career card names its counters</b> as two labelled bars: “Upgrades this rank 0 of 50” and “Review: raids repelled 30 of 30 ✓” (C3, glossary: Upgrade, Promotion, Review).',
+        '<b>Every tile says what it is for</b> in 2–3 words, plus one status (C4, C12); locked tiles keep the purpose and say when, and a tap explains what it will do (C8).',
+        '<b>Career sheet:</b> each attribute says what it raises; a ×1 / ×10 / Max chip (C14); “Upgrade toward promotion” bulk with its total; the promotion button is always there, disabled with the reason (C8), and lists what the next rank gives.',
+        '<b>Next card</b> in the orchestrator’s order: Ready for Dungeon N → promotion ready → sell partners (worth it) → Memo to claim → “A good place to stop” (C2, C11). At 20 h selling is worth it (+104%), so that leads.',
+        '<b>Silent Partners are never hidden</b> (LANGUAGE L5): the prestige block under the rank card shows partners held, the live offer and turns mustard when selling is worth it (the engine’s +25% threshold); before Dungeon 5 a lock chip says when the first offer comes (L1).',
+        '<b>Merge map</b>: five departments (Branch Offices, Boardroom with the Strategy Board, Silent Partners, Endless Dungeon, Memo from the Board). Board Meeting, Case Files and Daily Briefing live in the Memo (lane 5); Competitor Analysis folds into the Endless Dungeon (its tile links to ../../endless/). Treasury, Gear and the Forge live in Town (lane 3).',
+        '<b>Caps use the shared lock chip</b> (L1): the rank cap on the rank card, “Upgrade cap Lv 70 → 80” in the Career sheet and the ceremony.',
+        'Buy buttons are paper, not mustard: mustard fills are for claims (LANGUAGE §6, not tacky).',
+        '<b>Rank cap chip</b> (L1) on the rank card: “Rank cap 7 · rises at Dungeon 13”. <b>Draft numbers</b>: today a rank has no dungeon cap (see Tommy note).',
+        'Review round 1: tiles are name + one status (C7); what a department is for moved into the tap sheet and “?”; the in-tray row opens lane 3’s in-tray.',
+        '<b>Promotion is a ceremony</b> (the folded career-review room): the rank badge, what changed in numbers, one Continue.',
+        'Daily Briefing’s home becomes the Town Notice Board and Remodel stays on each dungeon (LANGUAGE §5: HQ holds management, Town holds places you visit); both keep a link here.',
+      ],
+      taps: [['Open Career and upgrade 1 attribute', 3, 3], ['Upgrade toward promotion (bulk)', '3 + mode', 3], ['See what the next rank gives', '2 + scroll', 2], ['Know what a locked department is for', '— (not shown)', 2], ['Promote when ready', '2 + find it', 2]],
+      perf: { before: { dom: 208, longTaskMs: 111, imageKB: null }, after: { dom: 252, longTaskMs: '<50', imageKB: 114 }, note: 'Before: live v0.30.0 HQ desk on the 20 h save, Chromium at 4× CPU (lane 4 audit §4); the Company room was another 196 nodes / 104 ms. After: the live check in this panel (DOM nodes and image KB of the phone). After (20h state): 252 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 114 KB of images in view (audit-scripts/metrics-after.json).' },
+      tommy: [{ rule: 'Promotion needs every attribute at the rank cap (10 levels each, 50 in all) and the review’s raid wins; ranks go to 12 with no dungeon gate.', proposal: 'LANGUAGE §3b L1 shows a rank cap that rises at a dungeon (“Rank cap 7 · rises at Dungeon 13”). The chip is drawn with draft numbers (cap = your rank, rises at the frontier).', why: 'One ladder: every cap reads as a rung tied to a dungeon. The real table comes from the economy designer; until Tommy approves it, the game keeps today’s rule.' }],
+      links: [['Lane 4 audit', '../AUDIT.md'], ['ROOMS.md', '../../ROOMS.md']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+
+  function buyLevels(state, core, K) {
+    const h = HQ(state), s = sess('hq-' + state), rank = h.rank;
+    let spent = 0, levels = 0;
+    const want = (a) => (s.mode === 'max' ? a.cap - a.level : Math.min(s.mode, a.cap - a.level));
+    const order = core ? s.attrs.filter((a) => a.id === core) : s.attrs;
+    // "Upgrade toward promotion": cheapest level first across all five (the engine's trainToPromotion buys the same way)
+    if (!core) {
+      for (let guard = 0; guard < 500; guard++) {
+        const a = [...s.attrs].filter((x) => x.level < x.cap).sort((x, y) => x.level - y.level)[0]; if (!a) break;
+        const c = attributeCost(a.level + 1, rank); if (c > s.gold) break; s.gold -= c; spent += c; a.level++; levels++;
+      }
+    } else for (const a of order) for (let i = 0, n = want(a); i < n; i++) { const c = attributeCost(a.level + 1, rank); if (c > s.gold) break; s.gold -= c; spent += c; a.level++; levels++; }
+    s.done = Math.min(50, s.attrs.reduce((t, a) => t + Math.max(0, a.level - (a.cap - 10)), 0));
+    K.go(state); setTimeout(() => { K.open('career'); K.toast(levels ? `+${levels} level${levels > 1 ? 's' : ''} · ${K.delta(-spent, 'gold')}` : 'Not enough gold for the next level'); }, 0);
+  }
+
+  function careerSheet(state, h, s, K) {
+    const d = h.d, rank = h.rank, nextRank = d.ranks[Math.min(11, rank)];
+    const modes = [[1, '×1'], [10, '×10'], ['max', 'Max']];
+    const seg = `<div class="ds-seg" role="group" aria-label="Buy amount" style="width:180px">${modes.map(([m, l]) => `<button type="button" data-act="mode" data-m="${m}" aria-pressed="${String(s.mode) === String(m)}">${l}</button>`).join('')}</div>`;
+    const rows = s.attrs.map((a) => {
+      const [name, does, icon] = CORE[a.id]; const capped = a.level >= a.cap;
+      const n = s.mode === 'max' ? a.cap - a.level : Math.min(s.mode, a.cap - a.level);
+      let cost = 0; for (let l = a.level + 1; l <= a.level + n; l++) cost += attributeCost(l, h.rank);
+      const short = cost > s.gold;
+      const btn = capped ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">At Lv ${a.cap}<span class="k-btn-sub">rank cap</span></button>`
+        : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="buy" data-core="${a.id}" ${short ? 'aria-disabled="true"' : ''}>+${n} Lv<span class="k-btn-sub">${K.fmt(cost)} gold</span></button>`;
+      return `<div class="hq-attr">${K.icon(icon, '')}<div><span class="ds-title">${name} <span class="k-lv">Lv ${a.level}</span></span><span class="k-why" style="display:block;font-size:var(--t-caption)">${does}</span></div>${btn}</div>`;
+    }).join('');
+    // bulk toward promotion: price it exactly
+    let gold = s.gold, n = 0, cost = 0; const lv = s.attrs.map((a) => a.level);
+    for (let g = 0; g < 500; g++) { let i = -1; lv.forEach((x, j) => { if (x < s.attrs[j].cap && (i < 0 || x < lv[i])) i = j; }); if (i < 0) break; const c = attributeCost(lv[i] + 1, h.rank); if (c > gold) break; gold -= c; cost += c; lv[i]++; n++; }
+    const toGo = 50 - s.done;
+    const ready = s.done >= 50 && h.cv.raids >= h.cv.review && state !== 'ceremony';
+    const ladder = `<div class="hq-ladder" aria-label="The 12 ranks">${d.ranks.map((r) => `<span class="${r.rank < rank ? '' : r.rank === rank ? 'is-now' : r.rank === rank + 1 ? 'is-next' : 'is-future'}">${K.icon(ART.rank(r.rank), '')}${r.rank}</span>`).join('')}</div>`;
+    const promote = rank >= 12 ? '' : ready
+      ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="promote">File for promotion<span class="k-btn-sub">Rank ${rank + 1} · ${nextRank.title}</span></button>`
+      : `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true" style="width:100%">File for promotion</button><span class="ds-reason">${toGo > 0 ? `Upgrade ${toGo} more level${toGo > 1 ? 's' : ''} (every attribute to Lv ${h.attrs[0].cap})` : ''}${toGo > 0 && h.cv.raids < h.cv.review ? ' and ' : ''}${h.cv.raids < h.cv.review ? `repel ${h.cv.review - h.cv.raids} more raids` : ''}</span>`;
+    const bulk = toGo > 0 && n > 0 ? `<button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-act="buyAll" style="width:100%">Upgrade toward promotion · +${n} level${n > 1 ? 's' : ''}<span class="k-btn-sub">${K.fmt(cost)} gold · cheapest first</span></button>` : '';
+    const body = `${ladder}<div class="ds-card" style="padding:var(--s3)"><span class="ds-cap-label">Rank ${rank + 1} gives</span><ul class="hq-gains">${nextRank.gains.slice(0, 5).filter((g) => !/^Training cap/.test(g)).map((g) => `<li>${K.esc(g)}</li>`).join('')}</ul><p style="margin-top:6px">${K.lock(`Upgrade cap Lv ${h.attrs[0].cap} → ${h.attrs[0].cap + 10}`, null)}</p></div>` +
+      `<div class="k-section"><h2>Attributes</h2>${seg}</div><p class="k-why" style="font-size:var(--t-caption);margin-bottom:var(--s2)">Every monster gets these ${K.lock(`Upgrade cap Lv ${h.attrs[0].cap} · rises with promotion`, null)}</p><div class="k-list">${rows}</div>` +
+      `<div class="k-dock" style="padding:var(--s3) 0 0">${ready ? promote : bulk + promote}</div>`;
+    return K.sheet('career', 'Career', body, { why: `${h.title} · rank ${rank} of 12. Promotion makes every monster stronger.`, tall: true });
+  }
+  const WHAT = {
+    branches: 'Cleared dungeons become branches. A supervisor runs each one and earns gold while you’re away; you level them here.',
+    boardroom: 'Two sections. The Strategy Board: spend souls on permanent company upgrades. Directors: beaten Dungeon Lords join; seat one in a dungeon to boost its raids.',
+    endless: 'Your own showcase dungeon: build it your way, farm it with Overtime and defend it in PvP. Opens at the Dungeon 3 clear.',
+    memo: 'One inbox for the Daily Briefing’s three jobs, the Board’s sealed envelopes and finished Case Files pages, each with a reward.',
+    strategy: 'Spend souls on permanent company upgrades: traps, hiring, gold and skills. Each node raises the price of the next.',
+    casefiles: 'Every hero you beat is filed as a card. Finish a page of cards for gems and a free chest.',
+    buyout: 'Sell the company to Silent Partners. You restart at rank 1, but every partner adds +2% gold, XP and monster stats for good.',
+    meeting: 'Twice a day, a sealed envelope sets a goal for your next 3 raids, with a reward.',
+    rival: 'Send a beaten hero through a rival’s dungeon for 30 days and learn from what happens.',
+  };
+  function lockedBody(t, K) { return t ? `<p class="k-why">${WHAT[t.id]}</p><p class="ds-reason" style="font-size:var(--t-body)">${t.st}</p>` : ''; }
+  function lockedSheet(h, K) { return K.sheet('locked', 'Opens later', '<div id="lk-body"></div>', { half: true }); }
+  function ceremony(h, K) {
+    const r = h.rank, g = h.d.ranks[r - 1];
+    return `<section class="k-ceremony" aria-label="Promotion"><button type="button" class="ds-btn ds-btn--ghost ds-press k-skip" data-goto-state="promo" style="color:var(--text-on-dark)">Skip</button>
+      <div class="k-ceremony-body">${K.icon(ART.rank(r), 'Rank ' + r)}<p class="ds-cap-label" style="color:var(--v9-mustard)">Promoted · rank ${r} of 12</p><h2>${K.esc(g.title)}</h2>
+      <ul class="hq-gains" style="text-align:left">${g.gains.slice(0, 4).filter((x) => !/^Training cap/.test(x)).map((x) => `<li style="color:var(--text-on-dark)">${K.esc(x)}</li>`).join('')}</ul><p>${K.lock(`Upgrade cap Lv ${h.attrs[0].cap - 10} → ${h.attrs[0].cap}`, null)}</p></div>
+      <div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--primary ds-press" data-act="settle">Continue</button></div></section>`;
+  }
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

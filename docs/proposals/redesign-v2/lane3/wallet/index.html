@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 3 · Wallet · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/l3.css">
+<style>
+  /* room-only styles: tokens only */
+</style>
+</head>
+<body>
+<script src="../shared/l3-data.js"></script>
+<script src="../shared/l3.js"></script>
+<script>
+(function () {
+  const L = window.L3, D = L.D;
+  const OPENED_FROM = { fresh: 'gold', '3h': 'souls', '20h': 'partners', gems: 'gems', locked: 'partners' };
+
+  window.ROOM = {
+    lane: 3, id: 'wallet', title: 'Wallet', type: 'sheet',
+    summary: 'The one place that answers "what is this currency for?", on Tommy\'s merge map: <b>five currencies</b> (Gold, Souls, Red Tape, Partners, Gems), each with <b>one job</b> named by the room that spends it, its amount, where it comes from and the next thing it buys. Partners are always visible with what one does (+2% income) and the Sell now estimate. Gems are premium: free weekly earnings and sources first, then the Treasury, which hosts the store. Every HUD stub opens this sheet on its own currency.',
+    why: 'Five currencies, one job each. Gold pays for almost everything, the Forge included. Souls buy Boardroom perks. Red Tape bends the raid board. Partners raise all income. Gems are premium: chests and extras at the Treasury.',
+    states: [['fresh', 'Fresh'], ['3h', '3 h (from souls)'], ['20h', '20 h (Partners)'], ['gems', 'From the Treasury (gems)'], ['locked', 'A locked one']],
+    data: D,
+    render(state, _d, K) {
+      const d = D[state === 'gems' ? '20h' : state === 'locked' ? 'fresh' : state];
+      const second = state === 'gems' ? ['gems', d.gems] : ['souls', d.souls];
+      return `<div class="ds-app">${K.hud({ rank: d.rank, ring: state === 'fresh' ? 0 : 1, gold: d.gold, second })}` +
+        `${state === 'gems' ? K.titlebar('Town', 'Treasury', { backHref: L.ROOM.treasury }) : ''}<div class="ds-body-host${state === 'gems' ? ' l3-has-title' : ''}"><section class="k-room is-paper">${state === 'gems' ? '' : K.head('Town', 'Every building, one street')}` +
+        `<div class="k-scroll"><p class="k-why" style="margin-top:12px">The room you were in stays behind the sheet.</p></div></section></div>` +
+        `${K.bar('town', { defend: { sub: state === '20h' ? 'Long odds' : 'Fair' } })}</div>` +
+        L.walletSheet(d, K);
+    },
+    after(state, screen, K) {
+      setTimeout(() => { K.open('k-wallet'); L.walletPick(OPENED_FROM[state], screen, K, D[state === 'gems' ? '20h' : state === 'locked' ? 'fresh' : state]); }, 60);
+    },
+    act: { pick(el, K, state) { L.walletPick(el.dataset.m, document.querySelector('[data-screen]'), K, D[state === 'gems' ? '20h' : state === 'locked' ? 'fresh' : state]); } },
+    before: { fresh: '../before/fresh-wallet.webp', '3h': '../before/3h-wallet.webp', '20h': '../before/20h-wallet.webp' },
+    notes: {
+      confusing: [
+        'W1: today\'s wallet lists 4 of 8 resources. Red Tape, Exit Interview vouchers, Travel Vouchers and Intel are missing, so "what is Intel for?" has no answer in the game outside the Handbook.',
+        'W3: the blurbs are vague ("Permanent upgrades") or contradict their own lists (gems: "Supervisors trickle it in slowly", while the list starts with first clears).',
+        'W4: earn and spend rows are bare links with no amounts, rates or "how far to the next buy".',
+        'W2 / LANGUAGE §5: every HUD stub has a "+", which reads as a store. There is no store.',
+        'H3: the word "voucher" names two different things: Exit Interview vouchers (free hires) and Travel Vouchers (Competitor Analysis).',
+      ],
+      changed: [
+        '<b>Five currencies</b> on Tommy\'s merge map (LANGUAGE §2b): Gold, Souls, Red Tape, Partners, Gems. Bones fold into gold (the Forge costs gold); Intel and the vouchers retire with their modes.',
+        '<b>One job per currency</b>, named by the room that spends it, as the row\'s second line (C4, C6). Locked ones stay listed with when they open (C8).',
+        'A tap expands one row: where it comes from (with the 20 h supervisor rate, 224K/h) and the <b>next buy</b> with the distance ("Next perk: 165 souls · you have 43") (C2, C3).',
+        '<b>Partners are never hidden</b> (L5): the count, "each one raises all income by 2%", and the Sell now estimate (20 h: +52 partners · +104% income), linking to the HQ hub (lane 4) where the live estimate lives.',
+        '<b>Gems are premium</b> (LANGUAGE §2b): the row leads with the free ways and about how many a week, then "Or buy more"; its primary opens the Treasury, which hosts the store entry (shop/). No store is built here. The opt-in <b>Sponsored memo · +5 gems</b> (once a day) sits in the expanded row and links to shop/ (the monetization planner\'s placement).',
+        '<b>One primary</b> in the sheet\'s dock for the stub you came from (C1): "Spend souls in the Boardroom", "Open the Treasury"…',
+        'HUD stubs carry no "+". Any stub opens this sheet on its own currency (the Treasury state opens on gems). Numbers use K.num, the suffix drawn heavier (N10).',
+        'Red Tape shows as "per raid", not a balance: it never leaves a raid.',
+      ],
+      taps: [['Find out what souls are for', '1–2 + scroll', 1], ['Find out what Red Tape or Partners do', '3–4 (Handbook) or not found', 1], ['See what one Partner is worth', 'not shown outside Buyout', 1], ['Go from the wallet to the room that spends it', '2 (row link, back)', 1]],
+      perf: { before: { dom: 248, longTaskMs: 67, imageKB: 0 }, after: { dom: 199, longTaskMs: 0, imageKB: 89 }, note: 'After = this static page at 20 h (kit live check; longest task at 4× CPU switching to the state, median of 3, tools/proto-perf.cjs). A static page is not React: read it as the DOM and image budget the build must hit. Before: live wallet on the 20 h save, 4× CPU, median of 3 (AUDIT.md §3). After: the live check above counts this static page; 5 rows add about 60 nodes to the room.' },
+      tommy: [],
+      links: [['Lane 3 audit', '../AUDIT.md'], ['Design spec', '../DESIGN.md'], ['Gear', '../gear/index.html'], ['Forge', '../forge/index.html'], ['Treasury', '../treasury/index.html'], ['HQ desk', '../hq-desk/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C13: true, STATES: true, BEFORE: true, 'A11-7': true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

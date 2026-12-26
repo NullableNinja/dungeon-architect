@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Bestiary · Dungeon Architect</title>
+<!-- Bestiary + story workstream (claude/bestiary-story). Design: docs/75_BESTIARY_AND_STORY.md. Content: docs/proposals/bestiary/bestiary.json.
+     Static file: every number below is read from tests/fixtures/saves (seed golden-a) by the generator; values marked † are
+     counters that do not exist yet (docs/75 §4) and are estimated from the save's company totals. -->
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* room-only styles: tokens only */
+  .b-drill .ds-body-host { top: calc(var(--hud-h) + var(--title-h)); }
+  .b-total { display: grid; gap: var(--s1); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); }
+  .b-total-t { display: flex; justify-content: space-between; align-items: baseline; font: 800 var(--t-title)/1.2 var(--f-body); }
+  .b-total-t b { font: 400 var(--t-h2)/1 var(--f-hand); }
+  .b-meter { position: relative; height: 10px; border-radius: var(--r-pill); background: var(--surface-tab); box-shadow: inset 0 0 0 1px var(--edge); overflow: hidden; }
+  .b-meter > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); background: var(--role-crew); border-radius: inherit; }
+  .b-meter.is-gold > i { background: var(--role-reward); }
+  .b-wing { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: var(--s3); width: 100%; min-height: 72px; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface-card); box-shadow: var(--lift-1); color: var(--text); text-align: left; position: relative; }
+  .b-wing img { width: 56px; height: 56px; }
+  .b-wing .k-sprite { border-radius: var(--r-chit); }
+  .b-wing-t { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+  .b-wing-m { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+  .b-wing .b-meter { margin-top: 6px; height: 6px; }
+  .b-wing-r { display: grid; justify-items: end; gap: 2px; font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .b-wing-r b { font: 400 var(--t-h2)/1 var(--f-hand); color: var(--text); }
+  .b-wing > .ds-badge { position: absolute; top: -5px; right: -5px; }
+  .b-ready { color: var(--role-reward-ink); }
+  /* page grid */
+  .b-pagehead { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; padding: var(--s3); margin-top: var(--s2); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); }
+  .b-pagehead p { margin: 0; }
+  .b-reward { display: inline-flex; align-items: center; gap: 4px; font: 400 var(--t-h2)/1 var(--f-hand); color: var(--role-reward-ink); }
+  .b-reward img { width: 22px; height: 22px; }
+  .b-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 112px; padding: 6px 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 -3px 0 var(--rc, var(--r-common)), var(--lift-1); color: var(--text); }
+  .b-tile img { width: 60px; height: 60px; }
+  .b-tile.is-sil img, .b-sil img, img.b-sil { filter: brightness(0) drop-shadow(0 0 2px var(--role-action)); opacity: .82; }
+  .b-tile.is-cls { background: var(--surface-tab); }
+  .b-tile.is-cls .b-folder { width: 60px; height: 60px; display: grid; place-items: center; border-radius: var(--r-chit); background: var(--surface-folder); font: 900 var(--t-h2)/1 var(--f-body); color: var(--text-3); box-shadow: inset 0 0 0 1px var(--edge); }
+  .b-tile-n { font: 800 var(--t-caption)/1.15 var(--f-body); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .b-pips { display: flex; gap: 3px; }
+  .b-pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-tab); box-shadow: inset 0 0 0 1px var(--edge-dk); }
+  .b-pips i.on { background: var(--role-crew); box-shadow: none; }
+  .b-pips i.on.s { background: var(--role-premium); }
+  .b-tile > .ds-badge { position: absolute; top: -5px; right: -5px; }
+  /* dossier */
+  .b-file { margin-top: var(--s2); border-radius: var(--r-card); background: var(--surface-folder); box-shadow: var(--lift-1); padding: var(--s3); display: grid; gap: var(--s3); }
+  .b-id { display: grid; grid-template-columns: 132px 1fr; gap: var(--s3); align-items: center; }
+  .b-polaroid { position: relative; padding: 6px 6px 18px; background: var(--surface-card); border-radius: 3px; box-shadow: var(--lift-2), 0 0 0 3px var(--rc, var(--r-common)) inset; transform: none; }
+  .b-polaroid img { display: block; width: 120px; height: 120px; }
+  .b-polaroid .b-stamp { position: absolute; right: -10px; bottom: -6px; width: 64px; height: 64px; }
+  .b-id h2 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+  .b-id p { margin: 2px 0 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .b-id .b-emp { font-variant-numeric: tabular-nums; color: var(--text-3); }
+  .b-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .b-track span { display: grid; gap: 3px; justify-items: center; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--text-3); text-align: center; }
+  .b-track span::before { content: ''; width: 100%; height: 6px; border-radius: var(--r-pill); background: var(--surface-tab); box-shadow: inset 0 0 0 1px var(--edge); }
+  .b-track span.on { color: var(--text); }
+  .b-track span.on::before { background: var(--role-crew); box-shadow: none; }
+  .b-track span.on.s::before { background: var(--role-premium); }
+  .b-sec h3 { margin: 0 0 4px; font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+  .b-sec p, .b-sec li { margin: 0; font: 600 var(--t-body)/1.4 var(--f-body); color: var(--text); }
+  .b-sec ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+  .b-quote { padding: var(--s2) var(--s3); border-left: 3px solid var(--role-crew); background: var(--surface-note); border-radius: 0 var(--r-chit) var(--r-chit) 0; }
+  .b-quote p { font-style: italic; }
+  .b-quote small { display: block; margin-top: 4px; font: 700 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .b-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+  .b-locked { display: grid; gap: 4px; padding: var(--s3); border-radius: var(--r-chit); background: repeating-linear-gradient(135deg, var(--surface-tab) 0 8px, var(--surface-card) 8px 16px); box-shadow: inset 0 0 0 1px var(--edge); }
+  .b-locked p { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); margin: 0; }
+  .b-redact { display: inline; background: var(--text); color: transparent; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; user-select: none; }
+  .b-reveal { animation: b-lift var(--m-h, 900ms) var(--e-out, ease-out) both; }
+  @keyframes b-lift { from { background: var(--text); color: transparent; } to { background: transparent; color: var(--text); } }
+  [data-motion="reduced"] .b-reveal { animation-duration: 150ms; }
+  .b-notes { display: grid; gap: 6px; }
+  .b-note { display: grid; grid-template-columns: 22px 1fr; gap: var(--s2); align-items: start; font: 600 var(--t-body)/1.35 var(--f-body); }
+  .b-note i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 900 var(--t-caption)/1 var(--f-body); font-style: normal; background: var(--role-crew); color: var(--text-on-dark); }
+  .b-note.is-off { color: var(--text-3); }
+  .b-note.is-off i { background: var(--surface-tab); color: var(--text-3); box-shadow: inset 0 0 0 1px var(--edge-dk); }
+  .b-grades { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .b-grade { display: grid; justify-items: center; gap: 2px; padding: 4px 2px; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: inset 0 0 0 2px var(--rc); font: 800 var(--t-caption)/1 var(--f-body); }
+  .b-grade img { width: 40px; height: 40px; }
+  .b-grade.is-off img { filter: grayscale(1) opacity(.35); }
+  .b-grade.is-off { color: var(--text-3); box-shadow: inset 0 0 0 1px var(--edge); }
+  .k-stats .k-stat b.est::after { content: '†'; font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-3); margin-left: 2px; }
+  /* wanted poster */
+  .b-poster { margin-top: var(--s2); padding: var(--s4) var(--s3) var(--s3); border-radius: 4px; background: var(--surface-folder); box-shadow: var(--lift-2); display: grid; gap: var(--s3); position: relative; }
+  .b-poster::before, .b-poster::after { content: ''; position: absolute; top: -6px; width: 56px; height: 18px; background: var(--surface-tab); opacity: .85; box-shadow: var(--lift-1); }
+  .b-poster::before { left: 18px; transform: rotate(-4deg); } .b-poster::after { right: 18px; transform: rotate(5deg); }
+  .b-poster-h { text-align: center; }
+  .b-poster-h small { font: 900 var(--t-caption)/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--role-danger-ink); }
+  .b-poster-h h2 { margin: 2px 0 0; font: 400 var(--t-display)/1 var(--f-brush); }
+  .b-poster-h p { margin: 4px 0 0; font: 700 var(--t-body)/1.3 var(--f-body); color: var(--text-2); }
+  .b-mug { display: grid; grid-template-columns: 140px 1fr; gap: var(--s3); align-items: center; }
+  .b-mug .b-polaroid img { width: 128px; height: 128px; }
+  .b-mugs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .b-mugs span { aspect-ratio: 1; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); display: grid; place-items: center; overflow: hidden; font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .b-mugs img { width: 100%; height: 100%; }
+  .b-form { padding: var(--s2) var(--s3); background: var(--surface-card); border-radius: 2px; box-shadow: var(--lift-1); border-top: 3px solid var(--role-select); }
+  .b-form + .b-form { margin-top: 6px; }
+  .b-form small { display: flex; justify-content: space-between; font: 800 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  .b-form p { margin: 3px 0 0; font: 600 var(--t-body)/1.35 var(--f-body); }
+  /* lord biography */
+  .b-bio { margin-top: var(--s2); display: grid; gap: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--frame); color: var(--text-on-dark); box-shadow: var(--lift-2); }
+  .b-bio .b-sec h3 { color: rgb(255 247 234 / .7); }
+  .b-bio .b-sec p, .b-bio .b-sec li { color: var(--text-on-dark); }
+  .b-frame { display: grid; grid-template-columns: 120px 1fr; gap: var(--s3); align-items: center; }
+  .b-frame figure { margin: 0; padding: 6px; border-radius: 4px; background: var(--role-reward); box-shadow: var(--lift-2); }
+  .b-frame img { display: block; width: 108px; height: 108px; border-radius: 2px; background: var(--surface-card); }
+  .b-frame h2 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+  .b-frame p { margin: 3px 0 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: rgb(255 247 234 / .78); }
+  .b-bio .k-stat { background: rgb(255 247 234 / .08); box-shadow: inset 0 0 0 1px rgb(255 247 234 / .16); }
+  .b-bio .k-stat small { color: rgb(255 247 234 / .7); }
+  .b-bio .b-quote { background: rgb(255 247 234 / .08); border-left-color: var(--role-reward); }
+  .b-bio .b-quote small { color: rgb(255 247 234 / .7); }
+  .b-bio .b-redact { background: var(--text-on-dark); }
+  .b-career { display: grid; gap: 4px; padding-left: 14px; border-left: 2px solid rgb(255 247 234 / .3); }
+  .b-memo { display: grid; gap: var(--s2); }
+  .b-memo p { margin: 0; font: 600 var(--t-body)/1.4 var(--f-body); }
+  .b-memo b { display: block; font: 900 var(--t-caption)/1.2 var(--f-body); color: var(--text-2); }
+  /* ceremony */
+  .b-cer { background: radial-gradient(circle at 50% 38%, var(--frame-hi), var(--frame-dk) 70%); color: var(--text-on-dark); }
+  .b-lords { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; }
+  .k-ceremony-body .b-lords img { width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: 0 0 0 2px var(--role-reward); animation: b-pop var(--m-b, 420ms) var(--e-pop, ease-out) both; }
+  .b-lords img:nth-child(2) { animation-delay: 60ms } .b-lords img:nth-child(3) { animation-delay: 120ms } .b-lords img:nth-child(4) { animation-delay: 180ms } .b-lords img:nth-child(5) { animation-delay: 240ms } .b-lords img:nth-child(6) { animation-delay: 300ms }
+  @keyframes b-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  [data-motion="reduced"] .b-lords img, [data-motion="reduced"] .b-gems { animation: b-fade 150ms both !important; }
+  @keyframes b-fade { from { opacity: 0 } to { opacity: 1 } }
+  .b-gems { display: inline-flex; align-items: center; gap: var(--s2); font: 400 var(--t-display)/1 var(--f-brush); animation: b-pop var(--m-b, 420ms) 420ms var(--e-pop, ease-out) both; }
+  .b-gems img { width: 48px; height: 48px; }
+  .b-cos { padding: var(--s2) var(--s3); border-radius: var(--r-card); background: rgb(255 247 234 / .1); font: 700 var(--t-body)/1.3 var(--f-body); text-align: center; }
+  .b-sealed { width: 96px; height: 96px; }
+</style>
+</head>
+<body>
+<script>
+/*BDATA*/
+/*BCONTENT*/
+(function () {
+  const D = window.BDATA, C = window.BCONTENT;
+  const STATES = [['fresh', 'Home · fresh'], ['3h', 'Home · 3 h'], ['20h', 'Home · 20 h'], ['page', 'Page · Mezzanine'], ['L0', 'Dossier · Classified'], ['L1', 'Dossier · Silhouette'], ['L2', 'Dossier · Basics'], ['L3', 'Dossier · Full'], ['L4', 'Dossier · Secret'], ['poster', 'Wanted poster'], ['lord', 'Lord biography'], ['complete', 'Page complete']];
+  // The dossier example follows one monster through five real saves.
+  const LAYER_SAVE = { L0: 'fresh', L1: '1h', L2: '3h', L3: '8h', L4: '20h' };
+  const LAYER_NAMES = ['Classified', 'Silhouette', 'Basics', 'Full dossier', 'Secret'];
+  const TIERS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
+  const GRADE_T = { common: 'Probationary', uncommon: 'Confirmed', rare: 'Senior', epic: 'Principal', legendary: 'Distinguished', mythic: 'Emeritus' };
+  const WINGS = [
+    { id: 'crew', name: 'Crew Files', sub: 'Monster dossiers', pages: ['crew-ground', 'crew-mezzanine', 'crew-middle', 'crew-senior', 'crew-top'], art: (K) => K.sprite('v05/monsters/kobold_trap_technician_03.webp', '', { game: true }), go: 'page' },
+    { id: 'grades', name: 'Grade Ledger', sub: 'Every grade', pages: ['grade-uncommon', 'grade-rare', 'grade-epic', 'grade-legendary', 'grade-mythic'], art: (K) => K.gameIcon('v05/ui/stat-promotion.webp', ''), go: 'grades' },
+    { id: 'visitors', name: 'Visitors', sub: 'Wanted posters', pages: ['visitors-knight', 'visitors-mage', 'visitors-cleric', 'visitors-rogue', 'visitors-ranger', 'visitors-barbarian', 'visitors-bard', 'visitors-paladin', 'visitors-special', 'visitors-repeat'], art: (K) => K.gameIcon('v05/ui/class-knight.webp', ''), go: 'poster' },
+    { id: 'board', name: 'The Board', sub: 'The 13 Lords', pages: ['board-old', 'board-tower'], art: (K) => K.gameIcon('v05/directors/portrait_basement.webp', ''), go: 'lord' },
+    { id: 'sites', name: 'Site Reports', sub: 'Every dungeon', pages: ['sites-old', 'sites-tower'], art: (K) => K.gameIcon('v05/ui/ui-dungeons.webp', ''), go: 'sites' },
+  ];
+  const page = (id) => C.pages.find((p) => p.id === id);
+  const done = (d, id) => d.pages[id][0] >= d.pages[id][1];
+  const meter = (v, gold) => `<span class="b-meter${gold ? ' is-gold' : ''}"><i style="--v:${Math.max(0, Math.min(1, v)).toFixed(3)}"></i></span>`;
+  const gemsOf = (id) => page(id).gems || 0;
+
+  function hudFor(d, K) { return K.hud({ rank: d.rank, ring: .5, gold: d.gold, second: ['gems', d.gems] }); }
+  function bar(K, compact) { return K.bar('hq', { defend: { sub: 'Fair', compact } }); }
+
+  /* ---------- Home ---------- */
+  function home(s, d, K) {
+    const ready = Object.keys(d.pages).filter((id) => id !== 'complete' && done(d, id));
+    const readyGems = ready.reduce((t, id) => t + gemsOf(id), 0);
+    const completeN = ready.length, total = Object.keys(d.pages).length;
+    const wings = WINGS.map((w) => {
+      const have = w.pages.reduce((t, id) => t + d.pages[id][0], 0), need = w.pages.reduce((t, id) => t + d.pages[id][1], 0);
+      const pdone = w.pages.filter((id) => done(d, id)).length;
+      const claim = w.pages.filter((id) => done(d, id)).length;
+      return `<button type="button" class="b-wing ds-press" data-goto-state="${w.go === 'grades' || w.go === 'sites' ? '' : w.go}" ${w.go === 'grades' || w.go === 'sites' ? `data-open="sh-${w.go}"` : ''} aria-label="${w.name}: ${have} of ${need} entries, ${pdone} of ${w.pages.length} pages complete">${w.art(K)}<span><span class="b-wing-t">${w.name}</span><span class="b-wing-m">${w.sub}</span>${meter(have / need)}</span><span class="b-wing-r"><b>${pdone}/${w.pages.length}</b>pages</span>${claim ? `<i class="ds-badge ds-badge--count">${claim}</i>` : ''}</button>`;
+    }).join('');
+    const nextCard = readyGems || ready.length
+      ? K.next({ kicker: 'Ready', title: `Claim ${ready.length} page${ready.length > 1 ? 's' : ''} · +${readyGems} gems`, meta: ready.map((id) => page(id).name).slice(0, 1).join(', ') + (ready.length > 1 ? ` +${ready.length - 1} more` : ''), img: 'ui/stat-gems.webp', go: 'Claim', attrs: 'data-goto-state="complete"' })
+      : K.next({ title: 'Clear Dungeon 1 for Day One', meta: `Day One ${d.pages['day-one'][0]} of 6 · 10 gems`, img: 'ui/emblem-goal_today.webp', go: 'Defend', attrs: 'data-toast="Opens the raid (lane 1)"' });
+    return `<div class="ds-app">${hudFor(d, K)}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Bestiary', 'Everyone who works here, and everyone who broke in')}` +
+      `<div class="k-scroll"><div class="b-total"><span class="b-total-t">Pages complete <b>${completeN} of ${total}</b></span>${meter(completeN / total, true)}<span class="k-why" style="font-size:var(--t-caption)">${C.totals.newGems} gems · nothing expires</span></div>` +
+      `<div class="k-section"><h2>The binder</h2></div><div class="k-list">${wings}</div></div>` +
+      `<div class="k-dock">${nextCard}</div></section></div>${bar(K)}</div>` + sheets(d, K);
+  }
+  function sheets(d, K) {
+    const rows = (ids) => ids.map((id) => { const p = page(id), [h, n] = d.pages[id]; return `<div class="k-row"><span>${K.gameIcon(id.startsWith('grade') ? 'v05/ui/stat-promotion.webp' : 'v05/ui/ui-dungeons.webp', '')}</span><span><span class="k-row-t">${p.name}</span><span class="k-row-m">${h >= n ? 'Complete · claim it' : `${h} of ${n}`} · ${p.gems ? p.gems + ' gems' : 'title and frame'}</span></span><span class="b-wing-r"><b class="${h >= n ? 'b-ready' : ''}">${h}/${n}</b></span></div>`; }).join('');
+    return K.sheet('sh-grades', 'Grade Ledger', `<div class="k-list" style="margin-top:8px">${rows(WINGS[1].pages)}</div>`, { why: 'Types that have ever reached a grade. Merges count, so a merged monster keeps its credit.', half: true }) +
+      K.sheet('sh-sites', 'Site Reports', `<div class="k-list" style="margin-top:8px">${rows(WINGS[4].pages)}</div>`, { why: 'A report opens when you enter a dungeon and completes when you clear it.', half: true }) +
+      K.helpSheet('How the Bestiary works', ['Every monster, hero, Lord and dungeon has an entry. Entries open in layers as you play: silhouette, basics, full dossier, then a secret.', 'A page completes when every entry on it reaches its layer. Claim it for gems and a title. Pages never expire.', 'Live statistics come from your own company.']);
+  }
+
+  /* ---------- Page grid (Mezzanine, 20 h) ---------- */
+  function pageGrid(d, K) {
+    const ids = C.monsters.filter((m) => m.page === 'crew-mezzanine');
+    const [h, n] = d.pages['crew-mezzanine'];
+    const tiles = ids.map((m) => {
+      const L = d.ml[m.id], st = d.mstats[m.id];
+      const pips = [1, 2, 3, 4].map((i) => `<i class="${L >= i ? 'on' : ''}${i === 4 && L >= 4 ? ' s' : ''}"></i>`).join('');
+      const art = L === 0 ? '<span class="b-folder">?</span>' : K.sprite(m.portrait, '', { game: true });
+      const name = L >= 2 ? m.name : L === 1 ? 'Applicant' : 'Classified';
+      const go = m.id === 'kobold_trap_technician' ? 'data-goto-state="L4"' : `data-toast="${L >= 2 ? m.name + ' · ' + LAYER_NAMES[L] : L === 1 ? 'Hire one at the Tavern for the basics' : 'Classified'}"`;
+      return `<button type="button" class="b-tile ds-press${L === 1 ? ' is-sil' : ''}${L === 0 ? ' is-cls' : ''}" style="--rc:var(--r-${st ? st.bestGrade : m.tier})" ${go} aria-label="${name}, ${LAYER_NAMES[L]}">${art}<span class="b-tile-n">${name}</span><span class="b-pips" aria-hidden="true">${pips}</span>${L === 3 && m.id === 'gremlin_it' ? '' : ''}</button>`;
+    }).join('');
+    const missing = ids.filter((m) => d.ml[m.id] < 3);
+    return `<div class="ds-app">${hudFor(d, K)}<div class="ds-body-host"><section class="k-room is-paper">${K.titlebar('Bestiary', 'Mezzanine', { backHref: '#20h' }).replace('data-goto-room="#20h"', 'data-goto-state="20h"')}` +
+      `<div class="k-scroll"><div class="b-pagehead"><p><span class="ds-title">${h} of ${n} full dossiers</span><br><span class="k-why" style="font-size:var(--t-caption)">${page('crew-mezzanine').flavour}</span></p><span class="b-reward">${K.icon('ui/stat-gems.webp', '')}+${gemsOf('crew-mezzanine')}</span></div>` +
+      `<div class="k-section"><h2>Uncommon types</h2><small>Title: ${page('crew-mezzanine').cosmetic.name}</small></div><div class="k-grid">${tiles}</div>` +
+      `<p class="k-why" style="margin-top:12px;font-size:var(--t-caption)">Dots: seen · hired · full dossier · secret. Missing: ${missing.length} types, both seen at the Tavern.</p></div>` +
+      `<div class="k-dock">${K.next({ title: `Hire a ${missing[0].name}`, meta: `Tavern · uncommon · ${n - h} left for +${gemsOf('crew-mezzanine')} gems`, img: 'ui/ui-tavern.webp', go: 'Hire', attrs: 'data-goto-room="../../lane2/tavern/index.html"' })}</div></section></div>${bar(K)}</div>` + sheets(d, K);
+  }
+
+  /* ---------- Dossier at every layer (Kobold Trap Technician) ---------- */
+  function dossier(s, K) {
+    const d = D[LAYER_SAVE[s]], m = C.monsters.find((x) => x.id === 'kobold_trap_technician');
+    const L = +s.slice(1), st = d.mstats[m.id];
+    let fileSheet = '', notesSheet = '';
+    const lock = (what, rule) => `<div class="b-locked"><span class="ds-title">${what}</span><p>${rule}</p></div>`;
+    const track = `<div class="b-track" aria-label="Layer ${L} of 4">${LAYER_NAMES.slice(1).map((n, i) => `<span class="${L >= i + 1 ? 'on' : ''}${i === 3 && L >= 4 ? ' s' : ''}">${n}</span>`).join('')}</div>`;
+    const portrait = L === 0 ? `<div class="b-polaroid" style="--rc:var(--edge-dk)">${K.gameIcon('v05/ui/stamp-confidential.webp', 'Classified')}</div>`
+      : `<div class="b-polaroid" style="--rc:var(--r-${st ? st.bestGrade : m.tier})">${K.sprite(m.portrait, m.name, { game: true }).replace('k-sprite', 'k-sprite' + (L === 1 ? ' b-sil' : ''))}${L >= 4 ? K.gameIcon('v05/ui/stamp-promoted.webp', '').replace('class="ds-art"', 'class="ds-art b-stamp"') : L >= 2 ? K.gameIcon('v05/ui/stamp-hired.webp', '').replace('class="ds-art"', 'class="ds-art b-stamp"') : ''}</div>`;
+    const name = L >= 2 ? m.name : L === 1 ? 'Unknown applicant' : 'Classified';
+    const sub = L >= 1 ? `${m.jobTitle}<br>${m.department} · <span class="b-emp">${m.employeeNo}</span>` : 'Uncommon types open at rank 2';
+    let body = `<div class="b-id">${portrait}<div><h2>${name}</h2><p>${sub}</p>${L === 1 ? `<p style="margin-top:6px">${m.silhouetteHint}</p>` : ''}${L >= 2 ? `<p style="margin-top:6px;color:var(--text)"><b>${m.basics}</b></p>` : ''}</div></div>${track}`;
+    if (L >= 2) {
+      const stat = (label, v, est) => `<div class="k-stat"><small>${label}</small><b class="${est ? 'est' : ''}">${v}</b></div>`;
+      body += `<div class="b-sec"><h3>Live statistics · your company</h3><div class="k-stats">${stat('In crew', st.onStaff)}${stat('Best level', 'Lv ' + st.bestLevel)}${stat('Best grade', GRADE_T[st.bestGrade])}${stat('Raids on duty', K.fmt(st.estPosted), 1)}${stat('Heroes downed', K.fmt(st.estDowns), 1)}${stat('Merged', L >= 4 ? '1+' : '0', 0)}</div></div>`;
+    }
+    if (L >= 3) {
+      body += `<button type="button" class="k-row ds-press" data-open="sh-file">${K.gameIcon('v05/ui/stamp-confidential.webp', '')}<span><span class="k-row-t">Read the personnel file</span><span class="k-row-m">Backstory, review, likes, incidents</span></span><span>${K.svg.next}</span></button>`;
+      fileSheet = `<div class="b-sec"><h3>Backstory</h3><p>${m.backstory}</p></div>` +
+        `<div class="b-sec"><h3>Previous employers</h3><ul>${m.previousEmployers.map((x) => `<li>${x}</li>`).join('')}</ul></div>` +
+        `<div class="b-quote"><p>"${m.review.quote}"</p><small>Performance review · ${m.review.by}</small></div>` +
+        `<div class="b-two"><div class="b-sec"><h3>Likes</h3><ul>${m.likes.map((x) => `<li>${x}</li>`).join('')}</ul></div><div class="b-sec"><h3>Dislikes</h3><ul>${m.dislikes.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>` +
+        `<div class="b-sec"><h3>Known incidents</h3><ul>${m.incidents.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
+      fileSheet = `<div class="b-file" style="margin-top:8px">${fileSheet}</div>`;
+    } else if (L === 2) {
+      body += lock('Full dossier', 'Repel 10 raids with one posted to open the backstory, review, likes and incidents.');
+    }
+    if (L >= 2) {
+      const best = TIERS.indexOf(st.bestGrade);
+      body += `<div class="b-sec"><h3>Grades</h3><div class="b-grades">${TIERS.map((g, i) => `<span class="b-grade${i > best ? ' is-off' : ''}" style="--rc:var(--r-${g})" aria-label="${g}: ${GRADE_T[g]}${i > best ? ', not reached' : ''}">${K.sprite(m.portrait, '', { game: true })}<span>${({common:'Com',uncommon:'Unc',rare:'Rare',epic:'Epic',legendary:'Leg',mythic:'Myth'})[g]}</span></span>`).join('')}</div></div>`;
+      const unlocked = [true, L >= 3, st.bestLevel >= 25, st.estDowns >= 50, L >= 4];
+      const rules = C.fieldNoteUnlocks.map((u) => u.rule);
+      const notesHtml = `<div class="b-notes">${m.fieldNotes.map((f, i) => unlocked[i] ? `<div class="b-note"><i>${i + 1}</i><span>${f.text}</span></div>` : `<div class="b-note is-off"><i>${i + 1}</i><span>${rules[i]}</span></div>`).join('')}</div>`;
+      const lastN = unlocked.lastIndexOf(true);
+      body += `<div class="b-sec"><h3>Latest field note</h3><div class="b-notes"><div class="b-note"><i>${lastN + 1}</i><span>${m.fieldNotes[lastN].text}</span></div></div></div>` +
+        `<button type="button" class="k-row ds-press" data-open="sh-notes">${K.icon('ui/emblem-goal_long.webp', '')}<span><span class="k-row-t">Field notes · ${unlocked.filter(Boolean).length} of 5</span><span class="k-row-m">Each opens as you use this type</span></span><span>${K.svg.next}</span></button>`;
+      notesSheet = notesHtml;
+      body += `<div class="b-sec"><h3>Fun fact</h3><p>${L >= 4 ? `<span class="b-reveal">${m.funFact}</span>` : `<span class="b-redact" aria-label="Redacted">${'█'.repeat(Math.min(48, m.funFact.length / 2))}</span>`}</p>${L < 4 ? '<p class="k-why" style="font-size:var(--t-caption);margin-top:4px">Redacted until you merge one up a grade.</p>' : ''}</div>`;
+    } else if (L === 1) {
+      body += lock('Basics', 'Hire one at the Tavern. It appears there from rank 2.');
+    } else {
+      body += lock('Silhouette', 'Reach rank 2. Uncommon monsters start applying at the Tavern.');
+    }
+    const prim = [
+      ['Raise company rank · Head Office', 'data-goto-room="../../lane4/hq/index.html"'],
+      ['Hire one · Tavern', 'data-goto-room="../../lane2/tavern/index.html"'],
+      ['Post Bramble · 0 of 10 raids', 'data-goto-room="../../lane2/staffing/index.html"'],
+      ['Merge three at HR · opens the secret', 'data-goto-room="../../lane2/hr/index.html"'],
+      ['Open Bramble\'s monster file', 'data-goto-room="../../lane2/monster-file/index.html#20h"'],
+    ][L];
+    return `<div class="ds-app b-drill">${hudFor(d, K)}${K.titlebar('Mezzanine', 'Dossier').replace('data-act="back"', 'data-goto-state="page"')}<div class="ds-body-host"><section class="k-room is-paper">` +
+      `<div class="k-scroll"><div class="b-file">${body}</div><p class="k-why" style="margin:8px 2px 0;font-size:var(--t-caption)">Save: ${LAYER_SAVE[s]} golden. † estimated until the counter ships.</p></div>` +
+      `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" ${prim[1]}>${prim[0]}</button></div></section></div>${bar(K, true)}</div>` + sheets(d, K) +
+      (fileSheet ? K.sheet('sh-file', 'Personnel file', fileSheet, { why: `${m.name} · ${m.employeeNo} · draft copy`, tall: true }) : '') +
+      (notesSheet ? K.sheet('sh-notes', 'Field notes', `<div style="margin-top:8px">${notesSheet}</div>`, { why: 'Five notes per type. Each one opens from playing with it.', half: true }) : '');
+  }
+
+  /* ---------- Wanted poster (Knight, 20 h) ---------- */
+  function poster(d, K) {
+    const h = C.heroes.classes.find((x) => x.id === 'knight');
+    const [have, need] = d.pages['visitors-knight'];
+    const mugs = Array.from({ length: 5 }, (_, i) => `<span>${K.sprite(`v05/characters/knight_${i < 3 ? 'a' : 'b'}_0${(i % 3) + 1}.webp`, '', { game: true })}</span>`).join('') + `<span>+${have - 5}</span>`;
+    return `<div class="ds-app b-drill">${hudFor(d, K)}${K.titlebar('Visitors', 'Knights').replace('data-act="back"', 'data-goto-state="20h"')}<div class="ds-body-host"><section class="k-room is-paper">` +
+      `<div class="k-scroll"><div class="b-poster"><div class="b-poster-h"><small>Wanted · for repeated visits</small><h2>The Knight</h2><p>"${h.alias}"</p></div>` +
+      `<div class="b-mug"><div class="b-polaroid" style="--rc:var(--role-select)">${K.sprite(h.portrait, 'Knight', { game: true })}</div><div class="b-sec"><h3>Wanted for</h3><ul>${h.wantedFor.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>` +
+      `<div class="k-stats"><div class="k-stat"><small>Downed by you</small><b>${d.downedByClass.knight}</b></div><div class="k-stat"><small>Mugshots</small><b>${have}/${need}</b></div><div class="k-stat"><small>Page pays</small><b>30 gems</b></div></div>` +
+      `<div class="b-sec"><h3>Last seen</h3><p>${h.lastSeen}</p></div><div class="b-sec"><h3>Mugshots filed</h3><div class="b-mugs">${mugs}</div></div></div>` +
+      `<div class="k-section"><h2>HR complaints</h2><small>${h.hrComplaints.length} on file</small></div>${h.hrComplaints.map((c) => `<div class="b-form"><small><span>${c.ref}</span><span>Filed by ${c.filedBy}</span></small><p>${c.text}</p></div>`).join('')}` +
+      `<div class="b-sec" style="margin-top:12px"><h3>Secret</h3><p><span class="b-redact" aria-label="Redacted">${'█'.repeat(Math.min(48, h.secret.length / 2))}</span></p><p class="k-why" style="font-size:var(--t-caption);margin-top:4px">Opens when every mugshot is filed (${have} of ${need}).</p></div></div>` +
+      `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../../lane1/dungeons/index.html">Defend to file ${need - have} more mugshots</button></div></section></div>${bar(K, true)}</div>` + sheets(d, K);
+  }
+
+  /* ---------- Lord biography (Baron Grundel, 20 h) ---------- */
+  function lord(d, K) {
+    const l = C.lords.find((x) => x.id === 'basement'), dir = d.directors.basement, beat = C.story.beats[0], st = d.siteStats.basement;
+    return `<div class="ds-app b-drill">${hudFor(d, K)}${K.titlebar('Board', 'Board biography').replace('data-act="back"', 'data-goto-state="20h"')}<div class="ds-body-host"><section class="k-room is-paper">` +
+      `<div class="k-scroll"><div class="b-bio"><div class="b-frame"><figure>${K.gameIcon('v05/directors/portrait_basement.webp', l.name)}</figure><div><h2>${l.name}</h2><p>${l.title}<br>Seat ${l.seat} of 13 · ${l.species}</p></div></div>` +
+      `<div class="k-stats"><div class="k-stat"><small>Director level</small><b>Lv ${dir.level}</b></div><div class="k-stat"><small>Tenure</small><b>${dir.tenure}</b></div><div class="k-stat"><small>Basement repelled</small><b>${st.won}</b></div></div>` +
+      `<div class="b-quote"><p>"${l.quote}"</p><small>On joining the Board</small></div>` +
+      `<div class="b-sec"><h3>Career</h3><div class="b-career">${l.careerHistory.map((x) => `<p>${x}</p>`).join('')}</div></div>` +
+      `<button type="button" class="k-row ds-press" data-open="sh-bio" style="background:rgb(255 247 234 / .08);color:var(--text-on-dark)">${K.gameIcon('v05/ui/stamp-filed.webp', '')}<span><span class="k-row-t">Read the board biography</span><span class="k-row-m" style="color:rgb(255 247 234 / .7)">Biography, committees, aura and ability</span></span><span>${K.svg.next}</span></button>` +
+      `<div class="b-sec"><h3>Secret</h3><p><span class="b-redact" aria-label="Redacted">${'█'.repeat(Math.min(48, l.secret.length / 2))}</span></p><p style="font-size:var(--t-caption);margin-top:4px;opacity:.8">Opens after 10 raids repelled with Grundel seated.</p></div></div>` +
+      `<div class="k-section"><h2>The story so far</h2><small>Dungeon 1</small></div><button type="button" class="k-row ds-press" data-open="sh-memo">${K.icon('company/briefing_claimed.webp', '')}<span><span class="k-row-t">Reread the Basement memo</span><span class="k-row-m">${beat.next}</span></span><span>${K.svg.next}</span></button></div>` +
+      `<div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press" data-goto-room="../../lane4/boardroom/index.html">Seat Grundel · Boardroom</button></div></section></div>${bar(K, true)}</div>` + sheets(d, K) +
+      K.sheet('sh-bio', 'Board biography', `<div class="b-file" style="margin-top:8px"><div class="b-sec"><h3>Biography</h3><p>${l.boardBio}</p></div><div class="b-two"><div class="b-sec"><h3>Committees</h3><ul>${l.committees.map((x) => `<li>${x}</li>`).join('')}</ul></div><div class="b-sec"><h3>In the boardroom</h3><p>${l.boardroomHabits}</p></div></div><div class="b-sec"><h3>Aura and ability</h3><p>${C.directorMech.basement}</p></div></div>`, { why: `${l.name} · seat ${l.seat} of 13 · draft copy`, tall: true }) +
+      K.sheet('sh-memo', 'Memo · Basement cleared', `<div class="b-memo" style="margin-top:8px">${beat.memo.map((x) => `<p><b>${x.speaker}</b>${x.line}</p>`).join('')}<p class="k-why"><b>Next</b>${beat.next}</p></div>`, { why: 'Shown once when you first cleared Dungeon 1. It waits here to reread.', half: true });
+  }
+
+  /* ---------- Page complete ceremony (The Founding Board, 20 h) ---------- */
+  function complete(d, K) {
+    const p = page('board-old');
+    const ids = ['basement', 'crypt', 'vault', 'sewer', 'foundry', 'tower'];
+    return `<section class="k-ceremony b-cer" aria-label="Page complete"><button type="button" class="ds-btn ds-btn--ghost ds-press k-skip" data-goto-state="20h" style="color:var(--text-on-dark)">Skip</button>` +
+      `<div class="k-ceremony-body"><p class="ds-cap-label" style="color:rgb(255 247 234 / .8)">Page complete</p><h2>${p.name}</h2><div class="b-lords">${ids.map((id) => K.gameIcon(`v05/directors/portrait_${id}.webp`, '')).join('')}</div>` +
+      `<span class="b-gems" data-cur="gems">${K.icon('ui/stat-gems.webp', '')}<span data-count="${p.gems}">+${p.gems}</span></span><div class="b-cos">${p.cosmetic.name}</div><p class="k-why">Six Lords of the old building, on your Board.</p></div>` +
+      `<div class="k-ceremony-actions"><button type="button" class="ds-btn ds-btn--buy ds-press" data-toast="Claimed · +${p.gems} gems · ${d.gems + p.gems} gems" data-goto-state="20h">Claim · +${p.gems} gems</button><p class="k-why" style="text-align:center;font-size:var(--t-caption)">5 more pages ready · they wait for you</p></div></section>`;
+  }
+
+  window.ROOM = {
+    lane: 'bestiary', id: 'bestiary', title: 'Bestiary', type: 'list',
+    summary: 'The Bestiary: every monster type, every grade, every hero class and named party, all 13 Lords and every dungeon, as personnel dossiers, wanted posters, board biographies and site reports. Entries open in layers from play (silhouette, basics, full dossier, secret); completed pages pay gems and a title. One monster (the Kobold Trap Technician) is followed through five real golden saves to show every layer.',
+    why: 'Everyone who works here, and everyone who broke in.',
+    states: STATES,
+    data: { fresh: D.fresh, '3h': D['3h'], '20h': D['20h'] },
+    render(state, d, K) {
+      if (state === 'fresh' || state === '3h' || state === '20h') return home(state, D[state], K);
+      if (state === 'page') return pageGrid(D['20h'], K);
+      if (/^L\d$/.test(state)) return dossier(state, K);
+      if (state === 'poster') return poster(D['20h'], K);
+      if (state === 'lord') return lord(D['20h'], K);
+      if (state === 'complete') return complete(D['20h'], K);
+      return '';
+    },
+    after(state, screen) {
+      const n = screen.querySelector('[data-count]'); if (!n || document.documentElement.dataset.motion === 'reduced') return;
+      const end = +n.dataset.count, t0 = performance.now();
+      const step = (t) => { const k = Math.min(1, (t - t0) / 900); n.textContent = '+' + Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    },
+    notes: {
+      confusing: [
+        'Today the only collection is Case Files: hero mugshots by class. Monsters, Lords and dungeons have no entry anywhere, and their written lines (hire lines, Lord bios) are seen once and lost.',
+        'Case Files shows card counts but no story: a filed hero is a picture and a number.',
+        'Gems for collections exist only on Case Files pages (30 each); nothing rewards learning your own crew.',
+      ],
+      changed: [
+        'One Bestiary room, five wings (Crew Files, Grade Ledger, Visitors, The Board, Site Reports); Case Files becomes the Visitors wing with every earned card and claim kept (ethics rule 1). [Tommy]',
+        'Entries open in four layers from ordinary play; each locked layer says exactly what opens it (C8) and the dossier\'s one primary is that next step (C2).',
+        'Live statistics from the player\'s own save on every dossier (C3: every number labelled).',
+        'Pages pay gems once and wait forever; the home Next card claims all ready pages (C11, C14 bulk).',
+        'List grammar: 4-up tiles with art, name and layer dots only (C12); the dossier is a detail screen whose prose (backstory, review, incidents) sits in a Personnel file sheet (C7). Live stats are per type and lifetime; per-monster stats stay in Lane 2\'s monster file, which the dossier links to.',
+      ],
+      taps: [['Read a monster\'s dossier', '—', 3], ['Claim a page reward', 3, 2], ['See what opens the next layer', '—', 3]],
+      perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 380, longTaskMs: 0, imageKB: 240 }, note: 'No live Bestiary to compare. After: the live check in this page at 20 h (home); the dossier stays under the detail budget.' },
+      tommy: [
+        { rule: 'Case Files is a hero album in HQ, merging into Memo from the Board (merge map).', proposal: 'Case Files\' album moves into the Bestiary as the Visitors wing, every card and claim kept; the Memo keeps only the inbox.', why: 'One place for every collection; heroes get the same dossier treatment as monsters.' },
+        { rule: 'Gems are earned from first clears, champions, promotions, the daily briefing and Case Files pages.', proposal: 'Bestiary pages pay 610 more gems over one 13-dungeon cycle (draft, with the economy designer and monetization planner).', why: 'Tommy asked for gems for completed pages; this sizes them against Hiring Contracts (150) and the Mythic Contract (600).' },
+        { rule: 'No story in the game beyond Lord join lines.', proposal: 'A 3-5 line memo at each first clear (the story spine, doc 75 §6), skippable, rereadable from the Lord\'s biography.', why: 'A reason the next dungeon matters, in the house voice.' },
+      ],
+      links: [['Doc 75', '../../../../75_BESTIARY_AND_STORY.md'], ['bestiary.json', '../../../bestiary/bestiary.json'], ['Story beat', '../story-beat/index.html'], ['Audio brief', '../../../../76_AUDIO_BRIEF.md']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, STATES: true, MO5: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

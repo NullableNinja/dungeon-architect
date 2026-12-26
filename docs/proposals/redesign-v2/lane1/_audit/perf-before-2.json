@@ -1,0 +1,32 @@
+[
+ {
+  "name": "3h-dungeons-board",
+  "nodes": 594,
+  "lt": 256,
+  "ltn": 2
+ },
+ {
+  "name": "3h-town",
+  "nodes": 314,
+  "lt": 0,
+  "ltn": 0
+ },
+ {
+  "name": "20h-dungeons-board",
+  "nodes": 816,
+  "lt": 358,
+  "ltn": 4
+ },
+ {
+  "name": "8h-dungeons-board",
+  "nodes": 717,
+  "lt": 365,
+  "ltn": 3
+ },
+ {
+  "name": "8h-town",
+  "nodes": 326,
+  "lt": 0,
+  "ltn": 0
+ }
+]

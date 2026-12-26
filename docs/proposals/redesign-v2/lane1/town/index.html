@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign v2 · Town (redirect to the current home pick) · Dungeon Architect</title>
+<!-- lane1/town is the id the kit's bottom bar links to. Tommy picks one of three home directions (town-a street,
+     town-b office tower, town-c ledger); until then this forwards to direction A and keeps the state hash. -->
+<script>location.replace('../town-a/index.html' + location.hash);</script>
+</head>
+<body><p><a href="../town-a/index.html">Town: open the current home pick (direction A)</a> · <a href="../town-b/index.html">B</a> · <a href="../town-c/index.html">C</a></p></body>
+</html>

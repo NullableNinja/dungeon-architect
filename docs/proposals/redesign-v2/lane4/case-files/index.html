@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 4 · Case Files · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane4.css">
+<style>
+  .cf-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s2); }
+  .cf-pages { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .cf-page { position: relative; display: grid; justify-items: center; gap: 4px; min-height: 120px; padding: var(--s2) 6px; border: 0; border-radius: var(--r-card); background: var(--surface-folder); color: var(--text); box-shadow: var(--lift-1); text-align: center; }
+  .cf-page img { width: 52px; height: 52px; }
+  .cf-page b { font: 800 var(--t-caption)/1.15 var(--f-body); }
+  .cf-page .l4-meter { width: 100%; }
+  .cf-page small { font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .cf-page.is-ready { box-shadow: inset 0 0 0 3px var(--role-reward), var(--lift-2); }
+  .cf-page.is-done { opacity: .75; }
+  .cf-page > .ds-badge { position: absolute; top: -5px; right: -5px; }
+  .cf-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+  .cf-card { display: grid; justify-items: center; padding: 4px; border-radius: var(--r-chit); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .cf-card .k-sprite { width: 64px; height: 64px; }
+  .cf-card.is-missing .k-sprite { filter: brightness(0) opacity(.25); }
+  .cf-card small { font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
+</style>
+</head>
+<body>
+<script src="../shared/data.js"></script>
+<script src="../shared/lane4.js"></script>
+<script>
+(function () {
+  const { D, room, sess } = window.L4;
+  const SAVE = { locked: 'fresh', '3h': '3h', '20h': '20h', claimed: '20h', page: '20h' };
+  const SHORT = { knight: 'Knights', mage: 'Mages', cleric: 'Clerics', rogue: 'Rogues', ranger: 'Rangers', barbarian: 'Barbarians', bard: 'Bards', paladin: 'Paladins', special: 'Special Cases' };
+  const reward = (id) => (id === 'special' ? 'a free Legendary chest' : '+30 gems and a free Rare chest'); // album.ts PAGE_REWARD, SPECIAL_REWARD
+  const SHRED = 5; // album.ts SHRED_COPIES: duplicates per gem
+
+  window.ROOM = {
+    lane: 4, id: 'case-files', superseded: 'Memo from the Board (lane 5)', title: 'Case Files', type: 'list',
+    summary: '<b>Superseded by the merge map (LANGUAGE §2b):</b> Case Files is now part of Lane 5’s <a href="../../lane5/memo/index.html">Memo from the Board</a>. This prototype is kept as input for Lane 5. Every hero you beat is filed as a card on a page; a full page pays gems and a chest. Nine pages become one 3×3 grid with progress bars, the page that pays comes first, and the <b>hidden reward</b>, duplicates that shred into gems, is a visible bulk action.',
+    why: 'Each hero your dungeons beat is filed as a card on its class’s page. Fill a page for gems and a chest. Story parties and champions fill Special Cases. Extra copies are duplicates: every 5 shred into 1 gem.',
+    states: [['locked', 'Locked (fresh)'], ['3h', '3 h · 51 on file'], ['20h', '20 h · page to claim'], ['claimed', 'After the claim'], ['page', 'Inside a page']],
+    render(state, _d, K) {
+      const d = D(SAVE[state]);
+      const app = (inner, dock) => `<div class="ds-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['gems', d.gems ?? 0] })}${K.titlebar('HQ', 'Case Files', { backHref: room('hq', SAVE[state]) })}<div class="ds-body-host k-titled"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0">Every hero you beat is filed here; full pages pay</p>${inner}</div><div class="k-dock">${dock}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+      if (state === 'locked') return app(`<div class="ds-empty" style="padding-top:var(--s5)">${K.gameIcon('v05/company/page_special.webp', '')}<p class="ds-title">Opens after Dungeon 2</p><p class="k-why">Every hero you beat is filed as a card. Fill a page for gems and a chest.</p></div>`, `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 1<span class="k-btn-sub">Clear 2 dungeons to open Case Files</span></button>`);
+      const cf = d.caseFiles;
+      const s = sess('cf-' + state, () => ({ claimed: state === 'claimed' ? [...cf.claimable] : [], dups: cf.duplicates, gems: d.gems ?? 0, open: state === 'page' ? 'special' : null }));
+      const pages = cf.pages.map((p) => ({ ...p, ready: cf.claimable.includes(p.id) && !s.claimed.includes(p.id), done: p.progress.claimed || s.claimed.includes(p.id) }));
+      pages.sort((a, b) => (b.ready - a.ready) || (a.done - b.done) || (b.progress.owned / b.size - a.progress.owned / a.size));
+      const owned = cf.pages.reduce((t, p) => t + p.progress.owned, 0), total = cf.pages.reduce((t, p) => t + p.size, 0);
+      const ready = pages.filter((p) => p.ready), shred = Math.floor(s.dups / SHRED);
+      const grid = pages.map((p) => `<button type="button" class="cf-page ds-press${p.ready ? ' is-ready' : ''}${p.done ? ' is-done' : ''}" data-act="open" data-p="${p.id}" aria-label="${SHORT[p.id]}: ${p.progress.owned} of ${p.size}${p.ready ? ', ready to claim' : ''}">${K.gameIcon(`v05/company/page_${p.id}.webp`, '')}<b>${SHORT[p.id]}</b><span class="l4-meter${p.ready ? ' is-gold' : ''}" style="--v:${p.progress.owned / p.size}"><i></i></span><small>${p.done ? 'Claimed' : p.ready ? 'Claim' : p.progress.owned + '/' + p.size}</small>${p.ready ? '<i class="ds-badge ds-badge--dot"></i>' : ''}</button>`).join('');
+      const sum = `<div class="cf-sum"><div class="k-stat"><small>On file</small><b>${owned}/${total}</b></div><div class="k-stat"><small>Pages to claim</small><b>${ready.length}</b></div><div class="k-stat"><small>Duplicates</small><b>${s.dups}</b></div></div>`;
+      const dock = ready.length ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="claim" data-p="${ready[0].id}">Claim ${SHORT[ready[0].id]}<span class="k-btn-sub">${reward(ready[0].id)}</span></button>`
+        : shred >= 1 ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="shred">Shred ${shred * SHRED} duplicates<span class="k-btn-sub">+${shred} gem${shred > 1 ? 's' : ''} · every 5 copies pay 1 gem</span></button>`
+        : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend to file more heroes<span class="k-btn-sub">Closest page: ${SHORT[pages.find((p) => !p.done).id]}</span></button>`;
+      const note = ready.length && shred ? `<div class="k-notice" style="margin-top:var(--s2)"><p>${s.dups} duplicates shred into +${shred} gems</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="shred">Shred</button></div>` : '';
+      let html = app(`${sum}${note}<div class="k-section"><h2>Pages</h2><small>full pages pay</small></div><div class="cf-pages">${grid}</div>`, dock);
+      html += pageSheet(pages.find((p) => p.id === s.open) || pages[0], K);
+      return html;
+    },
+    after(state, screen) { const s = window.L4.sess('cf-' + state, {}); screen.querySelectorAll('#pg [data-close], .ds-scrim').forEach((b) => b.addEventListener('click', () => { s.open = null; })); if (s.open) setTimeout(() => window.K.open('pg'), 30); },
+    act: {
+      open(el, K, state) { sess('cf-' + state).open = el.dataset.p; K.go(state); },
+      claim(el, K, state) { const s = sess('cf-' + state); s.claimed.push(el.dataset.p); s.open = null; K.go(state); K.toast(`Claimed · ${reward(el.dataset.p)}`); },
+      shred(el, K, state) { const s = sess('cf-' + state), g = Math.floor(s.dups / SHRED); s.dups -= g * SHRED; s.gems += g; K.go(state); K.toast(`Shredded · +${g} gems`); },
+    },
+    before: { locked: '../shots/before/fresh-hq-p1.webp', '3h': '../shots/before/3h-casefiles-p1.webp', '20h': '../shots/before/20h-casefiles-p1.webp', claimed: '../shots/before/20h-casefiles-p2.webp', page: '../shots/before/20h-casefiles-p3.webp' },
+    notes: {
+      confusing: [
+        'A “page” is a collection of hero cards, but the tab strip scrolled sideways and hid 7 of 9 pages; the page that pays was the 9th tab (lane 4 audit T4, T5).',
+        '“189/231 on file · 210 duplicates”: duplicates were not explained. They shred into gems (5 copies per gem): the 20 h save holds <b>42 unclaimed gems</b> it never sees (C11).',
+        'HQ’s tile said “0/9 pages closed” while the in-tray offered a page to claim (audit C6).',
+      ],
+      changed: [
+        '<b>All nine pages on one grid</b> with art, short name and a progress bar, ready pages first with a badge (M7, C12).',
+        '<b>Three stats</b>: on file, pages to claim, duplicates (C3).',
+        '<b>One primary in priority order</b>: Claim the ready page → Shred duplicates (“+42 gems · every 5 copies pay 1 gem”) → Defend to file more, naming the closest page (C1, C2, C11, C14).',
+        'A page opens as a sheet of polaroids (filed and missing silhouettes) with its reward and its own Claim.',
+      ],
+      taps: [['Claim a finished page', '2 + swipe tabs', 3], ['Shred duplicates', '2 + scroll to the bottom', 3], ['See how close each page is', '9 tab taps', 2]],
+      perf: { before: { dom: 333, longTaskMs: 238, imageKB: null }, after: { dom: 219, longTaskMs: '<50', imageKB: 79 }, note: 'Before: live drawer on the 20 h save at 4× CPU, 4 screens of polaroids (40 h: 420 / 264 ms). After: 9 page tiles; cards render only inside the open page. After (20h state): 219 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 79 KB of images in view (audit-scripts/metrics-after.json).' },
+      tommy: [],
+      links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, STATES: true, BEFORE: true },
+  };
+
+  function pageSheet(p, K) {
+    const cls = p.id === 'special' ? ['knight', 'mage', 'cleric', 'rogue', 'bard', 'paladin'] : [p.id];
+    const show = Math.min(p.size, 12);
+    const cards = Array.from({ length: show }, (_, i) => { const own = i < Math.round(p.progress.owned * show / p.size); const c = cls[i % cls.length]; return `<div class="cf-card${own ? '' : ' is-missing'}">${K.sprite(`v05/characters/${c}_a_0${(i % 5) + 1}.webp`, own ? 'Filed hero' : 'Not filed yet', { game: true })}<small>${own ? 'Filed' : '???'}</small></div>`; }).join('');
+    const dock = p.ready ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="claim" data-p="${p.id}">Claim the page<span class="k-btn-sub">${reward(p.id)}</span></button>` : `<p class="k-why">${p.done ? 'Claimed.' : `${p.size - p.progress.owned} more to file · pays ${reward(p.id)}`}</p>`;
+    return K.sheet('pg', SHORT[p.id], `<div class="cf-cards">${cards}</div>${p.size > show ? `<p class="k-why" style="font-size:var(--t-caption);margin-top:var(--s2)">+${p.size - show} more on this page</p>` : ''}<div class="k-dock" style="padding:var(--s3) 0 0">${dock}</div>`, { why: `${p.progress.owned} of ${p.size} filed.`, tall: true });
+  }
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>
