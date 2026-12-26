@@ -148,7 +148,7 @@ Treasury hosts its entry and links to `../../shop/index.html`; no other room bui
 | N5 Fractions | `n of m` in prose, `n/m` in chips and bars only | `9 of 10 repelled` · chip `3/5` |
 | N6 Percent | Only for odds and bonuses, never for progress (progress is a bar plus a fraction) | `+2% gold` · `64% to win` |
 | N7 Time | Largest two units, no seconds over 1 min | `2h 14m` · `45s` |
-| N8 Odds words | One scale everywhere: **Easy · Fair · Risky · Long odds** with the % on the detail | chip `Risky` |
+| N8 Odds words | One scale everywhere: **Easy · Fair · Risky · Long odds** with the % on the detail. Mapping (lane 1, from the engine's 4 test fights): 4 wins Easy, 2–3 Fair, 1 Risky, 0 Long odds | chip `Risky` |
 | N10 The scale is the news | Each dungeon deals in its own magnitude (D1 hundreds–thousands, D2 tens–hundreds of thousands, D3 millions, D4 billions, D5 trillions …, Tommy 2026-12-26). The suffix is drawn heavier than the digits (`K.num`, `.k-sfx`) so 4.2**M** vs 3.1**B** reads at a glance. Never mix full digits and suffixes for the same quantity on one screen. | `4.2`**`M`** · `3.1`**`B`** |
 | N9 Hand-lettered numbers | Display and currency numbers use `--f-hand`; numbers in body text stay Nunito; always `tabular-nums` | — |
 

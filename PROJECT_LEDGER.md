@@ -5467,3 +5467,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-014 -->
 ### 20261226-claude-redesign-orch-014 — Redesign v2 review round 3: 48 prototypes incl. endless, events, shop, intro; glossary and tooling
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-014.md).
+
+<!-- change: 20261226-claude-redesign-orch-015 -->
+### 20261226-claude-redesign-orch-015 — Redesign v2 language: N8 odds mapping
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-015.md).
