@@ -1,7 +1,8 @@
 /* Doc 78 §6: the "New in preview" hub. Tokens only (system lint). */
-.pv-fab { position: fixed; right: var(--s3); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 900; min-height: var(--tap); padding: 0 var(--s4);
+.pv-fab { /* Q1-020: a small pill tucked under the HUD at top centre, clear of every room's primary buttons (it covered Next raid at the bottom right) */
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(49px + env(safe-area-inset-top, 0px)); z-index: 900; height: 22px; display: inline-flex; align-items: center; padding: 0 var(--s3);
   border-radius: 999px; border: 2px solid var(--gold); background: var(--frame); color: var(--ds-on-dark);
-  font: 800 var(--t-body)/1 var(--f-body); box-shadow: var(--lift-2); }
+  font: 800 var(--t-caption)/1 var(--f-body); box-shadow: var(--lift-2); white-space: nowrap; }
 .pv-sheet { position: fixed; inset: 0; z-index: 950; background: var(--frame); display: flex; flex-direction: column; }
 .pv-list, .pv-screen { display: flex; flex-direction: column; height: 100%; }
 .pv-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--surface-card); color: var(--ds-text); }
