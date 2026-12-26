@@ -6860,3 +6860,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Gates:** tsc 0; `tests/v1-a11y.test.tsx` and the bundle budget pass, 30/30.
 - [Work log](worklogs/claude/20261226-claude-v1-q3-003.md).
 
+<!-- change: 20261226-claude-v1-q3-004 -->
+### 20261226-claude-v1-q3-004 — Settings check and radio rows are 44 px tall (lead-owned v04.css, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. From H1's pass on live v0.31.0.
+- The `.v4-toggle` rule in `src/v04/ui/v04.css` gets `min-height: 44px`. This is one declaration and adds no selector.
+- The rows were 25–28 px: Sound, Music, Vibration, Readable text, Text size, Show all features and Staffing's Rebalance.
+- v04.css is the lead's file, so this commit stands alone (doc 78 §2). Gates: system-lint 25/25; browser check at 390×844.
+  [Work log](worklogs/claude/20261226-claude-v1-q3-004.md).
+
