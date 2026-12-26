@@ -238,13 +238,6 @@
     "gain": 0,
     "reason": "Nothing pays back within 1 h"
    },
-   "4": {
-    "levels": 0,
-    "hires": 0,
-    "cost": 0,
-    "gain": 0,
-    "reason": "Not enough gold yet"
-   },
    "8": {
     "levels": 0,
     "hires": 0,
@@ -252,7 +245,14 @@
     "gain": 0,
     "reason": "Not enough gold yet"
    },
-   "24": {
+   "0.25": {
+    "levels": 0,
+    "hires": 0,
+    "cost": 0,
+    "gain": 0,
+    "reason": "Nothing pays back within 15 min"
+   },
+   "Infinity": {
     "levels": 0,
     "hires": 0,
     "cost": 0,

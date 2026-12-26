@@ -610,13 +610,6 @@
     "gain": 0,
     "reason": "Nothing pays back within 1 h"
    },
-   "4": {
-    "levels": 2,
-    "hires": 0,
-    "cost": 1310740,
-    "gain": 1146784.006640352,
-    "reason": null
-   },
    "8": {
     "levels": 2,
     "hires": 0,
@@ -624,11 +617,18 @@
     "gain": 1146784.006640352,
     "reason": null
    },
-   "24": {
-    "levels": 4,
+   "0.25": {
+    "levels": 0,
     "hires": 0,
-    "cost": 3040917,
-    "gain": 1281625.0942550586,
+    "cost": 0,
+    "gain": 0,
+    "reason": "Nothing pays back within 15 min"
+   },
+   "Infinity": {
+    "levels": 18,
+    "hires": 0,
+    "cost": 4359191,
+    "gain": 1375858.2167206202,
     "reason": null
    }
   }

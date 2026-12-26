@@ -5426,3 +5426,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l4-003 — Redesign v2 Lane 4: HQ and Boardroom prototypes on the kit
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4` (kit merged from `claude/redesign-v2`). Design phase; no src/ change.
 - `docs/proposals/redesign-v2/lane4/hq/` (one hub; Career sheet; promotion ceremony) and `lane4/boardroom/` (on the board vs in a chair, why the pick, counters on polaroids). No rule change. [Work log](worklogs/claude/20261226-claude-redesign-l4-003.md).
+
+<!-- change: 20261226-claude-redesign-l4-004 -->
+### 20261226-claude-redesign-l4-004 — Redesign v2 Lane 4: all eight company rooms prototyped
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Design phase; no src/ change; no rule change.
+- Rooms in `docs/proposals/redesign-v2/lane4/`: hq (career-review folded in), boardroom, branch-offices, silent-partners (Buyout), strategy-board, case-files, daily-briefing, remodel; [lane index](docs/proposals/redesign-v2/lane4/index.html).
+- Taps: seat 3 → 3 (now with why), Level all 3 → 3 (states what it buys), sell 3 + 2 screens → 2, place a trap 6 → 5, Briefing 2 → 2. DOM: Remodel 1,440 → 364; every room under its budget; no long task over 50 ms at 4× CPU.
+- For Tommy: Package C batch 1 shown as a proposal state only. For the integrator: `partnersView` "Directors N of 6" is stale (13). [Work log](worklogs/claude/20261226-claude-redesign-l4-004.md).

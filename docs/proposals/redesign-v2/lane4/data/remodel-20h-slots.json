@@ -1,0 +1,344 @@
+{
+ "tray": [
+  "Surprise Floor Spikes 2 permits",
+  "Emergency Fire Jet 2 permits",
+  "Unmarked Ice Floor 2 permits",
+  "Unpaid Lightning Rod 2 permits",
+  "Questionable Air Vent 2 permits",
+  "Networking Trap 2 permits",
+  "Monster Room 3 permits",
+  "Treasure Vault 2 permits",
+  "Card Shrine 3 permits",
+  "Build Permit Cap reached",
+  "Break Room 3 permits",
+  "Records Room 3 permits",
+  "Furnace 3 permits",
+  "Permits"
+ ],
+ "slots": {
+  "Surprise Floor Spikes": [
+   [
+    "0",
+    "Ticket Booth"
+   ],
+   [
+    "1",
+    "Edit Networking Trap, level 20. Replace Networking Trap with Surprise Floor Spikes: free"
+   ],
+   [
+    "2",
+    "Edit The Copy Room, level 18, 2 of 2 desks filled. Not here: Fire code: at most 2 traps in a row"
+   ],
+   [
+    "3",
+    "Edit Unmarked Ice Floor, level 20. Replace Unmarked Ice Floor with Surprise Floor Spikes: free"
+   ],
+   [
+    "4",
+    "Edit Unpaid Lightning Rod, level 20. Replace Unpaid Lightning Rod with Surprise Floor Spikes: free"
+   ],
+   [
+    "5",
+    "Edit Hero Shrine. Not here: Keep at least 2 shrines (fire code)"
+   ],
+   [
+    "6",
+    "Edit Build Permit. Replace Build Permit with Surprise Floor Spikes: 2 permits · +Rigged Shrine"
+   ],
+   [
+    "7",
+    "Edit Corporate Memo. Replace Corporate Memo with Surprise Floor Spikes: 2 permits · +Chain Reaction"
+   ],
+   [
+    "8",
+    "Edit Unpaid Lightning Rod, level 20. Replace Unpaid Lightning Rod with Surprise Floor Spikes: free"
+   ],
+   [
+    "9",
+    "Edit Lost & Found, level 18, 2 of 2 desks filled. Replace Lost & Found with Surprise Floor Spikes: 2 permits · +Chain Reaction · 2 monsters to the break room"
+   ],
+   [
+    "10",
+    "Edit Boiler Annex, level 19, 2 of 2 desks filled. Replace Boiler Annex with Surprise Floor Spikes: 2 permits · −Security Detail · 2 monsters to the break room"
+   ],
+   [
+    "11",
+    "Edit Corporate Memo. Replace Corporate Memo with Surprise Floor Spikes: 2 permits · +Chain Reaction"
+   ],
+   [
+    "12",
+    "Edit Surprise Floor Spikes, level 20. Not here: Already here"
+   ],
+   [
+    "13",
+    "Edit Build Permit. Not here: Fire code: at most 2 traps in a row"
+   ],
+   [
+    "14",
+    "Edit Networking Trap, level 20. Replace Networking Trap with Surprise Floor Spikes: free"
+   ],
+   [
+    "15",
+    "Edit Hero Shrine. Not here: Keep at least 2 shrines (fire code)"
+   ],
+   [
+    "16",
+    "Edit Questionable Air Vent, level 20. Replace Questionable Air Vent with Surprise Floor Spikes: free"
+   ],
+   [
+    "17",
+    "Edit Campfire. Not here: Keep at least 2 campfires (fire code)"
+   ],
+   [
+    "18",
+    "Edit Surprise Floor Spikes, level 20. Not here: Already here"
+   ],
+   [
+    "19",
+    "Edit Build Permit. Replace Build Permit with Surprise Floor Spikes: 2 permits · +Chain Reaction"
+   ],
+   [
+    "20",
+    "Edit Card Shrine. Not here: Fire code: at most 2 traps in a row"
+   ],
+   [
+    "21",
+    "Edit Unpaid Lightning Rod, level 19. Replace Unpaid Lightning Rod with Surprise Floor Spikes: free"
+   ],
+   [
+    "22",
+    "Edit Unmarked Ice Floor, level 19. Replace Unmarked Ice Floor with Surprise Floor Spikes: free"
+   ],
+   [
+    "23",
+    "Edit Spare Chair Store, level 18, 2 of 2 desks filled. Not here: Fire code: at most 2 traps in a row"
+   ],
+   [
+    "24",
+    "Edit The Coat Cupboard, level 21, 2 of 2 desks filled. Not here: Fire code: at most 2 traps in a row"
+   ],
+   [
+    "25",
+    "Edit Networking Trap, level 20. Replace Networking Trap with Surprise Floor Spikes: free"
+   ],
+   [
+    "26",
+    "Edit Unpaid Lightning Rod, level 19. Replace Unpaid Lightning Rod with Surprise Floor Spikes: free"
+   ],
+   [
+    "27",
+    "Edit Cellar Reception, level 18, 2 of 2 desks filled. Not here: Fire code: at most 2 traps in a row"
+   ],
+   [
+    "28",
+    "Edit Treasure Vault. Replace Treasure Vault with Surprise Floor Spikes: 2 permits · +Chain Reaction · −Security Detail"
+   ],
+   [
+    "29",
+    "Edit Questionable Air Vent, level 20. Replace Questionable Air Vent with Surprise Floor Spikes: free"
+   ],
+   [
+    "30",
+    "Edit Card Shrine. Not here: Fire code: at most 2 traps in a row"
+   ],
+   [
+    "31",
+    "Edit Unmarked Ice Floor, level 19. Replace Unmarked Ice Floor with Surprise Floor Spikes: free"
+   ],
+   [
+    "32",
+    "Edit The Sample Rack, level 18, 2 of 2 desks filled. Replace The Sample Rack with Surprise Floor Spikes: 2 permits · +Chain Reaction · 2 monsters to the break room"
+   ],
+   [
+    "33",
+    "Edit Treasure Vault. Not here: Fire code: at most 2 traps in a row"
+   ],
+   [
+    "34",
+    "Edit Surprise Floor Spikes, level 19. Not here: Already here"
+   ],
+   [
+    "35",
+    "Edit Emergency Fire Jet, level 20. Replace Emergency Fire Jet with Surprise Floor Spikes: free"
+   ],
+   [
+    "36",
+    "Edit Campfire. Not here: Keep at least 2 campfires (fire code)"
+   ],
+   [
+    "37",
+    "Edit Card Shrine. Replace Card Shrine with Surprise Floor Spikes: 2 permits"
+   ],
+   [
+    "38",
+    "Edit Unclaimed Desks, level 18, 2 of 2 desks filled. Replace Unclaimed Desks with Surprise Floor Spikes: 2 permits · 2 monsters to the break room"
+   ],
+   [
+    "39",
+    "Edit Lamp Repair, level 18, 2 of 2 desks filled. Not here: Fire code: at most 2 traps in a row"
+   ]
+  ],
+  "Break Room": [
+   [
+    "0",
+    "Ticket Booth"
+   ],
+   [
+    "1",
+    "Edit Networking Trap, level 20. Replace Networking Trap with Break Room: 3 permits · +Rested Staff"
+   ],
+   [
+    "2",
+    "Edit The Copy Room, level 18, 2 of 2 desks filled. Replace The Copy Room with Break Room: 3 permits · 2 monsters to the break room"
+   ],
+   [
+    "3",
+    "Edit Unmarked Ice Floor, level 20. Replace Unmarked Ice Floor with Break Room: 3 permits · +Rested Staff · −Chain Reaction"
+   ],
+   [
+    "4",
+    "Edit Unpaid Lightning Rod, level 20. Replace Unpaid Lightning Rod with Break Room: 3 permits · −Chain Reaction"
+   ],
+   [
+    "5",
+    "Edit Hero Shrine. Not here: Keep at least 2 shrines (fire code)"
+   ],
+   [
+    "6",
+    "Edit Build Permit. Replace Build Permit with Break Room: 3 permits"
+   ],
+   [
+    "7",
+    "Edit Corporate Memo. Replace Corporate Memo with Break Room: 3 permits"
+   ],
+   [
+    "8",
+    "Edit Unpaid Lightning Rod, level 20. Replace Unpaid Lightning Rod with Break Room: 3 permits · +Rested Staff"
+   ],
+   [
+    "9",
+    "Edit Lost & Found, level 18, 2 of 2 desks filled. Replace Lost & Found with Break Room: 3 permits · +Rested Staff · 2 monsters to the break room"
+   ],
+   [
+    "10",
+    "Edit Boiler Annex, level 19, 2 of 2 desks filled. Replace Boiler Annex with Break Room: 3 permits · +Rested Staff · −Security Detail · 2 monsters to the break room"
+   ],
+   [
+    "11",
+    "Edit Corporate Memo. Replace Corporate Memo with Break Room: 3 permits · +Rested Staff"
+   ],
+   [
+    "12",
+    "Edit Surprise Floor Spikes, level 20. Replace Surprise Floor Spikes with Break Room: 3 permits"
+   ],
+   [
+    "13",
+    "Edit Build Permit. Replace Build Permit with Break Room: 3 permits"
+   ],
+   [
+    "14",
+    "Edit Networking Trap, level 20. Replace Networking Trap with Break Room: 3 permits · −Rigged Shrine"
+   ],
+   [
+    "15",
+    "Edit Hero Shrine. Not here: Keep at least 2 shrines (fire code)"
+   ],
+   [
+    "16",
+    "Edit Questionable Air Vent, level 20. Replace Questionable Air Vent with Break Room: 3 permits · −Rigged Shrine"
+   ],
+   [
+    "17",
+    "Edit Campfire. Not here: Keep at least 2 campfires (fire code)"
+   ],
+   [
+    "18",
+    "Edit Surprise Floor Spikes, level 20. Replace Surprise Floor Spikes with Break Room: 3 permits"
+   ],
+   [
+    "19",
+    "Edit Build Permit. Replace Build Permit with Break Room: 3 permits"
+   ],
+   [
+    "20",
+    "Edit Card Shrine. Replace Card Shrine with Break Room: 3 permits"
+   ],
+   [
+    "21",
+    "Edit Unpaid Lightning Rod, level 19. Replace Unpaid Lightning Rod with Break Room: 3 permits · +Rested Staff · −Chain Reaction"
+   ],
+   [
+    "22",
+    "Edit Unmarked Ice Floor, level 19. Replace Unmarked Ice Floor with Break Room: 3 permits · +Rested Staff · −Chain Reaction"
+   ],
+   [
+    "23",
+    "Edit Spare Chair Store, level 18, 2 of 2 desks filled. Replace Spare Chair Store with Break Room: 3 permits · 2 monsters to the break room"
+   ],
+   [
+    "24",
+    "Edit The Coat Cupboard, level 21, 2 of 2 desks filled. Replace The Coat Cupboard with Break Room: 3 permits · 2 monsters to the break room"
+   ],
+   [
+    "25",
+    "Edit Networking Trap, level 20. Replace Networking Trap with Break Room: 3 permits · +Rested Staff · −Chain Reaction"
+   ],
+   [
+    "26",
+    "Edit Unpaid Lightning Rod, level 19. Replace Unpaid Lightning Rod with Break Room: 3 permits · +Rested Staff · −Chain Reaction"
+   ],
+   [
+    "27",
+    "Edit Cellar Reception, level 18, 2 of 2 desks filled. Replace Cellar Reception with Break Room: 3 permits · −Security Detail · 2 monsters to the break room"
+   ],
+   [
+    "28",
+    "Edit Treasure Vault. Replace Treasure Vault with Break Room: 3 permits · +Rested Staff · −Security Detail"
+   ],
+   [
+    "29",
+    "Edit Questionable Air Vent, level 20. Replace Questionable Air Vent with Break Room: 3 permits"
+   ],
+   [
+    "30",
+    "Edit Card Shrine. Replace Card Shrine with Break Room: 3 permits"
+   ],
+   [
+    "31",
+    "Edit Unmarked Ice Floor, level 19. Replace Unmarked Ice Floor with Break Room: 3 permits · +Rested Staff"
+   ],
+   [
+    "32",
+    "Edit The Sample Rack, level 18, 2 of 2 desks filled. Replace The Sample Rack with Break Room: 3 permits · 2 monsters to the break room"
+   ],
+   [
+    "33",
+    "Edit Treasure Vault. Replace Treasure Vault with Break Room: 3 permits · +Rested Staff · −Security Detail"
+   ],
+   [
+    "34",
+    "Edit Surprise Floor Spikes, level 19. Replace Surprise Floor Spikes with Break Room: 3 permits · −Chain Reaction"
+   ],
+   [
+    "35",
+    "Edit Emergency Fire Jet, level 20. Replace Emergency Fire Jet with Break Room: 3 permits · −Chain Reaction"
+   ],
+   [
+    "36",
+    "Edit Campfire. Not here: Keep at least 2 campfires (fire code)"
+   ],
+   [
+    "37",
+    "Edit Card Shrine. Replace Card Shrine with Break Room: 3 permits · +Rested Staff"
+   ],
+   [
+    "38",
+    "Edit Unclaimed Desks, level 18, 2 of 2 desks filled. Replace Unclaimed Desks with Break Room: 3 permits · +Rested Staff · 2 monsters to the break room"
+   ],
+   [
+    "39",
+    "Edit Lamp Repair, level 18, 2 of 2 desks filled. Replace Lamp Repair with Break Room: 3 permits · +Rested Staff · 2 monsters to the break room"
+   ]
+  ]
+ }
+}

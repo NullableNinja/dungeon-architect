@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 4 · Daily Briefing · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane4.css">
+<style>
+  .db-pay { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s2); }
+  .db-pay .k-stat b { font-size: var(--t-title); font-family: var(--f-body); font-weight: 800; }
+  .db-streak { display: flex; gap: 4px; margin-top: 4px; }
+  .db-streak i { width: 12px; height: 12px; border-radius: 50%; background: var(--edge); } .db-streak i.on { background: var(--role-reward); }
+  .db-job { display: grid; grid-template-columns: 44px 1fr auto; gap: var(--s3); align-items: center; min-height: 72px; padding: var(--s2) var(--s2) var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+  .db-job img { width: 44px; height: 44px; }
+  .db-job .l4-meter { margin-top: 4px; }
+  .db-job.is-ready { box-shadow: inset 0 0 0 3px var(--role-reward), var(--lift-1); }
+  .db-job.is-filed { opacity: .7; }
+  .db-job .db-stamp { font: 900 var(--t-caption)/1 var(--f-body); color: var(--role-crew-ink); letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<script src="../shared/data.js"></script>
+<script src="../shared/lane4.js"></script>
+<script>
+(function () {
+  const { D, room, lane, sess } = window.L4;
+  const fromHQ = /from=hq/.test(location.search);
+  // daily.ts DAILY_REWARD: 5 gems a job, a Supply Crate for all three, +20 gems every 7th complete day
+  const JOBS = { hire: ['Hire 1 monster', 'objective_hire', 'Hire', lane(2, 'tavern')], win: ['Repel 3 raids', 'objective_win', 'Defend', lane(1, 'raid')], down: ['Beat 14 heroes', 'objective_down', 'Defend', lane(1, 'raid')] };
+  // 20 h save's briefing (2027-01-05): hire 1, win 3, down 14; the states replay its progress through the day
+  const DAY = { fresh: [[0, 1], [0, 3], [0, 14]], ready: [[1, 1], [3, 3], [9, 14]], done: [[1, 1], [3, 3], [14, 14]] };
+  const KINDS = ['hire', 'win', 'down'];
+
+  window.ROOM = {
+    lane: 4, id: 'daily-briefing', title: 'Daily Briefing', type: 'list',
+    summary: 'Three small jobs a day, each with a reward. The room already worked; it now leads with what it pays, every job has a <b>Go</b> to where you do it, and finished jobs claim in one tap. Its home moves to the Town’s Notice Board (LANGUAGE §5); HQ links here.',
+    why: 'Three small jobs arrive every day at midnight, local time. Each pays 5 gems; finishing all three adds a free Supply Crate, and every 7th complete day in a row pays +20 gems. Anything finished and not claimed is filed for you.',
+    states: [['locked', 'Locked (fresh)'], ['start', 'Morning · 0 of 3'], ['ready', '2 to claim'], ['done', 'All filed (20 h)']],
+    render(state, _d, K) {
+      const d = D(state === 'locked' ? 'fresh' : '20h');
+      const back = fromHQ ? ['HQ', room('hq', '20h')] : ['Town', lane(1, 'town')];
+      const app = (inner, dock) => `<div class="ds-app l4-drill">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['gems', d.gems ?? 0] })}${K.titlebar(back[0], 'Daily Briefing', { backHref: back[1] })}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0">Three small jobs a day, each pays gems</p>${inner}</div><div class="k-dock">${dock}</div></section></div>${K.bar(fromHQ ? 'hq' : 'town', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+      if (state === 'locked') return app(`<div class="ds-empty" style="padding-top:var(--s5)">${K.icon('company/objective_win.webp', '')}<p class="ds-title">Opens after 10 raids</p><p class="k-why">Three small jobs a day, each pays 5 gems. You have played 0 of 10.</p></div>`, `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${lane(1, 'raid')}">Defend Dungeon 1<span class="k-btn-sub">10 raids open the Briefing</span></button>`);
+      const day = DAY[state === 'start' ? 'fresh' : state];
+      const s = sess('db-' + state, () => ({ claimed: state === 'done' ? [true, true, true] : [false, false, false], gems: d.gems ?? 0 }));
+      const streak = d.daily.streak;
+      const rows = KINDS.map((k, i) => {
+        const [title, img, verb, href] = JOBS[k], [n, of] = day[i], done = n >= of, filed = s.claimed[i];
+        const btn = filed ? '<span class="db-stamp">FILED</span>' : done ? `<button type="button" class="ds-btn ds-btn--buy ds-press k-stack" data-act="claim" data-i="${i}">Claim<span class="k-btn-sub">+5 gems</span></button>` : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-goto-room="${href}">${verb}</button>`;
+        return `<div class="db-job${done && !filed ? ' is-ready' : ''}${filed ? ' is-filed' : ''}">${K.icon('company/' + img + '.webp', '')}<div><span class="ds-title">${title}</span><span class="k-row-m">${n} of ${of}</span><span class="l4-meter${done ? ' is-gold' : ''}" style="--v:${n / of}"><i></i></span></div>${btn}</div>`;
+      }).join('');
+      const ready = KINDS.filter((k, i) => day[i][0] >= day[i][1] && !s.claimed[i]).length;
+      const allFiled = s.claimed.every(Boolean);
+      const pay = `<div class="db-pay"><div class="k-stat"><small>Each job</small><b>+5 gems</b></div><div class="k-stat"><small>All three</small><b>Supply Crate</b></div><div class="k-stat"><small>Streak</small><b>${streak} of 7 days</b><span class="db-streak">${Array.from({ length: 7 }, (_, i) => `<i class="${i < streak ? 'on' : ''}"></i>`).join('')}</span></div></div>`;
+      const nextJob = KINDS.findIndex((k, i) => day[i][0] < day[i][1]);
+      const dock = ready ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="claimAll">Claim ${ready} job${ready > 1 ? 's' : ''}<span class="k-btn-sub">+${ready * 5} gems${ready + s.claimed.filter(Boolean).length === 3 ? ' · and the Supply Crate' : ''}</span></button>`
+        : allFiled ? K.next({ done: true, title: 'A new briefing arrives at midnight', meta: `Streak ${streak} of 7 · day 7 pays +20 gems`, img: 'company/briefing_claimed.webp' })
+        : `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="${JOBS[KINDS[nextJob]][3]}">${JOBS[KINDS[nextJob]][2]}<span class="k-btn-sub">for “${JOBS[KINDS[nextJob]][0]}” · ${day[nextJob][1] - day[nextJob][0]} to go</span></button>`;
+      return app(`${pay}<div class="k-section"><h2>Today · 5 Jan</h2><small>${s.claimed.filter(Boolean).length} of 3 filed</small></div><div class="k-list">${rows}</div>`, dock);
+    },
+    act: {
+      claim(el, K, state) { const s = sess('db-' + state); s.claimed[+el.dataset.i] = true; K.go(state); K.toast('+5 gems'); },
+      claimAll(el, K, state) { const s = sess('db-' + state), day = DAY[state === 'start' ? 'fresh' : state]; let n = 0; KINDS.forEach((k, i) => { if (day[i][0] >= day[i][1] && !s.claimed[i]) { s.claimed[i] = true; n++; } }); K.go(state); K.toast(`+${n * 5} gems${s.claimed.every(Boolean) ? ' · Supply Crate' : ''}`); },
+    },
+    before: { locked: '../shots/before/fresh-hq-p1.webp', done: '../shots/before/20h-briefing-p1.webp', start: '../shots/before/3h-briefing-p1.webp' },
+    notes: {
+      confusing: [
+        'The Briefing mostly worked. What it pays for all three (“a free Supply Crate”) read as a footnote, and the streak sat below the fold (lane 4 audit T6).',
+        '“FILED” meant claimed; an unfinished job had no way to go and do it.',
+        'Three homes: an HQ tile, a Town building and a quick chip (LANGUAGE §5, F-13).',
+      ],
+      changed: [
+        '<b>The pay first</b>: three stats, “Each job +5 gems”, “All three: Supply Crate”, “Streak 5 of 7 days” with seven dots (C3).',
+        '<b>Every job row</b> has a bar, a fraction and one button: Claim (+5 gems) when done, else Go to where you do it, Tavern or Defend (C13).',
+        '<b>Claim all</b> in the dock with its total (C14); when everything is filed the dock says “A new briefing arrives at midnight” (C2).',
+        '<b>One home</b>: the Town’s Notice Board. Back names where you came from (“‹ HQ” from the HQ link, “‹ Town” from the street).',
+        'Glossary: “Repel 3 raids”, not “Win 3 raids”.',
+      ],
+      taps: [['Read today’s Briefing', 2, 2], ['Claim all finished jobs', '2 + 1 per job', 3], ['Go do an unfinished job', '3+ (back to Town, find it)', 3]],
+      perf: { before: { dom: 264, longTaskMs: 98, imageKB: null }, after: { dom: 136, longTaskMs: '<50', imageKB: 69 }, note: 'Before: live drawer on the 20 h save, 4× CPU. After (ready state): 136 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 1 ms to paint at 1×, 69 KB of images in view (audit-scripts/metrics-after.json).' },
+      tommy: [],
+      links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, C14: true, C15: true, MO5: true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

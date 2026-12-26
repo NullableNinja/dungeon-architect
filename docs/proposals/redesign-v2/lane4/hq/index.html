@@ -72,7 +72,7 @@
       { id: 'boardroom', name: 'Boardroom', why: 'Directors boost raids', img: ART.lord(pick?.id || 'basement'), game: true, st: open.boardroom ? (pick && pick.seat !== dir.frontier ? 'A seat to fill' : `${dir.list.filter((x) => x.joined).length} Directors`) : LOCK.boardroom, dot: open.boardroom && pick && pick.seat !== dir.frontier, href: room('boardroom', save) },
       { id: 'strategy', name: 'Strategy Board', why: 'Permanent upgrades', img: 'ui/ui-souls.webp', st: open.strategy ? `Next: ${window.K.fmt(d.strategy.next)} souls` : LOCK.strategy, dot: open.strategy && d.souls >= d.strategy.next, href: room('strategy-board', save) },
       { id: 'casefiles', name: 'Case Files', why: 'Heroes you beat', img: 'ui/stat-card.webp', st: open.casefiles ? (claim ? `${claim} page${claim > 1 ? 's' : ''} to claim` : `${d.caseFiles.pages.filter((p) => p.progress >= p.size).length} of 9 pages`) : LOCK.casefiles, n: claim, href: room('case-files', save) },
-      { id: 'buyout', name: 'Buyout', why: 'Restart stronger', img: 'ui/stat-promotion.webp', st: open.buyout ? `Offer: ${d.partners.offer} shares` : LOCK.buyout, href: room('silent-partners', save) },
+      { id: 'buyout', name: 'Buyout', why: 'Restart stronger', img: 'ui/stat-promotion.webp', st: open.buyout ? `Offer: ${d.partners.offer} shares` : LOCK.buyout, href: room('silent-partners', save === '20h' ? 'sell' : 'locked') },
       { id: 'meeting', name: 'Board Meeting', why: 'Raid directives', img: 'ui/ui-handbook.webp', st: open.meeting ? '1 envelope' : LOCK.meeting, dot: open.meeting, href: lane(5, 'board-meetings') },
       { id: 'rival', name: 'Competitor Analysis', why: 'Scout a rival', img: 'ui/ui-roll.webp', st: open.rival ? '1 voucher' : LOCK.rival, href: lane(5, 'competitor-analysis') },
     ].map((t) => ({ ...t, locked: !open[t.id] }));
@@ -81,7 +81,7 @@
     if (variant === 'promo') next = { kicker: 'Promotion ready', title: `File for promotion to rank ${d.rank + 1}`, meta: `${d.ranks[d.rank].title} · +15% all crew stats`, img: ART.rank(d.rank + 1), go: 'File', attrs: 'data-act="promote"' };
     else if (save === 'fresh') next = { title: 'Upgrade all five attributes', meta: 'Free · the first level of each is on the house', img: 'ui/stat-might.webp', go: 'Upgrade', attrs: 'data-act="freeLevels"' };
     else if (save === '3h') next = { title: `Upgrade toward promotion · ${50 - done} levels to go`, meta: `+1 level now · ${window.K.fmt(d.trainToPromotion.cost)} gold`, img: 'ui/stat-promotion.webp', go: 'Upgrade', attrs: 'data-open="career"' };
-    else next = { title: 'Claim the Special Cases page', meta: 'Case Files · a free Legendary chest', img: 'ui/chest-legendary_closed.webp', go: 'Claim', attrs: `data-goto-room="${room('case-files', 'claim')}"` };
+    else next = { title: 'Claim the Special Cases page', meta: 'Case Files · a free Legendary chest', img: 'ui/chest-legendary_closed.webp', go: 'Claim', attrs: `data-goto-room="${room('case-files', '20h')}"` };
     return { d, save, variant, gold, souls: d.souls, rank, title, cv: { ...cv, done, ready, review }, attrs, tiles, next, deep };
   }
 
@@ -114,7 +114,7 @@
       let html = `<div class="ds-app">${K.hud({ rank, ring: Math.min(1, s.done / 50), gold: s.gold, second: ['souls', h.souls] })}` +
         `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Company HQ', 'Your rank and the company’s departments')}` +
         `<div class="k-scroll">${career}${tray}<div class="k-section"><h2>Departments</h2><small>${h.tiles.filter((t) => !t.locked).length} of ${h.tiles.length} open</small></div><div class="hq-tiles">${tiles}</div>` +
-        `<p class="k-why" style="margin-top:var(--s3);font-size:var(--t-caption)">Elsewhere: <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${room('daily-briefing', h.save === 'fresh' ? 'locked' : h.save)}">Briefing</button> <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${room('remodel', '20h')}">Remodel</button></p></div>` +
+        `<p class="k-why" style="margin-top:var(--s3);font-size:var(--t-caption)">Elsewhere: <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../daily-briefing/index.html?from=hq#${({ fresh: 'locked', '3h': 'start', '20h': 'done' })[h.save] || 'done'}">Briefing</button> <button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${room('remodel', '20h')}">Remodel</button></p></div>` +
         `<div class="k-dock">${nextCard}</div></section></div>${K.bar('hq', { badges: { hq: h.tiles.some((t) => t.dot || t.n) ? 'dot' : 0 }, defend: { sub: h.save === 'fresh' ? 'Fair' : 'Risky' } })}</div>`;
       html += careerSheet(state, h, s, K) + lockedSheet(h, K);
       return html;
@@ -147,7 +147,7 @@
         'Daily Briefing’s home becomes the Town Notice Board and Remodel stays on each dungeon (LANGUAGE §5: HQ holds management, Town holds places you visit); both keep a link here.',
       ],
       taps: [['Open Career and upgrade 1 attribute', 3, 3], ['Upgrade toward promotion (bulk)', '3 + mode', 3], ['See what the next rank gives', '2 + scroll', 2], ['Know what a locked department is for', '— (not shown)', 2], ['Promote when ready', '2 + find it', 2]],
-      perf: { before: { dom: 208, longTaskMs: 111, imageKB: null }, after: { dom: null, longTaskMs: null, imageKB: null }, note: 'Before: live v0.30.0 HQ desk on the 20 h save, Chromium at 4× CPU (lane 4 audit §4); the Company room was another 196 nodes / 104 ms. After: the live check in this panel (DOM nodes and image KB of the phone).' },
+      perf: { before: { dom: 208, longTaskMs: 111, imageKB: null }, after: { dom: 262, longTaskMs: '<50', imageKB: 119 }, note: 'Before: live v0.30.0 HQ desk on the 20 h save, Chromium at 4× CPU (lane 4 audit §4); the Company room was another 196 nodes / 104 ms. After: the live check in this panel (DOM nodes and image KB of the phone). After (20h state): 262 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 119 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [],
       links: [['Lane 4 audit', '../AUDIT.md'], ['ROOMS.md', '../../ROOMS.md']],
     },

@@ -124,7 +124,7 @@
         'Glossary: “Director” on every control (never “Lord”); “seat” is the Director verb, “post” stays for monsters.',
       ],
       taps: [['Seat the best Director', 3, 3], ['Know why it is the best', '— (not shown)', 0], ['See who counters the next party', '13 sheets', 1], ['Level up the seated Director', 4, 3]],
-      perf: { before: { dom: 378, longTaskMs: 212, imageKB: null }, after: { dom: null, longTaskMs: null, imageKB: null }, note: 'Before: live Directors drawer on the 40 h save at 4× CPU (lane 4 audit §4). Portraits are the game’s own files (K.game), so the image check lists them as unmeasured; the 13 portraits are about 25 KB each.' },
+      perf: { before: { dom: 378, longTaskMs: 212, imageKB: null }, after: { dom: 273, longTaskMs: '<50', imageKB: 278 }, note: 'Before: live Directors drawer on the 40 h save at 4× CPU (lane 4 audit §4). Portraits are the game’s own files (K.game), so the image check lists them as unmeasured; the 13 portraits are about 25 KB each. After (40h state): 273 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 2 ms to paint at 1×, 278 KB of images in view (audit-scripts/metrics-after.json).' },
       tommy: [],
       links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h']],
     },

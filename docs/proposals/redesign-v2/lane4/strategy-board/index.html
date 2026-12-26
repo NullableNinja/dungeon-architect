@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 4 · Strategy Board · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane4.css">
+<style>
+  .sb-price { display: grid; gap: 4px; margin-top: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--frame); color: var(--text-on-dark); box-shadow: var(--lift-2); }
+  .sb-price .k-why { color: rgb(255 247 234 / .85); font-size: var(--t-caption); }
+  .sb-steps { display: flex; gap: 6px; align-items: center; font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+  .sb-steps span:first-child { color: var(--v9-mustard); } .sb-steps span:not(:first-child) { opacity: .7; font-size: var(--t-title); }
+  .sb-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); }
+  .sb-tab { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
+  .sb-tab img { width: 28px; height: 28px; }
+  .sb-tab b { font: 800 var(--t-caption)/1 var(--f-body); }
+  .sb-tab small { font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .sb-tab[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); background: var(--v9-page-hi); }
+  .sb-node { display: grid; grid-template-columns: 28px 1fr auto; gap: var(--s2); align-items: center; min-height: 52px; padding: 6px var(--s2); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .sb-node .sb-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--edge); font: 900 var(--t-caption)/1 var(--f-body); }
+  .sb-node.is-own .sb-n { background: var(--role-crew); color: var(--text-on-dark); }
+  .sb-node.is-next { box-shadow: inset 0 0 0 3px var(--role-reward), var(--lift-1); }
+  .sb-node.is-later { opacity: .62; }
+  .sb-node .k-row-m { margin-top: 0; }
+  .sb-star { color: var(--role-reward-ink); font-weight: 900; }
+  .sb-tune { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; min-height: 52px; padding: 6px var(--s2) 6px var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .sb-tune .ds-btn { min-width: 96px; }
+</style>
+</head>
+<body>
+<script src="../shared/data.js"></script>
+<script src="../shared/lane4.js"></script>
+<script>
+(function () {
+  const { D, room, sess, talentCost, soulCost } = window.L4;
+  const SAVE = { locked: 'fresh', '3h': '3h', '20h': '20h', '40h': '40h', tuning: '20h' };
+  const ICON = { operations: 'company/branch_operations.webp', hr: 'ui/ui-crew.webp', finance: 'company/branch_finance.webp', rnd: 'company/branch_rnd.webp' };
+  const SHORT = { operations: 'Ops', hr: 'HR', finance: 'Finance', rnd: 'R&D' };
+  const TUNE = { atk: ['Attack', '+2% each'], critdmg: ['Crit damage', '+1 point each'], hp: ['HP', '+2% each'], def: ['Defence', '+2% each'], spd: ['Speed', '+1% each'], dodge: ['Dodge', '+0.3 points each'], crit: ['Crit chance', '+0.5 points each'], goldfind: ['Gold find', '+2% each'], mag: ['Magic', '+2% each'], res: ['Resistance', '+2% each'] };
+
+  window.ROOM = {
+    lane: 4, id: 'strategy-board', title: 'Strategy Board', type: 'list',
+    summary: 'Souls buy permanent company upgrades. The 40 unlabelled icons become four branch tabs that say what they improve, each node’s effect is written on it, and the price rule (every node raises the next price by 35%) is a visible ladder of numbers. Fine-Tuning is its own tab, priced side by side.',
+    why: 'Spend souls on permanent upgrades for the whole company. Each of the four branches has 10 nodes in order. Every node you buy raises the price of the next one on any branch, so choose the branch that helps most first. Fine-Tuning raises one crew stat at a time.',
+    states: [['locked', 'Locked (fresh)'], ['3h', '3 h · 2 of 40'], ['20h', '20 h · 8 of 40'], ['40h', '40 h · 21 of 40'], ['tuning', 'Fine-Tuning (20 h)']],
+    render(state, _d, K) {
+      const d = D(SAVE[state]), st = d.strategy;
+      const s = sess('sb-' + state, () => ({ tab: state === 'tuning' ? 'tune' : 'nodes', br: 'operations', have: Object.fromEntries(st.branches.map((b) => [b.id, b.have])), owned: st.owned, souls: d.souls, tune: Object.fromEntries(st.tuning.map((t) => [t.id, t.level])) }));
+      const app = (inner, dock) => `<div class="ds-app l4-drill">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: ['souls', s.souls] })}${K.titlebar('HQ', 'Strategy Board', { backHref: room('hq', SAVE[state] === '40h' ? '20h' : SAVE[state]) })}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll"><p class="k-why" style="font-size:var(--t-caption);margin:var(--s2) 0 0">Spend souls on permanent company upgrades</p>${inner}</div><div class="k-dock">${dock}</div></section></div>${K.bar('hq', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+      if (state === 'locked') return app(`<div class="ds-empty" style="padding-top:var(--s5)">${K.icon('ui/ui-souls.webp', '')}<p class="ds-title">Opens after Dungeon 3</p><p class="k-why">Four branches of permanent upgrades: traps and rooms, hiring, gold, and skills. Raids pay the souls.</p></div>`, `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 1<span class="k-btn-sub">Clear 3 dungeons to open the board</span></button>`);
+      const next = talentCost(s.owned), ladder = [0, 1, 2, 3].map((i) => talentCost(s.owned + i));
+      const seg = `<div class="ds-seg" role="group" aria-label="Board or Fine-Tuning" style="margin-top:var(--s3)"><button type="button" data-act="tab" data-t="nodes" aria-pressed="${s.tab === 'nodes'}">Board ${s.owned}/40</button><button type="button" data-act="tab" data-t="tune" aria-pressed="${s.tab === 'tune'}">Fine-Tuning</button></div>`;
+      if (s.tab === 'tune') {
+        const rows = st.tuning.map((t) => { const lv = s.tune[t.id], c = soulCost(lv + 1), short = c > s.souls; return `<div class="sb-tune"><div><span class="ds-title">${TUNE[t.id][0]} <span class="k-lv">Lv ${lv}</span></span><span class="k-row-m">${TUNE[t.id][1]} · whole crew</span></div><button type="button" class="ds-btn ${short ? 'ds-btn--secondary' : 'ds-btn--buy'} ds-press k-stack" data-act="tune" data-id="${t.id}" ${short ? 'aria-disabled="true"' : ''}>+1 Lv<span class="k-btn-sub">${c} souls</span></button></div>`; }).join('');
+        const cheapest = Math.min(...st.tuning.map((t) => soulCost(s.tune[t.id] + 1)));
+        return app(`${seg}<div class="sb-price"><span class="ds-cap-label" style="color:var(--v9-mustard)">Compare</span><span class="k-why">A Fine-Tuning level costs from ${cheapest} souls, each stat on its own price. The next board node costs ${next}.</span></div><div class="k-list" style="margin-top:var(--s3)">${rows}</div>`,
+          cheapest <= s.souls ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="tuneCheap">Fine-Tune the cheapest stat<span class="k-btn-sub">${cheapest} souls · +1 level</span></button>` : `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Fine-Tune</button><span class="ds-reason">Need ${cheapest - s.souls} more souls · raids pay souls</span>`);
+      }
+      const br = st.branches.find((b) => b.id === s.br), have = s.have[br.id];
+      const tabs = `<div class="sb-tabs" style="margin-top:var(--s3)">${st.branches.map((b) => `<button type="button" class="sb-tab ds-press" data-act="br" data-b="${b.id}" aria-pressed="${s.br === b.id}">${K.icon(ICON[b.id], '')}<b>${SHORT[b.id]}</b><small>${s.have[b.id]}/10</small></button>`).join('')}</div>`;
+      const nodes = br.nodes.map((n, i) => {
+        const cls = i < have ? 'is-own' : i === have ? 'is-next' : 'is-later';
+        if (i > have + 2 && !n.milestone) return '';
+        return `<div class="sb-node ${cls}"><span class="sb-n">${i < have ? '✓' : i + 1}</span><div><span class="ds-title">${K.esc(n.title)}${n.milestone ? ' <span class="sb-star">★</span>' : ''}</span><span class="k-row-m">${i === have ? 'After: ' : ''}${K.esc(n.text)}</span></div><span class="k-row-m">${i < have ? 'Owned' : i === have ? next + ' souls' : ''}</span></div>`;
+      }).join('');
+      const nn = br.nodes[have];
+      const dock = !nn ? `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">${br.name} is complete</button><span class="ds-reason">Pick another branch</span>`
+        : next <= s.souls ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="buy">Approve ${K.esc(nn.title)}<span class="k-btn-sub">${next} souls · ${br.name} ${have + 1} of 10</span></button>`
+        : `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Approve ${K.esc(nn.title)} · ${next} souls</button><span class="ds-reason">Need ${next - s.souls} more souls · raids and supervisors pay souls</span>`;
+      return app(`${seg}<div class="sb-price"><span class="ds-cap-label" style="color:var(--v9-mustard)">Next node, any branch</span><span class="sb-steps">${ladder.map((c) => `<span>${c}</span>`).join('<span>→</span>')}<span style="font:700 var(--t-caption)/1 var(--f-body)">souls</span></span><span class="k-why">Every node raises the next price by 35%, so buy the branch that helps most first.</span></div>` +
+        `${tabs}<div class="k-section"><h2>${br.name}</h2><small>${K.esc(br.blurb)}</small></div><div class="k-list">${nodes}</div><p class="k-why" style="font-size:var(--t-caption);margin-top:var(--s2)">★ milestone: a new ability, not just a bigger number</p>`, dock);
+    },
+    act: {
+      tab(el, K, state) { sess('sb-' + state).tab = el.dataset.t; K.go(state); },
+      br(el, K, state) { sess('sb-' + state).br = el.dataset.b; K.go(state); },
+      buy(el, K, state) { const s = sess('sb-' + state), c = talentCost(s.owned); s.souls -= c; s.owned++; s.have[s.br]++; K.go(state); K.toast(`Approved · ${K.delta(-c, 'souls')} · next node ${talentCost(s.owned)}`); },
+      tune(el, K, state) { const s = sess('sb-' + state), id = el.dataset.id, c = soulCost(s.tune[id] + 1); if (c > s.souls) return; s.souls -= c; s.tune[id]++; K.go(state); K.toast(`${TUNE[id][0]} Lv ${s.tune[id]} · ${K.delta(-c, 'souls')}`); },
+      tuneCheap(el, K, state) { const s = sess('sb-' + state); const id = Object.keys(s.tune).sort((a, b) => soulCost(s.tune[a] + 1) - soulCost(s.tune[b] + 1))[0]; const c = soulCost(s.tune[id] + 1); s.souls -= c; s.tune[id]++; K.go(state); K.toast(`${TUNE[id][0]} Lv ${s.tune[id]} · ${K.delta(-c, 'souls')}`); },
+    },
+    before: { locked: '../shots/before/fresh-hq-p1.webp', '3h': '../shots/before/3h-strategy-p1.webp', '20h': '../shots/before/20h-strategy-p1.webp', '40h': '../shots/before/v022-40h-strategy-p1.webp', tuning: '../shots/before/20h-strategy-p2.webp' },
+    notes: {
+      confusing: [
+        '40 node icons and no words: what “R&D 3 · Card Index” does appeared only after a tap (lane 4 audit T1).',
+        'The board’s whole strategy, “every node bought raises the price of all the others”, was one grey line (T2).',
+        'Fine-Tuning sat below as a second system with no word on how it differs, so 165 souls for a node and 65 for +2% Attack could not be compared (T3).',
+      ],
+      changed: [
+        '<b>Four branch tabs</b> with art, name and progress (Ops 2/10…); the open branch shows its blurb and its nodes with their effects written out (C3, C12).',
+        '<b>The price rule is a number ladder</b>: “165 → 223 → 302 → 407 souls · every node raises the next price by 35%” (C3, C4).',
+        '<b>The next node is the primary</b>: “Approve Load-Bearing Walls · 165 souls · Operations 3 of 10”; short of souls it says how many more and where souls come from (C1, C8).',
+        'Only owned, the next two and milestones (★, “a new ability”) are listed, so a branch fits one screen.',
+        '<b>Fine-Tuning is a tab</b> with a compare card: “from 57 souls, each stat on its own price; the next board node costs 165” and a bulk “Fine-Tune the cheapest stat” (C14).',
+      ],
+      taps: [['See what a node does', '3 per node', 2], ['Approve the next node', '3 (find + tap + confirm)', 3], ['Fine-Tune one stat', '2 + scroll', 3]],
+      perf: { before: { dom: 404, longTaskMs: 223, imageKB: null }, after: { dom: 163, longTaskMs: '<50', imageKB: 65 }, note: 'Before: live drawer on the 20 h save, 4× CPU (40 node icons + 11 Fine-Tuning rows). After: one branch of ≤ 6 rows and 4 tabs. After (20h state): 163 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 1 ms to paint at 1×, 65 KB of images in view (audit-scripts/metrics-after.json).' },
+      tommy: [],
+      links: [['Lane 4 audit', '../AUDIT.md'], ['HQ', '../hq/index.html#20h']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C14: true, C15: true, MO5: true, STATES: true, BEFORE: true },
+  };
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

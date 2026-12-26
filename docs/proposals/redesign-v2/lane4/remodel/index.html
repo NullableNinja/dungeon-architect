@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Lane 4 · Remodel · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared/lane4.css">
+<style>
+  .rm-app .ds-body-host { bottom: 0; }
+  .rm-meter { display: grid; grid-template-columns: 1fr auto; gap: 6px var(--s2); align-items: center; padding: var(--s2) var(--gutter); background: var(--surface-card); box-shadow: inset 0 -1px 0 var(--edge); }
+  .rm-meter b { font: 800 var(--t-body)/1.2 var(--f-body); }
+  .rm-meter .l4-meter { grid-column: 1 / 2; }
+  .rm-status { min-height: 40px; display: flex; align-items: center; gap: var(--s2); padding: 4px var(--gutter); background: var(--frame); color: var(--text-on-dark); font: 700 var(--t-caption)/1.3 var(--f-body); }
+  .rm-status.is-bad { box-shadow: inset 4px 0 0 var(--role-action); }
+  .rm-status.is-good { box-shadow: inset 4px 0 0 var(--role-crew); }
+  .rm-plan { flex: 1; min-height: 0; overflow: auto; padding: var(--s2) var(--s3) var(--s3); background: var(--v9-blueprint); }
+  .rm-legend { display: flex; flex-wrap: wrap; gap: 4px var(--s3); margin-bottom: var(--s2); font: 800 var(--t-caption)/1 var(--f-body); color: var(--text-on-dark); }
+  .rm-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .rm-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .rm-t { position: relative; display: grid; justify-items: center; align-content: center; gap: 0; min-height: 64px; padding: 4px 2px 2px; border: 0; border-radius: var(--r-card); background: var(--v9-page-hi); color: var(--text);
+    box-shadow: inset 0 -5px 0 var(--cat), 0 2px 0 var(--v9-blueprint-dk); font: 700 var(--t-caption)/1 var(--f-body); }
+  .rm-t img { width: 34px; height: 34px; }
+  .rm-t .rm-no { position: absolute; left: 3px; top: 2px; font: 900 var(--t-caption)/1 var(--f-body); color: var(--text-3); }
+  .rm-t .k-lv { position: absolute; right: 2px; top: 2px; min-height: 16px; padding: 0 4px; }
+  .rm-t .rm-tag { font: 800 var(--t-caption)/1.1 var(--f-body); }
+  .rm-t.is-ok { box-shadow: inset 0 0 0 3px var(--role-crew), inset 0 -5px 0 var(--cat), 0 2px 0 var(--v9-blueprint-dk); }
+  .rm-t.is-ok .rm-tag { color: var(--role-crew-ink); }
+  .rm-t.is-syn::after { content: '★'; position: absolute; left: 3px; bottom: 3px; color: var(--role-reward-ink); font-size: var(--t-caption); }
+  .rm-t.is-no { background: var(--v9-blueprint-dk); color: var(--text-on-dark); box-shadow: none; }
+  .rm-t.is-no img { opacity: .35; }
+  .rm-t.is-no .rm-tag { color: rgb(255 247 234 / .8); }
+  .rm-t.is-new { animation: ds-pop calc(320ms * var(--k)) var(--e-pop); box-shadow: inset 0 0 0 3px var(--role-reward), inset 0 -5px 0 var(--cat); }
+  .rm-t.is-glow { box-shadow: inset 0 0 0 3px var(--role-reward), inset 0 -5px 0 var(--cat), 0 2px 0 var(--v9-blueprint-dk); }
+  .rm-tray { display: flex; gap: var(--s2); overflow-x: auto; padding: var(--s2) var(--gutter); background: var(--surface-room); box-shadow: inset 0 1px 0 var(--edge); }
+  .rm-c { flex: none; display: grid; justify-items: center; gap: 2px; width: 84px; min-height: 84px; padding: 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); text-align: center; }
+  .rm-c img { width: 36px; height: 36px; }
+  .rm-c b { font: 800 var(--t-caption)/1.1 var(--f-body); }
+  .rm-c small { font: 700 var(--t-caption)/1 var(--f-body); color: var(--text-2); }
+  .rm-c[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-2); background: var(--v9-page-hi); }
+  .rm-c.is-demo b::after { content: ' ●'; color: var(--role-crew); }
+  .rm-foot { display: grid; gap: var(--s2); padding: var(--s2) var(--gutter) var(--s3); background: var(--surface-room); box-shadow: inset 0 1px 0 var(--edge); }
+  .rm-sum { font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
+  .rm-sum b { color: var(--text); }
+  .rm-foot .k-dock-row { grid-template-columns: auto 1fr; }
+</style>
+</head>
+<body>
+<script src="../shared/data.js"></script>
+<script src="../shared/remodel-20h.js"></script>
+<script src="../shared/lane4.js"></script>
+<script>
+(function () {
+  const { D, lane, sess, reset } = window.L4;
+  const R = window.L4_REMODEL, RULES = window.L4_RULES;
+  const CAT = { trap: ['var(--role-action)', 'Traps'], minion_room: ['var(--role-crew)', 'Monster rooms'], vault: ['var(--role-reward)', 'Loot'], memo: ['var(--role-premium)', 'Perks'], build: ['var(--role-premium)', 'Perks'], card_shrine: ['var(--role-premium)', 'Perks'], shrine: ['var(--role-select)', 'Heroes’ help'], campfire: ['var(--role-select)', 'Heroes’ help'], start: ['var(--edge-dk)', ''], break_room: ['var(--role-crew)', 'Monster rooms'] };
+  const LEGEND = [['var(--role-action)', 'Traps'], ['var(--role-crew)', 'Monster rooms'], ['var(--role-reward)', 'Loot'], ['var(--role-premium)', 'Perks'], ['var(--role-select)', 'Heroes’ help']];
+  const TRAPART = { net: 'net', ice_floor: 'ice_floor', lightning_rod: 'lightning_rod', poison_gas: 'poison_gas', spikes: 'spikes', fire_jet: 'fire_jet' };
+  const tileArt = (t, K) => (t.kind === 'trap' ? K.gameIcon(`v05/traps/${TRAPART[t.trap] || 'spikes'}-lv10.webp`, '') : t.kind === 'break_room' ? K.icon('ui/emblem-winded.webp', '') : K.gameIcon(`v05/tiles/basement-${t.kind}.webp`, ''));
+  const COMP = { spikes: { name: 'Surprise Floor Spikes', kind: 'trap', trap: 'spikes', permits: 2 }, break_room: { name: 'Break Room', kind: 'break_room', permits: 3 } };
+  const goldPerPermit = Math.round(RULES.franchise.goldPerPermitBase * RULES.franchise.goldPerPermitGrowth ** 12); // franchise.ts, Dungeon 13
+  const short = (why) => why.replace('Fire code: at most 2 traps in a row', '3 traps in a row').replace('Keep at least 2 shrines (fire code)', 'Last 2 shrines').replace('Keep at least 2 campfires (fire code)', 'Last 2 campfires').replace('Already here', 'Same').replace(/ · \d+ monsters to the break room/, '').replace(/^free$/, 'Free');
+  const syns0 = () => D('20h').remodel.synergies.map((s) => s.name);
+  const kinds = (list) => new Set(list).size;
+
+  window.ROOM = {
+    lane: 4, id: 'remodel', title: 'Remodel', type: 'board',
+    summary: 'Rebuild a dungeon’s plan. With a piece in hand, every place on the plan now says <b>yes or no and why</b> (the engine’s own fire-code verdicts, captured from v0.30.0), ★ marks places that make a synergy, the permit meter says what a permit is, and the change confirms in place: 5 taps instead of 6, and a quarter of the DOM.',
+    why: 'Remodel changes what stands on each place of a dungeon’s route. Each dungeon has free permits (5, plus 1 per dungeon, up to 16); a change spends them, then gold. Pieces next to each other can make a synergy, and each kind of synergy adds +2% supervisor income. Nothing is spent until you confirm.',
+    states: [['locked', 'Locked (3 h)'], ['browse', 'Open (20 h · D13)'], ['carry', 'Piece in hand'], ['placed', 'One change'], ['done', 'Confirmed']],
+    render(state, _d, K) {
+      const d = D('20h');
+      if (state === 'locked') return lockedView(K);
+      const s = sess('rm-' + state, () => ({ comp: state === 'carry' ? 'spikes' : null, changes: state === 'placed' ? [{ i: 7, comp: 'spikes' }] : [], why: state === 'placed' ? { ok: true, text: 'Placed on 8: 2 permits · +Chain Reaction' } : null, done: state === 'done' }));
+      const tiles = R.tiles.map((t) => ({ ...t }));
+      let permits = 16, syn = syns0();
+      for (const ch of s.changes) { const v = R.verdicts[ch.comp][ch.i]; const c = COMP[ch.comp]; tiles[ch.i] = { n: c.name, kind: c.kind, trap: c.trap, level: 1, isNew: true }; if (/permits?/.test(v.why)) permits -= c.permits; for (const m of v.why.matchAll(/([+−])([A-Z][A-Za-z-]+(?: [A-Z][a-z]+)?)/g)) { if (m[1] === '+') syn.push(m[2]); else { const k = syn.indexOf(m[2]); if (k >= 0) syn.splice(k, 1); } } }
+      if (s.done) { s.changes.length = 0; }
+      const V = s.comp ? R.verdicts[s.comp] : null;
+      const grid = tiles.map((t, i) => {
+        const [cat] = CAT[t.kind] || CAT.start;
+        const changed = s.changes.some((c) => c.i === i);
+        let cls = '', tag = t.n.replace(/^(Surprise |Emergency |Unmarked |Unpaid |Questionable |The )/, '').split(' ').slice(0, 2).join(' '), label = `${i + 1}. ${t.n}${t.level > 1 ? ', level ' + t.level : ''}`;
+        if (V && !changed) { const v = V[i]; cls = v.ok ? ' is-ok' + (/\+/.test(v.why) ? ' is-syn' : '') : ' is-no'; tag = short(v.why).split(' · ')[0]; label += v.ok ? `. Place here: ${v.why}` : `. Not here: ${v.why}`; }
+        if (changed) cls = ' is-new';
+        return `<button type="button" class="rm-t ds-press${cls}" style="--cat:${cat}" data-act="tile" data-i="${i}" aria-label="${K.esc(label)}"><span class="rm-no">${i + 1}</span>${t.level > 1 ? `<span class="k-lv">${t.level}</span>` : ''}${tileArt(t, K)}<span class="rm-tag">${K.esc(tag)}</span></button>`;
+      }).join('');
+      const okN = V ? V.filter((v) => v.ok).length : 0, synN = V ? V.filter((v) => v.ok && /\+/.test(v.why)).length : 0;
+      const status = s.why ? `<div class="rm-status ${s.why.ok ? 'is-good' : 'is-bad'}" role="status">${K.esc(s.why.text)}</div>`
+        : V ? `<div class="rm-status is-good" role="status">Placing ${COMP[s.comp].name} · ${okN} green places · ★ ${synN} make a synergy</div>`
+        : `<div class="rm-status" role="status">${s.done ? 'Remodel confirmed. The next raid uses the new plan.' : 'Pick a piece below, then tap a place on the plan. Or drag it there.'}</div>`;
+      const usedPct = (16 - permits) / 16;
+      const meter = `<div class="rm-meter"><div><b>${permits} of 16 free permits left</b><span class="k-row-m">A permit pays for one change; after 16, each costs ${K.fmt(goldPerPermit)} gold</span></div><button type="button" class="ds-chip ds-press" data-open="syn" aria-label="${syn.length} synergies, plus ${kinds(syn) * 2} percent supervisor income. Open">${K.icon('ui/emblem-synergy.webp', '', 'ds-art', 20)}${syn.length} synergies · +${kinds(syn) * 2}%</button><span class="l4-meter" style="--v:${1 - usedPct}"><i></i></span></div>`;
+      const legend = `<div class="rm-legend">${LEGEND.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+      const tray = `<div class="rm-tray" role="group" aria-label="Pieces">${R.tray.filter((x) => !/^Permits|Cap reached/.test(x)).map((x) => { const name = x.replace(/ \d+ permits?$/, ''); const id = name === 'Surprise Floor Spikes' ? 'spikes' : name === 'Break Room' ? 'break_room' : null; const cost = (x.match(/\d+ permits?/) || [''])[0]; const icon = id === 'break_room' ? K.icon('ui/emblem-winded.webp', '') : /Spikes|Jet|Floor|Rod|Vent|Networking/.test(name) ? K.gameIcon(`v05/traps/${({ 'Surprise Floor Spikes': 'spikes', 'Emergency Fire Jet': 'fire_jet', 'Unmarked Ice Floor': 'ice_floor', 'Unpaid Lightning Rod': 'lightning_rod', 'Questionable Air Vent': 'poison_gas', 'Networking Trap': 'net' })[name]}-lv10.webp`, '') : K.gameIcon(`v05/tiles/basement-${({ 'Monster Room': 'minion_room', 'Treasure Vault': 'vault', 'Card Shrine': 'card_shrine', 'Records Room': 'memo', 'Furnace': 'build' })[name] || 'prop'}.webp`, ''); return `<button type="button" class="rm-c ds-press${id ? ' is-demo' : ''}" data-act="pick" data-c="${id || ''}" data-name="${K.esc(name)}" aria-pressed="${s.comp && s.comp === id}">${icon}<b>${K.esc(name.replace(/^(Surprise |Emergency |Unmarked |Unpaid |Questionable )/, ''))}</b><small>${cost}</small></button>`; }).join('')}</div>`;
+      const n = s.changes.length;
+      const foot = `<div class="rm-foot">${n ? `<p class="rm-sum"><b>${n} change${n > 1 ? 's' : ''}</b> · permits 16 → ${permits} · synergies ${syns0().length} → ${syn.length} · supervisor income +${kinds(syns0()) * 2}% → +${kinds(syn) * 2}%</p>` : `<p class="rm-sum"><b>No changes yet.</b> Nothing is spent until you confirm.</p>`}` +
+        `<div class="k-dock-row"><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="undo" ${n ? '' : 'aria-disabled="true"'}>Undo</button>${n ? `<button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-act="confirm">Confirm remodel<span class="k-btn-sub">${16 - permits} permits · no gold</span></button>` : `<button type="button" class="ds-btn ds-btn--secondary ds-press" aria-disabled="true">Confirm remodel</button>`}</div></div>`;
+      const synList = syn.map((x) => [x, (Object.values(RULES.synergies).find((r) => r.name === x) || {})]);
+      return `<div class="ds-app l4-drill rm-app">${K.hud({ rank: d.rank, ring: 0.2, gold: d.gold, second: null })}${K.titlebar('Dungeons', 'Remodel · D13', { backHref: lane(1, 'dungeons') })}<div class="ds-body-host"><section class="k-room" style="background:var(--v9-blueprint)">${meter}${status}<div class="rm-plan">${legend}<div class="rm-grid">${grid}</div></div>${tray}${foot}</section></div></div>` +
+        K.sheet('syn', 'Synergies', `<div class="k-list">${synList.map(([nm, r]) => `<div class="k-row" style="grid-template-columns:1fr"><span><span class="k-row-t">${K.esc(nm)}</span><span class="k-row-m">${K.esc(r.rule || '')} ${K.esc(r.effect || '')}</span></span></div>`).join('')}</div><p class="k-why" style="font-size:var(--t-caption);margin-top:var(--s2)">Each kind adds +2% supervisor income: ${kinds(syn)} kinds = +${kinds(syn) * 2}%.</p>`, { why: 'Pieces side by side that work together.', tall: true });
+    },
+    act: {
+      pick(el, K, state) { const s = sess('rm-' + state); if (!el.dataset.c) { s.why = { ok: false, text: `${el.dataset.name}: in this prototype only Spikes and Break Room (●) carry the engine’s verdicts.` }; K.go(state); return; } s.comp = s.comp === el.dataset.c ? null : el.dataset.c; s.why = null; s.done = false; K.go(state); },
+      tile(el, K, state) {
+        const s = sess('rm-' + state), i = +el.dataset.i, t = R.tiles[i];
+        if (!s.comp) { s.why = { ok: true, text: `${i + 1}. ${t.n}${t.level > 1 ? ' · Lv ' + t.level : ''} · pick a piece to replace it` }; K.go(state); return; }
+        const v = R.verdicts[s.comp][i];
+        if (!v.ok) { s.why = { ok: false, text: `Not here: ${v.why}` }; K.go(state); return; }
+        s.changes = s.changes.filter((c) => c.i !== i); s.changes.push({ i, comp: s.comp }); s.why = { ok: true, text: `Placed on ${i + 1}: ${v.why}` }; s.comp = null; K.go(state);
+      },
+      undo(el, K, state) { const s = sess('rm-' + state); s.changes.pop(); s.why = null; K.go(state); },
+      confirm(el, K, state) { const s = sess('rm-' + state); const n = s.changes.length; s.done = true; s.comp = null; s.why = null; K.go(state); K.toast(`Remodel confirmed · ${n} change${n > 1 ? 's' : ''}`); },
+    },
+    before: { locked: '../shots/before/3h-hq-p1.webp', browse: '../shots/before/20h-remodel-p1.webp', carry: '../shots/before/flow-trap-carry.webp', placed: '../shots/before/flow-trap-placed.webp', done: '../shots/before/flow-trap-review.webp' },
+    notes: {
+      confusing: [
+        '“16 of 16 permits left · 7 synergies”: what a permit is (free building allowance, then gold) and what a synergy is were never said where they are counted (lane 4 audit R1, R2).',
+        '“Carrying Surprise Floor Spikes: tap a lit place” on a full 40-tile plan where every slot looks the same. Yes/no and the reason (“Fire code: at most 2 traps in a row”) lived only in screen-reader labels (R3).',
+        'The plan was 4 screens tall with 18 px glyphs; which tile is a trap was colour only (R4). Review was a second screen before Confirm (R5).',
+        'The heaviest room in the game: 1,440 DOM nodes and a 490 ms long task at 4× CPU on open (R6).',
+      ],
+      changed: [
+        '<b>With a piece in hand, every place answers</b>: a green ring with “Free”, “2 permits” or “+Chain Reaction”; a dark tile with its reason (“3 traps in a row”, “Last 2 shrines”). Tapping a dark tile prints the full reason in the status line (C8, A11-5). Verdicts are the live engine’s own.',
+        '<b>★ marks places that make a synergy</b>, and the status line counts them: “23 green places · ★ 5 make a synergy”.',
+        '<b>The permit meter explains itself</b>: “16 of 16 free permits left · a permit pays for one change; after 16, each costs 3.46K gold” (C3, C4).',
+        '<b>Synergies chip</b> carries the income: “7 synergies · +6%”; its sheet lists each one with its rule and effect.',
+        '<b>Confirm in place</b>: the footer states the result before you press (“1 change · permits 16 → 14 · synergies 7 → 8 · +6% → +6%”) with Undo beside it. The before/after review screen is gone (C15).',
+        'A legend names the five colours, every tile has art, a level and a short name, and the plan is one 5-column route of 40 numbered places that fits about one and a half screens.',
+        'Drag stays (doc 51 M9); tap-tap is shown here because the prototype is static.',
+      ],
+      taps: [['Place a trap in Remodel', 6, 5], ['Find out why a place is refused', '— (screen reader only)', 1], ['See what a synergy does', 2, 1]],
+      perf: { before: { dom: 1440, longTaskMs: 490, imageKB: null }, after: { dom: 364, longTaskMs: '<50', imageKB: 99 }, note: 'Before: live editor on the 20 h save (D13) at 4× CPU (40 h: 1,378 / 509 ms). After: one button per place, no per-tile SVG links or nested chit layers; the live check reads the DOM. After (carry state): 364 nodes in the phone, no long task over 50 ms at 4× CPU when the state re-renders, 7 ms to paint at 1×, 99 KB of images in view (audit-scripts/metrics-after.json).' },
+      tommy: [],
+      links: [['Lane 4 audit', '../AUDIT.md'], ['Package A remodel prototype', '../../../prototypes/pkg-A/02-remodel/index.html']],
+    },
+    checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C12: true, C13: true, C15: true, MO5: true, 'A11-7': true, STATES: true, BEFORE: true },
+  };
+
+  function lockedView(K) {
+    const d = D('3h');
+    return `<div class="ds-app l4-drill">${K.hud({ rank: d.rank, ring: 0.8, gold: d.gold, second: null })}${K.titlebar('Dungeons', 'Remodel', { backHref: lane(1, 'dungeons') })}<div class="ds-body-host"><section class="k-room is-paper"><div class="k-scroll"><div class="ds-empty" style="padding-top:var(--s5)">${K.icon('ui/emblem-remodel.webp', '')}<p class="ds-title">Opens after 4 wins in Dungeon 5</p><p class="k-why">Rebuild a dungeon’s route: swap traps, rooms and perks with free permits.</p></div></div><div class="k-dock"><button type="button" class="ds-btn ds-btn--primary ds-press k-stack" data-goto-room="../../lane1/raid/index.html">Defend Dungeon 3<span class="k-btn-sub">Dungeon 5 is two clears away</span></button></div></section></div>${K.bar('dungeons', { defend: { compact: true, sub: 'Risky' } })}</div>`;
+  }
+})();
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

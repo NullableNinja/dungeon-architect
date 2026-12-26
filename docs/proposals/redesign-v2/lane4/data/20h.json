@@ -388,13 +388,6 @@
     "gain": 401837.50189075485,
     "reason": null
    },
-   "4": {
-    "levels": 39,
-    "hires": 3,
-    "cost": 855240,
-    "gain": 815277.520006111,
-    "reason": null
-   },
    "8": {
     "levels": 42,
     "hires": 3,
@@ -402,7 +395,14 @@
     "gain": 831230.330307951,
     "reason": null
    },
-   "24": {
+   "0.25": {
+    "levels": 0,
+    "hires": 2,
+    "cost": 38443,
+    "gain": 180519.70381854623,
+    "reason": null
+   },
+   "Infinity": {
     "levels": 42,
     "hires": 3,
     "cost": 871650,
