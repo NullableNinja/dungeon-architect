@@ -1,0 +1,915 @@
+{
+ "source": "docs/proposals/bestiary/tools/extract.py at claude/bestiary-story 28f3fff, run on tests/fixtures/saves",
+ "states": {
+  "fresh": {
+   "ml": {
+    "goblin_grunt": 2,
+    "slime_intern": 2,
+    "goblin_shaman": 2,
+    "skeleton_clerk": 1,
+    "mimic_accountant": 0,
+    "imp_marketing": 0,
+    "ogre_bouncer": 0,
+    "spider_hr": 0,
+    "hellhound_courier": 0,
+    "gargoyle_night_guard": 0,
+    "kobold_trap_technician": 0,
+    "orc_union_rep": 0,
+    "mummy_records_clerk": 0,
+    "gremlin_it": 0,
+    "cultist_compliance_officer": 0,
+    "wisp_consultant": 0,
+    "succubus_sales_rep": 0,
+    "lich_accountant": 0,
+    "minotaur_middle_manager": 0,
+    "werewolf_night_lead": 0,
+    "banshee_receptionist": 0,
+    "plague_doctor": 0,
+    "brimstone_golem_doorman": 0,
+    "wraith_auditor": 0,
+    "fallen_angel_chaplain": 0,
+    "beholder_auditor": 0,
+    "djinn_concierge": 0,
+    "chimera_liaison": 0,
+    "hydra_board_member": 0,
+    "dragon_cfo": 0,
+    "kraken_logistics_chief": 0,
+    "archdemon_vp": 0
+   },
+   "lords": {
+    "basement": 1,
+    "crypt": 0,
+    "vault": 0,
+    "sewer": 0,
+    "foundry": 0,
+    "tower": 0,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "sites": {
+    "basement": 1,
+    "crypt": 0,
+    "vault": 0,
+    "sewer": 0,
+    "foundry": 0,
+    "tower": 0,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "classes": {
+    "knight": 0,
+    "mage": 0,
+    "cleric": 0,
+    "rogue": 0,
+    "ranger": 0,
+    "barbarian": 0,
+    "bard": 0,
+    "paladin": 0
+   },
+   "pages": {
+    "day-one": [
+     3,
+     6
+    ],
+    "crew-ground": [
+     0,
+     8
+    ],
+    "crew-mezzanine": [
+     0,
+     8
+    ],
+    "crew-middle": [
+     0,
+     8
+    ],
+    "crew-senior": [
+     0,
+     4
+    ],
+    "crew-top": [
+     0,
+     4
+    ],
+    "grade-uncommon": [
+     0,
+     8
+    ],
+    "grade-rare": [
+     0,
+     8
+    ],
+    "grade-epic": [
+     0,
+     4
+    ],
+    "grade-legendary": [
+     0,
+     2
+    ],
+    "grade-mythic": [
+     0,
+     1
+    ],
+    "visitors-knight": [
+     0,
+     27
+    ],
+    "visitors-mage": [
+     0,
+     27
+    ],
+    "visitors-cleric": [
+     0,
+     27
+    ],
+    "visitors-rogue": [
+     0,
+     27
+    ],
+    "visitors-ranger": [
+     0,
+     27
+    ],
+    "visitors-barbarian": [
+     0,
+     27
+    ],
+    "visitors-bard": [
+     0,
+     27
+    ],
+    "visitors-paladin": [
+     0,
+     27
+    ],
+    "visitors-special": [
+     0,
+     15
+    ],
+    "visitors-repeat": [
+     0,
+     4
+    ],
+    "board-old": [
+     0,
+     6
+    ],
+    "board-tower": [
+     0,
+     7
+    ],
+    "sites-old": [
+     0,
+     6
+    ],
+    "sites-tower": [
+     0,
+     7
+    ],
+    "complete": [
+     0,
+     25
+    ]
+   }
+  },
+  "1h": {
+   "ml": {
+    "goblin_grunt": 2,
+    "slime_intern": 2,
+    "goblin_shaman": 2,
+    "skeleton_clerk": 2,
+    "mimic_accountant": 1,
+    "imp_marketing": 0,
+    "ogre_bouncer": 0,
+    "spider_hr": 0,
+    "hellhound_courier": 1,
+    "gargoyle_night_guard": 1,
+    "kobold_trap_technician": 1,
+    "orc_union_rep": 1,
+    "mummy_records_clerk": 1,
+    "gremlin_it": 1,
+    "cultist_compliance_officer": 1,
+    "wisp_consultant": 1,
+    "succubus_sales_rep": 0,
+    "lich_accountant": 0,
+    "minotaur_middle_manager": 0,
+    "werewolf_night_lead": 0,
+    "banshee_receptionist": 0,
+    "plague_doctor": 0,
+    "brimstone_golem_doorman": 0,
+    "wraith_auditor": 0,
+    "fallen_angel_chaplain": 0,
+    "beholder_auditor": 0,
+    "djinn_concierge": 0,
+    "chimera_liaison": 0,
+    "hydra_board_member": 0,
+    "dragon_cfo": 0,
+    "kraken_logistics_chief": 0,
+    "archdemon_vp": 0
+   },
+   "lords": {
+    "basement": 3,
+    "crypt": 2,
+    "vault": 0,
+    "sewer": 0,
+    "foundry": 0,
+    "tower": 0,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "sites": {
+    "basement": 3,
+    "crypt": 2,
+    "vault": 0,
+    "sewer": 0,
+    "foundry": 0,
+    "tower": 0,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "classes": {
+    "knight": 2,
+    "mage": 2,
+    "cleric": 2,
+    "rogue": 2,
+    "ranger": 2,
+    "barbarian": 2,
+    "bard": 2,
+    "paladin": 2
+   },
+   "pages": {
+    "day-one": [
+     6,
+     6
+    ],
+    "crew-ground": [
+     0,
+     8
+    ],
+    "crew-mezzanine": [
+     0,
+     8
+    ],
+    "crew-middle": [
+     0,
+     8
+    ],
+    "crew-senior": [
+     0,
+     4
+    ],
+    "crew-top": [
+     0,
+     4
+    ],
+    "grade-uncommon": [
+     0,
+     8
+    ],
+    "grade-rare": [
+     0,
+     8
+    ],
+    "grade-epic": [
+     0,
+     4
+    ],
+    "grade-legendary": [
+     0,
+     2
+    ],
+    "grade-mythic": [
+     0,
+     1
+    ],
+    "visitors-knight": [
+     3,
+     27
+    ],
+    "visitors-mage": [
+     4,
+     27
+    ],
+    "visitors-cleric": [
+     4,
+     27
+    ],
+    "visitors-rogue": [
+     2,
+     27
+    ],
+    "visitors-ranger": [
+     2,
+     27
+    ],
+    "visitors-barbarian": [
+     2,
+     27
+    ],
+    "visitors-bard": [
+     4,
+     27
+    ],
+    "visitors-paladin": [
+     1,
+     27
+    ],
+    "visitors-special": [
+     7,
+     15
+    ],
+    "visitors-repeat": [
+     0,
+     4
+    ],
+    "board-old": [
+     1,
+     6
+    ],
+    "board-tower": [
+     0,
+     7
+    ],
+    "sites-old": [
+     1,
+     6
+    ],
+    "sites-tower": [
+     0,
+     7
+    ],
+    "complete": [
+     1,
+     25
+    ]
+   }
+  },
+  "3h": {
+   "ml": {
+    "goblin_grunt": 2,
+    "slime_intern": 3,
+    "goblin_shaman": 3,
+    "skeleton_clerk": 3,
+    "mimic_accountant": 1,
+    "imp_marketing": 0,
+    "ogre_bouncer": 0,
+    "spider_hr": 0,
+    "hellhound_courier": 1,
+    "gargoyle_night_guard": 1,
+    "kobold_trap_technician": 2,
+    "orc_union_rep": 1,
+    "mummy_records_clerk": 1,
+    "gremlin_it": 1,
+    "cultist_compliance_officer": 1,
+    "wisp_consultant": 2,
+    "succubus_sales_rep": 0,
+    "lich_accountant": 0,
+    "minotaur_middle_manager": 0,
+    "werewolf_night_lead": 0,
+    "banshee_receptionist": 0,
+    "plague_doctor": 0,
+    "brimstone_golem_doorman": 0,
+    "wraith_auditor": 0,
+    "fallen_angel_chaplain": 0,
+    "beholder_auditor": 0,
+    "djinn_concierge": 0,
+    "chimera_liaison": 0,
+    "hydra_board_member": 0,
+    "dragon_cfo": 0,
+    "kraken_logistics_chief": 0,
+    "archdemon_vp": 0
+   },
+   "lords": {
+    "basement": 3,
+    "crypt": 3,
+    "vault": 2,
+    "sewer": 0,
+    "foundry": 0,
+    "tower": 0,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "sites": {
+    "basement": 3,
+    "crypt": 3,
+    "vault": 2,
+    "sewer": 0,
+    "foundry": 0,
+    "tower": 0,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "classes": {
+    "knight": 2,
+    "mage": 2,
+    "cleric": 2,
+    "rogue": 2,
+    "ranger": 2,
+    "barbarian": 2,
+    "bard": 2,
+    "paladin": 2
+   },
+   "pages": {
+    "day-one": [
+     6,
+     6
+    ],
+    "crew-ground": [
+     3,
+     8
+    ],
+    "crew-mezzanine": [
+     0,
+     8
+    ],
+    "crew-middle": [
+     0,
+     8
+    ],
+    "crew-senior": [
+     0,
+     4
+    ],
+    "crew-top": [
+     0,
+     4
+    ],
+    "grade-uncommon": [
+     2,
+     8
+    ],
+    "grade-rare": [
+     0,
+     8
+    ],
+    "grade-epic": [
+     0,
+     4
+    ],
+    "grade-legendary": [
+     0,
+     2
+    ],
+    "grade-mythic": [
+     0,
+     1
+    ],
+    "visitors-knight": [
+     7,
+     27
+    ],
+    "visitors-mage": [
+     7,
+     27
+    ],
+    "visitors-cleric": [
+     5,
+     27
+    ],
+    "visitors-rogue": [
+     5,
+     27
+    ],
+    "visitors-ranger": [
+     3,
+     27
+    ],
+    "visitors-barbarian": [
+     5,
+     27
+    ],
+    "visitors-bard": [
+     7,
+     27
+    ],
+    "visitors-paladin": [
+     2,
+     27
+    ],
+    "visitors-special": [
+     9,
+     15
+    ],
+    "visitors-repeat": [
+     0,
+     4
+    ],
+    "board-old": [
+     2,
+     6
+    ],
+    "board-tower": [
+     0,
+     7
+    ],
+    "sites-old": [
+     2,
+     6
+    ],
+    "sites-tower": [
+     0,
+     7
+    ],
+    "complete": [
+     1,
+     25
+    ]
+   }
+  },
+  "8h": {
+   "ml": {
+    "goblin_grunt": 3,
+    "slime_intern": 4,
+    "goblin_shaman": 3,
+    "skeleton_clerk": 3,
+    "mimic_accountant": 1,
+    "imp_marketing": 4,
+    "ogre_bouncer": 1,
+    "spider_hr": 0,
+    "hellhound_courier": 1,
+    "gargoyle_night_guard": 1,
+    "kobold_trap_technician": 3,
+    "orc_union_rep": 1,
+    "mummy_records_clerk": 1,
+    "gremlin_it": 1,
+    "cultist_compliance_officer": 1,
+    "wisp_consultant": 3,
+    "succubus_sales_rep": 1,
+    "lich_accountant": 1,
+    "minotaur_middle_manager": 1,
+    "werewolf_night_lead": 1,
+    "banshee_receptionist": 1,
+    "plague_doctor": 1,
+    "brimstone_golem_doorman": 1,
+    "wraith_auditor": 1,
+    "fallen_angel_chaplain": 0,
+    "beholder_auditor": 0,
+    "djinn_concierge": 0,
+    "chimera_liaison": 0,
+    "hydra_board_member": 1,
+    "dragon_cfo": 1,
+    "kraken_logistics_chief": 1,
+    "archdemon_vp": 1
+   },
+   "lords": {
+    "basement": 3,
+    "crypt": 3,
+    "vault": 3,
+    "sewer": 3,
+    "foundry": 3,
+    "tower": 2,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "sites": {
+    "basement": 3,
+    "crypt": 3,
+    "vault": 3,
+    "sewer": 3,
+    "foundry": 3,
+    "tower": 2,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "classes": {
+    "knight": 2,
+    "mage": 2,
+    "cleric": 2,
+    "rogue": 2,
+    "ranger": 2,
+    "barbarian": 2,
+    "bard": 2,
+    "paladin": 2
+   },
+   "pages": {
+    "day-one": [
+     6,
+     6
+    ],
+    "crew-ground": [
+     5,
+     8
+    ],
+    "crew-mezzanine": [
+     2,
+     8
+    ],
+    "crew-middle": [
+     0,
+     8
+    ],
+    "crew-senior": [
+     0,
+     4
+    ],
+    "crew-top": [
+     0,
+     4
+    ],
+    "grade-uncommon": [
+     4,
+     8
+    ],
+    "grade-rare": [
+     0,
+     8
+    ],
+    "grade-epic": [
+     0,
+     4
+    ],
+    "grade-legendary": [
+     0,
+     2
+    ],
+    "grade-mythic": [
+     0,
+     1
+    ],
+    "visitors-knight": [
+     12,
+     27
+    ],
+    "visitors-mage": [
+     12,
+     27
+    ],
+    "visitors-cleric": [
+     8,
+     27
+    ],
+    "visitors-rogue": [
+     11,
+     27
+    ],
+    "visitors-ranger": [
+     10,
+     27
+    ],
+    "visitors-barbarian": [
+     10,
+     27
+    ],
+    "visitors-bard": [
+     10,
+     27
+    ],
+    "visitors-paladin": [
+     15,
+     27
+    ],
+    "visitors-special": [
+     14,
+     15
+    ],
+    "visitors-repeat": [
+     0,
+     4
+    ],
+    "board-old": [
+     5,
+     6
+    ],
+    "board-tower": [
+     0,
+     7
+    ],
+    "sites-old": [
+     5,
+     6
+    ],
+    "sites-tower": [
+     0,
+     7
+    ],
+    "complete": [
+     1,
+     25
+    ]
+   }
+  },
+  "20h": {
+   "ml": {
+    "goblin_grunt": 4,
+    "slime_intern": 4,
+    "goblin_shaman": 4,
+    "skeleton_clerk": 4,
+    "mimic_accountant": 1,
+    "imp_marketing": 4,
+    "ogre_bouncer": 1,
+    "spider_hr": 3,
+    "hellhound_courier": 1,
+    "gargoyle_night_guard": 1,
+    "kobold_trap_technician": 4,
+    "orc_union_rep": 3,
+    "mummy_records_clerk": 3,
+    "gremlin_it": 3,
+    "cultist_compliance_officer": 4,
+    "wisp_consultant": 4,
+    "succubus_sales_rep": 1,
+    "lich_accountant": 3,
+    "minotaur_middle_manager": 1,
+    "werewolf_night_lead": 1,
+    "banshee_receptionist": 1,
+    "plague_doctor": 3,
+    "brimstone_golem_doorman": 1,
+    "wraith_auditor": 3,
+    "fallen_angel_chaplain": 3,
+    "beholder_auditor": 1,
+    "djinn_concierge": 1,
+    "chimera_liaison": 1,
+    "hydra_board_member": 1,
+    "dragon_cfo": 1,
+    "kraken_logistics_chief": 1,
+    "archdemon_vp": 1
+   },
+   "lords": {
+    "basement": 3,
+    "crypt": 3,
+    "vault": 3,
+    "sewer": 3,
+    "foundry": 3,
+    "tower": 3,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "sites": {
+    "basement": 4,
+    "crypt": 4,
+    "vault": 4,
+    "sewer": 4,
+    "foundry": 4,
+    "tower": 4,
+    "parking": 0,
+    "callcentre": 0,
+    "servers": 0,
+    "hr": 0,
+    "marketing": 0,
+    "legal": 0,
+    "executive": 0
+   },
+   "classes": {
+    "knight": 3,
+    "mage": 3,
+    "cleric": 3,
+    "rogue": 3,
+    "ranger": 3,
+    "barbarian": 3,
+    "bard": 3,
+    "paladin": 3
+   },
+   "pages": {
+    "day-one": [
+     6,
+     6
+    ],
+    "crew-ground": [
+     6,
+     8
+    ],
+    "crew-mezzanine": [
+     6,
+     8
+    ],
+    "crew-middle": [
+     3,
+     8
+    ],
+    "crew-senior": [
+     1,
+     4
+    ],
+    "crew-top": [
+     0,
+     4
+    ],
+    "grade-uncommon": [
+     8,
+     8
+    ],
+    "grade-rare": [
+     8,
+     8
+    ],
+    "grade-epic": [
+     1,
+     4
+    ],
+    "grade-legendary": [
+     0,
+     2
+    ],
+    "grade-mythic": [
+     0,
+     1
+    ],
+    "visitors-knight": [
+     20,
+     27
+    ],
+    "visitors-mage": [
+     20,
+     27
+    ],
+    "visitors-cleric": [
+     20,
+     27
+    ],
+    "visitors-rogue": [
+     17,
+     27
+    ],
+    "visitors-ranger": [
+     18,
+     27
+    ],
+    "visitors-barbarian": [
+     17,
+     27
+    ],
+    "visitors-bard": [
+     20,
+     27
+    ],
+    "visitors-paladin": [
+     20,
+     27
+    ],
+    "visitors-special": [
+     15,
+     15
+    ],
+    "visitors-repeat": [
+     0,
+     4
+    ],
+    "board-old": [
+     6,
+     6
+    ],
+    "board-tower": [
+     0,
+     7
+    ],
+    "sites-old": [
+     6,
+     6
+    ],
+    "sites-tower": [
+     0,
+     7
+    ],
+    "complete": [
+     6,
+     25
+    ]
+   }
+  }
+ }
+}

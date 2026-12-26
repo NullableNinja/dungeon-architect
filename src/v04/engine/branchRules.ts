@@ -1,12 +1,14 @@
 /**
  * Package C rules batch 1 (docs/proposals/pkg-C §2, §3; C2 economy model §3.1 and §8): the Branch Offices numbers and
- * the welcome-back in-tray, as a leaf module (no imports) so data05 and dungeon can read it without a cycle.
+ * the welcome-back in-tray, as a leaf module (its only import is the leaf econV2) so data05 and dungeon can read it without a cycle.
  *
  * `EMPIRE_RULES.branches` switches every supervised dungeon from today's supervisor maths (`incomePerHour` ×
  * `managerMult`, levels ×1.32, the staff and tile terms, the offline taper and its 8 / 12 h cap) to branch takings:
  * B_n × L × 2^(milestones) × 2^(grade), levels ×1.06, three supervisor promotions (grades), no staff needed, and a hard
  * in-tray of `trayHours` of takings while away. Off = today's rules exactly (the simulator's "before" row).
  */
+import { ECON_V2, tierStep } from './econV2'; // economy v2 proposal (docs/70), off
+
 export const EMPIRE_RULES = {
   /** Branch Offices takings, prices and grades (rules batch 1). */
   branches: false,
@@ -37,7 +39,7 @@ export const GRADE_NAMES = ['Supervisor', 'Shift Lead', 'Branch Manager', 'Regio
 const cap = (x: number) => (Number.isFinite(x) ? Math.min(x, Number.MAX_VALUE / 1e6) : Number.MAX_VALUE / 1e6);
 const lvl = (level: number) => Math.max(1, Math.floor(Number.isFinite(level) ? level : 1));
 const grd = (grade: number | undefined) => Math.max(0, Math.min(BRANCH.gradeAt.length, Math.floor(Number.isFinite(grade ?? 0) ? grade ?? 0 : 0)));
-export const branchBase = (n: number) => cap(BRANCH.base * EMPIRE_RULES.takingsScale * BRANCH.growth ** (Math.max(1, n) - 1));
+export const branchBase = (n: number) => cap(BRANCH.base * EMPIRE_RULES.takingsScale * tierStep(Math.max(1, n), BRANCH.growth, ECON_V2.branchLateGrowth)); // economy v2: today's growth^(n − 1) while off
 /** How many ×2 milestones level L has passed. */
 export const branchMilestones = (level: number) => { const l = lvl(level); return BRANCH.speedAt.filter(m => l >= m).length + BRANCH.takingsAt.filter(m => l >= m).length; };
 export const nextBranchMilestone = (level: number) => [...BRANCH.speedAt, ...BRANCH.takingsAt].find(m => m > lvl(level)) ?? null;

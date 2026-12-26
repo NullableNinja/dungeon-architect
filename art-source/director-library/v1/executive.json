@@ -2,11 +2,11 @@
   "dungeon": {
     "id": "executive",
     "name": "The Executive Floor",
-    "description": "A penthouse above the lava lake, with a private lift, immaculate carpet, and an unread pile of memos.",
+    "description": "The private lift opens on the lava lake, the putting green and a pile of unread memos.",
     "lordName": "Lord Tarquin Gilt-Hornsby",
     "managerName": "Ms Pennywhistle Sharpe",
     "managerTitle": "Executive Assistant",
-    "managerLine": "He's in a meeting. He is always in a meeting."
+    "managerLine": "He’s in a meeting. I can decide for him."
   },
   "director": {
     "id": "executive",

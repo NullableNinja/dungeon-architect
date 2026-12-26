@@ -2,11 +2,11 @@
   "dungeon": {
     "id": "marketing",
     "name": "The Brand Pit",
-    "description": "An ad agency in a lava cave, with blank billboards, neon paper and a stage for anything.",
+    "description": "An ad agency in a lava cave. The billboards are blank until the focus group agrees.",
     "lordName": "Vicereine Spinwell Glossmaw",
     "managerName": "Kip Hashtagg",
     "managerTitle": "Social Media Imp",
-    "managerLine": "Smile. You're content now."
+    "managerLine": "Look into the camera. We’ve already booked the advert."
   },
   "director": {
     "id": "marketing",

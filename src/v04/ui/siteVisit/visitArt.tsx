@@ -50,8 +50,8 @@ export function signStyle(plate: { x: number; y: number }): Record<string, strin
   return { '--sv-sign-left': `${(plate.x * k).toFixed(1)}px`, '--sv-sign-top': `max(30px, calc(100% - ${up}px))`, '--sv-sign-shift': '-50%', '--sv-sign-tilt': '0deg',
     '--sv-chain': `clamp(0px, calc(30px + ${up}px - 100cqh), 14px)` };
 }
-/** The secret room's art (a Bullseye door): standIns.ts. */
-export const secretRoomUrl = () => stageUrl(STAND_INS.secretRoom.kit, STAND_INS.secretRoom.kind);
+/** The secret room's art (a Bullseye door): the premises' own secret panel (CA-1 to CA-5), else the sewer's (standIns.ts). */
+export const secretRoomUrl = (biome?: string) => (biome ? stageUrl(biome, STAND_INS.secretRoom.kind) : undefined) ?? stageUrl(STAND_INS.secretRoom.kit, STAND_INS.secretRoom.kind);
 /** The room a day ends in: rooms are 585 px wide and the world walks 270 px a day. */
 export const ROOM_W = 585, DAY_W = 270;
 
@@ -67,6 +67,8 @@ export function EventArt({ id, walk = false }: { id: string; walk?: boolean }) {
   const url = kitFile(pair[0]!, pair[1]!);
   return url ? <img src={url} alt="" aria-hidden="true" draggable={false} /> : <span className="sv-qmark" aria-hidden="true">?</span>;
 }
+/** An event's header vignette (CA-3 to CA-5, manifest id `event_<id>`, processed to stages/event-<id>.webp), or undefined. */
+export const eventVignetteUrl = (id: string) => v05File('stages', `event-${id}`);
 export const redTapeUrl = () => kitFile(STAND_INS.redTape.kind, STAND_INS.redTape.id);
 /** The Keycard (AV-7c stand-in): a CSS-free inline card. */
 export const KeycardIcon = () => <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="#5FB8E8" stroke="#23304B" strokeWidth="1.6" /><rect x="6" y="9" width="6" height="4" fill="#EAAA25" stroke="#23304B" strokeWidth="1" /><path d="M14 10h4M14 13h3" stroke="#23304B" strokeWidth="1.4" /></svg>;
@@ -88,11 +90,12 @@ export function CardArt({ id }: { id: string }) {
 }
 
 const CUP = <svg className="sv-cup" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" /><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4" /></svg>;
-/** A day's icon on the track ("?" until the die lands; mysteries stay "?"). */
+/** A day's icon on the track ("?" until the die lands; a mystery draws CA-1's Mystery icon, else "?"). */
 export function DayIcon({ kind }: { kind: DayKind | null }) {
-  if (!kind || kind === 'mystery') return <span className="sv-q" aria-hidden="true">?</span>;
+  if (!kind) return <span className="sv-q" aria-hidden="true">?</span>;
   const day = STAND_INS.art[STAND_INS.days[kind] ?? ''], dayUrl = day && v05File(day[0], day[1]); // CA-1: the day track set (AV-7e)
   if (dayUrl) return <img src={dayUrl} alt="" aria-hidden="true" draggable={false} />;
+  if (kind === 'mystery') return <span className="sv-q" aria-hidden="true">?</span>;
   if (kind === 'shrine' || kind === 'rest') return CUP;
   if (kind === 'elite' || kind === 'ambush') return <MonsterSprite className="sv-dt-face" look={pickMonsterLook('minotaur_middle_manager', 'sv-track')} type="minotaur_middle_manager" />;
   const url = kind === 'treasure' ? uiKitUrl('chest', 'rare_closed') : kind === 'boss' ? themeArtUrl('seal_horn_ember') : undefined;

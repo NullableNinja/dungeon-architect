@@ -2,11 +2,11 @@
   "dungeon": {
     "id": "hr",
     "name": "Inhuman Resources",
-    "description": "A rose-carpeted office where every complaint has a file and every file can file a complaint.",
+    "description": "Onboarding and complaints share a rose-carpeted corridor. The complaints queue is faster.",
     "lordName": "Madame Grievance Thornquill",
     "managerName": "Doris Formwell",
     "managerTitle": "Onboarding Coordinator",
-    "managerLine": "Welcome aboard. Sign here, here, and in blood here."
+    "managerLine": "Welcome aboard. Initial the form before the blood dries."
   },
   "director": {
     "id": "hr",

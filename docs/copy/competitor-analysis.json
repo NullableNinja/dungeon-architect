@@ -494,7 +494,7 @@
         "Walk past"
       ],
       "results": [
-        "55%: a pick. 25%: heal 20% HP. 20%: +40 cash.",
+        "45%: take a pick. 30%: heal 15% HP. 25%: gain 30 petty cash.",
         "You leave it with Lost Property."
       ]
     },
@@ -507,8 +507,8 @@
         "Leave"
       ],
       "results": [
-        "Lose 5% HP and take a Rare pick.",
-        "Take a Rare pick.",
+        "Lose 10% HP. 50%: a pick and a Keycard. 50%: the cabinet stays locked.",
+        "Spend 1 Red Tape. Take the Keycard and 20 petty cash.",
         "The cabinet stays locked."
       ]
     },
@@ -521,21 +521,23 @@
         "Walk past"
       ],
       "results": [
-        "Heal 30% HP. There’s a 30% chance the owner catches you and starts a tier +1 fight.",
-        "+10 XP. The sandwich stays where you found it.",
+        "Heal 25% HP. 30%: the owner finds you and starts a fight one tier higher.",
+        "+6 XP. The note has been filed beside the sandwich.",
         "You leave the lunch alone."
       ]
     },
     "L4": {
       "title": "The stationery cupboard",
-      "setup": "The audit seal came off with the handle. Inside, three pieces of Field Kit are still in their boxes.",
+      "setup": "The audit seal came off with the handle. Inside are a Field Kit item and a better one that needs a deposit.",
       "choices": [
-        "Choose a Field Kit item",
-        "Walk past"
+        "Take the item",
+        "Buy Rare item · 10 cash",
+        "Close the cupboard"
       ],
       "results": [
-        "Take 1 of 3 Field Kit items.",
-        "You leave the cupboard as you found it."
+        "A Field Kit item for the rest of the visit.",
+        "Take a Rare Field Kit item. Spend 10 petty cash on the deposit.",
+        "You leave the shelves in inventory order."
       ]
     },
     "L5": {
@@ -547,7 +549,7 @@
         "Walk past"
       ],
       "results": [
-        "Your next Mystery gets +15%.",
+        "Your next choice with favourable odds gains 15 percentage points on the good outcome.",
         "+30 cash. Lost Property files a receipt.",
         "You leave the badge where it fell."
       ]
@@ -560,7 +562,7 @@
         "Back away"
       ],
       "results": [
-        "Fight an elite-lite Mimic Accountant for a golden chest.",
+        "Fight an elite-lite Mimic Accountant. Win for a pick.",
         "Accounts can close that lid."
       ]
     },
@@ -572,7 +574,7 @@
         "Walk past"
       ],
       "results": [
-        "Heal 35% HP.",
+        "Heal 20% of max HP.",
         "You leave the cake for the next shift."
       ]
     },
@@ -585,8 +587,8 @@
         "Walk past"
       ],
       "results": [
-        "Heal 50% HP and spend 1 Red Tape.",
-        "Heal 25% HP.",
+        "Heal 35% HP and spend 1 Red Tape.",
+        "Heal 20% HP.",
         "You leave the pod free."
       ]
     },
@@ -599,8 +601,8 @@
         "Walk past"
       ],
       "results": [
-        "+10% speed for 3 fights.",
-        "Heal 35% HP.",
+        "+10% speed for your next 2 fights.",
+        "Heal 20% HP.",
         "You put the cup back."
       ]
     },
@@ -625,8 +627,8 @@
         "Walk past"
       ],
       "results": [
-        "Heal 35% HP.",
-        "+1 reroll.",
+        "Heal 20% HP.",
+        "Gain 1 Revise and resubmit.",
         "You carry on past the seminar."
       ]
     },
@@ -635,7 +637,7 @@
       "setup": "The machine sells coffee and professional development. Both have the same refund slot.",
       "choices": [
         "Buy espresso · 30 cash",
-        "Buy a course · 45 cash",
+        "Buy a course · 60 cash",
         "Walk past"
       ],
       "results": [
@@ -648,9 +650,9 @@
       "title": "The supply catalogue",
       "setup": "The next-day delivery stamp has been on this catalogue for a very long day.",
       "choices": [
-        "Buy Common card · 40 cash",
-        "Buy Rare card · 60 cash",
-        "Buy Epic card · 90 cash",
+        "Buy Common · 60 cash",
+        "Buy Rare · 90 cash",
+        "Buy Epic · 130 cash",
         "Walk past"
       ],
       "results": [
@@ -664,11 +666,11 @@
       "title": "The surplus auction",
       "setup": "The auctioneer describes the crate as having contents. That is as far as the inventory goes.",
       "choices": [
-        "Bid 35 cash",
+        "Bid 60 cash",
         "Pass"
       ],
       "results": [
-        "50%: a Rare pick. 50%: two Common picks.",
+        "40%: a Rare or better pick. 60%: a disappointing crate and +10 XP.",
         "You keep your cash."
       ]
     },
@@ -681,8 +683,8 @@
         "Leave"
       ],
       "results": [
-        "Buy a Field Kit item.",
-        "+40 cash. You give up one copy of a passive.",
+        "A Rare Field Kit item for the rest of the visit.",
+        "Trade your weakest passive copy for a pick and +20 petty cash.",
         "You walk out without buying or selling."
       ]
     },
@@ -696,9 +698,9 @@
         "Walk past the audit"
       ],
       "results": [
-        "Pay 20 cash and gain 1 reroll.",
-        "Red Tape. No cash lost.",
-        "The next shop is 50% off.",
+        "Spend 20 petty cash. Gain 1 Revise and resubmit.",
+        "Spend 1 Red Tape. Keep your petty cash.",
+        "Your next Procurement is half price.",
         "You make no trade or appeal."
       ]
     },
@@ -710,7 +712,7 @@
         "Walk past"
       ],
       "results": [
-        "65%: a pick. 35%: lose 8% HP.",
+        "55%: a free skill pick. 45%: lose 10% HP at the all-hands.",
         "Your suggestion stays with you."
       ]
     },
@@ -719,12 +721,12 @@
       "setup": "The coordinator offers first aid or a professional development plan. Both are listed as urgent.",
       "choices": [
         "Take first aid",
-        "Choose a pick",
+        "Attend the workshop",
         "Walk past"
       ],
       "results": [
-        "Heal 40% HP.",
-        "Take a pick.",
+        "Heal 20% of max HP.",
+        "60%: take a skill pick. 40%: sleep through the workshop.",
         "You leave the appointment open."
       ]
     },
@@ -749,8 +751,8 @@
         "Walk past"
       ],
       "results": [
-        "+20 XP.",
-        "Beat the day 30 Lord to win the race. The Nemesis mentions the loss in their next intro.",
+        "+8 XP. The notes are now in both case files.",
+        "Beat the day-30 CEO to win the race against your Nemesis.",
         "You continue on your own."
       ]
     },
@@ -762,7 +764,7 @@
         "Walk past"
       ],
       "results": [
-        "+10 XP and +20 cash. You also hear a detail about the CEO.",
+        "+6 XP, +15 petty cash and a piece of rival gossip.",
         "You leave the rumour where you found it."
       ]
     },
@@ -789,7 +791,7 @@
         "Walk past"
       ],
       "results": [
-        "+10 XP. You get out safely.",
+        "+6 XP. Someone checked you off at the assembly point.",
         "70%: +40 cash. 30%: lose 10% HP.",
         "You leave the desks alone."
       ]
@@ -802,7 +804,7 @@
         "Opt out"
       ],
       "results": [
-        "75%: +1 Office Snack Stash copy. 25%: lose 8% HP.",
+        "60%: +1 copy of Office Snack Stash. 40%: lose 10% HP.",
         "You stay on your feet."
       ]
     },
@@ -814,7 +816,7 @@
         "Walk on"
       ],
       "results": [
-        "Your Chaperone gains 1 level for this visit.",
+        "+5% attack for 5 days. The hellhound has attached itself to the visit.",
         "The hellhound finds another hand to sniff."
       ]
     },
@@ -828,7 +830,7 @@
       ],
       "results": [
         "Tomorrow is a Break Room.",
-        "+15 XP.",
+        "+8 XP. The stairs are working as designed.",
         "You leave the lift and stairs to the staff."
       ]
     },
@@ -842,7 +844,7 @@
       ],
       "results": [
         "+8 Intel. You also hear a piece of gossip.",
-        "Get a Common Field Kit item.",
+        "The stapler goes in your Field Kit as a weapon.",
         "You leave the card on the desk."
       ]
     },
@@ -854,7 +856,7 @@
         "Keep your passive"
       ],
       "results": [
-        "Trade one passive for a random Rare passive.",
+        "Trade a copy of your weakest passive for a random Rare one.",
         "You keep your current passive."
       ]
     },
@@ -902,20 +904,22 @@
         "Give directions and leave"
       ],
       "results": [
-        "+30 XP. You get them where they need to go.",
-        "You point out the route and carry on."
+        "+8 XP and a Keycard from the intern.",
+        "+4 XP. Your directions are clearer than the signs."
       ]
     },
     "M17": {
       "title": "The self-assessment",
       "setup": "The review form asks you to pick your own measure of success. It reserves the right to disagree.",
       "choices": [
-        "Choose a stat",
+        "Rate your attack",
+        "Rate your defence",
         "Skip the review"
       ],
       "results": [
-        "For this visit, 60%: +10% to that stat. 40%: −5% to that stat.",
-        "Your stats stay as they are."
+        "60%: +10% attack for the visit. 40%: −5% attack.",
+        "60%: +10% defence for the visit. 40%: −5% defence.",
+        "The form goes back in its blank folder."
       ]
     },
     "M18": {
@@ -927,7 +931,7 @@
         "Walk past"
       ],
       "results": [
-        "Take an elite-lite fight for a Rare pick.",
+        "Start an elite-lite fight. Win for a pick.",
         "Heal 20% HP.",
         "You leave both doors alone."
       ]
@@ -940,7 +944,7 @@
         "Ignore the reply"
       ],
       "results": [
-        "The next fight day becomes a Break Room.",
+        "Your next department fight becomes a Break Room. You lose today's pay.",
         "Your schedule stays as it is."
       ]
     },
@@ -952,7 +956,7 @@
         "Close the spreadsheet"
       ],
       "results": [
-        "Lose 5% HP and get a 50% chance of a pick. Bookish and Methodical +10%.",
+        "Lose 5% HP. 50%: take a skill pick.",
         "You close the file without making changes."
       ]
     },
@@ -965,8 +969,8 @@
         "Walk past"
       ],
       "results": [
-        "+20 XP.",
-        "Red Tape and +1 reroll.",
+        "+8 XP. Your name is on the attendance sheet.",
+        "Spend 1 Red Tape. Gain 1 Revise and resubmit.",
         "You leave the meeting to its slides."
       ]
     },
@@ -978,7 +982,7 @@
         "Decline"
       ],
       "results": [
-        "+1 reroll. The next elite gets +5% HP.",
+        "Gain 1 Revise and resubmit. Your next elite has 5% more HP.",
         "You keep your notes."
       ]
     },
@@ -1004,7 +1008,7 @@
         "Leave"
       ],
       "results": [
-        "Shred one passive copy for +1 Shred and +25 cash.",
+        "Lose your weakest passive copy. Gain 1 Shred and a pick.",
         "You keep your passive copies."
       ]
     },
@@ -1018,7 +1022,7 @@
       ],
       "results": [
         "60%: +25 cash. 40%: an ambush-lite fight.",
-        "+10 XP.",
+        "+6 XP. A maintenance ticket goes on the wall.",
         "You leave the lights to Maintenance."
       ]
     },
@@ -1031,7 +1035,7 @@
         "Walk past"
       ],
       "results": [
-        "For 5 days, Break Rooms heal 25% HP. Gain 30 cash.",
+        "+30 petty cash. Break Rooms heal 25% less for 5 days.",
         "The Break Room cut is canceled.",
         "You make no agreement."
       ]
@@ -1070,7 +1074,7 @@
         "Ignore the search"
       ],
       "results": [
-        "+20 XP and a Commute item.",
+        "Get a Commute item for the Field Kit.",
         "You leave them to check the last car."
       ]
     },
@@ -1083,7 +1087,7 @@
         "Leave it"
       ],
       "results": [
-        "50%: a Rare pick. Otherwise, a Slime fight. Bookish +10%.",
+        "50%: take a pick. 50%: fight an annoyed Slime Intern.",
         "+15 cash.",
         "You leave the parcel where it landed."
       ]
@@ -1108,7 +1112,7 @@
         "Leave"
       ],
       "results": [
-        "Wash out the next fight and lose 1 day of pay.",
+        "Your next department fight becomes a Break Room. You lose today's pay.",
         "You leave the gate shut."
       ]
     },
@@ -1149,8 +1153,8 @@
       ],
       "results": [
         "One active is suspended for 3 days. Gain 40 cash.",
-        "Red Tape.",
-        "Start a fight with the bailiff.",
+        "Spend 1 Red Tape. The case goes no further.",
+        "Fight a department one tier higher. Win for +8 XP.",
         "You leave without taking the order."
       ]
     },
@@ -1164,7 +1168,7 @@
       ],
       "results": [
         "Take a Rare pick. Break Room healing is −10% this visit.",
-        "+10 XP.",
+        "+6 XP. The waiver is back on the desk.",
         "You leave the waiver unsigned."
       ]
     },
@@ -1188,7 +1192,7 @@
         "Leave"
       ],
       "results": [
-        "Get a chest. There’s a 30% chance a Skeleton Clerk objects and starts a fight.",
+        "50%: a skill pick. 50%: a Skeleton Clerk files an objection in person.",
         "The records stay filed."
       ]
     },
@@ -1208,12 +1212,12 @@
       "title": "The tasting menu",
       "setup": "The waiter describes each course by its price. The bread requires no introduction.",
       "choices": [
-        "Order 3 courses · 10 cash each",
+        "Order courses · 30 cash",
         "Have just the bread",
         "Walk past"
       ],
       "results": [
-        "Heal 15% HP per course.",
+        "Heal 45% HP.",
         "Heal 5% HP.",
         "You leave the waiter with the menu."
       ]
@@ -1238,7 +1242,7 @@
         "Admire the safe"
       ],
       "results": [
-        "45%: an Epic pick (Greedy +10%). 55%: the alarm starts an elite-lite fight.",
+        "45%: an Epic pick. 55%: an elite-lite fight for +10 XP on a win.",
         "You leave the lock alone."
       ]
     },
@@ -1252,7 +1256,7 @@
       ],
       "results": [
         "Get a Common Armour item.",
-        "Red Tape.",
+        "+1 Red Tape. Your complaint is on file.",
         "You leave the jacket on its peg."
       ]
     },
@@ -1276,7 +1280,7 @@
         "Leave it running"
       ],
       "results": [
-        "Lose temporary buffs and heal 40% HP.",
+        "Lose all temporary buffs and heal 15% HP.",
         "Your current buffs stay in place."
       ]
     },
@@ -1301,8 +1305,8 @@
         "Walk past"
       ],
       "results": [
-        "Get a free pick in 5 days.",
-        "Red Tape. Take the pick now.",
+        "60%: a free pick in 5 days. 40%: the ticket closes without a fix.",
+        "Spend 1 Red Tape. 60%: a pick in 2 days. Otherwise, the ticket closes.",
         "You leave the queue as it is."
       ]
     },
@@ -1314,7 +1318,7 @@
         "Decline"
       ],
       "results": [
-        "Tomorrow is two fights with 2× XP.",
+        "Tomorrow's department fight pays +50% XP.",
         "Tomorrow keeps its usual schedule."
       ]
     },
@@ -1339,8 +1343,8 @@
         "Walk past"
       ],
       "results": [
-        "One department counts one higher for 5 days.",
-        "+10 XP.",
+        "All departments count one higher for 5 days.",
+        "+4 XP. The facilitator records your absence.",
         "You leave the workshop to its attendees."
       ]
     },
@@ -1364,7 +1368,7 @@
         "Refuse"
       ],
       "results": [
-        "+1 reroll. See Auto-pick’s top suggestion for this visit.",
+        "Gain 1 Revise and resubmit.",
         "You keep your build to yourself."
       ]
     },
@@ -1376,7 +1380,7 @@
         "Stay inside"
       ],
       "results": [
-        "50%: an Epic pick. 50%: lose 10% HP.",
+        "40%: an Epic pick. 60%: lose 12% HP.",
         "You keep your meeting on this floor."
       ]
     },
@@ -1390,7 +1394,7 @@
         "Decline"
       ],
       "results": [
-        "For the rest of the visit, +15% attack and −10% defence.",
+        "+10% attack and −15% defence for the rest of the visit.",
         "For the rest of the visit, +15% defence and −10% speed.",
         "For the rest of the visit, +15% HP and −10% attack.",
         "Your stats stay as they are."
@@ -1406,7 +1410,7 @@
       ],
       "results": [
         "Heal 30% HP and lose the day’s pay.",
-        "+15 XP.",
+        "+4 XP. The line is free for the next caller.",
         "You leave the unclaimed phone on its hook."
       ]
     },
@@ -1419,7 +1423,7 @@
         "Walk past"
       ],
       "results": [
-        "In the next fight, foes get +10% attack and you earn 2× XP.",
+        "Next fight: foes get +25% attack and you earn double XP.",
         "+20 cash.",
         "You leave the survey blank."
       ]
@@ -1434,7 +1438,7 @@
       ],
       "results": [
         "Get 1 extra copy of an owned passive. Lose 5% HP.",
-        "Red Tape.",
+        "+1 Red Tape. Your exemption is filed.",
         "You leave the module unopened."
       ]
     },
@@ -1450,7 +1454,7 @@
       "results": [
         "Lose 20 cash.",
         "The next elite gets +10% attack.",
-        "The case is dismissed.",
+        "Spend 1 Red Tape. The case is dismissed.",
         "You leave the notice on the door."
       ]
     },
@@ -1464,9 +1468,9 @@
         "Walk past"
       ],
       "results": [
-        "Tomorrow is a fight.",
-        "Tomorrow is a chest.",
-        "Tomorrow is a Break Room.",
+        "Tomorrow's fight pays +50% XP.",
+        "Tomorrow is Lost Property. Lose today's pay and 10% HP.",
+        "Tomorrow is a Break Room. Lose today's pay and 15% HP.",
         "Tomorrow’s kind stays as it is."
       ]
     },
@@ -1502,7 +1506,7 @@
         "Leave the pack"
       ],
       "results": [
-        "+20 Intel. Tomorrow is an elite ambush.",
+        "+20 Intel. Tomorrow's elite ambush has +50% HP.",
         "The Board papers stay put."
       ]
     },
@@ -1514,7 +1518,7 @@
         "Decline"
       ],
       "results": [
-        "Your Chaperone gains 1 level this visit. The nephew has plenty to say.",
+        "+5% attack for 5 days. The nephew has joined your tour.",
         "You go on without him."
       ]
     },
@@ -1532,73 +1536,73 @@
     },
     "R1": {
       "title": "Head Office is calling",
-      "setup": "Your own boss calls with two Executive cards on their desk. The first time here earns an Album stamp.",
+      "setup": "Head Office has called. Someone has left a chair beside the telephone for the duration.",
       "choices": [
-        "Choose an Executive card",
+        "Take the call",
         "Walk past"
       ],
       "results": [
-        "Choose 1 of 2 Executive cards.",
-        "You leave the cards on the desk."
+        "Take an Epic pick, or Rare if none remain. Lose 25% HP on the call.",
+        "The telephone rings on the empty desk."
       ]
     },
     "R2": {
       "title": "The golden stapler",
-      "setup": "This stapler has a gem where the refill should go. The first time here earns an Album stamp.",
+      "setup": "The Golden Stapler is tethered to the desk. Dispatch says you may borrow it for your next filing.",
       "choices": [
-        "Take the legendary Trinket",
+        "Take the stapler",
         "Walk past"
       ],
       "results": [
-        "Get a legendary Trinket. Future passive picks grant 1 extra copy this visit, up to the caps.",
+        "Your next passive pick comes with a second copy, up to the card's cap.",
         "The stapler stays where it is."
       ]
     },
     "R3": {
       "title": "The time clock",
-      "setup": "The clock has a punch slot for yesterday. The first time here earns an Album stamp.",
+      "setup": "The two slots on the clock stamp separate entries. Payroll says to keep either.",
       "choices": [
-        "Clock back to yesterday",
+        "Clock in twice",
         "Walk past"
       ],
       "results": [
-        "Replay yesterday with a new roll. You can do this once.",
-        "You leave yesterday as it was."
+        "For the next 2 days, roll twice and keep either result.",
+        "You leave both slots free for the next shift."
       ]
     },
     "R4": {
       "title": "The defector",
-      "setup": "A rival employee has packed one desk plant and a resignation note. The first time here earns an Album stamp.",
+      "setup": "A rival employee has an exit form and would like their next manager to sign it.",
       "choices": [
         "Recruit the defector",
         "Walk past"
       ],
       "results": [
-        "A new Field Agent look joins the roster. Record a Headhunting Album entry.",
+        "+15 Intel. The defector joins your roster when Field Agents open.",
         "You leave them to their plans."
       ]
     },
     "R5": {
       "title": "The doppelganger",
-      "setup": "One of your Nemesis’s team has shown up in your clothes. The first time here earns an Album stamp.",
+      "setup": "Your Nemesis has sent someone in your clothes. The resemblance extends to the build.",
       "choices": [
         "Fight your double",
         "Walk past"
       ],
       "results": [
-        "Fight a mirror of your build for a Rare chest.",
+        "Fight an elite-lite copy of your build. Win for a pick.",
         "You leave them wearing your clothes."
       ]
     },
     "R6": {
       "title": "The office party",
-      "setup": "Everyone has been diverted to the punch bowl. The first time here earns an Album stamp.",
+      "setup": "The rival has called the whole shift to the punch bowl. A sign on the return door says when.",
       "choices": [
         "Join the office party",
         "Walk past"
       ],
       "results": [
-        "No fights for 3 days. Break Rooms heal 50% HP.",
+        "For 3 days, department fights and ambushes become Break Rooms and those heal 50% more.",
         "You leave the punch bowl to its queue."
       ]
     },
@@ -1616,13 +1620,13 @@
     },
     "S2": {
       "title": "The supply bunker",
-      "setup": "Three pieces of Field Kit are laid out on a bench. The form asks you to leave two for the next visitor.",
+      "setup": "A sealed container is waiting on a supply shelf. The inventory tag marks it Rare.",
       "choices": [
-        "Pick a Field Kit item",
+        "Take the Rare item",
         "Walk past"
       ],
       "results": [
-        "Take 1 of 3 Field Kit items, each Rare or better.",
+        "Take a Rare Field Kit item.",
         "You leave the Field Kit on the bench."
       ]
     },
@@ -1646,7 +1650,7 @@
         "Walk past"
       ],
       "results": [
-        "Pick 1 of 3 from the rarest cards you have never taken.",
+        "Take an Epic pick, or Rare if no Epic is left.",
         "You put the drawer back."
       ]
     },
@@ -1746,38 +1750,38 @@
     },
     "ambush:the_auditor": {
       "name": "The Auditor",
-      "trait": "Counter",
+      "trait": "Sample check",
       "intro": "Any hit submitted without a receipt comes straight back."
     },
     "ambush:the_mystery_mimic": {
       "name": "The Mystery Mimic",
-      "trait": "Drain",
+      "trait": "Petty cash",
       "intro": "The accountant keeps its petty cash in a drawer with teeth."
     },
     "ambush:health_and_safety": {
       "name": "Health and Safety",
-      "trait": "Area Magic",
+      "trait": "Risk assessment",
       "intro": "The safety demonstration covers the whole room."
     },
     "ambush:the_recruiter": {
       "name": "The Recruiter",
-      "trait": "Charm",
+      "trait": "Headhunted",
       "intro": "The recruiter has an opening and an unusually persuasive form."
     },
     "ambush:the_reorg": {
       "name": "The Reorg",
-      "trait": "Poison",
+      "trait": "Restructure",
       "intro": "The new structure has been circulated through the air vents."
     },
     "ambush:the_night_shift": {
       "name": "The Night Shift",
-      "trait": "Double Strike",
+      "trait": "Graveyard hours",
       "intro": "The werewolf clocked in twice. Payroll would like a word."
     }
   },
   "ceos": {
     "brimstone": {
-      "intro": "One shield in the budget. Lights off. No critical hits for the first 6 actions.",
+      "intro": "Lights off. You cannot land critical hits in phase one. The savings go in my report.",
       "phase2": "Redundancy Round begins. Please return any company property I happen to hit.",
       "phase3": "We'll record any dents in the post-visit budget.",
       "defeat": "Cancel my parking permit. Leave my name on the energy savings.",
@@ -1791,7 +1795,7 @@
       "victory": "I'll file your report with outgoing post. We do deliver."
     },
     "ossuary": {
-      "intro": "Objection. Your actions may be returned by counsel. Workplace Incidents are in session.",
+      "intro": "Objection sustained. Your skills deal 20% less in this boardroom. The clerk will note it.",
       "phase2": "I am raising a colleague under established precedent.",
       "phase3": "The clerk may start a new page for the closing arguments.",
       "defeat": "Objection overruled. I'll write the judgment myself, since I have the pen.",
@@ -1805,7 +1809,7 @@
       "victory": "I'll have the coat check bring your things. The meeting is concluded."
     },
     "slagworks": {
-      "intro": "The hot patch hits the whole room. Your first skill is delayed one action. I'll open a ticket.",
+      "intro": "Patch Tuesday. Your first active skill sits out phase one. I'll log that under downtime.",
       "phase2": "Rolling back. One heal, then a critical hit on restart.",
       "phase3": "I've assigned the ticket to the person still standing.",
       "defeat": "Please mark me down as failed equipment. Skip the satisfaction survey.",
@@ -1826,8 +1830,8 @@
       "victory": "This call is complete. There is no survey."
     },
     "holdings": {
-      "intro": "Two former CEOs will see you first. Workplace Incidents are active. Keep a copy for the board.",
-      "phase2": "Hostile Takeover. I will be using your leading active skill in my portfolio.",
+      "intro": "Due diligence. Your attack and magic are 10% lower in this boardroom. My two aides will join us.",
+      "phase2": "Hostile Takeover. I shall be making a rather forceful case for the board.",
       "phase3": "Keep your notes. The board can pay for its own copy.",
       "defeat": "You audited the portfolio. Take the board pack, including the page about us.",
       "victory": "The meeting is over. You may take your papers with you."
@@ -1856,5 +1860,779 @@
       "You can leave the next visit for another time.",
       "End of the visit. A good place to put the pen down."
     ]
+  },
+  "eventChoiceAdditions": {
+    "M11": {
+      "choiceIndex": 3,
+      "label": "Sign Golden Parachute",
+      "result": "Revive once this visit at 40% HP. Your max HP falls by 15%."
+    },
+    "M12": {
+      "choiceIndex": 2,
+      "label": "Sign zero-hours contract",
+      "result": "+25% attack and magic. Break Rooms heal 50% less."
+    },
+    "M22": {
+      "choiceIndex": 2,
+      "label": "Sign exclusivity deal",
+      "result": "+35% skill damage. No passive cards are offered for 5 days."
+    },
+    "M16": {
+      "choiceIndex": 2,
+      "label": "Walk past the intern",
+      "result": "You carry on. The intern checks the arrows again."
+    }
+  },
+  "prizeEvents": {
+    "PC1": {
+      "title": "Expense Envelopes",
+      "setup": "Three envelopes lie in the rival’s petty cash tin. Pick one for your expense claim.",
+      "choices": [
+        "Pick an envelope",
+        "Leave the tin"
+      ],
+      "results": [
+        "60% small, 28% medium, 7% large, 5% empty. Never 2 empty picks in a row.",
+        "You leave the tin as you found it. Nothing goes on the claim."
+      ]
+    },
+    "PC2": {
+      "title": "Break Room Vending Machine",
+      "setup": "One free pull. Match 2 for small, 3 for medium, or 3 golden briefcases for large.",
+      "choices": [
+        "Pull the lever",
+        "Walk past"
+      ],
+      "results": [
+        "60% small, 28% medium, 7% large, 5% jam. Never 2 jams in a row.",
+        "You leave the machine humming. Nothing goes on the claim."
+      ]
+    }
+  },
+  "eventOutcomeLines": {
+    "L1": {
+      "0": {
+        "0": "1 skill pick. The training voucher is still valid.",
+        "1": "Heal 15% HP. The first-aid kit is fully stocked.",
+        "2": "+30 petty cash. Someone filed it under miscellaneous."
+      }
+    },
+    "L2": {
+      "0": {
+        "0": "Lose 10% HP. The lock gives you 1 Keycard and 1 skill pick.",
+        "1": "Lose 10% HP. The lock holds."
+      }
+    },
+    "L3": {
+      "0": {
+        "0": "Heal 25% HP. The sandwich goes unreported.",
+        "1": "Heal 25% HP. The owner catches you and starts a fight."
+      }
+    },
+    "P3": {
+      "0": {
+        "0": "1 Rare-or-better pick. The crate passes inspection.",
+        "1": "+10 XP. Your bid buys a crate of packing material."
+      }
+    },
+    "M1": {
+      "0": {
+        "0": "1 skill pick. Management files the suggestion under actionable.",
+        "1": "Lose 10% HP when the suggestion is read at the all-hands."
+      }
+    },
+    "M2": {
+      "1": {
+        "0": "1 skill pick. The workshop counts toward training.",
+        "1": "You sleep through the workshop. No skill pick."
+      }
+    },
+    "M6": {
+      "0": {
+        "0": "+1 Red Tape. A spare form slides out.",
+        "1": "Lose 6% HP. The photocopier catches your hand."
+      },
+      "1": {
+        "0": "1 skill pick falls out of the photocopier.",
+        "1": "The photocopier stays jammed. Nothing comes out."
+      }
+    },
+    "M7": {
+      "1": {
+        "0": "+40 petty cash in an unlocked drawer.",
+        "1": "Lose 10% HP. This alarm is real."
+      }
+    },
+    "M8": {
+      "0": {
+        "0": "They catch you. Gain Office Snack Stash or +15 petty cash if it’s maxed.",
+        "1": "Lose 10% HP. The team misses the catch."
+      }
+    },
+    "M13": {
+      "0": {
+        "0": "10 cash spent. Your ticket earns a pick with an Epic if one is available.",
+        "1": "10 cash buys a lollipop. Heal 2% HP."
+      }
+    },
+    "M17": {
+      "0": {
+        "0": "+10% attack. Your rating is approved.",
+        "1": "−5% attack. They revise your rating down."
+      },
+      "1": {
+        "0": "+10% defence. Your rating is approved.",
+        "1": "−5% defence. They record a lower rating."
+      }
+    },
+    "M20": {
+      "0": {
+        "0": "Lose 5% HP. The spreadsheet balances and pays 1 skill pick.",
+        "1": "Lose 5% HP. The spreadsheet stays broken."
+      }
+    },
+    "BR1": {
+      "0": {
+        "0": "+25 petty cash in a dropped wallet.",
+        "1": "An ambush starts in the dark. Win for +10 XP."
+      }
+    },
+    "BR3": {
+      "1": {
+        "0": "No clamp, no charge.",
+        "1": "Lose 10% HP and 10% speed for 3 days. The clamp goes on."
+      }
+    },
+    "BR4": {
+      "0": {
+        "0": "+1 level to an eligible Facilities skill, or 1 skill pick if none qualifies.",
+        "1": "Lose 8% HP when the valve vents steam."
+      }
+    },
+    "UN1": {
+      "0": {
+        "0": "1 skill pick. The parcel contains a training manual.",
+        "1": "An upset Slime Intern jumps out and starts a fight."
+      }
+    },
+    "OQ3": {
+      "0": {
+        "0": "+5 Intel. The file reveals the CEO’s second phase.",
+        "1": "Lose 5% HP. The file drawer springs shut."
+      }
+    },
+    "OQ4": {
+      "0": {
+        "0": "1 skill pick. Your claim is approved.",
+        "1": "A Skeleton Clerk objects and starts a fight."
+      }
+    },
+    "GC3": {
+      "0": {
+        "0": "The safe opens. Take a pick with an Epic if one is available.",
+        "1": "The alarm brings an elite fight. Win for +10 XP."
+      }
+    },
+    "SW3": {
+      "0": {
+        "0": "The Helpdesk logs your ticket. A skill pick is due in 5 days.",
+        "1": "The Helpdesk closes the ticket without a fix. No skill pick."
+      },
+      "1": {
+        "0": "1 Red Tape spent. The Helpdesk owes you a skill pick in 2 days.",
+        "1": "1 Red Tape spent. The ticket is closed without a fix or a skill pick."
+      }
+    },
+    "SW5": {
+      "0": {
+        "0": "+1 level to a random eligible active skill, or 1 skill pick if none qualifies.",
+        "1": "−10% speed for 3 days while the update rolls back."
+      }
+    },
+    "SS4": {
+      "0": {
+        "0": "The climb pays off. Take a pick with an Epic if one is available.",
+        "1": "Lose 12% HP in the fall."
+      }
+    },
+    "IH1": {
+      "0": {
+        "0": "Hole in one. Take a pick with an Epic if one is available.",
+        "1": "Lose 8% HP in the water feature."
+      }
+    }
+  },
+  "doorWalkLines": [
+    "You leave the door for someone with a work order.",
+    "You mark the door as seen and keep walking.",
+    "You carry on. The door has no appointment.",
+    "You leave it closed. Nobody has asked for a report.",
+    "You keep to the itinerary.",
+    "You walk on. This can stay off the agenda.",
+    "You pass the door without adding it to your list."
+  ],
+  "cardText": {
+    "throwing_stars": {
+      "effect": "Every 2 swings, 2–6 random hits at 35% power. Evolved hits deal 42% power and Bleed.",
+      "evolvedFlavor": "Risk assessments are filed point first."
+    },
+    "fireball": {
+      "effect": "Every 3 swings, 110% power and Burn. Evolved splashes all other foes at 40% of the main hit’s power.",
+      "evolvedFlavor": "The fire drill has been made permanent."
+    },
+    "chain_lightning": {
+      "effect": "Every 3 swings, 2–6 hits at 60% power and Shock. +1 jump from Poison or Freeze. Evolved ignores RES.",
+      "evolvedFlavor": "All correspondence has been forwarded."
+    },
+    "ice_shard": {
+      "effect": "Every 3 swings, 80% power and 25–57% Freeze. Shatter adds 50% vs Burn. Evolved Freezes all once per fight.",
+      "evolvedFlavor": "The committee will thaw at its convenience."
+    },
+    "poison_cloud": {
+      "effect": "Every 4 swings, Poisons all foes for 4 turns at 25% power per tick at level 1. Evolved Poison stacks.",
+      "evolvedFlavor": "Ventilation is under further review."
+    },
+    "meteor": {
+      "effect": "Every 6 swings, hits all foes at 120% power. Evolved Freezes them for 1 turn.",
+      "evolvedFlavor": "The meeting room is available again."
+    },
+    "paper_cut": {
+      "effect": "Every 2 swings, 4 random hits at 15% power that Bleed. Evolved lands 7 hits.",
+      "evolvedFlavor": "The archive has a paper trail at last."
+    },
+    "arcane_memo": {
+      "effect": "Every 3 swings, 100% power. Ignores 30% of the RES stat and all elemental resistance. Evolved Weakens.",
+      "evolvedFlavor": "There will be no unread copies."
+    },
+    "shredder": {
+      "effect": "Every 4 swings, 6 hits at 12% power with a 20% Bleed chance per hit. Evolved hits each foe 6 times.",
+      "evolvedFlavor": "The original has been irreversibly archived."
+    },
+    "coffee_spill": {
+      "effect": "Every 3 swings, 70% power and Burn. Shatter adds 50% vs Freeze and clears it. Evolved Burn stacks.",
+      "evolvedFlavor": "The second pot was for visitors."
+    },
+    "hold_music": {
+      "effect": "Every 4 swings, hits all at 30% power and sets their turn gauges back by 300. Evolved Weakens.",
+      "evolvedFlavor": "Your place in the queue is deeply appreciated."
+    },
+    "audit_trail": {
+      "effect": "Every 3 swings, hits at 50% power. Strongest foe takes +25% damage for 3 turns. Evolved mark moves on KO.",
+      "evolvedFlavor": "All discrepancies have been retained for questioning."
+    },
+    "expense_account": {
+      "effect": "Procurement prices are 20% lower."
+    },
+    "open_door_policy": {
+      "effect": "+10 percentage points to favourable Mystery and rare outcomes, capped at 100%."
+    },
+    "business_class": {
+      "effect": "Heal 2% of max HP on each morning walk after day 1."
+    },
+    "corner_office_plant": {
+      "effect": "+8% max HP and +4% defence."
+    },
+    "lanyard_of_authority": {
+      "effect": "+15% attack and magic in fights with an elite or CEO."
+    },
+    "hot_desk": {
+      "effect": "+15% attack and magic in the first fight after a Break Room."
+    },
+    "overtime_approved": {
+      "effect": "+2% attack and magic for each day past day 30."
+    },
+    "morale_officer": {
+      "effect": "+1% attack and magic per level gained this visit."
+    },
+    "whistleblower": {
+      "effect": "Reflect 25% of strike damage in fights with an elite or CEO."
+    },
+    "paper_shield": {
+      "effect": "Start each fight with a shield worth 10% of max HP. +10% resistance."
+    },
+    "second_opinion": {
+      "effect": "+3 crit and +3 dodge."
+    },
+    "team_lunch": {
+      "effect": "Heal 6% of max HP and earn +10 petty cash after each win."
+    },
+    "inbox_zero": {
+      "effect": "Your first active skill fires 1 swing earlier."
+    },
+    "golden_handshake": {
+      "effect": "Severance Package revives you at 60% max HP instead of 40%."
+    },
+    "synergy_consultant": {
+      "effect": "2 actives in one department count as 3 for its +25% skill damage bonus."
+    },
+    "performance_bonus": {
+      "effect": "+25% Intel from this visit’s Field Report."
+    },
+    "red_tape_dispenser": {
+      "effect": "+1 Red Tape now and every 10 days. You can hold up to 3."
+    },
+    "middle_management": {
+      "effect": "+8% max HP, attack, magic, defence, resistance and speed. Lose Revise and resubmit for this visit."
+    },
+    "burnout_culture": {
+      "effect": "+25% speed. Lose 3% of max HP on each morning walk after day 1, down to 1 HP."
+    },
+    "unpaid_intern": {
+      "effect": "Your Chaperone acts at 2× speed."
+    },
+    "sen_knight": {
+      "effect": "Start each fight with a shield worth 15% of max HP. Reflect 10% of strike damage."
+    },
+    "sen_paladin": {
+      "effect": "+12% defence and resistance. Heal 8% of max HP after each win."
+    },
+    "sen_rogue": {
+      "effect": "Your hits knock out foes left below 15% max HP. +5 crit."
+    },
+    "sen_ranger": {
+      "effect": "+10% speed and +8 dodge."
+    },
+    "sen_barbarian": {
+      "effect": "+25% attack and magic if you start a fight below 50% max HP."
+    },
+    "sen_mage": {
+      "effect": "+1 active skill slot, for a total of 5."
+    },
+    "sen_cleric": {
+      "effect": "+25% healing in Break Rooms. Heal for 6% of the damage you deal with strikes."
+    },
+    "sen_bard": {
+      "effect": "+50% petty cash and +10% skill damage."
+    },
+    "non_compete": {
+      "effect": "Gain a random new level 3 active for −12% max HP if you have a free active slot."
+    },
+    "golden_parachute": {
+      "effect": "Grants 1 revive at 40% max HP. −15% max HP."
+    },
+    "exclusivity_deal": {
+      "effect": "+35% skill damage. For 5 days, picks offer only active skills."
+    },
+    "zero_hours_contract": {
+      "effect": "+25% attack and magic. −50% healing in Break Rooms."
+    },
+    "burnout": {
+      "effect": "Inferno fires every 2 swings instead of 3. Burn stacks up to 2× its damage. Espresso Policy stays."
+    },
+    "cold_shoulder": {
+      "effect": "Your side’s hits deal 30% more damage to Frozen foes."
+    },
+    "static_office": {
+      "effect": "Your Thorns also Shock the attacker if it survives the reflected damage."
+    },
+    "toxic_positivity": {
+      "effect": "Each tick of your Poison on a foe heals you for 3% of your max HP."
+    },
+    "paper_trail": {
+      "effect": "Each crit adds Bleed that stacks and deals 8% of the striker’s power per tick."
+    },
+    "star_performer": {
+      "effect": "Hazard Pay Stars fires 2 volleys at once."
+    },
+    "policy_update": {
+      "effect": "Mandatory Reading hits every foe."
+    },
+    "restructuring": {
+      "effect": "Every hit from Extinction Event is a critical hit."
+    }
+  },
+  "policySets": {
+    "wellness": {
+      "name": "Wellness Programme",
+      "tiers": [
+        "+5% max HP",
+        "heal 5% of max HP after each win",
+        "once per visit, heal to full if a win leaves you below 20% max HP"
+      ]
+    },
+    "safety": {
+      "name": "Health and Safety",
+      "tiers": [
+        "start each fight with a shield worth 10% of max HP",
+        "add another 10% of max HP to your starting shield",
+        "+10% defence"
+      ]
+    },
+    "performance": {
+      "name": "Performance Culture",
+      "tiers": [
+        "+5 crit",
+        "+15 crit damage",
+        "heal for 2% of the damage you deal with strikes"
+      ]
+    },
+    "flexible": {
+      "name": "Flexible Working",
+      "tiers": [
+        "+5 dodge",
+        "+10% speed",
+        "act first in each fight"
+      ]
+    },
+    "politics": {
+      "name": "Office Politics",
+      "tiers": [
+        "heal for 4% of the damage you deal with strikes",
+        "reflect 10% of strike damage",
+        "+5 percentage points to strike twice on a normal attack"
+      ]
+    },
+    "admin": {
+      "name": "Admin",
+      "tiers": [
+        "Procurement prices are 10% lower",
+        "gain 1 Revise and resubmit use on reaching this tier",
+        "gain 1 Shred on reaching this tier"
+      ]
+    }
+  },
+  "eliteTraits": {
+    "brimstone:10": "every 3rd turn, adds a shield worth 20% of its max HP and strikes",
+    "brimstone:20": "25% chance to Stun a striking attacker for 1 turn",
+    "undertow:10": "strikes twice every 3rd turn",
+    "undertow:20": "counters strikes for 50% of their damage",
+    "ossuary:10": "every 3rd turn, heals its ally with the lowest HP% for 220% of magic, or strikes if all are full",
+    "ossuary:20": "heals for 50% of the damage dealt by its strikes",
+    "gildmaw:10": "every 3rd turn, strikes and Charms for 1 turn. The target hits an ally or loses its turn if alone",
+    "gildmaw:20": "heals 6% of max HP each turn, or 12% below half HP",
+    "slagworks:10": "its 1st strike is a guaranteed critical hit if it lands",
+    "slagworks:20": "strikes at 180% power every 3rd turn",
+    "spire:10": "every 3rd turn, Weakens its target. Target hits with 20% less power on its next 2 active turns",
+    "spire:20": "every 3rd turn, can clear 1 ally’s statuses and heal the same ally for 160% of magic",
+    "pandemonium:10": "every 3rd turn, has a 40% chance to Stun each opponent for 1 turn",
+    "pandemonium:20": "every 3rd turn, strikes and Poisons for 25% of its attack per tick for 3 turns",
+    "holdings:10": "every 3rd turn, boosts its side’s strikes by 20% for 2 turns, counting its own howl strike",
+    "holdings:20": "every 3rd turn, Freezes the hardest hitter on your side for 1 turn and strikes",
+    "ambush:the_auditor": "counters strikes for 50% of their damage",
+    "ambush:the_mystery_mimic": "heals for 50% of the damage dealt by its strikes",
+    "ambush:health_and_safety": "hits every opponent at 60% power every 3rd turn",
+    "ambush:the_recruiter": "every 3rd turn, strikes and Charms for 1 turn. The target hits an ally or loses its turn if alone",
+    "ambush:the_reorg": "every 3rd turn, strikes and Poisons for 25% of its attack per tick for 3 turns",
+    "ambush:the_night_shift": "strikes twice every 3rd turn"
+  },
+  "rivalDetails": {
+    "brimstone": {
+      "short": "Brimstone",
+      "trade": "Facilities and parking",
+      "personality": "Frugal to the fittings",
+      "signs": [
+        "Visitor Reception",
+        "Facilities Desk",
+        "Boiler Access",
+        "Lost Property",
+        "Caretaker's Office",
+        "Lower Parking Deck",
+        "Permit Machines",
+        "Ticket Appeals"
+      ],
+      "gossip": [
+        "The Facilities budget lists the ceiling as a one-time expense.",
+        "The caretaker has permission to unlock the thermostat for its annual inspection."
+      ]
+    },
+    "undertow": {
+      "short": "Undertow",
+      "trade": "Drainage and delivery",
+      "personality": "On schedule and understaffed",
+      "signs": [
+        "Loading Dock",
+        "Pump House",
+        "Sluice Controls",
+        "Overflow Office",
+        "Sorting Hall",
+        "Dead Letter Office",
+        "Outgoing Post",
+        "Parcel Returns"
+      ],
+      "gossip": [
+        "Undeliverable parcels are held on the upper shelf until the water goes down.",
+        "The sorting hall has a separate forecast. It arrives with the morning post."
+      ]
+    },
+    "ossuary": {
+      "short": "Ossuary & Quill",
+      "trade": "Records and litigation",
+      "personality": "Exacting and billable",
+      "signs": [
+        "Public Records",
+        "Records Annex",
+        "Restricted Archive",
+        "Discovery Desk",
+        "Senior Chambers",
+        "Counsel's Lounge",
+        "Billing Enquiries",
+        "Exhibits Store"
+      ],
+      "gossip": [
+        "The kettle has asked for an itemised bill.",
+        "The founding partner's death certificate is still being reviewed by the founding partner."
+      ]
+    },
+    "gildmaw": {
+      "short": "Gildmaw",
+      "trade": "Private wealth and dining",
+      "personality": "Attentive until the bill",
+      "signs": [
+        "Private Vault",
+        "Wealth Desk",
+        "Safe Deposit",
+        "Teller Window",
+        "Kitchen Pass",
+        "Tasting Room",
+        "Members' Bar",
+        "Coat Check"
+      ],
+      "gossip": [
+        "Members may take home their bread, subject to an early withdrawal fee.",
+        "The Chair keeps the minutes under her hoard. They have been very well preserved."
+      ]
+    },
+    "slagworks": {
+      "short": "Slagworks",
+      "trade": "Foundry and systems support",
+      "personality": "Fast to ship, slow to cool",
+      "signs": [
+        "Foundry Floor",
+        "Smelting Bay",
+        "Quality Control",
+        "Hotfix Bay",
+        "Server Pits",
+        "Help Desk",
+        "Patch Room",
+        "Rollback Station"
+      ],
+      "gossip": [
+        "Support can still close tickets while the service is down.",
+        "The foundry posts a separate release note for every part that comes out hot."
+      ]
+    },
+    "spire": {
+      "short": "Spire Strategy",
+      "trade": "Strategy and branding",
+      "personality": "Confident in slide form",
+      "signs": [
+        "Strategy Desk",
+        "Workshop Room",
+        "Roof Access",
+        "Framework Library",
+        "Brand Pit",
+        "Vision Room",
+        "Alignment Suite",
+        "Offsite Planning"
+      ],
+      "gossip": [
+        "The office has a room for breaking out and a separate room for getting back in.",
+        "The final slide is available on request. The request requires a workshop."
+      ]
+    },
+    "pandemonium": {
+      "short": "Pandemonium",
+      "trade": "Staff support and complaints",
+      "personality": "Polite by script",
+      "signs": [
+        "The Hold Line",
+        "Inbound Queue",
+        "Escalation Desk",
+        "Survey Office",
+        "Inhuman Resources",
+        "Disciplinary Hearing",
+        "New Starters",
+        "Exit Interviews"
+      ],
+      "gossip": [
+        "Callers who recognise the second verse can request a transcript.",
+        "The survey team has asked for feedback on the length of its feedback form."
+      ]
+    },
+    "holdings": {
+      "short": "Infernal Holdings",
+      "trade": "Parent company",
+      "personality": "Courteous and informed",
+      "signs": [
+        "Executive Floor",
+        "Board Room",
+        "Golf Simulator",
+        "Bonus Pool",
+        "Executive Post",
+        "Nephew's Office",
+        "Meeting Records",
+        "Corner Suite"
+      ],
+      "gossip": [
+        "Every subsidiary is represented on the board by an empty chair.",
+        "The nephew's office is listed under succession planning."
+      ]
+    }
+  },
+  "ceoDetails": {
+    "brimstone": {
+      "phases": [
+        {
+          "name": "Maintenance Allowance",
+          "hint": "Recovers HP as the fight goes on."
+        },
+        {
+          "name": "Cuts Programme",
+          "hint": "Heavy strikes replace the repairs."
+        }
+      ],
+      "rule": {
+        "name": "Lights out",
+        "text": "You cannot land critical hits in phase 1."
+      },
+      "star": "Beat the CEO without spending Red Tape."
+    },
+    "undertow": {
+      "phases": [
+        {
+          "name": "Express Dispatch",
+          "hint": "Strikes twice."
+        },
+        {
+          "name": "Backflow Procedure",
+          "hint": "Her hits apply Poison."
+        }
+      ],
+      "rule": {
+        "name": "Return to sender",
+        "text": "Her aide returns for phase 2 with 50% HP."
+      },
+      "star": "Beat the CEO with an evolved skill equipped."
+    },
+    "ossuary": {
+      "phases": [
+        {
+          "name": "Preliminary Objection",
+          "hint": "Counters when hit."
+        },
+        {
+          "name": "Binding Precedent",
+          "hint": "Raises his fallen aide."
+        }
+      ],
+      "rule": {
+        "name": "Objection sustained",
+        "text": "Your skills deal 20% less damage in the boardroom."
+      },
+      "star": "Beat the CEO with at least two Paperwork skills."
+    },
+    "gildmaw": {
+      "phases": [
+        {
+          "name": "Cash Reserves",
+          "hint": "Hits harder while sitting on her hoard."
+        },
+        {
+          "name": "Margin Call",
+          "hint": "Heals when she lands a hit."
+        }
+      ],
+      "rule": {
+        "name": "Service charge",
+        "text": "Each hit you take costs 5 petty cash."
+      },
+      "star": "Beat the CEO with at least 100 petty cash in hand."
+    },
+    "slagworks": {
+      "phases": [
+        {
+          "name": "Emergency Patch",
+          "hint": "Scorches everyone on your side."
+        },
+        {
+          "name": "Rollback",
+          "hint": "Returns to 60% HP and opens with a critical hit."
+        }
+      ],
+      "rule": {
+        "name": "Patch Tuesday",
+        "text": "Your first active skill is disabled in phase 1."
+      },
+      "star": "Beat the CEO with at least four active skills equipped."
+    },
+    "spire": {
+      "phases": [
+        {
+          "name": "Scope Reduction",
+          "hint": "Her presentation lowers your attack."
+        },
+        {
+          "name": "Compulsory Attention",
+          "hint": "Freezes you with a look."
+        }
+      ],
+      "rule": {
+        "name": "Restructure",
+        "text": "Department bonuses are disabled in the boardroom."
+      },
+      "star": "Beat the CEO as a Bard."
+    },
+    "pandemonium": {
+      "phases": [
+        {
+          "name": "Please Hold",
+          "hint": "A scream can stun you."
+        },
+        {
+          "name": "Escalation Desk",
+          "hint": "Strikes three times."
+        }
+      ],
+      "rule": {
+        "name": "On hold",
+        "text": "Your speed is 15% lower in the boardroom."
+      },
+      "star": "Beat the CEO with more than half your HP left."
+    },
+    "holdings": {
+      "phases": [
+        {
+          "name": "Delegated Authority",
+          "hint": "Opens with two aides and recovers HP."
+        },
+        {
+          "name": "Hostile Takeover",
+          "hint": "Heavy strikes replace the recovery."
+        }
+      ],
+      "rule": {
+        "name": "Due diligence",
+        "text": "Your attack and magic are 10% lower in the boardroom."
+      },
+      "star": "Beat the CEO with at most two active skills equipped."
+    }
+  },
+  "specialFoes": {
+    "nemesis": {
+      "kicker": "THE NEMESIS",
+      "quote": "We have kept a record of our previous meetings. There are three copies.",
+      "traitText": "Three opponents. Each fights as their own class."
+    },
+    "acting": {
+      "title": "Acting CEO",
+      "quote": "The appointment is temporary. The authority took effect immediately."
+    }
+  },
+  "premises": {
+    "basement": "Facilities Basement",
+    "sewer": "Undertow Pumpworks",
+    "postal": "Postal Sorting Floor",
+    "crypt": "Crypt Records Annex",
+    "vault": "Private Vault",
+    "kitchen": "Hell's Kitchen",
+    "foundry": "Slagworks Foundry",
+    "tower": "Strategy Tower",
+    "parking": "Level B13",
+    "legal": "Hall of Litigation",
+    "servers": "The Server Pits",
+    "marketing": "The Brand Pit",
+    "callcentre": "The Hold Line",
+    "hr": "Inhuman Resources",
+    "executive": "The Executive Floor"
   }
 }

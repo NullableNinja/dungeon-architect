@@ -33,7 +33,8 @@ describe('v0.7.2 Staffing plan UI', () => {
     expect(html).toContain('Rebalance to the frontier');
     expect(html).toContain('Fill this dungeon');
     expect(html).toMatch(/Fill every empty desk \(2\)/);
-    expect(html).toContain('D2 · Dungeon Heart');
+    expect(html).toContain('D2 · Mid-boss room'); // H1 ruling: a short crew covers the boss rooms in route order (strongest to mid, then mini)
+    expect(html).toContain('D2 · Mini-boss room');
     expect(html.indexOf('Gob a')).toBeLessThan(html.lastIndexOf('Gob b'));
     expect(html.replace(/✕/g, '')).not.toMatch(EMOJI); // the drawer's close glyph is the shared paper Drawer's
   });

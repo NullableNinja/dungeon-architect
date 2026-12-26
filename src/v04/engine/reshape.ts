@@ -96,8 +96,11 @@ export function reshapeDungeon(seed: string, d: DungeonState, division: Division
   for (const extra of laid.leftover) {
     const plan = { tiles: draft(), chords: d.chords, shape };
     const rowsNow = trapRows(plan).length;
-    const ok = free.find(j => trapRows({ ...plan, tiles: plan.tiles.map((t, k) => (k === j ? extra.tile : t)) }).length <= rowsNow) ?? free[0];
-    if (ok === undefined) { if (rec) rec = stockIn(rec, extra.tile); continue; }
+    // Doc 63 (PR #88): a trap only goes where it keeps the fire code; with no such corridor it goes back to stock,
+    // never to the first free slot (that could add an illegal row of traps). Other tiles add no rows, so they always fit.
+    const ok = free.find(j => trapRows({ ...plan, tiles: plan.tiles.map((t, k) => (k === j ? extra.tile : t)) }).length <= rowsNow)
+      ?? (extra.tile.kind === 'trap' ? undefined : free[0]);
+    if (ok === undefined) { rec = stockIn(rec ?? { v: 1, standard: layoutString(d.tiles) }, extra.tile); continue; } // kept in stock, never lost
     free.splice(free.indexOf(ok), 1); laid.tiles[ok] = extra.tile; laid.src[ok] = extra.from;
   }
   laid.src[0] = 0;

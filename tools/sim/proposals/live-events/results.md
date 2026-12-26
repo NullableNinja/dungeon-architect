@@ -42,7 +42,7 @@ Absolute event gold for the casual player on each curve (the same share, a diffe
 | Curve | D1 | D2 | D3 | D5 | D8 | D13 |
 |---|---:|---:|---:|---:|---:|---:|
 | current | 1,615 | 1,940 | 3,092 | 5,665 | 15.0K | 85.5K |
-| v2 | 5,980 | 152K | 17.0M | 15.5T | 1.4e22 | 1.4e37 |
+| v2 | 897 | 75.9K | 8.52M | 7.74T | 7.2e21 | 7.1e36 |
 
 ## 4. "Ready for next dungeon" stays the best route (gold per raid, raids + events, casual week rates)
 
@@ -54,12 +54,12 @@ Absolute event gold for the casual player on each curve (the same share, a diffe
 | current | D8 | 2,347 | 2,223 | ×1.06 | 173 / 10 |
 | current | D13 | 13.5K | 12.8K | ×1.06 | 173 / 10 |
 | current | D40 | 175M | 166M | ×1.06 | 173 / 10 |
-| v2 | D2 | 22.4K | 1,088 | ×20.59 | 173 / 10 |
-| v2 | D3 | 2.24M | 38.8K | ×57.79 | 173 / 10 |
-| v2 | D5 | 2.24T | 11.8B | ×190.48 | 173 / 10 |
-| v2 | D8 | 2.2e21 | 1.2e19 | ×190.48 | 173 / 10 |
-| v2 | D13 | 2.2e36 | 1.2e34 | ×190.48 | 173 / 10 |
-| v2 | D40 | 2.2e117 | 1.2e115 | ×190.48 | 173 / 10 |
+| v2 | D2 | 11.2K | 194 | ×57.79 | 173 / 10 |
+| v2 | D3 | 1.12M | 19.4K | ×57.79 | 173 / 10 |
+| v2 | D5 | 1.12T | 5.88B | ×190.48 | 173 / 10 |
+| v2 | D8 | 1.1e21 | 5.9e18 | ×190.48 | 173 / 10 |
+| v2 | D13 | 1.1e36 | 5.9e33 | ×190.48 | 173 / 10 |
+| v2 | D40 | 1.1e76 | 1.5e75 | ×7.25 | 173 / 10 |
 
 Stickers appear only on the frontier board and raid results pay 5× BP there, so farming an old dungeon earns almost no event value. On the current flat curve (×1.42 a dungeon) raid gold alone is about even between pushing at a 60% win rate and farming; the events tip it to pushing. Clearing raises R, which raises every reward still ahead on the track.
 

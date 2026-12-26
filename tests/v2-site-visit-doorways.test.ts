@@ -33,10 +33,11 @@ describe('the doorway layer', () => {
     for (const d of list) expect(d.x).toBe((d.day - 1) * DAY_W + DOOR_X);
     expect(doorwaysIn(v, 0, 3 * DAY_W)).toEqual([]);
   });
-  it('the art: CA-1 sewer and postal doors draw; a biome without art gets the stand-in; a new manifest id draws with no code', () => {
+  it('the art: CA-1 to CA-5 doors draw; a biome without art gets the stand-in; a new manifest id draws with no code', () => {
     expect(doorArt('event', 'sewer', 'undertow')?.art).toBe('sewer_door');
     expect(doorArt('ceo', 'postal', 'undertow')?.url).toMatch(/postal_door/);
-    expect(doorArt('event', 'kitchen', 'brimstone')).toBeNull();
+    expect(doorArt('event', 'kitchen', 'brimstone')?.art).toBe('kitchen_door'); // CA-4 (20261226-claude-h1-002)
+    expect(doorArt('event', 'nowhere', 'brimstone')).toBeNull();
     // Undertow (chapter 2) walks the sewer then the postal floor: every door there has CA-1 art.
     const v = view(30, 'morning', Array.from({ length: 29 }, () => 'mystery' as DayKind));
     for (const d of doorwaysIn(v, 0, 31 * DAY_W)) expect(d.art, `day ${d.day} ${d.biome}`).toBe(`${d.biome}_door`);

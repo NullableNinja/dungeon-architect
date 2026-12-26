@@ -37,7 +37,7 @@
     "title": "CEO",
     "art": "archdemon_vp",
     "stats": "hydra_board_member",
-    "quote": "Who approved this visit? Find out, then fire them.",
+    "quote": "Lights off. You cannot land critical hits in phase one. The savings go in my report.",
     "exit": "Cancel my parking permit. Leave my name on the energy savings.",
     "lines": {
      "phase2": "Redundancy Round begins. Please return any company property I happen to hit.",
@@ -259,7 +259,7 @@
     "title": "Senior Partner",
     "art": "lich_accountant",
     "stats": "fallen_angel_chaplain",
-    "quote": "Objection. To you, generally.",
+    "quote": "Objection sustained. Your skills deal 20% less in this boardroom. The clerk will note it.",
     "exit": "Objection overruled. I'll write the judgment myself, since I have the pen.",
     "lines": {
      "phase2": "I am raising a colleague under established precedent.",
@@ -477,7 +477,7 @@
     "title": "Founder and CTO",
     "art": "chimera_liaison",
     "stats": "chimera_liaison",
-    "quote": "Have you tried turning me off and on again? Don't.",
+    "quote": "Patch Tuesday. Your first active skill sits out phase one. I'll log that under downtime.",
     "exit": "Please mark me down as failed equipment. Skip the satisfaction survey.",
     "lines": {
      "phase2": "Rolling back. One heal, then a critical hit on restart.",
@@ -809,11 +809,12 @@
     "title": "Chairman",
     "art": "hydra_board_member",
     "stats": "hydra_board_member",
-    "quote": "We have an appointment. Nobody has an appointment.",
+    "quote": "Due diligence. Your attack and magic are 10% lower in this boardroom. My two aides will join us.",
     "exit": "You audited the portfolio. Take the board pack, including the page about us.",
     "lines": {
      "phase3": "Keep your notes. The board can pay for its own copy.",
-     "victory": "The meeting is over. You may take your papers with you."
+     "victory": "The meeting is over. You may take your papers with you.",
+     "phase2": "Hostile Takeover. I shall be making a rather forceful case for the board."
     },
     "phases": [
      {

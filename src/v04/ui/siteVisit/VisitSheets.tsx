@@ -3,7 +3,7 @@
 // the mysteries (odds shown before you commit), the menu and the Field Report. Choices made by Auto wait a visible beat
 // that never speeds up, so a person can always overrule it.
 import { DoorBadge } from './doorways';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import {
   VISIT, VOUCHERS, autoEvent, autoHighlight, autoPick, autoPrizePick, currentEvent, eventChoiceOk, eventDiscount, maxHpOf, nextSeniorityAt, nextVoucherIn,
@@ -19,7 +19,7 @@ import { classText } from '../../engine/content';
 import { abbreviate } from '../../engine/format';
 import { UiIcon } from '../art';
 import { play } from '../sound';
-import { AgentSprite, CardArt, EventArt, KeycardIcon, redTapeUrl } from './visitArt';
+import { AgentSprite, CardArt, EventArt, KeycardIcon, eventVignetteUrl, redTapeUrl } from './visitArt';
 import { EpicMeter, PinsRow, PinsSheet, PresetPicker, setTag } from './BuildSheets';
 import { pinSlots, setCounts, type AutoPreset } from '../../engine/siteVisitCore';
 export const DOOR_WALK_LINE = 'The door will not be here tomorrow. Doors rarely are.';
@@ -191,6 +191,8 @@ const KIND_KICK: Record<VisitEvent['kind'], string> = { treasure: 'Lost Property
 const SHEET_DATA: Record<VisitEvent['kind'], string> = { treasure: 'treasure', shrine: 'break-room', merchant: 'shop', mystery: 'mystery', rare: 'rare', secret: 'secret' };
 /** The kicker over an event: its kind, or the rival's name for a signature event. */
 export const eventKicker = (v: SiteVisitState, e: VisitEvent) => (e.rival ? `${(RIVALS.find(r => r.id === e.rival) ?? rivalOf(v.chapter)).name} \u00b7 signature event` : e.family === 'petty' ? 'Lost Property \u00b7 Petty Cash' : KIND_KICK[e.kind]);
+/** CA-3 to CA-5 (20261226-claude-h1-002): an event's header vignette (512×384) above its kicker; inline, as older sheets only shrink. */
+const EVENT_HEAD: CSSProperties = { display: 'block', width: '100%', maxWidth: 280, aspectRatio: '4 / 3', objectFit: 'cover', margin: '0 auto 8px', borderRadius: 8, border: '2px solid var(--sv-ink)' };
 /** Today's event: a card per choice with its odds, its cost and what it does; Auto's choice outlined, taken after a read. */
 export function EventChoiceSheet({ v, auto, speed, onChoose, odds: oddsSheet = false }: { v: SiteVisitState; auto: boolean; speed: number; onChoose: (choice: number) => void;
   /** v2 P9, Odds Sheet (Intelligence Division, Analysis 2): each outcome's odds and what it does. */ odds?: boolean }) {
@@ -202,6 +204,7 @@ export function EventChoiceSheet({ v, auto, speed, onChoose, odds: oddsSheet = f
   useAutoTimer(auto, wait, () => onChoose(a), key);
   const bonus = (v.buffs ?? []).find(b => b.k === 'odds' && (b.uses ?? 0) > 0)?.v ?? 0;
   return <Sheet label={`${eventKicker(v, e)}: ${e.title}`} data={SHEET_DATA[e.kind]}>
+    {(() => { const head = eventVignetteUrl(e.id); return head ? <img className="sv-event-head" data-event-head={e.id} src={head} alt="" aria-hidden="true" draggable={false} style={EVENT_HEAD} /> : null; })()}
     <div className="sv-kick" data-rival-kick={e.rival || undefined}><span>{eventKicker(v, e)}</span></div>
     <h2 data-event={e.id}>{e.title}</h2>
     <div className="sv-sheet-sub">{e.sub}</div>

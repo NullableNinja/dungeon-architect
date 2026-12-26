@@ -11,7 +11,7 @@
 | `shredder-mouth` | 176 × 48 | same | The feed slot. |
 | `shredder-peg` | 32 × 16 | same | One staple peg. |
 | `shredder-memo` | 48 × 48 | same | The crumpled memo ball (a sticker: same edge rule, 2 px clear). |
-| `shredder-bin-1` … `-9` | 72 × 128 each | same | The nine bin cups, left to right, for tiers 4 3 2 1 0 1 2 3 4 (0 is the jackpot). |
+| `shredder-bin-1` … `-9` | 72 × 128 each | same | The nine bin cups, left to right (doc 72 §4.1, **jackpot at both edges**): Jackpot, Large, Medium, Small, Small, Small, Medium, Large, Jackpot. Frames 1 and 9 are the gold Jackpot cups. Mirrored cups must still differ a little (a dent, a label tab), because every frame must be distinct. |
 | `banner-shred_week`, `-fire_drill`, `-rain_check` (3) | 1280 × 480, opaque | 640 × 240 | Row 10, key art banners. No words: the game writes the headline. |
 | `finale-shred_week` | 1536 × 1024, opaque | 960 × 640 | Row 12, the Shred Week finale backdrop. |
 

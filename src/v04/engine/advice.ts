@@ -10,7 +10,7 @@ import type { CompanyState } from './company';
 import { attributeCost, rankCap } from './economy';
 import { buyAttribute, hire, hirePrice, tavernRarities } from './actions';
 import { RAID, tempSalary } from './data05';
-import { capacity, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, station, tempsAt, tileUpgradeCost, upgradeTile, type Post } from './dungeon';
+import { capacity, dungeonOf, emptyDesks, hireTemps, postKey, postOf, postsOf, tempsAt, tileUpgradeCost, upgradeTile, type Post } from './dungeon';
 import { autoEquip } from './equip';
 import { dismissOutcome, startRaid } from './raid';
 import { hireCostFor, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
@@ -21,6 +21,7 @@ import { BRANCHES, BRANCH_IDS, NODES_PER_BRANCH, buyTalent, nextTalentCost, tale
 import { CORES, type CoreId, type Stats } from './types';
 import { roomName } from './content07';
 import { isEarned } from './unlocks';
+import { seat } from './staffing';
 
 export type AdviceKind = 'staff' | 'temps' | 'equip' | 'merger' | 'train' | 'talent' | 'upgrade' | 'hire' | 'replay';
 export interface Advice {
@@ -69,18 +70,9 @@ function idle(c: CompanyState): string[] {
   idleCache.set(c, out);
   return [...out];
 }
-/** Post idle monsters at dungeon n's free desks (Dungeon Heart first); temps give their desks up. */
+/** Post idle monsters at dungeon n's free desks (Dungeon Heart first, every boss room covered first: `seat`); temps give their desks up. */
 export function postIdle(c: CompanyState, n: number): CompanyState {
-  let next = c, pool = idle(c);
-  for (const post of postsOf(dungeonOf(c, n))) {
-    if (!pool.length) break;
-    const d = dungeonOf(next, n), here = atPost(d, post), free = capacity(d, post, next) - here.length;
-    if (free <= 0) continue;
-    const add = pool.slice(0, free);
-    pool = pool.slice(free);
-    next = station(next, n, post, [...here, ...add]);
-  }
-  return next;
+  return seat(c, n, idle(c));
 }
 
 /** `after`: the company once applied (scored against the lost dungeon); `extra`: power added on top of `after` (temps). */
@@ -119,7 +111,7 @@ function candidates(c: CompanyState, n: number): Candidate[] {
   const posted = postsOf(d).flatMap(p => atPost(d, p));
   for (const uid of isEarned(c, 'merging') ? posted.slice(0, 8) : []) { // v0.8 review I-1
     const m = c.monsters.find(x => x.uid === uid);
-    if (!m || !promotionTarget(monsterRarity(m))) continue;
+    if (!m || !promotionTarget(monsterRarity(m), c)) continue; // v1 E8: c = the caps
     const donors = promoteDonors(c, uid).filter(x => !posted.includes(x.uid)).slice(0, 2);
     const fee = promoteFee(c, monsterRarity(m));
     if (donors.length < 2 || fee > c.gold) continue;

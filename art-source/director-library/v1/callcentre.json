@@ -2,11 +2,11 @@
   "dungeon": {
     "id": "callcentre",
     "name": "The Hold Line",
-    "description": "An endless call centre where the company has kept the same customers waiting for centuries.",
+    "description": "Cubicle after cubicle. The first caller is still waiting for a supervisor.",
     "lordName": "Duchess Queuella Holdwell",
     "managerName": "Barry Headsett",
     "managerTitle": "Team Leader, Inbound",
-    "managerLine": "Calls are recorded for training purposes. Mine."
+    "managerLine": "This call may be used to train my replacement."
   },
   "director": {
     "id": "callcentre",

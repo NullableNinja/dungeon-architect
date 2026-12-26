@@ -10,8 +10,11 @@ describe('the department sign on a CA-1 walk panel', () => {
     const undertow = Array.from({ length: 8 }, (_, i) => roomUrl(i, 2)).filter(r => /-walk_\d/.test(r.url ?? ''));
     expect(undertow.length).toBeGreaterThan(0);
     for (const r of undertow) expect(r.plate).toBeDefined();
-    expect(roomUrl(0, 1).plate).toBeUndefined(); // Brimstone's basement stage: no plate in the art
-    expect(roomUrl(0, 7).plate).toBeDefined(); // Pandemonium borrows the postal panels
+    // Since CA-5 every rival walks panels with plates (20261226-claude-h1-002); the CEO's Corner Office is a stage, with none.
+    for (let ch = 1; ch <= 8; ch++) for (let i = 0; i < 16; i++) { const r = roomUrl(i, ch); if (/-walk_\d/.test(r.url ?? '')) expect(r.plate, `chapter ${ch} room ${i}`).toBeDefined(); }
+    const corner = Array.from({ length: 16 }, (_, i) => roomUrl(i, 1)).find(r => r.sign === 'Corner Office');
+    expect(corner).toBeDefined();
+    expect(corner!.plate).toBeUndefined();
   });
   it('the sign is centred on the plate: the stage is drawn 585 px wide and bottom-aligned', () => {
     const k = ROOM_W / 960;
