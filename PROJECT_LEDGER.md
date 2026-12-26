@@ -6244,6 +6244,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). I1 and I2 reported that `tests/e2e` pins Playwright 1.66.1, whose headless-shell build is not in cloud containers. Every stream needed an untracked wrapper config.
 - `playwright.config.mjs` now launches `PW_CHROMIUM_PATH` or `/opt/pw-browsers/chromium` when it exists. Elsewhere nothing changes. [Work log](worklogs/claude/20261226-claude-e2e-exe-001.md).
 
+
 <!-- change: 20261226-claude-decisions-008 -->
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
@@ -6262,6 +6263,37 @@ Each commit must include at least one new change marker. Include date/time with 
 - `LONG_GUARDS=1 npx vitest run tests/pkgA-balance.test.ts tests/v1-active-streak.test.ts tests/v10-balance.test.ts tests/v2-battle-replay.test.ts`: 4 files, 66 tests passed (before this merge; the merge touches no engine rule).
 - None.
 - [Work log](worklogs/claude/20261226-claude-e3-009.md).
+
+<!-- change: 20261226-claude-e3-010 -->
+### 20261226-claude-e3-010 — E3 Phase 1 MVP hand-back: gates and evidence
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review (Phase 1 MVP).
+- Phase 1 MVP of doc 72, behind `featureOn('liveEvents')` (off), at `claude/v1-e3` @ 7009a37:
+- `npx tsc --noEmit`: 0 errors.
+- `npx vitest run` before the last merge (switch off): 195 files passed, 34 skipped; 2604 tests passed, 180 skipped. Baseline at cea6dea was 2572 passed, 180 skipped.
+- Full suite with `liveEvents` forced on through a temporary setup file: 2606 passed, 180 skipped. The only failure is the lead's expected "every v1.0 feature ships off". Caveat: the real date 2026-12-26 is before week 0, so existing tests do not open events; tests/live-events-*.test.* cover week 0 directly.
+- `LONG_GUARDS=1 npx vitest run tests/pkgA-balance.test.ts tests/v1-active-streak.test.ts tests/v10-balance.test.ts tests/v2-battle-replay.test.ts`: 4 files, 66 passed (7 m 53 s).
+- Phone e2e: `cd tests/e2e && npx playwright test --project=phone --trace off`: 78 passed (5.7 m) at 7009a37.
+- [Work log](worklogs/claude/20261226-claude-e3-010.md).
+
+<!-- change: 20261226-claude-e3-011 -->
+### 20261226-claude-e3-011 — E3: merge claude/v1-build @ 67fec05
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` @ 67fec05. The lint conflict was resolved by taking the lead's list, which already includes `ui/liveEvents`; that supersedes the E3 one-line edit in e3-008. Ledger: both sides kept.
+- Conflicts resolved by hand; checked by the tsc and vitest runs in 20261226-claude-e3-012.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-011.md).
+
+<!-- change: 20261226-claude-e3-012 -->
+### 20261226-claude-e3-012 — E3: keep season and games through repair; plug-in points for E3b/E3c; EventsScreen with onBack; weekPlan before week 0; preview calendar
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- `repairLiveEvents` keeps `liveEvents.season` (E3c) and `liveEvents.games` (E3b) through `plugins.ts`. A key whose owner registered a repair (`registerSubSlice`) goes through it; an unregistered key holding an object is kept as it is, so a reload never drops it, whatever loaded first. The core imports neither branch.
+- Plug-ins:
+- UI:
+- `weekPlan` gives a valid headline for negative weeks (the reference's modulo bug). There is still no event before week 0.
+- Preview build only (`VITE_PREVIEW=1`): `clockOf` reads Monday 2026-12-28 until the real date gets there, like E3c's season clock, so Shred Week is playable today.
+- `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 40 passed. New tests cover sub-slices surviving a reload (registered and not), negative weeks, the preview clock, tick, claim and casual hooks, the standalone screen with onBack and Coming Monday, and registered tabs.
+- [Work log](worklogs/claude/20261226-claude-e3-012.md).
+
 
 <!-- change: 20261226-claude-e3b-001 -->
 ### 20261226-claude-e3b-001 — E3b: rotation mini-game engines (Party Floor, Expense Reports, Auditor, Budget Wheel, Casual Friday, Vending Machine, Petty Cash stub)
@@ -6301,3 +6333,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e3b-008 — E3b SEAM (E3's files): the hub's game tab plays the week's rotation game; repairLiveEvents keeps `games`
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Small marked seam in `state.ts` (2 lines) and `EventsHub.tsx` (game tab), for the lead's "playable today". E3 told.
 - Evidence: tsc 0; vitest 2650 passed / 180 skipped; phone e2e town+tabs 34 passed; the real app plays Party Floor, Expense Reports and Budget Wheel (clock faked to their weeks). Events open from Mon 2026-12-28 (E3's calendar). [Work log](worklogs/claude/20261226-claude-e3b-008.md).
+
+<!-- change: 20261226-claude-e3b-009 -->
+### 20261226-claude-e3b-009 — E3b: merge claude/v1-e3 @ 07db09e (plug-in points replace the e3b-008 seam)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Took E3's state.ts/EventsHub.tsx; one cast in E3's engine test for the typed `games` sub-slice. [Work log](worklogs/claude/20261226-claude-e3b-009.md).

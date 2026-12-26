@@ -9,3 +9,4 @@ export * from './job';
 export * from './tick';
 export * from './actions';
 export * from './names';
+export * from './plugins';

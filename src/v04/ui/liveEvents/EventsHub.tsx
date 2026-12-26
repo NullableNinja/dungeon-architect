@@ -2,19 +2,18 @@
  * Live events · the Events hub (doc 72 §5, prototypes events/hub and events/track): This week (the headline, the next
  * steps, Today's Job, the Fire Drill, the finale), the Track (30 steps, Claim all) and the week's mini-game.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
 import {
-  EVENT_TEXT, FLASH_TEXT, TRACK, WEEKDAYS, claimAll, claimJob, claimStep, claimable, dayNumber, dismissFinale, drillLive, frontierWinGold, frontierWinSouls, hourText, instanceWeek, jobDone, jobProgress, JOB_TEXT,
+  EVENT_TEXT, FLASH_TEXT, OPEN_AFTER_RAIDS, TRACK, WEEKDAYS, claimJob, claimWithHooks, claimable, dayNumber, dismissFinale, drillLive, frontierWinGold, frontierWinSouls, hourText, instanceWeek, jobDone, jobProgress, JOB_TEXT,
   nextNeed, rainCheckOpen, startRainCheck, stepThreshold, stepsReached, weekPlan, weekday, type HeadlineId, type Step,
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
 import { BagIcon, BinIcon, BpIcon, TapeIcon, TicketIcon } from './icons';
 import { Shredder } from './Shredder';
-import { GameRoom, GAME_TITLE } from './games'; // E3b SEAM: the rotation's mini-games
-import { currentGame } from '../../engine/liveEvents/events/play'; // E3b SEAM
-import { closeEvents, openEvents, useClock, useEventsOpen } from './store';
+import { closeEvents, openEvents, useClock, useEventsOpen, type HubTab as TabId } from './store';
+import { gameScreen, hubTabs } from './registry';
 import './liveEvents.css';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-US');
@@ -44,13 +43,38 @@ function StepTile({ c, i, onClaim }: { c: CompanyState; i: number; onClaim: () =
   </li>;
 }
 
+/** Store-driven hub (the raid strip, the Town launcher and `openEvents()` open it). */
 export function EventsHub({ company, act }: { company: CompanyState; act: Act }) {
   const tab = useEventsOpen();
+  if (!tab || !company.liveEvents) return null;
+  return <EventsScreen company={company} act={act} tab={tab} onTab={openEvents} onBack={closeEvents} />;
+}
+
+/** Before the first event: when events open (Monday 2026-12-28, after 10 raids). */
+function ComingSoon({ company, onBack }: { company: CompanyState; onBack: () => void }) {
+  const raids = company.counters.raids;
+  return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events">
+    <header className="le-hub-head"><button type="button" className="le-back" onClick={onBack}>‹ Back</button><h2>Events</h2><span /></header>
+    <div className="le-hub-body">
+      <section className="le-card headline"><BinIcon size={54} jackpot /><div><small className="le-kicker">Coming Monday</small><h3>{EVENT_TEXT.shred_week.name}</h3><p>{EVENT_TEXT.shred_week.tagline}</p></div></section>
+      <p className="le-dim">{raids < OPEN_AFTER_RAIDS ? `Events open after ${OPEN_AFTER_RAIDS} raids (${raids} so far). ` : ''}Each week brings one headline event: stickers on your newest dungeon's board, a 30-step track and a mini-game.</p>
+    </div>
+  </div>;
+}
+
+/**
+ * The Events screen. Standalone use (the preview menu): `<EventsScreen company act onBack />`. Shows a "Coming Monday"
+ * card before the first event.
+ */
+export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { company: CompanyState; act: Act; onBack: () => void; tab?: string; onTab?: (t: TabId) => void }) {
+  const [own, setOwn] = useState<string>('week');
+  const tab = tabProp ?? own;
+  const setTab = (t: string) => (onTab ? onTab(t as TabId) : setOwn(t));
   const { clock, now } = useClock();
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (!tab) return; act(c => c); ref.current?.focus(); const f = (e: KeyboardEvent) => { if (e.key === 'Escape') closeEvents(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { act(c => c); ref.current?.focus(); const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ev = company.liveEvents;
-  if (!tab || !ev) return null;
+  if (!ev?.instance) return <ComingSoon company={company} onBack={onBack} />;
   const week = instanceWeek(ev.instance);
   const plan = week !== null ? weekPlan(week) : null;
   const headline = (ev.instance.split('@')[0] || 'shred_week') as HeadlineId;
@@ -60,20 +84,19 @@ export function EventsHub({ company, act }: { company: CompanyState; act: Act })
   const reached = stepsReached(ev), need = nextNeed(ev), ready = claimable(ev);
   const drill = plan?.flashes.find(f => f.id === 'fire_drill');
   const live = drillLive(ev, clock, now), rain = rainCheckOpen(ev, clock);
-  const claimOne = () => act(c => claimStep(c).company, 'milestone');
+  const claimOne = () => act(c => claimWithHooks(c, false, clock, Date.now()), 'milestone');
+  const game = gameScreen(), gameLabel = (game?.label(company)) ?? 'The Shredder';
+  const extra = hubTabs(company);
   const next4 = Array.from({ length: 4 }, (_, k) => Math.min(ev.steps - 4, Math.max(0, ev.claimed - 1)) + k).filter(i => i >= 0 && i < ev.steps);
-  // E3b SEAM: the game tab plays the Shredder in Shred Week, else the week's rotation game (the Vending Machine between events).
-  const shredWeek = (ev.instance.split('@')[0] || 'shred_week') === 'shred_week';
-  const gameLabel = shredWeek ? 'The Shredder' : GAME_TITLE[currentGame(company)];
   return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events" tabIndex={-1} ref={ref}>
     <header className="le-hub-head">
-      <button type="button" className="le-back" onClick={closeEvents}>‹ Back</button>
+      <button type="button" className="le-back" onClick={onBack}>‹ Back</button>
       <h2>Events</h2>
       <span className="le-pill"><TapeIcon size={15} />{ev.redTape}</span>
     </header>
     <nav className="le-tabs" role="tablist">
-      {([['week', 'This week'], ['track', 'Track'], ['shredder', gameLabel]] as const).map(([id, label]) =>
-        <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => openEvents(id)}>{label}{id === 'track' && ready > 0 ? <i className="le-dot" aria-label={`${ready} to claim`} /> : null}</button>)}
+      {([['week', 'This week'], ['track', 'Track'], ['shredder', gameLabel], ...extra.map(t => [t.id, t.label] as const)] as const).map(([id, label]) =>
+        <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}{id === 'track' && ready > 0 ? <i className="le-dot" aria-label={`${ready} to claim`} /> : null}</button>)}
     </nav>
     <div className="le-hub-body">
       {tab === 'week' && <>
@@ -112,12 +135,13 @@ export function EventsHub({ company, act }: { company: CompanyState; act: Act })
         {reached >= ev.steps && <p className="le-dim">After the last step: an Overtime Envelope every 600 BP ({ev.envelopes} opened).</p>}
         <p className="le-dim">Unclaimed steps are paid at Sunday's finale. Gold grows with your newest dungeon.</p>
       </>}
-      {tab === 'shredder' && (shredWeek ? <Shredder company={company} act={act} /> : <GameRoom company={company} act={act} />)}
+      {tab === 'shredder' && (game && game.label(company) ? game.render(company, act) : <Shredder company={company} act={act} />)}
+      {extra.filter(t => t.id === tab).map(t => <div key={t.id}>{t.render(company, act)}</div>)}
     </div>
-    {tab !== 'shredder' && <footer className="le-foot">
+    {(tab === 'week' || tab === 'track') && <footer className="le-foot">
       <span className="le-pill"><TicketIcon size={16} />{ev.tickets} Raffle Ticket{ev.tickets === 1 ? '' : 's'}</span>
-      {ready > 0 ? <button type="button" className="le-primary" onClick={() => act(c => claimAll(c).company, 'milestone')}>Claim all ({ready})</button>
-        : <button type="button" className="le-primary" onClick={() => openEvents('shredder')}>{gameLabel}</button>}
+      {ready > 0 ? <button type="button" className="le-primary" onClick={() => act(c => claimWithHooks(c, true, clock, Date.now()), 'milestone')}>Claim all ({ready})</button>
+        : <button type="button" className="le-primary" onClick={() => setTab('shredder')}>{gameLabel}</button>}
     </footer>}
   </div>;
 }

@@ -78,7 +78,16 @@ describe('the reference numbers (doc 72 §3, §5.2, §7.1)', () => {
 
 describe('the calendar (doc 72 §8.3, §9)', () => {
   it('weekPlan matches the reference for 120 weeks', () => {
-    for (let w = -3; w < 120; w++) expect(LE.weekPlan(w)).toEqual(REF.weekPlan(w));
+    for (let w = 0; w < 120; w++) expect(LE.weekPlan(w)).toEqual(REF.weekPlan(w));
+  });
+  it('weeks before week 0 still have a headline (the reference returned undefined there)', () => {
+    for (let w = -20; w < 0; w++) expect([...LE.HEADLINES, 'all_hands']).toContain(LE.weekPlan(w).headline);
+    expect(LE.instanceOf(LE.dayNumber('2026-12-26')!)).toBe(''); // still no event before Monday
+  });
+  it("the preview build's clock reads Monday 2026-12-28 until the real date gets there", () => {
+    expect(LE.clockOf(new Date(2026, 11, 26, 15), true)).toEqual({ day: '2026-12-28', hour: 15 });
+    expect(LE.clockOf(new Date(2027, 0, 5, 9), true)).toEqual({ day: '2027-01-05', hour: 9 });
+    expect(LE.clockOf(new Date(2026, 11, 26, 15), false).day).toBe('2026-12-26');
   });
   it('week 0 starts Monday 2026-12-28 local; the sample season reads as in §8.3', () => {
     expect(LE.weekIndex(LE.dayNumber(DAY0)!)).toBe(0);
@@ -270,6 +279,41 @@ describe('the track and the finale (doc 72 §7.1, §4.1)', () => {
     expect(a.company.liveEvents!.tickets).toBe(2);
     expect(a.paid.gold).toBe(Math.round(a.prize.gold * 1000));
     expect(() => LE.playMiniGame({ ...c, liveEvents: { ...c.liveEvents!, tickets: 0 } })).toThrow();
+  });
+});
+
+describe('plug-in points for E3b and E3c', () => {
+  afterEach(() => LE.resetPlugins());
+  const opened = () => LE.liveEventsTick(veteran(), veteran(), at(DAY0), 0);
+  it('season and games survive a reload, registered or not', () => {
+    const c0 = opened();
+    const c = { ...c0, liveEvents: { ...c0.liveEvents!, season: { album: [1, 2], merit: 40 }, games: { party_floor: { laps: 2 } } } } as unknown as CompanyState; // E3b: games is typed (RotationState); this test stores a raw shape on purpose
+    const back = decodeSave(encodeSave(c)).liveEvents as unknown as Record<string, unknown>;
+    expect(back.season).toEqual({ album: [1, 2], merit: 40 });
+    expect(back.games).toEqual({ party_floor: { laps: 2 } });
+    LE.registerSubSlice('season', raw => ({ ...(raw as object), repaired: true }));
+    LE.registerSubSlice('games', () => undefined); // garbage per its owner: dropped
+    const again = decodeSave(encodeSave(c)).liveEvents as unknown as Record<string, unknown>;
+    expect(again.season).toEqual({ album: [1, 2], merit: 40, repaired: true });
+    expect(again.games).toBeUndefined();
+  });
+  it('tick hooks run after the core tick; a throwing hook changes nothing', () => {
+    LE.registerTickHook(c => { throw new Error('boom ' + c.seed); });
+    LE.registerTickHook((c, day) => ({ ...c, liveEvents: { ...c.liveEvents!, welcomed: day === LE.dayNumber(DAY0) } }));
+    expect(opened().liveEvents!.welcomed).toBe(true);
+  });
+  it('claim hooks get the track steps claimed (envelopes excluded)', () => {
+    const seen: number[] = [];
+    LE.registerClaimHook((c, _d, steps) => { seen.push(steps); return c; });
+    const c0 = opened(); const c = { ...c0, liveEvents: { ...c0.liveEvents!, bp: LE.stepThreshold(3) } };
+    LE.claimWithHooks(LE.claimWithHooks(c, false, at(DAY0), 0), true, at(DAY0), 0);
+    expect(seen).toEqual([1, 2]);
+  });
+  it('Casual Friday (a registered check) makes ×5 cost 2 Red Tape on the board', () => {
+    LE.registerCasualCheck(() => true);
+    let c = LE.liveEventsTick(veteran(), startRaid(veteran(), 1), at(DAY0), 0);
+    c = LE.setMultiplier(c, 5, true);
+    expect(rollOnce(c).liveEvents!.redTape).toBe(18);
   });
 });
 

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { CompanyState } from '../../engine/company';
 import { featureOn } from '../../engine/features';
 import {
-  EVENT_TEXT, HOOKS, armAuto, drillLive, expectedBp, hitCount, hotFaces, isFrontierRaid, multiplierCost, nextNeed, raidStickers, setAutoMultiplier, setMultiplier, stepsReached, weekPlan, instanceWeek,
+  EVENT_TEXT, HOOKS, armAuto, casualOn, drillLive, expectedBp, hitCount, hotFaces, isFrontierRaid, multiplierCost, nextNeed, raidStickers, setAutoMultiplier, setMultiplier, stepsReached, weekPlan, instanceWeek,
   type AutoMultiplier, type HeadlineId, type MultiplierChoice,
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
@@ -58,8 +58,9 @@ export function EventRaidStrip({ company, act }: { company: CompanyState; act: A
   const on = eventRaidOn(company);
   const stickers = useMemo(() => (on && ev ? raidStickers(company, ev) : null), [on, ev?.instance, company.raid?.seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const drill = !!ev && drillLive(ev, clock, now);
+  const casual = casualOn(company, clock); // E3b's Casual Friday: ×5 costs 2
   const faces = stickers ? hotFaces(company, stickers, drill) : null;
-  const choose = useCallback((m: MultiplierChoice) => { act(c => (c.liveEvents ? setMultiplier(c, m) : c), 'tap'); setOpen(false); }, [act]);
+  const choose = useCallback((m: MultiplierChoice) => { act(c => (c.liveEvents ? setMultiplier(c, m, casualOn(c, nowClock().clock)) : c), 'tap'); setOpen(false); }, [act]);
   const pop = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [open]);
   if (!on || !ev || !stickers) return null;
@@ -92,8 +93,8 @@ export function EventRaidStrip({ company, act }: { company: CompanyState; act: A
     {open && <div className="le-pop" ref={pop} role="dialog" aria-label="Multiplier">
       <p>Spend Red Tape on this roll's Brownie Points. Resets to ×1 after the roll.</p>
       <div className="le-pop-row">
-        {([1, 2, 5] as const).map(m => <button key={m} type="button" className={ev.mult === m ? 'on' : ''} disabled={m !== 1 && ev.redTape < multiplierCost(m)} onClick={() => choose(m)}>
-          ×{m}<small>{m === 1 ? 'free' : `${multiplierCost(m)} Red Tape`}</small></button>)}
+        {([1, 2, 5] as const).map(m => <button key={m} type="button" className={ev.mult === m ? 'on' : ''} disabled={m !== 1 && ev.redTape < multiplierCost(m, casual)} onClick={() => choose(m)}>
+          ×{m}<small>{m === 1 ? 'free' : `${multiplierCost(m, casual)} Red Tape`}</small></button>)}
       </div>
       <p className="le-pop-sub">On Auto</p>
       <div className="le-pop-row">
