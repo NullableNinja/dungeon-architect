@@ -10163,3 +10163,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Room 'competitor' under HQ. The HQ directory row and the A to Z entry target it. V04App renders it.
 - The Company music plays in the room. The title is sized to fit whole at 360.
 - v1-site-visit-ui expects the new target. Gates are in -033. [Work log](worklogs/claude/20261226-claude-v1-s5-032.md).
+
+<!-- change: 20261226-claude-v1-s5-033 -->
+### 20261226-claude-v1-s5-033 — S5: Competitor Analysis room, part 3: a named HQ row (no "Rivals" mini tile), tests
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The HQ hub row "Competitor Analysis" (data-hq="site_visit") opens the room.
+- New tests: v1-competitor-room (4). site-visit.e2e enters through the room.
+- Gates for -031 to -033: tsc 0; vitest 3,705 passed and 227 skipped; phone 78 passed, then the 5 site-visit failures fixed (spec 6/6 on phone and small); small tabs, a11y and site-visit passed. [Work log](worklogs/claude/20261226-claude-v1-s5-033.md).
