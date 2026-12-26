@@ -22,7 +22,7 @@ const BANNED = [
   ['roster', /\broster\b/i], ['M&A', /mergers? ?& ?acquisitions/i], ['Facilities & Maintenance', /facilities ?& ?maintenance/i],
   ['Shareholder Relations', /shareholder relations/i], ['written off', /written off/i], ['herd', /\bherd\b/i], ['auto-path', /auto-?path/i],
 ];
-const LANES = fs.readdirSync(BASE).filter((d) => /^lane\d$/.test(d)).sort();
+const LANES = fs.readdirSync(BASE).filter((d) => /^(lane\d|endless|events)$/.test(d)).sort();
 
 function visibleCopy(html) {
   // text of buttons, headings, k-head, titlebars and chips inside ROOM templates: rough but useful

@@ -660,3 +660,33 @@ body.k-proto { background: radial-gradient(ellipse 70% 40% at 50% 105%, rgb(255 
    (idle, action). .k-sprite shows the first pose in a square box; add .is-pose2 for the second. */
 .k-sprite { object-fit: cover; object-position: 0 50%; aspect-ratio: 1; }
 .k-sprite.is-pose2 { object-position: 100% 50%; }
+
+/* 21. The ladder (LANGUAGE §3b) and coach marks ---------------------------------------------------------------------- */
+.k-sfx { font-weight: 900; font-size: 1.08em; letter-spacing: .01em; color: inherit; }
+.k-amt .k-sfx, .ds-coin-n .k-sfx { font-family: var(--f-body); font-size: .8em; margin-left: 1px; }
+.k-lockchip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 8px; border-radius: var(--r-pill); background: var(--surface-tab);
+  color: var(--text-2); font: 700 var(--t-caption)/1.15 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge-dk); }
+.k-lockchip b { color: var(--text); font-weight: 900; }
+.k-softwall { margin: 4px 0 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); text-align: center; }
+.k-softwall b { color: var(--role-crew-ink); font-weight: 900; }
+.k-next.k-ready { background: var(--v9-page-hi); box-shadow: inset 0 0 0 2px var(--role-crew), 0 3px 0 var(--role-crew-ink), var(--lift-2); }
+.k-next.k-ready .k-next-k { color: var(--role-crew-ink); }
+.k-prestige { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: var(--s3); width: 100%; min-height: 60px; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-card);
+  background: var(--surface-card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.k-prestige img { width: 40px; height: 40px; }
+.k-prestige-t { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+.k-prestige-m { display: block; margin-top: 2px; font: 700 var(--t-caption)/1.25 var(--f-body); color: var(--text-2); }
+.k-prestige.is-ready { box-shadow: inset 0 0 0 2px var(--role-reward), 0 3px 0 var(--role-reward-edge), var(--lift-2); }
+.k-prestige.is-ready .k-prestige-m b { color: var(--role-reward-ink); }
+.k-ladder { display: grid; gap: 6px; }
+.k-ladder-row { display: grid; grid-template-columns: 44px 1fr 84px; align-items: center; gap: var(--s2); min-height: 28px; font: 800 var(--t-caption)/1 var(--f-body); }
+.k-ladder-bar { height: 10px; border-radius: var(--r-pill); background: rgb(35 48 75 / .1); overflow: hidden; }
+.k-ladder-bar i { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--role-reward); border-radius: inherit; }
+.k-ladder-v { text-align: right; font: 400 var(--t-h2)/1 var(--f-hand); font-variant-numeric: tabular-nums; }
+.k-ladder-row.is-next { color: var(--text-3); }
+.k-ladder-row.is-next .k-ladder-bar i { background: repeating-linear-gradient(135deg, var(--edge-dk) 0 4px, transparent 4px 8px); }
+.k-coach { position: relative; max-width: 260px; padding: 8px 12px; border-radius: var(--r-card); background: var(--frame); color: var(--text-on-dark); box-shadow: var(--lift-2);
+  font: 700 var(--t-body)/1.3 var(--f-body); }
+.k-coach p { margin: 0; }
+.k-coach::after { content: ''; position: absolute; left: 24px; width: 12px; height: 12px; background: var(--frame); transform: rotate(45deg); }
+.k-coach--down::after { bottom: -6px; } .k-coach--up::after { top: -6px; }

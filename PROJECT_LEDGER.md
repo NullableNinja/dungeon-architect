@@ -5415,3 +5415,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
 - Added `kit/tools/review.cjs` (live checks, banned words, raw hex, errors for every lane prototype) and `kit/tools/gallery.cjs` (builds the gallery). LANGUAGE §2 gains Intel, Red Tape, Travel Voucher and a free-hire pass rename marked [Tommy].
 - The five lanes were sent the kit (6ada89b) and the ten key rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-002.md).
+
+<!-- change: 20261226-claude-redesign-orch-003 -->
+### 20261226-claude-redesign-orch-003 — Redesign v2 language v1.1: magnitudes, the ladder, visible prestige, "tacky", hand-offs
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
+- Folds in Tommy's direction relayed by the lead: per-dungeon magnitudes (N10), one progression ladder with a shared lock, soft-wall line, "Ready for Dungeon N", no seam past max level, visible Silent Partners and per-dungeon income (LANGUAGE §3b); what "tacky" means (§6); the Town as 2–3 directions; endless/ and events/ join the gallery; hand-off decisions in ROOMS.md. Kit gains K.num/lock/softwall/ready/prestige/ladder/coach.
+- Values for caps, grades and prestige await the economy designer and Tommy. [Work log](worklogs/claude/20261226-claude-redesign-orch-003.md).

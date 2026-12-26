@@ -11,7 +11,7 @@ the gallery stay right. Each lane pushes to its own branch `claude/redesign-v2-l
 
 | Lane | Room id | Room | Type (LANGUAGE §4) | Key states | Live before (kit/before/) |
 |---|---|---|---|---|---|
-| 1 Core loop | `town` | Town (home) | hub | fresh, 3h, 20h, busy (3 to-dos) | town-*.webp, away-*.webp |
+| 1 Core loop | `town-a`, `town-b`, `town-c` | **Home: 2–3 distinct directions** (Tommy: the current Town "looks tacky"). E.g. a restrained office-tower / org-chart home, a desk or ledger home, a toned-down street. Each with a note on why it reads less tacky (LANGUAGE §6). The gallery shows them side by side for Tommy to pick; `town` stays a redirect to the chosen one. | hub | fresh, 3h, 20h, busy (3 to-dos) | town-*.webp, away-*.webp |
 | 1 | `dungeons` | The Dungeons tab | hub | fresh, 3h, 20h | dungeons-*.webp |
 | 1 | `raid` | Raid: board, roll, fork, autopilot | board | first raid (fresh), roll, fork, autopilot on, boss alarm | raid-report-*, raid-board-*, raid-fork-* |
 | 1 | `battle` | The battle | board | fresh, 20h, win, loss | capture with snap.cjs `raid-battle` |
@@ -36,7 +36,7 @@ the gallery stay right. Each lane pushes to its own branch `claude/redesign-v2-l
 | 4 | `daily-briefing` | Daily Briefing | list | 0/3, 3/3 | capture |
 | 4 | `remodel` | Remodel | board | drag, place | capture |
 | 5 Side games and help | `competitor-analysis` | Competitor Analysis: map, walk, fight, Field Report, Intelligence Division, briefs, records | board | the `v022-visit-*` saves | capture |
-| 5 | `special-projects` | Special Projects: Takeover and Overtime | board | locked, running, filed | capture |
+| 5 | `special-projects` | Special Projects: hub + Hostile Takeover; Overtime only as a hand-off card to `../../endless/` | board | locked, running, filed | capture |
 | 5 | `board-meetings` | Board Meetings and Nemesis | sheet/ceremony | envelope, nemesis due | capture |
 | 5 | `divisions` | Divisions and Item Audit | list | `state-division`, `state-item-audit` | capture |
 | 5 | `menu` | Menu | sheet | — | menu-*.webp |
@@ -46,3 +46,18 @@ the gallery stay right. Each lane pushes to its own branch `claude/redesign-v2-l
 
 Capturing a "before": `node docs/proposals/redesign-v2/kit/tools/snap.cjs <save> <out.webp> [taps]` with
 `npx vite preview --port 4173` running (see the script header).
+
+## Other workstreams in the gallery (same kit, own folders)
+
+| Folder | Owner | What |
+|---|---|---|
+| `endless/` | Endless + PvP designer (`claude/endless-pvp`) | The player's custom showcase dungeon: ~50 boards × ~10 layouts, own traps and monsters (posted there = not usable in the main game), the PvP dungeon. Absorbs Overtime. |
+| `events/` | Live-events designer (`claude/live-events`) | Weekly rotating events: every-roll-counts tiles, roll multiplier, peg-drop and other mini-games, festivals, album. |
+
+## Hand-offs (decided by the orchestrator, 2026-12-26)
+
+- **Staffing (lanes 1 ↔ 2).** Lane 2 owns ONE shared Staff sheet (`lane2/staffing`, deep link `#d=<n>`), used by both the Crew dock and the Dungeons board. Lane 1's Dungeons board keeps its break-room tray and drag-to-post for the one dungeon on screen, and hands off to the Staff sheet for anything cross-dungeon (fill everywhere, hire the rest, temps) with a "‹ Dungeon 3" back. On-board staffing during a raid uses the same sheet.
+- **Onboarding (lanes 1 ↔ 5).** Lane 5 owns the guide: the first-20-minutes script, the order of lessons, the "What should I do next?" helper every "?" sheet links to, and the copy of every tip. Lane 1 owns the surfaces in its rooms where those tips appear: the Next card on Town and Dungeons, the first raid's in-board coach marks (`K.coach`) that replace the Incident Report wall (F-01), and the "Ready for Dungeon N" prompt (`K.ready`). Rule: a tip appears as a Next card or a one-line coach mark, never a full page; Lane 5 writes the words, Lane 1 places them. Lane 5 publishes the tip list (id, trigger, room, words) in `lane5/onboarding/`; Lane 1 links each placement back to it.
+- **In-tray (lanes 3 ↔ 4).** Lane 3 owns the in-tray block (`lane3/hq-desk`); Lane 4's HQ hub embeds it as a block and links to it.
+- **Prestige and income (lanes 3 ↔ 4).** Lane 4 shows the visible prestige on the HQ hub (`K.prestige`) and the income ladder on Branch Offices (`K.ladder`); Lane 3 shows partners/shares in the wallet. Numbers from the economy designer (`claude/economy-v2`).
+- **Event room on the raid board (lane 1 ↔ events).** Lane 1 leaves room on the raid board for event tiles and a roll-multiplier control (a mode chip, M5).

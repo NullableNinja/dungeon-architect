@@ -13,7 +13,7 @@ do*.
 The evidence is in [AUDIT.md](AUDIT.md): a walk of v0.30.0 at 390×844 with a fresh company and the 3 h and 20 h golden
 saves. Rule numbers below cite the audit finding they fix (F-nn).
 
-Contents: 1 Clarity rules · 2 Words (the glossary) · 3 Numbers · 4 Layout grammar · 5 Header, navigation and back ·
+Contents: 1 Clarity rules · 2 Words (the glossary) · 3 Numbers · 3b The ladder · 4 Layout grammar · 5 Header, navigation and back ·
 6 Type, colour, spacing · 7 Motion · 8 Performance budget · 9 Accessibility floor · 10 The prototype checklist ·
 11 Change log
 
@@ -88,16 +88,33 @@ is the place name. Lane 4 and lane 5 own the final list and report changes here.
 | Rule | Format | Examples |
 |---|---|---|
 | N1 Under 10,000 | Full, comma groups | `7,834` · `244` |
-| N2 10K and over | 3 significant figures, suffix K M B T, then `e` notation past 999T | `10.4K` · `702K` · `1.25M` · `9.99T` · `1.2e15` |
+| N2 10K and over | 3 significant figures, then the suffix: K M B T Qa Qi Sx Sp Oc No Dc, then `e` notation | `10.4K` · `702K` · `1.25M` · `3.1B` · `9.99T` · `4.2Qa` · `1.2e36` |
 | N3 Deltas | Sign always, then number, then unit | `+628K gold` · `−1.2K gold` · `+12 power` |
 | N4 Rates | Number per unit time, `/h` or `/raid` | `8.0K/h` · `224K/h` |
 | N5 Fractions | `n of m` in prose, `n/m` in chips and bars only | `9 of 10 repelled` · chip `3/5` |
 | N6 Percent | Only for odds and bonuses, never for progress (progress is a bar plus a fraction) | `+2% gold` · `64% to win` |
 | N7 Time | Largest two units, no seconds over 1 min | `2h 14m` · `45s` |
 | N8 Odds words | One scale everywhere: **Easy · Fair · Risky · Long odds** with the % on the detail | chip `Risky` |
+| N10 The scale is the news | Each dungeon deals in its own magnitude (D1 hundreds–thousands, D2 tens–hundreds of thousands, D3 millions, D4 billions, D5 trillions …, Tommy 2026-12-26). The suffix is drawn heavier than the digits (`K.num`, `.k-sfx`) so 4.2**M** vs 3.1**B** reads at a glance. Never mix full digits and suffixes for the same quantity on one screen. | `4.2`**`M`** · `3.1`**`B`** |
 | N9 Hand-lettered numbers | Display and currency numbers use `--f-hand`; numbers in body text stay Nunito; always `tabular-nums` | — |
 
 The kit's `K.fmt(n)` implements N1–N2 and `K.delta(n, unit)` N3. Use them for every number in a prototype.
+
+## 3b. The ladder: one progression system (Tommy, 2026-12-26)
+
+Every system (player rank, traps and rooms, crew levels and grades, the Forge and gear, branches, Remodel) sits on the
+same per-dungeon magnitude curve. The player should read every lock, wall and payoff as rungs of *one* ladder whose
+rungs are dungeons. Exact numbers come from the economy designer (`claude/economy-v2`); prototypes use its table when it
+lands and placeholder rungs until then (mark them "draft numbers").
+
+| # | Rule | Component | Example |
+|---|---|---|---|
+| L1 | **One lock style.** Grade unlocks, level caps and rank caps all use the same chip: lock icon, what, and the dungeon that lifts it. Never a bare padlock, never a rank name the player hasn't seen. | `K.lock(what, dungeon)` · `.k-lockchip` | "Rare unlocks at Dungeon 5" · "Level cap 30 · rises at Dungeon 3" · "Rank cap 7 · rises at Dungeon 6" |
+| L2 | **The soft wall says so.** When the next level of anything costs more than ~1 h of current income, the upgrade button keeps working but carries one line under it naming the time and the next dungeon's payoff. | `K.softwall(hours, dungeon, mult)` · `.k-softwall` | "Each level now takes ~6 h · Dungeon 5 pays ×1,000" |
+| L3 | **"Ready for Dungeon N."** When the company is strong enough for the next dungeon, it outranks every other Next card (Town, Dungeons, the guide) and badges the Dungeons tab. Plain words, one tap to go. | `K.ready(n, meta)` (a Next card) | "Ready for Dungeon 5 · your crew out-powers its boss ×1.4" |
+| L4 | **No seam.** Past a dungeon's own max level, levels keep counting into the next magnitude with no message, no "new curve" banner. The only guidance is L2 and L3. | — | Lv 31 simply follows Lv 30 |
+| L5 | **Prestige is never hidden.** The share/Silent Partner count is in the wallet and on the HQ hub; HQ shows a live "Sell now: +N partners · +X% each" estimate; when selling becomes worth it (economy designer's threshold) the estimate turns to a mustard Claim-style state and becomes the HQ Next card. | `K.prestige(shares, gain, pct, ready)` · `.k-prestige` | "52 partners · +104% income · Sell now: +18 partners" |
+| L6 | **Income visibly grows.** Wherever dungeon income is shown (Branch Offices, Dungeons, HQ), list per-dungeon income side by side with bars on a log scale so each rung is visibly bigger, and the next (locked) dungeon's projected income greyed at the end. | `K.ladder(rows)` · `.k-ladder` | D3 4.2M/h · D4 3.1B/h · D5 (next) ~2.8T/h |
 
 ## 4. Layout grammar
 
@@ -194,6 +211,18 @@ danger; `--role-crew` teal = your crew, help, positive deltas; `--role-reward` m
 - Rarity colours (`--r-*`) only on rarity edges and rarity chips.
 - Red is never a countdown colour (ethics).
 
+**What "tacky" means here (Tommy on the Town: "I kinda feel like it looks tacky").** This is an adult, corporate
+dark-fantasy game. A screen is tacky when it has any of:
+- **saturated fields:** big tomato, mustard or plum fills behind content, or more than two saturated hues on the first view;
+- **cartoon signage:** sign-board labels floating over art, bubble or brush lettering on every label, labels with drop shadows on scenes;
+- **clutter:** more than three badges or red dots on screen, decorative props competing with the information, every element framed;
+- **noise:** glows, gradients on controls, things bouncing for no reason, a joke on every label, emoji;
+- **toy scale:** huge rounded everything, tiny information.
+
+The antidote: a quiet base (basalt, ink, cream, kraft), colour only where it means something (§6 roles), hierarchy
+by size and space rather than by colour, brush lettering only for the room title and the one hero number, and art
+framed in its place, not shouting over the UI.
+
 **Spacing.** 4-pt grid: `--s1` 4 · `--s2` 8 · `--s3` 12 · `--s4` 16 · `--s5` 24 · `--s6` 32. Screen gutter 16. Card
 padding 12. Gap between cards 8; between sections 24. Radii: chit 4, card 10, sheet 14, pill. Elevation: three lifts
 only.
@@ -262,11 +291,13 @@ lane ticks in `ROOM.checklist`.
 C6 glossary words only · ⚙ C7 no block over 2 lines · C8 disabled says why · ⚙ C9 ≤ 1 notice · C10 results order ·
 C11 no hidden to-do · C12 ≤ 3 facts per tile · C13 no dead end · C14 bulk · C15 deltas.
 
+**Ladder (§3b, where the room shows progression)** — L1 lock chip · L2 soft wall on upgrade buttons · L3 Ready prompt · L4 no seam · L5 prestige visible (HQ, wallet) · L6 income ladder · N10 suffix heavier.
+
 **Grammar and chrome (§4–5)** — correct type layout · ⚙ HUD 52 px with ≤ 2 stubs · back names its destination · bar
 present unless Board/Ceremony · sheet rules.
 
 **Look (§6, doc 51 T1–T5)** — kit tokens only (no raw hex in the room's CSS) · ⚙ text ≥ 12 px · ≤ 3 colour roles ·
-papercraft materials · one infernal cue · real game art.
+papercraft materials · one infernal cue · real game art · not tacky (§6 list).
 
 **Motion (§7)** — press on everything · reduced-motion version shown.
 
@@ -281,4 +312,5 @@ papercraft materials · one infernal cue · real game art.
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §3 N2/N10 magnitudes and suffixes; new §3b the ladder (L1 lock, L2 soft wall, L3 Ready for Dungeon N, L4 no seam, L5 visible prestige, L6 income ladder); §6 what "tacky" means. From Tommy via the lead. | All lanes, endless, events |
 | 2026-12-26 | §2: Intel, Red Tape, Travel Voucher, free-hire pass added (from lane 3's money model). | All lanes (next review round) |
