@@ -6156,3 +6156,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 30, `codex/copy-round-3`.
 - Revised copy for seven Lords and their dungeon entries without rule or identity changes. Filed 147 UI and engine copy proposals and linked the Handbook coverage from item 29.
 - TypeScript, production build, content and system suites and focused Lord checks passed. [Handoff](docs/copy/copy-round-3.md) · [Work log](worklogs/codex/20261226-codex-copy-round-3-001.md).
+
+<!-- change: 20261226-codex-copy-round-3-queue-001 -->
+### 20261226-codex-copy-round-3-queue-001 — Record item 30 merge in the work queue
+- Date: 2026-12-26 UTC. Actor: Codex. PR #82 merged at `d235847`.
+- Updated queue item 30 to MERGED under Doc 67 §1.4. Ledger and whitespace checks passed. [Work log](worklogs/codex/20261226-codex-copy-round-3-queue-001.md).
