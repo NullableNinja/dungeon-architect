@@ -10192,3 +10192,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-029 — S6: s6-028's work log Change ID line in the guard's format
 - Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Docs only; s6-028 was committed without the ledger guard passing (its work log said "Change ID:" without the leading "- "). Fixed here, with no history rewrite.
 - Gates: ledger guard PASS. [Work log](worklogs/claude/20261226-claude-s6-029.md).
+
+<!-- change: 20261226-claude-demo1-032 -->
+### 20261226-claude-demo1-032 — demo refresh: S7's Competitor Analysis Town place, S6's final Risky rule, v1-features
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 53de5c96, v1-features @ 7c13463b and v1-s6 @ 542a8fc0 (whatNext is S6's file: free power fix, then the best fix, then chores; the lossFix after a loss). Skipped: none.
+- Evidence: tsc 0; vitest 3702 passed, 0 failed; preview build OK; smoke clean; the Competitor Analysis place opens from the Town on the 20h save. [Work log](worklogs/claude/20261226-claude-demo1-032.md).
