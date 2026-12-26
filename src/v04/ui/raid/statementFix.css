@@ -6,3 +6,6 @@
 .pa-outcome .pa-dock .pa-next.v4-secondary .pa-next-label small { color: var(--ds-text-2); }
 /* the pause card's fix as the red primary keeps the card's height (the links below stay clear of the sticky dock) */
 .ux2-loss-pause .ux2-hand.v4-secondary { min-height: var(--tap-primary); }
+/* Q1-018: the shell shifted ~140 px left on loss statements during the tour. The app root clips sideways overflow, so
+   the document is never wider than the phone and a scrollIntoView (a coach mark) cannot scroll it sideways. */
+#root { overflow-x: clip; }
