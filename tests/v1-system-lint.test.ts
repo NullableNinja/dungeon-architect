@@ -9,7 +9,12 @@ declare const process: { env: Record<string, string | undefined> };
 import { describe, expect, it } from 'vitest';
 
 const UI = 'src/v04/ui';
-const SYSTEM_DIRS = [`${UI}/system`, `${UI}/shell`, `${UI}/town`, `${UI}/hq`, `${UI}/dice`, `${UI}/bestiary`]; // Package D feel: the HQ desk and the die; v1.0 E4/E4b: the Bestiary
+// Package D feel: the HQ desk and the die. v1.0 (doc 78): every new v1.0 folder is listed here up front, so streams never
+// edit this line (it conflicted on every merge); a new sheet in these folders must use tokens only.
+const SYSTEM_DIRS = [
+  `${UI}/system`, `${UI}/shell`, `${UI}/town`, `${UI}/hq`, `${UI}/dice`,
+  `${UI}/kit`, `${UI}/store`, `${UI}/endless`, `${UI}/bestiary`, `${UI}/liveEvents`, `${UI}/intro`, `${UI}/preview`,
+];
 const BASELINE = 'tests/fixtures/css-baseline.json';
 function sheets(dir = UI): string[] {
   return (readdirSync(dir) as string[]).flatMap((f: string) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? sheets(p) : p.endsWith('.css') ? [p] : []; });
