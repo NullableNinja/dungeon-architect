@@ -6215,3 +6215,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - dff5c70 merged `claude/v1-build` d4f73b9 into `claude/v1-k1`, but the ledger conflict around `20261226-claude-v1-k1-001` was committed unresolved: my mistake, I committed before resolving it.
 - This commit keeps both sides, the lead's `e2e-exe-001` and `decisions-008` and K1's `v1-k1-001`, and removes the markers. No code changes.
 - Check: `grep -rn '^<<<<<<<' $(git ls-files)` finds nothing; ledger guard PASS. [Work log](worklogs/claude/20261226-claude-v1-k1-003.md).
+
+<!-- change: 20261226-claude-v1-s3-001 -->
+### 20261226-claude-v1-s3-001 — v1.0 S3: the Crew grid in the look of Tommy's mock-up
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). Branch `claude/v1-s3`, for `claude/v1-ui`.
+- Crew now has:
+  - the header "Crew · 30 staff · 30 on duty · 0 idle" with Hire;
+  - "All 30" filter, Power sort and Select;
+  - a three-column grid of big portrait cards: name, Lv · role, labelled Power, dungeon tag;
+  - a footer with "N open desks" and the Staffing plan as the one primary.
+- Staff every desk, bill first, moved into the Crew actions menu. The card's footer line is the slot for E8's "why capped" line (`Row.capNote`). The monster file gets the cards' soft wash and display name.
+- No engine or balance change. Crew tests and e2e are updated. [Work log](worklogs/claude/20261226-claude-v1-s3-001.md).
+
+<!-- change: 20261226-claude-v1-s3-002 -->
+### 20261226-claude-v1-s3-002 — merge `claude/v1-build` (243ff90) into `claude/v1-s3`
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). The ledger conflict was resolved by keeping both sides. No code conflict. [Work log](worklogs/claude/20261226-claude-v1-s3-002.md).
