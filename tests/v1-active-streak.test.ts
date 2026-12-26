@@ -1,6 +1,6 @@
 /**
  * v1.0 W2 R-074 (Decision 9, docs/41 and docs/43; change 20261225-claude-v1-backlog-004): the active-play streak bonus.
- * Time at the desk without a break: +1% raid gold every 6 minutes, up to +10% after an hour; 30 minutes with no action
+ * Time at the desk without a break: +1% raid gold every 6 minutes, up to +5% after half an hour (v1.0 C5, docs/44 §10; was +10% after an hour); 30 minutes with no action
  * cools it off; losses and Leaves never touch it. The long-horizon guards (LONG_GUARDS=1 tests/v10-balance.test.ts) cover
  * its effect on pacing; both simulators stamp presence the way the app does.
  */
@@ -23,20 +23,21 @@ function raiding(streak?: CompanyState['activeStreak']): CompanyState {
 const sit = (c: CompanyState, t0: number, minutes: number) => Array.from({ length: minutes + 1 }, (_, k) => t0 + k * MIN).reduce(streakPresence, c);
 
 describe('v1.0 R-074 active-play streak', () => {
-  it('builds +1% every 6 minutes at the desk, up to +10% after an hour; a 20-minute session tops out at +3%', () => {
+  it('builds +1% every 6 minutes at the desk, up to +5% after half an hour; a 20-minute session tops out at +3%', () => {
     const c = newCompany('streak-a');
     expect(streakPct(c)).toBe(0);
     expect(streakPct(sit(c, 0, 5))).toBe(0);
     expect(streakPct(sit(c, 0, 6))).toBe(1);
     expect(streakPct(sit(c, 0, 20))).toBe(3);
-    expect(streakPct(sit(c, 0, 60))).toBe(ACTIVE_STREAK.maxPct);
-    expect(streakPct(sit(c, 0, 600))).toBe(10);
+    expect(streakPct(sit(c, 0, 29))).toBe(4);
+    expect(streakPct(sit(c, 0, 30))).toBe(ACTIVE_STREAK.maxPct);
+    expect(streakPct(sit(c, 0, 600))).toBe(5);
   });
 
   it('cools off after 30 minutes with no action, and stamps presence at most once a minute', () => {
     const c = sit(newCompany('streak-b'), 0, 60);
     const t = c.activeStreak!.at;
-    expect(streakPct(streakPresence(c, t + 30 * MIN))).toBe(10);
+    expect(streakPct(streakPresence(c, t + 30 * MIN))).toBe(5);
     const back = streakPresence(c, t + 30 * MIN + 1);
     expect(back.activeStreak).toEqual({ since: t + 30 * MIN + 1, at: t + 30 * MIN + 1 });
     expect(streakPct(back)).toBe(0);
