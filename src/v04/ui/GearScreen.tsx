@@ -23,7 +23,8 @@ import type { Act } from './act';
 import { ShowMore, usePaged } from './ShowMore'; // v0.9.2 R-005
 import { showReward } from './reward/store'; // v0.8 WP-06
 import { chestMoment } from './reward/moments'; // v0.8 WP-06
-import { bonesFolded, bonesHeldUi } from './CurrencySheet'; // v1.0 E9: bones fold into gold
+import { bonesFolded, bonesHeldUi } from './CurrencySheet';
+import { gearGradeCap, gearGradeOpen, gearLevelCapFor, itemFrozen, whyCapped } from '../engine/caps'; // v1 E8 // v1.0 E9: bones fold into gold
 import './gear.css';
 
 /**
@@ -87,17 +88,14 @@ const bonesHave = bonesHeldUi;
 const priceText = (bones: number, gold: number) => (merged() ? `${abbreviate(bones + gold)} gold` : `${abbreviate(bones)} bones · ${abbreviate(gold)} gold`);
 const MONEY = { get bones() { return merged() ? 'gold' : 'bones'; }, gold: 'gold', gems: 'gems' } as const;
 
+/* E8's caps (engine/caps.ts, behind featureOn('caps'); no caps while off). BlacksmithScreen reads gearLevelCapFor from here. */
+export { gearLevelCapFor };
 /*
- * E8's caps (engine/caps.ts on claude/v1-e8, behind featureOn('caps'); null/false/Infinity while off). Until it reaches
- * this branch's base these stubs stand in with E8's exact names and shapes and today's rule (no caps). The swap is one line:
- *   import { gearGradeCap, gearGradeOpen, gearLevelCapFor, itemFrozen, whyCapped } from '../engine/caps';
+ * E1b's soft wall (engine/progression.ts on claude/v1-features; '' unless econ v2 is on). Until it reaches this
+ * branch's base this stub stands in with E1b's name and shape. The swap is one line:
+ *   import { softWall } from '../engine/progression';
  */
-type CapKind = 'gearGrade' | 'gearLevel';
-const whyCapped = (_c: CompanyState, _kind: CapKind, _want?: string | number): string | null => null;
-const itemFrozen = (_c: CompanyState, _item: Pick<ItemInstance, 'level' | 'rarity'>): boolean => false;
-export const gearLevelCapFor = (_c: CompanyState, _item: Pick<ItemInstance, 'level' | 'rarity'>): number => GEAR_MAX_LEVEL; // BlacksmithScreen reads it from here
-const gearGradeOpen = (_c: CompanyState, _r: Rarity): boolean => true;
-const gearGradeCap = (_c: CompanyState): Rarity | undefined => undefined;
+const softWall = (_c: CompanyState, _track: 'gear', _id: string): { line: string } => ({ line: '' });
 /**
  * Why this item can't level here, or null (E8, tested by E8 on 0.5h at D2): an item over the dungeon's grade is frozen
  * by grade ("Rare gear opens at Dungeon 5"), else at the level cap ("Gear levels past 30 open at Dungeon 3").
@@ -180,6 +178,7 @@ function ItemDrawer({ company, item, owner, act, onClose, onAudit }: { company: 
       {forge && <button type="button" className="g6-btn primary" disabled={!!upgradeBlock} onClick={() => act(c => levelItem(c, item.uid), 'level')}>
         <span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} />{upgradeBlock && <small>{upgradeBlock}</small>}
       </button>}
+      {forge && softWall(company, 'gear', item.uid).line && <p className="k-softwall" data-soft-wall>{softWall(company, 'gear', item.uid).line}</p>}
       {forge && <button type="button" className="g6-btn" disabled={!!reforgeBlock} onClick={() => act(c => reforgeItem(c, item.uid), 'rankup')}>
         <span>{item.affix ? `Reforge ${STAT_SHORT[item.affix.stat]}` : 'Add affix'}</span><Cost bones={rerollCost} />{reforgeBlock && <small>{reforgeBlock}</small>}
       </button>}
@@ -329,6 +328,7 @@ function ItemPanel({ company, item, owner, act, onFile, demoted }: { company: Co
   const maxed = item.level >= GEAR_MAX_LEVEL;
   // E8: the dungeon's gear level cap (below Lv 100) says why and where it lifts, on the kit's lock chip.
   const capWhy = capReason(company, item);
+  const wall = softWall(company, 'gear', item.uid).line; // E1b doc 70 §3.6.2: '' unless past the price wall or Ready
   const frozen = itemFrozen(company, item);
   const block = !upgradeOpen(company) ? upgradeReason() : maxed ? `Capped: Lv ${GEAR_MAX_LEVEL} is the most gear can reach` : capWhy ? capWhy : bonesHave(company) < cost.bones ? `Need ${abbreviate(cost.bones - bonesHave(company))} more ${MONEY.bones}` : company.gold < cost.gold ? `Need ${abbreviate(cost.gold - company.gold)} more ${MONEY.gold}` : null;
   const nextOf = new Map(maxed ? [] : statRows(rescaleAffix({ ...item, level: item.level + 1 })));
@@ -345,6 +345,7 @@ function ItemPanel({ company, item, owner, act, onFile, demoted }: { company: Co
         sub={maxed ? undefined : <Cost bones={cost.bones} gold={cost.gold} />}>Upgrade</KitButton>}
     </>}>
     {forge && capWhy ? <LockChip what={capWhy} /> : forge && block && <p className="gx-why" data-why-capped={maxed || undefined}>{block}</p>}
+    {forge && wall && <p className="k-softwall" data-soft-wall>{wall}</p>}{/* E1b: the soft wall, in K1's SoftWallLine look */}
   </DetailPanel>;
 }
 
@@ -391,11 +392,13 @@ function Forge({ company, worn, act, onPick, onNotice = () => {} }: { company: C
       <ul className="g6-forge-list">{rows.map(i => {
         const m = worn.get(i.uid)!, cost = upgradeCost(i), maxed = i.level >= GEAR_MAX_LEVEL;
         const capWhy = capReason(company, i); // E8
+        const wall = softWall(company, 'gear', i.uid).line; // E1b
         const can = !maxed && !capWhy && bonesHave(company) >= cost.bones && company.gold >= cost.gold;
         return <li key={i.uid} className="g6-forge-row" style={rarityStyle(i.rarity)}>
           <button type="button" className="g6-forge-item" onClick={() => onPick(i.uid)} aria-label={`${gearDef(i.defId).name} details`}>
             <GearIcon defId={i.defId} rarity={i.rarity} />
-            <span className="g6-forge-copy"><b>{gearDef(i.defId).name}</b><small><span className="g6-mini"><MonsterSprite look={m.look} type={m.type} /></span>{monsterName(m)} · Lv {i.level}</small></span>
+            <span className="g6-forge-copy"><b>{gearDef(i.defId).name}</b><small><span className="g6-mini"><MonsterSprite look={m.look} type={m.type} /></span>{monsterName(m)} · Lv {i.level}</small>
+              {wall && <small className="k-softwall" data-soft-wall>{wall}</small>}</span>
           </button>
           <button type="button" className="g6-btn compact" disabled={!can} onClick={() => act(c => levelItem(c, i.uid), 'level')} aria-label={`Upgrade ${gearDef(i.defId).name}`}>
             {maxed ? <span>Max</span> : capWhy ? <><span>Capped</span><small>{capWhy}</small></> : <><span>Upgrade</span><Cost bones={cost.bones} gold={cost.gold} /></>}
