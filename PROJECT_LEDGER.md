@@ -6101,3 +6101,22 @@ Each commit must include at least one new change marker. Include date/time with 
   - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
+
+<!-- change: 20261226-claude-v1-q1-001 -->
+### 20261226-claude-v1-q1-001 — Q1 playtest bot: the reusable harness and the v0.31.0 baseline (17 ranked findings)
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q1 (doc 78 §1.4). Branch `claude/v1-q1` from `claude/v1-build` 3afb784. No product code changed.
+- **Harness** `tests/e2e/playtest/`. A first-timer bot plays the built game at 390×844 with touch and records a shot plus one line per step. Modes: `new` (by hand, 20 player minutes), `auto` (Auto-continue at 4×) and `golden` (each save: what next, can I find it, does it pay off). It uses a seeded company (`q1-baseline`) and clock control for idle time, pocketing the phone for 1 hour. It is report-only and asserts nothing. See its README.
+- **Baseline** `docs/qa/v1/00_BASELINE.md`, with shots in `docs/qa/v1/shots/00/` and journals in `docs/qa/v1/journals/00/`. The top findings:
+  - Q1-001: after a loss, the red button retries the same raid; the diagnosed fix is the small teal button. The hand run lost the Champion raid 3× with 1,750 gold unspent.
+  - Q1-002: new hires post to the Final boss, so the Mini-boss stays empty from minute 0.
+  - Q1-003: Defend's "Boss room empty" never names the room.
+  - Q1-004: the NOW card asks for a move from an empty break room.
+  - Q1-005: Auto chains raids over the fixable loss. It pauses only after 3 losses, and even then the fix is secondary.
+  - Q1-006: when D2 opens, three instructions disagree.
+  - Q1-007: a greyed-out memo option is badged as Auto's pick.
+  - Q1-008: no "what next" helper.
+  - Q1-009: the wallet pill swaps Souls for Gems in the Tavern.
+  - Q1-010: the HQ wall of 12 locked departments.
+  - Then Town labels, unexplained numbers, Red Tape after the roll, idle monsters missed by the advice, monster titles colliding with rank names, long hand raids at 1×, and an unconfirmed missing away sheet.
+- Each finding names its owning stream. The top 10 were handed to the lead.
+- **Evidence:** run (a) 9 raids (5 won), D1 cleared at minute 16.7. Run (b) 14 raids (5 won), D1 cleared at minute 14.5 with 3 monsters. Seven golden saves; no page errors or sideways scroll in any run. tsc/vitest were not run: no product, engine or suite file changed. [Work log](worklogs/claude/20261226-claude-v1-q1-001.md).
