@@ -9505,6 +9505,18 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-k1-020 — V04App mounts the Defend best-fix chip (lead-owned, one line)
 - Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit for the lead-owned file.
 - `DefendRiskFix` is mounted after `DefendFix`; the gates are those of k1-019. [Work log](worklogs/claude/20261226-claude-v1-k1-020.md).
+
+<!-- change: 20261226-claude-v1-i1-019 -->
+### 20261226-claude-v1-i1-019 — E6's good_stop gate on the stop cue (ui/ux2/StopCue.tsx), lead-cleared integration commit
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`. `stopReason` returns null while `introAllows(c, 'good_stop')` is false (Dungeon 1 walkthrough, until b11); no change outside the walkthrough. New tests/i1-good-stop-gate.test.ts.
+- Gates: tsc 0; vitest 3,419 passed, 0 failed; phone e2e 82 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-019.md).
+
+<!-- change: 20261226-claude-v1-i1-020 -->
+### 20261226-claude-v1-i1-020 — I1: Risky fix on the Defend dock (K1) and Dungeons row (S7), S2 loss primary and 48 px plates, S4 goals_strip, S6 one bestFix source
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged K1 (a9bc327, lead-file commit), S7 (d3ec578), S2 (c229abf2), S4 (0c5a7ba5) and S6 (8dfe0bd). V04App imports and one test conflict resolved by keeping both sides.
+- Gates: tsc 0; vitest 3,419 passed, 0 failed, 189 skipped; phone e2e 82 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-020.md).
+
 <!-- change: 20261226-claude-v1-s5-024 -->
 ### 20261226-claude-v1-s5-024 — S5 for R5: Remodel, a tap selects and shows info, buttons act (Q1 items 4–5)
 - Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
@@ -9614,3 +9626,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-039 — I2 wiring: merge claude/v1-build d9bb42e (single base)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `d9bb42e` (fast-forwarded by the lead to claude/v1-demo, containing every branch). Only the ledger conflicted; the merged tree is identical to v1-build's (`git diff --quiet HEAD origin/claude/v1-build`). Gates: tsc 0; vitest 264 files / 3543 passed / 189 skipped / 0 failed. LONG_GUARDS: 68 passed, 1 FAILED, from the base itself: tests/v10-balance.test.ts "every envelope opened (greedy directives): the continuous and idle guards still hold", `expect(cont.ratio).toBeLessThanOrEqual(1.2)` received 1.3 (deterministic; reproduced alone). Reported to the lead and Q2; not reverted, since the tree equals the single base. [Work log](worklogs/claude/20261226-claude-v1-i2-039.md).
+<!-- change: 20261226-claude-v1-i1-021 -->
+### 20261226-claude-v1-i1-021 — I1: claude/v1-build d9bb42ef (S5, S2, S7, H1-010 with DEMO-1's reconciliation) into claude/v1-ui
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead. v1-ui is now v1-build plus the good_stop gate (i1-019).
+- Gates: tsc 0; vitest 3,545 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build d9bb42ef: the spec taps the preview hub button, which Q1-020 hides on the 20h save's raid result; reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-021.md).
