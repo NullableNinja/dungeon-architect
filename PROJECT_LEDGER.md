@@ -6122,3 +6122,38 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
 - LONG_GUARDS balance + replay: 62/62 passed (8 min 24 s). Full suite: 2,572 passed, 180 skipped (gated), 13 todo, 0 failed. tsc 0.
 - Adds `tools/sim/q2Report.sim.ts` (Q2_REPORT=1), which prints the values the long guards assert. [Work log](worklogs/claude/20261226-claude-v1-q2-004.md).
+
+<!-- change: 20261226-claude-v1-build-002 -->
+### 20261226-claude-v1-build-002 — doc 78 §1.5: about 38 build sessions, two integration tiers, a 22-day target
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy: "Double the agents again. I really want a working version of this in less than 22 days."
+- Doc 78 now has:
+  - a target of about 2027-01-16;
+  - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
+  - new build sessions replacing the design-only sessions, which declined src/ work;
+  - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-econ-v2-001 -->
+### 20261226-claude-econ-v2-001 — Economy v2 PROPOSAL: every dungeon pays more, money smokes the next one, the investors are visible (doc 70)
+- Date: 2026-12-26 UTC. Actor: Claude (economy designer, at the lead's request). Branch `claude/economy-v2`; base `7e901f9` (v0.30.0). Status: **PROPOSAL, awaiting Tommy.** No shipped value changed.
+- Measured (realistic driver, 8 seeds, 40 h): gold/min ×1.37 a dungeon from D8 to D28, and the cost to be ready ×1.37 too. So every dungeon D5–D28 takes ~75–100 min. The buyout opens at ~7 h, and the first sale that doubles the bonus is at D12 / 17 h. Tommy's reading confirmed.
+- Options:
+  - A: Raises, ×1.6 a dungeon.
+  - B: Branch ladder at ×1.9, levels ×1.10.
+  - **B2: Branch ladder at ×1.9, levels as built (×1.06); hero ×1.5 past D4; partners ⌊(D−3)^2.2⌋ at +3%.** Recommended: 8–12 h win 91.6% / 82.7%; wall at D27 (30–40 h 52.5%); first doubling sale 9.3 h at D8 (+102%); idle 1.04× continuous; branches 37.5% of gold.
+  - C: Full tycoon, ×2.2.
+- Proposed rule changes (⚑ in doc 70): new bands replace doc 41's 55–70% (smoke 75–92%, wall 45–70%, seller ≤ 80%, first doubling sale by 12 h); the doc 44 guards to re-rule are listed in §4.
+- Built (off): `engine/econV2.ts` switch (pot, tickets, Supply Crate, branch base split at D4), read by data05/treasury/branchRules. The simulator gets `marcus.ts` `onBook` and `sell: 'bonus2x'`, plus the `tools/sim/proposals/economy-v2/` harness. Test: `tests/econv2-flag.test.ts`.
+- Gates: tsc 0; vitest 2544 passed / 0 failed; build OK. [Doc 70](docs/70_ECONOMY_V2.md), [tables](docs/econ-v2/tables.md), [work log](worklogs/claude/20261226-claude-econ-v2-001.md).
+
+<!-- change: 20261226-claude-v1-e1-001 -->
+### 20261226-claude-v1-e1-001 — E1b: economy v2 selector contract frozen (engine/progression.ts), behind ECON_V2
+- Date: 2026-12-26 UTC. Actor: Claude (E1b, economy v2 build). Branch `claude/v1-e1`, base `54f5d38` plus a merge of `claude/economy-v2`.
+- Frozen pure selectors, for other streams to code against: `levelCost(state, track, id, level)`, `softWall(state, track, id)`, `readyForNext(state)`, `partnersEstimate(state)`. One curve over six tracks (rank, trap, crew, gear, branch, remodel) at a magnitude a dungeon (D1 hundreds–thousands … D5 trillions, tapered past D13, always finite).
+- Off (shipped) the game is unchanged; `buyoutShares`/`shareMult` read option C partner numbers only when on. Option C numbers are placeholders until the economy designer sends them.
+- Gates: tsc 0; vitest 2589 passed / 180 skipped / 0 failed. Test: `tests/progression.test.ts`. [Work log](worklogs/claude/20261226-claude-v1-e1-001.md).
+
+<!-- change: 20261226-claude-v1-e1-002 -->
+### 20261226-claude-v1-e1-002 — E1b: the magnitude curve per the lead's decision (×100, ×100, ×1,000 to D13, then ×10)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`.
+- `ECON_V2.curve`: D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions, D5 trillions, D13 ≈ 1e36, D200 ≈ 1e223. Finite with no big-number library. Still behind the switch, which ships off.
+- Gates: tsc 0; vitest 2589 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-002.md).

@@ -3,6 +3,7 @@ import { EMPIRE_RULES, branchHirePrice, branchLevelPrice } from './branchRules';
 import { ORIGINAL_THEME_IDS, THEME_IDS } from './types';
 import { themeText } from './content05'; // doc 57: dungeonName finds the theme a name belongs to
 import { finiteCap } from './finite'; // v0.9.2 R-002
+import { ECON_V2, tierStep } from './econV2'; // economy v2 proposal (docs/70), off
 import { ECON, LITE_R6, SHIPPED, staffForBonus } from './econFlag'; // Package B Lite + R6
 
 /** v0.5 Raid Board tuning (DEC-038). Every number lives here; the economy simulator checks the pacing targets. */
@@ -120,10 +121,12 @@ export const championMultFor = (n: number) => (n <= RAID.championEarlyDungeons ?
 /** v0.8 WP-01: attack/defence multiplier for `stacks` party Winded stacks (capped at windedMax). */
 export const windedMult = (stacks = 0) => 1 - RAID.windedPct / 100 * Math.max(0, Math.min(RAID.windedMax, Math.floor(stacks)));
 // end v0.8 WP-15 / WP-01
-export const raidPot = (n: number, raid: number, champion: boolean) => finiteCap(Math.round(RAID.potBase * RAID.potDungeonGrowth ** (n - 1) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1)));
+/** Dungeon n's raid-gold step over Dungeon 1 (economy v2 proposal, docs/70: today's `potDungeonGrowth`^(n − 1) while off). */
+export const potStep = (n: number) => tierStep(n, RAID.potDungeonGrowth, ECON_V2.potLateGrowth);
+export const raidPot = (n: number, raid: number, champion: boolean) => finiteCap(Math.round(RAID.potBase * potStep(n) * (1 + RAID.potRaidGrowth * (raid - 1)) * (champion ? RAID.championPot : 1)));
 /** v0.9: dungeon n's raid income per hour: its first-raid pot at the design raid length (deterministic, no state). */
 export const raidIncomePerHour = (n: number) => raidPot(n, 1, false) * 60 / RAID.raidMinutesTarget;
-export const ticketGold = (n: number) => Math.round(RAID.ticketBase * RAID.potDungeonGrowth ** (n - 1));
+export const ticketGold = (n: number) => Math.round(RAID.ticketBase * potStep(n));
 export const heroLevel = (n: number, raid: number) => 1 + 4 * (n - 1) + (raid - 1);
 
 // ---------- stations ----------
