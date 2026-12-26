@@ -14,7 +14,7 @@ import { BattleIntro } from './BattleControls'; // v0.10 battle controls
 import { redTapeRaid, type Nudge } from '../engine/redTape'; // v0.9 WP-02
 import { NudgeBar, RedTapeCount, RedTapeIcon, RedTapeSnip, spentRedTape } from './RedTape'; // v0.9 WP-02
 import { RAID, partiesToClear, roomSlots } from '../engine/data05'; // v0.8 WP-01: RAID
-import { abbreviate, fullAmount } from '../engine/format';
+import { abbreviate } from '../engine/format';
 import { Odometer } from './system/Odometer'; // Package D §6: the raid wallet rolls
 import { RaidDie, rollTiming, useHoldToRoll } from './dice/RaidDie'; // Package D §8: roll to landing
 import { reducedMotion } from './system/feel';
@@ -424,8 +424,8 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   </div>;
 }
 
-/** S2: HP as the prototypes print it: in full up to 99,999, then abbreviated. */
-export const hpNum = (n: number) => (Math.abs(n) < 100_000 ? fullAmount(n) : abbreviate(n));
+/** S2: HP through the game formatter (K, M, B, T … suffixes; I1 hold: no raw numbers). */
+export const hpNum = (n: number) => abbreviate(n);
 const rolls = (n: number) => (n <= 1 ? (n === 1 ? 'the next roll' : 'now') : `${n} rolls`);
 const lead = (r: RaidState) => { const up = heroesAlive(r); return up.length === 1 ? up[0]!.name.split(/\s+/)[0]! : 'the party'; };
 

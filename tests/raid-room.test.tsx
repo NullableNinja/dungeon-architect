@@ -17,6 +17,7 @@ import { dungeonOf, layoutOf, newDungeon, type BoardTile } from '../src/v04/engi
 import { shapeFamily, type ShapeId } from '../src/v04/engine/board';
 import { choosePath, rollDie, startRaid } from '../src/v04/engine/raid';
 import { skillText } from '../src/v04/engine/content05';
+import { abbreviate } from '../src/v04/engine/format';
 import { arrange } from '../src/v04/engine/simulate';
 import { RaidView, type Autopilot } from '../src/v04/ui/RaidView';
 import { BoardStage, FAMILY, STOP, UNIT, overviewCamera, placeStyle, project, type Camera } from '../src/v04/ui/board/BoardStage';
@@ -50,7 +51,7 @@ describe('the raid column: nothing is lost, it folds around the board', () => {
     expect(open.getAttribute('aria-haspopup')).toBe('dialog');
     expect(open.getAttribute('data-coach')).toBe('raid.party');
     const hp = c.raid!.heroes.reduce((t, h) => t + Math.max(0, h.hp), 0);
-    expect(open.querySelector('[data-party-hp]')!.textContent).toContain(`${hp.toLocaleString('en-US')} HP`);
+    expect(open.querySelector('[data-party-hp]')!.textContent).toContain(`${abbreviate(hp)} HP`);
     expect(open.textContent).toMatch(/Down (all \d+|\S+) before the Final boss/);
     expect(strip.querySelectorAll('.v5-hero-chip')).toHaveLength(c.raid!.heroes.length);
     expect(strip.querySelectorAll('.rr-hp > i')).toHaveLength(c.raid!.heroes.length);

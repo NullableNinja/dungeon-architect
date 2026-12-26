@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import type { BattleEvent, BattleResult } from '../engine/battle';
-import { abbreviate, fullAmount } from '../engine/format';
+import { abbreviate } from '../engine/format';
 import { classText, monsterText } from '../engine/content';
 import { skillText } from '../engine/content05';
 import { CLASSES, MONSTERS } from '../engine/data';
@@ -21,8 +21,8 @@ import { incidentLine } from '../engine/linePools'; // v1.0 W7 second pass
 import { SESSION_LINES } from '../engine/lineBag';
 
 let battleSeq = 0;
-/** S2: HP in full up to 99,999, then abbreviated (as the raid HUD prints it). */
-const hpNum = (n: number) => (Math.abs(n) < 100_000 ? fullAmount(n) : abbreviate(n));
+/** S2: HP through the game formatter (K, M, B, T … suffixes). */
+const hpNum = (n: number) => abbreviate(n);
 
 type BattleUnit = BattleResult['units'][number];
 interface Float { key: string; unit: number; text: string; kind: 'damage' | 'crit' | 'heal' | 'miss' | 'status'; status?: StatusId }
