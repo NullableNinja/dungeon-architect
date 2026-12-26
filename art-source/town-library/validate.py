@@ -4,6 +4,7 @@
 Legacy T assets accept the shipped processor output. Repaint S runtime files are either the full-size lossless
 handoff or the art processor's output (tools/process-v05-art.py). A repainted id replaces every legacy T row of that
 id, so its old canvas never mixes with the new one; legacy-only ids stay until the runtime stops using them.
+An explicit --batch can also review a staged repaint catalog before it is folded into the canonical batch sequence.
 
 Tileable S strips also pass a seam test on a 512 px crop centred on the wrap (TOWN_ART_REQUEST section 4): in every
 32 px band of opaque, textured paint, the detail within 32 px of the join must keep at least half the detail of the
@@ -398,6 +399,7 @@ def check_repaint_runtime(record, source, path):
         assert output.format == "WEBP", (path, "expected WebP")
         assert not getattr(output, "is_animated", False), (path, "provide frame files, not an animated container")
         if not lossless_webp(path):
+            assert path.parent != REPO / RUNTIME / "repaint", (path, "staged handoffs must be lossless WebP")
             if record["layer"] == "base":
                 assert output.size == source.size, (path, "processed base changed size")
                 alpha = output.convert("RGBA").getchannel("A")
@@ -417,10 +419,17 @@ def check_repaint_runtime(record, source, path):
             path, "runtime visible colors differ from master")
 
 
+def master_path(record):
+    runtime = Path(record["file"])
+    folder = LIBRARY / record["id"]
+    if runtime.parent == RUNTIME / "repaint":
+        folder /= "repaint"
+    return folder / f"{runtime.stem}.png"
+
+
 def check_entry(record):
-    file, name = record["file"], record["id"]
-    path = REPO / file
-    master = LIBRARY / name / f"{path.stem}.png"
+    path = REPO / record["file"]
+    master = master_path(record)
     with Image.open(master) as source:
         source.load()
         if record["batch"] in REPAINT_BATCHES:
@@ -438,6 +447,36 @@ def check_tree(expected_files, actual_files, label):
     assert not missing and not unexpected, (label, {"missing": missing, "unexpected": unexpected})
 
 
+def check_rows(entries, inventory):
+    assert len(entries) == len(inventory), "manifest file count differs from the Town inventory"
+    for record, reference in zip(entries, inventory, strict=True):
+        if reference["batch"] in REPAINT_BATCHES:
+            assert record.get("edge") is False, (record["file"], "edge must be false for repaint art")
+            check_repaint_geometry(record)
+            record = record | {"emblem": None, "door": None}
+        assert record == reference, (record, "manifest row differs from the Town asset and layer inventory", reference)
+
+
+def staged_rows(delivered):
+    folder = LIBRARY / "repaint"
+    catalogs = {batch: folder / f"manifest-{batch.lower()}.json" for batch in REPAINT_BATCHES}
+    extra = set(folder.glob("manifest*.json")) - set(catalogs.values())
+    assert not extra, ("unexpected repaint manifest", sorted(extra))
+    staged = []
+    for batch, catalog in catalogs.items():
+        if not catalog.exists():
+            continue
+        assert batch not in delivered, (catalog, "batch is already in the canonical manifest")
+        manifest = json.loads(catalog.read_text(encoding="utf-8"))
+        assert set(manifest) == {"schemaVersion", "library", "entries"}, (catalog, "invalid manifest keys")
+        assert manifest["schemaVersion"] == 2 and manifest["library"] == "town", (catalog, "invalid manifest header")
+        inventory = [row | {"file": (RUNTIME / "repaint" / Path(row["file"]).name).as_posix()}
+                     for row in expected(batch)]
+        check_rows(manifest["entries"], inventory)
+        staged.extend(manifest["entries"])
+    return staged
+
+
 def validate(batch):
     manifest = json.loads((LIBRARY / "manifest.json").read_text(encoding="utf-8"))
     assert set(manifest) == {"schemaVersion", "library", "entries"}, "invalid manifest keys"
@@ -448,26 +487,28 @@ def validate(batch):
     repainted_ids = {row["id"] for row in entries if row["batch"] in REPAINT_BATCHES}
     delivered |= {key for key in LEGACY_BATCHES if "S1" in delivered
                   and {row["id"] for row in expected(key)} <= repainted_ids}
-    assert delivered and delivered == set(BATCHES[:len(delivered)]), "publish complete batches in T1–T3, S1–S3 order"
+    assert delivered and delivered == set(BATCHES[:len(delivered)]), f"publish complete batches in order: {', '.join(BATCHES)}"
     assert manifest["schemaVersion"] == (2 if "S1" in delivered else 1), "invalid manifest schema version"
-    assert batch is None or batch in delivered, f"{batch} has not been delivered"
     authored = [row for key in BATCHES if key in delivered for row in expected(key)]
     # A repainted id replaces all of its legacy T rows (a part the repaint drops, such as the T1 Tavern's mug, was
     # drawn on the old canvas and cannot sit on the new one). Legacy-only ids stay until the runtime stops using them.
     repainted = {row["id"] for row in authored if row["batch"] in REPAINT_BATCHES}
     inventory = [row for row in authored if row["batch"] in REPAINT_BATCHES or row["id"] not in repainted]
-    assert len(entries) == len(inventory), "manifest file count differs from the combined Town inventory"
-    for record, reference in zip(entries, inventory, strict=True):
-        if reference["batch"] in REPAINT_BATCHES:
-            assert record.get("edge") is False, (record["file"], "edge must be false for repaint art")
-            check_repaint_geometry(record)
-            record = record | {"emblem": None, "door": None}
-        assert record == reference, (record, "manifest row differs from the Town asset and layer inventory", reference)
+    check_rows(entries, inventory)
     check_tree({row["file"] for row in inventory},
                {path.relative_to(REPO).as_posix() for path in (REPO / RUNTIME).glob("*.webp")}, "Town runtime files")
     masters = {f'{row["id"]}/{Path(row["file"]).stem}.png' for row in inventory}
     check_tree(masters, {path.relative_to(LIBRARY).as_posix() for path in LIBRARY.glob("*/*.png")}, "Town masters")
-    selected = [row for row in entries if batch is None or batch == row["batch"]]
+
+    staged = staged_rows(delivered)
+    check_tree({row["file"] for row in staged},
+               {path.relative_to(REPO).as_posix() for path in (REPO / RUNTIME / "repaint").glob("*.webp")},
+               "staged Town runtime files")
+    check_tree({master_path(row).relative_to(LIBRARY).as_posix() for row in staged},
+               {path.relative_to(LIBRARY).as_posix() for path in LIBRARY.glob("*/repaint/*.png")},
+               "staged Town masters")
+    selected = entries if batch is None else [row for row in entries + staged if row["batch"] == batch]
+    assert selected, f"{batch} has not been delivered"
     footprints = {}
     previous = defaultdict(set)
     for row in selected:
@@ -480,8 +521,8 @@ def validate(batch):
             assert alpha == footprints[asset][0], (name, "lit silhouette differs from base")
             assert pixels != footprints[asset][1], (name, "lit layer is identical to base")
             if row["batch"] in REPAINT_BATCHES:
-                stem = lambda layer: LIBRARY / name / f"{name}-{layer}.png"
-                with Image.open(stem("base")) as base, Image.open(stem("lit")) as lit:
+                lit_path = master_path(row)
+                with Image.open(lit_path.with_name(f"{name}-base.png")) as base, Image.open(lit_path) as lit:
                     check_lit_glow(base, lit, row["file"])
         elif layer == "animated":
             assert pixels not in previous[asset, part], (name, part, "duplicate frame")

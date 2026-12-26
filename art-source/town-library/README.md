@@ -52,6 +52,8 @@ Three more places on the street, built exactly like S4's `events`: painted paper
 **Delivery:**
 - Branch `codex/town-s5`, either canonical or staged (`repaint/manifest-s5.json`; `compose_repaint.py` folds it).
 - `python3 -I art-source/town-library/validate.py --batch S5 --strict` must print `PASS: 6 files`.
+  The batch check also reads staged masters and lossless WebPs. The canonical manifest keeps its batch order,
+  so fold S5 into it after S4 is present.
 - A contact sheet `gallery/s5-street.webp` with the three facades beside S1's Tavern and Head Office on the road, unlit and lit, and each in the A4 phone crop.
 - A ledger entry and a work log.
 

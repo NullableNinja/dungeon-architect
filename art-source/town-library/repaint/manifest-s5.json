@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "library": "town",
+  "entries": [
+    {
+      "file": "src/v04/art/v05/town/repaint/store-base.webp",
+      "id": "store",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S5",
+      "edge": false,
+      "emblem": {
+        "x": 253,
+        "y": 330,
+        "w": 93,
+        "h": 132
+      },
+      "door": {
+        "x": 48,
+        "y": 680,
+        "w": 130,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/store-lit.webp",
+      "id": "store",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S5",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/bestiary-base.webp",
+      "id": "bestiary",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S5",
+      "edge": false,
+      "emblem": {
+        "x": 242,
+        "y": 470,
+        "w": 118,
+        "h": 160
+      },
+      "door": {
+        "x": 253,
+        "y": 680,
+        "w": 96,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/bestiary-lit.webp",
+      "id": "bestiary",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S5",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/endless-base.webp",
+      "id": "endless",
+      "layer": "base",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S5",
+      "edge": false,
+      "emblem": {
+        "x": 409,
+        "y": 304,
+        "w": 117,
+        "h": 203
+      },
+      "door": {
+        "x": 222,
+        "y": 680,
+        "w": 155,
+        "h": 190
+      }
+    },
+    {
+      "file": "src/v04/art/v05/town/repaint/endless-lit.webp",
+      "id": "endless",
+      "layer": "lit",
+      "part": null,
+      "frame": null,
+      "w": 600,
+      "h": 900,
+      "batch": "S5",
+      "edge": false,
+      "emblem": null,
+      "door": null
+    }
+  ]
+}
