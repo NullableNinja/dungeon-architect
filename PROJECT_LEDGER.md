@@ -6328,3 +6328,16 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-004 -->
 ### 20261226-claude-v1-s2-004 — S2: one deep-red primary while the first-raid card is up
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2). Roll steps back to the tab surface while Open the doors is on screen. [Work log](worklogs/claude/20261226-claude-v1-s2-004.md).
+
+<!-- change: 20261226-claude-v1-s5-003 -->
+### 20261226-claude-v1-s5-003 — S5: the rank-cap lock on E8's caps shape
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- `ui/hq/caps.ts` stubs E8's `capFor`, `rankCapped`, `whyCapped`, `capRow` and `capDungeon` with today's rule. It derives the "Rank cap N · rises at Dungeon M" chip (doc 70 §3.6.5) and becomes one import when E8 merges.
+- Gates: tsc 0; vitest 2,581 passed and 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-s5-003.md).
+
+<!-- change: 20261226-claude-v1-s5-004 -->
+### 20261226-claude-v1-s5-004 — S5: HQ design notes from I1 (paper Partners card, collapsed locks, one lock wording)
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The Partners card stays on paper, with only Review in mustard. Locked inner rooms collapse to "N more open as you go deeper", and locks are no longer red. Locks read "Opens at Dungeon N" throughout.
+- Dropping the quick-link chips waits on I1, because shared navigation tests use those ids.
+- Gates: tsc 0; vitest 2,581 passed and 180 skipped; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-004.md).
