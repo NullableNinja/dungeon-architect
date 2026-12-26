@@ -7082,3 +7082,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - HQ and Boardroom locks now say "Opens when you clear Dungeon N", "Opens after 5 wins in Dungeon 4" and "First offer when you clear Dungeon 5", in place of "Opens at Dungeon N", which read oddly while already in that dungeon (E8 via I1).
 - Gates: tsc 0; vitest 2,685 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-015.md).
+
+<!-- change: 20261226-claude-v1-s5-016 -->
+### 20261226-claude-v1-s5-016 — S5 for R5: Branch Offices on the Lane 4 layout
+- Date: 2026-12-26 UTC. Actor: Claude (S5, covering R5). Branch: claude/v1-s5 → I1.
+- The room has a summary with "N without", income by dungeon, the All / Affordable / No supervisor filter, one status per row with a bar to the next ×2, and a fold past 8.
+- Level all states what it buys before it is pressed, beside the payback chip. Buy buttons are paper.
+- **Gates:** tsc 0; vitest 2,689 passed, 180 skipped and 2 failed (the claude/v1-ui base failures); phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-016.md).
