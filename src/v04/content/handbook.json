@@ -147,20 +147,20 @@
     {
       "id": "stars",
       "title": "Performance Stars",
-      "body": "Each party can earn up to 3 stars: Repelled (a win), Nothing stolen, and Under par (downed by the par turn). A loss can still earn Damage report when your crew took them below 50% HP. The star track on the Dungeons header files performance reviews at 6, 15 and 24 stars, each with a crate and one of three perks for that dungeon, and opens star chests at 10, 20 and 30. Nothing expires.",
+      "body": "Each party can earn up to 3 stars: Repelled (a win), Nothing stolen, and Under par (downed by the par turn). A loss can still earn Damage report when your crew took them below 50% HP. From Dungeon 4, the star track on the Dungeons header files performance reviews at 9, 18 and 27 stars, each with a crate and one of three perks for that dungeon, and opens star chests at 10, 20 and 30. Nothing expires.",
       "example": "Win without losing a coin: 2 stars. Down them by the par turn as well: the third. Auditors love a hat-trick."
     },
     {
       "id": "hostile_takeover",
       "title": "Hostile Takeover",
-      "body": "A Special Project, from the Dungeons board. One corporate raider walks your best dungeon for 3 laps. Every HP your traps and crew knock off is banked; milestones at 10, 25, 50, 75 and 100% of his HP pay supply, rare and legendary crates. You cannot lose. Each run uses a Board approval: you hold 3 at most and get 1 back a day.",
+      "body": "A Special Project, from the Dungeons board. One corporate raider walks your best dungeon for 3 laps. Every HP your traps and crew knock off is banked; milestones at 10, 25, 50, 75 and 100% of his HP each pay a crate (3 supply, then 2 rare). You cannot lose. Each run uses a Board approval: you hold 3 at most and get 1 back a day.",
       "example": "Knock 52% off him and the 10, 25 and 50% crates are yours. He calls it a strategic retreat."
     },
     {
       "id": "overtime_shifts",
       "title": "Overtime shifts",
       "body": "A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: 3 at most, 1 back a day. Not to be confused with a battle’s Overtime.",
-      "example": "Floor 8 pays more than floor 7 and hits harder. Clock out after floor 7 and keep all of it. Nobody asks you to stay late."
+      "example": "Floor 8 brings a crate and hits harder. Clock out after floor 7 and keep all of it. Nobody asks you to stay late."
     }
   ],
   "coach": [

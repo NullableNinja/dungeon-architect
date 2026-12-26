@@ -1,4 +1,5 @@
 import { PAGE_IDS as ALBUM_PAGES, claimablePages, pageProgress } from '../../engine/album';
+import { PROJECTS } from '../../engine/projects'; // FQ-01
 import { BUYOUT, deepestCleared } from '../../engine/buyout';
 import { CAREER_UNLOCK_LEVEL } from '../../engine/careers';
 import type { CompanyState } from '../../engine/company';
@@ -211,25 +212,19 @@ export const PAGE_FEATURE: Partial<Record<PageId, FeatureId>> = {
   silent_partners: 'buyout', intel_division: 'site_visits', market_research: 'site_visits', contract_terms: 'site_visits', hall_of_records: 'site_visits',
 };
 /**
- * v1.0 B7 (docs/43 C6): Package A's pages, written before the features exist. Each waits for the first of its FeatureIds
- * that Package A adds to FEATURE_IDS (engine/unlocks.ts) and then opens with that department like any other page.
- * Until then it is hidden: not in the Contents, not "Opens after …".
+ * FQ-01 (docs/audits/2026-12-26-v029-final-qa.md): Package A shipped without FeatureIds, so its split pages (stars,
+ * hostile_takeover, overtime_shifts) follow its own gates: Stars count from the first raid; Special Projects open at the
+ * Dungeon `PROJECTS.opensAt` clear. The engine-read duplicates written alongside them are retired from the Contents.
  */
-export const PENDING_PAGE_FEATURES: Partial<Record<PageId, readonly string[]>> = {
-  stars: ['stars'], hostile_takeover: ['hostile_takeover', 'projects'], overtime_shifts: ['overtime', 'projects'],
-};
-/** The FeatureId a pending page waits for, once it exists (`known` defaults to the live FEATURE_IDS; tests pass their own). */
-export function pendingFeatureOf(id: PageId, known: readonly string[] = FEATURE_IDS): FeatureId | null {
-  return (PENDING_PAGE_FEATURES[id]?.find(f => known.includes(f)) as FeatureId | undefined) ?? null;
-}
-/** Whether a page is left out of the Handbook: a Package A page whose feature does not exist yet, or is not open yet. */
-export function pageHidden(c: CompanyState | undefined, id: PageId, known: readonly string[] = FEATURE_IDS): boolean {
-  if (!PENDING_PAGE_FEATURES[id]) return false;
-  const f = pendingFeatureOf(id, known);
-  return !f || (!!c && !isUnlocked(c, f));
+export const RETIRED_PAGES: readonly PageId[] = ['performance_stars', 'special_projects'];
+const PROJECT_PAGES: readonly PageId[] = ['hostile_takeover', 'overtime_shifts'];
+/** Whether a page is left out of the Handbook (a retired duplicate). */
+export function pageHidden(_c: CompanyState | undefined, id: PageId): boolean {
+  return RETIRED_PAGES.includes(id);
 }
 /** "Opens after Dungeon 3" while a page's department is still closed (it would spoil the rollout), else null. */
 export function pageLock(c: CompanyState, id: PageId): string | null {
+  if (PROJECT_PAGES.includes(id)) return deepestCleared(c) >= PROJECTS.opensAt ? null : `Opens after Dungeon ${PROJECTS.opensAt}`; // FQ-01
   const f = PAGE_FEATURE[id];
   return f && !isUnlocked(c, f) ? opensAtLabel(f) : null;
 }

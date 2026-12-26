@@ -44,8 +44,8 @@ export const V1_SITE_VISIT_PAGE_IDS = ['site_visits'] as const;
 export const PKG_A_PAGE_IDS = ['performance_stars', 'special_projects', 'petty_cash'] as const;
 /**
  * v1.0 B7 (docs/43 C6): the systems that shipped without a page (the Town, Package C's Branch Offices and Silent
- * Partners, board shapes and Renovate, Arrange posts, the Competitor Analysis meta), then Package A's three, which stay
- * hidden until their feature exists (`PENDING_PAGE_FEATURES` in ./seen).
+ * Partners, board shapes and Renovate, Arrange posts, the Competitor Analysis meta), then Package A's three, which open
+ * with Package A's own gates; their engine-read duplicates are retired (FQ-01, `RETIRED_PAGES` in ./seen).
  */
 export const V1_EXPLAIN_PAGE_IDS = ['town', 'branch_offices', 'silent_partners', 'board_shapes', 'staffing_board', 'intel_division', 'market_research', 'contract_terms', 'hall_of_records'] as const;
 export const PACKAGE_A_PAGE_IDS = ['stars', 'hostile_takeover', 'overtime_shifts'] as const;

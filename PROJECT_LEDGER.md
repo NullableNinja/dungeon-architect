@@ -5348,3 +5348,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged; no price change.
 - Fix: the Statement's and the LossPause card's "Do it" arm the tap shield (`-008`) after the buy, so the next fix rendered under the finger isn't bought by the same tap train.
 - Tests: new `tests/v029-rex29-03.test.tsx` failed first (each button separately), passes after; v1-ux2 17/17. [Work log](worklogs/claude/20261226-claude-final-qa-009.md).
+
+<!-- change: 20261226-claude-final-qa-010 -->
+### 20261226-claude-final-qa-010 — FQ-01: Package A's split Handbook pages show, with the engine's numbers; the duplicates retire
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, at the lead's request). Branch `claude/v1-final-qa`. Version unchanged; no rule or value change.
+- Cause: the `stars` / `hostile_takeover` / `overtime_shifts` pages waited for FeatureIds that never shipped. They are lead drafts with pre-tuning numbers (reviews 6/15/24, now 9/18/27 from D4; Takeover "legendary", now 3 supply then 2 rare).
+- Fix: they show with Package A's own gates (Stars always; Takeover/Overtime "Opens after Dungeon 6" until the Projects clear); numbers read from `STARS`/`PROJECTS` in the fallback and corrected in `handbook.json`; `performance_stars` and `special_projects` retired (`RETIRED_PAGES`); `petty_cash` stays.
+- Tests: `tests/v1-explain.test.tsx` FQ-01 failed first, passes after; Handbook suites 449/449. [Work log](worklogs/claude/20261226-claude-final-qa-010.md).

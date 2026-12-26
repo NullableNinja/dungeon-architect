@@ -190,6 +190,10 @@ PH_PAGES.push(
 );
 // v1.0 B7 (docs/43 C6): draft copy for the narrative owner; numbers read from the engine. handbook.json carries the
 // same pages in the house voice (doc 55); these are the fallback and the numbers' source of truth (tests/v1-explain).
+/** FQ-01: "9, 18 and 27". */
+const andList = (xs: readonly (number | string)[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+/** FQ-01: a crate run as "3 supply, then 2 rare". */
+const crateList = (xs: readonly string[]) => { const runs: [string, number][] = []; for (const x of xs) { const r = runs[runs.length - 1]; if (r && r[0] === x) r[1]++; else runs.push([x, 1]); } return runs.map(([k, n]) => `${n} ${k}`).join(', then '); };
 const remodelOpens = opensAtLabel('remodel').replace(/^Opens/, 'opens');
 const d2Shape = shapeFor(2), firstNode = DIVISION_NODES[0]!;
 PH_PAGES.push(
@@ -220,16 +224,17 @@ PH_PAGES.push(
   { id: 'hall_of_records', title: 'The Hall of Records',
     body: `The Records tab is your own binder: your best day, your longest Overtime past day ${VISIT.days} and your Album polaroids; then, for each rival, your best day and the most Contract Terms on a CEO win; then your best day by hero class and by agent. It is local only: no ranking, no upload, nobody else’s numbers.`,
     example: 'Reach day 34 with a ranger and the ranger row says day 34. Framed, filed and private.' },
-  // Package A (docs/proposals/pkg-A §05, §07), written ahead of the feature from the proposal; hidden until it exists.
+  // Package A (docs/proposals/pkg-A §05, §07). FQ-01: these are the pages the Handbook shows (numbers read from the engine);
+  // the engine-read duplicates performance_stars and special_projects above are retired (help/seen RETIRED_PAGES).
   { id: 'stars', title: 'Performance Stars',
-    body: 'Each party can earn up to 3 stars: Repelled (a win), Nothing stolen, and Under par (downed by the par turn). A loss can still earn Damage report when your crew took them below 50% HP. The star track on the Dungeons header files performance reviews at 6, 15 and 24 stars, each with a crate and one of three perks for that dungeon, and opens star chests at 10, 20 and 30. Nothing expires.',
+    body: `Each party can earn up to ${STARS.perParty} stars: Repelled (a win), Nothing stolen, and Under par (downed by the par turn). A loss can still earn Damage report when your crew took them below ${Math.round(STARS.damageShare * 100)}% HP. From Dungeon ${STARS.rewardsFrom}, the star track on the Dungeons header files performance reviews at ${andList(STARS.reviews)} stars, each with a crate and one of three perks for that dungeon, and opens star chests at ${andList(STARS.chests)}. Nothing expires.`,
     example: 'Win without losing a coin: 2 stars. Down them by the par turn as well: the third. Auditors love a hat-trick.' },
   { id: 'hostile_takeover', title: 'Hostile Takeover',
-    body: 'A Special Project, from the Dungeons board. One corporate raider walks your best dungeon for 3 laps. Every HP your traps and crew knock off is banked; milestones at 10, 25, 50, 75 and 100% of his HP pay supply, rare and legendary crates. You cannot lose. Each run uses a Board approval: you hold 3 at most and get 1 back a day.',
+    body: `A Special Project, from the Dungeons board. One corporate raider walks your best dungeon for ${PROJECTS.takeover.laps} laps. Every HP your traps and crew knock off is banked; milestones at ${andList(PROJECTS.takeover.milestones)}% of his HP each pay a crate (${crateList(PROJECTS.takeover.crates)}). You cannot lose. Each run uses a Board approval: you hold ${PROJECTS.tickets.cap} at most and get ${PROJECTS.tickets.perDay} back a day.`,
     example: 'Knock 52% off him and the 10, 25 and 50% crates are yours. He calls it a strategic retreat.' },
   { id: 'overtime_shifts', title: 'Overtime shifts',
-    body: 'A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: 3 at most, 1 back a day. Not to be confused with a battle’s Overtime.',
-    example: 'Floor 8 pays more than floor 7 and hits harder. Clock out after floor 7 and keep all of it. Nobody asks you to stay late.' },
+    body: `A Special Project, from the Dungeons board. One floor plan, party after party, each floor a little tougher. The lobby shows what you have banked (souls, bones and gear crates), your crew’s stamina and each floor’s pay. Clock in for the next floor or clock out to bank it all. Each shift uses a ticket: ${PROJECTS.tickets.cap} at most, ${PROJECTS.tickets.perDay} back a day. Not to be confused with a battle’s Overtime.`,
+    example: `Floor ${PROJECTS.overtime.crateEvery} brings a crate and hits harder. Clock out after floor ${PROJECTS.overtime.crateEvery - 1} and keep all of it. Nobody asks you to stay late.` },
 );
 
 export const PLACEHOLDER: Handbook = { pages: PH_PAGES, coach: PH_COACH, explainers: PH_EXPLAINERS, glossary: PH_GLOSSARY };

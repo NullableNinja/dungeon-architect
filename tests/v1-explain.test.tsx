@@ -19,7 +19,9 @@ import { HANDBOOK, LIMITS, PACKAGE_A_PAGE_IDS, PAGE_IDS, PLACEHOLDER, V1_EXPLAIN
 import { Explainer, setExplainerVisit } from '../src/v04/ui/help/Help';
 import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer'; // v1.0 W8 C10: the drawer is its own chunk
 import { prefetchScreens } from '../src/v04/ui/lazyScreens';
-import { PAGE_FEATURE, pageHidden, pageLock, pendingFeatureOf } from '../src/v04/ui/help/seen';
+import { PAGE_FEATURE, pageHidden, pageLock } from '../src/v04/ui/help/seen';
+import { STARS } from '../src/v04/engine/stars';
+import { PROJECTS } from '../src/v04/engine/projects';
 import { claimGuide, releaseGuide, resetGuide } from '../src/v04/ui/guide/queue';
 import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, startTour } from '../src/v04/ui/guide/Spotlight';
 import { PENDING_TOURS, departmentTour } from '../src/v04/ui/guide/tours';
@@ -101,21 +103,40 @@ describe('B7 Handbook pages', () => {
       expect(pageLock(fresh, id)).toBe('Opens after 3 wins in Dungeon 4');
     }
   });
-  it('Package A pages stay hidden until their feature exists, then open with it', () => {
+  // FQ-01 (docs/audits/2026-12-26-v029-final-qa.md): the split Package A pages waited for FeatureIds that never shipped,
+  // so the Handbook showed only the engine-read duplicates. The split pages now show (Takeover and Overtime locked until
+  // the Special Projects clear), with numbers that match the engine; the duplicates Performance Stars (performance_stars)
+  // and Special Projects are retired.
+  it('FQ-01: Stars, Hostile Takeover and Overtime shifts show, with the engine\'s numbers; the duplicates are retired', () => {
     const host = document.createElement('div'); document.body.appendChild(host);
     const root = createRoot(host);
     reactAct(() => root.render(<HandbookDrawer open onClose={noop} company={setShowAllFeatures(fixture('20h'), true)} />));
     for (const id of PACKAGE_A_PAGE_IDS) {
-      expect(pendingFeatureOf(id), id).toBeNull(); // not in FEATURE_IDS on this build
+      expect(pageHidden(undefined, id), id).toBe(false);
+      const row = document.querySelector(`[data-page="${id}"]`);
+      expect(row, id).toBeTruthy();
+      expect(row!.hasAttribute('data-locked'), id).toBe(false);
+    }
+    for (const id of ['performance_stars', 'special_projects'] as const) {
       expect(pageHidden(undefined, id), id).toBe(true);
       expect(document.querySelector(`[data-page="${id}"]`), id).toBeNull();
     }
+    expect(document.querySelector('[data-page="petty_cash"]')).toBeTruthy();
     reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = '';
-    // Once Package A adds its FeatureId, the page follows that department's lock.
-    expect(pendingFeatureOf('stars', ['stars'])).toBe('stars');
-    expect(pendingFeatureOf('overtime_shifts', ['projects'])).toBe('projects');
-    expect(pageHidden(setShowAllFeatures(newCompany('pkgA', 0), true), 'hostile_takeover', ['hostile_takeover'])).toBe(false);
-    expect(pageHidden(undefined, 'town')).toBe(false);
+    // Takeover and Overtime wait for the Special Projects clear; Stars count from the first raid.
+    const fresh = newCompany('fq01', 0);
+    expect(pageLock(fresh, 'stars')).toBeNull();
+    for (const id of ['hostile_takeover', 'overtime_shifts'] as const) expect(pageLock(fresh, id), id).toBe(`Opens after Dungeon ${PROJECTS.opensAt}`);
+    expect(pageLock(clearedTo(fresh, PROJECTS.opensAt), 'hostile_takeover')).toBeNull();
+    // The numbers the pages state are the engine's.
+    const page = (id: PageId) => { const h = HANDBOOK.find(x => x.id === id)!; return `${h.body} ${h.example}`; };
+    expect(page('stars')).toContain(`${STARS.reviews.join(', ').replace(/, (\d+)$/, ' and $1')} stars`);
+    expect(page('stars')).toContain(`${STARS.chests.join(', ').replace(/, (\d+)$/, ' and $1')}`);
+    expect(page('stars')).toContain(`Dungeon ${STARS.rewardsFrom}`);
+    expect(page('hostile_takeover')).toContain(`${PROJECTS.takeover.laps} laps`);
+    expect(page('hostile_takeover')).toContain(PROJECTS.takeover.milestones.join(', ').replace(/, (\d+)$/, ' and $1'));
+    expect(page('hostile_takeover')).not.toMatch(/legendary/);
+    expect(page('overtime_shifts')).toContain(`${PROJECTS.tickets.cap} at most`);
     for (const steps of Object.values(PENDING_TOURS)) for (const s of steps) expect(s.line.length).toBeLessThanOrEqual(SPOT_LINE_MAX);
   });
 });
