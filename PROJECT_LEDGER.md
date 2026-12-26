@@ -5472,3 +5472,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-intro-006 — Dungeon 1 walkthrough prototype re-skinned to Tommy's mock-ups
 - Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs/prototype only. Kit, reference/ and LANGUAGE.md re-taken from claude/redesign-v2 @ 2d79bd7.
 - The intro now uses the v2 look: K.bar with hidden tabs, the street place card for the Town, portrait cards, a gold-framed item tile, and the deep-red primary. review.cjs: 29 states, 0 fails, 0 banned words, 0 errors; it still plays through in 27 taps. [Work log](worklogs/claude/20261226-claude-intro-006.md).
+
+<!-- change: 20261226-claude-intro-007 -->
+### 20261226-claude-intro-007 — Dungeon 1 walkthrough on the live board diorama; economy numbers confirmed
+- Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs/prototype only.
+- Tommy's "board is the live diorama, unchanged" rule: the intro's raid beats now show a capture of v0.30.0's Basement Board Stage with the tour's chrome on top. Doc 74 stages D1 tiles as corridors instead of covering them. The economy designer confirmed the D1 table, with caps monster Lv 15, attributes 10 and rank 2, and Ready at D2 raid 1 Fair or better. review.cjs: 0 fails; 27-tap playthrough. [Work log](worklogs/claude/20261226-claude-intro-007.md).
