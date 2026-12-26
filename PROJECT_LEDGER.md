@@ -6170,3 +6170,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit`: 0.
 - "Leftover BP becomes Overtime Envelopes" is read as: envelopes reached after step 30 are paid at the finale.
 - [Work log](worklogs/claude/20261226-claude-e3-005.md).
+
+<!-- change: 20261226-claude-e3-006 -->
+### 20261226-claude-e3-006 — E3: live events UI (raid strip, board stickers, hub, track, The Shredder)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review (UI).
+- `ui/liveEvents/RaidLayer.tsx`: the raid strip has the score and step, six hot faces, the Multiplier chip and pop-over (×1/×2/×5 in Red Tape, plus Auto Off/Smart/Always ×2), the Pending Tray, the streak and the Fire Drill badge.
+- `useStickerDecor` draws the stickers (+10) and the Jackpot (+40) on the live diorama's own tiles, with a float on a paying landing. `armForAuto` arms Auto's Multiplier from the faces before an autopilot roll.
+- `EventsHub.tsx` has three tabs:
+- `Shredder.tsx`: the tier is drawn first, then the memo takes 8 bounces with exactly the right rights; drop ×1/×5; the prize table is printed; reduced motion skips the animation.
+- `liveEvents.css` follows the token-only system discipline (token block, then rules on var() and the --t-* scale).
+- `LiveEventsHost.tsx` adds a Town launcher until S7's Events building lands.
+- [Work log](worklogs/claude/20261226-claude-e3-006.md).
