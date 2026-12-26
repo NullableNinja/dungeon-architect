@@ -5292,3 +5292,31 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Not a game bug:** the app prefetches both chunks on idle.
 - **Fix:** the test preloads both chunks in `beforeAll`, as `tests/v1-explain.test.tsx` already does. Result: 21/21, three runs in a row.
 - Also merges `claude/v1-perf` 494f4b1 (`20261225-claude-perf-003`): the Defend button's first threat read is deferred, as the v0.29.0 entry records. [Work log](worklogs/claude/20261226-claude-nav-test-001.md).
+<!-- change: 20261226-claude-final-qa-001 -->
+### 20261226-claude-final-qa-001 — VQ29-04: Best team and Upgrade posts commit on the live company
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, final frozen-build re-check, doc 65 wave 3). Branch `claude/v1-final-qa` on 6800d7e (v0.29.0). Version unchanged.
+- Cause: the Dungeons board's Best team and Upgrade posts committed a render-time copy (`act(() => plan.company)`), so an action landing between the render and the commit (e.g. a Collect) was undone (Low; takings stayed pending).
+- Fix: both re-plan inside `act(c => …)` on the live company (`BoardStaff.tsx`). No rule or value change.
+- Tests: new `tests/v20-dungeons-first.test.tsx` VQ29-04 case failed first (both halves), 12/12 after. [Work log](worklogs/claude/20261226-claude-final-qa-001.md).
+
+<!-- change: 20261226-claude-final-qa-002 -->
+### 20261226-claude-final-qa-002 — C8-01: raid pop-ups cover the board's whole-board button
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, final re-check). Branch `claude/v1-final-qa`. Version unchanged.
+- Cause: the whole-board button (z-index 6000) and progress rail (5000) shared a stacking context with the raid pop-ups (z-index 50), so the button covered Card Shrine / Incident Report / memo text and stayed tappable behind the modal (High).
+- Fix: `.v6-raid-mode .v5-board-viewport { isolation: isolate; }` in `system/raidroom.css`. No value or rule change.
+- Tests: new e2e `raid-room` C8-01 failed first on phone and small; raid-room 10/10 after; system lint passes. [Work log](worklogs/claude/20261226-claude-final-qa-002.md).
+
+<!-- change: 20261226-claude-final-qa-003 -->
+### 20261226-claude-final-qa-003 — REX29-01: the board's Undo goes away once posts change by another path
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, final re-check). Branch `claude/v1-final-qa`. Version unchanged.
+- Cause: the Dungeons board's Undo pill stayed after a later staffing change (e.g. the goal's Post all), and tapping it pulled monsters out of posts that change had filled (Medium).
+- Fix: the Undo remembers the posts its change left and clears when they differ (`BoardStaff.tsx`). No rule or value change.
+- Tests: new `tests/v20-dungeons-first.test.tsx` REX29-01 case failed first, 13/13 after; e2e dungeons-first + staffing-drag 18/18. [Work log](worklogs/claude/20261226-claude-final-qa-003.md).
+
+<!-- change: 20261226-claude-final-qa-004 -->
+### 20261226-claude-final-qa-004 — the v0.29.0 final QA re-check (doc 65 wave 3): no Critical, the one High fixed; ready to cut but for ChatGPT and Tommy items
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, with Rex, Vera and C8 sub-agents). Branch `claude/v1-final-qa` on 6800d7e. Docs, evidence and probes only; version unchanged. [Report](docs/audits/2026-12-26-v029-final-qa.md); [work log](worklogs/claude/20261226-claude-final-qa-004.md).
+- **Findings:** Critical 0 · High 1 fixed (C8-01) · Medium 6, 1 fixed (REX29-01); open REX29-02 (Takeover File tap-through to a division switch), REX29-03 (loss fix "Do it" double tap buys the next fix too), VQ29-01 (forged star page pays at a fake depth; save edit), C8-08 (unthemed Settings fieldsets), FQ-01 (Package A house-voice Handbook pages hidden) · Low: VQ29-04 fixed; others listed.
+- **C1–C12** (doc 65 §5, new table): C1 met; C2 met (engine fuzz re-run); C3 met on automation, needs Tommy; C4 needs Tommy; C5 met on the simulator; C6 partly, needs ChatGPT; C7 met on automation, needs a device; C8 partly; C9 met; C10, C11 need a device; C12 needs ChatGPT.
+- **Contact sheets:** `docs/audits/2026-12-26-v029-evidence/contact-sheet-01..12.webp` (404 shots, fresh/3 h/20 h and fixtures, 390×844).
+- **Gates on 2efd35b:** tsc 0; vitest 2531 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 62/62; build OK; phone e2e 153 passed / 1 skipped / 0 flaky (`vite preview --port 4873`, `--retries=1 --trace off`).

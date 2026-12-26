@@ -131,3 +131,26 @@ test('the Classic board works in the new layout', async ({ app }, info) => {
   await button(page, /^(?:boss! )?roll dice$/i).tap();
   await expect(page.locator('#a11y-live')).toHaveText(/Rolled \d/, { timeout: 10_000 });
 });
+
+// C8-01 (docs/audits/2026-12-26-v029-final-qa.md): the whole-board button (z-index 6000 inside the board) drew over the
+// raid's pop-ups (z-index 50), hiding words of the Card Shrine, the Incident Report and memos, and stayed tappable
+// behind the modal. The pop-up must cover it.
+test('C8-01: a raid pop-up covers the whole-board button', async ({ app }) => {
+  const { page } = app;
+  await page.addInitScript(({ key, raw, skey, settings }) => {
+    if (sessionStorage.getItem('rr')) return;
+    sessionStorage.setItem('rr', '1'); localStorage.setItem(key, raw); localStorage.setItem(skey, settings);
+  }, { key: SAVE_KEY, raw: save('raid-pick'), skey: SETTINGS_KEY, settings: JSON.stringify({ sound: false, haptics: false, speed: 1, autopilot: 'off' }) });
+  await page.goto('./');
+  await dismissAway(page);
+  const doors = button(page, /^open the doors$/i);
+  if (await doors.isVisible({ timeout: 5_000 }).catch(() => false)) await doors.tap();
+  await expect(page.locator('.v5-overlay').first()).toBeVisible({ timeout: 20_000 });
+  const zoom = page.locator('[data-board-zoom]');
+  await expect(zoom).toHaveCount(1);
+  const hit = await zoom.evaluate(el => {
+    const r = el.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { onZoom: !!top && el.contains(top), inOverlay: !!top?.closest('.v5-overlay') };
+  });
+  expect(hit).toEqual({ onZoom: false, inOverlay: true });
+});

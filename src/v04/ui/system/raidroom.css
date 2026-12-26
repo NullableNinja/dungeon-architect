@@ -80,6 +80,9 @@
 .rr-seg > button { min-width: var(--tap-std); }
 .rr-mode-done { width: 100%; min-height: var(--tap-std); }
 
+/* C8-01 (docs/audits/2026-12-26-v029-final-qa.md): the raid board is its own stacking context, so its layers (the
+   whole-board button at 6000, the progress rail at 5000) stay inside it and under the raid's pop-ups (z-index 50). */
+.v6-raid-mode .v5-board-viewport { isolation: isolate; }
 /* the board's whole-board button (top left, over the far side of the board) */
 .bs-zoom { position: absolute; left: 6px; top: 6px; z-index: 6000; width: var(--tap); height: var(--tap); display: grid; place-items: center; padding: 0; border: 0;
   border-radius: var(--r-pill); background: var(--surface-sheet); color: var(--ds-text); box-shadow: var(--lift-2); cursor: pointer; }
