@@ -9566,3 +9566,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - The rank card shows rankGoalLine. Career attributes and Branch Offices rows show softWall(...).line through the kit's SoftWallLine.
 - The only attribute picker defaults to Max affordable.
 - Gates: tsc 0; vitest 3,545 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab, also on d9bb42ef without this change). [Work log](worklogs/claude/20261226-claude-v1-s5-026.md).
+
+<!-- change: 20261226-claude-v1-s5-027 -->
+### 20261226-claude-v1-s5-027 — S5: E1b new-market line on the Buyout ceremony; E2 Divisions hand-off card on HQ
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The sale ceremony and notice carry newMarketLine (econV2 on only).
+- The HQ hub shows "The Postal and Kitchen divisions are now Endless boards." with E2's EndlessCard and a lazy EndlessOverlay. It is gated on featureOn('endless') and divisions being earned.
+- Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-027.md).

@@ -287,3 +287,46 @@ describe('E8 and E1b seams on the hub and the Career sheet (S5)', () => {
     await rAct(async () => root.unmount());
   });
 });
+
+describe('E2 Divisions hand-off and E1b new market (S5)', () => {
+  it('the Divisions hand-off shows only with the endless switch on and divisions earned, with E2\'s Endless card', async () => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    const { divisionsUnlocked } = await import('../src/v04/engine/divisions');
+    const c = load('20h');
+    setFeature('endless', false);
+    try {
+      let r = await render(c, Date.now());
+      expect(r.host.querySelector('[data-divisions-handoff]')).toBeNull();
+      await r.done();
+      setFeature('endless', true);
+      expect(divisionsUnlocked(c) && !divisionsUnlocked(load('fresh'))).toBe(true); // both branches are exercised
+      for (const x of [c, load('fresh')]) {
+        r = await render(x, Date.now());
+        const card = r.host.querySelector('[data-divisions-handoff]');
+        if (divisionsUnlocked(x)) {
+          expect(card?.textContent).toContain('The Postal and Kitchen divisions are now Endless boards.');
+          expect(card?.querySelector('[data-endless-card]')).toBeTruthy();
+        } else expect(card).toBeNull();
+        await r.done();
+      }
+    } finally { setFeature('endless', false); }
+  });
+  it('the sale ceremony says the new market while the sale moves the company onto economy v2', async () => {
+    const { setFeature } = await import('../src/v04/engine/features');
+    const { NEW_MARKET_LINE } = await import('../src/v04/engine/buyout');
+    const { SilentPartners } = await import('../src/v04/ui/Buyout');
+    const c = load('20h');
+    for (const on of [false, true]) {
+      setFeature('econV2', on);
+      try {
+        const host = document.createElement('div'); document.body.appendChild(host);
+        const root = createRoot(host);
+        await rAct(async () => root.render(<SilentPartners company={{ ...c, econ: undefined }} act={() => {}} onNotice={() => {}} onDone={() => {}} />));
+        const sell = [...host.querySelectorAll('button')].find(b => /^Sell the company/.test(b.textContent ?? ''))!;
+        await rAct(async () => sell.click());
+        expect(host.querySelector('[data-new-market]')?.textContent ?? null).toBe(on ? NEW_MARKET_LINE : null);
+        await rAct(async () => root.unmount());
+      } finally { setFeature('econV2', false); }
+    }
+  });
+});
