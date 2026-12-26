@@ -6406,3 +6406,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` df8d923.
 - New `tools/sim/q2OldSaves.sim.ts`. Every golden save with a raid to win loses frontier win rate under v2. A save migration must land before v2 ships; the guard is a todo until it does.
 - G1a-pot is live, and the design curve climbing at every level is live. Guard suite 43 passed, 14 todo. [Work log](worklogs/claude/20261226-claude-v1-q2-011.md).
+
+<!-- change: 20261226-claude-v1-q2-012 -->
+### 20261226-claude-v1-q2-012 — Q2: the lead's rulings: v2 for new companies only (old-save guard), G1a anchored on the raid pot, dedicated band cap 72% under currencyMerge
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
+- `tests/v10-balance.test.ts`: the doc 41 band's dedicated cap is 72% when currencyMerge is on, and 70% otherwise.
+- `tests/econv2-guard.test.ts`: the median D2 todo is dropped. The old-save guard waits on E1b's per-save `econ: 2` flag. [Work log](worklogs/claude/20261226-claude-v1-q2-012.md).

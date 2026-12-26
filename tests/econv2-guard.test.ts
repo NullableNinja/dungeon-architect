@@ -38,8 +38,8 @@ for (let n = 6; n <= 13; n++) BANDS[n] = [3 * n - 3, 3 * n];
 
 describe('economy v2 wave 1: the curve (switch on)', () => {
   econV2On();
-  // D2 history: 10^5.43 on the first placeholders; in band at a800972 ([2, 4, 6]); 10^5.18 (≈150K) again on option D
-  // (b8a9f81: D1 = 150, par 40, ×1.10 a level), over Tommy's 10K–100K. Reported to E1b; D2 is a todo, not loosened.
+  // Lead ruling 2026-12-26: a dungeon's magnitude is anchored on its raid pot (G1a pot, above). The median of the design
+  // curve's prices is a secondary read: D2's is 10^5.18 on option D (par 40, ×1.10 a level), so D2 is left out here.
   it('G1a magnitude: the median list price of D1 and D3–D13 sits in its band (Tommy: D3 millions, D4 billions …)', () => {
     for (let n = 1; n <= 13; n++) {
       if (n === 2) continue; // G1a-D2, below
@@ -56,7 +56,6 @@ describe('economy v2 wave 1: the curve (switch on)', () => {
       expect(m, `D${n} raid-1 pot 10^${m.toFixed(2)}, band [1e${lo}, 1e${hi})`).toBeLessThan(hi);
     }
   });
-  it.todo('G1a-D2: the median D2 list price sits in 10K–100K (10^5.18 on option D; E1b proposes the raid-1 pot as the anchor instead; the lead rules)');
   // Option D (b8a9f81): a dungeon's prices span ×123 (weights 1–3 × 1.1^38 to par 40), over the ×100 D1→D2 and D2→D3
   // steps, so D1's top (1.85e4) passes D2's cheapest (1.65e4). Reported to E1b. Past D13 (×10 steps) overlap is
   // accepted by the lead; there the medians step ×10 (G1c).
@@ -171,10 +170,10 @@ describe('golden saves under economy v2 (switch on)', () => {
     }
     return c;
   }
-  // Old saves meet v2's heroes with old-magnitude crews (doc 70 §7). Measured on df8d923 (tools/sim/q2OldSaves.sim.ts,
-  // 24 paired scratch raids at the save's own frontier, off → on): 0.5h D2 92 → 8%, 1h D2 25 → 4%, 8h D6 71 → 50%,
-  // 20h D13 83 → 38%, 40h D28 46 → 38%. A migration (doc 70 §7 econV2From, or E1b's) must land before v2 ships.
-  it.todo('old saves are not ambushed: each golden save\'s frontier win % with the switch on is within 15 points of off (needs the v2 save migration)');
+  // Old saves met v2's heroes with old-magnitude crews (tools/sim/q2OldSaves.sim.ts, df8d923, off → on: 0.5h D2 92 → 8%,
+  // 20h D13 83 → 38%). Lead ruling 2026-12-26: v2 is for new companies only (a per-save `econ: 2` flag) and for
+  // companies that complete an Investor Buyout. Live when E1b lands the flag.
+  it.todo('old saves keep today\'s game: with the switch on, every golden save without the econ: 2 flag plays exactly as with it off');
   it.each(FIXTURES)('%s decodes as with the switch off, round-trips, and finishes a raid with finite currencies', f => {
     const text = readFileSync(`${SAVES}/${f}`, 'utf8');
     ECON_V2.enabled = false; const off = decodeSave(text); ECON_V2.enabled = true;

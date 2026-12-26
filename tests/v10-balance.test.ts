@@ -15,6 +15,7 @@ import { divisionBlock, divisionsUnlocked } from '../src/v04/engine/divisions';
 import { DIRECTOR_SCALE, auraPower, countersParty, directorBody, directorStats, recommendDirector } from '../src/v04/engine/directors';
 import { withStaffBanking } from '../src/v04/engine/staffing';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
+import { featureOn } from '../src/v04/engine/features';
 import { simulateBattle, type Combatant } from '../src/v04/engine/battle';
 import { addXp } from '../src/v04/engine/actions';
 import { REAL_PLAYER, arrange, simulatePacing } from '../src/v04/engine/simulate';
@@ -428,7 +429,10 @@ describe.skipIf(!env.LONG_GUARDS)('doc 41 band: frontier win at 8–12 h, 8 seed
       for (const seed of seeds) for (const h of drive(seed, { ...POLICIES[policy]!.o, activeHours: 12 }).hours.slice(8, 12)) { w += h.frontierWins; n += h.frontierRaids; }
       out[policy] = Math.round((1000 * w) / n) / 10;
     }
-    for (const pct of Object.values(out)) { expect(pct, JSON.stringify(out)).toBeGreaterThanOrEqual(55); expect(pct, JSON.stringify(out)).toBeLessThanOrEqual(70); }
+    // Lead ruling 2026-12-26 (Q2, E9): with currencyMerge on, bones also fund training, a real +2.5 points for the
+    // dedicated player (71.8% measured), so its cap is 72%. With econV2 on the smoke band replaces this band.
+    const cap = (policy: string) => (policy === 'real-dedicated' && featureOn('currencyMerge') ? 72 : 70);
+    for (const [policy, pct] of Object.entries(out)) { expect(pct, JSON.stringify(out)).toBeGreaterThanOrEqual(55); expect(pct, JSON.stringify(out)).toBeLessThanOrEqual(cap(policy)); }
   }, 3_600_000);
 });
 
