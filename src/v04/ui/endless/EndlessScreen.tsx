@@ -20,8 +20,8 @@ import { BoardPicker, boardName, layoutName } from './BoardPicker';
 import { EndlessBuilder } from './EndlessBuilder';
 import { EndlessCrew, LOCK_RULE } from './EndlessCrew';
 import { DisplayHeading, KitButton, PaperTabs, Panel, TitleBar } from '../kit';
-import './endless.css';
 import { useMusicRoute } from '../music';
+import './endless.css';
 
 type Place = 'home' | 'crew' | 'boards';
 /** Tommy's preview build (doc 78 §6): the Endless Dungeon can be opened early there. Never in the real game. */
@@ -47,7 +47,8 @@ export function EndlessScreen({ company, act, onClose, preview = PREVIEW_BUILD, 
   const [place, setPlace] = useState<Place>('home');
   const [overtime, setOvertime] = useState(false);
   const [editing, setEditing] = useState(false);
-  useMusicRoute('endless.builder'); // E7 (doc 77 §6): the hub and builder; a run's own claim outranks it
+  // Doc 77 (E7's routes): the builder bed on the home, crew and boards; the run screen plays its own (E2b's runMusic).
+  useMusicRoute(overtime ? null : 'endless.builder');
   const now = Date.now();
   const e = company.endless;
   // Notices that ended while away: back to the bench as the screen opens.

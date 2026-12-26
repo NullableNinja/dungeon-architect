@@ -150,3 +150,13 @@ describe('the preview hub entry', () => {
     reactAct(() => root.unmount()); host.remove();
   });
 });
+
+describe('music (doc 77, E7 routes)', () => {
+  it('the Endless home plays the builder bed while mounted, and releases it after', async () => {
+    const { MUSIC_ROUTES, wantedMusic } = await import('../src/v04/ui/music');
+    const m = mount(openEndless(load(), Date.now()));
+    expect(wantedMusic()).toMatchObject({ state: MUSIC_ROUTES['endless.builder'].state, intensity: MUSIC_ROUTES['endless.builder'].intensity });
+    m.done();
+    expect(wantedMusic()).toBeNull();
+  });
+});
