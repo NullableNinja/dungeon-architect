@@ -6609,3 +6609,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-013 — S6: whatNext sits on S2's source fix; behaviour tests instead of step ids
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). The boss-room override yields once ux2/nowSteps does the move itself (S2 6bd607c), and Defend's fix is skipped when S2's Relocate row leads. The help-hub tests assert behaviour, not step ids: the Mini-boss room staffed in one tap, no boss room emptied, one fix said once. Evidence: help-hub 28 passed with and without S2's nowSteps.ts. [Work log](worklogs/claude/20261226-claude-s6-013.md).
 
+<!-- change: 20261226-claude-s6-014 -->
+### 20261226-claude-s6-014 — S6: "Finish the raid" reopens the raid in one tap
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). From Q1's what-next spec: the Menu's Go on a raid in progress now calls Defend's Resume (`onResume`) instead of stopping on the Dungeons room, so no explainer can open in between. Evidence: help-hub 29 passed. [Work log](worklogs/claude/20261226-claude-s6-014.md).
+

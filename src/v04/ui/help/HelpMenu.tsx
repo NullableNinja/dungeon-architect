@@ -42,6 +42,8 @@ export interface HelpMenuProps {
   onSettings: () => void;
   onHandbook: (page?: PageId) => void;
   onAtoZ: () => void;
+  /** Reopen the raid in progress (Defend's Resume): "Finish the raid" is then one tap (Q1, what-next spec). */
+  onResume?: () => void;
   /** The engine's Ready prompt (progression.readyForNext), once it reaches claude/v1-build; it outranks every row. */
   ready?: ReadyPrompt | null;
   /**
@@ -79,6 +81,7 @@ export function HelpHub(p: HelpMenuProps & { onClose: () => void; onMoved: () =>
   const run = (s: NextStep) => {
     play('tap'); p.onClose();
     // A finished report covers the board: a row that needs the board files it first (as the report's own Stations link does).
+    if (s.id === 'resume-raid' && p.onResume) { p.onResume(); return; } // straight back into the raid, as Defend's Resume
     if (p.company.lastOutcome && s.id !== 'read-report' && stepTarget(s)?.room === 'dungeons') p.act(dismissOutcome);
     runStep(s, { act: p.act, go: p.go });
   };

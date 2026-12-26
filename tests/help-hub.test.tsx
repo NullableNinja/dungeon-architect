@@ -307,3 +307,18 @@ describe('the sale advice (doc 70 §3.4)', () => {
     expect(withSaleAdvice('forge', 'Forge.', true)).toBe('Forge.');
   });
 });
+
+describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
+  it('Go on resume-raid reopens the raid through onResume (no stop on the Dungeons room)', () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    let resumed = 0; const gone: unknown[] = [];
+    const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+    reactAct(() => root.render(<HelpHub company={fixture('raid-roll')} act={noop} go={t => gone.push(t)} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} onResume={() => { resumed++; }} />));
+    expect(host.querySelector('[data-next-answer]')!.getAttribute('data-step')).toBe('resume-raid');
+    reactAct(() => host.querySelector<HTMLButtonElement>('[data-next-go]')!.click());
+    expect(resumed).toBe(1);
+    expect(gone).toHaveLength(0);
+    reactAct(() => root.unmount()); host.remove();
+  });
+});
