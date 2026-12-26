@@ -348,12 +348,21 @@ describe("Tommy's playtest: Risky leads with the best fix; a branch that pays ba
     expect(a.step!.text).toBe(getStronger(base, frontierOf(base).n).find(x => x.kind !== 'replay')!.title);
     expect(crewPower(a.step!.apply!(c), frontierOf(base).n)).toBeGreaterThan(crewPower(c, frontierOf(base).n));
   });
-  it('a free fix (idle monsters, the Chair…) still leads a Risky dungeon', () => {
+  it('after a loss the odds fix leads; a Risky raid without one leads with the best fix (lead rulings)', () => {
     // 8h has a lost report up: by the lead's ruling (H1-010) the engine's odds fix leads, never a second Risky pick on top.
     const h8 = whatNext(fixture('8h'), NOW, TODAY);
     expect(h8.step!.id).toMatch(/^advice:/);
     expect([h8.step, ...h8.more].filter(s => s?.id.startsWith('risky:'))).toHaveLength(0);
-    expect(whatNext(fixture('20h'), NOW, TODAY).step!.id).toMatch(/^chair:/);
+    // 20h reads Risky with no lost report: by the lead's ruling (on 1edd052) the best fix leads, never a chore like Collect.
+    const c20 = fixture('20h'), b20 = { ...c20, lastOutcome: null };
+    const h20 = whatNext(c20, NOW, TODAY);
+    expect(previewRaid(b20, frontierOf(b20).n)?.threat).toBe('risky');
+    expect(h20.step!.id).toBe('risky:best-fix');
+    expect(h20.step!.text).toBe(bestFix(c20, frontierOf(b20).n)!.title);
+  });
+  it('a calm state (no Risky read, no loss) leads with a free power fix ahead of chores such as Collect', () => {
+    const a = whatNext(newCompany('s6-calm', 0), NOW, TODAY);
+    expect(['collect', 'briefing'].includes(a.step!.id)).toBe(false);
   });
   it('a Branch Office buy that pays back within an hour ranks among the rows, with its gain and payback', () => {
     const c = fixture('20h');

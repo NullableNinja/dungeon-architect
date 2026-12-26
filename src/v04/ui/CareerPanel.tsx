@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CompanyState } from '../engine/company';
 import {
-  CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, RESPEC_GEMS, careerGrade, careerOf, careerPathText, careerPaths, chooseCareer,
+  CAREER_GRADES, CAREER_UNLOCK_LEVEL, GRADE_BONUS_PCT, RENEWAL_STAR_PCT, careerGrade, careerOf, careerPathText, careerPaths, chooseCareer,
   gradeBonusPct, monsterLevelCap, renewCareer, renewalCost, renewalStars, renewalVisible, respecCareer,
 } from '../engine/careers';
 import { abbreviate } from '../engine/format';
@@ -10,6 +10,7 @@ import type { Act } from './act';
 import { gradeBadgeUrl, renewalStarUrl } from './art05'; // v0.7 art plumbing: badges, names and career moments
 import { CareerMoments } from './CareerFx';
 import { careerPathName, gradeTitle } from '../engine/text07';
+import { careerChangeCost, careerChangeLabel } from '../engine/careerAuto'; // E9: the first change is free, then RESPEC_GEMS
 import './v07.css';
 
 /** Grade badge: the company-library badge art once it exists (cell capped at 8), else the code-drawn plaque with the grade number. */
@@ -50,6 +51,7 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
   const stars = renewalStars(monster);
   const cap = monsterLevelCap(company, monster);
   const path = careerOf(monster);
+  const changeCost = careerChangeCost(monster); // E9: 0 for the first change, then RESPEC_GEMS
   const paths = careerPaths(monster.type);
   const raid = !!company.raid;
   const cost = renewalCost(stars);
@@ -65,15 +67,16 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
       <RenewalStars stars={stars} />
     </header>
 
+    {/* E9 (careerAuto): the first change of path is free */}
     {path ? <div className="v7-career-current" data-career={path.id}>
       <span className="v6-label">Career path</span>
       <b>{careerPathName(monster.type, path.id)}</b><small>{careerPathText(path)}</small>
-      <button type="button" className="v4-secondary" onClick={() => setMode(mode === 'respec' ? 'idle' : 'respec')}>{mode === 'respec' ? 'Keep this path' : `Change path · ${RESPEC_GEMS} gems`}</button>
+      <button type="button" className="v4-secondary" onClick={() => setMode(mode === 'respec' ? 'idle' : 'respec')}>{mode === 'respec' ? 'Keep this path' : careerChangeLabel(monster)}</button>
     </div>
       : monster.level >= CAREER_UNLOCK_LEVEL ? <div className="v7-career-choose" data-choose-career>
         <span className="v6-label">New title: Associate</span>{/* v0.8 WP-14: career grade is a Title */}
         <h4>Choose your career path</h4>
-        <p className="v4-muted">Pick once; it is free now. Changing later costs {RESPEC_GEMS} gems.</p>
+        <p className="v4-muted">Picked for where they work. Change any time; the first change is free.</p>
         {paths.map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} onClick={() => act(c => chooseCareer(c, monster.uid, p.id), 'level')}>
           <b>{careerPathName(monster.type, p.id)}</b><small>{careerPathText(p)}</small>
         </button>)}
@@ -81,9 +84,9 @@ export function CareerPanel({ company, monster, act, initialMode = 'idle' }: { c
       : <p className="v4-muted v7-career-locked">Career paths open at Lv {CAREER_UNLOCK_LEVEL} (Associate): {CAREER_UNLOCK_LEVEL - monster.level} to go. {GRADE_BONUS_PCT}% stats for every title.</p>}
 
     {path && mode === 'respec' && <div className="v7-career-choose" data-respec>
-      {paths.filter(p => p.id !== path.id).map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} disabled={raid || company.gems < RESPEC_GEMS}
+      {paths.filter(p => p.id !== path.id).map(p => <button type="button" key={p.id} className="v7-path" data-path={p.id} disabled={raid || (company.gems ?? 0) < changeCost}
         onClick={() => { act(c => respecCareer(c, monster.uid, p.id), 'level'); setMode('idle'); }}>
-        <b>{careerPathName(monster.type, p.id)}</b><small>{careerPathText(p)}</small><em>{raid ? 'After the raid' : `${RESPEC_GEMS} gems`}</em>
+        <b>{careerPathName(monster.type, p.id)}</b><small>{careerPathText(p)}</small><em>{raid ? 'After the raid' : changeCost === 0 ? 'Free' : `${changeCost} gems`}</em>
       </button>)}
     </div>}
 
