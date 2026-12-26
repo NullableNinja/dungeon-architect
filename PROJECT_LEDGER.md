@@ -5471,3 +5471,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-015 -->
 ### 20261226-claude-redesign-orch-015 — Redesign v2 language: N8 odds mapping
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-015.md).
+
+<!-- change: 20261226-claude-redesign-orch-016 -->
+### 20261226-claude-redesign-orch-016 — Redesign v2: lock-chip wording, Red Tape per the live rule, Multiplier and Today's Job
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-016.md).

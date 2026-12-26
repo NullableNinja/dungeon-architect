@@ -118,7 +118,7 @@
   /* ------------------------------------------------------------------ the ladder (LANGUAGE §3b) */
   const lockSvg = '<svg class="ds-i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   /** L1: "Rare unlocks at Dungeon 5" / "Level cap 30 · rises at Dungeon 3" */
-  const lock = (what, dungeon) => `<span class="k-lockchip">${lockSvg}<span>${esc(what)}${dungeon ? ` · <b>Dungeon ${esc(dungeon)}</b>` : ''}</span></span>`;
+  const lock = (what, dungeon) => `<span class="k-lockchip">${lockSvg}<span>${esc(what)}${dungeon ? `${/\b(at|after)$/i.test(what.trim()) ? ' ' : ' · '}<b>Dungeon ${esc(dungeon)}</b>` : ''}</span></span>`;
   /** L2: the line under an upgrade button when a level costs > ~1 h of income */
   const softwall = (hours, dungeon, mult) => `<p class="k-softwall">Each level now takes ~${esc(hours)} · <b>Dungeon ${esc(dungeon)} pays ×${esc(fmt(mult))}</b></p>`;
   /** L3: the Ready prompt, a Next card that outranks every other */
