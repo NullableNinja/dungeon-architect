@@ -5463,3 +5463,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-intro-004 — Dungeon 1 walkthrough aligned with the story spine (doc 75)
 - Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs/prototype only.
 - New beat b9c: the Chairman's first-clear memo. The shipped D1 story parties and Mosswick Dampwell replace the placeholder names. The prototype plays through in 27 taps. [Work log](worklogs/claude/20261226-claude-intro-004.md).
+
+<!-- change: 20261226-claude-intro-005 -->
+### 20261226-claude-intro-005 — Doc 74: audit A10 recorded as a driver artefact; Lane 1 has applied the beats
+- Date: 2026-12-26 UTC. Actor: Claude (Dungeon 1 intro designer). Branch `claude/intro-d1`. Docs only. Lane 1 applied doc 74 at 67c39b9 on claude/redesign-v2-lane1. [Work log](worklogs/claude/20261226-claude-intro-005.md).

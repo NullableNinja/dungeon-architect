@@ -33,7 +33,7 @@ Severity: **High** = a new player is likely to be lost or to quit; **Med** = slo
 | A7 | High | **Raid 2 doubles to 24 turns and 3 heroes at "Long odds"** right after the first win. The first-hour quit point is designed in. | Raid 2 brief |
 | A8 | Med | A **"A good place to stop · 27 minutes on the clock"** card fired on the first win (driver clock) and covers the results. | Results |
 | A9 | Med | **"2 new departments opened": Trap building and Room levels**, each with a tomato "Show me", after **one** won raid. Neither is something the player needs yet; Room levels is listed for Dungeon 4. Then a **NEW DEPARTMENTS** tray stays on HQ. | HQ unlock memo |
-| A10 | Med | The raid HUD rearranged the page sideways after the results (content shifted ~170 px left at 390 px) until the next navigation. Not reproduced by `scrollWidth` afterwards; logged for Lane 1 as a possible driver artefact. | Results → HQ |
+| A10 | Med | The raid HUD rearranged the page sideways after the results (content shifted ~170 px left at 390 px) until the next navigation. Not reproduced by `scrollWidth` afterwards; Lane 1 could not reproduce it on v0.30.0 either (3 h and 8 h loss statements: scrollWidth 390, scrollX 0), so treat it as a driver artefact. | Results → HQ |
 
 ### 1b. Walls of text
 
