@@ -21,13 +21,14 @@
  *
  * **Levels.** `level` is the level being bought: `levelCost(…, 7)` is the price to go from 6 to 7. Level 1 is free.
  *
- * **The switch.** With `ECON_V2.enabled` false (shipped) the game is unchanged: `levelCost` returns today's list price
- * where today has one (training, room and trap upgrades, gear, supervisor levels) and 0 where today sells no level for
- * gold (crew levels come from XP; Remodel has no level). The soft wall and Ready prompt are read-outs only, so they
- * have no effect on play either way. "List price" is before Strategy Board, career and talent discounts; the room's
- * existing price functions apply those on top.
+ * **The switch.** `ECON_V2.enabled` reads `featureOn('econV2')`. `levelCost` is always the game's own list price, so the
+ * screens and these selectors never disagree: switch off it is today's price exactly, and switch on it is v2's (today's
+ * Dungeon 1 price × the dungeon's magnitude step, with the soft wall on room and trap levels). It is 0 where no level
+ * is sold for gold (crew levels come from XP; Remodel has no level). "List price" is before Strategy Board, career and
+ * talent discounts, which the room's existing price functions apply on top. `curvePrice` is the abstract design
+ * curve (Tommy's bands), kept for the guards.
  */
-import { ECON_V2 } from './econV2';
+import { ECON_V2, decades } from './econV2';
 import type { CompanyState } from './company';
 import type { DungeonState } from './dungeon';
 import { finiteCap } from './finite';
@@ -113,15 +114,7 @@ export interface PartnersEstimate {
 const C = () => ECON_V2.curve;
 const int = (x: unknown, d = 1) => (typeof x === 'number' && Number.isFinite(x) ? Math.floor(x) : d);
 
-/** Price decades of dungeon n (v2): the table, then the first cycle's step, then the taper; capped so prices stay finite. */
-export function decades(n: number): number {
-  const c = C(), k = Math.max(1, int(n)), table = c.decades;
-  const last = table.length;
-  if (k <= last) return table[k - 1]!;
-  const inCycle = Math.min(k, c.cycleEnd) - last;
-  const tapered = Math.max(0, k - Math.max(c.cycleEnd, last));
-  return Math.min(c.maxDecades, table[last - 1]! + c.cycleStep * Math.max(0, inCycle) + c.taperStep * tapered);
-}
+export { decades, magStep } from './econV2';
 /** Dungeon n's magnitude (v2): the price of a weight-1 level 1 there. */
 export const magnitude = (n: number) => finiteCap(10 ** decades(n));
 
@@ -163,29 +156,49 @@ function item(s: CompanyState, track: Track, id: string): Item {
 
 // ---------------------------------------------------------------- the four selectors
 
-/** The list gold price of reaching `level` on `track` item `id` (level 1 free; see the header for ids and the switch). */
-export function levelCost(state: CompanyState, track: Track, id: string, level: number): number {
-  const L = int(level);
+/** Today's (or, switch on, v2's) list price of level L of an item at home dungeon `home`; 0 where no gold price exists. */
+function listPrice(state: CompanyState, track: Track, it: Item, L: number, home = it.home): number {
   if (L <= 1) return 0;
-  const it = item(state, track, id);
-  if (ECON_V2.enabled) return curvePrice(track, it.home, L);
-  // Off: today's list prices, exactly.
   switch (track) {
     case 'rank': return finiteCap(attributeCost(L, state.rank));
-    case 'trap': return finiteCap(upgradeCost(it.kind ?? 'trap', L - 1, it.home));
+    case 'trap': return finiteCap(upgradeCost(it.kind ?? 'trap', L - 1, home));
     case 'gear': return it.rarity ? finiteCap(gearLevelCost(L - 1, it.rarity)) : 0;
-    case 'branch': return finiteCap(managerLevelCost(it.home, L - 1));
+    case 'branch': return finiteCap(managerLevelCost(home, L - 1));
     case 'crew': case 'remodel': return 0;
   }
 }
+/** The price of starting the same track one dungeon on (level 2 there); 0 where the track has no per-dungeon price. */
+function nextDungeonPrice(state: CompanyState, track: Track, it: Item): number {
+  switch (track) {
+    case 'rank': return finiteCap(attributeCost(2, state.rank + 1)); // moving on = the next rank's magnitude
+    case 'trap': case 'branch': return listPrice(state, track, it, 2, it.home + 1);
+    default: return 0;
+  }
+}
 
-/** Where `track` item `id` stands against its home dungeon's soft wall. */
+/** The list gold price of reaching `level` on `track` item `id` (level 1 free; see the header for ids and the switch). */
+export function levelCost(state: CompanyState, track: Track, id: string, level: number): number {
+  return listPrice(state, track, item(state, track, id), int(level));
+}
+
+/**
+ * Where `track` item `id` stands against its home dungeon's soft wall. Switch on, the wall is the first level whose
+ * price reaches the price of starting the same track one dungeon on; elsewhere (switch off, or a track with no gold
+ * price) it is the curve's `par`.
+ */
 export function softWall(state: CompanyState, track: Track, id: string): SoftWall {
-  const c = C(), it = item(state, track, id), wallLevel = c.par;
+  const c = C(), it = item(state, track, id);
+  const nextFirst = nextDungeonPrice(state, track, it);
+  let wallLevel = c.par;
+  if (ECON_V2.enabled && nextFirst > 0 && listPrice(state, track, it, 2) > 0) {
+    let lo = 2, hi = 2;
+    while (hi < 1e6 && listPrice(state, track, it, hi) < nextFirst) { lo = hi; hi *= 2; }
+    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (listPrice(state, track, it, mid) >= nextFirst) hi = mid; else lo = mid + 1; }
+    wallLevel = Math.max(2, hi - 1); // the level whose NEXT level costs a fresh start one dungeon on
+  }
   const progress = it.level / wallLevel;
   const st: SoftWall['state'] = it.level >= wallLevel ? 'past' : progress >= c.nearAt ? 'near' : 'below';
-  const nextCost = levelCost(state, track, id, it.level + 1);
-  const nextFirst = ECON_V2.enabled ? curvePrice(track, it.home + 1, 2) : 0;
+  const nextCost = listPrice(state, track, it, it.level + 1);
   const vsNextDungeon = nextFirst > 0 ? finiteCap(nextCost / nextFirst) : 0;
   const hasNext = frontier(state) > it.home || cleared(state, it.home);
   return { track, id, home: it.home, level: it.level, wallLevel, state: st, progress, nextCost, vsNextDungeon, moveOn: st === 'past' && hasNext ? it.home + 1 : null };
@@ -211,7 +224,7 @@ export function readyForNext(state: CompanyState): ReadyForNext {
   const counted = items.length, share = counted ? atWall / counted : 0;
   const progress = Math.min(1, share / c.readyShare);
   if (!cleared(state, f)) return { ready: false, next: null, reason: 'locked', progress, atWall, counted, text: '' };
-  const rich = ECON_V2.enabled && state.gold >= c.goldTimes * curvePrice('rank', next, 2);
+  const rich = ECON_V2.enabled && state.gold >= c.goldTimes * upgradeCost('minion_room', 1, next);
   const ready = share >= c.readyShare || rich;
   return {
     ready, next, reason: ready ? 'ready' : 'building', progress, atWall, counted,

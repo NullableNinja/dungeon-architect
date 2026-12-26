@@ -30,7 +30,7 @@ export function withVariant<T>(v: Variant, f: () => T): T {
   try {
     for (const [k, patch] of Object.entries(v.tune ?? {})) Object.assign(TUNABLE[k] ?? (() => { throw new Error(`Unknown tunable ${k}`); })(), patch);
     return f();
-  } finally { for (const [k, o] of Object.entries(saved)) { for (const key of Object.keys(TUNABLE[k]!)) delete TUNABLE[k]![key]; Object.assign(TUNABLE[k]!, o); } }
+  } finally { for (const [k, o] of Object.entries(saved)) { for (const key of Object.keys(TUNABLE[k]!)) if (!(key in o)) delete TUNABLE[k]![key]; Object.assign(TUNABLE[k]!, o); } } // E1b: keep ECON_V2's `enabled` accessor
 }
 
 const IDLE = { sessionMin: 20, perDay: 3 };

@@ -6180,3 +6180,55 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`).
 - New G5 guard for D200–D1000, plus a todo for the +0.05-decade taper (E1b). The overlap past D13 is accepted by the lead.
 - LONG_GUARDS on fe4a8d3: 101 passed, 0 failed (8 min 14 s). [Work log](worklogs/claude/20261226-claude-v1-q2-007.md).
+
+<!-- change: 20261226-claude-v1-build-003 -->
+### 20261226-claude-v1-build-003 — doc 78 §5: the live session roster
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- The design-only sessions declined `src/` work, so the build moved to fresh build-scoped sessions. I1 now integrates the rooms, and the orchestrator is design authority.
+- 23 finished or design-only sessions were archived to stay under the cloud limit of about 28 concurrent sessions. §5 lists every live stream and its session id. [Work log](worklogs/claude/20261226-claude-v1-build-003.md).
+<!-- change: 20261226-claude-v0310-live-001 -->
+### 20261226-claude-v0310-live-001 — v0.31.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-econ-curve-001 -->
+### 20261226-claude-econ-curve-001 — decision: the economy v2 magnitude curve and its ceiling
+- Date: 2026-12-26 UTC. Actor: Claude (lead, delegated by Tommy).
+- The curve is ×100 from D1 to D2, ×1,000 per dungeon through D13, then ×10 per dungeon past D13.
+- Gold stays finite to D200 (about 1e225). Q2 flagged that a flat ×1e3 overflows at about D103. Decision row in doc 43. [Work log](worklogs/claude/20261226-claude-econ-curve-001.md).
+
+<!-- change: 20261226-claude-econ-curve-002 -->
+### 20261226-claude-econ-curve-002 — correction: D2→D3 is ×100, so the curve matches Tommy's bands exactly
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
+- The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
+
+<!-- change: 20261226-claude-features-001 -->
+### 20261226-claude-features-001 — the canonical `engine/features.ts` with every v1.0 switch, all off
+- Date: 2026-12-26 UTC. Actor: Claude (lead). E3 and E4 had each drafted their own `features.ts` with different APIs, so merges would have conflicted.
+- The lead's file:
+  - covers every feature: endless, liveEvents, bestiary, store, intro, caps, currencyMerge;
+  - supports both APIs (`featureOn`/`setFeature` and a mutable `FEATURES`);
+  - adds a `?features=` URL preview for playtests.
+- Streams take this version on conflict and never edit the file. Test: `tests/v1-features.test.ts`. [Work log](worklogs/claude/20261226-claude-features-001.md).
+
+<!-- change: 20261226-claude-preview-001 -->
+### 20261226-claude-preview-001 — Tommy's isolated preview build: every v1.0 feature on, its own save, at /preview/
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy wants to play the new features today.
+- `src/previewIsolation.ts` (imported first by main.tsx):
+  - prefixes game storage keys with `preview:`;
+  - filters cross-tab storage events;
+  - adds a PREVIEW badge.
+- In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
+- Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-v1-e1-004 -->
+### 20261226-claude-v1-e1-004 — E1b: lead-owned hook in data05.ts for economy v2 (identical while off)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. **Touches a lead-owned file** (`engine/data05.ts`), in its own commit per doc 78 §2.
+- Upgrades, adding a trap, the supervisor hire and supervisor income read econV2's `dungeonStep`, `wallMult` and `magStep`; today's formula exactly while off. [Work log](worklogs/claude/20261226-claude-v1-e1-004.md).
+
+<!-- change: 20261226-claude-v1-e1-005 -->
+### 20261226-claude-v1-e1-005 — E1b: first playable economy v2 behind featureOn('econV2') (magnitudes per dungeon, soft wall, Ready, partners)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Off in the shipped game; on in Tommy's preview.
+- Gold prices and income are today's D1 values × the dungeon's magnitude step (×100, ×100, ×1,000 to D13, ×10 after). Room and trap levels past 25 climb ×1.6 more a level, with no cap. Training is priced by rank (rank r ≈ D1 + 1.7(r − 1)), and gear by item level band.
+- Sim, 15 h, roaming, 4 seeds: v2 reaches D15–D17 against today's D9–D10. Frontier win at 8–12 h is 83–98%, and at 12–15 h about 100%: **no wall yet**, which is the next item with Q2. Gold stays finite.
+- Gates: tsc 0; vitest 2594 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-005.md).

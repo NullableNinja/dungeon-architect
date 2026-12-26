@@ -170,3 +170,80 @@ To change one of these, put the change in a **small separate commit** on your br
 3. **Weeks 2–4:** the walkthrough on for new companies; Endless, the Bestiary and the Store switched on in turn.
 4. **Weeks 3–6:** live events MVP, then rotation, then seasons; polish; Q1–Q3 sign-off.
 5. **Then v1.0.**
+
+## 5. Session roster (live; the lead keeps it current)
+
+**Limit:** the cloud runs about 28 sessions at once. Streams without a session yet start as slots free.
+
+**Design authority (no `src/`):**
+- the orchestrator `session_019NhYc7GTnWroWWSymHyLQF`;
+- the economy designer `session_019NhYc4CAjpysj5pShEqjom`, finishing option C.
+
+The design sessions for Lanes 2–5, endless, events, Bestiary, monetization and hotfix are archived. Their docs and prototypes are in the repo.
+
+**Integrators:**
+
+| Role | Branch | Session |
+|---|---|---|
+| I1, UI | `claude/v1-ui` | `session_019NhYc7wt87LucFu6yMxddF` |
+| I2, features | `claude/v1-features` | `session_019NhYc6DBpSrtJ8abHvfdKg` |
+
+**Rooms (to I1):**
+
+| Stream | Session |
+|---|---|
+| K1 | `session_019NhYc4R19nsv7mB9JYXMit` |
+| S2 | `session_019NhYc4tyQr3JaQm1sUiCit` |
+| S3 | `session_019NhYc6pueW9JBj67fFcRHX` |
+| S4 | `session_019NhYc4FadMaT1x8SWpBoDm` (queued) |
+| S5 | `session_019NhYc4qmBeKcN5sLCiy1Dr` (queued) |
+| S6 | `session_019NhYc8bYGtZ5m5xy13HqGx` (queued) |
+| S7, Lane 6 | `session_019NhYc7UHBpNPpNWrfsMWoz` |
+| R2–R6 | none yet; waiting for slots |
+
+**Features (to I2):**
+
+| Stream | Session |
+|---|---|
+| E1b | `session_019NhYc7z3MMXj4Txw69QxeA` |
+| E2 | `session_019NhYc4jBoKprqotvMrbZDQ` |
+| E2b | `session_019NhYc6iJGiTkXLCP9eqLD4` |
+| E3 | `session_019NhYc8eKiMKjdFBxqwoLNW` |
+| E3b | `session_019NhYc7AbpC2nmFpurSd7Su` |
+| E3c | `session_019NhYc7rfb12JJFDo2Ag6H1` |
+| E4 | `session_019NhYc5eP6eKMRyEsEg7mbp` |
+| E4b | `session_019NhYc8dh1XGHgnnnm3xXMK` |
+| E5 | `session_019NhYc6pLR5ZVgEg2FdiLvv` |
+| E6 | `session_019NhYc7SJsN1ES5gjXLzvnd` |
+| E7 | `session_019NhYc6ongNR2KcvmhmPLWT` |
+| E8 | `session_019NhYc7XMjJFt6jV6TayPym` |
+| E9 | `session_019NhYc6dCBp6y4e9GfY6vXa` |
+
+**Quality and art (to the lead):**
+
+| Stream | Session |
+|---|---|
+| Q1 | `session_019NhYc5U4jNV4bEmpcg4BAP` |
+| Q2 | `session_019NhYc7dovt5mt8eHeiWxR5` |
+| Q3 | `session_019NhYc5R9rkRrMenwpfb696` |
+| A1 | `session_019NhYc5QatFdydwFADEriT5` |
+| H1, Q1b, Q4, Q5, Q6 | none yet; waiting for slots |
+
+## 6. Tommy's preview build (from 2026-12-26)
+
+Tommy: "I want functionality today… I want to be able to play some of these new things today."
+
+**What it is:** `nullableninja.github.io/dungeon-architect/preview/` is rebuilt every few hours from `claude/v1-build`, merged with the current `claude/v1-ui` and `claude/v1-features`, and **every switch in `engine/features.ts` is on**.
+
+**How it's isolated** (`src/previewIsolation.ts`):
+- it keeps its own save: every `dungeon-architect…` storage key becomes `preview:…`;
+- it ignores the real game's tabs;
+- it registers no service worker;
+- it shows a small PREVIEW badge.
+
+The real game at `/` is untouched and still ships only through `release.sh`.
+
+**What streams owe it:**
+- Ship **playable slices early**: rough is fine, broken is not.
+- Integrators merge them as soon as their gates pass.
+- A feature behind its switch must never break the game with the switch on: the preview turns it on.
