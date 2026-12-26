@@ -23,6 +23,8 @@ import { TOWN_EXTRAS, type TownExtra } from './extras';
 import { PREVIEW_ENTRIES } from '../preview/PreviewHub';
 import type { PreviewEntry } from '../preview/types';
 import { useBack } from '../nav';
+import { dismissOutcome } from '../../engine/raid';
+import { settlePettyCash } from '../../engine/pettyCash';
 import { useCue, useMusicRoute } from '../music/cues';
 import { readyForNext } from '../../engine/progression';
 import { ECON_V2 } from '../../engine/econV2';
@@ -224,7 +226,12 @@ export function TownScreen({ company, now, today, onGo, act }: { company: Compan
   useBack(!!feature, () => setFeature(null));
   const openExtra = (x: TownExtra) => {
     setDirectory(false); play('town_bell');
-    if (x.open.kind === 'nav') { x.open.prepare?.(); onGo(x.open.target); return; }
+    if (x.open.kind === 'nav') {
+      // DEMO-1: a raid statement up on Dungeons would cover what the row opens (Remodel); close it first, as "Back to
+      // the dungeon" does (an unopened envelope settles, never lost).
+      if (x.open.target.room === 'dungeons' && company.lastOutcome && act) act(c => settlePettyCash(dismissOutcome(c)), 'tap');
+      x.open.prepare?.(); onGo(x.open.target); return;
+    }
     if (x.open.kind === 'call') { x.open.run(); return; }
     const o = x.open; const entry = PREVIEW_ENTRIES.find(e => e.id === o.feature && e.label === o.label);
     if (entry && act) setFeature({ label: x.name, entry });
