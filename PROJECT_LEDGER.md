@@ -8139,3 +8139,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e6-014 — E6: the Dungeon 1 party table (`introSoft`), tuned to a 6-raid tour
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Lead approved. `introSoft` softens staged D1 parties like `firstCompanySoft` (raid 1 40/50, raid 2 full strength, raids 3–5 about half), and each loss at the same raid eases the retry by 35 points (floor 30). Inert until I2 adds one line in `startRaid` (in `WIRING`).
 - Evidence: 96 simulated runs to the clear with the wiring (3 seed sets × 8 seeds × 2 policies × with/without Might): median 6 raids, max 8, no run of losses over 1 (targets ≤ 6 / ≤ 9 / ≤ 2). With wiring: LONG_GUARDS balance 60 passed; intro and first-session tests 44 passed. This branch: tsc 0; vitest 2648 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-014.md).
+
+<!-- change: 20261226-claude-v1-i2-028 -->
+### 20261226-claude-v1-i2-028 — I2 wiring: E6 staging 8: introSoft D1 party table
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `raid.ts` startRaid: `const soft = introSoft(c, n, raidNo, replay) ?? firstCompanySoft(...)` (E6 WIRING 8: the doc 74 §6 D1 party table during the walkthrough; null with intro off, so the replay is unchanged). Intro, first-session and hotfix-v031 tests: 65 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-028.md).
