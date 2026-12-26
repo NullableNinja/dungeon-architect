@@ -8973,3 +8973,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-025 -->
 ### 20261226-claude-v1-town-025 — Town: routes into Dungeons (Remodel, Temp Agency) close a raid statement first; Dungeons keeps it
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's request from DEMO-1. Gates: tsc 0; vitest 3,407 passed; town and dungeons e2e 15/15. [Work log](worklogs/claude/20261226-claude-v1-town-025.md).
+
+<!-- change: 20261226-claude-v1-s2-016 -->
+### 20261226-claude-v1-s2-016 — S2: the loss statement always leads with the best fix; boss_down cue; boss plates a 24 px target on small phones
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2), on the lead's and I1's notes. Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-016.md).

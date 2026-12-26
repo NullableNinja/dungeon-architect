@@ -58,6 +58,7 @@ import { roomName } from '../engine/content07'; // v0.8 WP-10
 import { gearDef } from '../engine/content';
 import type { Act } from './act';
 import { buzz, play } from './sound';
+import { cue } from './music/cues'; // E7 (doc 77)
 // v0.8 WP-08: threat read, numbers on choices
 import { ThreatList } from './Threat08';
 import { threatRead } from '../engine/threat'; // S2: the alarm chip's odds
@@ -193,6 +194,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     if (!entry || key === lastEntry.current) return;
     lastEntry.current = key;
     if (spentRedTape(entry)) setSnip(key); // v0.9 WP-02
+    if (entry.kind === 'boss' && (entry.ev as { step?: string } | undefined)?.step === 'past') cue('boss_down', { musicOnly: true }); // E7: the boss side fell (as in Endless)
     if (entry.path?.length) {
       const path = entry.path;
       if (entry.roll && diceTurn.current !== entry.turn) {
