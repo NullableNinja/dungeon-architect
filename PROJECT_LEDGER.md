@@ -6359,3 +6359,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-preview-hub-002 -->
 ### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
 - Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
+
+<!-- change: 20261226-claude-v1-s2-005 -->
+### 20261226-claude-v1-s2-005 — S2: E6 hooks (raid.fork, raid.trap, raid.boss-room; New · Auto; the one-line party card)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2). The board's boss-room plate and trap tap gain a `data-coach` attribute in the raid only (no art or geometry change). The chrome rule gains `autoNew` and `partyLine` so E6 drives them without S2 importing engine/intro. [Work log](worklogs/claude/20261226-claude-v1-s2-005.md).
