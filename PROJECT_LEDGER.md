@@ -5447,3 +5447,35 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-orch-005 — Redesign v2: Dungeon 1 intro and Bestiary workstreams join the gallery
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
 - ROOMS.md gains `intro/` (owns the D1 beat list) and `bestiary/`; the onboarding hand-off is now intro → Lane 1 surfaces, Lane 5 after D1. Review and gallery tools cover both. [Work log](worklogs/claude/20261226-claude-redesign-orch-005.md).
+
+<!-- change: 20261226-claude-redesign-orch-006 -->
+### 20261226-claude-redesign-orch-006 — Redesign v2 kit: hideable tabs for the Dungeon 1 intro
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. K.bar takes `hide` so tabs can unlock one by one. [Work log](worklogs/claude/20261226-claude-redesign-orch-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-007 -->
+### 20261226-claude-redesign-orch-007 — Redesign v2 glossary: Acting supervisor, Paying post
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2 rows answering lane 2. [Work log](worklogs/claude/20261226-claude-redesign-orch-007.md).
+
+<!-- change: 20261226-claude-redesign-orch-008 -->
+### 20261226-claude-redesign-orch-008 — Redesign v2: first review (lane 2) and kit promotions
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit gains lane 2 tile variants and a compact detail hero; review.cjs scans rendered text for banned words. [Work log](worklogs/claude/20261226-claude-redesign-orch-008.md).
+
+<!-- change: 20261226-claude-redesign-orch-009 -->
+### 20261226-claude-redesign-orch-009 — Redesign v2 glossary: Bestiary and monetization words; the store lives in the Treasury
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b/§5. Open [Tommy]: Case Files album into the Bestiary. [Work log](worklogs/claude/20261226-claude-redesign-orch-009.md).
+
+<!-- change: 20261226-claude-redesign-orch-010 -->
+### 20261226-claude-redesign-orch-010 — Redesign v2: glossary rulings (Item Audit, Directive, Mastery; merge-map retirements), kit shell variants, superseded rooms
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Docs/kit only. [Work log](worklogs/claude/20261226-claude-redesign-orch-010.md).
+
+<!-- change: 20261226-claude-redesign-orch-011 -->
+### 20261226-claude-redesign-orch-011 — Redesign v2 review round 1: 19 prototypes, 0 check fails; kit fixes; fix lists sent
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Kit: hidden toast takes no taps, state switch drops overlays; glossary Stockroom, Equip best; review.cjs word rules. [Work log](worklogs/claude/20261226-claude-redesign-orch-011.md).
+
+<!-- change: 20261226-claude-redesign-orch-012 -->
+### 20261226-claude-redesign-orch-012 — Redesign v2 glossary: Endless and Season words; Sponsored memo placements
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). LANGUAGE §2/§2b. [Work log](worklogs/claude/20261226-claude-redesign-orch-012.md).
+
+<!-- change: 20261226-claude-redesign-orch-013 -->
+### 20261226-claude-redesign-orch-013 — Redesign v2 review round 2: 39 prototypes; shared draft ladder rungs
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). 1 budget fail, 0 errors; cross-lane fix lists sent; LANGUAGE §3b draft rungs. [Work log](worklogs/claude/20261226-claude-redesign-orch-013.md).

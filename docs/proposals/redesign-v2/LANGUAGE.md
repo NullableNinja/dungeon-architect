@@ -62,6 +62,29 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Hire** | Get a new monster (Tavern) | recruit (fine in flavour), buy |
 | **Supervisor** | The monster who runs a cleared dungeon while you're away | manager |
 | **Temp** | A monster rented for one raid (Temp Agency) | interim, contractor |
+| **Acting supervisor** | The stand-in (25% pay) who runs Dungeon 1 until it's cleared | interim supervisor, temp supervisor |
+| **Paying post** | A post that earns (the frontier's plus 6 per cleared dungeon); "Fill every paying post" vs "Fill all N posts" | productive desk, active desk |
+| **Bestiary** | The room of every monster, hero, Lord and dungeon you've met | compendium, codex, album |
+| **Dossier** | One Bestiary entry | card, entry (on controls) |
+| **Page** | A group of dossiers that pays gems when complete | set, collection |
+| **Do Not Disturb sign** | The ad-free purchase | remove ads, premium |
+| **Sponsored memo** | An opt-in rewarded ad | watch ad, video |
+| **Expense Account** | A 30-day pass that does not auto-renew | subscription, VIP, battle pass |
+| **Welcome Packet** | The one-time starter pack | starter bundle, deal |
+| **Item Audit** | The Forge section that audits one item (one name) | internal audit, audit request |
+| **Mastery** | An item's level of Item Audit progress (kept through merges) | expertise, proficiency |
+| **Stockroom** | Where spare gear is kept (200-item cap) | inventory (on controls), storage, bag |
+| **Equip best** | The one-tap auto-equip | auto-equip, optimise (for equipping) |
+| **Directive** | A Board order that applies for the next N raids (in the Memo from the Board) | order, mandate |
+| ~~Intel · Travel Voucher · Board approval · Division · Special Projects~~ | Retired by the merge map (§2b): they fold into the Endless Dungeon and PvP. Don't design new screens with them; a returning player sees them only in Lane 5's "Where did it go?" sheet | — |
+| **Endless Dungeon** | Your own showcase dungeon (opens at the D3 clear); every upgrade pays into it | showcase, sandbox |
+| **Overtime** · **Clock in / Clock out** | The farm run inside the Endless Dungeon, and its verbs | shift, run, project |
+| **Field Trip** | A PvP raid on another company's dungeon | attack, battle, match |
+| **Notice** | The 8 h before a monster posted in the Endless Dungeon can move out | cooldown, lock |
+| **Tier** | Your deepest cleared dungeon (sets the Endless Dungeon's scale) | band, bracket (on controls) |
+| **Season** | One live-events season, 6–8 weeks | battle pass |
+| **Payroll Track** · **Executive Track** | The season's free and paid tracks ("Staff Track" proposed; "staff" is banned on controls) | premium pass, free pass, staff track |
+| **Merit** | Season progress points | XP, season points |
 | **Director** | A board member seated in a dungeon (Boardroom) | lord (in UI), executive |
 | **Gear** | Equippable items | loot (loot = what a raid drops, before it's gear), items |
 | **Upgrade** | Raise a level by paying (gear at the Forge, attributes at HQ) | train, improve, level up (as a button) |
@@ -102,9 +125,10 @@ its new home, or as a one-line hand-off card while the transition is explained.
 **Gems are premium** (Tommy): a few are earned in play and players can buy more; there is also an ad-free purchase.
 This supersedes doc 51 §6's "no currency can be bought" for gems only. Pending the monetization plan (doc 73), the
 redesign keeps every other ethics rule and the fairness rule **gems never buy PvP power**; a gem price is always shown
-next to the earned way to get the same thing where one exists; no paid retry, no countdown in red. The gem shop, the
-ad-free offer and rewarded-ad prompts are prototyped by the monetization planner in `shop/`; lanes link to
-`../../shop/index.html` and never build their own store.
+next to the earned way to get the same thing where one exists; no paid retry, no countdown in red. The store lives in the **Treasury** (C5 already pairs it with gems); the HUD keeps no "+" and the wallet's Gems row
+links to the Treasury. The gem shop, the ad-free offer and rewarded-ad prompts are prototyped by the monetization
+planner in `shop/` (doc 73; no pop-up offers, no countdowns, real money always shown, two taps to buy); lane 3's
+Treasury hosts its entry and links to `../../shop/index.html`; no other room builds a store. **Sponsored memos** (opt-in rewarded ads) appear only where the monetization planner placed them: the away sheet (secondary under Collect, "Sponsored memo · double it", gold and souls, 3 a day), the live-event roll screen (+1 roll, 3 a day), the wallet's Gems row (+5 gems, once a day) and Forge/Careers timers (30 min off, once a day), each with "Optional · N of M left today"; closing early keeps the base; ad-free players get the bonus with no ad. Never on a loss screen, the raid board, PvP or launch.
 
 ## 3. Numbers
 
@@ -138,6 +162,11 @@ lands and placeholder rungs until then (mark them "draft numbers").
 | L4 | **No seam.** Past a dungeon's own max level, levels keep counting into the next magnitude with no message, no "new curve" banner. The only guidance is L2 and L3. | — | Lv 31 simply follows Lv 30 |
 | L5 | **Prestige is never hidden.** The share/Silent Partner count is in the wallet and on the HQ hub; HQ shows a live "Sell now: +N partners · +X% each" estimate; when selling becomes worth it (economy designer's threshold) the estimate turns to a mustard Claim-style state and becomes the HQ Next card. | `K.prestige(shares, gain, pct, ready)` · `.k-prestige` | "52 partners · +104% income · Sell now: +18 partners" |
 | L6 | **Income visibly grows.** Wherever dungeon income is shown (Branch Offices, Dungeons, HQ), list per-dungeon income side by side with bars on a log scale so each rung is visibly bigger, and the next (locked) dungeon's projected income greyed at the end. | `K.ladder(rows)` · `.k-ladder` | D3 4.2M/h · D4 3.1B/h · D5 (next) ~2.8T/h |
+
+**Shared draft rungs (until the economy table lands; every lane uses these so the ladder matches).** Grades: common D1 ·
+uncommon D2 · rare D3 · epic D5 · legendary D7 · mythic D10 · absurd D13 (gear only). Level cap: 15 per dungeon
+(D1 15, D2 30 …). Soft wall: a level that costs more than 1 h of current income. Mark these "draft numbers" in
+ROOM.notes.
 
 ## 4. Layout grammar
 
@@ -175,8 +204,7 @@ Heights are at 390×844: HUD 52 px, bottom bar 64 px (Defend raised to 78), so t
 
 **HUD (every screen except Ceremony): 52 px, never changes height.**
 Left: the rank ring (44 px, opens Head Office). Middle: at most two currency stubs (C5): gold always, plus the
-room's currency; on a hub the second stub is souls. Right: Menu (44 px). No third stub, no "+" that opens a store
-(there is no store). Tapping a stub opens the **wallet sheet** (lane 3): every currency, what it's for, where to get it.
+room's currency; on a hub the second stub is souls. Right: Menu (44 px). No third stub and no "+" on any stub. Tapping a stub opens the **wallet sheet** (lane 3): every currency, what it's for, where to get it.
 
 **Room header (Hub, List): inside the room body, not a second fixed bar.** Title in `--f-brush` `--t-h1`, subtitle
 (C4) in `--t-caption` `--text-2`, "?" at the right. 56 px total. It scrolls away with the content on lists; the filter
@@ -335,6 +363,11 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 | Date | Change | Told |
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
+| 2026-12-26 | §2: Endless Dungeon, Overtime (Clock in/out, now inside Endless), Field Trip, Notice, Tier; Season, Payroll/Executive Track, Merit. Sponsored memo placements (shop). | All lanes, endless, events, shop |
+| 2026-12-26 | §2: Stockroom, Equip best (lane 3). Kit: hidden toasts take no taps; state switch drops open overlays. | All lanes |
+| 2026-12-26 | §2: Item Audit, Directive, Mastery; Intel, Travel Voucher, Board approval, Division and Overtime retired (merge map). Kit §23 shell variants k-titled / k-nobar. | All lanes |
+| 2026-12-26 | §2: Bestiary, Dossier, Page; Do Not Disturb sign, Sponsored memo, Expense Account, Welcome Packet. §2b/§5: the store lives in the Treasury, no "+" on HUD stubs. | All lanes, shop, bestiary |
+| 2026-12-26 | §2: Acting supervisor, Paying post (from lane 2). | All lanes, intro |
 | 2026-12-26 | §2/§2b: Tommy's merge map: five currencies (Gold, Souls, Red Tape, Partners, Gems), bones fold into gold, Memo from the Board, Strategy Board into Boardroom, Item Audit into Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable (shop/). | All lanes, endless, events, shop |
 | 2026-12-26 | §3 N2/N10 magnitudes and suffixes; new §3b the ladder (L1 lock, L2 soft wall, L3 Ready for Dungeon N, L4 no seam, L5 visible prestige, L6 income ladder); §6 what "tacky" means. From Tommy via the lead. | All lanes, endless, events |
 | 2026-12-26 | §2: Intel, Red Tape, Travel Voucher, free-hire pass added (from lane 3's money model). | All lanes (next review round) |

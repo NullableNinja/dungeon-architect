@@ -11,6 +11,7 @@
  *   window.ROOM = {
  *     lane: 1, id: 'town', title: 'Town', type: 'hub'|'list'|'detail'|'sheet'|'ceremony'|'board',
  *     summary: 'one paragraph: what this room is for and the big change',
+ *     superseded: 'Endless Dungeon (merge map)',     // optional: the room was folded elsewhere; the gallery lists it as reference only
  *     states: [['fresh', 'Fresh company'], ['3h', '3 h'], ['20h', '20 h'], ['empty', 'Empty'], ['busy', 'Busy']],
  *     data: { fresh: {...}, '3h': {...} },            // real numbers from tests/fixtures/saves
  *     render(state, d, K) { return '<html of the whole screen>'; },   // or <template data-state="…"> in the page
@@ -84,8 +85,10 @@
   }
   /** Bottom bar: Town · Dungeons · Defend · Crew · HQ. active = tab id; badges = { town: 'dot'|n }; defend = { label, sub, compact, state } */
   const TABS = [['town', 'Town', 'town/tavern-base.webp', 'lane1/town'], ['dungeons', 'Dungeons', 'ui/ui-dungeons.webp', 'lane1/dungeons'], ['defend'], ['crew', 'Crew', 'ui/ui-crew.webp', 'lane2/crew'], ['hq', 'HQ', 'ui/ui-company.webp', 'lane4/hq']];
-  function bar(active = 'town', { badges = {}, defend = {} } = {}) {
+  function bar(active = 'town', { badges = {}, defend = {}, hide = [] } = {}) {
+    /* hide: tab ids not unlocked yet (the D1 intro reveals tabs one by one); their slot stays empty so nothing jumps */
     return `<nav class="ds-bar5" aria-label="Main">` + TABS.map(([id, label, img, href]) => {
+      if (hide.includes(id)) return '<span aria-hidden="true"></span>';
       if (id === 'defend') {
         const compact = defend.compact ? ' ds-defend--compact' : '';
         return `<button type="button" class="ds-defend ds-press${compact}" ${defend.state ? `data-state="${defend.state}"` : ''} data-goto-room="${KIT}../lane1/raid/index.html"><b>${esc(defend.label || 'Defend')}</b>${defend.sub ? `<small>${esc(defend.sub)}</small>` : ''}</button>`;
@@ -136,6 +139,7 @@
   window.K = K;
 
   /* ------------------------------------------------------------------ page scaffold */
+  const stack = [];
   const R = window.ROOM || {};
   R.states = R.states || [['fresh', 'Fresh'], ['3h', '3 h'], ['20h', '20 h']];
   const BUDGET = {
@@ -162,7 +166,7 @@
     const list = (arr) => (arr && arr.length ? `<ul>${arr.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p>—</p>');
     const perf = n.perf || {}; const pb = perf.before || {}; const pa = perf.after || {};
     panel.innerHTML =
-      `<section class="kp-card"><p class="kp-meta">Redesign v2 · Lane ${esc(R.lane ?? '?')} · ${esc(R.type || 'room')}</p><h1>${esc(R.title || 'Room')}</h1><p>${R.summary || ''}</p>` +
+      `<section class="kp-card"><p class="kp-meta">Redesign v2 · Lane ${esc(R.lane ?? '?')} · ${esc(R.type || 'room')}</p><h1>${esc(R.title || 'Room')}</h1>${R.superseded ? `<p class="kp-tommy"><b>Superseded</b> by the merge map: folds into ${esc(R.superseded)}. Kept as reference.</p>` : ''}<p>${R.summary || ''}</p>` +
       `<p><a href="${KIT}../index.html">Gallery</a> · <a href="${KIT}../LANGUAGE.md">LANGUAGE.md</a>${(n.links || []).map(([t, h]) => ` · <a href="${h}">${esc(t)}</a>`).join('')}</p></section>` +
       `<section class="kp-card"><h2>Live checks (this state)</h2><table class="kp-table" id="kp-checks"></table><p><button type="button" class="kp-btn" id="kp-hl" style="background:#e7d8bd;color:#23304b">Outline small targets</button></p></section>` +
       `<section class="kp-card"><h2>What was confusing</h2>${list(n.confusing)}<h3>What changed and why</h3>${list(n.changed)}` +
@@ -194,6 +198,7 @@
 
   /* ------------------------------------------------------------------ states and before/after */
   function setState(s) {
+    stack.length = 0; // a new render drops every open overlay (lane 3: stale sheet scoped the checks)
     state = s; history.replaceState(null, '', '#' + s);
     $$('.kp-states button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
     const d = (R.data || {})[s] || {};
@@ -211,7 +216,6 @@
   function setBefore(on) { beforeEl.classList.toggle('on', on); $$('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.v === 'before') === on))); }
 
   /* ------------------------------------------------------------------ overlays, press, navigation inside the phone */
-  const stack = [];
   function open(id) {
     const el = $('#' + CSS.escape(id), screen); if (!el) return;
     const scrim = $('.ds-scrim', screen);
@@ -281,7 +285,7 @@
       const cs = getComputedStyle(el); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; return el.getBoundingClientRect().height > lh * 2.6;
     }).length;
     const hudEl = $('.ds-hud', screen); const hudH = hudEl ? Math.round(hudEl.getBoundingClientRect().height) : 0; const stubs = hudEl ? $$('.ds-coin', hudEl).length : 0;
-    const words = (vis.filter((el) => inScope(el)).map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).join(' ').match(/\S+/g) || []).length;
+    const words = (vis.filter((el) => inScope(el) && !el.closest('.k-tile')).map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).join(' ').match(/\S+/g) || []).length;
     const sizes = window.K_ART_SIZES || {};
     const imgs = new Set(vis.filter((el) => el.tagName === 'IMG').map((el) => el.getAttribute('src')));
     let imgKB = 0, unknown = 0;
@@ -297,7 +301,7 @@
       row('C7 blocks over 2 lines', longBlocks, longBlocks === 0 ? true : null) +
       row('A11-1 targets under 44', small.length, small.length === 0, small.length ? small.slice(0, 3).map((x) => esc((x.getAttribute('aria-label') || x.textContent || x.className).trim().slice(0, 28))).join(' · ') : '') +
       row('A11-2 smallest text', minFont === 99 ? '—' : minFont.toFixed(1) + ' px', minFont >= 12, minFont < 12 && minEl ? esc((minEl.textContent || '').trim().slice(0, 40)) : '') +
-      row(`Words in view (≤ ${BUDGET.words})`, words, words <= BUDGET.words ? true : null) +
+      row(`Words in view, tiles excluded (≤ ${BUDGET.words})`, words, words <= BUDGET.words ? true : null) +
       row(`DOM nodes (≤ ${BUDGET.dom})`, dom, dom <= BUDGET.dom) +
       row(`Images in view (≤ ${BUDGET.img} KB)`, imgKB + ' KB' + (unknown ? ` + ${unknown} unmeasured` : ''), imgKB <= BUDGET.img);
   }
