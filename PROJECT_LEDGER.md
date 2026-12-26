@@ -9967,3 +9967,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-011 -->
 ### 20261226-claude-v1-s2-011 — S2: E6 walkthrough gating in the raid HUD; E1b Ready card on Results (behind econ v2)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2), on I1's seams. Display only; both behind their switches. [Work log](worklogs/claude/20261226-claude-v1-s2-011.md).
+<!-- change: 20261226-claude-v1-s3-017 -->
+### 20261226-claude-v1-s3-017 — S3: the Tavern in the Lane 2 hiring prototype's order and look
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3, holding R3's Tavern).
+- The candidates come first: three compact cards with cream secondary hire buttons. Then the ×1 / ×10 / Max order with its one red commit.
+- The rate card is one line, with "Why this price?". The poster and the recruiter move below.
+- All test hooks kept. Gates: tsc 0; vitest 2,695 passed / 189 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-017.md).
