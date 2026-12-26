@@ -26,7 +26,10 @@ import type { RaidOutcome } from '../../engine/raid';
 import { idleMonsters, monsterPower } from '../../engine/staffing';
 import { CORES, type BossGate } from '../../engine/types';
 import { rollReason } from '../../engine/whyNot';
-import { defendState, runFix } from '../defend';
+import { getStronger } from '../../engine/advice';
+import { levelAllPlan } from '../../engine/branches';
+import { eventsSummary, todaysJobLine } from '../../engine/liveEvents/summary'; // E3: the file itself, not the index (bundle budget)
+import { defendState, frontierOf, previewRaid, runFix } from '../defend';
 import { uxNextSteps } from '../ux2/nowSteps';
 
 export interface Waiting { text: string; progress: number }
@@ -85,6 +88,46 @@ export function spareGuard(c: CompanyState, n: number, gate: BossGate): { uid: s
   return { uid: best.uid, name: m.name ?? monsterText(m.type).name, from: best.from, left: best.left };
 }
 
+/** Free rows that make the dungeon stronger (the engine's free blockers): a Risky pick never outranks these. */
+const FREE_FIX = /^(post-idle|boss-|free-hire|relocate:|defend-|chair:|equip|train-free)/;
+
+/** Defend reads Risky: the engine's best fix for the next raid (getStronger's first pick; never the replay). */
+function riskyFix(c: CompanyState): NextStep | null {
+  if (c.raid) return null;
+  let threat: string | null = null, n = 0;
+  try { const base = c.lastOutcome ? { ...c, lastOutcome: null } : c; n = frontierOf(base).n; threat = previewRaid(c, n)?.threat ?? null; } catch { return null; }
+  if (threat !== 'risky') return null; // an empty boss room ('unstaffed') is answered by the boss-room rows
+  let a;
+  try { a = getStronger(c, n, 3).find(x => x.kind !== 'replay'); } catch { return null; }
+  if (!a) return null;
+  const cost = a.cost?.gold ? `${abbreviate(a.cost.gold)} gold` : a.cost?.souls ? `${abbreviate(a.cost.souls)} souls` : 'Free';
+  return { id: `risky:${a.kind}`, text: a.title, why: `The next raid reads Risky. ${a.gainPct > 0 ? `+${a.gainPct}% crew power here.` : a.detail}`.slice(0, 90),
+    cost, free: cost === 'Free', go: { apply: true }, apply: a.apply };
+}
+
+/** E3's live event: steps to claim, else today's job (only while `liveEvents` is on and a week runs). Go opens the hub. */
+function eventRow(c: CompanyState): NextStep | null {
+  let sum, job;
+  try { sum = eventsSummary(c); job = todaysJobLine(c); } catch { return null; }
+  if (!sum.open) return null;
+  if (sum.ready > 0) return { id: 'event:claim', text: `${sum.name}: ${sum.ready} step${sum.ready === 1 ? '' : 's'} to claim`, why: `Rewards on the event track wait for you. ${sum.status}.`, cost: 'Free', free: true, go: { apply: true }, apply: x => x };
+  if (job && !job.done) return { id: 'event:job', text: `Today's Job: ${job.text} (${abbreviate(job.progress)} of ${abbreviate(job.target)})`, why: `It pays Brownie Points on ${sum.name}'s track.`, cost: 'Free', free: true, go: { apply: true }, apply: x => x };
+  return null;
+}
+
+/** The Branch Office buy that pays back soonest, if within an hour and affordable (levelAllPlan, one buy). */
+function branchRow(c: CompanyState, now: number): NextStep | null {
+  let b;
+  try { b = levelAllPlan(c, 1, now, 1).buys[0]; } catch { return null; }
+  if (!b || !Number.isFinite(b.payback)) return null;
+  const mins = Math.max(1, Math.round(b.payback * 60));
+  const back = mins < 60 ? `${mins} min` : '1 h';
+  const where = dname(c, b.n);
+  const text = b.kind === 'hire' ? `Hire the ${where} supervisor` : b.kind === 'promote' ? `Promote the ${where} branch` : `Level up the ${where} branch`;
+  return { id: `branch:${b.kind}:${b.n}`, text, why: `+${abbreviate(b.gain)} gold an hour. Pays back in ${back}.`, cost: `${abbreviate(b.cost)} gold`,
+    detail: `+${abbreviate(b.gain)}/h · pays back in ${back}`, free: false, go: { apply: true }, apply: x => { try { return levelAllPlan(x, 1, Date.now(), 1).after; } catch { return x; } } };
+}
+
 /** Q1-006: Defend greyed out ("Staff Crypt Annex first"): one thing only, Defend's own one-tap fix. */
 function defendFix(c: CompanyState, now: number): NextStep | null {
   let st;
@@ -123,6 +166,17 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   // S2's nowSteps (Q1-006) may already lead with "Relocate the team from…": then Defend's fix would say the same twice.
   const blocked = rows.some(r => r.id.startsWith('relocate:')) ? null : defendFix(c, now);
   if (blocked) rows = [blocked, ...rows.filter(r => !r.id.startsWith('boss-desk:') && !r.id.startsWith('boss-move:'))]; // one thing only (Q1-006)
+  // Tommy's playtest (via I1): when the next raid reads Risky, lead with the single best fix (the engine's Get Stronger
+  // pick, the same one the loss screen and S2's HUD offer), unless a free blocker above already fixes the dungeon.
+  const risky = blocked ? null : riskyFix(c);
+  if (risky && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
+  // Tommy's playtest: a Branch Office buy that pays back within an hour ranks right under the leading fix (it is shown
+  // as the first "Also worth doing" row), so it is never pushed out of view by the smaller free jobs.
+  const branch = branchRow(c, now);
+  if (branch) rows = rows.length ? [rows[0]!, branch, ...rows.slice(1)] : [branch];
+  // Doc 72 §7.3 (E3): the week's event ranks below Ready and the frontier fixes: third, never the answer itself.
+  const event = eventRow(c);
+  if (event) rows = rows.length >= 2 ? [...rows.slice(0, 2), event, ...rows.slice(2)] : [...rows, event];
   // An Incident Report on the board: its Next raid is the engine's "Win raids", so the report takes that row's place.
   const report = c.lastOutcome ? reportStep(c, c.lastOutcome) : null;
   if (report) rows = rows.filter(r => !r.id.startsWith('raid:'));
@@ -132,7 +186,10 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   }
   const [step, ...more] = rows;
   if (!step) return report ? { kind: 'report', step: report, more: [], waiting } : { kind: 'caught-up', more: [], waiting };
-  return { kind: 'step', step, more: (report ? [report, ...more] : more).slice(0, 2), waiting, context: lostContext(c) };
+  // The report ranks below a branch buy that pays back within the hour (Tommy's playtest), else just under the answer.
+  const b = more.findIndex(r => r.id.startsWith('branch:'));
+  const after = report ? (b >= 0 ? [...more.slice(0, b + 1), report, ...more.slice(b + 1)] : [report, ...more]) : more;
+  return { kind: 'step', step, more: after.slice(0, 2), waiting, context: lostContext(c) };
 }
 
 /** The report still on the board: start the next raid after a win, see the fixes after a loss. */
