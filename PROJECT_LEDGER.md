@@ -6259,3 +6259,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Tests: no-op without the slice (hire, a whole raid; with the slice the dungeons play out identically); tavern hire; Merger (merged, grade, layer 4, fresh); a battle's sick days and killing blows; six real frontier raids from the 1h save (posted ≤ wins, credited gold equals the gold paid within rounding); a seated win from `state-director`.
 - Evidence: tsc 0; `npx vitest run` 196 files passed, 34 skipped; 2601 tests passed, 180 skipped; `tests/bestiary` 29 passed. LONG_GUARDS run: see the hand-back.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-006.md).
+<!-- change: 20261226-claude-v1-e6-001 -->
+### 20261226-claude-v1-e6-001 — E6: the `intro` switch and the `intro` save slice (lead-owned hooks, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6 (Dungeon 1 walkthrough, doc 74), branch `claude/v1-e6`.
+- New `engine/features.ts` (lead-owned, doc 78 §3.3): `FEATURES.intro = false`, `featureOn`. `CompanyState.intro?` (absent = never started). Carries the slice's type files `engine/intro/state.ts` and `beats.ts` so the commit typechecks. Status: READY FOR REVIEW by the lead. [Work log](worklogs/claude/20261226-claude-v1-e6-001.md).
+
+<!-- change: 20261226-claude-v1-e6-002 -->
+### 20261226-claude-v1-e6-002 — E6 slice 1: the walkthrough engine (beats, unlock gates, hidden tabs, progress), switch off
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6, branch `claude/v1-e6`. Design: doc 74 (branch `claude/intro-d1`), the 7 decisions approved as recommended (delegated to the lead).
+- `engine/intro/**`: 16 beat ids and 13 one-line coach marks; beats follow company state (R7) and never move back; `introAllows(c, feature)` over the doc 74 §4 table (hidden = absent); `introTabVisible`; one coach mark at a time; skip opens everything; `repairIntro` for the lead to register. `newPlayerCompany` adds `intro: { beat: 'b0' }` only with the switch on; old saves, test and simulator companies have no slice and hide nothing.
+- Design call: b10 (soft-wall line) is a side beat, so Ready (b11) never waits for an HQ visit.
+- Evidence: `npx tsc --noEmit` 0; full vitest 2583 passed / 180 skipped; `tests/v1-intro-engine.test.ts` 11 passed; LONG_GUARDS=1 balance, streak and first-session files 93 passed. No UI change.
+- Open: doc 74 §6 D1 staging rules (raid.ts / dungeon.ts / E1) need their owners. Status: READY FOR REVIEW. [Work log](worklogs/claude/20261226-claude-v1-e6-002.md).

@@ -1,0 +1,78 @@
+// v1.0 E6 (docs/74 §3–§4): the Dungeon 1 walkthrough as data. Twelve beats over five raids; each beat brings one new
+// thing (R1), taught by a highlighted target and one line (R2, R3). Copy is functional prototype copy for the
+// narrative owner (DEC-026) to replace; ids are stable (`intro.b0` … are the keys of the tip list).
+
+/** Beat ids in play order. The sub-beats of raid 1 (b1a–b1c) and the story beat (b9c) keep the doc's ids. */
+export const BEAT_IDS = ['b0', 'b1', 'b1a', 'b1b', 'b1c', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b9c', 'b10', 'b11'] as const;
+export type BeatId = typeof BEAT_IDS[number];
+export const isBeatId = (x: unknown): x is BeatId => typeof x === 'string' && (BEAT_IDS as readonly string[]).includes(x);
+/** Position of a beat in play order (b0 = 0). */
+export const beatIndex = (b: BeatId): number => BEAT_IDS.indexOf(b);
+export const laterBeat = (a: BeatId, b: BeatId): BeatId => (beatIndex(a) >= beatIndex(b) ? a : b);
+
+/**
+ * Where a coach mark points. Rooms put `data-intro="<target>"` on the real control; the coach layer rings the first
+ * visible match. The list is the contract with the room streams (S2–S7): add a target here before a room uses it.
+ */
+export const COACH_TARGETS = [
+  'defend', // the premise card's button and the bar's Defend
+  'roll', // raid HUD: Roll
+  'trap-tile', // board: the tile whose trap just fired
+  'battle', // battle view: the crew line
+  'speed', // battle: the speed chip (2×)
+  'boss-room', // board: the Dungeon Heart
+  'town-tavern', // Town: the Tavern building
+  'empty-room', // Dungeons board: the empty minion room
+  'hq-might', // HQ: the Might row's Upgrade
+  'auto', // raid HUD: the Auto chip
+  'card-offer', // card shrine: the three cards
+  'fork', // fork card
+  'boss-post', // Dungeons board: the boss room post
+  'supervisor', // Dungeons: the Acting supervisor's Collect
+] as const;
+export type CoachTarget = typeof COACH_TARGETS[number];
+
+/** One coach mark: a ringed target and one line (≤ 60 characters, R3). `{name}` is filled in by the caller. */
+export interface CoachMark { id: string; beat: BeatId; target: CoachTarget; line: string }
+export const COACH_LINE_MAX = 60;
+
+/** Every coach mark, in the order they show. A beat's marks show one at a time (R4), each after the one before. */
+export const COACH_MARKS: readonly CoachMark[] = [
+  { id: 'b1.roll', beat: 'b1', target: 'roll', line: 'Tap Roll to move the heroes.' },
+  { id: 'b1a.trap', beat: 'b1a', target: 'trap-tile', line: 'Traps hit every hero who walks past.' },
+  { id: 'b1b.crew', beat: 'b1b', target: 'battle', line: 'Your crew fights by itself.' },
+  { id: 'b1b.speed', beat: 'b1b', target: 'speed', line: 'Tap 2× to speed fights up.' },
+  { id: 'b1c.alarm', beat: 'b1c', target: 'boss-room', line: 'The alarm pulls them to your boss room.' },
+  { id: 'b4.tavern', beat: 'b4', target: 'town-tavern', line: 'The Tavern is where monsters apply.' },
+  { id: 'b4.post', beat: 'b4', target: 'empty-room', line: 'Tap the empty room to post {name}.' },
+  { id: 'b5.might', beat: 'b5', target: 'hq-might', line: 'Might makes every monster hit harder.' },
+  { id: 'b6.auto', beat: 'b6', target: 'auto', line: 'New: Auto rolls for you. Tap to try.' },
+  { id: 'b6.card', beat: 'b6', target: 'card-offer', line: 'Pick one. It lasts this raid.' },
+  { id: 'b7.fork', beat: 'b7', target: 'fork', line: 'You choose their path. Pick the painful one.' },
+  { id: 'b8.boss', beat: 'b8', target: 'boss-post', line: 'Your strongest monster belongs here.' },
+  { id: 'b9.supervisor', beat: 'b9', target: 'supervisor', line: "I'll run the Basement while you're out." },
+];
+export const coachMark = (id: string): CoachMark | undefined => COACH_MARKS.find(m => m.id === id);
+
+/**
+ * The beat screens that are not coach marks: a full card or a ceremony the player closes. Each is a mark id too
+ * (closing it records the mark), so progress through them is saved the same way.
+ */
+export const BEAT_CARDS = {
+  premise: 'b0.premise', // b0: "Welcome to middle management" → Defend the Basement
+  results: 'b2.results', // b2: the first results ceremony
+  clear: 'b9.clear', // b9: the CLEARED ceremony
+  story: 'b9c.story', // b9c: the Office of the Chairman memo (doc 75 §6)
+  softwall: 'b10.softwall', // b10: the soft-wall line on HQ
+} as const;
+export type BeatCard = keyof typeof BEAT_CARDS;
+
+/** Premise copy (b0). */
+export const PREMISE = {
+  title: 'Welcome to middle management',
+  line: 'Heroes want your gold. Your monsters disagree.',
+  action: 'Defend the Basement',
+  skip: "I've played before · skip the tour",
+} as const;
+/** The Skip tour confirm sheet (§7). */
+export const SKIP_COPY = { chip: 'Skip tour', confirm: 'Skip the tour? Everything it would show opens now.', yes: 'Skip tour', no: 'Keep going' } as const;
