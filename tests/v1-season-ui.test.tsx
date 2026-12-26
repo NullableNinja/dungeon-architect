@@ -137,3 +137,18 @@ describe('the preview test kit', () => {
     expect(previewKit(out, S1, now).liveEvents!.swag).toBe(10);
   });
 });
+
+describe('the preview link for E3\'s entry', () => {
+  it('a Season pass button opens the season room and comes back', async () => {
+    const { SeasonPreviewLink } = await import('../src/v04/ui/liveEvents/season/SeasonPreviewLink');
+    let out = seasonTick(base(), S1, 0);
+    function H() { const [c, set] = useState(out); out = c; return <SeasonPreviewLink company={c} act={fn => set(fn)} />; }
+    host = document.createElement('div'); document.body.append(host);
+    act(() => createRoot(host!).render(<H />));
+    const btn = [...host.querySelectorAll('button')].find(b => b.textContent === 'Season pass') as HTMLElement;
+    act(() => btn.click());
+    expect(host.querySelector('[data-season-room]')).toBeTruthy(); // the real date decides which season state shows
+    act(() => ([...host!.querySelectorAll('button')].find(b => /Back to events/.test(b.textContent ?? '')) as HTMLElement).click());
+    expect(host.querySelector('[data-season-preview-link]')).toBeTruthy();
+  });
+});

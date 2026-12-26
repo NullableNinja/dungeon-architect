@@ -6351,3 +6351,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
   - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
 - Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
+
+<!-- change: 20261226-claude-e3c-007 -->
+### 20261226-claude-e3c-007 — E3c: merge claude/v1-build @ 9c83b12 (New in preview hub)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done. Ledger kept both sides. This entry was added in the following commit (e3c-008), because the merge commit went in without it.
+- [Work log](worklogs/claude/20261226-claude-e3c-007.md).
+
+<!-- change: 20261226-claude-e3c-008 -->
+### 20261226-claude-e3c-008 — E3c: "Season pass" link for E3's preview entry
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- `SeasonPreviewLink` opens `SeasonRoom` (with the preview test kit) in place; for E3's `ui/liveEvents/previewEntry.tsx` as one line.
+- Season UI and wiring tests: 15 passed. `npx tsc --noEmit`: 0. Full vitest: 200 files, 2,658 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-007.md).
