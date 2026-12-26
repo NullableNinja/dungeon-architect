@@ -1,0 +1,241 @@
+# v1.0 performance and accessibility baseline (v0.31.0)
+
+**Stream:** Q3, performance, accessibility and device (doc 78 §1.4). **Date:** 2026-12-26 UTC. **Build:** `claude/v1-build` at
+`3afb784`. That is v0.31.0 plus docs only, built with `npm run build` and served by `npx vite preview`. **Browser:** headless
+Chrome for Testing 159 (`/opt/pw-browsers/chromium`). **Machine:** 4-core container with no GPU, idle when each timing ran.
+
+**Phone model:** 390×844 CSS px, touch, `isMobile`, DPR 2 for the probes and DPR 3 for the e2e budget. CPU is throttled 4×
+through the DevTools protocol (`Emulation.setCPUThrottlingRate`).
+
+**Saves:** `tests/fixtures/saves/fresh.json` and `20h.json`, the golden saves. **Settings:** Sound off, Auto-continue,
+speed 1×, the Diorama board, unless a section says otherwise.
+
+**How to read these numbers.** There is no GPU, and the container is not a phone. Compare builds measured back to back on
+the same machine. Never compare these numbers with a phone. A single run varies by ±30% (docs/47 §8b).
+
+**Re-measure** with the commands in §10. The three budget tests in §9 fail the gates on a regression.
+
+---
+
+## 1. Bundle
+
+From `dist/assets` after `npm run build`. Gzip is level 9 and Brotli is the Node default.
+
+| File | Raw | Gzip | Brotli |
+|---|---:|---:|---:|
+| **Entry JS** `index-*.js` | 1,651,701 | **532,887** | 428,663 |
+| **Entry CSS** `index-*.css` | 459,471 | **92,628** | 72,276 |
+| All JS (14 chunks) | 2,148,451 | 703,167 | 578,579 |
+| All CSS (4 files) | 544,347 | 110,402 | 88,079 |
+
+**Lazy chunks** (JS gzip): SiteVisitScreen 62,541 · visitArt 27,557 · FranchiseEditor 17,439 · CrewScreen 16,564 ·
+HandbookDrawer 13,186 · GearScreen 9,785 · CompanyScreen 8,023 · director (the music, doc 77) 5,282 · TavernScreen 3,975 ·
+RewardReveal 3,343 · LiaisonWall 1,216 · partners 1,051 · ShowMore 318. The lazy CSS files are SiteVisitScreen (11,244),
+CrewScreen (4,164) and FranchiseEditor (2,366).
+
+**Art:** 2,434 image files, 53 MB in `dist/assets`. The service worker precaches 31 shell files and caches the art on use.
+
+**Notes**
+- The entry JS is 1.65 MB raw, three times Vite's 500 kB warning. The Town, Dungeons, HQ, raid, battle, results and every
+  sheet are in it. It parses in the 217–339 ms longest start-up task (§3). v1.0 adds the kit, the Endless Dungeon, the
+  Bestiary, the Store, events and the walkthrough. Each feature behind a switch should arrive as a lazy chunk, as the
+  music does, or the entry budget (§9) will fail.
+- The entry CSS is 459 KB raw. Every room's CSS loads up front except Crew, Franchise and the Site Visit. The Redesign v2
+  rebuild is the moment to split it per room.
+
+## 2. Components rendered per raid step
+
+| Measure | fresh | 20 h | 3 h | `raid-roll` save |
+|---|---:|---:|---:|---:|
+| Browser, dev build, 90 s of Auto-continue: components per raid-screen commit (median) | **55** | **54** | | |
+| Browser: per app-root render (median) | 81 | 67 | | |
+| Browser: the whole raid tree (median) | 172 | 280 | | |
+| jsdom budget test: per raid-screen commit (median) | | | **53** | **55** |
+| jsdom: per engine step, all of its commits (median / p90) | | | 121 / 146 | 118 / 163 |
+
+The browser rows come from `tests/e2e/perf-v1-probe.mjs` with `RENDERS=1`; the jsdom rows from
+`tests/perf-budget-renders.test.tsx`. The two methods agree, and both match v0.29's C10 result of about 55 (docs/47 §8b:
+183 → 55).
+
+An engine step renders RaidView in 2 to 4 commits, which is why the per-step totals are about twice the per-commit
+figure. The most frequent components are Icon, GlyphTag/TileGlyph (the board legend chips), BoardTileIcon, Drawer and
+CharacterSprite.
+
+**Does the test catch a regression?** I disabled the Board Stage memo and recomputed the board plane on every render, then
+put the code back. Per commit went 55 → 108 and the budget test failed. With only the memo disabled, the count barely moved
+(55 → 56), because the plane's `useMemo` still keeps most of the board.
+
+## 3. Time to interactive and frames (4× CPU)
+
+**Load.** Median of 3 runs. "Defend ready" means the red Defend button is painted and enabled.
+
+| | fresh | 20 h |
+|---|---:|---:|
+| First contentful paint | 184 ms | 160 ms |
+| **Defend ready (time to interactive)** | **620 ms** | **744 ms** |
+| Longest start-up task | 217 ms | 339 ms |
+
+**Taps.** Median of 3 runs. "Task" is the longest main-thread task in the 1.5 s after the tap; "frame" is the time from
+the tap to the frame that shows the result. 0 means no task over 50 ms.
+
+| Tap: task (frame) | fresh | 20 h |
+|---|---:|---:|
+| Collect all | n/a | 0 (95) |
+| **Defend → Incident Report** | 145 (198) | 143 (298) |
+| Dungeons, first open | **211** (388) | 0 (15) |
+| Crew | 53 (108) | 88 (224) |
+| Tavern | 54 (112) | 60 (131) |
+| HQ | 0 (9) | 0 (16) |
+| Gear | 0 (92) | **188** (201) |
+| Company HQ | 0 (87) | 53 (134) |
+| Back to the Town | 62 (150) | 99 (203) |
+
+**Raid.** A full raid on Auto-continue at 1×, the Diorama with board kit art. The fresh raid ran to its end in 120 s; the
+20 h raid was cut at 300 s, of which the frontier battle took 12,167 frames. Each cell is fps · p95 frame · long tasks ·
+longest task.
+
+| Step | fresh | 20 h |
+|---|---|---|
+| Whole raid | 58 · 16.8 ms · 4 · **154 ms** | 57 · 16.8 ms · 31 · **86 ms** |
+| board | 58 · 16.8 · 2 · 78 | 49 · 33.4 · 17 · 79 |
+| dice | 57 · 16.8 · 1 · 63 | 54 · 33.3 · 9 · 66 |
+| hop | 59 · 16.8 · 0 | 50 · 33.4 · 0 |
+| fork | 56 · 33.3 · 0 | 56 · 33.3 · 3 · 68 |
+| battle | 59 · 16.7 · 1 · 154 | 60 · 16.8 · 0 |
+| intro | n/a | 57 · 16.8 · 2 · 86 |
+
+No raid step had a task over 200 ms.
+
+**At DPR 3**, measured by the e2e budget over 60 s, the longest raid-step task was 94 ms (fresh) and 79 ms (20 h). The
+tasks over 200 ms were all **outside** the raid, on the Defend tap and the raid opening: 198 ms (fresh), and 286 and
+299 ms (20 h). Finding P-1 is in §8.
+
+## 4. Memory over a 30-minute Auto session (20 h, 4× CPU)
+
+Sampled every 60 s after a forced GC (`tests/perf-probes/q3-probe.mjs memory`). The run was repeated, with the same result.
+
+| min | 0 | 1 | 5 | 10 | 15 | 20 | 25 | 30 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| JS heap used (MB) | 11.5 | 12.8 | 13.3 | 14.1 | 14.1 | 14.5 | 14.6 | 14.7 |
+| DOM nodes | 1,019 | 1,028 | 1,038 | 1,153 | 1,134 | 1,036 | 1,036 | 1,036 |
+| Event listeners | 730 | 696 | 702 | 712 | 708 | 737 | 737 | 737 |
+| Raids finished | 0 | 1 | 1 | 2 | 3 | 3 | 3 | 3 |
+
+**No leak was seen.** DOM nodes and listeners return to their idle values after every raid. The heap grew 3.2 MB over
+three raids, about 1 MB a raid (the company's records), and stays flat while idle (+0.045 MB/min over the second half).
+
+**Limit:** the 20 h frontier raids are long (the battle alone is about 290 s at 1×), so three raids filled the first
+20 minutes. After that Auto-continue stopped on the Dungeons screen with Defend disabled; the 20 h company asks for a
+collect first. The probe does not yet tap that gate, so minutes 20–30 are idle. A longer run on 3 h, or a probe that
+collects, is next (§11).
+
+## 5. Main-thread share of the music (doc 77)
+
+20 h save on Auto-continue, Sound and Music on, 4× CPU, 90 s, sampled CPU profile (`q3-probe.mjs music`). The music's lazy
+chunk (`director-*.js`: the scheduler, procedural synths and stingers) loaded after the first tap, as designed.
+
+| | Music on | Sound and Music off |
+|---|---:|---:|
+| Time in the music chunk's JS | **103 ms** | 0 |
+| Share of busy main thread | **0.36%** | 0 |
+| Share of wall time | 0.11% | 0 |
+| Total task time over 90 s | 29.0 s | 26.2 s |
+
+**The music's own JavaScript costs almost nothing.** The biggest items are two minified synth functions (23 ms and 20 ms),
+`tick` (14 ms) and `schedule` (9 ms). Total task time rose 2.8 s (+11%), but that comparison turns off all sound effects
+too and is two separate sessions at different points of the raid. Most of it is the sound effects, the Web Audio graph
+calls and run-to-run variance, not the music. The music's audio thread is off the main thread.
+
+## 6. Reduced-motion coverage
+
+**How it works.** Settings › Motion defaults to the OS setting. It writes `<html data-motion="reduced">` (feel.ts), and
+`system.css` §2 cuts every animation and transition to 1 ms: `*, ::before, ::after`, all `!important`. On top of that, 47 CSS files carry
+their own `prefers-reduced-motion` or `data-motion` rules, and the JS motion (board camera, juice, battle scene) checks
+`reducedMotion()`.
+
+**Measured** with `q3-probe.mjs motion` on fresh and 20 h, in the Town, Dungeons, Crew, Gear, HQ, Company and 30 s of a
+raid. It counted CSS and Web animations still running for more than 50 ms, and elements whose transform, opacity or sprite
+frame changed on 6 or more of 45 frames.
+
+| | Reduced | Full motion (control) |
+|---|---|---|
+| Animations running > 50 ms | **0 everywhere** | 1–20 per screen: the ember band, odometers, breathing staff, the battle |
+| Continuous JS motion | **0 everywhere** | 1–10 movers per screen in the battle: fighters, breathing, floats, shots, the event timer |
+| One-off jumps (a step moves the camera or swaps a pose) | 10–17 per raid sample | similar |
+
+**Coverage is complete for every screen sampled.** The Hire room was not reached because the probe's route is stale (the
+Tavern opens from Crew now).
+
+## 7. Text contrast and tap targets
+
+**Tap targets.** `q3-probe.mjs targets` checked every visible control (buttons, links, ARIA widgets, inputs) on the Town,
+Dungeons, Crew, Gear, HQ, Company and the raid board, fresh and 20 h: **0 controls under 44 px**, from 18 to 90 controls a
+screen. The smallest are the HUD rank, Menu and Close buttons at exactly 44×44.
+
+**Axe.** WCAG 2.2 A/AA rules, run by `tests/e2e/a11y-probe.mjs`, found none on Dungeons, Crew or Gear. The gate
+`a11y.e2e.mjs` already fails on any serious or critical rule.
+
+**Contrast** (a11y-probe's `lowContrast`, text on solid colour):
+
+| Where | Text | Ratio | Owner |
+|---|---|---|---|
+| Dungeons (fresh) | "Projects / D6 clear", the locked Projects chip: white on #8b7d96 | 3.84 and 3.16 | S2 |
+| Raid board (20 h) | "Priority" stamp, #d25232 on #fffef9 | 4.17 | S2 |
+| Crew (fresh 6, 20 h 60) | `.ds-sr` text | 2.5–2.8 | none: false positives, visually hidden screen-reader text |
+
+The locked chip shows a locked state but does not mark it `aria-disabled`, so it is not exempt.
+
+## 8. Findings for the owners
+
+| Id | Finding | Severity | Owner |
+|---|---|---|---|
+| **P-1** | The Defend tap on 20 h runs a 286–299 ms main-thread task at DPR 3 (143 ms at DPR 2) and takes 298 ms to the frame. It is the slowest thing a player does every raid. | medium | S2 (RaidView mount), lead (V04App) |
+| **P-2** | The first open of Dungeons on fresh is a 211 ms task (388 ms to the frame); Gear on 20 h is 188 ms. | low | S2, S4 |
+| **P-3** | The entry JS is 1.65 MB raw (533 KB gzip). New v1.0 features must arrive lazy (§1). | watch | every feature stream |
+| **A-1** | The locked Projects chip's text is 3.84:1 and 3.16:1. | low | S2 |
+| **A-2** | The "Priority" stamp is 4.17:1. | low | S2 |
+| **T-1** | `tests/e2e/a11y-probe.mjs` stops at its "Hire" room: there is no Hire tab in the bar now. | low | Q1 |
+
+## 9. Budget tests (fail on regression)
+
+| Test | Budget | v0.31.0 |
+|---|---|---|
+| `tests/perf-budget-bundle.test.ts`: builds in memory, real config plugins minus the service worker | entry JS ≤ 575,000 B gzip · entry CSS ≤ 108,000 · all JS ≤ 800,000 · all CSS ≤ 128,000 · largest lazy chunk ≤ 80,000; the music, Crew, Gear, Company, Tavern, Site Visit, Handbook and Franchise modules stay out of the entry | v0.31.0: 532,885 · 92,628 · 703,182 · 110,402 · 62,542. **v0.32.0:** 537,623 · **100,799** · 707,712 · 118,875 · 62,488. All lazy at both |
+| `tests/perf-budget-renders.test.tsx`: RaidView through 33–40 engine steps on `raid-roll` and `3h` | per raid-screen commit ≤ 70 (median) · per engine step ≤ 160 median and ≤ 200 p90 · one commit ≤ 35% of the screen | v0.31.0: 55/53 · 118/121 and 163/146 · 28%/30%. v0.32.0: 53/51 · 114/117 and 157/140 |
+| `tests/e2e/perf-budget.e2e.mjs`: phone smoke, 4× CPU, full motion, 60 s of Auto-continue from fresh and 20 h | no main-thread task over 200 ms that begins in a raid step | 94 ms / 79 ms longest |
+
+**On raising a budget.** Do it only on purpose, in the commit that explains why, and update this table.
+
+**The CSS budgets were raised once, on purpose.** v0.32.0, with the first Redesign v2 rooms and the kit's `v2-*.css`,
+took the entry CSS from 92.6 to 100.8 KB gzip (+8.8%). The CSS budgets are now v0.32.0 plus about 7%. The remaining rooms
+must replace their old rules, not add new ones beside them.
+
+The JS budget has about 8% headroom. The render budget is the C10 level plus about 25%; the
+regression it guards against roughly doubles it.
+
+## 10. How to re-measure
+
+```sh
+npm ci && npm run build && npx vite preview --port 4865 --strictPort                  # terminal 1
+cd tests/e2e && npm ci
+PW_CHROMIUM=/opt/pw-browsers/chromium RUNS=3 RAID_S=300 node perf-v1-probe.mjs http://localhost:4865/ fresh 20h   # §3
+npx vite --port 4866 --strictPort                                                        # §2, dev build
+PW_CHROMIUM=/opt/pw-browsers/chromium RENDERS=1 RAID_S=90 ONLY=raid node perf-v1-probe.mjs http://localhost:4866/ fresh 20h
+cd ../..
+PW_CHROMIUM=/opt/pw-browsers/chromium node tests/perf-probes/q3-probe.mjs http://localhost:4865/ memory 20h        # §4
+PW_CHROMIUM=/opt/pw-browsers/chromium node tests/perf-probes/q3-probe.mjs http://localhost:4865/ music 20h         # §5
+PW_CHROMIUM=/opt/pw-browsers/chromium node tests/perf-probes/q3-probe.mjs http://localhost:4865/ motion fresh 20h  # §6
+PW_CHROMIUM=/opt/pw-browsers/chromium node tests/perf-probes/q3-probe.mjs http://localhost:4865/ targets fresh 20h # §7
+npx vitest run tests/perf-budget-bundle.test.ts tests/perf-budget-renders.test.tsx                                 # §9
+cd tests/e2e && npx playwright test perf-budget --trace off                                                        # §9
+```
+
+In this container Playwright's own browser download is missing, so the phone smoke needs a local, uncommitted config with
+`launchOptions.executablePath: '/opt/pw-browsers/chromium'`, as earlier work logs did.
+
+## 11. Next
+
+- Re-measure each room as it lands in `claude/v1-ui` and `claude/v1-build`. The Redesign v2 prototype audit went to the
+  orchestrator, see [rv2-prototype-audit.md](rv2-prototype-audit.md).
+- Make the memory probe tap through the collect gate, and run 30 minutes on 3 h and 20 h.
+- A low-end Android profile (6× CPU, Slow 4G) at the native-packaging gate.

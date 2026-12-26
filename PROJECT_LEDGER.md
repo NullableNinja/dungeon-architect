@@ -6442,3 +6442,36 @@ Each commit must include at least one new change marker. Include date/time with 
   - S7's Town A4 on today's art.
 - Every v1.0 feature switch is off in this build. The preview (/preview/) has them on.
 - **Gates on the merged build:** tsc 0; vitest 2620 passed / 180 skipped; LONG_GUARDS and replay 62/62. Full gates follow in `release.sh 0.32.0`. [Work log](worklogs/claude/20261226-claude-v0320-001.md).
+
+<!-- change: 20261226-claude-v1-q3-001 -->
+### 20261226-claude-v1-q3-001 — Q3: performance and accessibility baseline of v0.31.0, three budget tests, Redesign v2 prototype audit
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3 (doc 78 §1.4). Branch `claude/v1-q3`.
+- **Baseline:** [docs/qa/v1/perf-a11y-baseline.md](docs/qa/v1/perf-a11y-baseline.md), all at 4× CPU and 390×844.
+  - Bundle: entry JS 533 KB gzip (1.65 MB raw); entry CSS 92.6 KB gzip.
+  - Renders: 55 (fresh) and 54 (20 h) components per raid step, which holds C10.
+  - Load: Defend ready at 620 ms (fresh) and 744 ms (20 h).
+  - Raids: no task over 200 ms in any raid step.
+  - Memory: no growth in DOM nodes or listeners over 30 minutes of Auto.
+  - Music: its chunk takes 0.36% of the busy main thread.
+  - Motion, targets and contrast: reduced motion stops every animation sampled; no control under 44 px; two minor contrast
+    misses (S2).
+- **Budgets (fail on regression):**
+  - `tests/perf-budget-bundle.test.ts`: gzip budgets and the modules that must stay lazy;
+  - `tests/perf-budget-renders.test.tsx`: at most 70 components per raid commit;
+  - `tests/e2e/perf-budget.e2e.mjs`: no task over 200 ms in a raid step at 4× CPU.
+  - v0.32.0's v2 CSS (entry 100.8 KB gzip, +8.8%) moved the CSS budgets to 108 and 128 KB, with the reason recorded.
+- **Prototype audit:** [docs/qa/v1/rv2-prototype-audit.md](docs/qa/v1/rv2-prototype-audit.md), 61 pages and 367 states,
+  sent to the orchestrator.
+  - Tap targets and focus rings pass everywhere.
+  - Five kit tokens fail contrast; `--text-3` is 2.16:1.
+  - Label-in-name (WCAG 2.5.3) fails on 29 pages.
+  - Open sheets do not take focus or make the room behind inert (70 states).
+  - Three reduced-motion leaks, and a reduced-motion policy conflict between `kit.css` and `system.css`.
+- **Findings for owners:** P-1, the Defend tap's 286–299 ms task on 20 h (S2 and the lead); P-2, first open of Dungeons and
+  Gear (S2, S4); A-1 and A-2, contrast (S2); T-1, the stale a11y-probe route (Q1).
+- **Gates:**
+  - tsc 0.
+  - Vitest on v0.31.0: 2575 passed, 180 skipped. The new budgets pass on v0.32.0.
+  - e2e perf-budget 2/2 (phone).
+- [Work log](worklogs/claude/20261226-claude-v1-q3-001.md).
+
