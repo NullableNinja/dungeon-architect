@@ -5402,3 +5402,14 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0300-live-001 — v0.30.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-decisions-007 -->
+### 20261226-claude-decisions-007 — Tommy's Redesign v2, Economy v2, Endless/PvP, live events, merge map and monetization decisions
+- Date: 2026-12-26 UTC. Actor: Claude (lead), recording Tommy's direction.
+- Six decision rows added to the decisions log in `docs/43_V1_PLAN.md`: Redesign v2, Economy v2, the Endless Dungeon, live events, the system and currency merge map (gems kept as premium), and monetization (gems for sale plus ad-free).
+- Work in flight, on cloud sessions:
+  - `claude/redesign-v2`: orchestrator and five lanes;
+  - `claude/economy-v2` (doc 70);
+  - `claude/endless-pvp` (doc 71);
+  - `claude/live-events` (doc 72);
+  - the monetization and platform plan (doc 73). [Work log](worklogs/claude/20261226-claude-decisions-007.md).
