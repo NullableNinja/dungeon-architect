@@ -47,6 +47,7 @@ import { requestOrientation } from './help/seen';
 import { awaySummary, collectAll, markPresent } from '../engine/away';
 import { boardTick, envelopesPending } from '../engine/boardMeeting'; // v1.0 R-061
 import { settleNotices } from '../engine/endless/lock'; // v1 E2
+import { autoCareers, careerNoticeText, clearCareerNotice } from '../engine/careerAuto'; // v1.0 automatic careers
 import { farmFromProjects } from '../engine/endless/runState'; // v1 E2b
 import { autoStaff } from '../engine/staffing';
 import { dismissOutcome } from '../engine/raid';
@@ -312,7 +313,10 @@ export function V04App() {
       if (!live.current) return current; // v0.9.2 R-001: read-only while another tab owns the company
       try {
         const now = Date.now();
-        const next = settleNotices(introSync(liveEventsTick(current.company, boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now), clockOf(new Date(now)), now)), now); // v1.0 E3: liveEventsTick; v1 E2: settleNotices; v1 E6: introSync; v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
+        let next = autoCareers(settleNotices(introSync(liveEventsTick(current.company, boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now), clockOf(new Date(now)), now)), now)); // v1.0: autoCareers (Tommy: the first path is automatic); v1.0 E3: liveEventsTick; v1 E2: settleNotices; v1 E6: introSync; v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
+        // v1.0 automatic careers: one notice for every monster that started a career, then it is cleared.
+        const careerText = careerNoticeText(next, m => m.name ?? monsterText(m.type).name);
+        if (careerText) { window.setTimeout(() => pushToast(careerText), 0); next = clearCareerNotice(next); }
         if (next.rank > current.company.rank) window.setTimeout(() => setCeremony(next.rank), 0);
         const grown = next.monsters.filter(m => (current.company.monsters.find(x => x.uid === m.uid)?.level ?? m.level) < m.level);
         const levelled = grown.length > 0;
@@ -328,6 +332,9 @@ export function V04App() {
       }
     });
   }, []);
+
+  // v1.0 automatic careers: a load that gave monsters their first path (save.ts repair) announces it once, on open.
+  useEffect(() => { if (company.careerNotice?.length) act(c => c); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function resetCompany() {
     if (!window.confirm('Start a brand-new company? Your current progress on this device will be replaced.')) return;

@@ -65,6 +65,8 @@ export interface MonsterInstance {
   rarity?: MonsterRarity;
   /** v0.7 Career Renewal stars: +10% stats each, +25 level cap each. */
   renewals?: number;
+  /** v1.0 (Tommy, 2026-12-26): career path changes made so far; the first is free (absent = 0). See careerAuto.ts. */
+  careerChanges?: number;
 }
 
 // ---------- v0.5 Raid Board (DEC-038) ----------

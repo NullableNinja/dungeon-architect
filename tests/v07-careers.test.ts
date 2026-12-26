@@ -67,7 +67,7 @@ describe('v0.7 career paths', () => {
     expect(CAREER_PATHS.goblin_grunt.map(p => p.name)).toEqual(['Enforcer', 'Safety Inspector', 'Foreman']);
     expect(CAREER_PATHS.spider_hr.map(p => p.name)).toEqual(['Toxic Relations', 'Benefits Specialist', 'Recruitment Lead']);
   });
-  it('is chosen once at Associate, free; changing it costs gems', () => {
+  it('is chosen once at Associate, free; the first change is free, later ones cost gems (v1.0, Tommy 2026-12-26)', () => {
     let c = newCompany('career');
     expect(() => chooseCareer(c, 'm:1', 'enforcer')).toThrow(`level ${CAREER_UNLOCK_LEVEL}`);
     c = withMonster(c, { level: 10 });
@@ -75,11 +75,14 @@ describe('v0.7 career paths', () => {
     c = chooseCareer(c, 'm:1', 'enforcer');
     expect(c.monsters[0]!.career).toBe('enforcer');
     expect(() => chooseCareer(c, 'm:1', 'foreman')).toThrow(/respec/);
-    expect(() => respecCareer(c, 'm:1', 'foreman')).toThrow(`${RESPEC_GEMS} gems`);
-    const paid = respecCareer({ ...c, gems: 100 }, 'm:1', 'foreman');
-    expect(paid.monsters[0]!.career).toBe('foreman');
+    const free = respecCareer(c, 'm:1', 'foreman'); // the first change is free, even with no gems
+    expect(free.monsters[0]!.career).toBe('foreman');
+    expect(free.gems ?? 0).toBe(c.gems ?? 0);
+    expect(() => respecCareer(free, 'm:1', 'enforcer')).toThrow(`${RESPEC_GEMS} gems`);
+    const paid = respecCareer({ ...free, gems: 100 }, 'm:1', 'enforcer');
+    expect(paid.monsters[0]!.career).toBe('enforcer');
     expect(paid.gems).toBe(100 - RESPEC_GEMS);
-    expect(() => respecCareer(paid, 'm:1', 'foreman')).toThrow(/Already/);
+    expect(() => respecCareer(paid, 'm:1', 'enforcer')).toThrow(/Already/);
   });
   it('applies self stat paths in monsterStats (Enforcer +15 crit points)', () => {
     const c = newCompany('stat');
