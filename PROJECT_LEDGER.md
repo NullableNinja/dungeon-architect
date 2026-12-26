@@ -7143,3 +7143,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling.
 - New `tests/econGate.ts` (`V2_ACTIVE`). Every default run still runs every test (2,816 passed, unchanged). With v2 forced, 0 fail (37 before).
 - Four gated tests may be real v2 issues and are reported: the Petty Cash cap, Overtime, the board's share, and the Handbook copy. Package B's starvation stays live under v2. [Work log](worklogs/claude/20261226-claude-v1-q2-019.md).
+
+<!-- change: 20261226-claude-v1-q2-020 -->
+### 20261226-claude-v1-q2-020 — Q2: the ship gate config (econV2 + currencyMerge forced on), for tests and sim runs
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling: the combination is the gate.
+- New `tools/sim/vitest.ship.config.ts` and `shipOn.setup.ts`; `tools/sim/vitest.config.ts` gets an opt-in `Q2_SHIP=1`. The first gate run is on a scratch merge with E9 84cd2ec. [Work log](worklogs/claude/20261226-claude-v1-q2-020.md).
