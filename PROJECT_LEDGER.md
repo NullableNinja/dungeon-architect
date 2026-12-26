@@ -6101,3 +6101,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
+
+<!-- change: 20261226-claude-e5-001 -->
+### 20261226-claude-e5-001 — the `store` switch in `engine/features.ts` (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Adds `src/v04/engine/features.ts` (doc 78 §2 lead-owned): `FEATURES.store` (off), `feature`, `setFeature`, `withFeature`. No behaviour changes. [Work log](worklogs/claude/20261226-claude-e5-001.md).
