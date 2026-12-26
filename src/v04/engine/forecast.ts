@@ -9,6 +9,7 @@
 import type { CompanyState } from './company';
 import { dismissOutcome, startRaid, type RaidState } from './raid';
 import { threatRead, type GateThreat, type ThreatLevel } from './threat';
+import { nextRaidOdds, oddsLevel } from './odds';
 import type { ClassId } from './types';
 
 export const FORECAST_LABEL: Record<ThreatLevel, string> = { favoured: 'Likely win', even: 'Even odds', risky: 'Long odds' };
@@ -38,7 +39,10 @@ export function nextForecast(c: CompanyState, n: number): NextForecast | null {
   if (!started || !r) return null;
   const gates = threatRead(started);
   const final = gates.find(g => g.gate === 'final') ?? gates.at(-1);
-  const level: ThreatLevel = final?.level ?? 'risky';
+  // H1 (20261226-claude-h1-016, the lead's ruling "one odds read everywhere"): the label is the whole-raid read (scratch
+  // raids, engine/odds.ts), the same band Defend and the HUD show; the Heart's read at the doors only when it can't run.
+  const odds = nextRaidOdds(c, n);
+  const level: ThreatLevel = odds ? oddsLevel(odds.win) : final?.level ?? 'risky';
   return {
     dungeon: n, raidNo: r.raidNo, partyName: r.info.name, replay: r.replay,
     heroes: r.heroes.map(h => ({ id: h.id, name: h.name, classId: h.classId, look: h.look })),

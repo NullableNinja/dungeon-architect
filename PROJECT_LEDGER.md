@@ -9653,3 +9653,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (H1). Under economy v2 prices the 3h save offers no Train row, so the test now checks "staff first; Train after it if listed".
 - Evidence: 12/12 under the default config; every h1-* test passes 64/64 under Q2's ship config. [Work log](worklogs/claude/20261226-claude-h1-015.md).
 
+<!-- change: 20261226-claude-h1-016 -->
+### 20261226-claude-h1-016 — one odds read everywhere: forecast, Defend, the raid HUD and the advice read whole scratch raids
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- New `engine/odds.ts`:
+  - `nextRaidOdds` plays the real next raid out on 4 scratch copies (cached);
+  - `raidOddsLive` does the same for the raid in progress;
+  - `oddsLevel` maps the win share to a band.
+- `forecast.ts` `nextForecast`, `defend.ts` `previewRaid` and the HUD's `nextGateRead` show its band. Tommy's D5 raid reads Even (50%), not Long odds.
+- Evidence:
+  - tests/h1-one-odds pins the surfaces to one band on 3h, 8h, 20h and Tommy (the Tommy cases failed before);
+  - help-hub's Risky case moved to a Risky save;
+  - tsc 0; full vitest 3556 passed; phone e2e 21 passed.
+- [Work log](worklogs/claude/20261226-claude-h1-016.md).
+
