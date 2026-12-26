@@ -96,3 +96,40 @@ it('the Tavern never shows a Gems pill (lead, Q1-009): souls, which is what cont
     expect(coinsFor('hire')).toEqual(['gold', 'souls']); // one rule: gems only inside the Treasury
   } finally { setFeature('store', null); }
 });
+
+it('coinsFor with the currency merge on (E9, S4): the Forge shows souls, never Bones 0', async () => {
+  const { coinsFor } = await import('../src/v04/ui/shell/Hud');
+  const { setFeature } = await import('../src/v04/engine/features');
+  try {
+    setFeature('currencyMerge', true);
+    expect(coinsFor('gear', 'forge')).toEqual(['gold', 'souls']);
+    expect(coinsFor('gear', 'treasury')).toEqual(['gold', 'gems']);
+    setFeature('currencyMerge', false);
+    expect(coinsFor('gear', 'forge')).toEqual(['gold', 'bones']);
+  } finally { setFeature('currencyMerge', null); }
+});
+
+it('DefendRiskFix: while Defend reads Risky the dock leads with the best fix, read off the hot path; one tap applies it', async () => {
+  vi.useFakeTimers();
+  try {
+    const { DefendRiskFix } = await import('../src/v04/ui/Navigation');
+    const { bestFix } = await import('../src/v04/ui/raid/BestFix');
+    const c = newCompany('k1-riskfix');
+    const want = bestFix(c, 1);
+    const act = vi.fn();
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    const base = { label: 'Defend', status: 'Risky', target: 1 } as const;
+    rAct(() => root.render(<DefendRiskFix company={c} act={act} state={{ ...base, mode: 'start', threat: 'risky' }} />));
+    expect(host.querySelector('[data-best-fix]')).toBeNull(); // not computed in the render that the Defend tap paints
+    rAct(() => { vi.advanceTimersByTime(400); });
+    if (!want) { expect(host.querySelector('[data-best-fix]')).toBeNull(); return; }
+    const chip = host.querySelector('[data-best-fix]')!;
+    expect(chip.textContent).toBe(`Fix${want.title} · ${want.cost}`);
+    rAct(() => { (chip as HTMLElement).click(); });
+    expect(act).toHaveBeenCalledOnce();
+    rAct(() => root.render(<DefendRiskFix company={c} act={act} state={{ ...base, mode: 'start', threat: 'favoured' }} />));
+    rAct(() => { vi.advanceTimersByTime(400); });
+    expect(host.querySelector('[data-best-fix]')).toBeNull();
+  } finally { vi.useRealTimers(); }
+});
