@@ -393,6 +393,6 @@ describe('C10 slow taps: deferred work is browser-only, so jsdom and server rend
     expect(src).not.toMatch(/useLayoutEffect\(\(\) => \{ content\.current/);
   });
   it('long lists skip offscreen layout (content-visibility) with a remembered row size', () => {
-    expect(css('src/v04/ui/system/crew.css')).toMatch(/\.cr-cell \{ min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 118px; \}/); // Package B: the Org Chart's tiles
+    expect(css('src/v04/ui/system/crew.css')).toMatch(/\.cr-cell \{ min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 178px; \}/); // Package B / v1.0 S3: the Crew's portrait cards
   });
 });
