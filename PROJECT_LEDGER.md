@@ -7937,6 +7937,99 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-022 — I2 wiring: merge E2 early unlock, E3c polish, E8 capAudit
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E2 `17a57ce` (preview-only "Open it early" for Endless), E3c `dc28624` (K1 kit polish, pass above the test kit, season_finale cue), E8 `b9b9b59` (`capAudit`). No conflicts beyond the ledger. E9 `84cd2ec` held at E9's request until E3 moves its five `ev.redTape` call sites to the tray API. Gates: tsc 0; vitest 3261 passed / 2 failed (known v1-build art tests) / 180 skipped; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring) 65 passed. Phone e2e at 689ce3d: 78 passed (switches off); VITE_PREVIEW=1 38 passed / 40 failed, all expected spec drift with switches on (walkthrough premise card on fresh companies, Case Files → Bestiary, no service worker in the preview) except two E3 axe findings on the raid strip (label-content-name-mismatch `.le-strip-name`; target-size of an obscured post). [Work log](worklogs/claude/20261226-claude-v1-i2-022.md).
+<!-- change: 20261226-claude-e3-017 -->
+### 20261226-claude-e3-017 — E3: merge claude/v1-build (K1 kit and integration round 2)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` (33 commits: K1's kit in `ui/kit`, I1 round 2, art). Only the ledger conflicted; both sides kept.
+- `npx tsc --noEmit` 0. The suite runs with the next E3 commit.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-017.md).
+
+<!-- change: 20261226-claude-e3-018 -->
+### 20261226-claude-e3-018 — E3: hub on K1's kit with E7's event music; Today's Job memo entry and Town summary; events art intake
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- The hub is on K1's kit: `TitleBar`, `PaperTabs` (Track shows a dot when steps wait), `KitButton` (one deep-red primary per screen, outline Claim), and `FootBar` in the hub and The Shredder.
+- E7's music: the hub calls `useMusic('event')` and plays the `clear` stinger once per finale.
+- `TodaysJobMemoEntry({ company, act })` is a drop-in for the Memo's owner (S4/R4: today the Memo is the Daily Briefing sheet). It shows the job and its progress, Claim pays 400 BP + 5 Red Tape, and tapping it opens the hub. With no event it renders nothing.
+- Engine `summary.ts`:
+- Art intake for queue item 33 (batch E1, `art-source/events-library/spec.json`): `ui/liveEvents/art.ts` looks up `src/v04/art/v05/events/<id>.webp` for every E1 id. The currency icons, the five stickers, the five Jackpot overlays and the Shred Week banner use a file when it exists and the stand-in SVG until then, so files can land one at a time.
+- `npx vitest run tests/live-events-ui.test.tsx`: 11 passed. New tests: the memo entry claims and then hides, the summary is correct when on and when off, and the E1 ids equal spec.json with the stand-in shown while files are missing.
+- [Work log](worklogs/claude/20261226-claude-e3-018.md).
+
+<!-- change: 20261226-claude-e3-019 -->
+### 20261226-claude-e3-019 — E3: event Red Tape through E9's interface (bank.ts), ready to fold into the wallet
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- E9 (currency merge) asked, for the lead, that the event Red Tape tray fold into the merged Red Tape behind both `currencyMerge` and `liveEvents`. E9's helpers are on `claude/v1-e9` @ 84cd2ec and are not on v1-build yet.
+- `engine/liveEvents/bank.ts` has E9's four functions with their exact signatures (`eventRedTape`, `earnEventRedTape`, `fillEventTray`, `spendEventRedTape`) and E9's switch-off semantics (the slice tray, capped at 60). Every E3 read and write of event Red Tape now goes through it:
+- Behaviour is unchanged today. When E9 reaches v1-build, bank.ts becomes a one-line re-export from `../redTape`.
+- `npx vitest run tests/live-events-engine.test.ts`: 35 passed (new: bank parity, and a step's Red Tape through the bank).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2665 passed, 2 failed, 180 skipped. The failures are the base's art tests (see 20261226-claude-e3-016).
+- Trial in a scratch worktree: E3 + `claude/v1-e9` @ 84cd2ec, with bank.ts switched to the re-export. tsc 0; `tests/live-events-engine.test.ts`, `tests/live-events-ui.test.tsx` and E9's `tests/red-tape-tray.test.ts` all pass (51). The only conflict was the `save.ts` destructuring line (E3 `liveEvents: rawEvents` vs E9 `redTape: rawWalletTape`); keep both names.
+- [Work log](worklogs/claude/20261226-claude-e3-019.md).
+
+<!-- change: 20261226-claude-e3-020 -->
+### 20261226-claude-e3-020 — E3: the Shredder's 9 bin frames and memo art, per A1
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Per A1: `shredder-bin` ships as 9 frames (`shredder-bin-1…9.webp`, left to right). `shredderBinArt(bin)` looks up frame bin + 1, and the Shredder's bins and memo use their art when it exists, with the stand-in until then.
+- A1 described the bin tiers as 4 3 2 1 0 1 2 3 4 with the jackpot in the centre. Doc 72 §4.1 (approved) puts the Jackpot at both edges, and E3's BINS follow the doc (J L M S S S M L J). Flagged to A1, so frames 1 and 9 must be the Jackpot cups.
+- `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx tests/v1-system-lint.test.ts`: 37 passed.
+- A1 confirms the bin frame order against doc 72 §4.1.
+- [Work log](worklogs/claude/20261226-claude-e3-020.md).
+
+<!-- change: 20261226-claude-e3-021 -->
+### 20261226-claude-e3-021 — E3: fix the two axe failures I2 reported on the preview raid (compact strip, visible name)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- I2 reported, from phone e2e on a VITE_PREVIEW=1 build of claude/v1-features @ 689ce3d7, two raid failures:
+- Reproduced with axe-core (`runOnly: target-size, label-content-name-mismatch`) on the dev build, with the raid-roll golden save, `?features=liveEvents` and the clock at 2026-12-30 16:20 local. Before: the same two violations. After: `[]`. With the switch off: `[]`.
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2665 passed, 2 failed, 180 skipped (the base's art tests).
+- Shot: `worklogs/claude/e3-shots/e3-raid.webp` (390×844).
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-021.md).
+
+<!-- change: 20261226-claude-e3-022 -->
+### 20261226-claude-e3-022 — E3: adopt E7's music calls (8498d57) through an adapter; one call per moment
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- E7 (music) wired its API into E3's files in commit 8498d57 on `claude/music-procedural`: `useMusicRoute('events' | 'events.minigame')`, `cue('jackpot')` in the Shredder, and `useCue` per board hit (`event_tile`, `jackpot`, `bullseye` at ×5). That API is not on v1-build yet, and those edits conflict with E3's newer versions of the same files.
+- `ui/liveEvents/sound.ts` reads `cue`, `useCue` and `useMusicRoute` off the music module at load. With E7 present it calls them; without, the hub claims the `event` state and the Jackpot plays its sfx.
+- E3's files now make all of E7's calls through it, with one call per moment:
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2665 passed, 2 failed, 180 skipped (the base's art tests).
+- Trial (scratch worktree): E3 + `origin/claude/music-procedural` 63d8ded, taking E3's versions of EventsHub.tsx, RaidLayer.tsx and Shredder.tsx. tsc 0; events + music tests 74 passed; the adapter finds `cue`, `useCue` and `useMusicRoute`.
+- At integration, take E3's versions of those three files over 8498d57's edits. E7's calls are already in them. SeasonScreen.tsx is E3c's.
+- [Work log](worklogs/claude/20261226-claude-e3-022.md).
+
+<!-- change: 20261226-claude-e3-023 -->
+### 20261226-claude-e3-023 — E3: Q1-021 hide events during the walkthrough; Q1-023 one ticket count, back label
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Q1-021 (docs/qa/v1/01_preview.md, claude/v1-q1 85614e5d): the Shred Week panel showed in walkthrough raid 1. The preview's 0-raid gate let events open on raid 1.
+- Q1-023, two ticket counts: the header's "20" was the Red Tape pill, whose icon reads like a ticket. It now says "N Red Tape"; Raffle Tickets appear only in the foot bar.
+- Q1-023, "Back to Back": the kit's TitleBar names its destination. The hub now passes where it was opened from: Raid (the strip), Town (the launcher), Memo (Today's Job), and Preview (the preview menu entry).
+- `npx vitest run tests/live-events-ui.test.tsx tests/live-events-engine.test.ts`: 48 passed. New: Back to Raid / Back to Preview with no "Back to Back", the Red Tape pill text, and with a hidden check the raid strip, launcher, summary and job are hidden and the tick returns the state unchanged.
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2667 passed, 2 failed, 180 skipped (the base's art tests).
+- The Shredder prize gold on a 3-hour save (292K–5.8M) is R-based: the placeholder `raidPot` × gold find until E1b's selector lands.
+- [Work log](worklogs/claude/20261226-claude-e3-023.md).
+
+<!-- change: 20261226-claude-e3-024 -->
+### 20261226-claude-e3-024 — E3: wire E7's sound pack 3 (doc 72 §11 sfx) through the adapter
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- E7 built doc 72 §11's eight new sfx as sound pack 3 (`src/v04/audio/paperSfx3.ts`, claude/music-procedural a058141, not yet pushed when written). `sound.ts` adds `eventSfx(id, opts)` and `warmEventSfx(ids)`, which play only when that pack is present on the branch (an eager glob), so E3 never calls an unknown sfx.
+- E3's moments:
+- The Jackpot keeps its own cue.
+- `wheel_tick`, `party_horn` and `scratch_scrape` belong to E3b's games; `season_fanfare` to E3c's finale.
+- `npx vitest run tests/live-events-ui.test.tsx`: 14 passed (new: silent and no throw while the pack is absent).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2668 passed, 2 failed, 180 skipped (the base's art tests).
+- [Work log](worklogs/claude/20261226-claude-e3-024.md).
+
+<!-- change: 20261226-claude-e3-025 -->
+### 20261226-claude-e3-025 — E3: one-line raid strip (H1: preview raid-room board floor, 360x640 target-size, Multiplier name)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- H1 reported, on claude/v1-demo dc3eefff with VITE_PREVIEW=1, that the 83 px strip left the board at 51.7% of a 390×844 screen (raid-room.e2e floor 55%), and that at 360×640 a boss plate sat under the HUD (a11y target-size).
+- The strip is now one line, 36 px (about 30 px under max-height 700 px): the event name and BP (opens the hub), six compact face chips, and the Multiplier chip (×N and Red Tape). The step, tray and streak move into the faces' accessible name. The Fire Drill tints the strip red.
+- The Multiplier button's name is now its own text plus hidden words ("Multiplier ×1 20 Red Tape"), which fixes a label-content-name-mismatch that axe found during this run.
+- `cd tests/e2e && VITE_PREVIEW=1 npx playwright test raid-room.e2e.mjs a11y.e2e.mjs --trace off`: 20 passed, 4 failed. Every raid-room test passes on phone and small.
+- The 4 failures are all `label-content-name-mismatch (1): .pv-fab`, the preview hub's floating button (lead's ui/preview), not E3.
+- Before this change the same run had 10 failed: .le-mult ×6, .pv-fab ×4, and room:3 target-size at small. With the strip temporarily disabled, a11y.e2e.mjs:70 passed at small, which isolated the cause.
+- [Work log](worklogs/claude/20261226-claude-e3-025.md).
+
 <!-- change: 20261226-codex-competitor-copy-2-001 -->
 ### 20261226-codex-competitor-copy-2-001 — Competitor Analysis copy, round two
 - Date: 2026-12-26 UTC. Actor: Codex. Queue item 28, `codex/competitor-copy-2`.
@@ -8827,3 +8920,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (ffc765f6), S4 (ab0a0325) and S5 (31297b58). S2 is still held for its Q1-004 hunk; S6 is to take DEMO-1's row-id fix.
 - Gates on 5709c5ab: tsc 0; vitest 2,698 passed, 0 failed, 189 skipped; phone e2e 78 passed; a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-010.md).
+<!-- change: 20261226-claude-e3-026 -->
+### 20261226-claude-e3-026 — E3: merge claude/v1-build @ ffc765f; preview raid e2e fully green; E7 pack 3 trial
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Merged `origin/claude/v1-build` @ ffc765f (the preview hub's `.pv-fab` name fix, among others). Only the ledger conflicted; both sides kept.
+- Trial (scratch worktree): E3 + `claude/music-procedural` @ 58f9179d (E7's sound pack 3). Only the ledger conflicted, since E7 had reverted its edits to E3's files.
+- `cd tests/e2e && VITE_PREVIEW=1 npx playwright test raid-room.e2e.mjs a11y.e2e.mjs --trace off`: 24 passed, 0 failed (phone and small).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 202 files passed, 1 failed, 34 skipped; 2677 passed, 1 failed, 189 skipped.
+- The one failure is `v10-navigation` "Escape and Back close the top sheet first", which passes alone twice (21/21 each): the load flake noted in 20261226-claude-e3-018. The base's two art failures are gone at ffc765f.
+- E7 trial: tsc 0; `eventSfxReady()` is true; events + music + sfx tests 183 passed.
+- [Work log](worklogs/claude/20261226-claude-e3-026.md).
