@@ -6124,3 +6124,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - the skyline-mid seam is smeared (detail 0.45);
   - five legacy T1 rows (tavern mug, head office time clock) must go.
   [Work log](worklogs/claude/20261226-claude-v1-a1-001.md).
+
+<!-- change: 20261226-claude-v1-a1-002 -->
+### 20261226-claude-v1-a1-002 — A1: `TownPiece` gains optional `emblem` and `door` boxes (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (stream A1). This is a type change only in `src/v04/engine/artLibrary.ts`, so that S7 can read the repaint's boxes. `tsc` 0. [Work log](worklogs/claude/20261226-claude-v1-a1-002.md).
