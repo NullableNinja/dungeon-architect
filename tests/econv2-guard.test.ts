@@ -7,9 +7,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
-import { ECON_V2 } from '../src/v04/engine/econV2';
+import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
 import { FINITE_MAX } from '../src/v04/engine/finite';
-import { TRACKS, curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, softWall } from '../src/v04/engine/progression';
+import { upgradeCost } from '../src/v04/engine/data05';
+import { TRACKS, type Track, curvePrice, decades, levelCost, magnitude, partnersEstimate, readyForNext, softWall } from '../src/v04/engine/progression';
 import { chooseBuild, chooseMemo, choosePath, pickOffer, resolveRaidBattle, rollDie } from '../src/v04/engine/raid';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
 import { arrange, playRaid } from '../src/v04/engine/simulate';
@@ -26,9 +27,8 @@ const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); retu
 
 /** Switch on for the test, then restored whatever happens. */
 function econV2On() {
-  let was = false;
-  beforeEach(() => { was = ECON_V2.enabled; ECON_V2.enabled = true; });
-  afterEach(() => { ECON_V2.enabled = was; });
+  beforeEach(() => { ECON_V2.enabled = true; });
+  afterEach(() => { resetEconV2Override(); });
 }
 
 // Tommy's bands (2026-12-26), as the lead ruled them: D1 hundreds–thousands, D2 10K–100K, D3 millions, D4 billions,
@@ -92,14 +92,17 @@ describe('economy v2 wave 1: the curve (switch on)', () => {
       expect(turn, `${t} D${n}: past par the next level never reaches D${n + 1}'s first price within 10 levels`).toBeDefined();
     }
   });
-  it('softWall reads its state from the level against par, on every golden save', () => {
+  // E1b d9cc2a2: with the switch on the wall level is computed: the first level whose next price reaches a fresh start
+  // one dungeon on (level 2 there). So past the wall ⇔ the next level here costs at least that fresh start.
+  it('softWall: past the wall exactly when the next level costs at least a fresh start one dungeon on; near from 80%', () => {
     for (const f of FIXTURES) {
-      const c = load(f);
-      for (const k of CORES) {
-        const w = softWall(c, 'rank', k);
-        expect(w.wallLevel, f).toBe(C.par);
-        expect(w.state, `${f} ${k} L${w.level}`).toBe(w.level >= C.par ? 'past' : w.level / C.par >= C.nearAt ? 'near' : 'below');
-        expect(Number.isFinite(w.nextCost) && Number.isFinite(w.vsNextDungeon), f).toBe(true);
+      const c = load(f), front = c.dungeons.at(-1)!;
+      const items: [Track, string][] = [...CORES.map((k): [Track, string] => ['rank', k]), ...front.tiles.flatMap((t, i): [Track, string][] => (t.kind === 'trap' || t.kind === 'minion_room' ? [['trap', `${front.n}:${i}`]] : []))];
+      for (const [t, id] of items) {
+        const w = softWall(c, t, id);
+        expect(w.state, `${f} ${t} ${id} L${w.level}/${w.wallLevel}`).toBe(w.level >= w.wallLevel ? 'past' : w.level >= C.nearAt * w.wallLevel ? 'near' : 'below');
+        expect(Number.isFinite(w.nextCost) && Number.isFinite(w.vsNextDungeon) && w.wallLevel >= 2, f).toBe(true);
+        if (w.vsNextDungeon > 0 && w.wallLevel > 2 && w.level >= 1) expect(w.state === 'past', `${f} ${t} ${id} L${w.level}/${w.wallLevel} vs ${w.vsNextDungeon}`).toBe(w.vsNextDungeon >= 1);
         if (w.state !== 'past') expect(w.moveOn, f).toBeNull();
       }
     }
@@ -109,7 +112,7 @@ describe('economy v2 wave 1: the curve (switch on)', () => {
       const c = load(f), r = readyForNext(c), front = c.dungeons.at(-1)!;
       expect(r.progress >= 0 && r.progress <= 1, f).toBe(true);
       if (!front.cleared) { expect(r.reason, f).toBe('locked'); expect(r.ready, f).toBe(false); continue; }
-      const rich = c.gold >= C.goldTimes * curvePrice('rank', front.n + 1, 2);
+      const rich = c.gold >= C.goldTimes * upgradeCost('minion_room', 1, front.n + 1);
       const share = r.counted ? r.atWall / r.counted : 0;
       expect(r.ready, f).toBe(share >= C.readyShare || rich);
       expect(r.next, f).toBe(front.n + 1);

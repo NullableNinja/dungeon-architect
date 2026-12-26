@@ -6232,3 +6232,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Gold prices and income are today's D1 values × the dungeon's magnitude step (×100, ×100, ×1,000 to D13, ×10 after). Room and trap levels past 25 climb ×1.6 more a level, with no cap. Training is priced by rank (rank r ≈ D1 + 1.7(r − 1)), and gear by item level band.
 - Sim, 15 h, roaming, 4 seeds: v2 reaches D15–D17 against today's D9–D10. Frontier win at 8–12 h is 83–98%, and at 12–15 h about 100%: **no wall yet**, which is the next item with Q2. Gold stays finite.
 - Gates: tsc 0; vitest 2594 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-005.md).
+
+<!-- change: 20261226-claude-v1-q2-008 -->
+### 20261226-claude-v1-q2-008 — Q2: wave 1 follows E1b's income wiring (d9cc2a2): computed wall level, new Ready gold test
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` d9cc2a2.
+- The softWall guard is now "past ⇔ the next level costs a fresh start one dungeon on". The Ready gold test follows E1b's rule, and the override is cleared between tests. 40 passed, 12 todo. [Work log](worklogs/claude/20261226-claude-v1-q2-008.md).
