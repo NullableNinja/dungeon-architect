@@ -6204,6 +6204,18 @@ Each commit must include at least one new change marker. Include date/time with 
   - Tommy plays the new features on his own company.
   - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
 - The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
+
+<!-- change: 20261226-claude-preview-hub-001 -->
+### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
+- Adds `src/v04/ui/preview/`: `PreviewHub`, `PreviewEntry` and a token-only sheet.
+  - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
+  - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
+- Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
+
+<!-- change: 20261226-claude-preview-hub-002 -->
+### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
+- Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
 <!-- change: 20261226-claude-v1-e4-003 -->
 ### 20261226-claude-v1-e4-003 — Bestiary counter hooks module (burst 2a)
 - Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
@@ -6268,17 +6280,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: tsc 0; `tests/bestiary` 36 passed.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-009.md).
 
-<!-- change: 20261226-claude-preview-hub-001 -->
-### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
-- Date: 2026-12-26 UTC. Actor: Claude (lead). The Store, Bestiary, Endless and the season pass were built but unreachable.
-- Adds `src/v04/ui/preview/`: `PreviewHub`, `PreviewEntry` and a token-only sheet.
-  - It collects `../*/previewEntry.tsx` files with `import.meta.glob`.
-  - It shows a "New · N" button only when an entry's switch is on, and opens each feature full screen with a back bar.
-- Mounted once in V04App's hub shell. Doc 78 §6 describes the entry contract. Test: `tests/v1-preview-hub.test.tsx`; system lint 20/20. [Work log](worklogs/claude/20261226-claude-preview-hub-001.md).
-
-<!-- change: 20261226-claude-preview-hub-002 -->
-### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
-- Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
 <!-- change: 20261226-claude-v1-e4-010 -->
 ### 20261226-claude-v1-e4-010 — Bestiary art slots for A1 (burst 5 seed): grade frames, wing art, poster paper, classified folder, bio frame
 - Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
@@ -6308,3 +6309,25 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (E4b), at E4's request.
 - `PageComplete` takes `pageIds`: several ready pages listed with their gems, the total counted up, the cosmetics, one "Claim all". `PageCompleteBody` is the frame-less content.
 - Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2632 passed, 180 skipped (pre-existing), 0 failed; 390×844 shot. [Work log](worklogs/claude/20261226-claude-v1-e4b-005.md).
+<!-- change: 20261226-claude-v1-e4-012 -->
+### 20261226-claude-v1-e4-012 — Bestiary preview-hub entry (previewEntry.tsx)
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- Merged `claude/v1-build` (the preview hub). New `ui/bestiary/previewEntry.tsx` (doc 78 §6): id `bestiary`, order 20, "Dossiers, backstories and stats; finish pages for gems". It renders `BestiaryRoom` with Back = `onClose`, lazily, so the room and its copy stay in their own chunk (Bestiary-*.js, 162 kB; none of the copy is in index-*.js). Until `withBestiary` is registered in the save repair, opening the entry backfills the slice once from the save.
+- Evidence: tsc 0; `tests/bestiary`, system lint and preview tests 77 passed; `vite build` OK.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-012.md).
+
+<!-- change: 20261226-claude-v1-e4-013 -->
+### 20261226-claude-v1-e4-013 — Preview entry: no second Back bar, padded room; checked live through the hub
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- The hub draws its own back bar, so the entry renders the room without the `BestiaryRoom` header, padded (`.b-page`).
+- Checked live at 390×844 on the dev server with `?features=bestiary` and the 8h save: New · hub → Bestiary backfills the slice and shows home (Day One ready, +10 gems); Crew Files → a Goblin Grunt full dossier opens E4b's file. No browser errors. Shots: `worklogs/claude/e4-shots/hub-home.webp`, `hub-file.webp`.
+- Evidence: tsc 0; `tests/bestiary` and system lint 76 passed.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-013.md).
+
+<!-- change: 20261226-claude-v1-e4-014 -->
+### 20261226-claude-v1-e4-014 — Case Files retired into the Visitors wing; entry deep links
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- docs/75 §2 (approved): while `bestiaryReplacesCaseFiles` is true (the switch is on and the slice exists), `CaseFilesButton` renders the Bestiary entry ("Case Files now lives here, in the Visitors wing"), opening on the first Case Files page with a reward waiting, else the Knights. Every existing Case Files place and link (HQ, Handbook, the `case_files` section) now lands in the Bestiary with no edit to those files. With the switch off it is the old binder, unchanged. Album data, claims and chests are untouched.
+- `entry` deep-link prop on `Bestiary`, `BestiaryRoom` and `BestiaryButton` (lead's ask): it opens that entry's file at once, for S3's Crew "File" link and the Boardroom biography. `BestiaryButton` also takes `label`.
+- Evidence: tsc 0; `npx vitest run` 201 files passed, 34 skipped; 2633 tests passed, 180 skipped.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-014.md).

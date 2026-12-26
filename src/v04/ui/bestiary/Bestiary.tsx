@@ -65,10 +65,10 @@ const tabName = (id: BestiaryPageId) => SHORT_TAB[id] ?? pageDef(id).name;
 type View = { at: 'home' } | { at: 'wing'; wing: WingDef['id']; page: BestiaryPageId };
 
 /** The room. Mount it inside a sheet (BestiaryButton) or a section. */
-export function Bestiary({ company, act, initialPage, onGo }: { company: CompanyState; act: Act; initialPage?: BestiaryPageId; /** Navigate to a next step's room (the mount point decides; absent = no button). */ onGo?: (where: NonNullable<NextStep['where']>) => void }) {
+export function Bestiary({ company, act, initialPage, entry: initialEntry, onGo }: { company: CompanyState; act: Act; initialPage?: BestiaryPageId; /** Deep link: open this entry's file at once (`monster:goblin_grunt`, `lord:crypt`, a story card id…). */ entry?: string; /** Navigate to a next step's room (the mount point decides; absent = no button). */ onGo?: (where: NonNullable<NextStep['where']>) => void }) {
   const start: View = initialPage ? { at: 'wing', wing: wingOf(initialPage), page: initialPage } : { at: 'home' };
   const [view, setView] = useState<View>(start);
-  const [entry, setEntry] = useState<string | null>(null);
+  const [entry, setEntry] = useState<string | null>(initialEntry ?? null);
   const [ceremony, setCeremony] = useState<{ ids: BestiaryPageId[]; gems: number } | null>(null);
   const [single, setSingle] = useState<BestiaryPageId | null>(null);
   const c = useMemo(() => syncBestiary(company), [company]);
@@ -267,12 +267,12 @@ function Ceremony({ ids, gems, onClaim, onSkip }: { ids: BestiaryPageId[]; gems:
  * The Bestiary as one full room, for I2's "New in preview" hub and later the HQ (lead, 2026-12-26). The save's repair
  * (`withBestiary`) creates the slice once the switch is on; without a slice the room says it opens soon.
  */
-export function BestiaryRoom({ company, act, onBack, onGo, initialPage }: { company: CompanyState; act: Act; onBack: () => void; onGo?: (where: NonNullable<NextStep['where']>) => void; initialPage?: BestiaryPageId }) {
+export function BestiaryRoom({ company, act, onBack, onGo, initialPage, entry }: { company: CompanyState; act: Act; onBack: () => void; onGo?: (where: NonNullable<NextStep['where']>) => void; initialPage?: BestiaryPageId; entry?: string }) {
   return <section className="b-page" aria-label="Bestiary">
     <header className="b-head" style={{ gridTemplateColumns: 'auto 1fr' }}>
       <button type="button" className="b-outline" onClick={onBack} aria-label="Back">‹ Back</button>
       <h3>Bestiary</h3>
     </header>
-    <Bestiary company={company} act={act} onGo={onGo} initialPage={initialPage} />
+    <Bestiary company={company} act={act} onGo={onGo} initialPage={initialPage} entry={entry} />
   </section>;
 }

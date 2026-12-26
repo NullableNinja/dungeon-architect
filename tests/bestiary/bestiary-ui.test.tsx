@@ -104,3 +104,21 @@ describe('BestiaryRoom (the preview hub mount)', () => {
     expect(company.gems).toBe(gems + 10);
   });
 });
+
+describe('deep links and the Case Files retirement', () => {
+  it('entry opens a file at once', () => {
+    company = golden('20h');
+    reactAct(() => root.render(<Bestiary company={company} act={act} entry="lord:basement" />));
+    expect(document.querySelector('.bd-file[data-entry="lord:basement"]')).not.toBeNull();
+  });
+  it('Case Files\' button opens the Visitors wing while the Bestiary is on, and is the old binder while off', async () => {
+    const { CaseFilesButton } = await import('../../src/v04/ui/CaseFiles');
+    company = golden('20h');
+    reactAct(() => root.render(<CaseFilesButton company={company} act={act} />));
+    expect(host.querySelector('[data-spot="case-files"]')).not.toBeNull();
+    setFeature('bestiary', true);
+    reactAct(() => root.render(<CaseFilesButton company={{ ...company }} act={act} defaultOpen />));
+    expect(host.querySelector('[data-spot="case-files"]')).toBeNull();
+    expect(host.querySelector('[data-spot="bestiary"]')!.textContent).toContain('Visitors wing');
+  });
+});
