@@ -5426,3 +5426,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-orch-004 — Redesign v2 language v1.2: Tommy's system and currency merge map
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/kit only.
 - LANGUAGE §2b and ROOMS.md now design toward the merged set approved by Tommy (doc 43 at 20974ae): five currencies, Memo from the Board, Strategy Board in the Boardroom, Item Audit in the Forge, side games into Endless/PvP, events take Petty Cash/Vending/envelopes; gems premium and purchasable via `shop/` (fairness: never PvP power). Lane scopes rebalanced (lane 5 gains the Memo). [Work log](worklogs/claude/20261226-claude-redesign-orch-004.md).
+
+<!-- change: 20261226-claude-redesign-orch-005 -->
+### 20261226-claude-redesign-orch-005 — Redesign v2: Dungeon 1 intro and Bestiary workstreams join the gallery
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2`. Docs/tools only.
+- ROOMS.md gains `intro/` (owns the D1 beat list) and `bestiary/`; the onboarding hand-off is now intro → Lane 1 surfaces, Lane 5 after D1. Review and gallery tools cover both. [Work log](worklogs/claude/20261226-claude-redesign-orch-005.md).
