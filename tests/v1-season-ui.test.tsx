@@ -165,7 +165,7 @@ describe('the New in preview entry', () => {
   it('the hub finds it', async () => {
     const { PREVIEW_ENTRIES } = await import('../src/v04/ui/preview/PreviewHub');
     expect(PREVIEW_ENTRIES.some(e => e.label === 'Season pass')).toBe(true);
-  });
+  }, 20_000); // a cold import of every preview entry can pass 5 s when this file runs alone
 });
 
 describe('kit polish', () => {
