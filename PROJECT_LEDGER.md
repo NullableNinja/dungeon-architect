@@ -6247,3 +6247,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - E2 adopted e2b-001's design (`endless.farm`, E2b's pay, brakes and tickets) and deleted its duplicates, while e2b-003 had moved the run onto E2's old contract. This merge takes E2's a027e25 for every Endless source and test file, so e2b-003 is superseded.
 - E2's home now mounts the Overtime card and run screen, so the run is reachable in the preview build with `endless` on.
 - Evidence: `tsc` 0; full vitest 2773 passed, 180 skipped. Open: `farmFromProjects` called on load (E2 is asking I2). [Work log](worklogs/claude/20261226-claude-e2b-004.md).
+<!-- change: 20261226-claude-lint-dirs-001 -->
+### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
+- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
