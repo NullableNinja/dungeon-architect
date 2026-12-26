@@ -5402,3 +5402,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261225-claude-v0300-live-001 — v0.30.0 verified live
 - Date: 2026-12-25 (America/Chicago); actor: Claude; task: V0.30.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 513f11f (bundle index-CtbD5QoE.js) after 50 s. Live phone smoke: 155 passed .
+
+<!-- change: 20261226-claude-redesign-orch-001 -->
+### 20261226-claude-redesign-orch-001 — Redesign v2 phase 1: the confusion audit, LANGUAGE.md and the prototype kit
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Branch `claude/redesign-v2` from 7e901f9. Design phase only: no src/ change, version unchanged.
+- Tommy's ask: five lane agents prototype every room redesigned and optimized; one orchestrator keeps them themed the same.
+- Added `docs/proposals/redesign-v2/`: [AUDIT.md](docs/proposals/redesign-v2/AUDIT.md) (F-01..F-20 on v0.30.0 at 390×844, fresh/3h/20h), [LANGUAGE.md](docs/proposals/redesign-v2/LANGUAGE.md) (clarity rules, glossary, numbers, layout grammar, nav/back, tokens, motion, perf budget, a11y floor, checklist), [ROOMS.md](docs/proposals/redesign-v2/ROOMS.md) (room ids per lane) and `kit/` (kit.css, kit.js, template, art, before screenshots, snap.cjs).
+- Status: PROPOSED; LANGUAGE rules are design proposals for Tommy; no gameplay rule changed. [Work log](worklogs/claude/20261226-claude-redesign-orch-001.md).
