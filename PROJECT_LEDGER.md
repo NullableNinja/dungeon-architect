@@ -6150,3 +6150,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - adds a PREVIEW badge.
 - In the preview, `features.ts` defaults every switch on (econV2 added); main.tsx registers no service worker.
 - Doc 78 §6 describes the build. Normal builds are unchanged: `VITE_PREVIEW` is unset and every switch is off (`tests/v1-features.test.ts`). [Work log](worklogs/claude/20261226-claude-preview-001.md).
+
+<!-- change: 20261226-claude-v1-s5-001 -->
+### 20261226-claude-v1-s5-001 — S5: one HQ hub, with the rank card and Silent Partners up front
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1 (claude/v1-ui). Owned paths only: `ui/hq/**`, `Buyout.tsx`.
+- **The hub** (doc 69 step 5) has, in order:
+  - the rank card: rank, cap lock chip, and two labelled meters;
+  - the Silent Partners card (L5): count, the live "Sell now: +N partners" estimate, when selling is worth it, what partners do;
+  - the in-tray;
+  - four department tiles: Branch Offices, Boardroom, Silent Partners, Memo;
+  - the inner rooms filed under the tiles, so every `data-hq` id stays reachable.
+- **Placeholders** shaped like E1b's `partnersEstimate` and E8's `capFor`; each swaps with one import. Buyout copy says "partners", and "bones" is gone.
+- **Gates:** tsc 0; vitest 2,577 passed and 180 skipped; phone e2e 78 passed. 390×844 before/after shots are in the work log folder. [Work log](worklogs/claude/20261226-claude-v1-s5-001.md).

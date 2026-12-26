@@ -10,7 +10,10 @@ import { describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave } from '../src/v04/engine/save';
 import { awaySummary } from '../src/v04/engine/away';
-import { HqDesk, deskTiles, searchHq, trackText } from '../src/v04/ui/hq/HqDesk';
+import { HqDesk, deskTiles, hubTiles, searchHq, trackText } from '../src/v04/ui/hq/HqDesk';
+import { partnersEstimate } from '../src/v04/ui/hq/partners';
+import { rankCapInfo } from '../src/v04/ui/hq/caps';
+import { BUYOUT } from '../src/v04/engine/buyout';
 import { careerView } from '../src/v04/engine/promotion';
 import { MAX_RANK } from '../src/v04/engine/data';
 import { claimable, claimAll, inTray } from '../src/v04/ui/hq/inTray';
@@ -52,15 +55,22 @@ describe('the in-tray', () => {
 });
 
 describe('the desk', () => {
-  it('nine tiles with one number each; every HQ destination keeps its data-hq id', async () => {
+  it('four department tiles (merge map); the nine departments stay one tap away; every HQ destination keeps its data-hq id', async () => {
     const c = load('state-buyout'), now = Date.now();
     const tiles = deskTiles(c, rowsOf(c, now), now);
     expect(tiles).toHaveLength(9);
     for (const t of tiles) expect(t.value).toBeTruthy();
+    const hub = hubTiles(c, rowsOf(c, now), now, inTray(c, now, TODAY));
+    expect(hub.map(t => t.id)).toEqual(['branches', 'boardroom', 'partners', 'memo']);
+    for (const t of hub) { expect(t.why).toBeTruthy(); expect(t.locked ?? t.status).toBeTruthy(); }
     const { host, done } = await render(c, now);
     for (const id of ['dungeons', 'crew', 'hire', 'gear', 'forge', 'treasury', 'company', 'briefing', 'strategy_board', 'directors', 'case_files', 'board_meeting', 'site_visit', 'buyout', 'handbook', 'everything', 'settings', 'branches'])
       expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
-    expect(host.querySelectorAll('.hq-tiles > li')).toHaveLength(9);
+    expect(host.querySelectorAll('.hq-tiles--hub > li')).toHaveLength(4);
+    for (const id of ['boardroom', 'partners', 'memo']) expect(host.querySelector(`[data-hq="${id}"]`), id).not.toBeNull();
+    // no data-hq id appears twice (the e2e taps them by id)
+    const ids = [...host.querySelectorAll('[data-hq]')].map(e => e.getAttribute('data-hq'));
+    expect(ids.length).toBe(new Set(ids).size);
     expect(host.querySelector('[data-clock-out]')).toBeNull(); // Clock out is retired
     await done();
   });
@@ -113,21 +123,65 @@ describe('search replaces Everything A to Z (and A to Z stays one tap away)', ()
 });
 
 describe('Package C career review track on the desk (Package D rest)', () => {
-  it('the Career card shows one pip per rank, the rank filled, and training and review counts from careerView', async () => {
+  it('the rank card names its counters as two labelled meters from careerView, with the rank cap lock', async () => {
     const c = load('8h'), now = Date.now();
     const v = careerView(c);
     const text = trackText(c);
     expect(text).toContain(`Rank ${c.rank}/${MAX_RANK}`);
     if (!v.atTop && !v.ready) expect(text).toBe(`Rank ${c.rank}/${MAX_RANK} · training ${v.done}/${v.needed} · review ${Math.min(v.raids, v.review)}/${v.review}`);
     const r = await render(c, now);
-    const pips = r.host.querySelectorAll('[data-career-track] > i');
-    expect(pips.length).toBe(MAX_RANK);
-    expect(r.host.querySelectorAll('[data-career-track] > i.on').length).toBe(c.rank);
-    expect(r.host.querySelector('.hq-career')!.textContent).toContain(text);
+    const card = r.host.querySelector('[data-rank-card]')!;
+    expect(card.getAttribute('data-hq')).toBe('company');
+    expect(card.textContent).toContain(`Rank ${c.rank} of ${MAX_RANK}`);
+    expect(card.querySelector('[data-meter="upgrades"]')!.textContent).toContain(`${v.done} of ${v.needed}`);
+    expect(card.querySelector('[data-meter="review"]')!.textContent).toContain(`${Math.min(v.raids, v.review)} of ${v.review}`);
+    expect(card.querySelector('[data-rank-cap]')!.textContent).toContain(rankCapInfo(c).chip);
+    expect(card.textContent).toContain(text); // the old track stays for screen readers
     await r.done(); r.host.remove();
   });
   it('says when the review is ready and at the top of the ladder', () => {
     const c = load('8h');
     expect(trackText({ ...c, rank: MAX_RANK })).toBe(`Rank ${MAX_RANK}/${MAX_RANK} · the top of the ladder`);
+  });
+});
+
+describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)', () => {
+  it('before the first offer: the card is there, says when the investors come and what a partner does', async () => {
+    const c = load('fresh'), now = Date.now();
+    const p = partnersEstimate(c);
+    expect(p.unlocked).toBe(false);
+    const r = await render(c, now);
+    const card = r.host.querySelector('[data-partners-card]')!;
+    expect(card).not.toBeNull();
+    expect(card.textContent).toContain(`Dungeon ${BUYOUT.unlockDungeon}`);
+    expect(card.textContent).toMatch(new RegExp(`each partner adds \\+${BUYOUT.sharePct}% to all gold, XP and monster stats`));
+    expect(card.querySelector('[data-sell-now]')).toBeNull();
+    await r.done(); r.host.remove();
+  });
+  it.each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
+    const c = load(name), now = Date.now();
+    const p = partnersEstimate(c);
+    if (name === '20h') expect(p).toMatchObject({ offer: 52, worthIt: true });
+    if (name === '8h') expect(p).toMatchObject({ worthIt: false, worthItAt: 8 });
+    if (name === 'state-buyout') expect(p.held).toBe(52); // after a sale: the count, before the next offer
+    const r = await render(c, now);
+    const card = r.host.querySelector('[data-partners-card]')!;
+    expect(card.getAttribute('data-hq')).toBe('buyout');
+    expect(card.getAttribute('data-held')).toBe(String(p.held));
+    if (p.unlocked) expect(card.querySelector('[data-sell-now]')!.textContent).toContain(`Sell now: +${p.offer} partners`);
+    else expect(card.textContent).toContain(`Dungeon ${p.unlockDungeon}`);
+    expect(card.textContent).toContain(`${p.held} Silent Partner`); expect(card.querySelector(".hq-partners-n")!.textContent).toContain(String(p.held));
+    if (p.unlocked) expect(card.textContent).toMatch(p.worthIt ? /worth it now/ : p.worthItAt ? new RegExp(`worth it at Dungeon ${p.worthItAt}`) : /grows with every dungeon/);
+    expect(card.classList.contains('is-ready')).toBe(p.worthIt);
+    await r.done(); r.host.remove();
+  });
+  it('the estimate is pure and agrees with today’s buyout numbers (the E1b contract, switch off)', () => {
+    const c = load('20h');
+    const p = partnersEstimate(c);
+    expect(partnersEstimate(c)).toEqual(p);
+    expect(p.multAfter).toBeCloseTo(1 + (BUYOUT.sharePct * (p.held + p.offer)) / 100);
+    expect(p.sellNow).toMatch(/^Sell now: \+\d/);
+    const none = partnersEstimate({ ...c, shares: 0 });
+    expect(none.held).toBe(0);
   });
 });
