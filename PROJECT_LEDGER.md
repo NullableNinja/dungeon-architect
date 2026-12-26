@@ -7206,3 +7206,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - At 820 px and up, the split stays (the grid scrolls above the pinned card).
 - Below 820 px, the room scrolls as one page and the card is never pinned, so it never covers a tile. Picking a tile scrolls the card into view.
 - Gates: the small-project a11y run (preview build) 7 passed; tsc 0; vitest green after the S4 test update; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-010.md).
+
+<!-- change: 20261226-claude-v1-s4-011 -->
+### 20261226-claude-v1-s4-011 — S4: Gear uses K1's SoftWallLine `line` prop for E1b's soft wall
+- Date: 2026-12-26 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4` (merges claude/v1-k1 dcedbb1 + b8f5d75), to I1.
+- The panel and the item file render `<SoftWallLine line=… />`. The Forge row keeps the k-softwall class on a `<small>` inside its button.
+- Gates: tsc 0; vitest 2,694 passed, 0 failed; phone e2e 78 passed. [Work log](worklogs/claude/20261226-claude-v1-s4-011.md).
