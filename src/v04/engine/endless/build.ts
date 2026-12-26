@@ -87,6 +87,26 @@ function unshim(c: CompanyState, r: CompanyState): CompanyState {
   const e = c.endless!;
   return { ...r, raid: c.raid, dungeons: c.dungeons, divisions: c.divisions, endless: keepHeld(e, { ...e, dungeon: d }) };
 }
+/**
+ * The Remodel editor's view (the UI mounts the unchanged editor on it): the shim company and the dungeon number to
+ * edit. Pair it with `endlessUnshim` in the editor's act. Null before the Endless Dungeon opens.
+ */
+export function endlessShim(c: CompanyState): { company: CompanyState; n: number } | null {
+  if (!c.endless) return null;
+  const { shim, n } = shimOf(c);
+  return { company: shim, n };
+}
+/**
+ * Bring an edit made on the shim back to the live company. Refuses what the Endless Dungeon doesn't allow from the
+ * editor: a shape renovation (choose another board instead), any change during a shift.
+ */
+export function endlessUnshim(c: CompanyState, edited: CompanyState): CompanyState {
+  const lock = buildLocked(c); if (lock) fail(lock);
+  const d = edited.dungeons[0] ?? fail('That didn’t work. Nothing was changed.');
+  const was = c.endless!.dungeon;
+  if ((d!.shape ?? 'ring') !== (was.shape ?? 'ring') || d!.tiles.length !== was.tiles.length) fail('Change the shape with another board: open Boards.');
+  return unshim(c, edited);
+}
 /** What confirming a draft would do (the Remodel preview: cost, refunds, synergies, break room, problems). */
 export function endlessPreview(c: CompanyState, ops: readonly RemodelOp[]): RemodelPreview {
   const lock = buildLocked(c);

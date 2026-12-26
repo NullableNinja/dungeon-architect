@@ -6168,3 +6168,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e2-003 -->
 ### 20261226-claude-v1-e2-003 — E2: `ui/endless` joins the token-only stylesheet folders (lead-owned test, one line)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `tests/v1-system-lint.test.ts`: `SYSTEM_DIRS` += `src/v04/ui/endless`, so E2's sheet is linted as tokens-only instead of being refused as a new old-style sheet. For the lead to accept. [Work log](worklogs/claude/20261226-claude-v1-e2-003.md).
+
+<!-- change: 20261226-claude-v1-e2-004 -->
+### 20261226-claude-v1-e2-004 — E2 slice 2: the Endless builder screens, on the live diorama and the unchanged Remodel editor
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2). `src/v04/ui/endless/**`, `engine/endless/build.ts` (editor shim), `tests/endless-ui.test.tsx`. Behind `FEATURES.endless`; not mounted (lead/I2 mount `EndlessScreen`, R2 places `EndlessCard`).
+- The home on `BoardStage`, Crew with the lock rule and notice, the board and layout picker with a reset preview, and Floor plan as the `FranchiseEditor` on `endlessShim`.
+- Evidence: `tsc` 0; endless UI tests 6 passed; full vitest 197 files / 2,622 passed, 180 skipped; 390×844 harness shots, no page errors.
+- Asks: R5, an endless variant of the editor (title, no Renovate); S2, a mirror flip in BoardStage. [Work log](worklogs/claude/20261226-claude-v1-e2-004.md).
