@@ -6,7 +6,8 @@ import { CONTENT } from './content';
 import { CONTENT05 } from './content05';
 import { autoStation, capacity, fitTemps, newDungeon, type DungeonState, type Post } from './dungeon';
 import { drawOffer, isSkillOffer, offerSkill } from './raid';
-import { RED_TAPE } from './redTape'; // v0.9 WP-02
+import { RED_TAPE, repairWalletRedTape } from './redTape'; // v0.9 WP-02; v1.0 E9 wallet Red Tape
+import { applyCurrencyMerge } from './currency'; // v1.0 E9 currency merge (switch in features.ts)
 import { repairStances } from './stances'; // v0.10 battle controls
 import { isStanceId } from './battleControls'; // v0.10 R-039
 import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
@@ -203,7 +204,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, redTape: rawWalletTape, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const siteVisit = repairSiteVisit(rawVisit), siteVisits = repairSiteVisits(rawVisits); // v1 docs/54
   const intro = repairIntro(rawIntro); // v1.0 E6 docs/74: absent stays absent (an old save never sees the walkthrough)
@@ -213,6 +214,7 @@ export function repair(loaded: CompanyState): CompanyState {
   // v0.9.2 R-071: losses in a row (Auto-continue's three-loss pause), a whole number; absent or 0 means none.
   const lossStreak = finite(rawStreak) ? Math.min(1000, Math.floor(rawStreak as number)) : 0;
   const milestones = repairMilestones(rawMilestones);
+  const walletTape = repairWalletRedTape(rawWalletTape); // v1.0 E9: absent stays absent
   // v0.8 recruiting D2: Exit Interview vouchers, a whole number 0–3 (absent on older saves stays absent).
   const exitVouchers = rawVouchers === undefined ? undefined : Math.min(EXIT_INTERVIEW.cap, Math.max(0, Math.floor(count(rawVouchers))));
   const out = repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
@@ -227,6 +229,7 @@ export function repair(loaded: CompanyState): CompanyState {
     shares: Math.floor(count(c.shares)), buyouts: Math.floor(count(c.buyouts)),
     ...(milestones ? { milestones } : {}),
     ...(exitVouchers !== undefined ? { exitVouchers } : {}), // v0.8 recruiting D2
+    ...(walletTape !== undefined ? { redTape: walletTape } : {}), // v1.0 E9 wallet Red Tape
     ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
     ...(lastActive !== undefined ? { lastActive } : {}), // v1.0 readiness #1
     ...(activeStreak ? { activeStreak } : {}), // v1.0 W2 R-074
@@ -240,7 +243,8 @@ export function repair(loaded: CompanyState): CompanyState {
   // v0.12 board redesign (docs/53 §7.1): the update note is kept only when well formed; dungeons from before v0.12 are reshaped.
   const note = repairBoardNote(floors.boardNote);
   const noted = note ? { ...floors, boardNote: note } : (({ boardNote: _n, ...r }) => r)(floors) as CompanyState;
-  return repairEndless(withBestiary(repairPackageA(migrateBranches(migrateBoardShapes(noted))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
+  // v1.0 E9: with `FEATURES.currencyMerge` on, bones fold into gold and gem dust into gems (identity while off).
+  return repairEndless(withBestiary(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted)))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {

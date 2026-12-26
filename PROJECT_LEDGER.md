@@ -6733,3 +6733,51 @@ Each commit must include at least one new change marker. Include date/time with 
 - `SeasonRoom` shows a labelled "Preview test kit" in the preview build only: it starts the event slice if needed and grants 5 Swag Bags and 400 Merit, because events open only on 28 Dec. The real game never shows it.
 - `tests/v1-season-ui.test.tsx`: 10 passed; season, lint and a11y tests pass; `npx tsc --noEmit`: 0.
 - [Work log](worklogs/claude/20261226-claude-e3c-005.md).
+<!-- change: 20261226-claude-v1-e9-001 -->
+### 20261226-claude-v1-e9-001 — E9: the `currencyMerge` switch and the Red Tape wallet field (lead-owned files, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9, currency merge; branch `claude/v1-e9`, docs/78 §1.5).
+- New `engine/features.ts` (docs/78 §3.3): `FEATURES.currencyMerge = false`, plus `setFeature` and `featureOn`. The game is identical while it is off.
+- `CompanyState.redTape?`: the merged-set Red Tape wallet field (LANGUAGE §2b, doc 72 §9). It's optional and unread in this commit.
+- **Lead-owned (docs/78 §2):** `features.ts` and the `CompanyState` shape, for the lead's review. tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-001.md).
+
+<!-- change: 20261226-claude-v1-e9-002 -->
+### 20261226-claude-v1-e9-002 — E9: `engine/currency.ts` (1 bone = 1 gold, dust rounds up to gems), the earn/spend hooks, `currencyLabel`/`formatAmount`, the Red Tape wallet
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- **The rules:**
+  - 1 bone = 1 gold. The Forge already priced the two at about 1:1, so every bundle stays affordable and every bone earned arrives as gold.
+  - Held gem dust becomes whole gems, rounded up (doc 73 §8), and supervisors mint no more dust (agreed with E5).
+- **The migration:** `migrateCurrencies` is pure and idempotent.
+- **Earns and spends now go to gold:** Forge upgrade, reforge, salvage, Item Audit fee and Senior bones, raid board bones, the Overtime bank, and supervisor gem dust.
+- **For rooms:** `currencyLabel`, `formatAmount`, `formatNumber` (LANGUAGE §3) and `walletOf`.
+- **Red Tape:** wallet helpers in `redTape.ts`; the raid tokens are unchanged.
+- **All behind `FEATURES.currencyMerge`, which is off.** With it off, the game is identical.
+- **Gates:** tsc 0; `tests/currency-merge.test.ts` 45 passed (31 golden saves); full vitest with the switch off 2617 passed, 0 failed.
+- **Open (lead, Q2):** with the merge on, folded gold can be stolen on a loss (15%, capped at a pot) and resets at a Buyout, which bones never did; bones also become fungible. The UI still reads `company.bones` (the room owners'; the orchestrator was told). [Work log](worklogs/claude/20261226-claude-v1-e9-002.md).
+
+<!-- change: 20261226-claude-v1-e9-003 -->
+### 20261226-claude-v1-e9-003 — E9: the save.ts load hook and the Red Tape repair (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- `repair()` ends in `applyCurrencyMerge`, the identity while the switch is off. It also repairs `redTape` (absent stays absent; otherwise a whole number 0–9,999).
+- **Lead-owned (docs/78 §2):** the lead may move the hook into saveGuard.
+- **Gates:** tsc 0; currency tests 78 passed (every golden save loads unchanged off, and as `migrateCurrencies` on). [Work log](worklogs/claude/20261226-claude-v1-e9-003.md).
+
+<!-- change: 20261226-claude-v1-e9-004 -->
+### 20261226-claude-v1-e9-004 — E9: merge `claude/v1-build` (canonical features.ts); currency.ts reads `featureOn`
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- Took v1-build's `features.ts` (2b1a525), which supersedes E9-001's draft. `currency.ts` now reads `featureOn('currencyMerge')`, so the preview build's switches apply.
+- tsc 0; the currency tests and v1-features pass (80). [Work log](worklogs/claude/20261226-claude-v1-e9-004.md).
+
+<!-- change: 20261226-claude-v1-e9-005 -->
+### 20261226-claude-v1-e9-005 — E9: `abbreviate` names Qa…Dc then aa, ab… to 1e225 (3 significant digits from 1e15); `formatAmount` built on it
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; `engine/format.ts` added to E9's paths by the lead).
+- **New table:** 1e15 → 1.00Qa, 1e36 → 1.00aa, 1e223 → 10.0ck. Never "e+".
+- **Unchanged under 1e15:** 20,000 random values plus the edges match the shipped function. They keep one decimal, so "702.0K", not N2's "702K".
+- **Two expectations changed to the new table:** v04-economy-curves (1.0aa → 1.00Qa) and the v10-int round-trip parser. No test was skipped.
+- tsc 0; 111 passed across the five touched suites. [Work log](worklogs/claude/20261226-claude-v1-e9-005.md).
+
+<!-- change: 20261226-claude-v1-e9-006 -->
+### 20261226-claude-v1-e9-006 — E9: gem dust handed to E5 (the lead's ruling); dungeon.ts back to v1-build
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- The lead ruled that gem dust is E5's (behind `store`). E9 no longer zeroes the dust rate or converts held dust. `dungeon.ts` is restored to v1-build's text, and `gemDustPerHour` and the dust parts of the migration and wallet are removed.
+- `currencyMerge` is now bones into gold only, plus the wallet, labels and suffixes.
+- tsc 0; currency and format tests 81 passed. [Work log](worklogs/claude/20261226-claude-v1-e9-006.md).
