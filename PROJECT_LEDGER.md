@@ -10298,3 +10298,24 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-035 — demo refresh for v0.33.1's core: S7's board-first Dungeons on every phone height, v1-ui
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-town @ 63be486a and v1-ui @ 8a2bdb1d; ledger only. S2 146cca23 was already in; whatNext stays S6's final file. Skipped: none.
 - Evidence: tsc 0; vitest 3705 passed, 0 failed; preview build OK; smoke clean; board share 0.62 at 390×844, 0.649 at 412×915, 0.656 at 430×932. [Work log](worklogs/claude/20261226-claude-demo1-035.md).
+
+<!-- change: 20261226-claude-v1-s5-031 -->
+### 20261226-claude-v1-s5-031 — S5: Competitor Analysis room, part 1: the room (Tommy: "Why can't I do competitor analysis?")
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- CompetitorRoom: a status card per stage and one red primary ("Start a Site Visit", "Continue · Day N", "File the report") that opens the lazy Site Visit screen.
+- competitorStatus is a light module, so engine/siteVisit stays in the visit chunk.
+- Gates are in -033. [Work log](worklogs/claude/20261226-claude-v1-s5-031.md).
+
+<!-- change: 20261226-claude-v1-s5-032 -->
+### 20261226-claude-v1-s5-032 — S5: Competitor Analysis room, part 2: NavTarget `{ room: 'competitor' }` (lead-owned rooms.ts and V04App, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- Room 'competitor' under HQ. The HQ directory row and the A to Z entry target it. V04App renders it.
+- The Company music plays in the room. The title is sized to fit whole at 360.
+- v1-site-visit-ui expects the new target. Gates are in -033. [Work log](worklogs/claude/20261226-claude-v1-s5-032.md).
+
+<!-- change: 20261226-claude-v1-s5-033 -->
+### 20261226-claude-v1-s5-033 — S5: Competitor Analysis room, part 3: a named HQ row (no "Rivals" mini tile), tests
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The HQ hub row "Competitor Analysis" (data-hq="site_visit") opens the room.
+- New tests: v1-competitor-room (4). site-visit.e2e enters through the room.
+- Gates for -031 to -033: tsc 0; vitest 3,705 passed and 227 skipped; phone 78 passed, then the 5 site-visit failures fixed (spec 6/6 on phone and small); small tabs, a11y and site-visit passed. [Work log](worklogs/claude/20261226-claude-v1-s5-033.md).
