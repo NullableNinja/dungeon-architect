@@ -5953,3 +5953,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-031 -->
 ### 20261226-claude-redesign-orch-031 — Redesign v2 hand-back: final re-merge, 45 live prototypes / 313 states, 0 failures
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Gallery and doc 69 rebuilt; intro and Bestiary re-taken by path. Status: PROPOSED; Tommy decides doc 69 §5. [Work log](worklogs/claude/20261226-claude-redesign-orch-031.md).
+
+<!-- change: 20261226-claude-redesign-orch-032 -->
+### 20261226-claude-redesign-orch-032 — Redesign v2 doc 69: final counts and open items
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-032.md).

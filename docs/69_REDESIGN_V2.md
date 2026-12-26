@@ -14,10 +14,10 @@ live checks against [the language](proposals/redesign-v2/LANGUAGE.md). Evidence:
 results; Crew, monster file, Tavern, Posts, Temp Agency; Gear, Forge, Treasury, In-tray, Wallet; Company HQ, Boardroom,
 Branch Offices, Buyout, Remodel; Memo from the Board, Where did it go?, Menu, Settings, Handbook, the post-D1 guide),
 plus **17 workstream screens** (Dungeon 1 intro 1, Endless Dungeon and PvP 6, live events 7, Bestiary and story 2,
-Store 1) = **45 live prototypes, 301 states**. Seven more are kept as reference, superseded by the merge map
+Store 1) = **45 live prototypes, 313 states**. Seven more are kept as reference, superseded by the merge map
 (Competitor Analysis, Special Projects, Board Meetings, Divisions, Case Files, Daily Briefing, Strategy Board as its
-own room). Review at the gallery build: 0 live-check failures, 0 console errors except one lane 5 onboarding script
-error being fixed (§6).
+own room). Review at the gallery build: 0 live-check failures and 0 console errors; the only glossary hits left are monster
+and Lord names, flavour lines, and the two screens that explain retired words (Wallet, Where did it go?).
 
 ## 1. The five biggest clarity changes
 
@@ -256,3 +256,11 @@ From the lanes and workstreams (each row links to its room in §3):
 | Store (in the Treasury) | Doc 51 ethics: "no currency can be bought". | Gems only are sold (your 2026-12-26 decision); every other doc 51 rule stays. |
 | Store (in the Treasury) | Gems buy Rare and Legendary Chests and Hiring and Mythic Contracts (random rewards, and power). | Price those in earned currencies; gems never buy a random reward. |
 | Store (in the Treasury) | LANGUAGE §5: "no + that opens a store (there is no store)". | There is a store, in the Treasury; the HUD stays without a "+". |
+
+## 6. Open at hand-back
+
+- All requested fixes were re-merged: lane 1 Duty Office and the event raid state, the lane 5 onboarding script error,
+  the Endless Overtime receipt in gold, the Bestiary copy.
+- The intro still uses its own bottom bar; swapping in `K.bar({hide})` is a one-line change at build time.
+- The economy table (doc 70) replaces every "draft numbers" figure; the shared draft rungs are in LANGUAGE §3b.
+- Tommy's decisions in §5, starting with the home direction (O-5).
