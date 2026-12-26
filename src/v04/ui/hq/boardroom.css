@@ -70,7 +70,7 @@
 .br-node[data-state='owned'] .br-node-mark { background: var(--role-crew); color: var(--ds-on-dark); }
 .br-node[data-state='next'] { box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); }
 .br-node[data-state='later'] { background: transparent; }
-.br-node[data-state='later'] .br-node-copy { opacity: .7; }
+.br-node[data-state='later'] .br-node-copy b { color: var(--ds-text-2); }
 .br-node-copy { display: grid; gap: 2px; min-width: 0; }
 .br-node-copy b { font: 800 var(--t-body)/1.2 var(--f-body); color: var(--ds-text); }
 .br-node-copy small { color: var(--ds-text-2); font: 600 var(--t-caption)/1.3 var(--f-body); }
