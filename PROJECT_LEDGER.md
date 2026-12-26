@@ -6253,3 +6253,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - `LONG_GUARDS=1 npx vitest run tests/pkgA-balance.test.ts tests/v1-active-streak.test.ts tests/v10-balance.test.ts tests/v2-battle-replay.test.ts`: 4 files, 66 tests passed (before this merge; the merge touches no engine rule).
 - None.
 - [Work log](worklogs/claude/20261226-claude-e3-009.md).
+
+<!-- change: 20261226-claude-e3-010 -->
+### 20261226-claude-e3-010 — E3 Phase 1 MVP hand-back: gates and evidence
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review (Phase 1 MVP).
+- Phase 1 MVP of doc 72, behind `featureOn('liveEvents')` (off), at `claude/v1-e3` @ 7009a37:
+- `npx tsc --noEmit`: 0 errors.
+- `npx vitest run` before the last merge (switch off): 195 files passed, 34 skipped; 2604 tests passed, 180 skipped. Baseline at cea6dea was 2572 passed, 180 skipped.
+- Full suite with `liveEvents` forced on through a temporary setup file: 2606 passed, 180 skipped. The only failure is the lead's expected "every v1.0 feature ships off". Caveat: the real date 2026-12-26 is before week 0, so existing tests do not open events; tests/live-events-*.test.* cover week 0 directly.
+- `LONG_GUARDS=1 npx vitest run tests/pkgA-balance.test.ts tests/v1-active-streak.test.ts tests/v10-balance.test.ts tests/v2-battle-replay.test.ts`: 4 files, 66 passed (7 m 53 s).
+- Phone e2e: `cd tests/e2e && npx playwright test --project=phone --trace off`: 78 passed (5.7 m) at 7009a37.
+- [Work log](worklogs/claude/20261226-claude-e3-010.md).
