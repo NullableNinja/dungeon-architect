@@ -62,7 +62,9 @@ describe('Q1-014: staffing advice before training', () => {
     const rows = getStronger(c);
     expect(rows[0]!.kind).toBe('staff');
     expect(rows[0]!.cost).toBeNull();
-    expect(rows.findIndex(a => a.kind === 'staff')).toBeLessThan(rows.findIndex(a => a.kind === 'train'));
+    // Training may be absent (under economy v2 prices no level is affordable on this save): if listed, it comes after.
+    const train = rows.findIndex(a => a.kind === 'train');
+    if (train >= 0) expect(rows.findIndex(a => a.kind === 'staff')).toBeLessThan(train);
     const after = rows[0]!.apply(c), n = c.lastOutcome!.dungeon;
     expect(crewPower(after, n)).toBeGreaterThan(crewPower(c, n));
   });

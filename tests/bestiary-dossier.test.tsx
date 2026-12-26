@@ -165,3 +165,15 @@ describe('page-complete ceremony (docs/75 §5)', () => {
     expect(chestOf('visitors-special')).toBe('Legendary Chest'); expect(chestOf('visitors-mage')).toBe('Rare Chest'); expect(chestOf('board-old')).toBeNull();
   });
 });
+
+describe('Bestiary music stingers (E7, doc 77 §6): one caller per moment', () => {
+  it('the ceremony and the ink lift each fire their stinger exactly once', async () => {
+    const { cue } = await import('../src/v04/ui/bestiary/dossier/cues');
+    const { onCue } = await import('../src/v04/ui/music/cues');
+    const heard: string[] = [];
+    const off = onCue(id => heard.push(id));
+    cue('ceremony', 'board-old'); cue('ceremony', 'complete'); cue('ink_lift'); cue('file_open'); cue('claim');
+    off();
+    expect(heard).toEqual(['page_complete', 'records_complete', 'secret']);
+  });
+});

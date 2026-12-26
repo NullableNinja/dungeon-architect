@@ -15,7 +15,8 @@ import { GEMS_PER_MANAGER_HOUR } from '../data05';
 import { CONTRACT, MYTHIC_CONTRACT } from '../data07';
 import type { CompanyState } from '../company';
 import type { Rarity } from '../types';
-import { MYTHIC_FROM_DUNGEON, frontierGrade, frontierRaidGold, frontierSoulsPerWin, storeFrontier } from './frontier';
+import { gearGradeCap } from '../caps';
+import { MYTHIC_FROM_DUNGEON, capRarity, frontierGrade, frontierRaidGold, frontierSoulsPerWin, storeFrontier } from './frontier';
 
 export const storeOn = () => featureOn('store');
 
@@ -46,8 +47,16 @@ export function gemChestPrice(c: CompanyState, id: GemChest): number {
 }
 
 // ---------- 2. grade cap ----------
-/** The best rarity a chest or contract may give this company: no cap with the switch off. */
-export const dropCap = (c: Pick<CompanyState, 'dungeons'>): Rarity | null => (storeOn() ? frontierGrade(storeFrontier(c)) : null);
+/**
+ * The best rarity a chest may give this company: no cap with the switch off. With E8's caps on, E8's gear grade for the
+ * company (its table is the authority; grantItem clamps every new item to it too), never above Mythic (chests never give
+ * Absurd); with caps off, the Store's placeholder (Legendary, Mythic from D11).
+ */
+export function dropCap(c: CompanyState): Rarity | null {
+  if (!storeOn()) return null;
+  const e8 = gearGradeCap(c);
+  return e8 ? capRarity(e8, 'mythic') : frontierGrade(storeFrontier(c));
+}
 
 // ---------- 1. contracts ----------
 export type ContractKind = 'legendary' | 'mythic';
