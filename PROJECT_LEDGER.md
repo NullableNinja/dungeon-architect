@@ -8828,3 +8828,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). I2's VITE_PREVIEW phone e2e left one failure: a11y.e2e.mjs:22 (20h save, Menu) reported target-size on `.pv-fab` at 70.9×22 px.
 - `ui/preview/preview.css`: height 22 → 24 px, plus min-width 44 px. It moves up 1 px to keep the same gap under the HUD.
 - Gate: the system-lint and preview-hub tests. [Work log](worklogs/claude/20261226-claude-hubfab-002.md).
+
+<!-- change: 20261226-claude-v1-k1-016 -->
+### 20261226-claude-v1-k1-016 — K1: the app root clips sideways (Q1-018), moved into the shell from S2's raid sheet
+- Date: 2026-12-26 UTC. Actor: Claude (K1), at I1's request.
+- `main.v4-app { overflow: clip }` in `shell/v2-shell.css`, so script and `scrollIntoView` can no longer slide the shell sideways. Measured: `main.scrollLeft` after a scripted scroll goes from 240 to 0.
+- theme09's ember band stays one tile wider on purpose (compositor animation, V1-04); clip removes the scroll container.
+- **Gates:** lint 34/34; build 0; phone e2e 78 passed with S2's scroll spec included. The two failures are the known contrast cases on this branch alone. [Work log](worklogs/claude/20261226-claude-v1-k1-016.md).
