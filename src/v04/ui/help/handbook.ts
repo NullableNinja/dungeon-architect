@@ -49,6 +49,7 @@ export const HANDBOOK_JSON: unknown = HANDBOOK_TEXT_JSON === null || PAGES_JSON 
 
 export * from './handbookCore';
 import { currentWords } from './copyRules';
+import { STORE_PRICES, storeOn } from '../../engine/store/gemRules';
 import { ECON_V2 } from '../../engine/econV2';
 import { featureOn } from '../../engine/features';
 
@@ -129,6 +130,10 @@ const PH_PAGES_V07: HandbookPage[] = [
   { id: 'ranked_monsters', title: 'Monster Ranks and Merging',
     body: `Every monster has a rank: common, uncommon, rare, epic, legendary or mythic. Higher ranks have more HP, attack, defence, magic and resistance. The Tavern offers uncommon types from company rank ${TIER_UNLOCK_RANK.uncommon}, rare from ${TIER_UNLOCK_RANK.rare}, epic from ${TIER_UNLOCK_RANK.epic}. A Merger turns three of one type and rank into one of the next rank, up to ${PROMOTE.maxRarity}, for gold. The keeper takes the highest level; the other two leave.`,
     example: `Three common goblins merge into one uncommon goblin with ${pct(RARITY_STAT_MULT.uncommon)}% higher main stats. At company rank 1 the paperwork costs ${promoteFee({ rank: 1 }, 'common')} gold.` },
+  // v1.0 S6 (lead): with E5's Store on, contracts cost souls (wins' worth at the newest dungeon); read from its rules.
+  storeOn() ? { id: 'contracts', title: 'Hiring and Mythic Contracts',
+    body: `Contracts, in Hire and in the Treasury, trade souls for a guaranteed recruit at your top five’s average level. A Hiring Contract costs the souls of about ${STORE_PRICES.hiringContractWins} raid wins at your newest dungeon, for a legendary monster; a Mythic Contract costs about ${STORE_PRICES.mythicContractWins} wins’ worth, for a mythic one, and opens at Dungeon ${STORE_PRICES.mythicFromDungeon}. The price on the button is exact.`,
+    example: `There are ${LEGENDARY_IDS.length} legendary types. If two Hiring Contracts in a row bring types you have, the third brings a new one.` } :
   { id: 'contracts', title: 'Hiring and Mythic Contracts',
     body: `Contracts, in Hire and in the Treasury, trade gems for a guaranteed recruit at your top five’s average level. A Hiring Contract costs ${CONTRACT.gems} gems for a legendary monster; a Mythic Contract costs ${MYTHIC_CONTRACT.gems} gems for a mythic one. Mythic never comes from the Tavern or from merging. Pity: after ${CONTRACT.pity - 1} contracts in a row bring a type you already employ, the next brings one you don’t, while any remain. Reloading changes nothing.`,
     example: `There are ${LEGENDARY_IDS.length} legendary types. If two Hiring Contracts in a row bring types you have, the third (${CONTRACT.gems} gems) brings a new one.` },

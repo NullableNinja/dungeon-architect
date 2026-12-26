@@ -66,14 +66,26 @@ export const ECON_V2 = {
     tailStep: 0.05,
     /** Hard ceiling on decades, so every price stays finite (FINITE_MAX is 1e300). */
     maxDecades: 280,
-    /** Option D: one seamless ×1.10 a level (no kink past the wall: Tommy rejected any seam). */
-    levelGrowth: 1.1,
+    /**
+     * The last rank on 2r − 3; ranks after it train at Dungeon r + (rankLateFrom − 3), one dungeon a rank (see
+     * rankDungeon). 7 (lead ruling on Q2's rank catch-up): rank 8 at D12, 9 at D13. Promoting 8 → 9 means training levels
+     * 71–80, whose ×1.1^78 on top of D13's magnitude outran D15's pay (rank 9 reached 2.2–3.6 h after its cap rose).
+     */
+    rankLateFrom: 7,
+    /**
+     * One seamless rate a level (no kink past the wall: Tommy rejected any seam). Option D's ×1.10, raised to ×1.13 on
+     * Q2's board guard (tile share within ±5 points of v2 off: ×1.10 +5.6, ×1.13 +4.1).
+     */
+    levelGrowth: 1.13,
     /** Past-wall growth on top of `levelGrowth`: 1 = none (option D). */
     wallGrowth: 1,
     /** The soft wall (doc 70 §3.6.2): the first level costing more than `wallHours` of `raidsPerHour` raid-1 wins an hour. */
     raidsPerHour: 10,
     /** Lead ruling 2026-12-26 (Q2: the 1 h wall was never reached in play): about 20 minutes of current income. */
     wallHours: 1 / 3,
+    /** D1 to `earlyWallUntil` clear in under an hour, so their wall is `earlyWallHours` (5 min; Q2 G2: at 20 min D2, D3 and D5 often never showed it). */
+    earlyWallHours: 1 / 12,
+    earlyWallUntil: 5,
     /** The wall level where a track has no gold price (crew levels, Remodel): option D's level 40. */
     par: 40,
     /** "Near the wall" from this share of the wall level. */
@@ -82,14 +94,19 @@ export const ECON_V2 = {
     /** Ready (doc 70 §3.6.6): a full-raid scratch read of the next dungeon (`boardScore`, 16 raids) wins at least this share. */
     readyRead: 0.6,
     goldTimes: 10,
+    /** Crew hires and Merger fees on the ladder (`ladderFactor`). */
+    sinksOnLadder: true,
   },
   /** Option D hero step past D4 (B2's): attack/magic and HP a dungeon. Armour keeps today's. */
   /**
    * Heroes. `early`: an extra multiplier on D1, D2, D3, D4's heroes only (it does not carry into later dungeons): Q2
-   * measured v2's on-ramp twice as fast as today's (D2 clear 0.96 h against a 1.2 h floor). `late*`: option D's step
-   * past the escalation cap (B2's ×1.5 / ×1.53).
+   * measured v2's on-ramp twice as fast as today's (D2 clear 0.96 h against a 1.2 h floor). `late*`: the step past the
+   * escalation cap (option D's B2 ×1.5 / ×1.53, trimmed to ×1.53 / ×1.56).
    */
-  hero: { early: [1, 1.35, 1.3, 1.15] as number[], lateDungeonPower: 1.5, lateHpPower: 1.53 },
+  // Lead ruling 2026-12-26: trim the smoke so the combined run (econV2 + currencyMerge) reads roaming ≤ 90%. 8 seeds,
+  // 8–12 h pooled: v2 alone ×1.50 89.8% → ×1.53 82.6%. With E8's away floor (claude/v1-e8 b05570ea), which also pays
+  // while active, ×1.53 read 90.7%; ×1.56 reads 86.1% (dedicated 84.4%), never-seller 30–40 h 52.0%, seller 60.9%.
+  hero: { early: [1, 1.35, 1.3, 1.15] as number[], lateDungeonPower: 1.56, lateHpPower: 1.59 },
   /** Option D partners (doc 70 §3.4): offer ⌊(D − 3)^2.2⌋, +3% each; sell when the sale at least doubles the bonus. */
   partners: { base: 3, power: 2.2, sharePct: 3, unlockDungeon: 5 },
 };
@@ -111,11 +128,18 @@ export const magStep = (n: number) => {
 /**
  * The dungeon whose magnitude prices rank r's training (doc 70 §3.6, the inverse of the rank cap 1 + ⌈n/2⌉): rank r at
  * Dr up to rank 3 (today's early game earns rank 2 in D2; Q2 measured rank 3 at 0.75 h on "rank 2 at D1"), then 2r − 3
- * (rank 4 → D5, 8 → D13). Both rules give D3 at rank 3, so there is no jump.
+ * (rank 4 → D5, 7 → D11). Both rules give D3 at rank 3, so there is no jump. Past `curve.rankLateFrom` (7), one
+ * dungeon a rank, r + 4 (rank 8 → D12, 9 → D13, 12 → D16): lead ruling 2026-12-26 on Q2's rank catch-up (1–2 h);
+ * past D13 a dungeon is ×10, so 2r − 3 there made every rank ×100.
  */
-export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); return r <= 3 ? r : 2 * r - 3; };
+export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); const k = ECON_V2.curve.rankLateFrom; return r <= 3 ? r : r <= k ? 2 * r - 3 : r + k - 3; };
 /** The dungeon whose level cap (doc 70 §3.6.5: +15 a dungeon to 90, then +10; E8 owns the cap) first admits item level L: gear of level L is priced at that dungeon's magnitude. */
 export const dungeonForLevel = (level: number) => { const L = Math.max(1, Math.floor(Number.isFinite(level) ? level : 1)); return L <= 90 ? Math.ceil(L / 15) : 6 + Math.ceil((L - 90) / 10); };
+/**
+ * Doc 70 §3.6.3, every sink on the ladder: a price that today does not grow by dungeon (crew hires, Merger fees) is
+ * multiplied by this, so its share of income stays today's: magStep(n) ÷ today's raid-gold step 1.42^(n − 1). ×1 off.
+ */
+export const ladderFactor = (n: number) => (ECON_V2.enabled && ECON_V2.curve.sinksOnLadder ? magStep(n) / 1.42 ** (Math.max(1, n) - 1) : 1);
 /** A dungeon step: today's `growth`^(n − 1) while off, `magStep(n)` when on. */
 export const dungeonStep = (n: number, growth: number) => (ECON_V2.enabled ? magStep(n) : growth ** (Math.max(1, n) - 1));
 /** The soft wall on a level price: ×1 off, and ×`wallGrowth` a level past `par` when on. */

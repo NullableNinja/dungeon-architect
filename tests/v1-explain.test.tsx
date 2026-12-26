@@ -18,13 +18,15 @@ import {
 import { HANDBOOK, LIMITS, PACKAGE_A_PAGE_IDS, PAGE_IDS, PLACEHOLDER, V1_EXPLAIN_PAGE_IDS, HANDBOOK_SOURCE, type PageId } from '../src/v04/ui/help/handbook';
 import { Explainer, setExplainerVisit } from '../src/v04/ui/help/Help';
 import { HandbookDrawer } from '../src/v04/ui/help/HandbookDrawer';
-import { currentWords } from '../src/v04/ui/help/copyRules'; // v1.0 S6 // v1.0 W8 C10: the drawer is its own chunk
+import { currentWords } from '../src/v04/ui/help/copyRules'; // v1.0 S6
+import { ECON_V2 } from '../src/v04/engine/econV2';
+import { partnerRules } from '../src/v04/engine/buyout'; // v1.0 W8 C10: the drawer is its own chunk
 import { prefetchScreens } from '../src/v04/ui/lazyScreens';
 import { PAGE_FEATURE, pageHidden, pageLock } from '../src/v04/ui/help/seen';
 import { STARS } from '../src/v04/engine/stars';
 import { PROJECTS } from '../src/v04/engine/projects';
 import { claimGuide, releaseGuide, resetGuide } from '../src/v04/ui/guide/queue';
-import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, startTour } from '../src/v04/ui/guide/Spotlight';
+import { SPOT_LINE_MAX, SpotlightHost, currentTour, endTour, preloadSpotlight, startTour } from '../src/v04/ui/guide/Spotlight';
 import { PENDING_TOURS, departmentTour } from '../src/v04/ui/guide/tours';
 import { archiveOf } from '../src/v04/ui/polish/memoLog';
 import { targetOfWhere } from '../src/v04/ui/rooms';
@@ -59,6 +61,9 @@ const started = (seed: string) => baselineUnlocks({ ...newCompany(seed, 0), seen
 // v1.0 W8 C10: the reward reveal is a lazy chunk; load it (as the app's idle prefetch does) before the fake clocks start.
 beforeAll(async () => { prefetchScreens(run => run()); await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); });
 
+// v1.0 S6 (bundle budget): the Spotlight's overlay is its own chunk; load it once so the host renders it in the same pass.
+beforeAll(async () => { await preloadSpotlight(); }, 60_000);
+
 describe('B7 Handbook pages', () => {
   it('twelve new pages: registered, within the limits, no emoji, and the house-voice copy in handbook.json is used', () => {
     expect(NEW_PAGES).toHaveLength(12);
@@ -73,6 +78,11 @@ describe('B7 Handbook pages', () => {
         expect(page.body.length, id).toBeLessThanOrEqual(LIMITS.pageBody);
         expect(page.example.length, id).toBeLessThanOrEqual(LIMITS.pageExample);
         expect(emoji.test(`${page.title} ${page.body} ${page.example}`), id).toBe(false);
+      }
+      // v1.0 S6 (Q2): under economy v2 the partner pages are the engine-read draft (v2's numbers), not the delivered copy.
+      if (ECON_V2.enabled && (id === 'buyout' || id === 'silent_partners')) {
+        expect(HANDBOOK.find(x => x.id === id)!.body, id).toContain(`+${partnerRules().sharePct}%`);
+        continue;
       }
       expect(HANDBOOK.find(x => x.id === id)).toMatchObject({ title: currentWords(j.title), body: currentWords(j.body) }); // v1.0 S6: in today's words (partners)
       // The delivered copy may be rewritten, but every number in it must be one the engine-read draft states.

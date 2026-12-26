@@ -23,7 +23,6 @@ import { v05File } from '../artFiles';
 import { frontierOf } from '../defend';
 import { inTray } from '../hq/inTray';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
-import { requestBranchOffices } from '../empire/BranchOffices';
 import { TOWN_EXTRAS } from './extras';
 import { todaysJobLine } from '../../engine/liveEvents/summary';
 import type { NavTarget } from '../rooms';
@@ -138,8 +137,8 @@ export const BUILDINGS: readonly Building[] = [
         free: free ? 'Free hire' : undefined };
     } },
   // Tommy (2026-12-26): "you still make it next to impossible to access even the Branch Offices". Third on the street, one
-  // tap to its sheet; the card is the supervisors and takings per hour, a to-do only when a level-up is affordable.
-  { id: 'branches', name: 'Branch Offices', district: 'main', target: { room: 'company' }, prepare: requestBranchOffices,
+  // tap to its room; the card is the supervisors and takings per hour, a to-do only when a level-up is affordable.
+  { id: 'branches', name: 'Branch Offices', district: 'main', target: { room: 'branches' }, // S5: its own room (Tommy)
     state: (c, now) => {
       const cleared = c.dungeons.filter(d => d.cleared).length, supervised = c.dungeons.filter(d => d.manager).length;
       if (!cleared) return { locked: 'Opens after Dungeon 1', status: 'Opens after Dungeon 1' };

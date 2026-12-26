@@ -28,6 +28,7 @@ import { guideHolder } from './guide/queue';
 import { markSeen } from './help/seen';
 import { postOf } from '../engine/dungeon';
 import { endlessHolds } from '../engine/endless/hold'; // E2: held by the Endless Dungeon is not on the bench
+import { introAllows } from '../engine/intro/progress'; // v1.0 E6
 import './away.css';
 import { Odometer as SysOdometer } from './system/Odometer'; // Package D §6
 import { collect } from './system/collect';
@@ -274,6 +275,8 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
     <DailyBriefingPanel company={company} act={act} today={today} />
   </Drawer>;
   const nextList = <NextStepButton first={first} load={loadSteps} onRun={run} />; /* v1.0 W4 R-049: a self-contained mount (the nav overhaul can move it) */
+  // E6: in Dungeon 1 the walkthrough is the only guide voice, so the strip is absent (not greyed) until it opens.
+  if (!introAllows(company, 'goals_strip')) return null;
   if (desk) {
     // v1.0 polish (R-063): the desk row. Now stays one tap away; everything else opens under "More".
     const dot = desk.dot || (!!todayEl && !!goals.today.free) || !!long?.free;

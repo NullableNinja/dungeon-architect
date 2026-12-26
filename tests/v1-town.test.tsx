@@ -51,8 +51,7 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(t.elevator).toEqual({ room: 'dungeons' });
     expect(t.noticeboard).toEqual({ room: 'town', sheet: 'briefing' });
     expect(t.clinic).toBeNull();
-    expect(t.branches).toEqual({ room: 'company' }); // Go in asks the Company room for its Branch Offices sheet first
-    expect(BUILDINGS.find(b => b.id === 'branches')!.prepare).toBeTypeOf('function');
+    expect(t.branches).toEqual({ room: 'branches' }); // S5: Branch Offices is its own room
   });
   it('Branch Offices (Tommy: front door): third on the street; supervisors and gold/h; a to-do only when a level-up pays', () => {
     expect(BUILDINGS.slice(0, 3).map(b => b.id)).toEqual(['elevator', 'tavern', 'branches']);
@@ -294,5 +293,19 @@ describe('the Town screen', () => {
       reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-ticket .tw-go')!.click(); });
       expect(document.querySelector('.tw-feature[aria-label="Store"]')).toBeTruthy();
     } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
+  });
+  it('the lead (DEMO-1): with a raid statement up, Remodel and Temp Agency close it first; the Dungeons place keeps it', () => {
+    const c = { ...setShowAllFeatures(load('3h'), true), lastOutcome: { dungeon: 1 } } as unknown as CompanyState;
+    const acted: unknown[] = []; const went: NavTarget[] = [];
+    render(c, t => went.push(t), (fn => { acted.push(fn); }) as Act);
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-district')!.click(); });
+    reactAct(() => { document.querySelector<HTMLButtonElement>('[role="dialog"] [data-extra="remodel"]')!.click(); });
+    expect(acted).toHaveLength(1); // the statement closed
+    expect(went.at(-1)).toEqual({ room: 'dungeons' });
+    takeRemodelRequest();
+    const n = acted.length;
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); }); // walk or go in: never closes it
+    reactAct(() => { document.querySelector<HTMLButtonElement>('.tw-b[data-b="elevator"]')?.click(); });
+    expect(acted).toHaveLength(n);
   });
 });

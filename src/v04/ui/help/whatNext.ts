@@ -26,11 +26,11 @@ import type { RaidOutcome } from '../../engine/raid';
 import { idleMonsters, monsterPower } from '../../engine/staffing';
 import { CORES, type BossGate } from '../../engine/types';
 import { rollReason } from '../../engine/whyNot';
-import { getStronger } from '../../engine/advice';
 import { levelAllPlan } from '../../engine/branches';
 import { eventsSummary, todaysJobLine } from '../../engine/liveEvents/summary'; // E3: the file itself, not the index (bundle budget)
 import { defendState, frontierOf, previewRaid, runFix } from '../defend';
 import { uxNextSteps } from '../ux2/nowSteps';
+import { bestFix } from '../raid/BestFix'; // S2: one best-fix source for the Menu, the raid card, Defend and Dungeons
 
 export interface Waiting { text: string; progress: number }
 export type AnswerKind = 'ready' | 'raid' | 'report' | 'step' | 'caught-up';
@@ -91,18 +91,18 @@ export function spareGuard(c: CompanyState, n: number, gate: BossGate): { uid: s
 /** Free rows that make the dungeon stronger (the engine's free blockers): a Risky pick never outranks these. */
 const FREE_FIX = /^(post-idle|boss-|free-hire|relocate:|defend-|chair:|equip|train-free)/;
 
-/** Defend reads Risky: the engine's best fix for the next raid (getStronger's first pick; never the replay). */
+/**
+ * Defend reads Risky (or Long odds): S2's `bestFix(c, n)` (raid/BestFix.tsx: Get Stronger's top row, then the batch
+ * extras), the very fix the raid card, Defend and Dungeons lead with, so the screens cannot drift (I1).
+ */
 function riskyFix(c: CompanyState): NextStep | null {
   if (c.raid) return null;
   let threat: string | null = null, n = 0;
   try { const base = c.lastOutcome ? { ...c, lastOutcome: null } : c; n = frontierOf(base).n; threat = previewRaid(c, n)?.threat ?? null; } catch { return null; }
-  if (threat !== 'risky') return null; // an empty boss room ('unstaffed') is answered by the boss-room rows
-  let a;
-  try { a = getStronger(c, n, 3).find(x => x.kind !== 'replay'); } catch { return null; }
-  if (!a) return null;
-  const cost = a.cost?.gold ? `${abbreviate(a.cost.gold)} gold` : a.cost?.souls ? `${abbreviate(a.cost.souls)} souls` : 'Free';
-  return { id: `risky:${a.kind}`, text: a.title, why: `The next raid reads Risky. ${a.gainPct > 0 ? `+${a.gainPct}% crew power here.` : a.detail}`.slice(0, 90),
-    cost, free: cost === 'Free', go: { apply: true }, apply: a.apply };
+  if (threat !== 'risky' && threat !== 'long') return null; // an empty boss room is answered by the boss-room rows
+  const fix = bestFix(c, n);
+  if (!fix) return null;
+  return { id: 'risky:best-fix', text: fix.title, why: 'The next raid reads Risky. This makes it safer.', cost: fix.cost, free: fix.cost === 'Free', go: { apply: true }, apply: fix.apply };
 }
 
 /** E3's live event: steps to claim, else today's job (only while `liveEvents` is on and a week runs). Go opens the hub. */
@@ -110,7 +110,8 @@ function eventRow(c: CompanyState): NextStep | null {
   let sum, job;
   try { sum = eventsSummary(c); job = todaysJobLine(c); } catch { return null; }
   if (!sum.open) return null;
-  if (sum.ready > 0) return { id: 'event:claim', text: `${sum.name}: ${sum.ready} step${sum.ready === 1 ? '' : 's'} to claim`, why: `Rewards on the event track wait for you. ${sum.status}.`, cost: 'Free', free: true, go: { apply: true }, apply: x => x };
+  // E3: `ready` counts track steps, a finished Today's Job and a pending finale, so it says "N to claim" (as S7's Town card).
+  if (sum.ready > 0) return { id: 'event:claim', text: `${sum.name}: ${sum.ready} to claim`, why: `Rewards on the event track wait for you. ${sum.status}.`, cost: 'Free', free: true, go: { apply: true }, apply: x => x };
   if (job && !job.done) return { id: 'event:job', text: `Today's Job: ${job.text} (${abbreviate(job.progress)} of ${abbreviate(job.target)})`, why: `It pays Brownie Points on ${sum.name}'s track.`, cost: 'Free', free: true, go: { apply: true }, apply: x => x };
   return null;
 }
@@ -169,7 +170,10 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   // Tommy's playtest (via I1): when the next raid reads Risky, lead with the single best fix (the engine's Get Stronger
   // pick, the same one the loss screen and S2's HUD offer), unless a free blocker above already fixes the dungeon.
   const risky = blocked ? null : riskyFix(c);
-  if (risky && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
+  // The lead's ruling (H1-010): after a loss the engine already leads with the odds fix (`advice:<kind>`, Get Stronger's
+  // pick); that row is the best fix, so Risky does not stack a second one on top of it.
+  const oddsFixLeads = !!c.lastOutcome && !c.lastOutcome.won && !!rows[0]?.id.startsWith('advice:');
+  if (risky && !oddsFixLeads && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
   // Tommy's playtest: a Branch Office buy that pays back within an hour ranks right under the leading fix (it is shown
   // as the first "Also worth doing" row), so it is never pushed out of view by the smaller free jobs.
   const branch = branchRow(c, now);

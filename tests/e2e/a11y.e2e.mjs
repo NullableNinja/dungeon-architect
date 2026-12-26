@@ -102,6 +102,8 @@ test('the raid: axe on the Incident Report and the board, and the live region re
 
 test('dialog focus is taken, trapped and returned (Settings), and the readable-text setting swaps the fonts', async ({ app }) => {
   const { page } = app;
+  // v1.0 S6: a save past Dungeon 1, so the walkthrough (E6, on in the preview build) does not cover Settings for a new company.
+  await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('a11y')) { sessionStorage.setItem('a11y', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save('3h') });
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
@@ -196,6 +198,8 @@ test('UX pass 2: the 2-loss autopilot pause passes axe; its buttons are 44 px', 
 // frame, a thin legend) beside the paper groups. They now read like the Motion group: no frame, the same legend type.
 test('C8-08: the Text and Text size groups in Settings match the paper groups', async ({ app }) => {
   const { page } = app;
+  // v1.0 S6: a save past Dungeon 1, so the walkthrough (E6, on in the preview build) does not cover Settings for a new company.
+  await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('a11y')) { sessionStorage.setItem('a11y', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: save('3h') });
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);

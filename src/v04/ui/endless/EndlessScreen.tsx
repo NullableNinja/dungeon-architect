@@ -29,14 +29,7 @@ export const PREVIEW_BUILD = (import.meta as { env?: Record<string, string | und
 export const PREVIEW_EARLY_LINE = 'Preview: unlocked early';
 export const ENDLESS_INTRO = 'Head Office has given you a dungeon of your own. Build it how you like. It pays every time it holds.';
 
-/** The Dungeons-tab card (for R2's Dungeons screen): one entry, opens the Endless home. */
-export function EndlessCard({ company, onOpen }: { company: CompanyState; onOpen: () => void }) {
-  const open = endlessOpen(company);
-  return <button type="button" className="ed-card" data-endless-card disabled={!open} onClick={onOpen}>
-    <b>The Endless Dungeon</b>
-    <small>{open ? (company.endless ? `Tier D${tierOf(company)} · best floor ${bestFloorOf(company)}` : 'Your own dungeon. Build it your way.') : endlessLockLine}</small>
-  </button>;
-}
+export { EndlessCard } from './EndlessCard';
 
 /**
  * `header`: draw the screen's own TitleBar (default). A host that already shows a header with a way back (the preview
@@ -100,3 +93,8 @@ function TitleHeader({ onClose }: { onClose: () => void }) {
   return <div className="ed-head"><TitleBar back="Dungeons" onBack={onClose} title="Endless Dungeon" /></div>;
 }
 function NoHeader(_: { onClose: () => void }) { return null; }
+
+/** The Endless home as a full-screen layer over the Dungeons tab (opened from its card). */
+export function EndlessOverlay({ company, act, onClose }: { company: CompanyState; act: Act; onClose: () => void }) {
+  return <div className="ed-overlay" role="dialog" aria-modal="true" aria-label="The Endless Dungeon" data-endless-overlay><EndlessScreen company={company} act={act} onClose={onClose} /></div>;
+}

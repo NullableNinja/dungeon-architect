@@ -40,8 +40,10 @@ function rollOnce(c: CompanyState): CompanyState {
 }
 const strip = (c: CompanyState) => { const { liveEvents: _e, ...rest } = c; return rest; };
 
-beforeEach(() => { setFeature('liveEvents', true); LE.setRewardUnit({ gold: () => 1000, souls: () => 10 }); });
-afterEach(() => { setFeature('liveEvents', null); LE.setRewardUnit(null); });
+// Switch-off rule for the currency merge (E9): these tests check the events' own Red Tape tray (`liveEvents.redTape`,
+// capped at 60). With `currencyMerge` on, the wallet holds Red Tape instead; tests/red-tape-tray.test.ts covers that.
+beforeEach(() => { setFeature('currencyMerge', false); setFeature('liveEvents', true); LE.setRewardUnit({ gold: () => 1000, souls: () => 10 }); });
+afterEach(() => { setFeature('currencyMerge', null); setFeature('liveEvents', null); LE.setRewardUnit(null); });
 
 describe('the reference numbers (doc 72 §3, §5.2, §7.1)', () => {
   it('hooks match the reference', () => {
@@ -73,6 +75,13 @@ describe('the reference numbers (doc 72 §3, §5.2, §7.1)', () => {
     const n = 20_000, seen: Record<string, number> = {};
     for (let i = 0; i < n; i++) { const p = LE.drawPrize('s', 'shred_week@0', i); seen[p.id] = (seen[p.id] ?? 0) + 1; }
     for (const p of LE.PRIZES) expect(Math.abs(seen[p.id]! / n - p.w / 100)).toBeLessThan(0.012);
+  });
+});
+
+describe('stickerText (the eager board labels)', () => {
+  it('matches the full event copy', async () => {
+    const { STICKER_TEXT } = await import('../src/v04/engine/liveEvents/stickerText');
+    for (const [h, t] of Object.entries(LE.EVENT_TEXT)) expect(STICKER_TEXT[h as LE.HeadlineId]).toEqual({ sticker: t.sticker, jackpot: t.jackpot });
   });
 });
 

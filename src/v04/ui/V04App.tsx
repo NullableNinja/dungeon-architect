@@ -20,13 +20,12 @@ import { StaffCameo } from './StaffCameo';
 import { monsterText } from '../engine/content';
 import { DungeonsScreen } from './DungeonsScreen';
 import { Explainer, HandbookDrawer, ScreenExplainer, setExplainerVisit } from './help/Help';
-import { PreviewHub } from './preview/PreviewHub'; // doc 78 §6: the "New in preview" hub (nothing unless a v1.0 switch is on)
+import { PreviewHub, previewHubHidden } from './preview/PreviewHub'; // doc 78 §6: the "New in preview" hub (nothing unless a v1.0 switch is on)
 import { explainerDue, nextExplainer } from './help/seen';
 import { CHESTS, chestPrice } from '../engine/treasury';
 import { useBack } from './nav';
 // v0.10 navigation (docs/42_NAVIGATION.md): rooms, the Defend button, Company HQ, focus management
-import { DefendButton, DefendFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
-import { HqDesk } from './hq/HqDesk'; // Package D §10 + Package C §6: HQ is the calm desk
+import { DefendButton, DefendFix, DefendRiskFix, EverythingIndex, MainBar, RoomBack, RoomHeader } from './Navigation';
 import { BranchOfficesRoom } from './hq/BranchOfficesRoom'; // S5: Branch Offices as a room (Tommy, 2026-12-26)
 import { BAR, barOf, hqGroups, isTabRoot, PARENT, targetOfTab, targetOfWhere, type BarItem, type CompanySection, type GearSection, type NavTarget, type Room } from './rooms';
 // Package D §4 / Package B §2: the HUD, the menu, the wallet sheet, and Home as the Town
@@ -73,7 +72,7 @@ import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
-import { introActive, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6
+import { introActive, introAllows, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6; introTabVisible: K1)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
@@ -81,7 +80,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, HqDeskScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -105,7 +104,7 @@ import { cleanMotion, installPress, motionMode, recentPress, setMotionChoice, ty
 import { collect as collectFx } from './system/collect'; // Package D §6: collect and the odometer
 import { ladderRoot, useLadder } from './system/ladder'; // Package D §7: the reward ladder
 import { Segment } from './system/primitives';
-import { clockOf, liveEventsTick } from '../engine/liveEvents'; // v1.0 E3 live events (the tick is a no-op while the switch is off)
+import { clockOf, liveEventsTick } from './liveEvents/eager'; // v1.0 E3 live events: a stub; the tick loads lazily while the switch is on (bundle budget)
 import { LiveEventsHost } from './liveEvents/LiveEventsHost';
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
@@ -410,7 +409,8 @@ export function V04App() {
   useEffect(() => { if (needsAnyBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]); // v1.0 B7: and the explain-only memos
   // The "New department opened" memo waits for a calm moment: no raid on screen, no statement, no tour, no other
   // drawer or overlay. It shows every department that opened since the last memo, then files them as read.
-  const pending = raidMode ? [] : pendingAnnouncements(company); // the memo never shows over a raid (`calm` below)
+  // E6 (via S6): during the Dungeon 1 walkthrough the unlock memo waits (it is the only guide voice; hidden means absent).
+  const pending = raidMode || !introAllows(company, 'unlock_memos') ? [] : pendingAnnouncements(company); // the memo never shows over a raid (`calm` below)
   const pendingKey = pending.join(',');
   const drawerOpen = useAnyDrawerOpen();
   const [memo, setMemo] = useState<FeatureId[]>([]);
@@ -544,10 +544,10 @@ export function V04App() {
       {saveFailed /* v0.9.2 R-004 */}
       {room === 'town' && <TownScreen company={company} now={clock} today={today} onGo={go} act={act} />}
       {room === 'dungeons' && dungeons}
-      {room === 'hq' && <HqDesk company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
+      <Suspense fallback={null}>
+      {/* bundle budget (lead): the HQ desk is a lazy tab like Crew */}{room === 'hq' && <HqDeskScreen company={company} act={act} now={clock} today={today} groups={hqGroups(company, clock, today, companyBadge(company))}
         onGo={(t, feature) => { if (feature) act(c => markVisited(c, [feature])); go(t); }} onAtoZ={() => setShellSheet('everything')}
         after={<NewDepartmentsTray company={company} onOpen={replayDept} onClear={ids => act(c => markVisited(c, ids))} />} />}
-      <Suspense fallback={null}>
       {room === 'crew' && <CrewScreen company={company} act={act} onNotice={setToast} onHire={() => go({ room: 'hire' })} freeHire={!!marks.hire} />}{/* Package B: hiring from Crew */}
       {room === 'company' && <CompanyScreen key={companySection?.key ?? 0} company={company} act={act} onNotice={setToast} section={companySection?.id}
         onSectionClose={() => { const from = companySection?.from; setCompanySection(null); if (from && from !== 'company') setRoom(from); }} />}
@@ -560,6 +560,7 @@ export function V04App() {
         strip's Now cell already offers the top one, so the board keeps that height (only Defend's fix shows there). */}
     {/* Package D: the dock keeps only Defend's one-tap fix (the jobs are on the Town's buildings and HQ's To do now) */}
     <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
+    <DefendRiskFix company={company} act={act} state={defendNow} />{/* Tommy via I1: Risky leads with the one best fix (K1; read on idle) */}
     <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} hidden={BAR.filter(b => !introTabVisible(company, b.id)).map(b => b.id)} />{/* E6 walkthrough: tabs not yet taught are absent (K1) */}
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
@@ -571,7 +572,7 @@ export function V04App() {
     <LiveEventsHost company={company} act={act} launcher={room === 'town' && !company.raid} />{/* v1.0 E3 live events */}
     <HandbookDrawer open={shellSheet === 'handbook'} onClose={() => { setShellSheet(null); setBookPage(undefined); }} company={company} initial={bookPage} onGo={go} onReplayOrientation={() => { act(requestOrientation); setShellSheet(null); }} />
     <ToastHost collapsed={levelUpLine} />
-    <PreviewHub company={company} act={act} />
+    <PreviewHub company={company} act={act} hidden={previewHubHidden(company, room)} />{/* Q1-020 */}
     <UpdateToast onBeforeReload={() => saver.current?.flush()} />{/* v1.0 W8: never in raid mode; only the player's tap reloads */}
     {away /* v0.8 WP-05 */}
     {/* Package D §9: the memo and the shift report are popups of the one queue; their sheets take that turn */}

@@ -13,7 +13,7 @@ describe('DEMO-2 #5: skipping the tour silences the onboarding tips', () => {
     setFeature('intro', true);
     const fresh = newPlayerCompany('skip-silences');
     expect(introActive(fresh)).toBe(true);
-    expect(firstHomeDue(fresh)).toBe(true); // without the ruling, Dungeons would open W4's first-Home tip
+    // E6 08b71ab2 already starts walkthrough companies with spot:first-home seen; the skip keeps it silenced either way.
     const skipped = skipTour(fresh);
     expect(introActive(skipped)).toBe(false);
     expect(firstHomeDue(skipped)).toBe(false);

@@ -13,7 +13,8 @@
 import '../raid/statementFix.css';
 import { ECON_V2 } from '../../engine/econV2';
 import { readyForNext } from '../../engine/progression';
-import { NextCard } from '../kit'; // S2 / R2: the fix is the primary (Q1-001)
+import { NextCard } from '../kit';
+import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
@@ -31,7 +32,7 @@ import { GearIcon, UiIcon } from '../art';
 import { CharacterSprite } from '../art05';
 import type { Act } from '../act';
 import type { Autopilot } from '../RaidView';
-import { Drawer, Ledger, Sheet, Stamp, useAnyDrawerOpen } from '../paper';
+import { Drawer, Ledger, Stamp, useAnyDrawerOpen } from '../paper';
 import { Coach } from '../help/Coach';
 import { StaffCameo } from '../StaffCameo';
 import { GetStronger, strongerRows } from '../Threat08';
@@ -55,19 +56,9 @@ import './results.css';
 
 const nameOf = (d: DungeonState) => dungeonName(d.n, themeText(d.theme).name);
 
-/** Auto-continue pauses after this many losses in a row (v1.0 UX pass 2: 2, with the hand-play invite). */
-export const AUTO_LOSS_LIMIT = AUTO_LOSS_PAUSE;
-/** Seconds the Next raid bar takes to fill under Auto-continue (the countdown it replaces). */
-export const AUTO_NEXT_SECONDS = 4;
-let lossStreak = 0;
-const noted = new Set<string>();
-/** Count consecutive losses as outcomes are shown (exported for tests). */
-export function noteOutcome(won: boolean, key: string, seen: Set<string> = noted): number {
-  if (seen.has(key)) return lossStreak;
-  seen.add(key);
-  lossStreak = won ? 0 : lossStreak + 1;
-  return lossStreak;
-}
+// The loss counter and the Auto-continue limits live in ./lossStreak (so this file can be a lazy chunk); re-exported here.
+import { AUTO_LOSS_LIMIT, AUTO_NEXT_SECONDS, noteOutcome } from './lossStreak';
+export { AUTO_LOSS_LIMIT, AUTO_NEXT_SECONDS, noteOutcome };
 
 /** Extension points for later Package A pieces (stars, the Petty Cash envelope) without another seam in this file. */
 export interface StatementSlots {
@@ -117,7 +108,11 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const [fixed, setFixed] = useState(false);
   useEffect(() => { setFixed(false); }, [o]);
   const lossRead = useMemo(() => (!o.won && !o.abandoned ? safeLossRead(company, o) : null), [o, company]);
-  const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && lossRead?.fix.kind === 'apply';
+  // The lead (Q1 report 02): when the loss read gives no fix to apply (a herding tip), the best fix still leads if there is
+  // one (raid/BestFix: the same advice ranking as the Menu's answer and the first-raid card).
+  const altFix = useMemo(() => (!o.won && !o.abandoned && lossRead && lossRead.fix.kind !== 'apply' ? bestFix(company, o.dungeon) : null), [o, company, lossRead]);
+  const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
+  const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && !!dockFix;
   const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
   const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
   const wasOpen = useRef(gateOpen);
@@ -166,26 +161,31 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     {autopilot !== 'off' && o.newDungeon && nextStaffed && <HandPlayInvite line="Next up: a brand-new floor plan. Play its first raid by hand to learn where the traps and forks are."
       action="Play the next raid by hand" onHand={() => onAutopilot('off')} />}
     <FirstLossPointer company={company} onBack={() => openStations(o.dungeon)} />
-    <Sheet kind="statement" title="Quarterly Statement" level={2} className="pa-sheet" meta={[['Account', nameOf(d)], ['Re', o.partyName]]}
-      stamp={<Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} />}>
-      <p className="pa-kicker">{kicker(o, total)}</p>
-      <p className="v6-outcome-headline pa-headline">{o.won ? 'Raid repelled.' : o.abandoned ? 'Raid abandoned.' : 'The heroes got away with it.'}</p>
-      {slots.stars ?? (st ? <StarRow o={o} s={st} /> : <p className="pa-line" data-result-line>{resultLine(company, o)}</p>)}
-      <NemesisStatement company={company} o={o} />
+    {/* R2 (doc 69 step 2, lane 1 results; LANGUAGE C10): what happened, why, what next, on one page. The paper form's
+        title and meta rows give way to a kicker line; the result is the big word with its stamp. */}
+    <section className="v6-sheet pa-sheet s2-st" data-kind="statement" aria-labelledby="pa-st-title" data-won={o.won || undefined}>
+      <header className="s2-st-head">
+        <div className="s2-st-kicker"><h2 id="pa-st-title" className="s2-st-h2">Quarterly Statement</h2><span className="pa-kicker">{o.raidNo ? `Raid ${Math.min(o.raidNo, total)}` : 'Raid'} · {nameOf(d)} · {o.partyName}</span></div>
+        <div className="s2-st-title"><p className="v6-outcome-headline pa-headline">{o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : 'Escaped'}</p>
+          <Stamp text={o.won ? 'Approved' : o.abandoned ? 'Void' : 'Written off'} tone={o.won ? 'approved' : 'void'} /></div>
+      </header>
       <Numbers o={o} />
+      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} />}
+      {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
+      {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
+      {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is above */}
+      {slots.stars ?? (st ? <StarRow o={o} s={st} /> : null)}
+      <NemesisStatement company={company} o={o} />
       <Progress company={company} o={o} d={d} total={total}>{slots.progress ?? (hq && <StarBar company={company} n={o.dungeon} onReview={() => setReview('tap')} onRank={() => setSheet('rank')} />)}</Progress>
       {slots.bonus ?? <PettyCash company={company} act={act} o={o} autopilot={autopilot} />}
-      {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
-      {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is below */}
       {forecast && <NextUp f={forecast} company={company} />}
-      {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
-      {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} />}
+      <p className="pa-line" data-result-line>{resultLine(company, o)}</p>
       <div className="pa-links">
         {fixFirst && <button type="button" className="v4-secondary pa-back" onClick={back}>Back to the dungeon</button>}{/* Q1-001: the dock holds Next raid and the fix */}
         <button type="button" className="v4-secondary" data-details onClick={() => setSheet('details')}>Details</button>
         {!o.won ? <button type="button" className="v4-secondary" data-get-stronger onClick={() => setSheet('stronger')}>Get stronger{stronger ? ` · ${stronger}` : ''}</button> : slots.winLink ?? (hq && <button type="button" className="v4-secondary" data-case-files onClick={() => setSheet('rank')}>Case files</button>)}
       </div>
-    </Sheet>
+    </section>
     <Coach company={company} act={act} />
     <StatementStinger company={company} o={o} /><GrandOpening company={company} o={o} autopilot={autopilot} onFiled={() => act(c => markSeen(c, 'managers'))} />
     <div className="v5-outcome-actions pa-dock">
@@ -196,7 +196,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
         : relocateFrom !== null
           ? <button type="button" className="v4-primary pa-next" data-relocate={relocateFrom} onClick={() => act(c => relocateTeam(c, relocateFrom, nextN, Date.now()), 'level')}>Relocate team from {nameOf(dungeonOf(company, relocateFrom))}</button>
           : <button type="button" className="v4-primary pa-next" onClick={() => openStations(nextN)}>Staff the new dungeon</button>}
-      {nextStaffed && fixFirst && lossRead?.fix.kind === 'apply' && (() => { const fix = lossRead.fix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
+      {nextStaffed && fixFirst && dockFix && (() => { const fix = dockFix; return <button type="button" className="v4-primary pa-fix-primary" data-loss-fix="apply"
           onClick={() => { act(fix.apply, 'level'); setFixed(true); armTapShield(); /* REX29-03 */ }}>
           <span className="pa-next-label"><b>Do it: {fix.title}</b><small>{fix.cost}{forecast?.raidNo ? ` · before raid ${forecast.raidNo}` : ''}</small></span></button>; })()}
     </div>
@@ -209,11 +209,6 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
 
 function safeLossRead(c: CompanyState, o: RaidOutcome): ReturnType<typeof lossPauseRead> | null {
   try { return lossPauseRead(c, o); } catch { return null; }
-}
-
-function kicker(o: RaidOutcome, total: number): string {
-  const raid = o.raidNo ? `Raid ${Math.min(o.raidNo, total)}` : 'Raid';
-  return `${raid} · ${o.won ? 'Repelled' : o.abandoned ? 'Left by hand' : 'Party escaped'}`;
 }
 
 /** Without Performance Stars, the raid's win/loss line (proposal §06 "Risks"). */

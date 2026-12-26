@@ -14,6 +14,7 @@ import { hireCostFor } from '../src/v04/engine/roster';
 import { postOf, station, unstation } from '../src/v04/engine/dungeon';
 import { defendState, frontierOf, previewRaid } from '../src/v04/ui/defend';
 import { crewPower, getStronger } from '../src/v04/engine/advice';
+import { bestFix } from '../src/v04/ui/raid/BestFix';
 import { levelAllPlan } from '../src/v04/engine/branches';
 import { decodeSave } from '../src/v04/engine/save';
 import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
@@ -75,10 +76,12 @@ describe('What should I do next?', () => {
     const flip: CompanyState = { ...c, lastOutcome: { ...c.lastOutcome!, won: !c.lastOutcome!.won } };
     const b = whatNext(flip, NOW, TODAY);
     expect((b.kind === 'report' ? b.step! : b.more[0]!).text).toBe(want(flip));
-    // 3h: 11 monsters idle with a lost report up: posting them leads
+    // 3h: 11 monsters idle with a lost report up. The lead's ruling (H1-010): after a loss the odds fix (the engine's
+    // `advice:` row) leads; the report is still the second row, and posting the idle monsters stays on the list.
     const h3 = whatNext(fixture('3h'), NOW, TODAY);
-    expect(h3.step!.id).toBe('post-idle');
+    expect(h3.step!.id).toMatch(/^advice:/);
     expect(h3.more[0]!.id).toBe('read-report');
+    expect(h3.more.map(m => m.id)).toContain('post-idle');
   });
   // Behaviour, not step ids (I1): the source fix may live in ux2/nowSteps (S2) or here; either way these hold.
   it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap, leaving no boss room empty', () => {
@@ -329,36 +332,23 @@ describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
   });
 });
 
-describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyForNext)', () => {
-  const noop = () => {};
-  it('a ready function is read when the hub opens and ranks Ready first', () => {
-    let reads = 0;
-    const ready = () => { reads++; return { ready: true, next: 2, text: 'Your crew can take Dungeon 2.' }; };
-    const html = renderToStaticMarkup(<HelpHub company={fixture('3h')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
-      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} ready={ready} />);
-    expect(reads).toBe(1);
-    expect(html).toContain('Ready for Dungeon 2');
-  });
-  it('V04App passes the engine prompt to HelpMenu', () => {
-    const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
-    expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
-  });
-});
-
 describe("Tommy's playtest: Risky leads with the best fix; a branch that pays back within the hour ranks", () => {
   it('when the next raid reads Risky, the answer leads with the engine\'s best fix (Get Stronger\'s pick)', () => {
     const c = fixture('0.5h');
     const base = { ...c, lastOutcome: null };
     expect(previewRaid(base, frontierOf(base).n)?.threat).toBe('risky');
     const a = whatNext(c, NOW, TODAY);
-    expect(a.step!.id).toMatch(/^risky:/);
+    expect(a.step!.id).toBe('risky:best-fix');
     expect(a.step!.why).toMatch(/^The next raid reads Risky\./);
-    const pick = getStronger(base, frontierOf(base).n, 3).find(x => x.kind !== 'replay')!;
-    expect(a.step!.text).toBe(pick.title); // the same fix the loss screen offers
+    expect(a.step!.text).toBe(bestFix(c, frontierOf(base).n)!.title); // S2's one source: the raid card, Defend and Dungeons say the same
+    expect(a.step!.text).toBe(getStronger(base, frontierOf(base).n).find(x => x.kind !== 'replay')!.title);
     expect(crewPower(a.step!.apply!(c), frontierOf(base).n)).toBeGreaterThan(crewPower(c, frontierOf(base).n));
   });
   it('a free fix (idle monsters, the Chair…) still leads a Risky dungeon', () => {
-    expect(whatNext(fixture('8h'), NOW, TODAY).step!.id).toBe('post-idle');
+    // 8h has a lost report up: by the lead's ruling (H1-010) the engine's odds fix leads, never a second Risky pick on top.
+    const h8 = whatNext(fixture('8h'), NOW, TODAY);
+    expect(h8.step!.id).toMatch(/^advice:/);
+    expect([h8.step, ...h8.more].filter(s => s?.id.startsWith('risky:'))).toHaveLength(0);
     expect(whatNext(fixture('20h'), NOW, TODAY).step!.id).toMatch(/^chair:/);
   });
   it('a Branch Office buy that pays back within an hour ranks among the rows, with its gain and payback', () => {
@@ -392,7 +382,7 @@ describe('E3 live events in "What should I do next?" (doc 72 §7.3)', () => {
       expect(row.id).toBe('event:job');
       expect(row.text).toMatch(/^Today's Job: .+ \(\d+ of \d+\)$/);
       const done = { ...c, stats: { ...c.stats, upgrades: 999 }, liveEvents: { ...c.liveEvents!, counts: { stickers: 99, jackpots: 0, repels: 99, multipliers: 99, games: 99, rolls: 0 } } };
-      expect(whatNext(done, NOW, TODAY).more.find(m => m.id.startsWith('event:'))!.text).toMatch(/^Shred Week: 1 step to claim$/);
+      expect(whatNext(done, NOW, TODAY).more.find(m => m.id.startsWith('event:'))!.text).toMatch(/^Shred Week: 1 to claim$/);
       // Go opens the hub from the Menu
       const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
       reactAct(() => root.render(<NextCard answer={{ kind: 'step', step: row, more: [], waiting: null }} onRun={s => { if (s.id.startsWith('event:')) openEvents('week', 'Menu'); }} />));
@@ -403,5 +393,21 @@ describe('E3 live events in "What should I do next?" (doc 72 §7.3)', () => {
   });
   it('is absent while the switch is off', () => {
     expect([whatNext(opened(), NOW, TODAY).step, ...whatNext(opened(), NOW, TODAY).more].some(s => s?.id.startsWith('event:'))).toBe(false);
+  });
+});
+
+describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyForNext)', () => {
+  const noop = () => {};
+  it('a ready function is read when the hub opens and ranks Ready first', () => {
+    let reads = 0;
+    const ready = () => { reads++; return { ready: true, next: 2, text: 'Your crew can take Dungeon 2.' }; };
+    const html = renderToStaticMarkup(<HelpHub company={fixture('3h')} act={noop} go={noop} quick={{ textSize: 'normal', sound: true, motion: 'full' }} onQuick={noop}
+      onSettings={noop} onHandbook={noop} onAtoZ={noop} onClose={noop} onMoved={noop} now={NOW} today={TODAY} ready={ready} />);
+    expect(reads).toBe(1);
+    expect(html).toContain('Ready for Dungeon 2');
+  });
+  it('V04App passes the engine prompt to HelpMenu', () => {
+    const app = readFileSync('src/v04/ui/V04App.tsx', 'utf8');
+    expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
   });
 });

@@ -5,7 +5,7 @@ import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { awaySummary } from '../src/v04/engine/away';
 import { stationedIn } from '../src/v04/engine/dungeon';
@@ -226,6 +226,8 @@ describe('V04App navigation', () => {
   it('Escape and Back close the top sheet first, then go up one level', async () => {
     await mount();
     await click(bar('hq'));
+    // the HQ desk is a lazy tab (bundle budget, K1 k1-017): wait for its chunk like the Crew and Gear tabs
+    await vi.waitFor(() => expect(document.querySelector('[data-hq="gear"]')).not.toBeNull(), { timeout: 5000 });
     await click(document.querySelector('[data-hq="gear"]'));
     await calm();
     expect(title()).toBe('Gear');

@@ -7,7 +7,6 @@ import { UNLOCKS } from '../../engine/data';
 import { directorsOf } from '../../engine/directors';
 import { monsterRarity } from '../../engine/recruit';
 import { promotionTarget } from '../../engine/roster';
-import type { MonsterRarity } from '../../engine/types';
 import { nextTalentCost, talentsOwned } from '../../engine/talents';
 import { CHESTS, chestPrice } from '../../engine/treasury';
 import type { CoachId, ExplainerId, PageId } from './handbook';
@@ -117,18 +116,12 @@ export const V07_EXPLAINER_THRESHOLDS = { caseFilesCards: 10, auditItemLevel: 20
 
 /** Distinct Case Files cards filed (the binder's own count). */
 export const cardsFiled = (c: CompanyState) => ALBUM_PAGES.reduce((t, id) => t + pageProgress(c, id).owned, 0);
-/**
- * E8 (via I1): `promotionTarget(rarity, company)` so capped grades don't count as mergeable once caps are on. Until E8's
- * two-argument signature reaches this branch, the company is passed through this typed view (ignored by today's
- * one-argument function). Drop the wrapper and call `promotionTarget(rarity, c)` once engine/caps.ts is merged.
- */
-const promotionTargetFor = promotionTarget as (rarity: MonsterRarity, c: CompanyState) => MonsterRarity | null;
 /** True when three monsters of one type and rank exist that a merge could promote (below epic). */
 export function promotableTrio(c: CompanyState): boolean {
   const groups = new Map<string, number>();
   for (const m of c.monsters) {
     const rarity = monsterRarity(m);
-    if (!promotionTargetFor(rarity, c)) continue; // E8: capped grades are not mergeable once caps are on
+    if (!promotionTarget(rarity, c)) continue; // E8: capped grades are not mergeable once caps are on
     const key = `${m.type}:${rarity}`;
     const n = (groups.get(key) ?? 0) + 1;
     if (n >= 3) return true;
@@ -169,7 +162,8 @@ export function explainerDue(c: CompanyState, id: ExplainerId, ctx: { chestAffor
     case 'directors': return directorsOf(c).length > 0;
     case 'item_audits': return c.rank >= UNLOCKS.blacksmith || c.inventory.some(i => i.level >= V07_EXPLAINER_THRESHOLDS.auditItemLevel);
     case 'ranked_monsters': return promotableTrio(c);
-    case 'careers': return c.monsters.some(m => m.level >= CAREER_UNLOCK_LEVEL);
+    // H1, Q1-015: not once a monster already follows a path (an old save that never marked the card has used careers).
+    case 'careers': return c.monsters.some(m => m.level >= CAREER_UNLOCK_LEVEL) && !c.monsters.some(m => m.career);
     case 'buyout': return deepestCleared(c) >= BUYOUT.unlockDungeon;
     default: return false;
   }

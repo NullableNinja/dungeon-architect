@@ -1,6 +1,6 @@
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readdirSync, readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { decodeSave, encodeSave } from '../src/v04/engine/save'; // first: redTape.ts sits in an import cycle with raid.ts
 import { migrateCurrencies } from '../src/v04/engine/currency';
@@ -15,6 +15,8 @@ const load = (name: string, merged: boolean): CompanyState => {
   try { return decodeSave(readFileSync(`${DIRECTORY}/${name}`, 'utf8') as string); } finally { setFeature('currencyMerge', was); }
 };
 
+// Each test starts with the merge off, whatever the run forces (Q2's ship config turns it on), and flips it itself.
+beforeEach(() => { setFeature('currencyMerge', false); });
 afterEach(() => { setFeature('currencyMerge', null); });
 
 describe('E9 currency merge: the load hook in save.ts', () => {

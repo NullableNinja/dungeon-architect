@@ -36,14 +36,20 @@ beforeEach(() => { setFeature('endless', true); errors = []; });
 afterEach(() => setFeature('endless', null));
 
 describe('the Endless home', () => {
-  it('the Dungeons card: locked before the D3 clear, opens after', () => {
+  it('the Dungeons card: hidden with the switch off; locked before the D3 clear (open early in the preview); opens after', () => {
     const host = document.createElement('div');
     const root = createRoot(host);
-    reactAct(() => root.render(<EndlessCard company={load()} onOpen={() => undefined} />));
+    reactAct(() => root.render(<EndlessCard company={load()} onOpen={() => undefined} preview={false} />));
+    expect(host.querySelector('[data-endless-card]')!.hasAttribute('disabled')).toBe(false);
+    const young = { ...load(), dungeons: load().dungeons.map(d => (d.n >= 3 ? { ...d, cleared: false } : d)) };
+    reactAct(() => root.render(<EndlessCard company={young} onOpen={() => undefined} preview={false} />));
+    expect(host.textContent).toMatch(/Dungeon 3 clear/);
+    expect(host.querySelector('[data-endless-card]')!.hasAttribute('disabled')).toBe(true);
+    reactAct(() => root.render(<EndlessCard company={young} onOpen={() => undefined} preview />));
     expect(host.querySelector('[data-endless-card]')!.hasAttribute('disabled')).toBe(false);
     setFeature('endless', false);
-    reactAct(() => root.render(<EndlessCard company={{ ...load() }} onOpen={() => undefined} />));
-    expect(host.textContent).toMatch(/Dungeon 3 clear/);
+    reactAct(() => root.render(<EndlessCard company={load()} onOpen={() => undefined} />));
+    expect(host.querySelector('[data-endless-card]')).toBeNull();
     reactAct(() => root.unmount());
   });
   it('first visit: one compact empty state; Build your first board opens it at the board picker, then the live diorama', () => {
@@ -63,13 +69,14 @@ describe('the Endless home', () => {
     expect(m.host.textContent).toContain('1/3 tickets');
     m.done();
   });
-  it('one header (Q1-024): the screen draws its TitleBar alone, and none inside the preview hub, which has its own', () => {
+  it('one header (Q1-024): the screen draws its TitleBar alone, and none inside the preview hub, which has its own', async () => {
     const own = mount(load());
     expect(own.host.querySelectorAll('.k-titlebar')).toHaveLength(1);
     own.done();
     const host = document.createElement('div'); document.body.append(host);
     const root = createRoot(host);
     reactAct(() => { root.render(<>{previewEntry.render({ company: load(), act: () => undefined, onClose: () => undefined })}</>); });
+    for (let i = 0; i < 40 && !host.querySelector('[data-endless-empty]'); i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 50)); }); // a lazy chunk
     expect(host.querySelectorAll('.k-titlebar')).toHaveLength(0);
     expect(host.querySelector('[data-endless-empty]')).not.toBeNull();
     reactAct(() => root.unmount()); host.remove();
@@ -141,11 +148,12 @@ describe('the floor plan is the Remodel editor, on the Endless plan', () => {
 });
 
 describe('the preview hub entry', () => {
-  it('is the endless switch’s entry and renders the Endless home', () => {
+  it('is the endless switch’s entry and renders the Endless home', async () => {
     expect(previewEntry).toMatchObject({ id: 'endless', order: 30, label: 'Endless Dungeon' });
     const host = document.createElement('div'); document.body.append(host);
     const root = createRoot(host);
     reactAct(() => root.render(<>{previewEntry.render({ company: load(), act: () => undefined, onClose: () => undefined })}</>));
+    for (let i = 0; i < 40 && !host.querySelector('[data-endless-open]'); i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 50)); }); // a lazy chunk
     expect(host.querySelector('[data-endless-open]')).not.toBeNull();
     reactAct(() => root.unmount()); host.remove();
   });
@@ -158,5 +166,26 @@ describe('music (doc 77, E7 routes)', () => {
     expect(wantedMusic()).toMatchObject({ state: MUSIC_ROUTES['endless.builder'].state, intensity: MUSIC_ROUTES['endless.builder'].intensity });
     m.done();
     expect(wantedMusic()).toBeNull();
+  });
+});
+
+
+describe('the Dungeons tab entry', () => {
+  it('the portfolio lists the Endless card after the dungeons; tapping it opens the Endless home', async () => {
+    const { HomeScreen } = await import('../src/v04/ui/HomeScreen');
+    function H() { const [c, setC] = useState(load()); live = c; return <HomeScreen company={c} act={fn => setC(p => fn(p))} />; }
+    const host = document.createElement('div'); document.body.append(host);
+    const root = createRoot(host);
+    reactAct(() => root.render(<H />));
+    const nameBtn = document.querySelector<HTMLButtonElement>('.df-name, [aria-label*="All dungeons"]');
+    if (nameBtn) reactAct(() => { nameBtn.click(); });
+    const card = document.querySelector<HTMLButtonElement>('[data-endless-card]');
+    expect(card).not.toBeNull();
+    const rows = [...document.querySelectorAll('.v6-portfolio-row, [data-endless-card]')];
+    expect(rows.at(-1)).toBe(card); // at the end of the dungeon list
+    reactAct(() => { card!.click(); });
+    for (let i = 0; i < 40 && !document.querySelector('[data-endless-overlay]'); i++) await reactAct(async () => { await new Promise(r => setTimeout(r, 50)); });
+    expect(document.querySelector('[data-endless-overlay]')).not.toBeNull();
+    reactAct(() => root.unmount()); host.remove();
   });
 });
