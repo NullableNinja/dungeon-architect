@@ -6585,3 +6585,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s3-014 -->
 ### 20261226-claude-v1-s3-014 — S3: E8's remaining call sites (file service record, PromotePanel)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S3). The file's level line names the cap, and PromotePanel says where a capped grade opens. No visible change with caps off. [Work log](worklogs/claude/20261226-claude-v1-s3-014.md).
+
+<!-- change: 20261226-claude-v1-s3-015 -->
+### 20261226-claude-v1-s3-015 — S3: a frozen monster's cap line names the grade before the level (E8's check)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). `capNoteOf` and the file's Service record now put `whyCapped(crewGrade)` before `whyCapped(monsterLevel)`, with a test. [Work log](worklogs/claude/20261226-claude-v1-s3-015.md).
