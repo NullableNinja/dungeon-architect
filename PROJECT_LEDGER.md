@@ -8239,3 +8239,13 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-030 — I2 wiring: merge v1-build ffc765f, E1b, E2, E3, E3b, E3c, E6, E7
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `ffc765f` (`.pv-fab` label fix, top-centre placement), E3 `5a956de`, E3c `7fc9fec` (fanfare + music-only finale stinger), E3b `2e6c0f2` (pack-3 cues), E7 `a058141` (sound pack 3, cached buffers), E2 `55273df` (Endless card in the Dungeons portfolio), E6 `5786b00` (hire before raid 2, retuned table, raid 1 pays 280, one coach line at a time), E1b `b85988d` (late hero step ×1.53, Merger fee on the v2 ladder). roster.ts: E1b's laddered `promoteFee` kept alongside E8's caps-aware `promotionTarget`; imports unioned. introSoft wiring intact. Gates: tsc 0; vitest 240 files / 3307 passed / 189 skipped / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. Phone e2e at the previous head f91a28b: 80 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-030.md).
+
+<!-- change: 20261226-claude-v1-e8-009 -->
+### 20261226-claude-v1-e8-009 — E8: the rank card's goal line names the next rank with a time estimate
+- Date: 2026-12-26 UTC. Actor: Claude (E8, for the lead; supports Q2's "2 h or less a rank" guard).
+- New in promotion.ts:
+  - `promotionEta`: the training gold still to find over the frontier raid gold plus supervisor pay, or the review raids owed, whichever is longer;
+  - `rankGoalLine`: "Rank 5: about 40 min of training", "… is ready", or the caps' whyCapped line;
+  - `etaText`.
+- Training prices are read live, so E1b's flattening shows up automatically.
+- Evidence: tsc 0; vitest 3344 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-009.md).
