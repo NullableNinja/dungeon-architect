@@ -13,6 +13,8 @@ import { overlays } from '../src/v04/ui/shell/overlay';
 import { FAMILY, PLATE_H, PLATE_TOP, placeStyle, worldOf, type Camera } from '../src/v04/ui/board/BoardStage';
 import { dungeonOf, layoutOf } from '../src/v04/engine/dungeon';
 import { oddsN8 } from '../src/v04/ui/RaidView';
+import { nextGateRead, nextGateReadChunks } from '../src/v04/ui/raid/odds';
+import { oddsOf, oddsSim, raidOddsLive, ODDS_SIMS } from '../src/v04/engine/odds';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -186,5 +188,22 @@ describe('S2 board chrome: the top band never cuts a boss plate (S5 report, the 
     expect(at(120)).toBe(120);
     expect(at(-PLATE_H - 40)).toBe(-PLATE_H - 40);
     expect(at(280, true)).toBe(300 - PLATE_H);
+  });
+});
+
+describe('S2 × Q3 perf: the HUD odds read in slices (one scratch raid per idle callback)', () => {
+  it('the slices sum to the engine’s live read: same seeds, same number', () => {
+    const c = mid();
+    const parts = Array.from({ length: ODDS_SIMS }, (_, i) => oddsSim(c, i));
+    expect(oddsOf(parts)).toEqual(raidOddsLive({ ...c, raid: { ...c.raid! } }));
+  });
+  it('the sliced read yields between scratch raids and lands on what nextGateRead says', () => {
+    const c = mid();
+    const g = nextGateReadChunks(c);
+    let slices = 0, s = g.next();
+    while (!s.done) { slices += 1; s = g.next(); }
+    const read = s.value;
+    if (read?.staffed) expect(slices).toBe(ODDS_SIMS);
+    expect(nextGateRead(c)).toEqual(read); // the cached result
   });
 });

@@ -24,6 +24,7 @@ import { frontierOf } from '../defend';
 import { inTray } from '../hq/inTray';
 import { DEFAULT_WINDOW, levelAllPlan, totalTakings } from '../../engine/branches';
 import { TOWN_EXTRAS } from './extras';
+import { vouchersHeld } from '../../engine/siteVisitSave';
 import { todaysJobLine } from '../../engine/liveEvents/summary';
 import type { NavTarget } from '../rooms';
 
@@ -31,7 +32,9 @@ import type { NavTarget } from '../rooms';
 export type TownArtId = 'elevator' | 'tavern' | 'headoffice' | 'noticeboard' | 'mergers' | 'forge' | 'treasury' | 'tempagency' | 'clinic'
   | 'boardroom' | 'training' | 'archive' | 'shareholders' | 'branches'
   /** v1.0 features, places since Tommy's ruling (art: A1 batches S4/S5; a stand-in until then) */
-  | 'events' | 'store' | 'bestiary' | 'endless';
+  | 'events' | 'store' | 'bestiary' | 'endless'
+  /** Competitor Analysis (Site Visits), a place since Tommy's "why can't I do competitor analysis?" (a stand-in until art) */
+  | 'competitor';
 export type DistrictId = 'main' | 'industrial' | 'uptown';
 export const DISTRICTS: readonly { id: DistrictId; name: string; sign: 'signpost-a' | 'signpost-b' | 'signpost-c' }[] = [
   { id: 'main', name: 'Main Street', sign: 'signpost-a' }, { id: 'industrial', name: 'Industrial Park', sign: 'signpost-b' }, { id: 'uptown', name: 'Uptown', sign: 'signpost-c' },
@@ -148,6 +151,17 @@ export const BUILDINGS: readonly Building[] = [
     } },
   // Tommy's ruling (lead, 2026-12-26): the v1.0 features are places too, shown while their switches are on.
   { id: 'endless', name: 'Endless Dungeon', district: 'main', target: null, extra: 'endless', state: extraState('endless') },
+  // Tommy (2026-12-26): "Why can't I do competitor analysis?" It lived only in HQ › Company. Its own place, near the
+  // start; the card is the visit (day, report to file) or the travel vouchers, a to-do when a report waits or a visit can start.
+  { id: 'competitor', name: 'Competitor Analysis', district: 'main', target: { room: 'company', company: 'site_visit' }, feature: 'site_visits',
+    state: (c, now) => {
+      const v = c.siteVisit; const n = !v && !previewOnly(c, 'site_visits') ? vouchersHeld(c, now) : 0;
+      if (v) return v.stage === 'over'
+        ? { status: 'The visit is over · report to file', free: 'Report to file', sub: 'File the report for what your hero found' }
+        : { status: `Day ${v.day} on the Site Visit`, sub: 'Your hero is walking a rival dungeon' };
+      return n ? { status: `${plural(n, 'travel voucher')} · a visit can start`, count: 'Visit ready', sub: 'Send a beaten hero through a rival dungeon' }
+        : { status: 'No travel vouchers yet', sub: 'Repelled heroes sometimes leave one' };
+    } },
   // Package D §10: Head Office is HQ's building, so it opens the HQ desk and carries the in-tray count.
   { id: 'headoffice', name: 'Head Office', district: 'main', target: { room: 'hq' },
     state: (c, now, today) => {
@@ -188,9 +202,9 @@ export const BUILDINGS: readonly Building[] = [
   { id: 'bestiary', name: 'Bestiary', district: 'uptown', target: null, extra: 'bestiary', state: extraState('bestiary') },
   { id: 'boardroom', name: 'Boardroom', district: 'uptown', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board',
     state: (c, now) => {
+      // Sealed envelopes open at the Board Meeting (the Directory's row, which badges them); the façade still shows one waiting.
       const env = isUnlocked(c, 'board_meetings') && !previewOnly(c, 'board_meetings') ? envelopesHeld(c, now) : 0;
-      return { status: `${abbreviate(c.souls)} souls${env ? ` · ${plural(env, 'sealed envelope')}` : ''}`, free: env ? `${env} sealed` : undefined,
-        frames: { envelope: env ? 1 : 2 } }; // sealed while one waits, else the open one
+      return { status: `${abbreviate(c.souls)} souls for the Strategy Board`, frames: { envelope: env ? 1 : 2 } };
     } },
   { id: 'training', name: 'Careers', district: 'uptown', target: { room: 'crew' }, feature: 'careers',
     state: c => { const n = c.monsters.filter(m => !m.career && m.level >= CAREER_UNLOCK_LEVEL).length;
