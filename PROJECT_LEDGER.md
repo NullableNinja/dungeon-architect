@@ -6302,3 +6302,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged `claude/v1-build` 4b829e3 and `claude/v1-e4` fadd178 (the room opens `EntryFile` and `PageComplete`; `bestiary.story` survives reloads).
 - The dossier polaroid, grade chips, wanted poster, Classified folder and Lord frame use `v05/bestiary/*` art when delivered, else the code look.
 - Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2631 passed, 180 skipped (pre-existing), 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e4b-004.md).
+
+<!-- change: 20261226-claude-v1-e4b-005 -->
+### 20261226-claude-v1-e4b-005 — E4b: one ceremony for single and Claim all page rewards
+- Date: 2026-12-26 UTC. Actor: Claude (E4b), at E4's request.
+- `PageComplete` takes `pageIds`: several ready pages listed with their gems, the total counted up, the cosmetics, one "Claim all". `PageCompleteBody` is the frame-less content.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2632 passed, 180 skipped (pre-existing), 0 failed; 390×844 shot. [Work log](worklogs/claude/20261226-claude-v1-e4b-005.md).
