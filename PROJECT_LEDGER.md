@@ -9583,3 +9583,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Plan cards stack with none cut off, and "In use" reads as the current plan.
 - Synergies are grouped by kind (×N).
 - Gates: tsc 0; vitest 3,413 passed and 189 skipped; phone e2e 81 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-025.md).
+
+<!-- change: 20261226-claude-s6-023 -->
+### 20261226-claude-s6-023 — S6: after a loss, the engine's best-odds fix leads (lead ruling, H1 h1-010)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). whatNext's boss-room override runs only when no loss is waiting, and a Risky pick never hides an `advice:*` first row. Defensive until H1 reaches the base. Evidence: help-hub 37 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-023.md).
+
