@@ -7723,3 +7723,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `RoomHead`, `PaperTabs`, `KitButton`, `FootBar`, `Section` and `LockChip` in the season room; Executive Track locked with "Comes with the app"; after Grant the pass is the first screen; The Year in Review plays E7's `season_finale` once (globbed, so it is silent until E7's music reaches this branch).
 - `tests/v1-season-ui.test.tsx`: 16 passed. `npx tsc --noEmit`: 0. Full vitest: 2,707 passed, 2 pre-existing art failures on `claude/v1-build`. Shots refreshed in `worklogs/claude/20261226-claude-e3c-shots/`.
 - [Work log](worklogs/claude/20261226-claude-e3c-014.md).
+<!-- change: 20261226-claude-v1-e8-005 -->
+### 20261226-claude-v1-e8-005 — E8: `capAudit` for Q2's G4 caps guard; whyCapped wiring handed to S3, S4 and S5
+- Date: 2026-12-26 UTC. Actor: Claude (E8).
+- `capAudit(c, rarityOf)` lists monsters, items and rank held over a cap. A fresh run with caps on must audit to 0.
+- Sent the rooms the exact whyCapped calls; no room files edited.
+- Evidence: tsc 0; vitest 2659 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-005.md).

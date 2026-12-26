@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { addXp, grantItem, levelItem, mergeItems, promote, refreshTavern, tavernRarities } from '../src/v04/engine/actions';
-import { capFor, monsterFrozen, setCaps } from '../src/v04/engine/caps';
+import { capAudit, capFor, monsterFrozen, setCaps } from '../src/v04/engine/caps';
 import { monsterLevelCap, renewCareer } from '../src/v04/engine/careers';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { monsterTier } from '../src/v04/engine/data';
@@ -175,5 +175,13 @@ describe('v1 E8: the game still plays with the caps on (the preview build runs e
     for (const i of c.inventory) expect(RARITY_IDS.indexOf(i.rarity)).toBeLessThanOrEqual(capFor(c, 'gearGrade'));
     for (const m of c.monsters) expect(MONSTER_RARITIES.indexOf(monsterRarity(m))).toBeLessThanOrEqual(capFor(c, 'crewGrade'));
     expect(c.rank).toBeLessThanOrEqual(capFor(c, 'rank'));
+    expect(capAudit(c, monsterRarity)).toMatchObject({ total: 0, monsters: [], items: [], rank: false });
   }, 120_000);
+  it('capAudit lists what an old save holds over the caps (kept, frozen), and nothing while off', () => {
+    const base = { ...newCompany('caps-audit'), rank: 5 };
+    const c: CompanyState = { ...base, monsters: [{ ...base.monsters[0]!, level: 60 }, ...base.monsters.slice(1)], inventory: [{ uid: 'i:x', defId: 'discount_wooden_sword', rarity: 'epic', level: 1 }] };
+    expect(capAudit(c, monsterRarity).total).toBe(0);
+    setCaps(true);
+    expect(capAudit(c, monsterRarity)).toEqual({ dungeon: 1, monsters: ['m:1'], items: ['i:x'], rank: true, total: 3 });
+  });
 });
