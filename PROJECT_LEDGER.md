@@ -6196,3 +6196,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e1-006 -->
 ### 20261226-claude-v1-e1-006 — E1b: lead-owned hook in data05.ts for option D (hero step, ×1.10 levels; identical while off)
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. **Touches a lead-owned file** (`engine/data05.ts`), in its own commit per doc 78 §2. [Work log](worklogs/claude/20261226-claude-v1-e1-006.md).
+
+<!-- change: 20261226-claude-v1-e1-007 -->
+### 20261226-claude-v1-e1-007 — E1b: economy v2 option D (lead-approved): magnitude ladder, ×1.10 seamless levels, time-based soft wall, scratch-read Ready, partners ⌊(D−3)^2.2⌋ at +3%
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind `featureOn('econV2')`; off is unchanged.
+- D1 150 … D5 1.5T, ×1,000 to D13, ×10 to D200, then +0.05 decades a dungeon (finite at D1000). The soft wall is about L40 everywhere, with a line on the level button. Ready uses 16 scratch raids at 60% or better. Partners agree across the sale, the Buyout screen and the estimate. Fixes Q2's two partners bugs.
+- Sim, 15 h, 4 seeds: smoke 83–94% at 8–12 h (band 75–92%); the wall starts at 12–15 h (62–81%). **The first hours are easier than today** (71–93%); next with Q2.
+- Gates: tsc 0; vitest 2594 passed / 180 skipped / 0 failed; phone e2e 78/78 with econV2 on. [Work log](worklogs/claude/20261226-claude-v1-e1-007.md).

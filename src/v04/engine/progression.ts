@@ -33,8 +33,9 @@ import type { CompanyState } from './company';
 import type { DungeonState } from './dungeon';
 import { finiteCap } from './finite';
 import { attributeCost, gearLevelCost } from './economy';
-import { managerLevelCost, upgradeCost } from './data05';
-import { BUYOUT, deepestCleared } from './buyout';
+import { managerLevelCost, raidPot, upgradeCost } from './data05';
+import { deepestCleared, partnerRules } from './buyout';
+import { boardScore, REMODEL_CHECK } from './remodel';
 import { partnersView } from './partners';
 import { CORES, type CoreId } from './types';
 
@@ -51,9 +52,13 @@ export interface SoftWall {
   home: number;
   /** The item's level now (0 when the id names nothing yet, e.g. an empty branch). */
   level: number;
-  /** The soft-wall level in the home dungeon (par). Levelling past it never stops; it only gets steep. */
+  /**
+   * The soft-wall level (switch on, option D): the first level costing more than `wallHours` of raid income
+   * (`raidsPerHour` raid-1 wins); about level 40 in every dungeon. Switch off, or a track with no gold price: `par`.
+   * Levelling past it never stops, at the same ×1.10 a level.
+   */
   wallLevel: number;
-  /** `below` the wall, `near` it (from `nearAt` of par), at or `past` it. */
+  /** `below` the wall, `near` it (from `nearAt` of the wall level), at or `past` it. */
   state: 'below' | 'near' | 'past';
   /** level ÷ wallLevel: 0…1 below the wall, over 1 past it. For a bar; clamp in the UI. */
   progress: number;
@@ -63,6 +68,10 @@ export interface SoftWall {
   vsNextDungeon: number;
   /** The dungeon to move on to when `state` is `past` (null below the wall, or when there is no next dungeon yet). */
   moveOn: number | null;
+  /** Hours of raid income the next level costs (0 where there is no gold price). */
+  hours: number;
+  /** The soft-wall line for the level button: "Each level now takes ~3 h · Dungeon 5 pays ×1,000"; '' unless `moveOn`. */
+  line: string;
 }
 
 /** The smart "Ready for Dungeon N" prompt. */
@@ -72,12 +81,14 @@ export interface ReadyForNext {
   /** The dungeon the prompt points to (null when there is none to point to). */
   next: number | null;
   /**
-   * `locked`: the frontier is not cleared yet; `building`: cleared, keep levelling here;
-   * `ready`: enough of the frontier is at its wall, or the gold already buys well into the next dungeon.
+   * `locked`: no dungeon cleared yet, or the next one is not open; `building`: the next dungeon's read is under
+   * `readyRead`, keep levelling; `ready`: a full-raid scratch read of the next dungeon wins `readyRead` (60%) or more.
    */
   reason: 'locked' | 'building' | 'ready';
-  /** 0…1, how close the frontier's tracks are to their walls (share of items at or past the wall ÷ readyShare). */
+  /** 0…1: the read ÷ readyRead, for a bar. */
   progress: number;
+  /** The scratch read: share of 16 scratch raids of the next dungeon's next party won (null when locked). */
+  read: number | null;
   /** Frontier items at or past the wall, and items counted. */
   atWall: number;
   counted: number;
@@ -181,27 +192,39 @@ export function levelCost(state: CompanyState, track: Track, id: string, level: 
   return listPrice(state, track, item(state, track, id), int(level));
 }
 
-/**
- * Where `track` item `id` stands against its home dungeon's soft wall. Switch on, the wall is the first level whose
- * price reaches the price of starting the same track one dungeon on; elsewhere (switch off, or a track with no gold
- * price) it is the curve's `par`.
- */
+/** Gold an hour of raid income that prices the soft wall for an item: its own dungeon's, or the frontier's. */
+function hourlyFor(state: CompanyState, track: Track, it: Item): number {
+  const n = track === 'trap' || track === 'branch' || track === 'remodel' ? it.home : frontier(state);
+  return C().raidsPerHour * raidPot(n, 1, false);
+}
+/** "×100", "×1,000", "×10", "×1.42": what the next dungeon pays over this one. */
+export function paysLabel(from: number, to: number): string {
+  const r = raidPot(to, 1, false) / Math.max(1, raidPot(from, 1, false));
+  return r >= 9.5 ? `×${(Math.round(r / 10 ** Math.floor(Math.log10(r))) * 10 ** Math.floor(Math.log10(r))).toLocaleString('en-US')}` : `×${r.toFixed(2)}`;
+}
+const hoursText = (h: number) => (h < 10 ? `~${Math.max(1, Math.round(h))} h` : h < 1000 ? `~${Math.round(h)} h` : 'days');
+
+/** Where `track` item `id` stands against its soft wall (see `SoftWall.wallLevel`). */
 export function softWall(state: CompanyState, track: Track, id: string): SoftWall {
   const c = C(), it = item(state, track, id);
   const nextFirst = nextDungeonPrice(state, track, it);
+  const hourly = hourlyFor(state, track, it), budget = hourly * c.wallHours;
   let wallLevel = c.par;
-  if (ECON_V2.enabled && nextFirst > 0 && listPrice(state, track, it, 2) > 0) {
+  if (ECON_V2.enabled && listPrice(state, track, it, 2) > 0) {
     let lo = 2, hi = 2;
-    while (hi < 1e6 && listPrice(state, track, it, hi) < nextFirst) { lo = hi; hi *= 2; }
-    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (listPrice(state, track, it, mid) >= nextFirst) hi = mid; else lo = mid + 1; }
-    wallLevel = Math.max(2, hi - 1); // the level whose NEXT level costs a fresh start one dungeon on
+    while (hi < 1e6 && listPrice(state, track, it, hi) <= budget) { lo = hi; hi *= 2; }
+    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (listPrice(state, track, it, mid) > budget) hi = mid; else lo = mid + 1; }
+    wallLevel = Math.max(1, hi - 1); // the level whose NEXT level costs more than an hour of income
   }
   const progress = it.level / wallLevel;
   const st: SoftWall['state'] = it.level >= wallLevel ? 'past' : progress >= c.nearAt ? 'near' : 'below';
   const nextCost = listPrice(state, track, it, it.level + 1);
   const vsNextDungeon = nextFirst > 0 ? finiteCap(nextCost / nextFirst) : 0;
+  const hours = hourly > 0 && nextCost > 0 ? finiteCap(nextCost / hourly) : 0;
   const hasNext = frontier(state) > it.home || cleared(state, it.home);
-  return { track, id, home: it.home, level: it.level, wallLevel, state: st, progress, nextCost, vsNextDungeon, moveOn: st === 'past' && hasNext ? it.home + 1 : null };
+  const moveOn = st === 'past' && hasNext ? it.home + 1 : null;
+  const line = moveOn && hours > 0 ? `Each level now takes ${hoursText(hours)} · Dungeon ${moveOn} pays ${paysLabel(it.home, moveOn)}` : '';
+  return { track, id, home: it.home, level: it.level, wallLevel, state: st, progress, nextCost, vsNextDungeon, moveOn, hours, line };
 }
 
 const cleared = (s: CompanyState, n: number) => !!dungeonN(s, n)?.cleared;
@@ -216,24 +239,39 @@ function frontierItems(s: CompanyState): [Track, string][] {
   return out;
 }
 
-/** The smart "Ready for Dungeon N" prompt for the frontier. */
+/** Full-raid scratch reads, cached per company state (a state is immutable, so a read never goes stale). */
+const readCache = new WeakMap<CompanyState, Map<number, number>>();
+/** Share of `REMODEL_CHECK.raids` scratch raids of dungeon n's next party the company wins now (doc 70 §3.6.6). */
+export function scratchRead(state: CompanyState, n: number): number {
+  let m = readCache.get(state);
+  if (!m) { m = new Map(); readCache.set(state, m); }
+  const hit = m.get(n);
+  if (hit !== undefined) return hit;
+  let read = 0;
+  try { read = Math.floor(boardScore(state, n) / 1000) / REMODEL_CHECK.raids; } catch { read = 0; }
+  m.set(n, read);
+  return read;
+}
+const deepestOnTrack = (s: CompanyState) => s.dungeons.reduce((k, d) => (d.cleared ? Math.max(k, d.n) : k), 0);
+
+/**
+ * The smart "Ready for Dungeon N" prompt (doc 70 §3.6.6): fires once Dungeon N − 1 is cleared and a full-raid scratch
+ * read of Dungeon N's next party wins `readyRead` (60%) or more. Measured on 8 seeds: Ready raids are won 94–96%.
+ * Costs 16 scratch raids the first time it is read for a state (cached after).
+ */
 export function readyForNext(state: CompanyState): ReadyForNext {
-  const c = C(), f = frontier(state), next = f + 1;
+  const c = C(), deep = deepestOnTrack(state), next = deep + 1;
   const items = frontierItems(state);
-  const atWall = items.filter(([t, id]) => softWall(state, t, id).state === 'past').length;
-  const counted = items.length, share = counted ? atWall / counted : 0;
-  const progress = Math.min(1, share / c.readyShare);
-  if (!cleared(state, f)) return { ready: false, next: null, reason: 'locked', progress, atWall, counted, text: '' };
-  const rich = ECON_V2.enabled && state.gold >= c.goldTimes * upgradeCost('minion_room', 1, next);
-  const ready = share >= c.readyShare || rich;
+  const atWall = items.filter(([t, id]) => softWall(state, t, id).state === 'past').length, counted = items.length;
+  if (deep < 1 || !dungeonN(state, next) || state.raid) return { ready: false, next: null, reason: 'locked', progress: 0, read: null, atWall, counted, text: '' };
+  const read = scratchRead(state, next), ready = read >= c.readyRead;
   return {
-    ready, next, reason: ready ? 'ready' : 'building', progress, atWall, counted,
-    text: ready ? `Ready for Dungeon ${next}: your gold goes further there.` : `Dungeon ${f} is cleared. Keep levelling here, or move on to Dungeon ${next}.`,
+    ready, next, reason: ready ? 'ready' : 'building', progress: Math.min(1, read / c.readyRead), read, atWall, counted,
+    text: ready ? `Ready for Dungeon ${next} · it pays ${paysLabel(deep, next)}` : `Dungeon ${next} isn't ready yet. Keep levelling, then try again.`,
   };
 }
 
-/** Partner numbers in force: option C's when the switch is on, today's BUYOUT otherwise. */
-export const partnerRules = () => (ECON_V2.enabled ? ECON_V2.partners : BUYOUT);
+export { partnerRules };
 const offerAtV = (deep: number) => { const p = partnerRules(); return deep < p.unlockDungeon ? 0 : Math.floor(Math.max(0, deep - p.base) ** p.power); };
 const multV = (shares: number) => 1 + (partnerRules().sharePct * Math.max(0, shares)) / 100;
 /** The doubling rule: (1 + p·(held + offer)) ≥ 2·(1 + p·held). */
