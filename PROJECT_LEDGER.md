@@ -9888,6 +9888,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-041 — I2 wiring: merge v1-build 7b1f078 (Q2 re-rule, E4b and E6 e2e fixes)
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `7b1f078` (Q2 ship-gate re-rule incl. the greedy-directives band ≤ 1.45×, H1 h1-014, E6 `7a04f8e` town.e2e fix, E4b `ef9381c` bestiary.e2e via the Town place + PageComplete portal, E5 `1147d1b` chest cap from E8, S6, S7). E4b/E5/E6 heads are all contained. Gates: tsc 0; vitest 268 files / 3636 passed / 225 skipped / 7 todo / 0 failed; LONG_GUARDS (v10, pkgA, v2-battle-replay, intro-wiring, active-streak) 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-041.md).
+<!-- change: 20261226-claude-v1-q2-032 -->
+### 20261226-claude-v1-q2-032 — Q2: E8's away-floor supervisor tests gated on v2, each with a v2 twin (supervisor levels, Interim, remodel banking, X-04)
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling (gate plus twin).
+- The four files pass with v2 off (86) and forced on (80, plus 6 gated). [Work log](worklogs/claude/20261226-claude-v1-q2-032.md).
+
+<!-- change: 20261226-claude-v1-q2-033 -->
+### 20261226-claude-v1-q2-033 — Q2: S6's two partner-copy tests gated on v2, each with a twin asserting partnerRules(); repros to S5 and E4b
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). The lead's ruling. v07-help and v1-hq-desk pass with v2 off, with v2 forced and under the ship config. [Work log](worklogs/claude/20261226-claude-v1-q2-033.md).
+
 <!-- change: 20261226-claude-v1-s5-027 -->
 ### 20261226-claude-v1-s5-027 — S5: E1b new-market line on the Buyout ceremony; E2 Divisions hand-off card on HQ
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
@@ -9967,6 +9976,17 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-023 — demo refresh: H1's one honest odds read, S2's loss dock with strengthNote, E9's automatic careers
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 35d7951a, s2 @ 7cba4bd9 and e9 @ 7dfee980 (save.ts repair chain intact, autoCareers last); ledger only. E1b's ×1.53 not pushed yet. Skipped: none.
 - Evidence: tsc 0; vitest 3684 passed, 0 failed; preview build OK; smoke clean (the 20h save loads through E9's repair). [Work log](worklogs/claude/20261226-claude-demo1-023.md).
+
+<!-- change: 20261226-claude-v1-e1-021 -->
+### 20261226-claude-v1-e1-021 — E1b: late hero step back to ×1.53 (never-seller wall over its floor with currencyMerge on)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1` on `claude/v1-build` 89628577. Behind the switch.
+- Both switches on, 8 seeds:
+  - smoke roaming 89.9%, dedicated 83.0%;
+  - wall 48.8% / 49.8%;
+  - seller 63.5%.
+- The econ sim takes `ECON2_FEATURES`.
+- Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
+
 <!-- change: 20261226-claude-v1-i1-023 -->
 ### 20261226-claude-v1-i1-023 — I1: v1-build 3f00730d (S5 rank goal and soft-wall lines), S7 walkthrough street move, S2 Heart plate, S6 strengthNote in the hub
 - Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.

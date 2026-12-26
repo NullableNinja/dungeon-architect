@@ -19,6 +19,9 @@ import {
 } from '../src/v04/ui/help/handbook';
 import { V07_EXPLAINER_THRESHOLDS, V07_SCREEN_EXPLAINERS, explainerDue, markAllSeen, markSeen, v07ExplainerFor, type HelpScreen } from '../src/v04/ui/help/seen';
 import { EXPLAINER_PAGE, ScreenExplainer } from '../src/v04/ui/help/Help';
+import { V2_ACTIVE } from './econGate';
+import { ECON_V2, resetEconV2Override } from '../src/v04/engine/econV2';
+import { partnerRules } from '../src/v04/engine/buyout';
 
 const noop = () => {};
 const SCREENS: HelpScreen[] = ['home', 'crew', 'gear', 'hire', 'company'];
@@ -74,7 +77,7 @@ describe('v0.7 handbook copy', () => {
     expect(glossaryLine('promotion (monster)')).toBe(GLOSSARY.Merger); // v0.8 WP-14: the old word still finds the renamed term
     expect(glossaryLine('briefing streak')).toBe(GLOSSARY['Briefing streak']);
   });
-  it('the numbers in the copy are the engine’s', () => {
+  it.skipIf(V2_ACTIVE)('the numbers in the copy are the engine’s', () => {
     const page = (id: (typeof V07_PAGE_IDS)[number]) => { const p = PLACEHOLDER.pages.find(x => x.id === id)!; return `${p.body} ${p.example}`; };
     expect(page('strategy_board')).toContain(`Nodes cost ${talentCost(0)}, ${talentCost(1)}, then ${talentCost(2)} souls`);
     expect(page('strategy_board')).toContain(`${NODES_PER_BRANCH} nodes`);
@@ -94,6 +97,20 @@ describe('v0.7 handbook copy', () => {
     const first = buyoutShares(withCleared(newCompany('s'), BUYOUT.unlockDungeon));
     expect(page('buyout')).toContain(`dungeon ${BUYOUT.unlockDungeon}: ${first} shares, +${first * BUYOUT.sharePct}%`);
     expect(GLOSSARY.Contract).toContain(`${CONTRACT.gems} for a legendary, ${MYTHIC_CONTRACT.gems} for a mythic`);
+  });
+  // Economy v2 twin (lead ruling 2026-12-26, Q2 20261226-claude-v1-q2-033): under v2 the partner copy states v2's partner
+  // numbers (partnerRules(): +3% a partner, option D's offers), so today's BUYOUT numbers in the test no longer hold.
+  //   The Handbook's words are fixed when its module loads (copyRules), so this twin runs where v2 is in force at load:
+  //   the v2 and ship gate runs (tools/sim/vitest.econv2-on.config.ts, vitest.ship.config.ts).
+  it.runIf(V2_ACTIVE)('under economy v2 the buyout page states v2\u2019s first offer and partner bonus', () => {
+    ECON_V2.enabled = true;
+    try {
+      const page = (id: (typeof V07_PAGE_IDS)[number]) => { const x = PLACEHOLDER.pages.find(y => y.id === id)!; return `${x.body} ${x.example}`; };
+      const p = partnerRules(), first = buyoutShares(withCleared(newCompany('s'), p.unlockDungeon));
+      expect(first).toBeGreaterThan(0);
+      expect(page('buyout')).toContain(`+${p.sharePct}%`);
+      expect(page('buyout')).toContain(`dungeon ${p.unlockDungeon}: ${first} shares, +${first * p.sharePct}%`);
+    } finally { resetEconV2Override(); }
   });
   it('no emoji in the new copy', () => {
     const v07 = JSON.stringify({
