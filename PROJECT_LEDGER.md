@@ -5417,3 +5417,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - the wallet shows 4 of 9 resources;
   - the "vouchers" tile counts the wrong voucher.
 - Rule-change proposals for Tommy are in §4 (none applied). Prototypes wait for the orchestrator's kit. [Work log](worklogs/claude/20261226-claude-redesign-l3-001.md).
+
+<!-- change: 20261226-claude-redesign-l3-002 -->
+### 20261226-claude-redesign-l3-002 — Redesign v2 Lane 3: design spec and engine-measured findings
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 3 designer). Docs only.
+- [Design spec](docs/proposals/redesign-v2/lane3/DESIGN.md) covers the money model and the five rooms.
+- [Audit](docs/proposals/redesign-v2/lane3/AUDIT.md) E1–E5:
+  - Auto-equip can lower a monster's PWR (net +2,487 over 7; Thimble −8,481);
+  - Forge Max = +0.3% crew PWR at 20h;
+  - the unworn Mythic bow = +6,191 PWR.
+- Prototype data in `tools/l3-data.json`. Rule proposals for Tommy only; none applied. [Work log](worklogs/claude/20261226-claude-redesign-l3-002.md).

@@ -1,0 +1,55 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { decodeSave } from '../../src/v04/engine/save';
+import { autoEquip } from '../../src/v04/engine/equip';
+import { planForge, applyForge } from '../../src/v04/engine/bulk';
+import { chestPrice, CHESTS } from '../../src/v04/engine/treasury';
+import { bulkCandidates, salvageValue } from '../../src/v04/engine/forge';
+import { itemValue, equip, grantItem } from '../../src/v04/engine/actions';
+import { monsterPower } from '../../src/v04/engine/staffing';
+import { gearDef, monsterText } from '../../src/v04/engine/content';
+import { gearArtId } from '../../src/v04/engine/artLibrary';
+import { totalTakings } from '../../src/v04/engine/branches';
+import { talentCost } from '../../src/v04/engine/talents';
+import { talentsOwned } from '../../src/v04/engine/talents';
+import { inTray } from '../../src/v04/ui/hq/inTray';
+import { intelHeld } from '../../src/v04/engine/siteVisitMeta';
+import { vouchersHeld } from '../../src/v04/engine/siteVisitSave';
+import { itemStats } from '../../src/v04/engine/forge';
+
+const load = (n: string) => { const env = JSON.parse(readFileSync(`tests/fixtures/saves/${n}.json`, 'utf8')); return { c: decodeSave(JSON.stringify(env)), env }; };
+test('extract', () => {
+  const out: Record<string, unknown> = {};
+  for (const name of ['fresh', '3h', '20h']) {
+    const { c } = load(name);
+    const now = Date.now();
+    const it = (uid?: string) => { const i = uid ? c.inventory.find(x => x.uid === uid) : undefined; if (!i) return null; const d = gearDef(i.defId); return { uid: i.uid, name: d.name, slot: d.slot, rarity: i.rarity, level: i.level, art: gearArtId(i.defId), affix: i.affix ?? null, stats: itemStats(i), value: itemValue(i), salvage: salvageValue(i), locked: !!i.locked }; };
+    const worn = new Set(c.monsters.flatMap(m => Object.values(m.gear)).filter(Boolean) as string[]);
+    const eq = c.raid ? null : autoEquip(c);
+    const mons = c.monsters.map(m => ({ uid: m.uid, name: m.name ?? monsterText(m.type).name, type: m.type, typeName: monsterText(m.type).name, level: m.level, rarity: (m as any).rarity, power: monsterPower(c, m), powerAfter: eq ? monsterPower(eq.company, eq.company.monsters.find(x => x.uid === m.uid)!) : null, look: (m as any).look, gear: Object.fromEntries(Object.entries(m.gear).map(([s, u]) => [s, it(u)])) }));
+    const rar = ['common', 'uncommon', 'rare', 'epic'] as const;
+    let tray: unknown = null; try { tray = inTray(c, now, new Date(now).toISOString().slice(0, 10)).map(r => ({ id: r.id, kind: r.kind, label: r.label, detail: r.detail, verb: r.verb, claim: !!r.claim, gold: r.gold, souls: r.souls })); } catch (e) { tray = String(e); }
+    out[name] = {
+      rank: c.rank, gold: c.gold, souls: c.souls, bones: c.bones, gems: c.gems, gemDust: c.gemDust, exitVouchers: c.exitVouchers ?? 0,
+      travelVouchers: (() => { try { return vouchersHeld(c, now); } catch { return null; } })(), intel: intelHeld((c as any).siteVisitDept ?? (c as any).intelDept ?? null),
+      takingsPerH: totalTakings(c), nextNodeSouls: talentCost(talentsOwned(c)), nodes: talentsOwned(c),
+      inventory: c.inventory.length, worn: worn.size, spare: c.inventory.length - worn.size,
+      spareByRarity: Object.fromEntries(['common','uncommon','rare','epic','legendary','mythic','absurd'].map(r => [r, c.inventory.filter(i => !worn.has(i.uid) && i.rarity === r).length])),
+      clearOut: rar.map(r => { const xs = bulkCandidates(c, r); return { tier: r, n: xs.length, gold: xs.reduce((t, i) => t + itemValue(i), 0), bones: xs.reduce((t, i) => t + salvageValue(i), 0) }; }),
+      chests: CHESTS.map(ch => ({ id: ch.id, name: ch.name, items: ch.items, currency: ch.currency, price: chestPrice(c, ch.id), pity: ch.pity, pityCount: c.chestPity ?? 0 })),
+      forge: c.raid ? null : Object.fromEntries((['1', '10', 'max', 'all'] as const).map(s => { const p = planForge(c, s); const { company, ...rest } = p as any; return [s, rest]; })),
+      autoEquip: eq ? eq.changes.map(ch => ({ monster: mons.find(m => m.uid === ch.uid)?.name, monsterUid: ch.uid, slot: ch.slot, from: it(ch.from), to: it(ch.to) })) : null,
+      monsters: mons.sort((a, b) => b.power - a.power),
+      bestSpares: c.inventory.filter(i => !worn.has(i.uid)).sort((a, b) => ['common','uncommon','rare','epic','legendary','mythic','absurd'].indexOf(b.rarity) - ['common','uncommon','rare','epic','legendary','mythic','absurd'].indexOf(a.rarity) || b.level - a.level).slice(0, 24).map(i => it(i.uid)),
+      tray,
+      takers: c.inventory.filter(i => !worn.has(i.uid)).sort((a, b) => ['common','uncommon','rare','epic','legendary','mythic','absurd'].indexOf(b.rarity) - ['common','uncommon','rare','epic','legendary','mythic','absurd'].indexOf(a.rarity) || b.level - a.level).slice(0, 10).map(i => {
+        let best: any = null;
+        for (const m of c.monsters) { const before = monsterPower(c, m); const n2 = equip(c, m.uid, i.uid); const after = monsterPower(n2, n2.monsters.find(x => x.uid === m.uid)!); const slot = gearDef(i.defId).slot; const cur = it(m.gear[slot]); if (!best || after - before > best.delta) best = { monster: m.name ?? monsterText(m.type).name, type: monsterText(m.type).name, before, after, delta: after - before, replaces: cur }; }
+        return { item: it(i.uid), best };
+      }),
+      forgePower: c.raid || !c.monsters.length ? null : (() => { const pc = applyForge(c, 'max'); const b = c.monsters.reduce((t, m) => t + monsterPower(c, m), 0); const a = pc.monsters.reduce((t: number, m: any) => t + monsterPower(pc, m), 0); return { before: b, after: a }; })(),
+      overflowNext: (() => { const n = grantItem(c, c.inventory[0]?.defId ?? 'g_stapler', 'common', 1); const sold = c.inventory.filter(i => !n.inventory.some(j => j.uid === i.uid)); return sold.map(i => it(i.uid)); })(),
+    };
+  }
+  writeFileSync('/tmp/claude-0/s/901866577642/scratchpad/l3-data.json', JSON.stringify(out, null, 1));
+});

@@ -70,6 +70,16 @@ Each line is something seen on the build, with the save it was seen on.
 | W3 | Blurbs are vague or contradict the lists. Souls: "Permanent upgrades" (which?). Gems: "Supervisors trickle it in slowly", while the earn list puts first clears and champion raids first. | Not plain enough to act on. | all |
 | W4 | Earn and spend rows are bare links with no amounts or rates. The player can't see, say, "supervisors pay ~224K gold/h" or "next Strategy Board node: 60 souls". | The wallet doesn't say how much, so it can't help plan. | 20h |
 
+### Engine-measured (the same saves, through the engine's own functions; [`tools/extract-data.test.ts.txt`](tools/extract-data.test.ts.txt))
+
+| # | Finding | Numbers (20h unless noted) |
+|---|---|---|
+| E1 | **Auto-equip lowers some monsters' PWR**. Its score (`itemScore`: crit damage, gold find) is not the PWR the game shows. 19 changes touch 7 monsters, and items move in a circle: the Legendary Wand of Oh No goes from Fennel to Matilda, and an Uncommon Spork goes the other way. | Net +2,487 PWR. But Fennel 16,422 → 9,839, Thimble 16,023 → 7,542, Nubbin 20,753 → 15,755, while Munch, Matilda and Gail gain 6–9K each |
+| E2 | **The best spare items aren't worn.** Auto-equip doesn't pick the unworn **Mythic Performance Bow**. | The bow on Bramble: 15,015 → 21,206 PWR (**+6,191**), replacing an Epic Ultimate Pie Server. The Legendary Executive Power Suit on Nubbin: +9,371 |
+| E3 | **The Forge's Max is a weak buy, and nothing says so.** | Max: +24 levels, 2.7K bones, 4.3K gold → total crew PWR 413,484 → 414,729 (**+0.3%**). 3h: +75 levels for 384 bones and 407 gold → 9,920 → 10,130 (+2.1%) |
+| E4 | **The next overflow sale is predictable**, yet the player never sees it. | The next drop at 200/200 sells the Mop of Malice (uncommon, 17 gold) |
+| E5 | **The wallet's hidden resources are real balances.** | 20h: 1 Travel Voucher, 0 Exit Interview vouchers, 0 Intel, gem dust 0.48 (hidden); the next Strategy Board node costs 165 souls (43 held) |
+
 ---
 
 ## 2. Taps for the key tasks (before)
