@@ -6110,3 +6110,12 @@ Each commit must include at least one new change marker. Include date/time with 
   - integration tiers: rooms into `claude/v1-ui` (orchestrator), features into `claude/v1-features` (I2);
   - new build sessions replacing the design-only sessions, which declined src/ work;
   - splits K1, R2–R6, E1b, E8, E9, E2b, E3b, E3c, E4b, and Q1b, Q4–Q6, each with owned paths. [Work log](worklogs/claude/20261226-claude-v1-build-002.md).
+
+<!-- change: 20261226-claude-v1-e4b-001 -->
+### 20261226-claude-v1-e4b-001 — E4b burst 1: Bestiary files (dossier, posters, board biography, site report), page-complete ceremony, story beats
+- Date: 2026-12-26 UTC. Actor: Claude (E4b, Bestiary dossiers and story beats; hands back to I2). Branch `claude/v1-e4b` from `claude/v1-build` 54f5d38.
+- `engine/bestiary/story.ts` (pure): which story moment is due after a first clear (memo for a theme's first building, one-line Board minute later, full beat again on the top floor), shown/skip record at `bestiary.story`, rereads, repair and a veteran backfill.
+- `ui/bestiary/dossier/**`: `EntryFile`/`FileBody` (personnel dossier, wanted posters, board biography, site report; layers 0–4, live statistics from the save, prose in reading sheets, field notes, grade strip, ink-lift secret, the next layer's rule and one primary), `PageComplete` (takeover, gems count-up, one Claim), `StoryBeatSheet`/`StoryMemo`/`StoryHost` (lazy), `cues.ts` (sound hooks for E7), `dossier.css` (tokens only, reduced motion).
+- `engine/bestiary/content.json`: byte-identical to `docs/proposals/bestiary/bestiary.json` @ `claude/bestiary-story` 28f3fff, at E4's path. `tests/v1-system-lint.test.ts`: `ui/bestiary` added to the token-only folders.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2587 passed, 180 skipped (pre-existing), 0 failed; 14 new tests in `tests/bestiary-story.test.ts`, `tests/bestiary-dossier.test.tsx`. 390×844 shots checked (no console errors). Not mounted: behind E4's `bestiary` switch.
+- Open: cycle-two Board minutes and later top-floor beats are not written (neutral placeholder minute marked draft); designer session inactive. [Work log](worklogs/claude/20261226-claude-v1-e4b-001.md).
