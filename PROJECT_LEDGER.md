@@ -6700,3 +6700,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
 - The previous commit (acb4cac) updated the line count but left `ceoPhaseQuote({ chapter: 8 })` expecting `undefined`. It now expects `COPY.ceos.holdings.phase2`.
 - `tests/site-visit-copy2.test.tsx` passes 14/14. [Work log](worklogs/claude/20261226-claude-pr80-002.md).
+<!-- change: 20261226-codex-store-kit-001 -->
+### 20261226-codex-store-kit-001 — Store art and PWA icon set
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 27, codex/store-kit.
+- Delivered six horned-briefcase PNGs, a Town splash, Foundry composition and transparent wordmark. The validator verifies the maskable safe zone and asset geometry.
+- Store art validator passed all nine assets. Required tests 119/119, processor 4/4, typecheck and build passed. [Contact sheet](art-source/store-kit/contact.webp) · [Work log](worklogs/codex/20261226-codex-store-kit-001.md).
+
+<!-- change: 20261226-codex-store-kit-final-sync-002 -->
+### 20261226-codex-store-kit-final-sync-002 — sync the open delivery to the latest Claude branch
+- Date: 2026-12-26 UTC. Actor: Codex. Normal merge of lead 728f4f92 into codex/store-kit.
+- Kept every ledger entry from both branches and checked the delivery gates on the new base. [Work log](worklogs/codex/20261226-codex-store-kit-final-sync-002.md).
