@@ -6331,3 +6331,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `entry` deep-link prop on `Bestiary`, `BestiaryRoom` and `BestiaryButton` (lead's ask): it opens that entry's file at once, for S3's Crew "File" link and the Boardroom biography. `BestiaryButton` also takes `label`.
 - Evidence: tsc 0; `npx vitest run` 201 files passed, 34 skipped; 2633 tests passed, 180 skipped.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-014.md).
+
+<!-- change: 20261226-claude-v1-e4b-006 -->
+### 20261226-claude-v1-e4b-006 — E4b: grade frames and accessory stickers sit over the portrait (A1 spec)
+- Date: 2026-12-26 UTC. Actor: Claude (E4b).
+- Dossier polaroid and Lord frame follow A1's spec (240×260, window 12,12,216,216): portrait in the window, frame over it, grade sticker top-right. Merged `claude/v1-e4` 8e59e99.
+- Evidence: `npx tsc --noEmit` 0; full `npx vitest run` 2634 passed, 180 skipped (pre-existing), 0 failed; layout checked with stand-in art. [Work log](worklogs/claude/20261226-claude-v1-e4b-006.md).

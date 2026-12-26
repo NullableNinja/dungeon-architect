@@ -127,6 +127,7 @@ function MonsterFile({ company, type, layer, next }: { company: CompanyState; ty
   return <>
     <header className="bd-id" style={rarityVar(d.tier)}>
       <figure className={`bd-polaroid${sil ? ' is-sil' : ''}`} style={bestiaryArt(`frame_${frameGrade}`)} {...artAttr(`frame_${frameGrade}`)}><MonsterSprite look={look(d.portrait)} type={type} />
+        {layer >= 2 && frameGrade !== 'common' && v05File('bestiary', `accessory_${frameGrade}`) && <img className="bd-accessory" src={v05File('bestiary', `accessory_${frameGrade}`)} alt="" draggable={false} />}
         {layer >= 3 && <figcaption className="bd-stamp" aria-hidden="true">{layer >= 4 ? 'Cleared' : 'On file'}</figcaption>}</figure>
       <div>
         <p className="bd-cap">{d.department} · <span className="bd-num">{d.employeeNo}</span></p>

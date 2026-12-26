@@ -6,7 +6,7 @@
 :root {
   --bd-paper-06: rgb(255 247 234 / .06); --bd-paper-08: rgb(255 247 234 / .08); --bd-paper-16: rgb(255 247 234 / .16);
   --bd-paper-50: rgb(255 247 234 / .5); --bd-paper-72: rgb(255 247 234 / .74); --bd-paper-80: rgb(255 247 234 / .8);
-  --bd-blueprint-shade: rgb(20 30 50 / .82); --bd-stamp-paper: rgb(255 255 255 / .6);
+  --bd-blueprint-shade: rgb(20 30 50 / .82); --bd-shadow: rgb(40 20 10 / .35); --bd-stamp-paper: rgb(255 255 255 / .6);
   --bd-step: 40ms; --bd-lead: 120ms; --bd-line-step: 260ms; --bd-face-step: 60ms; --bd-stamp-wait: 240ms; --bd-gems-wait: 420ms; --bd-fade: 150ms;
 }
 
@@ -222,8 +222,13 @@
 @keyframes bd-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 
 /* A1's Bestiary art (frames, poster paper, folder, biography frame): drawn when delivered; the code look stays otherwise */
-.bd-polaroid[data-art], .bd-grade[data-art] { background: var(--bd-art) center / 100% 100% no-repeat; box-shadow: var(--lift-2); }
+/* frames go OVER the portrait (A1 spec: 240×260 with a clear window at 12,12,216,216), so the corner tape shows */
+.bd-polaroid[data-art], .bd-frame figure[data-art] { position: relative; aspect-ratio: 240 / 260; padding: 0; background: none; box-shadow: none; }
+.bd-polaroid[data-art] > :first-child, .bd-frame figure[data-art] > :first-child { position: absolute; left: 5%; top: 4.615%; width: 90%; height: 83.077%; aspect-ratio: auto; border-radius: 0; }
+.bd-polaroid[data-art]::after, .bd-frame figure[data-art]::after { content: ''; position: absolute; inset: 0; background: var(--bd-art) center / 100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 2px 3px var(--bd-shadow)); }
+.bd-polaroid .bd-stamp { z-index: 2; }
+.bd-polaroid .bd-accessory { position: absolute; aspect-ratio: 1; object-fit: contain; z-index: 3; top: -8%; right: -10%; width: 34%; height: auto; pointer-events: none; }
+.bd-grade[data-art] { background: var(--bd-art) center / 100% 100% no-repeat; box-shadow: var(--lift-1); }
 .bd-grade[data-art].is-off { filter: grayscale(1); opacity: .55; }
 .bd-poster[data-art] { background: var(--bd-art) center / cover no-repeat, var(--v9-manila, var(--surface-note)); }
 .bd-folder[data-art] { background: var(--bd-art) center / cover no-repeat, var(--v9-manila, var(--surface-note)); }
-.bd-frame figure[data-art] { background: var(--bd-art) center / 100% 100% no-repeat; padding: 12%; }
