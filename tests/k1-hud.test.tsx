@@ -30,3 +30,46 @@ it('HUD: rank ring, two wallet pills with "+", a tap opens the wallet, the rank 
   rAct(() => { (rank as HTMLElement).click(); });
   expect(onRank).toHaveBeenCalledOnce();
 });
+
+it('hudText (lead 2026-12-26, doc 70 §3.6.1): full digits under 10,000, the shared abbreviation above', async () => {
+  const { hudText } = await import('../src/v04/ui/shell/Hud');
+  expect([0, 999, 9_999, 47_168, 1_234_567].map(hudText)).toEqual(['0', '999', '9,999', '47.2K', '1.2M']);
+});
+
+it('the HUD gold pill never shows a raw "47,168"', () => {
+  const host = document.createElement('div'); document.body.appendChild(host);
+  const company = { ...newCompany('k1-hud-n'), gold: 47_168 };
+  rAct(() => createRoot(host).render(<Hud company={company} coins={['gold', 'souls']} onRank={() => {}} onCoin={() => {}} menu={<span />} />));
+  const gold = host.querySelector('[data-currency="gold"]')!;
+  expect(gold.querySelector('.ds-sr')!.textContent).toBe('47.2K');
+  expect(gold.getAttribute('aria-label')).toBe('Gold 47.2K');
+});
+
+it('useWallet + WalletPills (for the raid HUD): a pill opens the sheet; without onGo the rows are text', async () => {
+  const { useWallet, WalletPills } = await import('../src/v04/ui/shell/Hud');
+  const company = newCompany('k1-wallet');
+  function RaidHud() {
+    const wallet = useWallet(company);
+    return <><WalletPills company={company} coins={['gold', 'souls']} onOpen={wallet.open} />{wallet.sheet}</>;
+  }
+  const host = document.createElement('div'); document.body.appendChild(host);
+  rAct(() => createRoot(host).render(<RaidHud />));
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  rAct(() => { (host.querySelector('[data-currency="souls"]') as HTMLElement).click(); });
+  const sheet = document.querySelector('[role="dialog"]')!;
+  expect(sheet.getAttribute('aria-label')).toBe('Wallet');
+  expect(sheet.querySelector('[data-wallet-row="souls"]')!.getAttribute('aria-pressed')).toBe('true');
+  expect(sheet.querySelectorAll('button.v8-wallet-link')).toHaveLength(0);
+  expect(sheet.querySelectorAll('.v8-wallet-link.is-static').length).toBeGreaterThan(0);
+});
+
+it('MainBar hides walkthrough tabs (absent, slot kept) and always shows Defend', async () => {
+  const { MainBar } = await import('../src/v04/ui/Navigation');
+  const host = document.createElement('div'); document.body.appendChild(host);
+  rAct(() => createRoot(host).render(<MainBar current="town" here onGo={() => {}} dots={{}} defend={<button type="button" className="v10-defend">Defend</button>} hidden={['crew', 'hq']} />));
+  const nav = host.querySelector('nav')!;
+  expect([...nav.querySelectorAll('[data-bar]')].map(b => b.getAttribute('data-bar'))).toEqual(['town', 'dungeons']);
+  expect(nav.querySelectorAll('[data-bar-hidden]')).toHaveLength(2);
+  expect(nav.children).toHaveLength(5);
+  expect(nav.querySelector('.v10-defend')).toBeTruthy();
+});
