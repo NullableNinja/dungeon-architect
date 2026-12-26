@@ -9552,3 +9552,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-018 — demo refresh: Q3's bundle re-ruling; vitest fully green on claude/v1-demo
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-q3 @ a39cc602 (allJs ≤ 950,000, allCss ≤ 156,000), v1-town @ 9af091b2 and s2 @ 74aadcc6; ledger only. Skipped: none.
 - Evidence: tsc 0; vitest 3543 passed, 0 failed; bundle gzip entryJs 568,780/575,000, entryCss 106,393/108,000, allJs 880,598/950,000, allCss 142,223/156,000; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-018.md).
+
+<!-- change: 20261226-claude-v1-i2-039 -->
+### 20261226-claude-v1-i2-039 — I2 wiring: merge claude/v1-build d9bb42e (single base)
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged `claude/v1-build` `d9bb42e` (fast-forwarded by the lead to claude/v1-demo, containing every branch). Only the ledger conflicted; the merged tree is identical to v1-build's (`git diff --quiet HEAD origin/claude/v1-build`). Gates: tsc 0; vitest 264 files / 3543 passed / 189 skipped / 0 failed. LONG_GUARDS: 68 passed, 1 FAILED, from the base itself: tests/v10-balance.test.ts "every envelope opened (greedy directives): the continuous and idle guards still hold", `expect(cont.ratio).toBeLessThanOrEqual(1.2)` received 1.3 (deterministic; reproduced alone). Reported to the lead and Q2; not reverted, since the tree equals the single base. [Work log](worklogs/claude/20261226-claude-v1-i2-039.md).
