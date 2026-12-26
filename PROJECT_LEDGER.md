@@ -7941,3 +7941,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `.ed-screen` no longer stretches its single row to full height.
 - The unbuilt state is one panel with one primary, **Build your first board**, which opens the dungeon at the Boards picker.
 - Evidence: `tsc` 0; endless UI and preview tests 12 passed; full vitest 3279 passed, plus the 2 art failures already on `claude/v1-build`; shots in the work log. [Work log](worklogs/claude/20261226-claude-e2b-007.md).
+
+<!-- change: 20261226-claude-e2b-008 -->
+### 20261226-claude-e2b-008 — "Overtime pays 0 under v2" is a test artefact: a lost floor had already paid the bank
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2, with E1b).
+- Under v2, the 20 h crew loses within the test's 8 floors. The lost floor clocks out and pays the bank (souls +44), so the test's own Clock out was the second one and correctly paid 0.
+- `tests/v022-qa-vera-03.test.ts` now stops before a losing floor. It passes on today's economy and with v2 forced, so Q2's `skipIf(V2_ACTIVE)` can come off. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-008.md).
