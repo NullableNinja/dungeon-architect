@@ -4,7 +4,7 @@ import { CONTENT, gearDef } from './content';
 import { attributeCost, canPromote, rankCap, soulCost } from './economy';
 import { addXp, buySoulLevel, buyAttribute, equip, exitVouchers, hire, hirePrice, levelItem, levelItemParts, promote, soulCap, tavernRarities } from './actions';
 import { newCompany, type CompanyState } from './company';
-import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
+import { capacity, claimIncome, dungeonOf, emptyDesks, hireManager, hireTemps, levelUpManager, postKey, postOf, postsOf, station, stationedIn, tempCount, totalLevels, upgradePrice, upgradeTile, type DungeonState, type Post } from './dungeon';
 import { incomePerHour, managerCost, managerLevelCost } from './data05';
 import { NODES_PER_BRANCH, buyTalent, nextTalentCost, type BranchId } from './talents';
 import { claimObjective, ensureDaily, objectiveDone } from './daily';
@@ -19,6 +19,7 @@ import { CONTRACT, EXIT_INTERVIEW, TIER_UNLOCK_RANK } from './data07';
 import { LEGENDARY_IDS, contractPool, hireContract, hireCostFor, lockedByRaid, promoteDonors, promoteFee, promoteMonster, promotionTarget } from './roster';
 import { CAREER_UNLOCK_LEVEL, careerPaths, chooseCareer, type CareerEffectKind, type CareerPath } from './careers';
 import { autoRemodel } from './remodel'; // v0.9 WP-12
+import { coverFirst } from './staffing'; // Q2: the sim seats crews as the game does (lead 2026-12-26)
 import type { BattleResult } from './battle'; // v1.0 readiness #4
 import { isEarned, type FeatureId } from './unlocks'; // v0.9 WP-12; v0.9.2 R-051 (the real schedule)
 import { assignDirector, directorLevelCost, directorMaxLevel, findDirector, levelUpDirector, recommendDirector } from './directors'; // v0.10 R-078
@@ -189,12 +190,24 @@ export function arrange(c: CompanyState, n: number, crew: CrewPolicy = 'roaming'
   const free = byPower(c, c.monsters.map(m => m.uid));
   const posts: Post[] = [{ kind: 'boss', gate: 'final' }, { kind: 'boss', gate: 'mid' }, { kind: 'boss', gate: 'mini' },
     ...Object.keys(d.rooms).map(k => ({ kind: 'room' as const, tile: Number(k) }))];
-  let i = 0;
-  for (const post of posts) {
-    const take = free.slice(i, i + capacity(d, post, c));
-    i += take.length;
-    c = station(c, n, post, take);
-  }
+  const desks = posts.reduce((t, post) => t + capacity(d, post, c), 0);
+  return seatPosts(c, n, posts, free.slice(0, desks));
+}
+
+/**
+ * Q2 (lead ruling 2026-12-26, H1's finding): the simulated player seats a crew the way the real game does. When the
+ * crew is too small for every desk, each unguarded boss room gets one first (staffing.ts `coverFirst`, the rule
+ * Staff all, Auto-continue's prep, Relocate and hires follow); the rest go in priority order, strongest first. With
+ * enough monsters for every desk this is exactly the old stacking (Heart first). `posts` is the priority order.
+ */
+function seatPosts(c: CompanyState, n: number, posts: readonly Post[], uids: readonly string[]): CompanyState {
+  const d = dungeonOf(c, n);
+  const empty: DungeonState = { ...d, bosses: { final: [], mid: [], mini: [] }, rooms: Object.fromEntries(Object.keys(d.rooms).map(k => [k, []])) };
+  const desks = posts.flatMap(post => Array.from({ length: capacity(d, post, c) }, () => ({ post })));
+  const chosen = coverFirst(c, empty, desks, uids.length);
+  const by = new Map<string, string[]>();
+  chosen.forEach((x, i) => { const k = postKey(x.post); by.set(k, [...(by.get(k) ?? []), uids[i]!]); });
+  for (const post of posts) c = station(c, n, post, by.get(postKey(post)) ?? []);
   return c;
 }
 
@@ -203,10 +216,11 @@ function arrangeDedicated(c: CompanyState, n: number): CompanyState {
   const order = [n, ...c.dungeons.map(d => d.n).filter(x => x !== n).reverse()];
   const free = byPower(c, c.monsters.map(m => m.uid));
   let i = 0;
-  for (const x of order) for (const post of postsOf(dungeonOf(c, x))) {
-    const take = free.slice(i, i + capacity(dungeonOf(c, x), post, c));
+  for (const x of order) {
+    const posts = postsOf(dungeonOf(c, x)), desks = posts.reduce((t, post) => t + capacity(dungeonOf(c, x), post, c), 0);
+    const take = free.slice(i, i + desks);
     i += take.length;
-    c = station(c, x, post, take);
+    c = seatPosts(c, x, posts, take);
   }
   return c;
 }
@@ -214,13 +228,8 @@ function arrangeDedicated(c: CompanyState, n: number): CompanyState {
 /** Sticky crews: only dungeon n's own monsters and the break room are reshuffled (strongest to the boss rooms). */
 function arrangeSticky(c: CompanyState, n: number): CompanyState {
   const free = byPower(c, c.monsters.map(m => m.uid).filter(uid => { const at = postOf(c, uid); return !at || at.n === n; }));
-  let i = 0;
-  for (const post of postsOf(dungeonOf(c, n))) {
-    const take = free.slice(i, i + capacity(dungeonOf(c, n), post, c));
-    i += take.length;
-    c = station(c, n, post, take);
-  }
-  return c;
+  const posts = postsOf(dungeonOf(c, n)), desks = posts.reduce((t, post) => t + capacity(dungeonOf(c, n), post, c), 0);
+  return seatPosts(c, n, posts, free.slice(0, desks));
 }
 /** True when dungeon n has someone (a monster or a temp) to defend it. */
 export const canRaid = (c: CompanyState, n: number) => stationedIn(dungeonOf(c, n)).length > 0 || tempCount(dungeonOf(c, n), c) > 0;

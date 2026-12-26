@@ -411,3 +411,30 @@ describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyF
     expect(app).toMatch(/<HelpMenu [^>]*ready=\{readyForNext\}/);
   });
 });
+
+describe('lead ruling (H1 h1-010): after a loss the engine\'s first row is not overridden', () => {
+  it('the boss-room override runs only when no loss is waiting', () => {
+    const c = newCompany('s6-ruling', 0);
+    expect(whatNext(c, NOW, TODAY).step!.id).toMatch(/^boss-move:/); // no loss: the one-tap move
+    const lost = { ...c, lossStreak: 1 };
+    const a = whatNext(lost, NOW, TODAY);
+    expect(a.step!.id.startsWith('boss-move:')).toBe(false); // the engine's own first row leads
+    expect(a.step!.id).toBe(uxNextSteps(lost, NOW, TODAY, 1)[0]!.id);
+  });
+});
+
+describe('H1 h1-013: the strength note heads the hub after a loss', () => {
+  const props = { act: noop, go: noop, quick: { textSize: 'normal' as const, sound: true, motion: 'full' as const }, onQuick: noop, onSettings: noop, onHandbook: noop, onAtoZ: noop, onClose: noop, onMoved: noop, now: NOW, today: TODAY };
+  it('shows the note line only after a loss and outside a raid', () => {
+    const c = fixture('state-outcome');
+    let reads = 0;
+    const strengthNote = () => { reads++; return { line: 'Long odds: no fix lifts this raid. Train for 12 min, then try.' }; };
+    const lost = { ...c, lastOutcome: { ...c.lastOutcome!, won: false } };
+    expect(renderToStaticMarkup(<HelpHub company={lost} {...props} strengthNote={strengthNote} />)).toContain('data-strength-note');
+    expect(reads).toBe(1);
+    const won = { ...c, lastOutcome: { ...c.lastOutcome!, won: true } };
+    expect(renderToStaticMarkup(<HelpHub company={won} {...props} strengthNote={strengthNote} />)).not.toContain('data-strength-note');
+    expect(renderToStaticMarkup(<HelpHub company={fixture('raid-roll')} {...props} strengthNote={strengthNote} />)).not.toContain('data-strength-note');
+    expect(reads).toBe(1); // never read after a win or in a raid
+  });
+});

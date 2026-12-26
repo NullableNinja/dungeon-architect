@@ -16,6 +16,7 @@ import { resetTapShield } from '../src/v04/ui/shell/tapShield';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
 import { lossPauseRead } from '../src/v04/ui/ux2/LossPause';
 import type { Act } from '../src/v04/ui/act';
+import { V2_ACTIVE } from './econGate';
 import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
 beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
@@ -27,7 +28,7 @@ afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.i
 
 const lostOutcome = (dungeon: number): RaidOutcome => ({ dungeon, raidNo: 2, won: false, abandoned: false, partyName: 'A quartet of auditors', line: '', gold: 0, souls: 0, xp: 0, items: [], stolenGold: 0, stolenItem: null, cleared: false, newDungeon: null, bones: 0 } as unknown as RaidOutcome);
 describe('REX29-03: a double tap on the loss fix buys the fix shown, once', () => {
-  it('Statement and pause card: the second tap at the spot is swallowed; a tap after the moment buys the next fix', () => {
+  it.skipIf(V2_ACTIVE)('Statement and pause card: the second tap at the spot is swallowed; a tap after the moment buys the next fix', () => {
     const base = decodeSave(readFileSync('tests/fixtures/saves/8h.json', 'utf8'));
     const lost: CompanyState = { ...base, raid: null, lossStreak: 2, lastOutcome: lostOutcome(base.dungeons[base.dungeons.length - 1]!.n) };
     const read = lossPauseRead(lost, lost.lastOutcome!);

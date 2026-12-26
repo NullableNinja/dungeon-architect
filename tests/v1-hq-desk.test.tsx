@@ -18,6 +18,7 @@ import { careerView } from '../src/v04/engine/promotion';
 import { MAX_RANK } from '../src/v04/engine/data';
 import { claimable, claimAll, inTray } from '../src/v04/ui/hq/inTray';
 import { hqGroups } from '../src/v04/ui/rooms';
+import { V2_ACTIVE } from './econGate';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
@@ -168,7 +169,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(card.querySelector('[data-sell-now]')).toBeNull();
     await r.done(); r.host.remove();
   });
-  it.each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
+  it.skipIf(V2_ACTIVE).each(['20h', '8h', 'state-buyout'])('%s: the count, the live "Sell now: +N partners" estimate and when it is worth selling', async name => {
     const c = load(name), now = Date.now();
     const p = partnersEstimate(c);
     if (name === '20h') expect(p).toMatchObject({ offer: 52, worthIt: true });
@@ -186,7 +187,7 @@ describe('Silent Partners, front and centre (Tommy: "mad hidden"; LANGUAGE L5)',
     expect(card.classList.contains('is-ready')).toBe(p.worthIt);
     await r.done(); r.host.remove();
   });
-  it('the estimate is pure and agrees with today’s buyout numbers (the E1b contract, switch off)', () => {
+  it.skipIf(V2_ACTIVE)('the estimate is pure and agrees with today’s buyout numbers (the E1b contract, switch off)', () => {
     const c = load('20h');
     const p = partnersEstimate(c);
     expect(partnersEstimate(c)).toEqual(p);
@@ -258,5 +259,32 @@ describe('the E6 walkthrough on HQ (introAllows)', () => {
     expect(!!r.host.querySelector('[data-partners-card]')).toBe(allRows);
     expect(!!r.host.querySelector('[data-rank-card]')).toBe(intro.introAllows(c, 'hq_rank'));
     await r.done(); r.host.remove();
+  });
+});
+
+describe('E8 and E1b seams on the hub and the Career sheet (S5)', () => {
+  it('the rank card says the next rank as E8 words it (rankGoalLine), unless the cap explains instead', async () => {
+    const { rankGoalLine } = await import('../src/v04/engine/promotion');
+    for (const name of ['8h', '20h']) {
+      const c = load(name);
+      const { host, done } = await render(c, Date.now());
+      const line = rankGoalLine(c), shown = host.querySelector('[data-rank-goal]')?.textContent ?? null;
+      if (line && !rankCapInfo(c).capped) expect(shown).toBe(line); else expect(shown).toBeNull();
+      await done();
+    }
+  });
+  it('an attribute shows E1b\'s soft-wall line exactly when softWall gives one', async () => {
+    const { softWall } = await import('../src/v04/engine/progression');
+    const { CareerSheet } = await import('../src/v04/ui/hq/CareerSheet');
+    const c = load('20h');
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await rAct(async () => root.render(<CareerSheet company={c} act={() => {}} />));
+    for (const li of host.querySelectorAll<HTMLElement>('[data-core]')) {
+      const core = li.dataset.core as Parameters<typeof softWall>[2];
+      const want = li.dataset.capped ? '' : softWall(c, 'rank', core).line;
+      expect(li.querySelector('.k-softwall')?.textContent ?? '').toBe(want);
+    }
+    await rAct(async () => root.unmount());
   });
 });

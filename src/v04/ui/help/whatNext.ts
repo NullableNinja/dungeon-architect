@@ -162,7 +162,10 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   }
   let rows: NextStep[] = [];
   try { rows = uxNextSteps(c, now, today, 3); } catch { rows = []; }
-  const swap = rows[0] ? bossFix(c, rows[0]) : null;
+  // Lead ruling (H1 h1-010): after a lost raid the engine leads with the best-odds fix (`advice:<kind>`); nothing here
+  // is placed over the odds fix then (oddsFixLeads below), and the boss-room override runs only when no loss is waiting.
+  const lossWaiting = c.lastOutcome ? !c.lastOutcome.won : (c.lossStreak ?? 0) > 0;
+  const swap = rows[0] && !lossWaiting ? bossFix(c, rows[0]) : null;
   if (swap) rows = [swap, ...rows.slice(1).filter(r => r.id !== 'free-hire')]; // the fix replaces the engine's move, never sits beside it
   // S2's nowSteps (Q1-006) may already lead with "Relocate the team from…": then Defend's fix would say the same twice.
   const blocked = rows.some(r => r.id.startsWith('relocate:')) ? null : defendFix(c, now);
