@@ -1,6 +1,7 @@
 // S2 (I1 ruling, LANGUAGE N8): the odds words, one scale for the raid HUD, the first-raid card and the threat read.
 import type { CompanyState } from '../../engine/company';
 import { gateThreat, threatRead, type GateThreat } from '../../engine/threat';
+import { oddsLevel, raidOddsLive } from '../../engine/odds'; // H1 (h1-016): one odds read everywhere
 import { BOSS_GATES } from '../../engine/types';
 /**
  * I1 ruling (LANGUAGE N8), display only: the odds on one scale from the engine's test fights. 4 of 4 wins Easy, 2–3
@@ -18,6 +19,19 @@ export function oddsN8(t: { staffed: boolean; crewWins: number; sims: number }):
 
 
 /**
+ * H1 (20261226-claude-h1-016, the lead's ruling "one odds read everywhere"): a staffed room's odds word comes from the
+ * raid's own odds from here (scratch copies played to the end, engine/odds.ts), the band the statement and Defend show,
+ * expressed on the N8 scale above: Likely (≥ 75%) Easy, Even (≥ 50%) Fair, below that Risky, none at all Long odds.
+ */
+function withLiveOdds(c: CompanyState, read: GateThreat): GateThreat {
+  if (!read.staffed) return read;
+  const odds = raidOddsLive(c);
+  if (!odds) return read;
+  const sims = 4, level = oddsLevel(odds.win);
+  const crewWins = level === 'favoured' ? sims : level === 'even' ? sims / 2 : odds.win > 0 ? 1 : 0;
+  return { ...read, sims, crewWins };
+}
+/**
  * Q3 perf (R-1): the HUD's read of the next boss room only, simulated again only when what the fight depends on changes
  * (the party's HP and statuses, the rooms passed, Winded, the monsters' skills and cards, the crew's strength), not on
  * every move. The engine's threatRead runs all three rooms and is keyed on the raid object, which every step replaces.
@@ -30,12 +44,12 @@ export function nextGateRead(c: CompanyState, withCard = false): GateThreat | nu
   if (!r || !r.heroes.some(h => h.hp > 0) || r.gatesDone >= BOSS_GATES.length) return null;
   // At the raid's start the first-raid card reads every room (threatRead, cached on this raid object): reuse its first
   // room rather than simulate it twice in the Defend tap's window.
-  if (withCard && r.turn === 0) return threatRead(c)[0] ?? null;
+  if (withCard && r.turn === 0) { const first = threatRead(c)[0]; return first ? withLiveOdds(c, first) : null; }
   // Everything on the raid that a boss fight reads, i.e. all of it but where the party walks and what is on screen.
   const fight = JSON.stringify(r, (k, v) => (MOVE_ONLY.has(k) ? undefined : v));
   const keys: unknown[] = [fight, c.dungeons, c.monsters, c.inventory, c.attributes, c.soulLevels, c.talents, c.rank, c.directors];
   if (last && last.keys.length === keys.length && last.keys.every((k, i) => k === keys[i])) return last.read;
-  const read = gateThreat(c, BOSS_GATES[r.gatesDone]!);
+  const read = withLiveOdds(c, gateThreat(c, BOSS_GATES[r.gatesDone]!));
   last = { keys, read };
   return read;
 }

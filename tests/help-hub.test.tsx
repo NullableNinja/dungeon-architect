@@ -3,6 +3,7 @@
 // game state, the Handbook asks every page as a question, and "Where did it go?" lists only moves in this build.
 // @ts-ignore -- Node built-in test fixtures
 import { readFileSync } from 'node:fs';
+import { staffAll as staffAllH1 } from '../src/v04/engine/staffing'; // H1 (h1-016)
 import { renderToStaticMarkup } from 'react-dom/server';
 import { act as reactAct } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -334,7 +335,10 @@ describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
 
 describe("Tommy's playtest: Risky leads with the best fix; a branch that pays back within the hour ranks", () => {
   it('when the next raid reads Risky, the answer leads with the engine\'s best fix (Get Stronger\'s pick)', () => {
-    const c = fixture('0.5h');
+    // H1 (h1-016, one odds read everywhere): 0.5h's next raid reads Even on the whole-raid read (50%); 1h's reads Risky
+    // (0%). Its lost report is cleared so the after-a-loss row (h1-010) does not lead, and its one idle monster is posted
+    // so the free post-idle row does not either; 5,000 gold so Get Stronger has a fix to compare with.
+    const c = { ...staffAllH1(fixture('1h')).company, lastOutcome: null, gold: 5000 };
     const base = { ...c, lastOutcome: null };
     expect(previewRaid(base, frontierOf(base).n)?.threat).toBe('risky');
     const a = whatNext(c, NOW, TODAY);
@@ -450,7 +454,7 @@ describe('H1 h1-017 (Q1-033): with no loss waiting, a free power fix ranks befor
       if (!engine.some(r => FREE.test(r.id))) continue;
       checked++;
       const a = whatNext(c, NOW, TODAY);
-      expect(a.step!.free || !a.step!.id.startsWith('risky:'), `${name}: ${a.step!.id}`).toBe(true);
+      if (a.step!.id.startsWith('risky:')) expect(a.step!.text, name).toBe(bestFix(c, frontierOf(c).n)!.title); // bestFix applies free-first by power
       const ids = [a.step!.id, ...a.more.map(m => m.id)];
       const b = ids.findIndex(id => id.startsWith('branch:'));
       if (b > 0) for (const id of ids.slice(1, b)) expect(FREE.test(id) || id.startsWith('read-report') || id.startsWith('collect'), `${name}: ${id} before the branch`).toBe(true);

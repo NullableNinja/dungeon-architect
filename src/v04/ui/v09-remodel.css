@@ -90,7 +90,8 @@
 @media (prefers-reduced-motion: reduce) { .v5-node.v8-selected, .v5-plan .v5-node.v8b-chit[data-cat].v8-selected { transform: none; } .v8-meter > i { transition: none; } }
 
 /* Designed floor plans */
-.v9-design-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(148px, 1fr); gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+/* Q1 item 6 (S5): one card per row on a phone, so no plan is cut off at the edge; side by side where they fit */
+.v9-design-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; padding: 2px 2px 6px; }
 .v9-design { scroll-snap-align: start; display: grid; align-content: start; gap: 4px; min-height: 104px; padding: 10px; border: 0; text-align: left; color: var(--rm-text);
   background: linear-gradient(180deg, var(--rm-panel-2), var(--rm-panel)); box-shadow: inset 3px 0 0 var(--rm-accent), inset 0 0 0 1px var(--rm-rule); clip-path: var(--cut-sm); font: inherit; cursor: pointer; }
 .v9-design b { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; color: var(--rm-accent); }

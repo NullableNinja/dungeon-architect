@@ -24,7 +24,7 @@ export const coreStep = (core: CoreId): BulkStep => c => (c.attributes[core] >= 
  * the bulk chip, and one primary: "Train to the promotion" (cheapest level first), or Promote when the review is ready.
  */
 export function Career({ company, act }: { company: CompanyState; act: Act }) {
-  const [mode, setMode] = useBulkMode('training', 'x1');
+  const [mode, setMode] = useBulkMode('training', 'max');
   const v = careerView(company);
   const full = trainToPromotion(company, true), now = trainToPromotion(company);
   const next = nextUnlock(company.rank);

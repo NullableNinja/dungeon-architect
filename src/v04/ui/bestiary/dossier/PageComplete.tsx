@@ -2,6 +2,7 @@
 // the cosmetic, and one deep-red Claim (C2). A page's reward is paid once and waits forever, so Back closes the
 // ceremony without claiming. E4's engine pays (`claimPage`); this only shows it.
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ThemeId } from '../../../engine/types';
 import { MonsterSprite, directorPortraitUrl } from '../../art05';
 import { Takeover } from '../../shell/Popup';
@@ -70,9 +71,11 @@ export function PageComplete({ open, onClose, ...props }: PageCompleteProps) {
   useEffect(() => { if (open) cue('ceremony', ids.includes('complete') ? 'complete' : ids[0]); }, [open, key]); // E7: the page id picks the stinger
   if (!ids.length) return null;
   const label = ids.length > 1 ? `${ids.length} pages complete` : `${pageDef(ids[0]!)!.name} page complete`;
-  return <Takeover id={`bestiary-page:${key}`} open={open} label={label} onBack={onClose} initial={claim} className="bd-ceremony" data-page={key} origin="player">
+  const frame = <Takeover id={`bestiary-page:${key}`} open={open} label={label} onBack={onClose} initial={claim} className="bd-ceremony" data-page={key} origin="player">
     <PageCompleteBody key={key} {...props} onClose={onClose} animate={open} claimRef={claim} />
   </Takeover>;
+  // Portal to <body>: mounted inside a room, the room's stacking context would put the quick-actions dock over the Claim.
+  return typeof document !== 'undefined' && document.body ? createPortal(frame, document.body) : frame;
 }
 
 /** The ceremony's content (without the takeover frame). */

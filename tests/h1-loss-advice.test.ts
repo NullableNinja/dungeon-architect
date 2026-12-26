@@ -96,8 +96,9 @@ describe('D2: train the company, promote, the best fix first, the strength gap n
     const { strengthGap } = await import('../src/v04/engine/advice');
     const { firstLoss } = await toD2Loss();
     const gap = strengthGap(firstLoss!, 2);
-    expect(gap).toBeGreaterThanOrEqual(1.2);
-    expect(lossReason(firstLoss!, firstLoss!.lastOutcome!, null)).toMatch(/^Why: they're about [\d.]+× your crew's strength\. The biggest fix right now: /);
+    expect(['well above', 'about 2×', 'just above']).toContain(gap);
+    // H1 (h1-017, Q1-032): a band, never a raw ratio such as "20×".
+    expect(lossReason(firstLoss!, firstLoss!.lastOutcome!, null)).toMatch(/^Why: they're (well above|about 2×|just above) your crew's strength\. The biggest fix right now: /);
   });
   it('the supervisor row\'s Go makes the Interim Supervisor permanent', async () => {
     const { nextSteps } = await import('../src/v04/engine/nextStep');
@@ -110,5 +111,57 @@ describe('D2: train the company, promote, the best fix first, the strength gap n
     expect(row, 'the cleared D1 has its Interim Supervisor waiting to be made permanent').toBeTruthy();
     expect('apply' in row!.go).toBe(true);
     expect(isInterim(row!.apply!(c).dungeons[0]!)).toBe(false);
+  });
+});
+
+// H1 (20261226-claude-h1-013, the lead's ruling): when no affordable fix lifts the odds above Long, the honest line
+// names the nearest real path, priced: training (gold, minutes to earn it) or promotion.
+describe('strengthNote', () => {
+  it('a normal-build D1 loss with Long odds gets a concrete line; a state that is not Long gets none', async () => {
+    const { strengthNote, nextRaidOdds, oddsBand } = await import('../src/v04/engine/advice');
+    let c = newPlayerCompany('h1-e'), seen = 0;
+    for (let k = 0; k < 8 && !c.dungeons[0]!.cleared; k++) {
+      const r = playRaid(c, 1); c = r.company;
+      if (!r.won) {
+        const note = strengthNote(c, 1), odds = nextRaidOdds(c, 1)!;
+        if (oddsBand(odds.win) > 0) expect(note).toBeNull();
+        if (note) {
+          seen += 1;
+          expect(note.line).toMatch(/^Long odds (with any fix you can afford\. Train (your company \+\d+ levels|\w+ \+\d+) \([\d,.]+K? gold\), or earn it in about \d+ min\.|as you stand\. .+ lifts them\.|even with every training level at Rank \d+\. .+)$/);
+          if (note.path) { expect(note.path.gold).toBeGreaterThan(0); expect(note.path.minutes).toBeGreaterThanOrEqual(0); }
+        }
+        const top = getStronger(c, 1)[0]; if (top && top.kind !== 'replay') c = top.apply(c);
+      }
+      c = dismissOutcome(c);
+    }
+    expect(seen).toBeGreaterThan(0);
+    expect(strengthNote(newPlayerCompany('h1-e'), 1)).toBeNull(); // the teaching raid: not Long odds
+  });
+});
+
+// H1 (h1-017, Q1-033, the lead's ruling): with no lost raid waiting, free fixes that add power come before paid ones
+// (Q1 saw "Hire a monster · 98 gold" above "Post all 11 idle monsters · Free" right after a promotion).
+describe('no loss waiting: free power first', () => {
+  it('a fresh preview company through D2: at every state with no loss waiting, free power fixes come before paid ones', async () => {
+    const { FEATURES, setFeature } = await import('../src/v04/engine/features');
+    const { relocateSource, relocateTeam } = await import('../src/v04/engine/staffing');
+    for (const id of Object.keys(FEATURES) as (keyof typeof FEATURES)[]) setFeature(id, true);
+    try {
+      let c = newPlayerCompany('q1-baseline'), checked = 0;
+      for (let k = 0; k < 24; k++) {
+        const n = c.dungeons.at(-1)!.n; if (n >= 3) break;
+        const from = relocateSource(c, n); if (from !== null) c = relocateTeam(c, from, n, 0);
+        const r = playRaid(c, n); c = r.company;
+        if (!r.won) { const top = getStronger(c, n)[0]; if (top && top.kind !== 'replay') c = top.apply(c); }
+        c = dismissOutcome(c);
+        const rows = getStronger(c, c.dungeons.at(-1)!.n, 8).filter(a => a.kind !== 'replay');
+        const lastFree = rows.map((a, i) => (!a.cost && a.gainPct > 0 ? i : -1)).reduce((m, i) => Math.max(m, i), -1);
+        const firstPaid = rows.findIndex(a => !!a.cost);
+        if (lastFree >= 0 && firstPaid >= 0) { checked += 1; expect(lastFree, `raid ${k + 1}: ${rows.map(a => a.title).join(' | ')}`).toBeLessThan(firstPaid); }
+      }
+      expect(checked).toBeGreaterThan(0);
+    } finally {
+      for (const id of Object.keys(FEATURES) as (keyof typeof FEATURES)[]) setFeature(id, null);
+    }
   });
 });

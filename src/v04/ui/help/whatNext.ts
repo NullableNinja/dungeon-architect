@@ -176,9 +176,9 @@ export function whatNext(c: CompanyState, now: number, today: string, opts: What
   // The lead's ruling (H1-010): after a loss the engine already leads with the odds fix (`advice:<kind>`, Get Stronger's
   // pick); that row is the best fix, so Risky does not stack a second one on top of it.
   const oddsFixLeads = !!c.lastOutcome && !c.lastOutcome.won && !!rows[0]?.id.startsWith('advice:');
-  // H1 h1-017 (Q1-033): with no loss waiting, a free fix that adds power ranks before any paid fix, wherever it sits.
-  const freeFixWaiting = !lossWaiting && rows.some(r => FREE_FIX.test(r.id));
-  if (risky && !oddsFixLeads && !freeFixWaiting && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
+  // H1 h1-017: S2's bestFix already ranks free power fixes first (measured by crew power at the frontier), so the Risky
+  // pick is trusted as is; it leads unless the engine's first row is already a free fix.
+  if (risky && !oddsFixLeads && !(rows[0] && FREE_FIX.test(rows[0].id))) rows = [risky, ...rows.filter(r => r.id !== risky.id && !r.id.startsWith('advice:'))];
   // Tommy's playtest: a Branch Office buy that pays back within an hour ranks right under the leading fix (it is shown
   // as the first "Also worth doing" row), so it is never pushed out of view by the smaller free jobs.
   const branch = branchRow(c, now);

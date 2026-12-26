@@ -15,6 +15,7 @@ import { RARITY_IDS } from '../src/v04/engine/types';
 import { STORE_PRICES, contractTerms, dropCap, gemDustPerManagerHour } from '../src/v04/engine/store/gemRules';
 import { frontierRaidGold, frontierSoulsPerWin } from '../src/v04/engine/store/frontier';
 import { guardStore, migrateStore, repairStore } from '../src/v04/engine/store/state';
+import { gearGradeCap } from '../src/v04/engine/caps';
 
 const golden = (name: string) => decodeSave(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8') as string);
 /** A company whose frontier is dungeon `n` (dungeon records cloned from its first). */
@@ -135,6 +136,23 @@ describe('E5 switch on: drops capped at the frontier grade', () => {
     // Same seed, same defs; rarities may only drop to the cap.
     expect(on.map(x => x[0])).toEqual(off.map(x => x[0]));
     for (const [, r] of on) expect(RARITY_IDS.indexOf(r as never)).toBeLessThanOrEqual(RARITY_IDS.indexOf('legendary'));
+  });
+});
+
+describe('E5 drop cap with E8 caps (E8 is the grade authority)', () => {
+  afterEach(() => setFeature('caps', null));
+  it('caps on: the chest cap is E8\u2019s gear grade, never above Mythic; caps off: the placeholder', () => {
+    setFeature('store', true);
+    setFeature('caps', true);
+    for (const n of [1, 3, 5, 7, 9, 11, 13]) {
+      const c = atFrontier(golden('20h'), n);
+      const e8 = gearGradeCap(c)!;
+      expect(e8, `D${n}`).toBeDefined();
+      expect(dropCap(c), `D${n}`).toBe(RARITY_IDS.indexOf(e8) > RARITY_IDS.indexOf('mythic') ? 'mythic' : e8);
+    }
+    setFeature('caps', false);
+    expect(dropCap(atFrontier(golden('20h'), 5))).toBe('legendary');
+    expect(dropCap(atFrontier(golden('20h'), 11))).toBe('mythic');
   });
 });
 

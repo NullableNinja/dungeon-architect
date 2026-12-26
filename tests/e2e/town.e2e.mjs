@@ -3,7 +3,7 @@
 // Directory walks to any place; Go in opens it and Back returns to the same place; during Dungeon 1 closed places are
 // hidden. The frame-time probe with CPU throttling is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
-import { barItem, button, checkScreen, dismissAway, dismissTip, expect, mainNav, roomTitle, SAVE_KEY, selectRoom, test } from './session.mjs';
+import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, roomTitle, SAVE_KEY, selectRoom, test } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 /**
@@ -110,6 +110,23 @@ test('the Town during Dungeon 1: only open places, the free hire first, nothing 
   await page.goto('./');
   await expect(mainNav(page)).toBeVisible();
   await dismissAway(page);
+  // E6 (docs/74): with the `intro` switch on (the preview build), a new company opens on the walkthrough's premise card,
+  // and the Town opens on Dungeons alone until the Tavern's beat (b4). This spec is about the Town itself, so it skips the
+  // tour (the fixture's handler or the card's own link), lets the save flush, and reloads: the street then opens as a
+  // fresh visit to a company without the walkthrough would, on the free hire. Switch off: nothing changes.
+  if (featureOn('intro')) {
+    const premise = page.getByRole('dialog', { name: 'Welcome to middle management' });
+    if (await premise.isVisible().catch(() => false)) {
+      await premise.getByRole('button', { name: /skip the tour/ }).tap().catch(() => {});
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Skip tour' }).tap().catch(() => {});
+    }
+    await expect(premise).toBeHidden();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide'))); // flush the coalesced save
+    await page.reload();
+    await expect(mainNav(page)).toBeVisible();
+    await dismissAway(page);
+  }
   await dismissTip(page);
   await expect(barItem(page, 'Town')).toHaveAttribute('aria-current', 'page'); // a new company's home is the Town
   await expect(roomTitle(page)).toHaveText('Town');
