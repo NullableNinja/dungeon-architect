@@ -127,6 +127,10 @@ describe('the switch and the replay (doc 78 §3.3; doc 72 §10)', () => {
     const after = startRaid(broken, 1);
     expect(LE.liveEventsTick(broken, after, at(DAY0), 0)).toBe(after);
   });
+  it('the opening gate is 10 raids, 0 in the preview build', () => {
+    expect(LE.openAfterRaids(false)).toBe(10);
+    expect(LE.openAfterRaids(true)).toBe(0);
+  });
   it('events stay closed before 10 raids and before week 0', () => {
     expect(playRaid(newCompany('fresh', 0), 1, at(DAY0)).liveEvents).toBeUndefined();
     expect(playRaid(veteran(), 1, at('2026-12-26')).liveEvents).toBeUndefined();

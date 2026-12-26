@@ -6331,3 +6331,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit` 0. Full `npx vitest run`: 197 files passed, 34 skipped; 2618 passed, 180 skipped.
 - E3b: register the game screen from `ui/liveEvents/games/register.tsx` (`registerGameScreen`) instead of the seam edit to EventsHub in e3b-008.
 - [Work log](worklogs/claude/20261226-claude-e3-014.md).
+
+<!-- change: 20261226-claude-e3-015 -->
+### 20261226-claude-e3-015 — E3: opening gate 0 in the preview build only
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Lead's ruling (2026-12-26): `openAfterRaids()` is 10 raids (D11) in the real game and 0 in the preview build (`VITE_PREVIEW === '1'`, doc 78 §6), so a fresh preview company is not locked out. The "Coming Monday" card reads the same value.
+- `npx tsc --noEmit` 0; `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 42 passed (new: the gate is 10, and 0 in preview).
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-015.md).

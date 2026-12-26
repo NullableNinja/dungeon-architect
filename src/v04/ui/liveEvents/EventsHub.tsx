@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { abbreviate } from '../../engine/format';
 import {
-  EVENT_TEXT, FLASH_TEXT, OPEN_AFTER_RAIDS, TRACK, WEEKDAYS, claimJob, claimWithHooks, claimable, dayNumber, dismissFinale, drillLive, frontierWinGold, frontierWinSouls, hourText, instanceWeek, jobDone, jobProgress, JOB_TEXT,
+  EVENT_TEXT, FLASH_TEXT, openAfterRaids, TRACK, WEEKDAYS, claimJob, claimWithHooks, claimable, dayNumber, dismissFinale, drillLive, frontierWinGold, frontierWinSouls, hourText, instanceWeek, jobDone, jobProgress, JOB_TEXT,
   nextNeed, rainCheckOpen, startRainCheck, stepThreshold, stepsReached, weekPlan, weekday, type HeadlineId, type Step,
 } from '../../engine/liveEvents';
 import type { Act } from '../act';
@@ -53,12 +53,12 @@ export function EventsHub({ company, act }: { company: CompanyState; act: Act })
 
 /** Before the first event: when events open (Monday 2026-12-28, after 10 raids). */
 function ComingSoon({ company, onBack }: { company: CompanyState; onBack: () => void }) {
-  const raids = company.counters.raids;
+  const raids = company.counters.raids, gate = openAfterRaids();
   return <div className="le-hub" role="dialog" aria-modal="true" aria-label="Events">
     <header className="le-hub-head"><button type="button" className="le-back" onClick={onBack}>‹ Back</button><h2>Events</h2><span /></header>
     <div className="le-hub-body">
       <section className="le-card headline"><BinIcon size={54} jackpot /><div><small className="le-kicker">Coming Monday</small><h3>{EVENT_TEXT.shred_week.name}</h3><p>{EVENT_TEXT.shred_week.tagline}</p></div></section>
-      <p className="le-dim">{raids < OPEN_AFTER_RAIDS ? `Events open after ${OPEN_AFTER_RAIDS} raids (${raids} so far). ` : ''}Each week brings one headline event: stickers on your newest dungeon's board, a 30-step track and a mini-game.</p>
+      <p className="le-dim">{raids < gate ? `Events open after ${gate} raids (${raids} so far). ` : ''}Each week brings one headline event: stickers on your newest dungeon's board, a 30-step track and a mini-game.</p>
     </div>
   </div>;
 }
