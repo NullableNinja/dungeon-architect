@@ -8,12 +8,14 @@ import { fullAmount } from './format'; // v0.10-int
 import { hireCostFor, recruitLevel, rollTavernType } from './roster';
 import { stationBest } from './staffing';
 import { bonesLevelCost, rescaleAffix, rollAffix } from './forge';
+import { bonesHeld, currencyLabel, mergedPrice, payBones } from './currency'; // v1.0 E9 currency merge
 import type { CompanyState } from './company';
 import { bump } from './lifetime';
 import { recordMilestone } from './milestones'; // v0.8 X-07
 import { talentBonus } from './talents';
 import { rollIdentity, type MonsterIdentity } from './names';
 import { monsterRarity, recruitRarity } from './recruit';
+import { bestiaryOnHire } from './bestiary/hooks'; // E4 (docs/75 §4): no-op without the bestiary slice
 import { capFor, capsOn, clampGearGrade, crewGradeCap, crewGradeOpen, gearGradeOpen, gearLevelCapFor, rankCapped, tavernTierCap, whyCapped, type CapsShape } from './caps'; // v1 E8 caps
 import { monsterLevelCap } from './careers'; // v1 E8 caps
 import { RARITY_IDS, type MonsterRarity, type Affix, type CoreId, type ItemInstance, type MonsterId, type Rarity, type Slot, type SubId } from './types';
@@ -106,7 +108,7 @@ export function hireUnplaced(c: CompanyState, index: number, opts: { voucher?: b
   const candidates = c.tavern.candidates.map((id, i) => (i === index ? next.type : id));
   const offers = tavernOffers(c).map((o, i) => (i === index ? rollIdentity(candidates[i]!, `${c.seed}:hire:${c.nextUid}`) : o));
   const rarities = tavernRarities(c).map((r, i) => (i === index ? next.rarity : r));
-  return { ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } };
+  return bestiaryOnHire({ ...paid, monsters, nextUid: c.nextUid + 1, tavern: { ...c.tavern, candidates, offers, rarities } }, type!); // E4
 }
 /** The recruit who takes a hired candidate's seat: seeded by the hire's uid number, so a reload offers the same one. */
 export function replacementFor(c: Pick<CompanyState, 'seed' | 'rank' | 'nextUid'> & Partial<CapsShape>, uidNo = c.nextUid): { type: MonsterId; rarity: MonsterRarity } {
@@ -171,12 +173,19 @@ export function levelItem(c: CompanyState, itemUid: string): CompanyState {
   if (item!.level >= GEAR_MAX_LEVEL) fail('Already at level 100.');
   if (item!.level >= gearLevelCapFor(c, item!)) fail((gearGradeOpen(c, item!.rarity) ? whyCapped(c, 'gearLevel') : whyCapped(c, 'gearGrade', item!.rarity)) ?? 'At this dungeon\'s gear level cap.'); // v1 E8
   const { gold, bones } = levelItemCost(item!);
-  if ((c.bones ?? 0) < bones) fail(`Not enough bones (${bones} needed).`);
-  const paid = spend(c, gold);
-  return { ...paid, bones: (c.bones ?? 0) - bones, inventory: paid.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, level: i.level + 1 }) : i)) };
+  if (bonesHeld(c) < bones) fail(`Not enough ${currencyLabel('bones', { lower: true })} (${bones} needed).`);
+  const paid = payBones(spend(c, gold), bones);
+  return { ...paid, inventory: paid.inventory.map(i => (i.uid === itemUid ? rescaleAffix({ ...i, level: i.level + 1 }) : i)) };
 }
-/** v0.6 Forge price of one upgrade: bones plus half the v0.5 gold price (design §17.3). */
+/**
+ * v0.6 Forge price of one upgrade: bones plus half the v0.5 gold price (design §17.3). v1.0 E9: with the currency merge
+ * on, the whole price is gold (gold + bones at 1:1) and `bones` is 0.
+ */
 export function levelItemCost(item: Pick<ItemInstance, 'level' | 'rarity'>): { gold: number; bones: number } {
+  return mergedPrice(levelItemParts(item));
+}
+/** The upgrade price in its two shipped parts, whatever the switch (the simulator ranks gear by the gold part). */
+export function levelItemParts(item: Pick<ItemInstance, 'level' | 'rarity'>): { gold: number; bones: number } {
   return { gold: Math.round(gearLevelCost(item.level, item.rarity) / 2), bones: bonesLevelCost(item.level, item.rarity) };
 }
 export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[] {
@@ -199,9 +208,9 @@ export function mergeCandidates(c: CompanyState, itemUid: string): ItemInstance[
 export function carriedLevel(level: number, from: Rarity, to: Rarity): number {
   const top = Math.max(1, Math.floor(level));
   let spent = 0;
-  for (let l = 1; l < top; l++) spent += levelItemCost({ level: l, rarity: from }).gold;
+  for (let l = 1; l < top; l++) spent += levelItemParts({ level: l, rarity: from }).gold;
   let at = 1, paid = 0;
-  while (at < top) { const step = levelItemCost({ level: at, rarity: to }).gold; if (paid + step > spent) break; paid += step; at++; }
+  while (at < top) { const step = levelItemParts({ level: at, rarity: to }).gold; if (paid + step > spent) break; paid += step; at++; }
   return at;
 }
 export function mergeItems(c: CompanyState, itemUid: string): CompanyState {

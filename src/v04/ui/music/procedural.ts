@@ -124,8 +124,8 @@ export class ProceduralSource implements MusicSource {
     }
     // Percussion from filtered noise, plus the kick; each layer joins above its intensity threshold.
     if (I >= st.hatAt && st.parts.perc) {
-      const sixteen = I >= st.hat16At;
-      if (sixteen || inBar % 2 === 0) rig.hat(t, (inBar % 4 === 2 ? 1 : 0.6) * (0.6 + 0.4 * I));
+      const sixteen = I >= st.hat16At, every = st.hatEvery ?? 2;
+      if (sixteen || inBar % every === 0) rig.hat(t, (st.hatLevel ?? 1) * (inBar % 4 === 2 || every === 4 ? 1 : 0.6) * (0.6 + 0.4 * I));
     }
     if (I >= st.kickAt && st.parts.kick) {
       const busy = I > 0.8;

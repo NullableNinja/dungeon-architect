@@ -1,0 +1,152 @@
+// v1.0 E6 (docs/74 §3, R2–R5): the walkthrough's one voice. Mounted once at the app root, it draws, for a company in
+// the Dungeon 1 walkthrough only:
+//   - the premise card (b0) and the story memo (b9c), full-screen paper cards with one button;
+//   - the one coach mark due now (a ring on the real control, marked by the room with `introTarget`, and one line);
+//   - the "Tour n of 12 · Skip tour" chip on every screen, and the Skip confirm sheet.
+// It draws nothing for any other company. It never blocks a tap: the coach mark is a ring and a line, not a modal.
+import { useEffect, useId, useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import type { CompanyState } from '../../engine/company';
+import {
+  PREMISE, SKIP_COPY, STORY_MEMO, TOUR_STEP, TOUR_STEPS, BEAT_CARDS, cardDue, coachLine, dueCoach, introActive, introBeat, type CoachMark,
+} from '../../engine/intro';
+import { bindIntro, introMark, introSelectors, introSkip } from './api';
+import './raidHooks'; // registers the walkthrough's rule with S2's raid chrome hook, once S2's hooks are merged
+import { useGuideTurn } from '../guide/queue';
+import { DisplayHeading, KitButton, Panel } from '../kit';
+import './intro.css';
+
+type Update = (fn: (c: CompanyState) => CompanyState) => void;
+export interface IntroLayerProps {
+  company: CompanyState;
+  /** The app's `act`. */
+  act: Update;
+  /** The app's Defend (the premise card's button starts raid 1 the same way the bar does). */
+  onDefend: () => void;
+}
+
+export function IntroLayer({ company, act, onDefend }: IntroLayerProps) {
+  useEffect(() => { bindIntro(act); return () => bindIntro(null); }, [act]);
+  const active = introActive(company);
+  const [skipping, setSkipping] = useState(false);
+  const premise = active && cardDue(company, 'premise');
+  const story = active && !premise && cardDue(company, 'story');
+  const coach = active && !premise && !story ? dueCoach(company) : null;
+  // The walkthrough holds the guidance turn for all of Dungeon 1 (docs/74 §8), so no other tour or memo talks over it.
+  const turn = useGuideTurn('spotlight', 'intro', active);
+  if (!active || typeof document === 'undefined') return null;
+  const beat = introBeat(company);
+  const step = beat === 'done' ? TOUR_STEPS : TOUR_STEP[beat];
+  return createPortal(<div className="ix-layer" data-intro-beat={beat}>
+    {!premise && <div className="ix-tourchip">
+      <span className="ix-tourchip-step" aria-label={`Tour ${step} of ${TOUR_STEPS}`}>{step}/{TOUR_STEPS}</span>
+      <button type="button" className="ix-tourchip-skip" onClick={() => setSkipping(true)}>{SKIP_COPY.chip}</button>
+    </div>}
+    {premise && <PremiseCard onDefend={() => { introMark(BEAT_CARDS.premise); onDefend(); }} onSkip={() => setSkipping(true)} />}
+    {story && <StoryMemo onContinue={() => introMark(BEAT_CARDS.story)} />}
+    {coach && turn && !skipping && <CoachBubble key={coach.id} mark={coach} line={coachLine(company, coach)} />}
+    {skipping && <SkipSheet onYes={() => { setSkipping(false); introSkip(); }} onNo={() => setSkipping(false)} />}
+  </div>, document.body);
+}
+
+/** b0: a joke, a job, a button. */
+function PremiseCard({ onDefend, onSkip }: { onDefend: () => void; onSkip: () => void }) {
+  const title = useId();
+  return <section className="ix-card ix-premise k-frame" role="dialog" aria-modal="true" aria-labelledby={title}>
+    <Panel as="div" className="ix-card-body">
+      <small className="ix-card-from">Head Office</small>
+      <DisplayHeading level={1} size="title" id={title} className="ix-card-title">{PREMISE.title}</DisplayHeading>
+      <p className="ix-card-line">{PREMISE.line}</p>
+    </Panel>
+    <div className="ix-card-actions">
+      <KitButton variant="primary" wide autoFocus className="ix-go" data-intro="defend" onClick={onDefend}>{PREMISE.action}</KitButton>
+      <button type="button" className="ix-btn ix-btn--ghost" onClick={onSkip}>{PREMISE.skip}</button>
+    </div>
+  </section>;
+}
+
+/** b9c: the Office of the Chairman memo (story only; Continue). */
+function StoryMemo({ onContinue }: { onContinue: () => void }) {
+  const title = useId();
+  return <section className="ix-card ix-memo k-frame" role="dialog" aria-modal="true" aria-labelledby={title}>
+    <Panel as="div" className="ix-card-body">
+      <small className="ix-card-from" id={title}>Memo · {STORY_MEMO.from}</small>
+      {STORY_MEMO.lines.map(l => <p key={l} className="ix-card-line">{l}</p>)}
+    </Panel>
+    <div className="ix-card-actions">
+      <KitButton variant="primary" wide className="ix-go" autoFocus onClick={onContinue}>{STORY_MEMO.action}</KitButton>
+    </div>
+  </section>;
+}
+
+function SkipSheet({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
+  const line = useId();
+  return <div className="ix-sheet-scrim" onClick={e => { if (e.target === e.currentTarget) onNo(); }}>
+    <Panel className="ix-sheet" role="alertdialog" aria-modal="true" aria-labelledby={line}>
+      <p id={line} className="ix-sheet-line">{SKIP_COPY.confirm}</p>
+      <div className="ix-card-actions">
+        <KitButton variant="primary" wide className="ix-go" onClick={onYes}>{SKIP_COPY.yes}</KitButton>
+        <button type="button" className="ix-btn ix-btn--ghost" autoFocus onClick={onNo}>{SKIP_COPY.no}</button>
+      </div>
+    </Panel>
+  </div>;
+}
+
+type Box = { left: number; top: number; width: number; height: number };
+/** The first visible match of a coach target, measured every 200 ms (boards scroll, sheets slide). */
+function useTargetBox(selectors: readonly string[]): { el: Element; box: Box } | null {
+  const key = selectors.join('|');
+  const [found, setFound] = useState<{ el: Element; box: Box } | null>(null);
+  useLayoutEffect(() => {
+    let last = '';
+    const measure = () => {
+      let hit: { el: Element; box: Box } | null = null;
+      for (const el of selectors.flatMap(sel => Array.from(document.querySelectorAll(sel)))) {
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) continue;
+        hit = { el, box: { left: r.left, top: r.top, width: r.width, height: r.height } };
+        break;
+      }
+      const k = hit ? JSON.stringify(hit.box) : '';
+      if (k !== last) { last = k; setFound(hit); }
+    };
+    measure();
+    const t = window.setInterval(measure, 200);
+    window.addEventListener('resize', measure);
+    return () => { window.clearInterval(t); window.removeEventListener('resize', measure); };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return found;
+}
+
+/** One coach mark: a ring on the real control and one line beside it. It waits quietly until the control is on screen. */
+function CoachBubble({ mark, line }: { mark: CoachMark; line: string }) {
+  const found = useTargetBox(introSelectors(mark.target));
+  const lineId = useId();
+  const target = found?.el ?? null;
+  // Doing the thing closes the mark (R2): a tap on the control, or any tap for a watch-this moment.
+  useEffect(() => {
+    if (!target) return;
+    const close = (e: Event) => {
+      if (mark.closeOn === 'any' || (e.target instanceof Node && target.contains(e.target))) window.setTimeout(() => introMark(mark.id), 60);
+    };
+    document.addEventListener('click', close, true);
+    target.setAttribute('aria-describedby', lineId);
+    target.setAttribute('data-coached', 'true');
+    return () => { document.removeEventListener('click', close, true); target.removeAttribute('aria-describedby'); target.removeAttribute('data-coached'); };
+  }, [target, mark, lineId]);
+  if (!found) return null;
+  const { box } = found;
+  const vh = window.innerHeight, vw = window.innerWidth, pad = 6;
+  const below = box.top + box.height / 2 < vh / 2;
+  const width = Math.min(260, vw - 24);
+  const left = Math.max(12, Math.min(vw - width - 12, box.left + box.width / 2 - 36));
+  const arrow = Math.max(16, Math.min(width - 16, box.left + box.width / 2 - left));
+  const pos = below ? { top: box.top + box.height + pad + 12 } : { bottom: vh - box.top + pad + 12 };
+  return <>
+    <span className="ix-ring" aria-hidden="true" style={{ left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2 }} />
+    <div className={`ix-coach ${below ? 'ix-coach--up' : 'ix-coach--down'}`} role="status" data-coach={mark.id}
+      style={{ ...pos, left, width, ['--ax' as string]: `${arrow}px` }}>
+      <p id={lineId}>{line}</p>
+    </div>
+  </>;
+}

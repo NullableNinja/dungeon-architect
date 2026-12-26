@@ -4,6 +4,7 @@ import { gearDef } from './content';
 import { gearStats } from './economy';
 import { itemValue, mergeCandidates, mergeItems } from './actions';
 import type { CompanyState } from './company';
+import { bonesHeld, currencyLabel, earnBones, payBones } from './currency'; // v1.0 E9 currency merge
 import { capFor } from './caps'; // v1 E8 caps
 import { RARITY_IDS, SUBS, type Affix, type ItemInstance, type Rarity, type Slot, type SubId } from './types';
 
@@ -93,13 +94,14 @@ export function reforgeItem(c: CompanyState, uid: string): CompanyState {
   const item = c.inventory.find(i => i.uid === uid) ?? fail('No such item.');
   if (item!.rarity === 'common') fail('Common items have no bonus stat to reforge.');
   const cost = reforgeCost(item!);
-  if (c.bones < cost) fail(`Not enough bones (${cost} needed).`);
+  if (bonesHeld(c) < cost) fail(`Not enough ${currencyLabel('bones', { lower: true })} (${cost} needed).`);
   const reforges = (item!.reforges ?? 0) + 1;
   const rng = createRng(`${c.seed}:reforge:${uid}`, String(reforges));
   const options = SUBS.filter(s => s !== item!.affix?.stat);
   const stat = options[Math.floor(rng.nextFloat() * options.length)]!;
   const affix: Affix = { stat, value: affixValue(stat, item!.rarity, item!.level) };
-  return { ...c, bones: c.bones - cost, inventory: c.inventory.map(i => (i.uid === uid ? { ...i, affix, reforges } : i)) };
+  const paid = payBones(c, cost);
+  return { ...paid, inventory: paid.inventory.map(i => (i.uid === uid ? { ...i, affix, reforges } : i)) };
 }
 
 // ---------- salvage ----------
@@ -112,7 +114,7 @@ export function salvageItem(c: CompanyState, uid: string): CompanyState {
   if (item!.locked) fail('Unlock the item before salvaging it.');
   if (c.audit?.item === uid) fail('That item is out for audit. Close the audit first.');
   if (wornBy(c, uid)) fail('Unequip the item before salvaging it.');
-  return { ...c, bones: c.bones + salvageValue(item!), inventory: c.inventory.filter(i => i.uid !== uid) };
+  return { ...earnBones(c, salvageValue(item!)), inventory: c.inventory.filter(i => i.uid !== uid) };
 }
 
 // ---------- v0.6.1 bulk clear-out (Tommy: "a quick and easy way to mass sell / mass salvage") ----------
@@ -133,5 +135,5 @@ export function bulkSalvage(c: CompanyState, maxRarity: Rarity): { company: Comp
   requireSmith(c);
   const items = bulkCandidates(c, maxRarity), drop = new Set(items.map(i => i.uid));
   const bones = items.reduce((t, i) => t + salvageValue(i), 0);
-  return { company: { ...c, bones: c.bones + bones, inventory: c.inventory.filter(i => !drop.has(i.uid)) }, count: items.length, bones };
+  return { company: { ...earnBones(c, bones), inventory: c.inventory.filter(i => !drop.has(i.uid)) }, count: items.length, bones };
 }
