@@ -5409,3 +5409,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - [Audit](docs/proposals/redesign-v2/lane4/AUDIT.md): HQ and Career, the Boardroom (Directors and 13 Lords), Branch Offices and Silent Partners, Strategy Board / Case Files / Daily Briefing, Remodel. Before shots in `docs/proposals/redesign-v2/lane4/shots/before/`.
 - Findings: taps are already low (3/3/3/2/6 for seat, level all, sell, briefing, place a trap); the cost is reading (unlabelled counters, hidden reasons, 2–4 screens). Remodel is the heaviest room: 1,440 DOM nodes and a 490 ms long task at 4× CPU.
 - Next: prototypes from the orchestrator's kit. [Work log](worklogs/claude/20261226-claude-redesign-l4-001.md).
+
+<!-- change: 20261226-claude-redesign-l4-002 -->
+### 20261226-claude-redesign-l4-002 — Redesign v2 Lane 4: real numbers from the golden saves for the prototypes
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 4 designer). Branch `claude/redesign-v2-lane4`. Docs/proposals only; no src/ change.
+- `docs/proposals/redesign-v2/lane4/data/extract.ts` (own vitest config) reads five golden saves through the engine; `lane4/shared/data.js` feeds the static prototypes. Audit S5: the Buyout's "Directors N of 6" is stale (13 Lords). [Work log](worklogs/claude/20261226-claude-redesign-l4-002.md).

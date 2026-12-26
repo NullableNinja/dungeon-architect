@@ -94,6 +94,8 @@ The numbers come from the 20 h save unless noted.
   D22 +200). It does not say what you lose in time: the "next run reaches D12 in about 1 h" line is grey text at the
   bottom of page 2.
 - **S4, the "You keep / Starts over" lists are two columns of 7 items in 12 px text**, below the fold.
+- **S5, a stale count.** "You keep · Directors 6 of 6" (`partnersView` hard-codes 6). There are 13 Lords since doc 57:
+  the 40 h save would read "13 of 6". Flagged for the integrator; the prototype shows "13 of 13".
 
 ### 2.4 Strategy Board, Case Files, Daily Briefing
 
@@ -108,7 +110,7 @@ The numbers come from the 20 h save unless noted.
   differs from nodes. Both spend souls; the player cannot compare a node at 165 with +2% Attack at 65.
 - **T4, Case Files: a page is a collection of hero cards.** "Knights on Record 25/29" is a page, "15/15 filed" is a
   page; the tab strip scrolls sideways and hides 7 of 9 pages. "189/231 on file · 210 duplicates": duplicates are not
-  explained (and do nothing visible).
+  explained on the first screen (they can be shredded for rewards further down).
 - **T5, Case Files is 4 screens of polaroids** at 20 h (2,242 px) and the claimable page is the 9th tab.
 - **T6, the Daily Briefing works** (3 jobs, rewards, a streak). Confusion is small: "FILED" means claimed, "Streak: 5
   days · every 7th complete day pays +20 gems" sits below the fold, and the reward for all three ("a free Supply Crate")
