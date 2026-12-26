@@ -8815,6 +8815,19 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-014 -->
 ### 20261226-claude-v1-town-014 — merge `claude/v1-build` (with v1-features) into `claude/v1-town`
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-014.md).
+<!-- change: 20261226-claude-hubfab-002 -->
+### 20261226-claude-hubfab-002 — Preview hub button meets the 24 px target size
+- Date: 2026-12-26 UTC. Actor: Claude (lead). I2's VITE_PREVIEW phone e2e left one failure: a11y.e2e.mjs:22 (20h save, Menu) reported target-size on `.pv-fab` at 70.9×22 px.
+- `ui/preview/preview.css`: height 22 → 24 px, plus min-width 44 px. It moves up 1 px to keep the same gap under the HUD.
+- Gate: the system-lint and preview-hub tests. [Work log](worklogs/claude/20261226-claude-hubfab-002.md).
+
+<!-- change: 20261226-claude-h1-005 -->
+### 20261226-claude-h1-005 — Q1-014 free Best team swap ahead of training; Q1-015 careers card; Q1-005 checked (no bug)
+- Date: 2026-12-26 UTC. Actor: Claude (H1).
+- Q1-014: the advice offers a free "Best team: swap in stronger monsters" (`planBestTeam`) when idle monsters outclass the lost dungeon's guards. A staffing row now always ranks first. The 3h save's loss now advises the swap, not "Train Grit · 291 gold".
+- Q1-015: the careers card is titled "Career Paths Are Open" and no longer fires once a monster follows a path (old saves).
+- Q1-005: the pause fires at the 2nd loss, per the engine probe and Q1's own journal step 022. The later cards counted 3 and 4 because the bot pressed Retry.
+- Evidence: tests failed first; tsc 0; full vitest 2629 passed, 0 failed; LONG_GUARDS 62/62; phone e2e 42 passed. [Work log](worklogs/claude/20261226-claude-h1-005.md).
 
 <!-- change: 20261226-claude-v1-town-015 -->
 ### 20261226-claude-v1-town-015 — Tommy: Branch Offices is a Town place, third on the street, one tap to its sheet
@@ -9526,4 +9539,20 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-s6-022 -->
 ### 20261226-claude-s6-022 — S6: the Risky answer uses S2's bestFix; Q2's v2 test condition; preview Settings a11y fixed
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). "What should I do next?" takes its Risky fix from S2's `bestFix`. v1-explain checks v2's partner percentage on the two partner pages under economy v2. The two Settings a11y tests seed a save past the walkthrough, which covered them in the preview build. The other preview a11y failures belong to E3 and S2 and were reported. Evidence: vitest 3405 passed, 0 failed; phone e2e 81 passed; preview small Settings 2 passed. [Work log](worklogs/claude/20261226-claude-s6-022.md).
+<!-- change: 20261226-claude-h1-010 -->
+### 20261226-claude-h1-010 — D2's wall: train the company, promote, best fix first after a loss, the strength gap named
+- Date: 2026-12-26 UTC. Actor: Claude (H1). Implements the lead's rulings on Q1's second wall.
+  - New fix candidates: "Train your company: N levels" and "Train to the cap and file for promotion".
+  - A full wallet buys the strongest fix, not the cheapest.
+  - After a loss, What next leads with the best odds fix.
+  - The supervisor row's Go makes the Interim Supervisor permanent.
+  - The loss Why names the strength gap ("about 2.4× your crew's strength").
+- Sim: D2 raid 1 falls in 2–3 tries (it was 5–7).
+- Evidence: tests failed first (5/16) and pass 16/16; tsc 0; full vitest 3325 passed; LONG_GUARDS 62/62. [Work log](worklogs/claude/20261226-claude-h1-010.md).
+
+<!-- change: 20261226-claude-h1-011 -->
+### 20261226-claude-h1-011 — Equip best converges: one press, then nothing left to equip
+- Date: 2026-12-26 UTC. Actor: Claude (H1). `autoEquip` now orders the break room by bare power, so equipping never reorders it. The Menu's "Equip N upgrades · Go" no longer comes straight back (17 of 31 golden saves reshuffled).
+- Evidence: tests/h1-equip-converges (31 saves) failed first and passes.
+- Balance: one LONG_GUARD band moves. The greedy-envelope 30–40 h clears/h is 1.3× (≤ 1.2× before); the lead re-ruled it to ≤ 1.35×, and Q2 updates the guard. [Work log](worklogs/claude/20261226-claude-h1-011.md).
 

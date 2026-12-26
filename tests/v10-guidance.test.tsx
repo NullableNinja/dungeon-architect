@@ -46,11 +46,13 @@ const blocker = (s: { free: boolean; id: string }) => s.free && !s.id.startsWith
 beforeAll(async () => { await preloadSpotlight(); }, 60_000);
 
 describe('R-049 the next-step helper', () => {
-  it('8 h golden save: the first row is "Post 9 idle monsters", then the empty Chair, all free', () => {
+  it('8 h golden save (a loss waiting): the odds fix first, then "Post 9 idle monsters", then the empty Chair, all free', () => {
     const rows = nextSteps(fixture('8h'), NOW, TODAY);
     expect(rows.length).toBe(NEXT_STEPS_MAX);
-    expect(rows[0]).toMatchObject({ id: 'post-idle', text: 'Post 9 idle monsters', free: true, cost: 'Free', go: { staffing: true } });
-    expect(rows[1]).toMatchObject({ text: 'Seat a Director in the Chair', free: true });
+    // H1 (20261226-claude-h1-010, the lead's ruling): after a lost raid the fix that moves the odds most comes first.
+    expect(rows[0]).toMatchObject({ id: 'advice:staff', text: 'Best team: swap in stronger monsters', free: true, cost: 'Free', go: { apply: true } });
+    expect(rows[1]).toMatchObject({ id: 'post-idle', text: 'Post 9 idle monsters', free: true, cost: 'Free', go: { staffing: true } });
+    expect(rows[2]).toMatchObject({ text: 'Seat a Director in the Chair', free: true });
     expect(rows.every(r => r.free)).toBe(true);
   });
   it('never ranks a paid upgrade above a free blocker, on every golden save', () => {
@@ -81,7 +83,7 @@ describe('R-049 the next-step helper', () => {
     expect(html.match(/class="vg-next-go"/g)?.length).toBe(rows.length);
   });
   it('rows that need a pointer have one', () => {
-    const [idle] = nextSteps(fixture('8h'), NOW, TODAY);
+    const idle = nextSteps(fixture('8h'), NOW, TODAY).find(r => r.id === 'post-idle');
     expect(stepTour(idle!).map(s => s.target)).toEqual(['[data-staffing-chip]', '[data-fill-all]']);
     const [boss] = nextSteps(fixture('fresh'), NOW, TODAY);
     expect(stepTour(boss!)[0]!.target).toBe('[data-boss-room="mini"]');
