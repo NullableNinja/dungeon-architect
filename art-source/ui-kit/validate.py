@@ -180,7 +180,9 @@ redesign_files = validate_redesign(manifest['redesign'])
 assert {str(p.relative_to(root)) for p in root.rglob('*.webp')} == (
     {sheet['file'] for sheet in sheets.values()} | {entry['file'] for entry in extras.values()} | redesign_files
 )
-handbook=json.loads((root.parents[1]/'src/v04/content/handbook.json').read_text())
+# v1.0 S6 (bundle budget): handbook.json is kept as two files in content/help/ (text, then pages); together they are one handbook.
+_help=root.parents[1]/'src/v04/content/help'
+handbook={**json.loads((_help/'handbook-text.json').read_text()), **json.loads((_help/'handbook-pages.json').read_text())}
 text_ids={
  # v1.0 B7 (docs/43 C6): the Town, Package C, board shapes, Arrange posts, the Competitor Analysis meta and Package A pages.
  'pages':('raids forks alarm stations traps cards loot managers promotion blacksmith autopilot tavern crew forge treasury'.split()+'town branch_offices silent_partners board_shapes staffing_board intel_division market_research contract_terms hall_of_records stars hostile_takeover overtime_shifts'.split(),{'title':32,'body':420,'example':160}),

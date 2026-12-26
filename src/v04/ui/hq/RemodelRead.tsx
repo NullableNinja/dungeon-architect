@@ -17,7 +17,7 @@ import type { Act } from '../act';
 import { BoardStage } from '../board/BoardStage';
 import { Chip, ChipRow, KitButton } from '../kit';
 import { RemodelEmblem } from '../art05';
-import { GATE_NAME, bestFix, fixOptions, raidRead, scoreFix, staffFix, type RaidRead, type ScoredFix, type StaffFix } from './remodelRead';
+import { GATE_NAME, bestFix, fixBlockReason, fixOptions, raidRead, scoreFix, staffFix, type RaidRead, type ScoredFix, type StaffFix } from './remodelRead';
 import { planBestTeam } from '../../engine/boardStaff';
 import type { NavTarget } from '../rooms';
 import './remodel.css';
@@ -104,7 +104,8 @@ export function RemodelRead({ company: c, act, n, onEdit, onClose, onGo }: { com
           const on = !!s && s.id === chosen?.id;
           return <li key={o.id}><button type="button" className={`rm-opt ds-press${on ? ' is-on' : ''}`} data-option={o.id} data-state={state} disabled={!s} aria-pressed={on}
             onClick={() => { setPick(o.id); setShow('after'); }}>
-            <span className="rm-opt-copy"><b>{o.name}</b><small>{o.line}</small></span>
+            <span className="rm-opt-copy"><b>{o.name}</b><small>{o.line}</small>
+              {s === null && <small className="rm-opt-why" data-why>{fixBlockReason(c, n, o)}</small>}</span>
             <span className="rm-opt-end">{s === undefined ? 'Testing…' : s === null ? 'Not possible now' : <><b>{s.won} of {s.raids}</b><small>{costText(s)}</small></>}</span>
           </button></li>;
         })}</ul>
