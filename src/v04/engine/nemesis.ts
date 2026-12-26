@@ -136,6 +136,19 @@ export function nemesisHeroes(heroes: Hero[], beaten: number, counter?: NemesisC
 }
 
 // ---------- what it says ----------
+/**
+ * The leader's mid-raid aside, one per raid against it in turn (v1 W7 line-pool rule: no line repeats within a
+ * session). Indexed by the raids it has played (met + beaten + escaped), so a run of retries walks the list.
+ */
+const NEMESIS_MID: readonly ((leader: string) => string)[] = [
+  l => `${l} is noting the boss room on the inspection form.`,
+  l => `${l} has found a second clipboard and is using both.`,
+  l => `${l} is photographing your fire exits. All of them.`,
+  l => `${l} is measuring the corridor against the notes from last time.`,
+  l => `${l} asks who signed off on the traps, and writes the answer down.`,
+  l => `${l} is timing your crew with a stopwatch.`,
+];
+export const nemesisMidLine = (leader: string, raids: number) => NEMESIS_MID[((Math.floor(raids) % NEMESIS_MID.length) + NEMESIS_MID.length) % NEMESIS_MID.length]!(leader);
 export interface NemesisLines { intro: string; goal: string; midLine: string; heroesWin: string; heroesLose: string }
 /** The party's lines for this visit, from what it remembers. */
 export function nemesisLines(c: Pick<CompanyState, 'seed' | 'nemesis'>, retry: boolean): NemesisLines {
@@ -148,7 +161,7 @@ export function nemesisLines(c: Pick<CompanyState, 'seed' | 'nemesis'>, retry: b
   else intro = `We took gold from Dungeon ${last.dungeon}. The receipt is attached.`;
   return {
     intro, goal: `${id.name} has opened another inspection.`,
-    midLine: `${id.leader} is noting the boss room on the inspection form.`,
+    midLine: nemesisMidLine(id.leader, (s?.met ?? 0) + (s?.beaten ?? 0) + (s?.escaped ?? 0)),
     heroesWin: 'We’ll file the receipt and see you at the next dungeon.',
     heroesLose: (s?.beaten ?? 0) >= 2 ? 'Put this dungeon on the standing agenda.' : 'Add a follow-up to the agenda.',
   };

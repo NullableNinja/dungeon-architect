@@ -11,4 +11,4 @@ HOURS=${HOURS:-40}
 OUT=${OUT:-tools/sim/out/econv2}
 JOBS=${JOBS:-4}
 for v in $VARIANTS; do for p in $PLAYERS; do for s in $SEEDS; do echo "$v $p $s"; done; done; done |
-  xargs -P "$JOBS" -L 1 bash -c 'f="'"$OUT"'/$0__$1__$2.json"; [ -s "$f" ] && exit 0; ECON2_STUDY=1 ECON2_VARIANT=$0 ECON2_PLAYER=$1 ECON2_SEED=$2 ECON2_HOURS='"$HOURS"' ECON2_OUT='"$OUT"' npx vitest run --config tools/sim/vitest.config.ts tools/sim/proposals/economy-v2/econv2.sim.ts 2>&1 | grep -E "best D|FAIL|Error" || true'
+  xargs -P "$JOBS" -L 1 bash -c 'f="'"$OUT"'/$0__$1__$2.json"; [ -s "$f" ] && exit 0; ECON2_FEATURES='"${ECON2_FEATURES:-}"' ECON2_STUDY=1 ECON2_VARIANT=$0 ECON2_PLAYER=$1 ECON2_SEED=$2 ECON2_HOURS='"$HOURS"' ECON2_OUT='"$OUT"' npx vitest run --config tools/sim/vitest.config.ts tools/sim/proposals/economy-v2/econv2.sim.ts 2>&1 | grep -E "best D|FAIL|Error" || true'

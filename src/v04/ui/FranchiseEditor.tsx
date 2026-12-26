@@ -370,7 +370,7 @@ function RemodelEditor({ company, act, n, onClose, endless }: { company: Company
   // Memoised so a drag's hover changes (badge, ghost chip) never re-render the tray or the sheet (its designed plans
   // replay engine edits to count synergies).
   const trayRow = useMemo(() => (
-        <div className="v8-tray-row" tabIndex={0} aria-label="Components">
+        <div className="v8-tray-row" tabIndex={0} aria-label="Components" data-scroll-x>
           {COMPONENTS.map(component => <TrayItem key={component.id} company={draft} d={d} component={component} slot={tile?.kind === 'corridor' ? selected : null} locked={locked}
             onBuy={slot => { setSelected(null); push({ op: 'buy', id: component.id, slot }); }}
             pickUp={() => pickComponent(component.id)} carried={!!carry && !('from' in carry.what) && carry.what.component === component.id} />)}
