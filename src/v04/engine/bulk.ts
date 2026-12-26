@@ -4,7 +4,7 @@ import { gearDef } from './content';
 import { stationedIn } from './dungeon';
 import { hireCostFor } from './roster';
 import { deskCount, idleMonsters, monsterPower, staffAll } from './staffing';
-import { GEAR_MAX_LEVEL } from './data';
+import { gearLevelCapFor } from './caps'; // v1 E8 caps (level 100 while off)
 import { autoEquip } from './equip';
 import { chestPrice, CHESTS, openChest, type ChestId } from './treasury';
 import { SLOTS, type ItemInstance, type MonsterInstance, type Slot } from './types';
@@ -108,7 +108,7 @@ export function optimiseFor(c: CompanyState, uid: string): { company: CompanySta
  */
 export function planForge(c: CompanyState, size: BulkSize, opts: ForgeOptions = {}): ForgePlan & { company: CompanyState } {
   const opt = opts.optimise ? (opts.owner === undefined ? optimise(c) : optimiseFor(c, opts.owner)) : { company: c, swaps: 0 };
-  const worn = wornInOrder(opt.company, opts.owner).filter(i => i.level < GEAR_MAX_LEVEL);
+  const worn = wornInOrder(opt.company, opts.owner).filter(i => i.level < gearLevelCapFor(opt.company, i));
   const have = { bones: opt.company.bones ?? 0, gold: opt.company.gold };
   const steps: string[] = [], touched = new Set<string>();
   let bones = 0, gold = 0;
@@ -122,7 +122,7 @@ export function planForge(c: CompanyState, size: BulkSize, opts: ForgeOptions = 
       for (const i of worn) {
         if (steps.length >= cap) break;
         const lv = level.get(i.uid)!;
-        if (lv >= GEAR_MAX_LEVEL) continue;
+        if (lv >= gearLevelCapFor(opt.company, i)) continue;
         const cost = levelItemCost({ level: lv, rarity: i.rarity });
         if (bones + cost.bones > have.bones || gold + cost.gold > have.gold) continue;
         bones += cost.bones; gold += cost.gold; level.set(i.uid, lv + 1); steps.push(i.uid); touched.add(i.uid); progress = true;

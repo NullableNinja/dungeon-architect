@@ -13,6 +13,11 @@
   .hb-flash.is-live { background: var(--surface-note); box-shadow: inset 4px 0 0 var(--role-action), inset 0 0 0 1px var(--v9-note-dk), var(--lift-2); }
   .hb-coffee { display: grid; grid-template-columns: 36px 1fr; gap: var(--s2); align-items: center; }
   .hb-coffee img { width: 36px; height: 36px; }
+  .hb-place { grid-template-columns: 72px 1fr; }
+  .hb-place > img { width: 72px; height: 72px; }
+  .k-tile.hb-step > img.ds-art { width: 44px; height: 44px; }
+  .hb-mini { width: 64px; height: 8px; }
+  .hb-live { box-shadow: inset 4px 0 0 var(--role-action), inset 0 0 0 1px var(--edge); }
   .hb-sum { display: grid; gap: var(--s2); width: 100%; max-width: 320px; }
   .hb-sum .k-row { background: rgb(255 250 240 / .95); }
   .k-ceremony-body .hb-sum .k-row img { width: 44px; height: 44px; }
@@ -33,35 +38,30 @@ window.ROOM = {
     const step = EV.stepAt(d.bp); const done = step >= 30;
     const into = done ? 1 : (d.bp - (EV.cum[step - 1] || 0)) / EV.track[step].cost;
     const nextS = EV.track[Math.min(step, 29)];
-    const strip = EV.track.slice(Math.max(0, Math.min(step - 2, 25)), Math.max(0, Math.min(step - 2, 25)) + 5).map((s) =>
-      `<span class="ev-step${s.n <= step ? ' is-done' : ''}${s.n === step + 1 ? ' is-next' : ''}${s.big ? ' is-big' : ''}">${K.icon(EV.stepIcon(s), '')}${s.n}</span>`).join('');
+    const first = Math.max(0, Math.min(step - 2, 26));
+    const strip = EV.track.slice(first, first + 4).map((s) =>
+      `<button type="button" class="k-tile ds-press hb-step${s.n <= step ? ' is-dim' : ''}" aria-pressed="${s.n === step + 1}" data-goto-room="../track/index.html#${state === '20h' ? '20h' : '3h'}" aria-label="Step ${s.n}: ${EV.reward(s, d, K)}${s.n <= step ? ', claimed' : ''}">${K.icon(EV.stepIcon(s), '')}<span class="k-tile-name">Step ${s.n}</span><span class="k-tile-meta">${s.n <= step ? 'Claimed' : K.fmt(EV.cum[s.n - 1]) + ' BP'}</span></button>`).join('');
     const daysLeft = 7 - d.dayN;
     const flash = d.drill
-      ? `<button type="button" class="hb-flash is-live ds-press" data-goto-room="../board/index.html#drill">${K.icon(EV.icon.drill, '')}<span><b class="k-row-t">Fire Drill · now</b><span class="k-row-m">Corners pay ×3 · 38 min left</span></span><span class="ds-btn ds-btn--secondary">Board</span></button>`
-      : `<div class="hb-flash">${K.icon(EV.icon.drill, '')}<span><b class="k-row-t">Fire Drill · Thu 16:00</b><span class="k-row-m">1 hour · missed it? a Rain Check waits</span></span><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="hb-rain">Info</button></div>`;
-    const season = `<button type="button" class="ev-season ds-press" data-goto-room="${EV.season.shop}" aria-label="Season ${EV.season.n}, ${EV.season.name}, week ${d.week} of 7. Open the season pass">${K.icon(EV.icon.binder, '', 'ds-art')}<span><b>${EV.season.name}</b><br>Week ${d.week} of 7 · Payroll Track</span><span class="ev-bar ev-bar--time"><i style="--v:${(d.week / 7).toFixed(2)}"></i></span></button>`;
-    const body = `<div class="k-scroll" style="display:grid;gap:12px;padding-top:4px">${season}
-      <button type="button" class="ev-banner ds-press" data-goto-room="../track/index.html#${state === '20h' ? '20h' : '3h'}" aria-label="${ev.name}: open the track">
-        <span class="ev-tape"></span>${K.icon(EV.icon[ev.icon], '')}
-        <span><span class="ds-cap-label">${ev.kind}</span><h2>${ev.name}</h2><p>${ev.line}</p></span></button>
-      <div class="ev-card">
-        <div class="ev-meter"><div class="ev-meter-row"><span>Step ${K.frac(step, 30)}</span><b>${K.fmt(d.bp)} BP</b></div><div class="ev-bar"><i style="--v:${into.toFixed(3)}"></i></div>
-        <div class="ev-meter-row"><span>${done ? 'Track done · overflow envelopes every 600 BP' : 'Next: ' + EV.reward(nextS, d, K)}</span><span>${done ? '' : K.fmt(EV.track[step].cost - Math.round(into * EV.track[step].cost)) + ' BP to go'}</span></div></div>
-        <div class="ev-steps" aria-label="Track steps near you">${strip}</div>
-        <div class="ev-meter"><div class="ev-meter-row"><span>Week</span><span>${daysLeft ? daysLeft + ' days left · ends Sun midnight' : 'Last day'}</span></div><div class="ev-bar ev-bar--time"><i style="--v:${(d.dayN / 7).toFixed(2)}"></i></div></div>
-      </div>
-      <div class="ev-two">
-        <button type="button" class="ev-tilebtn ev-rel ds-press" data-goto-room="${ev.gameHref}#${state === '20h' ? '20h' : '3h'}">${K.icon(EV.icon.shred, '')}<span><b>${ev.game}</b><small>${d.tickets} Raffle Tickets</small></span>${d.tickets ? '<i class="ds-badge ds-badge--count">' + d.tickets + '</i>' : ''}</button>
-        <button type="button" class="ev-tilebtn ds-press" data-goto-room="../binder/index.html#${state === '20h' ? '20h' : '3h'}">${K.icon(EV.icon.binder, '')}<span><b>Swag Binder</b><small>Season album ${K.frac(d.binder, 36)}</small></span></button>
-      </div>
-      ${flash}
-      <div class="ev-card hb-coffee">${K.icon(EV.icon.redtape, '')}<div class="ev-meter"><div class="ev-meter-row"><span>Event Red Tape · the Multiplier and nudges</span><b>${d.coffee} of 60</b></div><div class="ev-bar ev-bar--coffee"><i style="--v:${(d.coffee / 60).toFixed(2)}"></i></div><div class="ev-meter-row"><span>+20 a day during events, even when you're away</span><span>${d.coffee >= 60 ? 'Full' : ''}</span></div></div></div>
-    </div>`;
+      ? `<button type="button" class="k-row ds-press hb-live" data-goto-room="../board/index.html#drill">${K.icon(EV.icon.drill, '')}<span><b class="k-row-t">Fire Drill · now</b><span class="k-row-m">Corners pay ×3 · 38 min left</span></span><span class="ds-btn ds-btn--outline">Board</span></button>`
+      : `<div class="k-row">${K.icon(EV.icon.drill, '')}<span><b class="k-row-t">Fire Drill · Thu 16:00</b><span class="k-row-m">1 hour · Rain Check if missed</span></span><button type="button" class="ds-btn ds-btn--outline ds-press" data-open="hb-rain">Info</button></div>`;
     const job = d.job[0] >= d.job[1]
-      ? { kicker: "Today's Job · done", title: 'Claim 400 BP and 5 Red Tape', meta: 'Shred Week only · a new one tomorrow', go: 'Claim', img: EV.icon.job }
-      : { kicker: "Today's Job · in the Memo", title: `Land on 8 Confidential bins · ${d.job[0]} of 8`, meta: '400 BP · 5 Red Tape · Shred Week only', go: 'Defend', img: EV.icon.job };
-    let html = `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Events', "This week's event, today's job and your prizes")}${body}` +
-      `<div class="k-dock">${K.next({ ...job, attrs: job.go === 'Claim' ? 'data-act="claimJob"' : 'data-goto-room="../board/index.html#3h"' })}</div></section></div>${K.bar('town', { badges: { town: 'dot' }, defend: { sub: 'D' + d.d, compact: !!d.finale } })}</div>`;
+      ? `<button type="button" class="k-row ds-press" data-act="claimJob">${K.icon(EV.icon.job, '')}<span><b class="k-row-t">Today's Job · done</b><span class="k-row-m">400 BP · 5 Red Tape</span></span><span class="ds-btn ds-btn--secondary">Claim</span></button>`
+      : `<button type="button" class="k-row ds-press" data-goto-room="../board/index.html#3h">${K.icon(EV.icon.job, '')}<span><b class="k-row-t">Today's Job · ${d.job[0]} of 8</b><span class="k-row-m">Land on bins · 400 BP</span></span><span class="ds-btn ds-btn--outline">Defend</span></button>`;
+    const body = `<div class="k-scroll" style="display:grid;gap:12px;padding-top:12px">
+      <div class="k-place hb-place">${K.icon(EV.icon[ev.icon], '')}<div><span class="ds-cap-label">${ev.kind} · ${daysLeft ? daysLeft + ' days left' : 'last day'}</span><h2>${ev.name}</h2><p class="k-why">${ev.line}</p></div></div>
+      <div class="ev-meter"><div class="ev-meter-row"><span>Step ${K.frac(step, 30)} · ${done ? 'track done, envelopes every 600 BP' : 'next: ' + EV.reward(nextS, d, K)}</span><b>${K.fmt(d.bp)} BP</b></div><div class="ev-bar"><i style="--v:${into.toFixed(3)}"></i></div></div>
+      <div class="k-grid">${strip}</div>
+      ${job}${flash}
+      <div class="k-row">${K.icon(EV.icon.redtape, '')}<span><b class="k-row-t">Red Tape ${d.coffee} of 60</b><span class="k-row-m">Multiplier and nudges · +20 a day</span></span><span class="ev-bar ev-bar--coffee hb-mini"><i style="--v:${(d.coffee / 60).toFixed(2)}"></i></span></div>
+    </div>`;
+    const primary = d.tickets
+      ? `<button type="button" class="ds-btn ${d.finale ? 'ds-btn--outline' : 'ds-btn--primary'} ds-press k-stack" data-goto-room="${ev.gameHref}#${state === '20h' ? '20h' : '3h'}">${ev.game}<span class="k-btn-sub">1 Raffle Ticket a play</span></button>`
+      : `<button type="button" class="ds-btn ds-btn--outline ds-press" data-goto-room="../board/index.html#3h">Earn tickets</button>`;
+    const tabs = K.tabs([['.', 'This week'], ['../track/index.html#' + (state === '20h' ? '20h' : '3h'), 'Track'], ['../binder/index.html#' + (state === '20h' ? '20h' : '3h'), 'Album']], '.', 'data-goto-room');
+    let html = `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['souls', d.souls] })}${K.titlebar('Town', 'Events', { backHref: '../../lane1/town/index.html' })}<div class="ds-body-host k-titled"><section class="k-room">${tabs}` +
+      `<div class="k-toolrow"><span class="k-grow">Season ${EV.season.n} · week ${d.week} of 7</span><button type="button" class="ds-btn ds-btn--outline ds-press" data-goto-room="${EV.season.shop}">Season pass</button></div>${body}` +
+      K.footbar(`${d.tickets} <small>Raffle Tickets</small>`, primary) + `</section></div>${K.bar('town', { badges: { town: 'dot' }, defend: { sub: 'D' + d.d, compact: !!d.finale } })}</div>`;
     html += K.sheet('hb-rain', 'Fire Drill', `<p class="k-why">Once a week, for one hour, every corner on your newest board pays ×3 BP and every event sticker drops a ticket stub.</p><p class="k-why" style="margin-top:8px">Missed it? You get a Rain Check: start your own Fire Drill hour any time before Sunday midnight.</p>`, { half: true });
     if (d.finale) html += `<div class="k-ceremony ev-pop" id="hb-fin" role="dialog" aria-label="Shred Week finale"><button type="button" class="ds-btn ds-btn--ghost k-skip ds-press" data-act="skipFin" style="color:var(--text-on-dark)">Skip</button>
       <div class="k-ceremony-body">${K.icon(EV.icon.legendary, '')}<h2>Shred Week filed</h2><p class="ev-dark-why">30 of 30 steps · 13,400 BP · 41 drops in the Shredder</p>
@@ -78,7 +78,7 @@ window.ROOM = {
   before: { fresh: 'town-fresh.webp', '3h': 'town-3h.webp', '20h': 'town-20h.webp' },
   notes: {
     confusing: ['Five recurring systems on four clocks: Daily Briefing (local day), Market Research dailies (UTC day), Special Projects tickets (UTC day, cap 3), Board Meeting envelopes (12 h), the active-play streak (30 min). AUDIT F-02 (hidden to-dos) and Tommy: "the game is confusing".', 'Nothing rotates weekly or by season, so there is no reason to come back on Monday and nothing makes an individual roll matter.'],
-    changed: ['The merge map (LANGUAGE §2b) puts the dailies in the Memo from the Board and Special Projects in the Endless Dungeon; this hub is only what rotates.', 'Season strip on top: Season 1 of 7 weeks, links to the pass in shop/ (doc 73); events never sell.', 'ONE weekly headline event with a visible 30-step track (M11) and one mini-game; one flash card at a time (C9).', 'The event Red Tape tray: +20 a day during events, holds 3 days (Priya rules 2–3); it pays for the Multiplier and nudges.', 'The Sunday finale answers what happened (takings), why (steps, drops) and what next (next week) in order (C10).'],
+    changed: ['The merge map (LANGUAGE §2b) puts the dailies in the Memo from the Board and Special Projects in the Endless Dungeon; this hub is only what rotates.', 'Season strip on top: Season 1 of 7 weeks, links to the pass in shop/ (doc 73); events never sell.', 'ONE weekly headline event with a visible 30-step track (M11) and one mini-game; one flash card at a time (C9).', 'The event Red Tape tray: +20 a day during events, holds 3 days (Priya rules 2–3); it pays for the Multiplier and nudges.', 'The Sunday finale answers what happened (takings), why (steps, drops) and what next (next week) in order (C10).', 'v2 skin (Tommy\'s mock-ups, LANGUAGE §6b): title bar "‹ Town · Events", paper tabs This week / Track / Album, a tool row with the season and an outlined Season pass, the headline as a place card, gold-framed step tiles, and a footer with the count of Raffle Tickets and ONE deep-red primary (play the mini-game).'],
     taps: [['See Today\'s Job', 2, 1], ['Open the mini-game', '—', 2], ['See event progress', '—', 1], ['See the season pass', '—', 1]],
     perf: { before: { dom: 0, longTaskMs: 0, imageKB: 0 }, after: { dom: 0, longTaskMs: 0, imageKB: 0 }, note: 'New room: no live before. After numbers: see the live checks table.' },
     tommy: [

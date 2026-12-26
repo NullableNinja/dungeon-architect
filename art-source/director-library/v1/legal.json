@@ -2,7 +2,7 @@
   "dungeon": {
     "id": "legal",
     "name": "Hall of Litigation",
-    "description": "A courtroom buried in a law library where every appeal leads to another tied bundle of contracts.",
+    "description": "A courtroom in a law library. Follow the red ribbon to the next appeal.",
     "lordName": "Archbarrister Clauseworth Hexwrit",
     "managerName": "Paralegal Mumsby Quillfeather",
     "managerTitle": "Clerk of Appeals",

@@ -3,12 +3,14 @@ import { PAGE_IDS, claimablePages, pageProgress, type AlbumPageId } from './albu
 import { awaySummary } from './away';
 import { BUYOUT, buyoutShares, deepestCleared } from './buyout';
 import type { CompanyState } from './company';
+import { rankCapped } from './caps'; // v1 E8 caps
 import { CONTENT, monsterText } from './content';
 import { themeText, trapText } from './content05';
 import { MAX_RANK } from './data';
 import { dungeonName, managerCost, reviewRaids } from './data05';
 import { ensureDaily, claimableCount, type DailyObjective } from './daily';
 import { capacity, postOf, raidsToClear, tileUpgradeCost, type DungeonState } from './dungeon';
+import { endlessHolds } from './endless/hold'; // E2
 import { FIRST_SESSION, isInterim } from './firstSession';
 import { attributeCost, canPromote, rankCap } from './economy';
 import { abbreviate } from './format';
@@ -65,7 +67,7 @@ function paidOptions(c: CompanyState, d: DungeonState): Goal[] {
   // Merger: three of a type and rarity that can still be merged.
   const groups = new Map<string, string[]>();
   for (const m of c.monsters) {
-    if (m.keepLoadout || lockedByRaid(c, m.uid) || !promotionTarget(monsterRarity(m))) continue;
+    if (m.keepLoadout || lockedByRaid(c, m.uid) || !promotionTarget(monsterRarity(m), c)) continue; // v1 E8: c = the caps
     const key = `${m.type}|${monsterRarity(m)}`;
     groups.set(key, [...(groups.get(key) ?? []), m.uid]);
   }
@@ -96,7 +98,7 @@ export function nowGoal(c: CompanyState, now: number): Goal {
   if (c.tavern.candidates.length > 0 && hirePrice(c) === 0) return { id: 'free-hire', text: 'Hire a monster', detail: 'Free', free: true, go: { tab: 'hire' } };
   const d = frontierOf(c);
   // Idle monsters and an open boss-room desk: posting them costs nothing.
-  const idle = c.monsters.filter(m => !postOf(c, m.uid));
+  const idle = c.monsters.filter(m => !postOf(c, m.uid) && !endlessHolds(c, m.uid)); // E2: held by the Endless Dungeon is not idle
   if (idle.length && !(c.raid?.dungeon === d.n && c.raid.stage === 'battle')) {
     const gate = BOSS_GATES.slice().reverse().find(k => d.bosses[k].length < capacity(d, { kind: 'boss', gate: k }, c));
     if (gate) {
@@ -104,7 +106,7 @@ export function nowGoal(c: CompanyState, now: number): Goal {
       return { id: `post:${d.n}:${gate}`, text: `Post ${who}`, detail: `to the ${GATE_NAME[gate]}`, free: false, cost: 0, go: { gate, n: d.n } };
     }
   }
-  if (c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank)) {
+  if (c.rank < MAX_RANK && canPromote(c.attributes, c.rank) && c.counters.raidsWon >= reviewRaids(c.rank) && !rankCapped(c) /* v1 E8 */) {
     return { id: 'promote', text: 'File for promotion', detail: `to rank ${c.rank + 1}`, free: false, cost: 0, go: { tab: 'company' } };
   }
   const options = paidOptions(c, d).sort((a, b) => a.cost! - b.cost!);
