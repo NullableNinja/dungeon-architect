@@ -6101,3 +6101,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - 19 streams, each with one session, one branch and owned paths: kit and shell, economy, six room streams, six features, four quality and art streams, live bugs;
   - the lead-owned files, the save-slice and switch rules, the gates, and the order.
 - Adds the decision row to doc 43, and the `claude/v1-build` branch at this commit. [Work log](worklogs/claude/20261226-claude-v1-build-001.md).
+
+<!-- change: 20261226-claude-v0310-live-001 -->
+### 20261226-claude-v0310-live-001 — v0.31.0 verified live
+- Date: 2026-12-26 (America/Chicago); actor: Claude; task: V0.31.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages e6bfdf0 (bundle index-BLNAExyB.js) after 60 s. Live phone smoke: 155 passed .
