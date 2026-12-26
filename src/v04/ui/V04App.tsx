@@ -72,7 +72,7 @@ import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
-import { introActive, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6
+import { introActive, introAllows, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6; introTabVisible: K1)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
 import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0 W4 R-023
@@ -409,7 +409,8 @@ export function V04App() {
   useEffect(() => { if (needsAnyBaseline(company)) setState(cur => ({ ...cur, company: baselineUnlocks(cur.company) })); }, [company]); // v1.0 B7: and the explain-only memos
   // The "New department opened" memo waits for a calm moment: no raid on screen, no statement, no tour, no other
   // drawer or overlay. It shows every department that opened since the last memo, then files them as read.
-  const pending = raidMode ? [] : pendingAnnouncements(company); // the memo never shows over a raid (`calm` below)
+  // E6 (via S6): during the Dungeon 1 walkthrough the unlock memo waits (it is the only guide voice; hidden means absent).
+  const pending = raidMode || !introAllows(company, 'unlock_memos') ? [] : pendingAnnouncements(company); // the memo never shows over a raid (`calm` below)
   const pendingKey = pending.join(',');
   const drawerOpen = useAnyDrawerOpen();
   const [memo, setMemo] = useState<FeatureId[]>([]);
