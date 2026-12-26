@@ -239,3 +239,34 @@ In this container Playwright's own browser download is missing, so the phone smo
   orchestrator, see [rv2-prototype-audit.md](rv2-prototype-audit.md).
 - Make the memory probe tap through the collect gate, and run 30 minutes on 3 h and 20 h.
 - A low-end Android profile (6× CPU, Slow 4G) at the native-packaging gate.
+
+## 12. Re-measure: v0.32.0 (`8242518`, the first Redesign v2 rooms)
+
+Same machine and method as §3, measured right after the v0.31.0 runs. Medians of 3 runs, at 4× CPU.
+
+| | fresh: v0.31.0 → v0.32.0 | 20 h: v0.31.0 → v0.32.0 |
+|---|---|---|
+| First contentful paint | 184 → 172 ms | 160 → 196 ms |
+| **Defend ready** | 620 → 620 ms | **744 → 917 ms (+23%)** |
+| Longest start-up task | 217 → 305 ms | 339 → 409 ms |
+| **Defend tap: task (frame)** | 145 (198) → 144 (197) | **143 (298) → 214 (407)**, runs 206, 245, 214 |
+| Dungeons, first open | 211 → 172 | 0 → 0 |
+| Crew | 53 → 0 | 88 → 104 |
+| Gear | 0 → 0 | 188 → 115 |
+| Company HQ | 0 → 0 | 53 → 74 |
+| Back to the Town | 62 → 0 | 99 → 123 |
+| Raid: long tasks · longest | 4 · 154 → 10 · **235 ms** (one battle task) | **31 · 86 → 61 · 132 ms** |
+| Raid board step: fps · p95 frame | 58 · 16.8 → 56 · 33.2 | **49 · 33.4 → 45 · 49.9** |
+
+**The e2e budget passes on v0.32.0**, twice, at DPR 3. The longest raid-step task was 86 and 75 ms (fresh) and 86 and
+68 ms (20 h). The 20 h Defend tap's task before the raid opens rose to **240–400 ms**.
+
+**Regressions, for the owners**
+- **R-1, S2 (raid HUD) and K1 (shell).** On 20 h, the Defend tap and the raid board are slower: Defend task +50%, board
+  long tasks ×2, board p95 frame 33 → 50 ms. The raid HUD (`raidHud.css`, new) and the v2 shell are the changed code on
+  that path. Profile the 20 h Defend tap and board.
+- **R-2, K1 and S7.** Defend ready on 20 h is +170 ms and the longest start-up task +70 ms. The v2 kit CSS is in the entry
+  (+8.2 KB gzip, §9), and the Town A4 loads first.
+- **R-3, S2.** A single 235 ms battle task in the fresh raid, in one run only. The e2e budget's 60 s window from fresh
+  ends before the battle, so it would not catch this. Watch it.
+- **Better:** first opens of Crew, Gear (20 h) and Dungeons (fresh).

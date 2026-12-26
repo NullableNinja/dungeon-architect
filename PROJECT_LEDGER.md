@@ -6475,3 +6475,15 @@ Each commit must include at least one new change marker. Include date/time with 
   - e2e perf-budget 2/2 (phone).
 - [Work log](worklogs/claude/20261226-claude-v1-q3-001.md).
 
+<!-- change: 20261226-claude-v1-q3-002 -->
+### 20261226-claude-v1-q3-002 — Q3: v0.32.0 re-measured against the v0.31.0 baseline
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. Branch `claude/v1-q3`. [Baseline §12](docs/qa/v1/perf-a11y-baseline.md).
+- **20 h, 4× CPU:**
+  - Defend ready 744 → 917 ms;
+  - the Defend tap's task 143 → 214 ms;
+  - long tasks in a raid 31 → 61; board step p95 frame 33 → 50 ms.
+- **Fresh:** Defend ready unchanged at 620 ms. One run had a 235 ms battle task.
+- **Budgets:** the e2e perf budget passes on v0.32.0, twice. The longest raid-step task was 86 ms.
+- **Reported:** R-1 (S2 and K1), R-2 (K1 and S7), R-3 (S2), through the lead.
+- [Work log](worklogs/claude/20261226-claude-v1-q3-001.md).
+
