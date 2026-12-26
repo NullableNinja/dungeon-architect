@@ -66,43 +66,43 @@
     {
       "id": "callcentre",
       "name": "The Hold Line",
-      "description": "An endless call centre where the company has kept the same customers waiting for centuries.",
+      "description": "Cubicle after cubicle. The first caller is still waiting for a supervisor.",
       "lordName": "Duchess Queuella Holdwell",
       "managerName": "Barry Headsett",
       "managerTitle": "Team Leader, Inbound",
-      "managerLine": "Calls are recorded for training purposes. Mine."
+      "managerLine": "This call may be used to train my replacement."
     },
     {
       "id": "servers",
       "name": "The Server Pits",
-      "description": "A basalt server farm cooled by a lava loop. The blinking racks never get a day off.",
+      "description": "A lava loop cools the server racks. The helpdesk closed the ticket about the heat.",
       "lordName": "Lord Rootkit Vexbyte",
       "managerName": "Ticket Gremlin #404",
       "managerTitle": "Helpdesk Lead",
-      "managerLine": "It works on my machine."
+      "managerLine": "It works on my machine. Put that in the ticket."
     },
     {
       "id": "hr",
       "name": "Inhuman Resources",
-      "description": "A rose-carpeted office where every complaint has a file and every file can file a complaint.",
+      "description": "Onboarding and complaints share a rose-carpeted corridor. The complaints queue is faster.",
       "lordName": "Madame Grievance Thornquill",
       "managerName": "Doris Formwell",
       "managerTitle": "Onboarding Coordinator",
-      "managerLine": "Welcome aboard. Sign here, here, and in blood here."
+      "managerLine": "Welcome aboard. Initial the form before the blood dries."
     },
     {
       "id": "marketing",
       "name": "The Brand Pit",
-      "description": "An ad agency in a lava cave, with blank billboards, neon paper and a stage for anything.",
+      "description": "An ad agency in a lava cave. The billboards are blank until the focus group agrees.",
       "lordName": "Vicereine Spinwell Glossmaw",
       "managerName": "Kip Hashtagg",
       "managerTitle": "Social Media Imp",
-      "managerLine": "Smile. You're content now."
+      "managerLine": "Look into the camera. We’ve already booked the advert."
     },
     {
       "id": "legal",
       "name": "Hall of Litigation",
-      "description": "A courtroom buried in a law library where every appeal leads to another tied bundle of contracts.",
+      "description": "A courtroom in a law library. Follow the red ribbon to the next appeal.",
       "lordName": "Archbarrister Clauseworth Hexwrit",
       "managerName": "Paralegal Mumsby Quillfeather",
       "managerTitle": "Clerk of Appeals",
@@ -111,11 +111,11 @@
     {
       "id": "executive",
       "name": "The Executive Floor",
-      "description": "A penthouse above the lava lake, with a private lift, immaculate carpet, and an unread pile of memos.",
+      "description": "The private lift opens on the lava lake, the putting green and a pile of unread memos.",
       "lordName": "Lord Tarquin Gilt-Hornsby",
       "managerName": "Ms Pennywhistle Sharpe",
       "managerTitle": "Executive Assistant",
-      "managerLine": "He's in a meeting. He is always in a meeting."
+      "managerLine": "He’s in a meeting. I can decide for him."
     }
   ]
 }
