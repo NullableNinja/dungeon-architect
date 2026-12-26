@@ -10014,3 +10014,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - seller 63.5%.
 - The econ sim takes `ECON2_FEATURES`.
 - Gates: tsc 0; vitest 3684 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-021.md).
+
+<!-- change: 20261226-claude-v1-i2-044 -->
+### 20261226-claude-v1-i2-044 — I2 wiring: merge E1b hero step x1.53
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E1b `c27bf9b` (lead ruling #4: late hero step back to ×1.53 behind the switch; never-seller wall 48.8% / 49.8% over its 45% floor with both switches on). Gates: tsc 0; vitest 270 files / 3686 passed / 225 skipped / 7 todo / 0 failed (a first run under e2e load timed out help-hub and v092-saves-safety; both pass alone 67/67 and in the clean rerun); LONG_GUARDS 69 passed. Phone e2e at 7b3097f (= v1-build 63ad545): 83/84 normal and 82 + 1 skip / 84 preview; the one failure in each is Q3's new perf-budget.e2e.mjs (no main-thread task over 200 ms at 4× CPU), which still fails run alone (20h raid) in this container: reported to the lead and Q3 as likely environment-bound. [Work log](worklogs/claude/20261226-claude-v1-i2-044.md).
