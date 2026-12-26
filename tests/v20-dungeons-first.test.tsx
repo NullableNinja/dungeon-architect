@@ -208,6 +208,28 @@ describe('staffing on the Dungeons board', () => {
     armed = true; reactAct(() => commit.click());
     expect(latest.gold).toBe(before + 777);
   });
+  // REX29-01 (docs/audits/2026-12-26-v029-final-qa.md): after Best team, a staffing change by another path (the goal's
+  // "Post all idle", here the engine's staffAll) left "Undo · Best team" up, and tapping it pulled monsters out of posts
+  // the later change had filled. Undo now goes away once the posts change by another path.
+  it('REX29-01 Undo goes away when the posts change by another path after it', () => {
+    const c = golden();
+    let outside: Act | null = null;
+    function UndoHost() {
+      const [x, setX] = useState(c);
+      latest = x;
+      const act: Act = (fn => setX(y => fn(y))) as Act;
+      outside = act;
+      return <HomeScreen company={x} act={act} focus={6} />;
+    }
+    latest = c; reactAct(() => root.render(<UndoHost />));
+    openTray();
+    reactAct(() => $('[data-best-team]').click());
+    expect(document.querySelector('[data-staff-undo]')).toBeTruthy();
+    const before = JSON.stringify(latest.dungeons.map(d => [d.bosses, d.rooms]));
+    reactAct(() => outside!(y => staffAll(y).company));
+    expect(JSON.stringify(latest.dungeons.map(d => [d.bosses, d.rooms]))).not.toBe(before);
+    expect(document.querySelector('[data-staff-undo]')).toBeNull();
+  });
   it('axe: nothing structural is wrong with the tray open and mid-carry', async () => {
     render(golden(), 5);
     openTray();

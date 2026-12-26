@@ -5287,3 +5287,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Cause: the whole-board button (z-index 6000) and progress rail (5000) shared a stacking context with the raid pop-ups (z-index 50), so the button covered Card Shrine / Incident Report / memo text and stayed tappable behind the modal (High).
 - Fix: `.v6-raid-mode .v5-board-viewport { isolation: isolate; }` in `system/raidroom.css`. No value or rule change.
 - Tests: new e2e `raid-room` C8-01 failed first on phone and small; raid-room 10/10 after; system lint passes. [Work log](worklogs/claude/20261226-claude-final-qa-002.md).
+
+<!-- change: 20261226-claude-final-qa-003 -->
+### 20261226-claude-final-qa-003 — REX29-01: the board's Undo goes away once posts change by another path
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, final re-check). Branch `claude/v1-final-qa`. Version unchanged.
+- Cause: the Dungeons board's Undo pill stayed after a later staffing change (e.g. the goal's Post all), and tapping it pulled monsters out of posts that change had filled (Medium).
+- Fix: the Undo remembers the posts its change left and clears when they differ (`BoardStaff.tsx`). No rule or value change.
+- Tests: new `tests/v20-dungeons-first.test.tsx` REX29-01 case failed first, 13/13 after; e2e dungeons-first + staffing-drag 18/18. [Work log](worklogs/claude/20261226-claude-final-qa-003.md).

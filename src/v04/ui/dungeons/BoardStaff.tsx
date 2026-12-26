@@ -42,7 +42,9 @@ const postFromKey = (key: string): Post | null => {
   return null;
 };
 /** A drop's Undo carries the posts' temps (the Arrange posts `undoStaff` recalls them); a plan's Undo restores guards. */
-type Undo = { label: string; snap: PostSnapshot[]; drop?: { n: number; posts: { post: Post; uids: string[]; temps: number }[] } };
+type Undo = { label: string; snap: PostSnapshot[]; drop?: { n: number; posts: { post: Post; uids: string[]; temps: number }[] }; after?: string };
+/** REX29-01: every post on every dungeon, to tell whether the posts changed after an Undo was offered. */
+const postsSig = (c: CompanyState) => JSON.stringify(c.dungeons.map(x => [x.n, x.bosses, x.rooms]));
 export const UPGRADE_SIZES: readonly BulkSize[] = ['1', '10', 'max'];
 
 export interface BoardStaff {
@@ -81,6 +83,9 @@ export function useBoardStaff({ company, act, d, open }: { company: CompanyState
   useEffect(() => setMounted(true), []);
   // A new dungeon on screen, or leaving staffing mode, puts the carried monster down (Undo stays for this dungeon only).
   useEffect(() => { setCarry(null); setHover(null); setUndo(null); }, [d.n]);
+  // REX29-01: Undo remembers the posts its own change left; once they change by another path (a goal's Post all, Crew),
+  // it would undo that change too, so it goes away.
+  useEffect(() => { if (!undo) return; const sig = postsSig(company); if (undo.after === undefined) setUndo({ ...undo, after: sig }); else if (sig !== undo.after) setUndo(null); }, [company, undo]);
   useEffect(() => { if (!open) { setCarry(null); setHover(null); } }, [open]);
   const verdicts = useMemo(() => {
     if (!carry) return null;
