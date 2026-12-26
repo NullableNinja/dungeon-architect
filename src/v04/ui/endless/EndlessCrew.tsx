@@ -15,6 +15,7 @@ import {
 import { monsterPowerOf } from '../../engine/staffing';
 import { BOSS_GATES, type MonsterInstance } from '../../engine/types';
 import type { Act } from '../act';
+import { KitButton, Panel } from '../kit';
 
 const GATE_NAME = { mini: 'Mini-boss room', mid: 'Mid-boss room', final: 'Final boss room (the Heart)' } as const;
 const nameOf = (m: MonsterInstance) => m.name ?? monsterText(m.type).name;
@@ -42,19 +43,19 @@ export function EndlessCrew({ company, act, now = Date.now() }: { company: Compa
     return <li key={uid} className="ed-crew-row" data-crew={uid}>
       <span className="ed-crew-name"><b>{nameOf(m)}</b><small>Lv {m.level} · power {power.get(uid) ?? 0}{onNotice ? ` · leaves in ${Math.max(1, Math.ceil(hours))} h` : ''}</small></span>
       {onNotice
-        ? <button type="button" className="v4-secondary" onClick={() => act(c => withdrawNotice(c, uid), 'tap')}>Keep</button>
-        : <button type="button" className="v4-secondary" onClick={() => act(c => giveNotice(c, uid, Date.now()), 'tap')}>{free && !locked ? 'Move out' : 'Give notice'}</button>}
+        ? <KitButton onClick={() => act(c => withdrawNotice(c, uid), 'tap')}>Keep</KitButton>
+        : <KitButton variant="outline" onClick={() => act(c => giveNotice(c, uid, Date.now()), 'tap')}>{free && !locked ? 'Move out' : 'Give notice'}</KitButton>}
     </li>;
   };
   return <section className="ed-crew" aria-label="Endless crew" data-endless-crew>
-    <p className="ed-rule" role="note"><b>{LOCK_RULE}</b>{free && <small> Free set-up: for the first day, moving out is instant.</small>}</p>
+    <Panel as="div" className="ed-rule" role="note"><b>{LOCK_RULE}</b>{free && <small> Free set-up: for the first day, moving out is instant.</small>}</Panel>
     {locked && <p className="v8-hint">Desks are locked during an Overtime shift. You can still give notice.</p>}
     <ul className="ed-posts">
       {posts.map(p => {
         const here = at(p), cap = capacity(d, p, company), key = postKey(p), open = desk && postKey(desk) === key;
         return <li key={key} className="ed-post" data-post={key}>
           <div className="ed-post-head"><b>{label(p)}</b><small>{here.length}/{cap} desks</small>
-            {here.length < cap && !locked && <button type="button" className="v4-primary ed-post-add" aria-expanded={!!open} onClick={() => setDesk(open ? null : p)}>{open ? 'Cancel' : 'Post a monster'}</button>}
+            {here.length < cap && !locked && <KitButton variant="outline" className="ed-post-add" aria-expanded={!!open} onClick={() => setDesk(open ? null : p)}>{open ? 'Cancel' : 'Post a monster'}</KitButton>}
           </div>
           {here.length > 0 && <ul className="ed-crew-list">{here.map(row)}</ul>}
           {open && <ul className="ed-pick" aria-label={`Post a monster at the ${label(p)}`}>
