@@ -10251,3 +10251,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - The problem (Q2): under `tools/sim/vitest.ship.config.ts` (econV2 + currencyMerge), Get Stronger has no affordable fix on the old-economy 1h save, so the test's `getStronger(...)[0].title` threw.
 - Per the lead's rule, the test is now `it.skipIf(V2_ACTIVE)`. Its twin, `it.runIf(V2_ACTIVE)`, checks the order alone: no chore leads; risky:best-fix is bestFix, under a free lead; Get Stronger agrees when it has a fix.
 - Gates: help-hub 40 passed, 1 skipped under both the default and the ship config; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-030.md).
+
+<!-- change: 20261226-claude-demo1-033 -->
+### 20261226-claude-demo1-033 — demo refresh: Q3's median-of-3 perf gate, H1's preview-only ?features=, Q2, E8, S6
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged q3 @ 58f1f006, h1 @ ce6d397b, q2 @ bf9befb0, e8 @ d966d52d and s6 @ 60db0f6e; ledger only. E4b and E9 were already in. Skipped: none.
+- Evidence: tsc 0; vitest 3703 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-033.md).
