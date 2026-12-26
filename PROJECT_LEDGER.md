@@ -8245,3 +8245,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Q3's method** (20 h save, 4× CPU, interleaved, 3 runs): Defend tap task 189/173 → **102/129 ms**; the card is visible sooner too (330 → 226 ms).
 - `perf-budget.e2e` 2/2. Juice, special-UI and a11y tests 74/74 (the tests mount the card directly; a new test checks the deferral).
 - **Gates:** tsc 0; full vitest 2630 passed, with only the base failures noted in k1-007; phone e2e 77/78, the one failure being the known `.sb-chip` case on this branch alone (green in v1-ui). [Work log](worklogs/claude/20261226-claude-v1-k1-013.md).
+
+<!-- change: 20261226-claude-v1-k1-014 -->
+### 20261226-claude-v1-k1-014 — E6: the bar hides walkthrough tabs (lead-owned V04App, one line)
+- Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit as agreed with I1.
+- `MainBar hidden` is fed from `introTabVisible`. Nothing changes with the intro switch off or for old and finished companies.
+- **Check:** with `?features=intro`, a fresh company shows only Defend.
+- **Gates:**
+  - tsc 0; build 0; full vitest 3311 passed, 0 failed.
+  - Phone e2e 78 passed, 2 failed: the known `.cr-count`/`.sb-chip` cases on this branch alone, which pass once S3's fix is in. [Work log](worklogs/claude/20261226-claude-v1-k1-014.md).
