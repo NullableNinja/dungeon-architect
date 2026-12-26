@@ -5294,3 +5294,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Cause: the Dungeons board's Undo pill stayed after a later staffing change (e.g. the goal's Post all), and tapping it pulled monsters out of posts that change had filled (Medium).
 - Fix: the Undo remembers the posts its change left and clears when they differ (`BoardStaff.tsx`). No rule or value change.
 - Tests: new `tests/v20-dungeons-first.test.tsx` REX29-01 case failed first, 13/13 after; e2e dungeons-first + staffing-drag 18/18. [Work log](worklogs/claude/20261226-claude-final-qa-003.md).
+
+<!-- change: 20261226-claude-final-qa-004 -->
+### 20261226-claude-final-qa-004 — the v0.29.0 final QA re-check (doc 65 wave 3): no Critical, the one High fixed; ready to cut but for ChatGPT and Tommy items
+- Date: 2026-12-26 UTC. Actor: Claude (QA lead, with Rex, Vera and C8 sub-agents). Branch `claude/v1-final-qa` on 6800d7e. Docs, evidence and probes only; version unchanged. [Report](docs/audits/2026-12-26-v029-final-qa.md); [work log](worklogs/claude/20261226-claude-final-qa-004.md).
+- **Findings:** Critical 0 · High 1 fixed (C8-01) · Medium 6, 1 fixed (REX29-01); open REX29-02 (Takeover File tap-through to a division switch), REX29-03 (loss fix "Do it" double tap buys the next fix too), VQ29-01 (forged star page pays at a fake depth; save edit), C8-08 (unthemed Settings fieldsets), FQ-01 (Package A house-voice Handbook pages hidden) · Low: VQ29-04 fixed; others listed.
+- **C1–C12** (doc 65 §5, new table): C1 met; C2 met (engine fuzz re-run); C3 met on automation, needs Tommy; C4 needs Tommy; C5 met on the simulator; C6 partly, needs ChatGPT; C7 met on automation, needs a device; C8 partly; C9 met; C10, C11 need a device; C12 needs ChatGPT.
+- **Contact sheets:** `docs/audits/2026-12-26-v029-evidence/contact-sheet-01..12.webp` (404 shots, fresh/3 h/20 h and fixtures, 390×844).
+- **Gates on 2efd35b:** tsc 0; vitest 2531 passed / 0 failed; `LONG_GUARDS=1` v10 + pkgA + replay 62/62; build OK; phone e2e 153 passed / 1 skipped / 0 flaky (`vite preview --port 4873`, `--retries=1 --trace off`).
