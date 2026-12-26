@@ -183,3 +183,23 @@ export function whyCapped(c: CapsShape, kind: CapKind, want?: string | number): 
     }
   }
 }
+
+// ---------- for guards (Q2's G4 caps guard) ----------
+export interface CapAudit {
+  dungeon: number;
+  /** Monsters over the level or crew grade cap, items over the gear level or grade cap, and whether rank is over. */
+  monsters: string[]; items: string[]; rank: boolean;
+  /** Total breaches: 0 for any company that played with the caps on from the start. */
+  total: number;
+}
+/**
+ * Everything this company holds over a cap, by uid. Old saves may have some: those are kept and frozen. A company that
+ * played from fresh with the caps on must have none. Pure; reads the switch like every other caps function (off: none).
+ * `rarityOf` is the monster's grade (pass engine/recruit's monsterRarity; caps.ts cannot import it without a cycle).
+ */
+export function capAudit(c: CapsShape & Pick<CompanyState, 'monsters' | 'inventory'>, rarityOf: (m: MonsterInstance) => MonsterRarity): CapAudit {
+  const monsters = c.monsters.filter(m => monsterFrozen(c, m, rarityOf(m))).map(m => m.uid);
+  const items = c.inventory.filter(i => itemFrozen(c, i)).map(i => i.uid);
+  const rank = capsOn() && c.rank > capFor(c, 'rank');
+  return { dungeon: capDungeon(c), monsters, items, rank, total: monsters.length + items.length + (rank ? 1 : 0) };
+}
