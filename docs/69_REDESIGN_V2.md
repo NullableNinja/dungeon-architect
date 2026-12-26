@@ -206,6 +206,7 @@ Nothing below is applied to the game. The orchestrator's own:
 | O-4 | Exit Interview voucher | Retire it with the vouchers (lane 3 had proposed renaming it a free-hire pass) |
 | O-5 | Home is the Town street | Pick one of three directions: A quieter street, B office tower, C ledger (gallery, top) |
 | O-6 | Mini-boss room is called "Supervisor on Duty" | Call it the Duty Office (it clashes with the Supervisor role) |
+| O-7 | Silent Partners: +2% each, offers per today's formula | Economy option B2 (doc 70): +3% each, offer ⌊(D−3)^2.2⌋, income ×1.9 per dungeon past D4, sell when a sale doubles the bonus |
 
 From the lanes and workstreams (each row links to its room in §3):
 

@@ -5961,3 +5961,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-033 -->
 ### 20261226-claude-redesign-orch-033 — Redesign v2: the v2 skin from Tommy's mock-ups (kit.css §25, LANGUAGE §6b)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Tommy's Town/Gear/Crew mock-ups (from claude/focused-ptolemy-0g8hln @ 4975123) are the visual target; the kit restyles every room and adds tabs, item tiles, portrait cards, the detail panel and the footer bar. Art edge (doc 51 A1 vs the mock-ups) is [Tommy]. [Work log](worklogs/claude/20261226-claude-redesign-orch-033.md).
+
+<!-- change: 20261226-claude-redesign-orch-034 -->
+### 20261226-claude-redesign-orch-034 — Redesign v2 language: economy option B2 figures; art edges decided
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). [Work log](worklogs/claude/20261226-claude-redesign-orch-034.md).
