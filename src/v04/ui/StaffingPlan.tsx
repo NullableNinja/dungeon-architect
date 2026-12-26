@@ -132,7 +132,7 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
       {note && <p className="v61-note" role="status" data-plan-note>{note}</p>}
       <button type="button" className="v4-primary v72-fill" data-fill-all disabled={!plan.moves.length} onClick={() => fill()}>Fill every empty desk{plan.moves.length ? ` (${plan.moves.length})` : ''}<WhyNot reason={fillAllReason(idle.length, plan.moves.length)} /></button>
       {/* v0.9.2 R-036 (JUN-14): no Temp Agency offer before the Dungeon 3 clear opens it */}{idle.length === 0 && tempable.length > 0 && isEarned(company, 'temp_agency') && <div className="v72-temps">
-        <p className="v4-muted v72-temps-note">Posts still empty and nobody left to post. The Temp Agency can cover them (<Term word="Temp">temps</Term> fight at 70% and draw a salary each raid).</p>
+        <p className="v4-muted v72-temps-note">Desks still empty and nobody left to post. The Temp Agency can cover them (<Term word="Temp">temps</Term> fight at 70% and draw a salary each raid).</p>
         {tempable.slice(0, 3).map(d => <button key={d.n} type="button" className="v4-secondary" onClick={() => act(c => hireTemps(c, d.n), 'tap')}>Temps for D{d.n} · {emptyDesks(d, company)} desk{emptyDesks(d, company) === 1 ? '' : 's'}</button>)}
       </div>}
     </Drawer>

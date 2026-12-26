@@ -29,9 +29,8 @@ async function openBoard(page) {
   await closeExplainers(page);
   await selectRoom(page, 'Crew');
   await closeExplainers(page, 2_000);
-  // v1.0 S3: the Posts sheet is "All posts" in Crew's actions menu
-  await page.locator('[data-crew-actions]').tap();
-  await page.locator('[data-opt="staffing"]').tap();
+  // v1.0 S3: the Staffing plan is Crew's footer primary (Tommy's mock-up)
+  await page.locator('[data-crew-staffing]').tap();
   await page.locator('[data-arrange-open]').tap();
   const board = page.locator('[data-staffing-board]');
   await expect(board).toBeVisible();

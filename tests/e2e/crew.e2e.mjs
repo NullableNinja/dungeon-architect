@@ -87,24 +87,27 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await page.locator('[data-crew-select]').tap();
   await expect(page.locator('[data-crew-selbar]')).toBeHidden();
 
-  // v1.0 S3 footer (Tommy's mock-up, approved words): the empty posts and Fill every paying post, the bill first
+  // v1.0 S3 footer (Tommy's mock-up words): the open desks and the Staffing plan, which opens the plan
   await expect(page.locator('.k-footbar [data-open-desks]')).toBeVisible();
-  const fill = page.locator('[data-crew-fill]');
-  await expect(fill).not.toHaveText(/Counting posts/);
-  if (await fill.getAttribute('aria-disabled') !== 'true') {
-    await fill.tap();
-    await expect(page.getByRole('dialog', { name: 'Fill every paying post' })).toBeVisible();
-    await check(page, `${name} fill every paying post`);
-    await page.keyboard.press('Escape');
-  } else info.annotations.push({ type: 'skip', description: `${name}: Fill every paying post had nothing to do` });
-
-  // All posts (the Posts sheet), from the Crew actions menu
-  await page.locator('[data-crew-actions]').tap();
-  await page.locator('[data-opt="staffing"]').tap();
+  await page.locator('[data-crew-staffing]').tap();
   await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeVisible();
   await check(page, `${name} staffing plan`);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeHidden();
+
+  // Staff every desk, from the Crew actions menu: the bill first
+  await page.locator('[data-crew-actions]').tap();
+  const fill = page.locator('[data-opt="fill"]');
+  await expect(fill).toBeVisible();
+  if (await fill.getAttribute('aria-disabled') !== 'true') {
+    await fill.tap();
+    await expect(page.getByRole('dialog', { name: 'Staff every desk' })).toBeVisible();
+    await check(page, `${name} staff every desk`);
+    await page.keyboard.press('Escape');
+  } else {
+    await page.keyboard.press('Escape');
+    info.annotations.push({ type: 'skip', description: `${name}: Staff every desk had nothing to do` });
+  }
 
   // the monster file: each tab, then Post
   await tiles.first().tap();

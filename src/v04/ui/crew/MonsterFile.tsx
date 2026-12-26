@@ -91,8 +91,8 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
         <h3 className="fl-name">{nameOf(m)}</h3>
         <p className="fl-meta">{monsterText(m.type).name} · {ROLE_NAMES[MONSTERS[m.type].role]} · <span className="cr-rdot" data-r={rarity} aria-hidden="true" />{RARITY_LABEL[rarity]}{personality ? ` · ${personality}` : ''}{path ? ` · ${careerPathName(m.type, path.id)}` : ''}</p>
         <p className="fl-xp"><span>Lv {m.level}<span className="fl-cap"> / {cap}</span></span><span className="cr-meter" aria-hidden="true"><i style={{ ['--v' as string]: xp }} /></span><span>{row?.atCap ? 'max' : `${Math.round(xp * 100)}%`}</span></p>
-        <p className="fl-postrow"><span className={`fl-where${post ? '' : ' is-idle'}`}>{post ? `D${post.n} · ${post.place}` : 'Break room · no post'}</span>
-          <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-haspopup="dialog" aria-label={`Post ${nameOf(m)}`} onClick={() => setSheet('post')}>
+        <p className="fl-postrow"><span className={`fl-where${post ? '' : ' is-idle'}`}>{post ? `D${post.n} · ${post.place}` : 'Break room · no desk'}</span>
+          <button type="button" className="ds-btn ds-btn--secondary ds-press fl-post" data-file-post aria-haspopup="dialog" aria-label={`Post ${nameOf(m)} to a desk`} onClick={() => setSheet('post')}>
             <img src={v05File('ui', 'emblem-relocate')} alt="" />Post</button></p>
       </div>
     </header>
@@ -114,7 +114,7 @@ export function MonsterFile({ company, act, uid, order, power, onGo, onNotice, r
           <p className="fl-small">How Mergers work <HelpButton topic="ranked_monsters" /></p></>)}
     </div>
     {tab === 'overview' && <div className="fl-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-file-primary="post" onClick={() => setSheet('post')}>
-      <span className="cr-btn-stack"><span>Post</span><small>Now: {post ? `D${post.n} · ${post.place}` : 'the break room'}</small></span></button></div>}
+      <span className="cr-btn-stack"><span>Post to a desk</span><small>Now: {post ? `D${post.n} · ${post.place}` : 'the break room'}</small></span></button></div>}
     {tab === 'gear' && <ForgeDock company={company} act={act} m={m} onNotice={onNotice} />}
     {tab === 'merge' && merge && 'plan' in merge && <div className="fl-dock"><button type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" data-file-primary="merge"
       aria-disabled={company.gold < merge.plan.preview.fee || undefined} onClick={() => (company.gold < merge.plan.preview.fee ? onNotice(`The Merger paperwork costs ${abbreviate(merge.plan.preview.fee)} gold.`) : setSheet('merge'))}>
@@ -254,12 +254,12 @@ function PostSheet({ open, company, act, m, onClose, onNotice }: { open: boolean
         if (full && weakest) run(c => staffAll(unstation(unstation(c, weakest), m.uid), { uids: [m.uid], only: d.n }).company, `${nameOf(m)} posted to ${name}; ${nameOf(mOf(company, weakest)!)} went to the break room.`);
         else run(c => staffAll(unstation(c, m.uid), { uids: [m.uid], only: d.n }).company, `${nameOf(m)} posted to ${name}.`);
       }}>
-      <span><b>D{d.n} {name}</b><small>{real.length} of {total} posts{full && weakest ? ` · swaps with ${nameOf(mOf(company, weakest)!)}, the weakest` : ''}</small></span>
+      <span><b>D{d.n} {name}</b><small>{real.length} of {total} desks{full && weakest ? ` · swaps with ${nameOf(mOf(company, weakest)!)}, the weakest` : ''}</small></span>
       <span className={`cr-fit${mine ? ' is-here' : ''}`}>{chip}</span>
     </button>;
   });
   return <Drawer open={open} onClose={onClose} title={`Post ${nameOf(m)}`}>
-    <p className="cr-caption">{nameOf(m)} takes the most important empty post there: the Dungeon Heart first, then the boss rooms, then the minion rooms.</p>
+    <p className="cr-caption">{nameOf(m)} takes the most important open desk there: the Dungeon Heart first, then the boss rooms, then the minion rooms.</p>
     {rows}
     <button type="button" className="cr-dest ds-press" data-post-to="0" aria-disabled={!post || stuck ? true : undefined}
       onClick={() => (!post ? onClose() : stuck ? onNotice('Nobody joins or leaves a dungeon mid-fight.') : run(c => unstation(c, m.uid), `${nameOf(m)} is in the break room.`))}>
@@ -275,13 +275,13 @@ export function MergeLedger({ plan, rows }: { company?: CompanyState; plan: Merg
     <dl className="fl-ledger">
       <div className="is-gain"><dt>{nameOf(plan.keep)} stays, becomes {RARITY_LABEL[plan.preview.to]}</dt><dd>Lv {plan.preview.level} · power {num(plan.keepBefore)} → {num(plan.keepAfter)}</dd></div>
       <div className="is-loss"><dt>Leave the payroll</dt><dd>{plan.donors.map(nameOf).join(', ')} · {num(plan.donorPower)} power</dd></div>
-      <div className={plan.emptied ? 'is-loss' : ''}><dt>Posts left empty</dt><dd>{plan.emptied ? plan.emptied : 'none'}</dd></div>
+      <div className={plan.emptied ? 'is-loss' : ''}><dt>Desks left empty</dt><dd>{plan.emptied ? plan.emptied : 'none'}</dd></div>
       <div><dt>Their gear</dt><dd>{plan.gearBack ? `${plan.gearBack} item${plan.gearBack === 1 ? '' : 's'} to the stockroom` : 'none worn'}</dd></div>
-      {plan.vouchers > 0 && <div className="is-gain"><dt>Free-hire voucher</dt><dd>+{plan.vouchers} · refills one post</dd></div>}
+      {plan.vouchers > 0 && <div className="is-gain"><dt>Free-hire voucher</dt><dd>+{plan.vouchers} · refills one desk</dd></div>}
       <div><dt>Crew power, these three</dt><dd>{num(plan.threeBefore)} → {num(plan.keepAfter)}</dd></div>
       <div><dt>Paperwork</dt><dd><UiIcon name="gold" />{abbreviate(plan.preview.fee)}</dd></div>
     </dl>
-    <p className="fl-small">The strongest stays (as auto-merge keeps) and takes the highest level of the three. A Merger pays when you have more monsters than posts.</p>
+    <p className="fl-small">The strongest stays (as auto-merge keeps) and takes the highest level of the three. A Merger pays when you have more monsters than desks.</p>
   </div>;
 }
 

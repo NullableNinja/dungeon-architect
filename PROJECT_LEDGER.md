@@ -6298,3 +6298,8 @@ Each commit must include at least one new change marker. Include date/time with 
   - the e2e size check is restored.
 - The contract card's Sign button is secondary.
 - Gates: tsc 0; vitest 2,610 passed / 180 skipped; phone e2e 155 passed / 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-s3-007.md).
+
+<!-- change: 20261226-claude-v1-s3-008 -->
+### 20261226-claude-v1-s3-008 — S3 Crew: the mock-up's words restored ("open desks", Staffing plan), per the lead's 17:10 ruling
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3).
+- The footer is the kit's `FootBar`, "N open desks", with the Staffing plan as the one primary. Staff every desk (bill first) is back in the menu, and "desk" wording is back. The kit, the numbers and the card changes stay. [Work log](worklogs/claude/20261226-claude-v1-s3-008.md).
