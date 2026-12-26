@@ -12,6 +12,8 @@ import type { Act } from '../act';
 import { play } from '../sound';
 import { TicketIcon } from './icons';
 import { FootBar, KitButton } from '../kit';
+import { eventArt, shredderBinArt } from './art';
+const memoArt = eventArt('shredder-memo');
 
 export const BINS: readonly PrizeTier[] = ['jackpot', 'large', 'medium', 'small', 'small', 'small', 'medium', 'large', 'jackpot'];
 const ROWS = 8;
@@ -58,10 +60,10 @@ export function Shredder({ company, act }: { company: CompanyState; act: Act }) 
   return <section className="le-shredder" aria-label="The Shredder">
     <div className="le-pegs" aria-hidden="true">
       {Array.from({ length: ROWS }, (_, r) => <div key={r} className="le-peg-row" style={{ ['--n' as string]: r + 2 }}>{Array.from({ length: r + 2 }, (_, i) => <i key={i} />)}</div>)}
-      {drops.map((d, i) => { const x = d.rights.slice(0, d.row).filter(Boolean).length - d.row / 2; return <span key={d.key} className="le-memo" style={{ transform: `translate(${x * 41 + (i - (drops.length - 1) / 2) * 3}px, ${d.row * 26}px)` }} />; })}
+      {drops.map((d, i) => { const x = d.rights.slice(0, d.row).filter(Boolean).length - d.row / 2; return <span key={d.key} className="le-memo" style={{ transform: `translate(${x * 41 + (i - (drops.length - 1) / 2) * 3}px, ${d.row * 26}px)`, ...(memoArt ? { backgroundImage: `url(${memoArt})` } : {}) }} />; })}
     </div>
     <div className="le-bins">
-      {BINS.map((t, i) => <span key={i} className={`le-bin ${t} ${drops.some(d => d.row >= ROWS && d.bin === i) ? 'hit' : ''}`}>{TIER_TEXT[t][0]}</span>)}
+      {BINS.map((t, i) => { const art = shredderBinArt(i); return <span key={i} className={`le-bin ${t} ${drops.some(d => d.row >= ROWS && d.bin === i) ? 'hit' : ''}`} style={art ? { backgroundImage: `url(${art})` } : undefined}>{TIER_TEXT[t][0]}</span>; })}
     </div>
     <p className="le-result" role="status" aria-live="polite">{result ?? '\u00a0'}</p>
     <table className="le-prizes" aria-label="Prize table">

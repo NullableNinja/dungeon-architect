@@ -160,3 +160,4 @@
 .le-memo-open { all: unset; cursor: pointer; flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
 .le-memo-open:focus-visible { outline: 3px solid var(--le-c14); border-radius: 6px; }
 .le-banner { width: 96px; height: auto; flex: none; border-radius: 8px; }
+.le-bin, .le-memo { background-size: cover; background-position: center; }
