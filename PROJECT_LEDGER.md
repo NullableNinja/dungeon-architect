@@ -9894,6 +9894,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - The sale ceremony and notice carry newMarketLine (econV2 on only).
 - The HQ hub shows "The Postal and Kitchen divisions are now Endless boards." with E2's EndlessCard and a lazy EndlessOverlay. It is gated on featureOn('endless') and divisions being earned.
 - Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-027.md).
+
+<!-- change: 20261226-claude-v1-s5-028 -->
+### 20261226-claude-v1-s5-028 — S5: Company attribute buttons no longer clip their price (H1, Tommy's save)
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
+- The mode chips wrap under the heading.
+- Gates: tsc 0; vitest 3,547 passed and 189 skipped; phone e2e 83 passed, with 1 base failure (bestiary .pv-fab). [Work log](worklogs/claude/20261226-claude-v1-s5-028.md).
+<!-- change: 20261226-claude-v1-i1-022 -->
+### 20261226-claude-v1-i1-022 — I1: S2 statement reveal, S5 Remodel item 6 (Q1 Remodel list done), S6 advice-first guard; rooms told v1-build is the single base
+- Date: 2026-12-26 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged S2 (57aa1664), S5 (0515c344) and S6 (847d5912). S6's lossWaiting and DEMO-1's oddsFixLeads guards merged cleanly.
+- Gates on d0fa344c: tsc 0; vitest 3,546 passed, 0 failed, 189 skipped; phone e2e 83 passed, 1 failed (bestiary.e2e:36, inherited from v1-build, reported); a11y ×3 21 passed. [Work log](worklogs/claude/20261226-claude-v1-i1-022.md).
 <!-- change: 20261226-claude-h1-015 -->
 ### 20261226-claude-h1-015 — h1-boss-cover's Q1-014 test holds under the ship config
 - Date: 2026-12-26 UTC. Actor: Claude (H1). Under economy v2 prices the 3h save offers no Train row, so the test now checks "staff first; Train after it if listed".
@@ -9985,8 +9997,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the Q1-033 test failed on the old order; tsc 0; full vitest 3557 passed. [Work log](worklogs/claude/20261226-claude-h1-017.md).
 
 
-<!-- change: 20261226-claude-v1-s5-028 -->
-### 20261226-claude-v1-s5-028 — S5: Company attribute buttons no longer clip their price (H1, Tommy's save)
+<!-- change: 20261226-claude-v1-s5-029 -->
+### 20261226-claude-v1-s5-029 — S5: E9 free first career change in CareerPanel; Remodel blocked options say why
 - Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - The buy button shows levels over price. The Company grid track is minmax(0, 1fr): it had been sized at 403 px by the ladder and banner, so the app root clipped every row at 360–390.
 - The mode chips wrap under the heading.
@@ -10066,3 +10078,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-027 — demo: merge v0.33.0 and the UI-kit validator fix from claude/v1-build
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ 7ddb2114 (v0.33.0) and d1466247 (validate.py) so the build branch fast-forwards to the demo again. Skipped: none.
 - Evidence: tsc 0; vitest 3691 passed, 0 failed (on 4c930a97); preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-027.md).
+- CareerPanel uses careerChangeCost and careerChangeLabel. This fixes the bug where the free first change was disabled without 30 gems.
+- The Remodel read's blocked options show the engine's reason ("No permits left for fit-out.").
+- The tray row carries data-scroll-x.
+- Gates: tsc 0; vitest 3,686 passed and 225 skipped; phone e2e 83 passed, with 1 base failure (perf-budget 20h raid, worse on the base). [Work log](worklogs/claude/20261226-claude-v1-s5-029.md).

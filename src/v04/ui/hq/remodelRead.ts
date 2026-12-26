@@ -121,6 +121,12 @@ export function scoreFix(c: CompanyState, n: number, o: FixOption, baseScore: nu
   const score = boardScore(draft, n);
   return { ...o, preview, score, won: Math.floor(score / 1000), before: Math.floor(baseScore / 1000), raids: REMODEL_CHECK.raids };
 }
+/** Why an option can't be confirmed now, in the engine's words (I1: "Not possible now" says why); null when it can. */
+export function fixBlockReason(c: CompanyState, n: number, o: FixOption): string | null {
+  const preview = remodelPreview(c, n, o.ops);
+  if (!preview.ok) return preview.reason ?? 'This change can’t be confirmed right now.';
+  try { confirmRemodel(c, n, o.ops); return null; } catch (e) { return (e as Error).message; }
+}
 /** The best of the scored options, if any holds more raids than the board as it stands. */
 export function bestFix(scored: readonly (ScoredFix | null)[], baseScore: number): ScoredFix | null {
   // a fix must hold more raids, not only down a few more heroes
