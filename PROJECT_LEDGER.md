@@ -8175,3 +8175,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2, with E1b).
 - Under v2, the 20 h crew loses within the test's 8 floors. The lost floor clocks out and pays the bank (souls +44), so the test's own Clock out was the second one and correctly paid 0.
 - `tests/v022-qa-vera-03.test.ts` now stops before a losing floor. It passes on today's economy and with v2 forced, so Q2's `skipIf(V2_ACTIVE)` can come off. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-008.md).
+
+<!-- change: 20261226-claude-v1-e2-015 -->
+### 20261226-claude-v1-e2-015 — Endless: a first Overtime run is a climb, and never pays 0 (DEMO-2)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2, with E2b), at the lead's request.
+- Floor 1's party is never above the posted crew's level (`floorFrom`, one dungeon of margin). A run that holds nothing banks half of floor 1's gold plus its souls.
+- Golden-save probe with the three strongest monsters: 20 h went from 0 floors held to 4–16, and 40 h from 0 to 11–32. Pay still follows the tier, within the brakes.
+- Evidence: `tsc` 0; `tests/endless-first-run.test.ts` 5 passed; endless tests 197 passed; full vitest 240 files / 3,303 passed. [Work log](worklogs/claude/20261226-claude-v1-e2-015.md).

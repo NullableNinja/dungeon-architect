@@ -41,6 +41,8 @@ export interface FloorReport {
   nemesisLine?: string; beatenBy?: NemesisCause;
   /** Where a lost floor got through (the boss room they walked out of), for the summary. */
   lostAt?: BossGate | 'board';
+  /** A run that held nothing banked a floor-1 consolation (the first run never pays 0). */
+  consolation?: true;
 }
 export interface RunBank { gold: number; souls: number; xp: number; crates: number; rare: number }
 export type RunEnd = 'clocked_out' | 'fell' | 'max_floor';
