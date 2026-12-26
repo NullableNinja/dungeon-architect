@@ -3,10 +3,39 @@
 (function () {
   'use strict';
   const D = window.L3DATA;
-  // Partners (Silent Partners): the 20 h save holds 0 shares (no buyout yet); the live HQ tile offers 52 ("Buyout · 52 shares offered").
-  // Bones fold into gold (merge map, LANGUAGE §2b). DRAFT NUMBERS: 1 bone = 1 gold until the economy designer's table lands.
-  for (const k of ['fresh', '3h', '20h']) { D[k].goldToday = D[k].gold; D[k].gold = D[k].gold + (D[k].bones || 0); }
-  D.fresh.partners = 0; D['3h'].partners = 0; D['20h'].partners = 0; D['20h'].partnerOffer = 52;
+  /*
+   * THE LADDER — DRAFT NUMBERS (economy designer, doc 70 main option, LANGUAGE §3b; pending Tommy):
+   * per dungeon: takings (raid-1 win = branch per hour at Lv 25) · gear level cap · grade unlocked · rank cap.
+   */
+  const LADDER = [null,
+    [150, 15, 'common', 2], [15e3, 30, null, 2], [1.5e6, 45, 'uncommon', 3], [1.5e9, 60, null, 3], [1.5e12, 75, 'rare', 4], [1.5e15, 90, null, 4], [1.5e18, 100, 'epic', 5],
+    [1.5e21, 110, null, 5], [1.5e24, 120, 'legendary', 6], [1.5e27, 130, null, 6], [1.5e30, 140, 'mythic', 7], [1.5e33, 150, null, 7], [1.5e36, 160, 'absurd', 8]];
+  const FRONT_OF = { fresh: 1, '3h': 3, '20h': 13 };
+  // Bones fold into gold (merge map, LANGUAGE §2b): 1 bone = 1 gold at today's prices. Then every gold amount is moved into its
+  // dungeon's magnitude (N10): M = the ladder's takings at the frontier ÷ the save's takings today, so a price keeps the same
+  // number of minutes of income it costs in the live game (20 h: 224K/h → 1.5aa/h). Power, souls and gems are not rescaled.
+  const GOLDKEYS = new Set(['gold', 'bones', 'value', 'salvage', 'takingsPerH', 'goldAfter', 'bonesAfter']);
+  function scaleGold(o, M, inChest) {
+    if (Array.isArray(o)) { o.forEach((x) => scaleGold(x, M, inChest)); return; }
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      if (typeof v === 'number' && (GOLDKEYS.has(k) || (k === 'price' && o.currency === 'gold'))) o[k] = v * M;
+      else if (v && typeof v === 'object' && k !== 'stats' && k !== 'next' && k !== 'affix') scaleGold(v, M);
+    }
+  }
+  for (const k of ['fresh', '3h', '20h']) {
+    const d = D[k]; const f = FRONT_OF[k];
+    d.goldToday = d.gold; d.takingsToday = d.takingsPerH;
+    d.M = d.takingsPerH > 0 ? LADDER[f][0] / d.takingsPerH : 1;
+    const folded = d.gold + (d.bones || 0);
+    scaleGold(d, d.M);
+    d.gold = folded * d.M; d.bones = 0;
+    d.front = f;
+  }
+  // Silent Partners (draft B, doc 70): +3% each; the offer at dungeon D is ⌊(D−3)^2.2⌋; worth selling when a sale doubles the bonus.
+  const partnerOffer = (front) => (front >= 5 ? Math.floor(Math.pow(front - 3, 2.2)) : 0);
+  for (const k of ['fresh', '3h', '20h']) { D[k].partners = 0; D[k].partnerOffer = partnerOffer(D[k].front); }
+  const partnersWorth = (held, offer) => 1 + 0.03 * (held + offer) >= 2 * (1 + 0.03 * held);
   const RAR = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'absurd'];
   const LETTER = { common: 'C', uncommon: 'U', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M', absurd: 'A' };
   const STAT = { hp: 'HP', atk: 'Attack', mag: 'Magic', def: 'Defence', res: 'Resistance', spd: 'Speed', crit: 'Crit', critdmg: 'Crit damage', dodge: 'Dodge', goldfind: 'Gold find' };
@@ -27,14 +56,14 @@
   const statLine = (stats, n = 2) => Object.entries(stats || {}).slice(0, n).map(([k, v]) => `+${POINT.has(k) ? v.toFixed(1) : K().fmt(Math.round(v))} ${STAT[k] || k}`).join(' · ');
 
   /** The frontier dungeon on each save (the newest one opened): fresh D1, 3 h D3, 20 h D13. */
-  const FRONT = { fresh: 1, '3h': 3, '20h': 13 };
-  const frontOf = (d) => (d.rank >= 7 ? 13 : d.rank >= 2 ? 3 : 1);
+  const FRONT = FRONT_OF;
+  const frontOf = (d) => d.front || 1;
   /**
    * The ladder (LANGUAGE §3b), DRAFT NUMBERS until the economy designer's table lands:
    * grades unlock by dungeon over the 13 dungeons; the gear level cap is 15 per dungeon reached.
    */
-  const GRADE_AT = { common: 1, uncommon: 2, rare: 3, epic: 5, legendary: 7, mythic: 10, absurd: 13 }; // chosen so today's golden saves stay legal
-  const levelCap = (front) => 15 * front;
+  const GRADE_AT = { common: 1, uncommon: 3, rare: 5, epic: 7, legendary: 9, mythic: 11, absurd: 13 }; // draft numbers (doc 70)
+  const levelCap = (front) => LADDER[Math.min(13, Math.max(1, front))][1];
   const nextGrade = (front) => RAR.find((r) => GRADE_AT[r] > front);
 
   /**
@@ -51,9 +80,9 @@
       next: (d) => `Next perk: ${K().fmt(d.nextNodeSouls)} souls · you have ${K().fmt(d.souls)}` },
     { id: 'redtape', name: 'Red Tape', icon: 'ui/emblem-red_tape.webp', job: 'Re-rolls and the roll multiplier on the raid board', spend: ['raid board', ROOM.raid], lockRank: 'Opens after Dungeon 2',
       held: () => null, heldText: 'per raid', earn: () => [['Every raid starts with some', 'build sites and memos add more']], next: () => 'Unused Red Tape ends with the raid' },
-    { id: 'partners', name: 'Partners', icon: 'ui/cert-dividend.webp', job: 'Each one raises all income by 2%', spend: ['HQ', ROOM.hqhub], lockRank: 'Opens after Dungeon 5', prestige: true,
-      held: (d) => d.partners || 0, earn: (d) => [['Sell the company (Buyout)', d.partnerOffer ? `today: +${d.partnerOffer} partners` : 'opens after Dungeon 5']],
-      next: (d) => (d.partnerOffer ? `Sell now: +${d.partnerOffer} partners · +${2 * d.partnerOffer}% income` : 'Buyout opens after Dungeon 5') },
+    { id: 'partners', name: 'Partners', icon: 'ui/cert-dividend.webp', job: 'Each: +3% gold, XP and monster stats', spend: ['HQ', ROOM.hqhub], lockRank: 'Investors: D5', prestige: true,
+      held: () => null, heldText: '', chip: (d) => (d.partnerOffer ? (d.partners ? `Partners ${d.partners} · +${3 * d.partners}%` : `Partners 0 · offer +${d.partnerOffer}`) : 'Investors: D5'), earn: (d) => [['Sell the company (Buyout)', d.partnerOffer ? `offer now: +${d.partnerOffer} partners (draft numbers)` : 'investors arrive at Dungeon 5']],
+      next: (d) => (d.partnerOffer ? 'For good: they stay when you sell again' : 'Investors: D5') },
     { id: 'gems', name: 'Gems', icon: 'ui/stat-gems.webp', job: 'Premium: chests and extras at the Treasury', spend: ['Treasury', ROOM.treasury],
       held: (d) => d.gems, earn: () => [['Earned free', 'first clears, champions, the Memo from the Board'], ['This week, free', 'about 20 gems (draft numbers)'], ['Or buy more', 'the store is in the Treasury']],
       next: (d) => `Rare Chest: 40 gems · you have ${K().fmt(d.gems)}` },
@@ -64,19 +93,19 @@
     const f = frontOf(d);
     if (m.id === 'souls') return f >= 3 || d.nodes > 0;
     if (m.id === 'redtape') return f >= 2;
-    if (m.id === 'partners') return f >= 6;
+    if (m.id === 'partners') return f >= 5;
     return true;
   };
   function wrow(m, d, K) {
     const open = isOpen(m, d);
     const held = m.held(d);
     const amt = !open ? `<span class="wl-amt is-lock">${K.esc(m.lockRank || 'Opens later')}</span>`
-      : held == null ? `<span class="wl-amt" style="font:800 var(--t-caption)/1.2 var(--f-body)">${K.esc(m.heldText)}</span>` : `<span class="wl-amt">${K.num(held)}</span>`;
+      : held == null ? `<span class="wl-amt" style="font:800 var(--t-caption)/1.2 var(--f-body)">${K.esc(m.chip ? m.chip(d) : m.heldText)}</span>` : `<span class="wl-amt">${K.num(held)}</span>`;
     const earn = m.earn(d).map(([a, b]) => `<span><b>${K.esc(a)}</b> · ${K.esc(b)}</span>`).join('');
     return `<button type="button" class="wl-row ds-press${open ? '' : ' is-locked'}" data-act="pick" data-m="${m.id}" aria-expanded="false" aria-controls="wl-${m.id}">` +
       `${moneyIcon(m, '')}<span><b>${K.esc(m.name)}</b><small>${K.esc(m.job)}</small></span>${amt}</button>` +
       `<div class="wl-more" id="wl-${m.id}" hidden><span class="wl-k">Earn</span>${earn}<span class="wl-k">Next</span><span>${K.esc(open ? m.next(d) : (m.lockRank || '') + ': ' + m.job.toLowerCase())}</span>` +
-      (m.note ? `<span>${K.esc(m.note)}</span>` : '') + (m.id === 'gems' ? `<button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-goto-room="${ROOM.shop}"><span>Sponsored memo · +5 gems</span><span class="k-btn-sub">Optional · once a day</span></button>` : '') + (m.prestige && open && d.partnerOffer ? K.prestige({ partners: d.partners || 0, pct: 2 * (d.partners || 0), gain: d.partnerOffer, gainPct: 2 * d.partnerOffer, attrs: `data-goto-room="${ROOM.hqhub}"` }) : '') + `</div>`;
+      (m.note ? `<span>${K.esc(m.note)}</span>` : '') + (m.id === 'gems' ? `<button type="button" class="ds-btn ds-btn--secondary ds-press k-stack" data-goto-room="${ROOM.shop}"><span>Sponsored memo · +5 gems</span><span class="k-btn-sub">Optional · once a day</span></button>` : '') + (m.prestige && open && d.partnerOffer ? K.prestige({ partners: d.partners || 0, pct: 3 * (d.partners || 0), gain: d.partnerOffer, gainPct: 3 * d.partnerOffer, ready: partnersWorth(d.partners || 0, d.partnerOffer), attrs: `data-goto-room="${ROOM.hqhub}"` }) : '') + `</div>`;
   }
   function sheetBody(d, K) {
     return `<div class="wl-list" style="margin-top:12px">${MONEY.map((m) => wrow(m, d, K)).join('')}</div>` +
@@ -104,6 +133,6 @@
   /** Back names where you came from (LANGUAGE §5 rule 5): ?from=hq returns to the HQ desk, else the Town. */
   const back = () => (new URLSearchParams(location.search).get('from') === 'hq' ? ['HQ', '../hq-desk/index.html'] : ['Town', '../../lane1/town/index.html']);
 
-  window.L3 = { D, RAR, LETTER, STAT, POINT, cap, ROOM, gearSrc, gearImg, face, statLine, MONEY, moneyIcon, isOpen, FRONT, frontOf, GRADE_AT, levelCap, nextGrade, walletSheet, walletPick: pick, wireWallet, back,
+  window.L3 = { D, RAR, LETTER, STAT, POINT, cap, ROOM, gearSrc, gearImg, face, statLine, MONEY, moneyIcon, isOpen, FRONT, frontOf, GRADE_AT, levelCap, nextGrade, LADDER, partnerOffer, partnersWorth, walletSheet, walletPick: pick, wireWallet, back,
     rarStyle: (r) => `--rc:var(--r-${r === 'absurd' ? 'mythic' : r})` };
 })();

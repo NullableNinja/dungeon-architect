@@ -47,7 +47,7 @@
   function rows(state, d) {
     if (state === 'caught-up') return [];
     // Board Meeting envelopes move to live events (merge map): the row is dropped; Case Files merge into the Memo from the Board
-    const out = (d.tray || []).filter((r) => r.kind !== 'envelope').map((r) => ({ ...r, label: r.kind === 'case_file' ? 'Memo from the Board: a page is complete' : r.label, detail: r.kind === 'case_file' ? 'A Legendary Chest, to your Treasury shelf' : r.detail.replace('+209.0K', '+209K') }));
+    const out = (d.tray || []).filter((r) => r.kind !== 'envelope').map((r) => ({ ...r, label: r.kind === 'case_file' ? 'Memo from the Board: a page is complete' : r.label, detail: r.kind === 'case_file' ? 'A Legendary Chest, to your Treasury shelf' : r.kind === 'collect' ? [window.K.delta(r.gold, 'gold'), r.souls ? window.K.delta(r.souls, 'souls') : '', /gear/.test(r.detail) ? r.detail.match(/\+\d+ gear/)[0] : ''].filter(Boolean).join(' · ') : r.detail }));
     // proposed Go rows (C11, no hidden to-do): ready gear work, from the same engine numbers as Gear and the Forge
     if (d.safeEquip && d.safeEquip.total > 0 && state !== 'fresh') out.push({ kind: 'gear', label: 'Equip best is ready', detail: `${window.K.delta(d.safeEquip.total, 'power')} · ${d.safeEquip.moves.length} changes in Gear` });
     if (d.forge && d.forge.max.levels && d.rank >= 7) out.push({ kind: 'forge', label: `Forge: +${d.forge.max.levels} levels ready`, detail: `${window.K.fmt(d.forge.max.bones + d.forge.max.gold)} gold · ${window.K.delta(d.forgePowerBy.max.after - d.forgePowerBy.max.before, 'power')}` });

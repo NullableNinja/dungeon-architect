@@ -85,7 +85,7 @@
       const se = d.safeEquip, pw = d.forgePowerBy.max;
       const tip = se && se.total > (pw.after - pw.before) * 2
         ? `<div class="k-notice"><p>Equip best first: ${K.delta(se.total, 'power')} (this: ${K.delta(pw.after - pw.before)})</p><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${L.ROOM.gear}#receipt">Gear</button></div>` : '';
-      const chips = `<div class="fg-chips">${K.lock(`Level cap ${L.levelCap(front)}, rises`, front + 1)}</div>`;
+      const chips = `<div class="fg-chips">${K.lock(`Level cap ${L.levelCap(front)} · rises at`, front + 1)}</div>`;
       const merge = d.rank >= 3
         ? `<button type="button" class="k-row ds-press" data-goto-room="${L.ROOM.gear}#item">${K.icon('ui/stamp-merged.webp', '')}<span><span class="k-row-t">Merge and reforge</span><span class="k-row-m">In each item's file in Gear</span></span>${K.svg.next}</button>`
         : `<div class="k-row is-locked">${K.icon('ui/stamp-merged.webp', '')}<span><span class="k-row-t">Merge and reforge</span><span class="k-row-m">${K.lock('Open at rank 3', null)}</span></span></div>`;

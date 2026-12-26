@@ -12,6 +12,7 @@
   .gr-chips2 { display: flex; gap: var(--s2); overflow-x: auto; padding: var(--s3) 0; border-bottom: 1px solid var(--edge-dk); margin-bottom: var(--s3); }
   .gr-chips2 .ds-chip { flex: none; }
   .gr-eq { font: 800 var(--t-caption)/1 var(--f-body); margin-left: 4px; }
+  .gr-lock { display: flex; flex-wrap: wrap; gap: var(--s1); margin: calc(-1 * var(--s1)) 0 var(--s3); }
   .gr-dots { min-width: var(--tap); font: 900 var(--t-h2)/1 var(--f-body); }
   .gr-dact { display: flex; gap: var(--s2); justify-content: flex-end; width: 100%; }
   .gr-dact .ds-btn { min-height: var(--tap-primary); }
@@ -153,7 +154,7 @@
         `<div class="k-toolrow"><span class="k-grow">${K.fmt(d.inventory)} / 200${full ? ' · <b class="k-loss">Full</b>' : ' items'}</span>` +
         (se && se.moves.length ? `<button type="button" class="ds-btn ds-btn--outline ds-press" data-open="gr-receipt" aria-label="Equip best: ${K.delta(se.total, 'power')}, ${se.moves.length} changes">Equip best <span class="k-gain gr-eq">${K.delta(se.total)}</span></button>` : '') +
         `<button type="button" class="ds-btn ds-btn--ghost ds-press gr-dots" data-open="gr-more" aria-label="More: stockroom and clear out">…</button></div>` +
-        `<div class="k-scroll"><div class="gr-chips2">${chips}</div><div class="k-grid gr-grid">${list.slice(0, SHOW_LIMIT).map((g) => tile(g, K, g === cur)).join('')}</div>` +
+        `<div class="k-scroll"><div class="gr-chips2">${chips}</div>${L.nextGrade(d.front) ? `<div class="gr-lock">${K.lock(`${L.cap(L.nextGrade(d.front))} unlocks at`, L.GRADE_AT[L.nextGrade(d.front)])} ${K.lock(`Level cap ${L.levelCap(d.front)} · rises at`, d.front + 1)}</div>` : ''}<div class="k-grid gr-grid">${list.slice(0, SHOW_LIMIT).map((g) => tile(g, K, g === cur)).join('')}</div>` +
         `<p class="gr-more">Showing ${K.fmt(Math.min(SHOW_LIMIT, list.length))} of ${K.fmt(show === 'all' ? d.inventory : list.length)} · more as you scroll</p></div>` +
         `${cur ? detailOf(cur, d, K) : ''}</section></div>${bar(true)}</div>` +
         popovers(d, K, it) + receiptSheet(d, K) + clearSheet(d, K);
@@ -180,6 +181,7 @@
         'F-06 / G7: bones twice in two formats; gems with two different icons.',
       ],
       changed: [
+        '<b>The draft ladder</b> (doc 70, LANGUAGE §3b, draft numbers): lock chips for the next grade and the level cap ("Rare unlocks at Dungeon 5", "Level cap 45 · rises at Dungeon 4"); gold shown in the dungeon\'s magnitude (3 h at Dungeon 3: 1.91M; 20 h at Dungeon 13: 4.72aa). Today\'s golden saves predate the ladder, so the 3 h save still holds two Rare items before Dungeon 5; a save migration would grandfather or re-grade them (economy designer).',
         '<b>v2 skin: Tommy\'s Gear mock-up</b> (reference/tommy-chatgpt-gear.png, LANGUAGE §6b): title bar "‹ Town · Gear · ?", K.tabs Inventory / Forge / Treasury with the red underline (Forge and Treasury are the sibling prototypes), a tool row "200 / 200 · Full" with the outlined <b>Equip best +223K</b> and "…", chips All / Weapon / Armor / Trinket / Rarity ▾, a 4-up gold-framed K.itemTile grid with real gear art, level, red diamond, rarity letter and the wearer\'s portrait, and K.detail at the bottom for the selected item.',
         'The detail panel matches the mock with real engine numbers: Performance Bow, Mythic · Lv 21 · In storage, ATK +99 → +102, SPD +69 → +71 (itemStats at Lv 22), Affix +20 SPD, and ONE deep-red <b>Upgrade · 81 gold</b> (the mock\'s 37 bones + 44 gold, folded into gold by the merge map). Beside it the outlined <b>Equip on Bramble · +6,191 power</b>: the comparison the live item file lacks.',
         'Tap any tile to select it (rarity-coloured frame) and the detail follows; the "…" pop-over holds the stockroom line (worn · spare, what a full stockroom sells next) and Clear out.',
