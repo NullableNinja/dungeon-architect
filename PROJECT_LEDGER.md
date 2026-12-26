@@ -6131,3 +6131,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-econ-curve-002 — correction: D2→D3 is ×100, so the curve matches Tommy's bands exactly
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Q2 showed that ×1,000 from D2 put D3–D5 one decade too high.
 - The curve is now ×100, ×100, then ×1,000 through D13, then ×10 past D13. D13 is about 1e36 and D200 about 1e223. [Work log](worklogs/claude/20261226-claude-econ-curve-002.md).
+
+<!-- change: 20261226-codex-narrative-pass-001 -->
+### 20261226-codex-narrative-pass-001 — Handbook and guidance narrative pass
+- Date: 2026-12-26 UTC. Actor: Codex. Queue item 29, `codex/narrative-pass`.
+- Replaced draft Handbook, raid memo, Incident and staff copy. Brought all story retry intro and midline pools to four. Filed code-held prose proposals for Claude.
+- TypeScript, production build, copy and UI-kit validators, content and guidance checks passed. [Handoff](docs/copy/narrative-pass.md) · [Work log](worklogs/codex/20261226-codex-narrative-pass-001.md).
