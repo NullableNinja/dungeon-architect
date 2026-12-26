@@ -7,9 +7,12 @@
 // than after a not-Ready read. First measured on 70b52f1, 2 seeds × 12 h: Ready 12/12, not-Ready 6/12.
 // (The earlier rule, the raids after Ready pooled ≥ 80%, read 81.5% on df8d923, before the fix.)
 //
-// G2, the lead's ruling (2026-12-26): the wall must be visible. The soft-wall line shows at least once at each frontier
-// D2–D13 before its clear. E1b is shortening wallHours to ~20 min of income; until then it is a todo (on df8d923 no
-// frontier had more than 29% of its items at the wall before its clear).
+// G2, the lead's ruling (2026-12-26): the wall must be visible. E1b e192a5a: wallHours 1/3 (~20 min of income) and the
+// move-on line on every item while Ready. Measured on e192a5a, 4 seeds × 40 h:
+//   - whenever Ready fired, the line showed (live below);
+//   - the lead's form, "the line shows at each frontier D2–D13 before its clear", fails: 4–8 of 12 frontiers a seed
+//     never show it (a frontier item's line needs moveOn, which needs a next dungeon); and Ready fires at ~25% of clears.
+//   Held as a todo, with the numbers sent to the lead.
 // @ts-ignore -- Node built-in; the browser project has no Node type dependency.
 import { env } from 'node:process';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -37,5 +40,10 @@ describe.skipIf(!env.LONG_GUARDS)('economy v2 in play (LONG_GUARDS, switch on, 8
       expect(entered.filter(n => !read.has(n)), `${r.seed}: no Ready read for`).toEqual([]);
     }
   });
-  it.todo('G2 the soft wall is visible: its line shows at each frontier D2–D13 before the clear, every seed (waits on E1b\'s ~20 min wallHours)');
+  it('G2 the wall is visible when it matters: whenever Ready fires, the move-on line shows on the dungeon just cleared', () => {
+    const m = wallMisses(runs), j = JSON.stringify(m);
+    for (const r of m) expect(r.readyWithoutLine, `${r.seed}: Ready without the line, D`).toEqual([]);
+    expect(runs.reduce((a, r) => a + r.ready.filter(x => x.ready).length, 0), j).toBeGreaterThanOrEqual(40);
+  });
+  it.todo('G2 (lead\'s form) the line shows at each frontier D2–D13 before its clear (4–8 of 12 frontiers a seed miss on e192a5a; lead to rule)');
 });

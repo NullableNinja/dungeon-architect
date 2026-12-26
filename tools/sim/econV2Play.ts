@@ -16,14 +16,15 @@ import { drive, POLICIES, type DriverOptions } from './marcus';
 import { readyForNext, softWall, type Track } from '../../src/v04/engine/progression';
 import type { CompanyState } from '../../src/v04/engine/company';
 import { CORES } from '../../src/v04/engine/types';
-import { capAudit, capFor } from '../../src/v04/engine/caps';
+import { capAudit, capFor, whyCapped } from '../../src/v04/engine/caps';
+import { MAX_RANK } from '../../src/v04/engine/data';
 import { monsterRarity } from '../../src/v04/engine/recruit';
 
 /**
  * wallH: when half its items first stood past the wall; maxShare: the most of its items ever past it while frontier;
  * lineH: when the soft-wall line ("Each level now takes …") first showed for one of its items (lead's G2, 2026-12-26).
  */
-export interface WallRow { n: number; enterH: number; clearH: number | null; wallH: number | null; wallShare: number; maxShare: number; lineH: number | null }
+export interface WallRow { n: number; enterH: number; clearH: number | null; wallH: number | null; wallShare: number; maxShare: number; lineH: number | null; lineAtClear: boolean | null; lineAtReady: boolean | null }
 export interface ReadyRow { n: number; firstH: number; read: number; ready: boolean; after: boolean[] }
 export interface PlayStudy { seed: string; hours: number; walls: WallRow[]; ready: ReadyRow[]; frontierRaids: number }
 
@@ -44,9 +45,13 @@ export function playStudy(seed: string, hours: number, player: Omit<DriverOption
     onRaid: (c, n, won, h) => {
       player.onRaid?.(c, n, won, h);
       const f = frontierOf(c);
-      for (const [k, w] of walls) if (w.clearH === null && c.dungeons.find(d => d.n === k)?.cleared) w.clearH = h;
+      for (const [k, w] of walls) if (w.clearH === null && c.dungeons.find(d => d.n === k)?.cleared) {
+        w.clearH = h;
+        // the move-on line on the cleared dungeon's own items (its rooms and traps, and training), on the state at the clear
+        w.lineAtClear = items(c, k).some(([t, id]) => softWall(c, t, id).line !== '');
+      }
       let w = walls.get(f);
-      if (!w) { w = { n: f, enterH: h, clearH: null, wallH: null, wallShare: 0, maxShare: 0, lineH: null }; walls.set(f, w); }
+      if (!w) { w = { n: f, enterH: h, clearH: null, wallH: null, wallShare: 0, maxShare: 0, lineH: null, lineAtClear: null, lineAtReady: null }; walls.set(f, w); }
       {
         const its = items(c, f), walls = its.map(([t, id]) => softWall(c, t, id)), past = walls.filter(x => x.state === 'past').length;
         if (w.lineH === null && walls.some(x => x.line !== '')) w.lineH = h;
@@ -59,7 +64,11 @@ export function playStudy(seed: string, hours: number, player: Omit<DriverOption
       if (open && open.after.length < 10 && h > open.firstH) open.after.push(won);
       if (n === f) frontierRaids += 1;
       const rd = readyForNext(c);
-      if (rd.next !== null && !ready.has(rd.next)) ready.set(rd.next, { n: rd.next, firstH: h, read: rd.read ?? NaN, ready: rd.ready, after: [] });
+      if (rd.next !== null && !ready.has(rd.next)) {
+        ready.set(rd.next, { n: rd.next, firstH: h, read: rd.read ?? NaN, ready: rd.ready, after: [] });
+        const prev = walls.get(rd.next - 1);
+        if (prev && rd.ready) prev.lineAtReady = items(c, rd.next - 1).some(([t, id]) => softWall(c, t, id).line !== '');
+      }
     },
   });
   return { seed, hours, walls: [...walls.values()].sort((a, b) => a.n - b.n), ready: [...ready.values()].sort((a, b) => a.n - b.n), frontierRaids };
@@ -77,10 +86,15 @@ export function readyPools(runs: PlayStudy[]): { ready: ReadyPool; notReady: Rea
 }
 
 /** G2 (lead): per seed, the dungeons D2–D13 cleared in the run whose soft-wall line never showed before their clear. */
-export function wallMisses(runs: PlayStudy[], from = 2, to = 13): { seed: string; missed: number[]; cleared: number }[] {
+export function wallMisses(runs: PlayStudy[], from = 2, to = 13): { seed: string; cleared: number; missedBefore: number[]; missedAtClear: number[]; readyWithoutLine: number[] }[] {
   return runs.map(r => {
     const rows = r.walls.filter(w => w.n >= from && w.n <= to && w.clearH !== null);
-    return { seed: r.seed, cleared: rows.length, missed: rows.filter(w => w.lineH === null || w.lineH > w.clearH!).map(w => w.n) };
+    return {
+      seed: r.seed, cleared: rows.length,
+      missedBefore: rows.filter(w => w.lineH === null || w.lineH > w.clearH!).map(w => w.n),
+      missedAtClear: rows.filter(w => !w.lineAtClear).map(w => w.n),
+      readyWithoutLine: rows.filter(w => w.lineAtReady === false).map(w => w.n),
+    };
   });
 }
 
@@ -88,10 +102,15 @@ export function wallMisses(runs: PlayStudy[], from = 2, to = 13): { seed: string
  * G4 (caps and grades, E8's capAudit): drive `player` with the caps on and audit the company after every raid. A company
  * that played from fresh with the caps on must never hold anything over a cap (E8: "must have none").
  */
-/** bound: raids after which some monster stood exactly at the level cap, or rank at the rank cap (do the caps bite?). */
-export interface CapStudy { seed: string; player: string; raids: number; bound: { monster: number; rank: number }; breaches: { h: number; dungeon: number; monsters: string[]; items: string[]; rank: boolean }[]; maxCapDungeon: number }
+/**
+ * bound: raids after which some monster stood exactly at the level cap, or rank at the rank cap (do the caps bite?).
+ * rankBlind: raids where rank sat at its cap (below MAX_RANK) and whyCapped gave no way up (lead: must be 0).
+ * rankCatchUp: each time the rank cap rose, the active hours until rank reached the new cap (null: not within the run).
+ */
+export interface CapStudy { seed: string; player: string; raids: number; bound: { monster: number; rank: number }; rankBlind: number; rankCatchUp: { cap: number; atH: number; hours: number | null }[]; breaches: { h: number; dungeon: number; monsters: string[]; items: string[]; rank: boolean }[]; maxCapDungeon: number }
 export function capStudy(seed: string, hours: number, playerName: string, player: Omit<DriverOptions, 'activeHours'>): CapStudy {
-  const out: CapStudy = { seed, player: playerName, raids: 0, bound: { monster: 0, rank: 0 }, breaches: [], maxCapDungeon: 0 };
+  const out: CapStudy = { seed, player: playerName, raids: 0, bound: { monster: 0, rank: 0 }, rankBlind: 0, rankCatchUp: [], breaches: [], maxCapDungeon: 0 };
+  let lastCap = 0;
   drive(seed, {
     ...player, activeHours: hours,
     onRaid: (c, n, won, h) => {
@@ -101,7 +120,11 @@ export function capStudy(seed: string, hours: number, playerName: string, player
       out.maxCapDungeon = Math.max(out.maxCapDungeon, a.dungeon);
       const lv = capFor(c, 'monsterLevel');
       if (c.monsters.some(m => m.level >= lv)) out.bound.monster += 1;
-      if (c.rank >= capFor(c, 'rank')) out.bound.rank += 1;
+      const rc = capFor(c, 'rank');
+      if (c.rank >= rc) out.bound.rank += 1;
+      if (c.rank === rc && rc < MAX_RANK && !whyCapped(c, 'rank')) out.rankBlind += 1;
+      if (rc > lastCap) { if (lastCap > 0) out.rankCatchUp.push({ cap: rc, atH: Math.round(h * 100) / 100, hours: null }); lastCap = rc; }
+      for (const e of out.rankCatchUp) if (e.hours === null && c.rank >= e.cap) e.hours = Math.round((h - e.atH) * 100) / 100;
       if (a.total > 0 && out.breaches.length < 20) out.breaches.push({ h: Math.round(h * 100) / 100, dungeon: a.dungeon, monsters: a.monsters.slice(0, 5), items: a.items.slice(0, 5), rank: a.rank });
     },
   });

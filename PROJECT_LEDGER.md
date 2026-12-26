@@ -7131,3 +7131,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-e1-015 — E1b: the soft wall is visible: ~20 min wall, and a "time to move on" line on every upgrade while Ready (lead ruling)
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch. These are read-outs only; no price or pay changes.
 - Gates: tsc 0; vitest 2605 passed / 180 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-015.md).
+
+<!-- change: 20261226-claude-v1-q2-018 -->
+### 20261226-claude-v1-q2-018 — Q2: G2 live as "the line shows whenever Ready fires"; "before every clear" misses 4–8 of 12; the rank way up is always shown; ranks 9–12 take 2.5–5.7 h
+- Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-build` 5262e13 and `claude/v1-e1` e192a5a.
+- `tests/econv2-play-guard.test.ts`: G2 (Ready ⇒ line) is live; the lead's form is a todo. `tests/econv2CapsGuard.ts`: the way up is always shown when rank blocks.
+- Rank catch-up is held as a todo with numbers. Full suite 2,816 passed, 0 failed. [Work log](worklogs/claude/20261226-claude-v1-q2-018.md).

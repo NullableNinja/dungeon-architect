@@ -287,6 +287,9 @@ describe('economy v2 wave 2, still to come', () => {
   // With econV2 + currencyMerge both on (E9 b429fa4 merged), the 8–12 h band reads roaming 93.8%, dedicated 87.6%: the
   // merge's +2 points take roaming over the smoke cap (92). v2 alone: 91.6 / 84.6. Reported to the lead.
   it.todo('smoke band with currencyMerge on too: frontier win 75–92% at 8–12 h (roaming 93.8% on df8d923 + E9 b429fa4)');
-  // G4 is live in tests/econv2-caps-guard-{a,b,c,d}.test.ts (LONG_GUARDS, E8's capAudit after every raid).
+  // G4 is live in tests/econv2-caps-guard-{a,b,c,d}.test.ts (LONG_GUARDS, E8's capAudit after every raid), with the
+  // lead's "way up shown when blocked by rank". Rank catch-up, pace-a 40 h on e192a5a, hours from the cap rising to rank
+  // reaching it: ranks 3–8 0.02–0.9 h; ranks 9–12 2.5–5.7 h (roaming and dedicated), ≤ 2.6 h (seller). Lead to rule.
+  it.todo('rank reachable: at each frontier, rank reaches its new cap within 2 h of play (ranks 9–12 take 2.5–5.7 h on e192a5a)');
   it.todo('a maxed dungeon keeps levelling: power rises in every 30 min of play once every cap is hit');
 });

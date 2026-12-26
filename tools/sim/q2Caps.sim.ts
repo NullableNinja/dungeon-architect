@@ -17,7 +17,7 @@ describe.skipIf(!env.Q2_CAPS)('Q2 caps in play', () => {
     ECON_V2.enabled = env.Q2_V2 !== 'off'; setCaps(true);
     try {
       for (const [name, o] of [['roaming', POLICIES.real!.o], ['dedicated', PLAYERS.dedicated!], ['seller2x', PLAYERS['roaming-seller2x']!]] as const)
-        for (const s of seeds) { const r = capStudy(s, hours, name, o); console.log(JSON.stringify({ ...r, breaches: r.breaches.slice(0, 3), nBreaches: r.breaches.length })); }
+        for (const s of seeds) { const r = capStudy(s, hours, name, o); console.log(JSON.stringify({ seed: r.seed, player: r.player, raids: r.raids, bound: r.bound, rankBlind: r.rankBlind, nBreaches: r.breaches.length, catchUp: r.rankCatchUp.map(e => `r${e.cap}@${e.atH}:${e.hours}`).join(' ') })); }
     } finally { resetEconV2Override(); setCaps(null); }
   }, 7_200_000);
 });
