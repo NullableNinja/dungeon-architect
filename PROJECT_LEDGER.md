@@ -8958,3 +8958,18 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-k1-020 — V04App mounts the Defend best-fix chip (lead-owned, one line)
 - Date: 2026-12-26 UTC. Actor: Claude (K1), in a separate commit for the lead-owned file.
 - `DefendRiskFix` is mounted after `DefendFix`; the gates are those of k1-019. [Work log](worklogs/claude/20261226-claude-v1-k1-020.md).
+
+<!-- change: 20261226-claude-v1-town-023 -->
+### 20261226-claude-v1-town-023 — merge `claude/v1-ui` into `claude/v1-town` (I1: the integration base)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). Brings in S2's BestFix. Both ledger sides are kept. [Work log](worklogs/claude/20261226-claude-v1-town-023.md).
+
+<!-- change: 20261226-claude-v1-town-024 -->
+### 20261226-claude-v1-town-024 — Dungeons list: S2's best fix on a Risky frontier (Ready wins); Town's Remodel row closes a raid statement first
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7). I1 and DEMO-1 asked for these.
+- The BestFix row is read a frame behind, only while the list is open. It shows when the frontier's read needs a fix, and is hidden when Ready shows.
+- Remodel from the Town dismisses the statement, as "Back to the dungeon" does.
+- Gates: tsc 0; vitest 3,406 passed; full phone e2e 81 passed and 1 skipped. [Work log](worklogs/claude/20261226-claude-v1-town-024.md).
+
+<!-- change: 20261226-claude-v1-town-025 -->
+### 20261226-claude-v1-town-025 — Town: routes into Dungeons (Remodel, Temp Agency) close a raid statement first; Dungeons keeps it
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 6, S7), on the lead's request from DEMO-1. Gates: tsc 0; vitest 3,407 passed; town and dungeons e2e 15/15. [Work log](worklogs/claude/20261226-claude-v1-town-025.md).
