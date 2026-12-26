@@ -8345,6 +8345,11 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-e6-012 -->
 ### 20261226-claude-v1-e6-012 — E6: merge `claude/v1-build`; the walkthrough layer in the K1 kit
 - Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Premise card, story memo and Skip sheet use the kit (`Panel`, `DisplayHeading`, `KitButton`, `k-frame`); coach mark and chip on v2 tokens; compact "2/12 · Skip tour" chip. Evidence: tsc 0; vitest 2647 passed, 2 failed (art-int-scenes, ca1-art-wiring: same failures on clean v1-build), 180 skipped; 390×844 shots with `?features=intro` show the coach mark on S2's Roll. [Work log](worklogs/claude/20261226-claude-v1-e6-012.md).
+<!-- change: 20261226-claude-e3c-015 -->
+### 20261226-claude-e3c-015 — E3c: 20 s timeout on the preview-hub import test
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
+- `tests/v1-season-ui.test.tsx` "the hub finds it" can pass 5 s on a cold import when run alone (reported by E7 via E3); it now has a 20 s timeout, with no assertion changed. Run alone twice: 16 passed.
+- [Work log](worklogs/claude/20261226-claude-e3c-015.md).
 <!-- change: 20261226-claude-e3-017 -->
 ### 20261226-claude-e3-017 — E3: merge claude/v1-build (K1 kit and integration round 2)
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
@@ -9049,3 +9054,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e3b-013 — E3b: pack 3 cues in the mini-games (wheel_tick, party_horn, scratch_scrape) and E7's mini-game music route
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3b). Through E3's `eventSfx` / `useEventRoute` adapters, with fallbacks.
 - Evidence: tsc 0; my suites 34 passed; full vitest 2713 passed, 2 failed in art tests that fail the same on the merged base without E3b changes. [Work log](worklogs/claude/20261226-claude-e3b-013.md).
+<!-- change: 20261226-claude-e3c-016 -->
+### 20261226-claude-e3c-016 — E3c: the finale's fanfare (E7 pack 3) with the stinger only; merge claude/v1-e3 @ 5a956de4
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
+- The Year in Review plays `season_fanfare` and `season_finale` with musicOnly when pack 3 is present, otherwise the full cue, once per season.
+- `npx tsc --noEmit`: 0. Full vitest: 2,714 passed, 2 pre-existing art failures on `claude/v1-build`.
+- [Work log](worklogs/claude/20261226-claude-e3c-016.md).
