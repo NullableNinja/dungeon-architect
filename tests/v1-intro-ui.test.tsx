@@ -10,7 +10,7 @@ import { FEATURES } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
 import { BEAT_CARDS, introSync, markIntro } from '../src/v04/engine/intro';
 import { IntroLayer } from '../src/v04/ui/intro/IntroLayer';
-import { introTarget } from '../src/v04/ui/intro/api';
+import { introRaidChrome, introTarget } from '../src/v04/ui/intro/api';
 import { resetGuide } from '../src/v04/ui/guide/queue';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -78,5 +78,24 @@ describe('IntroLayer', () => {
     expect(company.intro?.skipped).toBe(true);
     await draw();
     expect(document.querySelector('.ix-layer')).toBeNull();
+  });
+});
+
+describe('S2 coach ids', () => {
+  it('a coach mark also finds S2’s data-coach control', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return (this as HTMLElement).dataset?.coach ? ({ left: 100, top: 600, width: 120, height: 48, right: 220, bottom: 648, x: 100, y: 600, toJSON() {} } as DOMRect) : ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} } as DOMRect);
+    });
+    company = introSync(startRaid(markIntro(newPlayerCompany('ui-s2'), BEAT_CARDS.premise), 1));
+    await draw(<button type="button" data-coach="raid.roll">Roll</button>);
+    await reactAct(async () => { vi.advanceTimersByTime(250); });
+    expect(document.querySelector('.ix-coach')?.textContent).toBe('Tap Roll to move the heroes.');
+    vi.useRealTimers();
+  });
+  it('introRaidChrome hides Speed until b1b and Autopilot until b6, and nothing outside the walkthrough', () => {
+    const c = introSync(startRaid(markIntro(newPlayerCompany('ui-chrome'), BEAT_CARDS.premise), 1));
+    expect(introRaidChrome(c)).toEqual({ autopilot: true, speed: true });
+    expect(introRaidChrome(newCompany('plain'))).toEqual({ autopilot: false, speed: false });
   });
 });

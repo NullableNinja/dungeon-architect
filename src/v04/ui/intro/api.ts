@@ -8,14 +8,32 @@
 // The one `<IntroLayer>` the app mounts draws the coach marks, the premise card, the story memo and Skip tour.
 // Presentation only: nothing here changes a rule; state lives in the company's `intro` slice.
 import type { CompanyState } from '../../engine/company';
-import { markIntro, skipIntro, type CoachTarget } from '../../engine/intro';
+import { introAllows, markIntro, skipIntro, type CoachTarget } from '../../engine/intro';
 
 export { introAllows, introTabVisible, introActive, cardDue, type IntroFeature, type IntroTab, type CoachTarget } from '../../engine/intro';
 
 /** Spread on the control a coach mark rings: `<button {...introTarget('roll')}>`. */
 export const introTarget = (target: CoachTarget): { 'data-intro': CoachTarget } => ({ 'data-intro': target });
+/**
+ * Rooms that publish their own coach ids (S2's `data-coach`, src/v04/ui/raid/hooks.tsx RAID_COACH) are matched too, so
+ * they need no `introTarget`. The first visible match in document order wins.
+ */
+export const ROOM_COACH_IDS: Partial<Record<CoachTarget, readonly string[]>> = {
+  roll: ['raid.roll'],
+  speed: ['battle.speed', 'raid.speed'],
+  auto: ['raid.autopilot'],
+  'card-offer': ['raid.first-card'],
+  'boss-room': ['raid.alarm'],
+  battle: ['battle.teams'],
+  'trap-tile': ['raid.board'],
+};
 /** The CSS selector of a target (the layer uses it; tests and e2e may too). */
-export const introSelector = (target: CoachTarget) => `[data-intro="${target}"]`;
+export const introSelector = (target: CoachTarget) =>
+  [`[data-intro="${target}"]`, ...(ROOM_COACH_IDS[target] ?? []).map(id => `[data-coach="${id}"]`)].join(', ');
+
+/** For S2's `setRaidChromeHidden`: the dock chips the walkthrough hides now (Speed until b1b, Autopilot until b6). */
+export const introRaidChrome = (c: CompanyState): { autopilot: boolean; speed: boolean } =>
+  ({ autopilot: !introAllows(c, 'auto_roll'), speed: !introAllows(c, 'speed_2x') });
 
 type Update = (fn: (c: CompanyState) => CompanyState) => void;
 let update: Update | null = null;
