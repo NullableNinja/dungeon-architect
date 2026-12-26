@@ -10149,3 +10149,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-030 — demo refresh: H1 h1-018 (the loss fix leads after Back to the dungeon), S6's Risky ruling (s6-027, unblocks 1edd0524), v1-ui, E4b
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged h1 @ 7b681e49, v1-ui, e4b and s6 @ a52a7c6e. whatNext combines H1's lossWaiting guard with S6's ordering (Risky leads with the best fix; otherwise a free power fix leads before chores). Nothing held back.
 - Evidence: tsc 0; vitest 3701 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-030.md).
+
+<!-- change: 20261226-claude-v1-s5-031 -->
+### 20261226-claude-v1-s5-031 — S5: Competitor Analysis room, part 1: the room (Tommy: "Why can't I do competitor analysis?")
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- CompetitorRoom: a status card per stage and one red primary ("Start a Site Visit", "Continue · Day N", "File the report") that opens the lazy Site Visit screen.
+- competitorStatus is a light module, so engine/siteVisit stays in the visit chunk.
+- Gates are in -033. [Work log](worklogs/claude/20261226-claude-v1-s5-031.md).
