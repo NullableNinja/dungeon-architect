@@ -170,7 +170,7 @@ const STEP = () => {
   if (!q('.v5-raid')) return q('.v5-outcome') ? 'outcome' : 'outside';
   if (q('.v5-intro, .jc-champ')) return 'intro';
   if (q('.v5-battle-overlay')) return 'battle';
-  if (q('.v5-dice-stage')) return 'dice';
+  if (q('.v5-dice-stage, .dd-scene')) return 'dice'; // Package D's tumbling die is .dd-scene
   if (q('.bs-token.hop, .v5-token.hop')) return 'hop';
   if (q('.v5-fork-bar, [data-big-call]')) return 'fork';
   if (q('.v5-memo')) return 'memo';
@@ -197,7 +197,7 @@ async function raid(save) {
     const tick = now => {
       const s = step();
       if (!window.__kit) { const pl = document.querySelector('.bs-plane'); if (pl) window.__kit = { kit: pl.getAttribute('data-kit'), lean: false }; }
-      if (window.__kit && document.querySelector('.bs-stage[data-lean]')) window.__kit.lean = true; // the frame budget dropped props and decals
+      if (window.__kit && !window.__kit.lean && document.querySelector('.bs-stage[data-lean]')) { window.__kit.lean = true; window.__kit.leanAt = `${s} @${Math.round((now - t0) / 1000)}s`; window.__kit.leanIdx = frames.length; } // the frame budget dropped props and decals
       if (s !== 'outside' && s !== 'outcome') seenRaid = true;
       frames.push([now, now - last, s]); last = now;
       if (seenRaid && (s === 'outside' || s === 'outcome') && endAt === null) endAt = now; // the raid ended: its statement is up
@@ -224,6 +224,7 @@ async function raid(save) {
   const renders = RENDERS ? await page.evaluate(() => window.__renders) : null;
   const raids1 = await page.evaluate(k => { window.dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(k) ?? 'null')?.company?.counters?.raids ?? null; }, SAVE_KEY);
   await browser.close();
+  if (process.env.DUMP && kit.leanIdx) console.error(JSON.stringify(frames.slice(Math.max(0, kit.leanIdx - 90), kit.leanIdx + 5).map(f => `${Math.round(f[1])}${f[2][0]}`).join(' ')));
   const body = frames.slice(1).filter(f => f[2] !== 'outside' && f[2] !== 'outcome');
   const steps = {};
   for (const [, dt, s] of body) (steps[s] ??= []).push(dt);

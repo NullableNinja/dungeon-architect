@@ -240,6 +240,35 @@ The existing board probes, same builds, interleaved: `board-fps-probe.mjs` (14 s
 each, on copies of the saves without their statement, which otherwise covers the board) 20 h median 45 → 42 fps, 3 h 36 → 37 fps.
 Both are level within their own noise (±15 fps): a hop or a pan moves the camera, and that cost is compositing and paint.
 
+**Re-measured on the merged tree** (change `20261225-claude-perf-002`): this work merged into `claude/v1-next` 478f79c (the raid
+room redesign with its whole-board camera, Package D's die and odometer, the Crew screens, Dungeons board first). Base = 478f79c,
+after = the merge; same method, the redesigned raid screen. React render counts over 90 s of the 20 h raid: per raid step
+**180 → 54** components, in all 11,488 → 4,938. No screen changed (18 screenshots identical once settled; the fresh save's first
+frame shows the Tavern's art a moment sooner, because the start-up task is shorter).
+
+| Merged tree, 4× (median of 5) | fresh: base → after | 3 h: base → after | 20 h: base → after |
+|---|---|---|---|
+| Longest start-up task | 682 → **208** ms | 431 → **329** ms | 316 → 316 ms |
+| "Defend ready" | 960 → **567** ms | 827 → 703 ms | 700 → 702 ms |
+| Collect all: task | — | 148 → **0** | 0 → 0 |
+| Defend: task | 138 → 125 | 154 → 149 | 191 → **135** |
+| Gear first open: task | 0 → 0 | 189 → **89** | 200 → **150** |
+| Back to the Town: task | 67 → 51 | 113 → 100 | 120 → 86 |
+| Crew, Tavern, HQ, Company, Dungeons | level | level (Dungeons 74 → 0) | level |
+
+Raids on the redesigned screen (long tasks over 50 ms per raid, every run listed; no task over 200 ms in any run):
+- 20 h, first 300 s: 69 → 37 (both builds went lean). Full dress on both: 35 → 61, then two more pairs of 200 s, 9 → 11 and
+  16 → 15.
+- fresh, whole raid: base 3, 13, 3, 12; after 25, 41, 5, 6, 10 (two more pairs overlapped another job: base 20, 3; after 5, 5).
+  Full dress on both: 4 → 3, 4 → 3, 3 → 9.
+- 3 h, whole raid: 27 → 31, then 16 → 36.
+- **Open:** on the merged tree the frame budget dropped the kit's props and decals ("lean") in 4 of 12 runs of the new build on
+  the fresh and 3 h saves (three more 3 h runs of it, 200 s each, stayed full), always at a fork, and in 0 of 8 base runs. Those runs carry the extra long tasks; with full dress forced
+  the builds are level, and CPU profiles of the same raid show the new build doing less script work (React work 1,092 → 590 ms per
+  60 s, Diorama 405 → 231 ms) and shorter long tasks (total 1,271 → 966 ms, longest 320 → 202 ms). The cause is not found. Lean is
+  the existing fallback for slow devices, but it is visible (fewer props), so it goes on the real-phone check (B19) and to the
+  raid team.
+
 What changed (no rule, save or replay change; `RaidView.tsx` untouched):
 - **App root (`V04App`).** While a raid exists the deferred Defend read holds a marker instead of the company, so a raid step no
   longer renders the raid screen twice. The bar's dots, HQ's quick jobs and the memo queue wait while the raid screen is up.
