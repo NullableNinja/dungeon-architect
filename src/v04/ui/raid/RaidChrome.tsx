@@ -14,14 +14,14 @@ export interface ModeOption<Id extends string> { id: Id; label: string; hint: st
  * text; `data-auto` while an autopilot is on. It opens the autopilot pop-over (which keeps the speed too).
  */
 export function RaidModeChip({ label, auto, open, onOpen, fresh = false }: { label: string; auto: boolean; open: boolean; onOpen: () => void; /** a just-unlocked Auto (E6) */ fresh?: boolean }) {
-  return <button type="button" className="rr-mode-chip s2-chip" data-raid-mode-chip data-coach="raid.autopilot" data-auto={auto || undefined} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
+  return <button type="button" className="rr-mode-chip s2-chip" data-raid-mode-chip data-coach="raid.autopilot" data-intro="auto" data-auto={auto || undefined} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
     <small>{fresh ? 'New · Auto' : 'Autopilot'}</small><b>{label}</b>
   </button>;
 }
 
 /** S2: the dock's right chip, the speed ("Speed · 2×"); it opens the speed pop-over. */
 export function RaidSpeedChip({ speed, open, onOpen }: { speed: number; open: boolean; onOpen: () => void }) {
-  return <button type="button" className="rr-mode-chip s2-chip" data-raid-speed-chip data-coach="raid.speed" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
+  return <button type="button" className="rr-mode-chip s2-chip" data-raid-speed-chip data-coach="raid.speed" data-intro="speed" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
     <small>Speed</small><b>{speed}×</b>
   </button>;
 }

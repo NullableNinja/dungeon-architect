@@ -91,6 +91,7 @@ export interface Building {
 
 const lockOf = (c: CompanyState, id: FeatureId | undefined) => (id && !isUnlocked(c, id) ? opensAtLabel(id) : undefined);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const supervisors = (c: CompanyState) => c.dungeons.filter(d => d.manager).length;
 
 /**
  * Redesign v2 (town-d, LANGUAGE §2b): 13 places in three districts, in street order. The merge map folds the Archive
@@ -104,7 +105,7 @@ export const BUILDINGS: readonly Building[] = [
       const away = awaySummary(c, now);
       return { status: f.cleared ? `Every dungeon cleared · replay Dungeon ${f.n}` : `Dungeon ${f.n} · raid ${Math.min(total, won + 1)} of ${total}`,
         free: away.meaningful ? `Collect ${abbreviate(away.gold)} gold` : undefined,
-        sub: away.meaningful ? undefined : c.dungeons.some(d => d.manager) ? 'Supervisors keep earning while you’re away' : undefined,
+        sub: away.meaningful ? undefined : supervisors(c) ? `${plural(supervisors(c), 'supervisor')} on duty` : undefined,
         meter: f.cleared ? undefined : { label: `${won} of ${total} raids`, value: total ? won / total : 0 } };
     } },
   { id: 'tavern', name: 'Tavern', district: 'main', target: { room: 'hire' },
