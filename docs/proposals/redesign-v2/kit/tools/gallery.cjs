@@ -9,15 +9,20 @@ const fs = require('fs');
 const path = require('path');
 const BASE = path.resolve(__dirname, '../..');
 const rooms = JSON.parse(fs.readFileSync(path.join(BASE, 'review.json'), 'utf8'));
-const LANE = { lane1: 'Core loop', lane2: 'Crew', lane3: 'Gear and money', lane4: 'The company', lane5: 'Side games and help' };
+const LANE = { lane1: 'Core loop', lane2: 'Crew', lane3: 'Gear and money', lane4: 'The company', lane5: 'Side games and help', endless: 'Endless dungeon and PvP', events: 'Live events', shop: 'Gem shop and ads', intro: 'Dungeon 1 intro', bestiary: 'Bestiary and story' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const beforeSrc = (r, s) => { const b = (r.before || {})[s]; if (!b) return ''; return b.includes('/') ? path.posix.normalize(`${r.lane}/${r.room}/${b}`) : `kit/before/${b}`; };
 
 let cards = '';
+const towns = rooms.filter((r) => r.lane === 'lane1' && /^town-/.test(r.room));
+if (towns.length) {
+  cards += `<section class="g-lane"><h2>Pick a home · ${towns.length} directions <small>Tommy: the current Town "looks tacky". Same rules, three moods.</small></h2><div class="g-dirs">` +
+    towns.map((r) => `<a class="g-dir" href="${esc(r.path)}#20h"><img src="shots/${r.lane}-${r.room}-${((r.states || []).find((s) => s.state === '20h') || (r.states || [])[0] || {}).state}.webp" alt="" loading="lazy"><h3>${esc(r.title || r.room)}</h3><p class="g-meta">${esc((r.summary || '').replace(/<[^>]+>/g, '').slice(0, 220))}</p></a>`).join('') + '</div></section>';
+}
 for (const lane of Object.keys(LANE)) {
   const list = rooms.filter((r) => r.lane === lane);
   if (!list.length) continue;
-  cards += `<section class="g-lane"><h2>${esc(lane.replace('lane', 'Lane '))} · ${esc(LANE[lane])} <small>${list.length} room${list.length > 1 ? 's' : ''}</small></h2><div class="g-grid">`;
+  cards += `<section class="g-lane"><h2>${/^lane/.test(lane) ? esc(lane.replace('lane', 'Lane ')) + ' · ' : ''}${esc(LANE[lane])} <small>${list.length} room${list.length > 1 ? 's' : ''}</small></h2><div class="g-grid">`;
   for (const r of list) {
     const st = (r.states || []).find((s) => (r.before || {})[s.state]) || (r.states || [])[0] || { state: '' };
     const after = `shots/${r.lane}-${r.room}-${st.state}.webp`;
@@ -58,13 +63,17 @@ body { margin: 0; background: radial-gradient(ellipse 70% 30% at 50% 0%, rgb(255
 .g-meta { margin: 0; font: 700 var(--t-caption)/1.3 var(--f-body); color: var(--text-2); }
 .g-tommy { color: var(--role-danger-ink); }
 .g-taps { margin: 0; padding-left: 18px; font: 600 var(--t-caption)/1.4 var(--f-body); color: var(--text-2); }
+.g-dirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s4); }
+.g-dir { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-sheet); background: var(--surface-room); color: var(--text); text-decoration: none; box-shadow: var(--lift-2); }
+.g-dir img { width: 100%; aspect-ratio: 390/844; object-fit: cover; object-position: top; border-radius: var(--r-card); }
+.g-dir h3 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
 .g-status { margin: 0; font: 800 var(--t-caption)/1.3 var(--f-body); }
 .g-status.ok { color: var(--role-crew-ink); } .g-status.bad { color: var(--role-danger-ink); }
 </style></head><body><div class="g-wrap">
 <header class="g-top"><h1>Redesign v2 · every room</h1>
 <p>Clickable prototypes of every room, redesigned for clarity and speed at 390×844. Each opens with a state switcher (fresh / 3 h / 20 h …), a before/after toggle against the live v0.30.0 game, annotations (what confused, what changed, taps and performance) and live checks against the shared language.</p>
 <p><a href="LANGUAGE.md">The language</a> · <a href="AUDIT.md">The audit</a> · <a href="ROOMS.md">Rooms and owners</a> · <a href="../../69_REDESIGN_V2.md">Doc 69: summary and build plan</a> · <a href="kit/template/index.html">Kit template</a></p>
-<div class="g-count"><span>${total} rooms</span><span>5 lanes</span></div></header>
+<div class="g-count"><span>${rooms.filter((r) => /^lane/.test(r.lane)).length} rooms</span><span>5 lanes</span>${rooms.some((r) => !/^lane/.test(r.lane)) ? `<span>+ ${rooms.filter((r) => !/^lane/.test(r.lane)).length} endless/events screens</span>` : ''}</div></header>
 ${cards}
 </div></body></html>
 `;

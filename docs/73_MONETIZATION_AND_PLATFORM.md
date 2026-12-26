@@ -20,7 +20,9 @@ static file and shows the gem shop, the ad-free offer, a rewarded-ad prompt, the
 
 Contents: 0 Decisions for Tommy · 1 What gems buy · 2 Ads and ad-free · 3 Platform options · 4 Backend, receipts and
 accounts · 5 Compliance and trust · 6 Save and account migration · 7 Estimates · 8 What Tommy sets up himself ·
-9 Hand-offs to the other designs · 10 Open risks
+9 Hand-offs to the other designs · 10 Open risks · **Post-launch (Tommy approved the list, 2026-12-26):** 11 Season pass ·
+12 Push notifications · 13 Cloud save and accounts · 14 Opt-in analytics · 15 Remote config · 16 Crash reporting and
+low-end Android testing · 17 Localization readiness · 18 Soft launch · 19 Post-launch effort and costs
 
 ---
 
@@ -42,6 +44,13 @@ Each has a recommendation. Nothing on this list is built until Tommy answers.
 | T10 | **Age rating target** (§5.2). | 12+ / Teen; not designed for children, so not in Google's Families programme. Needs T2. |
 | T11 | **Seller identity** (§8). | Decide individual or company account before signing up: an individual account shows your legal name as the seller on both stores. A company needs a D-U-N-S number for Apple (free, days to weeks). |
 | T12 | **Today's earned gems** (§6.3). | Every gem already earned is kept when the economy changes. |
+| T13 | **Season pass** (§11): price and shape. | One season = one live-events season (6–8 weeks). A free Staff Track and a paid **Executive Track** at $7.99 a season; 30 tiers; buying late unlocks everything already reached; no tier skips for gems at launch; unclaimed rewards arrive by themselves at season end. |
+| T14 | **Push notifications** (§12). | Opt-in, asked only after the first supervisor is hired; at most 2 a day, none 21:00–09:00 local; four types, each with its own switch. Start with on-device (local) notifications: no push server. |
+| T15 | **Analytics** (§14). | Opt-in everywhere (off until the player says yes), stored in our own backend, no advertising id, kept 13 months. |
+| T16 | **Crash reporting** (§16). | Sentry, free tier, personal data scrubbed, on by default with a switch in Settings; plus buy one low-end Android phone (~$100–$150) for testing. |
+| T17 | **Languages** (§17). | Launch in English. Get the code ready for translation during P0–P2 (~2–3 weeks). Then Spanish and Brazilian Portuguese, then French and German, then Japanese, each machine-translated first and reviewed by a paid native speaker. |
+| T18 | **Soft launch** (§18). | Android only, in **Canada and the Philippines**, for 4–6 weeks before the worldwide launch; iOS joins at the worldwide launch. |
+| T19 | **Community and store page** (§18.4). | Tommy (or someone he names) owns the Discord and the store page; a 30-second trailer cut from real play, no paid user acquisition until soft-launch retention is known. |
 
 ---
 
@@ -482,3 +491,271 @@ No agent creates or configures any of these (this burst's ground rule). Listed i
 - **Local-save editing** gives free gems to cheaters. Accepted (§4.3 step 5).
 - **Doc 70–72 numbers** may move the earn rates; §1.4 is the target, not a promise.
 - **None of this is validated on a phone.** The P2 native spike is the gate (CLAUDE.md); nothing is promised before it.
+
+---
+
+# Post-launch plan
+
+Tommy approved the whole post-launch list (relayed by the lead, 2026-12-26). Everything below runs on the backend in §4,
+which is shared with PvP (doc 71). None of it is built yet, and none of it is promised before the native spike (P2).
+
+## 11. Season pass
+
+**One season = one live-events season of 6–8 weeks [doc 72].** Its cadence and theme come from the live-events
+designer, and the pass is the long thread that runs through that season's weekly events.
+
+### 11.1 Shape
+
+| | Staff Track (free) | Executive Track (paid, $7.99 a season, T13) |
+|---|---|---|
+| Tiers | 30 | the same 30, with a second reward on each |
+| Rewards | ~100 gems in total, earned currencies, 2 Expedites, one season cosmetic (a nameplate or die skin) | ~600 gems in total, 3 season cosmetics (a board skin, a uniform and a raid frame), 1 extra Endless layout slot, 5 Expedites |
+| PvP effect | none | none (§1.1) |
+
+- **Progress is Merit**, earned by normal play: raids, event rolls, Memo sign-offs and Endless runs. **PvP gives Merit
+  for taking part, never extra for winning**, so buying the pass can't feed PvP results either way.
+- **Pacing:** a player who plays 3 short sessions a week reaches tier 30 by about week 5 of a 7-week season. Missing a
+  week never costs the pass. Merit has a soft weekly pace, not a daily cap, so a weekend player can catch up.
+- **Buying late unlocks every paid reward already reached.** There's no reason to buy early, and no penalty for waiting.
+- **No tier skips for gems at launch.** They are the usual end-of-season pressure sale, and doc 51 forbids that pressure.
+- **Season end:** unclaimed rewards arrive by themselves (doc 51 rule 1, "nothing expires that you've earned").
+  Season cosmetics **return later**, in the Treasury or a later season (doc 51: "events rotate and their rewards come
+  back"). So a missed season costs nothing permanently; the pass only gets you there first.
+- **No countdown in red** and no "last chance" copy. The season card says "Season 2 runs until 14 Feb" in plain ink.
+- **Value check:** $7.99 buys ~600 gems (worth ~$7 at the Pouch rate) plus 3 cosmetics. That is a fair deal, not a
+  pressure deal.
+- **Gem budget:** the free track's ~100 gems over 7 weeks is ~14 a week. That is counted **inside** §1.4's ~50 a week
+  target, so event milestones pay less (proposal: 10 a week instead of 20). This is for doc 70 and doc 72 to settle.
+
+### 11.2 Store and compliance
+
+- A consumable (or a non-renewing subscription) per season; **no auto-renew** (as §1.6).
+- The pass's contents are all shown before you buy, nothing is random, and T2 holds.
+- **Backend:** add `season_entitlements` (account, season, track) and award Merit locally. A season's tiers come from
+  remote config (§15), so a new season needs no app update.
+
+## 12. Push notifications (native apps only)
+
+**Start with on-device (local) notifications.** Every approved type can be computed on the phone, so we need no push
+server, no device tokens and nothing new in the privacy policy. Capacitor's Local Notifications plugin covers both apps.
+
+| Type | When | Example words (calm office voice) |
+|---|---|---|
+| Branches full | The away cap is reached (doc 46 offline cap) | "Your supervisors have filled the vault. It'll keep." |
+| Event ending | 24 h before an event closes (the dates come from remote config) | "The festival packs up tomorrow. Anything you've earned stays yours." |
+| Ready for Dungeon N | The smart prompt from economy v2 fires [doc 70] | "Dungeon 5 is ready when you are." |
+| Season reward ready | A tier with an unclaimed reward is reached | "A season reward is waiting at the Treasury." |
+
+**Rules (T14):**
+- Opt-in only. The permission is asked once, at a moment that explains it: after the first supervisor is hired ("Want
+  a note when the vault is full?"). Never on first launch. Android 13+ and iOS both need this runtime prompt anyway.
+- At most **2 a day**, none between 21:00 and 09:00 local time, and each type has its own switch in Settings.
+- No notification ever implies a loss (doc 51 rules 1–3), and none advertises a purchase.
+- **Remote push later, only if needed** (for example "a rival attacked your Endless board" for PvP [doc 71]). That
+  would add Firebase Cloud Messaging (free) and an Apple push key, a `push_tokens` table and a privacy-policy line.
+
+## 13. Cloud save and accounts
+
+§6 has the migration plan. What the post-launch list adds:
+- **Sign-in options:** anonymous accounts on first use (invisible), then link Google (Android), Sign in with Apple
+  (iOS, required alongside any other social login) or an email magic link (web).
+- **Where to sign in:** Settings › Account, the first purchase, the first PvP match, and the native app's
+  "Continue a company" screen. The game never nags.
+- **Sync status in Settings:** "Saved to your account 2 min ago", Sync now, and the list of backups with their
+  summaries (restorable).
+- **Account deletion** in Settings, with an export first ("Download my company"). Required by both stores.
+- **Server cost:** a compressed save is ~20–60 KB, so 10,000 accounts × 6 slots is under 4 GB, within Supabase Pro.
+
+## 14. Opt-in analytics
+
+**Goal:** learn where players quit, where dungeons stall and who joins events, without tracking people.
+
+- **Opt-in everywhere (T15).** One plain question after the first session: "Share anonymous play stats to help us
+  balance the game? You can change this in Settings." It is off until the player says yes. That is simpler than
+  per-country consent rules and honest everywhere.
+- **Stored in our own backend** (a Supabase `events` table written by a server function), so no third party sees the
+  data. PostHog's EU cloud is the fallback if we ever need dashboards we can't build.
+- **No advertising id, no IP kept, no account id.** We use a random install id that resets if the player opts out
+  and back in. Data is kept 13 months, then deleted.
+- **Events (first set):**
+
+| Event | Fields | Answers |
+|---|---|---|
+| `session` | start/end, length, build | Session length and count |
+| `tutorial_step` | step id | Where new players drop |
+| `raid_end` | dungeon, raid, outcome, crew power, threat read | Where dungeons stall, win rates against doc 44's bands |
+| `frontier_stall` | dungeon, hours at the same frontier | Soft-wall pain [doc 70] |
+| `event_action` | event id, rolls, milestone reached | Event participation [doc 72] |
+| `shop` | view, product id, purchase yes/no (never prices paid or payment data) | Whether the shop reads as fair |
+| `ad_offer` | placement, shown, watched | Whether ad caps are too high or low |
+| `quit_point` | the last screen before a session ends | Where people put the game down |
+
+- **Caveat:** opt-in data is biased toward engaged players (expect 30–50% opt-in). Read it with the doc 44 simulators,
+  not instead of them.
+- **Disclosure:** listed in the privacy policy and in both stores' data forms as "analytics, optional, not linked to
+  you".
+
+## 15. Remote config
+
+**Tune events and economy numbers without an app update.**
+
+- A Supabase `config` table holds versioned JSON documents: the event calendar and rules [doc 72], season tiers (§11),
+  shop prices and rotations, ad caps, notification wording, and **kill switches** (shop off, ads off, a broken event
+  off).
+- The app ships **bundled defaults**, fetches the config at start (cached, so it works offline) and falls back to the
+  defaults when it can't reach the server.
+- **Determinism (this codebase's rule).** The engine is seeded and replayable (AGENTS.md). Every config document has a
+  version, and a raid or event stores the config version it started with, so replays and the replay fixtures still
+  reproduce exactly. A change never alters a raid in progress.
+- **Bounds:** every value is checked against a schema with limits (for example "ad cap 0–10") before the app uses it, so
+  a typo can't break a save. Config edits are logged, and Tommy approves economy changes as today (ledger rows).
+- **Not remote:** combat formulas and core progression curves stay in code and are tested. Remote config is for tuning
+  and scheduling, not for silently changing the rules.
+- **Alternative:** Firebase Remote Config is free, but it is a second vendor. Supabase keeps one backend.
+
+## 16. Crash reporting and low-end Android testing
+
+### 16.1 Crash reporting (T16)
+
+- **Sentry** (free Developer plan, about 5,000 errors a month), through its Capacitor SDK for both apps and the web.
+  Source maps are uploaded at release so stack traces point at our code.
+- **Privacy:** no account id, no save contents and no IP; breadcrumbs only for screen names. On by default (crashes
+  aren't behaviour tracking), with a switch in Settings; listed in the privacy policy and the data forms.
+- **Free, alongside it:** Google Play's Android vitals (crash and ANR rates; Google's bad-behaviour thresholds are about
+  1.09% user-perceived crashes and 0.47% ANRs) and Apple's crash reports in App Store Connect.
+- **Release gate:** at least 99.5% crash-free sessions in the closed test before production.
+
+### 16.2 Low-end Android testing
+
+- **Buy one test phone (~$100–$150):** 3–4 GB of RAM, a budget chip, Android 12–14, with the stock WebView. This is the
+  phone most soft-launch players in the Philippines will have.
+- **The test plan, run at P2 (the native spike) and before every release:**
+  - cold start to Defend under 5 s;
+  - the 20 h golden save loads without a crash and plays a raid;
+  - a 30-minute session: no thermal throttling that halves the frame rate, battery use noted;
+  - memory with the ~29 MB of art: no WebView kill when switching apps and back;
+  - offline: airplane mode, reopen, raid resumes (doc 46 §7);
+  - the update flow, the back button and safe areas.
+- **Optional:** Firebase Test Lab's free daily quota on a few real devices, for a wider sweep before each release.
+- Results go in the ledger with the phone's model, Android and WebView versions. **No device support is claimed from
+  automation alone** (AGENTS.md).
+
+## 17. Localization readiness (ES, PT, DE, FR, JA)
+
+### 17.1 Audit (v0.30.0 tree, this branch)
+
+Measured with a script over `src/v04` (string values with at least two words; template placeholders counted as one
+word). Rough, but the right size:
+
+| Where | Strings | Words | Files |
+|---|---:|---:|---:|
+| `src/v04/content/*.json` (31 files) | ~4,750 | ~37,400 | 31 |
+| `src/v04/ui` (outside content) | ~2,450 | ~13,000 | 145 |
+| `src/v04/engine` (outside content) | ~1,730 | ~9,500 | 79 |
+| `src/v04/share` | 9 | ~60 | 1 |
+| **Total** | **~8,900** | **~60,000** | |
+
+So **about 37% of the text (~22,500 words in ~225 files) sits outside `src/v04/content`.** The largest pockets:
+- **UI:** `help/handbook.ts` (~1,200 words) and `handbookCore.ts` (~940), `tours.ts` (~600), `FranchiseEditor.tsx`
+  (~590), `VisitSheets.tsx` (~470), `rooms.ts` (~440), `CrewScreen.tsx` and `RaidView.tsx` (~300 each).
+- **Engine:** `content05.ts` (~1,000), `roster07Text.ts` (~940), `content.ts` (~840), `unlocks.ts` (~480),
+  `siteVisitText.ts` (~430), `careers.ts` (~370), `battleControls.ts` (~360), `raid.ts` (~340).
+
+The engine also builds player-facing sentences (refusal messages such as "A career change costs 30 gems.", "why not"
+reasons and outcome lines). Those must become message ids plus values, so the engine stays free of language.
+
+### 17.2 What else blocks translation
+
+- **Procedural names** (`names.json`, attribute-weighted puns) are English wordplay. Either keep names untranslated
+  (common, and fine) or write per-language name lists.
+- **Puns and corporate satire** need transcreation, not word-for-word translation.
+- **Plurals and grammar:** ICU message format (`{n, plural, one {# raid} other {# raids}}`); Japanese has no plural
+  but other word order; German runs ~30% longer (check every button at 390 px).
+- **Numbers:** `K.fmt`'s K/M/B/T suffixes need per-locale rules (Japanese uses 万 and 億; German uses "Mio."/"Mrd.").
+- **Fonts:** Caveat Brush and Patrick Hand have no Japanese glyphs and only partial accents. Japanese needs a
+  subset of a CJK font (Noto Sans JP, ~1–2 MB subset), and the hand-lettered look needs a Japanese stand-in.
+- **Art with words** (stamps such as "APPROVED", signs) needs a textless version or translated variants.
+- **Store pages** in each language (doc 49 copy), and the privacy policy.
+
+### 17.3 Work estimate
+
+| Step | Effort | Cost |
+|---|---|---|
+| An i18n layer (a small `t(id, values)` with ICU plurals, or i18next), a locale setting, number formats | 3–5 days | — |
+| Extract ~4,200 strings from ui/engine into message files; engine refusals become ids | 1.5–2.5 weeks | — |
+| Pseudo-localization pass (long fake strings) to find truncation; fix layouts | 3–5 days | — |
+| Per language: machine translation plus a paid native reviewer for ~60K words | 1–2 weeks of review calendar each | ~$1,500–$3,000 a language reviewed; ~$6,000–$9,000 a language fully professional |
+| Japanese extras: fonts, line breaking, number words | +1 week | — |
+
+**Recommendation (T17):** launch in English. Build the i18n layer and extract strings while P0–P2 run (~2–3 weeks),
+so new text is born translatable. Then Spanish and Brazilian Portuguese (big idle-game markets, and Brazil's
+loot-box law is already satisfied by T2), then French and German, then Japanese.
+
+## 18. Soft launch
+
+### 18.1 Where and how long (T18)
+
+**Android only, in Canada and the Philippines, for 4–6 weeks.**
+- **Canada:** English, and its players behave much like US players (retention and spending), so the numbers predict
+  the US launch.
+- **The Philippines:** English, Android-heavy, cheap and fast to reach, and full of low-end phones (§16.2).
+- **Avoid at first:** the Netherlands and Belgium (loot-box scrutiny, even with T2), and the US (keep the main market
+  for the real launch).
+- iOS joins at the worldwide launch, after the Android numbers are read.
+
+### 18.2 What to watch
+
+| Metric | Healthy for an idle game (rough benchmarks) | Read from |
+|---|---|---|
+| Day-1 / day-7 / day-30 retention | ~35–40% / ~12–15% / ~4–6% | analytics (§14) and the Play Console |
+| Tutorial completion | > 80% | `tutorial_step` |
+| Sessions a day, length | 3–6 sessions, 5–15 min each (DEC-002 aims at ~15 min) | `session` |
+| Where dungeons stall | no frontier stall over doc 44's bands | `frontier_stall`, `raid_end` |
+| Event participation | > 50% of weekly players touch the event | `event_action` |
+| Payer conversion; average revenue a daily player | ~1–3%; ~$0.02–$0.08 | RevenueCat, AdMob |
+| Ad views a daily player | 1–3 (well under the cap of 8) | `ad_offer` |
+| Crash-free sessions; ANR rate | ≥ 99.5%; < 0.47% | Sentry, Android vitals |
+| Store page to install | > 25% | the Play Console |
+
+**Go / no-go for worldwide:** day-1 retention ≥ 30% and day-7 ≥ 10%, crash-free sessions ≥ 99.5%, no stall cluster,
+and Tommy's own read of the reviews. If retention misses, fix the first hour before spending anything on marketing.
+
+### 18.3 Store page
+
+- An icon (doc 46 has the gate tile), 6–8 screenshots at phone size (the raid board, a battle, the crew, the Town,
+  the Endless Dungeon, an event), short and long descriptions from doc 49, and the feature graphic for Google.
+- A **store-page experiment** in the Play Console (free A/B test of the icon and the first screenshot) during the soft
+  launch.
+
+### 18.4 Trailer and community (T19)
+
+- **Trailer:** 30 seconds of real play, captured from the build (dice roll → battle → loot → crew → the Endless
+  Dungeon), with the game's own music. No faked footage (store rules and trust).
+- **Discord:** one server with a few channels (announcements, feedback, bugs, show-your-dungeon). Tommy or someone he
+  names owns it and moderates it. Link it from Settings and the store page. A small, active server is more useful than
+  ads at this stage.
+- **No paid user acquisition** until soft-launch retention is known. After that, small tests (a few hundred dollars)
+  only if day-7 retention clears the bar.
+
+## 19. Post-launch effort and costs
+
+| Item | Effort | Running cost |
+|---|---|---|
+| Season pass (data, track UI, entitlement, remote tiers) | 1.5–2 weeks | — |
+| Local notifications | 3–5 days | — |
+| Cloud save and accounts (on top of P1) | included in P1 (§3.2), plus 3–5 days of Settings UI | within Supabase Pro |
+| Analytics (events table, consent, a few dashboards as SQL views) | 1 week | within Supabase Pro |
+| Remote config (schema, bounds, version stamping, kill switches) | 1–1.5 weeks | within Supabase Pro |
+| Crash reporting | 1–2 days | Sentry free tier |
+| Low-end Android phone and the test plan | 1 day a release | ~$100–$150 once |
+| Localization readiness (i18n layer and extraction) | 2–3 weeks | — |
+| Translations | review calendar | ~$1,500–$3,000 a language (reviewed MT) |
+| Soft launch (store page, trailer, Discord set-up, reading metrics) | 1–2 weeks across the 4–6 week test | $0 (no paid acquisition) |
+
+**What Tommy sets up, in addition to §8:**
+- a Sentry account (free);
+- the low-end test phone;
+- a Discord server (free), with a moderator;
+- translators or reviewers when a language is approved;
+- later, only if remote push is needed, a Firebase project for Android push and an Apple push key from his developer
+  account.

@@ -40,21 +40,23 @@
     if (n == null || Number.isNaN(n)) return '—';
     const neg = n < 0; let a = Math.abs(n); let s;
     if (a < 10000) s = Math.round(a).toLocaleString('en-US');
-    else if (a >= 1e15) s = a.toExponential(1).replace('+', '');
+    else if (a >= 1e36) s = a.toExponential(1).replace('+', '');
     else {
-      const units = [['T', 1e12], ['B', 1e9], ['M', 1e6], ['K', 1e3]];
+      const units = [['Dc', 1e33], ['No', 1e30], ['Oc', 1e27], ['Sp', 1e24], ['Sx', 1e21], ['Qi', 1e18], ['Qa', 1e15], ['T', 1e12], ['B', 1e9], ['M', 1e6], ['K', 1e3]];
       const [u, d] = units.find(([, v]) => a >= v); const v = a / d;
-      s = (v >= 100 ? Math.round(v).toString() : v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, (m) => (m.startsWith('.') ? '' : m)) + u;
+      s = (v >= 100 ? Math.round(v).toString() : (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.0+$|(\.\d*?)0+$/, '$1')) + u;
       if (v >= 999.5) s = fmt(a + 0.5 * d).replace(/^\D*/, '');
     }
     return (neg ? '−' : '') + s;
   }
+  /** fmt with the suffix drawn heavier (N10): 4.2<b class="k-sfx">M</b> */
+  const num = (n) => esc(fmt(n)).replace(/([A-Za-z]+)$/, '<b class="k-sfx">$1</b>');
   const delta = (n, unit = '') => (n >= 0 ? '+' : '−') + fmt(Math.abs(n)) + (unit ? ' ' + unit : '');
   const rate = (n, per = 'h') => fmt(n) + '/' + per;
   const frac = (a, b, prose = true) => (prose ? `${fmt(a)} of ${fmt(b)}` : `${fmt(a)}/${fmt(b)}`);
 
   /* ------------------------------------------------------------------ art */
-  const CUR = { gold: 'ui/ui-gold.webp', souls: 'ui/ui-souls.webp', gems: 'ui/stat-gems.webp', bones: 'ui/stat-bones.webp' };
+  const CUR = { gold: 'ui/ui-gold.webp', souls: 'ui/ui-souls.webp', gems: 'ui/stat-gems.webp', partners: 'ui/cert-dividend.webp', redtape: 'ui/emblem-red_tape.webp', bones: 'ui/stat-bones.webp' /* retired: bones fold into gold */ };
   const icon = (path, alt = '', cls = 'ds-art', size) => `<img class="${cls}" src="${ART}${path}" alt="${esc(alt)}"${size ? ` width="${size}" height="${size}"` : ''} loading="lazy" decoding="async">`;
   const art = (path) => ART + path;
   /** A character from a two-pose 512x256 sheet, first pose (kit art path or, with game=true, a src/v04/art path). */
@@ -62,7 +64,7 @@
   /** Any game image by its path under src/v04/art (e.g. 'v05/monsters/goblin_grunt_a_03.webp'): no copy needed. */
   const game = (path) => ART + '../../../../../src/v04/art/' + path;
   const gameIcon = (path, alt = '', cls = 'ds-art') => `<img class="${cls}" src="${game(path)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
-  const amt = (cur, n, opts = {}) => `<span class="k-amt" data-cur="${cur}">${icon(CUR[cur] || CUR.gold, cur)}<span class="k-n">${opts.delta ? delta(n) : fmt(n)}</span>${opts.label ? `<small>${esc(opts.label)}</small>` : ''}</span>`;
+  const amt = (cur, n, opts = {}) => `<span class="k-amt" data-cur="${cur}">${icon(CUR[cur] || CUR.gold, cur)}<span class="k-n">${opts.delta ? (n >= 0 ? '+' : '−') + num(Math.abs(n)) : num(n)}</span>${opts.label ? `<small>${esc(opts.label)}</small>` : ''}</span>`;
 
   /* ------------------------------------------------------------------ the shared chrome (LANGUAGE §5) */
   const svg = {
@@ -75,15 +77,17 @@
   };
   /** HUD: rank ring, gold + at most one more currency (C5), menu. */
   function hud({ rank = 1, ring = 0.3, gold = 0, second = ['souls', 0] } = {}) {
-    const stub = (cur, n) => `<button type="button" class="ds-coin ds-press" data-cur="${cur}" data-open="k-wallet" aria-label="${cur} ${fmt(n)}. Open the wallet"><span class="ds-coin-stub">${icon(CUR[cur], '')}<span class="ds-coin-n">${fmt(n)}</span></span></button>`;
+    const stub = (cur, n) => `<button type="button" class="ds-coin ds-press" data-cur="${cur}" data-open="k-wallet" aria-label="${cur} ${fmt(n)}. Open the wallet"><span class="ds-coin-stub">${icon(CUR[cur], '')}<span class="ds-coin-n">${num(n)}</span></span></button>`;
     return `<header class="ds-hud"><button type="button" class="ds-rank ds-press" aria-label="Rank ${rank}. Open Company HQ" data-goto-room="${KIT}../lane4/hq/index.html"><span class="ds-ring" style="--v:${ring}">${icon('ui/stat-promotion.webp', '')}</span><span class="ds-rank-n">${rank}</span></button>` +
       `<div class="ds-wallet">${stub('gold', gold)}${second ? stub(second[0], second[1]) : ''}</div>` +
       `<button type="button" class="ds-menu ds-press" aria-label="Menu" data-goto-room="${KIT}../lane5/menu/index.html"><span>${svg.menu}</span></button></header>`;
   }
   /** Bottom bar: Town · Dungeons · Defend · Crew · HQ. active = tab id; badges = { town: 'dot'|n }; defend = { label, sub, compact, state } */
   const TABS = [['town', 'Town', 'town/tavern-base.webp', 'lane1/town'], ['dungeons', 'Dungeons', 'ui/ui-dungeons.webp', 'lane1/dungeons'], ['defend'], ['crew', 'Crew', 'ui/ui-crew.webp', 'lane2/crew'], ['hq', 'HQ', 'ui/ui-company.webp', 'lane4/hq']];
-  function bar(active = 'town', { badges = {}, defend = {} } = {}) {
+  function bar(active = 'town', { badges = {}, defend = {}, hide = [] } = {}) {
+    /* hide: tab ids not unlocked yet (the D1 intro reveals tabs one by one); their slot stays empty so nothing jumps */
     return `<nav class="ds-bar5" aria-label="Main">` + TABS.map(([id, label, img, href]) => {
+      if (hide.includes(id)) return '<span aria-hidden="true"></span>';
       if (id === 'defend') {
         const compact = defend.compact ? ' ds-defend--compact' : '';
         return `<button type="button" class="ds-defend ds-press${compact}" ${defend.state ? `data-state="${defend.state}"` : ''} data-goto-room="${KIT}../lane1/raid/index.html"><b>${esc(defend.label || 'Defend')}</b>${defend.sub ? `<small>${esc(defend.sub)}</small>` : ''}</button>`;
@@ -110,7 +114,27 @@
   /** The standard "?" sheet and wallet sheet every room gets (override by giving your own #k-help). */
   const helpSheet = (title, lines, handbook = 'the Handbook') => sheet('k-help', title, `<div class="k-list" style="margin-top:8px">${lines.map((l) => `<p class="k-why">${esc(l)}</p>`).join('')}</div><p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="${KIT}../lane5/handbook/index.html">Open ${esc(handbook)}</button></p>`, { half: true });
 
-  const K = { fmt, delta, rate, frac, amt, icon, sprite, art, game, gameIcon, esc, svg, hud, bar, titlebar, head, next, sheet, helpSheet, ART, KIT, CUR, toast, open, close, go: (s) => setState(s) };
+  /* ------------------------------------------------------------------ the ladder (LANGUAGE §3b) */
+  const lockSvg = '<svg class="ds-i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  /** L1: "Rare unlocks at Dungeon 5" / "Level cap 30 · rises at Dungeon 3" */
+  const lock = (what, dungeon) => `<span class="k-lockchip">${lockSvg}<span>${esc(what)}${dungeon ? ` · <b>Dungeon ${esc(dungeon)}</b>` : ''}</span></span>`;
+  /** L2: the line under an upgrade button when a level costs > ~1 h of income */
+  const softwall = (hours, dungeon, mult) => `<p class="k-softwall">Each level now takes ~${esc(hours)} · <b>Dungeon ${esc(dungeon)} pays ×${esc(fmt(mult))}</b></p>`;
+  /** L3: the Ready prompt, a Next card that outranks every other */
+  const ready = (n, meta = '', attrs = '') => next({ kicker: 'Ready', title: `Ready for Dungeon ${n}`, meta, img: 'ui/ui-dungeons.webp', go: 'Go', attrs: `data-goto-room="${KIT}../lane1/dungeons/index.html" ${attrs}` }).replace('k-next ', 'k-next k-ready ');
+  /** L5: visible prestige. ready=true when selling is worth it (economy designer's threshold). */
+  const prestige = ({ partners = 0, pct = 0, gain = 0, gainPct = 0, ready: r = false, attrs = '' } = {}) =>
+    `<button type="button" class="k-prestige ds-press${r ? ' is-ready' : ''}" ${attrs}>${icon('ui/cert-dividend.webp', '')}<span><span class="k-prestige-t">${num(partners)} Silent Partners · +${num(pct)}% income</span>` +
+    `<span class="k-prestige-m">Sell now: <b>+${num(gain)} partners</b>${gainPct ? ` · +${num(gainPct)}% more` : ''}${r ? ' · worth it now' : ''}</span></span></button>`;
+  /** L6: per-dungeon income ladder. rows = [[label, perHour, {next:true}]] — bars on a log scale */
+  function ladder(rows, unit = '/h') {
+    const max = Math.max(...rows.map((r) => Math.log10(Math.max(10, r[1]))));
+    return `<div class="k-ladder">${rows.map(([label, v, o = {}]) => `<div class="k-ladder-row${o.next ? ' is-next' : ''}"><span class="k-ladder-l">${esc(label)}</span><span class="k-ladder-bar"><i style="--v:${(Math.log10(Math.max(10, v)) / max).toFixed(3)}"></i></span><span class="k-ladder-v">${o.next ? '~' : ''}${num(v)}${esc(unit)}</span></div>`).join('')}</div>`;
+  }
+  /** a one-line coach mark (onboarding/guide hints): anchored under/over an element by the room */
+  const coach = (text, { arrow = 'down', attrs = '' } = {}) => `<div class="k-coach k-coach--${arrow}" role="note" ${attrs}><p>${esc(text)}</p></div>`;
+
+  const K = { fmt, num, delta, lock, softwall, ready, prestige, ladder, coach, rate, frac, amt, icon, sprite, art, game, gameIcon, esc, svg, hud, bar, titlebar, head, next, sheet, helpSheet, ART, KIT, CUR, toast, open, close, go: (s) => setState(s) };
   window.K = K;
 
   /* ------------------------------------------------------------------ page scaffold */
@@ -259,7 +283,7 @@
       const cs = getComputedStyle(el); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35; return el.getBoundingClientRect().height > lh * 2.6;
     }).length;
     const hudEl = $('.ds-hud', screen); const hudH = hudEl ? Math.round(hudEl.getBoundingClientRect().height) : 0; const stubs = hudEl ? $$('.ds-coin', hudEl).length : 0;
-    const words = (vis.filter((el) => inScope(el)).map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).join(' ').match(/\S+/g) || []).length;
+    const words = (vis.filter((el) => inScope(el) && !el.closest('.k-tile')).map((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).join(' ').match(/\S+/g) || []).length;
     const sizes = window.K_ART_SIZES || {};
     const imgs = new Set(vis.filter((el) => el.tagName === 'IMG').map((el) => el.getAttribute('src')));
     let imgKB = 0, unknown = 0;
@@ -275,7 +299,7 @@
       row('C7 blocks over 2 lines', longBlocks, longBlocks === 0 ? true : null) +
       row('A11-1 targets under 44', small.length, small.length === 0, small.length ? small.slice(0, 3).map((x) => esc((x.getAttribute('aria-label') || x.textContent || x.className).trim().slice(0, 28))).join(' · ') : '') +
       row('A11-2 smallest text', minFont === 99 ? '—' : minFont.toFixed(1) + ' px', minFont >= 12, minFont < 12 && minEl ? esc((minEl.textContent || '').trim().slice(0, 40)) : '') +
-      row(`Words in view (≤ ${BUDGET.words})`, words, words <= BUDGET.words ? true : null) +
+      row(`Words in view, tiles excluded (≤ ${BUDGET.words})`, words, words <= BUDGET.words ? true : null) +
       row(`DOM nodes (≤ ${BUDGET.dom})`, dom, dom <= BUDGET.dom) +
       row(`Images in view (≤ ${BUDGET.img} KB)`, imgKB + ' KB' + (unknown ? ` + ${unknown} unmeasured` : ''), imgKB <= BUDGET.img);
   }
