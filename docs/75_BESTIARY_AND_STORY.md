@@ -155,33 +155,36 @@ per page. Every page also gives a title or a cosmetic.
 |---|---|---:|---|
 | Day One | 3 starter types on staff, Basement Lord joined, Basement cleared, a hero class downed | 10 | title *New Starter* |
 | Ground Floor | 8 common types at full dossier | 20 | title *Floor Walker* |
-| Mezzanine | 8 uncommon types at full dossier | 30 | title *Mezzanine Regular* |
-| Middle Management | 8 rare types at full dossier | 40 | title *Line Manager* |
-| The Corner Offices | 4 epic types at full dossier | 50 | title *Head of Department* |
-| The Top Floor | 4 legendary types at full dossier | 40 | title *Penthouse Key-Holder* |
-| Confirmed in Post | 8 types ever at uncommon+ | 15 | teal-taped crew frame |
-| Senior Appointments | 8 types ever at rare+ | 25 | pinned crew frame |
-| Principal Appointments | 4 types ever at epic+ | 40 | wax-seal letterhead |
-| Distinguished Service | 2 types ever at legendary+ | 50 | brass-cornered binder |
-| Emeritus | 1 type at mythic | **0** | title *Emeritus Employer* + gold-foil frame |
-| Repeat Offenders | 3 champions and the Nemesis each beaten 3 times | 40 | title *Most Wanted (by Them)* |
-| The Founding Board | the 6 original Lords joined | 40 | oil-portrait frames for 6 chairs |
-| The Full Board | the 7 Tower Block Lords joined | 60 | title *Chair of the Board* |
-| The Old Building | the 6 original dungeons cleared | 20 | title *Building Manager* |
-| The Tower Block | the 7 new dungeons cleared | 30 | title *Keeper of the Floor Plans* |
-| The Complete Records | every other page claimed | 100 | title *Keeper of the Records* + gold-foil binder |
-| **New total** | | **610** | |
+| Mezzanine | 8 uncommon types at full dossier | 25 | title *Mezzanine Regular* |
+| Middle Management | 8 rare types at full dossier | 30 | title *Line Manager* |
+| The Corner Offices | 4 epic types at full dossier | 30 | title *Head of Department* |
+| The Top Floor | 4 legendary types at full dossier | 30 | title *Penthouse Key-Holder* |
+| Confirmed in Post | 8 types ever at uncommon+ (fills from about D3) | 15 | teal-taped crew frame |
+| Senior Appointments | 8 types ever at rare+ (fills from about D5) | 20 | pinned crew frame |
+| Principal Appointments | 4 types ever at epic+ (fills from about D7) | 25 | wax-seal letterhead |
+| Distinguished Service | 2 types ever at legendary+ (fills from about D9) | 30 | brass-cornered binder |
+| Emeritus | 1 type at mythic (fills from about D11) | **0** | title *Emeritus Employer* + gold-foil frame |
+| Repeat Offenders | 3 champions and the Nemesis each beaten 3 times | 25 | title *Most Wanted (by Them)* |
+| The Founding Board | the 6 original Lords joined | 25 | oil-portrait frames for 6 chairs |
+| The Full Board | the 7 Tower Block Lords joined | 40 | title *Chair of the Board* |
+| The Old Building | the 6 original dungeons cleared | 15 | title *Building Manager* |
+| The Tower Block | the 7 new dungeons cleared | 20 | title *Keeper of the Floor Plans* |
+| The Complete Records | every other page claimed | 40 | title *Keeper of the Records* + gold-foil binder |
+| **New total** | | **400** | |
 | Case Files class pages ×8 (kept) | 27 mugshots each | 240 | Rare Chest each |
 | Special Cases (kept) | every story and champion card | 0 | Legendary Chest |
 
-**Sizing.** 610 gems over one 13-dungeon cycle is about four Hiring Contracts (150 each) or one Mythic Contract (600). By
-comparison, first clears pay 30 to 90 each (`GEMS`, `data05.ts`) and the daily briefing pays 5 per objective plus 20 per
-7-day streak.
+**Sizing.** 400 new gems over cycle one is about 2.5 Hiring Contracts (150 each). By comparison, first clears pay 30 to 90
+each (`GEMS`, `data05.ts`) and the daily briefing pays 5 per objective plus 20 per 7-day streak.
 
-The monetization planner (doc 73 §1.4) targets about 50 gems a week for a free player, with one-time milestones as a
-separate 0 to 40 a week. 610 fits if cycle one takes a typical player 15 weeks or more. If doc 70's cycle is shorter,
-the plan is to trim to about 400 from the middle pages and keep the early ones. The table is already back-loaded: small
-early pages, and the Full Board, Distinguished Service and Complete Records late.
+The sizing was agreed with the economy designer (doc 70) and the monetization planner (doc 73):
+- **The first offer was 610.** Monetization accepted 610 only if cycle one takes 15 weeks or more, against about 50
+  free gems a week plus a separate 0 to 40 a week for one-off milestones (doc 73 §1.4).
+- **Cycle one is much shorter.** Economy measured about 11 to 14 hours of active play: about 2 weeks at 1 hour a day,
+  5 to 6 weeks at 20 minutes a day. So the total was trimmed to about 400, as they recommended.
+- **The early pages are unchanged; the middle and late pages were cut.**
+- **Several late pages usually finish in cycle two:** Top Floor, Distinguished Service, Emeritus, Repeat Offenders and
+  Complete Records. That spreads the one-off gems further.
 
 **Fairness.**
 - **Emeritus pays no gems.** Mythic recruits come from gem-bought Mythic Contracts, so gems back would be a
@@ -199,7 +202,7 @@ early pages, and the Full Board, Distinguished Service and Complete Records late
 | 1 h | 2 | Day One | 10 |
 | 3 h | 2 | Day One (Ground Floor 3 of 8) | 10 |
 | 8 h | 4 | Day One (Ground Floor 5 of 8, Mezzanine 2 of 8, Founding Board 5 of 6) | 10 |
-| 20 h | 7 | Day One, Confirmed in Post, Senior Appointments, Founding Board, Old Building (+ Special Cases' existing chest) | 110 |
+| 20 h | 7 | Day One, Confirmed in Post, Senior Appointments, Founding Board, Old Building (+ Special Cases' existing chest) | 85 |
 
 **Tuning lever.** Between about 1 h and 12 h no new Bestiary page completes; Case Files pages fill in that stretch. To add
 a mid-early beat, split Ground Floor into *Starters* (the first four common types, 10 gems) and *Ground Floor* (the next
@@ -318,6 +321,14 @@ states:
 
 `story-beat/index.html` shows the memo sheet for Dungeons 1, 7 and 13.
 
+**The v2 look.** Both rooms are re-skinned to Tommy's mock-ups (LANGUAGE §6b, kit at 2d79bd7):
+- the home and the page grid use portrait cards, 3 across, with a footer holding the count and one deep-red primary (Claim all, Hire);
+- the page grid has paper tabs for the wing's five pages;
+- the dossier keeps its stats in the riveted detail panel (now, then the next milestone, with the next layer and one primary), and its prose in sheets;
+- the ceremony has one deep-red Claim.
+
+`kit/tools/review.cjs` reports 0 fails, 0 banned words and 0 errors on both rooms.
+
 The numbers come from `tests/fixtures/saves` through the extractor. To rebuild, run `python3 docs/proposals/bestiary/tools/build_prototype.py .`; to check the content against the game, run `python3 -I docs/proposals/bestiary/tools/validate.py .`. `bestiary.json` is the source of truth. Values marked **†** are new counters (§4),
 estimated from the save's company totals until they exist.
 
@@ -340,11 +351,11 @@ estimated from the save's company totals until they exist.
 - **Orchestrator.** Gave the intro designer's id. Added Bestiary, Dossier and Page to LANGUAGE §2. Logged the Case
   Files move as a [Tommy] decision; Lane 5 will design the Memo so it works either way. Asked for the prose in sheets and
   links to the monster file (both done).
-- **Monetization.** 610 works if cycle one is 15 weeks or more; agrees on Emeritus, the Top Floor rule and no shop links.
+- **Monetization.** 610 works only if cycle one is 15 weeks or more (trimmed to 400 after the economy reply); agrees on Emeritus, the Top Floor rule and no shop links.
 - **Intro designer.** Sent the b9 and b11 timing (§6), then adopted the beat at `claude/intro-d1` fb778cd. It is now beat b9c (after the clear ceremony and Mosswick Dampwell, before the soft wall and the Ready card; skippable; Continue only). The intro now uses the shipped D1 parties, so no new posters are needed. Their b0 premise is unchanged: whether to add the Chairman line there is for the narrative owner and Tommy.
-- **Economy.** No reply yet; followed up on the cycle length and the grade unlock dungeons.
+- **Economy.** Cycle one is about 11 to 14 hours of active play (2 weeks at 1 h a day, 5 to 6 at 20 min a day), so trim to about 400 (done). The crew grades open at uncommon D3, rare D5, epic D7, legendary D9 and mythic D11 (in the table).
 
-Amounts stay "draft" until the economy designer confirms the cycle length.
+Amounts are sized with both money designers and stay "draft" until Tommy approves.
 
 ## 11. Build estimate (the lead)
 
@@ -362,7 +373,7 @@ need Tommy first.
 ## 12. Decisions for Tommy
 
 1. **Case Files moves into the Bestiary** as the Visitors wing, keeping every card and claim, instead of into Memo from the Board.
-2. **Gem amounts:** 610 new gems per 13-dungeon cycle across 17 new pages (draft, pending the economy and monetization designers).
+2. **Gem amounts:** 400 new gems across 17 new pages, sized with the economy and monetization designers for an 11 to 14 hour cycle one.
 3. **The Emeritus (mythic) page pays no gems**, to avoid a buy-gems-to-earn-gems loop.
 4. **Layer 3 needs 10 raids posted**, and migration backfills it for types with one at level 15 or more. Or should the full dossier come at hire?
 5. **The story spine canon:** the absent Chairman, "Back in five minutes", clause 401, the Landlord as the cycle-two antagonist, Acting Chairman at D13. Draft for you and the narrative owner.

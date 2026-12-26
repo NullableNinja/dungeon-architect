@@ -6103,3 +6103,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-044 -->
 ### 20261226-claude-redesign-orch-044 — Redesign v2 phase 3: merge Store skin round
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/monetization` @ a643368 (folder `docs/proposals/redesign-v2/shop`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-044.md).
+
+<!-- change: 20261226-claude-redesign-orch-045 -->
+### 20261226-claude-redesign-orch-045 — Redesign v2 skin round: intro (4e0f24c) and Bestiary (28f3fff) folders re-taken
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). By path; no src/. [Work log](worklogs/claude/20261226-claude-redesign-orch-045.md).

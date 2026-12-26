@@ -47,7 +47,7 @@
       const lines = b.memo.map((x) => `<div class="s-line">${K.gameIcon(portrait(x.speaker), '')}<div><b>${x.speaker}</b><p>${x.line}</p></div></div>`).join('');
       return `<div class="ds-app">${K.hud({ rank: 1 + Math.floor(n / 2), ring: .4, gold: 0, second: null })}<div class="ds-body-host"><section class="k-room">` +
         `<div class="s-behind"><p class="ds-cap-label">Dungeon ${n} cleared</p><h1>${b.theme === 'basement' ? 'Basement' : b.theme === 'parking' ? 'Level B13' : 'The Executive Floor'}</h1><p class="k-why">The clear statement sits behind this memo (lane 1).</p></div>` +
-        `<div class="s-scrim"></div><div class="s-memo" role="dialog" aria-labelledby="s-t"><div class="s-letter">${K.gameIcon('v05/ui/stamp-filed.webp', '')}<div><b id="s-t" tabindex="-1">Memo · Dungeon ${n} cleared</b><span>Office of the Chairman · scheduled, not sent</span></div></div>` +
+        `<div class="s-scrim"></div><div class="s-memo" role="dialog" aria-labelledby="s-t"><div class="s-letter"><div><b id="s-t" tabindex="-1">Memo · Dungeon ${n} cleared</b><span>Office of the Chairman · scheduled, not sent</span></div></div>` +
         `<div style="display:grid;gap:10px">${lines}</div><div class="s-next"><small>Next</small><span>${b.next}</span></div>` +
         `<button type="button" class="ds-btn ds-btn--primary ds-press" data-toast="Opens Dungeon ${nextN}">Go to Dungeon ${nextN}</button>` +
         `<div class="s-row"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-goto-room="../bestiary/index.html#lord">Reread later in the Bestiary</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-toast="Skipped · it waits in the Bestiary">Skip</button></div></div>` +
