@@ -219,3 +219,5 @@
    ================================================================================================================== */
 @keyframes hq-pip { 0% { transform: scale(.4); } 100% { transform: none; } }
 @keyframes hq-stamp { 0% { opacity: 0; transform: scale(1.6) rotate(-8deg); } 70% { opacity: 1; transform: scale(.94) rotate(-8deg); } 100% { opacity: 1; transform: rotate(-8deg); } }
+.hq-handoff { display: grid; gap: var(--s2); } /* E2's Divisions hand-off: a line over the Endless card */
+.hq-handoff p { margin: 0; font: var(--t-caption)/1.3 var(--f-body); color: var(--ds-text-2); }
