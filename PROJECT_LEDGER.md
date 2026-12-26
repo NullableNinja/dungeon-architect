@@ -6311,3 +6311,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Checked live at 390×844 on the dev server with `?features=bestiary` and the 8h save: New · hub → Bestiary backfills the slice and shows home (Day One ready, +10 gems); Crew Files → a Goblin Grunt full dossier opens E4b's file. No browser errors. Shots: `worklogs/claude/e4-shots/hub-home.webp`, `hub-file.webp`.
 - Evidence: tsc 0; `tests/bestiary` and system lint 76 passed.
 - [Work log](worklogs/claude/20261226-claude-v1-e4-013.md).
+
+<!-- change: 20261226-claude-v1-e4-014 -->
+### 20261226-claude-v1-e4-014 — Case Files retired into the Visitors wing; entry deep links
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- docs/75 §2 (approved): while `bestiaryReplacesCaseFiles` is true (the switch is on and the slice exists), `CaseFilesButton` renders the Bestiary entry ("Case Files now lives here, in the Visitors wing"), opening on the first Case Files page with a reward waiting, else the Knights. Every existing Case Files place and link (HQ, Handbook, the `case_files` section) now lands in the Bestiary with no edit to those files. With the switch off it is the old binder, unchanged. Album data, claims and chests are untouched.
+- `entry` deep-link prop on `Bestiary`, `BestiaryRoom` and `BestiaryButton` (lead's ask): it opens that entry's file at once, for S3's Crew "File" link and the Boardroom biography. `BestiaryButton` also takes `label`.
+- Evidence: tsc 0; `npx vitest run` 201 files passed, 34 skipped; 2633 tests passed, 180 skipped.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-014.md).
