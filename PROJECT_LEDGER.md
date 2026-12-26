@@ -5973,3 +5973,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy picked the street direction but said it "looks like shit". All four problems apply: the art, flatness, UI on top and a childish vibe.
 - Lane 1 delivered layout and lighting variants town-a1/a2/a3 (`claude/redesign-v2-lane1` 43fae62, merged here) and `TOWN_ART_REQUEST.md`.
 - Queue row 31 is GO and first in the Saturday order; it replaces the old item 17 sky fix. [Work log](worklogs/claude/20261226-claude-chatgpt-item31-001.md).
+
+<!-- change: 20261226-claude-town-request-002 -->
+### 20261226-claude-town-request-002 — the final Town street art request (item 31) from Lane 1
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- Takes Lane 1's final `TOWN_ART_REQUEST.md` (claude/redesign-v2-lane1 0dd25f8): §7 is the paste-in prompt. The town-a1/a2/a3 prototypes are labelled "layout and lighting, final art pending".
+- Engineering note from §5, for when the art lands: `tools/process-v05-art.py town()` plus `bake-paper-outline.py` bake the 9 px white die-cut edge onto every Town base, and that edge is the sticker look. Skip the bake for `edge: false`, add the skyline and fog strips to TOWN_STRIPS, and carry the sign boxes into artLibrary.json. [Work log](worklogs/claude/20261226-claude-town-request-002.md).
