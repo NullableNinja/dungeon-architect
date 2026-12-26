@@ -6207,3 +6207,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-006 — S6: Ready for Dungeon N outranks the answer; the walkthrough can hide it
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). The answer takes the engine's Ready prompt (doc 70 §3.6.6) and puts it first, in the engine's words. The Menu takes `showNext` for the walkthrough's `introAllows(c, 'next_step')`. Both are wired in V04App once progression.ts and engine/intro reach claude/v1-build. Evidence: help-hub 18 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-006.md).
 
+<!-- change: 20261226-claude-s6-007 -->
+### 20261226-claude-s6-007 — S6: coach targets on the menu controls (proposed to E6)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). `data-intro="menu"` on the HUD menu button and `data-intro="next-step"` on the answer's Go; inert until E6 adds them to `COACH_TARGETS`. Evidence: help-hub 18 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-007.md).
+

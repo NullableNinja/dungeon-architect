@@ -4,6 +4,8 @@
  * - "What should I do next?", the same ranking as the Now cell (./whatNext), with one tap to do it;
  * - the three settings players change most (Text size, Sound, Motion), applied at once;
  * - Handbook, Where did it go?, Everything A to Z and Settings.
+ * E6 coach targets (`data-intro`, engine/intro/beats.ts COACH_TARGETS): `menu` on the HUD button, `next-step` on the
+ * answer's Go (proposed to E6; the coach layer rings only listed targets, so they are inert until listed).
  */
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { CompanyState } from '../../engine/company';
@@ -58,7 +60,7 @@ export function HelpMenu(p: HelpMenuProps) {
   const [moved, setMoved] = useState(false);
   const close = () => setOpen(false);
   return <>
-    <button type="button" className="ds-menu ds-press" aria-label="Menu" aria-haspopup="dialog" aria-expanded={open} data-help-menu
+    <button type="button" className="ds-menu ds-press" aria-label="Menu" aria-haspopup="dialog" aria-expanded={open} data-help-menu data-intro="menu"
       onClick={e => { play('tap'); haptic('tick', e.currentTarget); setOpen(o => !o); }}><span><Icon name="menu" /></span></button>
     <Drawer open={open} onClose={close} title="Menu" className="hh-sheet">
       {open && <HelpHub {...p} onClose={close} onMoved={() => { close(); setMoved(true); }} />}
@@ -118,7 +120,7 @@ export function NextCard({ answer, onRun }: { answer: WhatNext; onRun: (s: NextS
     <span className="hh-next-m">{s.why}</span>
     <div className="hh-next-foot">
       <span className={`hh-cost${s.free ? ' is-free' : ''}`}>{s.cost}</span>
-      <button type="button" className="ds-btn ds-btn--primary ds-press hh-next-go" data-next-go onClick={() => onRun(s)}>{s.free ? 'Go' : 'Do it'}</button>
+      <button type="button" className="ds-btn ds-btn--primary ds-press hh-next-go" data-next-go data-intro="next-step" onClick={() => onRun(s)}>{s.free ? 'Go' : 'Do it'}</button>
     </div>
     {answer.more.length > 0 && <ol className="hh-more" aria-label="Also worth doing">
       {answer.more.map(m => <li key={m.id} data-step={m.id}><button type="button" className="hh-more-row ds-press" onClick={() => onRun(m)}>

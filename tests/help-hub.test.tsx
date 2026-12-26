@@ -119,7 +119,7 @@ describe('What should I do next?', () => {
     const a = whatNext(fixture('3h'), NOW, TODAY);
     const html = renderToStaticMarkup(<NextCard answer={a} onRun={noop} />);
     expect(html).toContain('What should I do next?');
-    if (a.step) { expect(html).toContain('data-next-go'); expect(html).toContain(`data-step="${a.step.id}"`); }
+    if (a.step) { expect(html).toContain('data-next-go'); expect(html).toContain(`data-step="${a.step.id}"`); expect(html).toContain('data-intro="next-step"'); }
     const done = renderToStaticMarkup(<NextCard answer={{ kind: 'caught-up', more: [], waiting: null }} onRun={noop} />);
     expect(done).toContain('All caught up');
     expect(done).not.toContain('data-next-go');
