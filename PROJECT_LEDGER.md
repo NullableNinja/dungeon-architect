@@ -5499,3 +5499,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l2-008 — Redesign v2 Lane 2: review rounds 0–1 closed (ladder lock chips, full Defend, one-line intros)
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only.
 - Level-cap and grade lock chips on the draft ladder (marked "draft numbers"), full Defend where the room has no tomato, "Fill every post" / "Hire #25" / "Posts sheet", one-line Posts and Temp Agency intros with the rules behind "?". review.cjs: 24 states, 0 fails, 0 banned. [Work log](worklogs/claude/20261226-claude-redesign-l2-008.md).
+
+<!-- change: 20261226-claude-redesign-l2-009 -->
+### 20261226-claude-redesign-l2-009 — Redesign v2 Lane 2: grade rungs match lane 3 (draft)
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 2 designer). Branch `claude/redesign-v2-lane2`. Docs only. Draft grade unlocks common D1 … epic D5, legendary D7, mythic D10, absurd D13, as lane 3; full Defend confirmed on the monster file. [Work log](worklogs/claude/20261226-claude-redesign-l2-009.md).

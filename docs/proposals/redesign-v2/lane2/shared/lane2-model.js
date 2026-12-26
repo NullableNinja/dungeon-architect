@@ -109,7 +109,7 @@
   }
 
   /** LANGUAGE §3b draft rungs (until the economy table lands): level cap ~15 per dungeon cleared-to; grades unlock
-   *  common D1, uncommon D2, rare D3, epic D4, legendary D5, mythic D6. Marked "draft numbers" wherever shown. */
-  const DRAFT = { cap: n => 15 * n, grade: { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 6 } };
+   *  common D1, uncommon D2, rare D3, epic D5, legendary D7, mythic D10, absurd D13 (lane 3 rungs). Marked "draft numbers" wherever shown. */
+  const DRAFT = { cap: n => 15 * n, grade: { common: 1, uncommon: 2, rare: 3, epic: 5, legendary: 7, mythic: 10, absurd: 13 } };
   window.L2M = { DRAFT, save, num, pct, plural, RAR, RAR_LABEL, ROLE_LABEL, monsterArt, gearArt, idle, dungeonName, postLabel, mergeAdvice, worthKeepers, adviceLine, SORTS, staffPlan, ordinal };
 })();
