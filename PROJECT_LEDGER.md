@@ -9937,3 +9937,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-023 — demo refresh: H1's one honest odds read, S2's loss dock with strengthNote, E9's automatic careers
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-h1 @ 35d7951a, s2 @ 7cba4bd9 and e9 @ 7dfee980 (save.ts repair chain intact, autoCareers last); ledger only. E1b's ×1.53 not pushed yet. Skipped: none.
 - Evidence: tsc 0; vitest 3684 passed, 0 failed; preview build OK; smoke clean (the 20h save loads through E9's repair). [Work log](worklogs/claude/20261226-claude-demo1-023.md).
+
+<!-- change: 20261226-claude-v1-s5-029 -->
+### 20261226-claude-v1-s5-029 — S5: E9 free first career change in CareerPanel; Remodel blocked options say why
+- Date: 2026-12-26 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- CareerPanel uses careerChangeCost and careerChangeLabel. This fixes the bug where the free first change was disabled without 30 gems.
+- The Remodel read's blocked options show the engine's reason ("No permits left for fit-out.").
+- The tray row carries data-scroll-x.
+- Gates: tsc 0; vitest 3,686 passed and 225 skipped; phone e2e 83 passed, with 1 base failure (perf-budget 20h raid, worse on the base). [Work log](worklogs/claude/20261226-claude-v1-s5-029.md).
