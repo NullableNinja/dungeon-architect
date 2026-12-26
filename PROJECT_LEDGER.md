@@ -9558,3 +9558,19 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's request via the lead).
 - Adds `MonsterInstance.careerChanges?` (the first change is free) and `CompanyState.careerNotice?` (career starts not yet announced). Both are optional.
 - tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-013.md).
+
+<!-- change: 20261226-claude-v1-e9-014 -->
+### 20261226-claude-v1-e9-014 — automatic careers: the first path is automatic, the first change is free (Tommy, 2026-12-26)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`). No switch: it ships for everyone.
+- **New `engine/careerAuto.ts`:** once Careers are open and no raid is running, every Lv 10+ monster with no career gets:
+  - a tank path on a boss post;
+  - a support path for a support monster on a room post;
+  - else the best general path.
+  It's deterministic, and a single "N monsters started careers…" notice is recorded.
+- **`respecCareer`:** the first change costs 0, then 30 gems, counted on `careerChanges`. The UI gets `careerChangeCost` and `careerChangeLabel`.
+- **Simulator:** `pickCareers` uses the same rule.
+- **Tests:**
+  - v07-careers is updated to the new rule;
+  - the audit-invariants fuzzer runs the pass after each action, as the app does;
+  - new careers-auto test.
+- tsc 0; 81 passed. [Work log](worklogs/claude/20261226-claude-v1-e9-014.md).

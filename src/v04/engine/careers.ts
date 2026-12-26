@@ -213,15 +213,20 @@ export function chooseCareer(c: CompanyState, uid: string, pathId: string): Comp
   const path = careerPath(m.type, pathId) ?? fail('That is not one of this employee’s career paths.');
   return replace(c, { ...m, career: path!.id });
 }
-/** Switch to another path for gems. */
+/**
+ * Switch to another path. v1.0 (Tommy, 2026-12-26): a monster's first change is free, then each costs `RESPEC_GEMS`
+ * (careerAuto.ts `careerChangeCost`; counted on `careerChanges`).
+ */
 export function respecCareer(c: CompanyState, uid: string, pathId: string): CompanyState {
   const m = findMonster(c, uid);
   if (!m.career) fail('Choose a first career path before respeccing.');
   const path = careerPath(m.type, pathId) ?? fail('That is not one of this employee’s career paths.');
   if (path!.id === m.career) fail('Already on that career path.');
   if (isRaiding(c)) fail('Career changes wait until the raid is over.');
-  if ((c.gems ?? 0) < RESPEC_GEMS) fail(`A career change costs ${RESPEC_GEMS} gems.`);
-  return replace({ ...c, gems: (c.gems ?? 0) - RESPEC_GEMS }, { ...m, career: path!.id });
+  const changes = Math.max(0, Math.floor(m.careerChanges ?? 0));
+  const cost = changes > 0 ? RESPEC_GEMS : 0;
+  if ((c.gems ?? 0) < cost) fail(`A career change costs ${cost} gems.`);
+  return replace({ ...c, gems: (c.gems ?? 0) - cost }, { ...m, career: path!.id, careerChanges: changes + 1 });
 }
 /** Career Renewal: at the level cap, back to level 1 with +1 star; everything else is kept. */
 export function renewCareer(c: CompanyState, uid: string): CompanyState {
