@@ -6639,3 +6639,28 @@ Each commit must include at least one new change marker. Include date/time with 
 - The same processor run produced 150 runtime files (4.8 MB) from sources v1-build already holds: competitor agents, busts, CEOs, doors and kits, and biome walk, secret and event panels.
 - Other changes: the `competitor` section of `artLibrary.json`; 13 CEO files baked (608/608, 2 CSS fallbacks).
 - `ca1-art-wiring` still needs the 61 ids added to `standIns.ts` (not A1-owned); it fails the same on v1-build. [Work log](worklogs/claude/20261226-claude-v1-a1-010.md).
+
+<!-- change: 20261226-claude-town-repaint-001 -->
+### 20261226-claude-town-repaint-001 — Town repaint (PRs #77, #78, #79) merged and wired into Town A4 at full-canvas sizing
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy asked to review and merge #77, #78 and #79 in that order and wire them into A4 in the same change.
+- **Merge:** A1 merged the PR heads in order into `claude/v1-a1` (0f1e2d1): #77 a51e2a8f, #78 ade1ff93, #79 d6def586.
+  - Both sides of every ledger conflict were kept.
+  - `compose_repaint.py` folded `manifest-s1/s2/s3.json` (82 repaint rows) into the v2 library.
+  - The repaint was registered in `tools/process-v05-art.py`, and the runtime was regenerated: 101 files, 4.0 MB.
+  - Validator PASS. The seam and lit-glow rules only warn.
+- **Wiring (`ui/town/TownScreen.tsx`, `town.css`):**
+  - when the repaint is in the build (`PAINTED`), the street draws the painted sky, the three skyline strips with their own parallax, and fog, in place of the gradient sky and back row of facades;
+  - repaint facades (they carry a door box) draw their lit layer as a painted replacement: positioned on the full canvas, normal blend, no tint;
+  - the painted lamp's lit glass is drawn;
+  - the street is padded so the neighbours peek in about 55 px each side at 390, as in the proofs.
+- **Checked at 390×844** on the fresh, 3h and v022-40h saves, every stop (13 on the 40h save), against the PR proofs:
+  - one ground line and scale across every facade;
+  - lit windows and open doors;
+  - the door pool centred on the door box;
+  - tap targets: building at least 190×297, arrows 56×56, Directory 103×44, Go in at least 128 px wide.
+- **Known follow-ups for Codex** (from A1's review; the pixels are unchanged in the PRs): the `skyline-mid` seam (0.45, needs 0.5), and flat lit layers on mergers, memo, tempagency, training, branches and clinic.
+- **Gates:**
+  - tsc 0;
+  - vitest 2618 passed, 2 failed. The 2 are pre-existing on `claude/v1-build` and come from Codex's copy and competitor-art merges; H1 is fixing them;
+  - town/lint tests 40/40;
+  - phone e2e town, tabs, first-session and dungeons-first: 41/41. [Work log](worklogs/claude/20261226-claude-town-repaint-001.md).
