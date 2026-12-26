@@ -6617,3 +6617,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-015 — S6: V04App passes Defend's Resume to the Menu (lead-owned file, one prop)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). `onResume={defend}` on HelpMenu. Evidence: tsc 0. Q1's what-next e2e: 3 passed; the raid case's pinned two-tap step now opens the raid in one tap (Q1 to update). [Work log](worklogs/claude/20261226-claude-s6-015.md).
 
+<!-- change: 20261226-claude-s6-016 -->
+### 20261226-claude-s6-016 — S6: bossFix reads the row id (DEMO-1's hunk), per the lead's Q1-004 ruling
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). The override stays on top of H1's now card: the dungeon and gate come from the row id, with the free hire as fallback, and the Relocate-once guard is kept. Evidence: help-hub 29 passed, both with this branch's nowSteps and with H1's nowSteps and staffing. [Work log](worklogs/claude/20261226-claude-s6-016.md).
+
