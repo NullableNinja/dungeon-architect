@@ -13,7 +13,7 @@ import { lossReason } from '../juice/statement';
 import { strongerExtras } from './batch';
 
 /** Losses in a row after which Auto-continue stops and invites hand play (was 3 before the readiness decisions). */
-export const AUTO_LOSS_PAUSE = 2;
+export { AUTO_LOSS_LIMIT as AUTO_LOSS_PAUSE } from '../results/lossStreak'; // one source (results/lossStreak.ts)
 
 export type LossFix = { kind: 'apply'; title: string; cost: string; apply: (c: CompanyState) => CompanyState } | { kind: 'herd'; line: string };
 /** The one-line reason ("the Heart crew was outmatched") and the one fix, for a lost raid. */

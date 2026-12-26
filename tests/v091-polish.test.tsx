@@ -2,7 +2,7 @@
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { newDungeon, type BoardTile } from '../src/v04/engine/dungeon';
 import { FRANCHISE } from '../src/v04/engine/franchise';
@@ -16,6 +16,8 @@ import { FranchiseEditor, ReviewPanel } from '../src/v04/ui/FranchiseEditor';
 import { useAnyDrawerOpen } from '../src/v04/ui/paper';
 import { RaidView } from '../src/v04/ui/RaidView';
 import { announceUnlocks } from '../src/v04/engine/unlocks';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const HOUR = 3_600_000;

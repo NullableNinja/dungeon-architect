@@ -3,7 +3,7 @@
 import { act as reactAct, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { CONTENT } from '../src/v04/engine/content';
 import { addTrapPrice, dungeonOf, newDungeon, stationedIn, tempCount, trapCount, type BoardTile } from '../src/v04/engine/dungeon';
@@ -40,6 +40,8 @@ import { Gate } from '../src/v04/ui/Unlocks';
 import { objectiveText } from '../src/v04/ui/DailyBriefing';
 import { TrayItem } from '../src/v04/ui/FranchiseEditor';
 import { COMPONENTS } from '../src/v04/engine/franchise';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const H = 3_600_000;

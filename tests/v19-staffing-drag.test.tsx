@@ -10,7 +10,7 @@ import { act as reactAct, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import axe from 'axe-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { capacity, dungeonOf, postKey, postOf, postsOf, station, type Post } from '../src/v04/engine/dungeon';
 import { decodeSave } from '../src/v04/engine/save';
@@ -161,7 +161,8 @@ describe('the Arrange posts board', () => {
     const open = document.querySelector<HTMLButtonElement>('[data-arrange-open]');
     expect(open).not.toBeNull();
     click(open);
-    expect(document.querySelector('[data-staffing-board]')).not.toBeNull();
+    // the board is a lazy chunk (bundle budget): it appears once loaded, behind a short "Opening the board…" line
+    await vi.waitFor(() => expect(document.querySelector('[data-staffing-board]')).not.toBeNull());
     reactAct(() => pr.unmount()); ph.remove();
     const { host, done } = mount();
     click(host.querySelector('[data-idle]'));

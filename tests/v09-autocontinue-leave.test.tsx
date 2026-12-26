@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { newCompany } from '../src/v04/engine/company';
 import { finishRaid, startRaid } from '../src/v04/engine/raid';
 import { DungeonsScreen } from '../src/v04/ui/DungeonsScreen';
+import { prefetchStatement } from '../src/v04/ui/DungeonsScreen'; // the Quarterly Statement is a lazy chunk (bundle budget)
+beforeAll(async () => { await prefetchStatement(); }); // loaded once, it renders synchronously as before
 
 // Tommy (v0.9): "auto continue auto continues even if I manually leave the dungeon". Leaving by hand pauses it.
 const render = (abandoned: boolean, seed: string) => {
