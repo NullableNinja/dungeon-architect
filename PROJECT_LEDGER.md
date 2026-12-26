@@ -8438,3 +8438,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-034 — I2 wiring: guard board-shape-review with currencyMerge off
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `tests/audit-probes/board-shape-review.test.ts`: top-level `beforeEach(setFeature('currencyMerge', false))` / `afterEach(null)`, as E9 asked for the bones-era files (lead-approved); the file was on v1-features but not E9's branch. 2 passed / 9 skipped (opt-in probes), unchanged. [Work log](worklogs/claude/20261226-claude-v1-i2-034.md).
+
+<!-- change: 20261226-claude-v1-i2-035 -->
+### 20261226-claude-v1-i2-035 — I2 wiring: run quietVeterans in the save repair
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `save.ts` repair ends in `quietVeterans(...)` (E6's optional wiring: with intro on, an established company — rank ≥ 2, a buyout or a cleared dungeon — has the orientation offer filed as seen before the first render; identity with intro off). Intro and save tests 120 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-035.md).
