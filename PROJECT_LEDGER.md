@@ -9060,3 +9060,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Year in Review plays `season_fanfare` and `season_finale` with musicOnly when pack 3 is present, otherwise the full cue, once per season.
 - `npx tsc --noEmit`: 0. Full vitest: 2,714 passed, 2 pre-existing art failures on `claude/v1-build`.
 - [Work log](worklogs/claude/20261226-claude-e3c-016.md).
+<!-- change: 20261226-claude-v1-e6-015 -->
+### 20261226-claude-v1-e6-015 — E6: Q1-019/020/021: hire before raid 2, party table retuned, raid 1 pays 280, chip moved, one coach line
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Lead decision on Q1's preview report. The hire (b4) and Might (b5) now come right after raid 1's results, before raid 2 (b3). D1 has no Mini-boss room in the staged tour, so the free hire goes to the empty room on the route. The D1 party table was retuned for the new order. Raid 1 pays 280 (was 150; the live first win pays 278). The tour chip moved below the wallet pills. The old coach chips stand down for walkthrough companies, and the layer shows the first due mark on screen. A new `b1.doors` mark is on S2's Open the doors card.
+- Evidence: 96 runs with the wiring: median 6, max 7, loss run ≤ 2; LONG_GUARDS balance 60 passed; tsc 0; vitest 2650 passed / 2 failed (art, also on clean v1-build) / 180 skipped. [Work log](worklogs/claude/20261226-claude-v1-e6-015.md).

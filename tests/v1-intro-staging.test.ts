@@ -69,8 +69,8 @@ describe('staging on', () => {
   it('a loss steals nothing and pays 50; wins pay the takings table, the clearing raid adds the bonus', () => {
     const c = startRaid(newPlayerCompany('stage-pay'), 1);
     expect(introLoss(c, 1)).toEqual({ steal: false, gold: 50 });
-    expect(introWinGold(c, 1, 1, false)).toBe(150);
-    expect(introWinGold(c, 1, 3, false)).toBe(250);
+    expect(introWinGold(c, 1, 1, false)).toBe(280);
+    expect(introWinGold(c, 1, 3, false)).toBe(350);
     expect(introWinGold(c, 1, 5, true)).toBe(1600);
     expect(introWinGold(c, 1, 7, false)).toBe(600); // a raid past the table pays its last row
   });

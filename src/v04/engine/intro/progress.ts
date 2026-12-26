@@ -44,8 +44,8 @@ export function hireToPost(c: CompanyState): CompanyState['monsters'][number] | 
 
 /**
  * The beat this company's state implies (ignoring the saved one), or 'done' once Dungeon 2 is entered. Pure; the
- * table follows docs/74 §3: raid 1 is b1–b1c, its results b2, raid 2 b3, then the hire (b4) and Might (b5) until
- * raid 3 (b6, two raids won), raid 4 the first fork (b7), raid 5 onward the boss room (b8), the clear b9, its story memo b9c and
+ * table follows docs/74 §3 as amended by the lead (Q1-019): raid 1 is b1–b1c, its results b2, then the hire (b4) and
+ * Might (b5), then raid 2 and its retries (b3); raid 3 (b6, two raids won), raid 4 the first fork (b7), raid 5 onward the boss room (b8), the clear b9, its story memo b9c and
  * the Ready prompt b11. b10 (the soft-wall line) is a side beat: its line waits for the first HQ visit after the
  * clear without holding up b11.
  */
@@ -69,17 +69,16 @@ export function impliedBeat(c: CompanyState): BeatId | 'done' {
     if (raid.stage === 'battle' && raid.context?.kind === 'room') return 'b1b';
     return (c.stats?.trapHits ?? 0) > 0 ? 'b1a' : 'b1';
   }
-  if (played === 1) return raid || outcomeClosed || marked(s, BEAT_CARDS.results) ? 'b3' : 'b2';
-  // From raid 3 the beats follow the raid NUMBER (raids won + 1, as `startRaid` counts it), not raids played: a lost
-  // raid is retried as the same raid, with the same staging (card shrine from raid 3, fork card from raid 4).
   const won = d1.raidsWon;
   if (won >= 4) return 'b8';
   if (won === 3) return 'b7';
-  // Raid 2 played (won or lost): the hire (b4) and Might (b5) come next; raid 3 starting moves on to b6 even if they
-  // were skipped (the fallback, R7). A lost raid 2 is retried as raid 2, still on b4/b5.
-  if (won === 2 && raid) return 'b6';
+  if (won >= 2) return 'b6';
+  // Lead decision 2026-12-26 (Q1-019): after raid 1's results the hire (b4) and Might (b5) come BEFORE raid 2, so the
+  // second party never meets a lone crew. Raid 2 and its retries are b3; starting raid 2 early skips ahead (R7).
+  if (played === 1 && !raid && !outcomeClosed && !marked(s, BEAT_CARDS.results)) return 'b2';
+  if (raid) return 'b3';
   if (!hirePosted(c)) return 'b4';
-  return won === 2 && c.attributes.might >= 2 ? 'b6' : 'b5';
+  return c.attributes.might >= 2 ? 'b3' : 'b5';
 }
 
 /** The beat the walkthrough is on: the later of the saved beat and the implied one (beats never move back). */
@@ -174,11 +173,18 @@ export function coachDue(c: CompanyState, target: CoachTarget): CoachMark | null
 }
 /** The one coach mark due anywhere now, or null. */
 export function dueCoach(c: CompanyState): CoachMark | null {
-  if (!introActive(c)) return null;
+  return dueCoaches(c)[0] ?? null;
+}
+/**
+ * Every coach mark due now, in order. The layer shows the first whose control is on screen (one at a time, R4): a mark
+ * whose control a room does not draw (say, no "Open the doors" card) never blocks the next one.
+ */
+export function dueCoaches(c: CompanyState): CoachMark[] {
+  if (!introActive(c)) return [];
   const beat = introBeat(c);
-  if (beat === 'done') return null;
+  if (beat === 'done') return [];
   const at = beatIndex(beat);
-  return COACH_MARKS.find(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat)))) ?? null;
+  return COACH_MARKS.filter(m => !marked(c.intro, m.id) && (m.beat === beat || (m.waits && at >= beatIndex(m.beat))));
 }
 /** The line of a coach mark with `{name}` filled in (b4's hire). */
 export function coachLine(c: CompanyState, mark: CoachMark): string {
