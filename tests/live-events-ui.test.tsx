@@ -39,8 +39,10 @@ async function mount(start: CompanyState, view: (c: CompanyState, act: (fn: (c: 
 }
 const click = (el: Element | null | undefined) => reactAct(() => { (el as HTMLElement).click(); });
 
-beforeEach(() => { setFeature('liveEvents', true); LE.setRewardUnit({ gold: () => 1000, souls: () => 10 }); });
-afterEach(() => { closeEvents(); setFeature('liveEvents', null); LE.setRewardUnit(null); document.body.innerHTML = ''; });
+// Switch-off rule for the currency merge (E9): these tests check the events' own Red Tape tray (`liveEvents.redTape`,
+// capped at 60). With `currencyMerge` on, the wallet holds Red Tape instead; tests/red-tape-tray.test.ts covers that.
+beforeEach(() => { setFeature('currencyMerge', false); setFeature('liveEvents', true); LE.setRewardUnit({ gold: () => 1000, souls: () => 10 }); });
+afterEach(() => { setFeature('currencyMerge', null); closeEvents(); setFeature('liveEvents', null); LE.setRewardUnit(null); document.body.innerHTML = ''; });
 
 describe('the Events hub', () => {
   it('claims a reached step and runs Claim all', async () => {

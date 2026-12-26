@@ -9455,3 +9455,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-e2b-010 — VQ-28 test under v2: stop before a losing floor (same cause as VQ-25)
 - Date: 2026-12-26 UTC. Actor: Claude (build stream E2b; lead assignment via Q2).
 - `tests/v022-qa-vera-04.test.ts` now plays up to 3 Overtime floors, stops before one that would end the shift, and asserts at least one floor was held. It passes on today's economy and with v2 forced. No engine change. [Work log](worklogs/claude/20261226-claude-e2b-010.md).
+<!-- change: 20261226-claude-e3-031 -->
+### 20261226-claude-e3-031 — E3: the live-events tests pin currencyMerge off (they test the tray)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Per the lead via E9: both live-events test files now set `currencyMerge` off in beforeEach and restore it in afterEach, with a comment. They test the switch-off rule, where the tray (`liveEvents.redTape`, capped at 60) is its own balance. With the merge on, the wallet holds Red Tape, and E9's tests/red-tape-tray.test.ts covers that. Under Q2's ship config (currencyMerge forced on), 7 E3 tests would otherwise read a tray that stays 0.
+- `npx tsc --noEmit` 0; `npx vitest run tests/live-events-engine.test.ts tests/live-events-ui.test.tsx`: 50 passed.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-031.md).
