@@ -59,6 +59,7 @@ import { buzz, play } from './sound';
 // v0.8 WP-08: threat read, numbers on choices
 import { ThreatList } from './Threat08';
 import { threatRead } from '../engine/threat'; // S2: the alarm chip's odds
+import { oddsN8 } from './raid/odds';
 import { landingQuote, memoQuotes, partyResists, skillNumbers, skillResisted } from '../engine/quotes';
 import { shrineEffect } from '../engine/raid';
 import { RaidTicker } from './system/RaidTicker';
@@ -339,7 +340,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     : nextGate !== null ? `${CONTENT05.board.bosses[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${rolls(Math.max(0, nextGate - r.turn))}` : 'The Dungeon Heart';
   const aheadShort = run && r.gatesDone === 2 ? ahead : nextGate !== null ? `${GATE_LABEL[(['mini', 'mid', 'final'] as const)[r.gatesDone]!]} in ${rolls(Math.max(0, nextGate - r.turn))}` : ahead;
   const starting = showIntro && r.turn === 0;
-  const rollSub = settled && rollReason(r.stage) ? null : starting ? 'Start the raid' : bossNext ? 'The alarm rings' : heroesAlive(r).length === 1 ? 'The hero moves' : `${heroesAlive(r).length} heroes move`;
+  const rollSub = (settled && rollReason(r.stage)) || phase.kind === 'nudge' ? (phase.kind === 'nudge' ? 'Spend Red Tape or keep the roll' : null) : starting ? 'Start the raid' : bossNext ? 'The alarm rings' : heroesAlive(r).length === 1 ? 'The hero moves' : `${heroesAlive(r).length} heroes move`;
 
   // I1 (C9): a toast never hides the HUD. In the raid it sits on the board's top edge (raidHud.css reads this).
   const boardBox = useRef<HTMLDivElement>(null);
@@ -408,12 +409,13 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         <Die value={phase.kind === 'dice' ? 0 : r.log.at(-1)?.roll ?? 1} rolling={false} />{/* v1 juice: no spoiler while the big die tumbles */}
         <span className="s2-roll-text">
           {/* v1.0 W4 R-018: while the raid waits on another choice, the greyed button says which (same size as "Roll dice") */}
-          <span data-why={settled && rollReason(r.stage) ? 'true' : undefined}>{(settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
-          {!(settled && rollReason(r.stage)) && bossNext && <span className="a11y-sr"> Roll dice</span>}
+          {/* Q1-013: while the die waits on the Red Tape choice, the greyed button says so */}
+          <span data-why={(settled && rollReason(r.stage)) || phase.kind === 'nudge' ? 'true' : undefined}>{phase.kind === 'nudge' ? 'Choose a move above' : (settled && rollReason(r.stage)) || (bossNext ? 'Boss!' : 'Roll dice')}</span>
+          {!(settled && rollReason(r.stage)) && phase.kind !== 'nudge' && bossNext && <span className="a11y-sr"> Roll dice</span>}
           {rollSub && <small className="s2-roll-sub" aria-hidden="true">{rollSub}</small>}
         </span>
       </button>
-      {hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} />}
+      {hidden.speed ? <span className="s2-dock-gap" /> : <RaidSpeedChip speed={speed} open={speedOpen} onOpen={() => setSpeedOpen(true)} hint={speed === 1 && company.counters.raids >= 10} />}
     </div>
     <RaidModeSheet open={modeOpen} onClose={() => setModeOpen(false)} options={AUTOPILOT} value={autopilot} onChoose={onAutopilot} speed={speed} onSpeed={onSpeed}
       note={redTapeRaid(r) && autopilot !== 'off' ? (level === 1 ? 'Keeps every roll as it comes.' : 'Spends Red Tape when a nudge lands better.') : ''} />
@@ -490,18 +492,7 @@ function BattleOverlay({ company, r, d, act, speed, onSpeed, intro, manual, star
   </div>;
 }
 
-/**
- * I1 ruling (LANGUAGE N8), display only: the odds on one scale from the engine's test fights. 4 of 4 wins Easy, 2–3
- * Fair, 1 Risky, 0 Long odds (scaled when the read ran another number of fights); an empty post reads Empty.
- */
-export function oddsN8(t: { staffed: boolean; crewWins: number; sims: number }): { id: 'easy' | 'fair' | 'risky' | 'long' | 'empty'; word: string; seal: string } {
-  if (!t.staffed) return { id: 'empty', word: 'Empty', seal: 'empty' };
-  const share = t.sims > 0 ? t.crewWins / t.sims : 0;
-  if (share >= 1) return { id: 'easy', word: 'Easy', seal: 'favoured' };
-  if (share >= 0.5) return { id: 'fair', word: 'Fair', seal: 'even' };
-  if (share > 0) return { id: 'risky', word: 'Risky', seal: 'risky' };
-  return { id: 'long', word: 'Long odds', seal: 'risky' };
-}
+export { oddsN8 } from './raid/odds'; // I1 ruling (LANGUAGE N8)
 
 /** S2 HUD line 2: the alarm track (three boss rooms on it), "Roll 3 of 24 · Mini-boss in 5 rolls", and the next room's odds. */
 function HudAlarm({ company, r, gates, run, ahead, onOpen, open }: { company: CompanyState; r: RaidState; gates: [number, number, number]; run: boolean; ahead: string; onOpen: () => void; open: boolean }) {
@@ -761,7 +752,7 @@ function MemoOverlay({ company, r, act }: { company: CompanyState; r: RaidState;
       {/* v0.8 WP-08: every option in gold or HP; a heal with no target is greyed out */}
       {choices.map((ch, i) => { const q = quotes[i]!; return <button key={i} type="button" className="v5-option" disabled={!!q.disabled} title={q.disabled} onClick={() => act(c => chooseMemo(c, i), 'card')}>
         <b>{ch.label}</b><small className={`v8-memo-quote ${q.tone}`}>{q.disabled ? `${EFFECT_HINT[ch.effect]}: ${q.disabled}` : q.text}</small>
-        <ChoiceCueRow cue={cues[i]} autoLabel="Auto-continue pick" />
+        <ChoiceCueRow cue={q.disabled && cues[i] ? { ...cues[i]!, autoPick: false } : cues[i]} autoLabel="Auto-continue pick" />{/* Q1-007: no auto badge on a greyed option */}
       </button>; })}
     </div>
   </div></div>;

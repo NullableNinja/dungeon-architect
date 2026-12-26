@@ -115,7 +115,10 @@ describe('Readiness #7: the first tip matches the real state', () => {
       expect(html).toContain(`data-move-in="${mover!.uid}"`);
       expect(html).toContain(`Move ${mover!.name} here`);
       const now = uxNextSteps(c, NOW, TODAY, 1)[0]!;
-      expect(now.text).toMatch(/^Move a monster into the/);
+      expect(now.text).toBe(`Move ${mover!.name} into the Mini-boss room`); // Q1-004: one tap moves this guard
+      expect('apply' in now.go && now.apply).toBeTruthy();
+      const after = now.apply!(c);
+      expect(dungeonOf(after, 1).bosses[gate!]).toContain(mover!.uid);
     }
   });
 });

@@ -209,3 +209,4 @@
   box-shadow: 0 4px 0 var(--role-action-edge), 0 6px 12px var(--v2-oxblood-35); font: 400 var(--t-v2-btn)/1 var(--f-brush); }
 .v6-raid-mode .v5-raid .s2-dock .v5-roll.k-btn--primary .s2-roll-sub { font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--v2-cream-92); }
 .s2-board-host { display: contents; }
+.v5-raid .s2-chip[data-hint] small { color: var(--role-select); font-weight: 900; }

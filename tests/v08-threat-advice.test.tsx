@@ -242,6 +242,7 @@ describe('v0.8 WP-08 Get Stronger', () => {
     expect(html).toContain('Free');
     const list = renderToStaticMarkup(<ThreatList company={championRaid()} />);
     expect(list).toContain('Threat read');
-    expect(list).toMatch(/Risky/);
+    expect(list).toMatch(/Easy|Fair|Risky|Long odds/); // S2: LANGUAGE N8 words (I1 ruling)
+    expect(list).toMatch(/test fights/); // the read's basis on the detail
   });
 });
