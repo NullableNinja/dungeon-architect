@@ -6226,3 +6226,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-preview-hub-002 -->
 ### 20261226-claude-preview-hub-002 — the preview hub also finds entries one folder deeper
 - Date: 2026-12-26 UTC. Actor: Claude (lead). The glob is now `../*/previewEntry.tsx` and `../*/*/previewEntry.tsx`, so E3c's `ui/liveEvents/season/previewEntry.tsx` works without coordinating with E3. [Work log](worklogs/claude/20261226-claude-preview-hub-002.md).
+
+<!-- change: 20261226-claude-v1-e8-005 -->
+### 20261226-claude-v1-e8-005 — E8: `capAudit` for Q2's G4 caps guard; whyCapped wiring handed to S3, S4 and S5
+- Date: 2026-12-26 UTC. Actor: Claude (E8).
+- `capAudit(c, rarityOf)` lists monsters, items and rank held over a cap. A fresh run with caps on must audit to 0.
+- Sent the rooms the exact whyCapped calls; no room files edited.
+- Evidence: tsc 0; vitest 2659 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-005.md).
