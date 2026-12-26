@@ -5415,3 +5415,22 @@ Each commit must include at least one new change marker. Include date/time with 
 - Proposed rule changes (⚑ in doc 70): new bands replace doc 41's 55–70% (smoke 75–92%, wall 45–70%, seller ≤ 80%, first doubling sale by 12 h); the doc 44 guards to re-rule are listed in §4.
 - Built (off): `engine/econV2.ts` switch (pot, tickets, Supply Crate, branch base split at D4), read by data05/treasury/branchRules. The simulator gets `marcus.ts` `onBook` and `sell: 'bonus2x'`, plus the `tools/sim/proposals/economy-v2/` harness. Test: `tests/econv2-flag.test.ts`.
 - Gates: tsc 0; vitest 2544 passed / 0 failed; build OK. [Doc 70](docs/70_ECONOMY_V2.md), [tables](docs/econ-v2/tables.md), [work log](worklogs/claude/20261226-claude-econ-v2-001.md).
+
+<!-- change: 20261226-claude-econ-v2-002 -->
+### 20261226-claude-econ-v2-002 — Economy v2 Option D: the magnitude ladder (Tommy's direction), now recommended
+- Date: 2026-12-26 UTC. Actor: Claude (economy designer). Branch `claude/economy-v2`. Status: **PROPOSAL, awaiting Tommy**; every switch off.
+- Magnitude ladder:
+  - D1 150, D2 15K, D3 1.5M, D4 1.5B, D5 1.5T; ×1,000 to D13, then ×100 / ×10 / ×1.42. Finite to D1000 (3.5e232).
+  - One level curve, ×1.10 a level with no seam; the soft wall is at L40 in every dungeon.
+- Caps and grades:
+  - Grades: one every two dungeons (common D1 … mythic D11, absurd D13).
+  - Crew and gear level caps: 15 a dungeon to 90, then +10. Rank cap: 1 + ⌈n/2⌉.
+  - Old saves are grandfathered.
+- Ready fires on a full-raid scratch read ≥ 60%. The existing threat read reads Risky before 98% of raids, which win 64–83%.
+- Overtime becomes the endless dungeon.
+- 8 seeds × 40 h:
+  - D: 8–12 h win 92.4% / 82.0%; 30–40 h win 54.1% / 58.1%; first hour unchanged.
+  - Ready fires at the clear 84% of the time; 96% of Ready raids are won.
+  - Grinding costs 13–27% of the depth at 40 h (today 5–12%, and nothing at 20 h).
+- Tests: `tests/econv2-ladder.test.ts`. Gates: tsc 0; vitest 2551 passed / 0 failed; build OK. [Doc 70 §3.6](docs/70_ECONOMY_V2.md), [work log](worklogs/claude/20261226-claude-econ-v2-002.md).
+

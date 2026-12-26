@@ -1,6 +1,6 @@
-# 70 · Economy v2: every dungeon pays more, the money smokes the next one, the investors are on the front page
+# 70 · Economy v2: every dungeon pays more, the money smokes the next one, the investors are on the front page, all on one magnitude ladder
 
-**Change:** `20261226-claude-econ-v2-001` · **Base:** v0.30.0 (`7e901f9`) · **Author:** Claude (economy designer, at the lead's request) · **Status:** PROPOSAL. **Nothing here ships until Tommy decides.** Shipped values are unchanged: the one engine addition (`engine/econV2.ts`) is a switch that ships off and is byte-identical while off (`tests/econv2-flag.test.ts`).
+**Changes:** `20261226-claude-econ-v2-001` (measurements, options A–C, B2), `20261226-claude-econ-v2-002` (Option D, the magnitude ladder: Tommy's direction; now recommended) · **Base:** v0.30.0 (`7e901f9`) · **Author:** Claude (economy designer, at the lead's request) · **Status:** PROPOSAL. **Nothing here ships until Tommy decides.** Shipped values are unchanged: the engine additions (`engine/econV2.ts`, and the cap checks in `actions.ts`) are switches that ship off and are byte-identical while off (`tests/econv2-flag.test.ts`, `tests/econv2-ladder.test.ts`).
 
 Tommy's feedback (2026-12-26, verbatim): *"Money is STILL an issue in the game, and I can't help but wonder if [we] need to pull more from AdVenture Capitalist? Right now the earnings from each dungeon are about the same, it doesn't seem to increase and they don't earn enough to smoke the next dungeon, and the angel investors are mad hidden."*
 
@@ -115,7 +115,7 @@ All options keep:
 - The hero step is `RAID.lateDungeonPower` / `lateHpPower`.
 - The offer is `BUYOUT.power` / `sharePct`.
 
-| | Today | **A · Raises** (conservative) | **B · Branch ladder** | **B2 · Branch ladder, as-built levels** (recommended) | **C · Full tycoon** |
+| | Today | **A · Raises** (conservative) | **B · Branch ladder** | **B2 · Branch ladder, as-built levels** (D's economy) | **C · Full tycoon** |
 |---|---|---|---|---|---|
 | ⚑ Raid pot, tickets, Supply Crate, a dungeon past D4 | ×1.42 | **×1.6** | **×1.9** | **×1.9** | **×2.2** |
 | ⚑ Idle layer | supervisors ×1.3 past D4, +15%/level, ×2 every 10th; hire ×1.5/D, levels ×1.32 | supervisors **×1.6** past D4 (rest as today) | **Branch Offices on** (Package C batch 1): takings B·L·2^(milestones + grade), ×2 at L25/50/100 then 200–500, 3 promotions; base **×1.9** a dungeon past D4; levels **×1.10** | Branch Offices on, base **×1.9** past D4, levels **×1.06** (as built) | Branch Offices on, base **×2.2** past D4, levels ×1.06 (as built) |
@@ -254,6 +254,192 @@ Idle players are 3 × 20 min a day, 35 real days, on 4 seeds (today's row: 8 see
   - B and B2 pass it (B2's roaming player holds 1.4e10), and C fails it.
   - The guard measures hoarding, not wealth. With ×1.9 tiers the number on the screen is meant to be big. It should become "gold held ≤ 30 min of income at the frontier" (§4).
 
+### 3.6 ⚑ Option D · The magnitude ladder (Tommy's direction; **the recommended option**)
+
+Tommy's direction (relayed by the lead, 2026-12-26, verbatim):
+
+> "Maybe the first dungeon deals in hundreds to thousands, the second in tens of thousands to hundreds of thousands, third in millions, 4th in billions, 5th in trillions and so on, and then the costs for upgrades need to be rebalanced and there is a line where it's obvious that you CAN level things up more but you're gonna be waiting forever unless you do the next dungeon and it should be smart enough to suggest the next dungeon when you're ready for it."
+>
+> "For dungeons that go above the threshold, they should inherit the next dungeons curve once they max their own…" — then: "I don't like it saying dungeon 3 is on the billions curve now, I'd rather it just keep leveling."
+>
+> "We need to use this same curve and system for the rest of the economy as well, like player rank and traps and crew and all the other stuff, it should all feel like ONE progression system at the end… Maybe each dungeon unlocks a new crew grade…"
+>
+> "…maybe d1 is only up to monster level 15 or something and d2 ups that to L30 or something? This keeps the monsters in check, same should probably be true of gear as well." Also player rank caps per dungeon, and an endless dungeon "used for gaining $$ and resources".
+
+**What D is:**
+
+- B2's economy: the same smoke-then-wall loop, Branch Offices, hero step ×1.5 and partners at +3%.
+- Restated on a magnitude ladder: each dungeon deals in its own denomination.
+- One level curve with a soft wall, for everything.
+- Per-dungeon caps on crew level, gear level, rank and grade.
+- A Ready prompt built on a read that is actually right.
+- Overtime grown into the endless dungeon.
+
+The pure tables live in `engine/econV2.ts` (`magnitudePot`, `levelCapAt`, `rankCapAt`, `crewGradeAt`, `gearGradeAt`, `LADDER`, `ladderSoftWall`), all off. Tests: `tests/econv2-ladder.test.ts`.
+
+#### 3.6.1 Magnitudes: what each dungeon deals in
+
+| Dungeon | Raid-1 win takings P(n) | × previous | A dungeon's numbers live in |
+|---|---|---|---|
+| D1 | 150 | – | hundreds to thousands (the intro's 150 / 250 / 400 / 600, clear 1,000) |
+| D2 | 15K | ×100 | tens to hundreds of thousands |
+| D3 | 1.5M | ×100 | millions |
+| D4 | 1.5B | ×1,000 | billions |
+| D5 | 1.5T | ×1,000 | trillions |
+| D6–D12 | 1.5Qa, 1.5Qi, 1.5Sx, 1.5Sp, 1.5Oc, 1.5No, 1.5Dc | ×1,000 each | quadrillions … decillions |
+| D13 | 1.5e36 ("1.5aa") | ×1,000 | end of cycle one |
+| D14–D26 | ×100 a dungeon | | 1.5e62 at D26 |
+| D27–D52 | ×10 a dungeon | | 1.5e88 at D52 |
+| D53+ | ×1.42 a dungeon (today's step) | | D100 3e95 · D1000 **3.5e232** |
+
+- **Bounded:**
+  - The steps taper after the first cycle, so D1000 stays 68 orders of magnitude under the 1e300 clamp (`finite.ts`). That leaves room for in-dungeon levels (about ×1e10 at the soft wall plus two dozen levels) and the partners' bonus.
+  - Selling to the partners is the natural ceiling in practice: the seller sells every 1.5 h.
+  - Tested for every dungeon from D1 to D1000 (`econv2-ladder`: finite, under 1e250, increasing).
+- **Number names:**
+  - `format.ts` today prints K, M, B, T, then letter pairs from 1e15 (aa, ab, …).
+  - Proposed: K, M, B, T, **Qa, Qi, Sx, Sp, Oc, No, Dc** (to 1e33), then **aa, ab, …** from 1e36. That is one change to `NAMED`.
+  - The letter pairs cover 676 tiers (to 1e2061).
+- **Why B2's simulation is D's pacing.** Inside a dungeon, the ladder multiplies every price and every payout by the same factor P(n) ÷ B2's pot. So no ratio the player decides on changes: payback, time to afford, the soft wall. What changes is that gold carried from Dungeon n is worth 1/100–1/1,000 at Dungeon n + 1 (in B2, 1/1.9). The run's own income dominates within one frontier raid, because raid 1 of the new dungeon pays the new magnitude. The build will re-run the 8-seed grid on the literal prices to confirm. Until then D's money rows are B2's.
+
+#### 3.6.2 One level curve, a soft wall, and no seam
+
+- **Every levelled thing in Dungeon n prices level L → L + 1 at P(n) × 0.25 × 1.10^(L−1).** That covers the branch, its rooms and traps, and the dungeon's Remodel fit-outs. Company-wide tracks (rank training, crew training, the Forge, the stockroom) use the P(n) of the deepest dungeon open.
+- **One rate for every level, past any "max" too.** A dungeon never stops levelling, and the price step is ×1.10 at every level (tested to 200 levels past the wall).
+  - The inheritance Tommy asked for is just this curve continuing. There is no label and no "curve" wording anywhere: the costs and takings keep climbing into the next magnitude.
+  - Takings keep Package C's shape (B·L, ×2 at L25 / 50 / 100 / 200–500), with L25 ≈ two raid-1 wins an hour.
+- **⚑ The soft wall** is the first level that costs more than an hour of frontier raid income (10 raid-1 wins an hour, the measured clear time of the next dungeon).
+  - It falls at **level 40 in every dungeon**: scale-free, the same in D1 and D200.
+  - Each level after costs ×1.10 more. Two dozen levels on, a level costs about 10 h.
+- **⚑ The soft-wall line** shows on a level button when the next level costs more time than the next dungeon takes to clear: price ÷ current gold per hour (raids + branches) > the estimated clear time.
+  - Copy: **"Each level now takes ~X h · Dungeon N+1 pays ×100"** (×1,000 from D4 to D13; ×100, ×10, ×1.42 later).
+  - It is hidden while the next dungeon is not open.
+- **Levelling on never beats moving on.** Levelling a branch until its extra takings equal what moving on adds costs 2.6e1 h of income at D53+ and 8e15 h or more at D1–D26. The next raid's ×1.42 to ×1,000 plus a fresh branch takes about 1 h to clear. Tested at every depth to D200 (≥ 20 h).
+
+#### 3.6.3 One progression system: every source and sink on the ladder
+
+The currency set is Gold, Souls, Red Tape, Partners and Gems (bones merge into gold, per the other designs).
+
+| Thing | Currency today | On the ladder |
+|---|---|---|
+| Raid pot, consolation, ticket booth, memos | gold | P(n) of the dungeon raided (§3.6.1) |
+| Supervisor / branch takings | gold | P(n) × 0.04 × L × 2^m an hour; in-tray 30 min |
+| Branch hire, levels, promotions | gold | P(n) × 0.25 × 1.10^(L−1); hire = 5 × the level-15 price |
+| Room and trap levels, new traps, build sites | gold | the same curve, keyed to that dungeon |
+| Remodel fit-outs | gold | the same curve, keyed to that dungeon |
+| Rank training (attributes), promotion fee | gold | the same curve at P(deepest open). Training cap 10 × rank, never above 10 × dungeon |
+| Crew hires, Mergers, crew levels | gold | P(deepest open) × the same curve; level cap per dungeon (§3.6.5) |
+| Forge (gear levels), Supply Crate | gold | P(deepest open); gear level cap per dungeon |
+| Fine-tuning, careers, Directors, Strategy Board | souls | souls stay off-ladder (today's ×1.25 a dungeon): a slow second track, not a denomination |
+| Item Audits, Case Files, daily, events | gold, gems | gold rewards are multiples of `frontierWinGold(c)` = P(frontier) × (1 + 0.08 (raid − 1)) × gold find; gems flat (monetization: about 50 a week earned) |
+| Rare / Legendary Chest, Hiring / Mythic Contract | gems | **⚑** earned currency: 20 / 60 frontier raids' gold, or 150 / 600 frontier wins' souls; drops capped at the frontier's grade (monetization T2) |
+| Supervisor gem dust (0.125 an hour) | gems | **⚑ removed**; gems already held are kept |
+| Theft, Temp salaries | gold | the same share of P(n) as today |
+| Partners | partners | ⌊(D−3)^2.2⌋ at +3% each; sell when the sale doubles the bonus |
+
+Each system's soft wall arrives at the same moment because each is priced on the same curve in the same denomination.
+
+#### 3.6.4 ⚑ Grades unlock with the dungeon
+
+The highest grade you can hire, merge into, promote to, or get from a chest, voucher, contract or Competitor Analysis reward, by the deepest dungeon open:
+
+| Dungeon | D1 | D3 | D5 | D7 | D9 | D11 | D13 |
+|---|---|---|---|---|---|---|---|
+| Crew | common | uncommon | rare | epic | legendary | mythic | (all) |
+| Gear | common | uncommon | rare | epic | legendary | mythic | absurd |
+
+- **The shape.** One grade every two dungeons, spread over the 13-dungeon cycle (Tommy's final call). Past D13 everything stays unlocked, on every later cycle and after a sale (the gates read the best depth ever reached, `milestones.cleared`).
+- **Lock chip:** "Rare unlocks at Dungeon 5".
+- **Where the cap applies:**
+  - the Tavern rate card (`rollTavernType`, `recruitRarity`);
+  - Mergers (`promotionTarget`);
+  - Hiring and Mythic Contracts and Exit Interview vouchers (`roster.ts`);
+  - chests and supervisor gear (`treasury.ts` `drawRarity`);
+  - hero drops and Competitor Analysis rewards.
+  - A drop rolled above the cap is re-rolled down to the cap, so it stays seeded: the same item, a lower grade.
+- **Old saves:** monsters and items above the cap are kept, at their grade, working at full strength. Nothing new is made above the cap until it catches up. A Merger may not produce a grade above the cap, even with donors already above it.
+- **Not simulated** (the engine needs the cap at those six entry points). Today's merges already stop at epic and Tavern tiers already rise with rank, so in the realistic player's runs grades arrive at about this pace anyway. The gate's job is the grinder who buys legendaries in the first hour with gems: Tommy's complaint.
+
+#### 3.6.5 ⚑ Level and rank caps per dungeon
+
+| Deepest dungeon open | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D9 | D11 | D13 | D17 | then |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Crew and gear level cap | 15 | 30 | 45 | 60 | 75 | 90 | **100** | 120 | 140 | 160 | **200** | +10 a dungeon |
+| Rank cap (training cap = 10 × rank) | 2 | 2 | 3 | 3 | 4 | 4 | 5 | 6 | 7 | 8 | 10 | 1 + ⌈n/2⌉ |
+
+- **Lock chips:** "Level cap 30 · rises at Dungeon 3" · "Rank cap 3 · rises at Dungeon 5".
+- **The cap and the soft wall agree.** The soft wall is a price; the cap is the hard ceiling a few levels past it. Today's rank cap (25 levels a rank, plus 25 per Renewal star) still applies; the dungeon cap is a `min` on top.
+- **The unlocks still arrive in a sensible order:**
+  - Case Files at the D2 clear (no cap involved).
+  - The Forge at rank 4, which arrives at D5: today it comes at D4–D5.
+  - The L100 promotion and Item Audits (the first L100 item) open at D7. The L200 mastery opens at D17.
+  - Careers at the D5 clear.
+  - Divisions at D10.
+- **Old saves:** a level or rank above its cap is kept, never lowered, and doesn't rise until the cap catches up. Every golden save (`tests/fixtures/saves`) loads with the caps on, keeps every level and its rank, gains no level past its cap, and still plays a raid (`econv2-ladder`).
+- **Simulated:** crew level and rank caps behind `ECON_V2.caps`. The gear level cap is not simulated.
+
+#### 3.6.6 ⚑ "Ready for Dungeon N+1", on a read that's right
+
+- **The existing threat read can't drive it.** On 8 seeds, the final-gate read (`threat.ts`, 4 sims at turn 0) said **Risky before 98% of frontier raids**. Those raids were won 64% of the time (today) and 83% (D). It simulates a full-health party at the final boss, and the board seldom lets one arrive.
+- **⚑ Rule:**
+  - Ready fires when Dungeon N is cleared and a **full-raid scratch read** wins ≥ 60%: 16 scratch raids of Dungeon N+1's next party, the read Remodel already uses (`remodel.ts` `boardScore`).
+  - It outranks every other suggestion in the next-step helper, and Endless/Overtime.
+  - Copy: **"Ready for Dungeon 5 · it pays ×1,000"**.
+- **Calibration** (D, 8 seeds, 308 reads):
+
+| Scratch win | under 20% | 20–40% | 40–60% | 60–80% | 80%+ |
+|---|---|---|---|---|---|
+| Raid actually won | 34% | 41% | 67% | 87% | 99% |
+
+- **Timing, at the first raid of each new dungeon:**
+  - D: Ready at the clear **84%** of the time (142 of 170). Those raids were won 96%; the 28 not-ready ones 64%.
+  - Today: 57% of the time; won 94% against 57%.
+  - Not too early: a Ready raid is won 94–96%.
+  - Not missed: when it isn't Ready at the clear, it fires a median **3 raids** later (at most 20–21).
+- **It errs late** (in 25 of 28 cases the player had already won once). A 50% threshold fires sooner, at about 67% wins; that is Tommy's call.
+
+#### 3.6.7 ⚑ The endless dungeon is Overtime, grown
+
+**Yes, grow Overtime (`projects.ts`) into the endless dungeon** rather than add a second floor-after-floor mode. It already banks pay floor by floor, and has tickets, a raider every 10th floor and a Nemesis every 25th. One mode is easier to explain. Its design is the Endless designer's (doc 71). On the ladder:
+
+| Item | Rule |
+|---|---|
+| Tier | k = the deepest dungeon cleared; it rises only by clearing a real one |
+| Gold per floor | 10% of P(k) × (1 + 4% × (f − 1)) |
+| Other pay | souls as today; a Supply Crate every 5th floor; no gems |
+| Tickets | 3, +1 every 8 h |
+
+- **It can never out-earn moving on.** Once Ready fires, the frontier pays P(k + 1): ×100–1,000 through cycle one. The endless dungeon then pays about 0.1–1% of the frontier's rate, so doc 71's guards hold by construction.
+- **On the Dungeons tab:** under the frontier, with the Ready prompt above it.
+
+#### 3.6.8 Results (8 seeds, 40 h)
+
+| | B2 | **D** |
+|---|---|---|
+| Frontier win 1–2 / 8–12 / 30–40 h, roaming | 57.0 / 91.6 / 52.5% | 57.0 / **92.4** / **54.1%** |
+| Frontier win 8–12 / 30–40 h, dedicated | 82.7 / 56.7% | 82.0 / 58.1% |
+| Best depth at 10 / 20 / 30 / 40 h, roaming | D8.5 / 21 / 30 / 35 | D8.5 / 21 / 29 / 35 |
+| First clears D1 / D2 / D3 / D4 / D5 (min, roaming) | 36 / 86 / 151 / 242 / 333 | 36 / 86 / 151 / 242 / 333 (the first hour is unchanged) |
+| Seller (2× bonus): first sale; 30–40 h win; depth at 40 h | 9.3 h, D8, +34; 54.1%; D51 | 9.3 h, D8, +34; 60.3%; D51 |
+| Ready at the clear / won when Ready | – | 84% / 96% (§3.6.6) |
+| Gold finite | yes | yes (to D1000 by test) |
+
+**Moving on beats grinding.** The grinders play 10 or 30 extra raids on each dungeon they have just cleared before moving on. Best depth at 20 / 40 h, roaming, 8 seeds:
+
+| Player | Today | D |
+|---|---|---|
+| Moves on (the realistic player) | D14 / D28 | D21 / D35 |
+| Grinds 10 raids a clear | D14 / D26.5 (−5%) | **D17.5 / D30.5 (−13%)** |
+| Grinds 30 raids a clear | D14 / D24.5 (−12%) | **D13 / D25.5 (−27%)** |
+
+- **Today, grinding costs nothing for the first 20 hours** (D14 every way). That is the "max out before moving on" Tommy described.
+- On the ladder it costs 4–8 dungeons at 20 h and 4.5–9.5 at 40 h, because the cleared dungeon's money is 1/100–1/1,000 of the next one's.
+- The grinders' frontier win (99–100%) shows they aren't stuck. They are just slow.
+
+
+- The 8–12 h band (92.4%) sits at the top of the smoke band (75–92%). If Tommy finds the smoke too easy, `raidPower` 0.08 → 0.10 is the knob (§3.2).
+- **The caps barely touch the realistic player.** Every row is within a seed of B2's, so they are guards against grinding, not a pacing change. The grinder runs above test that.
+
 ---
 
 ## 4. ⚑ Doc 44 guards each option breaks, and what they should become
@@ -273,41 +459,62 @@ Idle players are 3 × 20 min a day, 35 real days, on 4 seeds (today's row: 8 see
 
 Shipped values are untouched, so every guard is green today. This table is what the switch would trip.
 
+**D** trips the same guards as B2, with D's own values (§3.6.8). It adds four guards:
+
+- the grinder (10 extra raids a clear) at least 10% shallower at 40 h (D: −13%);
+- Ready calibration: at least 90% of Ready raids won (D: 96%);
+- every ladder value finite to D1000;
+- golden saves never lowered by a cap.
+
+The early pacing guards hold: D's first clears match B2's.
+
 ---
 
 ## 5. Recommendation
 
-**B2 · Branch ladder (as-built levels), with the investor layer of §3.4.** It is the only option that passes every proposed band (§3.3) on both crews and meets all three of Tommy's asks:
+**D · the magnitude ladder (§3.6), with B2's economy underneath and the investor layer of §3.4.** It is Tommy's own direction, and it meets every ask:
 
 1. **Each dungeon earns clearly more.**
-   - Gold per minute steps ×1.7–2.3 a dungeon past D4 (today ×1.3–1.5).
-   - Each new branch pays ×1.9 the one before. Today the rows run flat or upside down.
-   - The branches carry 37.5% of the gold.
+   - D1 deals in hundreds, D2 in tens of thousands, D3 in millions, D4 in billions, D5 in trillions.
+   - The steps are ×100 to D3 and ×1,000 to D13, tapering after the first cycle so D1000 stays finite.
+   - Every branch out-earns the one before it.
 2. **The money smokes the next dungeon.**
-   - D9–D25 take 37–56 min each, against today's flat 75–100, with 87–98% frontier wins. The 8–12 h band is 91.6% (roaming) and 82.7% (dedicated).
-   - D1–D4 are unchanged except for Branch Offices' Interim (see §8).
-3. **The investors are visible, and timed to the wall.**
-   - The first sale that doubles the bonus comes at about 9 h (D8: +34 partners, +102%).
-   - A player who never sells hits a wall around D27 (25–30 h, 52.5% wins).
-   - A player who sells at each doubling reaches D51 by 40 h, and its late game still bites (54%).
+   - D9–D25 take 39–60 min each, with 89–98% wins.
+   - The 8–12 h band is at 92.4% (roaming) and 82.0% (dedicated). Today it is 68–69%.
+3. **There is a line, and the game says when to move on.**
+   - Every level from level 40 costs more than an hour of income, and the button says so: "Each level now takes ~X h · Dungeon N+1 pays ×1,000".
+   - "Ready for Dungeon N+1" fires at the clear 84% of the time, on a read that wins 96%.
+   - Grinding costs 13–27% of the depth at 40 h. Today it costs nothing for 20 h.
+4. **One progression system.**
+   - Every gold sink is priced on the same curve, in the denomination of the dungeon it belongs to.
+   - Grades unlock one every two dungeons (common D1 … mythic D11, absurd D13).
+   - Crew and gear levels cap at 15 a dungeon to 90, then +10; rank caps at 1 + ⌈n/2⌉.
+5. **The investors are visible and timed.**
+   - The first sale that doubles the bonus comes at 9.3 h (D8, +34 partners, +102%).
+   - The wall at about D27 makes them the answer.
+6. **The endless dungeon is Overtime, grown.** It pays the deepest cleared dungeon's magnitude, so it can't out-earn moving on.
 
-**Why not the others:**
+If Tommy wants the loop without the new denominations, B2 is the same economy on today's number scale.
 
-- **A** needs no Branch Offices and is the smallest build (about 1.5 days). It meets asks 1 and 2, but it has no wall: 92% wins and D40 at 40 h, clears per hour up 1.9×. So the investors never matter. It is the fallback if Tommy wants raises without the prestige loop.
-- **B** is B2 with a pricier ladder that leaves the branches at 8% of the gold.
-- **C** smokes too hard (94% at 8–12 h, 100% at some depths). Its wall is a crawl (94–150 min a dungeon at D25–D32), and gold reaches 1e14–1e15 in a month of idle play.
+**Why not the rest:**
+
+- **A** has no wall: 92% wins late, so the investors never matter.
+- **B** starves the branches (8% of the gold).
+- **C** smokes too hard, then crawls.
 
 **Tommy's decisions, in order:**
 
-1. The loop itself. The doc 41 band becomes the smoke and wall bands of §3.3.
-2. B2's numbers: raids ×1.9 and branches ×1.9 past D4; hero ×1.5 / ×1.53 past D4; partners ⌊(D−3)^2.2⌋ at +3%.
-3. Branch Offices on (Package C batch 1, already built).
-4. Partners in the header, with the "doubles your bonus" advice.
-5. Shares converted at equal value, or the bump taken (§7).
+1. The loop, with the smoke and wall bands replacing doc 41's 55–70% (§3.3).
+2. The magnitude ladder (§3.6.1) and the number names.
+3. One level curve, with the soft wall at level 40 and the line on the button.
+4. The grade table and the level and rank caps.
+5. Ready at a 60% scratch read (or 50%).
+6. B2's numbers underneath: hero ×1.5 past D4, partners ⌊(D−3)^2.2⌋ at +3%, Branch Offices on.
+7. Shares converted at equal value (§7).
+8. Overtime becomes the endless dungeon.
+9. The gem changes: dust removed, chests and contracts priced in gold and souls.
 
 Then a playtest past D25.
-
----
 
 ## 6. What changes in which files (if Tommy says yes)
 
@@ -320,7 +527,13 @@ Then a playtest past D25.
 | Header / wallet chip | Redesign v2 Lane 3 (wallet), Lane 4 (Silent Partners) | `partnersView` already gives every number |
 | Handbook, Store copy | `handbook.json` buyout / branch pages, glossary "partners" | |
 | Tests | `v10-balance` (the band guards, §4), `v06-forge`, `v08-first-session`, `v08-franchise`, `v09-remodel` (Package C's list), `econv2-flag` (on/off), the D200 finite test re-run with the switch on | re-ruled with this doc's evidence |
-| Simulator | `tools/sim/proposals/economy-v2/*`, `marcus.ts` (`onBook`, `sell: 'bonus2x'`) | already in this change |
+| Magnitude ladder | `econV2.ts` (`magnitudePot`, `LADDER`, caps tables: built, off); every price function in `data05.ts`, `economy.ts` (`attributeCost`, `hireCost`, `gearLevelCost`), `branchRules.ts`, `remodel.ts`, `forge.ts`, `treasury.ts` re-keyed to P(n); `format.ts` (`NAMED` to Dc) | the literal rescale of each price; re-run the grid on it |
+| Caps | `actions.ts` (`addXp`, `promote`: built behind `ECON_V2.caps`); the training cap (`rankCap` call sites: `actions`, `advice`, `goals`, `nextStep`, `promotion`, `simulate`); the gear level cap (`forge.ts`) | lock chips via `levelCapAt` / `rankCapRisesAt` |
+| Grade gates | `recruit.ts`, `roster.ts` (`rollTavernType`, `promotionTarget`, contracts, vouchers), `treasury.ts` (`drawRarity`), `heroes.ts` drops, Competitor Analysis rewards | re-roll down to the cap, seeded |
+| Ready | `nextStep.ts`, `forecast.ts` (a `readyFor(c, n)` on `boardScore`'s scratch raids, cached per company state) | outranks Overtime/Endless |
+| Endless | `projects.ts` Overtime → Endless (doc 71) | pay from P(deepest cleared) |
+| Gems | `data05.ts` `GEMS_PER_MANAGER_HOUR` → 0; `treasury.ts` / `roster.ts` chest and contract prices in gold / souls | monetization T2 |
+| Simulator | `tools/sim/proposals/economy-v2/*`, `marcus.ts` (`onBook`, `beforeRaid`, `grindRaids`, `sell: 'bonus2x'`) | already in this change |
 
 **An alternative not built:** offers keyed to gold earned this run (⌊k·√(run gold)⌋), which tick with every raid. It is closer to the genre, but it needs a new save field and a migration for runs already in progress. Depth-based offers re-tuned get the same moment with no new state.
 
@@ -345,19 +558,23 @@ Then a playtest past D25.
 - **Branch Offices change the first hours** (D3 in 65 min against 103; 1–2 h frontier win 56% against 44%). That comes from Package C's Interim at level 25, not from this proposal's numbers. A playtest should confirm the D3–D5 walls the owner likes still feel like walls.
 - **Big numbers.** ×1.9 a dungeon reaches 1e20 by D50. `abbreviate` already formats them. Long play should be checked on the device for layout overflow.
 - **The idle player.** It is held by Package C's 30-minute in-tray (B2: 1.04× continuous play). A 1 h tray broke the idle guard in Package C's pass and would here too. The idle gold cap has to move from an absolute 10¹² to a ratio (§4).
+- **The literal rescale is argued, not yet simulated.** D's money rows are B2's, by scale invariance (§3.6.1). Grade gates and the gear level cap are specified, not simulated. Both are build steps with a re-run.
+- **Ready costs 16 scratch raids a read.** Cache it per company state and compute it after a clear, not on every screen.
 - **Simulator limits.** The realistic player follows fixed policies. Only 4 idle seeds were run; idle dedicated runs were still in flight at writing and are not reported. Hours past 40 are unmeasured. The seller sells the moment the bonus doubles. Fun is Tommy's call (AGENTS.md).
 
 ## 9. Build estimate (after Tommy's yes)
 
 | Step | Who | Estimate |
 |---|---|---|
-| Flip the switches, set the values, `econV2From` offset + migration + tests | lead | 0.5 day |
-| Branch Offices on (Package C batch 1: rows and migration built; re-rule its 12 tests) | lead | 0.5 day |
-| Partners: formula, conversion, advice rule, copy (shares → partners), Handbook | lead | 0.5 day |
-| Header / wallet chip and the live estimate | Redesign v2 Lanes 3 and 4 (already prototyping) | 0.5–1 day |
-| Re-rule the doc 44 guards (§4) as LONG_GUARDS, 8 seeds; the D200 finite test with the switch on | lead + QA | 0.5 day |
-| Confirmation pass on 16 seeds + idle 8 seeds, e2e, phone check | QA | 0.5 day |
-| **Total** | | **about 3–3.5 days** of lead time, plus the lanes' screen work and Tommy's playtest |
+| B2's economy: switches, values, `econV2From` offset and migration, Branch Offices on (Package C batch 1 built; re-rule its 12 tests) | lead | 1 day |
+| The magnitude ladder: re-key every price and payout to P(n) (about 15 functions), number names, the literal-price 8-seed re-run | lead + sim | 2 days |
+| Caps (crew, gear, training, rank) and grade gates at the six entry points, grandfathering, lock chips | lead | 1.5 days |
+| Ready (`readyFor` on scratch raids, cached) and the soft-wall line in the next-step helper and on level buttons | lead | 1 day |
+| Partners: formula, conversion, advice, copy; gem changes (dust off, chests and contracts in gold / souls) | lead | 0.5 day |
+| Overtime → Endless pay on the ladder (with doc 71's build) | lead | 0.5 day (pay only) |
+| Re-rule the doc 44 guards (§4) as LONG_GUARDS, 8 seeds; new guards: the grinder (−10% depth at 40 h or worse), Ready calibration (≥ 90% won when Ready), finite to D1000 | lead + QA | 1 day |
+| Confirmation pass: 16 seeds + idle 8 seeds, golden saves, e2e, phone check | QA | 1 day |
+| **Total** | | **about 8–9 days** of lead time, plus Redesign v2's screens (lock chips, soft-wall line, Ready, partner chip) and Tommy's playtest |
 
 ## 10. Reproduce
 

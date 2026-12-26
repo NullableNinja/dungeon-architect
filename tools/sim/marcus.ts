@@ -56,6 +56,10 @@ export interface DriverOptions {
    * Economy v2 (docs/70): every gold booking, with the dungeon the driver is playing or spending for (`n`), the frontier
    * it is on and the active hour. Read-only; the driver's own books are unchanged.
    */
+  /** Economy v2 (docs/70): called before every raid with the dungeon about to be raided and the frontier (read-only). */
+  beforeRaid?: (c: CompanyState, n: number, frontier: number) => void;
+  /** Economy v2 (docs/70): a grinder: after each new clear, play this many raids on the dungeon just cleared before moving on. */
+  grindRaids?: number;
   onBook?: (kind: GoldIn | GoldOut, amount: number, at: { n: number; frontier: number; h: number; src: number }) => void;
 }
 export interface TimelineEvent { h: number; day: number; kind: string; detail: string }
@@ -149,7 +153,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
   const ev = (kind: string, detail: string) => timeline.push({ h: active / 3600, day: real / DAY_MS, kind, detail });
   const hourAt = () => { const h = Math.floor(active / 3600); while (hours.length <= h) hours.push({ hour: hours.length + 1, gold: {}, frontier: 0, deepest: 0, rank: 0, monsters: 0, gems: 0, souls: 0, bones: 0, goldBanked: 0, raids: 0, wins: 0, shares: 0, frontierRaids: 0, frontierWins: 0, day: 0, goldPeak: 0 }); return hours[h]!; };
   const recent: [number, number][] = []; // Package C: [active seconds, gold in] for the sale payback
-  let curN = 1, curFrontier = 1, src = 0; // economy v2 (docs/70): what `onBook` is told
+  let curN = 1, curFrontier = 1, src = 0, grindLeft = 0; // economy v2 (docs/70): what `onBook` is told
   const book: Book = (kind, amount) => { if (!amount) return; o.onBook?.(kind, amount, { n: curN, frontier: curFrontier, h: active / 3600, src: src || curN }); const h = hourAt(); h.gold[kind] = (h.gold[kind] ?? 0) + amount; if (IN_KINDS.has(kind) && amount > 0) recent.push([active, amount]); };
   const rate15 = () => { while (recent.length && recent[0]![0] < active - 900) recent.shift(); return recent.reduce((t, [, g]) => t + g, 0) * 4; };
   const saleBooks: { h: number; payback: number | null; back: number | null; before: number; at: number }[] = [];
@@ -187,7 +191,8 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     }
     const frontier = c.dungeons.filter(d => !d.cleared).at(-1) ?? c.dungeons.at(-1)!;
     const farm = losses >= 3 ? c.dungeons.filter(d => d.cleared).at(-1) : undefined;
-    let n = farm?.n ?? frontier.n;
+    const grind = (o.grindRaids ?? 0) > 0 && grindLeft > 0 ? c.dungeons.filter(d => d.cleared).at(-1) : undefined; // economy v2 grinder
+    let n = grind?.n ?? farm?.n ?? frontier.n;
     curN = n; curFrontier = frontier.n;
     const rank0 = c.rank;
     const gated = o.rollout ? { ...opts, talents: opts.talents && firstClear[3] !== undefined } : opts;
@@ -199,6 +204,8 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
       n = fallback.n; curN = n; c = stripCareers(safeSpend(c, n, now, gated, book));
     }
     if (opts.remodel && (opts.remodel === 'always' || isEarned(c, 'remodel'))) c = designerRemodel(remodelMemo, c, n, now); // v1.0 readiness #10
+    o.beforeRaid?.(c, n, frontier.n);
+    if (grind && n === grind.n) grindLeft -= 1;
     const result = playRaid(c, n, book, opts.forks, opts.nudges);
     const took = Math.max(30, result.seconds);
     const h = hourAt(); h.raids += 1; h.wins += result.won ? 1 : 0;
@@ -212,7 +219,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);
     if (c.rank > rank0) ev('rank', `rank ${c.rank}`);
     const deep = deepestCleared(c);
-    for (let k = 1; k <= deep; k++) if (firstClear[k] === undefined) { firstClear[k] = active / 3600; ev('clear', `D${k}`); }
+    for (let k = 1; k <= deep; k++) if (firstClear[k] === undefined) { firstClear[k] = active / 3600; ev('clear', `D${k}`); grindLeft = o.grindRaids ?? 0; }
     if (deep > best) best = deep;
     checkEarned();
     for (const sb of saleBooks) {

@@ -1,4 +1,5 @@
 import { shareMult } from './buyout';
+import { ECON_V2, deepestOpen, levelCapAt, rankCapAt, rankCapRisesAt } from './econV2'; // economy v2 proposal (docs/70), off
 import { createRng } from '../../engine/rng';
 import { GEAR_MAX_LEVEL, MAX_RANK, MONSTER_LEVEL_CAP, RARITY_MULT, SOUL_EFFECT, STAT_CAPS, UNLOCKS } from './data';
 import { GEMS, reviewRaids } from './data05';
@@ -31,6 +32,7 @@ export function buyAttribute(c: CompanyState, core: CoreId): CompanyState {
 }
 export function promote(c: CompanyState): CompanyState {
   if (c.rank >= MAX_RANK) fail('Already at the top of the ladder.');
+  if (ECON_V2.caps && c.rank >= rankCapAt(deepestOpen(c.dungeons))) fail(`Rank cap ${c.rank} · rises at Dungeon ${rankCapRisesAt(deepestOpen(c.dungeons))}.`); // economy v2 proposal (off)
   if (!canPromote(c.attributes, c.rank)) fail('Every core attribute must reach the rank cap first.');
   if (c.counters.raidsWon < reviewRaids(c.rank)) fail(`Performance review: win ${reviewRaids(c.rank)} raids first (${c.counters.raidsWon} so far).`);
   // v0.6: every promotion pays a gem bonus (design §17.1). v0.8 X-07: once per rank for the company's lifetime.
@@ -114,7 +116,7 @@ export function addXp(c: CompanyState, uids: string[], xp: number): CompanyState
   return { ...c, monsters: c.monsters.map(m => {
     if (!uids.includes(m.uid)) return m;
     // v0.7 careers: 25 levels per rank plus 25 per Career Renewal star.
-    const cap = MONSTER_LEVEL_CAP(c.rank, m.renewals ?? 0);
+    const cap = ECON_V2.caps ? Math.min(MONSTER_LEVEL_CAP(c.rank, m.renewals ?? 0), Math.max(m.level, levelCapAt(deepestOpen(c.dungeons)))) : MONSTER_LEVEL_CAP(c.rank, m.renewals ?? 0); // economy v2 proposal (off): a dungeon cap; never lowers a level
     let { level, xp: have } = m; have += Math.round(xp * shareMult(c));
     while (level < cap && have >= xpToNext(level)) { have -= xpToNext(level); level += 1; }
     return { ...m, level, xp: level >= cap ? 0 : have };

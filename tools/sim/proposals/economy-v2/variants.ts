@@ -43,4 +43,11 @@ export const VARIANTS: Record<string, Variant> = {
   B2: { note: 'B2 Branch ladder, as-built levels', tune: {
     ECON_V2: { enabled: true, potLateGrowth: 1.9, branchLateGrowth: 1.9 }, EMPIRE_RULES: { branches: true },
     RAID: { lateDungeonPower: 1.5, lateHpPower: 1.53 }, BUYOUT: { base: 3, power: 2.2, sharePct: 3 } } },
+  /**
+   * D, "Magnitude ladder" (Tommy's direction, docs/70 §3.6): B2's economy (the ladder's money is B2's ratios at ×1,000 a
+   * dungeon, §3.6.2) plus the per-dungeon crew level cap and rank cap (`ECON_V2.caps`).
+   */
+  D: { note: 'D Magnitude ladder (B2 + caps)', tune: {
+    ECON_V2: { enabled: true, potLateGrowth: 1.9, branchLateGrowth: 1.9, caps: true }, EMPIRE_RULES: { branches: true },
+    RAID: { lateDungeonPower: 1.5, lateHpPower: 1.53 }, BUYOUT: { base: 3, power: 2.2, sharePct: 3 } } },
 };
