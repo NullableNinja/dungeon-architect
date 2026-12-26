@@ -10113,3 +10113,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - **v1-hq-desk:** the partner rate is read from partnerPct().
 - **Remodel editor at 360:** "N of N permits left" now wraps instead of running under the gold figure.
 - Gates: tsc 0; vitest 3,686 passed and 226 skipped; the econv2-on config passes S5's suites; phone e2e 84 passed; small (remodel-drag, tabs, a11y) 41 passed. [Work log](worklogs/claude/20261226-claude-v1-s5-030.md).
+
+<!-- change: 20261226-claude-demo1-029 -->
+### 20261226-claude-demo1-029 — demo refresh: S5's Remodel permits line at 360 px and economy v2 test fixes
+- Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d1328cdb; ledger only. S6 1edd0524 is still held back.
+- Evidence: tsc 0; vitest 3694 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-029.md).
