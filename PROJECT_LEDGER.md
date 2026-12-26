@@ -5540,3 +5540,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l1-011 — Redesign v2 Lane 1: Town edge test — un-baked facades read clearly better
 - Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
 - [town-a2-noedge](docs/proposals/redesign-v2/lane1/town-a2-noedge/index.html): A2 using the art-source/town-library masters before the 9 px die-cut bake; comparisons in the folder. Clearly better (no white halo; the facades sit in the scene). Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-011.md).
+
+<!-- change: 20261226-claude-redesign-l1-012 -->
+### 20261226-claude-redesign-l1-012 — Redesign v2 Lane 1: Town A4, one place per screen to Tommy's mock; the mock leads the art request
+- Date: 2026-12-26 UTC. Actor: Claude (Lane 1 designer). Branch `claude/redesign-v2-lane1`. Docs only; no src/ or tools/ change; version unchanged.
+- [town-a4](docs/proposals/redesign-v2/lane1/town-a4/index.html): one place per screen with arrows, swipe, a Directory, a place card with Go in, and "+" on the HUD stubs ([Tommy] proposal against C5). Real states, edge-free art. [TOWN_ART_REQUEST.md](docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md) now treats Tommy's mock as the primary style reference. Review: 0 fails. [Work log](worklogs/claude/20261226-claude-redesign-l1-012.md).
