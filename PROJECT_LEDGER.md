@@ -7158,3 +7158,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - removes K1's own accidental override of `--r-absurd`;
   - drops the `.cr-count`/`.sb-chip` stopgap now that S3 has the fix.
 - **Gates:** tsc 0; full vitest 2628 passed, with only the base failures noted in k1-007. [Work log](worklogs/claude/20261226-claude-v1-k1-010.md).
+
+<!-- change: 20261226-claude-v1-s3-015 -->
+### 20261226-claude-v1-s3-015 — S3: a frozen monster's cap line names the grade before the level (E8's check)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S3). `capNoteOf` and the file's Service record now put `whyCapped(crewGrade)` before `whyCapped(monsterLevel)`, with a test. [Work log](worklogs/claude/20261226-claude-v1-s3-015.md).

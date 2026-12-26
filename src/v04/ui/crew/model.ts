@@ -80,9 +80,11 @@ export function rosterRows(c: CompanyState, power?: ReadonlyMap<string, number>)
  * switch) this dungeon's crew grade has opened it. E8's promotionTarget(rarity, c) folds in the second test.
  */
 export const mergeUp = (c: CompanyState, rarity: MonsterRarity) => { const up = promotionTarget(rarity); return !!up && crewGradeOpen(c, up); };
-/** E8 (doc 70 §3.6.4–5): the card's cap line. "Frozen" when over this save's cap, else why the level cap holds. */
+/** E8 (doc 70 §3.6.4–5): the card's cap line. "Frozen" when over this save's cap (grade reason first), else why the level cap holds. */
 export function capNoteOf(c: CompanyState, m: MonsterInstance, rarity: MonsterRarity, atCap: boolean): string | null {
-  if (monsterFrozen(c, m, rarity)) return `Frozen · ${whyCapped(c, 'monsterLevel') ?? whyCapped(c, 'crewGrade', rarity) ?? 'over this dungeon’s cap'}`;
+  // the grade first: whyCapped(c, 'crewGrade', rarity) is null when the grade is open, and the level line always has a
+  // next opening, so it would hide the grade reason (E8's check: a legendary Lv 5 at D1 is frozen by grade, not level)
+  if (monsterFrozen(c, m, rarity)) return `Frozen · ${whyCapped(c, 'crewGrade', rarity) ?? whyCapped(c, 'monsterLevel') ?? 'over this dungeon’s cap'}`;
   return atCap ? whyCapped(c, 'monsterLevel') : null;
 }
 
