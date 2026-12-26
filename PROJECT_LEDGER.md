@@ -6811,3 +6811,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-v1-i2-013 — I2 wiring: E6 staging 3: introForkChoice at forks
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - `raid.ts` move: at a fork, when `introForkChoice(company, r.raidNo, result.stop.options, layout)` is a number, continue the move down that option (as `choosePath` does) instead of stopping (E6 WIRING 3). [Work log](worklogs/claude/20261226-claude-v1-i2-013.md).
+
+<!-- change: 20261226-claude-v1-i2-014 -->
+### 20261226-claude-v1-i2-014 — I2 wiring: E6 staging 4: introTileKind on landing
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `raid.ts` land reads the tile kind through `introTileKind(c, r0.dungeon, r0.raidNo, tile.kind)` (E6 WIRING 4); the tile object is reused unchanged when the kind is unchanged. [Work log](worklogs/claude/20261226-claude-v1-i2-014.md).

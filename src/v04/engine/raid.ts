@@ -468,7 +468,9 @@ export function choosePath(c: CompanyState, option: number): CompanyState {
 
 function land(c: CompanyState, r0: RaidState, die: number, lapText: string, lapGold: number, path: number[] = [], bent?: { die: number; note: string }): CompanyState {
   const d = dungeonOf(c, r0.dungeon);
-  const tile = d.tiles[r0.pos]!;
+  const placed = d.tiles[r0.pos]!;
+  const staged = introTileKind(c, r0.dungeon, r0.raidNo, placed.kind); // v1.0 E6: in a staged D1 raid memo/build/campfire/shrine/vault (and early card shrines) are corridors
+  const tile = staged === placed.kind ? placed : { ...placed, kind: staged };
   const rng = createRng(r0.seed, `v05-land:${r0.turn}`);
   const entry = (text: string, extra: Partial<Landing> = {}): Landing => ({ turn: r0.turn, roll: die, tile: r0.pos, kind: tile.kind, text: (bent?.note ?? '') + lapText + text, lap: !!lapText, gold: lapGold || undefined, path, move: r0.moves, ...(bent ? { bent: bent.die } : {}), ...extra }); // v0.9 WP-02: bent
   let r = r0;
