@@ -702,3 +702,9 @@ body.k-proto { background: radial-gradient(ellipse 70% 40% at 50% 105%, rgb(255 
 .k-hero--row img { width: 112px; height: 112px; }
 .k-hero--row h2 { margin: 0; }
 .k-hero--row .k-power { justify-items: start; margin-top: var(--s1); }
+
+/* 23. Shell variants (from lane 5): a room under a fixed title bar, and a room without the bottom bar (Board, Ceremony) */
+.ds-body-host.k-titled { top: calc(var(--hud-h) + var(--title-h)); }
+.ds-body-host.k-nobar { bottom: 0; }
+.ds-app.k-nohud .ds-body-host { top: 0; }
+/* meters: .ds-bar fills by --v (0..1), never by width. Use style="--v:.42" */

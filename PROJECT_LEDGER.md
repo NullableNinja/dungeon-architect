@@ -5428,3 +5428,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Doc 73 §11–§19 cover Tommy's approved post-launch list. The season pass runs on the live-events seasons: a free Staff Track and a $7.99 Executive Track, with late buyers unlocking every tier reached, no gem tier skips and no PvP effect. Push notifications are local first, opt-in and capped at 2 a day. Analytics are opt-in on our own backend. Remote config is version-stamped so replays stay deterministic. Crash reporting uses Sentry, plus a ~$120 low-end Android phone and a test plan. The localization audit finds ~60K words in total, ~37% outside `src/v04/content`; extraction takes 2–3 weeks and a reviewed language costs ~$1.5–3K. Soft launch is Android in Canada and the Philippines for 4–6 weeks, with a go/no-go at D1 ≥ 30% and D7 ≥ 10%.
 - New decisions T13–T19 are in §0. The shop prototype is updated to the newer Redesign v2 kit (68194f5) and its "tacky" and earned-route rules, and gains a season row.
 - **Open for Tommy:** decisions T1–T19. [Work log](worklogs/claude/20261226-claude-monetize-002.md).
+
+<!-- change: 20261226-claude-monetize-003 -->
+### 20261226-claude-monetize-003 — Doc 73 lined up with doc 71 and the Redesign v2 glossary
+- Date: 2026-12-26 UTC. Actor: Claude (monetization and platform planner). Branch `claude/monetization`. PROPOSAL; no game change.
+- Doc 71 (reported at claude/endless-pvp da8cf0e) adopts the no-PvP-power rule T1 and matches by tier ±1 and power ±25%, so time skips need no harder cap. Doc 73 §4.2 merges the purchase tables with doc 71's PvP tables in one backend (still Tommy's T7).
+- Redesign v2 accepted the Treasury store and four glossary terms; the shop prototype's controls now use "Sponsored memo" (no "watch ad"). Kit refreshed to 3637b58. [Work log](worklogs/claude/20261226-claude-monetize-003.md).

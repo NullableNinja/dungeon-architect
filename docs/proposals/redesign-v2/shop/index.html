@@ -85,7 +85,7 @@ window.ROOM = {
     const adfree = d.adfree
       ? `<div class="ds-card ds-row">${K.icon('ui/stamp-approved.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign \u00b7 owned</span><span class="ds-row-meta">Ad bonuses paid for you, same daily limits</span></span><span class="ds-chip--status ds-chip" data-tone="good">On</span></div>`
       : d.web ? `<div class="ds-card ds-row is-locked" aria-disabled="true">${K.icon('ui/stamp-confidential.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign</span><span class="ds-row-meta">The web build has no ads to remove</span></span><span class="sh-price">\u2014</span></div>`
-      : `<button type="button" class="ds-card ds-row ds-press" data-open="sh-adfree">${K.icon('ui/stamp-confidential.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign</span><span class="ds-row-meta">Ad-free \u00b7 bonuses paid for you</span></span><span class="sh-price">$4.99</span></button>`;
+      : `<button type="button" class="ds-card ds-row ds-press" data-open="sh-adfree">${K.icon('ui/stamp-confidential.webp', '')}<span><span class="ds-row-title">Do Not Disturb sign</span><span class="ds-row-meta">No ad prompts \u00b7 bonuses paid for you</span></span><span class="sh-price">$4.99</span></button>`;
 
     const body =
       `<div class="sh-bal">${K.icon('ui/stat-gem_cluster.webp', '')}<div><span class="k-big">${K.fmt(d.gems)}</span><small>${K.fmt(d.earned)} earned \u00b7 ${K.fmt(d.bought)} bought</small></div><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="k-wallet">Where from</button></div>` +
@@ -93,14 +93,14 @@ window.ROOM = {
       `<div class="k-section"><h2>Spend gems</h2></div><div class="k-grid k-grid--2">${ITEMS.map(item).join('')}</div>` +
       `<div class="k-section"><h2>Buy gems</h2>${d.web ? '<small>Phone apps only</small>' : ''}</div><div class="k-list">${welcome}${PACKS.map(pack).join('')}</div>` +
       `<div class="k-section"><h2>Season</h2>${d.web ? '<small>Phone apps only</small>' : ''}</div><div class="k-list"><button type="button" class="ds-card ds-row ds-press" data-open="sh-season">${K.icon('ui/emblem-goal_long.webp', '')}<span><span class="ds-row-title">Season 1 \u00b7 tier ${d.tier} of 30</span><span class="ds-row-meta">${d.exec ? 'Executive Track owned' : 'Staff Track free \u00b7 Executive Track $7.99'}</span></span><span class="sh-price">${d.exec ? '\u2713' : '\u203a'}</span></button></div>` +
-      `<div class="k-section"><h2>Ad-free</h2></div><div class="k-list">${adfree}</div>` +
+      `<div class="k-section"><h2>Do Not Disturb</h2></div><div class="k-list">${adfree}</div>` +
       `<div class="sh-fine"><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="sh-rules">Odds, refunds, restore</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-open="sh-limit">Spend limit</button></div>`;
 
     const next = d.adfree
       ? K.next({ done: true, title: 'A good place to stop', meta: 'Today\u2019s ad bonuses were paid for you' })
       : d.web
         ? K.next({ kicker: 'Free gems', title: 'Memo from the Board \u00b7 +15 gems', meta: 'Sign off this week\u2019s memo', go: 'Open', img: 'ui/emblem-goal_long.webp', attrs: 'data-toast="Opens the Memo from the Board"' })
-        : K.next({ kicker: 'Sponsored memo \u00b7 optional', title: 'Watch a short ad \u00b7 +5 gems', meta: '1 of 1 today \u00b7 about 30 seconds', go: 'Watch', img: 'ui/emblem-goal_now.webp', attrs: 'data-open="sh-memo"' });
+        : K.next({ kicker: 'Optional', title: 'Sponsored memo \u00b7 +5 gems', meta: '1 of 1 today \u00b7 about 30 seconds', go: 'Play', img: 'ui/emblem-goal_now.webp', attrs: 'data-open="sh-memo"' });
 
     return `<div class="ds-app">${K.hud({ rank: d.rank, ring: d.ring, gold: d.gold, second: ['gems', d.gems] })}` +
       `<div class="ds-body-host"><section class="k-room is-paper">${K.head('Treasury', 'Gems buy looks and time. Never power.')}` +
@@ -195,12 +195,12 @@ function sheets(d, K) {
     : K.sheet('sh-away', 'While you were away', `<p class="ds-title">Supervisors ran ${d.rank > 2 ? '6' : '1'} dungeon${d.rank > 2 ? 's' : ''} for 4h 12m</p>` +
       `<p style="margin-top:8px">${K.amt('gold', awayGold, { label: 'gold' })}</p>` +
       `<div class="k-dock" style="padding:12px 0 0"><button type="button" class="ds-btn ds-btn--buy ds-press" data-act="collect" data-msg="Collected ${K.delta(awayGold, 'gold')}">Collect ${K.fmt(awayGold)} gold</button>` +
-      (d.web ? '' : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="swap" data-to="sh-ad-double"><span class="ds-btn-stack"><b>Watch a short ad \u00b7 double it</b><small>Optional \u00b7 3 of 3 left today</small></span></button>`) + `</div>`, { half: true });
+      (d.web ? '' : `<button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="swap" data-to="sh-ad-double"><span class="ds-btn-stack"><b>Sponsored memo \u00b7 double it</b><small>Optional \u00b7 3 of 3 left today</small></span></button>`) + `</div>`, { half: true });
 
   const adSheet = (id, title, reward, what, base) => `<section class="ds-sheet ds-sheet--half" id="${id}" role="dialog" aria-modal="true" aria-labelledby="${id}-t" data-reward="${reward}" data-what="${what}" data-base="${base}" hidden><div class="ds-handle" data-close aria-hidden="true"></div>` +
     `<div class="ds-ov-head"><h2 class="ds-h1" id="${id}-t" tabindex="-1">${title}</h2><button type="button" class="ds-close ds-press" data-close aria-label="Close">${K.svg.close}</button></div>` +
     `<div class="ds-ov-body"><p class="k-why">A word from our sponsors. About 30 seconds. Close it whenever; ${base ? 'the ' + base + ' stays' : 'nothing is lost'}.</p>` +
-    `<div class="sh-ad" id="sh-adbox"><p class="ds-title">${reward} when it ends</p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="watch">Play the ad</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="adSkip" style="color:inherit">No thanks</button></div></div></section>`;
+    `<div class="sh-ad" id="sh-adbox"><p class="ds-title">${reward} when it ends</p><button type="button" class="ds-btn ds-btn--secondary ds-press" data-act="watch">Play the memo</button><button type="button" class="ds-btn ds-btn--ghost ds-press" data-act="adSkip" style="color:inherit">No thanks</button></div></div></section>`;
 
   const rules = K.sheet('sh-rules', 'Odds, refunds, restore',
     `<ul class="sh-list"><li>Gems never buy a random reward. Every item shows what you get.</li><li>Random rewards you earn in play (envelopes, chests, event prizes) show their odds and pity on the screen.</li><li>Refunds go through the App Store or Google Play.</li><li>Gems never change a PvP fight.</li></ul>` +

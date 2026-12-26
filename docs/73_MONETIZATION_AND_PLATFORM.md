@@ -65,9 +65,10 @@ Each has a recommendation. Nothing on this list is built until Tommy answers.
 How it holds when the Endless Dungeon (the PvP dungeon) is fed by every main-game upgrade **[doc 71]**:
 1. **Nothing gems buy is a PvP input.** Cosmetics change how a board looks, never its tiles, traps, odds or monsters.
 2. **Speed does not equal PvP strength.** Gems buy time skips in the main game (§1.3), and main-game power feeds the
-   Endless Dungeon. So PvP must match by a power rating or a bracket (doc 71's call), so a player who spends to go
-   faster meets harder opponents, not weaker ones. If doc 71 does not match by power, time skips are capped at a level
-   that keeps a spender within the free player's weekly progress range (proposal: at most 4 h of takings a day).
+   Endless Dungeon. **Doc 71 §4.3 (claude/endless-pvp @ da8cf0e) confirms the matching:** a band is your tier (deepest
+   clear) ±1 *and* defense power ±25%, computed by the server from the snapshot. The attack party is built by the
+   server at the band's level each raid, so nothing on the attack side can be bought or edited. A player who spends to
+   go faster therefore meets harder opponents, and the time-skip cap (3 a day) needs no further PvP tightening.
 3. **PvP rewards are not sold.** Ladder rewards, titles and PvP-only cosmetics are earned only.
 4. **Audit:** every new gem item states "PvP effect: none" in its data row; a test asserts no item with a gem price
    writes to a PvP input field (Codex's contract review, when assigned).
@@ -175,7 +176,8 @@ US prices; the stores convert to local price tiers. Bonus is against the $0.99 r
 
 None touches PvP (§1.1): Endless Dungeon takings and PvP rewards are never doubled by an ad.
 
-Voice: an ad is a **sponsored memo**: "A word from our sponsors. About 30 seconds. Close it whenever; the 8.0K stays."
+Voice: an ad is a **sponsored memo** (LANGUAGE §2 bans "watch ad" on controls): the button reads "Sponsored memo ·
+double it", and the sheet says "A word from our sponsors. About 30 seconds. Close it whenever; the 8.0K stays."
 Never "FREE!", never "Don't miss out".
 
 ### 2.2 Where ads can run
@@ -268,7 +270,17 @@ side by side. Tommy pays for one backend, not two.
 | Ad rewards | AdMob server-side verification callback to a server function | Stops faked ad rewards for the gem placement. |
 | Cloud save | A Supabase row per account (the save envelope, compressed), with version and device stamps | Restores a company on a new phone; shares state with PvP. |
 
-### 4.2 Tables (sketch for doc 71 to merge with its own)
+### 4.2 Tables (one schema with doc 71 §6.6)
+
+Doc 71 adopted this backend (one Supabase project, still Tommy's decision in both docs, T7). The merged table list:
+- **PvP (doc 71):** `players`, `snapshots`, `matches`, `results`, `seasons`, `reports`.
+- **Accounts and purchases (this doc):** the tables below. `accounts` and doc 71's `players` are one row per person
+  (`players.account_id` references `accounts.id`); the season pass's `season_entitlements` (§11) keys on doc 71's
+  `seasons` only if the PvP and event seasons share dates [doc 72], otherwise on its own season id.
+- **Cloud save closes a PvP gap:** doc 71 noted an edited save could post a "maximum legal" board. With cloud save,
+  snapshots are taken from the server's copy of the save and checked against the account's history, not from the
+  local file.
+
 
 - `accounts` (id, created, linked providers, region, age band, spend limit)
 - `saves` (account, slot, envelope, version, device, updated) — one current, five backups
@@ -465,7 +477,8 @@ No agent creates or configures any of these (this burst's ground rule). Listed i
 
 - **Economy v2 (doc 70):** fit §1.4's ~50 gems a week (free) to the curve; remove gem dust; take the chests and
   contracts off gems (T2); keep milestone gems one-time; confirm no gem sink reaches a progression currency.
-- **Endless Dungeon and PvP (doc 71):** adopt the §1.1 rule; match by power rating or bracket so time skips don't
+- **Endless Dungeon and PvP (doc 71): done (claude/endless-pvp @ da8cf0e).** §4.4 adopts T1 word for word, §4.3 matches
+  by tier ±1 and power ±25%, §2.5 keeps Endless gem sinks cosmetic, §6.6 shares the backend. Originally asked: adopt the §1.1 rule; match by power rating or bracket so time skips don't
   become PvP strength; cosmetic board skins and layout slots are the Endless gem sinks; host one backend (§4) with the
   purchase tables beside the PvP tables; PvP validated on the server.
 - **Live events (doc 72):** event milestones pay ~20 gems a week; the album pays 30 a page; "+1 event roll" is a
@@ -474,9 +487,11 @@ No agent creates or configures any of these (this burst's ground rule). Listed i
 - **Redesign v2 (orchestrator):** the kit's HUD rule says "no '+' that opens a store (there is no store)". With Tommy's
   decision there is a store; it lives in the **Treasury** (glossary C5 already pairs gems with the Treasury). Proposal:
   keep the HUD free of any "+" or shop button (calmer, no dark pattern); the wallet sheet links to the Treasury.
-  Glossary rows to add: **Do Not Disturb sign** (ad-free), **Sponsored memo** (a rewarded ad), **Expense Account**
-  (the 30-day pass), **Welcome Packet** (the starter pack). Lane 3 owns the wallet; this prototype shows a proposal for
-  its gem part.
+  **Accepted (LANGUAGE at 89048ff):** the store lives in the Treasury, no "+" on HUD stubs, the wallet's Gems row links
+  there, and §2 has **Do Not Disturb sign**, **Sponsored memo**, **Expense Account** and **Welcome Packet** (with
+  banned synonyms: "watch ad", "remove ads", "battle pass"…; the prototype's controls follow them). Still to add for
+  §11: **Season**, **Staff Track**, **Executive Track** and **Merit**. Lane 3 owns the wallet and folds in this
+  prototype's gem part.
 
 ---
 
