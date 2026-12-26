@@ -6840,3 +6840,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-music-003 -->
 ### 20261226-claude-music-003 — E7: music and cues in the Endless hub, builder and Overtime run
 - Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E2 (Endless) (told). EndlessScreen claims `endless.builder`. EndlessRunScreen claims `endlessMusic(floor, kind)`: the run gets hotter with the floor, and Nemesis and raider floors play the boss music. It plays `endless_warning` (ST-06) as a special floor starts, `endless_floor_held` after a held floor's playback, and `endless_bank` (music only) on Clock out. tsc 0; the Endless vitest files: 17 passed. [Work log](worklogs/claude/20261226-claude-music-003.md).
+
+<!-- change: 20261226-claude-music-004 -->
+### 20261226-claude-music-004 — E7: music and cues in the Events hub, the Shredder, the season room and on event tiles
+- Date: 2026-12-26 UTC. Actor: Claude (E7). Branch `claude/music-procedural`. File owner: E3 (live events) (told). EventsScreen and SeasonScreen claim `events`; the Shredder claims `events.minigame`. The Shredder's Jackpot plays through `cue('jackpot')`: the same sfx, then the stinger. YearInReview plays `season_finale` once per season. On the raid board, a sticker hit plays `event_tile` (sound only), and a Jackpot corner plays `jackpot`, or `bullseye` at ×5. These landings were silent before. tsc 0; the live-events, season and events vitest files: 141 passed. [Work log](worklogs/claude/20261226-claude-music-004.md).

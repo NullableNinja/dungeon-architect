@@ -15,6 +15,7 @@ import { Shredder } from './Shredder';
 import { closeEvents, openEvents, useClock, useEventsOpen, type HubTab as TabId } from './store';
 import { gameScreen, hubTabs } from './registry';
 import './liveEvents.css';
+import { useMusicRoute } from '../music';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-US');
 export function stepText(c: CompanyState, s: Step): string {
@@ -72,6 +73,7 @@ export function EventsScreen({ company, act, onBack, tab: tabProp, onTab }: { co
   const setTab = (t: string) => (onTab ? onTab(t as TabId) : setOwn(t));
   const { clock, now } = useClock();
   const ref = useRef<HTMLDivElement>(null);
+  useMusicRoute('events'); // E7 (doc 77 §6): the events music
   useEffect(() => { act(c => c); ref.current?.focus(); const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ev = company.liveEvents;
   if (!ev?.instance) return <ComingSoon company={company} onBack={onBack} />;
