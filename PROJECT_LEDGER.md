@@ -7216,3 +7216,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-q2-026 -->
 ### 20261226-claude-v1-q2-026 — Q2: E2b's VQ-28 Overtime test fix taken (passes with v2 off and forced on)
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). `tests/v022-qa-vera-04.test.ts` from `claude/v1-e2b` 3b93b646. [Work log](worklogs/claude/20261226-claude-v1-q2-026.md).
+
+<!-- change: 20261226-claude-v1-e1-020 -->
+### 20261226-claude-v1-e1-020 — E1b: v2 level growth ×1.13 (board share within ±5) and ranks 8+ one dungeon a rank (rank 9 catch-up)
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Behind the switch.
+- Integrated scratch:
+  - board: tile +4.1, damage +2.7, smart forks +8.3;
+  - rank catch-up r3–r12 ≤ 0.25 h;
+  - smoke 83.1% / 76.7%, wall 47.3%, seller 57.5%.
+- Gates: tsc 0; vitest 2658 passed / 189 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e1-020.md).

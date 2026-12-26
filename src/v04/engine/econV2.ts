@@ -66,8 +66,17 @@ export const ECON_V2 = {
     tailStep: 0.05,
     /** Hard ceiling on decades, so every price stays finite (FINITE_MAX is 1e300). */
     maxDecades: 280,
-    /** Option D: one seamless ×1.10 a level (no kink past the wall: Tommy rejected any seam). */
-    levelGrowth: 1.1,
+    /**
+     * The last rank on 2r − 3; ranks after it train at Dungeon r + (rankLateFrom − 3), one dungeon a rank (see
+     * rankDungeon). 7 (lead ruling on Q2's rank catch-up): rank 8 at D12, 9 at D13. Promoting 8 → 9 means training levels
+     * 71–80, whose ×1.1^78 on top of D13's magnitude outran D15's pay (rank 9 reached 2.2–3.6 h after its cap rose).
+     */
+    rankLateFrom: 7,
+    /**
+     * One seamless rate a level (no kink past the wall: Tommy rejected any seam). Option D's ×1.10, raised to ×1.13 on
+     * Q2's board guard (tile share within ±5 points of v2 off: ×1.10 +5.6, ×1.13 +4.1).
+     */
+    levelGrowth: 1.13,
     /** Past-wall growth on top of `levelGrowth`: 1 = none (option D). */
     wallGrowth: 1,
     /** The soft wall (doc 70 §3.6.2): the first level costing more than `wallHours` of `raidsPerHour` raid-1 wins an hour. */
@@ -119,11 +128,11 @@ export const magStep = (n: number) => {
 /**
  * The dungeon whose magnitude prices rank r's training (doc 70 §3.6, the inverse of the rank cap 1 + ⌈n/2⌉): rank r at
  * Dr up to rank 3 (today's early game earns rank 2 in D2; Q2 measured rank 3 at 0.75 h on "rank 2 at D1"), then 2r − 3
- * (rank 4 → D5, 8 → D13). Both rules give D3 at rank 3, so there is no jump. Past rank 8, r + 5 (rank 9 → D14,
- * 12 → D17): lead ruling 2026-12-26, Q2 measured ranks 9–12 taking 2.5–5.7 h to reach against 1–2 h; past D13 a
- * dungeon is ×10, so 2r − 3 there made every rank ×100.
+ * (rank 4 → D5, 7 → D11). Both rules give D3 at rank 3, so there is no jump. Past `curve.rankLateFrom` (7), one
+ * dungeon a rank, r + 4 (rank 8 → D12, 9 → D13, 12 → D16): lead ruling 2026-12-26 on Q2's rank catch-up (1–2 h);
+ * past D13 a dungeon is ×10, so 2r − 3 there made every rank ×100.
  */
-export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); return r <= 3 ? r : r <= 8 ? 2 * r - 3 : r + 5; };
+export const rankDungeon = (rank: number) => { const r = Math.max(1, Math.floor(Number.isFinite(rank) ? rank : 1)); const k = ECON_V2.curve.rankLateFrom; return r <= 3 ? r : r <= k ? 2 * r - 3 : r + k - 3; };
 /** The dungeon whose level cap (doc 70 §3.6.5: +15 a dungeon to 90, then +10; E8 owns the cap) first admits item level L: gear of level L is priced at that dungeon's magnitude. */
 export const dungeonForLevel = (level: number) => { const L = Math.max(1, Math.floor(Number.isFinite(level) ? level : 1)); return L <= 90 ? Math.ceil(L / 15) : 6 + Math.ceil((L - 90) / 10); };
 /**

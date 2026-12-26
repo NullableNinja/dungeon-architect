@@ -75,10 +75,11 @@ describe('switch on (option D): the magnitude ladder', () => {
       expect(upgradeCost('trap', 5, n) / upgradeCost('trap', 5, 1) / step).toBeCloseTo(1, 2);
     }
   });
-  it('one seamless ×1.10 level curve: no kink at the wall or anywhere past it', () => {
+  it('one seamless level curve (curve.levelGrowth): no kink at the wall or anywhere past it', () => {
     on();
-    for (let L = 2; L < 300; L++) expect(curvePrice('trap', 3, L + 1) / curvePrice('trap', 3, L)).toBeCloseTo(1.1, 4); // the design curve too (Q2)
-    for (let L = 1; L < 300; L++) expect(upgradeCost('trap', L + 1, 6) / upgradeCost('trap', L, 6)).toBeCloseTo(1.1, 6);
+    const g = ECON_V2.curve.levelGrowth;
+    for (let L = 2; L < 300; L++) expect(curvePrice('trap', 3, L + 1) / curvePrice('trap', 3, L)).toBeCloseTo(g, 4); // the design curve too (Q2)
+    for (let L = 1; L < 300; L++) expect(upgradeCost('trap', L + 1, 6) / upgradeCost('trap', L, 6)).toBeCloseTo(g, 6);
   });
   it('levelCost is the live price at the item\'s home dungeon', () => {
     on();
@@ -89,10 +90,10 @@ describe('switch on (option D): the magnitude ladder', () => {
     expect(levelCost(c, 'rank', 'nope', 5)).toBe(attributeCost(5, c.rank)); // unknown id: no throw
     expect(levelCost(c, 'rank', 'might', 1)).toBe(0);
   });
-  it('training: rank r is priced at Dungeon r up to rank 3, then 2r − 3 to rank 8, then r + 5', () => {
+  it('training: rank r is priced at Dungeon r up to rank 3, then 2r − 3 to rank 7, then r + 4', () => {
     on();
     const at = (r: number, n: number) => expect(attributeCost(5, r) / attributeCost(5, 1) / (magnitude(n) / magnitude(1))).toBeCloseTo(1, 2);
-    at(2, 2); at(3, 3); at(4, 5); at(8, 13); at(9, 14); at(12, 17); // past rank 8: r + 5 (lead ruling)
+    at(2, 2); at(3, 3); at(4, 5); at(7, 11); at(8, 12); at(9, 13); at(12, 16); // past rank 7: r + 4 (lead ruling)
   });
 });
 
