@@ -5098,3 +5098,24 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-25 UTC. Actor: Claude (front-end engineer sub-agent, cloud session). On merge ce4cc60 (`-002` + `origin/claude/v1-next` 39847f5; only the ledger conflicted, both sides kept). Version unchanged.
 - A drop on the Dungeons board now undoes with the upstream `undoStaff` (it recalls temps the drop sent home), as Arrange posts does.
 - **Gates on the merged tree:** tsc 0; vitest 179 files / 2449 tests passed, 0 failed; `LONG_GUARDS=1` v10-balance 54/54; build OK; 16 validators PASS; full phone e2e 117 passed, 1 skipped, 0 flaky. Pan probe vs a 39847f5 build: 20 h 45–52 fps vs 43–53; 3 h 46–50 vs 44–51. [Work log](worklogs/claude/20261225-claude-dungeons-first-003.md).
+
+<!-- change: 20261225-claude-v1-balance-001 -->
+### 20261225-claude-v1-balance-001 — v1.0 C5: the 12 h frontier band; the active-play streak caps at +5%
+- Date: 2026-12-25/26 UTC. Actor: Claude (balance engineer, delegated by the lead). Branch `claude/v1-balance` on `claude/v1-next` 478f79c. Version unchanged.
+- **Why the guard passed while two teams saw 70–75%:**
+  - no `LONG_GUARDS` test asserted the 8–12 h or 10–12 h band (only 30–40 h, the ratio, idle and staffing);
+  - its 4 seeds include the two hardest roaming seeds of 16 (`pace-a` 44%, `pace-b` 50% at 10–12 h);
+  - one seed sees about 38 frontier raids at 8–12 h and 19 at 10–12 h (per-seed SD 7.5 and 13 points).
+  - On 48 seeds the base is over the band by a little: roaming 71.3% / 71.5%, dedicated 68.2% / 69.0% (8–12 / 10–12 h).
+- **Change:** `ACTIVE_STREAK.maxPct` 10 → **5** (+1% raid gold every 6 min, full after 30 min). This was the lead's first lever. Loot pools off and post-D4 HP, attack and armour growth were screened and not taken (doc 44 §10.3). Idle players are identical hour by hour. The streak never enters a fight, so the battle replay fixture is not re-recorded.
+- **After:**
+  - 8 seeds `pace-a`–`h`, 8–12 h: roaming 69.1 → 68.3, dedicated 70.9 → 69.0;
+  - 48 seeds: 67.5 / 67.1 (10–12 h 68.8 / 67.8);
+  - guard seeds: 30–40 h 66.8 / 66.2, clears/h ratio 0.8 / 0.8, idle depth ÷ continuous 1.44 (was 1.34; limit 1.5).
+- **New guard** (`LONG_GUARDS=1`, `tests/v10-balance.test.ts`): both players' 8–12 h frontier win in 55–70% on 8 seeds, 12 h runs. It fails on the base (dedicated 70.9%). New tools: `tools/sim/c5.sim.ts`, `tools/sim/c5-report.mjs`.
+- **Gates on this tree:**
+  - `npx tsc --noEmit` 0;
+  - `npx vitest run --maxWorkers=3`: 184 files passed, 25 skipped; 2476 tests passed, 162 skipped, 0 failed;
+  - `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts tests/pkgA-balance.test.ts tests/v2-battle-replay.test.ts`: **62 passed** (460 s);
+  - `npm run build` OK.
+- **Open:** Tommy to confirm the halved desk bonus (a material call). The 10–12 h window on 8 seeds still reads 73.4 / 75.5, inside its seed noise. Doc 44 §10, decision row in doc 43. [Work log](worklogs/claude/20261225-claude-v1-balance-001.md).

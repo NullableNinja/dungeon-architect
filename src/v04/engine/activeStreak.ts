@@ -8,7 +8,8 @@ import { OFFLINE } from './data05';
  * values, logged in docs/43:
  *
  * - the streak is time spent playing without a break: every `stepMinutes` of it adds `perStepPct`% to raid gold (the
- *   win pot and the consolation), up to `maxPct` (an hour at the desk: +10%);
+ *   win pot and the consolation), up to `maxPct` (half an hour at the desk: +5%; v1.0 C5, docs/44 §10: was +10% after
+ *   an hour, which put the roaming player's 8–12 h frontier win at 71.3% on 48 seeds, over doc 41's 55–70% band);
  * - it cools off after `gapHours` with no action at all (the offline taper's own full-pay window). Losses and Leaves
  *   never touch it, and nothing is ever taken away: it only adds while you play.
  *
@@ -16,7 +17,7 @@ import { OFFLINE } from './data05';
  * Pure: the app stamps presence on every action (`streakPresence`, beside `markPresent`) and the simulators stamp their
  * own clock the same way. No rng is drawn.
  */
-export const ACTIVE_STREAK = { perStepPct: 1, stepMinutes: 6, maxPct: 10, gapHours: OFFLINE.fullHours } as const;
+export const ACTIVE_STREAK = { perStepPct: 1, stepMinutes: 6, maxPct: 5, gapHours: OFFLINE.fullHours } as const;
 export interface ActiveStreak { /** When this stretch of play began (ms). */ since: number; /** When the player was last seen (ms), at 1-minute resolution. */ at: number }
 
 const STAMP_MS = 60_000;
