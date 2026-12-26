@@ -5731,3 +5731,57 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-redesign-orch-021 -->
 ### 20261226-claude-redesign-orch-021 — Redesign v2 phase 3: merge Lane 5 (side games and help)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/redesign-v2-lane5` @ 8b96847 (folder `docs/proposals/redesign-v2/lane5`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-021.md).
+
+<!-- change: 20261226-claude-endless-001 -->
+### 20261226-claude-endless-001 — The Endless Dungeon and PvP: design (doc 71) and kit prototype
+- Date: 2026-12-26 UTC. Actor: Claude (game designer for the Endless Dungeon and PvP, sent by the lead). Branch `claude/endless-pvp`. Docs and a prototype only; no shipping code, save rule or version changed. **Status: PROPOSED.** Every rule change awaits Tommy.
+- **The design** ([doc 71](docs/71_ENDLESS_AND_PVP.md)):
+  - **One showcase dungeon,** opened at the D3 clear.
+  - **50 boards × 10 layouts** (a biome kit × a shape; sizes 24–40 × mirrored). Boards are earned by clearing that biome. Postal, Kitchen and spokes boards are earned by Overtime floors.
+  - **The Remodel editor** as the builder.
+  - **The crew lock:** posted here = works only here; moving out takes an 8 h notice.
+  - **Overtime moves in:** it walks your board and pays gold and souls at the size of the deepest clear. The raider comes every 10th floor and the Nemesis every 25th.
+  - **The brake:** tier = deepest clear; ≤ 60% of frontier gold a minute; the Ready prompt outranks Clock in.
+  - **Async PvP:** parties built at the band's level raid uploaded snapshots; the server re-runs every raid; nothing is stolen; gems never buy PvP power.
+  - **Merge map** (LANGUAGE §2b) applied: Special Projects is cut; Overtime, Takeover, the Nemesis, the Competitor Analysis rivals and the Divisions fold in.
+- **Technical plan** (doc 71 §6):
+  - Supabase recommended (about $25/month; Cloudflare about $5/month as the alternative), shared with doc 73's purchases and cloud save.
+  - Phases: (1) single-player, no server; (2) async PvP; (3) seasons.
+  - **Adding a backend, accounts and stored player data is Tommy's decision.**
+- **Prototype:** `docs/proposals/redesign-v2/endless/index.html` (home), plus the entrance, boards, builder, overtime and pvp rooms, on the Redesign v2 kit (kit/, LANGUAGE.md and ROOMS.md copied from `origin/claude/redesign-v2` 68194f5). Real numbers come from `endless/data/extract.ts` (golden saves through the engine).
+- **Evidence:**
+  - Extraction: 1 passed; all 72 shape × size layouts pass `checkLayout`.
+  - Real Overtime: 20 h held 11 floors for 0 gold; 40 h lost floor 1.
+  - Idle crew: 11 at 3 h, 9 at 8 h, 46 at 40 h.
+  - Playwright 390×844 screenshots pass the kit's automatic checks, except the word budgets.
+- **Open:** doc 70's curve (pay is draft numbers); Tommy's ten decisions (doc 71 §7). [Work log](worklogs/claude/20261226-claude-endless-001.md).
+
+<!-- change: 20261226-claude-endless-002 -->
+### 20261226-claude-endless-002 — Endless Dungeon: raider HP scaled for one real lap (Lane 5's proposal folded in)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Lane 5's audit: today's Takeover raider is beaten to 100% in lap 1 at 20 h (489.7K HP, about 8 rolls).
+- Doc 71 §2.2 now has the raider floor walk one lap with 3× today's HP × `floorMult`. Guard: full power reaches 100% on fewer than 1 in 4 raider floors (draft number for the balance runner). [Work log](worklogs/claude/20261226-claude-endless-002.md).
+
+<!-- change: 20261226-claude-endless-003 -->
+### 20261226-claude-endless-003 — Doc 71: cloud save closes the edited-save gap only with server-side upload checks
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Doc 73 (2905830) builds PvP snapshots from the server's cloud save. Doc 71 §6.6 now says this closes the edited-save gap only if each upload is checked against the previous save (plausible progress; gems from the server ledger). [Work log](worklogs/claude/20261226-claude-endless-003.md).
+
+<!-- change: 20261226-claude-endless-004 -->
+### 20261226-claude-endless-004 — Doc 71: "Tier D12" wording to match the LANGUAGE §2 glossary
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only.
+- The glossary (f53e656) now includes Endless Dungeon, Overtime, Field Trip, Notice and Tier. Doc 71's examples now read "Tier D12"; the prototypes already did. [Work log](worklogs/claude/20261226-claude-endless-004.md).
+
+<!-- change: 20261226-claude-endless-005 -->
+### 20261226-claude-endless-005 — Doc 71: live-event hooks (stickers in Overtime only; no Auditor; nothing in PvP)
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED** (Tommy).
+- Doc 72's event stickers may appear on Overtime floors and pay Brownie Points at doc 72's rates. They never appear in Field Trips or PvP defense. The Auditor guest is declined. Overtime's climb is already in doc 71. [Work log](worklogs/claude/20261226-claude-endless-005.md).
+
+<!-- change: 20261226-claude-endless-006 -->
+### 20261226-claude-endless-006 — Doc 71: Lane 5's Takeover and Nemesis audit findings carried into the raider and Nemesis floors
+- Date: 2026-12-26 UTC. Actor: Claude (Endless/PvP designer). Branch `claude/endless-pvp`. Docs only; **status: PROPOSED**.
+- Raider floor: the best updates live, crates open on screen, and no second board is mounted. The 150%/200%-milestone alternative is noted for Tommy. Nemesis floor: a one-line reason they returned, and a plain record. Source: `claude/redesign-v2-lane5` @ 467b9a4. [Work log](worklogs/claude/20261226-claude-endless-006.md).
+
+<!-- change: 20261226-claude-redesign-orch-022 -->
+### 20261226-claude-redesign-orch-022 — Redesign v2 phase 3: merge the Endless Dungeon and PvP
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 orchestrator). Merged `claude/endless-pvp` @ 0c5cc73 (folder `docs/proposals/redesign-v2/endless`) into `claude/redesign-v2` with a merge commit; kit and language kept from the orchestrator. [Work log](worklogs/claude/20261226-claude-redesign-orch-022.md).

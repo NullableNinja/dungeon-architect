@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign v2 · Endless Dungeon · the Dungeons tab · Dungeon Architect</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+<script src="../data.js"></script>
+<script src="../shared.js"></script>
+<script>
+const NAV = '<nav class="ds-seg" aria-label="Endless Dungeon rooms" style="margin-top:12px">' + [['', 'Home'], ['boards', 'Boards'], ['builder', 'Build'], ['overtime', 'Overtime'], ['pvp', 'PvP']].map(([id, l]) => `<button type="button" data-goto-room="../${id ? id + '/' : ''}index.html">${l}</button>`).join('') + '</nav>';
+window.ROOM = {
+  lane: 'Endless', id: 'endless-entrance', title: 'The Endless Dungeon · its card on the Dungeons tab (for Lane 1)', type: 'hub',
+  summary: 'Lane 1 owns the Dungeons tab; this room shows the words proposed for its one Endless Dungeon card, which opens <a href="../index.html">the Endless home</a>. The Endless Dungeon is the company\'s own showcase dungeon (doc 71). Its card shows its board, tier, best floor and Overtime tickets, with "Clock in" as the Next card. It replaces the Special Projects department (Overtime and Hostile Takeover) with one place.',
+  why: 'Your own dungeon: pick its board, place its traps and post its crew. Clock in for Overtime to earn gold and goods; other companies raid it in PvP.',
+  states: [['fresh', 'Fresh'], ['3h', '3 h'], ['8h', '8 h'], ['20h', '20 h'], ['40h', '40 h']],
+  render(state, _d, K) {
+    const s = ED.saveFor(state); const k = s.deepestCleared; const open = k >= ED.OPENS_AT; const pvp = k >= ED.PVP_AT;
+    const b = ED.homeBoard(s); const best = ED.BEST[s.save] || 0; const size = ED.boardSize(Math.max(1, k));
+    const g12 = ED.runGold(Math.max(1, k), Math.max(1, best));
+    const card = open
+      ? `<button type="button" class="ed-card ds-press" data-goto-room="../index.html#${state}" aria-label="The Endless Dungeon. Tier D${k}. Best floor ${best}.">${ED.boardPic(b, { w: 96, size, landmark: true })}<span><span class="ds-cap-label">Your showcase</span><h2>The Endless Dungeon</h2><span class="k-row-m">${K.esc(b.name)} · ${size} tiles</span><span class="ed-chips"><span class="ds-chip--status">Tier D${k}</span><span class="ds-chip--status">Best floor ${best}</span><span class="ds-chip--status" data-tone="good">3 of 3 tickets</span></span></span></button>`
+      : `<div class="ed-card is-locked" aria-label="The Endless Dungeon, locked">${ED.boardPic(ED.BOARDS[0], { w: 96, size: 24 })}<span><span class="ds-cap-label">Your showcase</span><h2>The Endless Dungeon</h2><span class="k-lock">Opens after Dungeon ${ED.OPENS_AT} · ${ED.OPENS_AT - k} more ${ED.OPENS_AT - k === 1 ? 'clear' : 'clears'}</span><span class="k-row-m">Build a dungeon of your own that pays in gold</span></span></div>`;
+    const rows = s.dungeonList.slice(-4).reverse().map((d) => `<button type="button" class="k-row ds-press" data-toast="Opens ${K.esc(d.name)} (lane 1 owns this row)">${K.gameIcon(`v05/boardkit/${d.theme}_landmark.webp`, '')}<span><span class="k-row-t">D${d.n} · ${K.esc(d.name)}</span><span class="k-row-m">${d.cleared ? 'Cleared' : 'Frontier'} · ${d.staff} posted</span></span><span class="ds-chip--status"${d.cleared ? ' data-tone="good"' : ''}>${d.cleared ? 'Cleared' : 'Defend'}</span></button>`).join('');
+    const next = open
+      ? K.next({ kicker: 'Next', title: 'Clock in · Endless Dungeon', meta: `3 of 3 tickets · floor ${best} pays about ${K.fmt(g12)} gold`, img: 'ui/emblem-haul.webp', go: 'Clock in', attrs: 'data-goto-room="../overtime/index.html#' + state + '"' })
+      : K.next({ title: `Defend Dungeon ${s.frontier.n}`, meta: k + 1 >= ED.OPENS_AT ? `Clearing it opens the Endless Dungeon` : `Clear Dungeon ${ED.OPENS_AT} to open the Endless Dungeon`, go: 'Defend', attrs: 'data-toast="Opens the raid (lane 1)"' });
+    const menu = K.sheet('ed-menu', 'The Endless Dungeon', `<div class="k-list" style="margin-top:8px">` +
+      `<button type="button" class="k-row ds-press" data-goto-room="../builder/index.html#${state}">${K.icon('ui/emblem-remodel.webp', '')}<span><span class="k-row-t">Build</span><span class="k-row-m">Traps, rooms and crew · ${ED.permits(k)} permits</span></span>${K.svg.next}</button>` +
+      `<button type="button" class="k-row ds-press" data-goto-room="../boards/index.html#${state}">${K.gameIcon(`v05/boardkit/${b.kit}_landmark.webp`, '')}<span><span class="k-row-t">Change board</span><span class="k-row-m">${ED.BOARDS.filter((x) => !ED.boardLock(s, x, best)).length} of 50 boards are yours</span></span>${K.svg.next}</button>` +
+      (pvp ? `<button type="button" class="k-row ds-press" data-goto-room="../pvp/index.html#find">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">PvP · Field Trips</span><span class="k-row-m">Raid other companies · 3 of 3 trips</span></span>${K.svg.next}</button>`
+           : `<div class="k-row is-locked">${K.icon('ui/class-rogue.webp', '')}<span><span class="k-row-t">PvP · Field Trips</span><span class="k-lock">Opens after Dungeon ${ED.PVP_AT}</span></span><span></span></div>`) +
+      `</div><p style="margin-top:12px"><button type="button" class="ds-btn ds-btn--primary ds-press" style="width:100%" data-goto-room="../overtime/index.html#${state}">Clock in<span class="k-btn-sub">1 of 3 tickets · next in 8h</span></button></p>`, { why: ED.LOCK.line });
+    return `<div class="ds-app">${K.hud({ rank: s.rank, ring: .4, gold: s.gold, second: ['souls', s.souls] })}<div class="ds-body-host"><section class="k-room is-paper">${K.head('Dungeons', 'Your dungeons, and one you build for yourself')}` +
+      `<div class="k-scroll">${card}<div class="k-section"><h2>Your dungeons</h2><small>${s.dungeons} open</small></div><div class="k-list">${rows}</div>${NAV}</div>` +
+      `<div class="k-dock">${next}</div></section></div>${K.bar('dungeons', {})}</div>` + menu;
+  },
+  before: { fresh: 'dungeons-fresh.webp', '3h': 'dungeons-3h.webp', '20h': 'dungeons-20h.webp' },
+  notes: {
+    confusing: ['Special Projects hides two endless-ish modes (Overtime and Hostile Takeover) with two ticket kinds behind an HQ department, and opens only at the D6 clear.', 'Overtime pays no gold (the real 20 h run: 242 souls, 1,914 bones, 1 crate, 0 gold) and at 40 h it loses floor 1.', 'Idle monsters have nothing to do: 11 at 3 h, 9 at 8 h, 46 at 40 h (golden saves).'],
+    changed: ['One card on the Dungeons tab replaces the Special Projects department (C6, C11).', 'The Next card is "Clock in" with its cost (a ticket) and its pay at your best floor (C2, C3).', 'Locked: says when it opens and how many clears are left (C8).', 'Build, Change board and PvP live in one sheet behind the card (C1: one primary).'],
+    taps: [['Start Overtime (today: HQ › Company › Special Projects › Overtime › Clock in)', 5, 1], ['Change the board', '—', 2]],
+    perf: { note: 'Measure with the live checks. Board thumbnails are SVG drawn from the engine\'s own geometry (data.js).' },
+    tommy: [
+      { rule: 'Special Projects (Overtime + Hostile Takeover) open at the D6 clear in HQ › Company.', proposal: 'Retire the department; the Endless Dungeon opens at the D3 clear in the Dungeons tab and absorbs both modes (doc 71 §5).', why: 'One place instead of three screens and two ticket kinds; the game gets simpler.' },
+    ],
+    links: [['Doc 71', '../../../../71_ENDLESS_AND_PVP.md'], ['Endless home', '../index.html'], ['Boards', '../boards/index.html'], ['Build', '../builder/index.html'], ['Overtime', '../overtime/index.html'], ['PvP', '../pvp/index.html']],
+  },
+  checklist: { C2: true, C3: true, C4: true, C6: true, C8: true, C11: true, C12: true, C13: true, STATES: true, BEFORE: true },
+};
+</script>
+<script src="../../kit/kit.js"></script>
+</body>
+</html>

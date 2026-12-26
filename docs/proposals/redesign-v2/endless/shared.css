@@ -1,0 +1,70 @@
+/* Endless Dungeon prototype · shared room styles. Kit tokens only (LANGUAGE §6); loaded after ../../kit/kit.css. */
+.ed-plan { display: block; max-width: 100%; height: auto; }
+.ed-plan .ed-links line { stroke: var(--v9-page-hi); stroke-width: 1.6; stroke-linecap: round; opacity: .85; }
+.ed-plan .ed-links line.lit { stroke: var(--role-reward); stroke-width: 3; opacity: 1; }
+.ed-plan circle { stroke: var(--frame-dk); stroke-width: .8; }
+.ed-plan circle.at { stroke: var(--role-reward); stroke-width: 3; }
+.ed-plan circle.is-sel { stroke: var(--role-select-lt); stroke-width: 3; }
+.ed-plan--big circle { cursor: pointer; }
+
+/* A board picture: the kit's floor art behind the engine's floor plan. */
+.ed-board { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: var(--r-card); background: var(--frame-dk) center / cover; box-shadow: var(--lift-1); }
+.ed-board::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(20 14 12 / .15), rgb(20 14 12 / .45)); pointer-events: none; }
+.ed-board > .ed-plan { position: relative; z-index: 1; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .6)); }
+.ed-board > img.ed-landmark { position: absolute; z-index: 1; right: 4px; bottom: 4px; width: 38%; height: auto; opacity: .9; }
+
+/* The Endless Dungeon card on the Dungeons tab. */
+.ed-card { display: grid; grid-template-columns: 112px 1fr; gap: var(--s3); width: 100%; padding: var(--s2); border: 0; border-radius: var(--r-card); background: var(--surface-folder); color: var(--text); text-align: left; box-shadow: var(--lift-2); }
+.ed-card .ed-board { width: 112px; height: 132px; }
+.ed-card h2 { margin: 0; font: 400 var(--t-h1)/1.05 var(--f-brush); }
+.ed-card .k-row-m { margin-top: 4px; }
+.ed-card .ed-chips { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
+.ed-card.is-locked { background: transparent; box-shadow: none; outline: 2px dashed var(--edge-dk); outline-offset: -2px; }
+.ed-card.is-locked .ed-board { filter: grayscale(1) opacity(.5); }
+
+/* Board picker tiles. */
+.ed-btile { display: grid; gap: 2px; min-height: 140px; padding: 4px 4px 6px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); text-align: center; box-shadow: var(--lift-1); }
+.ed-btile .ed-board { height: 88px; }
+.ed-btile[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select), var(--lift-1); }
+.ed-btile.is-dim .ed-board { filter: grayscale(1) opacity(.45); }
+.ed-btile b { font: 800 var(--t-caption)/1.15 var(--f-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-btile small { font: 700 var(--t-caption)/1.1 var(--f-body); color: var(--text-2); }
+.ed-layouts { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s1); }
+.ed-layouts button { display: grid; gap: 2px; justify-items: center; min-height: 96px; padding: 4px 2px; border: 0; border-radius: var(--r-chit); background: var(--frame); color: var(--text-on-dark); font: 800 var(--t-caption)/1.1 var(--f-body); }
+.ed-layouts button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--role-select-lt); }
+.ed-layouts button[aria-disabled='true'] { opacity: .45; }
+
+/* Board scene (builder, Overtime, PvP raid). */
+.ed-scene { display: grid; place-items: center; padding: var(--s2); background-size: cover; background-position: center; }
+.ed-scene .ed-plan { width: 100%; max-height: 100%; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .6)); }
+.ed-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); padding: 6px var(--gutter); background: var(--frame); color: var(--text-on-dark); font: 700 var(--t-caption)/1.2 var(--f-body); }
+.ed-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 50%; vertical-align: -1px; }
+.ed-palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.ed-palette button { display: grid; justify-items: center; gap: 4px; min-height: 84px; padding: var(--s2) 4px; border: 0; border-radius: var(--r-card); background: var(--surface-card); color: var(--text); font: 800 var(--t-caption)/1.15 var(--f-body); box-shadow: inset 0 0 0 1px var(--edge); }
+.ed-palette button img { width: 40px; height: 40px; }
+.ed-palette .ed-dot { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--frame-dk); }
+.ed-bank { display: flex; justify-content: space-around; gap: var(--s2); padding: var(--s2) var(--gutter); background: var(--surface-card); box-shadow: inset 0 -1px 0 var(--edge); }
+.ed-party { display: flex; gap: var(--s1); justify-content: center; }
+.ed-party img { width: 44px; height: 44px; }
+.ed-raider { position: absolute; z-index: 2; left: 50%; top: 8px; width: 160px; transform: translateX(-50%); }
+.ed-floorlog { display: grid; gap: 2px; max-height: 92px; overflow: auto; padding: var(--s1) var(--gutter); background: var(--frame-dk); color: var(--text-on-dark); font: 700 var(--t-caption)/1.3 var(--f-body); }
+.ed-floorlog .k-gold { color: var(--v9-mustard); }
+.ed-lockline { padding: var(--s2) var(--s3); border-radius: var(--r-card); background: var(--surface-note); font: 700 var(--t-body)/1.35 var(--f-body); color: var(--text); }
+.ed-row-tag { justify-self: end; }
+.ed-stars-big { display: inline-flex; gap: 6px; }
+.ed-stars-big > i { width: 40px; height: 40px; background: rgb(255 247 234 / .25); clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 100%, 50% 77%, 20% 100%, 30% 60%, 0 38%, 38% 35%); }
+.ed-stars-big > i.on { background: var(--role-reward); }
+.ed-rank { min-width: 32px; font: 400 var(--t-h2)/1 var(--f-hand); text-align: center; }
+.ed-me { box-shadow: inset 0 0 0 2px var(--role-select), var(--lift-1) !important; }
+/* Rooms with a title bar: the kit's bar is absolute under the HUD, so the room starts below it. */
+.k-room.ed-titled { top: var(--title-h); }
+.ds-btn:has(.k-btn-sub) { flex-direction: column; gap: 0; line-height: 1.05; }
+.k-filters .ds-chip { min-height: var(--tap); }
+.ed-board > .ed-plan { max-height: calc(100% - 8px); width: auto; }
+.ed-plan--big .ed-links line { stroke-width: 4; }
+.ed-plan--big circle { stroke-width: 2; }
+.ed-bank { color: var(--text); }
+.k-ceremony .k-amt img { width: 22px; height: 22px; }
+.k-ceremony .k-amt small { color: rgb(255 247 234 / .78); }
+.eo-party { position: absolute; z-index: 2; right: var(--s2); top: var(--s2); display: grid; gap: 2px; }
+.eo-party img { width: 44px; height: 44px; filter: var(--sticker); }
