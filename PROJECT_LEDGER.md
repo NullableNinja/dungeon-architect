@@ -8338,6 +8338,116 @@ Each commit must include at least one new change marker. Include date/time with 
 - `ui/preview/PreviewHub.tsx`: the aria-label is now `New · N: new features in preview`. `ui/preview/preview.css` is taken from `claude/v1-demo` 32549d5d: a 22 px pill at top centre that overlaps no button, measured by DEMO-1 at 390×844.
 - DEMO-1's `previewHubHidden` (hidden in raids, results and the walkthrough) stays on `claude/v1-demo`, because it imports the intro engine, which isn't on v1-build yet.
 - Gates: tsc 0; the preview-hub and system-lint tests pass. [Work log](worklogs/claude/20261226-claude-hubfab-001.md).
+<!-- change: 20261226-claude-v1-e1-011 -->
+### 20261226-claude-v1-e1-011 — E1b: ECON_V2.enabled reads the switch AND the active save's econ: 2 flag
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-011.md).
+
+<!-- change: 20261226-claude-v1-e1-012 -->
+### 20261226-claude-v1-e1-012 — E1b: lead-owned hook: CompanyState.econ, newCompany stamps it, decodeSave makes the loaded save's economy active
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-012.md).
+
+<!-- change: 20261226-claude-v1-e1-013 -->
+### 20261226-claude-v1-e1-013 — E1b: an Investor Buyout moves the company onto economy v2; the ceremony line; tests
+- Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-013.md).
+<!-- change: 20261226-claude-e5-009 -->
+### 20261226-claude-e5-009 — merge `claude/v1-build` @ e6eaee6
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- Merge only (art, copy, docs, package.json from v1-build). Ledger kept on both sides. [Work log](worklogs/claude/20261226-claude-e5-009.md).
+
+<!-- change: 20261226-claude-e5-010 -->
+### 20261226-claude-e5-010 — preview bug: Competitor Analysis P6 (Petty Cash envelope) fails under `VITE_PREVIEW`; a test-harness timing fix, not the Store
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- **Cause:** P6 turns Auto off with an init script that writes the plain prefs key on every load. The preview shim (`src/previewIsolation.ts`) copies plain keys into `preview:` keys only on the first open, so from the first reload on the preview kept Auto on, and the game picked the envelope before the test tapped it (button disabled, then replaced in the DOM). The `store` switch and `pettyCash.ts` play no part: the failure reproduces on `claude/v1-e5` with no caps code at all.
+- **Fix:** `tests/e2e/site-visit.e2e.mjs` P6 also writes the `preview:` copy once it exists, so both builds have the same timing (Auto on for the first load, hand play after). The game and the shim are unchanged. [Work log](worklogs/claude/20261226-claude-e5-010.md).
+
+<!-- change: 20261226-claude-e5-011 -->
+### 20261226-claude-e5-011 — the Store on K1's kit
+- Date: 2026-12-26 UTC. Actor: Claude (E5, Store stream, branch `claude/v1-e5`).
+- `StoreScreen` now uses the kit (`ui/kit`): `Frame`, `TitleBar` ("‹ Treasury" · Store), `Panel`, `PaperTabs`, `Section`, `KitButton`. Money products and unbuilt items are kit buttons with `reason` (aria-disabled, focusable, the reason spoken): "Coming with the app" / "Not sold on the web". `store.css` keeps only the Store's own cards and rows (token-only).
+- New shots at 390×844: [spend](docs/qa/e5/store-spend.png), [get](docs/qa/e5/store-get.png). [Work log](worklogs/claude/20261226-claude-e5-011.md).
+<!-- change: 20261226-claude-e2b-005 -->
+### 20261226-claude-e2b-005 — E2b: Overtime screens on K1's kit; the run's music through one seam (runMusic.ts)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E2b). Merges `claude/v1-build` e6eaee6 and `claude/v1-e2` 7b4b249.
+- The card, run screen, card pick and results now use K1's `Panel`, `DisplayHeading`, `TitleBar` and `KitButton`.
+- `ui/endless/runMusic.ts` adds `useRunMusic` (endless.run / endless.boss) and `runCue` (endless_floor_held, endless_bank, boss_down). Until E7 adds those names, they map onto `raid`/`boss` and the existing `overtime_floor`/`coin_shower`/`win` cues.
+- Evidence: `tsc` 0; endless-run-ui 4 passed (a new music test); full vitest 2822 passed with 2 art-test failures that also fail on clean `claude/v1-build` e6eaee6. Preview flow check waits for E2's early unlock. [Work log](worklogs/claude/20261226-claude-e2b-005.md).
+
+<!-- change: 20261226-claude-v1-e4-016 -->
+### 20261226-claude-v1-e4-016 — Bestiary music: E7's bestiary route, page_complete and secret stingers
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- Merged `claude/v1-features` 01d02290 (I2's choice (b)), which carries E7's music API; no ledger marker lost or doubled.
+- The room calls `useMusicRoute('bestiary')` (the library-after-hours theme, faded out on unmount). `useCue(…, 'page_complete', { musicOnly: true })` plays once per ceremony, and `cue('secret', { musicOnly: true })` plays when a fresh layer-4 entry opens. Both are music-only, because E4b's file and ceremony already play their own sounds.
+- Reduced motion: the room has no animation or transition of its own (the motion is E4b's, and it respects reduced motion). No change needed.
+- Evidence: tsc 0. `npx vitest run`: 231 files passed, 2 failed, 34 skipped; 3253 tests passed, 180 skipped. The 2 failures (art-int-scenes, ca1-art-wiring) also fail on `claude/v1-build` 82425188 and later and are reported to the lead. The hub e2e (scratch spec, not committed): 3 of 4 pass; the 4th is an axe contrast issue in E4b's file, reported to E4b.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-016.md).
+
+<!-- change: 20261226-claude-v1-e4-017 -->
+### 20261226-claude-v1-e4-017 — Phone e2e: the Bestiary through the preview hub
+- Date: 2026-12-26 UTC. Actor: Claude (E4, Bestiary build).
+- Merged `claude/v1-e4b` 3f393b8a: the contrast fix for locked field notes, which this spec found (3.05:1 on paper).
+- New `tests/e2e/bestiary.e2e.mjs`, run with the phone smoke at 390×844 and 360×640 with reduced motion. With `?features=bestiary`, the New hub opens the Bestiary and the entry backfills the slice.
+  - 20h save: 5 wings and '6 pages ready'; Crew Files shows 5 tabs; Mezzanine shows 8 tiles; the Kobold file opens at layer 4 and closes on Escape; Claim all shows +85 gems, and the saved company gains exactly 85.
+  - Fresh save: Day One at 3/6 and no Claim all.
+  - Every surface passes axe (0 serious or critical), has no text under 12 px, and has no Bestiary control under 44 px.
+- Evidence: `npx playwright test bestiary.e2e.mjs --trace off`: 4 passed. tsc 0. `npx vitest run`: 231 files passed, 2 failed, 34 skipped; 3253 tests passed. The 2 failures (art-int-scenes, ca1-art-wiring) also fail on `claude/v1-build` and are reported to the lead.
+- [Work log](worklogs/claude/20261226-claude-v1-e4-017.md).
+<!-- change: 20261226-claude-v1-e6-012 -->
+### 20261226-claude-v1-e6-012 — E6: merge `claude/v1-build`; the walkthrough layer in the K1 kit
+- Date: 2026-12-26 UTC. Actor: Claude, build stream E6. Premise card, story memo and Skip sheet use the kit (`Panel`, `DisplayHeading`, `KitButton`, `k-frame`); coach mark and chip on v2 tokens; compact "2/12 · Skip tour" chip. Evidence: tsc 0; vitest 2647 passed, 2 failed (art-int-scenes, ca1-art-wiring: same failures on clean v1-build), 180 skipped; 390×844 shots with `?features=intro` show the coach mark on S2's Roll. [Work log](worklogs/claude/20261226-claude-v1-e6-012.md).
+<!-- change: 20261226-claude-e3-017 -->
+### 20261226-claude-e3-017 — E3: merge claude/v1-build (K1 kit and integration round 2)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: done.
+- Merged `origin/claude/v1-build` (33 commits: K1's kit in `ui/kit`, I1 round 2, art). Only the ledger conflicted; both sides kept.
+- `npx tsc --noEmit` 0. The suite runs with the next E3 commit.
+- None.
+- [Work log](worklogs/claude/20261226-claude-e3-017.md).
+
+<!-- change: 20261226-claude-e3-018 -->
+### 20261226-claude-e3-018 — E3: hub on K1's kit with E7's event music; Today's Job memo entry and Town summary; events art intake
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- The hub is on K1's kit: `TitleBar`, `PaperTabs` (Track shows a dot when steps wait), `KitButton` (one deep-red primary per screen, outline Claim), and `FootBar` in the hub and The Shredder.
+- E7's music: the hub calls `useMusic('event')` and plays the `clear` stinger once per finale.
+- `TodaysJobMemoEntry({ company, act })` is a drop-in for the Memo's owner (S4/R4: today the Memo is the Daily Briefing sheet). It shows the job and its progress, Claim pays 400 BP + 5 Red Tape, and tapping it opens the hub. With no event it renders nothing.
+- Engine `summary.ts`:
+- Art intake for queue item 33 (batch E1, `art-source/events-library/spec.json`): `ui/liveEvents/art.ts` looks up `src/v04/art/v05/events/<id>.webp` for every E1 id. The currency icons, the five stickers, the five Jackpot overlays and the Shred Week banner use a file when it exists and the stand-in SVG until then, so files can land one at a time.
+- `npx vitest run tests/live-events-ui.test.tsx`: 11 passed. New tests: the memo entry claims and then hides, the summary is correct when on and when off, and the E1 ids equal spec.json with the stand-in shown while files are missing.
+- [Work log](worklogs/claude/20261226-claude-e3-018.md).
+
+<!-- change: 20261226-claude-e3-019 -->
+### 20261226-claude-e3-019 — E3: event Red Tape through E9's interface (bank.ts), ready to fold into the wallet
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- E9 (currency merge) asked, for the lead, that the event Red Tape tray fold into the merged Red Tape behind both `currencyMerge` and `liveEvents`. E9's helpers are on `claude/v1-e9` @ 84cd2ec and are not on v1-build yet.
+- `engine/liveEvents/bank.ts` has E9's four functions with their exact signatures (`eventRedTape`, `earnEventRedTape`, `fillEventTray`, `spendEventRedTape`) and E9's switch-off semantics (the slice tray, capped at 60). Every E3 read and write of event Red Tape now goes through it:
+- Behaviour is unchanged today. When E9 reaches v1-build, bank.ts becomes a one-line re-export from `../redTape`.
+- `npx vitest run tests/live-events-engine.test.ts`: 35 passed (new: bank parity, and a step's Red Tape through the bank).
+- `npx tsc --noEmit` 0. Full `npx vitest run`: 198 files passed, 2 failed, 34 skipped; 2665 passed, 2 failed, 180 skipped. The failures are the base's art tests (see 20261226-claude-e3-016).
+- Trial in a scratch worktree: E3 + `claude/v1-e9` @ 84cd2ec, with bank.ts switched to the re-export. tsc 0; `tests/live-events-engine.test.ts`, `tests/live-events-ui.test.tsx` and E9's `tests/red-tape-tray.test.ts` all pass (51). The only conflict was the `save.ts` destructuring line (E3 `liveEvents: rawEvents` vs E9 `redTape: rawWalletTape`); keep both names.
+- [Work log](worklogs/claude/20261226-claude-e3-019.md).
+
+<!-- change: 20261226-claude-e3-020 -->
+### 20261226-claude-e3-020 — E3: the Shredder's 9 bin frames and memo art, per A1
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- Per A1: `shredder-bin` ships as 9 frames (`shredder-bin-1…9.webp`, left to right). `shredderBinArt(bin)` looks up frame bin + 1, and the Shredder's bins and memo use their art when it exists, with the stand-in until then.
+- A1 described the bin tiers as 4 3 2 1 0 1 2 3 4 with the jackpot in the centre. Doc 72 §4.1 (approved) puts the Jackpot at both edges, and E3's BINS follow the doc (J L M S S S M L J). Flagged to A1, so frames 1 and 9 must be the Jackpot cups.
+- `npx tsc --noEmit` 0. `npx vitest run tests/live-events-ui.test.tsx tests/v1-system-lint.test.ts`: 37 passed.
+- A1 confirms the bin frame order against doc 72 §4.1.
+- [Work log](worklogs/claude/20261226-claude-e3-020.md).
+<!-- change: 20261226-claude-v1-e9-009 -->
+### 20261226-claude-v1-e9-009 — E9 × E3: the event Red Tape tray folds into the wallet behind `currencyMerge` + `liveEvents`
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`, merged with `claude/v1-build` e6eaee6).
+- **Lead's ruling:** with currencyMerge on, the doc 41 band shift is accepted (the dedicated player's cap is 72%).
+- **New in `redTape.ts`:** `eventRedTape`, `earnEventRedTape`, `fillEventTray`, `spendEventRedTape`, `foldEventTray` and `applyEventTrayFold`. With both switches on there is one Red Tape:
+  - the daily +20 tops the wallet up toward 60 (never taking any away);
+  - track steps, prizes and jobs pay into the wallet in full;
+  - the Multiplier spends from the wallet.
+- With either switch off, each call acts on the tray exactly as E3 shipped it. E3 adopts the calls in its own files.
+- **Gates:** tsc 0; new test 5 passed; full vitest (off) 2705 passed. The 2 art failures (art-int-scenes, ca1-art-wiring) also fail on a clean v1-build e6eaee6. [Work log](worklogs/claude/20261226-claude-v1-e9-009.md).
+
+<!-- change: 20261226-claude-v1-e9-010 -->
+### 20261226-claude-v1-e9-010 — E9: save.ts folds the event tray on load (lead-owned file, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (build stream E9; branch `claude/v1-e9`).
+- `repair()` ends with `applyEventTrayFold(applyCurrencyMerge(...))`. That's the identity unless currencyMerge and liveEvents are both on.
+- tsc 0; the tray and load tests pass. [Work log](worklogs/claude/20261226-claude-v1-e9-010.md).
 
 <!-- change: 20261226-claude-e3c-015 -->
 ### 20261226-claude-e3c-015 — E3c: 20 s timeout on the preview-hub import test
@@ -8830,3 +8940,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-008 — Skip tour silences every onboarding tip, W4's Spotlight included (DEMO-2 #5)
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). The lead's ruling. `introSkip` applies `skipTour`, which is `skipIntro` plus `markAllSeen(['spot:first-home', 'orientation', 'orientation-offer'])`. Tours a player starts with "Show me" are untouched.
 - Evidence: tsc 0; new tests/demo1-skip-silences.test.ts 2/2 (after a skip, a fresh company shows no Spotlight tip on Dungeons); preview at 390×844: skip, then Dungeons shows no tip. [Work log](worklogs/claude/20261226-claude-demo1-008.md).
+
+<!-- change: 20261226-claude-caps-oldsave-001 -->
+### 20261226-claude-caps-oldsave-001 — Caps apply only to new-economy companies (Tommy's preview save was trapped)
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Tommy's old preview save (rank 5, D4/D5) showed "Rank cap 4 · rises at Dungeon 7" and "Rank 6 opens at Dungeon 9": he could neither promote nor win.
+- **Ruling:** the caps belong to economy v2. With econV2 on, `capsOn(c)` is true only for `econ: 2` companies. With econV2 off, the caps switch alone decides, as before.
+- `engine/caps.ts`: `capsOn` takes the company, and all 14 internal calls pass it. `engine/actions.ts`: the gear check passes it.
+- Gates: tsc 0; 154 caps, econ v2, HQ, crew and gear tests pass; new `tests/caps-old-save-ruling.test.ts` 3/3. [Work log](worklogs/claude/20261226-claude-caps-oldsave-001.md).
