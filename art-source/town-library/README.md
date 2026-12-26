@@ -26,3 +26,13 @@ Run `python3 -I art-source/town-library/validate.py --batch S1`. On top of the T
 - a seam test on a 512 px crop centred on each strip's wrap. In every 32 px band of opaque, textured paint, the detail within 32 px of the join must stay at least half that of the crop's outer columns, so a smeared join fails. The join column must not jump either.
 
 The runtime files may be the lossless handoff or `tools/process-v05-art.py` output. The processor encodes the bases lossily and crops the lit overlays and parts, taking S1 from about 11 MB to about 2 MB. It writes the emblem and door boxes to `artLibrary.json` `town`. `tests/test_town_art_pipeline.py` covers the pipeline on synthetic fixtures.
+
+## S4: the Events place (doc 72 D10; requested by E3 and S7, 2026-12-26)
+
+The live events get their own place on Main Street. It is one facade in the S1–S3 style and camera, following everything in `TOWN_ART_REQUEST.md` §1–§2: a painted papercraft scene piece, no white die-cut edge, no text, 900 px tall, the ground line on the bottom edge, eye level 300 px, a 260 px ground floor, a 190 px door with a 30 px step, and the emblem and door boxes in the manifest.
+
+| id | Piece | Size (px, 2×) | Layers |
+|---|---|---|---|
+| `events` | **Events**: a narrow office front dressed for the event, with paper bunting strung across its own front, a shredder visible in the ground-floor window, a cork board of notices in the upper window, and a pictorial emblem banner (a party popper crossed with a shredded memo, no words) | 600 × 900 | base, lit, `shred` ×3 (paper ribbons spilling from the shredder in the window) |
+
+Deliver it like S1–S3: `codex/town-s4`, a staged or canonical layout (`compose_repaint.py` folds a staged `repaint/manifest-s4.json`), and `validate.py --batch S4 --strict` printing `PASS: 5 files`. The lit layer must glow: warm windows and silhouettes, as on the Tavern and Forge.
