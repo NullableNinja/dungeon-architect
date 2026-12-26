@@ -242,7 +242,7 @@ function withDirective(heroes: Hero[], hpPct = 0, atkPct = 0): Hero[] {
   return heroes.map(h => { const maxHp = Math.max(1, Math.round(h.maxHp * hp)); return { ...h, maxHp, hp: maxHp, stats: { ...h.stats, hp: Math.round(h.stats.hp * hp * 10) / 10, atk: Math.round(h.stats.atk * hit * 10) / 10, mag: Math.round(h.stats.mag * hit * 10) / 10 } }; });
 }
 
-/** v1.0 readiness #2: a first-company raid 3 hero at FIRST_COMPANY's HP and attack (no rng: the party is otherwise the same). */
+/** v1.0 readiness #2: a first-company softened hero (raid 1 of D1 since v0.31; raid 3 of D1 and D2) at FIRST_COMPANY's HP and attack (no rng: the party is otherwise the same). */
 function softenHero(h: Hero, soft: SoftRaid): Hero {
   const hp = soft.hpPct / 100, hit = soft.atkPct / 100;
   const maxHp = Math.max(1, Math.round(h.maxHp * hp));

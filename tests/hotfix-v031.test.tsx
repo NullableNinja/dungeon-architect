@@ -27,7 +27,10 @@ import { mergeLedger } from '../src/v04/engine/staffing';
 import { AutoMergeButton } from '../src/v04/ui/StaffingPlan';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
 import { arrange, playRaid } from '../src/v04/engine/simulate';
-import { clockInOnOpen, interimWaiting } from '../src/v04/engine/firstSession';
+import { clockInOnOpen, firstCompanySoft, interimWaiting } from '../src/v04/engine/firstSession';
+import { chooseBuild, chooseMemo, choosePath, isSkillOffer, pickOffer, resolveRaidBattle, rollDie, startRaid } from '../src/v04/engine/raid';
+import { bestFork } from '../src/v04/engine/forkChoice';
+import { createRng } from '../src/engine/rng';
 import { claimIncome, pendingIncome } from '../src/v04/engine/dungeon';
 import { addXp } from '../src/v04/engine/actions';
 
@@ -285,4 +288,44 @@ describe('hotfix-006: an Interim Supervisor seated an hour ago shows and pays wh
     expect(Number(banked![1]!.replace(/[^\d.]/g, ''))).toBeGreaterThan(0);
     reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = '';
   }, 30_000);
+});
+
+describe('hotfix-007: a fresh company\u2019s first raid is a guaranteed teaching win', () => {
+  type Play = 'auto' | 'first' | 'last' | 'random';
+  /** Play a new company's first raid to the end: Auto as the app's Auto-continue plays it, or by hand. */
+  const firstRaid = (seed: string, how: Play) => {
+    const rng = createRng(seed, `hf7-hand-${how}`);
+    const pick = (n: number) => (how === 'first' ? 0 : how === 'last' ? n - 1 : Math.floor(rng.nextFloat() * n));
+    let c = startRaid(newPlayerCompany(seed), 1);
+    expect(c.dungeons[0]!.firstSession).toBe(true);
+    for (let guard = 0; guard < 800 && c.raid; guard++) {
+      const r = c.raid;
+      if (r.stage === 'roll') c = rollDie(c, 0);
+      else if (r.stage === 'battle') c = resolveRaidBattle(c);
+      else if (r.stage === 'pick') c = pickOffer(c, how === 'auto' ? (r.offer!.find(isSkillOffer) ?? r.offer![0]!) : r.offer![pick(r.offer!.length)]!);
+      else if (r.stage === 'build') c = chooseBuild(c, how === 'auto' ? 0 : pick(r.build!.length));
+      else if (r.stage === 'memo') c = chooseMemo(c, how === 'auto' ? 0 : pick(2));
+      else if (r.stage === 'fork') c = choosePath(c, how === 'auto' ? bestFork(c, r) : r.fork!.options[pick(r.fork!.options.length)]!);
+    }
+    return c;
+  };
+
+  it('wins on 50 seeds, under Auto and under hand play (first, last and random choices)', () => {
+    const lost: string[] = [];
+    for (let i = 0; i < 50; i++) for (const how of ['auto', 'first', 'last', 'random'] as Play[]) {
+      const c = firstRaid(`hf7-${i}`, how);
+      if (!c.lastOutcome?.won) lost.push(`hf7-${i}/${how}`);
+      else expect(c.dungeons[0]!.manager, `hf7-${i}/${how}`).toMatchObject({ interim: true }); // the win seats the Interim Supervisor
+    }
+    expect(lost).toEqual([]);
+  }, 120_000);
+
+  it('only the first raid of a company that never sold is softened', () => {
+    expect(firstCompanySoft({ buyouts: 0 }, 1, 1, false, true)).not.toBeNull();
+    expect(firstCompanySoft({ buyouts: 1 }, 1, 1, false, true)).toBeNull(); // after a buyout
+    expect(firstCompanySoft({}, 1, 1, true, true)).toBeNull(); // a replay
+    expect(firstCompanySoft({}, 1, 1, false, false)).toBeNull(); // a division
+    expect(firstCompanySoft({}, 1, 2, false, true)).toBeNull(); // raid 2 stays as it was
+    expect(firstCompanySoft({}, 2, 1, false, true)).toBeNull(); // Dungeon 2's first raid stays as it was
+  });
 });

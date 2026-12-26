@@ -5452,3 +5452,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-hotfix-006 — an Interim Supervisor seated an hour ago shows and pays what it earned
 - Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 6 of the v0.31 hotfix, from the lead's audit list.
 - Cause: `pendingIncome` is 0 until the interim is clocked in, and only an in-app action (`act`) clocked it in; load, restore, import and takeover did not, so an interim seated outside the app read "Collect 0 · 0" until the next tap. Live play accrues correctly (Playwright, 1 h: Collect 104). Fix: `clockInOnOpen` clocks it in when the company opens, from `lastActive` (never before the seat) or now. Regression tests (engine + app) failed before and pass after; tsc 0. [Work log](worklogs/claude/20261226-claude-hotfix-006.md).
+
+<!-- change: 20261226-claude-hotfix-007 -->
+### 20261226-claude-hotfix-007 — a fresh company's first raid is a guaranteed teaching win again
+- Date: 2026-12-26 UTC. Actor: Claude (hotfix, branch claude/hotfix-v031). Bug 7 of the v0.31 hotfix, from the lead's audit list.
+- Cause: no rule ever guaranteed the first raid. Final-boss losses at turn 12 cost 6% of first raids on Auto and up to 43% by hand, unchanged since v0.8 (checked on four commits; not the seed or the sudden-death heals). Fix: `FIRST_COMPANY.soft` adds D1 raid 1 at 40% HP / 50% attack (same scope as raid 3: never-sold HQ companies, no replays); 0 losses in 9,000 sweep raids. Regression test (50 seeds × Auto + 3 hand policies) failed before (41/200 lost) and passes after; raid 2 and every other raid unchanged. Material first-raid tuning, at the lead's request; flagged for Tommy. [Work log](worklogs/claude/20261226-claude-hotfix-007.md).

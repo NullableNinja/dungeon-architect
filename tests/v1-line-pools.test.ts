@@ -126,7 +126,8 @@ describe('v1 W7 line pools: party quotes and hero lines (engine, text only)', ()
   it('startRaid swaps only the three quote fields: the party, its stats, looks and gear are what generateRaidParty made', () => {
     let c = newCompany('quote-raid', 0);
     c = spend(c, 1, 0, simOptions(REAL_PLAYER));
-    const raided = startRaid(c, 1).raid!;
+    // v0.31 hotfix 007: a never-sold company's first raid is softened (FIRST_COMPANY); a sold one meets the party as made.
+    const raided = startRaid({ ...c, buyouts: 1 }, 1).raid!;
     const made = generateRaidParty(`${c.seed}:d1`, 1, raided.raidNo, 4, false, raided.seed);
     expect(raided.heroes).toEqual(made.heroes);
     expect({ ...raided.info, midLine: '', heroesWin: '', heroesLose: '' }).toEqual({ ...made.info, midLine: '', heroesWin: '', heroesLose: '' });
