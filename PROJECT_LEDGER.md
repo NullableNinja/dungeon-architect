@@ -9577,3 +9577,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-024 — S6: the hub shows H1's strength note after a loss (ready for h1-013)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S6). After a lost raid and outside a raid, the hub heads with `strengthNote(c, n).line`, read only while it is open. It takes the function as a prop until H1's advice.ts reaches the base. Evidence: help-hub + lint 77 passed; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-024.md).
 
+<!-- change: 20261226-claude-s6-025 -->
+### 20261226-claude-s6-025 — S6: free power fixes before paid ones in "What should I do next?" (H1 h1-017)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S6). With no loss waiting, the Risky pick no longer leads while a free power fix is on offer, and the paid branch row sits after the free fixes. Evidence: help-hub 39 passed; full vitest: Tests  3548 passed | 189 skipped (3737). [Work log](worklogs/claude/20261226-claude-s6-025.md).
+

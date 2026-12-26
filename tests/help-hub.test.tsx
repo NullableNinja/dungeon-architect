@@ -438,3 +438,23 @@ describe('H1 h1-013: the strength note heads the hub after a loss', () => {
     expect(reads).toBe(1); // never read after a win or in a raid
   });
 });
+
+describe('H1 h1-017 (Q1-033): with no loss waiting, a free power fix ranks before any paid fix', () => {
+  it('the answer never leads with a paid Risky fix while a free fix is on offer', () => {
+    const FREE = /^(post-idle|boss-|free-hire|relocate:|defend-|chair:|equip|train-free)/;
+    let checked = 0;
+    for (const name of SAVES) {
+      const c0 = fixture(name);
+      const c = { ...c0, lastOutcome: null, lossStreak: 0 };
+      const engine = uxNextSteps(c, NOW, TODAY, 3);
+      if (!engine.some(r => FREE.test(r.id))) continue;
+      checked++;
+      const a = whatNext(c, NOW, TODAY);
+      expect(a.step!.free || !a.step!.id.startsWith('risky:'), `${name}: ${a.step!.id}`).toBe(true);
+      const ids = [a.step!.id, ...a.more.map(m => m.id)];
+      const b = ids.findIndex(id => id.startsWith('branch:'));
+      if (b > 0) for (const id of ids.slice(1, b)) expect(FREE.test(id) || id.startsWith('read-report') || id.startsWith('collect'), `${name}: ${id} before the branch`).toBe(true);
+    }
+    expect(checked).toBeGreaterThan(2);
+  });
+});
