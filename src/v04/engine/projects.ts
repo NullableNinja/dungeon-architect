@@ -4,7 +4,7 @@
  * Two raid variants on the existing engine. They walk the real floor plan (`board.walk`), fight the real posts with the
  * real crew builder (`shift.buildCrew`) and the battle engine unchanged (`battle.simulateBattle`); the raid state
  * machine (raid.ts) is not used or changed, and `company.raid` stays free.
- *  - **Hostile Takeover** (a damage race): one corporate raider with a huge HP pool walks your best cleared dungeon for
+ *  - **Hostile Takeover** (a damage race): one corporate raider with a huge HP pool walks your best dungeon (where the crew works now) for
  *    three laps. Traps and crew fights knock HP off him and every point is banked; milestones at 10 / 25 / 50 / 75 /
  *    100% of his HP open crates as they are reached. There is no loss path. Board approvals: 3 at most, +1 a day.
  *  - **Overtime** (endless): one board, floor after floor; each floor's party is 8% stronger than the last. The crew
@@ -16,6 +16,7 @@
 import { createRng } from '../../engine/rng';
 import type { CompanyState } from './company';
 import { TUNING } from './data';
+import { finiteCap } from './finite';
 import { RAID, bonesPerAction, partiesToClear, trapDamagePct } from './data05';
 import { dungeonOf, gatesFor, layoutOf, stationedIn, type DungeonState, type Post } from './dungeon';
 import { walk } from './board';
@@ -181,7 +182,7 @@ export function takeoverBlock(c: CompanyState, now: number): string | null {
   if (ticketsAt(c, now).approval <= 0) return `No Board approval left. The next one comes in ${Math.ceil(nextTicketHours(c, now, 'approval'))} h.`;
   return null;
 }
-/** Spend a Board approval and send the raider into your best cleared dungeon (or resume the one in progress). */
+/** Spend a Board approval and send the raider into your best dungeon (where the crew works now) (or resume the one in progress). */
 export function startTakeover(c: CompanyState, now: number): CompanyState {
   const block = takeoverBlock(c, now); if (block) fail(block);
   if (c.projects?.takeover && !c.projects.takeover.done) return c;
@@ -302,8 +303,9 @@ export function floorParty(c: CompanyState, n: number, run: number, floor: numbe
 export function floorPay(n: number, floor: number): { souls: number; bones: number; crate: boolean } {
   const grow = 1 + (PROJECTS.overtime.payStepPct * (floor - 1)) / 100;
   return {
-    souls: Math.max(1, Math.round(PROJECTS.overtime.soulsPerFloor * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * grow)),
-    bones: Math.max(1, Math.round(PROJECTS.overtime.bonesPerFloor * bonesPerAction(n) * grow)),
+    // VQ-31: compounding pay stays finite past the save guard's ceiling.
+    souls: Math.max(1, Math.round(finiteCap(PROJECTS.overtime.soulsPerFloor * RAID.soulsPerHero * RAID.soulsDungeonGrowth ** (n - 1) * grow))),
+    bones: Math.max(1, Math.round(finiteCap(PROJECTS.overtime.bonesPerFloor * bonesPerAction(n) * grow))),
     crate: floor % PROJECTS.overtime.crateEvery === 0,
   };
 }

@@ -5374,3 +5374,26 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (QA lead). Docs only; version unchanged. [Report](docs/audits/2026-12-26-v029-final-qa.md) (round 2 table); doc 65 §5 C6 and C8 updated. [Work log](worklogs/claude/20261226-claude-final-qa-013.md).
 - Fixed at the lead's request: VQ29-01 (`-007`), REX29-02 (`-008`, narrowed in `-012` after 6 small-phone e2e failures), REX29-03 (`-009`), FQ-01 (`-010`), C8-08 (`-011`). Open: Lows and the VQ29-06 rule call.
 - Gates on 39b1b0b: tsc 0; vitest 2539 passed / 0 failed; build OK; phone e2e 155 passed / 1 skipped / 0 flaky; `LONG_GUARDS=1` 62/62.
+
+<!-- change: 20261226-claude-v0300-001 -->
+### 20261226-claude-v0300-001 — version 0.30.0: the final QA pass and every Medium fixed; the v1.0 release candidate
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merged from `claude/v1-final-qa`** (7df3cc8, `20261226-claude-final-qa-001..013`, `docs/audits/2026-12-26-v029-final-qa.md`). Verdict: ready to cut, except for the ChatGPT and Tommy items.
+  - **Fixed:**
+    - C8-01 (High): the whole-board button drew over raid pop-ups.
+    - REX29-01: stale Undo.
+    - VQ29-04: stale-copy commit.
+    - VQ29-01: star pages for dungeons the company doesn't have are dropped on repair; chest souls are finite.
+    - REX29-02 and REX29-03: a tap shield after File the report and the loss-fix "Do it".
+    - FQ-01: the stars, hostile_takeover and overtime_shifts pages show, with numbers from STARS and PROJECTS; the old split pages are retired.
+    - C8-08: the Settings text controls are themed.
+  - Also merges e29eebf: the v10-navigation lazy-chunk preload, and the perf team's Defend deferral (494f4b1).
+- **Lead changes:**
+  - VQ-31: Overtime `floorPay` souls and bones go through `finiteCap`.
+  - VQ29-06 rule call: keep the deepest staffed dungeon (decision row in doc 43), and correct the code comments that said "best cleared".
+  - New test: `tests/vq29-06-overtime-dungeon.test.ts`.
+- **Gates:**
+  - The QA tip: tsc 0, vitest 2539/0, LONG_GUARDS 62/62, build, e2e 155/1 skipped.
+  - After the lead's changes: tsc 0; pkgA-projects, pkgA-balance, Vera-04 and the new test 17/17. The cap leaves every value under 1e300 unchanged.
+- **Still open, Low only:** VQ29-02/03/05, REX29-04, the cosmetic C8 rows, and the earlier Lows listed in the audit.
+- **This is the v1.0 release candidate.** What remains is ChatGPT's Saturday queue (items 18, 26–30) and Tommy's checks (first hour, phone, install/offline, by-ear). Full gates in `release.sh 0.30.0`. [Work log](worklogs/claude/20261226-claude-v0300-001.md).
