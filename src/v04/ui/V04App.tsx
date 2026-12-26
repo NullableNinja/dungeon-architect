@@ -73,6 +73,7 @@ import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
 import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
+import { gearBadge } from '../engine/equip'; // K1: the Gear tab's dot
 import { introActive, introAllows, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6; introTabVisible: K1)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
@@ -532,6 +533,7 @@ export function V04App() {
   </main></CalmContext.Provider>;
   const dots: Partial<Record<BarItem, string>> = {
     ...(marks.home ? { dungeons: 'something to collect' } : {}), ...(marks.hire ? { town: 'a free hire' } : {}), ...(marks.company ? { hq: 'something to claim' } : {}),
+    ...(gearBadge(company) ? { gear: 'something to equip' } : {}), // Tommy: Gear is a tab again (the badge HQ's Gear row shows)
   };
   // v1.0 S6 (doc 69 step 6): the Menu is the help hub: search, "What should I do next?", quick settings and the help rooms.
   // Package C (lead decision): Clock out stays retired from the Menu; the welcome-back sheet reports the time away.
@@ -568,7 +570,7 @@ export function V04App() {
     {/* Package D: the dock keeps only Defend's one-tap fix (the jobs are on the Town's buildings and HQ's To do now) */}
     <DefendFix fix={defendNow.fix ? { label: defendNow.fix.label, kind: defendNow.fix.kind, onFix: fix } : undefined} />
     <DefendRiskFix company={company} act={act} state={defendNow} room={room} />{/* Tommy via I1: Risky leads with the one best fix (K1; read on idle) */}
-    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} hidden={BAR.filter(b => !introTabVisible(company, b.id)).map(b => b.id)} />{/* E6 walkthrough: tabs not yet taught are absent (K1) */}
+    <MainBar current={barOf(room, upTo)} here={isTabRoot(room)} onGo={goBar} dots={dots} compact={!isTabRoot(room)} yieldFill={room === 'gear' || room === 'company' || room === 'crew'} defend={<DefendButton state={defendNow} onDefend={defend} />} hidden={BAR.filter(b => !(b.id === 'gear' ? introAllows(company, 'gear_screen') : introTabVisible(company, b.id))).map(b => b.id)} />{/* E6 walkthrough: tabs not yet taught are absent (K1) */}
     {(tab === 'crew' || tab === 'gear' || tab === 'hire' || tab === 'company') && screenReady(tab) && <ScreenExplainer screen={tab} company={company} act={act} /> /* v0.9.2 R-099: never over a Retry button */}
     <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={t => go(targetOfTab(t))} />
     {room === 'company' && <Explainer id="soul_tuning" company={company} act={act} when={explainerDue(company, 'soul_tuning')} />}
