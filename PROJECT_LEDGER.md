@@ -5218,3 +5218,19 @@ Each commit must include at least one new change marker. Include date/time with 
   - `LONG_GUARDS=1 npx vitest run tests/v10-balance.test.ts tests/pkgA-balance.test.ts tests/v2-battle-replay.test.ts`: **62 passed** (460 s);
   - `npm run build` OK.
 - **Open:** Tommy to confirm the halved desk bonus (a material call). The 10–12 h window on 8 seeds still reads 73.4 / 75.5, inside its seed noise. Doc 44 §10, decision row in doc 43. [Work log](worklogs/claude/20261225-claude-v1-balance-001.md).
+
+<!-- change: 20261226-claude-v0280-001 -->
+### 20261226-claude-v0280-001 — version 0.28.0: the v1.0 balance pass (C5), streak bonus capped at +5%
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- **Merged on v0.27.0:** `claude/v1-balance` c08eac7 (`20261225-claude-v1-balance-*`, doc 44 §10).
+- **Cause:** no LONG_GUARDS test asserted the 8–12 h band, and the 4 guard seeds include the two hardest roaming seeds.
+  - Before, on 48 seeds: roaming 71.3%, dedicated 68.2%.
+- **Fix:** `ACTIVE_STREAK.maxPct` 10 → 5.
+  - After, on 48 seeds: 67.5% / 67.1%; on the 8 pace seeds: 68.3% / 69.0%.
+  - A new 8-seed band test is part of LONG_GUARDS.
+- **Gates on the merged tree** (v0.27.0 + the balance pass):
+  - tsc 0;
+  - full vitest 2524 passed / 0 failed;
+  - `LONG_GUARDS=1` v10 + pkgA + replay 62/62;
+  - replay fixture unchanged.
+- Full gates in `release.sh 0.28.0`. [Work log](worklogs/claude/20261226-claude-v0280-001.md).
