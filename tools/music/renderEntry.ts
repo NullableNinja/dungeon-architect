@@ -3,6 +3,7 @@ import { MusicDirector } from '../../src/v04/ui/music/director';
 import { ProceduralSource } from '../../src/v04/ui/music/procedural';
 import { playStinger } from '../../src/v04/ui/music/stingers';
 import { MUSIC_STATES, STINGER_IDS, type MusicState, type StingerId } from '../../src/v04/ui/music/types';
+import { PAPER_SFX3_IDS, SFX3_LENGTH, playPaperSfx3 } from '../../src/v04/audio/paperSfx3';
 
 const RATE = 22050;
 type Out = { name: string; rate: number; samples: number[]; peak: number; rms: number };
@@ -63,5 +64,11 @@ async function stinger(id: StingerId, gain: number): Promise<Out> {
   outs.push(await state('endless', 12, 0.8, gain)); // v1.0 E7: a deep Endless floor
   outs.push(await journey(26, gain));
   for (const id of STINGER_IDS) outs.push(await stinger(id, gain));
+  // Sound pack 3 (doc 72 §11) at its in-game level (sfx are not scaled by the music volume); the peg at its 3 pitches.
+  for (const id of PAPER_SFX3_IDS) for (const pitch of id === 'peg_tick' ? [-1, 0, 1] : [0]) {
+    const ctx = new OfflineAudioContext(1, Math.ceil((SFX3_LENGTH[id] + 0.3) * RATE), RATE);
+    playPaperSfx3(ctx, ctx.destination, id, 0.05, { pitch });
+    outs.push(pack(`sfx3-${id}${id === 'peg_tick' ? ['-low', '', '-high'][pitch + 1] : ''}`, await ctx.startRendering()));
+  }
   return outs;
 };
