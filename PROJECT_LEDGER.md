@@ -10154,3 +10154,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-s6-029 — S6: s6-028's work log Change ID line in the guard's format
 - Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6`. Docs only; s6-028 was committed without the ledger guard passing (its work log said "Change ID:" without the leading "- "). Fixed here, with no history rewrite.
 - Gates: ledger guard PASS. [Work log](worklogs/claude/20261226-claude-s6-029.md).
+
+<!-- change: 20261226-claude-s6-030 -->
+### 20261226-claude-s6-030 — S6: help-hub's 1h Risky test runs on today's economy only, with a v2 twin (Q2, ship config)
+- Date: 2026-12-26 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → Q2, I1. Tests only.
+- The problem (Q2): under `tools/sim/vitest.ship.config.ts` (econV2 + currencyMerge), Get Stronger has no affordable fix on the old-economy 1h save, so the test's `getStronger(...)[0].title` threw.
+- Per the lead's rule, the test is now `it.skipIf(V2_ACTIVE)`. Its twin, `it.runIf(V2_ACTIVE)`, checks the order alone: no chore leads; risky:best-fix is bestFix, under a free lead; Get Stronger agrees when it has a fix.
+- Gates: help-hub 40 passed, 1 skipped under both the default and the ship config; tsc 0. [Work log](worklogs/claude/20261226-claude-s6-030.md).
