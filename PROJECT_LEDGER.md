@@ -6270,6 +6270,38 @@ Each commit must include at least one new change marker. Include date/time with 
 - New G5 guard for D200–D1000, plus a todo for the +0.05-decade taper (E1b). The overlap past D13 is accepted by the lead.
 - LONG_GUARDS on fe4a8d3: 101 passed, 0 failed (8 min 14 s). [Work log](worklogs/claude/20261226-claude-v1-q2-007.md).
 
+<!-- change: 20261226-claude-v1-e8-001 -->
+### 20261226-claude-v1-e8-001 — E8 caps and grades: `engine/caps.ts`, one cap row a dungeon, off by default
+- Date: 2026-12-26 UTC. Actor: Claude (E8, to I2). Tommy: "players could upgrade to legendary crew right away."
+- The crew grades are Tommy's: uncommon at D3, rare D5, epic D7, legendary D9, mythic D11. The table also caps:
+  - monster level: 15 at D1 and 30 at D2, rising to 300 at D13;
+  - gear level: +10 a dungeon, to 100 at D10;
+  - gear grade: one grade ahead of crew;
+  - rank: N opens at Dungeon N−1.
+- These are proposed finer steps, sent to the economy designer. The module provides `capFor`, `gradeCap`, `isFrozen` and `whyCapped` (e.g. "Rare crew open at Dungeon 5").
+- `CAPS.enabled` is off, so the shipped game is unchanged. All 31 golden saves load identical with it on. Evidence: tsc 0, vitest 2653 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-001.md).
+
+<!-- change: 20261226-claude-v1-e8-002 -->
+### 20261226-claude-v1-e8-002 — E8 hooks in owned files: careers, recruit, roster, forge, promotion
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Hooks at the sources the brief names:
+  - the Tavern tier and rarity bump;
+  - contract recruit level;
+  - Hiring and Mythic Contracts, `grantMythic` (rewards and events) and the Merger, all gated by the crew grade;
+  - `autoMerge`, held to the gear grade;
+  - the monster level cap and Career Renewal for frozen crew;
+  - `careerView.capped`.
+- Identical while off. [Work log](worklogs/claude/20261226-claude-v1-e8-002.md).
+
+<!-- change: 20261226-claude-v1-e8-003 -->
+### 20261226-claude-v1-e8-003 — E8 hooks outside E8's paths, as a small separate commit for the lead and I2
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Files and hooks:
+  - `actions.ts`: Tavern rolls; hire; `addXp`; `promote`; `grantItem` (drops, chests, supervisor gear, rewards); `levelItem`; `mergeItems`;
+  - `bulk.ts`: the Forge plan;
+  - `goals.ts` and `nextStep.ts`: no capped promotion is suggested;
+  - `promotionTarget(r, c)` call sites: advice, staffing, simulate, unlocks.
+- Old saves keep anything over a cap, frozen: no further levels or grade until the cap catches up.
+- Identical while off. Tests: `tests/v1-caps-hooks.test.ts`, 41 cases, including every golden save. [Work log](worklogs/claude/20261226-claude-v1-e8-003.md).
+
 <!-- change: 20261226-claude-v1-build-003 -->
 ### 20261226-claude-v1-build-003 — doc 78 §5: the live session roster
 - Date: 2026-12-26 UTC. Actor: Claude (lead).
@@ -6354,6 +6386,16 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
 
+<!-- change: 20261226-claude-v1-e8-004 -->
+### 20261226-claude-v1-e8-004 — E8: the approved cap numbers (option D) behind `featureOn('caps')`
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Merged `claude/v1-build` (features.ts), and the caps now read `featureOn('caps')`.
+- Numbers (lead-approved, doc 70 §3.6.4–3.6.5):
+  - crew grades every two dungeons, common D1 to mythic D11; absurd gear at D13;
+  - level cap 15 a dungeon to 90 at D6, then +10 a dungeon;
+  - rank cap max(2, 1 + ⌈n/2⌉).
+- Agreed finer step: the Tavern rolls a tier's types one dungeon after the grade opens.
+- `whyCapped(c, kind, want?)` names the asked-for grade.
+- Evidence: a 3 h simulated company stays playable with caps on; tsc 0; vitest 2656 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-004.md).
 <!-- change: 20261226-claude-lint-dirs-001 -->
 ### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
 - Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
@@ -6456,3 +6498,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (Q2, `claude/v1-q2`). Merges `claude/v1-e1` 70b52f1.
 - `tests/econv2-guard.test.ts`: each golden save, unflagged, re-encodes and plays its next raid identically with `econV2` on.
 - `tests/econv2-play-guard.test.ts`: G3 on E1b's fixed Ready. G2's in-play metric is built; the guard waits on E1b's wallHours. [Work log](worklogs/claude/20261226-claude-v1-q2-016.md).
+
+<!-- change: 20261226-claude-v1-e8-005 -->
+### 20261226-claude-v1-e8-005 — E8: `capAudit` for Q2's G4 caps guard; whyCapped wiring handed to S3, S4 and S5
+- Date: 2026-12-26 UTC. Actor: Claude (E8).
+- `capAudit(c, rarityOf)` lists monsters, items and rank held over a cap. A fresh run with caps on must audit to 0.
+- Sent the rooms the exact whyCapped calls; no room files edited.
+- Evidence: tsc 0; vitest 2659 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-005.md).
+
+<!-- change: 20261226-claude-v1-e8-006 -->
+### 20261226-claude-v1-e8-006 — E8: the promotion read-out states the dungeon-capped monster level
+- Date: 2026-12-26 UTC. Actor: Claude (E8).
+- `promotionGains(rank, c?)`: with caps on, "Rank N gives" names the level the dungeon really allows, e.g. "Monster level cap stays 30 (this dungeon's cap)". Unchanged without a company or with caps off.
+- Found while checking S5's rank card in the preview. That card is correct at 390×844 on the fresh, 1h and 3h saves.
+- Evidence: tsc 0; vitest 2660 passed / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-e8-006.md).
