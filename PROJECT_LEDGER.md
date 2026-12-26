@@ -8953,3 +8953,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-017 -->
 ### 20261226-claude-v1-s2-017 — S2/R2: the statement page in C10 order (kicker, result word and stamp, takings line, why, next)
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only. [Work log](worklogs/claude/20261226-claude-v1-s2-017.md).
+
+<!-- change: 20261226-claude-v1-s2-018 -->
+### 20261226-claude-v1-s2-018 — S2/R2: the statement's short reveal (stamp lands, takings count up; a tap skips it)
+- Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2). Presentation only; reduced motion shows everything still. [Work log](worklogs/claude/20261226-claude-v1-s2-018.md).
