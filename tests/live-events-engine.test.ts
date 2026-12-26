@@ -291,7 +291,7 @@ describe('plug-in points for E3b and E3c', () => {
   const opened = () => LE.liveEventsTick(veteran(), veteran(), at(DAY0), 0);
   it('season and games survive a reload, registered or not', () => {
     const c0 = opened();
-    const c = { ...c0, liveEvents: { ...c0.liveEvents!, season: { album: [1, 2], merit: 40 }, games: { party_floor: { laps: 2 } } } } as CompanyState;
+    const c = { ...c0, liveEvents: { ...c0.liveEvents!, season: { album: [1, 2], merit: 40 }, games: { party_floor: { laps: 2 } } } } as unknown as CompanyState; // E3b: games is typed (RotationState); this test stores a raw shape on purpose
     const back = decodeSave(encodeSave(c)).liveEvents as unknown as Record<string, unknown>;
     expect(back.season).toEqual({ album: [1, 2], merit: 40 });
     expect(back.games).toEqual({ party_floor: { laps: 2 } });
