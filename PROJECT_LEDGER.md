@@ -5446,3 +5446,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-redesign-l5-008 — Redesign v2 Lane 5: review round 3 (one title per screen, Crew XP, Item Audit unlock)
 - Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
 - Memo and Handbook keep one title per screen; directive copy says "Crew XP"; the Handbook says Item Audit "opens with your first level-100 item" (engine confirmed). 0 console errors. [Work log](worklogs/claude/20261226-claude-redesign-l5-008.md).
+
+<!-- change: 20261226-claude-redesign-l5-009 -->
+### 20261226-claude-redesign-l5-009 — Redesign v2 Lane 5: Memo shows hidden duplicate-shred gems
+- Date: 2026-12-26 UTC. Actor: Claude (Redesign v2 Lane 5 designer). Branch `claude/redesign-v2-lane5`. Docs only.
+- The Memo's 20 h state makes "Shred 210 duplicates · +42 gems" the bulk primary when no page is ready (Lane 4's finding, live numbers). [Work log](worklogs/claude/20261226-claude-redesign-l5-009.md).
