@@ -103,6 +103,8 @@ export interface CompanyState {
   siteVisits?: SiteVisitDept;
   /** Package C rules batch 1: supervisor levels are Branch Offices levels (absent = an older save, migrated on load). */
   branchRules?: number;
+  /** v1.0 E6 (docs/74): the Dungeon 1 walkthrough, new companies only (absent = never started: nothing is hidden). */
+  intro?: import('./intro/state').IntroState;
 }
 
 /**
