@@ -10118,3 +10118,19 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-demo1-029 — demo refresh: S5's Remodel permits line at 360 px and economy v2 test fixes
 - Date: 2026-12-26 UTC. Actor: Claude (DEMO-1). Merged v1-s5 @ d1328cdb; ledger only. S6 1edd0524 is still held back.
 - Evidence: tsc 0; vitest 3694 passed, 0 failed; preview build OK; smoke clean. [Work log](worklogs/claude/20261226-claude-demo1-029.md).
+
+<!-- change: 20261226-claude-v1-q3-008 -->
+### 20261226-claude-v1-q3-008 — Q3: the 20 h raid's tasks over 200 ms come from the whole-raid odds read (h1-016)
+- Date: 2026-12-26 UTC. Actor: Claude, stream Q3. Asked by I1 for the lead. [Baseline §14](docs/qa/v1/perf-a11y-baseline.md).
+- **A/B** on `ef1c1323`, the 20 h e2e run alone, Sound off, 3 runs per side:
+  - as is: longest raid-step task 189, 210, 206 ms (fails 2 of 3);
+  - with the odds stubbed: 128, 119, 149 ms (passes 3 of 3).
+- **Cause:** `raidOddsLive` re-simulates 4 whole raids on each new raid state. That is about 40 ms unthrottled, or
+  150–240 ms at 4× CPU.
+- **Fixes proposed** to I1, for S2 and H1:
+  1. read after paint;
+  2. cache per boss gate;
+  3. fewer or shorter sims.
+  - Also the advice's 7 reads.
+- [Work log](worklogs/claude/20261226-claude-v1-q3-008.md).
+

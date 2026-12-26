@@ -327,3 +327,33 @@ E7's 37 (Sound on) against 7–11 is consistent with this spread, and with a dif
 **Optional, low value:** since v0.31, `music/index.ts` `noteGesture` creates the AudioContext on the first tap even with
 Music off. Before that, the first sound effect created it. Nothing in this data shows a cost.
 
+## 14. The 20 h raid over 200 ms: the whole-raid odds read (H1 h1-016)
+
+`claude/v1-build` `ef1c1323`, `tests/e2e/perf-budget.e2e.mjs -g "20h"`, phone project, run alone, Sound off, 3 runs per
+side, the sides taking turns.
+
+| | Longest raid-step task | Result |
+|---|---|---|
+| As is | 189, 210, 206 ms | **fails 2 of 3** |
+| The same tree, `nextRaidOdds` and `raidOddsLive` returning null | 128, 119, 149 ms | passes 3 of 3 |
+
+Tasks of 143–210 ms appear only with the odds read, at the same moments in every run: intro (about 4.9 s), dice
+(10.5 s), board (53 s), dice (54 s) and hop (63.5 s). Each is a `raidOddsLive` call from `ui/raid/odds.ts` (`withLiveOdds`
+via `nextGateRead`).
+
+**Cost.** In Node, unthrottled, on 20 h (D13):
+- `raidOddsLive` is 38–46 ms for each new raid state (4 scratch raids); `nextRaidOdds` is 60 ms.
+- At 4× CPU that is about 150–240 ms a read.
+- The live cache is keyed on the `RaidState` object, so every step that reads the gate simulates again.
+
+**Not the odds:** the "outcome" task at raid start (229–273 ms) and the "outside" tasks are the same with or without it.
+That is P-1.
+
+**Proposed fixes** (sent to I1 for S2 and H1):
+1. Read the odds after paint, one scratch raid per task, and show the last band until the new one arrives.
+2. Key the live cache on raid seed, boss gates done and party HP, so it runs once per gate.
+3. Use fewer sims for the HUD, or stop each scratch raid at the next gate.
+
+`advice.ts` (around line 329) reads the odds for each candidate fix, up to 7 reads. That is about 420 ms unthrottled on
+20 h. It needs fix 1 too.
+
