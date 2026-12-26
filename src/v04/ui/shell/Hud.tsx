@@ -1,4 +1,4 @@
-// The 52 px HUD (Package D §4, prototype 02): the rank in its review ring (Career), the two currencies that matter on
+// The 52 px HUD (Package D §4, prototype 02; v2 look from the K1 kit's RankRing and WalletPill): the rank in its review ring (Career), the two currencies that matter on
 // this screen as ticket stubs with a +, and the menu (Settings, Handbook, Everything A to Z). Every other
 // currency is in the wallet sheet behind any +. Presentation only.
 import { useEffect, useRef, useState } from 'react';
@@ -20,6 +20,7 @@ import { play } from '../sound';
 import { haptic, recentPress } from '../system/feel';
 import { Icon } from '../system/primitives';
 import { useOverlay } from './overlay';
+import { RankRing, WalletPill } from '../kit';
 import type { Room } from '../rooms';
 
 export const COIN_ICON: Record<Currency, UiIconName> = { gold: 'gold', souls: 'soul', bones: 'bones', gems: 'gems' };
@@ -50,18 +51,14 @@ export function Hud({ company, coins, onRank, onCoin, menu }: { company: Company
   const review = reviewProgress(company);
   useSpendFloat(company.gold);
   return <header className="ds-hud v4-hud">
-    <button type="button" className="ds-rank ds-press" onClick={onRank}
-      aria-label={`Career: ${rankTitle(company.rank)}, rank ${company.rank}${company.rank < MAX_RANK ? `, review ${Math.min(company.counters.raidsWon, reviewRaids(company.rank))} of ${reviewRaids(company.rank)} raids` : ''}. Open Company`}>
-      <span className="ds-ring" style={{ ['--v' as string]: review }}><RankBadge rank={company.rank} /></span><span className="ds-rank-n" aria-hidden="true">{company.rank}</span>
-    </button>
+    <RankRing rank={company.rank} progress={review} pin={<RankBadge rank={company.rank} />} onOpen={onRank}
+      label={`Career: ${rankTitle(company.rank)}, rank ${company.rank}${company.rank < MAX_RANK ? `, review ${Math.min(company.counters.raidsWon, reviewRaids(company.rank))} of ${reviewRaids(company.rank)} raids` : ''}. Open Company`} />
     {/* AwayGoals' coin flight lands on `.v4-wallet [data-currency]` */}
     <div className="ds-wallet v4-wallet">
-      {coins.map(k => <button key={k} type="button" className="ds-coin ds-press" data-currency={k} aria-label={`${CURRENCY_NAMES[k]} ${odoText(held(company, k))}`} aria-haspopup="dialog"
+      {coins.map(k => <WalletPill key={k} currency={k} icon={<UiIcon name={COIN_ICON[k]} />} label={`${CURRENCY_NAMES[k]} ${odoText(held(company, k))}`}
         title={Math.abs(held(company, k)) <= Number.MAX_SAFE_INTEGER ? `${held(company, k).toLocaleString('en-US')} ${k}` : undefined}
-        onClick={e => { play('tap'); haptic('light', e.currentTarget); onCoin(k); }}>
-        <span className="ds-coin-stub"><UiIcon name={COIN_ICON[k]} /><span className="ds-coin-n"><Odometer value={held(company, k)} hold={k} sound={k === 'gold'} className="v8-odo" /></span>
-          <span className="ds-coin-plus" aria-hidden="true"><Icon name="plus" /></span></span>
-      </button>)}
+        value={<Odometer value={held(company, k)} hold={k} sound={k === 'gold'} className="v8-odo" />}
+        onOpen={e => { play('tap'); haptic('light', e.currentTarget); onCoin(k); }} />)}{/* K1: the kit's pill; "+" kept (doc 43 decisions-008), a tap opens the wallet */}
     </div>
     {menu}
   </header>;

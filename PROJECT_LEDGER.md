@@ -6172,6 +6172,19 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261226-claude-decisions-008 — decisions: economy v2 is option D; currency-merge rulings; the HUD "+" disc
 - Date: 2026-12-26 UTC. Actor: Claude (lead, delegated). Three rows in doc 43, from the build streams' questions (E1b, E9, Q2, I1). [Work log](worklogs/claude/20261226-claude-decisions-008.md).
 
+<!-- change: 20261226-claude-lint-dirs-001 -->
+### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
+- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
+- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
+
+<!-- change: 20261226-claude-preview-002 -->
+### 20261226-claude-preview-002 — the preview copies the real save in once, on first open
+- Date: 2026-12-26 UTC. Actor: Claude (lead).
+- On the first preview open, `previewIsolation.ts` copies every real `dungeon-architect…` key that has no `preview:` copy yet.
+  - Tommy plays the new features on his own company.
+  - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
+- The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
+
 <!-- change: 20261226-claude-v1-k1-001 -->
 ### 20261226-claude-v1-k1-001 — K1: the Redesign v2 kit in React, and the v2 shell applied app-wide
 - Date: 2026-12-26 UTC. Actor: Claude (build stream K1, doc 78 §1.5). Branch `claude/v1-k1`, for I1's `claude/v1-ui`.
@@ -6249,19 +6262,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I1, UI integrator and design reviewer). Branch `claude/v1-ui`, to the lead.
 - Merged claude/v1-build (d4f73b9), K1 (e642914), S3 (3964f36), S4 (93d679d) and S5 (f528f4f, a460f34). Only the ledger conflicted; both sides were kept and ids deduped.
 - Gates on 8d429055: tsc 0; vitest 2,608 passed / 180 skipped; phone e2e 78 passed; ledger guard PASS for each merge. The board is still the live diorama. 390×844 shots and design notes are in the work log. [Work log](worklogs/claude/20261226-claude-v1-i1-001.md).
-
-<!-- change: 20261226-claude-lint-dirs-001 -->
-### 20261226-claude-lint-dirs-001 — the system-lint folder list carries every v1.0 folder up front
-- Date: 2026-12-26 UTC. Actor: Claude (lead). Every stream added its own folder to the one-line `SYSTEM_DIRS` in `tests/v1-system-lint.test.ts`, so every merge conflicted there.
-- The list now includes kit, store, endless, bestiary, liveEvents, intro and preview. Streams take `claude/v1-build`'s version of this file on any conflict. [Work log](worklogs/claude/20261226-claude-lint-dirs-001.md).
-
-<!-- change: 20261226-claude-preview-002 -->
-### 20261226-claude-preview-002 — the preview copies the real save in once, on first open
-- Date: 2026-12-26 UTC. Actor: Claude (lead).
-- On the first preview open, `previewIsolation.ts` copies every real `dungeon-architect…` key that has no `preview:` copy yet.
-  - Tommy plays the new features on his own company.
-  - E2e harnesses that seed the plain key load correctly (E1b found 68 of 78 failing in `VITE_PREVIEW` builds).
-- The real keys are still never written by the preview. The preview smoke now checks that the real save is byte-identical after a session. [Work log](worklogs/claude/20261226-claude-preview-002.md).
 
 <!-- change: 20261226-claude-preview-hub-001 -->
 ### 20261226-claude-preview-hub-001 — the "New in preview" hub: features plug in by file
@@ -6483,3 +6483,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - S7's Town A4 on today's art.
 - Every v1.0 feature switch is off in this build. The preview (/preview/) has them on.
 - **Gates on the merged build:** tsc 0; vitest 2620 passed / 180 skipped; LONG_GUARDS and replay 62/62. Full gates follow in `release.sh 0.32.0`. [Work log](worklogs/claude/20261226-claude-v0320-001.md).
+
+
+<!-- change: 20261226-claude-v1-k1-004 -->
+### 20261226-claude-v1-k1-004 — K1: HUD on the kit, v2 sheets, deep-red legacy primaries
+- Date: 2026-12-26 UTC. Actor: Claude (K1), on I1's priorities 1–3.
+- **HUD:** `Hud.tsx` uses the kit's `RankRing` and `WalletPill`. The DOM and names are unchanged and the "+" is kept (decisions-008).
+- **Sheets:** every Drawer gets the v2 paper sheet with a kraft head and the display-face title. First-time explainers (the "New Title" card) become a gold-framed card. New kit pieces: `SheetBody`, `ExplainerCard`.
+- **Primaries:** theme09's stitched tomato primaries take the deep red with no stitch, CSS only: results "Next raid", Forge, "Auto-equip", "Collect all", the raid's Roll and Play.
+- **Contrast:** the v2 sheet head let axe measure two chips that were under AA (crew filter counts 3.97, staffing "Swap with" 2.96). Their text now uses `--ink-strong`.
+- **Gates:** tsc 0; full vitest 2599 passed, 0 failed; build 0; phone e2e 78/78, 0 flaky. [Work log](worklogs/claude/20261226-claude-v1-k1-004.md).
