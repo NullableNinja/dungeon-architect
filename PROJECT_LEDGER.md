@@ -6362,4 +6362,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: ready for review.
 - `SeasonPreviewLink` opens `SeasonRoom` (with the preview test kit) in place; for E3's `ui/liveEvents/previewEntry.tsx` as one line.
 - Season UI and wiring tests: 15 passed. `npx tsc --noEmit`: 0. Full vitest: 200 files, 2,658 passed.
-- [Work log](worklogs/claude/20261226-claude-e3c-007.md).
+- [Work log](worklogs/claude/20261226-claude-e3c-008.md).
+
+<!-- change: 20261226-claude-e3c-009 -->
+### 20261226-claude-e3c-009 — E3c: ledger guard fix for e3c-007/008
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c). Branch `claude/v1-e3c`. Status: done.
+- The e3c-008 commit failed `check_ledger.py` (e3c-007's work log lacked its own Change ID line); each change id now has its own work log. Docs only.
+- `python3 scripts/check_ledger.py --staged`: PASS.
+- [Work log](worklogs/claude/20261226-claude-e3c-009.md).
