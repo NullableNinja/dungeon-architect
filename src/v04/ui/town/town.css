@@ -75,7 +75,7 @@
 .tw-road { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--tw-ground) - 10px); z-index: 3; background: var(--tw-road-background); filter: var(--tw-road-filter); }
 .tw-wet { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--tw-ground) - 10px); z-index: 4; pointer-events: none; mix-blend-mode: screen;
   background: var(--tw-wet); }
-.tw-bunting { position: absolute; left: 0; right: 0; top: 24%; height: 42px; z-index: 6; background: var(--tw-bunting-art, none) 0 0 / auto 100% repeat-x; filter: brightness(.62) saturate(1.1); pointer-events: none; }
+.tw-bunting { position: absolute; left: 0; right: 0; top: 16%; height: 42px; z-index: 4; background: var(--tw-bunting-art, none) 0 0 / auto 100% repeat-x; filter: brightness(.62) saturate(1.1); pointer-events: none; }
 .tw-vignette { position: absolute; inset: 0; z-index: 7; pointer-events: none; background: var(--tw-vignette); }
 
 /* the strip: one place per screen, the neighbours peek in at both edges */
