@@ -6132,3 +6132,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - the monster level cap and Career Renewal for frozen crew;
   - `careerView.capped`.
 - Identical while off. [Work log](worklogs/claude/20261226-claude-v1-e8-002.md).
+
+<!-- change: 20261226-claude-v1-e8-003 -->
+### 20261226-claude-v1-e8-003 — E8 hooks outside E8's paths, as a small separate commit for the lead and I2
+- Date: 2026-12-26 UTC. Actor: Claude (E8). Files and hooks:
+  - `actions.ts`: Tavern rolls; hire; `addXp`; `promote`; `grantItem` (drops, chests, supervisor gear, rewards); `levelItem`; `mergeItems`;
+  - `bulk.ts`: the Forge plan;
+  - `goals.ts` and `nextStep.ts`: no capped promotion is suggested;
+  - `promotionTarget(r, c)` call sites: advice, staffing, simulate, unlocks.
+- Old saves keep anything over a cap, frozen: no further levels or grade until the cap catches up.
+- Identical while off. Tests: `tests/v1-caps-hooks.test.ts`, 41 cases, including every golden save. [Work log](worklogs/claude/20261226-claude-v1-e8-003.md).
