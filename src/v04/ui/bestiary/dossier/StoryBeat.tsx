@@ -62,6 +62,7 @@ export function StoryBeatSheet(props: StoryBeatSheetProps) {
 /** The memo itself (the sheet's body). */
 export function StoryMemo({ moment, reread = false, onClose, next, onBestiary }: StoryBeatSheetProps & { moment: StoryMoment }) {
   const body = useMemo(() => momentLines(moment), [moment]);
+  useLineTicks(body.lines.length, moment.n);
   return <div className={`bd-memo${moment.kind === 'minute' ? ' is-minute' : ''}`} data-story={moment.n} data-kind={moment.kind}>
     <p className="bd-letter"><b>{moment.kind === 'memo' ? CHAIRMAN : 'Minutes of the Board'}</b>
       <span>{moment.kind === 'memo' ? 'Scheduled, not sent' : siteName(moment.n, moment.theme)}{body.draft ? ' · draft' : ''}</span></p>
@@ -73,6 +74,18 @@ export function StoryMemo({ moment, reread = false, onClose, next, onBestiary }:
       <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={onClose}>{reread ? 'Close' : 'Skip'}</button>
     </div>
   </div>;
+}
+
+/** One typewriter tick as each memo line lands (the CSS stagger: lead + i × step). None with reduced motion. */
+const LINE_LEAD_MS = 120, LINE_STEP_MS = 260;
+function useLineTicks(lines: number, key: number): void {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced = document.documentElement.dataset.motion === 'reduced' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduced) return;
+    const timers = Array.from({ length: lines }, (_, i) => window.setTimeout(() => cue('memo_line'), LINE_LEAD_MS + i * LINE_STEP_MS));
+    return () => timers.forEach(t => window.clearTimeout(t));
+  }, [lines, key]);
 }
 
 function Line({ line, theme, i }: { line: MemoLine; theme: ThemeId; i: number }): ReactNode {

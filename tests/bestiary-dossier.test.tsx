@@ -125,3 +125,16 @@ describe('story beat sheet (docs/75 §6)', () => {
     expect(reread).not.toContain('Go to Dungeon 2'); expect(reread).toContain('Close'); expect(reread).not.toContain('Skip');
   });
 });
+
+describe('Bestiary sound hooks (E7 mix, doc 77 §6)', () => {
+  it('plays the agreed sounds, the typewriter tick quietly, and nothing loud for the ceremony', async () => {
+    const { cue, BESTIARY_CUES } = await import('../src/v04/ui/bestiary/dossier/cues');
+    const { onSfx } = await import('../src/v04/ui/sound');
+    const heard: [string, number | undefined][] = [];
+    const off = onSfx((sfx, opts) => heard.push([sfx, opts?.volume]));
+    cue('memo_line'); cue('file_open'); cue('claim');
+    off();
+    expect(heard).toEqual([['odometer_tick', 0.35], ['page_turn', undefined], ['coin_shower', undefined]]);
+    expect(Object.values(BESTIARY_CUES)).not.toContain('takeover_hit');
+  });
+});
