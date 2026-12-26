@@ -62,3 +62,11 @@ Vault, Hell's Kitchen, Foundry and Server Pits each use a set of four walk panel
 The eight new event images keep their live IDs M10, M11, M13, M15, M18, M20, M22 and UN1. M22 also suits the existing coffee-machine brief B3.
 
 [Walk joins, open doors and event art](gallery/ca-4-rivals.webp).
+
+## CA-5 Spire, Pandemonium and Holdings
+
+Tower, the Brand Pit, the Hold Line, Inhuman Resources and the Executive Floor complete the 15 rival premises. Each includes four walk rooms, a warm secret room and a stand-up arch. The final CEOs are Prudence Highclere, Hollis Waitwell and the Chairman. Each has a left-facing idle/action strip and a portrait.
+
+The last event vignettes use UN3, OQ4, GC1, GC3, SW3, SS5, PP1 and IH1. The elite overlay strip order is blank rosette, manager lanyard, clipboard and Acting CEO sash.
+
+[Final walk, CEO, event and elite-overlay proof](gallery/ca-5-rivals.webp). Batches CA-2 to CA-5 complete the Field Agents, walks, CEOs, events and overlays commissioned in Doc 63 §5. Doc 58's Card sheets 2–6 are outside those batches.

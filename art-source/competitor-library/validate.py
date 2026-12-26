@@ -38,6 +38,8 @@ RIVAL_ART_BATCHES = (
      ('M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'), False),
     (('vault', 'kitchen', 'foundry', 'servers'), ('gildmaw', 'slagworks'),
      ('M10', 'M11', 'M13', 'M15', 'M18', 'M20', 'M22', 'UN1'), False),
+    (('tower', 'marketing', 'callcentre', 'hr', 'executive'), ('spire', 'pandemonium', 'holdings'),
+     ('UN3', 'OQ4', 'GC1', 'GC3', 'SW3', 'SS5', 'PP1', 'IH1'), True),
 )
 
 
@@ -246,6 +248,7 @@ def main():
     walk_count = len(BIOMES)
     ceo_count = 1
     event_count = 0
+    elite_count = 0
     for biomes, ceos, events, elite_kit in RIVAL_ART_BATCHES:
         walk_count += len(biomes)
         ceo_count += len(ceos)
@@ -259,13 +262,14 @@ def main():
             with open_asset(f'events/{event}.webp', (512, 384), False):
                 pass
         if elite_kit:
+            elite_count += 4
             with open_asset('kit/elite_kit.webp', (1024, 256), True) as atlas:
                 for index in range(4):
                     check_alpha(atlas.crop((index * CELL, 0, (index + 1) * CELL, CELL)), f'Elite overlay {index}')
     print(f"PASS: {len(paths)} Competitor Analysis source WebPs, {len(manifest['entries'])} IDs, "
           f"{walk_count * 5} walk panels, {walk_count} open archways, {ceo_count * 3} CEO poses and busts, "
           f"{event_count} event vignettes, {icons} icon cells, 16 P-B agents with 64 poses, "
-          "16 matching agent busts and 4 Chaperone overlays.")
+          f"16 matching agent busts, 4 Chaperone overlays and {elite_count} elite overlays.")
 
 
 if __name__ == '__main__':

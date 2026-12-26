@@ -1774,6 +1774,415 @@
       "height": 384,
       "alpha": false,
       "tile": "none"
+    },
+    {
+      "id": "tower_walk_1",
+      "file": "walk/tower_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "tower_walk_2",
+      "file": "walk/tower_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "tower_walk_3",
+      "file": "walk/tower_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "tower_walk_4",
+      "file": "walk/tower_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "tower_secret",
+      "file": "walk/tower_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "tower_door",
+      "file": "walk/tower_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "marketing_walk_1",
+      "file": "walk/marketing_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "marketing_walk_2",
+      "file": "walk/marketing_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "marketing_walk_3",
+      "file": "walk/marketing_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "marketing_walk_4",
+      "file": "walk/marketing_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "marketing_secret",
+      "file": "walk/marketing_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "marketing_door",
+      "file": "walk/marketing_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "callcentre_walk_1",
+      "file": "walk/callcentre_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "callcentre_walk_2",
+      "file": "walk/callcentre_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "callcentre_walk_3",
+      "file": "walk/callcentre_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "callcentre_walk_4",
+      "file": "walk/callcentre_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "callcentre_secret",
+      "file": "walk/callcentre_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "callcentre_door",
+      "file": "walk/callcentre_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "hr_walk_1",
+      "file": "walk/hr_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "hr_walk_2",
+      "file": "walk/hr_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "hr_walk_3",
+      "file": "walk/hr_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "hr_walk_4",
+      "file": "walk/hr_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "hr_secret",
+      "file": "walk/hr_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "hr_door",
+      "file": "walk/hr_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "executive_walk_1",
+      "file": "walk/executive_1.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "executive_walk_2",
+      "file": "walk/executive_2.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "executive_walk_3",
+      "file": "walk/executive_3.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "executive_walk_4",
+      "file": "walk/executive_4.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "executive_secret",
+      "file": "walk/executive_secret.webp",
+      "kind": "surface",
+      "width": 1152,
+      "height": 768,
+      "alpha": false,
+      "tile": "x"
+    },
+    {
+      "id": "executive_door",
+      "file": "walk/executive_door.webp",
+      "kind": "stand",
+      "width": 384,
+      "height": 768,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_spire",
+      "file": "ceos/spire.webp",
+      "kind": "sprite",
+      "cells": 2,
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_spire_bust",
+      "file": "ceos/spire_bust.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_pandemonium",
+      "file": "ceos/pandemonium.webp",
+      "kind": "sprite",
+      "cells": 2,
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_pandemonium_bust",
+      "file": "ceos/pandemonium_bust.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_holdings",
+      "file": "ceos/holdings.webp",
+      "kind": "sprite",
+      "cells": 2,
+      "width": 1024,
+      "height": 512,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "ceo_holdings_bust",
+      "file": "ceos/holdings_bust.webp",
+      "kind": "sprite",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
+    },
+    {
+      "id": "event_UN3",
+      "file": "events/UN3.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_OQ4",
+      "file": "events/OQ4.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_GC1",
+      "file": "events/GC1.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_GC3",
+      "file": "events/GC3.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_SW3",
+      "file": "events/SW3.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_SS5",
+      "file": "events/SS5.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_PP1",
+      "file": "events/PP1.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "event_IH1",
+      "file": "events/IH1.webp",
+      "kind": "surface",
+      "width": 512,
+      "height": 384,
+      "alpha": false,
+      "tile": "none"
+    },
+    {
+      "id": "elite_kit",
+      "file": "kit/elite_kit.webp",
+      "kind": "kit",
+      "cells": 4,
+      "width": 1024,
+      "height": 256,
+      "alpha": true,
+      "tile": "none"
     }
   ]
 }
