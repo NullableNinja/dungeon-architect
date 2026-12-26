@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ThemeId } from '../../../engine/types';
 import { MonsterSprite, directorPortraitUrl } from '../../art05';
 import { Takeover } from '../../shell/Popup';
+import { KitButton } from '../../kit';
 import { v05File } from '../../artFiles';
 import { BESTIARY, artUrl, pageDef } from './content';
 import { isBestiaryPageId, pageDef as enginePage } from '../../../engine/bestiary/pages';
@@ -65,7 +66,7 @@ const idsOf = (pageId: string, pageIds?: readonly string[]) => (pageIds && pageI
 export function PageComplete({ open, onClose, ...props }: PageCompleteProps) {
   const ids = idsOf(props.pageId, props.pageIds);
   const key = ids.join(',');
-  const claim = useRef<HTMLButtonElement>(null);
+  const claim = useRef<HTMLElement>(null);
   useEffect(() => { if (open) cue('ceremony'); }, [open, key]);
   if (!ids.length) return null;
   const label = ids.length > 1 ? `${ids.length} pages complete` : `${pageDef(ids[0]!)!.name} page complete`;
@@ -76,7 +77,7 @@ export function PageComplete({ open, onClose, ...props }: PageCompleteProps) {
 
 /** The ceremony's content (without the takeover frame). */
 export function PageCompleteBody({ pageId, pageIds, onClaim, onClose, claimed = false, animate = false, claimRef }: Omit<PageCompleteProps, 'open'> & {
-  /** Count the gems up from 0. */ animate?: boolean; claimRef?: React.RefObject<HTMLButtonElement | null>;
+  /** Count the gems up from 0. */ animate?: boolean; claimRef?: React.RefObject<HTMLElement | null>;
 }) {
   const pages = idsOf(pageId, pageIds).map(id => pageDef(id)!);
   const many = pages.length > 1, page = pages[0];
@@ -92,7 +93,7 @@ export function PageCompleteBody({ pageId, pageIds, onClaim, onClose, claimed = 
   return <>
     <div className="bd-cer-body">
       <p className="bd-cap">{many ? 'Claim all' : 'Page complete'}</p>
-      <h2 className="bd-cer-title">{title}</h2>
+      <h2 ref={claim as React.RefObject<HTMLHeadingElement | null> | undefined} tabIndex={-1} className="bd-cer-title">{title}</h2>
       {many ? <ul className="bd-cer-pages">{pages.map((p, i) => <li key={p.id} style={{ ['--i' as string]: i }}><b>{p.name}</b><span>{[p.gems > 0 ? `+${p.gems}` : '', chestOf(p.id) ? `+ ${chestOf(p.id)}` : ''].filter(Boolean).join(' ')}</span></li>)}</ul>
         : page.flavour && <p className="bd-cer-flavour">{page.flavour}</p>}
       {!many && <div className="bd-cer-faces" aria-hidden="true">{faces(page.id).map((f, i) => <span key={f.key} style={{ ['--i' as string]: i }}>{f.node}</span>)}</div>}
@@ -101,9 +102,9 @@ export function PageCompleteBody({ pageId, pageIds, onClaim, onClose, claimed = 
       {looks.map(p => <p key={p.id} className="bd-cer-cos"><span className="bd-cap">{p.cosmetic!.kind.startsWith('title') ? 'New title' : 'New look'}</span>{p.cosmetic!.name}</p>)}
       {done ? <>
         <p className="bd-cer-stamp" role="status">Claimed</p>
-        <button ref={claim} type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press" onClick={onClose}>Back to the Bestiary</button>
+        <button type="button" className="ds-btn ds-btn--secondary ds-btn--wide ds-press" onClick={onClose}>Back to the Bestiary</button>
       </> : <>
-        <button ref={claim} type="button" className="ds-btn ds-btn--primary ds-btn--wide ds-press" onClick={() => { cue('claim'); setPaid(true); onClaim(); }}>{many ? 'Claim all' : 'Claim'}</button>
+        <KitButton variant="primary" wide onClick={() => { cue('claim'); setPaid(true); onClaim(); }}>{many ? 'Claim all' : 'Claim'}</KitButton>
         <button type="button" className="ds-btn ds-btn--ghost ds-press" onClick={onClose}>Later · {many ? 'they wait' : 'it waits'} on the page</button>
       </>}
     </div>

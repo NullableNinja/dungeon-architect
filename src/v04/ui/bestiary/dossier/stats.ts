@@ -96,3 +96,34 @@ export function fieldNotesOpen(c: CompanyState, type: MonsterId, tier: string): 
     promoted: start >= 0 && best > start,
   };
 }
+
+/** One milestone row toward the next layer: now → needed (kit StatRow, "same" tone until it is met). */
+export interface Milestone { label: string; from: string; to: string; tone: 'up' | 'same' }
+const ms = (label: string, now: number, need: number): Milestone => ({ label, from: abbreviate(Math.min(now, need)), to: abbreviate(need), tone: now >= need ? 'up' : 'same' });
+
+/**
+ * The numbers between this file and its next layer (docs/75 §3), for the riveted panel: "Raids on duty 3 → 10".
+ * Empty when the next step is not a count (a hire, a seat on the Board, a first visit).
+ */
+export function milestones(c: CompanyState, kind: string, id: string, layer: number): Milestone[] {
+  if (layer >= 4) return [];
+  if (kind === 'monster') {
+    const t = typeStats(c, id as MonsterId);
+    if (layer === 2) return [ms('Raids on duty', whole(t.posted), 10)];
+    if (layer === 3) return [{ label: 'Best grade', from: gradeTitle(t.bestGrade), to: 'one higher', tone: 'same' }];
+    return [];
+  }
+  if (kind === 'heroClass') {
+    if (layer === 2) return [ms('Downed', whole(c.stats?.heroesDownedByClass?.[id as ClassId]), 25)];
+    if (layer === 3) { const p = albumPage(id as ClassId); return [ms('Mugshots filed', p.cards.filter(card => copies(c, card) > 0).length, p.cards.length)]; }
+    return [];
+  }
+  if (kind === 'champion' && layer === 2) return [ms('Times beaten', whole(slice(c).champions?.[id]?.beaten), 3)];
+  if (kind === 'nemesis' && layer === 2) return [ms('Times beaten', whole(c.nemesis?.beaten), 3)];
+  if (kind === 'lord' && layer === 3) return [ms('Raids repelled seated', whole(slice(c).lords?.[id as ThemeId]?.seatedWins), 10)];
+  if (kind === 'site' && layer === 3) {
+    const track = (c.division ?? 'hq') === 'hq' ? c.dungeons : (c.divisions?.hq ?? []);
+    return [ms('Buildings cleared', track.filter(d => d.theme === id && d.cleared).length, 2)];
+  }
+  return [];
+}
