@@ -55,7 +55,7 @@
 .k-btn--outline { min-height: var(--tap); background: transparent; box-shadow: inset 0 0 0 2px var(--ink-strong); }
 .k-btn--buy { background: var(--gold-frame); color: var(--ink-strong); font-weight: 900; box-shadow: 0 4px 0 var(--gold-frame-dk), var(--lift-1); }
 .k-btn--outline.is-pressed { background: var(--v2-ink-08); }
-.k-btn[aria-disabled='true'] { filter: grayscale(.7); opacity: .6; cursor: not-allowed; }
+.k-btn[aria-disabled='true'] { background: var(--v2-chip); background-image: none; color: var(--text-2); box-shadow: inset 0 0 0 2px var(--edge-dk); cursor: not-allowed; } /* C-5: dimmed by colour, not opacity */
 .k-btn[aria-disabled='true'].is-pressed { transform: none; }
 .k-iconbtn { width: var(--tap); height: var(--tap); display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: var(--v2-card); color: var(--ink-strong);
   box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); cursor: pointer; }
@@ -178,6 +178,8 @@
 .k-partners.is-pulse { animation: k-partners-pulse var(--m-s) var(--e-out) 1; }
 @keyframes k-partners-pulse { 40% { transform: scale(1.08); box-shadow: inset 0 0 0 2px var(--gold-frame), 0 0 0 4px var(--gold-frame); } }
 :root[data-motion='reduced'] .k-partners.is-pulse { animation: none; box-shadow: inset 0 0 0 3px var(--gold-frame), 0 2px 0 var(--gold-frame-dk); }
+/* M-5: the OS setting holds even before feel.ts sets data-motion */
+@media (prefers-reduced-motion: reduce) { .k-partners.is-pulse { animation: none; box-shadow: inset 0 0 0 3px var(--gold-frame), 0 2px 0 var(--gold-frame-dk); } }
 
 /* ---- sheet body and explainer card --------------------------------------------------------------------------------- */
 .k-sheet-body { display: grid; gap: var(--s3); }

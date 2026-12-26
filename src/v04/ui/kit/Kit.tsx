@@ -18,7 +18,7 @@ export const RARITY: Record<KitRarity, { letter: string; color: string; name: st
   epic: { letter: 'E', color: 'var(--r-epic)', name: 'Epic' },
   legendary: { letter: 'L', color: 'var(--r-legendary)', name: 'Legendary' },
   mythic: { letter: 'M', color: 'var(--r-mythic)', name: 'Mythic' },
-  absurd: { letter: 'A', color: 'var(--r-absurd)', name: 'Absurd' },
+  absurd: { letter: 'A', color: 'var(--r-absurd)', name: 'Absurd' }, // theme09's #1fb3ad (K1 no longer overrides it)
 };
 const rarityOf = (r?: string) => (r && r in RARITY ? RARITY[r as KitRarity] : undefined);
 const rcStyle = (r?: string): CSSProperties | undefined => { const x = rarityOf(r); return x ? { ['--rc' as string]: x.color } : undefined; };
@@ -290,10 +290,18 @@ export function ladderStep(dungeon: number): number {
 /**
  * The soft-wall line under a level button (doc 70 §3.6.2): "Each level now takes ~3 h · Dungeon 5 pays ×1,000".
  * `next` is the next dungeon (N+1). It renders nothing while that dungeon is not open (`nextOpen` false), so a room can
- * always mount it and let the rule decide. Whether the wall is reached (price ÷ gold an hour > the next dungeon's clear
- * time) is the caller's read until E1b's selector lands.
+ * always mount it and let the rule decide. Prefer `line={softWall(...).line}` (E1b's sentence, rendered verbatim; empty or
+ * null renders nothing). The `hours`/`next` form builds the sentence itself, for callers without E1b's read.
  */
-export function SoftWallLine({ hours, next, nextOpen = true, mult }: { hours: ReactNode; next: number; nextOpen?: boolean; mult?: number }) {
+export function SoftWallLine(props: { line: string | null | undefined } | { hours: ReactNode; next: number; nextOpen?: boolean; mult?: number }) {
+  // E1b's `softWall(...).line`, verbatim: "Each level now takes ~1 h · Dungeon 5 pays ×1,000" or "Dungeon 5 pays ×1,000 — time to move on"
+  if ('line' in props) {
+    if (!props.line) return null;
+    // the "Dungeon N pays ×…" part is drawn heavier, as in the built sentence; the text stays exactly E1b's
+    const m = /^(.*?)(Dungeon \d+ pays ×[\d.,KMBTQaiSxpOcND]+)(.*)$/.exec(props.line);
+    return <p className="k-softwall">{m ? <>{m[1]}<b>{m[2]}</b>{m[3]}</> : props.line}</p>;
+  }
+  const { hours, next, nextOpen = true, mult } = props;
   if (!nextOpen) return null;
   return <p className="k-softwall">Each level now takes ~{hours} · <b>Dungeon {next} pays {kitMult(mult ?? ladderStep(next))}</b></p>;
 }
