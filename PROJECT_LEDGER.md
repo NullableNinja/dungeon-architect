@@ -6170,3 +6170,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - `npx tsc --noEmit`: 0.
 - "Leftover BP becomes Overtime Envelopes" is read as: envelopes reached after step 30 are paid at the finale.
 - [Work log](worklogs/claude/20261226-claude-e3-005.md).
+
+<!-- change: 20261226-claude-e3c-001 -->
+### 20261226-claude-e3c-001 — LEAD SEAM: live-events stylesheets join the token-only lint
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3c, seasons). Branch `claude/v1-e3c`. Status: ready for review.
+- `tests/v1-system-lint.test.ts`: `src/v04/ui/liveEvents` added to `SYSTEM_DIRS`, so event rooms may ship a new sheet there if it uses tokens only. One line, its own commit (doc 78 §2).
+- `npx vitest run tests/v1-system-lint.test.ts`: passes.
+- [Work log](worklogs/claude/20261226-claude-e3c-001.md).
