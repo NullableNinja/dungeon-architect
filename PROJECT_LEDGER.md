@@ -9903,3 +9903,31 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-s2-020 -->
 ### 20261226-claude-v1-s2-020 — S2/R2: the loss statement's dock takes H1's first next step (advice row); strengthNote under the Why
 - Date: 2026-12-26 UTC. Actor: Claude (stream S2, holding R2), on I1's and the lead's notes. Merged claude/v1-build. Presentation only. Gates: tsc 0; vitest 3,554 passed; phone e2e 83 passed, 1 upstream failure (bestiary; also fails on v1-build alone). [Work log](worklogs/claude/20261226-claude-v1-s2-020.md).
+<!-- change: 20261226-claude-v1-e9-013 -->
+### 20261226-claude-v1-e9-013 — automatic careers: the `careerChanges` and `careerNotice` fields (lead-owned shape, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's request via the lead).
+- Adds `MonsterInstance.careerChanges?` (the first change is free) and `CompanyState.careerNotice?` (career starts not yet announced). Both are optional.
+- tsc 0. [Work log](worklogs/claude/20261226-claude-v1-e9-013.md).
+
+<!-- change: 20261226-claude-v1-e9-014 -->
+### 20261226-claude-v1-e9-014 — automatic careers: the first path is automatic, the first change is free (Tommy, 2026-12-26)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`). No switch: it ships for everyone.
+- **New `engine/careerAuto.ts`:** once Careers are open and no raid is running, every Lv 10+ monster with no career gets:
+  - a tank path on a boss post;
+  - a support path for a support monster on a room post;
+  - else the best general path.
+  It's deterministic, and a single "N monsters started careers…" notice is recorded.
+- **`respecCareer`:** the first change costs 0, then 30 gems, counted on `careerChanges`. The UI gets `careerChangeCost` and `careerChangeLabel`.
+- **Simulator:** `pickCareers` uses the same rule.
+- **Tests:**
+  - v07-careers is updated to the new rule;
+  - the audit-invariants fuzzer runs the pass after each action, as the app does;
+  - new careers-auto test.
+- tsc 0; 81 passed. [Work log](worklogs/claude/20261226-claude-v1-e9-014.md).
+
+<!-- change: 20261226-claude-v1-e9-015 -->
+### 20261226-claude-v1-e9-015 — automatic careers: save.ts repair and the app's one notice (lead-owned files, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`).
+- **save.ts:** repairs `careerChanges` and `careerNotice`, and ends in `autoCareers`, so existing crews get their paths on load, once.
+- **V04App:** `act` runs `autoCareers` after every action and shows one toast for all new careers, which also runs once on open.
+- tsc 0; careers-auto 38 passed (every golden save re-encodes to itself). [Work log](worklogs/claude/20261226-claude-v1-e9-015.md).
