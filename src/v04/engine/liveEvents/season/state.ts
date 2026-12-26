@@ -54,16 +54,19 @@ export const emptySeason = (localDay: number, season: number): SeasonState => ({
 });
 export const emptyAlbum = (): SeasonAlbum => ({ have: Array(ALBUM_SIZE).fill(0), filed: [] });
 
-type WithSeason = { season?: SeasonState };
+/** E3's core does not declare its sub-slices; each stream adds its own by augmentation (engine/liveEvents/plugins.ts). */
+declare module '../state' {
+  interface LiveEventsState { season?: SeasonState }
+}
 /** The season sub-slice, or undefined when the player has never touched a season. */
-export const getSeason = (c: CompanyState): SeasonState | undefined => (c.liveEvents as (WithSeason & object) | undefined)?.season;
+export const getSeason = (c: CompanyState): SeasonState | undefined => c.liveEvents?.season;
 /**
  * Write the season sub-slice, keeping the rest of E3's `liveEvents` slice exactly as it is. Seasons ride on live
  * events: before events have started (no `liveEvents` slice) this returns `c` unchanged.
  */
 export function withSeason(c: CompanyState, s: SeasonState): CompanyState {
   if (!c.liveEvents) return c;
-  return { ...c, liveEvents: { ...c.liveEvents, season: s } as typeof c.liveEvents };
+  return { ...c, liveEvents: { ...c.liveEvents, season: s } };
 }
 
 const int = (x: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): number | null =>
