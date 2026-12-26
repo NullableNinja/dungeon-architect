@@ -9574,3 +9574,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - the audit-invariants fuzzer runs the pass after each action, as the app does;
   - new careers-auto test.
 - tsc 0; 81 passed. [Work log](worklogs/claude/20261226-claude-v1-e9-014.md).
+
+<!-- change: 20261226-claude-v1-e9-015 -->
+### 20261226-claude-v1-e9-015 — automatic careers: save.ts repair and the app's one notice (lead-owned files, separate commit)
+- Date: 2026-12-26 UTC. Actor: Claude (on `claude/v1-e9`).
+- **save.ts:** repairs `careerChanges` and `careerNotice`, and ends in `autoCareers`, so existing crews get their paths on load, once.
+- **V04App:** `act` runs `autoCareers` after every action and shows one toast for all new careers, which also runs once on open.
+- tsc 0; careers-auto 38 passed (every golden save re-encodes to itself). [Work log](worklogs/claude/20261226-claude-v1-e9-015.md).

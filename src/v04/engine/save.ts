@@ -15,6 +15,7 @@ import { BOSS_GATES, SKILL_IDS, SUBS, type MonsterInstance } from './types';
 import { rollIdentity } from './names';
 import { tavernOffers, tavernRarities } from './actions';
 import { careerPath } from './careers';
+import { autoCareers, repairCareerChanges, repairCareerNotice } from './careerAuto'; // v1.0 automatic careers
 import { monsterRarity } from './recruit';
 import { repairChairs, repairDirectors } from './directors';
 import { repairAudit } from './audit';
@@ -167,7 +168,7 @@ export function repair(loaded: CompanyState): CompanyState {
   // Older saves: every employee gets a persistent identity once, keyed by company seed and uid (stable across reloads).
   const monsters = c.monsters.map(m => ({ ...(m.name && m.look && m.personality !== undefined ? {} : rollIdentity(m.type, `${c.seed}:${m.uid}`)), ...m, gear: Object.fromEntries(Object.entries(m.gear ?? {}).filter(([, uid]) => uid && items.has(uid))) }))
     // v0.7 careers: a path must be one of the type's three; renewal stars are whole and non-negative.
-    .map(({ career, renewals, ...m }) => ({ ...m, rarity: monsterRarity(m), ...(careerPath(m.type, career) ? { career } : {}), ...(finite(renewals) && Number.isInteger(renewals) && renewals! > 0 ? { renewals } : {}) }))
+    .map(({ career, renewals, careerChanges, ...m }) => { const changes = repairCareerChanges(careerChanges); return ({ ...m, rarity: monsterRarity(m), ...(careerPath(m.type, career) ? { career } : {}), ...(finite(renewals) && Number.isInteger(renewals) && renewals! > 0 ? { renewals } : {}), ...(changes !== undefined ? { careerChanges: changes } : {}) }); }) // v1.0: career changes made (the first is free)
     .map(m => { const look = repairLook(c.seed, m); return look === m.look ? m : { ...m, look }; });
   let raid = c.raid;
   if (raid && !dungeons.some(d => d.n === raid!.dungeon)) raid = null;
@@ -206,7 +207,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const directors = repairDirectors(c.directors);
   const chaired = repairChairs(dungeons, directors);
   const fixed = { ...c, monsters, inventory };
-  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, redTape: rawWalletTape, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
+  const { milestones: rawMilestones, exitVouchers: rawVouchers, lossStreak: rawStreak, lastActive: rawActive, activeStreak: rawActiveStreak, nemesis: rawNemesis, boardMeeting: rawBoard, siteVisit: rawVisit, siteVisits: rawVisits, intro: rawIntro, liveEvents: rawEvents, redTape: rawWalletTape, careerNotice: rawCareerNotice, ...rest } = c; // v0.8 X-07: repaired below (absent stays absent)
   const nemesis = repairNemesis(rawNemesis), boardMeeting = repairBoardMeeting(rawBoard); // v1.0 docs/50, R-061
   const siteVisit = repairSiteVisit(rawVisit), siteVisits = repairSiteVisits(rawVisits); // v1 docs/54
   const intro = repairIntro(rawIntro); // v1.0 E6 docs/74: absent stays absent (an old save never sees the walkthrough)
@@ -217,6 +218,7 @@ export function repair(loaded: CompanyState): CompanyState {
   const lossStreak = finite(rawStreak) ? Math.min(1000, Math.floor(rawStreak as number)) : 0;
   const milestones = repairMilestones(rawMilestones);
   const walletTape = repairWalletRedTape(rawWalletTape); // v1.0 E9: absent stays absent
+  const careerNotice = repairCareerNotice(rawCareerNotice); // v1.0 automatic careers: the notice not yet shown
   // v0.8 recruiting D2: Exit Interview vouchers, a whole number 0–3 (absent on older saves stays absent).
   const exitVouchers = rawVouchers === undefined ? undefined : Math.min(EXIT_INTERVIEW.cap, Math.max(0, Math.floor(count(rawVouchers))));
   const out = repairDivisions({ // v0.7b divisions: parked division tracks and division raid fields
@@ -232,6 +234,7 @@ export function repair(loaded: CompanyState): CompanyState {
     ...(milestones ? { milestones } : {}),
     ...(exitVouchers !== undefined ? { exitVouchers } : {}), // v0.8 recruiting D2
     ...(walletTape !== undefined ? { redTape: walletTape } : {}), // v1.0 E9 wallet Red Tape
+    ...(careerNotice ? { careerNotice } : {}), // v1.0 automatic careers
     ...(lossStreak > 0 ? { lossStreak } : {}), // v0.9.2 R-071
     ...(lastActive !== undefined ? { lastActive } : {}), // v1.0 readiness #1
     ...(activeStreak ? { activeStreak } : {}), // v1.0 W2 R-074
@@ -247,7 +250,8 @@ export function repair(loaded: CompanyState): CompanyState {
   const noted = note ? { ...floors, boardNote: note } : (({ boardNote: _n, ...r }) => r)(floors) as CompanyState;
   // v1.0 E9: with `FEATURES.currencyMerge` on, bones fold into gold and gem dust into gems (identity while off).
   // v1.0 E9: with currencyMerge and liveEvents both on, the event Red Tape tray folds into the wallet (identity otherwise).
-  return quietVeterans(repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted)))))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
+  // v1.0 (Tommy, 2026-12-26): a monster at Lv 10+ with no career gets its automatic path (careerAuto.ts), once.
+  return autoCareers(quietVeterans(repairEndless(withBestiary(applyEventTrayFold(applyCurrencyMerge(repairPackageA(migrateBranches(migrateBoardShapes(noted))))))))); // Package C rules batch 1: supervisor levels → branch levels, once; Package A: stars, Special Projects and Petty Cash fields (outcomeHooks.ts)
 }
 
 export function loadSave(storage: Pick<Storage, 'getItem'>): { status: 'empty' } | { status: 'ok'; company: CompanyState } | { status: 'error'; message: string } {
