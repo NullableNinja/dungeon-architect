@@ -8762,3 +8762,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - The method is the header of [docs/qa/v1/perf-a11y-baseline.md](docs/qa/v1/perf-a11y-baseline.md).
 - E7 was told that there is no sound regression to chase. [Work log](worklogs/claude/20261226-claude-v1-q3-005.md).
 
+<!-- change: 20261226-claude-e3-025 -->
+### 20261226-claude-e3-025 — E3: one-line raid strip (H1: preview raid-room board floor, 360x640 target-size, Multiplier name)
+- Date: 2026-12-26 UTC. Actor: Claude (stream E3). Branch `claude/v1-e3`. Status: ready for review.
+- H1 reported, on claude/v1-demo dc3eefff with VITE_PREVIEW=1, that the 83 px strip left the board at 51.7% of a 390×844 screen (raid-room.e2e floor 55%), and that at 360×640 a boss plate sat under the HUD (a11y target-size).
+- The strip is now one line, 36 px (about 30 px under max-height 700 px): the event name and BP (opens the hub), six compact face chips, and the Multiplier chip (×N and Red Tape). The step, tray and streak move into the faces' accessible name. The Fire Drill tints the strip red.
+- The Multiplier button's name is now its own text plus hidden words ("Multiplier ×1 20 Red Tape"), which fixes a label-content-name-mismatch that axe found during this run.
+- `cd tests/e2e && VITE_PREVIEW=1 npx playwright test raid-room.e2e.mjs a11y.e2e.mjs --trace off`: 20 passed, 4 failed. Every raid-room test passes on phone and small.
+- The 4 failures are all `label-content-name-mismatch (1): .pv-fab`, the preview hub's floating button (lead's ui/preview), not E3.
+- Before this change the same run had 10 failed: .le-mult ×6, .pv-fab ×4, and room:3 target-size at small. With the strip temporarily disabled, a11y.e2e.mjs:70 passed at small, which isolated the cause.
+- [Work log](worklogs/claude/20261226-claude-e3-025.md).
