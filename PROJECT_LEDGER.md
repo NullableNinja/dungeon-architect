@@ -5440,3 +5440,13 @@ Each commit must include at least one new change marker. Include date/time with 
   - The simulator passes 6 of 6, with unchanged numbers.
   - Every prototype state passes the kit's live checks in Chromium.
 - [Work log](worklogs/claude/20261226-claude-events-003.md).
+
+<!-- change: 20261226-claude-events-004 -->
+### 20261226-claude-events-004 — Live events: wording locked to LANGUAGE §2 @ 0657917
+- Date: 2026-12-26 UTC. Actor: Claude (live-events designer). Branch `claude/live-events` on bcefc4c. Design only.
+- Wording now matches LANGUAGE §2 at 0657917:
+  - Multiplier ×2 / ×5 (not Rush).
+  - Today's Job is the one daily event job, delivered in the Memo.
+  - Red Tape keeps its live ±1 nudge and pays for the Multiplier; re-rolls are [Tommy].
+- Album Swap costs retuned.
+- Simulator passes 6 of 6 ([results](tools/sim/proposals/live-events/results.md)). Daily event gold is 7–10% of raid gold; the album finishes in week 5 of 7. [Work log](worklogs/claude/20261226-claude-events-004.md).

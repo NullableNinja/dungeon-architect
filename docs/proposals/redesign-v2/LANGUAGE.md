@@ -87,7 +87,8 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Merit** | Season progress points | XP, season points |
 | **Brownie Points** (BP) | An event's score (event-scoped, never in the HUD) | event points, score |
 | **Raffle Ticket** · **Swag Bag** | One mini-game play · a bag of 3 Binder stickers (event-scoped) | spin, loot box |
-| **Rush ×2 / ×5** | The roll multiplier, paid with Red Tape (§2b). The events designer proposed "Overtime ×2/×5", but Overtime is the Endless farm run; and no sixth currency ("Coffee") | overtime (for this), boost, coffee |
+| **Multiplier ×2 / ×5** | The event roll multiplier, paid with Red Tape (plain words, V1). Not "Overtime" (the Endless farm run), not "Rush"; no sixth currency ("Coffee") | overtime (for this), boost, coffee |
+| **Today's Job** | The one daily event job; it is delivered in the Memo from the Board | daily quest |
 | **Events** **[Tommy]** | The live-events place in Town. Proposed by the events designer to replace the Notice Board and the Daily Briefing; the approved merge map puts the Briefing in the Memo, so until Tommy decides, Events is its own place and the daily jobs stay in the Memo | — |
 | **Appoint** (a supervisor) | Put a supervisor in charge of a cleared dungeon ("hire" is a Tavern word) | hire supervisor |
 | **Approve** (a node) · **Fine-tune** | Buy a Strategy Board node (Boardroom) · spend souls on small stat nudges | unlock, research · tweak |
@@ -101,7 +102,7 @@ Lanes add rows here through the orchestrator; never invent a synonym locally.
 | **Takings** | Gold and goods earned by a raid or by supervisors | earnings, income (income is a rate: "8.0K/h") |
 | **Promotion** | Moving up a rank at Head Office | review (the review is the *requirement*: "Review: 3 of 3 raids") |
 | **Gold · Souls · Red Tape · Partners · Gems** | The five currencies of the merged set (§2b). Bones fold into gold. | coins, essence, crystals, scrap, bones (new designs) |
-| **Red Tape** | Re-rolls and the roll multiplier on the raid board | — |
+| **Red Tape** | Nudges a roll by ±1 (the live rule, engine/redTape.ts) and pays for the roll Multiplier. The merge map's "re-rolls" wording is **[Tommy]** to confirm | re-roll token |
 | **Partners** (Silent Partners) | The prestige currency: each one raises all income (§3b L5) | shares (on controls: say partners), angels, investors |
 | **Gems** | The premium currency: rarely earned in play, purchasable (Tommy, §2b) | crystals, diamonds |
 | **Memo from the Board** | The one daily/board inbox: Daily Briefing, Board Meetings, Market Research and Case Files merged | briefing, case files, board meeting, envelope (as separate rooms) |
@@ -128,7 +129,7 @@ its new home, or as a one-line hand-off card while the transition is explained.
 | Bones | Fold into **gold** (the Forge costs gold) | Lane 3 |
 | Intel, Travel Voucher, Exit Interview voucher | Retire with the modes they served (the economy designer confirms) | — |
 
-**Currencies: Gold, Souls, Red Tape, Partners, Gems.** C5 still holds: the HUD shows gold plus the room's currency.
+**Currencies: Gold, Souls, Red Tape, Partners, Gems.** (Red Tape's live rule is a ±1 nudge to a roll; it also pays for the event Multiplier.) C5 still holds: the HUD shows gold plus the room's currency.
 **Gems are premium** (Tommy): a few are earned in play and players can buy more; there is also an ad-free purchase.
 This supersedes doc 51 §6's "no currency can be bought" for gems only. Pending the monetization plan (doc 73), the
 redesign keeps every other ethics rule and the fairness rule **gems never buy PvP power**; a gem price is always shown
@@ -148,7 +149,7 @@ Treasury hosts its entry and links to `../../shop/index.html`; no other room bui
 | N5 Fractions | `n of m` in prose, `n/m` in chips and bars only | `9 of 10 repelled` · chip `3/5` |
 | N6 Percent | Only for odds and bonuses, never for progress (progress is a bar plus a fraction) | `+2% gold` · `64% to win` |
 | N7 Time | Largest two units, no seconds over 1 min | `2h 14m` · `45s` |
-| N8 Odds words | One scale everywhere: **Easy · Fair · Risky · Long odds** with the % on the detail | chip `Risky` |
+| N8 Odds words | One scale everywhere: **Easy · Fair · Risky · Long odds** with the % on the detail. Mapping (lane 1, from the engine's 4 test fights): 4 wins Easy, 2–3 Fair, 1 Risky, 0 Long odds | chip `Risky` |
 | N10 The scale is the news | Each dungeon deals in its own magnitude (D1 hundreds–thousands, D2 tens–hundreds of thousands, D3 millions, D4 billions, D5 trillions …, Tommy 2026-12-26). The suffix is drawn heavier than the digits (`K.num`, `.k-sfx`) so 4.2**M** vs 3.1**B** reads at a glance. Never mix full digits and suffixes for the same quantity on one screen. | `4.2`**`M`** · `3.1`**`B`** |
 | N9 Hand-lettered numbers | Display and currency numbers use `--f-hand`; numbers in body text stay Nunito; always `tabular-nums` | — |
 
@@ -373,7 +374,7 @@ papercraft materials · one infernal cue · real game art · not tacky (§6 list
 |---|---|---|
 | 2026-12-26 | v1 published with the kit. | All lanes |
 | 2026-12-26 | §5: one title per screen (no title bar + room head repeat). | All lanes |
-| 2026-12-26 | §2: event words (BP, Raffle Ticket, Swag Bag, Rush ×2/×5; Events [Tommy]); Appoint, Approve, Fine-tune; Duty Office replaces "Supervisor on Duty". C8 exception pending Tommy: the D1 intro hides locked features instead of greying them (doc 74 R8). | All lanes, events, intro |
+| 2026-12-26 | §2: event words (BP, Raffle Ticket, Swag Bag, Multiplier ×2/×5 (was Rush); Today's Job; Red Tape = ±1 nudge per the live rule [Tommy]; Events [Tommy]); Appoint, Approve, Fine-tune; Duty Office replaces "Supervisor on Duty". C8 exception pending Tommy: the D1 intro hides locked features instead of greying them (doc 74 R8). | All lanes, events, intro |
 | 2026-12-26 | §2: Endless Dungeon, Overtime (Clock in/out, now inside Endless), Field Trip, Notice, Tier; Season, Payroll/Executive Track, Merit. Sponsored memo placements (shop). | All lanes, endless, events, shop |
 | 2026-12-26 | §2: Stockroom, Equip best (lane 3). Kit: hidden toasts take no taps; state switch drops open overlays. | All lanes |
 | 2026-12-26 | §2: Item Audit, Directive, Mastery; Intel, Travel Voucher, Board approval, Division and Overtime retired (merge map). Kit §23 shell variants k-titled / k-nobar. | All lanes |
