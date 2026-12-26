@@ -185,6 +185,7 @@
 .hq-lv { display: inline-block; margin-left: var(--s1); padding: 0 var(--s1); border-radius: var(--r-chit); background: var(--frame); color: var(--ds-on-dark);
   font: 800 var(--t-caption)/1.5 var(--f-body); font-style: normal; }
 .hq-attr-buy { min-width: 104px; }
+.hq-wait { color: var(--role-danger-ink); font-weight: 800; }
 .hq-meters--sheet { margin-top: 0; color: var(--ds-text); }
 .hq-note-line { margin: 0; color: var(--ds-text-2); font: 600 var(--t-caption)/1.35 var(--f-body); }
 
@@ -200,6 +201,17 @@
 .hq-promo-gains li::before { content: '+'; color: var(--role-crew); font-weight: 900; }
 .hq-promo .k-lockchip, .hq-promo .k-lockchip b { color: var(--ds-text); }
 .hq-promo-next { margin: 0; color: var(--ds-on-dark); opacity: .8; font: 600 var(--t-caption)/1.35 var(--f-body); }
+
+
+/* ---- Branch Offices, HQ's first card (Tommy, 2026-12-26) ---- */
+.hq-bo { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-card); box-shadow: inset 0 0 0 2px var(--role-reward), var(--lift-1); }
+.hq-bo-open { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--s2); width: 100%; min-height: var(--tap-std); padding: 0; border: 0;
+  background: transparent; color: var(--ds-text); text-align: left; cursor: pointer; }
+.hq-bo-open .v4-ui-icon { width: 36px; height: 36px; }
+.hq-bo-open b { display: block; font: 800 var(--t-title)/1.15 var(--f-body); }
+.hq-bo-open small { color: var(--ds-text-2); font: 700 var(--t-caption)/1.25 var(--f-body); }
+.hq-bo-go { display: grid; justify-items: center; width: 100%; min-height: var(--tap-std); font-size: var(--t-body); }
+.hq-bo-go small { font: 600 var(--t-caption)/1.2 var(--f-body); }
 
 /* =====================================================================================================================
    4. Keyframes
