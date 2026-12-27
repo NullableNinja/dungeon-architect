@@ -6,6 +6,7 @@ import monsterManifest from '../art-source/v05/monster-library/manifest.json';
 import { APPEARANCES, appearanceClass, pickAppearance } from '../src/v04/engine/appearances';
 import { MONSTER_LOOKS, STAFF, actionHint, monsterLookType, pickMonsterLook, staffFor } from '../src/v04/engine/monsterLooks';
 import fxManifest from '../art-source/fx-library/manifest.json';
+import fitCrop from '../src/v04/engine/fitCrop.json'; // A1: true-scale looks are zoomed to fit a card (tests/a1-fit-crop.test.ts)
 import { FX, FX_IDS, GENERIC_FX, fxFor } from '../src/v04/engine/fx';
 import { BOSS_GATES, CLASS_IDS, COMMON_MONSTER_IDS, MONSTER_IDS, SKILL_IDS, STATUS_IDS, THEME_IDS, TILE_IDS, TRAP_IDS } from '../src/v04/engine/types';
 import {
@@ -84,7 +85,8 @@ describe('v0.5 art URLs', () => {
 });
 
 describe('CharacterSprite', () => {
-  const look = APPEARANCES.mage[0]!;
+  // A look drawn whole (not a true-scale redraw, which tests/a1-fit-crop.test.ts covers).
+  const look = APPEARANCES.mage.find(l => !(l in fitCrop.characters))!;
   it('renders idle and action halves of the same strip', () => {
     const idle = renderToStaticMarkup(createElement(CharacterSprite, { look, classId: 'mage', pose: 'idle' }));
     const action = renderToStaticMarkup(createElement(CharacterSprite, { look, classId: 'mage', pose: 'action' }));
@@ -190,7 +192,7 @@ describe('v0.5 monster & office-staff library', () => {
   });
 
   it('MonsterSprite renders idle and action halves and falls back to the v0.4 sprite', () => {
-    const look = MONSTER_LOOKS.slime_intern[3]!;
+    const look = MONSTER_LOOKS.slime_intern.find(l => !(l in fitCrop.monsters))!; // drawn whole (A1: true-scale looks are zoomed)
     const idle = renderToStaticMarkup(createElement(MonsterSprite, { look, type: 'slime_intern' }));
     const action = renderToStaticMarkup(createElement(MonsterSprite, { look, type: 'slime_intern', pose: 'action' }));
     expect(idle).toContain('data-pose="idle"');

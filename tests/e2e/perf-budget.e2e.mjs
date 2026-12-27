@@ -71,7 +71,7 @@ async function oneRun(browser, use, name) {
           // elsewhere, the Town's Dungeons card (its button) opens the Dungeons page, and Town gets there first.
           const go = document.querySelector('nav.k-gobar .k-gobar-go');
           const card = document.querySelector('.tw-card[data-hub="dungeons"] .tw-card-body');
-          if (go && /^(defend|resume-raid|away-collect|overlay-primary)$/.test(go.dataset.go ?? '') && go.getAttribute('aria-disabled') !== 'true') go.click(); // H1 h1-031: with the away sheet up GO is its Collect all; h1-038: over a popup or takeover, its primary
+          if (go && /^(defend|resume-raid|away-collect)$/.test(go.dataset.go ?? '')) go.click(); // H1 h1-031: with the away sheet up GO is its Collect all
           else if (card) card.click();
           else document.querySelector('nav.k-gobar .k-gobar-town')?.click();
         }
