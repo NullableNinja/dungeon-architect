@@ -12265,15 +12265,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S3 61d7f288, S5 39c01745 and v1-build bdbf7566. lazyScreens.ts is a union of K1's and S3's lazy blocks. Entry JS gzip -9 559,051 / 575,000.
 - Gates (live build, goBar on): tsc 0; vitest 4,087 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-041.md).
-<!-- change: 20261227-claude-h1-027 -->
-### 20261227-claude-h1-027 — nextTask: a lazily registered task source (for leapfrog's Market Research clearance, behind its switch)
-- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead via E9: GO offers "Market Research: rival level N" while the frontier gate holds the next dungeon.
-  - leapfrogView (gated, clearanceLevel, sideCaps) is only on claude/v1-e9 and pulls in caps and the hero roster, so it cannot sit in nextTask's entry path.
-  - `engine/nextTask.ts`: `setTaskSource(fn)`. The task it returns (`SourceTask`: id, title, sub, why, go, `replacesPaid`) ranks first in the upgrade tier, ahead of free power, the Branch buy and Defend. `replacesPaid` retires the paid fix row; a Branch buy is income and stays.
-  - The cache key carries the source's generation; no source means today's list exactly.
-  - E9 owns the source (a lazy `leapfrogGo` module reading leapfrogView, registered at boot when `leapfrog` is on).
-- Evidence: new test in tests/h1-next-task.test.ts. It failed before (no `setTaskSource`) and checks the control (without `replacesPaid` the paid fix is listed); tsc 0; vitest 4064 passed; e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-027.md).
-
 <!-- change: 20261227-claude-v1-e9-054 -->
 ### 20261227-claude-v1-e9-054 — GO wired: main.tsx registers the lazy leapfrogGo with H1's setTaskSource (h1-027, cherry-picked) behind `leapfrog`
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; H1's contract). A held save lists Market Research in the upgrade tier. Full vitest 4032 passed, 0 failed; entryJs 565,804 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-054.md).
