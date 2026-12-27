@@ -12450,3 +12450,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S5 6c1a7ec4 in place of abb92396. Entry JS gzip -9 555,553 / 575,000; all JS 937,647 / 950,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-047.md).
+
+<!-- change: 20261227-claude-v1-s2-035 -->
+### 20261227-claude-v1-s2-035 — S2 × E9 leapfrog (preview): the Market Research clearance line under the Dungeons page header (lazy; nothing when the gate isn't holding)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on E9's request via I1. HomeScreen (S7's file): one lazy line. [Work log](worklogs/claude/20261227-claude-v1-s2-035.md).
