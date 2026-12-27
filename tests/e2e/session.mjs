@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,7 +92,9 @@ const TOWN_ROOMS = { Tavern: ['tavern', 'Tavern'] };
  * ‹ Back · GO · Town. The specs keep one vocabulary: `barItem(page, 'Town')` is the Town button, `defendButton` is GO,
  * `selectRoom` walks the Town's street to a room, and `tapDefend` / `resumeRaid` start or reopen a raid as a player would.
  */
-export const GO_BAR = featureOn('goBar');
+// The switch ships on since v0.34 (features.ts `goBar: true`); the preview build turns every switch on. Read the default
+// from the source, so the helpers follow whatever the build under test was built with.
+export const GO_BAR = PREVIEW || /^\s*goBar:\s*true\b/m.test(readFileSync(new URL('../../src/v04/engine/features.ts', import.meta.url), 'utf8'));
 /** GO, the bar's centre button; `data-go` names its task (defend, resume-raid, in-raid, defend-fix or an engine row). */
 export const goButton = page => mainNav(page).locator('.k-gobar-go');
 /** A bar item; its name gains ", <what is waiting>" while it has a red dot. Under the GO bar only Town is an item. */

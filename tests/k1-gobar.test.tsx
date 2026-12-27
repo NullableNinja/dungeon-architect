@@ -23,8 +23,8 @@ describe('the GO bar', () => {
   beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
   afterEach(() => { reactAct(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
 
-  it('is off in the live game (a switch until Tommy approves the case study)', () => {
-    expect(featureOn('goBar')).toBe(false);
+  it('is on in the live game (v0.34, Tommy approved the case study and asked for it live)', () => {
+    expect(featureOn('goBar')).toBe(true);
   });
 
   it('three buttons in a Main landmark over the sheets: Back, GO with its task, Town (marked when it is the page)', () => {
