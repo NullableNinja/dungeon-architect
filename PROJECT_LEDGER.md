@@ -12119,3 +12119,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), from E4b's report.
 - `useDrawerHold(!!feature)` sits beside the overlay's existing `useBack`. V04App's canBack now sees a sheet open in the Town, so the bar's ‹ Back closes the overlay (or steps back inside the entry first). Battle playback and memos also wait for it.
 - Gates: tsc 0; town 29/29. [Work log](worklogs/claude/20261226-claude-v1-town-053.md).
+
+<!-- change: 20261227-claude-v1-s3-054 -->
+### 20261227-claude-v1-s3-054 — one back pattern: the monster sheet's steps join the back stack; their in-page Back hides under the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). K1 Phase 3.1, relayed by I1. Back closes the step, then the sheet. Gates: tsc 0; vitest 4,002 passed, 0 failures. [Work log](worklogs/claude/20261227-claude-v1-s3-054.md).
