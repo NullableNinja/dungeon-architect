@@ -271,7 +271,7 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
   const nowEl = <Cell label="Now" goal={nowCell} sub={nowCell.detail} onClick={() => (first ? run(first) : go(goals.now.go))} />;
   const todayEl = isUnlocked(company, 'daily_briefing') && <Preview company={company} id="daily_briefing"><Cell label="Today" goal={goals.today} sub={todaySub} onClick={() => go(goals.today.go)} /></Preview>; /* v0.8 rollout; v0.9.2 R-051 */
   const longEl = long && <Cell label="Long" goal={long} sub={long.detail} onClick={() => go(long.go)} />;
-  const briefingDrawer = <Drawer open={briefing} onClose={() => setBriefing(false)} title="Daily Shift Briefing">
+  const briefingDrawer = <Drawer open={briefing} onClose={() => setBriefing(false)} title="Briefing">
     <DailyBriefingPanel company={company} act={act} today={today} />
   </Drawer>;
   const nextList = <NextStepButton first={first} load={loadSteps} onRun={run} />; /* v1.0 W4 R-049: a self-contained mount (the nav overhaul can move it) */

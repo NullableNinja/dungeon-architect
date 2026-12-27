@@ -112,8 +112,8 @@ async function walkTabs(app, info, prefix) {
   await checkScreen(app, info, `${prefix}-settings`);
   await button(settings, 'Done').tap();
   await expect(settings).toBeHidden();
-  await openDrawer(app, info, prefix, 'Daily Shift Briefing', button(page, /^today[’']s briefing/i), {
-    optional: 'Home did not offer the Daily Shift Briefing button for this save.',
+  await openDrawer(app, info, prefix, 'Briefing', button(page, /^today[’']s briefing/i), {
+    optional: 'Home did not offer the Briefing button for this save.',
   });
 
   await selectRoom(page, 'Crew');
@@ -183,10 +183,10 @@ async function backAndEscape(app, info) {
   await expect(help).toBeVisible();
   await page.goBack();
   await expect(help).toBeHidden();
-  await expect(roomTitle(page)).toHaveText('Gear');
+  await expect(roomTitle(page)).toHaveText('Blacksmith');
   // Then up one level at a time: Gear → Company HQ (where it was opened) → the Town (the phone's Back, then Escape).
   await page.goBack();
-  await expect(roomTitle(page)).toHaveText('Company HQ');
+  await expect(roomTitle(page)).toHaveText('Head Office');
   await page.keyboard.press('Escape');
   await expect(roomTitle(page)).toHaveText('Town');
   await checkScreen(app, info, 'back-done');
