@@ -14,13 +14,14 @@ import { premisesHalf, rivalOf } from '../../engine/siteVisitRivals';
 import { STAND_INS } from './standIns';
 import { eventById } from '../../engine/siteVisitEvents';
 import { v05File } from '../artFiles';
+import { portraitStage, type PortraitPanel, type PortraitStage } from '../../engine/artLibrary';
 
 /**
  * v2 (docs/58 §3.2): the rival's premises by day half, drawn from the biome library's stages (standIns.ts). Room `i`
  * of the walk covers the days whose step lands in it; the day-30 room is the CEO's (the biome's final stage). Each room
  * hangs one of the rival's department signs.
  */
-export function roomUrl(i: number, chapter: number): { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number } } {
+export function roomUrl(i: number, chapter: number): { url: string | undefined; sign: string; biome: string; plate?: { x: number; y: number }; portrait?: PortraitStage } {
   const r = rivalOf(chapter);
   // The days whose walk ends inside room i (day d stands at (d − 1) × DAY_W).
   const first = Math.ceil((i * ROOM_W) / DAY_W) + 1, last = Math.ceil(((i + 1) * ROOM_W) / DAY_W);
@@ -33,10 +34,15 @@ export function roomUrl(i: number, chapter: number): { url: string | undefined; 
   for (let d = first; d <= last; d++) if (d % VISIT.bossDay === 0) ceo = true;
   const kind = ceo ? STAND_INS.ceoRoom : kinds[i % kinds.length]!;
   const signs = r.signs.slice(half * 4, half * 4 + 4);
+  const sign = ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception';
+  // PS1+ (portrait stages): a premises with portrait panels draws them (walk_n, the CEO's office); the 960×640 stages stand in until its batch lands.
+  const panel: PortraitPanel | undefined = ceo ? 'ceo' : /^walk_[1-4]$/.test(String(kind)) ? kind as PortraitPanel : undefined;
+  const portrait = panel ? portraitPanel(biome, panel) : undefined;
+  if (portrait) return { url: portrait.url, sign, biome, portrait: portrait.meta };
   const url = stageUrl(biome, kind) ?? stageUrl(biome, kinds[0]!);
   // A CA-1 walk panel draws a blank sign plate: the sign hangs on it (fixes-004).
   const n = /^walk_(\d)$/.exec(String(kind))?.[1], at = n && url ? STAND_INS.plates[biome]?.[Number(n) - 1] : undefined;
-  return { url, sign: ceo ? 'Corner Office' : signs[i % signs.length] ?? 'Reception', biome, ...(at ? { plate: { x: at[0], y: at[1] } } : {}) };
+  return { url, sign, biome, ...(at ? { plate: { x: at[0], y: at[1] } } : {}) };
 }
 /**
  * The sign's place on a walk panel's plate (CSS variables read by siteVisit.css's .sv-sign). A room draws its 960×640
@@ -50,8 +56,31 @@ export function signStyle(plate: { x: number; y: number }): Record<string, strin
   return { '--sv-sign-left': `${(plate.x * k).toFixed(1)}px`, '--sv-sign-top': `max(30px, calc(100% - ${up}px))`, '--sv-sign-shift': '-50%', '--sv-sign-tilt': '0deg',
     '--sv-chain': `clamp(0px, calc(30px + ${up}px - 100cqh), 14px)` };
 }
+/** A portrait panel's runtime file and metadata (stages/portrait/<biome>-<panel>.webp), or undefined until it lands. */
+export function portraitPanel(biome: string, panel: PortraitPanel): { url: string; meta: PortraitStage } | undefined {
+  const meta = portraitStage(biome, panel), url = v05File('stages/portrait', `${biome}-${panel}`);
+  return meta && url ? { url, meta } : undefined;
+}
+/**
+ * A portrait room's CSS variables (siteVisit.css `.sv-room[data-portrait]`): the panel draws `cover`, bottom-anchored, in a
+ * 585 px room, so it scales by s = max(585 / w, room height / h). The sign hangs on the plate's centre and the floor row
+ * sits (h − floorY) × s above the room's bottom; the scene reads `--sv-floor-row` to stand the sprites on it.
+ */
+export function portraitStyle(p: PortraitStage): Record<string, string> {
+  const vars: Record<string, string> = { '--sv-pw': String(p.w), '--sv-ph': String(p.h) };
+  if (p.plate) {
+    const cx = p.plate.x + p.plate.w / 2, cy = p.plate.y + p.plate.h / 2;
+    Object.assign(vars, { '--sv-plate-dx': String(cx - p.w / 2), '--sv-plate-up': String(p.h - cy) });
+  }
+  return vars;
+}
 /** The secret room's art (a Bullseye door): the premises' own secret panel (CA-1 to CA-5), else the sewer's (standIns.ts). */
 export const secretRoomUrl = (biome?: string) => (biome ? stageUrl(biome, STAND_INS.secretRoom.kind) : undefined) ?? stageUrl(STAND_INS.secretRoom.kit, STAND_INS.secretRoom.kind);
+/** The secret room as a room: the premises' portrait secret panel (PS1+), else the 960×640 secret stage. */
+export function secretRoom(biome?: string): { url: string | undefined; portrait?: PortraitStage } {
+  const p = biome ? portraitPanel(biome, 'secret') : undefined;
+  return p ? { url: p.url, portrait: p.meta } : { url: secretRoomUrl(biome) };
+}
 /** The room a day ends in: rooms are 585 px wide and the world walks 270 px a day. */
 export const ROOM_W = 585, DAY_W = 270;
 
