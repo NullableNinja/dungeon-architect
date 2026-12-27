@@ -11874,6 +11874,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - New `tests/goNav.ts`: rooms open from the Town button and a building card. v10-navigation gains GO counterparts and keeps 3 legacy-bar tests pinned to goBar off. The e2e `GO_BAR` reads features.ts. raid-room's stopgap and a11y's scroll-clear follow the lead's ruling.
 - **Gates:** tsc 0; vitest 3908 passed, 0 failed (it was 14 failed on 02997415). [Work log](worklogs/claude/20261227-claude-v1-k1-036.md).
 
+<!-- change: 20261227-codex-c2-001 -->
+### 20261227-codex-c2-001 — C2 rival ladder catalog
+- Date: 2026-12-27 UTC. Actor: Codex. Owned on `codex/c2` for review by Claude on `claude/v1-build`. Scope covers `src/v04/content/rivalLadder/` and `tests/rival-ladder-content.test.ts`.
+- Added the ten classifications and 100 firms in ladder order, with 200 biome premises, 800 signs, 100 CEOs, 300 dialogue lines and 100 firm milestones. Data follows the current classification names and the corporate dark-fantasy voice.
+- Added checks for class and firm order, schema, uniqueness, biome coverage and display limits. E9 and S5 own runtime integration. [Work log](worklogs/codex/20261227-codex-c2-001.md).
+
 <!-- change: 20261227-claude-leapfrog-gate-001 -->
 ### 20261227-claude-leapfrog-gate-001 — Doc 43: the leapfrog villain gate, character scale, names v2, three acts
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Four decision rows: the Market Research clearance for the next frontier dungeon under leapfrog (lead ruling from E9 and Q2's sims, pending Tommy's confirmation), true character scale, names v2, and Tommy's three-act structure. Docs only. [Work log](worklogs/claude/20261227-claude-leapfrog-gate-001.md).
@@ -12856,3 +12862,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-c4-001 -->
 ### 20261227-codex-c4-001 — C4: Android packaging gate
 - Date: 2026-12-27 UTC. Actor: Codex. Added the pinned Capacitor Android debug build and a disposable-emulator save relaunch check on `codex/c4`. `assembleDebug` produced a 61,859,789-byte APK. Package identity, archive integrity and the packaged web entry passed verification. Android save persistence awaits an emulator. [Work log](worklogs/codex/20261227-codex-c4-001.md).
+
+<!-- change: 20261227-codex-c2-sync-001 -->
+### 20261227-codex-c2-sync-001 — Sync the C2 checkpoint with Doc 43
+- Date: 2026-12-27 UTC. Actor: Codex. Merged the documentation-only v1-build revision `8665e93d` into `codex/c2`, preserving both histories. C2 scope and level ordering stay within the approved queue contract. [Work log](worklogs/codex/20261227-codex-c2-sync-001.md).
