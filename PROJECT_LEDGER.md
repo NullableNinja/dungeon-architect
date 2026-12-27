@@ -10656,3 +10656,12 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-042 -->
 ### 20261226-claude-v1-town-042 — merge `claude/v1-build` (K1's GO bar, S6's one-name sweep, S4/S5 pages) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. `routes.ts`: my Post idle row is kept, and theirs is taken for Trial shifts (its new alias). Gates: tsc 0; nav-depth and town tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-042.md).
+
+<!-- change: 20261226-claude-v1-town-043 -->
+### 20261226-claude-v1-town-043 — Town hub: never a blank card (Open); the whole card opens its building; distinct street labels
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's two fixes from the live preview.
+- A card with nothing to do now shows Open, which opens its building, so the Monster Mixer is never blank.
+- The whole card opens the building, padding included; only its own buttons do something else.
+- The street's facades are named "Go into …" (the one in the middle) or "Walk to …", so they no longer share the card's name.
+- town.e2e reads the room title "Blacksmith" (S6's rename).
+- Gates: tsc 0; vitest 3,841 passed; town e2e 6/6. The tabs and a11y "Gear" failures reproduce on v1-build itself and are reported to I1. [Work log](worklogs/claude/20261226-claude-v1-town-043.md).
