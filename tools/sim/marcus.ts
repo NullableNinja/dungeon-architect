@@ -12,7 +12,8 @@
  */
 import { addXp } from '../../src/v04/engine/actions';
 import { newCompany, type CompanyState } from '../../src/v04/engine/company';
-import { claimIncome, dungeonOf } from '../../src/v04/engine/dungeon';
+import { claimIncome, dungeonOf, hireManager as q2HireManager } from '../../src/v04/engine/dungeon';
+import { managerCost as q2ManagerCost } from '../../src/v04/engine/data05';
 import { claimObjective, ensureDaily, objectiveDone } from '../../src/v04/engine/daily';
 import { BUYOUT, buyoutShares, deepestCleared, investorBuyout, partnerRules } from '../../src/v04/engine/buyout';
 import { FEATURE_UNLOCKS, isEarned } from '../../src/v04/engine/unlocks';
@@ -137,7 +138,11 @@ export function drive(seed: string, o: DriverOptions): DriverResult {
 }
 const IN_KINDS = new Set<string>(GOLD_IN);
 function driveRun(seed: string, o: DriverOptions): DriverResult {
-  const opts = simOptions(o.sim ?? {});
+  // Q2 (Tommy 2026-12-27, "crew stays after a clear"): Q2_CREW_STAYS=1 makes every driven run keep each crew where it was
+  // first posted (the sim's `sticky` policy), with the Basement's supervisor granted free at the D1 clear, so the LONG
+  // guards can be read under the change. Unset: unchanged.
+  const crewStays = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.Q2_CREW_STAYS === '1';
+  const opts = simOptions(crewStays ? { ...(o.sim ?? {}), crew: 'sticky' } : (o.sim ?? {}));
   const schedule = o.schedule ?? CONTINUOUS;
   let c = newCompany(seed, 0);
   let active = 0; // seconds of active play
@@ -213,6 +218,7 @@ function driveRun(seed: string, o: DriverOptions): DriverResult {
     peek();
     if (result.won) wins += 1;
     o.onRaid?.(c, n, result.won, active / 3600);
+    if (crewStays && !c.raid) { const d1 = c.dungeons.find(d => d.n === 1); if (d1?.cleared && !d1.manager) c = q2HireManager({ ...c, gold: c.gold + q2ManagerCost(1) }, 1, real); } // Pip, free at the D1 clear
     if (o.between && !c.raid) { const t = o.between(c, { h: active / 3600, real }); if (t) { c = t.company; active += t.seconds; real += t.seconds * 1000; peek(); } }
     if (c.lastOutcome?.milestoneCrate) ev('reward', `milestone crate D${n} (${c.lastOutcome.milestoneCrate.raids} raids)`); // v0.10.3
     losses = n === frontier.n ? (result.won ? 0 : losses + 1) : Math.max(0, losses - 2);

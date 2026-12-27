@@ -13418,3 +13418,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-083 — Q2: Blacksmith chest cap (K1 1264e385) does not starve early gear: clear times within noise, Clear 3 rare+ share 0.33→0.28
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-083.md).
+
+<!-- change: 20261227-claude-v1-q2-084 -->
+### 20261227-claude-v1-q2-084 — Q2: crew stays after a clear: study (D1–D8 +1–11% today, +6–25% v2, no stall) and a Q2_CREW_STAYS driver switch; propose freeHires 5→10 for v2 D2–D3
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-084.md).
