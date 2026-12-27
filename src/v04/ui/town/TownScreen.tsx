@@ -120,9 +120,12 @@ const HubCardView = memo(function HubCardView({ h, here, ready, onOpen, onAct }:
       <span className="tw-card-copy"><b className="tw-name">{h.name}</b><span className="tw-st">{ready ?? h.status}</span></span>
       {h.badge > 0 && <span className="tw-pip"><span aria-hidden="true">{h.badge}</span><span className="ds-sr">, {h.badge} waiting</span></span>}
     </button>
-    {h.action && <KitButton variant={h.action.kind === 'defend' ? 'primary' : h.action.kind === 'run' ? 'buy' : 'secondary'} className="tw-act" data-act={h.id}
-      data-town-collect={h.action.kind === 'run' && h.action.label === 'Collect' ? '' : undefined}
-      onClick={e => onAct(h, h.action!, e.currentTarget)}>{actionText(h.action)}</KitButton>}
+    {(h.action || h.chip) && <div className="tw-acts">
+      {h.action && <KitButton variant={h.action.kind === 'defend' ? 'primary' : h.action.kind === 'run' ? 'buy' : 'secondary'} className="tw-act" data-act={h.id}
+        onClick={e => onAct(h, h.action!, e.currentTarget)}>{actionText(h.action)}</KitButton>}
+      {h.chip && <button type="button" className="tw-chip ds-press" data-town-collect={h.chip.label === 'Collect' ? '' : undefined}
+        onClick={e => onAct(h, h.chip!, e.currentTarget)}><span>{h.chip.label}</span> <b>{h.chip.price}</b></button>}
+    </div>}
   </article>;
 });
 

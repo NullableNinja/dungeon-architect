@@ -10476,3 +10476,10 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-038 -->
 ### 20261226-claude-v1-town-038 — merge `claude/v1-build` (Q3's route table, S5's Board Meeting tab) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Only the ledger conflicted, and both sides are kept. Gates: tsc 0; nav-depth and town tests pass. [Work log](worklogs/claude/20261226-claude-v1-town-038.md).
+
+<!-- change: 20261226-claude-v1-town-039 -->
+### 20261226-claude-v1-town-039 — Town hub: Defend/Resume always leads on Dungeons (Collect a quiet chip); the route table's S7 rows flipped
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's rulings.
+- On the Dungeons card, Resume or Defend is always the primary, and waiting takings are a small outlined "Collect 63.7K" chip beside it.
+- Q3's `src/v04/ui/nav/routes.ts`: the six cards carry their actions; Post idle and Equip best are 0 taps from Town. The Town sign "Buyout" is now "Investor Buyout".
+- Gates: tsc 0; vitest 3,804 passed; town, a11y and nav-depth e2e pass on phone and small. [Work log](worklogs/claude/20261226-claude-v1-town-039.md).

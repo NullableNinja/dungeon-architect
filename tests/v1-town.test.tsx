@@ -38,7 +38,7 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
     expect(BUILDINGS.map(b => `${b.district}:${b.name}`)).toEqual([
       'main:Dungeons', 'main:Tavern', 'main:Branch Offices', 'main:Endless Dungeon', 'main:Competitor Analysis', 'main:Head Office', 'main:Events', 'main:Memo from the Board', 'main:HR',
       'industrial:Forge', 'industrial:Treasury', 'industrial:Store', 'industrial:Temp Agency', 'industrial:Occupational Health',
-      'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Buyout',
+      'uptown:Bestiary', 'uptown:Boardroom', 'uptown:Careers', 'uptown:Investor Buyout',
     ]);
   });
   it('every place opens an existing screen (the planned clinic has none yet)', () => {
@@ -167,10 +167,13 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
       expect(h.badge, h.id).toBe(homeTodo + h.links.reduce((n, l) => n + l.todo, 0));
     }
   });
-  it('the one-tap actions: Collect / Defend / Resume on Dungeons, Equip best, Level up best or Train ×Max, Claim', () => {
+  it('the one-tap actions: Defend / Resume on Dungeons (Collect a chip, never the primary), Equip best, Level up best or Train ×Max, Claim', () => {
     const c = load('3h'); const now = Date.now();
-    const d = hub(c, 'dungeons', now).action!;
-    expect(awaySummary(c, now).meaningful ? d.label : 'Collect').toBe('Collect');
+    const dc = hub(c, 'dungeons', now);
+    expect(dc.action!.label).not.toBe('Collect'); // the lead: Resume or Defend leads
+    expect(awaySummary(c, now).meaningful).toBe(true);
+    expect(dc.chip).toMatchObject({ kind: 'run', label: 'Collect' });
+    expect(hub({ ...c, raid: { dungeon: 2, turn: 3 } } as unknown as CompanyState, 'dungeons', now).chip).toBeUndefined();
     expect(hub({ ...c, raid: { dungeon: 2, turn: 3 } } as unknown as CompanyState, 'dungeons', now).action).toMatchObject({ kind: 'defend', label: 'Resume' });
     const calm = { ...c, lastAway: now } as CompanyState; const a = hub(calm, 'dungeons', now).action!;
     expect(['Defend', 'Resume'].includes(a.label) || a.kind !== 'defend').toBe(true);

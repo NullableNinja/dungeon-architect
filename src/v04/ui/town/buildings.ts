@@ -210,7 +210,7 @@ export const BUILDINGS: readonly Building[] = [
   { id: 'training', name: 'Careers', district: 'uptown', target: { room: 'crew' }, prepare: () => requestCrew('careers'), feature: 'careers', // Crew, filtered to career-ready
     state: c => { const n = c.monsters.filter(m => !m.career && m.level >= CAREER_UNLOCK_LEVEL).length;
       return { status: n ? `${plural(n, 'career')} to choose` : 'No careers to choose', count: n ? `${n} ready` : undefined, frames: { desks: n ? 2 : 1 } }; } },
-  { id: 'shareholders', name: 'Buyout', district: 'uptown', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
+  { id: 'shareholders', name: 'Investor Buyout', district: 'uptown', target: { room: 'company', company: 'buyout' }, feature: 'buyout',
     state: c => { const s = buyoutShares(c);
       return { status: s > 0 ? `Offer: ${plural(s, 'partner')}` : 'No offer yet', frames: { frames: 1 + Math.min(2, c.buyouts ?? 0) } }; } }, // a portrait per buyout
 ];
