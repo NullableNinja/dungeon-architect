@@ -13778,3 +13778,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-lead-towncompact`.
 - docs/94 gains R2G: #149 (wide fallback, 75 panels), #152/#162 (restack), #157 (15 double-exposed icons), #146 (19 v0.4 sprites to repaint fit-to-box), and #154 (`stamp_confidential`, `stamp_past_due`), each with asset IDs and the exact fix. No GitHub comments.
 - Evidence: asset lists from the PR diffs; the review in 20261227-claude-v1-a1-041. [Work log](worklogs/claude/20261227-claude-v1-a1-042.md).
+
+<!-- change: 20261227-claude-v1-a1-043 -->
+### 20261227-claude-v1-a1-043 — A1: docs/94 T5: 5:6 full-height Town facades for the compact Town; BL1 paints on the same canvas
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-lead-towncompact`.
+- T5 asks ChatGPT for 750×900 versions of elevator, mixer, tavern, forge, headoffice, memo, store and events. It keeps the identity, ground line and lit/cel layers; the sign sits in the top third; street and alley detail fills the extra width. BL1's canvas rule now uses T5's canvas.
+- Evidence: canvases and layers from claude/v1-a1's Town manifest. [Work log](worklogs/claude/20261227-claude-v1-a1-043.md).

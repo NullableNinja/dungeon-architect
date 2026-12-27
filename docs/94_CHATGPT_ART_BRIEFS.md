@@ -1,4 +1,4 @@
-# 94 — ChatGPT art briefs: Row 2 fixes (R2F, R2G) and building levels (BL1, BL2)
+# 94 — ChatGPT art briefs: Row 2 fixes (R2F, R2G), full-height Town facades (T5) and building levels (BL1, BL2)
 
 Lead: Claude. Target branch for every PR: `claude/v1-a1`. Same rules as Row 2: run the art processor, bake the paper outline (`tools/bake-paper-outline.py`, then `--check`), pass the library validators in strict mode, keep filenames and asset IDs, one contact sheet per PR in `docs/proposals/`.
 
@@ -13,13 +13,44 @@ Row 2 is approved. These four fixes are what Tommy and the lead flagged on the 3
 | 3 | **Gems** resource icon (UI kit, from #113) | The new teal is too close to the teal Soul wisp | Move gems to a clearly separate hue (back toward pink/magenta), matte finish. |
 | 4 | Bestiary **CONFIDENTIAL** stamp: `art-source/bestiary-library/folder_classified.png` (from #134) | Embossed version is hard to read | Make it a legible ink stamp (red or dark ink), still papercraft. |
 
+
+## T5 — full-height Town facades (one PR)
+
+The compact Town ([doc 93](93_TOWN_COMPACT.md); S7's `claude/v1-town` at `e3dabbef`) shows one facade at a time in a hero band of about **5:6** (width:height). Today's facades are about 2:3 (560–680 × 900), so they letterbox at about 300 px wide on a 390 px phone. Repaint each one at 5:6, full height.
+
+| Building (tab) | Asset id, `art-source/town-library/<id>/` | Today's canvas | Layers to keep |
+|---|---|---|---|
+| Dungeons | `elevator` | 560×900 | base, lit, `dial` cels |
+| Monster Mixer | `mixer` | 600×900 | base, lit |
+| Tavern | `tavern` | 680×900 | base, lit, `smoke` cels |
+| Blacksmith (Forge) | `forge` | 680×900 | base, lit, `sparks` and `smoke` cels |
+| Head Office | `headoffice` | 640×900 | base, lit, `flag` cels |
+| Notice Board | `memo` | 600×900 | base, lit, `notes` cels |
+| Store | `store` | 600×900 | base, lit |
+| Events | `events` (#144, new) | 600×900 | base, lit, `shred` cels |
+
+- **Canvas:** **750×900** (5:6) for every facade, at the same pixel scale as today's masters. The ground line stays where it is today (the door sill on the same row), so the building stands on the street at the same height.
+- **Same building:** keep each building's identity, silhouette, palette, door, emblem and windows. It must read as the same place, not a redesign. The main building stays centred and roughly today's size.
+- **The sign:** fully visible in the **top third** of the canvas and never cropped. Keep it where it sits on today's facade, or raise it into the top third if it sits lower.
+- **The extra width (about 70–190 px):** fill it with neighbouring **street and alley detail** in the same matte papercraft. Use the edges of the adjacent buildings, a lamp post, crates, a drainpipe, a side alley, steps or bunting. Keep it quieter and darker than the building, so the eye stays on the facade, and avoid a second sign or a competing focal point.
+- **Layers:**
+  - Repaint the **lit** layer to the new canvas: a full painted lit facade, as today, including any lit windows in the side detail.
+  - Every animated part keeps its name and frame count, re-placed on the new canvas.
+  - Update the manifest rows: `w`/`h`, the `door` and `emblem` boxes, the `lit` box and each part's box.
+- **Files and names:** keep the asset ids and filenames (`<id>-base.png`, `<id>-lit.png`, `<id>-<part>-<n>.png`) and replace today's masters in place. The runtime WebPs and `artLibrary.json` come from A1's processor; don't hand-edit them.
+- **Checks:**
+  - `python3 -I art-source/town-library/validate.py --strict`, plus the per-batch checks. A1 updates the validator's canvas inventory to 750×900 for these eight ids when the PR lands.
+  - The art processor, the paper-outline bake and its `--check`.
+  - One contact sheet, `docs/proposals/t5-facades.webp`, showing each facade old vs new, unlit and lit, and in a 390×(390×6/5) phone crop.
+- **BL1** (below) now paints its stages on this 750×900 canvas too.
+
 ## BL1 — building facade stages (two PRs)
 
 Spec: [doc 92 — building levels](https://github.com/NullableNinja/dungeon-architect/blob/claude/v1-lead-buildings/docs/92_BUILDING_LEVELS.md) (its gold figures are superseded by Q2's pot table; the art section stands) and [doc 93 — compact Town](93_TOWN_COMPACT.md), whose hero band now shows one facade at nearly full screen.
 
 Each of the six Town buildings gets **three visual stages**: **Lv 1–2** (today's look, run-down start-up), **Lv 3–4** (expanded: an extra storey or wing, better sign, more lights), **Lv 5** (flagship: grand, gilded, clearly the best building on the street).
 
-- **Canvas:** identical canvas size, ground line and sign position to the building's current master in `art-source/town-library/<building>/`, so swapping stages never shifts the street. The sign stays fully visible (doc 93 never crops it).
+- **Canvas:** the **5:6 full-height canvas from T5 below (750×900)**, with the same ground line and sign position as that building's T5 facade, so swapping stages never shifts the hero band. The sign stays fully visible in the top third (doc 93 never crops it). Paint the T5 facade first; the Lv 1–2 stage *is* the T5 facade.
 - **Layers:** keep the current layer set per building (base, lit, and any motion cels such as the Forge's smoke and sparks), one set per stage.
 - **Names:** `<building>-base.png` stays Lv 1–2; add `<building>-l3-base.png` / `-l3-lit.png` and `<building>-l5-base.png` / `-l5-lit.png` (plus cels with the same suffix).
 - **Split:**
