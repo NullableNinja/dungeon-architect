@@ -13417,3 +13417,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-row2-ui-w2-sync-001 — Merge the current HUD batch into ranks and rewards
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Preserved both histories, source and runtime art, and cache records.
 - [Work log](worklogs/codex/20261227-codex-row2-ui-w2-sync-001.md).
+
+<!-- change: 20261227-codex-row2-ui-supervisors-raider-001 -->
+### 20261227-codex-row2-ui-supervisors-raider-001 — Row 2 supervisors and Hostile Takeover
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted six original supervisor busts and the Hostile Takeover two-pose master on `codex/row2-ui-supervisors-raider` above #123.
+- The stock UI validator passed all lossless source/runtime pairs. The two raider poses keep the y225 baseline and 190 px height. [Work log](worklogs/codex/20261227-codex-row2-ui-supervisors-raider-001.md).
