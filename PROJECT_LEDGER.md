@@ -13400,3 +13400,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-row2-landscape-1-sync-001 — Synchronize the first Row 2 landscape wave to A1
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-1` into `claude/v1-a1`.
 - Merged A1 `b0fa028a` with a ledger-only reconciliation. The fifteen source and runtime stages are byte-for-byte identical to `1b9a05a8`. [Work log](worklogs/codex/20261227-codex-row2-landscape-1-sync-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-2-001 -->
+### 20261227-codex-row2-landscape-2-001 has Repaint 15 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-2` into `codex/row2-landscape-1`.
+- Repainted 15 registered stage slots across The Server Pits, Inhuman Resources, The Brand Pit, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 48 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-2-001.md).
