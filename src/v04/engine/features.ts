@@ -35,7 +35,7 @@ export const FEATURES = {
   rivalLadder: P,
   /** K1, the navigation case study Phase 1: the ‹ Back · GO · Town bar in place of the tab bar (pending Tommy's approval). */
   goBar: P,
-  /** A1 (Tommy, 2026-12-27): characters at true relative heights (content/sizes.json) where a caller asks for `trueScale`. */
+  /** A1 (Tommy, 2026-12-27): characters at true relative heights (content/looks/sizes.json) where a caller asks for `trueScale`. */
   trueScale: P,
 };
 export type FeatureId = keyof typeof FEATURES;

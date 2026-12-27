@@ -8,7 +8,7 @@ This section follows the prompt Tommy gave ChatGPT on 2026-12-27; where they dif
 
 - **Each frame is a 768 × 768 canvas.** A look is one RGBA PNG strip of two frames, **1536 × 768**: the **idle** frame (x 0–767), then the **action** frame (x 768–1535). Both face the way the look faces today: heroes face left, monsters face right.
 - **Feet at y = 720** in both frames. The lowest painted pixel (feet, tail tip, slime base) sits on it. A floating creature's lowest point sits `hover` × 420 px above it.
-- **A human adventurer is 420 px tall** (±10%), from floor to crown. Everyone else is drawn at their size from `src/v04/content/sizes.json`:
+- **A human adventurer is 420 px tall** (±10%), from floor to crown. Everyone else is drawn at their size from `src/v04/content/looks/sizes.json`:
 
 | Size | Factor | Painted height | Who (today's table; Tommy may tune it) |
 |---|---|---|---|
@@ -43,7 +43,7 @@ This section follows the prompt Tommy gave ChatGPT on 2026-12-27; where they dif
 
 > Copy-paste prompt: "Redraw Dungeon Architect's characters at true scale, batch CS<N>, exactly as
 > `art-source/character-scale/CHARACTERS.md` says: each look an RGBA 1536 × 768 strip (idle, action) on the floor line
-> y = 720 (each frame 768 × 768), a human 420 px tall and every other type at its size factor (huge up to about 690) from `src/v04/content/sizes.json`, the same paper
+> y = 720 (each frame 768 × 768), a human 420 px tall and every other type at its size factor (huge up to about 690) from `src/v04/content/looks/sizes.json`, the same paper
 > row-2 papercraft texture, top-left light and approved costumes, detail scaled to body size, a lineup sheet first for
 > Tommy, no white edge (the pipeline bakes it), no text. Name each file after the existing
 > look it replaces, write the manifest, run the processor and the outline bake, pass

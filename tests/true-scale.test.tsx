@@ -1,9 +1,9 @@
 // trueScale (A1, Tommy 2026-12-27): characters at true relative heights instead of fit-to-box, behind the `trueScale`
-// switch. Checks the size table (content/sizes.json), the look measurements the art processor writes
+// switch. Checks the size table (content/looks/sizes.json), the look measurements the art processor writes
 // (engine/lookMetrics.json), the geometry, and that MonsterSprite / CharacterSprite change only when a caller asks.
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import sizes from '../src/v04/content/sizes.json';
+import sizes from '../src/v04/content/looks/sizes.json';
 import metrics from '../src/v04/engine/lookMetrics.json';
 import { CLASS_IDS, MONSTER_IDS } from '../src/v04/engine/types';
 import { MONSTER_LOOKS as LOOKS } from '../src/v04/engine/monsterLooks';

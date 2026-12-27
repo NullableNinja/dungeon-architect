@@ -1,12 +1,12 @@
 /**
  * trueScale drawing (Tommy 2026-12-27; switch `trueScale`). Loaded lazily by ui/art05.tsx the first time a caller asks
- * for true scale with the switch on, so this module, engine/trueScale.ts, content/sizes.json and
+ * for true scale with the switch on, so this module, engine/trueScale.ts, content/looks/sizes.json and
  * engine/lookMetrics.json stay out of the entry chunk (perf budget).
  *
  * The caller's square box stays the layout box; the strip is drawn inside it at a fixed px per height unit,
  * bottom-anchored on the box floor and centred, with no fit-to-box. The unit is the container's `--true-human` (a human
  * adventurer's height in px, default 96px): a slime is drawn 0.45 of it, an ogre 1.4, a dragon 1.8
- * (src/v04/content/sizes.json), measured from where the art sits in its cell (engine/lookMetrics.json). Tall creatures
+ * (src/v04/content/looks/sizes.json), measured from where the art sits in its cell (engine/lookMetrics.json). Tall creatures
  * overflow the top of the box.
  */
 import type { CSSProperties } from 'react';

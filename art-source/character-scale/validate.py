@@ -3,7 +3,7 @@
 
 Each look is one RGBA PNG strip, 1536 × 768: the idle cell (x 0–767) and the action cell (x 768–1535), drawn on the
 shared floor line y = 720 with a human adventurer 420 px tall and everyone else at their size factor
-(src/v04/content/sizes.json: tiny 0.45 ≈ 190 px, small 0.7 ≈ 295, medium 1.0 = 420, large 1.4 ≈ 590, huge 1.8 capped at
+(src/v04/content/looks/sizes.json: tiny 0.45 ≈ 190 px, small 0.7 ≈ 295, medium 1.0 = 420, large 1.4 ≈ 590, huge 1.8 capped at
 693, which keeps the edge margin; the game applies the factor from the measured art, so the cap does not change its size;
 a hovering creature's lowest point sits `hover` × 420 above the floor).
 
@@ -93,7 +93,7 @@ def validate(batch=None):
     manifest = json.loads((LIBRARY / 'manifest.json').read_text(encoding='utf-8'))
     assert set(manifest) == {'schemaVersion', 'library', 'entries'}, 'invalid manifest keys'
     assert manifest['schemaVersion'] == 1 and manifest['library'] == 'character-scale', 'invalid manifest header'
-    sizes = load_json('src/v04/content/sizes.json')
+    sizes = load_json('src/v04/content/looks/sizes.json')
     looks = known_looks()
     entries = manifest['entries']
     order = []

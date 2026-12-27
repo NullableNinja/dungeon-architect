@@ -2,14 +2,14 @@
  * trueScale (Tommy, 2026-12-27): characters at their true relative heights instead of fit-to-box, behind the `trueScale`
  * switch. Today every MonsterSprite and CharacterSprite fills its box, so a slime and an ogre render the same size.
  *
- * - `src/v04/content/sizes.json`: each monster id and hero class has a size class (tiny 0.45, small 0.7, medium 1.0,
+ * - `src/v04/content/looks/sizes.json`: each monster id and hero class has a size class (tiny 0.45, small 0.7, medium 1.0,
  *   large 1.4, huge 1.8 of a human adventurer's height) and, for floating creatures, a `hover` lift;
  * - `src/v04/engine/lookMetrics.json` (written by tools/process-v05-art.py): where each look's art sits in its idle cell,
  *   [top, bottom] as fractions of the cell height, so today's fit-to-box art scales correctly too.
  *
  * Pure data and maths; the drawing lives in ui/art05.tsx (`trueScaleStyle`).
  */
-import sizes from '../content/sizes.json';
+import sizes from '../content/looks/sizes.json';
 import metrics from './lookMetrics.json';
 
 export type SizeClass = 'tiny' | 'small' | 'medium' | 'large' | 'huge';

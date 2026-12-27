@@ -47,9 +47,9 @@ def figure(height: int, floor: int = FLOOR, left: int = 260, colour=(150, 90, 60
 
 def write_tree(tree: Path, strips: dict, entries: list):
     (tree / 'src' / 'v04' / 'engine').mkdir(parents=True, exist_ok=True)
-    (tree / 'src' / 'v04' / 'content').mkdir(parents=True, exist_ok=True)
+    (tree / 'src' / 'v04' / 'content' / 'looks').mkdir(parents=True, exist_ok=True)
     shutil.copy(REPO / 'src' / 'v04' / 'engine' / 'types.ts', tree / 'src' / 'v04' / 'engine' / 'types.ts')
-    shutil.copy(REPO / 'src' / 'v04' / 'content' / 'sizes.json', tree / 'src' / 'v04' / 'content' / 'sizes.json')
+    shutil.copy(REPO / 'src' / 'v04' / 'content' / 'looks' / 'sizes.json', tree / 'src' / 'v04' / 'content' / 'looks' / 'sizes.json')
     (tree / 'src' / 'v04' / 'engine' / 'appearances.json').write_text(json.dumps({'knight': ['knight_a_01']}))
     (tree / 'src' / 'v04' / 'engine' / 'monsterLooks.json').write_text(json.dumps({'monsters': {'ogre_bouncer': ['ogre_bouncer_a_01']}, 'staff': [], 'hints': {}}))
     lib = tree / 'art-source' / 'character-scale'

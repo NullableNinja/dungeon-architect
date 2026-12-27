@@ -1,7 +1,7 @@
 // Look presentation (Tommy, 2026-12-27; A1): every hero look, monster look and office-staff look says how its art reads,
-// f / m / n, so names and titles can match the art (content/lookPresentation.json).
+// f / m / n, so names and titles can match the art (content/looks/presentation.json).
 import { describe, expect, it } from 'vitest';
-import presentation from '../src/v04/content/lookPresentation.json';
+import presentation from '../src/v04/content/looks/presentation.json';
 import appearances from '../src/v04/engine/appearances.json';
 import monsterLooks from '../src/v04/engine/monsterLooks.json';
 

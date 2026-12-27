@@ -168,7 +168,7 @@ const stripVars = (url: string, pose: Pose): CSSProperties => ({ ['--strip' as s
 /**
  * trueScale (Tommy 2026-12-27, switch `trueScale`): characters at true relative heights where a caller passes
  * `trueScale` (Competitor Analysis actors, the battle view, the raid board's standing sprites); cards and portraits keep
- * fit-to-box. The drawing and its data (ui/trueScaleSprite.tsx, engine/trueScale.ts, content/sizes.json,
+ * fit-to-box. The drawing and its data (ui/trueScaleSprite.tsx, engine/trueScale.ts, content/looks/sizes.json,
  * engine/lookMetrics.json) load lazily on the first such sprite, so none of it is in the entry chunk; until it arrives
  * the sprite draws fit-to-box as before, then re-renders at true scale.
  */

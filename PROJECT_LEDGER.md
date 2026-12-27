@@ -11477,3 +11477,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - `src/v04/content/lookPresentation.json` has 576 looks, tagged by eye from contact sheets; when in doubt, n.
   - Heroes: 99 f, 63 m, 54 n. Monsters and staff: 17 f, 16 m, 327 n.
 - Evidence: `tests/look-presentation.test.ts` 4 passed; `tsc` 0. [Work log](worklogs/claude/20261227-claude-v1-a1-029.md).
+
+<!-- change: 20261227-claude-v1-a1-030 -->
+### 20261227-claude-v1-a1-030 — A1: content JSON moved to `content/looks/` (out of the eager content glob): entry JS −3.5 KB, under budget with trueScale
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1). Branch `claude/v1-a1`. Flagged by E6.
+- The moves: `content/lookPresentation.json` → `content/looks/presentation.json`, and `content/sizes.json` → `content/looks/sizes.json`. The `content/*.json` glob in content.ts, content05.ts and content07.ts does not recurse.
+- Evidence:
+  - `perf-budget-bundle` entry JS 578,405 before and 574,878 after, against 575,000: it now passes, trueScale included;
+  - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
+  [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
