@@ -12540,3 +12540,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Open:** the failure text from the lead's log, to rule out a cold-CDN chunk 404.
 - [Work log](worklogs/claude/20261227-claude-v1-q3-014.md).
 
+
+<!-- change: 20261227-claude-ticker-name-001 -->
+### 20261227-claude-ticker-name-001 — raid ticker: accessible name contains its visible text
+- Date: 2026-12-27 UTC. Actor: Claude (lead; owns system/RaidTicker.tsx from Package D). The ticker button's aria-label ("Headline. Why Tap for the next.") didn't contain its visible text ("Headline" + "Why" with no space), so axe's label-content-name-mismatch (WCAG 2.5.3) fired whenever the a11y check caught a ticker card on screen. That's I1's finding, exposed by Q3's settled() waits (-014). Fix: no aria-label; the name is the visible text with a space between headline and why, plus a hidden "Tap for the next." (.a11y-sr). Test: pkgD-ticker asserts there's no aria-label and the name contains "headline why" and ends with the hint (failed before the fix). Evidence: phone a11y.e2e ×6 with Q3's waits, 42/42 passed; tsc 0. [Work log](worklogs/claude/20261227-claude-ticker-name-001.md).
