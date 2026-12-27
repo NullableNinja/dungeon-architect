@@ -10801,6 +10801,41 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-078 -->
+### 20261227-claude-demo1-078 — docs/43: three acts with soft gates (Tommy's choice, 2026-12-27)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1), on the lead's instruction. docs/43 is a lead-owned file.
+- Added the row "Three acts (ChatGPT C3): Tommy chose soft gates, 2026-12-27", in the lead's wording, after the existing three-acts row:
+  - Act 1 keeps the Tavern closed until the HQ D3 clear.
+  - Act 2 places no hard block on the monster frontier; GO and the beats push the rival ladder until best ≥ 10.
+  - Act 3: GO alternates sides.
+  - Preview-only under `acts: P`; E6 owns the wiring.
+- Docs only, no code. [Work log](worklogs/claude/20261227-claude-demo1-078.md).
+
+<!-- change: 20261227-claude-demo1-077 -->
+### 20261227-claude-demo1-077 — v0.35.6: I1 v1-ui 160c163c (H1 e94c46c0 B1/B2 + modal away sheet, S6 8c26ca7c, S2 4a160207 ClearanceLine on the Statement); the v0.35.4 release merged back
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 04391a2f (e137fa0c, v0.35.5, whose full live e2e was 184 passed, 2 skipped, 0 failed, plus release e4127420).
+- Merged: v1-ui @ 160c163c. TownScreen keeps one `featureOn` import. Version 0.35.6 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4128 passed, 0 failed.
+  - Entry JS 549,204; liveJs 816,742; allJs 921,684.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-077.md).
+
+<!-- change: 20261227-claude-demo1-076 -->
+### 20261227-claude-demo1-076 — v0.35.5: I1 v1-ui 1b1ffbdc (Q3 d33f75d0: routes on the GO bar; I1's goBar leftovers fix)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base c6a3b4e9 (v0.35.4), whose full live e2e was 182 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ 1b1ffbdc.
+- Resolutions:
+  - RaidView and s2-raid-hud keep v1-demo's (S2's) wording.
+  - perf-budget.e2e takes I1's GO-bar-only navigation and keeps H1's `away-collect`.
+  - TownScreen: both sides had removed a duplicate `featureOn` import, so the merge left none. One is restored, for S7's ClearanceLine.
+- Version 0.35.5 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4128 passed, 0 failed.
+  - Entry JS 549,213; liveJs 816,747 / 950,000; allJs 921,688 / 1,100,000.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-076.md).
+
 <!-- change: 20261227-claude-demo1-075 -->
 ### 20261227-claude-demo1-075 — v0.35.4: H1 b48eb290 (the away sheet is modal; "Close" case), S2 57f9919f (ClearanceLine in Dungeons, stamp on one line), S5 cf29e3b2 (Site Visit a11y); the v0.35.3 release merged back
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d289f7a6 (the v0.35.3 release with the v0.35.2 live record), whose content d0ae54ad passed full live e2e: 182 passed, 2 skipped, 0 failed.
@@ -12657,6 +12692,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0349-live-001 — v0.34.9 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.34.9 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages a7375d04 (bundle index-DkJ-m-yJ.js) after 70 s. Live phone smoke: 178 passed .
+
 <!-- change: 20261227-claude-v1-q3-014 -->
 ### 20261227-claude-v1-q3-014 — a11y e2e: measure only once the screen has loaded (live first-run flake); not reproduced
 - Date: 2026-12-27 UTC. Actor: Claude, stream Q3. The lead's report: two phone a11y tests failed on the live site's first
@@ -12708,7 +12744,6 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0350-live-001 — v0.35.0 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.0 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages 8293f2d3 (bundle index-DuD6HaoY.js) after 70 s. Live phone smoke: 178 passed .
-
 <!-- change: 20261227-claude-v1-k1-056 -->
 ### 20261227-claude-v1-k1-056 — The legacy tab bar and the `goBar` switch are deleted (lead's ruling; includes lead-owned files)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1 for v0.35.0.
@@ -12785,11 +12820,62 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-039 -->
 ### 20261227-claude-v1-s2-039 — S2/R2 (preview): the clearance line shows on the statement too (the Dungeons room shows it while a raid result is up); the Big Call stamp stays on one line; the raid's in-page back goes (the GO bar is permanent)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2), on the lead's items from Q3's sweep. [Work log](worklogs/claude/20261227-claude-v1-s2-039.md).
+<!-- change: 20261227-claude-v1-q3-015 -->
+### 20261227-claude-v1-q3-015 — triage of ChatGPT's C1 playthrough on v0.35.1: three live GO bugs, C1's four findings still open
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Asked by the lead. [Report](docs/qa/v1/c1-triage/README.md).
+- **B1:** GO loops on "Open a sealed envelope": the task only navigates to the Notice Board. Owners H1 and R6.
+- **B2:** GO acts behind the open away sheet, which is not `aria-modal`. Owners H1, R4 and K1.
+- **B3:** a tall popup's buttons sit under the GO bar; the unlock memo's Got it cannot be tapped. Owners K1 and R6.
+- **C1's four findings** (preview pill, raid wallet, party name, GO price) still reproduce at both widths.
+- **Full vitest** on v1-build plus C1: 4,127 passed, 0 failed.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-015.md).
 
+<!-- change: 20261227-claude-v1-q3-016 -->
+### 20261227-claude-v1-q3-016 — route table: the GO bar has landed (Site Visit excepted by ruling); probes move to the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. After K1's ad2ebc0b deleted the legacy bar (routed by I1).
+- **routes.ts:** `BAR_ABOVE_SHEETS_LANDED = true`. 40 rows now keep the bar. The 3 Site Visit rows carry a
+  `barException`: the lead's full-takeover ruling.
+- **The test:** every live place keeps the bar except a named ruling.
+- **nav-depth.e2e:** K1's one-tap version plus the Tavern room.
+- **Probes:** q3-probe, perf-v1-probe and perf-budget.e2e use `nav.k-gobar` (GO for Defend, the Town cards for rooms).
+- **Gates,** on a local merge into claude/v1-ui 047a4d9c: tsc 0; vitest 92 passed / 15 todo; e2e nav-depth plus
+  perf-budget 16/16; perf-v1-probe times every tap.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-016.md).
+
+<!-- change: 20261227-claude-v1-q3-017 -->
+### 20261227-claude-v1-q3-017 — C1 triage: the raid wallet and party-name findings fixed by S2 (s2-038)
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. [Report](docs/qa/v1/c1-triage/README.md) updated from S2's evidence
+  (not re-run by Q3).
+- The spec's two `test.fail()` markers live on `codex/c1`; its owner flips them when C1 merges.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-017.md).
+
+
+<!-- change: 20261227-claude-v1-i1-054 -->
+### 20261227-claude-v1-i1-054 — I1: K1 B3 and GO caption, S2 raid wallet and party name, Q3 routes on the GO bar, v1-build merged; duplicate featureOn import and S2's goBar branch fixed after the switch's deletion
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.3.
+- Merged K1 89e3d09d, S2 1c1206b7, Q3 d33f75d0 and v1-build 0110561f. Fixed: TownScreen duplicate import; RaidView and s2-raid-hud without `featureOn('goBar')`. Entry JS 549,061; liveJs 816,133; allJs 921,069.
+- Gates: tsc 0; typecheck 0; vitest 4,122 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-054.md).
 <!-- change: 20261227-claude-v0353-live-001 -->
 ### 20261227-claude-v0353-live-001 — v0.35.3 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.3 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages c44f4f9e (bundle index-uMnSGs0r.js) after 70 s. Live phone smoke: 182 passed .
+
+<!-- change: 20261227-claude-s6-051 -->
+### 20261227-claude-s6-051 — S6: the Handbook's EXAMPLE label meets 4.5:1 (Q3 preview sweep)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → Q3, I1.
+- Q3 (v1-ui 047a4d9c, 390×844 and 360×740): the Handbook drawer's EXAMPLE `.v6-label` measured 4.45:1 (#cc3a17 on #fcefe7).
+- help.css: the existing `.v6h-example .v6-label` rule now uses the theme's text token `--v9-tomato-ink` (#a8300f), which is 6.02:1 on the same tint. No new selector (CSS baseline unchanged).
+- Gates: v1-system-lint and v06-help 57 passed. [Work log](worklogs/claude/20261227-claude-s6-051.md).
+
+<!-- change: 20261227-claude-v1-i1-055 -->
+### 20261227-claude-v1-i1-055 — I1: H1 B1/B2 plus aria-modal away sheet, S5 Site Visit a11y, S6 Help links, S2 ClearanceLine on the Statement merged; all C1 GO bugs in
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for v0.35.4.
+- Merged H1 e94c46c0, S5 cf29e3b2, S6 8c26ca7c and S2 4a160207. TownScreen's featureOn import restored at v1-build's position. Entry JS 549,207; liveJs 816,774; allJs 921,717.
+- Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-055.md).
+<!-- change: 20261227-claude-v0354-live-001 -->
+### 20261227-claude-v0354-live-001 — v0.35.4 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.4 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 095f5fac (bundle index-DQ3tbT8f.js) after 70 s. Live phone smoke: 182 passed .
 
 <!-- change: 20261222-claude-v060-publish-001 -->
 ### 20261222-claude-v060-publish-001 — Publish v0.6.0 Corporate Hell to GitHub Pages
@@ -13189,3 +13275,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Static build of source e4127420b12b384f26a31ffa45328948738773bc (tree 2a8398c9f355c9b6fe9d151a877d571ddf05fe0f) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4127 tests (246 skipped), phone smoke 178/178. Previous deployment c44f4f9e.
 - Milestone: Away sheet modal, clearance line in Dungeons, Site Visit a11y
 - Evidence: [work log](worklogs/claude/20261227-claude-v0354-publish-001.md); live verification follows.
+
+<!-- change: 20261227-claude-v0356-publish-001 -->
+### 20261227-claude-v0356-publish-001 — Publish v0.35.6 to GitHub Pages
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.6 release, branch gh-pages (Tommy's standing approval to publish).
+- Static build of source 457099cb5015803ac6c974319360862a42c08338 (tree c00682e01dd3cb55b07d1170155c4dcc5afa9f00) from a clean detached worktree: npm ci, build, all art validators, the processor test and bake check, 4128 tests (246 skipped), phone smoke 180/180. Previous deployment 0631f86c.
+- Milestone: GO fixes complete, away sheet modal, Site Visit a11y, routes on the GO bar
+- Evidence: [work log](worklogs/claude/20261227-claude-v0356-publish-001.md); live verification follows.

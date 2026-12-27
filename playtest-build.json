@@ -1,12 +1,12 @@
 {
-  "version": "0.35.4",
-  "milestone": "Away sheet modal, clearance line in Dungeons, Site Visit a11y",
+  "version": "0.35.6",
+  "milestone": "GO fixes complete, away sheet modal, Site Visit a11y, routes on the GO bar",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "e4127420b12b384f26a31ffa45328948738773bc",
-  "sourceTree": "2a8398c9f355c9b6fe9d151a877d571ddf05fe0f",
-  "automatedTests": { "passed": 4127, "total": 4127, "skipped": 246, "phoneSmoke": "178/178" },
+  "sourceCommit": "457099cb5015803ac6c974319360862a42c08338",
+  "sourceTree": "c00682e01dd3cb55b07d1170155c4dcc5afa9f00",
+  "automatedTests": { "passed": 4128, "total": 4128, "skipped": 246, "phoneSmoke": "180/180" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "c44f4f9e"
+  "previousDeployment": "0631f86c"
 }
