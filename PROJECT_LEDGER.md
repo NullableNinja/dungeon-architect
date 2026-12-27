@@ -11909,3 +11909,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr99-sync-001 -->
 ### 20261227-codex-row2-pr99-sync-001 — Reconcile art PR #99
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr99-sync-001.md).
+
+<!-- change: 20261227-codex-row2-pr99-remediation-001 -->
+### 20261227-codex-row2-pr99-remediation-001 — Basement stone trap and original teal Soul Gain
+- Date: 2026-12-27 UTC. Actor: Codex. Review fixes for PR #99 on `codex/row2-basement-tiles-souls`.
+- Matched the trap to Basement's cracked mossy stone and kept the original tile alpha mask. Restored the original teal Soul Gain source and runtime bytes at Tommy's direction. The submitted Soul HUD vial retains the existing purple HUD identity.
+- The biome and FX validators passed. The processor encoded two outputs and reused 28 byte-identical siblings. The trap was checked at 16, 24 and 48 px on cream and basalt. [Work log](worklogs/codex/20261227-codex-row2-pr99-remediation-001.md).
