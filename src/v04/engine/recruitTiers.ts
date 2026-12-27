@@ -32,8 +32,14 @@ export interface RecruitTier {
   line?: string;
 }
 
+/**
+ * The free trial shifts' numbers (trials.ts), tuned with Q2's turnover guard (the lead, 2026-12-27, in this order: the
+ * keep fee above to 1.0×, then at most one new trial per board refresh, then `max` 3 → 2 only if still over the band).
+ */
+export const TRIAL_RULES = { max: 3, perRefresh: 1 } as const;
+
 export const RECRUIT_TIERS: readonly RecruitTier[] = [
-  { id: 'common', way: 'trial', gold: { from: 'keep', mult: 0.5 }, level: 'one' },
+  { id: 'common', way: 'trial', gold: { from: 'keep', mult: 1 }, level: 'one' }, // the lead after Q2's guard: keep = 1.0× the cheapest hire (was 0.5×)
   { id: 'uncommon', way: 'buy', gold: { from: 'common', mult: 1 }, level: 0 },
   { id: 'rare', way: 'buy', gold: { from: 'tavern', mult: 1 }, souls: 5, level: 2 },
   { id: 'epic', way: 'buy', gold: { from: 'tavern', mult: 1 }, souls: 15, level: 4 },
