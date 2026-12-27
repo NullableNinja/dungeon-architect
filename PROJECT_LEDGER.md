@@ -13849,3 +13849,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s5-068 — S5: the raid-won moment, part 1: a won raid is confetti and a banner above GO (no statement to dismiss); loss, clear, first raid and b2 keep the statement
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
 - quietWin + WinBanner (in the Statement chunk); tapping the banner opens the statement; rank-up, Petty Cash, rare drops and new stars ride as its highlight. typecheck 0; vitest 4,407 passed, 0 failed; e2e phone 59 + small 5 passed. Entry +236, all JS +774 (flagged). [Work log](worklogs/claude/20261227-claude-v1-s5-068.md).
+
+<!-- change: 20261227-claude-v1-s5-069 -->
+### 20261227-claude-v1-s5-069 — S5: the raid-won captures (won banner, loss statement) at 390×844, for Tommy
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- The lead accepted part 1, and its +774 B all-JS overage as a one-off. Images in worklogs/claude/20261227-claude-v1-s5-069-shots/. [Work log](worklogs/claude/20261227-claude-v1-s5-069.md).
