@@ -9,7 +9,7 @@ import { Term } from './help/Help'; // v1.0 W4 R-046
 import { Drawer } from './paper';
 import type { Act } from './act';
 import { idleMonsters } from '../engine/staffing';
-import { idleLine } from './StaffingPlan';
+import { idleLine } from './staffingLines'; // v1.0 S3 bundle split: the leaf, not the whole StaffingPlan module
 import { Preview } from './Unlocks';
 
 /**
