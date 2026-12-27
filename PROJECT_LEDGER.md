@@ -13368,3 +13368,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session), lead-assigned URGENT; lead-owned save code by the lead's order. Built on claude/v1-demo 970ae882 (one cherry-pickable commit).
 - `SAVE_EPOCH = 2` in every written envelope. A stored save with no or a lower epoch is copied to `dungeon-architect:v04:company:pre-epoch-2` and removed; the game starts fresh (intro). Settings kept. Same for the preview's prefixed key (its shim). Old backups and save codes are refused with a plain message. All golden/soak fixtures and inline test envelopes carry `epoch: 2`.
 - Evidence: tsc 0; v1-save-epoch 8 passed; vitest 4255 passed (2 load timeouts that pass alone); live e2e phone+small 179 passed, the 5 load failures 8/8 on re-run. [Work log](worklogs/claude/20261227-claude-v1-e6-033.md).
+
+<!-- change: 20261227-claude-s6-052 -->
+### 20261227-claude-s6-052 — S6: locked A to Z rows meet 4.5:1 (no fade; S7's preview sweep with building levels)
+- Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` (fast-forwarded to v1-build f2e33a87) → S7, I1.
+- S7: in preview with H1's buildingLevels on, axe flagged the Everything, A to Z locked rows' caption (`div[data-locked] > small`) at 3.81:1, because `.v10-index-row.locked` faded the row to opacity .8.
+- system.css (system/**, held by S6 while R6 has no session): the fade is removed; the dashed outline still marks the row as locked. The caption's --ds-text-2 (#4e586f) on the paper (#f5e8cf) is 5.87:1.
+- Gates: v1-system-lint and v10-navigation 64 passed. [Work log](worklogs/claude/20261227-claude-s6-052.md).
