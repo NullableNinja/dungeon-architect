@@ -4,7 +4,7 @@
 // that building; a card's action works on the card; the Directory lists the six and the places inside each; during
 // Dungeon 1 closed buildings are hidden. The frame-time probe is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
-import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, GO_BAR, mainNav, roomTitle, SAVE_KEY, selectRoom, test, expectRoom, roomBack, ROOM_ID } from './session.mjs';
+import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, mainNav, roomTitle, SAVE_KEY, selectRoom, test, expectRoom, roomBack, ROOM_ID } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 /**

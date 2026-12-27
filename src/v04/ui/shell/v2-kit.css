@@ -29,9 +29,6 @@
 .k-titlebar { display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; align-items: center; gap: var(--s1); min-height: 56px; padding: 0 var(--s2);
   background: var(--v2-strip); box-shadow: inset 0 -1px 0 var(--edge-dk); }
 .k-titlebar .k-display { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.k-back { justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); max-width: 100%; padding: 0 14px 0 8px; border: 0; border-radius: 12px;
-  background: var(--v2-card); color: var(--ink-strong); font: 400 var(--t-h2)/1 var(--f-brush); box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); white-space: nowrap; overflow: hidden; cursor: pointer; }
-.k-back .ds-i { width: 18px; height: 18px; }
 .k-help { justify-self: end; width: var(--tap); height: var(--tap); display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: var(--v2-card);
   color: var(--role-crew-ink); font: 900 var(--t-v2-help)/1 var(--f-body); box-shadow: 0 2px 0 var(--edge-dk), 0 1px 3px var(--v2-umber-25); cursor: pointer; }
 .k-section-v2 { margin: var(--s4) 0 var(--s2); }

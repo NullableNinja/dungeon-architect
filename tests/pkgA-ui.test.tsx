@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { dismissOutcome, finishRaid, startRaid } from '../src/v04/engine/raid';
 import { decodeSave } from '../src/v04/engine/save';
@@ -130,18 +130,15 @@ describe('art and size floors', () => {
   });
 });
 
-import { setFeature } from '../src/v04/engine/features';
-describe('K1 Phase 3.1 (one back pattern): the project views’ own back shows only without the GO bar', () => {
-  afterEach(() => { setFeature('goBar', null); });
-  it('under the GO bar its ‹ Back is the only back (the view registers on the back stack); without it, the in-page ‹ stays', () => {
+import { backStack } from '../src/v04/ui/nav';
+describe('K1 Phase 3.1 (one back pattern): the project views have no back of their own', () => {
+  it('the GO bar’s ‹ Back is the only back: the view registers on the back stack and draws no in-page ‹', () => {
     const c: CompanyState = startTakeover({ ...save('20h'), raid: null, lastOutcome: null }, 0);
-    setFeature('goBar', true);
-    const a = mount(<TakeoverView company={c} act={noop} onClose={noop} />);
+    const onClose = vi.fn();
+    const a = mount(<TakeoverView company={c} act={noop} onClose={onClose} />);
     expect(document.querySelector('[aria-label^="Back to the Dungeons"]')).toBeNull();
+    reactAct(() => { backStack.pop(); });
+    expect(onClose).toHaveBeenCalledOnce();
     a.done();
-    setFeature('goBar', false);
-    const b = mount(<TakeoverView company={c} act={noop} onClose={noop} />);
-    expect(document.querySelector('[aria-label^="Back to the Dungeons"]')).toBeTruthy();
-    b.done();
   });
 });

@@ -234,6 +234,12 @@ describe('update flow', () => {
     w.container.register.mockRejectedValueOnce(new Error('SecurityError'));
     expect(await registerServiceWorker({ delayMs: 0, container: w.container as never, win: w.win as never, doc: w.doc as never })).toBeNull();
   });
+
+  it('a registration that resolves to nothing (service workers blocked by a test runner or policy) also leaves the game running', async () => {
+    const w = fakeWorld(false);
+    w.container.register.mockResolvedValueOnce(undefined as never);
+    expect(await registerServiceWorker({ delayMs: 0, container: w.container as never, win: w.win as never, doc: w.doc as never })).toBeNull();
+  });
 });
 
 describe('persistence status', () => {

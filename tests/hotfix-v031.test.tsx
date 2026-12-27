@@ -205,18 +205,13 @@ describe('hotfix-003: an opened, unanswered Board Meeting letter stays pending u
     const tray = inTray(two, T0 + 12 * H, TODAY).map(i => i.label).join('\n');
     expect(tray).toMatch(LETTER);
     expect(tray).toMatch(/1 sealed envelope/);
-    const { setFeature } = await import('../src/v04/engine/features');
-    for (const goBar of [false, true]) {
-      setFeature('goBar', goBar);
-      const host = document.createElement('div'); document.body.appendChild(host);
-      const root = createRoot(host);
-      await reactAct(async () => root.render(<HqDesk company={open} act={() => {}} now={T0} today={TODAY} groups={hqGroups(open, T0, TODAY)} onGo={() => {}} onAtoZ={() => {}} />));
-      expect(host.querySelector('[data-hq="board_meeting"]')).not.toBeNull(); // Head Office: a chip until the Notice Board takes it
-      // the in-tray shows the letter; under the GO bar the in-tray retires (K1 Phase 3.3) and the letter is the Notice Board's
-      if (!goBar) expect(host.querySelector('.hq-tray')!.textContent).toMatch(LETTER);
-      await reactAct(async () => root.unmount()); host.remove();
-    }
-    setFeature('goBar', true);
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await reactAct(async () => root.render(<HqDesk company={open} act={() => {}} now={T0} today={TODAY} groups={hqGroups(open, T0, TODAY)} onGo={() => {}} onAtoZ={() => {}} />));
+    expect(host.querySelector('[data-hq="board_meeting"]')).not.toBeNull(); // Head Office: a chip until the Notice Board takes it
+    // the in-tray's own list is retired (K1 Phase 3.3): Head Office shows GO's Next up, and the letter is the Notice Board's
+    expect(host.querySelector('.hq-tray[data-next-up]')).not.toBeNull();
+    await reactAct(async () => root.unmount()); host.remove();
   });
 });
 

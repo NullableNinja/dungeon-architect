@@ -5,7 +5,7 @@ import { act as rAct, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  Chip, DetailPanel, FootBar, ItemTile, KitBar, KitButton, KitDefend, kitMult, kitNum, ladderStep, LockChip, NextCard, Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, RARITY, ReadyCard, RoomHead, StreetHead, SheetBody, ExplainerCard, SoftWallLine,
+  Chip, DetailPanel, FootBar, ItemTile, KitButton, kitMult, kitNum, ladderStep, LockChip, NextCard, Num, PaperTabs, PartnerChip, PlaceCard, PortraitCard, RARITY, ReadyCard, RoomHead, StreetHead, SheetBody, ExplainerCard, SoftWallLine,
   StreetArrow, TitleBar, WalletPill,
 } from '../src/v04/ui/kit';
 import { KitGallery, KIT_SCREENS } from '../src/v04/ui/kit/KitGallery';
@@ -32,13 +32,11 @@ describe('K1 kit gallery (story test)', () => {
       err.mockRestore();
     });
   }
-  it('the mock rebuilds sit in the live shell frame (header, panel, five-slot bar)', () => {
+  it('the mock rebuilds sit in the live shell frame (header, panel); the old five-slot bar is gone (K1, lead 2026-12-27)', () => {
     const host = mount(<KitGallery screen="gear" />);
     expect(host.querySelector('main.v4-app.ds-app > header.ds-hud')).toBeTruthy();
     expect(host.querySelector('main.ds-app > .v4-content')).toBeTruthy();
-    const bar = host.querySelector('nav.ds-bar5')!;
-    expect([...bar.querySelectorAll('.ds-tab > span:not(.ds-badge)')].map(s => s.textContent)).toEqual(['Town', 'Dungeons', 'Crew', 'HQ']);
-    expect(bar.children[2]!.querySelector('.ds-defend')!.textContent).toContain('Defend');
+    expect(host.querySelector('nav.ds-bar5')).toBeNull();
   });
 });
 
@@ -137,17 +135,6 @@ describe('K1 kit components', () => {
     expect(gold!.querySelector('.ds-coin-plus')).toBeTruthy();
     expect(souls!.querySelector('.ds-coin-plus')).toBeNull();
     click(gold!); expect(open).toHaveBeenCalledOnce();
-  });
-  it('KitBar: five slots with Defend in the middle; the active tab is aria-current; a blocked Defend does not fire', () => {
-    const onGo = vi.fn(), defend = vi.fn();
-    const host = mount(<KitBar active="crew" onGo={onGo} tabs={[{ id: 'town', label: 'Town', icon: 'a' }, { id: 'dungeons', label: 'Dungeons', icon: 'b' }, { id: 'crew', label: 'Crew', icon: 'c' }, { id: 'hq', label: 'HQ', icon: 'd' }]}
-      defend={<KitDefend status="Risky" blocked onDefend={defend} />} />);
-    const slots = [...host.querySelector('nav')!.children];
-    expect(slots).toHaveLength(5);
-    expect(slots[2]!.querySelector('.ds-defend svg')).toBeTruthy();
-    expect(host.querySelector('[aria-current="page"]')!.textContent).toBe('Crew');
-    click(host.querySelector('[data-bar="hq"]')); expect(onGo).toHaveBeenCalledWith('hq');
-    click(host.querySelector('.ds-defend')); expect(defend).not.toHaveBeenCalled();
   });
   it('soft-wall line (doc 70 §3.6.2): copy, the ladder step, hidden while the next dungeon is shut', () => {
     const host = mount(<><SoftWallLine hours="3 h" next={5} /><SoftWallLine hours="2 h" next={3} /><SoftWallLine hours="1 h" next={9} nextOpen={false} /></>);

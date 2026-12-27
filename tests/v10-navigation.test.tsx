@@ -16,10 +16,9 @@ import { breakRoom } from '../src/v04/engine/staffing';
 import { FEATURE_UNLOCKS, setShowAllFeatures } from '../src/v04/engine/unlocks';
 import { canDefend, defendState, frontierOf, previewRaid, runDefend, runFix, emptyBossGate, GATE_ROOM, STATUS_FIT } from '../src/v04/ui/defend';
 import { backStack } from '../src/v04/ui/nav';
-import { setFeature } from '../src/v04/engine/features';
 import { goBack, goButton, goTo, goTown, type GoRoom } from './goNav';
 import {
-  BAR, barOf, EVERYTHING, isTabRoot, hqGroups, LEGACY_TAB, PARENT, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
+  EVERYTHING, isTabRoot, hqGroups, LEGACY_TAB, PARENT, ROOM, ROOMS, targetOfTab, targetOfWhere, trail,
   type CompanySection, type GearSection, type NavTarget, type Room, type ShellSheet,
 } from '../src/v04/ui/rooms';
 
@@ -118,12 +117,9 @@ describe('Defend: states and targets', () => {
 });
 
 describe('the information architecture', () => {
-  it('four bar rooms around Defend (Town · Dungeons · DEFEND · Crew · HQ); the Town is home; drill-ins sit under their opener', () => {
-    expect(BAR.map(b => b.id)).toEqual(['town', 'dungeons', 'crew', 'hq']);
-    expect(barOf('gear')).toBe('town'); // the Forge is in the Town
-    expect(barOf('gear', 'hq')).toBe('hq'); // opened from Company HQ, it sits under HQ
-    expect(barOf('hire', 'crew')).toBe('crew'); // Crew's Hire button
-    expect(barOf('company')).toBe('hq');
+  it('four tab roots (Town · Dungeons · Crew · HQ); the Town is home; drill-ins sit under their opener', () => {
+    expect((['town', 'dungeons', 'crew', 'hq'] as const).every(isTabRoot)).toBe(true);
+    expect(isTabRoot('gear') || isTabRoot('company')).toBe(false);
     for (const r of ROOMS) expect(trail(r)[0]).toBe('town');
     expect(trail('gear')).toEqual(['town', 'gear']);
     expect(trail('company')).toEqual(['town', 'hq', 'company']);
@@ -181,13 +177,10 @@ describe('V04App navigation', () => {
   beforeAll(async () => { await import('../src/v04/ui/reward/RewardReveal'); await import('../src/v04/ui/help/HandbookDrawer'); await new Promise(r => setTimeout(r, 0)); }, 120_000); // a cold import under load can take longer than the default 10 s hook timeout
   let host: HTMLDivElement, root: Root;
   beforeEach(() => { localStorage.clear(); host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
-  afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; setFeature('goBar', null); });
+  afterEach(() => { reactAct(() => root.unmount()); host.remove(); localStorage.clear(); document.body.innerHTML = ''; });
   const settle = async (ms = 0) => { for (let i = 0; i < 4; i++) await reactAct(async () => { await new Promise(r => setTimeout(r, ms)); }); };
-  /** v0.34: the legacy tab bar is the fallback behind the `goBar` switch; its own tests pin the switch off. */
-  const legacyBar = () => setFeature('goBar', false);
   const go = (r: GoRoom) => goTo(r, click);
   const nav = () => document.querySelector<HTMLElement>('nav[aria-label="Main"]')!;
-  const bar = (id: string) => nav().querySelector<HTMLButtonElement>(`[data-bar="${id}"]`)!;
   const title = () => document.querySelector('.v10-room h1')?.textContent;
   const click = async (el: Element | null | undefined) => { expect(el).toBeTruthy(); reactAct(() => { (el as HTMLElement).click(); }); await settle(); };
   const escape = async () => { reactAct(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await settle(); };
@@ -224,26 +217,6 @@ describe('V04App navigation', () => {
     expect(title()).toBe('Monster Mixer');
     expect(goBack()!.getAttribute('aria-disabled')).toBeNull();
     expect(document.querySelectorAll('nav[aria-label="Main"]')).toHaveLength(1); // the tab bar is gone, not doubled
-  }, 30_000);
-
-  it('the legacy tab bar (goBar off, the fallback): exactly five slots with Defend in the middle; Home is the Town', async () => {
-    legacyBar();
-    await mount();
-    const items = [...nav().querySelectorAll('button')].map(b => b.textContent);
-    expect(items).toHaveLength(5);
-    expect(items[2]).toMatch(/^Defend/);
-    expect(items.filter(t => !/^Defend/.test(t ?? ''))).toEqual(['Town', 'Dungeons', 'Crew', 'HQ']);
-    expect(bar('town').getAttribute('aria-current')).toBe('page');
-    expect(title()).toBe('Town');
-    expect(document.querySelectorAll('h1')).toHaveLength(1);
-    expect(nav().querySelectorAll('.ds-defend')).toHaveLength(1); // one tomato button
-    await click(bar('dungeons'));
-    expect(title()).toBe('Dungeons');
-    await click(bar('crew'));
-    expect(title()).toBe('Monster Mixer');
-    expect(bar('crew').getAttribute('aria-current')).toBe('page');
-    expect(bar('dungeons').getAttribute('aria-current')).toBeNull();
-    expect(nav().querySelector('.v10-defend')).toBeTruthy(); // Defend on every screen
   }, 30_000);
 
   it('Escape and Back close the top sheet first, then go up one level', async () => {
@@ -346,24 +319,6 @@ describe('V04App navigation', () => {
     expect(document.querySelector('.v5-raid')).toBeTruthy();
   }, 30_000);
 
-  it('the legacy tab bar (goBar off): Defend opens the Incident Report from any room; leaving the raid shows Resume', async () => {
-    legacyBar();
-    await mount();
-    await click(bar('crew'));
-    const defend = nav().querySelector<HTMLButtonElement>('.v10-defend')!;
-    expect(defend.getAttribute('aria-disabled')).toBeNull();
-    expect(document.getElementById(defend.getAttribute('aria-describedby')!)?.textContent).toBeTruthy();
-    await click(defend);
-    expect(document.querySelector('.v5-intro[role="dialog"]')).toBeTruthy();
-    expect(document.querySelector('nav[aria-label="Main"]')).toBeNull(); // raid mode: the board has the screen
-    await click([...document.querySelectorAll('button')].find(b => /Dungeons/.test(b.textContent ?? '')));
-    expect(title()).toBe('Dungeons');
-    const resume = nav().querySelector<HTMLButtonElement>('.v10-defend')!;
-    expect(resume.textContent).toMatch(/^Resume.*Raid in progress · turn 0/);
-    await click(resume);
-    expect(document.querySelector('.v5-raid')).toBeTruthy();
-  }, 30_000);
-
   it('a blocked Defend: on the Dungeons page GO carries the one-tap fix, and the raid is open after it', async () => {
     const raw = JSON.parse(fixture('0.5h'));
     const d2 = raw.company.dungeons.find((d: { n: number }) => d.n === 2);
@@ -377,22 +332,6 @@ describe('V04App navigation', () => {
     await click(goButton());
     await vi.waitFor(() => expect(goButton()!.getAttribute('data-go')).toBe('defend'));
     expect(goButton()!.getAttribute('aria-disabled')).toBeNull();
-  }, 30_000);
-
-  it('the legacy tab bar (goBar off): a blocked Defend is aria-disabled, says why, and the fix chip fixes it in one tap', async () => {
-    legacyBar();
-    const raw = JSON.parse(fixture('0.5h'));
-    const d2 = raw.company.dungeons.find((d: { n: number }) => d.n === 2);
-    raw.company.lastOutcome = null;
-    raw.company.dungeons = raw.company.dungeons.map((d: { n: number }) => (d.n === 1 ? { ...d, bosses: d2.bosses, rooms: {} } : { ...d, bosses: empty(), rooms: {} }));
-    await mount(JSON.stringify(raw));
-    const defend = () => nav().querySelector<HTMLButtonElement>('.v10-defend')!;
-    expect(defend().getAttribute('aria-disabled')).toBe('true');
-    expect(defend().textContent).toMatch(/Staff .+ first/);
-    await click(defend()); // nothing happens
-    expect(document.querySelector('.v5-intro')).toBeNull();
-    await click(document.querySelector('[data-fix="relocate"]'));
-    expect(defend().getAttribute('aria-disabled')).toBeNull();
   }, 30_000);
 
   it('every v0.9 destination is reachable: each room, each Gear section, each Company drawer, each HQ sheet', async () => {

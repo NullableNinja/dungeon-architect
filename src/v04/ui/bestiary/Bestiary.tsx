@@ -16,7 +16,6 @@ import { EntryFile } from './dossier/EntryFile'; // E4b: every entry's file (dos
 import { PageComplete } from './dossier/PageComplete'; // E4b: one page's ceremony
 import { useMusicRoute } from '../music/cues'; // E7 (doc 77 §6): the room's theme (the page_complete and secret stingers play in E4b's cues, at the moment itself)
 import type { Act } from '../act';
-import { featureOn } from '../../engine/features';
 import { useBack } from '../nav'; // the navigation case study: the bar's Back
 import './bestiary.css';
 
@@ -170,11 +169,9 @@ function WingView({ c, act, wing, page, prog, layers, fresh, onPage, onOpen, onB
   const w = WINGS.find(x => x.id === wing)!, ids = pagesOf(wing), p = prog(page), def = pageDef(page);
   const flavour = (B.pages.list.find(x => x.id === page) as { flavour?: string } | undefined)?.flavour;
   // Navigation case study Phase 3: under the ‹ Back · GO · Town bar, the bar's Back returns to the Bestiary home.
-  const goBar = featureOn('goBar');
-  useBack(goBar, onBack);
+  useBack(true, onBack); // the GO bar's ‹ Back, the phone's Back and Escape close the page (one back pattern)
   return <>
-    <div className="b-head" style={goBar ? undefined : { gridTemplateColumns: 'auto 1fr' }}>
-      {!goBar && <button type="button" className="b-outline" onClick={onBack} aria-label="Back to the Bestiary">‹ Bestiary</button>}
+    <div className="b-head">
       <h3>{w.name}</h3>
     </div>
     <div className="b-tabs" role="tablist" aria-label={`${w.name} pages`}>

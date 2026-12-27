@@ -56,8 +56,6 @@ export const ROOM: Record<Room, RoomInfo> = {
  * root; a drill-in normally goes back to where it was opened from (V04App remembers that).
  */
 export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq', competitor: 'hq', notices: 'town', tavern: 'town' };
-/** The bar item a room belongs under: a tab root is its own; a drill-in sits under the room it goes back to. */
-export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => (isTabRoot(room) ? room : back ? barOf(back) : 'town');
 /** Root first, ending with `room` ("Town › Head Office › Blacksmith" is shortened to "Head Office › Blacksmith" in the header). */
 export function trail(room: Room): Room[] {
   const out: Room[] = [];
@@ -65,11 +63,6 @@ export function trail(room: Room): Room[] {
   return out;
 }
 
-/** The four bar destinations around the centre Defend button (two each side): Town · Dungeons · DEFEND · Crew · HQ. */
-export const BAR: readonly { id: BarItem; label: string; icon: UiIconName }[] = [
-  { id: 'town', label: 'Town', icon: 'company' }, { id: 'dungeons', label: 'Dungeons', icon: 'floor' },
-  { id: 'crew', label: 'Crew', icon: 'crew' }, { id: 'hq', label: 'HQ', icon: 'company' },
-];
 
 export type GearSection = 'inventory' | 'forge' | 'treasury';
 /** Company-room drawers a link can open directly (each lives on the Company screen). */
