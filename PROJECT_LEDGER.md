@@ -13870,3 +13870,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+<!-- change: 20261227-claude-h1-042 -->
+### 20261227-claude-h1-042 — Re-land h1-038 without the raid render loop: GO mirrors only a settled, painted popup or takeover
+- Date: 2026-12-27 UTC. Actor: Claude (H1). URGENT from the lead and Q3: a render loop in raids, live in v0.36.2 (rolled back; DEMO-1 reverts h1-038 for v0.36.3). For v0.36.4.
+  - Cause, reproduced with Q3's runner on cea69fb2 (360×740, fresh): the Champion intro's takeover painted and unmounted every ~35 ms (the s2-044 loop, fixed by S2's s2-048). h1-038's GO mirrored each paint, so `data-gobar-slim` and the layout flipped every time, which kept the loop alive. Reverting h1-038 alone stopped it.
+  - Fix in `overlayPrimary.ts`:
+    - only a painted `aria-modal` popup or takeover counts, after it has stayed painted 150 ms, and it is dropped at once when it closes;
+    - the lane is read in an effect, not in render, and state is set only on a real change;
+    - a GO tap while one is painted runs its primary, even before GO's line settles.
+- Evidence:
+  - New render-count tests in tests/h1-go-overlay.test.tsx (they failed before): 50 unpainted ask/let-go cycles leave GO "in-raid" with at most 2 GoBar renders (was 200); a painted surface flapping every 30 ms never flips GO; a tap inside the settle window goes to the surface.
+  - Q3's runner with only this fix on cea69fb2: fresh 8 taps, 147 raid steps, no stall (it stalled before). On this branch: fresh 8 taps, 168 raid steps.
+  - tsc 0; vitest 4407 passed, 0 failed; e2e both sizes 197 passed, 3 skipped, 0 failed.
+  - [Work log](worklogs/claude/20261227-claude-h1-042.md).

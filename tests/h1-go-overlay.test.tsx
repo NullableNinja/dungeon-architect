@@ -15,6 +15,7 @@ import type { CompanyState } from '../src/v04/engine/company';
 import { ReviewCeremony } from '../src/v04/ui/results/Stars';
 import { Popup } from '../src/v04/ui/shell/Popup';
 import { overlays } from '../src/v04/ui/shell/overlay';
+import { SETTLE_MS } from '../src/v04/ui/shell/overlayPrimary';
 import { GoBar, runGoTask, useGoTask } from '../src/v04/ui/shell/GoBar';
 import { defendState } from '../src/v04/ui/defend';
 import { setMotionChoice } from '../src/v04/ui/system/feel';
@@ -41,6 +42,8 @@ function mount(node: React.ReactNode) {
 }
 afterEach(() => { reactAct(() => root?.unmount()); host?.remove(); document.body.innerHTML = ''; overlays.reset(); });
 const go = () => document.querySelector<HTMLButtonElement>('[data-go]')!;
+/** h1-042: GO mirrors a surface once it has stayed painted SETTLE_MS. */
+const settle = () => reactAct(async () => { await new Promise(r => setTimeout(r, SETTLE_MS + 40)); });
 const goText = () => go().querySelector('small')!.textContent;
 
 describe('GO never acts behind a popup or takeover (B2 extension)', () => {
@@ -57,6 +60,7 @@ describe('GO never acts behind a popup or takeover (B2 extension)', () => {
       return <Harness company={c} onDefend={onDefend}>{open && <ReviewCeremony company={c} act={act} n={n} onClose={() => setOpen(false)} />}</Harness>;
     }
     mount(<App />);
+    await settle();
     expect(document.querySelector('[aria-label="Performance review"]')).toBeTruthy();
     // Nothing picked yet: GO mirrors the disabled primary, and a tap does nothing.
     expect(go().dataset.go).toBe('overlay-primary');
@@ -85,6 +89,7 @@ describe('GO never acts behind a popup or takeover (B2 extension)', () => {
       </Harness>;
     }
     mount(<App />);
+    await settle();
     expect(go().dataset.go).toBe('overlay-primary');
     expect(goText()).toBe('Got it');
     await reactAct(async () => { go().click(); await Promise.resolve(); });
@@ -92,14 +97,98 @@ describe('GO never acts behind a popup or takeover (B2 extension)', () => {
     expect(go().dataset.go).not.toBe('overlay-primary');
     expect(onDefend).not.toHaveBeenCalled();
   });
-  it('a popup with no primary button still holds GO: disabled, named for the surface, never Defend', () => {
+  it('a popup with no primary button still holds GO: disabled, named for the surface, never Defend', async () => {
     const c = save('20h');
     const onDefend = vi.fn();
     mount(<Harness company={c} onDefend={onDefend}><Popup id="t-bare" open title="Hold on" /></Harness>);
+    await settle();
     expect(go().dataset.go).toBe('overlay-primary');
     expect(go().getAttribute('aria-disabled')).toBe('true');
     expect(goText()).toBe('Hold on');
     reactAct(() => { go().click(); });
+    expect(onDefend).not.toHaveBeenCalled();
+  });
+});
+
+// H1 h1-042 (Q3, the lead: a render loop in raids, live in v0.36.2). Something in the modal lane at popup tier with no
+// painted surface (the Champion intro's takeover asking for its turn and letting go every render) made GO flip between
+// "in-raid" and a disabled placeholder; each flip moved the slim bar and the layout, which re-rendered the asker. GO now
+// mirrors only a surface actually painted, and sets state only on a real change.
+describe('GO and a flapping lane during a raid (no render loop)', () => {
+  it('a takeover that asks and lets go 50 times without painting: GO stays "in-raid" and GoBar barely re-renders', async () => {
+    const { Profiler } = await import('react');
+    const c = save('raid-battle');
+    let renders = 0;
+    function RaidHarness() {
+      const pick = useGoTask(c, defendState(c), NOW, TODAY, { raidOnScreen: true })!;
+      return <Profiler id="go" onRender={() => { renders += 1; }}>
+        <GoBar inline task={pick.task} canBack onBack={() => {}} onTown={() => {}} atTown={false} onGo={() => {}} />
+      </Profiler>;
+    }
+    mount(<RaidHarness />);
+    expect(go().dataset.go).toBe('in-raid');
+    const seen = new Set<string>();
+    const start = renders;
+    for (let i = 0; i < 50; i++) {
+      await reactAct(async () => { overlays.request('takeover:champion:flap', 'takeover', { origin: 'player' }); await Promise.resolve(); });
+      seen.add(go().dataset.go!);
+      await reactAct(async () => { overlays.release('takeover:champion:flap'); await Promise.resolve(); });
+      seen.add(go().dataset.go!);
+    }
+    expect([...seen]).toEqual(['in-raid']);
+    expect(document.documentElement.dataset.gobarSlim).toBe('on');
+    expect(renders - start, 'GoBar renders across 100 lane changes').toBeLessThanOrEqual(2);
+  });
+  it('a painted takeover still takes GO, and GO comes back to "in-raid" when it closes', async () => {
+    const c = save('raid-battle');
+    function RaidApp() {
+      const [open, setOpen] = useState(true);
+      const pick = useGoTask(c, defendState(c), NOW, TODAY, { raidOnScreen: true })!;
+      return <>
+        <Popup id="t-raid-pop" open={open} title="Incident" actions={<button type="button" className="ds-btn ds-btn--primary" onClick={() => setOpen(false)}>Continue</button>} />
+        <GoBar inline task={pick.task} canBack onBack={() => {}} onTown={() => {}} atTown={false} onGo={() => runGoTask(c, pick.task, pick.step, { act: () => {}, go: () => {}, onDefend: () => {} })} />
+      </>;
+    }
+    mount(<RaidApp />);
+    await settle();
+    expect(go().dataset.go).toBe('overlay-primary');
+    expect(goText()).toBe('Continue');
+    await reactAct(async () => { go().click(); await Promise.resolve(); });
+    expect(go().dataset.go).toBe('in-raid');
+  });
+  it('a painted takeover that mounts and unmounts every 30 ms (the s2-044 Champion loop) never flips GO', async () => {
+    const c = save('raid-battle');
+    let flip: (on: boolean) => void = () => {};
+    function FlapApp() {
+      const [on, setOn] = useState(false);
+      flip = setOn;
+      const pick = useGoTask(c, defendState(c), NOW, TODAY, { raidOnScreen: true })!;
+      return <>
+        {on && <Popup id="t-flap" open origin="player" title="Champion incoming" actions={<button type="button" className="ds-btn ds-btn--primary">Bring it on</button>} />}
+        <GoBar inline task={pick.task} canBack onBack={() => {}} onTown={() => {}} atTown={false} onGo={() => {}} />
+      </>;
+    }
+    mount(<FlapApp />);
+    const seen = new Set<string>();
+    for (let i = 0; i < 20; i++) {
+      await reactAct(async () => { flip(true); await new Promise(r => setTimeout(r, 30)); });
+      seen.add(go().dataset.go!);
+      await reactAct(async () => { flip(false); await new Promise(r => setTimeout(r, 5)); });
+      seen.add(go().dataset.go!);
+    }
+    expect([...seen]).toEqual(['in-raid']);
+    expect(document.documentElement.dataset.gobarSlim).toBe('on');
+  });
+  it('a GO tap inside the settle window still goes to the painted surface, never to the task behind', async () => {
+    const c = save('20h');
+    const onDefend = vi.fn();
+    let pressed = 0;
+    mount(<Harness company={c} onDefend={onDefend}>
+      <Popup id="t-new" open title="Just arrived" actions={<button type="button" className="ds-btn ds-btn--primary" onClick={() => { pressed += 1; }}>Got it</button>} />
+    </Harness>);
+    expect(go().dataset.go).not.toBe('overlay-primary'); // not settled yet: GO's line still shows its own task
+    reactAct(() => { go().click(); });
+    expect(pressed).toBe(1); // …but the tap went to the popup
     expect(onDefend).not.toHaveBeenCalled();
   });
 });
