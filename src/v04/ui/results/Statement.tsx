@@ -20,7 +20,11 @@ import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q
 import { uxNextTask } from '../ux2/nowSteps'; // H1: one ranking (K1 Phase 3.3)
 import { localDateKey } from '../../engine/daily';
 import { strengthNote } from '../../engine/strengthNote';
-import { startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, lazy, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { featureOn } from '../../engine/features';
+import { navigateTo } from '../help/runStep';
+/** E9 leapfrog (preview): the Market Research clearance line, its own chunk. */
+const ClearanceLine = lazy(() => import('../system/ClearanceLine'));
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
@@ -212,6 +216,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
       </header>
       <Numbers o={o} skip={revealed} />
       {why && <WhyFix company={company} act={act} why={why} nextRaid={forecast?.raidNo ?? null} inDock={fixFirst} dockTitle={fixFirst ? dockFix?.title : undefined} note={note} />}
+      {featureOn('leapfrog') && <Suspense fallback={null}><ClearanceLine company={company} onOpen={() => navigateTo({ room: 'tavern', section: 'competitor' })} /></Suspense>}{/* E9 leapfrog: the Dungeons room shows this page while a statement is up, so the held-expansion line is here too */}
       {ready && ready.next === nextN && <NextCard ready kicker="Ready" title={ready.text} go={`Go to D${ready.next}`} onGo={() => act(c => (c.lastOutcome ? next(c) : c), 'card')} />}
       {o.cleared && <p className="v4-unlock pa-unlock">Dungeon cleared. {o.newDungeon ? `${nameOf(dungeonOf(company, o.newDungeon))} is now open, and ` : ''}you can hire a supervisor to run {nameOf(d)} for passive income.</p>}
       {!o.won && !o.abandoned && <SoClose company={company} o={o} hideWhy />}{/* v1 juice R-015: the so-close line; the why is above */}

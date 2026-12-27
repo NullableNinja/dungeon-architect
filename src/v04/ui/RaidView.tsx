@@ -63,8 +63,7 @@ import { cue } from './music/cues'; // E7 (doc 77)
 // v0.8 WP-08: threat read, numbers on choices
 import { ThreatList } from './Threat08';
 import { threatRead, type GateThreat } from '../engine/threat'; // S2: the alarm chip's odds
-import { AUTO_LOCKED_LINE, autoAllowed } from '../engine/autoplay';
-import { featureOn } from '../engine/features'; // K1 Phase 3.1 (goBar) // Tommy: auto only after a clear
+import { AUTO_LOCKED_LINE, autoAllowed } from '../engine/autoplay'; // Tommy: auto only after a clear
 import { nextGateRead, oddsN8 } from './raid/odds';
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020
 import { BestFix, bestFix, needsFix } from './raid/BestFix'; // I1: Risky → the single best fix
@@ -369,8 +368,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
   return <div className="v5-raid" data-battle-up={battleUp ? '' : undefined}>
     {/* S2 HUD line 0: back, the raid's title, the wallet and the raid menu */}
-    <div className="v6-raid-top s2-top">{/* K1 Phase 3.1: under the GO bar its ‹ Back leaves the raid (V04App's RaidBack), so the in-page one goes and the title gets the room */}
-      {/* DEMO-1: the goBar switch is retired (K1 ad2ebc0b), so the in-page ‹ Dungeons (raid.back) is gone; the GO bar's ‹ Back leaves the raid */}
+    <div className="v6-raid-top s2-top">{/* K1 Phase 3.1: the GO bar's ‹ Back leaves the raid (V04App's RaidBack); the title gets the room */}
       <span className="s2-title" data-coach="raid.title"><b data-long={r.info.name.length > 22 || undefined}>{r.info.name}</b><h1 className="v6-label v91-raid-title" title={raidTitle}><span aria-hidden="true">{raidKind} · D{r.dungeon}</span><span className="a11y-sr">{raidTitle}</span></h1>{/* v1.0 W5: the raid's one h1 */}</span>
       <span className="v6-raid-wallet s2-wallet">{/* v0.9 WP-02 */}{introAllows(company, 'red_tape') && <RedTapeCount r={r} />}<button type="button" className="s2-amt s2-coin" data-currency="gold" aria-haspopup="dialog" aria-label={`Gold ${kitNum(company.gold)}. Open the wallet`} onClick={() => setWallet('gold')}><UiIcon name="gold" /><Odometer value={company.gold} sound /><span className="s2-plus" aria-hidden="true"><Icon name="plus" /></span></button></span>
       <button type="button" className="s2-menu-btn" data-coach="raid.menu" aria-label="Raid menu" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><span aria-hidden="true">⋯</span></button>

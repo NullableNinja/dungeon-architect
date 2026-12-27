@@ -53,7 +53,7 @@ describe('S2: hook points', () => {
     mount(mid());
     for (const id of [RAID_COACH.menu, RAID_COACH.party, RAID_COACH.alarm, RAID_COACH.board, RAID_COACH.roll, RAID_COACH.autopilot, RAID_COACH.speed]) expect(coachTarget(id), id).toBeTruthy();
   });
-  it('no in-page ‹ Dungeons (raid.back): the GO bar’s ‹ Back leaves the raid (K1 Phase 3.1; the goBar switch is retired, DEMO-1)', () => {
+  it('there is no in-page ‹ Dungeons (raid.back): the GO bar’s ‹ Back leaves the raid (K1 Phase 3.1; the bar is permanent)', () => {
     mount(mid());
     expect(coachTarget(RAID_COACH.back)).toBeFalsy();
   });
