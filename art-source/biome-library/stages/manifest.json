@@ -69,14 +69,14 @@
       "biome": "basement",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../basement/boss_mini.webp",
-      "existing": true,
+      "file": "basement-boss_mini-v1.webp",
+      "existing": false,
       "place": "the supervisor's kiosk",
       "camera": "straight",
       "floorBand": {
         "y": 640,
         "height": 384,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -129,14 +129,14 @@
       "biome": "basement",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../basement/boss_mid.webp",
-      "existing": true,
+      "file": "basement-boss_mid-v1.webp",
+      "existing": false,
       "place": "the pressure gate",
       "camera": "straight",
       "floorBand": {
         "y": 596,
         "height": 428,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -309,14 +309,14 @@
       "biome": "crypt",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../crypt/boss_mini.webp",
-      "existing": true,
+      "file": "crypt-boss_mini-v1.webp",
+      "existing": false,
       "place": "the clerk's altar",
       "camera": "straight",
       "floorBand": {
         "y": 640,
         "height": 384,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -369,14 +369,14 @@
       "biome": "crypt",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../crypt/boss_mid.webp",
-      "existing": true,
+      "file": "crypt-boss_mid-v1.webp",
+      "existing": false,
       "place": "the doors of arrears",
       "camera": "straight",
       "floorBand": {
         "y": 632,
         "height": 392,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -549,14 +549,14 @@
       "biome": "vault",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../vault/boss_mini.webp",
-      "existing": true,
+      "file": "vault-boss_mini-v1.webp",
+      "existing": false,
       "place": "the teller's cage",
       "camera": "straight",
       "floorBand": {
         "y": 632,
         "height": 392,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -609,14 +609,14 @@
       "biome": "vault",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../vault/boss_mid.webp",
-      "existing": true,
+      "file": "vault-boss_mid-v1.webp",
+      "existing": false,
       "place": "the double doors",
       "camera": "straight",
       "floorBand": {
         "y": 612,
         "height": 412,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -789,14 +789,14 @@
       "biome": "sewer",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../sewer/boss_mini.webp",
-      "existing": true,
+      "file": "sewer-boss_mini-v1.webp",
+      "existing": false,
       "place": "the inspection booth",
       "camera": "straight",
       "floorBand": {
         "y": 624,
         "height": 400,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -849,14 +849,14 @@
       "biome": "sewer",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../sewer/boss_mid.webp",
-      "existing": true,
+      "file": "sewer-boss_mid-v1.webp",
+      "existing": false,
       "place": "the outflow gate",
       "camera": "straight",
       "floorBand": {
         "y": 607,
         "height": 417,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1029,14 +1029,14 @@
       "biome": "foundry",
       "kind": "boss_mini",
       "variant": 1,
-      "file": "../foundry/boss_mini.webp",
-      "existing": true,
+      "file": "foundry-boss_mini-v1.webp",
+      "existing": false,
       "place": "the anvil office",
       "camera": "straight",
       "floorBand": {
         "y": 630,
         "height": 394,
-        "estimated": true
+        "estimated": false
       }
     },
     {
@@ -1089,14 +1089,14 @@
       "biome": "foundry",
       "kind": "boss_mid",
       "variant": 1,
-      "file": "../foundry/boss_mid.webp",
-      "existing": true,
+      "file": "foundry-boss_mid-v1.webp",
+      "existing": false,
       "place": "the gear gate",
       "camera": "straight",
       "floorBand": {
         "y": 628,
         "height": 396,
-        "estimated": true
+        "estimated": false
       }
     },
     {

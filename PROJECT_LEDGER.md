@@ -13433,3 +13433,9 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-portrait-stages-ps5-001 — PS5 portrait stages for The Hold Line, Inhuman Resources, The Executive Floor
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps5` into `codex/portrait-stages-ps4`.
 - Delivered 18 original modular portraits and compiled WebPs with strict floor and seam verification. [Proof sheet](art-source/biome-library/gallery/ps5.webp) · [Work log](worklogs/codex/20261227-codex-portrait-stages-ps5-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-5-001 -->
+### 20261227-codex-row2-landscape-5-001 has Repaint 40 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-5` into `codex/portrait-stages-ps5`.
+- Repainted 40 registered stage slots across Basement, Crypt, Vault, Sewer, Foundry, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 80 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-5-001.md).
