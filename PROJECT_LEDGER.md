@@ -13395,6 +13395,17 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
 
+<!-- change: 20261227-codex-row2-landscape-1-001 -->
+### 20261227-codex-row2-landscape-1-001 — Row 2 stages for Arcane Tower, Level B13 and The Hold Line
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-1` into `claude/v1-a1`.
+- Repainted 12 ordinary rooms and the three first selected Hearts, preserving stage IDs, ground geometry and the original Tower fallback. The full Row 2 landscape list now has 40 of 240 completed stage slots.
+- The art writers emitted 15 runtime WebPs, all 48 affected stage slots and the 240-slot manifest inventory passed, and all 15 runtime files served their verified bytes. [Work log](worklogs/codex/20261227-codex-row2-landscape-1-001.md).
+
+<!-- change: 20261227-codex-row2-landscape-1-sync-001 -->
+### 20261227-codex-row2-landscape-1-sync-001 — Synchronize the first Row 2 landscape wave to A1
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-1` into `claude/v1-a1`.
+- Merged A1 `b0fa028a` with a ledger-only reconciliation. The fifteen source and runtime stages are byte-for-byte identical to `1b9a05a8`. [Work log](worklogs/codex/20261227-codex-row2-landscape-1-sync-001.md).
+
 <!-- change: 20261227-codex-row2-board-world-001 -->
 ### 20261227-codex-row2-board-world-001 — Row 2 board graphics for four biomes
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted The Foundry, Arcane Tower, Level B13 and The Hold Line on `codex/row2-board-foundry-tower-parking-hold-line`.

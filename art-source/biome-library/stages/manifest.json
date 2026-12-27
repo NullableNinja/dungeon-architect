@@ -1209,14 +1209,14 @@
       "biome": "tower",
       "kind": "battle",
       "variant": 1,
-      "file": "../tower/battle.webp",
-      "existing": true,
+      "file": "tower-battle-v1.webp",
+      "existing": false,
       "place": "the crystal library",
       "camera": "straight",
       "floorBand": {
         "y": 628,
         "height": 396,
-        "estimated": true
+        "estimated": false
       }
     },
     {
