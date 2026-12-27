@@ -13395,6 +13395,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merge: the ledger union (1,860 markers). The switch guard now expects no `goBar` (retired by K1) and `LIVE = ['trueScale']`.
 - Evidence: bake check 667/667; validators PASS; tsc 0; vitest 4,301 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-a1-038.md).
 
+<!-- change: 20261227-codex-row2-director-library-001 -->
+### 20261227-codex-row2-director-library-001 — Row 2 Director library
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted thirteen idle/action Director pairs and portraits and their seven newer supervisor busts on `codex/row2-director-library`.
+- The existing characters, IDs and framing carry through, with all 26 exact body-pose baselines verified before the existing runtime outline pass. Stock validation and exact scoped processing passed for 33 runtime outputs. [Work log](worklogs/codex/20261227-codex-row2-director-library-001.md).
+
 <!-- change: 20261227-codex-row2-paper-emblems-001 -->
 ### 20261227-codex-row2-paper-emblems-001 — Repaint the 13 active Paper Material emblems
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-paper-emblems`.
