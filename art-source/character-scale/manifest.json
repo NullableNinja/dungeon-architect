@@ -3249,6 +3249,342 @@
       "id": "archdemon_vp",
       "file": "archdemon_vp_06.png",
       "batch": "CS20"
+    },
+    {
+      "look": "goblin_grunt_b_02",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_03",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_04",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_05",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_06",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_grunt_b_07",
+      "kind": "monster",
+      "id": "goblin_grunt",
+      "file": "goblin_grunt_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_02",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_03",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_04",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_05",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_06",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "slime_intern_b_07",
+      "kind": "monster",
+      "id": "slime_intern",
+      "file": "slime_intern_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_02",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_03",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_04",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_05",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_06",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "goblin_shaman_b_07",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_02",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_03",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_04",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_05",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_06",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "skeleton_clerk_b_07",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_02",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_03",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_04",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_05",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_06",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "mimic_accountant_b_07",
+      "kind": "monster",
+      "id": "mimic_accountant",
+      "file": "mimic_accountant_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_02",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_03",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_04",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_05",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_06",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "imp_marketing_b_07",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_02",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_03",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_04",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_05",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_06",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "ogre_bouncer_b_07",
+      "kind": "monster",
+      "id": "ogre_bouncer",
+      "file": "ogre_bouncer_b_07.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_02",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_02.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_03",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_03.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_04",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_04.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_05",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_05.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_06",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_06.png",
+      "batch": "CS22"
+    },
+    {
+      "look": "spider_hr_b_07",
+      "kind": "monster",
+      "id": "spider_hr",
+      "file": "spider_hr_b_07.png",
+      "batch": "CS22"
     }
   ]
 }
