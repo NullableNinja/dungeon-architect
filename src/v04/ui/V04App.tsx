@@ -111,6 +111,7 @@ import { ladderRoot, useLadder } from './system/ladder'; // Package D §7: the r
 import { Segment } from './system/primitives';
 import { clockOf, liveEventsTick } from './liveEvents/eager'; // v1.0 E3 live events: a stub; the tick loads lazily while the switch is on (bundle budget)
 import { LiveEventsHost } from './liveEvents/LiveEventsHost';
+import { finishBuildingUpgrades } from '../engine/buildings'; // H1 h1-035 docs/92
 
 /** The v0.9 tab names: badges, explainers and the lazy chunks still key on them (rooms.ts maps them to rooms). */
 type Tab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
@@ -342,7 +343,7 @@ export function V04App() {
       if (!live.current) return current; // v0.9.2 R-001: read-only while another tab owns the company
       try {
         const now = Date.now();
-        let next = autoCareers(settleNotices(introSync(liveEventsTick(current.company, boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now), clockOf(new Date(now)), now)), now)); // v1.0: autoCareers (Tommy: the first path is automatic); v1.0 E3: liveEventsTick; v1 E2: settleNotices; v1 E6: introSync; v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
+        let next = finishBuildingUpgrades(autoCareers(settleNotices(introSync(liveEventsTick(current.company, boardTick(markPresent(stampInterim(withStaffBanking(streakPresence(current.company, now), fn, now), now), now), now), clockOf(new Date(now)), now)), now)), now); // H1 h1-035 docs/92: due building levels finish // v1.0: autoCareers (Tommy: the first path is automatic); v1.0 E3: liveEventsTick; v1 E2: settleNotices; v1 E6: introSync; v1.0 R-061: a Board Meeting envelope that arrived is put on the desk; v1.0 readiness #1: the offline taper waits while you play; v0.8 WP-03: the Interim Supervisor clocks in; v0.8 X-04: station changes bank first
         // v1.0 automatic careers: one notice for every monster that started a career, then it is cleared.
         const careerText = careerNoticeText(next, m => m.name ?? monsterText(m.type).name);
         if (careerText) { window.setTimeout(() => pushToast(careerText), 0); next = clearCareerNotice(next); }
