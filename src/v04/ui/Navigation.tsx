@@ -4,6 +4,7 @@
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../engine/company';
+import { featureOn } from '../engine/features';
 import { featureUnlock, isUnlocked, opensAtLabel, type FeatureId } from '../engine/unlocks';
 import { UiIcon } from './art';
 import { v05File } from './artFiles';
@@ -35,6 +36,12 @@ export function RoomBack({ room, up, onUp }: { room: Room; up: Room | null; onUp
 export function RoomHeader({ room, up, onUp }: { room: Room; up: Room | null; onUp: (to: Room) => void }) {
   const info = ROOM[room];
   if (isTabRoot(room) || !up) return <div className="ds-titlebar is-root v10-room" data-room={room}><h1 className="ds-sr">{info.name}</h1></div>;
+  // K1, case study Phase 3 (one back pattern): under the GO bar its ‹ Back is the only back; the title bar keeps the room's
+  // name and help, and says where Back goes (data-up) for tests and tools.
+  if (featureOn('goBar')) return <div className="ds-titlebar v10-room" data-room={room} data-up={up}>
+    <h1>{info.name}</h1>
+    <HelpButton topic={info.help} className="ds-info ds-press v10-room-help" />
+  </div>;
   return <div className="ds-titlebar v10-room" data-room={room}>
     <button type="button" className="ds-back ds-press v10-room-back" data-up={up} onClick={() => onUp(up)} aria-label={`Back to ${ROOM[up].name}`}><Icon name="back" /><span>Back</span>{/* S6 (case study rule 6, "‹ Back"): the title keeps its full width at 360 px; the name says where (and contains "Back") */}</button>
     <h1>{info.name}</h1>

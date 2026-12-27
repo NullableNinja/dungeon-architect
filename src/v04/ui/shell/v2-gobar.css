@@ -70,3 +70,9 @@ html[data-gobar-slim]:root { --gobar-h: calc(52px + env(safe-area-inset-bottom))
 .k-gobar.is-raid .k-gobar-btn .ds-i, .k-gobar.is-raid .k-gobar-btn .v4-ui-icon { width: 20px; height: 20px; }
 .k-gobar.is-raid .k-gobar-go > b { font-size: var(--t-v2-tab); }
 .k-gobar.is-raid .k-gobar-go .k-die { display: none; }
+
+/* One back pattern (Phase 3): under the GO bar a drill-in's title bar has no ‹ of its own (data-up names where the bar's
+   Back goes). The title keeps the middle column, the help its right one, and the side columns shrink to one tap each. */
+.ds-app .ds-titlebar[data-up] { grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); }
+.ds-app .ds-titlebar[data-up] > h1 { grid-column: 2; }
+.ds-app .ds-titlebar[data-up] > .ds-info { grid-column: 3; }
