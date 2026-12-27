@@ -143,12 +143,12 @@
     "boss_mini": {
      "floorTop": 0.625,
      "floorHeight": 0.375,
-     "estimated": true
+     "estimated": false
     },
     "boss_mid": {
      "floorTop": 0.582,
      "floorHeight": 0.418,
-     "estimated": true
+     "estimated": false
     },
     "boss_final": {
      "floorTop": 0.6445,
@@ -187,12 +187,12 @@
     "boss_mini": {
      "floorTop": 0.625,
      "floorHeight": 0.375,
-     "estimated": true
+     "estimated": false
     },
     "boss_mid": {
      "floorTop": 0.6172,
      "floorHeight": 0.3828,
-     "estimated": true
+     "estimated": false
     },
     "boss_final": {
      "floorTop": 0.6016,
@@ -231,12 +231,12 @@
     "boss_mini": {
      "floorTop": 0.6152,
      "floorHeight": 0.3848,
-     "estimated": true
+     "estimated": false
     },
     "boss_mid": {
      "floorTop": 0.6133,
      "floorHeight": 0.3867,
-     "estimated": true
+     "estimated": false
     },
     "boss_final": {
      "floorTop": 0.6641,
@@ -407,12 +407,12 @@
     "boss_mini": {
      "floorTop": 0.6094,
      "floorHeight": 0.3906,
-     "estimated": true
+     "estimated": false
     },
     "boss_mid": {
      "floorTop": 0.5928,
      "floorHeight": 0.4072,
-     "estimated": true
+     "estimated": false
     },
     "boss_final": {
      "floorTop": 0.6191,
@@ -451,12 +451,12 @@
     "boss_mini": {
      "floorTop": 0.6172,
      "floorHeight": 0.3828,
-     "estimated": true
+     "estimated": false
     },
     "boss_mid": {
      "floorTop": 0.5977,
      "floorHeight": 0.4023,
-     "estimated": true
+     "estimated": false
     },
     "battle": {
      "floorTop": 0.6436,
@@ -783,7 +783,7 @@
       "place": "the supervisor's kiosk",
       "floorTop": 0.625,
       "floorHeight": 0.375,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Valve Desk",
@@ -809,7 +809,7 @@
       "place": "the pressure gate",
       "floorTop": 0.582,
       "floorHeight": 0.418,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Pump Hall",
@@ -995,7 +995,7 @@
       "place": "the clerk's altar",
       "floorTop": 0.625,
       "floorHeight": 0.375,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Reading Room",
@@ -1021,7 +1021,7 @@
       "place": "the doors of arrears",
       "floorTop": 0.6172,
       "floorHeight": 0.3828,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Chapel of Minutes",
@@ -1207,7 +1207,7 @@
       "place": "the anvil office",
       "floorTop": 0.6152,
       "floorHeight": 0.3848,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Punch Clock",
@@ -1233,7 +1233,7 @@
       "place": "the gear gate",
       "floorTop": 0.6133,
       "floorHeight": 0.3867,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Crane Bay",
@@ -2055,7 +2055,7 @@
       "place": "the inspection booth",
       "floorTop": 0.6094,
       "floorHeight": 0.3906,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Pump Kiosk",
@@ -2081,7 +2081,7 @@
       "place": "the outflow gate",
       "floorTop": 0.5928,
       "floorHeight": 0.4072,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Cistern",
@@ -2267,7 +2267,7 @@
       "place": "the teller's cage",
       "floorTop": 0.6172,
       "floorHeight": 0.3828,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Loan Office",
@@ -2293,7 +2293,7 @@
       "place": "the double doors",
       "floorTop": 0.5977,
       "floorHeight": 0.4023,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Trading Floor",

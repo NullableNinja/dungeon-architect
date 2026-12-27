@@ -197,3 +197,13 @@ The floor coordinates and all runtime IDs remain as registered. The maximum stro
 - **Foundry** has heart furnace, The Forge Hearth, The Overtime Engine.
 
 [Basement](contact_basement.webp) · [Crypt](contact_crypt.webp) · [Vault](contact_vault.webp) · [Sewer](contact_sewer.webp) · [Foundry](contact_foundry.webp)
+
+## Row 2 landscape batch 5
+
+- **Basement** has supervisor's kiosk, The Valve Desk, The Timecard Booth, The Break Room, pressure gate, The Pump Hall, The Facilities Office, The Steam Manifold.
+- **Crypt** has clerk's altar, The Reading Room, Lost and Found of Souls, The Notary's Niche, doors of arrears, The Chapel of Minutes, The Mausoleum Boardroom, The Embalming Office.
+- **Vault** has teller's cage, The Loan Office, The Appraisal Desk, The Petty Cash Window, double doors, The Trading Floor, The Mint Press, The Audit Chamber.
+- **Sewer** has inspection booth, The Pump Kiosk, The Flood Desk, The Lock Keeper's Hut, outflow gate, The Cistern, The Settling Tanks, The Clog Shrine.
+- **Foundry** has anvil office, The Punch Clock, The Quality Control Bench, The Safety Office, gear gate, The Crane Bay, The Bellows Hall, The Shift Manager's Gantry.
+
+[Basement](contact_basement.webp) · [Crypt](contact_crypt.webp) · [Vault](contact_vault.webp) · [Sewer](contact_sewer.webp) · [Foundry](contact_foundry.webp)
