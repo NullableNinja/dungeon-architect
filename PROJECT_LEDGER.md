@@ -10960,3 +10960,33 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s4-017 — Blacksmith card: the upgrade button names one currency (gold), and never "bones" when merged
 - Date: 2026-12-27 UTC. Actor: Claude (stream S4). Branch `claude/v1-s4`.
 - The button reads "Upgrade +N · X gold". With the merge off, the bones part moves to the status line. This follows S7's flag, under LANGUAGE §2 and C5. [Work log](worklogs/claude/20261227-claude-v1-s4-017.md).
+
+<!-- change: 20261227-claude-v1-s3-026 -->
+### 20261227-claude-v1-s3-026 — merge `claude/v1-build` (ea5b243d) into `claude/v1-s3`
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-026.md).
+
+<!-- change: 20261227-claude-v1-s3-027 -->
+### 20261227-claude-v1-s3-027 — rooms.ts: the mixer alias; hiring links go to the Monster Mixer; routes rows flipped (lead-owned, small)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3), at the lead's request.
+- **rooms.ts:**
+  - `ROOM_ALIAS { blacksmith, mixer }` with `MIXER`;
+  - `LEGACY_TAB.hire` now opens the crew room (every "hire" link goes to the Mixer);
+  - the Tavern line is "Adventurers and rival firms";
+  - the A to Z and HQ rows follow.
+- V04App gives the Tavern `onGo`.
+- **routes.ts:** row 23 is the Tavern (the adventurers' place). Hiring, contracts and vouchers move to the Mixer, Careers loses its todo, and Mergers and trial shifts wait only on the Town signs (S7). [Work log](worklogs/claude/20261227-claude-v1-s3-027.md).
+
+<!-- change: 20261227-claude-v1-s3-028 -->
+### 20261227-claude-v1-s3-028 — S3: the Tavern is the adventurers' place; monster hiring is the Monster Mixer's
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Lands with S7's Town cards and E6's walkthrough line.
+- The Tavern page points to the Mixer ("Hire at the Monster Mixer", with free-hire and voucher state) and to Competitor Analysis. No candidates or contracts.
+- Old saves carry over: the Mixer reads the same `company.tavern`. The hiring tests render `HiringBoard`.
+- Gates: tsc 0; vitest 3,840 passed (help-hub fixed in 027); phone e2e 110 passed. The 68 failures (tabs, town, a11y) are S6's Head Office / Blacksmith renames and also fail on bare v1-build. [Work log](worklogs/claude/20261227-claude-v1-s3-028.md).
+
+<!-- change: 20261227-claude-v1-s3-029 -->
+### 20261227-claude-v1-s3-029 — S3: the Town's hiring actions land on the Mixer's Recruit section (requestCrew('recruit'))
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). Adds 'recruit' to S7's CrewRequest, with S7's OK. The Mixer takes it once and scrolls to #mx-recruit. Test added. [Work log](worklogs/claude/20261227-claude-v1-s3-029.md).
+
+<!-- change: 20261227-claude-v1-s3-030 -->
+### 20261227-claude-v1-s3-030 — merge `claude/v1-build` (3f28e771) into `claude/v1-s3` (rooms.ts and routes.ts resolved: each side's own rows kept)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-030.md).

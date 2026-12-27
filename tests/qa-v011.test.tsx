@@ -9,7 +9,7 @@ import { hireCostFor } from '../src/v04/engine/roster';
 import { TUNING } from '../src/v04/engine/data';
 import { abbreviate } from '../src/v04/engine/format';
 import type { Act } from '../src/v04/ui/act';
-import { HIRE_COOLDOWN_MS, TavernScreen } from '../src/v04/ui/TavernScreen';
+import { HIRE_COOLDOWN_MS, HiringBoard } from '../src/v04/ui/TavernScreen'; // v1.0 S3: monster hiring is the HiringBoard (the Mixer's Recruit; the Tavern is adventurers)
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -27,7 +27,7 @@ const staffed = (seed: string, n: number, gold: number): CompanyState => {
 function Live({ start }: { start: CompanyState }) {
   const [company, setCompany] = useState(start);
   const act: Act = fn => setCompany(cur => { try { return fn(cur); } catch { return cur; } });
-  return <TavernScreen company={company} act={act} />;
+  return <HiringBoard company={company} act={act} />;
 }
 
 describe('QA 61 #2: a free hire says it is free, and what the next one costs', () => {
@@ -35,7 +35,7 @@ describe('QA 61 #2: a free hire says it is free, and what the next one costs', (
     const c = staffed('qa61-free', TUNING.freeHires - 1, 0);
     const freeLeft = TUNING.freeHires - c.monsters.length;
     expect(freeLeft).toBe(1); // the audit's case: four on staff, one free hire left
-    mount(<TavernScreen company={c} act={() => {}} />);
+    mount(<HiringBoard company={c} act={() => {}} />);
     const next = abbreviate(hireCostFor(c, 'goblin_grunt', 'common', c.monsters.length + freeLeft));
     expect(cards().length).toBeGreaterThan(1);
     for (const card of cards()) {
@@ -49,11 +49,11 @@ describe('QA 61 #2: a free hire says it is free, and what the next one costs', (
   });
   it('with free hires to spare there is no next-price note; with none left the price is plain', () => {
     const spare = staffed('qa61-spare', 0, 0); // more free hires left than cards on the board
-    mount(<TavernScreen company={spare} act={() => {}} />);
+    mount(<HiringBoard company={spare} act={() => {}} />);
     expect(cards().length).toBeLessThanOrEqual(TUNING.freeHires);
     for (const card of cards()) expect(buyOf(card).textContent).toBe('Hire · Free');
     const paid = staffed('qa61-paid', TUNING.freeHires, 1e6);
-    mount(<TavernScreen company={paid} act={() => {}} />);
+    mount(<HiringBoard company={paid} act={() => {}} />);
     for (const card of cards()) expect(buyOf(card).textContent).not.toMatch(/Free|free hire/);
   });
 });
@@ -76,7 +76,7 @@ describe('QA 61 #3: "Hired ✓" belongs to the recruit, not the card slot', () =
   it('while the hired recruit is still on the card (the hire not yet applied), the card says Hired ✓', () => {
     vi.useFakeTimers();
     const c: CompanyState = { ...newCompany('qa61-pending'), gold: 1e6 };
-    mount(<TavernScreen company={c} act={() => {}} />); // an act that never applies: the same recruit stays in the seat
+    mount(<HiringBoard company={c} act={() => {}} />); // an act that never applies: the same recruit stays in the seat
     reactAct(() => { buyOf(cards()[0]!).click(); });
     expect(buyOf(cards()[0]!).textContent).toBe('Hired ✓');
     expect(buyOf(cards()[1]!).textContent).not.toContain('Hired ✓');
