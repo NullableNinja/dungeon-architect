@@ -38,12 +38,12 @@ export function TavernPage({ company: c, act, now = Date.now }: { company: Compa
         <button key={id} type="button" className="k-chip ds-press" data-ho-jump={id} onClick={() => jump(id)}><span>{name}</span></button>)}
     </nav>
 
-    <section id="tv-rivals" className="ho-sec" aria-labelledby="tv-rivals-h">
+    <section id="tv-rivals" data-section="competitor" className="ho-sec" aria-labelledby="tv-rivals-h">
       <h3 id="tv-rivals-h" className="ho-h">Competitor Analysis</h3>
       <CompetitorSection company={c} act={act} now={now} />
     </section>
 
-    <section id="tv-team" className="ho-sec" aria-labelledby="tv-team-h">
+    <section id="tv-team" data-section="adventurers" className="ho-sec" aria-labelledby="tv-team-h">
       <h3 id="tv-team-h" className="ho-h">Adventurers</h3>
       {!open ? <LockChip what={lockText('site_visits')} />
         : team.length ? <ul className="tv-team" aria-label="Your adventurers">{team.map(a => <li key={a.card} className="tv-hero" data-adventurer={a.card} data-away={a.away || undefined}>
@@ -53,7 +53,7 @@ export function TavernPage({ company: c, act, now = Date.now }: { company: Compa
           : <p className="hq-note" data-no-adventurers>No adventurers signed yet. Start a Site Visit and sign the hero you send: they stay on your roster.</p>}
     </section>
 
-    <section id="tv-files" className="ho-sec" aria-labelledby="tv-files-h">
+    <section id="tv-files" data-section="case_files" className="ho-sec" aria-labelledby="tv-files-h">
       <h3 id="tv-files-h" className="ho-h">Case Files</h3>
       {!files ? <LockChip what={lockText('case_files')} />
         : bestiaryReplacesCaseFiles(c) ? <CaseFilesButton company={c} act={act} />
