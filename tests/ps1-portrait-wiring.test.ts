@@ -34,6 +34,6 @@ describe('portrait stages PS1 wiring', () => {
   });
 
   it('a premises without portrait panels keeps its 960×640 stages', () => {
-    expect(roomUrl(0, 3).portrait).toBeUndefined();
+    expect(roomUrl(0, 8).portrait).toBeUndefined(); // A1: chapter 8 (executive) gets portrait panels last; PS2 filled chapters 1–4
   });
 });
