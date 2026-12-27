@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { BuildingExpand } from '../src/v04/ui/kit/expand/BuildingExpand';
 import { buildingExtraOpen, registerBuildingsEngine, type BuildingsEngine, type EngineLevel } from '../src/v04/ui/kit/expand/fromEngine';
+import { chestCap } from '../src/v04/engine/treasury';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(async () => { await import('../src/v04/ui/kit/expand/ExpandSection'); });
@@ -84,5 +85,13 @@ describe('H1’s engine through the adapter', () => {
     expect([buildingExtraOpen(c, 'gear_tier_3'), buildingExtraOpen(c, 'gear_tier_4')]).toEqual([true, false]);
     registerBuildingsEngine(null);
     expect(buildingExtraOpen(c, 'gear_tier_4')).toBe(true);
+  });
+  it('registering the engine sets the Treasury chests’ cap from the Blacksmith’s level; unregistering removes it', () => {
+    const c = newCompany('k1-chest-cap');
+    for (const [lv, cap] of [[1, 'uncommon'], [3, 'rare'], [4, 'epic']] as const) { registerBuildingsEngine(engine(lv)); expect(chestCap(c), `Lv ${lv}`).toBe(cap); }
+    registerBuildingsEngine({ ...engine(5), buildingLevel: () => 5 });
+    expect(chestCap(c)).toBeNull();
+    registerBuildingsEngine(null);
+    expect(chestCap(c)).toBeNull();
   });
 });

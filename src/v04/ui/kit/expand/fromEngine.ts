@@ -4,11 +4,12 @@
  * onto it, so the integration needs one call:
  *   import * as BL from '../engine/buildings';
  *   registerBuildingsEngine(featureOn('buildingLevels') ? BL : null);
- * It also registers H1's `buildingExtra`, for the Blacksmith's own extras (gear tiers in the Treasury).
+ * It also registers H1's `buildingExtra` and sets the Treasury chests' rarity cap from the Blacksmith's gear tiers.
  */
 import type { CompanyState } from '../../../engine/company';
 import type { FeatureId } from '../../../engine/unlocks';
 import type { HubId } from '../../town/hub';
+import { setBuildingChestCap } from '../../../engine/treasury';
 import { registerBuildingLevels, type BuildingLevelRow, type BuildingLevelsApi } from './api';
 
 type BuildingId = Exclude<HubId, 'store'>;
@@ -60,5 +61,7 @@ export const buildingExtraOpen = (c: CompanyState, id: string): boolean => (extr
 /** The integration's one call: H1's engine while `buildingLevels` is on, or null. */
 export function registerBuildingsEngine(e: BuildingsEngine | null): void {
   extra = e ? (c, id) => e.buildingExtra(c, id) : null;
+  // the Blacksmith's gear tiers as the Treasury chests' rarity cap (engine/treasury.ts; the lead's definition)
+  setBuildingChestCap(e ? c => (e.buildingLevel(c, 'blacksmith') >= 5 ? null : e.buildingExtra(c, 'gear_tier_4') ? 'epic' : e.buildingExtra(c, 'gear_tier_3') ? 'rare' : 'uncommon') : null);
   registerBuildingLevels(e ? buildingLevelsFrom(e) : null);
 }
