@@ -11473,3 +11473,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - `src/v04/content/lookPresentation.json` has 576 looks, tagged by eye from contact sheets; when in doubt, n.
   - Heroes: 99 f, 63 m, 54 n. Monsters and staff: 17 f, 16 m, 327 n.
 - Evidence: `tests/look-presentation.test.ts` 4 passed; `tsc` 0. [Work log](worklogs/claude/20261227-claude-v1-a1-029.md).
+
+<!-- change: 20261227-codex-row2-adjacent-001 -->
+### 20261227-codex-row2-adjacent-001 — Row 2 Basement tile icons and Soul artwork
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-basement-tiles-souls` into `claude/v1-a1`. Tommy's approved papercraft production rollout.
+- Repainted the three Basement trap, minion-room and vault tile cells, the Soul vial HUD icon and four Soul Gain frames. The art processor emitted five runtime files with the established tile geometry, IDs and effect timing.
+- The biome, UI-kit and FX validators passed. The decoded atlas check confirmed eight changed cells and 48 pixel-identical sibling cells. [Work log](worklogs/codex/20261227-codex-row2-adjacent-001.md).
