@@ -46,6 +46,8 @@ export const FEATURES = {
   buildingLevels: P,
   /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). */
   acts: true, // v0.36.1 (Tommy, 2026-12-27): live, the seventh of the demo set
+  /** S7 (docs/93, Tommy 2026-12-27): the Town as a hero facade, a compact line of six tabs and one detail card. */
+  townCompact: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

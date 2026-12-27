@@ -13809,3 +13809,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction to start the Town redesign (docs/93).
 - Conflicts: `newPlayer.ts` (import order only); `tests/v1-town.test.tsx` keeps both sides: v0.36.2's Act 2 Tavern under `acts`, and -069's rule that building levels never reveal the Notice Board in Dungeon 1. Ledger keeps both sides.
 - Gates: tsc 0; v1-town 32/32. [Work log](worklogs/claude/20261227-claude-v1-town-072.md).
+
+<!-- change: 20261227-claude-v1-town-073 -->
+### 20261227-claude-v1-town-073 — `townCompact: P` (docs/93)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction. One line in lead-owned `features.ts`, in its own commit: the switch for doc 93's Town (hero facade, a compact line of six tabs, one detail card). Preview builds only until Q3's checks pass.
+- Gates: tsc 0. [Work log](worklogs/claude/20261227-claude-v1-town-073.md).
