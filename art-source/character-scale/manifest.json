@@ -442,6 +442,69 @@
       "id": "paladin",
       "file": "paladin_a_05.png",
       "batch": "CS7"
+    },
+    {
+      "look": "imp_marketing_a_01",
+      "kind": "monster",
+      "id": "imp_marketing",
+      "file": "imp_marketing_a_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "succubus_sales_rep_01",
+      "kind": "monster",
+      "id": "succubus_sales_rep",
+      "file": "succubus_sales_rep_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "wraith_auditor_01",
+      "kind": "monster",
+      "id": "wraith_auditor",
+      "file": "wraith_auditor_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "fallen_angel_chaplain_01",
+      "kind": "monster",
+      "id": "fallen_angel_chaplain",
+      "file": "fallen_angel_chaplain_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "djinn_concierge_01",
+      "kind": "monster",
+      "id": "djinn_concierge",
+      "file": "djinn_concierge_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "chimera_liaison_01",
+      "kind": "monster",
+      "id": "chimera_liaison",
+      "file": "chimera_liaison_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "hydra_board_member_01",
+      "kind": "monster",
+      "id": "hydra_board_member",
+      "file": "hydra_board_member_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "kraken_logistics_chief_01",
+      "kind": "monster",
+      "id": "kraken_logistics_chief",
+      "file": "kraken_logistics_chief_01.png",
+      "batch": "CS8"
+    },
+    {
+      "look": "archdemon_vp_01",
+      "kind": "monster",
+      "id": "archdemon_vp",
+      "file": "archdemon_vp_01.png",
+      "batch": "CS8"
     }
   ]
 }
