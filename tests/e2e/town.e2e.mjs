@@ -109,10 +109,11 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await roomBack(page, 'town').tap();
   await expectRoom(page, 'town');
 
-  // Head Office takes in Branch Offices: its link opens the room (S5) straight from the Directory.
+  // Head Office takes in Branch Offices: its link opens the Head Office page on its Branch Offices section (S5).
   await page.locator('.tw-district').tap();
   await page.getByRole('dialog', { name: 'Town directory' }).locator('[data-go="branches"]').tap();
-  await expectRoom(page, 'branches');
+  await expectRoom(page, 'hq');
+  await expect(page.locator('[data-section="branches"]')).toBeInViewport();
 });
 
 test('a card’s action works on the card: Equip best on the Blacksmith', async ({ app }) => {

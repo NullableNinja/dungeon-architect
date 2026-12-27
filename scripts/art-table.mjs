@@ -12,7 +12,12 @@ import { dirname, join, relative, sep } from 'node:path';
 
 const TARGET = /[\\/]src[\\/]v04[\\/]ui[\\/]artFiles\.ts$/;
 /** The glob statement in artFiles.ts this plugin replaces (a change to it must update the plugin). */
-export const GLOB_STATEMENT = /const files = import\.meta\.glob\('\.\.\/art\/v05\/\*\*\/\*\.webp'[^;]*\) as Record<string, string>;/;
+export const GLOB_STATEMENT = /const files = import\.meta\.glob\(\[?'\.\.\/art\/v05\/\*\*\/\*\.webp'[^;]*\) as Record<string, string>;/;
+/**
+ * Groups that artFiles.ts leaves out of its glob (a `!` pattern) because one lazy chunk owns them and globs them itself:
+ * the Site Visit's portrait stages (siteVisit/visitArt.tsx, S5). The table leaves them out too, so the entry stays smaller.
+ */
+export const SKIP_GROUPS = ['stages/portrait'];
 /** artFiles.ts's dev `loadLazyArt` (a resolved promise: the dev glob already has every group), swapped in builds. */
 export const LAZY_STATEMENT = /export const loadLazyArt = \(\): Promise<void> => Promise\.resolve\(\);/;
 /**
@@ -52,7 +57,7 @@ export const contentHash = bytes => createHash('sha256').update(bytes).digest('b
 export function buildArtTable(files, readBytes, assetsDir = 'assets') {
   const groups = {};
   const emit = [];
-  for (const rel of files.filter(f => f.endsWith('.webp')).sort()) {
+  for (const rel of files.filter(f => f.endsWith('.webp') && !SKIP_GROUPS.includes(f.slice(0, f.lastIndexOf('/')))).sort()) {
     const cut = rel.lastIndexOf('/');
     const group = rel.slice(0, cut), id = rel.slice(cut + 1, -'.webp'.length);
     if (cut < 0 || /[\s:]/.test(id)) throw new Error(`art-table: unexpected art path ${rel}`);
