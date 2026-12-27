@@ -10364,3 +10364,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The Boardroom already opens S5's Boardroom.
 - The request hooks are in `town/requests.ts`; S3 adds one line each.
 - Gates: tsc 0; vitest 3,704 passed; town and tabs e2e 68/68. [Work log](worklogs/claude/20261226-claude-v1-town-033.md).
+<!-- change: 20261227-claude-v1-s3-021 -->
+### 20261227-claude-v1-s3-021 — S3: a career-ready-only Crew filter (for the Town's Careers place)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3).
+- `Filter.todo` takes `'career'`: career-ready only, labelled "Career ready N", with a chip in the filter sheet. It is ready for S7's `takeCrewRequest('careers')`. No navigation change. [Work log](worklogs/claude/20261227-claude-v1-s3-021.md).
