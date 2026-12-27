@@ -37,6 +37,12 @@ export const FEATURES = {
   goBar: true,
   /** v1.0 S3 (doc 43, Tommy's model): Recruit tiers at the Monster Mixer (engine/recruitTiers.ts); no economy change until Q2 signs off. */
   recruitTiers: P,
+  /** A1 (Tommy, 2026-12-27): characters at true relative heights (content/looks/sizes.json) where a caller asks for `trueScale`. */
+  trueScale: P,
+  /** names2 (lead, from Tommy 2026-12-27): new name pools, tagged hero names and titles that match them (engine/names2.ts). New names only. */
+  names2: P,
+  /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). On in preview, off live: Q2's guards green on E9 24552e4a (lead, 2026-12-27). */
+  leapfrog: P,
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

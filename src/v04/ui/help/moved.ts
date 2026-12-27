@@ -30,7 +30,7 @@ export interface Move {
 export const MOVES: readonly Move[] = [
   // In the build since Package B / C (v0.29–v0.31).
   { id: 'home-tab', was: 'Home tab', now: 'Dungeons', line: 'The board and every dungeon, on the bottom bar', group: 'Play', target: { room: 'dungeons' }, live: true },
-  { id: 'hire-tab', was: 'Hire tab', now: 'Town › Tavern', line: 'Also the Monster Mixer’s Hire button', group: 'Company', target: { room: 'hire' }, live: true },
+  { id: 'hire-tab', was: 'Hire tab', now: 'Monster Mixer › Hire', line: 'Hiring monsters is the Monster Mixer’s now; the Tavern is for adventurers', group: 'Company', target: { room: 'crew' }, live: true }, // S3 c42722a9
   { id: 'clock-out', was: 'Clock out', now: 'Nowhere: retired', line: 'Your time away is reported when you come back', group: 'Play', live: true },
   // S6 (six buildings, Tommy 2026-12-27): one name each (navigation case study, "One name each").
   { id: 'crew', was: 'Crew', now: 'Monster Mixer', line: 'Every monster’s file, careers and mergers', group: 'Company', target: { room: 'crew' }, live: true },

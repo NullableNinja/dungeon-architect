@@ -21,7 +21,8 @@ import { FloorPlan } from '../src/v04/ui/FloorPlan';
 import { CrewScreen } from '../src/v04/ui/CrewScreen';
 import { CompanyScreen, maxCost } from '../src/v04/ui/CompanyScreen';
 import { setBulkMode } from '../src/v04/ui/empire/BulkControl';
-import { CurrencySheet, walletGuide } from '../src/v04/ui/CurrencySheet';
+import { walletGuide } from '../src/v04/ui/CurrencySheet';
+import { CurrencySheet } from '../src/v04/ui/WalletSheet'; // K1: the sheets are a chunk of their own
 import { readSettings, SETTINGS_KEY } from '../src/v04/ui/V04App';
 import { buildCopy } from '../src/v04/ui/RaidView';
 import { fighterLabel } from '../src/v04/ui/BattleView';

@@ -107,6 +107,11 @@ export function agentLevel(days: number): number {
  * The agent's ladder power for a trip: (company power ÷ the unlock-point company)^0.6 (never below 1), × +3% per agent
  * level past Seniority's cap (Seniority itself still applies inside the visit), × the Head Office fieldwork bonus.
  */
+/**
+ * Leapfrog's power room: the agent's power at the allowed top level, as a share of that level's rival power. A trip's
+ * foes are scaled by `bite`, so the room is `bite` too: at more, the agent would win levels past the cap (Q2's study).
+ */
+export const LEAPFROG_POWER = { get room() { return LADDER.bite; } };
 export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string): number {
   const company = Math.max(1, companyPower(c) / REF_POWER()) ** LADDER.powerExp;
   const past = Math.max(0, agentLevel(agentDays) - VISIT.seniorityMax);
@@ -114,7 +119,9 @@ export function ladderPowerOf(c: CompanyState, agentDays: number, card?: string)
   // Diminishing returns (lead's ruling): +pct% × √levels, so the agent tracks the ladder instead of running ahead of it.
   const fieldwork = 1 + HQ_BONUSES.fieldwork.pct / 100 * Math.sqrt(c.rivalLadder?.hq?.fieldwork ?? 0);
   const hero = card && isHero(c, card) ? heroPowerMult(c, card) : 1 + VISIT.seniorityPct / 100 * past;
-  const p = company * hero * fieldwork;
+  // Leapfrog (the lead's lever): the agent stops at the rival's power at the highest level the villains' step allows.
+  const top = ladderLevelCap(c);
+  const p = Math.min(company * hero * fieldwork, top === Infinity ? Infinity : ladderScale(top) * LEAPFROG_POWER.room);
   return Number.isFinite(p) ? Math.round(p * 1e6) / 1e6 : 1;
 }
 
@@ -124,7 +131,7 @@ export const ladderOf = (c: Pick<CompanyState, 'rivalLadder'>): NonNullable<Comp
 /** The level the next trip runs. */
 export const nextLadderLevel = (c: Pick<CompanyState, 'rivalLadder'>): number => ladderLevel(ladderOf(c).current);
 /** Gold for a completed trip at `level` with the frontier dungeon `n`. */
-export { ladderGold, ladderIntel, ladderAutoAllowed } from './rivalLadderGold';
+export { ladderGold, ladderIntel, ladderAutoAllowed } from './rivalLadderPay';
 /** Intel for a completed trip at `level`. */
 /** What a trip at `level` adds on top of the Field Report when it is completed, and the milestones a first clear opens. */
 export interface LadderPay { level: number; completed: boolean; gold: number; intel: number; first: boolean; marketShare: number; crates: number; tickets: number }
@@ -142,17 +149,20 @@ export function ladderPay(c: Pick<CompanyState, 'rivalLadder'>, n: number, level
  * top); milestones add Market Share and tickets. A trip that falls short leaves `current` where it is.
  */
 export function recordLadder(c: CompanyState, pay: LadderPay): CompanyState {
-  const was = ladderOf(c);
+  const seen = ladderOf(c);
+  // Leapfrog (leapfrog.ts): the first trip filed with the switch on fixes the heroes' starting step at the villains'.
+  const was = leapfrogOn() && seen.lfBase === undefined ? { ...seen, lfBase: villainStep(c) } : seen;
   if (!pay.completed) return { ...c, rivalLadder: { ...was, current: was.current || pay.level } };
   const best = Math.max(was.best, pay.level);
-  return {
+  // Leapfrog's frontier gate: a new hero step may grant the Market Research clearance a held expansion waits for.
+  return releaseExpansion({
     ...c,
     rivalLadder: {
       ...was, best, current: ladderLevel(Math.max(was.current, pay.level + 1)),
       ...(pay.marketShare ? { marketShare: (was.marketShare ?? 0) + pay.marketShare } : {}),
       ...(pay.tickets ? { tickets: (was.tickets ?? 0) + pay.tickets } : {}),
     },
-  };
+  });
 }
 /** Choose which ladder level the next trip runs (any level up to the next unbeaten one). */
 export function setLadderLevel(c: CompanyState, level: number): CompanyState {
@@ -165,8 +175,11 @@ export function setLadderLevel(c: CompanyState, level: number): CompanyState {
 // ---------- Market Share and Head Office bonuses (gold) ----------
 /** The ladder's gold multiplier (Market Share + the ledger bonus), kept in a leaf module for the entry bundle. */
 export { ladderGoldMult } from './rivalLadderGold';
-import { LADDER_GOLD, LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderGold';
+import { LADDER_GOLD } from './rivalLadderGold';
+import { LADDER_PAY, ladderGold, ladderIntel } from './rivalLadderPay';
 import { heroPowerMult, isHero } from './heroRoster'; // the hero roster (two sides)
+import { leapfrogOn } from './leapfrog';
+import { ladderLevelCap, releaseExpansion, villainStep } from './leapfrogHeroes';
 
 // ---------- Intel sinks (APIs; the Blacksmith, Mixer and Head Office screens wire them) ----------
 /** Intel held (the department's points). */

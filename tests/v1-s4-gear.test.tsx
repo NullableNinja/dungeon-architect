@@ -85,3 +85,50 @@ describe('S4 Blacksmith page', () => {
   });
 });
 
+
+describe('S4 Blacksmith: Hero gear (E9 heroRoster, behind the rival ladder)', () => {
+  const live = (c0: CompanyState) => {
+    let state = c0;
+    const act: Act = (f => { state = f(state); reactAct(() => root.render(<GearScreen company={state} act={act} />)); }) as Act;
+    reactAct(() => root.render(<GearScreen company={state} act={act} />));
+    return () => state;
+  };
+  afterEach(() => setFeature('rivalLadder', null));
+  it('is absent while the rival ladder is off', () => {
+    setFeature('rivalLadder', false);
+    reactAct(() => root.render(<GearScreen company={company()} act={noop} />));
+    expect(document.querySelector('#bs-heroes')).toBeNull();
+  });
+  it('forges a hero item for gold, kept out of the Stockroom; its one sheet upgrades it and offers no monster actions', () => {
+    setFeature('rivalLadder', true);
+    const now = live({ ...company(), gold: 1_000_000 });
+    const section = document.querySelector('#bs-heroes')!;
+    expect(section.querySelector('h2')!.textContent).toMatch(/^Hero gear/);
+    expect(section.textContent).toMatch(/No hero gear yet/);
+    expect(section.hasAttribute('data-red')).toBe(false); // the page keeps one red, on the Stockroom or the Forge
+    const before = now().gold;
+    reactAct(() => document.querySelector<HTMLButtonElement>('[data-hero-forge]')!.click());
+    expect(now().rivalLadder?.heroGear).toHaveLength(1);
+    expect(now().gold).toBeLessThan(before);
+    expect(now().inventory).toHaveLength(3); // never in the Stockroom
+    const row = document.querySelector('[data-hero-item]')!;
+    expect(row.textContent).toMatch(/Not worn · Lv 1 · \+\d/);
+    reactAct(() => row.querySelector<HTMLButtonElement>('.g6-forge-item')!.click());
+    const s = document.querySelector('[data-hero-sheet]')!;
+    expect(s).not.toBeNull();
+    const labels = [...document.querySelectorAll('[data-item-sheet] button')].map(b => b.textContent ?? '');
+    for (const no of ['Salvage', 'Merge', 'Lock', 'Sell', 'Internal audit']) expect(labels.some(l => l.startsWith(no)), no).toBe(false);
+    const up = [...s.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent?.startsWith('Upgrade'))!;
+    reactAct(() => up.click());
+    expect(now().rivalLadder!.heroGear![0]!.level).toBe(2);
+  });
+});
+
+describe('S4 Blacksmith: section ids for NavTarget.section (S5)', () => {
+  it('each section carries its data-section id', () => {
+    reactAct(() => root.render(<GearScreen company={{ ...company(), rank: 9, dungeons: company().dungeons.map(d => ({ ...d, cleared: true })) }} act={noop} />));
+    const ids = [...document.querySelectorAll('[data-page="blacksmith"] > section[data-section]')].map(e => e.getAttribute('data-section'));
+    expect(ids[0]).toBe('stockroom');
+    for (const id of ids) expect(['stockroom', 'forge', 'hero-gear', 'audits', 'treasury']).toContain(id);
+  });
+});

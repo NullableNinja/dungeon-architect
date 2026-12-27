@@ -4,7 +4,7 @@
 // and E3 (board overlays). Presentation only: no rule, save or replay change.
 import { act as reactAct } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { startRaid } from '../src/v04/engine/raid';
 import { RaidView, battleStake } from '../src/v04/ui/RaidView';
@@ -109,12 +109,13 @@ describe('S2: board seams and the odds scale', () => {
     const w = (crewWins: number, staffed = true) => oddsN8({ staffed, crewWins, sims: 4 }).word;
     expect([w(4), w(3), w(2), w(1), w(0), w(4, false)]).toEqual(['Easy', 'Fair', 'Fair', 'Risky', 'Long odds', 'Empty']);
   });
-  it('the gold pill opens the wallet sheet (never a store), and walkthrough names sit beside the coach ids', () => {
+  it('the gold pill opens the wallet sheet (never a store), and walkthrough names sit beside the coach ids', async () => {
     mount(mid());
     const pill = document.querySelector('.s2-coin[data-currency="gold"]') as HTMLButtonElement;
     expect(pill.getAttribute('aria-label')).toMatch(/^Gold .+\. Open the wallet$/);
     reactAct(() => pill.click());
-    expect(document.querySelector('[data-wallet-row="gold"]')).toBeTruthy();
+    // K1 (bundle budget): the wallet sheet is a chunk of its own, loaded on the first tap.
+    await vi.waitFor(async () => { await reactAct(async () => { await new Promise(r => setTimeout(r, 10)); }); expect(document.querySelector('[data-wallet-row="gold"]')).toBeTruthy(); }, { timeout: 5000 });
     for (const n of ['roll', 'auto', 'speed', 'boss-room']) expect(document.querySelector(`[data-intro="${n}"]`), n).toBeTruthy();
   });
 });
@@ -209,4 +210,22 @@ describe('S2 × Q3 perf: the HUD odds read in slices (one scratch raid per idle 
     const read = nextGateRead(c);
     if (read?.staffed) expect(read.sims).toBe(4);
   });
+});
+
+describe('S2 board chrome: tap boxes and the board edges (K1, the Big Call under the GO bar)', () => {
+  // The camera targets (360, 500), so a stop there projects to screen y = cy. TAP_MIN-tall boxes on a 300 px board.
+  const boxY = (cy: number) => {
+    const c: Camera = { tilt: FAMILY.loop.tilt, persp: FAMILY.loop.persp, zoom: 0.65, cx: 195, cy, tx: 360, ty: 500 };
+    const st = placeStyle(c, 360, 500, 10, 'tap', { w: 390, h: 300 });
+    return { y: Number(/translate\([\d.-]+px, ([\d.-]+)px\)/.exec(st.transform)![1]), h: st.height! };
+  };
+  it('a stop on the board whose box the edge would cut keeps the box inside', () => {
+    expect(boxY(10).y).toBe(0);
+    const b = boxY(290); expect(b.y + b.h).toBe(300);
+  });
+  it('a stop whose centre is off the board puts its box wholly outside (clipped, never a sliver under the next box)', () => {
+    const above = boxY(-10); expect(above.y + above.h).toBeLessThanOrEqual(0);
+    expect(boxY(310).y).toBeGreaterThanOrEqual(300);
+  });
+  it('a stop well inside is where it was', () => { const b = boxY(150); expect(b.y).toBeCloseTo(150 - b.h / 2, 1); });
 });

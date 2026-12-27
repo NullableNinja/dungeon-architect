@@ -19,7 +19,9 @@ import { hireTier, RECRUIT_TIERS, tierQuote } from '../src/v04/engine/recruitTie
 import type { MonsterRarity } from '../src/v04/engine/types';
 import type { Act } from '../src/v04/ui/act';
 import { HiringBoard } from '../src/v04/ui/TavernScreen';
-import { keepTrial, sendHome, startTrial, tickTrials, trialsOf, TRIAL_MAX } from '../src/v04/engine/trials';
+import { keepTrial, sendHome, startTrial, tickTrials, trialsOf, trialsThisRefresh, TRIAL_MAX } from '../src/v04/engine/trials';
+import { staffAll } from '../src/v04/engine/staffing';
+import { stationedIn } from '../src/v04/engine/dungeon';
 import { equip } from '../src/v04/engine/actions';
 import { autoEquip } from '../src/v04/engine/equip';
 import { optimiseFor } from '../src/v04/engine/bulk';
@@ -47,9 +49,9 @@ describe('the tier table (data for E1/Q2)', () => {
     expect(RECRUIT_TIERS.find(t => t.id === 'legendary')!.line).toBe('Earned: events, the Store, or merge up');
     expect(RECRUIT_TIERS.filter(t => t.way === 'events').map(t => t.line)).toEqual(['Events only', 'Events only']);
   });
-  it('quotes: common keeps for half the cheapest hire at level 1; uncommon at the common price; rare/epic at today’s price, +2/+4 levels, with souls', () => {
+  it('quotes: common keeps for the cheapest hire (1.0×, the lead after Q2) at level 1; uncommon at the common price; rare/epic at today’s price, +2/+4 levels, with souls', () => {
     const c = board(), type = c.tavern.candidates[0]!, base = recruitLevel(c, 'tavern');
-    expect(tierQuote(c, 0)).toEqual({ tier: 'common', gold: Math.round(hirePrice(c) * 0.5), souls: 0, level: 1, forSale: true });
+    expect(tierQuote(c, 0)).toEqual({ tier: 'common', gold: Math.round(hirePrice(c) * 1), souls: 0, level: 1, forSale: true });
     expect(tierQuote(c, 1)).toEqual({ tier: 'uncommon', gold: hireCostFor(c, type, 'common'), souls: 0, level: base, forSale: true });
     expect(tierQuote(c, 2)).toEqual({ tier: 'rare', gold: hireCostFor(c, type, 'rare'), souls: 5, level: base + 2, forSale: true });
     expect(tierQuote(c, 3)).toEqual({ tier: 'epic', gold: hireCostFor(c, type, 'epic'), souls: 15, level: base + 4, forSale: true });
@@ -128,7 +130,8 @@ describe('free trial shifts (commons)', () => {
     expect(trialsOf(t)).toEqual([{ uid: m.uid, fee, raids: 0 }]);
     expect(postOf(t, m.uid)).not.toBeNull(); // at work
     expect(() => startTrial(c, 2)).toThrow(/Only common/);
-    const commonAt0 = (x: CompanyState): CompanyState => ({ ...x, tavern: { ...c.tavern, offers: undefined } }); // the same common seat again
+    // the same common seat again, after a board refresh (one new trial per refresh)
+    const commonAt0 = (x: CompanyState): CompanyState => ({ ...x, tavern: { ...c.tavern, refresh: x.tavern.refresh + 1, offers: undefined } });
     let full = c;
     for (let i = 0; i < TRIAL_MAX; i++) full = startTrial(commonAt0(full), 0);
     expect(trialsOf(full)).toHaveLength(TRIAL_MAX);
@@ -224,5 +227,38 @@ describe('auto-merge and trials; best first (v1.0 S3)', () => {
       expect(rarityIndex(best[0]!.from)).toBeGreaterThanOrEqual(rarityIndex(cheap[0]!.from));
       expect(rarityIndex(cheap[0]!.from)).toBeLessThanOrEqual(Math.min(...cheap.map(m => rarityIndex(m.from))));
     }
+  });
+});
+
+describe('trial pacing and desks (the lead after Q2’s guard)', () => {
+  /** The board with a second common seat, so a second trial is possible in one refresh. */
+  const two = (): CompanyState => { const c = board(); return { ...c, tavern: { ...c.tavern, rarities: ['common', 'common', ...c.tavern.rarities!.slice(2)] } }; };
+  it('one new trial per board refresh; the next refresh allows another', () => {
+    const t = startTrial(two(), 0, { place: true });
+    expect(trialsThisRefresh(t)).toBe(1);
+    expect(() => startTrial(t, 0)).toThrow(/One trial shift per raid/);
+    const later = { ...t, tavern: { ...t.tavern, refresh: t.tavern.refresh + 1 } };
+    expect(trialsThisRefresh(later)).toBe(0);
+    expect(() => startTrial(later, 0)).not.toThrow();
+  });
+  /** A trial at work, plus one strong spare in the break room (posted nowhere) to fill the desk it frees. */
+  const withSpare = () => {
+    const t = startTrial(board(), 0, { place: true }), uid = t.monsters.at(-1)!.uid;
+    const spare = { ...t.monsters.find(m => m.uid !== uid)!, uid: 'm:spare', level: 400, gear: {}, keepLoadout: false };
+    return { t: { ...t, monsters: [...t.monsters, spare] } as CompanyState, uid, n: postOf(t, uid)!.n };
+  };
+  it('a trial that ends unkept goes off duty; its desk refills at once from idle crew; Post idle passes it over', () => {
+    const { t, uid, n } = withSpare();
+    expect(postOf(t, 'm:spare')).toBeNull();
+    const after = tickTrials(t);
+    expect(postOf(after, uid)).toBeNull();
+    expect(postOf(after, 'm:spare')?.n).toBe(n); // the freed desk, refilled from the break room
+    expect(postOf(staffAll(after).company, uid)).toBeNull(); // off duty until kept
+  });
+  it('sending a posted trial home refills their desk from idle crew', () => {
+    const { t, uid, n } = withSpare();
+    const gone = sendHome(t, uid);
+    expect(gone.monsters.some(m => m.uid === uid)).toBe(false);
+    expect(postOf(gone, 'm:spare')?.n).toBe(n);
   });
 });

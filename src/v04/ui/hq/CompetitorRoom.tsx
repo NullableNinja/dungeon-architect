@@ -9,13 +9,15 @@ import type { CompanyState } from '../../engine/company';
 import type { Act } from '../act';
 import { DialogScope } from '../focus';
 import { KitButton, LockChip } from '../kit';
-import { LiaisonDesk } from '../siteVisit/Liaison';
+import { LiaisonDesk } from '../siteVisit/LiaisonDesk';
 import { competitorStatus, farmRead, ladderAgent, ladderRead, VISIT_DAYS } from './competitor';
 import { setFarm } from '../../engine/rivalLadderFarm';
 import { abbreviate } from '../../engine/format';
+import { loadLazyArt } from '../artFiles';
 import './boardroom.css';
 
-const Screen = lazy(() => import('../siteVisit/SiteVisitScreen').then(m => ({ default: m.SiteVisitScreen })));
+// K1 (bundle budget): the visit's own art group loads with the screen (artFiles.ts loadLazyArt), never after it renders.
+const Screen = lazy(() => Promise.all([import('../siteVisit/SiteVisitScreen'), loadLazyArt()]).then(([m]) => ({ default: m.SiteVisitScreen })));
 
 export function CompetitorRoom({ company, act, now = Date.now }: { company: CompanyState; act: Act; now?: () => number }) {
   return <div className="v4-screen bo-room ca-room" data-room="competitor"><CompetitorSection company={company} act={act} now={now} /></div>;
@@ -57,6 +59,8 @@ export function CompetitorSection({ company: c, act, now = Date.now }: { company
         {ladder.sharePct > 0 && <small className="ca-share" data-market-share>Market Share +{ladder.sharePct}% gold, for good</small>}
       </>}
       {s.stage !== 'locked' && <KitButton variant="primary" wide className="bo-primary" data-ca-primary reason={s.block ?? undefined} sub={sub} onClick={go}>{primary}</KitButton>}
+      {/* while "Run Level N" sends an agent at once, the map (Field Agents, Field Kit, the Album) stays one tap away */}
+      {runLadder && agent && <KitButton wide className="bo-primary" data-ca-open sub="Field Agents, Field Kit and the Album" onClick={() => setOpen(true)}>Open the map</KitButton>}
       {farm && (farm.running !== null
         ? <><small className="ca-farm" data-farming={farm.running}>Farming Level {farm.running} · {farm.perHour} trips an hour while you're away (up to {farm.maxHours} h){farm.pending.trips ? ` · ${farm.pending.trips} trip${farm.pending.trips === 1 ? '' : 's'} so far` : ''}</small>
           <KitButton wide className="bo-primary" data-farm-stop onClick={() => act(x => setFarm(x, null, Date.now()), 'tap')}>Stop farming</KitButton></>

@@ -8,7 +8,7 @@ import { hireCostFor, lockedByRaid, onAuditCrew, promoteDonors, promoteFee, prom
 import { monsterStats } from './stats';
 import { isEarned } from './unlocks';
 import { BOSS_GATES, MONSTER_IDS, type BossGate, type MonsterId, type MonsterInstance, type MonsterRarity } from './types';
-import { onTrial } from './trialState'; // v1.0 S3
+import { onTrial, trialOver } from './trialState'; // v1.0 S3
 
 /**
  * v0.8 WP-09 / WP-10 (designer brief 2026-12-23): one-tap staffing. Relocate a team to a newly opened dungeon, fill
@@ -253,7 +253,7 @@ const byPower = (c: CompanyState, list: MonsterInstance[]) => {
  */
 export function staffAll(c: CompanyState, opts: StaffOptions = {}): StaffResult {
   const only = opts.uids ? new Set(opts.uids) : null;
-  const idle = () => idleMonsters(c).filter(m => !only || only.has(m.uid));
+  const idle = () => idleMonsters(c).filter(m => (!only || only.has(m.uid)) && !trialOver(c, m.uid)); // v1.0 S3: an unkept trial is off duty
   const moves: StaffMove[] = [];
   const frontier = c.dungeons.at(-1);
   // Phase 1 (rebalance only): the frontier's desks, from the break room and the supervised dungeons' minion rooms.

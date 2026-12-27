@@ -32,7 +32,7 @@ import { nextLadderLevel } from '../../engine/rivalLadder'; // S5: "Run it again
 import { SideScrollBattle, foeName } from './SideScrollBattle';
 import { CeoDoorSheet, DoorSheet, EventChoiceSheet, MenuSheet, PickSheet, PrizeSheet, RestSheet, Sheet, SkipContext, readMs, waitLabel } from './VisitSheets';
 import { eventById } from '../../engine/siteVisitEvents';
-import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, linedUrl, roomUrl, signStyle, tapeUrl } from './visitArt';
+import { AgentSprite, CardArt, DAY_W, DayIcon, FoeSprite, ROOM_W, floorStyle, linedUrl, roomUrl, secretRoom, signStyle, tapeUrl } from './visitArt';
 import { doorwaysIn } from './doorways';
 import { CompetitorMap, DossierSheet, MapTopBar } from './CompetitorMap';
 import { MergerScene, setLine } from './BuildSheets';
@@ -276,8 +276,9 @@ export function SiteVisitScreen({ company, act, onClose }: { company: CompanySta
         </div>
         {hudV ? <StatStrip v={hudV} /> : <div className="sv-stats" aria-hidden="true" />}
       </header>
-      <section className="sv-scene" ref={scene} aria-label={`The rival's premises: ${rival.name}, day ${v.day}`} data-secret={phase === 'secret' || undefined}>
-        <World offset={offset} v={v} walking={phase === 'walk'} speed={speed} doors={!playing} />
+      <section className="sv-scene" ref={scene} aria-label={`The rival's premises: ${rival.name}, day ${v.day}`} data-secret={phase === 'secret' || undefined}
+        {...floorProps(offset, v.chapter, phase === 'secret')}>{/* the actors stand on the agent's room's floor row (portrait stages) */}
+        <World offset={offset} v={v} walking={phase === 'walk'} speed={speed} doors={!playing} secret={phase === 'secret'} />
         <div className="sv-floorshade" />
         {!(playing && battle) && <div className={`sv-actor sv-flip ${phase === 'walk' && !reduced ? 'sv-walking' : ''} ${v.stage === 'over' && v.ended?.home ? 'sv-ko' : ''}`} style={{ left: 34 }} data-unit="hero-idle" aria-hidden="true">
           <div className="sv-shadow" /><div className="sv-spr"><AgentSprite look={v.agent.look} cls={v.agent.cls} /></div>
@@ -375,12 +376,23 @@ function resolvedKind(v: SiteVisitState, nudge: -1 | 0 | 1, second = false): Day
 }
 
 // ---------------------------------------------------------------- pieces
-function World({ offset, v, walking, speed, doors }: { offset: number; v: SiteVisitState; walking: boolean; speed: number; doors: boolean }) {
+/** The room the agent stands in (the agent's feet are 100 px into the scene). */
+const agentRoom = (offset: number) => Math.max(0, Math.floor((offset + 100) / ROOM_W));
+/** PS1+: a portrait room (or the secret room while its event plays) stands the sprites on its floor row (visitArt floorStyle). */
+function floorProps(offset: number, chapter: number, secret: boolean): Record<string, unknown> {
+  const r = roomUrl(agentRoom(offset), chapter), p = secret ? secretRoom(r.biome).portrait : r.portrait;
+  return p ? { 'data-portrait': '', style: floorStyle({ portrait: p }) as CSSProperties } : {};
+}
+function World({ offset, v, walking, speed, doors, secret = false }: { offset: number; v: SiteVisitState; walking: boolean; speed: number; doors: boolean; secret?: boolean }) {
   const chapter = v.chapter;
   const first = Math.max(0, Math.floor(offset / ROOM_W) - 1);
   const rooms = Array.from({ length: 4 }, (_, k) => first + k);
+  const here = agentRoom(offset), hidden = secret ? secretRoom(roomUrl(here, chapter).biome) : null;
   return <div className="sv-world" aria-hidden="true" style={{ transform: `translateX(${-offset}px)`, transition: walking ? `transform ${Math.round(PACE.walkMs / speed)}ms ease-in-out` : 'none' }}>
-    {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}><span className="sv-sign" style={r.plate ? signStyle(r.plate) as CSSProperties : undefined}>{r.sign.toUpperCase()}</span></div>; })}
+    {rooms.map(i => { const r = roomUrl(i, chapter); return <div key={i} className="sv-room" data-portrait={r.portrait ? '' : undefined} style={{ left: i * ROOM_W, ...(r.url ? { backgroundImage: `url("${r.url}")` } : {}) }}>
+      <span className="sv-sign" style={r.plate ? signStyle(r.plate, r.stage) as CSSProperties : undefined}>{r.sign.toUpperCase()}</span></div>; })}
+    {/* PS1+: the Bullseye's secret room replaces the room the agent stands in while its event plays. */}
+    {hidden?.url && <div className="sv-room sv-room-secret" data-portrait={hidden.portrait ? '' : undefined} style={{ left: here * ROOM_W, backgroundImage: `url("${hidden.url}")`, zIndex: 1 }} />}{/* above the walk rooms (inline: no older sheet gains a selector) */}
     {/* The doorway layer (docs/58 AV-1b, doorways.ts): event rooms, the Bullseye's secret door and the CEO's door. Off during a fight. */}
     {doors && doorwaysIn(v, first * ROOM_W, (first + 4) * ROOM_W).map(d => <div key={d.day} className="sv-door" data-doorway={d.kind} data-day={d.day} data-art={d.art ?? 'stand-in'} style={{ left: d.x }}>
       {d.url ? <img src={d.url} alt="" draggable={false} /> : <span className="sv-door-arch" />}
