@@ -290,7 +290,7 @@
     "boss_final": {
      "floorTop": 0.5859,
      "floorHeight": 0.4141,
-     "estimated": true
+     "estimated": false
     }
    },
    "legal": {
@@ -378,7 +378,7 @@
     "boss_final": {
      "floorTop": 0.6348,
      "floorHeight": 0.3652,
-     "estimated": true
+     "estimated": false
     }
    },
    "servers": {
@@ -444,7 +444,7 @@
     "boss_final": {
      "floorTop": 0.623,
      "floorHeight": 0.377,
-     "estimated": true
+     "estimated": false
     }
    },
    "vault": {
@@ -1471,7 +1471,7 @@
       "place": "the heart oven",
       "floorTop": 0.5859,
       "floorHeight": 0.4141,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Pass",
@@ -1895,7 +1895,7 @@
       "place": "the heart of the sorter",
       "floorTop": 0.6348,
       "floorHeight": 0.3652,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Sorting Engine",
@@ -2213,7 +2213,7 @@
       "place": "the heart orrery",
       "floorTop": 0.623,
       "floorHeight": 0.377,
-      "estimated": true
+      "estimated": false
      },
      {
       "place": "The Orrery",

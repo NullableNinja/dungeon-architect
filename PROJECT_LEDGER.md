@@ -13445,6 +13445,12 @@ Each commit must include at least one new change marker. Include date/time with 
 - Repainted 40 registered stage slots across Basement, Crypt, Vault, Sewer, Foundry, preserving runtime IDs, floor geometry and the portrait library.
 - The official art writers and 80 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-5-001.md).
 
+<!-- change: 20261227-codex-row2-landscape-6-001 -->
+### 20261227-codex-row2-landscape-6-001 has Repaint 30 Row 2 landscape stages
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-landscape-6` into `codex/row2-landscape-5`.
+- Repainted 30 registered stage slots across Arcane Tower, Level B13, The Hold Line, The Server Pits, Inhuman Resources, The Brand Pit, Hall of Litigation, The Executive Floor, Postal Division, Kitchen Division, preserving runtime IDs, floor geometry and the portrait library.
+- The official art writers and 160 affected asset checks plus the 240-slot inventory passed. [Work log](worklogs/codex/20261227-codex-row2-landscape-6-001.md).
+
 <!-- change: 20261227-codex-row2-board-world-001 -->
 ### 20261227-codex-row2-board-world-001 — Row 2 board graphics for four biomes
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted The Foundry, Arcane Tower, Level B13 and The Hold Line on `codex/row2-board-foundry-tower-parking-hold-line`.
