@@ -13901,3 +13901,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - `RaidView.tsx` keeps only the wiring. `PartyPanel` gains `drawerOnly`, and the party file is split out as `PartyFile`.
 - Entry JS for the raid part: +463 B over the same base. Head total: 557,793 → 558,724 (+931; Town +468, raid +463). No behaviour change from -077.
 - Gates: tsc 0; vitest 4,413 passed, 0 failed (v1-raid-calm 9, v1-town 43). E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-gobar-layout, k1-gobar-sticky, k1-one-primary, results, s2-statement-scroll): 70/70 live; 69/70 in preview, where the remaining failure is -077's known S2/E3 board axe item. [Work log](worklogs/claude/20261227-claude-v1-town-079.md).
+
+<!-- change: 20261227-claude-v1-town-080 -->
+### 20261227-claude-v1-town-080 — compact Town captures retaken with the six-tab line
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). `docs/town-compact/shots/` retaken at 390×844 and 360×740 after -078: Dungeons, Mixer, the closed Act 1 Tavern, a ready building level. The line is exactly six tabs and fits at both sizes (362/362 and 332/332 px); no text is under 12 px. Images only. [Work log](worklogs/claude/20261227-claude-v1-town-080.md).
