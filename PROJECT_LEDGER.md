@@ -13401,3 +13401,8 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session, C3). I2's preview e2e blocker (19 red with acts on).
 - ActsLayer holds its cards while another aria-modal dialog (the away sheet) is open. tests/e2e/session.mjs (H1/Q6's harness): skipTour and a new act-card/beat handler armed on the context (every page, bare `page` included). tabs: a fresh Act 1 company records a Tavern skip (closed until D3).
 - Evidence: v1-acts-ui 5 passed; preview phone e2e on the failing specs 49 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e6-034.md).
+
+<!-- change: 20261226-claude-v1-i2-062 -->
+### 20261226-claude-v1-i2-062 — I2 wiring: merge E6 act-card fix and v1-build
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged the latest `claude/v1-build` and E6 `03220f2` (e6-034: ActsLayer holds act cards while any other aria-modal dialog is open, a real bug where the arrival card opened over "While you were away"; tests/e2e/session.mjs sets skipTour and a new act-card/beat handler on the context so bare-page specs get them; tabs.e2e records the closed Act 1 Tavern as a skip; also carries the save epoch commit 0dd6cc2 and claude/v1-demo). Clean merge. Gates: tsc 0; vitest 316 files / 4302 passed / 246 skipped / 43 todo / 0 failed; LONG_GUARDS incl. ladder guards 90 passed; perf-budget-bundle entryJs 552,584, liveJs 824,958, allJs 951,983 (all within budget). [Work log](worklogs/claude/20261226-claude-v1-i2-062.md).
