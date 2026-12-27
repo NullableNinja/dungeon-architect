@@ -13792,3 +13792,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - Roll dice tappable at 360×740;
   - captures: `worklogs/claude/20261227-claude-v1-a1-041-shots/`.
   - [Work log](worklogs/claude/20261227-claude-v1-a1-041.md).
+
+<!-- change: 20261227-claude-v1-a1-044 -->
+### 20261227-claude-v1-a1-044 — A1: the Town Events shredder runs only while rewards wait
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at S7's request. Branch `claude/v1-a1`, on top of 6119da1b.
+- `PART_MOTION.shred = { motion: 'busy' }` (S7's buildings.ts, one entry); new test tests/a1-town-events.
+- claude/v1-town is not merged into the art branch: its hub.ts and test merge cleanly (git merge-tree), so the integrators combine them. S7 adds the compact-Town label to compact.json, which exists only on its branch.
+- Evidence: 33 tests pass; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-a1-044.md).

@@ -56,7 +56,7 @@ export const PART_MOTION: Record<string, PartMotion> = {
   smoke: { motion: 'smoke' }, steam: { motion: 'smoke' }, rise: { motion: 'smoke' },
   dial: { motion: 'cycle', slow: true }, mug: { motion: 'cycle', slow: true }, timeclock: { motion: 'cycle', slow: true }, awning: { motion: 'cycle', slow: true },
   temp: { motion: 'cycle', slow: true }, flag: { motion: 'cycle' }, sparks: { motion: 'cycle' }, drift: { motion: 'cycle', slow: true },
-  stamp: { motion: 'busy' }, drawer: { motion: 'busy' },
+  stamp: { motion: 'busy' }, drawer: { motion: 'busy' }, shred: { motion: 'busy' }, // A1 (S7, 2026-12-27): the Events shredder (#144) runs only while rewards wait
   notes: { motion: 'state' }, crates: { motion: 'state' }, cots: { motion: 'state' }, envelope: { motion: 'state' }, desks: { motion: 'state' }, frames: { motion: 'state' },
 };
 export const partMotion = (name: string): PartMotion => PART_MOTION[name] ?? { motion: 'cycle' };
