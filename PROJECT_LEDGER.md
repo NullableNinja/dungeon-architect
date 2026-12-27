@@ -13631,3 +13631,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-competitor-wide`.
 - Repacked 75 validated walk and secret backgrounds across 15 Site Visit premises. The registered sign centres, floor rows and runtime paths are reused.
 - The full Competitor source validator, exact runtime writer scope, phone-scale joins and ledger guards passed. [Proof gallery](docs/proposals/row2-art/competitor-wide-contact.webp) · [Work log](worklogs/codex/20261227-codex-row2-competitor-wide-001.md).
+
+<!-- change: 20261227-codex-row2-competitor-illustration-001 -->
+### 20261227-codex-row2-competitor-illustration-001 — Repaint Site Visit cards, badge kits and event rooms
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-competitor-illustration` into `codex/row2-competitor-wide`.
+- Adds 24 event vignettes, 56 UI icons and three kits across the report, Chaperone and elite artwork. The existing cell geometry, source alpha masks, stage keys and metadata carry through to the runtime.
+- The full Competitor source validator, 83 exact runtime keys and both ledger checks passed. [Proof gallery](docs/proposals/row2-art/competitor-illustration-contact.webp) · [Work log](worklogs/codex/20261227-codex-row2-competitor-illustration-001.md).
