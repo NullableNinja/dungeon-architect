@@ -12529,3 +12529,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged v1-build 3c21537b. Q3 was dropped before push after an A/B (2/6 failures with it, 6/6 passes without); routed to Q3 and the ticker's owner. Entry JS gzip -9 555,554 / 575,000; all JS 937,772 / 950,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,120 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-048.md).
+<!-- change: 20261227-claude-v1-q3-014 -->
+### 20261227-claude-v1-q3-014 — a11y e2e: measure only once the screen has loaded (live first-run flake); not reproduced
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. The lead's report: two phone a11y tests failed on the live site's first
+  run only, on v0.34.2 and v0.34.6.
+- **Against live, cold browser cache:** 20/20 plain runs and 20/20 throttled runs passed. Not reproduced.
+- **Change:** `a11y.e2e.mjs` waits for fonts, network idle (capped) and on-screen images before each axe and tiny-text
+  check. No check is loosened.
+- **Gates:** a11y.e2e 14/14 against live and 14/14 locally.
+- **Open:** the failure text from the lead's log, to rule out a cold-CDN chunk 404.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-014.md).
+
