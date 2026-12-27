@@ -13592,3 +13592,30 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-row2-ui-supervisors-raider-001 — Row 2 supervisors and Hostile Takeover
 - Date: 2026-12-27 UTC. Actor: Codex. Repainted six original supervisor busts and the Hostile Takeover two-pose master on `codex/row2-ui-supervisors-raider` above #123.
 - The stock UI validator passed all lossless source/runtime pairs. The two raider poses keep the y225 baseline and 190 px height. [Work log](worklogs/codex/20261227-codex-row2-ui-supervisors-raider-001.md).
+
+<!-- change: 20261227-claude-v1-a1-039 -->
+### 20261227-claude-v1-a1-039 — A1: Row 2 art integration: 30 of ChatGPT's PRs #113–#143 merged (#131 held); true-scale looks fill fit-to-box cards
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction (about 19:20 UTC, relayed by the lead). Branch `claude/v1-a1`. **Not published: Tommy reviews the screenshots and commit first.**
+- Merged parent first:
+  - UI kit #113 → #123 → #128;
+  - boards #114 → #118 → #126, plus #121;
+  - landscapes and portraits #115 → #117 → #122 → #125 (PS3) → #129 → #132 (PS4) → #133 (PS5) → #136 → #139 → #143;
+  - Town #116 → #130;
+  - CS7–CS11 #119 → #120 → #127 → #138 → #140;
+  - #124, #134, #135, #137, #141 and #142.
+- Held: **#131**. Its plum seal bleeds into the ember seal's cell in `seals/seals.webp`.
+- Reconciliation:
+  - the ledger union: 1,896 markers;
+  - manifests, processor cache, lookMetrics and paper-baked lock united by asset id, the later PR winning.
+- A1 integration fix:
+  - `tools/process-v05-art.py` writes `engine/fitCrop.json`;
+  - `art05.tsx` StripBox zooms true-scale strips to fill a card, as the old art did (recruit cards, the Champion intro, rosters); trueScale scenes are unchanged;
+  - the hit-flash mask follows the zoom.
+- Tests updated for PS1–PS5 full coverage and CEO plates.
+- Evidence:
+  - processor: no anomalies; bake --check 667/667;
+  - every library validator PASS (CS1–CS11 each; PS1–PS5 strict; intake);
+  - tsc 0; vitest 4,304 passed, 0 failed; phone e2e 193 passed, 3 skipped;
+  - bundle: entry 555,394 / 575,000, liveJs 828,703 / 950,000, allJs 955,722 / 1,100,000;
+  - captures: `worklogs/claude/20261227-claude-v1-a1-039-shots/`.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-039.md).

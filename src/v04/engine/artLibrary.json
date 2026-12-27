@@ -140,6 +140,11 @@
  "biome": {
   "stages": {
    "basement": {
+    "battle": {
+     "floorTop": 0.6494,
+     "floorHeight": 0.3506,
+     "estimated": false
+    },
     "boss_mini": {
      "floorTop": 0.625,
      "floorHeight": 0.375,
@@ -153,11 +158,6 @@
     "boss_final": {
      "floorTop": 0.6445,
      "floorHeight": 0.3555,
-     "estimated": false
-    },
-    "battle": {
-     "floorTop": 0.6494,
-     "floorHeight": 0.3506,
      "estimated": false
     }
    },
@@ -184,6 +184,11 @@
     }
    },
    "crypt": {
+    "battle": {
+     "floorTop": 0.6318,
+     "floorHeight": 0.3682,
+     "estimated": false
+    },
     "boss_mini": {
      "floorTop": 0.625,
      "floorHeight": 0.375,
@@ -197,11 +202,6 @@
     "boss_final": {
      "floorTop": 0.6016,
      "floorHeight": 0.3984,
-     "estimated": false
-    },
-    "battle": {
-     "floorTop": 0.6318,
-     "floorHeight": 0.3682,
      "estimated": false
     }
    },
@@ -228,6 +228,11 @@
     }
    },
    "foundry": {
+    "battle": {
+     "floorTop": 0.6221,
+     "floorHeight": 0.3779,
+     "estimated": false
+    },
     "boss_mini": {
      "floorTop": 0.6152,
      "floorHeight": 0.3848,
@@ -241,11 +246,6 @@
     "boss_final": {
      "floorTop": 0.6641,
      "floorHeight": 0.3359,
-     "estimated": false
-    },
-    "battle": {
-     "floorTop": 0.6221,
-     "floorHeight": 0.3779,
      "estimated": false
     }
    },
@@ -404,6 +404,11 @@
     }
    },
    "sewer": {
+    "battle": {
+     "floorTop": 0.5996,
+     "floorHeight": 0.4004,
+     "estimated": false
+    },
     "boss_mini": {
      "floorTop": 0.6094,
      "floorHeight": 0.3906,
@@ -417,11 +422,6 @@
     "boss_final": {
      "floorTop": 0.6191,
      "floorHeight": 0.3809,
-     "estimated": false
-    },
-    "battle": {
-     "floorTop": 0.5996,
-     "floorHeight": 0.4004,
      "estimated": false
     }
    },
@@ -448,6 +448,11 @@
     }
    },
    "vault": {
+    "battle": {
+     "floorTop": 0.6436,
+     "floorHeight": 0.3564,
+     "estimated": false
+    },
     "boss_mini": {
      "floorTop": 0.6172,
      "floorHeight": 0.3828,
@@ -456,11 +461,6 @@
     "boss_mid": {
      "floorTop": 0.5977,
      "floorHeight": 0.4023,
-     "estimated": false
-    },
-    "battle": {
-     "floorTop": 0.6436,
-     "floorHeight": 0.3564,
      "estimated": false
     },
     "boss_final": {

@@ -14,7 +14,8 @@ describe('the department sign on a CA-1 walk panel', () => {
     for (let ch = 1; ch <= 8; ch++) for (let i = 0; i < 16; i++) { const r = roomUrl(i, ch); if (/-walk_\d/.test(r.url ?? '')) expect(r.plate ?? r.portrait?.plate, `chapter ${ch} room ${i}`).toBeDefined(); }
     const corner = Array.from({ length: 16 }, (_, i) => roomUrl(i, 1)).find(r => r.sign === 'Corner Office');
     expect(corner).toBeDefined();
-    expect(corner!.plate).toBeUndefined(); // the 960×640 boss stage has none (PS1's CEO office has none either)
+    // PS1's CEO office had no plate; from PS2 every CEO panel carries one (portrait.py), and since PS5 every premises has panels (A1).
+    if (corner!.portrait?.plate) expect(corner!.plate).toBeDefined(); else expect(corner!.plate).toBeUndefined();
   });
   it('the sign is centred on the plate: the stage is drawn cover, bottom-centred, in a 585 px room, at any scene height', () => {
     const [x, y] = STAND_INS.plates.sewer![0]!;
