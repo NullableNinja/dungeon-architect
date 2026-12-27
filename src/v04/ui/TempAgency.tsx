@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { takeTempAgencyRequest } from './town/requests';
 import type { CompanyState } from '../engine/company';
 import { dismissTemps, dungeonOf, emptyDesks, hireTemps, tempCount } from '../engine/dungeon';
 import { tempSalary, TEMPS } from '../engine/data05';
@@ -16,7 +17,7 @@ import { Preview } from './Unlocks';
  * draw a salary from each raid's winnings. A real hire takes a temp's desk automatically. A one-line chip on Home.
  */
 export function TempAgency({ company, act, n }: { company: CompanyState; act: Act; n: number }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => takeTempAgencyRequest()); // S7's Town: the Temp Agency place opens this sheet (one-shot)
   const d = dungeonOf(company, n);
   const empty = emptyDesks(d, company), temps = tempCount(d, company);
   const idle = idleMonsters(company).length;
