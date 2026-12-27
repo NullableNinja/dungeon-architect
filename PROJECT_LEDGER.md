@@ -13177,3 +13177,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-048 -->
 ### 20261227-claude-v1-s2-048 — S2/R2 (lead, Q3's 300-tap matrix): the raid's Incident Report and Big Call hold the overlay queue's modal lane (the review waits for them); the Champion intro counts as the raid's own; fixes the s2-044 champion-intro loop
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2, holding R2). New e2e s2-modal-stack (40 h, 360×740). [Work log](worklogs/claude/20261227-claude-v1-s2-048.md).
+
+<!-- change: 20261227-claude-v1-s2-049 -->
+### 20261227-claude-v1-s2-049 — S2 (A1 / the lead): battle plates in a four-hero room fight; the back row's plates go over its heads, and a plate's HP is the HP left
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on A1's v022-raid-lord report. No fighter position, size or art changes. [Work log](worklogs/claude/20261227-claude-v1-s2-049.md).

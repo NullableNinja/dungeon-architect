@@ -103,6 +103,15 @@
 .s2-stake b { font-weight: 900; }
 .s2-stake[data-stake='room'] { background: var(--surface-card); }
 .s2-hp-n { display: block; margin-top: 1px; font: 800 var(--t-caption)/1.1 var(--f-body); color: var(--s2-on-dark); justify-self: center; width: max-content; margin-inline: auto; padding: 0 4px; border-radius: var(--r-chit); background: color-mix(in srgb, var(--frame-dk) 72%, transparent); text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A1 / the lead (v022-raid-lord, 4 heroes at true scale): a back-row fighter carries its plate (name, HP, bar) over its head,
+   where the front row can't cover it, without moving its body; a front-row plate stays under its feet as before. */
+.s2-plate { display: contents; }
+/* the plate's old height under the feet (bar overlap, the name, the HP line) stays as padding, so the body doesn't sink behind the front row */
+.v5-arena .v4-fighter.v5-back:has(> .s2-plate) { padding-bottom: 28px; }
+.v5-arena .v4-fighter.v5-back > .s2-plate { position: absolute; left: 0; right: 0; bottom: 100%; display: grid; justify-items: center; gap: 1px; }
+.v5-arena .v4-fighter.v5-back > .s2-plate > .v4-fighter-name { order: -2; transform: none; }
+.v5-arena .v4-fighter.v5-back > .s2-plate > .s2-hp-n { order: -1; }
+.v5-arena .v4-fighter.v5-back > .s2-plate > .v4-hpbar { margin-top: var(--s1); }
 .v5-raid .ux2-fight-label small[data-hp-n] { font-variant-numeric: tabular-nums; }
 .v5-raid .s2-battle-dock { align-items: center; gap: var(--s2); }
 .s2-battle-speed { position: relative; flex: 0 0 96px; }
