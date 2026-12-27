@@ -12365,3 +12365,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - **HomeScreen:** it renders S3's `StaffingPlanLazy`. The entry stays 559.9 KB of 575 KB; the saving comes once S2's DungeonChips switches too.
 - H1's v072 test now checks the chip on the module.
 - Gates: tsc 0; vitest 4,087 passed; town, a11y, nav-depth, tabs and dungeons-first e2e 107/107. [Work log](worklogs/claude/20261226-claude-v1-town-055.md).
+<!-- change: 20261227-claude-v1-k1-050 -->
+### 20261227-claude-v1-k1-050 — paper.tsx: under the GO bar a sheet opened from a sheet has no crumb of its own; the bar's ‹ Back pops it (lead-owned, approved)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. The gates are those of k1-051. [Work log](worklogs/claude/20261227-claude-v1-k1-050.md).
+
+<!-- change: 20261227-claude-v1-k1-051 -->
+### 20261227-claude-v1-k1-051 — rooms.ts: the unused `quickActions` ranking deleted (lead-owned, approved)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.3. **Gates:** tsc 0; vitest 4069 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-k1-051.md).
+
+<!-- change: 20261227-claude-v1-k1-052 -->
+### 20261227-claude-v1-k1-052 — v2-gobar.css: the Site Visit stops above the GO bar, so ‹ Back stays reachable (S5's option 1)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), case study Phase 3.1. **Gates:** site-visit e2e on phone and small, 12 passed. [Work log](worklogs/claude/20261227-claude-v1-k1-052.md).
