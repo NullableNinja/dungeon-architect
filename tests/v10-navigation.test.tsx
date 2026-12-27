@@ -153,8 +153,10 @@ describe('the information architecture', () => {
     // S6 (six buildings): the Briefing and Board Meetings live on the Notice Board page, not a sheet or a Company drawer.
     expect(EVERYTHING.filter(e => /Briefing|Board Meeting/.test(e.name)).every(e => e.target.room === 'notices')).toBe(true);
     // v0.9 drawers that live inside a room are named, so a player can find them.
+    // K1 Phase 3: one name each (nav/places.ts); an older name is a search word (`also`), so it still finds the place.
+    const findable = EVERYTHING.flatMap(e => [e.name, ...(e.also ?? [])]);
     for (const name of ['Staffing plan', 'Dungeon portfolio', 'Supervisors', 'Remodel', 'Temp Agency', 'Personnel files', 'Backups', 'Orientation replay', 'Exit Interview', 'Item Audits', 'Careers', 'Mergers'])
-      expect(names.some(n => n.startsWith(name)), name).toBe(true);
+      expect(findable.some(n => n.startsWith(name)), name).toBe(true);
   });
 
   it('Company HQ lists every department; closed ones say when they open; red badges mean free', () => {
