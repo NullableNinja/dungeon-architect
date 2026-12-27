@@ -13636,3 +13636,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-row2-town-w4-001 — Repaint Town props and six interior bands
 - Date 2026-12-27 UTC. Actor Codex, art contributor. Branch `codex/row2-town-props` after `codex/row2-town-street-w3`.
 - Repainted 15 Town layers and regenerated their runtime files. Strict S1 PASS32, S2 PASS26 and S3 PASS24. [Work log](worklogs/codex/20261227-codex-row2-town-w4-001.md).
+
+<!-- change: 20261227-codex-row2-town-w5-001 -->
+### 20261227-codex-row2-town-w5-001 — Repaint Town motion cels and remaining street layers
+- Date 2026-12-27 UTC. Actor Codex, art contributor. Branch `codex/row2-town-motion` after `codex/row2-town-props`.
+- Repainted 55 Town layers and regenerated their runtime files. Strict S1 PASS32, S2 PASS26 and S3 PASS24. [Work log](worklogs/codex/20261227-codex-row2-town-w5-001.md).
