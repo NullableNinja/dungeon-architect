@@ -10420,3 +10420,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-027 — revert the six-tab bar (k1-023, k1-024); the case study's GO bar replaces it
 - Date: 2026-12-27 UTC. Actor: Claude (K1), on the lead's instruction after Tommy approved the navigation case study.
 - Reverted 09dbb76a and 6072baf0 (rooms.ts and V04App.tsx are lead-owned, reverted as the lead asked). The bar is back to five slots. A revert of this commit restores the six-tab fallback. [Work log](worklogs/claude/20261227-claude-v1-k1-027.md).
+
+<!-- change: 20261227-claude-v1-k1-028 -->
+### 20261227-claude-v1-k1-028 — K1: the GO bar on claude/v1-k1 (merge of claude/v1-k1-gobar after the six-tab revert); gates
+- Date: 2026-12-27 UTC. Actor: Claude (K1), per the lead. The `goBar` switch stays preview-only.
+- **Gates:** tsc 0 and vitest 3715 passed, 0 failed (identical src and tests at 263470ad); build 0; phone e2e 83 passed, 1 skipped; small 360×640 83 passed, 1 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-028.md).
