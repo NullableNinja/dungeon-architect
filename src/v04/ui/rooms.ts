@@ -84,9 +84,10 @@ export interface NavTarget {
 
 /**
  * The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is the gear building. `blacksmith` is an alias of the
- * `gear` room (S4), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
+ * `gear` room (S4), and `headoffice` of `hq` (S5), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
  */
-export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq' } as const satisfies Record<string, Room>; // S5: Head Office is the hq room
+// S5: Head Office is the `hq` room (the six buildings, 2026-12-26). DEMO-1 merged S4's and S5's alias tables.
+export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq' } as const satisfies Record<string, Room>;
 export type RoomAlias = keyof typeof ROOM_ALIAS;
 export const roomOf = (id: Room | RoomAlias): Room => (id in ROOM_ALIAS ? ROOM_ALIAS[id as RoomAlias] : id as Room);
 export const BLACKSMITH: NavTarget = { room: ROOM_ALIAS.blacksmith };
@@ -235,7 +236,7 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Head Office (rank and departments)', where: 'Town, or the HQ button', target: { room: 'hq' } },
   { name: 'Hiring and the Tavern', where: 'Town › Tavern, or Monster Mixer › Hire', target: { room: 'hire' } },
   { name: 'Hiring Contracts', where: 'Town › Tavern', target: { room: 'hire' }, feature: 'contracts' },
-  { name: 'Inventory', where: 'Town › Blacksmith', target: { room: 'gear', gear: 'inventory' } },
+  { name: 'Inventory', where: 'Blacksmith › Stockroom', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Investor Buyout', where: 'Head Office › Investors', target: { room: 'hq', section: 'investors' }, feature: 'buyout' },
   { name: 'Item Audits', where: 'Blacksmith › Audits', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
   { name: 'Mergers (monsters)', where: 'Monster Mixer › open a monster', target: { room: 'crew' }, feature: 'merging' },

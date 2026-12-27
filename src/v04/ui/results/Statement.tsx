@@ -10,6 +10,7 @@
  * StopCue (Clock out), Relocate team and Staff the new dungeon, Stop, the paused banners and the announce() lines.
  * No rule changes: every number here is read from the outcome and the company.
  */
+import { useOddsVersion } from '../useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import '../raid/statementFix.css';
 import { ECON_V2 } from '../../engine/econV2';
 import { readyForNext } from '../../engine/progression';
@@ -17,13 +18,13 @@ import { NextCard } from '../kit';
 import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
 import { nextSteps } from '../../engine/nextStep';
 import { localDateKey } from '../../engine/daily';
-import { strengthNote } from '../../engine/advice';
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { strengthNote } from '../../engine/strengthNote';
+import { startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CompanyState } from '../../engine/company';
 import { themeText } from '../../engine/content05';
 import { dungeonName } from '../../engine/data05';
 import { dungeonOf, layoutOf, raidsToClear, stationedIn, type DungeonState } from '../../engine/dungeon';
-import { worldOf } from '../board/BoardStage';
+import { stageNextBoard, worldOf } from '../board/BoardStage';
 import { abbreviate } from '../../engine/format';
 import { dismissOutcome, startRaid, type RaidOutcome } from '../../engine/raid';
 import { EXIT_INTERVIEW } from '../../engine/data07';
@@ -121,16 +122,17 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   useEffect(() => { setFixed(false); }, [o]);
   const [revealed, setRevealed] = useState(false); // R2: the short reveal (the takings count up, the stamp lands); a tap skips it
   useEffect(() => { setRevealed(false); }, [o]);
-  const lossRead = useMemo(() => (!o.won && !o.abandoned ? safeLossRead(company, o) : null), [o, company]);
+  const oddsV = useOddsVersion();
+  const lossRead = useMemo(() => (!o.won && !o.abandoned ? safeLossRead(company, o) : null), [o, company, oddsV]);
   // The lead (Q1 report 02): when the loss read gives no fix to apply (a herding tip), the best fix still leads if there is
   // one (raid/BestFix: the same advice ranking as the Menu's answer and the first-raid card).
-  const altFix = useMemo(() => (!o.won && !o.abandoned && lossRead && lossRead.fix.kind !== 'apply' ? bestFix(company, o.dungeon) : null), [o, company, lossRead]);
+  const altFix = useMemo(() => (!o.won && !o.abandoned && lossRead && lossRead.fix.kind !== 'apply' ? bestFix(company, o.dungeon) : null), [o, company, lossRead, oddsV]);
   // H1-010 (the lead's ruling): after a loss the engine's first next step is the odds fix (`advice:<kind>`); the dock
   // takes exactly that row, so the statement, Now and the Defend chip name one fix. The loss read is the fallback.
   const adviceRow = useMemo(() => {
     if (o.won || o.abandoned) return null;
     try { const r = nextSteps(company, Date.now(), localDateKey(new Date()), 1)[0]; return r && r.id.startsWith('advice:') && 'apply' in r.go && r.apply ? r : null; } catch { return null; }
-  }, [o, company]);
+  }, [o, company, oddsV]);
   const dockFix: { title: string; cost: string; apply: (c: CompanyState) => CompanyState } | null = adviceRow
     ? { title: adviceRow.text, cost: adviceRow.cost ?? 'Free', apply: adviceRow.apply! }
     : lossRead?.fix.kind === 'apply' ? lossRead.fix : altFix;
@@ -141,7 +143,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     if (o.won || o.abandoned || company.raid) return;
     const id = setTimeout(() => { try { setNote(strengthNote(company, o.dungeon)?.line ?? null); } catch { setNote(null); } }, 0);
     return () => clearTimeout(id);
-  }, [o, company]);
+  }, [o, company, oddsV]);
   const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && !!dockFix;
   const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
   const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
@@ -166,7 +168,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   useEffect(() => { announce(`${o.won ? 'Raid repelled' : o.abandoned ? 'Raid abandoned' : 'Raid lost: the heroes got away'}. ${o.partyName}. ${o.won ? `+${abbreviate(o.gold)} gold` : ''}`, { priority: 2 }); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (countdown === AUTO_NEXT_SECONDS) announce(`Auto-continue: next raid in ${AUTO_NEXT_SECONDS} seconds.`, { priority: 0 }); }, [countdown]);
   // The forecast for the next party (the threat read at the doors, on a scratch copy). Only once the dungeon is staffed.
-  const forecast = useMemo(() => (nextStaffed ? nextForecast(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN) : null), [o, nextStaffed, nextN]); // eslint-disable-line react-hooks/exhaustive-deps
+  const forecast = useMemo(() => (nextStaffed ? nextForecast(autopilot === 'continue' ? autoContinuePrep(company, nextN) : company, nextN) : null), [o, nextStaffed, nextN, oddsV]); // eslint-disable-line react-hooks/exhaustive-deps
   const pausedCard = autopilot !== 'off' && !o.won && !o.abandoned && tooManyLosses && nextStaffed;
   const why = !pausedCard ? lossRead : null;
   const stronger = !o.won ? strongerRows(company, o.dungeon).length : 0;
@@ -176,7 +178,9 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
     : fixFirst ? { key: 'fix', text: 'take the fix below first, or start the next raid yourself.' }
     : null;
-  const back = () => act(c => settle(dismissOutcome(c)), 'tap');
+  // Q3 perf budget (the lead: under 150 ms at 4× CPU): the Dungeons page mounts as a transition, so React renders it in
+  // slices (it builds the board's DOM as it renders) instead of one ~200 ms task on the tap.
+  const back = () => { stageNextBoard(); startTransition(() => act(c => settle(dismissOutcome(c)), 'tap')); };
   // E1b (doc 70 §3.6.6), behind economy v2: right after a clear, the engine's "Ready for Dungeon N · it pays ×…" card, with
   // "Go to Dungeon N" as the one red primary. The read runs scratch raids, so it comes one render behind (never in the tap).
   const readyFor = useDeferredValue<CompanyState | null>(ECON_V2.enabled && o.cleared ? company : null, null);
