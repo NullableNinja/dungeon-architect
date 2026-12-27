@@ -13413,3 +13413,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-082 — Q2: building levels re-tune to held gold (lead ruling); LONG green on H1 ecf6dfb4 in both economies and the demo set
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-082.md).
+
+<!-- change: 20261227-claude-v1-q2-083 -->
+### 20261227-claude-v1-q2-083 — Q2: Blacksmith chest cap (K1 1264e385) does not starve early gear: clear times within noise, Clear 3 rare+ share 0.33→0.28
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-083.md).
