@@ -11015,3 +11015,7 @@ Each commit must include at least one new change marker. Include date/time with 
   - vitest `true-scale` 10; `test_character_scale` OK; the other art tests OK; `tsc` 0;
   - full vitest 3915 passed and 1 failed: `perf-budget-bundle`, already over on v1-build (575,450 of 575,000); now 579,570 with lookMetrics and the code. Flagged.
   [Work log](worklogs/claude/20261227-claude-v1-a1-025.md).
+
+<!-- change: 20261227-claude-v1-a1-026 -->
+### 20261227-claude-v1-a1-026 — features.ts: the `trueScale` switch (lead-owned file, separate commit)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. The switch is off live and on in the preview build. [Work log](worklogs/claude/20261227-claude-v1-a1-026.md).
