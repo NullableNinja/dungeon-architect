@@ -489,14 +489,14 @@
       "biome": "vault",
       "kind": "battle",
       "variant": 1,
-      "file": "../../v04/backgrounds/battle_vault.webp",
-      "existing": true,
-      "place": "the strongroom",
+      "file": "vault-battle-v1.webp",
+      "existing": false,
+      "place": "The Strongroom · Night Deposit",
       "camera": "straight",
       "floorBand": {
-        "y": 620,
-        "height": 404,
-        "estimated": true
+        "y": 659,
+        "height": 365,
+        "estimated": false
       }
     },
     {
@@ -509,8 +509,8 @@
       "place": "The Counting House",
       "camera": "straight",
       "floorBand": {
-        "y": 606,
-        "height": 418,
+        "y": 626,
+        "height": 398,
         "estimated": false
       }
     },
@@ -524,8 +524,8 @@
       "place": "Deposit Box Corridor",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 686,
-        "height": 338,
+        "y": 638,
+        "height": 386,
         "estimated": false
       }
     },
@@ -539,8 +539,8 @@
       "place": "The Coin Laundry",
       "camera": "deep",
       "floorBand": {
-        "y": 682,
-        "height": 342,
+        "y": 608,
+        "height": 416,
         "estimated": false
       }
     },
@@ -669,14 +669,14 @@
       "biome": "vault",
       "kind": "boss_final",
       "variant": 1,
-      "file": "../vault/boss_final.webp",
-      "existing": true,
-      "place": "the heart vault",
+      "file": "vault-boss_final-v1.webp",
+      "existing": false,
+      "place": "The Infernal Audit",
       "camera": "straight",
       "floorBand": {
-        "y": 644,
-        "height": 380,
-        "estimated": true
+        "y": 649,
+        "height": 375,
+        "estimated": false
       }
     },
     {

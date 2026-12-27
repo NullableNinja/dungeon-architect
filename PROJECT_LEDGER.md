@@ -11485,3 +11485,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-crypt-backgrounds` into `codex/row2-basement-backgrounds`. Tommy's approved papercraft production rollout.
 - Repainted four Crypt battle-room backdrops and the D2 final gate with archive scenes for expired contracts, bone inventory, shift handover, overflow paperwork and the jade Heart over the director's desk. A dedicated Crypt source now feeds the existing `crypt-battle` runtime asset.
 - Both native 390 × 844 screenshot pairs matched outside the arena. The Crypt asset validator passed all 16 slots and the processor emitted five changed backdrops. [Work log](worklogs/codex/20261227-codex-row2-crypt-001.md).
+
+<!-- change: 20261227-codex-row2-vault-001 -->
+### 20261227-codex-row2-vault-001 — Row 2 Vault Division battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-vault-backgrounds` into `codex/row2-crypt-backgrounds`. Tommy's approved papercraft production rollout.
+- Repainted the four ordinary Vault stages and Dungeon 3's active final gate with the night deposit, coin sorter, key bank, Coin Laundry, and Infernal Audit. Dedicated ordinary and final v1 sources compile to the established IDs. The legacy art and portrait walks retain their existing assets.
+- The official processor emitted five backdrops and verified 32 unique Vault output slots. The scene validator passed all 16 slots. Both native 390 × 844 comparisons matched outside the arena. [Work log](worklogs/codex/20261227-codex-row2-vault-001.md).

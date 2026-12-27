@@ -46,7 +46,21 @@ The ordinary v1 slot uses the dedicated `crypt-battle-v1.webp` source and still 
 
 - New floor starts run from y582 to y687. The largest distance from a measured horizon to the dominant band is 10 px, and the greatest strong-edge share on the foreground is 0.66%. The closest same-kind thumbnails differ by 22.05/255 in mean RGB distance.
 - Inspected all 16 rooms on decoded 390 px previews with two dark silhouette stand-ins. The Trading Floor keeps its entire blank ticker board in frame, the Gold Reserve has an oblique approach, and the Compound Interest Engine sits at the end of a much deeper hall than the other Heart rooms.
-- The preserved strongroom, teller’s cage and heart vault retain their documented estimates and emit diagnostic horizon notes. All four inherited foregrounds meet the open-floor limit.
+- The original strongroom, teller’s cage and heart vault used estimated floor bands. All four inherited foregrounds met the open-floor limit.
+
+### Row 2 · Vault Division repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Strongroom night deposit with a pouch jammed in the intake | 659 | 661 |
+| Battle v2 | Counting House with a coin sorter and clipped claim slips | 626 | 612 |
+| Battle v3 | Deposit Box Corridor with a key reconciliation board | 638 | 642 |
+| Battle v4 | Coin Laundry with a roller press and bills hung to dry | 608 | 610 |
+| Final v1 | Infernal Audit with a folded Heart suspended from a brass balance | 649 | 656 |
+
+The five 1536 × 1024 matte-paper WebPs use measured floor bands. The largest strong open-floor edge share is 0.001%, and the closest ordinary-room thumbnail pair differs by 25.53/255. Each bank mechanism and the audit Heart remain distinct in a 390 px cover crop.
+
+The ordinary and final v1 sources compile to the existing `vault-battle` and `vault-boss_final` IDs. Dungeon 3’s final gate selects v1. The original strongroom and heart vault paintings stay in the legacy library. See the [updated Vault contact sheet](contact_vault.webp).
 
 ## SC-4 · Sewer Services
 

@@ -51,10 +51,10 @@ def thumbnail_difference(first, second):
 
 
 def expected_file(biome, kind, variant):
-    if biome in NEW_DUNGEONS or variant != 1 or (biome in ('basement', 'crypt') and kind == 'battle'):
+    dedicated = ((biome in ('basement', 'crypt', 'vault') and kind == 'battle')
+                 or (biome, kind) == ('vault', 'boss_final'))
+    if biome in NEW_DUNGEONS or variant != 1 or dedicated:
         return f'{biome}-{kind}-v{variant}.webp', False
-    if kind == 'battle' and biome == 'vault':
-        return f'../../v04/backgrounds/battle_{biome}.webp', True
     return f'../{biome}/{kind}.webp', True
 
 
