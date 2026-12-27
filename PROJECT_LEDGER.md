@@ -11426,3 +11426,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-045 -->
 ### 20261227-claude-v1-s3-045 — merge `claude/v1-build` (8665e93d) into `claude/v1-s3` (GO bar live)
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-045.md).
+
+<!-- change: 20261227-claude-v1-s3-046 -->
+### 20261227-claude-v1-s3-046 — v0.34 blocker: the Mixer's sticky footer sits above the GO bar (`--gobar-h`), not under it
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3). CSS only, under `html[data-gobar]`: the footer, the Arrange tray, the scroll margins and the page's bottom padding are all offset by the bar. With the GO bar on: a11y "every room" passes at 360×640, and crew, staffing-drag and town pass; only a11y:71 (the raid's focus, not the Mixer) fails. With it off: 30/30. [Work log](worklogs/claude/20261227-claude-v1-s3-046.md).
