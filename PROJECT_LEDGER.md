@@ -12608,3 +12608,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-e9-055 -->
 ### 20261227-claude-v1-e9-055 — SideGauge: the meter is named ("Hero lead") so axe passes on Head Office; an axe test covers the gauge and the clearance line
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead). Full vitest 4033 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-055.md).
+
+<!-- change: 20261227-claude-v0350-live-001 -->
+### 20261227-claude-v0350-live-001 — v0.35.0 verified live
+- Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.35.0 release verification, branch claude/focused-ptolemy-0g8hln.
+- GitHub Pages served gh-pages 8293f2d3 (bundle index-DuD6HaoY.js) after 70 s. Live phone smoke: 178 passed .
