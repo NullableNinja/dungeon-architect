@@ -11023,3 +11023,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-059 — Q2: two-sides no-stall re-ruled with the dungeon gate (a playable action always, and a wait for a step ≤ 2 h)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 89f11460.
 - [Work log](worklogs/claude/20261227-claude-v1-q2-059.md).
+<!-- change: 20261227-claude-v1-q2-060 -->
+### 20261227-claude-v1-q2-060 — Q2: two-sides baseline sweep (no gate): at levelsPerStep 6 the lead shares pass (villains 27%, heroes 52%), the gap is 4–6; the stall measure starts at the first trip
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 35dadcec.
+- [Work log](worklogs/claude/20261227-claude-v1-q2-060.md).

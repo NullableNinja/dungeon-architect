@@ -119,10 +119,12 @@ export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStud
     for (let i = 0; i < live.length; i++) { const dt = (live[i + 1]?.h ?? hours) - live[i]!.h; if (dt > 0) share[live[i]!.leading] += dt; }
     const span = Math.max(1e-9, hours - t0);
     for (const t of ladder.trips) progress.push(t.h); // every trip adds agent days (XP)
-    const ev = [...new Set(progress)].sort((a, b) => a - b);
-    let any = ev.length ? ev[0]! : hours;
+    // Measured from the first trip, when leapfrog starts (before it the game is today's, with nothing held).
+    const open = ladder.trips[0]?.h ?? hours;
+    const ev = [open, ...[...new Set(progress)].filter(t => t >= open)].sort((a, b) => a - b);
+    let any = 0;
     for (let i = 1; i < ev.length; i++) any = Math.max(any, ev[i]! - ev[i - 1]!);
-    if (ev.length) any = Math.max(any, hours - ev.at(-1)!);
+    any = Math.max(any, hours - ev.at(-1)!);
     const nextAfter = (events: number[], t: number) => events.find(e => e > t) ?? hours;
     // Step times: a new deepest dungeon cleared (villain), a rise in E9's hero step (hero).
     const heroSteps: number[] = [];
