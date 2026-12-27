@@ -335,6 +335,16 @@ describe('the Town screen', () => {
     } finally { for (const f of ['store', 'endless', 'bestiary', 'liveEvents'] as const) setFeature(f, null); }
     expect(standsIn('store')).toBe(!townPiece('store'));
   });
+  it('E9 leapfrog (preview): the clearance line has its place over the cards only while the switch is on', () => {
+    setFeature('leapfrog', false);
+    try {
+      render(load('3h'), () => {});
+      expect(document.querySelector('.tw-clearance')).toBeNull();
+      setFeature('leapfrog', true);
+      render(load('3h'), () => {});
+      expect(document.querySelector('.tw-hub > .tw-clearance')).toBeTruthy(); // the lazy line draws in it when the gate holds
+    } finally { setFeature('leapfrog', null); }
+  });
   it('the lead (DEMO-1): with a raid statement up, Remodel and Temp Agency close it first; the Dungeons card keeps it', () => {
     const c = { ...setShowAllFeatures(load('3h'), true), lastOutcome: { dungeon: 1 } } as unknown as CompanyState;
     const acted: unknown[] = []; const went: NavTarget[] = [];

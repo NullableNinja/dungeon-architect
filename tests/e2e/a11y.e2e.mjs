@@ -69,7 +69,24 @@ async function clearOfMixerFooter(page) {
   }
 }
 
+/**
+ * Q3 (20261227-claude-v1-q3-014): the screen has finished loading before it is measured. On a cold cache (the live
+ * site's first run after a deploy) fonts, lazy chunks and art can still be arriving when axe runs, so contrast or text
+ * size would be read mid-load. Waits for the web fonts, for the network to go quiet (lazy chunks; capped, since the
+ * art keeps loading on use) and for every image on screen to decode. It changes when we measure, never what passes.
+ */
+async function settled(page) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => { /* art streams on use: quiet enough */ });
+  await page.evaluate(() => Promise.race([
+    Promise.all([...document.images].filter(i => !i.complete && i.getClientRects().length).map(i => i.decode().catch(() => undefined))),
+    new Promise(r => setTimeout(r, 5_000)),
+  ]).then(() => undefined));
+  await page.evaluate(() => document.fonts.ready.then(() => undefined)); // a lazy chunk can bring a new face
+}
+
 async function checkHere(page, where) {
+  await settled(page);
   await clearOfFooter(page); // v1.0 S3: nothing half under a sticky footer (the Mixer's)
   expect(serious(await runAxe(page)), `${where}: axe serious/critical`).toEqual([]);
   expect(await page.evaluate(tinyText), `${where}: text under 12 px`).toEqual([]);

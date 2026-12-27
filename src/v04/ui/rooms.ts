@@ -81,8 +81,7 @@ export interface NavTarget {
  * { room: roomOf('mixer') } or use MIXER / BLACKSMITH, and every existing link works. The Monster Mixer is `crew` (S3),
  * the Blacksmith `gear` (S4), Head Office `hq` (S5). DEMO-1 merged the three streams' alias tables into this one.
  */
-// S5: Head Office is the `hq` room (the six buildings, 2026-12-26). DEMO-1 merged S4's and S5's alias tables.
-export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq', mixer: 'crew' } as const satisfies Record<string, Room>; // S3: the Monster Mixer is the `crew` room
+export const ROOM_ALIAS = { blacksmith: 'gear', mixer: 'crew', headoffice: 'hq' } as const satisfies Record<string, Room>;
 export type RoomAlias = keyof typeof ROOM_ALIAS;
 export const roomOf = (id: Room | RoomAlias): Room => (id in ROOM_ALIAS ? ROOM_ALIAS[id as RoomAlias] : id as Room);
 export const BLACKSMITH: NavTarget = { room: ROOM_ALIAS.blacksmith };
