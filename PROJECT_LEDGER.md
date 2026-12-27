@@ -12596,3 +12596,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged S2 6d7a620c. Entry JS 550,195; liveJs 818,116 / 950,000; allJs 923,214 / 1,100,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,127 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. Preview raid-room + a11y: 24 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-051.md).
+
+<!-- change: 20261227-claude-v1-k1-056 -->
+### 20261227-claude-v1-k1-056 — The legacy tab bar and the `goBar` switch are deleted (lead's ruling; includes lead-owned files)
+- Date: 2026-12-27 UTC. Actor: Claude (K1), routed through I1 for v0.35.0.
+- **Removed:** MainBar, DefendButton, the Defend docks, `BAR`/`barOf`, every goBar-off branch (title-bar back chips, the sheet crumb, in-page backs, HQ's old in-tray list) and the switch itself. The `legacyBar()` tests are rewritten to the GO bar or deleted along with the components they tested; the e2e helpers are GO-only. The `incidents` tour now targets GO.
+- **Bundle:** entry −1,087, allJs −2,013.
+- **Gates:** tsc 0; vitest 4116 passed, 0 failed; e2e live 178 passed, 2 skipped. e2e preview 174 passed, 4 failed; these 4 failed before this change too (SideGauge axe; board share 0.539). Lead-owned files: V04App.tsx, rooms.ts, paper.tsx, features.ts. [Work log](worklogs/claude/20261227-claude-v1-k1-056.md).

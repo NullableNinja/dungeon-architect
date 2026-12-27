@@ -19,10 +19,8 @@ import { useDialogFocus } from './focus'; // v0.10 navigation: JUN-21 / R-033
 import { stampArtUrl, stampKey } from './art'; // art wire: ui-kit stamps
 import { useOverlay } from './shell/overlay'; // Package D §9: the one overlay queue
 import { Icon } from './system/primitives';
-import { featureOn } from '../engine/features';
 /** K1 GO bar (navigation case study, rule 2): the ‹ Back · GO · Town bar is drawn above every sheet, outside it, so a sheet
  * is not modal for screen readers either (focus.tsx keeps the bar a Tab away; Escape and Back still close the sheet). */
-const GO_BAR_MODELESS = () => featureOn('goBar');
 
 /** Company paperwork (design §4.4): report, statement, memo, work order, letter, CV. */
 export function Sheet({ kind, title, meta = [], stamp, children, className = '', level = 3 }: { kind: 'report' | 'statement' | 'memo' | 'order' | 'letter' | 'cv'; title: string; meta?: [string, string][]; stamp?: ReactNode; children?: ReactNode; className?: string;
@@ -48,7 +46,7 @@ export function Ledger({ rows }: { rows: { label: ReactNode; value: ReactNode; t
 }
 /**
  * v0.10 navigation (docs/42): open drawers, oldest first. Only the newest one is shown; a drawer opened from inside
- * another replaces it on screen (never two sheets deep) and its header gets "‹ <the one below>" to go back to it.
+ * another replaces it on screen (never two sheets deep); the GO bar's ‹ Back (or Escape) goes back to it.
  */
 type Open = { id: string; title: string };
 let openStack: Open[] = [];
@@ -89,7 +87,6 @@ export function Drawer({ open, onClose, title, children, wide = false, inline = 
   const stackNow = useOpenStack();
   const at = stackNow.findIndex(o => o.id === id);
   const under = at >= 0 && at < stackNow.length - 1; // another drawer is open on top of this one
-  const below = at > 0 ? stackNow[at - 1] : undefined;
   const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useDialogFocus(shown, panel, heading);
@@ -108,10 +105,9 @@ export function Drawer({ open, onClose, title, children, wide = false, inline = 
   };
   if (!shown) return null;
   const sheet = <div className={`ds-scrim v6-drawer-scrim${under ? ' is-under v10-under' : ''}`} onClick={onClose} inert={under || undefined} aria-hidden={under || undefined}>
-    <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal={GO_BAR_MODELESS() ? 'false' : 'true'} aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
+    <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal="false" aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
       <div className="ds-handle" aria-hidden="true" onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
       <header className="ds-ov-head v6-drawer-head">
-        {below && !GO_BAR_MODELESS() /* K1 Phase 3: under the GO bar its ‹ Back pops the top sheet; no second back */ && <button type="button" className="ds-crumb v10-drawer-back ds-press" onClick={onClose} aria-label={`Back to ${below.title}`}><Icon name="back" /><span>{below.title}</span></button>}
         <h2 ref={heading} tabIndex={-1} className="v10-dialog-title">{title}</h2>
         <button type="button" className="ds-close v6-drawer-x ds-press" aria-label="Close" onClick={onClose}><Icon name="close" /></button></header>
       {/* v1.0 W5: the body scrolls, so it is focusable (keyboard scrolling of a drawer with no controls, e.g. the board legend) */}
