@@ -8,7 +8,8 @@ Layout:
   {"schemaVersion": 1, "library": "portrait-stages", "entries": [{"id": "<biome>_<panel>", "biome", "panel",
    "file": "<biome>/<panel>.png", "w": 1170, "h": 1560, "batch", "floor_y", "plate"}]}, complete batches in order;
   `floor_y` is the row where the floor meets the back wall (0 < floor_y < 1560); `plate` is the blank sign plate's box
-  {x, y, w, h} on the walk panels (the game writes the room's name on it) and null on the secret and CEO rooms;
+  {x, y, w, h} on the walk panels (the game writes the room's name on it) and, from PS2, on the CEO room (the CEO's
+  department name); null on the secret room (and on PS1's CEO rooms);
 - runtime: src/v04/art/v05/stages/portrait/<biome>-<panel>.webp, written by tools/process-v05-art.py at the master size
   and at most 350 KB.
 
@@ -32,7 +33,15 @@ MAX_BYTES = 350_000
 SEAM_PX, SEAM_MAX = 24, 18
 WALKS = ('walk_1', 'walk_2', 'walk_3', 'walk_4')
 PANELS = (*WALKS, 'secret', 'ceo')
-BATCHES = {'PS1': ('basement', 'postal')}
+BATCHES = {
+    'PS1': ('basement', 'postal'),                          # the pilot, approved by Tommy 2026-12-27
+    'PS2': ('sewer', 'crypt', 'vault'),                     # rivals 2-4's first premises
+    'PS3': ('parking', 'legal', 'kitchen'),
+    'PS4': ('foundry', 'servers', 'tower', 'marketing'),
+    'PS5': ('callcentre', 'hr', 'executive'),
+}
+# PS2 on (PS1 review): the CEO's office carries a blank plate too, for the CEO's department name; PS1 has none there.
+CEO_PLATE_FROM = 'PS2'
 
 
 def runtime_path(biome, panel):
@@ -46,18 +55,26 @@ def expected(batch):
                    'w': W, 'h': H, 'batch': batch}
 
 
+def check_plate(eid, plate):
+    assert isinstance(plate, dict) and set(plate) == {'x', 'y', 'w', 'h'}, (eid, 'walk panels (and, from PS2, the ceo panel) need a plate box')
+    assert all(isinstance(v, int) for v in plate.values()), (eid, 'plate box in whole pixels')
+    assert plate['x'] >= 0 and plate['y'] >= 0 and plate['w'] > 0 and plate['h'] > 0 and \
+        plate['x'] + plate['w'] <= W and plate['y'] + plate['h'] <= H, (eid, 'plate outside the canvas')
+
+
 def check_entry(entry):
     eid = entry['id']
     assert 'floor_y' in entry and 'plate' in entry, (eid, 'floor_y and plate must be present')
     assert isinstance(entry['floor_y'], int) and 0 < entry['floor_y'] < H, (eid, 'floor_y must be a row inside the canvas')
-    plate = entry['plate']
-    if entry['panel'] in WALKS:
-        assert isinstance(plate, dict) and set(plate) == {'x', 'y', 'w', 'h'}, (eid, 'walk panels need a plate box')
-        assert all(isinstance(v, int) for v in plate.values()), (eid, 'plate box in whole pixels')
-        assert plate['x'] >= 0 and plate['y'] >= 0 and plate['w'] > 0 and plate['h'] > 0 and \
-            plate['x'] + plate['w'] <= W and plate['y'] + plate['h'] <= H, (eid, 'plate outside the canvas')
+    plate, panel = entry['plate'], entry['panel']
+    ceo_plate = list(BATCHES).index(entry['batch']) >= list(BATCHES).index(CEO_PLATE_FROM)
+    if panel in WALKS or (panel == 'ceo' and ceo_plate):
+        check_plate(eid, plate)
+    elif panel == 'ceo':
+        if plate is not None:  # PS1's CEO rooms may have none
+            check_plate(eid, plate)
     else:
-        assert plate is None, (eid, 'plate is null on the secret and CEO rooms')
+        assert plate is None, (eid, 'plate is null on the secret room')
     with Image.open(LIBRARY / entry['file']) as master:
         assert master.format == 'PNG' and master.size == (W, H), (eid, f'master must be a {W}×{H} PNG')
         rgba = master.convert('RGBA')

@@ -5,8 +5,8 @@ each, 1170 x 1560.
 - tools/process-v05-art.py --root <fixture>: stages/portrait/<biome>-<panel>.webp at the master size and within
   350 KB, artLibrary.json `portraitStages` with floorY and the walk plates, and a second run that re-encodes nothing;
 - art-source/biome-library/portrait.py (validate.py --portrait): the fixture passes; a walk whose right edge does not
-  meet the other walks' left edges warns, and fails under --strict; a transparent master, a missing plate on a walk,
-  a plate on the CEO room and a wrong size each fail with their reason.
+  meet the other walks' left edges warns, and fails under --strict; a transparent master, a missing plate on a walk
+  or (from PS2) on the CEO room, a plate on the secret room and a wrong size each fail with their reason.
 
 Run from the repo root: python3 -I tests/test_portrait_stages.py
 """
@@ -123,7 +123,7 @@ class PortraitStagesTest(unittest.TestCase):
         self.assertFails('master must be opaque')
         shutil.rmtree(self.tree / 'art-source')
         rows = json.loads(build(self.tree).joinpath('manifest.json').read_text())['entries']
-        cases = [(0, {'plate': None}, 'walk panels need a plate box'), (5, {'plate': {'x': 1, 'y': 1, 'w': 9, 'h': 9}}, 'plate is null'),
+        cases = [(0, {'plate': None}, 'need a plate box'), (4, {'plate': {'x': 1, 'y': 1, 'w': 9, 'h': 9}}, 'plate is null on the secret room'),
                  (1, {'floor_y': 1600}, 'floor_y must be a row')]
         for index, change, message in cases:
             with self.subTest(message):
@@ -131,6 +131,11 @@ class PortraitStagesTest(unittest.TestCase):
                 edited[index].update(change)
                 build(self.tree, entries=edited)
                 self.assertFails(message)
+        ceo = {'id': 'sewer_ceo', 'biome': 'sewer', 'panel': 'ceo', 'file': 'sewer/ceo.png', 'w': W, 'h': H,
+               'batch': 'PS2', 'floor_y': 1100, 'plate': None}
+        with self.assertRaises(AssertionError) as caught:  # from PS2 the CEO room needs its plate (checked before the file)
+            self.v.check_entry(ceo)
+        self.assertIn('need a plate box', str(caught.exception))
         build(self.tree, images={'postal/ceo': panel(2).resize((1000, 1400))})
         self.assertFails('master must be a 1170×1560 PNG')
 
