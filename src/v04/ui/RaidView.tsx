@@ -1,5 +1,6 @@
 import { startTransition, useCallback, useDeferredValue, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalmContext } from './help/calm'; // v1.0 QA V1-09
+import { useOverlayState } from './shell/overlay'; // the lead: the Incident Report waits for the modal lane
 import type { CompanyState } from '../engine/company';
 import { CONTENT } from '../engine/content';
 import { CONTENT05, skillText, themeText, tileText, trapText } from '../engine/content05';
@@ -146,6 +147,11 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const [popup, setPopup] = useState<{ key: string; text: string; kind: string } | null>(null);
   const [showIntro, setShowIntro] = useState(r.turn === 0);
   const awayUp = !!useContext(CalmContext).away; // v1.0 QA V1-09: the away sheet first; the Incident Report waits under it
+  // The lead (Q3 / K1, 40 h at 360×740): the Incident Report also waits while the overlay queue's modal lane holds anything
+  // (a popup, a takeover such as the performance review, or any sheet, the player's own included), as under the away sheet.
+  // It shows the moment the lane is clear, its countdown paused until then.
+  const queueBusy = useOverlayState().modal.length > 0;
+  const held = awayUp || queueBusy;
   // v1.0 W8 (docs/47 §7): a new raid opens behind its Incident Report, so in a browser the board under the report is
   // drawn one frame later, in a transition: the Defend tap paints the report first and no single task carries both.
   // (Without a ResizeObserver, as in jsdom and server rendering, the board renders at once, as before.)
@@ -284,7 +290,9 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
 
   // v1.0 UX pass 2: the Big Call (once per raid, the fork that matters) pauses even autopilot on its own card.
   useBigCalls();
-  const big = settled && !showIntro && !awayUp && r.stage === 'fork' && bigCallDue(company, r); // v0.13: never under the away sheet (its 8 s timer would run unseen)
+  // v0.13 / the lead: never under the away sheet or anything in the overlay queue's modal lane (its 8 s timer would run unseen);
+  // it shows when the lane clears, with its full countdown (the card's own timer starts when it mounts).
+  const big = settled && !showIntro && !held && r.stage === 'fork' && bigCallDue(company, r);
   useEffect(() => { if (big) openBigCall(company, r); }, [big]); // eslint-disable-line react-hooks/exhaustive-deps
   const takeBigCall = useCallback((o: number, byHand: boolean) => { closeBigCall(company, r, o, byHand); goTo(o); }, [company, r, goTo]);
 
@@ -294,24 +302,24 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     const wait = Math.max(450, 1000 / speed);
     let run: (() => void) | null = null;
     if (r.stage === 'roll' && level >= 1) run = roll;
-    else if (r.stage === 'fork' && level >= 2 && !big && !(awayUp && bigCallDue(company, r))) run = () => goTo(bestBranch(company, r)); // v0.13: a Big Call fork waits for the away sheet
+    else if (r.stage === 'fork' && level >= 2 && !big && !(held && bigCallDue(company, r))) run = () => goTo(bestBranch(company, r)); // v0.13 / the lead: a Big Call fork waits for the away sheet and the modal lane; autopilot never picks it unseen
     else if (level >= 3 && r.stage === 'pick' && r.offer?.length) { const id = r.offer.find(isSkillOffer) ?? r.offer[0]!; run = () => act(c => pickOffer(c, id), 'card'); }
     else if (level >= 3 && r.stage === 'build' && r.build?.length) run = () => takeBuild(0);
     else if (level >= 3 && r.stage === 'memo') run = () => act(c => chooseMemo(c, 0), 'card');
     if (!run) return;
     const t = window.setTimeout(run, wait);
     return () => window.clearTimeout(t);
-  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big, awayUp]);
+  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big, held]);
 
   // Auto-continue must not stall on every new raid's Incident Report (playtest audit): open the doors after a short read.
   // Tommy (auto only after a clear): on a dungeon not yet cleared, Auto-continue doesn't open the doors by itself.
   const autoOk = autoAllowed(company, r.dungeon);
   const introMs = introAutoCloseMs(autopilot === 'continue' && !autoOk ? 'path' : autopilot, speed);
   useEffect(() => {
-    if (!showIntro || introMs === null || drawerOpen) return;
+    if (!showIntro || introMs === null || drawerOpen || held) return; // never counts down unseen
     const t = window.setTimeout(() => setShowIntro(false), introMs);
     return () => window.clearTimeout(t);
-  }, [showIntro, introMs, drawerOpen]);
+  }, [showIntro, introMs, drawerOpen, held]);
 
   const resolve = useCallback(() => act(c => (c.raid?.stage === 'battle' ? resolveRaidBattle(c) : c), 'tap'), [act]);
   // v0.10 battle intro: playing by hand (Off or Auto-roll), a fight that has not started yet pauses on its stance
@@ -353,18 +361,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
   const starting = showIntro && r.turn === 0;
   const rollSub = (settled && rollReason(r.stage)) || phase.kind === 'nudge' ? (phase.kind === 'nudge' ? 'Spend Red Tape or keep the roll' : null) : starting ? 'Start the raid' : bossNext ? 'The alarm rings' : heroesAlive(r).length === 1 ? 'The hero moves' : `${heroesAlive(r).length} heroes move`;
 
-  // I1 (C9): a toast never hides the HUD. In the raid it sits on the board's top edge (raidHud.css reads this).
-  const boardBox = useRef<HTMLDivElement>(null);
-  // Q3 (perf R-1): measured only in a ResizeObserver callback (after layout, so it forces none) and written only when it
-  // changes; never in a layout effect, which forced a full layout of the raid inside the Defend tap.
-  useEffect(() => {
-    const el = boardBox.current, root = typeof document !== 'undefined' ? document.documentElement : null;
-    if (!el || !root || typeof ResizeObserver !== 'function') return;
-    let last = '';
-    const ro = new ResizeObserver(() => { const v = `${Math.round(el.getBoundingClientRect().top)}px`; if (v !== last) { last = v; root.style.setProperty('--s2-board-top', v); } });
-    ro.observe(el);
-    return () => { ro.disconnect(); root.style.removeProperty('--s2-board-top'); };
-  }, []);
+  // I1 (C9) / the lead: a toast never hides the HUD; in the raid it sits just above the GO bar (raidHud.css), so nothing is measured.
   const battleUp = settled && r.stage === 'battle' && !!r.battle; // v1.0 QA V1-04: the screen under the battle overlay is skipped (v05.css)
   return <div className="v5-raid" data-battle-up={battleUp ? '' : undefined}>
     {/* S2 HUD line 0: back, the raid's title, the wallet and the raid menu */}
@@ -379,12 +376,12 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     <HeatMeter raid={r} />
     {/* S2 HUD line 2: one clock. The alarm track with the three boss rooms, the next one in rolls, and its odds (a chip: it opens the threat read) */}
     <section className="rr-status s2-hud-alarm" aria-label="Raid status">
-      <HudAlarm company={company} r={r} gates={gates} run={run} ahead={aheadShort} onOpen={() => setThreatOpen(true)} open={threatOpen} withCard={starting && !(champion && showIntro) && !awayUp} />
+      <HudAlarm company={company} r={r} gates={gates} run={run} ahead={aheadShort} onOpen={() => setThreatOpen(true)} open={threatOpen} withCard={starting && !(champion && showIntro) && !held} />
       {/* v0.8 board legibility */}<LegendButton className="rr-legend" iconOnly withDivision={d.tiles.some(t => isDivisionTile(t.kind))} kit={dungeonKit(d.theme, activeDivision(company))} redTape={redTapeRaid(r)} />
     </section>
-    <div className="v5-board-wrap" data-coach="raid.board" ref={boardBox}>
+    <div className="v5-board-wrap" data-coach="raid.board">
       {/* while a modal card is up over it (the first-raid card, the Big Call), the board under it is inert: no hidden targets under the card (axe target-size) */}
-      <div className="s2-board-host" inert={(starting && !(champion && showIntro) && !awayUp) || big ? true : undefined}>
+      <div className="s2-board-host" inert={(starting && !(champion && showIntro) && !held) || big ? true : undefined}>
       {!boardReady ? <div className="v5-board-viewport" aria-hidden="true" /> : <BoardStage company={company} d={d} token={{ at: shown, look: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).look, classId: (r.heroes.find(h => h.hp > 0) ?? r.heroes[0]!).classId, count: heroesAlive(r).length, hopping: phase.kind === 'hop' }}
         reach={reach} forkOptions={forkOptions} onChoose={goTo} monsterHp={r.monsterHp} gatesDone={r.gatesDone} burnt={r.burnt}
         spotlight={settled && r.stage === 'build' && level < 3 ? buildTile(r.build?.[buildPick]) : null} promoted={promo} hope={hope} callout={callout}
@@ -408,7 +405,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
         })}
       </div>}
       {/* S2: the first-raid card sits on the board; Open the doors (or Roll) starts the raid */}
-      {starting && !(champion && showIntro) && !awayUp && <PartyIntro r={r} company={company} act={act} line={!!hidden.partyLine} auto={introMs !== null} autoLocked={autopilot === 'continue' && !autoOk} onGo={() => { setShowIntro(false); play('card'); }} onThreat={() => setThreatOpen(true)} odds={<FirstOdds company={company} />} /* v0.8 WP-08; Staff it lives in the threat read (v1.0 W7 R-057) */
+      {starting && !(champion && showIntro) && !held && <PartyIntro r={r} company={company} act={act} line={!!hidden.partyLine} auto={introMs !== null} autoLocked={autopilot === 'continue' && !autoOk} onGo={() => { setShowIntro(false); play('card'); }} onThreat={() => setThreatOpen(true)} odds={<FirstOdds company={company} />} /* v0.8 WP-08; Staff it lives in the threat read (v1.0 W7 R-057) */
         premise={<><Premise company={company} raid={r} />{autopilot !== 'off' && newDungeonFirstRaid(r) && !d.cleared && <HandPlayInvite line="A new floor plan to learn. Play this first raid by hand: herd them over traps, away from campfires." action="Play this one by hand" onHand={() => onAutopilot('off')} />}</> /* v1.0 W4 R-007 */} />}
     </div>
     {/* v1.0 W7 (R-013, DANA-04): the strip says the joke first and the number second; v1 juice R-009: the landing's line waits for the landing */}
@@ -452,7 +449,7 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     {wallet !== null && <WalletSheet company={company} kind={wallet} onPick={setWallet} onClose={() => setWallet(null)} onGo={(t: WalletTab) => requestTab(t as Parameters<typeof requestTab>[0])} />}
     <LeaveConfirm company={company} open={leaving} onStay={() => setLeaving(false)} onLeave={() => { setLeaving(false); act(abandonRaid); }} />
     {/* v1 juice R-027: a champion's intro card comes first; the Incident Report follows */}
-    {champion && showIntro && !awayUp && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
+    {champion && showIntro && !held && <ChampionIntro company={company} r={r} auto={level >= 3} speed={speed} onDone={() => setChampion(false)} onHand={() => onAutopilot('roll')} />}
     {battleUp && r.battle && <BattleOverlay company={company} r={r} d={d} act={act} speed={speed} onSpeed={onSpeed} intro={intro} manual={level === 0} startFight={startFight} resolve={resolve} drawerOpen={drawerOpen} />}
     <ManageDrawer company={company} act={act} n={r.dungeon} target={manage} onClose={() => setManage(null)} />
     {big && <BigCallCard key={forkKey(r)} company={company} r={r} auto={level >= 2} onChoose={takeBigCall} />}{/* v1.0 UX pass 2: the Big Call */}
