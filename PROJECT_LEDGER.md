@@ -11529,6 +11529,12 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-a1-020 — ChatGPT queue: 31's Town pixel fixes move up to right after 35 Store
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request; the game now opens on the Town. New order: 37, 35, 31's fixes, 32, 33, 34. [Work log](worklogs/claude/20261227-claude-v1-a1-020.md).
 
+<!-- change: 20261227-codex-town-s7-001 -->
+### 20261227-codex-town-s7-001 — Town S7: the Monster Mixer
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/town-s7` into `claude/v1-a1`. Queue item 37, ready for review.
+- Painted the 600 × 900 Monster Mixer as matching unlit and lit layers. The canonical v2 manifest records its emblem and doorway. Later facade batches can land independently once the shared T1–S3 street is complete.
+- Evidence: strict S7 `PASS: 2 files`, matching alpha, 14.45% of changed visible pixels over L*75, and A4 captures at 390 × 844 in both states. Claude processes and wires the runtime art. [Work log](worklogs/codex/20261227-codex-town-s7-001.md).
+
 <!-- change: 20261227-claude-v1-a1-021 -->
 ### 20261227-claude-v1-a1-021 — A1: portrait stages PS1 intake (brief, `validate.py --portrait`, processor step)
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Tommy found the Competitor Analysis stages cropped. Branch `claude/v1-a1`.
