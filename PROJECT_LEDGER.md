@@ -11486,3 +11486,10 @@ Each commit must include at least one new change marker. Include date/time with 
   - `perf-budget-bundle` entry JS 578,405 before and 574,878 after, against 575,000: it now passes, trueScale included;
   - `tsc` 0; trueScale and presentation tests 14 passed; `test_character_scale` OK.
   [Work log](worklogs/claude/20261227-claude-v1-a1-030.md).
+
+<!-- change: 20261227-codex-row2-crypt-tiles-001 -->
+### 20261227-codex-row2-crypt-tiles-001 — Row 2 Crypt Annex tile artwork
+
+- Date: 2026-12-27 UTC. Codex. Topic `codex/row2-crypt-tiles` into `claude/v1-a1` at `bc77628a`.
+- Repaints the three existing Crypt Annex staffed-room, trap and vault tiles in the approved layered paper style. The biome manifest assigns the same three tile keys and crop bounds. Shared trap and character stand-ups come from their existing libraries.
+- The official scoped processor produced three runtime crops, with 13 byte-identical siblings. The decoded atlas check found only three modified cells, and the full biome validator passed. [Work log](worklogs/codex/20261227-codex-row2-crypt-tiles-001.md).
