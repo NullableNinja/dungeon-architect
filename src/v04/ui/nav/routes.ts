@@ -43,14 +43,16 @@ export interface Route {
   wrong?: string;
   /** Behind a switch that is off in the live game. */
   preview?: boolean;
+  /** Why this place may cover the bar (a ruling), exempting it from rule 2. */
+  barException?: string;
   /** A building's own page (one of the six, as it lands): a place, but not an inventory feature, so it has no `inv`. */
   hub?: boolean;
   /** Who fixes today's break, in which phase. */
   todo?: string;
 }
 
-/** K1's bar (‹ Back · GO · Town) drawn above every sheet and full screen, phase 1. Set true when it lands: every row with `bar: false` must then be updated. */
-export const BAR_ABOVE_SHEETS_LANDED = false;
+/** K1's bar (‹ Back · GO · Town) is drawn above every sheet and full screen (landed: K1 ad2ebc0b deleted the legacy bar). Every live row keeps the bar, except a `barException`. */
+export const BAR_ABOVE_SHEETS_LANDED = true;
 export const BAR_TODO = 'K1 phase 1 (v0.33.1): the bar is drawn above every sheet and full screen';
 
 const P1 = 'phase 1 (v0.33.1)', P2 = 'phase 2';
@@ -60,69 +62,69 @@ const HEAD_OFFICE = `S5 ${P2}: the HQ drawers become sections of the Head Office
 export const ROUTES: readonly Route[] = [
   // ---------- Town, the HUD and the ☰ menu ----------
   { inv: 1, id: 'town', name: placeName('town'), building: 'town', kind: 'R', taps: 0, today: 'Opens here (a mid-raid save opens the raid)', bar: true, target: 0, plan: 'Opens on Town, always', aka: ['Town'] },
-  { inv: 2, id: 'directory', name: 'Directory', building: 'town', kind: 'S', taps: 1, today: 'Town → Directory', bar: false, target: 1, plan: 'Town → Directory (rows open places directly)' },
-  { inv: 10, id: 'wallet', name: placeName('wallet'), building: 'hud', kind: 'S', taps: 1, today: 'HUD coin +', bar: false, target: 1, plan: 'HUD coin +' },
-  { inv: 11, id: 'menu', name: 'Menu', building: 'hud', kind: 'S', taps: 1, today: 'HUD ☰', bar: false, target: 1, plan: 'HUD ☰' },
-  { inv: 12, id: 'whats_next', name: 'What should I do next?', building: 'hud', kind: 'T', taps: 2, today: 'Menu → Go', bar: false, target: 1, plan: 'GO (long-press for the next three)' },
-  { inv: 13, id: 'quick_settings', name: 'Quick settings', building: 'hud', kind: 'T', taps: 1, today: 'Menu', bar: false, target: 1, plan: 'Menu' },
-  { inv: 45, id: 'handbook', name: placeName('handbook'), building: 'hud', kind: 'S', taps: 2, today: 'Menu → Handbook', bar: false, target: 1, plan: '? on any page, or Menu → Handbook', aka: ['Employee Handbook'] },
-  { inv: 46, id: 'orientation', name: placeName('orientation'), building: 'hud', kind: 'S', taps: 3, today: 'Menu → Handbook → replay', bar: false, target: 2, plan: 'Menu → Handbook → replay', aka: ['Orientation replay'],
+  { inv: 2, id: 'directory', name: 'Directory', building: 'town', kind: 'S', taps: 1, today: 'Town → Directory', bar: true, target: 1, plan: 'Town → Directory (rows open places directly)' },
+  { inv: 10, id: 'wallet', name: placeName('wallet'), building: 'hud', kind: 'S', taps: 1, today: 'HUD coin +', bar: true, target: 1, plan: 'HUD coin +' },
+  { inv: 11, id: 'menu', name: 'Menu', building: 'hud', kind: 'S', taps: 1, today: 'HUD ☰', bar: true, target: 1, plan: 'HUD ☰' },
+  { inv: 12, id: 'whats_next', name: 'What should I do next?', building: 'hud', kind: 'T', taps: 2, today: 'Menu → Go', bar: true, target: 1, plan: 'GO (long-press for the next three)' },
+  { inv: 13, id: 'quick_settings', name: 'Quick settings', building: 'hud', kind: 'T', taps: 1, today: 'Menu', bar: true, target: 1, plan: 'Menu' },
+  { inv: 45, id: 'handbook', name: placeName('handbook'), building: 'hud', kind: 'S', taps: 2, today: 'Menu → Handbook', bar: true, target: 1, plan: '? on any page, or Menu → Handbook', aka: ['Employee Handbook'] },
+  { inv: 46, id: 'orientation', name: placeName('orientation'), building: 'hud', kind: 'S', taps: 3, today: 'Menu → Handbook → replay', bar: true, target: 2, plan: 'Menu → Handbook → replay', aka: ['Orientation replay'],
     todo: `S6 ${P2}: replay on the Handbook's first screen, or the Menu` },
-  { inv: 47, id: 'atoz', name: 'Everything, A to Z', building: 'hud', kind: 'S', taps: 2, today: 'Menu → Everything, A to Z', bar: false, target: 2, plan: 'Menu → A to Z (generated from this table)', aka: ['Everything, A to Z'] },
-  { inv: 48, id: 'moved', name: 'Where did it go?', building: 'hud', kind: 'S', taps: 2, today: 'Menu → row (when moves apply)', bar: false, target: 2, plan: 'Menu → row' },
-  { inv: 49, id: 'settings', name: placeName('settings'), building: 'hud', kind: 'S', taps: 2, today: 'Menu → Settings', bar: false, target: 2, plan: 'Menu → Settings', aka: ['Settings'] },
+  { inv: 47, id: 'atoz', name: 'Everything, A to Z', building: 'hud', kind: 'S', taps: 2, today: 'Menu → Everything, A to Z', bar: true, target: 2, plan: 'Menu → A to Z (generated from this table)', aka: ['Everything, A to Z'] },
+  { inv: 48, id: 'moved', name: 'Where did it go?', building: 'hud', kind: 'S', taps: 2, today: 'Menu → row (when moves apply)', bar: true, target: 2, plan: 'Menu → row' },
+  { inv: 49, id: 'settings', name: placeName('settings'), building: 'hud', kind: 'S', taps: 2, today: 'Menu → Settings', bar: true, target: 2, plan: 'Menu → Settings', aka: ['Settings'] },
 
   // ---------- Dungeons ----------
   { inv: 3, id: 'dungeons', name: 'Dungeons', building: 'dungeons', kind: 'R', taps: 1, today: 'Bar: Dungeons', bar: true, target: 1, plan: 'Town card Dungeons', aka: ['Dungeons'] },
-  { inv: 4, id: 'raid', name: placeName('raid'), building: 'raid', kind: 'F', taps: 1, today: 'Bar: Defend', bar: false, target: 1, plan: 'GO, or the Dungeons card’s Defend' },
+  { inv: 4, id: 'raid', name: placeName('raid'), building: 'raid', kind: 'F', taps: 1, today: 'Bar: Defend', bar: true, target: 1, plan: 'GO, or the Dungeons card’s Defend' },
   { inv: 5, id: 'statement', name: 'Raid statement', building: 'raid', kind: 'I', taps: null, today: 'Automatic when a raid ends', bar: true, target: 0, plan: 'Automatic when a raid ends' },
-  { inv: 6, id: 'red_tape', name: placeName('red_tape'), building: 'raid', kind: 'I', taps: 1, today: 'Inside a raid, after the die lands', bar: false, target: 1, plan: 'Inside a raid', aka: ['Red Tape'] },
+  { inv: 6, id: 'red_tape', name: placeName('red_tape'), building: 'raid', kind: 'I', taps: 1, today: 'Inside a raid, after the die lands', bar: true, target: 1, plan: 'Inside a raid', aka: ['Red Tape'] },
   { inv: 14, id: 'collect', name: placeName('collect'), building: 'dungeons', kind: 'I', taps: 1, today: 'Town Dungeons card: Collect', bar: true, target: 0, plan: 'Dungeons card action', aka: ['Collect supervisor income'] },
   { inv: 15, id: 'fix_docks', name: 'Fix docks', building: 'dungeons', kind: 'I', taps: 1, today: 'Above the bar', bar: true, target: 1, plan: 'Retired into GO (phase 3)' },
   { inv: 16, id: 'now_cell', name: 'Now card', building: 'dungeons', kind: 'I', taps: 1, today: 'Bar: Dungeons → tap', bar: true, target: 1, plan: 'Reads the GO engine' },
   { inv: 17, id: 'rank_track', name: 'Rank track', building: 'dungeons', kind: 'I', taps: 1, today: 'Bar: Dungeons (first chip under the board)', bar: true, target: 1, plan: 'Dungeons page header' },
-  { inv: 50, id: 'portfolio', name: placeName('portfolio'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → tap the dungeon name', bar: false, target: 1, plan: 'Dungeons page' },
+  { inv: 50, id: 'portfolio', name: placeName('portfolio'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → tap the dungeon name', bar: true, target: 1, plan: 'Dungeons page' },
   { inv: 51, id: 'other_dungeons', name: 'Other dungeons', building: 'dungeons', kind: 'I', taps: 2, today: 'Dungeons → ‹ / ›', bar: true, target: 2, plan: 'Dungeons page ‹ / ›' },
   { inv: 52, id: 'replay', name: 'Replay raid', building: 'dungeons', kind: 'I', taps: 3, today: 'Dungeons → ‹ → Replay chip', bar: true, target: 2, plan: 'Dungeons page → Replay raid',
     todo: `S2 ${P2}: Replay on the Dungeons page` },
-  { inv: 53, id: 'manage', name: placeName('manage'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → tap a tile', bar: false, target: 2, plan: 'Dungeons → room sheet', aka: ['Room and trap upgrades'] },
+  { inv: 53, id: 'manage', name: placeName('manage'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → tap a tile', bar: true, target: 2, plan: 'Dungeons → room sheet', aka: ['Room and trap upgrades'] },
   { inv: 54, id: 'break_room', name: 'Break room', building: 'dungeons', kind: 'I', taps: 2, today: 'Dungeons → Break room pill', bar: true, target: 2, plan: 'Dungeons page' },
-  { inv: 55, id: 'projects', name: 'Special Projects', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Projects chip', bar: false, target: 2, plan: 'Dungeons page chip' },
-  { inv: 56, id: 'office', name: 'Office sheet', building: 'dungeons', kind: 'S', taps: null, today: 'Retired (S2, 20261227-claude-v1-s2-024): its tools are chips under the board', bar: false, target: 1, plan: 'Retired into chips on the Dungeons page' },
-  { inv: 57, id: 'supervisors', name: placeName('supervisors'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Supervisor chip', bar: false, target: 2, plan: 'Dungeons page chip', aka: ['Supervisors'] },
-  { inv: 38, id: 'directors_chair', name: 'Director’s Chair', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Chair chip', bar: false, target: 2, plan: 'Dungeons page chip' },
-  { inv: 62, id: 'divisions', name: placeName('divisions'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Divisions chip', bar: false, target: 1, plan: 'Dungeons page', aka: ['Divisions'] },
+  { inv: 55, id: 'projects', name: 'Special Projects', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Projects chip', bar: true, target: 2, plan: 'Dungeons page chip' },
+  { inv: 56, id: 'office', name: 'Office sheet', building: 'dungeons', kind: 'S', taps: null, today: 'Retired (S2, 20261227-claude-v1-s2-024): its tools are chips under the board', bar: true, target: 1, plan: 'Retired into chips on the Dungeons page' },
+  { inv: 57, id: 'supervisors', name: placeName('supervisors'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Supervisor chip', bar: true, target: 2, plan: 'Dungeons page chip', aka: ['Supervisors'] },
+  { inv: 38, id: 'directors_chair', name: 'Director’s Chair', building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Chair chip', bar: true, target: 2, plan: 'Dungeons page chip' },
+  { inv: 62, id: 'divisions', name: placeName('divisions'), building: 'dungeons', kind: 'S', taps: 2, today: 'Dungeons → Divisions chip', bar: true, target: 1, plan: 'Dungeons page', aka: ['Divisions'] },
   { inv: 63, id: 'market_intel', name: 'Market Intelligence chip', building: 'dungeons', kind: 'I', taps: 1, today: 'Dungeons (chip under the board)', bar: true, target: 2, plan: 'Dungeons page chip' },
-  { inv: 64, id: 'remodel', name: placeName('remodel'), building: 'dungeons', kind: 'F', taps: 2, today: 'Dungeons → Remodel chip', bar: false, target: 2, plan: 'Dungeons page chip' },
-  { inv: 65, id: 'remodel_editor', name: 'Remodel editor', building: 'dungeons', kind: 'F', taps: 3, today: 'Remodel → Edit by hand', bar: false, target: 2, plan: 'Dungeons → Remodel (the editor in place)',
+  { inv: 64, id: 'remodel', name: placeName('remodel'), building: 'dungeons', kind: 'F', taps: 2, today: 'Dungeons → Remodel chip', bar: true, target: 2, plan: 'Dungeons page chip' },
+  { inv: 65, id: 'remodel_editor', name: 'Remodel editor', building: 'dungeons', kind: 'F', taps: 3, today: 'Remodel → Edit by hand', bar: true, target: 2, plan: 'Dungeons → Remodel (the editor in place)',
     todo: `S5 ${P2}: Edit by hand inside Remodel, one tap from the Dungeons page` },
 
   // ---------- Monster Mixer (today the Crew) ----------
   { inv: 7, id: 'mixer', name: placeName('mixer'), building: 'mixer', kind: 'R', taps: 1, today: 'Bar: Crew', bar: true, target: 1, plan: 'Town card Monster Mixer' },
   { inv: 24, id: 'contracts', name: placeName('contracts'), building: 'mixer', kind: 'I', taps: 1, today: 'Monster Mixer → Recruit', bar: true, target: 1, plan: 'Monster Mixer page', aka: ['Hiring Contracts'] },
-  { inv: 59, id: 'staffing', name: placeName('staffing'), building: 'mixer', kind: 'S', taps: 2, today: 'Bar: Crew → Staffing plan', bar: false, target: 1, plan: 'Monster Mixer page', aka: ['Staffing plan'] },
-  { inv: 60, id: 'arrange', name: 'Arrange posts', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → Arrange (the Staffing plan row; the board opens in place)', bar: false, target: 2, plan: 'Monster Mixer page → Arrange' },
-  { inv: 61, id: 'post_idle', name: 'Post idle', building: 'mixer', kind: 'S', taps: 0, today: 'Town: the Monster Mixer card’s Post idle', bar: false, target: 0, plan: 'Monster Mixer card action' },
-  { inv: 58, id: 'trial_shifts', name: placeName('trial_shifts'), building: 'mixer', kind: 'S2', taps: 1, today: 'Monster Mixer → Recruit → Trial shifts', bar: false, target: 1, plan: 'Monster Mixer card' }, // S7 -049: the Town sign reads Trial shifts
-  { inv: 66, id: 'monster_file', name: placeName('monster_file'), building: 'mixer', kind: 'S', taps: 2, today: 'Crew → monster card', bar: false, target: 2, plan: 'Monster Mixer → monster sheet' },
-  { inv: 67, id: 'careers', name: placeName('careers'), building: 'mixer', kind: 'T', taps: 2, today: 'Monster Mixer → Careers → a monster (the file opens on Career)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet (opens on Career)', aka: ['Careers'] },
-  { inv: 68, id: 'mergers', name: placeName('mergers'), building: 'mixer', kind: 'S', taps: 1, today: 'Monster Mixer page, Mergers section (inline)', bar: false, target: 1, plan: 'Monster Mixer page, Mergers section' }, // S7 -049: the Town sign reads Mergers
-  { inv: 70, id: 'rename', name: 'Rename a monster', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → monster sheet → Rename (the pen by the name, on every tab)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Rename' },
-  { inv: 71, id: 'post_selected', name: 'Post to a dungeon', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → monster sheet → Post (a step in the same sheet)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Post' },
-  { inv: 72, id: 'crew_filter', name: 'Filter and sort', building: 'mixer', kind: 'S', taps: 2, today: 'Crew → Filter / Sort / ⋯', bar: false, target: 2, plan: 'Monster Mixer page → Filter' },
+  { inv: 59, id: 'staffing', name: placeName('staffing'), building: 'mixer', kind: 'S', taps: 2, today: 'Bar: Crew → Staffing plan', bar: true, target: 1, plan: 'Monster Mixer page', aka: ['Staffing plan'] },
+  { inv: 60, id: 'arrange', name: 'Arrange posts', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → Arrange (the Staffing plan row; the board opens in place)', bar: true, target: 2, plan: 'Monster Mixer page → Arrange' },
+  { inv: 61, id: 'post_idle', name: 'Post idle', building: 'mixer', kind: 'S', taps: 0, today: 'Town: the Monster Mixer card’s Post idle', bar: true, target: 0, plan: 'Monster Mixer card action' },
+  { inv: 58, id: 'trial_shifts', name: placeName('trial_shifts'), building: 'mixer', kind: 'S2', taps: 1, today: 'Monster Mixer → Recruit → Trial shifts', bar: true, target: 1, plan: 'Monster Mixer card' }, // S7 -049: the Town sign reads Trial shifts
+  { inv: 66, id: 'monster_file', name: placeName('monster_file'), building: 'mixer', kind: 'S', taps: 2, today: 'Crew → monster card', bar: true, target: 2, plan: 'Monster Mixer → monster sheet' },
+  { inv: 67, id: 'careers', name: placeName('careers'), building: 'mixer', kind: 'T', taps: 2, today: 'Monster Mixer → Careers → a monster (the file opens on Career)', bar: true, target: 2, plan: 'Monster Mixer → monster sheet (opens on Career)', aka: ['Careers'] },
+  { inv: 68, id: 'mergers', name: placeName('mergers'), building: 'mixer', kind: 'S', taps: 1, today: 'Monster Mixer page, Mergers section (inline)', bar: true, target: 1, plan: 'Monster Mixer page, Mergers section' }, // S7 -049: the Town sign reads Mergers
+  { inv: 70, id: 'rename', name: 'Rename a monster', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → monster sheet → Rename (the pen by the name, on every tab)', bar: true, target: 2, plan: 'Monster Mixer → monster sheet → Rename' },
+  { inv: 71, id: 'post_selected', name: 'Post to a dungeon', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → monster sheet → Post (a step in the same sheet)', bar: true, target: 2, plan: 'Monster Mixer → monster sheet → Post' },
+  { inv: 72, id: 'crew_filter', name: 'Filter and sort', building: 'mixer', kind: 'S', taps: 2, today: 'Crew → Filter / Sort / ⋯', bar: true, target: 2, plan: 'Monster Mixer page → Filter' },
 
   // ---------- Tavern (adventurers) ----------
   { inv: 23, id: 'tavern', name: placeName('tavern'), building: 'tavern', kind: 'D', taps: 1, today: 'Town → Tavern', bar: true, target: 1, plan: 'Town card Tavern' }, // S5's Tavern page (DEMO-1 added the row on merge; the bare name 'Tavern' stays on the hire row until hiring leaves it)
   { inv: 25, id: 'exit_interviews', name: placeName('exit_interviews'), building: 'mixer', kind: 'I', taps: 1, today: 'Monster Mixer → Recruit', bar: true, target: 1, plan: 'Monster Mixer page, Recruit section', aka: ['Exit Interview vouchers'] },
-  { inv: 39, id: 'case_files', name: placeName('case_files'), building: 'tavern', kind: 'S', taps: 2, today: 'Bar: HQ → mini Case Files', bar: false, target: 1, plan: 'Tavern page, Case Files section', aka: ['Case Files'] },
-  { inv: 41, id: 'competitor', name: placeName('competitor'), building: 'tavern', kind: 'F', taps: 2, today: 'Bar: HQ → mini Competitor Analysis (filed under Rivals)', bar: false, target: 1, plan: 'Tavern card (Send / Continue)', aka: ['Competitor Analysis'] },
-  { inv: 42, id: 'site_visit_tabs', name: 'Site Visit map', building: 'tavern', kind: 'T', taps: 3, today: 'Competitor Analysis → map tabs', bar: false, target: 2, plan: 'Tavern → Competitor Analysis', todo: `S7 + Site Visit owner ${P2}: Competitor Analysis one tap from Town (the Tavern card)` },
-  { inv: 43, id: 'site_visit_send', name: 'Send a hero on a Site Visit', building: 'tavern', kind: 'S2', taps: 5, today: 'Competitor Analysis → pin → Choose → Send', bar: false, target: 1, plan: 'Tavern → Send (or on the card)', todo: `S7 + Site Visit owner ${P2}: Send on the Tavern card` },
+  { inv: 39, id: 'case_files', name: placeName('case_files'), building: 'tavern', kind: 'S', taps: 2, today: 'Bar: HQ → mini Case Files', bar: true, target: 1, plan: 'Tavern page, Case Files section', aka: ['Case Files'] },
+  { inv: 41, id: 'competitor', name: placeName('competitor'), building: 'tavern', kind: 'F', taps: 2, today: 'Bar: HQ → mini Competitor Analysis (filed under Rivals)', bar: false, barException: 'the lead’s ruling (K1 k1-053, doc 43): the Site Visit stays a full takeover with its own way back', target: 1, plan: 'Tavern card (Send / Continue)', aka: ['Competitor Analysis'] },
+  { inv: 42, id: 'site_visit_tabs', name: 'Site Visit map', building: 'tavern', kind: 'T', taps: 3, today: 'Competitor Analysis → map tabs', bar: false, barException: 'the lead’s ruling (K1 k1-053, doc 43): the Site Visit stays a full takeover with its own way back', target: 2, plan: 'Tavern → Competitor Analysis', todo: `S7 + Site Visit owner ${P2}: Competitor Analysis one tap from Town (the Tavern card)` },
+  { inv: 43, id: 'site_visit_send', name: 'Send a hero on a Site Visit', building: 'tavern', kind: 'S2', taps: 5, today: 'Competitor Analysis → pin → Choose → Send', bar: false, barException: 'the lead’s ruling (K1 k1-053, doc 43): the Site Visit stays a full takeover with its own way back', target: 1, plan: 'Tavern → Send (or on the card)', todo: `S7 + Site Visit owner ${P2}: Send on the Tavern card` },
 
   // ---------- Blacksmith (today Gear) ----------
   { inv: 28, id: 'blacksmith', name: placeName('blacksmith'), building: 'blacksmith', kind: 'D', taps: 2, today: 'Bar: HQ → Blacksmith (one page: Stockroom, Forge, Audits, Treasury)', bar: true, target: 1, plan: 'Town card Blacksmith' },
-  { inv: 29, id: 'item_file', name: 'Item file', building: 'blacksmith', kind: 'S', taps: 2, today: 'Town → the Blacksmith card → item (one sheet, every action)', bar: false, target: 2, plan: 'Blacksmith → item sheet' },
-  { inv: 30, id: 'item_audits', name: placeName('item_audits'), building: 'blacksmith', kind: 'S', taps: 3, today: 'HQ → Blacksmith → Audits section → Audit your best item (or item → Internal audit)', bar: false, target: 2, plan: 'Blacksmith → item sheet → Audit', aka: ['Item Audits'], todo: BLACKSMITH },
+  { inv: 29, id: 'item_file', name: 'Item file', building: 'blacksmith', kind: 'S', taps: 2, today: 'Town → the Blacksmith card → item (one sheet, every action)', bar: true, target: 2, plan: 'Blacksmith → item sheet' },
+  { inv: 30, id: 'item_audits', name: placeName('item_audits'), building: 'blacksmith', kind: 'S', taps: 3, today: 'HQ → Blacksmith → Audits section → Audit your best item (or item → Internal audit)', bar: true, target: 2, plan: 'Blacksmith → item sheet → Audit', aka: ['Item Audits'], todo: BLACKSMITH },
   { inv: 31, id: 'forge', name: placeName('forge'), building: 'blacksmith', kind: 'T', taps: 2, today: 'Bar: HQ → Blacksmith, Forge section (or Directory → Forge)', bar: true, target: 1, plan: 'Blacksmith page, Forge section', aka: ['Forge'] },
   { inv: 32, id: 'treasury', name: placeName('treasury'), building: 'blacksmith', kind: 'T', taps: 2, today: 'Bar: HQ → mini Treasury', bar: true, target: 1, plan: 'Blacksmith page, chests section', aka: ['Treasury'] },
   { inv: 69, id: 'equip_best', name: placeName('equip_best'), building: 'blacksmith', kind: 'I', taps: 0, today: 'Town: the Blacksmith card’s Equip best', bar: true, target: 0, plan: 'Blacksmith card action' },
@@ -136,13 +138,13 @@ export const ROUTES: readonly Route[] = [
   { inv: 21, id: 'hq_search', name: 'Search', building: 'headoffice', kind: 'I', taps: 1, today: 'Bar: HQ (bottom)', bar: true, target: 1, plan: 'Menu search' },
   { inv: 22, id: 'nemesis', name: 'Nemesis wall', building: 'headoffice', kind: 'I', taps: 1, today: 'HUD ring → Company (scroll)', bar: true, target: 1, plan: 'Head Office page, Rank section' },
   { inv: 26, id: 'branches', name: placeName('branches'), building: 'headoffice', kind: 'D', taps: 2, today: 'Bar: HQ → Branch Offices card', bar: true, target: 0, plan: 'Head Office card (Level up best)', aka: ['Branch Offices'] },
-  { inv: 27, id: 'branch_detail', name: 'Branch detail', building: 'headoffice', kind: 'S', taps: 3, today: 'Branch Offices → dungeon art', bar: false, target: 2, plan: 'Head Office → branch sheet', todo: `${HEAD_OFFICE} (Branch Offices one tap from Town)` },
-  { inv: 34, id: 'boardroom', name: placeName('boardroom'), building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → Boardroom tile (opens the Strategy Board)', bar: false, target: 1, plan: 'Head Office page, Boardroom section', aka: ['Boardroom', 'Strategy Board'],
+  { inv: 27, id: 'branch_detail', name: 'Branch detail', building: 'headoffice', kind: 'S', taps: 3, today: 'Branch Offices → dungeon art', bar: true, target: 2, plan: 'Head Office → branch sheet', todo: `${HEAD_OFFICE} (Branch Offices one tap from Town)` },
+  { inv: 34, id: 'boardroom', name: placeName('boardroom'), building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → Boardroom tile (opens the Strategy Board)', bar: true, target: 1, plan: 'Head Office page, Boardroom section', aka: ['Boardroom', 'Strategy Board'],
     todo: `${HEAD_OFFICE}; the Strategy Board is the Boardroom section, not its own destination` }, // S7 -051: the Town's Boardroom opens the Head Office page's Boardroom section
-  { inv: 35, id: 'strategy_node', name: 'Strategy node', building: 'headoffice', kind: 'S2', taps: 3, today: 'Strategy Board → node', bar: false, target: 2, plan: 'Head Office → node sheet', todo: HEAD_OFFICE },
-  { inv: 36, id: 'directors', name: placeName('directors'), building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → mini Directors', bar: false, target: 1, plan: 'Head Office page, Boardroom section', aka: ['Board of Directors'] },
-  { inv: 37, id: 'director_file', name: 'Director file', building: 'headoffice', kind: 'S2', taps: 3, today: 'Directors → polaroid', bar: false, target: 2, plan: 'Head Office → director sheet', todo: HEAD_OFFICE },
-  { inv: 44, id: 'buyout', name: placeName('buyout'), building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → Partners card Open', bar: false, target: 1, plan: 'Head Office page, Investors section', aka: ['Investor Buyout'] }, // S6 s6-038 / S7: the Town sign says Investor Buyout
+  { inv: 35, id: 'strategy_node', name: 'Strategy node', building: 'headoffice', kind: 'S2', taps: 3, today: 'Strategy Board → node', bar: true, target: 2, plan: 'Head Office → node sheet', todo: HEAD_OFFICE },
+  { inv: 36, id: 'directors', name: placeName('directors'), building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → mini Directors', bar: true, target: 1, plan: 'Head Office page, Boardroom section', aka: ['Board of Directors'] },
+  { inv: 37, id: 'director_file', name: 'Director file', building: 'headoffice', kind: 'S2', taps: 3, today: 'Directors → polaroid', bar: true, target: 2, plan: 'Head Office → director sheet', todo: HEAD_OFFICE },
+  { inv: 44, id: 'buyout', name: placeName('buyout'), building: 'headoffice', kind: 'S', taps: 2, today: 'Bar: HQ → Partners card Open', bar: true, target: 1, plan: 'Head Office page, Investors section', aka: ['Investor Buyout'] }, // S6 s6-038 / S7: the Town sign says Investor Buyout
 
   // ---------- Notice Board (S6 s6-032: the building's page has landed) ----------
   { id: 'noticeboard', hub: true, name: placeName('noticeboard'), building: 'noticeboard', kind: 'D', taps: 1, today: 'Town → Notice Board', bar: true, target: 1, plan: 'Town card Notice Board', aka: ['Notice Board'] },
@@ -158,7 +160,7 @@ export const ROUTES: readonly Route[] = [
 ];
 
 /** The automatic overlays (inventory #73): away sheet, shift report, unlock memo, First Paycheck, promotion, toasts, tours. Rule 2 applies to them too. */
-export const AUTO_OVERLAYS = { inv: 73, bar: false } as const;
+export const AUTO_OVERLAYS = { inv: 73, bar: true } as const;
 
 /** The Town cards (rule 4): each building's card carries its one-tap action with the price. */
 export interface TownCard { building: 'dungeons' | 'mixer' | 'tavern' | 'blacksmith' | 'headoffice' | 'noticeboard' | 'store'; action: string | null; planned: string; todo?: string }

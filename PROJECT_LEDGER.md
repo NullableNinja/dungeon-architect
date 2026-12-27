@@ -12655,3 +12655,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Full vitest** on v1-build plus C1: 4,127 passed, 0 failed.
 - [Work log](worklogs/claude/20261227-claude-v1-q3-015.md).
 
+<!-- change: 20261227-claude-v1-q3-016 -->
+### 20261227-claude-v1-q3-016 — route table: the GO bar has landed (Site Visit excepted by ruling); probes move to the GO bar
+- Date: 2026-12-27 UTC. Actor: Claude, stream Q3. After K1's ad2ebc0b deleted the legacy bar (routed by I1).
+- **routes.ts:** `BAR_ABOVE_SHEETS_LANDED = true`. 40 rows now keep the bar. The 3 Site Visit rows carry a
+  `barException`: the lead's full-takeover ruling.
+- **The test:** every live place keeps the bar except a named ruling.
+- **nav-depth.e2e:** K1's one-tap version plus the Tavern room.
+- **Probes:** q3-probe, perf-v1-probe and perf-budget.e2e use `nav.k-gobar` (GO for Defend, the Town cards for rooms).
+- **Gates,** on a local merge into claude/v1-ui 047a4d9c: tsc 0; vitest 92 passed / 15 todo; e2e nav-depth plus
+  perf-budget 16/16; perf-v1-probe times every tap.
+- [Work log](worklogs/claude/20261227-claude-v1-q3-016.md).
+
