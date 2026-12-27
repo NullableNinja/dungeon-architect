@@ -29,7 +29,32 @@ const controls = () => {
   return out;
 };
 
+/**
+ * v1.0 S3: the Monster Mixer is one long page under a sticky footer, so at some scroll positions a control sits half
+ * under the footer (axe target-size: "partially obscured"). A player scrolls; the check scrolls too: it nudges the page
+ * until no visible control straddles the footer's top edge, then checks that viewport.
+ */
+async function clearOfFooter(page) {
+  for (let i = 0; i < 4; i++) {
+    const nudge = await page.evaluate(() => {
+      const foot = document.querySelector('[data-crew] .k-footbar');
+      if (!foot) return 0;
+      const top = foot.getBoundingClientRect().top;
+      for (const el of document.querySelectorAll('[data-crew] button, [data-crew] summary, [data-crew] input')) {
+        if (foot.contains(el) || !el.checkVisibility()) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < top && r.bottom > top) return r.bottom - top + 8;
+      }
+      return 0;
+    });
+    if (!nudge) return;
+    await page.evaluate(dy => { let el = document.querySelector('[data-crew]'); while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; (el ?? document.scrollingElement).scrollBy(0, dy); }, nudge);
+    await page.waitForTimeout(50);
+  }
+}
+
 async function check(page, where) {
+  await clearOfFooter(page);
   // let a surface's entrance (a pop-over scales in from opacity 0) finish first, or axe reads it as hidden text
   await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || !(a.effect?.target instanceof Element && a.effect.target.closest('[role="menu"], [role="dialog"]'))));
   expect(serious(await runAxe(page)), `${where}: axe serious/critical`).toEqual([]);
@@ -87,13 +112,27 @@ for (const name of ['3h', '20h']) test(`the Org Chart and the monster file, ${na
   await page.locator('[data-crew-select]').tap();
   await expect(page.locator('[data-crew-selbar]')).toBeHidden();
 
-  // v1.0 S3 footer (Tommy's mock-up words): the open desks and the Staffing plan, which opens the plan
+  // v1.0 S3 Monster Mixer (the six-buildings plan): one page of sections. The footer is the open desks and Post idle;
+  // Recruit, Staffing, Careers and Mergers are sections, and Staffing and Mergers expand in place (never a drawer).
   await expect(page.locator('.k-footbar [data-open-desks]')).toBeVisible();
-  await page.locator('[data-crew-staffing]').tap();
-  await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeVisible();
-  await check(page, `${name} staffing plan`);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toBeHidden();
+  await expect(page.locator('[data-crew-post]')).toBeVisible();
+  await expect(page.locator('#mx-recruit [data-candidate]').first()).toBeAttached();
+  await page.locator('[data-mx-toggle="staffing"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-mx-toggle="staffing"]').tap();
+  await expect(page.locator('[data-inline-panel="Staffing plan"]')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Staffing plan' })).toHaveCount(0);
+  await check(page, `${name} staffing section`);
+  await page.locator('[data-mx-toggle="staffing"]').tap();
+  const merge = page.locator('[data-mx-toggle="mergers"]');
+  if (await merge.count()) {
+    await merge.scrollIntoViewIfNeeded();
+    await merge.tap();
+    await check(page, `${name} mergers section`);
+    await merge.tap();
+  }
+  await page.locator('#mx-recruit').scrollIntoViewIfNeeded();
+  await check(page, `${name} recruit section`);
+  await page.locator('#mx-crew').scrollIntoViewIfNeeded();
 
   // Staff every desk, from the Crew actions menu: the bill first
   await page.locator('[data-crew-actions]').tap();

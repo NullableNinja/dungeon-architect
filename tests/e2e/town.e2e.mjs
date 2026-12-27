@@ -140,9 +140,9 @@ test('the Town during Dungeon 1: only open places, the free hire first, nothing 
   await expect(dir).toContainText('More places open as you clear dungeons');
   await page.keyboard.press('Escape');
   await expect(dir).toBeHidden();
-  // Hiring is at the Tavern and stays one tap from Crew.
+  // v1.0 S3 (the six-buildings plan): monster hiring is the Monster Mixer's Recruit section; Crew's Hire scrolls to it.
   await barItem(page, 'Crew').tap();
   await page.locator('[data-crew-hire]').tap();
-  await expect(roomTitle(page)).toHaveText('Tavern');
-  await expect(barItem(page, 'Crew')).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('[data-mixer] #mx-recruit [data-candidate]').first()).toBeInViewport();
+  await expect(barItem(page, 'Crew')).toHaveAttribute('aria-current', 'page');
 });
