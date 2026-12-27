@@ -69,7 +69,8 @@ describe('switch off (live): nothing changes', () => {
 });
 
 describe('switch on', () => {
-  beforeEach(() => { setFeature('acts', true); });
+  // v0.36.1: the walkthrough ships live; these cases set it on where they mean it, so it starts off (acts alone).
+  beforeEach(() => { setFeature('acts', true); setFeature('intro', false); });
   afterEach(() => { setFeature('acts', null); setFeature('intro', null); });
 
   it('a brand-new company starts in Act 1 with the Tavern closed', () => {

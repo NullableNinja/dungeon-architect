@@ -18,9 +18,13 @@ const withD1 = (c: CompanyState, patch: Partial<ReturnType<typeof d1>>): Company
 const playRaid = (c: CompanyState, won: boolean) => introSync(finishRaid(introSync(startRaid(c, 1)), won));
 const fresh = () => newPlayerCompany('v1-intro');
 
-describe('switch off (the default): nothing changes', () => {
-  it('ships off, and a new company carries no slice', () => {
-    expect(FEATURES.intro).toBe(false);
+// v0.36.1 (the lead's flip): the walkthrough ships live. The switch-off rules still hold, so this block turns it off.
+const SHIPPED_INTRO = FEATURES.intro;
+describe('switch off: nothing changes', () => {
+  beforeEach(() => { FEATURES.intro = false; });
+  afterEach(() => { FEATURES.intro = SHIPPED_INTRO; });
+  it('ships live from v0.36.1; with the switch off a new company carries no slice', () => {
+    expect(SHIPPED_INTRO).toBe(true);
     expect(fresh().intro).toBeUndefined();
   });
   it('a slice present while the switch is off hides nothing', () => {
