@@ -14,13 +14,15 @@ import { siteCompany } from '../tools/sim/siteVisit';
 import { investorBuyout } from '../src/v04/engine/buyout';
 import { raidPot } from '../src/v04/engine/data05';
 import { CHAPTERS } from '../src/v04/engine/siteVisitRivals';
+import { agentPower, classOf, intelSinks, marketSharePct, matchedLevel, milestonePct, rivalPower } from '../src/v04/engine/rivalLadder';
+import { playTrip, tripPay } from '../src/v04/engine/rivalLadderPlay';
 
 const hero = { card: 'card-mage', cls: 'mage' as const, name: 'Agent', look: 'a' };
 beforeEach(() => { setFeature('rivalLadder', true); });
 afterEach(() => { setFeature('rivalLadder', null); });
 
 /** Play a started trip to the Field Report under Auto. */
-function playTrip(c: CompanyState): CompanyState {
+function autoToReport(c: CompanyState): CompanyState {
   for (let guard = 0; c.siteVisit && c.siteVisit.stage !== 'over' && guard < 20_000; guard++) c = autoStep(c);
   return c;
 }
@@ -78,7 +80,7 @@ describe('rival ladder: a trip', () => {
   });
   it('a filed trip pays the ladder on a completed CEO, and moves the ladder only then', () => {
     let c = beginVisit(siteCompany('ladder-trip'), hero, 0);
-    c = playTrip(c);
+    c = autoToReport(c);
     const r = reportOf(c, 0);
     expect(r.ladder?.level).toBe(1);
     expect(r.opened).toBeUndefined();
@@ -183,5 +185,30 @@ describe('rival ladder: saves and Buyout', () => {
     const sold = investorBuyout(c, 0);
     expect(sold.buyouts).toBe((c.buyouts ?? 0) + 1);
     expect(sold.rivalLadder).toEqual(c.rivalLadder);
+  });
+});
+
+describe("rival ladder: Q2's guard contract", () => {
+  it('aliases, the matched level and the sink prices', () => {
+    const c = siteCompany('ladder-q2');
+    const strong = { ...c, rank: 9, attributes: { might: 90, grit: 90, hustle: 90, luck: 90, sorcery: 90 } };
+    expect(rivalPower(37)).toBe(ladderScale(37));
+    expect(agentPower(c)).toBe(ladderPowerOf(c, 0));
+    expect(classOf(250)).toBe(2);
+    expect(matchedLevel(c)).toBeGreaterThanOrEqual(1);
+    expect(matchedLevel(strong)).toBeGreaterThan(matchedLevel(c));
+    expect(rivalPower(matchedLevel(strong))).toBeLessThanOrEqual(agentPower(strong) * 1.1);
+    expect(marketSharePct({ rivalLadder: { best: 50, current: 51, marketShare: 5, hq: { ledger: 2 } } })).toBe(7);
+    expect([milestonePct(9), milestonePct(10), milestonePct(1000)]).toEqual([0, 1, 1]);
+    expect(intelSinks(c)).toEqual({ blacksmith: INTEL_PRICES.legendaryForge, mixer: INTEL_PRICES.recruit.rare, headOffice: 40 });
+    expect(tripPay(c, 10)).toEqual({ gold: ladderGold(4, 10), intel: ladderIntel(10) });
+  });
+  it('playTrip is deterministic and files the trip', () => {
+    const c = siteCompany('ladder-play');
+    const a = playTrip(c, 1, 's1'), b = playTrip(c, 1, 's1');
+    expect({ won: a.won, gold: a.gold, intel: a.intel }).toEqual({ won: b.won, gold: b.gold, intel: b.intel });
+    expect(a.company.siteVisit).toBeUndefined();
+    expect(a.company.rivalLadder?.best ?? 0).toBe(a.won ? 1 : 0);
+    expect(a.gold).toBeGreaterThan(0);
   });
 });

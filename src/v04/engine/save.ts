@@ -16,7 +16,7 @@ import { rollIdentity } from './names';
 import { tavernOffers, tavernRarities } from './actions';
 import { careerPath } from './careers';
 import { autoCareers, repairCareerChanges, repairCareerNotice } from './careerAuto'; // v1.0 automatic careers
-import { repairRivalLadder } from './rivalLadder'; // the rival ladder
+import { repairRivalLadder } from './rivalLadderGold'; // the rival ladder (the leaf module: no Site Visit code in the entry)
 import { monsterRarity } from './recruit';
 import { repairChairs, repairDirectors } from './directors';
 import { repairAudit } from './audit';

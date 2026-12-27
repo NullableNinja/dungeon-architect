@@ -7,7 +7,7 @@ import { addTrapCost, alarmGates, bossSlots, boardSize, heroLevel, incomePerHour
 import { BOSS_GATES, THEME_IDS, TRAP_IDS, type BossGate, type ThemeId, type TileId, type TrapId } from './types';
 import { CHORD_LENGTH, boardLayout, shapeFamily, trapRunsOn, type BoardLayout, type ShapeId } from './board';
 import type { CompanyState } from './company';
-import { ladderGoldMult } from './rivalLadder'; // the rival ladder's Market Share
+import { ladderGoldMult } from './rivalLadderGold'; // the rival ladder's Market Share
 import { talentBonus } from './talents';
 import { bump } from './lifetime';
 import { gemDustPerManagerHour } from './store/gemRules'; // E5 Store seam

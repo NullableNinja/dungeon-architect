@@ -10355,3 +10355,10 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e9-019 — rival ladder: save.ts repairs `c.rivalLadder` (lead-owned file, separate commit)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
 - `repairRivalLadder` in `repair()`: absent stays absent; values whole and in range. tsc 0; the ladder tests' save cases pass. [Work log](worklogs/claude/20261227-claude-v1-e9-019.md).
+
+<!-- change: 20261227-claude-v1-e9-020 -->
+### 20261227-claude-v1-e9-020 — rival ladder: the gold multiplier and repair in a leaf module (bundle, import cycle); Q2's guard API
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **The fix:** `ladderGoldMult` and `repairRivalLadder` move to `rivalLadderGold.ts`, so raid, Collect, away and save.ts no longer pull the lazy Site Visit chunk into the entry. The reference power is computed lazily, which fixes a load-order cycle.
+- **For Q2:** `rivalPower`, `agentPower`, `classOf`, `matchedLevel`, `marketSharePct`, `milestonePct` and `intelSinks`; plus `tripPay` and `playTrip` (deterministic, seeded, files the trip) in `rivalLadderPlay.ts`.
+- **Gates:** tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-020.md).

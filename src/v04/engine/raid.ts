@@ -20,7 +20,7 @@ import { SKILL_IDS, TRAP_IDS, type BossGate, type CardEffect, type ItemInstance,
 import type { MemoEffect, StatusId } from './types'; // v0.8 events
 import type { CompanyState } from './company';
 import { earnBones } from './currency'; // v1.0 E9 currency merge
-import { ladderGoldMult } from './rivalLadder'; // the rival ladder's Market Share (+1% all gold each)
+import { ladderGoldMult } from './rivalLadderGold'; // the rival ladder's Market Share (+1% all gold each)
 import { addXp, grantItem, refreshTavern, tavernRarities } from './actions';
 import { hireCostFor } from './roster'; // v1.0 readiness #12
 import { autoEquip } from './equip';

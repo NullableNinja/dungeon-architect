@@ -1,4 +1,4 @@
-import { ladderGoldMult } from './rivalLadder'; // the rival ladder's Market Share
+import { ladderGoldMult } from './rivalLadderGold'; // the rival ladder's Market Share
 import { addXp } from './actions';
 import { shareMult } from './buyout';
 import type { CompanyState } from './company';
