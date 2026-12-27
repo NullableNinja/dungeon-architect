@@ -25,7 +25,7 @@ export interface Names2Content {
 }
 
 // names2's own pools live in content/names2/ so content.ts's eager `../content/*.json` glob leaves them off the entry chunk.
-const files = import.meta.glob(['../content/names2/pools.json', '../content/names.json', '../content/lookPresentation.json'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const files = import.meta.glob(['../content/names2/pools.json', '../content/names.json', '../content/looks/presentation.json'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 export const NAMES2 = parseContentFile(files['../content/names2/pools.json']) as Names2Content;
 /** Today's employee names (names.json), the `classic` monster pool. */
 export const CLASSIC_POOL: string[] = (() => {
@@ -34,7 +34,7 @@ export const CLASSIC_POOL: string[] = (() => {
   return [...new Set(list)];
 })();
 /**
- * A1's look → presentation tags (`content/lookPresentation.json`, `{ schemaVersion, note, looks: { [lookId]: f|m|n } }`;
+ * A1's look → presentation tags (`content/looks/presentation.json`, outside the eager content glob; `{ schemaVersion, note, looks: { [lookId]: f|m|n } }`;
  * a flat `{ [lookId]: f|m|n }` is read too). Absent file or untagged look: anything goes.
  */
 export function parseLookPresentation(data: unknown): Record<string, Presentation> {
@@ -46,7 +46,7 @@ export function parseLookPresentation(data: unknown): Record<string, Presentatio
   return out;
 }
 export const LOOK_PRESENTATION: Record<string, Presentation> = (() => {
-  const raw = files['../content/lookPresentation.json'];
+  const raw = files['../content/looks/presentation.json'];
   return parseLookPresentation(raw ? parseContentFile(raw) : undefined);
 })();
 export const lookPresentation = (look: string | undefined): Presentation | undefined => (look ? LOOK_PRESENTATION[look] : undefined);
