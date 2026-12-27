@@ -10476,6 +10476,58 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-036 — Q2: rival-ladder guards record the lead's rulings (inclusive +100% Market Share bound; the sim's trip driver)
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 67b2f861.
 - Guard text updated and the rulings passed to E9. The guards still wait on the engine. [Work log](worklogs/claude/20261227-claude-v1-q2-036.md).
+<!-- change: 20261227-claude-v1-q2-037 -->
+### 20261227-claude-v1-q2-037 — Q2: rival-ladder guards on E9's real API; guard 1 (formula, from L216) and guard 3 (30.1 h a class) fail on E9's befca546, reported
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9b48491c; measured on a scratch merge with origin/claude/v1-e9 befca546.
+- Guards 2 and 4 pass, and so does the in-play half of guard 1. marcus `drive` gets an optional `between` hook. Ship gate #4: full suite on the ship config has 0 failures. [Work log](worklogs/claude/20261227-claude-v1-q2-037.md).
+<!-- change: 20261227-claude-v1-q2-038 -->
+### 20261227-claude-v1-q2-038 — Q2: ship gate #4 green: full suite 3,649 / 0 failed, LONG 172 / 0 failed (econV2 + currencyMerge on)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 67b2f861 (v1-build a5fdd43f).
+- No failures left for the economy gate. [Work log](worklogs/claude/20261227-claude-v1-q2-037.md), addendum.
+<!-- change: 20261227-claude-v1-q2-039 -->
+### 20261227-claude-v1-q2-039 — Q2: rival-ladder guards follow the lead's re-rulings (gold cap 2.5, class 1 in 6–12 h and classes 2+ in 20–45 h, ≤ 8 forges / ≤ 25 recruits, ledger ≤ +50% total / +15% by 40 h)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 6f03fc16.
+- On E9's befca546 these guards fail: class 1 takes 22.1 h, Intel buys 134 forges, the ledger reaches +30%. E9 is retuning. [Work log](worklogs/claude/20261227-claude-v1-q2-039.md).
+<!-- change: 20261227-claude-v1-q2-040 -->
+### 20261227-claude-v1-q2-040 — Q2: rival-ladder guards follow the lead's second set of rulings (class 1 15–25 h, Market Share +10–25%, first-try win bands, matched − best ≤ 15); the study lands, loaded lazily
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On a3f14877.
+- On E9's 9a8b71d5: the fast checks pass (10/10), and the 40 h set has 4 passed, 4 failed (99.5% first-try wins, matched − best 92, 12 forges, ledger +25%). E9 is retuning. [Work log](worklogs/claude/20261227-claude-v1-q2-040.md).
+<!-- change: 20261227-claude-v1-q2-041 -->
+### 20261227-claude-v1-q2-041 — Q2: the rival-ladder study records agent power; on E9's e9-024 Intel passes, and win rates (98%) and matched − best (85–93) fail
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On f2efb7cb.
+- The company outruns one level a trip early on (h7: best 9, matched 97). A target curve went to E9, and the lead has a question on the spec's ×28.7 per class. [Work log](worklogs/claude/20261227-claude-v1-q2-041.md).
+<!-- change: 20261227-claude-v1-q2-042 -->
+### 20261227-claude-v1-q2-042 — Q2: the rival ladder's 10th-level and class-first win-rate guards pool 32 seeds (lead)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 9da97beb.
+- Cached per-seed studies; ordinary levels and the other guards stay at 8 seeds. The lead's curve ruling went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-042.md).
+<!-- change: 20261227-claude-v1-q2-043 -->
+### 20261227-claude-v1-q2-043 — Q2: two-sides guards planned (leadership 25–75%, no stall > 30 min, gap ≤ 1 cap step, Farm ≤ 8 h and ≤ supervisor pay); scaffold as todos
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 5fa64f2e.
+- The proposed contract went to E9; the guards wait on E9's leapfrog module. [Work log](worklogs/claude/20261227-claude-v1-q2-043.md).
+<!-- change: 20261227-claude-v1-q2-044 -->
+### 20261227-claude-v1-q2-044 — Q2: two-sides guard 3 uses the lead's cap step (a dungeon cleared against a 10th-level milestone; gap ≤ 2)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On b60a28b1.
+- The definition went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-044.md).
+<!-- change: 20261227-claude-v1-q2-045 -->
+### 20261227-claude-v1-q2-045 — Q2: the rival ladder's jump guard reads the trip's foe scale; on E9's e9-025, class 1 (26.3 h) and the gap (16) are in tension, for the lead
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 69556340.
+- Fast checks 11/11. On the LONG set the win-rate, Intel, ledger, Market Share and pace-2+ guards pass. [Work log](worklogs/claude/20261227-claude-v1-q2-045.md).
+<!-- change: 20261227-claude-v1-q2-046 -->
+### 20261227-claude-v1-q2-046 — Q2: rival-ladder guards follow the lead's rulings (class 1 15–28 h; the gap guard skips the first 2 h after trips open; cheapest Intel buy ≤ 2 trips)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 19be800a.
+- Rerunning on E9's e9-026. [Work log](worklogs/claude/20261227-claude-v1-q2-046.md).
+<!-- change: 20261227-claude-v1-q2-047 -->
+### 20261227-claude-v1-q2-047 — Q2: Farm mode guards (≤ 8 h, ≤ supervisor away gold, every golden save) pass on E9's e9-027; the ladder study spends Intel in every sink
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 56378c9f.
+- On e9-026: class-first 62.5% (32 seeds) and the gap of 47 (L143) fail. The gap is for the lead. [Work log](worklogs/claude/20261227-claude-v1-q2-047.md).
+<!-- change: 20261227-claude-v1-q2-048 -->
+### 20261227-claude-v1-q2-048 — Q2: the rival-ladder gap guard is checked at class boundaries only (lead, option (a))
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 41b64edb.
+- matched − best ≤ 15 on each new class's first trip. [Work log](worklogs/claude/20261227-claude-v1-q2-048.md).
+<!-- change: 20261227-claude-v1-q2-049 -->
+### 20261227-claude-v1-q2-049 — Q2: rival-ladder Intel guards for the lead's "Sell market intel" sink (pile ≤ max(5 trips, next capped price); a buy or sale every ≤ 15 trips; a trip's Intel sells for ≤ 20% of its gold)
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On db99ba5d.
+- The study saves toward the cheapest capped buy and sells the surplus. The rulings went to E9. [Work log](worklogs/claude/20261227-claude-v1-q2-049.md).
 
 <!-- change: 20261227-claude-v1-q3-011 -->
 ### 20261227-claude-v1-q3-011 — the navigation route table and depth test (Tommy's approved case study)
@@ -10572,6 +10624,93 @@ Each commit must include at least one new change marker. Include date/time with 
 - **The fix:** `ladderGoldMult` and `repairRivalLadder` move to `rivalLadderGold.ts`, so raid, Collect, away and save.ts no longer pull the lazy Site Visit chunk into the entry. The reference power is computed lazily, which fixes a load-order cycle.
 - **For Q2:** `rivalPower`, `agentPower`, `classOf`, `matchedLevel`, `marketSharePct`, `milestonePct` and `intelSinks`; plus `tripPay` and `playTrip` (deterministic, seeded, files the trip) in `rivalLadderPlay.ts`.
 - **Gates:** tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-020.md).
+
+<!-- change: 20261227-claude-v1-e9-021 -->
+### 20261227-claude-v1-e9-021 — rival ladder retuned to Q2's guards: gold cap ×2.5, power exponent 1.5, ledger ≤ 20, rising forge price
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Guard 1:** trip gold caps at raidPot × 2.5, about 0.80× a raid's gold a minute.
+- **Guard 3:** the agent's company-power exponent goes from 0.6 to 1.5. A class took about 30 h; about 12 h is expected.
+- **Flags:**
+  - the Head Office ledger stops at +20%;
+  - each legendary forge costs 400 more than the last (new optional field `rivalLadder.forged`).
+- tsc 0; rival-ladder 18 passed. Q2 reruns the 40 h guards. [Work log](worklogs/claude/20261227-claude-v1-e9-021.md).
+
+<!-- change: 20261227-claude-v1-e9-022 -->
+### 20261227-claude-v1-e9-022 — rival ladder to the lead's rulings: Startups softened, power exponent 0.6, Intel buys priced to the 40 h bounds, ledger ≤ +50%
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Pace:** Startups climbs ×1.005 a level and ×1.03 every 10th, about ×2.2 a class, for a 6–12 h onboarding class. From L101 the spec's steps apply. `powerExp` is back to 0.6 (30 h a class, inside the 20–45 h band).
+- **Intel:** each forge, recruit or ledger buy costs base × (count + 1), counted in the save (`forged`, `recruited`), with `intelPrice(c, kind)`. 50k Intel buys ≤ 8 forges, ≤ 25 recruits and ≤ 15 ledger levels. The ledger stops at +50%.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-022.md).
+
+<!-- change: 20261227-claude-v1-e9-023 -->
+### 20261227-claude-v1-e9-023 — rival ladder: Intel prices sized for 160k a 40 h (forge 3600, recruits 460/1150, ledger 1200); Field Training capped at 20
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Q2's 40 h run earned 125–149k Intel. At base × (count + 1), 160k buys ≤ 8 forges, ≤ 25 rare recruits and ≤ 15 ledger levels.
+- Field Training stops at 20 levels (+100% agent power); it was uncapped at about 78 levels by 40 h.
+- Class 1 pace waits on the lead's ruling about cadence.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-023.md).
+
+<!-- change: 20261227-claude-v1-e9-024 -->
+### 20261227-claude-v1-e9-024 — rival ladder: Field Training with diminishing returns; difficulty levers (bite, CEO and new-class spikes) for the win-rate bands
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Field Training gives +15% × √levels (about +67% at 20).
+- `ladderFoeScale` = curve × `bite` × a one-trip spike on every 10th level and on a class's first level. All three are 1 until they're calibrated on Q2's study.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-024.md).
+
+<!-- change: 20261227-claude-v1-e9-025 -->
+### 20261227-claude-v1-e9-025 — rival ladder tuned on Q2's 40 h study: five of seven in-play guards pass; matched − best and class 1 pace in tension
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Settings:** Startups is a smooth climb (log rise 0.036 a level over L1–50, 0.016 over L51–100). `bite` 0.92, CEO spike 1.35, class-first spike 1.1.
+- **8 seeds × 40 h:**
+  - passing: first-try wins 88.5% ordinary, 57.1% 10th, 37.5% class-first; later classes 32.5 h; Market Share +10%; Intel and gold;
+  - failing: matched − best **18** (≤ 15) and class 1 **26.3 h** (≤ 25), which pull against each other through the cadence. That's the lead's call.
+- tsc 0; full vitest 3727 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-025.md).
+
+<!-- change: 20261227-claude-v1-e9-026 -->
+### 20261227-claude-v1-e9-026 — rival ladder refit to company growth (the lead's ruling): 6 of 7 in-play guards pass; matched − best is structural
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- **Same shape, refit sizes:**
+  - classes 2–10: ×1.004 a level, ×1.08 every 10th, ×1.3 a class start (about ×4.2 a class);
+  - Startups: ×1.047 to L18, then ×1.0079, with ×1.08 every 10th (L100 ≈ 9);
+  - bite 0.95; CEO spike 1.4; class-first spike 1.25.
+- **8 seeds × 40 h:**
+  - passing: first-try wins 93.6% ordinary, 58.0% 10th, 50.0% class-first; class 1 23.1 h; later classes 27.6 h; Market Share +14%; Intel and gold;
+  - failing: matched − best 55 (≤ 15). One level a trip at six trips an hour can't keep up with the company, so that's the lead's call.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-026.md).
+
+<!-- change: 20261227-claude-v1-e9-027 -->
+### 20261227-claude-v1-e9-027 — rival ladder: Auto only after a clear; Farm mode (a cleared level on a loop while away, ≤ 8 h, gold ≤ the supervisors' away pay)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's "two sides", the lead's item 1).
+- **Auto only after a clear:** `ladderAutoAllowed`. The frontier is played by hand.
+- **Farm mode** (`rivalLadderFarm.ts`, a leaf):
+  - `setFarm`, `farmPay`, `farmHours` and `farmAway`;
+  - one trip per 10 minutes at the farm level's pay, capped at 8 h, with gold never above the supervisors' away pay;
+  - credited on open (V04App's load line, lead-owned).
+- The trip-pay formulas move to the leaf `rivalLadderGold.ts`; the numbers are unchanged.
+- tsc 0; full vitest 3733 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-027.md).
+
+<!-- change: 20261227-claude-v1-e9-028 -->
+### 20261227-claude-v1-e9-028 — company.ts (lead-owned): `rivalLadder.heroes` and `rivalLadder.heroGear` (optional) for the hero roster
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's item 2). A type-only change in a separate small commit; an old save loads unchanged. [Work log](worklogs/claude/20261227-claude-v1-e9-028.md).
+
+<!-- change: 20261227-claude-v1-e9-029 -->
+### 20261227-claude-v1-e9-029 — hero roster (engine): trip levels plus gold training, Blacksmith hero gear on the item model, hero power in the ladder's agent power
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's "two sides", the lead's item 2). Behind `rivalLadder`.
+- `heroRoster.ts`: `trainHero`, `forgeHeroGear`, `upgradeHeroGear`, `equipHero`, `heroLevel` and `heroPowerMult`.
+- Hero gear is kept apart from the inventory. `ladderPowerOf` takes the agent's card, and the repair lives in the leaf `heroRepair.ts`.
+- The `HEROES` numbers are untuned (Q2).
+- tsc 0; full vitest 3740 passed, 0 failed. [Work log](worklogs/claude/20261227-claude-v1-e9-029.md).
+
+<!-- change: 20261227-claude-v1-e9-030 -->
+### 20261227-claude-v1-e9-030 — hero roster: training and gear soft-capped at +30% agent power (lead's ruling: diminishing returns)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). The new `heroInvestBonus` = 0.3 × (1 − e^(−raw/0.3)). The trip-level term is unchanged. tsc 0; hero-roster 8 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-030.md).
+
+<!-- change: 20261227-claude-v1-e9-031 -->
+### 20261227-claude-v1-e9-031 — rival ladder: e9-025's sizes restored to meet the gap guard (matched − best ≤ 15 from 2 h) under the re-ruled class 1 band (≤ 28 h)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead's ruling).
+- e9-026's refit broke the gap (47).
+- On 8 seeds: gap 13–15; class 1 median ≈ 26.9 h; first-try wins ≈ 90% ordinary and ≈ 60% on 10th levels; Market Share +10–11%.
+- tsc 0; ladder unit tests 32 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-031.md).
 <!-- change: 20261227-claude-s6-031 -->
 ### 20261227-claude-s6-031 — S6: the Notice Board page (six buildings), its read and its sheet
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, S7, DEMO-1. Lead brief: Tommy approved the six buildings.
@@ -10949,6 +11088,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged `claude/v1-build` `ea5b243` (K1 GO bar, lazy rooms for the budget) and E6 `61abeaf` (b4 follows hiring into the Monster Mixer: town-mixer target, town_mixer gate, mixer-recruit target; town.e2e no longer reloads under the walkthrough). Gates: tsc 0; vitest 278 files / 3842 passed / 228 skipped / 49 todo / 0 failed; LONG_GUARDS 69 passed. E6 reports two town.e2e failures on clean ea5b243 (hub spec line 32 expects Dungeons first on the 8h save, S7; the D1 spec taps a Crew tab the GO bar no longer has, K1/S7). [Work log](worklogs/claude/20261226-claude-v1-i2-047.md).
 
+<!-- change: 20261227-claude-v1-e6-020 -->
+### 20261227-claude-v1-e6-020 — E6: "two sides" framing: the firm bills both; the hero side arrives at b11
+- Date: 2026-12-27 UTC. Actor: Claude, build stream E6. Tommy's framing via the lead. The premise now ends "We bill both." The adventurers' Tavern opens at the Ready beat (`town_heroes`, b11), with the coach mark "The Tavern hires heroes: the other half of the business." on `town-heroes`. Prototype copy (DEC-026). Evidence: tsc 0; vitest 3842 passed / 228 skipped / 49 todo. [Work log](worklogs/claude/20261227-claude-v1-e6-020.md).
+
+<!-- change: 20261226-claude-v1-i2-048 -->
+### 20261226-claude-v1-i2-048 — I2 wiring: merge E6 two-sides framing
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E6 `f13713f` (Tommy's "two sides" framing: the premise ends "We bill both."; the adventurers' Tavern opens at b11 with a coach mark on town-heroes; prototype copy). Gates: tsc 0; vitest 278 files / 3842 passed / 228 skipped / 49 todo / 0 failed; intro and first-session tests 56 passed; LONG_GUARDS unchanged from e27669d (copy only). Phone e2e at e27669d: 55 passed / 34 failed / 1 skipped normal, 8 passed with every switch on. The SAME 55/34 reproduces on a clean claude/v1-build ea5b243 (the K1 GO bar merge): 32 failures wait for a "Back to Company HQ" button the GO bar removed. Reported to the lead as a base regression for Q6/K1/H1. [Work log](worklogs/claude/20261226-claude-v1-i2-048.md).
 
 <!-- change: 20261226-claude-v1-town-042 -->
 ### 20261226-claude-v1-town-042 — merge `claude/v1-build` (K1's GO bar, S6's one-name sweep, S4/S5 pages) into `claude/v1-town`
@@ -11101,8 +11248,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-e6-020 — E6: "two sides" framing: the firm bills both; the hero side arrives at b11
 - Date: 2026-12-27 UTC. Actor: Claude, build stream E6. Tommy's framing via the lead. The premise now ends "We bill both." The adventurers' Tavern opens at the Ready beat (`town_heroes`, b11), with the coach mark "The Tavern hires heroes: the other half of the business." on `town-heroes`. Prototype copy (DEC-026). Evidence: tsc 0; vitest 3842 passed / 228 skipped / 49 todo. [Work log](worklogs/claude/20261227-claude-v1-e6-020.md).
 
-<!-- change: 20261226-claude-v1-i2-048 -->
-### 20261226-claude-v1-i2-048 — I2 wiring: merge E6 two-sides framing
+<!-- change: 20261226-claude-v1-i2-049 -->
+### 20261226-claude-v1-i2-049 — I2 wiring: merge v1-build 2c8ac23 (GO bar e2e fixes); E9 hero roster held for bundle budget
 - Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
 - Merged E6 `f13713f` (Tommy's "two sides" framing: the premise ends "We bill both."; the adventurers' Tavern opens at b11 with a coach mark on town-heroes; prototype copy). Gates: tsc 0; vitest 278 files / 3842 passed / 228 skipped / 49 todo / 0 failed; intro and first-session tests 56 passed; LONG_GUARDS unchanged from e27669d (copy only). Phone e2e at e27669d: 55 passed / 34 failed / 1 skipped normal, 8 passed with every switch on. The SAME 55/34 reproduces on a clean claude/v1-build ea5b243 (the K1 GO bar merge): 32 failures wait for a "Back to Company HQ" button the GO bar removed. Reported to the lead as a base regression for Q6/K1/H1. [Work log](worklogs/claude/20261226-claude-v1-i2-048.md).
 
@@ -11124,3 +11271,41 @@ Each commit must include at least one new change marker. Include date/time with 
   - `StepGo` gains `{ place: 'tavern' }`; `stepTarget` maps it to `{ room: 'tavern' }`.
   - The Now card goes there through `navigateTo` (V04App registers `setNavHandler(go)`). GO and What-next go through runStep.
 - Evidence: new test in tests/h1-next-task.test.ts, which failed before (v022-visit-over listed no file-report); tsc 0; vitest 3909 passed; e2e both sizes 178 passed, 2 skipped, 0 failed; entry JS 574,599 / 575,000. [Work log](worklogs/claude/20261227-claude-h1-025.md).
+- Merged `claude/v1-build` `2c8ac23` (S6 s6-038/039/040 fix the "Back to Company HQ" and Gear e2e assertions for the GO bar; focus traps keep the GO bar a Tab away). E9 `a574bb5` (hero roster) NOT merged: on this base it fails tests/perf-budget-bundle.test.ts, entryJs gzip 575,441 > 575,000 (v1-build alone passes); the local merge was dropped before any push and E9 was sent the failure. Gates: tsc 0; vitest 283 files / 3903 passed / 227 skipped / 37 todo / 0 failed; LONG_GUARDS 69 passed. [Work log](worklogs/claude/20261226-claude-v1-i2-049.md).
+<!-- change: 20261227-claude-v1-e9-032 -->
+### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
+- The save keeps only the hero records' shape. `heroRoster.ts` repairs on read (WeakMap).
+- The new `farmOnOpen(cur, loaded, openedAt)` covers the lazy open path.
+- 19 targeted tests pass. The one full-suite failure is v1-build's older copy of Q2's 10th-level jump guard; Q2's current file passes. [Work log](worklogs/claude/20261227-claude-v1-e9-032.md).
+
+<!-- change: 20261227-claude-v1-e9-033 -->
+### 20261227-claude-v1-e9-033 — V04App (lead-owned): the Farm credit loads lazily after the first screen
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). About 10 lines; the module loads only when a farm is running. [Work log](worklogs/claude/20261227-claude-v1-e9-033.md).
+
+<!-- change: 20261227-claude-v1-e9-034 -->
+### 20261227-claude-v1-e9-034 — rival ladder: Field Training's Intel price rises half a base a level (guard 4: the cheapest buy ≤ 2 trips' Intel)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`). 40 × (1 + n/2), at most 420; the cap and power are unchanged. This was the only failure of 20 in Q2's LONG file on e9-031. [Work log](worklogs/claude/20261227-claude-v1-e9-034.md).
+
+<!-- change: 20261227-claude-v1-e9-035 -->
+### 20261227-claude-v1-e9-035 — rival ladder: Sell market intel (≤ 20% of a trip's gold), the cheapest Head Office price skips maxed bonuses, hero upgrades priced off the forge
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; the lead via Q2, and S4).
+- New: `intelSellRate`, `intelSaleGold`, `sellIntel` (share 0.18).
+- `intelSinks` skips a bonus at its top level.
+- `heroUpgradeCost(c, item)` = forge × 0.25 × level.
+- tsc 0; 40 targeted tests pass. [Work log](worklogs/claude/20261227-claude-v1-e9-035.md).
+
+<!-- change: 20261226-claude-v1-i2-050 -->
+### 20261226-claude-v1-i2-050 — I2 wiring: take Q2 rival-ladder-guard test for E9 ladder settings
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- `tests/rival-ladder-guard.test.ts` taken from Q2's own branch (claude/v1-q2 `41b64ed`, Q2 owns tests/*guard*): v1-build carried an older copy that asserts the pre-gap-ruling jump at every 10th level and fails against E9's restored ladder settings (e9-031); Q2's current file reads `ladderFoeScale`. Rival ladder, hero roster and bundle tests: 49 passed / 10 skipped. [Work log](worklogs/claude/20261226-claude-v1-i2-050.md).
+
+<!-- change: 20261226-claude-v1-i2-051 -->
+### 20261226-claude-v1-i2-051 — I2 wiring: merge E9 hero roster within the bundle budget
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged E9 `10c4ee5` (merges v1-build 2c8ac23; hero roster with entry budget fixed: perf-budget-bundle 574,814 / 575,000, hero repair runs on read, Farm credit a lazy import; lead-owned V04App e9-033 drops farmAway from the load line for a mount-time dynamic import; hero power cap, ladder sizes, Field Training price, Sell market intel). Gates: tsc 0; vitest 285 files / 3929 passed / 237 skipped / 40 todo / 0 failed (with Q2's guard file, i2-050); LONG_GUARDS 69 passed. Phone e2e at the previous head fab661e: 89 passed / 1 skipped / 0 failed (S6's GO-bar fixes cleared the 34). [Work log](worklogs/claude/20261226-claude-v1-i2-051.md).
+
+<!-- change: 20261226-claude-v1-i2-052 -->
+### 20261226-claude-v1-i2-052 — I2 wiring: merge Q2 rival-ladder and two-sides guards
+- Date: 2026-12-26 UTC. Actor: Claude (I2). Branch `claude/v1-features`. Lead-authorized, behind its switch; golden saves unchanged with the switches off.
+- Merged Q2 `claude/v1-q2` `f2f5b62` at the lead's request (with E9): Q2's current rival-ladder guard (same file I2 took in i2-050), the new two-sides-guard test, and sim tools (marcus.ts, rivalLadderStudy.ts). Gates: tsc 0; vitest 286 files / 3961 passed / 237 skipped / 46 todo / 0 failed; LONG_GUARDS 69 passed. Phone e2e at the previous head 1afb96f (with E9): 89 passed / 1 skipped / 0 failed. [Work log](worklogs/claude/20261226-claude-v1-i2-052.md).
