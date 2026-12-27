@@ -69,7 +69,7 @@ async function oneRun(browser, use, name) {
         if (!document.querySelector('.v5-raid')) {
           const go = document.querySelector('nav[aria-label="Main"] .k-gobar-go'); // K1 GO bar: GO is Defend on Dungeons
           if (!go) document.querySelector('nav[aria-label="Main"] button.v10-defend')?.click();
-          else if (/^(defend|resume-raid)$/.test(go.dataset.go ?? '')) go.click();
+          else if (/^(defend|resume-raid|away-collect)$/.test(go.dataset.go ?? '')) go.click(); // H1 h1-031: with the away sheet up GO is its Collect all
           else document.querySelector('.tw-card[data-hub="dungeons"]')?.click();
         }
         return document.querySelector('.v5-raid') ? 'raid' : 'outside';

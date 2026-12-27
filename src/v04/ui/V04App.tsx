@@ -564,7 +564,8 @@ export function V04App() {
   // the Menu (it runs scratch raids), until H1's one next-task engine lands.
   const goBarOn = featureOn('goBar');
   const goTask = useGoTask(company, defendNow, clock, today, { raidOnScreen: raidMode, off: !goBarOn, room });
-  const goHandlers = { act, go, onDefend: defend, onFix: fix };
+  // H1 h1-031: GO's Collect all while the away sheet is up banks the haul and closes the sheet (as its own button).
+  const goHandlers = { act, go, onDefend: defend, onFix: fix, onCollect: () => { act(c => collectAll(c, Date.now()), 'coin'); closeAwayAndFile(); } };
   const goRows = goTask ? goList(goTask) : [];
   const goBarEl = goBarOn && goTask ? <GoBar key="go-bar" task={goTask.task} onGo={() => runGoTask(company, goTask.task, goTask.step, goHandlers)}
     list={goRows.map(r => r.task)} onPick={i => { const r = goRows[i]; if (r) runGoTask(company, r.task, r.step, goHandlers); }}
