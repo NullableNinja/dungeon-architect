@@ -12353,3 +12353,15 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
 - Merged K1 c7cb59e7, S7 15fdcfa5, S3 c0975db6, E3 592aaa07, S4 e98170cc, E4b d56d3507, S2 ef1f508c, S5 6a4489b6 and H1 3c8dc7b9. routes.ts merged row by row. pkgB-crew and crew.e2e adapted to the GO bar. Entry JS gzip -9 559,995 / 575,000.
 - Gates (live build, goBar on): tsc 0; typecheck 0; vitest 4,098 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-042.md).
+<!-- change: 20261226-claude-v1-town-054 -->
+### 20261226-claude-v1-town-054 — merge `claude/v1-ui` (S3's StaffingPlanLazy, S5's competitorStatus leaf, S4's Blacksmith sections; a superset of v1-build, by I1's leave) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Only the ledger conflicted, and both sides are kept. Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-054.md).
+
+<!-- change: 20261226-claude-v1-town-055 -->
+### 20261226-claude-v1-town-055 — Town: the Tavern card reads S5's leaf ("Run Level N"); Forge and Treasury open the Blacksmith's sections; HomeScreen takes StaffingPlanLazy
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
+- **Tavern card:** S5's `competitorStatus` (File the report, Continue · Day N, Start a Site Visit), and `ladderCard` with the ladder on ("Run Level N" or "Farming · Level N").
+- **Directory:** Forge and Treasury open `{ room: 'blacksmith', section }`.
+- **HomeScreen:** it renders S3's `StaffingPlanLazy`. The entry stays 559.9 KB of 575 KB; the saving comes once S2's DungeonChips switches too.
+- H1's v072 test now checks the chip on the module.
+- Gates: tsc 0; vitest 4,087 passed; town, a11y, nav-depth, tabs and dungeons-first e2e 107/107. [Work log](worklogs/claude/20261226-claude-v1-town-055.md).
