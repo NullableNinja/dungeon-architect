@@ -11407,3 +11407,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-leapfrog-gate-001 -->
 ### 20261227-claude-leapfrog-gate-001 — Doc 43: the leapfrog villain gate, character scale, names v2, three acts
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Four decision rows: the Market Research clearance for the next frontier dungeon under leapfrog (lead ruling from E9 and Q2's sims, pending Tommy's confirmation), true character scale, names v2, and Tommy's three-act structure. Docs only. [Work log](worklogs/claude/20261227-claude-leapfrog-gate-001.md).
+
+<!-- change: 20261227-claude-v1-e9-044 -->
+### 20261227-claude-v1-e9-044 — leapfrog: a won replay opens a held frontier only on a save that played with leapfrog (off = today's rule exactly)
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`, after merging v1-build 8665e93d). Full vitest 3992 passed, 0 failed; entryJs 574,534 / 575,000. [Work log](worklogs/claude/20261227-claude-v1-e9-044.md).

@@ -11,6 +11,8 @@ import { LADDER, ladderPowerOf, rivalPower } from '../src/v04/engine/rivalLadder
 import { capSteps, clearanceLevel, gated, leader, sideCaps } from '../src/v04/engine/leapfrogView';
 import { heroCapped, heroGearChoices, heroLevel, heroPowerMult, trainHero } from '../src/v04/engine/heroRoster';
 import { recordLadder } from '../src/v04/engine/rivalLadder';
+import { finishRaid, startRaid } from '../src/v04/engine/raid';
+import { newCompany } from '../src/v04/engine/company';
 import { recruitHero } from '../src/v04/engine/siteVisitAgents';
 import { siteCompany } from '../tools/sim/siteVisit';
 
@@ -168,5 +170,23 @@ describe('leapfrog: the frontier gate (Market Research clearance, lead 2026-12-2
     const level = clearanceLevel(held)!;
     const out = recordLadder({ ...held, rivalLadder: { ...held.rivalLadder!, best: level - 1, current: level } }, { level, completed: true } as never);
     expect(out.dungeons.at(-1)!.n).toBe(n + 1);
+  });
+});
+
+describe('leapfrog: the gate in a real raid', () => {
+  /** A fresh company whose only dungeon (D1) is cleared, with no D2: what a held expansion looks like at D1. */
+  const heldD1 = (ladder?: CompanyState['rivalLadder']): CompanyState => {
+    const c = newCompany('lf-raid');
+    return { ...c, dungeons: c.dungeons.map(d => ({ ...d, cleared: true })), ...(ladder ? { rivalLadder: ladder } : {}) };
+  };
+  it('a won replay at a held frontier opens the next dungeon once the gate allows (a save that played with leapfrog)', () => {
+    const out = finishRaid(startRaid(heldD1({ best: 0, current: 1, lfBase: 0 }), 1), true);
+    expect(out.dungeons.some(d => d.n === 2)).toBe(true);
+    setFeature('leapfrog', false); // the switch turned off later: the save still gets its next dungeon
+    expect(finishRaid(startRaid(heldD1({ best: 0, current: 1, lfBase: 0 }), 1), true).dungeons.some(d => d.n === 2)).toBe(true);
+  });
+  it('a save that never played with leapfrog keeps today\u2019s rule: a replay opens nothing', () => {
+    setFeature('leapfrog', false);
+    expect(finishRaid(startRaid(heldD1(), 1), true).dungeons.some(d => d.n === 2)).toBe(false);
   });
 });
