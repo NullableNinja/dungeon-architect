@@ -37,8 +37,7 @@ html:root { --gobar-h: calc(var(--v2-bar-h) + env(safe-area-inset-bottom)); }
 /* While the bar is up: the old bar's dock rows and every scrim and full screen stop above it. */
 html[data-gobar] body .ds-scrim, html[data-gobar] body .ds-takeover, html[data-gobar] body .v5-overlay, html[data-gobar] body .er-overlay,
 html[data-gobar] body .pa-overlay, html[data-gobar] body .ed-overlay, html[data-gobar] body .le-hub, html[data-gobar] body .v8-editor,
-html[data-gobar] body .rm-read, html[data-gobar] body .v61-build, html[data-gobar] body .v9-footer,
-html[data-gobar] body .sv-root /* S5's Site Visit: its in-screen steps are on the back stack, so the bar's ‹ Back must stay reachable */ { bottom: var(--gobar-h); }
+html[data-gobar] body .rm-read, html[data-gobar] body .v61-build, html[data-gobar] body .v9-footer { bottom: var(--gobar-h); }
 html[data-gobar] body main.v4-app.v6-raid-mode { padding-bottom: var(--gobar-h); }
 
 @media (max-width: 370px) { .k-gobar { gap: 4px; padding-inline: 4px; } .k-gobar-btn { font-size: var(--t-caption); } }
