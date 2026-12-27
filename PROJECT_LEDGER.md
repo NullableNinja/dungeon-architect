@@ -13905,3 +13905,9 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-town-080 -->
 ### 20261227-claude-v1-town-080 — compact Town captures retaken with the six-tab line
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). `docs/town-compact/shots/` retaken at 390×844 and 360×740 after -078: Dungeons, Mixer, the closed Act 1 Tavern, a ready building level. The line is exactly six tabs and fits at both sizes (362/362 and 332/332 px); no text is under 12 px. Images only. [Work log](worklogs/claude/20261227-claude-v1-town-080.md).
+
+<!-- change: 20261227-claude-v1-town-081 -->
+### 20261227-claude-v1-town-081 — compact Town: the detail card's buttons keep their width (Q3)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on Q3's early gate finding at 390: Defend measured 43×44 and Collect 41×44.
+- `town/compact.css`: the card's actions no longer shrink (`flex: 0 0 auto`, up to 58% of the card). The copy beside them wraps instead (`flex: 1 1 0`), and each button is at least 44 px wide. Measured on the 8h and 20h saves: Defend 64×44 and Collect 55–57×44 at both 390 and 360. Before, Defend's text clipped by 2 px. No other label overflows; no text is under 12 px.
+- Gates: v1-town and lint 88/88; preview e2e town and a11y 19/20 (the one failure is the calm raid's known board axe item, unrelated). [Work log](worklogs/claude/20261227-claude-v1-town-081.md).
