@@ -11805,6 +11805,34 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → DEMO-1.
 - v1-competitor-room, v1-hq-desk, v1-tavern-page and v1-site-visit ×2 now pass with the switches on; no production code changed. [Work log](worklogs/claude/20261227-claude-v1-s5-060.md).
 
+<!-- change: 20261227-claude-v1-s5-061 -->
+### 20261227-claude-v1-s5-061 — S5: K1's building-levels Expand section at the top of the Tavern and Head Office (renders nothing until buildingLevels is on)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- `BuildingExpand` is placed with building="tavern" and building="headoffice". K1's kit/expand files come in byte-identical from a0e9693f, without K1's held one-primary commit. [Work log](worklogs/claude/20261227-claude-v1-s5-061.md).
+
+<!-- change: 20261227-claude-v1-s5-062 -->
+### 20261227-claude-v1-s5-062 — S5, building levels: the Tavern level gates the rival ladder ("Opens at Tavern Lv N") and adds hero roster slots (rosterCap); identity while buildingLevels is off
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I2, I1, E9, H1. On H1's engine (claude/v1-h1 4651e346).
+- Unopened classifications are locked on the strip, and Run Level N and Run it again wait for the Tavern. The roster cap is 16 plus heroRosterBonus, and reloads keep it. [Work log](worklogs/claude/20261227-claude-v1-s5-062.md).
+
+<!-- change: 20261227-claude-v1-s5-063 -->
+### 20261227-claude-v1-s5-063 — S5, building levels: the engine enforces the Tavern's ladder gate (beginVisit, setFarm; farmPay pays nothing past it) through a leaf, engine/ladderGate.ts
+- Date: 2026-12-27 UTC. Actor: Claude (S5), at E9's request. Branch: claude/v1-s5 → I1, E9 (review on v1-build).
+- GO, Auto and old saves can't step past "Opens at Tavern Lv N"; identity while buildingLevels is off. E9's migration flag (Tavern Lv 1 locks existing ladder players) goes to the lead and H1. [Work log](worklogs/claude/20261227-claude-v1-s5-063.md).
+
+<!-- change: 20261227-claude-v1-s5-064 -->
+### 20261227-claude-v1-s5-064 — S5, the lead's ruling: earned ladder progress is never locked: open classes = max(Tavern's, class of best + 1), in engine/ladderGate.ts for the engine and the UI
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I2, E9.
+- `ladderOpenClasses` replaces the raw Tavern count everywhere the gate is checked. Best 350 at Tavern Lv 1 → classes 1–4 open, 5+ gated. No migration is needed. [Work log](worklogs/claude/20261227-claude-v1-s5-064.md).
+
+<!-- change: 20261227-claude-v1-s5-065 -->
+### 20261227-claude-v1-s5-065 — S5: E9's review checks for the earned floor: level 401 says "Opens at Tavern Lv 3", and a farm on an earned level pays
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → E9. Tests only. [Work log](worklogs/claude/20261227-claude-v1-s5-065.md).
+
+<!-- change: 20261227-claude-v1-s5-066 -->
+### 20261227-claude-v1-s5-066 — S5: merged H1's h1-036/037; two chapter-mode Site Visit tests run with the ladder off (E9's C2 firms now play ladder trips)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, H1. Tests only. [Work log](worklogs/claude/20261227-claude-v1-s5-066.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
@@ -13455,6 +13483,13 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 for Tommy's art preview.
 - Merged A1 c96c7894 and v1-build 7f462a89. Entry JS 549,412; liveJs 817,382; allJs 922,303.
 - Gates: tsc 0; typecheck 0; vitest 4,128 passed, 0 failed; e2e live 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed; e2e preview 184 passed, 0 failed, 4 skipped. [Work log](worklogs/claude/20261227-claude-v1-i1-057.md).
+
+
+<!-- change: 20261227-claude-v1-i1-058 -->
+### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
+- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
+- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
 <!-- change: 20261227-claude-h1-035 -->
 ### 20261227-claude-h1-035 — Building levels drive unlocks: the engine, the unlock rule and GO's Expand task (docs/92, behind `buildingLevels: P`)
 - Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's assignment of Tommy's approved docs/92 (claude/v1-lead-buildings 959c8060).
@@ -13593,11 +13628,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-bake-be1-001 -->
 ### 20261227-claude-bake-be1-001 — bake the paper edge into ChatGPT's Bestiary B1 and Events E1 sprites (v0.36.0 release gate)
 - Date: 2026-12-27 UTC. Actor: Claude (lead). The v0.36.0 release stopped at its bake check: the 25 runtime sprites from PRs #89 (Bestiary B1, 10) and #90 (Events E1, 15) were merged without the baked die-cut edge. Ran tools/bake-paper-outline.py (25 baked, 2 left for the CSS fallback, lock 667); --check now exits 0. No other file changed. [Work log](worklogs/claude/20261227-claude-bake-be1-001.md).
-<!-- change: 20261227-claude-v1-i1-058 -->
-### 20261227-claude-v1-i1-058 — I1: H1 a39efc07 merged (one odds word per raid: engine/odds oddsWord); K1 97dab8ba dropped before push (its expected-failure e2e passes on a transient count)
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to DEMO-1 and the lead.
-- Merged H1 a39efc07. K1 97dab8ba was sent back with the settled-state log (2 red primaries) and the poll cause. Entry JS 549,407.
-- Gates (live build): tsc 0; typecheck 0; vitest 4,132 passed, 0 failed; e2e phone + small 184 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-058.md).
 <!-- change: 20261227-claude-v1-e9-059 -->
 ### 20261227-claude-v1-e9-059 — v0.36.1 demo set live in features.ts (lead-owned, on the lead's instruction)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).

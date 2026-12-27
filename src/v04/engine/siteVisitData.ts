@@ -250,7 +250,7 @@ export type KitSlot = typeof KIT_SLOTS[number];
 export const KIT_GRADES = ['Common', 'Rare', 'Epic', 'Executive'] as const;
 /** docs/58 §5: the roster (8 classes × 2 looks), the Field Kit's stat cap, Training, the Album bonus, the Chaperone. */
 export const FIELD = {
-  rosterMax: 16, itemsMax: 40, referralsMax: 3,
+  rosterMax: 16, /** building levels (docs/92): the most the Tavern adds to the roster (H1's heroRosterBonus at Lv 4+) */ rosterBonusMax: 4, itemsMax: 40, referralsMax: 3,
   /** A whole Field Kit adds at most this % to any stat (docs/58 §5.4, §9.4). */
   kitCapPct: 15,
   /** A Training Record point every this many Seniority levels (docs/58 §5.3); a duplicate recruit adds one. */
