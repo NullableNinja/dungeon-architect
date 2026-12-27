@@ -11764,6 +11764,11 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-s5-066 — S5: merged H1's h1-036/037; two chapter-mode Site Visit tests run with the ladder off (E9's C2 firms now play ladder trips)
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, H1. Tests only. [Work log](worklogs/claude/20261227-claude-v1-s5-066.md).
 
+<!-- change: 20261227-claude-v1-s5-067 -->
+### 20261227-claude-v1-s5-067 — S5: bundle: the ladder gate rides rivalLadderFarm's shared chunk (no 291 B chunk of its own); S5's all-JS delta +550 → +429
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1.
+- engine/ladderGate.ts re-exports from rivalLadderFarm.ts. The other ~263 B of the held push are H1's levels.json (h1-036/037). [Work log](worklogs/claude/20261227-claude-v1-s5-067.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
