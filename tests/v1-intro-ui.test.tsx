@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CompanyState } from '../src/v04/engine/company';
 import { newCompany } from '../src/v04/engine/company';
 import { newPlayerCompany } from '../src/v04/engine/newPlayer';
-import { FEATURES } from '../src/v04/engine/features';
+import { FEATURES, setFeature } from '../src/v04/engine/features';
 import { startRaid } from '../src/v04/engine/raid';
 import { BEAT_CARDS, introSync, markIntro, skipIntro } from '../src/v04/engine/intro';
 import { IntroLayer } from '../src/v04/ui/intro/IntroLayer';
@@ -22,7 +22,7 @@ const onDefend = vi.fn();
 const draw = (extra?: React.ReactNode) => reactAct(() => { root.render(<>{extra}<IntroLayer company={company} act={act} onDefend={onDefend} /></>); });
 
 beforeEach(() => {
-  FEATURES.intro = true;
+  setFeature('intro', true);
   resetGuide();
   act.mockClear(); onDefend.mockClear();
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
@@ -32,9 +32,14 @@ beforeEach(() => {
 });
 afterEach(() => {
   reactAct(() => root.unmount()); host.remove();
-  FEATURES.intro = false;
+  setFeature('intro', false);
   vi.restoreAllMocks();
 });
+
+// The walkthrough on its own: the three acts (live since v0.36.1) are pinned off here; tests/v1-acts*.ts cover the two together
+// (the Tavern then waits for Act 2, and the premise carries Act 1's cards).
+beforeEach(() => { setFeature('acts', false); });
+afterEach(() => { setFeature('acts', null); });
 
 describe('IntroLayer', () => {
   it('draws nothing for a company outside the walkthrough', async () => {
@@ -116,7 +121,7 @@ describe('one guide voice in D1 (Q1-021)', () => {
     const { coachStep } = await import('../src/v04/ui/help/seen');
     const c = introSync(startRaid(markIntro(newPlayerCompany('ui-voice'), BEAT_CARDS.premise), 1));
     expect(coachStep(c)).toBeNull();
-    FEATURES.intro = false;
+    setFeature('intro', false);
     expect(coachStep(startRaid(newPlayerCompany('ui-voice'), 1))).toBe('roll');
   });
 });
@@ -145,7 +150,7 @@ describe('skipping silences every tour tip (DEMO-2)', () => {
     const c = newPlayerCompany('ui-firsthome');
     expect(firstHomeDue(c)).toBe(false);
     expect(firstHomeDue(skipIntro(c))).toBe(false);
-    FEATURES.intro = false;
+    setFeature('intro', false);
     expect(firstHomeDue(newPlayerCompany('ui-firsthome'))).toBe(true);
   }, 60_000);
 });

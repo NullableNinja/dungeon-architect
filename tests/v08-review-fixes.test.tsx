@@ -1,7 +1,8 @@
 // v0.8 pre-publish review fixes (20261223-claude-v08-review-fixes-001): one regression per finding.
 // @ts-ignore -- Node built-in test fixtures; the browser project has no Node type dependency.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features';
 import { Suspense } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { prerender } from 'react-dom/static';
@@ -31,6 +32,11 @@ const showAll = (c: CompanyState) => setShowAllFeatures(c, true);
 const opened = (c: CompanyState) => announceUnlocks(c, ['temp_agency', 'strategy_board', 'merging']);
 /** The review's repro company: a new player's company with its first raid won and the outcome on screen. */
 const firstWin = (seed = 'review-x') => stampInterim(finishRaid(startRaid(newPlayerCompany(seed), 1), true), 1_000_000);
+
+// v0.36.1: the Dungeon 1 walkthrough is live and replaces this first session (its staged raids, the supervisor at b9,
+// one guide voice: tests/v1-intro-*). This file guards the walkthrough-off path, so the switch is pinned off here.
+beforeEach(() => { setFeature('intro', false); });
+afterEach(() => { setFeature('intro', null); });
 
 describe('I-1: no temps, talents or mergers before their department opens', () => {
   it('Auto-continue after the first win calls no temps while the Temp Agency is closed', () => {

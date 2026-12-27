@@ -24,7 +24,7 @@ export const FEATURES = {
   /** E5 (doc 73): the in-game Store (no real money). */
   store: P,
   /** E6 (doc 74): the Dungeon 1 walkthrough (new companies only). */
-  intro: P,
+  intro: true, // v0.36.1 (Tommy, 2026-12-27): live
   /** E8: per-dungeon caps on grades, monster level, gear and rank. */
   caps: P,
   /** E1b (doc 70 option C): economy v2. `ECON_V2.enabled` should read `featureOn('econV2')`. */
@@ -38,12 +38,12 @@ export const FEATURES = {
   /** A1 (Tommy, 2026-12-27): characters at true relative heights (content/looks/sizes.json) where a caller asks for `trueScale`. */
   trueScale: P,
   /** names2 (lead, from Tommy 2026-12-27): new name pools, tagged hero names and titles that match them (engine/names2.ts). New names only. */
-  names2: P,
+  names2: true, // v0.36.1 (Tommy, 2026-12-27): live
   /** E9, the lead's item 3: leapfrog caps between the two sides (engine/leapfrog.ts). On in preview, off live: Q2's guards 36/36 with the
    * lead's wait tolerance and E6's names2 determinism fix (lead, 2026-12-27; v0.34.4). */
   leapfrog: P,
-  /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). Preview only. */
-  acts: P,
+  /** C3 (Tommy, 2026-12-27; docs/90): the three acts, soft gates (engine/acts). */
+  acts: true, // v0.36.1 (Tommy, 2026-12-27): live
 };
 export type FeatureId = keyof typeof FEATURES;
 /** Alias kept for streams that drafted against `FeatureSwitch`. */

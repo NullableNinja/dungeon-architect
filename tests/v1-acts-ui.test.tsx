@@ -22,7 +22,7 @@ const draw = () => reactAct(() => { root.render(<ActsLayer company={company} act
 const click = (el: Element | null) => reactAct(() => { (el as HTMLElement).click(); });
 
 beforeEach(() => {
-  setFeature('acts', true);
+  setFeature('acts', true); setFeature('intro', false); // the walkthrough case turns it on itself
   resetGuide();
   act.mockClear();
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);

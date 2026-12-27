@@ -26,6 +26,7 @@ import { openChest, type ChestId } from '../src/v04/engine/treasury';
 import { autoEquip, gearBadge } from '../src/v04/engine/equip';
 import { monsterStats } from '../src/v04/engine/stats';
 import { decodeSave, encodeSave } from '../src/v04/engine/save';
+import { introSync } from '../src/v04/engine/intro/progress';
 import { CONTENT, gearDef } from '../src/v04/engine/content';
 import { MONSTER_LEVEL_CAP } from '../src/v04/engine/data';
 import { GEAR_LEVEL_CEILING } from '../src/v04/engine/saveGuard'; // v1.0 QA V1-12: deep gear rolls past Lv 100
@@ -348,7 +349,9 @@ function fuzz(seed: string, steps: number, opts: { roundTrip?: boolean; snapshot
     const [name, , run] = chooseAction(rng);
     let next: CompanyState;
     // v1.0 automatic careers: the app gives a due monster its first path after every action (V04App `act`), so do the same.
-    try { next = autoCareers(run(w, rng)); } catch (e) {
+    // v0.36.1 (intro on live): the app also runs introSync after every action, which quiets the orientation for an
+    // established company (quietVeterans, the same one-time repair decodeSave applies), so the round trip is like for like.
+    try { next = autoCareers(introSync(run(w, rng))); } catch (e) {
       if (!isRejection(e)) throw new Error(`seed ${seed} step ${step} (${name}) crashed: ${(e as Error).stack}\nlog: ${log.slice(-12).join(' | ')}`);
       log.push(`${name}✗`);
       continue;

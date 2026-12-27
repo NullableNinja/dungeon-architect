@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 // @ts-ignore -- Node built-ins for fixtures and the source scan; the browser project has no Node types.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features';
 import { V04_SAVE_KEY, decodeSave, encodeSave } from '../src/v04/engine/save';
 import { resetGuide } from '../src/v04/ui/guide/queue';
 import { BUILD } from '../src/v04/ui/buildInfo';
@@ -41,6 +42,11 @@ const fixture = (name: string) => readFileSync(`tests/fixtures/saves/${name}.jso
 
 /** Names of the people and tools that build the game: never in a line a player reads. */
 const INTERNAL = /\b(Claude|ChatGPT|Codex|Anthropic|OpenAI)\b/;
+
+// v0.36.1: the Dungeon 1 walkthrough is live and replaces this first session (its staged raids, the supervisor at b9,
+// one guide voice: tests/v1-intro-*). This file guards the walkthrough-off path, so the switch is pinned off here.
+beforeEach(() => { setFeature('intro', false); });
+afterEach(() => { setFeature('intro', null); });
 
 describe('hotfix-001: Settings shows players a version, not a developer note', () => {
   let host: HTMLDivElement, root: Root;

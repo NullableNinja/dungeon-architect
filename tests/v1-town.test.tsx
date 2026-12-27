@@ -33,6 +33,10 @@ const shownOf = (c: CompanyState, now = 0) => hubShown(c, hubCards(c, now, TODAY
 const ids = (c: CompanyState, now = 0) => shownOf(c, now).map(h => h.id);
 const hub = (c: CompanyState, id: string, now = 0): HubCard => hubCards(c, now, TODAY).find(h => h.id === id)!;
 
+// v0.36.1: the walkthrough and the acts (live) gate the Town by beat and act (tests/v1-intro-*, tests/v1-acts*); this file guards the Town's own rules, so both are pinned off.
+beforeEach(() => { setFeature('intro', false); setFeature('acts', false); });
+afterEach(() => { setFeature('intro', null); setFeature('acts', null); });
+
 describe('the place table (town-d, LANGUAGE §2)', () => {
   it('13 places, the 4 feature places and Competitor Analysis in three districts, in street order, with one name each', () => {
     expect(BUILDINGS).toHaveLength(18);

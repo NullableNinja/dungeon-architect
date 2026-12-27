@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { quietVeterans } from '../src/v04/engine/intro/progress';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { layoutOf, newDungeon, station, stationedIn, type DungeonState } from '../src/v04/engine/dungeon';
 import { walk } from '../src/v04/engine/board';
@@ -288,14 +289,15 @@ describe('v0.7b Expansion Divisions: progress, buyout, determinism and saves', (
   it('save round trip keeps every division field; old saves load into Headquarters', () => {
     let c = startRaid(openDivision('postal'), 1);
     c = rollDie(aimAt(c, corridorish(c.dungeons[0]!), 'sorting'));
-    expect(decodeSave(encodeSave(c))).toEqual(c);
+    // v0.36.1 (intro live): decodeSave quiets the orientation for an established company once (quietVeterans); compare like for like.
+    expect(decodeSave(encodeSave(c))).toEqual(quietVeterans(c));
     const twoParked = switchDivision(switchDivision(openDivision('postal'), 'hq', 0), 'kitchen', 0);
     const kitchen = rollDie(startRaid(station(twoParked, 1, { kind: 'boss', gate: 'final' }, [twoParked.monsters[1]!.uid]), 1));
     expect(Object.keys(kitchen.divisions!).sort()).toEqual(['hq', 'postal']);
-    expect(decodeSave(encodeSave(kitchen))).toEqual(kitchen);
+    expect(decodeSave(encodeSave(kitchen))).toEqual(quietVeterans(kitchen));
     const old = newCompany('old');
     const loaded = decodeSave(encodeSave(old));
-    expect(loaded).toEqual(old);
+    expect(loaded).toEqual(quietVeterans(old));
     expect(activeDivision(loaded)).toBe('hq');
     expect(loaded.division).toBeUndefined();
   });

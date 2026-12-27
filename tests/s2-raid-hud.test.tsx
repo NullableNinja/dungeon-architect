@@ -140,9 +140,9 @@ describe('S2: per-tile screen positions for overlays (E3)', () => {
 
 import { FEATURES } from '../src/v04/engine/features';
 describe('S2 × E6: the walkthrough opens HUD parts beat by beat (absent, not greyed)', () => {
-  afterEach(() => { FEATURES.intro = false; });
+  afterEach(() => { setFeature('intro', null); });
   it('in Dungeon 1 (intro on, early beat): no odds chip, only the Heart on the alarm, no Red Tape, 1× only', () => {
-    FEATURES.intro = true;
+    setFeature('intro', true);
     const c0 = startRaid(newCompany('s2-intro'), 1);
     const c = { ...c0, raid: { ...c0.raid!, turn: 3 }, intro: { beat: 'b1' as const } } as CompanyState;
     mount(c);
@@ -153,7 +153,7 @@ describe('S2 × E6: the walkthrough opens HUD parts beat by beat (absent, not gr
     if (seg) expect([...seg.querySelectorAll('button')].map(b => b.textContent)).toEqual(['1×']);
   });
   it('outside the walkthrough everything shows', () => {
-    FEATURES.intro = true;
+    setFeature('intro', true);
     mount(mid());
     expect(document.querySelectorAll('.s2-stop')).toHaveLength(3);
   });

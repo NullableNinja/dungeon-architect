@@ -1,5 +1,6 @@
 /** Regression tests for the mechanics audit fixes (docs/27_MECHANICS_AUDIT.md). Each test failed before its fix. */
 import { describe, expect, it } from 'vitest';
+import { quietVeterans } from '../src/v04/engine/intro/progress';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { claimIncome, dungeonOf, hireManager, pendingIncome } from '../src/v04/engine/dungeon';
 import { addXp, grantItem, itemValue } from '../src/v04/engine/actions';
@@ -145,7 +146,8 @@ describe('A-01: damaged saves load into a playable company', () => {
   it('well-formed saves are untouched (round trip identical)', () => {
     let c = overpowered(newCompany('same'));
     c = playOut(startRaid(c, 1));
-    expect(reload(c)).toEqual(c);
+    // v0.36.1 (intro live): decodeSave quiets the orientation for an established company once (quietVeterans); compare like for like.
+    expect(reload(c)).toEqual(quietVeterans(c));
   });
 });
 
@@ -177,7 +179,8 @@ describe('A-19: promoting an employee frees the donors\' posts in parked divisio
     const parked = Object.values(c.divisions ?? {}).flatMap(list => list ?? []);
     const posted = parked.flatMap(d => [...Object.values(d.rooms).flat(), ...d.bosses.mini, ...d.bosses.mid, ...d.bosses.final]);
     expect(posted).not.toContain('m:101');
-    expect(reload(c)).toEqual(c);
+    // v0.36.1 (intro live): decodeSave quiets the orientation for an established company once (quietVeterans); compare like for like.
+    expect(reload(c)).toEqual(quietVeterans(c));
   });
 });
 
@@ -210,7 +213,8 @@ describe('audit guards: seams that hold', () => {
     const straight = playOut(start);
     let c = start;
     for (let i = 0; i < 600 && c.raid; i++) c = reload(playOut(c, 1));
-    expect(encodeSave(c)).toBe(encodeSave(straight));
+    // v0.36.1 (intro live): decodeSave quiets the orientation for an established company once (quietVeterans); compare like for like.
+    expect(encodeSave(c)).toBe(encodeSave(quietVeterans(straight)));
   });
   it('a knocked-out monster stays knocked out when moved to another post mid-raid', async () => {
     const { station } = await import('../src/v04/engine/dungeon');

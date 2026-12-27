@@ -1,6 +1,7 @@
 // v0.8 WP-03 (the first session hooks) and WP-04 (the coach and explainers get out of the way).
 import { synergyIncomeMult } from '../src/v04/engine/franchise';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setFeature } from '../src/v04/engine/features';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { FIRST_SESSION, afterFirstSessionRaid, firstRoomTile, isInterim, stampInterim } from '../src/v04/engine/firstSession';
@@ -27,6 +28,11 @@ function afterFirstWin(seed = 'v08-win', t = 1_000_000): CompanyState {
   const c = startRaid(newPlayerCompany(seed), 1);
   return stampInterim(finishRaid(c, true), t);
 }
+
+// v0.36.1: the Dungeon 1 walkthrough is live and replaces this first session (its staged raids, the supervisor at b9,
+// one guide voice: tests/v1-intro-*). This file guards the walkthrough-off path, so the switch is pinned off here.
+beforeEach(() => { setFeature('intro', false); });
+afterEach(() => { setFeature('intro', null); });
 
 describe('WP-03: a new company’s first raid', () => {
   it('stages dungeon 1: Spikes on tiles 2–5, the Grunt in the room nearest START, Slime and Shaman at the Heart', () => {
