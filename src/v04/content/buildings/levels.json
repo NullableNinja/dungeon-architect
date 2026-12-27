@@ -1,0 +1,67 @@
+{
+  "_doc": "docs/92_BUILDING_LEVELS.md, the v1 table. Costs in gold, timers in minutes (0 = instant), requires.cleared = the deepest Head Office dungeon cleared ('buyout' = BUYOUT.unlockDungeon). Q2 tunes costs and timers here.",
+  "skipGemsPer5Min": 1,
+  "buildings": {
+    "dungeons": {
+      "name": "Dungeons",
+      "base": "Raids, staffing, supervisors",
+      "levels": [
+        { "level": 2, "unlocks": ["traps", "board_shapes", "incidents"], "extras": [], "label": "Trap building, Floor plan shapes, Workplace Incidents", "cost": 500, "cleared": 1, "minutes": 0 },
+        { "level": 3, "unlocks": ["stances", "staffing_board"], "extras": [], "label": "Battle stances, Arrange posts", "cost": 60000, "cleared": 3, "minutes": 15 },
+        { "level": 4, "unlocks": ["room_levels"], "extras": [], "label": "Room levels", "cost": 2500000, "cleared": 4, "minutes": 60 },
+        { "level": 5, "unlocks": ["remodel", "divisions"], "extras": [], "label": "Remodel, Divisions", "cost": 120000000, "cleared": 5, "minutes": 240 }
+      ]
+    },
+    "mixer": {
+      "name": "Monster Mixer",
+      "base": "Hiring (commons)",
+      "levels": [
+        { "level": 2, "unlocks": ["temp_agency", "merging"], "extras": [], "label": "Trial shifts, Mergers", "cost": 8000, "cleared": 2, "minutes": 0 },
+        { "level": 3, "unlocks": ["careers"], "extras": ["rare_recruits"], "label": "Rare recruits, Careers", "cost": 90000, "cleared": 3, "minutes": 15 },
+        { "level": 4, "unlocks": ["contracts"], "extras": ["epic_recruits"], "label": "Epic recruits, Hiring Contracts", "cost": 3000000, "cleared": 4, "minutes": 60 },
+        { "level": 5, "unlocks": [], "extras": ["legendary_merging"], "label": "Legendary by merging", "cost": 400000000, "cleared": 6, "minutes": 240 }
+      ]
+    },
+    "tavern": {
+      "name": "Tavern",
+      "base": "Heroes",
+      "levels": [
+        { "level": 2, "unlocks": ["site_visits"], "extras": ["ladder_2"], "label": "Competitor Analysis, ladder classes 1–2", "cost": 50000, "cleared": 3, "minutes": 15 },
+        { "level": 3, "unlocks": ["case_files"], "extras": ["ladder_5", "roster_2"], "label": "Case Files, ladder classes 3–5, hero roster +2", "cost": 2000000, "cleared": 4, "minutes": 60 },
+        { "level": 4, "unlocks": [], "extras": ["ladder_8", "roster_4"], "label": "Ladder classes 6–8, hero roster +2", "cost": 300000000, "cleared": 6, "minutes": 120 },
+        { "level": 5, "unlocks": [], "extras": ["ladder_10"], "label": "Ladder classes 9–10", "cost": 20000000000, "cleared": 8, "minutes": 240 }
+      ]
+    },
+    "blacksmith": {
+      "name": "Blacksmith",
+      "base": "Gear (auto-equip)",
+      "levels": [
+        { "level": 2, "unlocks": ["treasury", "forge"], "extras": [], "label": "Treasury, The Forge", "cost": 400, "cleared": 1, "minutes": 0 },
+        { "level": 3, "unlocks": [], "extras": ["gear_tier_3"], "label": "Gear tier 3 in Treasury chests", "cost": 70000, "cleared": 3, "minutes": 15 },
+        { "level": 4, "unlocks": [], "extras": ["gear_tier_4"], "label": "Gear tier 4", "cost": 80000000, "cleared": 5, "minutes": 60 },
+        { "level": 5, "unlocks": ["item_audits"], "extras": [], "label": "Item Audits", "cost": 5000000000, "cleared": 7, "minutes": 240 }
+      ]
+    },
+    "headoffice": {
+      "name": "Head Office",
+      "base": "Rank, Daily Briefing",
+      "levels": [
+        { "level": 2, "unlocks": ["red_tape", "branch_offices"], "extras": [], "label": "Red Tape, Branch Offices", "cost": 10000, "cleared": 2, "minutes": 0 },
+        { "level": 3, "unlocks": ["strategy_board"], "extras": [], "label": "Strategy Board", "cost": 80000, "cleared": 3, "minutes": 15 },
+        { "level": 4, "unlocks": ["directors"], "extras": [], "label": "Board of Directors", "cost": 3000000, "cleared": 4, "minutes": 60 },
+        { "level": 5, "unlocks": ["buyout"], "extras": [], "label": "Investor Buyout", "cost": 150000000, "cleared": "buyout", "minutes": 240 }
+      ]
+    },
+    "noticeboard": {
+      "name": "Notice Board",
+      "base": "The Board's letters",
+      "levels": [
+        { "level": 2, "unlocks": ["board_meetings"], "extras": [], "label": "Board Meetings", "cost": 40000, "cleared": 3, "minutes": 0 },
+        { "level": 3, "unlocks": [], "extras": ["live_events"], "label": "Live events", "cost": 1500000, "cleared": 4, "minutes": 15 },
+        { "level": 4, "unlocks": [], "extras": ["event_contracts"], "label": "Event contracts", "cost": 60000000, "cleared": 5, "minutes": 60 },
+        { "level": 5, "unlocks": [], "extras": ["prestige_notices"], "label": "Prestige notices", "cost": 3000000000, "cleared": 7, "minutes": 120 }
+      ]
+    }
+  },
+  "level1": { "headoffice": ["daily_briefing"] }
+}
