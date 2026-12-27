@@ -6,10 +6,10 @@ import { useBack } from '../nav';
 import { useOverlay } from '../shell/overlay';
 
 /** Small stroke icons the shell's set does not have (filter, down chevron). */
-export function CrewIcon({ name }: { name: 'filter' | 'down' | 'check' | 'menu' | 'lock' | 'back' | 'next' }) {
+export function CrewIcon({ name }: { name: 'filter' | 'down' | 'check' | 'menu' | 'lock' | 'back' | 'next' | 'pen' }) {
   const d = {
     filter: 'M4 6h16M7 12h10M10 18h4', down: 'M6 9l6 6 6-6', check: 'M5 12.5l4.5 4.5L19 7', menu: 'M4 7h16M4 12h16M4 17h16',
-    lock: 'M5 10.5h14v10H5zM8 10.5V8a4 4 0 0 1 8 0v2.5', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
+    lock: 'M5 10.5h14v10H5zM8 10.5V8a4 4 0 0 1 8 0v2.5', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', pen: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   }[name];
   return <svg className="ds-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={d} /></svg>;
 }

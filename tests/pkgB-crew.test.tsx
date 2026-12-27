@@ -274,6 +274,25 @@ describe('The monster file: every action is the engine call', () => {
     expect($$('.fl-key .fl-stat')).toHaveLength(4);
     expect($('[data-file-primary="post"]')).toBeTruthy();
   });
+  it('v1.0 S3 nav depth: Rename is the pen by the name on every tab (it opens the Overview\'s name form)', () => {
+    mount(<Live start={c8} />);
+    const m = strongest[1]!;
+    openFile(m.uid);
+    click($('[data-file-tab="gear"]'));
+    const pen = $('[data-file-rename]')!;
+    expect(pen.getAttribute('aria-label')).toBe(`Rename ${m.name}`);
+    click(pen);
+    expect($('[data-file-tab="overview"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(($('input[aria-label="New name"]') as HTMLInputElement).value).toBe(m.name);
+  });
+  it('v1.0 S3 nav depth: Arrange straight from the Staffing plan row opens the board in place (no sheet)', () => {
+    mount(<Live start={c8} />);
+    click($('[data-arrange-quick]'));
+    expect($('[data-inline-panel="Staffing plan"]')).toBeTruthy();
+    expect($('[data-arrange-open]')!.getAttribute('aria-expanded')).toBe('true');
+    expect($('[data-arrange-quick]')).toBeNull();
+    expect(dialog('Arrange posts')).toBeFalsy();
+  });
   it.skipIf(V2_ACTIVE)('the Merge tab previews the Merger auto-merge would make and merges it with promoteAndPlace', () => {
     const keeper = rosterRows(c8).find(r => r.todo === 'merge')!;
     const v = mergeFor(c8, keeper.uid);

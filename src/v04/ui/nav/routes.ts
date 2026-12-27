@@ -51,7 +51,6 @@ export const BAR_ABOVE_SHEETS_LANDED = false;
 export const BAR_TODO = 'K1 phase 1 (v0.33.1): the bar is drawn above every sheet and full screen';
 
 const P1 = 'phase 1 (v0.33.1)', P2 = 'phase 2';
-const MIXER = `S3 + S7 ${P2}: the Crew becomes the Monster Mixer page`;
 const BLACKSMITH = `S7 ${P2}: the Blacksmith page (S4, landed) one tap from Town, by its Town card`;
 const HEAD_OFFICE = `S5 ${P2}: the HQ drawers become sections of the Head Office page`;
 
@@ -99,14 +98,14 @@ export const ROUTES: readonly Route[] = [
   { inv: 7, id: 'mixer', name: 'Monster Mixer', building: 'mixer', kind: 'R', taps: 1, today: 'Bar: Crew', bar: true, target: 1, plan: 'Town card Monster Mixer', aka: ['Monster Mixer (every monster’s file)', 'Hiring monsters'] },
   { inv: 24, id: 'contracts', name: 'Hiring Contracts', building: 'mixer', kind: 'I', taps: 1, today: 'Monster Mixer → Recruit', bar: true, target: 1, plan: 'Monster Mixer page', aka: ['Hiring Contracts'] },
   { inv: 59, id: 'staffing', name: 'Staffing plan', building: 'mixer', kind: 'S', taps: 2, today: 'Bar: Crew → Staffing plan', bar: false, target: 1, plan: 'Monster Mixer page', aka: ['Staffing plan'] },
-  { inv: 60, id: 'arrange', name: 'Arrange posts', building: 'mixer', kind: 'S', taps: 3, today: 'Crew → Staffing plan → Arrange posts by drag', bar: false, target: 2, plan: 'Monster Mixer page → Arrange', todo: MIXER },
+  { inv: 60, id: 'arrange', name: 'Arrange posts', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → Arrange (the Staffing plan row; the board opens in place)', bar: false, target: 2, plan: 'Monster Mixer page → Arrange' },
   { inv: 61, id: 'post_idle', name: 'Post idle', building: 'mixer', kind: 'S', taps: 0, today: 'Town: the Monster Mixer card’s Post idle', bar: false, target: 0, plan: 'Monster Mixer card action' },
   { inv: 58, id: 'trial_shifts', name: 'Trial shifts', building: 'mixer', kind: 'S2', taps: 1, today: 'Monster Mixer → Recruit → Trial shifts', bar: false, target: 1, plan: 'Monster Mixer card', aka: ['Temp Agency', 'Temp Agency (temps for one raid)'], todo: `S7 ${P2}: the Town's Temp Agency place takes the one name Trial shifts (the Mixer section is done, S3)` },
   { inv: 66, id: 'monster_file', name: 'Monster file', building: 'mixer', kind: 'S', taps: 2, today: 'Crew → monster card', bar: false, target: 2, plan: 'Monster Mixer → monster sheet', aka: ['Personnel files'] },
   { inv: 67, id: 'careers', name: 'Careers', building: 'mixer', kind: 'T', taps: 2, today: 'Monster Mixer → Careers → a monster (the file opens on Career)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet (opens on Career)', aka: ['Careers'] },
   { inv: 68, id: 'mergers', name: 'Mergers', building: 'mixer', kind: 'S', taps: 1, today: 'Monster Mixer page, Mergers section (inline)', bar: false, target: 1, plan: 'Monster Mixer page, Mergers section', aka: ['HR', 'Mergers (monsters)'], todo: `S7 ${P2}: the Town's HR place takes the one name Mergers (the page section is done, S3)` },
-  { inv: 70, id: 'rename', name: 'Rename a monster', building: 'mixer', kind: 'T', taps: 4, today: 'Crew → monster → Overview → Rename', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Rename', todo: `S3 ${P2}: Rename on the monster sheet's first tab` },
-  { inv: 71, id: 'post_selected', name: 'Post to a dungeon', building: 'mixer', kind: 'S', taps: 4, today: 'Crew → Select → pick → Post to', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Post', todo: `S3 ${P2}: Post on the monster sheet` },
+  { inv: 70, id: 'rename', name: 'Rename a monster', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → monster sheet → Rename (the pen by the name, on every tab)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Rename' },
+  { inv: 71, id: 'post_selected', name: 'Post to a dungeon', building: 'mixer', kind: 'I', taps: 2, today: 'Monster Mixer → monster sheet → Post (a step in the same sheet)', bar: false, target: 2, plan: 'Monster Mixer → monster sheet → Post' },
   { inv: 72, id: 'crew_filter', name: 'Filter and sort', building: 'mixer', kind: 'S', taps: 2, today: 'Crew → Filter / Sort / ⋯', bar: false, target: 2, plan: 'Monster Mixer page → Filter' },
 
   // ---------- Tavern (adventurers) ----------

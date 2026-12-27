@@ -115,7 +115,9 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
   };
   const summary = idle.length ? `${idle.length} idle · ${openDesks} open desk${openDesks === 1 ? '' : 's'}` : openDesks ? `${openDesks} open desk${openDesks === 1 ? '' : 's'}` : 'Every desk staffed';
   return <>
-    {variant === 'inline' ? <Toggle title="Staffing plan" line={summary} open={open} data="staffing" onToggle={() => { setNote(null); setOpen(!open); }} />
+    {variant === 'inline' ? <div className="mx-togglerow"><Toggle title="Staffing plan" line={summary} open={open} data="staffing" onToggle={() => { setNote(null); setOpen(!open); }} />
+      {/* v1.0 S3 (nav depth: Town → Mixer → Arrange, 2 taps): the board straight from the section's row */}
+      {!(open && arrange) && <button type="button" className="v4-secondary mx-arrange" data-arrange-quick onClick={() => { setNote(null); setOpen(true); setArrange(true); }}>Arrange</button>}</div>
       : variant === 'none' ? null : variant === 'chip'
       ? <button type="button" className="v72-staff-chip" data-staffing-chip onClick={() => { setNote(null); setOpen(true); }}><span className="v6-label">Staffing plan</span><b>{summary}</b></button>
       : <button type="button" className="v4-secondary v72-tool" data-staffing-open onClick={() => { setNote(null); setOpen(true); }}>Staffing plan <small>{summary}</small></button>}
