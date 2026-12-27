@@ -19,7 +19,8 @@ import { V2_ACTIVE } from './econGate';
 import { bestFix } from '../src/v04/ui/raid/BestFix';
 import { levelAllPlan } from '../src/v04/engine/branches';
 import { decodeSave } from '../src/v04/engine/save';
-import { uxNextSteps } from '../src/v04/ui/ux2/nowSteps';
+import { uxNextSteps, uxNextTask } from '../src/v04/ui/ux2/nowSteps';
+import { branchTask } from '../src/v04/engine/nextTask';
 import { PAGE_IDS, type PageId } from '../src/v04/ui/help/handbookCore';
 import { pageHidden } from '../src/v04/ui/help/seen';
 import { CHAPTERS, PAGE_TARGET, firstSentence, matches, questionOf } from '../src/v04/ui/help/questions';
@@ -29,7 +30,7 @@ import * as LE from '../src/v04/engine/liveEvents';
 import { closeEvents, eventsFrom, openEvents } from '../src/v04/ui/liveEvents/store';
 import { whatNext } from '../src/v04/ui/help/whatNext';
 import { runStep, stepTarget } from '../src/v04/ui/help/runStep';
-import { HelpHub, NextCard } from '../src/v04/ui/help/HelpMenu';
+import { HelpHub, NextCard } from '../src/v04/ui/help/HubSheet';
 import { HubMore, SearchResults } from '../src/v04/ui/help/HubMore';
 import { MovedList } from '../src/v04/ui/help/Moved';
 import { LockedChip } from '../src/v04/ui/Unlocks';
@@ -61,7 +62,7 @@ describe('What should I do next?', () => {
     for (const name of ['raid-roll', 'raid-fork', 'raid-pick', 'raid-battle', 'raid-build', 'raid-memo']) {
       const a = whatNext(fixture(name), NOW, TODAY);
       expect(a.kind, name).toBe('raid');
-      expect(a.step?.text, name).toMatch(/^Finish the raid at /);
+      expect(a.step?.text, name).toMatch(/^Resume the raid at /);
       expect(stepTarget(a.step!), name).toEqual({ room: 'dungeons' });
     }
     const c = startRaid(newCompany('s6-raid', 0), 1);
@@ -79,11 +80,10 @@ describe('What should I do next?', () => {
     const b = whatNext(flip, NOW, TODAY);
     expect((b.kind === 'report' ? b.step! : b.more[0]!).text).toBe(want(flip));
     // 3h: 11 monsters idle with a lost report up. The lead's ruling (H1-010): after a loss the odds fix (the engine's
-    // `advice:` row) leads; the report is still the second row, and posting the idle monsters stays on the list.
+    // `advice:` row) leads; the report is still the second row.
     const h3 = whatNext(fixture('3h'), NOW, TODAY);
     expect(h3.step!.id).toMatch(/^advice:/);
     expect(h3.more[0]!.id).toBe('read-report');
-    expect(h3.more.map(m => m.id)).toContain('post-idle');
   });
   // Behaviour, not step ids (I1): the source fix may live in ux2/nowSteps (S2) or here; either way these hold.
   it('Q1-002/003/004: an empty Mini-boss room with nobody idle is staffed in one tap, leaving no boss room empty', () => {
@@ -122,7 +122,7 @@ describe('What should I do next?', () => {
     expect(defendState(c).mode).toBe('blocked');
     const a = whatNext(c, NOW, TODAY);
     expect(a.more.some(m => /boss room|Mini-boss|Mid-boss|Dungeon Heart/.test(m.text) && m.id.startsWith('boss-'))).toBe(false);
-    expect([a.step, ...a.more].filter(s => s && /^(defend-|relocate:)/.test(s.id))).toHaveLength(1); // one fix, said once
+    expect([a.step, ...a.more].filter(s => s && /^(defend-|relocate:|post-idle)/.test(s.id))).toHaveLength(1); // one fix, said once (H1 h1-022: nextTask's)
     expect(defendState(a.step!.apply!(c)).mode).not.toBe('blocked');
   });
   it('Q1-013: a raid waiting on a choice says which', () => {
@@ -342,73 +342,49 @@ describe('Q1 what-next spec: "Finish the raid" is one tap', () => {
   });
 });
 
-describe("Tommy's playtest: Risky leads with the best fix; a branch that pays back within the hour ranks", () => {
-  // Q2 (lead's rule): the 1h save is an old-economy save; on v2's prices Get Stronger offers nothing it can afford, so this
-  // runs on today's economy only and the v2 twin below checks the order alone.
-  it.skipIf(V2_ACTIVE)('when the next raid reads Risky, a free power fix leads, then the engine\'s best fix (Get Stronger\'s pick)', () => {
-    // H1 (h1-016, one odds read everywhere): 0.5h's next raid reads Even on the whole-raid read (50%); 1h's reads Risky
-    // (0%). Its lost report is cleared so the after-a-loss row (h1-010) does not lead, and its one idle monster is posted
-    // so the free post-idle row does not either; 5,000 gold so Get Stronger has a fix to compare with.
-    const c = { ...staffAllH1(fixture('1h')).company, lastOutcome: null, gold: 5000 };
+describe('H1 h1-022: What-next reads the one next-task engine (GO, the Now card and the Menu say the same)', () => {
+  it('its answer and rows are uxNextTask\'s, in order (the report and the event row are presentation on top)', () => {
+    let checked = 0;
+    for (const name of SAVES) {
+      const c = fixture(name);
+      if (c.raid) continue;
+      const a = whatNext(c, NOW, TODAY);
+      const engine = uxNextTask(c, NOW, TODAY, 3).map(t => t.id).filter(id => !(c.lastOutcome && id.startsWith('defend:')));
+      const shown = [a.step, ...a.more].filter((s): s is NonNullable<typeof s> => !!s && s.id !== 'read-report' && !s.id.startsWith('event:')).map(s => s.id);
+      expect(shown, name).toEqual(engine.slice(0, shown.length));
+      expect(a.step?.id, name).toBe(a.kind === 'report' ? 'read-report' : engine[0]);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(5);
+  });
+  it('a Risky raid with no loss waiting leads with nextTask\'s Risky pick, never a claim such as Collect', () => {
+    const c = { ...fixture('1h'), lastOutcome: null, lossStreak: 0 };
     const base = { ...c, lastOutcome: null };
     expect(previewRaid(base, frontierOf(base).n)?.threat).toBe('risky');
     const a = whatNext(c, NOW, TODAY);
-    // The lead's final rule (23:14): a free power fix leads a Risky raid when one exists ("Equip 1 upgrade · Free" on 1h),
-    // then Risky's bestFix, then chores.
-    expect(a.step!.id).toMatch(/^equip/);
-    expect(a.step!.free).toBe(true);
-    const r = a.more[0]!;
-    expect(r.id).toBe('risky:best-fix');
-    expect(r.why).toMatch(/^The next raid reads Risky\./);
-    expect(r.text).toBe(bestFix(c, frontierOf(base).n)!.title); // S2's one source: the raid card, Defend and Dungeons say the same
-    expect(r.text).toBe(getStronger(base, frontierOf(base).n).find(x => x.kind !== 'replay')!.title);
-    expect(crewPower(r.apply!(c), frontierOf(base).n)).toBeGreaterThan(crewPower(c, frontierOf(base).n));
+    expect(uxNextTask(c, NOW, TODAY, 1)[0]!.tier).toBe('risky');
+    expect(a.step!.id).toBe(uxNextTask(c, NOW, TODAY, 1)[0]!.id);
+    expect(['collect', 'briefing'].includes(a.step!.id)).toBe(false);
   });
-  it.runIf(V2_ACTIVE)('economy v2: a Risky raid leads with a free power fix, then bestFix; Get Stronger agrees when it has a fix', () => {
-    const c = { ...staffAllH1(fixture('1h')).company, lastOutcome: null, gold: 5000 };
-    const base = { ...c, lastOutcome: null }, n = frontierOf(base).n;
-    const a = whatNext(c, NOW, TODAY);
-    const rows = [a.step!, ...a.more];
-    expect(['collect', 'briefing'].includes(a.step!.id) || a.step!.id.startsWith('chair:')).toBe(false);
-    const best = bestFix(c, n);
-    const r = rows.find(x => x.id === 'risky:best-fix');
-    if (r) { expect(r.text).toBe(best!.title); if (r !== a.step) expect(a.step!.free).toBe(true); }
-    const gs = getStronger(base, n).find(x => x.kind !== 'replay');
-    if (gs && best) expect(best.title).toBe(gs.title);
-  });
-  it('after a loss the odds fix leads; a Risky raid without one leads with a free power fix, then the best fix (lead rulings)', () => {
-    // 8h has a lost report up: by the lead's ruling (H1-010) the engine's odds fix leads, never a second Risky pick on top.
+  it('after a loss the loss fix leads, never a Risky pick on top', () => {
     const h8 = whatNext(fixture('8h'), NOW, TODAY);
     expect(h8.step!.id).toMatch(/^advice:/);
-    expect([h8.step, ...h8.more].filter(s => s?.id.startsWith('risky:'))).toHaveLength(0);
-    // 20h reads Risky with no lost report.
-    const c20 = fixture('20h'), b20 = { ...c20, lastOutcome: null };
-    const h20 = whatNext(c20, NOW, TODAY);
-    expect(previewRaid(b20, frontierOf(b20).n)?.threat).toBe('risky');
-    // The lead's final rule: a free power fix (here Equip) leads, Risky's bestFix second; never Collect or the Chair.
-    expect(h20.step!.id).toMatch(/^(post-idle|boss-|free-hire|relocate:|equip|train-free)/);
-    // Here bestFix is that same Equip, so it is shown once, never twice; otherwise Risky's fix is the second row.
-    const best = bestFix(c20, frontierOf(b20).n)!.title;
-    if (h20.step!.text === best) expect([h20.step, ...h20.more].filter(s => s?.id === 'risky:best-fix')).toHaveLength(0);
-    else expect([h20.more[0]!.id, h20.more[0]!.text]).toEqual(['risky:best-fix', best]);
-    expect(['collect', 'briefing'].includes(h20.step!.id) || h20.step!.id.startsWith('chair:')).toBe(false);
+    expect(uxNextTask(fixture('8h'), NOW, TODAY, 1)[0]!.tier).toBe('loss');
   });
-  it('a calm state (no Risky read, no loss) leads with a free power fix ahead of chores such as Collect', () => {
+  it('a calm state (no Risky read, no loss) does not lead with a chore such as Collect', () => {
     const a = whatNext(newCompany('s6-calm', 0), NOW, TODAY);
     expect(['collect', 'briefing'].includes(a.step!.id)).toBe(false);
   });
-  it('a Branch Office buy that pays back within an hour ranks among the rows, with its gain and payback', () => {
+  it('a Branch Office buy that pays back within the hour reads its gain and payback, and buys in one tap (nextTask\'s branchTask)', () => {
     const c = fixture('20h');
     const plan = levelAllPlan(c, 1, NOW, 1);
-    const a = whatNext(c, NOW, TODAY);
-    const row = [a.step, ...a.more].find(r => r?.id.startsWith('branch:'));
-    if (!plan.buys.length) { expect(row).toBeUndefined(); return; } // nothing pays back within the hour (e.g. under economy v2's prices)
-    expect(row).toBeTruthy();
-    if (!row) return;
-    expect(row.text).toMatch(/^(Level up|Hire|Promote) the .+ (branch|supervisor)$/);
-    expect(row.why).toMatch(/^\+\S+ gold an hour\. Pays back in (\d+ min|1 h)\.$/);
-    const after = row.apply!(c);
-    expect(after.gold).toBeLessThan(c.gold);
+    const row = branchTask(c, NOW);
+    if (!plan.buys.length) { expect(row).toBeNull(); return; } // nothing pays back within the hour (e.g. under economy v2's prices)
+    expect(row!.text).toMatch(/^(Level up|Hire|Promote) the .+ (branch|supervisor)$/);
+    expect(row!.why).toMatch(/^\+\S+ gold an hour\. Pays back in (\d+ min|1 h)\.$/);
+    expect(row!.apply!(c).gold).toBeLessThan(c.gold);
+    const a = whatNext(c, NOW, TODAY); // shown when nextTask ranks it among the first rows
+    if (uxNextTask(c, NOW, TODAY, 3).some(t => t.id === row!.id)) expect([a.step, ...a.more].some(r => r?.id === row!.id)).toBe(true);
   });
 });
 
@@ -459,13 +435,11 @@ describe('doc 72 §7.3: the Menu reads Ready for Dungeon N (V04App passes readyF
 });
 
 describe('lead ruling (H1 h1-010): after a loss the engine\'s first row is not overridden', () => {
-  it('the boss-room override runs only when no loss is waiting', () => {
+  it('with or without a loss waiting, the answer is the engine\'s first row (no override in the Menu)', () => {
     const c = newCompany('s6-ruling', 0);
-    expect(whatNext(c, NOW, TODAY).step!.id).toMatch(/^boss-move:/); // no loss: the one-tap move
+    expect(whatNext(c, NOW, TODAY).step!.id).toBe(uxNextTask(c, NOW, TODAY, 1)[0]!.id);
     const lost = { ...c, lossStreak: 1 };
-    const a = whatNext(lost, NOW, TODAY);
-    expect(a.step!.id.startsWith('boss-move:')).toBe(false); // the engine's own first row leads
-    expect(a.step!.id).toBe(uxNextSteps(lost, NOW, TODAY, 1)[0]!.id);
+    expect(whatNext(lost, NOW, TODAY).step!.id).toBe(uxNextTask(lost, NOW, TODAY, 1)[0]!.id);
   });
 });
 

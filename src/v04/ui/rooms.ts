@@ -27,9 +27,9 @@ import { THEME_IDS } from '../engine/types'; // the 13 Lord seats (doc 57)
  * Dungeons, Crew, HQ) around Defend; the Tavern (Hire), Gear and Company are drill-ins opened from the Town's buildings,
  * Crew and Company HQ.
  */
-export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company' | 'branches' | 'competitor' | 'notices';
+export type Room = 'town' | 'dungeons' | 'crew' | 'hire' | 'hq' | 'gear' | 'company' | 'branches' | 'competitor' | 'notices' | 'tavern';
 export type BarItem = 'town' | 'dungeons' | 'crew' | 'hq';
-export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company', 'branches', 'competitor', 'notices'];
+export const ROOMS: readonly Room[] = ['town', 'dungeons', 'crew', 'hire', 'hq', 'gear', 'company', 'branches', 'competitor', 'notices', 'tavern'];
 /** The tab roots: no title bar (the bar says where you are); Back from one goes to the Town. */
 export const isTabRoot = (r: Room): r is BarItem => r === 'town' || r === 'dungeons' || r === 'crew' || r === 'hq';
 
@@ -39,11 +39,12 @@ export const ROOM: Record<Room, RoomInfo> = {
   dungeons: { name: 'Dungeons', icon: 'floor', line: 'Floor plans, staff and traps', help: 'raids', explainer: 'home' },
   crew: { name: 'Monster Mixer', icon: 'crew', line: 'Monsters, careers and mergers', help: 'crew', explainer: 'crew' },
   hire: { name: 'Tavern', icon: 'tavern', line: 'Hire monsters and contracts', help: 'tavern', explainer: 'hire' },
-  hq: { name: 'Head Office', icon: 'company', line: 'The company and its money', help: 'promotion', explainer: null },
+  hq: { name: 'Head Office', icon: 'company', line: 'Rank, branches, board, investors', help: 'promotion', explainer: null }, // the six buildings (Tommy, 2026-12-26)
   gear: { name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Rank', icon: 'promotion', line: 'Promotion and company training', help: 'promotion', explainer: 'company' },
   // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
   branches: { name: 'Branch Offices', icon: 'gold', line: 'Gold from your cleared dungeons', help: 'managers', explainer: null },
+  tavern: { name: 'Tavern', icon: 'tavern', line: 'Adventurers, rivals, Case Files', help: 'site_visits', explainer: null }, // the six buildings (2026-12-26): adventurers only
   competitor: { name: 'Competitor Analysis', icon: 'roll', line: 'Site Visits to rival dungeons', help: 'site_visits', explainer: null }, // S5 (Tommy, 2026-12-26)
   // S6 (six buildings, Tommy 2026-12-27): today's jobs and rewards. Absorbs the Memo, Board Meeting's drawer and the in-tray's rows.
   notices: { name: 'Notice Board', icon: 'card', line: 'Today’s jobs, envelopes, memos', help: 'daily_briefing', explainer: null },
@@ -53,7 +54,7 @@ export const ROOM: Record<Room, RoomInfo> = {
  * One level up when a room was not opened from somewhere else (Back, Escape and the title bar's ‹). The Town is the
  * root; a drill-in normally goes back to where it was opened from (V04App remembers that).
  */
-export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq', competitor: 'hq', notices: 'town' };
+export const PARENT: Record<Room, Room | null> = { town: null, dungeons: 'town', crew: 'town', hire: 'town', hq: 'town', gear: 'town', company: 'hq', branches: 'hq', competitor: 'hq', notices: 'town', tavern: 'town' };
 /** The bar item a room belongs under: a tab root is its own; a drill-in sits under the room it goes back to. */
 export const barOf = (room: Room, back: Room | null = PARENT[room]): BarItem => (isTabRoot(room) ? room : back ? barOf(back) : 'town');
 /** Root first, ending with `room` ("Town › Head Office › Blacksmith" is shortened to "Head Office › Blacksmith" in the header). */
@@ -75,13 +76,14 @@ export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'bu
 /** Sheets the app shell owns. */
 export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
-export interface NavTarget { room: Room; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
+export interface NavTarget { room: Room | RoomAlias; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
 
 /**
  * The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is the gear building. `blacksmith` is an alias of the
- * `gear` room (S4), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
+ * `gear` room (S4), and `headoffice` of `hq` (S5), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
  */
-export const ROOM_ALIAS = { blacksmith: 'gear' } as const satisfies Record<string, Room>;
+// S5: Head Office is the `hq` room (the six buildings, 2026-12-26). DEMO-1 merged S4's and S5's alias tables.
+export const ROOM_ALIAS = { blacksmith: 'gear', headoffice: 'hq' } as const satisfies Record<string, Room>;
 export type RoomAlias = keyof typeof ROOM_ALIAS;
 export const roomOf = (id: Room | RoomAlias): Room => (id in ROOM_ALIAS ? ROOM_ALIAS[id as RoomAlias] : id as Room);
 export const BLACKSMITH: NavTarget = { room: ROOM_ALIAS.blacksmith };
@@ -247,6 +249,7 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Staffing plan', where: 'Dungeons › Staffing plan chip', target: { room: 'dungeons' } },
   { name: 'Strategy Board and Fine-Tuning', where: 'Head Office › Strategy Board', target: { room: 'company', company: 'strategy_board' }, feature: 'strategy_board' },
   { name: 'Supervisors', where: 'Dungeons › Supervisor chip', target: { room: 'dungeons' } },
+  { name: 'Tavern (adventurers, Competitor Analysis, Case Files)', where: 'Town › Tavern', target: { room: 'tavern' } }, // S5: the six buildings
   { name: 'Temp Agency (temps for one raid)', where: 'Dungeons › Temp Agency chip', target: { room: 'dungeons' }, feature: 'temp_agency' },
   { name: 'Town (home): every building', where: 'The Town tab', target: { room: 'town' } },
   { name: 'Treasury (chests)', where: 'Blacksmith › Treasury, or the Town', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury' },

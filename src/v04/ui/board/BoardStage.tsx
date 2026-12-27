@@ -308,6 +308,15 @@ export function placeStyle(c: Camera, wx: number, wy: number, size: number, anch
   return { transform: `translate(${r2(s.x)}px, ${r2(s.y)}px) translate(-50%, ${anchor === 'foot' ? '-100%' : '-50%'}) scale(${r3(c.zoom * s.k)})`, zIndex: z, hidden };
 }
 
+/**
+ * Q3 perf budget (the lead: "Back to the dungeon" under 150 ms at 4× CPU): the next home board mount draws its floor,
+ * slabs, rooms and tap targets first and its stand-up art (monsters, traps, props, the landmark) one frame later, so
+ * the browser's style and paint come in two tasks. Set by the statement's Back; the finished board is unchanged.
+ */
+let stageNext = false;
+export const stageNextBoard = () => { stageNext = true; };
+/** Whether the next home board mount is staged (the page under it can wait a task too). */
+export const boardStaging = () => stageNext;
 function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile, onBossRoom, monsterHp = {}, gatesDone, follow = true, spotlight, promoted, scrollTail, burnt = [], hope, callout, fog, dock, postDecor, postNote, holdPan, tileDecor, mirrored = false }: BoardStageProps) {
   const layout = layoutOf(d);
   const family = shapeFamily(layout.shape);
@@ -325,6 +334,12 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
   const budget = useRef<FrameBudget | null>(null);
   if (!budget.current) budget.current = new FrameBudget();
   const [lean, setLean] = useState(false);
+  const [staged, setStaged] = useState(() => { if (follow || !stageNext) return true; stageNext = false; return false; });
+  useEffect(() => {
+    if (staged) return;
+    let t = 0; const id = requestAnimationFrame(() => { t = window.setTimeout(() => setStaged(true), 0); });
+    return () => { cancelAnimationFrame(id); window.clearTimeout(t); };
+  }, [staged]);
   const reduced = useMemo(() => prefersReducedMotion(), []);
   const kind = follow ? 'raid' : 'home';
   const box = useRef<HTMLDivElement>(null);
@@ -654,7 +669,7 @@ function Diorama({ company, d, token, reach, forkOptions = [], onChoose, onTile,
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {planeEl}
       <div className="bs-over" onClickCapture={aimTap}>
-        {standups}
+        {staged && standups}
         {rooms}
         {ring && (() => { const p = stopAt(ring.at); return <div key={ring.key} ref={reg('ring', p.x, p.y, STOP * 1.3, 'center')} className="bs-ring" style={{ ...at(p.x, p.y, STOP * 1.3, 'center'), width: STOP * 1.3, height: STOP * 1.3 }} aria-hidden="true" />; })()}
         {token && t && <div className={`bs-token ${token.hopping ? 'hop' : ''}`} ref={tokenEl} aria-hidden="true">
