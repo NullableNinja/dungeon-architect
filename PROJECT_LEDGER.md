@@ -14166,3 +14166,170 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: the new tests/a1-fit-crop-callers; tsc 0; vitest 4,306 passed, 0 failed; bundle entry 555,454 / 575,000 (+60 B). Captures: `worklogs/claude/20261227-claude-v1-a1-040-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-040.md).
 - v1-town test: both sides combined. Removed a header-only stub of e6-035; the full block stays. Entry JS 557,847 (+101), all JS +101.
 - Gates (live build, the demo set on): tsc 0; typecheck 0; vitest 4,399 passed, 0 failed; e2e phone + small 197 passed, 0 failed, 3 skipped; a11y ×3 42 passed; preview s2-modal-stack 2 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-063.md).
+
+<!-- change: 20261227-codex-row2-fallback-art-001 -->
+### 20261227-codex-row2-fallback-art-001 — Repaint the fallback adventurers, skills and boss scenes
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-fallback-art`.
+- Repaints the eight fallback adventurers, eight fallback skill glyphs, four global boss and Company-map backgrounds, and three champion busts. Keeps their current display layouts, gender presentation and existing outline keys.
+- Validation: 23 runtime files. See the work log for source and processor checks.
+- [Work log](worklogs/codex/20261227-codex-row2-fallback-art-001.md).
+
+<!-- change: 20261227-codex-row2-office-staff-001 -->
+### 20261227-codex-row2-office-staff-001 — Repaint 24 Office staff looks in matte paper
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-office-staff`.
+- Repaints the 24 Office staff strips across 48 distinct poses. Preserves the original role-to-look mappings, two-frame layout and Office staff display placement.
+- Validation: 24 runtime files. See the work log for source and processor checks.
+- [Work log](worklogs/codex/20261227-codex-row2-office-staff-001.md).
+
+<!-- change: 20261227-codex-row2-ui-material-001 -->
+### 20261227-codex-row2-ui-material-001 — Repaint UI paper surfaces, tickets and Forge scenery
+- Date: 2026-12-27 UTC. Actor: Codex. Updates the eight paper, card and ink textures, all sixteen ink stamps, the two redesign tickets, and the Forge panorama. The existing single-ink colors, ticket masks, layout registry and output dimensions carry through.
+- The stock UI validator passed 28 sheets, 72 entries and seven extras, including 23 exact lossless redesign pairs. The stock writer and independent scope check passed for 27 changed runtime keys and the 27 existing masters. All eight texture masters wrap exactly. The runtime tile edges passed the contact review and the bounded color-difference check. All sixteen stamps keep their single ink color and source glyph silhouette. [Work log](worklogs/codex/20261227-codex-row2-ui-material-001.md).
+
+<!-- change: 20261227-codex-row2-theme-001 -->
+### 20261227-codex-row2-theme-001 — Repaint the 24 infernal scrapbook textures and objects
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-theme-assets`.
+- The official theme writer emitted 24 exact runtime outputs from 13 masters. Manifest registration, material seams, seal slots, tape rows and ember timing passed validation.
+- [Work log](worklogs/codex/20261227-codex-row2-theme-001.md).
+
+<!-- change: 20261227-codex-row2-theme-sync-001 -->
+### 20261227-codex-row2-theme-sync-001 — Synchronize scrapbook materials with integrated A1
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor.
+- Kept both ledger histories and compiled asset cache changes.
+- [Work log](worklogs/codex/20261227-codex-row2-theme-sync-001.md).
+
+<!-- change: 20261227-codex-row2-theme-seal-isolation-001 -->
+### 20261227-codex-row2-theme-seal-isolation-001 — Isolate each scrapbook wax seal
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. PR #131.
+- Re-extracted the original wax shapes and isolated every seal inside its current slot. The theme writer recompiled the eight seal runtime files and the theme validator passed.
+- [Work log](worklogs/codex/20261227-codex-row2-theme-seal-isolation-001.md).
+
+<!-- change: 20261227-codex-row2-company-icons-001 -->
+### 20261227-codex-row2-company-icons-001 — Repaint Company icons and investors
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-company-icons`.
+- Repaints the isolated art atlases for investors, Strategy Board nodes, career badges, Case Files tabs and Briefing objectives. The existing icon IDs, poses, layout and writer metadata are preserved.
+- Validation: 80 runtime files. See the work log for source and processor checks.
+- [Work log](worklogs/codex/20261227-codex-row2-company-icons-001.md).
+
+<!-- change: 20261227-codex-row2-company-icons-sync-001 -->
+### 20261227-codex-row2-company-icons-sync-001 — Synchronize Company icons with integrated A1
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor.
+- Kept both ledger histories and compiled asset cache changes.
+- [Work log](worklogs/codex/20261227-codex-row2-company-icons-sync-001.md).
+
+<!-- change: 20261227-codex-row2-company-scenery-001 -->
+### 20261227-codex-row2-company-scenery-001 — Row 2 Company scenery and frames
+- Date: 2026-12-27 UTC. Actor: Codex. Repainted fourteen Company scenes, stamps and frames on `codex/row2-company-scenery` above Company icons #145.
+- The stock library validator and processor passed. The final scope includes fourteen existing source and runtime pairs and their fourteen cache keys. [Work log](worklogs/codex/20261227-codex-row2-company-scenery-001.md).
+
+<!-- change: 20261227-codex-row2-town-w3-001 -->
+### 20261227-codex-row2-town-w3-001 — Repaint the eight remaining occupied Town facades
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-town-street-w3`.
+- Regenerated 17 Town runtime layers and verified 18 source layers. Warm window lights meet the strict art check on the refreshed Town buildings.
+- [Work log](worklogs/codex/20261227-codex-row2-town-w3-001.md).
+
+<!-- change: 20261227-codex-row2-town-w4-001 -->
+### 20261227-codex-row2-town-w4-001 — Repaint Town props and six interior bands
+- Date 2026-12-27 UTC. Actor Codex, art contributor. Branch `codex/row2-town-props` after `codex/row2-town-street-w3`.
+- Repainted 15 Town layers and regenerated their runtime files. Strict S1 PASS32, S2 PASS26 and S3 PASS24. [Work log](worklogs/codex/20261227-codex-row2-town-w4-001.md).
+
+<!-- change: 20261227-codex-row2-town-w5-001 -->
+### 20261227-codex-row2-town-w5-001 — Repaint Town motion cels and remaining street layers
+- Date 2026-12-27 UTC. Actor Codex, art contributor. Branch `codex/row2-town-motion` after `codex/row2-town-props`.
+- Repainted 55 Town layers and regenerated their runtime files. Strict S1 PASS32, S2 PASS26 and S3 PASS24. [Work log](worklogs/codex/20261227-codex-row2-town-w5-001.md).
+
+<!-- change: 20261227-codex-town-s4-001 -->
+### 20261227-codex-town-s4-001 — Paint the Events facade and its shredder
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/town-s4`.
+- Added the 600 × 900 Events facade, two lighting states and three shredder overlays. Registered its door and emblem and rendered the 390 × 844 art crop.
+- Evidence: the official writer compiled five exact files. Stock `validate.py --batch S4 --strict` passed all five files.
+- [Work log](worklogs/codex/20261227-codex-town-s4-001.md).
+
+<!-- change: 2026-12-27-codex-character-scale-cs12-001 -->
+### 2026-12-27-codex-character-scale-cs12-001 — Repaint 24 existing monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs12`.
+- Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
+- [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs12-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs13-001 -->
+### 20261227-codex-character-scale-cs13-001 — CS13 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/character-scale-cs13` after `134e0cf5` on `codex/character-scale-cs12`. Scope 32 existing hero master/runtime pairs, their registry rows, and two review sheets.
+- The source gate passed 32 looks. Exact runtime/cache/metrics/card-fit/lock scope and full outline checks passed. The 208 prior registrations remain intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs13-001.md).
+
+<!-- change: 2026-12-27-codex-character-scale-cs14-001 -->
+### 2026-12-27-codex-character-scale-cs14-001 — Repaint 44 existing monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs14`.
+- Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
+- [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs14-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs15-001 -->
+### 20261227-codex-character-scale-cs15-001 — CS15 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/character-scale-cs15` after `39578f10` on `codex/character-scale-cs14`. Scope 32 existing hero master/runtime pairs, their registry rows, and two review sheets.
+- The source gate passed 32 looks. Exact runtime/cache/metrics/card-fit/lock scope and full outline checks passed. The 284 prior registrations remain intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs15-001.md).
+
+<!-- change: 2026-12-27-codex-character-scale-cs16-001 -->
+### 2026-12-27-codex-character-scale-cs16-001 — Repaint 40 existing monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs16`.
+- Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
+- [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs16-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs17-001 -->
+### 20261227-codex-character-scale-cs17-001 — CS17 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/character-scale-cs17` after `3456df9f` on `codex/character-scale-cs16`. Scope 31 existing hero master/runtime pairs, their registry rows, and two review sheets.
+- The source gate passed 31 looks. Exact runtime/cache/metrics/card-fit/lock scope and full outline checks passed. The 356 prior registrations remain intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs17-001.md).
+
+<!-- change: 2026-12-27-codex-character-scale-cs18-001 -->
+### 2026-12-27-codex-character-scale-cs18-001 — Repaint 40 existing monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs18`.
+- Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
+- [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs18-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs19-001 -->
+### 20261227-codex-character-scale-cs19-001 — CS19 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/character-scale-cs19` after `a034f805` on `codex/character-scale-cs18`. Scope 17 existing hero master/runtime pairs, their registry rows, and two review sheets.
+- The source gate passed 17 looks. Exact runtime/cache/metrics/card-fit/lock scope and full outline checks passed. The 427 prior registrations remain intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs19-001.md).
+
+<!-- change: 2026-12-27-codex-character-scale-cs20-001 -->
+### 2026-12-27-codex-character-scale-cs20-001 — Repaint 20 existing monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs20`.
+- Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
+- [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs20-001.md).
+
+<!-- change: 2026-12-27-codex-character-scale-cs22-001 -->
+### 2026-12-27-codex-character-scale-cs22-001 — Repaint 48 existing monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs22`.
+- Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
+- [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs22-001.md).
+
+<!-- change: 2026-12-27-codex-character-scale-cs24-001 -->
+### 2026-12-27-codex-character-scale-cs24-001 — Repaint 40 existing monster looks
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/character-scale-cs24`.
+- Verified the existing look IDs and both poses. Appended the source manifest and updated only the scoped sprite placement metrics, processor keys and outline lock.
+- [Work log](worklogs/codex/2026-12-27-codex-character-scale-cs24-001.md).
+
+<!-- change: 20261227-claude-v1-a1-041 -->
+### 20261227-claude-v1-a1-041 — A1: Row 2 remainder: 21 of ChatGPT's PRs merged (CS12–CS24, Town, Company, #131 seals verified, UI kit w3, office staff, fallback art); Events facade wired; 5 held
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction relayed by the lead. Branch `claude/v1-a1`, on top of 16346723 (not rewritten). **Not published; held for Tommy.**
+- Merged parent first:
+  - #147 → #148 → #158 → #159 → #161 → #163 → #164 → #165 → #166 → #167 → #168;
+  - #144, #151 → #153 → #155;
+  - #145 → #150;
+  - #131 (seals verified inside their cells), #154, #156 and #160.
+- Held:
+  - **#149**: the wide fallback panels lose their scenes and palette;
+  - **#152** and **#162**: stacked on #149;
+  - **#157**: double-exposed icons;
+  - **#146**: the v0.4 sprites were redrawn at true scale, so they shrink in the fit-to-box `Sprite`.
+- Integration:
+  - the ledger union: 1,922 markers;
+  - JSON united by asset id; fitCrop covers all 552 true-scale looks;
+  - Live Events has its own Town place and card with the #144 facade (hub.ts; hidden while liveEvents is off; S7 told);
+  - Brimstone's CSS outline fallback is preserved and now guarded by tests/a1-brimstone-outline.
+- Evidence:
+  - processor: no anomalies; bake --check 667/667;
+  - every validator PASS in strict mode where it has one;
+  - tsc 0; vitest 4,311 passed, 0 failed; phone e2e 193 passed, 3 skipped;
+  - bundle: entry 558,381 / 575,000, liveJs 831,210 / 950,000, allJs 958,307 / 1,100,000;
+  - Roll dice tappable at 360×740;
+  - captures: `worklogs/claude/20261227-claude-v1-a1-041-shots/`.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-041.md).
