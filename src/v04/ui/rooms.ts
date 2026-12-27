@@ -40,7 +40,7 @@ export const ROOM: Record<Room, RoomInfo> = {
   crew: { name: 'Monster Mixer', icon: 'crew', line: 'Monsters, careers and mergers', help: 'crew', explainer: 'crew' },
   hire: { name: 'Tavern', icon: 'tavern', line: 'Hire monsters and contracts', help: 'tavern', explainer: 'hire' },
   hq: { name: 'Head Office', icon: 'company', line: 'The company and its money', help: 'promotion', explainer: null },
-  gear: { name: 'Blacksmith', icon: 'blacksmith', line: 'Your gear, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
+  gear: { name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge and Treasury', help: 'blacksmith', explainer: 'gear' },
   company: { name: 'Rank', icon: 'promotion', line: 'Promotion and company training', help: 'promotion', explainer: 'company' },
   // S5 (Tommy, 2026-12-26: "That should be its own damn menu"): Branch Offices is a room of its own, under HQ.
   branches: { name: 'Branch Offices', icon: 'gold', line: 'Gold from your cleared dungeons', help: 'managers', explainer: null },
@@ -76,6 +76,15 @@ export type CompanySection = 'strategy_board' | 'directors' | 'case_files' | 'bu
 export type ShellSheet = 'settings' | 'briefing' | 'everything' | 'handbook';
 /** Where a link goes: a room, optionally a Gear section, a Company drawer or a shell sheet over it. */
 export interface NavTarget { room: Room; gear?: GearSection; company?: CompanySection; sheet?: ShellSheet }
+
+/**
+ * The six-buildings plan (Tommy, 2026-12-27): the Blacksmith is the gear building. `blacksmith` is an alias of the
+ * `gear` room (S4), so links can say { room: roomOf('blacksmith') } or use BLACKSMITH; every existing `gear` link works.
+ */
+export const ROOM_ALIAS = { blacksmith: 'gear' } as const satisfies Record<string, Room>;
+export type RoomAlias = keyof typeof ROOM_ALIAS;
+export const roomOf = (id: Room | RoomAlias): Room => (id in ROOM_ALIAS ? ROOM_ALIAS[id as RoomAlias] : id as Room);
+export const BLACKSMITH: NavTarget = { room: ROOM_ALIAS.blacksmith };
 
 /** The v0.9 five tabs and where each now lives (WalletTab, GoalTab and FeatureWhere still speak in tabs). */
 export type LegacyTab = 'home' | 'crew' | 'gear' | 'hire' | 'company';
@@ -138,9 +147,9 @@ export function hqGroups(c: CompanyState, now: number, today: string, companyBad
         note: idle > 0 ? `${idle} idle` : undefined },
       { id: 'hire', name: 'Tavern', icon: 'tavern', line: 'Hire monsters, contracts, vouchers (in the Town)', target: { room: 'hire' },
         free: freeHire ? 'Free hire' : undefined, note: !freeHire && vouchers > 0 ? `${vouchers} voucher${vouchers === 1 ? '' : 's'}` : undefined },
-      { id: 'gear', name: 'Blacksmith', icon: 'blacksmith', line: 'Your gear and loadouts; Equip best', target: { room: 'gear', gear: 'inventory' },
+      { id: 'gear', name: 'Blacksmith', icon: 'blacksmith', line: 'Stockroom, Forge, Audits and Treasury; Equip best', target: { room: 'gear', gear: 'inventory' },
         note: gearBadge(c) ? 'Something to equip' : undefined },
-      { id: 'forge', name: 'The Forge', icon: 'bones', line: 'Bones upgrade the gear your crew wears', target: { room: 'gear', gear: 'forge' }, feature: 'forge', locked: lock('forge') },
+      { id: 'forge', name: 'Forge', icon: 'bones', line: 'Upgrade the gear your crew wears', target: { room: 'gear', gear: 'forge' }, feature: 'forge', locked: lock('forge') },
       { id: 'treasury', name: 'Treasury', icon: 'chest', line: 'Chests of gear for gold and gems', target: { room: 'gear', gear: 'treasury' }, feature: 'treasury', locked: lock('treasury') },
     ] },
     { id: 'office', title: 'Head office', rows: [
@@ -221,8 +230,9 @@ export const EVERYTHING: readonly IndexEntry[] = [
   { name: 'Head Office (rank and departments)', where: 'Town, or the HQ button', target: { room: 'hq' } },
   { name: 'Hiring and the Tavern', where: 'Town › Tavern, or Monster Mixer › Hire', target: { room: 'hire' } },
   { name: 'Hiring Contracts', where: 'Town › Tavern', target: { room: 'hire' }, feature: 'contracts' },
+  { name: 'Inventory', where: 'Town › Blacksmith', target: { room: 'gear', gear: 'inventory' } },
   { name: 'Investor Buyout', where: 'Head Office › Investor Buyout', target: { room: 'company', company: 'buyout' }, feature: 'buyout' },
-  { name: 'Item Audits', where: 'Blacksmith › open an item', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
+  { name: 'Item Audits', where: 'Blacksmith › Audits', target: { room: 'gear', gear: 'inventory' }, feature: 'item_audits' },
   { name: 'Mergers (monsters)', where: 'Monster Mixer › open a monster', target: { room: 'crew' }, feature: 'merging' },
   { name: 'Monster Mixer (every monster’s file)', where: 'The Crew button, or the Town', target: { room: 'crew' } },
   { name: 'Notice Board (Briefing, Board Meetings, memos)', where: 'Town › Notice Board', target: { room: 'notices' } }, // S6: six buildings

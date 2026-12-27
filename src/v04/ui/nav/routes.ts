@@ -51,7 +51,7 @@ export const BAR_TODO = 'K1 phase 1 (v0.33.1): the bar is drawn above every shee
 const P1 = 'phase 1 (v0.33.1)', P2 = 'phase 2';
 const OFFICE_CHIPS = `S7 + S2 ${P2}: the Office sheet becomes chips on the Dungeons page`;
 const MIXER = `S3 + S7 ${P2}: the Crew becomes the Monster Mixer page`;
-const BLACKSMITH = `S4 + S7 ${P2}: Gear and the Forge become one Blacksmith page, one tap from Town`;
+const BLACKSMITH = `S7 ${P2}: the Blacksmith page (S4, landed) one tap from Town, by its Town card`;
 const HEAD_OFFICE = `S5 ${P2}: the HQ drawers become sections of the Head Office page`;
 
 export const ROUTES: readonly Route[] = [
@@ -121,10 +121,10 @@ export const ROUTES: readonly Route[] = [
   { inv: 43, id: 'site_visit_send', name: 'Send a hero on a Site Visit', building: 'tavern', kind: 'S2', taps: 5, today: 'Competitor Analysis → pin → Choose → Send', bar: false, target: 1, plan: 'Tavern → Send (or on the card)', todo: `S7 + Site Visit owner ${P2}: Send on the Tavern card` },
 
   // ---------- Blacksmith (today Gear) ----------
-  { inv: 28, id: 'blacksmith', name: 'Blacksmith', building: 'blacksmith', kind: 'D', taps: 2, today: 'Bar: HQ → Gear', bar: true, target: 1, plan: 'Town card Blacksmith', aka: ['Blacksmith (your gear, the Forge, the Treasury)'] },
-  { inv: 29, id: 'item_file', name: 'Item file', building: 'blacksmith', kind: 'S', taps: 3, today: 'HQ → Gear → Item file', bar: false, target: 2, plan: 'Blacksmith → item sheet', todo: BLACKSMITH },
-  { inv: 30, id: 'item_audits', name: 'Item Audits', building: 'blacksmith', kind: 'S', taps: 4, today: 'HQ → Gear → Item file → Audit', bar: false, target: 2, plan: 'Blacksmith → item sheet → Audit', aka: ['Item Audits'], todo: BLACKSMITH },
-  { inv: 31, id: 'forge', name: 'Forge', building: 'blacksmith', kind: 'T', taps: 3, today: 'HQ → Gear → Forge tab', bar: true, target: 1, plan: 'Blacksmith page, Forge section', aka: ['Forge', 'The Forge', 'Forge (upgrade, reforge, salvage, merge gear)'], todo: BLACKSMITH },
+  { inv: 28, id: 'blacksmith', name: 'Blacksmith', building: 'blacksmith', kind: 'D', taps: 2, today: 'Bar: HQ → Blacksmith (one page: Stockroom, Forge, Audits, Treasury)', bar: true, target: 1, plan: 'Town card Blacksmith', aka: ['Blacksmith', 'Inventory', 'Blacksmith (your gear, the Forge, the Treasury)'] },
+  { inv: 29, id: 'item_file', name: 'Item file', building: 'blacksmith', kind: 'S', taps: 3, today: 'HQ → Blacksmith → item (one sheet, every action)', bar: false, target: 2, plan: 'Blacksmith → item sheet', todo: BLACKSMITH },
+  { inv: 30, id: 'item_audits', name: 'Item Audits', building: 'blacksmith', kind: 'S', taps: 3, today: 'HQ → Blacksmith → Audits section → Audit your best item (or item → Internal audit)', bar: false, target: 2, plan: 'Blacksmith → item sheet → Audit', aka: ['Item Audits'], todo: BLACKSMITH },
+  { inv: 31, id: 'forge', name: 'Forge', building: 'blacksmith', kind: 'T', taps: 2, today: 'Bar: HQ → Blacksmith, Forge section (or Directory → Forge)', bar: true, target: 1, plan: 'Blacksmith page, Forge section', aka: ['Forge', 'Forge (upgrade, reforge, salvage, merge gear)'] },
   { inv: 32, id: 'treasury', name: 'Treasury', building: 'blacksmith', kind: 'T', taps: 2, today: 'Bar: HQ → mini Treasury', bar: true, target: 1, plan: 'Blacksmith page, chests section', aka: ['Treasury', 'Treasury (chests)'] },
   { inv: 69, id: 'equip_best', name: 'Equip best', building: 'blacksmith', kind: 'I', taps: 0, today: 'Town: the Blacksmith card’s Equip best', bar: true, target: 0, plan: 'Blacksmith card action', aka: ['Auto-equip and loadouts'] },
 
