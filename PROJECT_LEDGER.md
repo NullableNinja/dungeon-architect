@@ -11019,3 +11019,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-a1-026 -->
 ### 20261227-claude-v1-a1-026 — features.ts: the `trueScale` switch (lead-owned file, separate commit)
 - Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. The switch is off live and on in the preview build. [Work log](worklogs/claude/20261227-claude-v1-a1-026.md).
+
+<!-- change: 20261227-claude-v1-a1-027 -->
+### 20261227-claude-v1-a1-027 — A1: trueScale lazy-loaded out of the entry chunk (+290 B, was +4.1 KB); CHARACTERS.md follows Tommy's prompt (420 px human)
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at the lead's request. Branch `claude/v1-a1`.
+- The drawing and its data load on the first trueScale sprite (new `ui/trueScaleSprite.tsx`, `loadTrueScale`); sprites draw fit-to-box until then.
+- The character spec now uses 768×768 frames, feet at 720, a human 420 px tall, huge capped at 693 for the edge margin, and a lineup sheet first.
+- Evidence:
+  - entry JS 575,740 against 575,450 without trueScale on the same tree; that baseline is already over 575,000;
+  - `true-scale` 10; `test_character_scale` OK; `tsc` 0;
+  - full vitest 3915 passed, 1 failed (the budget, as above).
+  [Work log](worklogs/claude/20261227-claude-v1-a1-027.md).

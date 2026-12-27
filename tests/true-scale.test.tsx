@@ -1,7 +1,7 @@
 // trueScale (A1, Tommy 2026-12-27): characters at true relative heights instead of fit-to-box, behind the `trueScale`
 // switch. Checks the size table (content/sizes.json), the look measurements the art processor writes
 // (engine/lookMetrics.json), the geometry, and that MonsterSprite / CharacterSprite change only when a caller asks.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import sizes from '../src/v04/content/sizes.json';
 import metrics from '../src/v04/engine/lookMetrics.json';
@@ -9,9 +9,11 @@ import { CLASS_IDS, MONSTER_IDS } from '../src/v04/engine/types';
 import { MONSTER_LOOKS as LOOKS } from '../src/v04/engine/monsterLooks';
 import { DEFAULT_METRICS, hoverOf, lookMetrics, sizeClassOf, spriteScale, trueScaleGeometry } from '../src/v04/engine/trueScale';
 import { setFeature } from '../src/v04/engine/features';
-import { CharacterSprite, MonsterSprite, trueScaleStyle } from '../src/v04/ui/art05';
+import { CharacterSprite, MonsterSprite, loadTrueScale } from '../src/v04/ui/art05';
+import { trueScaleStyle } from '../src/v04/ui/trueScaleSprite';
 
 afterEach(() => setFeature('trueScale', null));
+beforeAll(async () => { await loadTrueScale(); }); // the drawing loads lazily (out of the entry chunk)
 
 describe('trueScale size table', () => {
   it('gives every monster type and hero class a known size class', () => {

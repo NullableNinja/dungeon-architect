@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """True-scale characters (art-source/character-scale/CHARACTERS.md) on synthetic fixtures.
 
-- art-source/character-scale/validate.py: a knight (medium, 380 px) and an ogre look (large, 532 px) drawn on the floor
+- art-source/character-scale/validate.py: a knight (medium, 420 px) and an ogre look (large, 588 px) drawn on the floor
   line pass; floating feet, a wrong height for the size class, a look id that does not exist, a cell without the edge
   margin and a painted white rim each fail with their reason;
 - tools/process-v05-art.py --root <fixture>: a character-scale look replaces its runtime strip at 512 x 256, and
@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw
 
 REPO = Path(__file__).resolve().parent.parent
 PROCESSOR = REPO / 'tools' / 'process-v05-art.py'
-CELL, FLOOR, HUMAN = 768, 720, 380
+CELL, FLOOR, HUMAN = 768, 720, 420
 
 
 def load_validator():
@@ -87,7 +87,7 @@ class CharacterScaleTest(unittest.TestCase):
         write_tree(self.tree, self.good(), [KNIGHT, OGRE])
         self.v.validate('CS1')
         cases = [({'knight_a_01': figure(HUMAN, floor=680)}, 'want the floor at 720'),
-                 ({'ogre_bouncer_a_01': figure(HUMAN)}, 'want 532'),
+                 ({'ogre_bouncer_a_01': figure(HUMAN)}, 'want 588'),
                  ({'knight_a_01': figure(HUMAN, left=8)}, 'keep 27 px clear'),
                  ({'knight_a_01': figure(HUMAN, rim=True)}, 'near-white run')]
         for change, message in cases:

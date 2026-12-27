@@ -2,16 +2,17 @@
 """Validate the true-scale character library (art-source/character-scale/CHARACTERS.md).
 
 Each look is one RGBA PNG strip, 1536 × 768: the idle cell (x 0–767) and the action cell (x 768–1535), drawn on the
-shared floor line y = 720 with a human adventurer 380 px tall and everyone else at their size factor
-(src/v04/content/sizes.json: tiny 0.45, small 0.7, medium 1.0, large 1.4, huge 1.8; a hovering creature's lowest
-point sits `hover` × 380 above the floor).
+shared floor line y = 720 with a human adventurer 420 px tall and everyone else at their size factor
+(src/v04/content/sizes.json: tiny 0.45 ≈ 190 px, small 0.7 ≈ 295, medium 1.0 = 420, large 1.4 ≈ 590, huge 1.8 capped at
+693, which keeps the edge margin; the game applies the factor from the measured art, so the cap does not change its size;
+a hovering creature's lowest point sits `hover` × 420 above the floor).
 
 manifest.json: {"schemaVersion": 1, "library": "character-scale", "entries": [{"look", "kind": "hero"|"monster", "id",
 "file": "<look>.png", "batch"}]}, complete batches in order. `look` must be an existing runtime look of that id
 (src/v04/engine/appearances.json for heroes, monsterLooks.json for monsters), which this art replaces one for one.
 
 Checks per cell: the lowest painted row (alpha > 40) on the floor (712–724, or lifted by `hover`); the painted height
-within ±10% of factor × 380 (the idle cell; the action cell within ±18%, for lunges and raised arms); a clear margin of
+within ±10% of min(factor × 420, 693) (the idle cell; the action cell within ±18%, for lunges and raised arms); a clear margin of
 27 px on the left, right and top for the baked die-cut edge; no near-white run along the alpha edge (the edge is baked by
 the pipeline, never painted). Prints PASS: <n> looks.
 
@@ -26,7 +27,9 @@ from PIL import Image, ImageCms
 
 LIBRARY = Path(__file__).resolve().parent
 REPO = LIBRARY.parents[1]
-CELL, FLOOR, HUMAN = 768, 720, 380
+CELL, FLOOR, HUMAN = 768, 720, 420
+# the tallest a figure can be and still keep MARGIN clear above it for the baked edge (huge: 1.8 x 420 would not fit)
+MAX_HEIGHT = FLOOR - 27
 FLOOR_TOL, IDLE_TOL, ACTION_TOL, MARGIN = 6, 0.10, 0.18, 27
 WHITE_L, WHITE_RUN = 92, 12
 
@@ -79,7 +82,7 @@ def check_cell(name, cell, factor, hover, tolerance):
     left, top, right, bottom = box
     floor = FLOOR - round(hover * HUMAN)
     assert abs(bottom - floor) <= FLOOR_TOL, (name, f'lowest painted row {bottom}, want the floor at {floor} (±{FLOOR_TOL})')
-    want = factor * HUMAN
+    want = min(factor * HUMAN, MAX_HEIGHT)
     height = bottom - top
     assert abs(height - want) <= tolerance * want, (name, f'painted height {height} px, want {want:.0f} (±{tolerance:.0%})')
     assert left >= MARGIN and top >= MARGIN and right <= CELL - MARGIN, (name, f'keep {MARGIN} px clear on the left, right and top for the baked edge')
