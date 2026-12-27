@@ -10949,3 +10949,11 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261226-claude-v1-town-047 -->
 ### 20261226-claude-v1-town-047 — merge `claude/v1-build` (S5's Tavern room, E6's `town_mixer` gate) into `claude/v1-town`
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7). Both ledger sides are kept. town.e2e's Dungeon 1 step: the free hire is the Mixer card's "Hire · Free", reaching the Recruit section (v1-build's Mixer step, done through the card). Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-047.md).
+
+<!-- change: 20261226-claude-v1-town-048 -->
+### 20261226-claude-v1-town-048 — Town hub: the Tavern card opens S5's Tavern page; hiring is the Monster Mixer card's (the lead's ruling)
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7).
+- **Tavern card:** it opens `{ room: 'tavern' }`, the adventurers. Its action is Competitor Analysis's (File report, Continue or Send), with no Hire.
+- **Monster Mixer card:** Post idle, then Hire (Free or its price) into the Recruit section (`requestCrew('recruit')`), then Merge, Careers and the Temp Agency. The free hire badges here.
+- **E6:** the Mixer card carries `data-intro="town-mixer"` and opens at b4 (`town_mixer`). The Tavern carries `town-heroes` and waits for the end until E6's `town_heroes` lands.
+- Gates: tsc 0; vitest 3,903 passed; town, a11y, nav-depth and first-session e2e 32/32; town 6/6 with VITE_PREVIEW=1. [Work log](worklogs/claude/20261226-claude-v1-town-048.md).

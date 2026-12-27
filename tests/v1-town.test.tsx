@@ -44,7 +44,7 @@ describe('the place table (town-d, LANGUAGE §2)', () => {
   });
   it('every place opens an existing screen (the planned clinic has none yet)', () => {
     const t = Object.fromEntries(BUILDINGS.map(b => [b.id, b.target]));
-    expect(t.tavern).toEqual({ room: 'hire' });
+    expect(t.tavern).toEqual({ room: 'tavern' }); // S5's Tavern page (adventurers); hiring is the Mixer's
     expect(t.forge).toEqual({ room: 'gear', gear: 'forge' });
     expect(t.treasury).toEqual({ room: 'gear', gear: 'treasury' });
     expect(t.headoffice).toEqual({ room: 'hq' }); // Package D: HQ's building opens the HQ desk
@@ -102,12 +102,12 @@ describe('places from the real state', () => {
     expect(f.treasury!.locked).toBe('Opens after Dungeon 1');
     expect(f.branches!.locked).toMatch(/^Opens after/);
     expect(f.tavern!.locked).toBeUndefined();
-    expect(f.tavern!.free).toBe('Free hire');
-    expect(f.tavern!.status).toMatch(/^\d+ candidates · next hire free$/);
-    expect(todoOf(f.tavern!)).toBe(1);
+    expect(todoOf(f.tavern!)).toBe(0); // the free hire is the Monster Mixer's now
+    expect(hub(c, 'mixer').action).toMatchObject({ kind: 'nav', label: 'Hire', price: 'Free', target: { room: 'crew' } });
+    expect(hub(c, 'mixer').badge).toBeGreaterThanOrEqual(1);
     expect(todoOf(f.forge!)).toBe(0); // a closed place has no to-do
     expect(f.elevator!.meter).toEqual({ label: `0 of ${raidsToClear(c, 1)} raids`, value: 0 });
-    expect(buildingLabel(BUILDINGS.find(b => b.id === 'tavern')!, f.tavern!)).toMatch(/^Tavern\. \d+ candidates · next hire free\. Free hire$/);
+    expect(buildingLabel(BUILDINGS.find(b => b.id === 'tavern')!, f.tavern!)).toBe('Tavern. Adventurers, rivals and Case Files');
     expect(buildingLabel(BUILDINGS.find(b => b.id === 'forge')!, f.forge!)).toBe('Forge: Opens after Dungeon 1');
   });
   it('the town fills in: every department open shows nothing closed but the planned clinic', () => {
@@ -210,12 +210,12 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
 });
 
 describe('E6: the Dungeon 1 walkthrough gates the Town (introAllows)', () => {
-  it('while the walkthrough runs, only the Tavern (from its beat) or Dungeons alone; the Town is never empty', () => {
+  it('while the walkthrough runs, only the Monster Mixer (from its beat) or Dungeons alone; the Town is never empty', () => {
     setFeature('intro', true);
     try {
       const c = newPlayerCompany('town-intro');
       expect(ids({ ...c, intro: { beat: 'b0' } } as CompanyState)).toEqual(['dungeons']);
-      expect(ids({ ...c, intro: { beat: 'b4' } } as CompanyState)).toEqual(['dungeons', 'tavern']);
+      expect(ids({ ...c, intro: { beat: 'b4' } } as CompanyState)).toEqual(['dungeons', 'mixer']); // E6: the Mixer (its free hire) lights at b4
       expect(ids({ ...c, intro: { beat: 'b4', done: true } } as CompanyState).length).toBeGreaterThan(2);
     } finally { setFeature('intro', null); }
   });
@@ -240,7 +240,8 @@ describe('the Town screen', () => {
     expect([...document.querySelectorAll('.tw-card')].map(b => b.getAttribute('data-hub'))).toEqual(ids(c));
     expect([...document.querySelectorAll<HTMLButtonElement>('.tw-b')].filter(b => b.tabIndex === 0)).toHaveLength(1); // roving focus
     expect(here()).toBe('dungeons');
-    expect(body('tavern').getAttribute('data-intro')).toBe('town-tavern'); // E6's coach mark anchors on the Tavern
+    expect(body('mixer').getAttribute('data-intro')).toBe('town-mixer'); // E6's b4 coach mark: the Monster Mixer
+    expect(body('tavern').getAttribute('data-intro')).toBe('town-heroes'); // E6's heroes beat: the Tavern
   });
   it('a card body opens its building in one tap; the facade in the middle does too; a neighbour walks', () => {
     const went: NavTarget[] = [];
@@ -298,7 +299,7 @@ describe('the Town screen', () => {
     const d = dir();
     expect([...d.querySelectorAll('.tw-dir-row')].map(r => r.getAttribute('data-go'))).toEqual(ids(c));
     const row = (id: string) => { const x = dir(); reactAct(() => { x.querySelector<HTMLButtonElement>(`[data-go="${id}"]`)!.click(); }); };
-    row('tavern'); expect(went.at(-1)).toEqual({ room: 'hire' });
+    row('tavern'); expect(went.at(-1)).toEqual({ room: 'tavern' });
     row('branches'); expect(went.at(-1)).toEqual({ room: 'branches' });
     row('forge'); expect(went.at(-1)).toEqual({ room: 'gear', gear: 'forge' });
     row('mergers'); expect(went.at(-1)).toEqual({ room: 'crew' }); expect(takeCrewRequest('merge')).toBe(true);
@@ -344,14 +345,14 @@ describe('the Town screen', () => {
     expect(acted).toHaveLength(1);
     expect(went.at(-1)).toEqual({ room: 'dungeons' });
   });
-  it('E6: a building that opens with something free while the Town is up takes the street to it (the Tavern at b4)', () => {
+  it('E6: a building that opens with something free while the Town is up takes the street to it (the Monster Mixer at b4)', () => {
     setFeature('intro', true);
     try {
       const c = newPlayerCompany('town-b4');
       render({ ...c, intro: { beat: 'b0' } } as CompanyState, () => {});
       expect(here()).toBe('dungeons');
       render({ ...c, intro: { beat: 'b4' } } as CompanyState, () => {}); // the walkthrough opens the Tavern (free hire)
-      expect(here()).toBe('tavern');
+      expect(here()).toBe('mixer');
     } finally { setFeature('intro', null); }
   });
   it('Tommy: "Why can\'t I do competitor analysis?" Its own place: the visit or the vouchers, a to-do when a report waits or a visit can start', () => {

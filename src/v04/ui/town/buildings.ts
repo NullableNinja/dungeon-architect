@@ -133,13 +133,9 @@ export const BUILDINGS: readonly Building[] = [
         sub: away.meaningful ? undefined : supervisors(c) ? `${plural(supervisors(c), 'supervisor')} on duty` : undefined,
         meter: f.cleared ? undefined : { label: `${won} of ${total} raids`, value: total ? won / total : 0 } };
     } },
-  { id: 'tavern', name: 'Tavern', district: 'main', target: { room: 'hire' },
-    state: c => {
-      const free = c.tavern.candidates.length > 0 && hirePrice(c) === 0;
-      const n = c.tavern.candidates.length;
-      return { status: n ? `${plural(n, 'candidate')} · ${free ? 'next hire free' : `from ${abbreviate(hirePrice(c))} gold`}` : 'No candidates today',
-        free: free ? 'Free hire' : undefined };
-    } },
+  // The six buildings (the lead, 2026-12-27): the Tavern is the adventurers' (S5's page); hiring is the Monster Mixer's.
+  { id: 'tavern', name: 'Tavern', district: 'main', target: { room: 'tavern' },
+    state: () => ({ status: 'Adventurers, rivals and Case Files' }) },
   // Tommy (2026-12-26): "you still make it next to impossible to access even the Branch Offices". Third on the street, one
   // tap to its room; the card is the supervisors and takings per hour, a to-do only when a level-up is affordable.
   { id: 'branches', name: 'Branch Offices', district: 'main', target: { room: 'branches' }, // S5: its own room (Tommy)
