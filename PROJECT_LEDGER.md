@@ -14284,3 +14284,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s5-077 -->
 ### 20261227-claude-v1-s5-077 — S5: GoldFloat, doc 96's "+N gold" that rises from the calm raid's status band (placement waits on S7)
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. Not mounted yet (bundle unchanged). [Work log](worklogs/claude/20261227-claude-v1-s5-077.md).
+
+<!-- change: 20261227-claude-v1-s5-078 -->
+### 20261227-claude-v1-s5-078 — S5: the speaker card takes S2's party voice (Champion, Nemesis leader) and skips a bare description; one card ships (S2 drops s2-054)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1. typecheck 0; vitest 4,460 passed, 0 failed; e2e phone 6 passed. [Work log](worklogs/claude/20261227-claude-v1-s5-078.md).

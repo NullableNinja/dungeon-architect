@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newCompany } from '../src/v04/engine/company';
 import { startRaid, type Landing } from '../src/v04/engine/raid';
-import { firstSighting, raidSpeakerLine, speakEntry, speakerDismissMs } from '../src/v04/ui/events/raidSpeakers';
+import { firstSighting, partyVoice, raidSpeakerLine, speakEntry, speakerDismissMs } from '../src/v04/ui/events/raidSpeakers';
 import { RaidTicker } from '../src/v04/ui/system/RaidTicker';
 import { speakers } from '../src/v04/ui/system/speakerCore';
 import type { CompanyState } from '../src/v04/engine/company';
@@ -42,6 +42,14 @@ describe('raidSpeakerLine', () => {
     const mid = { turn: 5, roll: null, tile: 3, kind: 'boss', gate: 'mid', text: r.info.midLine, ev: { step: 'past' } } as unknown as Landing;
     expect(raidSpeakerLine(champ, mid)!.role).toMatch(/^Champion · /);
     expect(raidSpeakerLine({ ...r, nemesis: {} as never }, r.log[0]!)!.role).toMatch(/^Nemesis · /);
+  });
+  it('a bare description (the intro is the goal) is not a line; the Champion speaks for a Champion party (after S2)', () => {
+    const r = raid();
+    const bare = { ...r, info: { ...r.info, intro: r.info.goal } };
+    expect(raidSpeakerLine(bare, { ...r.log[0]!, text: '' })).toBeNull();
+    const champ = { ...r, info: { ...r.info, champion: true } };
+    expect(partyVoice(champ)).toBeTruthy();
+    expect(partyVoice({ ...r, heroes: [] })).toBeUndefined();
   });
   it('auto-dismiss on Autopilot or at 4×', () => {
     expect(speakerDismissMs(false, 1)).toBeNull();
