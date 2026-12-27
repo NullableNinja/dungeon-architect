@@ -10699,3 +10699,11 @@ Each commit must include at least one new change marker. Include date/time with 
   - **Mergers:** the review, inline.
 - No drawers for the plan or the mergers. Arrange stays one full-screen detail for now.
 - Gates: tsc 0; vitest 3,802 passed; phone e2e 176 passed / 0 failed. [Work log](worklogs/claude/20261227-claude-v1-s3-025.md).
+
+<!-- change: 20261227-claude-v1-s2-023 -->
+### 20261227-claude-v1-s2-023 — S2 board chrome: a stop's tap box the top edge would cut starts at the edge (never over the header)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2). Positioning of tap hit areas only; no art or geometry change. [Work log](worklogs/claude/20261227-claude-v1-s2-023.md).
+
+<!-- change: 20261227-claude-v1-s2-024 -->
+### 20261227-claude-v1-s2-024 — S2: the Dungeons page, board first: one header line, the Office's tools as chips under the board, the Office sheet retired
+- Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's brief (six buildings approved). HomeScreen's board-first branch (S7's file) via I1. Board share 0.606 at 390×844 and 0.480 at 360×640. Gates: tsc 0; vitest 3,704 passed; phone e2e 83 passed; small dungeons-first and pkga 9 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-024.md).
