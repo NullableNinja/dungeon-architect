@@ -95,8 +95,8 @@ export const DEPARTMENT_TOURS: Record<Exclude<FeatureId, 'hire' | 'stations' | '
     { target: '[data-arrange-open]', line: 'Arrange posts: drag a monster onto a post, swap guards or bench them. Undo puts it back.' },
   ],
   town: [
-    { target: '[data-b="elevator"]', line: 'One place at a time. Swipe or tap the arrows to walk; Go in opens it. Dungeons is where raids start.' },
-    { target: '.tw-district', line: 'The Directory lists every place by district, with what is waiting at each.' },
+    { target: '[data-hub="dungeons"]', line: 'Six buildings, one job each. Tap a card to go in; its button does the job here. Raids start at Dungeons.' },
+    { target: '.tw-district', line: 'The Directory lists the six buildings and everything inside each one.' },
   ],
 };
 
