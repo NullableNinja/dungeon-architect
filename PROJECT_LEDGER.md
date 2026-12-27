@@ -11932,3 +11932,8 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr109-sync-001 -->
 ### 20261227-codex-row2-pr109-sync-001 — Reconcile art PR #109
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr109-sync-001.md).
+
+<!-- change: 20261227-codex-row2-board-world-004 -->
+### 20261227-codex-row2-board-world-004 — Row 2 Vault and Sewer board graphics
+- Date: 2026-12-27 UTC. Actor: Codex. Completed Vault Division and Sewer Services board art on `codex/row2-board-vault-sewer-finish` after the approved tile stack.
+- The two full modular kits and classic backdrops follow the exact existing runtime IDs and placement. The six prior reviewed tiles carry through byte-for-byte. The stock validators and processor verified 86 scoped outputs. [Work log](worklogs/codex/20261227-codex-row2-board-world-004.md).
