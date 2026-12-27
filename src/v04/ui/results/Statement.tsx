@@ -12,6 +12,7 @@
  */
 import '../raid/statementFix.css';
 import { ECON_V2 } from '../../engine/econV2';
+import { AUTO_LOCKED_LINE, autoAllowed } from '../../engine/autoplay'; // Tommy: auto only after a clear
 import { readyForNext } from '../../engine/progression';
 import { NextCard } from '../kit';
 import { bestFix } from '../raid/BestFix'; // S2 / R2: the fix is the primary (Q1-001)
@@ -143,17 +144,19 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     return () => clearTimeout(id);
   }, [o, company]);
   const fixFirst = !fixed && nextStaffed && !(autopilot !== 'off' && tooManyLosses) && !!dockFix;
-  const gateOpen = autopilot === 'continue' && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
+  // Tommy (auto only after a clear): on a dungeon not yet cleared, the next raid waits for the player (no countdown).
+  const autoOk = autoAllowed(company, nextN);
+  const gateOpen = autopilot === 'continue' && autoOk && nextStaffed && !tooManyLosses && !leftByHand && !clocked && !fixFirst;
   const [countdown, setCountdown] = useState(gateOpen ? AUTO_NEXT_SECONDS : 0);
   const wasOpen = useRef(gateOpen);
   useEffect(() => { if (gateOpen && !wasOpen.current) setCountdown(AUTO_NEXT_SECONDS); wasOpen.current = gateOpen; }, [gateOpen]);
   const next = (c: CompanyState) => startRaid(settle(dismissOutcome(c)), nextN);
   useEffect(() => {
-    if (autopilot !== 'continue' || !nextStaffed || tooManyLosses || leftByHand || clocked || fixFirst) { setCountdown(0); return; }
+    if (autopilot !== 'continue' || !autoOk || !nextStaffed || tooManyLosses || leftByHand || clocked || fixFirst) { setCountdown(0); return; }
     if (countdown <= 0 || drawerOpen) return; // UI review: never launch a raid over an open drawer
     const t = window.setTimeout(() => { if (countdown === 1) act(c => (c.lastOutcome ? startRaid(autoContinuePrep(settle(dismissOutcome(c)), nextN), nextN) : c), 'card'); setCountdown(countdown - 1); }, 1000);
     return () => window.clearTimeout(t);
-  }, [autopilot, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked, fixFirst]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autopilot, autoOk, countdown, nextStaffed, nextN, act, tooManyLosses, drawerOpen, leftByHand, clocked, fixFirst]); // eslint-disable-line react-hooks/exhaustive-deps
   // Q1-018: while the statement is up, the document never stays scrolled sideways (a coach mark's scrollIntoView did it).
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -175,6 +178,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
     : tooManyLosses ? null /* v1.0 UX pass 2: the LossPause card says why, the one fix and invites hand play */
     : !nextStaffed ? { key: 'staff', text: `staff the new dungeon first${relocateFrom !== null ? ' (one tap: Relocate team)' : ''}.` }
     : fixFirst ? { key: 'fix', text: 'take the fix below first, or start the next raid yourself.' }
+    : !autoOk ? { key: 'frontier', text: AUTO_LOCKED_LINE }
     : null;
   // Q3 perf budget (the lead: under 150 ms at 4× CPU): the Dungeons page mounts as a transition, so React renders it in
   // slices (it builds the board's DOM as it renders) instead of one ~200 ms task on the tap.
@@ -185,7 +189,7 @@ export function Outcome({ company, act, openStations, autopilot, onAutopilot, on
   const ready = useMemo(() => { if (!readyFor) return null; try { const r = readyForNext(readyFor); return r.ready && r.next !== null ? r : null; } catch { return null; } }, [readyFor]);
   const total = raidsToClear(company, o.dungeon);
   return <div className={`v4-screen v5-outcome pa-outcome ${o.won ? 'won' : 'lost'}`} data-pkga="results">
-    {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}><b>Auto-continue paused:</b> {paused.text}</p>}
+    {paused && <p className="v92-auto-banner" role="status" data-auto-paused={paused.key}>{paused.key === 'frontier' ? paused.text : <><b>Auto-continue paused:</b> {paused.text}</>}</p>}
     {stop && clockOut && !clocked && (countdown > 0 ? <StopCue compact reason={stop} onClockOut={clockOut} /> : <StopCue reason={stop} onClockOut={clockOut} supervisors={company.dungeons.some(x => !!x.manager)} />)}
     {clocked && <p className="v92-auto-banner ux2-clocked" role="status">Clocked out. Your shift report waits for you next time.{autopilot === 'continue' ? ' Auto-continue picks up when you start the next raid.' : ''}</p>}
     {pausedCard && <LossPause company={company} o={o} streak={streak} act={act}
