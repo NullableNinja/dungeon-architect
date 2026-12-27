@@ -29,6 +29,34 @@
       "id": "dragon_cfo",
       "file": "dragon_cfo_01.png",
       "batch": "CS2"
+    },
+    {
+      "look": "skeleton_clerk_a_01",
+      "kind": "monster",
+      "id": "skeleton_clerk",
+      "file": "skeleton_clerk_a_01.png",
+      "batch": "CS3"
+    },
+    {
+      "look": "goblin_shaman_a_01",
+      "kind": "monster",
+      "id": "goblin_shaman",
+      "file": "goblin_shaman_a_01.png",
+      "batch": "CS3"
+    },
+    {
+      "look": "orc_union_rep_01",
+      "kind": "monster",
+      "id": "orc_union_rep",
+      "file": "orc_union_rep_01.png",
+      "batch": "CS3"
+    },
+    {
+      "look": "mummy_records_clerk_01",
+      "kind": "monster",
+      "id": "mummy_records_clerk",
+      "file": "mummy_records_clerk_01.png",
+      "batch": "CS3"
     }
   ]
 }

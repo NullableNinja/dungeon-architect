@@ -11943,3 +11943,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-codex-row2-pr100-sync-001 -->
 ### 20261227-codex-row2-pr100-sync-001 — Reconcile art PR #100
 - Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr100-sync-001.md).
+
+<!-- change: 20261227-codex-character-scale-cs3-001 -->
+### 20261227-codex-character-scale-cs3-001 — CS3 true-scale crew
+
+- Date 2026-12-27 UTC. Codex with Career Copy. Continues Tommy’s approved character rollout. Topic `codex/character-scale-cs3` into `claude/v1-a1`.
+- Delivers the existing Goblin Shaman, Skeleton Clerk, Mummy Records Clerk and Orc Union Rep looks as two-pose true-scale masters with baked runtime art. The contact sheet uses the CS1 Knight as the human reference.
+- Canonical validation passed four looks and a 19-look source union of CS1 through CS3. The processor reported zero anomalies. Four outline bakes, the full outline check and both Python art tests passed. [Work log](worklogs/codex/20261227-codex-character-scale-cs3-001.md).
+
+<!-- change: 20261227-codex-row2-pr102-sync-001 -->
+### 20261227-codex-row2-pr102-sync-001 — Reconcile art PR #102
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Combined the character manifest and measurements by look ID. Preserved the approved file scope and asset bytes for this PR. This branch is prepared for the ordered art review. [Work log](worklogs/codex/20261227-codex-row2-pr102-sync-001.md).
