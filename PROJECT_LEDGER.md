@@ -11683,6 +11683,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → DEMO-1.
 - v1-competitor-room, v1-hq-desk, v1-tavern-page and v1-site-visit ×2 now pass with the switches on; no production code changed. [Work log](worklogs/claude/20261227-claude-v1-s5-060.md).
 
+<!-- change: 20261227-claude-v1-s5-061 -->
+### 20261227-claude-v1-s5-061 — S5: K1's building-levels Expand section at the top of the Tavern and Head Office (renders nothing until buildingLevels is on)
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, K1.
+- `BuildingExpand` is placed with building="tavern" and building="headoffice". K1's kit/expand files come in byte-identical from a0e9693f, without K1's held one-primary commit. [Work log](worklogs/claude/20261227-claude-v1-s5-061.md).
+
 <!-- change: 20261227-claude-v1-e9-032 -->
 ### 20261227-claude-v1-e9-032 — entry budget: the hero repair and the Farm credit go lazy (entryJs 574,814 / 575,000 on v1-build 2c8ac234)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; I2's bounce, 441 B over).
