@@ -8,31 +8,30 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { newCompany, type CompanyState } from '../src/v04/engine/company';
 import { BuildingExpand } from '../src/v04/ui/kit/expand/BuildingExpand';
-import { countdownText, registerBuildingLevels, requirementText, timerText, type BuildingLevelsApi, type BuildingLevelRow } from '../src/v04/ui/kit/expand/api';
+import { countdownText, registerBuildingLevels, requirementText, timerText, type BuildingLevelInfo, type BuildingLevelsApi, type UpgradeCheck } from '../src/v04/ui/kit/expand/api';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(async () => { await import('../src/v04/ui/kit/expand/ExpandSection'); }); // the lazy chunk, loaded before the first mount
 afterEach(() => { registerBuildingLevels(null); document.body.innerHTML = ''; vi.useRealTimers(); });
 
-const ROWS: BuildingLevelRow[] = [
-  { level: 1, unlocks: [], cost: 0, timerMs: 0 },
-  { level: 2, unlocks: ['treasury', 'forge'], cost: 400, requires: { clear: 1 }, timerMs: 0 },
-  { level: 3, unlocks: [], cost: 70_000, requires: { clear: 3 }, timerMs: 15 * 60_000 },
-  { level: 4, unlocks: [], cost: 80e6, requires: { clear: 5 }, timerMs: 3_600_000 },
-  { level: 5, unlocks: ['item_audits'], cost: 5e9, requires: { clear: 7 }, timerMs: 4 * 3_600_000 },
+const TRACK: BuildingLevelInfo[] = [
+  { level: 2, unlocks: ['treasury', 'forge'], extras: [], label: 'Treasury, The Forge', cost: 400, requires: { cleared: 1 }, timerMs: 0 },
+  { level: 3, unlocks: [], extras: ['Gear tier 3'], label: 'Gear tier 3', cost: 70_000, requires: { cleared: 3 }, timerMs: 15 * 60_000 },
+  { level: 4, unlocks: [], extras: ['Gear tier 4'], label: 'Gear tier 4', cost: 80e6, requires: { cleared: 5 }, timerMs: 3_600_000 },
+  { level: 5, unlocks: ['item_audits'], extras: [], label: 'Item Audits', cost: 5e9, requires: { cleared: 7 }, timerMs: 4 * 3_600_000 },
 ];
 type Slice = { level: number; upgrading?: { to: number; doneAt: number } };
-function fake(slice: Slice, check: { ok: true } | { ok: false; reason: string } = { ok: true }): BuildingLevelsApi & { started: number; finished: number } {
+function fake(slice: Slice, check: UpgradeCheck = { ok: true }): BuildingLevelsApi & { started: number; finished: number } {
   const f = {
     started: 0, finished: 0,
+    buildingTrack: () => TRACK,
     buildingLevel: () => slice.level,
-    nextBuildingLevel: () => ROWS.find(r => r.level === slice.level + 1) ?? null,
+    buildingUpgrading: () => slice.upgrading ?? null,
+    nextBuildingLevel: () => TRACK.find(r => r.level === slice.level + 1) ?? null,
     canUpgradeBuilding: () => check,
     startBuildingUpgrade: (c: CompanyState) => { f.started++; return c; },
-    buildingLevels: () => ROWS,
-    buildingUpgrade: () => slice.upgrading,
-    finishUpgradeCost: () => 25,
-    finishBuildingUpgrade: (c: CompanyState) => { f.finished++; return c; },
+    buildingSkipCost: () => (slice.upgrading ? 25 : 0),
+    finishBuildingNow: (c: CompanyState) => { f.finished++; return c; },
   };
   return f;
 }
@@ -55,7 +54,8 @@ describe('the Expand section', () => {
     const steps = [...host.querySelectorAll('.k-expand-step')];
     expect(steps).toHaveLength(5);
     expect(host.querySelector('[aria-current="step"]')!.textContent).toMatch(/^Lv 1/);
-    expect(steps[1]!.textContent).toContain('Treasury');
+    expect(steps[0]!.textContent).toBe('Lv 1Open, open');
+    expect(steps[1]!.textContent).toBe('Lv 2Treasury, The Forge');
     expect(steps[1]!.getAttribute('data-step')).toBe('next');
     expect(host.querySelector('h2')!.textContent).toBe('Expand Blacksmith · Lv 1');
   });
@@ -73,11 +73,11 @@ describe('the Expand section', () => {
     expect(api.started).toBe(1);
   });
   it('Upgrade is disabled with the engine’s reason when it cannot run', async () => {
-    registerBuildingLevels(fake({ level: 2 }, { ok: false, reason: 'Needs Dungeon 3 cleared' }));
+    registerBuildingLevels(fake({ level: 2 }, { ok: false, reason: 'requires', line: 'Lv 3 needs Dungeon 3 cleared' }));
     const { host, acts } = await mount();
     const up = host.querySelector<HTMLButtonElement>('[data-expand-upgrade]')!;
     expect(up.getAttribute('aria-disabled')).toBe('true');
-    expect(host.textContent).toContain('Needs Dungeon 3 cleared');
+    expect(host.textContent).toContain('Lv 3 needs Dungeon 3 cleared');
     reactAct(() => up.click());
     expect(acts).toHaveLength(0);
   });
@@ -109,6 +109,6 @@ describe('the Expand section', () => {
   it('the words: timers, countdowns and requirements', () => {
     expect([timerText(0), timerText(15 * 60_000), timerText(3_600_000), timerText(90 * 60_000)]).toEqual(['instant', '15 min', '1 h', '1 h 30 min']);
     expect([countdownText(59_500), countdownText(3_723_000), countdownText(-5)]).toEqual(['1:00', '1:02:03', '0:00']);
-    expect([requirementText({ clear: 3 }), requirementText('Act 2'), requirementText(null)]).toEqual(['Dungeon 3 cleared', 'Act 2', null]);
+    expect([requirementText({ cleared: 3 }), requirementText({ cleared: 0 }), requirementText(null)]).toEqual(['Dungeon 3 cleared', null, null]);
   });
 });
