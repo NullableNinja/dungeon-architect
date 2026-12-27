@@ -13408,3 +13408,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-081 — Q2: v0.36.1 gate rerun with acts on (v1-demo 3b9b5d1b): econ 175/175, ladder 21/21, two-sides+tiers 41/41
 - Date/Actor: 2026-12-27 UTC, Claude (Q2).
 - [Work log](worklogs/claude/20261227-claude-v1-q2-081.md).
+
+<!-- change: 20261227-claude-v1-q2-082 -->
+### 20261227-claude-v1-q2-082 — Q2: building levels re-tune to held gold (lead ruling); LONG green on H1 ecf6dfb4 in both economies and the demo set
+- Date/Actor: 2026-12-27 UTC, Claude (Q2).
+- [Work log](worklogs/claude/20261227-claude-v1-q2-082.md).
