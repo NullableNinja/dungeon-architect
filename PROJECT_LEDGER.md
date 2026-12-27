@@ -13141,3 +13141,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (K1), for the lead and DEMO-1. features.ts is lead-owned (its own commit). There is no `acts` switch. The nav suite is 22/22. The budget follows the switches (8 preview-only chunks).
 - **Gates:** tsc 0. Full vitest with the switches on: 58 failed in 24 other streams' files (list in the work log), 4077 passed; K1's files pass. [Work log](worklogs/claude/20261227-claude-v1-k1-062.md).
 - Two commits: features.ts (lead-owned) first, then the nav and feature tests (v10-navigation opens an established save; v1-features expects the six live).
+
+<!-- change: 20261227-claude-v1-k1-063 -->
+### 20261227-claude-v1-k1-063 — Ledger record for c7ce77ad (the v0.36.1 nav and feature tests), which went in without its own marker
+- Date: 2026-12-27 UTC. Actor: Claude (K1). c7ce77ad changed tests/v10-navigation.test.tsx and tests/v1-features.test.ts as described in k1-062; the ledger guard asked for a unique marker, so this records it. [Work log](worklogs/claude/20261227-claude-v1-k1-062.md).
