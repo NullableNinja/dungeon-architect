@@ -11026,3 +11026,10 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
 - Merged v1-build 2c8ac234, K1 f0810a2d, S4 25c4d234, S3 6a9e0575 and S7 42fc0d00. routes.ts keeps S5's 'tavern' hub row and S3's row 23 as 'hire'. Entry JS gzip 574,481 / 575,000 (519 B headroom).
 - Gates: tsc 0; vitest 3,905 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-033.md).
+
+<!-- change: 20261226-claude-v1-town-049 -->
+### 20261226-claude-v1-town-049 — the hiring move, the rest of S7's half: Mergers and Trial shifts signs, the in-tray's free hire goes to the Mixer
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), per I1's (b) via v1-ui.
+- The Town signs "HR" and "Temp Agency" are now "Mergers" and "Trial shifts" (Directory links under the Monster Mixer). The in-tray's free hire reads "A free hire at the Monster Mixer" and opens Crew.
+- `routes.ts`: Mergers (1 tap, the Mixer card's Merge N) and Trial shifts (2 taps, the sheet opens itself) pass, so their `wrong` notes, todos and stale aliases ("HR", "Temp Agency") are removed.
+- Gates: tsc 0; vitest 3,903 passed; town, a11y, nav-depth and tabs e2e 94/94. [Work log](worklogs/claude/20261226-claude-v1-town-049.md).

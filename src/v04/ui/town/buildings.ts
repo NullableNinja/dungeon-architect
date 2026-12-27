@@ -179,7 +179,7 @@ export const BUILDINGS: readonly Building[] = [
         sub: ready ? 'Claim it before the day ends' : (() => { const j = todaysJobLine(c); return j && !j.done ? `Today’s Job: ${j.text} · ${j.progress} of ${j.target}` : undefined; })(),
         meter: { label: `${claimed} of ${all} jobs claimed`, value: all ? claimed / all : 0 }, frames: { notes: Math.min(3, Math.max(0, all - claimed)) } };
     } },
-  { id: 'mergers', name: 'HR', district: 'main', target: { room: 'crew' }, prepare: () => requestCrew('merge'), feature: 'merging', // opens the merger review
+  { id: 'mergers', name: 'Mergers', district: 'main', target: { room: 'crew' }, prepare: () => requestCrew('merge'), feature: 'merging', // opens the merger review
     state: c => {
       const ready = c.raid ? 0 : autoMergeMonsters(c).merges.length;
       return { status: ready ? `${plural(ready, 'merger')} ready` : 'No mergers ready', count: ready ? `${ready} ready` : undefined, sub: ready ? 'Three of a kind make one stronger' : undefined };
@@ -192,7 +192,7 @@ export const BUILDINGS: readonly Building[] = [
     state: c => { const price = chestPrice(c, 'supply');
       return { status: `Supply Crate · ${abbreviate(price)} gold`, frames: { crates: price > 0 ? Math.min(3, Math.floor(c.gold / price)) : 3 } }; } },
   { id: 'store', name: 'Store', district: 'industrial', target: null, extra: 'store', state: extraState('store') },
-  { id: 'tempagency', name: 'Temp Agency', district: 'industrial', target: { room: 'dungeons' }, prepare: requestTempAgency, feature: 'temp_agency', // opens the Temp Agency
+  { id: 'tempagency', name: 'Trial shifts', district: 'industrial', target: { room: 'dungeons' }, prepare: requestTempAgency, feature: 'temp_agency', // opens the Temp Agency
     state: c => { const f = frontierOf(c); const empty = c.raid?.dungeon === f.n ? 0 : emptyDesks(dungeonOf(c, f.n), c);
       return { status: empty ? `${plural(empty, 'empty post')} at Dungeon ${f.n}` : 'Every post is filled', sub: empty ? 'A temp fills a post for one raid' : undefined }; } },
   { id: 'clinic', name: 'Occupational Health', district: 'industrial', target: null,
