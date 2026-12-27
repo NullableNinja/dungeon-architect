@@ -13428,3 +13428,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-codex-portrait-stages-ps4-001 — PS4 portrait stages for Foundry, The Server Pits, Arcane Tower, The Brand Pit
 - Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps4` into `codex/row2-landscape-4`.
 - Delivered 24 original modular portraits and compiled WebPs with strict floor and seam verification. [Proof sheet](art-source/biome-library/gallery/ps4.webp) · [Work log](worklogs/codex/20261227-codex-portrait-stages-ps4-001.md).
+
+<!-- change: 20261227-codex-portrait-stages-ps5-001 -->
+### 20261227-codex-portrait-stages-ps5-001 — PS5 portrait stages for The Hold Line, Inhuman Resources, The Executive Floor
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/portrait-stages-ps5` into `codex/portrait-stages-ps4`.
+- Delivered 18 original modular portraits and compiled WebPs with strict floor and seam verification. [Proof sheet](art-source/biome-library/gallery/ps5.webp) · [Work log](worklogs/codex/20261227-codex-portrait-stages-ps5-001.md).
