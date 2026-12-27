@@ -156,8 +156,8 @@
      "estimated": true
     },
     "battle": {
-     "floorTop": 0.6152,
-     "floorHeight": 0.3848,
+     "floorTop": 0.6494,
+     "floorHeight": 0.3506,
      "estimated": false
     }
    },
@@ -755,26 +755,26 @@
     "battle": [
      {
       "place": "The Boiler Annex",
-      "floorTop": 0.6152,
-      "floorHeight": 0.3848,
-      "estimated": false
-     },
-     {
-      "place": "The Mop Closet Bullpen",
       "floorTop": 0.6494,
       "floorHeight": 0.3506,
       "estimated": false
      },
      {
-      "place": "The Fuse Room",
-      "floorTop": 0.6143,
-      "floorHeight": 0.3857,
+      "place": "The Mop Closet Bullpen",
+      "floorTop": 0.6367,
+      "floorHeight": 0.3633,
       "estimated": false
      },
      {
-      "place": "Lost Property Cage",
-      "floorTop": 0.5879,
-      "floorHeight": 0.4121,
+      "place": "The Fuse Room",
+      "floorTop": 0.6582,
+      "floorHeight": 0.3418,
+      "estimated": false
+     },
+     {
+      "place": "The Copy Room",
+      "floorTop": 0.6348,
+      "floorHeight": 0.3652,
       "estimated": false
      }
     ],
@@ -844,9 +844,9 @@
       "estimated": false
      },
      {
-      "place": "Main Boiler Floor",
-      "floorTop": 0.6309,
-      "floorHeight": 0.3691,
+      "place": "The Payroll Clock",
+      "floorTop": 0.6377,
+      "floorHeight": 0.3623,
       "estimated": false
      },
      {

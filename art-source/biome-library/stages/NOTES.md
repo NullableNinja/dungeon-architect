@@ -8,6 +8,20 @@ Doc 56 keeps the variant 1 source bytes and floor estimates. The validator check
 - Reviewed the 16 previews at 390 px with two dark unit silhouettes. The deep Lost Property Cage and Steam Manifold keep their visible depth above the open foreground. The three-quarter angles, the management banners and the four distinct Heart rooms remain readable at phone size.
 - The preserved Basement final has its original y660 floor estimate, while the dominant derivative band peaks at y569. Its inspected floor remains open and its source stays unchanged.
 
+### Row 2 · Basement repaint
+
+| Slot | Scene | Floor row | Strongest band |
+|---|---|---:|---:|
+| Battle v1 | Boiler Annex, where the maintenance punch perforates the boiler's slips | 665 | 667 |
+| Battle v2 | Mop Closet Bullpen, where mops get their own workstation | 652 | 652 |
+| Battle v3 | Fuse Room, where a large plug is in the wrong socket | 674 | 675 |
+| Battle v4 | The Copy Room, where a wedged horn jams the staff card copier | 650 | 643 |
+| Final v3 | The Payroll Clock, where the Dungeon Heart feeds payroll slips and coins into drawers | 653 | 653 |
+
+The five 1536 × 1024 opaque masters keep the props above the arena's open floor. The largest strong-edge share on the floor is 0.2311%. The closest of the four room-stage thumbnail pairs differs by 22.88/255. The centered phone crop keeps the copier joke and the Heart's payroll chute in view.
+
+The normal room route can draw any of the four battle slots because it selects scenery by tile index. The title The Copy Room follows room order. Dungeon 1 tile 1 selects the copier backdrop, and its final gate always selects the payroll backdrop. The updated [Basement contact sheet](contact_basement.webp) shows the repaint alongside the retained scenes.
+
 ## SC-2 · Crypt Annex
 
 - New horizons run from y582 to y689. The largest peak offset is 17 px and the strongest floor-edge share is 0.76%. The closest same-kind pair differs by 24.69/255 in mean RGB distance.

@@ -14,8 +14,8 @@
       "place": "The Boiler Annex",
       "camera": "straight",
       "floorBand": {
-        "y": 630,
-        "height": 394,
+        "y": 665,
+        "height": 359,
         "estimated": false
       }
     },
@@ -29,8 +29,8 @@
       "place": "The Mop Closet Bullpen",
       "camera": "straight",
       "floorBand": {
-        "y": 665,
-        "height": 359,
+        "y": 652,
+        "height": 372,
         "estimated": false
       }
     },
@@ -44,8 +44,8 @@
       "place": "The Fuse Room",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 629,
-        "height": 395,
+        "y": 674,
+        "height": 350,
         "estimated": false
       }
     },
@@ -56,11 +56,11 @@
       "variant": 4,
       "file": "basement-battle-v4.webp",
       "existing": false,
-      "place": "Lost Property Cage",
+      "place": "The Copy Room",
       "camera": "deep",
       "floorBand": {
-        "y": 602,
-        "height": 422,
+        "y": 650,
+        "height": 374,
         "estimated": false
       }
     },
@@ -221,11 +221,11 @@
       "variant": 3,
       "file": "basement-boss_final-v3.webp",
       "existing": false,
-      "place": "Main Boiler Floor",
+      "place": "The Payroll Clock",
       "camera": "three_quarter",
       "floorBand": {
-        "y": 646,
-        "height": 378,
+        "y": 653,
+        "height": 371,
         "estimated": false
       }
     },

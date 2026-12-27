@@ -11899,3 +11899,13 @@ Each commit must include at least one new change marker. Include date/time with 
     - #98 CS1: the paladin is redesigned;
     - #96: superseded by CS + trueScale, and it conflicts with art05.
 - Evidence: all validators PASS on the integrated scratch tree. Bundle: entry +264 B (571,904 / 575,000), and the art stays lazy. Captures are in `worklogs/claude/20261227-claude-v1-a1-033-shots/`. [Work log](worklogs/claude/20261227-claude-v1-a1-033.md).
+
+<!-- change: 20261227-codex-row2-basement-001 -->
+### 20261227-codex-row2-basement-001 — Row 2 production art for Basement room battles and Dungeon Heart
+- Date: 2026-12-27 UTC. Actor: Codex. Branch: `codex/row2-basement-backgrounds` into `claude/v1-a1`. Tommy's approved papercraft production rollout.
+- Repainted all four ordinary Basement stage slots and final v3. The jammed copier occupies the Copy Room stage and the payroll time clock anchors Dungeon 1's final fight. The other rooms depict maintenance, custodial work and fuse repair.
+- The processor emitted five 960 × 640 runtime WebPs and updated their floor and place metadata. The Basement scene validator passed all 16 slots. The sampled first-session seeds exercised all four ordinary slots. Review uses the refreshed contact sheet and the [work log](worklogs/codex/20261227-codex-row2-basement-001.md).
+
+<!-- change: 20261227-codex-row2-pr97-sync-001 -->
+### 20261227-codex-row2-pr97-sync-001 — Reconcile art PR #97
+- Date: 2026-12-27 UTC. Actor: Codex. Reconciled the ledger and preserved both histories. Preserved the approved file scope and asset bytes for this PR. Claude’s recorded visual changes still apply. [Work log](worklogs/codex/20261227-codex-row2-pr97-sync-001.md).
