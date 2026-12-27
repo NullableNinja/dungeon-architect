@@ -10646,3 +10646,14 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s3-026 -->
 ### 20261227-claude-v1-s3-026 — merge `claude/v1-build` (ea5b243d) into `claude/v1-s3`
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-026.md).
+
+<!-- change: 20261227-claude-v1-s3-027 -->
+### 20261227-claude-v1-s3-027 — rooms.ts: the mixer alias; hiring links go to the Monster Mixer; routes rows flipped (lead-owned, small)
+- Date: 2026-12-27 UTC. Actor: Claude (stream S3), at the lead's request.
+- **rooms.ts:**
+  - `ROOM_ALIAS { blacksmith, mixer }` with `MIXER`;
+  - `LEGACY_TAB.hire` now opens the crew room (every "hire" link goes to the Mixer);
+  - the Tavern line is "Adventurers and rival firms";
+  - the A to Z and HQ rows follow.
+- V04App gives the Tavern `onGo`.
+- **routes.ts:** row 23 is the Tavern (the adventurers' place). Hiring, contracts and vouchers move to the Mixer, Careers loses its todo, and Mergers and trial shifts wait only on the Town signs (S7). [Work log](worklogs/claude/20261227-claude-v1-s3-027.md).

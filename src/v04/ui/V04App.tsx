@@ -513,7 +513,7 @@ export function V04App() {
   const fix = () => {
     const f = defendNow.fix;
     if (!f) return;
-    if (f.kind === 'hire') { go({ room: 'hire' }); return; }
+    if (f.kind === 'hire') { go({ room: 'crew' }); return; } // v1.0 S3: hiring is the Monster Mixer's Recruit section
     act(c => runFix(c, f, Date.now()), 'level');
   };
   const today = localDateKey(new Date(clock));
@@ -579,7 +579,7 @@ export function V04App() {
       {room === 'competitor' && <CompetitorScreen company={company} act={act} />}{/* S5: Competitor Analysis, its own room (Tommy) */}
       {room === 'notices' && <NoticeBoardScreen company={company} act={act} today={today} onShow={showMe} onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }} />}{/* S6: the Notice Board (six buildings) */}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
-      {room === 'hire' && <TavernScreen company={company} act={act} />}
+      {room === 'hire' && <TavernScreen company={company} act={act} onGo={go} />}
       </Suspense>
     </div>
     {/* v0.10: frequent free jobs sit right above Defend. HQ lists them all under "To do now"; on Dungeons the goals

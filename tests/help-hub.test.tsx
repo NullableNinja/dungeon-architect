@@ -99,7 +99,7 @@ describe('What should I do next?', () => {
     expect(a.more.some(m => /Mini-boss room/.test(m.text))).toBe(false); // said once
     expect(whatNext(after, NOW, TODAY).step!.text).not.toMatch(/Mini-boss room/); // the loop is broken
   });
-  it('without anyone who can move, it says to hire (Tavern), never a move that empties a room', () => {
+  it('without anyone who can move, it says to hire (Monster Mixer), never a move that empties a room', () => {
     let c = newCompany('s6-loop2', 0);
     const [m1, m2, m3] = c.monsters.map(m => m.uid);
     const rooms = Object.keys(c.dungeons[0]!.rooms).map(Number);
@@ -110,7 +110,7 @@ describe('What should I do next?', () => {
       expect(d.bosses.mini.length).toBeGreaterThan(0); expect(d.bosses.mid.length).toBeGreaterThan(0); expect(d.bosses.final.length).toBeGreaterThan(0);
     } else {
       expect(a.step!.text).toMatch(/^Hire/);
-      expect(stepTarget(a.step!)).toEqual({ room: 'hire' });
+      expect(stepTarget(a.step!)).toEqual({ room: 'crew' }); // v1.0 S3: hiring is the Monster Mixer's Recruit section
     }
     const free = c.tavern.candidates.findIndex((t, k) => hireCostFor(c, t, tavernRarities(c)[k]) === 0);
     const hired = hire(c, free);
@@ -185,7 +185,7 @@ describe('What should I do next?', () => {
     runStep(apply, h);
     expect(acts).toHaveLength(1); expect(gone).toHaveLength(0);
     runStep({ id: 'free-hire', text: 'Hire', why: '', cost: 'Free', free: true, go: { tab: 'hire' } }, h);
-    expect(gone).toEqual([{ room: 'hire' }]);
+    expect(gone).toEqual([{ room: 'crew' }]); // v1.0 S3: a free hire goes to the Monster Mixer
     runStep({ id: 'briefing', text: 'Claim', why: '', cost: 'Free', free: true, go: { briefing: true } }, h);
     expect(gone.at(-1)).toEqual({ room: 'hq', sheet: 'briefing' });
     runStep({ id: 'collect', text: 'Collect all', why: '', cost: 'Free', free: true, go: { collect: true } }, h);
