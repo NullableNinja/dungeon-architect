@@ -19,6 +19,7 @@ import { artIdOf, standsIn, BUILDINGS, buildingLabel, DISTRICTS, facadeOf, partM
 import { TAVERN_ACT1, duringFirstDungeon, HUB, hubCards, hubShown, trainMax, trainMaxCost, type HubCard } from '../src/v04/ui/town/hub';
 import { claimBriefing, noticesSummary } from '../src/v04/ui/notices/summary';
 import { blacksmithCard } from '../src/v04/ui/blacksmithCard';
+import { BUILDING_IDS, buildingCardLine, buildingLevel, canUpgradeBuilding, newBuildings, nextBuildingLevel } from '../src/v04/engine/buildings';
 import { resetTownMemory, TownScreen } from '../src/v04/ui/town/TownScreen';
 import { overlays } from '../src/v04/ui/shell/overlay';
 import type { NavTarget } from '../src/v04/ui/rooms';
@@ -32,10 +33,6 @@ const TODAY = '2026-12-25';
 const shownOf = (c: CompanyState, now = 0) => hubShown(c, hubCards(c, now, TODAY));
 const ids = (c: CompanyState, now = 0) => shownOf(c, now).map(h => h.id);
 const hub = (c: CompanyState, id: string, now = 0): HubCard => hubCards(c, now, TODAY).find(h => h.id === id)!;
-
-// v0.36.1: the walkthrough and the acts (live) gate the Town by beat and act (tests/v1-intro-*, tests/v1-acts*); this file guards the Town's own rules, so both are pinned off.
-beforeEach(() => { setFeature('intro', false); setFeature('acts', false); });
-afterEach(() => { setFeature('intro', null); setFeature('acts', null); });
 
 describe('the place table (town-d, LANGUAGE §2)', () => {
   it('13 places, the 4 feature places and Competitor Analysis in three districts, in street order, with one name each', () => {
@@ -208,7 +205,6 @@ describe('the six buildings (the case study, Tommy 2026-12-27)', () => {
     }
   });
   it('during Dungeon 1 a closed building is hidden; after it, every building shows (closed ones fenced)', () => {
-    setFeature('intro', true); // DEMO-1 merge: E6 pins the file's intro off; S7's case checks the walkthrough's Town, so it turns intro on
     const c = newPlayerCompany('town-d1');
     expect(duringFirstDungeon(c)).toBe(true);
     expect(ids(c)).toEqual(['dungeons']); // v0.36.1: the walkthrough (`intro`) is live; a new company's Town is Dungeons alone until b4
@@ -359,6 +355,33 @@ describe('the Town screen', () => {
       expect(document.querySelector('.tw-card[data-hub="tavern"] .tw-st')!.textContent).toBe(TAVERN_ACT1);
       expect(dir().querySelector('[data-go="tavern"]')!.classList.contains('is-locked')).toBe(true);
     } finally { setFeature('acts', null); }
+  });
+  it('building levels (docs/92): with the switch on, each card shows "Lv N" and H1\'s next-unlock line; a ready level-up is the card action', () => {
+    const now = Date.now();
+    const base = load('3h');
+    const c = { ...base, gold: 1e12, buildings: newBuildings() } as CompanyState; // rich: every met requirement is affordable
+    setFeature('buildingLevels', true);
+    try {
+      const acts: ((x: CompanyState) => CompanyState)[] = [];
+      render(c, () => {}, (fn => { acts.push(fn as never); }) as Act, now);
+      const card = (id: string) => document.querySelector(`.tw-card[data-hub="${id}"]`)!;
+      expect(card('blacksmith').querySelector('.tw-lv')!.textContent).toBe('Lv 1'); // the sign on the thumbnail
+      const line = card('blacksmith').querySelector('.tw-lvline')!.textContent!;
+      expect(line).toBe(buildingCardLine(c, 'blacksmith', now).replace(/^Lv \d+ (?:→|·) /, '').replace(/ · [^·]+ gold$/, '')); // H1's words, minus the sign's "Lv 1" and the price the Expand button carries
+      expect(card('dungeons').querySelector('.tw-act')!.textContent).toMatch(/^(Defend|Resume)$/); // the lead: Defend leads on Dungeons
+      // Blacksmith Lv 2 needs Dungeon 1 cleared (the 3 h save has it): ready, so it is the card's one tap
+      expect(canUpgradeBuilding(c, 'blacksmith', now).ok).toBe(true);
+      const btn = card('blacksmith').querySelector<HTMLButtonElement>('.tw-act')!;
+      expect(btn.textContent).toMatch(/^Expand · /);
+      reactAct(() => { btn.click(); });
+      expect(buildingLevel(acts.at(-1)!(c), 'blacksmith')).toBe(2); // instant level (docs/92: 400 g, instant)
+      // a level whose requirement is missing says so, and keeps the card's own action
+      const notYet = BUILDING_IDS.find(id => { const n = nextBuildingLevel(c, id); return n && !canUpgradeBuilding(c, id, now).ok; });
+      if (notYet) expect(card(notYet).querySelector('.tw-lvline')!.textContent).toMatch(/needs Dungeon \d+ cleared|expanding/);
+    } finally { setFeature('buildingLevels', null); }
+    reactAct(() => root.unmount()); root = createRoot(host); // the switch is fixed for a build; a fresh mount reads it
+    render(c, () => {}, undefined, now);
+    expect(document.querySelector('.tw-lv')).toBeNull(); // switch off: nothing
   });
   it('E9 leapfrog (preview): the clearance line has its place over the cards only while the switch is on', () => {
     setFeature('leapfrog', false);

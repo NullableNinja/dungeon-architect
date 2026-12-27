@@ -13476,6 +13476,7 @@ Each commit must include at least one new change marker. Include date/time with 
 - The card badge sits at left 10 px, on the thumbnail. At 18 px, after -058's narrower thumbnail, it overlapped "Tavern" and "Dungeons".
 - -060's work log said today's facades are 30–90 KB; they are 30–170 KB.
 - Confirmed with A1's processed art (claude/v1-a1 05e767d9, mixer 157+50 KB): the Mixer facade draws on the Town at 390×844, and the Store card shows in the preview build (`?features` is preview/test only by design). [Work log](worklogs/claude/20261226-claude-v1-town-061.md).
+
 <!-- change: 20261227-claude-v1-k1-059 -->
 ### 20261227-claude-v1-k1-059 — One red primary per screen: GO publishes its task, pages demote duplicates (`usePagePrimary`), GO turns neutral beside a different page primary
 - Date: 2026-12-27 UTC. Actor: Claude (K1), the lead's ruling with S2 via I1. The Town applies it; S2 applies it on the Statement. New e2e `k1-one-primary` (the Town has one red primary; the statement is an expected failure until S2) and the `redPrimaries` helper in session.mjs.
@@ -13710,3 +13711,22 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-k1-069 -->
 ### 20261227-claude-v1-k1-069 — The Directory's A to Z locked rows pass contrast (the faded opacity removed; tokens only)
 - Date: 2026-12-27 UTC. Actor: Claude (K1), at the lead's request. `.v10-index-row.locked` dropped `opacity: .8` (3.81:1 → the token's own contrast); new e2e `k1-index-contrast` (it fails on the old CSS). [Work log](worklogs/claude/20261227-claude-v1-k1-069.md).
+
+<!-- change: 20261226-claude-v1-town-066 -->
+### 20261226-claude-v1-town-066 — merge `claude/v1-h1` 4651e346 (H1's building-levels engine) into `claude/v1-town`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction to build the Town side on H1's engine.
+- Union conflicts with E6's acts on four files, all keeping both sides:
+  - `features.ts`: `leapfrog: true`, `acts: P` and `buildingLevels: P`;
+  - `newPlayer.ts`: both imports;
+  - `save.ts`: the destructure takes `acts` and `buildings`;
+  - `V04App.tsx` (lead-owned): `finishBuildingUpgrades(…actsSync(introSync(…)))`.
+- Gates: tsc 0. [Work log](worklogs/claude/20261226-claude-v1-town-066.md).
+
+<!-- change: 20261226-claude-v1-town-067 -->
+### 20261226-claude-v1-town-067 — Building levels on the Town read H1's engine: "Lv N" sign, H1's next-unlock line, Expand as the card action
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's go once H1 4651e346 landed.
+- **Source:** `town/levels.ts` reads H1's engine directly, while `buildingsOn()`: `buildingLevel`, `buildingCardLine`, `canUpgradeBuilding`, `startBuildingUpgrade`. It replaces -065's registry read; the engine isn't registered with K1's registry, which is I2's integration.
+- **Card:** a "Lv N" sign on the thumbnail and H1's line, two lines, without the sign's "Lv N". The status drops to one line.
+- **Action:** a ready level-up is the card's "Expand · price", except on Dungeons, where Defend or Resume leads (the lead's ruling).
+- **town.e2e in preview:** Expand comes before Equip best, and the Notice Board is open in D1 at Head Office Lv 1.
+- **Gates:** tsc 0; town 32/32 on H1's real engine; town e2e 6/6 live and in preview; town and a11y e2e live 20/20. Not mine: preview a11y "Everything, A to Z" locked-row contrast (S6), and H1's own rollout test against the v0.36.1 flip. [Work log](worklogs/claude/20261226-claude-v1-town-067.md).
