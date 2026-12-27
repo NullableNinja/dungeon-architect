@@ -10346,3 +10346,8 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-nav-inventory-001 — Navigation inventory (72 features, tap depths) committed for the route-table test
 - Date: 2026-12-27 UTC. Actor: Claude (lead). A read-only code audit of claude/v1-build 2cd23e27 (normal build) that the navigation case study rests on: what the game opens to, the bar, all 72 features with their shortest path, tap depth, kind and file:line, nesting hot spots, duplicate routes and name drift.
 - Added as docs/qa/v1/nav-inventory-2026-12-26.md so Q3's route table (tests/nav-routes.ts) can reconcile row by row. Docs only. [Work log](worklogs/claude/20261227-claude-nav-inventory-001.md).
+
+<!-- change: 20261227-claude-demo1-038 -->
+### 20261227-claude-demo1-038 — demo: merge the lead's navigation docs (Doc 43 decisions, nav inventory) from claude/v1-build
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Merged claude/v1-build @ a5fdd43f (docs and ledger only). Still held: S7 b8a19491 and S3 e6456aee (navigation Phase 1; the lead's word asked), K1 c3ce9d10.
+- Evidence: tsc 0; no source change, so f5d31733's vitest (3709 passed, 0 failed) and smoke stand. [Work log](worklogs/claude/20261227-claude-demo1-038.md).
