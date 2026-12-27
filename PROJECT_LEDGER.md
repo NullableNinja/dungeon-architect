@@ -14433,3 +14433,63 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v0362-live-001 — v0.36.2 verified live
 - Date: 2026-12-27 (America/Chicago); actor: Claude; task: V0.36.2 release verification, branch claude/focused-ptolemy-0g8hln.
 - GitHub Pages served gh-pages a6fce097 (bundle index-B4TjE0Ic.js) after 80 s. Live phone smoke: 2 failed 193 passed 2 passed .
+
+<!-- change: 20261227-claude-v1-a1-044 -->
+### 20261227-claude-v1-a1-044 — A1: the Town Events shredder runs only while rewards wait
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), at S7's request. Branch `claude/v1-a1`, on top of 6119da1b.
+- `PART_MOTION.shred = { motion: 'busy' }` (S7's buildings.ts, one entry); new test tests/a1-town-events.
+- claude/v1-town is not merged into the art branch: its hub.ts and test merge cleanly (git merge-tree), so the integrators combine them. S7 adds the compact-Town label to compact.json, which exists only on its branch.
+- Evidence: 33 tests pass; tsc 0. [Work log](worklogs/claude/20261227-claude-v1-a1-044.md).
+
+<!-- change: 20261227-codex-row2-v1-icons-r2g3-001 -->
+### 20261227-codex-row2-v1-icons-r2g3-001 — R2G3 clean v1 scrapbook icons
+- Date: 2026-12-27 UTC. Actor: Codex. Replaced the fourteen double-exposed icons and the smeared thread from held #157 with a fresh art-only topic on A1 34d1708c.
+- Stock validation and compilation passed. All 21 reviewed #157 runtime images remain byte-identical, and all corrected assets keep their original IDs and runtime canvases. [Work log](worklogs/codex/20261227-codex-row2-v1-icons-r2g3-001.md).
+
+<!-- change: 20261227-codex-row2-v04-fit-to-frame-001 -->
+### 20261227-codex-row2-v04-fit-to-frame-001 — Restore the v0.4 fallback sprite footprint
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/row2-v04-fit-to-frame` from A1 `34d1708c`. R2G4 replaces held #146.
+- Verified all 19 fallback sprites at the original fit-to-frame size, centered and aligned to their old feet, and all six approved #146 backgrounds byte for byte. Stock processor and full outline checks passed. [Work log](worklogs/codex/20261227-codex-row2-v04-fit-to-frame-001.md).
+
+<!-- change: 20261227-codex-r2g-stamps-001 -->
+### 20261227-codex-r2g-stamps-001 — Brighten the CONFIDENTIAL and PAST DUE ink stamps
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/r2g-stamps`.
+- 2 stock UI WebPs; unchanged stamp footprints. Stock processor, source validator and outline check passed.
+- [Work log](worklogs/codex/20261227-codex-r2g-stamps-001.md) and [before/after contact](docs/proposals/row2-art/r2g-stamp-contact.webp).
+
+<!-- change: 20261227-codex-r2g-162-001 -->
+### 20261227-codex-r2g-162-001 — Rebuild the approved Site Visit agents, rivals and doors on A1
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/r2g-162`.
+- 63 rebuilt WebPs; 48 outline entries. Stock processor, source validator and outline check passed.
+- [Work log](worklogs/codex/20261227-codex-r2g-162-001.md) and [before/after contact](docs/proposals/row2-art/r2g-162-contact.webp).
+
+<!-- change: 20261227-codex-r2g-152-001 -->
+### 20261227-codex-r2g-152-001 — Rebuild the approved Site Visit cards and event rooms on A1
+- Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/r2g-152`.
+- 83 rebuilt WebPs; 2 outline entries. Stock processor, source validator and outline check passed.
+- [Work log](worklogs/codex/20261227-codex-r2g-152-001.md) and [before/after contact](docs/proposals/row2-art/r2g-152-contact.webp).
+
+<!-- change: 20261227-codex-row2-wide-context-001 -->
+### 20261227-codex-row2-wide-context-001 — R2G1 Site Visit wide rooms
+- Date: 2026-12-27 UTC. Actor: Codex. Branch `codex/row2-wide-context`. Ready for review under Doc 94 §R2G1.
+- Reviewed the existing A1 art for 75 wide Site Visit panels. Added local work equipment to eleven lower-wall pockets. The other 64 panels retain their source and runtime bytes. The original cubicles, switchboard, night-window telescope and warm furnace remain visible in their rooms.
+- The official processor encoded eleven registered stage images. The full Competitor Analysis validator, 90-stage strict portrait validator and outline check passed. See the [75-panel before/after contact sheet](docs/proposals/row2-art/r2g1-wide-context.webp) and the [per-panel review and work log](worklogs/codex/20261227-codex-row2-wide-context-001.md).
+
+<!-- change: 20261227-claude-v1-a1-045 -->
+### 20261227-claude-v1-a1-045 — A1: ChatGPT's R2G fixes merged: #178 wide fallback, #174/#176 Site Visit restacks, #173 stamps, #175 v0.4 sprites, #177 v1 icons
+- Date: 2026-12-27 UTC. Actor: Claude (stream A1), on Tommy's direct instruction relayed by the lead. Branch `claude/v1-a1`, on top of 34d1708c / 6119da1b (not rewritten). **Not published; held for Tommy.** #169–#172 are not touched.
+- All six pass the docs/94 R2G checks:
+  - #178 keeps each panel's scene and palette (11 panels furnished);
+  - #174 and #176 carry only their own commit (art identical to the reviewed #152 and #162);
+  - #173's stamps are bright and legible;
+  - #175's 19 sprites are back at 0.77 of the cell, cleric unchanged;
+  - #177's 15 icons are single and clean.
+- Evidence:
+  - ledger union: 1,930 markers;
+  - processor: no anomalies; bake --check 667/667;
+  - every validator PASS (strict where offered; PS1–PS5 strict);
+  - tsc 0; vitest 4,312 passed, 0 failed;
+  - phone e2e: 192 passed, with 1 flaky a11y target-size failure that passes 3/3 on re-run; 360×740 96 passed;
+  - bundle: entry 558,388 / 575,000, liveJs 831,215 / 950,000, allJs 958,313 / 1,100,000;
+  - captures: `worklogs/claude/20261227-claude-v1-a1-045-shots/`.
+  - [Work log](worklogs/claude/20261227-claude-v1-a1-045.md).
