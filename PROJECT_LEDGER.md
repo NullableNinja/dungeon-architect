@@ -10513,6 +10513,16 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Held back: v1-e9 @ 956eeeda.** v04-battle and v04-economy-curves fail to load (TDZ at stats.ts coreMultiplier/CORES), on E9's branch too; with it, the entry JS goes over budget (582,350).
 - Evidence: tsc 0; vitest 3798 passed, 0 failed; preview build OK; smoke clean; the Board Meeting tab opens. [Work log](worklogs/claude/20261227-claude-demo1-041.md).
 
+<!-- change: 20261227-claude-h1-022 -->
+### 20261227-claude-h1-022 — nextTask: the one next-task engine behind GO (Now card wired; What-next and the fix dock to follow)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's approved navigation case study.
+  - `engine/nextTask.ts`: `nextTask(c, now, today, max = 3): Task[]`. `Task` extends NextStep with `title`, `sub` and `tier`.
+  - Ranked: resume a raid · the loss fix (`lossFix`) · on Risky (an empty boss room or Long odds) a free power fix, else the best fix · claimables (Collect, Briefing, Case Files, promotion) · upgrades (free power, the Branch buy that pays back soonest, the best paid fix) · `Defend <dungeon>` (go `{ defend: true }`).
+  - Cached per state, and never cached from unfinished odds reads.
+  - `uxNextTask` (ui/ux2/nowSteps.ts) adds the Now card's batching; the Now card reads it.
+  - `branchTask` and `relocateStep` are now the engine's (whatNext and the Now card call them). runStep and the Now card run `{ resume }` and `{ defend }` through one Defend handler (`setDefendHandler`).
+  - Bundle: `strengthNote` moved to `engine/strengthNote.ts` (only the lazy statement reads it) and the odds budget code was compacted. The entry JS is 574,976 / 575,000 gzip; v1-build is 572,636.
+- Evidence: tests/h1-next-task.test.ts (all 31 golden saves: tier order, unique, every apply runs, cached; plus the rules); tsc 0; vitest 3845 passed; LONG 62 passed; e2e both sizes 176 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-h1-022.md).
 <!-- change: 20261227-claude-v1-s3-022 -->
 ### 20261227-claude-v1-s3-022 — merge `claude/v1-town` (b8a19491: S7's Town open requests, over current v1-build) into `claude/v1-s3`
 - Date: 2026-12-27 UTC. Actor: Claude (stream S3). S7 asked for this so S3 can read `takeCrewRequest` and `takeTempAgencyRequest`. The ledger conflicts were resolved by keeping both sides, with duplicates removed. No code conflict. [Work log](worklogs/claude/20261227-claude-v1-s3-022.md).
@@ -10530,16 +10540,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - Merged claude/v1-build (79a7443c) and S3 (4926b56e). Dropped S6's 036d6678 before pushing: it needs its routes.ts rows. Removed a stray i1-028 fragment from the ledger. K1's c3ce9d10 is still held.
 - Gates: tsc 0; vitest 3,801 passed, 0 failed; e2e phone + small 176 passed, 0 failed, 2 skipped; a11y ×3 42 passed. [Work log](worklogs/claude/20261227-claude-v1-i1-030.md).
 
-<!-- change: 20261227-claude-h1-022 -->
-### 20261227-claude-h1-022 — nextTask: the one next-task engine behind GO (Now card wired; What-next and the fix dock to follow)
-- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling on Tommy's approved navigation case study.
-  - `engine/nextTask.ts`: `nextTask(c, now, today, max = 3): Task[]`. `Task` extends NextStep with `title`, `sub` and `tier`.
-  - Ranked: resume a raid · the loss fix (`lossFix`) · on Risky (an empty boss room or Long odds) a free power fix, else the best fix · claimables (Collect, Briefing, Case Files, promotion) · upgrades (free power, the Branch buy that pays back soonest, the best paid fix) · `Defend <dungeon>` (go `{ defend: true }`).
-  - Cached per state, and never cached from unfinished odds reads.
-  - `uxNextTask` (ui/ux2/nowSteps.ts) adds the Now card's batching; the Now card reads it.
-  - `branchTask` and `relocateStep` are now the engine's (whatNext and the Now card call them). runStep and the Now card run `{ resume }` and `{ defend }` through one Defend handler (`setDefendHandler`).
-  - Bundle: `strengthNote` moved to `engine/strengthNote.ts` (only the lazy statement reads it) and the odds budget code was compacted. The entry JS is 574,976 / 575,000 gzip; v1-build is 572,636.
-- Evidence: tests/h1-next-task.test.ts (all 31 golden saves: tier order, unique, every apply runs, cached; plus the rules); tsc 0; vitest 3845 passed; LONG 62 passed; e2e both sizes 176 passed, 2 skipped. [Work log](worklogs/claude/20261227-claude-h1-022.md).
 <!-- change: 20261227-claude-v1-e9-017 -->
 ### 20261227-claude-v1-e9-017 — rival ladder: the `rivalLadder` switch and `CompanyState.rivalLadder` (lead-owned files, separate commit)
 - Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`; Tommy's request via the lead).
@@ -10798,6 +10798,15 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-k1-028 — K1: the GO bar on claude/v1-k1 (merge of claude/v1-k1-gobar after the six-tab revert); gates
 - Date: 2026-12-27 UTC. Actor: Claude (K1), per the lead. The `goBar` switch stays preview-only.
 - **Gates:** tsc 0 and vitest 3715 passed, 0 failed (identical src and tests at 263470ad); build 0; phone e2e 83 passed, 1 skipped; small 360×640 83 passed, 1 skipped. [Work log](worklogs/claude/20261227-claude-v1-k1-028.md).
+
+<!-- change: 20261227-claude-h1-023 -->
+### 20261227-claude-h1-023 — odds: the lead's ruling on h1-020 vs S2's 146cca23 (one live-read design: engine-queued, no generator)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Lead's ruling: H1 owns odds; h1-020's design wins over S2's sliced generator. Merged `claude/v1-demo` ea5b243d.
+  - `engine/odds.ts`: `raidOddsStep(c, steps = 0)` returns the read for the raid as it stands once built, else the raid's newest finished read (at the doors, Defend's own). An unbuilt read is queued for the engine's idle pump, which moves `oddsVersion` when it is in. S2's `peekRaidOddsLive`/`primeRaidOddsLive` are gone; `oddsSim`/`oddsOf` are kept (cells use them).
+  - `ui/raid/odds.ts` (S2's file, by the ruling): `nextGateRead` is synchronous again (the room read cached per fight state, the whole-raid odds from `raidOddsStep(c, 0)`, no scratch raid in a render); the `nextGateReadChunks` generator is removed.
+  - `RaidView.tsx` HudAlarm: the read is a memo on the deferred company and `useOddsVersion()` (the chip repaints once the read is in); S2's idle slice loop is removed.
+  - Tests: S2's "slices sum to the live read" test is kept. S2's generator test is replaced by the same claim for this design (no scratch raid in the render; idle time builds the read; it equals the summed scratch raids).
+- Evidence: tsc 0; vitest 3888 passed (bundle budget included); perf-budget 20 h at 4× CPU, 9 runs: 63–140 ms (all ≤ 150). Phone e2e: the same 68 failures as a clean ea5b243d (inherited from v1-demo), none new. [Work log](worklogs/claude/20261227-claude-h1-023.md).
 <!-- change: 20261227-claude-v1-q3-013 -->
 ### 20261227-claude-v1-q3-013 — route table: the Notice Board gets its building row (replaces DEMO-1's NOT_A_PLACE workaround)
 - Date: 2026-12-27 UTC. Actor: Claude, stream Q3. Follows DEMO-1's merge fix 9be550b8.
@@ -10908,6 +10917,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - The fix: noticesSummary, claimBriefing and comingUp move to src/v04/ui/notices/summary.ts, which imports engine modules only. notices.ts re-exports them and keeps tipOfTheDay, the only read that needs help/.
 - New test: summary.ts imports only from ../../engine/.
 - Gates: tsc 0; v1-notice-board 7 passed. [Work log](worklogs/claude/20261227-claude-s6-042.md).
+<!-- change: 20261227-claude-v1-i1-031 -->
+### 20261227-claude-v1-i1-031 — I1: six buildings integrated: v1-build ea5b243d, K1 GO bar, S7 Town hub, S4 Blacksmith, S3 Mixer, S2 Dungeons, S6 sweep; H1 and S5 held for conflicts
+- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
+- Merged v1-build ea5b243d, K1 40c34313, S7 e0b769f6, S4 b7eb3c8e, S3 413e0a69, S2 a93b9b2b and S6 d3a27564. H1 39dd11a1 is held (raid/odds.ts design conflict with S2). S5 16ac33f0 is held (7-file conflict; S5 is merging the tip).
+- Gates: tsc 0; vitest 3,848 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; entry JS 573,727 / 575,000 gzip. [Work log](worklogs/claude/20261227-claude-v1-i1-031.md).
+
+<!-- change: 20261227-claude-v1-s5-040 -->
+### 20261227-claude-v1-s5-040 — S5: `visitReadyToFile(c)` for H1's next task ("File the report")
+- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → H1, I1.
+- A light export in engine/siteVisitSave.ts. The Competitor Analysis section reads the same check.
+- Gates: tsc 0; the targeted suites passed (39). [Work log](worklogs/claude/20261227-claude-v1-s5-040.md).
+
 <!-- change: 20261227-claude-s6-043 -->
 ### 20261227-claude-s6-043 — S6: merge H1 h1-022 (nextTask, a67f8ab2) and v1-build 46859ae9; What-next reads the one next-task engine
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → I1, H1, DEMO-1.
@@ -10955,12 +10976,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - New src/v04/ui/help/HubSheet.tsx holds HelpHub, NextCard, the Wait bar, hub.css and the lazy HubMore. HelpMenu.tsx keeps only the HUD button, the drawer and the lazy Where did it go? sheet. The sheet is prefetched on idle after mount, and again on pointerdown.
 - Entry JS gzip: 574,700 → 573,775 (−925 B; −1,201 B since H1's 574,976). I estimated 2–3 KB; the answer's whatNext stays in the entry through K1's GoBar.
 - Gates: tsc 0; vitest 282 files, 3898 passed, 0 failed; perf-budget-bundle passes. [Work log](worklogs/claude/20261227-claude-s6-044.md).
-
-<!-- change: 20261227-claude-v1-i1-031 -->
-### 20261227-claude-v1-i1-031 — I1: six buildings integrated: v1-build ea5b243d, K1 GO bar, S7 Town hub, S4 Blacksmith, S3 Mixer, S2 Dungeons, S6 sweep; H1 and S5 held for conflicts
-- Date: 2026-12-27 UTC. Actor: Claude (I1). Branch `claude/v1-ui`, to the lead.
-- Merged v1-build ea5b243d, K1 40c34313, S7 e0b769f6, S4 b7eb3c8e, S3 413e0a69, S2 a93b9b2b and S6 d3a27564. H1 39dd11a1 is held (raid/odds.ts design conflict with S2). S5 16ac33f0 is held (7-file conflict; S5 is merging the tip).
-- Gates: tsc 0; vitest 3,848 passed, 0 failed; e2e phone + small 178 passed, 0 failed, 2 skipped; a11y ×3 42 passed; entry JS 573,727 / 575,000 gzip. [Work log](worklogs/claude/20261227-claude-v1-i1-031.md).
 
 <!-- change: 20261227-claude-v1-s2-025 -->
 ### 20261227-claude-v1-s2-025 — Route table: the Dungeons page's chips (Supervisors, Chair, Divisions at 2 taps; the Office sheet retired)
@@ -11043,12 +11058,6 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v1-s2-028 -->
 ### 20261227-claude-v1-s2-028 — Auto-continue only after a clear (Tommy): engine autoAllowed(c, n); the statement and the Incident Report wait on the frontier
 - Date: 2026-12-27 UTC. Actor: Claude (stream S2), on the lead's brief. A buyout's re-clear counts; in-raid autopilot and cleared dungeons are unchanged. Gates: tsc 0; vitest 3,834 passed; phone e2e 88 passed. [Work log](worklogs/claude/20261227-claude-v1-s2-028.md).
-<!-- change: 20261227-claude-v1-s5-040 -->
-### 20261227-claude-v1-s5-040 — S5: `visitReadyToFile(c)` for H1's next task ("File the report")
-- Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → H1, I1.
-- A light export in engine/siteVisitSave.ts. The Competitor Analysis section reads the same check.
-- Gates: tsc 0; the targeted suites passed (39). [Work log](worklogs/claude/20261227-claude-v1-s5-040.md).
-
 <!-- change: 20261227-claude-v1-s5-041 -->
 ### 20261227-claude-v1-s5-041 — S5: the rival ladder in Competitor Analysis ("Run Level N", milestone, ladder strip) and "Run it again" on the Field Report
 - Date: 2026-12-27 UTC. Actor: Claude (S5). Branch: claude/v1-s5 → I1, E9, DEMO-1.
@@ -11057,14 +11066,6 @@ Each commit must include at least one new change marker. Include date/time with 
 - A ladder trip's Field Report files and runs the next level with "Run it again".
 - Gates: tsc 0; vitest 3,855 passed; e2e site-visit and tabs, phone and small, 76 passed. The merge underneath: phone 89/89, small 45/45. [Work log](worklogs/claude/20261227-claude-v1-s5-041.md).
 
-<!-- change: 20261227-claude-h1-023 -->
-### 20261227-claude-h1-023 — odds: the lead's ruling on h1-020 vs S2's 146cca23 (one live-read design: engine-queued, no generator)
-- Date: 2026-12-27 UTC. Actor: Claude (H1). Lead's ruling: H1 owns odds; h1-020's design wins over S2's sliced generator. Merged `claude/v1-demo` ea5b243d.
-  - `engine/odds.ts`: `raidOddsStep(c, steps = 0)` returns the read for the raid as it stands once built, else the raid's newest finished read (at the doors, Defend's own). An unbuilt read is queued for the engine's idle pump, which moves `oddsVersion` when it is in. S2's `peekRaidOddsLive`/`primeRaidOddsLive` are gone; `oddsSim`/`oddsOf` are kept (cells use them).
-  - `ui/raid/odds.ts` (S2's file, by the ruling): `nextGateRead` is synchronous again (the room read cached per fight state, the whole-raid odds from `raidOddsStep(c, 0)`, no scratch raid in a render); the `nextGateReadChunks` generator is removed.
-  - `RaidView.tsx` HudAlarm: the read is a memo on the deferred company and `useOddsVersion()` (the chip repaints once the read is in); S2's idle slice loop is removed.
-  - Tests: S2's "slices sum to the live read" test is kept. S2's generator test is replaced by the same claim for this design (no scratch raid in the render; idle time builds the read; it equals the summed scratch raids).
-- Evidence: tsc 0; vitest 3888 passed (bundle budget included); perf-budget 20 h at 4× CPU, 9 runs: 63–140 ms (all ≤ 150). Phone e2e: the same 68 failures as a clean ea5b243d (inherited from v1-demo), none new. [Work log](worklogs/claude/20261227-claude-h1-023.md).
 <!-- change: 20261227-claude-s6-045 -->
 ### 20261227-claude-s6-045 — S6: merge claude/v1-build 3f28e771; e2e on bare 3f28e771 is green (S3's 68 failures do not reproduce)
 - Date: 2026-12-27 UTC. Actor: Claude (S6). Branch `claude/v1-s6` → lead, DEMO-1, I1, S3.
@@ -11108,3 +11109,18 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-chatgpt-code-001 -->
 ### 20261227-claude-chatgpt-code-001 — ChatGPT coding queue (C1–C5)
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Tommy asked to split coding work with ChatGPT so the two run in parallel. New docs/CHATGPT_CODE_QUEUE.md: C1 an independent QA playthrough (tests/qa only), C2 rival ladder content (10 classes, 100 firms), C3 Tommy's "one side, then the other" three-act story and content, C4 the native packaging gate (Capacitor Android plus a persistence check), C5 portrait stages PS2+ (HOLD until Tommy approves PS1). Each package has owned paths that avoid the live Claude streams; Claude reviews and merges. Docs only. [Work log](worklogs/claude/20261227-claude-chatgpt-code-001.md).
+
+<!-- change: 20261227-claude-h1-024 -->
+### 20261227-claude-h1-024 — nextTask: the Director's Chair is a chore, never the Risky pick (the lead's ruling, raised by S6)
+- Date: 2026-12-27 UTC. Actor: Claude (H1). Merged `claude/v1-demo` f7de7087, which carries S6's whatNext on nextTask.
+  - `engine/nextTask.ts`: `chair:` leaves FREE_POWER (the Risky rule's free fix, and the free upgrades) and joins the claim/chores tier.
+  - A Risky free fix is power that changes the fight odds (post idle, a boss room, a free hire or level, equip, relocate).
+- Evidence: tests/h1-next-task.test.ts, new test (no `chair:` task outside the claim tier on any save; 20 h no longer leads with the Chair) failed on the old ranking; tsc 0; vitest 3904 passed; phone e2e both sizes 178 passed, 2 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-024.md).
+<!-- change: 20261227-claude-h1-025 -->
+### 20261227-claude-h1-025 — nextTask: "File the report" (Competitor Analysis) in the claim tier, to the Tavern
+- Date: 2026-12-27 UTC. Actor: Claude (H1). The lead's ruling. Merged `claude/v1-s5` 305146ea, which carries S5's `visitReadyToFile`.
+  - Merge: rooms.ts, nav/routes.ts, hq/HqDesk.tsx and town.e2e.mjs resolved to v1-demo's newer navigation. The ledger keeps both sides, one copy of each entry.
+  - `engine/nextTask.ts`: while `visitReadyToFile(c)`, the claim tier opens with `file-report` ("File the report", Free, go `{ place: 'tavern' }`).
+  - `StepGo` gains `{ place: 'tavern' }`; `stepTarget` maps it to `{ room: 'tavern' }`.
+  - The Now card goes there through `navigateTo` (V04App registers `setNavHandler(go)`). GO and What-next go through runStep.
+- Evidence: new test in tests/h1-next-task.test.ts, which failed before (v022-visit-over listed no file-report); tsc 0; vitest 3909 passed; e2e both sizes 178 passed, 2 skipped, 0 failed; entry JS 574,599 / 575,000. [Work log](worklogs/claude/20261227-claude-h1-025.md).
