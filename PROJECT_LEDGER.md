@@ -13748,3 +13748,9 @@ Each commit must include at least one new change marker. Include date/time with 
 - Date: 2026-12-27 UTC. Actor: Claude (E6 session). Behind `buildingLevels: P` (H1's h1-035, merged in 390c0571).
 - New coach mark `b11.forge` ("The Forge is open: tap GO to expand the Blacksmith.") on GO while its top row is H1's `expand:blacksmith` (Lv 2 is instant, so one tap is the lesson); only with the switch on, the Blacksmith at Lv 1 and the expansion affordable. `b11.heroes` waits while the acts keep the Tavern closed (it rang a locked door in Act 1 with acts live).
 - Evidence: tsc 0; v1-intro-buildings 5 passed; vitest 4324 passed / 0 failed; live e2e phone+small 193 passed / 0 failed. Preview phone has 11 failures from `buildingLevels` gating (present without this commit; reported to H1/I2). [Work log](worklogs/claude/20261227-claude-v1-e6-037.md).
+
+<!-- change: 20261227-claude-lead-093 -->
+### 20261227-claude-lead-093 — docs/93 Town: hero facade + compact building line (Tommy-approved)
+- Date: 2026-12-27 UTC. Actor: Claude (lead). Docs only.
+- Tommy approved ChatGPT's Town mockup; doc 93 records the design and the lead rulings (short labels, GO keeps the red primary, default selection, visibility rules, building-levels chip/Expand, 360 sizing, tablist a11y, Row 2 facades, `townCompact` switch). Mockup in docs/town-compact/. Owner S7.
+- Evidence: check_ledger --staged exit 0. [Work log](worklogs/claude/20261227-claude-lead-093.md).
