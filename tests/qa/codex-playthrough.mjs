@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const playwrightRequire = createRequire(new URL('../e2e/package.json', import.meta.url));
 const { chromium } = playwrightRequire('playwright');
@@ -10,6 +11,11 @@ export const SAVE_KEY = 'dungeon-architect:v04:company';
 export const GO = '.k-gobar-go';
 export const BASE = process.env.QA_URL || 'http://127.0.0.1:4179/';
 const TOWN = '.k-gobar-town';
+const DIALOGS = '[role="dialog"][aria-modal="true"], [role="alertdialog"]';
+const ACKNOWLEDGE = /^(open the doors|bring it on|close|continue|done|file (?:it|these)|got it|not now|skip tip|back to work|back to the dungeon)[. !›]*$/i;
+const KEEP_ROLL = /^(keep the (?:roll|\d+)|use this roll|keep \d+)\b/i;
+const READY_MS = 8_000;
+const BROWSER_STEP_MS = 20_000;
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 360, height: 640 }];
 const SAVES = ['fresh', '1h', '8h', '20h', 'v022-40h'];
 
@@ -18,7 +24,7 @@ const ACTIONS = {
   fork: '[aria-label="Choose a corridor"] button:not([disabled])',
   pick: '.v5-sheet button:not([disabled])',
   memo: '.v5-memo button:not([disabled])',
-  battle: '.v4-battle-controls .s2-skip',
+  battle: '.v10-fight-btn, .v4-battle-controls .s2-skip',
 };
 
 export async function openCompany(browser, viewport, save) {
@@ -38,22 +44,35 @@ export async function openCompany(browser, viewport, save) {
   return { context, page };
 }
 
-/** Flush the game's normal save scheduler and capture only durable progress and visible navigation. */
-export async function state(page) {
-  return page.evaluate(({ key, go }) => {
-    window.dispatchEvent(new Event('pagehide'));
-    const save = JSON.parse(localStorage.getItem(key) || 'null')?.company;
-    const raid = save?.raid;
+/** Bound renderer calls that do not themselves have a Playwright timeout. */
+async function browserStep(label, operation) {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} exceeded ${BROWSER_STEP_MS / 1000}s.`)), BROWSER_STEP_MS);
+  });
+  try { return await Promise.race([operation, deadline]); }
+  finally { clearTimeout(timer); }
+}
+
+async function snapshot(page, durable) {
+  return browserStep(durable ? 'Save snapshot' : 'Navigation snapshot', page.evaluate(({ key, go, dialogs, durable }) => {
     const button = document.querySelector(go);
-    const activeSheets = [...document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"]')]
+    const activeSheets = [...document.querySelectorAll(dialogs)]
       .filter(node => node.getClientRects().length && !node.closest('[inert], [aria-hidden="true"]'));
-    return {
+    const navigation = {
       id: button?.dataset.go,
       disabled: button?.getAttribute('aria-disabled') === 'true' || button?.disabled === true,
       task: button?.querySelector('small')?.textContent,
       town: !!document.querySelector('.tw-card'),
       room: document.querySelector('.v10-room')?.dataset.room,
       sheets: activeSheets.map(node => node.getAttribute('aria-label') || node.querySelector('h1,h2,h3')?.textContent || node.className),
+    };
+    if (!durable) return navigation;
+    window.dispatchEvent(new Event('pagehide'));
+    const save = JSON.parse(localStorage.getItem(key) || 'null')?.company;
+    const raid = save?.raid;
+    return {
+      ...navigation,
       gold: save?.gold,
       rank: save?.rank,
       owned: save?.monsters?.length,
@@ -64,30 +83,37 @@ export async function state(page) {
       result: save?.lastOutcome?.won,
       actions: [save?.stats?.hires, save?.stats?.upgrades, save?.stats?.merges, save?.stats?.chestsOpened, save?.stats?.collects],
     };
-  }, { key: SAVE_KEY, go: GO });
+  }, { key: SAVE_KEY, go: GO, dialogs: DIALOGS, durable }));
 }
 
-export async function tapIfReady(locator) {
-  const first = locator.first();
-  if (!await first.count()) return false;
+/** Flush the normal save scheduler at actual gameplay transitions. */
+export async function state(page) { return snapshot(page, true); }
+
+export async function tapIfReady(locator, { allowDisabled = false } = {}) {
   try {
-    const point = await first.evaluate(node => {
-      if (node.disabled || node.getAttribute('aria-disabled') === 'true') return null;
-      if (!node.getClientRects().length || getComputedStyle(node).visibility !== 'visible') return null;
-      const center = () => {
-        const box = node.getBoundingClientRect();
-        const x = (Math.min(box.right, innerWidth) + Math.max(box.left, 0)) / 2;
-        const y = (Math.min(box.bottom, innerHeight) + Math.max(box.top, 0)) / 2;
-        const front = document.elementFromPoint(x, y);
-        return front && node.contains(front) ? { x, y } : null;
-      };
-      const hit = center();
-      if (hit) return hit;
-      node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-      return center();
-    });
+    const point = await browserStep('Control hit test', locator.evaluateAll((nodes, allowDisabled) => {
+      for (const node of nodes) {
+        if (!allowDisabled && (node.disabled || node.getAttribute('aria-disabled') === 'true')) continue;
+        if (!node.getClientRects().length || node.closest('[inert], [aria-hidden="true"]') || getComputedStyle(node).visibility !== 'visible') continue;
+        const center = () => {
+          const box = node.getBoundingClientRect();
+          const left = Math.max(box.left, 0), right = Math.min(box.right, innerWidth);
+          const top = Math.max(box.top, 0), bottom = Math.min(box.bottom, innerHeight);
+          if (right <= left || bottom <= top) return null;
+          const x = (left + right) / 2, y = (top + bottom) / 2;
+          const front = document.elementFromPoint(x, y);
+          return front && node.contains(front) ? { x, y } : null;
+        };
+        const hit = center();
+        if (hit) return hit;
+        node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const scrolled = center();
+        if (scrolled) return scrolled;
+      }
+      return null;
+    }, allowDisabled));
     if (!point) return false;
-    await first.page().touchscreen.tap(point.x, point.y);
+    await browserStep('Touch input', locator.page().touchscreen.tap(point.x, point.y));
     return true;
   } catch (error) {
     if (error.name !== 'TimeoutError') throw error;
@@ -98,10 +124,7 @@ export async function tapIfReady(locator) {
 async function acknowledge(page) {
   const dialog = page.getByRole('dialog').or(page.getByRole('alertdialog'));
   // Read and dismiss existing receipts and help, leaving choices with real gameplay consequences to playTask.
-  const buttons = dialog.getByRole('button', {
-    name: /^(open the doors|bring it on|close|continue|done|file (?:it|these)|got it|not now|skip tip|back to work|back to the dungeon)[. !›]*$/i,
-  });
-  for (const button of await buttons.all()) if (await tapIfReady(button)) return true;
+  if (await tapIfReady(dialog.getByRole('button', { name: ACKNOWLEDGE }))) return true;
   return tapIfReady(page.getByRole('button', { name: /^(back to the dungeon|skip tip)$/i }));
 }
 
@@ -109,18 +132,19 @@ async function playTask(page, before) {
   if (await tapIfReady(page.locator('.ix-premise [data-intro="defend"]'))) return true;
   if (await acknowledge(page)) return true;
   if (!before.raid) return false;
-  if (await tapIfReady(page.getByRole('button', { name: /^(keep the (?:roll|\d+)|use this roll|keep \d+)\b/i }))) return true;
+  if (await tapIfReady(page.getByRole('button', { name: KEEP_ROLL }))) return true;
   if (before.raid[0] === 'build') {
     const sheet = page.getByRole('dialog', { name: /^build site/i });
     if (await tapIfReady(sheet.getByRole('button', { name: /^sign off on this job$/i }))) return true;
     return tapIfReady(sheet.getByRole('radio'));
   }
+  if (before.raid[0] === 'battle' && await tapIfReady(page.locator('.v10-fight-btn'))) return true;
   const selector = ACTIONS[before.raid[0]];
   return selector ? tapIfReady(page.locator(selector)) : false;
 }
 
 export async function visibleProblems(page) {
-  return page.evaluate(() => {
+  return browserStep('Visible layout audit', page.evaluate(() => {
     const describe = node => ({
       label: (node.getAttribute('aria-label') || node.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 120),
       element: node.classList.length ? `${node.localName}.${node.classList[0]}` : node.localName,
@@ -148,41 +172,77 @@ export async function visibleProblems(page) {
       found.push({ kind: 'overflow', ...describe(node), detail: `${node.scrollWidth} px needed in ${node.clientWidth} px` });
     }
     return found;
-  });
+  }));
 }
 
-async function newScreen(page, old) {
-  const now = await state(page);
-  return now.room !== old.room || now.town !== old.town || String(now.sheets) !== String(old.sheets);
+async function waitForControl(page, before, timeout, { navigation = false } = {}) {
+  try {
+    await page.waitForFunction(({ before, dialogs, go, selector, acknowledge, keep, navigation }) => {
+      const sheets = [...document.querySelectorAll(dialogs)]
+        .filter(node => node.getClientRects().length && !node.closest('[inert], [aria-hidden="true"]'))
+        .map(node => node.getAttribute('aria-label') || node.querySelector('h1,h2,h3')?.textContent || node.className);
+      const button = document.querySelector(go);
+      if (document.querySelector('.v10-room')?.dataset.room !== before.room ||
+          !!document.querySelector('.tw-card') !== before.town || String(sheets) !== String(before.sheets)) return true;
+      if (navigation) return false;
+      if (button?.dataset.go !== before.id) return true;
+      const ready = node => {
+        if (node.disabled || node.getAttribute('aria-disabled') === 'true' || node.closest('[inert], [aria-hidden="true"]')) return false;
+        const box = node.getBoundingClientRect();
+        const l = Math.max(box.left, 0), r = Math.min(box.right, innerWidth);
+        const t = Math.max(box.top, 0), b = Math.min(box.bottom, innerHeight);
+        return r > l && b > t && node.contains(document.elementFromPoint((l + r) / 2, (t + b) / 2));
+      };
+      if (selector && [...document.querySelectorAll(selector)].some(ready)) return true;
+      const ack = new RegExp(acknowledge, 'i'), keepRoll = new RegExp(keep, 'i');
+      return [...document.querySelectorAll('button')].some(node => {
+        const name = (node.getAttribute('aria-label') || node.textContent).trim();
+        return (keepRoll.test(name) || (ack.test(name) && (node.closest('[role="dialog"], [role="alertdialog"]') || /^(back to the dungeon|skip tip)$/i.test(name)))) && ready(node);
+      });
+    }, {
+      before, dialogs: DIALOGS, go: GO, navigation,
+      selector: ['.ix-premise [data-intro="defend"]', ACTIONS[before.raid?.[0]],
+        before.raid?.[0] === 'build' ? '.v61-build [role="radio"], .v61-build button' : null,
+        before.id && before.id !== 'in-raid' && !before.sheets.length ? GO : null].filter(Boolean).join(', '),
+      acknowledge: ACKNOWLEDGE.source, keep: KEEP_ROLL.source,
+    }, { timeout, polling: 150 });
+    return true;
+  } catch (error) {
+    if (error.name !== 'TimeoutError') throw error;
+    return false;
+  }
 }
 
-async function visitTown(page, findings, counters) {
-  let current = await state(page);
+async function visitTown(page, findings, counters, checkpoint) {
+  const cards = page.locator('.tw-card[data-hub]:not(.is-locked)');
+  const atTown = async () => {
+    try { await cards.first().waitFor({ state: 'visible', timeout: READY_MS }); return true; }
+    catch (error) { if (error.name !== 'TimeoutError') throw error; return false; }
+  };
+  let current = await snapshot(page, false);
+  if (current.sheets.length && await acknowledge(page)) current = await snapshot(page, false);
   if (!current.town && !await tapIfReady(page.locator(TOWN))) {
     await findings({ kind: 'town-unreachable', element: TOWN, label: current.room ?? 'Raid', detail: 'The Town button is unavailable.' });
     return;
   }
-  const cards = page.locator('.tw-card[data-hub]:not(.is-locked)');
-  try { await cards.first().waitFor({ state: 'visible', timeout: 3000 }); }
-  catch { await findings({ kind: 'town-unreachable', element: TOWN, label: current.room ?? 'Raid', detail: 'One tap did not bring up the building cards.' }); return; }
-  const ids = await cards.evaluateAll(nodes => nodes.map(node => node.dataset.hub));
+  if (!await atTown()) {
+    await findings({ kind: 'town-unreachable', element: TOWN, label: current.room ?? 'Raid', detail: 'One tap did not bring up the building cards.' });
+    return;
+  }
+  const ids = await browserStep('Town card inventory', cards.evaluateAll(nodes => nodes.map(node => node.dataset.hub)));
+  counters.townExpected += ids.length;
   for (const id of ids) {
-    if (!(await state(page)).town) break;
-    current = await state(page);
+    current = await snapshot(page, false);
+    if (!current.town) return;
+    counters.townAttempted++;
     const card = page.locator(`[data-hub="${id}"] .tw-card-body`);
     let opened = false;
     let tapped = 0;
     for (let attempt = 1; attempt <= 2 && !opened; attempt++) {
       if (!await tapIfReady(card)) break;
       tapped++;
-      try {
-        await page.waitForFunction(({ was }) => {
-          const liveRoom = document.querySelector('.v10-room')?.dataset.room;
-          const liveSheets = document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"]').length;
-          return liveRoom !== was.room || !document.querySelector('.tw-card') || liveSheets > was.sheets.length;
-        }, { was: current }, { timeout: 1100 });
-      } catch { /* a stationary card gets a second tap */ }
-      opened = await newScreen(page, current);
+      counters.townTaps++;
+      opened = await waitForControl(page, current, READY_MS, { navigation: true });
     }
     if (opened) counters.visits++;
     else await findings({
@@ -192,11 +252,20 @@ async function visitTown(page, findings, counters) {
       detail: `The unlocked card did not open. Actual taps dispatched: ${tapped}.`,
     });
     for (const problem of await visibleProblems(page)) await findings(problem);
-    if (opened && !(await state(page)).town && !await tapIfReady(page.locator(TOWN))) {
+    if (opened) {
+      const after = await snapshot(page, false);
       const back = page.locator('.k-gobar-back:not([aria-disabled="true"])');
-      if (!await tapIfReady(back)) await findings({ kind: 'no-app-back', label: id, element: '.k-gobar', detail: 'No tappable Town or Back control on the room reached from the card.' });
+      const returned = after.town ? String(after.sheets) === String(current.sheets) ||
+        await tapIfReady(page.locator('.tw-feature').getByRole('button', { name: 'Back to Town' })) || await acknowledge(page)
+        : await tapIfReady(page.locator(TOWN)) || await tapIfReady(back);
+      if (!returned || !await atTown()) {
+        await findings({ kind: 'no-app-back', label: id, element: '.k-gobar', detail: 'Could not return to the building cards after opening this one.' });
+        return;
+      }
     }
+    await checkpoint();
   }
+  counters.townSweeps++;
 }
 
 function progress(snapshot) {
@@ -206,10 +275,9 @@ function progress(snapshot) {
 const dest = process.env.QA_OUTPUT || join(root, 'docs/qa/codex/receipts');
 const fingerprint = issue => [issue.kind, issue.element, issue.kind === 'small-target' || issue.kind === 'overflow' ? '' : issue.label].join('/');
 
-async function run(browser, viewport, save, limit, issues) {
+async function run(browser, viewport, save, limit, counters, issues, checkpoint) {
   const { context, page } = await openCompany(browser, viewport, save);
-  const runId = `${save}-${viewport.width}x${viewport.height}`;
-  const counters = { id: runId, go: 0, visits: 0, raidSteps: 0 };
+  const runId = counters.id;
   const errors = [];
   page.on('pageerror', error => errors.push(error.stack || error.message));
 
@@ -231,63 +299,91 @@ async function run(browser, viewport, save, limit, issues) {
   const scan = async snapshot => {
     for (const error of errors.splice(0)) await record({ kind: 'page-error', element: 'pageerror', label: error.split('\n')[0], detail: error });
     if (snapshot.sheets.length > 1) await record({ kind: 'stacked-modal', element: '[aria-modal]', label: snapshot.sheets.join(' / '), detail: 'Multiple active modal dialogs.' });
-    for (const issue of await visibleProblems(page)) await record(issue);
   };
 
   try {
+    counters.status = 'running';
+    counters.phase = 'opening';
+    await checkpoint();
     await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 35_000 });
     await page.locator('.v4-app').waitFor({ state: 'visible', timeout: 35_000 });
     let repeat = 0;
-    let stalled = 0;
+    let waitingAt = null;
+    let layout = '';
     let stepsWithoutGo = 0;
+    const recovery = new Set();
+    const waitToAct = async before => {
+      waitingAt ??= performance.now();
+      const left = Math.floor(READY_MS - (performance.now() - waitingAt));
+      if (left <= 0) return false;
+      counters.phase = 'waiting-for-control';
+      await checkpoint();
+      if (!await waitForControl(page, before, left)) return false;
+      // A candidate may have become covered between its hit test and the next touch.
+      await delay(75);
+      return true;
+    };
 
     while (counters.go < limit) {
       const before = await state(page);
       await scan(before);
+      const signature = JSON.stringify([counters.go, before.id, before.disabled, before.task, before.room, before.sheets, before.raid]);
+      if (signature !== layout) {
+        layout = signature;
+        for (const issue of await visibleProblems(page)) await record(issue);
+      }
 
       if (before.id === 'in-raid' || before.sheets.length || !before.id) {
-        if (++stepsWithoutGo > 150) {
+        if (stepsWithoutGo >= 150) {
           await record({ kind: 'task-loop', element: GO, label: before.id ?? before.room ?? 'Game',
             detail: '150 normal follow-up steps elapsed without returning to an actionable GO.' });
+          counters.stop = 'task-loop';
           break;
         }
         if (await playTask(page, before)) {
+          stepsWithoutGo++;
           counters.raidSteps += before.raid ? 1 : 0;
-          stalled = 0;
+          waitingAt = null;
+          counters.phase = 'following-task';
+          await checkpoint();
           continue;
         }
-        if (before.id === 'in-raid' || !before.id) {
-          await page.waitForTimeout(120);
-          if (++stalled < 12) continue;
-          await record({ kind: before.raid ? 'raid-stalled' : 'go-absent', element: before.raid ? '.v5-raid' : GO,
-            label: before.raid?.[0] ?? before.room ?? 'Game', detail: 'No ready task control after waiting for the screen to settle.' });
-          if (!await tapIfReady(page.locator(TOWN))) break;
-          stalled = 0;
+        if (await waitToAct(before)) continue;
+        const kind = before.raid ? 'raid-stalled' : before.sheets.length ? 'sheet-blocked' : 'go-absent';
+        const label = before.sheets.at(-1) ?? before.raid?.[0] ?? before.room ?? 'Game';
+        await record({ kind, element: before.raid ? '.v5-raid' : GO, label,
+          detail: `No ready follow-up control within ${READY_MS / 1000}s.` });
+        const key = JSON.stringify([kind, label, before.raid]);
+        if (!recovery.has(key) && await tapIfReady(page.locator(TOWN))) {
+          recovery.add(key);
+          waitingAt = null;
           continue;
         }
+        counters.stop = kind;
+        break;
       }
-      stalled = 0;
 
       const go = page.locator(GO);
-      if (before.disabled) {
-        await record({ kind: 'go-disabled', element: GO, label: before.id, detail: before.task });
-        const box = await go.boundingBox();
-        if (!box) break;
-        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-      } else if (!await tapIfReady(go)) {
+      if (before.disabled) await record({ kind: 'go-disabled', element: GO, label: before.id, detail: before.task });
+      if (!await tapIfReady(go, { allowDisabled: before.disabled })) {
         const settled = await state(page);
         // A lazy raid or overlay may have appeared between the last read and the hit test.
-        if (progress(settled) !== progress(before)) continue;
+        if (progress(settled) !== progress(before)) { waitingAt = null; continue; }
+        if (await waitToAct(before)) continue;
         await record({ kind: 'go-obstructed', element: GO, label: before.id, detail: 'The normal touch tap could not reach GO.' });
+        counters.stop = 'go-obstructed';
         break;
       }
 
       counters.go++;
+      counters.phase = 'go-tapped';
       stepsWithoutGo = 0;
-      await page.evaluate(() => new Promise(resolve => {
+      waitingAt = null;
+      await checkpoint();
+      await browserStep('GO render transition', page.evaluate(() => new Promise(resolve => {
         requestAnimationFrame(() => requestAnimationFrame(resolve));
         setTimeout(resolve, 300);
-      }));
+      })));
       const after = await state(page);
       if (progress(after) === progress(before)) repeat++;
       else repeat = 0;
@@ -304,17 +400,23 @@ async function run(browser, viewport, save, limit, issues) {
         kind: 'gold-debit', element: GO, label: before.id, detail: `${before.gold} → ${after.gold}; check the displayed price for ${before.task}.`,
       });
       if (counters.go % 10 === 0) {
-        await visitTown(page, record, counters);
+        counters.phase = 'town-sweep';
+        await checkpoint();
+        await visitTown(page, record, counters, checkpoint);
+        await checkpoint();
         console.log(`${runId}: GO ${counters.go}/${limit}, ${counters.visits} building visits so far`);
       }
     }
   } catch (error) {
+    counters.stop = 'runner-blocked';
     await record({ kind: 'runner-blocked', element: 'playthrough', label: error.name, detail: error.message });
   } finally {
-    await context.close();
+    counters.phase = 'closed';
+    counters.status = counters.go === limit && counters.townSweeps === Math.floor(limit / 10) && !counters.stop ? 'complete' : 'partial';
+    await checkpoint();
+    await browserStep('Close test context', context.close());
   }
   console.log(`${runId}: ${counters.go} GO taps, ${counters.visits} visits, ${counters.raidSteps} raid steps`);
-  return counters;
 }
 
 async function main() {
@@ -325,24 +427,28 @@ async function main() {
   if (!Number.isInteger(limit) || limit < 1 || !viewports.length || saves.some(save => !SAVES.includes(save))) {
     throw new Error('Use a positive QA_GO_TAPS, a known QA_SAVES list, and QA_WIDTH=390 or QA_WIDTH=360.');
   }
-  const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH });
   const runs = viewports.flatMap(viewport => saves.map(save => [viewport, save]));
   const issues = new Map();
-  const completed = [];
+  const coverage = runs.map(([viewport, save]) => ({
+    id: `${save}-${viewport.width}x${viewport.height}`, go: 0, visits: 0, raidSteps: 0,
+    townSweeps: 0, townExpected: 0, townAttempted: 0, townTaps: 0, status: 'queued',
+  }));
+  const output = join(dest, 'findings.json'), temporary = `${output}.tmp`;
+  const checkpoint = async () => {
+    const completed = coverage.filter(row => row.phase === 'closed');
+    await writeFile(temporary, JSON.stringify({ limit, completed, coverage, issues: [...issues.values()] }, null, 2) + '\n');
+    await rename(temporary, output);
+  };
+  await checkpoint();
+  const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH });
   try {
-    // One context per save/viewport. Each context has its own save and real touch input.
-    const concurrency = Math.min(runs.length, 2);
-    const workers = Array.from({ length: concurrency }, async () => {
-      for (let next = runs.shift(); next; next = runs.shift()) {
-        const [viewport, save] = next;
-        completed.push(await run(browser, viewport, save, limit, issues));
-      }
-    });
-    await Promise.all(workers);
+    for (const [index, [viewport, save]] of runs.entries()) {
+      await run(browser, viewport, save, limit, coverage[index], issues, checkpoint);
+    }
   } finally {
     await browser.close();
   }
-  await writeFile(join(dest, 'findings.json'), JSON.stringify({ limit, completed, issues: [...issues.values()] }, null, 2) + '\n');
+  if (coverage.some(row => row.status !== 'complete')) process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
