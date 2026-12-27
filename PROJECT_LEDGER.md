@@ -11876,3 +11876,7 @@ Each commit must include at least one new change marker. Include date/time with 
 <!-- change: 20261227-claude-v0342-001 -->
 ### 20261227-claude-v0342-001 — Version 0.34.2
 - Date: 2026-12-27 UTC. Actor: Claude (lead). Built from claude/v1-ui 15a4f1f8 (I1 round 36b: S5's site-visit map and entry trim, the PS1 portrait stages, S3's trials with the Q2-green keep fee, A1's trueScale and E6's names2 behind preview switches) merged with the v0.34.1 live record. package.json and package-lock.json go to 0.34.2. goBar stays on; recruitTiers, trueScale and names2 are preview-only. [Work log](worklogs/claude/20261227-claude-v0342-001.md).
+
+<!-- change: 20261227-claude-cs-validate-001 -->
+### 20261227-claude-cs-validate-001 — character-scale validator passes when no batch is delivered yet
+- Date: 2026-12-27 UTC. Actor: Claude (lead). art-source/character-scale/validate.py read manifest.json unconditionally, so the release gate (every art-source validator) failed before any CS art existed. It now prints "PASS: 0 looks" and exits 0 when there's no manifest; every check still runs once a batch lands. All art validators pass. [Work log](worklogs/claude/20261227-claude-cs-validate-001.md).
