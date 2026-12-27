@@ -446,6 +446,279 @@
         "w": 304,
         "h": 101
       }
+    },
+    {
+      "id": "parking_walk_1",
+      "biome": "parking",
+      "panel": "walk_1",
+      "file": "parking/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 707,
+        "w": 256,
+        "h": 57
+      }
+    },
+    {
+      "id": "parking_walk_2",
+      "biome": "parking",
+      "panel": "walk_2",
+      "file": "parking/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 707,
+        "w": 250,
+        "h": 56
+      }
+    },
+    {
+      "id": "parking_walk_3",
+      "biome": "parking",
+      "panel": "walk_3",
+      "file": "parking/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 454,
+        "y": 676,
+        "w": 256,
+        "h": 77
+      }
+    },
+    {
+      "id": "parking_walk_4",
+      "biome": "parking",
+      "panel": "walk_4",
+      "file": "parking/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 650,
+        "w": 256,
+        "h": 102
+      }
+    },
+    {
+      "id": "parking_secret",
+      "biome": "parking",
+      "panel": "secret",
+      "file": "parking/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "parking_ceo",
+      "biome": "parking",
+      "panel": "ceo",
+      "file": "parking/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 480,
+        "y": 697,
+        "w": 215,
+        "h": 62
+      }
+    },
+    {
+      "id": "legal_walk_1",
+      "biome": "legal",
+      "panel": "walk_1",
+      "file": "legal/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 460,
+        "y": 683,
+        "w": 250,
+        "h": 73
+      }
+    },
+    {
+      "id": "legal_walk_2",
+      "biome": "legal",
+      "panel": "walk_2",
+      "file": "legal/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 480,
+        "y": 707,
+        "w": 215,
+        "h": 49
+      }
+    },
+    {
+      "id": "legal_walk_3",
+      "biome": "legal",
+      "panel": "walk_3",
+      "file": "legal/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 471,
+        "y": 665,
+        "w": 224,
+        "h": 92
+      }
+    },
+    {
+      "id": "legal_walk_4",
+      "biome": "legal",
+      "panel": "walk_4",
+      "file": "legal/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 676,
+        "w": 224,
+        "h": 83
+      }
+    },
+    {
+      "id": "legal_secret",
+      "biome": "legal",
+      "panel": "secret",
+      "file": "legal/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "legal_ceo",
+      "biome": "legal",
+      "panel": "ceo",
+      "file": "legal/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 706,
+        "w": 230,
+        "h": 56
+      }
+    },
+    {
+      "id": "kitchen_walk_1",
+      "biome": "kitchen",
+      "panel": "walk_1",
+      "file": "kitchen/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 454,
+        "y": 683,
+        "w": 267,
+        "h": 85
+      }
+    },
+    {
+      "id": "kitchen_walk_2",
+      "biome": "kitchen",
+      "panel": "walk_2",
+      "file": "kitchen/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 445,
+        "y": 685,
+        "w": 276,
+        "h": 83
+      }
+    },
+    {
+      "id": "kitchen_walk_3",
+      "biome": "kitchen",
+      "panel": "walk_3",
+      "file": "kitchen/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 439,
+        "y": 690,
+        "w": 297,
+        "h": 73
+      }
+    },
+    {
+      "id": "kitchen_walk_4",
+      "biome": "kitchen",
+      "panel": "walk_4",
+      "file": "kitchen/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 434,
+        "y": 684,
+        "w": 287,
+        "h": 80
+      }
+    },
+    {
+      "id": "kitchen_secret",
+      "biome": "kitchen",
+      "panel": "secret",
+      "file": "kitchen/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "kitchen_ceo",
+      "biome": "kitchen",
+      "panel": "ceo",
+      "file": "kitchen/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS3",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 706,
+        "w": 224,
+        "h": 62
+      }
     }
   ]
 }
