@@ -54,6 +54,8 @@ export interface HubCard {
   /** Things waiting inside (its places' to-dos): the badge shows only when this is above 0. */
   badge: number;
   action: HubAction | null;
+  /** Building levels (docs/92, preview `buildingLevels`): its level and next-unlock line (town/levels.ts). */
+  lv?: { level: number; line: string };
   /** A small secondary action beside the primary (the Dungeons card's Collect), never the loud button. */
   chip?: HubAction;
   /** The frame each `state` part of the facade shows (its place's state: the Treasury's crates, the Memo's notes). */
