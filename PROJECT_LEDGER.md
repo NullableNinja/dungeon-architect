@@ -8203,6 +8203,18 @@ Each commit must include at least one new change marker. Include date/time with 
 - **One fix:** `icons/icon-1024.png` (658 KB) is a store-listing asset, but the service worker would have precached it on every install. `scripts/sw-precache.mjs` SKIP now covers `(icon|maskable)-(512|1024)`. dist/sw.js now lists only icon-192.
 - **Gates:** platform/PWA tests 24/24; build OK. [Work log](worklogs/claude/20261226-claude-pr87-001.md).
 
+<!-- change: 20261226-codex-bestiary-b1-001 -->
+### 20261226-codex-bestiary-b1-001 — Queue 32: deliver Bestiary art batch B1
+- Date: 2026-12-26 UTC. Actor: Codex. Branch `codex/bestiary-b1`.
+- Added the 19 Bestiary B1 source masters and exact intake manifest: six grade frames, five accessories, five wing pictures, poster paper, the classified folder and the gilt biography frame. The [proof](art-source/bestiary-library/gallery/b1.webp) shows the processed art in its display sizes on cream and basalt.
+- Intake PASS: 19 files. Scratch processing produced 19 WebPs and 10 baked edges, with seven exact clear portrait windows. TypeScript and build passed, content/system 124/124, intake 5/5, processor 4/4, runtime outline check 0 pending, and staged ledger passed. Claude reviews, generates and wires the runtime art. [Work log](worklogs/codex/20261226-codex-bestiary-b1-001.md).
+
+<!-- change: 20261226-codex-bestiary-b1-sync-002 -->
+### 20261226-codex-bestiary-b1-sync-002 — Sync Bestiary B1 with the lead branch
+- Date: 2026-12-26 UTC. Actor: Codex. PR #89, `codex/bestiary-b1`.
+- Merged lead `592d2cc4` into the Bestiary topic branch and kept both ledger histories. All 19 B1 masters, manifest and gallery are byte-identical to the delivery commit.
+- TypeScript and build passed. Bestiary intake PASS 19, content/system 124/124, Python intake 5/5 and processor 4/4. The outline check found zero pending and the scratch contact sheet matched the submitted proof. [Work log](worklogs/codex/20261226-codex-bestiary-b1-sync-002.md).
+
 <!-- change: 20261226-claude-v1-e1-012 -->
 ### 20261226-claude-v1-e1-012 — E1b: lead-owned hook: CompanyState.econ, newCompany stamps it, decodeSave makes the loaded save's economy active
 - Date: 2026-12-26 UTC. Actor: Claude (E1b). Branch `claude/v1-e1`. Lead ruling 2026-12-26: economy v2 for new companies only, and from an Investor Buyout on. [Work log](worklogs/claude/20261226-claude-v1-e1-012.md).
