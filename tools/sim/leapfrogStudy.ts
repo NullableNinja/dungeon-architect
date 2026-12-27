@@ -1,0 +1,106 @@
+/**
+ * v1.0 Q2: "two sides" with E9's leapfrog caps (behind `leapfrog`, which needs `rivalLadder`), played by the realistic
+ * player for the lead's guards (2026-12-27):
+ *  1. each side leads 25–75% of active time;
+ *  2. no stall: while one side is capped, the other side's next step comes within 30 min of active play;
+ *  3. |villain steps − hero steps| ≤ 2 at every sample (villain = deepest dungeon cleared; hero = the step at the first
+ *     trip + 10th-level ladder milestones; E9's capSteps).
+ * Built on the ladder study (a trip every 10 min, the lead's driver). After every trip the player invests in the hero
+ * (Q2's driver, sent to E9): trains while it can and the price is ≤ 25% of the gold held; forges an item for each empty
+ * slot at the best rarity priced ≤ 25% of the gold; upgrades the lowest-level worn item while the price is ≤ 15% of the
+ * gold. The villain side is marcus's own player. Progress events: villain = a raid won at the frontier dungeon; hero = a
+ * ladder level cleared for the first time.
+ */
+import { POLICIES } from './marcus';
+import { ladderStudy, type LadderStudy } from './rivalLadderStudy';
+import type { CompanyState } from '../../src/v04/engine/company';
+import { setFeature } from '../../src/v04/engine/features';
+import { deepestCleared } from '../../src/v04/engine/buyout';
+import { heroLevel, equipHero, forgeHeroGear, heroForgeCost, heroGear, heroGearChoices, heroOf, heroTrainCost, heroUpgradeCost, trainHero, upgradeHeroGear } from '../../src/v04/engine/heroRoster';
+import { heroCanTrain, sideCaps, type Leader } from '../../src/v04/engine/leapfrogView';
+
+const AGENT = 'ladder-mage';
+const SLOTS = ['weapon', 'armor', 'trinket'] as const;
+const RARITIES = ['absurd', 'mythic', 'legendary', 'epic', 'rare', 'uncommon', 'common'] as const;
+const LF = 'leapfrog' as Parameters<typeof setFeature>[0];
+
+export interface LeapSample { h: number; villain: number; hero: number; leading: Leader; heroesCapped: boolean; monstersCapped: boolean; started: boolean }
+export interface LeapStudy {
+  seed: string; hours: number; ladder: LadderStudy; samples: LeapSample[];
+  /** Share of active time (from the first trip) each side led, and was even. */
+  leadShare: { villains: number; heroes: number; even: number };
+  /** The longest wait, in hours of active play, from a moment one side was capped to the other side's next step. */
+  maxStallH: { whileHeroesCapped: number; whileMonstersCapped: number };
+  /** The largest |villain − hero| at any sample after the first trip. */
+  maxGap: number;
+  heroLevelEnd: number; trained: number; forged: number; upgrades: number;
+}
+
+/** The hero investments after a trip (Q2's driver). */
+function invest(c0: CompanyState, counts: { trained: number; forged: number; upgrades: number }): CompanyState {
+  let c = c0;
+  const safely = (f: () => CompanyState) => { try { c = f(); return true; } catch { return false; } };
+  for (let g = 0; g < 200 && heroCanTrain(c, AGENT) && heroTrainCost(c, AGENT) <= 0.25 * c.gold; g++) { if (!safely(() => trainHero(c, AGENT))) break; counts.trained += 1; }
+  const choices = heroGearChoices();
+  for (const slot of SLOTS) {
+    if (heroOf(c, AGENT).gear?.[slot]) continue;
+    const rarity = RARITIES.find(r => heroForgeCost(c, r) <= 0.25 * c.gold);
+    const defId = choices[slot]?.[0];
+    if (!rarity || !defId) continue;
+    const before = new Set(heroGear(c).map(i => i.uid));
+    if (!safely(() => forgeHeroGear(c, defId, rarity))) continue;
+    counts.forged += 1;
+    const made = heroGear(c).find(i => !before.has(i.uid));
+    if (made) safely(() => equipHero(c, AGENT, slot, made.uid));
+  }
+  for (let g = 0; g < 200; g++) {
+    const worn = Object.values(heroOf(c, AGENT).gear ?? {});
+    const item = heroGear(c).filter(i => worn.includes(i.uid)).sort((a, b) => a.level - b.level)[0];
+    if (!item || heroUpgradeCost(c, item) > 0.15 * c.gold) break;
+    if (!safely(() => upgradeHeroGear(c, item.uid))) break;
+    counts.upgrades += 1;
+  }
+  return c;
+}
+
+export function leapfrogStudy(seed: string, hours = 40, everyMin = 10): LeapStudy {
+  setFeature(LF, true);
+  const samples: LeapSample[] = [], villainEvents: number[] = [], heroEvents: number[] = [];
+  const counts = { trained: 0, forged: 0, upgrades: 0 };
+  let deepest = 0, heroLevelEnd = 0;
+  const player = POLICIES.real!.o;
+  try {
+    const ladder = ladderStudy(seed, hours, everyMin, {
+      ...player,
+      onRaid: (c, n, won, h) => { player.onRaid?.(c, n, won, h); if (won && n > deepest) villainEvents.push(h); deepest = Math.max(deepest, deepestCleared(c)); },
+    }, {
+      afterTrip: c => invest(c, counts),
+      sample: (c, h) => {
+        const s = sideCaps(c);
+        samples.push({ h, villain: s.steps.villain, hero: s.steps.hero, leading: s.leading, heroesCapped: s.capped.heroes, monstersCapped: s.capped.monsters, started: c.rivalLadder?.lfBase !== undefined });
+        heroLevelEnd = heroLevel(c, AGENT);
+      },
+    });
+    // Hero progress events: a ladder level cleared for the first time.
+    let best = 0;
+    for (const t of ladder.trips) if (t.won && t.level > best) { best = t.level; heroEvents.push(t.h); }
+    const live = samples.filter(x => x.started);
+    const t0 = live[0]?.h ?? hours;
+    const share = { villains: 0, heroes: 0, even: 0 };
+    for (let i = 0; i < live.length; i++) { const dt = (live[i + 1]?.h ?? hours) - live[i]!.h; if (dt > 0) share[live[i]!.leading] += dt; }
+    const span = Math.max(1e-9, hours - t0);
+    const nextAfter = (events: number[], t: number) => events.find(e => e > t) ?? hours;
+    let whileHeroesCapped = 0, whileMonstersCapped = 0;
+    for (const x of live) {
+      if (x.heroesCapped) whileHeroesCapped = Math.max(whileHeroesCapped, nextAfter(villainEvents, x.h) - x.h);
+      if (x.monstersCapped) whileMonstersCapped = Math.max(whileMonstersCapped, nextAfter(heroEvents, x.h) - x.h);
+    }
+    return {
+      seed, hours, ladder, samples,
+      leadShare: { villains: share.villains / span, heroes: share.heroes / span, even: share.even / span },
+      maxStallH: { whileHeroesCapped, whileMonstersCapped },
+      maxGap: Math.max(0, ...live.map(x => Math.abs(x.villain - x.hero))),
+      heroLevelEnd, ...counts,
+    };
+  } finally { setFeature(LF, null); }
+}

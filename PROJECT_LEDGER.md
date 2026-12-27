@@ -11007,3 +11007,7 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-q2-055 — Q2: recruit tiers on S3's backstop (85422a8a): hires/h 4.6× off (band ≤ 2.5×) and one seed's desks 0.909 fail; TRIAL_MAX 2 next
 - Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 861c7b44.
 - 3 of 5 pass. [Work log](worklogs/claude/20261227-claude-v1-q2-055.md).
+<!-- change: 20261227-claude-v1-q2-056 -->
+### 20261227-claude-v1-q2-056 — Q2: two-sides (leapfrog) study and guards; on E9's 4fa27284 the first seed has villains leading 77% and the gap at 12, and neither side ever capped
+- Date: 2026-12-27 UTC. Actor: Claude (Q2, `claude/v1-q2`). On 267255ff.
+- The study is built on the ladder study's new optional hooks, with Q2's hero driver. The 8-seed run is in progress. [Work log](worklogs/claude/20261227-claude-v1-q2-056.md).
