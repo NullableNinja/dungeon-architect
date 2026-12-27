@@ -147,12 +147,12 @@ describe('rival ladder: pay and milestones', () => {
 });
 
 describe('rival ladder: Intel sinks', () => {
-  const rich = (): CompanyState => { const c = siteCompany('ladder-intel'); return { ...c, siteVisits: { ...c.siteVisits!, intelPoints: 1000 } }; };
+  const rich = (): CompanyState => { const c = siteCompany('ladder-intel'); return { ...c, siteVisits: { ...c.siteVisits!, intelPoints: 5000 } }; };
   it('Head Office bonuses cost more each level and raise gold or agent power', () => {
     let c = rich();
     expect(hqBonusCost(c, 'ledger')).toBe(HQ_BONUSES.ledger.base);
     c = buyHqBonus(c, 'ledger');
-    expect(intelHeld(c)).toBe(1000 - HQ_BONUSES.ledger.base);
+    expect(intelHeld(c)).toBe(5000 - HQ_BONUSES.ledger.base);
     expect(hqBonusCost(c, 'ledger')).toBe(2 * HQ_BONUSES.ledger.base);
     expect(ladderGoldMult(c)).toBeCloseTo(1.01, 10);
     // The ledger stops at 50 levels (+50%, apart from Market Share's +100%).
@@ -166,25 +166,25 @@ describe('rival ladder: Intel sinks', () => {
   });
   it('the legendary forge and the Intel recruit pay first, then hand over; short Intel or the switch off refuses', () => {
     let granted = 0;
-    const out = forgeLegendary({ ...rich(), siteVisits: { ...rich().siteVisits!, intelPoints: 2000 } }, c => { granted++; return c; });
+    const out = forgeLegendary({ ...rich(), siteVisits: { ...rich().siteVisits!, intelPoints: 4000 } }, c => { granted++; return c; });
     expect(granted).toBe(1);
-    expect(intelHeld(out)).toBe(2000 - INTEL_PRICES.legendaryForge);
-    expect(intelHeld(intelRecruit(rich(), 'epic', c => c))).toBe(1000 - INTEL_PRICES.recruit.epic);
+    expect(intelHeld(out)).toBe(4000 - INTEL_PRICES.legendaryForge);
+    expect(intelHeld(intelRecruit(rich(), 'epic', c => c))).toBe(5000 - INTEL_PRICES.recruit.epic);
     expect(intelPrice(intelRecruit(rich(), 'rare', c => c), 'rare')).toBe(2 * INTEL_PRICES.recruit.rare);
     // Each legendary forge costs 400 more than the last.
-    const flush = { ...rich(), siteVisits: { ...rich().siteVisits!, intelPoints: 10_000 } };
+    const flush = { ...rich(), siteVisits: { ...rich().siteVisits!, intelPoints: 20_000 } };
     const once = forgeLegendary(flush, c => c);
     expect(once.rivalLadder?.forged).toBe(1);
-    expect(intelHeld(forgeLegendary(once, c => c))).toBe(10_000 - 1500 - 3000);
-    expect(intelSinks(once).blacksmith).toBe(3000);
-    // The lead's bound: 50k Intel buys at most 8 forges, and at most 25 recruits.
+    expect(intelHeld(forgeLegendary(once, c => c))).toBe(20_000 - 3600 - 7200);
+    expect(intelSinks(once).blacksmith).toBe(7200);
+    // The lead's bound, sized for 160k Intel (Q2's 40 h measured 125–149k): ≤ 8 forges, ≤ 25 recruits, ≤ 15 ledger levels.
     const count = (c: CompanyState, buy: (c: CompanyState) => CompanyState) => { let n = 0; for (;;) { try { c = buy(c); n++; } catch { return n; } } };
-    const fifty = { ...rich(), siteVisits: { ...rich().siteVisits!, intelPoints: 50_000 } };
+    const fifty = { ...rich(), siteVisits: { ...rich().siteVisits!, intelPoints: 160_000 } };
     expect(count(fifty, c => forgeLegendary(c, x => x))).toBeLessThanOrEqual(8);
     expect(count(fifty, c => intelRecruit(c, 'rare', x => x))).toBeLessThanOrEqual(25);
     expect(count(fifty, c => buyHqBonus(c, 'ledger'))).toBeLessThanOrEqual(15);
     const poor = siteCompany('ladder-poor');
-    expect(() => forgeLegendary(poor, c => c)).toThrow(/costs 1500 Intel/);
+    expect(() => forgeLegendary(poor, c => c)).toThrow(/costs 3600 Intel/);
     setFeature('rivalLadder', false);
     expect(() => intelRecruit(rich(), 'rare', c => c)).toThrow(/not open/);
   });

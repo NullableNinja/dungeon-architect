@@ -165,7 +165,8 @@ const spendIntel = (c: CompanyState, cost: number, what: string): CompanyState =
  * Lead's ruling via Q2 (2026-12-27): 40 h of Intel (about 50k) buys at most 8 legendary forges and 25 Mixer recruits.
  * Each buy costs its base × (buys so far + 1), counted in the save (`rivalLadder.forged`, `rivalLadder.recruited`).
  */
-export const INTEL_PRICES = { legendaryForge: 1500, recruit: { rare: 200, epic: 500 } } as const;
+// Sized for 160k Intel in 40 h (Q2 measured 125–149k at 9a8b71d5): ≤ 8 forges, ≤ 25 recruits.
+export const INTEL_PRICES = { legendaryForge: 3600, recruit: { rare: 460, epic: 1150 } } as const;
 export const legendaryForgeCost = (c: Pick<CompanyState, 'rivalLadder'>): number => INTEL_PRICES.legendaryForge * ((c.rivalLadder?.forged ?? 0) + 1);
 export const intelRecruitCost = (c: Pick<CompanyState, 'rivalLadder'>, rarity: 'rare' | 'epic'): number => INTEL_PRICES.recruit[rarity] * ((c.rivalLadder?.recruited ?? 0) + 1);
 /** Every Intel price now (Q2's guard reads these). */
@@ -178,8 +179,9 @@ export function intelPrice(c: Pick<CompanyState, 'rivalLadder'>, kind: 'forge' |
 export const HQ_BONUSES = {
   // Lead's ruling via Q2: the ledger is capped on its own, +50% all gold in total (Market Share's +100% is separate), and
   // priced so 40 h of Intel buys about +15% at most (it reached +30% at the old base of 50).
-  ledger: { name: 'Market Intelligence', pct: LADDER_GOLD.ledgerPct, base: 400, max: 50, line: '+1% all gold a level, up to +50%' },
-  fieldwork: { name: 'Field Training', pct: 5, base: 40, max: Infinity, line: '+5% agent power on the ladder a level' },
+  ledger: { name: 'Market Intelligence', pct: LADDER_GOLD.ledgerPct, base: 1200, max: 50, line: '+1% all gold a level, up to +50%' },
+  // Q2's flag: uncapped it reached ~78 levels (+390%) by 40 h; it stops at 20 (+100%), so company growth leads the climb.
+  fieldwork: { name: 'Field Training', pct: 5, base: 40, max: 20, line: '+5% agent power on the ladder a level, up to +100%' },
 } as const;
 export type HqBonusId = keyof typeof HQ_BONUSES;
 export const hqBonusCost = (c: Pick<CompanyState, 'rivalLadder'>, id: HqBonusId): number => HQ_BONUSES[id].base * ((c.rivalLadder?.hq?.[id] ?? 0) + 1);

@@ -10379,3 +10379,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - **Pace:** Startups climbs ×1.005 a level and ×1.03 every 10th, about ×2.2 a class, for a 6–12 h onboarding class. From L101 the spec's steps apply. `powerExp` is back to 0.6 (30 h a class, inside the 20–45 h band).
 - **Intel:** each forge, recruit or ledger buy costs base × (count + 1), counted in the save (`forged`, `recruited`), with `intelPrice(c, kind)`. 50k Intel buys ≤ 8 forges, ≤ 25 recruits and ≤ 15 ledger levels. The ledger stops at +50%.
 - tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-022.md).
+
+<!-- change: 20261227-claude-v1-e9-023 -->
+### 20261227-claude-v1-e9-023 — rival ladder: Intel prices sized for 160k a 40 h (forge 3600, recruits 460/1150, ledger 1200); Field Training capped at 20
+- Date: 2026-12-27 UTC. Actor: Claude (on `claude/v1-e9`).
+- Q2's 40 h run earned 125–149k Intel. At base × (count + 1), 160k buys ≤ 8 forges, ≤ 25 rare recruits and ≤ 15 ledger levels.
+- Field Training stops at 20 levels (+100% agent power); it was uncapped at about 78 levels by 40 h.
+- Class 1 pace waits on the lead's ruling about cadence.
+- tsc 0; rival-ladder 18 passed. [Work log](worklogs/claude/20261227-claude-v1-e9-023.md).
