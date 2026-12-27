@@ -103,7 +103,7 @@ export function DossierSheet({ dept, chapter, onChoose, onClose, terms = [], onT
     </fieldset>}
     <div className="sv-fine" data-dossier-best>{p.best ? `Personal best here: day ${p.best}.` : !p.open ? `Opens when you beat chapter ${r.chapter - 1}'s CEO.` : 'No visit filed yet.'}{p.open && p.cleared ? ' Visit again any time.' : ''}</div>
     <div className="sv-row">
-      <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>
+      <button type="button" className="sv-btn" data-dossier-close onClick={onClose}>Back to the map</button>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
       <button type="button" className="sv-btn" data-primary data-choose-agent disabled={!p.open} onClick={onChoose}>Choose an agent</button>
     </div>
   </Sheet>;

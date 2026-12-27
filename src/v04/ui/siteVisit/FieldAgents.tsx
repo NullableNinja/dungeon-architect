@@ -117,7 +117,7 @@ export function AgentsSheet({ company, dept, chapter, list, block, onSend, onSen
     {block && <p className="sv-fine" role="status">{block}</p>}
     <div className="sv-row">
       <button type="button" className="sv-btn" data-album onClick={() => setSheet({ kind: 'album' })}>Agent Album {roster.length}/{FIELD.rosterMax}</button>
-      <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>
+      <button type="button" className="sv-btn" data-applicants-back onClick={onClose}>Back to the dossier</button>{/* the lead's ruling (docs/43): the Site Visit is a takeover with its own exits; this back is also a useBack step (Escape, the phone's Back) */}
     </div>
     <div className="sv-row"><button type="button" className="sv-btn" data-primary data-start-visit disabled={!!block || (!agent && !app)}
       onClick={() => { if (agent) onSend(agent.card); else if (sel.kind === 'applicant') onSendApplicant(sel.i); }}>Send {first} to {r.short}</button></div>
