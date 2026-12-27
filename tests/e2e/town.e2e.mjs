@@ -4,7 +4,7 @@
 // that building; a card's action works on the card; the Directory lists the six and the places inside each; during
 // Dungeon 1 closed buildings are hidden. The frame-time probe is tests/e2e/town-perf-probe.mjs (a measurement, not a gate).
 import { readFileSync } from 'node:fs';
-import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, GO_BAR, mainNav, roomTitle, SAVE_KEY, selectRoom, test, expectRoom, roomBack } from './session.mjs';
+import { barItem, button, checkScreen, dismissAway, dismissTip, expect, featureOn, GO_BAR, mainNav, roomTitle, SAVE_KEY, selectRoom, test, expectRoom, roomBack, ROOM_ID } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 /**
@@ -38,8 +38,9 @@ test('the Town hub: cards, swipe, arrows, keys, Directory and Back on the 8-hour
   await dismissTip(page);
   // The 8-hour save was closed on a raid statement. The live build opens on Dungeons where the statement is read; the
   // case study (K1, in preview) opens on the Town, always.
-  await expect(roomTitle(page)).toHaveText(/^(Dungeons|Town)$/);
-  if (await roomTitle(page).textContent() === 'Dungeons') {
+  const first = await page.locator('.v10-room').getAttribute('data-room');
+  expect(['dungeons', 'town']).toContain(first);
+  if (first === 'dungeons') {
     await button(page, /^back to the dungeon$/i).tap();
     await gotIt(page, 'Appoint a supervisor');
   }

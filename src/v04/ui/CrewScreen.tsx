@@ -63,6 +63,14 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
   const [sheet, setSheet] = useState<'filter' | 'post' | 'merge' | 'fill' | 'help' | null>(null);
   const [pop, setPop] = useState<'sort' | 'actions' | null>(null);
   const sortBtn = useRef<HTMLButtonElement>(null), actionsBtn = useRef<HTMLButtonElement>(null);
+  // v1.0 S3: the sticky footer's height, so a sticky tray on the page (Arrange's break room) sits just above it
+  const roomRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = roomRef.current, foot = root?.querySelector<HTMLElement>(':scope > .k-footbar');
+    if (!root || !foot || typeof ResizeObserver === 'undefined') return;
+    const set = () => root.style.setProperty('--mx-foot', `${foot.offsetHeight}px`);
+    set(); const ro = new ResizeObserver(set); ro.observe(foot); return () => ro.disconnect();
+  }, []);
 
   const power = useMemo(() => new Map(company.monsters.map(m => [m.uid, monsterPower(company, m)])), [company]); // once per company
   const rows = useMemo(() => rosterRows(company, power), [company, power]);
@@ -123,7 +131,7 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     onNotice(`Posted ${res.moves.length} monster${res.moves.length === 1 ? '' : 's'}: the strongest to the most important desks.`);
   };
   const quote = useStaffQuote(company);
-  return <div className="v4-screen v4-crew cr-room mx-room" data-crew data-mixer>
+  return <div ref={roomRef} className="v4-screen v4-crew cr-room mx-room" data-crew data-mixer>
     <header className="cr-head">
       <div className="cr-id"><h2 className="cr-title">Monster Mixer</h2><p className="cr-sum">{summary}</p></div>
       {<button type="button" className="ds-btn ds-btn--secondary ds-press cr-hire" data-crew-hire onClick={() => jump('mx-recruit')} aria-label={`Hire${freeHire ? ', a free hire waiting' : ''}: the Recruit section`}>
@@ -135,13 +143,13 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     <nav className="mx-jump" aria-label="Sections">
       {SECTIONS.map(([id, label]) => <button key={id} type="button" className="cr-chip ds-press" data-mx-jump={id} onClick={() => jump(`mx-${id}`)}>{label}{id === 'careers' && careerReady ? <span className="cr-count">{careerReady}</span> : null}</button>)}
     </nav>
-    <section id="mx-recruit" className="mx-sec" aria-labelledby="mx-recruit-h">
+    <section id="mx-recruit" data-section="recruit" className="mx-sec" aria-labelledby="mx-recruit-h">
       <h3 className="mx-h" id="mx-recruit-h">Recruit</h3>
-      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" /></div>
+      <div className="tv-room mx-recruit"><HiringBoard company={company} act={act} heading="Candidates" onMergers={() => { setMergersOpen(true); jump('mx-mergers'); }} /></div>
       <TrialShifts company={company} act={act} onNotice={onNotice} />
       {isUnlocked(company, 'contracts') ? <Preview company={company} id="contracts"><HiringContractCard company={company} act={act} /></Preview> : <LockedChip company={company} ids={['contracts']} />}
     </section>
-    <section id="mx-crew" className="mx-sec" aria-labelledby="mx-crew-h">
+    <section id="mx-crew" data-section="crew" className="mx-sec" aria-labelledby="mx-crew-h">
     <h3 className="mx-h" id="mx-crew-h">Your crew</h3>
     <div className="cr-tools" role="toolbar" aria-label="Filter, sort and select">
       <button type="button" className="cr-mode ds-press cr-filter" data-crew-filter aria-haspopup="dialog" onClick={() => setSheet('filter')}>
@@ -161,15 +169,15 @@ export function CrewScreen({ company, act, onNotice = () => {}, onHire, freeHire
     {!shown.length && <div className="cr-empty"><UiIcon name="crew" /><p>{rows.length ? 'No monster matches.' : 'Nobody on the payroll yet.'}</p>
       {isFiltered(filter) && <button type="button" className="ds-btn ds-btn--secondary ds-press" onClick={() => setFilter(NO_FILTER)}>Clear the filter</button>}</div>}
     </section>
-    <section id="mx-staffing" className="mx-sec" aria-label="Staffing"><StaffingPlan company={company} act={act} variant="inline" /></section>
-    <section id="mx-careers" className="mx-sec" aria-labelledby="mx-careers-h">
+    <section id="mx-staffing" data-section="staffing" className="mx-sec" aria-label="Staffing"><StaffingPlan company={company} act={act} variant="inline" /></section>
+    <section id="mx-careers" data-section="careers" className="mx-sec" aria-labelledby="mx-careers-h">
       <h3 className="mx-h" id="mx-careers-h">Careers <small>{careerReady ? `${careerReady} ready to choose` : 'Lv 10 opens a career'}</small></h3>
       {!isUnlocked(company, 'careers') ? <p className="cr-note">Careers open later: a monster at Lv 10 picks a path, free.</p>
         : careerReady ? <div className="cr-grid" role="list" aria-label="Career-ready monsters">{rows.filter(r => r.todo === 'career').slice(0, 9).map(r => <div key={r.uid} role="listitem" className="cr-cell"><MonsterTile row={r} onTap={openCareer} /></div>)}</div>
         : <p className="cr-note">Nobody is waiting on a career. Each monster picks a path, free, at Lv 10.</p>}
       {careerReady > 9 && <button type="button" className="ds-btn ds-btn--secondary ds-press mx-more" onClick={() => { setFilter({ ...NO_FILTER, todo: 'career' }); jump('mx-crew'); }}>All {careerReady} in Your crew</button>}
     </section>
-    {isUnlocked(company, 'merging') && <section id="mx-mergers" className="mx-sec" aria-label="Mergers">
+    {isUnlocked(company, 'merging') && <section id="mx-mergers" data-section="mergers" className="mx-sec" aria-label="Mergers">
       <AutoMergeButton company={company} act={act} onNotice={onNotice} inline open={mergersOpen} onClose={() => setMergersOpen(false)} onOpen={() => setMergersOpen(true)}
         closedLine={ready ? `${ready} three-of-a-kind ready · open to review` : 'No three of a kind yet'} />
     </section>}
@@ -258,7 +266,7 @@ function TrialShifts({ company, act, onNotice }: { company: CompanyState; act: A
   const rows = [...company.dungeons].reverse().map(d => ({ d, empty: emptyDesks(d, company), temps: tempCount(d, company) })).filter(r => r.empty || r.temps).slice(0, 4);
   if (!rows.length) return null;
   const run = (f: (c: CompanyState) => CompanyState, line: string) => { act(f, 'tap'); onNotice(line); };
-  return <div className="mx-trials" data-trial-shifts>
+  return <div className="mx-trials" data-section="trials" data-trial-shifts>
     <h4 className="mx-h4">Trial shifts <small>cover crew at {Math.round(TEMPS.strength * 100)}% for a salary each raid; a real hire takes their desk</small></h4>
     {rows.map(({ d, empty, temps }) => {
       const raiding = company.raid?.dungeon === d.n;

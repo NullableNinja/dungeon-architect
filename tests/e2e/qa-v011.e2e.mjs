@@ -4,7 +4,7 @@
 // Raid room (20261225-claude-raidroom-001): the Autopilot buttons live in the mode chip's pop-over beside Roll, and
 // the party is one strip with small portraits.
 import { readFileSync } from 'node:fs';
-import { button, dismissAway, expect, SAVE_KEY, test } from './session.mjs';
+import { button, dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 async function load(page, name) {
@@ -14,6 +14,7 @@ async function load(page, name) {
   const away = page.getByRole('dialog', { name: 'While you were away' });
   await page.locator('nav[aria-label="Main"], .v5-raid').first().or(away).first().waitFor({ timeout: 20_000 });
   if (await away.waitFor({ timeout: 1_500 }).then(() => true, () => false)) await dismissAway(page);
+  await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
   const doors = button(page, /^open the doors$/i);
   if (await doors.isVisible().catch(() => false)) await doors.tap();
 }

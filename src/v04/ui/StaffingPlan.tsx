@@ -122,7 +122,10 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
     <Panel inline={variant === 'inline'} open={open} onClose={() => setOpen(false)} title="Staffing plan">
       <p className="v4-muted">Posts the strongest monsters from the break room at the most important open desks: the newest dungeon first, its Dungeon Heart first, then the mid and mini boss rooms, then the minion rooms along the route.</p>
       {ECON.liteR6 && <StaffEveryDesk company={company} act={act} onNotice={m => setNote(m)} />}
-      <button type="button" className="v4-secondary v72-tool" data-arrange-open onClick={() => setArrange(true)}>Arrange posts by drag<small>Drag monsters onto posts, swap guards, bench them</small></button>
+      {variant === 'inline'
+        ? <button type="button" className="v4-secondary v72-tool" data-arrange-open aria-expanded={arrange} onClick={() => setArrange(!arrange)}>{arrange ? 'Close the board' : 'Arrange posts by drag'}<small>{arrange ? 'The board stays as you left it' : 'Drag monsters onto posts, swap guards, bench them'}</small></button>
+        : <button type="button" className="v4-secondary v72-tool" data-arrange-open onClick={() => setArrange(true)}>Arrange posts by drag<small>Drag monsters onto posts, swap guards, bench them</small></button>}
+      {variant === 'inline' && arrange ? <Suspense fallback={<p className="v4-muted" role="status">Opening the board…</p>}><staffBoard.Component company={company} act={act} /></Suspense> : <>{/* v1.0 S3: inline, the board takes the plan's place under its button */}
       <section className="v72-dungeons" aria-label="Dungeons">
         {dungeons.map(d => {
           const total = deskCount(d, company), filled = stationedIn(d).length, temps = tempCount(d, company);
@@ -154,9 +157,10 @@ export function StaffingPlan({ company, act, variant = 'chip', initialOpen = fal
         <p className="v4-muted v72-temps-note">Desks still empty and nobody left to post. The Temp Agency can cover them (<Term word="Temp">temps</Term> fight at 70% and draw a salary each raid).</p>
         {tempable.slice(0, 3).map(d => <button key={d.n} type="button" className="v4-secondary" onClick={() => act(c => hireTemps(c, d.n), 'tap')}>Temps for D{d.n} · {emptyDesks(d, company)} desk{emptyDesks(d, company) === 1 ? '' : 's'}</button>)}
       </div>}
+      </>}
     </Panel>
-    {/* the drag board stays one full-screen detail (its drag layer and the page's sticky footer don't mix yet) */}
-    <Panel inline={false} open={open && arrange} onClose={() => setArrange(false)} title="Arrange posts">
+    {/* the chip and button variants keep the board as one full-screen detail; inline it sits in the plan (above) */}
+    <Panel inline={false} open={variant !== 'inline' && open && arrange} onClose={() => setArrange(false)} title="Arrange posts">
       {open && arrange && <Suspense fallback={<p className="v4-muted" role="status">Opening the board…</p>}><staffBoard.Component company={company} act={act} /></Suspense>}
     </Panel>
   </>;

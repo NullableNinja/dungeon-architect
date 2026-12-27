@@ -4,7 +4,7 @@
 // so the document cannot scroll horizontally. This opens a loss statement at the phone size, runs the same
 // scrollIntoView, and checks the page stays put.
 import { readFileSync } from 'node:fs';
-import { dismissAway, expect, SAVE_KEY, test } from './session.mjs';
+import { dismissAway, expect, SAVE_KEY, test, backToWhereItWas } from './session.mjs';
 
 const save = name => readFileSync(new URL(`../fixtures/saves/${name}.json`, import.meta.url), 'utf8');
 
@@ -16,6 +16,7 @@ test('Q1-018: a loss statement never scrolls the shell sideways', async ({ app }
   await page.addInitScript(({ key, raw }) => { if (!sessionStorage.getItem('q1018')) { sessionStorage.setItem('q1018', '1'); localStorage.setItem(key, raw); } }, { key: SAVE_KEY, raw: JSON.stringify(lost) });
   await page.goto('./');
   await dismissAway(page);
+  await backToWhereItWas(page); // GO bar (K1): the game opens to the Town; GO resumes the raid, Dungeons shows the statement
   await expect(page.locator('.v5-outcome')).toBeVisible();
   const read = () => page.evaluate(() => ({ x: scrollX, sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, vw: innerWidth }));
   let m = await read();

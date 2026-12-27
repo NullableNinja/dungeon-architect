@@ -1,0 +1,22 @@
+--- a/src/v04/ui/paper.tsx
++++ b/src/v04/ui/paper.tsx
+@@ -19,6 +19,10 @@
+ import { stampArtUrl, stampKey } from './art'; // art wire: ui-kit stamps
+ import { useOverlay } from './shell/overlay'; // Package D §9: the one overlay queue
+ import { Icon } from './system/primitives';
++import { featureOn } from '../engine/features';
++/** K1 GO bar (navigation case study, rule 2): the ‹ Back · GO · Town bar is drawn above every sheet, outside it, so a sheet
++ * is not modal for screen readers either (focus.tsx keeps the bar a Tab away; Escape and Back still close the sheet). */
++const GO_BAR_MODELESS = () => featureOn('goBar');
+ 
+ /** Company paperwork (design §4.4): report, statement, memo, work order, letter, CV. */
+ export function Sheet({ kind, title, meta = [], stamp, children, className = '', level = 3 }: { kind: 'report' | 'statement' | 'memo' | 'order' | 'letter' | 'cv'; title: string; meta?: [string, string][]; stamp?: ReactNode; children?: ReactNode; className?: string;
+@@ -104,7 +108,7 @@
+   };
+   if (!shown) return null;
+   const sheet = <div className={`ds-scrim v6-drawer-scrim${under ? ' is-under v10-under' : ''}`} onClick={onClose} inert={under || undefined} aria-hidden={under || undefined}>
+-    <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
++    <div ref={panel} className={`ds-sheet v6-drawer${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`} role="dialog" aria-modal={GO_BAR_MODELESS() ? 'false' : 'true'} aria-label={typeof title === 'string' ? title : undefined} onClick={e => e.stopPropagation()}>
+       <div className="ds-handle" aria-hidden="true" onPointerDown={onHandleDown} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp} />
+       <header className="ds-ov-head v6-drawer-head">
+         {below && <button type="button" className="ds-crumb v10-drawer-back ds-press" onClick={onClose} aria-label={`Back to ${below.title}`}><Icon name="back" /><span>{below.title}</span></button>}

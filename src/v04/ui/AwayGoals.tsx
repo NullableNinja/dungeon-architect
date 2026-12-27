@@ -1,5 +1,5 @@
 import { OFFLINE, offlinePayHours } from '../engine/data05';
-import { resumeRaid, startDefend } from './help/runStep'; // H1 h1-021, h1-022
+import { navigateTo, resumeRaid, startDefend } from './help/runStep'; // H1 h1-021, h1-022, h1-025
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { EMPIRE_RULES } from '../engine/branchRules'; // Package C rules batch 1: the in-tray
 import { requestBranchOffices } from './empire/branchRequest'; // Package C step 4 (DEMO-1: the small module, bundle budget)
@@ -255,6 +255,7 @@ export function GoalsStrip({ company, act, onHome, today: fixedToday, now: fixed
     else if ('staffing' in g) play('tap');
     else if ('resume' in g) { play('tap'); resumeRaid(); } // H1 h1-021
     else if ('defend' in g) { play('tap'); startDefend(); } // H1 h1-022
+    else if ('place' in g) { play('tap'); navigateTo({ room: g.place }); } // H1 h1-025: File the report → the Tavern
     else if ('boss' in g) { play('tap'); onHome({ dungeon: g.n }); }
     else if ('chair' in g) { play('tap'); onHome({ dungeon: g.chair }); }
     else go(g);

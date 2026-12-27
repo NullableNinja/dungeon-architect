@@ -154,8 +154,19 @@ function useGoBarMark() {
   }, []);
 }
 
+/** In the raid view GO has nothing to start: the bar slims to 44 px targets so the board keeps its room (v2-gobar.css). */
+function useSlimMark(slim: boolean) {
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined' || !slim) return;
+    const el = document.documentElement;
+    el.dataset.gobarSlim = 'on';
+    return () => { delete el.dataset.gobarSlim; };
+  }, [slim]);
+}
+
 export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTown, townDot, inline }: GoBarProps) {
   useGoBarMark();
+  useSlimMark(task.id === 'in-raid');
   const lineId = useId();
   const menuId = useId();
   const [open, setOpen] = useState(false);
@@ -178,7 +189,7 @@ export function GoBar({ task, onGo, list, onPick, canBack, onBack, onTown, atTow
     hold.current = h;
   };
   const endHold = () => { if (hold.current && !hold.current.fired) { window.clearTimeout(hold.current.t); hold.current = null; } };
-  const bar: ReactNode = <nav ref={navRef} className="k-gobar" aria-label="Main" data-gobar data-focus-keep>
+  const bar: ReactNode = <nav ref={navRef} className={`k-gobar${task.id === 'in-raid' ? ' is-raid' : ''}`} aria-label="Main" data-gobar data-focus-keep>
     <button type="button" className="k-gobar-btn k-gobar-back ds-press" aria-disabled={!canBack || undefined}
       onClick={e => { if (!canBack) { nope(e.currentTarget); return; } onBack(); }}>
       <Icon name="back" /><span>Back</span>

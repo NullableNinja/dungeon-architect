@@ -110,6 +110,24 @@ export async function resumeRaid(page) {
   await go.tap();
   await expect(go).toHaveAttribute('data-go', 'in-raid');
 }
+/**
+ * GO-bar mode: the game opens to the Town, always (rule 1). A spec that loads a save to test where it was left (a raid in
+ * progress, a statement on the desk) goes back there the way a player does: GO resumes the raid; Dungeons shows the
+ * statement. A no-op with the tab bar, which opens on the raid or the statement itself.
+ */
+export async function backToWhereItWas(page) {
+  if (!GO_BAR) return;
+  await dismissTip(page);
+  const go = goButton(page);
+  await expect(go).toBeVisible();
+  if (await go.getAttribute('data-go') === 'resume-raid') {
+    await go.tap();
+    await expect(go).toHaveAttribute('data-go', 'in-raid');
+    return;
+  }
+  const c = await readCompany(page);
+  if (c?.lastOutcome) await selectRoom(page, 'Dungeons');
+}
 /** Start (or reopen) a raid: the bar's Defend, or GO, which is Defend on the Dungeons page under the GO bar. */
 export async function tapDefend(page) {
   await dismissTip(page);
@@ -165,7 +183,8 @@ export async function selectRoom(page, name) {
       await selectRoom(page, 'HQ');
       await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
     }
-    await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);
+    // I1 (round 34): S6 checks rooms by data-room id; the rank ring may open the Rank room or Head Office's Rank section
+    await expectRoom(page, name === 'Company' ? /^(company|hq)$/ : ROOM_ID[name] ?? name.toLowerCase());
     return;
   }
   if (BAR_ROOMS.includes(name)) {
