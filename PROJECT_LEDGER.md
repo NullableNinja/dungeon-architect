@@ -13861,3 +13861,23 @@ Each commit must include at least one new change marker. Include date/time with 
 ### 20261227-claude-v1-town-076 — `raidCalm: P` (docs/96)
 - Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), on the lead's instruction. One line in lead-owned `features.ts`, in its own commit: the switch for doc 96's raid screen (status band, board, one action zone). Preview builds only until Q3's checks pass.
 - Gates: tsc 0. [Work log](worklogs/claude/20261227-claude-v1-town-076.md).
+
+<!-- change: 20261227-claude-v1-town-077 -->
+### 20261227-claude-v1-town-077 — docs/96: the raid in three zones (status band, board, one action), behind `raidCalm: P`
+- Date: 2026-12-27 UTC. Actor: Claude (Lane 6, S7), building the lead's doc 96 (Tommy: "cramped and chaotic… what am I supposed to do with all that information?").
+- **Status band, two lines** (`src/v04/ui/raid/Calm.tsx`, `calm.css`; `RaidView.tsx` behind `calm`). Line 1: the raid's name · D13, the Red Tape count, the live-event chip and ⋯. Line 2: small portraits with a thin HP bar, then the objective merged with the progress ("Down both heroes before the Heart · Mini-boss in 12 rolls"); a tap opens the party file. Removed: gold, the odds pill, the alarm track, and the legend dots (now in the ⋯ menu).
+- **Board:** takes every freed pixel (600 of 844 px at 390×844, 496 of 740 at 360×740).
+- **One action zone:** Roll with a small Autopilot chip. During a decision the zone is one prompt line, with Roll and Autopilot hidden.
+  - **Forks:** chosen by tapping the highlighted corridor tiles. The fork panel over the board is gone; the tiles are already labelled buttons.
+  - **Red Tape:** the bar stays over the board's foot until S2 makes the landing tiles the tap targets (`NUDGE_ON_BOARD`). Until then the prompt reads "Choose" rather than "Tap", and an option that can't be taken isn't drawn.
+  - **Card sheets** (pick, memo, build): each is its own action zone, so the dock steps aside.
+- **Removed:** the quote strip (narration). S5's ticker now floats over the board's foot instead of pushing it.
+- **Event and speed:** the event strip is a chip ("Shred Week ×2") that opens its dice in a sheet. Board speed moves to the ⋯ menu at 1× or 2× (a saved 4× steps down to 2×).
+- **GO bar:** Back and Town only during a calm raid. This is done by a document mark and `calm.css`; K1's GoBar file is untouched.
+- E2E specs made calm-aware (preview runs): `a11y` (legend via the menu), `first-session` (2×), `qa-v011` (band portraits), `raid-room` (no quote strip), and `raid-actions.mjs` (fork by board tile). Calm portraits are 32 px, keeping qa-v011's floor.
+- **Known:** the preview phone run of `a11y.e2e.mjs:144` fails axe on the calm board, on two issues inside S2's board that the bigger board exposes:
+  - `target-size`: tile "Unpaid Lightning Rod" is overlapped by tile 11;
+  - `label-content-name-mismatch`: E3's sticker text ("+10 Brownie Points") sits inside room tile buttons.
+  Live is unaffected (the switch is off). Flagged to S2 and E3 via the lead.
+- Captures: `docs/raid-calm/shots/` at 390×844 and 360×740 (a normal roll; the D13 Champion Red Tape decision during Shred Week; a fork; the Shred Week chip).
+- Gates: tsc 0; vitest 4,411 passed, 0 failed (new `tests/v1-raid-calm.test.tsx` 9/9); bundle entry JS 560,238 / 575,000, CSS 103,979 / 108,000. E2E (a11y, first-session, qa-v011, raid-room, town, nav-depth, k1-gobar-layout, k1-gobar-sticky, k1-one-primary, results, s2-statement-scroll): 70/70 live; 69/70 in preview (the known board axe item above). [Work log](worklogs/claude/20261227-claude-v1-town-077.md).

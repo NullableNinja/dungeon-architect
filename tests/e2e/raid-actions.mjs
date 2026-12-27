@@ -5,7 +5,9 @@ export const bigCallCard = page => page.locator('[data-big-call]');
 
 export function firstOffer(page, stage) {
   switch (stage) {
-    case 'fork': return page.getByRole('group', { name: 'Choose a corridor' }).getByRole('button').first();
+    // docs/96 (`raidCalm`): no panel over the board; the corridor tiles are the buttons (the Big Call keeps its group)
+    case 'fork': return page.getByRole('group', { name: 'Choose a corridor' }).getByRole('button').first()
+      .or(page.locator('.v5-raid.is-calm:not(:has([data-big-call])) .bs-tap.fork-option').first());
     case 'pick': return page.locator('.v5-sheet').filter({ has: page.getByRole('heading', { name: /^card shrine/i }) }).getByRole('button').first();
     case 'memo': return page.locator('.v5-memo button:not([disabled])').first(); // an option can be greyed out (e.g. a heal when nobody is hurt)
     case 'build': return page.getByRole('dialog', { name: /^build site/i }).getByRole('radio').first();
