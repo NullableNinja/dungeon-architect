@@ -13421,6 +13421,11 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence: official validator passed 48 looks. Both stock art steps completed 48 exact outputs, and each baked digest re-matched on install.
 - [Work log](worklogs/codex/20261227-codex-character-scale-cs10-001.md).
 
+<!-- change: 20261227-codex-character-scale-cs11-001 -->
+### 20261227-codex-character-scale-cs11-001 — CS11 true-scale hero poses
+- Date 2026-12-27 UTC. Actor Codex. Branch `codex/character-scale-cs11` after `53b7a826` on `codex/character-scale-cs10`. Scope 32 existing hero master/runtime pairs, their registry rows, and two review sheets.
+- The source gate passed 32 looks. Exact runtime/cache/metrics/lock scope and full outline checks passed. The 152 prior registrations remain intact. [Work log](worklogs/codex/20261227-codex-character-scale-cs11-001.md).
+
 <!-- change: 20261227-codex-row2-town-w1-001 -->
 ### 20261227-codex-row2-town-w1-001 — Row 2 paper facades for the seven Town destinations
 - Date: 2026-12-27 UTC. Actor: Codex, art contributor. Branch `codex/row2-town-street-w1`.
