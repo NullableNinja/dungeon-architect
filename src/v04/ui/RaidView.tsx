@@ -290,7 +290,9 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
 
   // v1.0 UX pass 2: the Big Call (once per raid, the fork that matters) pauses even autopilot on its own card.
   useBigCalls();
-  const big = settled && !showIntro && !awayUp && r.stage === 'fork' && bigCallDue(company, r); // v0.13: never under the away sheet (its 8 s timer would run unseen)
+  // v0.13 / the lead: never under the away sheet or anything in the overlay queue's modal lane (its 8 s timer would run unseen);
+  // it shows when the lane clears, with its full countdown (the card's own timer starts when it mounts).
+  const big = settled && !showIntro && !held && r.stage === 'fork' && bigCallDue(company, r);
   useEffect(() => { if (big) openBigCall(company, r); }, [big]); // eslint-disable-line react-hooks/exhaustive-deps
   const takeBigCall = useCallback((o: number, byHand: boolean) => { closeBigCall(company, r, o, byHand); goTo(o); }, [company, r, goTo]);
 
@@ -300,14 +302,14 @@ export function RaidView({ company, act, speed, onSpeed, autopilot, onAutopilot,
     const wait = Math.max(450, 1000 / speed);
     let run: (() => void) | null = null;
     if (r.stage === 'roll' && level >= 1) run = roll;
-    else if (r.stage === 'fork' && level >= 2 && !big && !(awayUp && bigCallDue(company, r))) run = () => goTo(bestBranch(company, r)); // v0.13: a Big Call fork waits for the away sheet
+    else if (r.stage === 'fork' && level >= 2 && !big && !(held && bigCallDue(company, r))) run = () => goTo(bestBranch(company, r)); // v0.13 / the lead: a Big Call fork waits for the away sheet and the modal lane; autopilot never picks it unseen
     else if (level >= 3 && r.stage === 'pick' && r.offer?.length) { const id = r.offer.find(isSkillOffer) ?? r.offer[0]!; run = () => act(c => pickOffer(c, id), 'card'); }
     else if (level >= 3 && r.stage === 'build' && r.build?.length) run = () => takeBuild(0);
     else if (level >= 3 && r.stage === 'memo') run = () => act(c => chooseMemo(c, 0), 'card');
     if (!run) return;
     const t = window.setTimeout(run, wait);
     return () => window.clearTimeout(t);
-  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big, awayUp]);
+  }, [level, settled, showIntro, drawerOpen, promo, takeBuild, r.stage, r.turn, r.moves, roll, goTo, speed, act, company, r, big, held]);
 
   // Auto-continue must not stall on every new raid's Incident Report (playtest audit): open the doors after a short read.
   // Tommy (auto only after a clear): on a dungeon not yet cleared, Auto-continue doesn't open the doors by itself.
