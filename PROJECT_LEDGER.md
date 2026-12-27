@@ -10801,6 +10801,16 @@ Each commit must include at least one new change marker. Include date/time with 
   - v10-navigation keeps HEAD's Investor Buyout drawer path. S5's new NavTarget.section test now uses K1's `go('hq')` instead of `bar('hq')`, because the GO bar has no HQ tab.
 - Ledger: deduped by change id (the earlier ledger-only commit, and 11 blocks in the k1 merge); the id sets were checked.
 - Evidence: tsc 0; vitest 3981 passed, 0 failed; entry JS 574,433 / 575,000. Full e2e totals for both builds are in the work log. [Work log](worklogs/claude/20261227-claude-demo1-052.md).
+<!-- change: 20261227-claude-demo1-067 -->
+### 20261227-claude-demo1-067 — v0.34.9: I1 v1-ui ef08fee1 (S5 6c1a7ec4: Site Visit backs as useBack steps, exit "Back to the Tavern", E9's SideGauge on Head Office, lazy and preview-only)
+- Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base 3c21537b (v0.34.8), whose full live e2e was 178 passed, 2 skipped, 0 failed.
+- Merged: v1-ui @ ef08fee1 (clean). `leapfrog: P`. Version 0.34.9 (asked by the lead).
+- Evidence:
+  - tsc 0; vitest 4120 passed, 0 failed.
+  - Entry JS 555,568 / 575,000. allJs 937,655 / 950,000: I1 warns that only about 12 KB is left there.
+  - Full live e2e totals are in the work log.
+  - [Work log](worklogs/claude/20261227-claude-demo1-067.md).
+
 <!-- change: 20261227-claude-demo1-066 -->
 ### 20261227-claude-demo1-066 — v0.34.8: I1 v1-ui 26e74010 (S5 205c9525: Head Office "Next up" and the Site Visit's steps on the back stack, still a takeover with labelled backs)
 - Date: 2026-12-27 UTC. Actor: Claude (DEMO-1). Base d4cd792f (v0.34.7), whose full live e2e was 178 passed, 2 skipped, 0 failed.
