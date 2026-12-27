@@ -5,7 +5,7 @@
 // places it took in, each opening directly. Presentation only: every action is an existing engine call or a navigation.
 import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CompanyState } from '../../engine/company';
-import { Drawer } from '../paper';
+import { Drawer, useDrawerHold } from '../paper';
 import { play, setTownAmbience } from '../sound';
 import { haptic, nope, reducedMotion } from '../system/feel';
 import { KitButton, StreetArrow, StreetHead } from '../kit';
@@ -226,6 +226,7 @@ export function TownScreen({ company, now, today, onGo, act, onDefend }: { compa
   const closeStatement = () => { if (company.lastOutcome && act) act(c => settlePettyCash(dismissOutcome(c)), 'tap'); };
   const [feature, setFeature] = useState<{ label: string; entry: PreviewEntry } | null>(null);
   useBack(!!feature, () => setFeature(null));
+  useDrawerHold(!!feature); // E4b: counts as an open sheet, so the GO bar's ‹ Back is live over it in the Town (and battle playback waits)
   const openExtra = (x: TownExtra) => {
     setDirectory(false); play('town_bell');
     if (x.open.kind === 'nav') {
