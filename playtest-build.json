@@ -1,12 +1,12 @@
 {
-  "version": "0.36.2",
-  "milestone": "Tavern tip waits in Act 1, GO never acts behind a popup, popups never stack, toasts above GO, A-Z contrast",
+  "version": "0.36.1",
+  "milestone": "All six features live: three acts, rival firms, true scale, recruit tiers, new names, leapfrog",
   "channel": "mobile-playtest",
   "sourceBranch": "claude/focused-ptolemy-0g8hln",
-  "sourceCommit": "9aad658403bd7820234105a3472c8c1a157ec155",
-  "sourceTree": "e6bb6163c41ee524bc8198a4d72debea2019e8de",
+  "sourceCommit": "7b5ab8a6d48c093585fea03ce403e2573365e765",
+  "sourceTree": "5817ddb4cd4b852db620c459b5bd90e63a79ff5a",
   "automatedTests": { "passed": , "total": , "skipped": , "phoneSmoke": "/" },
   "contentSource": "ChatGPT/Codex PRs #7–#37",
   "productionRelease": false,
-  "previousDeployment": "f8d165b1"
+  "previousDeployment": "0d0f97bd"
 }
