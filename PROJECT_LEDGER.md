@@ -13418,3 +13418,14 @@ Each commit must include at least one new change marker. Include date/time with 
 - Evidence:
   - New tests/h1-go-overlay.test.tsx; all three cases failed before. The 40 h review: "Choose a perk" disabled, then "Accept · open the crate" takes the review, with Defend never called. A memo-style "Got it" popup. A popup without buttons.
   - tsc 0; vitest 4329 passed, 0 failed; e2e both sizes 193 passed, 3 skipped, 0 failed. [Work log](worklogs/claude/20261227-claude-h1-038.md).
+<!-- change: 20261227-claude-h1-039 -->
+### 20261227-claude-h1-039 — Building levels: a save from before the switch keeps every department it opened (grandfathered in repair)
+- Date: 2026-12-27 UTC. Actor: Claude (H1), on the lead's ruling after I2 reverted the batch (claude/v1-features 1a4b346c): pre-switch fixtures read Lv 1 and their open departments locked (preview e2e 13 failed).
+  - `unlocks.ts` `grandfatherBuildings` runs last in `save.ts` `repair`. With the switch on and no `buildings` slice, each building gets the highest level among the departments the old schedule opened (rule met, or memo read).
+  - A department open only through use stays open at any level (`isEarned`), so it does not lift its building.
+  - Identity with the switch off, or when a slice exists. A new company is Lv 1.
+- Evidence:
+  - On 10 golden saves, nothing open under the old rules closes. The only additions are departments that share a building level with one that was open (e.g. Trial shifts with Mergers at Mixer Lv 2), each listed in the test. Minimality is tested too.
+  - tsc 0; vitest 4332 passed, 0 failed.
+  - Preview phone e2e on I2's 617c6276 with this patch: 95 passed, 2 skipped, 2 failed (was 13). Both are S7's Town specs: town:119 (the Blacksmith card's ready "Expand · 70.0K" is docs/92's rule) and town:135 (a Notice Board card shows in D1). Reported.
+  - [Work log](worklogs/claude/20261227-claude-h1-039.md).
