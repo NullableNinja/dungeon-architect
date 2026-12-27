@@ -1,4 +1,4 @@
-import { Suspense, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, lazy, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { setDefendHandler, setNavHandler } from './help/runStep'; // H1 h1-021, h1-022, h1-025
 import { useOddsVersion } from './useOddsVersion'; // H1 h1-020: read the advice again once its odds are in
 import { newCompany, type CompanyState } from '../engine/company';
@@ -36,6 +36,7 @@ import { WalletSheet } from './CurrencySheet'; // v1.0 S4: the five-currency wal
 import { HelpMenu } from './help/HelpMenu'; // v1.0 S6: the Menu as the help hub
 import type { PageId } from './help/handbookCore';
 import { TownScreen } from './town/TownScreen';
+import { requestCrew } from './town/requests'; // v1.0 S3: { room: 'hire' } opens the Mixer's Recruit
 import { FirstPaycheck } from './hq/FirstPaycheck'; // Package D §6
 import { defendState, frontierOf, previewRaid, runDefend, runFix } from './defend';
 import { Drawer, OverlayTurn, Stamp } from './paper';
@@ -74,7 +75,8 @@ import { coachActive } from './help/seen';
 import { SpotlightHost, startTour, useTour } from './guide/Spotlight'; // v1.0 W4 R-050
 import { StoryHost } from './bestiary/dossier/StoryHost'; // v1.0 E4b
 import { featureOn } from '../engine/features'; // v1.0 doc 78 §3.3
-import { IntroLayer } from './intro/IntroLayer'; // v1.0 E6 docs/74: the Dungeon 1 walkthrough (draws nothing unless the intro switch is on)
+// v1.0 E6 docs/74: the Dungeon 1 walkthrough, its own chunk, loaded only for a company in the walkthrough (it draws nothing otherwise).
+const IntroLayer = lazy(() => import('./intro/IntroLayer').then(m => ({ default: m.IntroLayer })));
 import { introActive, introAllows, introSync, introTabVisible } from '../engine/intro/progress'; // v1.0 E6 (introAllows: the unlock memo waits, S6; introTabVisible: K1)
 import { readyForNext } from '../engine/progression'; // doc 72 §7.3: "What should I do next?" ranks Ready for Dungeon N first (read only while the Menu is open)
 import { departmentTour } from './guide/tours';
@@ -83,7 +85,7 @@ import { guideFree, useGuideHolder, useGuideTurn } from './guide/queue'; // v1.0
 /** Phone Back: leave raid mode for HQ (the raid keeps its place). */
 function RaidBack({ onBack }: { onBack: () => void }) { useBack(true, onBack); return null; }
 import type { Act } from './act';
-import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, TavernScreen, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
+import { CompanyScreen, CrewScreen, GearScreen, BranchOfficesScreen, CompetitorScreen, HqDeskScreen, NoticeBoardScreen, TavernPageScreen, prefetchScreens, screenReady, useScreenLoads } from './lazyScreens'; // perf audit: per-tab chunks
 import './gear.css';
 import { buzz, play, setHapticsEnabled, setSoundEnabled } from './sound';
 import { MUSIC_DEFAULT_VOLUME, setMusicSettings, useMusic, useStinger } from './music'; // doc 77: background music (the synths are a lazy chunk)
@@ -414,7 +416,10 @@ export function V04App() {
    */
   const roomRef = useRef(room); roomRef.current = room;
   const go = useCallback((target: NavTarget) => {
-    const t = { ...target, room: roomOf(target.room) }; // { room: 'headoffice' } is Head Office, the hq room
+    // { room: 'headoffice' } is Head Office, the hq room. v1.0 S3: { room: 'hire' } (old links, the help, goals) is the
+    // Monster Mixer's Recruit section; the Tavern is S5's `tavern` room.
+    if (target.room === 'hire') requestCrew('recruit');
+    const t = { ...target, room: target.room === 'hire' ? 'crew' as const : roomOf(target.room) };
     play('tap'); setRaidOpen(false);
     // A drill-in remembers where it was opened from (Crew's Hire, HQ's Gear, the Town's Forge); a tab root forgets.
     setBack(isTabRoot(t.room) ? null : roomRef.current !== t.room ? roomRef.current : PARENT[t.room]);
@@ -584,7 +589,7 @@ export function V04App() {
     {tabLock /* v0.9.2 R-001 */}
     <RaidBack onBack={() => setRaidOpen(false)} />
     {goBarEl}
-    <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6: the raid's coach marks (Roll, the trap, 2×, the alarm) */}
+    {introActive(company) && <Suspense fallback={null}><IntroLayer company={company} act={act} onDefend={defend} /></Suspense>}{/* v1.0 E6: the raid's coach marks (Roll, the trap, 2×, the alarm) */}
     <LiveEventsHost company={company} act={act} />{/* v1.0 E3 live events: the hub over the raid */}
   </main></CalmContext.Provider>;
   const dots: Partial<Record<BarItem, string>> = {
@@ -620,7 +625,6 @@ export function V04App() {
       {room === 'notices' && <NoticeBoardScreen company={company} act={act} today={today} onShow={showMe} onHandbook={page => { setBookPage(page); setShellSheet('handbook'); }} />}{/* S6: the Notice Board (six buildings) */}
       {room === 'tavern' && <TavernPageScreen company={company} act={act} />}{/* S5: the Tavern (six buildings), a lazy chunk like HQ */}
       {room === 'gear' && <GearScreen key={gearSection.key} initialTab={gearSection.tab} company={company} act={act} onNotice={setToast} />}
-      {room === 'hire' && <TavernScreen company={company} act={act} onGo={go} />}
       </Suspense>
     </div>
     {/* v0.10: frequent free jobs sit right above Defend. HQ lists them all under "To do now"; on Dungeons the goals
@@ -648,7 +652,7 @@ export function V04App() {
     <OverlayTurn.Provider value="shift">{shift.report && <ShiftReportCard report={shift.report} company={company} open={shiftShown} onClose={closeShift} />}</OverlayTurn.Provider>{/* v1.0 polish R-026 */}
     <FirstPaycheck company={company} act={act} now={clock} calm={calm && memo.length === 0 && !shiftOpen} />{/* Package D §6: the first paycheck */}
     <SpotlightHost />{/* v1.0 W4 R-050: tap-here tours (memos' Show me, the next-step helper) */}
-    <IntroLayer company={company} act={act} onDefend={defend} />{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
+    {introActive(company) && <Suspense fallback={null}><IntroLayer company={company} act={act} onDefend={defend} /></Suspense>}{/* v1.0 E6 docs/74: coach marks, premise, Skip tour */}
     {featureOn('bestiary') && <StoryHost company={company} act={act} onDungeons={() => go({ room: 'dungeons' })} hold={introActive(company)} />}{/* v1.0 E4b docs/75 §6: the story beat after a first clear; held while the walkthrough runs */}
     {ceremony !== null && <Ceremony rank={ceremony} onClose={closeCeremony} />}
     <Drawer open={settingsOpen} onClose={closeSettings} title="Settings">

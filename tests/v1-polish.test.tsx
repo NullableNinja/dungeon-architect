@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // @ts-ignore -- Node built-ins for fixtures and stylesheets; the browser project has no Node types.
 import { readFileSync } from 'node:fs';
 import axe from 'axe-core';
+import { goTo } from './goNav';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { awaySummary, type AwaySummary } from '../src/v04/engine/away';
 import { OFFLINE } from '../src/v04/engine/data05'; // v1.0 readiness #1
@@ -202,7 +203,7 @@ describe('R-026 in the app: the next open shows the report once the app is calm'
     await click(document.querySelector('[role="menu"] [role="menuitem"][data-menu="settings"]'));
     expect(document.querySelector('[role="dialog"][aria-label="Settings"] [data-clock-out]')).toBeNull();
     reactAct(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await settle();
-    await click(document.querySelector('nav[aria-label="Main"] [data-bar="hq"]'));
+    await goTo('hq', click); // v0.34: Head Office is a Town card under the GO bar
     await calm();
     expect(document.querySelector('.v10-hq')).toBeTruthy();
     expect(document.querySelector('[data-clock-out]')).toBeNull();

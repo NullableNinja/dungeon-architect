@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,7 +92,9 @@ const TOWN_ROOMS = { Tavern: ['tavern', 'Tavern'] };
  * ‹ Back · GO · Town. The specs keep one vocabulary: `barItem(page, 'Town')` is the Town button, `defendButton` is GO,
  * `selectRoom` walks the Town's street to a room, and `tapDefend` / `resumeRaid` start or reopen a raid as a player would.
  */
-export const GO_BAR = featureOn('goBar');
+// The switch ships on since v0.34 (features.ts `goBar: true`); the preview build turns every switch on. Read the default
+// from the source, so the helpers follow whatever the build under test was built with.
+export const GO_BAR = PREVIEW || /^\s*goBar:\s*true\b/m.test(readFileSync(new URL('../../src/v04/engine/features.ts', import.meta.url), 'utf8'));
 /** GO, the bar's centre button; `data-go` names its task (defend, resume-raid, in-raid, defend-fix or an engine row). */
 export const goButton = page => mainNav(page).locator('.k-gobar-go');
 /** A bar item; its name gains ", <what is waiting>" while it has a red dot. Under the GO bar only Town is an item. */
@@ -109,6 +112,24 @@ export async function resumeRaid(page) {
   if (await go.getAttribute('data-go') !== 'resume-raid') return; // no raid in progress (e.g. it ended on a statement)
   await go.tap();
   await expect(go).toHaveAttribute('data-go', 'in-raid');
+}
+/**
+ * GO-bar mode: the game opens to the Town, always (rule 1). A spec that loads a save to test where it was left (a raid in
+ * progress, a statement on the desk) goes back there the way a player does: GO resumes the raid; Dungeons shows the
+ * statement. A no-op with the tab bar, which opens on the raid or the statement itself.
+ */
+export async function backToWhereItWas(page) {
+  if (!GO_BAR) return;
+  await dismissTip(page);
+  const go = goButton(page);
+  await expect(go).toBeVisible();
+  if (await go.getAttribute('data-go') === 'resume-raid') {
+    await go.tap();
+    await expect(go).toHaveAttribute('data-go', 'in-raid');
+    return;
+  }
+  const c = await readCompany(page);
+  if (c?.lastOutcome) await selectRoom(page, 'Dungeons');
 }
 /** Start (or reopen) a raid: the bar's Defend, or GO, which is Defend on the Dungeons page under the GO bar. */
 export async function tapDefend(page) {
@@ -151,6 +172,7 @@ export async function enterBuilding(page, id, sign) { // eslint-disable-line no-
  * Go to a room the way a player would: the Town, Dungeons, Crew and HQ from the bar; the Tavern through the Town's
  * street; the Blacksmith and Rank through Head Office. Checks the room by its data-room id and that the bar marks the right item.
  */
+export const ROOM_TITLE = { HQ: 'Head Office', Crew: 'Monster Mixer', Gear: 'Blacksmith', Company: 'Rank' }; // S3: restored (dropped in the K1 merge e52fbf0e)
 export async function selectRoom(page, name) {
   await dismissTip(page); // v1.0 W4: a tip may sit over the bar
   if (GO_BAR) {
@@ -165,7 +187,8 @@ export async function selectRoom(page, name) {
       await selectRoom(page, 'HQ');
       await page.locator(`.v10-hq [data-hq="${HQ_ROW[name] ?? name.toLowerCase()}"]`).tap();
     }
-    await expect(roomTitle(page)).toHaveText(ROOM_TITLE[name] ?? name);
+    // I1 (round 34): S6 checks rooms by data-room id; the rank ring may open the Rank room or Head Office's Rank section
+    await expectRoom(page, name === 'Company' ? /^(company|hq)$/ : ROOM_ID[name] ?? name.toLowerCase());
     return;
   }
   if (BAR_ROOMS.includes(name)) {

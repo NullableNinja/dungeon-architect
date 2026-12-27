@@ -20,6 +20,17 @@ import type { BoardMeetingState } from './boardMeeting'; // v1.0 R-061
 import type { SiteVisitDept, SiteVisitState } from './siteVisit'; // v1 docs/54
 import { econStamp, useSaveEcon } from './econV2'; // E1b: economy v2 for new companies only
 
+/** v1.0 S3: a common recruit on a free trial shift (engine/trials.ts). */
+export interface TrialShift {
+  uid: string;
+  /** The fee to keep them, fixed when the trial started. */
+  fee: number;
+  /** Raids finished since the trial started; the trial ends after one. */
+  raids: number;
+  /** The trial is over: off duty until kept or sent home. */
+  ended?: boolean;
+}
+
 export interface CompanyState {
   version: 2;
   seed: string;
@@ -88,6 +99,10 @@ export interface CompanyState {
   exitVouchers?: number;
   /** v1.0 E9 currency merge (LANGUAGE §2b, doc 72 §9): Red Tape held in the wallet (absent = 0). Rules in redTape.ts. */
   redTape?: number;
+  /** v1.0 S3 (recruitTiers, doc 43): free trial shifts at the Monster Mixer, kept for a fee or sent home. Rules and repair in trials.ts (absent = none). */
+  trials?: TrialShift[];
+  /** v1.0 S3: trials started since the board's last refresh (`tavern.refresh`), for the per-raid cap in recruitTiers.ts (absent = none). */
+  trialPace?: { refresh: number; n: number };
   /** v1.0 (Tommy, 2026-12-26): monsters that started a career automatically and are not yet announced (careerAuto.ts). */
   careerNotice?: { uid: string; career: string }[];
   /**

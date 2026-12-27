@@ -37,26 +37,61 @@ The live events get their own place on Main Street. It is one facade in the S1�
 
 Deliver it like S1–S3: `codex/town-s4`, a staged or canonical layout (`compose_repaint.py` folds a staged `repaint/manifest-s4.json`), and `validate.py --batch S4 --strict` printing `PASS: 5 files`. The lit layer must glow: warm windows and silhouettes, as on the Tavern and Forge.
 
-## S5: the Store, the Bestiary and the Endless Dungeon (the lead, 2026-12-26)
+## S5: the Store (the lead, 2026-12-26; cut to the Store on 2026-12-27)
 
-Three more places on the street, built exactly like S4's `events`: painted papercraft scene pieces in the S1–S3 style and camera (`TOWN_ART_REQUEST.md` §1–§2), with no white die-cut edge and no text or numerals. Each is 600 × 900 with the ground line on the bottom edge, eye level 300 px, a 260 px ground floor, 180 px upper floors, a 190 px door on a 30 px step, the roofline within the top 120 px, and a pictorial emblem banner. The `emblem` and `door` boxes go in the manifest.
+**Revised 2026-12-27:** `bestiary` and `endless` are dropped, because they fold into the Tavern and the Dungeons. Paint only `store`.
+
+Three more places on the street (now one), built exactly like S4's `events`: painted papercraft scene pieces in the S1–S3 style and camera (`TOWN_ART_REQUEST.md` §1–§2), with no white die-cut edge and no text or numerals. Each is 600 × 900 with the ground line on the bottom edge, eye level 300 px, a 260 px ground floor, 180 px upper floors, a 190 px door on a 30 px step, the roofline within the top 120 px, and a pictorial emblem banner. The `emblem` and `door` boxes go in the manifest.
 
 | id | Piece | Size (px, 2×) | Layers |
 |---|---|---|---|
 | `store` | **Store**: the company shop, a gift counter behind a bow window. Shelves of branded mugs, plush imps and boxed merchandise, a brass bell over the door, a striped awning. Emblem: a ribboned gift box. | 600 × 900 | base, lit |
-| `bestiary` | **Bestiary**: a records archive and field museum. Tall arched windows show specimen jars, mounted skulls and card-index drawers; there are stone steps and a bronze lamp. Emblem: an open ledger with a claw mark. | 600 × 900 | base, lit |
-| `endless` | **Endless** ("Overtime"): a narrow stairwell tower that seems to sink below the pavement. A spiral stair shows through slit windows, and a lift dial is stuck past its last floor. It is lit late, with the upper windows burning when the street is dark. Emblem: a descending spiral. | 600 × 900 | base, lit |
 
 **The lit layer must glow**: warm windows with silhouettes and the door ajar, as on the Tavern and Forge. `validate.py --strict` checks this (at least 3% of the changed pixels reach L* 75).
 
 **Delivery:**
 - Branch `codex/town-s5`, either canonical or staged (`repaint/manifest-s5.json`; `compose_repaint.py` folds it).
-- `python3 -I art-source/town-library/validate.py --batch S5 --strict` must print `PASS: 6 files`.
-- A contact sheet `gallery/s5-street.webp` with the three facades beside S1's Tavern and Head Office on the road, unlit and lit, and each in the A4 phone crop.
+- `python3 -I art-source/town-library/validate.py --batch S5 --strict` must print `PASS: 2 files`.
+- A contact sheet `gallery/s5-street.webp` with the facade beside S1's Tavern and Head Office on the road, unlit and lit, and each in the A4 phone crop.
 - A ledger entry and a work log.
 
 > Copy-paste prompt: "Make Dungeon Architect's Town batch S5 exactly as the S5 section of `art-source/town-library/README.md`
-> says: the `store`, `bestiary` and `endless` facades, 600 × 900, base and lit, painted in the S1–S3 Town style and camera
-> (read `docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md` §1–§2 and look at Tommy's mock first). No die-cut edge, no
-> text, emblem and door boxes in the manifest, the validator `--batch S5 --strict` PASS, the contact sheet, a PR from
+> says: the `store` facade, 600 × 900, base and lit, painted in the S1–S3 Town style and camera (read
+> `docs/proposals/redesign-v2/lane1/TOWN_ART_REQUEST.md` §1–§2 and look at Tommy's mock first). No die-cut edge, no text,
+> emblem and door boxes in the manifest, the validator `--batch S5 --strict` PASS, the contact sheet, a PR from
 > `codex/town-s5`."
+
+## S6: Competitor Analysis (the lead and S7, 2026-12-26)
+
+One more place on the street, built exactly like S4 and S5. The existing competitor-library art cannot stand in: its doors are open archways and its surfaces are interior scenes on another camera.
+
+| id | Piece | Size (px, 2×) | Layers |
+|---|---|---|---|
+| `competitor` | **Competitor Analysis**: a rival firm's premises, slightly too polished for the street. A glossy black-and-plum frontage with frosted glass, a velvet rope and a doorman's lectern, and a corkboard of pinned rival logos and red string seen through the window. A spyglass and a stack of dossiers sit on the sill. Emblem: a magnifying glass over a chess knight. | 600 × 900 | base, lit |
+
+The same rules as S5 apply:
+- the S1–S3 camera and geometry, no die-cut edge, no text;
+- `emblem` and `door` boxes on the base row;
+- the lit layer must glow;
+- `validate.py --batch S6 --strict` must print `PASS: 2 files`;
+- branch `codex/town-s6`.
+
+## S7: the Monster Mixer (Tommy's approved Town buildings, 2026-12-27)
+
+Tommy approved six Town buildings: Dungeons (`elevator`), Monster Mixer, Tavern (`tavern`), Blacksmith (`forge`), Head Office (`headoffice`) and Notice Board (S2's `memo`). Only the Monster Mixer is new art. It is built exactly like S4–S6: the S1–S3 camera and geometry, no die-cut edge, no text, `emblem` and `door` boxes on the base row, and a lit layer that glows.
+
+| id | Piece | Size (px, 2×) | Layers |
+|---|---|---|---|
+| `mixer` | **Monster Mixer**: a lively staff club and recruitment hall for monsters. Neon-ish paper lanterns, a hiring board of monster mugshots in the window, a velvet-rope queue of eager recruits on the step, and a bouncer imp by the door. Emblem: a cocktail glass with a horned silhouette. | 600 × 900 | base, lit |
+
+`validate.py --batch S7 --strict` must print `PASS: 2 files`. Branch `codex/town-s7`.
+
+## S8: the Notice Board kiosk (HOLD)
+
+This was asked for with S7, but it is **on hold**, because S2's `memo` facade (Memo from the Board: a post office front with a pin-board and animated notes) already draws the Notice Board place. Paint it only if the queue marks it GO.
+
+| id | Piece | Size (px, 2×) | Layers |
+|---|---|---|---|
+| `notices` | **Notice Board**: a civic noticeboard kiosk with a clock, overflowing pinned memos, sealed envelopes and a daily job roster. Emblem: a pushpin over a scroll. | 600 × 900 | base, lit |
+
+`validate.py --batch S8 --strict` must print `PASS: 2 files`. Branch `codex/town-s8`.

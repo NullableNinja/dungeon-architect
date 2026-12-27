@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "library": "portrait-stages",
+  "entries": [
+    {
+      "id": "basement_walk_1",
+      "biome": "basement",
+      "panel": "walk_1",
+      "file": "basement/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": {
+        "x": 493,
+        "y": 706,
+        "w": 185,
+        "h": 63
+      }
+    },
+    {
+      "id": "basement_walk_2",
+      "biome": "basement",
+      "panel": "walk_2",
+      "file": "basement/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": {
+        "x": 499,
+        "y": 688,
+        "w": 172,
+        "h": 76
+      }
+    },
+    {
+      "id": "basement_walk_3",
+      "biome": "basement",
+      "panel": "walk_3",
+      "file": "basement/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": {
+        "x": 504,
+        "y": 699,
+        "w": 161,
+        "h": 54
+      }
+    },
+    {
+      "id": "basement_walk_4",
+      "biome": "basement",
+      "panel": "walk_4",
+      "file": "basement/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": {
+        "x": 510,
+        "y": 693,
+        "w": 148,
+        "h": 57
+      }
+    },
+    {
+      "id": "basement_secret",
+      "biome": "basement",
+      "panel": "secret",
+      "file": "basement/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "basement_ceo",
+      "biome": "basement",
+      "panel": "ceo",
+      "file": "basement/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "postal_walk_1",
+      "biome": "postal",
+      "panel": "walk_1",
+      "file": "postal/walk_1.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": {
+        "x": 510,
+        "y": 688,
+        "w": 224,
+        "h": 51
+      }
+    },
+    {
+      "id": "postal_walk_2",
+      "biome": "postal",
+      "panel": "walk_2",
+      "file": "postal/walk_2.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": {
+        "x": 463,
+        "y": 702,
+        "w": 242,
+        "h": 50
+      }
+    },
+    {
+      "id": "postal_walk_3",
+      "biome": "postal",
+      "panel": "walk_3",
+      "file": "postal/walk_3.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": {
+        "x": 490,
+        "y": 686,
+        "w": 190,
+        "h": 56
+      }
+    },
+    {
+      "id": "postal_walk_4",
+      "biome": "postal",
+      "panel": "walk_4",
+      "file": "postal/walk_4.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": {
+        "x": 475,
+        "y": 675,
+        "w": 243,
+        "h": 69
+      }
+    },
+    {
+      "id": "postal_secret",
+      "biome": "postal",
+      "panel": "secret",
+      "file": "postal/secret.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": null
+    },
+    {
+      "id": "postal_ceo",
+      "biome": "postal",
+      "panel": "ceo",
+      "file": "postal/ceo.png",
+      "w": 1170,
+      "h": 1560,
+      "batch": "PS1",
+      "floor_y": 1370,
+      "plate": null
+    }
+  ]
+}

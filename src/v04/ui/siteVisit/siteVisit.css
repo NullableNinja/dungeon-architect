@@ -56,15 +56,14 @@
 .sv-scene { position: relative; flex: 1 1 auto; min-height: 300px; overflow: hidden; background: #2a2120; border-top: 3px solid #120d0c; border-bottom: 3px solid #120d0c; }
 .sv-world { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; }
 .sv-room { position: absolute; top: 0; width: 585px; height: 100%; background-size: cover; background-position: center bottom; container-type: size; /* fixes-004: the sign's chains read its height (cqh) */ }
-.sv-room::after { content: ''; position: absolute; right: -9px; top: 0; bottom: 0; width: 18px; z-index: 2;
-  background: linear-gradient(90deg, #120d0c, #5a4a44 30%, #8c7a6a 50%, #5a4a44 70%, #120d0c); box-shadow: 0 0 12px rgba(0, 0, 0, .6); }
+/* The lead (2026-12-27): no divider post between rooms; the walk panels join edge to edge (portrait stages tile). */
 .sv-sign { position: absolute; top: var(--sv-sign-top, 18px); left: var(--sv-sign-left, 50%); transform: translate(-50%, var(--sv-sign-shift, 0%)) rotate(var(--sv-sign-tilt, -2deg)); /* fixes-004: on a walk panel, visitArt's signStyle hangs it on the plate */ background: var(--sv-paper); border: 2px solid var(--sv-ink); border-radius: 4px; padding: 3px 10px;
   font: 400 0.8125rem/1.1 var(--sv-display); letter-spacing: .5px; color: var(--sv-ink); box-shadow: 0 3px 0 rgba(0, 0, 0, .35); white-space: nowrap; z-index: 1; }
 .sv-sign::before, .sv-sign::after { content: ''; position: absolute; top: calc(-1 * var(--sv-chain, 14px)); width: 2px; height: var(--sv-chain, 14px); background: var(--sv-ink); }
 .sv-sign::before { left: 14px; } .sv-sign::after { right: 14px; }
 .sv-floorshade { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(transparent, rgba(20, 14, 12, .35)); pointer-events: none; }
 .sv-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(0, 0, 0, .55); z-index: 6; }
-.sv-actor { position: absolute; bottom: 44px; width: 132px; height: 132px; z-index: 4; transition: transform calc(.22s * var(--sv-t, 1)) ease-out, opacity .3s; }
+.sv-actor { position: absolute; bottom: var(--sv-floor, 44px); /* a portrait room's floor (visitArt floorStyle) */ width: 132px; height: 132px; z-index: 4; transition: transform calc(.22s * var(--sv-t, 1)) ease-out, opacity .3s; }
 .sv-actor .sv-spr { width: 100%; height: 100%; filter: drop-shadow(0 6px 3px rgba(0, 0, 0, .35)); }
 .sv-actor .sv-spr > * { width: 100%; height: 100%; }
 .sv-actor.sv-flip .sv-spr { transform: scaleX(-1); }
@@ -76,7 +75,7 @@
 .sv-actor .sv-name { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); white-space: nowrap; font: 900 0.75rem/1 var(--sv-body); color: var(--sv-paper); background: rgba(26, 13, 18, .88); border: 1px solid #6b5a54; border-radius: 9px; padding: 2px 7px; }
 .sv-actor[data-role='elite'] .sv-name { background: var(--sv-tomato); color: #fff; border-color: #fff; }
 .sv-actor[data-role='lord'] .sv-name { background: var(--sv-crimson); color: #fff; border-color: var(--sv-gold); }
-.sv-actor.sv-back { bottom: 96px; }
+.sv-actor.sv-back { bottom: calc(var(--sv-floor, 44px) + 52px); }
 .sv-actor.sv-back .sv-name { display: none; }
 .sv-actor.sv-back .sv-hpb { bottom: auto; top: -12px; }
 .sv-actor.sv-big { width: 176px; height: 176px; }

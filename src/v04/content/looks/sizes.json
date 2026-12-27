@@ -1,0 +1,140 @@
+{
+ "schemaVersion": 1,
+ "note": "trueScale (Tommy 2026-12-27): every character's height relative to a human adventurer (medium = 1.0), so a slime stands knee-high and an ogre towers. `hover` lifts a floating creature's lowest point above the floor, as a fraction of the human height. The game draws each look at factor x human height, bottom-anchored on the floor, using src/v04/engine/lookMetrics.json for where the art sits in its cell. Tune with Tommy's draft (art-source/character-scale/CHARACTERS.md).",
+ "classes": {
+  "tiny": 0.45,
+  "small": 0.7,
+  "medium": 1.0,
+  "large": 1.4,
+  "huge": 1.8
+ },
+ "heroes": {
+  "knight": {
+   "size": "medium"
+  },
+  "mage": {
+   "size": "medium"
+  },
+  "cleric": {
+   "size": "medium"
+  },
+  "rogue": {
+   "size": "medium"
+  },
+  "ranger": {
+   "size": "medium"
+  },
+  "barbarian": {
+   "size": "medium"
+  },
+  "bard": {
+   "size": "medium"
+  },
+  "paladin": {
+   "size": "medium"
+  }
+ },
+ "monsters": {
+  "goblin_grunt": {
+   "size": "small"
+  },
+  "slime_intern": {
+   "size": "tiny"
+  },
+  "goblin_shaman": {
+   "size": "small"
+  },
+  "skeleton_clerk": {
+   "size": "medium"
+  },
+  "mimic_accountant": {
+   "size": "tiny"
+  },
+  "imp_marketing": {
+   "size": "small"
+  },
+  "ogre_bouncer": {
+   "size": "large"
+  },
+  "spider_hr": {
+   "size": "small"
+  },
+  "hellhound_courier": {
+   "size": "small"
+  },
+  "gargoyle_night_guard": {
+   "size": "small"
+  },
+  "kobold_trap_technician": {
+   "size": "small"
+  },
+  "orc_union_rep": {
+   "size": "large"
+  },
+  "mummy_records_clerk": {
+   "size": "medium"
+  },
+  "gremlin_it": {
+   "size": "tiny"
+  },
+  "cultist_compliance_officer": {
+   "size": "medium"
+  },
+  "wisp_consultant": {
+   "size": "tiny",
+   "hover": 0.3
+  },
+  "succubus_sales_rep": {
+   "size": "medium"
+  },
+  "lich_accountant": {
+   "size": "medium"
+  },
+  "minotaur_middle_manager": {
+   "size": "large"
+  },
+  "werewolf_night_lead": {
+   "size": "large"
+  },
+  "banshee_receptionist": {
+   "size": "medium",
+   "hover": 0.12
+  },
+  "plague_doctor": {
+   "size": "medium"
+  },
+  "brimstone_golem_doorman": {
+   "size": "huge"
+  },
+  "wraith_auditor": {
+   "size": "medium",
+   "hover": 0.12
+  },
+  "fallen_angel_chaplain": {
+   "size": "medium"
+  },
+  "beholder_auditor": {
+   "size": "large",
+   "hover": 0.2
+  },
+  "djinn_concierge": {
+   "size": "medium",
+   "hover": 0.1
+  },
+  "chimera_liaison": {
+   "size": "large"
+  },
+  "hydra_board_member": {
+   "size": "huge"
+  },
+  "dragon_cfo": {
+   "size": "huge"
+  },
+  "kraken_logistics_chief": {
+   "size": "huge"
+  },
+  "archdemon_vp": {
+   "size": "huge"
+  }
+ }
+}

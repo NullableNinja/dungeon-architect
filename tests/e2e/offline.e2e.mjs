@@ -1,4 +1,4 @@
-import { button, defendButton, dismissAway, dismissTip, expect, mainNav, PREVIEW, readCompany, test } from './session.mjs';
+import { button, defendButton, dismissAway, dismissTip, expect, mainNav, PREVIEW, readCompany, test, tapDefend } from './session.mjs';
 
 /**
  * v1.0 W8 (docs/46_PLATFORM.md, C11): the built game installs its service worker, then opens and plays with the
@@ -35,7 +35,7 @@ test('the game opens and plays offline after one online visit, and the save pers
   await expect(defend).toBeVisible();
   await expect(defend).not.toHaveAttribute('aria-disabled', 'true');
   await dismissTip(page);
-  await defend.tap();
+  await tapDefend(page); // the bar's Defend; under the GO bar (v0.34) GO on the Dungeons page
   // A fresh company's first raid opens with the incident report; opening the doors starts the raid.
   const report = page.getByRole('dialog', { name: /^incident report/i });
   await expect(report).toBeVisible();
